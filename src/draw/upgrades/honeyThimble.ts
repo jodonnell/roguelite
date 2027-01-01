@@ -1,3 +1,4 @@
+import { line, ring, spot } from "@/src/draw/glass/brush"
 import { bricks } from "@/src/draw/glass/cuts"
 import { ellipse } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
@@ -9,6 +10,13 @@ export const honeyThimble = emblem((cut) => {
     light: 0.95,
     cut: bricks(18, 15, 4),
     inner: 2.2,
+    strokes: [
+      [-19, 10],
+      [5, 22],
+      [18, 12],
+      [-7, 33],
+      [12, 36],
+    ].map(([x, y]) => spot(ring(x, y, 2.6), "#5a6a94")),
   })
   cut(
     [
@@ -17,6 +25,11 @@ export const honeyThimble = emblem((cut) => {
     ],
     {
       colors: ["#ffb01e", "#ffc440", "#f59a16"],
+      strokes: [
+        line([-31, -25, -14, -34, 8, -35], 3.6, { paint: "#fff6c8" }),
+        line([-15, -6, -16, 8, -14, 18], 3, { paint: "#fff0a8" }),
+        line([17, -8, 18, 4], 2.8, { paint: "#fff0a8" }),
+      ],
       light: 1.15,
       cut: (x, y) => (y < -18 ? (x < 0 ? 0 : 1) : x < -4 ? 2 : 3),
       isSoft: true,

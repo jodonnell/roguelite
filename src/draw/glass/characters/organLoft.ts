@@ -4,7 +4,8 @@ import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { at, beam, cells, level, range, slab, upright } from "./tools"
 
-const CASE = ["#6e3c4c", "#7c4654", "#603446"]
+// Plum and violet: velvet may be red anywhere but in a hall, where red is danger.
+const CASE = ["#543c62", "#60466e", "#483456"]
 const GILT = ["#d8a850", "#e4b862", "#c89844"]
 const TIN = [
   ["#8ca4cc", "#9cb2d6", "#7c94be"],
@@ -108,7 +109,7 @@ const rank = (cut: Cutter, side: 1 | -1) => {
   })
   for (const far of [2.9, 6.8]) {
     cut(ellipse(at(to(far)), at(14.1), 78, 78, 16), {
-      colors: ["#8c5060", "#9a5a68"],
+      colors: ["#6c5080", "#785a8c"],
       light: 0.44,
       cut: fan(at(to(far)), at(14.1), 8, [24, 52]),
     })
@@ -118,10 +119,10 @@ const rank = (cut: Cutter, side: 1 | -1) => {
 /** Where the organ stood that the two of them come from. */
 export const organLoft: Character = {
   hues: {
-    wall: ["#4a2244", "#54284a", "#40203e", "#5c2e4e"],
-    column: ["#7c4668", "#885070"],
-    niche: ["#64385a", "#6e4060"],
-    deep: ["#301630", "#381c36"],
+    wall: ["#33264e", "#3a2c56", "#2d2246", "#42325e"],
+    column: ["#5e4a78", "#685482"],
+    niche: ["#4c3c66", "#56446e"],
+    deep: ["#211834", "#281e3c"],
   },
   hasNave: false,
   back(cut) {
@@ -131,7 +132,7 @@ export const organLoft: Character = {
       [23.1, 31],
     ]) {
       slab(cut, [left, 1, right, 16], {
-        colors: ["#4c2646", "#562c4c", "#422240"],
+        colors: ["#352850", "#3d2e58", "#2e2448"],
         light: 0.4,
         unlit: 0.72,
         cut: bricks(120, 160, 5),
@@ -164,7 +165,7 @@ export const organLoft: Character = {
           9,
         ),
         {
-          colors: ["#8a3a6a", "#7a3260", "#984474"],
+          colors: ["#56429a", "#4b3a8a", "#6250a8"],
           light: 0.44,
           cut: strips(way * 0.7, 54),
           lead: 6,

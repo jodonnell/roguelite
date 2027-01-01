@@ -1,5 +1,6 @@
-import { along, line, spot, wash } from "@/src/draw/glass/brush"
+import { along, line, ring, spot, wash } from "@/src/draw/glass/brush"
 import { bricks, shards } from "@/src/draw/glass/cuts"
+import { mixed } from "@/src/draw/glass/doors"
 import { lampEye } from "@/src/draw/glass/gaze"
 import type { Glass, Shape } from "@/src/draw/glass/paintPart"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
@@ -78,6 +79,42 @@ export const eyeGlass: Glass = [
     painted: { deep: "#14153e", high: "#4a55b4", round: 18, depth: 0.4 },
   },
 ]
+
+/** The deep color of a branch, with this much of the night in it. */
+const NIGHT = "#1c1650"
+const RAYS = 10
+/**
+ * The same eye once its picture is lit: rays in the color of its branch, and light
+ * behind the picture, so that its outline is clear.
+ */
+const createLitEye = (branch: Branch): Glass => {
+  const [deep, middle] = BRANCH_COLORS[branch]
+  const night = mixed(deep, NIGHT, 0.78)
+  return [
+    {
+      points: ellipse(0, 0, EYE, EYE, 30),
+      colors: [night, mixed(deep, NIGHT, 0.62)],
+      light: 0.66,
+      outer: 5,
+      inner: 1,
+      cut: (x, y) =>
+        Math.floor((Math.atan2(y, x) / (Math.PI * 2) + 1) * RAYS + 0.5) % RAYS,
+      painted: {
+        deep: NIGHT,
+        high: middle,
+        round: 12,
+        depth: 0.6,
+        strokes: [
+          wash([-4, 0, 4, 0], 36, 0.4, middle as `#${string}`),
+          line(ring(0, 0, 45), 3.2, { paint: middle as `#${string}` }),
+        ],
+      },
+    },
+  ]
+}
+export const litEyes = Object.fromEntries(
+  branches.map((branch) => [branch, createLitEye(branch)]),
+) as Record<Branch, Glass>
 
 const DOWN = { deep: "#8a5a44", high: "#fff6dc" }
 const BEAK = "#ffb52e"

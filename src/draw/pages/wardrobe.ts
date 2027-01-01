@@ -55,7 +55,7 @@ import { createPortrait } from "./portrait"
 import { createRackCell, lookAtRack, pictureOfWeapon } from "./rack"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
-import { createTag } from "./tag"
+import { createHalo, createTag } from "./tag"
 import {
   CREAM,
   createPurse,
@@ -77,7 +77,16 @@ const FLARE_SECONDS = 0.8
 const OPEN = [["empty"]] as const
 const bare = { isBare: true }
 /** How brightly a place is lit, by what is in it. Worn things shine the most. */
-const LIT = { empty: 0.04, known: 0.2, ready: 0.5, made: 0.42, worn: 1 }
+const LIT = { empty: 0, known: 0.07, ready: 0.34, made: 0.24, worn: 1 }
+/** What is worn is the largest, and in front of all else. */
+const WORN = 1.16
+/** How clear the picture is: what is worn, then what can be had now, then the rest. */
+const CLEAR = {
+  worn: "#ffffff",
+  ready: "#f2f2ff",
+  made: "#b3b1d0",
+  later: "#7f83b4",
+}
 
 /** All that a place shows: what is there, what it costs, and whether it is worn. */
 const lookOf = (legacy: Legacy, name: PieceName) => {
@@ -106,16 +115,18 @@ const createCell = (name: PieceName) => {
   const { x, y } = placeOfPiece(name)
   const picture = new Container({ y: -14 })
   picture.scale.set(PICTURE)
+  const halo = createHalo(CABINET.width / 2 - 12, CABINET.height / 2 - 10)
   const frame = new Graphics()
   const tag = new Container()
-  const view = new Container({ x, y, children: [picture, frame, tag] })
+  const view = new Container({ x, y, children: [halo, picture, frame, tag] })
   const spring = createSpring(1, { stiffness: 0.2, damping: 0.7 })
   let shown = ""
   let isReady = false
+  let large = PICTURE
   return {
     view,
     kick: (by = 0.14) => spring.kick(by),
-    step: () => picture.scale.set(PICTURE * spring.step(1)),
+    step: () => picture.scale.set(large * spring.step(1)),
     draw(legacy: Legacy, time: number) {
       // What can be made now beats a little.
       tag.scale.set(isReady ? 1 + 0.045 * Math.sin(time * 4.4) : 1)
@@ -138,8 +149,17 @@ const createCell = (name: PieceName) => {
         createPart(isPrint ? printOf(item) : pictureOf(item)).view,
       )
       // Nobody has found it: an empty place, in which it would fit.
-      picture.tint = isSeen ? "#ffffff" : "#17153a"
-      picture.alpha = isSeen ? 1 : 0.5
+      const seenAs = isWorn
+        ? "worn"
+        : isPrint
+          ? isReady
+            ? "ready"
+            : "later"
+          : "made"
+      picture.tint = isSeen ? CLEAR[seenAs] : "#17153a"
+      picture.alpha = isSeen ? 1 : 0.3
+      large = PICTURE * (isWorn ? WORN : 1)
+      halo.visible = isWorn
       if (offer) tag.addChild(createTag(offer, isReady, !isPrint))
       frame.clear()
       if (tier === undefined) return
@@ -150,8 +170,8 @@ const createCell = (name: PieceName) => {
         .roundRect(-width / 2 + 9, -height / 2 + 6, width - 18, height - 13, 26)
         .stroke({
           color: isWorn ? "#ffd24a" : bright,
-          width: isWorn ? 8 : 3,
-          alpha: 0.95,
+          width: isWorn ? 9 : 3,
+          alpha: isWorn ? 1 : 0.5,
         })
       if (!isWorn) return
       frame
@@ -305,13 +325,15 @@ export const createWardrobePage = (hands: Hands): Page => {
     const glow = surface.glow()
     if (!glow) return
     const way = { from, speed: 1700 }
+    const worn = outfitOf(legacy.gear)
     glow.turn("wall", 0.3)
-    glow.turn("wood", 0.85, way)
-    glow.turn("gilt", 0.9, way)
+    glow.turn("wood", 0.4, way)
+    glow.turn("gilt", 0.45, way)
     glow.turn("frame", 0.8, way)
     glow.turn("panel", 0.8)
     for (const set of setNames) {
-      glow.turn(`${set} sign`, isSeen(legacy, set) ? 0.85 : 0, way)
+      const isOn = countOf(worn, set) > 0
+      glow.turn(`${set} sign`, isSeen(legacy, set) ? (isOn ? 1 : 0.4) : 0, way)
     }
     for (const name of RACK_PLACES) {
       const { state, isReady } = lookAtRack(legacy, hero, name)
@@ -673,7 +695,7 @@ export const createWardrobePage = (hands: Hands): Page => {
         speed: 1500,
         flash: isGoing ? 0.3 : 0,
       })
-      surface.glow()?.turn("hen", chosen === "hen" ? 1 : 0.45)
+      surface.glow()?.turn("hen", chosen === "hen" ? 1 : 0.8)
 
       const place = wardrobePlaces.get(chosen) ?? GO_PLACE
       for (let steps = stepsIn(seconds); steps > 0; steps -= 1) {

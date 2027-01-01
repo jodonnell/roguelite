@@ -9,8 +9,8 @@ import { eiderdowager } from "./foes/eiderdowager"
 import { huffkin } from "./foes/huffkin"
 import { tollcrab } from "./foes/tollcrab"
 
-/** They are of ink, as all that he reads out. */
-const INKED = 0x7088ff
+/** They are of ink, as all that he reads out, and glow as it does: they can hurt. */
+const INKED = 0xaebcff
 const DANGER = "#ff3b2a"
 const DARK = "#1a1030"
 const ROPED = "#8fa4ff"
@@ -99,6 +99,17 @@ export const createOldLords = () => {
         .rect(x, box.bottom, width, Math.max(0, old.floor - box.bottom))
         .fill({ color: DANGER, alpha: 0.12 * part })
       return
+    }
+    // Light behind him, as the hall is dark there, and within where he hurts.
+    const [x, y] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2]
+    const [wide, high] = [
+      (box.right - box.left) / 2,
+      (box.bottom - box.top) / 2,
+    ]
+    for (const size of [1, 0.84, 0.68, 0.52]) {
+      warning
+        .ellipse(x, y, wide * size, high * size)
+        .fill({ color: DANGER, alpha: 0.17 * part })
     }
     // The way of the clapper, as far as it still has to go.
     for (let i = 0; i <= 22; i += 1) {

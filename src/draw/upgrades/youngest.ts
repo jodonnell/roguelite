@@ -1,3 +1,4 @@
+import { line, ring, spot } from "@/src/draw/glass/brush"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
 
@@ -25,11 +26,16 @@ export const youngest = emblem((cut) => {
     colors: ["#ffe08a", "#ffd062"],
     light: 1.25,
     cut: (x, y) => (y > 20 + x * 0.3 ? 1 : 0),
+    strokes: [
+      line([-15, 20, -8, 28, 2, 26], 3, { paint: "#b8641e" }),
+      spot(ring(5, 22, 3.6, 2.6), "#ff9a8a"),
+    ],
     isSoft: true,
   })
   cut([19, 10, 37, 17, 19, 23], { colors: ["#ff9f32"], light: 1.3, lead: 3 })
   cut(ellipse(9, 12, 4.4, 5.4, 12), {
     colors: ["#2b1a3c"],
+    strokes: [spot(ring(10.4, 10, 1.6), "#ffffff")],
     light: 0.4,
     lead: 1.5,
   })

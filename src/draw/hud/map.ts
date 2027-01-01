@@ -3,6 +3,7 @@ import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
 import { createHunterMark } from "../hunter/mark"
 import { follow } from "./follow"
+import { createMapGlass, type MapLook } from "./mapGlass"
 import { createArrows } from "./waysLeft"
 import { keysOf } from "@/src/sim/candles/keys"
 import type { Castle } from "@/src/sim/castle"
@@ -167,6 +168,41 @@ const drawPane = (
   }
 }
 
+type MapGlass = ReturnType<typeof createMapGlass>
+
+/** The same room as leaded glass: a pane for each screen, and more where they join. */
+const layPane = (
+  glass: MapGlass,
+  screens: readonly Screen[],
+  look: MapLook,
+) => {
+  const isThere = (column: number, row: number) =>
+    screens.some((one) => one.column === column && one.row === row)
+  for (const screen of screens) {
+    const { column, row } = screen
+    const { x, y } = cornerOf(screen)
+    const seed = Math.abs(column * 5 + row * 11)
+    const [right, down] = [x + CELL.width, y + CELL.height]
+    const [hasRight, hasDown] = [
+      isThere(column + 1, row),
+      isThere(column, row + 1),
+    ]
+    glass.lay("screen", { x, y }, look, seed)
+    if (hasRight) glass.lay("join", { x: right, y }, look, seed + 3)
+    if (hasDown) glass.lay("screen", { x, y: down }, look, seed + 5)
+    if (hasRight && hasDown && isThere(column + 1, row + 1))
+      glass.lay("join", { x: right, y: down }, look, seed + 6)
+  }
+}
+
+/** In plain paint, for the little map, and in glass. */
+const PAINTS: Readonly<Record<MapLook, [string, string]>> = {
+  lords: ["#c8324a", "#e0566a"],
+  unseen: ["#383472", "#423e82"],
+  won: ["#ffc83e", "#ffe08a"],
+  open: ["#6c78b4", "#8a96cc"],
+}
+
 /** The mark of a room with traps: teeth that are about to meet. */
 const drawJaws = (g: Graphics, { x, y }: { x: number; y: number }) => {
   const across = x + CELL.width / 2
@@ -268,9 +304,18 @@ const drawGreatDoor = (g: Graphics, screen: Screen, isOpen: boolean) => {
 }
 
 /** Draws these rooms, and the ways between them. */
-const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
+const drawRooms = (
+  ways: Graphics,
+  glass: MapGlass | null,
+  marks: Graphics,
+  run: Run,
+  known: readonly number[],
+) => {
   const { castle, rooms } = run
-  g.clear()
+  ways.clear()
+  marks.clear()
+  glass?.clear()
+  const g = marks
   const middle = (screen: Screen) => {
     const { x, y } = cornerOf(screen)
     return { x: x + CELL.width / 2, y: y + CELL.height / 2 }
@@ -292,7 +337,7 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
         const isNew = !rooms[room].isVisited || !rooms[next].isVisited
         const color = isLead ? LEAD : isNew ? NEW_PATH : PATH
         const width = (isLead ? 8 : 0) + (isNew ? 10 : 6)
-        g.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ color, width })
+        ways.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ color, width })
       })
     }
   }
@@ -300,10 +345,16 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
     const screens = screensOf(run, room)
     const { isVisited, color } = rooms[room]
     const isLords = room === castle.boss || room === castle.lodger
-    if (isLords && color < 1) drawPane(g, screens, ["#c8324a", "#e0566a"])
-    else if (!isVisited) drawPane(g, screens, ["#383472", "#423e82"])
-    else if (color >= 1) drawPane(g, screens, ["#ffc83e", "#ffe08a"])
-    else drawPane(g, screens, ["#6c78b4", "#8a96cc"])
+    const look =
+      isLords && color < 1
+        ? "lords"
+        : !isVisited
+          ? "unseen"
+          : color >= 1
+            ? "won"
+            : "open"
+    drawPane(ways, screens, PAINTS[look])
+    if (glass) layPane(glass, screens, look)
     const { kind } = templates[castle.rooms[room].template]
     if (kind === "trap" && isVisited && room !== run.at)
       drawJaws(g, cornerOf(screens[0]))
@@ -329,7 +380,15 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
 
 /** The rooms of a castle that are known, as panes. */
 export const createMap = ({ reach, lay }: MapOptions): MapView => {
-  const panes = new Graphics()
+  const ways = new Graphics()
+  const marks = new Graphics()
+  // The little one is too small for more than plain paint.
+  const glass = reach
+    ? null
+    : createMapGlass(CELL, {
+        width: STEP.x - CELL.width,
+        height: STEP.y - CELL.height,
+      })
   const here = new Graphics()
   here.roundRect(-5, -5, CELL.width + 10, CELL.height + 10, 7)
   here.stroke({ color: "#ffffff", width: 4 })
@@ -339,7 +398,15 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
   const guest = createPart(maw).view
   const hunter = createHunterMark()
   const view = new Container({
-    children: [panes, here, guest, hunter.view, arrows.view],
+    children: [
+      ways,
+      ...(glass ? [glass.view] : []),
+      marks,
+      here,
+      guest,
+      hunter.view,
+      arrows.view,
+    ],
   })
   let drawnFor = ""
   let castle: Castle | null = null
@@ -359,7 +426,7 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
 
   const show = (run: Run) => {
     const known = knownOf(run).filter((room) => isNear(run, room))
-    drawRooms(panes, run, known)
+    drawRooms(ways, glass, marks, run, known)
     arrows.show(run, known)
     const places = known.flatMap((room) => screensOf(run, room).map(cornerOf))
     const left = Math.min(...places.map(({ x }) => x))

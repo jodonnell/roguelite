@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { bricks } from "@/src/draw/glass/cuts"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
@@ -20,12 +21,16 @@ export const backPocket = emblem((cut) => {
     colors: ["#8a5ad0", "#9c6ce0", "#7a4cbc"],
     light: 0.95,
     cut: bricks(24, 21, 3),
+    strokes: [
+      line([-29, 2, -28, 24, 0, 41, 28, 24, 29, 2], 2.4, { paint: "#ffe27a" }),
+    ],
   })
   cut([-38, -20, 38, -20, 38, -6, 0, 8, -38, -6], {
     colors: ["#a87ae8", "#b48cf0"],
     light: 1,
     cut: (x) => (x < 0 ? 0 : 1),
     lead: 5,
+    strokes: [line([-34, -9, 0, 3, 34, -9], 2.4, { paint: "#ffe27a" })],
   })
   cut(ellipse(0, -5, 6, 6, 10), {
     colors: ["#ffb93a"],
