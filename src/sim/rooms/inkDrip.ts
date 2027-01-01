@@ -1,6 +1,6 @@
 import type { RoomTemplate } from "./template"
 
-/** The ink bottle of a poet, with two pens left in it. */
+/** The ink bottle of a poet, with two pens left in it, and the page under one of them. */
 export const inkDrip: RoomTemplate = {
   kind: "hall",
   name: "One Good Line",
@@ -9,6 +9,7 @@ export const inkDrip: RoomTemplate = {
     1: "inkNib",
     2: "cork",
     3: "toyRam",
+    4: "goodLine",
   },
   picture: String.raw`
 ####################TTTT########
@@ -44,7 +45,7 @@ export const inkDrip: RoomTemplate = {
 #..............2...............#
 L.....---................-----.R
 L..............................R
-L...o.....3...m.......s.o......R
+L..o...3....4.m.......s.o......R
 ################################
 ################################
 `,

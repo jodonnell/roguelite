@@ -69,9 +69,9 @@ export const quietFloorFilms: Readonly<Record<string, () => Scene>> = {
       floor: 16,
       column: 15,
       stage: (run) => {
-        alone(run)
-        const { props } = run.rooms[run.at]
-        props.splice(0)
+        const room = run.rooms[run.at]
+        room.foes = []
+        room.props = []
       },
       press: (_, run) => {
         const [trap] = run.rooms[run.at].traps
@@ -94,6 +94,27 @@ export const quietFloorFilms: Readonly<Record<string, () => Scene>> = {
         run.hero.facing = -1
       },
       press: (at) => ({ attack: at % 60 > 50 && at < 120 }),
+      steps: 420,
+    }),
+  /** Each drop that is knocked off the pen is one more line. */
+  "quiet-poem": () =>
+    inRoom({
+      room: "inkDrip",
+      floor: 34,
+      column: 16,
+      stage: (run) => {
+        run.rooms[run.at].foes = []
+      },
+      press: (at, run) => {
+        const { pieces } = run.rooms[run.at]
+        if (at % 110 === 4) {
+          const [pen] = pieces.filter(({ kind }) => kind === "inkNib")
+          pen.state = "swells"
+          pen.steps = 50
+          pen.length = 2
+        }
+        return {}
+      },
       steps: 420,
     }),
 }

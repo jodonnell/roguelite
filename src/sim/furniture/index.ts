@@ -118,6 +118,7 @@ import { knockingWall } from "./knockingWall"
 import { osbertsDoor } from "./osbertsDoor"
 import { osbert } from "./osbert"
 import { gift } from "./gift"
+import { goodLine } from "./goodLine"
 import { greatButton } from "./greatButton"
 import { greatCoin } from "./greatCoin"
 import { greatCake } from "./greatCake"
@@ -290,6 +291,7 @@ const everything = () =>
     bookAhead,
     boot,
     bootMat,
+    goodLine,
     catBooks,
     leak,
     pail,
