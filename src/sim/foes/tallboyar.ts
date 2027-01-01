@@ -7,6 +7,7 @@ import { draw } from "@/src/sim/random"
 import { openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, type Part, setMood } from "./foe"
+import { opensFor } from "./opening"
 import {
   ATTACKS,
   type AttackName,
@@ -359,6 +360,8 @@ export const tallboyar: FoeKind = {
     if (gasps > 0) return GASP_SOFT
     return foe.attack === "leans" && foe.mood === "windup" ? LEAN_SOFT : 1
   },
+  // He leans over with his lids open too, but something comes down then.
+  opening: (foe) => opensFor(tallOf(foe).gasps, GASP_STEPS),
   counter: {
     isMet: ({ attack, mood }, kind) =>
       (attack === "shuts" &&

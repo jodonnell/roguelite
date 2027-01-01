@@ -37,7 +37,7 @@ import {
   againShotHalos,
   againShots,
 } from "./shots/hundredwight"
-import { DANGER } from "./danger/hot"
+import { createHot, DANGER } from "./danger/hot"
 import {
   FRIENDLY,
   SCALE,
@@ -117,12 +117,13 @@ export const blot: Glass = [
 const chip: Glass = [
   {
     points: [-28, 10, -14, -16, 4, -30, 14, -10, 30, 8, 8, 27, -6, 16],
-    colors: ["#f0a030"],
+    // As dark as an old bell, where a wave is as bright as its sound.
+    colors: ["#a8683c"],
     isSharp: true,
-    light: 1.25,
+    light: 0.9,
     painted: {
-      deep: "#8a2c34",
-      high: "#fff2a4",
+      deep: "#5a2440",
+      high: "#e8b878",
       round: 12,
       // Where it broke, it is bright.
       strokes: [
@@ -147,8 +148,8 @@ const shard: Glass = [
       round: 10,
       // Where it broke, it is bright.
       strokes: [
-        line([-29, 2, -23, -20], 4, { paint: "#fff6c0" }),
-        line([-7, -10, 2, -50], 5, { paint: "#fff6c0" }),
+        line([-29, 2, -23, -20], 4, { paint: "#f0c890" }),
+        line([-7, -10, 2, -50], 5, { paint: "#f0c890" }),
         line([3, -44, 4, -20, -3, 1], 3),
         line([26, -29, 20, -8, 23, 2], 3),
       ],
@@ -787,7 +788,14 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
     }
   },
   shard(glow) {
-    const inner = shotGlass(shard, glow)
+    // It stands still, so it has the edge of what hurts, but not the white heat of what
+    // comes at somebody: a wave behind it is seen at once.
+    const inner =
+      glow === DANGER
+        ? new Container({
+            children: [createHot(shard).under, createPart(shard).view],
+          })
+        : shotGlass(shard, glow)
     const view = new Container({ children: [inner] })
     return {
       view,

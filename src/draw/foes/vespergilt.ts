@@ -519,6 +519,7 @@ const middleOf = ({ height }: Foe) => -height / 2 / SCALE
 export const vespergilt: FoeGlass = {
   scale: SCALE,
   gives: 0.6,
+  guards: ["farWing", "nearWing"],
   parts: {
     farSail: { at: [12, -4], late: 0.1, points: 0, glass: sail(1) },
     nearSail: { at: [-12, -4], late: 0.1, points: Math.PI, glass: sail(-1) },

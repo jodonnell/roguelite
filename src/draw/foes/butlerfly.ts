@@ -349,6 +349,7 @@ export const butlerfly: FoeGlass = {
   gives: 0.7,
   glow: { color: "#fff0b8", floor: "#ffe890" },
   acts: (foe) => foe.attack,
+  guards: ["nearArm", "nearFore", "dome"],
   parts: {
     farTail: {
       at: [6, -158],
