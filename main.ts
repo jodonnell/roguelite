@@ -23,6 +23,7 @@ import { openReplayStore } from "./src/session/replay/store"
 import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
+import { wildIn, wildStorage } from "./src/session/wild"
 import { goToHall } from "./src/sim/hidden/lay"
 import { createSound } from "./src/sound/sound"
 
@@ -44,9 +45,12 @@ const startGame = async () => {
     },
   })
   const today = () => dayOf(new Date())
+  const seed = Number(query.get("seed") ?? Date.now())
+  const wild = wildIn(query)
   const game = createGame({
-    storage,
-    seed: Number(query.get("seed") ?? Date.now()),
+    storage: wild ? wildStorage(storage, wild, seed) : storage,
+    seed,
+    wild,
     today,
     recorder,
     // Written there by vite.config.ts.
