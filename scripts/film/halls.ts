@@ -47,7 +47,7 @@ const same =
       steps: 60,
     })
 
-/** One that is new to the family begins in the entrance of a part further in. */
+/** One that is new to the guild begins in the entrance of a part further in. */
 const entrance = (part: number, hero: HeroName) => (): Scene => {
   const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
   const stats = statsOf(ringer, {})

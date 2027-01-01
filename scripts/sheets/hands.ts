@@ -6,7 +6,7 @@ import { createComfort } from "@/src/session/comfort"
 import { createMenu, type Menu } from "@/src/session/menu"
 import type { Hands } from "@/src/draw/pages/page"
 import { createVolume } from "@/src/session/volume"
-import { createLegacy, type Legacy } from "@/src/sim/legacy"
+import { createGuild, type Guild } from "@/src/sim/guild"
 
 const nothing = () => {}
 const memory = new Map<string, string>()
@@ -48,9 +48,9 @@ export const createHands = (page: () => Menu["page"] = () => null): Hands => {
 /** A game that stands still at this screen. */
 export const gameWith = (
   screen: Screen,
-  legacy: Legacy = createLegacy(1),
+  guild: Guild = createGuild(1),
 ): Game => ({
-  legacy,
+  guild,
   screen,
   isSettled: true,
   step: () => NO_BUTTONS,

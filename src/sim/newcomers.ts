@@ -9,7 +9,7 @@ import type { Room } from "./state"
 import { createFoe, fitsAt, kindOf } from "./stepFoes"
 
 /*
- * Has a castle hold only the foes that the family is ready for, and all those that
+ * Has a castle hold only the foes that the guild is ready for, and all those that
  * are new to it now. The pictures of rooms show any foe there is.
  */
 

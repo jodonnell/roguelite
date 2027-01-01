@@ -1,7 +1,7 @@
 import type { HeroName } from "@/src/sim/heroes"
 import type { Stats } from "@/src/sim/stats"
 
-/** Something else for one hero to fight with, which its family has to find and make. */
+/** Something else for one hero to fight with, which its guild has to find and make. */
 export type Weapon = Readonly<{
   name: string
   /** What it does, in at most eight plain words. */

@@ -1,5 +1,5 @@
 /*
- * What happened to the castle, before the first of the family sets out. It is told
+ * What happened to the castle, before the first of the guild sets out. It is told
  * without a word in fifteen seconds, once, and any key ends it.
  */
 
@@ -12,7 +12,7 @@ export const OPENING = {
   hides: 284,
   /** With each toll the castle moves, and some of its light goes out. */
   tolls: [340, 396, 452, 508],
-  /** The family is thrown out by the last of them, and gets up again. */
+  /** The guild is thrown out by the last of them, and gets up again. */
   thrown: 512,
   rises: 610,
   /** They all agree on who is to go. */

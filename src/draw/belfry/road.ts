@@ -1,5 +1,5 @@
 import { Container } from "pixi.js"
-import type { Ancestor } from "@/src/sim/legacy"
+import type { Gone } from "@/src/sim/guild"
 import { clamp01, mix, smooth } from "../between"
 import { cutGlass } from "../furniture/cutGlass"
 import { strips } from "../glass/cuts"
@@ -41,7 +41,7 @@ const pot = cutGlass((cut) => {
   cut(box(-62, -52, 124, 9), { colors: ["#b4b0d8"], light: 1.1, lead: 4 })
 })
 
-const walkerOf = (who: Ancestor, i: number, hasSoup: boolean) => {
+const walkerOf = (who: Gone, i: number, hasSoup: boolean) => {
   const hero = drawHero(who.hero)
   const body = new Container({ children: [hero] })
   if (hasSoup) {
@@ -57,9 +57,9 @@ const walkerOf = (who: Ancestor, i: number, hasSoup: boolean) => {
 const SIDES = [-1, 1] as const
 
 export const createRoad = (
-  lost: readonly Ancestor[],
-  home: readonly Ancestor[],
-  winner: Ancestor,
+  lost: readonly Gone[],
+  home: readonly Gone[],
+  winner: Gone,
 ) => {
   const coming = lost
     .slice(-MOST)

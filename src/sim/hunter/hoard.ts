@@ -3,7 +3,7 @@ import type { HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 
 /*
- * What the hunter has in its belly: the gold of all ringers of the family that it has
+ * What the hunter has in its belly: the gold of all ringers of the guild that it has
  * felled, and what it found of the others: see `heaps.ts`. It is kept from one ringer to the next, until one of them takes it back.
  */
 
@@ -12,13 +12,13 @@ export type Keepsake = Readonly<{ hero: HeroName; name: string; gold: number }>
 
 /** It is never changed in place. */
 export type Hoard = Readonly<{
-  /** The gold of the family that it holds now. */
+  /** The gold of the guild that it holds now. */
   gold: number
   /** Whose things it wears: those it felled since it was last beaten, the newest last. */
   kept: readonly Keepsake[]
   /** How much it has learned from them, from 0 to `MOST_CUNNING`. */
   cunning: number
-  /** How many it ever felled, and how much of the family's gold it ever got. */
+  /** How many it ever felled, and how much of the guild's gold it ever got. */
   felled: number
   taken: number
   /** Who has taken something back, and how much. */

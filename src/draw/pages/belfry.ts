@@ -6,7 +6,7 @@ import {
   FLIES,
   type Tale,
 } from "@/src/session/belfry"
-import type { Ancestor } from "@/src/sim/legacy"
+import type { Gone } from "@/src/sim/guild"
 import { clamp01, mix, smooth } from "@/src/draw/between"
 import { createLines, type Line, nameLine } from "@/src/draw/belfry/lines"
 import { inBell, type Slot, slotsFor } from "@/src/draw/belfry/slots"
@@ -53,15 +53,15 @@ const HEARTS: Partial<Record<Beat["what"], number>> = {
 
 type Pane = Readonly<{
   slot: Slot
-  who: Ancestor
+  who: Gone
   view: Container
   fit: () => void
   /** When its light is there. Those who are home have always had one. */
   litAt: number
 }>
 
-/** One of the family in the bell, with its name below it. */
-const createPane = (who: Ancestor, slot: Slot) => {
+/** One of the guild in the bell, with its name below it. */
+const createPane = (who: Gone, slot: Slot) => {
   const { x, y, size } = slot
   const wide = CELL.width * size - 14
   const high = CELL.height * size - 46
@@ -85,7 +85,7 @@ const createPane = (who: Ancestor, slot: Slot) => {
 }
 
 /** Whoever is in the great window now, as large as it is. */
-const createLarge = (who: Ancestor) => {
+const createLarge = (who: Gone) => {
   const portrait = createPortrait(who.hero, LARGE)
   const view = new Container({ children: [portrait.view] })
   view.position.set(BELL.x, BELL.rim - 18)
@@ -99,7 +99,7 @@ const createLarge = (who: Ancestor) => {
 }
 
 /**
- * The belfry, from inside: a great bell of glass that has a pane for each of the family.
+ * The belfry, from inside: a great bell of glass that has a pane for each of the guild.
  * Each who was lost is remembered, and its light goes to its pane, until all of it
  * shines.
  */
@@ -160,7 +160,7 @@ export const createBelfryPage = (hands: Hands): Page => {
   const linesOf = (
     { what, one }: Beat,
     now: Tale,
-    family: readonly Ancestor[],
+    ringers: readonly Gone[],
   ): readonly Line[] => {
     const inTurn = (texts: readonly string[], first = 24, apart = 110) =>
       texts.map((text, i) => ({ text, at: first + i * apart }))
@@ -174,7 +174,7 @@ export const createBelfryPage = (hands: Hands): Page => {
           name,
           lines: two,
           avenged,
-        } = lostWords(now.told[one ?? 0], family)
+        } = lostWords(now.told[one ?? 0], ringers)
         return [
           nameLine(name),
           { text: two[0], at: 44, size: 33 },
@@ -187,7 +187,7 @@ export const createBelfryPage = (hands: Hands): Page => {
       case "others":
         return inTurn(othersWords(now), 10)
       case "last": {
-        const { name, lines: two } = winnerWords(now, family)
+        const { name, lines: two } = winnerWords(now, ringers)
         return [nameLine(name), ...inTurn(two, 50, 90)]
       }
       case "lamp":
@@ -233,10 +233,10 @@ export const createBelfryPage = (hands: Hands): Page => {
     view,
     setPlate: surface.setPlate,
     rest: surface.rest,
-    enter({ screen, legacy }) {
+    enter({ screen, guild }) {
       if (screen.name !== "belfry") return
       ;({ tale } = screen)
-      const { family } = legacy
+      const { ringers } = guild
       const now = tale
       time = 0
       isStarted = false
@@ -246,9 +246,9 @@ export const createBelfryPage = (hands: Hands): Page => {
       shards.clear()
       for (const one of [panes, stand, fellers, climber]) clear(one)
       lines = new Map(
-        now.beats.map((beat) => [beat, linesOf(beat, now, family)]),
+        now.beats.map((beat) => [beat, linesOf(beat, now, ringers)]),
       )
-      const before = inBell(family.slice(0, -1), now.told)
+      const before = inBell(ringers.slice(0, -1), now.told)
       const arrivals = arrivalsOf(now)
       const slots = slotsFor(before.length)
       all = before.map((who, i) => ({
@@ -257,7 +257,7 @@ export const createBelfryPage = (hands: Hands): Page => {
         ...createPane(who, slots[i]),
         litAt: arrivals.get(who) ?? -1,
       }))
-      // The first of a family has nobody before it.
+      // The first of a guild has nobody before it.
       for (const pane of all) panes.addChild(pane.view)
       climbing = createPortrait(now.winner.hero, {
         width: 200,

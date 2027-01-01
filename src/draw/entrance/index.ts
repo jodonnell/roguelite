@@ -1,19 +1,19 @@
 import { Container, Graphics } from "pixi.js"
 import { isWon } from "@/src/sim/room"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import type { Run } from "@/src/sim/state"
 import { clamp01, mix, smooth } from "../between"
 import { createHalo } from "../glass/halo"
 import { createPart, preloadGlass } from "../glass/part"
 import { KEEPSAKES } from "../hunter/keepsakes"
 import { SMALLER, STACK } from "../lucky/hats"
-import { atHomeOf } from "./family"
+import { atHomeOf } from "./guild"
 import { coins, jar, leaf, lordPanes } from "./glass"
 import { DOOR, FAN, HOOKS, RAILS, SHELF } from "./places"
 
 /*
  * What is drawn over the front hall: its door, which falls shut behind whoever comes in,
- * and what the family has been through. See `family.ts` for what that is.
+ * and what the guild has been through. See `guild.ts` for what that is.
  */
 
 /** The door stands open for a moment, and is shut after so many steps. */
@@ -26,7 +26,7 @@ const SWINGS = 130
 const HAT = 0.68
 /** From its hook to the middle of its brim. */
 const BRIM = { x: 7, y: 42 }
-/** So many hang on one hook at most. Of a larger family the last ones are there. */
+/** So many hang on one hook at most. Of a larger guild the last ones are there. */
 const DEEP = 3
 const ALL_HOOKS = HOOKS.count * RAILS.length
 /** So far the light of the evening gets on the floor, while the door is open. */
@@ -96,8 +96,8 @@ export const createEntranceView = () => {
   let shown: Run | null = null
   let last: Container | null = null
 
-  const hang = (legacy: Legacy, run: Run) => {
-    const home = atHomeOf(legacy, run)
+  const hang = (guild: Guild, run: Run) => {
+    const home = atHomeOf(guild, run)
     for (const old of hats.removeChildren()) old.destroy({ children: true })
     last = null
     const seen = home.hats.slice(-ALL_HOOKS * DEEP)
@@ -117,13 +117,13 @@ export const createEntranceView = () => {
 
   return {
     view,
-    draw(run: Run, alpha: number, legacy: Legacy) {
+    draw(run: Run, alpha: number, guild: Guild) {
       const { template } = run.castle.rooms[run.at]
       view.visible = template === "frontHall" && isWon(run.rooms[run.at])
       if (!view.visible) return
       if (shown !== run) {
         shown = run
-        hang(legacy, run)
+        hang(guild, run)
       }
       const at = run.step + alpha
       const isShut = smooth(clamp01((at - STAYS) / (SHUTS - STAYS)))

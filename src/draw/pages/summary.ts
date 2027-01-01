@@ -3,7 +3,7 @@ import { Container, Graphics } from "pixi.js"
 import { ordinalOf } from "@/src/draw/parts"
 import { heroes } from "@/src/sim/heroes"
 import { parts } from "@/src/sim/parts"
-import { isHome, type Legacy } from "@/src/sim/legacy"
+import { isHome, type Guild } from "@/src/sim/guild"
 import { LIGHT_STEPS } from "@/src/session/game"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Feller } from "@/src/sim/feller"
@@ -34,13 +34,13 @@ import { homeLine, lineOf, wonLine } from "./felledLines"
 import { whatDidIt } from "./whatDidIt"
 import type { Hands, Page } from "./page"
 import {
-  FAMILY_PANES,
-  FAMILY_ROW,
+  GUILD_PANES,
+  GUILD_ROW,
   LAST_STANDS,
   LAST_WINDOW,
   OUTLOOK,
   placeOfPane,
-} from "./plates/family"
+} from "./plates/guild"
 import { createPortrait } from "./portrait"
 import { createHeaps } from "./heaps"
 import { createSteps } from "./steps"
@@ -70,14 +70,14 @@ const WIDE = 470
 const HEAPS_AT = 244
 const BROUGHT_AT = 276
 
-type Ancestor = Legacy["family"][number]
+type Gone = Guild["ringers"][number]
 
 /** How many of the oldest have moved up and out of the window, in full rows. */
 const countGone = (count: number) =>
-  Math.max(0, Math.ceil((count - FAMILY_PANES) / FAMILY_ROW)) * FAMILY_ROW
+  Math.max(0, Math.ceil((count - GUILD_PANES) / GUILD_ROW)) * GUILD_ROW
 
 const createPane = (
-  { hero, name, hasWon, cameHome, felledBy, lords = 0 }: Ancestor,
+  { hero, name, hasWon, cameHome, felledBy, lords = 0 }: Gone,
   pane: number,
 ) => {
   const { x, y } = placeOfPane(pane)
@@ -157,10 +157,10 @@ const createEnd = (by: Feller | null, says: string, isNamed: boolean) => {
 }
 
 /** What became of the purse of who lives, in one line. */
-const purseOf = ({ gold: carried }: Run, { family }: Legacy) => {
-  // This one is the last of the family by now.
-  const { gold } = family[family.length - 1]
-  const isMost = isRecord(gold, family.slice(0, -1))
+const purseOf = ({ gold: carried }: Run, { ringers }: Guild) => {
+  // This one is the last of the guild by now.
+  const { gold } = ringers[ringers.length - 1]
+  const isMost = isRecord(gold, ringers.slice(0, -1))
   // The first of all has something in its boots, so that there is a first upgrade.
   const boots = gold - carried
   const says =
@@ -175,8 +175,8 @@ const purseOf = ({ gold: carried }: Run, { family }: Legacy) => {
 }
 
 /** That purse, with its line below it. */
-const createBrought = (run: Run, legacy: Legacy) => {
-  const { gold, isMost, says } = purseOf(run, legacy)
+const createBrought = (run: Run, guild: Guild) => {
+  const { gold, isMost, says } = purseOf(run, guild)
   const purse = createPurse(0, 0, 40)
   const rays = createRays("#ffd45e")
   const line = say(says, 0, gold > 0 ? 38 : 0, {
@@ -233,7 +233,7 @@ const meansIt = (lord: string) =>
   `${lord[0].toUpperCase()}${lord.slice(1)} means to do it again`
 
 /** How it went, on the glass below the hero. */
-const createTale = (run: Run, legacy: Legacy) => {
+const createTale = (run: Run, guild: Guild) => {
   const { ringer, ending, felledBy, part, seenBefore } = run
   const hasWon = ending === "won"
   const isSafe = ending === "home"
@@ -242,7 +242,7 @@ const createTale = (run: Run, legacy: Legacy) => {
     : isSafe
       ? homeLine(ringer.name)
       : (deedLine(felledBy) ?? lineOf(felledBy, ringer.name))
-  const feat = featOf(run, legacy.family)
+  const feat = featOf(run, guild.ringers)
   const bare = { isBare: true }
   const seen = seenBefore + roomsSeen(run)
   const { where } = parts[part]
@@ -252,7 +252,7 @@ const createTale = (run: Run, legacy: Legacy) => {
       ? `Came home by the washing basket`
       : `Fell ${where}, the ${ordinalOf(part)} part`
   const deed = ending === "fallen" ? deedOf(felledBy) : null
-  const told = tellPrints(run.gear.prints, hasWon || isSafe, legacy.gold)
+  const told = tellPrints(run.gear.prints, hasWon || isSafe, guild.gold)
   // This is what the next one will hear of.
   const grudge = deed && meansIt(lordName(deed.by))
   const more =
@@ -265,8 +265,8 @@ const createTale = (run: Run, legacy: Legacy) => {
   const isFallen = ending === "fallen"
   const plainly = isFallen ? whatDidIt(run) : null
   const gold = isFallen
-    ? createHeaps(legacy.family[legacy.family.length - 1], legacy.luck)
-    : createBrought(run, legacy)
+    ? createHeaps(guild.ringers[guild.ringers.length - 1], guild.luck)
+    : createBrought(run, guild)
   gold.view.y = isFallen ? HEAPS_AT : BROUGHT_AT
   const lines = stack(
     [
@@ -307,7 +307,7 @@ const createTale = (run: Run, legacy: Legacy) => {
   }
 }
 
-/** The end of a run: whoever it was becomes a pane in the family's window. */
+/** The end of a run: whoever it was becomes a pane in the guild's window. */
 export const createSummaryPage = (hands: Hands): Page => {
   const surface = createSurface("summary")
   const title = say("", MIDDLE, 50, { size: 56 })
@@ -381,7 +381,7 @@ export const createSummaryPage = (hands: Hands): Page => {
     view,
     setPlate: surface.setPlate,
     rest: surface.rest,
-    enter({ screen, legacy }) {
+    enter({ screen, guild }) {
       if (screen.name !== "summary") return
       const { run: now, opened } = screen
       run = now
@@ -406,25 +406,25 @@ export const createSummaryPage = (hands: Hands): Page => {
         height: 340,
         scale: 1.75,
       })
-      tale = createTale(run, legacy)
+      tale = createTale(run, guild)
       prints = createBroughtPrints(run.gear.prints, isHome(run))
       stand.addChild(prints.view, last.view, tale.view)
 
       for (const child of outlook.removeChildren())
         child.destroy({ children: true })
       // The hen comes next, and her feathers may be painted until then.
-      preloadPictures([...feathersOf(legacy).keys()])
-      outlook.addChild(createOutlook(legacy, opened))
+      preloadPictures([...feathersOf(guild).keys()])
+      outlook.addChild(createOutlook(guild, opened))
       outlook.alpha = 0
 
       for (const child of panes.removeChildren())
         child.destroy({ children: true })
-      const { family } = legacy
-      const out = countGone(family.length)
-      all = family.slice(out).map(createPane)
+      const { ringers } = guild
+      const out = countGone(ringers.length)
+      all = ringers.slice(out).map(createPane)
       newest = all.length - 1
       panes.addChild(...all.map((pane) => pane.view))
-      const place = placeOfPane(FAMILY_ROW / 2)
+      const place = placeOfPane(GUILD_ROW / 2)
       gone.position.set(place.x - 70, 142)
       gone.text =
         out > 0 ? `The ringers, and ${out} before them` : "The ringers"

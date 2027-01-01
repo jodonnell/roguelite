@@ -5,7 +5,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { NO_INPUT } from "@/src/sim/input"
-import { createLegacy } from "@/src/sim/legacy"
+import { createGuild } from "@/src/sim/guild"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { seedRandom } from "@/src/sim/random"
 import type { RoomName } from "@/src/sim/rooms"
@@ -29,7 +29,7 @@ type Game = Readonly<{
   at: "lord" | "start"
   hero: HeroName
   seed: number
-  /** How much gold the family has spent before. */
+  /** How much gold the guild has spent before. */
   spent: number
   /** It gets up again after each hit. */
   isTough?: true
@@ -121,10 +121,10 @@ const playGame = (game: Game) => {
   const begun = beginGame(game)
   const { keeper } = begun
   let { run, bot } = begun
-  const legacy = createLegacy(seed)
+  const guild = createGuild(seed)
   const screenOf = (of: Run) =>
     ({ name: "run", run: of, isPaused: false, bought: [] }) as const
-  const gameOf = (of: Run) => ({ screen: screenOf(of), legacy })
+  const gameOf = (of: Run) => ({ screen: screenOf(of), guild })
   const listen = createListener(gameOf(run) as never)
   const told: Told[] = []
   let over = at === "lord" ? -1 : 0

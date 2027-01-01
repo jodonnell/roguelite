@@ -1,5 +1,5 @@
 import { Container } from "pixi.js"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import { foes } from "@/src/sim/foes"
 import { isHuntedHere } from "@/src/sim/hunter/hunter"
 import type { Run } from "@/src/sim/state"
@@ -62,7 +62,7 @@ export const createArrival = () => {
         steps = 0
       }
     },
-    draw(run: Run, { hasMetHunter }: Legacy) {
+    draw(run: Run, { hasMetHunter }: Guild) {
       const taunt = tauntOf(run)
       line.text = hasMetHunter && taunt ? `“${taunt}”` : LINE
       line.visible = !hasMetHunter || taunt !== ""

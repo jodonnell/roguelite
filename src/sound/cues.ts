@@ -1,4 +1,4 @@
-import { isHome } from "@/src/sim/legacy"
+import { isHome } from "@/src/sim/guild"
 import type { Game, Screen } from "@/src/session/game"
 import { arrivalsOf, type Beat, beatAt, type Tale } from "@/src/session/belfry"
 import { isRecord } from "@/src/session/record"
@@ -126,7 +126,7 @@ export type Cue = Readonly<
     | { type: "won" }
     /** Light runs from the last room through the castle. See `homeward.ts`. */
     | { type: "castleLit"; left: number; part: number; lit: number }
-    /** The hero has more gold than anybody of the family ever brought home. */
+    /** The hero has more gold than anybody of the guild ever brought home. */
     | { type: "record" }
     /** On the pages between runs. */
     /** The title is left. */
@@ -141,7 +141,7 @@ export type Cue = Readonly<
     | { type: "tooDear" }
     /** A part of the end of the story is told. */
     | { type: "told"; part: EndingPart }
-    /** The end of it all goes on to this, or so many of the family have their light. */
+    /** The end of it all goes on to this, or so many of the guild have their light. */
     | { type: "belfry"; what: Beat["what"] | "pane"; lit: number }
     /** The castle of the day, the chronicle and the wardrobe are opened. */
     | { type: "dayBroke" | "chronicleOpened" | "wardrobeOpened" }
@@ -149,7 +149,7 @@ export type Cue = Readonly<
     | { type: "waitsForKey" | "keySet" | "keyRefused" | "keysReset" }
     /** A candle at the gate was lit, or put out. So many burn now. */
     | { type: "candleLit"; count: number; isOut: boolean }
-    /** A light flies to the family's window, and is there. */
+    /** A light flies to the guild's window, and is there. */
     | (Voiced & { type: "lightLeft" })
     | { type: "lightCame"; hasWon: boolean }
     | { type: "setOut" }
@@ -178,11 +178,11 @@ export const mergeCues = (cues: readonly Cue[]): Cue[] => {
   })
 }
 
-const sumOf = (levels: Game["legacy"]["levels"]) =>
+const sumOf = (levels: Game["guild"]["levels"]) =>
   Object.values(levels).reduce((sum, level) => sum + level, 0)
 
-/** How much the family has had made, to wear and to fight with. */
-const madeOf = ({ gear, arms }: Game["legacy"]) =>
+/** How much the guild has had made, to wear and to fight with. */
+const madeOf = ({ gear, arms }: Game["guild"]) =>
   Object.values(gear.has).reduce((sum, tier) => sum + tier + 1, 0) +
   arms.has.length
 
@@ -195,8 +195,8 @@ const inBelfry = (tale: Tale, steps: number) => ({
 })
 
 /** What the pages are like now, to see later what has changed. */
-const lookAt = (screen: Screen, legacy: Game["legacy"]) => ({
-  lit: legacy.lit.length,
+const lookAt = (screen: Screen, guild: Game["guild"]) => ({
+  lit: guild.lit.length,
   name: screen.name,
   part: screen.name === "ending" ? screen.part : null,
   belfry: screen.name === "belfry" ? inBelfry(screen.tale, screen.steps) : null,
@@ -209,13 +209,13 @@ const lookAt = (screen: Screen, legacy: Game["legacy"]) => ({
     screen.name === "summary" && isHome(screen.run)
       ? screen.run.gear.prints
       : [],
-  levels: { ...legacy.levels },
+  levels: { ...guild.levels },
   chosen: "chosen" in screen ? screen.chosen : null,
   isPaused: screen.name === "run" && screen.isPaused,
-  bought: sumOf(legacy.levels) + madeOf(legacy),
-  pieces: { ...legacy.gear.has },
+  bought: sumOf(guild.levels) + madeOf(guild),
+  pieces: { ...guild.gear.has },
   /** What is put on or taken off, and taken up or laid down. */
-  outfit: [legacy.gear.outfit, legacy.arms.held]
+  outfit: [guild.gear.outfit, guild.arms.held]
     .flatMap((all) => Object.values(all))
     .join(),
   tolls: screen.name === "opening" ? tollsBy(screen.steps) : 0,
@@ -254,12 +254,12 @@ const ofBelfry = (
 /** Listens to a game. It is asked after each step, and only then. */
 export const createListener = (first: Game) => {
   const listenToRun = createRunListener()
-  let before = lookAt(first.screen, first.legacy)
+  let before = lookAt(first.screen, first.guild)
   /** The run whose gold is listened to, and whether it was a record already. */
   let richest: { run: Run; wasMost: boolean } | null = null
 
-  const ofRecord = (run: Run, { family }: Game["legacy"]): Cue[] => {
-    const isMost = isRecord(run.gold, family)
+  const ofRecord = (run: Run, { ringers }: Game["guild"]): Cue[] => {
+    const isMost = isRecord(run.gold, ringers)
     const isNew = isMost && richest?.run === run && !richest.wasMost
     const wasMost = richest?.run === run && richest.wasMost
     richest = { run, wasMost: isMost || wasMost }
@@ -341,13 +341,13 @@ export const createListener = (first: Game) => {
     return now.refusals > before.refusals ? [{ type: "tooDear", side }] : []
   }
 
-  return ({ screen, legacy }: Game): Cue[] => {
-    const now = lookAt(screen, legacy)
+  return ({ screen, guild }: Game): Cue[] => {
+    const now = lookAt(screen, guild)
     const cues = ofPages(now)
     before = now
     // While it is paused, the events of its last step are still there.
     if (screen.name !== "run" || screen.isPaused) return cues
-    const ofGold = ofRecord(screen.run, legacy)
+    const ofGold = ofRecord(screen.run, guild)
     return [...cues, ...listenToRun(screen.run), ...ofGold]
   }
 }

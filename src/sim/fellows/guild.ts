@@ -1,11 +1,11 @@
 import type { Ringer } from "@/src/sim/ringers"
-import type { Ancestor, Legacy } from "@/src/sim/legacy"
+import type { Gone, Guild } from "@/src/sim/guild"
 import { isLost } from "@/src/sim/remembered"
 import type { Run } from "@/src/sim/state"
 import { firstNameOf, type FellowsName, type FellowsPlan } from "./fellows"
 
 /*
- * Who of a family lives, and who sits in the castle and waits, by all that became of its
+ * Who of a guild lives, and who sits in the castle and waits, by all that became of its
  * ringers. Nothing of this is kept in the save but who was carried home.
  */
 
@@ -16,7 +16,7 @@ const MOST_WAITING = 3
 /** So many stand by the rope at home. */
 const MOST_READY = 2
 
-type Family = readonly Ancestor[]
+type Ringers = readonly Gone[]
 
 const ringerOf = ({ name, hero, quirk, second }: Ringer): Ringer => ({
   name,
@@ -26,9 +26,9 @@ const ringerOf = ({ name, hero, quirk, second }: Ringer): Ringer => ({
 })
 
 /** Who sits in the next castle, the last that fell first. */
-export const waitingIn = (family: Family): FellowsPlan["waiting"] => {
+export const waitingIn = (before: Ringers): FellowsPlan["waiting"] => {
   let waiting: FellowsPlan["waiting"] = []
-  for (const one of family) {
+  for (const one of before) {
     waiting = waiting
       .filter(({ ringer }) => !one.carried?.includes(ringer.name))
       .map(({ ringer, hopes }) => ({ ringer, hopes: hopes - 1 }))
@@ -47,12 +47,12 @@ type Living = Readonly<{
 }>
 
 /** Who is at home, the last that got there first. */
-export const livingIn = (family: Family): readonly Living[] => {
+export const livingIn = (before: Ringers): readonly Living[] => {
   const living = new Map<string, Living>()
-  for (const one of family) {
+  for (const one of before) {
     living.delete(one.name)
     for (const name of one.carried ?? []) {
-      const ringer = family.find((other) => other.name === name)
+      const ringer = before.find((other) => other.name === name)
       if (ringer)
         living.set(name, {
           ringer: ringerOf(ringer),
@@ -83,10 +83,10 @@ const taleOf = ({ ringer, gold, by }: Living, name: FellowsName): string => {
  */
 export const withLiving = (
   ringers: readonly Ringer[],
-  { family }: Pick<Legacy, "family">,
+  { ringers: before }: Pick<Guild, "ringers">,
   name: FellowsName,
 ): readonly Ringer[] => {
-  const living = livingIn(family).toSorted(
+  const living = livingIn(before).toSorted(
     (a, b) => Number(!!b.by) - Number(!!a.by),
   )
   // No two that stand side by side are the same hero.
@@ -104,7 +104,7 @@ export const withLiving = (
 
 /** What this idea puts into the run of a ringer. */
 export const fellowsPlanFor = (
-  { family }: Pick<Legacy, "family">,
+  { ringers: before }: Pick<Guild, "ringers">,
   { name: sent }: Ringer,
   name: FellowsName,
 ): FellowsPlan => {
@@ -112,10 +112,10 @@ export const fellowsPlanFor = (
     ringer.name !== sent
   return {
     name,
-    waiting: name === "piggyback" ? waitingIn(family).filter(isOther) : [],
+    waiting: name === "piggyback" ? waitingIn(before).filter(isOther) : [],
     ready:
       name === "relief"
-        ? livingIn(family)
+        ? livingIn(before)
             .filter(isOther)
             .slice(0, MOST_READY)
             .map(({ ringer }) => ringer)
@@ -124,7 +124,7 @@ export const fellowsPlanFor = (
 }
 
 /** Those who were taken home by the rope in this run: they live. */
-export const relievedIn = ({ fellows, part }: Run): Ancestor[] =>
+export const relievedIn = ({ fellows, part }: Run): Gone[] =>
   (fellows?.relieved ?? []).map((ringer) => ({
     ...ringer,
     gold: 0,

@@ -3,7 +3,7 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "../src/draw/size"
 import { GO_PLACE } from "../src/session/feathers"
 import type { Game } from "../src/session/game"
 import { hurry } from "./hurry"
-import { bringOldFamily } from "./oldFamily"
+import { bringOldGuild } from "./oldGuild"
 import { paintNothing } from "./paintNothing"
 import { doUntil, passStep, pressUntil } from "./press"
 
@@ -12,7 +12,7 @@ declare const game: Game
 const screenOf = (page: Page) => page.evaluate(() => game.screen.name)
 
 test("the keys lead into the castle, and the save lasts", async ({ page }) => {
-  await bringOldFamily(page, 5)
+  await bringOldGuild(page, 5)
   await paintNothing(page)
   await hurry(page)
   await test.step("starts", async () => {
@@ -47,11 +47,11 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
     await page.reload()
     await expect(page.locator("html[data-started]")).toBeAttached()
   })
-  expect(await page.evaluate(() => game.legacy.gold)).toBe(77)
+  expect(await page.evaluate(() => game.guild.gold)).toBe(77)
 })
 
 test("a mouse leads into the castle too", async ({ page }) => {
-  await bringOldFamily(page, 5)
+  await bringOldGuild(page, 5)
   await paintNothing(page)
   await hurry(page)
   await page.goto("/?debug&seed=5")
@@ -81,7 +81,7 @@ test("a mouse leads into the castle too", async ({ page }) => {
   // A feather lies where the ringer was. More clicks there don't buy it, nor does
   // a mouse that only trembles choose it.
   await page.evaluate(() => {
-    game.legacy.gold = 10_000
+    game.guild.gold = 10_000
   })
   const chosen = () =>
     page.evaluate(() =>
@@ -93,7 +93,7 @@ test("a mouse leads into the castle too", async ({ page }) => {
     await page.mouse.click(left + (i % 2), top, { delay: 80 })
     expect(await chosen()).toBe("go")
   }
-  expect(await page.evaluate(() => game.legacy.levels)).toEqual({})
+  expect(await page.evaluate(() => game.guild.levels)).toEqual({})
 
   await clickUntil(GO_PLACE.x, GO_PLACE.y, "run")
 })

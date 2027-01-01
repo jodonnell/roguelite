@@ -14,7 +14,7 @@ import {
   offerOf,
   outfitOf,
 } from "@/src/sim/gear/wardrobe"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 
 /*
  * How a bot chooses what it wears: as somebody does who likes a finer piece, and
@@ -37,26 +37,26 @@ const worthOf = (worn: Worn): number => {
   )
 }
 
-/** How much better off a family is with this on. */
-const gainOf = (legacy: Legacy, piece: PieceName, tier: number) => {
+/** How much better off a guild is with this on. */
+const gainOf = (guild: Guild, piece: PieceName, tier: number) => {
   const { slot } = pieceOf(piece)
-  const worn = outfitOf(legacy.gear)
+  const worn = outfitOf(guild.gear)
   return worthOf({ ...worn, [slot]: { piece, tier } }) - worthOf(worn)
 }
 
 /** Has made what helps the most, while there is gold for it. Tells how many that were. */
-export const visitWardrobe = (legacy: Legacy): number => {
+export const visitWardrobe = (guild: Guild): number => {
   let made = 0
   for (;;) {
-    const [best] = affordablePieces(legacy)
+    const [best] = affordablePieces(guild)
       .map((name) => {
-        const tier = offerOf(legacy, name)?.tier ?? 0
-        return { name, gain: gainOf(legacy, name, tier) }
+        const tier = offerOf(guild, name)?.tier ?? 0
+        return { name, gain: gainOf(guild, name, tier) }
       })
       .filter(({ gain }) => gain > 0)
       .sort((a, b) => b.gain - a.gain)
     if (!best) return made
-    buyPiece(legacy, best.name)
+    buyPiece(guild, best.name)
     made += 1
   }
 }

@@ -24,12 +24,12 @@ import {
 import { FIRST_RINGER, FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { drawRingers, type Ringer, statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
-import { fellowsPlanFor, withLiving } from "@/src/sim/fellows/family"
+import { fellowsPlanFor, withLiving } from "@/src/sim/fellows/guild"
 import type { FellowsName } from "@/src/sim/fellows/fellows"
 import {
   affordable,
   buy,
-  createLegacy,
+  createGuild,
   endRun,
   giveUp,
   learnedIn,
@@ -37,9 +37,9 @@ import {
   isOpen,
   openParts,
   leftOf,
-  type Legacy,
+  type Guild,
   startColorOf,
-} from "@/src/sim/legacy"
+} from "@/src/sim/guild"
 import { lookAt, newsAt } from "@/src/sim/news"
 import { draw } from "@/src/sim/random"
 import { onward } from "@/src/sim/descent"
@@ -80,7 +80,7 @@ import {
 export type Screen =
   | {
       name: "title"
-      /** What there is on it. A family that has just begun has less. */
+      /** What there is on it. A guild that has just begun has less. */
       choices: readonly TitleChoice[]
       /** The run that one can go on with, as it was at its last door. */
       kept: Run | null
@@ -143,7 +143,7 @@ export type Screen =
   | {
       name: "summary"
       run: Run
-      /** The light has reached the ringer's pane in the family's window. */
+      /** The light has reached the ringer's pane in the guild's window. */
       hasLight: boolean
       /** The upgrades that were closed before this run, and aren't any more. */
       opened: readonly UpgradeName[]
@@ -172,7 +172,7 @@ type Choice =
   | DeedName
 
 export type Game = Readonly<{
-  legacy: Legacy
+  guild: Guild
   readonly screen: Screen
   /** Whether the screen has been seen for long enough to take presses. */
   readonly isSettled: boolean
@@ -244,11 +244,11 @@ const OF_VOLUME: readonly string[] = ["mute", "louder", "quieter"]
 
 const names = Object.keys(upgrades) as UpgradeName[]
 
-/** The upgrade that a family is led to, until it has one. */
-const firstOf = (legacy: Legacy) =>
-  legacy.bosses === 0 &&
-  Object.keys(legacy.levels).length === 0 &&
-  affordable(legacy).includes(FIRST_UPGRADE)
+/** The upgrade that a guild is led to, until it has one. */
+const firstOf = (guild: Guild) =>
+  guild.bosses === 0 &&
+  Object.keys(guild.levels).length === 0 &&
+  affordable(guild).includes(FIRST_UPGRADE)
     ? FIRST_UPGRADE
     : null
 
@@ -279,7 +279,7 @@ export const createGame = ({
   const keeper = createKeeper(storage, version)
   const loaded = keeper.load(seed)
   /** With a run that is kept, it is as it was before that run. */
-  const { legacy } = loaded
+  const { guild } = loaded
   /** The run that the title offers to go on with. */
   let kept = loaded.run
   const titleNow = (): Screen => ({
@@ -289,8 +289,8 @@ export const createGame = ({
     choices: [
       ...(kept ? (["goOn"] as const) : []),
       "begin",
-      ...(legacy.lore.hasSmallDoor ? (["smallDoor"] as const) : []),
-      ...(legacy.family.length > 0 ? (["daily", "chronicle"] as const) : []),
+      ...(guild.lore.hasSmallDoor ? (["smallDoor"] as const) : []),
+      ...(guild.ringers.length > 0 ? (["daily", "chronicle"] as const) : []),
       "options",
       "quit",
     ],
@@ -314,14 +314,14 @@ export const createGame = ({
    * carries isn't: closing the page, or leaving, is no way home.
    */
   const save = (run: Run | null = kept) => {
-    keeper.saveLegacy(run ? learnedIn(legacy, run) : legacy)
-    // The family has changed, and goes on with the run.
-    if (kept) keeper.keep({ legacy, run: kept })
+    keeper.saveGuild(run ? learnedIn(guild, run) : guild)
+    // The guild has changed, and goes on with the run.
+    if (kept) keeper.keep({ guild, run: kept })
   }
   /** Reads all again, as another window has changed it. */
   const reload = () => {
     const now = keeper.load(seed)
-    Object.assign(legacy, now.legacy)
+    Object.assign(guild, now.guild)
     kept = now.run
     bought = []
     show(titleNow())
@@ -336,13 +336,13 @@ export const createGame = ({
     reload()
     return false
   }
-  const ringersOf = (from: Legacy) => {
-    const ringers = drawRingers(from, from.family.length, from.deeds)
+  const ringersOf = (from: Guild) => {
+    const ringers = drawRingers(from, from.ringers.length, from.deeds)
     return fellows ? withLiving(ringers, from, fellows) : ringers
   }
   /** The three ringers, one of whom is sent next. */
   const showRingers = () => {
-    const drawn = ringersOf(legacy)
+    const drawn = ringersOf(guild)
     const hero = fun?.hero
     const ringers = hero ? drawn.map((ringer) => ({ ...ringer, hero })) : drawn
     show({ name: "ringers", ringers, chosen: 0 })
@@ -351,9 +351,9 @@ export const createGame = ({
   /** Starts a run that is played, and not only looked at. */
   const startOwn: typeof startRun = (options) =>
     recorder ? recorder.starts(options, startRun) : startRun(options)
-  /** Draws from what is handed to it: the legacy, or a copy to look ahead with. */
+  /** Draws from what is handed to it: the guild, or a copy to look ahead with. */
   const beginRun = (
-    from: Legacy,
+    from: Guild,
     ringer: Ringer,
     part = 0,
     start: typeof startRun = startRun,
@@ -370,7 +370,7 @@ export const createGame = ({
         deeds: from.deeds,
       }),
       color: startColorOf(from),
-      gone: from.family.length,
+      gone: from.ringers.length,
       met: from.met,
       beaten: from.beaten,
       remembered: from.remembered,
@@ -378,8 +378,8 @@ export const createGame = ({
       luck: from.luck,
       // The first of all has a castle that teaches everything.
       isNew:
-        from.family.length > 0 &&
-        from.family.every(({ hero }) => hero !== ringer.hero),
+        from.ringers.length > 0 &&
+        from.ringers.every(({ hero }) => hero !== ringer.hero),
       left: leftOf(from),
       gear: {
         worn,
@@ -392,8 +392,8 @@ export const createGame = ({
       deeds: from.deeds,
       panes: from.panes,
       recipe: from.recipe,
-      // The first of the family meets nobody yet: there is enough to find out.
-      known: from.family.length > 0 ? from.folk : undefined,
+      // The first of the guild meets nobody yet: there is enough to find out.
+      known: from.ringers.length > 0 ? from.folk : undefined,
       lore: from.lore,
       isBySmallDoor,
       ...(wild && { wild }),
@@ -402,7 +402,7 @@ export const createGame = ({
     })
   }
   const nextRun = (ringer: Ringer, part = 0) => {
-    const run = beginRun(legacy, ringer, part, startOwn)
+    const run = beginRun(guild, ringer, part, startOwn)
     save()
     return run
   }
@@ -416,51 +416,51 @@ export const createGame = ({
   }
 
   /**
-   * Has a piece made, if there is a finer one to be had and gold for it. What the family
+   * Has a piece made, if there is a finer one to be had and gold for it. What the guild
    * has already is put on or taken off.
    */
   const useWardrobe = (what: PieceName | RackPlace, { hero }: Ringer) => {
     if (isRackPlace(what)) return useRack(what, hero)
-    const isToBuy = affordablePieces(legacy).includes(what)
-    return isToBuy ? buyPiece(legacy, what) : wearOwn(legacy.gear, what)
+    const isToBuy = affordablePieces(guild).includes(what)
+    return isToBuy ? buyPiece(guild, what) : wearOwn(guild.gear, what)
   }
   /** Has a weapon made, or the ringer set out with one that there is. */
   const useRack = (place: RackPlace, hero: HeroName) => {
     const weapon = weaponAt(place, hero)
     if (weapon === undefined) return false
     if (weapon === null) {
-      takeOwn(legacy.arms, hero)
+      takeOwn(guild.arms, hero)
       return true
     }
-    return buyWeapon(legacy, weapon) || takeWeapon(legacy.arms, weapon)
+    return buyWeapon(guild, weapon) || takeWeapon(guild.arms, weapon)
   }
-  /** Where a family is led to on the page of the hen: past nothing that it can pay for. */
+  /** Where a guild is led to on the page of the hen: past nothing that it can pay for. */
   const leadOf = ({ hero }: Ringer) => {
-    const isNew = legacy.looked.wardrobe === undefined
-    const isLed = isNew && hasWardrobe(legacy.gear)
+    const isNew = guild.looked.wardrobe === undefined
+    const isLed = isNew && hasWardrobe(guild.gear)
     return (
-      firstOf(legacy) ??
-      (isLed ? "wardrobe" : (payableFor(legacy, hero, lastFeather) ?? "go"))
+      firstOf(guild) ??
+      (isLed ? "wardrobe" : (payableFor(guild, hero, lastFeather) ?? "go"))
     )
   }
   const toHen = (ringer: Ringer) =>
     show({ name: "upgrades", ringer, chosen: leadOf(ringer), refusals: 0 })
   /** What is new behind a door is seen by going through it. */
   const goThrough = (door: HenDoor, ringer: Ringer) => {
-    const news = newsAt(legacy, door)
+    const news = newsAt(guild, door)
     // Whoever is led there first of all hasn't seen yet what the hen has to sell.
-    const isBeforeHen = legacy.looked.wardrobe === undefined
+    const isBeforeHen = guild.looked.wardrobe === undefined
     const way =
-      isBeforeHen && payableFor(legacy, ringer.hero, null) ? "hen" : "go"
-    lookAt(legacy, door)
+      isBeforeHen && payableFor(guild, ringer.hero, null) ? "hen" : "go"
+    lookAt(guild, door)
     save()
     if (door === "gate") show({ name: door, ringer, chosen: "go", refusals: 0 })
     else {
       // It opens at what can be made for the first time.
       const isNew = (one: string) => news.includes(one)
-      const weapon = affordableWeapons(legacy).find(isNew)
+      const weapon = affordableWeapons(guild).find(isNew)
       const fresh =
-        affordablePieces(legacy).find(isNew) ??
+        affordablePieces(guild).find(isNew) ??
         RACK_PLACES.find(
           (place) => !!weapon && weaponAt(place, ringer.hero) === weapon,
         )
@@ -470,8 +470,8 @@ export const createGame = ({
   /** The candles that may be lit, and the doors that a lord has left open. */
   const isAtGate = (what: unknown): what is CandleName | GateDoor =>
     isGateDoor(what)
-      ? openParts(legacy).includes(partBehind(what))
-      : (openCandles(legacy) as readonly unknown[]).includes(what)
+      ? openParts(guild).includes(partBehind(what))
+      : (openCandles(guild) as readonly unknown[]).includes(what)
   const visit = (day: string) => {
     const { random, ringer, levels, candles, part } = dailyOf(day)
     const run = startOwn({
@@ -480,12 +480,12 @@ export const createGame = ({
       levels,
       stats: statsOf(ringer, levels),
       color: 0,
-      met: legacy.met,
+      met: guild.met,
       part,
       last: part,
       candles,
-      deeds: legacy.deeds,
-      // It is the same for everybody, whatever their families have done.
+      deeds: guild.deeds,
+      // It is the same for everybody, whatever their guilds have done.
       boons: [],
       // Nothing comes home from there.
       gear: { known: null },
@@ -494,15 +494,15 @@ export const createGame = ({
   }
 
   const endVisit = (run: Run, day: string) => {
-    endDaily(legacy, day, run)
-    chronicle(legacy, run.deeds.done)
+    endDaily(guild, day, run)
+    chronicle(guild, run.deeds.done)
     save()
     show({ name: "daily", day, run })
   }
   const showSummary = (run: Run, opened: readonly UpgradeName[]) =>
     show({ name: "summary", run, hasLight: false, opened })
-  /** Hands down to a family what a run that is over has brought. */
-  const handDown = (to: Legacy, run: Run) => {
+  /** Hands down to a guild what a run that is over has brought. */
+  const handDown = (to: Guild, run: Run) => {
     const part = endingOf(to, run)
     endRun(to, run)
     if (part) to.endings = part
@@ -517,36 +517,36 @@ export const createGame = ({
    */
   const settle = (run: Run) => {
     settled = run
-    const after = readBack(writeDown(legacy)) as Legacy
+    const after = readBack(writeDown(guild)) as Guild
     handDown(after, run)
     // First this, as it makes room.
     keeper.drop()
-    keeper.saveLegacy(after)
+    keeper.saveGuild(after)
   }
   /** Keeps a run as it is now. Tells whether one can go on with it. */
   const keep = (run: Run) => {
     save(run)
-    return keeper.keep({ legacy, run })
+    return keeper.keep({ guild, run })
   }
   /** What opened up in the run that is over. */
   let opened: readonly UpgradeName[] = []
   const end = (run: Run) => {
-    const closed = names.filter((name) => !isOpen(legacy, name))
-    const part = handDown(legacy, run)
+    const closed = names.filter((name) => !isOpen(guild, name))
+    const part = handDown(guild, run)
     save()
-    opened = closed.filter((name) => isOpen(legacy, name))
+    opened = closed.filter((name) => isOpen(guild, name))
     if (run.ending !== "won") showSummary(run, opened)
     else {
-      const tale = taleOf(legacy.family)
+      const tale = taleOf(guild.ringers)
       show({ name: "belfry", run, tale, steps: 0, since: 0, part })
     }
   }
   const showChronicle = () => {
-    const news = newsAt(legacy, "chronicle")
-    const fresh = legacy.deeds.filter((name) => news.includes(name))
-    const chosen = fresh[0] ?? legacy.deeds.at(-1) ?? deedNames[0]
+    const news = newsAt(guild, "chronicle")
+    const fresh = guild.deeds.filter((name) => news.includes(name))
+    const chosen = fresh[0] ?? guild.deeds.at(-1) ?? deedNames[0]
     show({ name: "chronicle", chosen, fresh })
-    lookAt(legacy, "chronicle")
+    lookAt(guild, "chronicle")
     save()
   }
 
@@ -587,11 +587,11 @@ export const createGame = ({
             ask()
             break
           }
-          // The first of the family is chosen by where it stood.
-          if (legacy.family.length > 0) showRingers()
-          else if (legacy.hasHeard) setOut(nextRun(FIRST_RINGER))
+          // The first of the guild is chosen by where it stood.
+          if (guild.ringers.length > 0) showRingers()
+          else if (guild.hasHeard) setOut(nextRun(FIRST_RINGER))
           else {
-            legacy.hasHeard = true
+            guild.hasHeard = true
             save()
             show({ name: "opening", steps: 0, next: nextRun(FIRST_RINGER) })
           }
@@ -631,10 +631,10 @@ export const createGame = ({
           const way = [right, right ? 0 : down] as const
           const isAtDoor = chosen === "go" || isHenDoor(chosen)
           const door = isAtDoor
-            ? nextDoor(openDoors(legacy), chosen, ...way)
+            ? nextDoor(openDoors(guild), chosen, ...way)
             : null
           const from = isAtDoor ? "go" : chosen
-          const next = door ?? nextFeather(legacy, from, ...way, lastFeather)
+          const next = door ?? nextFeather(guild, from, ...way, lastFeather)
           if (next !== "go" && !isHenDoor(next)) lastFeather = next
           screen.chosen = next
         }
@@ -644,11 +644,11 @@ export const createGame = ({
           goThrough(screen.chosen, screen.ringer)
         } else {
           const { chosen, ringer } = screen
-          const isFirst = chosen === firstOf(legacy)
-          if (buy(legacy, chosen)) {
+          const isFirst = chosen === firstOf(guild)
+          if (buy(guild, chosen)) {
             bought = [...new Set([...bought, chosen])]
-            chronicle(legacy)
-            if (isFirst || !affordable(legacy).includes(chosen)) {
+            chronicle(guild)
+            if (isFirst || !affordable(guild).includes(chosen)) {
               screen.chosen = leadOf(ringer)
             }
             save()
@@ -670,7 +670,7 @@ export const createGame = ({
         if (!isConfirmed) break
         if (isGateDoor(screen.chosen)) {
           setOut(nextRun(screen.ringer, partBehind(screen.chosen)))
-        } else if (toggleCandle(legacy, screen.chosen)) save()
+        } else if (toggleCandle(guild, screen.chosen)) save()
         else screen.refusals += 1
         break
       case "wardrobe": {
@@ -691,7 +691,7 @@ export const createGame = ({
         if (chosen === "go") setOut(nextRun(ringer))
         else if (chosen === "hen") toHen(ringer)
         else if (useWardrobe(chosen, ringer)) {
-          lookAt(legacy, "wardrobe")
+          lookAt(guild, "wardrobe")
           save()
         } else screen.refusals += 1
         break
@@ -794,12 +794,12 @@ export const createGame = ({
   const foresee = () => {
     if (screen.name === "run") return null
     if (kept) return kept
-    const copy = { ...legacy }
+    const copy = { ...guild }
     if ("ringer" in screen) {
       return beginRun(copy, screen.ringer, partOf(screen))
     }
     if (screen.name === "opening") return screen.next
-    const gone = copy.family.length
+    const gone = copy.ringers.length
     if (gone === 0) return beginRun(copy, FIRST_RINGER)
     const ringers = screen.name === "ringers" ? screen.ringers : ringersOf(copy)
     return beginRun(copy, ringers[0])
@@ -808,13 +808,13 @@ export const createGame = ({
     foresee()
   } catch {
     // The save tells of something that is no longer in the game. As nobody could go on
-    // with it, it makes no sense, and a family begins anew.
-    Object.assign(legacy, createLegacy(seed))
+    // with it, it makes no sense, and a guild begins anew.
+    Object.assign(guild, createGuild(seed))
     screen = titleNow()
   }
 
   return {
-    legacy,
+    guild,
     get screen() {
       return screen
     },
@@ -833,7 +833,7 @@ export const createGame = ({
         (key) => takesPresses && buttons[key] && !before[key],
         aim,
       )
-      recorder?.sees(screen, legacy)
+      recorder?.sees(screen, guild)
     },
     open(page) {
       if (screen.name !== "title") return
@@ -874,9 +874,9 @@ export const createGame = ({
         return
       }
       if (screen.name === "upgrades") {
-        const isDoor = isHenDoor(what) && openDoors(legacy).includes(what)
+        const isDoor = isHenDoor(what) && openDoors(guild).includes(what)
         if (isDoor || what === "go") screen.chosen = what
-        else if (isUpgrade(what) && isGrown(legacy, what)) {
+        else if (isUpgrade(what) && isGrown(guild, what)) {
           screen.chosen = what
           lastFeather = what
         }

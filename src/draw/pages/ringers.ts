@@ -5,7 +5,7 @@ import { cutGlass } from "@/src/draw/furniture/cutGlass"
 import { fan } from "@/src/draw/glass/cuts"
 import { createPart } from "@/src/draw/glass/part"
 import { heroes, type HeroName } from "@/src/sim/heroes"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import { reminder } from "@/src/draw/hunter/telling"
 import { mix } from "@/src/draw/between"
 import { INK } from "@/src/draw/look"
@@ -261,7 +261,7 @@ export const createRingersPage = (hands: Hands): Page => {
     content.addChildAt(target, 0)
   })
 
-  const show = (ringers: readonly Ringer[], { family }: Legacy) => {
+  const show = (ringers: readonly Ringer[], { ringers: before }: Guild) => {
     if (shown?.ringers === ringers) return shown.all
     for (const child of stand.removeChildren())
       child.destroy({ children: true })
@@ -271,7 +271,7 @@ export const createRingersPage = (hands: Hands): Page => {
         ringer,
         x,
         y - RINGER_STANDS,
-        family.some(({ hero }) => hero === ringer.hero),
+        before.some(({ hero }) => hero === ringer.hero),
       )
       stand.addChild(made.view)
       return made
@@ -293,7 +293,7 @@ export const createRingersPage = (hands: Hands): Page => {
       time += seconds
       if (game.screen.name === "ringers") screen = game.screen
       if (!screen) return
-      const all = show(screen.ringers, game.legacy)
+      const all = show(screen.ringers, game.guild)
       const glow = surface.glow()
       const isNew = chosen !== screen.chosen
       if (isNew && chosen >= 0) all[screen.chosen]?.hop()
@@ -314,8 +314,8 @@ export const createRingersPage = (hands: Hands): Page => {
         all.forEach((ringer, i) => ringer.step(i === chosen))
       }
       all.forEach((ringer, i) => ringer.draw(i === chosen, seconds))
-      purse.draw(game.legacy.gold, seconds)
-      owes.text = reminder(game.legacy.hoard, !!game.legacy.hasMetHunter)
+      purse.draw(game.guild.gold, seconds)
+      owes.text = reminder(game.guild.hoard, !!game.guild.hasMetHunter)
       hints.draw(
         [
           ["choose", "See another"],

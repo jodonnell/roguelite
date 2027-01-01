@@ -15,7 +15,7 @@ import {
 } from "@/src/session/wardrobe"
 import { isToMake, weaponFor, weaponPrice } from "@/src/sim/gear/arms"
 import { type HeroName, heroes } from "@/src/sim/heroes"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import type { WeaponName } from "@/src/sim/weapons"
 import { tierOf, weaponOf } from "@/src/sim/weapons/rack"
 import { createHalo, createTag } from "./tag"
@@ -32,7 +32,7 @@ const PRINT = 0.43
 
 /** What lies in a place of the rack for this hero, and what a press does there. */
 export const lookAtRack = (
-  { arms, gold: purse }: Pick<Legacy, "arms" | "gold">,
+  { arms, gold: purse }: Pick<Guild, "arms" | "gold">,
   hero: HeroName,
   place: RackPlace,
 ) => {
@@ -106,9 +106,9 @@ export const createRackCell = (place: RackPlace) => {
     view,
     kick: (by = 0.14) => spring.kick(by),
     step: () => picture.scale.set(spring.step(1)),
-    draw(legacy: Legacy, hero: HeroName, time: number) {
+    draw(guild: Guild, hero: HeroName, time: number) {
       tag.scale.set(isReady ? 1 + 0.045 * Math.sin(time * 4.4) : 1)
-      const look = lookAtRack(legacy, hero, place)
+      const look = lookAtRack(guild, hero, place)
       const now = JSON.stringify([hero, look])
       if (now === shown) return
       shown = now

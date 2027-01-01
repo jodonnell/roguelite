@@ -150,7 +150,7 @@ const write = (foe: Foe, run: Run) => {
   const other = toX === DESKS[0] ? DESKS[1] : DESKS[0]
   const gain = Math.abs(other - hero.x) - Math.abs(toX - hero.x)
   if (gain > WORTH_IT) setWill(foe, { toX: other })
-  // What she remembers of this family comes before all else.
+  // What she remembers of this guild comes before all else.
   const opening = count === 0 ? openingOf(foe, run) : null
   const things =
     opening && isThing(opening)
@@ -366,7 +366,7 @@ const isTeaDrunk = (foe: Foe) =>
   willOf(foe).page.some(({ thing, heir }) => thing === "tea" && heir === "lord")
 
 /**
- * A boss: a spider who is the notary of the family. She reads out what the hero gets, page
+ * A boss: a spider who is the notary of the guild. She reads out what the hero gets, page
  * by page, and then it comes. Whoever turns one of the pages over leaves it to her, and as
  * nobody has ever left her anything, she has eyes for nothing else for a while.
  */

@@ -19,7 +19,7 @@ const ASIDE = 170
 const LEAST_Y = 150
 
 /**
- * What the family has paid for flies into the hero as it sets out, so that one sees
+ * What the guild has paid for flies into the hero as it sets out, so that one sees
  * where it went.
  */
 export const createGiftsView = () => {

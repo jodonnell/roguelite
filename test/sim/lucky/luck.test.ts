@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { Feller } from "@/src/sim/feller"
 import { type FoeName, foes } from "@/src/sim/foes"
-import { createLegacy, endRun } from "@/src/sim/legacy"
+import { createGuild, endRun } from "@/src/sim/guild"
 import { goDeeper } from "@/src/sim/descent"
 import { MOST_HATS, NO_LUCK } from "@/src/sim/lucky/luck"
 import type { Run } from "@/src/sim/state"
@@ -19,9 +19,9 @@ const byFoe = (kind: FoeName, isLucky?: true): Feller => ({
 /** What comes of a run in which a ringer with this much on it was felled. */
 const luckOnceFelled = (run: Run, felledBy: Feller | null, gold = 300) => {
   Object.assign(run, { ending: "fallen", felledBy, gold })
-  const legacy = createLegacy(1)
-  endRun(legacy, run)
-  return legacy.luck
+  const guild = createGuild(1)
+  endRun(guild, run)
+  return guild.luck
 }
 
 describe("who has the hat of the last ringer", () => {
@@ -88,9 +88,9 @@ describe("who has the hat of the last ringer", () => {
   it("is nobody any more once somebody has come home", () => {
     const run = newRun({ luck: luckWith("biter") })
     run.ending = "home"
-    const legacy = createLegacy(1)
-    endRun(legacy, run)
-    expect(legacy.luck).toEqual(NO_LUCK)
+    const guild = createGuild(1)
+    endRun(guild, run)
+    expect(guild.luck).toEqual(NO_LUCK)
   })
 
   it("is beaten for good, and its hat goes along into the next part", () => {
@@ -99,18 +99,18 @@ describe("who has the hat of the last ringer", () => {
     const next = goDeeper(run)
     expect(luckyOf(next).mood).toBe("beaten")
     next.ending = "home"
-    const legacy = createLegacy(1)
-    endRun(legacy, next)
-    expect(legacy.family[0].hatBack).toEqual({ name: "Ada", from: "biter" })
+    const guild = createGuild(1)
+    endRun(guild, next)
+    expect(guild.ringers[0].hatBack).toEqual({ name: "Ada", from: "biter" })
   })
 
-  it("is nobody once it is beaten, and the family knows who did that", () => {
+  it("is nobody once it is beaten, and the guild knows who did that", () => {
     const run = newRun({ luck: luckWith("biter") })
     luckyOf(run).mood = "beaten"
     run.ending = "home"
-    const legacy = createLegacy(1)
-    endRun(legacy, run)
-    expect(legacy.luck).toEqual(NO_LUCK)
-    expect(legacy.family[0].hatBack).toEqual({ name: "Ada", from: "biter" })
+    const guild = createGuild(1)
+    endRun(guild, run)
+    expect(guild.luck).toEqual(NO_LUCK)
+    expect(guild.ringers[0].hatBack).toEqual({ name: "Ada", from: "biter" })
   })
 })

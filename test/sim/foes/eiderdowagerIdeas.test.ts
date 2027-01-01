@@ -11,7 +11,7 @@ import { strikeFurniture } from "@/src/sim/stepFurniture"
 import { cutShots } from "@/src/sim/stepShots"
 import { atBoss, play, playUntil, withIdea } from "../play"
 
-/* What the eiderdowager has thought of, for a family that has beaten her twice. */
+/* What the eiderdowager has thought of, for a guild that has beaten her twice. */
 
 const herIn = (run: Run) => run.rooms[run.at].foes[0]
 const MIDDLE = SCREEN_WIDTH / 2

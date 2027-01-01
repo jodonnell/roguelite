@@ -128,7 +128,7 @@ const startGame = async () => {
       nameOf: names.nameOf,
       fullScreen,
     },
-    game.legacy.family.length > 0,
+    game.guild.ringers.length > 0,
   )
   const lostPad = createLostPad(buttonReader.device)
   stage.root.addChild(volumeView.view, lostPad.view)

@@ -3,7 +3,7 @@ import type { Screen } from "@/src/session/game"
 import { candleOf } from "@/src/sim/candles"
 import { dailyOf } from "@/src/sim/daily"
 import { heroes } from "@/src/sim/heroes"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { parts } from "@/src/sim/parts"
 import { quirks } from "@/src/sim/quirks"
@@ -58,7 +58,7 @@ export const createDailyPage = (hands: Hands): Page => {
   }
 
   /** How it went, just now and at its best. */
-  const tellBest = ({ days }: Legacy, day: string) => {
+  const tellBest = ({ days }: Guild, day: string) => {
     const best = days.find((one) => one.day === day)
     if (!best)
       return "Nobody has been there yet. It pays the first who comes home."
@@ -69,7 +69,7 @@ export const createDailyPage = (hands: Hands): Page => {
     return `Best of ${tries === 1 ? "one try" : `${tries} tries`}: ${what}`
   }
 
-  const tell = (now: Extract<Screen, { name: "daily" }>, legacy: Legacy) => {
+  const tell = (now: Extract<Screen, { name: "daily" }>, guild: Guild) => {
     const { ringer, candles, part } = dailyOf(now.day)
     const { x, top, width } = DAILY_PANEL
     const bare = { isBare: true }
@@ -124,7 +124,7 @@ export const createDailyPage = (hands: Hands): Page => {
       words.addChild(small, called, rule)
     })
     words.addChild(
-      say(tellBest(legacy, now.day), x, top + 506, {
+      say(tellBest(guild, now.day), x, top + 506, {
         ...bare,
         size: 30,
         color: SEA,
@@ -132,11 +132,11 @@ export const createDailyPage = (hands: Hands): Page => {
     )
   }
 
-  const showWeek = (legacy: Legacy) => {
+  const showWeek = (guild: Guild) => {
     empty(week)
     days.forEach((day, i) => {
       const { x, y } = placeOfDay(i)
-      const best = legacy.days.find((one) => one.day === day)
+      const best = guild.days.find((one) => one.day === day)
       const label = say(day.slice(-2).replace(/^0/, ""), x, y - 21, {
         size: 28,
         isBare: true,
@@ -159,7 +159,7 @@ export const createDailyPage = (hands: Hands): Page => {
     view,
     setPlate: surface.setPlate,
     rest: surface.rest,
-    enter({ screen: now, legacy }) {
+    enter({ screen: now, guild }) {
       if (now.name !== "daily") return
       screen = now
       isLit = false
@@ -168,10 +168,10 @@ export const createDailyPage = (hands: Hands): Page => {
       days = Array.from({ length: DAILY_WEEK }, (_, i) =>
         dayBefore(now.day, DAILY_WEEK - 1 - i),
       )
-      tell(now, legacy)
-      showWeek(legacy)
+      tell(now, guild)
+      showWeek(guild)
     },
-    draw({ legacy }, { seconds, shown }) {
+    draw({ guild }, { seconds, shown }) {
       if (!screen) return
       const glow = surface.glow()
       if (glow && !isLit) {
@@ -186,7 +186,7 @@ export const createDailyPage = (hands: Hands): Page => {
           flash: screen.run?.ending === "won" ? 0.8 : 0.2,
         })
         days.forEach((day, i) => {
-          const best = legacy.days.find((one) => one.day === day)
+          const best = guild.days.find((one) => one.day === day)
           if (!best) return
           const { x, y } = placeOfDay(i)
           const way = { from: { x, y: y - 90 }, speed: 400, flash: 0.5 }

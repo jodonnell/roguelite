@@ -77,7 +77,7 @@ export const goesLine = ({
   return GOES[why][(hunter?.steps ?? 0) > 1 ? 1 : 0]
 }
 
-/** Of one whose things it wears. Most of them never come up in the same family. */
+/** Of one whose things it wears. Most of them never come up in the same guild. */
 const ABOUT: readonly ((name: string) => string)[] = [
   (name) => `${name} ran faster.`,
   (name) => `${name} tipped better.`,

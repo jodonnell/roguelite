@@ -166,7 +166,7 @@ export const hurtHero = (
   const { steadiness } = blowStats(hero, stats)
   const isSteady = steadiness > 0 && isSwinging
   const steady = isSteady ? damage * Math.max(0, 1 - steadiness) : damage
-  // No foe or trap fells a hero who is unhurt, however weak the family begins.
+  // No foe or trap fells a hero who is unhurt, however weak the guild begins.
   const whole = steady * stats.harm * stats.tender
   const most = by === "other" ? Infinity : stats.health * MOST_AT_ONCE
   const softened = softenByCraft(run, Math.min(whole, most))

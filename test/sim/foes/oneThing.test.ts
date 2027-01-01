@@ -23,7 +23,7 @@ import { atBoss } from "../play"
 
 const LORDS = lordsHalls()
 const HEROES = Object.keys(heroes) as HeroName[]
-/** About what a family has spent when it gets to each part, and a little more. */
+/** About what a guild has spent when it gets to each part, and a little more. */
 const SPENT = [3500, 5000, 7000, 10_000, 12_000]
 const LONGEST = 3 * 60 * STEPS_PER_SECOND
 /** Of one fight of each hero. */

@@ -141,7 +141,7 @@ const layIn = (
   return true
 }
 
-/** Those that the family hasn't seen come first. */
+/** Those that the guild hasn't seen come first. */
 const inOrder = (keeper: Keeper, { seen }: Lore): HiddenName[] => {
   const names = shuffled(
     keeper,
@@ -281,7 +281,7 @@ export const placeHidden = (run: Run, isBySmallDoor = false) => {
   if (ways.length === 0) isLaid(FITS_ANYWHERE)
 }
 
-/** Puts down all else that a family finds out in the course of many ringers. */
+/** Puts down all else that a guild finds out in the course of many ringers. */
 export const placeLegends = (run: Run, isBySmallDoor = false) => {
   const { lore } = run.hidden
   if (!lore || run.gone === 0) return

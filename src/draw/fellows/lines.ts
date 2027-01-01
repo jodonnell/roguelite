@@ -2,7 +2,7 @@ import type { Ringer } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { firstNameOf, type FellowsEvent } from "@/src/sim/fellows/fellows"
 
-/* What the family says to each other in the castle. `#` is whom it is said to. */
+/* What the guild says to each other in the castle. `#` is whom it is said to. */
 
 /** The first words to who comes by. Each hero has its own. */
 const CALLS: Readonly<Record<HeroName, string>> = {

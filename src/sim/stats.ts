@@ -10,7 +10,7 @@ export type Stats = {
   /** What is left of its blows, and of a hit on it: 1 is all. See `strength.ts`. */
   might: number
   harm: number
-  /** The part of each hit that this hero takes, whatever its family has bought. */
+  /** The part of each hit that this hero takes, whatever its guild has bought. */
   tender: number
   /** How many times as long as others it may take for a fight: see `clearing.ts`. */
   leisure: number

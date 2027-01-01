@@ -48,7 +48,7 @@ type Chapter = Readonly<{
   lines: readonly Line[]
 }>
 
-/** What somebody leaves to the family at the end of its tale, for good. */
+/** What somebody leaves to the guild at the end of its tale, for good. */
 type Keepsake = Readonly<{
   name: string
   /** What it does, in plain words. */
@@ -103,7 +103,7 @@ export type Folk = Readonly<{
   step?: (run: Run, guest: Guest) => void
 }>
 
-/** What one of the folk knows of the family. It is handed down with the gold. */
+/** What one of the folk knows of the guild. It is handed down with the gold. */
 export type Memory = {
   /** To how many ringers it has talked. */
   met: number
@@ -173,7 +173,7 @@ export type Company = {
   guests: Guest[]
   /** Those that the hero has talked to in the parts of the castle before. */
   past: Guest[]
-  /** Whether anybody lives here at all, as far as this family knows. */
+  /** Whether anybody lives here at all, as far as this guild knows. */
   isThere: boolean
   talk: Talk | null
   boons: Boon[]

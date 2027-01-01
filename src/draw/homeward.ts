@@ -1,7 +1,7 @@
 import { percent } from "@/src/draw/upgrades/percent"
 import { Container, Graphics } from "pixi.js"
 import { atHand } from "@/src/sim/atHand"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import { RINGS, ringsOf, wayHomeIn } from "@/src/sim/homeward"
 import type { Run } from "@/src/sim/state"
 import { createKeyWords } from "./keyWords"
@@ -11,7 +11,7 @@ import { turns } from "./turns"
 
 /*
  * What is said at a way home: the key, and what comes along. Until somebody of the
- * family has taken one, it says too what else would become of all that.
+ * guild has taken one, it says too what else would become of all that.
  */
 
 /** From the foot of the basket up to the words, which are over its knot. */
@@ -55,12 +55,12 @@ export const createHomewardWords = (hands: Hands) => {
       rings.stroke({ color: INK, width: 5, join: "round" })
     }
   }
-  /** Whether nobody of the family has ever come home so. */
+  /** Whether nobody of the guild has ever come home so. */
   let isNew = true
   return {
     view: new Container({ children: [words.view, rings] }),
-    know({ family }: Pick<Legacy, "family">) {
-      isNew = !family.some(({ cameHome }) => cameHome)
+    know({ ringers }: Pick<Guild, "ringers">) {
+      isNew = !ringers.some(({ cameHome }) => cameHome)
     },
     step(run: Run) {
       const near = atHand(run).basket

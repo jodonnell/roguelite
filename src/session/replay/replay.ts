@@ -27,7 +27,7 @@ export type PageNote = Readonly<{
   chose?: string
   /** What was bought or made on it, or changed otherwise. */
   bought?: readonly string[]
-  /** The gold of the family before and after it, if it isn't the same. */
+  /** The gold of the guild before and after it, if it isn't the same. */
   gold?: readonly [before: number, after: number]
   /** How often something could not be had. */
   refused?: number

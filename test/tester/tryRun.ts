@@ -50,10 +50,10 @@ const knownBy = (seed: number): Known => {
   return Object.fromEntries(all)
 }
 
-/** Some family is at its first castles, where not everything is met yet. */
+/** Some guild is at its first castles, where not everything is met yet. */
 const goneBy = (seed: number) => (seed % 6 === 5 ? seed % 13 : undefined)
 
-/** What the hunter has of a family, and how much it has learned from it. */
+/** What the hunter has of a guild, and how much it has learned from it. */
 const hoardBy = (seed: number): Hoard =>
   (Object.keys(heroes) as HeroName[])
     .slice(0, 1 + (seed % 7))

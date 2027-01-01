@@ -3,7 +3,7 @@ import type { Stats } from "@/src/sim/stats"
 import type { Weapon } from "./weapon"
 
 /**
- * What a hero is good and bad at with a weapon that its family had made. The hero stays as
+ * What a hero is good and bad at with a weapon that its guild had made. The hero stays as
  * it is, and the weapon says what is other than with its own.
  */
 export const wield = ({ stats }: HeroKind, { change }: Weapon): Stats => ({

@@ -22,7 +22,7 @@ const BARNABY: Ringer = {
 const SECOND = 60
 
 const fellowsOf = ({ fellows }: Run): Fellows => {
-  if (!fellows) throw new Error("There is no family")
+  if (!fellows) throw new Error("There is no guild")
   return fellows
 }
 

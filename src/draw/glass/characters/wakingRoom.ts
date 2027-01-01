@@ -137,7 +137,7 @@ const bed = (cut: Cutter) => {
   }
 }
 
-/** One of the babies of the family. Each was painted as it was: awake. */
+/** One of the babies of the guild. Each was painted as it was: awake. */
 const baby = (cut: Cutter, x: number, y: number, size: number, i: number) => {
   const wide = size * 1.24
   cut(box(at(x - wide), at(y - size * 1.3), at(wide * 2), at(size * 2.6)), {

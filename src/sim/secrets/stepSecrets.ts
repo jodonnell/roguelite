@@ -1,7 +1,7 @@
 import { pieceIn, type Laid } from "./secret"
 import { isAtBell, ringBell } from "@/src/sim/furniture/foesBell"
 import type { Run } from "@/src/sim/state"
-import { stepFamily } from "./family"
+import { stepRingers } from "./ringers"
 import { stepOwnThing } from "./ownThings"
 
 /** One that fell right under its bell has rung it with its last bump. */
@@ -23,5 +23,5 @@ export const stepSecrets = (run: Run) => {
     if (laid.kind === "foesBell" && laid.room === run.at) hearBell(run, laid)
   }
   stepOwnThing(run)
-  stepFamily(run)
+  stepRingers(run)
 }

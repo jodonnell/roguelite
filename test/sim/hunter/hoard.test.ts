@@ -9,11 +9,11 @@ import {
 } from "@/src/sim/hunter/hoard"
 import { isHere } from "@/src/sim/hunter/hunter"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
-import { createLegacy, endRun, learnedIn } from "@/src/sim/legacy"
+import { createGuild, endRun, learnedIn } from "@/src/sim/guild"
 import { launch } from "@/src/sim/shots"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
-import { createOldFamily } from "../family"
+import { createOldGuild } from "../guild"
 import { play, playUntil } from "../play"
 import { chased, huntOf } from "./hunts"
 
@@ -45,16 +45,16 @@ describe("the hoard of the hunter", () => {
     expect(home).toBeGreaterThan(0)
     fellBy(run, { foe })
     expect(run.hoard.gold).toBe(ODA.gold + 300 - home)
-    const legacy = createOldFamily()
-    endRun(legacy, run)
-    expect(legacy.gold).toBe(home)
-    expect(legacy.hoard.gold).toBe(ODA.gold + 300 - home)
-    expect(legacy.family.at(-1)?.lost).toBe(300)
-    expect(legacy.hoard.kept.map(({ hero }) => hero)).toEqual([
+    const guild = createOldGuild()
+    endRun(guild, run)
+    expect(guild.gold).toBe(home)
+    expect(guild.hoard.gold).toBe(ODA.gold + 300 - home)
+    expect(guild.ringers.at(-1)?.lost).toBe(300)
+    expect(guild.hoard.kept.map(({ hero }) => hero)).toEqual([
       "beekeeper",
       run.ringer.hero,
     ])
-    expect(legacy.family.at(-1)?.heaps).toEqual({
+    expect(guild.ringers.at(-1)?.heaps).toEqual({
       home,
       lucky: 0,
       hunter: 300 - home,
@@ -156,7 +156,7 @@ describe("the hoard of the hunter", () => {
   it("is empty for good once it was beaten, also if the page is closed", () => {
     const { run, foe } = met(after(WREN))
     hurtFoe(run, foe, 1e6, 1)
-    expect(learnedIn(createLegacy(1), run).hoard.gold).toBe(0)
+    expect(learnedIn(createGuild(1), run).hoard.gold).toBe(0)
   })
 
   it("makes it more cunning with each ringer, up to a point", () => {

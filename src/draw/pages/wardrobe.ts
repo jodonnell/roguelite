@@ -49,7 +49,7 @@ import { type Ringer, statsOf } from "@/src/sim/ringers"
 import { foes } from "@/src/sim/foes"
 import { heroes } from "@/src/sim/heroes"
 import { tierOf } from "@/src/sim/weapons/rack"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import { whenSized } from "@/src/draw/words"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
@@ -92,13 +92,13 @@ const CLEAR = {
 }
 
 /** All that a place shows: what is there, what it costs, and whether it is worn. */
-const lookOf = (legacy: Legacy, name: PieceName) => {
-  const { has, outfit } = legacy.gear
-  const offer = offerOf(legacy, name)
+const lookOf = (guild: Guild, name: PieceName) => {
+  const { has, outfit } = guild.gear
+  const offer = offerOf(guild, name)
   return {
     tier: has[name],
     offer,
-    isReady: offer !== null && offer.gold <= legacy.gold,
+    isReady: offer !== null && offer.gold <= guild.gold,
     isWorn: outfit[pieceOf(name).slot] === name,
   }
 }
@@ -140,8 +140,8 @@ const feltLines = (...[before, after, part]: Parameters<typeof feltIn>) =>
     }
   })
 
-/** Whether the family has anything of a set, be it a blueprint. */
-const isSeen = ({ gear }: Legacy, set: SetName) =>
+/** Whether the guild has anything of a set, be it a blueprint. */
+const isSeen = ({ gear }: Guild, set: SetName) =>
   pieceNames.some((name) => setOf(name) === set && name in gear.prints)
 
 const createCell = (name: PieceName) => {
@@ -160,10 +160,10 @@ const createCell = (name: PieceName) => {
     view,
     kick: (by = 0.14) => spring.kick(by),
     step: () => picture.scale.set(large * spring.step(1)),
-    draw(legacy: Legacy, time: number) {
+    draw(guild: Guild, time: number) {
       // What can be made now beats a little.
       tag.scale.set(isReady ? 1 + 0.045 * Math.sin(time * 4.4) : 1)
-      const look = lookOf(legacy, name)
+      const look = lookOf(guild, name)
       const now = JSON.stringify(look)
       if (now === shown) return
       shown = now
@@ -241,7 +241,7 @@ const createSign = (column: number) => {
   return { view, name, set }
 }
 
-/** Where the family's things hang, and its blueprints with what they cost. */
+/** Where the guild's things hang, and its blueprints with what they cost. */
 export const createWardrobePage = (hands: Hands): Page => {
   const surface = createSurface("wardrobe")
   const purse = createPurse(PANEL.x, 76, 58)
@@ -299,7 +299,7 @@ export const createWardrobePage = (hands: Hands): Page => {
   let portrait: ReturnType<typeof createPortrait> | null = null
   let fresh = 0
   let isLit = false
-  let has: Legacy["gear"]["has"] = {}
+  let has: Guild["gear"]["has"] = {}
   let armed = 0
   let refusals = 0
   let time = 0
@@ -357,16 +357,16 @@ export const createWardrobePage = (hands: Hands): Page => {
     else aim(name, x, y, isRackPlace(name) ? rackBox : cellBox)
   }
 
-  /** Lights what the family has, from the way that it came. */
+  /** Lights what the guild has, from the way that it came. */
   const light = (
-    legacy: Legacy,
+    guild: Guild,
     { hero }: Ringer,
     from: { x: number; y: number },
   ) => {
     const glow = surface.glow()
     if (!glow) return
     const way = { from, speed: 1700 }
-    const worn = outfitOf(legacy.gear)
+    const worn = outfitOf(guild.gear)
     glow.turn("wall", 0.3)
     glow.turn("wood", 0.4, way)
     glow.turn("gilt", 0.45, way)
@@ -374,15 +374,15 @@ export const createWardrobePage = (hands: Hands): Page => {
     glow.turn("panel", 0.8)
     for (const set of setNames) {
       const isOn = countOf(worn, set) > 0
-      glow.turn(`${set} sign`, isSeen(legacy, set) ? (isOn ? 1 : 0.4) : 0, way)
+      glow.turn(`${set} sign`, isSeen(guild, set) ? (isOn ? 1 : 0.4) : 0, way)
     }
     for (const name of RACK_PLACES) {
-      const { state, isReady } = lookAtRack(legacy, hero, name)
+      const { state, isReady } = lookAtRack(guild, hero, name)
       const ofPrint = isReady ? LIT.ready : LIT.known
       glow.turn(`${name} cell`, state === "print" ? ofPrint : LIT[state], way)
     }
     for (const name of pieceNames) {
-      const { tier, offer, isReady, isWorn } = lookOf(legacy, name)
+      const { tier, offer, isReady, isWorn } = lookOf(guild, name)
       const ofPrint = isReady ? LIT.ready : offer ? LIT.known : LIT.empty
       const ofPiece = isWorn ? LIT.worn : LIT.made
       const level = tier === undefined ? ofPrint : ofPiece
@@ -433,20 +433,20 @@ export const createWardrobePage = (hands: Hands): Page => {
     )
   }
 
-  const tellGo = (legacy: Legacy, ringer: Ringer) => {
-    const worn = outfitOf(legacy.gear)
+  const tellGo = (guild: Guild, ringer: Ringer) => {
+    const worn = outfitOf(guild.gear)
     portrait = createPortrait(
       ringer.hero,
       { width: 330, height: 300, scale: 1.6 },
       worn,
-      weaponFor(legacy.arms, ringer.hero),
+      weaponFor(guild.arms, ringer.hero),
     )
     portrait.view.position.set(PANEL.x, 496)
-    const { health, damage, speed } = statsOf(ringer, legacy.levels, {
+    const { health, damage, speed } = statsOf(ringer, guild.levels, {
       worn,
-      deeds: legacy.deeds,
+      deeds: guild.deeds,
     })
-    const own = statsOf(ringer, legacy.levels, { deeds: legacy.deeds })
+    const own = statsOf(ringer, guild.levels, { deeds: guild.deeds })
     const gains = [
       health > own.health ? `+${health - own.health} health` : "",
       damage > own.damage
@@ -493,10 +493,10 @@ export const createWardrobePage = (hands: Hands): Page => {
     )
   }
 
-  const tellPiece = (legacy: Legacy, ringer: Ringer, name: PieceName) => {
-    const { gear } = legacy
+  const tellPiece = (guild: Guild, ringer: Ringer, name: PieceName) => {
+    const { gear } = guild
     const set = setOf(name)
-    const { tier, offer } = lookOf(legacy, name)
+    const { tier, offer } = lookOf(guild, name)
     const { x, width: wide, left } = PANEL
     const shownTier = offer?.tier ?? tier
     if (shownTier === undefined) {
@@ -536,11 +536,11 @@ export const createWardrobePage = (hands: Hands): Page => {
     const without = { ...worn }
     if (wearsIt && !offer) delete without[slot]
     const statsIn = (outfit: typeof worn) =>
-      statsOf(ringer, legacy.levels, { worn: outfit, deeds: legacy.deeds })
+      statsOf(ringer, guild.levels, { worn: outfit, deeds: guild.deeds })
     const felt = feltLines(
       statsIn(without),
       statsIn({ ...without, [slot]: next }),
-      Math.min(legacy.deepest, shownTier),
+      Math.min(guild.deepest, shownTier),
     )
     let y = 420
     for (const { words, isBetter } of felt.slice(0, MOST_FELT)) {
@@ -554,7 +554,7 @@ export const createWardrobePage = (hands: Hands): Page => {
     }
     if (felt.length > 0) y += 6
     const { changes, sets: ofSets } = compare(
-      { ringer, levels: legacy.levels, gear: { worn: without } },
+      { ringer, levels: guild.levels, gear: { worn: without } },
       next,
     )
     const rows = new Container({ x: left - 14, y })
@@ -582,14 +582,14 @@ export const createWardrobePage = (hands: Hands): Page => {
       does.y = y + does.height / 2
     })
     panel.addChild(row, does)
-    if (offer) addPrice(offer, legacy.gold, 690)
+    if (offer) addPrice(offer, guild.gold, 690)
     else if (wearsIt) {
       // Whoever sets out next has it on already.
       portrait = createPortrait(
         ringer.hero,
         { width: 200, height: Math.min(104, 672 - y), scale: 0.9 },
         worn,
-        weaponFor(legacy.arms, ringer.hero),
+        weaponFor(guild.arms, ringer.hero),
       )
       portrait.view.position.set(x, 740)
       panel.addChild(portrait.view)
@@ -597,9 +597,9 @@ export const createWardrobePage = (hands: Hands): Page => {
   }
 
   /** What a weapon does for the ringer who is about to set out. */
-  const tellWeapon = (legacy: Legacy, { hero }: Ringer, place: RackPlace) => {
+  const tellWeapon = (guild: Guild, { hero }: Ringer, place: RackPlace) => {
     const { x, width: wide } = PANEL
-    const look = lookAtRack(legacy, hero, place)
+    const look = lookAtRack(guild, hero, place)
     const { name, blurb, state, gold, isReady: _ } = look
     const whose = say(`for the ${heroes[hero].name} alone`, x, 384, {
       ...bare,
@@ -631,11 +631,11 @@ export const createWardrobePage = (hands: Hands): Page => {
       whose,
       say(blurb, x, 500, { ...bare, size: 34, wrap: wide - 30 }),
     )
-    if (state === "print") addPrice({ gold }, legacy.gold, 660)
+    if (state === "print") addPrice({ gold }, guild.gold, 660)
   }
 
-  const tell = (legacy: Legacy, choice: WardrobeChoice, ringer: Ringer) => {
-    const { gold, gear, arms } = legacy
+  const tell = (guild: Guild, choice: WardrobeChoice, ringer: Ringer) => {
+    const { gold, gear, arms } = guild
     const key = JSON.stringify([choice, ringer, gold, gear, arms])
     if (key === shown) return
     if (!shown.startsWith(JSON.stringify([choice, ringer]).slice(0, -1)))
@@ -652,7 +652,7 @@ export const createWardrobePage = (hands: Hands): Page => {
     }
     for (const child of panel.removeChildren())
       child.destroy({ children: true })
-    if (choice === "go") tellGo(legacy, ringer)
+    if (choice === "go") tellGo(guild, ringer)
     else if (choice === "hen") {
       panel.addChild(
         say("Back to the hen", PANEL.x, 400, {
@@ -666,8 +666,8 @@ export const createWardrobePage = (hands: Hands): Page => {
           wrap: PANEL.width - 40,
         }),
       )
-    } else if (isRackPlace(choice)) tellWeapon(legacy, ringer, choice)
-    else tellPiece(legacy, ringer, choice)
+    } else if (isRackPlace(choice)) tellWeapon(guild, ringer, choice)
+    else tellPiece(guild, ringer, choice)
   }
 
   /** The ring lies around whatever is chosen, in its own shape. */
@@ -716,8 +716,8 @@ export const createWardrobePage = (hands: Hands): Page => {
   }
 
   /** What was made since the last picture, and what was put on or taken off. */
-  const notice = (legacy: Legacy) => {
-    const { gear, arms } = legacy
+  const notice = (guild: Guild) => {
+    const { gear, arms } = guild
     if (arms.has.length > armed && screen) {
       const { hero } = screen.ringer
       const made = arms.has.at(-1)
@@ -775,10 +775,10 @@ export const createWardrobePage = (hands: Hands): Page => {
     view,
     setPlate: surface.setPlate,
     rest: surface.rest,
-    enter({ legacy }) {
+    enter({ guild }) {
       isLit = false
-      has = { ...legacy.gear.has }
-      armed = legacy.arms.has.length
+      has = { ...guild.gear.has }
+      armed = guild.arms.has.length
       refusals = 0
       shown = ""
       pointed = null
@@ -800,13 +800,13 @@ export const createWardrobePage = (hands: Hands): Page => {
         }
       }
       const { chosen, ringer } = screen
-      const { legacy } = game
-      notice(legacy)
+      const { guild } = game
+      notice(guild)
       if (!isLit && surface.glow()) {
         isLit = true
-        light(legacy, ringer, { x: 740, y: 1000 })
+        light(guild, ringer, { x: 740, y: 1000 })
       } else if (isLit) {
-        light(legacy, ringer, wardrobePlaces.get(chosen) ?? GO_PLACE)
+        light(guild, ringer, wardrobePlaces.get(chosen) ?? GO_PLACE)
       }
       if (screen.refusals > refusals) {
         refusals = screen.refusals
@@ -846,16 +846,16 @@ export const createWardrobePage = (hands: Hands): Page => {
         if (flare.age > FLARE_SECONDS) flare = null
       }
 
-      for (const cell of cells.values()) cell.draw(legacy, time)
-      for (const cell of rack.values()) cell.draw(legacy, ringer.hero, time)
+      for (const cell of cells.values()) cell.draw(guild, time)
+      for (const cell of rack.values()) cell.draw(guild, ringer.hero, time)
       for (const { name, set, view: sign } of signs) {
-        const isKnown = isSeen(legacy, set)
+        const isKnown = isSeen(guild, set)
         sign.alpha = isKnown ? 1 : 0.4
         name.text = isKnown ? sets[set].name : "?"
       }
 
-      purse.draw(legacy.gold, seconds)
-      tell(legacy, chosen, ringer)
+      purse.draw(guild.gold, seconds)
+      tell(guild, chosen, ringer)
       turn(seconds)
       fresh = Math.min(1, fresh + seconds * 7)
       panel.alpha = fresh
@@ -874,8 +874,8 @@ export const createWardrobePage = (hands: Hands): Page => {
           : chosen === "go"
             ? null
             : isRackPlace(chosen)
-              ? lookAtRack(legacy, ringer.hero, chosen).does
-              : doesOf(lookOf(legacy, chosen))
+              ? lookAtRack(guild, ringer.hero, chosen).does
+              : doesOf(lookOf(guild, chosen))
       doHint.view.eventMode = does ? "static" : "none"
       doHint.draw(does ? [["confirm", does]] : [], hands.device())
       content.alpha = part

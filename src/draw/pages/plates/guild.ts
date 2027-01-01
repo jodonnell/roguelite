@@ -8,16 +8,16 @@ export const LAST_WINDOW = { x: 362, y: 992 }
 /** How far it stands above the sill. */
 export const LAST_STANDS = 330
 
-/** The panes of the family, side by side in rows. */
+/** The panes of the guild, side by side in rows. */
 const COLUMNS = 8
 const ROWS = 3
-export const FAMILY_PANES = COLUMNS * ROWS
-export const FAMILY_ROW = COLUMNS
+export const GUILD_PANES = COLUMNS * ROWS
+export const GUILD_ROW = COLUMNS
 const CELL = { width: 141, height: 203 }
 const FIRST = { x: 768, y: 322 }
 const PANE = { width: 120, height: 158 }
 
-/** Below them, in the same frame, is what the family can look forward to. */
+/** Below them, in the same frame, is what the guild can look forward to. */
 export const OUTLOOK = { x: 1262, y: 888 }
 const LEDGE = 778
 
@@ -35,8 +35,8 @@ const HUES = [
   ["#c08a3a", "#cc9a4a", "#b07c30"],
 ]
 
-/** The family's window, which has a pane for each ringer. */
-export const family: Plate = {
+/** The guild's window, which has a pane for each ringer. */
+export const guild: Plate = {
   sun: { x: 500, y: -700 },
   draw(on) {
     cutWall(on)
@@ -102,7 +102,7 @@ export const family: Plate = {
       cut: strips(0, 90),
       lead: 5,
     })
-    for (let pane = 0; pane < FAMILY_PANES; pane += 1) {
+    for (let pane = 0; pane < GUILD_PANES; pane += 1) {
       const at = placeOfPane(pane)
       const { width, height } = PANE
       const shape = arch(at.x, at.y, width, height)

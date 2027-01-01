@@ -23,7 +23,7 @@ import { outfitFor, type Setting, startWith } from "./measure"
  * `npm run balance fair` makes the table of `src/sim/fairSeconds.ts` of it.
  */
 
-/** What a family has spent by the time that it first gets to each part. */
+/** What a guild has spent by the time that it first gets to each part. */
 const SPENT = [300, 1200, 2500, 4500, 7000]
 /** Who needs longer than this has lost it. */
 const LONGEST = 60 * STEPS_PER_SECOND

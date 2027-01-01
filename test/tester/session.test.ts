@@ -8,7 +8,7 @@ import type { Replay } from "@/src/session/replay/replay"
 import { draw, pick, seedRandom } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { writeDown } from "@/src/sim/writeDown"
-import { createOldFamily } from "../sim/family"
+import { createOldGuild } from "../sim/guild"
 import { beatenBy, luckBy, rememberedBy } from "./before"
 import { type Hands, HANDS } from "./hands"
 
@@ -34,14 +34,14 @@ const stateOf = ({ hero, folk, ...run }: Run) =>
 
 const session = (seed: number) => {
   const keeper = { random: seedRandom(seed) }
-  const family = {
-    ...createOldFamily(seed),
+  const guild = {
+    ...createOldGuild(seed),
     deepest: gateDoors.length - 1,
     luck: luckBy(seed),
     beaten: beatenBy(seed),
     remembered: rememberedBy(seed),
   }
-  const texts = new Map([["legacy", JSON.stringify(family)]])
+  const texts = new Map([["guild", JSON.stringify(guild)]])
   const replays = new Map<number, Replay>()
   let time = 0
   let recorder = createRecorder({ version: "one", now: () => 0, keep() {} })
@@ -116,13 +116,13 @@ const session = (seed: number) => {
   return [...replays.values()]
 }
 
-/** How many runs were gone on with, in all of these families. */
+/** How many runs were gone on with, in all of these guilds. */
 let goneOnWith = 0
 
 const recorded = new Map<number, Replay[]>()
 
 // One at a time, as each takes a few seconds.
-describe.each([45, 15])("family %i", (seed) => {
+describe.each([45, 15])("guild %i", (seed) => {
   it("goes on as it was, whenever the page was closed", () => {
     const replays = session(seed)
     recorded.set(seed, replays)

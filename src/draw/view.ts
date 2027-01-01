@@ -115,11 +115,11 @@ const LONGEST_WAIT_MS = 2500
 /** For so long at least one sees how far up the castle one has come. */
 const PASSAGE_MS = 2600
 
-/** `hasFamily` is whether others were sent before, who heard the opening. */
+/** `hasRingers` is whether others were sent before, who heard the opening. */
 export const createView = (
   { app, root }: Stage,
   hands: Hands,
-  hasFamily: boolean,
+  hasRingers: boolean,
 ): View => {
   // What hurts comes first, so that its glass is painted before all else.
   const shots = createShotsView()
@@ -167,7 +167,7 @@ export const createView = (
   const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
-  const screens = createScreens(hands, hasFamily)
+  const screens = createScreens(hands, hasRingers)
   const iris = createIris()
   const gifts = createGiftsView()
   const cleared = createClearedWords()
@@ -502,7 +502,7 @@ export const createView = (
     },
     draw(game, alpha) {
       const { screen } = game
-      homeward.know(game.legacy)
+      homeward.know(game.guild)
       const isInRun = screen.name === "run" && !isWaiting(screen)
       paintAhead(app.renderer, isInRun ? "run" : "page")
       // After a long wait, it goes on from where it was.
@@ -552,7 +552,7 @@ export const createView = (
         furniture.hold(held)
         things.hold(held)
         for (const [one, part] of bystanders) one.tint = heldTint(held * part)
-        entrance.draw(screen.run, alpha, game.legacy)
+        entrance.draw(screen.run, alpha, game.guild)
         for (const { draw } of layers) draw?.(screen.run, alpha)
         iris.draw(screen.run, alpha, seen)
         hud.draw(game, seconds, seen)

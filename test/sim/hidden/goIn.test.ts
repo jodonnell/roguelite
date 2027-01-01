@@ -9,7 +9,7 @@ import { goTo, standAt } from "../secrets/hide"
 import { castleWith, inside, wayPiece } from "./find"
 
 describe.each(HIDDEN_NAMES)("the way into %s", (kind) => {
-  it("takes the hero there, and the family remembers it", () => {
+  it("takes the hero there, and the guild remembers it", () => {
     const { run, way } = castleWith(kind)
     goTo(run, way.room)
     const piece = wayPiece(run, way)

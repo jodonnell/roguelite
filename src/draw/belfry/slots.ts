@@ -1,6 +1,6 @@
 import { BELL_PANES, CELL, cells, placeInBell } from "../pages/plates/belfry"
 
-/** The place of one of the family in the bell. */
+/** The place of one of the guild in the bell. */
 export type Slot = Readonly<{
   /** Where it stands, and how many panes wide that is. */
   x: number
@@ -29,9 +29,9 @@ const blocksOf = (size: number): readonly (readonly number[])[] => {
  * Those who have a place in it. If there are too many, the eldest go without, but never
  * those who are told of.
  */
-export const inBell = <One>(family: readonly One[], told: readonly One[]) => {
-  let without = Math.max(0, family.length - BELL_PANES)
-  return family.filter((one) => {
+export const inBell = <One>(ringers: readonly One[], told: readonly One[]) => {
+  let without = Math.max(0, ringers.length - BELL_PANES)
+  return ringers.filter((one) => {
     if (without === 0 || told.includes(one)) return true
     without -= 1
     return false

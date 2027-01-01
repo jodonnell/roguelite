@@ -17,7 +17,7 @@ type Of = Readonly<{
   from?: number
 }>
 
-/** What a family knows that has been in every hidden room but these. */
+/** What a guild knows that has been in every hidden room but these. */
 const allBut = (...names: readonly HiddenName[]): Lore => ({
   ...createLore(),
   seen: HIDDEN_NAMES.filter((name) => !names.includes(name)),

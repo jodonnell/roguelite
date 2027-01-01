@@ -40,7 +40,7 @@ let known: readonly (readonly [UpgradeName, Trick])[] | null = null
 const tricksOf = () =>
   (known ??= Object.entries(allTricks()) as [UpgradeName, Trick][])
 
-/** Goes through those that the family has, with their levels. */
+/** Goes through those that the guild has, with their levels. */
 const each = (run: Run, tell: (trick: Trick, level: number) => void) => {
   for (const [name, trick] of tricksOf()) {
     const level = levelFor(run.ringer, run.levels, name)

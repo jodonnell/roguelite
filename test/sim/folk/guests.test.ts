@@ -6,7 +6,7 @@ import { chooseGuest } from "@/src/sim/folk/guests"
 import { createMemory } from "@/src/sim/folk/memory"
 import { handDown } from "@/src/sim/folk/tales"
 import { CELL, cellAt } from "@/src/sim/grid"
-import { createLegacy, endRun } from "@/src/sim/legacy"
+import { createGuild, endRun } from "@/src/sim/guild"
 import { seedRandom } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
 import { comeInto, newRun, play } from "../play"
@@ -106,12 +106,12 @@ describe("what is handed down", () => {
   })
 
   it("goes from one ringer to the next with the gold", () => {
-    const legacy = createLegacy(1)
+    const guild = createGuild(1)
     const { run } = meet("bristow")
     listen(run)
     run.ending = "fallen"
-    endRun(legacy, run)
-    expect(legacy.folk.bristow?.last).toBe("Wren")
+    endRun(guild, run)
+    expect(guild.folk.bristow?.last).toBe("Wren")
   })
 
   it("isn't changed by a run that isn't over", () => {

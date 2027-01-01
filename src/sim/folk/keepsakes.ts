@@ -11,7 +11,7 @@ export const useKeepsake = (run: Run, name: FolkName): number => {
   return boon ? giveBoon(run, boon) : 0
 }
 
-/** Gives a new ringer all that was left to the family. */
+/** Gives a new ringer all that was left to the guild. */
 export const useKeepsakes = (run: Run) => {
   for (const name of endedOf(run.folk.known)) useKeepsake(run, name)
 }

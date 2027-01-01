@@ -37,7 +37,7 @@ export type LordLook<L extends LordName> = Readonly<{
   isOwnName?: boolean
   /** What everybody calls its attacks. */
   deeds: Readonly<Record<AttackOf<L>, Deed>>
-  /** What it says to the family of one that it has felled, with # for that one's name. */
+  /** What it says to the guild of one that it has felled, with # for that one's name. */
   says: Readonly<{
     /** What it did stands below, in large letters: each of these goes on with that. */
     comes: readonly string[]

@@ -14,8 +14,8 @@ const pane = (synth: Synth, notes: readonly string[]) => {
   })
 }
 
-/** The five of the family, each with a step and a laugh of its own. */
-const FAMILY = [262, 392, 196, 330, 440]
+/** The five of the guild, each with a step and a laugh of its own. */
+const RINGERS = [262, 392, 196, 330, 440]
 
 /**
  * What was hidden is found. All secrets begin with the same four notes, which hold
@@ -68,8 +68,8 @@ const SOUNDS: Readonly<Record<string, (synth: Synth, pane: number) => void>> = {
     tinkle(later(synth, 0.8), 9, 0.05)
   },
   /** Steps from far away, and somebody laughs. */
-  family(synth) {
-    FAMILY.forEach((pitch, i) => {
+  ringers(synth) {
+    RINGERS.forEach((pitch, i) => {
       const after = i * 0.17
       for (const foot of [0, 0.075]) {
         thump(

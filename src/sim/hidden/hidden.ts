@@ -17,7 +17,7 @@ export type HiddenWay = Readonly<{
 /** All that a run knows of hidden rooms. */
 export type Hidden = {
   ways: HiddenWay[]
-  /** What the family knows. Without it, there are none. */
+  /** What the guild knows. Without it, there are none. */
   lore: Lore | null
   /** What the carp has kept from a ringer before this one. */
   owed: number

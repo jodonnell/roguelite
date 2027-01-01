@@ -6,7 +6,7 @@ import { hangPlumb, isPlumbUp, plumbIn } from "./hundredwightPlumb"
 import { hoopIn, noteRing } from "./hundredwightRing"
 
 /*
- * What the Hundredwight does with what he has thought of, once the family has beaten him
+ * What the Hundredwight does with what he has thought of, once the guild has beaten him
  * twice: see `ideas.ts`. It is his ring, that he bowls, or Plumb, who hangs under the
  * roof. All that he knew before he still does.
  */

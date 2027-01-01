@@ -358,7 +358,7 @@ const GOES_ON_AFTER = 2 * LOOKS_AROUND_FOR
 type Homing = Readonly<{
   isWorthIt: () => boolean
   isRisky: () => boolean
-  /** It won't take its purse to this lord, whom nobody of its family has beaten. */
+  /** It won't take its purse to this lord, whom nobody of its guild has beaten. */
   isShy: boolean
 }>
 
@@ -664,7 +664,7 @@ export const createBot = (
         return { ...goal, isFlight: true }
       }
     }
-    // Whoever runs out with the purse of the family is more than all others here.
+    // Whoever runs out with the purse of the guild is more than all others here.
     const after = isShutIn() || letsGo.has(at) ? null : sideAfterLucky()
     if (after !== null) {
       const steps = ways.stepsTo(ways.exits[after])

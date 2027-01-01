@@ -1,5 +1,5 @@
 import type { HeroName } from "@/src/sim/heroes"
-import { affordable, costOf, type Legacy } from "@/src/sim/legacy"
+import { affordable, costOf, type Guild } from "@/src/sim/guild"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { heroOf } from "@/src/sim/upgrades/tree"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
@@ -17,15 +17,15 @@ const isFelt = (name: UpgradeName, hero: HeroName): boolean => {
  * else the dearest that is felt. Null if there is nothing that can be paid for.
  */
 export const payableFor = (
-  legacy: Legacy,
+  guild: Guild,
   hero: HeroName,
   last: UpgradeName | null,
 ): UpgradeName | null => {
-  const all = affordable(legacy)
+  const all = affordable(guild)
   if (last && all.includes(last)) return last
   const felt = all.filter((name) => isFelt(name, hero))
   const [dearest] = (felt.length > 0 ? felt : all).sort(
-    (a, b) => (costOf(legacy, b) ?? 0) - (costOf(legacy, a) ?? 0),
+    (a, b) => (costOf(guild, b) ?? 0) - (costOf(guild, a) ?? 0),
   )
   return dearest ?? null
 }

@@ -39,13 +39,13 @@ type Screens = Readonly<{
 }>
 
 /**
- * In which order pages are painted. Only the first of a family sees the opening, and is in
+ * In which order pages are painted. Only the first of a guild sees the opening, and is in
  * the castle right after it: all other pages would only keep it waiting for its first room.
  */
-const platesFor = (hasFamily: boolean) => {
+const platesFor = (hasRingers: boolean) => {
   const { title: _title, opening: _opening, ...others } = plates
   const later = Object.keys(others) as PlateName[]
-  return hasFamily
+  return hasRingers
     ? { first: ["title", ...later] as const, later: [] }
     : { first: ["title", "opening"] as const, later }
 }
@@ -134,10 +134,10 @@ const pageOf = (screen: Screen): PageName | null => {
 }
 
 /** All that is shown besides a run. */
-export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
+export const createScreens = (hands: Hands, hasRingers: boolean): Screens => {
   const pages: Record<PageName, Page> = {
     title: createTitlePage(hands),
-    opening: hasFamily ? createNoPage() : createOpeningPage(hands),
+    opening: hasRingers ? createNoPage() : createOpeningPage(hands),
     ringers: createRingersPage(hands),
     upgrades: createUpgradesPage(hands),
     wardrobe: createWardrobePage(hands),
@@ -188,7 +188,7 @@ export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
     page.view.visible = false
     view.addChild(page.view)
   }
-  const painting = paintPlates(platesFor(hasFamily), (name, painted) => {
+  const painting = paintPlates(platesFor(hasRingers), (name, painted) => {
     pages[name].setPlate(painted)
     if (name !== "title") return
     isTitlePainted = true

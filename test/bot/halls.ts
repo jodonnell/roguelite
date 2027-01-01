@@ -32,7 +32,7 @@ type Fared = {
   hasFallen: boolean
 }
 
-/** About what a family has spent when it gets to each part. */
+/** About what a guild has spent when it gets to each part. */
 const SPENT = [2000, 3500, 5000, 7000, 10_000]
 const GONE = 12
 /** A hall that takes longer is one that the bot is lost in. */

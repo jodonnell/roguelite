@@ -30,7 +30,7 @@ const middleOf = ({ box }: Door) => ({
 /** With so many feathers it wins about half of such fights. */
 const FEATHERS = 14
 
-/** Whether it goes and gets back what the hunter has of its family's. */
+/** Whether it goes and gets back what the hunter has of its guild's. */
 export const daresToCall = ({ hero, stats, levels, hoard }: Run) =>
   hoard.gold > 0 &&
   hero.health > stats.health * HEALTHY &&

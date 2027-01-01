@@ -29,7 +29,7 @@ export type Clerk = Readonly<{
   came: number
   /** Steps that he has been on this page. */
   paged: number
-  /** What he has thought of for a family that he knows. */
+  /** What he has thought of for a guild that he knows. */
   idea: IdeaOf<"recordHall"> | null
 }>
 

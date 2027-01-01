@@ -5,7 +5,7 @@ import type { Branch, Need, Plume, Upgrade } from "./upgrade"
 
 /*
  * How the upgrades hang together: each is on a branch, and grows out of the one before
- * it there. So the tail is small at first, and gets larger where the family goes.
+ * it there. So the tail is small at first, and gets larger where the guild goes.
  */
 
 /** The plumes of the tail from the left to the right, and what each stands for. */
@@ -48,7 +48,7 @@ export const priceOf = (name: UpgradeName, level: number): number => {
   return Math.round(cost * growth ** level * farther * further)
 }
 
-/** Whether a ringer of this kind can be born into a family that has bought this. */
+/** Whether a ringer of this kind can be born into a guild that has bought this. */
 export const isAtHome = (levels: Levels, hero: HeroName): boolean => {
   const egg = eggOf(hero)
   return egg === null || (levels[egg] ?? 0) > 0

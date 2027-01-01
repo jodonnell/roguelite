@@ -58,7 +58,7 @@ const boxes = ({ x, y }: Piece): readonly Box[] => [
 ]
 
 /**
- * The dog of the family, which got too big for the house. It is a hill to climb. At
+ * The dog of the guild, which got too big for the house. It is a hill to climb. At
  * the doorbell it lifts its head for a while, with whoever is on it.
  */
 export const doorstop: FurnitureKind = {

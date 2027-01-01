@@ -1,7 +1,7 @@
 import type { HeroName } from "@/src/sim/heroes"
 import { enterRoom } from "@/src/sim/doors"
 import { statsOf } from "@/src/sim/ringers"
-import { createLegacy } from "@/src/sim/legacy"
+import { createGuild } from "@/src/sim/guild"
 import { type LordName, lordNames, lords } from "@/src/sim/lords"
 import type { Lord } from "@/src/sim/lords/lord"
 import { seatOf } from "@/src/sim/revenge/memory"
@@ -131,16 +131,16 @@ export const fightOut = (name: string): Told[] => {
   const bot = createBot(run, LEVELS.decent, {
     random: seedRandom(fight.seed + 7),
   })
-  const legacy = createLegacy(fight.seed)
+  const guild = createGuild(fight.seed)
   const screen = { name: "run", run, isPaused: false, bought: [] } as const
-  const listen = createListener({ screen, legacy } as never)
+  const listen = createListener({ screen, guild } as never)
   const told: Told[] = []
   const most = fight.seconds * STEPS_PER_SECOND
   // It goes on for a moment after the last blow.
   for (let left = 2 * STEPS_PER_SECOND; told.length < most && left > 0;) {
     stepRun(run, bot.input())
     run.hero.health = run.stats.health
-    const cues = mergeCues(listen({ screen, legacy } as never))
+    const cues = mergeCues(listen({ screen, guild } as never))
     told.push({ score: scoreOf(screen), cues })
     if (run.at !== at || isWon(run.rooms[at])) left -= 1
   }

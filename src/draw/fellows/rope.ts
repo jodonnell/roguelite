@@ -20,7 +20,7 @@ const KNOT = 190
 const AHEAD = 46
 const END = 150
 
-/** A basket on a rope, with one of the family in it. Its foot is at 0, 0. */
+/** A basket on a rope, with one of the guild in it. Its foot is at 0, 0. */
 const createBasket = () => {
   const ropes = new Graphics()
   for (const [color, width] of [

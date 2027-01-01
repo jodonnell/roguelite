@@ -63,7 +63,7 @@ describe("the ways home of a castle", () => {
     expect(beside).toBeLessThan(everywhere.length / 3)
   })
 
-  it("are there for a young family, too, whose castles have few rooms", () => {
+  it("are there for a young guild, too, whose castles have few rooms", () => {
     for (const gone of [1, 2, 3, 5]) {
       for (const seed of SEEDS) {
         expect(waysHomeOf(newRun({ gone, seed }))).not.toEqual([])
@@ -72,7 +72,7 @@ describe("the ways home of a castle", () => {
     expect(almanacFor(1)).toBeDefined()
   })
 
-  it("are found wherever a young family has been before, with its few halls", () => {
+  it("are found wherever a young guild has been before, with its few halls", () => {
     const castle: LastCastle = {
       halls: ["splitPantry", "toothyPassage", "cellarBend", "wickWalk"],
       attractions: [],

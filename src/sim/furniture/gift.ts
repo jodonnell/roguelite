@@ -13,7 +13,7 @@ const places: Partial<Record<RoomName, Gift>> = {
 }
 const REACH = 46
 
-/** What lies here, if the family has not found it yet. */
+/** What lies here, if the guild has not found it yet. */
 export const giftHere = (run: Run): Gift | null => {
   const { lore } = run.hidden
   const gift = places[run.castle.rooms[run.at].template]

@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest"
-import { loadLegacy } from "@/src/session/save"
+import { loadGuild } from "@/src/session/save"
 import { openStorage } from "@/src/session/storage"
-import { createLegacy } from "@/src/sim/legacy"
+import { createGuild } from "@/src/sim/guild"
 
 const SEED = 5
 const load = (text: string | null) =>
-  loadLegacy({ getItem: () => text, setItem: () => {} }, SEED)
+  loadGuild({ getItem: () => text, setItem: () => {} }, SEED)
 
 describe("the save", () => {
   it("is read as it was written", () => {
-    const legacy = { ...createLegacy(9), gold: 70, levels: { porridge: 2 } }
-    expect(load(JSON.stringify(legacy))).toEqual(legacy)
+    const guild = { ...createGuild(9), gold: 70, levels: { porridge: 2 } }
+    expect(load(JSON.stringify(guild))).toEqual(guild)
   })
 
   it.each([
@@ -20,9 +20,9 @@ describe("the save", () => {
     '{"gold":null}',
     '{"gold":"9"}',
     '{"levels":null}',
-    '{"family":{}}',
+    '{"ringers":{}}',
   ])("begins anew if it is broken: %s", (text) => {
-    expect(load(text)).toEqual(createLegacy(SEED))
+    expect(load(text)).toEqual(createGuild(SEED))
   })
 })
 

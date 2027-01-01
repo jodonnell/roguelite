@@ -72,7 +72,7 @@ const creak = (synth: Synth) => {
   tone(synth, { ...hinge, from: 210, to: 390, wobble, length: 0.5, loud: 0.08 })
 }
 
-/** Something that has taken a family years. It is no fanfare: it only falls into place. */
+/** Something that has taken a guild years. It is no fanfare: it only falls into place. */
 const solved = (synth: Synth) => {
   for (const [i, note] of (
     ["D4", "A4", "D5", "F5", "C6", "D6"] as const

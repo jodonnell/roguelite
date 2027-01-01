@@ -45,7 +45,7 @@ import type { TrapPlan } from "@/src/sim/traps/trap"
  */
 export type Kind =
   | "start"
-  /** The start for a hero that the family has never sent before. */
+  /** The start for a hero that the guild has never sent before. */
   | "trial"
   | "hall"
   | "treasure"
@@ -53,7 +53,7 @@ export type Kind =
   | "boss"
   /** It is there only if somebody lives in it now: see `src/sim/folk/`. */
   | "nook"
-  /** Only for the first ringer of the family: see `firstCastle.ts`. */
+  /** Only for the first ringer of the guild: see `firstCastle.ts`. */
   | "first"
   /**
    * Only found by whoever breaks down a wall, or finds another way in: see

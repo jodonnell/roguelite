@@ -16,7 +16,7 @@ import type { Attack } from "./stenotaphAttacks"
 import { antic, clerkOf, setClerk } from "./stenotaphMind"
 
 /*
- * What the Stenotaph does with what he has thought of, for a family that has beaten him
+ * What the Stenotaph does with what he has thought of, for a guild that has beaten him
  * twice: see `ideas.ts`. It is something else instead of the cross.
  */
 

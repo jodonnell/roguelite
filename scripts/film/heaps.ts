@@ -2,7 +2,7 @@ import type { HeroName } from "@/src/sim/heroes"
 import type { Feller } from "@/src/sim/feller"
 import type { FoeName } from "@/src/sim/foes"
 import { takeFrom } from "@/src/sim/hunter/hoard"
-import { createLegacy, endRun } from "@/src/sim/legacy"
+import { createGuild, endRun } from "@/src/sim/guild"
 import { newRun } from "../../test/sim/play"
 import { luckWith } from "../../test/sim/lucky/chases"
 import { gameWith } from "../sheets/hands"
@@ -40,38 +40,38 @@ const fallen =
       run.gold = Math.floor(gold * run.stats.homeShare)
       run.hoard = takeFrom(run.hoard, { hero, name, gold: gold - run.gold })
     }
-    const legacy = createLegacy(1)
+    const guild = createGuild(1)
     if (!isFirst)
-      legacy.family.push({
+      guild.ringers.push({
         ...run.ringer,
         name: "Ada Tully",
         gold: 90,
         rooms: 9,
         hasWon: false,
       })
-    endRun(legacy, run)
+    endRun(guild, run)
     const screen = {
       name: "summary",
       run,
       hasLight: false,
       opened: [],
     } as const
-    return { game: gameWith(screen, legacy), steps: 190, step() {} }
+    return { game: gameWith(screen, guild), steps: 190, step() {} }
   }
 
 /** The page of the hen, where the purse can be given feet. */
 const atHen = (): Scene => {
-  const legacy = createLegacy(1)
+  const guild = createGuild(1)
   const run = Object.assign(newRun(), { ending: "fallen" })
-  for (let i = 0; i < 5; i += 1) endRun(legacy, run)
-  Object.assign(legacy, { gold: 1200, levels: { deepPurse: 2 } })
+  for (let i = 0; i < 5; i += 1) endRun(guild, run)
+  Object.assign(guild, { gold: 1200, levels: { deepPurse: 2 } })
   const screen = {
     name: "upgrades",
     ringer: run.ringer,
     chosen: "deepPurse",
     refusals: 0,
   } as const
-  return { game: gameWith(screen, legacy), steps: 190, step() {} }
+  return { game: gameWith(screen, guild), steps: 190, step() {} }
 }
 
 export const heapFilms = {

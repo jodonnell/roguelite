@@ -54,7 +54,7 @@ const frame = (cut: Cutter, x: number, y: number, size: number) => {
   })
 }
 
-/** Somebody of the family, as they all look from afar: a head, a collar, a hat. */
+/** Somebody of the guild, as they all look from afar: a head, a collar, a hat. */
 const person = (cut: Cutter, [x, y, size]: readonly number[], i: number) => {
   frame(cut, x, y, size)
   cut(ellipse(x, y, 45 * size, 55 * size), {
@@ -87,7 +87,7 @@ const person = (cut: Cutter, [x, y, size]: readonly number[], i: number) => {
   })
 }
 
-/** All of the family, each in a place of their own, and some places still to be had. */
+/** All of the guild, each in a place of their own, and some places still to be had. */
 export const familyTree: Picture = {
   shape: "arch",
   width: 940,

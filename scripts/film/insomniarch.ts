@@ -15,7 +15,7 @@ import { outfitFor } from "../../test/bot/measure"
 import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
 
-/** What a family has spent when it gets there. */
+/** What a guild has spent when it gets there. */
 const SPENT = 3500
 
 /** A bot fights him in his bedroom. It gets up again, so that all of it is seen. */

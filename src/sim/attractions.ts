@@ -18,10 +18,10 @@ const PLEASURES = [...GIFTS, ...COMPANY]
 export const ATTRACTIONS = [...DANGERS, ...GIFTS, ...COMPANY] as const
 export type Attraction = (typeof ATTRACTIONS)[number]
 
-/** So many are in each part, once a family has met them all. */
+/** So many are in each part, once a guild has met them all. */
 export const DRAWN = 2
 
-/** What a family remembers of the last castle, so that the next is another. */
+/** What a guild remembers of the last castle, so that the next is another. */
 export type LastCastle = Readonly<{
   halls: readonly RoomName[]
   attractions: readonly Attraction[]
@@ -41,7 +41,7 @@ export type Before<What> = Readonly<{
 
 /**
  * Draws what one part of a castle holds. It is asked once for each:
- * first comes all that is new to the family, then a danger, then a gift or company.
+ * first comes all that is new to the guild, then a danger, then a gift or company.
  * What was there before only comes again while there isn't enough else.
  */
 export const chooseAttractions = (

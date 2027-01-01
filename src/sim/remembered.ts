@@ -1,27 +1,27 @@
 import type { FoeName } from "./foes"
-import type { Ancestor } from "./legacy"
+import type { Gone } from "./guild"
 import { lordOf } from "./lords"
 
 /*
- * Who of a family is remembered once one of them has won: it is too large to tell of
+ * Who of a guild is remembered once one of them has won: it is too large to tell of
  * everybody, and nobody is left out of the window.
  */
 
-type Family = readonly Ancestor[]
+type Ringers = readonly Gone[]
 
-export const isLost = ({ hasWon, cameHome }: Ancestor): boolean =>
+export const isLost = ({ hasWon, cameHome }: Gone): boolean =>
   !hasWon && !cameHome
 
-const fellerOf = ({ felledBy }: Ancestor): FoeName | null =>
+const fellerOf = ({ felledBy }: Gone): FoeName | null =>
   felledBy?.type === "foe" ? felledBy.kind : null
 
 /** Those who went after the last win before this one. The winner is the last of them. */
-export const sinceLastWin = (family: Family): Family => {
-  const before = family.slice(0, -1).findLastIndex(({ hasWon }) => hasWon)
-  return family.slice(before + 1)
+export const sinceLastWin = (ringers: Ringers): Ringers => {
+  const before = ringers.slice(0, -1).findLastIndex(({ hasWon }) => hasWon)
+  return ringers.slice(before + 1)
 }
 
-const isOfLord = (one: Ancestor) => {
+const isOfLord = (one: Gone) => {
   const feller = fellerOf(one)
   return (
     !!feller && (lordOf(feller)?.part !== undefined || feller === "vespergilt")
@@ -29,7 +29,7 @@ const isOfLord = (one: Ancestor) => {
 }
 
 /** How much one adds to what was told already. */
-const worthOf = (one: Ancestor, told: Family): number => {
+const worthOf = (one: Gone, told: Ringers): number => {
   const isNew = (way: "quirk" | "hero") =>
     told.every((other) => other[way] !== one[way])
   const fell = JSON.stringify(one.felledBy)
@@ -49,8 +49,8 @@ const worthOf = (one: Ancestor, told: Family): number => {
  * At most so many of those who were lost, in the order in which they went: the first,
  * the last, and between them those with the most to tell.
  */
-export const remembered = (family: Family, most: number): Family => {
-  const lost = family.filter(isLost)
+export const remembered = (ringers: Ringers, most: number): Ringers => {
+  const lost = ringers.filter(isLost)
   if (lost.length <= most) return lost
   const told = [lost[0], lost[lost.length - 1]].slice(0, most)
   while (told.length < most) {
@@ -65,7 +65,7 @@ export const remembered = (family: Family, most: number): Family => {
 
 /** Whether it has certainly beaten the lord of this part. */
 const hasBeaten = (
-  { part = 0, lords = 0, hasWon, cameHome }: Ancestor,
+  { part = 0, lords = 0, hasWon, cameHome }: Gone,
   of: number,
 ): boolean => {
   const last = hasWon ? part : part - 1
@@ -75,10 +75,10 @@ const hasBeaten = (
 }
 
 /** Who got the better of the lord that felled this one, if anybody has. */
-export const avengerOf = (family: Family, lost: Ancestor): Ancestor | null => {
+export const avengerOf = (ringers: Ringers, lost: Gone): Gone | null => {
   const feller = fellerOf(lost)
   if (!feller) return null
-  const after = family.slice(family.indexOf(lost) + 1)
+  const after = ringers.slice(ringers.indexOf(lost) + 1)
   const part = lordOf(feller)?.part
   const found =
     feller === "vespergilt"

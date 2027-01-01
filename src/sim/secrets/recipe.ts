@@ -5,7 +5,7 @@ import { ODDMENT_NAMES, type OddmentName } from "./names"
 import { secretOf, solve } from "./secret"
 
 /*
- * What the small secrets keep. When the family left by the window, the soup went last,
+ * What the small secrets keep. When the guild left by the window, the soup went last,
  * and nobody had time to write down how it is made. The things of the castle have
  * watched, though, and each of them remembers one line.
  */

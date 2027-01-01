@@ -33,7 +33,7 @@ const isClear = (run: Run) =>
 /** Him with this idea, busy with nothing yet. */
 const thinking = (idea: Idea, hero?: HeroName) => facingHim(hero, idea)
 
-describe("the Stenotaph, who thinks about a family", () => {
+describe("the Stenotaph, who thinks about a guild", () => {
   it("wakes as ever without an idea, however often he was beaten", () => {
     const [known, plain] = [2, 0].map((times) => {
       const run = atBoss("recordHall", { beaten: { recordHall: times } })

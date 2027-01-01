@@ -11,7 +11,7 @@ import { INK } from "@/src/draw/look"
 import { createSpring } from "@/src/draw/spring"
 import { BRANCH_COLORS } from "@/src/draw/upgrades/colors"
 import { heroes, type HeroName } from "@/src/sim/heroes"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { isFirst } from "@/src/sim/upgrades/eggs"
 import { beforeOf, branchOf, heroOf } from "@/src/sim/upgrades/tree"
@@ -33,7 +33,7 @@ type Chick = Readonly<{
   hatch: ReturnType<typeof createSpring>
 }> & { waits: number; isNew: boolean }
 
-/** The hen with her tail and her chicks, as large as the family has made them. */
+/** The hen with her tail and her chicks, as large as the guild has made them. */
 export const createTail = (shards: ReturnType<typeof createShards>) => {
   const ground = createPart(hill).view
   ground.scale.set(HILL_SCALE)
@@ -97,9 +97,9 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
   }
 
   /** Puts in what has grown since it was last looked at. */
-  const fit = (legacy: Legacy, isOpening: boolean) => {
-    const places = feathersOf(legacy)
-    // A family that begins anew has another hen.
+  const fit = (guild: Guild, isOpening: boolean) => {
+    const places = feathersOf(guild)
+    // A guild that begins anew has another hen.
     for (const [name, { vane, eye, tag }] of feathers) {
       if (places.has(name)) continue
       vane.destroy({ children: true })
@@ -111,7 +111,7 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
     added.forEach((name, i) => {
       const place = places.get(name)
       if (!place) return
-      const feather = createFeather(legacy, name, place)
+      const feather = createFeather(guild, name, place)
       if (!isOpening) feather.grow(GROWS_AFTER + i * GROWS_APART)
       feathers.set(name, feather)
       eyes.addChild(feather.eye)
@@ -129,7 +129,7 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
       shaking = 1
     }
 
-    const now = chicksOf(legacy)
+    const now = chicksOf(guild)
     for (const [hero, one] of eggs) one.visible = !now.includes(hero)
     hatched = hatched.filter(({ hero, view }) => {
       const stays = now.includes(hero)
@@ -175,7 +175,7 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
       shaking = 1
     },
     draw(
-      legacy: Legacy,
+      guild: Guild,
       seconds: number,
       steps: number,
       hasRoom: (feather: Feather) => boolean,
@@ -183,12 +183,12 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
     ) {
       time += seconds
       const now = JSON.stringify([
-        legacy.levels,
-        legacy.family.length,
-        legacy.bosses,
+        guild.levels,
+        guild.ringers.length,
+        guild.bosses,
       ])
       if (now !== key) {
-        fit(legacy, key === "")
+        fit(guild, key === "")
         key = now
       }
       newsLeft = Math.max(0, newsLeft - seconds)
@@ -197,7 +197,7 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
       const breath = Math.sin(time * 1.7) * 0.008
       hen.scale.set(1 - breath + shaking * 0.05, 1 + breath)
       for (const feather of feathers.values()) {
-        const what = feather.draw(legacy, seconds, steps, hasRoom(feather))
+        const what = feather.draw(guild, seconds, steps, hasRoom(feather))
         if (what) tell(feather, what)
       }
       // All of her tail trembles with her.

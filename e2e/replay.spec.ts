@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
 import type { Menu } from "../src/session/menu"
 import type { ReplayFile } from "../src/session/replay/replay"
-import { bringOldFamily } from "./oldFamily"
+import { bringOldGuild } from "./oldGuild"
 import { paintNothing } from "./paintNothing"
 import { press, pressUntil } from "./press"
 
@@ -14,7 +14,7 @@ test("a run that was broken off by closing the page can be saved as a file", asy
   page,
 }) => {
   await paintNothing(page)
-  await bringOldFamily(page, 5)
+  await bringOldGuild(page, 5)
   const begun = page.locator("html[data-started]")
   await page.goto("/?debug&seed=5")
   await expect(begun).toBeAttached()

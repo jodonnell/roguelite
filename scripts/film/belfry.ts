@@ -3,7 +3,7 @@ import type { Screen } from "@/src/session/game"
 import { candleNames } from "@/src/sim/candles"
 import type { Feller } from "@/src/sim/feller"
 import { type Ringer, drawRingers } from "@/src/sim/ringers"
-import { createLegacy } from "@/src/sim/legacy"
+import { createGuild } from "@/src/sim/guild"
 import { LAST_PART } from "@/src/sim/parts"
 import { runInRoom } from "../sheets/runs"
 import { gameWith } from "../sheets/hands"
@@ -33,15 +33,15 @@ type Fellows = Readonly<{
   lit?: number
 }>
 
-/** The end for a family of so many, the last of whom has just won. */
+/** The end for a guild of so many, the last of whom has just won. */
 const endOf = ({ count, wins = [], lit = 0 }: Fellows): Scene => {
-  const legacy = createLegacy(11)
+  const guild = createGuild(11)
   for (let i = 0; i < count; i += 1) {
-    const ringer: Ringer = drawRingers(legacy)[i % 3]
+    const ringer: Ringer = drawRingers(guild)[i % 3]
     const hasWon = i === count - 1 || wins.includes(i)
     const cameHome = !hasWon && i % 8 === 6
     const [felledBy, part] = FELLERS[(i * 4 + 2) % FELLERS.length]
-    legacy.family.push({
+    guild.ringers.push({
       ...ringer,
       gold: 0,
       lost: 100,
@@ -53,10 +53,10 @@ const endOf = ({ count, wins = [], lit = 0 }: Fellows): Scene => {
       felledBy: hasWon || cameHome ? null : felledBy,
     })
   }
-  const winner = legacy.family[count - 1]
+  const winner = guild.ringers[count - 1]
   const run = runInRoom("recordHall", winner.hero, 3, LAST_PART)
   run.candles.lit = candleNames.slice(0, lit)
-  const tale = taleOf(legacy.family)
+  const tale = taleOf(guild.ringers)
   const screen: Extract<Screen, { name: "belfry" }> = {
     name: "belfry",
     run,
@@ -66,7 +66,7 @@ const endOf = ({ count, wins = [], lit = 0 }: Fellows): Scene => {
     part: null,
   }
   return {
-    game: gameWith(screen, legacy),
+    game: gameWith(screen, guild),
     step() {
       screen.steps += 1
     },

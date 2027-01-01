@@ -5,7 +5,7 @@ import type { Game } from "../src/session/game"
 import type { Menu } from "../src/session/menu"
 import { passStep, press } from "./press"
 import { paintNothing } from "./paintNothing"
-import { bringOldFamily } from "./oldFamily"
+import { bringOldGuild } from "./oldGuild"
 
 declare const game: Game
 declare const menu: Menu
@@ -83,7 +83,7 @@ const heroX = (page: Page) =>
 const start = async (page: Page) => {
   await paintNothing(page)
   await page.addInitScript(makePads)
-  await bringOldFamily(page, 5)
+  await bringOldGuild(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
 }
@@ -161,7 +161,7 @@ test("a gamepad that is pulled out pauses the run", async ({ page }) => {
 
 test("the keys alone lead to all options, which last", async ({ page }) => {
   await start(page)
-  // A family that has sent others has more to choose from on the title.
+  // A guild that has sent others has more to choose from on the title.
   for (let i = 0; i < 5; i += 1) {
     if ((await page.evaluate(() => menu.title)) === "options") break
     await press(page, "ArrowDown")

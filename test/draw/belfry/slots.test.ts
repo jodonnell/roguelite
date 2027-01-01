@@ -27,9 +27,9 @@ describe("the places in the bell", () => {
 })
 
 it("leaves out the eldest of too many, but nobody who is told of", () => {
-  const family = Array.from({ length: BELL_PANES + 3 }, (_, i) => i)
-  const seen = inBell(family, [0, 5])
+  const ringers = Array.from({ length: BELL_PANES + 3 }, (_, i) => i)
+  const seen = inBell(ringers, [0, 5])
   expect(seen).toHaveLength(BELL_PANES)
-  expect(seen).toEqual(family.filter((one) => ![1, 2, 3].includes(one)))
+  expect(seen).toEqual(ringers.filter((one) => ![1, 2, 3].includes(one)))
   expect(inBell([1, 2], [])).toEqual([1, 2])
 })

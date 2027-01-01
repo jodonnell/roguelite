@@ -11,7 +11,7 @@ import type { Line } from "@/src/sound/music/written"
 import { pitchOf } from "@/src/sound/scale"
 import type { GroupName } from "@/src/sound/strings/orchestra"
 import { createFoe } from "@/src/sim/stepFoes"
-import { createOldFamily } from "@/test/sim/family"
+import { createOldGuild } from "@/test/sim/guild"
 import { enterBoss } from "@/test/sim/play"
 
 describe.each(Object.entries<Piece>(pieces))("the piece %s", (_, piece) => {
@@ -69,7 +69,7 @@ describe("what is played", () => {
   const newGame = (seed = 5) => {
     const storage = { getItem: () => null, setItem: () => {} }
     const game = createGame({ storage, seed })
-    game.legacy.family.push(...createOldFamily().family)
+    game.guild.ringers.push(...createOldGuild().ringers)
     return game
   }
   const toRun = (game: Game): Run => {
@@ -216,8 +216,8 @@ describe("what is played", () => {
     const game = newGame()
     const run = toRun(game)
     run.ending = "won"
-    const winner = game.legacy.family[0]
-    const tale = taleOf([...game.legacy.family, { ...winner, hasWon: true }])
+    const winner = game.guild.ringers[0]
+    const tale = taleOf([...game.guild.ringers, { ...winner, hasWon: true }])
     const last = tale.beats.find(({ what }) => what === "last")!
     const scoreAt = (steps: number) =>
       scoreOf({ name: "belfry", run, tale, steps, since: 0, part: null })

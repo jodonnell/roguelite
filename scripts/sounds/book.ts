@@ -337,7 +337,7 @@ export const readBook = (): Book => ({
         pane,
       }),
     ),
-    ...["again", "whole", "family", "strikes"].map((what) =>
+    ...["again", "whole", "ringers", "strikes"].map((what) =>
       entry(what, { type: "secret", what, secret: null, pane: 0 }),
     ),
   ],

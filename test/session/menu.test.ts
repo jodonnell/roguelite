@@ -11,7 +11,7 @@ import {
 } from "@/src/session/menu"
 import { createVolume } from "@/src/session/volume"
 import { writeDown } from "@/src/sim/writeDown"
-import { createOldFamily } from "../sim/family"
+import { createOldGuild } from "../sim/guild"
 import { newRun } from "../sim/play"
 import { fakeStorage } from "./fakeStorage"
 
@@ -37,7 +37,7 @@ const setup = (texts?: Record<string, string>) => {
     open: (page) => game.open(page),
   })
   const game = createGame({ storage, seed: 5 })
-  game.legacy.family.push(...createOldFamily().family)
+  game.guild.ringers.push(...createOldGuild().ringers)
   /** Goes one step with these held, as the game's loop does. */
   const step = (held: Partial<Buttons> = {}) =>
     game.step(menu.step({ ...NO_BUTTONS, ...held }, game.screen))
@@ -95,10 +95,10 @@ const openBindings = (set: Set) => {
 
 describe("the title while a run is kept", () => {
   const withRun = () => {
-    const legacy = createOldFamily()
+    const guild = createOldGuild()
     const run = Object.assign(newRun(), { gold: 30 })
-    const text = writeDown({ version: "", legacy, run })
-    return setup({ legacy: JSON.stringify(legacy), run: text })
+    const text = writeDown({ version: "", guild, run })
+    return setup({ guild: JSON.stringify(guild), run: text })
   }
 
   it("has going on chosen from the start", () => {

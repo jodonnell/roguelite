@@ -114,7 +114,7 @@ export type GameEvent = Readonly<
           | "scoop"
       }
     | { type: "cast" }
-    /** A lord begins with what has felled one of the family, and how that went. */
+    /** A lord begins with what has felled one of the guild, and how that went. */
     | { type: "revenge"; what: "comes" | "avenged" | "pleased" }
     /** The hero has answered the eiderdowager so well that she is down. */
     | { type: "floored"; how: Fall }
@@ -218,11 +218,11 @@ export type GameEvent = Readonly<
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
     /**
      * A secret opens, a pane of the great window was found, it was found before, or the
-     * window is whole. Then the family comes, and strikes.
+     * window is whole. Then the guild comes, and strikes.
      */
     | {
         type: "secret"
-        what: "opens" | "pane" | "again" | "whole" | "family" | "strikes"
+        what: "opens" | "pane" | "again" | "whole" | "ringers" | "strikes"
         secret: SecretName | null
         /** Which of the two panes of its chapter it is, from 0. */
         pane: number
@@ -320,7 +320,7 @@ export type GameEvent = Readonly<
           | "feeds"
           | "takes"
           | "beaten"
-        /** What it takes from who has fallen, or gives back of the family's. */
+        /** What it takes from who has fallen, or gives back of the guild's. */
         gold?: number
       }
     /** What an idea does that is only tried out, and to which foe. */

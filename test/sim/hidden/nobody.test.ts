@@ -5,7 +5,7 @@ import { createLore, type Lore } from "@/src/sim/hidden/lore"
 import { arrive } from "@/src/sim/hidden/goIn"
 import { BED_PART, partOf, UNDER_BED, WORN } from "@/src/sim/hidden/nobody"
 import { lampOf } from "@/src/sim/hidden/leadLamp"
-import { createLegacy, learnedIn } from "@/src/sim/legacy"
+import { createGuild, learnedIn } from "@/src/sim/guild"
 import type { Run } from "@/src/sim/state"
 import type { Piece } from "@/src/sim/furniture/piece"
 import { fellFoe } from "../deeds/fell"
@@ -46,7 +46,7 @@ const words = (events: Run["events"]) =>
   events.flatMap((one) => (one.type === "furniture" ? [one.what] : []))
 
 describe("things that are only lead", () => {
-  it("are one in each of their parts, for every family but the first ringer", () => {
+  it("are one in each of their parts, for every guild but the first ringer", () => {
     const parts = [...WORN.map(partOf), BED_PART]
     expect(new Set(parts).size).toBe(4)
     for (const part of parts) {
@@ -61,7 +61,7 @@ describe("things that are only lead", () => {
     expect(leadIn(newRun({ gone: 0, lore: createLore() }))).toEqual([])
   })
 
-  it("have a lamp that nobody can light before the family has won", () => {
+  it("have a lamp that nobody can light before the guild has won", () => {
     const { run, piece } = before(0, { hasWon: false })
     expect(words(swing(run, piece))).toContain("cold")
     play(run, {}, 60)
@@ -70,10 +70,10 @@ describe("things that are only lead", () => {
 
   it("have one that burns for all who come after a win", () => {
     const run = newRun({ lore: createLore() })
-    const legacy = createLegacy(1)
-    expect(learnedIn(legacy, run).lore.hasWon).toBe(false)
+    const guild = createGuild(1)
+    expect(learnedIn(guild, run).lore.hasWon).toBe(false)
     run.ending = "won"
-    const won = learnedIn(legacy, run)
+    const won = learnedIn(guild, run)
     expect(won.lore.hasWon).toBe(true)
     const next = newRun({ lore: won.lore })
     next.ending = "fallen"
@@ -91,7 +91,7 @@ describe("things that are only lead", () => {
   })
 
   it.each(WORN)(
-    "give the family the %s, if struck while they are lit",
+    "give the guild the %s, if struck while they are lit",
     (one) => {
       const { run, piece } = before(partOf(one))
       strike(run, piece.x, piece.y, 1)

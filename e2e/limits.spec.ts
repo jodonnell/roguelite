@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 import { plates } from "../src/draw/pages/plates"
 import type { Game } from "../src/session/game"
 import { errorsOf } from "./errors"
-import { bringOldFamily } from "./oldFamily"
+import { bringOldGuild } from "./oldGuild"
 import { pressUntil } from "./press"
 
 declare const game: Game
@@ -60,7 +60,7 @@ test("it stays small, and does little in a frame", async ({ page }) => {
   await page.addInitScript({ path: "scripts/speed/probe.js" })
   // The windows that teach the first ringer draw more, and are there only once.
   // In the front hall, where it begins, nothing moves once its door is shut.
-  await bringOldFamily(page, 8)
+  await bringOldGuild(page, 8)
   await page.goto("/?debug&seed=8")
   await expect(page.locator("html[data-started]")).toBeAttached()
   const loaded = await page.evaluate(() =>
@@ -90,7 +90,7 @@ test("it stays small, and does little in a frame", async ({ page }) => {
       timeout: PAINTED_WITHIN,
     })
     .toEqual(
-      // Only the first of a family sees the opening.
+      // Only the first of a guild sees the opening.
       Object.keys(plates)
         .filter((name) => name !== "opening")
         .toSorted(),

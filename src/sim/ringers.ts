@@ -2,7 +2,7 @@ import { applyBoons, type DeedName, namesFrom } from "./deeds"
 import { wear, type Worn } from "./gear"
 import { almanacFor, MANY_GONE } from "./almanac"
 import { type HeroName, heroes } from "./heroes"
-import type { Ancestor } from "./legacy"
+import type { Gone } from "./guild"
 import { FIRST_NAMES, LAST_NAMES } from "./names"
 import { type QuirkName, quirks, quirksOf } from "./quirks"
 import { draw, type Keeper, pick } from "./random"
@@ -21,16 +21,16 @@ export type Ringer = Readonly<{
   name: string
   hero: HeroName
   quirk: QuirkName
-  /** Some ringers of an old family have two. */
+  /** Some ringers of an old guild have two. */
   second?: QuirkName
   /** A line about it and those before it. */
   tale?: string
 }>
 
-/** Whoever draws the ringers, and the family that they are born into. */
-type Family = Keeper &
+/** Whoever draws the ringers, and the guild that they are born into. */
+type PartOfGuild = Keeper &
   Readonly<{
-    family?: readonly Ancestor[]
+    ringers?: readonly Gone[]
     /** What it has bought. If it isn't said, all kinds of ringers are born into it. */
     levels?: Levels
   }>
@@ -39,7 +39,7 @@ const RINGERS = 3
 /** One in this many has learned from somebody. The first asked learned from the last. */
 const TAKES_AFTER = 2
 /** From so many who went before on, one in a few ringers has two quirks. */
-const OLD_FAMILY = 5
+const OLD_GUILD = 5
 const HAS_SECOND = 3
 /** Until so many ringers have met a lord, the last one's hero is offered again. */
 const LEARNING = 2
@@ -49,41 +49,41 @@ const REMEMBERED = 20
 const lastNameOf = ({ name }: Ringer) => name.split(" ").slice(1).join(" ")
 
 /** Whether a ringer has got as far as to the lord of a part. */
-const hasMetLord = ({ hasWon, lords = 0, part = 0, felledBy }: Ancestor) =>
+const hasMetLord = ({ hasWon, lords = 0, part = 0, felledBy }: Gone) =>
   hasWon ||
   lords > 0 ||
   part > 0 ||
   (felledBy?.type === "foe" && !!kindOf(felledBy.kind).isBoss)
 
 /**
- * The hero that the family has only just learned, which it can go on with as long as it
+ * The hero that the guild has only just learned, which it can go on with as long as it
  * is new to all of this.
  */
-const learnedBy = (family: readonly Ancestor[]): HeroName | null =>
-  family.filter(hasMetLord).length < LEARNING
-    ? (family.at(-1)?.hero ?? null)
+const learnedBy = (before: readonly Gone[]): HeroName | null =>
+  before.filter(hasMetLord).length < LEARNING
+    ? (before.at(-1)?.hero ?? null)
     : null
 
 /**
  * Draws a few ringers that have nothing in common with each other, though some have
- * something of those who went before them, and some are named after what the family
- * has done. Whoever is new to the family is one of them. The first is of the hero that
- * the last one was, until the family knows its way.
+ * something of those who went before them, and some are named after what the guild
+ * has done. Whoever is new to the guild is one of them. The first is of the hero that
+ * the last one was, until the guild knows its way.
  */
 export const drawRingers = (
-  keeper: Family,
-  gone = keeper.family?.length ?? MANY_GONE,
+  keeper: PartOfGuild,
+  gone = keeper.ringers?.length ?? MANY_GONE,
   deeds: readonly DeedName[] = [],
 ): Ringer[] => {
-  const { family = [], levels } = keeper
+  const { ringers: before = [], levels } = keeper
   const firstNames = [...FIRST_NAMES, ...namesFrom(deeds, "first")]
   const lastNames = [...LAST_NAMES, ...namesFrom(deeds, "last")]
   // The very first isn't drawn: see `firstCastle.ts`.
   const { has, isNew: isFresh } = almanacFor(Math.max(1, gone))
-  const last = family.at(-1)
-  const learned = learnedBy(family)
+  const last = before.at(-1)
+  const learned = learnedBy(before)
   const ringers: Ringer[] = []
-  const recent = family.slice(-REMEMBERED)
+  const recent = before.slice(-REMEMBERED)
   const used: string[] = recent.map(({ name }) => name.split(" ")[0])
   // Nobody is related to anybody, so nobody has the last name of another.
   const taken = recent.map(lastNameOf)
@@ -104,7 +104,7 @@ export const drawRingers = (
     hero: () =>
       open.hero.filter(
         (one) =>
-          !!levels && !family.some(({ hero }) => hero === one) && isNew(one),
+          !!levels && !before.some(({ hero }) => hero === one) && isNew(one),
       ),
     quirk: () =>
       open.quirk.filter((one) => isFresh("quirk", one) && isNew(one)),
@@ -121,7 +121,7 @@ export const drawRingers = (
     const isFree = (way: "hero" | "quirk") =>
       freshOf[way]().length < RINGERS - i
     const likeness = isLike
-      ? likenessTo(keeper, i === 0 ? last : pick(keeper, family), isNew, isFree)
+      ? likenessTo(keeper, i === 0 ? last : pick(keeper, before), isNew, isFree)
       : null
     const isAgain = i === 0 && learned !== null
     const hero = isAgain
@@ -132,8 +132,7 @@ export const drawRingers = (
     used.push(hero)
     const quirk = likeness?.in === "quirk" ? likeness.of.quirk : pickQuirk()
     used.push(quirk)
-    const isOdder =
-      family.length >= OLD_FAMILY && draw(keeper, HAS_SECOND) === 0
+    const isOdder = before.length >= OLD_GUILD && draw(keeper, HAS_SECOND) === 0
     const second = isOdder
       ? pickNew(open.quirk.filter((one) => !isFresh("quirk", one)))
       : undefined
@@ -156,7 +155,7 @@ export const drawRingers = (
 /** What a ringer can have learned from another that none of the others has yet. */
 const likenessTo = (
   keeper: Keeper,
-  of: Ancestor,
+  of: Gone,
   isNew: (item: string) => boolean,
   isFree: (way: "hero" | "quirk") => boolean,
 ): Likeness | null => {
@@ -174,14 +173,14 @@ export const levelFor = (
 ): number =>
   (heroOf(name) ?? ringer.hero) === ringer.hero ? (levels[name] ?? 0) : 0
 
-/** What changes a ringer's stats, beside what its family has bought. */
+/** What changes a ringer's stats, beside what its guild has bought. */
 export type Outfit = Readonly<{
   /** Another than the one that it sets out with, as in `Run`. */
   weapon?: WeaponName | null
   worn?: Worn
-  /** What the family has done, or as much of it as counts now. */
+  /** What the guild has done, or as much of it as counts now. */
   deeds?: readonly DeedName[]
-  /** How strong the first of a family is, which only tests change. */
+  /** How strong the first of a guild is, which only tests change. */
   born?: Strength
 }>
 

@@ -247,21 +247,21 @@ describe("the halls of many castles", () => {
   const countIn = (some: readonly Castle[], name: RoomName) =>
     some.filter((castle) => hallsOf(castle).includes(name)).length
 
-  /** All runs of one family, from the first part to the last, each part a castle. */
-  const family: Castle[][] = []
+  /** All runs of one guild, from the first part to the last, each part a castle. */
+  const guild: Castle[][] = []
   for (let ringer = 0; ringer < 160; ringer += 1) {
     const keeper = { random: seedRandom(ringer * 31) }
-    const lately = family.at(-1)?.flatMap(hallsOf)
+    const lately = guild.at(-1)?.flatMap(hallsOf)
     const run: Castle[] = []
     for (const part of parts.keys()) {
       const halls = { seen: run.flatMap(hallsOf), lately }
       run.push(buildCastle(keeper, undefined, { part, halls }))
     }
-    family.push(run)
+    guild.push(run)
   }
 
   it("are none of them in more than two of five", () => {
-    for (const some of [castles, family.flat()]) {
+    for (const some of [castles, guild.flat()]) {
       for (const name of all) {
         expect(countIn(some, name), name).toBeLessThan(some.length * 0.4)
       }
@@ -270,7 +270,7 @@ describe("the halls of many castles", () => {
 
   it("are none of them rare, however large or odd they are", () => {
     // All together, as chance has too much of a say in fewer.
-    const some = [...castles, ...family.flat()]
+    const some = [...castles, ...guild.flat()]
     const usual =
       all.reduce((sum, name) => sum + countIn(some, name), 0) / all.length
     for (const name of all) {
@@ -279,7 +279,7 @@ describe("the halls of many castles", () => {
   })
 
   it("don't come twice in a run", () => {
-    for (const [ringer, run] of family.entries()) {
+    for (const [ringer, run] of guild.entries()) {
       const halls = run.flatMap(hallsOf)
       expect(new Set(halls).size, `ringer ${ringer}`).toBe(halls.length)
     }
@@ -287,17 +287,17 @@ describe("the halls of many castles", () => {
 
   it("are seldom those that the last ringer has met there", () => {
     let again = 0
-    family.forEach((run, ringer) => {
+    guild.forEach((run, ringer) => {
       if (ringer === 0) return
-      const before = family[ringer - 1].flatMap(hallsOf)
+      const before = guild[ringer - 1].flatMap(hallsOf)
       const same = run.flatMap(hallsOf).filter((name) => before.includes(name))
       again += same.length
     })
-    expect(again).toBeLessThan(family.flat().flatMap(hallsOf).length / 3)
+    expect(again).toBeLessThan(guild.flat().flatMap(hallsOf).length / 3)
   })
 
   it("are there once each in a castle, as long as there are others", () => {
-    for (const castle of family.flat()) {
+    for (const castle of guild.flat()) {
       const halls = castle.rooms.map(({ template }) => template).filter(isHall)
       expect(new Set(halls).size).toBe(halls.length)
     }

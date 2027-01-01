@@ -46,7 +46,7 @@ const frame: Glass = [
     painted: { ...PLINTH, round: 5 },
   },
 ]
-/** Patches of all that the family once wore, and opal between them. */
+/** Patches of all that the guild once wore, and opal between them. */
 const PATCHES = ["#c87898", "#7c9cd0", "#e0b070", "#84b898", "#a888d0"]
 const quilt: Glass = [
   {

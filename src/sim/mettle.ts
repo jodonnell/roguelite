@@ -1,7 +1,7 @@
 import type { Run } from "./state"
 
 /*
- * A family gets stronger with all that it buys, and a ringer with all that it finds. So
+ * A guild gets stronger with all that it buys, and a ringer with all that it finds. So
  * does what it meets, from one part of the castle to the next.
  */
 
@@ -18,7 +18,7 @@ type Mettle = Readonly<{
  */
 const FOES = { harm: 1, toughness: 1 }
 const FOES_EACH = { harm: 0.21, toughness: 0.45 }
-/** The first lord is one that a young family can beat. The last asks for all it has. */
+/** The first lord is one that a young guild can beat. The last asks for all it has. */
 const LORDS = { harm: 1, toughness: 0.96 }
 const LORDS_EACH = { harm: 0.38, toughness: 0.58 }
 

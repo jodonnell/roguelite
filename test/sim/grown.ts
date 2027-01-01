@@ -9,7 +9,7 @@ const GROWN = { health: 1, might: 1, harm: 1 }
 
 /**
  * A hero that is as strong as its file says, for tests that don't ask how weak its
- * family begins.
+ * guild begins.
  */
 export const statsOf = (
   ringer: Ringer,

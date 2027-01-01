@@ -15,7 +15,7 @@ import { type Foe, setMood } from "./foe"
 import { ropeOf, SLAPS, TURN_STEPS } from "./ropeShape"
 
 /*
- * An idea of Huffkin and Dame Treble's, for a family that has beaten them before: each
+ * An idea of Huffkin and Dame Treble's, for a guild that has beaten them before: each
  * goes to a wall, and they turn a skipping rope as long as the hall, with the hero in
  * it. Nobody gets out of it, but everybody can skip. Whoever does until they are done
  * has it wind around the two: it pulls them together right there, and they are bound.

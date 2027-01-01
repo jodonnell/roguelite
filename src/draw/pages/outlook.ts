@@ -6,8 +6,8 @@ import {
   goalOf,
   isGrown,
   isOpen,
-  type Legacy,
-} from "@/src/sim/legacy"
+  type Guild,
+} from "@/src/sim/guild"
 import { FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { createPicture } from "@/src/draw/upgrades/picture"
@@ -37,19 +37,19 @@ const BAR = { width: 320, height: 20 }
 /** What is still closed is a shadow, but one that can be seen. */
 const CLOSED = "#5a5698"
 
-/** Whether nobody of the family has bought anything yet. */
-const isFirst = ({ levels }: Legacy) => Object.keys(levels).length === 0
+/** Whether nobody of the guild has bought anything yet. */
+const isFirst = ({ levels }: Guild) => Object.keys(levels).length === 0
 
 /** What there is to look forward to after a run, in at most two things. */
-const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
+const itemsOf = (guild: Guild, opened: readonly UpgradeName[]): Item[] => {
   const items: Item[] = []
-  const priceOf = (name: UpgradeName) => costOf(legacy, name) ?? 0
-  const ready = affordable(legacy).sort((a, b) => priceOf(b) - priceOf(a))
+  const priceOf = (name: UpgradeName) => costOf(guild, name) ?? 0
+  const ready = affordable(guild).sort((a, b) => priceOf(b) - priceOf(a))
   const [dearest] = ready
-  if (isFirst(legacy) && ready.includes(FIRST_UPGRADE)) {
+  if (isFirst(guild) && ready.includes(FIRST_UPGRADE)) {
     // Nobody knows yet what gold is for, so this is all that there is to read.
     const { name, does } = upgrades[FIRST_UPGRADE]
-    const over = `Your ${legacy.gold} gold buys ${name}`
+    const over = `Your ${guild.gold} gold buys ${name}`
     return [{ name: FIRST_UPGRADE, over, overColor: GOLD, under: does }]
   }
   if (opened.length > 0) {
@@ -63,20 +63,20 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
     const over = "You can buy now"
     items.push({ name: dearest, over, overColor: SEA, under })
   }
-  const goal = goalOf(legacy)
+  const goal = goalOf(guild)
   if (goal) {
     const { name, missing } = goal
-    const runs = runsLine(legacy, missing)
+    const runs = runsLine(guild, missing)
     const over = `${missing} more gold for`
     const part = 1 - missing / priceOf(name)
     const under = upgrades[name].name
     items.push({ name, over, overColor: GOLD, under, part, runs })
   }
   const dark = names.find(
-    (name) => isGrown(legacy, name) && !isOpen(legacy, name),
+    (name) => isGrown(guild, name) && !isOpen(guild, name),
   )
   if (!goal && dark) {
-    const under = taskOf(legacy, dark)
+    const under = taskOf(guild, dark)
     const over = "Still in the dark"
     items.push({ name: dark, over, overColor: PALE, under, isDark: true })
   }
@@ -135,12 +135,12 @@ const createItem = ({
   return view
 }
 
-/** A line about what the family can light next, and how much is missing. */
+/** A line about what the guild can light next, and how much is missing. */
 export const createOutlook = (
-  legacy: Legacy,
+  guild: Guild,
   opened: readonly UpgradeName[],
 ): Container => {
-  const items = itemsOf(legacy, opened).map((item) => createItem(item))
+  const items = itemsOf(guild, opened).map((item) => createItem(item))
   if (items.length === 0) {
     const all = say("Nothing is left to light but the way", 0, 0, {
       size: 34,

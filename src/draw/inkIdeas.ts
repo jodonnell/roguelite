@@ -17,7 +17,7 @@ import { type createWords, stroke, type Word } from "./inkWords"
 import { words as write } from "./words"
 
 /*
- * What the Stenotaph has thought of for a family that he remembers: his line, written on
+ * What the Stenotaph has thought of for a guild that he remembers: his line, written on
  * the book before he looks up, and what each of his ideas does to the page.
  */
 

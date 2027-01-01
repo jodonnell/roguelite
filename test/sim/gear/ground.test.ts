@@ -43,7 +43,7 @@ describe("a blueprint in the castle", () => {
     }
   })
 
-  /** The castle of a family that has brought home one of this tier. */
+  /** The castle of a guild that has brought home one of this tier. */
   const castleOf = (seed: number, part: number, tier: number) => {
     const run = newRun({ seed, part })
     run.gear = createGear(seed, { known: { [pieceNames[0]]: tier } })
@@ -60,7 +60,7 @@ describe("a blueprint in the castle", () => {
     }
   })
 
-  it("is there for sure where a finer one is than the family knows", () => {
+  it("is there for sure where a finer one is than the guild knows", () => {
     for (const part of partNumbers.slice(1)) {
       for (const seed of SEEDS) {
         expect(hasOne(castleOf(seed, part, part - 1))).toBe(true)
@@ -196,7 +196,7 @@ describe("which one it is", () => {
   const drawn = (part: number, options: GearOptions) =>
     SEEDS.map((seed) => drawItem(createGear(seed, options), part)?.piece)
 
-  it("is one that the family lacks, as long as there is one", () => {
+  it("is one that the guild lacks, as long as there is one", () => {
     const [lacks, ...others] = pieceNames
     const known = Object.fromEntries(others.map((name) => [name, 1]))
     expect(new Set(drawn(1, { known }))).toEqual(new Set([lacks]))
@@ -204,7 +204,7 @@ describe("which one it is", () => {
     expect(new Set(drawn(2, { known })).size).toBeGreaterThan(5)
   })
 
-  it("goes with what the family has more often than not", () => {
+  it("goes with what the guild has more often than not", () => {
     for (const set of setNames) {
       const name = pieceNames.find((one) => setOf(one) === set) as PieceName
       const goes = drawn(0, { known: { [name]: 0 } }).filter(

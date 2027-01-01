@@ -22,7 +22,7 @@ describe("the second castle", () => {
     const [first, second, third] = [of(0), of(1), of(2)]
     expect(second).toBeGreaterThan(first)
     expect(third).toBeGreaterThanOrEqual(second)
-    // It is a small step: see `youngFamily.test.ts` for those after it.
+    // It is a small step: see `youngGuild.test.ts` for those after it.
     expect(second - first).toBeLessThanOrEqual(1)
   })
 })

@@ -5,7 +5,7 @@ import { openHoard } from "./hoard"
 import type { Run } from "@/src/sim/state"
 
 const FREEZE = 26
-/** What it held of the family's gold is a sight that nobody forgets. */
+/** What it held of the guild's gold is a sight that nobody forgets. */
 const BURST = { most: 64, force: 1.5 }
 /** It has saved so much more in each part of the castle. */
 const RICHER = 0.35

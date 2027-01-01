@@ -146,7 +146,7 @@ export type Foe = Body & {
   tray?: Tray
   /** What the hunter is up to. It is never changed in place. */
   hunt?: Hunt
-  /** And what it holds of the family's. It is never changed in place either. */
+  /** And what it holds of the guild's. It is never changed in place either. */
   hoard?: Hoard
   /** It is the lucky one: it runs, or fights as its kind does. See `lucky/`. */
   luck?: "runs" | "fights"
@@ -228,7 +228,7 @@ export type FoeKind = Readonly<{
   isSecret?: boolean
   /** There is nothing of it but its parts, and no blow meets it anywhere else. */
   isHollow?: boolean
-  /** Only a candle at the gate brings it, whatever the family has met. */
+  /** Only a candle at the gate brings it, whatever the guild has met. */
   byCandle?: boolean
   /** It comes down into the room from so far above its place. */
   fallsIn?: number

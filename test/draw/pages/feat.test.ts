@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest"
 import { featOf } from "@/src/draw/pages/feat"
-import { createLegacy, endRun } from "@/src/sim/legacy"
+import { createGuild, endRun } from "@/src/sim/guild"
 import type { Run } from "@/src/sim/state"
-import { createOldFamily } from "../../sim/family"
+import { createOldGuild } from "../../sim/guild"
 import { atBoss, newRun } from "../../sim/play"
 
-/** What is said once the run has gone into the family. */
+/** What is said once the run has gone into the guild. */
 const saidOf = (run: Run, before: { rooms: number }[] = []) => {
-  const legacy = createLegacy(1)
-  const [one] = createOldFamily().family
-  legacy.family = before.map(({ rooms }) => ({ ...one, rooms }))
+  const guild = createGuild(1)
+  const [one] = createOldGuild().ringers
+  guild.ringers = before.map(({ rooms }) => ({ ...one, rooms }))
   run.ending ??= "fallen"
-  endRun(legacy, run)
-  return featOf(run, legacy.family)
+  endRun(guild, run)
+  return featOf(run, guild.ringers)
 }
 
 describe("what was special about a run", () => {

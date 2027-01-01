@@ -7,7 +7,7 @@ import { type Beat, taleOf } from "@/src/session/belfry"
 import type { Screen } from "@/src/session/game"
 import type { Menu } from "@/src/session/menu"
 import { drawRingers } from "@/src/sim/ringers"
-import { createLegacy } from "@/src/sim/legacy"
+import { createGuild } from "@/src/sim/guild"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { candleNames } from "@/src/sim/candles"
 import { deedNames } from "@/src/sim/deeds"
@@ -42,16 +42,16 @@ export const layPages = async (
   )
   root.addChild(screens.view)
 
-  const legacy = createLegacy(7)
+  const guild = createGuild(7)
   const names = Object.keys(upgrades) as UpgradeName[]
-  Object.assign(legacy, { gold: 640, bosses: 1 })
+  Object.assign(guild, { gold: 640, bosses: 1 })
   // Half of the deeds are done, and one candle burns.
-  legacy.deeds = deedNames.filter((_, i) => i % 2 === 0)
-  legacy.lit = candleNames.slice(0, 1)
-  legacy.levels = Object.fromEntries(names.map((name, i) => [name, i % 3]))
+  guild.deeds = deedNames.filter((_, i) => i % 2 === 0)
+  guild.lit = candleNames.slice(0, 1)
+  guild.levels = Object.fromEntries(names.map((name, i) => [name, i % 3]))
   for (let i = 0; i < 4; i += 1) {
-    for (const ringer of drawRingers(legacy)) {
-      legacy.family.push({
+    for (const ringer of drawRingers(guild)) {
+      guild.ringers.push({
         ...ringer,
         gold: 90 * i,
         rooms: 3 + i,
@@ -61,38 +61,36 @@ export const layPages = async (
   }
   // Some pieces were made, of some there is a blueprint, and of some there is neither.
   const printed = pieceNames.filter((_, i) => i % 5 < 3)
-  legacy.gear.prints = Object.fromEntries(
+  guild.gear.prints = Object.fromEntries(
     printed.map((name, i) => [name, i % 3 ? [i % 2] : [0, 1]]),
   )
-  legacy.gear.has = Object.fromEntries(
+  guild.gear.has = Object.fromEntries(
     printed.filter((_, i) => i % 3 === 0).map((name) => [name, 0]),
   )
-  for (const name of Object.keys(legacy.gear.has).slice(0, 3)) {
-    wearOwn(legacy.gear, name as PieceName)
+  for (const name of Object.keys(guild.gear.has).slice(0, 3)) {
+    wearOwn(guild.gear, name as PieceName)
   }
-  const ringers = drawRingers(legacy)
-  legacy.arms.prints = ringers.flatMap(({ hero }) =>
-    weaponsOf(hero).slice(0, 1),
-  )
+  const ringers = drawRingers(guild)
+  guild.arms.prints = ringers.flatMap(({ hero }) => weaponsOf(hero).slice(0, 1))
   const run = emptyHall(ringers[1].hero)
   Object.assign(run, { ringer: ringers[1], gold: 212, ending: null })
   // The hunter has the gold of the last one, and had that of others before.
-  const kept = [...legacy.family.slice(-2), ringers[1]].map(
+  const kept = [...guild.ringers.slice(-2), ringers[1]].map(
     ({ hero, name }) => ({
       hero,
       name,
       gold: 412,
     }),
   )
-  legacy.hoard = {
-    ...legacy.hoard,
+  guild.hoard = {
+    ...guild.hoard,
     gold: 1340,
     kept,
     felled: 5,
     taken: 2240,
-    returned: [{ name: legacy.family[0].name, gold: 900 }],
+    returned: [{ name: guild.ringers[0].name, gold: 900 }],
   }
-  legacy.family.push({
+  guild.ringers.push({
     ...ringers[1],
     gold: 0,
     rooms: 7,
@@ -124,7 +122,7 @@ export const layPages = async (
 
   // The last of them has won, and all but those who did before are lost.
   const winner = { ...ringers[2], gold: 300, rooms: 30, hasWon: true }
-  const tale = taleOf([...legacy.family, winner])
+  const tale = taleOf([...guild.ringers, winner])
   const inBelfry = (what: Beat["what"]): Screen => {
     const beat = tale.beats.find((one) => one.what === what)
     const steps = (beat?.to ?? 1) - 20
@@ -191,7 +189,7 @@ export const layPages = async (
   const showFor = async ({ screen, menu = null }: Shown, frames: number) => {
     menuPage = menu
     for (let i = 0; i < frames; i += 1) {
-      screens.draw(gameWith(screen, legacy), FRAME, false)
+      screens.draw(gameWith(screen, guild), FRAME, false)
       paintAhead(app.renderer, "page")
       if (i % RENDER_EVERY === 0) app.render()
       await nextFrame()

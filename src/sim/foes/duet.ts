@@ -350,7 +350,7 @@ const isOver = ({ mood, moodSteps }: Foe, steps: number) =>
   mood === "rest" || (mood === "strike" && moodSteps >= steps)
 
 /**
- * One of them remembers somebody of the family, and has the first word. Tells whether
+ * One of them remembers somebody of the guild, and has the first word. Tells whether
  * the two still wait for that.
  */
 const takeUp = (foe: Foe, run: Run, other: Foe): boolean => {

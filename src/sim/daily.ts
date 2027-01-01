@@ -1,7 +1,7 @@
 import { isEntrance } from "./entrance"
 import { type CandleName, candleNames } from "./candles"
 import { drawRingers, type Ringer } from "./ringers"
-import { foundIn, isHome, type Legacy } from "./legacy"
+import { foundIn, isHome, type Guild } from "./guild"
 import { parts } from "./parts"
 import { draw, pick, seedRandom } from "./random"
 import type { Run } from "./state"
@@ -10,7 +10,7 @@ import { heroOf } from "./upgrades/tree"
 
 /*
  * The castle of the day. All of it comes from the date, so that it is the same for
- * everybody, with nothing to look up. Nothing that a family owns counts there.
+ * everybody, with nothing to look up. Nothing that a guild owns counts there.
  */
 
 /** What everybody has of upgrades there: it is enough for a fair chance. */
@@ -20,7 +20,7 @@ const LEVELS_EACH = 4
 const FEWEST_CANDLES = 1
 const MOST_CANDLES = 3
 
-/** The best that a family has done on a day. */
+/** The best that a guild has done on a day. */
 export type Day = {
   /** As in 2031-04-09. */
   day: string
@@ -30,7 +30,7 @@ export type Day = {
   rooms: number
   of: number
   tries: number
-  /** Whether somebody has come home from there with gold for the family. */
+  /** Whether somebody has come home from there with gold for the guild. */
   hasPaid?: boolean
 }
 
@@ -88,10 +88,10 @@ const isBetter = (a: Omit<Day, "tries" | "hasPaid">, b: Day) => {
 }
 
 /**
- * Notes how a run on a day went. Its gold is for the family as any other is, but once a
+ * Notes how a run on a day went. Its gold is for the guild as any other is, but once a
  * day: of the first who comes home from there.
  */
-export const endDaily = (legacy: Legacy, day: string, run: Run) => {
+export const endDaily = (guild: Guild, day: string, run: Run) => {
   const counted = run.rooms.filter((_, room) => !isEntrance(run, room))
   const now = {
     day,
@@ -101,13 +101,13 @@ export const endDaily = (legacy: Legacy, day: string, run: Run) => {
       .length,
     of: counted.length,
   }
-  // The castle hides them as from a family without any, so that it is the same for all.
-  Object.assign(legacy, foundIn(legacy, run))
-  const before = legacy.days.find((one) => one.day === day)
+  // The castle hides them as from a guild without any, so that it is the same for all.
+  Object.assign(guild, foundIn(guild, run))
+  const before = guild.days.find((one) => one.day === day)
   const pays = isHome(run) && !before?.hasPaid
-  if (pays) legacy.gold += run.gold
+  if (pays) guild.gold += run.gold
   if (!before) {
-    legacy.days.push({ ...now, tries: 1, hasPaid: pays })
+    guild.days.push({ ...now, tries: 1, hasPaid: pays })
     return
   }
   before.tries += 1

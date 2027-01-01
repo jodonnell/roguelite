@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { goDeeper } from "@/src/sim/descent"
 import { hurtFoe } from "@/src/sim/hurt"
 import { type IdeaName, ideasOf } from "@/src/sim/ideas"
-import { createLegacy, endRun } from "@/src/sim/legacy"
+import { createGuild, endRun } from "@/src/sim/guild"
 import { parts } from "@/src/sim/parts"
 import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
@@ -11,15 +11,15 @@ import { atBoss, newRun, withIdea } from "./play"
 const LORDS = parts.map(({ boss }, part) => ({ boss, part }))
 const SEEDS = Array.from({ length: 16 }, (_, i) => i + 1)
 
-/** One of the family sets out where this lord is, and wins against it or falls. */
+/** One of the guild sets out where this lord is, and wins against it or falls. */
 const goOut = (
-  legacy: ReturnType<typeof createLegacy>,
+  guild: ReturnType<typeof createGuild>,
   part: number,
   ending: "won" | "fallen",
 ) => {
-  const run = newRun({ part, beaten: legacy.beaten })
+  const run = newRun({ part, beaten: guild.beaten })
   run.ending = ending
-  endRun(legacy, run)
+  endRun(guild, run)
 }
 /** The way down is open. */
 const fallen = (run: Run) =>
@@ -44,13 +44,13 @@ describe.each(LORDS)("the lord of $boss", ({ boss, part }) => {
   })
 
   it("keeps it after it has won, and has the other after it was beaten", () => {
-    const legacy = createLegacy(1)
-    for (const _ of [1, 2]) goOut(legacy, part, "won")
-    const now = ideas(legacy.beaten[boss] ?? 0)
-    goOut(legacy, part, "fallen")
-    expect(ideas(legacy.beaten[boss] ?? 0)).toEqual(now)
-    goOut(legacy, part, "won")
-    const next = ideas(legacy.beaten[boss] ?? 0)
+    const guild = createGuild(1)
+    for (const _ of [1, 2]) goOut(guild, part, "won")
+    const now = ideas(guild.beaten[boss] ?? 0)
+    goOut(guild, part, "fallen")
+    expect(ideas(guild.beaten[boss] ?? 0)).toEqual(now)
+    goOut(guild, part, "won")
+    const next = ideas(guild.beaten[boss] ?? 0)
     expect([now.size, next.size]).toEqual([1, 1])
     expect(new Set([...now, ...next])).toEqual(new Set(ideasOf(boss)))
   })
@@ -78,23 +78,23 @@ describe.each(LORDS)("the lord of $boss", ({ boss, part }) => {
   })
 })
 
-describe("the family counts how often it has beaten a lord", () => {
+describe("the guild counts how often it has beaten a lord", () => {
   const [{ boss, part }] = LORDS
 
   it("when the run ends with it, but not when the lord wins", () => {
-    const legacy = createLegacy(1)
-    goOut(legacy, part, "fallen")
-    expect(legacy.beaten).toEqual({})
-    goOut(legacy, part, "won")
-    expect(legacy.beaten).toEqual({ [boss]: 1 })
+    const guild = createGuild(1)
+    goOut(guild, part, "fallen")
+    expect(guild.beaten).toEqual({})
+    goOut(guild, part, "won")
+    expect(guild.beaten).toEqual({ [boss]: 1 })
   })
 
   it("also when the hero goes further down", () => {
-    const legacy = createLegacy(1)
+    const guild = createGuild(1)
     const run = goDeeper(fallen(newRun({ part, last: part + 1 })))
     run.ending = "fallen"
-    endRun(legacy, run)
-    expect(legacy.beaten).toEqual({ [boss]: 1 })
+    endRun(guild, run)
+    expect(guild.beaten).toEqual({ [boss]: 1 })
   })
 
   it("so that one who goes through all parts meets each with its own", () => {

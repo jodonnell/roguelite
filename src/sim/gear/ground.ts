@@ -12,12 +12,12 @@ import { drawItem } from "./draws"
 
 /*
  * Where blueprints come from. One has to dare for it: it hangs in a treasure room, or a
- * champion or a hall that shuts has it. Each part has one for sure until the family has
+ * champion or a hall that shuts has it. Each part has one for sure until the guild has
  * brought home one that is as fine. After that, only some castles do. Now and then the
  * lord of the part has another one, and the last of all always does.
  */
 
-/** One in so many castles has one in a part whose tier the family knows. */
+/** One in so many castles has one in a part whose tier the guild knows. */
 const KNOWN_ODDS = 2
 /** One in so many lords has one as well. */
 const LORD_ODDS = 3
@@ -50,7 +50,7 @@ const lay = (
   if (room === run.at) run.events.push({ type: "printLeft", ...item, x, y })
 }
 
-/** Whether the family has brought home one that is as fine as those of this part. */
+/** Whether the guild has brought home one that is as fine as those of this part. */
 const knowsTier = ({ gear, part }: Run): boolean =>
   Object.values(gear.known ?? {}).some((tier) => tier >= part)
 

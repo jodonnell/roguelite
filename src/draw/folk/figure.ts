@@ -45,6 +45,6 @@ export type FolkLook = Readonly<{
   /** How far it steps aside from the hero, so that both are seen. */
   shy: number
   create: () => Figure
-  /** What it gives to the family, within 90 of 0, 0. */
+  /** What it gives to the guild, within 90 of 0, 0. */
   keepsake: Glass
 }>

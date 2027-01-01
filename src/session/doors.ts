@@ -1,6 +1,6 @@
 import { hasGate } from "@/src/sim/gate"
 import { hasWardrobe } from "@/src/sim/gear/wardrobe"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 
 /*
  * The two small doors on the page of the hen, over the way into the castle: one to
@@ -22,8 +22,8 @@ export const DOOR_PLACES: Readonly<
 export const isHenDoor = (what: unknown): what is HenDoor =>
   (HEN_DOORS as readonly unknown[]).includes(what)
 
-/** Those that the family knows of. */
-export const openDoors = ({ gear, bosses }: Legacy): readonly HenDoor[] => {
+/** Those that the guild knows of. */
+export const openDoors = ({ gear, bosses }: Guild): readonly HenDoor[] => {
   const isOpen = { wardrobe: hasWardrobe(gear), gate: hasGate({ bosses }) }
   return HEN_DOORS.filter((door) => isOpen[door])
 }

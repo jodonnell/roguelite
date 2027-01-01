@@ -7,7 +7,7 @@ import type { UpgradeName } from "./upgrades"
 
 /*
  * When things open, so that each of the first ten ringers meets something that
- * nobody of the family has met before. To change the order, move a name to
+ * nobody of the guild has met before. To change the order, move a name to
  * another ringer: all else follows. What is new to a ringer is sure to be in its
  * castle. What has no place here comes by itself: see `sinceOf`. The rooms and foes of
  * the parts further in, see `parts.ts`, are met by whoever gets there first. Heroes hatch
@@ -15,17 +15,17 @@ import type { UpgradeName } from "./upgrades"
  */
 
 /*
- * From the second ringer on, there is one new thing of this kind for each at most. A family
+ * From the second ringer on, there is one new thing of this kind for each at most. A guild
  * begins weak, so what helps it comes first, and then a danger and a gift take turns.
  * What changes a fight that one knows comes before what is a game of its own, and who
  * sells something comes last, when there is gold to spend:
  *
- * - blueprints, as what is made of them stays in the family for good
+ * - blueprints, as what is made of them stays in the guild for good
  * - finds, as they change how a hero plays, and make up for all that isn't there yet
  * - foes that work together, which asks for eyes on two of them, while there are still few
  * - champions, who may have a blueprint
  * - somebody to talk to, after four castles full of foes
- * - halls that shut and send wave after wave, once a family has what it takes
+ * - halls that shut and send wave after wave, once a guild has what it takes
  * - found spells, with a key of their own
  * - rooms in which the castle is the foe, and all else is known
  * - the seller
@@ -64,7 +64,7 @@ type Names = Readonly<{
 export type Sort = keyof Names
 type Page = { readonly [One in Sort]?: readonly Names[One][] }
 
-/** One page for each ringer, the first of the family first. */
+/** One page for each ringer, the first of the guild first. */
 const PAGES: readonly Page[] = [
   {
     quirk: ["storyteller"],
@@ -152,7 +152,7 @@ export const sinceOf = <One extends Sort>(
   return SPREAD_FROM + (numberOf(name) % (PAGES.length - SPREAD_FROM))
 }
 
-/** What there is for a ringer, and what of it is new to the family. */
+/** What there is for a ringer, and what of it is new to the guild. */
 export type Almanac = Readonly<{
   has: <One extends Sort>(sort: One, name: Names[One]) => boolean
   isNew: <One extends Sort>(sort: One, name: Names[One]) => boolean

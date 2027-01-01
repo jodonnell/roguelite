@@ -1,7 +1,7 @@
 import type { RoomTemplate } from "./template"
 
 /**
- * Where whoever is new to the family finds out what it can do, in three mirrors: see
+ * Where whoever is new to the guild finds out what it can do, in three mirrors: see
  * `src/draw/shows/trial.ts`. It is flat and long, as some of them need a run-up. The foe
  * sleeps under them until the first is done: see `src/sim/trial.ts`.
  */

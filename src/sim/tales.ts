@@ -1,7 +1,7 @@
 import type { Ringer } from "./ringers"
 import type { HeroName } from "./heroes"
 import { parts } from "./parts"
-import type { Ancestor } from "./legacy"
+import type { Gone } from "./guild"
 import type { QuirkName } from "./quirks"
 import { type Keeper, pick } from "./random"
 
@@ -266,7 +266,7 @@ const causeOf = ({
   lost = 0,
   cameHome,
   lords = 0,
-}: Ancestor): keyof typeof AFTER => {
+}: Gone): keyof typeof AFTER => {
   if (hasWon) return "won"
   if (cameHome) return gold >= RICH ? "rich" : "home"
   if (lost >= GREEDY) return "greedy"
@@ -278,13 +278,13 @@ const causeOf = ({
 const firstNameOf = ({ name }: Pick<Ringer, "name">) => name.split(" ")[0]
 
 /** From whom a ringer has learned, and what. */
-export type Likeness = Readonly<{ of: Ancestor; in: keyof typeof LIKE }>
+export type Likeness = Readonly<{ of: Gone; in: keyof typeof LIKE }>
 
 /** `told` is what is said of those next to it. */
 export const tellOf = (
   keeper: Keeper,
   { hero, quirk }: Pick<Ringer, "hero" | "quirk">,
-  last?: Ancestor,
+  last?: Gone,
   likeness?: Likeness,
   told: readonly string[] = [],
 ): string => {

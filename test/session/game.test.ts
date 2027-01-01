@@ -10,31 +10,31 @@ import { hurtHero } from "@/src/sim/hurt"
 import { createPiece } from "@/src/sim/furniture/piece"
 import { gainPane } from "@/src/sim/secrets/gain"
 import { laidWith } from "@/src/sim/secrets/secret"
-import { affordable, isOpen } from "@/src/sim/legacy"
+import { affordable, isOpen } from "@/src/sim/guild"
 import { candleNames } from "@/src/sim/candles"
 import { newsAt } from "@/src/sim/news"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { needOf } from "@/src/sim/upgrades/tree"
 import { comeInto } from "../sim/play"
-import { createOldFamily } from "../sim/family"
+import { createOldGuild } from "../sim/guild"
 import { wait, press, choose, runOf } from "./playing"
 
 let saved: string | null
 const others = new Map<string, string>()
 const storage = {
   getItem: (key: string) =>
-    key === "legacy" ? saved : (others.get(key) ?? null),
+    key === "guild" ? saved : (others.get(key) ?? null),
   setItem: (key: string, text: string) => {
-    if (key === "legacy") saved = text
+    if (key === "guild") saved = text
     else others.set(key, text)
   },
 }
 const openGame = () => createGame({ storage, seed: 5 })
-/** A game of a family that has sent others before. */
+/** A game of a guild that has sent others before. */
 const openOldGame = () => {
   const game = openGame()
-  const { family } = game.legacy
-  if (family.length === 0) family.push(...createOldFamily().family)
+  const { ringers } = game.guild
+  if (ringers.length === 0) ringers.push(...createOldGuild().ringers)
   return game
 }
 
@@ -84,7 +84,7 @@ const win = (game: Game) => {
   }
   expect(game.screen.name).toBe("ringers")
 }
-/** Leaves the last page, once the light has reached the family's window. */
+/** Leaves the last page, once the light has reached the guild's window. */
 const turnPage = (game: Game) => {
   wait(game, LIGHT_STEPS)
   press(game, "confirm")
@@ -105,9 +105,9 @@ beforeEach(() => {
   others.clear()
 })
 
-it("tells a lord how many times the family has beaten it", () => {
+it("tells a lord how many times the guild has beaten it", () => {
   const game = newGame()
-  const most = () => Math.max(0, ...Object.values(game.legacy.beaten))
+  const most = () => Math.max(0, ...Object.values(game.guild.beaten))
   let wins = 0
   // Any lord may be at the end of a castle. There are fewer of them than this.
   for (; most() < 2 && wins < 12; wins += 1) win(game)
@@ -134,7 +134,7 @@ describe("the great window", () => {
 })
 
 describe("a small secret", () => {
-  it("leaves its line with the family at once, though the page is closed", () => {
+  it("leaves its line with the guild at once, though the page is closed", () => {
     const game = newGame()
     const run = toRun(game)
     const { x, y } = run.hero
@@ -159,10 +159,10 @@ describe("the way back into a fight", () => {
   /** Plays on as somebody does who knows the way, and counts the steps. */
   const fallen = () => {
     const game = openOldGame()
-    game.legacy.bosses = 1
-    game.legacy.deepest = 1
-    game.legacy.gear.prints = { mothCoat: [0] }
-    game.legacy.looked.wardrobe = []
+    game.guild.bosses = 1
+    game.guild.deepest = 1
+    game.guild.gear.prints = { mothCoat: [0] }
+    game.guild.looked.wardrobe = []
     press(game, "confirm")
     const run = toRun(game)
     run.hero.safeSteps = 0
@@ -233,7 +233,7 @@ describe("the way back into a fight", () => {
     expect(game.screen.name).toBe("run")
   })
 
-  it("has no door to what the family doesn't know yet", () => {
+  it("has no door to what the guild doesn't know yet", () => {
     const game = newGame()
     press(game, "confirm")
     for (const door of ["wardrobe", "gate"] as const) {
@@ -246,10 +246,10 @@ describe("the way back into a fight", () => {
     const game = fallen()
     stepsUntil(game, "ringers", () => "confirm")
     press(game, "confirm")
-    expect(newsAt(game.legacy, "gate")).not.toEqual([])
+    expect(newsAt(game.guild, "gate")).not.toEqual([])
     choose(game, "gate")
     press(game, "confirm")
-    expect(newsAt(openGame().legacy, "gate")).toEqual([])
+    expect(newsAt(openGame().guild, "gate")).toEqual([])
   })
 })
 
@@ -267,7 +267,7 @@ describe("what comes next", () => {
     expect(nextOf(game)).toEqual(first)
     press(game, "right")
     press(game, "confirm")
-    game.legacy.gold = 10_000
+    game.guild.gold = 10_000
     choose(game, "whetstone")
     press(game, "confirm")
     expect(nextOf(game)).toEqual(first)
@@ -283,7 +283,7 @@ describe("what comes next", () => {
     expect(toRun(game).castle).toEqual(second)
   })
 
-  it("is the first castle for a family that is told what happened to it", () => {
+  it("is the first castle for a guild that is told what happened to it", () => {
     const game = openGame()
     const first = nextOf(game)
     press(game, "confirm")
@@ -297,7 +297,7 @@ describe("what comes next", () => {
     const [looked, other] = [openGame(), openGame()]
     looked.foresee()
     looked.foresee()
-    expect(looked.legacy).toEqual(other.legacy)
+    expect(looked.guild).toEqual(other.guild)
   })
 })
 
@@ -346,7 +346,7 @@ describe("the way through the game", () => {
     press(game, "confirm")
     expect(runOf(game).candles.lit).toEqual(["timidTaper"])
     // They burn until somebody puts them out.
-    expect(openGame().legacy.lit).toEqual(["timidTaper"])
+    expect(openGame().guild.lit).toEqual(["timidTaper"])
   })
 
   it("goes from candle to candle with the arrows, and back to the gate", () => {
@@ -367,7 +367,7 @@ describe("the way through the game", () => {
   it("has the doors at the gate one above the other, the deepest at the top", () => {
     const game = newGame()
     win(game)
-    game.legacy.deepest = parts.length - 1
+    game.guild.deepest = parts.length - 1
     press(game, "confirm")
     choose(game, "gate")
     press(game, "confirm")
@@ -423,7 +423,7 @@ describe("the way through the game", () => {
     game.open("chronicle")
     if (game.screen.name !== "chronicle") throw new Error()
     expect(game.screen.fresh).not.toEqual([])
-    expect(game.screen.fresh).toEqual(before.legacy.deeds)
+    expect(game.screen.fresh).toEqual(before.guild.deeds)
     press(game, "confirm")
     expect(game.screen.name).toBe("title")
     for (const one of [game, openGame()]) {
@@ -447,8 +447,8 @@ describe("the way through the game", () => {
     game.open("daily")
     press(game, "confirm")
     const { ringer, levels } = runOf(game)
-    const { family, gold } = game.legacy
-    const before = family.length
+    const { ringers, gold } = game.guild
+    const before = ringers.length
     runOf(game).gold = 30
     for (let i = 0; i < 2; i += 1) {
       const run = runOf(game)
@@ -468,14 +468,14 @@ describe("the way through the game", () => {
       press(game, "confirm")
     }
     // Who falls there brings nothing home either.
-    expect(game.legacy.gold).toBeLessThan(gold + 30)
+    expect(game.guild.gold).toBeLessThan(gold + 30)
     runOf(game).gold = 30
     goHome(game)
     expect(game.screen.name).toBe("daily")
-    expect(game.legacy.gold).toBeGreaterThanOrEqual(gold + 30)
+    expect(game.guild.gold).toBeGreaterThanOrEqual(gold + 30)
     // It belongs to nobody.
-    expect(game.legacy.family).toHaveLength(before)
-    expect(game.legacy.days).toMatchObject([{ tries: 3 }])
+    expect(game.guild.ringers).toHaveLength(before)
+    expect(game.guild.days).toMatchObject([{ tries: 3 }])
   })
 
   it("plays the ringer that was chosen", () => {
@@ -508,7 +508,7 @@ describe("the way through the game", () => {
     expect(game.screen).toMatchObject({ name: "upgrades", chosen: "go" })
   })
 
-  it("brings the light to the family's window before the page turns", () => {
+  it("brings the light to the guild's window before the page turns", () => {
     const game = newGame()
     toRun(game)
     die(game)
@@ -526,7 +526,7 @@ describe("the way through the game", () => {
     expect(game.screen.name).not.toBe("summary")
   })
 
-  it("lights the family's window by itself, if nothing is pressed", () => {
+  it("lights the guild's window by itself, if nothing is pressed", () => {
     const game = newGame()
     toRun(game)
     die(game)
@@ -537,7 +537,7 @@ describe("the way through the game", () => {
   it("tells at the end of a run what it has opened in the tail", () => {
     const game = newGame()
     // Others open for the second ringer, whoever that is.
-    game.legacy.family.length = 1
+    game.guild.ringers.length = 1
     // The first on offer is of the same kind as the one before.
     press(game, "confirm")
     game.step({ ...NO_BUTTONS, right: true })
@@ -545,10 +545,10 @@ describe("the way through the game", () => {
     press(game, "confirm")
     press(game, "confirm")
     const { hero } = runOf(game).ringer
-    const others = names.filter((name) => !isOpen(game.legacy, name))
+    const others = names.filter((name) => !isOpen(game.guild, name))
     die(game)
     const { opened } = summaryOf(game)
-    expect(opened).toEqual(others.filter((name) => isOpen(game.legacy, name)))
+    expect(opened).toEqual(others.filter((name) => isOpen(game.guild, name)))
     // Some wait for a hero like this one, and others only for more ringers.
     const waited = opened.filter((name) => needOf(name))
     expect(waited).not.toEqual([])
@@ -562,8 +562,8 @@ describe("the way through the game", () => {
     const game = newGame()
     toRun(game).gold = 100
     die(game)
-    expect(game.legacy.gold).toBeGreaterThan(0)
-    expect(game.legacy.gold).toBeLessThan(100)
+    expect(game.guild.gold).toBeGreaterThan(0)
+    expect(game.guild.gold).toBeLessThan(100)
   })
 
   it("keeps the gold of a ringer that came home, to spend on an upgrade", () => {
@@ -571,21 +571,21 @@ describe("the way through the game", () => {
     toRun(game).gold = 100
     goHome(game)
     expect(summaryOf(game).run.ending).toBe("home")
-    expect(game.legacy.gold).toBe(100)
+    expect(game.guild.gold).toBe(100)
     turnPage(game)
     press(game, "confirm")
     if (game.screen.name !== "upgrades") throw new Error()
     choose(game, "porridge")
     press(game, "confirm")
-    expect(game.legacy.levels.porridge).toBe(1)
-    expect(game.legacy.gold).toBeLessThan(100)
+    expect(game.guild.levels.porridge).toBe(1)
+    expect(game.guild.gold).toBeLessThan(100)
   })
 
   it("gets to every upgrade with the arrows, and back to the way out", () => {
     const game = newGame()
-    game.legacy.bosses = 1
-    game.legacy.gear.prints = { mothCoat: [0] }
-    game.legacy.looked.wardrobe = []
+    game.guild.bosses = 1
+    game.guild.gear.prints = { mothCoat: [0] }
+    game.guild.looked.wardrobe = []
     press(game, "confirm")
     const chosen = () =>
       game.screen.name === "upgrades" ? game.screen.chosen : null
@@ -599,7 +599,7 @@ describe("the way through the game", () => {
       }
     }
     const doors = ["go", "wardrobe", "gate"]
-    const grown = feathersOf(game.legacy).keys()
+    const grown = feathersOf(game.guild).keys()
     expect(seen).toEqual(new Set([...doors, ...grown]))
   })
 
@@ -657,9 +657,9 @@ describe("the way through the game", () => {
   })
 })
 
-describe("the first run of a family", () => {
+describe("the first run of a guild", () => {
   /** Past the title, and past what is told then. */
-  const newFamily = () => {
+  const newGuild = () => {
     const game = openGame()
     press(game, "confirm")
     press(game, "confirm")
@@ -677,28 +677,28 @@ describe("the first run of a family", () => {
   })
 
   it("can skip what is told, and isn't told it again", () => {
-    expect(runOf(newFamily()).gone).toBe(0)
+    expect(runOf(newGuild()).gone).toBe(0)
     const again = openGame()
     press(again, "confirm")
     expect(runOf(again).gone).toBe(0)
   })
 
   it("brings home enough for a first upgrade, however early it ends", () => {
-    const game = newFamily()
+    const game = newGuild()
     die(game)
-    expect(affordable(game.legacy)).not.toEqual([])
+    expect(affordable(game.guild)).not.toEqual([])
     turnPage(game)
     expect(game.screen.name).toBe("ringers")
   })
 
   it("points at a first upgrade that it can pay for, then at the way in", () => {
-    const game = newFamily()
+    const game = newGuild()
     die(game)
     turnPage(game)
     press(game, "confirm")
     expect(game.screen).toMatchObject({ chosen: FIRST_UPGRADE })
     press(game, "confirm")
-    expect(game.legacy.levels).toEqual({ [FIRST_UPGRADE]: 1 })
+    expect(game.guild.levels).toEqual({ [FIRST_UPGRADE]: 1 })
     expect(game.screen).toMatchObject({ name: "upgrades", chosen: "go" })
     press(game, "confirm")
     // It is seen at once what was bought, and only then.
@@ -713,11 +713,11 @@ describe("the first run of a family", () => {
 
 describe("the save", () => {
   it("is begun anew if it tells of something that isn't there", () => {
-    const old = createOldFamily()
+    const old = createOldGuild()
     saved = JSON.stringify({ ...old, gold: 500, deeds: ["noSuchDeed"] })
     const game = openGame()
-    expect(game.legacy.gold).toBe(0)
-    expect(game.legacy.family).toEqual([])
+    expect(game.guild.gold).toBe(0)
+    expect(game.guild.ringers).toEqual([])
     expect(game.foresee()).not.toBeNull()
   })
 
@@ -730,9 +730,9 @@ describe("the save", () => {
     choose(game, "porridge")
     press(game, "confirm")
     const again = newGame()
-    expect(again.legacy.gold).toBe(game.legacy.gold)
-    expect(again.legacy.levels).toEqual(game.legacy.levels)
-    expect(Object.keys(again.legacy.levels)).not.toEqual([])
+    expect(again.guild.gold).toBe(game.guild.gold)
+    expect(again.guild.levels).toEqual(game.guild.levels)
+    expect(Object.keys(again.guild.levels)).not.toEqual([])
   })
 
   it("has nothing of what a run that was left had in its purse", () => {
@@ -744,12 +744,12 @@ describe("the save", () => {
     comeInto(run, run.castle.rooms[run.at].exits[0].to)
     wait(game, 2)
     game.leave()
-    const { legacy } = openOldGame()
-    expect(legacy.gold).toBe(0)
-    expect(legacy.panes).toEqual({ inTurn: 1 })
+    const { guild } = openOldGame()
+    expect(guild.gold).toBe(0)
+    expect(guild.panes).toEqual({ inTurn: 1 })
     // The browser kept its window, and it goes on.
     goHome(game)
-    expect(openOldGame().legacy.gold).toBe(100)
+    expect(openOldGame().guild.gold).toBe(100)
   })
 
   it("keeps the color that a beaten boss leaves to the next castle", () => {
@@ -765,19 +765,19 @@ describe("the save", () => {
 
   it("is begun anew if it can't be read", () => {
     saved = "{nonsense"
-    expect(newGame().legacy.gold).toBe(0)
+    expect(newGame().guild.gold).toBe(0)
   })
 })
 
 describe("the small door", () => {
-  it("isn't on the title before one of the family has gone through it", () => {
+  it("isn't on the title before one of the guild has gone through it", () => {
     const { screen } = openOldGame()
     expect(screen.name === "title" && screen.choices).not.toContain("smallDoor")
   })
 
   it("has a run begin in the small house, and only that run", () => {
     const game = openOldGame()
-    game.legacy.lore.hasSmallDoor = true
+    game.guild.lore.hasSmallDoor = true
     game.open("smallDoor")
     expect(game.screen.name).toBe("ringers")
     press(game, "confirm")

@@ -5,7 +5,7 @@ import type { UpgradeName } from "@/src/sim/upgrades"
 
 /**
  * What an upgrade does in a fight that no stat says. Each part gets the level that the
- * family has it at. What it strikes by itself is a "find", and no trick hears of that,
+ * guild has it at. What it strikes by itself is a "find", and no trick hears of that,
  * or two of them could go on for ever.
  */
 export type Trick = Readonly<{

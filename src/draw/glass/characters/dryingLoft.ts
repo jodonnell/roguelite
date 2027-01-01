@@ -5,7 +5,7 @@ import type { Character } from "./character"
 import { at, beam, cells, level, range, slab, upright } from "./tools"
 
 const TIMBER = ["#6a5248", "#785c4e", "#5e4842"]
-/** What was over of all that was ever worn in the family. */
+/** What was over of all that was ever worn in the guild. */
 const PATCHES = [
   ["#6a8cc8", "#7a9ad2"],
   ["#c89a58", "#d4a868"],

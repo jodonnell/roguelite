@@ -25,7 +25,7 @@ import {
 import { type Spot, WALK_STEPS, waysFrom } from "./ways"
 
 /*
- * Leads the lucky one through the castle: it struts, sees the face of the family again,
+ * Leads the lucky one through the castle: it struts, sees the face of the guild again,
  * gasps, and runs until it has no breath left. Then it fights as its kind does.
  */
 

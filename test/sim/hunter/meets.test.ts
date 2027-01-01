@@ -4,7 +4,7 @@ import { isBat, REACH, vespergilt } from "@/src/sim/foes/vespergilt"
 import { holdersOf, isHere } from "@/src/sim/hunter/hunter"
 import { hurtFoe } from "@/src/sim/hurt"
 import { onward } from "@/src/sim/descent"
-import { createLegacy, endRun } from "@/src/sim/legacy"
+import { createGuild, endRun } from "@/src/sim/guild"
 import { sillOf } from "@/src/sim/lordDoors"
 import { CELL } from "@/src/sim/grid"
 import { isWon } from "@/src/sim/room"
@@ -328,15 +328,15 @@ describe("the wounds of the hunter", () => {
     expect(isHere(next)).toBe(false)
   })
 
-  it("are a deed, and are remembered by the family", () => {
+  it("are a deed, and are remembered by the guild", () => {
     const { run, hunter } = met()
-    const legacy = createLegacy(1)
+    const guild = createGuild(1)
     hurtFoe(run, hunter.foe, 1e6, 1)
     play(run, {}, STEPS_PER_SECOND)
     expect(run.deeds.done).toContain("noInterest")
     run.ending = "fallen"
-    endRun(legacy, run)
-    expect(legacy.hasMetHunter).toBe(true)
-    expect(legacy.family.at(-1)?.hasBeatenHunter).toBe(true)
+    endRun(guild, run)
+    expect(guild.hasMetHunter).toBe(true)
+    expect(guild.ringers.at(-1)?.hasBeatenHunter).toBe(true)
   })
 })

@@ -314,7 +314,7 @@ const drawMarks = (
   if (isToLeap) spotAt(toX, CAT.width / 2)
 }
 
-/** One of the free leaves of the family tree behind her: see `familyTree.ts`. */
+/** One of the free leaves of the guild tree behind her: see `guildTree.ts`. */
 const LEAF = { x: 1178, y: 604, size: 1.3 }
 /** So long after she is gone, she is found to be on it. */
 const JOINS = 72

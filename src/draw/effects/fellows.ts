@@ -3,7 +3,7 @@ import type { Shows } from "./show"
 const GOLD = ["#ffd45a", "#fff3b0", "#f0a030"]
 const PALE = ["#fff8e4", "#bff0ff"]
 
-/** What the family does, where that is tried out: see `draw/fellows/`. */
+/** What the guild does, where that is tried out: see `draw/fellows/`. */
 export const fellows: Pick<Shows, "fellows"> = {
   fellows({ what, x, y }, { ring, burst, dust, shakeBy, glow }) {
     const at = { x, y }

@@ -3,7 +3,7 @@ import { CELL } from "@/src/sim/grid"
 import { type Ringer, statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
-import { buy, costOf, createLegacy, endRun, isOpen } from "@/src/sim/legacy"
+import { buy, costOf, createGuild, endRun, isOpen } from "@/src/sim/guild"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import {
@@ -15,73 +15,73 @@ import {
 } from "@/src/sim/upgrades/tree"
 import { sayNumber } from "@/src/sim/upgrades/numbers"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
-import { createOldFamily } from "./family"
+import { createOldGuild } from "./guild"
 import { newRun, play, playUntil, runIn } from "./play"
 
 const names = Object.keys(upgrades) as UpgradeName[]
 const ringer: Ringer = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
 
-/** An old family in which nobody was of a kind that an upgrade waits for. */
+/** An old guild in which nobody was of a kind that an upgrade waits for. */
 const strangers = () =>
-  createOldFamily().family.map((one) => ({
+  createOldGuild().ringers.map((one) => ({
     ...one,
     hero: "nobody" as HeroName,
   }))
 const rich = () => ({
-  ...createOldFamily(),
-  family: strangers(),
+  ...createOldGuild(),
+  ringers: strangers(),
   gold: 1_000_000,
 })
 
 const run = newRun()
-/** A family that has done all that opens an upgrade, and nothing more. */
+/** A guild that has done all that opens an upgrade, and nothing more. */
 const readyFor = (name: UpgradeName) => {
-  const legacy = rich()
+  const guild = rich()
   const need = needOf(name)
   const branch = namesIn(branchOf(name))
   const others = branch.slice(0, branch.indexOf(name))
   if (need?.type === "gone") {
-    endRun(legacy, { ...run, ringer: { ...ringer, hero: need.hero } })
+    endRun(guild, { ...run, ringer: { ...ringer, hero: need.hero } })
   }
-  if (need?.type === "deep") legacy.deepest = need.count
-  for (const other of others) legacy.levels[other] = 1
+  if (need?.type === "deep") guild.deepest = need.count
+  for (const other of others) guild.levels[other] = 1
   const before = beforeOf(name)
-  if (before && need?.type === "before") legacy.levels[before] = need.level
+  if (before && need?.type === "before") guild.levels[before] = need.level
   if (need?.type === "lights" || need?.type === "whole") {
-    for (const other of others) legacy.levels[other] = upgrades[other].levels
+    for (const other of others) guild.levels[other] = upgrades[other].levels
   }
-  return legacy
+  return guild
 }
 
 describe("buying an upgrade", () => {
   it("takes its price and gives a level", () => {
-    const legacy = rich()
-    const price = costOf(legacy, "porridge")
-    expect(buy(legacy, "porridge")).toBe(true)
-    expect(legacy.gold).toBe(rich().gold - (price ?? 0))
-    expect(legacy.levels.porridge).toBe(1)
+    const guild = rich()
+    const price = costOf(guild, "porridge")
+    expect(buy(guild, "porridge")).toBe(true)
+    expect(guild.gold).toBe(rich().gold - (price ?? 0))
+    expect(guild.levels.porridge).toBe(1)
   })
 
   it("isn't done without enough gold", () => {
-    const legacy = createOldFamily()
-    legacy.gold = (costOf(legacy, "porridge") ?? 0) - 1
-    const before = structuredClone(legacy)
-    expect(buy(legacy, "porridge")).toBe(false)
-    expect(legacy).toEqual(before)
+    const guild = createOldGuild()
+    guild.gold = (costOf(guild, "porridge") ?? 0) - 1
+    const before = structuredClone(guild)
+    expect(buy(guild, "porridge")).toBe(false)
+    expect(guild).toEqual(before)
   })
 
   const ending = names.filter((name) => upgrades[name].levels < Infinity)
   it.each(ending)("costs more each time, until %s is complete", (name) => {
-    const legacy = readyFor(name)
+    const guild = readyFor(name)
     let last = 0
-    while (costOf(legacy, name) !== null) {
-      const cost = costOf(legacy, name) ?? 0
+    while (costOf(guild, name) !== null) {
+      const cost = costOf(guild, name) ?? 0
       expect(cost).toBeGreaterThan(last)
       last = cost
-      buy(legacy, name)
+      buy(guild, name)
     }
-    expect(legacy.levels[name]).toBe(upgrades[name].levels)
-    expect(buy(legacy, name)).toBe(false)
+    expect(guild.levels[name]).toBe(upgrades[name].levels)
+    expect(buy(guild, name)).toBe(false)
   })
 })
 
@@ -90,21 +90,21 @@ describe("an upgrade that is closed", () => {
 
   it("can't be bought, whatever is paid, until it opens", () => {
     for (const name of closed) {
-      const legacy = rich()
-      expect(isOpen(legacy, name), name).toBe(false)
-      expect(costOf(legacy, name)).toBe(null)
-      expect(buy(legacy, name)).toBe(false)
-      expect(legacy).toEqual(rich())
+      const guild = rich()
+      expect(isOpen(guild, name), name).toBe(false)
+      expect(costOf(guild, name)).toBe(null)
+      expect(buy(guild, name)).toBe(false)
+      expect(guild).toEqual(rich())
       expect(isOpen(readyFor(name), name), name).toBe(true)
       expect(buy(readyFor(name), name)).toBe(true)
     }
   })
 
   it("has something of each kind of strength open as soon as the first ringer has gone", () => {
-    const legacy = createLegacy(1)
-    legacy.family = strangers().slice(0, 1)
+    const guild = createGuild(1)
+    guild.ringers = strangers().slice(0, 1)
     for (const name of ["whetstone", "porridge", "quiltedVest"] as const) {
-      expect(isOpen(legacy, name), name).toBe(true)
+      expect(isOpen(guild, name), name).toBe(true)
     }
   })
 })

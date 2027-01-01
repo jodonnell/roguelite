@@ -4,13 +4,13 @@ import type { SaveStorage } from "@/src/session/save"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { writeDown } from "@/src/sim/writeDown"
-import { createOldFamily } from "../sim/family"
+import { createOldGuild } from "../sim/guild"
 import { wait, press, runOf } from "./playing"
 
 let texts: Map<string, string>
 let storage: SaveStorage
 beforeEach(() => {
-  texts = new Map([["legacy", JSON.stringify(createOldFamily(5))]])
+  texts = new Map([["guild", JSON.stringify(createOldGuild(5))]])
   storage = {
     getItem: (key) => texts.get(key) ?? null,
     setItem: (key, text) => void texts.set(key, text),
@@ -61,7 +61,7 @@ const fall = (game: Game) => {
   hurtHero(run, 10_000, 0)
 }
 /** What the last ringer has brought home: a fall may cost all of it, or a part. */
-const broughtHome = ({ legacy }: Game) => legacy.family.at(-1)?.gold ?? 0
+const broughtHome = ({ guild }: Game) => guild.ringers.at(-1)?.gold ?? 0
 const kept = () => {
   const game = open()
   setOut(game)
@@ -113,12 +113,12 @@ describe("a run that is kept at a door", () => {
     runOf(game).passing = 0
     wait(game, 60)
     const again = open()
-    const { bosses } = again.legacy
+    const { bosses } = again.guild
     again.open("goOn")
     fall(again)
     wait(again, 200)
-    expect(again.legacy.bosses).toBe(bosses + 1)
-    expect(open().legacy.bosses).toBe(bosses + 1)
+    expect(again.guild.bosses).toBe(bosses + 1)
+    expect(open().guild.bosses).toBe(bosses + 1)
   })
 })
 
@@ -127,7 +127,7 @@ describe("the end of a run that was kept", () => {
     "takes it away at once if it is %s, and the ringer is gone though the page is closed",
     (ending) => {
       const { game } = kept()
-      const { length } = game.legacy.family
+      const { length } = game.guild.ringers
       if (ending === "fallen") fall(game)
       else runOf(game).ending = ending
       wait(game, 1)
@@ -135,29 +135,29 @@ describe("the end of a run that was kept", () => {
       game.leave()
       const again = open()
       expect(titleOf(again).choices).not.toContain("goOn")
-      expect(again.legacy.family).toHaveLength(length + 1)
+      expect(again.guild.ringers).toHaveLength(length + 1)
       const gold = broughtHome(again)
       expect(gold).toBeLessThanOrEqual(30)
-      expect(again.legacy.gold).toBe(gold)
+      expect(again.guild.gold).toBe(gold)
       // And it counts once if nobody closes it.
       for (let i = 0; i < 400 && game.screen.name === "run"; i += 1)
         wait(game, 1)
-      expect(open().legacy.family).toHaveLength(length + 1)
-      expect(open().legacy.gold).toBe(gold)
+      expect(open().guild.ringers).toHaveLength(length + 1)
+      expect(open().guild.gold).toBe(gold)
     },
   )
 
   it("is none if somebody helps the ringer up after all", () => {
     const { game, atDoor } = kept()
     const run = runOf(game)
-    const { length } = game.legacy.family
+    const { length } = game.guild.ringers
     run.ending = "fallen"
     wait(game, 1)
     expect(titleOf(open()).choices).not.toContain("goOn")
     run.ending = null
     wait(game, 1)
     const again = open()
-    expect(again.legacy.family).toHaveLength(length)
+    expect(again.guild.ringers).toHaveLength(length)
     again.open("goOn")
     expect(stateOf(runOf(again))).toBe(atDoor)
   })
@@ -182,11 +182,11 @@ describe("whoever begins while a run is kept", () => {
   it("has the ringer fall by giving the run up", () => {
     kept()
     const game = open()
-    const { length } = game.legacy.family
+    const { length } = game.guild.ringers
     press(game, "confirm")
     game.open("giveUp")
     expect(game.screen.name).toBe("summary")
-    expect(open().legacy.family).toHaveLength(length + 1)
+    expect(open().guild.ringers).toHaveLength(length + 1)
     expect(titleOf(open()).choices).not.toContain("goOn")
     for (let i = 0; i < 9 && game.screen.name !== "ringers"; i += 1)
       press(game, "confirm")
@@ -195,28 +195,28 @@ describe("whoever begins while a run is kept", () => {
 })
 
 describe("the castle of the day", () => {
-  it("isn't kept, and leaves the run of the family where it is", () => {
+  it("isn't kept, and leaves the run of the guild where it is", () => {
     const { atDoor } = kept()
     const game = open()
     game.open("daily")
     press(game, "confirm")
     goThroughDoor(game, 500)
-    expect(open().legacy.days).toEqual([])
+    expect(open().guild.days).toEqual([])
     const run = runOf(game)
     run.panes = { inTurn: 1 }
     run.ending = "home"
     wait(game, 300)
     expect(game.screen.name).toBe("daily")
     const again = open()
-    expect(again.legacy.days).toHaveLength(1)
-    expect(again.legacy.gold).toBe(500)
+    expect(again.guild.days).toHaveLength(1)
+    expect(again.guild.gold).toBe(500)
     again.open("goOn")
     expect(stateOf(runOf(again))).toBe(atDoor)
     fall(again)
     wait(again, 1)
     const last = open()
-    expect(last.legacy.gold).toBe(500 + broughtHome(last))
-    expect(last.legacy.panes).toEqual({ inTurn: 1 })
+    expect(last.guild.gold).toBe(500 + broughtHome(last))
+    expect(last.guild.panes).toEqual({ inTurn: 1 })
   })
 })
 
@@ -247,17 +247,17 @@ describe("two windows of the game", () => {
     wait(older, 200)
     newer.open("goOn")
     expect(titleOf(newer).choices).not.toContain("goOn")
-    expect(newer.legacy.family).toEqual(older.legacy.family)
+    expect(newer.guild.ringers).toEqual(older.guild.ringers)
   })
 })
 
 describe("a run that can't be gone on with", () => {
   it("is thrown away if it is of another version, and nobody is gone", () => {
     const { game } = kept()
-    const { length } = game.legacy.family
+    const { length } = game.guild.ringers
     const other = open("two")
     expect(titleOf(other).choices[0]).toBe("begin")
-    expect(other.legacy.family).toHaveLength(length)
+    expect(other.guild.ringers).toHaveLength(length)
     expect(titleOf(open()).choices[0]).toBe("begin")
   })
 
@@ -286,20 +286,20 @@ describe("a run that can't be gone on with", () => {
     expect(game.screen.name).toBe("summary")
   })
 
-  it("is none where the storage is forbidden, and the family stays", () => {
+  it("is none where the storage is forbidden, and the guild stays", () => {
     storage.setItem = () => {
       throw new Error("Denied")
     }
     const { game } = kept()
     fall(game)
     wait(game, 200)
-    const { length } = game.legacy.family
+    const { length } = game.guild.ringers
     for (let i = 0; i < 9 && game.screen.name !== "ringers"; i += 1)
       press(game, "confirm")
     press(game, "pause")
     expect(game.screen.name).toBe("title")
     press(game, "confirm")
-    expect(game.legacy.family).toHaveLength(length)
+    expect(game.guild.ringers).toHaveLength(length)
     expect(setOut(game).ending).toBe(null)
   })
 })

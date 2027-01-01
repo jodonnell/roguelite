@@ -103,7 +103,7 @@ export const hunter: Pick<Shows, "hunter"> = {
         glow(at, 460, "#ffd45a", 60)
         shakeBy(15)
         if (gold > 0) {
-          // The family has it back: it all comes out again, in three waves.
+          // The guild has it back: it all comes out again, in three waves.
           for (const wave of [0, 1, 2]) {
             after(wave * 9, () => {
               burst(at, {

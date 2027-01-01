@@ -193,7 +193,7 @@ describe("what the magpie takes out of a blow", () => {
   })
 })
 
-it("throws harder in a family with more might", () => {
+it("throws harder in a guild with more might", () => {
   const lossAt = (damage: number) => {
     const run = magpieIn(FAR)
     calm(foeOf(run))

@@ -5,7 +5,7 @@ import {
   placeOfFeather,
 } from "@/src/session/feathers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
-import { createLegacy, type Legacy } from "@/src/sim/legacy"
+import { createGuild, type Guild } from "@/src/sim/guild"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 
 const names = Object.keys(upgrades) as UpgradeName[]
@@ -19,7 +19,7 @@ const WAYS = [
 /** Enough for a feather's eye, and its price below it. */
 const EYE = 124
 
-const familyOf = (gone: readonly HeroName[]): Legacy["family"] =>
+const ringersOf = (gone: readonly HeroName[]): Guild["ringers"] =>
   gone.map((hero) => ({
     name: "Wren",
     hero,
@@ -29,19 +29,19 @@ const familyOf = (gone: readonly HeroName[]): Legacy["family"] =>
     hasWon: false,
   }))
 
-/** A family for which so many of the upgrades are complete, chosen at random. */
-const familyWith = (gone: readonly HeroName[], part: number, seed = 1) => {
-  const legacy = createLegacy(seed)
-  legacy.family = familyOf(gone)
+/** A guild for which so many of the upgrades are complete, chosen at random. */
+const guildWith = (gone: readonly HeroName[], part: number, seed = 1) => {
+  const guild = createGuild(seed)
+  guild.ringers = ringersOf(gone)
   let turn = seed
   for (const name of names) {
     turn = (turn * 48271) % 2147483647
-    const isGone = feathersOf(legacy).has(name)
-    if (isGone && turn / 2147483647 < part) legacy.levels[name] = 2
+    const isGone = feathersOf(guild).has(name)
+    if (isGone && turn / 2147483647 < part) guild.levels[name] = 2
   }
-  return legacy
+  return guild
 }
-const whole = familyWith(allHeroes, 1)
+const whole = guildWith(allHeroes, 1)
 for (const name of names) {
   whole.levels[name] = Math.min(9, upgrades[name].levels)
 }
@@ -49,7 +49,7 @@ for (const name of names) {
 describe("the hen", () => {
   it("has only grown a few feathers at first, and all of them in the end", () => {
     // One for each way to play, and five eggs.
-    expect(feathersOf(createLegacy(1)).size).toBeLessThan(13)
+    expect(feathersOf(createGuild(1)).size).toBeLessThan(13)
     expect(feathersOf(whole).size).toBe(names.length)
   })
 
@@ -63,30 +63,30 @@ describe("the hen", () => {
   })
 
   it("has a chick for each kind of ringer that has gone, or was bought", () => {
-    const legacy = createLegacy(1)
-    expect(chicksOf(legacy)).toEqual([])
-    legacy.family = familyOf(["miller"])
-    expect(chicksOf(legacy)).toEqual(["miller"])
-    legacy.levels.anglerComes = 1
-    expect(new Set(chicksOf(legacy))).toEqual(new Set(["miller", "angler"]))
+    const guild = createGuild(1)
+    expect(chicksOf(guild)).toEqual([])
+    guild.ringers = ringersOf(["miller"])
+    expect(chicksOf(guild)).toEqual(["miller"])
+    guild.levels.anglerComes = 1
+    expect(new Set(chicksOf(guild))).toEqual(new Set(["miller", "angler"]))
     expect(chicksOf(whole)).toHaveLength(allHeroes.length)
   })
 
   it("can be gone through with the arrows, from anywhere to anywhere", () => {
-    const families = [
-      createLegacy(1),
-      familyWith(["miller"], 0.4),
-      familyWith(allHeroes.slice(0, 4), 0.5, 5),
-      familyWith(allHeroes.slice(3), 0.7, 9),
+    const guilds = [
+      createGuild(1),
+      guildWith(["miller"], 0.4),
+      guildWith(allHeroes.slice(0, 4), 0.5, 5),
+      guildWith(allHeroes.slice(3), 0.7, 9),
       whole,
     ]
-    for (const legacy of families) {
-      const all = ["go", ...feathersOf(legacy).keys()] as const
+    for (const guild of guilds) {
+      const all = ["go", ...feathersOf(guild).keys()] as const
       for (const start of all) {
         const seen = new Set<UpgradeName | "go">([start])
         for (const from of seen) {
           for (const [right, down] of WAYS) {
-            seen.add(nextFeather(legacy, from, right, down, null))
+            seen.add(nextFeather(guild, from, right, down, null))
           }
         }
         expect(all.filter((name) => !seen.has(name))).toEqual([])

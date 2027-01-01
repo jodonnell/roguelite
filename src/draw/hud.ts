@@ -383,14 +383,14 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       danger.alpha += (wanted - danger.alpha) * (1 - Math.exp(-seconds * 8))
       danger.visible = danger.alpha > 0.01
 
-      if (purse.draw(run, game.legacy, seconds)) quiet.showGold()
+      if (purse.draw(run, game.guild, seconds)) quiet.showGold()
       gauge.x = Math.max(GAUGE_FROM, PURSE.x + purse.wide() + GAUGE_OFF)
       sign.view.y = signY(run)
       const { all, purse: ofPurse } = quiet.step(run, seconds)
       rest.alpha = found.view.alpha = all
       // One has to see what comes for it, also in a fight.
       purse.view.alpha = hunterOf(run)?.mood === "hunts" ? 1 : ofPurse
-      arrival.draw(run, game.legacy)
+      arrival.draw(run, game.guild)
       const others = Number(stats.fireflies > 0) + Number(hero.eggs > 0)
       wheel.view.x =
         LEFT +

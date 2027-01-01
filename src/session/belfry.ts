@@ -1,8 +1,8 @@
-import type { Ancestor } from "@/src/sim/legacy"
+import type { Gone } from "@/src/sim/guild"
 import { isLost, remembered, sinceLastWin } from "@/src/sim/remembered"
 
 /*
- * The end of it all, in the belfry: whom the family has lost on the way, and what it
+ * The end of it all, in the belfry: whom the guild has lost on the way, and what it
  * was for. The first time it takes a minute and more. Later wins only tell of those
  * who went since the last one. A press goes on to what comes next.
  */
@@ -36,10 +36,10 @@ export type Beat = Readonly<{
 export type Tale = Readonly<{
   isFirst: boolean
   /** Who has won. */
-  winner: Ancestor
+  winner: Gone
   /** Those who were lost since the last win, in two lots. */
-  told: readonly Ancestor[]
-  others: readonly Ancestor[]
+  told: readonly Gone[]
+  others: readonly Gone[]
   beats: readonly Beat[]
   /** It stays there after that, until somebody goes on. */
   ends: number
@@ -83,11 +83,11 @@ const between = (
   count: number,
 ) => Math.min(most, least + each * count)
 
-/** What is told to a family whose last ringer has just won. */
-export const taleOf = (family: readonly Ancestor[]): Tale => {
-  const fresh = sinceLastWin(family)
-  const winner = family[family.length - 1]
-  const isFirst = family.filter(({ hasWon }) => hasWon).length === 1
+/** What is told to a guild whose last ringer has just won. */
+export const taleOf = (ringers: readonly Gone[]): Tale => {
+  const fresh = sinceLastWin(ringers)
+  const winner = ringers[ringers.length - 1]
+  const isFirst = ringers.filter(({ hasWon }) => hasWon).length === 1
   const lasts = isFirst ? FIRST : LATER
   const told = remembered(fresh, isFirst ? TELLS_MOST : TELLS_LATER)
   const others = fresh.filter((one) => isLost(one) && !told.includes(one))
@@ -125,8 +125,8 @@ export const arrivalsOf = ({
   beats,
   told,
   others,
-}: Tale): ReadonlyMap<Ancestor, number> => {
-  const found = new Map<Ancestor, number>()
+}: Tale): ReadonlyMap<Gone, number> => {
+  const found = new Map<Gone, number>()
   for (const { what, one, to } of beats) {
     if (what === "told" && one !== undefined) found.set(told[one], to - 4)
   }

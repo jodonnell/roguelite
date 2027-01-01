@@ -19,7 +19,7 @@ const fullestFor = (gone: number, random: number) => {
 const meanFor = (gone: number) =>
   SEEDS.reduce((sum, seed) => sum + fullestFor(gone, seed), 0) / SEEDS.length
 
-describe("the first castles of a family", () => {
+describe("the first castles of a guild", () => {
   const byRinger = [1, 2, 3, 4, 5, 6, 7, 8].map(meanFor)
 
   it("get fuller ringer by ringer, and by no more than three foes at once", () => {

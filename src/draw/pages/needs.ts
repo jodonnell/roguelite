@@ -1,7 +1,7 @@
 import { sinceOf } from "@/src/sim/almanac"
 import { ordinalOf } from "@/src/draw/parts"
 import { heroes } from "@/src/sim/heroes"
-import { type Legacy, lightsIn, runsFor } from "@/src/sim/legacy"
+import { type Guild, lightsIn, runsFor } from "@/src/sim/guild"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { beforeOf, branchOf, needOf } from "@/src/sim/upgrades/tree"
 import type { Need } from "@/src/sim/upgrades/upgrade"
@@ -14,19 +14,19 @@ const timesOf = (count: number, had: number) =>
   `${TIMES[count] ?? `${count} times`}${had > 0 ? " more" : ""}`
 
 /** In how many runs there is gold for it, or nothing if that is anybody's guess. */
-export const runsLine = (legacy: Legacy, missing: number): string => {
-  const runs = runsFor(legacy, missing)
+export const runsLine = (guild: Guild, missing: number): string => {
+  const runs = runsFor(guild, missing)
   if (runs === null || runs > FORESEEN) return ""
   return runs === 1 ? "about one more run" : `about ${runs} more runs`
 }
 
 /** How many ringers have to go first, whatever they do there. */
-const ringersMissing = ({ family }: Legacy, name: UpgradeName) =>
-  Math.max(0, sinceOf("upgrade", name) - family.length)
+const ringersMissing = ({ ringers }: Guild, name: UpgradeName) =>
+  Math.max(0, sinceOf("upgrade", name) - ringers.length)
 
-/** What the family has to do before an upgrade opens, in a few words. */
-export const taskOf = (legacy: Legacy, name: UpgradeName): string => {
-  const missing = ringersMissing(legacy, name)
+/** What the guild has to do before an upgrade opens, in a few words. */
+export const taskOf = (guild: Guild, name: UpgradeName): string => {
+  const missing = ringersMissing(guild, name)
   if (missing > 0) {
     return `Send ${missing === 1 ? "one more" : `${missing} more`} into the castle`
   }
@@ -35,11 +35,11 @@ export const taskOf = (legacy: Legacy, name: UpgradeName): string => {
     case "before": {
       const before = beforeOf(name)
       if (!before) return ""
-      const had = legacy.levels[before] ?? 0
+      const had = guild.levels[before] ?? 0
       return `Light ${upgrades[before].name} ${timesOf(need.level - had, had)}`
     }
     case "lights": {
-      const left = need.count - lightsIn(legacy, branchOf(name))
+      const left = need.count - lightsIn(guild, branchOf(name))
       return `Light ${left === 1 ? "one more" : `${left} more`} on this branch`
     }
     case "whole":
@@ -62,10 +62,10 @@ const REASONS: Readonly<Record<Need["type"], string>> = {
 }
 
 /** The same, and what it has to do with it. */
-export const hintOf = (legacy: Legacy, name: UpgradeName): string => {
-  if (ringersMissing(legacy, name) > 0) {
-    return `${taskOf(legacy, name)}. The hen is still hatching this one.`
+export const hintOf = (guild: Guild, name: UpgradeName): string => {
+  if (ringersMissing(guild, name) > 0) {
+    return `${taskOf(guild, name)}. The hen is still hatching this one.`
   }
   const need = needOf(name)
-  return need ? `${taskOf(legacy, name)}. ${REASONS[need.type]}` : ""
+  return need ? `${taskOf(guild, name)}. ${REASONS[need.type]}` : ""
 }

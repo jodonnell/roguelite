@@ -13,7 +13,7 @@ import {
 import { type CandleName, candleNames, candleOf } from "@/src/sim/candles"
 import { harmBy, sturdinessBy } from "@/src/sim/candles/candles"
 import { mostLit, openCandles } from "@/src/sim/gate"
-import { type Legacy, openParts } from "@/src/sim/legacy"
+import { type Guild, openParts } from "@/src/sim/guild"
 import { parts } from "@/src/sim/parts"
 import { createPerson, preloadFolk } from "@/src/draw/candles/person"
 import type { Light } from "@/src/draw/glass/filter"
@@ -156,9 +156,9 @@ export const createGatePage = (hands: Hands): Page => {
     content.addChildAt(target, 0)
   }
 
-  const tell = (legacy: Legacy, chosen: CandleName | GateDoor) => {
-    const most = mostLit(legacy)
-    const { lit } = legacy
+  const tell = (guild: Guild, chosen: CandleName | GateDoor) => {
+    const most = mostLit(guild)
+    const { lit } = guild
     const now = JSON.stringify([chosen, lit, most, refusals])
     if (now === told) return
     told = now
@@ -231,11 +231,11 @@ export const createGatePage = (hands: Hands): Page => {
     view,
     setPlate: surface.setPlate,
     rest: surface.rest,
-    enter({ screen, legacy }) {
+    enter({ screen, guild }) {
       isLit = false
       told = ""
       refusals = 0
-      burning = legacy.lit
+      burning = guild.lit
       surface.glow()?.darken()
       shards.clear()
       if (screen.name !== "gate") return
@@ -252,7 +252,7 @@ export const createGatePage = (hands: Hands): Page => {
     draw(game, { seconds, shown }) {
       if (game.screen.name === "gate") screen = game.screen
       if (!screen) return
-      const { legacy } = game
+      const { guild } = game
       const { chosen, ringer } = screen
       const glow = surface.glow()
       time += seconds
@@ -266,24 +266,24 @@ export const createGatePage = (hands: Hands): Page => {
         glow.turn("gate", 0.75)
         glow.turn("beams", 0.7)
       }
-      const open = openCandles(legacy)
-      for (const one of legacy.lit) if (!burning.includes(one)) light(one)
-      burning = legacy.lit
+      const open = openCandles(guild)
+      for (const one of guild.lit) if (!burning.includes(one)) light(one)
+      burning = guild.lit
       if (screen.refusals > refusals) {
         refusals = screen.refusals
         shake = 1
         for (const { name: one, person } of people) {
-          if (legacy.lit.includes(one)) person.refuse()
+          if (guild.lit.includes(one)) person.refuse()
         }
       }
       shake = Math.max(0, shake - seconds * 2.4)
       state.x = x + Math.sin(shake * 26) * shake * 12
       const steps = stepsIn(seconds)
       people.forEach(({ name: one, person }, i) => {
-        const isBurning = legacy.lit.includes(one)
+        const isBurning = guild.lit.includes(one)
         for (let step = 0; step < steps; step += 1) person.step(isBurning)
         person.draw(seconds, chosen === one)
-        // Those that wait for a braver family sleep in the dark, but one sees who they are.
+        // Those that wait for a braver guild sleep in the dark, but one sees who they are.
         if (!open.includes(one)) {
           person.view.tint = "#5a569c"
           person.view.alpha = 0.9
@@ -300,7 +300,7 @@ export const createGatePage = (hands: Hands): Page => {
       shards.draw(0)
       const isGoing = isGateDoor(chosen)
       const behind = isGoing ? partBehind(chosen) : 0
-      const ways = openParts(legacy)
+      const ways = openParts(guild)
       for (const { part, label } of labels) {
         const isOpen = part === 0 || ways.includes(part)
         const isHere = isGoing && part === behind
@@ -337,7 +337,7 @@ export const createGatePage = (hands: Hands): Page => {
         isGoing ? [["confirm", `${first} goes in`]] : [],
         hands.device(),
       )
-      const isIn = !isGoing && legacy.lit.includes(chosen)
+      const isIn = !isGoing && guild.lit.includes(chosen)
       hints.draw(
         [
           ...(isGoing
@@ -349,7 +349,7 @@ export const createGatePage = (hands: Hands): Page => {
         hands.device(),
       )
       riches.style.fill = GOLD
-      tell(legacy, chosen)
+      tell(guild, chosen)
       content.alpha = shown
       const at = isGoing
         ? { x: stand.x, y: stand.y - 60 }
@@ -361,7 +361,7 @@ export const createGatePage = (hands: Hands): Page => {
       const lights: Light[] = [
         { ...at, reach: 260, color: [1, 0.86, 0.6], strength: 0.75 },
         // Each flame lights the glass around it.
-        ...legacy.lit.map((one): Light => {
+        ...guild.lit.map((one): Light => {
           const { x, y } = placeOfCandle(one)
           const flicker = Math.sin(time * 9 + x) * 0.06
           return {

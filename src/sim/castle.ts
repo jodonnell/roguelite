@@ -91,7 +91,7 @@ type Template = Readonly<{
   name: RoomName
   kind: Kind
   plan: Plan
-  /** The family has never seen it. */
+  /** The guild has never seen it. */
   isNew: boolean
 }>
 type Place = Omit<CastleRoom, "away" | "template"> & { template: Template }
@@ -379,7 +379,7 @@ const nearGapsOf = (
 
 /**
  * The halls that a castle draws, or one part of a longer way, in the order in which it
- * would have them: those that are new to the family first. It is asked once for each.
+ * would have them: those that are new to the guild first. It is asked once for each.
  * `relaxed` is how often it was asked in vain: at first it leaves out all that was there
  * before, then only what this run has had, with what the last had at the end, and at
  * last nothing, with what this run has had at the end. By then the others come in any
@@ -660,7 +660,7 @@ export const arrange = (spots: readonly Spot[]): Castle => {
 }
 
 /**
- * Whether there is a hall aside of the way to the lord, for the way home. Young families
+ * Whether there is a hall aside of the way to the lord, for the way home. Young guilds
  * have few halls, and some of those never leave one: so after a while any will do, then
  * one on the way, and at last none, as there has to be a castle.
  */

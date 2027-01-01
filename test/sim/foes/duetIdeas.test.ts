@@ -20,7 +20,7 @@ import {
 } from "./duetStage"
 
 /*
- * What Huffkin and Dame Treble have thought of since a family last beat them. Each hero
+ * What Huffkin and Dame Treble have thought of since a guild last beat them. Each hero
  * has an answer to it, the slowest too, and none can leave it to others.
  */
 

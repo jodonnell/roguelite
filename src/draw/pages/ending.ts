@@ -87,7 +87,7 @@ const DAWN = 3
 /** Where the candles stand, on the edge of the bed. */
 const candleX = (i: number, count: number) =>
   960 + (i - (count - 1) / 2) * (count > 5 ? 104 : 170)
-/** And the family, on the hills on both sides. */
+/** And the guild, on the hills on both sides. */
 const PLACES = [
   { x: 300, y: 648 },
   { x: 1626, y: 650 },
@@ -107,7 +107,7 @@ export const createEndingPage = (hands: Hands): Page => {
     ...FACE,
     children: parts.map(({ view }) => view),
   })
-  const family = new Container()
+  const ringers = new Container()
   const candles = new Container()
   const lines = LINE_AT.map((_, i) =>
     say("", ENDING_WORDS.x, ENDING_WORDS.top + 46 + i * 54, {
@@ -117,7 +117,7 @@ export const createEndingPage = (hands: Hands): Page => {
   )
   const hints = createHints(ENDING_WORDS.x, 1008, 28)
   const content = new Container({
-    children: [title, head, family, candles, ...lines, hints.view],
+    children: [title, head, ringers, candles, ...lines, hints.view],
   })
   const view = new Container({
     children: [surface.view, createTurner(hands), content],
@@ -145,7 +145,7 @@ export const createEndingPage = (hands: Hands): Page => {
       told.lines.forEach((text, i) => {
         lines[i].text = text
       })
-      for (const from of [family, candles]) {
+      for (const from of [ringers, candles]) {
         for (const child of from.removeChildren()) {
           child.destroy({ children: true })
         }
@@ -162,7 +162,7 @@ export const createEndingPage = (hands: Hands): Page => {
         const one = drawHero(name)
         one.position.set(x, y)
         one.scale.set(x < 960 ? 1.15 : -1.15, 1.15)
-        family.addChild(one)
+        ringers.addChild(one)
       })
       const { candles: count } = told
       people = Array.from({ length: count }, (_, i) => {
@@ -230,7 +230,7 @@ export const createEndingPage = (hands: Hands): Page => {
         person.draw(seconds, false)
       })
       const light = Math.round(mix(176, 255, dawn))
-      family.tint = (light << 16) | (light << 8) | 255
+      ringers.tint = (light << 16) | (light << 8) | 255
       hints.draw(
         time > LINE_AT[1] ? [["confirm", "Go on"]] : [],
         hands.device(),

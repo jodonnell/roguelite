@@ -3,9 +3,9 @@ import { nextPlace } from "@/src/session/feathers"
 import { createGame, type Game } from "@/src/session/game"
 import { wardrobePlaces } from "@/src/session/wardrobe"
 import { PRICES, type Wardrobe } from "@/src/sim/gear/wardrobe"
-import { createLegacy, type Legacy } from "@/src/sim/legacy"
+import { createGuild, type Guild } from "@/src/sim/guild"
 import type { SaveStorage } from "@/src/session/save"
-import { createOldFamily } from "@/test/sim/family"
+import { createOldGuild } from "@/test/sim/guild"
 import { fakeStorage } from "./fakeStorage"
 import { choose, press } from "./playing"
 
@@ -14,16 +14,16 @@ beforeEach(() => {
   storage = fakeStorage()
 })
 
-/** A family with this in its wardrobe, past the title. */
-const open = (gear: Partial<Wardrobe>, more: Partial<Legacy> = {}) => {
-  const fresh = createLegacy(5)
-  const legacy = {
+/** A guild with this in its wardrobe, past the title. */
+const open = (gear: Partial<Wardrobe>, more: Partial<Guild> = {}) => {
+  const fresh = createGuild(5)
+  const guild = {
     ...fresh,
-    family: createOldFamily().family,
+    ringers: createOldGuild().ringers,
     ...more,
     gear: { ...fresh.gear, ...gear },
   }
-  storage.setItem("legacy", JSON.stringify(legacy))
+  storage.setItem("guild", JSON.stringify(guild))
   const game = createGame({ storage, seed: 5 })
   press(game, "confirm")
   return game
@@ -65,27 +65,27 @@ describe("the wardrobe", () => {
 
   it("has a piece made for gold, puts it on, and then takes it off", () => {
     const game = open({ has, prints }, { gold: PRICES[0], bosses: 1 })
-    const { legacy } = game
+    const { guild } = game
     toWardrobe(game)
     choose(game, "wrongKeys")
     press(game, "confirm")
-    expect(legacy.gear.has.wrongKeys).toBe(0)
-    expect(Object.values(legacy.gear.outfit)).toContain("wrongKeys")
-    expect(legacy.gold).toBe(0)
-    expect(JSON.parse(storage.getItem("legacy") ?? "").gear.has.wrongKeys).toBe(
+    expect(guild.gear.has.wrongKeys).toBe(0)
+    expect(Object.values(guild.gear.outfit)).toContain("wrongKeys")
+    expect(guild.gold).toBe(0)
+    expect(JSON.parse(storage.getItem("guild") ?? "").gear.has.wrongKeys).toBe(
       0,
     )
     press(game, "confirm")
-    expect(legacy.gear.outfit).toEqual({})
+    expect(guild.gear.outfit).toEqual({})
   })
 
-  it("puts on what the family has, while a finer one costs too much", () => {
+  it("puts on what the guild has, while a finer one costs too much", () => {
     const game = open({ has, prints })
     toWardrobe(game)
     choose(game, "knockerCap")
     press(game, "confirm")
-    expect(game.legacy.gear.outfit.head).toBe("knockerCap")
-    expect(game.legacy.gear.has.knockerCap).toBe(1)
+    expect(game.guild.gear.outfit.head).toBe("knockerCap")
+    expect(game.guild.gear.has.knockerCap).toBe(1)
   })
 
   it("opens at what there is gold for, if that is new", () => {
@@ -94,7 +94,7 @@ describe("the wardrobe", () => {
     expect(game.screen).toMatchObject({ chosen: "wrongKeys" })
   })
 
-  it("is where a family is led to by its first blueprint, and only then", () => {
+  it("is where a guild is led to by its first blueprint, and only then", () => {
     const game = open({ prints: { wrongKeys: [0] } })
     press(game, "confirm")
     expect(game.screen).toMatchObject({ name: "upgrades", chosen: "wardrobe" })
@@ -116,8 +116,8 @@ describe("the wardrobe", () => {
 
   it("has a weapon made for who sets out, and lets its own be taken again", () => {
     const arms = { prints: ["gong" as const], has: [], held: {} }
-    const family = { arms, gold: PRICES[0] }
-    const game = open({ has, prints }, family)
+    const guild = { arms, gold: PRICES[0] }
+    const game = open({ has, prints }, guild)
     toWardrobe(game)
     const page = game.screen
     if (!("ringer" in page)) throw new Error()
@@ -126,9 +126,9 @@ describe("the wardrobe", () => {
       choose(game, what)
       press(game, "confirm")
       const isOwn = what === "ownWeapon"
-      expect(game.legacy.arms.held.bellguard).toBe(isOwn ? undefined : "gong")
+      expect(game.guild.arms.held.bellguard).toBe(isOwn ? undefined : "gong")
     }
-    expect(game.legacy.gold).toBe(0)
+    expect(game.guild.gold).toBe(0)
     choose(game, "go")
     press(game, "confirm")
     expect(game.screen).toMatchObject({

@@ -3,7 +3,7 @@ import type { Run } from "@/src/sim/state"
 import type { SecretName } from "./names"
 import { isWhole, PANES_EACH } from "./window"
 
-/** What a pane pays that the family has already. */
+/** What a pane pays that the guild has already. */
 const GOLD_INSTEAD = 36
 
 /** Puts a pane into the great window, or gives gold for one that is there already. */

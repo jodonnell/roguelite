@@ -3,7 +3,7 @@ import { GO_PLACE, TAIL } from "@/src/session/feathers"
 import { DOOR_PLACES, isHenDoor } from "@/src/session/doors"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
-import { affordable, costOf, type Legacy } from "@/src/sim/legacy"
+import { affordable, costOf, type Guild } from "@/src/sim/guild"
 import { statsOf } from "@/src/sim/ringers"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { NUMBERS, sayNumber } from "@/src/sim/upgrades/numbers"
@@ -190,7 +190,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
   /** From 0 to 1, as what the panel says comes in. */
   let fresh = 0
   let isLit = false
-  let levels: Legacy["levels"] = {}
+  let levels: Guild["levels"] = {}
   let refusals = 0
   let time = 0
   let glowColor = ""
@@ -255,7 +255,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     return ending.reduce((sum, name) => sum + levelOf(name), 0) / most
   }
 
-  /** The sky gets lighter with all that the family owns. The light comes from her. */
+  /** The sky gets lighter with all that the guild owns. The light comes from her. */
   const light = (place: Readonly<{ x: number; y: number }>, flash = 0) => {
     const glow = surface.glow()
     if (!glow) return
@@ -309,18 +309,18 @@ export const createUpgradesPage = (hands: Hands): Page => {
   }
 
   const tell = (game: Game, choice: Choice) => {
-    const { legacy } = game
+    const { guild } = game
     if (!screen) return
     const { ringer } = screen
     const cost =
-      choice === "go" || isHenDoor(choice) ? null : costOf(legacy, choice)
-    const canPay = cost !== null && cost <= legacy.gold
+      choice === "go" || isHenDoor(choice) ? null : costOf(guild, choice)
+    const canPay = cost !== null && cost <= guild.gold
     const key = JSON.stringify([
       ringer,
       choice,
       cost,
       canPay,
-      legacy.gold,
+      guild.gold,
       tail.feathers.get(choice as UpgradeName)?.isDark(),
     ])
     if (shown?.key === key) return
@@ -335,7 +335,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     const bare = { isBare: true }
     if (isHenDoor(choice)) {
       demo.show(null)
-      tellDoor(panel, legacy, choice, PANEL)
+      tellDoor(panel, guild, choice, PANEL)
       return
     }
     if (choice === "go") {
@@ -391,7 +391,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     }: Upgrade = upgrades[choice]
     const onlyFor = heroOf(choice)
     const isClosed = tail.feathers.get(choice)?.isDark()
-    const level = legacy.levels[choice] ?? 0
+    const level = guild.levels[choice] ?? 0
     const branch = onlyFor
       ? heroes[onlyFor].name
       : PLUMES[branchOf(choice) as Plume]
@@ -410,7 +410,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     if (isClosed) {
       panel.addChild(
         say("Still in the dark", x, 440, { ...bare, size: 40, color: PALE }),
-        say(hintOf(legacy, choice), x, 570, {
+        say(hintOf(guild, choice), x, 570, {
           ...bare,
           size: 29,
           wrap: width - 20,
@@ -440,11 +440,11 @@ export const createUpgradesPage = (hands: Hands): Page => {
     // What it does comes first, and as large as there is room for.
     panel.addChild(say(does, x, 520, { ...bare, size: 34, wrap: width }))
     if (shows) {
-      const { deeds } = legacy
+      const { deeds } = guild
       const at = (one: number) =>
         sayNumber(
           shows,
-          statsOf(ringer, { ...legacy.levels, [choice]: one }, { deeds }),
+          statsOf(ringer, { ...guild.levels, [choice]: one }, { deeds }),
         )
       panel.addChild(
         ...numbersOf(NUMBERS[shows].word, at(level), cost ? at(next) : null),
@@ -494,11 +494,11 @@ export const createUpgradesPage = (hands: Hands): Page => {
       panel.addChild(say(text, x, 744, { ...bare, size: 22, color: PALE }))
     }
     if (!canPay) {
-      const missing = cost - legacy.gold
-      const runs = runsLine(legacy, missing)
+      const missing = cost - guild.gold
+      const runs = runsLine(guild, missing)
       const text = `${missing} more gold${runs ? `: ${runs}` : " needed"}`
       panel.addChild(
-        nearness(legacy.gold / cost),
+        nearness(guild.gold / cost),
         fitTo(say(text, x, 789, { ...bare, size: 24, color: CREAM }), width),
       )
     }
@@ -515,13 +515,13 @@ export const createUpgradesPage = (hands: Hands): Page => {
   }
 
   /** Gold shines at the frame where something can be bought beyond it. */
-  const drawBeyond = (legacy: Legacy) => {
+  const drawBeyond = (guild: Guild) => {
     beyond.clear()
     const view = camera.now()
     for (const { name, place, size, isOut } of tail.feathers.values()) {
       if (!isOut() || isSeenWhole(place, view, size)) continue
-      const cost = costOf(legacy, name)
-      if (cost === null || cost > legacy.gold) continue
+      const cost = costOf(guild, name)
+      if (cost === null || cost > guild.gold) continue
       const { x, y } = atFrame(place, view, 30)
       const big = 23 + 3 * Math.sin(time * 4)
       beyond.poly([x, y - big, x + big, y, x, y + big, x - big, y])
@@ -591,9 +591,9 @@ export const createUpgradesPage = (hands: Hands): Page => {
     view,
     setPlate: surface.setPlate,
     rest: surface.rest,
-    enter({ legacy }) {
+    enter({ guild }) {
       isLit = false
-      levels = { ...legacy.levels }
+      levels = { ...guild.levels }
       refusals = 0
       pointed = null
       shown = null
@@ -615,15 +615,15 @@ export const createUpgradesPage = (hands: Hands): Page => {
         }
       }
       const { chosen, ringer } = screen
-      const { legacy } = game
+      const { guild } = game
       const isAtDoor = chosen === "go" || isHenDoor(chosen)
       if (!isLit && surface.glow()) {
         isLit = true
         light(TAIL)
       }
       for (const name of names) {
-        if ((legacy.levels[name] ?? 0) === levelOf(name)) continue
-        levels = { ...legacy.levels }
+        if ((guild.levels[name] ?? 0) === levelOf(name)) continue
+        levels = { ...guild.levels }
         celebrate(name)
       }
       if (screen.refusals > refusals) {
@@ -639,10 +639,10 @@ export const createUpgradesPage = (hands: Hands): Page => {
         flash: isGoing ? 0.3 : 0,
       })
 
-      henDoors.draw(legacy, chosen, time)
+      henDoors.draw(guild, chosen, time)
       const steps = stepsIn(seconds)
       tail.draw(
-        legacy,
+        guild,
         seconds,
         steps,
         ({ place, size }) => isSeenWhole(place, camera.now(), size),
@@ -689,9 +689,9 @@ export const createUpgradesPage = (hands: Hands): Page => {
         if (flare.age > FLARE_SECONDS) flare = null
       }
       drawRays()
-      drawBeyond(legacy)
+      drawBeyond(guild)
 
-      purse.draw(legacy.gold, seconds)
+      purse.draw(guild.gold, seconds)
       tell(game, chosen)
       fresh = Math.min(1, fresh + seconds * 7)
       demo.draw(steps)
@@ -701,7 +701,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
       shown?.portrait?.fit()
       const [first] = ringer.name.split(" ")
       // Whoever is offered something has to see how to go on without it.
-      const isOffered = !isGoing && affordable(legacy).length > 0
+      const isOffered = !isGoing && affordable(guild).length > 0
       setsOut.text = isGoing || isOffered ? "" : `${first} is waiting`
       goHint.draw(
         isGoing
@@ -713,8 +713,8 @@ export const createUpgradesPage = (hands: Hands): Page => {
       )
       doorName.style.fill = isGoing ? "#fffbe8" : CREAM
 
-      const cost = isAtDoor ? null : costOf(legacy, chosen)
-      const canPay = cost !== null && cost <= legacy.gold
+      const cost = isAtDoor ? null : costOf(guild, chosen)
+      const canPay = cost !== null && cost <= guild.gold
       const does = canPay ? "Buy" : isHenDoor(chosen) ? "Go in" : null
       buyHint.view.eventMode = does ? "static" : "none"
       buyHint.draw(does ? [["confirm", does]] : [], hands.device())

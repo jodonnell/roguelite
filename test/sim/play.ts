@@ -33,14 +33,14 @@ type Options = Readonly<{
   /** What there is of the great window. */
   panes?: Panes
   recipe?: Recipe
-  /** What the folk know of the family. Without it, nobody is there. */
+  /** What the folk know of the guild. Without it, nobody is there. */
   known?: Known
   /** What they know of hidden rooms. Without it, there are none. */
   lore?: Lore
   isBySmallDoor?: boolean
   /** What the ringer before has left. */
   left?: Left
-  /** The halls of lords that the family knows. */
+  /** The halls of lords that the guild knows. */
   met?: readonly RoomName[]
   /** How often it has beaten them. */
   beaten?: Beaten
@@ -57,7 +57,7 @@ type Options = Readonly<{
   holds?: readonly Attraction[]
   /** Whether the hunter is about, who would come into anything else. */
   isHunted?: boolean
-  /** What that holds of the family's gold. */
+  /** What that holds of the guild's gold. */
   hoard?: Hoard
   /** Who has the hat and the gold of the ringer before. */
   luck?: Luck

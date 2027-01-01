@@ -2,8 +2,8 @@ import { createGame } from "@/src/session/game"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import type { Item } from "@/src/sim/gear"
 import { createWardrobe, PRICES } from "@/src/sim/gear/wardrobe"
-import { createLegacy } from "@/src/sim/legacy"
-import { createOldFamily } from "@/test/sim/family"
+import { createGuild } from "@/src/sim/guild"
+import { createOldGuild } from "@/test/sim/guild"
 import { hurtHero } from "@/src/sim/hurt"
 import { put } from "@/src/sim/secrets/secret"
 import { inRoom, type Scene } from "./stage"
@@ -54,15 +54,15 @@ const carried =
       steps: falls ? 110 : 230,
     })
 
-const familyWith = (gear: Partial<ReturnType<typeof createWardrobe>>) => {
-  const legacy = {
-    ...createLegacy(5),
-    ...createOldFamily(),
+const guildWith = (gear: Partial<ReturnType<typeof createWardrobe>>) => {
+  const guild = {
+    ...createGuild(5),
+    ...createOldGuild(),
     gold: PRICES[0] + 60,
     levels: { whetstone: 1 },
   }
-  legacy.gear = { ...createWardrobe(), ...gear }
-  const saved = new Map([["legacy", JSON.stringify(legacy)]])
+  guild.gear = { ...createWardrobe(), ...gear }
+  const saved = new Map([["guild", JSON.stringify(guild)]])
   return createGame({
     seed: 5,
     storage: {
@@ -71,14 +71,14 @@ const familyWith = (gear: Partial<ReturnType<typeof createWardrobe>>) => {
     },
   })
 }
-const goTo = (game: ReturnType<typeof familyWith>, name: string) => {
+const goTo = (game: ReturnType<typeof guildWith>, name: string) => {
   for (let i = 0; i < 900 && game.screen.name !== name; i += 1) {
     game.step({ ...NO_BUTTONS, confirm: i % 20 === 0 })
   }
 }
 
 const ends = (ending: "home" | "fallen") => (): Scene => {
-  const game = familyWith({})
+  const game = guildWith({})
   goTo(game, "run")
   if (game.screen.name === "run") {
     const { run } = game.screen
@@ -114,7 +114,7 @@ export const blueprintScenes = {
   "blueprint-lost": ends("fallen"),
   /** The hen leads to the wardrobe, and there it is made. */
   "blueprint-made"(): Scene {
-    const game = familyWith({
+    const game = guildWith({
       prints: {
         knockerCap: [0],
         quoitCuff: [0],

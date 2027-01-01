@@ -1,11 +1,11 @@
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 
 /** The most gold that one of these ever brought home. */
-const mostGoldOf = (family: Legacy["family"]): number =>
-  Math.max(0, ...family.map(({ gold }) => gold))
+const mostGoldOf = (ringers: Guild["ringers"]): number =>
+  Math.max(0, ...ringers.map(({ gold }) => gold))
 
-/** Whether this is more than anybody before had. The first of a family has no rival. */
-export const isRecord = (gold: number, before: Legacy["family"]): boolean => {
+/** Whether this is more than anybody before had. The first of a guild has no rival. */
+export const isRecord = (gold: number, before: Guild["ringers"]): boolean => {
   const most = mostGoldOf(before)
   return most > 0 && gold > most
 }

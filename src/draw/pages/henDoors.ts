@@ -8,7 +8,7 @@ import {
   type HenDoor,
   openDoors,
 } from "@/src/session/doors"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import { newsAt } from "@/src/sim/news"
 import { doorGlass, henDoorOutline } from "./hen/doors"
 import { createNewsStar } from "./newsStar"
@@ -30,12 +30,12 @@ const DIM = 0x8d8ba8
 /** What the panel says of a door. */
 export const tellDoor = (
   panel: Container,
-  legacy: Legacy,
+  guild: Guild,
   door: HenDoor,
   { x, width }: Readonly<{ x: number; width: number }>,
 ) => {
   const bare = { isBare: true, wrap: width - 40 }
-  const isNew = newsAt(legacy, door).length > 0
+  const isNew = newsAt(guild, door).length > 0
   panel.addChild(
     say(`The ${NAMES[door].toLowerCase()}`, x, 400, {
       ...bare,
@@ -83,8 +83,8 @@ export const createHenDoors = (
   let key = ""
   return {
     view: new Container({ children: doors.map(({ view }) => view) }),
-    draw(legacy: Legacy, chosen: string, time: number) {
-      const { gear, gold, deepest, wins, brightest, looked } = legacy
+    draw(guild: Guild, chosen: string, time: number) {
+      const { gear, gold, deepest, wins, brightest, looked } = guild
       const now = JSON.stringify([
         [gear, gold, looked],
         [deepest, wins, brightest],
@@ -93,8 +93,8 @@ export const createHenDoors = (
       key = now
       for (const one of doors) {
         const { door, view, glass, ring, label, star } = one
-        view.visible = openDoors(legacy).includes(door)
-        if (hasChanged) one.isNew = newsAt(legacy, door).length > 0
+        view.visible = openDoors(guild).includes(door)
+        if (hasChanged) one.isNew = newsAt(guild, door).length > 0
         ring.visible = door === chosen
         label.style.fill = door === chosen ? "#fffbe8" : CREAM
         star.draw(one.isNew, time)

@@ -129,7 +129,7 @@ export const createHomecomingPage = (hands: Hands): Page => {
     view,
     setPlate: surface.setPlate,
     rest: surface.rest,
-    enter({ screen, legacy }) {
+    enter({ screen, guild }) {
       if (screen.name !== "belfry") return
       ;({ tale } = screen)
       time = 0
@@ -141,11 +141,11 @@ export const createHomecomingPage = (hands: Hands): Page => {
           child.destroy({ children: true })
         }
       }
-      const { family } = legacy
-      const all = family.filter(
+      const { ringers } = guild
+      const all = ringers.filter(
         (one) => now.told.includes(one) || now.others.includes(one),
       )
-      const home = family.filter(
+      const home = ringers.filter(
         (one) => one !== now.winner && (one.cameHome || one.hasWon),
       )
       road = createRoad(all, home, now.winner)
@@ -172,7 +172,7 @@ export const createHomecomingPage = (hands: Hands): Page => {
           at: from + i * apart,
           size: [38, 38, 35, 27][texts.length],
         }))
-      const hasMetNobody = legacy.deeds.includes("nobodyDidIt")
+      const hasMetNobody = guild.deeds.includes("nobodyDidIt")
       lines = new Map([
         ["outside", inTurn(outsideWords(now), now.isFirst ? 34 : 20)],
         ["road", inTurn(roadWords(now), 16, 210)],

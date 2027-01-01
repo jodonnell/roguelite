@@ -106,7 +106,7 @@ export type Room = {
  * part is another one: see `descent.ts`.
  */
 export type Run = {
-  /** The kinds of foes that have felled one of the family, the last of all first. */
+  /** The kinds of foes that have felled one of the guild, the last of all first. */
   grudges: readonly FoeName[]
   /** The random numbers' state. */
   random: number
@@ -130,7 +130,7 @@ export type Run = {
   way: Way | null
   /** The great doors before the halls of the lords. */
   lordDoors: LordDoor[]
-  /** The halls that the family has been in, by their doors. */
+  /** The halls that the guild has been in, by their doors. */
   met: readonly RoomName[]
   /** How often it had beaten each lord, and what the one of this part has thought of. */
   beaten: Beaten
@@ -140,7 +140,7 @@ export type Run = {
   revenge: Revenge | null
   /** For how many steps the hero has been on its way there. */
   passing: number | null
-  /** The family has never sent this hero before. */
+  /** The guild has never sent this hero before. */
   isNew: boolean
   /** What the ringer before has left. */
   left: Left | undefined
@@ -170,7 +170,7 @@ export type Run = {
    * are only blueprints: nothing is swapped there.
    */
   weapon: WeaponName | null
-  /** The first of the family has to find the map. All others have it. */
+  /** The first of the guild has to find the map. All others have it. */
   hasMap: boolean
   shots: Shot[]
   /** What the quirks of its ringer are up to. */
@@ -189,9 +189,9 @@ export type Run = {
   /** What is hidden in this castle, and the panes of the great window by now. */
   secrets: Secrets
   panes: Panes
-  /** The lines of the soup that the family has by now. */
+  /** The lines of the soup that the guild has by now. */
   recipe: Recipe
-  /** The rooms in it that nobody knows of, and what the family knows by now. */
+  /** The rooms in it that nobody knows of, and what the guild knows by now. */
   hidden: Hidden
   /** Who comes after the gold, if anybody does. */
   hunter: Hunter | null
@@ -199,11 +199,11 @@ export type Run = {
   hoard: Hoard
   /** Who has the hat and the gold of the ringer before, if anybody does: see `lucky/`. */
   lucky: Lucky | null
-  /** Whom one can talk to in it, and what they know of the family. */
+  /** Whom one can talk to in it, and what they know of the guild. */
   folk: Company
   /** What it wears, and the blueprints that it has found. */
   gear: Gear
-  /** The gold that it carries. It is the family's once it is home, and not before. */
+  /** The gold that it carries. It is the guild's once it is home, and not before. */
   gold: number
   /** Steps for which all stands still, so that a blow is felt. */
   freeze: number

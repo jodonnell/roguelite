@@ -3,7 +3,7 @@ import { NO_BUTTONS } from "@/src/session/buttons"
 import { createGame } from "@/src/session/game"
 import { fellowsFrom, fellowsStorage } from "@/src/session/fellows"
 import { FELLOWS_NAMES } from "@/src/sim/fellows/fellows"
-import { createOldFamily } from "../sim/family"
+import { createOldGuild } from "../sim/guild"
 
 const shelf = () => {
   const texts = new Map<string, string>()
@@ -23,9 +23,9 @@ const played = (fun?: (typeof FELLOWS_NAMES)[number]) => {
     fellows: fun,
   })
   if (!fun) {
-    const { family } = createOldFamily()
+    const { ringers } = createOldGuild()
     // One of them lives, and could be sent again.
-    game.legacy.family.push(...family, { ...family[0], cameHome: true })
+    game.guild.ringers.push(...ringers, { ...ringers[0], cameHome: true })
   }
   const offered: string[] = []
   for (let i = 0; i < 2000 && game.screen.name !== "run"; i += 1) {
@@ -42,7 +42,7 @@ const played = (fun?: (typeof FELLOWS_NAMES)[number]) => {
   return { game, run, sent, offered, storage }
 }
 
-describe("the ideas about the family", () => {
+describe("the ideas about the guild", () => {
   it("are only there where they are asked for", () => {
     const from = (text: string) => fellowsFrom(new URLSearchParams(text))
     expect(from("")).toBeUndefined()
@@ -57,8 +57,8 @@ describe("the ideas about the family", () => {
     const { game, run, sent, offered, storage } = played()
     expect("fellows" in run).toBe(false)
     expect(run.ringer.name).toBe(sent)
-    expect(offered).not.toContain(createOldFamily().family[0].name)
-    expect(game.legacy.family.every((one) => !("carried" in one))).toBe(true)
+    expect(offered).not.toContain(createOldGuild().ringers[0].name)
+    expect(game.guild.ringers.every((one) => !("carried" in one))).toBe(true)
     expect([...storage.texts.keys()].some((key) => key.includes("fun"))).toBe(
       false,
     )

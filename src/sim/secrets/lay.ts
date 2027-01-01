@@ -55,7 +55,7 @@ const roomsOf = ({ room, sign, way }: Laid) => [
   ...(way ? [way.to] : []),
 ]
 
-/** Those that the family still misses something of come first, or it would look forever. */
+/** Those that the guild still misses something of come first, or it would look forever. */
 const inOrder = <Name>(
   keeper: Keeper,
   names: readonly Name[],

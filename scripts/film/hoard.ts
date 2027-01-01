@@ -4,14 +4,14 @@ import type { HeroName } from "@/src/sim/heroes"
 import { CELL } from "@/src/sim/grid"
 import { type Keepsake, NO_HOARD, setHoard } from "@/src/sim/hunter/hoard"
 import { hunterOf } from "@/src/sim/hunter/hunter"
-import { createLegacy } from "@/src/sim/legacy"
+import { createGuild } from "@/src/sim/guild"
 import type { Run } from "@/src/sim/state"
 import { chased, emptyCastle } from "../../test/sim/hunter/hunts"
 import { gameWith } from "../sheets/hands"
 import { gameOf, type Scene } from "./stage"
 
 /*
- * The hunter with the gold and the things of a family, in each of its moments.
+ * The hunter with the gold and the things of a guild, in each of its moments.
  */
 
 /** How large it is out of its wings. */
@@ -30,7 +30,7 @@ const LATER: readonly (readonly [HeroName, string, number])[] = [
   ["foxglove", "Digna", 95],
   ["doorward", "Anselm", 304],
 ]
-const familyOf = (count: number, from = RINGERS): Keepsake[] =>
+const ringersOf = (count: number, from = RINGERS): Keepsake[] =>
   from.slice(-count).map(([hero, name, gold]) => ({ hero, name, gold }))
 
 const sumOf = (kept: readonly Keepsake[]) =>
@@ -117,13 +117,13 @@ const tough = (run: Run) => {
 
 export const hoardFilms = {
   "hoard-none": () => theirs({ kept: [], isCalm: true, steps: 40 }),
-  "hoard-one": () => theirs({ kept: familyOf(1), isCalm: true, steps: 40 }),
+  "hoard-one": () => theirs({ kept: ringersOf(1), isCalm: true, steps: 40 }),
   "hoard-three": () =>
-    theirs({ kept: familyOf(3, LATER), isCalm: true, steps: 40 }),
-  "hoard-six": () => theirs({ kept: familyOf(6), isCalm: true, steps: 40 }),
+    theirs({ kept: ringersOf(3, LATER), isCalm: true, steps: 40 }),
+  "hoard-six": () => theirs({ kept: ringersOf(6), isCalm: true, steps: 40 }),
   "hoard-throws": () =>
     theirs({
-      kept: familyOf(4),
+      kept: ringersOf(4),
       attack: "throw",
       away: 380,
       inward: 500,
@@ -132,7 +132,7 @@ export const hoardFilms = {
   /** Struck in time, it goes home. */
   "hoard-struck-back": () =>
     theirs({
-      kept: familyOf(3, LATER),
+      kept: ringersOf(3, LATER),
       attack: "throw",
       away: 420,
       before: tough,
@@ -145,7 +145,7 @@ export const hoardFilms = {
     }),
   "hoard-rains": () =>
     theirs({
-      kept: familyOf(6),
+      kept: ringersOf(6),
       attack: "rain",
       inward: 500,
       before: tough,
@@ -154,7 +154,7 @@ export const hoardFilms = {
   /** It rushes by, turns on its heel, and comes back. */
   "hoard-turns": () =>
     theirs({
-      kept: familyOf(1),
+      kept: ringersOf(1),
       attack: "rush",
       inward: 500,
       before: tough,
@@ -170,7 +170,7 @@ export const hoardFilms = {
   /** Its hands are before the gold. Whoever strikes them is bitten. */
   "hoard-baits": () =>
     theirs({
-      kept: familyOf(3),
+      kept: ringersOf(3),
       attack: "baits",
       away: 130,
       inward: 500,
@@ -179,11 +179,11 @@ export const hoardFilms = {
       press: (at) => ({ attack: at > 14 && at < 18 }),
     }),
   "hoard-rolls": () =>
-    theirs({ kept: familyOf(4), attack: "drop", before: tough, steps: 240 }),
+    theirs({ kept: ringersOf(4), attack: "drop", before: tough, steps: 240 }),
   /** All of it, in one great burst. */
   "hoard-burst": () =>
     theirs({
-      kept: familyOf(6),
+      kept: ringersOf(6),
       away: 90,
       inward: 330,
       steps: 300,
@@ -198,7 +198,7 @@ export const hoardFilms = {
   /** And this is how it gets it. */
   "hoard-takes": () =>
     theirs({
-      kept: familyOf(2),
+      kept: ringersOf(2),
       attack: "rush",
       away: 200,
       inward: 360,
@@ -209,7 +209,7 @@ export const hoardFilms = {
     }),
   /** Somebody rings for it, and it asks who that was. */
   "hoard-bell": () => {
-    const kept = familyOf(3, LATER)
+    const kept = ringersOf(3, LATER)
     const gold = sumOf(kept)
     const hoard = { ...NO_HOARD, kept, gold, cunning: 3, felled: 3 }
     const run = emptyCastle({ seed: 3, hoard })
@@ -222,7 +222,7 @@ export const hoardFilms = {
       // Whoever has lost gold to it has met it.
       game: gameWith(
         { name: "run", run, isPaused: false, bought: [] },
-        { ...createLegacy(1), hasMetHunter: true },
+        { ...createGuild(1), hasMetHunter: true },
       ),
       steps: 390,
       skips: 20,
@@ -239,7 +239,7 @@ export const hoardFilms = {
   /** As a bat, it has its newest hat on. */
   "hoard-bat": () =>
     theirs({
-      kept: familyOf(6),
+      kept: ringersOf(6),
       inward: 300,
       steps: 60,
       attack: "flies",

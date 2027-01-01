@@ -2,7 +2,7 @@ import { roomsSeen } from "@/src/sim/entrance"
 import type { Hero } from "@/src/sim/hero"
 import { type Help, NO_HELP } from "@/src/sim/help"
 import { type Input, NO_INPUT } from "@/src/sim/input"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import type { startRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { writeDown } from "@/src/sim/writeDown"
@@ -28,7 +28,7 @@ export type Recorder = Readonly<{
   steps: (run: Run, buttons: Buttons, aim: Hero["aim"]) => void
   stepped: (run: Run) => void
   /** Called after each step of the game, whatever is shown. */
-  sees: (screen: Screen, legacy: Legacy) => void
+  sees: (screen: Screen, guild: Guild) => void
   /** Hands over what there is by now, as the page may be closed. */
   flush: () => void
 }>
@@ -85,7 +85,7 @@ const createRecord = (
   let isPaused = false
   /**
    * The checksum after the last step of all. It is asked for right after that, as the
-   * family then takes what the run has on it, and may change it.
+   * guild then takes what the run has on it, and may change it.
    */
   let endSum: string | null = null
   /** How all was that may be changed from outside between two steps. */
@@ -225,13 +225,13 @@ export const createRecorder = ({
         record?.stepped(run)
         if (record && record.length % KEEP_EVERY === 0) handOver()
       }),
-    sees(screen, legacy) {
+    sees(screen, guild) {
       if (screen.name === "run") {
         if (screen !== onScreen) {
           isBroken = false
           attempt(() => {
             finish()
-            pages.leave(legacy)
+            pages.leave(guild)
             begin(screen)
           })
         }
@@ -240,7 +240,7 @@ export const createRecorder = ({
       }
       attempt(() => {
         if (record) finish()
-        if (pages.sees(screen, legacy) && over) handOver()
+        if (pages.sees(screen, guild) && over) handOver()
       })
     },
     flush: () => attempt(handOver),

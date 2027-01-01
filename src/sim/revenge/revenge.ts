@@ -5,7 +5,7 @@ import { knownAs, openingFor } from "./attacks"
 import { seatOf, type Victim } from "./memory"
 
 /*
- * A lord that remembers somebody of the family opens with the very attack that did it.
+ * A lord that remembers somebody of the guild opens with the very attack that did it.
  * Whoever knows that gets out of its way, or strikes, and has had revenge. Nothing but
  * which attack comes first is any different.
  */

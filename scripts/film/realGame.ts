@@ -1,16 +1,16 @@
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import { enterRoom } from "@/src/sim/doors"
-import { createOldFamily } from "../../test/sim/family"
+import { createOldGuild } from "../../test/sim/guild"
 import type { Scene } from "./stage"
 
 /* The real game with its pages, and not a run alone. */
 
-/** The real game, with a family that has this much gold. */
+/** The real game, with a guild that has this much gold. */
 const realGame = (gold: number) => {
-  const legacy = { ...createOldFamily(5), gold }
-  legacy.family.forEach((one, i) => Object.assign(one, { gold: 40 + i * 9 }))
-  const saved = new Map([["legacy", JSON.stringify(legacy)]])
+  const guild = { ...createOldGuild(5), gold }
+  guild.ringers.forEach((one, i) => Object.assign(one, { gold: 40 + i * 9 }))
+  const saved = new Map([["guild", JSON.stringify(guild)]])
   return createGame({
     seed: 5,
     storage: {

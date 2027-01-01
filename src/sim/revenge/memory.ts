@@ -7,7 +7,7 @@ import { isLord, type LordName, lordNames, lords } from "@/src/sim/lords"
 import type { Lord } from "@/src/sim/lords/lord"
 
 /*
- * A lord that has felled a ringer of the family remembers the last of them, and how it
+ * A lord that has felled a ringer of the guild remembers the last of them, and how it
  * did that, until it is beaten.
  */
 

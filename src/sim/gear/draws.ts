@@ -3,7 +3,7 @@ import { type Item, type PieceName, pieceNames, pieceOf, setOf } from "./index"
 import type { Gear, KnownPrints } from "./bag"
 import { TIERS } from "./tiers"
 
-/** How much likelier a piece is that goes with what the family has, or fills a gap. */
+/** How much likelier a piece is that goes with what the guild has, or fills a gap. */
 const OF_A_SET = 3
 const FILLS_GAP = 2
 
@@ -17,7 +17,7 @@ const weightOf = (known: KnownPrints, name: PieceName): number => {
 
 /**
  * Draws a piece that this run has not had yet, in the tier of this part of the castle.
- * As long as there is one that is news to the family, it is one of those.
+ * As long as there is one that is news to the guild, it is one of those.
  */
 export const drawItem = (gear: Gear, part: number): Item | null => {
   const known = gear.known ?? {}

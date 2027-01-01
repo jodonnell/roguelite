@@ -141,7 +141,7 @@ const ropes: Glass = [
     painted: GILT,
   },
 ]
-/** All of it but what hangs from the ropes, for the page of the family. */
+/** All of it but what hangs from the ropes, for the page of the guild. */
 export const washing: Glass = [...back, ...front]
 /** The bell, from its top on. */
 const bell: Glass = [

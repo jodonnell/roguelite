@@ -11,7 +11,7 @@ export const dogEar: Trick = {
     // It is from home, and there is no other on the way.
     if (run.past) return
     const { hero, at } = run
-    // A family reads at home long before it finds anything of the kind in a castle.
+    // A guild reads at home long before it finds anything of the kind in a castle.
     const { unread } = run
     if (unread.length === 0) run.unread = Object.keys(spells) as SpellName[]
     offerSpell(run, at, { x: hero.x + hero.facing * AHEAD, y: hero.y })

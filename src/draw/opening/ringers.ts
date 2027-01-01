@@ -6,7 +6,7 @@ import { clamp01, mix, smooth } from "../between"
 import { drawHero } from "../hero"
 import { GATE, nightTint } from "./castle"
 
-/** How the five of the family are thrown out, and whom they send back in. */
+/** How the five of the guild are thrown out, and whom they send back in. */
 
 type At = Readonly<{
   x: number
@@ -19,7 +19,7 @@ type At = Readonly<{
 }>
 
 /** Those who are there from the start. The others only join them later. */
-const FAMILY = [
+const RINGERS = [
   FIRST_RINGER.hero,
   "foxglove",
   "miller",
@@ -167,8 +167,8 @@ const placeAt = (steps: number, i: number): At => {
   return steps < OPENING.goes ? pushing(steps, i) : going(steps, i)
 }
 
-export const createFamily = () => {
-  const all = FAMILY.map((name) => {
+export const createRingers = () => {
+  const all = RINGERS.map((name) => {
     const one = drawHero(name)
     const view = new Container({ children: [one] })
     view.pivot.y = -MIDDLE

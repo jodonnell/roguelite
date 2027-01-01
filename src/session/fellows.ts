@@ -1,11 +1,11 @@
 import type { HeroName } from "@/src/sim/heroes"
 import { FELLOWS_NAMES, type FellowsName } from "@/src/sim/fellows/fellows"
-import { type Ancestor, createLegacy, type Legacy } from "@/src/sim/legacy"
-import { type SaveStorage, saveLegacy } from "./save"
+import { type Gone, createGuild, type Guild } from "@/src/sim/guild"
+import { type SaveStorage, saveGuild } from "./save"
 
 /*
- * What an idea about the family begins with: a save of its own, so that the real one is
- * left alone, and a family that has been in the castle for some time.
+ * What an idea about the guild begins with: a save of its own, so that the real one is
+ * left alone, and a guild that has been in the castle for some time.
  */
 
 /** Which idea the page was asked for, if any. Without `debug` there is none. */
@@ -17,7 +17,7 @@ export const fellowsFrom = (query: URLSearchParams): FellowsName | undefined =>
 type Went = Readonly<{
   name: string
   hero: HeroName
-  quirk: Ancestor["quirk"]
+  quirk: Gone["quirk"]
   /** What it came home with, if it did. */
   home?: number
 }>
@@ -51,13 +51,13 @@ const WENT: Readonly<Record<FellowsName, readonly Went[]>> = {
   ],
 }
 
-const triedFamily = (name: FellowsName, seed: number): Legacy => ({
-  ...createLegacy(seed),
+const triedGuild = (name: FellowsName, seed: number): Guild => ({
+  ...createGuild(seed),
   hasHeard: true,
   gold: 300,
   levels: { whetstone: 1, quiltedVest: 1 },
   met: ["bellChamber"],
-  family: WENT[name].map(({ home, ...ringer }) => ({
+  ringers: WENT[name].map(({ home, ...ringer }) => ({
     ...ringer,
     gold: home ?? 0,
     rooms: 5,
@@ -79,6 +79,6 @@ export const fellowsStorage = (
     getItem: (key) => storage.getItem(`fun-${name}-${key}`),
     setItem: (key, text) => storage.setItem(`fun-${name}-${key}`, text),
   }
-  if (own.getItem("legacy") === null) saveLegacy(own, triedFamily(name, seed))
+  if (own.getItem("guild") === null) saveGuild(own, triedGuild(name, seed))
   return own
 }

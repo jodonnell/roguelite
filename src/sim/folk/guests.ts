@@ -92,13 +92,13 @@ type Party = Readonly<{ names: readonly FolkName[]; home: RoomName }>
  */
 export const chooseParty = (
   keeper: Keeper,
-  family: Known,
+  guild: Known,
   ...before: readonly (readonly Guest[] | undefined)[]
 ): Party | null => {
   // Nobody is met twice by the same ringer.
   const met = before.flatMap((guests) => guests?.map(({ name }) => name) ?? [])
   const known = Object.fromEntries(
-    Object.entries(family).map(([name, memory]) => [
+    Object.entries(guild).map(([name, memory]) => [
       name,
       met.includes(name as FolkName) ? { ...memory, away: 0 } : memory,
     ]),

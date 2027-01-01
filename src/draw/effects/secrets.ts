@@ -1,7 +1,7 @@
 import { OPAL } from "../secrets/opal"
 import type { Shows } from "./show"
 
-/** What is found out, and what the family does once its window is whole. */
+/** What is found out, and what the guild does once its window is whole. */
 export const secrets = {
   secret(event, { burst, ring, glow, glint, shakeBy }) {
     switch (event.what) {
@@ -22,7 +22,7 @@ export const secrets = {
         burst(event, { count: 30, colors: OPAL, vy: -6, speed: 15, size: 26 })
         shakeBy(10)
         break
-      case "family":
+      case "ringers":
         for (const reach of [300, 560]) ring(event, reach, OPAL)
         glow(event, 800, OPAL[3])
         shakeBy(16)

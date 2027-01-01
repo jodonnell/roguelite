@@ -75,10 +75,10 @@ describe("the plain game", () => {
   })
 
   it("has a save that nothing else writes to", () => {
-    const storage = fakeStorage({ legacy: "mine" })
+    const storage = fakeStorage({ guild: "mine" })
     const own = funStorage(storage, "boo", 5)
-    own.setItem("legacy", "tried")
-    expect(storage.getItem("legacy")).toBe("mine")
+    own.setItem("guild", "tried")
+    expect(storage.getItem("guild")).toBe("mine")
   })
 
   it("has no other names for it", () => {

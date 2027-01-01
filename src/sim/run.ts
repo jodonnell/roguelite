@@ -139,17 +139,17 @@ type RunOptions = Readonly<{
   color: number
   /** The candles that burn at the gate. */
   candles?: readonly CandleName[]
-  /** What the family has done already. */
+  /** What the guild has done already. */
   deeds?: readonly DeedName[]
   /** Those of them that help this ringer: all, but for the castle of a day. */
   boons?: readonly DeedName[]
-  /** What the family has of its great window. */
+  /** What the guild has of its great window. */
   panes?: Panes
   /** And of the recipe for its soup. */
   recipe?: Recipe
-  /** What the folk know of the family. Without it, none of them is there. */
+  /** What the folk know of the guild. Without it, none of them is there. */
   known?: Known
-  /** What the family knows of hidden rooms. Without it, there are none. */
+  /** What the guild knows of hidden rooms. Without it, there are none. */
   lore?: Lore
   /** It begins in the small house, and chooses there where it goes on. */
   isBySmallDoor?: boolean
@@ -159,13 +159,13 @@ type RunOptions = Readonly<{
   weapon?: WeaponName | null
   /** How many ringers went before, as long as not all has been met: see `almanac.ts`. */
   gone?: number
-  /** The halls of lords that the family has been in. */
+  /** The halls of lords that the guild has been in. */
   met?: readonly RoomName[]
   /** And how often it has beaten them: see `ideas.ts`. */
   beaten?: Beaten
   /** Whom those have felled last: see `revenge/memory.ts`. */
   remembered?: Remembered
-  /** Whether the family has never sent this hero before: see `rooms/fittingRoom.ts`. */
+  /** Whether the guild has never sent this hero before: see `rooms/fittingRoom.ts`. */
   isNew?: boolean
   /** What the ringer before this one has left, and what its castle was like. */
   left?: Left
@@ -179,13 +179,13 @@ type RunOptions = Readonly<{
   before?: Run
   /** What there is to this part, if it isn't to be drawn: see `attractions.ts`. */
   holds?: readonly Attraction[]
-  /** What the hunter has of the family's gold. */
+  /** What the hunter has of the guild's gold. */
   hoard?: Hoard
   /** Who has the hat and half of the gold of the ringer before. */
   luck?: Luck
   /** An idea that is only tried out. */
   wild?: WildName
-  /** An idea that is only tried out, and who of the family is in it. */
+  /** An idea that is only tried out, and who of the guild is in it. */
   fellows?: FellowsPlan
   /** An idea that is only tried out. */
   fun?: FunName
@@ -246,7 +246,7 @@ export const startRun = ({
       seen: seen?.attractions,
       lately: lately?.attractions,
     })
-  // The first castle of a family teaches, and is always the same.
+  // The first castle of a guild teaches, and is always the same.
   const isFirst = gone === 0 && part === 0
   // One of the lords from further up lodges on the way to the last.
   const hasLodger = part === last && candles.includes("lodger")

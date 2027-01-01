@@ -11,7 +11,7 @@ import { gameWith } from "../sheets/hands"
 import { alone, inRoom, put, type Scene } from "./stage"
 
 /*
- * The two ideas about the family: see docs/reports/wild-family.md.
+ * The two ideas about the guild: see docs/reports/wild-family.md.
  */
 
 const PAINTS = 200

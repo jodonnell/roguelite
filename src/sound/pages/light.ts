@@ -2,7 +2,7 @@ import { glow, tinkle } from "../glass"
 import { pitchOf } from "../scale"
 import { bell, later, noise, type Synth, tone } from "../synth"
 
-/** A light flies from who has fallen to the family's window. */
+/** A light flies from who has fallen to the guild's window. */
 export const flyLight = (synth: Synth) => {
   const flight = { attack: 0.5, hold: 0.35, length: 0.5 }
   const wobble = { rate: 6, depth: 9 }

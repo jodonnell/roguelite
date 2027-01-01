@@ -187,7 +187,7 @@ const isEven = ({ rooms, at }: Run, door: LordDoor, aside: number) => {
 
 /**
  * What others have left there, and the candles that they lit: one for each of the
- * family who has gone before, as far as there is room.
+ * guild who has gone before, as far as there is room.
  */
 const createSigns = (
   run: Run,

@@ -40,7 +40,7 @@ export const applyBoons = (
   }
 }
 
-/** The names that deeds have brought into the family. */
+/** The names that deeds have brought into the guild. */
 export const namesFrom = (
   done: readonly DeedName[],
   type: "first" | "last",

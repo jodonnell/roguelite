@@ -1,13 +1,13 @@
 import { Container } from "pixi.js"
 import { isRecord } from "@/src/session/record"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import type { Run } from "@/src/sim/state"
 import { turns } from "../turns"
 import { words } from "../words"
 import { createRays } from "./rays"
 
 /*
- * More gold than anybody of the family ever had: the coin shines, and a word under it
+ * More gold than anybody of the guild ever had: the coin shines, and a word under it
  * says why. It is told once in a run, when the fight is over and nobody else speaks.
  */
 
@@ -34,8 +34,8 @@ export const createGoldRecord = () => {
 
   return {
     view,
-    draw(run: Run, { family }: Legacy, seconds: number) {
-      const hasRecord = isRecord(run.gold, family)
+    draw(run: Run, { ringers }: Guild, seconds: number) {
+      const hasRecord = isRecord(run.gold, ringers)
       if (run !== shownIn) {
         shownIn = run
         age = Infinity

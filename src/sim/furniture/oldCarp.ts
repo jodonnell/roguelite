@@ -10,7 +10,7 @@ const WITHIN = 110
 const COIN = 5
 const EACH_STEPS = 9
 export const MOST_KEPT = 120
-/** What a family gets back, for each piece of gold that one before has left. */
+/** What a guild gets back, for each piece of gold that one before has left. */
 const INTEREST = 2
 /** It looks through its books first. */
 const COUNTS_STEPS = 50
@@ -33,7 +33,7 @@ const pay = (
 }
 
 /**
- * A carp that keeps gold for a family until another of them comes. `turn` is how near
+ * A carp that keeps gold for a guild until another of them comes. `turn` is how near
  * it is, from 0 to 1.
  */
 export const oldCarp: FurnitureKind = {

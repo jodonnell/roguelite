@@ -9,7 +9,7 @@ import { outfitFor } from "../../test/bot/measure"
 import type { Scene } from "./scenes"
 import { gameOf } from "./stage"
 
-/** What a family has spent when it gets there. */
+/** What a guild has spent when it gets there. */
 const SPENT = 7000
 
 /** A bot goes after him over the roofs. It gets up again, so that all of it is seen. */

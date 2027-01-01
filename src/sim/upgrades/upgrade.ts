@@ -16,7 +16,7 @@ export type Need = Readonly<
   | { type: "lights"; count: number }
   /** All else in its branch is complete. Before that, it isn't even seen. */
   | { type: "whole" }
-  /** The family has been so deep in the castle: see `depthOf`. */
+  /** The guild has been so deep in the castle: see `depthOf`. */
   | { type: "deep"; count: number }
   /** A ringer that was this hero has gone before. */
   | { type: "gone"; hero: HeroName }

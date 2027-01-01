@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
 import { CELL, SCREEN_COLUMNS } from "../src/sim/grid"
 import { errorsOf } from "./errors"
-import { bringOldFamily } from "./oldFamily"
+import { bringOldGuild } from "./oldGuild"
 import { paintPages } from "./paintPages"
 import { pressUntil } from "./press"
 
@@ -17,7 +17,7 @@ const LEAST_COLORS = 20
 const openTitle = async (page: Page) => {
   const errors = errorsOf(page)
   await paintPages(page, [])
-  await bringOldFamily(page, 5)
+  await bringOldGuild(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   return errors
@@ -141,7 +141,7 @@ test("without WebGL, a page says how to turn it on", async ({ page }) => {
       },
     })
   })
-  await bringOldFamily(page, 5)
+  await bringOldGuild(page, 5)
   await page.goto("/")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await expect(page.locator("body")).toContainText("needs WebGL")

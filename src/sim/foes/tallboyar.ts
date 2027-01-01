@@ -332,7 +332,7 @@ const live = (foe: Foe, run: Run) => {
 }
 
 /**
- * A boss: a chest of drawers on a chest of drawers, which a family has added to for three
+ * A boss: a chest of drawers on a chest of drawers, which a guild has added to for three
  * hundred years. He wears what was put into him. He is the way up his own hall, and tries
  * to shake off who climbs him.
  */

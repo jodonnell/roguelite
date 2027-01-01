@@ -1,4 +1,4 @@
-import type { Ancestor } from "@/src/sim/legacy"
+import type { Gone } from "@/src/sim/guild"
 
 /** What became of the gold that a ringer had as it fell, for a page that tells it. */
 type Account = Readonly<{
@@ -11,7 +11,7 @@ type Account = Readonly<{
   boots: number
 }>
 
-export const accountOf = ({ lost = 0, heaps }: Ancestor): Account => {
+export const accountOf = ({ lost = 0, heaps }: Gone): Account => {
   const { home: all, lucky, hunter } = heaps ?? { home: 0, lucky: 0, hunter: 0 }
   const home = Math.max(0, lost - lucky - hunter)
   return { lost, home, lucky, hunter, boots: Math.max(0, all - home) }

@@ -8,7 +8,7 @@ import type { Run } from "@/src/sim/state"
 import { atBoss, newRun, play } from "../play"
 
 /*
- * The newest candles, each with each other one: no two of them may leave the family
+ * The newest candles, each with each other one: no two of them may leave the guild
  * before a door that never opens, or in a fight that never ends.
  */
 

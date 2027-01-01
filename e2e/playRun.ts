@@ -6,7 +6,7 @@ import { rooms } from "../src/sim/rooms"
 import { readPicture } from "../src/sim/rooms/template"
 import type { Run } from "../src/sim/state"
 import { hurry } from "./hurry"
-import { bringOldFamily } from "./oldFamily"
+import { bringOldGuild } from "./oldGuild"
 import { pressUntil } from "./press"
 
 /** Says what is held in the next step, or that all of it is done. */
@@ -263,7 +263,7 @@ export const seeRoom = (page: Page, name: string) =>
 export const beginRun = async (page: Page) => {
   await page.setViewportSize(VIEW)
   await hurry(page)
-  await bringOldFamily(page, 5)
+  await bringOldGuild(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   await page.evaluate(takeHands)

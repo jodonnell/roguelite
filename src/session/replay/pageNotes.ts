@@ -1,4 +1,4 @@
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import type { Screen } from "@/src/session/game"
 import type { PageNote } from "./replay"
 
@@ -9,7 +9,7 @@ import type { PageNote } from "./replay"
 type Page = Exclude<Screen, { name: "run" }>
 
 /** All that gold or a choice changes on these pages, by where it is kept. */
-const thingsOf = ({ levels, lit, gear, arms }: Legacy) => {
+const thingsOf = ({ levels, lit, gear, arms }: Guild) => {
   const { has, outfit } = gear
   const things = new Map<string, string>()
   const put = (what: string, all: object) => {
@@ -65,11 +65,11 @@ export const createPageNotes = () => {
     things: ReadonlyMap<string, string>
   } | null = null
 
-  const close = (legacy: Legacy) => {
+  const close = (guild: Guild) => {
     if (!now) return
     const { page, steps, gold, things } = now
     now = null
-    const bought = changesIn(things, thingsOf(legacy))
+    const bought = changesIn(things, thingsOf(guild))
     const refused = "refusals" in page ? page.refusals : 0
     const chose = choiceOn(page)
     done.push({
@@ -77,7 +77,7 @@ export const createPageNotes = () => {
       steps,
       ...(chose !== undefined && { chose }),
       ...(bought.length > 0 && { bought }),
-      ...(gold !== legacy.gold && { gold: [gold, legacy.gold] as const }),
+      ...(gold !== guild.gold && { gold: [gold, guild.gold] as const }),
       ...(refused > 0 && { refused }),
     })
     done = done.slice(-MOST)
@@ -90,14 +90,14 @@ export const createPageNotes = () => {
 
   return {
     /** Called in every step with the page that is seen. Tells if it is another one. */
-    sees(page: Page, legacy: Legacy): boolean {
+    sees(page: Page, guild: Guild): boolean {
       if (now && isSamePage(page)) {
         now.steps += 1
         return false
       }
-      close(legacy)
-      const { gold } = legacy
-      now = { page, steps: 1, gold, things: thingsOf(legacy) }
+      close(guild)
+      const { gold } = guild
+      now = { page, steps: 1, gold, things: thingsOf(guild) }
       return true
     },
     /** Called as a run begins. */

@@ -4,7 +4,7 @@ import { lordLooks } from "../lords"
 import { deedName } from "./names"
 
 /*
- * What a lord says to the family of a ringer that it has felled: see `lords/`. What it did stands below, in large letters: each of these goes on with that.
+ * What a lord says to the guild of a ringer that it has felled: see `lords/`. What it did stands below, in large letters: each of these goes on with that.
  */
 
 /** The same for this ringer and that one each time, and others for the next. */

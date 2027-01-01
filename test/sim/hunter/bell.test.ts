@@ -53,7 +53,7 @@ const told = (events: readonly GameEvent[]) =>
   )
 
 describe("the bell of the hunter", () => {
-  it("is there only while that holds something of the family's", () => {
+  it("is there only while that holds something of the guild's", () => {
     for (const seed of SEEDS) {
       expect(bellsIn(emptyCastle({ seed, hoard: HELD }))).toHaveLength(1)
       expect(bellsIn(emptyCastle({ seed }))).toHaveLength(0)

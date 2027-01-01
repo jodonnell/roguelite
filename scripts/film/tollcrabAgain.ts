@@ -84,7 +84,7 @@ const meets = (
   }
 }
 
-/** The Tollcrab, before a family that has beaten it twice. */
+/** The Tollcrab, before a guild that has beaten it twice. */
 export const tollcrabFilms: Readonly<Record<string, () => Scene>> = {
   "tollcrab-guest": () => meets("guest", "bellguard", guest, 480),
   "tollcrab-echo": () => meets("echo", "miller", echo, 980),

@@ -16,7 +16,7 @@ import {
   playDeep,
   playDuel,
   playHen,
-  playLegacy,
+  playGuild,
   playRoom,
   playRun,
   playWay,
@@ -25,7 +25,7 @@ import {
 } from "./measure"
 import { playGrind, type Taste } from "./grind"
 import { type Judged, judgeFight } from "./judge"
-import { lookAtFamily, playFamily } from "./pacing"
+import { lookAtGuild, playPacing } from "./pacing"
 
 /** What a worker is asked to play. */
 type Job =
@@ -48,7 +48,7 @@ type Job =
       isTaught?: boolean
     }
   | {
-      kind: "legacy"
+      kind: "guild"
       seed: number
       level: LevelName
       most: number
@@ -71,7 +71,7 @@ type Job =
     }
   | (Alone & { kind: "fair" })
   | { kind: "castles"; seed: number; ringers: number }
-  | { kind: "family"; seed: number; level: LevelName; ringers: number }
+  | { kind: "pacing"; seed: number; level: LevelName; ringers: number }
   | (Judged & { kind: "judge" })
   | {
       kind: "me"
@@ -119,8 +119,8 @@ const play = (job: Job) => {
           job.isTaught,
         ),
       ]
-    case "legacy":
-      return playLegacy(
+    case "guild":
+      return playGuild(
         job.seed,
         job.level,
         job.most,
@@ -131,9 +131,9 @@ const play = (job: Job) => {
     case "candles":
       return playCandles(job.seed, job.level, job.most)
     case "castles":
-      return lookAtFamily(job.seed, job.ringers)
-    case "family":
-      return playFamily(job.seed, job.level, job.ringers)
+      return lookAtGuild(job.seed, job.ringers)
+    case "pacing":
+      return playPacing(job.seed, job.level, job.ringers)
     case "way":
       return playWay(job.seed, job.level, job.most)
     case "hen":

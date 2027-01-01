@@ -1,7 +1,7 @@
 import { roomsSeen } from "@/src/sim/entrance"
 import { backLine } from "@/src/draw/lucky/lines"
 import { wonBackLine } from "@/src/draw/hunter/telling"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import { parts } from "@/src/sim/parts"
 import { foes } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
@@ -14,16 +14,16 @@ const FEW = 3
 
 /**
  * What was near, or better than ever, in a run that is over: a reason to go again.
- * The family has this ringer already, as the last. If there is nothing, it is null.
+ * The guild has this ringer already, as the last. If there is nothing, it is null.
  */
-export const featOf = (run: Run, family: Legacy["family"]): string | null => {
+export const featOf = (run: Run, ringers: Guild["ringers"]): string | null => {
   const { rooms, at, ending, castle, part, seenBefore } = run
   const { hunter, hoard, ringer } = run
   if (hunter?.isBeaten) {
     const last = hoard.returned.at(-1)
     return wonBackLine(last?.name === ringer.name ? last.gold : 0)
   }
-  const back = family.at(-1)?.hatBack
+  const back = ringers.at(-1)?.hatBack
   if (back) return backLine(back.name, back.from)
   if (ending === "won") return null
   const lords = rooms[at].foes.filter(({ kind }) => kindOf(kind).isBoss)
@@ -33,7 +33,7 @@ export const featOf = (run: Run, family: Legacy["family"]): string | null => {
     const part = Math.max(1, Math.round((left / all) * 100))
     if (part <= CLOSE * 100) return `So close: the boss had ${part}% left`
   }
-  const before = family.slice(0, -1)
+  const before = ringers.slice(0, -1)
   if (part > 0 && before.every((one) => (one.part ?? 0) < part)) {
     return `Nobody before ever came as far as ${parts[part].name}`
   }

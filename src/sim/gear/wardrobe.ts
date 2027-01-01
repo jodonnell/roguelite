@@ -1,12 +1,12 @@
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import { isOfWeapon, type Print } from "./arms"
 import type { KnownPrints } from "./bag"
 import { type PieceName, pieceNames, pieceOf, type Worn } from "./index"
 import type { Slot } from "./piece"
 
 /*
- * What the family has to wear. A ringer who comes home brings blueprints, and for gold the
- * hen has a piece made after one. That is the family's for good, and whoever sets out can
+ * What the guild has to wear. A ringer who comes home brings blueprints, and for gold the
+ * hen has a piece made after one. That is the guild's for good, and whoever sets out can
  * wear it: one for each place.
  */
 
@@ -31,10 +31,10 @@ export const PRICES: readonly number[] = [180, 420, 850, 1500, 2500]
 /** One that can be made now, or as soon as there is gold for it. */
 export type Offer = Readonly<{ tier: number; gold: number }>
 
-type Buyer = Pick<Legacy, "gold"> & Readonly<{ gear: Wardrobe }>
+type Buyer = Pick<Guild, "gold"> & Readonly<{ gear: Wardrobe }>
 
 /**
- * What the family can have made of a piece next, or null if there is no blueprint of a
+ * What the guild can have made of a piece next, or null if there is no blueprint of a
  * finer one than it has. It is the finest that the gold is enough for, or else the nearest.
  */
 export const offerOf = (
@@ -48,20 +48,20 @@ export const offerOf = (
 }
 
 /** Has a piece made, if there is gold enough, and puts it on. */
-export const buyPiece = (legacy: Legacy, name: PieceName): boolean => {
-  const offer = offerOf(legacy, name)
-  if (!offer || offer.gold > legacy.gold) return false
-  legacy.gold -= offer.gold
-  legacy.gear.has[name] = offer.tier
-  legacy.gear.outfit[pieceOf(name).slot] = name
+export const buyPiece = (guild: Guild, name: PieceName): boolean => {
+  const offer = offerOf(guild, name)
+  if (!offer || offer.gold > guild.gold) return false
+  guild.gold -= offer.gold
+  guild.gear.has[name] = offer.tier
+  guild.gear.outfit[pieceOf(name).slot] = name
   return true
 }
 
 /** What there is enough gold for now, each taken alone. */
-export const affordablePieces = (legacy: Buyer): PieceName[] =>
+export const affordablePieces = (guild: Buyer): PieceName[] =>
   pieceNames.filter((name) => {
-    const offer = offerOf(legacy, name)
-    return offer !== null && offer.gold <= legacy.gold
+    const offer = offerOf(guild, name)
+    return offer !== null && offer.gold <= guild.gold
   })
 
 /** What a ringer has on that sets out in this. */
@@ -95,7 +95,7 @@ export const bringHome = ({ prints }: Wardrobe, brought: readonly Print[]) => {
   }
 }
 
-/** The finest that the family knows of each piece: what is finer is news to it. */
+/** The finest that the guild knows of each piece: what is finer is news to it. */
 export const knownPrints = ({ prints }: Wardrobe): KnownPrints =>
   Object.fromEntries(
     Object.entries(prints).map(([name, tiers]) => [name, Math.max(...tiers)]),

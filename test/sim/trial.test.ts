@@ -22,7 +22,7 @@ const seeds = Array.from({ length: 20 }, (_, i) => i)
 const kindsIn = ({ castle }: ReturnType<typeof begin>) =>
   castle.rooms.map(({ template }) => rooms[template].kind)
 
-describe("a hero whom the family has never sent", () => {
+describe("a hero whom the guild has never sent", () => {
   it("comes into a room to try itself out in first, and no other hero does", () => {
     for (const seed of seeds) {
       const run = begin(seed, true)

@@ -155,7 +155,7 @@ describe("hidden rooms", () => {
     expect(sum(castles)).toBeGreaterThan(sum(without) * 0.95)
   })
 
-  it("come first if the family hasn't seen them", () => {
+  it("come first if the guild hasn't seen them", () => {
     const [last, ...seen] = HIDDEN_NAMES
     const first = SEEDS.map(
       (seed) =>

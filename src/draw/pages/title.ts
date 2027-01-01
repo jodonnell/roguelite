@@ -20,7 +20,7 @@ import { createWaiting } from "./waiting"
 
 const MIDDLE = STAGE_WIDTH / 2
 const SUN = { x: MIDDLE, y: 660 }
-/** Where each of the family stands, on both sides of the way up. */
+/** Where each of the guild stands, on both sides of the way up. */
 const PLACES = [
   { x: 1190, y: 944 },
   { x: 736, y: 940 },
@@ -45,7 +45,7 @@ const tintAt = (light: number) =>
   (Math.round(mix(28, 255, light)) << 8) |
   Math.round(mix(66, 255, light))
 
-/** The ways on, side by side. A family that has just begun has fewer. */
+/** The ways on, side by side. A guild that has just begun has fewer. */
 const CHOICES: Readonly<Record<TitleChoice, string>> = {
   goOn: "Go on",
   giveUp: "Give up this run",
@@ -70,7 +70,7 @@ const CHOICE = {
 /** The first page: a window that comes alight, and a place for a name. */
 export const createTitlePage = (hands: Hands): Page => {
   const surface = createSurface("title")
-  const family = new Container()
+  const ringers = new Container()
   const names = Object.keys(heroes) as HeroName[]
   names.slice(0, PLACES.length).forEach((name, i) => {
     const hero = drawHero(name)
@@ -78,8 +78,8 @@ export const createTitlePage = (hands: Hands): Page => {
     hero.position.set(x, y)
     // All look to the castle.
     hero.scale.set(x < MIDDLE ? size : -size, size)
-    if (size < 1) family.addChildAt(hero, 0)
-    else family.addChild(hero)
+    if (size < 1) ringers.addChildAt(hero, 0)
+    else ringers.addChild(hero)
   })
   const name = words("The Glass Belfry", MIDDLE, 178, {
     size: 160,
@@ -138,7 +138,7 @@ export const createTitlePage = (hands: Hands): Page => {
     children: [
       surface.view,
       createTurner(hands, () => hands.menu.pointAtTitle(choices[0])),
-      family,
+      ringers,
       text,
     ],
   })
@@ -184,7 +184,7 @@ export const createTitlePage = (hands: Hands): Page => {
     setPlate: surface.setPlate,
     rest: surface.rest,
     enter() {},
-    draw({ screen, legacy }, { seconds, shown }) {
+    draw({ screen, guild }, { seconds, shown }) {
       if (screen.name === "title") {
         choices = screen.choices
         const { kept, isAsking } = screen
@@ -214,8 +214,8 @@ export const createTitlePage = (hands: Hands): Page => {
         })
       }
       const day = smoothFrom(DAWN * 0.25, DAWN, time)
-      family.tint = tintAt(day)
-      family.alpha = shown * smoothFrom(0, 0.8, time)
+      ringers.tint = tintAt(day)
+      ringers.alpha = shown * smoothFrom(0, 0.8, time)
       text.alpha = shown
       refused.visible = hands.menu.quitting === "refused"
       name.alpha = smoothFrom(0.5, 2, time)
@@ -223,7 +223,7 @@ export const createTitlePage = (hands: Hands): Page => {
       waiting.draw(smoothFrom(1.2, 2.4, time))
       layChoices()
       const isNew =
-        choices.includes("chronicle") && newsAt(legacy, "chronicle").length > 0
+        choices.includes("chronicle") && newsAt(guild, "chronicle").length > 0
       star.draw(isNew, time)
       const device = hands.device()
       if (capFor !== device) {

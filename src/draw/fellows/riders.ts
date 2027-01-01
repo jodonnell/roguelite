@@ -6,7 +6,7 @@ import { heroLooks } from "../heroes"
 import { createFigure } from "../heroes/figure"
 
 /*
- * Those of the family who are in the castle beside the hero. Each is drawn as the hero is,
+ * Those of the guild who are in the castle beside the hero. Each is drawn as the hero is,
  * only smaller, so that one always knows who is who.
  */
 

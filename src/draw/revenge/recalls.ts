@@ -14,7 +14,7 @@ import { comesLine, pleasedLine, triumphLine } from "./lines"
 import { lordName } from "./names"
 
 /*
- * A lord that has felled somebody of the family says so, across its window, in place of
+ * A lord that has felled somebody of the guild says so, across its window, in place of
  * its name: with the picture of the dead ringer, and what it did to it in large letters.
  * These jump as it winds up for the very same. If that is dodged, the picture is back in
  * color over the hero. If not, the lord is pleased with itself.

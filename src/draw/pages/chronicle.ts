@@ -11,7 +11,7 @@ import { type DeedName, deedNames, deedOf, isFolly } from "@/src/sim/deeds"
 import type { Reward } from "@/src/sim/deeds/deed"
 import { heroes } from "@/src/sim/heroes"
 import { countLine } from "@/src/draw/hunter/telling"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import { pictureOf } from "@/src/draw/deeds"
 import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
@@ -79,14 +79,14 @@ const rewardOf = (reward: Reward): string => {
 const UNDER_PANEL = 1040
 
 /** Of all ringers, those who came out of the castle again. */
-const homeLine = ({ family }: Legacy): string => {
-  const back = family.filter((one) => one.cameHome || one.hasWon).length
-  if (family.length === 0) return ""
+const homeLine = ({ ringers }: Guild): string => {
+  const back = ringers.filter((one) => one.cameHome || one.hasWon).length
+  if (ringers.length === 0) return ""
   if (back === 0) return "Nobody has come home yet"
   return back === 1 ? "One has come home" : `${back} have come home`
 }
 
-/** A window of all that the family has done. */
+/** A window of all that the guild has done. */
 export const createChroniclePage = (hands: Hands): Page => {
   const surface = createSurface("chronicle")
   const title = say("The chronicle", TITLE_X, 62, { size: 56 })
@@ -254,7 +254,7 @@ export const createChroniclePage = (hands: Hands): Page => {
     view,
     setPlate: surface.setPlate,
     rest: surface.rest,
-    enter({ screen, legacy }) {
+    enter({ screen, guild }) {
       if (screen.name !== "chronicle") return
       make()
       time = 0
@@ -268,15 +268,15 @@ export const createChroniclePage = (hands: Hands): Page => {
       springs[1].set(y)
       title.text =
         screen.fresh.length > 0 ? "New in the chronicle" : "The chronicle"
-      total.text = `${legacy.deeds.length} of ${deedNames.length}`
-      home.text = homeLine(legacy)
-      owed.text = countLine(legacy.hoard)
+      total.text = `${guild.deeds.length} of ${deedNames.length}`
+      home.text = homeLine(guild)
+      owed.text = countLine(guild.hoard)
     },
     draw(game, { seconds, shown }) {
       if (game.screen.name === "chronicle") screen = game.screen
       if (!screen) return
       const { chosen, fresh } = screen
-      const done = game.legacy.deeds
+      const done = game.guild.deeds
       const glow = surface.glow()
       time += seconds
       if (glow && !isLit) {

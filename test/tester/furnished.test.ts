@@ -51,7 +51,7 @@ const castleWith = (name: RoomName, seed: number, ringer: Ringer) => {
     name === UNDER_BED ? BED_PART : parts.findIndex((_, i) => hasRoom(i, name))
   const lore = {
     ...createLore(),
-    // What a family hasn't seen yet is hidden first.
+    // What a guild hasn't seen yet is hidden first.
     seen: HIDDEN_NAMES.filter((one) => one !== name),
     // What one of them needs is only given to whoever has all of this.
     ...(name === UNDER_BED && { worn: [...WORN] }),

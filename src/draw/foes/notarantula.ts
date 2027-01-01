@@ -389,7 +389,7 @@ const hands = (
 })
 
 /**
- * The notary of the family, a spider whose legs are pens. What she hands out and what she
+ * The notary of the guild, a spider whose legs are pens. What she hands out and what she
  * was left is in `src/draw/furniture/testament.ts`.
  */
 export const notarantula: FoeGlass = {

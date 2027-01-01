@@ -11,7 +11,7 @@ import { type FurnitureKind, KEEPS_QUIET, type Piece, tell } from "./piece"
 /** How large the thing is, from its foot. */
 const THING = { width: 130, height: 210 }
 
-/** Whether the family has it by now. */
+/** Whether the guild has it by now. */
 export const isTaken = (run: Run) => {
   const one = wornIn(run.part)
   return !!one && !!run.hidden.lore?.worn.includes(one)

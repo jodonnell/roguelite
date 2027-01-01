@@ -23,7 +23,7 @@ declare const probe: { skip: number; label: () => string; clock: () => number }
 
 /** `--hero=warhorse` takes another one. */
 let ringer: Ringer = { name: "Bot", hero: "bellguard", quirk: "storyteller" }
-/** So much the family has spent: enough to clear rooms. */
+/** So much the guild has spent: enough to clear rooms. */
 const SPENT = 6000
 /** So many steps belong to what has just happened. */
 const DOOR_STEPS = 30

@@ -5,7 +5,7 @@ import { hurtFoe } from "@/src/sim/hurt"
 import { createFoe } from "@/src/sim/stepFoes"
 import { newRun, runIn } from "./play"
 
-/** Castles of families of all ages, some of which have a foe in a place too small for it. */
+/** Castles of guilds of all ages, some of which have a foe in a place too small for it. */
 const RUNS = [3, 7, 322, 486, 1007, 1200].map((seed) =>
   newRun({ seed, gone: seed % 40, part: seed % 5 }),
 )

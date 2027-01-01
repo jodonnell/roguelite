@@ -72,7 +72,7 @@ export type FellowsWhat =
   | "lands"
   | "waves"
 
-/** What the family does in the castle, who does it, and where. */
+/** What the guild does in the castle, who does it, and where. */
 export type FellowsEvent = Readonly<{
   type: "fellows"
   what: FellowsWhat

@@ -12,7 +12,7 @@ type Conductor = Readonly<{
   play: (score: Score | null) => void
   /** Something is to be heard over the music for so many seconds. */
   makeWay: (seconds: number) => void
-  /** Somebody of the family is avenged, or not: that is heard at once. */
+  /** Somebody of the guild is avenged, or not: that is heard at once. */
   tell: (told: Told) => void
 }>
 

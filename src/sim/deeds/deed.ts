@@ -1,5 +1,5 @@
 import type { HeroName } from "@/src/sim/heroes"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import type { Feats } from "./feats"
@@ -7,7 +7,7 @@ import type { Feats } from "./feats"
 /** What a deed is good for. Each is small: it is done for the pane. */
 export type Reward =
   | Readonly<{ type: "gold"; gold: number }>
-  /** From now on children of the family are called that, too. */
+  /** From now on ringers of the guild are called that, too. */
   | Readonly<{ type: "first" | "last"; name: string }>
   /** Every ringer is a little better, or each who is this hero. */
   | Readonly<{
@@ -17,7 +17,7 @@ export type Reward =
       change: (stats: Stats) => void
     }>
 
-/** Something that is remembered for as long as there is a family. */
+/** Something that is remembered for as long as there is a guild. */
 export type Deed = Readonly<{
   name: string
   /** What there is to do, in one line. Of a folly it is only told afterwards. */
@@ -26,7 +26,7 @@ export type Deed = Readonly<{
   /** Looked at after each step of a run. */
   inRun?: (run: Run, feats: Feats) => boolean
   /** Looked at when a run is over, and when something was bought. */
-  inFamily?: (legacy: Legacy) => boolean
+  inGuild?: (guild: Guild) => boolean
 }>
 
 export const gold = (amount: number): Reward => ({ type: "gold", gold: amount })

@@ -4,7 +4,7 @@ import { cardsPlate } from "./cards"
 import { chroniclePlate } from "./chronicle"
 import { dailyPlate } from "./daily"
 import { endingPlate } from "./ending"
-import { family } from "./family"
+import { guild } from "./guild"
 import { gatePlate } from "./gate"
 import { ringersPlate } from "./ringers"
 import { opening } from "./opening"
@@ -24,7 +24,7 @@ export const plates = {
   ringers: ringersPlate,
   upgrades: upgradesPlate,
   wardrobe: wardrobePlate,
-  summary: family,
+  summary: guild,
   pause,
   cards: cardsPlate,
   options: optionsPlate,

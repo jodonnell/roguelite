@@ -137,7 +137,7 @@ describe.each(numbers)("part %i", (part) => {
     }
   })
 
-  it("is there for a young family too", () => {
+  it("is there for a young guild too", () => {
     for (const seed of SEEDS.slice(0, 10)) {
       const castle = castleOf(part, seed, 1)
       expect(castle.rooms[castle.boss].template).toBe(parts[part].boss)
@@ -152,7 +152,7 @@ describe.each(numbers)("the lords at the end of part %i", (part) => {
     return castle.rooms[castle.boss].template
   }
 
-  it("begin with the first, until the family has beaten that one", () => {
+  it("begin with the first, until the guild has beaten that one", () => {
     for (const seed of SEEDS.slice(0, 12)) expect(lordIn(seed)).toBe(first)
   })
 

@@ -4,27 +4,27 @@ import { pieceNames } from "@/src/sim/gear"
 import { outfitFor } from "./measure"
 
 /*
- * Turns the pages between two runs, over and over, of a family that owns a lot. It is put
+ * Turns the pages between two runs, over and over, of a guild that owns a lot. It is put
  * into the page by scripts/speed.mjs, which measures the frames meanwhile.
  */
 
 declare const game: Game
 declare const probe: { label: () => string }
 
-/** So much the family has spent: most of the feathers have grown. */
+/** So much the guild has spent: most of the feathers have grown. */
 const SPENT = 60_000
 /** So many steps belong to what was done last, and so many go by before the next. */
 const OPENS_STEPS = 25
 const STAYS_STEPS = 80
 
-const { legacy, step } = game
-Object.assign(legacy, {
+const { guild, step } = game
+Object.assign(guild, {
   levels: outfitFor(SPENT, 1),
   gold: 1e6,
   bosses: 3,
   deepest: 4,
 })
-for (const name of pieceNames) legacy.gear.prints[name] = [1]
+for (const name of pieceNames) guild.gear.prints[name] = [1]
 
 type Choice = Parameters<Game["choose"]>[0]
 /** What is chosen and taken on each page, and the next time that it is shown. */
@@ -33,7 +33,7 @@ const ways: Partial<Record<Screen["name"], Choice[]>> = {
   wardrobe: ["hen"],
   gate: ["go"],
 }
-const feathers = Object.keys(legacy.levels) as Choice[]
+const feathers = Object.keys(guild.levels) as Choice[]
 
 let name: Screen["name"] = game.screen.name
 let what = ""

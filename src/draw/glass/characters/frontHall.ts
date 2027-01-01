@@ -75,7 +75,7 @@ const rail = (cut: Cutter, y: number) => {
   }
 }
 
-/** Where the family comes from, and goes in: the evening behind it, and the dark ahead. */
+/** Where the guild comes from, and goes in: the evening behind it, and the dark ahead. */
 export const frontHall: Character = {
   hues: {
     wall: ["#3c3670", "#443c78", "#363268", "#4a4080"],
@@ -120,7 +120,7 @@ export const frontHall: Character = {
     }
     sidelight(cut, 126)
     sidelight(cut, 754)
-    // The great front door, as the family has always known it
+    // The great front door, as the guild has always known it
     cut(arch(DOOR.x, DOOR.foot, DOOR.wide + 76, 706), {
       colors: STONE,
       light: 0.68,
@@ -144,7 +144,7 @@ export const frontHall: Character = {
         lead: 5,
       },
     )
-    // A pane for each lord, dark until the family has beaten him
+    // A pane for each lord, dark until the guild has beaten him
     for (let i = 0; i < FAN.panes; i += 1) {
       cut(fanPane(i), {
         colors: ["#2c2a64", "#34306c", "#282660"],

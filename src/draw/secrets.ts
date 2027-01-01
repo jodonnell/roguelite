@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js"
-import { RELATIVES, strikesAt } from "@/src/sim/secrets/family"
+import { RINGERS, strikesAt } from "@/src/sim/secrets/ringers"
 import type { GameEvent } from "@/src/sim/events"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import { isOddment } from "@/src/sim/secrets/secret"
@@ -98,12 +98,12 @@ const WINDOW_HIGH = 330
 const WINDOW_SIZE = 0.72
 
 /** All who went before, on their way through the room. */
-const createFamily = () => {
+const createRingers = () => {
   const view = new Container({ visible: false })
   /** The window, which is behind all that fights. */
   const back = new Container({ visible: false })
   let from: Readonly<{ x: number; y: number }> | null = null
-  let relatives: Container[] = []
+  let comers: Container[] = []
   let rose: ReturnType<typeof createRose> | null = null
 
   const come = ({ hero, ringer }: Run) => {
@@ -117,36 +117,36 @@ const createFamily = () => {
     )
     rose = createRose()
     rose.view.position.set(hero.x, hero.y - WINDOW_HIGH)
-    relatives = Array.from({ length: RELATIVES }, (_, i) =>
+    comers = Array.from({ length: RINGERS }, (_, i) =>
       drawHero(names[i % names.length]),
     )
     back.addChild(rose.view)
-    view.addChild(...relatives)
+    view.addChild(...comers)
   }
 
   return {
     view,
     back,
     step(run: Run) {
-      const { family } = run.secrets
-      if (family === null) from = null
-      else if (!from && family <= 1) come(run)
+      const { ringers } = run.secrets
+      if (ringers === null) from = null
+      else if (!from && ringers <= 1) come(run)
       if (run.events.some(({ type }) => type === "room")) from = null
     },
     draw(run: Run, alpha: number) {
-      const { family } = run.secrets
-      const last = strikesAt(RELATIVES - 1) + RUNS
-      view.visible = !!from && family !== null && family < last
+      const { ringers } = run.secrets
+      const last = strikesAt(RINGERS - 1) + RUNS
+      view.visible = !!from && ringers !== null && ringers < last
       back.visible = view.visible
-      if (!view.visible || !from || family === null || !rose) return
-      const time = family + (run.freeze > 0 ? 0 : alpha)
+      if (!view.visible || !from || ringers === null || !rose) return
+      const time = ringers + (run.freeze > 0 ? 0 : alpha)
       const rises = easeOut(Math.min(1, time / 24))
       const goes = Math.min(1, Math.max(0, (last - 12 - time) / 26))
       rose.show(run.panes, time)
       rose.view.alpha = rises * goes * 0.94
       rose.view.scale.set(WINDOW_SIZE * (0.55 + 0.45 * rises))
       rose.view.rotation = (1 - rises) * -0.5
-      for (const [i, one] of relatives.entries()) {
+      for (const [i, one] of comers.entries()) {
         const after = time - strikesAt(i)
         one.visible = after > -LEAPS && after < RUNS
         if (!one.visible) continue
@@ -389,7 +389,7 @@ const createPage = () => {
 /** All of secrets that is no piece of furniture. */
 export const createSecretsView = () => {
   const key = createKey()
-  const family = createFamily()
+  const ringers = createRingers()
   const page = createPage()
   const recipe = createRecipePage()
   /** The great window is large, so it is only painted where it may be needed. */
@@ -402,22 +402,22 @@ export const createSecretsView = () => {
   const isCooked = ({ secrets: { laid }, at }: Run) =>
     laid.some(({ kind, room }) => isOddment(kind) && room === at)
   return {
-    view: new Container({ children: [family.view, key.view] }),
+    view: new Container({ children: [ringers.view, key.view] }),
     /** What of them is behind the foes. */
-    back: family.back,
+    back: ringers.back,
     /** What is written over the room. It stays where it is on the screen. */
     page: new Container({ children: [recipe.view, page.view] }),
     step(run: Run, corner: Corner, isNamed: boolean) {
       if (isNeeded(run)) preloadGlass(roseGlasses)
       key.step(run)
-      family.step(run)
+      ringers.step(run)
       page.step(run, corner, isNamed)
       if (isCooked(run)) preloadGlass(recipeGlasses)
       recipe.step(run, onScreen(run.hero, corner).y, page.isBusy() || isNamed)
     },
     draw(run: Run, alpha: number) {
       key.draw(run, alpha)
-      family.draw(run, alpha)
+      ringers.draw(run, alpha)
       page.draw(run, alpha)
       recipe.draw(run, alpha)
     },

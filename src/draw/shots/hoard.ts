@@ -6,7 +6,7 @@ import { KEEPSAKE_MIDDLE, KEEPSAKES } from "../hunter/keepsakes"
 import { SCALE, type ShotView, shotGlass } from "./shotView"
 
 /*
- * What the hunter throws of the family's own: coins that roll, coins that fall, and the
+ * What the hunter throws of the guild's own: coins that roll, coins that fall, and the
  * things of ringers.
  */
 

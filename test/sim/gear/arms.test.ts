@@ -10,7 +10,7 @@ import {
   weaponPrice,
 } from "@/src/sim/gear/arms"
 import { PIECE_FALLS, placePieces } from "@/src/sim/gear/ground"
-import { createLegacy, endRun } from "@/src/sim/legacy"
+import { createGuild, endRun } from "@/src/sim/guild"
 import type { Run } from "@/src/sim/state"
 import { weaponNames, tierOf, weaponOf } from "@/src/sim/weapons/rack"
 import { newRun, play } from "@/test/sim/play"
@@ -41,7 +41,7 @@ describe("the blueprint of a weapon", () => {
     }
   })
 
-  it("is only for heroes that the family has, and not for what it knows", () => {
+  it("is only for heroes that the guild has, and not for what it knows", () => {
     for (const weapon of new Set(foundIn(LAST_PART))) {
       expect(weaponOf(weapon).hero).not.toBe("angler")
     }
@@ -71,15 +71,15 @@ describe("the blueprint of a weapon", () => {
     expect(both.every(({ gear }) => isOfWeapon(gear.prints[1]))).toBe(true)
   })
 
-  it("is the family's once it is home, and lost with who falls", () => {
+  it("is the guild's once it is home, and lost with who falls", () => {
     for (const ending of ["home", "fallen"] as const) {
-      const legacy = createLegacy(1)
+      const guild = createGuild(1)
       const run = newRun()
       run.gear.prints = [{ weapon: "gong", tier: 0 }]
       run.ending = ending
-      endRun(legacy, run)
-      expect(legacy.arms.prints).toEqual(ending === "home" ? ["gong"] : [])
-      expect(legacy.arms.has).toEqual([])
+      endRun(guild, run)
+      expect(guild.arms.prints).toEqual(ending === "home" ? ["gong"] : [])
+      expect(guild.arms.has).toEqual([])
     }
   })
 
@@ -92,13 +92,13 @@ describe("the blueprint of a weapon", () => {
 })
 
 describe("a weapon that is made", () => {
-  const family = (gold: number) => ({
+  const guild = (gold: number) => ({
     gold,
     arms: { ...createArms(), prints: ["gong" as const] },
   })
 
   it("is paid for, and then its hero sets out with it", () => {
-    const rich = family(weaponPrice("gong"))
+    const rich = guild(weaponPrice("gong"))
     expect(buyWeapon(rich, "gong")).toBe(true)
     expect(rich.gold).toBe(0)
     expect(weaponFor(rich.arms, "bellguard")).toBe("gong")
@@ -107,12 +107,12 @@ describe("a weapon that is made", () => {
   })
 
   it("has to be found, and there has to be gold enough", () => {
-    expect(buyWeapon(family(weaponPrice("gong") - 1), "gong")).toBe(false)
-    expect(buyWeapon(family(100_000), "clapper")).toBe(false)
+    expect(buyWeapon(guild(weaponPrice("gong") - 1), "gong")).toBe(false)
+    expect(buyWeapon(guild(100_000), "clapper")).toBe(false)
   })
 
   it("can be laid down and taken up again", () => {
-    const { arms, ...rest } = family(100_000)
+    const { arms, ...rest } = guild(100_000)
     expect(takeWeapon(arms, "gong")).toBe(false)
     buyWeapon({ ...rest, arms }, "gong")
     takeOwn(arms, "bellguard")

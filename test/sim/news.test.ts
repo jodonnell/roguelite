@@ -1,51 +1,51 @@
 import { describe, expect, it } from "vitest"
 import { openCandles } from "@/src/sim/gate"
 import { PRICES } from "@/src/sim/gear/wardrobe"
-import { createLegacy } from "@/src/sim/legacy"
+import { createGuild } from "@/src/sim/guild"
 import { lookAt, newsAt } from "@/src/sim/news"
 
-describe("what is new to a family", () => {
+describe("what is new to a guild", () => {
   it("is each deed until the chronicle was looked at", () => {
-    const legacy = createLegacy(5)
-    expect(newsAt(legacy, "chronicle")).toEqual([])
-    legacy.deeds.push("byAThread")
-    expect(newsAt(legacy, "chronicle")).toEqual(["byAThread"])
-    lookAt(legacy, "chronicle")
-    expect(newsAt(legacy, "chronicle")).toEqual([])
-    legacy.deeds.push("everyPane")
-    expect(newsAt(legacy, "chronicle")).toEqual(["everyPane"])
+    const guild = createGuild(5)
+    expect(newsAt(guild, "chronicle")).toEqual([])
+    guild.deeds.push("byAThread")
+    expect(newsAt(guild, "chronicle")).toEqual(["byAThread"])
+    lookAt(guild, "chronicle")
+    expect(newsAt(guild, "chronicle")).toEqual([])
+    guild.deeds.push("everyPane")
+    expect(newsAt(guild, "chronicle")).toEqual(["everyPane"])
   })
 
   it("is each candle that it can choose for the first time", () => {
-    const legacy = createLegacy(5)
-    expect(newsAt(legacy, "gate")).toEqual([])
-    legacy.bosses = 1
-    const first = openCandles(legacy)
-    expect(newsAt(legacy, "gate")).toEqual(first)
-    lookAt(legacy, "gate")
-    legacy.brightest = 1
-    const next = openCandles(legacy).filter((one) => !first.includes(one))
-    expect(newsAt(legacy, "gate")).toEqual(next)
+    const guild = createGuild(5)
+    expect(newsAt(guild, "gate")).toEqual([])
+    guild.bosses = 1
+    const first = openCandles(guild)
+    expect(newsAt(guild, "gate")).toEqual(first)
+    lookAt(guild, "gate")
+    guild.brightest = 1
+    const next = openCandles(guild).filter((one) => !first.includes(one))
+    expect(newsAt(guild, "gate")).toEqual(next)
   })
 
   it("is each blueprint that came home, and each that there is gold for by now", () => {
-    const legacy = createLegacy(5)
-    const { gear } = legacy
+    const guild = createGuild(5)
+    const { gear } = guild
     gear.prints = { knockerCap: [0] }
-    expect(newsAt(legacy, "wardrobe")).toHaveLength(1)
-    lookAt(legacy, "wardrobe")
+    expect(newsAt(guild, "wardrobe")).toHaveLength(1)
+    lookAt(guild, "wardrobe")
     // One of something finer is as good as new.
     gear.prints = { knockerCap: [0, 1] }
-    expect(newsAt(legacy, "wardrobe")).toHaveLength(1)
-    lookAt(legacy, "wardrobe")
+    expect(newsAt(guild, "wardrobe")).toHaveLength(1)
+    lookAt(guild, "wardrobe")
     const [lead] = PRICES
-    legacy.gold = lead
-    expect(newsAt(legacy, "wardrobe")).not.toEqual([])
-    lookAt(legacy, "wardrobe")
+    guild.gold = lead
+    expect(newsAt(guild, "wardrobe")).not.toEqual([])
+    lookAt(guild, "wardrobe")
     // What was passed by once doesn't call again.
-    legacy.gold = 0
-    lookAt(legacy, "wardrobe")
-    legacy.gold = lead
-    expect(newsAt(legacy, "wardrobe")).toEqual([])
+    guild.gold = 0
+    lookAt(guild, "wardrobe")
+    guild.gold = lead
+    expect(newsAt(guild, "wardrobe")).toEqual([])
   })
 })

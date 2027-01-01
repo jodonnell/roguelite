@@ -29,7 +29,7 @@ const PLAIN_DAMAGE = 10
 /**
  * What a find takes that is as strong as a plain blow. It is the same for all
  * heroes and weapons, as a slow one would gain too much by it, and grows with
- * their upgrades. However weak a family begins, it isn't less: what is found is to
+ * their upgrades. However weak a guild begins, it isn't less: what is found is to
  * be felt at once.
  */
 export const mightOf = ({ ringer, stats, weapon }: Run): number => {

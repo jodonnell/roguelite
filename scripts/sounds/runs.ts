@@ -2,7 +2,7 @@ import { onward } from "@/src/sim/descent"
 import { statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { NO_INPUT } from "@/src/sim/input"
-import { createLegacy } from "@/src/sim/legacy"
+import { createGuild } from "@/src/sim/guild"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
@@ -22,7 +22,7 @@ import type { Told } from "./playing"
 type Long = Readonly<{
   hero: HeroName
   seed: number
-  /** How much gold the family has spent before. */
+  /** How much gold the guild has spent before. */
   spent: number
   /** The part of the castle that it begins in, from 0. */
   part?: number
@@ -113,10 +113,10 @@ export const playLong = (name: string): Played => {
   })
   const keeper = { random: seedRandom(seed + 7) }
   let bot = createBot(run, LEVELS.decent, keeper)
-  const legacy = createLegacy(seed)
+  const guild = createGuild(seed)
   const screenOf = () =>
     ({ name: "run", run, isPaused: false, bought: [] }) as const
-  const listen = createListener({ screen: screenOf(), legacy } as never)
+  const listen = createListener({ screen: screenOf(), guild } as never)
   const told: Told[] = []
   const marks: Mark[] = [[0, `part ${part}`]]
   const mark = (what: string) => marks.push([told.length, what])
@@ -137,7 +137,7 @@ export const playLong = (name: string): Played => {
     if (now.mood !== was.mood) mark(`hunter ${now.mood}`)
     if (now.ending && !was.ending) mark(now.ending)
     was = now
-    const cues = mergeCues(listen({ screen: screenOf(), legacy } as never))
+    const cues = mergeCues(listen({ screen: screenOf(), guild } as never))
     told.push({ score: scoreOf(screenOf()), cues })
     if (run.ending && run.endingSteps >= AFTER[run.ending]) break
     const next = onward(run)

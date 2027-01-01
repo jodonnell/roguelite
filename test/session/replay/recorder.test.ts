@@ -3,9 +3,9 @@ import { createGame, type Game, LIGHT_STEPS } from "@/src/session/game"
 import { createPlayer } from "@/src/session/replay/play"
 import type { Replay } from "@/src/session/replay/replay"
 import { openCards } from "@/src/sim/finds/offers"
-import { affordable } from "@/src/sim/legacy"
+import { affordable } from "@/src/sim/guild"
 import type { Run } from "@/src/sim/state"
-import { createOldFamily } from "@/test/sim/family"
+import { createOldGuild } from "@/test/sim/guild"
 import { fakeStorage } from "../fakeStorage"
 import { record, throughFile } from "./written"
 import { wait, runOf } from "../playing"
@@ -13,8 +13,8 @@ import { wait, runOf } from "../playing"
 const setup = () => {
   const { recorder, all } = record()
   const game = createGame({ storage: fakeStorage(), seed: 5, recorder })
-  game.legacy.family.push(...createOldFamily().family)
-  game.legacy.gold = 5000
+  game.guild.ringers.push(...createOldGuild().ringers)
+  game.guild.gold = 5000
   return { game, recorder, all }
 }
 const press = (game: Game, button: keyof Buttons) => {
@@ -71,7 +71,7 @@ it("knows which card a mouse has pointed at", () => {
   Object.assign(game.screen, { run: kept })
   recorder.sees(
     { name: "title", choices: [], kept: null, isAsking: false },
-    game.legacy,
+    game.guild,
   )
   wait(game, 40)
   game.choose(2)
@@ -111,8 +111,8 @@ it("notes the pages between runs, what was bought there, and a pause", () => {
   expect(game.screen.name).toBe("ringers")
   press(game, "confirm")
   wait(game, 30)
-  const { gold } = game.legacy
-  const [feather] = affordable(game.legacy)
+  const { gold } = game.guild
+  const [feather] = affordable(game.guild)
   game.choose(feather)
   press(game, "confirm")
   game.choose("go")

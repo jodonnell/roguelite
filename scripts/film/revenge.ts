@@ -2,7 +2,7 @@ import type { Game, Screen } from "@/src/session/game"
 import type { FoeName } from "@/src/sim/foes"
 import type { HeroName } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
-import { createLegacy, endRun } from "@/src/sim/legacy"
+import { createGuild, endRun } from "@/src/sim/guild"
 import { type LordName, lords } from "@/src/sim/lords"
 import { type Remembered, seatOf } from "@/src/sim/revenge/memory"
 import { stepRun } from "@/src/sim/run"
@@ -12,7 +12,7 @@ import { gameWith } from "../sheets/hands"
 import type { Scene } from "./stage"
 
 /*
- * A lord that has felled Oda, and the next of the family, who comes into its hall.
+ * A lord that has felled Oda, and the next of the guild, who comes into its hall.
  */
 
 type Press = (run: Run, lord: FoeName) => Partial<Input>
@@ -95,10 +95,10 @@ const whole = (by: LordName, attack: string, press: Press): Scene => {
     first.hero.safeSteps = 2
     stepRun(first, NO_INPUT)
   }
-  const legacy = createLegacy(5)
+  const guild = createGuild(5)
   const game = gameWith(
     { name: "run", run: first, isPaused: false, bought: [] },
-    legacy,
+    guild,
   )
   const show = (screen: Screen) => Object.assign(game as Game, { screen })
   let next: Run | null = null
@@ -113,10 +113,10 @@ const whole = (by: LordName, attack: string, press: Press): Scene => {
         stepRun(first, buttons)
       } else if (since < 130) stepRun(first, buttons)
       else if (since === 130) {
-        endRun(legacy, first)
+        endRun(guild, first)
         show({ name: "summary", run: first, hasLight: true, opened: [] })
       } else if (since === 130 + PAGE_STEPS) {
-        next = comesIn(by, legacy.remembered)
+        next = comesIn(by, guild.remembered)
         show({ name: "run", run: next, isPaused: false, bought: [] })
       } else if (next) {
         if (next.revenge?.state === "comes") next.hero.safeSteps = 2

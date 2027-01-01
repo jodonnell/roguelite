@@ -12,7 +12,7 @@ const fall = (gone: number, ending: Run["ending"] = "fallen") => {
 const told = (events: readonly GameEvent[]) =>
   events.flatMap((event) => (event.type === "sweep" ? [event.what] : []))
 
-describe("the first fall of the family", () => {
+describe("the first fall of the guild", () => {
   it("is swept up, one thing after the other", () => {
     const run = fall(0)
     expect(isSwept(run)).toBe(true)

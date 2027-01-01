@@ -11,7 +11,7 @@ import {
 } from "@/src/sound/music/hunted"
 import { scoreOf } from "@/src/sound/music/score"
 import { pitchOf } from "@/src/sound/scale"
-import { createOldFamily } from "@/test/sim/family"
+import { createOldGuild } from "@/test/sim/guild"
 
 const HALF = 0.5
 const GROUND = "G2"
@@ -122,7 +122,7 @@ describe("what is known of the hunter", () => {
   const newRun = () => {
     const storage = { getItem: () => null, setItem: () => {} }
     const game = createGame({ storage, seed: 5 })
-    game.legacy.family.push(...createOldFamily().family)
+    game.guild.ringers.push(...createOldGuild().ringers)
     for (let i = 0; i < 200 && game.screen.name !== "run"; i += 1) {
       game.step({ ...NO_BUTTONS, confirm: i % 2 === 0 })
     }

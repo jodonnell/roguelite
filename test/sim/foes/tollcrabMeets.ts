@@ -6,7 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { atBoss, playUntil, withIdea } from "../play"
 
 /*
- * The Tollcrab, before a family that has beaten it a few times.
+ * The Tollcrab, before a guild that has beaten it a few times.
  */
 
 export const crabIn = (run: Run): Foe => run.rooms[run.at].foes[0]

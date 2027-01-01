@@ -4,7 +4,7 @@ import type { RoomName } from "./rooms"
 import type { UpgradeName } from "./upgrades"
 
 /*
- * The castle that the first ringer of a family comes to is always the same. Its first
+ * The castle that the first ringer of a guild comes to is always the same. Its first
  * rooms teach by what is in them: none can be left without having done the one thing
  * that it is made for. After them it is a castle like any other.
  */
@@ -58,7 +58,7 @@ export const FIRST_RINGER: Ringer = {
 }
 
 /**
- * What a family is led to buy first, and what the first ringer always leaves enough
+ * What a guild is led to buy first, and what the first ringer always leaves enough
  * gold for: a new move, which is felt with the first jump.
  */
 export const FIRST_UPGRADE: UpgradeName = "cloudBoots"

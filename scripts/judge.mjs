@@ -8,11 +8,11 @@
  *   npm run judge plain hands           by hands that only bounce, strike or stay away
  *   npm run judge beginner              by a beginner, and how far each got before it fell
  *   npm run judge heroes attacks        the same by hero, and what each attack does
- *   npm run judge dryingLoft spent=2000 with a family that is poorer than most are there
+ *   npm run judge dryingLoft spent=2000 with a guild that is poorer than most are there
  *
  *   npm run judge memory 4              lords that remember a ringer, against themselves
  *
- * `spent` is about what a family has spent when it first gets the better of that lord:
+ * `spent` is about what a guild has spent when it first gets the better of that lord:
  * 2000 at the first by docs/reports/balance.md, and a guess for the others.
  */
 import { availableParallelism } from "node:os"
@@ -24,7 +24,7 @@ import { HEROES, LORDS as lords } from "./rules.mjs"
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/judge`
 const words = process.argv.slice(2)
-/** What a family has spent at each part, and at a lord that is in none. */
+/** What a guild has spent at each part, and at a lord that is in none. */
 const SPENT_AT = [2000, 3500, 5000, 7000, 10000]
 const SPENT_ELSEWHERE = 12000
 const LORDS = Object.fromEntries(

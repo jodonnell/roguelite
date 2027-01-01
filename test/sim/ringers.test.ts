@@ -3,7 +3,7 @@ import { MANY_GONE } from "@/src/sim/almanac"
 import { drawRingers, type Ringer, statsOf } from "@/src/sim/ringers"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
-import type { Ancestor } from "@/src/sim/legacy"
+import type { Gone } from "@/src/sim/guild"
 import { quirks, type QuirkName } from "@/src/sim/quirks"
 import { seedRandom } from "@/src/sim/random"
 import { LONGEST_TALE } from "@/src/sim/tales"
@@ -41,13 +41,14 @@ describe("the ringers to choose from", () => {
 })
 
 describe("the kinds of ringers", () => {
-  const draws = (levels: Levels, family: readonly Ancestor[] = []) =>
+  const draws = (levels: Levels, before: readonly Gone[] = []) =>
     Array.from({ length: 100 }, (_, seed) =>
-      drawRingers({ random: seedRandom(seed), family, levels }, MANY_GONE).map(
-        ({ hero }) => hero,
-      ),
+      drawRingers(
+        { random: seedRandom(seed), ringers: before, levels },
+        MANY_GONE,
+      ).map(({ hero }) => hero),
     )
-  const of = (hero: HeroName): Ancestor => ({
+  const of = (hero: HeroName): Gone => ({
     name: "Wren Underbell",
     hero,
     quirk: "goose",
@@ -56,25 +57,25 @@ describe("the kinds of ringers", () => {
     hasWon: false,
   })
 
-  it("are four for a new family, and more once their eggs have hatched", () => {
+  it("are four for a new guild, and more once their eggs have hatched", () => {
     expect(new Set(draws({}).flat())).toEqual(new Set(FIRST_HEROES))
     const more = draws({ anglerComes: 1 }).flat()
     expect(new Set(more)).toEqual(new Set([...FIRST_HEROES, "angler"]))
   })
 
   it("have whoever has just hatched among the next three", () => {
-    const family = FIRST_HEROES.map(of)
-    for (const ringers of draws({ anglerComes: 1 }, family)) {
+    const before = FIRST_HEROES.map(of)
+    for (const ringers of draws({ anglerComes: 1 }, before)) {
       expect(ringers).toContain("angler")
     }
     const met = { ...of("angler"), lords: 1 }
-    const known = draws({ anglerComes: 1 }, [...family, met, met])
+    const known = draws({ anglerComes: 1 }, [...before, met, met])
     expect(known.some((ringers) => !ringers.includes("angler"))).toBe(true)
   })
 })
 
-describe("the hero that a family has just learned", () => {
-  const gone = (more: Partial<Ancestor> = {}): Ancestor => ({
+describe("the hero that a guild has just learned", () => {
+  const gone = (more: Partial<Gone> = {}): Gone => ({
     name: "Wren Underbell",
     hero: "miller",
     quirk: "goose",
@@ -89,34 +90,38 @@ describe("the hero that a family has just learned", () => {
   const byFoe = gone({
     felledBy: { type: "foe", kind: "biter", isChampion: false },
   })
-  const firsts = (family: readonly Ancestor[]) =>
+  const firsts = (before: readonly Gone[]) =>
     Array.from(
       { length: 60 },
       (_, seed) =>
-        drawRingers({ random: seedRandom(seed), family, levels: {} })[0].hero,
+        drawRingers({
+          random: seedRandom(seed),
+          ringers: before,
+          levels: {},
+        })[0].hero,
     )
 
   it("is on offer again until two of them have met a lord", () => {
-    for (const family of [[byFoe], [byLord], [byLord, byFoe, byFoe]]) {
-      expect(new Set(firsts(family))).toEqual(new Set(["miller"]))
+    for (const before of [[byFoe], [byLord], [byLord, byFoe, byFoe]]) {
+      expect(new Set(firsts(before))).toEqual(new Set(["miller"]))
     }
   })
 
   it("comes by chance after that, as all others do", () => {
     const beyond = gone({ part: 1, lords: 1 })
-    for (const family of [
+    for (const before of [
       [byLord, byLord],
       [beyond, byLord, byFoe],
     ]) {
-      expect(new Set(firsts(family)).size).toBeGreaterThan(1)
+      expect(new Set(firsts(before)).size).toBeGreaterThan(1)
     }
   })
 
-  it("leaves room for whoever is new to the family", () => {
+  it("leaves room for whoever is new to the guild", () => {
     for (let seed = 0; seed < 60; seed += 1) {
       const ringers = drawRingers({
         random: seedRandom(seed),
-        family: [byFoe],
+        ringers: [byFoe],
         levels: {},
       })
       for (const { hero } of ringers.slice(1)) expect(hero).not.toBe("miller")
@@ -124,9 +129,9 @@ describe("the hero that a family has just learned", () => {
   })
 })
 
-describe("the ringers of a family", () => {
+describe("the ringers of a guild", () => {
   /** One who went before, and never had a thing to do with those drawn here. */
-  const elder: Ancestor = {
+  const elder: Gone = {
     name: "Wren Underbell",
     hero: "miller",
     quirk: "goose",
@@ -136,9 +141,9 @@ describe("the ringers of a family", () => {
   }
   const elders = (count: number) => Array.from({ length: count }, () => elder)
   /** Very many ringers that come after these, as if all had opened by then. */
-  const after = (family: readonly Ancestor[]) =>
+  const after = (before: readonly Gone[]) =>
     Array.from({ length: 300 }, (_, seed) =>
-      drawRingers({ random: seedRandom(seed), family }, MANY_GONE),
+      drawRingers({ random: seedRandom(seed), ringers: before }, MANY_GONE),
     )
   const surnameOf = ({ name }: Ringer) => name.split(" ")[1]
 
@@ -226,9 +231,9 @@ describe("the ringers of a family", () => {
 
   it("speak otherwise of one who has won", () => {
     const winner = { ...elder, hasWon: true }
-    const ends = (family: Ancestor[]) =>
+    const ends = (before: Gone[]) =>
       new Set(
-        after(family)
+        after(before)
           .flat()
           .map(({ tale }) => tale?.split(", and ").at(-1)),
       )

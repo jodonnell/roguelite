@@ -30,7 +30,7 @@ const WISPS = 3
 /** What is there at all times, and so only if it is among the finest. */
 const HANGS: readonly string[] = ["deepPurse", "nimbleWrists"]
 
-/** What the family bought, where it is seen on the hero, and on foes. */
+/** What the guild bought, where it is seen on the hero, and on foes. */
 export const createWornView = (): WornView => {
   const under = new Graphics()
   const over = new Graphics()

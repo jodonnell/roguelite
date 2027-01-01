@@ -6,7 +6,7 @@ const TIMBER = ["#6a4a6e", "#5c4268", "#785478"]
 const FRAME = ["#8a5f7a", "#7c5674"]
 const GLOW = ["#ffd98a", "#ffc870", "#ffe6b0", "#f7b860"]
 const LEAF = ["#3f8a6a", "#2f7a64", "#57a070"]
-/** The boots of the family, from the largest to the smallest, as wide as they are. */
+/** The boots of the guild, from the largest to the smallest, as wide as they are. */
 const BOOTS = [
   { wide: 46, colors: ["#d98a4a", "#c87a40"] },
   { wide: 42, colors: ["#5a9a94", "#4a8a88"] },
@@ -155,7 +155,7 @@ export const porch: Character = {
         cut: strips(1.1, 80),
       })
     }
-    // A shelf for the boots of the family, one pair for each of them
+    // A shelf for the boots of the guild, one pair for each of them
     cut(box(1320, 380, 360, 22), { ...beam, cut: strips(0, 72) })
     for (const x of [1360, 1640]) {
       cut([x - 14, 402, x + 14, 402, x + 5, 450, x - 5, 450], beam)

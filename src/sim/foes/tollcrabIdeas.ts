@@ -7,7 +7,7 @@ import type { Foe } from "./foe"
 import { mindOf } from "./tollcrabMind"
 
 /*
- * What the Tollcrab does with what it has thought of, once a family has beaten it a few
+ * What the Tollcrab does with what it has thought of, once a guild has beaten it a few
  * times: see `ideas.ts`. It says so as it lands.
  */
 

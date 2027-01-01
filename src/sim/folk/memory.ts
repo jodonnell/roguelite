@@ -18,7 +18,7 @@ export const createMemory = (): Memory => ({
   away: 0,
 })
 
-/** What it knows of the family. If it is nobody yet, it gets to know it now. */
+/** What it knows of the guild. If it is nobody yet, it gets to know it now. */
 export const memoryOf = (run: Run, name: FolkName): Memory => {
   const { known } = run.folk
   return (known[name] ??= createMemory())

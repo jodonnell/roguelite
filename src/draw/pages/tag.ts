@@ -34,7 +34,7 @@ export const createTag = (
   const view = new Container({ y, children: [plate, price] })
   const sign = new Graphics({ x: -width / 2 + 21 })
   if (isFiner) {
-    // An arrow: the family has it, and it can get finer.
+    // An arrow: the guild has it, and it can get finer.
     sign.poly([-11, 1, 0, -12, 11, 1, 5, 1, 5, 11, -5, 11, -5, 1]).fill(color)
   } else drawCoin(sign, 0, 0, 12)
   sign.alpha = isReady ? 1 : 0.5

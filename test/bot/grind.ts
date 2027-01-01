@@ -7,14 +7,14 @@ import {
   affordable,
   buy,
   costOf,
-  createLegacy,
+  createGuild,
   endRun,
   goalOf,
   isHome,
   leftOf,
-  type Legacy,
+  type Guild,
   startColorOf,
-} from "@/src/sim/legacy"
+} from "@/src/sim/guild"
 import { carriedBy, isHunted } from "@/src/sim/heaps"
 import { draw } from "@/src/sim/random"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
@@ -46,7 +46,7 @@ export type Visit = Readonly<{
   spent: number
   made: number
   madeFor: number
-  /** All steps that the family owned as this ringer set out. */
+  /** All steps that the guild owned as this ringer set out. */
   levels: number
   /** How its run went. */
   ending: "home" | "won" | "hunter" | "fallen" | "lost"
@@ -63,21 +63,21 @@ const isNumber = (name: UpgradeName) =>
   (upgrades[name] as Upgrade).shows !== undefined
 
 /** Takes the dearest thing of its taste that it can pay, until there is none. */
-const shopFor = (legacy: Legacy, taste: Taste): string[] => {
+const shopFor = (guild: Guild, taste: Taste): string[] => {
   const bought: string[] = []
   for (;;) {
-    const all = affordable(legacy)
+    const all = affordable(guild)
     if (all.length === 0) return bought
     const liked = all.filter((name) => isNumber(name) === (taste === "numbers"))
     const some = taste === "any" || liked.length === 0 ? all : liked
-    const name = some[draw(legacy, some.length)]
-    buy(legacy, name)
-    bought.push(`${name} ${legacy.levels[name]}`)
+    const name = some[draw(guild, some.length)]
+    buy(guild, name)
+    bought.push(`${name} ${guild.levels[name]}`)
   }
 }
 
-const cheapestOf = (legacy: Legacy): number | null => {
-  const costs = names.flatMap((name) => costOf(legacy, name) ?? [])
+const cheapestOf = (guild: Guild): number | null => {
+  const costs = names.flatMap((name) => costOf(guild, name) ?? [])
   return costs.length > 0 ? Math.min(...costs) : null
 }
 
@@ -87,62 +87,62 @@ export const playGrind = (
   taste: Taste,
   most: number,
 ): Visit[] => {
-  const legacy = createLegacy(seed)
+  const guild = createGuild(seed)
   const memory = createMemory()
   const visits: Visit[] = []
   while (visits.length < most) {
-    const { family } = legacy
-    const gone = family.length
+    const { ringers } = guild
+    const gone = ringers.length
     const ringer =
-      gone > 0 ? drawRingers(legacy, undefined, legacy.deeds)[0] : FIRST_RINGER
-    const had = legacy.gold
-    const made = visitWardrobe(legacy)
-    const { gold } = legacy
+      gone > 0 ? drawRingers(guild, undefined, guild.deeds)[0] : FIRST_RINGER
+    const had = guild.gold
+    const made = visitWardrobe(guild)
+    const { gold } = guild
     const at = {
       ringer: gone + 1,
       hero: ringer.hero,
       gold,
-      could: affordable(legacy).length,
-      cheapest: cheapestOf(legacy),
-      missing: goalOf(legacy)?.missing ?? null,
+      could: affordable(guild).length,
+      cheapest: cheapestOf(guild),
+      missing: goalOf(guild)?.missing ?? null,
     }
-    const bought = gone > 0 ? shopFor(legacy, taste) : []
-    const cheapest = cheapestOf(legacy) ?? 0
+    const bought = gone > 0 ? shopFor(guild, taste) : []
+    const cheapest = cheapestOf(guild) ?? 0
     const { run, result } = playRun({
-      random: draw(legacy, 2 ** 32),
+      random: draw(guild, 2 ** 32),
       ringer,
-      levels: legacy.levels,
+      levels: guild.levels,
       level,
-      worn: outfitOf(legacy.gear),
-      prints: knownPrints(legacy.gear),
+      worn: outfitOf(guild.gear),
+      prints: knownPrints(guild.gear),
       gone,
-      isNew: gone > 0 && family.every(({ hero }) => hero !== ringer.hero),
-      left: leftOf(legacy),
-      known: gone > 0 ? legacy.folk : undefined,
-      hoard: legacy.hoard,
-      remembered: legacy.remembered,
-      luck: legacy.luck,
-      color: startColorOf(legacy),
-      lacks: Math.max(0, cheapest - legacy.gold),
-      deepest: legacy.deepest,
+      isNew: gone > 0 && ringers.every(({ hero }) => hero !== ringer.hero),
+      left: leftOf(guild),
+      known: gone > 0 ? guild.folk : undefined,
+      hoard: guild.hoard,
+      remembered: guild.remembered,
+      luck: guild.luck,
+      color: startColorOf(guild),
+      lacks: Math.max(0, cheapest - guild.gold),
+      deepest: guild.deepest,
       memory,
     })
-    const spent = gold - legacy.gold
+    const spent = gold - guild.gold
     const carried = isHome(run) ? run.gold : carriedBy(run)
-    endRun(legacy, run)
-    chronicle(legacy, run.deeds.done)
-    const last = legacy.family[gone]
+    endRun(guild, run)
+    chronicle(guild, run.deeds.done)
+    const last = guild.ringers[gone]
     const visit: Visit = {
       ...at,
       bought,
       spent,
       made,
       madeFor: had - gold,
-      levels: Object.values(legacy.levels).reduce((a, b) => a + b, 0),
+      levels: Object.values(guild.levels).reduce((a, b) => a + b, 0),
       ending: isHunted(run) ? "hunter" : (run.ending ?? "lost"),
       carried,
       home: last.gold,
-      hoard: legacy.hoard.gold,
+      hoard: guild.hoard.gold,
       rooms: last.rooms,
       part: run.part,
       minutes: result.steps / 3600,

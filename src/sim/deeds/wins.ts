@@ -1,7 +1,7 @@
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type Deed, hasWon, health } from "./deed"
 
-/** What the family says of each. A hero without a line gets a plain one. */
+/** What the guild says of each. A hero without a line gets a plain one. */
 const LINES: Partial<Record<HeroName, string>> = {
   bellguard: "One Ring Too Many",
   foxglove: "The Witch Did It",

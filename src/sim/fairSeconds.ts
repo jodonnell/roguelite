@@ -2,7 +2,7 @@ import type { FoeName } from "./foes"
 
 /*
  * How many seconds each kind of foe takes, as bots have measured it: `npm run balance fair`.
- * One is fought alone, from its first sight to the last blow, by all nine heroes, with a family as
+ * One is fought alone, from its first sight to the last blow, by all nine heroes, with a guild as
  * weak as it is when it first gets to where the foe lives. What it falls apart into is counted in.
  */
 

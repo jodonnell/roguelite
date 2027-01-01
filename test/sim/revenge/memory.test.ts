@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
-import { createLegacy, endRun } from "@/src/sim/legacy"
+import { createGuild, endRun } from "@/src/sim/guild"
 import { goDeeper } from "@/src/sim/descent"
 import { type LordName, lordNames, lords } from "@/src/sim/lords"
 import type { Lord } from "@/src/sim/lords/lord"
@@ -37,41 +37,41 @@ const fellLords = (run: Run, kinds?: readonly FoeName[]) => {
 
 describe("a lord remembers whom it has felled", () => {
   it.each(HALLS)("in the %s: %s with its %s", (hall, kind, attack) => {
-    const legacy = createLegacy(1)
+    const guild = createGuild(1)
     const run = atBoss(hall, { ringer: ringer("Oda Wick") })
     falls(run, kind, attack)
-    endRun(legacy, run)
+    endRun(guild, run)
     const victim = { name: "Oda Wick", hero: "miller", by: kind, attack }
-    expect(Object.values(legacy.remembered)).toEqual([victim])
+    expect(Object.values(guild.remembered)).toEqual([victim])
   })
 
   it("knows the second half of an attack as that attack", () => {
-    const legacy = createLegacy(1)
+    const guild = createGuild(1)
     const run = atBoss("bellChamber")
     falls(run, "tollcrab", "drop")
-    endRun(legacy, run)
-    expect(legacy.remembered.tollcrab?.attack).toBe("hang")
+    endRun(guild, run)
+    expect(guild.remembered.tollcrab?.attack).toBe("hang")
   })
 
   it("always knows the last one, whoever fell elsewhere since", () => {
-    const legacy = createLegacy(1)
+    const guild = createGuild(1)
     for (const [name, attack] of [
       ["Oda", "swoop"],
       ["Odo", "tuck"],
     ]) {
       const run = atBoss("dryingLoft", { ringer: ringer(name) })
       falls(run, "eiderdowager", attack)
-      endRun(legacy, run)
+      endRun(guild, run)
     }
     const other = newRun({ ringer: ringer("Ada") })
-    other.remembered = legacy.remembered
+    other.remembered = guild.remembered
     falls(other, "biter", "")
-    endRun(legacy, other)
-    expect(legacy.remembered.eiderdowager).toMatchObject({
+    endRun(guild, other)
+    expect(guild.remembered.eiderdowager).toMatchObject({
       name: "Odo",
       attack: "tuck",
     })
-    expect(Object.keys(legacy.remembered)).toEqual(["eiderdowager"])
+    expect(Object.keys(guild.remembered)).toEqual(["eiderdowager"])
   })
 
   it("has forgotten once it is beaten, and the others have not", () => {
@@ -83,9 +83,9 @@ describe("a lord remembers whom it has felled", () => {
     }
     fellLords(run)
     expect(Object.keys(run.remembered)).toEqual(["tollcrab"])
-    const legacy = createLegacy(1)
-    endRun(legacy, run)
-    expect(Object.keys(legacy.remembered)).toEqual(["tollcrab"])
+    const guild = createGuild(1)
+    endRun(guild, run)
+    expect(Object.keys(guild.remembered)).toEqual(["tollcrab"])
   })
 
   it("isn't forgotten by the pair as long as one of them stands", () => {

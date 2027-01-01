@@ -141,7 +141,7 @@ const head: Glass = [
   ),
   brushed(ellipse(-22, -2, 7, 9), SKIN[1], { outer: 3 }),
 ]
-/** It is the largest thing in the family. */
+/** It is the largest thing in the guild. */
 const nose: Glass = [
   brushed([-4, -14, 8, -12, 28, 4, 30, 14, 16, 18, -2, 12], "#ffb48c", {
     light: 1.3,

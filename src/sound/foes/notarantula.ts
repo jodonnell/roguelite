@@ -206,7 +206,7 @@ const ANTICS: Sounds = {
   },
 }
 
-/** The boss: the notary of the family, who has read out everybody's last will. */
+/** The boss: the notary of the guild, who has read out everybody's last will. */
 export const notarantula: Partial<FoeVoice> = {
   windup: (synth, attack) => WINDUPS[attack]?.(synth),
   strike: (synth, attack) => STRIKES[attack]?.(synth),

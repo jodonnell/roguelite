@@ -4,7 +4,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { waysHomeOf } from "@/src/sim/homeward"
 import { spillHoard } from "@/src/sim/hunter/beaten"
 import { doorsFrom, isOpenTo } from "@/src/sim/hunter/roads"
-import { createLegacy, endRun } from "@/src/sim/legacy"
+import { createGuild, endRun } from "@/src/sim/guild"
 import { parts } from "@/src/sim/parts"
 import type { Run } from "@/src/sim/state"
 import { newRun, play } from "../play"
@@ -98,9 +98,9 @@ it("has whoever it fells lose most of what they carried", () => {
   // Nobody rides away from it here, but stands and waits.
   for (let i = 0; i < 6000 && !run.ending; i += 1) play(run, {}, 1)
   expect(run.ending).toBe("fallen")
-  const legacy = createLegacy(1)
-  endRun(legacy, run)
-  const last = legacy.family[0]
+  const guild = createGuild(1)
+  endRun(guild, run)
+  const last = guild.ringers[0]
   expect(last.lost).toBe(700)
   expect(last.gold).toBeLessThan(700 / 2)
   expect(last.felledBy).not.toBeNull()
@@ -112,10 +112,10 @@ it("drops gold that is carried, and shared out at a fall, like any other", () =>
   spillHoard(run, Object.assign(huntOf(run).foe, { x: hero.x, y: hero.y }))
   play(run, {}, 200)
   expect(run.gold).toBeGreaterThan(0)
-  const legacy = createLegacy(1)
+  const guild = createGuild(1)
   run.ending = "fallen"
-  // The first of a family is found to have had some in its boots.
-  legacy.family.push({
+  // The first of a guild is found to have had some in its boots.
+  guild.ringers.push({
     ...run.ringer,
     gold: 0,
     lost: 0,
@@ -123,6 +123,6 @@ it("drops gold that is carried, and shared out at a fall, like any other", () =>
     hasWon: false,
     cameHome: false,
   })
-  endRun(legacy, run)
-  expect(legacy.gold).toBe(heapsOf(run).home)
+  endRun(guild, run)
+  expect(guild.gold).toBe(heapsOf(run).home)
 })

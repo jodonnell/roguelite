@@ -3,7 +3,7 @@ import { placeSitters, stepCarry } from "./carry"
 import type { Fellows, FellowsPlan } from "./fellows"
 import { stepRelief } from "./relief"
 
-/** Puts what is left of a family into a run, or takes it along into the next part. */
+/** Puts what is left of a guild into a run, or takes it along into the next part. */
 export const placeFellows = (
   run: Run,
   plan?: FellowsPlan,

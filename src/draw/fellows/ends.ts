@@ -1,8 +1,8 @@
 import { firstNameOf } from "@/src/sim/fellows/fellows"
-import { carriedIn } from "@/src/sim/fellows/family"
+import { carriedIn } from "@/src/sim/fellows/guild"
 import type { Run } from "@/src/sim/state"
 
-/* What the page after a run says of the family, where that is tried out. */
+/* What the page after a run says of the guild, where that is tried out. */
 
 const together = (names: readonly string[]) =>
   names.length < 2

@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { isAtBeginning } from "@/src/sim/entrance"
 import { wayHomeIn } from "@/src/sim/homeward"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import type { Run } from "@/src/sim/state"
 import { createGoldRecord } from "@/src/draw/moments/goldRecord"
 import { createPurseEye } from "@/src/draw/hunter/purseEye"
@@ -63,7 +63,7 @@ export const createPurseSign = () => {
     /** From the coin's middle to the end of the amount. */
     wide: () => AMOUNT_AT + gold.text.length * DIGIT,
     /** Tells whether there is more or less in it than before. */
-    draw(run: Run, legacy: Legacy, seconds: number): boolean {
+    draw(run: Run, guild: Guild, seconds: number): boolean {
       const now = String(run.gold)
       const isNew = shownIn !== run
       // The next part of a castle is another run, but the same ringer.
@@ -78,7 +78,7 @@ export const createPurseSign = () => {
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
       eye.draw(run, seconds)
-      kept.text = String(legacy.gold)
+      kept.text = String(guild.gold)
       prints.view.x = AMOUNT_AT + kept.width + PRINTS_AT
       prints.draw(run, seconds)
       const wide = prints.wide()
@@ -99,7 +99,7 @@ export const createPurseSign = () => {
       if (isTold) told = (told ?? 0) + seconds
       const alpha = tells.alpha + (isTold ? 4 : -4) * seconds
       tells.alpha = Math.max(0, Math.min(1, alpha))
-      record.draw(run, legacy, seconds)
+      record.draw(run, guild, seconds)
       // Its words go where the house is.
       home.visible = !record.view.visible
       return hasChanged && !isNew

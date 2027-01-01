@@ -3,7 +3,7 @@ import type { RoomName } from "./rooms"
 import type { Run } from "./state"
 
 /*
- * What a lord has thought of since the family last beat it. The first two fights are as
+ * What a lord has thought of since the guild last beat it. The first two fights are as
  * they always were. After that it comes with something new about every second time. It
  * keeps to that until it is beaten with it, so that one can learn the answer.
  */
@@ -22,7 +22,7 @@ type Hall = keyof typeof IDEAS
 export type IdeaOf<H extends Hall> = (typeof IDEAS)[H][number]
 export type IdeaName = IdeaOf<Hall>
 
-/** How often the family has beaten each lord, by its hall. */
+/** How often the guild has beaten each lord, by its hall. */
 export type Beaten = Partial<Record<RoomName, number>>
 
 /** So often a lord is beaten before it thinks about it. */

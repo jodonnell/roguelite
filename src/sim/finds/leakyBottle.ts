@@ -15,7 +15,7 @@ import {
 const NAME = "leakyBottle"
 /** What a hit gives back, as a part of all health, and how soon the next one can. */
 const GIVES = 0.03
-/** But never less, or a young family wouldn't notice. */
+/** But never less, or a young guild wouldn't notice. */
 const GIVES_LEAST = 2
 const RESTS = 50
 /** A wound tears it open. Until it is patched, no hit gives anything back. */

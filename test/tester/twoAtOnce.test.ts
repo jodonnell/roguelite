@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { createOldFamily } from "@/test/sim/family"
+import { createOldGuild } from "@/test/sim/guild"
 import { troublesAfter } from "./after"
 import { watchBars } from "./bars"
 import { HANDS } from "./hands"
@@ -45,7 +45,7 @@ it.each(Array.from({ length: SEEDS }, (_, i) => FROM + i))(
     const troubles = [
       ...all.troubles(),
       ...bars.troubles(),
-      ...troublesAfter(createOldFamily(seed), run),
+      ...troublesAfter(createOldGuild(seed), run),
     ]
     expect(troubles, mishaps.told.slice(-5).join(", ")).toEqual([])
   },

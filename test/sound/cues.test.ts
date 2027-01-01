@@ -15,7 +15,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { createListener, type Cue, mergeCues } from "@/src/sound/cues"
-import { createOldFamily } from "@/test/sim/family"
+import { createOldGuild } from "@/test/sim/guild"
 import { enterBoss } from "@/test/sim/play"
 
 let game: Game
@@ -26,8 +26,8 @@ beforeEach(() => {
     storage: { getItem: () => null, setItem: () => {} },
     seed: 5,
   })
-  // The first ringer of a family sees less of the pages.
-  game.legacy.family.push(...createOldFamily().family)
+  // The first ringer of a guild sees less of the pages.
+  game.guild.ringers.push(...createOldGuild().ringers)
   // Past the title
   game.step({ ...NO_BUTTONS, confirm: true })
   game.step(NO_BUTTONS)
@@ -610,7 +610,7 @@ describe("what is heard of the pages", () => {
     press("confirm")
     if (game.screen.name !== "upgrades") throw new Error("There is no page")
     game.screen.chosen = "whetstone"
-    game.legacy.gold = 100_000
+    game.guild.gold = 100_000
     const heard = Array.from({ length: upgrades.whetstone.levels }).flatMap(
       () => press("confirm"),
     )
@@ -670,9 +670,9 @@ describe("what is heard of the pages", () => {
   it("tells once that no one had so much gold", () => {
     const run = toRun()
     play(1)
-    const { family } = game.legacy
-    const most = Math.max(...family.map(({ gold }) => gold)) + 9
-    family.push({ ...family[0], gold: most })
+    const { ringers } = game.guild
+    const most = Math.max(...ringers.map(({ gold }) => gold)) + 9
+    ringers.push({ ...ringers[0], gold: most })
     run.gold = most
     expect(typesOf(play(1))).not.toContain("record")
     run.gold = most + 1
@@ -687,13 +687,13 @@ describe("what is heard of the pages", () => {
     game.screen.chosen = "porridge"
     play(1)
     expect(typesOf(press("confirm"))).toEqual(["tooDear"])
-    game.legacy.gold = 10_000
+    game.guild.gold = 10_000
     expect(typesOf(press("confirm"))).toEqual(["bought"])
   })
 
   it("hears a blueprint become something to wear", () => {
     press("confirm")
-    const { gear } = game.legacy
+    const { gear } = game.guild
     gear.has.knockerCap = 1
     expect(play(1)).toMatchObject([{ type: "pieceMade", tier: 1 }])
   })

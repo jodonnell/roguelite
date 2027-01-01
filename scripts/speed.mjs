@@ -78,7 +78,7 @@ const server = await preview({
 })
 const url = server.resolvedUrls.local[0]
 
-/** A new family begins in a castle that teaches, where little happens. */
+/** A new guild begins in a castle that teaches, where little happens. */
 const load = async (path) => {
   const { module } = await runnerImport(`${root}${path}`, {
     root,
@@ -86,10 +86,10 @@ const load = async (path) => {
   })
   return module
 }
-const { createOldFamily } = await load("test/sim/family.ts")
+const { createOldGuild } = await load("test/sim/guild.ts")
 const { candleNames } = await load("src/sim/candles/index.ts")
-const oldFamily = JSON.stringify({
-  ...createOldFamily(5),
+const oldGuild = JSON.stringify({
+  ...createOldGuild(5),
   ...(hasCandles ? { lit: candleNames, bosses: candleNames.length } : {}),
 })
 
@@ -118,8 +118,8 @@ const open = async (context) => {
   }
   await page.addInitScript({ path: `${root}scripts/speed/probe.js` })
   await page.addInitScript((saved) => {
-    if (!localStorage.getItem("legacy")) localStorage.setItem("legacy", saved)
-  }, oldFamily)
+    if (!localStorage.getItem("guild")) localStorage.setItem("guild", saved)
+  }, oldGuild)
   return { page, client }
 }
 const start = async (context, query = "?debug&seed=5") => {

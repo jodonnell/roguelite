@@ -8,7 +8,7 @@ import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
 export const HONEST_BOX = { width: 190, height: 110 }
 const WITHIN = 120
-/** What is in it for a family that has yet to hear of finds. */
+/** What is in it for a guild that has yet to hear of finds. */
 const GOLD = 25
 
 const lidOf = ({ x, y }: Piece) => ({ x, y: y - HONEST_BOX.height })

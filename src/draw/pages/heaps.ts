@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { type FoeName, foes } from "@/src/sim/foes"
-import type { Ancestor } from "@/src/sim/legacy"
+import type { Gone } from "@/src/sim/guild"
 import type { Luck } from "@/src/sim/lucky/luck"
 import { clamp01, mix, smooth } from "@/src/draw/between"
 import { drawHouse } from "@/src/draw/hud/house"
@@ -72,7 +72,7 @@ const hunterFace = () =>
     FACE + 12,
   )
 
-const heapsIn = (fallen: Ancestor, luck: Luck): Heap[] => {
+const heapsIn = (fallen: Gone, luck: Luck): Heap[] => {
   if (!fallen.heaps) return []
   const { home, boots, lucky, hunter } = accountOf(fallen)
   const all: Heap[] = []
@@ -163,7 +163,7 @@ const createHeap = (heap: Heap, all: number, x: number, isAlone: boolean) => {
 const EMPTY = "It had not a coin to lose"
 
 /** The heaps of who fell last, around 0, 0. */
-export const createHeaps = (fallen: Ancestor, luck: Luck) => {
+export const createHeaps = (fallen: Gone, luck: Luck) => {
   const { lost = 0, heaps: shared } = fallen
   const found = heapsIn(fallen, luck)
   const isHunters = found.length === 1 && shared?.hunter === lost && lost > 0

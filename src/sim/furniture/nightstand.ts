@@ -7,7 +7,7 @@ const WITHIN = 1.3 * CELL
 /** One thing after the other is put down. */
 const PUTS_EVERY = 45
 
-/** Puts down what the family has found for him, one by one. */
+/** Puts down what the guild has found for him, one by one. */
 const bring = (piece: Piece, run: Run) => {
   const { lore } = run.hidden
   const next = lore?.gifts.find((one) => !lore.brought.includes(one))

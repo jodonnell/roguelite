@@ -30,7 +30,7 @@ const tally = (cut: Cutter, x: number, y: number, count: number) => {
   }
 }
 
-/** A drawing of the family, with everybody who hasn't found him. */
+/** A drawing of the guild, with everybody who hasn't found him. */
 const drawing = (cut: Cutter, x: number, y: number) => {
   slab(cut, [x, y, x + 2.1, y + 1.5], {
     colors: ["#d0c0a0", "#dcccae"],

@@ -8,7 +8,7 @@ import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createCastle, lightAt, nightTint } from "../opening/castle"
 import { createCrab } from "../opening/crab"
-import { createFamily } from "../opening/family"
+import { createRingers } from "../opening/ringers"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
 import { createSurface } from "./surface"
@@ -71,17 +71,17 @@ const lookAt = (steps: number) => {
   }
 }
 
-/** What happened to the castle and to the family, in fifteen seconds. */
+/** What happened to the castle and to the guild, in fifteen seconds. */
 export const createOpeningPage = (hands: Hands): Page => {
   const surface = createSurface("opening")
   const castle = createCastle(OPENING.tolls)
   const crab = createCrab()
-  const family = createFamily()
+  const ringers = createRingers()
   const meadow = createPart(hill).view
   const way = createPart(path).view
   const ground = new Container({ children: [meadow, way] })
   const scene = new Container({
-    children: [ground, castle.view, crab.view, family.view],
+    children: [ground, castle.view, crab.view, ringers.view],
   })
   scene.position.set(MIDDLE.x, MIDDLE.y)
   const dark = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
@@ -130,7 +130,7 @@ export const createOpeningPage = (hands: Hands): Page => {
       way.tint = nightTint(Math.max(light, gate * 0.9))
       castle.draw(steps, eyes, gate, knock)
       crab.draw(steps, castle.bell)
-      family.draw(steps, light)
+      ringers.draw(steps, light)
       dark.alpha = smooth((steps - shuts - 14) / (ends - shuts - 20))
       hints.draw([["confirm", "Skip"]], hands.device())
       hints.view.alpha = shown * 0.7 * smooth((steps - 60) / 40)

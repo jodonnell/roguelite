@@ -279,7 +279,7 @@ describe("the next part", () => {
     expect(templates(runAt(0))).not.toEqual(templates(runAt(0, { seed: 4 })))
   })
 
-  it("is as whole for the first of a family", () => {
+  it("is as whole for the first of a guild", () => {
     const run = startRun({
       random: seedRandom(1),
       ringer: WREN,
@@ -410,7 +410,7 @@ describe("a ringer that sets out further in", () => {
     }
     const all = parts.map((_, part) => inHall(part))
     expect(all).toEqual(all.toSorted((a, b) => a - b))
-    // The first is one that a young family can beat.
+    // The first is one that a young guild can beat.
     expect(all[0]).toBeLessThan(1)
   })
 })

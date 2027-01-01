@@ -3,11 +3,11 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import {
   buy,
   costOf,
-  createLegacy,
+  createGuild,
   isGrown,
   isOpen,
-  type Legacy,
-} from "@/src/sim/legacy"
+  type Guild,
+} from "@/src/sim/guild"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import {
   beforeOf,
@@ -19,19 +19,18 @@ import {
   priceOf,
 } from "@/src/sim/upgrades/tree"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
-import { createOldFamily } from "./family"
+import { createOldGuild } from "./guild"
 
 const names = Object.keys(upgrades) as UpgradeName[]
 const heroNames = Object.keys(heroes) as HeroName[]
-const grownIn = (legacy: Legacy) =>
-  names.filter((name) => isGrown(legacy, name))
+const grownIn = (guild: Guild) => names.filter((name) => isGrown(guild, name))
 
-/** A family that has sent ringers of all kinds, has won often, and is rich. */
-const great = (): Legacy => ({
-  ...createOldFamily(),
-  family: heroNames.flatMap((hero) =>
-    createOldFamily()
-      .family.slice(0, 2)
+/** A guild that has sent ringers of all kinds, has won often, and is rich. */
+const great = (): Guild => ({
+  ...createOldGuild(),
+  ringers: heroNames.flatMap((hero) =>
+    createOldGuild()
+      .ringers.slice(0, 2)
       .map((one) => ({ ...one, hero })),
   ),
   bosses: 100,
@@ -69,51 +68,51 @@ describe("the branches", () => {
 })
 
 describe("the tail", () => {
-  it("is small and clear for a new family", () => {
-    const legacy = createLegacy(1)
-    const plumes = grownIn(legacy).filter((name) => heroOf(name) === null)
+  it("is small and clear for a new guild", () => {
+    const guild = createGuild(1)
+    const plumes = grownIn(guild).filter((name) => heroOf(name) === null)
     expect(plumes).toHaveLength(Object.keys(PLUMES).length)
   })
 
   it("has the eggs of those heroes from the start who hatch when they are paid for", () => {
-    const legacy = createLegacy(1)
+    const guild = createGuild(1)
     const eggs = names.filter((name) => upgrades[name].hatches)
     expect(eggs).toHaveLength(5)
-    for (const name of eggs) expect(isOpen(legacy, name), name).toBe(true)
-    const others = grownIn(legacy).filter((name) => heroOf(name) !== null)
+    for (const name of eggs) expect(isOpen(guild, name), name).toBe(true)
+    const others = grownIn(guild).filter((name) => heroOf(name) !== null)
     expect(others).toEqual(eggs)
   })
 
   it("has nothing that can be bought but isn't there", () => {
-    const legacy = createLegacy(1)
+    const guild = createGuild(1)
     for (let i = 0; i < 12; i += 1) {
       for (const name of names) {
-        if (isOpen(legacy, name)) expect(isGrown(legacy, name)).toBe(true)
+        if (isOpen(guild, name)) expect(isGrown(guild, name)).toBe(true)
       }
-      legacy.family.push({ ...createOldFamily().family[0], hero: "miller" })
+      guild.ringers.push({ ...createOldGuild().ringers[0], hero: "miller" })
     }
   })
 
   it("grows at the end of a branch, dark at first", () => {
-    const legacy = { ...createOldFamily(), gold: 1e9 }
+    const guild = { ...createOldGuild(), gold: 1e9 }
     const next = names.find((name) => beforeOf(name) === "whetstone")
     if (!next) throw new Error("Nothing comes after the whetstone")
-    expect(isGrown(legacy, next)).toBe(false)
-    buy(legacy, "whetstone")
-    expect(isGrown(legacy, next)).toBe(true)
-    expect(isOpen(legacy, next)).toBe(false)
-    buy(legacy, "whetstone")
-    expect(isOpen(legacy, next)).toBe(true)
+    expect(isGrown(guild, next)).toBe(false)
+    buy(guild, "whetstone")
+    expect(isGrown(guild, next)).toBe(true)
+    expect(isOpen(guild, next)).toBe(false)
+    buy(guild, "whetstone")
+    expect(isOpen(guild, next)).toBe(true)
   })
 
   it("never has more than one dark shape at the end of a branch", () => {
-    const legacy = great()
+    const guild = great()
     for (let i = 0; i < 400; i += 1) {
-      const dark = grownIn(legacy).filter((name) => !isOpen(legacy, name))
+      const dark = grownIn(guild).filter((name) => !isOpen(guild, name))
       const branches = dark.map(branchOf)
       expect(new Set(branches).size).toBe(branches.length)
       const name = names[(i * 7) % names.length]
-      buy(legacy, name)
+      buy(guild, name)
     }
   })
 
@@ -122,40 +121,40 @@ describe("the tail", () => {
       const own = namesIn(hero).filter((name) => !upgrades[name].hatches)
       expect(own, hero).toHaveLength(1)
       const [great] = own
-      const legacy = { ...createLegacy(1), gold: 1e9 }
-      expect(isGrown(legacy, great)).toBe(false)
+      const guild = { ...createGuild(1), gold: 1e9 }
+      expect(isGrown(guild, great)).toBe(false)
       const egg = beforeOf(great)
-      if (egg) buy(legacy, egg)
-      else legacy.family.push({ ...createOldFamily().family[0], hero })
-      expect(isOpen(legacy, great), hero).toBe(true)
+      if (egg) buy(guild, egg)
+      else guild.ringers.push({ ...createOldGuild().ringers[0], hero })
+      expect(isOpen(guild, great), hero).toBe(true)
     }
   })
 
   it("can be had as a whole, and then still goes on", () => {
-    const legacy = great()
+    const guild = great()
     let hasBought = true
     while (hasBought) {
       hasBought = false
       for (const name of names) {
         if (isEndless(name)) continue
-        while (buy(legacy, name)) hasBought = true
+        while (buy(guild, name)) hasBought = true
       }
     }
     for (const name of names) {
-      expect(isOpen(legacy, name), name).toBe(true)
-      if (isEndless(name)) expect(buy(legacy, name)).toBe(true)
-      else expect(legacy.levels[name]).toBe(upgrades[name].levels)
+      expect(isOpen(guild, name), name).toBe(true)
+      if (isEndless(name)) expect(buy(guild, name)).toBe(true)
+      else expect(guild.levels[name]).toBe(upgrades[name].levels)
     }
   })
 
   it("grows what has no last level only where all else is complete", () => {
     for (const name of names.filter(isEndless)) {
       const others = namesIn(branchOf(name)).filter((one) => one !== name)
-      const legacy = great()
-      for (const one of others) legacy.levels[one] = upgrades[one].levels
-      expect(isOpen(legacy, name)).toBe(true)
-      legacy.levels[others[0]] = upgrades[others[0]].levels - 1
-      expect(isGrown(legacy, name)).toBe(false)
+      const guild = great()
+      for (const one of others) guild.levels[one] = upgrades[one].levels
+      expect(isOpen(guild, name)).toBe(true)
+      guild.levels[others[0]] = upgrades[others[0]].levels - 1
+      expect(isGrown(guild, name)).toBe(false)
     }
   })
 
@@ -185,12 +184,12 @@ describe("the price", () => {
     )
 
   it("of one thing isn't changed by buying another", () => {
-    const legacy = great()
-    const before = names.map((name) => costOf(legacy, name))
-    buy(legacy, "whetstone")
+    const guild = great()
+    const before = names.map((name) => costOf(guild, name))
+    buy(guild, "whetstone")
     names.forEach((name, i) => {
       if (name === "whetstone" || before[i] === null) return
-      expect(costOf(legacy, name), name).toBe(before[i])
+      expect(costOf(guild, name), name).toBe(before[i])
     })
   })
 
@@ -216,12 +215,12 @@ describe("the price", () => {
   })
 
   it("is known for each step before one begins with it", () => {
-    const legacy = great()
+    const guild = great()
     const told = steps("porridge")
     for (const price of told) {
-      expect(costOf(legacy, "porridge")).toBe(price)
-      buy(legacy, "porridge")
-      buy(legacy, "whetstone")
+      expect(costOf(guild, "porridge")).toBe(price)
+      buy(guild, "porridge")
+      buy(guild, "whetstone")
     }
   })
 })

@@ -3,7 +3,7 @@ import type { Run } from "@/src/sim/state"
 import { atBoss, play, playUntil, withIdea } from "../play"
 import { crabIn, meetAgain } from "./tollcrabMeets"
 
-describe("a tollcrab that remembers the family", () => {
+describe("a tollcrab that remembers the guild", () => {
   it("fights as ever without an idea", () => {
     const fight = (run: Run) => {
       run.hero.safeSteps = 10_000

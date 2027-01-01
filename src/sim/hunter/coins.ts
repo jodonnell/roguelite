@@ -9,7 +9,7 @@ import { boxesOf } from "@/src/sim/stepFoes"
 import { setHoard } from "./hoard"
 
 /*
- * What the hunter throws, once it has learned to: the gold of the family, and the things
+ * What the hunter throws, once it has learned to: the gold of the guild, and the things
  * of ringers whom it has felled. Each can be got out of the way of, and most can be struck.
  */
 
@@ -180,7 +180,7 @@ export const sendKeepsakeBack = (run: Run, shot: Shot): boolean => {
 export const thrownBy = ({ shots }: Run, { id }: Foe) =>
   shots.filter(({ look, by }) => look === "keepsake" && by === id).length
 
-/** The gold of the family, from above. */
+/** The gold of the guild, from above. */
 const FLORIN = { look: "florin", size: 36, damage: 15, gravity: 0.6 } as const
 /** So far from each other there is room for a hero between two. */
 const APART = 176
@@ -222,7 +222,7 @@ export const letFall = (run: Run) => {
 /** Such a part of what it holds is lost with each that misses. */
 const PAYS = 0.006
 
-/** One that has missed is the family's again, for whoever picks it up. */
+/** One that has missed is the guild's again, for whoever picks it up. */
 export const payBack = (run: Run, { x, wasY }: Shot) => {
   const { hoard } = run
   const gold = Math.min(hoard.gold, Math.ceil(hoard.gold * PAYS))

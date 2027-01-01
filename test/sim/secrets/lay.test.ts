@@ -18,7 +18,7 @@ import {
   PANES_EACH,
   type Panes,
 } from "@/src/sim/secrets/window"
-import { FAMILY_STEPS } from "@/src/sim/secrets/family"
+import { RINGERS_STEPS } from "@/src/sim/secrets/ringers"
 import { createFoe } from "@/src/sim/stepFoes"
 import { homeOf } from "@/src/sim/folk/ajar"
 import { hurtHero } from "@/src/sim/hurt"
@@ -350,7 +350,7 @@ describe("a pane of the great window", () => {
     expect(whatsIn(events)).toContain("pane")
   })
 
-  it("is gold when the family has it already", () => {
+  it("is gold when the guild has it already", () => {
     const { run, events } = take({ mothShelf: PANES_EACH })
     expect(countPanes(run.panes)).toBe(PANES_EACH)
     expect(whatsIn(events)).toContain("again")
@@ -365,7 +365,7 @@ describe("a pane of the great window", () => {
   })
 })
 
-describe("the family", () => {
+describe("the guild", () => {
   const fall = (panes: Panes) => {
     const run = newRun({ panes })
     const { hero } = run
@@ -389,13 +389,13 @@ describe("the family", () => {
     play(run, {}, 60)
     expect(run.ending).toBeNull()
     expect(run.hero.health).toBeGreaterThan(1)
-    play(run, {}, FAMILY_STEPS)
+    play(run, {}, RINGERS_STEPS)
     expect(foe.health).toBeLessThan(1000)
   })
 
   it("comes only once", () => {
     const { run } = fall(allBut(null))
-    play(run, {}, FAMILY_STEPS + 60)
+    play(run, {}, RINGERS_STEPS + 60)
     run.hero.safeSteps = 0
     run.hero.health = 1
     hurtHero(run, 50, run.hero.x + 10)

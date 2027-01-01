@@ -1,7 +1,7 @@
 import type { HeroName } from "@/src/sim/heroes"
 import type { Upgrade } from "./upgrade"
 
-/** Those whom a family begins with. All others hatch in the tail of the hen, for gold. */
+/** Those whom a guild begins with. All others hatch in the tail of the hen, for gold. */
 export const FIRST_HEROES = [
   "bellguard",
   "foxglove",

@@ -6,8 +6,8 @@ const NEAR = 4 * CELL
 const FAR = 6 * CELL
 
 /**
- * The window that the family left by, with all the panes that were found so far. It
- * hums when one of the family stands before it.
+ * The window that the guild left by, with all the panes that were found so far. It
+ * hums when one of the guild stands before it.
  */
 export const greatWindow: FurnitureKind = {
   step(piece, run) {

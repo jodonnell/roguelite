@@ -5,7 +5,7 @@ import { starOf } from "@/src/draw/glass/shapes"
 const FAR = 17
 const NEAR = 7.5
 
-/** Stands where there is something that the family hasn't seen yet, and beckons. */
+/** Stands where there is something that the guild hasn't seen yet, and beckons. */
 export const createNewsStar = () => {
   const points = starOf(0, 0, FAR, NEAR, 5)
   const view = new Graphics().poly(points).fill("#ffe27a")

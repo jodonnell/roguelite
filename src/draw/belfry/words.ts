@@ -1,5 +1,5 @@
 import type { Tale } from "@/src/session/belfry"
-import type { Ancestor } from "@/src/sim/legacy"
+import type { Gone } from "@/src/sim/guild"
 import { avengerOf } from "@/src/sim/remembered"
 import { lineOf, wonLine } from "../pages/felledLines"
 import { LEFT_AT_HOME } from "./leftAtHome"
@@ -8,7 +8,7 @@ import { LEFT_AT_HOME } from "./leftAtHome"
  * All that is said at the end. There is little of it, as there is much to look at.
  */
 
-export const firstOf = ({ name }: Ancestor): string => name.split(" ")[0]
+export const firstOf = ({ name }: Gone): string => name.split(" ")[0]
 
 /** So many as a word, below a hundred. */
 const NUMBERS = (
@@ -36,10 +36,10 @@ export const bellWords = ({ isFirst }: Tale) =>
 
 /** Who was lost, by what, what is left of it, and who has seen to that. */
 export const lostWords = (
-  lost: Ancestor,
-  family: readonly Ancestor[],
+  lost: Gone,
+  ringers: readonly Gone[],
 ): Told & Readonly<{ avenged: string | null }> => {
-  const avenger = avengerOf(family, lost)
+  const avenger = avengerOf(ringers, lost)
   return {
     name: lost.name,
     lines: [lineOf(lost.felledBy ?? null, lost.name), LEFT_AT_HOME[lost.quirk]],
@@ -55,10 +55,10 @@ export const othersWords = ({ others }: Tale) =>
 
 export const winnerWords = (
   { winner, isFirst }: Tale,
-  family: readonly Ancestor[],
+  ringers: readonly Gone[],
 ): Told => {
-  const wins = family.filter(({ hasWon }) => hasWon).length
-  const count = family.length
+  const wins = ringers.filter(({ hasWon }) => hasWon).length
+  const count = ringers.length
   const took =
     count === 1
       ? "At the first try. We don't talk about it at supper."

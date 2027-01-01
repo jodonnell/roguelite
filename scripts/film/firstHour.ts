@@ -6,12 +6,12 @@ import { FIRST_CASTLE, FIRST_RINGER } from "@/src/sim/firstCastle"
 import { CELL } from "@/src/sim/grid"
 import type { Input } from "@/src/sim/input"
 import { statsOf } from "@/src/sim/ringers"
-import { createLegacy, endRun, type Legacy } from "@/src/sim/legacy"
+import { createGuild, endRun, type Guild } from "@/src/sim/guild"
 import { seedRandom } from "@/src/sim/random"
 import type { RoomName } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
-import { createOldFamily } from "@/test/sim/family"
+import { createOldGuild } from "@/test/sim/guild"
 import { newRun } from "@/test/sim/play"
 import { gameWith } from "../sheets/hands"
 import { firstMinutesFilms } from "./firstMinutes"
@@ -66,15 +66,15 @@ const firstWin = (): Scene => {
   return scene(run, 560, (at) => ({ attack: at > 20 && at < 70 && strike(at) }))
 }
 
-/** A family that somebody has come back to, with so much gold. */
-const familyWith = (gold: number): Game => {
-  const legacy = {
-    ...createLegacy(5),
-    ...createOldFamily(),
+/** A guild that somebody has come back to, with so much gold. */
+const guildWith = (gold: number): Game => {
+  const guild = {
+    ...createGuild(5),
+    ...createOldGuild(),
     gold,
     levels: { cloudBoots: 1 },
   }
-  const saved = new Map([["legacy", JSON.stringify(legacy)]])
+  const saved = new Map([["guild", JSON.stringify(guild)]])
   return createGame({
     seed: 5,
     storage: {
@@ -86,7 +86,7 @@ const familyWith = (gold: number): Game => {
 const atHen =
   (gold: number, isLeft = false) =>
   (): Scene => {
-    const game = familyWith(gold)
+    const game = guildWith(gold)
     for (let i = 0; i < 400 && game.screen.name !== "upgrades"; i += 1) {
       game.step({ ...NO_BUTTONS, confirm: i % 20 === 0 })
     }
@@ -98,7 +98,7 @@ const atHen =
     }
   }
 
-/** The first fall of a family, in which the hunter came to what lay around. */
+/** The first fall of a guild, in which the hunter came to what lay around. */
 const fallen = (gold: number) => {
   const run = newRun({ gone: 0, ringer: FIRST_RINGER })
   const felledBy: Feller = {
@@ -107,18 +107,18 @@ const fallen = (gold: number) => {
     isChampion: false,
   }
   Object.assign(run, { ending: "fallen", felledBy, gold })
-  const legacy: Legacy = createLegacy(1)
-  endRun(legacy, run)
-  return { run, legacy }
+  const guild: Guild = createGuild(1)
+  endRun(guild, run)
+  return { run, guild }
 }
 const atFall = (gold: number) => (): Scene => {
-  const { run, legacy } = fallen(gold)
+  const { run, guild } = fallen(gold)
   const screen = { name: "summary", run, hasLight: false, opened: [] } as const
-  return { game: gameWith(screen, legacy), steps: 180, paints: 9000, step() {} }
+  return { game: gameWith(screen, guild), steps: 180, paints: 9000, step() {} }
 }
 const atRingers = (gold: number) => (): Scene => {
-  const { legacy } = fallen(gold)
-  const saved = new Map([["legacy", JSON.stringify(legacy)]])
+  const { guild } = fallen(gold)
+  const saved = new Map([["guild", JSON.stringify(guild)]])
   const game = createGame({
     seed: 5,
     storage: {

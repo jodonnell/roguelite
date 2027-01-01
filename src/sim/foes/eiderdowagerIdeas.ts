@@ -4,7 +4,7 @@ import type { Run } from "@/src/sim/state"
 import type { Foe } from "./foe"
 
 /*
- * What the eiderdowager has thought of for a family that has beaten her again and again:
+ * What the eiderdowager has thought of for a guild that has beaten her again and again:
  * see `ideas.ts`. She has it from when she wakes until she falls. What it needs in the
  * hall is a piece of furniture of the same name.
  */

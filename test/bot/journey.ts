@@ -13,7 +13,7 @@ import { COUNTS, openness } from "./judge"
 import {
   type Greed,
   levelOf,
-  playLegacy,
+  playGuild,
   type Setting,
   startWith,
 } from "./measure"
@@ -96,7 +96,7 @@ export const playJourney = (
   knobs?: Setting["knobs"],
 ): Trip[] => {
   const watched: ReturnType<typeof watchLords>[] = []
-  const results = playLegacy(seed, level, most, undefined, false, greed, {
+  const results = playGuild(seed, level, most, undefined, false, greed, {
     knobs,
     watch() {
       const lords = watchLords()

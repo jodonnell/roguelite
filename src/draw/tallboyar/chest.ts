@@ -18,7 +18,7 @@ export const HALF_SIZE = 2
 const BRASS = { deep: "#8a4a24", high: "#fff2b0" }
 const DRAWER_TALL = 116
 
-/** How each family of drawers was painted, by whoever put it there. */
+/** How each guild of drawers was painted, by whoever put it there. */
 const PAINTS = [
   {
     wood: ["#b8683c", "#c27244", "#ac6038"],

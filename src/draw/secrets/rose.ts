@@ -79,8 +79,8 @@ const MARKS = {
   hat: [[[-26, -4, -12, -12, -2, -42, 14, -34, 12, -12, 26, -4], "#d86ad0"]],
 } satisfies Record<string, Mark>
 
-/** One of the family, whose feet are at x, y: a cloak, and a head over it. */
-const relative = (
+/** One of the guild, whose feet are at x, y: a cloak, and a head over it. */
+const ringer = (
   x: number,
   y: number,
   size: number,
@@ -132,11 +132,11 @@ const heart = (isThere: boolean): Glass => {
       outer: 5,
       cut: (x, y) => Math.floor((x + 200) / 58) + (y > 128 ? 9 : 0),
     },
-    ...relative(-118, 92, 0.94, ["#c89aff", "#b484f0"], MARKS.hat),
-    ...relative(-66, 104, 1.3, ["#6cc4e8", "#58b0d8"], MARKS.bun),
-    ...relative(122, 92, 0.84, ["#8fd8b0", "#78c89c"], MARKS.beak),
-    ...relative(68, 104, 1.14, ["#f0a0c8", "#e088b4"], MARKS.beard),
-    ...relative(2, 112, 1.6, ["#8a9cf0", "#7488e0"], MARKS.bell),
+    ...ringer(-118, 92, 0.94, ["#c89aff", "#b484f0"], MARKS.hat),
+    ...ringer(-66, 104, 1.3, ["#6cc4e8", "#58b0d8"], MARKS.bun),
+    ...ringer(122, 92, 0.84, ["#8fd8b0", "#78c89c"], MARKS.beak),
+    ...ringer(68, 104, 1.14, ["#f0a0c8", "#e088b4"], MARKS.beard),
+    ...ringer(2, 112, 1.6, ["#8a9cf0", "#7488e0"], MARKS.bell),
     // The pot, carried by the two in the middle
     {
       points: [-34, 62, 38, 62, 32, 94, 16, 104, -12, 104, -28, 94],

@@ -5,7 +5,7 @@ import { wake } from "./sleep"
 import type { Run } from "./state"
 
 /*
- * A hero whom the family has never sent begins in the Fitting Room. One foe sleeps
+ * A hero whom the guild has never sent begins in the Fitting Room. One foe sleeps
  * there, and wakes once the hero has shown its own way to strike. Nobody falls in there.
  */
 

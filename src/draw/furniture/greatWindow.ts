@@ -9,7 +9,7 @@ const SILL = 112
 /** Its middle, from where the piece stands. */
 export const MIDDLE = -SILL - ROSE
 
-/** The window by which the family left, in the only room that stayed where it was. */
+/** The window by which the guild left, in the only room that stayed where it was. */
 export const greatWindow: FurnitureLook = {
   glasses: roseGlasses,
   create(piece) {

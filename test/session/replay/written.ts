@@ -7,7 +7,7 @@ import { createRecorder } from "@/src/session/replay/recorder"
 import type { Replay } from "@/src/session/replay/replay"
 import { onward } from "@/src/sim/descent"
 import type { Input } from "@/src/sim/input"
-import { createLegacy } from "@/src/sim/legacy"
+import { createGuild } from "@/src/sim/guild"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 
@@ -38,8 +38,8 @@ export const playWritten = (
   const { recorder, all } = record()
   let run = "hero" in begun ? begun : recorder.starts(begun, startRun)
   const screen: Screen = { name: "run", run, isPaused: false, bought: [] }
-  const legacy = createLegacy(1)
-  recorder.sees(screen, legacy)
+  const guild = createGuild(1)
+  recorder.sees(screen, guild)
   let hands = handsOf(run)
   const sums: string[] = []
   for (let i = 0; i < steps; i += 1) {

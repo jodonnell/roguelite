@@ -22,7 +22,7 @@ const STEPS = 420
 /** Each pair of hands does something else. The bot that thinks takes long. */
 const WAYS: readonly HandsName[] = ["random", "mashing", "wandering"]
 
-/** All that a family could send somebody out with, another mixture for each number. */
+/** All that a guild could send somebody out with, another mixture for each number. */
 const optionsFor = (part: number, seed: number) => {
   const hero = heroNames[seed % heroNames.length]
   const ringer = {

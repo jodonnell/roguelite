@@ -1,7 +1,7 @@
 import { type Piece, setState } from "./piece"
 
 /*
- * What a family has put into the small house. In the next castle it stands about in some
+ * What a guild has put into the small house. In the next castle it stands about in some
  * hall, and is as large as it would be if the house were the castle.
  */
 

@@ -1,13 +1,13 @@
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import { stepRun } from "@/src/sim/run"
 import { NO_INPUT } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { readBack, writeDown } from "@/src/sim/writeDown"
-import { loadLegacy, type SaveStorage, saveLegacy } from "./save"
+import { loadGuild, type SaveStorage, saveGuild } from "./save"
 
 /*
  * Keeps the run that somebody is in as it was at the last door, beside the save of the
- * family. Several windows of the game share both: the one in which somebody began last
+ * guild. Several windows of the game share both: the one in which somebody began last
  * has them, and the others hear of it.
  */
 
@@ -15,12 +15,12 @@ const RUN = "run"
 /** Counts how often somebody began. Who has the last number has the save. */
 const TURN = "turn"
 
-/** A run, and what the family had before it: what it has learned since is in the run. */
-type Kept = Readonly<{ legacy: Legacy; run: Run }>
+/** A run, and what the guild had before it: what it has learned since is in the run. */
+type Kept = Readonly<{ guild: Guild; run: Run }>
 
 type Keeper = Readonly<{
-  load: (seed: number) => Readonly<{ legacy: Legacy; run: Run | null }>
-  saveLegacy: (legacy: Legacy) => void
+  load: (seed: number) => Readonly<{ guild: Guild; run: Run | null }>
+  saveGuild: (guild: Guild) => void
   /** Tells whether there was room for it. If not, none is kept. */
   keep: (kept: Kept) => boolean
   /** Takes the run away. */
@@ -53,7 +53,7 @@ export const createKeeper = (storage: SaveStorage, version: string): Keeper => {
       return false
     }
   }
-  const look = () => [get("legacy"), get(RUN)]
+  const look = () => [get("guild"), get(RUN)]
   let seen = look()
   let turn: string | null = null
   let last = ""
@@ -66,10 +66,10 @@ export const createKeeper = (storage: SaveStorage, version: string): Keeper => {
         readBack(text) as Partial<Kept & { version: string }> | null
       const kept = read()
       const tried = read()
-      if (kept?.version !== version || !kept.run || !kept.legacy) return null
+      if (kept?.version !== version || !kept.run || !kept.guild) return null
       // If it can't be played on, it is better to know now.
       if (tried?.run) stepRun(tried.run, NO_INPUT)
-      return { legacy: kept.legacy, run: kept.run }
+      return { guild: kept.guild, run: kept.run }
     } catch {
       return null
     }
@@ -87,15 +87,15 @@ export const createKeeper = (storage: SaveStorage, version: string): Keeper => {
       const kept = readRun()
       if (!kept && get(RUN)) set(RUN, "")
       seen = look()
-      return kept ?? { legacy: loadLegacy(storage, seed), run: null }
+      return kept ?? { guild: loadGuild(storage, seed), run: null }
     },
-    saveLegacy(legacy) {
-      saveLegacy(storage, legacy)
+    saveGuild(guild) {
+      saveGuild(storage, guild)
       seen = look()
     },
-    keep({ legacy, run }) {
+    keep({ guild, run }) {
       try {
-        last = writeDown({ version, legacy, run })
+        last = writeDown({ version, guild, run })
       } catch (error) {
         // Something in it isn't plain data. Nobody should lose the game by that.
         reportError(error)

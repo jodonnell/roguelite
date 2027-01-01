@@ -6,7 +6,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { drawRingers } from "@/src/sim/ringers"
 import { statsOf } from "@/test/sim/grown"
 import { type HeroName, heroes } from "@/src/sim/heroes"
-import { createLegacy } from "@/src/sim/legacy"
+import { createGuild } from "@/src/sim/guild"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import { addFoe, litRun } from "../candles/lit"
@@ -32,10 +32,10 @@ describe("the deeds", () => {
     expect(new Set(names).size).toBe(names.length)
   })
 
-  it("can all be done, in a run or by a family", () => {
+  it("can all be done, in a run or by a guild", () => {
     for (const name of deedNames) {
-      const { inRun, inFamily } = deedOf(name)
-      expect(!!inRun !== !!inFamily).toBe(true)
+      const { inRun, inGuild } = deedOf(name)
+      expect(!!inRun !== !!inGuild).toBe(true)
     }
   })
 
@@ -146,20 +146,20 @@ describe("the follies", () => {
 
 describe("the chronicle", () => {
   it("writes each deed down once, and pays for it once", () => {
-    const legacy = createLegacy(1)
-    expect(chronicle(legacy, ["returnToSender"])).toEqual(["returnToSender"])
-    const { gold } = legacy
+    const guild = createGuild(1)
+    expect(chronicle(guild, ["returnToSender"])).toEqual(["returnToSender"])
+    const { gold } = guild
     expect(gold).toBeGreaterThan(0)
-    expect(chronicle(legacy, ["returnToSender"])).toEqual([])
-    expect(legacy.gold).toBe(gold)
+    expect(chronicle(guild, ["returnToSender"])).toEqual([])
+    expect(guild.gold).toBe(gold)
   })
 
-  it("sees what takes a whole family", () => {
-    const legacy = createLegacy(1)
-    expect(chronicle(legacy)).toEqual([])
+  it("sees what takes a whole guild", () => {
+    const guild = createGuild(1)
+    expect(chronicle(guild)).toEqual([])
     const day = { day: "2031-04-09", steps: 1, rooms: 1, of: 1, tries: 1 }
-    legacy.days.push({ ...day, hasWon: true })
-    expect(chronicle(legacy)).toEqual(["todaysCastle"])
+    guild.days.push({ ...day, hasWon: true })
+    expect(chronicle(guild)).toEqual(["todaysCastle"])
   })
 
   it("names children after deeds, and makes ringers a little better", () => {

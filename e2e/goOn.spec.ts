@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
 import { errorsOf } from "./errors"
 import { hurry } from "./hurry"
-import { bringOldFamily } from "./oldFamily"
+import { bringOldGuild } from "./oldGuild"
 import { pressUntil } from "./press"
 
 declare const game: Game
@@ -42,7 +42,7 @@ test("a run goes on from the last door after the page was closed", async ({
   test.setTimeout(75_000)
   const errors = errorsOf(page)
   await hurry(page)
-  await bringOldFamily(page, 5)
+  await bringOldGuild(page, 5)
   await open(page)
   await pressUntil(page, "run")
   const before = await runNow(page)

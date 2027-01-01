@@ -76,7 +76,7 @@ describe("the almanac", () => {
   })
 })
 
-describe("the castles of a young family", () => {
+describe("the castles of a young guild", () => {
   it("have fewer foes in them than later ones", () => {
     const allIn = (gone: number) =>
       runsOf(gone).reduce(

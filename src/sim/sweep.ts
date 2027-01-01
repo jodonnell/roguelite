@@ -1,7 +1,7 @@
 import type { Run } from "./state"
 
 /*
- * When the first of the family falls, the castle sends somebody to tidy up. Whoever
+ * When the first of the guild falls, the castle sends somebody to tidy up. Whoever
  * fell is well, or how else would it tell of it at home?
  */
 

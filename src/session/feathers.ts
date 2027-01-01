@@ -1,5 +1,5 @@
 import type { HeroName } from "@/src/sim/heroes"
-import { isGrown, type Legacy } from "@/src/sim/legacy"
+import { isGrown, type Guild } from "@/src/sim/guild"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import {
   type EggName,
@@ -36,7 +36,7 @@ const CHICK_DOWN = 456
 /** How high over a chick its feather is. One that hatches it is on the egg. */
 const CHICK_FAR = 156
 /**
- * From the left to the right: those whom a family begins with are in the middle, and
+ * From the left to the right: those whom a guild begins with are in the middle, and
  * the farther out one is, the dearer.
  */
 const BROOD: readonly HeroName[] = [
@@ -56,13 +56,13 @@ export const placeOfChick = (hero: HeroName): Place => ({
 
 /** The heroes whose chicks have hatched: those bought, and the first ones once seen. */
 export const chicksOf = ({
-  family,
+  ringers,
   levels,
-}: Pick<Legacy, "family" | "levels">): HeroName[] =>
+}: Pick<Guild, "ringers" | "levels">): HeroName[] =>
   BROOD.filter((hero) =>
     !isFirst(hero)
       ? isAtHome(levels, hero)
-      : family.some((ancestor) => ancestor.hero === hero),
+      : ringers.some((oneGone) => oneGone.hero === hero),
   )
 
 /** Where the eye of a feather is, and which way it points. */
@@ -85,11 +85,11 @@ export const placeOfFeather = (name: UpgradeName): Feather => {
 
 const names = Object.keys(upgrades) as UpgradeName[]
 
-/** All feathers that the hen has grown for this family, and where. */
-export const feathersOf = (legacy: Legacy): ReadonlyMap<UpgradeName, Feather> =>
+/** All feathers that the hen has grown for this guild, and where. */
+export const feathersOf = (guild: Guild): ReadonlyMap<UpgradeName, Feather> =>
   new Map(
     names
-      .filter((name) => isGrown(legacy, name))
+      .filter((name) => isGrown(guild, name))
       .map((name) => [name, placeOfFeather(name)] as const),
   )
 
@@ -126,25 +126,25 @@ type Chosen = UpgradeName | "go"
  * the castle, and from there it goes back to where one was.
  */
 export const nextFeather = (
-  legacy: Legacy,
+  guild: Guild,
   from: Chosen,
   right: number,
   down: number,
   last: UpgradeName | null,
 ): Chosen => {
-  const places = feathersOf(legacy)
+  const places = feathersOf(guild)
   if (from === "go") {
     if (right > 0 || down > 0) return "go"
     if (last && places.has(last)) return last
-    return firstFeather(legacy)
+    return firstFeather(guild)
   }
   const next = nextPlace(places, from, right, down)
   return next === from && (right > 0 || down > 0) ? "go" : next
 }
 
 /** The one in the middle, from where all others are near. */
-const firstFeather = (legacy: Legacy): Chosen => {
-  const all = [...feathersOf(legacy)].map(([name, { x, y }]) => ({
+const firstFeather = (guild: Guild): Chosen => {
+  const all = [...feathersOf(guild)].map(([name, { x, y }]) => ({
     name,
     far: Math.hypot(x - TAIL.x, y - (TAIL.y - FAR[0])),
   }))

@@ -3,7 +3,7 @@ import { createPart } from "@/src/draw/glass/part"
 import { INK } from "@/src/draw/look"
 import { createSpring } from "@/src/draw/spring"
 import { createGlaringPicture, SHADE } from "@/src/draw/upgrades/picture"
-import { costOf, isOpen, type Legacy } from "@/src/sim/legacy"
+import { costOf, isOpen, type Guild } from "@/src/sim/guild"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { branchOf, heroOf } from "@/src/sim/upgrades/tree"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
@@ -46,7 +46,7 @@ const STAR = starOf(0, 0, 16, 7, 5)
 
 /** One feather: its vane, its eye with the picture, its levels and its price. */
 export const createFeather = (
-  legacy: Legacy,
+  guild: Guild,
   name: UpgradeName,
   { x, y, angle }: Place,
 ) => {
@@ -83,11 +83,11 @@ export const createFeather = (
   const kicked = createSpring(1, { stiffness: 0.2, damping: 0.74 })
   /** Seconds until it springs out of the hen. */
   let waits = 0
-  let isDark = !isOpen(legacy, name)
+  let isDark = !isOpen(guild, name)
   let opensIn = OPENS_AFTER
   let drawn = ""
   /** From 0 to 1, as it is lit. */
-  let lit = (legacy.levels[name] ?? 0) > 0 ? 1 : 0
+  let lit = (guild.levels[name] ?? 0) > 0 ? 1 : 0
   let glares = 0
   /** From 0 to 1, as its eye opens. */
   let open = 1
@@ -167,7 +167,7 @@ export const createFeather = (
      * Tells what happens to it just now. Its eye closes if there isn't room for all
      * of it in the window, as half a picture and half a price say nothing.
      */
-    draw(now: Legacy, seconds: number, steps: number, hasRoom: boolean) {
+    draw(now: Guild, seconds: number, steps: number, hasRoom: boolean) {
       let what: "grows" | "opens" | null = null
       const isWaiting = waits > 0
       waits -= seconds

@@ -1,10 +1,10 @@
 import type { HeroName } from "@/src/sim/heroes"
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import { lordsOf, parts } from "@/src/sim/parts"
 import type { Run } from "@/src/sim/state"
 
 /*
- * What the front hall shows of a family. Everybody leaves the everyday hat on a hook and
+ * What the front hall shows of a guild. Everybody leaves the everyday hat on a hook and
  * goes in with the good one. Whoever comes home takes it off again.
  */
 
@@ -17,15 +17,15 @@ type AtHome = Readonly<{
   gold: number
 }>
 
-/** The jar is full at so much. It fills fast at first, as little is much to a young family. */
+/** The jar is full at so much. It fills fast at first, as little is much to a young guild. */
 const FULL = 20_000
 
 export const atHomeOf = (
-  { family, beaten, gold }: Pick<Legacy, "family" | "beaten" | "gold">,
+  { ringers, beaten, gold }: Pick<Guild, "ringers" | "beaten" | "gold">,
   { ringer }: Pick<Run, "ringer">,
 ): AtHome => ({
   hats: [
-    ...family
+    ...ringers
       .filter(({ hasWon, cameHome }) => !hasWon && !cameHome)
       .map(({ hero }) => hero),
     ringer.hero,

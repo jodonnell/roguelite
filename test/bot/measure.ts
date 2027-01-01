@@ -14,16 +14,16 @@ import { drawRingers, type Ringer, statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import {
-  type Ancestor,
+  type Gone,
   buy,
   costOf,
-  createLegacy,
+  createGuild,
   endRun,
   leftOf,
-  type Legacy,
+  type Guild,
   startColorOf,
   isHome,
-} from "@/src/sim/legacy"
+} from "@/src/sim/guild"
 import { draw, seedRandom } from "@/src/sim/random"
 import type { QuirkName } from "@/src/sim/quirks"
 import { knownPrints, outfitOf } from "@/src/sim/gear/wardrobe"
@@ -217,14 +217,14 @@ type Result = Readonly<{
   upgrades: number
   /** What it wore at the end, by name and tier. */
   worn: readonly string[]
-  /** What the hunter had of the family before this run, and after it. */
+  /** What the hunter had of the guild before this run, and after it. */
   hoard: Readonly<{ before: number; after: number; cunning: number }>
   /** The blueprints that it had on it in the end, and whether it got home with them. */
   prints: number
   isSafe: boolean
   /** What the workshop has made before this run. */
   made: number
-  /** How much gold its family had spent before this run. */
+  /** How much gold its guild had spent before this run. */
   spent?: number
 }>
 
@@ -298,7 +298,7 @@ export type Setting = Readonly<{
   levels: Levels
   level: LevelName
   candles?: readonly CandleName[]
-  /** What it sets out in, and the blueprints that the family has. */
+  /** What it sets out in, and the blueprints that the guild has. */
   worn?: Worn
   prints?: KnownPrints
   /** And its weapon, if not its own. */
@@ -306,7 +306,7 @@ export type Setting = Readonly<{
   /** How many ringers went before, and what the last has left. Without it, all is open. */
   gone?: number
   left?: Left
-  /** The family has never sent this hero before. */
+  /** The guild has never sent this hero before. */
   isNew?: boolean
   color?: number
   /** Only the part of the castle that ends with this boss, if it is said. */
@@ -316,12 +316,12 @@ export type Setting = Readonly<{
   last?: number
   /** What the boss has thought of. */
   idea?: IdeaName
-  /** How much gold the family lacks for what it wants next, and when it goes home. */
+  /** How much gold the guild lacks for what it wants next, and when it goes home. */
   lacks?: number
   greed?: Greed
   /** It looks into all rooms before it goes to the lord, and never goes home. */
   looksAround?: boolean
-  /** The farthest part that the family has come to. */
+  /** The farthest part that the guild has come to. */
   deepest?: number
   /**
    * It is over as soon as it is in the hall of the first lord, or once that lord is
@@ -336,10 +336,10 @@ export type Setting = Readonly<{
   hasLures?: boolean
   /** Who felled the last ringer, and what it has of that one. */
   luck?: Luck
-  /** What the hunter has of the gold of the family. */
+  /** What the hunter has of the gold of the guild. */
   hoard?: Hoard
   remembered?: Remembered
-  /** What the folk know of the family. Without it, none of them is there. */
+  /** What the folk know of the guild. Without it, none of them is there. */
   known?: Known
   /** What is to be tried out with this level. */
   knobs?: Partial<Level>
@@ -657,8 +657,8 @@ export const playRun = (setting: Setting) => {
   return { run, result, first }
 }
 
-/** To see what the lucky one gives a family, it can be left at home: `NO_LUCKY=1`. */
-const luckNow = ({ luck }: Legacy): Luck | undefined =>
+/** To see what the lucky one gives a guild, it can be left at home: `NO_LUCKY=1`. */
+const luckNow = ({ luck }: Guild): Luck | undefined =>
   process.env.NO_LUCKY ? undefined : luck
 
 /** Longer than anybody takes to clear a room. */
@@ -882,15 +882,15 @@ const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0)
 const namesOf = (all: typeof upgrades) => Object.keys(all) as UpgradeName[]
 
 /** Buys as somebody does who takes what can be had, and likes some more. */
-export const shop = (legacy: Legacy, takesEggs = true) => {
+export const shop = (guild: Guild, takesEggs = true) => {
   for (;;) {
     const names = namesOf(upgrades).filter((name) => {
       if (!takesEggs && name.endsWith("Comes")) return false
-      const cost = costOf(legacy, name)
-      return cost !== null && cost <= legacy.gold
+      const cost = costOf(guild, name)
+      return cost !== null && cost <= guild.gold
     })
     if (names.length === 0) return
-    buy(legacy, names[draw(legacy, names.length)])
+    buy(guild, names[draw(guild, names.length)])
   }
 }
 
@@ -899,7 +899,7 @@ const GONE_FOR_ALL = Math.max(
   ...namesOf(upgrades).map((name) => sinceOf("upgrade", name)),
 )
 const HERO_NAMES = Object.keys(heroes) as HeroName[]
-const ANCESTOR: Ancestor = {
+const ONE_GONE: Gone = {
   name: "Bot",
   hero: "bellguard",
   quirk: "storyteller",
@@ -908,72 +908,72 @@ const ANCESTOR: Ancestor = {
   hasWon: false,
 }
 
-/** The upgrades that somebody has whose family has spent this much gold. */
+/** The upgrades that somebody has whose guild has spent this much gold. */
 export const outfitFor = (gold: number, seed: number): Levels => {
-  const legacy = createLegacy(seed)
+  const guild = createGuild(seed)
   // Nobody buys anything before the first ringer has fallen.
   // One of each kind is among them, so that every branch is there.
-  legacy.family = Array.from({ length: GONE_FOR_ALL }, (_, i) => ({
-    ...ANCESTOR,
+  guild.ringers = Array.from({ length: GONE_FOR_ALL }, (_, i) => ({
+    ...ONE_GONE,
     hero: HERO_NAMES[i % HERO_NAMES.length],
   }))
-  legacy.deepest = 1
-  legacy.gold = gold
+  guild.deepest = 1
+  guild.gold = gold
   // Another hero makes this one no stronger.
-  shop(legacy, false)
-  return legacy.levels
+  shop(guild, false)
+  return guild.levels
 }
 
-/** What the family lacks for the cheapest thing that it could buy. */
-const lackOf = (legacy: Legacy) => {
-  const costs = namesOf(upgrades).map((name) => costOf(legacy, name))
+/** What the guild lacks for the cheapest thing that it could buy. */
+const lackOf = (guild: Guild) => {
+  const costs = namesOf(upgrades).map((name) => costOf(guild, name))
   const least = Math.min(...costs.map((cost) => cost ?? Infinity))
-  return Math.max(0, least - legacy.gold)
+  return Math.max(0, least - guild.gold)
 }
 
 /**
- * Ringer after ringer, with as many candles as the family may light, until it has won
+ * Ringer after ringer, with as many candles as the guild may light, until it has won
  * with all ten. Tells how many burnt for each ringer, and how that went.
  */
 export const playCandles = (seed: number, level: LevelName, most: number) => {
-  const legacy = createLegacy(seed)
+  const guild = createGuild(seed)
   const memory = createMemory()
   const ringers: { lit: number; upgrades: number; result: Result }[] = []
-  while (ringers.length < most && legacy.brightest < candleNames.length) {
-    const [ringer] = drawRingers(legacy, undefined, legacy.deeds)
-    visitWardrobe(legacy)
-    shop(legacy)
-    const candles = candleNames.slice(0, mostLit(legacy))
-    const random = draw(legacy, 2 ** 32)
+  while (ringers.length < most && guild.brightest < candleNames.length) {
+    const [ringer] = drawRingers(guild, undefined, guild.deeds)
+    visitWardrobe(guild)
+    shop(guild)
+    const candles = candleNames.slice(0, mostLit(guild))
+    const random = draw(guild, 2 ** 32)
     const { run, result } = playRun({
       random,
       ringer,
-      levels: legacy.levels,
+      levels: guild.levels,
       level,
       candles,
-      worn: outfitOf(legacy.gear),
-      prints: knownPrints(legacy.gear),
-      lacks: lackOf(legacy),
-      deepest: legacy.deepest,
+      worn: outfitOf(guild.gear),
+      prints: knownPrints(guild.gear),
+      lacks: lackOf(guild),
+      deepest: guild.deepest,
       memory,
     })
-    endRun(legacy, run)
-    chronicle(legacy, run.deeds.done)
+    endRun(guild, run)
+    chronicle(guild, run.deeds.done)
     ringers.push({ lit: candles.length, upgrades: result.upgrades, result })
   }
   return ringers
 }
 
 /** Whoever is the first of its kind begins in the Fitting Room, as in the game. */
-const isNewTo = ({ family }: Legacy, { hero }: Ringer) =>
-  family.length > 0 && family.every((one) => one.hero !== hero)
+const isNewTo = ({ ringers }: Guild, { hero }: Ringer) =>
+  ringers.length > 0 && ringers.every((one) => one.hero !== hero)
 
 /**
  * Ringer after ringer, for as long as there is something to buy, or until this many are
  * gone. Tells what each brought home, how long that took, and what could be bought.
  */
 export const playHen = (seed: number, level: LevelName, most: number) => {
-  const legacy = createLegacy(seed)
+  const guild = createGuild(seed)
   const memory = createMemory()
   const ringers: {
     gold: number
@@ -985,39 +985,39 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
     /** What the cheapest thing costs that is left to buy. */
     next: number
   }[] = []
-  const levelsOf = () => sum(Object.values(legacy.levels))
+  const levelsOf = () => sum(Object.values(guild.levels))
   while (ringers.length < most) {
-    const gone = legacy.family.length
+    const gone = guild.ringers.length
     const ringer =
-      gone > 0 ? drawRingers(legacy, undefined, legacy.deeds)[0] : FIRST_RINGER
-    visitWardrobe(legacy)
+      gone > 0 ? drawRingers(guild, undefined, guild.deeds)[0] : FIRST_RINGER
+    visitWardrobe(guild)
     const had = levelsOf()
-    shop(legacy)
+    shop(guild)
     const levels = levelsOf()
-    const candles = candleNames.slice(0, mostLit(legacy))
+    const candles = candleNames.slice(0, mostLit(guild))
     const { run, result } = playRun({
-      random: draw(legacy, 2 ** 32),
+      random: draw(guild, 2 ** 32),
       ringer,
-      levels: legacy.levels,
+      levels: guild.levels,
       level,
       candles,
-      worn: outfitOf(legacy.gear),
-      prints: knownPrints(legacy.gear),
+      worn: outfitOf(guild.gear),
+      prints: knownPrints(guild.gear),
       gone,
-      isNew: isNewTo(legacy, ringer),
-      left: leftOf(legacy),
-      hoard: legacy.hoard,
-      remembered: legacy.remembered,
-      luck: luckNow(legacy),
-      lacks: lackOf(legacy),
-      deepest: legacy.deepest,
+      isNew: isNewTo(guild, ringer),
+      left: leftOf(guild),
+      hoard: guild.hoard,
+      remembered: guild.remembered,
+      luck: luckNow(guild),
+      lacks: lackOf(guild),
+      deepest: guild.deepest,
       memory,
     })
-    endRun(legacy, run)
-    chronicle(legacy, run.deeds.done)
-    const costs = namesOf(upgrades).map((name) => costOf(legacy, name))
+    endRun(guild, run)
+    chronicle(guild, run.deeds.done)
+    const costs = namesOf(upgrades).map((name) => costOf(guild, name))
     ringers.push({
-      gold: legacy.family[legacy.family.length - 1].gold,
+      gold: guild.ringers[guild.ringers.length - 1].gold,
       steps: result.steps,
       hasWon: run.ending === "won",
       lit: candles.length,
@@ -1030,7 +1030,7 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
 }
 
 /** Ringer after ringer, until the last boss is beaten or this many have fallen. */
-export const playLegacy = (
+export const playGuild = (
   seed: number,
   level: LevelName,
   most: number,
@@ -1043,43 +1043,43 @@ export const playLegacy = (
     watch?: () => Setting["watch"]
   }> = {},
 ) => {
-  const legacy = createLegacy(seed)
+  const guild = createGuild(seed)
   const memory = createMemory()
   const results: Result[] = []
   let earned = 0
-  while (results.length < most && legacy.wins === 0) {
-    const gone = legacy.family.length
-    const ringer = gone > 0 ? drawRingers(legacy)[0] : FIRST_RINGER
+  while (results.length < most && guild.wins === 0) {
+    const gone = guild.ringers.length
+    const ringer = gone > 0 ? drawRingers(guild)[0] : FIRST_RINGER
     // The wardrobe comes first, as what is made there helps more than a feather.
-    const made = isPlain ? 0 : visitWardrobe(legacy)
-    shop(legacy)
-    const spent = earned - legacy.gold
-    const random = draw(legacy, 2 ** 32)
+    const made = isPlain ? 0 : visitWardrobe(guild)
+    shop(guild)
+    const spent = earned - guild.gold
+    const random = draw(guild, 2 ** 32)
     const { run, result } = playRun({
       random,
       ringer,
-      levels: legacy.levels,
+      levels: guild.levels,
       level,
-      worn: outfitOf(legacy.gear),
-      prints: knownPrints(legacy.gear),
+      worn: outfitOf(guild.gear),
+      prints: knownPrints(guild.gear),
       gone,
-      isNew: isNewTo(legacy, ringer),
-      left: leftOf(legacy),
-      known: gone > 0 ? legacy.folk : undefined,
-      hoard: legacy.hoard,
-      remembered: legacy.remembered,
-      luck: luckNow(legacy),
+      isNew: isNewTo(guild, ringer),
+      left: leftOf(guild),
+      known: gone > 0 ? guild.folk : undefined,
+      hoard: guild.hoard,
+      remembered: guild.remembered,
+      luck: luckNow(guild),
       boss,
-      color: startColorOf(legacy),
-      lacks: lackOf(legacy),
-      deepest: legacy.deepest,
+      color: startColorOf(guild),
+      lacks: lackOf(guild),
+      deepest: guild.deepest,
       memory,
       greed,
       knobs: more.knobs,
       watch: more.watch?.(),
     })
-    endRun(legacy, run)
-    const { gold: brought } = legacy.family[legacy.family.length - 1]
+    endRun(guild, run)
+    const { gold: brought } = guild.ringers[guild.ringers.length - 1]
     earned += brought
     results.push({ ...result, made, brought, spent })
   }
@@ -1122,33 +1122,33 @@ const onTheWay = (result: Result): OnTheWay => {
 }
 
 /**
- * The first ringers of a family, and how each fares on its way to the first lord: as it
+ * The first ringers of a guild, and how each fares on its way to the first lord: as it
  * lives, if it never went home before it is there, and if it ran past all that it can.
  */
 export const playWay = (seed: number, level: LevelName, most: number) => {
-  const legacy = createLegacy(seed)
+  const guild = createGuild(seed)
   const memory = createMemory()
   const ringers = []
   while (ringers.length < most) {
-    const gone = legacy.family.length
-    const ringer = gone > 0 ? drawRingers(legacy)[0] : FIRST_RINGER
-    shop(legacy)
+    const gone = guild.ringers.length
+    const ringer = gone > 0 ? drawRingers(guild)[0] : FIRST_RINGER
+    shop(guild)
     const setting: Setting = {
-      random: draw(legacy, 2 ** 32),
+      random: draw(guild, 2 ** 32),
       ringer,
-      levels: { ...legacy.levels },
+      levels: { ...guild.levels },
       level,
       gone,
-      isNew: isNewTo(legacy, ringer),
-      left: leftOf(legacy),
-      luck: luckNow(legacy),
-      known: gone > 0 ? legacy.folk : undefined,
-      color: startColorOf(legacy),
-      lacks: lackOf(legacy),
-      deepest: legacy.deepest,
+      isNew: isNewTo(guild, ringer),
+      left: leftOf(guild),
+      luck: luckNow(guild),
+      known: gone > 0 ? guild.folk : undefined,
+      color: startColorOf(guild),
+      lacks: lackOf(guild),
+      deepest: guild.deepest,
       memory,
-      hoard: legacy.hoard,
-      remembered: legacy.remembered,
+      hoard: guild.hoard,
+      remembered: guild.remembered,
       until: "beaten",
     }
     const runs = playRun({
@@ -1162,12 +1162,12 @@ export const playWay = (seed: number, level: LevelName, most: number) => {
     const goesOn = isEarly
       ? playRun({ ...setting, lacks: Infinity, until: "hall" }).result
       : result
-    endRun(legacy, run)
+    endRun(guild, run)
     ringers.push({
       hero: ringer.hero,
       upgrades: result.upgrades,
       gold: result.gold,
-      brought: legacy.family.at(-1)?.gold ?? 0,
+      brought: guild.ringers.at(-1)?.gold ?? 0,
       hasBeaten: result.legs[0].hasBeaten,
       hunted: result.legs[0].hunter?.came.length ?? 0,
       lives: onTheWay(result),

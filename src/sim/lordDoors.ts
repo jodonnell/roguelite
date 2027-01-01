@@ -29,7 +29,7 @@ export type LordDoor = Door & {
   readonly isSmall: boolean
   /** How many rows it is high. */
   readonly rows: number
-  /** One of the family has been through one like it. */
+  /** One of the guild has been through one like it. */
   readonly isKnown: boolean
   state: "shut" | "opening" | "open"
   /** For how many steps it has been so. */

@@ -44,8 +44,8 @@ export type Secrets = {
   laid: Laid[]
   /** The secret whose key flies along with the hero, by its place in the list. */
   key: number | null
-  /** For how many steps the family has been here, if it came. */
-  family: number | null
+  /** For how many steps the guild has been here, if it came. */
+  ringers: number | null
 }
 
 /** What a kind of secret gets to lay itself out with. */
@@ -68,7 +68,7 @@ export type SecretKind = Readonly<{
   lay: (site: Site) => Laid | null
 }>
 
-export const NO_SECRETS: Secrets = { laid: [], key: null, family: null }
+export const NO_SECRETS: Secrets = { laid: [], key: null, ringers: null }
 
 type Spot = Readonly<{ x: number; y: number }>
 

@@ -16,7 +16,7 @@ import { createRope } from "./rope"
 import { fellowsLine } from "./lines"
 
 /*
- * The family in the castle, where that is tried out: who sits there, who rides on the
+ * The guild in the castle, where that is tried out: who sits there, who rides on the
  * hero, who comes down the rope, what they say, and a row of faces that tells who of them
  * is where. In the plain game none of it is ever seen.
  */

@@ -316,7 +316,7 @@ export const oldCarp: FurnitureLook = {
         whiskers.forEach((one, i) => {
           one.rotation = Math.sin(time / 24 + i) * 0.16 - 0.1
         })
-        // It has its own pair no more once it trusts the family.
+        // It has its own pair no more once it trusts the guild.
         spectacles.visible = !hidden.lore?.hasPaid
         // They slide down while it counts.
         spectacles.y =

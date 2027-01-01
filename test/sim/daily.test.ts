@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { candleNames } from "@/src/sim/candles"
 import { dailyOf, endDaily } from "@/src/sim/daily"
-import { createLegacy } from "@/src/sim/legacy"
+import { createGuild } from "@/src/sim/guild"
 import { parts } from "@/src/sim/parts"
 import { newRun } from "./play"
 
@@ -25,40 +25,40 @@ describe("the castle of the day", () => {
     expect([...seen].sort()).toEqual(parts.map((_, part) => part))
   })
 
-  it("keeps the best of a day, and pays the family once, if one comes home", () => {
-    const legacy = createLegacy(1)
+  it("keeps the best of a day, and pays the guild once, if one comes home", () => {
+    const guild = createGuild(1)
     const visit = (ending: "won" | "fallen" | "home", step: number) => {
       const run = Object.assign(newRun(), { ending, step, gold: 50 })
-      endDaily(legacy, "today", run)
+      endDaily(guild, "today", run)
     }
     visit("fallen", 100)
-    expect(legacy.gold).toBe(0)
+    expect(guild.gold).toBe(0)
     visit("home", 100)
-    expect(legacy.gold).toBe(50)
+    expect(guild.gold).toBe(50)
     visit("won", 900)
     visit("won", 700)
     visit("won", 800)
     visit("fallen", 10)
-    expect(legacy.gold).toBe(50)
-    expect(legacy.days).toHaveLength(1)
-    expect(legacy.days[0]).toMatchObject({ hasWon: true, steps: 700, tries: 6 })
-    expect(legacy.family).toEqual([])
-    expect(legacy.bosses).toBe(0)
+    expect(guild.gold).toBe(50)
+    expect(guild.days).toHaveLength(1)
+    expect(guild.days[0]).toMatchObject({ hasWon: true, steps: 700, tries: 6 })
+    expect(guild.ringers).toEqual([])
+    expect(guild.bosses).toBe(0)
   })
 
-  it("brings home the panes that the family didn't have yet", () => {
-    const legacy = createLegacy(1)
-    legacy.panes = { thinWall: 2, inTurn: 1 }
+  it("brings home the panes that the guild didn't have yet", () => {
+    const guild = createGuild(1)
+    guild.panes = { thinWall: 2, inTurn: 1 }
     const panes = { thinWall: 1, inTurn: 1, strayKey: 1 }
-    endDaily(legacy, "today", Object.assign(newRun(), { panes }))
-    expect(legacy.panes).toEqual({ thinWall: 2, inTurn: 1, strayKey: 1 })
+    endDaily(guild, "today", Object.assign(newRun(), { panes }))
+    expect(guild.panes).toEqual({ thinWall: 2, inTurn: 1, strayKey: 1 })
   })
 
   it("brings home the lines of the soup, and loses none that were there", () => {
-    const legacy = createLegacy(1)
-    legacy.recipe = ["shyPot"]
+    const guild = createGuild(1)
+    guild.recipe = ["shyPot"]
     const run = Object.assign(newRun(), { recipe: ["hatTree"] })
-    endDaily(legacy, "today", run)
-    expect([...legacy.recipe].sort()).toEqual(["hatTree", "shyPot"])
+    endDaily(guild, "today", run)
+    expect([...guild.recipe].sort()).toEqual(["hatTree", "shyPot"])
   })
 })

@@ -1,8 +1,8 @@
 import type { RoomTemplate } from "./template"
 
 /**
- * Where every ringer of every family comes in: by the great front door, which is behind it.
- * Nobody is there, and there is one way on. What the family has been through is seen on
+ * Where every ringer of every guild comes in: by the great front door, which is behind it.
+ * Nobody is there, and there is one way on. What the guild has been through is seen on
  * its walls: see `src/draw/entrance/`.
  */
 export const frontHall: RoomTemplate = {

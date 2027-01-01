@@ -8,7 +8,7 @@ import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "../play"
 
-/** Castles as a young family meets them, in the first part. */
+/** Castles as a young guild meets them, in the first part. */
 const RUNS = [0, 1, 2, 5].flatMap((gone) =>
   Array.from({ length: 15 }, (_, seed) => newRun({ gone, seed })),
 )

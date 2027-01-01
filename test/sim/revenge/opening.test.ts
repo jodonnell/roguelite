@@ -3,7 +3,7 @@ import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
 import { hurtHero } from "@/src/sim/hurt"
 import type { IdeaName } from "@/src/sim/ideas"
-import { createLegacy, endRun } from "@/src/sim/legacy"
+import { createGuild, endRun } from "@/src/sim/guild"
 import { type LordName, lordNames, lords } from "@/src/sim/lords"
 import { seatOf } from "@/src/sim/revenge/memory"
 import { attacksKnown, knownAs, openingFor } from "@/src/sim/revenge/attacks"
@@ -234,15 +234,15 @@ describe("the ringer that meets it again", () => {
   })
 })
 
-it("is as it was for a whole family: fall, page, and the next one comes in", () => {
-  const legacy = createLegacy(1)
+it("is as it was for a whole guild: fall, page, and the next one comes in", () => {
+  const guild = createGuild(1)
   const run = atBoss("dryingLoft")
   const foe = lordIn(run, "eiderdowager")
   Object.assign(foe, { attack: "tuck", mood: "strike" })
   Object.assign(run.hero, { health: 1, safeSteps: 0 })
   hurtHero(run, 50, foe.x, { foe })
-  endRun(legacy, run)
+  endRun(guild, run)
   const next = atBoss("dryingLoft")
-  next.remembered = legacy.remembered
+  next.remembered = guild.remembered
   expect(begun(next, 1)[0].attack).toBe("tuck")
 })

@@ -1,12 +1,12 @@
-import { createLegacy, type Legacy } from "@/src/sim/legacy"
+import { createGuild, type Guild } from "@/src/sim/guild"
 
 /**
- * A family that has sent enough ringers to have met everything there is. All of them
+ * A guild that has sent enough ringers to have met everything there is. All of them
  * were of the kind that the first one is, too.
  */
-export const createOldFamily = (seed = 1): Legacy => ({
-  ...createLegacy(seed),
-  family: Array.from({ length: 12 }, () => ({
+export const createOldGuild = (seed = 1): Guild => ({
+  ...createGuild(seed),
+  ringers: Array.from({ length: 12 }, () => ({
     name: "Somebody Else",
     hero: "bellguard",
     quirk: "storyteller",

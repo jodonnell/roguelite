@@ -1,6 +1,6 @@
 import { statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
-import { type Ancestor, createLegacy, type Legacy } from "@/src/sim/legacy"
+import { type Gone, createGuild, type Guild } from "@/src/sim/guild"
 import { seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Input } from "@/src/sim/input"
@@ -22,7 +22,7 @@ const KINDS: readonly HeroName[] = [
   "beekeeper",
 ]
 
-const ancestor = (i: number): Ancestor => ({
+const oneGone = (i: number): Gone => ({
   ...FIRST_RINGER,
   hero: KINDS[(i * 5) % KINDS.length],
   gold: 60,
@@ -31,10 +31,10 @@ const ancestor = (i: number): Ancestor => ({
   lords: 1,
 })
 
-type Family = Readonly<{
+type Entry = Readonly<{
   gone: number
   hero?: HeroName
-  more?: Partial<Legacy>
+  more?: Partial<Guild>
   press?: (at: number) => Partial<Input>
   steps?: number
 }>
@@ -46,12 +46,12 @@ const comeIn =
     more,
     press = () => ({}),
     steps = 150,
-  }: Family) =>
+  }: Entry) =>
   (): Scene => {
     const ringer = { ...FIRST_RINGER, hero }
-    const legacy = {
-      ...createLegacy(3),
-      family: Array.from({ length: gone }, (_, i) => ancestor(i)),
+    const guild = {
+      ...createGuild(3),
+      ringers: Array.from({ length: gone }, (_, i) => oneGone(i)),
       ...more,
     }
     const run = startRun({
@@ -62,11 +62,11 @@ const comeIn =
       gone,
       isNew: gone === 0,
       ...(gone > 0 && { left: { hasWon: false } }),
-      beaten: legacy.beaten,
+      beaten: guild.beaten,
     })
     const game = gameWith({ name: "run", run, isPaused: false, bought: [] })
     return {
-      game: { ...game, legacy },
+      game: { ...game, guild },
       steps,
       isFirst: true,
       paints: 9000,

@@ -13,11 +13,11 @@ const mightWith = (stats: ReturnType<typeof statsOf>) => {
 describe("how hard finds hit", () => {
   const grown = mightWith(grownStatsOf(FIRST_RINGER))
 
-  it("is all of it for a family that has bought nothing yet", () => {
+  it("is all of it for a guild that has bought nothing yet", () => {
     expect(mightWith(statsOf(FIRST_RINGER, {}))).toBeCloseTo(grown)
   })
 
-  it("grows with a family that is stronger than its heroes are", () => {
+  it("grows with a guild that is stronger than its heroes are", () => {
     const strong = grownStatsOf(FIRST_RINGER)
     strong.damage *= 2
     expect(mightWith(strong)).toBeCloseTo(2 * grown)

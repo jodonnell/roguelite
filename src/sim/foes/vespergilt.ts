@@ -153,7 +153,7 @@ const BAITS_IN_TEN = 1
 /** Whoever strikes its hands has so long to get away. */
 const BITE_WINDUP = 20
 
-/** The rain: head down over the hero, it lets the gold of the family fall. */
+/** The rain: head down over the hero, it lets the gold of the guild fall. */
 const RAIN_WINDUP = 64
 const RAIN_HEIGHT = 340
 const RAIN_LEAST = 300

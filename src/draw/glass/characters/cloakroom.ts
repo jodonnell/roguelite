@@ -57,7 +57,7 @@ const coat = (
   })
 }
 
-/** Where the family hung its coats: green paper, and a rail with five pegs. */
+/** Where the guild hung its coats: green paper, and a rail with five pegs. */
 export const cloakroom: Character = {
   hues: {
     wall: ["#23605c", "#2a6a62", "#1f5658", "#2f7268"],

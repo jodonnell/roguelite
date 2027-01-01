@@ -11,33 +11,30 @@ import {
   wearOwn,
 } from "@/src/sim/gear/wardrobe"
 import { TIERS } from "@/src/sim/gear/tiers"
-import { createLegacy, endRun, type Legacy } from "@/src/sim/legacy"
+import { createGuild, endRun, type Guild } from "@/src/sim/guild"
 import type { Run } from "@/src/sim/state"
 import { upgrades } from "@/src/sim/upgrades"
 import { newRun } from "@/test/sim/play"
 
-const withPrints = (
-  prints: Legacy["gear"]["prints"],
-  gold = 100_000,
-): Legacy => {
-  const legacy = createLegacy(1)
-  legacy.gear.prints = prints
-  legacy.gold = gold
-  return legacy
+const withPrints = (prints: Guild["gear"]["prints"], gold = 100_000): Guild => {
+  const guild = createGuild(1)
+  guild.gear.prints = prints
+  guild.gold = gold
+  return guild
 }
 const item = (piece: PieceName, tier = 0): Item => ({ piece, tier })
 
 describe("a blueprint that a ringer carries", () => {
   const ended = (ending: Run["ending"]) => {
-    const legacy = createLegacy(1)
+    const guild = createGuild(1)
     const run = newRun()
     run.gear.prints = [item("knockerCap"), item("jarOfDusk", 1)]
     run.ending = ending
-    endRun(legacy, run)
-    return legacy
+    endRun(guild, run)
+    return guild
   }
 
-  it("is the family's once it is home, or the castle is won", () => {
+  it("is the guild's once it is home, or the castle is won", () => {
     for (const ending of ["home", "won"] as const) {
       const { gear } = ended(ending)
       expect(gear.prints).toEqual({ knockerCap: [0], jarOfDusk: [1] })
@@ -62,31 +59,31 @@ describe("a blueprint that a ringer carries", () => {
 
 describe("having one made", () => {
   it("takes gold alone, and is for good", () => {
-    const legacy = withPrints({ knockerCap: [0] }, PRICES[0])
-    expect(offerOf(legacy, "knockerCap")).toEqual({ tier: 0, gold: PRICES[0] })
-    expect(buyPiece(legacy, "knockerCap")).toBe(true)
-    expect(legacy.gold).toBe(0)
-    expect(legacy.gear.has).toEqual({ knockerCap: 0 })
-    expect(offerOf(legacy, "knockerCap")).toBeNull()
-    endRun(legacy, Object.assign(newRun(), { ending: "fallen" }))
-    expect(legacy.gear.has).toEqual({ knockerCap: 0 })
+    const guild = withPrints({ knockerCap: [0] }, PRICES[0])
+    expect(offerOf(guild, "knockerCap")).toEqual({ tier: 0, gold: PRICES[0] })
+    expect(buyPiece(guild, "knockerCap")).toBe(true)
+    expect(guild.gold).toBe(0)
+    expect(guild.gear.has).toEqual({ knockerCap: 0 })
+    expect(offerOf(guild, "knockerCap")).toBeNull()
+    endRun(guild, Object.assign(newRun(), { ending: "fallen" }))
+    expect(guild.gear.has).toEqual({ knockerCap: 0 })
   })
 
   it("puts it on", () => {
-    const legacy = withPrints({ knockerCap: [0], bellBonnet: [1] })
-    buyPiece(legacy, "knockerCap")
-    expect(outfitOf(legacy.gear)).toEqual({ head: item("knockerCap") })
-    buyPiece(legacy, "bellBonnet")
-    expect(outfitOf(legacy.gear)).toEqual({ head: item("bellBonnet", 1) })
+    const guild = withPrints({ knockerCap: [0], bellBonnet: [1] })
+    buyPiece(guild, "knockerCap")
+    expect(outfitOf(guild.gear)).toEqual({ head: item("knockerCap") })
+    buyPiece(guild, "bellBonnet")
+    expect(outfitOf(guild.gear)).toEqual({ head: item("bellBonnet", 1) })
   })
 
   it("can't be done without the blueprint, or without the gold", () => {
-    const legacy = withPrints({ knockerCap: [0] }, PRICES[0] - 1)
-    expect(buyPiece(legacy, "knockerCap")).toBe(false)
-    expect(buyPiece(legacy, "bellBonnet")).toBe(false)
-    expect(offerOf(legacy, "bellBonnet")).toBeNull()
-    expect(legacy.gold).toBe(PRICES[0] - 1)
-    expect(affordablePieces(legacy)).toEqual([])
+    const guild = withPrints({ knockerCap: [0] }, PRICES[0] - 1)
+    expect(buyPiece(guild, "knockerCap")).toBe(false)
+    expect(buyPiece(guild, "bellBonnet")).toBe(false)
+    expect(offerOf(guild, "bellBonnet")).toBeNull()
+    expect(guild.gold).toBe(PRICES[0] - 1)
+    expect(affordablePieces(guild)).toEqual([])
   })
 
   it("offers the finest that the gold is enough for, or else the cheapest", () => {
@@ -98,10 +95,10 @@ describe("having one made", () => {
   })
 
   it("never offers what is no finer than the one that there is", () => {
-    const legacy = withPrints({ knockerCap: [0, 2] })
-    buyPiece(legacy, "knockerCap")
-    expect(legacy.gear.has.knockerCap).toBe(2)
-    expect(offerOf(legacy, "knockerCap")).toBeNull()
+    const guild = withPrints({ knockerCap: [0, 2] })
+    buyPiece(guild, "knockerCap")
+    expect(guild.gear.has.knockerCap).toBe(2)
+    expect(offerOf(guild, "knockerCap")).toBeNull()
   })
 
   it("costs a little more than the first feathers, and more with each tier", () => {
@@ -116,11 +113,11 @@ describe("having one made", () => {
 
 describe("what the next ringer sets out in", () => {
   it("is one piece for each place, all five from the start", () => {
-    const legacy = withPrints(
+    const guild = withPrints(
       Object.fromEntries(pieceNames.map((name) => [name, [0]])),
     )
-    for (const name of pieceNames) buyPiece(legacy, name)
-    expect(Object.keys(outfitOf(legacy.gear))).toHaveLength(5)
+    for (const name of pieceNames) buyPiece(guild, name)
+    expect(Object.keys(outfitOf(guild.gear))).toHaveLength(5)
   })
 
   it("is put on and taken off at will", () => {

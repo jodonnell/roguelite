@@ -346,7 +346,7 @@ describe("the things of ringers that it throws", () => {
   })
 })
 
-describe("the rain of the family's own gold", () => {
+describe("the rain of the guild's own gold", () => {
   const rains = () => {
     const now = begins("rain", 6, 200)
     playUntil(now.run, () => shotsOf(now.run, "florin").length > 0)

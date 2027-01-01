@@ -8,7 +8,7 @@ import type { Item } from "./index"
 import { PRICES } from "./wardrobe"
 
 /*
- * The weapons of a family. Each can be used by one hero alone. They are found and made as
+ * The weapons of a guild. Each can be used by one hero alone. They are found and made as
  * gear is, but there is only one of each, as none is better than another.
  */
 
@@ -87,12 +87,12 @@ type Finder = Readonly<{
   part: number
   hero: HeroName
   levels: Levels
-  /** Those that the family or this run has already. */
+  /** Those that the guild or this run has already. */
   known: readonly WeaponName[]
 }>
 
 /**
- * Draws the blueprint of a weapon, or mostly none: one that the family lacks, for a hero
+ * Draws the blueprint of a weapon, or mostly none: one that the guild lacks, for a hero
  * that it has, and that is to be found in this part or before it.
  */
 export const drawWeapon = (

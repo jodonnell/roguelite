@@ -389,7 +389,7 @@ const wake = (foe: Foe, run: Run) => {
   if (isSeen && foe.moodSteps > SKIPS_FROM) foe.moodSteps = WAKE_STEPS
   if (foe.moodSteps < WAKE_STEPS) return
   antic(foe, run, "wakes")
-  // Who belongs to a family that he remembers has to see at once what he does.
+  // Who belongs to a guild that he remembers has to see at once what he does.
   if (run.revenge) bolt(foe, run)
   else runFar(foe, run)
 }

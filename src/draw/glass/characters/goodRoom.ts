@@ -248,7 +248,7 @@ export const goodRoom: Character = {
       beam(cut, [x, 0, x, 4.2], 5, { colors: GILT, lead: 3.4 })
   },
   front(cut) {
-    // Steps to where the family sits
+    // Steps to where the guild sits
     slab(cut, [54, 14 + UNDER_LIP, 64, 14.8], {
       colors: WALNUT,
       light: 0.48,

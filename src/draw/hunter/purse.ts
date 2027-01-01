@@ -5,7 +5,7 @@ import { limb } from "../glass/shapes"
 
 /*
  * What the hunter has in it, and how much of that is to be seen. Its seam gives way, and
- * the gold of the family looks out.
+ * the gold of the guild looks out.
  */
 
 /** It is half full with so much. It never bursts: it is well made. */
@@ -70,7 +70,7 @@ const gap = ([wide, tall]: readonly [number, number]): Glass => {
   ]
 }
 
-/** From one ringer, from a few, and from a whole family. */
+/** From one ringer, from a few, and from a whole guild. */
 export const BELLIES = {
   little: gap(GAPS.little),
   some: gap(GAPS.some),

@@ -16,7 +16,7 @@ export type Lying = {
   age: number
 }
 
-/** The finest tier that a family knows of each piece, as a blueprint or made. */
+/** The finest tier that a guild knows of each piece, as a blueprint or made. */
 export type KnownPrints = Readonly<Partial<Record<PieceName, number>>>
 
 /** All that a run knows of gear. */
@@ -28,7 +28,7 @@ export type Gear = Keeper & {
   prints: Print[]
   /** What this run has had already. */
   seen: PieceName[]
-  /** What the family knows, or null if it isn't ready for any of it. */
+  /** What the guild knows, or null if it isn't ready for any of it. */
   known: KnownPrints | null
   /** The weapons that it has the blueprints of. */
   arms: readonly WeaponName[]

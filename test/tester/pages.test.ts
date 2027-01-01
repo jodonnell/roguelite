@@ -4,20 +4,20 @@ import { expect, it } from "vitest"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import { HEN_DOORS } from "@/src/session/doors"
 import { createGame } from "@/src/session/game"
-import { loadLegacy } from "@/src/session/save"
+import { loadGuild } from "@/src/session/save"
 import { deedOf } from "@/src/sim/deeds"
 import { setNames } from "@/src/sim/gear"
-import { createLegacy, type Legacy } from "@/src/sim/legacy"
+import { createGuild, type Guild } from "@/src/sim/guild"
 import { draw, type Keeper, pick, seedRandom } from "@/src/sim/random"
 import { FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { upgrades } from "@/src/sim/upgrades"
-import { createOldFamily } from "../sim/family"
+import { createOldGuild } from "../sim/guild"
 import { someOf } from "../sim/gear/dress"
 import { fakeStorage } from "../session/fakeStorage"
 
 /*
  * Somebody who presses whatever there is on all pages between the runs, for a whole
- * family. Its runs are short: they end after a few steps, some of them won.
+ * guild. Its runs are short: they end after a few steps, some of them won.
  */
 
 const WAYS = ["left", "right", "up", "down"] as const
@@ -32,28 +32,28 @@ const OTHERS = [
 /** Whoever hasn't come into a castle after so many presses is stuck. */
 const MOST_PRESSES = 3000
 const RUNS = 14
-/** Only who has beaten a lord meets the gate: one new family in three never does. */
+/** Only who has beaten a lord meets the gate: one new guild in three never does. */
 const SEEDS = [31, 32, 33, 34, 35]
 
 const isLucky = (keeper: Keeper, percent: number) => draw(keeper, 100) < percent
 
-const families: Record<string, (seed: number) => Legacy> = {
-  "a new family": createLegacy,
-  "an old family": createOldFamily,
-  "a rich family": (seed) => ({
-    ...createOldFamily(seed),
+const guilds: Record<string, (seed: number) => Guild> = {
+  "a new guild": createGuild,
+  "an old guild": createOldGuild,
+  "a rich guild": (seed) => ({
+    ...createOldGuild(seed),
     gold: 60_000,
     bosses: 6,
-    lore: { ...createLegacy(seed).lore, hasSmallDoor: true },
+    lore: { ...createGuild(seed).lore, hasSmallDoor: true },
   }),
 }
 
-it.each(Object.keys(families))("%s gets through all pages", (name) => {
+it.each(Object.keys(guilds))("%s gets through all pages", (name) => {
   const seen = new Set<string>()
   for (const seed of SEEDS) {
     const keeper = { random: seedRandom(seed) }
     const storage = fakeStorage({
-      legacy: JSON.stringify(families[name](seed)),
+      guild: JSON.stringify(guilds[name](seed)),
     })
     let game = createGame({ storage, seed })
     let presses = 0
@@ -67,10 +67,10 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
       seen.add(screen.name)
       if (screen.name === "run") {
         const { run, day } = screen
-        const { gold: had, deeds } = game.legacy
+        const { gold: had, deeds } = game.guild
         const known = [...deeds]
         // The castle of a day pays once.
-        const mayPay = !day || !game.legacy.days.some((one) => one.hasPaid)
+        const mayPay = !day || !game.guild.days.some((one) => one.hasPaid)
         for (let i = 0; i < 20; i += 1) {
           game.step({ ...NO_BUTTONS, right: true })
         }
@@ -83,7 +83,7 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
         run.candles.lit = [...candleNames]
         const pays = mayPay && run.ending !== "fallen"
         // The first of all has some in its boots.
-        const boots = game.legacy.family.length === 0 && !day
+        const boots = game.guild.ringers.length === 0 && !day
         const least = boots ? upgrades[FIRST_UPGRADE].cost : 0
         while (game.screen === screen) game.step(NO_BUTTONS)
         const rewards = deeds
@@ -94,16 +94,16 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
         const part = run.ending === "fallen" && !day ? heapsOf(run).home : 0
         const brought = pays ? run.gold : part
         const expected = had + rewards + Math.max(least, brought)
-        expect(game.legacy.gold).toBe(expected)
+        expect(game.guild.gold).toBe(expected)
         presses = 0
         runs += 1
         continue
       }
       // It looks ahead for the painter, who must change nothing by that.
       if (isLucky(keeper, 5)) {
-        const before = JSON.stringify(game.legacy)
+        const before = JSON.stringify(game.guild)
         game.foresee()
-        expect(JSON.stringify(game.legacy)).toBe(before)
+        expect(JSON.stringify(game.guild)).toBe(before)
       }
       for (let i = draw(keeper, 30); i > 0; i -= 1) game.step(NO_BUTTONS)
       if (screen.name === "title" && isLucky(keeper, 40)) {
@@ -119,12 +119,12 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
       }
       presses += 1
       expect(presses, `stuck at ${game.screen.name}`).toBeLessThan(MOST_PRESSES)
-      expect(game.legacy.gold).toBeGreaterThanOrEqual(0)
+      expect(game.guild.gold).toBeGreaterThanOrEqual(0)
       // Whoever closes the game at any time finds all as it was.
       if (game.screen.name !== "run" && isLucky(keeper, 2)) {
         // The ringers that are drawn next aren't settled before one sets out.
-        const kept = { ...loadLegacy(storage, 99), random: game.legacy.random }
-        expect(kept).toEqual(JSON.parse(JSON.stringify(game.legacy)))
+        const kept = { ...loadGuild(storage, 99), random: game.guild.random }
+        expect(kept).toEqual(JSON.parse(JSON.stringify(game.guild)))
         game = createGame({ storage, seed })
       }
     }

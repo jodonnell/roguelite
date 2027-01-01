@@ -1,14 +1,14 @@
 import type { FunName } from "@/src/sim/fun/fun"
 import type { HeroName } from "@/src/sim/heroes"
-import { createLegacy, type Legacy } from "@/src/sim/legacy"
+import { createGuild, type Guild } from "@/src/sim/guild"
 import type { Levels } from "@/src/sim/upgrades"
 import { eggOf } from "@/src/sim/upgrades/eggs"
 import { heroes } from "@/src/sim/heroes"
-import { type SaveStorage, saveLegacy } from "./save"
+import { type SaveStorage, saveGuild } from "./save"
 
 /*
  * What an idea that is only tried out begins with: a save of its own, so that the real
- * one is left alone, and a family that has been in the castle for some time, and has
+ * one is left alone, and a guild that has been in the castle for some time, and has
  * every hero at home.
  */
 
@@ -38,13 +38,13 @@ const isHeroName = (name: string | null): name is HeroName =>
 export const heroAsked = (name: string | null): HeroName | undefined =>
   isHeroName(name) ? name : undefined
 
-const triedFamily = (seed: number): Legacy => ({
-  ...createLegacy(seed),
+const triedGuild = (seed: number): Guild => ({
+  ...createGuild(seed),
   hasHeard: true,
   gold: 400,
   levels: { ...allHome(), whetstone: 1, quiltedVest: 1 },
   met: ["bellChamber"],
-  family: WENT.map(([name, hero]) => ({
+  ringers: WENT.map(([name, hero]) => ({
     name,
     hero,
     quirk: "storyteller",
@@ -66,9 +66,9 @@ export const funStorage = (
     setItem: (key, text) => storage.setItem(`fun-${name}-${key}`, text),
   }
   try {
-    if (own.getItem("legacy") === null) saveLegacy(own, triedFamily(seed))
+    if (own.getItem("guild") === null) saveGuild(own, triedGuild(seed))
   } catch {
-    // It may be forbidden. Then the family begins anew.
+    // It may be forbidden. Then the guild begins anew.
   }
   return own
 }

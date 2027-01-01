@@ -1,4 +1,4 @@
-import type { Legacy } from "@/src/sim/legacy"
+import type { Guild } from "@/src/sim/guild"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import { countFeats, createFeats, type Feats } from "./feats"
@@ -39,22 +39,22 @@ export const stepDeeds = (run: Run) => {
   }
 }
 
-/** Writes deeds into the chronicle of a family, and hands out their gold. */
-const write = (legacy: Legacy, done: readonly DeedName[]): DeedName[] => {
-  const fresh = done.filter((name) => !legacy.deeds.includes(name))
+/** Writes deeds into the chronicle of a guild, and hands out their gold. */
+const write = (guild: Guild, done: readonly DeedName[]): DeedName[] => {
+  const fresh = done.filter((name) => !guild.deeds.includes(name))
   for (const name of fresh) {
     const { reward } = deedOf(name)
-    legacy.deeds.push(name)
-    if (reward.type === "gold") legacy.gold += reward.gold
+    guild.deeds.push(name)
+    if (reward.type === "gold") guild.gold += reward.gold
   }
   return fresh
 }
 
 /** Whatever is new after a run or after a purchase. */
 export const chronicle = (
-  legacy: Legacy,
+  guild: Guild,
   inRun: readonly DeedName[] = [],
 ): DeedName[] => {
-  const inFamily = deedNames.filter((name) => deedOf(name).inFamily?.(legacy))
-  return write(legacy, [...inRun, ...inFamily])
+  const inGuild = deedNames.filter((name) => deedOf(name).inGuild?.(guild))
+  return write(guild, [...inRun, ...inGuild])
 }

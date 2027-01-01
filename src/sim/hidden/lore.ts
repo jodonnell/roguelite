@@ -13,7 +13,7 @@ export type Toy = (typeof TOYS)[number]
 /** What Nobody wears, and has left lying about. */
 export type Worn = "hat" | "coat" | "gloves"
 
-/** What a family knows of the rooms that nobody knows of. It is handed down. */
+/** What a guild knows of the rooms that nobody knows of. It is handed down. */
 export type Lore = {
   /** Those that one of them has been in. */
   seen: HiddenName[]
@@ -33,7 +33,7 @@ export type Lore = {
   high?: HighLore
   /** What they have found of what Nobody wears. */
   worn: Worn[]
-  /** Whether one of them has won. Some lamps burn only for such families. */
+  /** Whether one of them has won. Some lamps burn only for such guilds. */
   hasWon: boolean
 }
 
@@ -50,7 +50,7 @@ export const createLore = (): Lore => ({
   hasWon: false,
 })
 
-/** One that a run can add to, while the family keeps its own until that is over. */
+/** One that a run can add to, while the guild keeps its own until that is over. */
 export const copyLore = (lore: Lore): Lore => ({
   ...lore,
   seen: [...lore.seen],

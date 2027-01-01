@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { Feller } from "@/src/sim/feller"
 import { statsOf } from "@/src/sim/ringers"
-import { createLegacy, endRun, type Legacy } from "@/src/sim/legacy"
+import { createGuild, endRun, type Guild } from "@/src/sim/guild"
 import { fellLucky } from "@/src/sim/lucky/beaten"
 import { stepLoot } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
@@ -12,30 +12,30 @@ import { newRun } from "./play"
 const BITER: Feller = { type: "foe", kind: "biter", isChampion: false }
 const LORD: Feller = { type: "foe", kind: "tollcrab", isChampion: false }
 
-/** A family that isn't at its beginning any more, so that no boots are searched. */
-const family = (run: Run): Legacy => {
-  const legacy = createLegacy(1)
-  legacy.family.push({ ...run.ringer, gold: 0, rooms: 1, hasWon: false })
-  return legacy
+/** A guild that isn't at its beginning any more, so that no boots are searched. */
+const guildAfter = (run: Run): Guild => {
+  const guild = createGuild(1)
+  guild.ringers.push({ ...run.ringer, gold: 0, rooms: 1, hasWon: false })
+  return guild
 }
 
 const fall = (felledBy: Feller, gold: number, run = newRun()) => {
   Object.assign(run, { ending: "fallen", felledBy, gold })
-  const legacy = family(run)
-  endRun(legacy, run)
-  return legacy
+  const guild = guildAfter(run)
+  endRun(guild, run)
+  return guild
 }
 
 /** All that anybody has of it now. */
-const allOf = ({ gold, luck, hoard }: Legacy) => gold + luck.gold + hoard.gold
+const allOf = ({ gold, luck, hoard }: Guild) => gold + luck.gold + hoard.gold
 
 describe("the purse of whoever falls", () => {
   it("bursts into three: a quarter home, half for the lucky one, a quarter for the hunter", () => {
-    const legacy = fall(BITER, 400)
-    expect(legacy.gold).toBe(100)
-    expect(legacy.luck.gold).toBe(200)
-    expect(legacy.hoard.gold).toBe(100)
-    expect(legacy.family.at(-1)?.heaps).toEqual({
+    const guild = fall(BITER, 400)
+    expect(guild.gold).toBe(100)
+    expect(guild.luck.gold).toBe(200)
+    expect(guild.hoard.gold).toBe(100)
+    expect(guild.ringers.at(-1)?.heaps).toEqual({
       home: 100,
       lucky: 200,
       hunter: 100,
@@ -44,17 +44,17 @@ describe("the purse of whoever falls", () => {
 
   it("takes what more gets home from the lucky one, and not from the hunter", () => {
     const run = newRun({ stats: statsOf(newRun().ringer, { deepPurse: 5 }) })
-    const legacy = fall(BITER, 400, run)
-    expect([legacy.gold, legacy.luck.gold, legacy.hoard.gold]).toEqual([
+    const guild = fall(BITER, 400, run)
+    expect([guild.gold, guild.luck.gold, guild.hoard.gold]).toEqual([
       200, 100, 100,
     ])
   })
 
   it("leaves the half to the hunter if there is no lucky one", () => {
-    const legacy = fall(LORD, 400)
-    expect(legacy.gold).toBe(100)
-    expect(legacy.luck.kind).toBeNull()
-    expect(legacy.hoard.gold).toBe(300)
+    const guild = fall(LORD, 400)
+    expect(guild.gold).toBe(100)
+    expect(guild.luck.kind).toBeNull()
+    expect(guild.hoard.gold).toBe(300)
   })
 
   it("never loses a coin, nor makes one", () => {
@@ -72,10 +72,10 @@ describe("the purse of whoever falls", () => {
   it("comes home whole with whoever comes home", () => {
     const run = newRun()
     Object.assign(run, { ending: "home", gold: 400 })
-    const legacy = family(run)
-    endRun(legacy, run)
-    expect(legacy.gold).toBe(400)
-    expect(legacy.hoard.gold).toBe(0)
+    const guild = guildAfter(run)
+    endRun(guild, run)
+    expect(guild.gold).toBe(400)
+    expect(guild.hoard.gold).toBe(0)
   })
 })
 
@@ -87,19 +87,19 @@ describe("the gold of the lucky one", () => {
     (ending) => {
       const run = newRun({ luck: LUCK })
       Object.assign(run, { ending, felledBy: LORD })
-      const legacy = family(run)
-      endRun(legacy, run)
-      expect(legacy.hoard.gold).toBe(200)
-      expect(legacy.luck.kind).toBeNull()
+      const guild = guildAfter(run)
+      endRun(guild, run)
+      expect(guild.hoard.gold).toBe(200)
+      expect(guild.luck.kind).toBeNull()
     },
   )
 
   it("goes there too if it fells the next one, which it takes half of", () => {
     const run = newRun({ luck: LUCK })
-    const legacy = fall({ ...BITER, isLucky: true }, 400, run)
-    expect(legacy.luck.hats).toHaveLength(2)
-    expect(legacy.luck.gold).toBe(200)
-    expect(legacy.hoard.gold).toBe(300)
+    const guild = fall({ ...BITER, isLucky: true }, 400, run)
+    expect(guild.luck.hats).toHaveLength(2)
+    expect(guild.luck.gold).toBe(200)
+    expect(guild.hoard.gold).toBe(300)
   })
 
   it("is the hero's as far as that picks it up, and the rest is the hunter's", () => {
@@ -116,26 +116,26 @@ describe("the gold of the lucky one", () => {
     for (let i = 0; i < 300; i += 1) stepLoot(run)
     expect(run.gold).toBe(200 - left.value)
     run.ending = "home"
-    const legacy = family(run)
-    endRun(legacy, run)
-    expect(legacy.gold).toBe(200 - left.value)
-    expect(legacy.hoard.gold).toBe(left.value)
+    const guild = guildAfter(run)
+    endRun(guild, run)
+    expect(guild.gold).toBe(200 - left.value)
+    expect(guild.hoard.gold).toBe(left.value)
   })
 
   it("doesn't grow in the hoard by what the lucky one had of its own", () => {
     const run = newRun({ luck: luckWith("biter", { gold: 2 }) })
     expect(luckyOf(run).gold).toBeGreaterThan(2)
     Object.assign(run, { ending: "home" })
-    const legacy = family(run)
-    endRun(legacy, run)
-    expect(legacy.hoard.gold).toBe(2)
+    const guild = guildAfter(run)
+    endRun(guild, run)
+    expect(guild.hoard.gold).toBe(2)
   })
 
   it("is claimed from a fall that a foe stood by", () => {
     const run = newRun()
     const { x, y } = run.hero
     run.rooms[run.at].foes = [createFoe("biter", 1, x + 100, y)]
-    const legacy = fall({ type: "spikes" }, 400, run)
-    expect(legacy.luck).toMatchObject({ gold: 200, isClaim: true })
+    const guild = fall({ type: "spikes" }, 400, run)
+    expect(guild.luck).toMatchObject({ gold: 200, isClaim: true })
   })
 })

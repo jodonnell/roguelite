@@ -27,7 +27,7 @@ const ALL: Levels = {
 /** What a stomp takes, and most others of the first foes take no more. */
 const ORDINARY = 16
 
-describe("the strength of a family", () => {
+describe("the strength of a guild", () => {
   it("is much less than that of its heroes, to begin with", () => {
     for (const hero of heroNames) {
       const born = statsWith(hero, {})
@@ -177,7 +177,7 @@ describe("the first feather of each kind", () => {
       )
       const gains = at.slice(1).map((value, i) => Math.abs(value - at[i]))
       // The whetstone is the one that has to be felt by itself. If all of them brought
-      // so much more at first, a family with one of each would have it too easy.
+      // so much more at first, a guild with one of each would have it too easy.
       const most = name === "whetstone" ? gains[0] * 0.7 : gains[0]
       expect(Math.max(...gains.slice(1)), name).toBeLessThan(most)
     }

@@ -32,7 +32,7 @@ export const boxOfLeadLamp = (piece: Piece): Box => {
   }
 }
 
-/** It burns for families who have woken the castle, and for nobody else. */
+/** It burns for guilds who have woken the castle, and for nobody else. */
 export const burns = ({ hidden }: Run) => !!hidden.lore?.hasWon
 
 export const isLit = ({ turn }: Piece) => turn > 0.6

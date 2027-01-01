@@ -46,7 +46,7 @@ describe("the dog's ear", () => {
       quirk: "storyteller",
     }
     const stats = statsOf(ringer, levels)
-    // Nobody in so young a family finds a spell by chance.
+    // Nobody in so young a guild finds a spell by chance.
     return startRun({
       random: 3,
       ringer,
