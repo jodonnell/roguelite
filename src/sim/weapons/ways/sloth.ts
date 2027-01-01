@@ -1,3 +1,4 @@
+import { atan2Of, cosOf, sinOf } from "@/src/sim/angles"
 import { type Box, boxOf, type Direction } from "@/src/sim/body"
 import { floorUnder } from "@/src/sim/finds/harm"
 import { CELL, cellAt, type Grid, isStoneAt, isThin } from "@/src/sim/grid"
@@ -78,7 +79,7 @@ export const findHold = (
   const { left, right } = hero.held
   const way: number = left === right ? hero.facing : right ? 1 : -1
   for (const look of LOOKS) {
-    const [aside, up] = [Math.sin(look) * way * STEP, Math.cos(look) * STEP]
+    const [aside, up] = [sinOf(look) * way * STEP, cosOf(look) * STEP]
     for (let i = 1; i * STEP <= RANGE; i += 1) {
       const x = hand.x + aside * i
       const y = hand.y - up * i
@@ -134,13 +135,13 @@ const swing = (hold: Hold, hero: Hero, grid: Grid) => {
   const hand = handOf(hero)
   const was = hold.angle
   // It may have been stopped by a wall, or by a floor.
-  hold.angle = Math.atan2(hand.x - hold.x, hand.y - hold.y)
+  hold.angle = atan2Of(hand.x - hold.x, hand.y - hold.y)
   if (hold.age > 1 && Math.abs(hold.angle - was) * hold.length > 3) {
     hold.spin *= -OFF_WALL
   }
   const { left, right } = hero.held
   const lean = left === right ? 0 : right ? LEAN : -LEAN
-  const pull = -PULL * Math.sin(hold.angle) + lean * Math.cos(hold.angle)
+  const pull = -PULL * sinOf(hold.angle) + lean * cosOf(hold.angle)
   hold.length = Math.max(
     hold.goal,
     Math.min(hold.length, Math.hypot(hand.x - hold.x, hand.y - hold.y)) - REELS,
@@ -149,8 +150,8 @@ const swing = (hold: Hold, hero: Hero, grid: Grid) => {
   const spin = (hold.spin + pull / hold.length) * GOES_ON
   hold.spin = Math.max(-most, Math.min(most, spin))
   hold.angle += hold.spin
-  hero.vx = hold.x + Math.sin(hold.angle) * hold.length - hand.x
-  hero.vy = hold.y + Math.cos(hold.angle) * hold.length - hand.y
+  hero.vx = hold.x + sinOf(hold.angle) * hold.length - hand.x
+  hero.vy = hold.y + cosOf(hold.angle) * hold.length - hand.y
   hold.age += 1
   hold.standing = hero.isGrounded ? hold.standing + 1 : 0
   return isHeldAt(grid, hold.x, hold.y) && hold.standing < 8
@@ -200,8 +201,8 @@ export const sloth: Way<SlothCraft> = {
       return
     }
     const hand = handOf(hero)
-    const angle = Math.atan2(hand.x - found.x, hand.y - found.y)
-    const along = hero.vx * Math.cos(angle) - hero.vy * Math.sin(angle)
+    const angle = atan2Of(hand.x - found.x, hand.y - found.y)
+    const along = hero.vx * cosOf(angle) - hero.vy * sinOf(angle)
     const way = Math.sign(found.x - hand.x) || hero.facing
     const spin = (along + way * KICK_OFF) / found.length
     state.hold = { ...found, angle, spin, age: 0, standing: 0 }
@@ -221,8 +222,8 @@ export const sloth: Way<SlothCraft> = {
     }
     if (hero.isJumping) {
       const speed = hold.spin * hold.length * FLIES
-      hero.vx = speed * Math.cos(hold.angle)
-      hero.vy = Math.min(hero.vy, -speed * Math.sin(hold.angle))
+      hero.vx = speed * cosOf(hold.angle)
+      hero.vy = Math.min(hero.vy, -speed * sinOf(hold.angle))
       hero.hopSteps = FLIES_STEPS
       letGo(state, now, hero, "flies")
       return

@@ -1,3 +1,4 @@
+import { atan2Of, cosOf, sinOf } from "@/src/sim/angles"
 import { createBody, isClear } from "@/src/sim/body"
 import { CELL, ceilingAbove, type Grid } from "@/src/sim/grid"
 import { type Foe, type FoeKind, setMood } from "./foe"
@@ -40,15 +41,15 @@ const fits = (grid: Grid, x: number, y: number) => {
   const rod = rodOf(home, pivot)
   for (let i = -LOOKS; i <= LOOKS; i += 1) {
     const angle = (SWING * i) / LOOKS
-    const at = pivot.x + Math.sin(angle) * rod
-    const low = pivot.y + Math.cos(angle) * rod + HEIGHT / 2
+    const at = pivot.x + sinOf(angle) * rod
+    const low = pivot.y + cosOf(angle) * rod + HEIGHT / 2
     if (!isClear(createBody(at, low, WIDTH, HEIGHT), grid)) return false
   }
   return true
 }
 
 /** From 0 to 1, slow at both ends. */
-const ease = (part: number) => (1 - Math.cos(Math.PI * part)) / 2
+const ease = (part: number) => (1 - cosOf(Math.PI * part)) / 2
 
 /**
  * The bob of a great clock's pendulum, with a moon's face, asleep on its rod. It
@@ -76,7 +77,7 @@ export const moonbob: FoeKind = {
     const pivot = pivotOf(foe, run.rooms[run.at].grid)
     const rod = rodOf(foe, pivot)
     const { moodSteps, height } = foe
-    const angle = Math.atan2(foe.x - pivot.x, foe.y - height / 2 - pivot.y)
+    const angle = atan2Of(foe.x - pivot.x, foe.y - height / 2 - pivot.y)
 
     /** If something stopped it in its swing, it comes down from there. */
     const settle = (to: number) => angle + (to - angle) * SETTLING
@@ -94,7 +95,7 @@ export const moonbob: FoeKind = {
             foe.facing = hero.x < pivot.x ? -1 : 1
             setMood(foe, "windup")
           }
-          return settle(Math.sin(moodSteps / 50) * 0.015)
+          return settle(sinOf(moodSteps / 50) * 0.015)
         }
         case "windup": {
           if (moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
@@ -111,12 +112,12 @@ export const moonbob: FoeKind = {
         }
         case "rest":
           if (moodSteps >= DIZZY_STEPS) setMood(foe, "idle")
-          return settle(Math.sin(moodSteps / 7) * 0.02)
+          return settle(sinOf(moodSteps / 7) * 0.02)
       }
     }
 
     const to = next()
-    foe.vx = pivot.x + Math.sin(to) * rod - foe.x
-    foe.vy = pivot.y + Math.cos(to) * rod + height / 2 - foe.y
+    foe.vx = pivot.x + sinOf(to) * rod - foe.x
+    foe.vy = pivot.y + cosOf(to) * rod + height / 2 - foe.y
   },
 }

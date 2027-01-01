@@ -1,3 +1,4 @@
+import { atan2Of } from "@/src/sim/angles"
 import {
   type Body,
   type Box,
@@ -258,7 +259,7 @@ export const isFree = (grid: Grid, { left, right, top, bottom }: Box) =>
 export const aimOf = ({ hero: { held, facing } }: Run): number => {
   const down = Number(held.down) - Number(held.up)
   const right = Number(held.right) - Number(held.left)
-  return Math.atan2(down, right || (down ? 0 : facing))
+  return atan2Of(down, right || (down ? 0 : facing))
 }
 
 /** Lays a thing on its hero, and has it go where that goes. */

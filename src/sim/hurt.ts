@@ -101,6 +101,13 @@ const hatch = (run: Run): boolean => {
 const isOfCastle = (by: Harm["by"]) =>
   by === "spikes" || (typeof by === "object" && ("trap" in by || "piece" in by))
 
+const waysOfHarm = (by: Harm["by"]): Run["felledWith"] => {
+  if (typeof by !== "object") return null
+  if ("shot" in by) return by.shot.look
+  if (!("foe" in by)) return null
+  return by.foe.mood === "strike" ? "attack" : "touch"
+}
+
 /** However many thorny finds there are, they take no more than this part of a hit. */
 const MOST_THORNY = 0.6
 
@@ -181,6 +188,7 @@ export const hurtHero = (
   if (hero.health === 0 && !hatch(run)) {
     run.ending = "fallen"
     run.felledBy = fellerBy(by)
+    run.felledWith = waysOfHarm(by)
     run.freeze = LAST_FREEZE
   }
   return true
