@@ -95,6 +95,10 @@ const TOWER_TAKES = 0.012
 
 /** What gets through to him, by how full his hands are. His tray keeps off the rest. */
 const YIELDS = [0.1, 0.3, 0.5]
+/** At least so much does just after he has served, as he holds his tray down then. */
+const HAS_SERVED = 0.45
+export const hasServed = ({ attack, mood }: Foe) =>
+  mood === "rest" && attack in ATTACKS
 const DOWN_SOFT = 1.15
 
 const phaseOf = ({ cracks }: Foe) => PHASES[cracks]
@@ -331,6 +335,12 @@ const feels = (foe: Foe, run: Run, { kind, look }: Felt) => {
   if (isHard && isFull(foe)) topple(foe, run)
 }
 
+const yields = (foe: Foe): number => {
+  if (isDown(foe)) return 1
+  const held = YIELDS[Math.min(loadOf(foe), 3)] ?? 1
+  return hasServed(foe) ? Math.max(HAS_SERVED, held) : held
+}
+
 /**
  * A boss: a butler who has kept a wedding dinner warm for a hundred years. His tray keeps
  * every blow off him. But he has never dropped a dish, and has to catch whatever is sent
@@ -353,7 +363,7 @@ export const butlerfly: FoeKind = {
   isBodyHarmless: () => true,
   // His tray is no guard that he holds up now and then: it is always there.
   isStone: true,
-  yields: (foe) => (isDown(foe) ? 1 : (YIELDS[Math.min(loadOf(foe), 3)] ?? 1)),
+  yields,
   softness: (foe) => (isDown(foe) ? DOWN_SOFT : 1),
   // Under his tower a tap is enough, and it all comes down on him.
   opening: (foe) => {

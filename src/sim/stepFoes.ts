@@ -136,6 +136,7 @@ export const createFoe = (
     isWarded: false,
     purse: 0,
     hitWall: false,
+    reeled: 0,
     waited: 0,
     reign: null,
     isCopy: false,

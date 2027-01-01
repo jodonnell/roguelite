@@ -321,12 +321,22 @@ const isMeant = ({ hero, stats }: Run, kind: BlowKind) =>
   (kind === "swing" || kind === "throw" || kind === "plunge")
 
 /** Whether it goes through with its first attack, whatever hits it: see `isEager`. */
-const isBentOnIt = ({ kind, mood, strikes, reign, bond }: Foe) =>
+const isFirstGo = ({ kind, mood, strikes, reign, bond }: Foe) =>
   !reign &&
   !bond &&
   strikes === 0 &&
   mood === "windup" &&
   !!kindOf(kind).isEager
+
+/**
+ * It reels from no more than so many blows before it has struck in its turn. Or nobody
+ * had to do more than hit without end.
+ */
+const REELS_FOR = 3 * STUN_STEPS
+const isFedUp = ({ reeled, mood }: Foe) =>
+  reeled >= REELS_FOR && mood !== "rest"
+
+const isBentOnIt = (foe: Foe) => isFirstGo(foe) || isFedUp(foe)
 
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (
@@ -450,6 +460,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     // One that is stunned for longer already stays so.
     if (foe.reign) flinch(foe, run)
     else {
+      foe.reeled += Math.max(0, STUN_STEPS - foe.stunSteps)
       foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
       setMood(foe, "idle")
     }

@@ -71,7 +71,7 @@ const WONDERS = 8
 const STIRRED = 0.6
 const NEAR = 4.6 * CELL
 /** Blows do so much while he is up, has his ear at one, hangs on his pole, or lies open. */
-const SOFT = { up: 0.3, ear: 1.1, rest: 1, open: 2 }
+const SOFT = { up: 0.45, ear: 1.1, rest: 1, open: 2 }
 /** A bang in the ear is as bad from a light hand as from a heavy one. */
 const EAR_HURTS = 160
 const AFAR = 0.3

@@ -83,6 +83,18 @@ describe("the Butlerfly", () => {
     expect(open).toBeGreaterThan(5 * shielded)
   })
 
+  it("is open for a moment after he has served, as his tray is down", () => {
+    const run = dinner()
+    const foe = him(run)
+    const { yields } = kindOf("butlerfly")
+    playUntil(run, () => foe.mood === "windup")
+    const before = yields?.(foe, "swing") ?? 1
+    playUntil(run, () => foe.mood === "rest")
+    expect(yields?.(foe, "swing")).toBeGreaterThan(3 * before)
+    playUntil(run, () => foe.mood !== "rest")
+    expect(yields?.(foe, "swing")).toBe(before)
+  })
+
   it("catches what is sent back to him, until his hands are full", () => {
     const run = dinner()
     sendHim(run, "plate", "plate")
