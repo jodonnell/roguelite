@@ -50,40 +50,40 @@ const WAYS = [1, -1]
 
 /** What may be done from a place: keys for the first steps, and keys from then on. */
 const TRIES = [
-  ...WAYS.map((way) => ({ first: keysOf(way), turnAt: 1, then: keysOf(way) })),
+  ...WAYS.map((way) => ({ first: keysOf(way), turnAt: 1, next: keysOf(way) })),
   ...WAYS.flatMap((way) => {
     const jump = keysOf(way, { jump: true })
     return [
-      { first: jump, turnAt: 1, then: jump },
-      { first: jump, turnAt: 8, then: keysOf(way) },
+      { first: jump, turnAt: 1, next: jump },
+      { first: jump, turnAt: 8, next: keysOf(way) },
       ...TURNS.flatMap((turnAt) =>
         [0, -way].map((to) => ({
           first: jump,
           turnAt,
-          then: keysOf(to, { jump: true }),
+          next: keysOf(to, { jump: true }),
         })),
       ),
       ...TURNS.map((turnAt) => ({
         first: keysOf(0, { jump: true }),
         turnAt,
-        then: jump,
+        next: jump,
       })),
     ]
   }),
   {
     first: keysOf(0, { jump: true }),
     turnAt: 1,
-    then: keysOf(0, { jump: true }),
+    next: keysOf(0, { jump: true }),
   },
   ...[0, ...WAYS].map((way) => ({
     first: keysOf(way, { jump: true, down: true }),
     turnAt: 3,
-    then: keysOf(way),
+    next: keysOf(way),
   })),
 ]
 
 /** A room with all its doors open and nothing in it that is to be fought. */
-export const wonRoom = (name: RoomName, hero: HeroName): Run => {
+const wonRoom = (name: RoomName, hero: HeroName): Run => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
   const run = newRun({ heir, stats: statsOf(heir, {}) })
   const template: RoomTemplate = rooms[name]
@@ -163,8 +163,8 @@ export const waysBack = (run: Run, only?: number): Map<number, Leg[]> => {
       }
       seen.add(key)
       const from = node.hero
-      for (const { first, turnAt, then } of TRIES) {
-        const end = go(from, (step) => (step < turnAt ? first : then))
+      for (const { first, turnAt, next } of TRIES) {
+        const end = go(from, (step) => (step < turnAt ? first : next))
         const { hero, keys, door } = end
         if (door < 0 && !hero.isGrounded) continue
         const leg = { keys, x: hero.x, y: hero.y, isJump: first.jump }

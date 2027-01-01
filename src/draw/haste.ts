@@ -105,7 +105,7 @@ export const createHasteView = () => {
       much = mix(much, isFast ? hero.haste : hero.isGrounded ? 0 : much, 0.25)
       trail.unshift({ x: hero.x, y: hero.y })
       trail = trail.slice(0, LONG)
-      if (!isFast) return
+      if (!isFast || !hero.isGrounded) return
       gone += Math.abs(hero.x - hero.wasX)
       if (gone < STRIDE) return
       gone = 0
