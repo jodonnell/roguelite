@@ -6,27 +6,24 @@ lost 93 lines on balance. The two tools added 300.
 ## What the next session gains
 
 - **`npm run same`** tells in half a minute whether the game still plays as on `main`: 67 games from the same seeds, with every event
-  and all of the state. There are runs, fights with each lord, and tours through all rooms of a castle. `npm run same HEAD` is for
-  what isn't committed yet. It noticed one number that was changed by a ten-millionth.
-- **`npm run clashes busy src/sim`** lists the files that branches have changed that had a commit in the last 6 hours.
-- **`npm run clashes` works on a cloud VM again.** It broke off there, as a VM has only the newest history.
+  and all of the state. `npm run same HEAD` is for what isn't committed yet. It noticed a number changed by a ten-millionth.
+- **`npm run clashes busy src/sim`** lists what branches with a commit in the last 6 hours have changed. `npm run clashes` works on a
+  cloud VM now, where it broke off.
 
 ## What was made one
 
 - **Places in a room** for lecterns, blueprints and the seller: `spotsIn` in `stands.ts` instead of three walks over the floor.
 - **Doors of hidden rooms:** `asksIn` (the hero holds up before it) and `turnBy` (it opens bit by bit), for three and seven files.
 - **`clamp`, `smooth` and `middleOf`:** eight more copies are gone.
-- **Words of the tests**, in `test/sim/look.ts`: `foesOf`, `foeOf`, `isFree`, `isReady`, `knacksIn`, `craftsIn`. `isFree` meant two
-  things before. In some tests a key pressed then was lost, as the game stood still after a blow.
+- **Words of the tests**, in `test/sim/look.ts`: `foesOf`, `isFree`, `isReady` and others. `isFree` meant two things before.
 - **Helpers of tests:** `finds/swing.ts`, `secrets/openHall.ts`, `traps/stage.ts` and `session/playing.ts`.
 
 ## How it was checked
 
 - **`npm run same`** after each step in the rules, and at the end: all 67 games are the same as on `main`.
-- **All unit tests passed** after merging `main`. In a later full run two of 13,165 were over their 5 seconds, and nothing else was wrong:
-  `tester/session` and `hunter/roads`. Alone they take as long on `main` as here, but the first needs 4.5 to 5.1 seconds on this VM.
-  For claude/ci: it should do a little less.
-- No pictures were compared, as no file that draws has changed.
+- **All tests passed here** after merging `main`. Then I gave nine test files back to own-grandmother and touch-rule. The last full run
+  here failed in one of 13,165: `tester/session` took 6 seconds of a processor where 5 are allowed. Alone it takes as long on `main`, and
+  `claude/joins` has mended it already: with that file it passes. Lint, types, formatting and knip pass. No pictures were compared.
 
 ## What I would do next, once the branches are in
 
