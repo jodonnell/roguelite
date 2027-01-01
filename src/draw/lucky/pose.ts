@@ -83,7 +83,14 @@ export const leanOf = (lucky: Lucky, alpha: number): Lean => {
 type Head = Readonly<{ x: number; up: number; size: number }>
 
 /** Where the top of their body isn't where they have their head. */
-const HEADS: Partial<Record<FoeName, Partial<Head>>> = {}
+const HEADS: Partial<Record<FoeName, Partial<Head>>> = {
+  dandelord: { up: 66 },
+  dingle: { up: 60 },
+  lonesole: { up: 84 },
+  lumbago: { up: 92 },
+  puddlewick: { up: 62 },
+  sockdolager: { x: 30, up: 60, size: 0.8 },
+}
 
 export const headOf = (kind: FoeName): Head => {
   const { height, width } = kindOf(kind)
