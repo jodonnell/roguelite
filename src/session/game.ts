@@ -45,6 +45,7 @@ import type { Run } from "@/src/sim/state"
 import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type Buttons, NO_BUTTONS } from "./buttons"
+import { hurryOn, type Tale, taleOf } from "./belfry"
 import { type HenDoor, isHenDoor, nextDoor, openDoors } from "./doors"
 import { nextFeather, nextPlace } from "./feathers"
 import type { TitleChoice, TitlePage } from "./menu"
@@ -112,7 +113,18 @@ export type Screen =
       /** What was paid for since the last run. */
       bought: readonly UpgradeName[]
     }
-  | { name: "ending"; run: Run; part: EndingPart }
+  | {
+      /** What is told in the belfry after each win. */
+      name: "belfry"
+      run: Run
+      tale: Tale
+      steps: number
+      /** How long ago it was hurried on. */
+      since: number
+      /** What of the end of the story comes after it. */
+      part: EndingPart | null
+    }
+  | { name: "ending"; run: Run; part: Exclude<EndingPart, 1> }
   | {
       name: "summary"
       run: Run
@@ -181,6 +193,7 @@ const SETTLE_STEPS: Readonly<Record<ScreenName, number>> = {
   upgrades: 12,
   gate: 12,
   run: 0,
+  belfry: 60,
   ending: 90,
   summary: 24,
   chronicle: 20,
@@ -413,8 +426,11 @@ export const createGame = ({
     chronicle(legacy, run.deeds.done)
     save()
     opened = closed.filter((name) => isOpen(legacy, name))
-    if (part) show({ name: "ending", run, part })
-    else showSummary(run, opened)
+    if (run.ending !== "won") showSummary(run, opened)
+    else {
+      const tale = taleOf(legacy.family)
+      show({ name: "belfry", run, tale, steps: 0, since: 0, part })
+    }
   }
   const showChronicle = () => {
     const news = newsAt(legacy, "chronicle")
@@ -580,6 +596,22 @@ export const createGame = ({
         if (isSwept(run) && run.endingSteps < SWEEP.ends && !isConfirmed) break
         if (day) endVisit(run, day)
         else end(run)
+        break
+      }
+      case "belfry": {
+        const { run, tale, part } = screen
+        screen.steps += 1
+        screen.since += 1
+        if (!isConfirmed) break
+        const next = hurryOn(tale, screen.steps, screen.since)
+        if (next === null) {
+          // The first part of it was told up there.
+          if (part && part !== 1) show({ name: "ending", run, part })
+          else showSummary(run, opened)
+        } else if (next !== screen.steps) {
+          screen.steps = next
+          screen.since = 0
+        }
         break
       }
       case "ending":

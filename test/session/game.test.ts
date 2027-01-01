@@ -11,6 +11,7 @@ import { createPiece } from "@/src/sim/furniture/piece"
 import { gainPane } from "@/src/sim/secrets/gain"
 import { laidWith } from "@/src/sim/secrets/secret"
 import { affordable, isOpen } from "@/src/sim/legacy"
+import { candleNames } from "@/src/sim/candles"
 import { newsAt } from "@/src/sim/news"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
@@ -90,7 +91,7 @@ const fell = (game: Game) => {
 const win = (game: Game) => {
   toRun(game)
   fell(game)
-  for (let i = 0; i < 9 && game.screen.name !== "heirs"; i += 1) {
+  for (let i = 0; i < 20 && game.screen.name !== "heirs"; i += 1) {
     wait(game, LIGHT_STEPS)
     press(game, "confirm")
   }
@@ -100,6 +101,17 @@ const win = (game: Game) => {
 const turnPage = (game: Game) => {
   wait(game, LIGHT_STEPS)
   press(game, "confirm")
+}
+const PRESSES = 15
+const stepsUntil = (game: Game, name: string, buttonOf: () => string) => {
+  let steps = 0
+  while (game.screen.name !== name || steps === 0) {
+    const button = steps % PRESSES === 0 ? buttonOf() : ""
+    game.step({ ...NO_BUTTONS, ...(button && { [button]: true }) })
+    steps += 1
+    if (steps > 3000) throw new Error(`Stuck on the ${game.screen.name}`)
+  }
+  return steps
 }
 beforeEach(() => {
   saved = null
@@ -152,18 +164,7 @@ describe("a small secret", () => {
 })
 
 describe("the way back into a fight", () => {
-  const PRESSES = 15
   /** Plays on as somebody does who knows the way, and counts the steps. */
-  const stepsUntil = (game: Game, name: string, buttonOf: () => string) => {
-    let steps = 0
-    while (game.screen.name !== name || steps === 0) {
-      const button = steps % PRESSES === 0 ? buttonOf() : ""
-      game.step({ ...NO_BUTTONS, ...(button && { [button]: true }) })
-      steps += 1
-      if (steps > 3000) throw new Error(`Stuck on the ${game.screen.name}`)
-    }
-    return steps
-  }
   const fallen = () => {
     const game = openOldGame()
     game.legacy.bosses = 1
@@ -392,12 +393,34 @@ describe("the way through the game", () => {
     const game = newGame()
     toRun(game)
     fell(game)
-    expect(game.screen).toMatchObject({ name: "ending", part: 1 })
-    wait(game, 60)
-    press(game, "confirm")
-    expect(game.screen.name).toBe("summary")
+    expect(game.screen).toMatchObject({ name: "belfry", part: 1 })
+    stepsUntil(game, "summary", () => "confirm")
     turnPage(game)
     expect(game.screen.name).toBe("heirs")
+  })
+
+  it("tells it to the end if nobody presses, and waits there", () => {
+    const game = newGame()
+    toRun(game)
+    fell(game)
+    if (game.screen.name !== "belfry") throw new Error()
+    wait(game, game.screen.tale.ends + 60)
+    expect(game.screen.name).toBe("belfry")
+    press(game, "confirm")
+    expect(game.screen.name).toBe("summary")
+  })
+
+  it("has another part of the story after it, for enough candles", () => {
+    const game = newGame()
+    win(game)
+    const run = toRun(game)
+    run.candles.lit = candleNames.slice(0, 5)
+    fell(game)
+    expect(game.screen).toMatchObject({ name: "belfry", part: 2 })
+    stepsUntil(game, "ending", () => "confirm")
+    press(game, "confirm")
+    press(game, "confirm")
+    expect(game.screen.name).toBe("summary")
   })
 
   it("keeps what is new in the chronicle for whoever opens it", () => {
