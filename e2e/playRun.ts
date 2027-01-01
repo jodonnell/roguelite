@@ -216,6 +216,14 @@ const isShutIn = (page: Page) =>
     return siege?.state === "shut" || (siege?.state === "open" && isBeforeLord)
   })
 
+/** One more wave is enough to see: some halls have three, which takes a slow computer a minute. */
+const sendFewer = (page: Page) =>
+  page.evaluate(() => {
+    if (game.screen.name !== "run") return
+    const { rooms, at } = game.screen.run
+    rooms[at].siege?.waves.splice(1)
+  })
+
 /** How many colors the room has, if those that are nearly the same are one. */
 const colorsOf = async (page: Page) => {
   // What is shown over the room, at its top and its bottom, isn't the room.
@@ -274,7 +282,10 @@ export const goToBoss = async (
     if (isLast) return name
     await visit(name, i)
     // The gates stay down until all are gone.
-    if (await isShutIn(page)) await winRoom(page)
+    if (await isShutIn(page)) {
+      await sendFewer(page)
+      await winRoom(page)
+    }
     await goOn(page)
   }
 }

@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { isAtBeginning } from "@/src/sim/entrance"
 import { wayHomeIn } from "@/src/sim/homeward"
 import type { Legacy } from "@/src/sim/legacy"
+import { paidBy } from "@/src/sim/promises"
 import type { Run } from "@/src/sim/state"
 import { createGoldRecord } from "@/src/draw/moments/goldRecord"
 import { createPurseEye } from "@/src/draw/hunter/purseEye"
@@ -55,6 +56,7 @@ export const createPurseSign = () => {
   let shownIn: Run | null = null
   let room = -1
   let jump = 0
+  let homeJump = 0
   /** For how long it has been told, or null before that. */
   let told: number | null = null
 
@@ -78,7 +80,13 @@ export const createPurseSign = () => {
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
       eye.draw(run, seconds)
-      kept.text = String(legacy.gold)
+      // What a promise has paid is there already, though it is counted at the end.
+      const isCounted = legacy.family.at(-1)?.name === run.heir.name
+      const safe = legacy.gold + (isCounted ? 0 : paidBy(run))
+      if (kept.text !== String(safe)) homeJump = isNew ? 0 : 1
+      homeJump = Math.max(0, homeJump - seconds * 2.5)
+      home.scale.set(1 + Math.sin(homeJump * Math.PI) * 0.35)
+      kept.text = String(safe)
       prints.view.x = AMOUNT_AT + kept.width + PRINTS_AT
       prints.draw(run, seconds)
       const wide = prints.wide()

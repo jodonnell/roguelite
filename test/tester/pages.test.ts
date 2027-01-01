@@ -93,7 +93,8 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
         // A part of the purse of whoever falls gets home, but not from the castle of a day.
         const part = run.ending === "fallen" && !day ? heapsOf(run).home : 0
         const brought = pays ? run.gold : part
-        const expected = had + rewards + Math.max(least, brought)
+        const paid = day ? 0 : (game.legacy.family.at(-1)?.paid ?? 0)
+        const expected = had + rewards + paid + Math.max(least, brought)
         expect(game.legacy.gold).toBe(expected)
         presses = 0
         runs += 1

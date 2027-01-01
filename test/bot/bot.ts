@@ -434,7 +434,7 @@ export const createBot = (
     homing !== null &&
     run.step - run.began < GOES_ON_AFTER &&
     homing.isWorthIt() &&
-    (homing.isRisky() || (homing.isShy && hasSeenAll()))
+    (!!run.vow?.hasEnough || homing.isRisky() || (homing.isShy && hasSeenAll()))
   const straying = createStraying(run, keeper)
   const gifts = createGifts(run, keeper, hasEnough)
   const drumming = createDrumming(run)
@@ -517,9 +517,26 @@ export const createBot = (
     }
   }
 
+  /**
+   * Where what it has promised is, once it is next to a room that it knows, as the map
+   * shows it from then on. Whoever has been there in vain lets it be.
+   */
+  const promisedRoom = (): number | null => {
+    const { vow } = run
+    const room = (vow?.place ?? vow?.foe)?.room
+    if (room === undefined || run.rooms[room].isVisited || hasEnough())
+      return null
+    if (level.isHurried) return null
+    const isKnown = run.castle.rooms[room].exits.some(
+      ({ to }) => run.rooms[to].isVisited,
+    )
+    return isKnown ? room : null
+  }
   /** The door on the way to the nearest room that it hasn't been in. */
   const isWanted = (room: number) => {
     const { isVisited } = run.rooms[room]
+    const promised = promisedRoom()
+    if (promised !== null) return room === promised
     if (level.isHurried) return room === run.castle.boss
     const isLords = room === run.castle.boss
     if (!hasEnough()) return !isVisited && !(homing && isLords && !hasSeenAll())
@@ -752,7 +769,9 @@ export const createBot = (
           if (far < 160) goals.set(i, far / 20)
         })
       }
-      for (const { x, y } of wants()) {
+      const hat = run.vow?.place
+      const promised = hat?.room === run.at ? [hat] : []
+      for (const { x, y } of [...promised, ...wants()]) {
         ways.spots.forEach((spot, i) => {
           const far = Math.abs(spot.x - x)
           if (Math.abs(spot.y - y) < 1 && far < 50) goals.set(i, far / 10)
