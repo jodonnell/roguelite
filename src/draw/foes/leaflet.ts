@@ -382,10 +382,10 @@ export const leaflet: FoeGlass = {
       pose: {
         ...UNBURNT,
         nearArm: { turn: 1.3 },
-        farArm: { turn: -1.5, x: -4 },
+        farArm: { turn: -1.5, x: -11 },
         flap: { turn: -0.7 },
-        page: { turn: 0.1, y: -4, x: 1, tall: -0.12 },
-        left: { turn: 0.16, wide: 0.05 },
+        page: { turn: 0.1, y: -4, x: -1, tall: -0.12 },
+        left: { turn: 0.16, wide: -0.03 },
         farLeg: { turn: 0.9, y: -4 },
         nearLeg: { turn: 0.6, y: -4 },
       },
