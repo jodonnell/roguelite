@@ -453,6 +453,27 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     brim(copper, 27),
   ],
+  /** A seal the wrong way up, and a feather that is still wet. */
+  notarantula: ([wax, vellum, brass, ink]) => [
+    {
+      points: [2, -14, 6, -32, 18, -48, 30, -52, 26, -36, 14, -18, 8, -10],
+      colors: [ink],
+      outer: 4,
+      light: 1.25,
+    },
+    {
+      points: [-16, -4, -19, -18, -8, -27, 8, -26, 19, -16, 15, -4],
+      colors: [wax],
+      outer: 4,
+      light: 1.15,
+    },
+    {
+      points: [-17, -10, 17, -10, 17, -4, -17, -4],
+      colors: [vellum, brass],
+      outer: 3,
+      light: 1.2,
+    },
+  ],
   /** The one that blew under the bed, with somebody's tag on it. */
   nobody: ([a, b, band]) => [
     {

@@ -36,6 +36,7 @@ export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
   eavesdropper: "bell",
   eiderdowager: "brass",
   huffkin: "brass",
+  notarantula: "ink",
   tallboyar: "ribbon",
   hundredwight: "moon",
   hushpuppet: "ink",

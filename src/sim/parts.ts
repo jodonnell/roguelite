@@ -178,6 +178,7 @@ export const parts: readonly Part[] = [
   },
   {
     boss: "recordHall",
+    others: ["lastWill"],
     name: "Where It Is Written",
     where: "where it is written",
     tale: "Somebody in here reads the whole day out again, all night.",

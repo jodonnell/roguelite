@@ -97,6 +97,9 @@ const LORDS = {
     instead: { stop: "cross", stays: "cross", echo: "cross" },
     ideas: { stop: "stop", stays: "stays" },
   },
+  notarantula: {
+    known: ["bath", "carpet", "silver", "cat"],
+  },
   nobody: { known: ["slap", "sweep", "clap"] },
   tallboyar: {
     known: ["grabs", "shuts", "drops", "leans"],

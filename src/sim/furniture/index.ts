@@ -137,6 +137,7 @@ import { supperHatch } from "./supperHatch"
 import { fallingStar } from "./fallingStar"
 import { farRoof } from "./farRoof"
 import { fullStop } from "./fullStop"
+import { testament } from "./testament"
 import { looseThread } from "./looseThread"
 import { signHere } from "./signHere"
 import { thirstyPot } from "./thirstyPot"
@@ -236,6 +237,7 @@ const everything = () =>
     suds,
     supperBell: dangler,
     tallboy,
+    testament,
     thimbles,
     toad,
     towerClock,

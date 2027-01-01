@@ -112,6 +112,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "Nobody lost, and everybody was glad.",
     "Who was under the bed? Nobody. He came out.",
   ],
+  notarantula: [
+    "The Notarantula left everything to herself. It was about time.",
+    "She took off her spectacles, all four pairs.",
+    "Somebody left her something. She has put it in writing.",
+  ],
   omnibus: [
     "All volumes of the Omnibus were discontinued.",
     "The Omnibus was long, and could have used an editor.",

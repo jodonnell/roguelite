@@ -63,6 +63,7 @@ import { witchScenes } from "./foxglove"
 import { tollcrabFilms } from "./tollcrabAgain"
 import { stenotaphFilms } from "./stenotaph"
 import { bridegoneFilms } from "./bridegone"
+import { notarantulaFilms } from "./notarantula"
 import { hundredwightFilms } from "./hundredwight"
 import { duetFilms } from "./duet"
 import { firstHourFilms } from "./firstHour"
@@ -347,6 +348,7 @@ const bosses: readonly (readonly [FoeName, RoomName, number?])[] = [
   ["hundredwight", "weighHouse"],
   ["bridegone", "longRoofs"],
   ["stenotaph", "recordHall"],
+  ["notarantula", "lastWill"],
   ["nobody", "underTheBed", 4],
 ]
 
@@ -1277,6 +1279,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...tollcrabFilms,
   ...stenotaphFilms,
   ...bridegoneFilms,
+  ...notarantulaFilms,
   ...hundredwightFilms,
   ...duetFilms,
   ...againFilms,

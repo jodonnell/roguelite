@@ -42,6 +42,7 @@ import { createDrumming } from "./drumming"
 import { pressAt } from "./lordDoor"
 import { createGifts, REACHES } from "./gifts"
 import { climbIn } from "./climbing"
+import { pageToTurn, worthOfWill } from "./notary"
 import { ledgesNow } from "./ledges"
 import { type Aim, createStraying } from "./straying"
 import { imagine as thinkOf, tryOut } from "./tricks"
@@ -249,7 +250,13 @@ const TRICKS_WITHIN = 760
 /** It is in so much more of a hurry as it runs from the hunter. */
 const FLIGHT_HASTE = 3
 /** What lords send out that does more to themselves. */
-const SENT_BACK: readonly ShotLook[] = ["clapper", "honk", "boot", "slipper"]
+const SENT_BACK: readonly ShotLook[] = [
+  "clapper",
+  "honk",
+  "boot",
+  "slipper",
+  "spoon",
+]
 /** What it is worth to turn that against them. */
 const CLAPPER_WORTH = 40
 const HOUSE_WORTH = 40
@@ -679,7 +686,8 @@ export const createBot = (
         const seen = sight.foes.find((foe) => foe.id === id)
         if (!seen) return []
         const instead = strikeAt(run, seen)
-        return instead ? [instead] : (boxesInstead(run, seen) ?? boxesOf(seen))
+        if (instead) return [instead]
+        return pageToTurn(run, seen) ?? boxesInstead(run, seen) ?? boxesOf(seen)
       })
       // From some places it just gets there, or the foe comes nearer.
       for (const slack of [0, 40, 160]) {
@@ -907,6 +915,12 @@ export const createBot = (
       if (fall > 0) {
         hasRung = true
         worth += fall * (1 - t / 130)
+      }
+      const will =
+        stops && !hasRung ? worthOfWill(run, sight?.foes ?? [], box) : 0
+      if (will > 0) {
+        hasRung = true
+        worth += will * (1 - t / 130)
       }
       const lit = lamp(hero.facing)
       if (lit && stops && !hasRung && overlaps(box, lit)) {

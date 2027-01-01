@@ -34,6 +34,7 @@ const LORDS = {
   weighHouse: { spent: 7000, ideas: ["bowls", "plumb"] },
   longRoofs: { spent: 7000, ideas: [] },
   recordHall: { spent: 10000, ideas: ["stop", "stays"] },
+  lastWill: { spent: 10000, ideas: [] },
   underTheBed: { spent: 12000, ideas: [] },
 }
 const SPENT = Number(

@@ -103,6 +103,7 @@ import { shyShutters } from "./shyShutters"
 import { sleepyDrum } from "./sleepyDrum"
 import { strayKey } from "./strayKey"
 import { tellingWindow } from "./tellingWindow"
+import { testament } from "./testament"
 import { urn } from "./urn"
 import { farDoor, litDoor, sealedDoor, thinWall } from "./thinWall"
 import { bedWheel } from "./bedWheel"
@@ -273,6 +274,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   stuckDrawer,
   suds,
   tellingWindow,
+  testament,
   thinWall,
   supperBell,
   thimbles,

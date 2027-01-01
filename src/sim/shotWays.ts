@@ -164,6 +164,7 @@ const BATTED: Partial<Record<ShotLook, number>> = {
   pillow: 1,
   quill: 0.35,
   quaver: 1,
+  spoon: 1.1,
   squeal: 1,
 }
 
