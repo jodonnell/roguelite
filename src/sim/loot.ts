@@ -36,7 +36,7 @@ const BOUNCINESS = 0.5
 const SLOWEST_BOUNCE = 3
 /** Not before this: first it is seen to fly out. */
 const TAKEN_FROM_AGE = 22
-const TAKEN_WITHIN = 170
+export const TAKEN_WITHIN = 170
 const HAD_WITHIN = 46
 const TAKEN_SPEED = 20
 /** Gold comes in at most this many coins, which are worth more then. */

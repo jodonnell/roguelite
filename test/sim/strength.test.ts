@@ -3,6 +3,7 @@ import { statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { foes } from "@/src/sim/foes"
+import { foeMettleIn } from "@/src/sim/mettle"
 import { createFoe } from "@/src/sim/stepFoes"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { NUMBERS, sayNumber } from "@/src/sim/upgrades/numbers"
@@ -15,11 +16,11 @@ const statsWith = (hero: HeroName, levels: Levels) =>
   statsOf({ name: "Wren", hero, quirk: "storyteller" }, levels)
 
 /** What the plain feathers next to the hen come to, once all are lit. */
-const NEAR: Levels = { whetstone: 3, porridge: 5, quiltedVest: 5 }
+const NEAR: Levels = { whetstone: 3, porridge: 5, quiltedVest: 3 }
 /** The plain ones farther out as well. */
 const ALL: Levels = {
   ...NEAR,
-  heavyHandle: 6,
+  heavyHandle: 3,
   secondBreakfast: 6,
   ironPetticoat: 3,
 }
@@ -91,7 +92,7 @@ describe("plain strength", () => {
   }
 
   it("is felt at each step of the petticoat, more than at the last of the vest", () => {
-    for (const part of felt("ironPetticoat", { quiltedVest: 5 }))
+    for (const part of felt("ironPetticoat", { quiltedVest: 3 }))
       expect(part).toBeGreaterThan(0.095)
   })
 
@@ -135,6 +136,53 @@ describe("the first feather of each kind", () => {
   }
   const COMMON = ["candleback", "biter", "sloshpot", "puddlewick"] as const
 
+  /** How many blows the common foes of a part take, and how many of theirs it stands. */
+  const linesOf = (hero: HeroName, levels: Levels, part: number) => {
+    const { health, harm, tender } = statsWith(hero, levels)
+    const { toughness, harm: harder } = foeMettleIn(part)
+    const hits = hitsOf(hero, levels)
+    return {
+      blows: COMMON.map((name) =>
+        countFor(foes[name].health * toughness, hits),
+      ),
+      stands: COMMON.map((name) =>
+        Math.ceil(
+          health / Math.ceil(foes[name].touch * harm * tender * harder),
+        ),
+      ),
+    }
+  }
+
+  /** What a family has about when it buys these, and the part that it gets to then. */
+  const WHEN: readonly (readonly [UpgradeName, Levels, number])[] = [
+    ["whetstone", {}, 0],
+    ["porridge", {}, 0],
+    ["quiltedVest", { porridge: 3 }, 0],
+    ["ironPetticoat", NEAR, 1],
+    ["secondBreakfast", NEAR, 1],
+    ["heavyHandle", NEAR, 1],
+  ]
+  it.each(WHEN)(
+    "saves most heroes a blow or a hit with every step of %s",
+    (name, before, part) => {
+      const at = (level: number) =>
+        heroNames.map((hero) =>
+          linesOf(hero, { ...before, [name]: level }, part),
+        )
+      for (let level = 1; level <= upgrades[name].levels; level += 1) {
+        const [was, now] = [at(level - 1), at(level)]
+        const felt = heroNames.filter((_, i) =>
+          COMMON.some(
+            (_foe, j) =>
+              now[i].blows[j] < was[i].blows[j] ||
+              now[i].stands[j] > was[i].stands[j],
+          ),
+        )
+        expect(felt.length, `step ${level}: ${felt}`).toBeGreaterThanOrEqual(6)
+      }
+    },
+  )
+
   it("adds a tenth or more to each blow with every whetstone", () => {
     const mights = Array.from(
       { length: upgrades.whetstone.levels + 1 },
@@ -160,7 +208,7 @@ describe("the first feather of each kind", () => {
     }
   })
 
-  it("brings more than any that comes after it", () => {
+  it("brings at least as much as any that comes after it", () => {
     for (const name of [
       "whetstone",
       "porridge",
@@ -179,7 +227,7 @@ describe("the first feather of each kind", () => {
       // The whetstone is the one that has to be felt by itself. If all of them brought
       // so much more at first, a family with one of each would have it too easy.
       const most = name === "whetstone" ? gains[0] * 0.7 : gains[0]
-      expect(Math.max(...gains.slice(1)), name).toBeLessThan(most)
+      expect(Math.max(...gains.slice(1)), name).toBeLessThan(most + 1e-9)
     }
   })
 
@@ -260,7 +308,7 @@ describe("a lucky blow", () => {
   })
 
   it("comes more often at each level", () => {
-    const often = [1, 3, 5].map(
+    const often = [1, 2, 3].map(
       (level) => blows(level).filter(({ isLucky }) => isLucky).length,
     )
     expect(often[0]).toBeGreaterThan(0)

@@ -7,10 +7,10 @@ export const heavyHandle: Upgrade = {
   shows: "damage",
   branch: "strike",
   place: 3,
-  levels: 6,
-  cost: 300,
-  growth: 1.35,
+  levels: 3,
+  cost: 760,
+  growth: 2.15,
   change(stats, level) {
-    stats.might += 0.2 * level
+    stats.might += 0.4 * level
   },
 }

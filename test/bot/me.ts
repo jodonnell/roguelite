@@ -14,21 +14,24 @@ import { levelOf, playRun, type Setting, startWith } from "./measure"
  */
 
 type Start = Omit<Setting, "random" | "level" | "knobs">
-const COMMON = { porridge: 4, quiltedVest: 2, whetstone: 1, cloudBoots: 1 }
+const COMMON = { porridge: 4, quiltedVest: 1, whetstone: 1, cloudBoots: 1 }
 
-/** What the player had who was watched, on 2027-01-01: its best run, and three before. */
+/**
+ * What the player had who was watched, on 2027-01-01: its best run, and three before. Some
+ * steps have been joined since, so it is as many of those as come nearest to it.
+ */
 const STARTS = {
   bellguard: {
     heir: { name: "Bot", hero: "bellguard", quirk: "ownCloud" },
     levels: {
       porridge: 5,
-      quiltedVest: 3,
+      quiltedVest: 2,
       whetstone: 3,
       cloudBoots: 1,
-      deepPurse: 2,
-      honeyThimble: 2,
+      deepPurse: 1,
+      honeyThimble: 1,
       swallowRibbon: 1,
-      luckyPenny: 2,
+      luckyPenny: 1,
       warmPie: 1,
     },
     worn: {
@@ -45,7 +48,7 @@ const STARTS = {
   },
   miller: {
     heir: { name: "Bot", hero: "miller", quirk: "storyteller" },
-    levels: { porridge: 3, quiltedVest: 2, whetstone: 1 },
+    levels: { porridge: 3, quiltedVest: 1, whetstone: 1 },
     gone: 9,
   },
   foxglove: {
