@@ -15,6 +15,7 @@ import { castsIn } from "@/src/sim/conjure"
 import { waysHomeOf } from "@/src/sim/homeward"
 import { allFurniture } from "@/src/sim/furniture"
 import { type Input, NO_INPUT } from "@/src/sim/input"
+import { isSpared } from "@/src/sim/loot"
 import { boxOfProp } from "@/src/sim/props"
 import { tellKnack } from "@/src/sim/knack"
 import { isWon } from "@/src/sim/room"
@@ -778,7 +779,8 @@ export const createBot = (
       }
       const isWorthIt =
         run.step - looted.step < LOOT_PATIENCE && !straying.hasLeft("loot")
-      for (const { x, y } of isWorthIt ? loot : []) {
+      const wanted = loot.filter((one) => !isSpared(run, one))
+      for (const { x, y } of isWorthIt ? wanted : []) {
         ways.spots.forEach((spot, i) => {
           const far = Math.hypot(spot.x - x, spot.y - 63 - y)
           if (far < 160) goals.set(i, far / 20)
