@@ -26,8 +26,13 @@ type Blow = Readonly<{
   health?: number
 }>
 
+/** Nobody hits any more after so many steps, so that the next film begins afresh. */
+const TAPS = 130
+
 const tapAt = (from: number, every = 24) => ({
-  press: (at: number) => ({ attack: at >= from && (at - from) % every < 3 }),
+  press: (at: number) => ({
+    attack: at >= from && at < TAPS && (at - from) % every < 3,
+  }),
 })
 const holdFor = (steps: number) => ({
   press: (at: number) => ({ attack: at >= 6 && at < 6 + steps }),
@@ -126,7 +131,7 @@ Object.assign(canvas, { width: WIDE, height: HIGH })
 const context = canvas.getContext("2d")
 /** After so many steps without a hit, there is none. */
 const PATIENCE = 220
-const RESTS = 90
+const RESTS = 200
 
 /** What is seen of it at the hit, and after each of so many steps. */
 const shoot = async (
