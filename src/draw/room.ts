@@ -512,11 +512,11 @@ export const createRoomView = (): RoomView => {
   const showTiles = (now: Shown) => {
     now.toShow = now.toShow.filter((job) => {
       const name = nameOf(job)
-      const sources = store.get(name)
-      if (sources === undefined) return true
-      if (sources) {
+      const painted = store.get(name)
+      if (painted === undefined) return true
+      if (painted) {
         const area = tilesOf(job.layer, now.size)[job.tile]
-        scene.addTile(name, job.layer, area, sources)
+        scene.addTile(name, job.layer, area, painted)
       } else empty.add(name)
       return false
     })
