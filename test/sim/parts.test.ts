@@ -3,7 +3,7 @@ import { almanacFor, MANY_GONE } from "@/src/sim/almanac"
 import { buildCastle, type Castle } from "@/src/sim/castle"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
-import { hasFoe, hasRoom, parts } from "@/src/sim/parts"
+import { hasFoe, hasRoom, lordsOf, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { newRun } from "./play"
@@ -19,8 +19,8 @@ const roomNames = Object.keys(rooms) as RoomName[]
 const bossRooms = roomNames.filter((name) => rooms[name].kind === "boss")
 
 describe("the parts of the castle", () => {
-  it("each end in the hall of another lord, and none is left out", () => {
-    expect(parts.map(({ boss }) => boss).sort()).toEqual(bossRooms.sort())
+  it("each end in halls of their own lords, and none is left out", () => {
+    expect(numbers.flatMap(lordsOf).sort()).toEqual(bossRooms.sort())
   })
 
   it("have every room and every foe somewhere", () => {
@@ -142,5 +142,23 @@ describe.each(numbers)("part %i", (part) => {
       const castle = castleOf(part, seed, 1)
       expect(castle.rooms[castle.boss].template).toBe(parts[part].boss)
     }
+  })
+})
+
+describe.each(numbers)("the lords at the end of part %i", (part) => {
+  const [first] = lordsOf(part)
+  const lordIn = (seed: number, beaten = {}) => {
+    const { castle } = newRun({ seed, part, beaten })
+    return castle.rooms[castle.boss].template
+  }
+
+  it("begin with the first, until the family has beaten that one", () => {
+    for (const seed of SEEDS.slice(0, 12)) expect(lordIn(seed)).toBe(first)
+  })
+
+  it("are all met after that, and the seed says which", () => {
+    const met = SEEDS.map((seed) => lordIn(seed, { [first]: 1 }))
+    expect(new Set(met)).toEqual(new Set(lordsOf(part)))
+    expect(lordIn(7, { [first]: 1 })).toBe(met[7])
   })
 })

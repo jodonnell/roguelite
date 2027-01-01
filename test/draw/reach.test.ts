@@ -42,7 +42,10 @@ const STEPS = 1500
 type Sides = "ahead" | "behind" | "above" | "below"
 type Reach = Record<Sides, number>
 
-const kinds = Object.keys(foes) as (keyof typeof foes)[]
+/** What is drawn of the Tallboyar is as large as his hall, and is measured there. */
+const kinds = (Object.keys(foes) as (keyof typeof foes)[]).filter(
+  (kind) => kind !== "tallboyar",
+)
 /** Each kind, and each champion there is. */
 const all = [
   ...kinds.map((kind) => ({ name: kind, kind, isChampion: false })),

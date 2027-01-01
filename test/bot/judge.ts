@@ -4,7 +4,7 @@ import type { HeroName } from "@/src/sim/heroes"
 import { statsOf } from "@/src/sim/heirs"
 import type { IdeaName } from "@/src/sim/ideas"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
-import { parts } from "@/src/sim/parts"
+import { partOfLord, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { attacksKnown, isLord } from "@/src/sim/revenge/attacks"
 import { type Remembered, seatOf } from "@/src/sim/revenge/memory"
@@ -80,7 +80,7 @@ export const judgeFight = (job: Judged) => {
   const heir = { name: "Bot", hero, quirk: "storyteller" } as const
   const levels = outfitFor(spent, seed)
   // One lord has no part of his own. He is found in the last.
-  const at = parts.findIndex((one) => one.boss === boss)
+  const at = partOfLord(boss)
   const part = at < 0 ? parts.length - 1 : at
   const stats = statsOf(heir, levels, { worn: {} })
   const run = startRun({
@@ -91,6 +91,7 @@ export const judgeFight = (job: Judged) => {
     stats,
     part,
     last: part,
+    lord: at < 0 ? undefined : boss,
   })
   const [{ door }] = run.castle.rooms[run.castle.boss].exits
   if (at < 0) enterBoss(run, boss)

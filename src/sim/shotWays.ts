@@ -13,6 +13,7 @@ import {
 } from "./grid"
 import { isOver, panY, scalesIn, sideOf } from "./foes/hundredwightHeft"
 import { knockHoop } from "./foes/hundredwightRing"
+import { hop } from "./foes/mothball"
 import { tell } from "./furniture/piece"
 import { payBack, sendHeirloomBack } from "./hunter/coins"
 import { launch, type Shot, type ShotLook } from "./shots"
@@ -144,6 +145,7 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
   if (shot.look === "wave") turnAtWall(run, shot)
   if (shot.look === "pip") return !takeRoot(run, shot)
   if (shot.look === "ounce") lieInPan(run, shot)
+  if (shot.look === "mothball") hop(run, shot)
   if (shot.look !== "gust" && shot.look !== "crown") return true
   // It keeps to the ground, up and down slopes, and ends where that does.
   const floor = walkTo(gridOf(run), { x: shot.wasX, y: shot.y }, shot.x)
@@ -155,6 +157,7 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
 const BATTED_SPEED = 23
 const BATTED: Partial<Record<ShotLook, number>> = {
   honk: 1,
+  mothball: 1.2,
   ounce: 0.8,
   pillow: 1,
   quill: 0.35,

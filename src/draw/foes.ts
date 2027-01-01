@@ -68,6 +68,7 @@ const createFoeView = (foe: Foe) => {
       ? createHollowFigure(id)
       : createFoeFigure(glassOf(foe), id)
   // It has to be seen before any wall, so there is white around it.
+  const isHall = kind === "tallboyar"
   const warning = new Container({
     children: [createHalo(warningGlass, 9), createPart(warningGlass).view],
   })
@@ -98,6 +99,8 @@ const createFoeView = (foe: Foe) => {
       // Lords have a hall of their own, where nobody loses them.
       figure.edge(isLord ? 0 : edgeOfFoes())
       figure.draw(foe, alpha)
+      // One that is as large as his hall is drawn with what stands in it.
+      figure.view.visible = !isHall
       // It is a ghost, and can be gone.
       figure.view.alpha = reign && kind === "overdue" ? seenOfMatron(foe) : 1
       const { x, y } = placeOf(foe, alpha)
@@ -105,7 +108,8 @@ const createFoeView = (foe: Foe) => {
       ward.position.set(x, y - height / 2)
       ward.rotation = time * 0.03
       ward.scale.set((reach + Math.sin(time * 0.1) * 3) / WARD_REACH)
-      warning.visible = foe.mood === "windup" && isWarnedBy(foe) && !foe.rises
+      warning.visible =
+        foe.mood === "windup" && isWarnedBy(foe) && !foe.rises && !isHall
       if (!warning.visible) {
         high = 0
         return

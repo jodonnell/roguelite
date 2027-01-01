@@ -29,6 +29,11 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     noise(synth, { from: 900, to: 260, length: 0.16, loud: 0.34, q: 1.6 })
     tone(synth, { from: 330, to: 110, length: 0.12, loud: 0.24 })
   },
+  /** It bursts into a small, clean cloud. */
+  mothball(synth) {
+    bar(synth, { pitch: vary(620, 0.08), length: 0.06, loud: 0.3 })
+    noise(synth, { from: 1500, to: 600, length: 0.16, loud: 0.22, q: 0.8 })
+  },
   button: (synth) =>
     bar(synth, { pitch: vary(880, 0.05), length: 0.07, loud: 0.2 }),
   candle(synth) {

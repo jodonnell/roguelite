@@ -20,7 +20,13 @@ const inHall = (hall: RoomName, ...lit: CandleName[]) => {
   run.candles = createCandles(lit, run.castle)
   run.hero.safeSteps = 1e6
   play(run, {}, 5)
-  for (const lord of lordsIn(run)) lord.health *= 0.5
+  // One of them has locks, and a blow at one of these does nothing to the next.
+  for (let i = 0; i < 3; i += 1) {
+    for (const lord of lordsIn(run)) {
+      if (lord.health > kindOf(lord.kind).health * 0.7) lord.health *= 0.5
+    }
+    play(run, {}, 1)
+  }
   return run
 }
 const fell = (run: Run, foe: Foe) => {

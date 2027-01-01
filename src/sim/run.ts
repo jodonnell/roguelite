@@ -84,7 +84,7 @@ import { stepLoot } from "./loot"
 import { stepPairs } from "./pairs/stepPairs"
 import { quirksOf } from "./quirks"
 import { createOdd } from "./quirks/odd"
-import { LAST_PART } from "./parts"
+import { LAST_PART, lordFor } from "./parts"
 import { seedRandom } from "./random"
 import { introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
@@ -161,6 +161,8 @@ type RunOptions = Readonly<{
   isNew?: boolean
   /** What the heir before this one has left, and what its castle was like. */
   left?: Left
+  /** The hall of the lord of this part, if the seed isn't to decide between them. */
+  lord?: RoomName
   /** The part of the castle that it sets out in, and the last that it can get to. */
   part?: number
   last?: number
@@ -200,6 +202,7 @@ export const startRun = ({
   remembered,
   isNew = false,
   left,
+  lord,
   part = 0,
   last = LAST_PART,
   from = part,
@@ -229,6 +232,7 @@ export const startRun = ({
     : buildCastle(keeper, almanac, {
         hasLodger,
         part,
+        lord: lord ?? lordFor(random, part, beaten),
         // Further in, the entrance of the part is the place for that.
         isTrial: isNew && part === 0,
         hasTraps: holds.includes("traps"),
