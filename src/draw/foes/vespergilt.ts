@@ -509,6 +509,38 @@ const SNAPS = {
   ease: creep,
 }
 
+/** A plaster on its brow: nobody has seen it so, but for who drove it off. */
+const plaster: Glass = [
+  [-26, -44, 10, -20],
+  [-22, -18, 6, -46],
+].map((points) => ({
+  points: limb(points, [13, 13]),
+  colors: ["#ffb6a0"],
+  isSharp: true,
+  light: 1.5,
+  outer: 3.6,
+  painted: { deep: "#c0605a", high: "#fff0e0", round: 5 },
+}))
+
+/** Out of breath, with its tongue out. */
+const pants: Glass = [
+  ...open(12),
+  {
+    points: [4, 32, 18, 32, 21, 48, 15, 58, 7, 56, 3, 46],
+    colors: ["#ff8a9a"],
+    light: 1.4,
+    outer: 2.6,
+    painted: { deep: "#a03a5a", high: "#ffd0d0", round: 6 },
+  },
+]
+
+/** How it is as it lets go of the hero: hurt, or tired, or in no hurry at all. */
+const goesAs = (foe: Foe): "hurt" | "tired" | null => {
+  const goes = isBat(foe) && foe.mood === "idle" ? foe.hunt?.goes : undefined
+  if (goes === undefined || goes === "lord" || goes === "lucky") return null
+  return goes === "hurt" ? "hurt" : "tired"
+}
+
 /** Where its middle is over its feet, whichever shape it has. */
 const middleOf = ({ height }: Foe) => -height / 2 / SCALE
 
@@ -579,6 +611,8 @@ export const vespergilt: FoeGlass = {
         strike: eyesIn("angry", "#4a0610"),
         rest: eyesIn("tired"),
         "rest stung": eyesIn("dazed"),
+        "idle hurt": eyesIn("dazed"),
+        "idle tired": eyesIn("tired"),
       },
     },
     mouth: {
@@ -589,12 +623,44 @@ export const vespergilt: FoeGlass = {
         "windup baits": smirk,
         strike: open(10),
         "rest stung": open(8),
+        "idle hurt": open(6),
+        "idle tired": pants,
       },
+    },
+    plaster: {
+      on: "skull",
+      looks: { idle: plaster },
+      wears: (foe) => (foe.hunt?.goes === "hurt" ? "idle" : undefined),
     },
     ruff: { at: [0, -20], late: 0.06, glass: ruff },
   },
+  acts: (foe) => goesAs(foe) ?? foe.attack,
   poses: {
     idle: { pose: AS_BAT, steps: 16 },
+    // One wing hangs, and the other has to do it all.
+    "idle hurt": {
+      pose: {
+        ...AS_BAT,
+        all: { turn: 0.3 },
+        head: { ...AS_BAT.head, turn: -0.12, y: 68 },
+        nearEar: { turn: -0.7 },
+        farEar: { turn: 0.8 },
+        farSail: { turn: 0.95, wide: -0.34, tall: -0.1 },
+      },
+      steps: 16,
+    },
+    // It hangs in the air like something wet.
+    "idle tired": {
+      pose: {
+        ...AS_BAT,
+        head: { ...AS_BAT.head, y: 74, turn: 0.1 },
+        nearEar: { turn: -0.9 },
+        farEar: { turn: 0.9 },
+        farSail: { turn: 0.34 },
+        nearSail: { turn: -0.34 },
+      },
+      steps: 24,
+    },
     // Out of the bat it folds up, head first, and stands there in its cloak.
     windup: { pose: AS_ITSELF, steps: 30, ease: creep },
     "windup dons": {
@@ -802,6 +868,23 @@ export const vespergilt: FoeGlass = {
     const worn = {
       second: SMALL,
       third: SMALL,
+    }
+    const goes = goesAs(foe)
+    if (goes) {
+      // It sinks, and heaves itself up again with two quick beats.
+      const part = (time / (goes === "hurt" ? 34 : 52)) % 1
+      const beat = part < 0.5 ? Math.sin(part * Math.PI * 8) : 0
+      const sinks = Math.sin(part * Math.PI * 2) * (goes === "hurt" ? 15 : 11)
+      const limp = goes === "hurt" ? 0.12 : 1
+      return {
+        all: {
+          y: middle - sinks,
+          turn: goes === "hurt" ? beat * 0.09 : 0,
+        },
+        nearSail: { turn: -beat * 0.6 },
+        farSail: { turn: beat * 0.6 * limp },
+        ...worn,
+      }
     }
     if (isBat(foe) && foe.mood === "idle") {
       const beat = Math.sin(time * 0.2)

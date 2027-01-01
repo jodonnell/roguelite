@@ -54,6 +54,9 @@ export const createArrival = () => {
       wasCalled = isCalled
       // Once it is beaten, nobody has to run any more.
       steps = run.hunter?.isBeaten ? Infinity : steps + 1
+      // Nor from one that has had enough: its name goes at once.
+      if (run.hunter?.mood === "prowls")
+        steps = Math.max(steps, STAYS.line + COMES)
       if (!hasSaid && isHuntedHere(run) && isInSight(run)) {
         hasSaid = true
         steps = 0

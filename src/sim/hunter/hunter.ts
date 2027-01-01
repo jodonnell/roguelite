@@ -1,4 +1,4 @@
-import type { Foe } from "@/src/sim/foes/foe"
+import type { Foe, GivesUp } from "@/src/sim/foes/foe"
 import { isLuckyOne } from "@/src/sim/lucky/lucky"
 import type { Room, Run } from "@/src/sim/state"
 
@@ -32,6 +32,8 @@ export type Hunter = {
   /** How often it has come after the hero, and how often that got away. */
   hunts: number
   shaken: number
+  /** Why it has given up, until it hunts again. */
+  gaveUp: GivesUp | null
   /** Somebody has called it with its bell, and it stays until that is settled. */
   isCalled: boolean
   /** It has felled the hero, and has taken its purse: see `hoard.ts`. */

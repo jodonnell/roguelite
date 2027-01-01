@@ -1,4 +1,4 @@
-import type { Hunt } from "@/src/sim/foes/foe"
+import type { GivesUp, Hunt } from "@/src/sim/foes/foe"
 import { isAtBeginning } from "@/src/sim/entrance"
 import { spillHoard } from "./beaten"
 import { BAT_SPEED, foldUp, isBat, vespergilt } from "@/src/sim/foes/vespergilt"
@@ -111,6 +111,7 @@ export const releaseHunter = (run: Run, before?: Hunter | null) => {
     to: null,
     hunts: before?.hunts ?? 0,
     shaken: before?.shaken ?? 0,
+    gaveUp: before?.gaveUp ?? null,
     isCalled: false,
     hasPurse: false,
     isBeaten: before?.isBeaten ?? false,
@@ -121,7 +122,8 @@ export const releaseHunter = (run: Run, before?: Hunter | null) => {
   foe.hoard = run.hoard
 }
 
-type What = "calls" | "nears" | "comes" | "shies" | "leaves" | "loses" | "feeds"
+type What =
+  "calls" | "nears" | "comes" | "shies" | "tires" | "leaves" | "loses" | "feeds"
 const tell = (run: Run, what: What, { x, y }: Spot = run.hero) =>
   run.events.push({ type: "hunter", what, x, y })
 
@@ -134,6 +136,7 @@ const setMood = (hunter: Hunter, mood: Hunter["mood"]) => {
     to: null,
     hasSeen: false,
     fresh: hunter.foe.health,
+    gaveUp: null,
   })
 }
 
@@ -274,15 +277,16 @@ const stepAway = (run: Run, hunter: Hunter) => {
   else if (isNear) tell(run, "nears")
 }
 
-const breakOff = (hunter: Hunter) => {
+const breakOff = (hunter: Hunter, why: GivesUp) => {
   setMood(hunter, "prowls")
+  hunter.gaveUp = why
   hunter.appetite = 0
   hunter.isCalled = false
   hunter.shaken += 1
 }
 
-const loseTrail = (run: Run, hunter: Hunter) => {
-  breakOff(hunter)
+const loseTrail = (run: Run, hunter: Hunter, why: GivesUp = "lost") => {
+  breakOff(hunter, why)
   tell(run, "loses")
 }
 
@@ -329,7 +333,7 @@ const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
     const isComing = far <= SMELLS_WITHIN || run.hero.vx === 0
     hunter.lost = isComing ? Math.max(0, hunter.lost - 2) : hunter.lost + 1
     if (isLosing(run, hunter)) {
-      breakOff(hunter)
+      breakOff(hunter, "hurt")
       spillHoard(run, foe)
     } else if (hunter.lost >= LOSES_AFTER || hunter.idle >= BORED_AFTER) {
       loseTrail(run, hunter)
@@ -343,13 +347,14 @@ const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
     }
   }
   const door = doorNow(run, hunter, doorsFrom(run, run.at))
-  if (door === null) return { to: middle, mayTurn: false, hunger }
+  const goes = isAfterLucky(run) ? "lucky" : (hunter.gaveUp ?? "lost")
+  if (door === null) return { to: middle, mayTurn: false, hunger, goes }
   if (isBat(foe) && isAt(hunter, doors[door])) {
     tell(run, "leaves", middle)
     goThrough(run, hunter, door)
     return null
   }
-  return { to: middleOfDoor(doors[door]), mayTurn: false, hunger }
+  return { to: middleOfDoor(doors[door]), mayTurn: false, hunger, goes }
 }
 
 /** The hero has come into the room that it is in. */
@@ -365,7 +370,9 @@ const meet = (run: Run, hunter: Hunter) => {
   // Whoever comes in has room to breathe.
   if (farOf(middleOf(hunter), heroAt) < SHIES_WITHIN)
     hunter.to = placeAway(run, at, heroAt)
-  tell(run, hunter.to ? "shies" : "comes", middleOf(hunter))
+  const what =
+    hunter.mood === "prowls" ? "tires" : hunter.to ? "shies" : "comes"
+  tell(run, what, middleOf(hunter))
   // It may have hung where there is no longer any room for it.
   const { foe } = hunter
   if (!hasRoomFor(rooms[at].grid, foe))
@@ -383,7 +390,7 @@ export const stepHunter = (run: Run) => {
   hunter.steps += 1
   // It doesn't visit lords, and nobody on the way in to one.
   const isOutOfIt = isGoingIn(run)
-  if (isOutOfIt && hunter.mood === "hunts") loseTrail(run, hunter)
+  if (isOutOfIt && hunter.mood === "hunts") loseTrail(run, hunter, "lord")
   if (hunter.mood === "prowls" && !isOutOfIt && !isAfterLucky(run)) {
     hunter.appetite = Math.min(1, hunter.appetite + 1 / patienceFor(run.gold))
     if (hunter.appetite === 1 && canCome(run, hunter)) {
