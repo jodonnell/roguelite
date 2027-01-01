@@ -21,6 +21,8 @@ const USUAL: Way = "lit"
 
 /** The color of the edge that every foe has, and nothing else. */
 export const FOE_EDGE = "#f0b4ff"
+/** And around the hero, and whatever stands in for it. */
+export const HERO_EDGE = "#fff3cf"
 
 let way: Way = USUAL
 /** For whoever has chosen to see danger more clearly, the room holds back further. */
