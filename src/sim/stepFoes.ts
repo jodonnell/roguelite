@@ -242,11 +242,11 @@ const ifSeen =
   }
 
 /**
- * In so many steps out of ten one counts twice, where foes are kindest and boldest.
+ * So many more steps than ten count in each ten, where foes are kindest and boldest.
  * They only hurt as they strike, so they don't stand about for long in between.
  */
 const HURRY: Partial<Record<Foe["mood"], readonly [number, number]>> = {
-  idle: [3, 10],
+  idle: [3, 20],
   rest: [0, 10],
 }
 
@@ -257,7 +257,7 @@ const HURRY_OF_LORDS: typeof HURRY = { idle: [0, 10], rest: [0, 4] }
 const LUCKY_BOLDNESS = 0.6
 
 /** Whoever was hit or run into waits for so many steps at once in each. */
-const IMPATIENCE = 2
+const IMPATIENCE = 3
 
 /** Whether the hero is in it: that does no harm, but it doesn't like it. */
 const isRunInto = (foe: Foe, { hero }: Run) => overlaps(boxOf(foe), boxOf(hero))
@@ -277,7 +277,8 @@ const hurryOf = (foe: Foe, run: Run): number => {
   if (isWaiting && (isNicked || isRunInto(foe, run))) return IMPATIENCE
   const boldness = Math.max(rooms[at].boldness, luck ? LUCKY_BOLDNESS : 0)
   const hurry = (isLord ? HURRY_OF_LORDS : HURRY)[mood] ?? [0, 0]
-  return step % 10 < byBoldness(boldness, ...hurry) ? 1 : 0
+  const more = byBoldness(boldness, ...hurry)
+  return Math.floor(more / 10) + (step % 10 < more % 10 ? 1 : 0)
 }
 
 /** A champion comes to itself just as soon if it is hit meanwhile. */
