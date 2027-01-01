@@ -110,7 +110,7 @@ const session = (seed: number) => {
 }
 
 /** Which of them end a run so soon changes with the rules, so there are a few. */
-const SEEDS = [2, 16, 22]
+const SEEDS = [2, 22, 36]
 const ended = { doors: 0, replays: 0 }
 
 it.each(SEEDS)("goes on and plays back as it was, family %i", (seed) => {
