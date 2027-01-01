@@ -16,7 +16,7 @@ const RUN = "run"
 const TURN = "turn"
 
 /** A run, and what the family had before it: what it has learned since is in the run. */
-export type Kept = Readonly<{ legacy: Legacy; run: Run }>
+type Kept = Readonly<{ legacy: Legacy; run: Run }>
 
 type Keeper = Readonly<{
   load: (seed: number) => Readonly<{ legacy: Legacy; run: Run | null }>

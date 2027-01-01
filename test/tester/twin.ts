@@ -22,7 +22,7 @@ const glance = ({ random, step, at, hero, gold, rooms, shots, freeze }: Run) =>
     .concat(shots.length, ...rooms[at].foes.map(({ x, y }) => [x, y]))
     .join()
 
-export const twinOf = (run: Run): Run => readBack(writeDown(run)) as Run
+const twinOf = (run: Run): Run => readBack(writeDown(run)) as Run
 
 /** The first thing that isn't the same in both, by the way to it. */
 const differenceOf = (a: unknown, b: unknown, way = "run"): string | null => {
