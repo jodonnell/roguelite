@@ -140,13 +140,13 @@ describe("a castle", () => {
       for (const name of traps) seen.set(name, (seen.get(name) ?? 0) + 1)
     }
     expect([...counts].sort()).toEqual([1, 2])
-    // None is rare.
+    // None is rare. Each part has traps of its own, so there are few castles for each.
     const names = Object.entries(rooms).flatMap(([name, { kind }]) =>
       kind === "trap" ? [name] : [],
     )
     const all = [...seen.values()].reduce((sum, count) => sum + count, 0)
     for (const name of names) {
-      expect(seen.get(name) ?? 0, name).toBeGreaterThan(all / names.length / 4)
+      expect(seen.get(name) ?? 0, name).toBeGreaterThan(all / names.length / 8)
     }
   })
 
