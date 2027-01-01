@@ -95,7 +95,9 @@ export const createCoach = (): Coach => {
       return [{ what: "drop", deed: "drop", words: "Go down" }]
     }
     const known = run.rooms.filter(({ isVisited }) => isVisited).length
-    if (run.hasMap && known >= MANY_ROOMS && !isFoeNear(run)) {
+    // Nobody looks at a map before the room is won.
+    const isWon = run.rooms[run.at].foes.length === 0
+    if (run.hasMap && known >= MANY_ROOMS && isWon) {
       return [{ what: "map", deed: "map", words: "Hold for the whole map" }]
     }
     // The first castle has its windows.
