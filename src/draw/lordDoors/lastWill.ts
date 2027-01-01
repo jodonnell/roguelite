@@ -28,11 +28,11 @@ const PAIRS = [
 
 const lines = [-366, -336, -306, -84, -60, -36].flatMap((y, i) => {
   const wide = i === 0 ? 44 : i === 1 ? 70 : 82
-  return between([-wide, y], [wide, y], 2, ([x], at) =>
+  return between([-wide, y], [wide, y], 2, (_, at) =>
     line(
       [
         at ? 6 : -wide, y, at ? wide * 0.4 : -wide * 0.6, y - 5,
-        at ? wide * 0.7 : -wide * 0.3, y + 4, at ? wide : x * 0 - 6, y - 2,
+        at ? wide * 0.7 : -wide * 0.3, y + 4, at ? wide : -6, y - 2,
       ], // prettier-ignore
       3.2,
       { paint: INKY, strength: 0.75, width: [3.2] },

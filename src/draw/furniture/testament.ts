@@ -5,6 +5,7 @@ import {
   type Clause,
   type Heir,
   notaryIn,
+  NOTHING,
   SHEET,
   SLOTS,
   type Thing,
@@ -204,7 +205,7 @@ const createThing = (name: ThingName) => {
         }
         if (phase === "back") view.rotation = Math.sin(age * 0.7) * 0.06
         if (phase === "held") {
-          view.position.set(x + 20, y + 42)
+          view.position.set(x + 20, y + 56)
           view.rotation = Math.PI + Math.sin(time / 13) * 0.07
           view.position.y -= BATH.height
           view.scale.set(0.84)
@@ -226,7 +227,7 @@ const createThing = (name: ThingName) => {
         view.rotation = Math.sin(time * 0.5) * (isWarning ? 0.12 : 0.3)
         if (phase === "comes" && heir === "hero") view.alpha = 0.4
         if (phase === "held") {
-          view.position.set(x + 62, y + 176)
+          view.position.set(x + 62, y + 190)
           view.rotation = 0.3 + Math.sin(time / 13) * 0.07
         }
       }
@@ -243,7 +244,7 @@ const createThing = (name: ThingName) => {
         if (phase === "lies") view.alpha = clamp((40 - age) / 10)
         if (phase === "held") {
           view.scale.set(0.92)
-          view.position.set(x + 30, y + 132)
+          view.position.set(x + 30, y + 146)
         }
         void leaps
       }
@@ -313,16 +314,11 @@ const drawMarks = (
   if (isToLeap) spotAt(toX, CAT.width / 2)
 }
 
-/** At the end all of it is hers, and nobody had to write that down. */
-const LAST: readonly Clause[] = (["tea", "cat", "silver"] as const).map(
-  (thing, slot) => ({
-    thing,
-    slot,
-    heir: "lord",
-    state: "waits",
-    isTied: false,
-  }),
-)
+/** One of the free leaves of the family tree behind her: see `familyTree.ts`. */
+const LEAF = { x: 1166, y: 618, size: 1.12 }
+/** So long after she is gone, she is found to be on it. */
+const JOINS = 96
+const LANDS = 16
 
 /** Threads from the roof, by which the pages hang, and her ribbon. */
 const drawSilk = (silk: Graphics, page: readonly Clause[], age: number) => {
@@ -364,12 +360,14 @@ export const testament: FurnitureLook = {
     const sheets: SheetFigure[] = SLOTS.map((__, slot) =>
       createSheet(slot, run),
     )
+    const member = createPart(ladySeal).view
+    member.position.set(LEAF.x, LEAF.y)
     const marks = new Graphics()
     const things = Object.fromEntries(
       THINGS.map((name) => [name, createThing(name)]),
     ) as Record<ThingName, ThingFigure>
     const view = new Container({
-      children: [silk, ...sheets.map((one) => one.view), ribbon, marks],
+      children: [member, silk, ...sheets.map((one) => one.view), ribbon, marks],
     })
     const front = new Container({
       children: THINGS.map((name) => things[name].view),
@@ -377,25 +375,19 @@ export const testament: FurnitureLook = {
     const hall = run.rooms[run.at].grid[0].length * CELL
     let time = 0
     let shines: readonly Thing[] = []
-    /** For how long she has been gone. */
-    let isOver = false
+    /** Since when she is gone, if she was there at all. */
+    let isMet = false
     let over = 0
-    const nowIn = (now: Run) => {
-      const foe = notaryIn(now)
-      if (foe) return willOf(foe)
-      return { page: isOver ? LAST : [], things: [], age: over, isSpent: false }
-    }
     return {
       view,
       front,
       trembling: [],
       step(now) {
         time += 1
-        if (isOver) over += 1
-        isOver ||= now.events.some(
-          (event) => event.type === "foeFell" && event.kind === "notarantula",
-        )
-        const { page, age } = nowIn(now)
+        const foe = notaryIn(now)
+        isMet ||= !!foe
+        if (isMet && !foe) over += 1
+        const { page, age } = foe ? willOf(foe) : NOTHING
         sheets.forEach((one, slot) =>
           one.step(
             page.find((clause) => clause.slot === slot),
@@ -404,7 +396,8 @@ export const testament: FurnitureLook = {
         )
       },
       draw(now, alpha) {
-        const { page, things: here, age, isSpent } = nowIn(now)
+        const foe = notaryIn(now)
+        const { page, things: here, age, isSpent } = foe ? willOf(foe) : NOTHING
         shines = here
         const at = time + alpha
         sheets.forEach((one, slot) =>
@@ -437,6 +430,10 @@ export const testament: FurnitureLook = {
               .stroke({ color, width })
           }
         }
+        const joined = clamp((over + alpha - JOINS) / LANDS)
+        member.visible = joined > 0
+        member.alpha = joined
+        member.scale.set(LEAF.size * (1 + (1 - joined) ** 2 * 2.4))
         marks.clear()
         for (const name of THINGS) {
           const thing = shines.find((one) => one.name === name)

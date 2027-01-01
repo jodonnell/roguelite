@@ -34,9 +34,9 @@ const BACK = { costs: 30, holds: 34 }
 
 export const BATH = { width: 196, height: 128 }
 /** It follows somebody until so long before it falls. */
-const STOPS = 17
+const STOPS = 21
 const FALLS = 15
-const SPLASH = { steps: 9, half: 172, high: 48 }
+const SPLASH = { steps: 9, half: 150, high: 48 }
 const LIES = 96
 const SLIDES = 19
 

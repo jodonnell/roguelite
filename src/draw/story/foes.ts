@@ -115,7 +115,7 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
   notarantula: [
     "The Notarantula left everything to herself. It was about time.",
     "She took off her spectacles, all four pairs.",
-    "Somebody left her something. She has put it in writing.",
+    "The Notarantula is on the family tree now. % held the ladder.",
   ],
   omnibus: [
     "All volumes of the Omnibus were discontinued.",

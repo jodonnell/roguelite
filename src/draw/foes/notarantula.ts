@@ -426,7 +426,7 @@ export const notarantula: FoeGlass = {
       points: Math.PI / 2,
       glass: bands,
     },
-    knot: { isLost: true, on: "head", at: [1, -98], hops: 0.3, glass: knot },
+    knot: { isLost: true, on: "head", at: [1, -98], hops: 0.12, glass: knot },
     eyes: {
       isLost: true,
       on: "head",
@@ -479,12 +479,15 @@ export const notarantula: FoeGlass = {
         ...hands(0.35, 0.2, 0.9),
       },
     },
-    "idle write": { pose: hands(1, 0.7, 1.1, 0.9), steps: 9 },
+    "idle write": {
+      pose: { ...hands(1, 0.7, 1.1, 0.9), chest: { y: 8 } },
+      steps: 9,
+    },
     "idle crack": {
       pose: {
         ...hands(2.5, 2.2, 0.5),
-        head: { turn: -0.25, y: -8 },
-        knot: { y: -14, turn: 0.4 },
+        head: { turn: -0.25, y: 4 },
+        knot: { y: -2, turn: 0.4 },
       },
       steps: 5,
     },
@@ -520,7 +523,7 @@ export const notarantula: FoeGlass = {
       pose: {
         ...hands(1.5, 0.3, 1.5, 0.8),
         head: { turn: 0.16, y: 5 },
-        chest: { y: 5 },
+        chest: { y: 8 },
       },
       steps: 9,
       ease: easeOut,

@@ -41,7 +41,7 @@ const SKIPS_AFTER = 130
 const SKIPS_FROM = 20
 const CRACK_STEPS = 46
 /** So long the ink takes, and one page more a little longer. */
-export const WRITE_STEPS = 34
+const WRITE_STEPS = 34
 const PAGE_STEPS = 12
 const BRISK_PACE = 0.78
 const REST_STEPS = 16
@@ -49,7 +49,7 @@ const REST_STEPS = 16
 const ROUND_RESTS = 20
 
 /** She stands between two pages. */
-export const DESKS = [660, 1260] as const
+const DESKS = [660, 1260] as const
 const WALKS = 9.5
 /** She only crosses over if that gets her so much farther from the hero. */
 const WORTH_IT = 260
@@ -63,7 +63,9 @@ const TOUCHED_SOFT = 1.55
  */
 const HEARS = 290
 const APART = 80
-const APART_SOFT = 0.45
+/** It is forgiven this soon at the latest, a third of it in steps. */
+const FORGIVES = 180
+const APART_SOFT = 0.3
 const APART_PACE = 0.8
 const ASKS_EVERY = 600
 
@@ -273,9 +275,11 @@ const hold = (foe: Foe, run: Run) => {
 
 const listen = (foe: Foe, run: Run) => {
   const isApart = Math.abs(run.hero.x - foe.x) > HEARS
-  const apart = isApart ? willOf(foe).apart + 1 : 0
+  const was = willOf(foe).apart
+  // A single step closer doesn't make anybody heard.
+  const apart = isApart ? was + 1 : Math.max(0, Math.min(was, FORGIVES) - 3)
   setWill(foe, { apart })
-  if (apart % ASKS_EVERY === APART) antic(foe, run, "can't hear")
+  if (isApart && apart % ASKS_EVERY === APART) antic(foe, run, "can't hear")
 }
 
 const act = (foe: Foe, run: Run) => {
@@ -369,7 +373,7 @@ export const notarantula: FoeKind = {
   name: "Notarantula",
   mark: "Z",
   width: 176,
-  height: 236,
+  height: 250,
   health: HEALTH,
   fury: ({ cracks }) => PHASES[cracks].fury,
   weight: 100,
@@ -389,7 +393,7 @@ export const notarantula: FoeKind = {
 }
 
 /** So far her legs go out from her, where they stand. */
-export const LEGS = { half: 172, high: 150 }
+const LEGS = { half: 172, high: 150 }
 const legsOf = ({ x, y }: Foe) => ({
   box: {
     left: x - LEGS.half,

@@ -3,7 +3,7 @@ import { SHEET, type ThingName } from "@/src/sim/foes/notarantulaWill"
 import { line, ring, spot, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
-import { box, ellipse, limb, soften } from "../glass/shapes"
+import { ellipse, limb, soften } from "../glass/shapes"
 
 /*
  * The pages of the Notarantula, and all that they leave to somebody. Each thing stands on
@@ -68,7 +68,7 @@ export const sheet: Glass = [
   })),
 ]
 
-export const SEAL = 36
+const SEAL = 36
 const blotOf = (color: string, lit: string, deep: string): Glass => [
   {
     points: soften([
@@ -508,16 +508,5 @@ export const bow: Glass = [
     light: 1.25,
     outer: 4,
     painted: { deep: "#3c1068", high: "#ffc4ec", round: 4 },
-  },
-]
-
-/** Where nothing is left of a line: what holds the page is as thin as a thread. */
-export const clip: Glass = [
-  {
-    points: box(-9, -9, 18, 18),
-    colors: [BRASS],
-    light: 1.2,
-    outer: 4,
-    painted: { deep: "#9a4a3c", high: "#fff6c0", round: 4 },
   },
 ]

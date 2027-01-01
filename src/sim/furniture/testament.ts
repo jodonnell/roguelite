@@ -13,7 +13,7 @@ import {
   willOf,
 } from "@/src/sim/foes/notarantulaWill"
 import type { Run } from "@/src/sim/state"
-import type { FurnitureKind } from "./piece"
+import { type FurnitureKind, tell } from "./piece"
 
 type Target = Readonly<{ box: Box; isAsked: boolean; strike: () => void }>
 
@@ -48,7 +48,12 @@ export const testament: FurnitureKind = {
     targetsIn(run)
       .filter(({ isAsked }) => isAsked)
       .map(({ box }) => box),
-  struck(_, run, __, which) {
-    targetsIn(run)[which]?.strike()
+  struck(piece, run, _, which) {
+    const target = targetsIn(run)[which]
+    if (!target) return
+    target.strike()
+    const { left, right, top, bottom } = target.box
+    const at = { x: (left + right) / 2, y: (top + bottom) / 2 }
+    tell(run, piece, "struck", at)
   },
 }
