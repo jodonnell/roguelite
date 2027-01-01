@@ -6,6 +6,7 @@
  *   npm run judge organLoft plain       only this one, as it comes first
  *   npm run judge weighHouse far 2      only by staying away, and twice as many fights
  *   npm run judge heroes attacks        the same by hero, and what each attack does
+ *   npm run judge dryingLoft spent=2000 with a family that is poorer than most are there
  *
  * `spent` is about what a family has spent when it first gets the better of that lord:
  * 2000 at the first by docs/reports/balance.md, and a guess for the others.
@@ -28,7 +29,11 @@ const LORDS = {
   dryingLoft: { spent: 5000, ideas: ["elastic", "springs"] },
   weighHouse: { spent: 7000, ideas: ["bowls", "plumb"] },
   recordHall: { spent: 10000, ideas: ["stop", "stays"] },
+  underTheBed: { spent: 12000, ideas: [] },
 }
+const SPENT = Number(
+  words.find((word) => word.startsWith("spent="))?.slice("spent=".length),
+)
 const WAYS = ["decent", "far"]
 const FIGHTS = 3 * Number(words.find((word) => Number(word) > 0) ?? 1)
 
@@ -100,6 +105,7 @@ const verdictOn = (fights) => {
       open: percent(mean(near.map(({ open }) => open))),
       "longest shut": of(near, "longestShut"),
       "longest dry": of(near, "longestDry"),
+      "a blow every": of(near, "between"),
       lives: of(near, "lives"),
       won: wins(near),
     }),
@@ -142,7 +148,7 @@ for (const { boss, idea } of cases) {
         hero,
         way,
         seed: 1000 + i * 7919,
-        spent: LORDS[boss].spent,
+        spent: SPENT || LORDS[boss].spent,
       })),
     ),
   )
