@@ -30,6 +30,7 @@ import { plain } from "../sim/movers"
 import { newRun } from "../sim/play"
 import { standAt, type Trip, triesFrom } from "../sim/rooms/tries"
 import { holdOn, keyOf, ledgesNow } from "./ledges"
+import { clone } from "./clone"
 
 /*
  * All the ways through a room, found by trying out real jumps, as the tests of the
@@ -256,7 +257,7 @@ const waysFrom = (stats: Stats, plan: Plan, { spots, exits }: Net): Ways => {
 /** Furniture that nobody has touched: a drum throws up whoever comes down on it. */
 const createHold = (run: Run): Hold => {
   const { pieces } = run.rooms[run.at]
-  const rest = structuredClone(pieces)
+  const rest = clone(pieces)
   const ledges = ledgesOf(run)
   return (hero, wasGrounded) => {
     pieces.forEach((piece, i) => Object.assign(piece, rest[i]))
