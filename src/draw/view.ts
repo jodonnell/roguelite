@@ -16,7 +16,7 @@ import { createDeeperView } from "./deeper"
 import { createExitsView } from "./exits"
 import { createFindsView } from "./finds"
 import { createFolkView } from "./folk"
-import { createFoesView } from "./foes"
+import { createFoesView, preloadFoes } from "./foes"
 import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { sendNext } from "./glass/uploads"
@@ -114,6 +114,7 @@ export const createView = (
   const trade = createTradeView(hands)
   const folk = createFolkView(hands)
   const homeward = createHomewardWords(hands)
+  preloadFoes()
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
