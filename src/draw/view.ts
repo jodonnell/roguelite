@@ -36,6 +36,7 @@ import { createLeavesView } from "./leaves"
 import { createLordDoorsView } from "./lordDoors"
 import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
+import { createFunView } from "./fun"
 import { createFriendView } from "./friend"
 import { createIris } from "./iris"
 import { createDoorEyesView } from "./hunter/doorEyes"
@@ -238,6 +239,7 @@ export const createView = (
     createLordSays(),
     { view: folk.words },
     homeward,
+    createFunView(),
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({

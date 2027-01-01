@@ -759,7 +759,7 @@ export const vespergilt: FoeGlass = {
       }
     }
     const sway = Math.sin(time * 0.05)
-    const isCounting = foe.attack === "stands"
+    const isCounting = foe.attack === "stands" || foe.attack === "counts"
     const opens =
       foe.attack === "purse" && foe.mood === "windup"
         ? Math.sin(time * 0.5) * 0.02

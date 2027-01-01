@@ -1,0 +1,18 @@
+import type { FunWhat } from "@/src/sim/fun/fun"
+import { boing, jingle, squeak, thump } from "./materials"
+import type { Synth } from "./synth"
+
+/** Plain sounds for ideas that are only tried out. */
+const SOUNDS: Readonly<Record<FunWhat, (synth: Synth) => void>> = {
+  drops: (synth) => jingle(synth, 6, 0.1),
+  counts: (synth) => jingle(synth, 1, 0.07),
+  "loses count": (synth) =>
+    squeak(synth, { from: 620, to: 420, loud: 0.2, length: 0.2 }),
+  furious(synth) {
+    thump(synth, 60, 0.5, 0.4)
+    boing(synth, { from: 90, to: 190, loud: 0.3 })
+  },
+  fed: (synth) => jingle(synth, 12, 0.08, 0.03),
+}
+
+export const playFun = (synth: Synth, what: FunWhat) => SOUNDS[what](synth)

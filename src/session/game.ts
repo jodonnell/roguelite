@@ -14,6 +14,7 @@ import {
   outfitOf,
   wearOwn,
 } from "@/src/sim/gear/wardrobe"
+import type { FunName } from "@/src/sim/fun/fun"
 import { FIRST_HEIR, FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import {
@@ -156,6 +157,8 @@ type GameOptions = Readonly<{
   seed: number
   /** Which day it is, as in 2031-04-09. */
   today?: () => string
+  /** An idea that is only tried out: see `src/sim/fun/`. */
+  fun?: FunName
 }>
 
 /** Presses don't count until a screen has been seen for this many steps. */
@@ -217,6 +220,7 @@ export const createGame = ({
   storage,
   seed,
   today = () => "2031-04-09",
+  fun,
 }: GameOptions): Game => {
   const legacy = loadLegacy(storage, seed)
   const titleNow = (): Screen => ({
@@ -283,6 +287,7 @@ export const createGame = ({
       known: from.family.length > 0 ? from.folk : undefined,
       lore: from.lore,
       isBySmallDoor,
+      fun,
     })
   }
   const nextRun = (heir: Heir, part = 0) => {

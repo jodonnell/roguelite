@@ -3,6 +3,7 @@ import type { CandleName } from "./candles"
 import type { DeedName } from "./deeds"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
+import type { FunWhat } from "./fun/fun"
 import type { FolkName } from "./folk"
 import type { Fall } from "./foes/eiderdowagerFalls"
 import type { Bonk } from "./foes/tollcrabMind"
@@ -269,6 +270,8 @@ export type GameEvent = Readonly<
         /** What it takes from who has fallen, or gives back of the family's. */
         gold?: number
       }
+    /** What an idea does that is only tried out. */
+    | { type: "fun"; what: FunWhat }
     | QuirkEvent
   )
 >

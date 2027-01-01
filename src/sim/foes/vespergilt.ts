@@ -13,6 +13,7 @@ import {
   rollCoins,
   throwKept,
 } from "@/src/sim/hunter/coins"
+import { goesForBait } from "@/src/sim/fun/bait"
 import { cunningOf } from "@/src/sim/hunter/hoard"
 import { draw } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
@@ -188,6 +189,9 @@ const takeShape = (
   Object.assign(foe, { x, y, width, height })
   return false
 }
+
+/** Takes its own shape where it is, if there is room for it. */
+export const takeOwnShape = (foe: Foe, grid: Grid) => takeShape(foe, grid, OWN)
 
 /** Makes a bat of it at once, as nobody is there to see it. */
 export const foldUp = (foe: Foe) => {
@@ -658,6 +662,7 @@ export const vespergilt: FoeKind = {
       count(foe, run)
       return
     }
+    if (run.fun && goesForBait(run, foe)) return
     const way = foe.attack === "" ? undefined : WAYS[foe.attack]
     if (way && !(foe.attack === "dons" && foe.mood !== "windup")) {
       way(foe, run)

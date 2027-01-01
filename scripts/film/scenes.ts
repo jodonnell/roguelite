@@ -50,6 +50,7 @@ import { quirkScenes } from "./quirks"
 import { farFeathers } from "./farFeathers"
 import { anglerFilms } from "./angler"
 import { grandmotherFilms } from "./grandmother"
+import { funFilms } from "./fun"
 import { hoardFilms } from "./hoard"
 import { witchScenes } from "./foxglove"
 import { tollcrabFilms } from "./tollcrabAgain"
@@ -1244,6 +1245,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...filmsOfBell({ inRoom, alone, put }),
   ...grandmotherFilms,
   ...hoardFilms,
+  ...funFilms,
   ...tollcrabFilms,
   ...stenotaphFilms,
   ...hundredwightFilms,

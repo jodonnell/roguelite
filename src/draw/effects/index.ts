@@ -53,6 +53,8 @@ const shows: Shows = {
     if (what === "flings") shakeBy(7)
   },
   cards: nothing,
+  // It has a view of its own: see `draw/fun/`.
+  fun: nothing,
   browse: nothing,
   tooDear: nothing,
   // A card in the corner says it.

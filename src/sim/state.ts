@@ -11,6 +11,7 @@ import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
 import type { Company } from "./folk/folk"
 import type { Piece } from "./furniture/piece"
+import type { Fun } from "./fun/fun"
 import type { Gear } from "./gear/bag"
 import type { Cell, Grid } from "./grid"
 import type { Heir } from "./heirs"
@@ -193,6 +194,8 @@ export type Run = {
   endingSteps: number
   /** Who or what brought the hero down, once anything has. */
   felledBy: Feller | null
+  /** An idea that is only tried out: see `fun/`. The plain game has none. */
+  fun?: Fun
   /** What happened in the last step. */
   events: GameEvent[]
 }

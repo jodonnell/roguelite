@@ -11,6 +11,7 @@ import { createButtons } from "./src/session/buttons"
 import { createComfort } from "./src/session/comfort"
 import { dayOf } from "./src/session/day"
 import { createFullScreen } from "./src/session/fullScreen"
+import { funStorage } from "./src/session/fun"
 import { createGame } from "./src/session/game"
 import { askForNames, createKeyNames } from "./src/session/keyNames"
 import { createLoop } from "./src/session/loop"
@@ -19,6 +20,7 @@ import { createQuit } from "./src/session/quit"
 import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
+import { isFunName } from "./src/sim/fun/fun"
 import { goToHall } from "./src/sim/hidden/lay"
 import { createSound } from "./src/sound/sound"
 
@@ -28,9 +30,13 @@ const startGame = async () => {
   const volumeView = createVolumeView()
   const storage = openStorage()
   const query = new URLSearchParams(location.search)
+  const seed = Number(query.get("seed") ?? Date.now())
+  const wanted = query.has("debug") ? query.get("fun") : null
+  const fun = isFunName(wanted) ? wanted : undefined
   const game = createGame({
-    storage,
-    seed: Number(query.get("seed") ?? Date.now()),
+    storage: fun ? funStorage(storage, fun, seed) : storage,
+    seed,
+    fun,
     today: () => dayOf(new Date()),
   })
   const bindings = createBindings(storage)

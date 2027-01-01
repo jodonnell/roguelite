@@ -41,6 +41,8 @@ import { meetAgain, useKeepsakes } from "./folk/keepsakes"
 import { stepFolk } from "./folk/stepFolk"
 import { stepTalk } from "./folk/talk"
 import { stepGale } from "./gale"
+import { placeFun, stepFun } from "./fun"
+import { createFun, type FunName } from "./fun/fun"
 import { createGear, type GearOptions } from "./gear/bag"
 import { placePieces } from "./gear/ground"
 import { stepGear } from "./gear/stepGear"
@@ -154,6 +156,8 @@ type RunOptions = Readonly<{
   holds?: readonly Attraction[]
   /** What the hunter has of the family's gold. */
   hoard?: Hoard
+  /** An idea that is only tried out. */
+  fun?: FunName
 }>
 
 /** From numbers of its own, so that nothing else depends on what is drawn. */
@@ -185,6 +189,7 @@ export const startRun = ({
   before,
   holds: wanted,
   hoard,
+  fun,
 }: RunOptions): Run => {
   const keeper = { random }
   // Some of them change while it is on its way.
@@ -336,6 +341,7 @@ export const startRun = ({
     endingSteps: 0,
     felledBy: null,
     events: [],
+    ...(fun && { fun: createFun(fun) }),
   }
   if (door)
     run.hero.facing = place.x < (door.box.left + door.box.right) / 2 ? 1 : -1
@@ -361,6 +367,7 @@ export const startRun = ({
     releaseHunter(run, before?.hunter)
   placeBell(run)
   beginTricks(run)
+  placeFun(run)
   return run
 }
 
@@ -462,6 +469,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   goThroughDoors(run)
   stepLordDoors(run)
   stepHunter(run)
+  stepFun(run)
   stepWay(run)
   stepSiege(run)
   stepFolk(run)
