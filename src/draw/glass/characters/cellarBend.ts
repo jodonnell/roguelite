@@ -96,8 +96,9 @@ const greatCask = (cut: Cutter) => {
   cut(disc(0.92), {
     colors: ["#e07a2c", "#f09038", "#d06a30", "#f8a848"],
     light: (px, py) =>
-      0.66 +
-      0.5 * Math.exp(-((px - at(x)) ** 2 + (py - at(y + 1)) ** 2) / at(5) ** 2),
+      0.54 +
+      0.38 *
+        Math.exp(-((px - at(x)) ** 2 + (py - at(y + 1)) ** 2) / at(5) ** 2),
     unlit: 0.5,
     shines: true,
     // Staves, each sawn through somewhere else
