@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { boldnessAt } from "@/src/sim/climb"
 import type { FoeName } from "@/src/sim/foes"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { CELL } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
 import { LAST_PART, parts } from "@/src/sim/parts"
@@ -31,6 +32,8 @@ const CROWD: readonly FoeName[] = [
   "sloshpot",
 ]
 
+const WATCHED_STEPS = 3000
+
 /** When each strike and each wind-up of a crowd begins, and how long they warn. */
 const watch = (boldness: number) => {
   const run = runIn(HALL)
@@ -43,7 +46,7 @@ const watch = (boldness: number) => {
   const strikes: number[] = []
   const warnings: number[] = []
   let most = 0
-  for (let step = 0; step < 3000; step += 1) {
+  for (let step = 0; step < WATCHED_STEPS; step += 1) {
     run.hero.safeSteps = 99
     const before = room.foes.map(({ mood, moodSteps }) => ({ mood, moodSteps }))
     play(run, {}, 1)
@@ -112,6 +115,12 @@ describe("bold foes", () => {
     expect(bold.strikes.length).toBeGreaterThan(1.25 * kind.strikes.length)
     expect(bold.most).toBeGreaterThan(kind.most)
     expect(turnsIn(6, 1)).toBeGreaterThan(turnsIn(6))
+  })
+
+  it("don't stand about for long, also where they are kind", () => {
+    // They hurt nobody in between, and so come back soon.
+    const between = WATCHED_STEPS / kind.strikes.length
+    expect(between).toBeLessThan(0.75 * STEPS_PER_SECOND)
   })
 
   it("hurt more where they are bolder", () => {

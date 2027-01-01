@@ -6,6 +6,7 @@ import {
   moveBody,
   overlaps,
 } from "./body"
+import { byBoldness } from "./climb"
 import { champions } from "./champions"
 import { actAs } from "./champions/champion"
 import { crown } from "./champions/crown"
@@ -232,8 +233,14 @@ const ifSeen =
     if (isBeginning && !isInSight(foe, run)) setMood(foe, "idle")
   }
 
-/** In every so many steps out of ten one counts twice, where foes are boldest. */
-const HURRY: Partial<Record<Foe["mood"], number>> = { idle: 10, rest: 4 }
+/**
+ * In so many steps out of ten one counts twice, where foes are kindest and boldest.
+ * They only hurt as they strike, so they don't stand about for long in between.
+ */
+const HURRY: Partial<Record<Foe["mood"], readonly [number, number]>> = {
+  idle: [3, 10],
+  rest: [0, 8],
+}
 
 /** Whoever has felled an heir is a little better than the others. */
 const LUCKY_BOLDNESS = 0.6
@@ -244,7 +251,8 @@ const isRestless = (
   { step, rooms, at }: Run,
 ) => {
   const boldness = Math.max(rooms[at].boldness, luck ? LUCKY_BOLDNESS : 0)
-  return !bond && !reign && step % 10 < (HURRY[mood] ?? 0) * boldness
+  const hurry = byBoldness(boldness, ...(HURRY[mood] ?? [0, 0]))
+  return !bond && !reign && step % 10 < hurry
 }
 
 /** A champion comes to itself just as soon if it is hit meanwhile. */
