@@ -285,8 +285,9 @@ export const watch = (run: Run) => {
       if (event.type === "furniture" && event.what === "all") {
         shaken += PAID_BY_STARS
       }
-      if (event.type === "trap")
-        gold += PAID_BY_TRAPS[event.trap]?.[event.act] ?? 0
+      const prize =
+        event.type === "trap" ? PAID_BY_TRAPS[event.trap]?.[event.act] : 0
+      if (prize) gold += paid(run, room, prize)
       if (event.type === "knack" && event.what === "fine") {
         gold += paid(run, room, FINE)
       }
