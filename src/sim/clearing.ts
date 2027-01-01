@@ -48,12 +48,6 @@ export type Clearing = Readonly<{
 const CLEAR_SHARE = 0.3
 const QUICK_SHARE = 0.25
 /**
- * In the first part each room that was cleared before this one adds so much to that, so
- * that going on is worth it where home is near. Farther in there is enough to be had.
- */
-const SHARE_GROWS = 0.25
-const GROWS_FOR = 5
-/**
  * Foes come all at once, and one blow hits several. So of those who are there together the
  * hardest takes as long as it does alone, and each other only this part of its time.
  */
@@ -189,22 +183,13 @@ const isHeldUp = (run: Run): boolean =>
   !!luckyHere(run) ||
   holdersOf(run.rooms[run.at]).every(({ kind }) => kindOf(kind).byCandle)
 
-const clearShare = ({ part, rooms }: Run, now: Room): number => {
-  if (part > 0) return CLEAR_SHARE
-  const before = rooms.filter(
-    ({ clearing }, i) =>
-      rooms[i] !== now && !!clearing?.isDone && clearing.worth > 0,
-  )
-  return CLEAR_SHARE + SHARE_GROWS * Math.min(GROWS_FOR, before.length)
-}
-
 const pay = (run: Run, room: Room, { worth }: Clearing) => {
   const { hero } = run
   const fallen = room.fallen.at(-1)
   const { x, y } = fallen ?? { x: hero.x, y: hero.y - hero.height / 2 }
   // The light and the gold are one.
   room.color = 1
-  const gold = goldFor(run, worth * clearShare(run, room))
+  const gold = goldFor(run, worth * CLEAR_SHARE)
   sendGold(run, gold, x, y)
   sendPie(run, x, y)
   run.events.push({ type: "cleared", x, y, gold })

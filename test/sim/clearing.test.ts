@@ -106,26 +106,6 @@ describe("clearing a room", () => {
     expect(won(hard).clear).toBeGreaterThan(one)
   })
 
-  it("brings more with each room that was cleared before it, near home", () => {
-    const after = (cleared: number, part = 0) => {
-      const run = quiet(TWO)
-      run.part = part
-      const done = { fair: 1, worth: 9, began: 0, isDone: true, more: null }
-      const before = Array.from({ length: cleared }, () => ({
-        ...structuredClone(roomOf(run)),
-        foes: [],
-        clearing: done,
-      }))
-      run.rooms.push(...before)
-      return won(run).clear
-    }
-    expect(after(1)).toBeGreaterThan(after(0))
-    expect(after(3)).toBeGreaterThan(after(1))
-    // But there is an end to it, and farther in the gold is good as it is.
-    expect(after(30)).toBeLessThan(6 * after(0))
-    expect(after(3, 1)).toBe(after(0, 1))
-  })
-
   it("brings as much more as all other gold, to who finds more", () => {
     const row = ONE.replace("..c", "ccc")
     const plain = won(quiet(row)).clear
