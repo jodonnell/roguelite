@@ -1,5 +1,5 @@
 import type { Almanac } from "./almanac"
-import { boxOf } from "./body"
+import { boxOf, isClear } from "./body"
 import { isFree } from "./champions/court"
 import { type FoeName, foes } from "./foes"
 import type { Foe } from "./foes/foe"
@@ -26,7 +26,7 @@ const inPlaceOf = (room: Room, foe: Foe, name: FoeName): Foe | null => {
   const { id, homeX, homeY } = foe
   if (!fitsAt(name, room.grid, homeX, homeY)) return null
   const other = createFoe(name, id, homeX, homeY)
-  return isFree(room, boxOf(other)) ? other : null
+  return isClear(other, room.grid) && isFree(room, boxOf(other)) ? other : null
 }
 
 const put = (room: Room, foe: Foe) => {

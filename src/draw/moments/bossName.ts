@@ -9,6 +9,7 @@ import { INK } from "../look"
 import { STAGE_WIDTH } from "../stage"
 import { turns } from "../turns"
 import { words } from "../words"
+import { isRecalling } from "../revenge/recalls"
 import { isToBeNamed } from "./entrance"
 
 /*
@@ -114,6 +115,7 @@ export const createBossName = () => {
         steps > WAITS &&
         steps < ALL &&
         bosses.length > 0 &&
+        !isRecalling(run) &&
         turns.ask("boss", "danger", name.text)
       if (!view.visible) return
       const come = smooth(Math.min(1, (steps - WAITS) / COMES))

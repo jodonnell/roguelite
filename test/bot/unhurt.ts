@@ -9,6 +9,7 @@ import { parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
+import { clone } from "./clone"
 
 /*
  * Fights a boss with a hero that has no upgrades, and lets nothing touch it, to show
@@ -102,11 +103,11 @@ const copyOf = (run: Run, random: number): Run => {
     random,
     rooms,
     // With all that its knack keeps.
-    hero: structuredClone(run.hero),
+    hero: clone(run.hero),
     shots: run.shots.map((shot) => ({ ...shot, struck: [...shot.struck] })),
     // What is only tried must neither answer a secret nor find a hidden room.
-    hidden: structuredClone(run.hidden),
-    secrets: structuredClone(run.secrets),
+    hidden: clone(run.hidden),
+    secrets: clone(run.secrets),
   }
 }
 

@@ -1,5 +1,6 @@
 import { clamp } from "@/src/sim/between"
 import { pick, draw } from "@/src/sim/random"
+import { opened } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { ATTACKS, dropButtons, flyTo } from "./eiderdowagerAttacks"
 import { type Air, airOf, headOf, PLUMP, SIZES } from "./eiderdowagerCourses"
@@ -125,7 +126,8 @@ const burstSeam = (foe: Foe, run: Run) => {
 }
 
 const chooseAttack = (foe: Foe, run: Run, phase: Phase) => {
-  const { fresh, attacks } = attacksOf(foe, phase)
+  const { fresh: usual, attacks } = attacksOf(foe, phase)
+  const fresh = opened(foe, run, usual)
   const others = attacks.filter((name) => name !== foe.solo)
   const forced = fresh[foe.turns] ? null : nextOf(foe, run)
   const next = forced ?? fresh[foe.turns] ?? pick(run, others)

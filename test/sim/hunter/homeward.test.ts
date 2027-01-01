@@ -1,3 +1,4 @@
+import { heapsOf } from "@/src/sim/heaps"
 import { expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
 import { waysHomeOf } from "@/src/sim/homeward"
@@ -90,7 +91,7 @@ it("harms nobody who has left", () => {
   expect(run.gold).toBe(500)
 })
 
-it("has whoever it fells lose all that they carried", () => {
+it("has whoever it fells lose most of what they carried", () => {
   const run = atBasket(2)
   run.gold = 700
   run.hero.health = 1
@@ -100,11 +101,12 @@ it("has whoever it fells lose all that they carried", () => {
   const legacy = createLegacy(1)
   endRun(legacy, run)
   const last = legacy.family[0]
-  expect(last.lost).toBe(run.gold)
+  expect(last.lost).toBe(700)
+  expect(last.gold).toBeLessThan(700 / 2)
   expect(last.felledBy).not.toBeNull()
 })
 
-it("drops gold that is carried, and lost, like any other", () => {
+it("drops gold that is carried, and shared out at a fall, like any other", () => {
   const run = emptyCastle({ seed: 2 })
   const { hero } = run
   spillHoard(run, Object.assign(huntOf(run).foe, { x: hero.x, y: hero.y }))
@@ -122,5 +124,5 @@ it("drops gold that is carried, and lost, like any other", () => {
     cameHome: false,
   })
   endRun(legacy, run)
-  expect(legacy.gold).toBe(0)
+  expect(legacy.gold).toBe(heapsOf(run).home)
 })

@@ -7,7 +7,6 @@ import { LIGHT_STEPS } from "@/src/session/game"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Feller } from "@/src/sim/feller"
 import type { Run } from "@/src/sim/state"
-import { takenLine } from "@/src/draw/hunter/telling"
 import type { Light } from "@/src/draw/glass/filter"
 import { createPart } from "@/src/draw/glass/part"
 import { washing } from "@/src/draw/furniture/washBasket"
@@ -27,6 +26,8 @@ import { BLUES } from "@/src/draw/gear/colors"
 import { createBroughtPrints, tellPrints } from "./broughtPrints"
 import { createFeller } from "./feller"
 import { featOf } from "./feat"
+import { deedLine, lordName } from "@/src/draw/revenge/names"
+import { deedOf } from "@/src/sim/revenge/memory"
 import { homeLine, lineOf, wonLine } from "./felledLines"
 import type { Hands, Page } from "./page"
 import {
@@ -38,6 +39,7 @@ import {
   placeOfPane,
 } from "./plates/family"
 import { createPortrait } from "./portrait"
+import { createHeaps } from "./heaps"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
 import { createTurner } from "./turner"
@@ -61,6 +63,9 @@ const FELLED_WIDE = 330
 const GAP = 18
 /** Lines on the glass below the hero are at most so wide. */
 const WIDE = 470
+/** Where its gold is, below all lines. */
+const HEAPS_AT = 252
+const BROUGHT_AT = 276
 
 type Ancestor = Legacy["family"][number]
 
@@ -125,17 +130,18 @@ const createPane = (
 }
 
 /** What felled an heir: its picture, and a line beside it. */
-const createEnd = (by: Feller | null, says: string) => {
+const createEnd = (by: Feller | null, says: string, isNamed: boolean) => {
   const line = say(says, 0, 0, {
-    size: 27,
-    color: CREAM,
+    // What a lord did is what the next one has to know.
+    size: isNamed ? 31 : 27,
+    color: isNamed ? GOLD : CREAM,
     // Without a picture beside it there is more room.
     wrap: by ? FELLED_WIDE : WIDE,
     isBare: true,
   })
-  const view = new Container({ y: 153 })
+  const view = new Container()
   view.addChild(line)
-  if (!by) return view
+  if (!by) return { view, high: () => line.height }
   const picture = createFeller(by, FELLER)
   view.addChild(picture)
   whenSized(line, () => {
@@ -143,51 +149,85 @@ const createEnd = (by: Feller | null, says: string) => {
     picture.x = left + FELLER / 2
     line.x = left + FELLER + GAP + line.width / 2
   })
-  return view
+  // Its picture has a glow that is larger than itself.
+  return { view, high: () => Math.max(line.height, FELLER) }
 }
 
-/** What became of its purse, in one line, and how much of it is told. */
-const purseOf = (run: Run, { family }: Legacy) => {
-  const { ending, gold: carried } = run
+/** What became of the purse of who lives, in one line. */
+const purseOf = ({ gold: carried }: Run, { family }: Legacy) => {
   // This one is the last of the family by now.
-  const { gold, lost = 0, taken } = family[family.length - 1]
+  const { gold } = family[family.length - 1]
   const isMost = isRecord(gold, family.slice(0, -1))
-  if (ending !== "fallen") {
-    // The first of all has something in its boots, so that there is a first upgrade.
-    const boots = gold - carried
-    const says =
-      boots > 0
-        ? `brought home, ${boots} of it in its boots`
-        : isMost
-          ? "The most that anybody ever brought home"
-          : gold > 0
-            ? "brought home, for all who come after"
-            : "Not a coin came along, but somebody did"
-    return { gold, isLost: false, isMost, says }
-  }
-  const boots = gold > 0 ? `. ${gold} more were in its boots` : ""
-  if (taken !== undefined) {
-    // That isn't lost: the hunter has it, and one can go and get it.
-    return {
-      gold: taken,
-      isLost: false,
-      isMost: false,
-      isTaken: true,
-      says: takenLine(taken),
-    }
-  }
-  if (lost > 0) {
-    return {
-      gold: carried,
-      isLost: true,
-      isMost: false,
-      says: `lost in the castle, with all it had found${boots}`,
-    }
-  }
-  const says = boots ? `Only the ${gold} in its boots came back` : EMPTY
-  return { gold: 0, isLost: true, isMost: false, says }
+  // The first of all has something in its boots, so that there is a first upgrade.
+  const boots = gold - carried
+  const says =
+    boots > 0
+      ? `brought home, ${boots} of it in its boots`
+      : isMost
+        ? "The most that anybody ever brought home"
+        : gold > 0
+          ? "brought home, for all who come after"
+          : "Not a coin came along, but somebody did"
+  return { gold, isMost, says }
 }
-const EMPTY = "It had not a coin to lose"
+
+/** That purse, with its line below it. */
+const createBrought = (run: Run, legacy: Legacy) => {
+  const { gold, isMost, says } = purseOf(run, legacy)
+  const purse = createPurse(0, 0, 40)
+  const rays = createRays("#ffd45e")
+  const line = say(says, 0, gold > 0 ? 38 : 0, {
+    size: isMost ? 27 : 24,
+    color: isMost ? GOLD : PALE,
+    isBare: true,
+  })
+  let age = 0
+  return {
+    view: new Container({
+      children: [
+        ...(isMost ? [rays.view] : []),
+        ...(gold > 0 ? [purse.view] : []),
+        fitTo(line, WIDE),
+      ],
+    }),
+    draw(seconds: number) {
+      age += seconds
+      purse.draw(gold, seconds)
+      rays.draw(age, 84, Math.min(1, age * 2) * 0.8)
+    },
+  }
+}
+
+type Row = Readonly<{ view: Container; high: () => number }>
+/** A line that takes as much room as it is high. */
+const row = (view: Container): Row => ({ view, high: () => view.height })
+
+/** Lines under each other, each of them right below the one before, in so much room. */
+const stack = (
+  all: readonly (Container | Row)[],
+  { top, bottom, gap }: Readonly<Record<"top" | "bottom" | "gap", number>>,
+) => {
+  const lines = all.map((line) => ("high" in line ? line : row(line)))
+  const view = new Container({
+    y: top,
+    children: lines.map((line) => line.view),
+  })
+  return {
+    view,
+    lay() {
+      let y = 0
+      for (const line of lines) {
+        const high = line.high()
+        line.view.y = y + high / 2
+        y += high + gap
+      }
+      view.scale.set(Math.min(1, (bottom - top) / (y - gap)))
+    },
+  }
+}
+
+const meansIt = (lord: string) =>
+  `${lord[0].toUpperCase()}${lord.slice(1)} means to do it again`
 
 /** How it went, on the glass below the hero. */
 const createTale = (run: Run, legacy: Legacy) => {
@@ -198,7 +238,7 @@ const createTale = (run: Run, legacy: Legacy) => {
     ? wonLine(heir.name)
     : isSafe
       ? homeLine(heir.name)
-      : lineOf(felledBy, heir.name)
+      : (deedLine(felledBy) ?? lineOf(felledBy, heir.name))
   const feat = featOf(run, legacy.family)
   const bare = { isBare: true }
   const seen = seenBefore + rooms.filter(({ isVisited }) => isVisited).length
@@ -208,56 +248,57 @@ const createTale = (run: Run, legacy: Legacy) => {
     : isSafe
       ? `Came home by the washing basket`
       : `Fell ${where}, the ${ordinalOf(part)} part`
+  const deed = ending === "fallen" ? deedOf(felledBy) : null
   const told = tellPrints(run.gear.prints, hasWon || isSafe)
+  // This is what the next one will hear of.
+  const grudge = deed && meansIt(lordName(deed.by))
   const more =
-    told ?? feat ?? (seen === 1 ? "One room seen" : `${seen} rooms seen`)
-  const purse = createPurse(0, 274, 40)
+    grudge ??
+    told ??
+    feat ??
+    (seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
-  const purseNow = purseOf(run, legacy)
-  const { gold, isLost, isMost, says: ofGold } = purseNow
-  const isBright = isMost || "isTaken" in purseNow
-  const rays = createRays("#ffd45e")
-  rays.view.position.set(0, 274)
-  // What is lost is a pale memory of gold, and struck out.
-  const strike = new Graphics({ y: 274, visible: isLost && gold > 0 })
-  if (isLost) purse.view.alpha = 0.6
-  let age = 0
-  const view = new Container({
-    children: [
-      fitTo(say(heir.name, 0, 48, { ...bare, size: 48, color: GOLD }), 450),
-      fitTo(say(of, 0, 90, { ...bare, size: 27, color: SEA }), 450),
-      createEnd(hasWon || isSafe ? null : felledBy, says),
-      fitTo(say(went, 0, 206, { ...bare, size: 26, color: CREAM }), WIDE),
+  const isFallen = ending === "fallen"
+  const gold = isFallen
+    ? createHeaps(
+        legacy.family[legacy.family.length - 1],
+        legacy.luck,
+        run.stats.homeShare,
+      )
+    : createBrought(run, legacy)
+  gold.view.y = isFallen ? HEAPS_AT : BROUGHT_AT
+  const lines = stack(
+    [
+      // Of who fell, the name is over the window already.
+      ...(isFallen
+        ? []
+        : [
+            fitTo(
+              say(heir.name, 0, 0, { ...bare, size: 48, color: GOLD }),
+              450,
+            ),
+          ]),
+      fitTo(say(of, 0, 0, { ...bare, size: 27, color: SEA }), 450),
+      createEnd(hasWon || isSafe ? null : felledBy, says, !!deed),
+      fitTo(say(went, 0, 0, { ...bare, size: 26, color: CREAM }), WIDE),
       fitTo(
-        say(more, 0, 238, {
+        say(more, 0, 0, {
           ...bare,
-          size: told ? 25 : 23,
-          color: told ? BLUES[1] : feat ? SEA : PALE,
-        }),
-        WIDE,
-      ),
-      ...(isMost ? [rays.view] : []),
-      ...(gold > 0 ? [purse.view] : []),
-      strike,
-      fitTo(
-        say(ofGold, 0, gold > 0 ? 312 : 274, {
-          ...bare,
-          size: isBright ? 27 : 24,
-          color: isBright ? GOLD : isLost ? CREAM : PALE,
+          size: grudge ? 26 : told ? 25 : 23,
+          color: grudge ? SEA : told ? BLUES[1] : feat ? SEA : PALE,
         }),
         WIDE,
       ),
     ],
-  })
+    isFallen
+      ? { top: 24, bottom: 212, gap: 2 }
+      : { top: 20, bottom: 250, gap: 4 },
+  )
   return {
-    view,
+    view: new Container({ children: [lines.view, gold.view] }),
     draw(seconds: number) {
-      age += seconds
-      purse.draw(gold, seconds)
-      const half = purse.view.width / 2 + 12
-      strike.clear().moveTo(-half, 5).lineTo(half, -5)
-      strike.stroke({ color: CREAM, width: 5, cap: "round" })
-      rays.draw(age, 84, Math.min(1, age * 2) * 0.8)
+      lines.lay()
+      gold.draw(seconds)
     },
   }
 }

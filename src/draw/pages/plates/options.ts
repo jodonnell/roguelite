@@ -1,7 +1,12 @@
 import { strips, whole } from "@/src/draw/glass/cuts"
 import { box, type Points } from "@/src/draw/glass/shapes"
 import { COMFORT_CHOICES } from "@/src/session/comfort"
-import { isComfort, OPTION_ROWS, type OptionRow } from "@/src/session/menu"
+import {
+  isComfort,
+  isDeed,
+  OPTION_ROWS,
+  type OptionRow,
+} from "@/src/session/menu"
 import { MOST_VOLUME } from "@/src/session/volume"
 import type { On, Plate } from "./plate"
 import { cutPanel, growBy } from "./wall"
@@ -12,8 +17,8 @@ const PANEL: Points = [
 export const OPTIONS_OUTLINE = growBy(PANEL, 25)
 
 /** The rows that belong together have a bar of gold under them. */
-const LAST_OF_GROUP: readonly OptionRow[] = ["sounds", "screen", "bindings"]
-const ROW = { top: 190, height: 54, gap: 19 }
+const LAST_OF_GROUP: readonly OptionRow[] = ["sounds", "screen", "runs"]
+export const ROW = { top: 190, height: 50, gap: 19 }
 /** Where the panes of a row are. */
 export const OPTION_PANES = { x: 880, width: 620, gap: 9, height: 40 }
 
@@ -28,7 +33,7 @@ export const heightOfOption = (row: OptionRow): number => {
 export const panesOfOption = (row: OptionRow): number => {
   if (isComfort(row)) return COMFORT_CHOICES[row].length
   if (row === "screen") return 2
-  return row === "bindings" ? 1 : MOST_VOLUME
+  return isDeed(row) ? 1 : MOST_VOLUME
 }
 
 export const placeOfPane = (row: OptionRow, pane: number) => {

@@ -9,6 +9,7 @@ import { SCREEN_WIDTH } from "@/src/sim/grid"
 import { ownStats } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
 import { pick } from "@/src/sim/random"
+import { opened, openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 import { ATTACKS, isKind, moveHand } from "./nobodyAttacks"
@@ -276,7 +277,7 @@ const chooseAttack = (foe: Foe, run: Run, { fresh, attacks, slaps }: Phase) => {
   if (foe.cracks === 0 && lamp && Math.abs(lamp.x - run.hero.x) > NEAR_LIGHT)
     return "shove"
   if (lamp?.state === "loose" && lamp.steps > LEAVES_IT) return "fetch"
-  const next = fresh[foe.turns] ?? pick(run, attacks)
+  const next = opened(foe, run, fresh)[foe.turns] ?? pick(run, attacks)
   foe.turns += 1
   if (next === "slap") setHollow(foe, { left: slaps })
   return next
@@ -295,7 +296,12 @@ const begin = (foe: Foe, run: Run, attack: string) => {
 
 /** What comes right after that, if anything does. */
 const goOn = (foe: Foe, run: Run): string | null => {
-  if (foe.attack === "shove") return "slap"
+  if (foe.attack === "shove") {
+    const opening = openingOf(foe, run)
+    if (!opening) return "slap"
+    foe.turns += 1
+    return opening
+  }
   if (foe.attack !== "slap") return null
   const left = hollowOf(foe).left - 1
   setHollow(foe, { left })

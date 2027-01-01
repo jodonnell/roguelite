@@ -7,6 +7,7 @@ import {
 } from "./body"
 import type { GameEvent } from "./events"
 import { CELL, cellAt, type Grid } from "./grid"
+import { hasteOf } from "./haste"
 import type { KnackState } from "./heroes/knacks"
 import { allStyles } from "./heroes/styles"
 import type { Attack, Moving } from "./heroes/styles/style"
@@ -121,6 +122,9 @@ export type Hero = Body & {
   wallSteps: number
   /** Steps in which it flies off from a wall, wherever it wants to go. */
   hopSteps: number
+  /** How much of its haste it has, from 0 to 1, and for how long it ran: see `haste.ts`. */
+  haste: number
+  ranFor: number
   /** It rises by a jump that letting go of the key cuts short. */
   isJumping: boolean
   airJumps: number
@@ -196,6 +200,8 @@ export const createHero = (
   cling: 0,
   wallSteps: stats.wallRun,
   hopSteps: 0,
+  haste: 0,
+  ranFor: 0,
   isJumping: false,
   airJumps: stats.airJumps,
   dashes: stats.dashes,
@@ -620,6 +626,20 @@ const runUp = (hero: Hero) => {
   hero.vy = Math.min(hero.vy, -WALL_RUN_SPEED)
 }
 
+/** Goes as far as its speed takes it, or its haste. That leaves the speed alone. */
+const goOn = (hero: Hero, grid: Grid) => {
+  const { vx } = hero
+  const faster = hasteOf(hero)
+  const isHeld = hero.held.left !== hero.held.right
+  if (faster === 1 || !isHeld) {
+    moveBody(hero, grid)
+    return
+  }
+  hero.vx = vx * faster
+  moveBody(hero, grid)
+  if (hero.vx !== 0) hero.vx = vx
+}
+
 /** What comes of standing on something, and of having just come down on it. */
 export const stand = (
   hero: Hero,
@@ -637,7 +657,7 @@ const move = (hero: Hero, grid: Grid, stats: Stats, events: GameEvent[]) => {
   const isHeld = hero.move === "dash" && !dashOf(stats)?.falls
   if (!isHeld && hero.move !== "plunge") applyGravity(hero, stats)
   towByCraft({ hero, stats, grid, events })
-  moveBody(hero, grid)
+  goOn(hero, grid)
   hero.cling = stats.clings ? wallHeld(hero, grid) : 0
   runUp(hero)
   if (hero.isGrounded) stand(hero, stats, wasGrounded, events)

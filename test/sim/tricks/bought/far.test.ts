@@ -92,6 +92,21 @@ describe("the hen's own wings", () => {
     expect(highest(1)).toBeGreaterThan(highest(0) + CELL)
   })
 
+  it("don't lift whoever drops through a platform back onto it", () => {
+    const run = wearing("henWings")
+    const room = run.rooms[run.at]
+    const column = Math.floor(run.hero.x / CELL)
+    const row = Math.floor(run.hero.y / CELL) - 4
+    for (const at of [column - 1, column, column + 1])
+      room.grid[row][at] = "platform"
+    Object.assign(run.hero, { y: row * CELL, isGrounded: true })
+    play(run, {}, 1)
+    const { y } = run.hero
+    play(run, { down: true, jump: true }, 4)
+    play(run, { jump: true }, 40)
+    expect(run.hero.y).toBeGreaterThan(y + CELL)
+  })
+
   it("get tired, and are fresh again on the ground", () => {
     const run = wearing("henWings")
     play(run, {}, 1)

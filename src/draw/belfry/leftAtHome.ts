@@ -1,0 +1,32 @@
+import type { QuirkName } from "@/src/sim/quirks"
+
+/** What is left at home of somebody who didn't come back, by what was odd about it. */
+export const LEFT_AT_HOME: Readonly<Record<QuirkName, string>> = {
+  storyteller: "The last chapter is missing. Everybody has a guess.",
+  exaggerates: "There were a thousand of them, we have been told.",
+  featherlight: "We still look up when a door is open.",
+  goodNapper: "For a week we all went past on tiptoe.",
+  goose: "The goose came home alone. It won't say a word.",
+  greatAunt: "Great-Aunt still sets out two cups.",
+  greenFingers: "Something has come up by the door. Nobody has planted it.",
+  hatLover: "There is a hat on every hook, and nobody under them.",
+  hearsWaltz: "Breakfast has only two beats now.",
+  hiccups: "It is very quiet at table.",
+  holeInPocket: "One can follow the coins as far as the gate.",
+  jarTalker: "The jars have asked twice.",
+  knocksFirst: "We still say come in when the wind does it.",
+  lateShadow: "The shadow came home a little later, and sat down.",
+  magnetic: "The spoons all point to the empty chair.",
+  mightySneeze: "Bless you, we say, and then there isn't anybody.",
+  mothFriend: "A moth sits at the window. We leave the lamp on for it.",
+  onStage: "We clapped until it was dark. There was no encore.",
+  ownCloud: "It rains a little in the spare room.",
+  springHeels: "The ceiling still has the mark.",
+  clockwork: "The key is on the shelf. We wind up the clock with it.",
+  wellMannered: "A letter came. It was sorry to miss supper.",
+  brassBand: "The mice play softly now, and only on Sundays.",
+  neverRinsed: "There is one bubble left. Nobody dusts there.",
+  giantSteps: "The plates have stopped rattling. We put up with it.",
+  birthday: "There is a present on the chair. Nobody has opened it.",
+  neverUnpacked: "The suitcase is in the hall, in case.",
+}

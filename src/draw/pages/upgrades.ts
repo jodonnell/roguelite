@@ -613,7 +613,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
         flash: isGoing ? 0.3 : 0,
       })
 
-      henDoors.draw(legacy, chosen, time, surface.glow())
+      henDoors.draw(legacy, chosen, time)
       const steps = stepsIn(seconds)
       tail.draw(
         legacy,
