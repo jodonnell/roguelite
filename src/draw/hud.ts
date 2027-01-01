@@ -121,11 +121,18 @@ const createLordBar = (look: typeof BOSS, x: number) => {
   const bar = createBar({ ...look, colors: BOSS_COLORS })
   bar.view.position.set(x - (look.width * look.most) / 2, BOSS_Y)
   const title = say("", x, BOSS_Y - 34, { size: 32 })
-  const view = new Container({ children: [bar.view, title] })
+  // Ledges may lie behind it.
+  const plate = new Graphics()
+  const view = new Container({ children: [plate, bar.view, title] })
   return {
     view,
     draw(kind: FoeName, name: string, health: number, seconds: number) {
-      title.text = name
+      if (title.text !== name) {
+        title.text = name
+        const half = title.width / 2 + 18
+        plate.clear().roundRect(x - half, BOSS_Y - 56, half * 2, 46, 14)
+        plate.fill({ color: LEAD, alpha: 0.72 })
+      }
       bar.draw(look.most, health / foes[kind].health, seconds)
       // The name of one that has fallen fades.
       const wanted = health > 0 ? 1 : 0.4
