@@ -460,6 +460,7 @@ export const touchFoes = (run: Run) => {
 export const touchSpikes = (run: Run) => {
   const { hero } = run
   const { left, right } = boxOf(hero)
+  if (run.rooms[run.at].isHigh) return
   if (hasSpikes(run.rooms[run.at].grid, left, right, hero.y - 1)) {
     hurtHero(run, SPIKES_DAMAGE, hero.x + hero.facing, "spikes")
   }

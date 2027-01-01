@@ -77,6 +77,11 @@ const shows: Shows = {
   },
   // A banner says it, and rings show where.
   waveComes: nothing,
+  fellOff({ x, y }, { burst, ring }) {
+    const colors = ["#cfe6ff", "#9fb8ff", "#f4ecff"]
+    burst({ x, y: y - 40 }, { count: 14, colors, speed: 7, size: 20 })
+    ring({ x, y: y - 20 }, 90, colors, 22)
+  },
   // The spikes show it themselves.
   spikesFold: nothing,
 }

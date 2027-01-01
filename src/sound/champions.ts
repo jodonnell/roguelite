@@ -140,6 +140,12 @@ export const championSounds = {
     pop(synth, { pitch: 262, loud: 0.42 })
     bar(synth, { pitch: pitchOf("A5"), after: 0.05, length: 0.24, loud: 0.17 })
   },
+  /** A whistle that goes down and down, and far below somebody lands in something soft. */
+  fellOff(synth: Synth) {
+    tone(synth, { from: 880, to: 196, attack: 0.03, length: 0.42, loud: 0.3 })
+    noise(synth, { from: 900, to: 240, length: 0.4, loud: 0.3, q: 2 })
+    pop(synth, { pitch: 110, loud: 0.34, after: 0.44 })
+  },
   /** Small blades slide home, one after the other, and are content with it. */
   spikesFold(synth: Synth) {
     for (let i = 0; i < 7; i += 1) {

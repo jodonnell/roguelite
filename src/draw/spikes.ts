@@ -17,6 +17,7 @@ const PALE = "#fff0d4"
 const PER_CELL = 3
 const WIDE = CELL / PER_CELL
 const KINDS = 6
+const NONE: Run["rooms"][number]["spikes"] = []
 
 /** One spike, whose foot is at 0, 0. Those of one kind are all alike. */
 const paintSpike = (kind: number): Glass => {
@@ -80,7 +81,9 @@ export const createSpikesView = (): SpikesView => {
   return {
     view: crowd.view,
     step(run) {
-      const { spikes } = run.rooms[run.at]
+      const { spikes: all, isHigh } = run.rooms[run.at]
+      // Where one falls off a roof there are none, only air.
+      const spikes = isHigh ? NONE : all
       if (shown?.run !== run || shown.at !== run.at) {
         shown = { run, at: run.at }
         cells = spikes

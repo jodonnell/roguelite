@@ -90,6 +90,11 @@ export type RoomTemplate = Picture &
     sleeps?: "lightly" | "soundly"
     /** Whether it is out of doors, with nothing but sky over it. */
     isOutside?: boolean
+    /**
+     * Whether it is so high up that there is only air where its picture has spikes. Who gets
+     * there falls off: see `src/sim/falls.ts`.
+     */
+    isHigh?: boolean
     /** Whether it has no quiet floor for a way home: see `src/sim/homeward.ts`. */
     hasNoWayHome?: boolean
     /** What the castle itself does in it: see `src/sim/traps/`. */
@@ -97,6 +102,8 @@ export type RoomTemplate = Picture &
   }>
 
 export const trapsOf = ({ traps = [] }: RoomTemplate) => traps
+
+export const isHighUp = ({ isHigh = false }: RoomTemplate) => isHigh
 
 export type Side = "left" | "right" | "top" | "bottom"
 export const SIDES: readonly Side[] = ["left", "right", "top", "bottom"]
