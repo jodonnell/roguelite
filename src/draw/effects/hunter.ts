@@ -7,7 +7,7 @@ const GOLD = ["#ffd45a", "#fff3b0", "#f0a030"]
 const PLUM = ["#8a4aa8", "#c08ae8", "#ffd45a"]
 
 /** So high over its middle it says why it goes. */
-const SAYS_OVER = 96
+const SAYS_OVER = 130
 
 /** What it says as it gives up, if one sees it there. */
 const farewell = (run: Run) => {
