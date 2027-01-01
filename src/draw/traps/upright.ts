@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
 import { feetOf, landingOf, PIANO, throwOf } from "@/src/sim/traps/upright"
 import { farOf, middleOf } from "@/src/sim/traps/trap"
-import { between, line, ring, spot, wash } from "../glass/brush"
+import { between, line, round, spot, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box as rect } from "../glass/shapes"
@@ -72,7 +72,7 @@ const piano: Glass = [
   ...[-HALF + 22, HALF - 22].flatMap((x): Shape[] => [
     wood([x - 11, -44, x + 11, -44, x + 15, -10, x - 15, -10], 0.8),
     {
-      points: ring(x, -8, 10, 8).slice(0, 24),
+      points: round(x, -8, 10, 8),
       colors: [GOLD],
       light: 1,
       outer: 4,
@@ -260,7 +260,7 @@ const post: Glass = [
     },
   },
   {
-    points: ring(0, -74, 19).slice(0, 24),
+    points: round(0, -74, 19),
     colors: [GOLD],
     light: 1,
     outer: 5,
@@ -270,7 +270,7 @@ const post: Glass = [
 /** What the rope is wound on: a blow on it, and it runs off. */
 const crank: Glass = [
   {
-    points: ring(0, 0, 31).slice(0, 24),
+    points: round(0, 0, 31),
     colors: ["#4aa4a0", "#58b4ac"],
     light: 1.08,
     outer: 5.5,
@@ -280,7 +280,7 @@ const crank: Glass = [
       high: "#c0f8e0",
       round: 12,
       strokes: [
-        spot(ring(0, 0, 8).slice(0, 24), "ink"),
+        spot(round(0, 0, 8), "ink"),
         line([0, -24, 0, 24], 4),
         line([-24, 0, 24, 0], 4),
       ],
@@ -296,7 +296,7 @@ const crank: Glass = [
 ]
 const pulley: Glass = [
   {
-    points: ring(0, 0, 24).slice(0, 24),
+    points: round(0, 0, 24),
     colors: ["#a07850"],
     light: 0.85,
     outer: 5,
@@ -304,7 +304,7 @@ const pulley: Glass = [
       deep: "#4a2a58",
       high: "#ffe0a8",
       round: 9,
-      strokes: [spot(ring(0, 0, 6).slice(0, 24), "ink")],
+      strokes: [spot(round(0, 0, 6), "ink")],
     },
   },
 ]

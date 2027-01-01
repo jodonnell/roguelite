@@ -3,9 +3,9 @@ import { CELL } from "@/src/sim/grid"
 import type { RoomName } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
 import { createFoe } from "@/src/sim/stepFoes"
-import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
 import type { Scene } from "./scenes"
+import { gameOf, standAt } from "./stage"
 
 /* Danger told by its shape, for `npm run film thorns`. */
 
@@ -20,8 +20,7 @@ const watch = (
   const run = runInRoom(room, "bellguard", 3)
   run.heir = { ...run.heir, quirk: "goodNapper" }
   const [x, y] = [(column + 0.5) * CELL, floor * CELL]
-  Object.assign(run.hero, { x, wasX: x, y, wasY: y, facing: 1 })
-  run.hero.isGrounded = true
+  standAt(run, x, y)
   const here = run.rooms[run.at]
   if (foes) {
     here.foes = foes.map(([kind, away, up = 0], i) =>
@@ -30,7 +29,7 @@ const watch = (
   }
   here.lostFoes = here.foes.length
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     step(buttons) {
       run.hero.health = run.stats.health
       stepRun(run, buttons)

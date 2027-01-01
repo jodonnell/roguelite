@@ -1,8 +1,8 @@
-import { bricks, fan, strips } from "../cuts"
+import { fan, strips } from "../cuts"
 import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, cells, glow, range, slab, upright } from "./tools"
+import { at, beam, cells, glow, level, range, slab, upright } from "./tools"
 
 const OAK = ["#7c5c56", "#886660", "#70524e"]
 const IRON = ["#5c566e", "#686078", "#524c64"]
@@ -112,19 +112,38 @@ export const ironingDay: Character = {
       beam(cut, [x(12), 9, x(9), 5.5], 8, { colors: OAK, light: 0.42 })
     }
     slab(cut, [2, 5.2, 30, 5.7], { colors: OAK, cut: upright(150) })
-    for (const [i, x] of [4.2, 23.8, 27.6].entries()) shirt(cut, x, 8.6, i)
-    beam(cut, [2.5, 7.65, 10.4, 7.65], 5, { colors: IRON })
-    beam(cut, [21.8, 7.65, 29.5, 7.65], 5, { colors: IRON })
+    for (const [i, x] of [4.2, 8.2].entries()) shirt(cut, x, 11.9, i)
+    beam(cut, [1, 10.95, 10.4, 10.95], 5, { colors: IRON })
     dial(cut)
-    // A stove for the irons, cold, with the smallest one still on it
-    slab(cut, [26.6, 13, 30, 16], {
-      colors: IRON,
-      light: 0.44,
-      cut: bricks(66, 60, 2),
-    })
-    cut(cells(27.4, 13, 27.5, 12.4, 28.3, 12, 29.3, 12.2, 29.6, 13), {
+    // The smallest of the irons, left on top of the press
+    cut(cells(27.4, 10, 27.5, 9.4, 28.3, 9, 29.3, 9.2, 29.6, 10), {
       colors: ["#8a86a0"],
       light: 0.5,
     })
+  },
+  front(cut) {
+    // The linen press: three rows of drawers, which nobody has shut all at once.
+    for (const [row, y] of [10.5, 12.35, 14.2].entries()) {
+      for (const [column, x] of [24.25, 27.7].entries()) {
+        slab(cut, [x, y, x + 3.2, y + 1.6], {
+          colors: OAK,
+          light: 0.34,
+          unlit: 0.5,
+          cut: level(38),
+        })
+        if (row + column === 1) {
+          slab(cut, [x + 0.3, y, x + 2.9, y + 0.3], {
+            colors: CLOTH[row],
+            light: 0.44,
+            lead: 3,
+          })
+        }
+        cut(ellipse(at(x + 1.6), at(y + 0.8), 11, 11, 12), {
+          colors: BRASS,
+          light: 0.44,
+          lead: 3,
+        })
+      }
+    }
   },
 }

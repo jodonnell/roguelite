@@ -26,6 +26,8 @@ type Prize = Readonly<{
   size: number
   turn: number
   color: string
+  /** Whether it is a sheet, which is unrolled from its top to its foot. */
+  isRolled: boolean
 }>
 
 type Shown = Prize &
@@ -42,6 +44,9 @@ const HOLDS = 40
 /** While somebody still wants to fight. */
 const HOLDS_IN_FIGHT = 4
 const GOES = 13
+/** A sheet is open after so many more, and this high while it is rolled up. */
+const UNROLLS = 17
+const ROLLED = 0.16
 /** How far over its feet the hero holds it, and where its hand is. */
 const OVER = 246
 const HAND = 66
@@ -69,7 +74,8 @@ const printTaken = (run: Run): Prize | null => {
   if (event?.type !== "printTaken") return null
   const glass = printOf(event)
   // Its name is on the plate over the room: see `hud/found.ts`.
-  return { name: "", glass, ...middleOf(glass), turn: 0, color: BLUES[0] }
+  const of = { ...middleOf(glass), turn: 0, color: BLUES[0] }
+  return { name: "", glass, ...of, isRolled: true }
 }
 
 const spellOf = ({ spell }: Run): Prize | null => {
@@ -82,6 +88,7 @@ const spellOf = ({ spell }: Run): Prize | null => {
     ...middleOf(emblem),
     turn: 0,
     color: colors[0],
+    isRolled: false,
   }
 }
 
@@ -138,7 +145,7 @@ export const createPrizeView = () => {
     },
     draw(run: Run, alpha: number) {
       if (!shown) return
-      const { thing, rays, title, holds } = shown
+      const { thing, rays, title, holds, isRolled } = shown
       const time = age + (run.freeze > 0 ? 0 : alpha)
       const { x, y } = placeOf(run.hero, alpha)
       const come = clamp01(time / COMES)
@@ -149,7 +156,12 @@ export const createPrizeView = () => {
       const from = y - HAND
       const bob = Math.sin(time * 0.11) * 4 * come * (1 - go)
       shown.view.position.set(x, mix(mix(from, high, up), from, go) + bob)
-      thing.scale.set(Math.max(0, up) * (1 - go * 0.6))
+      const size = Math.max(0, up) * (1 - go * 0.6)
+      // It falls open, a little too far, and is rolled up again on its way down.
+      const open = clamp01((time - COMES * 0.5) / UNROLLS)
+      const falls = 1 + 2.4 * (open - 1) ** 3 + 1.4 * (open - 1) ** 2
+      const tall = mix(ROLLED, 1, Math.max(0, falls) * (1 - go))
+      thing.scale.set(size, size * (isRolled ? tall : 1))
       thing.rotation = (1 - come) * -0.9 + Math.sin(time * 0.08) * 0.05
       rays.draw(time, REACH * (0.4 + 0.6 * up), smooth(come) * (1 - go))
       title.alpha = clamp01((time - COMES * 0.6) / 8) * (1 - go)

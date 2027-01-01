@@ -13,6 +13,10 @@ import { hurtFoe } from "./hurt"
 import { boxOfProp } from "./props"
 import type { Shot } from "./shots"
 import type { Run } from "./state"
+import { heftOf } from "./champions/bearing"
+import { blowOnPan } from "./furniture/greatScales"
+import { STEADY_WEIGHT } from "./heroes/knacks/bell/light"
+import { takeDown } from "./record"
 import { boxesOf, kindOf } from "./stepFoes"
 import { hitProp } from "./hits"
 import { cutShots } from "./stepShots"
@@ -250,6 +254,13 @@ const carry = (run: Run, from: Place, reach: number) => {
   if (hero.move !== "knack" && !isHeld) startMove(hero, "free")
 }
 
+/**
+ * Whoever is too heavy to be thrown by it has the whole of it in the face, if it goes up
+ * in the middle of an attack.
+ */
+const isCaughtAtIt = (foe: Foe) =>
+  foe.mood === "strike" && heftOf(foe) >= STEADY_WEIGHT
+
 /** Tells whether it has carried the hero away. */
 const goUp = (run: Run, clouds: readonly Cloud[], cloud: Cloud): boolean => {
   const { grid, foes, props } = run.rooms[run.at]
@@ -257,24 +268,37 @@ const goUp = (run: Run, clouds: readonly Cloud[], cloud: Cloud): boolean => {
   const reach = boomReach(cloud)
   const isMet = (box: Box) =>
     farFrom(cloud, box) < reach && isOpen(grid, cloud, middleOf(box))
-  run.freeze = Math.max(run.freeze, BOOM_FREEZE)
-  tell(run, cloud, "boom", (reach / BOOM_REACH) * BOOM_FORCE)
-  // It is the flour that hits, and not what he has found.
-  const { damage, push } = ownStats(run)
-  for (const foe of foes.filter((one) => boxesOf(one).some(isMet))) {
-    const way: Direction = foe.x < x ? -1 : 1
-    const much = damage * BOOM_DAMAGE * (cloud.isGreat ? GREAT.damage : 1)
-    hurtFoe(run, foe, much, way, { kind: "knack", push })
-  }
-  for (const prop of props.filter((one) => isMet(boxOfProp(one)))) {
-    hitProp(run, prop)
-  }
-  cutShots(run, {
+  const around = {
     left: x - reach,
     right: x + reach,
     top: y - reach,
     bottom: y + reach,
-  })
+  }
+  run.freeze = Math.max(run.freeze, BOOM_FREEZE)
+  tell(run, cloud, "boom", (reach / BOOM_REACH) * BOOM_FORCE)
+  // It is the flour that hits, and not what he has found.
+  const { damage, push } = ownStats(run)
+  const harm = damage * BOOM_DAMAGE
+  const great = harm * GREAT.damage
+  takeDown(run, around, () => (cloud.isGreat ? great : harm))
+  for (const foe of foes.filter((one) => boxesOf(one).some(isMet))) {
+    const isInFace = isCaughtAtIt(foe)
+    const isGreat = cloud.isGreat || isInFace
+    const away: Direction = foe.x < x ? -1 : 1
+    const back: Direction = foe.facing > 0 ? -1 : 1
+    if (isInFace) tell(run, middleOf(boxOf(foe)), "backfires", BOOM_FORCE)
+    hurtFoe(run, foe, isGreat ? great : harm, isInFace ? back : away, {
+      kind: "knack",
+      push,
+      isMighty: isGreat,
+      at: around,
+    })
+  }
+  blowOnPan(run, around)
+  for (const prop of props.filter((one) => isMet(boxOfProp(one)))) {
+    hitProp(run, prop)
+  }
+  cutShots(run, around)
   for (const other of clouds) {
     const far = Math.hypot(other.x - x, other.y - y)
     if (other !== cloud && far < cloud.reach + other.reach) {

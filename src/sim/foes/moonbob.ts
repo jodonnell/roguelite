@@ -65,6 +65,7 @@ export const moonbob: FoeKind = {
   weight: 8,
   touch: 18,
   flies: true,
+  hangs: true,
   gold: 14,
   // Something to mind while the moon swings.
   goesWith: ["sloshpot", "dingle"],

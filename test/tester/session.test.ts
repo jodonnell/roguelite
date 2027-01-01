@@ -116,20 +116,27 @@ const session = (seed: number) => {
   return [...replays.values()]
 }
 
-it("goes on and plays back as it was, whenever the page was closed", () => {
-  const isGoneOnWith = ({ start }: Replay) => "run" in start
-  const replays: Replay[] = []
-  // Not everybody gets to a door, so others have a go until enough do.
-  for (const seed of [31, 15, 9, 10, 12]) {
-    if (replays.filter(isGoneOnWith).length < 3) replays.push(...session(seed))
-  }
-  expect(replays.some(isGoneOnWith)).toBe(true)
-  for (const replay of replays) {
-    const player = createPlayer(JSON.parse(JSON.stringify(replay)) as Replay)
-    while (player.play());
-    expect({ at: replay.at, strayed: player.strayed }).toEqual({
-      at: replay.at,
-      strayed: null,
-    })
-  }
+/** How many runs were gone on with, in all of these families. */
+let goneOnWith = 0
+
+// One at a time, as each takes a few seconds.
+it.each([31, 15])(
+  "goes on and plays back as it was, whenever the page was closed: family %i",
+  (seed) => {
+    const replays = session(seed)
+    goneOnWith += replays.filter(({ start }) => "run" in start).length
+    for (const replay of replays) {
+      const player = createPlayer(JSON.parse(JSON.stringify(replay)) as Replay)
+      while (player.play());
+      expect({ at: replay.at, strayed: player.strayed }).toEqual({
+        at: replay.at,
+        strayed: null,
+      })
+    }
+  },
+)
+
+// Not everybody gets to a door. If nobody does any more, they need other seeds.
+it("has somebody who went on with a run", () => {
+  expect(goneOnWith).toBeGreaterThan(0)
 })

@@ -3,7 +3,7 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   wash,
 } from "../glass/brush"
@@ -12,7 +12,7 @@ import { limb } from "../glass/shapes"
 import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
-import { NIGHT } from "./pieces"
+import { mouthAt } from "./pieces"
 
 const CRUST = "#ea9c36"
 const CRUST_LIGHT = "#ffe08a"
@@ -67,15 +67,7 @@ const EYES = {
   high: "#fff8c0",
 } as const
 
-const mouth = (a: number, b: number): Glass => [
-  {
-    points: ring(20, -13, a, b).slice(0, 24),
-    colors: [NIGHT],
-    light: 0.4,
-    outer: 2.6,
-    painted: {},
-  },
-]
+const mouth = mouthAt(20, -13)
 
 const sleeve = (points: readonly number[]): Glass => [
   {
@@ -229,7 +221,7 @@ export const crumbailiff: FoeGlass = {
           },
         },
         {
-          points: ring(4, -13, 13).slice(0, 24),
+          points: round(4, -13, 13),
           colors: [GOLD],
           light: 1.35,
           outer: 3.6,

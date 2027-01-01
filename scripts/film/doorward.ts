@@ -18,7 +18,7 @@ import type { Scene } from "./scenes"
 
 type How = Readonly<{
   spent: number
-  hero?: HeroName
+  hero: HeroName
   seed?: number
   cracks?: number
   steps?: number
@@ -26,7 +26,7 @@ type How = Readonly<{
 
 const fight = (
   lord: RoomName,
-  { spent, hero = "doorward", seed = 1000, cracks = 0, steps = 1100 }: How,
+  { spent, hero, seed = 1000, cracks = 0, steps = 1100 }: How,
 ): Scene => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
   const levels = outfitFor(spent, seed)
@@ -68,10 +68,16 @@ const LORDS = {
   nobody: { lord: "underTheBed", spent: 12_000 },
 } as const
 
-export const doorwardFights: Readonly<Record<string, () => Scene>> =
+/** One hero against each of them, by names that begin with this word. */
+export const fightsOf = (
+  hero: HeroName,
+  word: string,
+): Readonly<Record<string, () => Scene>> =>
   Object.fromEntries(
     Object.entries(LORDS).flatMap(([name, { lord, spent }]) => [
-      [`ward-${name}`, () => fight(lord, { spent })],
-      [`ward-${name}-late`, () => fight(lord, { spent, cracks: 2 })],
+      [`${word}-${name}`, () => fight(lord, { spent, hero })],
+      [`${word}-${name}-late`, () => fight(lord, { spent, hero, cracks: 2 })],
     ]),
   )
+
+export const doorwardFights = fightsOf("doorward", "ward")

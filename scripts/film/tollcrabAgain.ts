@@ -6,8 +6,8 @@ import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { walkIn } from "../../test/bot/unhurt"
 import { withIdea } from "../../test/sim/play"
-import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 type Hands = (run: Run, crab: Foe, at: number) => Partial<Input>
 
@@ -78,7 +78,7 @@ const meets = (
   withIdea(run, idea)
   const [crab] = run.rooms[run.at].foes
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     steps,
     step: (_, at) => stepRun(run, { ...NO_INPUT, ...hands(run, crab, at) }),
   }

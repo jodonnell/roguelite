@@ -3,6 +3,17 @@ import { chooseClearWay } from "@/src/draw/clear"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { film } from "./camera"
 import { fightScenes } from "./fights"
+import {
+  AROUND,
+  CHANGED,
+  EVEN,
+  farApart,
+  HEIGHT,
+  labOf,
+  type Pixels,
+  takePicture as pictureOf,
+  WIDTH,
+} from "./tv"
 
 /*
  * Measures how well each foe of a fight stands out: `scripts/clear.mjs` opens this page.
@@ -10,40 +21,16 @@ import { fightScenes } from "./fights"
  * them, so that one knows which part of it is a foe, and what is right around that.
  */
 
-const WIDTH = 480
-const HEIGHT = 270
 const SCALE = WIDTH / STAGE_WIDTH
 /** In small pixels: what is drawn goes so far over the box that can be hit. */
 const OVER = 3
-/** And so far around that is what it has to stand out from. */
-const AROUND = 12
-/** Less than this, of 255 for each color, is no change. */
-const CHANGED = 24
 /** With less of it in the picture than this, nobody can be asked to find it. */
 const LEAST_IN = 0.5
-/** The unevenness around it that is hardly noticed. */
-const EVEN = 7
 
-const canvas = document.createElement("canvas")
-Object.assign(canvas, { width: WIDTH, height: HEIGHT })
-const context = canvas.getContext("2d", { willReadFrequently: true })
-if (!context) throw new Error("There is nothing to draw on")
-context.imageSmoothingQuality = "high"
-
-/** Each color as the eye sees it: how light it is, and two numbers for the hue. */
-const toLab = (data: Uint8ClampedArray) => {
+/** The colors of a whole picture as the eye sees them: see `labOf`. */
+const toLab = (data: Pixels) => {
   const all = new Float32Array((data.length / 4) * 3)
-  const even = (value: number) =>
-    value > 0.04045 ? ((value + 0.055) / 1.055) ** 2.4 : value / 12.92
-  const root = (value: number) =>
-    value > 0.008856 ? Math.cbrt(value) : 7.787 * value + 16 / 116
-  for (let i = 0; i < data.length / 4; i += 1) {
-    const [r, g, b] = [0, 1, 2].map((k) => even(data[i * 4 + k] / 255))
-    const x = root((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505)
-    const y = root(0.2126 * r + 0.7152 * g + 0.0722 * b)
-    const z = root((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089)
-    all.set([116 * y - 16, 500 * (x - y), 200 * (y - z)], i * 3)
-  }
+  for (let i = 0; i < data.length / 4; i += 1) all.set(labOf(data, i), i * 3)
   return all
 }
 
@@ -53,21 +40,10 @@ const partsOf = (stage: Container, names: readonly string[]) =>
 
 const takePicture = (without: readonly Container[] = []) => {
   if (!now.film) throw new Error("There is no film")
-  const { app } = now.film
-  for (const one of without) one.renderable = false
-  app.render()
-  for (const one of without) one.renderable = true
-  context.drawImage(app.canvas, 0, 0, WIDTH, HEIGHT)
-  return context.getImageData(0, 0, WIDTH, HEIGHT).data
+  return pictureOf(now.film.app, without)
 }
 
 type Box = Readonly<{ x: number; y: number; wide: number; high: number }>
-type Pixels = Uint8ClampedArray
-
-const farApart = (one: Pixels, other: Pixels, i: number) =>
-  Math.abs(one[i * 4] - other[i * 4]) +
-  Math.abs(one[i * 4 + 1] - other[i * 4 + 1]) +
-  Math.abs(one[i * 4 + 2] - other[i * 4 + 2])
 
 /** What an area comes to: its colors, and how uneven its light is. */
 const sum = (lab: Float32Array, pixels: readonly number[]) => {

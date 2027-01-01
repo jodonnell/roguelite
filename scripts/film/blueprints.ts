@@ -4,6 +4,8 @@ import type { Item } from "@/src/sim/gear"
 import { createWardrobe, PRICES } from "@/src/sim/gear/wardrobe"
 import { createLegacy } from "@/src/sim/legacy"
 import { createOldFamily } from "@/test/sim/family"
+import { hurtHero } from "@/src/sim/hurt"
+import { put } from "@/src/sim/secrets/secret"
 import { inRoom, type Scene } from "./scenes"
 
 /* A blueprint from where it is found to where it is made. */
@@ -28,6 +30,29 @@ const lies = (item: Item) => () =>
     press: (at) => ({ right: at > 90 && at < 122 }),
     steps: 260,
   })
+
+/** It is carried past a way home, by somebody who has little health left. */
+const carried =
+  (part: number, press: (at: number) => object, falls = false) =>
+  () =>
+    inRoom({
+      stage(run) {
+        run.rooms[run.at].foes = []
+        run.rooms[run.at].props = []
+        run.hunter = null
+        run.gold = 412
+        run.gear.prints = [...FOUND]
+        run.hero.health = Math.ceil(run.stats.health * part)
+        const { x, y } = run.hero
+        const piece = put({ run }, run.at, "washBasket", { x: x + 560, y })
+        run.homeward = { ways: [{ room: run.at, piece }], ride: null }
+      },
+      after(at, run) {
+        if (falls && at === 40) hurtHero(run, 999, run.hero.x + 50)
+      },
+      press,
+      steps: falls ? 110 : 230,
+    })
 
 const familyWith = (gear: Partial<ReturnType<typeof createWardrobe>>) => {
   const legacy = {
@@ -78,6 +103,13 @@ export const blueprintScenes = {
     }),
   "blueprint-lead": lies(FOUND[0]),
   "blueprint-starlight": lies({ piece: "paperCrown", tier: 4 }),
+  /** On its back, and at the basket that would take it home. */
+  "blueprint-carried": carried(1, (at) => ({
+    right: at > 30 && at < 84,
+    jump: at > 50 && at < 60,
+  })),
+  "blueprint-danger": carried(0.2, (at) => ({ right: at > 30 && at < 60 })),
+  "blueprint-falls": carried(0.2, () => ({}), true),
   "blueprint-home": ends("home"),
   "blueprint-lost": ends("fallen"),
   /** The hen leads to the wardrobe, and there it is made. */

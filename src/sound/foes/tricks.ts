@@ -256,6 +256,52 @@ export const pairVoices: Readonly<Record<string, PairVoice>> = {
       gulp(synth, { from: 240, to: 480 + after * 900, after, loud: 0.26 })
     }
   },
+  hungHat(synth, turn) {
+    if (turn < 2) {
+      // Two cords are hauled in, hand over hand, and a lid rattles.
+      for (const [i, after] of beats(5, 1.2).entries()) {
+        creak(synth, {
+          from: 210 + i * 24,
+          to: 290 + i * 30,
+          after,
+          attack: 0.09,
+          length: 0.08,
+          loud: 0.34,
+        })
+        knock(synth, {
+          pitch: 420,
+          after: after + 0.13,
+          length: 0.05,
+          loud: 0.2,
+        })
+      }
+      return
+    }
+    // It hangs still, and somebody in there draws a breath.
+    breath(synth, {
+      from: 320,
+      to: 1250,
+      attack: 0.42,
+      length: 0.08,
+      loud: 0.4,
+    })
+    squeak(synth, { from: 620, to: 1040, after: 0.3, length: 0.14, loud: 0.2 })
+  },
+  doubles(synth) {
+    // "Ready?" says the one, and "ready!" the other, and the strings are plucked.
+    for (const [i, after] of [0, 0.2, 0.46].entries()) {
+      const pitch = [392, 523, 659][i]
+      knock(synth, { pitch, after, length: 0.07, loud: 0.34 })
+      flap(synth, { pitch: 900, after: after + 0.05, length: 0.06, loud: 0.2 })
+    }
+  },
+  fitting(synth) {
+    // The tape clicks out along the floor, and a sole slaps in time.
+    for (const [i, after] of beats(8, 0.74).entries()) {
+      flick(synth, { pitch: 1500 + i * 60, after, loud: 0.2 })
+      if (i % 2) knock(synth, { pitch: 150, after, length: 0.08, loud: 0.42 })
+    }
+  },
   torch(synth, turn) {
     if (turn < 2) {
       // A match is struck.

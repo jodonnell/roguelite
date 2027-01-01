@@ -1,7 +1,5 @@
 import type { Glass } from "../glass/paintPart"
-
-const turned = (points: readonly number[]) =>
-  points.map((value, i) => (i % 2 ? value : -value))
+import { flipped } from "../glass/shapes"
 
 /** The same glass, seen from its other side. */
 export const mirrored = (glass: Glass): Glass =>
@@ -9,14 +7,14 @@ export const mirrored = (glass: Glass): Glass =>
     const { points, cut, painted } = shape
     return {
       ...shape,
-      points: turned(points),
+      points: flipped(points),
       ...(cut && { cut: (x: number, y: number) => cut(-x, y) }),
       ...(painted?.strokes && {
         painted: {
           ...painted,
           strokes: painted.strokes.map((stroke) => ({
             ...stroke,
-            points: turned(stroke.points),
+            points: flipped(stroke.points),
           })),
         },
       }),

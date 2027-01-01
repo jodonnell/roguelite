@@ -19,8 +19,8 @@ import type { HighName } from "@/src/sim/secrets/high/names"
 import { put } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
 import { newRun } from "../../test/sim/play"
-import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 /** What is pressed: `at` counts the steps, and `goTo` tells whether it is there. */
 type Pilot = (
@@ -161,7 +161,7 @@ const highScene =
         return away > 0 ? { right: true } : { left: true }
       }
       return {
-        game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+        game: gameOf(run),
         steps,
         step(buttons: Buttons, step) {
           const keys = does ? pilot(step, run, piece, goTo) : {}
@@ -187,7 +187,7 @@ const wishScene = (): Scene => {
   Object.assign(run.hero, { x, wasX: x, y: strongest.y, wasY: strongest.y })
   put({ run }, at, "wishStar", { x: 2 * CELL, y: 2 * CELL })
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     steps: 150,
     step: (buttons: Buttons) => stepRun(run, buttons),
   }

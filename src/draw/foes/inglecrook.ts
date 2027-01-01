@@ -1,4 +1,4 @@
-import { alongLines, between, line, ring, spot, wash } from "../glass/brush"
+import { alongLines, between, line, round, spot, wash } from "../glass/brush"
 import type { Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { creep, easeOut, overshoot } from "../pose"
@@ -55,7 +55,7 @@ const eyesIn = (look: Look, isRaging = false): Glass =>
 /** Its throat: a round hole with a rim, and what glows in there. */
 const throat = (a: number, b: number, heat: 0 | 1 | 2): Glass => [
   {
-    points: ring(0, 0, 33, 36).slice(0, 24),
+    points: round(0, 0, 33, 36),
     colors: [BRASS],
     outer: 5.5,
     painted: {
@@ -63,10 +63,7 @@ const throat = (a: number, b: number, heat: 0 | 1 | 2): Glass => [
       round: 8,
       strokes: Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4 + 0.4).map(
         (turn) =>
-          spot(
-            ring(Math.cos(turn) * 28, Math.sin(turn) * 31, 2.4).slice(0, 24),
-            "ink",
-          ),
+          spot(round(Math.cos(turn) * 28, Math.sin(turn) * 31, 2.4), "ink"),
       ),
     },
   },
@@ -81,7 +78,7 @@ const throat = (a: number, b: number, heat: 0 | 1 | 2): Glass => [
           ? [
               wash([-a * 0.3, b * 0.5, a * 0.4, b * 0.5], b * 0.8, 0.9, EMBER),
               wash([0, b * 0.62, a * 0.2, b * 0.62], b * 0.4, 0.9, "#fff0a0"),
-              spot(ring(0, -b * 0.3, a * 0.5, b * 0.36).slice(0, 24), NIGHT, {
+              spot(round(0, -b * 0.3, a * 0.5, b * 0.36), NIGHT, {
                 strength: 0.75,
                 soft: 7,
               }),
@@ -94,7 +91,7 @@ const throat = (a: number, b: number, heat: 0 | 1 | 2): Glass => [
 /** A door with a grin cut into it, that the fire shines through. */
 const door: Glass = [
   {
-    points: ring(0, 28, 27, 30).slice(0, 24),
+    points: round(0, 28, 27, 30),
     colors: [IRON],
     outer: 5,
     painted: {
@@ -221,11 +218,11 @@ export const inglecrook: FoeGlass = {
               ...Array.from({ length: 5 }, (_, i) => (i * Math.PI * 2) / 5).map(
                 (turn) =>
                   spot(
-                    ring(
+                    round(
                       -38 + Math.cos(turn) * 5,
                       -52 + Math.sin(turn) * 5,
                       3.4,
-                    ).slice(0, 24),
+                    ),
                     "#ffe9b0",
                     { strength: 0.8 },
                   ),

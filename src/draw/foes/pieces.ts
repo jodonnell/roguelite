@@ -1,5 +1,6 @@
 import type { Glass, Shape } from "../glass/paintPart"
 import { lampEye } from "../glass/gaze"
+import { round } from "../glass/brush"
 import { ellipse } from "../glass/shapes"
 
 /*
@@ -21,6 +22,19 @@ export const disc = (
   color: string,
   more: More = {},
 ): Shape => ({ points: ellipse(x, y, a, b, 14), colors: [color], ...more })
+
+/** A dark mouth with its middle here, which opens as wide and as tall as it is told to. */
+export const mouthAt =
+  (x: number, y: number, outer = 2.6) =>
+  (a: number, b: number): Glass => [
+    {
+      points: round(x, y, a, b),
+      colors: [NIGHT],
+      light: 0.4,
+      outer,
+      painted: {},
+    },
+  ]
 
 /** What a pair of eyes says. */
 type Stare = "calm" | "wide" | "angry" | "tired" | "shut" | "dazed"
