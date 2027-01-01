@@ -3,10 +3,10 @@ import type { HeroKind } from "./hero"
 
 export const magpie: HeroKind = {
   name: "Magpie Thief",
-  blurb: "Dashes through a blow, and throws it back.",
-  knack: "Rob, catch shots, throw blows back. Hold down to throw",
-  attack: "Hold to stab, best from behind",
-  dash: "Dash through whoever strikes, and have its blow",
+  blurb: "Dashes through an attack, and throws it back.",
+  knack: "Rob enemies, catch shots, throw it all back. Aim down to throw",
+  attack: "Hold to stab: 4 times the damage from behind or above",
+  dash: "Dash through an attack to steal it",
   stats: {
     ...PLAIN_STATS,
     health: 56,
@@ -39,6 +39,6 @@ export const magpie: HeroKind = {
   },
   weapon: {
     name: "Two Knives",
-    blurb: "Tiny and quick. Never use them where a foe can see it.",
+    blurb: "Tiny and quick. Never use them where anybody can see it.",
   },
 }

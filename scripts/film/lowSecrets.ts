@@ -7,8 +7,7 @@ import { SOOT } from "@/src/sim/furniture/sootShape"
 import type { Input } from "@/src/sim/input"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
-import type { Scene } from "./scenes"
-import { gameOf } from "./stage"
+import { gameOf, type Scene } from "./stage"
 
 /*
  * The secrets of the two lowest parts, in castles as they are built, and played by the

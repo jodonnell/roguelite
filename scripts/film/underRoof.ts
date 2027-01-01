@@ -1,38 +1,12 @@
-import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
-import type { HeroName } from "@/src/sim/heroes"
-import type { Input } from "@/src/sim/input"
-import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
-import type { Scene } from "./scenes"
+import { alone, inRoom, put, type Scene } from "./stage"
 
 /*
  * What foes do together under the roof: "pair-hat", "pair-doubles" and "pair-fitting", and
  * "house-shakes" is what happens to all of them in the house in the attic. The
  * hero follows a script: it lets itself be hit by none of it, and hits back in the end.
  */
-
-type Keys = Partial<Input>
-type Tools = Readonly<{
-  inRoom: (
-    take: Readonly<{
-      room: RoomName
-      part: number
-      hero: HeroName
-      column: number
-      floor: number
-      stage: (run: Run) => void
-      press: (at: number, run: Run) => Keys
-      steps: number
-    }>,
-  ) => Scene
-  alone: (run: Run) => void
-  put: (
-    run: Run,
-    kind: FoeName,
-    where: { away: number; health: number; up?: number },
-  ) => Foe
-}>
 
 const ready = (run: Run, ...foes: readonly Foe[]) => {
   run.gone = 12
@@ -47,11 +21,7 @@ const ready = (run: Run, ...foes: readonly Foe[]) => {
   }
 }
 
-export const filmsOfRoof = ({
-  inRoom,
-  alone,
-  put,
-}: Tools): Record<string, () => Scene> => ({
+export const underRoofFilms: Readonly<Record<string, () => Scene>> = {
   "pair-hat": () =>
     inRoom({
       room: "nurseryLine",
@@ -136,4 +106,4 @@ export const filmsOfRoof = ({
       press: (at) => ({ right: at < 14, attack: at > 20 && at < 24 }),
       steps: 150,
     }),
-})
+}

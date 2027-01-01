@@ -6,8 +6,6 @@ import { weaponLooks } from "../weapons"
 
 export * from "./colors"
 
-export const chance = (from: number, to: number) =>
-  from + Math.random() * (to - from)
 /** The light of what the hero holds now. */
 export const bladeLightOf = ({ heir, weapon }: Run) =>
   (weapon ? weaponLooks[weapon] : heroLooks[heir.hero]).bladeLight

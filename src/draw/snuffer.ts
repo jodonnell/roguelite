@@ -4,7 +4,7 @@ import { CONE, crookAt } from "@/src/sim/foes/insomniarchAttacks"
 import { type Vigil, vigilOf } from "@/src/sim/foes/insomniarchEars"
 import type { Run } from "@/src/sim/state"
 import { mix } from "./between"
-import { line, ring, spot, wash } from "./glass/brush"
+import { line, round, spot, wash } from "./glass/brush"
 import { createHalo } from "./glass/halo"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
@@ -68,7 +68,7 @@ const cone: Glass = [
     },
   },
   {
-    points: ring(0, -high - 6, 12).slice(0, 24),
+    points: round(0, -high - 6, 12),
     colors: ["#ffe08a"],
     light: 1.4,
     outer: 5,
