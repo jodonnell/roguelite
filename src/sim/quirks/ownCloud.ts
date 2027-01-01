@@ -19,7 +19,7 @@ const RAIN_ASIDE = 130
 /** It gets dark before it strikes, so that nobody is surprised. */
 const CROSS_STEPS = 34
 const STRIKES_WITHIN = 640
-const BOLT = 2.5
+const BOLT = 3.5
 
 const nearest = ({ x, y }: Cloud, foes: readonly Foe[]): Foe | undefined => {
   const awayOf = (foe: Foe) => Math.hypot(foe.x - x, foe.y - y - OVER)
