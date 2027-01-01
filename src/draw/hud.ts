@@ -12,6 +12,7 @@ import { createCandleRow } from "./hud/candles"
 import { type Corner, createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
 import { createFindsRow } from "./hud/finds"
+import { barsFor } from "./hud/lords"
 import { createMap } from "./hud/map"
 import { createWholeMap } from "./hud/wholeMap"
 import { createFoundPlate } from "./hud/found"
@@ -265,7 +266,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
 
   let drawnFor: Run | null = null
   /** Every boss that was in this fight, also when it has fallen. */
-  let lords: FoeName[] = []
+  let lords: readonly FoeName[] = []
   let time = 0
   /** For how long the hero has had the map, if it was found in this run. */
   let mapSeconds = Infinity
@@ -411,7 +412,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       const way = isOn ? 2.5 : -2.5
       // The last ones have gone from the screen, and with them their names.
       if (lord.alpha === 0) lords = []
-      if (here.length > lords.length) lords = here.map(({ kind }) => kind)
+      lords = barsFor(lords, here)
       lord.alpha = Math.max(0, Math.min(1, lord.alpha + way * seconds))
       lord.visible = lord.alpha > 0
       lord.y = 24 * (1 - lord.alpha) ** 2
