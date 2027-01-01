@@ -160,9 +160,10 @@ describe("the hall that shuts in the first castle", () => {
   })
 
   it("holds a second group for those who come later", () => {
-    const halls = SEEDS.flatMap((seed) =>
+    // Not each castle has this hall.
+    const halls = Array.from({ length: 30 }, (_, seed) =>
       wavesIn(newRun({ seed, gone: 3 }), "giantTable"),
-    )
+    ).flat()
     expect(halls.length).toBeGreaterThan(0)
     expect(halls.every((count) => count !== 0)).toBe(true)
   })

@@ -28,7 +28,13 @@ import { boxesInstead, worthOfFall, worthOfProp } from "./chase"
 import { fishesNow, wantsKnack } from "./knacks"
 import { weightOf } from "./miller"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
-import { doorIn, spotsBehindDoor, standingDoor } from "./doorward"
+import {
+  isAtDoor,
+  spotsBehindDoor,
+  wardIn,
+  wardInAir,
+  wardOnGround,
+} from "./doorward"
 import { leavingsIn, lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
 import { acrobatIn, isSameShot, isWorthAPress } from "./magpie"
 import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
@@ -66,7 +72,7 @@ import type { ShotLook } from "@/src/sim/shots"
 import { recordFor, strikeAt } from "./record"
 import { nobodyIn } from "@/src/sim/foes/nobodyMind"
 import { lampToStrike, STRIKES_LAMP } from "./lamp"
-import { isInFreePan, landingOn, spotsOverPan } from "./scales"
+import { isInFreePan, landingOn, slamInPan, spotsOverPan } from "./scales"
 import { createFleeing, isShunned } from "./fleeing"
 import { holdersOf } from "@/src/sim/hunter/hunter"
 import { type Ways, waysNow, waysThrough } from "./ways"
@@ -507,7 +513,7 @@ export const createBot = (
   /** Spots from which a swing gets at a box, some with a jump. */
   const spotsAt = (goals: Map<number, number>, box: Box, slack = 0) => {
     const { reach } = run.stats
-    if (standingDoor(run)) {
+    if (isAtDoor(run, box)) {
       spotsBehindDoor(run, ways.spots, box).forEach((steps, spot) =>
         goals.set(spot, Math.min(goals.get(spot) ?? Infinity, steps)),
       )
@@ -763,12 +769,13 @@ export const createBot = (
     const bell: Bell | null = bellIn(run, hero)
     const record = recordFor(run, hero)
     const lights = lightsIn(run, hero)
-    const door = doorIn(run, hero)
     const mind = mindOf(run, hero)
     const stats = statsIn(run, mind)
     const horse = horseIn(run, mind)
     const boat = boatIn(run, mind)
     const swarm = swarmIn(run, mind)
+    const ward = wardIn(run, mind)
+    const promised = ward?.promise() ?? 0
     const landing = landingOn(run, hero)
     const lamp = lampToStrike(run)
     const acrobat = acrobatIn(run, hero)
@@ -999,6 +1006,12 @@ export const createBot = (
           horse?.hasLeapt(struck.slice(length))
         }
       }
+      ward?.step(
+        (hit) => hitIn(hit.box, hit.damage, t, "knack", hit),
+        (door) => {
+          worth += slamInPan(run, door, inSight?.foes ?? []) * (1 - t / 130)
+        },
+      )
       thinkOn(mind)
       const others = seen[Math.min(t, seen.length - 1)]?.foes ?? []
       const stung = swarm?.step(others) ?? 0
@@ -1007,8 +1020,6 @@ export const createBot = (
       if (thrown) {
         hitIn(thrown.box, thrown.damage, t + thrown.after, "knack", thrown)
       }
-      const slam = door?.()
-      if (slam) hitIn(slam.box, slam.damage, t, "knack", slam)
       if (weight.blow) {
         hitIn(weight.blow.box, weight.blow.damage, t, "swing", weight)
       }
@@ -1058,6 +1069,7 @@ export const createBot = (
             weight.isRolledOver(foe) ||
             acrobat?.hasBlowOf(foe) ||
             bell?.wardsOff(foe) ||
+            ward?.isCovered(foe.x) ||
             horse?.isOver(foe)
           if (isHarmless?.(foe) || isOff) continue
           if (!harmsOf(foe).some((harm) => overlaps(box, harm))) continue
@@ -1070,7 +1082,8 @@ export const createBot = (
         }
         for (const shot of isSafeFrom ? [] : (sight?.shots ?? [])) {
           if (parried.some((one) => isSameShot(shot, one))) continue
-          if (bell?.parries(shot)) {
+          if (ward?.isCovered(shot.x)) continue
+          if (bell?.parries(shot) || ward?.parries(shot)) {
             parried.push(shot)
             worth += TOLL_WORTH
             continue
@@ -1110,6 +1123,7 @@ export const createBot = (
     }
     // A plan that only stands there gets nowhere.
     if (isInVain) worth -= IN_VAIN_COST
+    worth += (ward?.promise() ?? 0) - promised
     return worth + placeWorth(goal, hero, t)
   }
 
@@ -1237,7 +1251,10 @@ export const createBot = (
       ...(casterIn(run) && !isCalm ? casts : []),
       ...(stats.ownAttack === "foxglove" && !isCalm ? casts : []),
     ]
-    const own = OWN_PLANS[run.heir.hero]
+    const own =
+      run.heir.hero === "doorward"
+        ? { ground: wardOnGround, air: wardInAir }
+        : OWN_PLANS[run.heir.hero]
     // There is nothing to hit on the way to a door.
     const isIdle = isCalm && !goal.boxes && roomNow().props.length === 0
     const all = [
