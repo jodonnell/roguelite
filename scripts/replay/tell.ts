@@ -152,9 +152,11 @@ export const tell = (replay: Replay, number = 1): string => {
   for (const { end } of watchers) end?.(player.run, player.step)
 
   const { story } = pen
-  const pauses = replay.pauses
-    .filter(([, steps]) => steps > 60)
-    .map(([step, steps]) => `step ${step} for ${seconds(steps)}`)
+  for (const [step, steps] of replay.pauses) {
+    if (steps > 60 && step <= player.step) {
+      pen.tell(step, `paused for ${seconds(steps)}`)
+    }
+  }
   const moments = bestMoments(story.moments)
   const sum = (of: (visit: Visit) => number) =>
     story.visits.reduce((all, visit) => all + of(visit), 0)
@@ -181,7 +183,6 @@ export const tell = (replay: Replay, number = 1): string => {
     "",
     "What happened (time, step, room; places are in cells from the left top of a room):",
     ...story.visits.flatMap(visitLines),
-    ...(pauses.length > 0 ? ["", `Paused: ${pauses.join(", ")}.`] : []),
     ...(replay.after.length > 0
       ? [
           "",
@@ -190,9 +191,21 @@ export const tell = (replay: Replay, number = 1): string => {
         ]
       : []),
     "",
-    `In all: ${times(story.visits.length, "stay")} in rooms, ${sum(({ felled }) => felled.length)} foes felled, ` +
-      `${sum(({ hits }) => hits)} hits dealt, ${sum(({ misses }) => misses)} of ${sum(({ swings }) => swings)} swings missed a foe that was near, ` +
-      `${sum(({ dodged }) => dodged)} attacks dodged, hit ${sum(({ hurts }) => hurts)} times for ${sum(({ lost }) => lost)} health.`,
+    `In all: ${times(story.visits.length, "stay")} in rooms, ${times(
+      sum(({ felled }) => felled.length),
+      "foe",
+    )} felled, ` +
+      `${times(
+        sum(({ hits }) => hits),
+        "hit",
+      )} dealt, ${sum(({ misses }) => misses)} of ${sum(({ swings }) => swings)} swings missed a foe that was near, ` +
+      `${times(
+        sum(({ dodged }) => dodged),
+        "attack",
+      )} dodged, hit ${times(
+        sum(({ hurts }) => hurts),
+        "time",
+      )} for ${sum(({ lost }) => lost)} health.`,
     ...(story.threats.size > 0
       ? ["", "What was dangerous:", ...threatLines(story)]
       : []),

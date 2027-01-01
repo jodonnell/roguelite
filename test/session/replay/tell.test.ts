@@ -18,7 +18,7 @@ const SECOND = 60
 it("tells of each room in the order of time, and ends with what is worth a look", () => {
   const { replay } = playWritten(
     OPTIONS,
-    (now) => HANDS.wandering({ random: 3 }, now),
+    () => HANDS.wandering({ random: 3 }),
     25 * SECOND,
   )
   const text = tell(replay)

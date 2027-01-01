@@ -6,11 +6,38 @@ import { placeOf, seconds, secondsIn, tally } from "./words"
 
 /* What was found, bought, said and left behind. */
 
+const signed = (value: number) => `${value > 0 ? "+" : ""}${Math.round(value)}`
+
+/** What may have given health in a step, each with the words that it has for it. */
+const giversIn = ({ events, heir }: Run): string[] =>
+  events.flatMap((event) => {
+    switch (event.type) {
+      case "upgrade":
+        return [`the upgrade ${event.upgrade}`]
+      case "find":
+        return [`the find ${event.find}`]
+      case "candle":
+        return [`the candle ${event.candle}`]
+      case "power":
+        return [`the set ${event.set}`]
+      case "knack":
+        return ["its knack"]
+      case "craft":
+        return ["its weapon"]
+      case "helpedUp":
+        return [`the quirk ${heir.quirk}`]
+      default:
+        return []
+    }
+  })
+
 /** What is told of an event, or null if it is nothing of this. */
 const lineOf = (event: GameEvent): string | null => {
   switch (event.type) {
-    case "gained":
-      return `took the find ${event.find}`
+    case "folk":
+      return event.gold || event.health
+        ? `${event.folk} ${event.what}: ${signed(event.gold)} gold, ${signed(event.health)} health`
+        : null
     case "tooDear":
       return "wanted something that was too dear"
     case "printTaken":
@@ -55,6 +82,8 @@ const WORTH: Partial<Record<GameEvent["type"], number>> = {
   lordDoor: 2.5,
 }
 
+/** What gives back less at once is not worth a line. */
+const MUCH_HEALTH = 5
 const LONG_CHOICE = secondsIn(15)
 
 export const watchThings = (pen: Pen): Watcher => {
@@ -143,14 +172,45 @@ export const watchThings = (pen: Pen): Watcher => {
 
   let now: Run | null = null
   let lastStep = 0
+  let health = 0
+  let gold = 0
+
+  /** Health that came from elsewhere than a cake, above all right before the end. */
+  const watchHealth = (run: Run, step: number) => {
+    const types = run.events.map(({ type }) => type)
+    if (types.includes("cake") || types.includes("hatch")) return
+    const lost = run.events.reduce(
+      (sum, event) => sum + (event.type === "heroHurt" ? event.damage : 0),
+      0,
+    )
+    const left = Math.max(0, health - lost)
+    const got = Math.round(run.hero.health - left)
+    if (got < MUCH_HEALTH) return
+    const by = [...new Set(giversIn(run))].join(" or ")
+    const from = by ? ` from ${by}` : ""
+    const text = `got ${got} health${from}`
+    if (left > 0) pen.tell(step, text)
+    else {
+      pen.tell(step, `had fallen, but ${text} and went on`)
+      pen.mark(step, "saved", 6, `Had fallen, but ${text} and went on`)
+    }
+  }
   return {
     before({ run, step }) {
       if (now && now !== run) lookBack(now, step)
       now = run
+      health = run.hero.health
+      gold = run.gold
     },
     after(run, step) {
       lastStep = step
+      watchHealth(run, step)
       for (const event of run.events) {
+        if (event.type === "gained") {
+          const paid = gold - run.gold
+          const price = paid > 0 ? `, for ${paid} gold` : ""
+          pen.tell(step, `took the find ${event.find}${price}`)
+        }
         const line = lineOf(event)
         if (!line) continue
         pen.tell(step, line)

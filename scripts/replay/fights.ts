@@ -30,6 +30,7 @@ const SWING_LASTS = 24
 /** A hit so soon after coming in, or after the last one, is hard to answer. */
 const JUST_IN = secondsIn(1.2)
 const CHAINED = secondsIn(2.5)
+const MANY_HURTS = 3
 /** Less warning than this is less than people need to see and to act. */
 const SHORT_WARNING = 18
 const NARROW = 0.2
@@ -50,6 +51,7 @@ export const watchFights = (pen: Pen): Watcher => {
   let room = -1
   let cameIn = 0
   let lastHurt = -Infinity
+  let firstHurt = 0
   let hurtsInRow = 0
   let swing: { step: number; isNearFoe: boolean; hasHit: boolean } | null = null
   let felled: number[] = []
@@ -124,6 +126,11 @@ export const watchFights = (pen: Pen): Watcher => {
     const sinceLast = step - lastHurt
     lastHurt = step
     hurtsInRow = sinceLast < CHAINED ? hurtsInRow + 1 : 1
+    if (hurtsInRow === 1) firstHurt = step
+    if (hurtsInRow === MANY_HURTS) {
+      const text = `Hit ${times(MANY_HURTS, "time")} within ${seconds(step - firstHurt)}, and perhaps never got away`
+      pen.mark(step, "chain", 5, text)
+    }
     const warned = attack && !isTouch ? step - attack.since : null
     const remarks: string[] = []
     let unfair = 0
@@ -140,7 +147,7 @@ export const watchFights = (pen: Pen): Watcher => {
     }
     if (hurtsInRow > 1) {
       remarks.push(`hit number ${hurtsInRow} in a row`)
-      unfair += hurtsInRow > 2 ? 3 : 1
+      unfair += isTouch ? 0 : 1
     }
     const wasBehind = foe && Math.sign(foe.x - hero.x) !== hero.facing
     if (wasBehind && !isTouch) remarks.push("from behind")
