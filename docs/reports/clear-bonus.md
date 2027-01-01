@@ -34,7 +34,6 @@ Jars and chests in rooms with foes hold 30% of what they did; the trove and the 
 - The bots aim better than people, so 75% may be less for you. `SECONDS_FOR_SCREEN` and `EACH_OF_MANY` in `clearing.ts` are the two to turn.
 - Small rooms bring few coins early on (10 to 20), so the burst is small there.
 - The sounds were measured (`npm run sounds clearing`), and no one has listened to them yet.
-- The hunter may come a little sooner for who fights: the numbers are within luck, but point that way.
-- While the hunter is in the room no time counts at all, so a whole fight can be free.
+- The hunter may come a little sooner for who fights: that may be luck, but both sets point that way. While it is in the room no time counts at all, so a whole fight can be free.
 
 **For AGENTS.md:** under "A foe", add: "It needs its seconds in `src/sim/fairSeconds.ts`: put in a guess, run `npm run balance fair <foe>`, and round the mean to a half." Also: films run in a browser, so they can't use `test/bot/bot.ts`.
