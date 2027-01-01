@@ -775,7 +775,7 @@ export const createBot = (
     const boat = boatIn(run, mind)
     const swarm = swarmIn(run, mind)
     const ward = wardIn(run, mind)
-    const promised = ward?.promise() ?? 0
+    const promised = (ward ?? boat)?.promise() ?? 0
     const landing = landingOn(run, hero)
     const lamp = lampToStrike(run)
     const acrobat = acrobatIn(run, hero)
@@ -1018,8 +1018,7 @@ export const createBot = (
       const others = seen[Math.min(t, seen.length - 1)]?.foes ?? []
       const stung = swarm?.step(others) ?? 0
       if (!goal.isFlight) worth += stung * (1 - t / 130)
-      const thrown = boat?.step(others)
-      if (thrown) {
+      for (const thrown of boat?.step(others) ?? []) {
         hitIn(thrown.box, thrown.damage, t + thrown.after, "knack", thrown)
       }
       if (weight.blow) {
@@ -1125,7 +1124,7 @@ export const createBot = (
     }
     // A plan that only stands there gets nowhere.
     if (isInVain) worth -= IN_VAIN_COST
-    worth += (ward?.promise() ?? 0) - promised
+    worth += ((ward ?? boat)?.promise() ?? 0) - promised
     return worth + placeWorth(goal, hero, t)
   }
 
