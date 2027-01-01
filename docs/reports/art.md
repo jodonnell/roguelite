@@ -148,7 +148,7 @@ The sheets of rooms had stopped working, as the hunter in them looked for ways o
 
 ## The sixth round
 
-- **Every upgrade is painted by hand,** all 42, as the heroes are: light from one side, shade, and a few strokes of its own. An
+- **Every upgrade is painted by hand,** all 43 with the purse in boots that came into main meanwhile, as the heroes are: light from one side, shade, and a few strokes of its own. An
   upgrade that one owns has a lit eye in the color of its branch. Lighting one glares, sends a ring of light out, and nudges the
   feathers around it. ![Before and after](../shots/art/6-upgrades.jpg) ![Lighting one](../shots/art/6-lighting-one.jpg)
 - **No feather is cut by the frame.** One that has no room stays shut, and if something beyond the edge can be bought, a gold diamond
