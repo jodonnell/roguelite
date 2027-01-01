@@ -52,11 +52,10 @@ export const placeOfPane = (row: OptionRow, pane: number) => {
 }
 
 const COLORS: Partial<Record<OptionRow, readonly string[]>> = {
-  all: ["#ffc84a", "#ffd564"],
   music: ["#4ec8c0", "#62d6c8"],
   sounds: ["#c79af0", "#b98ae8"],
 }
-const CHOICE = ["#ffc84a", "#f5bc4c"]
+const CHOICE = ["#ffbe4a", "#ffb644"]
 
 const cutBar = (on: On, x: number, y: number, width: number) =>
   on("frame")(box(x, y - 4, width, 8), {
@@ -81,8 +80,10 @@ export const optionsPlate: Plate = {
         on(`${row} ${pane}`)(box(x, y, width, height), {
           colors: COLORS[row] ?? CHOICE,
           light: 0.95,
-          unlit: 0.2,
+          unlit: 0.17,
           cut: whole,
+          // As calm as what is behind it, for the words on it
+          even: 0.75,
           lead: 6,
         })
       }
