@@ -148,11 +148,32 @@ describe("a door that is carried along", () => {
       expect(heard.filter((what) => what === "slam").length).toBeLessThan(3)
     })
 
-    it("in the air too, where he would plunge otherwise", () => {
+    it("in the air too", () => {
       const run = away()
       play(run, { jump: true }, 8)
-      play(run, { jump: true, down: true, attack: true }, 1)
+      play(run, { jump: true, attack: true }, 1)
       expect(run.hero.move).toBe("free")
+      expect(doorOf(run)?.slam).not.toBe(null)
+    })
+
+    it("or has it under his feet in the air, and comes down on it", () => {
+      const run = away()
+      const { speed } = heroes.doorward.stats
+      const [foe] = foesOf(run)
+      play(run, { jump: true }, 12)
+      foe.x = run.hero.x
+      const events = play(run, { down: true, attack: true }, 1)
+      expect(run.hero.move).toBe("plunge")
+      expect(whatOf(events)).toContain("under")
+      expect(doorOf(run)).toBe(null)
+      expect(run.stats.speed).toBeCloseTo(speed)
+      playUntil(run, () => foe.health < 1000)
+      expect(foe.health).toBeLessThan(1000)
+    })
+
+    it("but on the ground he only slams it, whatever else he holds", () => {
+      const run = away()
+      play(run, { down: true, attack: true }, 1)
       expect(doorOf(run)?.slam).not.toBe(null)
     })
 

@@ -117,6 +117,11 @@ export const doorward: KnackSounds = {
     const latch = { after: 0.08, length: 0.04, loud: 0.15, cutoff: 1900 }
     tone(synth, { type: "square", from: 560, to: 400, ...latch })
   },
+  // It is there before he has looked down.
+  under(synth) {
+    wood(synth, vary(210), 0.34, 0.09)
+    noise(synth, { from: 1600, to: 400, length: 0.14, loud: 0.2 })
+  },
   // Return to sender.
   return(synth) {
     wood(synth, vary(260), 0.4, 0.08)

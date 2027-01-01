@@ -429,6 +429,11 @@ export const doorward: KnackLook = {
           sparks.dust({ x, y }, { count: 9, size: 20, speed: 6 })
           sparks.ring(middle, 74, COLORS)
           return
+        // There it is, under him, and down he goes.
+        case "under":
+          sparks.ring({ x, y }, 90, COLORS)
+          sparks.burst({ x, y }, { count: 8, size: 20, vy: -5, ...RETURNED })
+          return
         case "return":
           sparks.crack({ x, y }, { reach: 80, colors: LIGHT })
           sparks.burst({ x, y }, { count: 8, size: 22, ...RETURNED })

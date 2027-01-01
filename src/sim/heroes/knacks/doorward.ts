@@ -180,6 +180,20 @@ const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
   throwOut(state, run, lodgers)
 }
 
+/**
+ * In the air it can come under his feet as well, and he comes down on it: without that
+ * he would have no answer to all that asks for one from above. What wound it up is lost.
+ */
+const takeUnder = (state: DoorwardKnack, run: Run, door: Door) => {
+  const { hero } = run
+  const isMeant = hero.held.down && hero.attackWait > 0 && hero.move === "free"
+  if (!isMeant || hero.isGrounded || door.slam) return
+  breakOut(state, run, door)
+  tell(run, "leave", 0, door)
+  takeDoor(state, run)
+  tell(run, "under", 0, hero)
+}
+
 export const doorward: Knack<DoorwardKnack> = {
   create: () => ({
     of: "doorward",
@@ -194,16 +208,18 @@ export const doorward: Knack<DoorwardKnack> = {
 
   step(state, run) {
     const { hero } = run
-    const { door } = state
-    if (door) {
+    if (state.door) {
+      const { door } = state
       door.age += 1
       door.turnRest = Math.max(0, door.turnRest - 1)
       if (!isAsBefore(door, run)) Object.assign(door, lend(run))
+      takeUnder(state, run, door)
     }
     tryRide(state, run)
     letShotsIn(state, run)
     if (hero.spellWait === 0 || hero.spellRest > 0) return
-    if (hero.move === "hurt" || (hero.move === "plunge" && !door)) return
+    if (hero.move === "hurt" || (hero.move === "plunge" && !state.door)) return
+    const { door } = state
     hero.spellWait = 0
     hero.spellRest = DOOR_REST
     startMove(hero, "free")
