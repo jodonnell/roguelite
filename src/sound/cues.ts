@@ -1,5 +1,6 @@
 import { isHome } from "@/src/sim/legacy"
 import type { Game, Screen } from "@/src/session/game"
+import { arrivalsOf, type Beat, beatAt, type Tale } from "@/src/session/belfry"
 import { isRecord } from "@/src/session/record"
 import { tollsBy } from "@/src/session/opening"
 import type { GameEvent } from "@/src/sim/events"
@@ -131,6 +132,8 @@ export type Cue = Readonly<
     | { type: "tooDear" }
     /** A part of the end of the story is told. */
     | { type: "told"; part: EndingPart }
+    /** The end of it all goes on to this, or so many of the family have their light. */
+    | { type: "belfry"; what: Beat["what"] | "pane"; lit: number }
     /** The castle of the day, the chronicle and the wardrobe are opened. */
     | { type: "dayBroke" | "chronicleOpened" | "wardrobeOpened" }
     /** The options wait for a key, and what came of it. */
@@ -174,11 +177,20 @@ const madeOf = ({ gear, arms }: Game["legacy"]) =>
   Object.values(gear.has).reduce((sum, tier) => sum + tier + 1, 0) +
   arms.has.length
 
+/** How far the end has come, which goes on by itself and with each press. */
+const inBelfry = (tale: Tale, steps: number) => ({
+  steps,
+  what: beatAt(tale, steps).what,
+  from: beatAt(tale, steps).from,
+  lit: [...arrivalsOf(tale).values()].filter((at) => at <= steps).length,
+})
+
 /** What the pages are like now, to see later what has changed. */
 const lookAt = (screen: Screen, legacy: Game["legacy"]) => ({
   lit: legacy.lit.length,
   name: screen.name,
   part: screen.name === "ending" ? screen.part : null,
+  belfry: screen.name === "belfry" ? inBelfry(screen.tale, screen.steps) : null,
   /** Whether the light has come to the window, or null without a light. */
   hasLight: screen.name === "summary" ? screen.hasLight : null,
   refusals: "refusals" in screen ? screen.refusals : 0,
@@ -211,6 +223,24 @@ const OPENED = {
 /** Who makes the sound of the light that flies. */
 const LIGHT: readonly Maker[] = ["light"]
 
+const ofBelfry = (
+  now: ReturnType<typeof inBelfry>,
+  was: ReturnType<typeof inBelfry>,
+): Cue[] => {
+  const side = 0
+  const { what, lit } = now
+  const isHurried = now.steps > was.steps + 1
+  return [
+    ...(isHurried ? [{ type: "hush", side, voices: "all" } as const] : []),
+    ...(lit > was.lit
+      ? [{ type: "belfry", what: "pane", lit, side } as const]
+      : []),
+    ...(now.from > was.from
+      ? [{ type: "belfry", what, lit, side } as const]
+      : []),
+  ]
+}
+
 /** Listens to a game. It is asked after each step, and only then. */
 export const createListener = (first: Game) => {
   const listenToRun = createRunListener()
@@ -236,6 +266,10 @@ export const createListener = (first: Game) => {
       if (now.part) return [hush, { type: "told", part: now.part, side }]
       const turned: Cue = { type: "turnedPage", side }
       if (before.name === "title") return [{ type: "begun", side }]
+      if (now.belfry) {
+        const { what, lit } = now.belfry
+        return [hush, { type: "belfry", what, lit, side }]
+      }
       if (before.name !== "run") return [turned]
       // What came home is heard being unrolled, and the finest of it at that.
       const tier = Math.max(...now.home.map((print) => print.tier))
@@ -248,6 +282,9 @@ export const createListener = (first: Game) => {
         ]
       const light: Cue = { type: "lightLeft", side, voices: LIGHT }
       return now.hasLight === false ? [hush, turned, light] : [hush, turned]
+    }
+    if (now.belfry && before.belfry) {
+      return ofBelfry(now.belfry, before.belfry)
     }
     if (now.tolls > before.tolls) return [{ type: "toll", side }]
     if (now.hasLight && !before.hasLight) {

@@ -31,7 +31,11 @@ const { app } = stage
 app.ticker.stop()
 const hands = createHands()
 const view = createView(stage, hands, true)
-Object.defineProperty(app.ticker, "elapsedMS", { get: () => 1000 / 60 })
+/** So many steps go by between two pictures, and what moves by the clock knows it. */
+let apart = 1
+Object.defineProperty(app.ticker, "elapsedMS", {
+  get: () => (apart * 1000) / 60,
+})
 
 export const film = async (scene: Scene, isCalm: boolean) => {
   if (isCalm) {
@@ -43,6 +47,7 @@ export const film = async (scene: Scene, isCalm: boolean) => {
     step,
     steps,
     skips = 0,
+    paints = 0,
     before,
     isFirst = false,
     hasThorns = false,
@@ -59,6 +64,7 @@ export const film = async (scene: Scene, isCalm: boolean) => {
       await sleep(5)
     }
   }
+  apart = 1
   performance.clearMarks("room painted")
   // Whatever is drawn has been stepped before, as in the game.
   view.step(game.screen)
@@ -95,7 +101,7 @@ export const film = async (scene: Scene, isCalm: boolean) => {
     await wait(isPainted)
     run.events = events
   }
-  const settled = performance.now() + SETTLE_MS
+  const settled = performance.now() + Math.max(SETTLE_MS, paints)
   await wait(() => performance.now() > settled)
   throwTheSame()
   for (let i = 0; i < skips; i += 1) {
@@ -108,6 +114,7 @@ export const film = async (scene: Scene, isCalm: boolean) => {
     steps,
     next: (count: number) => {
       for (let i = 0; i < count; i += 1) goOn()
+      apart = count
       draw()
       return app.canvas.toDataURL("image/jpeg", 0.92)
     },

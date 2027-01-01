@@ -3,6 +3,7 @@ import { plates } from "@/src/draw/pages/plates"
 import { paintAhead } from "@/src/draw/glass/part"
 import { createScreens } from "@/src/draw/screens"
 import type { Stage } from "@/src/draw/stage"
+import { type Beat, taleOf } from "@/src/session/belfry"
 import type { Screen } from "@/src/session/game"
 import type { Menu } from "@/src/session/menu"
 import { drawHeirs } from "@/src/sim/heirs"
@@ -116,6 +117,15 @@ export const layPages = async (
     chosen: 1,
   }
 
+  // The last of them has won, and all but those who did before are lost.
+  const winner = { ...heirs[2], gold: 300, rooms: 30, hasWon: true }
+  const tale = taleOf([...legacy.family, winner])
+  const inBelfry = (what: Beat["what"]): Screen => {
+    const beat = tale.beats.find((one) => one.what === what)
+    const steps = (beat?.to ?? 1) - 20
+    return { name: "belfry", run, tale, steps, since: 0, part: null }
+  }
+
   type Shown = Readonly<{ screen: Screen; menu?: Menu["page"] }>
   const title: Screen = {
     name: "title",
@@ -166,7 +176,9 @@ export const layPages = async (
       },
     },
     daily: { screen: { name: "daily", day: DAY, run: null } },
-    ending: { screen: { name: "ending", run, part: 1 } },
+    ending: { screen: { name: "ending", run, part: 3 } },
+    belfry: { screen: inBelfry("last") },
+    homecoming: { screen: inBelfry("awake") },
     options: { screen: title, menu: "options" },
     bindings: { screen: title, menu: "bindings" },
   }
