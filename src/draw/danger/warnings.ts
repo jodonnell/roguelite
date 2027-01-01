@@ -17,6 +17,13 @@ const FAR_OFF = 150
 /** A ring is so much wider than what falls, and closes in on it in these steps. */
 const WIDEST = 2.6
 const CLOSES = 45
+/**
+ * So many at once would cover the floor, and what runs along it. Then each ring is small
+ * and thin, and only the near end of its time is bright.
+ */
+const MANY = 3
+const WIDEST_OF_MANY = 1.5
+const THIN = 0.7
 const FLAT = 0.3
 /** Red glass on the floor is so high. */
 const HIGH = 18
@@ -58,12 +65,17 @@ export const createWarnings = () => {
   const wax = new Graphics()
   const view = new Container({ children: [wax, rings] })
 
-  const drawRing = (shot: Shot, grid: Grid) => {
-    const end = landingOf(shot, grid)
-    if (!end) return
+  const drawRing = (
+    { width }: Shot,
+    end: NonNullable<ReturnType<typeof landingOf>>,
+    isOneOfMany: boolean,
+  ) => {
     const left = Math.min(1, end.steps / CLOSES)
-    const wide = shot.width * (1 + (WIDEST - 1) * left)
-    for (const [color, width] of [
+    const widest = isOneOfMany ? WIDEST_OF_MANY : WIDEST
+    const wide = width * (1 + (widest - 1) * left)
+    const thick = isOneOfMany ? THIN : 1
+    const fades = isOneOfMany ? 0.7 : 0.35
+    for (const [color, line] of [
       [EDGE, 20],
       [RING, 13],
       [CORE, 6],
@@ -71,7 +83,7 @@ export const createWarnings = () => {
       rings
         .ellipse(end.x, end.y - 2, wide, wide * FLAT)
         .fill({ color: EDGE, alpha: 0.1 })
-        .stroke({ color, width, alpha: 1 - left * 0.35 })
+        .stroke({ color, width: line * thick, alpha: 1 - left * fades })
   }
 
   return {
@@ -79,7 +91,13 @@ export const createWarnings = () => {
     draw(dangers: readonly Shot[], { rooms, at }: Run) {
       const { grid, foes } = rooms[at]
       rings.clear()
-      for (const shot of dangers) drawRing(shot, grid)
+      const falling = dangers.flatMap((shot) => {
+        const end = landingOf(shot, grid)
+        return end ? [{ shot, end }] : []
+      })
+      for (const { shot, end } of falling) {
+        drawRing(shot, end, falling.length >= MANY)
+      }
       wax.clear()
       for (const foe of foes) {
         if (foe.kind !== "puddlewick" || foe.reign) continue

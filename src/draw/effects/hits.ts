@@ -8,13 +8,26 @@ import { heroLooks } from "../heroes"
 import { boastOf } from "../quirks/boasts"
 import { mustBeSeen } from "../sparks/place"
 import { markColors, markOf, throws } from "../marks"
-import { GOLD, PAPER, bladeLightOf, chance, wayTo } from "./look"
+import { PAPER, bladeLightOf, chance, wayTo } from "./look"
 import type { Shows } from "./show"
 
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
 /** Of a crit. */
 const CRIT = ["#fff6c0", "#ffc928", "#b98aff"]
+
+/** Of a blow that does little or nothing. */
+const DULL = ["#8b8a9c", "#b4b3c2", "#6e6d80"]
+const DULL_SPARKS = {
+  count: 4,
+  colors: DULL,
+  vy: -3,
+  speed: 4,
+  size: 15,
+  life: 14,
+  headStart: 2,
+  inFront: 1,
+}
 
 /** A mark is as large as the foe lets it be: of its width and height together. */
 const MARK_ROOM = 185
@@ -41,6 +54,7 @@ export const hits = {
       damage,
       direction,
       isMuffled = false,
+      isDull = isMuffled,
       isLight = false,
       isCrit = false,
       by,
@@ -66,7 +80,8 @@ export const hits = {
       to: { x: x + direction * (width / 2 + 14), y: y - height / 2 - 30 },
       colors: splinters,
       busy: mustBeSeen(run),
-      isQuiet: isMuffled,
+      isQuiet: isDull,
+      isDull,
       isCrit,
     }
     if (hasQuirk(run.heir, "exaggerates")) {
@@ -74,11 +89,11 @@ export const hits = {
       const { to, busy } = blow
       say(boastOf(told), to, { color: "#ffe9a0", size: 0.72, busy })
     } else if (comfort.numbers) numbers.hit(blow)
-    if (isMuffled) {
+    if (isDull) {
       // It is seen to do little, so that a full blow is known when it lands.
       const edge = { x: x - (direction * width) / 3, y }
-      burst(edge, { count: 3, colors: PAPER, speed: 5, size: 16, life: 16 })
-      shakeBy(2)
+      burst(edge, { ...DULL_SPARKS, vx: -direction * 7 })
+      shakeBy(1)
       return
     }
     if (isCrit) {
@@ -173,29 +188,13 @@ export const hits = {
       busy: mustBeSeen(run),
     })
   },
-  clang(event, { burst, crack, glint, say, shakeBy }, run) {
+  clang(event, { burst, glint, say, shakeBy }, run) {
     const { x, y } = event
-    crack(event, {
-      way: -Math.PI / 2 - event.direction * 0.5,
-      reach: 56,
-      colors: GOLD,
-      count: 6,
-      life: 9,
-      isBehind: true,
-    })
-    burst(event, {
-      count: 6,
-      colors: GOLD,
-      vx: -event.direction * 13,
-      vy: -4,
-      speed: 5,
-      size: 18,
-      headStart: 2,
-      inFront: 1,
-    })
-    glint(event, 1.3)
-    say("clang!", { x, y: y - 70 }, { color: "#ffe08a", busy: mustBeSeen(run) })
-    shakeBy(5)
+    // Nothing bright: that is for blows that do something.
+    burst(event, { ...DULL_SPARKS, vx: -event.direction * 11, count: 6 })
+    const above = { x, y: y - 70 }
+    say("clank", above, { color: DULL[1], size: 0.5, busy: mustBeSeen(run) })
+    shakeBy(2)
     // And then where it would have got through, in so many words.
     const foe = foeWith(run, event.foe)
     if (!foe || !event.opens) return

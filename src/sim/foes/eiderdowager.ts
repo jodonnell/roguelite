@@ -9,6 +9,7 @@ import { fallInto, isFallen } from "./eiderdowagerFalls"
 import { attacksOf, goesOnWith, nextOf, think } from "./eiderdowagerIdeas"
 import { isFedUp } from "./fedUp"
 import { type Felt, type Foe, type FoeKind, setMood, turnToHero } from "./foe"
+import { opensFor } from "./opening"
 
 /** How she is after each seam that bursts. */
 type Phase = Readonly<{
@@ -212,6 +213,11 @@ export const eiderdowager: FoeKind = {
   parts: headOf,
   isHarmless: ({ mood }) => mood !== "strike",
   feels: feel,
+  // She is as soft at any time, but only keeps still while she rests.
+  opening({ mood, attack, moodSteps }) {
+    const steps = mood === "rest" ? (ATTACKS[attack]?.restSteps ?? 0) : 0
+    return opensFor(steps - moodSteps, steps)
+  },
   act(foe, run) {
     const air = airOf(run.rooms[run.at].grid)
     if (!foe.attack) {

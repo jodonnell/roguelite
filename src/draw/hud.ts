@@ -2,6 +2,7 @@ import { Container, Graphics, Sprite, Texture } from "pixi.js"
 import type { Game } from "@/src/session/game"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import { type Opening, openingOf } from "@/src/sim/foes/opening"
 import type { Run } from "@/src/sim/state"
 import { hunterOf, isHunter } from "@/src/sim/hunter/hunter"
 import { createArrival } from "./hunter/arrival"
@@ -119,6 +120,11 @@ const lordsOf = (run: Run) =>
   )
 
 /** The bar of a boss, with its name over it, around `x`. */
+/** What a lord may lose while it lies open, if it doesn't say that itself. */
+const USUAL_LOSS = 0.1
+/** So much of that shines until the very end. */
+const LEAST_OPEN = 0.15
+
 const createLordBar = (look: typeof BOSS, x: number) => {
   const bar = createBar({ ...look, colors: BOSS_COLORS })
   bar.view.position.set(x - (look.width * look.most) / 2, BOSS_Y)
@@ -129,14 +135,25 @@ const createLordBar = (look: typeof BOSS, x: number) => {
   return {
     view,
     prepare: bar.prepare,
-    draw(kind: FoeName, name: string, health: number, seconds: number) {
+    draw(
+      kind: FoeName,
+      name: string,
+      health: number,
+      seconds: number,
+      opening: Opening | null,
+    ) {
       if (title.text !== name) {
         title.text = name
         const half = title.width / 2 + 18
         plate.clear().roundRect(x - half, BOSS_Y - 56, half * 2, 46, 14)
         plate.fill({ color: LEAD, alpha: 0.96 })
       }
-      bar.draw(look.most, health / foes[kind].health, seconds)
+      const all = foes[kind].health
+      const open = opening
+        ? ((opening.most ?? all * USUAL_LOSS) / all) *
+          Math.max(LEAST_OPEN, opening.left / opening.of)
+        : 0
+      bar.draw(look.most, health / all, seconds, open)
       // The name of one that has fallen fades.
       const wanted = health > 0 ? 1 : 0.4
       view.alpha += (wanted - view.alpha) * (1 - Math.exp(-seconds * 4))
@@ -433,7 +450,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         const health = foe?.health ?? 0
         shown[i].view.visible = true
         const name = kind === "vespergilt" ? barLine(run) : foes[kind].name
-        shown[i].draw(kind, name, health, seconds)
+        const opening = foe ? openingOf(foe, run) : null
+        shown[i].draw(kind, name, health, seconds, opening)
       })
     },
   }
