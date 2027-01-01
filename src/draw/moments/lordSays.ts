@@ -63,7 +63,11 @@ const MIDDLE = 70
 
 const plateIn = ({ idea }: Run) => (idea && PLATES[idea]) || null
 
-const createPlate = ({ says, size, isAside }: Plate, from: number) => {
+/** So many words on a plate, with a tail to who says them. */
+export const createPlate = (
+  { says, size, isAside }: Pick<Plate, "says" | "size" | "isAside">,
+  from: number,
+) => {
   const text = words(says, 0, 0, { size, color: "#fff2d0" })
   const [half, high] = [text.width / 2 + PAD.x, text.height + 2 * PAD.y]
   text.y = -high / 2
@@ -118,7 +122,7 @@ export const createLordSays = () => {
         foe = speaker ?? null
         age = 0
       }
-      if (!line || !foe || run.freeze > 0) return
+      if (!line || !foe || run.freeze > 0 || run.revenge) return
       const { says, from, until, over } = line
       age += 1
       if (!plate && age === from) {
@@ -156,11 +160,12 @@ export const createTitle = (idea: keyof typeof TITLES) => {
   let steps = 0
   return {
     view,
-    step() {
+    step(run: Run) {
       steps += 1
       const come = (steps - TITLE.from) / TITLE.comes
       const go = (TITLE.until - steps) / TITLE.goes
-      view.alpha = Math.max(0, Math.min(1, come, go))
+      // Whoever she remembers comes first.
+      view.alpha = run.revenge ? 0 : Math.max(0, Math.min(1, come, go))
     },
   }
 }

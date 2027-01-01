@@ -47,6 +47,7 @@ import { type SpellName, spells } from "@/src/sim/spells"
 import type { ShotLook } from "@/src/sim/shots"
 import { callHunter, canCall } from "@/src/sim/hunter/bell"
 import type { Hoard } from "@/src/sim/hunter/hoard"
+import type { Remembered } from "@/src/sim/revenge/memory"
 import { isWon } from "@/src/sim/room"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
@@ -309,6 +310,7 @@ export type Setting = Readonly<{
   hasLures?: boolean
   /** What the hunter has of the gold of the family. */
   hoard?: Hoard
+  remembered?: Remembered
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
   /** What is to be known of the castle before anybody has done anything in it. */
@@ -337,6 +339,7 @@ export const startWith = ({
   color = 0,
   known,
   hoard,
+  remembered,
 }: Setting): Run => {
   const only = parts.findIndex((one) => one.boss === boss)
   return startRun({
@@ -348,6 +351,7 @@ export const startWith = ({
     color,
     candles,
     hoard,
+    remembered,
     gear: { worn, known: prints },
     // One that isn't open yet would never be found.
     ...(boss ? {} : { gone, left, known, isNew }),
@@ -923,6 +927,7 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
       isNew: isNewTo(legacy, heir),
       left: leftOf(legacy),
       hoard: legacy.hoard,
+      remembered: legacy.remembered,
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
     })
@@ -972,6 +977,7 @@ export const playLegacy = (
       left: leftOf(legacy),
       known: gone > 0 ? legacy.folk : undefined,
       hoard: legacy.hoard,
+      remembered: legacy.remembered,
       boss,
       color: startColorOf(legacy),
       lacks: lackOf(legacy),

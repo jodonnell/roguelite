@@ -89,6 +89,8 @@ import { type RoomName, rooms } from "./rooms"
 import { placeHigh } from "./secrets/high/lay"
 import { placeSecrets } from "./secrets/lay"
 import { placeLow } from "./secrets/low/lay"
+import type { Remembered } from "./revenge/memory"
+import { stepRevenge } from "./revenge/revenge"
 import type { Recipe } from "./secrets/recipe"
 import { NO_SECRETS } from "./secrets/secret"
 import { stepSecrets } from "./secrets/stepSecrets"
@@ -150,6 +152,8 @@ type RunOptions = Readonly<{
   met?: readonly RoomName[]
   /** And how often it has beaten them: see `ideas.ts`. */
   beaten?: Beaten
+  /** Whom those have felled last: see `revenge/memory.ts`. */
+  remembered?: Remembered
   /** Whether the family has never sent this hero before: see `rooms/fittingRoom.ts`. */
   isNew?: boolean
   /** What the heir before this one has left, and what its castle was like. */
@@ -188,6 +192,7 @@ export const startRun = ({
   gone = MANY_GONE,
   met = [],
   beaten = {},
+  remembered,
   isNew = false,
   left,
   part = 0,
@@ -302,6 +307,8 @@ export const startRun = ({
     met,
     beaten,
     idea: drawIdea(random, castle.rooms[castle.boss].template, beaten),
+    remembered: remembered ?? before?.remembered ?? {},
+    revenge: null,
     passing: null,
     isNew,
     left,
@@ -483,4 +490,5 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepDeeds(run)
   stepSleepers(run)
   stepTrial(run)
+  stepRevenge(run)
 }
