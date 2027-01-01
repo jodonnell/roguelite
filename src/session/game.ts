@@ -41,6 +41,7 @@ import {
   startColorOf,
 } from "@/src/sim/legacy"
 import { lookAt, newsAt } from "@/src/sim/news"
+import { withVows } from "@/src/sim/promises"
 import { draw } from "@/src/sim/random"
 import { onward } from "@/src/sim/descent"
 import { startRun, stepRun } from "@/src/sim/run"
@@ -58,6 +59,7 @@ import type { TitleChoice, TitlePage } from "./menu"
 import {
   deedPlaces,
   type GateDoor,
+  gateDoors,
   gatePlaces,
   isGateDoor,
   partBehind,
@@ -338,7 +340,7 @@ export const createGame = ({
   }
   const heirsOf = (from: Legacy) => {
     const heirs = drawHeirs(from, from.family.length, from.deeds)
-    return kin ? withLiving(heirs, from, kin) : heirs
+    return withVows(kin ? withLiving(heirs, from, kin) : heirs, from)
   }
   /** The three heirs, one of whom is sent next. */
   const showHeirs = () => {
@@ -434,13 +436,22 @@ export const createGame = ({
     }
     return buyWeapon(legacy, weapon) || takeWeapon(legacy.arms, weapon)
   }
+  /** The door that leads straight to what was promised, if that is open. */
+  const doorOf = ({ vow }: Heir): GateDoor => {
+    const part = vow && "of" in vow ? vow.part : 0
+    return openParts(legacy).includes(part) ? gateDoors[part] : "go"
+  }
   /** Where a family is led to on the page of the hen: past nothing that it can pay for. */
-  const leadOf = ({ hero }: Heir) => {
+  const leadOf = (heir: Heir) => {
+    const { hero } = heir
     const isNew = legacy.looked.wardrobe === undefined
     const isLed = isNew && hasWardrobe(legacy.gear)
     return (
       firstOf(legacy) ??
-      (isLed ? "wardrobe" : (payableFor(legacy, hero, lastFeather) ?? "go"))
+      (isLed
+        ? "wardrobe"
+        : (payableFor(legacy, hero, lastFeather) ??
+          (doorOf(heir) === "go" ? "go" : "gate")))
     )
   }
   const toHen = (heir: Heir) =>
@@ -454,7 +465,8 @@ export const createGame = ({
       isBeforeHen && payableFor(legacy, heir.hero, null) ? "hen" : "go"
     lookAt(legacy, door)
     save()
-    if (door === "gate") show({ name: door, heir, chosen: "go", refusals: 0 })
+    if (door === "gate")
+      show({ name: door, heir, chosen: doorOf(heir), refusals: 0 })
     else {
       // It opens at what can be made for the first time.
       const isNew = (one: string) => news.includes(one)

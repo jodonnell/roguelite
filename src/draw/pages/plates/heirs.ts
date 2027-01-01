@@ -9,7 +9,7 @@ const WIDTH = 500
 const HEIGHT = 838
 export const HEIR_WINDOW = { width: WIDTH, height: HEIGHT }
 /** How far the hero stands above the sill. */
-export const HEIR_STANDS = 388
+export const HEIR_STANDS = 486
 
 /** A sky for each of them, from the outside to the middle. */
 const SKIES = [
@@ -41,7 +41,7 @@ export const heirsPlate: Plate = {
       const inside = within(on, outline)
       const sky = inside(`sky ${i}`)
       const ground = y - HEIR_STANDS
-      const middle = ground - 150
+      const middle = ground - 130
       const [far, near, halo] = SKIES[i]
       const air = { unlit: 0.3, lead: 5, inner: 2.8, shines: true }
       sky(outline, {
@@ -50,13 +50,13 @@ export const heirsPlate: Plate = {
         light: 0.6,
         cut: fan(x, middle, 9, [1, 300, 420]),
       })
-      sky(ellipse(x, middle, 222, 222, 48), {
+      sky(ellipse(x, middle, 196, 196, 48), {
         ...air,
         colors: near,
         light: 0.72,
         cut: fan(x, middle, 14),
       })
-      sky(ellipse(x, middle, 142, 142, 40), {
+      sky(ellipse(x, middle, 128, 128, 40), {
         ...air,
         colors: halo,
         light: 0.92,

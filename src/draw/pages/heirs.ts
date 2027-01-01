@@ -25,11 +25,14 @@ import { createGauges } from "./gauges"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
 import { whenSized } from "@/src/draw/words"
-import { balance, createPurse, fitTo, GOLD, say, SEA } from "./text"
+import { balance, createPurse, drawCoin, fitTo, GOLD, say, SEA } from "./text"
+import type { Vow } from "@/src/sim/promises/vow"
+import { pictureOfVow } from "@/src/draw/promises/picture"
+import { howOf, promiseOf } from "@/src/draw/promises/words"
 
 const MIDDLE = STAGE_WIDTH / 2
-const WIDTH = 448
-const BOX = { width: 430, height: 350, scale: 1.75 }
+const WIDTH = 456
+const BOX = { width: 400, height: 262, scale: 1.45 }
 
 /** The chosen one stands still for so long, before it shows how it fights. */
 const STANDS_STEPS = 40
@@ -82,96 +85,129 @@ const star = cutGlass((cut) => {
   })
 })
 
-/** What is told of an heir has the room from under its hero's name to the sill. */
-const TOLD = { from: 98, to: HEIR_STANDS - 12 }
-const GAUGES_HIGH = 44
-/** The air between two things that are told, and next to the line, which has twice as much. */
-const AIR = { least: 9, most: 16 }
+/** What is told of a ringer has the room from under its feet to the sill. */
+const TOLD = { from: 24, to: HEIR_STANDS - 10 }
+/** The air between two things that are told. */
+const AIR = { least: 5, most: 14 }
 /** Long texts get no smaller than the last of these. */
-const SIZES = [1, 0.94, 0.88, 0.82]
+const SIZES = [1, 0.94, 0.88, 0.82, 0.76]
+const PICTURE = 96
+const PICTURE_GAP = 20
+const GAUGES = { high: 44, size: 0.86 }
 
-/**
- * Puts a tale, the gauges, the line, the name of what is odd and the text on that under
- * each other, with as much air between all of them as there is.
- */
-const layOut = (
-  { about, oddName, blurb }: Readonly<Record<string, Text>>,
-  gauges: Container,
-  line: Container,
-) => {
-  const high = () => about.height + GAUGES_HIGH + oddName.height + blurb.height
-  /** Two on each side of the line, and one over the gauges and under the name. */
-  const airs = 4
-  const airAt = () => (TOLD.to - TOLD.from - high()) / airs
-  for (const size of SIZES) {
-    for (const text of [about, blurb]) {
-      if (!text.style.wordWrap) continue
-      text.scale.set(size)
-      balance(text, WIDTH / size)
-    }
-    if (airAt() >= AIR.least) break
+type Told = Readonly<{
+  view: Container
+  /** Makes it so much smaller than it was written. */
+  fit: (size: number) => void
+  high: () => number
+}>
+const isStill = () => {}
+
+/** A text that may be more than one line. */
+const toldText = (text: Text, wide = WIDTH): Told => ({
+  view: text,
+  fit(size) {
+    if (!text.style.wordWrap) return
+    text.scale.set(size)
+    balance(text, wide / size)
+  },
+  high: () => text.height,
+})
+
+/** What was promised, as a picture, how that is done, and what it pays. */
+const createStakes = (vow: Vow): Told => {
+  const picture = pictureOfVow(vow, PICTURE)
+  const wide = WIDTH - PICTURE - PICTURE_GAP
+  const how = say(howOf(vow), 0, 0, { size: 25, isBare: true, wrap: wide })
+  const pays = say(`+${vow.pays}`, 0, 0, {
+    size: 40,
+    isBare: true,
+    color: "#ffe9a8",
+  })
+  const coin = new Graphics()
+  drawCoin(coin, 0, 0, 18)
+  return {
+    view: new Container({ children: [picture, how, coin, pays] }),
+    fit() {
+      const text = Math.max(how.width, pays.width + 48)
+      const left = -(PICTURE + PICTURE_GAP + text) / 2
+      picture.x = left + PICTURE / 2
+      const middle = left + PICTURE + PICTURE_GAP + text / 2
+      how.position.set(middle, -pays.height / 2)
+      pays.position.set(middle + 22, how.height / 2)
+      coin.position.set(pays.x - pays.width / 2 - 26, pays.y)
+    },
+    high: () => Math.max(PICTURE, how.height + pays.height),
   }
-  const air = Math.min(AIR.most, airAt())
-  let y = (TOLD.from + TOLD.to - high() - airs * air) / 2
-  const put = (one: Container, height: number) => {
-    one.y = y + height / 2
-    y += height + air
-  }
-  put(about, about.height)
-  put(gauges, GAUGES_HIGH)
-  line.y = y
-  y += air
-  put(oddName, oddName.height)
-  put(blurb, blurb.height)
 }
 
-/** An heir in its window. All places are from where its hero stands. */
-const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
-  const { name, hero, tale } = heir
-  const odd = oddnessOf(heir)
-  const portrait = createPortrait(hero, BOX)
-  const bare = { isBare: true }
+const createLine = (): Told => {
   const line = new Graphics()
   line.moveTo(-90, 0).lineTo(90, 0).stroke({ color: "#6a6ac0", width: 3 })
   line
     .poly([-9, 0, 0, -9, 9, 0, 0, 9])
     .fill(SEA)
     .stroke({ color: INK, width: 3 })
-  // Whoever has played this hero before would rather hear about the heir.
-  const isTale = isKnown && !!tale
-  const about = say(isTale ? tale : heroes[hero].blurb, 0, 0, {
-    ...bare,
-    size: isTale ? 21 : 25,
-    color: "#d9d2ee",
-    wrap: isTale ? WIDTH : undefined,
-  })
+  return { view: line, fit: isStill, high: () => 12 }
+}
+
+/** Puts all of it under each other, with as much air between as there is. */
+const layOut = (all: readonly Told[]) => {
+  const high = () => all.reduce((sum, one) => sum + one.high(), 0)
+  const airAt = () => (TOLD.to - TOLD.from - high()) / (all.length - 1)
+  for (const size of SIZES) {
+    for (const one of all) one.fit(size)
+    if (airAt() >= AIR.least) break
+  }
+  const air = Math.min(AIR.most, airAt())
+  let y = (TOLD.from + TOLD.to - high() - (all.length - 1) * air) / 2
+  for (const one of all) {
+    one.view.y = y + one.high() / 2
+    y += one.high() + air
+  }
+}
+
+/** An heir in its window. All places are from where its hero stands. */
+const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
+  const { name, hero, vow } = heir
+  const odd = oddnessOf(heir)
+  const portrait = createPortrait(hero, BOX)
+  const bare = { isBare: true }
   const gauges = createGauges(hero)
-  if (!isTale) fitTo(about, WIDTH)
-  const oddName = fitTo(
-    say(odd.name, 0, 0, { ...bare, size: 32, color: SEA }),
-    WIDTH,
-  )
+  gauges.scale.set(GAUGES.size)
   const blurb = say(odd.blurb, 0, 0, {
     ...bare,
-    size: odd.isDouble ? 21 : 25,
+    size: odd.isDouble ? 19 : 22,
     color: "#d9d2ee",
     wrap: WIDTH,
   })
+  const who = `${heroes[hero].name}, ${odd.name}`
+  const told: Told[] = [
+    // What it wants to do comes first. Who it is comes along with that.
+    ...(vow
+      ? [
+          toldText(
+            say(promiseOf(vow), 0, 0, {
+              ...bare,
+              size: 54,
+              color: GOLD,
+              wrap: WIDTH,
+            }),
+          ),
+          createStakes(vow),
+          createLine(),
+        ]
+      : []),
+    toldText(fitTo(say(name, 0, 0, { ...bare, size: 33 }), WIDTH)),
+    toldText(fitTo(say(who, 0, 0, { ...bare, size: 26, color: SEA }), WIDTH)),
+    { view: gauges, fit: isStill, high: () => GAUGES.high * GAUGES.size },
+    toldText(blurb),
+  ]
+  const text = new Container({ children: told.map((one) => one.view) })
   // The last one made gets its size last.
-  whenSized(blurb, () => layOut({ about, oddName, blurb }, gauges, line))
-  const text = new Container({
-    children: [
-      fitTo(say(name, 0, 40, { ...bare, size: 44, color: GOLD }), WIDTH),
-      say(heroes[hero].name, 0, 76, { ...bare, size: 27 }),
-      about,
-      gauges,
-      line,
-      oddName,
-      blurb,
-    ],
-  })
+  whenSized(blurb, () => layOut(told))
   const sign = createPart(star).view
-  sign.position.set(-150, -290)
+  sign.position.set(-150, -215)
   sign.visible = !isKnown
   const view = new Container({ x, y, children: [portrait.view, text, sign] })
   let stage: ReturnType<typeof createStage> | null = null
@@ -226,7 +262,7 @@ export const createHeirsPage = (hands: Hands): Page => {
   const owes = say("", MIDDLE, 104, { size: 28, color: GOLD })
   const content = new Container({
     children: [
-      say("Who goes up to the belfry?", MIDDLE, 48, { size: 58 }),
+      say("What is it to be this time?", MIDDLE, 48, { size: 58 }),
       owes,
       purse.view,
       stand,
@@ -317,7 +353,7 @@ export const createHeirsPage = (hands: Hands): Page => {
       owes.text = reminder(game.legacy.hoard, !!game.legacy.hasMetHunter)
       hints.draw(
         [
-          ["choose", "Look at another"],
+          ["choose", "Hear another"],
           ["confirm", "Send this one"],
         ],
         hands.device(),
