@@ -612,6 +612,8 @@ export const magpie: Knack<MagpieKnack> = {
     }
     if (isTouch && run.hero.move === "dash") return true
     if (isTouch && isMasked(run)) return true
+    // It has that blow on its string already.
+    if (isTouch && state.snatched.includes(by.foe.id)) return true
     // Who was robbed and reels from it, or from a blow, does no harm.
     return isTouch && by.foe.stunSteps > 0 && isRobbed(run, by.foe)
   },

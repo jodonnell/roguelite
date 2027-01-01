@@ -54,6 +54,24 @@ describe("what the magpie takes out of a blow", () => {
     expect(hotOf(run)).toEqual([true])
   })
 
+  it("is out of the blow then, which hurts no more until the next one", () => {
+    const run = magpieIn(NEAR)
+    const foe = foeOf(run)
+    calm(foe)
+    dashThrough(run, "strike")
+    const { health } = run.hero
+    const meets = () => {
+      run.hero.safeSteps = 0
+      hurtHero(run, 5, foe.x, { foe })
+      return health - run.hero.health
+    }
+    expect(meets()).toBe(0)
+    Object.assign(foe, { mood: "rest", moodSteps: 1 })
+    play(run, {}, 1)
+    foe.mood = "strike"
+    expect(meets()).toBeGreaterThan(0)
+  })
+
   it("isn't there when nobody strikes", () => {
     const run = magpieIn(NEAR)
     calm(foeOf(run))
