@@ -1,9 +1,14 @@
 /*
  * Measures how fast the game is, in a browser that a bot plays it in.
  *
- *   npm run speed            all of it but the hour, in about five minutes
+ *   npm run speed            all of it that isn't long, in about five minutes
  *   npm run speed load       size, and the time until it is seen and can be played
  *   npm run speed frames     the slowest frames of each kind, and what they do
+ *   npm run speed scenes     the same in each part, in the hall of each lord, in a
+ *                            siege and with the hunter. With `--why`, what the
+ *                            slowest frames of each were busy with, `--slowest=9999`
+ *                            looks at all of them, and `--only=siege` plays one scene
+ *   npm run speed pages      the same on the pages between two runs
  *   npm run speed heirs      ten heirs that fall one after the other: how long each
  *                            waits for its run, and the memory
  *   npm run speed hour       memory while bots play for an hour, sped up
@@ -23,10 +28,12 @@ const root = fileURLToPath(new URL("..", import.meta.url))
 const words = process.argv.slice(2)
 const option = (name, usual) =>
   words.find((word) => word.startsWith(`--${name}=`))?.split("=")[1] ?? usual
-const parts = ["load", "frames", "heirs", "hour"]
+const parts = ["load", "frames", "scenes", "pages", "heirs", "hour"]
+/** These are only run if they are asked for. */
+const LONG = ["scenes", "pages", "hour"]
 const wanted = parts.filter((part) => words.includes(part))
 const isWanted = (part) =>
-  wanted.length > 0 ? wanted.includes(part) : part !== "hour"
+  wanted.length > 0 ? wanted.includes(part) : !LONG.includes(part)
 const slow = Number(option("slow", 1))
 const [width, height] = option("size", "640x360").split("x").map(Number)
 const isSeen = words.includes("--seen")
@@ -37,23 +44,31 @@ rmSync(cache, { recursive: true, force: true })
 await build({
   root,
   logLevel: "error",
-  build: { outDir: `${cache}/game`, emptyOutDir: true },
-})
-await build({
-  root,
-  logLevel: "error",
-  // The bot asks it where it may keep what it has learned. A page has none.
-  define: { "process.env": "{}" },
   build: {
-    outDir: `${cache}/bot`,
-    lib: {
-      entry: "test/bot/player.ts",
-      formats: ["iife"],
-      name: "player",
-      fileName: () => "player.js",
-    },
+    outDir: `${cache}/game`,
+    emptyOutDir: true,
+    // Names are needed to tell what takes long.
+    minify: !words.includes("--why"),
   },
 })
+for (const name of ["player", "scenes", "pages"]) {
+  await build({
+    root,
+    logLevel: "error",
+    // The bot asks it where it may keep what it has learned. A page has none.
+    define: { "process.env": "{}" },
+    build: {
+      minify: false,
+      outDir: `${cache}/${name}`,
+      lib: {
+        entry: `test/bot/${name}.ts`,
+        formats: ["iife"],
+        name,
+        fileName: () => "bot.js",
+      },
+    },
+  })
+}
 const server = await preview({
   root,
   logLevel: "error",
@@ -242,7 +257,35 @@ if (isWanted("load")) {
   )
 }
 
-const botScript = () => readFileSync(`${cache}/bot/player.js`, "utf8")
+const botScript = (name = "player") =>
+  readFileSync(`${cache}/${name}/bot.js`, "utf8")
+
+/** One line for all frames of a kind. */
+const rowOf = (kind, all) => {
+  const times = all.map(({ ms }) => ms).sort((a, b) => a - b)
+  const at = (part) => times[Math.floor((times.length - 1) * part)]
+  const mostOf = (key) => Math.max(...all.map((one) => one[key]))
+  const over = (most) => all.filter(({ ms }) => ms > most).length
+  return {
+    kind,
+    frames: all.length,
+    middle: at(0.5).toFixed(1),
+    "1 in 100": at(0.99).toFixed(1),
+    slowest: at(1).toFixed(1),
+    // What a frame may take on a screen that shows 120 or 60 in a second.
+    "over 8 ms": over(1000 / 120),
+    "over 17 ms": over(1000 / 60),
+    draws: middle(all.map(({ draws }) => draws)),
+    "most draws": mostOf("draws"),
+    "most MB sent": mega(mostOf("sent")),
+  }
+}
+const rowsOf = (frames, labels) =>
+  labels.flatMap((label) => {
+    const all = frames.filter((one) => one.label === label)
+    return all.length > 0 ? [rowOf(label || "loading", all)] : []
+  })
+const slowly = slow > 1 ? `, ${slow} times slower` : ""
 
 if (isWanted("frames")) {
   const context = await newContext()
@@ -282,28 +325,142 @@ if (isWanted("frames")) {
   }))
   const labels = ["", "page", "page turns", "a run begins", "door", "fight"]
   print(
-    `The script of frames${slow > 1 ? `, ${slow} times slower` : ""}, in ms`,
-    [...labels, "still room"].flatMap((label) => {
-      const all = frames.filter((one) => one.label === label)
-      if (all.length === 0) return []
-      const times = all.map(({ ms }) => ms).sort((a, b) => a - b)
-      const at = (part) => times[Math.floor((times.length - 1) * part)]
-      const mostOf = (key) => Math.max(...all.map((one) => one[key]))
-      return {
-        kind: label || "loading",
-        frames: all.length,
-        middle: at(0.5).toFixed(1),
-        "1 in 100": at(0.99).toFixed(1),
-        slowest: at(1).toFixed(1),
-        "over 8 ms": all.filter(({ ms }) => ms > 8).length,
-        draws: middle(all.map(({ draws }) => draws)),
-        "most draws": mostOf("draws"),
-        "most MB sent": mega(mostOf("sent")),
-      }
-    }),
+    `The script of frames${slowly}, in ms`,
+    rowsOf(frames, [...labels, "still room"]),
   )
   console.log(`\nMost on the graphics card: ${mega(most)} MB`)
   await context.close()
+}
+
+/** When something was first called, by the clock of the profile. */
+const startOf = ({ nodes, samples, timeDeltas, startTime }, name) => {
+  const ids = nodes.flatMap(({ id, callFrame }) =>
+    callFrame.functionName === name ? [id] : [],
+  )
+  const at = samples.findIndex((id) => ids.includes(id))
+  const before = timeDeltas.slice(0, at + 1).reduce((a, b) => a + b, 0)
+  return (startTime + before) / 1000
+}
+
+/** What the page was busy with in these frames, by all that it called, in ms for each. */
+const busyWith = (
+  { nodes, samples, timeDeltas, startTime },
+  origin,
+  frames,
+) => {
+  const byId = new Map(nodes.map((node) => [node.id, node]))
+  for (const node of nodes) {
+    for (const child of node.children ?? []) byId.get(child).parent = node
+  }
+  const sums = new Map()
+  let now = startTime / 1000 - origin
+  samples.forEach((id, i) => {
+    const ms = timeDeltas[i] / 1000
+    now += ms
+    if (!frames.some(({ from, ms }) => now >= from && now <= from + ms)) return
+    const names = new Set()
+    for (let node = byId.get(id); node; node = node.parent) {
+      names.add(node.callFrame.functionName || "?")
+    }
+    if (names.has("thinkOfBot")) return
+    for (const name of names) sums.set(name, (sums.get(name) ?? 0) + ms)
+  })
+  return [...sums]
+    .filter(([name]) => name !== "(root)")
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, Number(option("names", 30)))
+    .map(([name, ms]) => `${name} ${(ms / frames.length).toFixed(1)}`)
+    .join(", ")
+}
+
+/** So many of the slowest frames of a kind are looked into. */
+const slowestCount = Number(option("slowest", 10))
+
+/** Measures frames until `seconds` have gone by, and what the slowest were busy with. */
+const watch = async ({ page, client }, name, seconds) => {
+  const isWhy = words.includes("--why")
+  await page.evaluate(() => probe.clear())
+  if (isWhy) {
+    await client.send("Profiler.enable")
+    await client.send("Profiler.setSamplingInterval", { interval: 250 })
+    await client.send("Profiler.start")
+  }
+  await page.waitForTimeout(seconds * 1000)
+  const frames = await page.evaluate(() => probe.frames)
+  if (!isWhy) return { frames, whys: [] }
+  // Both clocks begin at other times, so something is done that both tell of.
+  const marked = await page.evaluate(() => {
+    const from = performance.now()
+    const markTime = () => {
+      while (performance.now() < from + 30);
+    }
+    markTime()
+    return from
+  })
+  const { profile } = await client.send("Profiler.stop")
+  const offset = startOf(profile, "markTime") - marked
+  const whys = [...new Set(frames.map(({ label }) => label))].map((label) => {
+    const slowest = frames
+      .filter((one) => one.label === label)
+      .toSorted((a, b) => b.ms - a.ms)
+      .slice(0, slowestCount)
+    const times = slowest.slice(0, 10).map(({ ms }) => ms.toFixed(1))
+    const busy = busyWith(profile, offset, slowest)
+    return `${name}, ${label || "loading"} (${times.join(" ")}): ${busy}`
+  })
+  return { frames, whys }
+}
+/** Without a graphics card, drawing would take longer than all else. */
+const openBlind = async (bot) => {
+  const context = await newContext()
+  const opened = await start(context)
+  await hurry(opened.page)
+  await opened.page.waitForFunction(() => game.screen.run?.step > 0)
+  await opened.page.addScriptTag({ content: botScript(bot) })
+  await opened.page.evaluate(
+    (isBlind) => Object.assign(probe, { isBlind }),
+    !isSeen,
+  )
+  return { ...opened, context }
+}
+
+if (isWanted("scenes")) {
+  const opened = await openBlind("scenes")
+  const names = await opened.page.evaluate(() => sceneNames)
+  const only = option("only", "")
+  const all = []
+  const whys = []
+  for (const name of names.filter((one) => one.includes(only))) {
+    await opened.page.evaluate((scene) => playScene(scene), name)
+    const usual = name.includes(":") ? 25 : 50
+    const seen = await watch(opened, name, Number(option("seconds", usual)))
+    all.push(...seen.frames)
+    whys.push(...seen.whys)
+  }
+  const moments = ["a run begins", "a door", "a room is cleared"]
+  print(
+    `The script of frames${slowly}, in ms`,
+    rowsOf(all, [...names, ...moments]),
+  )
+  for (const why of whys) console.log(`\n${why}`)
+  await opened.context.close()
+}
+
+if (isWanted("pages")) {
+  const opened = await openBlind("pages")
+  // Until all pages are painted, and those far away are packed
+  await opened.page.waitForTimeout(25_000)
+  const { frames, whys } = await watch(
+    opened,
+    "pages",
+    Number(option("seconds", 60)),
+  )
+  print(
+    `The script of pages${slowly}, in ms`,
+    rowsOf(frames, [...new Set(frames.map(({ label }) => label))].toSorted()),
+  )
+  for (const why of whys) console.log(`\n${why}`)
+  await opened.context.close()
 }
 
 if (isWanted("heirs")) {

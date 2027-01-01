@@ -8,6 +8,8 @@
     "scripts/film/page.ts",
     "scripts/sounds/page.ts",
     "test/bot/player.ts",
+    "test/bot/scenes.ts",
+    "test/bot/pages.ts",
     "scripts/speed/probe.js"
   ],
   "ignore": ["docs/art/**"],
