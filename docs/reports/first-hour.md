@@ -15,7 +15,8 @@ Before (left) and after (right) are in `docs/shots/first-hour/`.
 4. **Who took the gold** (`gold.jpg`): "Where its 161 gold is now": 40, 81 and 40. What was in the boots stands apart. The
    page of the heirs says what the Vespergilt is, until the family has met it.
 5. **The flower** (`flower.jpg`) is explained once, after the first fight won.
-6. **The first room** only teaches how to walk. What the purse has to say waits for the second.
+6. **The first room** only teaches how to walk. What the purse has to say waits for the second, and isn't said again once read.
+7. **"Hold for the whole map"** waits until the room is won.
 
 Left alone, as asked: that heirs 2 to 6 get less far (part-1).
 
@@ -34,8 +35,5 @@ Left alone, as asked: that heirs 2 to 6 get less far (part-1).
 
 ## Left to do
 
-- "Hold for the whole map" can come in the middle of a fight, when no foe is near. It should wait until the room is won.
-- The purse's line comes back in up to three rooms, if each is left quickly. It should count what was read.
-- The flower's line can be seen twice, if the first room is left within 3 seconds.
-- The flower's line and when hints end have only pictures or tests of a part, not of the whole.
+- The lines of the flower, the purse and the map have no tests. Points 1 to 5 were looked at in pictures, 6 and 7 weren't.
 - Somebody should see whether Enter buys something that they didn't mean to: the page leads there now.
