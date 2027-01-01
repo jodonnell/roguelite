@@ -16,7 +16,10 @@ const atFeather = (chosen: UpgradeName, level: number) => (): Scene => {
     names.map((name) => [name, Math.min(upgrades[name].levels, 3)]),
   )
   levels[chosen] = level
-  const legacy: Legacy = { ...createOldFamily(), gold: 9000, levels }
+  const old = createOldFamily()
+  // Its own upgrades open once one of its kind has gone.
+  const family = old.family.map((one) => ({ ...one, hero }))
+  const legacy: Legacy = { ...old, family, gold: 9000, levels }
   legacy.deepest = 5
   const heir = { ...newRun().heir, hero }
   const screen = { name: "upgrades", heir, chosen, refusals: 0 } as const
