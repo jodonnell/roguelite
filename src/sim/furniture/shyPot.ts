@@ -22,6 +22,8 @@ export const POT = { width: 64, height: 70 }
 const MINDS_WITHIN = 4.5 * CELL
 /** It has to have seen somebody so near for so long, before it takes heart. */
 const LOOKED_AT = 30
+/** And then somebody has to do nothing at all for so long. */
+const LEFT_ALONE = 40
 /** It sets out only where that is seen: so far is half a screen. */
 const SEEN = { aside: 16 * CELL, up: 8 * CELL }
 const SPEED = 2.4
@@ -42,6 +44,12 @@ const isMinded = ({ x, y }: Piece, { hero }: Run) =>
 const isSeen = ({ x, y }: Piece, { hero }: Run) =>
   Math.abs(hero.x - x) < SEEN.aside && Math.abs(hero.y - y) < SEEN.up
 
+const isIdle = ({ hero }: Run) =>
+  hero.isGrounded &&
+  hero.move === "free" &&
+  Math.abs(hero.vx) < 0.5 &&
+  !Object.values(hero.held).includes(true)
+
 const isHome = (piece: Piece) =>
   piece.vx !== 0 && (holeOf(piece) - piece.x) * piece.vx <= 0
 
@@ -58,8 +66,9 @@ const goHome = (piece: Piece, run: Run) => {
 }
 
 /**
- * A foe that hid under a pot when the others fought. `spin` is how often it was hit, and
- * `turn` for how long somebody has stood before it since.
+ * A foe that hid under a pot when the others fought. `spin` is how often it was hit,
+ * `turn` for how long somebody has stood before it, and `vy` for how long that one has
+ * done nothing since.
  */
 export const shyPot: FurnitureKind = {
   asks: KEEPS_QUIET,
@@ -93,8 +102,10 @@ export const shyPot: FurnitureKind = {
     if (!isPeaceful(run)) return
     const isNear = isMinded(piece, run)
     if (isNear) piece.turn += 1
+    piece.vy = !isNear && isIdle(run) ? piece.vy + 1 : 0
     if (piece.state === "begs" && piece.steps < BEGS_STEPS) return
-    const dares = piece.turn >= LOOKED_AT && isSeen(piece, run)
+    const dares =
+      piece.turn >= LOOKED_AT && piece.vy >= LEFT_ALONE && isSeen(piece, run)
     if (!isNear && !dares && piece.state !== "tiptoes") {
       if (piece.state !== "") setState(piece, "")
       return

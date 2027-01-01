@@ -6,9 +6,10 @@ import { type FurnitureKind, KEEPS_QUIET, setState, tell } from "./piece"
 export const JAR = { width: 64, height: 80 }
 /** The lamp hangs this far to one side of it: `vx` says to which. */
 export const LAMP = { aside: 168, high: 196 }
-const BLOWS = 2
+/** One may be by chance, and the next as well. */
+const BLOWS = 3
 const GOLD = 28
-/** Whoever has heard it clink strikes again by then. Else it was by chance. */
+/** Whoever has heard it clink strikes again by then. */
 const FORGETS = 240
 
 /** A jar that nobody sees, but for its shadow. */

@@ -49,9 +49,10 @@ describe("blows that fell in a fight", () => {
     startFight(run)
     for (let i = 0; i < 3; i += 1) strikeAt(run, piece)
     endFight(run)
-    strikeAt(run, piece)
-    expect(laid.isSolved).toBe(false)
-    strikeAt(run, piece)
+    for (let blows = 1; blows <= 3; blows += 1) {
+      expect(laid.isSolved).toBe(false)
+      strikeAt(run, piece)
+    }
     expect(laid.isSolved).toBe(true)
   })
 
@@ -180,6 +181,17 @@ describe("whoever never went near", () => {
     expect(piece.x).toBe(x)
     standAside(holeOf(piece) + piece.vx * 5 * CELL)
     expect(laid.isSolved).toBe(true)
+  })
+
+  it("nor does it set out for who walks about, and minds other things", () => {
+    const { run, laid, piece } = oddmentIn("shyPot")
+    standAt(run, piece.x, piece.y)
+    play(run, {}, 90)
+    standAt(run, holeOf(piece) + piece.vx * 5 * CELL, piece.y)
+    for (let i = 0; i < 20; i += 1) {
+      play(run, { left: i % 2 === 0, right: i % 2 === 1 }, 15)
+    }
+    expect(laid.isSolved).toBe(false)
   })
 
   it("is measured by no post that one only jumps past", () => {
