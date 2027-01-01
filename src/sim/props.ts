@@ -13,7 +13,7 @@ export type Prop = {
   hits: number
 }
 
-type PropKind = Readonly<{
+export type PropKind = Readonly<{
   /** What stands for it in the pictures of the rooms. */
   mark: string
   width: number
@@ -22,6 +22,8 @@ type PropKind = Readonly<{
   gold: number
   /** One in this many has a honey cake in it as well. */
   cakeOdds: number
+  /** One has to dare something to get at it. */
+  isDare?: true
 }>
 
 export const PROPS: Readonly<Record<PropName, PropKind>> = {
@@ -35,9 +37,18 @@ export const PROPS: Readonly<Record<PropName, PropKind>> = {
     hits: 5,
     gold: 150,
     cakeOdds: 1,
+    isDare: true,
   },
   // It is only there when all waves of a room have fallen: see `siege.ts`.
-  hoard: { mark: "%", width: 120, height: 84, hits: 4, gold: 80, cakeOdds: 1 },
+  hoard: {
+    mark: "%",
+    width: 120,
+    height: 84,
+    hits: 4,
+    gold: 80,
+    cakeOdds: 1,
+    isDare: true,
+  },
 }
 
 const names = Object.keys(PROPS) as PropName[]

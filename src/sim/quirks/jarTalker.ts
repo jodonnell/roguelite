@@ -1,4 +1,4 @@
-import { spillCake, spillGold } from "@/src/sim/loot"
+import { goldInProp, spillCake, spillGold } from "@/src/sim/loot"
 import { type Prop, type PropName, PROPS } from "@/src/sim/props"
 import { draw } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
@@ -33,11 +33,11 @@ const listener = ({ hero, rooms, at }: Run): Heard | undefined => {
 const give = (run: Run, prop: Heard) => {
   const room = run.rooms[run.at]
   const { kind, x } = prop
-  const { height, gold, cakeOdds } = PROPS[kind]
+  const { height, cakeOdds } = PROPS[kind]
   const y = prop.y - height / 2
   room.props = room.props.filter((other) => other !== prop)
   run.events.push({ type: "given", x, y, prop: kind })
-  spillGold(run, gold * TIMES, x, y)
+  spillGold(run, goldInProp(run, PROPS[kind]) * TIMES, x, y)
   if (draw(run, cakeOdds) === 0) spillCake(run, x, y)
 }
 
