@@ -8,5 +8,5 @@
 **2. Nimble Wrists do nothing for the Beekeeper,** at any of three levels, and the page shows a Bellguard swinging faster.
 ![The page for a Beekeeper](../shots/play-grinder/bee-wrists.jpg)
 
-**3. The Dog's Ear is sold from heir 5 on, and found spells only come with heir 8.**
-![The Dog's Ear on offer to heir 6](../shots/play-grinder/dogs-ear.jpg)
+**3. Buying makes buying dearer.** Each upgrade owned adds 5% to all others: 12 families paid 455,000 gold for what is 273,000 without it.
+![Second Helpings at twice its price](../shots/play-grinder/twice-the-price.jpg)
