@@ -389,6 +389,7 @@ export const butlerfly: FoeGlass = {
         "rest totter": eyesIn("wide"),
         "rest down": eyesIn("dazed"),
         "rest cloth": eyesIn("sly"),
+        "rest supper": eyesIn("shut"),
       },
     },
     bow: { on: "body", at: [6, -62], hops: 0.15, glass: bow },
@@ -435,8 +436,8 @@ export const butlerfly: FoeGlass = {
     },
     "windup china": {
       pose: {
-        all: { turn: -0.1 },
-        ...NEAR(-2.3, -0.4),
+        all: { turn: 0 },
+        ...NEAR(-2.1, -0.3),
         ...WINGS(0.45),
         ...LEGS(0.35, -0.15),
         head: { turn: -0.08 },
@@ -599,6 +600,17 @@ export const butlerfly: FoeGlass = {
       steps: 7,
       ease: easeOut,
     },
+    // His own supper, at last.
+    "rest supper": {
+      pose: {
+        all: { y: 84, turn: 0.04 },
+        ...LEGS(1.5, 1.32),
+        ...NEAR(1.1, 0.9),
+        ...WINGS(1.0, 0.2),
+        head: { turn: 0.12 },
+      },
+      steps: 20,
+    },
   },
   stirs({ foe, time, walked, ahead }) {
     const { attack, mood } = foe
@@ -610,7 +622,10 @@ export const butlerfly: FoeGlass = {
     const beats = isFlying
       ? Math.sin(time * 0.42) * 0.32
       : Math.sin(time / 26) * 0.05
-    const isDown = attack === "down"
+    const isSupper = attack === "supper"
+    const isDown = attack === "down" || isSupper
+    /** From the plate to his mouth, and no faster than is proper. */
+    const spoons = isSupper ? Math.max(0, Math.sin(time / 15)) * 0.9 : 0
     // One hand holds up the tower. With nothing on it, the tray is before him.
     const holds = isDown ? 0.1 : isUp(foe) ? 2.95 : 0.75
     const hand = isDown ? 0.2 : isUp(foe) ? 0.1 : 1.1
@@ -629,6 +644,7 @@ export const butlerfly: FoeGlass = {
       farArm: { turn: -holds - sways },
       farFore: { turn: -hand },
       head: { turn: isDown ? Math.sin(time / 9) * 0.08 : 0 },
+      nearFore: { turn: -spoons },
       curl: { turn: Math.sin(time / 31) * 0.05 },
       napkin: attack === "napkin" && mood === "strike" ? hides : {},
       whip:

@@ -49,7 +49,7 @@ const dinner = (
 export const butlerflyFilms: Readonly<Record<string, () => Scene>> = {
   "butlerfly-meets": () => dinner("bellguard", {}),
   "butlerfly-above": () => dinner("foxglove", { skips: 1 }),
-  "butlerfly-dessert": () => dinner("miller", { skips: 2 }),
+  "butlerfly-dessert": () => dinner("grandmother", { skips: 2, steps: 1260 }),
   "butlerfly-ends": () =>
-    dinner("bellguard", { skips: 2, left: 60, steps: 560 }),
+    dinner("grandmother", { skips: 2, left: 50, steps: 460 }),
 }

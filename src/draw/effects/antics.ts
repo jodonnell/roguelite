@@ -119,7 +119,10 @@ const antics: Readonly<
   butlerfly: {
     wakes(at, { ring, say }) {
       ring(atTray(at), 70, CHINA, 14)
-      say("Dinner is served!", overHead(at), { color: CREAM, size: 1.05 })
+      say("Dinner! Send nothing back!", overHead(at), {
+        color: CREAM,
+        size: 1.05,
+      })
     },
     serves(at, { ring }) {
       ring({ x: at.x, y: at.y - 70 }, 40, CHINA, 8)
@@ -154,7 +157,7 @@ const antics: Readonly<
     },
     rises(at, { dust, say }) {
       dust(footOf(at), { count: 6, speed: 6, size: 22, vy: -2 })
-      say("Nobody saw that.", overHead(at), { color: CREAM, size: 0.85 })
+      say("Saved one!", overHead(at), { color: CREAM, size: 0.85 })
     },
     /** His coat splits, and out come his tails. */
     opens(at, { burst, ring, glow, say }) {

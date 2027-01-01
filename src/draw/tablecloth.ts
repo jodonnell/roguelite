@@ -58,6 +58,7 @@ export const createTableclothView = () => {
   view.visible = false
   let one: Container | null = null
   let time = 0
+  let laidIn = -1
   return {
     view,
     step(run: Run) {
@@ -67,8 +68,13 @@ export const createTableclothView = () => {
       const { foes, grid } = run.rooms[run.at]
       const him = foes.find(({ kind }) => kind === "butlerfly")
       const table = him && tableIn(grid)
-      view.visible = !!table
-      if (!him || !table) return
+      // It stays there when he has sat down.
+      if (!him || !table) {
+        if (run.at !== laidIn) view.visible = false
+        return
+      }
+      view.visible = true
+      laidIn = run.at
       if (!one) {
         preloadGlass([cloth])
         one = createPart(cloth).view

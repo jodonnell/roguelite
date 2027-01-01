@@ -38,6 +38,7 @@ import { createTableclothView } from "./tablecloth"
 import { createTrayView } from "./tray"
 import { createKettlesView } from "./kettles"
 import { createMoonriseView } from "./moonrise"
+import { createLastSupperView } from "./lastSupper"
 import { createRunawaysView } from "./runaways"
 import { createLeavesView } from "./leaves"
 import { createLordDoorsView } from "./lordDoors"
@@ -207,6 +208,7 @@ export const createView = (
     createTableclothView(),
     createKettlesView(),
     createRunawaysView(),
+    createLastSupperView(),
     foes,
     createTrayView(),
     createConjuredView(),

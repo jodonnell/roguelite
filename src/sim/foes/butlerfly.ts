@@ -89,11 +89,11 @@ const DOWN_STEPS = 96
 const LEAST_DOWN = 40
 const MOST_AT_ONCE = 0.1
 /** What a tower takes from him, for each plate that it is high. */
-const TOWER_TAKES = 0.016
+const TOWER_TAKES = 0.012
 
 /** What gets through to him, by how full his hands are. His tray keeps off the rest. */
-const YIELDS = [0.1, 0.42, 0.6]
-const DOWN_SOFT = 1.5
+const YIELDS = [0.1, 0.3, 0.5]
+const DOWN_SOFT = 1.15
 
 const phaseOf = ({ cracks }: Foe) => PHASES[cracks]
 const isDown = ({ attack }: Foe) => attack === "down"
@@ -136,6 +136,9 @@ const choose = (foe: Foe, run: Run): string => {
   foe.turns += 1
   const isNear = Math.abs(run.hero.x - foe.x) < CLOSE
   if (next && !(next === "cloth" && !isLaidOut(run))) return next
+  // The table is no place to rest on.
+  const isForCloth = attacks.includes("cloth") && last !== "cloth"
+  if (isForCloth && isOnTable(run) && draw(run, 5) < 2) return "cloth"
   if (isNear && last !== "napkin" && draw(run, 5) < 3) return "napkin"
   const some = attacks.filter(
     (one) => one !== last && (one !== "cloth" || isLaidOut(run)),
@@ -230,6 +233,8 @@ const lieThere = (foe: Foe, run: Run) => {
   const isRoused = foe.moodSteps >= LEAST_DOWN && lost >= MOST_AT_ONCE * HEALTH
   if (foe.moodSteps < DOWN_STEPS && !isRoused) return
   antic(foe, run, "rises")
+  // One plate is still whole, and he has it on his tray again at once.
+  setTray(foe, { dishes: ["plate"], since: 0 })
   const next = PHASES.at(foe.cracks + 1)
   // He is behind with the dinner, and serves at once.
   if (next && foe.health <= next.from * HEALTH) wait(foe)

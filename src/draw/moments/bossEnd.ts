@@ -22,8 +22,10 @@ export const isUnbroken = (kind: FoeName) => UNBROKEN.includes(kind)
 const FINALE_STEPS = 54
 /** Light gets out at these steps, faster and faster. */
 const LEAKS = [1, 8, 13, 17]
-/** He doesn't end, and only runs on. */
-export const runsOn = (kind: FoeName) => kind === "bridegone"
+/** He doesn't fall apart, and sits down: see `lastSupper.ts`. */
+export const sitsDown = (kind: FoeName) => kind === "butlerfly"
+/** They don't end: one only runs on, and one has his supper. */
+export const runsOn = (kind: FoeName) => kind === "bridegone" || sitsDown(kind)
 
 type How = Readonly<{ colors: readonly string[]; direction: number }>
 
