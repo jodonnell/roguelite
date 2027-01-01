@@ -71,7 +71,7 @@ const lookAt = (steps: number) => {
   }
 }
 
-/** What happened to the castle and to the family, in twenty seconds. */
+/** What happened to the castle and to the family, in fifteen seconds. */
 export const createOpeningPage = (hands: Hands): Page => {
   const surface = createSurface("opening")
   const castle = createCastle(OPENING.tolls)
