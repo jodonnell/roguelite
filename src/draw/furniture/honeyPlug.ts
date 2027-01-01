@@ -9,9 +9,10 @@ import { oval, slices } from "../things/shapes"
 import type { FurnitureLook } from "./figure"
 
 const R = PLUG / 2
+/** With a corner up, as nobody can stand on it. */
 const hexagon = (size: number, y: number) =>
   Array.from({ length: 6 }, (_, i) => {
-    const way = (i / 6) * Math.PI * 2
+    const way = ((i + 0.5) / 6) * Math.PI * 2
     return [Math.cos(way) * size, y + Math.sin(way) * size]
   }).flat()
 
