@@ -13,7 +13,8 @@ import { memoryOf, type Trick } from "./trick"
 export const shakenOf = memoryOf("firmHandshake", () => ({
   x: 0,
   y: 0,
-  at: -Infinity,
+  // Long ago. It is a number that a save keeps.
+  at: -1000,
   /** The foe that a swing is about to meet in its strike. */
   met: null as number | null,
 }))
