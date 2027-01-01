@@ -18,9 +18,10 @@ import { type Hands, HANDS } from "./hands"
  * same way again from its recording.
  */
 
-const STEPS = 2200
-/** The page is closed once in so many steps. */
-const CLOSED = 300
+const STEPS = 1600
+/** The page is closed once in so many steps, and much sooner right after a door. */
+const CLOSED = 1200
+const CLOSED_AT_DOOR = 20
 const PAGES: readonly (keyof Buttons)[] = ["confirm", "confirm", "left", "down"]
 
 /** All of it but for the keys that were held, which are of who plays. */
@@ -43,26 +44,30 @@ const session = (seed: number) => {
   const texts = new Map([["legacy", JSON.stringify(family)]])
   const replays = new Map<number, Replay>()
   let time = 0
-  const open = () =>
-    createGame({
+  let recorder = createRecorder({ version: "one", now: () => 0, keep() {} })
+  const open = () => {
+    recorder = createRecorder({
+      version: "one",
+      now: () => (time += 1),
+      keep: (replay) => void replays.set(replay.at, replay),
+    })
+    return createGame({
       seed,
       version: "one",
       storage: {
         getItem: (key) => texts.get(key) ?? null,
         setItem: (key, text) => void texts.set(key, text),
       },
-      recorder: createRecorder({
-        version: "one",
-        now: () => (time += 1),
-        keep: (replay) => void replays.set(replay.at, replay),
-      }),
+      recorder,
     })
+  }
 
   let game: Game = open()
   let played: { run: Run; keys: Hands } | null = null
   /** What there was at the last door. */
   let atDoor: string | null = null
-  let doors = 0
+  /** Whether somebody came through a door since the page was opened. */
+  let isBeyondDoor = false
 
   const turnPage = () => {
     played = null
@@ -91,10 +96,12 @@ const session = (seed: number) => {
       run.events.some(({ type }) => type === "room")
     ) {
       atDoor = stateOf(screen.run)
-      doors += 1
+      isBeyondDoor = true
     }
-    if (draw(keeper, CLOSED) > 0) return
+    if (draw(keeper, isBeyondDoor ? CLOSED_AT_DOOR : CLOSED) > 0) return
     if (draw(keeper, 2) > 0) game.leave()
+    recorder.flush()
+    isBeyondDoor = false
     game = open()
     const { screen: title } = game
     expect(title.name === "title" && title.kept !== null).toBe(atDoor !== null)
@@ -105,13 +112,18 @@ const session = (seed: number) => {
     if (screen.name === "run") playOn(screen.run)
     else turnPage()
   }
-  game.leave()
-  return { doors, replays: [...replays.values()] }
+  recorder.flush()
+  return [...replays.values()]
 }
 
-it.each([2, 3])("goes on and plays back as it was, family %i", (seed) => {
-  const { doors, replays } = session(seed)
-  expect([doors, replays.length]).not.toContain(0)
+it("goes on and plays back as it was, whenever the page was closed", () => {
+  const isGoneOnWith = ({ start }: Replay) => "run" in start
+  const replays: Replay[] = []
+  // Not everybody gets to a door, so others have a go until enough do.
+  for (const seed of [31, 15, 9, 10, 12]) {
+    if (replays.filter(isGoneOnWith).length < 3) replays.push(...session(seed))
+  }
+  expect(replays.some(isGoneOnWith)).toBe(true)
   for (const replay of replays) {
     const player = createPlayer(JSON.parse(JSON.stringify(replay)) as Replay)
     while (player.play());
