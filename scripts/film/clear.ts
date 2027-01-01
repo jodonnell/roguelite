@@ -288,8 +288,79 @@ const cost = (ways: readonly string[], times: number) => {
   }))
 }
 
+/** As small as it is on a phone, or in the corner of one's eye, and as blurred. */
+const GLANCE = { width: 320, height: 180, blur: 1 }
+const LABEL = 14
+/** It is shown larger on the sheet, where that shows nothing more. */
+const LARGER = 2
+/** So many of its pixels apart are the marks along its edges, to tell a place by. */
+const MARKS = 40
+/** What gives way to somebody behind it takes a few frames to do so. */
+const FRAMES = 4
+
+/**
+ * One moment as it is seen in one look, and who is really there: for `--glance`.
+ * Those that are hidden behind others count too.
+ */
+const glance = async (way: string) => {
+  if (!now.film) throw new Error("There is no film")
+  const { app, game, draw, settle } = now.film
+  const { screen } = game
+  if (screen.name !== "run") return null
+  chooseClearWay(way)
+  await settle()
+  for (let i = 0; i < FRAMES; i += 1) draw()
+  const { width, height, blur } = GLANCE
+  const small = document.createElement("canvas")
+  Object.assign(small, { width, height })
+  const paper = small.getContext("2d")
+  if (!paper) return null
+  paper.imageSmoothingQuality = "high"
+  paper.filter = `blur(${blur}px)`
+  paper.drawImage(app.canvas, 0, 0, width, height)
+  const [layer] = partsOf(app.stage, ["foes"])
+  const { run } = screen
+  const size = width / app.screen.width
+  const there = run.rooms[run.at].foes.flatMap((foe) => {
+    const at = layer.toGlobal({ x: foe.x, y: foe.y - foe.height / 2 })
+    const [x, y] = [Math.round(at.x * size), Math.round(at.y * size)]
+    const isIn = x > 4 && y > 4 && x < width - 4 && y < height - 4
+    return isIn ? [{ kind: foe.kind, mood: foe.mood, x, y }] : []
+  })
+  return { picture: small.toDataURL("image/png"), there }
+}
+
+/** Lays such moments side by side, with nothing but a number. */
+const sheetOf = async (pictures: readonly string[], across: number) => {
+  const [width, height] = [GLANCE.width * LARGER, GLANCE.height * LARGER]
+  const paper = document.createElement("canvas")
+  paper.width = across * width
+  paper.height = Math.ceil(pictures.length / across) * (height + LABEL)
+  const pen = paper.getContext("2d")
+  if (!pen) return ""
+  pen.fillStyle = "#fff"
+  pen.font = `${LABEL - 3}px sans-serif`
+  for (const [i, src] of pictures.entries()) {
+    const image = Object.assign(new Image(), { src })
+    await image.decode()
+    const x = (i % across) * width
+    const y = Math.floor(i / across) * (height + LABEL)
+    pen.drawImage(image, x, y + LABEL, width, height)
+    for (let mark = MARKS; mark < GLANCE.width; mark += MARKS) {
+      pen.fillText(String(mark), x + mark * LARGER - 8, y + LABEL - 3)
+      if (mark < GLANCE.height)
+        pen.fillText(String(mark), x + 2, y + LABEL + mark * LARGER + 4)
+    }
+    pen.fillText(String(i + 1), x + 3, y + LABEL - 3)
+  }
+  return paper.toDataURL("image/jpeg", 0.93)
+}
+
 Object.assign(globalThis, {
   cost,
+  glance,
+  sheetOf,
+  goOn: (steps: number) => now.film?.goOn(steps),
   names: Object.keys(fightScenes),
   begin: async (name: string) => {
     // With all that any way needs, as it has longer for that in the game.
@@ -299,13 +370,15 @@ Object.assign(globalThis, {
     return now.film.steps
   },
   /** Goes on by so many steps, and looks. Ends when nobody is left to be found. */
-  look: (steps: number, ways: readonly string[]) => {
+  look: async (steps: number, ways: readonly string[]) => {
     now.film?.goOn(steps)
+    await now.film?.settle()
     return look(ways)
   },
-  picture: (way: string) => {
+  picture: async (way: string) => {
     if (!now.film) return ""
     chooseClearWay(way)
+    await now.film.settle()
     now.film.draw()
     now.film.app.render()
     return now.film.app.canvas.toDataURL("image/jpeg", 0.92)

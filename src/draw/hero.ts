@@ -11,6 +11,7 @@ import { isInHeap } from "./heap"
 import { type Dress, dressOf } from "./gear/dressed"
 import { seenOf } from "./gear/seen"
 import { heroLooks } from "./heroes"
+import { lightUp } from "./glass/lit"
 import { preloadGlass } from "./glass/part"
 import { knackLooks } from "./heroes/knacks"
 import type { KnackView } from "./heroes/knacks/look"
@@ -53,6 +54,7 @@ type HeroView = Omit<HeroFigure, "rim"> &
 
 type Shown = Readonly<{
   run: Run
+  heir: Run["heir"]
   weapon: WeaponName | null
   glass: HeroGlass
   worn: Worn
@@ -106,6 +108,8 @@ export const glassOf = (run: Run): HeroGlass => {
 export const createHeroView = (sparks: Sparks): HeroView => {
   paintStreaks()
   for (const look of Object.values(heroLooks)) {
+    for (const one of [look, look.other?.glass, look.armed])
+      if (one) lightUp(picturesOf(one))
     preloadGlass(picturesOf(look))
     for (const more of [look.other?.glass, look.armed]) {
       if (more) preloadGlass(picturesOf(more))
@@ -133,7 +137,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
 
   /** Each run has a new one, so that nothing is left of the last. */
   const showKnack = (run: Run): KnackView => {
-    if (shown?.run === run) return shown.knack
+    if (shown?.run === run && shown.heir === run.heir) return shown.knack
     if (shown) {
       const { behind, before, gauge: old, far: farOld } = shown.knack
       for (const one of [behind, before, old, farOld]) {
@@ -160,7 +164,8 @@ export const createHeroView = (sparks: Sparks): HeroView => {
       weapon,
       gear: { worn },
     } = run
-    const isSame = shown?.weapon === weapon && shown.worn === worn
+    const isSame =
+      shown?.weapon === weapon && shown.worn === worn && shown.heir === run.heir
     if (shown?.run === run && isSame) return shown
     const isSameRun = shown?.run === run
     shown?.figure.view.destroy({ children: true })
@@ -179,7 +184,17 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     ]) {
       if (one) view.addChildAt(one, view.getChildIndex(knack.before))
     }
-    shown = { run, weapon, worn, glass, figure, other, knack, scene }
+    shown = {
+      run,
+      heir: run.heir,
+      weapon,
+      worn,
+      glass,
+      figure,
+      other,
+      knack,
+      scene,
+    }
     return shown
   }
 

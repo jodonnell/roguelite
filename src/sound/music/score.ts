@@ -5,6 +5,7 @@ import { foes } from "@/src/sim/foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { isHuntedHere } from "@/src/sim/hunter/hunter"
 import { isHome } from "@/src/sim/legacy"
+import { lordDoorIn } from "@/src/sim/lordDoors"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { type Hunted, huntedIn } from "./hunted"
@@ -22,6 +23,8 @@ export type Score = Readonly<{
   color: number
   /** The piece before may come to its own end first, as it was won. */
   closes?: true
+  /** It doesn't begin yet, and until then there is silence. */
+  isStill?: true
   /** The hero has fallen, and the piece ends with that. */
   hasFallen?: true
   /** What there is to be heard of the hunter, where it could be. */
@@ -79,30 +82,57 @@ const PLACES: readonly (PieceName | null)[] = [
   "whereWritten",
 ]
 
+const lordsIn = ({ rooms }: Run, room: number) =>
+  rooms[room].foes.filter((foe) => kindOf(foe).isBoss)
+
+/** Nobody has lifted a claw yet: the lord is only looked at. */
+const isOnlySeen = (lord: Foe) =>
+  lord.mood === "idle" && lord.cracks === 0 && goneOf(lord) <= 0
+
+/** The fight with these, which begins with the first that one of them does. */
+const fightWith = (run: Run, lords: readonly Foe[]): Score => {
+  const { at, castle, rooms, part, last } = run
+  const { color } = rooms[at]
+  const piece = pieceOfLord(lords[0].kind)
+  const still = lords.every(isOnlySeen) && ({ isStill: true } as const)
+  const own = { piece, part: partOf(lords), weight: 0, color }
+  if (run.ending) return { ...own, hasFallen: true }
+  if (piece !== "boss") return { ...own, ...still }
+  // The crest is kept for the last lord of all.
+  const isLast = part === last && at === castle.boss
+  const most = isLast ? LAST_PART : LAST_PART - 1
+  const turn = Math.min(most, own.part)
+  return { ...own, part: turn, weight: FOR_PART[turn], ...still }
+}
+
 const scoreOfRun = (run: Run): Score | null => {
   if (isHome(run)) return homeOf(run)
-  const { at, castle, rooms, part, last, way } = run
-  const { foes: here, color } = rooms[at]
-  const lords = here.filter((foe) => kindOf(foe).isBoss)
-  const own = lords[0] ? pieceOfLord(lords[0].kind) : "boss"
-  if (own !== "boss") {
-    const fight = { piece: own, part: partOf(lords), weight: 0, color }
-    return run.ending ? { ...fight, hasFallen: true } : fight
-  }
+  const { at, castle, rooms, part } = run
+  const lords = lordsIn(run, at)
+  if (lords.length > 0) return fightWith(run, lords)
   if (run.ending) return null
-  if (lords.length > 0) {
-    // The crest is kept for the last lord of all.
-    const isLast = part === last && at === castle.boss
-    const most = isLast ? LAST_PART : LAST_PART - 1
-    const turn = Math.min(most, partOf(lords))
-    return { piece: "boss", part: turn, weight: FOR_PART[turn], color }
-  }
-  // Once the lord has fallen, what comes next is heard already.
-  const place = PLACES[way ? part + 1 : part]
-  const piece = place ?? (isDeep(run) ? "deeper" : "castle")
+  // Only the bell of the basket is heard, until it goes up.
+  if (run.homeward.ride) return { ...CAME_HOME, isStill: true }
+  const door = lordDoorIn(run)
+  const behind = door?.state === "opening" ? lordsIn(run, door.to) : []
+  // It falls silent as the great door opens, and until the lord stirs.
+  if (behind.length > 0) return { ...fightWith(run, behind), isStill: true }
+  const isBefore = door?.to === castle.boss && door.state === "shut"
+  const place = PLACES[part] ?? (isDeep(run) ? "deeper" : "castle")
+  const rises = { piece: PLACES[part] ?? "castle", part: 1 } as const
   const hunted = huntedIn(run)
   const weight = weightOf(run)
-  return { piece, part: 0, weight, color, hunted, closes: true }
+  const isHall = at === castle.boss || at === castle.lodger
+  const isQuiet = isHall && weight === 0 && hunted.looms < 1
+  return {
+    ...(isBefore ? rises : { piece: place, part: 0 }),
+    weight,
+    hunted,
+    color: rooms[at].color,
+    closes: true,
+    // In the hall of a lord that has fallen, nothing new begins.
+    ...(isQuiet && { isStill: true }),
+  }
 }
 
 const PAGES: Score = { piece: "pages", part: 0, weight: 0, color: 1 }
