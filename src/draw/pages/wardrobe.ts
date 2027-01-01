@@ -116,15 +116,29 @@ const MOST_ROWS = 4
 /** So long the blueprint is turned over, until the piece itself is there. */
 const TURN_SECONDS = 0.5
 
-/** What the next heir feels of it, in words for what one can count in a fight. */
+const times = (count: number, one: string, many = `${one}s`) =>
+  `${count} ${count === 1 ? one : many}`
+
+/** What somebody can count in a fight, in plain words. */
+const FELT_WORDS: Readonly<
+  Record<ReturnType<typeof feltIn>[number]["what"], (now: number) => string>
+> = {
+  blows: (now) => `falls to ${times(now, "blow")}`,
+  hits: (now) => `needs ${times(now, "hit")} to fell you`,
+  fromBehind: (now) => `falls to ${times(now, "blow")} from behind`,
+  dashes: (now) => `falls to ${times(now, "dash", "dashes")}`,
+  plunges: (now) => `falls to ${times(now, "plunge")}`,
+}
+
+/** What the next heir feels of it, and whether it is for the better. */
 const feltLines = (...[before, after, part]: Parameters<typeof feltIn>) =>
-  feltIn(before, after, part).map(({ what, foe, was, now }) => ({
-    isBetter: what === "blows" ? now < was : now > was,
-    words:
-      what === "blows"
-        ? `${foes[foe].name} falls to ${now} ${now === 1 ? "blow" : "blows"}, not ${was}`
-        : `${foes[foe].name} needs ${now} hits to fell you, not ${was}`,
-  }))
+  feltIn(before, after, part).map(({ what, foe, was, now }) => {
+    const before = was === Infinity ? "" : `, not ${was}`
+    return {
+      isBetter: what === "hits" ? now > was : now < was,
+      words: `${foes[foe].name} ${FELT_WORDS[what](now)}${before}`,
+    }
+  })
 
 /** Whether the family has anything of a set, be it a blueprint. */
 const isSeen = ({ gear }: Legacy, set: SetName) =>

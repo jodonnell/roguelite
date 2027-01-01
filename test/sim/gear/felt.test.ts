@@ -37,6 +37,23 @@ describe("what a piece changes in a fight", () => {
     expect(felt.now).toBeLessThan(felt.was)
   })
 
+  it("is a foe that falls to dashes, where none did before", () => {
+    const before = { ...stats(), dashDamage: 0 }
+    const [felt] = feltIn(before, { ...before, dashDamage: 1 }, 0)
+    expect(felt).toMatchObject({ what: "dashes", was: Infinity })
+    expect(felt.now).toBeLessThan(Infinity)
+  })
+
+  it("is a foe that falls to fewer blows from behind, or plunges", () => {
+    const before = stats()
+    const [behind] = feltIn(before, { ...before, backstab: 1 }, 0)
+    expect(behind.what).toBe("fromBehind")
+    expect(behind.now).toBeLessThan(behind.was)
+    const [down] = feltIn(before, { ...before, plunge: before.plunge * 3 }, 0)
+    expect(down.what).toBe("plunges")
+    expect(down.now).toBeLessThan(down.was)
+  })
+
   it("is about foes that are tougher further in", () => {
     const before = stats()
     const after = { ...before, damage: before.damage * 2 }
