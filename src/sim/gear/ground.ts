@@ -13,9 +13,8 @@ import { drawItem } from "./draws"
 /*
  * Where blueprints come from. One has to dare for it: it hangs in a treasure room, or a
  * champion or a hall that shuts has it. Each part has one for sure until the family has
- * brought home one that is as fine, and then the nearest treasure room has it. After that, only some
- * castles do. Now and then the lord of the part has another one, and the last of all
- * always does.
+ * brought home one that is as fine. After that, only some castles do. Now and then the
+ * lord of the part has another one, and the last of all always does.
  */
 
 /** One in so many castles has one in a part whose tier the family knows. */
@@ -59,8 +58,7 @@ const knowsTier = ({ gear, part }: Run): boolean =>
 export const placePieces = (run: Run) => {
   const { gear, castle } = run
   if (!gear.known) return
-  const isKnown = knowsTier(run)
-  if (isKnown && draw(gear, KNOWN_ODDS) !== 0) return
+  if (knowsTier(run) && draw(gear, KNOWN_ODDS) !== 0) return
   const all = castle.rooms.map((_, room) => room)
   const treasures = all.filter(
     (room) =>
@@ -74,11 +72,7 @@ export const placePieces = (run: Run) => {
   // Each kind of place is as likely as the others, however many there are of it.
   const kinds = [treasures, guarded].filter(({ length }) => length > 0)
   if (kinds.length === 0) return
-  const awayOf = (one: number) => castle.rooms[one].away
-  const nearestOf = (some: readonly number[]) =>
-    some.toSorted((a, b) => awayOf(a) - awayOf(b))[0]
-  // Until the first is home, nobody has to fight for it if there is another way.
-  const room = isKnown ? pick(gear, pick(gear, kinds)) : nearestOf(kinds[0])
+  const room = pick(gear, pick(gear, kinds))
   if (guarded.includes(room)) gear.due = room
   else lay(run, room, pick(gear, placesIn(run, room)))
 }

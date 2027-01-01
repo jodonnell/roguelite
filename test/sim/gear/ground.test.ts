@@ -68,38 +68,23 @@ describe("a blueprint in the castle", () => {
     }
   })
 
-  it("is there once in each part until then, mostly in the nearest treasure room", () => {
+  it("is there once in each part until then, where one has to dare for it", () => {
+    const places = new Set<string>()
     for (const part of partNumbers) {
-      const isNearest = SEEDS.flatMap((seed) => {
+      for (const seed of SEEDS) {
         const run = newRun({ seed, part })
         const { lying, due } = run.gear
         expect(lying.length + (due === null ? 0 : 1)).toBe(1)
-        if (due !== null) return []
-        const treasures = run.castle.rooms.filter(
-          ({ template }) => rooms[template].kind === "treasure",
-        )
-        const at = run.castle.rooms[lying[0].room]
-        expect(treasures).toContain(at)
-        return [at.away === Math.min(...treasures.map(({ away }) => away))]
-      })
-      // Now and then that one has no place for it.
-      const nearest = isNearest.filter(Boolean)
-      expect(nearest.length).toBeGreaterThan(isNearest.length / 2)
+        const at = due ?? lying[0].room
+        const { kind } = rooms[run.castle.rooms[at].template]
+        const { siege, foes } = run.rooms[at]
+        if (due === null) expect(kind).toBe("treasure")
+        else
+          expect(siege !== null || foes.some(({ reign }) => reign)).toBe(true)
+        places.add(due === null ? "treasure" : siege ? "siege" : "champion")
+      }
     }
-  })
-
-  it("is where one has to dare for it", () => {
-    const places = new Set<string>()
-    for (const seed of SEEDS) {
-      const run = castleOf(seed, 0, 0)
-      const { lying, due } = run.gear
-      if (!hasOne(run)) continue
-      const { siege, foes } = run.rooms[due ?? lying[0].room]
-      if (due !== null)
-        expect(siege !== null || foes.some(({ reign }) => reign)).toBe(true)
-      places.add(due === null ? "treasure" : siege ? "siege" : "champion")
-    }
-    expect(places).toEqual(new Set(["treasure", "siege", "champion"]))
+    expect(places.size).toBe(3)
   })
 
   it("lies on firm ground in a treasure room", () => {
