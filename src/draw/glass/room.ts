@@ -394,6 +394,35 @@ const farBehind =
     })
   }
 
+/** So much of something has to be of stone to look as if it held. */
+const LEAST_STONE = 0.4
+
+/**
+ * Cuts what a room says is solid. Where there is no stone behind it, one walks or jumps
+ * through it: then it steps back, whatever the room wants.
+ */
+const honest = (cells: Cells, solid: Cutter, air: Cutter): Cutter => {
+  const reach = (points: Points, at: 0 | 1) => {
+    const along = points.filter((_, i) => i % 2 === at)
+    const from = Math.min(...along)
+    return { from, size: Math.max(...along) - from }
+  }
+  const parts = [0.1, 0.3, 0.5, 0.7, 0.9]
+  const isOfStone = (points: Points) => {
+    const [x, y] = [reach(points, 0), reach(points, 1)]
+    const all = parts.flatMap((down) =>
+      parts.map((across) =>
+        cells.isStone(
+          Math.floor((x.from + across * x.size) / CELL),
+          Math.floor((y.from + down * y.size) / CELL),
+        ),
+      ),
+    )
+    return all.filter(Boolean).length / all.length >= LEAST_STONE
+  }
+  return (points, glass) => (isOfStone(points) ? solid : air)(points, glass)
+}
+
 /** Lays out all the glass of a room. */
 export const cutRoom = ({
   grid,
@@ -553,7 +582,7 @@ export const cutRoom = ({
       if (!wordOf(from, to, row))
         ledge(ground.cut, [from, to, row], { colors: boards })
   }
-  character.holds?.(ground.cut, seed)
+  character.holds?.(honest(cells, ground.cut, receding(ground.cut)), seed)
   // Those farther up lie in front of what holds those below.
   for (const footing of footings.toReversed()) {
     const { from, to, row } = footing
@@ -578,7 +607,10 @@ export const cutRoom = ({
     stoneCut: character.stoneCut,
   }
   cutStone(stone)
-  character.front?.(lifting(ground.cut), seed)
+  character.front?.(
+    honest(cells, lifting(ground.cut), receding(ground.cut)),
+    seed,
+  )
   cutLips(stone)
   for (const footing of footings) cutDeckEdge(ground.cut, footing)
   cutWays(ground.cut, mood, ways)

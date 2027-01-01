@@ -6,7 +6,7 @@ import { LIP, LIP_HEIGHT, LIP_TOP } from "./edges"
 import { scatter } from "./noise"
 import { cutSlants, stoneOf } from "./slants"
 import { cornerVault, windowShape } from "./ribs"
-import { receding } from "./recede"
+import { dull, receding } from "./recede"
 import { box, ellipse, limb } from "./shapes"
 import type { Cutter, Sheet } from "./sheet"
 
@@ -34,6 +34,9 @@ type StoneOptions = Readonly<{
   stoneCut?: Cut
 }>
 
+/** How light stone is, by how many cells it is to the open. The wall is lighter. */
+const MASS = [0, 0.28, 0.2, 0.15, 0.12]
+
 const cutMass = ({
   sheet,
   cells,
@@ -57,8 +60,8 @@ const cutMass = ({
   }
   sheet.lay(stoneOf(cells, hasStairs), {
     colors: mood.stone,
-    light: (x, y) => [0, 0.5, 0.36, 0.27, 0.22][depthAt(x, y)],
-    unlit: 0.72,
+    light: (x, y) => MASS[depthAt(x, y)],
+    unlit: 0.66,
     cut: stoneCut,
     inner: 3.4,
     lead: 7,
@@ -239,9 +242,7 @@ const cutSide = (
   }
   if (edge === "eaves") {
     cut(box(way > 0 ? x - 13 : x - 3, from, 16, to - from), {
-      colors: mood.prop,
-      light: 0.46,
-      unlit: 0.72,
+      ...glass,
       cut: strips(Math.PI / 2, 180),
       lead: 5,
     })
@@ -266,12 +267,14 @@ const cutSide = (
 const cutEdges = (options: StoneOptions) => {
   const { sheet, cells, mood, seed } = options
   const { isSolid, isStone, rows, columns } = cells
-  const glass = { colors: mood.rim, light: 0.62, unlit: 0.78 }
+  // Without its color, as gold is only what one stands on.
+  const colors = mood.rim.map((color) => dull(color, 0.6))
+  const glass = { colors, light: 0.66, unlit: 0.84 }
   const edge: Edge = { cut: sheet.cut, mood, seed, glass }
   // Nobody stands on a ceiling: its trimming is duller than the gold of a floor.
   const ceiling: Edge = {
     ...edge,
-    glass: { ...glass, light: 0.42, unlit: 0.6 },
+    glass: { ...glass, light: 0.3, unlit: 0.6 },
   }
   for (const side of [-1, 1] as const) {
     for (let column = 0; column < columns; column += 1) {
@@ -561,14 +564,15 @@ export const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
     })
     sheet.cut(box(from * CELL, y + LIP_HEIGHT + 1, (to - from) * CELL, 13), {
       colors: mood.rim,
-      light: 0.6,
-      unlit: 0.72,
+      light: 0.34,
+      unlit: 0.66,
       cut: strips(0, 114),
       lead: 4,
       inner: 2.4,
     })
   }
-  const rim = { colors: mood.rim, light: 0.6, unlit: 0.78, lead: 4 }
+  const colors = mood.rim.map((color) => dull(color, 0.6))
+  const rim = { colors, light: 0.34, unlit: 0.66, lead: 4 }
   cutSlants(sheet, cells, {
     lip: LIP,
     rim: { ...rim, inner: 2.4 },

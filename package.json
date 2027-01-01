@@ -32,7 +32,8 @@
     "balance": "node scripts/balance.mjs",
     "judge": "node scripts/judge.mjs",
     "sounds": "node scripts/sounds.mjs",
-    "speed": "node scripts/speed.mjs"
+    "speed": "node scripts/speed.mjs",
+    "solid": "node scripts/solid.mjs"
   },
   "type": "module",
   "author": "Jacob",

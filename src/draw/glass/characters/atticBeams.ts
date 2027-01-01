@@ -286,7 +286,6 @@ export const atticBeams: Character = {
     ] as const) {
       ledge(cut, run, {
         colors: ["#d0c4a4", "#dcd0b0", "#c2b698"],
-        cut: upright(60),
       })
     }
   },

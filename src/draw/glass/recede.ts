@@ -24,7 +24,7 @@ const PLAIN_INNER = 2.6
 const PLAIN_UNLIT = 0.5
 
 /** The same color with less in it. */
-const dull = (color: string, part: number) => {
+export const dull = (color: string, part: number) => {
   const [red, green, blue] = [1, 3, 5].map((from) =>
     parseInt(color.slice(from, from + 2), 16),
   )
@@ -48,6 +48,40 @@ const areaOf = (points: Points) => {
   return reach(0) * reach(1)
 }
 
+/**
+ * How bright it is at most while the room is lost, from 0 to 255: hardly more than the
+ * wall. What lies level and is wide enough to land on is no brighter than that.
+ */
+const MOST_SEEN = { thing: 42, level: 25, shining: 62 }
+/** In pixels */
+const LEAST_LANDING = 84
+
+/** Whether its upper edge is a level line that one would try to land on. */
+const isLevel = (points: Points) => {
+  const top = Math.min(...points.filter((_, i) => i % 2 === 1))
+  const ends = points.filter((_, i) => i % 2 === 0 && points[i + 1] < top + 7)
+  return Math.max(...ends) - Math.min(...ends) >= LEAST_LANDING
+}
+
+/** How bright glass of these colors is once it is lit: see `shade.ts`. */
+const brightnessOf = (colors: readonly string[], light: number) => {
+  const sum = colors.reduce((all, color) => {
+    const [red, green, blue] = [1, 3, 5].map((from) =>
+      parseInt(color.slice(from, from + 2), 16),
+    )
+    return all + red * 0.3 + green * 0.55 + blue * 0.15
+  }, 0)
+  return 255 * (1 - Math.exp((-sum / colors.length / 255) * light * 1.42))
+}
+
+const middleOf = (points: Points) => {
+  const along = (at: 0 | 1) => {
+    const all = points.filter((_, i) => i % 2 === at)
+    return (Math.min(...all) + Math.max(...all)) / 2
+  }
+  return [along(0), along(1)] as const
+}
+
 const recede = (points: Points, glass: Glass): Glass => {
   const { colors, light = 0.5, unlit = PLAIN_UNLIT, shines } = glass
   const { duller, darker, darkerWhileLost } = shines
@@ -55,6 +89,12 @@ const recede = (points: Points, glass: Glass): Glass => {
     : areaOf(points) > LEAST_WALL
       ? WALL
       : THING
+  const middle = typeof light === "number" ? light : light(...middleOf(points))
+  const most = shines
+    ? MOST_SEEN.shining
+    : isLevel(points)
+      ? MOST_SEEN.level
+      : MOST_SEEN.thing
   return {
     ...glass,
     colors: colors.map((color) => dull(color, duller)),
@@ -62,7 +102,10 @@ const recede = (points: Points, glass: Glass): Glass => {
       typeof light === "number"
         ? light * darker
         : (x, y) => light(x, y) * darker,
-    unlit: unlit * darkerWhileLost,
+    unlit: Math.min(
+      unlit * darkerWhileLost,
+      most / brightnessOf(colors, middle * darker),
+    ),
     lead: (glass.lead ?? PLAIN_LEAD) * THINNER,
     inner: (glass.inner ?? PLAIN_INNER) * THINNER,
   }

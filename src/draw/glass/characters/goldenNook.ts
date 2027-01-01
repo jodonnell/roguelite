@@ -91,8 +91,8 @@ const penny = (cut: Cutter, x: number, y: number, i: number) => {
   const wide = 27 + scatter(i, 3) * 11
   cut(ellipse(x, y, wide, 11 + scatter(i, 4) * 6, 14), {
     colors: [GOLD[i % GOLD.length]],
-    light: 0.46 + scatter(i, 5) * 0.14,
-    unlit: 0.72,
+    light: 0.36 + scatter(i, 5) * 0.12,
+    unlit: 0.62,
     lead: 3.6,
   })
 }
@@ -118,7 +118,7 @@ const hill = (cut: Cutter) => {
     }
   }
   // The topmost pennies shine, and one walks on them.
-  cut(limb(cells([7, 16, 8, 15, 14, 9, 18, 9, 24, 15, 25, 16]), [8]), {
+  cut(limb(cells([8, 15, 14, 9, 18, 9, 24, 15]), [8]), {
     colors: ["#ffd564", "#ffc23e", "#ffe08a", "#f5ae32"],
     light: 1.02,
     unlit: 0.86,
