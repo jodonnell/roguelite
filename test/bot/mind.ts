@@ -19,6 +19,7 @@ import {
 import { FLIGHTS } from "@/src/sim/heroes/knacks/boat/load"
 import {
   HARDENED,
+  isAtFullTilt,
   isGalloping,
   JOUST_DAMAGE,
   hoovesOf,
@@ -36,6 +37,7 @@ import { ownStats } from "@/src/sim/heirs"
 import { tellKnack } from "@/src/sim/knack"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
+import { kindOf } from "@/src/sim/stepFoes"
 import { clone } from "./clone"
 
 /** Those whose knack moves them, so that they are only foreseen with it. */
@@ -77,7 +79,15 @@ export const mindOf = (run: Run, hero: Hero): Run | null => {
   }
 }
 
-type Ride = Readonly<{ box: Box; damage: number; struck: number[] }>
+type Ride = Readonly<{
+  box: Box
+  damage: number
+  struck: number[]
+  isMighty?: boolean
+}>
+
+/** Both are open then, and it can turn round and come back. */
+const KNOCK_WORTH = 60
 
 /** The horse in the thoughts of a bot. */
 export type Horse = Readonly<{
@@ -88,7 +98,9 @@ export type Horse = Readonly<{
   /** How many times as strong a swing is, which may have a gallop in it. */
   edge: () => number
   /** It has ridden somebody down, or has met one with a swing. */
-  hasRidden: () => void
+  hasRidden: (foes: readonly Foe[]) => void
+  /** What it is worth that two lords have just had their heads knocked together. */
+  knocks: (foes: readonly Foe[]) => number
   hasKicked: () => void
   hasLeapt: (whom: readonly number[]) => void
   /** The part of a hit that it feels. */
@@ -103,6 +115,9 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
   const state: WarhorseKnack = knack
   const reach = lanceReach(run)
   const isRiding = () => isGalloping(state) && hero.move === "free"
+  let ridden = state.ridden.length
+  // Those that it has ridden down before have had it already.
+  let hasKnocked = ridden > 1
   return {
     ride: () =>
       isRiding() && Math.abs(hero.vx) > run.stats.speed / state.pace
@@ -110,6 +125,7 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
             box: lanceOf(hero, reach),
             damage: ownStats(run).damage * RIDE_DAMAGE,
             struck: state.ridden,
+            isMighty: isAtFullTilt(state),
           }
         : null,
     leap(foes) {
@@ -130,8 +146,19 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
       }
     },
     edge: () => (state.heavySwing === hero.swings ? JOUST_DAMAGE : 1),
-    hasRidden() {
-      state.row += 1
+    hasRidden(foes) {
+      const count = foes.filter(({ id }) => state.ridden.includes(id)).length
+      state.row += Math.max(1, count - ridden)
+      ridden = count
+    },
+    knocks(foes) {
+      const both = foes.filter(
+        ({ id, kind, wary }) =>
+          state.ridden.includes(id) && kindOf(kind).isTugged && wary !== "tug",
+      )
+      if (hasKnocked || both.length < 2) return 0
+      hasKnocked = true
+      return KNOCK_WORTH
     },
     hasLeapt(whom) {
       state.leapt.push(...whom)
