@@ -63,6 +63,7 @@ import { createRecallsView } from "./revenge/recalls"
 import { createClearedWords } from "./moments/cleared"
 import { createPrizeView } from "./moments/prize"
 import type { Hands } from "./pages/page"
+import { createVowView } from "./promises/view"
 import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
 import { createRoomName } from "./roomName"
@@ -157,6 +158,7 @@ export const createView = (
   const plate = createPlate()
   const greeting = createGreetingView()
   const lucky = createLuckyView()
+  const vow = createVowView()
   const wild = createWildView(hands)
   const kin = createKinView(hands)
   const candles = createCandlesView(() => seen, room.windowLight)
@@ -222,6 +224,7 @@ export const createView = (
     candles.back,
     { view: secrets.back },
     { view: quirks.behind },
+    { view: vow.back },
     createAimsView(),
     createTrailView(),
     createTableclothView(),
@@ -250,6 +253,7 @@ export const createView = (
     },
     { view: foes.over },
     { view: lucky.head },
+    { view: vow.over },
     { view: wild.behind },
     { view: shots.view },
     createThornsView(hands.comfort),
@@ -274,6 +278,7 @@ export const createView = (
       draw: (now, alpha) => carried.draw(now, alpha, hero.spots().back),
     },
     { view: lucky.carried },
+    { view: vow.worn },
     { view: foes.before },
     {
       view: worn.before,
@@ -318,6 +323,11 @@ export const createView = (
       view: lucky.said,
       step: lucky.step,
       draw: (now, alpha) => lucky.draw(now, alpha, hero.spots().back, seen),
+    },
+    {
+      view: vow.front,
+      step: vow.step,
+      draw: (now, alpha) => vow.draw(now, alpha, hero.spots().crown, seen),
     },
     { view: folk.words },
     homeward,

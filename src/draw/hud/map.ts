@@ -98,6 +98,35 @@ const placeOfHero = ({ castle, rooms, at, hero }: Run): Screen => {
 const hasKey = (run: Run, room: number) =>
   keysOf(run).some((key) => key.room === room && !key.isFound)
 
+/** Whether what was promised is in there: the hat, or who has it on. */
+const hasHat = ({ vow }: Run, room: number) =>
+  !!vow && !vow.isKept && (vow.place ?? vow.foe)?.room === room
+
+/** The mark of that room: a hat, as it may be anybody's. */
+const drawHat = (g: Graphics, across: number, down: number) => {
+  for (const [more, color] of [
+    [3, LEAD],
+    [0, "#ffe08a"],
+  ] as const) {
+    g.roundRect(
+      -8 - more + across,
+      down - 9 - more,
+      16 + 2 * more,
+      15 + more,
+      3,
+    )
+    g.roundRect(
+      -15 - more + across,
+      down + 4 - more,
+      30 + 2 * more,
+      5 + 2 * more,
+      3,
+    )
+    g.fill(color)
+  }
+  g.rect(across - 8, down, 16, 3.5).fill("#d8405a")
+}
+
 /** The rooms that were seen, those behind their doors, and those with a key in them. */
 const knownOf = (run: Run) => {
   const { castle, rooms } = run
@@ -387,6 +416,7 @@ const drawRooms = (
     if (room !== run.at) {
       const isHomeward = waysHomeOf(run).some((way) => way.room === room)
       if (hasKey(run, room)) drawKey(g, cornerOf(screens[0]))
+      else if (hasHat(run, room)) drawHat(g, across, down)
       else if (isLocked(rooms[room])) drawSwords(g, across, down)
       else if (isHomeward && isVisited) drawHome(g, across, down)
     }
@@ -505,6 +535,7 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
         ...run.rooms.map(({ isVisited, color }) => isVisited && color >= 1),
         ...run.rooms.map(({ isVisited }) => isVisited),
         ...run.rooms.map(isLocked),
+        run.vow?.isKept,
         ...keysOf(run).map(({ isFound }) => isFound),
         ...run.lordDoors.map(({ state }) => state),
       ].join()
