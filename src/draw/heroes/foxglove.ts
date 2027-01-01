@@ -319,6 +319,21 @@ const moves: Partial<Moves> = {
       ease: (part) => 1 - (1 - part) ** 4.4,
     },
   ],
+  // She has hardly landed when the staff is upright again.
+  slammed: {
+    tall: 0.94,
+    bodyY: 12,
+    lean: 0.05,
+    helmTurn: 0.08,
+    ...hold(58, -76, -1.3),
+    farHandX: -64,
+    farHandY: -98,
+    nearLegX: 26,
+    nearLegTurn: -0.35,
+    farLegX: -26,
+    farLegY: -3,
+    farLegTurn: 0.4,
+  },
   // She weighs no more than a flower does, and is blown back with her toes in the air.
   hurt: {
     lean: -0.34,
@@ -334,21 +349,6 @@ const moves: Partial<Moves> = {
     farLegX: 2,
     farLegY: -4,
     farLegTurn: -0.5,
-  },
-  // She has hardly landed when the staff is upright again.
-  slammed: {
-    tall: 0.94,
-    bodyY: 12,
-    lean: 0.05,
-    helmTurn: 0.08,
-    ...hold(58, -76, -1.3),
-    farHandX: -64,
-    farHandY: -98,
-    nearLegX: 26,
-    nearLegTurn: -0.35,
-    farLegX: -26,
-    farLegY: -3,
-    farLegTurn: 0.4,
   },
   // The staff lies on its lantern.
   fallen: fallenWith([50, -26, -0.335], undefined, 0.34),
