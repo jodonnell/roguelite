@@ -9,12 +9,12 @@ Only bots have played this: nobody has felt it. See `docs/shots/fight-mends/5-ph
 
   | foe | before | now | | champion | before | now |
   | --- | --- | --- | --- | --- | --- | --- |
-  | Skylurk | 14 | 5.5 | | Dandelord | 58 | 6 |
-  | Moonbob | 29 | 2.5 | | Dingle | 58 | 9 |
-  | Sockdolager | 7 | under 6 | | Slipsmith | 22 | under 6 |
+  | Skylurk | 14 | 2 | | Dandelord | 58 | 6 |
+  | Sockdolager | 7 | 2.5 | | Dingle | 58 | 9 |
+  | Dingle | 5 | 2.5 | | Slipsmith | 22 | 3.5 |
 
-  No other foe was out of reach for 3 seconds on end or 6 in all. Half of the Moonbob's gain is mine alone: at first I hung it
-  higher than the rooms do. It can't fall off its rod, so it hangs there dizzy.
+  Now no common foe is out of reach for 3 seconds on end or 6 in all. The Moonbob has no breath to lose: its swing is its attack, and
+  it always comes back low and dizzy to where it hangs. Who runs after its crowned one is out of reach for 17 seconds of 60.
 - **Duke Butterhands**, the crowned Slipsmith, slid over a screen and lay dazed at the far wall until one got there. Now a slide that
   misses ends on its back near the hero.
 - **Caught once is hurt once.** Once a trap, a piece of furniture or spikes have hurt a hero, nothing of the kind does for 2.7 seconds,
@@ -22,11 +22,11 @@ Only bots have played this: nobody has felt it. See `docs/shots/fight-mends/5-ph
   snore and the blot hit again on the way out, and so did the spikes of Spike Well, Toadstools and Two Minds. `caughtOnce.test.ts`
   goes through all traps and all spikes. The Hot Oven fills its room: the way out there is a shade, with nearly 4 seconds to get to one.
 - **Shared:** `stepFoes.ts`, `foe.ts`, `hurt.ts`, `hero.ts`, `stepTraps.ts`, `trap.ts`, `events.ts`.
-- **Weak:** HALLS
-  Champions take the foxglove and the grandmother up to a minute by plain striking: that is their weak blow, not the chase, and three
-  (Moonbob, Dingle, Omnibus) are still out of reach for over 6 seconds of it. One can now run through a trap or over spikes
+- **Weak:** in 135 halls a bot lost 0.48 lives in each instead of 0.51, and wasn't hit in 27% instead of 29%: as hard as before.
+  Champions take the foxglove and the grandmother up to a minute by plain striking: that is their weak blow, not the chase. Four (Moonbob,
+  Dingle, Dandelord, Omnibus) are still out of reach for over 6 seconds of that, but for less than a third of it. One can now run through a trap or over spikes
   right after a hit: see whether that feels like a trick.
-- **For AGENTS.md:** a foe that hovers or runs gets tired by itself. One that is fixed up there says `hangs: true`.
+- **For AGENTS.md:** a foe that hovers or runs gets tired by itself. One that swings on something and comes back says `hangs: true`.
 
 # Fight mends: what a player who lives for fights found
 
