@@ -248,6 +248,10 @@ export const watch = (run: Run) => {
         gold += paid(run, room, champions[event.kind]?.gold ?? 0)
       }
       if (event.type === "folk") gold += event.gold
+      // It tells how much it has paid for a blow.
+      if (event.type === "find" && event.find === "shopkeepersThumb") {
+        gold -= event.reach
+      }
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, room, PROPS[event.prop].gold)
       }
