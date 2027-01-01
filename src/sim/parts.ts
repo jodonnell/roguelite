@@ -1,15 +1,19 @@
 import type { FoeName } from "./foes"
+import type { Beaten } from "./ideas"
+import { pick, seedRandom } from "./random"
 import type { RoomName } from "./rooms"
 
 /*
  * The castle has several parts, one behind the other, and each ends in the hall of a
  * lord of its own. To add one, add a line for its lord: what it doesn't say, such as
- * which rooms it is made of, is then as good as anywhere.
+ * which rooms it is made of, is then as good as anywhere. A part may have more than one
+ * lord. The others come once the first has been beaten, and never two of them at once.
  */
 
 export type Part = Readonly<{
-  /** The hall of its lord. */
+  /** The hall of its lord, and those of the others that may be there instead. */
   boss: RoomName
+  others?: readonly RoomName[]
   name: string
   /** Where one is there, to be said of who fell: "on the Quiet Floor". */
   where: string
@@ -100,6 +104,7 @@ export const parts: readonly Part[] = [
   },
   {
     boss: "dryingLoft",
+    others: ["topDrawer"],
     name: "Under the Roof",
     where: "under the roof",
     tale: "Mind your head. The sky comes in without knocking.",
@@ -209,9 +214,34 @@ export const parts: readonly Part[] = [
 
 export const LAST_PART = parts.length - 1
 
+/** The halls of all lords that may be at the end of this part, the first one first. */
+export const lordsOf = (part: number): readonly RoomName[] => {
+  const { boss, others = [] } = parts[part]
+  return [boss, ...others]
+}
+
+/** The part that ends in this hall, or -1 if none does. */
+export const partOfLord = (hall: RoomName): number =>
+  parts.findIndex((_, part) => lordsOf(part).includes(hall))
+
+/** From numbers of its own, so that nothing else depends on it. */
+const OWN_NUMBERS = 59
+
+/** Which lord is at the end of this part, in the castle of this seed. */
+export const lordFor = (
+  random: number,
+  part: number,
+  beaten: Beaten,
+): RoomName => {
+  const [first, ...others] = lordsOf(part)
+  if (others.length === 0 || !beaten[first]) return first
+  return pick({ random: seedRandom(random + OWN_NUMBERS) }, [first, ...others])
+}
+
 /** Whether a room is to be found in this part, as far as that goes. */
 export const hasRoom = (part: number, name: RoomName): boolean => {
-  if (parts.some(({ boss }) => boss === name)) return parts[part].boss === name
+  const end = partOfLord(name)
+  if (end >= 0) return end === part
   const { starts, rooms } = parts[part]
   if (parts.some((one) => one.starts.includes(name))) {
     return starts.includes(name)

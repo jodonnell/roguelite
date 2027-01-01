@@ -22,6 +22,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   dingle: "A Dingle rang, and it was for #.",
   eavesdropper: "An Eavesdropper heard # coming, and told everybody.",
   eiderdowager: "The Eiderdowager put # to bed, far too early.",
+  tallboyar: "The Tallboyar put # away, in the third drawer from the top.",
   fortywink: "# woke a Fortywink. Let sleeping potatoes lie.",
   gavelkind: "A Gavelkind found # guilty. There was no appeal.",
   hatboa: "# jumped, and a Hatboa jumped higher.",

@@ -12,6 +12,7 @@ import { type TrapName, traps } from "@/src/sim/traps"
 import { ownVoices, windUp } from "@/src/sound/foes"
 import { trickVoices } from "@/src/sound/foes/tricks"
 import { soundOfTrap } from "@/src/sound/traps"
+import { ATTACKS as TALLBOYAR } from "@/src/sim/foes/tallboyarAttacks"
 import { newRun, play } from "../sim/play"
 import { listenIn } from "./listenIn"
 
@@ -39,6 +40,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   sloshpot: ["", "lead"],
   stenotaph: Object.keys(STENOTAPH),
   nobody: Object.keys(NOBODYS),
+  tallboyar: Object.keys(TALLBOYAR),
   tapewyrm: ["", "reel"],
   tollcrab: Object.keys(TOLLCRAB),
   treble: [

@@ -63,6 +63,7 @@ const castleWith = (name: RoomName, seed: number, heir: Heir) => {
       stats: statsOf(heir, {}),
       gone: isFirst ? 0 : undefined,
       part,
+      lord: rooms[name].kind === "boss" ? name : undefined,
       lore: rooms[name].kind === "hidden" ? lore : undefined,
     })
     const at = run.castle.rooms.findIndex(({ template }) => template === name)

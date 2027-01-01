@@ -144,6 +144,7 @@ import { leak, pail } from "./leak"
 import { sootShape } from "./sootShape"
 import { strayPage, tornBook } from "./strayPage"
 import { supperHatch } from "./supperHatch"
+import { tallboy } from "./tallboy"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
@@ -154,6 +155,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   sootShape,
   strayPage,
   supperHatch,
+  tallboy,
   tornBook,
   dizzyAunt,
   frontRow,

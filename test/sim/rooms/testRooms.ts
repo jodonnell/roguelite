@@ -292,7 +292,7 @@ export const testRooms = (file: number) => {
           : bareSearch
 
       it("lets a hero into all of its screens", () => {
-        const { spots } = search(standAt(stats, plan, plan.doors[0]))
+        const { spots } = playing(standAt(stats, plan, plan.doors[0]))
         for (const screen of plan.screens) {
           const isIn = spots.some(({ x, y }) =>
             isSameScreen(screenAt(x, y - CELL), screen),
