@@ -9,7 +9,7 @@ import { pressUntil } from "./press"
 declare const game: Game
 
 /** As in `src/draw/view.ts`: then a run begins without its glass. */
-const LONGEST_WAIT_MS = 6000
+const LONGEST_WAIT_MS = 2500
 
 /** So many colors make up a wall of glass. Without it, it has one or two. */
 const LEAST_COLORS = 20
