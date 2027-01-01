@@ -4,7 +4,7 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { foes } from "@/src/sim/foes"
 import { createFoe } from "@/src/sim/stepFoes"
-import { type Levels, upgrades } from "@/src/sim/upgrades"
+import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { NUMBERS, sayNumber } from "@/src/sim/upgrades/numbers"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import { play } from "@/test/sim/play"
@@ -21,7 +21,7 @@ const ALL: Levels = {
   ...NEAR,
   heavyHandle: 6,
   secondBreakfast: 6,
-  ironPetticoat: 5,
+  ironPetticoat: 3,
 }
 
 /** What a stomp takes, and most others of the first foes take no more. */
@@ -71,6 +71,37 @@ describe("the strength of a family", () => {
       expect(all.health, hero).toBeGreaterThan(stats.health * 1.3)
       expect(all.harm, hero).toBeLessThan(stats.harm)
     }
+  })
+})
+
+describe("plain strength", () => {
+  /** What is left of a hit, or of the blows that a foe takes, at each level. */
+  const felt = (name: UpgradeName, before: Levels) => {
+    const levels = Math.min(upgrades[name].levels, 3)
+    return Array.from({ length: levels }, (_, i) => {
+      const at = (level: number) =>
+        statsWith("bellguard", { ...before, [name]: level })
+      const [was, now] = [at(i), at(i + 1)]
+      return Math.max(
+        1 - now.harm / was.harm,
+        now.health / was.health - 1,
+        now.damage / was.damage - 1,
+      )
+    })
+  }
+
+  it("is felt at each step of the petticoat, more than at the last of the vest", () => {
+    for (const part of felt("ironPetticoat", { quiltedVest: 5 }))
+      expect(part).toBeGreaterThan(0.095)
+  })
+
+  it("is worth its price at each step that has no end", () => {
+    for (const name of ["oneMoreStroke", "oneMoreSpoonful"] as const)
+      for (const part of felt(name, ALL)) expect(part).toBeGreaterThan(0.04)
+  })
+
+  it("doubles one blow in eight with the first penny", () => {
+    expect(statsWith("bellguard", { luckyPenny: 1 }).luck).toBeGreaterThan(0.12)
   })
 })
 
@@ -138,7 +169,6 @@ describe("the first feather of each kind", () => {
       "luckyPenny",
       "honeyThimble",
       "warmPie",
-      "deepPurse",
     ] as const) {
       const { shows, levels } = upgrades[name] as Upgrade
       if (!shows) throw new Error(`${name} shows no number`)

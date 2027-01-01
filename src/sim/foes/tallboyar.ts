@@ -100,12 +100,18 @@ const UNDER = { drawer: 70, lip: 190 }
 const CUFF_REACH = 200
 
 /** Whether this blow was the answer to what he is doing. */
-const isAnswered = (foe: Foe, { hero, shots }: Run, kind: BlowKind) => {
+const isAnswered = (
+  foe: Foe,
+  { hero, shots }: Run,
+  kind: BlowKind,
+  at?: Box,
+) => {
   const tall = tallOf(foe)
   const { attack, mood } = foe
   const { left, right, top, bottom } = boxOf(hero)
   // Who fights with what they throw has the same answers as all others.
   const isThrownInto = (box: Box) =>
+    (!!at && overlaps(at, box)) ||
     shots.some((one) => one.isFriendly && overlaps(boxOf(one), box))
   if (attack === "shuts" && mood === "windup") {
     const under = tall.which === LIP ? UNDER.lip : UNDER.drawer
@@ -116,7 +122,7 @@ const isAnswered = (foe: Foe, { hero, shots }: Run, kind: BlowKind) => {
   }
   if (attack !== "grabs" || mood !== "strike" || !tall.sleeve) return false
   const cuff = cuffBox(tall.sleeve)
-  if (kind === "shot") return isThrownInto(cuff)
+  if (kind === "shot" || at) return isThrownInto(cuff)
   // Only who strikes at the cuff has answered it, and not who was at a lock just then.
   const ahead = {
     left: hero.facing > 0 ? left : left - CUFF_REACH,
@@ -317,8 +323,8 @@ export const tallboyar: FoeKind = {
         mood === "windup" &&
         (kind === "plunge" || kind === "shot")) ||
       (attack === "grabs" && mood === "strike"),
-    answer(foe, run, kind) {
-      if (!isAnswered(foe, run, kind)) return
+    answer(foe, run, kind, at) {
+      if (!isAnswered(foe, run, kind, at)) return
       const tall = tallOf(foe)
       const { which, stuck } = tall
       // His lip he keeps, whatever it costs him.

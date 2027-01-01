@@ -6,12 +6,11 @@ import type { Volume } from "@/src/session/volume"
 import { createListener, type Cue, mergeCues } from "./cues"
 import { createConductor } from "./music/conductor"
 import { type Score, scoreOf } from "./music/score"
-import { rankOf } from "./first"
-import { createOutput, makeWay, type Output, synthAt, turnTo } from "./output"
+import { createDesk } from "./desk"
+import { createOutput, type Output, synthAt, turnTo } from "./output"
 import { createMenuListener } from "./menuCues"
 import { playCue } from "./play"
 import { createStrings } from "./strings"
-import { createVoices } from "./voices"
 
 type Sound = Readonly<{
   /** Called after each step of the game, with the buttons held in it. */
@@ -23,13 +22,6 @@ const PAUSED_MUSIC = 0.4
 export const DIPPED_MUSIC = 0.3
 export const DIP_SECONDS = 0.35
 
-/** These are loud, and many can come at once. Warnings are never turned down. */
-export const BLOWS: ReadonlySet<Cue["type"]> = new Set([
-  "foeHit",
-  "foeFell",
-  "clang",
-])
-
 /** How often the music goes on. Not by frames: those may be slow or late. */
 const MUSIC_TURN_MS = 50
 /** What was missed for no longer than this is still heard, a little late. */
@@ -37,7 +29,7 @@ const WAKING_STEPS = 20
 
 /** For so many seconds the music makes way for a warning, a strike, and a hit. */
 const WAYS: Partial<Record<Cue["type"], number>> = {
-  foeWindup: 0.6,
+  foeWindup: 0.9,
   foeStrike: 0.2,
   foeHit: 0.12,
 }
@@ -90,9 +82,9 @@ export const createSound = (
 ): Sound => {
   const listen = createListener(game)
   const listenToMenu = createMenuListener(menu, bindings)
-  const voices = createVoices()
   let context: AudioContext | null = null
   let output: Output | null = null
+  let desk: ReturnType<typeof createDesk> | null = null
   let band: ReturnType<typeof createBand> | null = null
   let held = NO_BUTTONS
   /** What was to be heard while it slept, and how many steps ago that was. */
@@ -113,6 +105,7 @@ export const createSound = (
     if (!context) {
       context = new AudioContext({ latencyHint: "interactive" })
       output = createOutput(context)
+      desk = createDesk(context, output)
       band = createBand(context, output)
       turn()
     }
@@ -148,19 +141,9 @@ export const createSound = (
       missed = []
       const ofMenu = listenToMenu(volume.sinceChange === 0)
       if (ofMenu) playCue(synthAt(context, output, 0), ofMenu)
-      const merged = mergeCues(cues)
-      for (const cue of merged) {
-        const alike = merged.filter(({ type }) => type === cue.type)
-        const crowd = BLOWS.has(cue.type) ? alike.length : 1
-        if (cue.type === "hush") {
-          voices.hush(cue.voices, context.currentTime)
-          continue
-        }
-        const rank = rankOf(cue)
-        const synth = synthAt(context, output, cue.side, { crowd, rank })
-        playCue("voices" in cue ? voices.of(cue.voices, synth) : synth, cue)
+      for (const cue of mergeCues(cues)) {
+        desk?.play(cue)
         band?.hear(cue)
-        if (cue.type === "heroHurt") makeWay(output, context.currentTime)
       }
       band?.step(now.screen)
     },

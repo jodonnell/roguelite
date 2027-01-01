@@ -68,12 +68,6 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
       boom(synth, 62, 0.4)
     },
   },
-  sourdoughSpine: {
-    rises(synth) {
-      const swell = { attack: 0.07, length: 0.26, loud: 0.34 }
-      tone(synth, { type: "triangle", from: 130, to: 262, ...swell })
-    },
-  },
   fallingPiano: {
     // All of its strings at once, and none of them in tune.
     lands(synth) {

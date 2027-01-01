@@ -7,6 +7,7 @@ import { soundsOfRooms } from "./events/rooms"
 import { soundsOfThings } from "./events/things"
 import { LOUD_VARIES, type Sounds } from "./events/sounds"
 import { FIGHTS } from "./fights"
+import { levelOf } from "./levels"
 import { QUIRK_SOUNDS } from "./quirks"
 import { softer, type Synth, vary } from "./synth"
 
@@ -68,9 +69,7 @@ export const playCue = (synth: Synth, cue: Cue) => {
   const play = SOUNDS[cue.type] as
     ((synth: Synth, cue: Cue) => void) | undefined
   const often = OFTEN[cue.type]
+  const loud = often ? vary(often, LOUD_VARIES) : levelOf(cue)
   const tune = VARIED.has(cue.type) ? vary(1, PITCH_VARIES) : 1
-  play?.(
-    { ...(often ? softer(synth, vary(often, LOUD_VARIES)) : synth), tune },
-    cue,
-  )
+  play?.({ ...(loud === 1 ? synth : softer(synth, loud)), tune }, cue)
 }
