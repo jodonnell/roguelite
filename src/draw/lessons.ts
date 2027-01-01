@@ -30,12 +30,15 @@ export const createLessonsView = (device: () => Device) => {
   let seen: Readonly<{ run: Run; at: number }> | null = null
   let shown: Shown[] = []
   let done = new Set<string>()
+  /** The keys of each move that was done in this run, in whichever room. */
+  let moves = new Set<string>()
 
   const lessonsIn = (run: Run): Shown[] => {
     const { template } = run.castle.rooms[run.at]
     return lessons.flatMap((lesson, i) => {
-      const { room, isDone, comes } = lesson
+      const { room, isDone, comes, isAgain, keys } = lesson
       if ((run.gone > 0 && !comes) || room !== template) return []
+      if (isAgain && moves.has(keys.join())) return []
       const name = `lesson ${i}`
       const hung = { ...lesson, wide: NARROW } as const
       const window = createWindow(hung, createGhost(lesson), done.has(name))
@@ -51,7 +54,10 @@ export const createLessonsView = (device: () => Device) => {
     })
 
   const enter = (run: Run) => {
-    if (seen?.run !== run) done = new Set()
+    if (seen?.run !== run) {
+      done = new Set()
+      moves = new Set()
+    }
     seen = { run, at: run.at }
     for (const { window } of shown) window.view.destroy({ children: true })
     const taught = lessonsIn(run)
@@ -69,6 +75,9 @@ export const createLessonsView = (device: () => Device) => {
     view,
     step(run: Run) {
       if (seen?.run !== run || seen.at !== run.at) enter(run)
+      for (const { isAgain, isDone, keys } of run.gone > 0 ? [] : lessons) {
+        if (isAgain && isDone(run)) moves.add(keys.join())
+      }
       if (run.freeze > 0) return
       for (const { name, isDone, comes, window } of shown) {
         if (comes && !comes(run)) continue

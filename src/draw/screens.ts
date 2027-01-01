@@ -26,6 +26,8 @@ import { createWardrobePage } from "./pages/wardrobe"
 
 type Screens = Readonly<{
   view: Container
+  /** Has those pages painted that aren't needed before the first room. */
+  paintOthers: () => void
   /** Whether nothing is seen of what is behind the pages. */
   isCovering: () => boolean
   /** Whether the title is painted, or no longer shown. */
@@ -36,11 +38,17 @@ type Screens = Readonly<{
   draw: (game: Game, seconds: number, stays: boolean) => void
 }>
 
-/** In which order pages are painted. Only the first of a family sees the opening. */
-const plateNames = (hasFamily: boolean): readonly PlateName[] =>
-  (Object.keys(plates) as PlateName[]).filter(
-    (name) => !hasFamily || name !== "opening",
-  )
+/**
+ * In which order pages are painted. Only the first of a family sees the opening, and is in
+ * the castle right after it: all other pages would only keep it waiting for its first room.
+ */
+const platesFor = (hasFamily: boolean) => {
+  const { title: _title, opening: _opening, ...others } = plates
+  const later = Object.keys(others) as PlateName[]
+  return hasFamily
+    ? { first: ["title", ...later] as const, later: [] }
+    : { first: ["title", "opening"] as const, later }
+}
 
 /** Stands for a page that won't be seen, as its glass would take 55 MB. */
 const createNoPage = (): Page => ({
@@ -180,7 +188,7 @@ export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
     page.view.visible = false
     view.addChild(page.view)
   }
-  paintPlates(plateNames(hasFamily), (name, painted) => {
+  const painting = paintPlates(platesFor(hasFamily), (name, painted) => {
     pages[name].setPlate(painted)
     if (name !== "title") return
     isTitlePainted = true
@@ -189,6 +197,7 @@ export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
 
   return {
     view,
+    paintOthers: painting.goOn,
     isCovering: () => isCovering,
     isPainted: ({ name }) => name !== "title" || isTitlePainted,
     isOpen: ({ name }) => name === "run" || shown.get(pages[name]) === 1,

@@ -9,17 +9,22 @@ import { pressUntil } from "./press"
 declare const game: Game
 
 /** As in `src/draw/view.ts`: then a run begins without its glass. */
-const LONGEST_WAIT_MS = 6000
+const LONGEST_WAIT_MS = 2500
 
 /** So many colors make up a wall of glass. Without it, it has one or two. */
 const LEAST_COLORS = 20
 
-const startRun = async (page: Page) => {
+const openTitle = async (page: Page) => {
   const errors = errorsOf(page)
   await paintPages(page, [])
   await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
+  return errors
+}
+
+const startRun = async (page: Page) => {
+  const errors = await openTitle(page)
   await pressUntil(page, "run")
   return errors
 }
@@ -62,18 +67,31 @@ const colorsOfWall = async (page: Page) => {
 }
 
 test("a run waits until its first room is painted", async ({ page }) => {
-  await startRun(page)
-  const began = await page.waitForFunction(() => {
-    if (game.screen.name !== "run") return null
-    performance.mark("run shown")
-    if (game.screen.run.step === 0) return null
-    const isPainted = performance.getEntriesByName("room painted").length > 0
-    const [shown] = performance.getEntriesByName("run shown")
-    return { isPainted, waited: performance.now() - shown.startTime }
+  await openTitle(page)
+  // It watches from before the run, as the test itself hears of it only later.
+  const began = await page.evaluateHandle(() => {
+    const seen: { isPainted?: boolean; waited?: number } = {}
+    let shownAt: number | null = null
+    const look = () => {
+      if (game.screen.name === "run") {
+        shownAt ??= performance.now()
+        if (game.screen.run.step > 0) {
+          const painted = performance.getEntriesByName("room painted")
+          seen.isPainted = painted.length > 0
+          seen.waited = performance.now() - shownAt
+          return
+        }
+      }
+      requestAnimationFrame(look)
+    }
+    look()
+    return seen
   })
-  const { isPainted, waited } = (await began.jsonValue())!
+  await pressUntil(page, "run")
+  await page.waitForFunction((seen) => seen.waited !== undefined, began)
+  const { isPainted, waited } = await began.jsonValue()
   // A computer that is busy with much else may take longer than anybody waits.
-  expect(isPainted || waited > LONGEST_WAIT_MS * 0.8).toBe(true)
+  expect(isPainted || waited! > LONGEST_WAIT_MS * 0.8).toBe(true)
 })
 
 test("the room turns into glass once a worker has painted it", async ({
