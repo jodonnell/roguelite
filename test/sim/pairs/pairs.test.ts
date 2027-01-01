@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import type { Foe } from "@/src/sim/foes/foe"
 import type { FoeName } from "@/src/sim/foes"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
@@ -375,6 +376,45 @@ describe("Shown Out", () => {
     }
     expect(burnt.size).toBeGreaterThan(0)
     for (const x of burnt) expect(warned).toContain(x)
+  })
+
+  it("leaves room between the last of the wax and where she came from", () => {
+    for (const away of [2, 2.5, 3, 3.5, 4, 5, 6]) {
+      const run = runIn(HALL)
+      const { hero } = run
+      hero.safeSteps = 1e6
+      const [lead, mate] = [
+        createFoe("puddlewick", 1, hero.x + away * CELL, hero.y),
+        createFoe("overdue", 2, hero.x + 7 * CELL, hero.y - 3 * CELL),
+      ]
+      foesOf(run).push(lead, mate)
+      for (const foe of [lead, mate]) {
+        Object.assign(foe, { moodSteps: 25, facing: -1, isGrounded: true })
+      }
+      play(run, {}, 1)
+      if (!lead.bond) continue
+      playUntil(run, () => lead.mood === "strike")
+      const wax = willBurn(lead, run.rooms[run.at].grid).map(({ x }) => x)
+      const free = Math.min(...wax) - mate.x
+      expect(free, `${away} cells away`).toBeGreaterThan(2.5 * CELL)
+    }
+  })
+
+  it("warns for longer than the candle does alone", () => {
+    const alone = runIn(HALL)
+    const candle = createFoe("puddlewick", 1, alone.hero.x + 240, alone.hero.y)
+    foesOf(alone).push(candle)
+    const count = (run: Run, foe: Foe) => {
+      let steps = 0
+      playUntil(run, () => {
+        if (foe.mood === "windup") steps += 1
+        return foe.mood === "strike"
+      })
+      return steps
+    }
+    expect(untilStrike("shownOut").warned).toBeGreaterThan(
+      1.4 * count(alone, candle),
+    )
   })
 
   it("is down on the floor with her before she sweeps", () => {

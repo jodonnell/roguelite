@@ -7,15 +7,15 @@ import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { bothTo, daze, drawBack, isOpen, type Pair, swoopThere } from "./pair"
 
-/** So near is a hero to whom the wax gets, and no nearer than this. */
-const LEAST = 2 * CELL
+/** So near is a hero to whom the wax gets. If it were nearer, wax would burn where she comes from. */
+const LEAST = 3.6 * CELL
 const MOST = 6.5 * CELL
 const WITHIN = 14 * CELL
 /** She waits so far behind the hero. */
 const ASIDE = 5.5 * CELL
 const THERE_SPEED = 12
 const THERE_STEPS = 80
-const WINDUP_STEPS = 46
+const WINDUP_STEPS = 64
 const SWEEP_STEPS = 60
 const SINGED = 10
 const DAZED_STEPS = 100
