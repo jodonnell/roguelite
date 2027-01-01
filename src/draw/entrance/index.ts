@@ -5,7 +5,9 @@ import type { Run } from "@/src/sim/state"
 import { clamp01, mix, smooth } from "../between"
 import { createHalo } from "../glass/halo"
 import { createPart, preloadGlass } from "../glass/part"
+import { starOf } from "../glass/shapes"
 import { KEEPSAKES } from "../hunter/keepsakes"
+import { INK } from "../look"
 import { SMALLER, STACK } from "../lucky/hats"
 import { atHomeOf } from "./family"
 import { coins, jar, leaf, lordPanes } from "./glass"
@@ -21,9 +23,11 @@ const STAYS = 10
 const SHUTS = 34
 /** What is seen of a leaf's width while it is open. */
 const EDGE_ON = 0.16
-/** The hat of whoever goes in now still swings for a while. */
+/** The hats that the last one has brought home still swing for a while. */
 const SWINGS = 130
 const HAT = 0.68
+/** What is still out there has left a shadow on the wall. */
+const SHADOW = { color: "#8a7cc4", alpha: 0.34 }
 /** From its hook to the middle of its brim. */
 const BRIM = { x: 7, y: 42 }
 /** So many hang on one hook at most. Of a larger family the last ones are there. */
@@ -42,6 +46,17 @@ const hookOf = (i: number) => {
     y: rail + BRIM.y - deep * STACK * HAT * 0.8,
     size: HAT * SMALLER ** deep,
   }
+}
+
+/** A ribbon with a gold star at the brim: whoever wore it was not forgotten. */
+const drawHonor = () => {
+  const honor = new Graphics({ x: 34, y: 2 })
+  honor.poly([-11, 8, -15, 44, -4, 34, 0, 44, 4, 34, 15, 44, 11, 8])
+  honor.fill("#d8405a").stroke({ color: INK, width: 5, join: "round" })
+  honor.poly([...starOf(0, 0, 25, 12, 5)])
+  honor.fill("#ffd45a").stroke({ color: INK, width: 6, join: "round" })
+  honor.circle(0, 0, 5).fill("#fff3b0")
+  return honor
 }
 
 const drawLight = () => {
@@ -94,20 +109,26 @@ export const createEntranceView = () => {
     children: [...leaves.map((one) => one.view), fanlight, money, hats, light],
   })
   let shown: Run | null = null
-  let last: Container | null = null
+  let fresh: Container[] = []
 
-  const hang = (legacy: Legacy, run: Run) => {
-    const home = atHomeOf(legacy, run)
+  const hang = (legacy: Legacy) => {
+    const home = atHomeOf(legacy)
     for (const old of hats.removeChildren()) old.destroy({ children: true })
-    last = null
-    const seen = home.hats.slice(-ALL_HOOKS * DEEP)
-    for (const [i, hero] of seen.entries()) {
+    fresh = []
+    const seen = home.hooks.slice(-ALL_HOOKS * DEEP)
+    for (const [i, { hero, isBack, isNew }] of seen.entries()) {
       const { x, y, size } = hookOf(i)
-      const hat = createPart(KEEPSAKES[hero]).view
+      const glass = createPart(KEEPSAKES[hero]).view
+      const hat = new Container({ children: [glass] })
+      if (isBack) hat.addChild(drawHonor())
+      else {
+        glass.tint = SHADOW.color
+        glass.alpha = SHADOW.alpha
+      }
       hat.position.set(x, y)
       hat.scale.set(size)
       hats.addChild(hat)
-      last = hat
+      if (isNew) fresh.push(hat)
     }
     panes.forEach((pane, i) => (pane.visible = home.lords[i]))
     for (const old of heap.removeChildren()) old.destroy({ children: true })
@@ -123,17 +144,16 @@ export const createEntranceView = () => {
       if (!view.visible) return
       if (shown !== run) {
         shown = run
-        hang(legacy, run)
+        hang(legacy)
       }
       const at = run.step + alpha
       const isShut = smooth(clamp01((at - STAYS) / (SHUTS - STAYS)))
       for (const { view: one, way } of leaves)
         one.scale.x = way * mix(EDGE_ON, 1, isShut)
       light.alpha = mix(1, 0.22, isShut)
-      if (last) {
-        const left = clamp01(1 - at / SWINGS)
-        last.rotation = Math.sin(at / 7) * 0.32 * left ** 1.5
-      }
+      const left = clamp01(1 - at / SWINGS)
+      for (const hat of fresh)
+        hat.rotation = Math.sin(at / 7) * 0.32 * left ** 1.5
     },
   }
 }

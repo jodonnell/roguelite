@@ -102,6 +102,8 @@ import { NO_SECRETS } from "./secrets/secret"
 import { stepSecrets } from "./secrets/stepSecrets"
 import { placeKin, stepKin } from "./kin"
 import type { KinPlan } from "./kin/kin"
+import { luckBeside, placeVow, stepVow } from "./promises"
+import { hallOf } from "./promises/score"
 import type { Panes } from "./secrets/window"
 import { planOf } from "./rooms/plans"
 import { isHighUp, type RoomTemplate, trapsOf } from "./rooms/template"
@@ -255,7 +257,7 @@ export const startRun = ({
     : buildCastle(keeper, almanac, {
         hasLodger,
         part,
-        lord: lord ?? lordFor(random, part, beaten),
+        lord: lord ?? hallOf(heir.vow, part) ?? lordFor(random, part, beaten),
         // Further in, the entrance of the part is the place for that.
         isTrial: isNew && part === 0,
         hasTraps: holds.includes("traps"),
@@ -331,7 +333,10 @@ export const startRun = ({
   // a new hero begins before its first mirror there.
   const isByMark = part === 0 || isNew
   const place = (!isByMark && placeAcross(first, door)) || start
-  if (left && !before) leaveBehind(court, first, place, door, left)
+  // Where the hat of the last one lies, there is all else that it has left.
+  const isWithHat = heir.vow?.kind === "hat" && heir.vow.isLast
+  if (left && !before && !isWithHat)
+    leaveBehind(court, first, place, door, left)
   const wild = before?.wild ?? (tried && createWild(tried))
   const run: Run = {
     random: keeper.random,
@@ -387,6 +392,7 @@ export const startRun = ({
     hunter: null,
     hoard: hoard ?? before?.hoard ?? NO_HOARD,
     lucky: null,
+    vow: null,
     folk: createCompany(castle.start, known),
     gear: createGear(random, {
       ...gear,
@@ -430,7 +436,12 @@ export const startRun = ({
     releaseHunter(run, before?.hunter)
   placeBell(run)
   // Nor does anything depend on this one.
-  placeLucky(run, before ? luckOf(before) : luck, before?.lucky)
+  placeVow(run, luck, before?.vow)
+  placeLucky(
+    run,
+    before ? luckOf(before) : luckBeside(heir.vow, luck),
+    before?.lucky,
+  )
   beginTricks(run)
   beginWild(run)
   placeKin(run, kin, before?.kin)
@@ -540,6 +551,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepLordDoors(run)
   stepHunter(run)
   stepLucky(run)
+  stepVow(run)
   stepWild(run)
   stepKin(run)
   stepWay(run)
