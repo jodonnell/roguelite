@@ -27,6 +27,23 @@ describe("what is written down", () => {
     expect(read).toEqual({ foes: [foe], grid: [row, row], caught: foe })
   })
 
+  it.each([
+    [["solid", "solid", "empty", "solid"]],
+    [["", "", "a"]],
+    [[""]],
+    [[]],
+    [["a,b", "a,b"]],
+    [["a*2", "a*2"]],
+    [["a", 1, "a", null, undefined]],
+  ])("has the words of a row as they were: %j", (row) => {
+    expect(again({ row, same: row })).toStrictEqual({ row, same: row })
+  })
+
+  it("takes little room for a row of the same words", () => {
+    const row = Array.from({ length: 1000 }, () => "solid")
+    expect(writeDown(row).length).toBeLessThan(40)
+  })
+
   it("may hold itself", () => {
     const room: { name: string; self?: object } = { name: "hall" }
     room.self = room

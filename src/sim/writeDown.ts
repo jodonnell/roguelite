@@ -6,6 +6,26 @@
 
 /** Stands for what JSON has no word for, or for the thing with this number. */
 type Sign = Readonly<{ $: number | string }>
+/** Stands for a list of words, as a room is made of thousands of them: "solid*12,empty". */
+type Words = Readonly<{ $words: string }>
+
+/** Nothing else is written so short, or so fast. Other lists are written as they are. */
+const wordsOf = (list: readonly unknown[]): Words | null => {
+  const runs: string[] = []
+  for (let from = 0, to = 0; from < list.length; from = to) {
+    const word = list[from]
+    if (typeof word !== "string" || /[,*]/.test(word)) return null
+    while (to < list.length && list[to] === word) to += 1
+    runs.push(to - from > 1 ? `${word}*${to - from}` : word)
+  }
+  return runs.length > 0 ? { $words: runs.join() } : null
+}
+
+const listOf = ({ $words }: Words): string[] =>
+  $words.split(",").flatMap((run) => {
+    const [word, count = 1] = run.split("*")
+    return Array.from({ length: Number(count) }, () => word)
+  })
 
 const NUMBERS: Readonly<Record<string, number | undefined>> = {
   undefined,
@@ -45,7 +65,7 @@ export const writeDown = (value: unknown): string => {
         if (number !== undefined) return { $: number }
         if (!isPlain(one)) break
         numbers.set(one, numbers.size)
-        return one
+        return (Array.isArray(one) && wordsOf(one)) || one
       }
     }
     throw new Error(`What is in "${key}" can't be written down`)
@@ -64,6 +84,11 @@ export const readBack = (text: string): unknown => {
     if ("$" in value) {
       const { $: sign } = value
       return typeof sign === "number" ? things[sign] : NUMBERS[String(sign)]
+    }
+    if ("$words" in value) {
+      const list = listOf(value as Words)
+      things.push(list)
+      return list
     }
     things.push(value)
     for (const key of Object.keys(value)) {
