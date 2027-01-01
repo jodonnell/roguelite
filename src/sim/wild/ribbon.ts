@@ -33,7 +33,7 @@ const MOST_PULL = 5
 const STUCK = 40
 const LONGEST = 900
 /** The blow that made it kneel doesn't fell it as well. */
-const KNEEL_SAFE = 34
+const KNEEL_SAFE = 45
 /** From so near it can be tied. */
 const TAKE_WITHIN = 210
 /** In how many steps it flies how fast, by a dash and by a blow. */
@@ -110,7 +110,10 @@ const fling = (wild: Wild, foe: Foe, steps: number, vx: number, vy: number) => {
   wild.struck = []
 }
 
-/** A blow meets the one on the ribbon. It isn't hurt, but it flies. */
+/**
+ * A blow meets one that is tied, or kneels. On the ribbon it isn't hurt, but flies. Only a
+ * blow that the hero means fells one that kneels. Tells whether that was all.
+ */
 export const batTied = (
   run: Run,
   foe: Foe,
@@ -118,8 +121,9 @@ export const batTied = (
   kind: BlowKind,
 ): boolean => {
   const wild = isRibbon(run)
-  if (!wild || wild.tied !== foe) return false
+  if (!wild) return false
   const isBlow = kind === "swing" || kind === "plunge" || kind === "throw"
+  if (wild.kneeling === foe) return !isBlow
   if (!isBlow || isBusy(foe) || isWon(run.rooms[run.at])) return true
   fling(wild, foe, BATTED_STEPS, direction * BATTED_SPEED, -BATTED_UP)
   run.freeze = Math.max(run.freeze, 4)

@@ -26,7 +26,7 @@ const inHall = () => {
 }
 const foesIn = (run: Run) => run.rooms[run.at].foes
 const fellAll = (run: Run) => {
-  for (const foe of foesIn(run)) hurtFoe(run, foe, 999, 1)
+  for (const foe of foesIn(run)) hurtFoe(run, foe, 999, 1, { kind: "swing" })
 }
 const putFoe = (run: Run, away: number, health = 999) => {
   const { x, y } = run.hero
@@ -71,6 +71,14 @@ describe("the ribbon", () => {
     fellAll(run)
     expect(foesIn(run)).toHaveLength(0)
     expect(run.events.some(({ type }) => type === "foeFell")).toBe(true)
+  })
+
+  it("spares the one that kneels from all that the hero doesn't mean", () => {
+    const run = inHall()
+    fellAll(run)
+    play(run, {}, 60)
+    hurtFoe(run, foesIn(run)[0], 999, 1, { kind: "find" })
+    expect(foesIn(run)).toHaveLength(1)
   })
 
   it("takes it along into the next room, which it doesn't hold", () => {
