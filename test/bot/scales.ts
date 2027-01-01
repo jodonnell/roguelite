@@ -4,6 +4,7 @@ import {
   himIn,
   isIn,
   isOver,
+  HOLD_STEPS,
   panX,
   panY,
   PAN_HALF,
@@ -28,7 +29,7 @@ const STRONG = 230
 /** Whatever is higher than this isn't the floor. */
 const LOW = 14 * CELL
 /** So many steps after it, he has to come down. */
-const MEETS_WITHIN = 9
+const MEETS_WITHIN = HOLD_STEPS - 1
 
 const isOpen = ({ attack, mood }: Foe) =>
   attack === "over" || attack === "thrown" || mood === "idle"

@@ -161,6 +161,6 @@ export const tell = (
   find: FindName,
   { x, y }: Place,
   reach = 60,
-  /** The health that it gives. */
+  /** The health that it gives, or takes if it is less than nothing. */
   value = 0,
 ) => run.events.push({ type: "find", find, x, y, reach, value })

@@ -176,6 +176,19 @@ const ANTICS: Sounds = {
     noise(synth, { from: 2600, to: 600, length: 0.2, loud: 0.36 })
     ANTICS.caught(synth)
   },
+  /** He goes over: stone grinds, and holds its breath on the edge. */
+  leans(synth) {
+    noise(synth, { from: 420, to: 150, attack: 0.1, length: 0.4, loud: 0.42 })
+    tone(synth, { from: 165, to: 82, length: 0.5, loud: 0.46 })
+    bar(synth, { pitch: 330, after: 0.1, length: 0.6, loud: 0.34 })
+  },
+  /** All his sheets go up into the air. */
+  "loses his page"(synth) {
+    for (const [i, after] of [0, 0.07, 0.15, 0.25, 0.38].entries()) {
+      const sheet = { after, attack: 0.03, length: 0.1, loud: 0.28 - i * 0.03 }
+      noise(synth, { from: 1500 + i * 260, to: 3200, q: 1, ...sheet })
+    }
+  },
   /** By his own word: the desk bell falls off the desk. */
   "own word"(synth) {
     ANTICS["mid word"](synth)

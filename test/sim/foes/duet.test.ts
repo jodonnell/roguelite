@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { huffkin } from "@/src/sim/foes/huffkin"
 import { treble } from "@/src/sim/foes/treble"
 import { CELL } from "@/src/sim/grid"
@@ -158,6 +158,32 @@ describe("the pair", () => {
     expect(isTold("windup")).toBe(true)
     expect(isTold("rest")).toBe(false)
   })
+
+  /** How long this one rests from its attack, if it is struck so often meanwhile. */
+  const restsFor = (kind: "huffkin" | "treble", blows: number) => {
+    const run = inFight()
+    const foe = begin(run, kind, kind === "huffkin" ? "puffs" : "scale")
+    setMood(foe, "rest")
+    let steps = 0
+    watch(run, 600, () => {
+      if (foe.mood !== "rest") return
+      steps += 1
+      if (steps % 16 === 0 && steps / 16 <= blows) {
+        hurtFoe(run, foe, 1, 1, { kind: "swing" })
+      }
+    })
+    return steps
+  }
+
+  it.each(["huffkin", "treble"] as const)(
+    "can't catch its breath while it is struck: %s",
+    (kind) => {
+      const alone = restsFor(kind, 0)
+      expect(restsFor(kind, 4)).toBeGreaterThan(1.3 * alone)
+      // But nobody keeps it down for good.
+      expect(restsFor(kind, 99)).toBeLessThan(3.5 * alone)
+    },
+  )
 
   it("covers the one that is out of breath with an attack of its own", () => {
     const run = inFight()

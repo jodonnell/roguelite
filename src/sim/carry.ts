@@ -78,6 +78,8 @@ export const carryOver = (before: Run, run: Run) => {
   })
   Object.assign(run, { stats, levels, weapon, spell, pocket })
   Object.assign(run, { gold, help, panes, recipe, grudges, step })
+  // Whoever has grown on the way stays as large.
+  run.tricks.youngest = before.tricks.youngest
   run.began = step
   run.seenBefore =
     before.seenBefore + before.rooms.filter(({ isVisited }) => isVisited).length

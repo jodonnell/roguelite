@@ -1,11 +1,19 @@
 import { pick } from "@/src/sim/random"
 import { spillCake } from "@/src/sim/loot"
-import { foldOf, turnPage } from "@/src/sim/record"
+import { ECHO_STEPS, foldOf, turnPage } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { type Foe, FOE_GRAVITY, type FoeKind, setMood, turnToHero } from "./foe"
 import { ATTACKS, isDangerous, partsOf } from "./stenotaphAttacks"
 import { ownWay, remember } from "./stenotaphIdeas"
-import { antic, clerkOf, floorUnder, setClerk } from "./stenotaphMind"
+import {
+  antic,
+  caughtFor,
+  clerkOf,
+  floorUnder,
+  isCaught,
+  isLeaning,
+  setClerk,
+} from "./stenotaphMind"
 
 /** How he is after each time that he has cracked. */
 type Phase = Readonly<{
@@ -32,10 +40,10 @@ const SKIPS_AFTER = 330
 export const CRACK_STEPS = 84
 /** A page that is turned sooner than this is worth a cake. */
 export const BRISK_STEPS = 1300
-/** What gets through as he rocks. Even then he is stone. */
+/** What gets through as he rocks. Even then he is stone. As he leans, all of it does. */
 const ROCKING_YIELDS = 0.5
-/** After he has rocked, a word hurts him, but he stands fast for so long. */
-const WARY_STEPS = 140
+/** After that he stands fast until he hears what was struck as he stood up. */
+const WARY_STEPS = ECHO_STEPS - 1
 
 const PHASES: readonly Phase[] = [
   {
@@ -153,7 +161,7 @@ const act = (foe: Foe, run: Run) => {
     wake(foe, run)
     return
   }
-  const { deaf, wary, rocks, paged } = clerkOf(foe)
+  const { deaf, wary, paged } = clerkOf(foe)
   setClerk(foe, {
     deaf: Math.max(0, deaf - 1),
     wary: Math.max(0, wary - 1),
@@ -185,10 +193,10 @@ const act = (foe: Foe, run: Run) => {
       if (attack.strike(foe, run) && foe.mood === "strike") setMood(foe, "rest")
       break
     case "rest": {
-      const isRocking = foe.attack === "caught"
+      const isRocking = isCaught(foe)
       // Something may have stopped him between two attacks.
       const rests = foe.attack in ATTACKS ? attack.restSteps * phase.pace : 0
-      const steps = isRocking ? rocks : rests
+      const steps = isRocking ? caughtFor(foe) : rests
       if (foe.moodSteps < steps) break
       if (isRocking) {
         antic(foe, run, "stands")
@@ -224,7 +232,8 @@ export const stenotaph: FoeKind = {
   isStone: true,
   yields(foe) {
     if (clerkOf(foe).isTold) return 1
-    return foe.attack === "caught" ? ROCKING_YIELDS : PHASES[foe.cracks].yields
+    if (isLeaning(foe)) return 1
+    return isCaught(foe) ? ROCKING_YIELDS : PHASES[foe.cracks].yields
   },
   act,
 }

@@ -197,7 +197,12 @@ const act = (foe: Foe, run: Run) => {
       const steps = foe.attack === "over" ? OVER_STEPS : restOf(foe.attack)
       if (foe.moodSteps < steps * (foe.attack === "over" ? 1 : phase.pace))
         break
-      if (foe.attack === "over") antic(foe, run, "rises")
+      if (foe.attack === "over") {
+        // Who is still there had better go now.
+        antic(foe, run, "rises")
+        begin(foe, run, "heave")
+        break
+      }
       foe.attack = "ready"
       setMood(foe, "idle")
       break

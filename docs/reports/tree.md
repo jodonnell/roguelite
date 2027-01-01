@@ -29,42 +29,50 @@ The hatching as a clip: `docs/shots/tree/hatching.mp4`. The families in the pict
 
 The three questions, asked of each that stayed. "10 s": whether it is noticed within ten seconds of the next room.
 
-| Upgrade, levels                            | Three runs for it?           | Noticed within 10 s?                 | In one breath                                  |
-| ------------------------------------------ | ---------------------------- | ------------------------------------ | ---------------------------------------------- |
-| River Whetstone, 5                         | no, it is bought at once     | yes: one blow less per enemy after 3 | You hit harder.                                |
-| Thick Porridge, 5                          | no, bought at once           | yes: a longer bar                    | You have more health.                          |
-| The Quilted Vest, 5                        | no, bought at once           | at the first hit                     | Hits hurt you less.                            |
-| The Lucky Penny, 5                         | no, but one likes each level | yes: gold ring, “double!”            | Some blows hit for double damage.              |
-| Honey Thimble, 3                           | half                         | with the first enemy that falls      | Enemies that fall heal you.                    |
-| A Warm Pie, 3                              | no, it is cheap              | at the first cake, not sooner        | Cakes heal you more.                           |
-| The Heavier Handle, 6                      | yes                          | yes: enemies fall in 2 blows         | You hit much harder.                           |
-| The Second Breakfast, 6                    | yes                          | yes                                  | You have much more health.                     |
-| The Iron Petticoat, 5                      | half                         | at the first hit                     | Hits hurt you much less.                       |
-| Deep Purse, 4                              | no: the only one for gold    | as coins come from farther           | You find more gold.                            |
-| Swallow Ribbon, 3                          | yes                          | with the first dash                  | Nothing hurts you while you dash.              |
-| Bramble Garters, 3                         | yes                          | with the first dash                  | Dash through enemies to hurt them.             |
-| **A Second Wind**, 2                       | yes                          | with the first two dashes            | Dash twice in a row.                           |
-| Cloud Boots, 2                             | yes                          | with the first jump                  | Jump again in the air.                         |
-| Heavy Heels, 3                             | yes                          | with the first plunge                | Your plunge shakes the ground around you.      |
-| The Careless Match, 3                      | yes                          | with the first plunge                | Your plunge sets the floor on fire.            |
-| **Somebody’s Piano**, 3                    | yes                          | one can’t miss it                    | Plunge, and a piano comes down too.            |
-| The Dog’s Ear, 3                           | for who likes spells         | once a spell is found                | Cast each found spell one more time.           |
-| Jar With a Loose Lid, 3                    | yes                          | with the first swing                 | Fireflies fly out as you swing.                |
-| **The Helping Hand**, 3                    | yes                          | with the first spell of the hero     | Your hero’s spell calls a giant’s hand.        |
-| Nimble Wrists, 3                           | yes                          | yes: each swing                      | Swing faster, and knock shots back.            |
-| **The Parting Word**, 3                    | yes                          | yes: each swing                      | Your swings fly on as blades of light.         |
-| **Moths in the Coat**, 3                   | yes                          | seen at once, felt at the first hit  | In each room, moths take hits for you.         |
-| **The Spare Egg**, 2                       | yes                          | no: only on falling, but then!       | Fall, and get up again once.                   |
-| **The Helm That Answers**, 3 (bellguard)   | yes                          | at the first hit                     | Hits on you hurt all enemies near.             |
-| **Second Helpings**, 3 (foxglove)          | yes                          | with the first light                 | Your lights fly on to more enemies.            |
-| **Somebody Else’s Pocket**, 3 (magpie)     | yes                          | with the first theft                 | Stabs from behind hit much harder.             |
-| **Sourdough Spine**, 3 (miller)            | yes                          | at the first hit in a swing          | No hit stops your swinging stone.              |
-| **The Sixth Bee**, 2 (beekeeper)           | yes                          | yes: it flies along                  | One more bee fights for you.                   |
-| **The Long Look**, 3 (grandmother)         | yes                          | with the first thrust                | Stand still, and your next thrust hits harder. |
-| **The Second Knock**, 3 (doorward)         | yes                          | with the first slam                  | Your door slams once more behind you.          |
-| **Thunder Under the Hooves**, 3 (warhorse) | yes                          | with the first gallop                | Your gallop leaves fire behind you.            |
-| **The Second Wave**, 3 (angler)            | yes                          | with the first dive                  | Leave the moat, and a wave follows.            |
-| Five heroes, 1 each                        | yes, the most of all         | a whole new way to play              | Play as the beekeeper.                         |
+| Upgrade, levels                            | Three runs for it?           | Noticed within 10 s?                 | In one breath                                    |
+| ------------------------------------------ | ---------------------------- | ------------------------------------ | ------------------------------------------------ |
+| River Whetstone, 5                         | no, it is bought at once     | yes: one blow less per enemy after 3 | You hit harder.                                  |
+| Thick Porridge, 5                          | no, bought at once           | yes: a longer bar                    | You have more health.                            |
+| The Quilted Vest, 5                        | no, bought at once           | at the first hit                     | Hits hurt you less.                              |
+| The Lucky Penny, 5                         | no, but one likes each level | yes: gold ring, “double!”            | Some blows hit for double damage.                |
+| Honey Thimble, 3                           | half                         | with the first enemy that falls      | Enemies that fall heal you.                      |
+| A Warm Pie, 3                              | no, it is cheap              | at the first cake, not sooner        | Cakes heal you more.                             |
+| The Heavier Handle, 6                      | yes                          | yes: enemies fall in 2 blows         | You hit much harder.                             |
+| The Second Breakfast, 6                    | yes                          | yes                                  | You have much more health.                       |
+| The Iron Petticoat, 5                      | half                         | at the first hit                     | Hits hurt you much less.                         |
+| Deep Purse, 4                              | no: the only one for gold    | as coins come from farther           | You find more gold.                              |
+| Swallow Ribbon, 3                          | yes                          | with the first dash                  | Nothing hurts you while you dash.                |
+| Bramble Garters, 3                         | yes                          | with the first dash                  | Dash through enemies to hurt them.               |
+| **A Second Wind**, 2                       | yes                          | with the first two dashes            | Dash twice in a row.                             |
+| Cloud Boots, 2                             | yes                          | with the first jump                  | Jump again in the air.                           |
+| Heavy Heels, 3                             | yes                          | with the first plunge                | Your plunge shakes the ground around you.        |
+| The Careless Match, 3                      | yes                          | with the first plunge                | Your plunge sets the floor on fire.              |
+| **Somebody’s Piano**, 3                    | yes                          | one can’t miss it                    | Plunge, and a piano comes down too.              |
+| The Dog’s Ear, 3                           | for who likes spells         | once a spell is found                | Cast each found spell one more time.             |
+| Jar With a Loose Lid, 3                    | yes                          | with the first swing                 | Fireflies fly out as you swing.                  |
+| **The Helping Hand**, 3                    | yes                          | with the first spell of the hero     | Your hero’s spell calls a giant’s hand.          |
+| Nimble Wrists, 3                           | yes                          | yes: each swing                      | Swing faster, and knock shots back.              |
+| **The Parting Word**, 3                    | yes                          | yes: each swing                      | Your swings fly on as blades of light.           |
+| **Moths in the Coat**, 3                   | yes                          | seen at once, felt at the first hit  | In each room, moths take hits for you.           |
+| **The Spare Egg**, 2                       | yes                          | no: only on falling, but then!       | Fall, and get up again once.                     |
+| **The Helm That Answers**, 3 (bellguard)   | yes                          | at the first hit                     | Hits on you hurt all enemies near.               |
+| **Second Helpings**, 3 (foxglove)          | yes                          | with the first light                 | Your lights fly on to more enemies.              |
+| **Somebody Else’s Pocket**, 3 (magpie)     | yes                          | with the first theft                 | Stabs from behind hit much harder.               |
+| **Sourdough Spine**, 3 (miller)            | yes                          | at the first hit in a swing          | No hit stops your swinging stone.                |
+| **The Sixth Bee**, 2 (beekeeper)           | yes                          | yes: it flies along                  | One more bee fights for you.                     |
+| **The Long Look**, 3 (grandmother)         | yes                          | with the first thrust                | Stand still, and your next thrust hits harder.   |
+| **The Second Knock**, 3 (doorward)         | yes                          | with the first slam                  | Your door slams once more behind you.            |
+| **Thunder Under the Hooves**, 3 (warhorse) | yes                          | with the first gallop                | Your gallop leaves fire behind you.              |
+| **The Second Wave**, 3 (angler)            | yes                          | with the first dive                  | Leave the moat, and a wave follows.              |
+| **The Youngest**, 1                        | yes                          | yes: it runs along                   | A chick fights for you, and keeps growing.       |
+| **A Pair of Wings**, 1                     | yes                          | with the first long jump             | Hold jump, and fly.                              |
+| **The Long Second**, 1                     | yes                          | with the first dash through a blow   | Dash through an attack, and enemies almost stop. |
+| **The Long Goodbye**, 1                    | yes                          | with the first that falls            | Beaten enemies fly on, and hit the others.       |
+| **The Firm Handshake**, 1                  | yes, for who likes to dare   | with the first swing in time         | Swing just as they strike: they reel back.       |
+| **The Packed Trunk**, 2                    | yes                          | in the first room                    | Begin each run with a find you choose.           |
+| Five heroes, 1 each                        | yes, the most of all         | a whole new way to play              | Play as the beekeeper.                           |
+
+The six from The Youngest to The Packed Trunk came later, behind the ends: see `feathers-far.md`.
 
 The three with no last level (One More Stroke, Button, Spoonful) come when the whole tail is lit. They would fail the first
 question, and are only there so that gold never becomes worthless.

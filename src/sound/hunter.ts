@@ -39,8 +39,8 @@ export const createNearing = () => {
 export const playNearing = (synth: Synth, near: number) => {
   const own = softer(synth, 0.25 + near * 0.75)
   wingbeat(own, 0.5)
-  wingbeat(own, 0.36, 0.24)
-  coin(own, 0.14, 0.5)
+  wingbeat(own, 0.36, 0.34)
+  coin(own, 0.05, 0.66)
 }
 
 const SOUNDS: Readonly<Record<What, (synth: Synth) => void>> = {

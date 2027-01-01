@@ -115,6 +115,80 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
       noise(synth, { from: vary(4300, 0.15), ...spark })
     },
   },
+  youngest: {
+    /** Lower with each size, and it is heard before each leap. */
+    crouches(synth, large) {
+      const from = 1500 / large
+      for (const after of [0, 0.1]) {
+        const peep = { after, attack: 0.01, length: 0.08, loud: 0.13 }
+        tone(synth, { type: "triangle", from, to: from * 1.35, ...peep })
+      }
+    },
+    pecks(synth, large) {
+      boom(synth, 190 / large, 0.2 + large * 0.07)
+      const tap = { length: 0.04, loud: 0.2, q: 2 }
+      noise(synth, { from: 2300 / large, ...tap })
+    },
+    grows(synth, large) {
+      for (const [i, note] of ["C5", "E5", "G5", "C6"].entries()) {
+        pluck(later(synth, i * 0.07), pitchOf(note) / Math.min(2, large), 0.17)
+      }
+    },
+  },
+  henWings: {
+    opens(synth) {
+      const rush = { attack: 0.03, length: 0.2, loud: 0.24, q: 0.9 }
+      noise(synth, { from: 420, to: 1500, ...rush })
+    },
+    beats(synth) {
+      const beat = { attack: 0.03, length: 0.13, loud: 0.17, q: 0.9 }
+      noise(synth, { from: vary(760, 0.1), to: 330, ...beat })
+    },
+    tires(synth) {
+      const sighs = { attack: 0.05, length: 0.34, loud: 0.12, q: 1.2 }
+      noise(synth, { from: 1400, to: 500, ...sighs })
+    },
+  },
+  longSecond: {
+    /** All sinks, and a clock ticks far too slowly. */
+    begins(synth) {
+      const sinks = { attack: 0.02, length: 0.7, loud: 0.26 }
+      tone(synth, { type: "triangle", from: 440, to: 82, ...sinks })
+      for (const after of [0.45, 1.05, 1.6]) {
+        const tick = { after, length: 0.03, loud: 0.16, q: 4 }
+        noise(synth, { from: 2600, ...tick })
+      }
+    },
+    ends(synth) {
+      const rises = { attack: 0.06, length: 0.26, loud: 0.18 }
+      tone(synth, { type: "triangle", from: 110, to: 440, ...rises })
+    },
+  },
+  longGoodbye: {
+    leaves(synth) {
+      const whistle = { attack: 0.03, length: 0.34, loud: 0.13 }
+      tone(synth, { from: 520, to: 1100, ...whistle })
+    },
+    knocks(synth) {
+      boom(synth, vary(120, 0.1), 0.36)
+      const wood = { length: 0.05, loud: 0.26, q: 2 }
+      noise(synth, { from: vary(980, 0.1), ...wood })
+      pluck(synth, vary(pitchOf("G4"), 0.03), 0.12)
+    },
+    bursts(synth) {
+      tinkle(synth, 4, 0.05)
+    },
+  },
+  firmHandshake: {
+    /** Metal that is met by metal, and is glad of it. */
+    shakes(synth) {
+      boom(synth, 92, 0.42)
+      for (const [i, note] of ["D5", "A5", "D6"].entries()) {
+        pluck(later(synth, i * 0.05), pitchOf(note), 0.19, 0.5)
+      }
+      noise(synth, { from: 3400, length: 0.06, loud: 0.2, q: 2 })
+    },
+  },
   secondWave: {
     rolls(synth) {
       const rolls = { attack: 0.14, length: 0.6, loud: 0.2, q: 0.6 }

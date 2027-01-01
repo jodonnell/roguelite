@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { hurtFoe, hurtHero } from "@/src/sim/hurt"
+import { hurtFoe, hurtHero, stingFoe } from "@/src/sim/hurt"
+import { createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
 
@@ -85,5 +86,44 @@ describe("a hero that is hit", () => {
     hurtFoe(run, boss, boss.health, 1)
     expect(run.ending).toBe("fallen")
     expect(run.rooms[run.at].foes).toContain(boss)
+  })
+})
+
+describe("a sting", () => {
+  /** What one takes from this foe if it does that. */
+  const stung = (
+    kind: Parameters<typeof createFoe>[0],
+    doing: Readonly<{ attack?: string; mood?: "idle" | "rest" }>,
+  ) => {
+    const run = runIn(WITH_BEETLE)
+    const foe = Object.assign(createFoe(kind, 99, 0, 0), doing, {
+      safeSteps: 0,
+    })
+    const { health } = foe
+    stingFoe(run, foe, 10)
+    return health - foe.health
+  }
+
+  it("does little to a lord whom blows hardly reach, and more once they do", () => {
+    const closed = [
+      stung("hundredwight", { mood: "idle", attack: "ready" }),
+      stung("huffkin", { mood: "idle", attack: "" }),
+      stung("stenotaph", { mood: "idle", attack: "ready" }),
+    ]
+    const open = [
+      stung("hundredwight", { mood: "rest", attack: "over" }),
+      stung("huffkin", { mood: "rest", attack: "gust" }),
+      stung("stenotaph", { mood: "rest", attack: "caught" }),
+    ]
+    closed.forEach((taken, i) => {
+      expect(taken).toBeGreaterThan(0)
+      expect(taken).toBeLessThan(open[i])
+    })
+  })
+
+  it("goes through the shell of any other foe", () => {
+    expect(stung("candleback", { mood: "idle" })).toBe(
+      stung("candleback", { mood: "rest" }),
+    )
   })
 })

@@ -93,6 +93,24 @@ describe("the conductor", () => {
     expect(playFor(10, castle).some(isWeight)).toBe(false)
   })
 
+  it("has the hunter creep in under the piece, which goes on as it was", () => {
+    const seconds = secondsOf("castle", 0) + secondsOf("castle", 1)
+    newBand().playFor(seconds, castle)
+    const undisturbed = notes.map(({ pitch }) => pitch)
+    notes.length = 0
+
+    const { playFor } = newBand()
+    for (const hunts of [0, 0.6, 0]) {
+      const hunted = { looms: hunts > 0 ? 1 : 0, hunts }
+      playFor(seconds / 3, { ...castle, hunted })
+    }
+    const isIts = ({ line }: Played) => line.startsWith("hunter")
+    expect(notes.some(isIts)).toBe(true)
+    const tune = notes.filter((one) => !isIts(one))
+    expect(tune.map(({ pitch }) => pitch)).toEqual(undisturbed)
+    expect(heard.lifts).toHaveLength(0)
+  })
+
   it("weighs on a fight also where the piece is silent", () => {
     const { playFor } = newBand()
     const rest = pieces.castle.ways[0].legs.findIndex((leg) => "rest" in leg)
@@ -142,7 +160,7 @@ describe("the conductor", () => {
     )
   })
 
-  it.each(["pages", "home", "castle", "deeper"] as const)(
+  it.each(["pages", "home", "cameHome", "castle", "deeper"] as const)(
     "never gets as loud in the %s, however long that lasts",
     (piece) => {
       const crest = loudest(newBand().playFor(60, { ...boss, part: 2 }))

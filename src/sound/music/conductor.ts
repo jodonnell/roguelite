@@ -1,9 +1,10 @@
 import { pitchOf } from "../scale"
 import type { Strings } from "../strings"
+import { createHunted } from "./hunted"
 import { type Leg, type Piece, type PieceName, pieces } from "./index"
 import type { Score } from "./score"
 import { createStage } from "./stage"
-import { type Line, push, type Written } from "./written"
+import { type Line, type Music, push, type Written } from "./written"
 
 type Conductor = Readonly<{
   /** Called often. It has the notes played that are due soon. */
@@ -41,15 +42,23 @@ const HUMMED = 0.5
 const HUM_BEATS = 4
 /** What is below this is too deep for most speakers. */
 const DEEPEST = 38
+/** How loud the strings of the hunter are next to all others. */
+const HUNTED = 1.5
 /** A breath belongs to a note that comes no later than this many beats after it. */
 const BREATH_BEATS = 2
 const BREATH_LOUD = 0.07
 
+/** These begin from the start each time. */
+const ANEW: ReadonlySet<PieceName> = new Set(["boss", "home", "cameHome"])
 const PLAIN = { group: null, times: 1 }
 
 /** Nobody counts evenly: the beat leans on, and holds back. */
 const lean = (beat: number) =>
   beat + 0.09 * Math.sin((beat * Math.PI) / 8) + 0.05 * Math.sin(beat * 0.61)
+
+/** What the chord stands on at a beat. */
+const groundAt = (ground: Music["ground"], from: number) =>
+  ground.findLast(([beat]) => beat <= from) ?? ground[0]
 
 /** Where a piece has got to. It goes on from there when it comes again. */
 type Place = {
@@ -71,6 +80,7 @@ export const createConductor = (
   let playing: PieceName | null = null
   let color = -1
   let weight = 0
+  const hunted = createHunted()
   let nextAt = 0
   let ahead = AHEAD_SECONDS
   let lastTurn = context.currentTime
@@ -102,8 +112,7 @@ export const createConductor = (
     if (!playing) return
     const place = places.get(playing)
     if (place && place.beats > 0) goOn(playing, place)
-    // The boss begins from the start each time, and so does the way home.
-    if (playing === "boss" || playing === "home") places.delete(playing)
+    if (ANEW.has(playing)) places.delete(playing)
     playing = null
   }
 
@@ -153,11 +162,25 @@ export const createConductor = (
       stage.hum(noteOf(one, from, 60 / pace))
   }
 
+  /** The hunter's own strings, which are as loud however close the piece is brought. */
+  const playHunted = (
+    { hunted: now }: Score,
+    { music: { ground, pace } }: Piece,
+    from: number,
+    brought: number,
+  ) => {
+    const [, name] = groundAt(ground, from)
+    for (const { group, line, note } of hunted.step(now, from, name)) {
+      const level = HUNTED / brought
+      stage.play(group, line, { ...noteOf(note, from, 60 / pace), level })
+    }
+  }
+
   /** The celli push below what is played, on the note that it stands on. */
   const playWeight = (piece: Piece, half: number, from: number) => {
     if (weight <= 0) return
     const { ground, pace } = piece.music
-    const [, name] = ground.findLast(([beat]) => beat <= from) ?? ground[0]
+    const [, name] = groundAt(ground, from)
     const pushed = push(half, name, weight * PUSHED)
     const seconds = 60 / pace
     const note = noteOf(pushed, half / 2, seconds)
@@ -185,8 +208,8 @@ export const createConductor = (
       Object.assign(place, { way: score.part, leg: 0, beats: 0 })
     }
     const leg = legOf(name, place)
+    const loud = "rest" in leg ? 1 : leg.loud
     if (place.beats === 0) {
-      const loud = "rest" in leg ? 1 : leg.loud
       stage.turn(nextAt, loud, piece.music.far, SWELL_SECONDS)
     }
     const change = score.weight - weight
@@ -196,6 +219,7 @@ export const createConductor = (
     if (!isRest) playLines(piece, place, from)
     // Pushes are counted from the start of the leg, for the first to be a heavy one.
     playWeight(piece, place.beats * 2, from)
+    playHunted(score, piece, from, loud)
     const until = from + HALF
     nextAt += ((lean(until) - lean(from)) * 60) / piece.music.pace
     place.beats += HALF
@@ -210,6 +234,7 @@ export const createConductor = (
         if (playing) stage.lift(context.currentTime, HUSH_SECONDS)
         breakOff()
         weight = 0
+        hunted.step(undefined, 0, "")
         return
       }
       if (score.color !== color) {

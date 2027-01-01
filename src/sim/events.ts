@@ -221,7 +221,7 @@ export type GameEvent = Readonly<
         /** Where it goes to from there, if it goes anywhere. */
         to?: Readonly<{ x: number; y: number }>
       }
-    /** A find does something here, as far as this, and may give some health. */
+    /** A find does something here, as far as this, and may give or take some health. */
     | { type: "find"; find: FindName; reach: number; value?: number }
     /** What a candle of the gate does here, in a word of its own, as far as this. */
     | { type: "candle"; candle: CandleName; what: string; reach: number }

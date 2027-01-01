@@ -43,6 +43,10 @@ const GRIEF_STEPS = 120
 const QUARREL_STEPS = 48
 /** For so long one that was stopped in what it did has lost the tune. */
 const FLAT_STEPS = 52
+/** Whoever is struck while it is out of breath stays so for this much longer at least. */
+const GASP_STEPS = 32
+/** Then it has had enough of that, and gets up all the same. */
+const MOST_GASPS = 4
 /** They fly at each other for so long, if a thread is tugged. */
 const TUGGED_STEPS = 14
 const FASTEST_TUG = 60
@@ -456,6 +460,25 @@ const moveOn = (foe: Foe, run: Run, player: Player, other: Foe | undefined) => {
   setMood(foe, "windup")
 }
 
+/** Struck when it is out of breath, it can't catch it: that pays who has come near. */
+export const gasp = (foe: Foe, run: Run, turns: Player["turns"]) => {
+  const { gasps = 0 } = foe
+  if (foe.mood !== "rest" || gasps >= MOST_GASPS) return
+  const rest = { ...turns, quarrel: QUARREL, flat: FLAT }[foe.attack]
+  if (!rest) return
+  foe.gasps = gasps + 1
+  const { x, y, height } = foe
+  run.events.push({
+    type: "antic",
+    foe: foe.kind,
+    what: "gasps",
+    x,
+    y: y - height,
+  })
+  const latest = rest.restSteps * paceOf(foe) - GASP_STEPS
+  foe.moodSteps = Math.min(foe.moodSteps, Math.max(0, Math.floor(latest)))
+}
+
 /** Decides what one of the two does in a step. */
 export const playDuet = (foe: Foe, run: Run, player: Player) => {
   const other = otherOf(foe, run)
@@ -465,6 +488,7 @@ export const playDuet = (foe: Foe, run: Run, player: Player) => {
   }
   foe.brings = other ? ideaOf(run) : null
   if (!foe.attack) foe.attack = "entrance"
+  if (foe.mood !== "rest") foe.gasps = 0
   if (foe.mood === "idle") {
     moveOn(foe, run, player, other)
     return

@@ -6,6 +6,7 @@ import { playCue } from "@/src/sound/play"
 import { createStrings } from "@/src/sound/strings"
 import { readBook } from "./book"
 import { type Heard, measure, soundPrint } from "./measure"
+import { renderTale, taleNames } from "./tales"
 
 /*
  * Renders sounds without a speaker, as the game would let them out, and measures them.
@@ -85,6 +86,10 @@ const alone = async (cue: Cue) => {
 }
 
 const api = {
+  tales: taleNames,
+  /** A minute of the game, for the left and the right ear. */
+  renderTale: async (...tale: Parameters<typeof renderTale>) =>
+    (await renderTale(...tale)).map(toText),
   groups: () =>
     Object.entries(book).map(([group, entries]) => ({
       group,

@@ -43,13 +43,18 @@ import { runInRoom } from "../sheets/runs"
 import { blueprintScenes } from "./blueprints"
 import { chase } from "./chase"
 import { candleFilms } from "./candles"
+import { bargainScenes } from "./bargains"
 import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
 import { quirkScenes } from "./quirks"
+import { farFeathers } from "./farFeathers"
 import { anglerFilms } from "./angler"
 import { grandmotherFilms } from "./grandmother"
 import { witchScenes } from "./foxglove"
 import { tollcrabFilms } from "./tollcrabAgain"
+import { stenotaphFilms } from "./stenotaph"
+import { hundredwightFilms } from "./hundredwight"
+import { duetFilms } from "./duet"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -1227,15 +1232,20 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ),
   "breaks-ten": breakTen,
   ...quirkScenes,
+  ...farFeathers,
   ...lordDoorFilms,
   ...highFilms,
   ...doorwardFilms,
   ...millerScenes,
+  ...bargainScenes,
   ...thornScenes,
   ...moveFilms,
   ...filmsOfBell({ inRoom, alone, put }),
   ...grandmotherFilms,
   ...tollcrabFilms,
+  ...stenotaphFilms,
+  ...hundredwightFilms,
+  ...duetFilms,
   ...againFilms,
   ...candleFilms,
   last: () => fallOf("candleback", true),

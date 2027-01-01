@@ -17,6 +17,7 @@ import {
   type Greed,
   type Setting,
 } from "./measure"
+import { type Judged, judgeFight } from "./judge"
 import { lookAtFamily, playFamily } from "./pacing"
 
 /** What a worker is asked to play. */
@@ -49,6 +50,7 @@ type Job =
   | { kind: "candles" | "hen"; seed: number; level: LevelName; most: number }
   | { kind: "castles"; seed: number; heirs: number }
   | { kind: "family"; seed: number; level: LevelName; heirs: number }
+  | (Judged & { kind: "judge" })
   | { kind: "unhurt"; boss: FoeName; hero: HeroName; seed: number }
 
 /** With what so much gold buys, on top of the levels that are given. */
@@ -85,6 +87,8 @@ const play = (job: Job) => {
       return playFamily(job.seed, job.level, job.heirs)
     case "hen":
       return playHen(job.seed, job.level, job.most)
+    case "judge":
+      return judgeFight(job)
     case "unhurt":
       return fightUnhurt(job.boss, job.hero, job.seed)
   }
