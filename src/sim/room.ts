@@ -46,6 +46,7 @@ export const createRoom = (
   startColor: number,
   furniture: Readonly<Record<string, FurnitureName>> = {},
   traps: readonly TrapPlan[] = [],
+  isHigh = false,
 ): Room => {
   const foes = plan.marks.flatMap(({ mark, x, y }, id) => {
     const kind = foeByMark(mark)
@@ -77,6 +78,8 @@ export const createRoom = (
     siege: null,
     clearing: null,
     threshold: null,
+    isHigh,
+    firm: null,
     spikes: grid.flatMap((cells, row) =>
       cells.flatMap((cell, column) =>
         cell === "spikes" ? [{ column, row }] : [],

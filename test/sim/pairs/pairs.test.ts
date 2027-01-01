@@ -44,6 +44,14 @@ const TEAMS: Readonly<Record<PairName, readonly [Placed, Placed]>> = {
     ["lumbago", 5, 0],
     ["overdue", 9, 2],
   ],
+  borrowedHead: [
+    ["rodomontade", 6, 0],
+    ["dingle", 8, 4],
+  ],
+  seedTime: [
+    ["sockdolager", 7, 1],
+    ["dandelord", 9, 3],
+  ],
   pincers: [
     ["candleback", -5, 0],
     ["buttress", 5, 0],
@@ -712,5 +720,66 @@ describe("a pot that is bowled", () => {
     const between = Math.floor((hero.x + 3 * CELL) / CELL)
     for (const row of grid.slice(-1)) row[between] = "empty"
     expect(pairs.skittles.fits({ lead, mate }, run)).toBe(false)
+  })
+})
+
+describe("Seed Time", () => {
+  it("sends one wave after the other along with a wind", () => {
+    const { run, hero, lead } = meet("seedTime")
+    hero.safeSteps = 1e6
+    playUntil(run, () => lead.mood === "strike")
+    expect(Math.sign(lead.facing)).toBe(Math.sign(hero.x - lead.x))
+    const waves = new Set<number>()
+    playUntil(run, () => {
+      for (const { look, age } of run.shots)
+        if (look === "seed" && age <= 1) waves.add(run.step)
+      return !lead.bond
+    })
+    expect(waves.size).toBeGreaterThan(1)
+  })
+
+  it("loses its seeds to the other side when it is hit", () => {
+    const { run, hero, lead, mate } = meet("seedTime")
+    hero.safeSteps = 1e6
+    playUntil(run, () => lead.mood === "windup" && lead.moodSteps > 20)
+    const way = lead.facing
+    hurtFoe(run, lead, 1, lead.facing)
+    playUntil(run, () => run.shots.length > 0)
+    expect(run.shots.every(({ isFriendly }) => isFriendly)).toBe(true)
+    expect(run.shots.every(({ vx }) => vx * way < 0)).toBe(true)
+    expect(mate.mood).toBe("rest")
+  })
+})
+
+describe("Borrowed Head", () => {
+  it("strikes where the bell hangs, which keeps over the hero", () => {
+    const { run, hero, lead, mate } = meet("borrowedHead")
+    hero.safeSteps = 1e6
+    playUntil(run, () => lead.mood === "windup")
+    play(run, { left: true }, 20)
+    playUntil(run, () => lead.bolt?.isSet === true)
+    expect(Math.abs(mate.x - hero.x)).toBeLessThan(2 * CELL)
+    const middle =
+      ((lead.bolt?.box.left ?? 0) + (lead.bolt?.box.right ?? 0)) / 2
+    expect(middle).toBeCloseTo(mate.x)
+  })
+
+  it("rings the bell out of its wits, but doesn't fell it", () => {
+    const { run, hero, lead, mate } = untilStrike("borrowedHead")
+    hero.x = 3 * CELL
+    playUntil(run, () => !lead.bond)
+    expect(foesOf(run)).toContain(mate)
+    expect(mate.dazedSteps).toBeGreaterThan(0)
+  })
+
+  it("takes the rod itself when the bell is knocked away", () => {
+    const { run, hero, lead, mate } = meet("borrowedHead")
+    hero.safeSteps = 1e6
+    playUntil(run, () => lead.mood === "windup" && lead.moodSteps > 10)
+    const { health } = lead
+    hurtFoe(run, mate, 1, 1)
+    playUntil(run, () => run.freeze === 0)
+    play(run, {}, 1)
+    expect(lead.health).toBeLessThan(health)
   })
 })

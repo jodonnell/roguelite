@@ -130,6 +130,8 @@ import { typeKey } from "./typeKey"
 import { seesaw } from "./seesaw"
 import { chimneyPot } from "./chimneyPot"
 import { oldVane } from "./oldVane"
+import { airFerry } from "./airFerry"
+import { jackdawNest } from "./jackdawNest"
 import { greatDoor } from "./greatDoor"
 import { greatRecord } from "./greatRecord"
 import { bookAhead } from "./bookAhead"
@@ -157,6 +159,8 @@ const everything = () =>
     seesaw,
     chimneyPot,
     oldVane,
+    airFerry,
+    jackdawNest,
     greatCake,
     greatCoin,
     greatButton,

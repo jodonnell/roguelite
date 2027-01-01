@@ -73,7 +73,7 @@ const highest = (foe: Foe, run: Run) => {
     .reduce((a, b) => (b.top < a.top ? b : a), { x: foe.x, top: topOf(foe) })
 }
 
-const boltAt = (
+export const boltAt = (
   { x, top }: Readonly<{ x: number; top: number }>,
   grid: Grid,
   isSet: boolean,
@@ -92,7 +92,7 @@ const tell = (foe: Foe, run: Run, what: string, x = foe.x, y = foe.y) =>
   run.events.push({ type: "antic", foe: "rodomontade", what, x, y })
 
 /** Strikes all foes that are in its way. The hero it hurts as any foe does. */
-const strikeFoes = (foe: Foe, bolt: Bolt, run: Run) => {
+export const strikeFoes = (foe: Foe, bolt: Bolt, run: Run) => {
   tell(foe, run, "strikes", (bolt.box.left + bolt.box.right) / 2, bolt.to)
   for (const other of run.rooms[run.at].foes) {
     if (!overlaps(bolt.box, boxOf(other))) continue

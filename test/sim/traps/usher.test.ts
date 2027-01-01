@@ -1,17 +1,11 @@
-import { hitTraps } from "@/src/sim/stepTraps"
-import { farOf, middleOf } from "@/src/sim/traps/trap"
+import { middleOf } from "@/src/sim/traps/trap"
 import { play, playUntil } from "../play"
-import { hallWith, isHurt, putFoe, putHero, trapIn } from "./stage"
+import { hallWith, isHurt, putFoe, putHero, strikeFar, trapIn } from "./stage"
 import { PLANS } from "./plans"
 
 const start = () => {
   const { run, trap } = hallWith(PLANS.usher)
   return { run, box: trap.box, x: middleOf(trap.box) }
-}
-const pullTassel = (run: ReturnType<typeof start>["run"]) => {
-  const { x, y } = farOf(trapIn(run))
-  const box = { left: x - 5, right: x + 5, top: y - 5, bottom: y + 5 }
-  hitTraps(run, box, { direction: 1, isPlunge: false, struck: [] })
 }
 
 describe("the usher", () => {
@@ -47,7 +41,7 @@ describe("the usher", () => {
     putHero(run, box.left - 200)
     play(run, {}, 120)
     expect(foe.health).toBe(health)
-    pullTassel(run)
+    strikeFar(run)
     playUntil(run, () => foe.health < health, {}, 60)
     expect(isHurt(run)).toBe(false)
   })

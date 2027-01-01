@@ -17,6 +17,7 @@ import { launch, type ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { fieldWith, lossOf, putFoe } from "./field"
+import { knacksIn } from "../look"
 
 /*
  * The finds that only the bellguard is offered. Each changes what his bell does.
@@ -32,8 +33,6 @@ const bellWith = (...finds: FindName[]): Run => {
   return run
 }
 const bellOf = (run: Run) => run.hero.knack as BellguardKnack
-const whatOf = (events: Run["events"]) =>
-  events.flatMap((event) => (event.type === "knack" ? [event.what] : []))
 const shoot = (run: Run, look: ShotLook = "blot") => {
   const { x, y } = run.hero
   const at = { x: x + 10, y: y - 40, vx: -10, vy: 0 }
@@ -83,7 +82,7 @@ describe("hot butter", () => {
 
   it("goes right through whoever is in the way, and sets them alight", () => {
     const { run, foe, events } = slide()
-    expect(whatOf(events)).toContain("skittled")
+    expect(knacksIn(events)).toContain("skittled")
     expect(lossOf(foe)).toBeGreaterThan(0)
     expect(run.hero.x).toBeGreaterThan(foe.x - 400)
     expect(run.finds.burning.map(({ foe: id }) => id)).toContain(foe.id)
@@ -100,7 +99,7 @@ describe("hot butter", () => {
     const other = bellWith("hotButter")
     other.hero.x += 700
     const events = play(other, { spell: true }, 40)
-    expect(whatOf(events)).toContain("bounced")
+    expect(knacksIn(events)).toContain("bounced")
     expect(other.hero.vx).toBeLessThan(0)
   })
 
@@ -110,13 +109,15 @@ describe("hot butter", () => {
     for (const row of [6, 7, 8]) grid[row][31] = "empty"
     run.hero.x += 700
     const events = play(run, { spell: true }, 40)
-    expect(whatOf(events)).toContain("bounced")
+    expect(knacksIn(events)).toContain("bounced")
     expect(run.hero.vx).toBeLessThan(0)
   })
 
   it("bounces off the heavy ones, which it hits once on each way", () => {
     const { run, foe, events } = slide("glimmer", 330)
-    expect(whatOf(events).filter((what) => what === "skittled")).toHaveLength(1)
+    expect(knacksIn(events).filter((what) => what === "skittled")).toHaveLength(
+      1,
+    )
     expect(lossOf(foe)).toBeGreaterThan(0)
     expect(run.hero.vx).toBeLessThan(0)
   })
@@ -125,7 +126,7 @@ describe("hot butter", () => {
     const run = bellWith("hotButter")
     play(run, { spell: true }, 2)
     shoot(run)
-    expect(whatOf(play(run, { spell: true }, 2))).toContain("ring")
+    expect(knacksIn(play(run, { spell: true }, 2))).toContain("ring")
   })
 
   it("doesn't get him past a strike once the bell rings no more", () => {
@@ -135,7 +136,7 @@ describe("hot butter", () => {
     setMood(foe, "strike")
     foe.moodSteps = -10_000
     foe.x = run.hero.x + 40
-    expect(whatOf(play(run, { spell: true }, 2))).toContain("knocked")
+    expect(knacksIn(play(run, { spell: true }, 2))).toContain("knocked")
   })
 })
 
@@ -251,9 +252,9 @@ describe("the unhurried clapper", () => {
   it("keeps each hit on the bell, early or late, and lets him stay in it", () => {
     for (const waits of [1, RING_WITHIN * 2]) {
       const { run, foe, events } = hitted(1, waits)
-      expect(whatOf(events)).toContain("kept 1")
-      expect(whatOf(events)).not.toContain("ring")
-      expect(whatOf(events)).not.toContain("knocked")
+      expect(knacksIn(events)).toContain("kept 1")
+      expect(knacksIn(events)).not.toContain("ring")
+      expect(knacksIn(events)).not.toContain("knocked")
       expect(isDown(run)).toBe(true)
       expect(run.hero.health).toBe(run.stats.health)
       expect(lossOf(foe)).toBe(0)
@@ -274,7 +275,7 @@ describe("the unhurried clapper", () => {
 
   it("can hold no more than three, and then goes off by itself", () => {
     const { run, foe, events } = hitted(MOST_TOLLS)
-    expect(whatOf(events)).toContain(`tolled ${MOST_TOLLS}`)
+    expect(knacksIn(events)).toContain(`tolled ${MOST_TOLLS}`)
     expect(isDown(run)).toBe(false)
     expect(lossOf(foe)).toBeGreaterThan(0)
   })

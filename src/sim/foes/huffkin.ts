@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import { boxOf, overlaps } from "@/src/sim/body"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { launch } from "@/src/sim/shots"
@@ -68,9 +69,6 @@ const HOP_WAIT = 12
 const HOP_SPEED = 25
 const HOP_ACROSS = 10
 const HOP_STEPS = 44
-
-const clamp = (value: number, most: number) =>
-  Math.max(-most, Math.min(most, value))
 
 /** How high he is now: he can be pressed flat, and climb on things. */
 const heightNow = ({ mood, attack, moodSteps }: Foe): number => {
@@ -235,7 +233,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
       if (foe.aimY < HOP_WAIT) return false
       foe.aimY = -1
       foe.vy = -HOP_SPEED
-      foe.vx = clamp(wayToHero(foe, run).x / HOP_STEPS, HOP_ACROSS)
+      foe.vx = clamp(wayToHero(foe, run).x / HOP_STEPS, -HOP_ACROSS, HOP_ACROSS)
       return false
     },
   },

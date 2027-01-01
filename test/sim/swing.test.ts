@@ -6,10 +6,9 @@ import { bellguard } from "@/src/sim/heroes/bellguard"
 import { type PropName, PROPS } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
+import { foesOf, isFree } from "./look"
 
-const foesOf = (run: Run) => run.rooms[run.at].foes
 const phase = ({ hero, stats }: Run) => swingPhase(hero, stats)
-const isFree = ({ hero }: Run) => hero.move === "free"
 
 /** A foe that does nothing, one cell away from the hero. */
 const facing = (

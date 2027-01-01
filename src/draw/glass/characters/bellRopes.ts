@@ -226,5 +226,12 @@ export const bellRopes: Character = {
       cut: shards(60, 4),
       lead: 3.6,
     })
+    // A jackdaw's nest hangs here, by two cords.
+    for (const side of [-0.7, 0.7]) {
+      beam(cut, [22.5 + side * 0.4, 7.3, 22.5 + side, 9.5], 4, {
+        colors: ["#8a7a6c", "#9a8a78"],
+        light: 0.5,
+      })
+    }
   },
 }

@@ -5,7 +5,7 @@ import {
   RING_WITHIN,
 } from "@/src/sim/heroes/knacks/bellguard"
 import { foes } from "@/src/sim/foes"
-import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { setMood } from "@/src/sim/foes/foe"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch, type ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -13,6 +13,7 @@ import type { WeaponName } from "@/src/sim/weapons"
 import { weaponsOf } from "@/src/sim/weapons/rack"
 import { play, playUntil, runIn } from "../play"
 import { wield } from "../weapons/wield"
+import { foeOf, knacksIn } from "../look"
 
 const HALL = `
 ##############################
@@ -30,9 +31,6 @@ const EMPTY = HALL.replace("c", ".")
 const FIGHT = HALL.replace("@.c...........", "@............c")
 
 const bellOf = (run: Run) => run.hero.knack as BellguardKnack
-const foeOf = (run: Run): Foe => run.rooms[run.at].foes[0]
-const whatOf = (events: Run["events"]) =>
-  events.flatMap((event) => (event.type === "knack" ? [event.what] : []))
 
 /** In a hall where the foe does nothing by itself. */
 const inHall = (picture = HALL) => {
@@ -79,7 +77,7 @@ describe("the bell", () => {
     const run = inHall(EMPTY)
     const { health } = run.hero
     const events = ring(run)
-    expect(whatOf(events)).toContain("ring")
+    expect(knacksIn(events)).toContain("ring")
     expect(run.hero.health).toBe(health)
     expect(run.hero.move).toBe("free")
     playUntil(run, () => run.freeze === 0)
@@ -95,7 +93,7 @@ describe("the bell", () => {
       shoot(run)
       const events = play(run, { spell: true }, 1)
       expect(run.hero.health).toBe(health)
-      return whatOf(events)
+      return knacksIn(events)
     }
     expect(after(RING_WITHIN - 1)).toContain("ring")
     expect(after(RING_WITHIN)).toContain("knocked")
@@ -175,7 +173,7 @@ describe("the ring", () => {
     boss.safeSteps = 0
     boss.attack = "scuttle"
     setMood(boss, "strike")
-    expect(whatOf(play(run, { spell: true }, 1))).toContain("ring")
+    expect(knacksIn(play(run, { spell: true }, 1))).toContain("ring")
     expect(boss.mood).toBe("rest")
   })
 
@@ -279,7 +277,7 @@ describe("what he rings by moving", () => {
     foe.x = run.hero.x + (foe.width + run.hero.width) / 2 + 10
     play(run, { right: true }, 2)
     const events = play(run, { right: true, spell: true }, RING_WITHIN)
-    expect(whatOf(events)).toContain("ring")
+    expect(knacksIn(events)).toContain("ring")
     expect(bellOf(run).tolls).toBe(1)
   })
 
@@ -289,8 +287,8 @@ describe("what he rings by moving", () => {
     foe.x = run.hero.x + 10
     foe.stunSteps = 100
     const events = play(run, { spell: true }, RING_WITHIN + 5)
-    expect(whatOf(events)).not.toContain("ring")
-    expect(whatOf(events)).not.toContain("knocked")
+    expect(knacksIn(events)).not.toContain("ring")
+    expect(knacksIn(events)).not.toContain("knocked")
   })
 
   it("slides on in the bell out of a dash", () => {
@@ -324,7 +322,7 @@ describe("what he rings by moving", () => {
 
   it("bowls over what it slides into, and slides on", () => {
     const { run, foe, events } = slideAt("idle")
-    expect(whatOf(events)).toContain("bowled")
+    expect(knacksIn(events)).toContain("bowled")
     expect(bellOf(run).bell).toBe("down")
     expect(run.hero.vx).toBeGreaterThan(0)
     expect(foe.vx).toBeGreaterThan(run.hero.vx)
@@ -333,9 +331,9 @@ describe("what he rings by moving", () => {
   })
 
   it("bowls over nobody who strikes just then, nor anyone as heavy as the boss", () => {
-    expect(whatOf(slideAt("strike").events)).toContain("knocked")
+    expect(knacksIn(slideAt("strike").events)).toContain("knocked")
     const { foe, events } = slideAt("idle", "X")
-    expect(whatOf(events)).not.toContain("bowled")
+    expect(knacksIn(events)).not.toContain("bowled")
     expect(foe.stunSteps).toBe(0)
   })
 
@@ -345,7 +343,7 @@ describe("what he rings by moving", () => {
     playUntil(run, ({ hero }) => hero.vy > 0, { jump: true, right: true })
     playUntil(run, ({ hero }) => hero.y > 6.8 * CELL, { right: true })
     const { health } = run.hero
-    expect(whatOf(play(run, { spell: true }, 6))).toContain("ring")
+    expect(knacksIn(play(run, { spell: true }, 6))).toContain("ring")
     expect(run.hero.vy).toBeLessThan(0)
     expect(run.hero.health).toBe(health)
     expect(bellOf(run).tolls).toBe(0)
@@ -358,7 +356,7 @@ describe("what he rings by moving", () => {
     const events = playUntil(run, ({ hero }) => hero.isGrounded, {
       spell: true,
     })
-    expect(whatOf(events)).toContain("dong")
+    expect(knacksIn(events)).toContain("dong")
     expect(foeOf(run).stunSteps).toBeGreaterThan(0)
   })
 })

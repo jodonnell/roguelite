@@ -1,8 +1,7 @@
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { CELL } from "@/src/sim/grid"
-import { hitTraps } from "@/src/sim/stepTraps"
 import { gapsOf, GOOD_LINES } from "@/src/sim/traps/lastword"
-import { farOf, middleOf } from "@/src/sim/traps/trap"
+import { middleOf } from "@/src/sim/traps/trap"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import {
@@ -11,6 +10,7 @@ import {
   isHurt,
   putFoe,
   putHero,
+  strikeFar,
   trapIn,
   until,
 } from "./stage"
@@ -19,11 +19,6 @@ import { PLANS } from "./plans"
 const start = () => {
   const { run, trap } = hallWith(PLANS.lastword)
   return { run, box: trap.box }
-}
-const pullLever = (run: Run) => {
-  const { x, y } = farOf(trapIn(run))
-  const box = { left: x - 5, right: x + 5, top: y - 5, bottom: y + 5 }
-  hitTraps(run, box, { direction: 1, isPlunge: false, struck: [] })
 }
 const gapNear = (run: Run) => {
   const middles = gapsOf(trapIn(run)).map(middleOf)
@@ -101,7 +96,7 @@ describe("the last word", () => {
     const foe = putFoe(run, middleOf(box))
     const { health } = foe
     putHero(run, box.left - CELL)
-    pullLever(run)
+    strikeFar(run)
     playUntil(run, () => foe.health < health, {}, 80)
     expect(isHurt(run)).toBe(false)
   })

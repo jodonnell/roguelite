@@ -15,13 +15,13 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { lossOf, putFoe } from "@/test/sim/finds/field"
 import { play, playUntil, struckBy } from "@/test/sim/play"
 import { inField } from "./dress"
+import { isReady } from "../look"
 
 const SOME = 2
-const isFree = ({ hero, freeze }: Run) => hero.move === "free" && freeze === 0
 const swing = (run: Run) => {
-  playUntil(run, isFree)
+  playUntil(run, isReady)
   play(run, { attack: true }, 1)
-  return playUntil(run, isFree)
+  return playUntil(run, isReady)
 }
 /** What one swing takes from a foe that stands right before the hero. */
 const blowOf = (run: Run, foe = putFoe(run, 90)) => {
@@ -221,7 +221,7 @@ describe("the Lamplighter", () => {
     const run = withKnack(WHOLE)
     play(run, { spell: true }, 2)
     const first = run.gear.powers.lamp
-    playUntil(run, isFree)
+    playUntil(run, isReady)
     play(run, {}, 90)
     run.hero.x += LAMP_REACH / 2
     play(run, { spell: true }, 2)

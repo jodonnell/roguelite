@@ -17,9 +17,9 @@ import {
   magpieIn,
   pressKnack,
 } from "../trinkets/magpie"
+import { isReady } from "../look"
 
 const OWN = ["borrowedFace", "upturnedPocket", "otherEnd"] as const
-const isFree = ({ hero, freeze }: Run) => hero.move === "free" && freeze === 0
 const withFind = (floor: string, ...finds: FindName[]) => {
   const run = magpieIn(floor)
   for (const find of finds) giveFind(run, find)
@@ -29,7 +29,7 @@ const withFind = (floor: string, ...finds: FindName[]) => {
 }
 const steal = (run: Run) => {
   pressKnack(run)
-  playUntil(run, (now) => collarOf(now).length > 0 && isFree(now))
+  playUntil(run, (now) => collarOf(now).length > 0 && isReady(now))
 }
 
 describe("the finds of the magpie", () => {
@@ -124,7 +124,7 @@ describe("the borrowed face", () => {
       Object.assign(run.hero, { x: foe.x - 130, facing: 1 })
       const { length } = collarOf(run)
       pressKnack(run)
-      playUntil(run, (now) => collarOf(now).length > length && isFree(now))
+      playUntil(run, (now) => collarOf(now).length > length && isReady(now))
       expect(isMasked(run)).toBe(true)
     }
     expect(collarOf(run)).toHaveLength(3)
@@ -207,7 +207,7 @@ describe("the other end of the string", () => {
     give(run, "brass")
     pressKnack(run)
     playUntil(run, () => foe.id in knackOf(run).marks, {}, 90)
-    playUntil(run, isFree)
+    playUntil(run, isReady)
     play(run, {}, 5)
     expect(run.hero.x).toBeLessThan(foe.x + foe.width)
     expect(Math.abs(run.hero.x - foe.x)).toBeLessThan(foe.width + 60)

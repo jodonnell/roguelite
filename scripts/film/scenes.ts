@@ -48,6 +48,7 @@ import { partFiveFilms } from "./partFive"
 import { partOneFilms } from "./partOne"
 import { chase } from "./chase"
 import { belfryFilms } from "./belfry"
+import { heightsFilms } from "./heights"
 import { candleFilms } from "./candles"
 import { clearedFilms } from "./clearing"
 import { bargainScenes } from "./bargains"
@@ -1314,6 +1315,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   deeper,
   ...entranceFilms,
   ...belfryFilms,
+  ...heightsFilms,
   homeward: () => basket({ steps: 400 }),
   "homeward-first": firstWayHome,
   "homeward-hit": () =>

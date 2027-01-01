@@ -1,4 +1,5 @@
 import type { Box, Direction } from "@/src/sim/body"
+import { clamp } from "@/src/sim/between"
 import type { Book } from "@/src/sim/record"
 import type { Tall } from "@/src/sim/foes/tallboyarBody"
 import type { Run } from "@/src/sim/state"
@@ -121,6 +122,11 @@ export const createPiece = (
   hits: 0,
   trembles: 0,
 })
+
+/** Turns it on by so much, where `turn` is a part of the whole way: from 0 to 1. */
+export const turnBy = (piece: Piece, by: number) => {
+  piece.turn = clamp(piece.turn + by, 0, 1)
+}
 
 export const setState = (piece: Piece, state: string) => {
   piece.state = state

@@ -19,6 +19,7 @@ import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { comeInto, play, playUntil, runIn } from "@/test/sim/play"
+import { foesOf } from "../look"
 
 const hall = (floor: string) => `
 ########################
@@ -48,7 +49,6 @@ const knackOf = ({ hero }: Run): MillerKnack => {
   return hero.knack
 }
 const cloudsOf = (run: Run) => knackOf(run).clouds
-const foesOf = (run: Run) => run.rooms[run.at].foes
 const calm = (foe: Foe, mood: Mood = "rest") => {
   foe.mood = mood
   foe.moodSteps = -10_000

@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import type { Run } from "@/src/sim/state"
 import { ASK, windupOf } from "./ask"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
@@ -15,9 +16,6 @@ type Leap = Readonly<{
   /** What it does as it comes down, where foes are bold. */
   slams?: (foe: Foe, run: Run) => void
 }>
-
-const clamp = (value: number, most: number) =>
-  Math.max(-most, Math.min(most, value))
 
 /** For foes that squat, then leap to where the hero was as they left the floor. */
 export const leapAtHero =
@@ -43,7 +41,7 @@ export const leapAtHero =
         break
       case "strike":
         if (foe.moodSteps === 1) {
-          foe.aimX = clamp(way.x / leap.flightSteps, leap.across)
+          foe.aimX = clamp(way.x / leap.flightSteps, -leap.across, leap.across)
           foe.vx = foe.aimX
           foe.vy = -leap.up
         } else if (foe.isGrounded) {

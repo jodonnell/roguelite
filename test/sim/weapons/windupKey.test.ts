@@ -6,12 +6,9 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { MOST_TURNS } from "@/src/sim/weapons/ways/windupKey"
 import { play, playUntil } from "@/test/sim/play"
 import { apart, HALL, lostBy, wield } from "./wield"
+import { foesOf, isFree, craftsIn } from "../look"
 
 const keyOf = (run: Run) => craftIn(run.hero, "windupKey")
-const foesOf = (run: Run) => run.rooms[run.at].foes
-const isFree = ({ hero }: Run) => hero.move === "free"
-const whats = (events: ReturnType<typeof play>) =>
-  events.flatMap((event) => (event.type === "craft" ? [event.what] : []))
 
 /** Strikes the first foe so often, and leaves it close before the hero. */
 const wind = (run: Run, times: number) => {
@@ -68,7 +65,7 @@ describe("the wind-up key", () => {
     const { x } = foe
     const events = play(run, { attack: true }, 1)
     events.push(...play(run, {}, 60))
-    expect(whats(events)).toContain("lets")
+    expect(craftsIn(events)).toContain("lets")
     expect(Math.abs(foe.x - x)).toBeGreaterThan(2 * CELL)
   })
 
@@ -98,7 +95,7 @@ describe("the wind-up key", () => {
   it("does nothing to one that was not wound", () => {
     const run = wield("windupKey", HALL)
     apart(run, 50)
-    expect(whats(dash(run, 20))).toEqual([])
+    expect(craftsIn(dash(run, 20))).toEqual([])
   })
 
   it("keeps the hero from the touch of whom it lets go", () => {
@@ -120,7 +117,7 @@ describe("the wind-up key", () => {
     wind(run, 3)
     const { x, health } = heavy
     const events = dash(run, 8)
-    expect(whats(events)).toContain("bonk")
+    expect(craftsIn(events)).toContain("bonk")
     expect(heavy.health).toBeLessThan(health)
     expect(Math.abs(heavy.x - x)).toBeLessThan(CELL)
   })
@@ -131,7 +128,7 @@ describe("the wind-up key", () => {
     const wide = run.rooms[run.at].grid[0].length * CELL
     run.hero.x += wide - 3 * CELL - foe.x
     foe.x = wide - 3 * CELL
-    expect(whats(dash(run, 30))).toContain("bonk")
+    expect(craftsIn(dash(run, 30))).toContain("bonk")
     expect(foe.x).toBeLessThan(wide - CELL)
   })
 })
