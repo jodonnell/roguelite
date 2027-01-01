@@ -115,7 +115,6 @@ export const dandelord: FoeKind = {
   gold: 11,
   // Somebody to stand behind it.
   goesWith: ["biter", "sloshpot", "omnibus"],
-  isHarmless: ({ mood }) => mood === "rest",
   softness: ({ attack }) => (attack === "blown" ? 2 : 1),
   onHit(foe, run, direction) {
     if (foe.attack !== "" && foe.attack !== PREEN) return

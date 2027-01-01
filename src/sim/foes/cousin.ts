@@ -7,6 +7,7 @@ import {
   type FoeKind,
   flyBy,
   setMood,
+  stopShort,
   turnToHero,
   wayToHero,
 } from "./foe"
@@ -95,7 +96,6 @@ export const cousin: FoeKind = {
   gold: 12,
   steals: 0.15,
   isGreedy: true,
-  isHarmless: ({ mood }) => mood !== "strike",
   parts(foe) {
     // After the swoop the net is still out for a moment, but does nothing.
     const isOut = foe.mood === "rest" && foe.moodSteps < FURLS_IN
@@ -144,8 +144,7 @@ export const cousin: FoeKind = {
         if (foe.moodSteps >= STRIKE_STEPS || foe.hitWall) setMood(foe, "rest")
         break
       case "rest":
-        foe.vx *= 0.92
-        foe.vy *= 0.92
+        stopShort(foe)
         if (foe.moodSteps >= REST_STEPS) setMood(foe, "idle")
         break
     }

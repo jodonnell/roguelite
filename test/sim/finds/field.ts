@@ -6,7 +6,7 @@ import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { createFoe } from "@/src/sim/stepFoes"
-import { play, playUntil, runIn } from "../play"
+import { play, playUntil, runIn, struckBy } from "../play"
 
 const FIELD = `
 ################################
@@ -56,6 +56,19 @@ export const putFoe = (
   room.lostFoes += 1
   room.color = 0
   return foe
+}
+
+/** Has somebody strike the hero once, who is gone right after that. */
+export const wound = (run: Run) => {
+  const isReady = ({ freeze, hero }: Run) =>
+    freeze === 0 && hero.move === "free"
+  playUntil(run, isReady)
+  const foe = putFoe(run, 0)
+  struckBy(run, foe)
+  const room = run.rooms[run.at]
+  room.foes = room.foes.filter((other) => other !== foe)
+  run.hero.safeSteps = Infinity
+  if (!run.ending) playUntil(run, isReady)
 }
 
 /** What was taken from a foe since it had this much health. */

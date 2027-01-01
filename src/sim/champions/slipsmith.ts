@@ -155,7 +155,7 @@ export const slipsmith: Champion = {
   gold: 60,
   traits: {
     // Its slide does more than a touch: see `rob`.
-    isHarmless: () => true,
+    hasOwnTouch: true,
     parts: () => [],
     softness: softWhenDazed,
     onHit() {},

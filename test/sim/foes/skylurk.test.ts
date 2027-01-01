@@ -77,11 +77,11 @@ describe("the skylurk", () => {
     playUntil(run, () => lurkIn(run).y > high + 1.5 * CELL, {}, 60)
     expect(mood(run)).toBe("rest")
     const { health } = lurkIn(run)
-    playUntil(run, () => lurkIn(run).health < health, {
-      jump: true,
-      right: true,
-      attack: run.step % 2 === 0,
-    })
+    for (let i = 0; i < 90 && lurkIn(run).health === health; i += 1) {
+      const right = run.hero.x < lurkIn(run).x - CELL
+      play(run, { jump: i % 45 < 30, right, attack: i % 2 === 0 }, 1)
+    }
+    expect(lurkIn(run).health).toBeLessThan(health)
   })
 
   it("lifts nobody who only stands beside its light", () => {

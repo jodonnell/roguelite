@@ -15,7 +15,7 @@ const AT_FIRST: readonly Packed[] = [
   ...(["purse", "picnic", "laundry", "purse", "laundry"] as const),
 ]
 const PACKS: readonly Packed[] = ["laundry", "laundry", "picnic", "purse"]
-const PURSE = 14
+const PURSE = 20
 /** How far laundry flies, and how long it takes to get a sock off one's face. */
 const FLIES = 430
 const BLIND_STEPS = 100

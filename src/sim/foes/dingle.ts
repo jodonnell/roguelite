@@ -120,7 +120,6 @@ export const dingle: FoeKind = {
   gold: 14,
   // It needs somebody to ring for.
   goesWith: ["omnibus", "buttress", "candleback", "pewter"],
-  isHarmless: ({ mood, attack }) => mood === "rest" && attack === DROP,
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === DROP ? SITTING_SOFTNESS : 1,
   act(foe, run) {

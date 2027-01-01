@@ -455,6 +455,15 @@ export const bellguard: Knack<BellguardKnack> = {
     return true
   },
 
+  /** It rings by whoever he runs into, and goes through them if it slides fast. */
+  meets(state, run, foe) {
+    if (state.bell !== "down" || state.caught) return
+    const isLate = state.bellSteps >= RING_WITHIN && !isUnhurried(run)
+    if (isLate && !canBowl(run, foe)) return
+    const { touch } = kindOf(foe.kind)
+    bellguard.takes?.(state, run, { damage: touch, fromX: foe.x, by: { foe } })
+  },
+
   hurt(state) {
     state.tolls = Math.max(0, state.tolls - 1)
   },

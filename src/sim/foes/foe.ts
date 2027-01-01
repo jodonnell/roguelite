@@ -190,13 +190,15 @@ export type FoeKind = Readonly<{
   health: number
   /** Twice as heavy is thrown half as far. */
   weight: number
-  /** What it takes from a hero that touches it. */
+  /** What its strike takes from who touches it. At any other time a touch does nothing. */
   touch: number
+  /** It sees itself to what its strike does to who touches it, as that is more. */
+  hasOwnTouch?: boolean
   /** What it has beside its body now, by its mood, its attack and its steps. */
   parts?: (foe: Foe) => readonly Part[]
-  /** Whether its touch does nothing now. */
+  /** Whether the touch of a lord does nothing now. All others only hurt as they strike. */
   isHarmless?: (foe: Foe) => boolean
-  /** Whether only its parts do harm now, and its body doesn't. */
+  /** Whether only the parts of a lord do harm now, and its body doesn't. */
   isBodyHarmless?: (foe: Foe) => boolean
   /** What it hurts of the other foes now, as it doesn't look who is there. */
   tramples?: (foe: Foe) => Readonly<{
@@ -305,6 +307,15 @@ export const setMood = (foe: Foe, mood: Mood) => {
   foe.mood = mood
   foe.moodSteps = 0
   if (mood === "strike") foe.strikes += 1
+}
+
+/**
+ * It has struck, and its touch does no harm any more: so it doesn't shoot on through
+ * anybody, who would wonder why that didn't hurt.
+ */
+export const stopShort = (foe: Foe) => {
+  foe.vx *= 0.7
+  foe.vy *= 0.7
 }
 
 /** Somebody has hit it, and it has never struck: for some that is enough of waiting. */

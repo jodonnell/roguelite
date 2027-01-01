@@ -507,7 +507,7 @@ describe("the turning stone", () => {
       foe.y = run.hero.y
       const before = run.hero.health
       for (let i = 0; i < 40 && run.hero.health === before; i += 1) {
-        foe.x = run.hero.x
+        Object.assign(foe, { x: run.hero.x, mood: "strike", moodSteps: 1 })
         turn(run, 1)
       }
       expect(run.hero.health).toBeLessThan(before)

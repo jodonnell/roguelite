@@ -3,6 +3,7 @@ import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { FoeName } from "@/src/sim/foes"
 import type { Grid } from "@/src/sim/grid"
+import { isRed } from "@/src/sim/stepFoes"
 import { mix, mixColors, placeOf } from "../between"
 import { FOE_EDGE, tiredLight } from "../clear"
 import { createHalo } from "../glass/halo"
@@ -138,9 +139,9 @@ const FOUND: Glow = { color: "#a070e0", floor: "#e0b0ff" }
 const ARRIVES = 32
 /** How dark it is while it sleeps. */
 const SLEEPING_LIGHT = 0.74
-/** The glow while it winds up, and while it strikes. */
+/** The red of who winds up, and of who strikes: that hurts by touch, and nothing else. */
 export const WARNING = "#ff2f14"
-export const STRIKING = "#ff8a2e"
+export const STRIKING = "#ff1c0a"
 const WARMING_STEPS = 9
 /** The edge of a foe is red so much sooner than it is as bright as it gets. */
 const REDDENS = 2.5
@@ -499,7 +500,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const step = (foe: Foe, isFrozen: boolean) => {
     isStill = isFrozen
     const isWarning = foe.mood === "windup"
-    const isDangerous = isWarning || foe.mood === "strike"
+    const isDangerous = isRed(foe)
     // Red is danger: it is gone in the step in which a blow breaks an attack off.
     if (!isDangerous) heat = 0
     if (isFrozen) {
@@ -588,8 +589,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       joint.face(acting(foe))
     }
     if (isDangerous) {
-      const hot = isWarning ? 1 : 0.75
-      heat = clamp(heat + Math.sign(hot - heat) / WARMING_STEPS, 0, hot)
+      // A strike is all red from its first step on.
+      heat = isWarning ? Math.min(1, heat + 1 / WARMING_STEPS) : 1
     }
     const isDim = foe.mood === "rest" || foe.isAsleep
     dimmed = mix(dimmed, isDim ? 1 : 0, 0.16)
@@ -681,12 +682,13 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.7))
       // The same edge turns red as it winds up.
       const edge = foe.isAsleep ? edged * light : edged
-      const pulse = 0.82 + 0.18 * Math.sin(time * 0.26)
+      const isStriking = foe.mood === "strike"
+      const pulse = isStriking ? 1 : 0.82 + 0.18 * Math.sin(time * 0.26)
       const redness = isBlamed ? 1 : Math.min(1, heat * REDDENS)
       // An edge that is there already is bright as soon as it is red.
       const ownShine = edge > 0 ? mix(edge, pulse, redness) : heat * pulse
       const shine = isBlamed ? 1 : ownShine
-      const hot = foe.mood === "strike" && !isBlamed ? STRIKING : WARNING
+      const hot = isStriking && !isBlamed ? STRIKING : WARNING
       const tint =
         edge > 0 && redness < 1 ? mixColors(FOE_EDGE, hot, redness) : hot
       for (const { halos } of joints) {

@@ -96,7 +96,6 @@ export const lumbago: FoeKind = {
   // She sweeps through its light.
   bestWith: ["overdue"],
   // One is meant to stand right beside it.
-  isHarmless: () => true,
   softness: ({ mood }) => (mood === "rest" ? SOFTNESS : 1),
   act(foe, run) {
     foe.vx = 0

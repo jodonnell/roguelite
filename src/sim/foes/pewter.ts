@@ -125,7 +125,6 @@ export const pewter: FoeKind = {
   // leave no place to stand behind it.
   goesWith: ["candleback", "leaflet"],
   fits,
-  isHarmless: ({ mood }) => mood === "windup" || mood === "rest",
   guards(foe, { hero }, direction) {
     if (foe.mood === "rest") return false
     if (hero.y <= leanOf(foe).box.top + FROM_ABOVE) return false

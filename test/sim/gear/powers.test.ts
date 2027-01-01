@@ -13,7 +13,7 @@ import { spillGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { lossOf, putFoe } from "@/test/sim/finds/field"
-import { play, playUntil } from "@/test/sim/play"
+import { play, playUntil, struckBy } from "@/test/sim/play"
 import { inField } from "./dress"
 import { isReady } from "../look"
 
@@ -116,8 +116,7 @@ describe("the Late Post", () => {
     const { speed } = run.stats
     fell(run)
     play(run, {}, 20)
-    run.hero.safeSteps = 0
-    putFoe(run, 0)
+    struckBy(run, putFoe(run, 0))
     play(run, {}, 20)
     expect(run.gear.powers.feathers).toBe(0)
     expect(run.stats.speed).toBeCloseTo(speed)

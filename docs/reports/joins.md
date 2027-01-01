@@ -120,3 +120,19 @@ _Also mended:_ a test of whole sessions sometimes took a moment more than it may
 
 ![The Hundredwight hugs a little one](../shots/joins/12-hug.jpg)
 ![The Tallboyar's sleeve pulls the bellguard up](../shots/joins/13-sleeve.jpg)
+
+## Round 6
+
+- **ringers:** nobody in the game is an heir of a family any more. Whoever goes up is one of the town's bell ringers, who are not related. The
+  aunts and the uncle in the names of some rooms stayed, as they are nobody's of yours.
+- **touch-rule:** only a foe that strikes hurts you by touch, and it is red from its wind-up to the end of its strike. Lords have rules of their own.
+  So red means danger, and nothing else does. Foes stop short after a strike, and lose their patience if you hit them or run into them. After a hit you are as clear as a ghost until
+  you can be hurt again.
+  - _Doubt:_ the game is easier by it, for a young ringer by about a fifth to a third, as measured before parts 1 and 2 came in. Whoever only mashes
+    keeps one Omnibus or Sloshpot from ever striking.
+- **Mended: the choice of three.** With two quirks, or a tale of three lines, the words touched each other. Now everything that is told of a ringer
+  shares the room that there is, the panel is a little higher, and the longest texts get a little smaller. Above with words of the usual size, and below
+  with "Words: Larger". All tales in the picture are the longest that I found.
+
+![The choice of three, with two quirks each in the middle and on the right](../shots/joins/14-choice.jpg)
+![Foes at rest, winding up and striking](../shots/joins/15-red-hurts.jpg)

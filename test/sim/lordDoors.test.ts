@@ -20,7 +20,7 @@ import type { Run } from "@/src/sim/state"
 import { statsOf } from "@/src/sim/heirs"
 import { createFoe } from "@/src/sim/stepFoes"
 import { isOnThreshold } from "@/src/sim/threshold"
-import { newRun, play, playUntil } from "./play"
+import { newRun, play, playUntil, struckBy } from "./play"
 
 type Options = NonNullable<Parameters<typeof newRun>[0]>
 
@@ -289,10 +289,8 @@ describe("the great door", () => {
     const { run, hall, door } = before()
     const chaser = createFoe("candleback", 90, run.hero.x, run.hero.y)
     run.rooms[run.at].foes.push(chaser)
-    run.hero.safeSteps = 0
-    const { health } = run.hero
     // It hits, and one can press the key before one has come to again.
-    playUntil(run, () => run.hero.health < health, {}, 20)
+    struckBy(run, chaser)
     const after = run.hero.health
     press(run)
     playUntil(run, () => door.state !== "shut", {}, 60)

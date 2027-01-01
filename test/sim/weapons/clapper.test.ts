@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { swingPhase } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil } from "@/test/sim/play"
+import { play, playUntil, struckBy } from "@/test/sim/play"
 import { apart, HALL, lostBy, wield } from "./wield"
 
 const isFree = ({ hero }: Run) => hero.move === "free"
@@ -69,9 +69,7 @@ describe("the bell clapper", () => {
     const run = wield("clapper", HALL)
     const foe = apart(run, 40)
     play(run, { attack: true }, FULL)
-    run.hero.safeSteps = 0
-    foe.x = run.hero.x
-    play(run, { attack: true }, 1)
+    struckBy(run, foe, { attack: true })
     expect(run.hero.move).toBe("hurt")
     run.hero.safeSteps = 10_000
     playUntil(run, isFree)

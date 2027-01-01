@@ -104,7 +104,6 @@ export const fortywink: FoeKind = {
   gold: 15,
   // They keep the hero swinging.
   goesWith: ["leaflet", "biter"],
-  isHarmless: ({ mood }) => mood !== "strike",
   tramples: (foe) =>
     foe.mood === "strike" ? { box: boxOf(foe), damage: TRAMPLES } : null,
   act(foe, run) {

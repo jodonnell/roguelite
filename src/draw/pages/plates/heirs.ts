@@ -9,7 +9,7 @@ const WIDTH = 500
 const HEIGHT = 838
 export const HEIR_WINDOW = { width: WIDTH, height: HEIGHT }
 /** How far the hero stands above the sill. */
-export const HEIR_STANDS = 348
+export const HEIR_STANDS = 388
 
 /** A sky for each of them, from the outside to the middle. */
 const SKIES = [

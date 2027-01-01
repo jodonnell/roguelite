@@ -120,7 +120,6 @@ export const crumbailiff: FoeKind = {
   goesWith: ["sloshpot", "biter"],
   // It bowls with that one: see `pairs/skittles.ts`.
   bestWith: ["sloshpot"],
-  isHarmless: ({ attack }) => attack === "lost",
   lastAct: letSlip,
   parts: ({ mood, attack, aimX, aimY }) =>
     mood === "strike" && attack === "roll"

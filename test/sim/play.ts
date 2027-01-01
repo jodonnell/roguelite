@@ -8,6 +8,7 @@ import { type RoomName, rooms as templates } from "@/src/sim/rooms"
 import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import { clone } from "@/test/bot/clone"
+import type { Foe } from "@/src/sim/foes/foe"
 import type { Left } from "@/src/sim/leftBehind"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -231,6 +232,30 @@ export const playUntil = (
 ): GameEvent[] => {
   const events = play(run, keys, steps, until)
   if (!until(run)) throw new Error("It never happened")
+  return events
+}
+
+/**
+ * Has this foe strike the hero where it stands, as nobody does any harm by only being
+ * there. Tells all that happened until it has hit, whatever becomes of that hit.
+ */
+export const struckBy = (
+  run: Run,
+  foe: Foe,
+  keys: Partial<Input> = {},
+): GameEvent[] => {
+  const { hero } = run
+  hero.safeSteps = 0
+  const strike = () => {
+    const { x, y } = hero
+    // What it does in the first step of a strike, such as to throw, is over.
+    Object.assign(foe, { x, y, mood: "strike", moodSteps: 1, attack: "" })
+  }
+  const events: GameEvent[] = []
+  for (let i = 0; i < 40 && hero.safeSteps === 0 && !run.ending; i += 1) {
+    strike()
+    events.push(...play(run, keys, 1))
+  }
   return events
 }
 

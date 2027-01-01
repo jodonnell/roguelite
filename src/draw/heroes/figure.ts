@@ -700,8 +700,15 @@ const SPILL_HEIGHT = 132
 const PROUD_STEPS = 40
 /** It fades and comes back this fast while nothing can hurt it, and never flickers. */
 const SAFE_PACE = (Math.PI * 2) / 26
-/** In a heap it stays nearly whole, and its edge tells that nothing can hurt it. */
-const FADES = { usually: 0.2, inHeap: 0.06 }
+/**
+ * It is as clear as a ghost for just as long as nothing can hurt it: whoever runs
+ * through it then does no harm, and one sees why. In a heap it stays nearly whole, as it
+ * must be found, and its edge tells of it.
+ */
+const GHOSTLY = { usually: 0.48, inHeap: 0.62 }
+const GHOSTLY_SWAY = 0.12
+/** In its last steps it is whole again: from here on it can be hurt. */
+const WHOLE_IN = 6
 const BLINK_EVERY = 190
 const BLINK_STEPS = 7
 
@@ -1039,8 +1046,10 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       const isProud = sinceKnack < PROUD_STEPS && sinceHurt > PROUD_STEPS
       const isFading = isSafe && !isProud
       const wave = Math.cos(time * SAFE_PACE)
-      const fade = mix(FADES.usually, FADES.inHeap, rim)
-      parts.view.alpha = isFading ? 1 - fade + fade * wave : 1
+      const ghostly =
+        mix(GHOSTLY.usually, GHOSTLY.inHeap, rim) + GHOSTLY_SWAY * wave
+      const left = Math.min(1, hero.safeSteps / WHOLE_IN)
+      parts.view.alpha = isFading ? mix(1, ghostly, left) : 1
       parts.rim(rim * (isFading ? 0.75 + 0.25 * wave : 1))
       spill?.draw(x, y, frame.light, alpha)
       if (lamp) {

@@ -156,8 +156,7 @@ describe("the gallop of the war horse", () => {
   it("does nothing to a foe that is too near for a run-up", () => {
     const run = runWith(NEAR)
     const { health } = foeOf(run)
-    const before = run.hero.health
-    playUntil(run, ({ hero }) => hero.health < before, RIGHT)
+    playUntil(run, ({ hero }) => hero.x > foeOf(run).x, RIGHT)
     expect(foeOf(run).health).toBe(health)
   })
 

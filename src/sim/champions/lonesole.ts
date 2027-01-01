@@ -161,7 +161,6 @@ export const lonesole: Champion = {
   isTwo: true,
   traits: {
     flies: true,
-    isHarmless: ({ mood }) => mood !== "strike",
     softness: softWhenDazed,
     // It is only cut down by what happens in `feels`.
     onHit() {},

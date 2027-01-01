@@ -66,6 +66,12 @@ export const takesHarm = (run: Run, harm: Harm): boolean => {
   return !!now?.knack.takes?.(now.state, run, harm) || takeByCraft(run, harm)
 }
 
+/** The hero has run into a foe that does nothing to it now. */
+export const tellMet = (run: Run, foe: Foe) => {
+  const now = active(run)
+  if (run.hero.safeSteps === 0) now?.knack.meets?.(now.state, run, foe)
+}
+
 export const tellHurt = (run: Run, harm: Harm) => {
   tellCraftHurt(run, harm)
   const now = active(run)

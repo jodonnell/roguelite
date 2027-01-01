@@ -155,8 +155,6 @@ export const crumbailiff: Champion = {
   gold: 60,
   offers: true,
   traits: {
-    isHarmless: ({ reign, mood }) =>
-      reign?.pact === "offered" || mood === "rest",
     parts: ({ mood, attack, aimX, aimY, reign }) => {
       if (mood !== "strike" || attack !== TRICK || !reign) return []
       const half = reign.dough / 2
