@@ -163,6 +163,11 @@ const throwUp = (foe: Foe, { hero }: Run) => {
   const { left, right, y } = DRAWERS[throws.onto]
   const isThere = vy >= 0 || hero.y < y - THROWN_OVER
   foe.tall = { ...tall, throws: isThere ? null : { ...throws, vy } }
+  // His cuff goes along, and hangs under that drawer in the end.
+  if (throws.isPull && tall.sleeve) {
+    const low = Math.max(hero.y, y + CELL)
+    foe.tall = { ...foe.tall, sleeve: { ...tall.sleeve, y: low } }
+  }
   const aside = (left + right) / 2 - hero.x
   if (hero.move !== "free") startMove(hero, "free")
   Object.assign(hero, {
@@ -174,12 +179,12 @@ const throwUp = (foe: Foe, { hero }: Run) => {
 }
 
 /** The hero flies up to over this drawer. */
-const sendUp = (foe: Foe, run: Run, onto: number) => {
+const sendUp = (foe: Foe, run: Run, onto: number, what: "throws" | "pulls") => {
   const { hero } = run
   const high = Math.max(0, hero.y - DRAWERS[onto].y + THROWN_OVER)
   const vy = -Math.sqrt(2 * THROW_SLOWS * high) - THROW_SLOWS
-  foe.tall = { ...tallOf(foe), throws: { vy, onto } }
-  run.events.push({ type: "tall", what: "throws", x: hero.x, y: hero.y })
+  foe.tall = { ...tallOf(foe), throws: { vy, onto, isPull: what === "pulls" } }
+  run.events.push({ type: "tall", what, x: hero.x, y: hero.y })
 }
 
 /** From so near his sleeve takes along who has knotted it. */
@@ -203,7 +208,7 @@ const pullUp = (foe: Foe, run: Run) => {
   // His breath goes out of him, and the drawer springs open.
   foe.tall = { ...tall, shut: tall.shut.map((one, i) => (i === by ? 0 : one)) }
   hero.safeSteps = Math.max(hero.safeSteps, PULLED_STEPS)
-  sendUp(foe, run, by)
+  sendUp(foe, run, by, "pulls")
 }
 
 /** Two locks are gone, and all that they kept shut shoots open, from below to the top. */
@@ -229,7 +234,7 @@ const burst = (foe: Foe, run: Run) => {
   const { x, y } = LOCKS[at]
   run.events.push({ type: "tall", what: "breaks", x, y })
   hero.safeSteps = Math.max(hero.safeSteps, BURST_STEPS + 20)
-  sendUp(foe, run, nextDrawer(tallOf(foe).storey, run))
+  sendUp(foe, run, nextDrawer(tallOf(foe).storey, run), "throws")
 }
 
 /** A lock that has had enough is covered by his other sleeve, or an eye swells shut. */

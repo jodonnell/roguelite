@@ -145,8 +145,8 @@ export type Tall = Readonly<{
   falls: readonly number[]
   /** For how many more steps he is out of breath, and blows do more. */
   gasps: number
-  /** How fast he still throws the hero up, and to above which drawer. */
-  throws: Readonly<{ vy: number; onto: number }> | null
+  /** How fast he still throws the hero up, to above which drawer, and if by his sleeve. */
+  throws: Readonly<{ vy: number; onto: number; isPull: boolean }> | null
 }>
 
 const isOpening = ({ storey }: Pick<Tall, "storey">, i: number) => {

@@ -385,6 +385,9 @@ describe("what the Tallboyar does to who climbs him", () => {
         knot(run)
         play(run, {}, 45)
         expect(run.hero.y, `storey ${storey}`).toBeLessThan(DRAWERS[by].y + 2)
+        // His sleeve has come along, and is under that drawer.
+        const cuff = tallIn(run).sleeve?.y ?? 0
+        expect(Math.abs(cuff - DRAWERS[by].y)).toBeLessThan(2 * CELL)
         // And he still gasps, so that it is worth being there.
         expect(tallIn(run).gasps).toBeGreaterThan(20)
       }

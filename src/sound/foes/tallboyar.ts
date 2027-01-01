@@ -130,6 +130,12 @@ export const fallsOpen = {
     knock(synth, { pitch: 150, loud: 0.7 })
     breath(synth, { from: 900, to: 300, attack: 0.05, length: 0.5, loud: 0.4 })
   },
+  /** A long piece of cloth that is pulled out of somebody's hand, or with it. */
+  pulls(synth: Synth) {
+    flap(synth, { pitch: 340, length: 0.16, loud: 0.6 })
+    flap(synth, { pitch: 620, after: 0.12, length: 0.22, loud: 0.5 })
+    boing(synth, { from: 180, to: 520, length: 0.3, loud: 0.34, rate: 22 })
+  },
   throws: (synth: Synth) =>
     boing(synth, { from: 130, to: 440, length: 0.34, loud: 0.5, rate: 18 }),
 } satisfies Record<string, (synth: Synth) => void>
