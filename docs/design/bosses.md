@@ -38,6 +38,8 @@ that, in a way that only it can. Hard is good, if one knows why one fell. Long i
 ## What to do about a bad answer
 
 - **A slog** is mended by more chances and not by less health. Look at the longest wait first, and put an answer into it.
+- **The right answer is followed by a wait?** Then the reward comes where the hero can't get at it. Bring one of them to the other.
+- **Nearly right did nothing?** That teaches nobody. Let half an answer do half as much, and be seen.
 - **Too easy** is seldom too weak. Mostly there is one place or one move that answers everything. Take that away, and leave the numbers.
 - **Too hard for one hero** is mostly one attack that he can't answer. Find that one, and leave the hero as he is.
 - **Dull** means that the boss could do its dance without the hero. Let what it does depend on where the hero stands.
