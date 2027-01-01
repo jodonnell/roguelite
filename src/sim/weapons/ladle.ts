@@ -3,7 +3,7 @@ import type { Weapon } from "./weapon"
 /** She has fed worse than these. */
 export const ladle: Weapon = {
   name: "Soup Ladle",
-  blurb: "Hits fill it. Strike back to serve hot.",
+  blurb: "Hits fill it. Dodge, then hit: soup flies.",
   hero: "grandmother",
   tier: 3,
   change: ({ damage, reach }) => ({
