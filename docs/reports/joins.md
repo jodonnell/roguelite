@@ -16,3 +16,10 @@ for half a minute of game time in a browser without an error. Nothing had to be 
   - _Doubt:_ the cracks make a full room brighter, and two hints at once are a lot to read. Fine for a trial, not for more.
 
 ![Above, cracks about to break. Below, a fright](../shots/joins/1-crack-and-boo.jpg)
+
+- **own-miller:** no hit gets the miller's raised stone down any more: it costs him health, and fills the stone at once. Flour that goes
+  off in the face of a lord stops its blow. He has clearer glass and a blue neckerchief that flies behind him.
+- **own-angler:** what lies on top of the angler's boat matters now, and a tap of the spell key chooses what bites next. Each thing is
+  thrown in its own way, and a pike or a helmet takes a hit for you.
+  - _Changed:_ both had taught the bot to weigh a hit anew. It now does both.
+  - _Doubt:_ the pages can't tell of the tap or of the flour in a lord's face. A player has to find them.
