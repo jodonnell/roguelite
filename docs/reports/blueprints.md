@@ -20,13 +20,15 @@ What is found in a castle is now a blueprint: bring it home, pay gold, and the f
 
 ## Measured, with bots
 
-- Over 30 runs an heir finds **1** blueprint in the middle and brings **1** home. A family has its first piece made for the third heir.
+- **Over 30 runs the middle heir finds no blueprint and brings none home**, since the way to the first lord became harder; before that it
+  was 1 and 1. On average it is about one found in two runs, and one home in three. A family has its first piece for the third heir or later.
 - **Lead is clearly worth more than feathers for its price:** at the first lord bots win 33% with a piece, 17% with such feathers and 22%
   with nothing. At the lord of each later part, piece against feathers: brass 19% and 19%, silver 22% and 8%, amethyst 36% and 44%,
   starlight 64% and 61%. That is 36 fights each, so less than about 15 points may be chance. See `npm run balance tiers`, `pieces` and
   `blueprints`. No bot of the castle tests got lost.
 
 ## What is weak
+- **Blueprints may now be too rare** for who falls early. `ground.ts` says where they lie.
 - **Brass and amethyst** are no better than feathers for their gold, though I raised them once. Turn `MIGHT` in `tiers.ts`.
 - The sixth heir still wears mostly lead: nobody has played with the higher tiers.
 
