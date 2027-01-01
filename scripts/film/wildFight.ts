@@ -82,6 +82,8 @@ const fight = (fun: FunName, hero: HeroName, steps: number) => (): Scene => {
     game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
     step(buttons) {
       run.hero.health = run.stats.health
+      // Nobody leaves by a door: there is nothing behind it here.
+      run.hero.x = Math.min(x + 15 * CELL, Math.max(x - 15 * CELL, run.hero.x))
       if (room.foes.length < 2) fill()
       stepRun(run, { ...buttons, ...bot.input(), ...pressFor(run) })
     },
