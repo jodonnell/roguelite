@@ -41,12 +41,13 @@ const spill = (
   { look, value }: Pick<Loot, "look" | "value">,
   x: number,
   y: number,
+  force = 1,
 ) => {
   const size = look === "coin" ? COIN_SIZE : CAKE_SIZE
   run.rooms[run.at].loot.push({
     ...createBody(x, y + size / 2, size, size),
-    vx: draw(run, 13) - 6,
-    vy: -8 - draw(run, 8),
+    vx: (draw(run, 13) - 6) * force,
+    vy: (-8 - draw(run, 8)) * force,
     look,
     value,
     age: 0,
@@ -55,13 +56,19 @@ const spill = (
   })
 }
 
-/** Spills this much gold, in as many coins as it takes. */
-export const scatterGold = (run: Run, total: number, x: number, y: number) => {
-  const coins = Math.min(MOST_COINS, total)
+/** Spills this much gold, in as many coins as it takes. `force` throws them farther. */
+export const scatterGold = (
+  run: Run,
+  total: number,
+  x: number,
+  y: number,
+  { most = MOST_COINS, force = 1 } = {},
+) => {
+  const coins = Math.min(most, total)
   for (let i = 0; i < coins; i += 1) {
     const value = Math.floor((total * (i + 1)) / coins)
     const before = Math.floor((total * i) / coins)
-    spill(run, { look: "coin", value: value - before }, x, y)
+    spill(run, { look: "coin", value: value - before }, x, y, force)
   }
 }
 

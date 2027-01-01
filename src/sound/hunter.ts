@@ -78,6 +78,14 @@ const SOUNDS: Readonly<Record<What, (synth: Synth) => void>> = {
     coin(synth, 0.16, 0.12, 988)
     coin(synth, 0.16, 0.22, 1318)
   },
+  /** One coin after the other falls into something deep, and it is shut. */
+  takes(synth) {
+    drone(synth, { pitch: 65, to: 49, loud: 0.3, attack: 0.3, length: 1.9 })
+    const falls = [0.35, 0.47, 0.57, 0.66, 0.74, 0.81, 0.87, 0.93, 0.98, 1.03]
+    falls.forEach((after, i) => coin(synth, 0.15, after, 1568 - i * 88))
+    wingbeat(synth, 0.55, 1.3)
+    coin(synth, 0.2, 1.62, 587)
+  },
   /** That was more than it had meant to spend. */
   flees(synth) {
     breath(synth, { from: 700, to: 2100, length: 0.34, loud: 0.42 })

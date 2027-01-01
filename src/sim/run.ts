@@ -58,6 +58,7 @@ import { createHidden } from "./hidden/hidden"
 import { placeHidden } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
 import { type Beaten, drawIdea } from "./ideas"
+import { type Hoard, NO_HOARD } from "./hunter/hoard"
 import { releaseHunter, stepHunter } from "./hunter/stepHunter"
 import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
@@ -152,6 +153,8 @@ type RunOptions = Readonly<{
   before?: Run
   /** What there is to this part, if it isn't to be drawn: see `attractions.ts`. */
   holds?: readonly Attraction[]
+  /** What the hunter has of the family's gold. */
+  hoard?: Hoard
 }>
 
 /** From numbers of its own, so that nothing else depends on what is drawn. */
@@ -182,6 +185,7 @@ export const startRun = ({
   from = part,
   before,
   holds: wanted,
+  hoard,
 }: RunOptions): Run => {
   const keeper = { random }
   // Some of them change while it is on its way.
@@ -319,6 +323,7 @@ export const startRun = ({
     recipe,
     hidden: createHidden(lore),
     hunter: null,
+    hoard: hoard ?? before?.hoard ?? NO_HOARD,
     folk: createCompany(castle.start, known),
     gear: createGear(random, {
       ...gear,

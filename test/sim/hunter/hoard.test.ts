@@ -1,0 +1,123 @@
+import { describe, expect, it } from "vitest"
+import { onward } from "@/src/sim/descent"
+import {
+  cunningOf,
+  type Hoard,
+  MOST_CUNNING,
+  NO_HOARD,
+  takeFrom,
+} from "@/src/sim/hunter/hoard"
+import { isHere } from "@/src/sim/hunter/hunter"
+import { hurtFoe, hurtHero } from "@/src/sim/hurt"
+import { createLegacy, endRun, learnedIn } from "@/src/sim/legacy"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import type { Run } from "@/src/sim/state"
+import { play, playUntil } from "../play"
+import { chased, huntOf } from "./hunts"
+
+const WREN = { name: "Wren Tully", hero: "bellguard", gold: 300 } as const
+const ODA = { name: "Oda Tully", hero: "beekeeper", gold: 112 } as const
+
+/** What it holds after it has felled these, one after the other. */
+const after = (...heirs: readonly (typeof WREN | typeof ODA)[]): Hoard =>
+  heirs.reduce<Hoard>(takeFrom, NO_HOARD)
+
+const met = (hoard: Hoard = NO_HOARD) => {
+  const run = chased({ hoard })
+  playUntil(run, isHere, {}, 4000)
+  return { run, foe: huntOf(run).foe }
+}
+
+/** The last blow that this heir ever gets is one of these. */
+const fellBy = (run: Run, by: Parameters<typeof hurtHero>[3]) => {
+  Object.assign(run.hero, { safeSteps: 0, health: 1, moths: 0, eggs: 0 })
+  hurtHero(run, 1e6, run.hero.x + 1, by)
+  play(run, {}, STEPS_PER_SECOND / 2)
+}
+
+describe("the hoard of the hunter", () => {
+  it("gets all that whoever it fells has on it", () => {
+    const { run, foe } = met(after(ODA))
+    run.gold = 300
+    fellBy(run, { foe })
+    expect(run.gold).toBe(0)
+    expect(run.hoard.gold).toBe(ODA.gold + 300)
+    const legacy = createLegacy(1)
+    endRun(legacy, run)
+    expect(legacy.gold).toBeLessThan(300)
+    expect(legacy.hoard.gold).toBe(ODA.gold + 300)
+    expect(legacy.hoard.kept.map(({ hero }) => hero)).toEqual([
+      "beekeeper",
+      run.heir.hero,
+    ])
+    expect(legacy.family.at(-1)?.taken).toBe(300)
+  })
+
+  it("takes it once, however long the fall is looked at", () => {
+    const { run, foe } = met()
+    run.gold = 300
+    fellBy(run, { foe })
+    play(run, {}, STEPS_PER_SECOND)
+    expect(run.hoard.gold).toBe(300)
+    expect(run.hoard.felled).toBe(1)
+  })
+
+  it("gets nothing of who falls to anything else", () => {
+    const { run } = met(after(ODA))
+    run.gold = 300
+    fellBy(run, "spikes")
+    expect(run.gold).toBe(300)
+    expect(run.hoard).toEqual(after(ODA))
+  })
+
+  it("goes along into the next part of the castle", () => {
+    const { run } = met(after(WREN, ODA))
+    run.last = 4
+    run.passing = 1e6
+    const next = onward(run)
+    expect(next.hoard).toEqual(run.hoard)
+    expect(huntOf(next).foe.hoard).toEqual(run.hoard)
+  })
+
+  it("is all given back to who beats it, to be carried home", () => {
+    const { run, foe } = met(after(WREN, ODA))
+    const own = met().run
+    hurtFoe(own, huntOf(own).foe, 1e6, 1)
+    hurtFoe(run, foe, 1e6, 1)
+    const lying = ({ rooms, at }: Run) =>
+      rooms[at].loot.reduce((sum, { value }) => sum + value, 0)
+    expect(lying(run) - lying(own)).toBe(WREN.gold + ODA.gold)
+    expect(run.hoard.gold).toBe(0)
+    expect(run.hoard.kept).toEqual([])
+    expect(run.hoard.returned).toEqual([
+      { name: run.heir.name, gold: WREN.gold + ODA.gold },
+    ])
+    expect(run.events).toContainEqual(
+      expect.objectContaining({ what: "beaten", gold: WREN.gold + ODA.gold }),
+    )
+  })
+
+  it("is empty for good once it was beaten, also if the page is closed", () => {
+    const { run, foe } = met(after(WREN))
+    hurtFoe(run, foe, 1e6, 1)
+    expect(learnedIn(createLegacy(1), run).hoard.gold).toBe(0)
+  })
+
+  it("makes it more cunning with each heir, up to a point", () => {
+    expect(cunningOf({})).toBe(0)
+    expect(after(WREN).cunning).toBe(1)
+    const many = after(...Array.from({ length: 20 }, () => ODA))
+    expect(many.cunning).toBe(MOST_CUNNING)
+    expect(many.gold).toBe(20 * ODA.gold)
+  })
+
+  it("leaves it a step less cunning when it loses that", () => {
+    const { run, foe } = met(after(WREN, ODA, WREN))
+    hurtFoe(run, foe, 1e6, 1)
+    expect(run.hoard.cunning).toBe(2)
+    const { run: other, foe: fresh } = met()
+    hurtFoe(other, fresh, 1e6, 1)
+    expect(other.hoard.cunning).toBe(0)
+    expect(other.hoard.returned).toEqual([])
+  })
+})
