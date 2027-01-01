@@ -43,6 +43,7 @@ import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
 import { createBossName } from "./moments/bossName"
 import { createLordSays } from "./moments/lordSays"
+import { createRecallsView } from "./revenge/recalls"
 import { createPrizeView } from "./moments/prize"
 import type { Hands } from "./pages/page"
 import { createQuirksView } from "./quirks/view"
@@ -110,6 +111,7 @@ export const createView = (
   const things = createThingsView()
   const roomName = createRoomName()
   const bossName = createBossName()
+  const recalls = createRecallsView()
   const trade = createTradeView(hands)
   const folk = createFolkView(hands)
   const homeward = createHomewardWords(hands)
@@ -158,6 +160,11 @@ export const createView = (
       view: roomName.view,
       step: roomName.step,
       draw: () => roomName.draw(world),
+    },
+    {
+      view: recalls.behind,
+      step: recalls.step,
+      draw: () => recalls.draw(world),
     },
     {
       view: bossName.view,
@@ -236,6 +243,7 @@ export const createView = (
     { view: traps.front },
     { view: greeting.view, step: (now) => greeting.step(now, seen) },
     createLordSays(),
+    { view: recalls.front },
     { view: folk.words },
     homeward,
   ]
