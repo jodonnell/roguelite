@@ -1,9 +1,9 @@
 import type { RoomTemplate } from "./template"
 
 /**
- * Where one comes up from the part below. A giant took off his boots here too, heel to
- * heel, and one climbs them by toe, strap and rim. All others stand on two shelves. One
- * of a small pair lies there alone, and its mat is on the floor.
+ * Where one comes up from the part below. A giant took off his boots here too, one to
+ * each side of the window, and one climbs them by toe and rim. One of a small pair lies
+ * up there alone, and its mat is on the floor.
  */
 export const landing: RoomTemplate = {
   kind: "start",
@@ -14,16 +14,16 @@ export const landing: RoomTemplate = {
 #..............................#
 #..............................#
 #..............................#
-#........------------..........#
+#.........------------.........#
 #..............................#
-#..1...........................#
-#.-------.............-------..#
-#..............................#
-#..............................#
-#.........----...----..........#
+#...1..........................#
+#.-------..............-------.#
 #..............................#
 #..............................#
-L....-----...........-----.....R
+#.........----....----.........#
+#..............................#
+#..............................#
+L......----..........----......R
 L..............................R
 L..o...........@....2......o.o.R
 ######----######################
