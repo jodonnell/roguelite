@@ -1,10 +1,16 @@
 import type { RoomTemplate } from "./template"
 
-/** A round dovecote. Its chest is under the roof, and its ladder turns. */
+/**
+ * A round dovecote with a ladder that turns. Somebody hid silver under its roof, and
+ * the letters that roost there have been waiting for an answer.
+ */
 export const paperVault: RoomTemplate = {
   kind: "treasure",
   name: "The Dovecote of Letters",
   tale: "Letters that nobody answered fold themselves, and roost.",
+  traps: [
+    { kind: "letters", column: 1, row: 2, columns: 30, rows: 14, isDare: true },
+  ],
   furniture: { 1: "turnpole", 2: "letterGoose" },
   picture: String.raw`
 ################################
@@ -12,12 +18,12 @@ export const paperVault: RoomTemplate = {
 #########/............\#########
 ########/..............\########
 #######/...........2....\#######
-######/.$................\######
+######/.*................\######
 #####/-----...............\#####
 #####......................#####
 ####/.....2..............2.\####
 ####........................####
-####.o.................----o####
+####..................----.####
 ####----..................--####
 ####....2..............2....####
 L..............................R

@@ -62,4 +62,38 @@ export const quietFloorFilms: Readonly<Record<string, () => Scene>> = {
       press: (at) => ({ attack: at % 70 > 64, left: at > 40 && at < 60 }),
       steps: 260,
     }),
+  /** Somebody took the silver, and is out of each row just in time. */
+  "quiet-letters": () =>
+    inRoom({
+      room: "paperVault",
+      floor: 16,
+      column: 15,
+      stage: (run) => {
+        alone(run)
+        const { props } = run.rooms[run.at]
+        props.splice(0)
+      },
+      press: (_, run) => {
+        const [trap] = run.rooms[run.at].traps
+        const isSoon =
+          trap.mood === "windup" ? trap.moodSteps > 56 : trap.mood === "strike"
+        return { jump: isSoon && trap.at < 300, attack: trap.at > 700 }
+      },
+      steps: 420,
+    }),
+  /** The one that lies about goes home, and both show the way. */
+  "quiet-boots": () =>
+    inRoom({
+      room: "landing",
+      floor: 16,
+      column: 21,
+      stage: (run) => {
+        const { pieces } = run.rooms[run.at]
+        const [boot] = pieces.filter(({ kind }) => kind === "boot")
+        Object.assign(boot, { x: run.hero.x - 100, y: run.hero.y })
+        run.hero.facing = -1
+      },
+      press: (at) => ({ attack: at % 60 > 50 && at < 120 }),
+      steps: 420,
+    }),
 }
