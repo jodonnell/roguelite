@@ -31,13 +31,13 @@ import { canAnswer, isRiposte } from "@/src/sim/heroes/styles/grandmother"
 import { TIGHT_STEPS } from "@/src/sim/heroes/knacks/yarn/tug"
 import type { Run } from "@/src/sim/state"
 
-const SKIN = "#f2b08c"
-const SKIN_DEEP = "#8a4a86"
-const HAIR = "#d4dcf4"
+const SKIN = "#ffb088"
+const SKIN_DEEP = "#a04668"
+const HAIR = "#e6e6f2"
 const HAIR_DEEP = "#6a70b8"
-const COAT = "#6474c8"
-const COAT_DEEP = "#2a2468"
-const COAT_HIGH = "#c4d0ff"
+const COAT = "#4c64c4"
+const COAT_DEEP = "#221a5c"
+const COAT_HIGH = "#a8c4ff"
 const GOLD = "#ffc648"
 const GOLD_DEEP = "#a8582a"
 
@@ -49,8 +49,11 @@ const running = (stride: number): Change => {
   const swing = Math.sin(stride)
   const lift = Math.cos(stride)
   return {
-    lean: 0.06,
-    bodyY: 1 - Math.abs(lift) * 4,
+    lean: 0.09,
+    bodyY: 3 - Math.abs(lift) * 7,
+    // Her head stays level, whatever goes on below.
+    helmY: Math.abs(lift) * 3,
+    bodyTurn: swing * 0.03,
     // Upright before her, as if on parade.
     ...hold(66, -72 + Math.abs(lift) * 3, -1.36 + swing * 0.05),
     ...handOnBack,
@@ -363,13 +366,23 @@ const moves: Partial<Moves> = {
     ...handOnBack,
   },
   fallen: fallenWith([50, -17, 0.06], undefined, 0.3),
-  // A salute, as at the end of a lesson.
-  proud: (time) => ({
-    tall: 1.02,
-    helmTurn: 0.14 * once((time - 24) / 30),
-    ...hold(66, -88, -1.5),
-    ...handOnBack,
-  }),
+  // A salute, as at the end of a lesson: up before her nose, and away with it.
+  proud: (time) => {
+    if (time < 30) {
+      return { tall: 1.05, bodyX: -3, ...hold(58, -86, -1.5), ...handOnBack }
+    }
+    const nod = once((time - 34) / 40)
+    return {
+      tall: 1.02 - nod * 0.05,
+      bodyX: 5,
+      bodyTurn: 0.03 + nod * 0.1,
+      helmTurn: nod * 0.2,
+      ...hold(88, -62, 0.12),
+      ...handOnBack,
+      nearLegX: 26,
+      nearLegTurn: -0.2,
+    }
+  },
   // She tries the rapier in the air: up, across, and back.
   bored: (time) => {
     const cut = Math.sin(time * 0.16)
@@ -562,17 +575,19 @@ const helm: Glass = [
       depth: 0.8,
       strokes: [
         // Hollow cheeks, and the mouth of one who has counted your stitches.
-        wash([-2, -14, 7, -6, 13, 4], 7, 0.45),
+        wash([-4, -14, 4, -4, 9, 5], 7, 0.32),
         line([19, 0, 27, -2.5, 36, 0], 2.4),
         line([15, -5, 16, 0, 19, 4], 1.4, { strength: 0.6 }),
         // The wing of her nose, and the light on its back.
         line([42, -13, 38, -10, 41, -6], 1.8, { strength: 0.7 }),
         wash([46, -22, 54, -13], 4, 0.6, "light"),
         line([21, 5, 27, 5.5, 32, 4.5], 1.3, { strength: 0.5 }),
-        spot(round(7, -8, 6, 4), "#ff8a9a", {
-          strength: 0.35,
-          soft: 5,
-        }),
+        ...[
+          [6, -9],
+          [37, -12],
+        ].map(([x, y]) =>
+          spot(round(x, y, 7, 5), "#ff6a78", { strength: 0.5, soft: 5 }),
+        ),
       ],
     },
   },
@@ -585,8 +600,8 @@ const helm: Glass = [
     painted: { deep: GOLD_DEEP },
   },
   ...[
-    [7, -30, 13.5],
-    [32, -30, 12],
+    [5, -30, 15],
+    [33, -30, 13.5],
   ].flatMap(([x, y, size]): Shape[] => [
     {
       points: oval(x, y, size),
@@ -606,12 +621,12 @@ const helm: Glass = [
 ]
 
 const eyesIn = (look: Look): Glass =>
-  [-13, 12].flatMap((x, i) =>
+  [-15, 13].flatMap((x, i) =>
     lampEye(
       {
         x,
         y: 0,
-        size: i ? 6 : 6.8,
+        size: i ? 7 : 7.8,
         color: "#58c8ff",
         high: "#d8fbff",
         inward: i ? -1 : 1,
@@ -746,16 +761,35 @@ const body: Glass = [
     outer: 2.2,
     painted: { deep: GOLD_DEEP, high: "#fff6d0" },
   })),
+]
+
+/** Once round her neck goes the scarf, as thick as she could knit it. */
+const scarf: Glass = [
   {
-    // A collar up to her chin.
-    points: [-20, -76, 20, -76, 27, -60, 12, -55, 0, -60, -12, -55, -27, -60],
-    colors: [HAIR],
-    outer: 4.2,
+    points: [
+      -34, 2, -38, 14, -32, 27, -12, 35, 10, 37, 30, 31, 39, 19, 36, 5, 22, -3,
+      0, -6, -20, -4,
+    ],
+    colors: [YARN],
+    light: 1.1,
+    outer: 5,
+    inner: 2.4,
+    cut: alongLines([-4, -10, 2, 14, -4, 40]),
     painted: {
-      deep: HAIR_DEEP,
-      strokes: between([-17, -74, -21, -59], [18, -74, 22, -59], 8, (points) =>
-        line(points, 1.5, { strength: 0.55 }),
-      ),
+      deep: YARN_DEEP,
+      high: YARN_HIGH,
+      round: 13,
+      strokes: [
+        ...along([-34, 11, -14, 18, 8, 20, 36, 13], 6, (x, y, way) =>
+          stitch(x, y, 5.5, way),
+        ).flat(),
+        ...along([-32, 23, -12, 29, 10, 30, 34, 24], 6, (x, y, way) =>
+          stitch(x, y, 5, way),
+        ).flat(),
+        // Her chin keeps the light off it.
+        wash([-22, 2, 8, 8, 34, 4], 9, 0.45),
+        wash([22, 30, 34, 22, 36, 12], 4, 0.45, "light"),
+      ],
     },
   },
 ]
@@ -764,8 +798,8 @@ const body: Glass = [
 const cape: Glass = [
   {
     points: [
-      0, -11, 30, -15, 62, -17, 84, -17, 98, -14, 88, -8, 101, -1, 88, 3, 97,
-      11, 82, 15, 62, 16, 30, 14, 0, 9,
+      0, -12, 30, -17, 62, -20, 88, -21, 106, -17, 94, -10, 110, -2, 95, 4, 105,
+      13, 88, 19, 62, 19, 30, 16, 0, 11,
     ],
     colors: [YARN],
     light: 1.05,
@@ -776,10 +810,10 @@ const cape: Glass = [
       round: 9,
       strokes: [
         ...[-8, 0, 8].flatMap((y) =>
-          along([6, y, 82, y * 1.15], 7, (x, at) => stitch(x, at, 5)).flat(),
+          along([6, y, 88, y * 1.25], 7, (x, at) => stitch(x, at, 5)).flat(),
         ),
         ...[22, 54].map((x) =>
-          line([x, -16, x + 2, 0, x, 15], 5, {
+          line([x, -18, x + 2, 0, x, 17], 5, {
             width: [5],
             paint: "#fff0fa",
             strength: 0.75,
@@ -856,7 +890,7 @@ export const grandmother: HeroGlass = {
     nearShoulder: { x: 20, y: -80 },
     farShoulder: { x: -20, y: -80 },
     cape: { x: -16, y: -86 },
-    hanging: [0.45, 0.35, 0.25, 0.2, 0.2].map((by) => Math.PI / 2 + by),
+    hanging: [1.25, 0.85, 0.55, 0.5, 0.65].map((by) => Math.PI / 2 + by),
   },
   helm,
   hat,
@@ -868,8 +902,9 @@ export const grandmother: HeroGlass = {
     hurt: eyesIn("shut"),
   },
   body,
+  collar: scarf,
   nearArm: sleeve(COAT),
-  farArm: sleeve("#4a55a4"),
+  farArm: sleeve("#3a4a9c"),
   nearLeg: bootOf("#4a3f8c"),
   farLeg: bootOf("#372e70"),
   cape,
