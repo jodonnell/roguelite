@@ -116,16 +116,44 @@ The first three columns are of the whole picture with its bars, so they are a li
   On the sheets it is 25 in the fight. At his end it is 81, which is more than any other room: the page that lights up made it 76
   before. I left it so, as it is the end of the game.
 
+## The fifth round
+
+I looked at the sheets of heroes, foes, folk and pages, at some fifty rooms, and at the hunter, the basket, the cards, the feathers and
+the map. Eleven things were the weakest. Each has a commit of its own, and pictures with before at the left or above:
+
+| Was weak                                                                                       | Now                                                                                                                 |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| The hunter: with four hats, two cords and a purse nothing of it was seen                       | One hat on its head, one on each side, one cord ([picture](../shots/art/5-hunter.jpg))                              |
+| The page of the heirs: a long tale lay on the name and on the gauges                           | Each has its own line ([picture](../shots/art/5-heirs.jpg))                                                         |
+| The page after a fall: two loose white strokes, as the lost blueprints under them had vanished | The blueprints are seen, and struck out ([picture](../shots/art/5-lost-prints.jpg))                                 |
+| The gate: candles that can't be lit yet were nearly black                                      | Dim, and one sees who they are ([picture](../shots/art/5-gate.jpg))                                                 |
+| The chronicle: a bat over its neighbors, candles over the frame                                | Each picture in its pane ([picture](../shots/art/5-chronicle.jpg))                                                  |
+| What hangs nearest to the eye was as bright as what one plays with                             | Darker, and the ladles don't look like coins ([picture](../shots/art/5-front-and-windows.jpg))                      |
+| Pale panes were the brightest of the wall in a fight                                           | The sky behind all windows is a third darker while there are foes (same picture)                                    |
+| Three rooms full of paper were too light                                                       | `quietPlease` 36 to 31 and 93 to 79 when won, `writingMachine` 41 to 37 ([picture](../shots/art/5-paper-rooms.jpg)) |
+| Prices lay on the feathers next to them                                                        | Smaller, and smallest where there isn't enough gold ([picture](../shots/art/5-prices.jpg))                          |
+| The bunting under ceilings had the gold of the ground                                          | Duller: bright gold is what one can stand on ([picture](../shots/art/5-ceilings.jpg))                               |
+| The unrolled map had a thin violet line around it                                              | The gold frame that the pages have ([picture](../shots/art/5-map.jpg))                                              |
+
+**In front, to stand on, and out:** ways out are plain in every room I saw: mint, with arrows and a lamp. What is to stand on has gold or an
+icy edge, and since the ceilings are duller nothing else has that gold. What is in front was the weakest of the three, and is dark now.
+
+**Good as they are:** the foes of the deeper parts, the folk, the heroes, the washing basket, the cards of a bargain, and the guard
+room and the band room but for what the table says. The cloth of Supper for One stays light in a fight, as foes are seen against it.
+
+**Not looked at:** the rooms that no one asked about by name and that were already on the sheets of round four, and weapons, which
+claude/class-weapons is at. Things that move I saw in single pictures, not in motion.
+
+The sheets of rooms had stopped working, as the hunter in them looked for ways out that aren't there. They work again.
+
 ## What is weak, and what it should become
 
 The weakest first.
 
-1. **The name of the game** is still "Game Name" (`src/draw/pages/title.ts`, `index.html`). Once there is one, its letters should be cut
-   from glass and leaded, as all else on that page is.
-2. **At the gate, candles that aren't lit are nearly black,** so one can't tell who they are before choosing. Those that can be lit
-   should be seen as well as the first three are. For claude/pages.
-3. **In the chronicle, deeds that aren't done are too dark to be read as pictures.** Twice as bright, and in one color, would do.
-   For claude/pages.
+1. **The wardrobe is busy:** each price has the brightest yellow of the page, and all blueprints are the same blue, so what one wears
+   doesn't stand out. The egg that leads back to the hen looks like a stone.
+2. **The feathers at the edge of the page of upgrades** are cut by its frame, with their prices.
+3. **The map is flat** inside of its frame: its rooms are plain paint, and not glass.
 4. **The upgrades are flatter than all else.** They are cut and leaded alike, but not painted, as they are drawn on a page's plate.
 5. **The four dark rooms have light now, but much stone around it,** so their numbers grew by little. More would need another shape.
 6. **The ribbons** are still the brightest room in a fight. What is left is the ground, which has to be seen.
@@ -134,6 +162,9 @@ The weakest first.
 
 ## What a person should judge
 
+- Whether the hunter is still funny enough with two hats less. They are `worn` in `src/draw/foes/vespergilt.ts`.
+- Whether a fight is still light enough behind the windows: `OUTSIDE` in `src/draw/room.ts`.
+- Whether prices that are too high can be read from a sofa: `TAG` in `src/draw/pages/hen/feather.ts`.
 - Whether a boss is still seen at once when two thirds of its health are gone, above all Tollcrab, who is orange before orange. Less
   light is `STAGES` in `src/draw/glass/bossLight.ts`, and the swell with each third is `THIRD` in `src/draw/room.ts`.
 - Whether one misses the hats that one found. They are only seen in the wardrobe now.
@@ -160,6 +191,8 @@ The weakest first.
 
 ## Changed outside of my job
 
+- Fifth round: `src/draw/pages/` (`heirs.ts`, `gate.ts`, `broughtPrints.ts`, `hen/feather.ts`), `src/draw/deeds/index.ts`,
+  `src/draw/hud/wholeMap.ts`, `src/draw/hunter/purse.ts` and `src/draw/foes/vespergilt.ts`: places, sizes and colors only.
 - `src/draw/furniture/`: the eyes in `osbertsDoor.ts`, `soundSleeper.ts`, `sleepingStar.ts` and `castleEyes.ts`, and nothing else
   there.
 - `src/draw/candles/`, `src/draw/view.ts`: the dark is a layer of its own, behind the effects and the foes.
