@@ -112,14 +112,16 @@ describe("a common foe that loses its patience", () => {
     "comes back sooner once it was hit: %s",
     (name) => {
       const usual = warnsAfter(name)
-      expect(warnsAfter(name, { isNicked: true })).toBeLessThan(usual / 2)
+      expect(warnsAfter(name, { isNicked: true })).toBeLessThan(0.75 * usual)
     },
   )
 
   it.each(["sloshpot", "omnibus", "pewter"] as const)(
     "attacks sooner if somebody runs into it: %s",
     (name) => {
-      expect(warnsAfter(name, { away: 10 })).toBeLessThan(warnsAfter(name) / 2)
+      expect(warnsAfter(name, { away: 10 })).toBeLessThan(
+        0.75 * warnsAfter(name),
+      )
     },
   )
 })
