@@ -62,6 +62,8 @@ export type Siege = {
 }
 
 const LEAST_AWAY = 2
+/** For so many heirs the very first hall never shuts. Later it does, if too few others do. */
+const FIRST_IS_OPEN_FOR = 2
 const LEAST_FOES = 2
 const SECOND_LEAST_SCREENS = 2
 /** So many come, as in a wave, and one more to a hall that is larger. */
@@ -239,8 +241,8 @@ export const sendMore = (
   }
   // The halls nearest to the lord have guards first.
   const shutting = built.filter(({ siege }) => siege?.gates.length).length
-  // In the first part the first halls are gentle.
-  const guarded = onlyWays(castle, part === 0 ? LEAST_AWAY : 1)
+  const isGentle = part === 0 && gone < FIRST_IS_OPEN_FOR
+  const guarded = onlyWays(castle, isGentle ? LEAST_AWAY : 1)
     .filter((i) => !built[i].siege?.gates.length)
     .filter((i) => rooms[places[i].template].kind === "hall" && isFit(built[i]))
   const usual = Math.max(0, MOST_SHUT - shutting)
@@ -251,10 +253,12 @@ export const sendMore = (
     // Those beyond that have as many to fight as if they had no gates.
     const isSmall = room.screens.length < SECOND_LEAST_SCREENS
     const isAsEver = n >= usual && isSmall
+    // In the first part the first hall is gentle, also if it shuts.
+    const isFirst = part === 0 && places[i].away < LEAST_AWAY
     // A champion is the end of the fight here too.
     const isOneGo = inOneGo.includes(places[i].template)
     const waves =
-      hasLord(room) || isOneGo || isAsEver
+      hasLord(room) || isOneGo || isAsEver || isFirst
         ? []
         : [drawGuests(keeper, room, count, almanac)]
     const gates = gatesOf(plans[i], places[i].exits)
