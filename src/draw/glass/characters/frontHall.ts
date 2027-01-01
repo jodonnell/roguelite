@@ -75,6 +75,213 @@ const rail = (cut: Cutter, y: number) => {
   }
 }
 
+/** An oval of brass on the wall, and in it somebody who was here first. */
+const ancestor = (cut: Cutter, x: number, y: number, paint: string[]) => {
+  cut(ellipse(x, y, 116, 146, 36), {
+    colors: BRASS,
+    light: 0.72,
+    cut: fan(x, y, 22),
+    lead: 6,
+  })
+  cut(ellipse(x, y, 94, 124, 36), {
+    colors: paint,
+    light: (_, py) => 0.66 - (py - y) / 700,
+    unlit: 0.7,
+    cut: fan(x, y - 34, 11, [74]),
+    lead: 5,
+  })
+}
+
+/** They keep an eye on whoever goes in. */
+const stare = (cut: Cutter, x: number, y: number, apart: number) => {
+  for (const way of [-1, 1]) {
+    cut(ellipse(x + way * apart, y, 9, 10), {
+      colors: ["#ffcf72"],
+      light: 1.2,
+      unlit: 0.7,
+      shines: true,
+      lead: 4,
+    })
+  }
+}
+
+const SKIN = ["#f0a884", "#f6b48c"]
+const PLUM = ["#7a34c4", "#8a44d0"]
+const LACE = ["#e8d8ec", "#f4e4ee"]
+
+/** Great-grandmother, who is all collar and bonnet. */
+const grandmother = (cut: Cutter, x: number, y: number) => {
+  ancestor(cut, x, y, ["#1a8fb4", "#2a9cc0", "#1680a8"])
+  cut(
+    [-78, 76, -62, 40, -24, 22, 24, 22, 62, 40, 78, 76, 40, 112, -40, 112].map(
+      (value, i) => value + (i % 2 ? y : x),
+    ),
+    { colors: PLUM, light: 0.62, cut: fan(x, y, 9), isSoft: true },
+  )
+  cut(ellipse(x, y - 24, 62, 60), {
+    colors: LACE,
+    light: 0.66,
+    cut: fan(x, y - 20, 13),
+  })
+  cut(ellipse(x, y - 14, 37, 42), { colors: SKIN, light: 0.7 })
+  cut(ellipse(x, y + 38, 54, 19), {
+    colors: LACE,
+    light: 0.7,
+    cut: fan(x, y + 20, 15),
+  })
+  stare(cut, x, y - 16, 15)
+  cut(ellipse(x, y + 10, 7, 4), { colors: PLUM, light: 0.3, lead: 3 })
+}
+
+/** Great-uncle, who never took off his hat, also not for this. */
+const uncle = (cut: Cutter, x: number, y: number) => {
+  ancestor(cut, x, y, ["#b0529a", "#c060a4", "#a0488e"])
+  cut(
+    [-76, 78, -58, 44, -20, 30, 20, 30, 58, 44, 76, 78, 40, 112, -40, 112].map(
+      (value, i) => value + (i % 2 ? y : x),
+    ),
+    {
+      colors: ["#1f7a9c", "#2a8aac"],
+      light: 0.6,
+      cut: fan(x, y, 9),
+      isSoft: true,
+    },
+  )
+  cut(ellipse(x, y - 8, 39, 42), { colors: SKIN, light: 0.7 })
+  cut(
+    [-46, 2, -20, 12, 0, 4, 20, 12, 46, 2, 34, 48, 0, 70, -34, 48].map(
+      (value, i) => value + (i % 2 ? y : x),
+    ),
+    { colors: LACE, light: 0.66, cut: fan(x, y - 40, 20), isSoft: true },
+  )
+  cut(
+    [-36, -38, -42, -104, -14, -98, 10, -108, 42, -98, 36, -38].map(
+      (value, i) => value + (i % 2 ? y : x),
+    ),
+    {
+      colors: ["#4a2a9c", "#5434a8"],
+      light: 0.6,
+      cut: strips(Math.PI / 2, 34),
+    },
+  )
+  cut(ellipse(x, y - 38, 60, 11), { colors: ["#4a2a9c"], light: 0.6 })
+  stare(cut, x, y - 14, 16)
+}
+
+/** Four candles on a wheel, which somebody lit before anybody came. */
+const candles = (cut: Cutter, x: number, y: number) => {
+  cut(limb([x, 62, x, y - 58], [4]), { colors: BRASS, light: 0.5, lead: 3 })
+  for (const way of [-1, 1])
+    cut(limb([x, y - 62, x + way * 66, y - 2], [3.5]), {
+      colors: BRASS,
+      light: 0.5,
+      lead: 3,
+    })
+  cut(ellipse(x, y - 62, 13), { colors: BRASS, light: 0.7, lead: 4 })
+  cut(ellipse(x, y, 82, 18, 32), {
+    colors: BRASS,
+    light: 0.66,
+    cut: fan(x, y, 16),
+    lead: 5,
+  })
+  cut(ellipse(x, y - 3, 58, 8, 28), { colors: STONE, light: 0.3, lead: 4 })
+  for (let i = 0; i < 4; i += 1) {
+    const at = x + (i - 1.5) * 42
+    const foot = y + 10 - Math.abs(i - 1.5) * 5
+    cut(box(at - 8, foot - 40, 16, 40), {
+      colors: ["#e8d8c0"],
+      light: 0.72,
+      lead: 4,
+    })
+    cut(
+      [-10, -50, 0, -84, 10, -50, 0, -40].map(
+        (value, k) => value + (k % 2 ? foot : at),
+      ),
+      {
+        colors: ["#ffc85a", "#ffd884"],
+        light: 1.25,
+        unlit: 0.6,
+        shines: true,
+        isSoft: true,
+        lead: 4,
+      },
+    )
+  }
+}
+
+/** A pair that waits at the wall for its owner, and the size of that. */
+const boots = (cut: Cutter, x: number, size: number, colors: string[]) => {
+  for (const by of [0, 34]) {
+    cut(
+      [0, 0, 2, -58, 26, -62, 28, -24, 52, -14, 54, 0].map(
+        (value, i) => value * size + (i % 2 ? 958 : x + by * size),
+      ),
+      { colors, light: 0.56, cut: strips(Math.PI / 2, 46 * size), lead: 5 },
+    )
+  }
+}
+
+/** A vase as good as any, full of umbrellas. */
+const umbrellas = (cut: Cutter, x: number) => {
+  for (const [by, top, color] of [
+    [-22, 752, "#1c9cb0"],
+    [20, 730, "#b04cc8"],
+    [0, 772, "#e08c30"],
+  ] as const) {
+    cut(limb([x + by * 0.4, 880, x + by, top + 40], [5, 14]), {
+      colors: [color],
+      light: 0.6,
+      cut: strips(0.2, 12),
+      lead: 4,
+    })
+    cut(
+      limb(
+        [
+          x + by,
+          top + 40,
+          x + by,
+          top,
+          x + by + 11,
+          top - 9,
+          x + by + 20,
+          top + 4,
+        ],
+        [3.6],
+      ),
+      { colors: BRASS, light: 0.7, lead: 3 },
+    )
+  }
+  cut(
+    [-20, 958, -34, 910, -26, 866, 26, 866, 34, 910, 20, 958].map(
+      (value, i) => value + (i % 2 ? 0 : x),
+    ),
+    {
+      colors: ["#3a70d0", "#4a80dc", "#3064c0"],
+      light: 0.62,
+      cut: strips(Math.PI / 2, 24),
+      isSoft: true,
+      lead: 5,
+    },
+  )
+}
+
+/** Somebody small lives in the wainscot, and has come to see who it is. */
+const mouse = (cut: Cutter, x: number) => {
+  cut(arch(x, 958, 74, 84), { colors: WOOD, light: 0.66, lead: 5 })
+  cut(arch(x, 958, 54, 70), {
+    colors: ["#ffc46a"],
+    light: 0.95,
+    unlit: 0.55,
+    shines: true,
+    lead: 4,
+  })
+  const fur = { colors: ["#54406a"], light: 0.5, lead: 3.4 }
+  cut(ellipse(x + 4, 944, 20, 17), fur)
+  cut(ellipse(x - 8, 916, 8), fur)
+  cut(ellipse(x + 11, 916, 8), fur)
+  cut(ellipse(x + 2, 926, 14, 11), fur)
+}
+
 /** Where the family comes from, and goes in: the evening behind it, and the dark ahead. */
 export const frontHall: Character = {
   hues: {
@@ -95,20 +302,29 @@ export const frontHall: Character = {
   back(cut) {
     cut(box(60, 60, 1800, 900), {
       colors: ["#4a3f80", "#524688", "#423a78", "#5a4a8a"],
-      light: dusk(0.62, 0.22),
+      light: dusk(0.62, 0.3),
       unlit: 0.66,
       cut: bricks(190, 108, 9),
       inner: 2.4,
     })
-    // Wood up to the shoulder of whoever comes in
+    // Wood up to the shoulder of whoever comes in, in panels with round heads
     cut(box(60, 776, 1800, 184), {
       colors: WOOD,
-      light: dusk(0.5, 0.22),
+      light: dusk(0.5, 0.3),
       unlit: 0.66,
-      cut: strips(0, 92),
+      cut: strips(0, 116),
       inner: 2.6,
       lead: 5,
     })
+    for (let x = 972; x < 1560; x += 116) {
+      cut(arch(x, 944, 84, 142), {
+        colors: ["#6c4a68", "#745070"],
+        light: dusk(0.6, 0.36),
+        unlit: 0.66,
+        cut: strips(Math.PI / 2, 220),
+        lead: 4.4,
+      })
+    }
     // Two ribs hold up the roof, and one sees how high it is.
     for (const x of [900, 1596]) {
       cut(limb([x, 960, x, 300, x + 40, 60], [15, 15, 20]), {
@@ -168,7 +384,15 @@ export const frontHall: Character = {
       cut: strips(0, 84),
       lead: 5,
     })
+    grandmother(cut, 1048, 272)
+    uncle(cut, 1442, 272)
+    candles(cut, 1245, 226)
     for (const y of RAILS) rail(cut, y)
+    mouse(cut, 1088)
+    boots(cut, 1180, 1, ["#1c96a8", "#26a4b4"])
+    boots(cut, 1284, 0.74, ["#d08030", "#dc8c3c"])
+    boots(cut, 1366, 0.5, ["#9a48d0", "#a656da"])
+    umbrellas(cut, 1500)
     // What the jar stands on. It is small, and at the wall.
     cut(limb([SHELF.x, SHELF.y + 8, SHELF.x, SHELF.y + 52], [15, 4]), {
       colors: WOOD,
