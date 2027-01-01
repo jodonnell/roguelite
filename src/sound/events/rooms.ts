@@ -7,7 +7,14 @@ import { playSweep } from "../sweep"
 import { playFriend } from "../hidden"
 import { glow } from "../glass"
 import { chime, thump } from "../materials"
-import { bossFalls, burstOfLight, lightRuns, windowBursts } from "../moments"
+import {
+  bossFalls,
+  burstOfLight,
+  paid,
+  paidMore,
+  lightRuns,
+  windowBursts,
+} from "../moments"
 import { pitchOf, rising } from "../scale"
 import { bell, later, noise, tone } from "../synth"
 import { playLordDoor, playThroughDoor } from "../lordDoors"
@@ -31,6 +38,8 @@ export const soundsOfRooms: Sounds = {
     }
   },
   roomCleared: (synth, { foes }) => burstOfLight(later(synth, 0.2), foes),
+  cleared: (synth) => paid(synth),
+  quick: (synth) => paidMore(synth),
   lordDoor: (synth, { lord, isKnown }) => playLordDoor(synth, lord, isKnown),
   throughDoor: (synth, { lord, beat, near }) =>
     playThroughDoor(synth, lord, beat, near),
