@@ -129,7 +129,7 @@ export const tryOut = (
   const healthOf = () => new Map(room.foes.map((foe) => [foe.id, foe.health]))
   const stunOf = () =>
     room.foes.reduce((sum, foe) => sum + Math.min(90, foe.stunSteps), 0)
-  let worth = -promiseOf(run.hero.knack, room) - stunOf() * STUN_WORTH
+  let worth = -promiseOf(run) - stunOf() * STUN_WORTH
   let before = healthOf()
   let { health } = run.hero
   const effort = effortIn(run)
@@ -153,6 +153,6 @@ export const tryOut = (
     if (t >= lookahead && run.hero.isGrounded) break
   }
   if (effortIn(run) < effort) worth -= SPELL_WORTH
-  worth += promiseOf(run.hero.knack, room) + stunOf() * STUN_WORTH
+  worth += promiseOf(run) + stunOf() * STUN_WORTH
   return worth + placeWorth(run.hero, t)
 }

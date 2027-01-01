@@ -22,6 +22,7 @@ import {
   TOLL_REACH,
 } from "@/src/sim/heroes/knacks/bellguard"
 import type { Run } from "@/src/sim/state"
+import { type Plan, TOLL } from "./plan"
 import type { Shot } from "@/src/sim/shots"
 import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import { ownStats } from "@/src/sim/heirs"
@@ -46,6 +47,8 @@ export type Bell = {
   spend: () => void
   /** What a toll or his charge does in this step. */
   clangs: (foes: readonly Foe[], t: number) => Clang[]
+  /** What the light that he has by now will be worth, in health. */
+  promise: () => number
   /** Whether the bell keeps this off him as he charges. */
   wardsOff: (foe: Foe) => boolean
   parries: (shot: Shot) => boolean
@@ -61,13 +64,24 @@ const STEADY_CALM_STEPS = 26
 const CALM_REACH = 240
 /** What it is worth in health to ring, to be charged, and to stumble about. */
 const RING_WORTH = 2
-export const TOLL_WORTH = 7
+/** So much of a toll is hoped for, as the light may be lost before it comes to that. */
+const HOPES = 0.7
+/** What it is worth to send back a shot. */
+export const PARRY_WORTH = 3
 const KNOCKED_WORTH = -14
 
 /** How far ahead of a charge a wall is worth something. */
 const WALL_WITHIN = 260
 const CRUSHED_STEPS = 68
 const PUSHED_STEPS = 30
+
+/** Without light there is no toll, and he has only ducked. */
+export const isTollInVain = ({ hero }: Run, p: Plan) =>
+  p === TOLL && hero.knack?.of === "bellguard" && hero.knack.tolls === 0
+
+/** What so much light is worth to who keeps it for the next toll, in health. */
+export const lightWorth = (run: Run, tolls: number) =>
+  ownStats(run).damage * TOLL_DAMAGE[tolls] * HOPES
 
 /** `hero` is the one that the bot thinks ahead with. */
 export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
@@ -178,10 +192,8 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
       hero.chain = 2
       hero.chainLeft = 45
       answers = true
-      const isCharged = isLight && tolls < MOST_TOLLS
-      if (isCharged) tolls += 1
-      const worth = RING_WORTH + (isCharged ? TOLL_WORTH : 0)
-      return { worth, isRung }
+      if (isLight) tolls = Math.min(MOST_TOLLS, tolls + 1)
+      return { worth: RING_WORTH, isRung }
     },
     calms(foe) {
       const far = Math.hypot(hero.x - foe.x, hero.y - foe.y) - foe.width / 2
@@ -206,6 +218,7 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
       hero.attackWait = 0
       return strikeToll(foes)
     },
+    promise: () => lightWorth(run, tolls),
     wardsOff: (foe) =>
       isCharging(asIf) && isAhead(foe.x) && foe.mood !== "strike",
     parries(shot) {

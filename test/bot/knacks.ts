@@ -2,7 +2,8 @@ import { himIn } from "@/src/sim/foes/hundredwightHeft"
 import type { KnackState } from "@/src/sim/heroes/knacks"
 import { MOST_ON_BOAT } from "@/src/sim/heroes/knacks/angler"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
-import type { Room, Run } from "@/src/sim/state"
+import type { Run } from "@/src/sim/state"
+import { lightWorth } from "./ducking"
 
 /** Whether a decent player would use this knack just now. */
 const wants: {
@@ -41,17 +42,23 @@ export const wantsKnack = (run: Run): boolean => {
   return want?.(knack, run) ?? false
 }
 
+const RESTING_COST = 6
+
 /** What each has got that is good for something later, in health. */
 const promises: {
   readonly [Name in KnackState["of"]]: (
     knack: Extract<KnackState, { of: Name }>,
     isNear: (x: number, y: number, within: number) => boolean,
+    run: Run,
   ) => number
 } = {
   angler: ({ boat }) => boat.length * 4,
   beekeeper: ({ bees }) =>
     bees.filter(({ task }) => task === "sting").length * 1.5,
-  bellguard: ({ tolls, bell }) => tolls * 6 - (bell === "over" ? 8 : 0),
+  // A bell that has to rest catches nothing, so ducking for nothing costs something.
+  bellguard: ({ tolls, bell, rest }, _, run) =>
+    lightWorth(run, tolls) -
+    (bell === "over" ? 8 : bell === "down" || rest > 0 ? RESTING_COST : 0),
   doorward: ({ door }) => Math.min(3, door?.turns ?? 0) * 2,
   // An open hand is there for the next attack.
   foxglove: ({ flowers }, isNear) =>
@@ -70,15 +77,18 @@ const promises: {
 }
 
 /** What it is worth in health to have got a knack so far, besides what it has done. */
-export const promiseOf = (knack: KnackState | null, { foes }: Room): number => {
+export const promiseOf = (run: Run): number => {
+  const { knack } = run.hero
+  const { foes } = run.rooms[run.at]
   if (!knack) return 0
   const promise = promises[knack.of] as (
     state: KnackState,
     isNear: (x: number, y: number, within: number) => boolean,
+    run: Run,
   ) => number
-  return promise(knack, (x, y, within) =>
-    foes.some((foe) => Math.hypot(foe.x - x, foe.y - 40 - y) < within),
-  )
+  const isNear = (x: number, y: number, within: number) =>
+    foes.some((foe) => Math.hypot(foe.x - x, foe.y - 40 - y) < within)
+  return promise(knack, isNear, run)
 }
 
 /** So far off he has to be, and all that he throws. */

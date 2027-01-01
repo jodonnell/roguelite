@@ -37,7 +37,7 @@ import {
 } from "./doorward"
 import { leavingsIn, lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
 import { acrobatIn, isSameShot, isWorthAPress } from "./magpie"
-import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
+import { type Bell, bellIn, isTollInVain, DUCKS, PARRY_WORTH } from "./ducking"
 import { createDrumming } from "./drumming"
 import { pressAt } from "./lordDoor"
 import { createGifts, REACHES } from "./gifts"
@@ -775,7 +775,8 @@ export const createBot = (
     const boat = boatIn(run, mind)
     const swarm = swarmIn(run, mind)
     const ward = wardIn(run, mind)
-    const promised = ward?.promise() ?? 0
+    const promise = () => (ward?.promise() ?? 0) + (bell?.promise() ?? 0)
+    const promised = promise()
     const landing = landingOn(run, hero)
     const lamp = lampToStrike(run)
     const acrobat = acrobatIn(run, hero)
@@ -1087,7 +1088,7 @@ export const createBot = (
           if (ward?.isCovered(shot.x)) continue
           if (bell?.parries(shot) || ward?.parries(shot)) {
             parried.push(shot)
-            worth += TOLL_WORTH
+            worth += PARRY_WORTH
             continue
           }
           if (!overlaps(box, boxOf(shot))) continue
@@ -1125,7 +1126,7 @@ export const createBot = (
     }
     // A plan that only stands there gets nowhere.
     if (isInVain) worth -= IN_VAIN_COST
-    worth += (ward?.promise() ?? 0) - promised
+    worth += promise() - promised
     return worth + placeWorth(goal, hero, t)
   }
 
@@ -1259,11 +1260,9 @@ export const createBot = (
         : OWN_PLANS[run.heir.hero]
     // There is nothing to hit on the way to a door.
     const isIdle = isCalm && !goal.boxes && roomNow().props.length === 0
-    const all = [
-      ...plans,
-      ...more,
-      ...(own?.[isUp ? "air" : "ground"] ?? []),
-    ].filter(({ attackAt }) => !isIdle || attackAt === NEVER)
+    const all = [...plans, ...more, ...(own?.[isUp ? "air" : "ground"] ?? [])]
+      .filter(({ attackAt }) => !isIdle || attackAt === NEVER)
+      .filter((p) => !isTollInVain(run, p))
     thinkIn = Math.max(level.thinksEvery, isCalm ? 20 : 0)
     if (isCalm || run.step - progress.step > LOST_AFTER) watchWay(goal)
     if (chance(run.step < triesUntil ? 0.7 : level.slips)) {
