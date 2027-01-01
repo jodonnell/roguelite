@@ -15,7 +15,9 @@ import {
   ANSWER_PART,
   type AnglerKnack,
   isAway,
+  nextUp,
   SPLASH,
+  staysOn,
 } from "@/src/sim/heroes/knacks/angler"
 import { FLIGHTS } from "@/src/sim/heroes/knacks/boat/load"
 import {
@@ -187,12 +189,17 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
 const FLIP_WORTH = 1.2
 /** What it minds the loss of a thing that took a hit. */
 const LOST_COST = 7
+/** The same for one that stays, as it does so only once. */
+const HELD_COST = 2
 /** How often what flies back at them lands. */
 const LANDS = 0.7
 /** What one more thing on the boat is worth, and the one that stops a lord, in blows. */
 const LOAD_WORTH = 0.9
 /** A boot that hops off one who is broad comes down on them again. */
-const HOPS_BACK = 0.5
+const HOPS_BACK = 0.8
+/** What it is worth that the next one can take what is coming, and a part of its throw. */
+const MEANT_WORTH = 0.5
+const NEXT_WORTH = 0.25
 const BROAD = 120
 
 /** The angler in the thoughts of a bot. */
@@ -203,7 +210,7 @@ export type Boat = Readonly<{
   flips: () => number
   isUnder: () => boolean
   /** Something on the boat takes a hit. Tells what that costs. */
-  shields: () => number | null
+  shields: (hit: "shot" | "blow") => number | null
   /** What it is worth to have all that on the boat. */
   promise: () => number
 }>
@@ -215,13 +222,23 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
   const state: AnglerKnack = knack
   const { damage } = ownStats(run)
   const aheadOf = (foe: Foe) => (foe.x - hero.x) * hero.facing
+  /** What a throw of this would take from whoever is there now, in blows. */
+  const { foes: there } = run.rooms[run.at]
+  const isBroad = there.some(({ width }) => width > BROAD)
+  const isShotAt = run.shots.some(({ isFriendly }) => !isFriendly)
+  const isHit = there.some(({ mood }) => mood !== "rest")
+  const worthOfNext = () => {
+    const look = nextUp(state)
+    const { damage: part, hops = 0, holds } = FLIGHTS[look]
+    const kicks = isBroad ? 1 + hops * HOPS_BACK : 1
+    const isMeant = holds === "shot" ? isShotAt : holds === "blow" && isHit
+    return part * kicks + (isMeant ? MEANT_WORTH : 0)
+  }
   const flight = (look: keyof typeof FLIGHTS, foes: readonly Foe[]) => {
     const { vx, damage: part, pierces, breaks, hops = 0 } = FLIGHTS[look]
     const isThere = (one: Foe) =>
       !isAway(state, one) && aheadOf(one) > 0 && aheadOf(one) < AIMS_WITHIN
-    const row = foes
-      .filter(isThere)
-      .toSorted((a, b) => aheadOf(a) - aheadOf(b))
+    const row = foes.filter(isThere).toSorted((a, b) => aheadOf(a) - aheadOf(b))
     return row.slice(0, pierces ? 3 : 1).map((foe) => ({
       box: boxOf(foe),
       damage: damage * part * (foe.width > BROAD ? 1 + hops * HOPS_BACK : 1),
@@ -244,14 +261,20 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
     },
     flips: () => (state.boat.length === 0 ? damage * FLIP_WORTH : 0),
     isUnder: () => state.phase === "dive",
-    shields() {
-      const top = state.boat.pop()
+    shields(hit) {
+      const top = state.boat.at(-1)
       if (!top) return null
+      if (staysOn(top, hit)) {
+        top.isSpent = true
+        return HELD_COST
+      }
+      state.boat.pop()
       // It flies at who did that, and does a part of what it does when it is thrown.
       const answer = top.look === "foe" ? 0 : damage * ANSWER_PART
       return LOST_COST - answer * FLIGHTS[top.look].damage * LANDS
     },
-    promise: () => state.boat.length * damage * LOAD_WORTH,
+    promise: () =>
+      damage * (state.boat.length * LOAD_WORTH + worthOfNext() * NEXT_WORTH),
   }
 }
 

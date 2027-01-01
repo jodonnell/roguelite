@@ -788,7 +788,12 @@ export const createBot = (
     const parried: Forecast[number]["shots"][number][] = []
     let isInVain = ducks.includes(p)
     const calm = new Map<number, number>()
-    const hurt = (plain: number, t: number, isLight = true) => {
+    const hurt = (
+      plain: number,
+      t: number,
+      isLight = true,
+      hit: "shot" | "blow" = "blow",
+    ) => {
       const damage = plain * (horse?.feels() ?? 1)
       const caught = bell?.take(t, isLight)
       if (caught) {
@@ -800,7 +805,7 @@ export const createBot = (
         }
         return
       }
-      const shield = (boat ?? swarm)?.shields() ?? null
+      const shield = boat?.shields(hit) ?? swarm?.shields() ?? null
       if (shield !== null) {
         worth -= shield
         hero.safeSteps = 45
@@ -1090,7 +1095,7 @@ export const createBot = (
             continue
           }
           if (!overlaps(box, boxOf(shot))) continue
-          hurt(shot.damage, t)
+          hurt(shot.damage, t, true, "shot")
           break
         }
         for (const trap of isSafeFrom ? [] : (sight?.dangers ?? [])) {

@@ -58,7 +58,7 @@ import { isHeavy } from "./yarn/heavy"
  * fishes for as long as it is held.
  * What isn't thrown takes a hit each, in place of the angler. What came out of the moat
  * then flies at whoever did that, and does there what it does when it is thrown: so it
- * matters what is on top, and a tap of the button turns the load. Instead of a dash it
+ * matters what is on top. A tap of the button turns the load, or changes what bites next. Instead of a dash it
  * dives into the moat, and comes up under a foe.
  */
 
@@ -75,7 +75,7 @@ export type AnglerKnack = {
   tosses: Toss[]
   /** Steps of fishing until something bites. It is the same fish after a pause. */
   bite: number
-  /** How many things it has fished up. */
+  /** How many things it has fished up, or let go by: that says what is next. */
   fished: number
   /** What is at the end of its line, while that flies or pulls. */
   hook: Hook | null
@@ -92,7 +92,7 @@ export const MOST_ON_BOAT = 3
 export const BITE_STEPS = 34
 const FISH_BRAKING = 0.7
 /** Whoever lets go by then has tapped, and wants the load turned. */
-const TAP_STEPS = 10
+const TAP_STEPS = 8
 
 const SCOOP_STEPS = 7
 /** Where the boat gets to, from the feet, while it scoops. */
@@ -293,6 +293,16 @@ const turnLoad = (state: AnglerKnack, run: Run) => {
 /** What comes up out of the moat next. */
 export const nextUp = ({ fished }: AnglerKnack) => MOAT[fished % MOAT.length]
 
+/** With one thing at most on the boat there is nothing to turn but the moat. */
+const turnOver = (state: AnglerKnack, run: Run) => {
+  if (state.boat.length > 1) {
+    turnLoad(state, run)
+    return
+  }
+  state.fished += 1
+  tell(run, "turn", 0, run.hero)
+}
+
 const useBoat = (state: AnglerKnack, run: Run) => {
   const { hero } = run
   if (state.boat.length >= MOST_ON_BOAT) {
@@ -389,11 +399,12 @@ const bringUp = (state: AnglerKnack, run: Run, x: number) => {
 
 const fish = (state: AnglerKnack, run: Run) => {
   const { hero } = run
-  hero.vx *= FISH_BRAKING
+  // Who only taps runs on.
+  if (state.steps > TAP_STEPS) hero.vx *= FISH_BRAKING
   const wantsAway = hero.jumpWait > 0 || hero.dashWait > 0
   if (!hero.held.spell || !hero.isGrounded || wantsAway) {
     const isTap = !hero.held.spell && !wantsAway && state.steps <= TAP_STEPS
-    if (isTap && state.boat.length > 1) turnLoad(state, run)
+    if (isTap) turnOver(state, run)
     letGo(state, hero)
     return
   }
@@ -634,13 +645,26 @@ const flyAt = (state: AnglerKnack, run: Run, load: Load, foe: Foe) => {
   })
 }
 
+const kindOfHit = ({ by }: Harm) =>
+  typeof by === "object" && "shot" in by ? "shot" : "blow"
+
+/** Whether this, on top of the boat, takes such a hit and stays there. */
+export const staysOn = ({ look, isSpent }: Load, hit: "shot" | "blow") =>
+  !isSpent && FLIGHTS[look].holds === hit
+
 /** What is on top is knocked off, and the angler is none the worse for it. */
 const shield = (state: AnglerKnack, run: Run, harm: Harm): boolean => {
-  const top = state.boat.pop()
+  const top = state.boat.at(-1)
   if (!top) return false
   const { hero } = run
   hero.safeSteps = SHIELDED_STEPS
   run.freeze = Math.max(run.freeze, SHIELD_FREEZE)
+  if (staysOn(top, kindOfHit(harm))) {
+    top.isSpent = true
+    tell(run, "holds", 0.3, bodyOf(run, top) ?? hero)
+    return true
+  }
+  state.boat.pop()
   tell(run, "shield", 0.3, bodyOf(run, top) ?? hero)
   const striker = strikerOf(state, run, harm)
   if (top.look === "foe") jumpOff(run, top.foe)

@@ -109,6 +109,22 @@ const drawPool = (
     .stroke({ color: INK, width: 3.5 })
 }
 
+/** The same without a line, for as long as something looks out of it. */
+const drawPuddle = (
+  drawing: Graphics,
+  { x, y }: Readonly<{ x: number; y: number }>,
+  facing: number,
+  left: number,
+) => {
+  const wide = 46 * Math.min(1, left / 8)
+  drawing
+    .ellipse(x + facing * CELL, y + 1, wide, wide * 0.2)
+    .fill(DEEP)
+    .stroke({ color: INK, width: 5 })
+    .ellipse(x + facing * CELL, y + 1, wide * 0.82, wide * 0.13)
+    .fill(AQUA)
+}
+
 const STRING = "#ffb0c8"
 
 /** Two rows of teeth that close in front of whoever snaps. */
@@ -170,6 +186,8 @@ const drawCord = (
 /** From this part of the wait on, what bites is seen to come up. */
 const PEEKS_FROM = 0.3
 const PEEK_HIGH = 30
+/** For so many steps one sees what is next, after a tap has changed it. */
+const SHOWN_FOR = 34
 
 /** How deep it lies, and how much of the size that it has on the head. */
 const AFLOAT = { y: -9, scale: 0.7 }
@@ -232,7 +250,10 @@ const createGauge = () => {
     return (drawing) => {
       drawing
         .circle(place, -9, SLOT_SIZE)
-        .fill({ color: load ? "#24508a" : INK, alpha: load ? 1 : 0.75 })
+        .fill({
+          color: load?.isSpent ? "#5a2a78" : load ? "#24508a" : INK,
+          alpha: load ? 1 : 0.75,
+        })
         .stroke({ color: load ? FOAM : DARK, width: 3.5 })
       if (load?.look !== "foe") return
       // A foe has two eyes, and only so much patience.
@@ -343,6 +364,10 @@ const feel = (run: Run, sparks: Sparks) => {
         sparks.crack(chest, { reach: 90, colors: [FOAM, GOLD] })
         sparks.burst(chest, { count: 14, colors: SPLASH, vy: -5, speed: 10 })
         break
+      case "holds":
+        sparks.crack({ x, y: y - 20 }, { reach: 110, colors: [GOLD, FOAM] })
+        sparks.ring({ x, y: y - 20 }, 90, [GOLD, FOAM])
+        break
       case "answer":
         sparks.ring(chest, 110, [GOLD, FOAM])
         break
@@ -411,6 +436,7 @@ export const angler: KnackLook = {
     const gauge = createGauge()
     const turned = new Container({ children: [gauge.view] })
     let turning = 0
+    let showing = 0
     let lastStep = -1
     let isStill = false
 
@@ -452,8 +478,14 @@ export const angler: KnackLook = {
       state: AnglerKnack,
       at: Readonly<{ x: number; y: number }>,
     ) => {
-      const near = 1 - state.bite / BITE_STEPS
-      peeking.visible = state.phase === "fish" && near > PEEKS_FROM
+      // Whoever has just changed what is next sees it at once, right at their feet.
+      const shown = showing / SHOWN_FOR
+      const near =
+        showing > 0
+          ? 1 - (1 - PEEKS_FROM) * (1 - Math.sin(shown * Math.PI) ** 0.5)
+          : 1 - state.bite / BITE_STEPS
+      peeking.visible =
+        showing > 0 || (state.phase === "fish" && near > PEEKS_FROM)
       if (!peeking.visible) return
       const { facing } = run.hero
       const x = at.x + facing * CELL
@@ -549,16 +581,20 @@ export const angler: KnackLook = {
         const isFlying = i >= state.boat.length
         // What is on top is what counts, so it is the largest.
         const isTop = i === state.boat.length - 1
-        const size = isTop ? TOP_SIZE : isFlying ? FLYING_SIZE : 1
+        // A pike that has eaten is round, and a helmet that was hit sits askew.
+        const isFull = load.isSpent && load.look === "pike"
+        const askew = load.isSpent && load.look === "helmet" ? 0.55 : 0
+        const size =
+          (isTop ? TOP_SIZE : isFlying ? FLYING_SIZE : 1) * (isFull ? 1.35 : 1)
         const had = picture.scale.y
         picture.scale.y = had + (size - had) * 0.25
         picture.position.set(x, y - body.height / 2)
         const way = isFlying ? Math.sign(body.vx) || 1 : run.hero.facing
-        picture.scale.x = way * picture.scale.y
+        picture.scale.x = (way * picture.scale.y) / (isFull ? 1.35 : 1)
         picture.rotation = !isFlying
           ? load.snap
             ? biteTurn(load.look, load.snap, way)
-            : Math.sin(load.steps * 0.13 + i) * 0.12
+            : Math.sin(load.steps * 0.13 + i) * 0.12 - askew * way
           : load.look === "pike"
             ? Math.atan2(body.vy * way, Math.abs(body.vx)) * 0.9
             : load.steps * SPIN * way
@@ -583,7 +619,10 @@ export const angler: KnackLook = {
         feel(run, sparks)
         for (const event of run.events) {
           if (event.type === "room") clear()
-          if (event.type === "knack" && event.what === "turn") turning = 12
+          if (event.type !== "knack" || event.what !== "turn") continue
+          turning = 12
+          // With more on the boat it is that which is turned.
+          if (state.boat.length < 2) showing = SHOWN_FOR
         }
         if (run.step !== lastStep) follow(run, state)
         isStill = run.step === lastStep || run.freeze > 0
@@ -597,6 +636,7 @@ export const angler: KnackLook = {
           )
         }
         turning = Math.max(0, turning - 1)
+        showing = state.phase === "dive" ? 0 : Math.max(0, showing - 1)
         gauge.step(state)
       },
       draw(run, alpha) {
@@ -606,6 +646,7 @@ export const angler: KnackLook = {
         pool.clear()
         const at = placeOf(run.hero, part)
         if (state.phase === "fish") drawPool(pool, run, state, at)
+        else if (showing > 0) drawPuddle(pool, at, run.hero.facing, showing)
         peek(run, state, at)
         const isUnder = hides(run)
         afloat.visible = isUnder

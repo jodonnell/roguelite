@@ -116,6 +116,17 @@ export const anglerFilms = {
     ],
     steps: 300,
   }),
+  /** A tap changes what bites next, and the oar brings that up. */
+  "angler-chooses": angler({
+    foes: [[2.6, "tollcrab"]],
+    beats: [
+      [10, 2, "spell"],
+      [60, 2, "spell"],
+      [110, 1, "attack"],
+      [150, 1, "attack"],
+    ],
+    steps: 190,
+  }),
   "angler-idle": angler({ steps: 620 }),
   ...fightsOf("angler", "boat"),
 }
