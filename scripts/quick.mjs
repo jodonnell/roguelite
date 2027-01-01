@@ -1,7 +1,7 @@
 /*
  * The tests that what a branch has changed since main can break, without those that take
- * long: see `test/setup/longFiles.ts`. Files with many tests run if something near them
- * was changed. This is for the many pushes of a working branch.
+ * long: see `test/setup/longFiles.ts`. Of those, a few run if something near them was
+ * changed. This is for the many pushes of a working branch.
  * All tests run before anything gets to main.
  *
  *   npm run test:quick
@@ -33,15 +33,27 @@ const run = (...command) => {
 }
 
 const code = changed.filter((path) => !isText(path))
+/** These have found the most that was wrong, and are worth their time in each run. */
+const ALWAYS = ["test/tester/soak1.test.ts"]
+/** Whoever plays all rooms, in files that take long. */
+const OF_ROOMS = /^test\/(sim\/rooms\/rooms|tester\/(furnished|everyDoor))/
+
 /** What is tested in `test/sim/finds/` is in `src/sim/finds/`. */
-const isNear = (file) => {
-  const folder = `${dirname(file)}/`.replace(/^test\//, "src/")
-  return code.some((path) => path.startsWith(folder))
+const folderOf = (file) => {
+  if (OF_ROOMS.test(file)) return "src/sim/rooms/"
+  if (longFiles.includes(file)) return null
+  return `${dirname(file)}/`.replace(/^test\//, "src/")
 }
-const left = [
-  ...longFiles,
-  ...fullFiles.filter((file) => !isNear(file)),
-].filter((file) => !code.includes(file))
+const isWorthIt = (file) => {
+  const folder = folderOf(file)
+  return (
+    ALWAYS.includes(file) ||
+    code.includes(file) ||
+    (folder && code.some((path) => path.startsWith(folder)))
+  )
+}
+const left = [...longFiles, ...fullFiles].filter((file) => !isWorthIt(file))
+
 const which = code.every(isImported) ? ["--changed", base] : []
 const args = [...which, ...left.map((file) => `--exclude=${file}`)]
 
@@ -53,7 +65,10 @@ if (process.argv[2] === "plan") {
 } else if (process.argv[2] === "format") {
   const files = code.filter((path) => path.endsWith(".ts") && existsSync(path))
   // Another version or other rules may want all of them in another way.
-  if (!code.every(isImported)) run("npm", "run", "format:check")
+  const isOther = code.some((path) =>
+    /^(package|\.(prettier|editorconfig))/.test(path),
+  )
+  if (isOther) run("npm", "run", "format:check")
   if (files.length > 0) run("prettier", "-c", ...files)
 } else if (code.length > 0) {
   console.log(`Without ${left.length} long files of tests.`)
