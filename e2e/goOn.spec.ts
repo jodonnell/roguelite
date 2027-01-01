@@ -37,6 +37,9 @@ const goOut = (page: Page) =>
 test("a run goes on from the last door after the page was closed", async ({
   page,
 }) => {
+  // The game starts twice, and at GitHub each page takes up to seven seconds while the
+  // longest of the other tests paints beside it.
+  test.setTimeout(75_000)
   const errors = errorsOf(page)
   await hurry(page)
   await bringOldFamily(page, 5)
