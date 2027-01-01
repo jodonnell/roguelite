@@ -16,7 +16,7 @@ import { treble } from "./treble"
 import type { Door, LordSound } from "./sound"
 
 /** What is heard of every lord. Whoever isn't here yet is missed by the types. */
-const lordSounds: Readonly<Record<LordName, LordSound>> = {
+const lordSounds: { readonly [L in LordName]: LordSound<L> } = {
   tollcrab,
   butlerfly,
   huffkin,
@@ -32,7 +32,9 @@ const lordSounds: Readonly<Record<LordName, LordSound>> = {
 }
 
 /** How this foe sounds as a lord, if it is one. */
-export const lordSoundOf = (kind: FoeName): LordSound | null =>
+export const lordSoundOf = (
+  kind: FoeName,
+): Pick<LordSound<LordName>, "piece"> | null =>
   isLord(kind) ? lordSounds[kind] : null
 
 /** What is heard through the door of this hall. One of a pair has it. */
@@ -52,3 +54,9 @@ export const lordWarnings: Readonly<Record<string, number>> =
       ]),
     ),
   )
+
+/** What is heard of all that only lords throw. */
+export const lordShotSounds: LordSound<LordName>["shots"] = Object.assign(
+  {},
+  ...lordNames.map((name) => lordSounds[name].shots),
+)

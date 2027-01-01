@@ -1,4 +1,5 @@
-import { SHOT_COLORS, WHITE } from "../look"
+import { WHITE } from "../look"
+import { SHOT_COLORS } from "../shotColors"
 import type { Tools } from "../show"
 import { type Antics, type At, SOOT, CREAM, footOf } from "./antic"
 

@@ -45,4 +45,5 @@ export const nobody: LordLook<"nobody"> = {
     },
     brim(b ?? a, 34),
   ],
+  shots: {},
 }

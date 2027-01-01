@@ -14,4 +14,7 @@ export const notarantula = {
   attacks: {
     known: ["bath", "carpet", "silver", "cat"],
   },
+  shots: {
+    spoon: { batted: 1.1 },
+  },
 } as const satisfies Lord

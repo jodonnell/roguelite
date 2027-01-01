@@ -1,3 +1,4 @@
+import { WHITE } from "../effects/colors"
 import { WAKE_STEPS } from "@/src/sim/foes/tallboyar"
 import { disc } from "../foes/pieces"
 import { half } from "../quirks/brim"
@@ -53,4 +54,7 @@ export const tallboyar: LordLook<"tallboyar"> = {
     disc(-7, -14, 3, 3, gold, { outer: 2, light: 1.4 }),
     disc(7, -14, 3, 3, gold, { outer: 2, light: 1.4 }),
   ],
+  shots: {
+    mothball: ["#e4dcff", "#b8a8f0", WHITE],
+  },
 }

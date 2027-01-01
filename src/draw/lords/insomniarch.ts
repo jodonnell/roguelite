@@ -46,4 +46,8 @@ export const insomniarch: LordLook<"insomniarch"> = {
       light: 1.2,
     },
   ],
+  shots: {
+    alarm: ["#ffc860", "#fff4dc", "#ff7a3a"],
+    sheep: ["#fffdf2", "#eee6ff", "#cfdcff"],
+  },
 }

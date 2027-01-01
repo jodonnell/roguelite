@@ -1,3 +1,4 @@
+import { WHITE } from "../effects/colors"
 import { WAKE_STEPS } from "@/src/sim/foes/butlerfly"
 import { disc } from "../foes/pieces"
 import { brim } from "../quirks/brim"
@@ -42,4 +43,10 @@ export const butlerfly: LordLook<"butlerfly"> = {
     },
     brim(plum, 27),
   ],
+  shots: {
+    broth: ["#ff9a3a", "#ffd88a", "#e8502c"],
+    cloche: ["#dfe8ff", "#a8b8ec", WHITE],
+    plate: ["#ffffff", "#8ab0ff", "#fff0d8"],
+    pudding: ["#b06a3a", "#ffcf7a", "#f08a4a"],
+  },
 }

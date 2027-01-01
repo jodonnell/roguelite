@@ -1,3 +1,4 @@
+import { DOWN, GOLD, WHITE } from "../effects/colors"
 import { WAKE_STEPS } from "@/src/sim/foes/eiderdowager"
 import { disc } from "../foes/pieces"
 import { EMBERS } from "../glass/windows/gooseFields"
@@ -51,4 +52,11 @@ export const eiderdowager: LordLook<"eiderdowager"> = {
     },
     disc(0, -13, 5.5, 5.5, gold ?? a, { outer: 3, light: 1.4 }),
   ],
+  shots: {
+    honk: GOLD,
+    pillow: DOWN,
+    quill: ["#ffeec4", "#7ac8ff"],
+    button: ["#ffd45a", "#b79aff", WHITE],
+    down: DOWN,
+  },
 }

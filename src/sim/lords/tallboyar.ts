@@ -16,4 +16,7 @@ export const tallboyar = {
     // Whoever comes in doesn't stand on him yet.
     instead: { shuts: "grabs", leans: "grabs" },
   },
+  shots: {
+    mothball: { batted: 1.2 },
+  },
 } as const satisfies Lord

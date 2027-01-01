@@ -39,3 +39,9 @@ export const ofLords = <K extends keyof LordLook<LordName>>(what: K) =>
   Object.fromEntries(
     Object.entries(lordLooks).map(([name, look]) => [name, look[what]]),
   ) as Record<LordName, LordLook<LordName>[K]>
+
+/** Into what colors all that only lords throw breaks. */
+export const lordShotColors: LordLook<LordName>["shots"] = Object.assign(
+  {},
+  ...Object.values(lordLooks).map(({ shots }) => shots),
+)

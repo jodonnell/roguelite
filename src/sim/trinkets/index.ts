@@ -1,5 +1,6 @@
 import type { FoeName } from "@/src/sim/foes"
 import { lordOf } from "@/src/sim/lords"
+import { lordShotOf } from "@/src/sim/lords/shots"
 import type { ShotLook } from "@/src/sim/shots"
 import { brass } from "./brass"
 import { flame } from "./flame"
@@ -47,7 +48,7 @@ const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
   tapewyrm: "stamp",
 }
 
-/** What a foe's shot is, once the magpie has it. */
+/** What a foe's shot is, once the magpie has it. For those of lords see `lords/`. */
 const SHOTS: Partial<Readonly<Record<ShotLook, TrinketName>>> = {
   ball: "ink",
   chick: "ribbon",
@@ -57,27 +58,15 @@ const SHOTS: Partial<Readonly<Record<ShotLook, TrinketName>>> = {
   ember: "flame",
   gust: "ribbon",
   note: "bell",
-  bell: "bell",
   blot: "ink",
-  chip: "bell",
-  button: "ribbon",
-  down: "ribbon",
-  groan: "bell",
-  honk: "bell",
   knell: "bell",
-  ounce: "brass",
-  pillow: "ribbon",
-  puff: "ribbon",
   puddle: "flame",
-  quaver: "bell",
-  quill: "ribbon",
   slate: "brass",
-  squeal: "bell",
   wave: "bell",
 }
 
 export const trinketOfShot = (look: ShotLook): TrinketName =>
-  SHOTS[look] ?? "brass"
+  lordShotOf(look)?.trinket ?? SHOTS[look] ?? "brass"
 
 export const trinketOf = (name: FoeName): TrinketName =>
   lordOf(name)?.pocket ?? POCKETS[name] ?? "brass"

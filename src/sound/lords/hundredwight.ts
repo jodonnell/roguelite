@@ -1,8 +1,8 @@
-import { beats, click, creak, thump } from "../materials"
-import { later, vary } from "../synth"
+import { beats, click, creak, squeak, thump } from "../materials"
+import { bar, later, vary } from "../synth"
 import type { LordSound } from "./sound"
 
-export const hundredwight: LordSound = {
+export const hundredwight: LordSound<"hundredwight"> = {
   piece: "oneNote",
   warnings: {
     bowl: 1.2,
@@ -29,5 +29,22 @@ export const hundredwight: LordSound = {
       }
       thump(later(synth, 0.74), 40, 0.5, 0.36, 0.2)
     },
+  },
+  shots: {
+    /** One of the Hundredwight's little ones: iron, and a squeak. */
+    ounce(synth) {
+      bar(synth, { pitch: vary(988, 0.05), length: 0.09, loud: 0.2 })
+      squeak(synth, {
+        from: 990,
+        to: 700,
+        after: 0.03,
+        length: 0.06,
+        loud: 0.2,
+      })
+    },
+    /** The ring of the Hundredwight falls over. */
+    hoop: (synth) => bar(synth, { pitch: 330, length: 0.4, loud: 0.24 }),
+    /** And who is heavier than he is. */
+    plumb: (synth) => thump(synth, 58, 0.5, 0.26, 0.5),
   },
 }

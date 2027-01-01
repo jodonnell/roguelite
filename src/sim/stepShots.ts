@@ -7,6 +7,7 @@ import type { Foe } from "./foes/foe"
 import { FLOUR_PACE, isShotInFlour } from "./flour"
 import { CELL, isStoneAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
+import { lordShotNames, lordShots } from "./lords/shots"
 import { ownWays } from "./ownWays"
 import type { Shot, ShotLook } from "./shots"
 import { goItsWay, meetWall, returnShot, sendBack, SUNG } from "./shotWays"
@@ -26,24 +27,18 @@ const SPLASH_PART = 0.5
 export const canCut = ({ look, isFriendly }: Shot) =>
   !isFriendly && !UNCUT.includes(look)
 
-/** No blade and no bell stops these. */
+/** No blade and no bell stops these. Lords say it of their own: see `lords/`. */
 export const UNCUT: readonly ShotLook[] = [
-  "bell",
-  "broth",
-  "groan",
   "gust",
-  "honk",
-  "hoop",
   "hoot",
   "knell",
   "masonry",
   "pin",
-  "plumb",
   "puddle",
   "rubble",
-  "squeal",
   "tome",
   "wave",
+  ...lordShotNames.filter((look) => lordShots[look].isUncut),
 ]
 
 /** These can't leave the floor, whoever sent them. */

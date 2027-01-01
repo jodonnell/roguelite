@@ -1,5 +1,6 @@
+import { pop } from "../materials"
 import { pitchOf } from "../scale"
-import { type Synth, tone } from "../synth"
+import { tone, vary, type Synth } from "../synth"
 import type { LordSound } from "./sound"
 
 /** An organ pipe, some rooms away. */
@@ -10,7 +11,7 @@ const pipe = (synth: Synth, note: string, after: number, hold: number) => {
   tone(synth, { from: from * 2, loud: 0.09, ...shape })
 }
 
-export const huffkin: LordSound = {
+export const huffkin: LordSound<"huffkin"> = {
   piece: "heels",
   warnings: {
     barge: 1.34,
@@ -32,5 +33,8 @@ export const huffkin: LordSound = {
     opens(synth) {
       for (const note of ["D3", "A3", "D4", "F4"]) pipe(synth, note, 0, 0.6)
     },
+  },
+  shots: {
+    puff: (synth) => pop(synth, { pitch: vary(196, 0.05), loud: 0.3 }),
   },
 }

@@ -1,6 +1,7 @@
 import type { FoeName } from "@/src/sim/foes"
 import { isRecalling } from "../../revenge/recalls"
-import { GOLD, INK_COLORS, SHOT_COLORS, WHITE } from "../look"
+import { GOLD, INK_COLORS, WHITE } from "../look"
+import { SHOT_COLORS } from "../shotColors"
 import { OIL } from "../partings"
 import type { Shows } from "../show"
 import { type Antics, FIRE, SOOT } from "./antic"

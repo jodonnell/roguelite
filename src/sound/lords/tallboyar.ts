@@ -1,8 +1,8 @@
 import { beats, creak, jingle, knock } from "../materials"
-import { later } from "../synth"
+import { bar, later, noise, vary } from "../synth"
 import type { LordSound } from "./sound"
 
-export const tallboyar: LordSound = {
+export const tallboyar: LordSound<"tallboyar"> = {
   piece: "stairs",
   warnings: {
     leans: 1.3,
@@ -28,6 +28,13 @@ export const tallboyar: LordSound = {
         knock(synth, { pitch: 180 + i * 34, after, loud: 0.34 })
       }
       jingle(later(synth, 0.74), 3, 0.06)
+    },
+  },
+  shots: {
+    /** It bursts into a small, clean cloud. */
+    mothball(synth) {
+      bar(synth, { pitch: vary(620, 0.08), length: 0.06, loud: 0.3 })
+      noise(synth, { from: 1500, to: 600, length: 0.16, loud: 0.22, q: 0.8 })
     },
   },
 }

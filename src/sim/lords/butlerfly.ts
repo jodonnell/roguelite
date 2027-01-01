@@ -18,4 +18,10 @@ export const butlerfly = {
     // His tails are still folded, and the pudding isn't lit.
     instead: { above: "china", cloth: "china", pudding: "cloche" },
   },
+  shots: {
+    broth: { isUncut: true },
+    cloche: { batted: 0.5 },
+    plate: { batted: 0.4 },
+    pudding: { batted: 0.6 },
+  },
 } as const satisfies Lord

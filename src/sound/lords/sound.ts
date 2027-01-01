@@ -1,3 +1,5 @@
+import type { LordName } from "@/src/sim/lords"
+import type { ShotOf } from "@/src/sim/lords/shots"
 import type { LordPiece } from "../music"
 import type { Synth } from "../synth"
 
@@ -22,11 +24,13 @@ export type Door = Readonly<{
   opens: (synth: Synth) => void
 }>
 
-export type LordSound = Readonly<{
+export type LordSound<L extends LordName> = Readonly<{
   /** To which piece it is fought, if not to "boss". */
   piece?: LordPiece
   /** By attack. This was measured: see `levels.ts`. */
   warnings?: Readonly<Record<string, number>>
   /** One of a pair is enough. */
   door?: Door
+  /** What is heard of what only it throws, when that is over or meets a wall. */
+  shots: Readonly<Record<ShotOf<L>, (synth: Synth) => void>>
 }>

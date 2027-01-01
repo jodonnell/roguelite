@@ -1,9 +1,18 @@
-import { beats, breath, creak, mumble, thump } from "../materials"
+import {
+  beats,
+  breath,
+  creak,
+  flap,
+  jingle,
+  mumble,
+  squeak,
+  thump,
+} from "../materials"
 import { pitchOf } from "../scale"
-import { bell, later } from "../synth"
+import { bell, later, vary } from "../synth"
 import type { LordSound } from "./sound"
 
-export const insomniarch: LordSound = {
+export const insomniarch: LordSound<"insomniarch"> = {
   piece: "oneNote",
   warnings: {
     clocks: 0.6,
@@ -26,6 +35,29 @@ export const insomniarch: LordSound = {
     opens(synth) {
       breath(synth, { from: 300, to: 620, attack: 0.3, length: 0.3, loud: 0.3 })
       bell(synth, { pitch: pitchOf("G4"), after: 0.5, length: 1, loud: 0.2 })
+    },
+  },
+  shots: {
+    /** A spring, and a small bell that is offended. */
+    alarm(synth) {
+      bell(synth, {
+        pitch: vary(1175, 0.04),
+        length: 0.24,
+        loud: 0.16,
+        bent: 0.04,
+      })
+      jingle(synth, 3, 0.1, 0.05)
+    },
+    /** It was only a dream, and mostly wool. */
+    sheep(synth) {
+      flap(synth, { pitch: 620, loud: 0.3, length: 0.1 })
+      squeak(synth, {
+        from: 466,
+        to: 392,
+        after: 0.04,
+        length: 0.12,
+        loud: 0.16,
+      })
     },
   },
 }

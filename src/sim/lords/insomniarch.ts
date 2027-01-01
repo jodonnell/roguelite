@@ -12,4 +12,8 @@ export const insomniarch = {
     aim: "The Insomniarch strikes where it was loud. Be loud, and be off. Or hold quite still.",
   },
   attacks: { known: ["snuff", "crook", "sheep", "clocks"] },
+  shots: {
+    alarm: { batted: 1.6 },
+    sheep: { batted: 0.9 },
+  },
 } as const satisfies Lord

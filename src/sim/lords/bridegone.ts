@@ -16,4 +16,8 @@ export const bridegone = {
     // He has to get to the chimneys first, and begins with the string short.
     instead: { pots: "boots", string: "feet" },
   },
+  shots: {
+    boot: { batted: 1.5 },
+    slipper: { batted: 1.5 },
+  },
 } as const satisfies Lord

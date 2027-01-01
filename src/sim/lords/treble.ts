@@ -12,4 +12,9 @@ export const treble = {
     instead: { umbrella: "scale" },
     ideas: { umbrella: "umbrella" },
   },
+  shots: {
+    quaver: { batted: 1, trinket: "bell" },
+    squeal: { batted: 1, isUncut: true, trinket: "bell" },
+    groan: { isUncut: true, trinket: "bell" },
+  },
 } as const satisfies Lord

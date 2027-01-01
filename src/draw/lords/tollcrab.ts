@@ -1,3 +1,4 @@
+import { GOLD } from "../effects/colors"
 import { disc } from "../foes/pieces"
 import { CRACK } from "../glass/windows/crackedBell"
 import type { LordLook } from "./look"
@@ -42,4 +43,10 @@ export const tollcrab: LordLook<"tollcrab"> = {
     },
     disc(0, -7, 5, 5, "#6fd3ff", { outer: 3, light: 1.4 }),
   ],
+  shots: {
+    bell: GOLD,
+    chip: ["#ffcf4a", "#e39a35"],
+    clapper: ["#ff6a5a", "#ffcf4a"],
+    shard: ["#ffcf4a", "#e39a35", "#d9923a"],
+  },
 }

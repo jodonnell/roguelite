@@ -1,6 +1,6 @@
 import type { LordSound } from "./sound"
 
-export const nobody: LordSound = {
+export const nobody: LordSound<"nobody"> = {
   warnings: {
     clap: 0.67,
     fetch: 2.34,
@@ -8,4 +8,5 @@ export const nobody: LordSound = {
     slap: 0.74,
     sweep: 1.24,
   },
+  shots: {},
 }

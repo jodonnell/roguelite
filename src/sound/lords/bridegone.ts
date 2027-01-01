@@ -1,9 +1,9 @@
-import { beats, knock } from "../materials"
+import { beats, knock, thump } from "../materials"
 import { pitchOf } from "../scale"
-import { bell } from "../synth"
+import { bar, bell } from "../synth"
 import type { LordSound } from "./sound"
 
-export const bridegone: LordSound = {
+export const bridegone: LordSound<"bridegone"> = {
   piece: "heels",
   warnings: {
     boots: 1.14,
@@ -29,6 +29,18 @@ export const bridegone: LordSound = {
       }
       const kettle = { length: 0.3, loud: 0.3, bent: 0.05 }
       bell(synth, { pitch: pitchOf("F5"), after: 0.6, ...kettle })
+    },
+  },
+  shots: {
+    /** A heel, and then the rest of it. */
+    boot(synth) {
+      thump(synth, 130, 0.4)
+      knock(synth, { pitch: 300, after: 0.07, loud: 0.2 })
+    },
+    /** It has a heel of glass. */
+    slipper(synth) {
+      bar(synth, { pitch: 988, length: 0.1, loud: 0.24 })
+      knock(synth, { pitch: 420, after: 0.05, loud: 0.16 })
     },
   },
 }

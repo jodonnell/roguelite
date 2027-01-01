@@ -1,3 +1,4 @@
+import { GOLD } from "../effects/colors"
 import { WAKE_STEPS } from "@/src/sim/foes/hundredwightHeft"
 import { disc } from "../foes/pieces"
 import { MOONSHINE } from "../glass/windows/moonLine"
@@ -42,4 +43,9 @@ export const hundredwight: LordLook<"hundredwight"> = {
     },
     disc(0, -12, 5, 5, moon, { outer: 3, light: 1.5 }),
   ],
+  shots: {
+    ounce: GOLD,
+    hoop: GOLD,
+    plumb: ["#a89ce0", "#f0ecff", "#7a68c0"],
+  },
 }

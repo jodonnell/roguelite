@@ -10,7 +10,7 @@ const scratches = (synth: Synth, count: number, loud: number) => {
   }
 }
 
-export const stenotaph: LordSound = {
+export const stenotaph: LordSound<"stenotaph"> = {
   piece: "oneNote",
   warnings: {
     bellows: 1,
@@ -37,4 +37,5 @@ export const stenotaph: LordSound = {
       knock(synth, { pitch: 210, after: 0.66, loud: 0.26 })
     },
   },
+  shots: {},
 }

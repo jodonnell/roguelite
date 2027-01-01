@@ -1,9 +1,10 @@
-import { click, jingle } from "../materials"
+import { tinkle } from "../glass"
+import { click, flick, jingle } from "../materials"
 import { pitchOf } from "../scale"
-import { bell } from "../synth"
+import { bar, bell, vary } from "../synth"
 import type { LordSound } from "./sound"
 
-export const tollcrab: LordSound = {
+export const tollcrab: LordSound<"tollcrab"> = {
   warnings: {
     clapper: 1.52,
     clapperAgain: 1.32,
@@ -34,6 +35,18 @@ export const tollcrab: LordSound = {
     },
     opens(synth) {
       bell(synth, { pitch: pitchOf("D3"), length: 1.8, loud: 0.4, bent: 0.012 })
+    },
+  },
+  shots: {
+    bell: (synth) => bell(synth, { pitch: 294, length: 0.6, loud: 0.26 }),
+    chip(synth) {
+      const pitch = vary(1175, 0.04)
+      bell(synth, { pitch, length: 0.25, loud: 0.17, bent: 0.03 })
+    },
+    clapper: (synth) => bar(synth, { pitch: 196, length: 0.3, loud: 0.34 }),
+    shard(synth) {
+      tinkle(synth, 3, 0.09)
+      flick(synth, { pitch: 1900, loud: 0.17 })
     },
   },
 }

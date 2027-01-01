@@ -1,4 +1,5 @@
-import { GOLD, SHOT_COLORS, WHITE } from "../look"
+import { GOLD, WHITE } from "../look"
+import { SHOT_COLORS } from "../shotColors"
 import { type Antics, type At, FIRE, CREAM, footOf } from "./antic"
 
 const CHINA = SHOT_COLORS.plate

@@ -23,4 +23,11 @@ export const eiderdowager = {
     ],
     as: { recoil: "swoop" },
   },
+  shots: {
+    honk: { batted: 1, isUncut: true, trinket: "bell" },
+    pillow: { batted: 1, trinket: "ribbon" },
+    quill: { batted: 0.35, trinket: "ribbon" },
+    button: { trinket: "ribbon" },
+    down: { trinket: "ribbon" },
+  },
 } as const satisfies Lord

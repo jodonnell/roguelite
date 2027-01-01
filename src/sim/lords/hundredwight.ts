@@ -16,4 +16,9 @@ export const hundredwight = {
     instead: { bowl: "whirl", plumb: "ounces" },
     ideas: { bowl: "bowls", plumb: "plumb" },
   },
+  shots: {
+    ounce: { batted: 0.8, trinket: "brass" },
+    hoop: { isUncut: true },
+    plumb: { isUncut: true },
+  },
 } as const satisfies Lord

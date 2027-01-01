@@ -44,4 +44,7 @@ export const huffkin: LordLook<"huffkin"> = {
     brim(c ?? a, 27),
     disc(0, -33, 7, 6, d ?? c ?? a, { outer: 3, light: 1.3 }),
   ],
+  shots: {
+    puff: ["#d8b8e0", "#a88ab8", "#f0dcf4"],
+  },
 }

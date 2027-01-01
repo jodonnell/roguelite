@@ -17,4 +17,7 @@ export const huffkin = {
     instead: { pogo: "barge", rope: "chord", umbrella: "puffs" },
     ideas: { rope: "rope", umbrella: "umbrella" },
   },
+  shots: {
+    puff: { trinket: "ribbon" },
+  },
 } as const satisfies Lord

@@ -29,6 +29,16 @@ export type Attacks = Readonly<{
   ideas?: Readonly<Record<string, IdeaName>>
 }>
 
+/** Something that only this lord throws. */
+export type LordShot = Readonly<{
+  /** Cut, it flies back at whoever is nearest, and does this part of a blow there. */
+  batted?: number
+  /** No blade and no bell stops it. */
+  isUncut?: boolean
+  /** What it is once the magpie has it, if not brass. */
+  trinket?: TrinketName
+}>
+
 export type Lord = Readonly<{
   /** At the end of which part it may be, from 0 on. Who isn't met on the way has none. */
   part?: number
@@ -44,4 +54,6 @@ export type Lord = Readonly<{
   attacks: Attacks
   /** What it does by a piece of its hall, as one of its attacks. */
   byPieces?: Partial<Readonly<Record<FurnitureName, string>>>
+  /** What only it throws, by what each is drawn as. */
+  shots?: Readonly<Record<string, LordShot>>
 }>

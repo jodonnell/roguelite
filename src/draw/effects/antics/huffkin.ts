@@ -1,4 +1,4 @@
-import { SHOT_COLORS } from "../look"
+import { SHOT_COLORS } from "../shotColors"
 import type { Antics } from "./antic"
 
 export const huffkin: Antics = {

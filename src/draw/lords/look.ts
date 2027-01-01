@@ -1,5 +1,6 @@
 import type { PointData } from "pixi.js"
 import type { LordName } from "@/src/sim/lords"
+import type { ShotOf } from "@/src/sim/lords/shots"
 import type { AttackOf } from "@/src/sim/revenge/attacks"
 import type { Parting } from "../foes/comeApart"
 import type { Glass } from "../glass/paintPart"
@@ -40,6 +41,8 @@ export type LordLook<L extends LordName> = Readonly<{
   parting: Parting
   /** It doesn't fall apart. */
   ends?: "stays whole" | "sits down" | "goes to bed" | "runs on"
+  /** What only it throws: the colors into which each breaks. */
+  shots: Readonly<Record<ShotOf<L>, readonly string[]>>
   /** What the hat lover puts on. */
   hat: HatOf
 }>

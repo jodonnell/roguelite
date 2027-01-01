@@ -1,4 +1,5 @@
-import { GOLD, SHOT_COLORS, SOUP } from "./look"
+import { GOLD, SOUP } from "./look"
+import { SHOT_COLORS } from "./shotColors"
 import { weaponLooks } from "../weapons"
 import type { Shows } from "./show"
 

@@ -1,8 +1,8 @@
 import { click, mumble, thump } from "../materials"
-import { later } from "../synth"
+import { bell, later, vary } from "../synth"
 import type { LordSound } from "./sound"
 
-export const notarantula: LordSound = {
+export const notarantula: LordSound<"notarantula"> = {
   // What she reads out is said again, word for word, and comes nearer each time.
   piece: "heels",
   warnings: {
@@ -23,6 +23,15 @@ export const notarantula: LordSound = {
         click(synth, { pitch: 1100 + i * 200, after, loud: 0.2 })
       }
       mumble(later(synth, 0.5), { pitch: 494, syllables: 2, loud: 0.26 })
+    },
+  },
+  shots: {
+    /** It has a heel of glass. */
+    /** Good silver, on a floor that isn't used to it. */
+    spoon(synth) {
+      const pitch = vary(1320, 0.1)
+      bell(synth, { pitch, length: 0.2, loud: 0.16, bent: 0.04 })
+      bell(synth, { pitch: pitch * 1.3, after: 0.07, length: 0.1, loud: 0.08 })
     },
   },
 }
