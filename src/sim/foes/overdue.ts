@@ -1,5 +1,6 @@
 import { sinOf } from "@/src/sim/angles"
 import { CELL } from "@/src/sim/grid"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import {
   type Foe,
@@ -27,6 +28,9 @@ const REST_STEPS = 46
 const FLEE_SPEED = 6
 const FLEES_ABOVE = 2.4 * CELL
 const FLEES_WITHIN = 11 * CELL
+/** It carries more than it is used to: after so long it has to stop for breath. */
+const FLEES_STEPS = 3 * STEPS_PER_SECOND
+const PANTS_STEPS = 1.75 * STEPS_PER_SECOND
 
 const hover = (foe: Foe, run: Run) => {
   const way = wayToHero(foe, run)
@@ -49,6 +53,10 @@ const flee = (foe: Foe, run: Run) => {
   if (foe.attack !== "laden") {
     foe.attack = "laden"
     foe.aimX = foe.facing
+  }
+  if (foe.moodSteps % (FLEES_STEPS + PANTS_STEPS) >= FLEES_STEPS) {
+    flyBy(foe, 0, way.y, HOVER_SPEED, ACCELERATION)
+    return
   }
   if (foe.hitWall) foe.aimX = -foe.aimX
   foe.facing = foe.aimX < 0 ? -1 : 1
