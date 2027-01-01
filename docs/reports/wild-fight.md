@@ -2,6 +2,7 @@
 
 Two ideas to try. Only bots have played them: **nobody has felt this.** Without `fun=` in the address nothing changes, and a
 test holds that. Each keeps a save of its own. Add `&hero=miller` (or any other hero) to choose who you are.
+I would take **crack** for the feel of fighting, and **boo** for laughs. They were not tried together.
 
 ## 1. Crack the window: `/?debug&fun=crack`, clip `docs/shots/wild-fight/crack.mp4`
 
@@ -22,12 +23,13 @@ test holds that. Each keeps a save of its own. Add `&hero=miller` (or any other 
 - **To build it properly:** less than the first: a pose for each hero, a fright for each foe, real voices, something for lords.
 - **Against it:** lords, champions and the hunter only say "HMPF", so it is missing where fights matter most. Down also aims
   some weapons and knacks. Waiting for warnings may slow a fight. A game about a goose has a honk, though it turns no blows.
-- I would take **boo** for laughs, and **crack** for the feel of fighting. They were not tried together.
 
 ## The eight ideas
 
 - Built: 1. crack the window. 2. Boo.
-- Struck: 3. Bow, and they must bow back: a parry in disguise. 4. Pull the rug from under them: only one more stun. 5. Your reflection fights across the room: the same for all heroes. 6. Step on a shadow to pin it: a page of explaining. 7. Wear a foe's hat as a disguise, and 8. call one to a duel: both known from elsewhere.
+- Struck: 3. bow, and they must bow back: a parry in disguise. 4. Pull the rug from under them: only one more stun.
+  5. Your reflection fights across the room: the same for all heroes. 6. Step on a shadow to pin it: a page of explaining.
+  7. Wear a foe's hat as a disguise, and 8. call one to a duel: both known from elsewhere.
 
 ## Shared files, and what is left
 
