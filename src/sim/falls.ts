@@ -18,6 +18,8 @@ const DAMAGE = 15
 /** Who wears a crown, or hunts, climbs up again. It costs so much of its health. */
 const CLIMB_SHARE = 0.25
 const CLIMB_STEPS = 90
+/** So little is left to a foe on its way down that any blow is enough. */
+const LAST_HEALTH = 0.01
 /** For so long after a fall nothing else can hurt the hero. */
 const SAFE_STEPS = 50
 /** So far from an edge one stands firmly. */
@@ -74,7 +76,10 @@ export const stepFalls = (run: Run) => {
     const way = foe.vx < 0 ? -1 : 1
     const climbs = !!foe.reign || isHunter(foe)
     foe.safeSteps = 0
-    hurtFoe(run, foe, climbs ? foe.health * CLIMB_SHARE : Infinity, way, {
+    const { health } = foe
+    // Nothing that softens a blow helps against the ground.
+    if (!climbs) foe.health = Math.min(health, LAST_HEALTH)
+    hurtFoe(run, foe, climbs ? health * CLIMB_SHARE : health, way, {
       isMighty: true,
     })
     if (!room.foes.includes(foe)) continue

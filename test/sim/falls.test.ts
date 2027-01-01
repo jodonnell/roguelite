@@ -76,6 +76,12 @@ describe("the edge of a roof", () => {
       here(run).foes.push(foe)
       const events = playUntil(run, () => !here(run).foes.includes(foe))
       expect(events.map(({ type }) => type)).toContain("foeFell")
+      // It is shown how much that was, so it has to be a number that there is.
+      const harms = events.flatMap((event) =>
+        event.type === "foeHit" ? [event.damage] : [],
+      )
+      expect(harms.length).toBeGreaterThan(0)
+      for (const harm of harms) expect(harm).toBeLessThan(1e4)
     }
   })
 
