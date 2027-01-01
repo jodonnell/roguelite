@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest"
-import { chambersOf } from "@/src/sim/furniture/modelCastle"
+import { chambersOf, modelCastle } from "@/src/sim/furniture/modelCastle"
 import { toyOf } from "@/src/sim/furniture/toy"
 import { createLore, TOYS } from "@/src/sim/hidden/lore"
+import type { Loot } from "@/src/sim/loot"
+import { PROPS } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { CELL } from "@/src/sim/grid"
 import { newRun, play, playUntil } from "../play"
 import { goTo, standAt, told } from "../secrets/hide"
 import { castleWith, inside, thing, wayPiece } from "./find"
+
+const worthOf = (loot: readonly Loot[]) =>
+  loot.reduce((sum, { look, value }) => sum + (look === "coin" ? value : 0), 0)
 
 /** Strikes a place of the model, wherever that is. */
 const strikeRoom = (run: Run, room: number) => {
@@ -56,6 +61,31 @@ describe("the model of the castle", () => {
     const struck = thing(run, "modelCastle").length
     expect(hasJar(run.rooms[struck])).toBe(false)
     expect(run.rooms[struck].loot.length).toBeGreaterThan(0)
+  })
+})
+
+describe("what falls out of the model", () => {
+  /** Strikes every room of it, and tells how much gold there is then. */
+  const shakeAll = (run: Run) => {
+    const model = thing(run, "modelCastle")
+    chambersOf(model, run).forEach((_, which) => {
+      modelCastle.struck?.(model, run, 1, which)
+      play(run, {}, 20)
+    })
+    return run.gold + worthOf(run.rooms[run.at].loot)
+  }
+
+  it("is worth more than a chest, on top of what is in the jars", () => {
+    const { run } = inside("smallHouse")
+    // Whoever has been everywhere finds something as well.
+    for (const room of run.rooms) room.props = []
+    expect(shakeAll(run)).toBeGreaterThan(PROPS.chest.gold * 1.3)
+  })
+
+  it("is there once for each room", () => {
+    const { run } = inside("smallHouse")
+    const here = shakeAll(run)
+    expect(shakeAll(run)).toBe(here)
   })
 })
 

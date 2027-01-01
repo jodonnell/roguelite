@@ -19,12 +19,11 @@ import { hiddenRooms } from "./ways"
 /** So many are in one part at most, with the room behind a room. */
 const MOST = 2
 
+/** Its way in is so small that there is a place for it in nearly every castle. */
+const FITS_ANYWHERE: HiddenName = "smallHouse"
+
 const kindIn = ({ castle }: Run, room: number): RoomTemplate["kind"] =>
   templates[castle.rooms[room].template].kind
-
-/** Whether there is a small secret in a room, which leaves space for something else. */
-const hasOddment = ({ secrets }: Run, at: number) =>
-  secrets.laid.some(({ kind, room }) => isOddment(kind) && room === at)
 
 /** The rooms where nobody lives, waits or keeps something great. */
 const hostsIn = (run: Run): number[] => {
@@ -235,9 +234,16 @@ const beginSmall = (run: Run) => {
   run.events = []
 }
 
+/** Those that have a room of their own by now, with the kitchen among them. */
+const countHidden = (run: Run) =>
+  run.castle.rooms.filter((_, room) => kindIn(run, room) === "hidden").length
+
+/** Whether there are as many already as one part has. */
+export const hasAllHidden = (run: Run) => countHidden(run) >= MOST
+
 /**
- * Hides one or two rooms in this part, if there is anybody who could tell of them, and
- * all else that a family finds out in the course of many heirs.
+ * Hides one or two rooms in this part, if there is anybody who could tell of them. Their
+ * ways in need more space than most secrets, so this comes before all of those.
  */
 export const placeHidden = (run: Run, isBySmallDoor = false) => {
   const { lore, ways } = run.hidden
@@ -245,20 +251,11 @@ export const placeHidden = (run: Run, isBySmallDoor = false) => {
   if (!lore || run.gone === 0) return
   // From numbers of its own, so that a run is as it would be without them.
   const keeper = { random: (run.random ^ 0x41dde7) >>> 0 }
-  const isThere = run.castle.rooms.filter(
-    (_, room) => kindIn(run, room) === "hidden",
-  ).length
-  const isLaid = (kind: HiddenName) => {
-    const hosts = shuffled(
+  const isLaid = (kind: HiddenName) =>
+    shuffled(
       keeper,
       hostsIn(run).filter((room) => ways.every((way) => way.room !== room)),
-    )
-    // Rather where there is nothing else to be found.
-    return [
-      ...hosts.filter((room) => !hasOddment(run, room)),
-      ...hosts.filter((room) => hasOddment(run, room)),
-    ].some((host) => layIn(run, keeper, kind, host))
-  }
+    ).some((host) => layIn(run, keeper, kind, host))
   // A door has to lead somewhere.
   const needsHouse = isBySmallDoor || lore.small === "door"
   if (needsHouse && !isLaid("smallHouse")) {
@@ -271,14 +268,24 @@ export const placeHidden = (run: Run, isBySmallDoor = false) => {
     })
     ;[start, ...others].some((room) => layIn(run, keeper, "smallHouse", room))
   }
-  const count = Math.max(
-    ways.length,
-    Math.min(MOST - isThere, 1 + draw(keeper, MOST)),
-  )
-  for (const kind of inOrder(keeper, lore)) {
+  const count = Math.max(ways.length, 1 + draw(keeper, MOST))
+  const order = inOrder(keeper, lore)
+  // One that fits nearly everywhere would stand in for all others, and be there half of the
+  // time. So its turn has to come first, or there has to be nothing else.
+  const isStandIn = order.indexOf(FITS_ANYWHERE) >= count
+  const inTurn = order.filter((kind) => !isStandIn || kind !== FITS_ANYWHERE)
+  for (const kind of inTurn) {
     if (ways.length >= count) break
     if (ways.every((way) => way.kind !== kind)) isLaid(kind)
   }
+  if (ways.length === 0) isLaid(FITS_ANYWHERE)
+}
+
+/** Puts down all else that a family finds out in the course of many heirs. */
+export const placeLegends = (run: Run, isBySmallDoor = false) => {
+  const { lore } = run.hidden
+  if (!lore || run.gone === 0) return
+  const keeper = { random: (run.random ^ 0x1e6e5d) >>> 0 }
   placeGreat(run, keeper, lore)
   // Whoever is behind the first wall of all is there only once.
   if (run.part === run.from) {
