@@ -3,6 +3,7 @@ import type { Attraction, LastCastle } from "./attractions"
 import type { Box } from "./body"
 import type { Candles } from "./candles/candles"
 import type { Castle } from "./castle"
+import type { Clearing } from "./clearing"
 import type { RunDeeds } from "./deeds/stepDeeds"
 import type { GameEvent } from "./events"
 import type { Feller } from "./feller"
@@ -81,6 +82,8 @@ export type Room = {
   lecterns: Lectern[]
   /** It has gates, and more foes come: see `siege.ts`. */
   siege: Siege | null
+  /** What clearing it is worth, once somebody has been in it: see `clearing.ts`. */
+  clearing: Clearing | null
   /** What is right before the great door of a lord, if there is one: see `lordDoors.ts`. */
   threshold: Box | null
   /** The cells that have spikes, until those fold away. */

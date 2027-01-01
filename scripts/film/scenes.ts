@@ -43,6 +43,7 @@ import { runInRoom } from "../sheets/runs"
 import { blueprintScenes } from "./blueprints"
 import { chase } from "./chase"
 import { candleFilms } from "./candles"
+import { clearedFilms } from "./clearing"
 import { bargainScenes } from "./bargains"
 import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
@@ -1230,6 +1231,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...duetFilms,
   ...againFilms,
   ...candleFilms,
+  ...clearedFilms,
   last: () => fallOf("candleback", true),
   deeper,
   homeward: () => basket({ steps: 400 }),

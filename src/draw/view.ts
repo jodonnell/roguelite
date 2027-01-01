@@ -44,6 +44,7 @@ import { INK } from "./look"
 import { createBossName } from "./moments/bossName"
 import { createLordSays } from "./moments/lordSays"
 import { createRecallsView } from "./revenge/recalls"
+import { createClearedWords } from "./moments/cleared"
 import { createPrizeView } from "./moments/prize"
 import type { Hands } from "./pages/page"
 import { createQuirksView } from "./quirks/view"
@@ -138,6 +139,7 @@ export const createView = (
   const screens = createScreens(hands, hasFamily)
   const iris = createIris()
   const gifts = createGiftsView()
+  const cleared = createClearedWords()
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
@@ -229,6 +231,7 @@ export const createView = (
     { view: aura.front },
     sweep,
     createPrizeView(),
+    { ...cleared, step: (now) => cleared.step(now, seen) },
     gifts,
     {
       view: finds.front,

@@ -4,6 +4,7 @@ import { hasQuirk, type QuirkName } from "@/src/sim/quirks"
 import { type Body, boxOf } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
 import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
+import { goldInProp } from "@/src/sim/loot"
 import { PROPS } from "@/src/sim/props"
 import type { TrapName } from "@/src/sim/traps"
 import type { TrapAct } from "@/src/sim/traps/trap"
@@ -248,12 +249,13 @@ export const watch = (run: Run) => {
         gold += paid(run, room, champions[event.kind]?.gold ?? 0)
       }
       if (event.type === "folk") gold += event.gold
+      if (event.type === "cleared" || event.type === "quick") gold += event.gold
       // It tells how much it has paid for a blow.
       if (event.type === "find" && event.find === "shopkeepersThumb") {
         gold -= event.reach
       }
       if (event.type === "propHit" && event.isBroken) {
-        gold += paid(run, room, PROPS[event.prop].gold)
+        gold += paid(run, room, goldInProp(run, PROPS[event.prop]))
       }
       if (event.type === "furniture" && event.what === "shakes") {
         shaken += paid(run, room, PROPS.jar.gold * MOST_JARS)
