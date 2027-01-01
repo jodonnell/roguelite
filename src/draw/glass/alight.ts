@@ -22,8 +22,9 @@ const QUENCHED = 0.05
 const UNEVEN = 0.3
 /** The part of a flare's time in which panes begin, one after another. */
 const FLARE_SPREAD = 0.4
-/** A pane is brightest after this part of its own time. */
+/** A pane is brightest after this part of its own time, and from a blow sooner. */
 const FLARE_PEAK = 0.25
+const BLOW_PEAK = 0.1
 /** What lasted from the castle before is only a glimmer. */
 const LASTING = 0.4
 
@@ -45,6 +46,17 @@ export type Alight = Readonly<{
   ) => void
   /** Panes flash up, and all are as dark as before after so many steps. */
   flare: (x: number, y: number, reach: number, steps: number) => void
+  /**
+   * The same from a blow: light runs out from it. With less than 1 for `most` the panes
+   * only shine a little, and not at all while there is a brighter flare.
+   */
+  ripple: (
+    x: number,
+    y: number,
+    reach: number,
+    steps: number,
+    most: number,
+  ) => void
   /** The same, but it was long ago. */
   settle: (x: number, y: number, reach: number) => void
   /** All goes out in so many steps, the panes nearest to this place last. */
@@ -68,6 +80,9 @@ export const createAlight = (room: LitGlass, lasting: number): Alight => {
   /** When each pane last flared up, and for how many steps it does. */
   const flares = new Float64Array(count).fill(-Infinity)
   let flareSteps = 1
+  let flareMost = 1
+  let flarePeak = FLARE_PEAK
+  let flaresUntil = 0
   let now = 0
   /** When each pane goes out. */
   const ends = new Float64Array(count).fill(Infinity)
@@ -93,6 +108,22 @@ export const createAlight = (room: LitGlass, lasting: number): Alight => {
       const far = Math.hypot(paneX[pane] - x, paneY[pane] - y)
       if (far <= reach) found(pane, far)
     }
+  }
+
+  const flare = (
+    how: Readonly<
+      Record<"x" | "y" | "reach" | "steps" | "most" | "uneven", number>
+    >,
+  ) => {
+    const { x, y, reach, steps, most, uneven } = how
+    flareMost = most
+    flaresUntil = now + steps
+    flareSteps = steps * (1 - FLARE_SPREAD)
+    forEachNear(x, y, reach, (pane, far) => {
+      const late = (far / reach) * (1 - uneven) + chance[pane] * uneven
+      flares[pane] = now + late * steps * FLARE_SPREAD
+    })
+    changesUntil = Math.max(changesUntil, now + steps + 1)
   }
 
   const air = createAir(room)
@@ -128,13 +159,14 @@ export const createAlight = (room: LitGlass, lasting: number): Alight => {
       })
       lightAir()
     },
-    flare(x, y, reach, steps) {
-      flareSteps = steps * (1 - FLARE_SPREAD)
-      forEachNear(x, y, reach, (pane, far) => {
-        const late = (far / reach) * 0.7 + chance[pane] * 0.3
-        flares[pane] = now + late * steps * FLARE_SPREAD
-      })
-      changesUntil = Math.max(changesUntil, now + steps + 1)
+    flare: (x, y, reach, steps) => {
+      flarePeak = FLARE_PEAK
+      flare({ x, y, reach, steps, most: 1, uneven: 0.3 })
+    },
+    ripple(x, y, reach, steps, most) {
+      if (now < flaresUntil && most < flareMost) return
+      flarePeak = BLOW_PEAK
+      flare({ x, y, reach, steps, most, uneven: 0.1 })
     },
     quench(x, y, steps) {
       let most = 1
@@ -184,8 +216,9 @@ export const createAlight = (room: LitGlass, lasting: number): Alight => {
             (1 - smoothFrom(CATCH_STEPS / 2, FLASH_STEPS, age))
           : 0
         const flare = isFlaring
-          ? smoothFrom(0, FLARE_PEAK, flareAge) *
-            (1 - smoothFrom(FLARE_PEAK, 1, flareAge))
+          ? flareMost *
+            smoothFrom(0, flarePeak, flareAge) *
+            (1 - smoothFrom(flarePeak, 1, flareAge))
           : 0
         panes[pane * 4] = Math.max(base[pane], flare) * 255
         panes[pane * 4 + 1] = Math.max(flash, flare) * 255
