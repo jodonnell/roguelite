@@ -315,7 +315,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
       flash: isOpening ? 0.5 : 0.35,
     })
     kick()
-    if (isOpening) fresh = 0
+    if (isOpening && name === screen?.chosen) fresh = 0
   }
 
   const tell = (game: Game, choice: Choice) => {

@@ -72,13 +72,12 @@ const demoOf = (name: UpgradeName, { heir }: Home): Demo | undefined => {
   return strengthOf(name, heir.hero) ?? plays[name]
 }
 
-/** What changes the numbers that are told beside it. All else would be in its way. */
+const PLAIN: readonly Upgrade["shows"][] = ["damage", "health", "harm"]
+/** What changes the numbers of a hero. All else would do something of its own in a demo. */
 const plainIn = (levels: Levels): Levels =>
   Object.fromEntries(
-    Object.entries(levels).filter(
-      ([name]) =>
-        name !== "luckyPenny" &&
-        (upgrades[name as UpgradeName] as Upgrade).shows,
+    Object.entries(levels).filter(([name]) =>
+      PLAIN.includes((upgrades[name as UpgradeName] as Upgrade).shows),
     ),
   )
 
