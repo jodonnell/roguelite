@@ -20,7 +20,8 @@ import { createPassagePage } from "./pages/passage"
 import { createPausePage } from "./pages/pause"
 import { type PlateName, plates } from "./pages/plates"
 import { createSummaryPage } from "./pages/summary"
-import { createTitlePage } from "./pages/title"
+import { createTitle } from "./pages/titles"
+import type { TitleName } from "./pages/titles/asked"
 import { createUpgradesPage } from "./pages/upgrades"
 import { createWardrobePage } from "./pages/wardrobe"
 
@@ -42,12 +43,13 @@ type Screens = Readonly<{
  * In which order pages are painted. Only the first of a family sees the opening, and is in
  * the castle right after it: all other pages would only keep it waiting for its first room.
  */
-const platesFor = (hasFamily: boolean) => {
-  const { title: _title, opening: _opening, ...others } = plates
-  const later = Object.keys(others) as PlateName[]
+const platesFor = (hasFamily: boolean, title: TitleName) => {
+  const later = (Object.keys(plates) as PlateName[]).filter(
+    (name) => !name.startsWith("title") && name !== "opening",
+  )
   return hasFamily
-    ? { first: ["title", ...later] as const, later: [] }
-    : { first: ["title", "opening"] as const, later }
+    ? { first: [title, ...later], later: [] }
+    : { first: [title, "opening"] as const, later }
 }
 
 /** Stands for a page that won't be seen, as its glass would take 55 MB. */
@@ -134,9 +136,14 @@ const pageOf = (screen: Screen): PageName | null => {
 }
 
 /** All that is shown besides a run. */
-export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
+export const createScreens = (
+  hands: Hands,
+  hasFamily: boolean,
+  /** Which of the titles is shown. */
+  title: TitleName = "title",
+): Screens => {
   const pages: Record<PageName, Page> = {
-    title: createTitlePage(hands),
+    title: createTitle(hands, title),
     opening: hasFamily ? createNoPage() : createOpeningPage(hands),
     heirs: createHeirsPage(hands),
     upgrades: createUpgradesPage(hands),
@@ -188,9 +195,10 @@ export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
     page.view.visible = false
     view.addChild(page.view)
   }
-  const painting = paintPlates(platesFor(hasFamily), (name, painted) => {
-    pages[name].setPlate(painted)
-    if (name !== "title") return
+  const painting = paintPlates(platesFor(hasFamily, title), (name, painted) => {
+    const isTitle = name === title
+    pages[isTitle ? "title" : (name as PageName)].setPlate(painted)
+    if (!isTitle) return
     isTitlePainted = true
     performance.mark("title painted")
   })

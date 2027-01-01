@@ -3,6 +3,7 @@ import { chooseClearWay } from "./src/draw/clear"
 import { zoomIn } from "./src/draw/camera"
 import { hasWebGL, showNeedsWebGL } from "./src/draw/needsWebGL"
 import { startPainting } from "./src/draw/pages/painter"
+import { titleIn } from "./src/draw/pages/titles/asked"
 import { createLostPad } from "./src/draw/lostPad"
 import { createStage } from "./src/draw/stage"
 import { createView } from "./src/draw/view"
@@ -129,6 +130,7 @@ const startGame = async () => {
       fullScreen,
     },
     game.legacy.family.length > 0,
+    titleIn(query),
   )
   const lostPad = createLostPad(buttonReader.device)
   stage.root.addChild(volumeView.view, lostPad.view)
