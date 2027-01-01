@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { tread } from "@/src/sim/foes/lonesole"
 import { CELL, isStoneAt } from "@/src/sim/grid"
@@ -106,7 +107,7 @@ export const fitting: Pair = {
         -FETCH_SPEED * 2,
         Math.min(FETCH_SPEED * 2, x - boot.x),
       )
-      const high = at > 0 ? Math.sin((part * Math.PI) / 2) : 1
+      const high = at > 0 ? sinOf((part * Math.PI) / 2) : 1
       boot.vy = worm.y - LIFTS * high - boot.y
       return "on"
     }
