@@ -1021,6 +1021,14 @@ if (isWanted("blueprints")) {
       isPlain,
     }))
     const legacies = await playAll(jobs)
+    const all = legacies.flat()
+    print("All of these heirs, in the middle", [
+      {
+        heirs: all.length,
+        "blueprints found": middle(all.map(({ prints }) => prints)),
+        "brought home": middle(all.map((l) => (l.isSafe ? l.prints : 0))),
+      },
+    ])
     print(
       isPlain
         ? "Families that wear nothing"
