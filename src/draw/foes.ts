@@ -9,7 +9,7 @@ import { isLuckyOne } from "@/src/sim/lucky/lucky"
 import { nearingOf } from "@/src/sim/hunter/nearing"
 import { isWon } from "@/src/sim/room"
 import type { Room, Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { isRed, kindOf } from "@/src/sim/stepFoes"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { mix, placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
@@ -202,8 +202,7 @@ const createFoeView = (foe: Foe) => {
 }
 
 /** A light that only waits to get up hurts nobody. */
-const isDangerous = ({ rises, mood }: Foe) =>
-  !rises && (mood === "windup" || mood === "strike")
+const isDangerous = (foe: Foe) => !foe.rises && isRed(foe)
 
 /** Those of the next wave, whose places are shown. */
 const comingTo = ({ rooms, at }: Run): readonly Foe[] =>
