@@ -22,6 +22,7 @@
  *                                   more and more candles at the gate
  *   npm run balance gear            what each set brings
  *   npm run balance pieces          what each piece brings, beside feathers for its price
+ *   npm run balance tiers           the same for each tier, at the lord of its part
  *   npm run balance blueprints      how many a family finds and brings home, and how one
  *                                   fares that has none of them made
  *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
@@ -67,6 +68,7 @@ const sections = [
   "candles",
   "gear",
   "pieces",
+  "tiers",
   "blueprints",
   "unhurt",
   "lures",
@@ -1006,6 +1008,50 @@ if (isWanted("pieces")) {
     }
   })
   print("What one piece of lead brings, beside feathers for its price", rows)
+}
+
+if (isWanted("tiers")) {
+  /** What a piece of each tier costs, and what a family has spent before it. */
+  const ladder = [
+    [180, 500],
+    [420, 1500],
+    [850, 4000],
+    [1500, 8000],
+    [2500, 14000],
+  ]
+  const pieces = Object.values(SETS).flatMap((set) => Object.entries(set))
+  const wearing = (i, tier) => {
+    const [slot, piece] = pieces[(i * 7) % pieces.length]
+    return { [slot]: { piece, tier } }
+  }
+  const fights = (tier, spent, isWorn) =>
+    runs(36, { spent, part: tier }).map((job, i) => ({
+      ...job,
+      kind: "boss",
+      hands: "decent",
+      setting: { ...job.setting, worn: isWorn ? wearing(i, tier) : {} },
+    }))
+  const jobs = ladder.flatMap(([cost, before], tier) => [
+    { tier, with: "nothing", list: fights(tier, before, false) },
+    { tier, with: "feathers", list: fights(tier, before + cost, false) },
+    { tier, with: "one piece", list: fights(tier, before, true) },
+  ])
+  const found = (await playAll(jobs.flatMap(({ list }) => list))).flat()
+  let at = 0
+  const rows = jobs.map(({ tier, with: what, list }) => {
+    const mine = found.slice(at, (at += list.length))
+    return {
+      tier,
+      with: what,
+      won: percent(part(mine, ({ isWon }) => isWon)),
+      "boss left": percent(mean(mine.map(({ left }) => left))),
+      "health kept": percent(mean(mine.map(({ kept }) => kept))),
+    }
+  })
+  print(
+    "A piece of each tier, or feathers for its price, at the lord there",
+    rows,
+  )
 }
 
 if (isWanted("gear")) {
