@@ -40,8 +40,8 @@ const WHISTLES_EVERY = 75
 const FIRST_COME = 70
 const ONE_MORE_EVERY = 60 * 6
 const COME_AT_ONCE = 2
-/** No more of them are about in one room. */
-const MOST = 3
+/** Nobody else comes where so many are about already, whoever they are. */
+const MOST = 4
 const IDS = 7700
 /** So far from the hero they come in. */
 const COMES = { near: 7 * CELL, far: 17 * CELL }
@@ -52,19 +52,27 @@ const SPRINGS = -9
 
 const isFit = (run: Run, room: number) =>
   isOpenTo(run, room) &&
-  !isBeforeLord(run, room) &&
-  run.rooms[room].siege === null &&
   templates[run.castle.rooms[room].template].kind !== "trap"
+
+/** The best are far from a basket, where nobody is shut in and no lord is near. */
+const missOf = (run: Run, room: number, fromBasket: number) =>
+  Math.max(0, FROM_BASKET - fromBasket) * 4 +
+  (run.rooms[room].siege ? 2 : 0) +
+  (isBeforeLord(run, room) ? 1 : 0)
 
 export const placeTeapot = (run: Run, fun: Fun) => {
   const baskets = waysHomeOf(run).map(({ room }) => doorsFrom(run, room))
   const fromBasket = (room: number) =>
     Math.min(...baskets.map((far) => far.get(room) ?? 9))
   const halls = run.rooms
-    .map((_, room) => room)
-    .filter((room) => isFit(run, room) && fromBasket(room) >= FROM_BASKET)
-    .toSorted((a, b) => run.castle.rooms[a].away - run.castle.rooms[b].away)
-  for (const room of halls) {
+    .map((_, room) => ({ room, miss: missOf(run, room, fromBasket(room)) }))
+    .filter(({ room }) => isFit(run, room))
+    .toSorted(
+      (a, b) =>
+        a.miss - b.miss ||
+        run.castle.rooms[a.room].away - run.castle.rooms[b.room].away,
+    )
+  for (const { room } of halls) {
     const spots = spotsIn(run, room, { aside: 1, over: 3 })
     if (spots.length === 0) continue
     const keeper = { random: (run.random ^ 0x7ea907) >>> 0 }
@@ -84,8 +92,6 @@ export const placeTeapot = (run: Run, fun: Fun) => {
     return
   }
 }
-
-const isGuest = ({ id }: { id: number }) => id >= IDS && id < IDS + 1000
 
 /** Whoever lives here and isn't a lord may hear it. */
 const kindsIn = (run: Run): FoeName[] =>
@@ -125,14 +131,14 @@ const whistle = (run: Run, pot: Teapot) => {
   const hunter = hunterOf(run)
   if (hunter) hunter.appetite = 1
   if (!isOpenTo(run, run.at)) return
-  const guests = run.rooms[run.at].foes.filter(isGuest).length
+  const about = run.rooms[run.at].foes.length
   const more =
     pot.steps === FIRST_COME
       ? COME_AT_ONCE
       : pot.steps % ONE_MORE_EVERY === 0
         ? 1
         : 0
-  for (let i = 0; i < Math.min(more, MOST - guests); i += 1) callOne(run, pot)
+  for (let i = 0; i < Math.min(more, MOST - about); i += 1) callOne(run, pot)
 }
 
 const fall = ({ rooms }: Run, pot: Teapot) => {
@@ -170,7 +176,7 @@ export const stepTeapot = (run: Run, fun: Fun) => {
       Math.abs(pot.x - hero.x) < WITHIN &&
       Math.abs(pot.y - hero.y) < WITHIN
     if (!isBy || !hero.held.up || hero.move !== "free") return
-    Object.assign(pot, { isCarried: true, steps: 0, health: hero.health })
+    Object.assign(pot, { isCarried: true, health: hero.health })
     say(fun, "hero", "FWEEEEEEE!", 80)
     return
   }

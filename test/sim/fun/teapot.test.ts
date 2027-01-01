@@ -47,12 +47,29 @@ describe("the teapot that tells", () => {
     }
   })
 
+  it("is in every castle", () => {
+    for (let seed = 1; seed <= 40; seed += 1)
+      expect(started(seed).fun?.pot).toBeTruthy()
+  })
+
   it.each(SEEDS)("is taken with up, and calls foes in castle %i", (seed) => {
     const run = carried(seed)
     expect(potOf(run).isCarried).toBe(true)
     run.hero.safeSteps = 1e9
     wait(run, 60 * 4)
     expect(run.rooms[run.at].foes.length).toBeGreaterThan(0)
+  })
+
+  it("never fills a room with foes, however often it is taken up", () => {
+    const run = carried(1)
+    for (let i = 0; i < 12; i += 1) {
+      potOf(run).isCarried = false
+      wait(run, 30)
+      stepRun(run, { ...NO_INPUT, up: true })
+      run.hero.safeSteps = 1e9
+      wait(run, 120)
+    }
+    expect(run.rooms[run.at].foes.length).toBeLessThanOrEqual(4)
   })
 
   it("leaves everybody alone who leaves it alone", () => {
