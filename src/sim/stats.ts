@@ -151,8 +151,6 @@ export type Stats = {
   helpingGrows: number
   /** Nothing guards a foe from a blow after it has stood still. */
   isMeant: boolean
-  /** How much harder a swing gets by a hit that didn't stop it. */
-  leaven: number
   /** How fast it falls at most while jump is held, if that slows it at all. */
   floatSpeed: number | null
   /** It holds on to walls, slides down them slowly, and hops off them. */
@@ -279,7 +277,6 @@ export const PLAIN_STATS = {
   answerFar: 0,
   helpingGrows: 1,
   isMeant: false,
-  leaven: 0,
   floatSpeed: null,
   clings: false,
   wallRun: 0,

@@ -15,6 +15,7 @@ import { helpingHand } from "./helpingHand"
 import { henWings } from "./henWings"
 import { honeyThimble } from "./honeyThimble"
 import { ironPetticoat } from "./ironPetticoat"
+import { leakySack } from "./leakySack"
 import { longGoodbye } from "./longGoodbye"
 import { longLook } from "./longLook"
 import { longSecond } from "./longSecond"
@@ -33,7 +34,6 @@ import { secondHelpings } from "./secondHelpings"
 import { secondWave } from "./secondWave"
 import { secondWind } from "./secondWind"
 import { sixthBee } from "./sixthBee"
-import { sourdoughSpine } from "./sourdoughSpine"
 import { spareEgg } from "./spareEgg"
 import { swallowRibbon } from "./swallowRibbon"
 import { thunderHooves } from "./thunderHooves"
@@ -60,6 +60,7 @@ export const upgrades = {
   henWings,
   honeyThimble,
   ironPetticoat,
+  leakySack,
   longGoodbye,
   longLook,
   longSecond,
@@ -78,7 +79,6 @@ export const upgrades = {
   secondWave,
   secondWind,
   sixthBee,
-  sourdoughSpine,
   spareEgg,
   swallowRibbon,
   thunderHooves,

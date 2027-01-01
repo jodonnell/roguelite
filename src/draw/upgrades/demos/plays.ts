@@ -21,10 +21,6 @@ const throwAt = (run: Run, vx = -9, far = 430) =>
     vx,
     vy: 0,
   })
-/** It is hit from the right. */
-const hurt = (run: Run) => {
-  hurtHero(run, 4, run.hero.x + 60)
-}
 
 /** It stands near them, and isn't hurt by that. */
 const spare = (run: Run) => {
@@ -226,10 +222,10 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
     beats: [[STANDS], [1, "attack"], [54], [1, "attack"], [70]],
     health: 60,
   },
-  sourdoughSpine: {
-    floor: "...@.c.....",
-    beats: [[STANDS], [44, "attack"], [80]],
-    happens: { 50: hurt },
+  leakySack: {
+    floor: ".c..@....c.",
+    beats: [[STANDS], [60, "attack"], [100]],
+    health: 200,
   },
   backPocket: {
     floor: "...@.c.....",

@@ -209,28 +209,6 @@ describe("the last level", () => {
     expect(last[0]).toBeGreaterThan(0)
   })
 
-  it("of the spine puts what hits the stone into its blow", () => {
-    const { last, before } = atTheEnd("sourdoughSpine", (level) => {
-      const lost = (isHit: boolean) => {
-        const run = wearing("sourdoughSpine", {
-          hero: "miller",
-          level,
-          floor: "#......@.c.....#",
-        })
-        foesOf(run)[0].health = 1000
-        return lostBy(run, () => {
-          play(run, { attack: true }, 3)
-          if (isHit) hurtHero(run, 5, 0)
-          playUntil(run, isFree)
-          run.hero.safeSteps = 100
-        })[0]
-      }
-      return lost(true) / lost(false)
-    })
-    expect(before).toBe(1)
-    expect(last).toBeGreaterThan(1)
-  })
-
   it("is told of where it isn't seen by itself", () => {
     const run = wearing("cloudBoots", { level: 2 })
     run.hero.y -= 2 * CELL

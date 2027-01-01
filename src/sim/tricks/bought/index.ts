@@ -4,6 +4,7 @@ import { fallingPiano } from "./fallingPiano"
 import { firmHandshake } from "./firmHandshake"
 import { helpingHand } from "./helpingHand"
 import { henWings } from "./henWings"
+import { leakySack } from "./leakySack"
 import { longGoodbye } from "./longGoodbye"
 import { longSecond } from "./longSecond"
 import { packedTrunk } from "./packedTrunk"
@@ -25,6 +26,7 @@ const allTricks = (): Partial<Record<UpgradeName, Trick>> => ({
   firmHandshake,
   helpingHand,
   henWings,
+  leakySack,
   longGoodbye,
   longSecond,
   packedTrunk,

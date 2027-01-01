@@ -188,16 +188,9 @@ export const blowOn = (
   const { hero, stats } = run
   const isBehind = stats.backstab > 0 && direction === foe.facing
   const patience = hero.meantSteps > 0 ? stats.patience : 0
-  const risen = hero.hasRisen ? stats.leaven : 0
   const behind = isBehind ? stats.backstab : 0
-  const all = damage * (1 + patience) * (1 + behind) * (1 + risen)
+  const all = damage * (1 + patience) * (1 + behind)
   return strengthen(run, foe, all)
-}
-
-/** What rose in one swing is gone in the next. */
-const settleDough = ({ hero }: Run) => {
-  const isSwinging = hero.move === "swing" || hero.move === "knack"
-  if (!isSwinging || hero.moveSteps === 0) hero.hasRisen = false
 }
 
 /** Kicks whoever is under a jump in the air. */
@@ -232,7 +225,6 @@ const burstOut = (run: Run) => {
 
 export const stepTricks = (run: Run) => {
   burstOut(run)
-  settleDough(run)
   kick(run)
   calmDown(run)
   flyOn(run)
