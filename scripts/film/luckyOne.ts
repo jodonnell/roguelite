@@ -7,9 +7,9 @@ import { CELL } from "@/src/sim/grid"
 import { placeLucky } from "@/src/sim/lucky/stepLucky"
 import { luckWith, luckyOf, ordinary } from "../../test/sim/lucky/chases"
 import { newRun } from "../../test/sim/play"
-import { gameWith } from "../sheets/hands"
 import { PRESSED } from "./luckyOneKeys"
 import { alone, inRoom, type Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 /** Out and back again through a hall that is won, with a jump in between. */
 const quick = (hero: HeroName) => () =>
@@ -65,7 +65,7 @@ const chase =
     const begins = run.step
     let isSet = false
     return {
-      game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+      game: gameOf(run),
       steps,
       step(_buttons, at) {
         if (isSet) return stepRun(run, pressedAt[from + at] ?? none)

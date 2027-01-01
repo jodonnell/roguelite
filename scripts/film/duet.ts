@@ -7,8 +7,8 @@ import {
   MIDDLE,
   placeHero,
 } from "../../test/sim/foes/duetStage"
-import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 /** He is out of breath, and the hero goes on for as long as that lasts. */
 const gasps = (): Scene => {
@@ -18,7 +18,7 @@ const gasps = (): Scene => {
   placeHero(run, MIDDLE - 130)
   run.hero.facing = 1
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     steps: 130,
     step: (_, at) =>
       stepRun(run, { ...NO_INPUT, attack: at < 100 && at % 16 < 3 }),

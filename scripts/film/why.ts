@@ -3,7 +3,6 @@ import { STAGE_WIDTH } from "@/src/draw/size"
 import type { Box } from "@/src/sim/body"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
-import { gameWith } from "../sheets/hands"
 import { film } from "./camera"
 import {
   type Culprit,
@@ -13,6 +12,7 @@ import {
   type Hit,
   type Played,
 } from "./hits"
+import { gameOf } from "./stage"
 
 /*
  * Looks at each hit of a fight, a while before it and as it lands: could one have seen
@@ -218,7 +218,7 @@ Object.assign(globalThis, {
     Object.assign(now, { fight, run, at: 0, shots: countShots() })
     now.film = await film(
       {
-        game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+        game: gameOf(run),
         step() {
           const keys = fight.keys[now.at]
           if (!keys) return

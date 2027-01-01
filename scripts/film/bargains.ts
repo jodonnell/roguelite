@@ -4,16 +4,13 @@ import { openCards } from "@/src/sim/finds/offers"
 import type { FoeName } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
-import type { Input } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import { createFoe } from "@/src/sim/stepFoes"
-import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
 import type { Scene } from "./scenes"
+import { type Beat, gameOf, pressesOf, standAt } from "./stage"
 
 /* The finds that are a bargain, for `npm run film bargain`. */
-
-type Beat = readonly [steps: number, ...keys: (keyof Input)[]]
 
 type Fight = Readonly<{
   find: FindName
@@ -40,8 +37,7 @@ const fight = ({
   const run = runInRoom("bookStairs", hero, 3)
   run.heir = { ...run.heir, quirk: "storyteller" }
   const [x, y] = [30.5 * CELL, 34 * CELL]
-  Object.assign(run.hero, { x, wasX: x, y, wasY: y, facing: 1 })
-  run.hero.isGrounded = true
+  standAt(run, x, y)
   run.hero.health = run.stats.health * health
   run.gold = gold
   // Its rooms are others than those that the hunter knows.
@@ -56,13 +52,9 @@ const fight = ({
   })
   room.lostFoes = foes.length
   giveFind(run, find)
-  const presses = beats.flatMap(([steps, ...keys]) =>
-    Array.from({ length: steps }, () =>
-      Object.fromEntries(keys.map((key) => [key, true])),
-    ),
-  )
+  const presses = pressesOf(beats)
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     step: (buttons, at) => stepRun(run, { ...buttons, ...presses[at] }),
     steps: presses.length,
   }
