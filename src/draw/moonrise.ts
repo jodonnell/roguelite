@@ -1,4 +1,4 @@
-import { clamp01 } from "@/src/draw/between"
+import { clamp01, smooth } from "@/src/draw/between"
 import { Container, Graphics } from "pixi.js"
 import {
   flip,
@@ -100,8 +100,6 @@ const isRising = (event: Run["events"][number]) =>
   event.foe === "hundredwight" &&
   event.what === "rises"
 
-const easeInOut = (part: number) => part * part * (3 - 2 * part)
-
 /**
  * The end of the Hundredwight: the last blow throws him up to the hook that he fell
  * from. He is still as heavy as he was, and so, on the other end of the line, the moon
@@ -166,7 +164,7 @@ export const createMoonriseView = (): MoonriseView => {
       const part = clamp01(at / UP_STEPS)
       return { x: from.x, y: mix(from.y, HIGH, 1 - (1 - part) ** 2) }
     }
-    const part = easeInOut(clamp01((at - UP_STEPS) / DOWN_STEPS))
+    const part = smooth((at - UP_STEPS) / DOWN_STEPS)
     // His hook rolls to where he isn't before the moon.
     return { x: mix(from.x, HOME, part), y: mix(HIGH, LOW, part) }
   }
@@ -195,7 +193,7 @@ export const createMoonriseView = (): MoonriseView => {
       const now = age + alpha
       figure.draw(foe, alpha)
       const { x, y } = placeAt(now, from)
-      const part = easeInOut(clamp01((now - UP_STEPS) / DOWN_STEPS))
+      const part = smooth((now - UP_STEPS) / DOWN_STEPS)
       disc.position.set(MOON.x, MOON.y - part * RISES_BY)
       heaven.alpha = clamp01((now - UP_STEPS) / 12)
       line.clear()
