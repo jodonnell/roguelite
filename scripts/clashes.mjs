@@ -6,6 +6,9 @@
  *   npm run clashes onto=claude/joined    as if that were main
  *   npm run clashes try pages rooms       puts them together on main, in a folder of its own,
  *                                         and sees whether lint, types and tests still pass
+ *   npm run clashes busy src/sim          which files in there have changed on branches with a
+ *                                         commit in the last 6 hours, so that whoever tidies
+ *                                         up can leave them alone. Others: hours=48
  *
  * It changes no branch and no file here: what git writes to find out goes to a folder that is
  * thrown away. Only the list of branches at GitHub is brought up to date.
@@ -24,9 +27,10 @@ const began = Date.now()
 const words = process.argv.slice(2)
 const onto = `origin/${words.find((word) => word.startsWith("onto="))?.slice(5) ?? "main"}`
 const isTrying = words[0] === "try"
+const isBusy = words[0] === "busy"
 const asked = words
-  .slice(isTrying ? 1 : 0)
-  .filter((word) => !word.startsWith("onto="))
+  .slice(isTrying || isBusy ? 1 : 0)
+  .filter((word) => !/^(onto|hours)=/.test(word))
 
 const away = mkdtempSync(join(tmpdir(), "clashes-"))
 process.on("exit", () => rmSync(away, { recursive: true, force: true }))
@@ -78,7 +82,7 @@ const find = (word) =>
   give(
     `There is no branch ${word}. There are: ${branches.map(short).join(", ")}`,
   )
-const chosen = asked.map(find)
+const chosen = isBusy ? [] : asked.map(find)
 
 /** The branches that have all of each commit in them. */
 const holdersOf = (name) =>
@@ -302,5 +306,41 @@ const tryTogether = async () => {
   )
 }
 
+/** Each file that a branch has changed since it left main, and which branches those are. */
+const tellBusy = () => {
+  const hours = Number(
+    words.find((word) => word.startsWith("hours="))?.slice(6) ?? 6,
+  )
+  const own = git(["branch", "--show-current"])
+  const busy = new Map()
+  for (const name of branches) {
+    const last = Number(git(["log", "-1", "--format=%ct", name])) * 1000
+    if (name === `origin/${own}` || began - last > hours * 3_600_000) continue
+    if (holdersOf(name).includes(onto)) continue
+    // In a clone without all of the history, an old one may have nothing in common.
+    if (!git(["merge-base", onto, name], { ok: [0, 1] })) {
+      console.error(`${short(name)} parted before the history that is here`)
+      continue
+    }
+    // With three dots, it is from where the two parted.
+    const files = git([
+      "diff",
+      "--name-only",
+      "--no-renames",
+      `${onto}...${name}`,
+    ])
+    for (const file of files.split("\n").filter(Boolean)) {
+      if (asked.length > 0 && !asked.some((path) => file.startsWith(path)))
+        continue
+      busy.set(file, [...(busy.get(file) ?? []), short(name)])
+    }
+  }
+  for (const [file, names] of [...busy].toSorted(([a], [b]) =>
+    a < b ? -1 : 1,
+  ))
+    console.log(`${file}: ${names.join(", ")}`)
+}
+
 if (isTrying) await tryTogether()
+else if (isBusy) tellBusy()
 else await compare()
