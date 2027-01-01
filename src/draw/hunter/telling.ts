@@ -10,7 +10,7 @@ import type { Run } from "@/src/sim/state"
 const NAME = foes.vespergilt.name
 
 /** A sum of gold, as one writes it. */
-export const sum = (gold: number) => gold.toLocaleString("en-US")
+const sum = (gold: number) => gold.toLocaleString("en-US")
 
 /** Its name over its health, with what there is to win. */
 export const barLine = ({ hoard }: Pick<Run, "hoard">): string =>

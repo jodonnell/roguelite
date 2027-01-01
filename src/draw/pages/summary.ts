@@ -166,8 +166,13 @@ const purseOf = (run: Run, { family }: Legacy) => {
   const boots = gold > 0 ? `. ${gold} more were in its boots` : ""
   if (taken !== undefined) {
     // That isn't lost: the hunter has it, and one can go and get it.
-    const says = `${takenLine(taken)}${boots && ` ${gold} more were in its boots`}`
-    return { gold: taken, isLost: false, isMost: false, isTaken: true, says }
+    return {
+      gold: taken,
+      isLost: false,
+      isMost: false,
+      isTaken: true,
+      says: takenLine(taken),
+    }
   }
   if (lost > 0) {
     return {
