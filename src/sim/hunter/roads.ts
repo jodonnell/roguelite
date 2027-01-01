@@ -49,16 +49,3 @@ export const isBeforeLord = ({ castle }: House, room: number): boolean =>
     (hall) =>
       hall !== null && castle.rooms[hall].exits.some(({ to }) => to === room),
   )
-
-/** Guards have yet to shut this one, and they don't while it is there. */
-export const isGuarded = ({ rooms }: House, room: number): boolean => {
-  const { siege } = rooms[room]
-  return !!siege && siege.state === "open" && siege.gates.length > 0
-}
-
-/**
- * Whether it waits there until it is hungry. If it did where there are guards, whoever
- * runs would get past them unhindered.
- */
-export const mayWaitIn = (run: House, room: number): boolean =>
-  !isBeforeLord(run, room) && !isGuarded(run, room)

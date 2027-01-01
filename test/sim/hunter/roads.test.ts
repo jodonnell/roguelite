@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { hungerFor, patienceFor } from "@/src/sim/hunter/hunter"
-import { CELL } from "@/src/sim/grid"
-import {
-  doorsFrom,
-  isBeforeLord,
-  isGuarded,
-  isOpenTo,
-} from "@/src/sim/hunter/roads"
+import { doorsFrom, isBeforeLord, isOpenTo } from "@/src/sim/hunter/roads"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { stepRun } from "@/src/sim/run"
 import { NO_INPUT } from "@/src/sim/input"
@@ -26,23 +20,6 @@ describe("the way of the hunter over the map", () => {
         expect(isOpenTo(run, room)).toBe(true)
         expect(doorsFrom(run, run.at).get(room)).toBeGreaterThan(1)
       }
-    }
-  })
-
-  it("doesn't wait where guards would have to leave their gates open for it", () => {
-    for (const seed of SEEDS) {
-      const run = newRun({ seed, gone: 3, isHunted: true })
-      const hunter = huntOf(run)
-      const isGuardedNow = () => isGuarded(run, hunter.room)
-      const { rooms } = run
-      const guarded = rooms.findIndex((_, room) => isGuarded(run, room))
-      expect(guarded).toBeGreaterThan(0)
-      expect(isGuardedNow()).toBe(false)
-      Object.assign(hunter, { room: guarded, to: null })
-      const [{ box }] = rooms[guarded].doors
-      Object.assign(hunter.foe, { x: box.left + CELL / 2, y: box.bottom })
-      playUntil(run, () => !isGuardedNow(), {}, 60 * STEPS_PER_SECOND)
-      expect(isGuardedNow()).toBe(false)
     }
   })
 
