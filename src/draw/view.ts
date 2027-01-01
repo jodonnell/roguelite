@@ -26,6 +26,7 @@ import { createAuraView } from "./gear/aura"
 import { createLyingView } from "./gear/lying"
 import { createGiftsView } from "./gifts"
 import { createGiveView } from "./give"
+import { createHasteView } from "./haste"
 import { createHeroView } from "./hero"
 import { createHomewardWords } from "./homeward"
 import { createHud } from "./hud"
@@ -127,6 +128,7 @@ export const createView = (
   const aura = createAuraView()
   const effects = createEffects(hands.comfort, flashes, room.window)
   const hero = createHeroView(effects.sparks)
+  const haste = createHasteView()
   const sweep = createSweepView(hero.view)
   const plate = createPlate()
   const greeting = createGreetingView()
@@ -208,6 +210,10 @@ export const createView = (
     { view: tricks.behind },
     { view: worn.behind },
     { view: aura.back, step: aura.step, draw: aura.draw },
+    {
+      ...haste,
+      draw: (now, alpha) => haste.draw(now, alpha, hero.spots().back),
+    },
     hero,
     { view: foes.before },
     {

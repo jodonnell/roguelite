@@ -57,6 +57,7 @@ import { tollcrabFilms } from "./tollcrabAgain"
 import { stenotaphFilms } from "./stenotaph"
 import { hundredwightFilms } from "./hundredwight"
 import { duetFilms } from "./duet"
+import { luckyFilms } from "./luckyOne"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -1197,6 +1198,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "horse-carousel": () => horseWith("carouselTicket"),
   "horse-fork": () => horseWith("toastingFork"),
   "horse-air": () => horseWith("weathervaneShoe", 34),
+  ...luckyFilms,
   ...belowStairs,
   ...Object.fromEntries(
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
