@@ -1,6 +1,7 @@
-import { Particle, ParticleContainer, type PointData } from "pixi.js"
+import { Particle, type ParticleContainer, type PointData } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import { clamp01, mix } from "../between"
+import { createParticles } from "../particles"
 import { type MarkName, markSheet } from "./paint"
 
 /*
@@ -65,19 +66,7 @@ const strong = (color: string): number => {
 
 export const createMarks = (): Marks => {
   const sheet = markSheet()
-  // One that can't be seen is always there, so the card is ready for them.
-  const unseen = new Particle({ texture: sheet.chip, alpha: 0 })
-  const view = new ParticleContainer({
-    texture: sheet.chip,
-    particles: [unseen],
-    dynamicProperties: {
-      vertex: true,
-      position: true,
-      rotation: true,
-      uvs: true,
-      color: true,
-    },
-  })
+  const view = createParticles(sheet.chip)
   let marks: One[] = []
 
   const keep = (isKept: (one: One) => boolean) => {
@@ -86,7 +75,7 @@ export const createMarks = (): Marks => {
     marks = kept
     const all = view.particleChildren
     all.length = 0
-    all.push(unseen, ...marks.map(({ particle }) => particle))
+    all.push(...marks.map(({ particle }) => particle))
   }
   const lifeOf = ({ freeze }: One) => freeze + LEAVES_AFTER + FADE_STEPS
 
