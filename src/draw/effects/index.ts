@@ -12,6 +12,7 @@ import { gear } from "./gear"
 import { hits } from "./hits"
 import { hunter } from "./hunter"
 import { loot } from "./loot"
+import { kin } from "./kin"
 import { lucky } from "./lucky"
 import { moves } from "./moves"
 import { quirks } from "./quirks"
@@ -24,6 +25,7 @@ import { traps } from "./traps"
 import { spells } from "./spells"
 import { upgrades } from "./upgrades"
 import { weapons } from "./weapons"
+import { wild } from "./wild"
 
 const nothing = () => {}
 const AVENGED = ["#ffd45a", "#fff3b0", "#f0a030"]
@@ -41,6 +43,7 @@ const shows: Shows = {
   ...hits,
   ...hunter,
   ...loot,
+  ...kin,
   ...lucky,
   ...moves,
   ...quirks,
@@ -52,6 +55,7 @@ const shows: Shows = {
   ...spells,
   ...upgrades,
   ...weapons,
+  ...wild,
   // They are heard, or seen in the hero and on the cards.
   swing: nothing,
   sweep({ what }, { shakeBy }) {
