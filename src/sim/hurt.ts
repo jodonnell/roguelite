@@ -424,7 +424,7 @@ const land = (run: Run, blow: Blow, usualPush: number, isHigh: boolean) => {
     foe.vx = (direction * FOE_THROW_BACK * push) / heft
     // From below it is thrown up, but not again until it has come down.
     const isUp = !foe.isGrounded && !natureOf(foe).flies
-    if (!isHigh) foe.vy = -FOE_THROW_UP / heft
+    if (!isHigh || weight >= STEADY_WEIGHT) foe.vy = -FOE_THROW_UP / heft
     else if (!isUp) foe.vy = -FOE_THROW_HIGH / heft
   }
   run.freeze = Math.max(run.freeze, blowStats(run.hero, run.stats).hitFreeze)

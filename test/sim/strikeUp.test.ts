@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
+import { type FoeName, foes } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
@@ -215,5 +217,22 @@ describe("how a blow upwards feels", () => {
       if (foe.isGrounded) return
     }
     throw new Error("It never came down")
+  })
+
+  it("moves no lord otherwise than any blow does", () => {
+    const lords = (Object.keys(foes) as FoeName[]).filter(
+      (kind) => foes[kind].isBoss,
+    )
+    expect(lords.length).toBeGreaterThan(5)
+    for (const kind of lords) {
+      const [usual, high] = [false, true].map((isHigh) => {
+        const run = standing()
+        const foe = over(run, 0, 1.1 * CELL, kind)
+        foe.isGrounded = true
+        hurtFoe(run, foe, 1, 1, { kind: "swing", isHigh })
+        return foe.vy
+      })
+      expect([kind, high]).toEqual([kind, usual])
+    }
   })
 })
