@@ -7,6 +7,7 @@
  *   npm run judge weighHouse far 2      only by staying away, and twice as many fights
  *   npm run judge plain hands           by hands that only bounce, strike or stay away
  *   npm run judge beginner              by a beginner, and how far each got before it fell
+ *   npm run judge player                by who was watched, and meets that lord for the first time
  *   npm run judge heroes attacks        the same by hero, and what each attack does
  *   npm run judge dryingLoft spent=2000 with a family that is poorer than most are there
  *
@@ -38,7 +39,9 @@ const SPENT = Number(
 )
 /** Of `test/bot/oneThing.ts`. They should hardly ever win. */
 const HANDS = ["bounces", "bouncesHigh", "strikes", "staysAway"]
-const LEVELS = ["beginner", "expert"].filter((word) => words.includes(word))
+const LEVELS = ["beginner", "player", "expert"].filter((word) =>
+  words.includes(word),
+)
 const WAYS = words.includes("hands")
   ? HANDS
   : LEVELS.length > 0

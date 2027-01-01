@@ -15,6 +15,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { createBot, type Level, LEVELS, type LevelName } from "./bot"
 import { enterBoss } from "../sim/play"
 import { outfitFor } from "./measure"
+import { acquainted } from "./learning"
 import { createOneThing, type OneThing, oneThings } from "./oneThing"
 
 /*
@@ -46,6 +47,9 @@ const FAR_OFF = 300
 const FELT = 0.02
 /** A blow that does less than this part of itself is none to wait for. */
 export const COUNTS = 0.4
+
+/** So often it has met them, and played this hero. */
+const OFTEN = 4
 
 const isOneThing = (way: Way): way is OneThing =>
   (oneThings as readonly Way[]).includes(way)
@@ -79,6 +83,14 @@ const memoryOf = (run: Run, seed: number): Remembered => {
   return { [seatOf(deed.by)]: { name: "Oda", hero: "miller", ...deed } }
 }
 
+/** Who learns has met all others up to there, and only this lord is new to it. */
+const metOnTheWay = (part: number, hero: HeroName) =>
+  acquainted(
+    parts.slice(0, part + 1).flatMap(({ foes = [] }) => foes),
+    hero,
+    OFTEN,
+  )
+
 export const judgeFight = (job: Judged) => {
   const { boss, hero, seed, spent, way, idea = null, hasMemory } = job
   const heir = { name: "Bot", hero, quirk: "storyteller" } as const
@@ -105,7 +117,15 @@ export const judgeFight = (job: Judged) => {
   const keeper = { random: seedRandom(seed + 7) }
   const bot = isOneThing(way)
     ? createOneThing(run, way)
-    : createBot(run, LEVEL_OF[way], keeper)
+    : createBot(
+        run,
+        LEVEL_OF[way],
+        keeper,
+        false,
+        undefined,
+        null,
+        metOnTheWay(part, hero),
+      )
 
   const whole = healthOf(run)
   let began = -1
