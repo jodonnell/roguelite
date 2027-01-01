@@ -125,8 +125,8 @@ _Also mended:_ a test of whole sessions sometimes took a moment more than it may
 
 - **ringers:** nobody in the game is an heir of a family any more. Whoever goes up is one of the town's bell ringers, who are not related. The
   aunts and the uncle in the names of some rooms stayed, as they are nobody's of yours.
-- **touch-rule:** only a foe that strikes hurts you by touch, and it is red from its wind-up to the end of its strike. Lords have rules of their own. So red means danger, and nothing else
-  does. Foes stop short after a strike, and lose their patience if you hit them or run into them. After a hit you are as clear as a ghost until
+- **touch-rule:** only a foe that strikes hurts you by touch, and it is red from its wind-up to the end of its strike. Lords have rules of their own.
+  So red means danger, and nothing else does. Foes stop short after a strike, and lose their patience if you hit them or run into them. After a hit you are as clear as a ghost until
   you can be hurt again.
   - _Doubt:_ the game is easier by it, for a young ringer by about a fifth to a third, as measured before parts 1 and 2 came in. Whoever only mashes
     keeps one Omnibus or Sloshpot from ever striking.
