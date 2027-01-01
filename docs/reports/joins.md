@@ -104,3 +104,9 @@ _Also mended:_ a test of whole sessions sometimes took a moment more than it may
   - _Doubt:_ running past everybody still works too well. And the dock has lost its large ship and its window, so it is a plainer room than before.
 
 ![The ferry in the dock, and the vane above two gaps](../shots/joins/10-over-the-roofs.jpg)
+- **art 7:** a room keeps its color while you fight in it, instead of going gray or black. Furniture, lamps and shut gates step back, so that foes and
+  the hero stay the brightest things.
+  - _Doubt:_ foes stand out a little less than before when measured (2.86 instead of 3.02), but no more of them get lost.
+- **tidy-rules:** nothing to see. `npm run same` tells now whether the game still plays as before, and much that was written twice is written once.
+
+![Two fights before and after: the walls have a color again](../shots/joins/11-fights-in-color.jpg)
