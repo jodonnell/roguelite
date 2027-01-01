@@ -49,12 +49,16 @@ export const serve = (run: Run, bowl: Foe, lord: Foe) => {
   tellOf(run, "secondHelping", "served", { x, y }, bowl.width)
 }
 
+/** It never has farther to go, or it would be cold. */
+const FARTHEST = 28 * CELL
+
 /** It comes in under the ceiling, on the side where the lord isn't. */
 const send = (run: Run, room: Room, lord: Foe) => {
   const wide = room.grid[0].length * CELL
-  const sides = [3 * CELL, wide - 3 * CELL].sort(
-    (a, b) => Math.abs(b - lord.x) - Math.abs(a - lord.x),
-  )
+  const sides = [
+    Math.max(3 * CELL, lord.x - FARTHEST),
+    Math.min(wide - 3 * CELL, lord.x + FARTHEST),
+  ].sort((a, b) => Math.abs(b - lord.x) - Math.abs(a - lord.x))
   const places = [4, 5, 6, 8].flatMap((row) =>
     sides.map((x) => createFoe("tureen", nextIdIn(room), x, row * CELL)),
   )
