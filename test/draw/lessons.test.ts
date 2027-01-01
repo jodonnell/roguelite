@@ -5,6 +5,7 @@ import { FIRST_CASTLE } from "@/src/sim/firstCastle"
 import { AUNT } from "@/src/sim/furniture/dizzyAunt"
 import { LAMP } from "@/src/sim/furniture/shadowJar"
 import { CELL } from "@/src/sim/grid"
+import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { newRun } from "../sim/play"
 
@@ -89,9 +90,9 @@ it("has no foe wait before a window that teaches", () => {
 
 it("teaches each basic move where everybody comes by", () => {
   // Its one door leads back to the band room.
-  const onTheWay = FIRST_CASTLE.map(({ template }) => template).filter(
-    (room) => room !== "spareRoom",
-  )
+  const onTheWay: readonly RoomName[] = FIRST_CASTLE.map(
+    ({ template }) => template,
+  ).filter((room) => room !== "spareRoom")
   const taughtThere = lessons
     .filter(({ room }) => room === "frontHall" || onTheWay.includes(room))
     .flatMap(({ keys }) => keys)
