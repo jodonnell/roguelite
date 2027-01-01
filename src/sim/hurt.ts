@@ -348,6 +348,21 @@ export const hurtFoe = (
   }
 }
 
+/** What nothing stuns is left alone for so long by a thing that has just hit it. */
+const SPARED_STEPS = 40
+
+/**
+ * Hits a foe with something that goes on by itself, and would meet it in each step. A
+ * foe that reels from it isn't hit again, and nor is one too heavy to reel, for a while.
+ */
+export const bumpFoe = (...hit: Parameters<typeof hurtFoe>): boolean => {
+  const [, foe] = hit
+  if (foe.stunSteps > 0 || foe.sparedSteps > 0) return false
+  hurtFoe(...hit)
+  if (foe.stunSteps === 0) foe.sparedSteps = SPARED_STEPS
+  return true
+}
+
 const land = (run: Run, blow: Blow, usualPush: number) => {
   const { foe, kind, direction, isMighty, isLight, isPiercing } = blow
   const push = usualPush * blow.push

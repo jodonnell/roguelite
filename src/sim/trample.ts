@@ -1,5 +1,5 @@
 import { boxOf, overlaps } from "./body"
-import { hurtFoe } from "./hurt"
+import { bumpFoe } from "./hurt"
 import type { Run } from "./state"
 import { kindOf, natureOf } from "./stepFoes"
 
@@ -15,12 +15,11 @@ export const trampleFoes = (run: Run) => {
     const middle = (harm.box.left + harm.box.right) / 2
     for (const other of foes) {
       // A blow throws it, and it can't be hit again until it is itself.
-      if (other === foe || other.stunSteps > 0) continue
+      if (other === foe) continue
       const { box, pieces = [box] } = harm
       if (!pieces.some((piece) => overlaps(piece, boxOf(other)))) continue
-      hurtFoe(run, other, harm.damage, other.x < middle ? -1 : 1, {
-        push: 1,
-      })
+      const way = other.x < middle ? -1 : 1
+      if (!bumpFoe(run, other, harm.damage, way, { push: 1 })) continue
       other.vy = Math.min(other.vy, -TOSS / kindOf(other.kind).weight)
     }
   }

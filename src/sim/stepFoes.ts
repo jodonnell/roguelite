@@ -98,6 +98,7 @@ export const createFoe = (
     aimX: 0,
     aimY: 0,
     stunSteps: 0,
+    sparedSteps: 0,
     heldSteps: 0,
     // What falls in is safe from the start.
     safeSteps: fallsIn > 0 ? 1 : 0,
@@ -259,6 +260,7 @@ const stepFoe = (run: Run, foe: Foe) => {
   const hadWall = !isTurn && foe.hitWall
   if (run.hero.isGrounded) foe.bounces = 0
   foe.safeSteps = Math.max(0, foe.safeSteps - 1)
+  foe.sparedSteps = Math.max(0, foe.sparedSteps - 1)
   if (foe.heldSteps > 0) {
     foe.heldSteps -= 1
     holdStill(foe)
