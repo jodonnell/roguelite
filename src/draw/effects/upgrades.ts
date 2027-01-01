@@ -17,7 +17,6 @@ import type { Run } from "@/src/sim/state"
 const SHELL = ["#fff6e0", "#ffe9c0", "#c8e0ff"]
 
 const THORNS = ["#6ad86a", "#c8f05a", "#ff9ab0"]
-const DOUGH = ["#ffe2b0", "#e8b46a", "#fff6e0"]
 const PALM = ["#f4a6e6", "#ffd45a", "#ffffff"]
 const HONEY = ["#ffc23a", "#fff0a0", "#ffe27a"]
 const DOWN = ["#ffe08a", "#fff6d0", "#ffc05e"]
@@ -96,15 +95,6 @@ const tricks: Partial<Record<UpgradeName, Record<string, Trick>>> = {
         inFront: 6,
       })
       shakeBy(14)
-    },
-  },
-  sourdoughSpine: {
-    rises(event, { burst, ring }) {
-      // It rises: rings that go up, one over the other.
-      for (const [i, reach] of [90, 66, 44].entries()) {
-        ring({ x: event.x, y: event.y - i * 26 }, reach, DOUGH, 18 + i * 5)
-      }
-      burst(event, { count: 8, colors: DOUGH, vy: -8, speed: 5, size: 22 })
     },
   },
   fallingPiano: {
@@ -268,10 +258,10 @@ export const upgrades = {
   },
   helm(event, { ring, glow, say, shakeBy }, run) {
     const { x, y } = event
-    for (const [i, reach] of [120, 190, 260].entries()) {
-      ring(event, reach, GOLD, 16 + i * 5)
+    for (const [i, part] of [0.46, 0.73, 1].entries()) {
+      ring(event, event.reach * part, GOLD, 16 + i * 5)
     }
-    glow(event, 320, "#ffd45a")
+    glow(event, event.reach * 1.25, "#ffd45a")
     say("dong!", { x, y: y - 120 }, { color: "#ffe08a", busy: mustBeSeen(run) })
     shakeBy(10)
   },

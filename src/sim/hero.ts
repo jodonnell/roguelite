@@ -88,8 +88,6 @@ export type Hero = Body & {
   moths: number
   /** How often it can still get up again. */
   eggs: number
-  /** A hit in this swing has made it harder. */
-  hasRisen: boolean
   /** What a hit has set loose, and comes when all moves again. */
   owed: readonly "shell"[]
   /** A hit has got through to it that it has yet to answer. */
@@ -180,7 +178,6 @@ export const createHero = (
   safeSteps: 0,
   moths: stats.moths,
   eggs: stats.eggs,
-  hasRisen: false,
   owed: [],
   isStung: false,
   calmSteps: 0,

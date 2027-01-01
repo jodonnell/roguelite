@@ -1,6 +1,5 @@
 import type { Input } from "@/src/sim/input"
 import type { HeroName } from "@/src/sim/heroes"
-import type { SpellName } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
 
 type Key = keyof Input
@@ -13,7 +12,6 @@ export type Demo = Readonly<{
   beats: readonly (readonly [number, ...Key[]])[]
   /** Whoever shows it, if it is for all heroes: the bellguard, if nobody is named. */
   hero?: HeroName
-  spell?: SpellName
   /** What the enemies in it have, or little enough to fall if it isn't said. */
   health?: number
   /** The enemies in it look away. */

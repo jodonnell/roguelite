@@ -153,10 +153,6 @@ export const hurtHero = (
     hero.streak = 0
     startMove(hero, "hurt")
   }
-  if (isSteady && stats.leaven > 0) {
-    hero.hasRisen = true
-    show(run, "sourdoughSpine", "rises", middleOf(hero))
-  }
   hero.isStung = true
   run.freeze = HURT_FREEZE
   run.events.push({
