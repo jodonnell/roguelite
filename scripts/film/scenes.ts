@@ -1,9 +1,9 @@
 import { anglerFilms } from "./angler"
-import { filmsOfArms } from "./arms"
+import { armsFilms } from "./arms"
 import { bargainScenes } from "./bargains"
 import { beekeeperFilms } from "./beekeeper"
 import { belfryFilms } from "./belfry"
-import { filmsOfBell } from "./bellguard"
+import { bellFilms } from "./bellguard"
 import { blueprintScenes } from "./blueprints"
 import { bridegoneFilms } from "./bridegone"
 import { butlerflyFilms } from "./butlerfly"
@@ -41,7 +41,7 @@ import { lordIdeaFilms } from "./lordIdeas"
 import { lordFilms } from "./lords"
 import { lowSecretScenes } from "./lowSecrets"
 import { luckyFilms } from "./luckyOne"
-import { filmsOfMagpie } from "./magpie"
+import { magpieFilms } from "./magpie"
 import { mendFilms } from "./mends"
 import { millerScenes } from "./miller"
 import { moveFilms } from "./moves"
@@ -58,7 +58,7 @@ import { realGameFilms } from "./realGame"
 import { revengeFilms } from "./revenge"
 import { roofFilms } from "./roofs"
 import { spellFilms } from "./spells"
-import { alone, inRoom, put, type Scene } from "./stage"
+import type { Scene } from "./stage"
 import { stenotaphFilms } from "./stenotaph"
 import { tallboyarFilms } from "./tallboyar"
 import { thornScenes } from "./thorns"
@@ -66,7 +66,7 @@ import { tollcrabFilms } from "./tollcrabAgain"
 import { touchFilms } from "./touch"
 import { treeFilms } from "./tree"
 import { answerFilms } from "./twoAnswers"
-import { filmsOfRoof } from "./underRoof"
+import { underRoofFilms } from "./underRoof"
 import { warhorseFilms } from "./warhorse"
 import { wildFilms } from "./wild"
 import { wildFights } from "./wildFight"
@@ -99,10 +99,10 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...fallFilms,
   ...farFeathers,
   ...fightScenes,
-  ...filmsOfArms({ inRoom, alone, put }),
-  ...filmsOfBell({ inRoom, alone, put }),
-  ...filmsOfMagpie({ inRoom, alone, put }),
-  ...filmsOfRoof({ inRoom, alone, put }),
+  ...armsFilms,
+  ...bellFilms,
+  ...magpieFilms,
+  ...underRoofFilms,
   ...firstHourFilms,
   ...gearFilms,
   ...grandmotherFilms,
