@@ -151,15 +151,3 @@ describe("help", () => {
     }
   })
 })
-
-it("gives more time to see a warning than the file of the foe says", () => {
-  const run = runIn(ROOM)
-  const [beetle] = run.rooms[run.at].foes
-  playUntil(run, () => beetle.mood === "windup")
-  let most = 0
-  const seen = stepsUntil(run, () => {
-    if (beetle.mood === "windup") most = Math.max(most, beetle.moodSteps)
-    return beetle.mood === "strike"
-  })
-  expect(seen).toBeGreaterThan(1.2 * most)
-})

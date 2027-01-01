@@ -22,7 +22,7 @@ import { isWinded, loseBreath } from "./foes/outOfBreath"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isHunter } from "./hunter/hunter"
 import { isLuckyOne, isOnTheRun } from "./lucky/lucky"
-import { isTurnOfFoes, turnOfFoes, moveSlowed } from "./help"
+import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
 import { isInSight } from "./sight"
 import { putHatOn } from "./promises/marked"
@@ -285,12 +285,6 @@ const hurryOf = (foe: Foe, run: Run): number => {
   return Math.floor(more / 10) + (step % 10 < more % 10 ? 1 : 0)
 }
 
-/** In one of so many of its turns, a foe that warns doesn't get on with it. */
-const DWELLS_EACH = 4
-/** So every warning is a third longer than it is told in the file of the foe. */
-const isDwelling = ({ mood }: Foe, run: Run, every: number) =>
-  mood === "windup" && turnOfFoes(run, every) % DWELLS_EACH === 0
-
 /** A champion comes to itself just as soon if it is hit meanwhile. */
 const wakeOn = (foe: Foe) => {
   if (foe.mood !== "rest") return
@@ -304,8 +298,7 @@ const stepFoe = (run: Run, foe: Foe) => {
   if (isOnTheRun(foe)) return
   if (foe.isTied && stepTied(run, foe)) return
   if (lagsInFlour(foe)) return
-  const every = isFoeInFlour(run, foe) ? 2 : 1
-  const isTurn = isTurnOfFoes(run, every) && !isDwelling(foe, run, every)
+  const isTurn = isTurnOfFoes(run, isFoeInFlour(run, foe) ? 2 : 1)
   loseBreath(foe, run)
   // One with a crown lies on the floor as long as it sees stars, and so does who is winded.
   const isDown = isWinded(foe) || (!!foe.reign && foe.dazedSteps > 0)
