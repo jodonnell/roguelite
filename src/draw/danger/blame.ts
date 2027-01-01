@@ -63,7 +63,8 @@ export const causeOf = (
   const room = run.rooms[run.at]
   if (look && shot) return { at: () => middleOf(shot) }
   const foe = room.foes.find((one) => one.id === id)
-  if (!look && foe) return { at: () => middleOf(foe) }
+  // Also at point blank, where what it threw was never shown.
+  if (foe) return { at: () => middleOf(foe) }
   if (by?.type === "trap") {
     const boxes = room.traps
       .filter(({ kind }) => kind === by.kind)

@@ -51,7 +51,7 @@ describe("why the hero was hit", () => {
     stepRun(run, NO_INPUT)
     expect(run.shots).not.toContain(shot)
     expect(view.blame(run, hurtIn(run))).toBe(shot)
-    const shown = () => view.hot.children[1].children.length
+    const shown = () => view.hot.children[2].children.length
     view.draw(run, 1)
     expect(shown()).toBe(1)
     for (let i = 0; i < 60; i += 1) view.step(run)
@@ -59,15 +59,24 @@ describe("why the hero was hit", () => {
     expect(shown()).toBe(0)
   })
 
+  it("is the thrower, if the throw hit before it was ever shown", () => {
+    const run = newRun()
+    const foe = createFoe("sloshpot", 77, run.hero.x + 30, run.hero.y)
+    run.rooms[run.at].foes = [foe]
+    hurtHero(run, 5, foe.x, { foe })
+    const cause = causeOf(run, { ...hurtIn(run), shot: "blot" }, null)
+    expect(cause?.at().x).toBe(foe.x)
+  })
+
   it("shows what hurts before all that is the hero's", () => {
     const run = newRun()
     const view = createShotsView()
     const shot = throwAtHero(run)
     view.draw(run, 1)
-    expect(view.hot.children[1].children).toHaveLength(1)
+    expect(view.hot.children[2].children).toHaveLength(1)
     shot.isFriendly = true
     view.draw(run, 1)
-    expect(view.hot.children[1].children).toHaveLength(0)
+    expect(view.hot.children[2].children).toHaveLength(0)
     expect(view.view.children).toHaveLength(1)
   })
 })
