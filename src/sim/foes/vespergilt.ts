@@ -133,20 +133,21 @@ const RAINS = 6
 
 /** The throw: it takes something of an heir off itself, and has it fly there and back. */
 const THROW_FROM = 210
-const THROW_WINDUP = 50
+const THROW_WINDUP = 44
 const THROW_STEPS = 10
 /** The second one comes so long after the first. */
 const THROW_AGAIN = 24
 const THROW_REST = 60
 
 /** It has rushed by, and skids as it turns round. So long one can get at it. */
-const TURN_WINDUP = 38
+const TURN_WINDUP = 32
 
 /** It opens its cloak, and holds its hands before the gold. Then it opens that too. */
-const BAIT_STEPS = 36
+const BAIT_STEPS = 50
 /** A blow that comes before its hands could be seen is no mistake. */
 const BAIT_SEEN = 16
-const BAITS_IN_TEN = 5
+/** It likes that the more, the more it has learned: so many times in ten, and one more each. */
+const BAITS_IN_TEN = 1
 /** Whoever strikes its hands has so long to get away. */
 const BITE_WINDUP = 20
 
@@ -155,9 +156,9 @@ const RAIN_WINDUP = 64
 const RAIN_HEIGHT = 340
 const RAIN_LEAST = 300
 const RAIN_EVERY = 46
-const RAIN_TIMES = 3
+const RAIN_TIMES = 2
 /** Then it comes down itself, behind the last of them. */
-const RAIN_STEPS = 122
+const RAIN_STEPS = 76
 
 const MOST_SINK = 5
 /** So much room it needs on each side to fly in a curve. */
@@ -277,7 +278,7 @@ const learned = (foe: Foe, run: Run, distance: number): string | null => {
     cunning >= RAINS && gold > 0 && headroomIn(run, run.hero) > RAIN_LEAST
   if (canRain && foe.solo !== "rain" && luck < 2) return "rain"
   const canThrow = kept.length > 0 && distance > THROW_FROM
-  return canThrow && foe.solo !== "throw" && luck < 6 ? "throw" : null
+  return canThrow && foe.solo !== "throw" && luck < 5 ? "throw" : null
 }
 
 /** What it does next, by where the hero is and by what it did last. */
@@ -293,7 +294,8 @@ const choose = (foe: Foe, run: Run) => {
   const trick = learned(foe, run, distance)
   if (trick) begin(foe, trick)
   else if (distance < PURSE_NEAR && foe.solo !== "purse") {
-    const baits = cunningOf(foe) >= BAITS && draw(run, 10) < BAITS_IN_TEN
+    const baits =
+      cunningOf(foe) >= BAITS && draw(run, 10) < BAITS_IN_TEN + cunningOf(foe)
     begin(foe, "purse")
     if (baits) foe.attack = "baits"
   } else if (isFlat && (foe.solo !== "rush" || !canDrop)) {
@@ -515,9 +517,10 @@ const hurl = (foe: Foe, run: Run) => {
     const { moodSteps } = foe
     const isTwice = cunningOf(foe) >= THROWS_TWICE
     if (isTwice && moodSteps === THROW_AGAIN) throwKept(run, foe, 1)
-    // It doesn't wait for them to come back.
-    if (moodSteps >= THROW_STEPS + (isTwice ? THROW_AGAIN : 0))
-      setMood(foe, "rest")
+    // It doesn't wait for them to come back, and strikes as they do.
+    if (moodSteps < THROW_STEPS + (isTwice ? THROW_AGAIN : 0)) return
+    if (wayToHero(foe, run).distance < GOES_ON_WITHIN) choose(foe, run)
+    else setMood(foe, "rest")
     return
   }
   recover(foe, run, THROW_REST)
@@ -639,14 +642,14 @@ export const isOpen = ({ attack, mood, moodSteps }: Foe) =>
 const isSkidding = ({ attack, mood }: Foe) =>
   attack === "turns" && mood === "windup"
 
-/** Its cloak is around it as it rushes and drops, and takes a part of each blow. */
+/** Its cloak is around it as it rushes, drops and throws, and takes a part of each blow. */
 const WRAPPED = 0.4
 const HELD_SHUT = 0.15
 const isHeldShut = ({ attack, mood }: Foe) =>
   (attack === "baits" || attack === "bites") && mood === "windup"
 const isWrapped = (foe: Foe) =>
   foe.mood !== "rest" &&
-  ["rush", "drop", "turns"].includes(foe.attack) &&
+  ["rush", "drop", "turns", "throw"].includes(foe.attack) &&
   !isSkidding(foe)
 
 /** What only somebody who is there can do. */

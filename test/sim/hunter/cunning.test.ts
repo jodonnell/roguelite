@@ -117,7 +117,7 @@ describe("the rush that comes back", () => {
     expect(harm(() => ({}))).toBeGreaterThan(0)
     expect(
       harm(({ mood, moodSteps }) => ({
-        jump: mood === "strike" || moodSteps > 28,
+        jump: mood === "strike" || moodSteps > 24,
       })),
     ).toBe(0)
   })
