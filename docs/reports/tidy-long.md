@@ -23,7 +23,6 @@ Nothing that is seen, heard or felt has changed, but for two films that were bro
   another order now. The old code answers the same if it is asked in that order.
 
 ## Good to know
-- `npm run prints` may tell of `paintClouds` while the computer is busy, as it gives each function a second.
 - `src/sim/foes/huffkin.ts` and `duet.ts` need each other, and which is loaded first matters since the open signs: a script that loads
   the films before the game stops with "Cannot access 'gather' before initialization". The game itself loads them in the right order.
 - Left alone: `ring(...).slice(0, 24)` in the lords butlerfly, insomniarch and notarantula and in `shots/insomniarch.ts`, as tidy-lords is in those.
