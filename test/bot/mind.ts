@@ -22,6 +22,7 @@ import {
   isAtFullTilt,
   isGalloping,
   JOUST_DAMAGE,
+  hoovesAs,
   hoovesOf,
   lanceReach,
   LEAP_DAMAGE,
@@ -145,7 +146,7 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
         box: hoovesOf(hero),
         damage: ownStats(run).damage * LEAP_DAMAGE,
         struck: [...state.leapt, ...beside.map(({ id }) => id)],
-        how: "plunge",
+        how: hoovesAs(foes, state.leapt),
       }
     },
     edge: () => (state.heavySwing === hero.swings ? JOUST_DAMAGE : 1),

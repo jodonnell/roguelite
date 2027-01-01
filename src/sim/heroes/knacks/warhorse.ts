@@ -406,8 +406,20 @@ const holdOn = (state: WarhorseKnack, run: Run) => {
 const LEAPS = ["free", "dash", "swing"]
 
 /**
- * Strikes whoever is under it in a leap, each only once, and throws them behind it. That
- * comes from above as a plunge does, and so it answers all that a plunge is the answer to.
+ * Its hooves come from above as a plunge does, and so they answer all that a plunge is
+ * the answer to. To all others they are what they are.
+ */
+export const hoovesAs = (foes: readonly Foe[], leapt: readonly number[]) =>
+  foes.some(
+    (foe) =>
+      !leapt.includes(foe.id) &&
+      kindOf(foe.kind).counter?.isMet(foe, "plunge", false),
+  )
+    ? "plunge"
+    : "knack"
+
+/**
+ * Strikes whoever is under it in a leap, each only once, and throws them behind it.
  */
 const trample = (state: WarhorseKnack, run: Run) => {
   const { hero } = run
@@ -423,7 +435,7 @@ const trample = (state: WarhorseKnack, run: Run) => {
   const { length } = struck
   const damage = ownStats(run).damage * LEAP_DAMAGE
   hitIn(run, hoovesOf(hero), () => damage, {
-    kind: "plunge",
+    kind: hoovesAs(run.rooms[run.at].foes, struck),
     struck,
     wayTo: () => way,
   })

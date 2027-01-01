@@ -84,6 +84,28 @@ describe("the hooves of the horse in a leap", () => {
     play(run, {}, 3)
     expect(bellows.mood).toBe("rest")
   })
+
+  it("still kick the Eiderdowager out of the air, as it flies along over her", () => {
+    const run = atBoss("dryingLoft", {
+      heir: { name: "Wren", hero: "warhorse", quirk: "storyteller" },
+      stats: heroes.warhorse.stats,
+    })
+    const [lady] = run.rooms[run.at].foes
+    run.hero.safeSteps = 10_000
+    playUntil(run, () => lady.attack === "swoop" && lady.mood === "windup")
+    playUntil(run, () => lady.mood === "strike" && lady.moodSteps > 5)
+    const way = lady.x > lady.wasX ? 1 : -1
+    Object.assign(run.hero, {
+      x: lady.x,
+      y: lady.y - lady.height - 30,
+      vx: way * run.stats.speed * 3,
+      vy: 0,
+      isGrounded: false,
+      isJumping: false,
+    })
+    play(run, { left: way < 0, right: way > 0 }, 3)
+    expect(lady.attack).toBe("batted")
+  })
 })
 
 describe("the horse in the scales of the weigh house", () => {
