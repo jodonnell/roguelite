@@ -5,7 +5,8 @@ import { lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { limb, soften } from "../glass/shapes"
-import { DANGER, SCALE, type ShotView, withHalo } from "./shotView"
+import { DANGER } from "../danger/hot"
+import { SCALE, type ShotView, shotGlass } from "./shotView"
 
 const WOOL = { deep: "#6a5ac0", high: "#fffdf2", round: 15 }
 const puff = (x: number, y: number, r: number) => ({
@@ -125,7 +126,7 @@ export const insomniarchShots = {
       view.position.set(x, 26)
       return view
     })
-    const body = new Container({ children: [...legs, withHalo(sheep, glow)] })
+    const body = new Container({ children: [...legs, shotGlass(sheep, glow)] })
     const view = new Container({ children: [body] })
     return {
       view,
@@ -151,7 +152,7 @@ export const insomniarchShots = {
     }
   },
   alarm(glow) {
-    const face = withHalo(clock, glow)
+    const face = shotGlass(clock, glow)
     const rings = new Graphics()
     const view = new Container({ children: [rings, face] })
     return {
