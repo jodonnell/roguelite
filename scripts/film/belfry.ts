@@ -2,7 +2,7 @@ import { taleOf } from "@/src/session/belfry"
 import type { Screen } from "@/src/session/game"
 import { candleNames } from "@/src/sim/candles"
 import type { Feller } from "@/src/sim/feller"
-import { type Heir, drawHeirs } from "@/src/sim/heirs"
+import { type Ringer, drawRingers } from "@/src/sim/ringers"
 import { createLegacy } from "@/src/sim/legacy"
 import { LAST_PART } from "@/src/sim/parts"
 import { runInRoom } from "../sheets/runs"
@@ -37,12 +37,12 @@ type Fellows = Readonly<{
 const endOf = ({ count, wins = [], lit = 0 }: Fellows): Scene => {
   const legacy = createLegacy(11)
   for (let i = 0; i < count; i += 1) {
-    const heir: Heir = drawHeirs(legacy)[i % 3]
+    const ringer: Ringer = drawRingers(legacy)[i % 3]
     const hasWon = i === count - 1 || wins.includes(i)
     const cameHome = !hasWon && i % 8 === 6
     const [felledBy, part] = FELLERS[(i * 4 + 2) % FELLERS.length]
     legacy.family.push({
-      ...heir,
+      ...ringer,
       gold: 0,
       lost: 100,
       rooms: 4 + part * 6,

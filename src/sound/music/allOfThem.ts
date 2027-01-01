@@ -2,7 +2,7 @@ import type { Music, Written } from "./written"
 import { MAJOR, MINOR, moved, sing, type Way } from "./pen"
 
 /*
- * For the page after the last lord. Each heir has the same four notes, and stays on the
+ * For the page after the last lord. Each ringer has the same four notes, and stays on the
  * last of them, so that the chord is made of all who came. First they come one by one.
  * Then they come in crowds, and it turns to major. In the end they leave, and the
  * first one says it once more.
@@ -30,13 +30,13 @@ const half = (much: number): Way => WAY.map(([at, loud]) => [at, loud * much])
 const comes = (stays: number) => `D4:1 Eb4:1 A4:2 G4:${stays}`
 const comesInMajor = (stays: number) => `D4:1 E4:1 A4:2 G4:${stays}`
 /** `steps` above the first of them. */
-const heir = (
+const ringer = (
   from: number,
   steps: number,
   stays: number,
   way = WAY,
 ): Written[] => sing(from, moved(comes(stays), steps, MINOR), way, WARM)
-const heirInMajor = (from: number, steps: number, stays: number): Written[] =>
+const ringerInMajor = (from: number, steps: number, stays: number): Written[] =>
   sing(from, moved(comesInMajor(stays), steps, MAJOR), WAY, WARM)
 const OCTAVE = 7
 
@@ -48,20 +48,20 @@ export const allOfThem: Music = {
       group: "cello",
       level: 1.1,
       breaths: [0.5, 69],
-      notes: [...heir(0.8, -OCTAVE, 10), ...heirInMajor(71, -OCTAVE, 7)],
+      notes: [...ringer(0.8, -OCTAVE, 10), ...ringerInMajor(71, -OCTAVE, 7)],
     },
     viola: {
       group: "viola",
       level: 0.95,
       breaths: [6],
-      notes: heir(6.5, 2 - OCTAVE, 7.5),
+      notes: ringer(6.5, 2 - OCTAVE, 7.5),
     },
     violin: {
       group: "violin",
       level: 0.8,
       breaths: [11.6],
       notes: [
-        ...heir(12, 4, 4.5),
+        ...ringer(12, 4, 4.5),
         ...sing(38.5, "A4:1.5 B4:1 E5:3 D5:2.5", WAY, WARM),
         ...sing(64.5, "G5:3 F#5:1 E5:2 D5:5 B4:6", half(0.9), WARM),
       ],
@@ -80,10 +80,10 @@ export const allOfThem: Music = {
       group: "celli",
       level: 0.72,
       notes: [
-        ...heir(20, -2 - OCTAVE, 5),
-        ...heir(30.5, -4 - OCTAVE, 3.5),
+        ...ringer(20, -2 - OCTAVE, 5),
+        ...ringer(30.5, -4 - OCTAVE, 3.5),
         ...sing(39, "A2:2 C3:2 D3:3", WAY, WARM),
-        ...heirInMajor(48, -3 - OCTAVE, 5),
+        ...ringerInMajor(48, -3 - OCTAVE, 5),
         ...sing(57, "E3:3.5 F#3:4 D3:9", WAY, WARM),
       ],
     },
@@ -91,10 +91,10 @@ export const allOfThem: Music = {
       group: "violas",
       level: 0.7,
       notes: [
-        ...heir(22.5, 2 - OCTAVE, 4),
-        ...heir(33, -2, 1),
+        ...ringer(22.5, 2 - OCTAVE, 4),
+        ...ringer(33, -2, 1),
         ...sing(39, "C4:3.5 A3:3.5", WAY, WARM),
-        ...heirInMajor(47, -5, 5),
+        ...ringerInMajor(47, -5, 5),
         ...sing(56, "G3:2 C4:4.5 A3:2 B3:6", WAY, WARM),
       ],
     },
@@ -110,9 +110,9 @@ export const allOfThem: Music = {
       group: "violins",
       level: 0.62,
       notes: [
-        ...heir(25, 0, 5),
+        ...ringer(25, 0, 5),
         ...sing(35, "G4:1.5 A4:2.5 A4:3 C5:4", WAY, WARM),
-        ...heirInMajor(50, 0, 3),
+        ...ringerInMajor(50, 0, 3),
         ...sing(57, "G4:2 E5:3.5 D5:2 C5:2 B4:6", WAY, WARM),
       ],
     },
@@ -120,7 +120,7 @@ export const allOfThem: Music = {
       group: "violins",
       level: 0.72,
       notes: [
-        ...heir(28.5, 2, 3),
+        ...ringer(28.5, 2, 3),
         // It is light all at once.
         ...sing(
           46,

@@ -8,7 +8,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { isLuckyOne } from "./lucky"
 
 /*
- * What the lucky one has from those before: whoever felled the last heir struts about
+ * What the lucky one has from those before: whoever felled the last ringer struts about
  * in the next castle with its hat on, and with half of the gold that was lost. What
  * nobody has got back of that by the end of the run, is the hunter's: see `heaps.ts`.
  */
@@ -48,7 +48,7 @@ const claimOf = ({ rooms, at, hero }: Run): Deed | null => {
 }
 
 /**
- * Who boasts of having felled this heir, if anybody does. Nobody would dare to take it
+ * Who boasts of having felled this ringer, if anybody does. Nobody would dare to take it
  * from a lord, and the hunter wears its hats itself.
  */
 export const boasterOf = (run: Run): Deed | null => {
@@ -66,12 +66,12 @@ export const luckOf = ({ lucky }: Pick<Run, "lucky">): Luck => {
   return { kind: foe.kind, hats, gold, isClaim }
 }
 
-/** Who the lucky one is for the next heir, now that this run is over, with its heap. */
+/** Who the lucky one is for the next ringer, now that this run is over, with its heap. */
 export const luckAfter = (run: Run, gold: number): Luck => {
   const deed = boasterOf(run)
   if (!deed) return NO_LUCK
   const { kind, isClaim, isSame } = deed
-  const { hero, name } = run.heir
+  const { hero, name } = run.ringer
   const before = isSame ? luckOf(run).hats : []
   return {
     kind,

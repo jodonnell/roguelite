@@ -1,4 +1,4 @@
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
@@ -156,7 +156,7 @@ const filmOf = (weapon: WeaponName) => () => {
       alone(run)
       run.hunter = null
       run.weapon = weapon
-      run.stats = statsOf(run.heir, {}, { weapon })
+      run.stats = statsOf(run.ringer, {}, { weapon })
       run.hero.safeSteps = 0
       for (const away of AWAY[weapon] ?? AWAY[hero] ?? [2.4, 4.6, 7.4, -3.2]) {
         const foe = put(run, "sloshpot", { away, health: 90 })

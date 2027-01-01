@@ -9,7 +9,7 @@ type Mood = "plain" | "pleased" | "cross" | "sly" | "sad" | "gift"
 
 /**
  * Something said, in two lines at most. `#last` is the first name of whoever was here
- * before, and `#heir` that of whoever listens. Somebody can have `names` of its own.
+ * before, and `#ringer` that of whoever listens. Somebody can have `names` of its own.
  */
 export type Line = string | Readonly<{ text: string; mood: Mood }>
 
@@ -77,7 +77,7 @@ export type Folk = Readonly<{
   /** Its story, a chapter for each castle. The last one ends it. */
   tale: readonly Chapter[]
   keepsake: Keepsake
-  /** What it says of the last heir, by what that did here. One is "left". */
+  /** What it says of the last ringer, by what that did here. One is "left". */
   remembers: Readonly<Record<string, Line>>
   /** And by how that ended. */
   fell: Line
@@ -105,7 +105,7 @@ export type Folk = Readonly<{
 
 /** What one of the folk knows of the family. It is handed down with the gold. */
 export type Memory = {
-  /** To how many heirs it has talked. */
+  /** To how many ringers it has talked. */
   met: number
   /** How many chapters of its tale it has told. */
   chapter: number
@@ -115,7 +115,7 @@ export type Memory = {
   names: string[]
   /** At how many suppers it was listened to. */
   suppers: number
-  /** The last heir that it talked to, what that did here, and how it ended. */
+  /** The last ringer that it talked to, what that did here, and how it ended. */
   last: string
   did: string
   fate: "fallen" | "won" | "home"

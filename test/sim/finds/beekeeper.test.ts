@@ -24,12 +24,12 @@ const FIELD = `
 #......@.....................#
 ##############################
 `
-const heirOf = (hero: HeroName) =>
+const ringerOf = (hero: HeroName) =>
   ({ name: "Wren", hero, quirk: "storyteller" }) as const
 
 const withFind = (...finds: FindName[]) => {
   const run = runIn(FIELD, {
-    heir: heirOf("beekeeper"),
+    ringer: ringerOf("beekeeper"),
     stats: heroes.beekeeper.stats,
   })
   run.hero.safeSteps = 10_000
@@ -68,14 +68,14 @@ describe("finds of one hero", () => {
   it.each(OWN)("%s turns up for her, and for nobody else", (name) => {
     expect(findOf(name).hero).toBe("beekeeper")
     const canFor = (hero: HeroName) =>
-      canTurnUp(newRun({ heir: heirOf(hero) }), name)
+      canTurnUp(newRun({ ringer: ringerOf(hero) }), name)
     expect(canFor("beekeeper")).toBe(true)
     expect(canFor("bellguard")).toBe(false)
   })
 
   it("are often among her cards, but only one at a time", () => {
     const own = Array.from({ length: 30 }, (_, seed) => {
-      const run = newRun({ heir: heirOf("beekeeper"), seed: seed + 1 })
+      const run = newRun({ ringer: ringerOf("beekeeper"), seed: seed + 1 })
       return dealCards(run).filter((name) => findOf(name).hero).length
     })
     expect(own.filter((one) => one > 0).length).toBeGreaterThan(10)

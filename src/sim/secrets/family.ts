@@ -4,7 +4,7 @@ import { isWhole } from "./window"
 
 /*
  * What the great window is for. Once it is whole, the family can come in by it again: when
- * an heir falls, all who went before come running through the room.
+ * a ringer falls, all who went before come running through the room.
  */
 
 /** They come once in each run, from the left, one after the other. */
@@ -12,10 +12,10 @@ export const RELATIVES = 5
 const FIRST_AT = 40
 const EACH_AFTER = 13
 export const FAMILY_STEPS = 170
-/** What the heir gets up with, as a part of its health. */
+/** What the ringer gets up with, as a part of its health. */
 const WELL = 0.5
 const SAFE_STEPS = 210
-/** How far around the heir they strike, and how many plain blows each is worth. */
+/** How far around the ringer they strike, and how many plain blows each is worth. */
 const REACH = 1000
 const BLOWS = 3
 

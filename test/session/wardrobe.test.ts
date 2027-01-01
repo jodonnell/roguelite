@@ -120,8 +120,8 @@ describe("the wardrobe", () => {
     const game = open({ has, prints }, family)
     toWardrobe(game)
     const page = game.screen
-    if (!("heir" in page)) throw new Error()
-    page.heir = { ...page.heir, hero: "bellguard" }
+    if (!("ringer" in page)) throw new Error()
+    page.ringer = { ...page.ringer, hero: "bellguard" }
     for (const what of ["firstWeapon", "ownWeapon", "firstWeapon"] as const) {
       choose(game, what)
       press(game, "confirm")

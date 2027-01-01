@@ -32,8 +32,8 @@ const hall = (wide: number) =>
   ].join("\n")
 
 const meet = (kind: FoeName, hero: HeroName = "bellguard", wide = 30) => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const run = runIn(hall(wide), { heir, stats: heroes[hero].stats })
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+  const run = runIn(hall(wide), { ringer, stats: heroes[hero].stats })
   run.hunter = null
   const up = (foes[kind] as FoeKind).flies ? CELL : 0
   const foe = createFoe(kind, 50, run.hero.x + 3 * CELL, run.hero.y - up)
@@ -47,7 +47,7 @@ const FEW = 1 / 3
 /** For how long it stands against who only goes as near as that weapon is for, and strikes. */
 const holdsOff = ({ run, foe }: ReturnType<typeof meet>) => {
   // Only the blade of a rapier is next to nothing: it is for a little further off.
-  const near = run.heir.hero === "grandmother" ? run.stats.reach * 0.6 : 40
+  const near = run.ringer.hero === "grandmother" ? run.stats.reach * 0.6 : 40
   let steps = 0
   let swings = 0
   let clangs = 0

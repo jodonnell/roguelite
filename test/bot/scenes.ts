@@ -1,7 +1,7 @@
 import { NO_BUTTONS } from "@/src/session/buttons"
 import type { Game } from "@/src/session/game"
 import { enterRoom } from "@/src/sim/doors"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type Ringer, statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { callHunter } from "@/src/sim/hunter/bell"
 import { parts } from "@/src/sim/parts"
@@ -22,7 +22,7 @@ declare const game: Game
 declare const probe: { skip: number; label: () => string; clock: () => number }
 
 /** `--hero=warhorse` takes another one. */
-let heir: Heir = { name: "Bot", hero: "bellguard", quirk: "storyteller" }
+let ringer: Ringer = { name: "Bot", hero: "bellguard", quirk: "storyteller" }
 /** So much the family has spent: enough to clear rooms. */
 const SPENT = 6000
 /** So many steps belong to what has just happened. */
@@ -39,9 +39,9 @@ const levels = outfitFor(SPENT, 1)
 const newRun = (part: number, random: number, hasSiege = false) =>
   startRun({
     random,
-    heir,
+    ringer,
     levels,
-    stats: statsOf(heir, levels, { worn: {} }),
+    stats: statsOf(ringer, levels, { worn: {} }),
     color: 0,
     part,
     holds: hasSiege ? ["siege", "champions"] : undefined,
@@ -163,7 +163,7 @@ probe.label = () => {
 Object.assign(globalThis, {
   sceneNames: Object.keys(scenes),
   playScene(name: string, hero: HeroName) {
-    heir = { ...heir, hero }
+    ringer = { ...ringer, hero }
     const { screen } = game
     if (screen.name !== "run") throw new Error("A run has to be there first")
     const run = scenes[name]()

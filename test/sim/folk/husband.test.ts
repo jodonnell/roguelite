@@ -81,7 +81,7 @@ describe("Somebody's Husband", () => {
       return { run, said: listen(run).said }
     }
 
-    it("tells a tale once in a castle, and another to the next heir", () => {
+    it("tells a tale once in a castle, and another to the next ringer", () => {
       const { run, said } = told({ isHunted: true })
       expect(said.length).toBeGreaterThan(1)
       expect(listen(run).said).toHaveLength(1)

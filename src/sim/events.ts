@@ -285,7 +285,7 @@ export type GameEvent = Readonly<
     | { type: "gained"; find: FindName }
     /** A blueprint comes down, or the hero has it. */
     | ({ type: "printLeft" | "printTaken" } & Print)
-    /** The heir sets out with so much of a set on that it does something, or more. */
+    /** The ringer sets out with so much of a set on that it does something, or more. */
     | { type: "setWoke"; set: SetName; count: number }
     /** What a set did, in a word of its own, and how far it got. */
     | { type: "power"; set: SetName; what: string; reach: number }

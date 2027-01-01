@@ -20,8 +20,8 @@ import { isOnThreshold } from "./threshold"
 /** The first rooms are as they are drawn. */
 const AS_DRAWN = 1
 /**
- * No more come along than so many for each heir that has gone. In the first part it
- * is one more for every other heir, so that what was bought since is felt.
+ * No more come along than so many for each ringer that has gone. In the first part it
+ * is one more for every other ringer, so that what was bought since is felt.
  */
 const FOR_EACH_GONE = { first: 0.5, further: 3 }
 /** So many come along in the first room after those, and in the last one. */
@@ -176,7 +176,7 @@ export const addCompany = (
   if (isCrowded || drawn.length === 0) return
   const doors = plan.doors.map(({ box }) => box)
   const { least, most } = COMPANY
-  // The first heirs meet few at once.
+  // The first ringers meet few at once.
   const bold =
     away > AS_DRAWN ? Math.round(byBoldness(room.boldness, least, most)) : 0
   const { first: slowly, further } = FOR_EACH_GONE

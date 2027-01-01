@@ -21,8 +21,8 @@ import {
   outfitOf,
   wearOwn,
 } from "@/src/sim/gear/wardrobe"
-import { FIRST_HEIR, FIRST_UPGRADE } from "@/src/sim/firstCastle"
-import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
+import { FIRST_RINGER, FIRST_UPGRADE } from "@/src/sim/firstCastle"
+import { drawRingers, type Ringer, statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { fellowsPlanFor, withLiving } from "@/src/sim/fellows/family"
 import type { FellowsName } from "@/src/sim/fellows/fellows"
@@ -92,25 +92,25 @@ export type Screen =
    * comes next is there already, so that its first room can be painted meanwhile.
    */
   | { name: "opening"; steps: number; next: Run }
-  | { name: "heirs"; heirs: readonly Heir[]; chosen: number }
+  | { name: "ringers"; ringers: readonly Ringer[]; chosen: number }
   | {
       name: "upgrades"
-      heir: Heir
+      ringer: Ringer
       chosen: UpgradeName | HenDoor | "go"
       /** How often something was too dear. */
       refusals: number
     }
   | {
       name: "gate"
-      heir: Heir
+      ringer: Ringer
       chosen: CandleName | GateDoor
       /** How often there was one candle too many. */
       refusals: number
     }
   | {
-      /** What the heir puts on, and what is made after the blueprints. */
+      /** What the ringer puts on, and what is made after the blueprints. */
       name: "wardrobe"
-      heir: Heir
+      ringer: Ringer
       chosen: WardrobeChoice
       /** How often something could not be done. */
       refusals: number
@@ -143,7 +143,7 @@ export type Screen =
   | {
       name: "summary"
       run: Run
-      /** The light has reached the heir's pane in the family's window. */
+      /** The light has reached the ringer's pane in the family's window. */
       hasLight: boolean
       /** The upgrades that were closed before this run, and aren't any more. */
       opened: readonly UpgradeName[]
@@ -161,7 +161,7 @@ export type Screen =
       run: Run | null
     }
 type ScreenName = Screen["name"]
-/** An heir or a card by its number, an upgrade, or the way into the castle. */
+/** A ringer or a card by its number, an upgrade, or the way into the castle. */
 type Choice =
   | number
   | UpgradeName
@@ -214,7 +214,7 @@ type GameOptions = Readonly<{
 const SETTLE_STEPS: Readonly<Record<ScreenName, number>> = {
   title: 0,
   opening: 12,
-  heirs: 12,
+  ringers: 12,
   upgrades: 12,
   gate: 12,
   run: 0,
@@ -336,16 +336,16 @@ export const createGame = ({
     reload()
     return false
   }
-  const heirsOf = (from: Legacy) => {
-    const heirs = drawHeirs(from, from.family.length, from.deeds)
-    return fellows ? withLiving(heirs, from, fellows) : heirs
+  const ringersOf = (from: Legacy) => {
+    const ringers = drawRingers(from, from.family.length, from.deeds)
+    return fellows ? withLiving(ringers, from, fellows) : ringers
   }
-  /** The three heirs, one of whom is sent next. */
-  const showHeirs = () => {
-    const drawn = heirsOf(legacy)
+  /** The three ringers, one of whom is sent next. */
+  const showRingers = () => {
+    const drawn = ringersOf(legacy)
     const hero = fun?.hero
-    const heirs = hero ? drawn.map((heir) => ({ ...heir, hero })) : drawn
-    show({ name: "heirs", heirs, chosen: 0 })
+    const ringers = hero ? drawn.map((ringer) => ({ ...ringer, hero })) : drawn
+    show({ name: "ringers", ringers, chosen: 0 })
   }
 
   /** Starts a run that is played, and not only looked at. */
@@ -354,17 +354,17 @@ export const createGame = ({
   /** Draws from what is handed to it: the legacy, or a copy to look ahead with. */
   const beginRun = (
     from: Legacy,
-    heir: Heir,
+    ringer: Ringer,
     part = 0,
     start: typeof startRun = startRun,
   ) => {
     const worn = outfitOf(from.gear)
-    const weapon = weaponFor(from.arms, heir.hero)
+    const weapon = weaponFor(from.arms, ringer.hero)
     return start({
       random: draw(from, 2 ** 32),
-      heir,
+      ringer,
       levels: { ...from.levels },
-      stats: statsOf(heir, from.levels, {
+      stats: statsOf(ringer, from.levels, {
         weapon,
         worn,
         deeds: from.deeds,
@@ -379,7 +379,7 @@ export const createGame = ({
       // The first of all has a castle that teaches everything.
       isNew:
         from.family.length > 0 &&
-        from.family.every(({ hero }) => hero !== heir.hero),
+        from.family.every(({ hero }) => hero !== ringer.hero),
       left: leftOf(from),
       gear: {
         worn,
@@ -397,12 +397,12 @@ export const createGame = ({
       lore: from.lore,
       isBySmallDoor,
       ...(wild && { wild }),
-      ...(fellows && { fellows: fellowsPlanFor(from, heir, fellows) }),
+      ...(fellows && { fellows: fellowsPlanFor(from, ringer, fellows) }),
       ...(fun && { fun: fun.name }),
     })
   }
-  const nextRun = (heir: Heir, part = 0) => {
-    const run = beginRun(legacy, heir, part, startOwn)
+  const nextRun = (ringer: Ringer, part = 0) => {
+    const run = beginRun(legacy, ringer, part, startOwn)
     save()
     return run
   }
@@ -419,12 +419,12 @@ export const createGame = ({
    * Has a piece made, if there is a finer one to be had and gold for it. What the family
    * has already is put on or taken off.
    */
-  const useWardrobe = (what: PieceName | RackPlace, { hero }: Heir) => {
+  const useWardrobe = (what: PieceName | RackPlace, { hero }: Ringer) => {
     if (isRackPlace(what)) return useRack(what, hero)
     const isToBuy = affordablePieces(legacy).includes(what)
     return isToBuy ? buyPiece(legacy, what) : wearOwn(legacy.gear, what)
   }
-  /** Has a weapon made, or the heir set out with one that there is. */
+  /** Has a weapon made, or the ringer set out with one that there is. */
   const useRack = (place: RackPlace, hero: HeroName) => {
     const weapon = weaponAt(place, hero)
     if (weapon === undefined) return false
@@ -435,7 +435,7 @@ export const createGame = ({
     return buyWeapon(legacy, weapon) || takeWeapon(legacy.arms, weapon)
   }
   /** Where a family is led to on the page of the hen: past nothing that it can pay for. */
-  const leadOf = ({ hero }: Heir) => {
+  const leadOf = ({ hero }: Ringer) => {
     const isNew = legacy.looked.wardrobe === undefined
     const isLed = isNew && hasWardrobe(legacy.gear)
     return (
@@ -443,18 +443,18 @@ export const createGame = ({
       (isLed ? "wardrobe" : (payableFor(legacy, hero, lastFeather) ?? "go"))
     )
   }
-  const toHen = (heir: Heir) =>
-    show({ name: "upgrades", heir, chosen: leadOf(heir), refusals: 0 })
+  const toHen = (ringer: Ringer) =>
+    show({ name: "upgrades", ringer, chosen: leadOf(ringer), refusals: 0 })
   /** What is new behind a door is seen by going through it. */
-  const goThrough = (door: HenDoor, heir: Heir) => {
+  const goThrough = (door: HenDoor, ringer: Ringer) => {
     const news = newsAt(legacy, door)
     // Whoever is led there first of all hasn't seen yet what the hen has to sell.
     const isBeforeHen = legacy.looked.wardrobe === undefined
     const way =
-      isBeforeHen && payableFor(legacy, heir.hero, null) ? "hen" : "go"
+      isBeforeHen && payableFor(legacy, ringer.hero, null) ? "hen" : "go"
     lookAt(legacy, door)
     save()
-    if (door === "gate") show({ name: door, heir, chosen: "go", refusals: 0 })
+    if (door === "gate") show({ name: door, ringer, chosen: "go", refusals: 0 })
     else {
       // It opens at what can be made for the first time.
       const isNew = (one: string) => news.includes(one)
@@ -462,9 +462,9 @@ export const createGame = ({
       const fresh =
         affordablePieces(legacy).find(isNew) ??
         RACK_PLACES.find(
-          (place) => !!weapon && weaponAt(place, heir.hero) === weapon,
+          (place) => !!weapon && weaponAt(place, ringer.hero) === weapon,
         )
-      show({ name: door, heir, chosen: fresh ?? way, refusals: 0 })
+      show({ name: door, ringer, chosen: fresh ?? way, refusals: 0 })
     }
   }
   /** The candles that may be lit, and the doors that a lord has left open. */
@@ -473,12 +473,12 @@ export const createGame = ({
       ? openParts(legacy).includes(partBehind(what))
       : (openCandles(legacy) as readonly unknown[]).includes(what)
   const visit = (day: string) => {
-    const { random, heir, levels, candles, part } = dailyOf(day)
+    const { random, ringer, levels, candles, part } = dailyOf(day)
     const run = startOwn({
       random,
-      heir,
+      ringer,
       levels,
-      stats: statsOf(heir, levels),
+      stats: statsOf(ringer, levels),
       color: 0,
       met: legacy.met,
       part,
@@ -588,12 +588,12 @@ export const createGame = ({
             break
           }
           // The first of the family is chosen by where it stood.
-          if (legacy.family.length > 0) showHeirs()
-          else if (legacy.hasHeard) setOut(nextRun(FIRST_HEIR))
+          if (legacy.family.length > 0) showRingers()
+          else if (legacy.hasHeard) setOut(nextRun(FIRST_RINGER))
           else {
             legacy.hasHeard = true
             save()
-            show({ name: "opening", steps: 0, next: nextRun(FIRST_HEIR) })
+            show({ name: "opening", steps: 0, next: nextRun(FIRST_RINGER) })
           }
         }
         break
@@ -607,15 +607,16 @@ export const createGame = ({
         if (isSkipped || screen.steps >= OPENING.ends) setOut(screen.next)
         break
       }
-      case "heirs": {
-        const { heirs } = screen
+      case "ringers": {
+        const { ringers } = screen
         if (isPressed("pause")) {
           show(titleNow())
           break
         }
-        screen.chosen = (screen.chosen + right + heirs.length) % heirs.length
+        screen.chosen =
+          (screen.chosen + right + ringers.length) % ringers.length
         if (isConfirmed) {
-          toHen(heirs[screen.chosen])
+          toHen(ringers[screen.chosen])
         }
         break
       }
@@ -638,17 +639,17 @@ export const createGame = ({
           screen.chosen = next
         }
         if (!isConfirmed) break
-        if (screen.chosen === "go") setOut(nextRun(screen.heir))
+        if (screen.chosen === "go") setOut(nextRun(screen.ringer))
         else if (isHenDoor(screen.chosen)) {
-          goThrough(screen.chosen, screen.heir)
+          goThrough(screen.chosen, screen.ringer)
         } else {
-          const { chosen, heir } = screen
+          const { chosen, ringer } = screen
           const isFirst = chosen === firstOf(legacy)
           if (buy(legacy, chosen)) {
             bought = [...new Set([...bought, chosen])]
             chronicle(legacy)
             if (isFirst || !affordable(legacy).includes(chosen)) {
-              screen.chosen = leadOf(heir)
+              screen.chosen = leadOf(ringer)
             }
             save()
           } else screen.refusals += 1
@@ -656,7 +657,7 @@ export const createGame = ({
         break
       case "gate":
         if (isPressed("pause")) {
-          toHen(screen.heir)
+          toHen(screen.ringer)
           break
         }
         if (right || down) {
@@ -668,14 +669,14 @@ export const createGame = ({
         }
         if (!isConfirmed) break
         if (isGateDoor(screen.chosen)) {
-          setOut(nextRun(screen.heir, partBehind(screen.chosen)))
+          setOut(nextRun(screen.ringer, partBehind(screen.chosen)))
         } else if (toggleCandle(legacy, screen.chosen)) save()
         else screen.refusals += 1
         break
       case "wardrobe": {
-        const { chosen, heir } = screen
+        const { chosen, ringer } = screen
         if (isPressed("pause")) {
-          toHen(heir)
+          toHen(ringer)
           break
         }
         if (right || down) {
@@ -687,9 +688,9 @@ export const createGame = ({
           )
         }
         if (!isConfirmed) break
-        if (chosen === "go") setOut(nextRun(heir))
-        else if (chosen === "hen") toHen(heir)
-        else if (useWardrobe(chosen, heir)) {
+        if (chosen === "go") setOut(nextRun(ringer))
+        else if (chosen === "hen") toHen(ringer)
+        else if (useWardrobe(chosen, ringer)) {
           lookAt(legacy, "wardrobe")
           save()
         } else screen.refusals += 1
@@ -771,7 +772,7 @@ export const createGame = ({
         if (isConfirmed) showSummary(screen.run, opened)
         break
       case "summary":
-        if (screen.hasLight && isConfirmed) showHeirs()
+        if (screen.hasLight && isConfirmed) showRingers()
         else if (isConfirmed || shownSteps >= LIGHT_STEPS) {
           screen.hasLight = true
         }
@@ -794,14 +795,14 @@ export const createGame = ({
     if (screen.name === "run") return null
     if (kept) return kept
     const copy = { ...legacy }
-    if ("heir" in screen) {
-      return beginRun(copy, screen.heir, partOf(screen))
+    if ("ringer" in screen) {
+      return beginRun(copy, screen.ringer, partOf(screen))
     }
     if (screen.name === "opening") return screen.next
     const gone = copy.family.length
-    if (gone === 0) return beginRun(copy, FIRST_HEIR)
-    const heirs = screen.name === "heirs" ? screen.heirs : heirsOf(copy)
-    return beginRun(copy, heirs[0])
+    if (gone === 0) return beginRun(copy, FIRST_RINGER)
+    const ringers = screen.name === "ringers" ? screen.ringers : ringersOf(copy)
+    return beginRun(copy, ringers[0])
   }
   try {
     foresee()
@@ -847,7 +848,7 @@ export const createGame = ({
       else if (page === "smallDoor") {
         isBySmallDoor = true
         if (kept) ask()
-        else showHeirs()
+        else showRingers()
       } else show({ name: "daily", day: today(), run: null })
     },
     foresee,
@@ -862,7 +863,7 @@ export const createGame = ({
     choose(what) {
       if (!isSettled()) return
       if (typeof what === "number") {
-        if (screen.name === "heirs" && what in screen.heirs) {
+        if (screen.name === "ringers" && what in screen.ringers) {
           screen.chosen = what
         }
         const offer = screen.name === "run" ? screen.run.finds.offer : null

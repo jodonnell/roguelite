@@ -1,7 +1,7 @@
 import { atHand } from "@/src/sim/atHand"
 import { CELL } from "@/src/sim/grid"
 import { createHero } from "@/src/sim/hero"
-import { freshStats, type Heir } from "@/src/sim/heirs"
+import { freshStats, type Ringer } from "@/src/sim/ringers"
 import { hurtFoe } from "@/src/sim/hurt"
 import { createKnack } from "@/src/sim/knack"
 import { createOdd } from "@/src/sim/quirks/odd"
@@ -30,15 +30,20 @@ const LETS_GO = 3
 /** With less health than this, those at home ask. */
 const TIRED = 0.4
 
-const tell = (run: Run, what: FellowsWhat, who: Heir, to: Heir = run.heir) => {
+const tell = (
+  run: Run,
+  what: FellowsWhat,
+  who: Ringer,
+  to: Ringer = run.ringer,
+) => {
   const { x, y, height } = run.hero
   run.events.push({ type: "fellows", what, who, to, x, y: y - height, at: 0 })
 }
 
-/** Puts another heir where the hero is. All that it carries goes from hand to hand. */
-const takeOver = (run: Run, heir: Heir) => {
+/** Puts another ringer where the hero is. All that it carries goes from hand to hand. */
+const takeOver = (run: Run, ringer: Ringer) => {
   const { hero: tired } = run
-  run.heir = heir
+  run.ringer = ringer
   run.weapon = null
   run.stats = freshStats(run)
   run.odd = createOdd()
@@ -46,7 +51,7 @@ const takeOver = (run: Run, heir: Heir) => {
     tired.x,
     tired.y,
     run.stats,
-    createKnack(heir.hero, run.stats),
+    createKnack(ringer.hero, run.stats),
   )
   const { facing, held, wasX, wasY } = tired
   Object.assign(run.hero, { facing, held, wasX, wasY, safeSteps: SAFE_STEPS })
@@ -97,11 +102,11 @@ export const stepRelief = (run: Run, fellows: Fellows, isHurt: boolean) => {
       run.odd.busySteps = Math.max(run.odd.busySteps, 2)
     }
     if (steps !== LANDS) return
-    takeOver(run, coming.heir)
+    takeOver(run, coming.ringer)
     fellows.relieved.push(coming.before)
     fellows.hasAsked = false
-    tell(run, "lands", coming.heir, coming.before)
-    tell(run, "waves", coming.before, coming.heir)
+    tell(run, "lands", coming.ringer, coming.before)
+    tell(run, "waves", coming.before, coming.ringer)
     slam(run)
     return
   }
@@ -121,6 +126,6 @@ export const stepRelief = (run: Run, fellows: Fellows, isHurt: boolean) => {
   if (fellows.pulled < PULL_STEPS) return
   fellows.pulled = 0
   fellows.ready = fellows.ready.slice(1)
-  fellows.coming = { heir: next, before: run.heir, steps: 0 }
+  fellows.coming = { ringer: next, before: run.ringer, steps: 0 }
   tell(run, "pulls", next)
 }

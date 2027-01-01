@@ -54,7 +54,7 @@ export type Painting = Readonly<{
  */
 export type Pieces<Result> = Generator<Promise<unknown> | number | void, Result>
 
-/** Pixels for each unit: it is still sharp on the heirs' cards. */
+/** Pixels for each unit: it is still sharp on the ringers' cards. */
 export const GLASS_RESOLUTION = 2
 
 const LIGHT = 0.92

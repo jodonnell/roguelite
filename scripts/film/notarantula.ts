@@ -1,7 +1,7 @@
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName } from "@/src/sim/heroes"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { sillOf } from "@/src/sim/lordDoors"
 import { partOfLord } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
@@ -19,14 +19,14 @@ const hear = (
   hero: HeroName,
   { skips = 0, left = Infinity, steps = 900, seed = 1000 },
 ) => {
-  const heir = { name: "Bot", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Bot", hero, quirk: "storyteller" } as const
   const levels = outfitFor(SPENT, seed)
   const part = partOfLord("lastWill")
-  const stats = statsOf(heir, levels, { worn: {} })
+  const stats = statsOf(ringer, levels, { worn: {} })
   const run = startRun({
     color: 0,
     random: seed,
-    heir,
+    ringer,
     levels,
     stats,
     part,
@@ -51,15 +51,19 @@ const hear = (
 /** Somebody comes to her great door, and waits before it. */
 const atDoor = (): Scene => {
   for (let seed = 1; seed < 200; seed += 1) {
-    const heir = { name: "Wren", hero: "magpie", quirk: "goodNapper" } as const
+    const ringer = {
+      name: "Wren",
+      hero: "magpie",
+      quirk: "goodNapper",
+    } as const
     const levels = outfitFor(SPENT, seed)
     const part = partOfLord("lastWill")
     const run = startRun({
       color: 0,
       random: seed,
-      heir,
+      ringer,
       levels,
-      stats: statsOf(heir, levels, { worn: {} }),
+      stats: statsOf(ringer, levels, { worn: {} }),
       part,
       last: part,
       lord: "lastWill",

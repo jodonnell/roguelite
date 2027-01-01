@@ -1,7 +1,7 @@
 import { appendFileSync } from "node:fs"
 import { chronicle } from "@/src/sim/deeds/stepDeeds"
-import { FIRST_HEIR } from "@/src/sim/firstCastle"
-import { drawHeirs } from "@/src/sim/heirs"
+import { FIRST_RINGER } from "@/src/sim/firstCastle"
+import { drawRingers } from "@/src/sim/ringers"
 import { knownPrints, outfitOf } from "@/src/sim/gear/wardrobe"
 import {
   affordable,
@@ -25,7 +25,7 @@ import { visitWardrobe } from "./dress"
 import { playRun } from "./measure"
 
 /*
- * How the grind for upgrades goes, heir after heir: what each brings home, what the page
+ * How the grind for upgrades goes, ringer after ringer: what each brings home, what the page
  * of the hen has for the next one, and what that one buys there.
  */
 
@@ -33,7 +33,7 @@ import { playRun } from "./measure"
 export type Taste = "tricks" | "numbers" | "any"
 
 export type Visit = Readonly<{
-  heir: number
+  ringer: number
   hero: string
   /** The gold that there was at the hen, after the workshop, and what could be had. */
   gold: number
@@ -46,7 +46,7 @@ export type Visit = Readonly<{
   spent: number
   made: number
   madeFor: number
-  /** All steps that the family owned as this heir set out. */
+  /** All steps that the family owned as this ringer set out. */
   levels: number
   /** How its run went. */
   ending: "home" | "won" | "hunter" | "fallen" | "lost"
@@ -93,14 +93,14 @@ export const playGrind = (
   while (visits.length < most) {
     const { family } = legacy
     const gone = family.length
-    const heir =
-      gone > 0 ? drawHeirs(legacy, undefined, legacy.deeds)[0] : FIRST_HEIR
+    const ringer =
+      gone > 0 ? drawRingers(legacy, undefined, legacy.deeds)[0] : FIRST_RINGER
     const had = legacy.gold
     const made = visitWardrobe(legacy)
     const { gold } = legacy
     const at = {
-      heir: gone + 1,
-      hero: heir.hero,
+      ringer: gone + 1,
+      hero: ringer.hero,
       gold,
       could: affordable(legacy).length,
       cheapest: cheapestOf(legacy),
@@ -110,13 +110,13 @@ export const playGrind = (
     const cheapest = cheapestOf(legacy) ?? 0
     const { run, result } = playRun({
       random: draw(legacy, 2 ** 32),
-      heir,
+      ringer,
       levels: legacy.levels,
       level,
       worn: outfitOf(legacy.gear),
       prints: knownPrints(legacy.gear),
       gone,
-      isNew: gone > 0 && family.every(({ hero }) => hero !== heir.hero),
+      isNew: gone > 0 && family.every(({ hero }) => hero !== ringer.hero),
       left: leftOf(legacy),
       known: gone > 0 ? legacy.folk : undefined,
       hoard: legacy.hoard,

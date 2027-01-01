@@ -17,7 +17,7 @@ ${floor}
 ##################
 `,
     {
-      heir: { name: "Wren", hero: name, quirk: "storyteller" },
+      ringer: { name: "Wren", hero: name, quirk: "storyteller" },
       stats: heroes[name].stats,
     },
   )

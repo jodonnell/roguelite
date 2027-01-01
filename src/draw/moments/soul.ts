@@ -7,7 +7,7 @@ import type { Tools } from "../effects/show"
 
 /*
  * A light leaves a hero that has fallen, and goes up through the dark. The next of the
- * family is lit by it: it comes down into the heir as this one enters the castle.
+ * family is lit by it: it comes down into the ringer as this one enters the castle.
  */
 
 /** The step of the ending in which it leaves, once the hero's own glass goes out. */

@@ -18,7 +18,7 @@ import type { TrapPlan } from "@/src/sim/traps/trap"
  * to 3 screens wide and 3 high:
  *
  *   .  empty            L R T B  a door at the left, right, top or bottom edge
- *   #  solid            @        where a new heir comes in
+ *   #  solid            @        where a new ringer comes in
  *   -  platform         o $ *    a jar, a chest, a trove that wakes what guards it
  *   0 to 9          what `furniture` says: a piece that can be played with
  *   ^  spikes           others   a foe, by the mark in its file
@@ -53,7 +53,7 @@ export type Kind =
   | "boss"
   /** It is there only if somebody lives in it now: see `src/sim/folk/`. */
   | "nook"
-  /** Only for the first heir of the family: see `firstCastle.ts`. */
+  /** Only for the first ringer of the family: see `firstCastle.ts`. */
   | "first"
   /**
    * Only found by whoever breaks down a wall, or finds another way in: see

@@ -1,6 +1,6 @@
 import type { Ancestor } from "@/src/sim/legacy"
 
-/** What became of the gold that an heir had as it fell, for a page that tells it. */
+/** What became of the gold that a ringer had as it fell, for a page that tells it. */
 type Account = Readonly<{
   /** All that it had. The next three are what that went to, and no coin is missing. */
   lost: number

@@ -12,7 +12,7 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 
 /*
- * What the hunter took from the heirs that it felled: something of each that one knows
+ * What the hunter took from the ringers that it felled: something of each that one knows
  * them by, as small as a badge. Each sits with its brim at 0, 0 and is about 100 wide and
  * 80 tall, of few panes in thick lead, as it is often seen at half of that.
  */

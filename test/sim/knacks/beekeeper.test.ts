@@ -39,7 +39,7 @@ ${floor}
 ##################
 `,
     {
-      heir: { name: "Wren", hero: "beekeeper", quirk: "storyteller" },
+      ringer: { name: "Wren", hero: "beekeeper", quirk: "storyteller" },
       stats: {
         ...heroes.beekeeper.stats,
         bees: BEES,
@@ -359,7 +359,7 @@ describe("bees", () => {
 ##################
 `,
         {
-          heir: { name: "Wren", hero: "beekeeper", quirk: "storyteller" },
+          ringer: { name: "Wren", hero: "beekeeper", quirk: "storyteller" },
           stats: { bees: 3, beeDamage: 1 },
         },
       )
@@ -687,10 +687,10 @@ describe("bees", () => {
 
 describe("a keeper who stays at the far wall and only sends bees", () => {
   const isWon = (room: RoomName, seed: number) => {
-    const heir = { name: "Wren", hero: "beekeeper", quirk: "storyteller" }
+    const ringer = { name: "Wren", hero: "beekeeper", quirk: "storyteller" }
     const run = atBoss(room, {
       seed,
-      heir: heir as Run["heir"],
+      ringer: ringer as Run["ringer"],
       stats: heroes.beekeeper.stats,
     })
     const middle = (run.rooms[run.at].grid[0].length * CELL) / 2

@@ -30,7 +30,7 @@ const isUp = (run: Run) => knackIn(run, "miller").clouds.length === 0
 
 const inHallOf = (lord: RoomName) => {
   const run = atBoss(lord, {
-    heir: { name: "Oda", hero: "miller", quirk: "storyteller" },
+    ringer: { name: "Oda", hero: "miller", quirk: "storyteller" },
     stats: heroes.miller.stats,
   })
   run.hero.safeSteps = 1e6

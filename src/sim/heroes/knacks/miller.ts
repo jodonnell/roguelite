@@ -8,7 +8,7 @@ import {
   waft,
 } from "@/src/sim/flour"
 import { type Hero, isPlunging, startMove, swingPhase } from "@/src/sim/hero"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 import type { Run } from "@/src/sim/state"
 import {
   byHeft,

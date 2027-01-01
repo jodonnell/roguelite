@@ -36,7 +36,7 @@ describe("hidden rooms", () => {
     expect(found.length).toBeGreaterThan(castles.length / 2)
   })
 
-  it("aren't in the castle of the first heir, or where nobody learns of them", () => {
+  it("aren't in the castle of the first ringer, or where nobody learns of them", () => {
     expect(newRun({ gone: 0, lore: createLore() }).hidden.ways).toEqual([])
     expect(newRun({}).hidden.ways).toEqual([])
   })

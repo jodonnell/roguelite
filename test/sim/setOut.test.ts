@@ -12,7 +12,7 @@ import type { Left } from "@/src/sim/leftBehind"
 const setOut = (seed: number, gone: number, left?: Left, part = 0): Run =>
   startRun({
     random: seedRandom(seed),
-    heir: { name: "Wren", hero: "bellguard", quirk: "storyteller" },
+    ringer: { name: "Wren", hero: "bellguard", quirk: "storyteller" },
     stats: bellguard.stats,
     color: 0,
     gone,
@@ -26,7 +26,7 @@ const wayOut = ({ castle }: Run) => {
   return { door, to: exits[0].to }
 }
 
-describe("where an heir sets out", () => {
+describe("where a ringer sets out", () => {
   it("is on firm ground, on the screen of the way on and across from it", () => {
     for (const part of parts.keys()) {
       for (const seed of seeds.slice(0, 20)) {
@@ -53,7 +53,7 @@ describe("where an heir sets out", () => {
   })
 })
 
-describe("what the last heir left there", () => {
+describe("what the last ringer left there", () => {
   const startOf = (run: Run) => run.rooms[run.castle.start]
 
   it("is a chest, if it had beaten the boss", () => {

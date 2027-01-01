@@ -1,6 +1,6 @@
 import type { Stats } from "@/src/sim/stats"
 
-/** The places on an heir where something can be worn. */
+/** The places on a ringer where something can be worn. */
 export const SLOTS = ["head", "body", "hand", "feet", "keepsake"] as const
 export type Slot = (typeof SLOTS)[number]
 

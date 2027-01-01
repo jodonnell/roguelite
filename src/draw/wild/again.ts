@@ -41,7 +41,7 @@ export const createAgainView = () => {
   let shown = 0
 
   const figureOf = (run: Run) => {
-    const now = [run.heir, run.weapon, run.gear.worn]
+    const now = [run.ringer, run.weapon, run.gear.worn]
     if (figure && now.every((one, i) => one === isOf[i])) return figure
     figure?.view.destroy({ children: true })
     figure = createFigure(glassOf(run))

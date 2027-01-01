@@ -281,7 +281,7 @@ export const placeHidden = (run: Run, isBySmallDoor = false) => {
   if (ways.length === 0) isLaid(FITS_ANYWHERE)
 }
 
-/** Puts down all else that a family finds out in the course of many heirs. */
+/** Puts down all else that a family finds out in the course of many ringers. */
 export const placeLegends = (run: Run, isBySmallDoor = false) => {
   const { lore } = run.hidden
   if (!lore || run.gone === 0) return

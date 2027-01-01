@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { NO_INPUT } from "@/src/sim/input"
 import { startRun, stepRun } from "@/src/sim/run"
@@ -10,9 +10,9 @@ describe.each(Object.keys(heroes) as HeroName[])("%s in thoughts", (hero) => {
   it.each(["in the hall of a lord", "before its door"])(
     "changes nothing %s",
     (where) => {
-      const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-      const stats = statsOf(heir, {})
-      const run = startRun({ random: 5, heir, stats, color: 0 })
+      const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+      const stats = statsOf(ringer, {})
+      const run = startRun({ random: 5, ringer, stats, color: 0 })
       const { rooms, boss } = run.castle
       const [{ door, to }] = rooms[boss].exits
       if (where === "before its door")

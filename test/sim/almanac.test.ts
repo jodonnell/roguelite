@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { almanacFor, type Custom, sinceOf, type Sort } from "@/src/sim/almanac"
 import { ATTRACTIONS } from "@/src/sim/attractions"
 import { type FoeName, foes } from "@/src/sim/foes"
-import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
+import { drawRingers, type Ringer, statsOf } from "@/src/sim/ringers"
 import { isHunter } from "@/src/sim/hunter/hunter"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { seedRandom } from "@/src/sim/random"
@@ -13,16 +13,16 @@ import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 
 const CUSTOMS: readonly Custom[] = [...ATTRACTIONS, "finds", "pairs"]
-/** The heirs for whom something opens. */
+/** The ringers for whom something opens. */
 const TEN = 10
-const HEIR: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
+const RINGER: Ringer = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
 const SEEDS = Array.from({ length: 25 }, (_, seed) => seed)
 
 const runOf = (gone: number, seed: number) =>
   startRun({
     random: seedRandom(seed),
-    heir: HEIR,
-    stats: statsOf(HEIR, {}),
+    ringer: RINGER,
+    stats: statsOf(RINGER, {}),
     color: 0,
     gone,
   })
@@ -52,16 +52,16 @@ const templatesIn = ({ castle }: Run) =>
   castle.rooms.map(({ template }) => template)
 
 describe("the almanac", () => {
-  it("opens everything by the tenth heir", () => {
+  it("opens everything by the tenth ringer", () => {
     for (const { sort, name } of all) {
       expect(sinceOf(sort, name as never), name).toBeLessThan(TEN)
     }
   })
 
-  it("has at most one new system for each heir", () => {
+  it("has at most one new system for each ringer", () => {
     for (let gone = 0; gone < TEN; gone += 1) {
       const fresh = CUSTOMS.filter((name) => sinceOf("custom", name) === gone)
-      expect(fresh.length, `heir ${gone + 1}`).toBeLessThanOrEqual(1)
+      expect(fresh.length, `ringer ${gone + 1}`).toBeLessThanOrEqual(1)
     }
     for (const name of CUSTOMS)
       expect(sinceOf("custom", name)).toBeLessThan(TEN)
@@ -71,7 +71,7 @@ describe("the almanac", () => {
     for (let gone = 0; gone < TEN; gone += 1) {
       const { isNew } = almanacFor(gone)
       const found = all.filter(({ sort, name }) => isNew(sort, name as never))
-      expect(found.length, `heir ${gone + 1}`).toBeGreaterThan(0)
+      expect(found.length, `ringer ${gone + 1}`).toBeGreaterThan(0)
     }
   })
 })
@@ -88,7 +88,7 @@ describe("the castles of a young family", () => {
   })
 })
 
-describe.each(later)("a castle that %i heirs have been to", (gone) => {
+describe.each(later)("a castle that %i ringers have been to", (gone) => {
   const { has, isNew } = almanacFor(gone)
   const runs = runsOf(gone)
 
@@ -149,18 +149,18 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
     }
   })
 
-  it("has three heirs before it who have nothing in common", () => {
+  it("has three ringers before it who have nothing in common", () => {
     for (const seed of SEEDS) {
-      const heirs = drawHeirs({ random: seedRandom(seed) }, gone)
-      expect(new Set(heirs.map(({ hero }) => hero)).size).toBe(3)
-      expect(new Set(heirs.map(({ quirk }) => quirk)).size).toBe(3)
-      for (const { quirk } of heirs) {
+      const ringers = drawRingers({ random: seedRandom(seed) }, gone)
+      expect(new Set(ringers.map(({ hero }) => hero)).size).toBe(3)
+      expect(new Set(ringers.map(({ quirk }) => quirk)).size).toBe(3)
+      for (const { quirk } of ringers) {
         expect(has("quirk", quirk), quirk).toBe(true)
       }
       const odd = (Object.keys(quirks) as QuirkName[]).filter((quirk) =>
         isNew("quirk", quirk),
       )
-      expect(heirs.map(({ quirk }) => quirk)).toEqual(
+      expect(ringers.map(({ quirk }) => quirk)).toEqual(
         expect.arrayContaining(odd),
       )
     }

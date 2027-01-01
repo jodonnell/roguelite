@@ -1,6 +1,6 @@
 import { enterRoom } from "@/src/sim/doors"
 import type { FoeName } from "@/src/sim/foes"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { isHunter } from "@/src/sim/hunter/hunter"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -69,13 +69,13 @@ const letGoBy = ({ shots }: Run) =>
   )
 
 const fight = ({ part, hero, seed }: Halls, turn: number) => {
-  const heir = { name: "Bot", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Bot", hero, quirk: "storyteller" } as const
   const levels = outfitFor(SPENT[part], seed)
   const run = startRun({
     random: seed,
-    heir,
+    ringer,
     levels,
-    stats: statsOf(heir, levels, { worn: {} }),
+    stats: statsOf(ringer, levels, { worn: {} }),
     color: 0,
     gone: GONE,
     part,

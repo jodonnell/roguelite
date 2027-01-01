@@ -29,15 +29,15 @@ const played = (fun?: (typeof FELLOWS_NAMES)[number]) => {
   }
   const offered: string[] = []
   for (let i = 0; i < 2000 && game.screen.name !== "run"; i += 1) {
-    if (game.screen.name === "heirs")
-      offered.push(...game.screen.heirs.map(({ name }) => name))
+    if (game.screen.name === "ringers")
+      offered.push(...game.screen.ringers.map(({ name }) => name))
     const isGo = game.screen.name === "upgrades" && game.screen.chosen !== "go"
     const isOn = i % 40 === 39
     game.step({ ...NO_BUTTONS, pause: isOn && isGo, confirm: isOn && !isGo })
   }
   if (game.screen.name !== "run") throw new Error("Nobody set out")
   const { run } = game.screen
-  const sent = run.heir.name
+  const sent = run.ringer.name
   for (let i = 0; i < 200; i += 1) game.step({ ...NO_BUTTONS, up: true })
   return { game, run, sent, offered, storage }
 }
@@ -56,7 +56,7 @@ describe("the ideas about the family", () => {
   it("leave the plain game as it is", () => {
     const { game, run, sent, offered, storage } = played()
     expect("fellows" in run).toBe(false)
-    expect(run.heir.name).toBe(sent)
+    expect(run.ringer.name).toBe(sent)
     expect(offered).not.toContain(createOldFamily().family[0].name)
     expect(game.legacy.family.every((one) => !("carried" in one))).toBe(true)
     expect([...storage.texts.keys()].some((key) => key.includes("fun"))).toBe(

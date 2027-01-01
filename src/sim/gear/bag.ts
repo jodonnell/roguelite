@@ -21,7 +21,7 @@ export type KnownPrints = Readonly<Partial<Record<PieceName, number>>>
 
 /** All that a run knows of gear. */
 export type Gear = Keeper & {
-  /** What the heir has set out in, and has on until the end. */
+  /** What the ringer has set out in, and has on until the end. */
   worn: Worn
   lying: Lying[]
   /** The blueprints that the hero carries. They are lost if it falls. */

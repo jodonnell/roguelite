@@ -48,7 +48,7 @@ export const priceOf = (name: UpgradeName, level: number): number => {
   return Math.round(cost * growth ** level * farther * further)
 }
 
-/** Whether an heir of this kind can be born into a family that has bought this. */
+/** Whether a ringer of this kind can be born into a family that has bought this. */
 export const isAtHome = (levels: Levels, hero: HeroName): boolean => {
   const egg = eggOf(hero)
   return egg === null || (levels[egg] ?? 0) > 0

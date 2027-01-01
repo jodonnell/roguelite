@@ -113,7 +113,7 @@ const stepSafely = (run: Run, input: Input) => {
 const leaveBy = (keeper: Keeper, run: Run, door: number): number | null => {
   const { at } = run
   const { template, exits } = run.castle.rooms[at]
-  const ways = waysThrough(template, run.heir.hero)
+  const ways = waysThrough(template, run.ringer.hero)
   const steps = ways.stepsTo(ways.exits[door])
   let left = PATIENCE
   let isStuck = false
@@ -188,7 +188,7 @@ export const walkEverywhere = (run: Run) => {
     tries += 1
     if (by !== null) walked.add(`${at},${by}`)
     if (by === door || (by !== null && tries < MOST_TRIES)) return true
-    const { side, screen } = waysThrough(template, run.heir.hero).plan.doors[
+    const { side, screen } = waysThrough(template, run.ringer.hero).plan.doors[
       door
     ]
     lost.push(`${template}, ${side} of ${screen.column}, ${screen.row}`)

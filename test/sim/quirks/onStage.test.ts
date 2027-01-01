@@ -3,7 +3,7 @@ import { hurtHero } from "@/src/sim/hurt"
 import { play, playUntil, struckBy } from "../play"
 import { calmFoe, goldAround, runWith } from "./odd"
 
-describe("an heir who thinks that all is a play", () => {
+describe("a ringer who thinks that all is a play", () => {
   const fight = () => {
     const run = runWith("onStage")
     const foe = calmFoe(run)

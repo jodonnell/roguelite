@@ -40,7 +40,7 @@ const HOW = { width: 516, sizes: [24, 23, 22, 21, 20, 19, 18], high: 52 }
 /** What all can do, in one line. */
 const COMMON = { y: 664, size: 21, width: 1090, between: 34 }
 
-/** The castle as far as it is known, below the heir. */
+/** The castle as far as it is known, below the ringer. */
 const MAP = { x: 545, y: 576, width: 290, height: 96, most: 1.1 }
 
 const fromLeft = (text: ReturnType<typeof say>) => {
@@ -119,25 +119,25 @@ const createOdd = (blurb: string) => {
   return fromLeft(text)
 }
 
-/** The heir, at the top of the page. */
-const createHead = ({ heir, gear: { worn } }: Run) => {
+/** The ringer, at the top of the page. */
+const createHead = ({ ringer, gear: { worn } }: Run) => {
   const bare = { isBare: true }
   const box = { width: 236, height: 210, scale: 1.25 }
-  const hero = createPortrait(heir.hero, box, worn)
+  const hero = createPortrait(ringer.hero, box, worn)
   hero.view.position.set(PAUSE_ROUND.x, PAUSE_ROUND.y + 100)
-  const name = say(heir.name, LEFT, 238, { ...bare, size: 48, color: GOLD })
-  const odd = oddnessOf(heir)
+  const name = say(ringer.name, LEFT, 238, { ...bare, size: 48, color: GOLD })
+  const odd = oddnessOf(ringer)
   const blurb = createOdd(odd.blurb)
   const does = fromLeft(
     fitTo(
-      say(heroes[heir.hero].blurb, LEFT, 324, { ...bare, size: 24 }),
+      say(heroes[ringer.hero].blurb, LEFT, 324, { ...bare, size: 24 }),
       ODD.width,
     ),
   )
   // The keys below tell what a hero does, too.
   does.visible = blurb.height <= ODD.twoLines
   if (!does.visible) blurb.y = ODD.alone
-  const kind = `${heroes[heir.hero].name}, ${odd.name}`
+  const kind = `${heroes[ringer.hero].name}, ${odd.name}`
   const view = new Container({
     children: [
       hero.view,
@@ -157,7 +157,7 @@ const createHead = ({ heir, gear: { worn } }: Run) => {
 /** Leaving is no way home, and that is said before. */
 const askingOf = (run: Run | null, isKept: boolean) =>
   run && isKept
-    ? `Quit the game? ${run.heir.name} waits for you at the last door, as it was then.`
+    ? `Quit the game? ${run.ringer.name} waits for you at the last door, as it was then.`
     : run && run.gold > 0
       ? `Quit the game? This run ends, and its ${run.gold} gold and all that was found are lost.`
       : "Quit the game? This run ends, and all that was found in it is lost."

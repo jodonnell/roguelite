@@ -6,7 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { newRun } from "../sim/play"
 
 const foxglove = (): Run =>
-  newRun({ heir: { name: "Odalys", hero: "foxglove", quirk: "ownCloud" } })
+  newRun({ ringer: { name: "Odalys", hero: "foxglove", quirk: "ownCloud" } })
 
 const setup = (isCounted = true, texts = new Map<string, string>()) => {
   const names: string[] = []

@@ -26,7 +26,7 @@ const HALL = `
 
 const start = (hero: HeroName) =>
   runIn(HALL, {
-    heir: { name: "Wren", hero, quirk: "storyteller" },
+    ringer: { name: "Wren", hero, quirk: "storyteller" },
     stats: { ...heroes[hero].stats, dashes: 1 },
   })
 

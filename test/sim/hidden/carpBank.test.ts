@@ -59,7 +59,7 @@ describe("the old carp", () => {
     expect(run.hidden.lore?.deposit).toBe(0)
   })
 
-  it("never pays an heir for what it has left there itself", () => {
+  it("never pays a ringer for what it has left there itself", () => {
     const run = atCarp(0, 60)
     play(run, { down: true }, 400)
     expect(run.gold).toBe(0)

@@ -1,4 +1,4 @@
-import type { Heir } from "@/src/sim/heirs"
+import type { Ringer } from "@/src/sim/ringers"
 import type { Ancestor, Legacy } from "@/src/sim/legacy"
 import { isLost } from "@/src/sim/remembered"
 import type { Run } from "@/src/sim/state"
@@ -6,7 +6,7 @@ import { firstNameOf, type FellowsName, type FellowsPlan } from "./fellows"
 
 /*
  * Who of a family lives, and who sits in the castle and waits, by all that became of its
- * heirs. Nothing of this is kept in the save but who was carried home.
+ * ringers. Nothing of this is kept in the save but who was carried home.
  */
 
 /** In so many castles somebody who fell can be found. After that it is for good. */
@@ -18,7 +18,7 @@ const MOST_READY = 2
 
 type Family = readonly Ancestor[]
 
-const heirOf = ({ name, hero, quirk, second }: Heir): Heir => ({
+const ringerOf = ({ name, hero, quirk, second }: Ringer): Ringer => ({
   name,
   hero,
   quirk,
@@ -30,16 +30,17 @@ export const waitingIn = (family: Family): FellowsPlan["waiting"] => {
   let waiting: FellowsPlan["waiting"] = []
   for (const one of family) {
     waiting = waiting
-      .filter(({ heir }) => !one.carried?.includes(heir.name))
-      .map(({ heir, hopes }) => ({ heir, hopes: hopes - 1 }))
+      .filter(({ ringer }) => !one.carried?.includes(ringer.name))
+      .map(({ ringer, hopes }) => ({ ringer, hopes: hopes - 1 }))
       .filter(({ hopes }) => hopes > 0)
-    if (isLost(one)) waiting = [{ heir: heirOf(one), hopes: HOPES }, ...waiting]
+    if (isLost(one))
+      waiting = [{ ringer: ringerOf(one), hopes: HOPES }, ...waiting]
   }
   return waiting.slice(0, MOST_WAITING)
 }
 
 type Living = Readonly<{
-  heir: Heir
+  ringer: Ringer
   /** The gold that it came home with, or who carried it. */
   gold: number
   by?: string
@@ -51,19 +52,23 @@ export const livingIn = (family: Family): readonly Living[] => {
   for (const one of family) {
     living.delete(one.name)
     for (const name of one.carried ?? []) {
-      const heir = family.find((other) => other.name === name)
-      if (heir)
-        living.set(name, { heir: heirOf(heir), gold: 0, by: firstNameOf(one) })
+      const ringer = family.find((other) => other.name === name)
+      if (ringer)
+        living.set(name, {
+          ringer: ringerOf(ringer),
+          gold: 0,
+          by: firstNameOf(one),
+        })
     }
     if (!isLost(one))
-      living.set(one.name, { heir: heirOf(one), gold: one.gold })
+      living.set(one.name, { ringer: ringerOf(one), gold: one.gold })
   }
   return [...living.values()].toReversed()
 }
 
 /** What is said of who could be sent once more. */
-const taleOf = ({ heir, gold, by }: Living, name: FellowsName): string => {
-  const first = firstNameOf(heir)
+const taleOf = ({ ringer, gold, by }: Living, name: FellowsName): string => {
+  const first = firstNameOf(ringer)
   if (by) return `${by} carried ${first} home, and hears about it every day.`
   const came =
     gold > 0 ? `${first} came home with ${gold} gold.` : `${first} came home.`
@@ -77,33 +82,34 @@ const taleOf = ({ heir, gold, by }: Living, name: FellowsName): string => {
  * home there are two, as that is what they were carried for.
  */
 export const withLiving = (
-  heirs: readonly Heir[],
+  ringers: readonly Ringer[],
   { family }: Pick<Legacy, "family">,
   name: FellowsName,
-): readonly Heir[] => {
+): readonly Ringer[] => {
   const living = livingIn(family).toSorted(
     (a, b) => Number(!!b.by) - Number(!!a.by),
   )
   // No two that stand side by side are the same hero.
   const isOther = (one: Living, i: number) =>
-    living.findIndex(({ heir }) => heir.hero === one.heir.hero) === i
+    living.findIndex(({ ringer }) => ringer.hero === one.ringer.hero) === i
   const again = living
     .filter(isOther)
     .slice(0, name === "piggyback" ? 2 : 1)
-    .map((one) => ({ ...one.heir, tale: taleOf(one, name) }))
-  const others = heirs.filter(
+    .map((one) => ({ ...one.ringer, tale: taleOf(one, name) }))
+  const others = ringers.filter(
     ({ hero }) => !again.some((one) => one.hero === hero),
   )
-  return [...again, ...others].slice(0, heirs.length)
+  return [...again, ...others].slice(0, ringers.length)
 }
 
-/** What this idea puts into the run of an heir. */
+/** What this idea puts into the run of a ringer. */
 export const fellowsPlanFor = (
   { family }: Pick<Legacy, "family">,
-  { name: sent }: Heir,
+  { name: sent }: Ringer,
   name: FellowsName,
 ): FellowsPlan => {
-  const isOther = ({ heir }: Readonly<{ heir: Heir }>) => heir.name !== sent
+  const isOther = ({ ringer }: Readonly<{ ringer: Ringer }>) =>
+    ringer.name !== sent
   return {
     name,
     waiting: name === "piggyback" ? waitingIn(family).filter(isOther) : [],
@@ -112,15 +118,15 @@ export const fellowsPlanFor = (
         ? livingIn(family)
             .filter(isOther)
             .slice(0, MOST_READY)
-            .map(({ heir }) => heir)
+            .map(({ ringer }) => ringer)
         : [],
   }
 }
 
 /** Those who were taken home by the rope in this run: they live. */
 export const relievedIn = ({ fellows, part }: Run): Ancestor[] =>
-  (fellows?.relieved ?? []).map((heir) => ({
-    ...heir,
+  (fellows?.relieved ?? []).map((ringer) => ({
+    ...ringer,
     gold: 0,
     rooms: 1,
     hasWon: false,
@@ -131,5 +137,5 @@ export const relievedIn = ({ fellows, part }: Run): Ancestor[] =>
 /** The names of those whom the hero had on its back as it got home. */
 export const carriedIn = ({ fellows, ending }: Run): string[] =>
   fellows && (ending === "home" || ending === "won")
-    ? fellows.riders.map((at) => fellows.sitters[at].heir.name)
+    ? fellows.riders.map((at) => fellows.sitters[at].ringer.name)
     : []

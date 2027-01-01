@@ -8,7 +8,7 @@ import { traps } from "@/src/sim/traps"
 import { lordLookOf, ofLords } from "../lords"
 
 /*
- * The storybook has its jokes about who felled an heir. This says it plainly: by whom,
+ * The storybook has its jokes about who felled a ringer. This says it plainly: by whom,
  * and with what, so that the next one knows what to look out for.
  */
 
@@ -86,7 +86,7 @@ const thingIn = ({
   return thrown ? `${thrown}, from ${who}` : null
 }
 
-/** In plain words by whom and with what an heir was felled, if there is more to say. */
+/** In plain words by whom and with what a ringer was felled, if there is more to say. */
 export const whatDidIt = (
   run: Pick<Run, "felledBy" | "felledWith">,
 ): string | null => {

@@ -153,8 +153,8 @@ const NOT_BY_ITSELF: readonly string[] = ["stop", "stays", "echo"]
 describe.each(LORDS)("the lord of %s", (room) => {
   const facing = () => {
     const { stats } = heroes.bellguard
-    const heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
-    const run = atBoss(room, { heir: heir as Run["heir"], stats })
+    const ringer = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
+    const run = atBoss(room, { ringer: ringer as Run["ringer"], stats })
     run.hero.safeSteps = 1e6
     const isAwake = () => foeOf(run).mood === "windup"
     playUntil(run, isAwake, {}, 2400)
@@ -186,12 +186,12 @@ describe.each(LORDS)("the lord of %s", (room) => {
 
 it("has a lord stand still for it, whom nothing else holds for so long", () => {
   const { stats } = heroes.bellguard
-  const heir = {
+  const ringer = {
     name: "Wren",
     hero: "bellguard",
     quirk: "storyteller",
   } as const
-  const run = atBoss("dryingLoft", { heir, stats })
+  const run = atBoss("dryingLoft", { ringer, stats })
   const her = foeOf(run)
   run.hero.safeSteps = 1e6
   playUntil(run, () => her.mood === "windup", {}, 2400)
@@ -211,12 +211,12 @@ it("has a lord stand still for it, whom nothing else holds for so long", () => {
 
 it("says the Stenotaph's own word to him, as nothing else hurts him", () => {
   const { stats } = heroes.bellguard
-  const heir = {
+  const ringer = {
     name: "Wren",
     hero: "bellguard",
     quirk: "storyteller",
   } as const
-  const run = atBoss("recordHall", { heir, stats })
+  const run = atBoss("recordHall", { ringer, stats })
   run.hero.safeSteps = 1e6
   const him = foeOf(run)
   playUntil(run, () => him.mood === "windup", {}, 2400)

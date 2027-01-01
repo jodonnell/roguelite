@@ -3,7 +3,7 @@ import { type CandleName, candleNames } from "@/src/sim/candles"
 import { type DeedName, deedNames, deedOf, isFolly } from "@/src/sim/deeds"
 import { chronicle, stepDeeds } from "@/src/sim/deeds/stepDeeds"
 import { enterRoom } from "@/src/sim/doors"
-import { drawHeirs } from "@/src/sim/heirs"
+import { drawRingers } from "@/src/sim/ringers"
 import { statsOf } from "@/test/sim/grown"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { createLegacy } from "@/src/sim/legacy"
@@ -42,7 +42,7 @@ describe("the deeds", () => {
   it("have one for a win with each hero", () => {
     for (const hero of Object.keys(heroes) as HeroName[]) {
       const run = winAtBoss((it) => {
-        it.heir = { ...it.heir, hero }
+        it.ringer = { ...it.ringer, hero }
       })
       expect(isDone(run, `${hero}Won`)).toBe(true)
       const others = run.deeds.done.filter((name) => name.endsWith("Won"))
@@ -162,31 +162,35 @@ describe("the chronicle", () => {
     expect(chronicle(legacy)).toEqual(["todaysCastle"])
   })
 
-  it("names children after deeds, and makes heirs a little better", () => {
+  it("names children after deeds, and makes ringers a little better", () => {
     const names = (deeds: DeedName[]) =>
       Array.from({ length: 200 }, (_, random) =>
-        drawHeirs({ random }, undefined, deeds).map(({ name }) => name),
+        drawRingers({ random }, undefined, deeds).map(({ name }) => name),
       ).flat()
     const isOops = (name: string) => name.startsWith("Oops ")
     expect(names([]).some(isOops)).toBe(false)
     expect(names(["shortReign"]).some(isOops)).toBe(true)
-    const [heir] = drawHeirs({ random: 1 })
-    const plain = statsOf(heir, {})
-    const better = statsOf(heir, {}, { deeds: ["byAThread", "returnToSender"] })
+    const [ringer] = drawRingers({ random: 1 })
+    const plain = statsOf(ringer, {})
+    const better = statsOf(
+      ringer,
+      {},
+      { deeds: ["byAThread", "returnToSender"] },
+    )
     expect(better.health).toBeGreaterThan(plain.health)
     expect({ ...better, health: plain.health }).toEqual(plain)
   })
 
   it("never makes them so much better that castles get easy", () => {
     for (const hero of Object.keys(heroes) as HeroName[]) {
-      const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-      const plain = statsOf(heir, {})
-      const all = statsOf(heir, {}, { deeds: deedNames })
+      const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+      const plain = statsOf(ringer, {})
+      const all = statsOf(ringer, {}, { deeds: deedNames })
       for (const stat of ["damage", "speed", "goldShare"] as const) {
         expect(all[stat] / plain[stat]).toBeLessThan(1.35)
       }
       // As much is added for the frail as for the sturdy, as by an upgrade.
-      const fed = statsOf(heir, { porridge: 4 })
+      const fed = statsOf(ringer, { porridge: 4 })
       expect(all.health).toBeLessThan(fed.health)
     }
   })

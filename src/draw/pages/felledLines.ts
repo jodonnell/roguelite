@@ -7,7 +7,7 @@ import { type TrapName, traps } from "@/src/sim/traps"
 import { ofLords } from "../lords"
 
 /*
- * How the storybook says who or what felled an heir, with # for that one's name.
+ * How the storybook says who or what felled a ringer, with # for that one's name.
  * What has no line of its own yet gets a plain one.
  */
 
@@ -147,7 +147,7 @@ const templateOf = (by: Feller | null): string => {
 export const wonLine = (name: string): string =>
   `${name.split(" ")[0]} got all the way up, and told the bell to hush.`
 
-/** One line about how an heir with this name met its end. */
+/** One line about how a ringer with this name met its end. */
 export const lineOf = (by: Feller | null, name: string): string =>
   templateOf(by).replaceAll("#", name.split(" ")[0])
 

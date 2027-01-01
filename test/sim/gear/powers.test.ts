@@ -187,7 +187,7 @@ describe("the Lamplighter", () => {
   /** What each hero can do by itself lights the lamp. */
   const withKnack = (count: number) => {
     const run = inField("lamplighter", count)
-    run.hero.knack = createKnack(run.heir.hero, run.stats)
+    run.hero.knack = createKnack(run.ringer.hero, run.stats)
     return run
   }
 

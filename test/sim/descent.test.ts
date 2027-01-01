@@ -12,7 +12,7 @@ import { LAST_PART, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { startRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { createFoe, kindOf } from "@/src/sim/stepFoes"
 import { boldnessAt } from "@/src/sim/climb"
 import { harmOf } from "@/src/sim/help"
@@ -31,7 +31,7 @@ const runAt = (
 ): Run =>
   startRun({
     random: seedRandom(seed),
-    heir: WREN,
+    ringer: WREN,
     stats: statsOf(WREN, {}),
     color: 0,
     part,
@@ -218,7 +218,7 @@ describe("the next part", () => {
     run.hero.eggs = 1
     run.gear.worn = {}
     const { knack } = run.hero
-    const { heir, stats } = run
+    const { ringer, stats } = run
     const next = goDeeper(run)
     expect(next.weapon).toBe("pretzel")
     expect(next.gold).toBe(321)
@@ -228,7 +228,7 @@ describe("the next part", () => {
     expect(next.finds.has).toEqual(["greedyWishbone"])
     expect(next.hero.eggs).toBe(1)
     expect(next.hero.knack).toBe(knack)
-    expect(next.heir).toBe(heir)
+    expect(next.ringer).toBe(ringer)
     expect(next.stats).toBe(stats)
     expect(next.step).toBe(run.step)
     expect(next.began).toBe(run.step)
@@ -282,7 +282,7 @@ describe("the next part", () => {
   it("is as whole for the first of a family", () => {
     const run = startRun({
       random: seedRandom(1),
-      heir: WREN,
+      ringer: WREN,
       stats: statsOf(WREN, {}),
       color: 0,
       gone: 0,
@@ -313,7 +313,7 @@ describe("the parts of one run", () => {
     }
   })
 
-  it("are all remembered, so that the next heir meets something else", () => {
+  it("are all remembered, so that the next ringer meets something else", () => {
     for (const { first, second } of runs) {
       const { halls, attractions } = castleOf(second)
       expect(halls).toEqual(expect.arrayContaining([...castleOf(first).halls]))
@@ -324,7 +324,7 @@ describe("the parts of one run", () => {
   })
 })
 
-describe("an heir that sets out further in", () => {
+describe("a ringer that sets out further in", () => {
   it("begins there, and has only the rest before it", () => {
     const run = runAt(1)
     expect(run.part).toBe(1)

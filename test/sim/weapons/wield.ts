@@ -1,4 +1,4 @@
-import { freshStats } from "@/src/sim/heirs"
+import { freshStats } from "@/src/sim/ringers"
 import { statsOf } from "@/test/sim/grown"
 import type { Run } from "@/src/sim/state"
 import type { Levels } from "@/src/sim/upgrades"
@@ -16,8 +16,11 @@ export const wield = (
   { levels = {} }: Options = {},
 ): Run => {
   const { hero } = weaponOf(weapon)
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const run = runIn(picture, { heir, stats: statsOf(heir, levels, { weapon }) })
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+  const run = runIn(picture, {
+    ringer,
+    stats: statsOf(ringer, levels, { weapon }),
+  })
   run.weapon = weapon
   run.hero.safeSteps = 10_000
   for (const foe of run.rooms[run.at].foes) {

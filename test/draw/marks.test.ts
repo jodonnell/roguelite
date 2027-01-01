@@ -19,7 +19,7 @@ const marksOf = (hero: HeroName, keys: (at: number) => Partial<Input>) => {
 `,
     {
       stats: heroes[hero].stats,
-      heir: { name: "Wren", hero, quirk: "storyteller" },
+      ringer: { name: "Wren", hero, quirk: "storyteller" },
     },
   )
   run.hero.safeSteps = 10_000

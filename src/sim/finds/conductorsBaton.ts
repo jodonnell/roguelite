@@ -1,5 +1,5 @@
 import { isStoneAt } from "@/src/sim/grid"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 import { createBolt } from "@/src/sim/heroes/knacks/garden/bolts"
 import { mouthOf } from "@/src/sim/heroes/knacks/garden/flower"
 import { strengthOfLight } from "@/src/sim/heroes/knacks/garden/lantern"

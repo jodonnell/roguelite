@@ -1,4 +1,4 @@
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import type { FurnitureName } from "@/src/sim/furniture"
 import { SPINE } from "@/src/sim/furniture/catBooks"
@@ -28,9 +28,9 @@ const castleWith = (
   isIt: (piece: Piece) => boolean,
 ) => {
   for (let random = 1; random < SEEDS; random += 1) {
-    const heir = { name: "Wren", hero, quirk: "goodNapper" } as const
-    const stats = statsOf(heir, {})
-    const run = startRun({ random, heir, stats, color: 0, part })
+    const ringer = { name: "Wren", hero, quirk: "goodNapper" } as const
+    const stats = statsOf(ringer, {})
+    const run = startRun({ random, ringer, stats, color: 0, part })
     const room = run.rooms.findIndex(({ pieces }) =>
       pieces.some((piece) => piece.kind === kind && isIt(piece)),
     )

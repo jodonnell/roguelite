@@ -106,7 +106,7 @@ export const createRope = () => {
       const steps = coming.steps + alpha
       if (steps < LANDS) {
         from = { x, y }
-        basket.put(coming.heir.hero, hero.facing)
+        basket.put(coming.ringer.hero, hero.facing)
         const up = 1 - steps / LANDS
         basket.view.position.set(x, y - 1150 * up)
         basket.view.rotation = 0

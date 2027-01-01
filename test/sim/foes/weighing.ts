@@ -27,8 +27,8 @@ export const scalesOf = (run: Run) => {
 }
 
 export const atHim = (hero: HeroName = "bellguard", seed = 1) => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  return atBoss("weighHouse", { seed, heir, stats: heroes[hero].stats })
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+  return atBoss("weighHouse", { seed, ringer, stats: heroes[hero].stats })
 }
 
 /** The same once he is up, with this idea, with so many cracks, and he waits for what comes. */

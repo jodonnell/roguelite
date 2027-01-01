@@ -1,5 +1,5 @@
 import type { GameEvent } from "@/src/sim/events"
-import { type Heir } from "@/src/sim/heirs"
+import { type Ringer } from "@/src/sim/ringers"
 import { statsOf } from "@/test/sim/grown"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
@@ -18,7 +18,7 @@ export const wearing = (
   name: UpgradeName,
   { hero = "bellguard", level = 1, floor = "#......@.......#" }: Outfit = {},
 ): Run => {
-  const heir: Heir = { name: "Wren", hero, quirk: "storyteller" }
+  const ringer: Ringer = { name: "Wren", hero, quirk: "storyteller" }
   const run = runIn(
     `
 ################
@@ -31,7 +31,7 @@ export const wearing = (
 ${floor}
 ################
 `,
-    { heir, stats: statsOf(heir, { [name]: level }) },
+    { ringer, stats: statsOf(ringer, { [name]: level }) },
   )
   run.levels = { [name]: level }
   for (const foe of foesOf(run)) {

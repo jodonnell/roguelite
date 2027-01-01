@@ -1,7 +1,7 @@
 import { type Direction, overlaps } from "@/src/sim/body"
 import { effortOfBlow } from "@/src/sim/conjure"
 import { isStoneAt } from "@/src/sim/grid"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { powerOf, swingBox } from "@/src/sim/strike"

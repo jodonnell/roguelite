@@ -73,7 +73,7 @@ describe("the short wick", () => {
 
   it("lets the dark go when the last foe has fallen", () => {
     const { run, foe } = withFoe()
-    // For a first heir, no Candleback that falls spills its candle.
+    // For a first ringer, no Candleback that falls spills its candle.
     run.gone = 0
     opens(run)
     const { health } = run.hero

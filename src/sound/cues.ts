@@ -131,8 +131,8 @@ export type Cue = Readonly<
     /** On the pages between runs. */
     /** The title is left. */
     | { type: "begun" }
-    /** An heir by its number, or null for anything else that can be chosen. */
-    | { type: "chose"; heir: number | null }
+    /** A ringer by its number, or null for anything else that can be chosen. */
+    | { type: "chose"; ringer: number | null }
     | { type: "turnedPage" }
     /** `level` counts all that was ever bought. This may be the last there is of it. */
     | { type: "bought"; level: number; isFull: boolean }
@@ -204,7 +204,7 @@ const lookAt = (screen: Screen, legacy: Game["legacy"]) => ({
   hasLight: screen.name === "summary" ? screen.hasLight : null,
   refusals: "refusals" in screen ? screen.refusals : 0,
   hasWon: screen.name === "summary" && screen.run.ending === "won",
-  /** The blueprints that an heir has brought home. */
+  /** The blueprints that a ringer has brought home. */
   home:
     screen.name === "summary" && isHome(screen.run)
       ? screen.run.gear.prints
@@ -322,8 +322,8 @@ export const createListener = (first: Game) => {
       return [{ type: "bought", level: now.bought, side, isFull }]
     }
     if (now.chosen !== before.chosen) {
-      const heir = typeof now.chosen === "number" ? now.chosen : null
-      return [{ type: "chose", side, heir }]
+      const ringer = typeof now.chosen === "number" ? now.chosen : null
+      return [{ type: "chose", side, ringer }]
     }
     if (now.lit !== before.lit) {
       return [
@@ -336,7 +336,7 @@ export const createListener = (first: Game) => {
       ]
     }
     if (now.outfit !== before.outfit) {
-      return [{ type: "chose", side, heir: null }]
+      return [{ type: "chose", side, ringer: null }]
     }
     return now.refusals > before.refusals ? [{ type: "tooDear", side }] : []
   }

@@ -21,8 +21,8 @@ const WREN = { name: "Wren Tully", hero: "bellguard", gold: 300 } as const
 const ODA = { name: "Oda Tully", hero: "beekeeper", gold: 112 } as const
 
 /** What it holds after it has felled these, one after the other. */
-const after = (...heirs: readonly (typeof WREN | typeof ODA)[]): Hoard =>
-  heirs.reduce<Hoard>(takeFrom, NO_HOARD)
+const after = (...ringers: readonly (typeof WREN | typeof ODA)[]): Hoard =>
+  ringers.reduce<Hoard>(takeFrom, NO_HOARD)
 
 const met = (hoard: Hoard = NO_HOARD, seed = 1) => {
   const run = chased({ hoard, seed })
@@ -30,7 +30,7 @@ const met = (hoard: Hoard = NO_HOARD, seed = 1) => {
   return { run, foe: huntOf(run).foe }
 }
 
-/** The last blow that this heir ever gets is one of these. */
+/** The last blow that this ringer ever gets is one of these. */
 const fellBy = (run: Run, by: Parameters<typeof hurtHero>[3]) => {
   Object.assign(run.hero, { safeSteps: 0, health: 1, moths: 0, eggs: 0 })
   hurtHero(run, 1e6, run.hero.x + 1, by)
@@ -52,7 +52,7 @@ describe("the hoard of the hunter", () => {
     expect(legacy.family.at(-1)?.lost).toBe(300)
     expect(legacy.hoard.kept.map(({ hero }) => hero)).toEqual([
       "beekeeper",
-      run.heir.hero,
+      run.ringer.hero,
     ])
     expect(legacy.family.at(-1)?.heaps).toEqual({
       home,
@@ -74,7 +74,7 @@ describe("the hoard of the hunter", () => {
 
   it("takes nothing of who is helped up again, until that one falls for good", () => {
     const { run } = met()
-    run.heir = { ...run.heir, quirk: "chairwoman" }
+    run.ringer = { ...run.ringer, quirk: "chairwoman" }
     run.gold = 300
     /** One of its coins hits in the middle of a step, as it does in a fight. */
     const fellByCoin = () => {
@@ -146,7 +146,7 @@ describe("the hoard of the hunter", () => {
     expect(run.hoard.gold).toBe(0)
     expect(run.hoard.kept).toEqual([])
     expect(run.hoard.returned).toEqual([
-      { name: run.heir.name, gold: WREN.gold + ODA.gold },
+      { name: run.ringer.name, gold: WREN.gold + ODA.gold },
     ])
     expect(run.events).toContainEqual(
       expect.objectContaining({ what: "beaten", gold: WREN.gold + ODA.gold }),
@@ -159,7 +159,7 @@ describe("the hoard of the hunter", () => {
     expect(learnedIn(createLegacy(1), run).hoard.gold).toBe(0)
   })
 
-  it("makes it more cunning with each heir, up to a point", () => {
+  it("makes it more cunning with each ringer, up to a point", () => {
     expect(cunningOf({})).toBe(0)
     expect(after(WREN).cunning).toBe(1)
     const many = after(...Array.from({ length: 20 }, () => ODA))

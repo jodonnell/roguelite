@@ -85,7 +85,7 @@ export const createCoach = (): Coach => {
 
   /** All that is of use now, with the best of them first. */
   const usefulFor = (run: Run): Hint[] => {
-    const { stats, heir, finds, folk, spell, hero, gone } = run
+    const { stats, ringer, finds, folk, spell, hero, gone } = run
     // The cards say themselves what to press, and so does a talk.
     if (finds.offer || folk.talk || run.ending) return []
     // The name of a champion is there.
@@ -106,7 +106,7 @@ export const createCoach = (): Coach => {
     // And so has the first room of a hero that is new.
     if (run.isNew && isAtBeginning(run, run.at)) return []
     // Each hero has another, so it is shown for each.
-    const { knack, dash = "Dash" } = heroes[heir.hero]
+    const { knack, dash = "Dash" } = heroes[ringer.hero]
     const useful: Hint[] = []
     // The dash first, as it helps the most, and is the easier one to understand.
     if (stats.dashes > 0) {
@@ -114,7 +114,7 @@ export const createCoach = (): Coach => {
     }
     const own = knack ?? (stats.fireflies > 0 ? "Send out fireflies" : null)
     if (own) {
-      useful.push({ what: `knack ${heir.hero}`, deed: "spell", words: own })
+      useful.push({ what: `knack ${ringer.hero}`, deed: "spell", words: own })
     }
     if (spell && castsOf(run) >= 1) {
       const { name, when }: Spell = spells[spell.name]
@@ -124,14 +124,14 @@ export const createCoach = (): Coach => {
     return useful
   }
 
-  const learn = ({ events, heir, hero }: Run) => {
-    const { dash = "Dash" } = heroes[heir.hero]
+  const learn = ({ events, ringer, hero }: Run) => {
+    const { dash = "Dash" } = heroes[ringer.hero]
     for (const event of events) {
       const { type } = event
       if (type === "dash") times.learn(`dash ${dash}`)
       // A blow may tell of itself as a knack does, but isn't on that key.
       const isKnack = type === "knack" && hero.held.spell
-      if (type === "cast" || isKnack) times.learn(`knack ${heir.hero}`)
+      if (type === "cast" || isKnack) times.learn(`knack ${ringer.hero}`)
       if (isConjuring(event) && event.type === "spell") {
         times.learn(`spell ${event.spell}`)
       }

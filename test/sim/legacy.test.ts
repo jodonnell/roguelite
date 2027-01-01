@@ -49,7 +49,7 @@ describe("what the family can long for", () => {
     expect(goalOf(legacy)?.missing).toBeGreaterThan(0)
   })
 
-  /** The same, but the last heirs have brought home so much each. */
+  /** The same, but the last ringers have brought home so much each. */
   const earning = (gold: number) => {
     const legacy = poor()
     return { ...legacy, family: legacy.family.map((one) => ({ ...one, gold })) }
@@ -65,7 +65,7 @@ describe("what the family can long for", () => {
     expect(goal?.missing).toBeLessThanOrEqual(400)
   })
 
-  it("is so many runs away as it takes at what the last heirs brought home", () => {
+  it("is so many runs away as it takes at what the last ringers brought home", () => {
     const legacy = earning(100)
     expect(runsFor(legacy, 1)).toBe(1)
     expect(runsFor(legacy, 100)).toBe(1)
@@ -125,7 +125,7 @@ describe("what is handed down", () => {
     })
   })
 
-  it("is what felled an heir, but not what once nearly did", () => {
+  it("is what felled a ringer, but not what once nearly did", () => {
     const legacy = createLegacy(1)
     const felledBy = { type: "spikes" } as const
     endRun(legacy, Object.assign(ended("fallen"), { felledBy }))
@@ -187,7 +187,7 @@ describe("what is handed down", () => {
     expect(legacy.recipe).toEqual(["hatTree"])
   })
 
-  it("is a family that remembers each heir, in the order they went", () => {
+  it("is a family that remembers each ringer, in the order they went", () => {
     const legacy = createLegacy(1)
     const first = ended("fallen", 300)
     const second = ended("won", 500)
@@ -195,7 +195,7 @@ describe("what is handed down", () => {
     endRun(legacy, second)
     expect(legacy.family).toEqual([
       {
-        ...first.heir,
+        ...first.ringer,
         gold: upgrades[FIRST_UPGRADE].cost,
         lost: 300,
         heaps: { ...heapsOf(first), home: upgrades[FIRST_UPGRADE].cost },
@@ -208,7 +208,7 @@ describe("what is handed down", () => {
         castle: castleOf(first),
       },
       {
-        ...second.heir,
+        ...second.ringer,
         gold: 500,
         lost: 0,
         rooms: 0,
@@ -222,7 +222,7 @@ describe("what is handed down", () => {
     ])
   })
 
-  it("counts the lords that fell on the way, though the heir did too", () => {
+  it("counts the lords that fell on the way, though the ringer did too", () => {
     const legacy = createLegacy(1)
     const run = Object.assign(newRun({ part: 1, last: 2 }), { from: 0 })
     endRun(legacy, Object.assign(run, { ending: "fallen" }))
@@ -247,7 +247,7 @@ describe("what is handed down", () => {
     expect(openParts(legacy)).toEqual([0, 1])
   })
 
-  it("is the castle as the last heir has left it", () => {
+  it("is the castle as the last ringer has left it", () => {
     const legacy = createLegacy(1)
     expect(leftOf(legacy)).toBeUndefined()
     const run = ended("fallen")
@@ -258,13 +258,13 @@ describe("what is handed down", () => {
     expect(leftOf(legacy)).toMatchObject({ hasWon: true })
   })
 
-  it("is enough for a first upgrade, however little the first heir found", () => {
+  it("is enough for a first upgrade, however little the first ringer found", () => {
     const legacy = createLegacy(1)
     endRun(legacy, ended("fallen", 3))
     expect(affordable(legacy)).not.toEqual([])
   })
 
-  it("is that only once: the second heir has nothing in its boots", () => {
+  it("is that only once: the second ringer has nothing in its boots", () => {
     const legacy = createLegacy(1)
     endRun(legacy, ended("fallen", 3))
     legacy.gold = 0
@@ -281,7 +281,7 @@ describe("what is handed down", () => {
     })
   })
 
-  it("has no color at first, nor from an heir that only fell", () => {
+  it("has no color at first, nor from a ringer that only fell", () => {
     const legacy = createLegacy(1)
     endRun(legacy, ended("fallen"))
     expect(startColorOf(legacy)).toBe(0)

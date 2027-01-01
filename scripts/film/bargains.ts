@@ -34,7 +34,7 @@ const fight = ({
   beats,
 }: Fight): Scene => {
   const run = runInRoom("bookStairs", hero, 3)
-  run.heir = { ...run.heir, quirk: "storyteller" }
+  run.ringer = { ...run.ringer, quirk: "storyteller" }
   const [x, y] = [30.5 * CELL, 34 * CELL]
   standAt(run, x, y)
   run.hero.health = run.stats.health * health

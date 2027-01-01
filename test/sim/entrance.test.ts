@@ -23,7 +23,7 @@ type Wishes = Readonly<{
 const setOut = (seed: number, { gone = 12, ...more }: Wishes = {}): Run =>
   startRun({
     random: seedRandom(seed),
-    heir: { name: "Wren", hero: "bellguard", quirk: "storyteller" },
+    ringer: { name: "Wren", hero: "bellguard", quirk: "storyteller" },
     stats: bellguard.stats,
     color: 0,
     gone,
@@ -34,7 +34,7 @@ const setOut = (seed: number, { gone = 12, ...more }: Wishes = {}): Run =>
 const seeds = Array.from({ length: 30 }, (_, seed) => seed)
 const nameAt = ({ castle }: Run, room: number) => castle.rooms[room].template
 const kindAt = (run: Run, room: number) => rooms[nameAt(run, room)].kind
-/** The first heir of all, one whose hero is new, and any other. */
+/** The first ringer of all, one whose hero is new, and any other. */
 const ALL: readonly Wishes[] = [{ gone: 0 }, { gone: 3, isNew: true }, {}]
 const every = (look: (run: Run, hint: string) => void) => {
   for (const wishes of ALL) {

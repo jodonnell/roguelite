@@ -363,10 +363,10 @@ export const waysThrough = (
 }
 
 /** With dashes, and with the furniture, the floor and the leaves as they are now. */
-export const waysNow = ({ castle, rooms: all, at, heir }: Run): Ways => {
+export const waysNow = ({ castle, rooms: all, at, ringer }: Run): Ways => {
   const { template } = castle.rooms[at]
   const { pieces, siege } = all[at]
-  const { stats } = plain(heir.hero)
+  const { stats } = plain(ringer.hero)
   const grid = all[at].grid.map((cells) => [...cells])
   // Gates open again.
   for (const { column, row, was } of siege?.bars ?? []) grid[row][column] = was
@@ -376,7 +376,7 @@ export const waysNow = ({ castle, rooms: all, at, heir }: Run): Ways => {
   run.rooms[run.at].pieces = pieces.map((piece) => ({ ...piece }))
   // The same castle comes again each time that something is measured.
   const { doors } = plan
-  const key = `now ${heir.hero} ${JSON.stringify({ grid, doors, pieces })}`
+  const key = `now ${ringer.hero} ${JSON.stringify({ grid, doors, pieces })}`
   const find = () => findNet(stats, plan, createHold(run), true)
   return waysFrom(stats, plan, kept(key, find))
 }

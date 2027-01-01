@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import { MOST_BALLS, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
-import { statsOf as weakStatsOf } from "@/src/sim/heirs"
+import { statsOf as weakStatsOf } from "@/src/sim/ringers"
 import { statsOf } from "@/test/sim/grown"
 import type { WeaponName } from "@/src/sim/weapons"
 import { weaponsOf } from "@/src/sim/weapons/rack"
@@ -26,7 +26,7 @@ const FLOOR = 8 * CELL
 
 const start = (floor: string, above?: string): Run => {
   const run = runIn(hall(floor, above), {
-    heir: { name: "Wren", hero: "grandmother", quirk: "storyteller" },
+    ringer: { name: "Wren", hero: "grandmother", quirk: "storyteller" },
     stats: heroes.grandmother.stats,
   })
   run.hero.safeSteps = 10_000
@@ -384,7 +384,7 @@ describe("with another weapon of hers", () => {
   const armed = (weapon: WeaponName, floor: string) => {
     const run = start(floor)
     run.weapon = weapon
-    run.stats = statsOf(run.heir, run.levels, { weapon })
+    run.stats = statsOf(run.ringer, run.levels, { weapon })
     return run
   }
 
@@ -419,7 +419,7 @@ describe("with another weapon of hers", () => {
       const run = start("#..@..c.....c....#")
       Object.assign(run, {
         weapon,
-        stats: weakStatsOf(run.heir, {}, { weapon }),
+        stats: weakStatsOf(run.ringer, {}, { weapon }),
       })
       sewAll(run)
       const [foe] = foesOf(run)

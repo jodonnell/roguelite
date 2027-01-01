@@ -6,7 +6,7 @@ import { launch } from "@/src/sim/shots"
 import { play, playUntil } from "../play"
 import { calmFoe, runWith } from "./odd"
 
-describe("a magnetic heir", () => {
+describe("a magnetic ringer", () => {
   it("has coins come from the other end of the room", () => {
     const run = runWith("magnetic")
     calmFoe(run)

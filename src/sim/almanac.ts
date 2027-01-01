@@ -6,16 +6,16 @@ import type { RoomName } from "./rooms"
 import type { UpgradeName } from "./upgrades"
 
 /*
- * When things open, so that each of the first ten heirs meets something that
+ * When things open, so that each of the first ten ringers meets something that
  * nobody of the family has met before. To change the order, move a name to
- * another heir: all else follows. What is new to an heir is sure to be in its
+ * another ringer: all else follows. What is new to a ringer is sure to be in its
  * castle. What has no place here comes by itself: see `sinceOf`. The rooms and foes of
  * the parts further in, see `parts.ts`, are met by whoever gets there first. Heroes hatch
  * in the tail of the hen: see `upgrades/tree.ts`.
  */
 
 /*
- * From the second heir on, there is one new thing of this kind for each at most. A family
+ * From the second ringer on, there is one new thing of this kind for each at most. A family
  * begins weak, so what helps it comes first, and then a danger and a gift take turns.
  * What changes a fight that one knows comes before what is a game of its own, and who
  * sells something comes last, when there is gold to spend:
@@ -64,7 +64,7 @@ type Names = Readonly<{
 export type Sort = keyof Names
 type Page = { readonly [One in Sort]?: readonly Names[One][] }
 
-/** One page for each heir, the first of the family first. */
+/** One page for each ringer, the first of the family first. */
 const PAGES: readonly Page[] = [
   {
     quirk: ["storyteller"],
@@ -134,7 +134,7 @@ const SPREAD_FROM = 3
 const numberOf = (name: string) =>
   [...name].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 997, 7)
 
-/** How many heirs have to go before one that meets this. */
+/** How many ringers have to go before one that meets this. */
 export const sinceOf = <One extends Sort>(
   sort: One,
   name: Names[One],
@@ -152,17 +152,17 @@ export const sinceOf = <One extends Sort>(
   return SPREAD_FROM + (numberOf(name) % (PAGES.length - SPREAD_FROM))
 }
 
-/** What there is for an heir, and what of it is new to the family. */
+/** What there is for a ringer, and what of it is new to the family. */
 export type Almanac = Readonly<{
   has: <One extends Sort>(sort: One, name: Names[One]) => boolean
   isNew: <One extends Sort>(sort: One, name: Names[One]) => boolean
 }>
 
-/** Who gets into the next part of the castle is ready for as much as so many heirs. */
+/** Who gets into the next part of the castle is ready for as much as so many ringers. */
 const READY_WITH_EACH = 2
 
 /**
- * The almanac for an heir whom so many have gone before, in this part of the castle.
+ * The almanac for a ringer whom so many have gone before, in this part of the castle.
  * Each part has rooms and foes of its own. Those of the first open one after the
  * other, and further in all of them are there.
  */
@@ -184,7 +184,7 @@ export const almanacFor = (gone: number, part = 0): Almanac => {
     },
   }
 }
-/** After so many heirs, all has been met long ago. */
+/** After so many ringers, all has been met long ago. */
 export const MANY_GONE = 1000
 /** All that there is, wherever it is at home. */
 export const ALL_OPEN: Almanac = { has: () => true, isNew: () => false }

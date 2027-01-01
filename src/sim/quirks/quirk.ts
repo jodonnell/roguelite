@@ -1,7 +1,7 @@
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 
-/** Something odd about an heir. It changes how it plays, or how it looks. */
+/** Something odd about a ringer. It changes how it plays, or how it looks. */
 export type Quirk = Readonly<{
   name: string
   blurb: string

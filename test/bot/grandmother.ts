@@ -15,7 +15,7 @@ import {
   isRiposte,
   mayAnswer,
 } from "@/src/sim/heroes/styles/grandmother"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Forecast } from "./forecast"

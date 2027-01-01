@@ -12,11 +12,11 @@ import { INK } from "@/src/draw/look"
 import { CREAM } from "./text"
 
 /*
- * The blueprints that an heir had, beside it in its window. Those that came home hang
+ * The blueprints that a ringer had, beside it in its window. Those that came home hang
  * there in their light. The others go dark, and sink, and are struck out like the gold.
  */
 
-/** Where they hang, from where the heir stands. The first is the newest. */
+/** Where they hang, from where the ringer stands. The first is the newest. */
 const PLACES = [
   { x: -182, y: -92 },
   { x: 182, y: -92 },

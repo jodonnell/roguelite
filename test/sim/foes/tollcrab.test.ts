@@ -492,7 +492,7 @@ describe("the tollcrab", () => {
     /** The hero uses its knack as soon as the clapper is this near. */
     const useKnack = (hero: HeroName, near: number) => {
       const run = atBossOf("bellChamber", {
-        heir: { name: "Wren", hero, quirk: "storyteller" },
+        ringer: { name: "Wren", hero, quirk: "storyteller" },
         stats: heroes[hero].stats,
       })
       playUntil(run, () => bossOf(run).isGrounded)
@@ -520,7 +520,7 @@ describe("the tollcrab", () => {
 
     it("is caught by an open flower of the foxglove", () => {
       const run = atBossOf("bellChamber", {
-        heir: { name: "Wren", hero: "foxglove", quirk: "storyteller" },
+        ringer: { name: "Wren", hero: "foxglove", quirk: "storyteller" },
         stats: heroes.foxglove.stats,
       })
       playUntil(run, () => bossOf(run).isGrounded)
@@ -552,7 +552,7 @@ describe("the tollcrab", () => {
       (hero) => {
         it("is thrown again by the crab after it has cracked, and can be hit back again", () => {
           const run = atBossOf("bellChamber", {
-            heir: { name: "Wren", hero, quirk: "storyteller" },
+            ringer: { name: "Wren", hero, quirk: "storyteller" },
             stats: heroes[hero].stats,
           })
           playUntil(run, () => bossOf(run).isGrounded)

@@ -1,7 +1,7 @@
 import type { FoeName } from "@/src/sim/foes"
 import type { Input } from "@/src/sim/input"
 import { CELL } from "@/src/sim/grid"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
@@ -127,7 +127,7 @@ const sceneOf = (one: Shown) => (): Scene =>
     steps: one.steps,
     stage(run) {
       run.levels = { ...one.levels }
-      Object.assign(run.stats, statsOf(run.heir, run.levels))
+      Object.assign(run.stats, statsOf(run.ringer, run.levels))
       const here = run.rooms[run.at]
       // Nobody comes in on this.
       run.hunter = null

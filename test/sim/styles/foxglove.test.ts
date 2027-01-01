@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, isStoneAt } from "@/src/sim/grid"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { heroes } from "@/src/sim/heroes"
 import { gatherSteps, isGathered } from "@/src/sim/heroes/styles/foxglove"
 import type { Input } from "@/src/sim/input"
@@ -480,7 +480,7 @@ describe("her fiddle", () => {
     const run = witch()
     const { x, y } = run.hero
     run.weapon = "fiddle"
-    run.stats = statsOf(run.heir, {}, { weapon: "fiddle" })
+    run.stats = statsOf(run.ringer, {}, { weapon: "fiddle" })
     plantAt(run, { x: x + 4 * CELL, y })
     const events = tap(run)
     events.push(...play(run, {}, 20))
@@ -492,7 +492,7 @@ describe("her fiddle", () => {
 describe("her upgrades", () => {
   const damageWith = (levels: Levels, asides: readonly number[]) => {
     const run = witch()
-    run.stats = statsOf(run.heir, levels)
+    run.stats = statsOf(run.ringer, levels)
     const foes = asides.map((aside) => calm(run, aside))
     tap(run)
     settle(run)

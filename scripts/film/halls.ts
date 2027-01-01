@@ -1,4 +1,4 @@
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import type { RoomName } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
@@ -49,9 +49,16 @@ const same =
 
 /** One that is new to the family begins in the entrance of a part further in. */
 const entrance = (part: number, hero: HeroName) => (): Scene => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const stats = statsOf(heir, {})
-  const run = startRun({ random: 5, heir, stats, color: 0, part, isNew: true })
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+  const stats = statsOf(ringer, {})
+  const run = startRun({
+    random: 5,
+    ringer,
+    stats,
+    color: 0,
+    part,
+    isNew: true,
+  })
   return {
     game: gameOf(run),
     step: (buttons, at) =>

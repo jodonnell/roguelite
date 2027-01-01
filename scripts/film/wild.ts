@@ -13,7 +13,7 @@ import type { Scene } from "./stage"
 const SECONDS = 20
 const STEPS = SECONDS * 60
 
-const gameOf = (wild: WildName, seed: number, heir: number): Game => {
+const gameOf = (wild: WildName, seed: number, ringer: number): Game => {
   const texts = new Map<string, string>()
   const storage = {
     getItem: (key: string) => texts.get(key) ?? null,
@@ -26,7 +26,7 @@ const gameOf = (wild: WildName, seed: number, heir: number): Game => {
   })
   for (let i = 0; game.screen.name !== "run" && i < 2000; i += 1) {
     const { screen } = game
-    const isThere = screen.name !== "heirs" || screen.chosen === heir
+    const isThere = screen.name !== "ringers" || screen.chosen === ringer
     const isPressed = i % 40 < 5
     game.step({
       ...NO_BUTTONS,
@@ -37,7 +37,7 @@ const gameOf = (wild: WildName, seed: number, heir: number): Game => {
   if (game.screen.name === "run") {
     // Nothing of its own that one could take for the idea.
     const { run } = game.screen
-    run.heir = { ...run.heir, quirk: "storyteller", second: undefined }
+    run.ringer = { ...run.ringer, quirk: "storyteller", second: undefined }
   }
   return game
 }
@@ -73,9 +73,9 @@ const dance = (run: Run): Partial<Input> | null => {
 }
 
 const played =
-  (wild: WildName, seed: number, heir = 0) =>
+  (wild: WildName, seed: number, ringer = 0) =>
   (): Scene => {
-    const game = gameOf(wild, seed, heir)
+    const game = gameOf(wild, seed, ringer)
     let of: Run | null = null
     let bot: Bot | null = null
     const step = (buttons: Buttons) => {

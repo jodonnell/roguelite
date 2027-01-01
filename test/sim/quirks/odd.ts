@@ -26,14 +26,14 @@ export const HALL = `
 ################################
 `
 
-/** A run of an heir with this quirk, and with another if it is given. */
+/** A run of a ringer with this quirk, and with another if it is given. */
 export const runWith = (
   quirk: QuirkName,
   picture = HALL,
   second?: QuirkName,
 ): Run => {
-  const heir = { name: "Wren", hero: "bellguard", quirk, second } as const
-  return runIn(picture, { heir, stats: statsOf(heir, {}) })
+  const ringer = { name: "Wren", hero: "bellguard", quirk, second } as const
+  return runIn(picture, { ringer, stats: statsOf(ringer, {}) })
 }
 
 /** One of the foes, which stands there and does nothing. */

@@ -31,7 +31,7 @@ it("shows the turning stone where it hits, also as it drags him along", () => {
   const { miller } = heroLooks
   const { scale } = anatomyOf(miller)
   const run = runIn(HALL, {
-    heir: { name: "Oda", hero: "miller", quirk: "storyteller" },
+    ringer: { name: "Oda", hero: "miller", quirk: "storyteller" },
     stats: { ...heroes.miller.stats },
   })
   let farthest = 0

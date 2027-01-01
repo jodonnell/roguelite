@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
-import type { Heir } from "@/src/sim/heirs"
+import type { Ringer } from "@/src/sim/ringers"
 import { hurtHero } from "@/src/sim/hurt"
 import { placeFellows } from "@/src/sim/fellows"
 import { LANDS, PULL_STEPS } from "@/src/sim/fellows/relief"
@@ -8,7 +8,7 @@ import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { newRun, play, playUntil } from "../play"
 
-const ODALYS: Heir = {
+const ODALYS: Ringer = {
   name: "Odalys Pepperpot",
   hero: "grandmother",
   quirk: "storyteller",
@@ -22,19 +22,19 @@ const withOdalys = (): Run => {
   run.hero.isGrounded = true
   return run
 }
-const isSwapped = (run: Run) => run.heir.name === ODALYS.name
+const isSwapped = (run: Run) => run.ringer.name === ODALYS.name
 
 describe("one who comes down the rope", () => {
   it("takes the place of the hero, unhurt and with the gold", () => {
     const run = withOdalys()
     run.gold = 70
     run.hero.health = 1
-    const { name } = run.heir
+    const { name } = run.ringer
     playUntil(run, isSwapped, { up: true })
     expect(run.hero.health).toBe(run.stats.health)
     expect(run.hero.knack?.of).toBe("grandmother")
     expect(run.gold).toBe(70)
-    expect(run.fellows?.relieved.map((heir) => heir.name)).toEqual([name])
+    expect(run.fellows?.relieved.map((ringer) => ringer.name)).toEqual([name])
   })
 
   it("doesn't come for a short press", () => {

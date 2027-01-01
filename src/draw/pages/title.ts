@@ -190,8 +190,8 @@ export const createTitlePage = (hands: Hands): Page => {
         const { kept, isAsking } = screen
         waiting.show(kept)
         if (kept) {
-          const { heir, gold } = kept
-          const first = firstName(heir.name)
+          const { ringer, gold } = kept
+          const first = firstName(ringer.name)
           goOn.label.text = `Go on with ${first}`
           const rich =
             gold > 0 ? `, with ${gold.toLocaleString("en")} gold` : ""

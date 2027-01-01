@@ -3,7 +3,7 @@ import { floorUnder } from "@/src/sim/finds/harm"
 import { placeOfFall } from "./fallen"
 import type { Quirk } from "./quirk"
 
-/** It grows where a foe fell, until the heir picks it. */
+/** It grows where a foe fell, until the ringer picks it. */
 export type Flower = { x: number; y: number; room: number; age: number }
 
 /** From then on it does some good. */

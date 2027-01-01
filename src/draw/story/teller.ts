@@ -137,7 +137,7 @@ export const createTeller = (random: () => number = Math.random) => {
   return (run: Run): Told | null => {
     const told = tell(run)
     if (!told) return null
-    const [first] = run.heir.name.split(" ")
+    const [first] = run.ringer.name.split(" ")
     return { ...told, text: told.text.replaceAll("%", first) }
   }
 }

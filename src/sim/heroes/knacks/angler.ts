@@ -10,7 +10,7 @@ import {
 import { type Foe, FOE_GRAVITY, foeWith, setMood } from "@/src/sim/foes/foe"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { hasFind } from "@/src/sim/finds/harm"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 import {
   canDash,
   type Hero,

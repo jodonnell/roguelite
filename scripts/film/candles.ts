@@ -5,7 +5,7 @@ import { newKey } from "@/src/sim/candles/keys"
 import { CELL } from "@/src/sim/grid"
 import type { FoeName } from "@/src/sim/foes"
 import type { HeroName } from "@/src/sim/heroes"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { sillOf } from "@/src/sim/lordDoors"
 import { seedRandom } from "@/src/sim/random"
@@ -43,7 +43,7 @@ const by = ({
   const x = (column + 0.5) * CELL
   const y = floor * CELL
   standAt(run, x, y)
-  run.heir = { ...run.heir, quirk: "storyteller" }
+  run.ringer = { ...run.ringer, quirk: "storyteller" }
   const here = run.rooms[run.at]
   if (foes) {
     here.foes = foes.map(([kind, away, health], i) =>
@@ -78,16 +78,16 @@ const serveSoon = (run: Run) => {
 }
 
 const keyed = (seed: number): Run => {
-  const heir = {
+  const ringer = {
     name: "Wren",
     hero: "bellguard",
     quirk: "storyteller",
   } as const
   const run = startRun({
     random: seedRandom(seed),
-    heir,
+    ringer,
     color: 0,
-    stats: statsOf(heir, {}),
+    stats: statsOf(ringer, {}),
     candles: ["turnkey"],
     part: 1,
     holds: ATTRACTIONS,

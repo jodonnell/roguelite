@@ -242,7 +242,7 @@ export const createGatePage = (hands: Hands): Page => {
       for (const child of stand.removeChildren()) {
         child.destroy({ children: true })
       }
-      portrait = createPortrait(screen.heir.hero, {
+      portrait = createPortrait(screen.ringer.hero, {
         width: 250,
         height: 240,
         scale: 1.35,
@@ -253,7 +253,7 @@ export const createGatePage = (hands: Hands): Page => {
       if (game.screen.name === "gate") screen = game.screen
       if (!screen) return
       const { legacy } = game
-      const { chosen, heir } = screen
+      const { chosen, ringer } = screen
       const glow = surface.glow()
       time += seconds
       if (glow && !isLit) {
@@ -332,7 +332,7 @@ export const createGatePage = (hands: Hands): Page => {
       stand.y += (to.y - stand.y) * near
       stand.scale.set(stand.scale.x + (to.size - stand.scale.x) * near)
       portrait?.fit()
-      const [first] = heir.name.split(" ")
+      const [first] = ringer.name.split(" ")
       goHint.draw(
         isGoing ? [["confirm", `${first} goes in`]] : [],
         hands.device(),

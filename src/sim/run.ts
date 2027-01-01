@@ -55,7 +55,7 @@ import { placePieces } from "./gear/ground"
 import { stepGear } from "./gear/stepGear"
 import { stepPowers } from "./gear/powers"
 import { makeHaste } from "./haste"
-import type { Heir } from "./heirs"
+import type { Ringer } from "./ringers"
 import { stepFriend } from "./hidden/friend"
 import { stepHidden } from "./hidden/goIn"
 import {
@@ -132,7 +132,7 @@ import { createWild, type WildName } from "./wild/wild"
 
 type RunOptions = Readonly<{
   random: number
-  heir: Heir
+  ringer: Ringer
   levels?: Levels
   stats: Stats
   /** The color that every room has from the start, from 0 to 1. */
@@ -141,7 +141,7 @@ type RunOptions = Readonly<{
   candles?: readonly CandleName[]
   /** What the family has done already. */
   deeds?: readonly DeedName[]
-  /** Those of them that help this heir: all, but for the castle of a day. */
+  /** Those of them that help this ringer: all, but for the castle of a day. */
   boons?: readonly DeedName[]
   /** What the family has of its great window. */
   panes?: Panes
@@ -157,7 +157,7 @@ type RunOptions = Readonly<{
   gear?: GearOptions
   /** And with which weapon, if not with its own. Its `stats` must be with that as well. */
   weapon?: WeaponName | null
-  /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
+  /** How many ringers went before, as long as not all has been met: see `almanac.ts`. */
   gone?: number
   /** The halls of lords that the family has been in. */
   met?: readonly RoomName[]
@@ -167,7 +167,7 @@ type RunOptions = Readonly<{
   remembered?: Remembered
   /** Whether the family has never sent this hero before: see `rooms/fittingRoom.ts`. */
   isNew?: boolean
-  /** What the heir before this one has left, and what its castle was like. */
+  /** What the ringer before this one has left, and what its castle was like. */
   left?: Left
   /** The hall of the lord of this part, if the seed isn't to decide between them. */
   lord?: RoomName
@@ -181,7 +181,7 @@ type RunOptions = Readonly<{
   holds?: readonly Attraction[]
   /** What the hunter has of the family's gold. */
   hoard?: Hoard
-  /** Who has the hat and half of the gold of the heir before. */
+  /** Who has the hat and half of the gold of the ringer before. */
   luck?: Luck
   /** An idea that is only tried out. */
   wild?: WildName
@@ -202,7 +202,7 @@ const OWN_NUMBERS = 31
 
 export const startRun = ({
   random,
-  heir,
+  ringer,
   levels = {},
   stats,
   color,
@@ -336,7 +336,7 @@ export const startRun = ({
   const run: Run = {
     random: keeper.random,
     step: 0,
-    heir,
+    ringer,
     levels,
     gone,
     part,
@@ -366,7 +366,7 @@ export const startRun = ({
     rooms: inside,
     at: castle.start,
     enteredBy: null,
-    hero: createHero(place.x, place.y, own, createKnack(heir.hero, own)),
+    hero: createHero(place.x, place.y, own, createKnack(ringer.hero, own)),
     lure: null,
     weapon,
     hasMap: !isFirst,
@@ -496,7 +496,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   run.step += 1
   Object.assign(odd, { blow: 1, pace: 1 })
   odd.busySteps = Math.max(0, odd.busySteps - 1)
-  const quirks = quirksOf(run.heir)
+  const quirks = quirksOf(run.ringer)
   if (!run.ending) for (const { step } of quirks) step?.(run)
   keepBoons(run)
   castSpell(run)

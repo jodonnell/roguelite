@@ -2,7 +2,7 @@ import { type Cue, createListener, mergeCues } from "@/src/sound/cues"
 import { type Score, scoreOf } from "@/src/sound/music/score"
 import { onward } from "@/src/sim/descent"
 import { enterRoom } from "@/src/sim/doors"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { NO_INPUT } from "@/src/sim/input"
 import { createLegacy } from "@/src/sim/legacy"
@@ -82,14 +82,14 @@ const hasLord = ({ rooms, at }: Run) =>
   rooms[at].foes.some(({ kind }) => kindOf(kind).isBoss)
 
 const beginGame = ({ part, lord, at, hero, seed, spent }: Game) => {
-  const heir = { name: "Bot", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Bot", hero, quirk: "storyteller" } as const
   const levels = outfitFor(spent, seed)
-  const stats = statsOf(heir, levels, { worn: {} })
+  const stats = statsOf(ringer, levels, { worn: {} })
   const last = 4
   const run = startRun({
     color: 0,
     random: seed,
-    heir,
+    ringer,
     levels,
     stats,
     part,

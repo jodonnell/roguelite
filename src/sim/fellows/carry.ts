@@ -1,7 +1,7 @@
 import { type Direction, moveBody } from "@/src/sim/body"
 import { CELL, ceilingAbove } from "@/src/sim/grid"
 import { createHero, startMove } from "@/src/sim/hero"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { hurtFoe } from "@/src/sim/hurt"
 import { createKnack } from "@/src/sim/knack"
 import { draw, type Keeper, pick } from "@/src/sim/random"
@@ -57,15 +57,15 @@ const sideOf = ({ hero }: Run, at: number): Direction =>
 const tell = (
   run: Run,
   what: FellowsWhat,
-  { heir, hero: { x, y, height } }: Sitter,
+  { ringer, hero: { x, y, height } }: Sitter,
   at = 0,
   isWarning = false,
 ) =>
   run.events.push({
     type: "fellows",
     what,
-    who: heir,
-    to: run.heir,
+    who: ringer,
+    to: run.ringer,
     x,
     y: y - height,
     at,
@@ -103,22 +103,22 @@ const placeIn = (run: Run, keeper: Keeper, room: number) => {
 export const placeSitters = (run: Run, { waiting }: FellowsPlan): Sitter[] => {
   const keeper = { random: (run.random ^ 0x1f_a7_11) >>> 0 }
   const rooms = [run.castle.start, ...roomsFor(run)]
-  return waiting.flatMap(({ heir, hopes }, i) => {
+  return waiting.flatMap(({ ringer, hopes }, i) => {
     const room = rooms[i]
     const place = room === undefined ? null : placeIn(run, keeper, room)
     if (!place) return []
-    const stats = statsOf(heir, run.levels)
+    const stats = statsOf(ringer, run.levels)
     const hero = createHero(
       place.x,
       place.y,
       stats,
-      createKnack(heir.hero, stats),
+      createKnack(ringer.hero, stats),
     )
     hero.isGrounded = true
     hero.facing = place.x > run.hero.x ? -1 : 1
     return [
       {
-        heir,
+        ringer,
         stats,
         hero,
         hopes,

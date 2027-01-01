@@ -1,6 +1,6 @@
 import type { RoomTemplate } from "./template"
 
-/** Right behind the front hall, where the first heir of all learns to run: a step to jump on, and boxes in the way. */
+/** Right behind the front hall, where the first ringer of all learns to run: a step to jump on, and boxes in the way. */
 export const cloakroom: RoomTemplate = {
   kind: "first",
   name: "The Cloakroom",

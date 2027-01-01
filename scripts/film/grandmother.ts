@@ -40,7 +40,7 @@ type Take = Readonly<{
 
 const begin = (room: RoomName, finds: readonly FindName[]) => {
   const run = runInRoom(room, "grandmother", 3)
-  run.heir = { ...run.heir, quirk: "goodNapper" }
+  run.ringer = { ...run.ringer, quirk: "goodNapper" }
   run.hero.knack = createKnack("grandmother", run.stats)
   for (const find of finds) giveFind(run, find)
   return run

@@ -14,7 +14,7 @@ const HALLS = lordNames
   .map((name): [LordName, Lord] => [name, lords[name]])
   .filter(([, { part }]) => part !== undefined)
   .map(([name, { hall, attacks }]) => [hall, name, attacks.known[0]] as const)
-const heir = (name: string) =>
+const ringer = (name: string) =>
   ({ name, hero: "miller", quirk: "storyteller" }) as const
 
 /** Somebody of this name is felled by this foe, in the middle of this. */
@@ -38,7 +38,7 @@ const fellLords = (run: Run, kinds?: readonly FoeName[]) => {
 describe("a lord remembers whom it has felled", () => {
   it.each(HALLS)("in the %s: %s with its %s", (hall, kind, attack) => {
     const legacy = createLegacy(1)
-    const run = atBoss(hall, { heir: heir("Oda Wick") })
+    const run = atBoss(hall, { ringer: ringer("Oda Wick") })
     falls(run, kind, attack)
     endRun(legacy, run)
     const victim = { name: "Oda Wick", hero: "miller", by: kind, attack }
@@ -59,11 +59,11 @@ describe("a lord remembers whom it has felled", () => {
       ["Oda", "swoop"],
       ["Odo", "tuck"],
     ]) {
-      const run = atBoss("dryingLoft", { heir: heir(name) })
+      const run = atBoss("dryingLoft", { ringer: ringer(name) })
       falls(run, "eiderdowager", attack)
       endRun(legacy, run)
     }
-    const other = newRun({ heir: heir("Ada") })
+    const other = newRun({ ringer: ringer("Ada") })
     other.remembered = legacy.remembered
     falls(other, "biter", "")
     endRun(legacy, other)

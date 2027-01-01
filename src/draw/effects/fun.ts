@@ -5,7 +5,7 @@ import type { Shows } from "./show"
 export const fun: Pick<Shows, "fun"> = {
   fun({ what, x, y, force }, { ring, glow, burst, shakeBy, glint }, run) {
     const at = { x, y }
-    const color = LIGHTS[run.heir.hero]
+    const color = LIGHTS[run.ringer.hero]
     const colors = [color, "#fff6dc"]
     switch (what) {
       case "cracks":

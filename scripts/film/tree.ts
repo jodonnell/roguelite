@@ -21,8 +21,8 @@ const atFeather = (chosen: UpgradeName, level: number) => (): Scene => {
   const family = old.family.map((one) => ({ ...one, hero }))
   const legacy: Legacy = { ...old, family, gold: 9000, levels }
   legacy.deepest = 5
-  const heir = { ...newRun().heir, hero }
-  const screen = { name: "upgrades", heir, chosen, refusals: 0 } as const
+  const ringer = { ...newRun().ringer, hero }
+  const screen = { name: "upgrades", ringer, chosen, refusals: 0 } as const
   return { game: gameWith(screen, legacy), steps: 190, paints: 5000, step() {} }
 }
 

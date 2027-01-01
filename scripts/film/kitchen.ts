@@ -9,7 +9,7 @@ const KITCHEN = { room: "sunkenKitchen", floor: 34, column: 14 } as const
 
 /** Nobody naps in these. */
 const awake = (run: Run) => {
-  run.heir = { ...run.heir, quirk: "storyteller" }
+  run.ringer = { ...run.ringer, quirk: "storyteller" }
 }
 
 export const belowStairs: Readonly<Record<string, () => Scene>> = {

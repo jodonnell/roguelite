@@ -132,12 +132,12 @@ export const createEffects = (
 
   /** What a hero that is very fast leaves behind, all along its way. */
   const trail = (run: Run) => {
-    const { hero, heir } = run
+    const { hero, ringer } = run
     const isFalling = isPlunging(hero)
     // Under water it leaves a wake instead.
-    const isDashing = hero.move === "dash" && heir.hero !== "angler"
+    const isDashing = hero.move === "dash" && ringer.hero !== "angler"
     if (!isDashing && !isFalling) return
-    const colors = [...bladeLightOf(run), heroLooks[heir.hero].ownColors[0]]
+    const colors = [...bladeLightOf(run), heroLooks[ringer.hero].ownColors[0]]
     const { x, y, height, width } = hero
     for (let i = 0; i < 2; i += 1) {
       // Each in a part of its own, so that they never lie in a heap.

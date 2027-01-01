@@ -1,6 +1,6 @@
 import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { hasRoom, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { createRoom } from "@/src/sim/room"
@@ -25,9 +25,15 @@ const HALL = Array.from({ length: 18 }, (_, row) => {
 }).join("\n")
 
 const plainRun = (hero: HeroName, seed: number, part = 0): Run => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
   const random = seedRandom(seed)
-  return startRun({ random, heir, color: 0, stats: statsOf(heir, {}), part })
+  return startRun({
+    random,
+    ringer,
+    color: 0,
+    stats: statsOf(ringer, {}),
+    part,
+  })
 }
 
 export const emptyHall = (hero: HeroName): Run => {

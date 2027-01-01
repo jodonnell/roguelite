@@ -122,7 +122,7 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
       expect(game.legacy.gold).toBeGreaterThanOrEqual(0)
       // Whoever closes the game at any time finds all as it was.
       if (game.screen.name !== "run" && isLucky(keeper, 2)) {
-        // The heirs that are drawn next aren't settled before one sets out.
+        // The ringers that are drawn next aren't settled before one sets out.
         const kept = { ...loadLegacy(storage, 99), random: game.legacy.random }
         expect(kept).toEqual(JSON.parse(JSON.stringify(game.legacy)))
         game = createGame({ storage, seed })
@@ -130,7 +130,7 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
     }
   }
   const all =
-    "belfry chronicle daily ending gate heirs run summary title upgrades"
+    "belfry chronicle daily ending gate ringers run summary title upgrades"
   for (const page of [...all.split(" "), "wardrobe"])
     expect(seen).toContain(page)
 })

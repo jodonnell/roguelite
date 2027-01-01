@@ -17,7 +17,7 @@ const HEIGHT = 30
 const over = (kind: FurnitureName, hero: HeroName): Run => {
   const run = roomWith(kind, { [HEIGHT - 2]: "1" }, HEIGHT)
   run.stats = { ...heroes[hero].stats }
-  run.heir = { ...run.heir, hero }
+  run.ringer = { ...run.ringer, hero }
   run.hero.knack = createKnack(hero, run.stats)
   const { left, right, y } = ledgeOf(run)
   Object.assign(run.hero, { x: (left + right) / 2, y: y - 9 * CELL, vy: 0 })

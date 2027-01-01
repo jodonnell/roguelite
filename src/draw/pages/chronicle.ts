@@ -78,7 +78,7 @@ const rewardOf = (reward: Reward): string => {
 /** On the wall below the window of the chosen deed. */
 const UNDER_PANEL = 1040
 
-/** Of all heirs, those who came out of the castle again. */
+/** Of all ringers, those who came out of the castle again. */
 const homeLine = ({ family }: Legacy): string => {
   const back = family.filter((one) => one.cameHome || one.hasWon).length
   if (family.length === 0) return ""

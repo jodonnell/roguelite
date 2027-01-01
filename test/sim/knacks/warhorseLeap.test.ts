@@ -24,7 +24,7 @@ const DRAWER = 1
 /** It stands on a drawer of the Tallboyar, who is about to do this. */
 const onDrawer = (attack: string) => {
   const run = atBoss("topDrawer", {
-    heir: { name: "Wren", hero: "warhorse", quirk: "storyteller" },
+    ringer: { name: "Wren", hero: "warhorse", quirk: "storyteller" },
     stats: heroes.warhorse.stats,
   })
   play(run, {}, WAKE_STEPS + 2)
@@ -87,7 +87,7 @@ describe("the hooves of the horse in a leap", () => {
 
   it("still kick the Eiderdowager out of the air, as it flies along over her", () => {
     const run = atBoss("dryingLoft", {
-      heir: { name: "Wren", hero: "warhorse", quirk: "storyteller" },
+      ringer: { name: "Wren", hero: "warhorse", quirk: "storyteller" },
       stats: heroes.warhorse.stats,
     })
     const [lady] = run.rooms[run.at].foes

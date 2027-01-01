@@ -25,7 +25,7 @@ type QuirksView = Readonly<{
 
 const names = Object.keys(quirks) as QuirkName[]
 
-/** What is seen of the quirks of the heir whose run is shown. */
+/** What is seen of the quirks of the ringer whose run is shown. */
 export const createQuirksView = (
   comfort: Pick<Comfort, "flashes">,
   flashes: Flashes,
@@ -46,18 +46,19 @@ export const createQuirksView = (
   const behind = new Container({ children: [sparks.behind, under] })
   const things = new Container()
   const before = new Container({ children: [things, sayings.view] })
-  let shown: { run: Run; heir: Run["heir"]; views: QuirkView[] } | null = null
+  let shown: { run: Run; ringer: Run["ringer"]; views: QuirkView[] } | null =
+    null
   let time = 0
   let isStill = false
 
-  const create = ({ heir }: Run): QuirkView[] =>
+  const create = ({ ringer }: Run): QuirkView[] =>
     names
-      .filter((name) => hasQuirk(heir, name))
+      .filter((name) => hasQuirk(ringer, name))
       .flatMap((name) => quirkLooks[name]?.(tools) ?? [])
 
   /** Each run has new ones, so that nothing is left of the last. */
   const show = (run: Run): QuirkView[] => {
-    if (shown?.run === run && shown.heir === run.heir) return shown.views
+    if (shown?.run === run && shown.ringer === run.ringer) return shown.views
     for (const layer of [under, things]) {
       for (const child of layer.removeChildren()) {
         child.destroy({ children: true })
@@ -69,7 +70,7 @@ export const createQuirksView = (
       if (view.behind) under.addChild(view.behind)
       if (view.before) things.addChild(view.before)
     }
-    shown = { run, heir: run.heir, views }
+    shown = { run, ringer: run.ringer, views }
     return views
   }
 

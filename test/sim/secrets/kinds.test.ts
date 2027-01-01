@@ -448,9 +448,9 @@ describe("a polite knight", () => {
     expect(knight.turn).toBe(0)
   })
 
-  it("takes the bow of a well-mannered heir for its own", () => {
+  it("takes the bow of a well-mannered ringer for its own", () => {
     const { run, laid } = before()
-    run.heir = { ...run.heir, quirk: "wellMannered" }
+    run.ringer = { ...run.ringer, quirk: "wellMannered" }
     const foe = createFoe("candleback", 500, run.hero.x + 70, run.hero.y)
     run.rooms[run.at].foes = [foe]
     play(run, {}, 1)

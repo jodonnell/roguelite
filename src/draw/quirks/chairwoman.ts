@@ -248,7 +248,7 @@ export const chairwoman: QuirkLook = ({ speak, glow, ring, burst }) => {
       wagging = Math.max(0, wagging - 1)
       quiet -= 1
       facing = Math.sign(hero.x - across.now()) || 1
-      // She is right beside her heir while she pulls it up.
+      // She is right beside her ringer while she pulls it up.
       const isHelping = sinceHelp < 40
       across.step(isHelping ? hero.x - facing * 60 : wanted.x)
       up.step(isHelping ? hero.y - 60 : Math.max(top + HIGHEST, wanted.y))

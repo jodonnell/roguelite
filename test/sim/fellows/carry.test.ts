@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
-import type { Heir } from "@/src/sim/heirs"
+import type { Ringer } from "@/src/sim/ringers"
 import { hurtHero } from "@/src/sim/hurt"
 import { placeFellows } from "@/src/sim/fellows"
 import type { Fellows } from "@/src/sim/fellows/fellows"
@@ -9,12 +9,12 @@ import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { newRun, play, playUntil } from "../play"
 
-const ODALYS: Heir = {
+const ODALYS: Ringer = {
   name: "Odalys Pepperpot",
   hero: "grandmother",
   quirk: "storyteller",
 }
-const BARNABY: Heir = {
+const BARNABY: Ringer = {
   name: "Barnaby Underbell",
   hero: "bellguard",
   quirk: "storyteller",
@@ -29,7 +29,7 @@ const fellowsOf = ({ fellows }: Run): Fellows => {
 /** Both sit in the first room, right where the hero is, if that is wanted. */
 const withSitters = (isNear = true): Run => {
   const run = newRun({ seed: 3 })
-  const waiting = [ODALYS, BARNABY].map((heir) => ({ heir, hopes: 2 }))
+  const waiting = [ODALYS, BARNABY].map((ringer) => ({ ringer, hopes: 2 }))
   placeFellows(run, { name: "piggyback", waiting, ready: [] })
   run.rooms[run.at].foes = []
   if (isNear)
@@ -56,7 +56,7 @@ describe("carrying home who fell", () => {
   it("has the last that fell sit in the first room, in sight", () => {
     for (let seed = 1; seed < 20; seed += 1) {
       const run = newRun({ seed })
-      const waiting = [{ heir: ODALYS, hopes: 2 }]
+      const waiting = [{ ringer: ODALYS, hopes: 2 }]
       placeFellows(run, { name: "piggyback", waiting, ready: [] })
       const [sitter] = fellowsOf(run).sitters
       expect(sitter.room).toBe(run.at)
@@ -122,7 +122,7 @@ describe("carrying home who fell", () => {
     playUntil(run, () => fellowsOf(run).riders.length === 1)
     const next = newRun({ seed: 4 })
     placeFellows(next, undefined, fellowsOf(run))
-    expect(fellowsOf(next).sitters.map(({ heir }) => heir.name)).toEqual([
+    expect(fellowsOf(next).sitters.map(({ ringer }) => ringer.name)).toEqual([
       ODALYS.name,
     ])
     expect(fellowsOf(next).riders).toEqual([0])

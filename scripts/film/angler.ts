@@ -32,7 +32,7 @@ const angler =
       stage(run: Run) {
         alone(run)
         // One that naps would sleep through it.
-        run.heir = { ...run.heir, quirk: "storyteller" }
+        run.ringer = { ...run.ringer, quirk: "storyteller" }
         for (const [away, kind = "candleback"] of foes) {
           const foe = put(run, kind, { away, health: 900 })
           Object.assign(foe, { stunSteps: 1e6, facing: -1 })

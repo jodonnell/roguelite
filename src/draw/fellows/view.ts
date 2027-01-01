@@ -1,5 +1,5 @@
 import { Container, Graphics, type PointData } from "pixi.js"
-import type { Heir } from "@/src/sim/heirs"
+import type { Ringer } from "@/src/sim/ringers"
 import { LANDS } from "@/src/sim/fellows/relief"
 import { firstNameOf, type FellowsEvent } from "@/src/sim/fellows/fellows"
 import type { Run } from "@/src/sim/state"
@@ -45,7 +45,7 @@ const TELLS_AFTER = 50
 const FACE = { wide: 78, high: 92, apart: 92 }
 
 /** A small pane with the face of one of them, and a word below it. */
-const createFace = (heir: Heir) => {
+const createFace = (ringer: Ringer) => {
   const pane = new Graphics()
   const { wide, high } = FACE
   const outline = [
@@ -61,11 +61,11 @@ const createFace = (heir: Heir) => {
     high,
   ]
   // Only its upper half is seen, as that tells who it is.
-  const portrait = drawHero(heir.hero)
+  const portrait = drawHero(ringer.hero)
   const hole = new Graphics().poly(outline).fill("#ffffff")
   portrait.mask = hole
   const rim = new Graphics()
-  const name = say(firstNameOf(heir), 0, FACE.high + 13, { size: 21 })
+  const name = say(firstNameOf(ringer), 0, FACE.high + 13, { size: 21 })
   const view = new Container({ children: [pane, portrait, hole, rim, name] })
   let lit: boolean | null = null
   return {
@@ -109,20 +109,20 @@ const createFaces = () => {
       const isCarry = fellows?.name === "piggyback"
       const all = fellows
         ? isCarry
-          ? fellows.sitters.map(({ heir, mood }) => ({
-              heir,
+          ? fellows.sitters.map(({ ringer, mood }) => ({
+              ringer,
               isLit: mood === "rides",
             }))
-          : fellows.ready.map((heir, i) => ({ heir, isLit: i === 0 }))
+          : fellows.ready.map((ringer, i) => ({ ringer, isLit: i === 0 }))
         : []
       view.visible = all.length > 0
       if (!fellows || all.length === 0) return
-      const key = all.map(({ heir }) => heir.name).join()
+      const key = all.map(({ ringer }) => ringer.name).join()
       if (key !== shown) {
         shown = key
         for (const old of row.removeChildren()) old.destroy({ children: true })
-        faces = all.map(({ heir }, i) => {
-          const face = createFace(heir)
+        faces = all.map(({ ringer }, i) => {
+          const face = createFace(ringer)
           face.view.x = FACE.wide / 2 + i * FACE.apart
           row.addChild(face.view)
           return face
@@ -151,7 +151,7 @@ export const createFellowsView = (hands: Hands) => {
   const front = new Container({ children: [words, key.view] })
   let said: Said | null = null
   let counts = new Map<string, number>()
-  let shown: Run["heir"]["name"] | null = null
+  let shown: Run["ringer"]["name"] | null = null
   let warnedAt = -WARNS_EVERY
   let hasPulled = false
 
@@ -185,7 +185,9 @@ export const createFellowsView = (hands: Hands) => {
     alpha: number,
   ): PointData => {
     const { fellows, hero } = run
-    const sitter = fellows?.sitters.find(({ heir }) => heir.name === who.name)
+    const sitter = fellows?.sitters.find(
+      ({ ringer }) => ringer.name === who.name,
+    )
     if (sitter?.room === run.at) {
       const { x, y } = placeOf(sitter.hero, alpha)
       return { x, y: y - sitter.hero.height * SIZE - 26 }
@@ -208,8 +210,8 @@ export const createFellowsView = (hands: Hands) => {
       const { fellows } = run
       riders.step(run)
       if (!fellows) return
-      if (run.step <= 1 && shown !== run.heir.name) {
-        shown = run.heir.name
+      if (run.step <= 1 && shown !== run.ringer.name) {
+        shown = run.ringer.name
         counts = new Map()
         warnedAt = -WARNS_EVERY
         hasPulled = false

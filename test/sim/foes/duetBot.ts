@@ -194,9 +194,9 @@ export const playFight = (
   onStep: (run: Run, input: Input) => void = () => {},
   idea: IdeaName | null = null,
 ): Fight => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
   const { stats } = heroes[hero]
-  const run = atBoss("organLoft", { heir, stats, seed })
+  const run = atBoss("organLoft", { ringer, stats, seed })
   run.idea = idea
   if (slips > 0) run.hero.health = NEVER * 10
   for (const foe of foesOf(run)) foe.health *= left

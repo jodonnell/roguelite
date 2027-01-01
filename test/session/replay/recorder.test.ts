@@ -108,7 +108,7 @@ it("notes the pages between runs, what was bought there, and a pause", () => {
   toEnd(game)
   wait(game, LIGHT_STEPS)
   press(game, "confirm")
-  expect(game.screen.name).toBe("heirs")
+  expect(game.screen.name).toBe("ringers")
   press(game, "confirm")
   wait(game, 30)
   const { gold } = game.legacy
@@ -124,7 +124,7 @@ it("notes the pages between runs, what was bought there, and a pause", () => {
   const [first, second] = all()
   expect(first.before.map(({ page }) => page)).toEqual([
     "title",
-    "heirs",
+    "ringers",
     "upgrades",
   ])
   expect(first.pauses.length).toBe(1)
@@ -133,7 +133,7 @@ it("notes the pages between runs, what was bought there, and a pause", () => {
   // They belong to both: they came after the one, and led to the other.
   expect(second.before.map(({ page }) => page)).toEqual([
     "summary",
-    "heirs",
+    "ringers",
     "upgrades",
   ])
   expect(first.after.length).toBeGreaterThan(0)

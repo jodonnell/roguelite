@@ -10,7 +10,7 @@ import { play, playUntil } from "../play"
 import { fieldWith, lossOf, putFoe } from "./field"
 
 /*
- * What a family has lit and what an heir finds do their work side by side: none
+ * What a family has lit and what a ringer finds do their work side by side: none
  * takes from the other, nor does anything count twice.
  */
 

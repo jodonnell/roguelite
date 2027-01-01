@@ -112,8 +112,8 @@ const deeper = (): Scene => {
   const { screen } = taken.game
   if (screen.name !== "run") throw new Error("There is no run")
   // One that naps would sleep through it.
-  const heir = { ...screen.run.heir, quirk: "storyteller" } as const
-  Object.assign(screen.run, { heir, last: 4, gold: 412 })
+  const ringer = { ...screen.run.ringer, quirk: "storyteller" } as const
+  Object.assign(screen.run, { ringer, last: 4, gold: 412 })
   const isAt = () => screen.run.way?.isOpen && screen.run.hero.isGrounded
   let since = 0
   return {

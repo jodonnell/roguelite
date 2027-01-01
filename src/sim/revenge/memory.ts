@@ -7,7 +7,7 @@ import { isLord, type LordName, lordNames, lords } from "@/src/sim/lords"
 import type { Lord } from "@/src/sim/lords/lord"
 
 /*
- * A lord that has felled an heir of the family remembers the last of them, and how it
+ * A lord that has felled a ringer of the family remembers the last of them, and how it
  * did that, until it is beaten.
  */
 
@@ -46,10 +46,10 @@ export const deedOf = (
 
 /** What they all remember once this run is over, or as it is now. */
 export const rememberedIn = (run: Run): Remembered => {
-  const { remembered, ending, heir, felledBy } = run
+  const { remembered, ending, ringer, felledBy } = run
   const deed = ending === "fallen" ? deedOf(felledBy) : null
   if (!deed) return remembered
-  const { name, hero } = heir
+  const { name, hero } = ringer
   return { ...remembered, [seatOf(deed.by)]: { name, hero, ...deed } }
 }
 

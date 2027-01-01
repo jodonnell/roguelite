@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { FindName } from "@/src/sim/finds"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { play } from "../play"
 import { takeUp } from "../weapons/wield"
 import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
@@ -25,7 +25,7 @@ describe("finds next to weapons", () => {
   it("has finds hit no harder or softer for the weapon in the hand", () => {
     const losses = (["clapper", "woodpecker", null] as const).map((weapon) => {
       const run = fieldWith(["sockThunder"])
-      run.stats = statsOf(run.heir, {})
+      run.stats = statsOf(run.ringer, {})
       if (weapon) takeUp(run, weapon)
       // Too far away for the weapon itself.
       const foe = putFoe(run, 450)

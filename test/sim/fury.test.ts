@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -45,8 +45,8 @@ describe("the fury of a boss", () => {
     "never fells a %s who is unhurt with one blow",
     (hero) => {
       for (const kind of ["eiderdowager", "hundredwight"] as const) {
-        const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-        const run = runIn(HALL, { heir, stats: statsOf(heir, {}) })
+        const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+        const run = runIn(HALL, { ringer, stats: statsOf(ringer, {}) })
         run.rooms[run.at].boldness = 1
         const [foe] = run.rooms[run.at].foes
         Object.assign(foe, { kind, cracks: 2 })

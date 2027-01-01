@@ -1,16 +1,25 @@
 import { expect, it } from "vitest"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { CELL } from "@/src/sim/grid"
 import { NO_INPUT } from "@/src/sim/input"
 import { startRun, stepRun } from "@/src/sim/run"
 import { createFoe } from "@/src/sim/stepFoes"
 import { mindOf, swarmIn } from "./mind"
 
-const heir = { name: "Wren", hero: "beekeeper", quirk: "storyteller" } as const
+const ringer = {
+  name: "Wren",
+  hero: "beekeeper",
+  quirk: "storyteller",
+} as const
 
 /** What a stroke is worth in her thoughts, with a foe right over her. */
 const worthOfStroke = (up: boolean) => {
-  const run = startRun({ random: 5, heir, stats: statsOf(heir, {}), color: 0 })
+  const run = startRun({
+    random: 5,
+    ringer,
+    stats: statsOf(ringer, {}),
+    color: 0,
+  })
   // Her bees come out of the hive.
   stepRun(run, NO_INPUT)
   const { hero } = run

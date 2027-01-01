@@ -20,7 +20,7 @@ const GREETS_WITHIN = 4.5 * CELL
 const GREETS_BY = 0.45
 const BOW_STEPS = 50
 const GREET_SPEED = 0.02
-/** A well-mannered heir bows by itself, and not for as long. */
+/** A well-mannered ringer bows by itself, and not for as long. */
 const EAGER = 3
 /** For so long it won't look at whoever has struck it. */
 const HUFF_STEPS = 260

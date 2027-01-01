@@ -58,11 +58,11 @@ const isSameHelp = (a: Help, b: Help) => a.harm === b.harm && a.pace === b.pace
 const isAnyHeld = (held: Input) => Object.values(held).some(Boolean)
 
 const resultOf = (run: Run): Replay["result"] => {
-  const { felledBy, heir } = run
+  const { felledBy, ringer } = run
   return {
     ending: run.ending,
-    hero: heir.hero,
-    quirk: heir.quirk,
+    hero: ringer.hero,
+    quirk: ringer.quirk,
     part: run.part,
     rooms: run.seenBefore + roomsSeen(run),
     gold: run.gold,

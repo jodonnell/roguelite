@@ -11,12 +11,12 @@ import { statsOf } from "@/test/sim/grown"
 import { startRun } from "@/src/sim/run"
 import { createFoe } from "@/src/sim/stepFoes"
 
-const heir = { name: "Wren", hero: "miller", quirk: "storyteller" } as const
+const ringer = { name: "Wren", hero: "miller", quirk: "storyteller" } as const
 const start = (lit: readonly CandleName[]) =>
   startRun({
     random: 7,
-    heir,
-    stats: statsOf(heir, {}),
+    ringer,
+    stats: statsOf(ringer, {}),
     color: 0,
     candles: lit,
   })

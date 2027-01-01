@@ -5,7 +5,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { findNames } from "@/src/sim/finds"
 import { giveFind } from "@/src/sim/finds/bag"
 import { setNames } from "@/src/sim/gear"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type Ringer, statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { NO_INPUT } from "@/src/sim/input"
 import { createLore } from "@/src/sim/hidden/lore"
@@ -49,15 +49,15 @@ const STURDY = 4000
 
 /** A hero with much on it and in it, who has just come in by some door. */
 const atDoor = (seed: number, hero: HeroName, weapon: WeaponName | null) => {
-  const heir: Heir = { name: "Wren", hero, quirk: at(quirkNames, seed) }
+  const ringer: Ringer = { name: "Wren", hero, quirk: at(quirkNames, seed) }
   const worn = someOf(at(setNames, seed), 4, seed % 3)
   const levels: Levels = Object.fromEntries(
     some(upgradeNames, seed, 9).map((name) => [name, 1]),
   )
-  const stats = { ...statsOf(heir, levels, { weapon, worn }), health: STURDY }
+  const stats = { ...statsOf(ringer, levels, { weapon, worn }), health: STURDY }
   const run = startRun({
     random: seedRandom(seed),
-    heir,
+    ringer,
     levels,
     stats,
     color: 0,
@@ -88,7 +88,7 @@ describe("a run that was kept goes on as if nobody had gone", () => {
   )
 
   it.each(quirkNames.map((quirk, i) => [quirk, i] as const))(
-    "if the heir is this odd: %s",
+    "if the ringer is this odd: %s",
     (_, i) => {
       const seed = i + quirkNames.length
       const run = atDoor(seed, at(heroNames, i), null)
@@ -98,8 +98,8 @@ describe("a run that was kept goes on as if nobody had gone", () => {
   )
 
   it.each(heroNames)("with the knack of the %s at work", (hero) => {
-    const heir: Heir = { name: "Wren", hero, quirk: "storyteller" }
-    const run = newRun({ heir, stats: statsOf(heir, {}) })
+    const ringer: Ringer = { name: "Wren", hero, quirk: "storyteller" }
+    const run = newRun({ ringer, stats: statsOf(ringer, {}) })
     comeInto(run, run.castle.rooms[run.at].exits[0].to)
     for (const [i, steps] of [4, 12, 40].entries()) {
       play(run, { spell: true }, steps)

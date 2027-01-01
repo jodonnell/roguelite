@@ -61,7 +61,7 @@ const lostBy = (
   return health - run.hero.health
 }
 
-describe("what the hunter learns from heirs", () => {
+describe("what the hunter learns from ringers", () => {
   it("does nothing new before that", () => {
     const { run, foe, hero } = facing(0)
     const seen = new Set<string>()
@@ -247,7 +247,7 @@ describe("the coins that roll from where it lands", () => {
   })
 })
 
-describe("the things of heirs that it throws", () => {
+describe("the things of ringers that it throws", () => {
   const throws = (cunning = 4) => {
     const now = begins("throw", cunning, 380)
     playUntil(now.run, () => shotsOf(now.run, "keepsake").length > 0)

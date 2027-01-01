@@ -19,7 +19,7 @@ export type Hidden = {
   ways: HiddenWay[]
   /** What the family knows. Without it, there are none. */
   lore: Lore | null
-  /** What the carp has kept from an heir before this one. */
+  /** What the carp has kept from a ringer before this one. */
   owed: number
   /** The way that the hero goes in now, from where, and for how many steps. */
   going: {

@@ -1,6 +1,6 @@
 import { Container, Graphics, Rectangle, type Text } from "pixi.js"
 import type { Screen } from "@/src/session/game"
-import type { Heir } from "@/src/sim/heirs"
+import type { Ringer } from "@/src/sim/ringers"
 import { cutGlass } from "@/src/draw/furniture/cutGlass"
 import { fan } from "@/src/draw/glass/cuts"
 import { createPart } from "@/src/draw/glass/part"
@@ -14,7 +14,7 @@ import { createSpring } from "@/src/draw/spring"
 import { createHints } from "./keys"
 import { oddnessOf } from "./oddness"
 import type { Hands, Page } from "./page"
-import { HEIR_STANDS, HEIR_WINDOW, HEIR_WINDOWS } from "./plates/heirs"
+import { RINGER_STANDS, RINGER_WINDOW, RINGER_WINDOWS } from "./plates/ringers"
 import { createPortrait } from "./portrait"
 import { createShow, SEEN_WIDE } from "@/src/draw/shows/view"
 import { shows } from "@/src/draw/shows"
@@ -34,15 +34,15 @@ const BOX = { width: 430, height: 350, scale: 1.75 }
 /** The chosen one stands still for so long, before it shows how it fights. */
 const STANDS_STEPS = 40
 const UNDER_FLOOR = 18
-const STAGE_SCALE = HEIR_WINDOW.width / (SEEN_WIDE * CELL)
+const STAGE_SCALE = RINGER_WINDOW.width / (SEEN_WIDE * CELL)
 
 /** A stage in the window, on which its hero plays one thing after the other. */
 const createStage = (hero: HeroName) => {
-  const { width, height } = HEIR_WINDOW
+  const { width, height } = RINGER_WINDOW
   // What flies about there never covers the names under it.
   const hole = new Graphics()
     .poly([
-      ...lancet(0, UNDER_FLOOR, width, height - HEIR_STANDS + UNDER_FLOOR),
+      ...lancet(0, UNDER_FLOOR, width, height - RINGER_STANDS + UNDER_FLOOR),
     ])
     .fill("#ffffff")
   const stage = new Container({ scale: STAGE_SCALE })
@@ -82,8 +82,8 @@ const star = cutGlass((cut) => {
   })
 })
 
-/** What is told of an heir has the room from under its hero's name to the sill. */
-const TOLD = { from: 98, to: HEIR_STANDS - 12 }
+/** What is told of a ringer has the room from under its hero's name to the sill. */
+const TOLD = { from: 98, to: RINGER_STANDS - 12 }
 const GAUGES_HIGH = 44
 /** The air between two things that are told, and next to the line, which has twice as much. */
 const AIR = { least: 9, most: 16 }
@@ -122,10 +122,15 @@ const layOut = (
   put(blurb, blurb.height)
 }
 
-/** An heir in its window. All places are from where its hero stands. */
-const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
-  const { name, hero } = heir
-  const odd = oddnessOf(heir)
+/** A ringer in its window. All places are from where its hero stands. */
+const createRinger = (
+  ringer: Ringer,
+  x: number,
+  y: number,
+  isKnown: boolean,
+) => {
+  const { name, hero } = ringer
+  const odd = oddnessOf(ringer)
   const portrait = createPortrait(hero, BOX)
   const bare = { isBare: true }
   const line = new Graphics()
@@ -212,9 +217,9 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
   }
 }
 
-/** Three windows, with an heir in each. The one that is chosen is lit. */
-export const createHeirsPage = (hands: Hands): Page => {
-  const surface = createSurface("heirs")
+/** Three windows, with a ringer in each. The one that is chosen is lit. */
+export const createRingersPage = (hands: Hands): Page => {
+  const surface = createSurface("ringers")
   const stand = new Container()
   const purse = createPurse(1764, 58, 46)
   const hints = createHints(MIDDLE, 1050)
@@ -230,17 +235,17 @@ export const createHeirsPage = (hands: Hands): Page => {
     ],
   })
   const view = new Container({ children: [surface.view, content] })
-  let screen: Extract<Screen, { name: "heirs" }> | null = null
+  let screen: Extract<Screen, { name: "ringers" }> | null = null
   let shown: {
-    heirs: readonly Heir[]
-    all: ReturnType<typeof createHeir>[]
+    ringers: readonly Ringer[]
+    all: ReturnType<typeof createRinger>[]
   } | null = null
   let chosen = -1
   let isLit = false
   let time = 0
   const stepsIn = createSteps()
 
-  HEIR_WINDOWS.forEach(({ x, y }, i) => {
+  RINGER_WINDOWS.forEach(({ x, y }, i) => {
     const target = new Container({
       x,
       y,
@@ -256,22 +261,22 @@ export const createHeirsPage = (hands: Hands): Page => {
     content.addChildAt(target, 0)
   })
 
-  const show = (heirs: readonly Heir[], { family }: Legacy) => {
-    if (shown?.heirs === heirs) return shown.all
+  const show = (ringers: readonly Ringer[], { family }: Legacy) => {
+    if (shown?.ringers === ringers) return shown.all
     for (const child of stand.removeChildren())
       child.destroy({ children: true })
-    const all = heirs.map((heir, i) => {
-      const { x, y } = HEIR_WINDOWS[i]
-      const made = createHeir(
-        heir,
+    const all = ringers.map((ringer, i) => {
+      const { x, y } = RINGER_WINDOWS[i]
+      const made = createRinger(
+        ringer,
         x,
-        y - HEIR_STANDS,
-        family.some(({ hero }) => hero === heir.hero),
+        y - RINGER_STANDS,
+        family.some(({ hero }) => hero === ringer.hero),
       )
       stand.addChild(made.view)
       return made
     })
-    shown = { heirs, all }
+    shown = { ringers, all }
     return all
   }
 
@@ -286,16 +291,16 @@ export const createHeirsPage = (hands: Hands): Page => {
     },
     draw(game, { seconds, shown: part }) {
       time += seconds
-      if (game.screen.name === "heirs") screen = game.screen
+      if (game.screen.name === "ringers") screen = game.screen
       if (!screen) return
-      const all = show(screen.heirs, game.legacy)
+      const all = show(screen.ringers, game.legacy)
       const glow = surface.glow()
       const isNew = chosen !== screen.chosen
       if (isNew && chosen >= 0) all[screen.chosen]?.hop()
       if (glow && (isNew || !isLit)) {
-        HEIR_WINDOWS.forEach(({ x, y }, i) => {
+        RINGER_WINDOWS.forEach(({ x, y }, i) => {
           const isChosen = i === screen?.chosen
-          const from = { x, y: y - HEIR_STANDS }
+          const from = { x, y: y - RINGER_STANDS }
           const way = { from, speed: 1500, flash: isChosen ? 0.45 : 0 }
           glow.turn(`sky ${i}`, isChosen ? 1 : 0.12, way)
           glow.turn(`frame ${i}`, isChosen ? 1 : 0.15, way)
@@ -306,9 +311,9 @@ export const createHeirsPage = (hands: Hands): Page => {
       }
       chosen = screen.chosen
       for (let steps = stepsIn(seconds); steps > 0; steps -= 1) {
-        all.forEach((heir, i) => heir.step(i === chosen))
+        all.forEach((ringer, i) => ringer.step(i === chosen))
       }
-      all.forEach((heir, i) => heir.draw(i === chosen, seconds))
+      all.forEach((ringer, i) => ringer.draw(i === chosen, seconds))
       purse.draw(game.legacy.gold, seconds)
       owes.text = reminder(game.legacy.hoard, !!game.legacy.hasMetHunter)
       hints.draw(
@@ -319,7 +324,7 @@ export const createHeirsPage = (hands: Hands): Page => {
         hands.device(),
       )
       content.alpha = part
-      const { x, y } = HEIR_WINDOWS[chosen]
+      const { x, y } = RINGER_WINDOWS[chosen]
       surface.draw(seconds, part, [
         {
           x: x + Math.sin(time * 0.6) * 150,

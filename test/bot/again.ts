@@ -41,7 +41,7 @@ export const playFrom = (
   hadHero: number,
 ): Tally => {
   let { run } = createPlayer(replay)
-  const { hero } = run.heir
+  const { hero } = run.ringer
   const met = parts.slice(0, run.part + 1).flatMap(({ foes = [] }) => foes)
   const gone = run.gone ?? 0
   const memory = acquainted(met, null, SEEN_IN_A_RUN * gone)

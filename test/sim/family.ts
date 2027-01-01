@@ -1,7 +1,7 @@
 import { createLegacy, type Legacy } from "@/src/sim/legacy"
 
 /**
- * A family that has sent enough heirs to have met everything there is. All of them
+ * A family that has sent enough ringers to have met everything there is. All of them
  * were of the kind that the first one is, too.
  */
 export const createOldFamily = (seed = 1): Legacy => ({

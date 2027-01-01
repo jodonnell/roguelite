@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { parts } from "@/src/sim/parts"
 import { newRun } from "../sim/play"
@@ -26,14 +26,14 @@ export const testEveryDoor = (file: number) => {
   const names = all.filter((_, i) => i % FILES === file)
   describe.each(names)("%s", (hero) => {
     it("gets through every door there is", { timeout: 1_200_000 }, () => {
-      const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+      const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
       const found: string[] = []
       let walked = 0
       let shut = 0
       for (let i = 0; i < CASTLES; i += 1) {
         const seed = FROM + i + all.indexOf(hero) * APART
         const part = (i + all.indexOf(hero)) % parts.length
-        const run = newRun({ seed, heir, stats: statsOf(heir, {}), part })
+        const run = newRun({ seed, ringer, stats: statsOf(ringer, {}), part })
         const { ways, lost } = walkEverywhere(run)
         walked += ways
         shut += run.rooms.filter(({ siege }) => siege?.state === "won").length

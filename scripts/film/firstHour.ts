@@ -2,10 +2,10 @@ import { createGame, type Game } from "@/src/session/game"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import { enterRoom } from "@/src/sim/doors"
 import type { Feller } from "@/src/sim/feller"
-import { FIRST_CASTLE, FIRST_HEIR } from "@/src/sim/firstCastle"
+import { FIRST_CASTLE, FIRST_RINGER } from "@/src/sim/firstCastle"
 import { CELL } from "@/src/sim/grid"
 import type { Input } from "@/src/sim/input"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { createLegacy, endRun, type Legacy } from "@/src/sim/legacy"
 import { seedRandom } from "@/src/sim/random"
 import type { RoomName } from "@/src/sim/rooms"
@@ -22,8 +22,8 @@ import { gameOf, type Scene } from "./stage"
 const firstRun = (seed: number) =>
   startRun({
     random: seedRandom(seed),
-    heir: FIRST_HEIR,
-    stats: statsOf(FIRST_HEIR, {}),
+    ringer: FIRST_RINGER,
+    stats: statsOf(FIRST_RINGER, {}),
     color: 0,
     gone: 0,
   })
@@ -40,7 +40,7 @@ const scene = (
   step: (buttons, at) => stepRun(run, { ...buttons, ...press(at) }),
 })
 
-/** The first heir comes into a room that teaches, from the one before it. */
+/** The first ringer comes into a room that teaches, from the one before it. */
 const taught = (room: RoomName, from: RoomName, seed: number) => (): Scene => {
   const run = firstRun(seed)
   const to = numberOf(room)
@@ -100,7 +100,7 @@ const atHen =
 
 /** The first fall of a family, in which the hunter came to what lay around. */
 const fallen = (gold: number) => {
-  const run = newRun({ gone: 0, heir: FIRST_HEIR })
+  const run = newRun({ gone: 0, ringer: FIRST_RINGER })
   const felledBy: Feller = {
     type: "foe",
     kind: "candleback",
@@ -116,7 +116,7 @@ const atFall = (gold: number) => (): Scene => {
   const screen = { name: "summary", run, hasLight: false, opened: [] } as const
   return { game: gameWith(screen, legacy), steps: 180, paints: 9000, step() {} }
 }
-const atHeirs = (gold: number) => (): Scene => {
+const atRingers = (gold: number) => (): Scene => {
   const { legacy } = fallen(gold)
   const saved = new Map([["legacy", JSON.stringify(legacy)]])
   const game = createGame({
@@ -155,12 +155,12 @@ export const firstHourFilms = {
   "first-hen-poor": atHen(20),
   "first-fall": atFall(161),
   "first-rich": atFall(976),
-  "first-heirs": atHeirs(161),
+  "first-ringers": atRingers(161),
   "first-giant": () =>
     scene(
       newRun({
         seed: 2,
-        heir: { name: "Wren", hero: "magpie", quirk: "giantSteps" },
+        ringer: { name: "Wren", hero: "magpie", quirk: "giantSteps" },
       }),
       150,
     ),

@@ -1,7 +1,7 @@
 import { MANY_GONE } from "@/src/sim/almanac"
-import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { FIRST_RINGER } from "@/src/sim/firstCastle"
 import { knownPrints, outfitOf } from "@/src/sim/gear/wardrobe"
-import { drawHeirs, statsOf } from "@/src/sim/heirs"
+import { drawRingers, statsOf } from "@/src/sim/ringers"
 import { createLegacy, endRun, leftOf, type Legacy } from "@/src/sim/legacy"
 import { draw } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
@@ -39,19 +39,19 @@ const lookInto = (run: Run) => ({
   systems: Object.keys(LOOKS).filter((name) => LOOKS[name](run)),
 })
 
-const heirOf = (legacy: Legacy) =>
-  legacy.family.length > 0 ? drawHeirs(legacy)[0] : FIRST_HEIR
+const ringerOf = (legacy: Legacy) =>
+  legacy.family.length > 0 ? drawRingers(legacy)[0] : FIRST_RINGER
 
-/** Looks into the castles of so many heirs, each of whom falls somewhere. */
-export const lookAtFamily = (seed: number, heirs: number) => {
+/** Looks into the castles of so many ringers, each of whom falls somewhere. */
+export const lookAtFamily = (seed: number, ringers: number) => {
   const legacy = createLegacy(seed)
-  return Array.from({ length: heirs }, () => {
-    const heir = heirOf(legacy)
+  return Array.from({ length: ringers }, () => {
+    const ringer = ringerOf(legacy)
     const gone = legacy.family.length
     const run = startRun({
       random: draw(legacy, 2 ** 32),
-      heir,
-      stats: statsOf(heir, {}),
+      ringer,
+      stats: statsOf(ringer, {}),
       color: 0,
       gone,
       left: leftOf(legacy),
@@ -65,17 +65,17 @@ export const lookAtFamily = (seed: number, heirs: number) => {
   })
 }
 
-/** Heir after heir, whether they win or not, with all that a family has. */
-export const playFamily = (seed: number, level: LevelName, heirs: number) => {
+/** Ringer after ringer, whether they win or not, with all that a family has. */
+export const playFamily = (seed: number, level: LevelName, ringers: number) => {
   const legacy = createLegacy(seed)
-  return Array.from({ length: heirs }, () => {
-    const heir = heirOf(legacy)
+  return Array.from({ length: ringers }, () => {
+    const ringer = ringerOf(legacy)
     visitWardrobe(legacy)
     shop(legacy)
     const gone = legacy.family.length
     const { run, result, first } = playRun({
       random: draw(legacy, 2 ** 32),
-      heir,
+      ringer,
       levels: { ...legacy.levels },
       level,
       worn: outfitOf(legacy.gear),

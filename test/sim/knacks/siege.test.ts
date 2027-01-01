@@ -44,8 +44,8 @@ const siegeIn = (run: Run): Siege => {
 
 /** The hero stands where the first foe on a floor did, and all gates are shut. */
 const besieged = (hero: HeroName, seed: number, part = 0): Run => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const run = newRun({ heir, stats: heroes[hero].stats, seed, part })
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+  const run = newRun({ ringer, stats: heroes[hero].stats, seed, part })
   const at = run.rooms.findIndex(({ siege }) => siege?.gates.length)
   enterRoom(run, at, run.castle.rooms[at].exits[0].door)
   const home = siegeIn(run).homes.find(

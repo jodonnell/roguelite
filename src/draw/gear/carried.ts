@@ -68,7 +68,7 @@ export const createCarriedView = () => {
   const glints = new Graphics()
   const sways = createSpring(0, { stiffness: 0.12, damping: 0.84 })
   let shown: readonly Print[] = []
-  let seen: Run["heir"] | null = null
+  let seen: Run["ringer"] | null = null
   let rolls: Roll[] = []
   let age = COMES
   /** For how long it has been lost, and where that was. */
@@ -76,10 +76,10 @@ export const createCarriedView = () => {
   let from: PointData = { x: 0, y: 0 }
 
   const show = (run: Run) => {
-    const { heir, gear } = run
-    if (shown === gear.prints && seen === heir) return
+    const { ringer, gear } = run
+    if (shown === gear.prints && seen === ringer) return
     for (const one of rolls) one.view.destroy({ children: true })
-    const isMore = seen === heir && gear.prints.length > shown.length
+    const isMore = seen === ringer && gear.prints.length > shown.length
     if (isMore) age = 0
     rolls = gear.prints.slice(-MOST).map(({ tier }) => {
       const halo = createHalo(ROLLS[tier], 30)
@@ -91,7 +91,7 @@ export const createCarriedView = () => {
     })
     if (rolls.length > 0) behind.addChild(...rolls.map((one) => one.view))
     shown = gear.prints
-    seen = heir
+    seen = ringer
     lost = 0
   }
 

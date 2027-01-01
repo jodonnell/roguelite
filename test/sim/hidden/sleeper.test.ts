@@ -18,7 +18,7 @@ describe("the sleeper's things", () => {
     standAt(run, x, y)
     expect(told(play(run, {}, 3), "gift", "found")).toBe(true)
     expect(run.hidden.lore?.gifts).toEqual([gift])
-    // The next heir doesn't find it a second time.
+    // The next ringer doesn't find it a second time.
     const again = inside(kind, { lore: run.hidden.lore! }).run
     const place = thing(again, "gift")
     standAt(again, place.x, place.y)

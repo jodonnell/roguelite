@@ -55,10 +55,10 @@ export const hunter: Pick<Shows, "hunter"> = {
         burst(at, { count: 9, colors: GOLD, speed: 4, size: 12 })
         return
       case "takes": {
-        // All that the heir had on it goes over to it, one coin after the other.
+        // All that the ringer had on it goes over to it, one coin after the other.
         const foe = run.hunter?.foe
         if (!foe) return
-        // Both may still move, and a blow may have thrown the heir out by a door.
+        // Both may still move, and a blow may have thrown the ringer out by a door.
         const { at: room } = run
         const its = () => ({ x: foe.x, y: foe.y - foe.height * 0.4 })
         const coins = gold > 0 ? Math.min(30, 8 + Math.round(gold / 25)) : 1

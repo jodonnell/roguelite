@@ -512,7 +512,7 @@ export const touchFoes = (run: Run) => {
     const { health } = run.hero
     hurtHero(run, foe.isTied ? touch * TAMED : touch, foe.x, { foe })
     // A hit that a moth took for the hero costs it no gold. Nor does its last:
-    // that gold is for its heirs.
+    // that gold is for its ringers.
     const isHurt = run.hero.health < health && !run.ending
     if (steals && isHurt) fine(run, foe, steals)
   }

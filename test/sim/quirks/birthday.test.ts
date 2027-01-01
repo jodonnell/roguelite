@@ -85,7 +85,7 @@ describe("somebody's birthday", () => {
     expect(run.odd.presents).toEqual([])
   })
 
-  it("hurts its heir as well, who stays beside it", () => {
+  it("hurts its ringer as well, who stays beside it", () => {
     const { run } = party()
     const { health } = run.hero
     const one = present(run, "bang", 40)

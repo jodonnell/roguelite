@@ -38,7 +38,7 @@ describe("the finds of the magpie", () => {
     for (const find of OWN) {
       expect(findOf(find).hero).toBe("magpie")
       for (const hero of Object.keys(heroes) as HeroName[]) {
-        Object.assign(run, { heir: { ...run.heir, hero } })
+        Object.assign(run, { ringer: { ...run.ringer, hero } })
         expect(canTurnUp(run, find)).toBe(hero === "magpie")
       }
     }
@@ -138,7 +138,7 @@ describe("the borrowed face", () => {
     "recordHall",
   ] as const)("doesn't fool the boss of the %s for ever", (hall) => {
     const run = atBoss(hall, {
-      heir: { name: "Wren", hero: "magpie", quirk: "storyteller" },
+      ringer: { name: "Wren", hero: "magpie", quirk: "storyteller" },
       stats: heroes.magpie.stats,
     })
     giveFind(run, "borrowedFace")

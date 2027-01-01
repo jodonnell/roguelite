@@ -14,7 +14,7 @@ const PACES = [1, 0.8, 0.6, 0.5]
 
 const withFoe = (pace: number): { run: Run; foe: Foe } => {
   const run = fieldWith([], heroes.miller.stats)
-  Object.assign(run, { heir: { ...run.heir, hero: "miller" } })
+  Object.assign(run, { ringer: { ...run.ringer, hero: "miller" } })
   run.hero.knack = createKnack("miller", run.stats)
   run.help = { ...NO_HELP, pace }
   return { run, foe: putFoe(run, 300, { kind: "biter", isStill: false }) }

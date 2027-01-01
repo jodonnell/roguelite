@@ -34,8 +34,8 @@ export const LARGE: readonly SecretName[] = [
 export const MOST_LARGE = 2
 
 /**
- * What the first heir may come upon. Each of them is understood by looking at it, or
- * happens to whoever plays about. They lie where that heir has learned all it needs.
+ * What the first ringer may come upon. Each of them is understood by looking at it, or
+ * happens to whoever plays about. They lie where that ringer has learned all it needs.
  */
 export const FIRST_ONES: readonly OddmentName[] = [
   "dizzyAunt",

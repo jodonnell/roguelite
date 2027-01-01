@@ -48,6 +48,6 @@ export const createReadiness = () => {
     }
     const isBack = missed >= MISSED_STEPS && !run.ending
     missed = 0
-    return isBack ? run.heir.hero : null
+    return isBack ? run.ringer.hero : null
   }
 }

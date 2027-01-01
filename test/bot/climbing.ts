@@ -29,7 +29,7 @@ export const climbIn = (
   if (!lord) return null
   const tall = inPeace(tallOf(lord))
   const { template } = run.castle.rooms[run.at]
-  const ways = waysThrough(template, run.heir.hero, ledgesOn(tall), true)
+  const ways = waysThrough(template, run.ringer.hero, ledgesOn(tall), true)
   const goals = new Map<number, number>()
   LOCKS.forEach(({ storey, by }, i) => {
     if (storey !== tall.storey || tall.left[i] <= 0) return

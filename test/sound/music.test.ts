@@ -93,14 +93,14 @@ describe("what is played", () => {
 
   it("is the same on the title and on the pages", () => {
     const game = newGame()
-    const { heir } = toRun(game)
+    const { ringer } = toRun(game)
     const title = {
       name: "title",
       choices: [],
       kept: null,
       isAsking: false,
     } as const
-    const page: Screen = { name: "upgrades", heir, chosen: "go", refusals: 0 }
+    const page: Screen = { name: "upgrades", ringer, chosen: "go", refusals: 0 }
     expect(scoreOf(title)).toEqual(scoreOf(page))
   })
 

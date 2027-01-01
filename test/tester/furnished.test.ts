@@ -4,7 +4,7 @@ import { enterRoom } from "@/src/sim/doors"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import { allFurniture } from "@/src/sim/furniture"
 import { CELL, isStoneAt } from "@/src/sim/grid"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type Ringer, statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { arrive } from "@/src/sim/hidden/goIn"
 import { createLore } from "@/src/sim/hidden/lore"
@@ -44,8 +44,8 @@ const furnished = Object.entries(rooms).flatMap(([name, room]) => {
 })
 
 /** A run in a castle that has this room, and which of its rooms that is. */
-const castleWith = (name: RoomName, seed: number, heir: Heir) => {
-  // Those that teach are only in the castle of the first heir.
+const castleWith = (name: RoomName, seed: number, ringer: Ringer) => {
+  // Those that teach are only in the castle of the first ringer.
   const isFirst = rooms[name].kind === "first"
   const part =
     name === UNDER_BED ? BED_PART : parts.findIndex((_, i) => hasRoom(i, name))
@@ -59,8 +59,8 @@ const castleWith = (name: RoomName, seed: number, heir: Heir) => {
   for (let i = 0; i < MOST_CASTLES; i += 1) {
     const run = newRun({
       seed: seed * MOST_CASTLES + i,
-      heir,
-      stats: statsOf(heir, {}),
+      ringer,
+      stats: statsOf(ringer, {}),
       gone: isFirst ? 0 : undefined,
       part,
       lord: rooms[name].kind === "boss" ? name : undefined,
@@ -126,12 +126,12 @@ const isAtPiece = (run: Run) => {
 const playIn = (name: RoomName, seed: number) => {
   const keeper = { random: seedRandom(seed) }
   const names = Object.keys(heroes) as HeroName[]
-  const heir: Heir = {
-    name: `Heir ${seed}`,
+  const ringer: Ringer = {
+    name: `Ringer ${seed}`,
     hero: names[seed % names.length],
     quirk: pick(keeper, Object.keys(quirks) as QuirkName[]),
   }
-  const { run, at } = castleWith(name, seed, heir)
+  const { run, at } = castleWith(name, seed, ringer)
   run.stats.health = run.hero.health = STURDY
   // A room behind a room has no door before its wall gives way.
   const hiding = run.secrets.laid.find(({ way }) => way?.to === at)

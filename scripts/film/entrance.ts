@@ -1,14 +1,14 @@
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { type Ancestor, createLegacy, type Legacy } from "@/src/sim/legacy"
 import { seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Input } from "@/src/sim/input"
-import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { FIRST_RINGER } from "@/src/sim/firstCastle"
 import { gameWith } from "../sheets/hands"
 import type { Scene } from "./stage"
 
-/* A run begins: with an heir after so many others, who have done more or less. */
+/* A run begins: with a ringer after so many others, who have done more or less. */
 
 const KINDS: readonly HeroName[] = [
   "bellguard",
@@ -23,7 +23,7 @@ const KINDS: readonly HeroName[] = [
 ]
 
 const ancestor = (i: number): Ancestor => ({
-  ...FIRST_HEIR,
+  ...FIRST_RINGER,
   hero: KINDS[(i * 5) % KINDS.length],
   gold: 60,
   rooms: 4,
@@ -48,7 +48,7 @@ const comeIn =
     steps = 150,
   }: Family) =>
   (): Scene => {
-    const heir = { ...FIRST_HEIR, hero }
+    const ringer = { ...FIRST_RINGER, hero }
     const legacy = {
       ...createLegacy(3),
       family: Array.from({ length: gone }, (_, i) => ancestor(i)),
@@ -56,8 +56,8 @@ const comeIn =
     }
     const run = startRun({
       random: seedRandom(4),
-      heir,
-      stats: statsOf(heir, {}),
+      ringer,
+      stats: statsOf(ringer, {}),
       color: 0.1,
       gone,
       isNew: gone === 0,

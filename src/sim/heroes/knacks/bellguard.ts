@@ -1,7 +1,7 @@
 import { type Direction, middleOf } from "@/src/sim/body"
 import { isAtTrick } from "@/src/sim/champions/champion"
 import type { Foe } from "@/src/sim/foes/foe"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 import { bounce, type Hero, startMove } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"

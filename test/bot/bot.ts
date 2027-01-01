@@ -461,7 +461,7 @@ export const createBot = (
     attacks = new Map()
     straying.comeIn()
     drumming.stop()
-    ways = waysThrough(run.castle.rooms[at].template, run.heir.hero)
+    ways = waysThrough(run.castle.rooms[at].template, run.ringer.hero)
     knownPlaces = placesOf(run, roomNow().pieces.map(atRest))
     progress = { foes: -1, health: 0, props: 0, step: run.step }
     nearest = { steps: Infinity, step: run.step }
@@ -595,7 +595,7 @@ export const createBot = (
     const count = straying.timesFor(aim)
     if (count > before) {
       const { template } = run.castle.rooms[at]
-      ways = waysThrough(template, run.heir.hero, ledgesNow(run))
+      ways = waysThrough(template, run.ringer.hero, ledgesNow(run))
     }
     const boxes = count % 2 === 0 ? strikable(run) : []
     if (boxes.length > 0) {
@@ -1359,9 +1359,9 @@ export const createBot = (
       ...(stats.ownAttack === "foxglove" && !isCalm ? casts : []),
     ]
     const own =
-      run.heir.hero === "doorward"
+      run.ringer.hero === "doorward"
         ? { ground: wardOnGround, air: wardInAir }
-        : OWN_PLANS[run.heir.hero]
+        : OWN_PLANS[run.ringer.hero]
     // There is nothing to hit on the way to a door.
     const isIdle = isCalm && !goal.boxes && roomNow().props.length === 0
     const all = [...plans, ...more, ...(own?.[isUp ? "air" : "ground"] ?? [])]

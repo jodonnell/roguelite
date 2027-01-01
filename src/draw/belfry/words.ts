@@ -94,7 +94,7 @@ export const roadWords = ({ isFirst, told, others }: Tale) => {
 /** So many candles are enough for it to fall asleep: see `endings.ts`. */
 const ENOUGH = 10
 
-/** And then? It is what the next heir goes for. */
+/** And then? It is what the next ringer goes for. */
 export const awakeWords = (
   { isFirst }: Tale,
   candles: number,

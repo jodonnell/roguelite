@@ -70,7 +70,7 @@ const gap = ([wide, tall]: readonly [number, number]): Glass => {
   ]
 }
 
-/** From one heir, from a few, and from a whole family. */
+/** From one ringer, from a few, and from a whole family. */
 export const BELLIES = {
   little: gap(GAPS.little),
   some: gap(GAPS.some),

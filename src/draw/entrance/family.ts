@@ -22,13 +22,13 @@ const FULL = 20_000
 
 export const atHomeOf = (
   { family, beaten, gold }: Pick<Legacy, "family" | "beaten" | "gold">,
-  { heir }: Pick<Run, "heir">,
+  { ringer }: Pick<Run, "ringer">,
 ): AtHome => ({
   hats: [
     ...family
       .filter(({ hasWon, cameHome }) => !hasWon && !cameHome)
       .map(({ hero }) => hero),
-    heir.hero,
+    ringer.hero,
   ],
   lords: parts.map((_, part) => lordsOf(part).some((hall) => beaten[hall])),
   gold: Math.min(1, Math.log1p(gold / 20) / Math.log1p(FULL / 20)),

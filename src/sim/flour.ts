@@ -20,7 +20,7 @@ import { takeDown } from "./record"
 import { boxesOf, kindOf } from "./stepFoes"
 import { hitProp } from "./hits"
 import { cutShots } from "./stepShots"
-import { ownStats } from "./heirs"
+import { ownStats } from "./ringers"
 import { isWaiting } from "./heroes/styles/miller"
 
 /*

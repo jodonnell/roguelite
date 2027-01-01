@@ -1,6 +1,6 @@
 import { type Deed, gold } from "./deed"
 
-/** What takes more than one heir. */
+/** What takes more than one ringer. */
 export const household = {
   todaysCastle: {
     name: "Today’s Castle",

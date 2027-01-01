@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { castsOf } from "@/src/sim/conjure"
 import { CELL } from "@/src/sim/grid"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type Ringer, statsOf } from "@/src/sim/ringers"
 import { startRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "@/test/sim/play"
@@ -17,7 +17,7 @@ describe("the dog's ear", () => {
   const FLOOR = EMPTY.replace("@", "@..c")
   const reading = (level: number, picture = EMPTY) => {
     const run = holding("springCabbage", picture)
-    Object.assign(run, { stats: statsOf(run.heir, { dogEar: level }) })
+    Object.assign(run, { stats: statsOf(run.ringer, { dogEar: level }) })
     return run
   }
 
@@ -40,12 +40,16 @@ describe("the dog's ear", () => {
 
   const setOut = (level: number, more = {}) => {
     const levels = { dogEar: level }
-    const heir: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
-    const stats = statsOf(heir, levels)
+    const ringer: Ringer = {
+      name: "Wren",
+      hero: "bellguard",
+      quirk: "storyteller",
+    }
+    const stats = statsOf(ringer, levels)
     // Nobody in so young a family finds a spell by chance.
     return startRun({
       random: 3,
-      heir,
+      ringer,
       levels,
       stats,
       color: 0,

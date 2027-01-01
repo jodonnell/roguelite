@@ -130,7 +130,7 @@ export const createRunListener = () => {
     const windupSeconds = windupSteps / STEPS_PER_SECOND
     const side = sideIn(run, run.hero.x)
     const weapon = weaponOf(run)
-    const own = { hero: run.heir.hero, stage: run.hero.chain }
+    const own = { hero: run.ringer.hero, stage: run.hero.chain }
     return { type: "swing", side, heft, windupSeconds, cuts, weapon, ...own }
   }
 
@@ -145,7 +145,7 @@ export const createRunListener = () => {
 
   const ofEvent = (event: GameEvent, run: Run, before: Seen): Cue => {
     const side = sideIn(run, event.x)
-    const { heir } = run
+    const { ringer } = run
     switch (event.type) {
       case "swing":
         return swingOf(run, windupOf(run))
@@ -167,7 +167,7 @@ export const createRunListener = () => {
           ...((event.isDull || event.isMuffled) && { isDull: true }),
           weapon,
           streak,
-          hero: isOwn ? heir.hero : null,
+          hero: isOwn ? ringer.hero : null,
         }
       }
       case "crack": {
@@ -188,11 +188,11 @@ export const createRunListener = () => {
         return { type: "ring", side, hasWarded }
       }
       case "dash":
-        return { type: "dash", side, hero: heir.hero }
+        return { type: "dash", side, hero: ringer.hero }
       case "clang":
         return { type: "clang", side, foe: guardAt(event, run) }
       case "heroHurt":
-        return { type: "heroHurt", side, hero: heir.hero }
+        return { type: "heroHurt", side, hero: ringer.hero }
       case "coin":
         row = sinceCoin < ROW_STEPS ? row + 1 : 0
         sinceCoin = 0

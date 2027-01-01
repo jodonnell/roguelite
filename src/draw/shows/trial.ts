@@ -39,7 +39,7 @@ export const trialsIn = (run: Run): readonly Trial[] => {
   if (!run.isNew || !isAtBeginning(run, run.at)) return []
   const hooks = HOOKS[run.castle.rooms[run.at].template]
   if (!hooks) return []
-  const { hero } = run.heir
+  const { hero } = run.ringer
   return PARTS.map((part, i) => {
     const scene = shows[hero][part]
     return {

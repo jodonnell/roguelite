@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { FindName } from "@/src/sim/finds"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { WeaponName } from "@/src/sim/weapons"
 import { play } from "../play"
 import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
@@ -13,7 +13,7 @@ import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
 const holding = (weapon: WeaponName, finds: readonly FindName[]) => {
   const run = fieldWith(finds)
   run.weapon = weapon
-  run.stats = statsOf(run.heir, {}, { weapon })
+  run.stats = statsOf(run.ringer, {}, { weapon })
   return run
 }
 

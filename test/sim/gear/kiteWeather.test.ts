@@ -31,10 +31,10 @@ describe("Kite Weather", () => {
 
   it("glides while jump is held, whoever wears it", () => {
     for (const hero of Object.keys(heroes) as (keyof typeof heroes)[]) {
-      const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+      const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
       const fallOf = (count: number) => {
         const worn = someOf("kiteWeather", count)
-        const { floatSpeed, fallSpeed } = statsOf(heir, {}, { worn })
+        const { floatSpeed, fallSpeed } = statsOf(ringer, {}, { worn })
         return floatSpeed ?? fallSpeed
       }
       expect(fallOf(SOME)).toBeLessThanOrEqual(fallOf(1))

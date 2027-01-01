@@ -5,13 +5,13 @@ import { takeFrom } from "@/src/sim/hunter/hoard"
 import { createLegacy, endRun } from "@/src/sim/legacy"
 import { newRun } from "../../sim/play"
 
-/** The first heir of a family falls to this foe, with so much gold on it. */
+/** The first ringer of a family falls to this foe, with so much gold on it. */
 const fall = (gold: number, kind: FoeName = "candleback") => {
   const run = newRun({ gone: 0 })
   const felledBy = { type: "foe", kind, isChampion: false } as const
   Object.assign(run, { ending: "fallen", felledBy, gold })
   if (kind === "vespergilt") {
-    const { hero, name } = run.heir
+    const { hero, name } = run.ringer
     run.hoard = takeFrom(run.hoard, { hero, name, gold })
     run.gold = 0
   }

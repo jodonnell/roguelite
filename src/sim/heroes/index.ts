@@ -9,7 +9,7 @@ import { magpie } from "./magpie"
 import { miller } from "./miller"
 import { warhorse } from "./warhorse"
 
-/** Every hero that an heir can be. */
+/** Every hero that a ringer can be. */
 export const heroes = {
   angler,
   beekeeper,

@@ -32,8 +32,8 @@ const all: (Feller | null)[] = [
   null,
 ]
 
-describe("the line about what felled an heir", () => {
-  it("names the heir by its first name, whatever it was", () => {
+describe("the line about what felled a ringer", () => {
+  it("names the ringer by its first name, whatever it was", () => {
     for (const by of all) {
       const line = lineOf(by, "Hob Inkthumb")
       expect(line).toContain("Hob")

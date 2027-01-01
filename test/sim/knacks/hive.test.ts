@@ -30,7 +30,7 @@ const facing = (away: number, stats: Partial<Stats> = {}) => {
 ####################
 `,
     {
-      heir: { name: "Wren", hero: "beekeeper", quirk: "storyteller" },
+      ringer: { name: "Wren", hero: "beekeeper", quirk: "storyteller" },
       stats: { ...heroes.beekeeper.stats, ...stats },
     },
   )

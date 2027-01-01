@@ -35,7 +35,7 @@ const HUES = [
   ["#c08a3a", "#cc9a4a", "#b07c30"],
 ]
 
-/** The family's window, which has a pane for each heir. */
+/** The family's window, which has a pane for each ringer. */
 export const family: Plate = {
   sun: { x: 500, y: -700 },
   draw(on) {

@@ -32,8 +32,8 @@ const PLAIN_DAMAGE = 10
  * their upgrades. However weak a family begins, it isn't less: what is found is to
  * be felt at once.
  */
-export const mightOf = ({ heir, stats, weapon }: Run): number => {
-  const hero = heroes[heir.hero]
+export const mightOf = ({ ringer, stats, weapon }: Run): number => {
+  const hero = heroes[ringer.hero]
   const { damage } = weapon ? wield(hero, weapons[weapon]) : hero.stats
   return PLAIN_DAMAGE * Math.max(1, stats.damage / damage)
 }

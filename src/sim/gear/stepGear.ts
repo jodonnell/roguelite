@@ -3,7 +3,7 @@ import { countOf, setNames, SOME, WHOLE } from "./index"
 import { stepGround } from "./ground"
 import { hearPowers } from "./powers"
 
-/** What the heir has on makes itself known as it sets out. */
+/** What the ringer has on makes itself known as it sets out. */
 const wake = (run: Run) => {
   const { hero, gear } = run
   for (const set of setNames) {
@@ -20,7 +20,7 @@ const wake = (run: Run) => {
   }
 }
 
-/** So long after an heir has come in, its sets wake. */
+/** So long after a ringer has come in, its sets wake. */
 const WAKES_AT = 40
 
 /** Lets the sets answer what has happened in this step, and blueprints come down. */

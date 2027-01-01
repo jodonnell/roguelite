@@ -58,7 +58,7 @@ const FITTED_SECONDS = 3
 const OPEN = [["empty"]] as const
 const STARS = ["#ffffff", "#ffe27a", "#ffc23e"]
 
-/** How large the mark on the pane of a fallen heir is. */
+/** How large the mark on the pane of a fallen ringer is. */
 const BADGE = 29
 /** The picture of what felled the last one, and the line beside it. */
 const FELLER = 92
@@ -132,7 +132,7 @@ const createPane = (
   return { view, fit: portrait.fit }
 }
 
-/** What felled an heir: its picture, and a line beside it. */
+/** What felled a ringer: its picture, and a line beside it. */
 const createEnd = (by: Feller | null, says: string, isNamed: boolean) => {
   const line = say(says, 0, 0, {
     // What a lord did is what the next one has to know.
@@ -234,14 +234,14 @@ const meansIt = (lord: string) =>
 
 /** How it went, on the glass below the hero. */
 const createTale = (run: Run, legacy: Legacy) => {
-  const { heir, ending, felledBy, part, seenBefore } = run
+  const { ringer, ending, felledBy, part, seenBefore } = run
   const hasWon = ending === "won"
   const isSafe = ending === "home"
   const says = hasWon
-    ? wonLine(heir.name)
+    ? wonLine(ringer.name)
     : isSafe
-      ? homeLine(heir.name)
-      : (deedLine(felledBy) ?? lineOf(felledBy, heir.name))
+      ? homeLine(ringer.name)
+      : (deedLine(felledBy) ?? lineOf(felledBy, ringer.name))
   const feat = featOf(run, legacy.family)
   const bare = { isBare: true }
   const seen = seenBefore + roomsSeen(run)
@@ -261,7 +261,7 @@ const createTale = (run: Run, legacy: Legacy) => {
     told ??
     feat ??
     (seen === 1 ? "One room seen" : `${seen} rooms seen`)
-  const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
+  const of = `${heroes[ringer.hero].name}, ${oddnessOf(ringer).name}`
   const isFallen = ending === "fallen"
   const plainly = isFallen ? whatDidIt(run) : null
   const gold = isFallen
@@ -275,7 +275,7 @@ const createTale = (run: Run, legacy: Legacy) => {
         ? []
         : [
             fitTo(
-              say(heir.name, 0, 0, { ...bare, size: 48, color: GOLD }),
+              say(ringer.name, 0, 0, { ...bare, size: 48, color: GOLD }),
               450,
             ),
           ]),
@@ -392,16 +392,20 @@ export const createSummaryPage = (hands: Hands): Page => {
       shards.clear()
       pop.set(0)
       const hasWon = run.ending === "won"
-      const { heir } = run
+      const { ringer } = run
       const named = hasWon
         ? "The castle is quiet at last"
         : run.ending === "home"
-          ? `${heir.name} is home again`
-          : `Here ends the tale of ${heir.name}`
+          ? `${ringer.name} is home again`
+          : `Here ends the tale of ${ringer.name}`
       title.text = fellowsTitle(run) ?? named
       for (const child of stand.removeChildren())
         child.destroy({ children: true })
-      last = createPortrait(heir.hero, { width: 440, height: 340, scale: 1.75 })
+      last = createPortrait(ringer.hero, {
+        width: 440,
+        height: 340,
+        scale: 1.75,
+      })
       tale = createTale(run, legacy)
       prints = createBroughtPrints(run.gear.prints, isHome(run))
       stand.addChild(prints.view, last.view, tale.view)

@@ -1,6 +1,6 @@
 import { type Box, boxOf, type Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
 import { usualDamage } from "@/src/sim/stats"
@@ -137,8 +137,8 @@ const measure = (fun: Cracks) => {
 }
 
 const add = (run: Run, fun: Cracks, x: number, y: number, foe?: Foe) => {
-  const { hero, heir } = run
-  const { draw, apart } = shapes[heir.hero]
+  const { hero, ringer } = run
+  const { draw, apart } = shapes[ringer.hero]
   const way: Direction = x === hero.x ? hero.facing : x < hero.x ? -1 : 1
   fun.made += 1
   const lines = draw({
@@ -151,11 +151,11 @@ const add = (run: Run, fun: Cracks, x: number, y: number, foe?: Foe) => {
     seed: fun.made,
   })
   // A door is hung on its sill.
-  const ends = lines[heir.hero === "doorward" ? 1 : 0].at(-1) ?? [x, y]
+  const ends = lines[ringer.hero === "doorward" ? 1 : 0].at(-1) ?? [x, y]
   fun.last = { x: ends[0], y: ends[1] }
   // Of a comb, each cell has its own middle.
   const middle =
-    heir.hero === "beekeeper"
+    ringer.hero === "beekeeper"
       ? { x: lines[0][0][0] - 62, y: lines[0][0][1] }
       : { x, y }
   fun.cracks.push({
@@ -178,13 +178,13 @@ const add = (run: Run, fun: Cracks, x: number, y: number, foe?: Foe) => {
 /** What a break of so many takes from each who is in it. */
 export const harmOfBreak = (run: Run, size: number): number =>
   usualDamage(ownStats(run)) *
-  strengthOf(run.heir.hero) *
+  strengthOf(run.ringer.hero) *
   (ALONE + EACH_MORE * size)
 
 const strengthOf = (hero: HeroName) => shapes[hero].harm
 
 const breakIt = (run: Run, fun: Cracks, crack: Crack) => {
-  const { push, lift = 0, daze = 0 } = shapes[run.heir.hero]
+  const { push, lift = 0, daze = 0 } = shapes[run.ringer.hero]
   tell(run, "breaks", crack, crack.size / MOST_CRACKS)
   for (const foe of run.rooms[run.at].foes) {
     const isIn = boxesOf(foe).some((box) =>

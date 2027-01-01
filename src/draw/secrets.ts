@@ -106,14 +106,14 @@ const createFamily = () => {
   let relatives: Container[] = []
   let rose: ReturnType<typeof createRose> | null = null
 
-  const come = ({ hero, heir }: Run) => {
+  const come = ({ hero, ringer }: Run) => {
     from = { x: hero.x, y: hero.y }
     for (const old of [...view.removeChildren(), ...back.removeChildren()]) {
       old.destroy({ children: true })
     }
-    // None of them looks like the heir, or one would take it for oneself.
+    // None of them looks like the ringer, or one would take it for oneself.
     const names = (Object.keys(heroes) as HeroName[]).filter(
-      (name) => name !== heir.hero,
+      (name) => name !== ringer.hero,
     )
     rose = createRose()
     rose.view.position.set(hero.x, hero.y - WINDOW_HIGH)

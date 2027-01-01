@@ -21,7 +21,7 @@ type Place = Readonly<{ x: number; y: number }>
 /** Its compartments, the first of which has its left top here. */
 export const CABINET = { x: 176, y: 178, width: 141, height: 132 }
 
-/** Under them is the rack with the weapons of the heir: its own, and the two to be made. */
+/** Under them is the rack with the weapons of the ringer: its own, and the two to be made. */
 export const RACK = {
   x: 176,
   y: 850,

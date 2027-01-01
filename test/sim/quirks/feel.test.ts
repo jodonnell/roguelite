@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import type { Input } from "@/src/sim/input"
@@ -23,8 +23,8 @@ describe("no quirk", () => {
 
   it("gets in the way of the first steps, a jump and a blow", () => {
     const pathOf = (quirk: QuirkName) => {
-      const heir = { name: "Wren", hero: "bellguard", quirk } as const
-      const run = runIn(HALL, { heir, stats: statsOf(heir, {}) })
+      const ringer = { name: "Wren", hero: "bellguard", quirk } as const
+      const run = runIn(HALL, { ringer, stats: statsOf(ringer, {}) })
       run.rooms[run.at].foes = []
       const path: number[] = []
       const go = (input: Partial<Input>, steps: number) => {

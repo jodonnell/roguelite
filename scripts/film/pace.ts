@@ -7,7 +7,7 @@ import type { Scene } from "./stage"
 
 const HEROES: readonly HeroName[] = ["bellguard", "foxglove", "miller"]
 
-/** A family whose last heirs have brought home so much each. */
+/** A family whose last ringers have brought home so much each. */
 const familyWith = (
   gold: number,
   levels: Levels,
@@ -15,7 +15,7 @@ const familyWith = (
 ): Legacy => {
   const legacy = createLegacy(1)
   legacy.family = brought.map((one, i) => ({
-    ...newRun().heir,
+    ...newRun().ringer,
     hero: HEROES[i % HEROES.length],
     gold: one,
     rooms: 5,
@@ -54,8 +54,8 @@ const atHen =
   ({ levels, brought }: Family, gold: number, chosen: UpgradeName) =>
   (): Scene => {
     const legacy = familyWith(gold, { ...levels }, brought)
-    const { heir } = newRun()
-    const screen = { name: "upgrades", heir, chosen, refusals: 0 } as const
+    const { ringer } = newRun()
+    const screen = { name: "upgrades", ringer, chosen, refusals: 0 } as const
     return { game: gameWith(screen, legacy), steps: 190, step() {} }
   }
 
@@ -64,7 +64,7 @@ const felled = (): Scene => {
   const run = newRun()
   const gold = 480
   const taken = gold - Math.floor(gold * run.stats.homeShare)
-  const { hero, name } = run.heir
+  const { hero, name } = run.ringer
   Object.assign(run, {
     ending: "fallen",
     felledBy: { type: "foe", kind: "vespergilt", isChampion: false },

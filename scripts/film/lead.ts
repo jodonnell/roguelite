@@ -17,7 +17,7 @@ const ofLead = (part: number) => (): Scene => {
       part,
       last: BED_PART,
       lore: { ...createLore(), worn, hasWon: true },
-      heir: { name: "Wren", hero: "bellguard", quirk: "goodNapper" },
+      ringer: { name: "Wren", hero: "bellguard", quirk: "goodNapper" },
     })
     const { rooms: built, hero } = run
     const isIt = ({ kind }: { kind: string }) => /^lead|^leftB/.test(kind)

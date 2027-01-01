@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Comfort } from "@/src/session/comfort"
 import { CELL } from "@/src/sim/grid"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type Ringer, statsOf } from "@/src/sim/ringers"
 import { createHero } from "@/src/sim/hero"
 import { createKnack } from "@/src/sim/knack"
 import { createRoom } from "@/src/sim/room"
@@ -85,20 +85,25 @@ const keepStill = (run: Run) => {
 }
 
 const beginOf = (name: UpgradeName, level: number, demo: Demo): Run => {
-  const heir: Heir = {
+  const ringer: Ringer = {
     name: "Wren",
     hero: heroOf(name) ?? demo.hero ?? "bellguard",
     quirk: "storyteller",
   }
   const levels = { [name]: level }
-  const stats = statsOf(heir, levels)
-  const run = startRun({ random: 1, heir, levels, stats, color: 1, gone: 0 })
+  const stats = statsOf(ringer, levels)
+  const run = startRun({ random: 1, ringer, levels, stats, color: 1, gone: 0 })
   const plan = readPicture(pictureOf(demo))
   const room = createRoom(plan, [], 1, {})
   run.rooms[run.at] = room
   const start = plan.marks.find(({ mark }) => mark === "@")
   if (!start) throw new Error(`Nobody shows ${name}`)
-  run.hero = createHero(start.x, start.y, stats, createKnack(heir.hero, stats))
+  run.hero = createHero(
+    start.x,
+    start.y,
+    stats,
+    createKnack(ringer.hero, stats),
+  )
   run.hero.isGrounded = true
   run.hero.facing = 1
   for (const foe of room.foes) {

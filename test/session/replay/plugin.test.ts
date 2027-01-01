@@ -10,7 +10,7 @@ import { playWritten } from "./written"
 const { replay } = playWritten(
   {
     random: 1,
-    heir: { name: "Wren", hero: "bellguard", quirk: "storyteller" },
+    ringer: { name: "Wren", hero: "bellguard", quirk: "storyteller" },
     stats: bellguard.stats,
     color: 0,
   },

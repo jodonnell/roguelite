@@ -6,9 +6,9 @@ import { type FindName, findOf } from "./index"
  * Some finds change what only one hero can do. Nobody else is offered them.
  */
 
-export const isOpenTo = ({ heir }: Run, name: FindName): boolean => {
+export const isOpenTo = ({ ringer }: Run, name: FindName): boolean => {
   const { hero } = findOf(name)
-  return !hero || hero === heir.hero
+  return !hero || hero === ringer.hero
 }
 
 /** One in so many hands of cards has none of them, though there are some left. */
@@ -19,7 +19,7 @@ export const pickOwn = (
   run: Run,
   left: readonly FindName[],
 ): FindName | null => {
-  const own = left.filter((name) => findOf(name).hero === run.heir.hero)
+  const own = left.filter((name) => findOf(name).hero === run.ringer.hero)
   if (own.length === 0 || draw(run, WITHOUT) === 0) return null
   return pick(run, own)
 }

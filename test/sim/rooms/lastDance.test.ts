@@ -11,9 +11,9 @@ const HOLE = { from: 29, to: 37, floor: 24 }
 /** Somebody at the right edge of the hole that the boards have left. */
 const atHole = (hero: HeroName) => {
   const { stats } = heroes[hero]
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
   const { picture, furniture } = rooms.danceFloor
-  const run = runIn(picture, { heir, stats, furniture })
+  const run = runIn(picture, { ringer, stats, furniture })
   const room = run.rooms[run.at]
   room.foes = []
   room.pieces = room.pieces.filter(({ kind }) => kind === "boards")

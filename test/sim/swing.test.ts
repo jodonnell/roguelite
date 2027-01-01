@@ -26,7 +26,7 @@ const facing = (
 ${picture}
 ################
 `,
-    { stats, heir: { name: "Wren", hero, quirk: "storyteller" } },
+    { stats, ringer: { name: "Wren", hero, quirk: "storyteller" } },
   )
   run.hero.safeSteps = 10_000
   // They keep still, so that only the sword moves them.

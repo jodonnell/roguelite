@@ -16,7 +16,7 @@ const ALL = lordNames.flatMap((kind) =>
   attacksKnown(kind).map((attack) => ({ kind, attack })),
 )
 
-/** An heir comes in to a lord that has felled Oda like this. */
+/** A ringer comes in to a lord that has felled Oda like this. */
 const meets = (
   kind: LordName,
   attack: string | null,
@@ -163,7 +163,7 @@ it("is nothing to a lord that has felled nobody", () => {
   expect(run.revenge).toBe(null)
 })
 
-describe("the heir that meets it again", () => {
+describe("the ringer that meets it again", () => {
   it("has its revenge once that has gone past, and only once", () => {
     for (const { kind, attack } of ALL) {
       const run = meets(kind, attack)

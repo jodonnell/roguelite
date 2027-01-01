@@ -247,7 +247,7 @@ const fitIn = ({ view, edges }: Picture, size: number): Container => {
   return new Container({ children: [view] })
 }
 
-/** A picture of who or what felled an heir, in a square of this size around 0, 0. */
+/** A picture of who or what felled a ringer, in a square of this size around 0, 0. */
 export const createFeller = (by: Feller, size: number): Container =>
   fitIn(pictureOf(by), size)
 

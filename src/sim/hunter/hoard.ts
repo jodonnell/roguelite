@@ -3,8 +3,8 @@ import type { HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 
 /*
- * What the hunter has in its belly: the gold of all heirs of the family that it has
- * felled, and what it found of the others: see `heaps.ts`. It is kept from one heir to the next, until one of them takes it back.
+ * What the hunter has in its belly: the gold of all ringers of the family that it has
+ * felled, and what it found of the others: see `heaps.ts`. It is kept from one ringer to the next, until one of them takes it back.
  */
 
 /** One that it felled, and how much this one had on it. */
@@ -34,7 +34,7 @@ export const NO_HOARD: Hoard = {
   returned: [],
 }
 
-/** It learns no more from heirs after this many. */
+/** It learns no more from ringers after this many. */
 export const MOST_CUNNING = 6
 
 /** What it can do by now: see `foes/vespergilt.ts`. */
@@ -42,13 +42,13 @@ export const cunningOf = ({ hoard }: Pick<Foe, "hoard">): number =>
   hoard?.cunning ?? 0
 
 /** What it holds once it has felled one more. */
-export const takeFrom = (hoard: Hoard, heir: Keepsake): Hoard => ({
+export const takeFrom = (hoard: Hoard, ringer: Keepsake): Hoard => ({
   ...hoard,
-  gold: hoard.gold + heir.gold,
-  kept: [...hoard.kept, heir],
+  gold: hoard.gold + ringer.gold,
+  kept: [...hoard.kept, ringer],
   cunning: Math.min(MOST_CUNNING, hoard.cunning + 1),
   felled: hoard.felled + 1,
-  taken: hoard.taken + heir.gold,
+  taken: hoard.taken + ringer.gold,
 })
 
 /** What it holds with gold that it has only found. It learns nothing by that. */
@@ -86,10 +86,10 @@ export const takePurse = (run: Run) => {
   const { hunter } = run
   if (!hunter || hunter.hasPurse || !hasFelled(run)) return
   hunter.hasPurse = true
-  const { heir, hero, stats } = run
+  const { ringer, hero, stats } = run
   const home = Math.floor(run.gold * stats.homeShare)
   const gold = run.gold - home
-  const one = { hero: heir.hero, name: heir.name, gold }
+  const one = { hero: ringer.hero, name: ringer.name, gold }
   setHoard(run, takeFrom(run.hoard, one))
   run.gold = home
   const y = hero.y - hero.height / 2
@@ -99,6 +99,6 @@ export const takePurse = (run: Run) => {
 /** All of it comes out again. Tells how much that was. */
 export const openHoard = (run: Run): number => {
   const { gold } = run.hoard
-  setHoard(run, emptiedBy(run.hoard, run.heir.name))
+  setHoard(run, emptiedBy(run.hoard, run.ringer.name))
   return gold
 }

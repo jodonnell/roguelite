@@ -83,7 +83,7 @@ const between = (
   count: number,
 ) => Math.min(most, least + each * count)
 
-/** What is told to a family whose last heir has just won. */
+/** What is told to a family whose last ringer has just won. */
 export const taleOf = (family: readonly Ancestor[]): Tale => {
   const fresh = sinceLastWin(family)
   const winner = family[family.length - 1]

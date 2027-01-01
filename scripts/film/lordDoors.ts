@@ -33,7 +33,7 @@ const atLordDoor = (
     const made = newRun({
       seed: i,
       part: of,
-      heir: { name: "Wren", hero, quirk: "goodNapper" },
+      ringer: { name: "Wren", hero, quirk: "goodNapper" },
       candles: isSmall ? ["lodger"] : [],
       met: isKnown ? [hall] : [],
     })

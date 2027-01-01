@@ -44,7 +44,7 @@ describe("the spikes of a room", () => {
 
   it("fold away when the last one has fallen, and never hurt again", () => {
     const run = hall("c..c")
-    // For a first heir, no Candleback that falls spills its candle.
+    // For a first ringer, no Candleback that falls spills its candle.
     run.gone = 0
     fellOne(run)
     playUntil(run, () => run.freeze === 0)

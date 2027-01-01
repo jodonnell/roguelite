@@ -31,7 +31,7 @@ const runWith = (
   over?: string,
 ) => {
   const run = runIn(HALL(floor, over), {
-    heir: { name: "Wren", hero: "warhorse", quirk: "storyteller" },
+    ringer: { name: "Wren", hero: "warhorse", quirk: "storyteller" },
     stats: heroes.warhorse.stats,
   })
   for (const foe of run.rooms[run.at].foes) {

@@ -62,7 +62,7 @@ describe("the hen", () => {
     })
   })
 
-  it("has a chick for each kind of heir that has gone, or was bought", () => {
+  it("has a chick for each kind of ringer that has gone, or was bought", () => {
     const legacy = createLegacy(1)
     expect(chicksOf(legacy)).toEqual([])
     legacy.family = familyOf(["miller"])

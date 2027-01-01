@@ -2,7 +2,7 @@ import { type Input, NO_INPUT } from "@/src/sim/input"
 import type { HeroName } from "@/src/sim/heroes"
 import type { RoomName } from "@/src/sim/rooms"
 import { enterRoom } from "@/src/sim/doors"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../../test/bot/bot"
@@ -19,13 +19,13 @@ export const against =
     { spent = 3500, seed = 1000, skips = 300, steps = 900 } = {},
   ) =>
   (): Scene => {
-    const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+    const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
     const levels = outfitFor(spent, seed)
-    const stats = statsOf(heir, levels, { worn: {} })
+    const stats = statsOf(ringer, levels, { worn: {} })
     const run = startRun({
       color: 0,
       random: seed,
-      heir,
+      ringer,
       levels,
       stats,
       part,
@@ -67,7 +67,7 @@ const moves =
       skips,
       stage(run: Run) {
         alone(run)
-        run.heir = { ...run.heir, quirk: "storyteller" }
+        run.ringer = { ...run.ringer, quirk: "storyteller" }
         for (const column of foes) {
           const away = column - 4
           const foe = put(run, "candleback", { away, health: 900 })

@@ -24,7 +24,7 @@ const DIGIT = 19
 const HOME_Y = 37
 /** From what is at home to the middle of the first blueprint. */
 const PRINTS_AT = 46
-/** The first few heirs are told what becomes of gold, once each. */
+/** The first few ringers are told what becomes of gold, once each. */
 const TOLD_TO = 3
 const tellsOf = ({ stats }: Run) =>
   `You carry this. If you die, only ${percent(stats.homeShare)} of it gets home.`
@@ -66,8 +66,8 @@ export const createPurseSign = () => {
     draw(run: Run, legacy: Legacy, seconds: number): boolean {
       const now = String(run.gold)
       const isNew = shownIn !== run
-      // The next part of a castle is another run, but the same heir.
-      if (shownIn?.heir !== run.heir) told = null
+      // The next part of a castle is another run, but the same ringer.
+      if (shownIn?.ringer !== run.ringer) told = null
       shownIn = run
       if (run.at !== room && (told ?? 0) >= READ_SECONDS) told = TELLS_SECONDS
       room = run.at

@@ -6,7 +6,7 @@ import {
 } from "@/src/sim/furniture/nobodysLamp"
 import { setState } from "@/src/sim/furniture/piece"
 import { SCREEN_WIDTH } from "@/src/sim/grid"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 import { hurtFoe } from "@/src/sim/hurt"
 import { pick } from "@/src/sim/random"
 import { opened, openingOf } from "@/src/sim/revenge/revenge"

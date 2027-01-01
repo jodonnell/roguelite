@@ -114,7 +114,7 @@ export type Menu = Readonly<{
 
 /** On these pages back leads to the one before. */
 const LEADING_BACK: readonly Screen["name"][] = [
-  "heirs",
+  "ringers",
   "gate",
   "chronicle",
   "daily",

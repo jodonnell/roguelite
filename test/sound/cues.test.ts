@@ -26,7 +26,7 @@ beforeEach(() => {
     storage: { getItem: () => null, setItem: () => {} },
     seed: 5,
   })
-  // The first heir of a family sees less of the pages.
+  // The first ringer of a family sees less of the pages.
   game.legacy.family.push(...createOldFamily().family)
   // Past the title
   game.step({ ...NO_BUTTONS, confirm: true })
@@ -424,7 +424,7 @@ describe("what is heard of a run", () => {
       run.events = [{ ...hit, kind: "swing", x: 0, y: 0 } as GameEvent]
       return listen(game).find(({ type }) => type === "foeHit")
     }
-    expect(heardOf("swing")).toMatchObject({ hero: run.heir.hero })
+    expect(heardOf("swing")).toMatchObject({ hero: run.ringer.hero })
     expect(heardOf("free")).toMatchObject({ hero: null })
   })
 
@@ -454,7 +454,7 @@ describe("what is heard of a run", () => {
 
   it("hears who is hurt, and that the hero fell", () => {
     const run = toRun()
-    run.heir = { ...run.heir, hero: "bellguard" }
+    run.ringer = { ...run.ringer, hero: "bellguard" }
     run.hero.safeSteps = 0
     hurtHero(run, 10_000, 0)
     const cues = listen(game)
@@ -468,7 +468,7 @@ describe("what is heard of a run", () => {
     /** With the millstone-bearer, who runs out of flour. */
     const toMiller = () => {
       const run = toRun()
-      run.heir = { ...run.heir, hero: "miller" }
+      run.ringer = { ...run.ringer, hero: "miller" }
       const knack = miller.create(run.stats)
       run.hero.knack = knack
       hereOf(run).foes = []
@@ -599,11 +599,11 @@ describe("what is heard of the pages", () => {
     expect(typesOf(play(1, { confirm: true }))).toEqual(["tooDear"])
   })
 
-  it("knows which heir is looked at, by its place", () => {
+  it("knows which ringer is looked at, by its place", () => {
     const [cue] = press("right")
     const { screen } = game
-    if (screen.name !== "heirs") throw new Error("There are no heirs")
-    expect(cue).toMatchObject({ type: "chose", heir: screen.chosen })
+    if (screen.name !== "ringers") throw new Error("There are no ringers")
+    expect(cue).toMatchObject({ type: "chose", ringer: screen.chosen })
   })
 
   it("hears that a purchase was the last there is of it", () => {

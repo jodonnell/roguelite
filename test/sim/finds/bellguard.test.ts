@@ -44,7 +44,7 @@ describe("the finds of the bellguard", () => {
   it.each(OWN)("%s is offered to him alone", (name) => {
     const run = bellWith()
     const offeredTo = (hero: HeroName) => {
-      run.heir = { ...run.heir, hero }
+      run.ringer = { ...run.ringer, hero }
       return canTurnUp(run, name)
     }
     const all = Object.keys(heroes) as HeroName[]
@@ -53,7 +53,7 @@ describe("the finds of the bellguard", () => {
 
   it("take nothing from what all are offered", () => {
     const run = bellWith()
-    run.heir = { ...run.heir, hero: "miller" }
+    run.ringer = { ...run.ringer, hero: "miller" }
     const all = findNames.filter((name) => !findOf(name).hero)
     const dealt = findNames.filter((name) => canTurnUp(run, name))
     expect(dealt).toEqual(expect.arrayContaining(all))

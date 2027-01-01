@@ -17,7 +17,7 @@ import { gameOf, type Scene } from "./stage"
 /** How large it is out of its wings. */
 const CLOAK = { width: 154, height: 266 }
 
-const HEIRS: readonly (readonly [HeroName, string, number])[] = [
+const RINGERS: readonly (readonly [HeroName, string, number])[] = [
   ["grandmother", "Odalys", 212],
   ["miller", "Bertram", 95],
   ["magpie", "Wrenna", 304],
@@ -30,7 +30,7 @@ const LATER: readonly (readonly [HeroName, string, number])[] = [
   ["foxglove", "Digna", 95],
   ["doorward", "Anselm", 304],
 ]
-const familyOf = (count: number, from = HEIRS): Keepsake[] =>
+const familyOf = (count: number, from = RINGERS): Keepsake[] =>
   from.slice(-count).map(([hero, name, gold]) => ({ hero, name, gold }))
 
 const sumOf = (kept: readonly Keepsake[]) =>

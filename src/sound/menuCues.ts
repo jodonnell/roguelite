@@ -42,6 +42,6 @@ export const createMenuListener = (
     if (hasBegun) return { type: "waitsForKey", side }
     if (note) return { type: HEARD[note.type], side }
     if (hasSet) return { type: "keySet", side }
-    return { type: "chose", side, heir: null }
+    return { type: "chose", side, ringer: null }
   }
 }

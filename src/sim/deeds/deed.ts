@@ -9,7 +9,7 @@ export type Reward =
   | Readonly<{ type: "gold"; gold: number }>
   /** From now on children of the family are called that, too. */
   | Readonly<{ type: "first" | "last"; name: string }>
-  /** Every heir is a little better, or each who is this hero. */
+  /** Every ringer is a little better, or each who is this hero. */
   | Readonly<{
       type: "boon"
       words: string

@@ -35,7 +35,7 @@ const ledge = (press: Press) =>
       foe.x = foe.wasX = 23 * CELL
       run.hero.x = 20 * CELL
       // It isn't to fall asleep there.
-      run.heir = { ...run.heir, quirk: "storyteller" }
+      run.ringer = { ...run.ringer, quirk: "storyteller" }
     },
     press,
     steps: 330,

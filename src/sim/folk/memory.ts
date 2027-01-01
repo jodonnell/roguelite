@@ -1,4 +1,4 @@
-import type { Heir } from "@/src/sim/heirs"
+import type { Ringer } from "@/src/sim/ringers"
 import type { Run } from "@/src/sim/state"
 import type { Memory } from "./folk"
 import type { FolkName } from "./index"
@@ -24,11 +24,11 @@ export const memoryOf = (run: Run, name: FolkName): Memory => {
   return (known[name] ??= createMemory())
 }
 
-export const firstNameOf = ({ name }: Heir) => name.split(" ")[0]
+export const firstNameOf = ({ name }: Ringer) => name.split(" ")[0]
 
-/** Notes that this heir did what the tale waits for. */
+/** Notes that this ringer did what the tale waits for. */
 export const addDeed = (run: Run, name: FolkName) => {
   const memory = memoryOf(run, name)
   memory.deeds += 1
-  memory.names = [...memory.names, firstNameOf(run.heir)].slice(-MOST_NAMES)
+  memory.names = [...memory.names, firstNameOf(run.ringer)].slice(-MOST_NAMES)
 }

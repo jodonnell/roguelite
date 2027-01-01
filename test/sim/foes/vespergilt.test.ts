@@ -292,11 +292,11 @@ describe("the vespergilt itself", () => {
     expect(breathes(340)).toBeGreaterThan(beside * 1.4)
   })
 
-  it("fells most young heirs with its third hit, and none with its first", () => {
+  it("fells most young ringers with its third hit, and none with its first", () => {
     const hitsOn = (hero: HeroName) => {
       const { run } = meet(300, hero)
-      const heir = { name: "Wren", hero, quirk: "storyteller" as const }
-      run.stats = statsOf(heir, {})
+      const ringer = { name: "Wren", hero, quirk: "storyteller" as const }
+      run.stats = statsOf(ringer, {})
       run.hero.health = run.stats.health
       const events = playUntil(run, ({ ending }) => !!ending, {}, 6000)
       return events.filter(({ type }) => type === "heroHurt").length

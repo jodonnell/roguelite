@@ -11,7 +11,7 @@ import { smooth } from "@/src/draw/between"
 
 const WRAP = PASSAGE_WORDS.w - 60
 
-/** The heir is on the stairs from the one storey to the next for so many seconds. */
+/** The ringer is on the stairs from the one storey to the next for so many seconds. */
 const CLIMBS = 1.5
 /** Before that, one sees where it was. */
 const STARTS = 0.35
@@ -56,7 +56,7 @@ export const createPassagePage = (): Page => {
         child.destroy({ children: true })
       }
       portrait = createPortrait(
-        run.heir.hero,
+        run.ringer.hero,
         { width: 150, height: storeyOf(0).high * 0.62, scale: 1 },
         run.gear.worn,
       )

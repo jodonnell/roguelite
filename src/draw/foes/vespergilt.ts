@@ -421,7 +421,7 @@ const sail = (way: 1 | -1): Glass => {
   ]
 }
 
-/** What it has on of the heir that it felled last, or of the one so many before. */
+/** What it has on of the ringer that it felled last, or of the one so many before. */
 const keptFrom = (before: number) => ({
   looks: KEEPSAKES,
   wears: ({ hoard }: Foe) => hoard?.kept.at(-1 - before)?.hero,

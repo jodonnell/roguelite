@@ -10,7 +10,7 @@ import { giveFind } from "@/src/sim/finds/bag"
 import { mostLit } from "@/src/sim/gate"
 import { CELL } from "@/src/sim/grid"
 import { harmOf } from "@/src/sim/help"
-import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
+import { drawRingers, type Ringer, statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import {
@@ -42,7 +42,7 @@ import { withIdea } from "../sim/play"
 import { partOfLord } from "@/src/sim/parts"
 import { onward } from "@/src/sim/descent"
 import { startRun, stepRun } from "@/src/sim/run"
-import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { FIRST_RINGER } from "@/src/sim/firstCastle"
 import type { Left } from "@/src/sim/leftBehind"
 import { type SpellName, spells } from "@/src/sim/spells"
 import type { ShotLook } from "@/src/sim/shots"
@@ -294,7 +294,7 @@ const culpritOf = (
 
 export type Setting = Readonly<{
   random: number
-  heir: Heir
+  ringer: Ringer
   levels: Levels
   level: LevelName
   candles?: readonly CandleName[]
@@ -303,7 +303,7 @@ export type Setting = Readonly<{
   prints?: KnownPrints
   /** And its weapon, if not its own. */
   weapon?: WeaponName
-  /** How many heirs went before, and what the last has left. Without it, all is open. */
+  /** How many ringers went before, and what the last has left. Without it, all is open. */
   gone?: number
   left?: Left
   /** The family has never sent this hero before. */
@@ -334,7 +334,7 @@ export type Setting = Readonly<{
   finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
   hasLures?: boolean
-  /** Who felled the last heir, and what it has of that one. */
+  /** Who felled the last ringer, and what it has of that one. */
   luck?: Luck
   /** What the hunter has of the gold of the family. */
   hoard?: Hoard
@@ -366,7 +366,7 @@ export const levelOf = ({
 
 export const startWith = ({
   random,
-  heir,
+  ringer,
   levels,
   boss,
   part = 0,
@@ -387,9 +387,9 @@ export const startWith = ({
   const only = boss ? partOfLord(boss) : -1
   return startRun({
     random,
-    heir,
+    ringer,
     levels,
-    stats: statsOf(heir, levels, { worn, weapon }),
+    stats: statsOf(ringer, levels, { worn, weapon }),
     weapon,
     color,
     candles,
@@ -425,13 +425,13 @@ const ring = (run: Run) => {
 const partOfHealth = ({ hero, stats }: Run) => hero.health / stats.health
 
 export const playRun = (setting: Setting) => {
-  const { random, heir, levels } = setting
+  const { random, ringer, levels } = setting
   const { lacks, greed = "sensible", deepest = 0 } = setting
   let run = startWith(setting)
   const first = setting.look?.(run)
   for (const find of setting.finds ?? []) giveFind(run, find)
   const keeper = { random: seedRandom(random + 7) }
-  beginRun(setting.memory, heir.hero)
+  beginRun(setting.memory, ringer.hero)
   const visits: Visit[] = []
   const hurts: Hurt[] = []
   const met: Record<string, number> = {}
@@ -611,8 +611,8 @@ export const playRun = (setting: Setting) => {
 
   const last = legs[legs.length - 1]
   const result: Result = {
-    hero: heir.hero,
-    quirk: heir.quirk,
+    hero: ringer.hero,
+    quirk: ringer.quirk,
     ending: run.ending ?? "lost",
     steps: run.step,
     gold: run.gold,
@@ -911,7 +911,7 @@ const ANCESTOR: Ancestor = {
 /** The upgrades that somebody has whose family has spent this much gold. */
 export const outfitFor = (gold: number, seed: number): Levels => {
   const legacy = createLegacy(seed)
-  // Nobody buys anything before the first heir has fallen.
+  // Nobody buys anything before the first ringer has fallen.
   // One of each kind is among them, so that every branch is there.
   legacy.family = Array.from({ length: GONE_FOR_ALL }, (_, i) => ({
     ...ANCESTOR,
@@ -932,22 +932,22 @@ const lackOf = (legacy: Legacy) => {
 }
 
 /**
- * Heir after heir, with as many candles as the family may light, until it has won
- * with all ten. Tells how many burnt for each heir, and how that went.
+ * Ringer after ringer, with as many candles as the family may light, until it has won
+ * with all ten. Tells how many burnt for each ringer, and how that went.
  */
 export const playCandles = (seed: number, level: LevelName, most: number) => {
   const legacy = createLegacy(seed)
   const memory = createMemory()
-  const heirs: { lit: number; upgrades: number; result: Result }[] = []
-  while (heirs.length < most && legacy.brightest < candleNames.length) {
-    const [heir] = drawHeirs(legacy, undefined, legacy.deeds)
+  const ringers: { lit: number; upgrades: number; result: Result }[] = []
+  while (ringers.length < most && legacy.brightest < candleNames.length) {
+    const [ringer] = drawRingers(legacy, undefined, legacy.deeds)
     visitWardrobe(legacy)
     shop(legacy)
     const candles = candleNames.slice(0, mostLit(legacy))
     const random = draw(legacy, 2 ** 32)
     const { run, result } = playRun({
       random,
-      heir,
+      ringer,
       levels: legacy.levels,
       level,
       candles,
@@ -959,23 +959,23 @@ export const playCandles = (seed: number, level: LevelName, most: number) => {
     })
     endRun(legacy, run)
     chronicle(legacy, run.deeds.done)
-    heirs.push({ lit: candles.length, upgrades: result.upgrades, result })
+    ringers.push({ lit: candles.length, upgrades: result.upgrades, result })
   }
-  return heirs
+  return ringers
 }
 
 /** Whoever is the first of its kind begins in the Fitting Room, as in the game. */
-const isNewTo = ({ family }: Legacy, { hero }: Heir) =>
+const isNewTo = ({ family }: Legacy, { hero }: Ringer) =>
   family.length > 0 && family.every((one) => one.hero !== hero)
 
 /**
- * Heir after heir, for as long as there is something to buy, or until this many are
+ * Ringer after ringer, for as long as there is something to buy, or until this many are
  * gone. Tells what each brought home, how long that took, and what could be bought.
  */
 export const playHen = (seed: number, level: LevelName, most: number) => {
   const legacy = createLegacy(seed)
   const memory = createMemory()
-  const heirs: {
+  const ringers: {
     gold: number
     steps: number
     hasWon: boolean
@@ -986,10 +986,10 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
     next: number
   }[] = []
   const levelsOf = () => sum(Object.values(legacy.levels))
-  while (heirs.length < most) {
+  while (ringers.length < most) {
     const gone = legacy.family.length
-    const heir =
-      gone > 0 ? drawHeirs(legacy, undefined, legacy.deeds)[0] : FIRST_HEIR
+    const ringer =
+      gone > 0 ? drawRingers(legacy, undefined, legacy.deeds)[0] : FIRST_RINGER
     visitWardrobe(legacy)
     const had = levelsOf()
     shop(legacy)
@@ -997,14 +997,14 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
     const candles = candleNames.slice(0, mostLit(legacy))
     const { run, result } = playRun({
       random: draw(legacy, 2 ** 32),
-      heir,
+      ringer,
       levels: legacy.levels,
       level,
       candles,
       worn: outfitOf(legacy.gear),
       prints: knownPrints(legacy.gear),
       gone,
-      isNew: isNewTo(legacy, heir),
+      isNew: isNewTo(legacy, ringer),
       left: leftOf(legacy),
       hoard: legacy.hoard,
       remembered: legacy.remembered,
@@ -1016,7 +1016,7 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
     endRun(legacy, run)
     chronicle(legacy, run.deeds.done)
     const costs = namesOf(upgrades).map((name) => costOf(legacy, name))
-    heirs.push({
+    ringers.push({
       gold: legacy.family[legacy.family.length - 1].gold,
       steps: result.steps,
       hasWon: run.ending === "won",
@@ -1026,10 +1026,10 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
       next: Math.min(...costs.map((cost) => cost ?? Infinity)),
     })
   }
-  return heirs
+  return ringers
 }
 
-/** Heir after heir, until the last boss is beaten or this many have fallen. */
+/** Ringer after ringer, until the last boss is beaten or this many have fallen. */
 export const playLegacy = (
   seed: number,
   level: LevelName,
@@ -1049,7 +1049,7 @@ export const playLegacy = (
   let earned = 0
   while (results.length < most && legacy.wins === 0) {
     const gone = legacy.family.length
-    const heir = gone > 0 ? drawHeirs(legacy)[0] : FIRST_HEIR
+    const ringer = gone > 0 ? drawRingers(legacy)[0] : FIRST_RINGER
     // The wardrobe comes first, as what is made there helps more than a feather.
     const made = isPlain ? 0 : visitWardrobe(legacy)
     shop(legacy)
@@ -1057,13 +1057,13 @@ export const playLegacy = (
     const random = draw(legacy, 2 ** 32)
     const { run, result } = playRun({
       random,
-      heir,
+      ringer,
       levels: legacy.levels,
       level,
       worn: outfitOf(legacy.gear),
       prints: knownPrints(legacy.gear),
       gone,
-      isNew: isNewTo(legacy, heir),
+      isNew: isNewTo(legacy, ringer),
       left: leftOf(legacy),
       known: gone > 0 ? legacy.folk : undefined,
       hoard: legacy.hoard,
@@ -1086,7 +1086,7 @@ export const playLegacy = (
   return results
 }
 
-/** How one heir fared on its way to the first lord. */
+/** How one ringer fared on its way to the first lord. */
 type OnTheWay = Pick<Result, "ending" | "isAtBoss" | "healthAtBoss" | "steps"> &
   Pick<Result, "roomsSeen" | "roomsCleared" | "killer" | "gold"> & {
     /** How far from the start it fell, and in which room. */
@@ -1122,24 +1122,24 @@ const onTheWay = (result: Result): OnTheWay => {
 }
 
 /**
- * The first heirs of a family, and how each fares on its way to the first lord: as it
+ * The first ringers of a family, and how each fares on its way to the first lord: as it
  * lives, if it never went home before it is there, and if it ran past all that it can.
  */
 export const playWay = (seed: number, level: LevelName, most: number) => {
   const legacy = createLegacy(seed)
   const memory = createMemory()
-  const heirs = []
-  while (heirs.length < most) {
+  const ringers = []
+  while (ringers.length < most) {
     const gone = legacy.family.length
-    const heir = gone > 0 ? drawHeirs(legacy)[0] : FIRST_HEIR
+    const ringer = gone > 0 ? drawRingers(legacy)[0] : FIRST_RINGER
     shop(legacy)
     const setting: Setting = {
       random: draw(legacy, 2 ** 32),
-      heir,
+      ringer,
       levels: { ...legacy.levels },
       level,
       gone,
-      isNew: isNewTo(legacy, heir),
+      isNew: isNewTo(legacy, ringer),
       left: leftOf(legacy),
       luck: luckNow(legacy),
       known: gone > 0 ? legacy.folk : undefined,
@@ -1163,8 +1163,8 @@ export const playWay = (seed: number, level: LevelName, most: number) => {
       ? playRun({ ...setting, lacks: Infinity, until: "hall" }).result
       : result
     endRun(legacy, run)
-    heirs.push({
-      hero: heir.hero,
+    ringers.push({
+      hero: ringer.hero,
       upgrades: result.upgrades,
       gold: result.gold,
       brought: legacy.family.at(-1)?.gold ?? 0,
@@ -1175,7 +1175,7 @@ export const playWay = (seed: number, level: LevelName, most: number) => {
       runs: onTheWay(runs),
     })
   }
-  return heirs
+  return ringers
 }
 
 /**

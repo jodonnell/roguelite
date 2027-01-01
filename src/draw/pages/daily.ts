@@ -70,22 +70,22 @@ export const createDailyPage = (hands: Hands): Page => {
   }
 
   const tell = (now: Extract<Screen, { name: "daily" }>, legacy: Legacy) => {
-    const { heir, candles, part } = dailyOf(now.day)
+    const { ringer, candles, part } = dailyOf(now.day)
     const { x, top, width } = DAILY_PANEL
     const bare = { isBare: true }
     empty(stand)
     empty(words)
-    portrait = createPortrait(heir.hero, {
+    portrait = createPortrait(ringer.hero, {
       width: 460,
       height: 330,
       scale: 1.75,
     })
     stand.addChild(
       portrait.view,
-      fitTo(say(heir.name, 0, 62, { ...bare, size: 46, color: GOLD }), 480),
-      say(heroes[heir.hero].name, 0, 108, { ...bare, size: 29 }),
-      say(quirks[heir.quirk].name, 0, 168, { ...bare, size: 30, color: SEA }),
-      say(quirks[heir.quirk].blurb, 0, 222, { ...bare, size: 25, wrap: 460 }),
+      fitTo(say(ringer.name, 0, 62, { ...bare, size: 46, color: GOLD }), 480),
+      say(heroes[ringer.hero].name, 0, 108, { ...bare, size: 29 }),
+      say(quirks[ringer.quirk].name, 0, 168, { ...bare, size: 30, color: SEA }),
+      say(quirks[ringer.quirk].blurb, 0, 222, { ...bare, size: 25, wrap: 460 }),
     )
     const { run } = now
     const ending =
@@ -144,7 +144,7 @@ export const createDailyPage = (hands: Hands): Page => {
       })
       week.addChild(label)
       if (!best) return
-      const visitor = createPortrait(dailyOf(day).heir.hero, {
+      const visitor = createPortrait(dailyOf(day).ringer.hero, {
         width: 96,
         height: 96,
         scale: 0.6,

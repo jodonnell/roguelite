@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type Ringer, statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { buy, costOf, createLegacy, endRun, isOpen } from "@/src/sim/legacy"
@@ -19,7 +19,7 @@ import { createOldFamily } from "./family"
 import { newRun, play, playUntil, runIn } from "./play"
 
 const names = Object.keys(upgrades) as UpgradeName[]
-const heir: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
+const ringer: Ringer = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
 
 /** An old family in which nobody was of a kind that an upgrade waits for. */
 const strangers = () =>
@@ -41,7 +41,7 @@ const readyFor = (name: UpgradeName) => {
   const branch = namesIn(branchOf(name))
   const others = branch.slice(0, branch.indexOf(name))
   if (need?.type === "gone") {
-    endRun(legacy, { ...run, heir: { ...heir, hero: need.hero } })
+    endRun(legacy, { ...run, ringer: { ...ringer, hero: need.hero } })
   }
   if (need?.type === "deep") legacy.deepest = need.count
   for (const other of others) legacy.levels[other] = 1
@@ -100,7 +100,7 @@ describe("an upgrade that is closed", () => {
     }
   })
 
-  it("has something of each kind of strength open as soon as the first heir has gone", () => {
+  it("has something of each kind of strength open as soon as the first ringer has gone", () => {
     const legacy = createLegacy(1)
     legacy.family = strangers().slice(0, 1)
     for (const name of ["whetstone", "porridge", "quiltedVest"] as const) {
@@ -113,9 +113,9 @@ describe("the upgrades", () => {
   it("do the same in whatever order they were bought", () => {
     for (const hero of Object.keys(heroes) as HeroName[]) {
       const all = names.map((name) => [name, 1] as const)
-      const there = statsOf({ ...heir, hero }, Object.fromEntries(all))
+      const there = statsOf({ ...ringer, hero }, Object.fromEntries(all))
       const back = Object.fromEntries(all.toReversed())
-      expect(statsOf({ ...heir, hero }, back)).toEqual(there)
+      expect(statsOf({ ...ringer, hero }, back)).toEqual(there)
     }
   })
 
@@ -144,24 +144,24 @@ describe("the upgrades", () => {
       const { shows, levels }: Upgrade = upgrades[name]
       if (!shows) continue
       const said = Array.from({ length: Math.min(levels, 6) + 1 }, (_, level) =>
-        sayNumber(shows, statsOf(heir, { [name]: level })),
+        sayNumber(shows, statsOf(ringer, { [name]: level })),
       )
       expect(new Set(said).size, `${name}: ${said}`).toBe(said.length)
     }
   })
 
   it("pay gold in one place only", () => {
-    const plain = statsOf(heir, {})
+    const plain = statsOf(ringer, {})
     const paying = names.filter(
       (name) =>
-        statsOf(heir, { [name]: 1 }).goldShare !== plain.goldShare ||
-        statsOf(heir, { [name]: 1 }).coinReach !== plain.coinReach,
+        statsOf(ringer, { [name]: 1 }).goldShare !== plain.goldShare ||
+        statsOf(ringer, { [name]: 1 }).coinReach !== plain.coinReach,
     )
     expect(paying).toEqual(["deepPurse"])
   })
 
   it("bring more of a fallen purse home with the same purse, and never more than half", () => {
-    const shareWith = (levels: Levels) => statsOf(heir, levels).homeShare
+    const shareWith = (levels: Levels) => statsOf(ringer, levels).homeShare
     const plain = shareWith({})
     expect(names.filter((name) => shareWith({ [name]: 1 }) !== plain)).toEqual([
       "deepPurse",
@@ -172,9 +172,9 @@ describe("the upgrades", () => {
   })
 
   it("say of the purse what it does", () => {
-    const { goldShare, homeShare } = statsOf(heir, {})
+    const { goldShare, homeShare } = statsOf(ringer, {})
     upgrades.deepPurse.brings?.forEach((line, i) => {
-      const now = statsOf(heir, { deepPurse: i + 1 })
+      const now = statsOf(ringer, { deepPurse: i + 1 })
       const more = Math.round((now.goldShare / goldShare - 1) * 100)
       expect(line).toContain(`${more}% more gold`)
       expect(now.homeShare).toBeGreaterThan(homeShare)
@@ -189,15 +189,15 @@ describe("the upgrades", () => {
     if (!change) return
     for (const hero of Object.keys(heroes) as HeroName[]) {
       if (onlyFor && onlyFor !== hero) {
-        const without = statsOf({ ...heir, hero }, {})
-        expect(statsOf({ ...heir, hero }, { [name]: 1 })).toEqual(without)
+        const without = statsOf({ ...ringer, hero }, {})
+        expect(statsOf({ ...ringer, hero }, { [name]: 1 })).toEqual(without)
         continue
       }
       // The first level of this one puts something down, and the others are stats.
       const from = name === "dogEar" ? 2 : 1
-      let last = statsOf({ ...heir, hero }, {})
+      let last = statsOf({ ...ringer, hero }, {})
       for (let level = from; level <= Math.min(levels, 5); level += 1) {
-        const next = statsOf({ ...heir, hero }, { [name]: level })
+        const next = statsOf({ ...ringer, hero }, { [name]: level })
         expect(next, `${hero} at level ${level}`).not.toEqual(last)
         last = next
       }
@@ -215,7 +215,7 @@ describe("the upgrades", () => {
 ################
 `
   const runWith = (name: UpgradeName, level = upgrades[name].levels) =>
-    runIn(ROOM, { heir, stats: statsOf(heir, { [name]: level }) })
+    runIn(ROOM, { ringer, stats: statsOf(ringer, { [name]: level }) })
 
   it("heal a little for each foe that falls, with the thimble", () => {
     const run = runWith("honeyThimble")

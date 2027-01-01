@@ -46,7 +46,7 @@ const words = (events: Run["events"]) =>
   events.flatMap((one) => (one.type === "furniture" ? [one.what] : []))
 
 describe("things that are only lead", () => {
-  it("are one in each of their parts, for every family but the first heir", () => {
+  it("are one in each of their parts, for every family but the first ringer", () => {
     const parts = [...WORN.map(partOf), BED_PART]
     expect(new Set(parts).size).toBe(4)
     for (const part of parts) {

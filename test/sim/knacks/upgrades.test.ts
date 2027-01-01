@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
-import { type Heir } from "@/src/sim/heirs"
+import { type Ringer } from "@/src/sim/ringers"
 import { statsOf } from "@/test/sim/grown"
 import type { HeroName } from "@/src/sim/heroes"
 import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
@@ -27,11 +27,14 @@ const wearing = (
   level: number,
   floor: string,
 ): Run => {
-  const heir: Heir = { name: "Wren", hero, quirk: "storyteller" }
+  const ringer: Ringer = { name: "Wren", hero, quirk: "storyteller" }
   const wall = "#".repeat(floor.length)
   const air = `#${".".repeat(floor.length - 2)}#`
   const picture = [wall, ...Array<string>(8).fill(air), floor, wall].join("\n")
-  const run = runIn(picture, { heir, stats: statsOf(heir, { [name]: level }) })
+  const run = runIn(picture, {
+    ringer,
+    stats: statsOf(ringer, { [name]: level }),
+  })
   for (const foe of foesOf(run)) {
     foe.mood = "rest"
     foe.moodSteps = -10_000

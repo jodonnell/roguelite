@@ -261,7 +261,7 @@ const HURRY: Partial<Record<Foe["mood"], readonly [number, number]>> = {
 /** Lords are in no more of a hurry than they ever were: they do enough. */
 const HURRY_OF_LORDS: typeof HURRY = { idle: [0, 10], rest: [0, 4] }
 
-/** Whoever has felled an heir is a little better than the others. */
+/** Whoever has felled a ringer is a little better than the others. */
 const LUCKY_BOLDNESS = 0.6
 
 /** Whoever was hit or run into waits for so many steps at once in each. */

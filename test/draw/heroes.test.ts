@@ -60,7 +60,7 @@ const follow = (hero: HeroName, clock = LONG_AGO) => {
   const glass: HeroGlass = heroLooks[hero]
   const moves = { ...MOVES, ...glass.moves }
   const run = runIn(FLOOR, {
-    heir: { name: "Wren", hero, quirk: "storyteller" },
+    ringer: { name: "Wren", hero, quirk: "storyteller" },
     stats: {
       ...heroes[hero].stats,
       // These only swing once they found something to do it with.

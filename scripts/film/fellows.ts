@@ -1,5 +1,5 @@
-import type { Heir } from "@/src/sim/heirs"
-import { statsOf } from "@/src/sim/heirs"
+import type { Ringer } from "@/src/sim/ringers"
+import { statsOf } from "@/src/sim/ringers"
 import { placeFellows } from "@/src/sim/fellows"
 import type { FellowsName } from "@/src/sim/fellows/fellows"
 import { CELL } from "@/src/sim/grid"
@@ -15,36 +15,36 @@ import { alone, inRoom, put, type Scene } from "./stage"
  */
 
 const PAINTS = 200
-const TANSY: Heir = {
+const TANSY: Ringer = {
   name: "Tansy Pepperpot",
   hero: "magpie",
   quirk: "storyteller",
 }
-const ODALYS: Heir = {
+const ODALYS: Ringer = {
   name: "Odalys Pepperpot",
   hero: "grandmother",
   quirk: "storyteller",
 }
-const BARNABY: Heir = {
+const BARNABY: Ringer = {
   name: "Barnaby Underbell",
   hero: "bellguard",
   quirk: "storyteller",
 }
-const JORY: Heir = {
+const JORY: Ringer = {
   name: "Jory Bellweather",
   hero: "foxglove",
   quirk: "storyteller",
 }
 
 const begin = (run: Run, name: FellowsName) => {
-  run.heir = TANSY
+  run.ringer = TANSY
   run.stats = { ...statsOf(TANSY, {}), health: 400 }
   run.hero.health = 400
   const all = [ODALYS, BARNABY, JORY]
   placeFellows(run, {
     name,
     waiting:
-      name === "piggyback" ? all.map((heir) => ({ heir, hopes: 2 })) : [],
+      name === "piggyback" ? all.map((ringer) => ({ ringer, hopes: 2 })) : [],
     ready: name === "relief" ? [ODALYS, BARNABY] : [],
   })
 }
@@ -58,7 +58,7 @@ const fights = (run: Run, at: number, to?: { x: number }) => {
   if (!aim) return {}
   const away = aim.x - hero.x
   // She hits with the tip, and steps back from who comes too near.
-  const reach = run.heir.hero === "grandmother" ? 150 : 95
+  const reach = run.ringer.hero === "grandmother" ? 150 : 95
   const isFar = Math.abs(away) > (to ? 20 : reach)
   if (!to && reach > 100 && Math.abs(away) < 90)
     return { left: away > 0, right: away < 0 }
@@ -155,7 +155,7 @@ const relief = () =>
 
 /** The first steps of a run, as it is played. */
 const first = (name: FellowsName) => (): Scene => {
-  const run = newRun({ seed: 7, gone: 4, heir: TANSY })
+  const run = newRun({ seed: 7, gone: 4, ringer: TANSY })
   begin(run, name)
   return {
     game: gameWith({ name: "run", run, isPaused: false, bought: [] }),

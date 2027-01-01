@@ -111,8 +111,8 @@ export const markColors: Partial<Record<WeaponName, string>> = {
 const LAST_OF_CHAIN = 3
 
 export const markOf = (run: Run, by: BlowKind = "find"): MarkName => {
-  const { heir, weapon, hero } = run
-  const { own, knack } = ofHeroes[heir.hero]
+  const { ringer, weapon, hero } = run
+  const { own, knack } = ofHeroes[ringer.hero]
   if (by === "find") return "chip"
   // Her weapons are for pointing. It is the bees that hit.
   if (by === "knack") {
@@ -122,9 +122,9 @@ export const markOf = (run: Run, by: BlowKind = "find"): MarkName => {
     return isRiding && hero.isGrounded ? "spike" : knack
   }
   if (by === "slam") return "web"
-  if (isKicking(run) || (heir.hero === "warhorse" && by === "plunge"))
+  if (isKicking(run) || (ringer.hero === "warhorse" && by === "plunge"))
     return "hoof"
   if (weapon) return ofWeapons[weapon]
   const isLast = hero.chain === LAST_OF_CHAIN && by === "swing"
-  return heir.hero === "bellguard" && isLast ? "split" : own
+  return ringer.hero === "bellguard" && isLast ? "split" : own
 }

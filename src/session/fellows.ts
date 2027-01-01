@@ -57,8 +57,8 @@ const triedFamily = (name: FellowsName, seed: number): Legacy => ({
   gold: 300,
   levels: { whetstone: 1, quiltedVest: 1 },
   met: ["bellChamber"],
-  family: WENT[name].map(({ home, ...heir }) => ({
-    ...heir,
+  family: WENT[name].map(({ home, ...ringer }) => ({
+    ...ringer,
     gold: home ?? 0,
     rooms: 5,
     hasWon: false,

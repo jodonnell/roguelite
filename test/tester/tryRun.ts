@@ -4,7 +4,7 @@ import { freshSpell } from "@/src/sim/conjure"
 import { candleNames } from "@/src/sim/candles"
 import { onward } from "@/src/sim/descent"
 import { enterRoom } from "@/src/sim/doors"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type Ringer, statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { folk } from "@/src/sim/folk"
 import type { Known } from "@/src/sim/folk/folk"
@@ -33,7 +33,7 @@ type Trial = Readonly<{ seed: number; hands: HandsName; steps: number }>
 
 export type Tried = Readonly<{
   run: Run
-  heir: Heir
+  ringer: Ringer
   levels: Levels
   troubles: readonly Trouble[]
   inputs: readonly Input[]
@@ -57,7 +57,7 @@ const goneBy = (seed: number) => (seed % 6 === 5 ? seed % 13 : undefined)
 const hoardBy = (seed: number): Hoard =>
   (Object.keys(heroes) as HeroName[])
     .slice(0, 1 + (seed % 7))
-    .map((hero, i) => ({ hero, name: `Heir ${i}`, gold: 40 * i }))
+    .map((hero, i) => ({ hero, name: `Ringer ${i}`, gold: 40 * i }))
     .reduce(takeFrom, NO_HOARD)
 
 /** Has the hero begin in a hidden room, as if it had just gone in. */
@@ -93,8 +93,8 @@ const visit = (run: Run) => {
 export const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const keeper = { random: seedRandom(seed) }
   const heroNames = Object.keys(heroes) as HeroName[]
-  const heir: Heir = {
-    name: `Heir ${seed}`,
+  const ringer: Ringer = {
+    name: `Ringer ${seed}`,
     hero: heroNames[seed % heroNames.length],
     quirk: pick(keeper, Object.keys(quirks) as QuirkName[]),
   }
@@ -106,7 +106,7 @@ export const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const sets = [null, ...setNames]
   const set = sets[seed % sets.length]
   const worn = set ? someOf(set, 3 + (seed % 2), seed % TIERS.length) : {}
-  const weapon = weaponBy(seed, heir.hero)
+  const weapon = weaponBy(seed, ringer.hero)
   // Each has a spell from the start as well, and may find others.
   const spell = pick(keeper, Object.keys(spells) as SpellName[])
   // Half of them have another in the pocket.
@@ -132,10 +132,10 @@ export const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const part = Math.floor(seed / 2) % parts.length
   const start = () => {
     known = null
-    const stats = statsOf(heir, levels, { weapon, worn })
+    const stats = statsOf(ringer, levels, { weapon, worn })
     const run = startRun({
       random,
-      heir,
+      ringer,
       levels,
       stats,
       color: 0,
@@ -191,12 +191,12 @@ export const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
     if (next !== run && known) known = next.stats
     return next
   }
-  return { heir, levels, keeper, start, step, goOn }
+  return { ringer, levels, keeper, start, step, goOn }
 }
 
 /** Plays one run, and tells of all that is wrong with it. */
 export const tryRun = ({ seed, hands: name, steps }: Trial): Tried => {
-  const { heir, levels, keeper, start, step, goOn } = begin({
+  const { ringer, levels, keeper, start, step, goOn } = begin({
     seed,
     hands: name,
   })
@@ -215,7 +215,7 @@ export const tryRun = ({ seed, hands: name, steps }: Trial): Tried => {
     run = next
     hands = HANDS[name](keeper, run)
   }
-  return { run, heir, levels, troubles: watcher.troubles(), inputs }
+  return { run, ringer, levels, troubles: watcher.troubles(), inputs }
 }
 
 /** Plays a run again with the same buttons, and tells whether it is the same. */

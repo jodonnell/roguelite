@@ -1,7 +1,7 @@
 import type { LastCastle } from "@/src/sim/attractions"
 import { describe, expect, it } from "vitest"
 import { almanacFor } from "@/src/sim/almanac"
-import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { FIRST_RINGER } from "@/src/sim/firstCastle"
 import { atHand } from "@/src/sim/atHand"
 import { CELL, cellAt, isStoneAt } from "@/src/sim/grid"
 import { bellguard } from "@/src/sim/heroes/bellguard"
@@ -115,9 +115,9 @@ describe("the ways home of a castle", () => {
     }
   })
 
-  it("are met by the first heir of all on the only way there is", () => {
+  it("are met by the first ringer of all on the only way there is", () => {
     for (const seed of SEEDS) {
-      const run = newRun({ gone: 0, heir: FIRST_HEIR, seed })
+      const run = newRun({ gone: 0, ringer: FIRST_RINGER, seed })
       const [way] = waysHomeOf(run)
       // It stands on the floor there, and not up on a shelf.
       const { pieces, grid } = run.rooms[way.room]

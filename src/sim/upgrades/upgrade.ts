@@ -18,14 +18,14 @@ export type Need = Readonly<
   | { type: "whole" }
   /** The family has been so deep in the castle: see `depthOf`. */
   | { type: "deep"; count: number }
-  /** An heir that was this hero has gone before. */
+  /** A ringer that was this hero has gone before. */
   | { type: "gone"; hero: HeroName }
 >
 
 /** A number of a hero that is shown on the page: see `numbers.ts`. */
 export type Shown = "damage" | "health" | "harm" | "lucky" | "mending" | "pie"
 
-/** Something to buy between two runs. It stays for all heirs to come. */
+/** Something to buy between two runs. It stays for all ringers to come. */
 export type Upgrade = Readonly<{
   name: string
   /** What it does, in at most 8 words that a player would use. */
@@ -38,7 +38,7 @@ export type Upgrade = Readonly<{
    */
   brings?: readonly string[]
   shows?: Shown
-  /** The hero of its branch hatches with it, and may be an heir from then on. */
+  /** The hero of its branch hatches with it, and may be a ringer from then on. */
   hatches?: true
   /** The branch that it is on. On that of a hero, it changes only that hero. */
   branch: Branch

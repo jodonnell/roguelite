@@ -22,7 +22,7 @@ const MOON = { x: 900, y: 226 }
 const wideAt = (y: number) =>
   WIDE.roof + ((WIDE.ground - WIDE.roof) * (y - ROOF)) / (GROUND - ROOF)
 
-/** The floor of the stairs beside a part, on which its heir stands. */
+/** The floor of the stairs beside a part, on which its ringer stands. */
 export const storeyOf = (part: number) => {
   const y = GROUND - part * HIGH
   return { x: WINDOW.x, y, left: WINDOW.x - wideAt(y) / 2, high: HIGH }

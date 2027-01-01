@@ -15,7 +15,7 @@ describe("a goose", () => {
     return { run, foe, goose }
   }
 
-  it("follows its heir", () => {
+  it("follows its ringer", () => {
     const { run, goose } = withGoose()
     run.rooms[run.at].foes = []
     play(run, { right: true }, 90)
@@ -24,7 +24,7 @@ describe("a goose", () => {
     expect(goose.y).toBe(run.hero.y)
   })
 
-  it("flies up to where its heir stands", () => {
+  it("flies up to where its ringer stands", () => {
     const { run, goose } = withGoose()
     run.rooms[run.at].foes = []
     run.rooms[run.at].grid[9].fill("platform", 5, 15)
@@ -32,7 +32,7 @@ describe("a goose", () => {
     playUntil(run, ({ hero }) => goose.y === hero.y && !goose.isFlying)
   })
 
-  it("bites a foe near its heir, without holding up the fight", () => {
+  it("bites a foe near its ringer, without holding up the fight", () => {
     const { run, foe, goose } = withGoose()
     foe.x = run.hero.x + 250
     const { health } = foe
@@ -42,7 +42,7 @@ describe("a goose", () => {
     expect(goose.rest).toBeGreaterThan(0)
   })
 
-  it("eats a cake before its heir can", () => {
+  it("eats a cake before its ringer can", () => {
     const { run } = withGoose()
     run.rooms[run.at].foes = []
     spillCake(run, run.hero.x + 420, run.hero.y - 40)

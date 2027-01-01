@@ -20,7 +20,7 @@ import {
 } from "./text"
 
 /*
- * What becomes of the purse of an heir that fell: it bursts into heaps, and beside each
+ * What becomes of the purse of a ringer that fell: it bursts into heaps, and beside each
  * is the face of who has it now.
  */
 

@@ -1,5 +1,5 @@
 import { enterRoom } from "@/src/sim/doors"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { partOfLord, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import type { RoomName } from "@/src/sim/rooms"
@@ -27,7 +27,7 @@ const against =
     { seed = 1000, spent, skips = 200, steps = 900 }: Fight,
   ): (() => Scene) =>
   () => {
-    const heir = {
+    const ringer = {
       name: "Wren",
       hero: "magpie",
       quirk: "storyteller",
@@ -38,9 +38,9 @@ const against =
     const run = startRun({
       color: 0,
       random: seed,
-      heir,
+      ringer,
       levels,
-      stats: statsOf(heir, levels, { worn: {} }),
+      stats: statsOf(ringer, levels, { worn: {} }),
       part,
       last: part,
       lord: at < 0 ? undefined : lord,

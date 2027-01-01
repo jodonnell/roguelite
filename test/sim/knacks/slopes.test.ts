@@ -33,7 +33,7 @@ ${"#..............................................................#\n".repeat(10
 
 const onHill = (hero: HeroName): Run =>
   runIn(HILL, {
-    heir: { name: "Wren", hero, quirk: "storyteller" },
+    ringer: { name: "Wren", hero, quirk: "storyteller" },
     stats: heroes[hero].stats,
   })
 const gridOf = (run: Run) => run.rooms[run.at].grid

@@ -25,7 +25,7 @@ const areDown = (run: Run) => bees(run).filter(({ task }) => task === "down")
 /** A foe that only stands there, so far from a keeper with one bee. */
 const sentTo = (away: number, field = FIELD) => {
   const run = runIn(field, {
-    heir: { name: "Wren", hero: "beekeeper", quirk: "storyteller" },
+    ringer: { name: "Wren", hero: "beekeeper", quirk: "storyteller" },
     stats: { ...heroes.beekeeper.stats, bees: 1 },
   })
   run.hero.safeSteps = 10_000

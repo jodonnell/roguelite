@@ -51,7 +51,7 @@ const hallWith = (
 ) => {
   const { stats } = heroes[hero]
   const run = runIn(HALL, {
-    heir: { name: "Wren", hero, quirk: "storyteller" },
+    ringer: { name: "Wren", hero, quirk: "storyteller" },
     stats,
     lore: loreOf(high),
   })
@@ -196,7 +196,7 @@ describe("a loose thread", () => {
 })
 
 describe("a plant in the attic", () => {
-  it("grows from heir to heir, and gives more each time", () => {
+  it("grows from ringer to ringer, and gives more each time", () => {
     let high: HighLore = NO_HIGH_LORE
     const gains: number[] = []
     for (let i = 0; i <= FULL_GROWN; i += 1) {
@@ -215,7 +215,7 @@ describe("a plant in the attic", () => {
     expect(gains[3]).toBe(gains[2])
   })
 
-  it("is what the last heir has left of it", () => {
+  it("is what the last ringer has left of it", () => {
     for (let seed = 1; seed < 40; seed += 1) {
       const run = newRun({ seed, part: 2, lore: loreOf({ grown: 2 }) })
       const pot = run.rooms
@@ -335,7 +335,7 @@ describe("the end of a sentence", () => {
     expect(isFound(run, "fullStop")).toBe(false)
   })
 
-  it("weakens those who got the heir before", () => {
+  it("weakens those who got the ringer before", () => {
     const hidden = hallWith("fullStop")
     const { run } = hidden
     const [biter, other] = (["biter", "candleback"] as const).map((kind, i) =>
@@ -350,7 +350,7 @@ describe("the end of a sentence", () => {
 })
 
 describe("where they are", () => {
-  it("only tells of an heir who has fallen", () => {
+  it("only tells of a ringer who has fallen", () => {
     const last = { name: "Odo", felledBy: BITTEN }
     const isTold = (hasWon: boolean) =>
       Array.from({ length: 12 }, (_, seed) =>

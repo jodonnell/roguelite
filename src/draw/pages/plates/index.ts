@@ -6,7 +6,7 @@ import { dailyPlate } from "./daily"
 import { endingPlate } from "./ending"
 import { family } from "./family"
 import { gatePlate } from "./gate"
-import { heirsPlate } from "./heirs"
+import { ringersPlate } from "./ringers"
 import { opening } from "./opening"
 import { homecomingPlate } from "./homecoming"
 import { optionsPlate } from "./options"
@@ -21,7 +21,7 @@ import { wardrobePlate } from "./wardrobe"
 export const plates = {
   title,
   opening,
-  heirs: heirsPlate,
+  ringers: ringersPlate,
   upgrades: upgradesPlate,
   wardrobe: wardrobePlate,
   summary: family,

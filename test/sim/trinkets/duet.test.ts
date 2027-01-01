@@ -14,7 +14,7 @@ const LONGEST_STRIKE = 60 * 5
 const inLoft = (seed = 1): Run => {
   const run = atBoss("organLoft", {
     seed,
-    heir: { name: "Wren", hero: "magpie", quirk: "storyteller" },
+    ringer: { name: "Wren", hero: "magpie", quirk: "storyteller" },
     stats: heroes.magpie.stats,
   })
   playUntil(run, (now) =>

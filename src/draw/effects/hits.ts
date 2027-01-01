@@ -88,7 +88,7 @@ export const hits = {
       isDull,
       isCrit,
     }
-    if (hasQuirk(run.heir, "exaggerates")) {
+    if (hasQuirk(run.ringer, "exaggerates")) {
       told += 1
       const { to, busy } = blow
       say(boastOf(told), to, { color: "#ffe9a0", size: 0.72, busy })
@@ -228,7 +228,7 @@ export const hits = {
   ) {
     const { x, y } = event
     const { hero } = run
-    const { ownColors } = heroLooks[run.heir.hero]
+    const { ownColors } = heroLooks[run.ringer.hero]
     const chest = middleOf(hero)
     const side = Math.sign(hero.vx)
     ring(chest, 130, HURT, 18)

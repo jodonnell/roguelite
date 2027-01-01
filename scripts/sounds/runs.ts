@@ -1,5 +1,5 @@
 import { onward } from "@/src/sim/descent"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { NO_INPUT } from "@/src/sim/input"
 import { createLegacy } from "@/src/sim/legacy"
@@ -98,13 +98,13 @@ export const runNames = () => Object.keys(RUNS)
 
 export const playLong = (name: string): Played => {
   const { hero, seed, spent, isTough, part = 0 } = RUNS[name]
-  const heir = { name: "Bot", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Bot", hero, quirk: "storyteller" } as const
   const levels = outfitFor(spent, seed)
-  const stats = statsOf(heir, levels, { worn: {} })
+  const stats = statsOf(ringer, levels, { worn: {} })
   let run = startRun({
     color: 0,
     random: seed,
-    heir,
+    ringer,
     levels,
     stats,
     part,

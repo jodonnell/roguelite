@@ -161,7 +161,7 @@ describe("the long second", () => {
   const dashing = (levels: Levels) => {
     const run = wearing("longSecond", { floor: "#...@....c.....#" })
     run.levels = levels
-    Object.assign(run.stats, statsOf(run.heir, levels))
+    Object.assign(run.stats, statsOf(run.ringer, levels))
     play(run, { dash: true }, 2)
     const [foe] = foesOf(run)
     return { run, foe }
@@ -300,13 +300,13 @@ describe("the packed trunk", () => {
     const levels = { packedTrunk: level } satisfies Partial<
       Record<UpgradeName, number>
     >
-    const heir = {
+    const ringer = {
       name: "Wren",
       hero: "bellguard",
       quirk: "storyteller",
     } as const
-    const stats = statsOf(heir, levels)
-    return startRun({ random: seed, heir, levels, stats, color: 0, ...more })
+    const stats = statsOf(ringer, levels)
+    return startRun({ random: seed, ringer, levels, stats, color: 0, ...more })
   }
   const bundlesOf = ({ finds, at }: Run) =>
     finds.bundles.filter(({ room }) => room === at)

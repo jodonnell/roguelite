@@ -25,7 +25,7 @@ const away = (find: FindName | null, floor = "#.........@.c............#") => {
   const run = runIn(
     `\n${"#".repeat(wide)}\n${air.repeat(8)}${floor}\n${"#".repeat(wide)}\n`,
     {
-      heir: { name: "Wren", hero: "doorward", quirk: "storyteller" },
+      ringer: { name: "Wren", hero: "doorward", quirk: "storyteller" },
       stats: { ...heroes.doorward.stats, doorDamage: 10 },
     },
   )

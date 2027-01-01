@@ -1,8 +1,8 @@
 import { enterRoom } from "@/src/sim/doors"
 import { describe, expect, it } from "vitest"
 import type { GameEvent } from "@/src/sim/events"
-import { FIRST_HEIR } from "@/src/sim/firstCastle"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { FIRST_RINGER } from "@/src/sim/firstCastle"
+import { type Ringer, statsOf } from "@/src/sim/ringers"
 import { parts } from "@/src/sim/parts"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
@@ -14,10 +14,10 @@ import type { Run } from "@/src/sim/state"
 import { OWN_WAYS, stepTrial } from "@/src/sim/trial"
 import { play, playUntil } from "./play"
 
-const HEIR: Heir = { ...FIRST_HEIR, hero: "warhorse" }
-const stats = statsOf(HEIR, {})
+const RINGER: Ringer = { ...FIRST_RINGER, hero: "warhorse" }
+const stats = statsOf(RINGER, {})
 const begin = (random: number, isNew: boolean, part = 0) =>
-  startRun({ random, heir: HEIR, stats, color: 1, gone: 3, isNew, part })
+  startRun({ random, ringer: RINGER, stats, color: 1, gone: 3, isNew, part })
 const seeds = Array.from({ length: 20 }, (_, i) => i)
 const kindsIn = ({ castle }: ReturnType<typeof begin>) =>
   castle.rooms.map(({ template }) => rooms[template].kind)
@@ -34,11 +34,11 @@ describe("a hero whom the family has never sent", () => {
 
   /** A hero of this kind that is in there for the first time. */
   const enter = (hero: HeroName) => {
-    const heir = { ...HEIR, hero }
+    const ringer = { ...RINGER, hero }
     const run = startRun({
       random: 1,
-      heir,
-      stats: statsOf(heir, {}),
+      ringer,
+      stats: statsOf(ringer, {}),
       color: 1,
       gone: 3,
       isNew: true,
@@ -50,7 +50,7 @@ describe("a hero whom the family has never sent", () => {
   }
   const names = Object.keys(heroes) as HeroName[]
   const tellOwnWay = (run: Run) => {
-    const [what] = OWN_WAYS[run.heir.hero]
+    const [what] = OWN_WAYS[run.ringer.hero]
     const { x, y } = run.hero
     run.events = [{ type: "knack", what, x, y } as GameEvent]
     if (what === "foeHit") run.events = [{ type: what, x, y } as GameEvent]

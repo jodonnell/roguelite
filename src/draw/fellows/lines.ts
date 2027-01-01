@@ -1,4 +1,4 @@
-import type { Heir } from "@/src/sim/heirs"
+import type { Ringer } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { firstNameOf, type FellowsEvent } from "@/src/sim/fellows/fellows"
 
@@ -40,7 +40,7 @@ const WAVES: Readonly<Record<HeroName, string>> = {
   warhorse: "Your turn, #. I want hay.",
 }
 
-const fill = (text: string, to: Heir) => text.replaceAll("#", firstNameOf(to))
+const fill = (text: string, to: Ringer) => text.replaceAll("#", firstNameOf(to))
 
 /** `count` is how often it has said something of this kind already. */
 export const fellowsLine = (

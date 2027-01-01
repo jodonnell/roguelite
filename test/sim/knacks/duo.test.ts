@@ -32,9 +32,9 @@ const isReady = (run: Run) =>
 
 /** The fight once the two have come in. Nothing hurts the hero. */
 const facing = (hero: HeroName, seed = 1): Run => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
   const { stats } = heroes[hero]
-  const run = atBoss("organLoft", { heir, stats, seed })
+  const run = atBoss("organLoft", { ringer, stats, seed })
   playUntil(run, isReady)
   run.hero.safeSteps = 100_000
   return run

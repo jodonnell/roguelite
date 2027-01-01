@@ -16,7 +16,7 @@ const byFoe = (kind: FoeName, isLucky?: true): Feller => ({
   ...(isLucky && { isLucky }),
 })
 
-/** What comes of a run in which an heir with this much on it was felled. */
+/** What comes of a run in which a ringer with this much on it was felled. */
 const luckOnceFelled = (run: Run, felledBy: Feller | null, gold = 300) => {
   Object.assign(run, { ending: "fallen", felledBy, gold })
   const legacy = createLegacy(1)
@@ -24,14 +24,14 @@ const luckOnceFelled = (run: Run, felledBy: Feller | null, gold = 300) => {
   return legacy.luck
 }
 
-describe("who has the hat of the last heir", () => {
+describe("who has the hat of the last ringer", () => {
   it("is the foe that felled it, with half of its gold", () => {
     const luck = luckOnceFelled(newRun(), byFoe("biter"))
     expect(luck).toMatchObject({ kind: "biter", gold: 150, isClaim: false })
     expect(luck.hats.map(({ hero }) => hero)).toEqual(["bellguard"])
   })
 
-  it("has one more hat with each heir that it fells, up to the most", () => {
+  it("has one more hat with each ringer that it fells, up to the most", () => {
     let luck = luckWith("biter")
     for (let hats = 2; hats <= MOST_HATS + 1; hats += 1) {
       luck = luckOnceFelled(newRun({ luck }), byFoe("biter", true))

@@ -2,7 +2,7 @@ import { createKnack } from "@/src/sim/knack"
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { readPicture } from "@/src/sim/rooms/template"
@@ -74,7 +74,7 @@ describe("the tower that counts blows", () => {
   it.each(Object.keys(heroes) as HeroName[])(
     "has its moon hang where the %s hits it from the floor with each of its weapons",
     (hero) => {
-      const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+      const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
       for (const weapon of [null, ...weaponsOf(hero)]) {
         const isHit = [0, 60, 110, 170].some((aside) =>
           [2, 8, 14].some((swingAt) => {
@@ -84,9 +84,9 @@ describe("the tower that counts blows", () => {
               moon.x,
               moon.y,
             )
-            run.heir = heir
+            run.ringer = ringer
             run.weapon = weapon
-            run.stats = statsOf(heir, {}, { weapon })
+            run.stats = statsOf(ringer, {}, { weapon })
             run.hero.knack = createKnack(hero, run.stats)
             Object.assign(foe, { mood: "rest", moodSteps: 0 })
             putHero(run, moon.x - aside, floor, 1)

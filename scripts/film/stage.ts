@@ -45,7 +45,7 @@ export type Scene = Readonly<{
   skips?: number
   /** For so many ms its page is painted before the film begins. */
   paints?: number
-  /** It shows the first steps of an heir, that begin in the dark. */
+  /** It shows the first steps of a ringer, that begin in the dark. */
   isFirst?: boolean
   /** Danger is told by its shape too. */
   hasThorns?: boolean
@@ -94,7 +94,7 @@ export const inRoom = ({
   isEntry = false,
 }: Take): Scene => {
   const run = runInRoom(room, hero, 3, part)
-  run.heir = { ...run.heir, quirk: "goodNapper" }
+  run.ringer = { ...run.ringer, quirk: "goodNapper" }
   const x = (column + 0.5) * CELL
   const y = floor * CELL
   Object.assign(run.hero, { x, wasX: x, y, wasY: y, facing: 1 })

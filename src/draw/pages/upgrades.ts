@@ -4,7 +4,7 @@ import { DOOR_PLACES, isHenDoor } from "@/src/session/doors"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
 import { affordable, costOf, type Legacy } from "@/src/sim/legacy"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { NUMBERS, sayNumber } from "@/src/sim/upgrades/numbers"
 import { branchOf, heroOf, PLUMES, priceOf } from "@/src/sim/upgrades/tree"
@@ -311,12 +311,12 @@ export const createUpgradesPage = (hands: Hands): Page => {
   const tell = (game: Game, choice: Choice) => {
     const { legacy } = game
     if (!screen) return
-    const { heir } = screen
+    const { ringer } = screen
     const cost =
       choice === "go" || isHenDoor(choice) ? null : costOf(legacy, choice)
     const canPay = cost !== null && cost <= legacy.gold
     const key = JSON.stringify([
-      heir,
+      ringer,
       choice,
       cost,
       canPay,
@@ -325,7 +325,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     ])
     if (shown?.key === key) return
     const isOther = !shown?.key.startsWith(
-      JSON.stringify([heir, choice]).slice(0, -1),
+      JSON.stringify([ringer, choice]).slice(0, -1),
     )
     if (isOther) fresh = 0
     for (const child of panel.removeChildren())
@@ -340,20 +340,20 @@ export const createUpgradesPage = (hands: Hands): Page => {
     }
     if (choice === "go") {
       demo.show(null)
-      const portrait = createPortrait(heir.hero, {
+      const portrait = createPortrait(ringer.hero, {
         width: 330,
         height: 230,
         scale: 1.35,
       })
       portrait.view.position.set(x, 430)
       shown.portrait = portrait
-      const odd = oddnessOf(heir)
+      const odd = oddnessOf(ringer)
       const blurb = say(odd.blurb, x, ODD.middle, {
         ...bare,
         size: odd.isDouble ? 21 : 26,
         wrap: width - 20,
       })
-      const tale = say(heir.tale ?? "", x, 746, {
+      const tale = say(ringer.tale ?? "", x, 746, {
         ...bare,
         size: 23,
         color: "#d9d2ee",
@@ -371,10 +371,10 @@ export const createUpgradesPage = (hands: Hands): Page => {
       panel.addChild(
         portrait.view,
         fitTo(
-          say(heir.name, x, 486, { ...bare, size: 42, color: GOLD }),
+          say(ringer.name, x, 486, { ...bare, size: 42, color: GOLD }),
           width,
         ),
-        say(heroes[heir.hero].name, x, 530, { ...bare, size: 28 }),
+        say(heroes[ringer.hero].name, x, 530, { ...bare, size: 28 }),
         fitTo(say(odd.name, x, 584, { ...bare, size: 30, color: SEA }), width),
         blurb,
         tale,
@@ -444,7 +444,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
       const at = (one: number) =>
         sayNumber(
           shows,
-          statsOf(heir, { ...legacy.levels, [choice]: one }, { deeds }),
+          statsOf(ringer, { ...legacy.levels, [choice]: one }, { deeds }),
         )
       panel.addChild(
         ...numbersOf(NUMBERS[shows].word, at(level), cost ? at(next) : null),
@@ -614,7 +614,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
           pointed = null
         }
       }
-      const { chosen, heir } = screen
+      const { chosen, ringer } = screen
       const { legacy } = game
       const isAtDoor = chosen === "go" || isHenDoor(chosen)
       if (!isLit && surface.glow()) {
@@ -699,7 +699,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
       panel.alpha = fresh
       panel.y = (1 - fresh) * 14
       shown?.portrait?.fit()
-      const [first] = heir.name.split(" ")
+      const [first] = ringer.name.split(" ")
       // Whoever is offered something has to see how to go on without it.
       const isOffered = !isGoing && affordable(legacy).length > 0
       setsOut.text = isGoing || isOffered ? "" : `${first} is waiting`

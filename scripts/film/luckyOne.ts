@@ -20,7 +20,7 @@ const quick = (hero: HeroName) => () =>
     steps: 200,
     stage(run) {
       alone(run)
-      run.heir = { ...run.heir, quirk: "storyteller" }
+      run.ringer = { ...run.ringer, quirk: "storyteller" }
       run.rooms[run.at].color = 1
     },
     press: (at) => ({
@@ -48,7 +48,7 @@ const chaseRun = (): Run =>
   newRun({
     seed: 15,
     gone: 2,
-    heir: { name: "Bram", hero: "magpie", quirk: "springHeels" },
+    ringer: { name: "Bram", hero: "magpie", quirk: "springHeels" },
     stats: heroes.magpie.stats,
     luck: luckWith("lonesole"),
   })

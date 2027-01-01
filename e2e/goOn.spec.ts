@@ -14,8 +14,8 @@ const open = async (page: Page) => {
 const runNow = (page: Page) =>
   page.evaluate(() => {
     if (game.screen.name !== "run") throw new Error("There is no run")
-    const { at, gold, heir } = game.screen.run
-    return { at, gold, name: heir.name }
+    const { at, gold, ringer } = game.screen.run
+    return { at, gold, name: ringer.name }
   })
 
 /** Puts the hero right behind the first door of its room, and some gold into its purse. */

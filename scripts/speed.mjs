@@ -10,8 +10,8 @@
  *                            looks at all of them, `--only=siege` plays one scene, and
  *                            `--hero=warhorse` takes another hero
  *   npm run speed pages      the same on the pages between two runs
- *   npm run speed heirs      ten heirs that fall one after the other: how long each
- *                            waits for its run, and the memory. `--heirs=40` for more
+ *   npm run speed ringers      ten ringers that fall one after the other: how long each
+ *                            waits for its run, and the memory. `--ringers=40` for more
  *   npm run speed hour       memory while bots play for an hour, sped up
  *
  * `--slow=4` makes the processor four times slower, `--size=1920x1080` sets the
@@ -29,7 +29,7 @@ const root = fileURLToPath(new URL("..", import.meta.url))
 const words = process.argv.slice(2)
 const option = (name, usual) =>
   words.find((word) => word.startsWith(`--${name}=`))?.split("=")[1] ?? usual
-const parts = ["load", "frames", "scenes", "pages", "heirs", "hour"]
+const parts = ["load", "frames", "scenes", "pages", "ringers", "hour"]
 /** These are only run if they are asked for. */
 const LONG = ["scenes", "pages", "hour"]
 const wanted = parts.filter((part) => words.includes(part))
@@ -467,13 +467,13 @@ if (isWanted("pages")) {
   await opened.context.close()
 }
 
-if (isWanted("heirs")) {
+if (isWanted("ringers")) {
   const context = await newContext()
   const { page, client } = await start(context)
   const rows = []
-  const HEIRS = Number(option("heirs", 10))
+  const RINGERS = Number(option("ringers", 10))
   const LIVES_MS = 5000
-  for (let heir = 1; heir <= HEIRS; heir += 1) {
+  for (let ringer = 1; ringer <= RINGERS; ringer += 1) {
     await page.evaluate(() => performance.clearMarks("run chosen"))
     await hurry(page)
     // It waits for its room until its first step.
@@ -493,7 +493,7 @@ if (isWanted("heirs")) {
       most: probe.mostTextureBytes,
     }))
     rows.push({
-      heir,
+      ringer,
       "waits for its run, ms": Math.round(waited),
       "script, MB": mega(heap.usedSize),
       "pictures in memory, MB": mega(heap.backingStorageSize ?? 0),
@@ -506,7 +506,7 @@ if (isWanted("heirs")) {
     })
     await page.waitForFunction(() => game.screen.name !== "run")
   }
-  print(`${HEIRS} heirs, one after the other`, rows)
+  print(`${RINGERS} ringers, one after the other`, rows)
   await context.close()
 }
 

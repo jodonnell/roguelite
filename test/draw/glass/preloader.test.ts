@@ -113,10 +113,10 @@ describe("the preloader", () => {
 
   it("makes what came to be seen last first, as the rest may be gone", () => {
     const { preloader, begun } = createWork()
-    for (const key of ["title", "heir", "hero"]) preloader.want(key, () => {})
+    for (const key of ["title", "ringer", "hero"]) preloader.want(key, () => {})
     preloader.want("title", () => {})
     preloader.work({ ms: PIECES * 5 })
-    expect(begun).toEqual(["title", "hero", "heir"])
+    expect(begun).toEqual(["title", "hero", "ringer"])
   })
 
   it("makes what is behind the next door after what is seen, and before the rest", () => {

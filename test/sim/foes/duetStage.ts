@@ -42,8 +42,8 @@ export const isReady = (run: Run) =>
 
 /** The pair as it stands when its entrance is over, far from the hero. */
 export const inFight = (seed = 1, hero: HeroName = "bellguard") => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const run = atBoss("organLoft", { seed, heir, stats: heroes[hero].stats })
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+  const run = atBoss("organLoft", { seed, ringer, stats: heroes[hero].stats })
   playUntil(run, isReady)
   return run
 }

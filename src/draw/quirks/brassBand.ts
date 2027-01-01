@@ -11,7 +11,7 @@ import { createSquash } from "../squash"
 import type { QuirkLook } from "./look"
 
 /*
- * Three mice who march behind their heir, on the very way that it went: where it
+ * Three mice who march behind their ringer, on the very way that it went: where it
  * jumped, they jump. Each looks to the right, with its feet at 0, 0.
  */
 
@@ -218,7 +218,7 @@ const KEPT = 700
 
 type Place = { x: number; y: number; far: number; isGround: boolean }
 
-/** The way that an heir would have come, along the floor behind it. */
+/** The way that a ringer would have come, along the floor behind it. */
 const wayBehind = ({ hero, rooms, at }: Run): Place[] => {
   const { grid } = rooms[at]
   const row = Math.floor((hero.y - 1) / CELL)

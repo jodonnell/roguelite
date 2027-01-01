@@ -1,5 +1,5 @@
 import { enterRoom } from "@/src/sim/doors"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { partOfLord, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
@@ -28,7 +28,7 @@ export const fight = (
   lord: RoomName,
   { spent, hero, seed = 1000, cracks = 0, steps = 1100 }: How,
 ): Scene => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
   const levels = outfitFor(spent, seed)
   // One lord has no part of his own. He is found in the last.
   const of = partOfLord(lord)
@@ -36,9 +36,9 @@ export const fight = (
   const run = startRun({
     color: 0,
     random: seed,
-    heir,
+    ringer,
     levels,
-    stats: statsOf(heir, levels, { worn: {} }),
+    stats: statsOf(ringer, levels, { worn: {} }),
     part,
     last: part,
     lord: of < 0 ? undefined : lord,

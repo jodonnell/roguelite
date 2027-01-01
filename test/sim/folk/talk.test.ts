@@ -99,7 +99,7 @@ describe.each(names)("the tale of %s", (name) => {
     return { run, ...listen(run) }
   }
 
-  it("goes on from heir to heir", () => {
+  it("goes on from ringer to ringer", () => {
     const openings = tale.map((_, i) => heard(i, 99).said.join())
     expect(new Set(openings).size).toBe(tale.length)
     openings.forEach((said, i) => {
@@ -158,7 +158,7 @@ it.each(names)("%s never says more than two lines at a time", (name) => {
   const text = (line: string | { text: string }) =>
     (typeof line === "string" ? line : line.text)
       .replace("#last", "Barnaby")
-      .replace("#heir", "Barnaby")
+      .replace("#ringer", "Barnaby")
       .replace("#names", "Barnaby, Barnaby, Barnaby and Barnaby")
   const all = [
     ...tale.flatMap(({ lines }) => lines),

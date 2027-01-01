@@ -2,12 +2,12 @@ import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
 import type { Quirk } from "./quirk"
 
-/** What a band of mice plays to what its heir does. */
+/** What a band of mice plays to what its ringer does. */
 export type Piece = "oom" | "pah" | "tune" | "proud" | "sorry" | "bored"
 
 /** Where three mice with brass are in their music. */
 export type Band = {
-  /** How far their heir has walked since the last beat. */
+  /** How far their ringer has walked since the last beat. */
   walked: number
   beats: number
   /** How many notes of the tune have been played. */
@@ -16,7 +16,7 @@ export type Band = {
   still: number
 }
 
-/** A beat for each step of an heir, or nearly. */
+/** A beat for each step of a ringer, or nearly. */
 const BEAT_EVERY = 92
 /** So long it takes until one of them can't bear it any more. */
 const BORED_AFTER = 260
@@ -53,7 +53,7 @@ const march = (run: Run, band: Band) => {
   band.beats += 1
 }
 
-/** They change nothing. The drawing has them march behind their heir. */
+/** They change nothing. The drawing has them march behind their ringer. */
 export const brassBand: Quirk = {
   name: "Has a Brass Band",
   blurb:

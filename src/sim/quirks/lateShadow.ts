@@ -6,7 +6,7 @@ import { isCutting } from "@/src/sim/tricks"
 import { hurtLightly } from "./hurtLightly"
 import type { Quirk } from "./quirk"
 
-/** The shadow does everything so many steps after its heir. */
+/** The shadow does everything so many steps after its ringer. */
 export const SHADOW_LATE = 42
 const SHARE = 0.45
 const OVER = 50

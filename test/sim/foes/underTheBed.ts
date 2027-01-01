@@ -19,8 +19,8 @@ export const lampOf = (run: Run) => {
 }
 
 export const atHim = (hero: HeroName = "bellguard", seed = 1) => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  return atBoss("underTheBed", { seed, heir, stats: heroes[hero].stats })
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+  return atBoss("underTheBed", { seed, ringer, stats: heroes[hero].stats })
 }
 
 /** He does nothing for a long while, and his gloves lie where they are. */

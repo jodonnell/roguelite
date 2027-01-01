@@ -17,7 +17,7 @@ export const isEntrance = ({ castle }: House, room: number): boolean =>
 export const isAtBeginning = ({ castle }: House, room: number): boolean =>
   castle.rooms[room].away === 0
 
-/** How many rooms of this part an heir has been in. */
+/** How many rooms of this part a ringer has been in. */
 export const roomsSeen = (run: Pick<Run, "castle" | "rooms">): number =>
   run.rooms.filter(({ isVisited }, room) => isVisited && !isEntrance(run, room))
     .length

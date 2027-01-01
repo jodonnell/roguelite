@@ -116,7 +116,7 @@ it("drops gold that is carried, and shared out at a fall, like any other", () =>
   run.ending = "fallen"
   // The first of a family is found to have had some in its boots.
   legacy.family.push({
-    ...run.heir,
+    ...run.ringer,
     gold: 0,
     lost: 0,
     rooms: 1,

@@ -105,7 +105,7 @@ describe("what is handed down", () => {
     expect(handDown(run).bristow?.away).toBe(2)
   })
 
-  it("goes from one heir to the next with the gold", () => {
+  it("goes from one ringer to the next with the gold", () => {
     const legacy = createLegacy(1)
     const { run } = meet("bristow")
     listen(run)

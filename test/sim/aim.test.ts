@@ -10,7 +10,7 @@ const RIGHT = { ...NO_INPUT, right: true }
 
 /** Runs to the right for a while, on the ground. */
 const running = (hero: HeroName) => {
-  const run = newRun({ heir: { name: "Wren", hero, quirk: "storyteller" } })
+  const run = newRun({ ringer: { name: "Wren", hero, quirk: "storyteller" } })
   for (const { foes } of run.rooms) foes.length = 0
   for (let i = 0; i < 20; i += 1) stepRun(run, RIGHT)
   return run

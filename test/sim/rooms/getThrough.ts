@@ -93,8 +93,8 @@ export const comeIn = (
 ): Run => {
   const template: RoomTemplate = rooms[name]
   const plan = readPicture(template)
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const run = newRun({ heir, stats: { ...heroes[hero].stats } })
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+  const run = newRun({ ringer, stats: { ...heroes[hero].stats } })
   const at = run.castle.rooms.length - 1
   Object.assign(run.castle.rooms[at], {
     template: name,

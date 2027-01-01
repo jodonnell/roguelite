@@ -93,7 +93,7 @@ export const film = async (scene: Scene, isCalm: boolean) => {
     at += 1
   }
   if (game.screen.name === "run") {
-    // It is no longer dark, as it is in the first steps of an heir.
+    // It is no longer dark, as it is in the first steps of a ringer.
     if (!isFirst) game.screen.run.step = 60
     goOn()
     const { run } = game.screen

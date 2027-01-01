@@ -19,8 +19,8 @@ const went = (name: string, more: Partial<Ancestor> = {}): Ancestor => ({
   felledBy: null,
   ...more,
 })
-const names = (all: readonly { heir: { name: string } }[]) =>
-  all.map(({ heir }) => heir.name)
+const names = (all: readonly { ringer: { name: string } }[]) =>
+  all.map(({ ringer }) => ringer.name)
 
 describe("who of a family is where", () => {
   it("has those who fell wait, for so many castles", () => {
@@ -45,12 +45,12 @@ describe("who of a family is where", () => {
     ]
     expect(waitingIn(family)).toEqual([])
     expect(names(livingIn(family)).toSorted()).toEqual(["Ada", "Bo"])
-    const heirs = withLiving(
+    const ringers = withLiving(
       [went("X"), went("Y", { hero: "miller" })],
       { family },
       "piggyback",
     )
-    expect(heirs.map(({ name }) => name)).toEqual(["Ada", "Y"])
+    expect(ringers.map(({ name }) => name)).toEqual(["Ada", "Y"])
   })
 
   it("writes down who was on the back of the hero as it got home", () => {
@@ -59,7 +59,7 @@ describe("who of a family is where", () => {
       const run = newRun({ seed: 3 })
       placeFellows(run, {
         name: "piggyback",
-        waiting: [{ heir: went("Ada"), hopes: 1 }],
+        waiting: [{ ringer: went("Ada"), hopes: 1 }],
         ready: [],
       })
       if (run.fellows) run.fellows.riders = [0]
@@ -79,6 +79,6 @@ describe("who of a family is where", () => {
     run.ending = "fallen"
     endRun(legacy, run)
     expect(names(livingIn(legacy.family))).toEqual(["Ada"])
-    expect(legacy.family.at(-1)?.name).toBe(run.heir.name)
+    expect(legacy.family.at(-1)?.name).toBe(run.ringer.name)
   })
 })

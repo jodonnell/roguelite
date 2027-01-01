@@ -19,7 +19,7 @@ const MIDDLE = SCREEN_WIDTH / 2
 /** She has this idea, and is about to do the first of what it brings. */
 const thinking = (idea: Idea, hero: HeroName = "bellguard") => {
   const run = atBoss("dryingLoft", {
-    heir: { name: "Wren", hero, quirk: "storyteller" },
+    ringer: { name: "Wren", hero, quirk: "storyteller" },
     stats: { ...heroes[hero].stats },
   })
   withIdea(run, idea)

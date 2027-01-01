@@ -24,7 +24,7 @@ export type Arms = {
   prints: WeaponName[]
   /** What was made. */
   has: WeaponName[]
-  /** What the next heir of each kind sets out with, if not with its own. */
+  /** What the next ringer of each kind sets out with, if not with its own. */
   held: Partial<Record<HeroName, WeaponName>>
 }
 
@@ -65,11 +65,11 @@ export const takeOwn = ({ held }: Arms, hero: HeroName) => {
   delete held[hero]
 }
 
-/** What an heir of this kind sets out with, or null for its own. */
+/** What a ringer of this kind sets out with, or null for its own. */
 export const weaponFor = ({ held }: Arms, hero: HeroName): WeaponName | null =>
   held[hero] ?? null
 
-/** Brings home those that an heir has carried. */
+/** Brings home those that a ringer has carried. */
 export const bringArmsHome = (arms: Arms, brought: readonly Print[]) => {
   const names = brought.filter(isOfWeapon).map(({ weapon }) => weapon)
   arms.prints = [...new Set([...arms.prints, ...names])]

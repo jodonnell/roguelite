@@ -1,4 +1,4 @@
-import type { Heir } from "@/src/sim/heirs"
+import type { Ringer } from "@/src/sim/ringers"
 import type { Hero } from "@/src/sim/hero"
 import type { Stats } from "@/src/sim/stats"
 
@@ -13,7 +13,7 @@ export type FellowsName = (typeof FELLOWS_NAMES)[number]
 
 /** One who fell, and has sat in the castle since. */
 export type Sitter = {
-  heir: Heir
+  ringer: Ringer
   /** What its blows do, and the body that it is drawn by. */
   stats: Stats
   hero: Hero
@@ -30,7 +30,7 @@ export type Sitter = {
 }
 
 /** One who comes down to take the hero's place. */
-type Coming = Readonly<{ heir: Heir; before: Heir; steps: number }>
+type Coming = Readonly<{ ringer: Ringer; before: Ringer; steps: number }>
 
 export type Fellows = {
   name: FellowsName
@@ -38,12 +38,12 @@ export type Fellows = {
   /** Who sits on whose shoulders, by their places in `sitters`: the lowest first. */
   riders: number[]
   /** Those at home who stand by the rope: the first comes next. */
-  ready: Heir[]
+  ready: Ringer[]
   /** For how many steps the rope was pulled. */
   pulled: number
   coming: Coming | null
   /** Who was taken home by it in this castle. */
-  relieved: Heir[]
+  relieved: Ringer[]
   /** Whether those at home have asked whether they are to come. */
   hasAsked: boolean
   /** The health of the hero a step ago. */
@@ -53,8 +53,8 @@ export type Fellows = {
 /** What a run begins with. */
 export type FellowsPlan = Readonly<{
   name: FellowsName
-  waiting: readonly Readonly<{ heir: Heir; hopes: number }>[]
-  ready: readonly Heir[]
+  waiting: readonly Readonly<{ ringer: Ringer; hopes: number }>[]
+  ready: readonly Ringer[]
 }>
 
 export type FellowsWhat =
@@ -76,9 +76,9 @@ export type FellowsWhat =
 export type FellowsEvent = Readonly<{
   type: "fellows"
   what: FellowsWhat
-  who: Heir
+  who: Ringer
   /** The hero, or whoever it is said to. */
-  to: Heir
+  to: Ringer
   x: number
   y: number
   /** How high it sits, or 0. */
@@ -87,4 +87,5 @@ export type FellowsEvent = Readonly<{
   isWarning?: boolean
 }>
 
-export const firstNameOf = ({ name }: Pick<Heir, "name">) => name.split(" ")[0]
+export const firstNameOf = ({ name }: Pick<Ringer, "name">) =>
+  name.split(" ")[0]

@@ -117,7 +117,7 @@ describe("the overdue", () => {
     expect(run.gold).toBe(0)
   })
 
-  it("leaves the gold to the heirs of a hero that its touch fells", () => {
+  it("leaves the gold to the ringers of a hero that its touch fells", () => {
     const run = richRun()
     run.hero.health = 1
     playUntil(run, ({ ending }) => ending === "fallen")

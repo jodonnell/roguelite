@@ -167,7 +167,7 @@ export const createCastleView = () => {
       start:
         wasLit || room === boss
           ? -Infinity
-          : // A room that nobody has found stays dark, for the next heir to see.
+          : // A room that nobody has found stays dark, for the next ringer to see.
             LIGHT_FROM + (doors.get(room) ?? Infinity) * roomSteps,
     }
     pictures.addChild(picture, bright)

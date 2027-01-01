@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { play, runIn } from "../play"
 import { calmFoe, HALL, runWith } from "./odd"
 // After all others: a quirk that is read first is not yet in the list of quirks.
 import { SHADOW_LATE } from "@/src/sim/quirks/lateShadow"
 
 describe("a late shadow", () => {
-  it("strikes where its heir did, a little later", () => {
+  it("strikes where its ringer did, a little later", () => {
     const run = runWith("lateShadow")
     const foe = calmFoe(run)
     foe.x = run.hero.x + 90
@@ -15,7 +15,7 @@ describe("a late shadow", () => {
     play(run, {}, 20)
     const { health } = foe
     foe.x = run.hero.x + 90
-    // The heir has walked off, but not the shadow.
+    // The ringer has walked off, but not the shadow.
     run.hero.x -= 400
     play(run, {}, SHADOW_LATE + 10)
     expect(foe.health).toBeLessThan(health)
@@ -35,15 +35,15 @@ describe("a late shadow", () => {
   })
 
   it("strikes once for a blow that is held back, and as hard as that was", () => {
-    const heir = {
+    const ringer = {
       name: "Wren",
       hero: "bellguard",
       quirk: "lateShadow",
     } as const
     const echoOf = (held: number) => {
       const run = runIn(HALL, {
-        heir,
-        stats: statsOf(heir, {}, { weapon: "clapper" }),
+        ringer,
+        stats: statsOf(ringer, {}, { weapon: "clapper" }),
       })
       run.weapon = "clapper"
       const foe = calmFoe(run)

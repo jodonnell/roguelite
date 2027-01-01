@@ -87,7 +87,8 @@ const threatLines = ({ threats }: Story) =>
     })
 
 const startLines = (replay: Replay, run: Run): string[] => {
-  const { heir, stats, levels, candles, weapon, gear, gone, part, spell } = run
+  const { ringer, stats, levels, candles, weapon, gear, gone, part, spell } =
+    run
   const bought = Object.entries(levels).filter(([, level]) => level)
   const worn = Object.values(gear.worn).map(
     ({ piece, tier }) => `${piece} ${tier}`,
@@ -100,8 +101,8 @@ const startLines = (replay: Replay, run: Run): string[] => {
       : [],
   )
   return [
-    `Hero: ${heir.hero} (${heir.quirk}), with ${weapon ?? "its own weapon"}, ${Math.round(run.hero.health)} of ${Math.round(stats.health)} health. ` +
-      `${times(gone, "heir")} went before${replay.day ? `; the castle of the day ${replay.day}` : ""}.`,
+    `Hero: ${ringer.hero} (${ringer.quirk}), with ${weapon ?? "its own weapon"}, ${Math.round(run.hero.health)} of ${Math.round(stats.health)} health. ` +
+      `${times(gone, "ringer")} went before${replay.day ? `; the castle of the day ${replay.day}` : ""}.`,
     ...("run" in replay.start
       ? [`It goes on from a run that was kept, in part ${part + 1}.`]
       : []),
@@ -233,7 +234,7 @@ export const table = (runs: readonly Replay[]): string => {
       run: i + 1,
       when: new Date(at).toISOString().slice(0, 16).replace("T", " "),
       version: version.slice(0, 7) + (version.endsWith("+") ? "+" : ""),
-      heir: options?.gone === undefined ? "?" : options.gone + 1,
+      ringer: options?.gone === undefined ? "?" : options.gone + 1,
       hero: `${hero} (${quirk})`,
       took: clock(length),
       part: part + 1,

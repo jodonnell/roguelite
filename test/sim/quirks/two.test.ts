@@ -3,7 +3,7 @@ import { hurtHero } from "@/src/sim/hurt"
 import { play } from "../play"
 import { HALL, runWith } from "./odd"
 
-describe("an heir with two quirks", () => {
+describe("a ringer with two quirks", () => {
   it("has the stats of both", () => {
     const { stats } = runWith("holeInPocket", HALL, "mothFriend")
     expect(stats.goldDropped).toBeGreaterThan(0)

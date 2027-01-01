@@ -242,7 +242,7 @@ describe("the secrets of a castle", () => {
     expect(has.length).toBeGreaterThan(SEEDS.length * 0.8)
   })
 
-  it("are a few easy ones for the first heir, where nothing new is taught", () => {
+  it("are a few easy ones for the first ringer, where nothing new is taught", () => {
     for (const seed of SEEDS) {
       const run = newRun({ seed, gone: 0 })
       const { laid } = run.secrets
@@ -384,7 +384,7 @@ describe("the family", () => {
     expect(run.ending).toBe("fallen")
   })
 
-  it("comes when an heir falls, and strikes the foes", () => {
+  it("comes when a ringer falls, and strikes the foes", () => {
     const { run, foe } = fall(allBut(null))
     play(run, {}, 60)
     expect(run.ending).toBeNull()

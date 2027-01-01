@@ -18,7 +18,7 @@ const fight = (
   playBoss(
     {
       random,
-      heir: { name: "Wren", hero, quirk: "storyteller" },
+      ringer: { name: "Wren", hero, quirk: "storyteller" },
       levels: outfitFor(spent, random),
       level: "expert",
       boss: "recordHall",

@@ -6,7 +6,7 @@ import type { DoorwardKnack } from "@/src/sim/heroes/knacks/door/door"
 import { CREAK_STEPS, SLAM_REACH } from "@/src/sim/heroes/knacks/door/slam"
 import { MOST_TURNS } from "@/src/sim/heroes/knacks/door/wind"
 import { CELL, isStoneAt } from "@/src/sim/grid"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import { launch, type ShotLook } from "@/src/sim/shots"
@@ -32,7 +32,7 @@ ${floor}
 ##################
 `,
     {
-      heir: { name: "Wren", hero: "doorward", quirk: "storyteller" },
+      ringer: { name: "Wren", hero: "doorward", quirk: "storyteller" },
       stats: { ...heroes.doorward.stats, doorDamage: 10 },
     },
   )
@@ -640,13 +640,13 @@ describe("a door that is carried along", () => {
   })
 
   describe("with another weapon", () => {
-    const heir = {
+    const ringer = {
       name: "Wren",
       hero: "doorward",
       quirk: "storyteller",
     } as const
-    const own = statsOf(heir, {})
-    const found = statsOf(heir, {}, { weapon: "clapper" })
+    const own = statsOf(ringer, {})
+    const found = statsOf(ringer, {}, { weapon: "clapper" })
     const take = (run: Run) => takeUp(run, "clapper")
     const start = () => {
       const run = facing("#......@.........#")

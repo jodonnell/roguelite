@@ -11,7 +11,7 @@ import { writeDown } from "@/src/sim/writeDown"
 const begin = (more: Partial<Parameters<typeof startRun>[0]> = {}) =>
   startRun({
     random: 5,
-    heir: { name: "Wren", hero: "bellguard", quirk: "storyteller" },
+    ringer: { name: "Wren", hero: "bellguard", quirk: "storyteller" },
     stats: bellguard.stats,
     color: 0,
     ...more,

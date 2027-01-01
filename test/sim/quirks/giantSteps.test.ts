@@ -72,8 +72,12 @@ describe("who walks like a giant", () => {
   })
 
   it("isn't hit while it stands where its run begins", () => {
-    const heir = { name: "Wren", hero: "magpie", quirk: "giantSteps" } as const
-    const run = newRun({ heir, isNew: true })
+    const ringer = {
+      name: "Wren",
+      hero: "magpie",
+      quirk: "giantSteps",
+    } as const
+    const run = newRun({ ringer, isNew: true })
     const { health } = run.hero
     const events = play(run, {}, GIANT_WARNING * 4)
     expect(events.some(({ type }) => type === "land")).toBe(true)

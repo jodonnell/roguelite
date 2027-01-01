@@ -249,8 +249,8 @@ describe("the halls of many castles", () => {
 
   /** All runs of one family, from the first part to the last, each part a castle. */
   const family: Castle[][] = []
-  for (let heir = 0; heir < 160; heir += 1) {
-    const keeper = { random: seedRandom(heir * 31) }
+  for (let ringer = 0; ringer < 160; ringer += 1) {
+    const keeper = { random: seedRandom(ringer * 31) }
     const lately = family.at(-1)?.flatMap(hallsOf)
     const run: Castle[] = []
     for (const part of parts.keys()) {
@@ -279,17 +279,17 @@ describe("the halls of many castles", () => {
   })
 
   it("don't come twice in a run", () => {
-    for (const [heir, run] of family.entries()) {
+    for (const [ringer, run] of family.entries()) {
       const halls = run.flatMap(hallsOf)
-      expect(new Set(halls).size, `heir ${heir}`).toBe(halls.length)
+      expect(new Set(halls).size, `ringer ${ringer}`).toBe(halls.length)
     }
   })
 
-  it("are seldom those that the last heir has met there", () => {
+  it("are seldom those that the last ringer has met there", () => {
     let again = 0
-    family.forEach((run, heir) => {
-      if (heir === 0) return
-      const before = family[heir - 1].flatMap(hallsOf)
+    family.forEach((run, ringer) => {
+      if (ringer === 0) return
+      const before = family[ringer - 1].flatMap(hallsOf)
       const same = run.flatMap(hallsOf).filter((name) => before.includes(name))
       again += same.length
     })

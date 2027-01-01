@@ -19,7 +19,7 @@ import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { newRun } from "../play"
 
-/** All that can fell an heir, but for the lords, the hunter and what candles bring. */
+/** All that can fell a ringer, but for the lords, the hunter and what candles bring. */
 export const ordinary = (Object.keys(foes) as FoeName[]).filter((name) => {
   const { isBoss, byCandle } = foes[name]
   return !isBoss && !byCandle && name !== "vespergilt"

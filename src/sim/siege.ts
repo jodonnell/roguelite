@@ -66,7 +66,7 @@ const LEAST_FOES = 2
 const SECOND_LEAST_SCREENS = 2
 /** So many come, as in a wave, and one more to a hall that is larger. */
 const SECOND = [2, 4] as const
-/** In the first part, no second group is larger than this for heir 2, and one more for every third heir. */
+/** In the first part, no second group is larger than this for ringer 2, and one more for every third ringer. */
 const SECOND_AT_FIRST = 2
 /** From here on there are three waves, and a champion comes with the last. */
 const FAR = 0.5
@@ -279,7 +279,7 @@ const FOLLOW_MOST = 5
 
 /**
  * Whoever was run past comes along: they are one more wave at the next hall that
- * shuts. So one can't get to a lord by running alone. Nobody does that to the first heir.
+ * shuts. So one can't get to a lord by running alone. Nobody does that to the first ringer.
  */
 const follow = (run: Run, room: Room, siege: Siege) => {
   if (run.gone === 0) return

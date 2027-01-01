@@ -8,8 +8,8 @@ import { mindOf, thinkOn } from "./mind"
 
 // Huffkin breathes in the flour around her, and what she blows is thrown back.
 it("changes nothing in the run by thinking ahead", () => {
-  const heir = { name: "Wren", hero: "miller", quirk: "storyteller" } as const
-  const run = atBoss("organLoft", { heir, stats: { health: 1e6 } })
+  const ringer = { name: "Wren", hero: "miller", quirk: "storyteller" } as const
+  const run = atBoss("organLoft", { ringer, stats: { health: 1e6 } })
   const { knack } = run.hero
   if (knack?.of !== "miller") throw new Error("There is no flour")
   for (let i = 0; i < 60; i += 1) {
@@ -37,8 +37,8 @@ it("doesn't move what a champion has hung up", () => {
 })
 
 it("doesn't beat the true lucky one by throwing it in its thoughts", () => {
-  const heir = { name: "Wren", hero: "angler", quirk: "storyteller" } as const
-  const run = castleWith(luckWith("candleback"), { heir })
+  const ringer = { name: "Wren", hero: "angler", quirk: "storyteller" } as const
+  const run = castleWith(luckWith("candleback"), { ringer })
   meetIt(run)
   const { foe, gold } = luckyOf(run)
   const { knack, x, y } = run.hero

@@ -134,7 +134,7 @@ export const createMishaps = (keeper: Keeper) => {
       MISHAPS[name](run, keeper)
       // What is lying about in the last room is told that the hero has left it.
       if (run.at !== was)
-        for (const { react } of quirksOf(run.heir)) react?.(run)
+        for (const { react } of quirksOf(run.ringer)) react?.(run)
       return true
     },
   }

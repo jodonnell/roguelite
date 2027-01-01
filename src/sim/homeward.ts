@@ -47,7 +47,7 @@ const LIFT_AT_MOST = 9
 /** So much is left over the hero under the roof, where the hole is. */
 const UNDER_ROOF = 6
 
-/** Where the first heir of all meets one: in the only way on. */
+/** Where the first ringer of all meets one: in the only way on. */
 const FIRST_ROOM: RoomName = "guardRoom"
 /** How much room it takes, in cells, and what will do if there isn't as much. */
 const NEEDS = [

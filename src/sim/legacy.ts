@@ -10,7 +10,7 @@ import { bringHome, createWardrobe, type Wardrobe } from "./gear/wardrobe"
 import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
 import { roomsSeen } from "./entrance"
-import type { Heir } from "./heirs"
+import type { Ringer } from "./ringers"
 import { carriedBy, type Heaps, heapsOf, isHunted } from "./heaps"
 import { addTo, type Hoard, NO_HOARD } from "./hunter/hoard"
 import { carriedIn, relievedIn } from "./fellows/family"
@@ -39,8 +39,8 @@ import type { Branch } from "./upgrades/upgrade"
 import type { Left } from "./leftBehind"
 import { castleOf, type LastCastle } from "./attractions"
 
-/** One who went before: the heir that it was, and how it did. */
-export type Ancestor = Heir &
+/** One who went before: the ringer that it was, and how it did. */
+export type Ancestor = Ringer &
   Readonly<{
     /** What has come home of its gold, and what it had on it when it fell. */
     gold: number
@@ -67,7 +67,7 @@ export type Ancestor = Heir &
     carried?: readonly string[]
   }>
 
-/** What is handed down from one heir to the next. */
+/** What is handed down from one ringer to the next. */
 export type Legacy = {
   random: number
   gold: number
@@ -87,7 +87,7 @@ export type Legacy = {
   panes: Panes
   /** The lines of the soup that were found. */
   recipe: Recipe
-  /** All heirs whose runs are over, the first of them first. */
+  /** All ringers whose runs are over, the first of them first. */
   family: Ancestor[]
   /** What it has done, in the order in which it was done. */
   deeds: DeedName[]
@@ -225,7 +225,7 @@ export const affordable = (legacy: Legacy): UpgradeName[] =>
     return cost !== null && cost <= legacy.gold
   })
 
-/** So many of the last heirs tell what a run brings home. */
+/** So many of the last ringers tell what a run brings home. */
 const LATELY = 3
 
 const usualGold = ({ family }: Legacy): number => {
@@ -268,7 +268,7 @@ export const buy = (legacy: Legacy, name: UpgradeName): boolean => {
   return true
 }
 
-/** The parts of the castle that an heir can set out in. */
+/** The parts of the castle that a ringer can set out in. */
 export const openParts = ({ deepest }: Pick<Legacy, "deepest">): number[] =>
   parts.flatMap((_, part) => (part <= deepest ? [part] : []))
 
@@ -294,7 +294,7 @@ const lordsIn = ({ part, from, way, ending }: Run): number =>
 
 /**
  * What the family has with all that this run has found out until now. That is safe at
- * once, however the run ends. What the heir carries isn't, before it is home.
+ * once, however the run ends. What the ringer carries isn't, before it is home.
  */
 export const learnedIn = (legacy: Legacy, run: Run): Legacy => ({
   ...legacy,
@@ -312,18 +312,18 @@ export const learnedIn = (legacy: Legacy, run: Run): Legacy => ({
   deepest: Math.max(legacy.deepest, run.way ? run.part + 1 : run.part),
 })
 
-/** Whether all that the heir has on it is the family's now. */
+/** Whether all that the ringer has on it is the family's now. */
 export const isHome = ({ ending }: Pick<Run, "ending">): boolean =>
   ending === "home" || ending === "won"
 
 /**
- * What the first heir of all is found to have had in its boots, whatever became of its
+ * What the first ringer of all is found to have had in its boots, whatever became of its
  * purse: the first upgrade teaches what gold is for. Nobody after it has any there.
  */
 const bootMoney = ({ family }: Legacy): number =>
   family.length === 0 ? priceOf(FIRST_UPGRADE, 0) : 0
 
-/** Who has the gold of an heir at the end of its run. */
+/** Who has the gold of a ringer at the end of its run. */
 const sharedOut = (legacy: Legacy, run: Run): Heaps => {
   const heaps = isHome(run)
     ? { home: run.gold, lucky: 0, hunter: 0 }
@@ -331,16 +331,16 @@ const sharedOut = (legacy: Legacy, run: Run): Heaps => {
   return { ...heaps, home: Math.max(bootMoney(legacy), heaps.home) }
 }
 
-/** An heir whom nobody goes on with has fallen where it stood, to nobody. */
+/** A ringer whom nobody goes on with has fallen where it stood, to nobody. */
 export const giveUp = (run: Run) => {
   run.ending = "fallen"
   run.felledBy = null
 }
 
-/** Hands down what an heir has gained, at the end of its run. */
+/** Hands down what a ringer has gained, at the end of its run. */
 export const endRun = (legacy: Legacy, run: Run) => {
   const heaps = sharedOut(legacy, run)
-  const { heir, ending, candles, felledBy, part } = run
+  const { ringer, ending, candles, felledBy, part } = run
   const hasWon = ending === "won"
   Object.assign(legacy, learnedIn(legacy, run))
   legacy.gold += heaps.home
@@ -360,7 +360,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
   legacy.hasMetHunter ||= (run.hunter?.hunts ?? 0) > 0
   const carried = carriedIn(run)
   legacy.family.push(...relievedIn(run), {
-    ...heir,
+    ...ringer,
     gold: heaps.home,
     lost: isHome(run) ? 0 : carriedBy(run),
     ...(!isHome(run) && { heaps }),

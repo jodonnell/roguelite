@@ -20,7 +20,7 @@ const ideaFilms = Object.fromEntries(
         steps: 560,
         stage(run) {
           withIdea(run, idea)
-          run.heir = { ...run.heir, quirk: "storyteller" }
+          run.ringer = { ...run.ringer, quirk: "storyteller" }
           Object.assign(run.castle, { boss: run.at })
         },
         after(_, run) {
@@ -62,7 +62,7 @@ const againFilm = (idea: IdeaOf<"dryingLoft">, press?: Press) => () =>
     isEntry: true,
     stage(run) {
       withIdea(run, idea)
-      run.heir = { ...run.heir, quirk: "storyteller" }
+      run.ringer = { ...run.ringer, quirk: "storyteller" }
       run.hero.safeSteps = 1e5
     },
     press,
@@ -95,7 +95,7 @@ const weighFilm = (idea: IdeaOf<"weighHouse">): Scene =>
       // Whoever walks in on him is walled in with him.
       run.rooms[run.at].grid = gridWith(readPicture(rooms.weighHouse), [])
       // One that naps would sleep through it.
-      run.heir = { ...run.heir, quirk: "storyteller" }
+      run.ringer = { ...run.ringer, quirk: "storyteller" }
     },
     press(at, { hero, rooms: all, at: room, shots }) {
       const [him] = all[room].foes
@@ -143,7 +143,7 @@ export const lordIdeaFilms: Readonly<Record<string, () => Scene>> = {
           isEntry: true,
           stage(run) {
             withIdea(run, idea)
-            run.heir = { ...run.heir, quirk: "storyteller" }
+            run.ringer = { ...run.ringer, quirk: "storyteller" }
             run.hero.safeSteps = 1e5
           },
         }),

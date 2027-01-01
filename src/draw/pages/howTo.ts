@@ -16,12 +16,12 @@ type OwnWay = Readonly<{ deed: Deed; name: string; how: string }>
 /** What is another thing for each hero, each with its key. */
 export const ownWaysOf = ({
   stats,
-  heir,
+  ringer,
   spell,
   pocket,
   weapon,
 }: Run): OwnWay[] => {
-  const { attack = "", dash = "", knack, weapon: own } = heroes[heir.hero]
+  const { attack = "", dash = "", knack, weapon: own } = heroes[ringer.hero]
   const ways: OwnWay[] = []
   // What it has found is swung as that says.
   const found = weapon && weapons[weapon]

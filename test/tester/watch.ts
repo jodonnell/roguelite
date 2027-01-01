@@ -320,7 +320,7 @@ export const watch = (run: Run) => {
     const now = goldOf(run)
     // Some furniture has gold in it, and says so each time that it comes out.
     const gives = run.events.filter(({ type }) => type === "furniture").length
-    const pays = PAYING.some((name) => hasQuirk(run.heir, name))
+    const pays = PAYING.some((name) => hasQuirk(run.ringer, name))
     const felled = run.events.reduce(
       (sum, event) =>
         sum + (event.type === "foeFell" ? kindOf(event.kind).gold : 0),
@@ -328,7 +328,7 @@ export const watch = (run: Run) => {
     )
     const extra =
       shaken +
-      (hasQuirk(run.heir, "hatLover")
+      (hasQuirk(run.ringer, "hatLover")
         ? paid(run, room, felled * MOST_BY_HATS)
         : 0) +
       gives * paid(run, room, MOST_GIVEN) +
@@ -440,7 +440,7 @@ export const watch = (run: Run) => {
       tell("two foes with one number")
     }
     // Those that are in the walls come out of them to who is magnetic.
-    const isDrawn = hasQuirk(run.heir, "magnetic")
+    const isDrawn = hasQuirk(run.ringer, "magnetic")
     for (const one of loot) {
       // What falls in a door is brought in with its first step.
       if (one.age > 0 && isOutside({ ...one, y: Math.max(0, one.y) }, 0))

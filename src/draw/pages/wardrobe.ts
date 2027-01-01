@@ -45,7 +45,7 @@ import { feltIn } from "@/src/sim/gear/felt"
 import { SLOTS } from "@/src/sim/gear/piece"
 import { TIERS } from "@/src/sim/gear/tiers"
 import { type Offer, offerOf, outfitOf } from "@/src/sim/gear/wardrobe"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type Ringer, statsOf } from "@/src/sim/ringers"
 import { foes } from "@/src/sim/foes"
 import { heroes } from "@/src/sim/heroes"
 import { tierOf } from "@/src/sim/weapons/rack"
@@ -130,7 +130,7 @@ const FELT_WORDS: Readonly<
   plunges: (now) => `dies in ${times(now, "plunge")}`,
 }
 
-/** What the next heir feels of it, and whether it is for the better. */
+/** What the next ringer feels of it, and whether it is for the better. */
 const feltLines = (...[before, after, part]: Parameters<typeof feltIn>) =>
   feltIn(before, after, part).map(({ what, foe, was, now }) => {
     const before = was === Infinity ? "" : `, not ${was}`
@@ -360,7 +360,7 @@ export const createWardrobePage = (hands: Hands): Page => {
   /** Lights what the family has, from the way that it came. */
   const light = (
     legacy: Legacy,
-    { hero }: Heir,
+    { hero }: Ringer,
     from: { x: number; y: number },
   ) => {
     const glow = surface.glow()
@@ -433,20 +433,20 @@ export const createWardrobePage = (hands: Hands): Page => {
     )
   }
 
-  const tellGo = (legacy: Legacy, heir: Heir) => {
+  const tellGo = (legacy: Legacy, ringer: Ringer) => {
     const worn = outfitOf(legacy.gear)
     portrait = createPortrait(
-      heir.hero,
+      ringer.hero,
       { width: 330, height: 300, scale: 1.6 },
       worn,
-      weaponFor(legacy.arms, heir.hero),
+      weaponFor(legacy.arms, ringer.hero),
     )
     portrait.view.position.set(PANEL.x, 496)
-    const { health, damage, speed } = statsOf(heir, legacy.levels, {
+    const { health, damage, speed } = statsOf(ringer, legacy.levels, {
       worn,
       deeds: legacy.deeds,
     })
-    const own = statsOf(heir, legacy.levels, { deeds: legacy.deeds })
+    const own = statsOf(ringer, legacy.levels, { deeds: legacy.deeds })
     const gains = [
       health > own.health ? `+${health - own.health} health` : "",
       damage > own.damage
@@ -459,10 +459,10 @@ export const createWardrobePage = (hands: Hands): Page => {
     panel.addChild(
       portrait.view,
       fitTo(
-        say(heir.name, PANEL.x, 546, { ...bare, size: 40, color: GOLD }),
+        say(ringer.name, PANEL.x, 546, { ...bare, size: 40, color: GOLD }),
         PANEL.width,
       ),
-      say(heroes[heir.hero].name, PANEL.x, 586, { ...bare, size: 27 }),
+      say(heroes[ringer.hero].name, PANEL.x, 586, { ...bare, size: 27 }),
       say(
         gains.length > 0 ? gains.join("   ") : "Nothing on yet",
         PANEL.x,
@@ -493,7 +493,7 @@ export const createWardrobePage = (hands: Hands): Page => {
     )
   }
 
-  const tellPiece = (legacy: Legacy, heir: Heir, name: PieceName) => {
+  const tellPiece = (legacy: Legacy, ringer: Ringer, name: PieceName) => {
     const { gear } = legacy
     const set = setOf(name)
     const { tier, offer } = lookOf(legacy, name)
@@ -536,7 +536,7 @@ export const createWardrobePage = (hands: Hands): Page => {
     const without = { ...worn }
     if (wearsIt && !offer) delete without[slot]
     const statsIn = (outfit: typeof worn) =>
-      statsOf(heir, legacy.levels, { worn: outfit, deeds: legacy.deeds })
+      statsOf(ringer, legacy.levels, { worn: outfit, deeds: legacy.deeds })
     const felt = feltLines(
       statsIn(without),
       statsIn({ ...without, [slot]: next }),
@@ -554,7 +554,7 @@ export const createWardrobePage = (hands: Hands): Page => {
     }
     if (felt.length > 0) y += 6
     const { changes, sets: ofSets } = compare(
-      { heir, levels: legacy.levels, gear: { worn: without } },
+      { ringer, levels: legacy.levels, gear: { worn: without } },
       next,
     )
     const rows = new Container({ x: left - 14, y })
@@ -586,18 +586,18 @@ export const createWardrobePage = (hands: Hands): Page => {
     else if (wearsIt) {
       // Whoever sets out next has it on already.
       portrait = createPortrait(
-        heir.hero,
+        ringer.hero,
         { width: 200, height: Math.min(104, 672 - y), scale: 0.9 },
         worn,
-        weaponFor(legacy.arms, heir.hero),
+        weaponFor(legacy.arms, ringer.hero),
       )
       portrait.view.position.set(x, 740)
       panel.addChild(portrait.view)
     }
   }
 
-  /** What a weapon does for the heir who is about to set out. */
-  const tellWeapon = (legacy: Legacy, { hero }: Heir, place: RackPlace) => {
+  /** What a weapon does for the ringer who is about to set out. */
+  const tellWeapon = (legacy: Legacy, { hero }: Ringer, place: RackPlace) => {
     const { x, width: wide } = PANEL
     const look = lookAtRack(legacy, hero, place)
     const { name, blurb, state, gold, isReady: _ } = look
@@ -634,11 +634,11 @@ export const createWardrobePage = (hands: Hands): Page => {
     if (state === "print") addPrice({ gold }, legacy.gold, 660)
   }
 
-  const tell = (legacy: Legacy, choice: WardrobeChoice, heir: Heir) => {
+  const tell = (legacy: Legacy, choice: WardrobeChoice, ringer: Ringer) => {
     const { gold, gear, arms } = legacy
-    const key = JSON.stringify([choice, heir, gold, gear, arms])
+    const key = JSON.stringify([choice, ringer, gold, gear, arms])
     if (key === shown) return
-    if (!shown.startsWith(JSON.stringify([choice, heir]).slice(0, -1)))
+    if (!shown.startsWith(JSON.stringify([choice, ringer]).slice(0, -1)))
       fresh = 0
     shown = key
     portrait = null
@@ -652,7 +652,7 @@ export const createWardrobePage = (hands: Hands): Page => {
     }
     for (const child of panel.removeChildren())
       child.destroy({ children: true })
-    if (choice === "go") tellGo(legacy, heir)
+    if (choice === "go") tellGo(legacy, ringer)
     else if (choice === "hen") {
       panel.addChild(
         say("Back to the hen", PANEL.x, 400, {
@@ -666,8 +666,8 @@ export const createWardrobePage = (hands: Hands): Page => {
           wrap: PANEL.width - 40,
         }),
       )
-    } else if (isRackPlace(choice)) tellWeapon(legacy, heir, choice)
-    else tellPiece(legacy, heir, choice)
+    } else if (isRackPlace(choice)) tellWeapon(legacy, ringer, choice)
+    else tellPiece(legacy, ringer, choice)
   }
 
   /** The ring lies around whatever is chosen, in its own shape. */
@@ -719,7 +719,7 @@ export const createWardrobePage = (hands: Hands): Page => {
   const notice = (legacy: Legacy) => {
     const { gear, arms } = legacy
     if (arms.has.length > armed && screen) {
-      const { hero } = screen.heir
+      const { hero } = screen.ringer
       const made = arms.has.at(-1)
       const place = RACK_PLACES.find((one) => weaponAt(one, hero) === made)
       if (place && made) {
@@ -799,14 +799,14 @@ export const createWardrobePage = (hands: Hands): Page => {
           pointed = null
         }
       }
-      const { chosen, heir } = screen
+      const { chosen, ringer } = screen
       const { legacy } = game
       notice(legacy)
       if (!isLit && surface.glow()) {
         isLit = true
-        light(legacy, heir, { x: 740, y: 1000 })
+        light(legacy, ringer, { x: 740, y: 1000 })
       } else if (isLit) {
-        light(legacy, heir, wardrobePlaces.get(chosen) ?? GO_PLACE)
+        light(legacy, ringer, wardrobePlaces.get(chosen) ?? GO_PLACE)
       }
       if (screen.refusals > refusals) {
         refusals = screen.refusals
@@ -847,7 +847,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       }
 
       for (const cell of cells.values()) cell.draw(legacy, time)
-      for (const cell of rack.values()) cell.draw(legacy, heir.hero, time)
+      for (const cell of rack.values()) cell.draw(legacy, ringer.hero, time)
       for (const { name, set, view: sign } of signs) {
         const isKnown = isSeen(legacy, set)
         sign.alpha = isKnown ? 1 : 0.4
@@ -855,14 +855,14 @@ export const createWardrobePage = (hands: Hands): Page => {
       }
 
       purse.draw(legacy.gold, seconds)
-      tell(legacy, chosen, heir)
+      tell(legacy, chosen, ringer)
       turn(seconds)
       fresh = Math.min(1, fresh + seconds * 7)
       panel.alpha = fresh
       panel.y = (1 - fresh) * 14
       portrait?.fit()
 
-      const [first] = heir.name.split(" ")
+      const [first] = ringer.name.split(" ")
       goHint.draw(
         isGoing ? [["confirm", `${first} sets out`]] : [],
         hands.device(),
@@ -874,7 +874,7 @@ export const createWardrobePage = (hands: Hands): Page => {
           : chosen === "go"
             ? null
             : isRackPlace(chosen)
-              ? lookAtRack(legacy, heir.hero, chosen).does
+              ? lookAtRack(legacy, ringer.hero, chosen).does
               : doesOf(lookOf(legacy, chosen))
       doHint.view.eventMode = does ? "static" : "none"
       doHint.draw(does ? [["confirm", does]] : [], hands.device())

@@ -61,7 +61,7 @@ export const createEchoes = () => {
   const ghosts = new Map<Echo, Ghost>()
   return {
     view,
-    draw({ candles, heir }: Run) {
+    draw({ candles, ringer }: Run) {
       for (const [echo, ghost] of ghosts) {
         if (candles.echoes.includes(echo)) continue
         ghost.view.destroy({ children: true })
@@ -70,7 +70,7 @@ export const createEchoes = () => {
       for (const echo of candles.echoes) {
         let ghost = ghosts.get(echo)
         if (!ghost) {
-          ghost = createGhost(heir.hero)
+          ghost = createGhost(ringer.hero)
           ghosts.set(echo, ghost)
           view.addChild(ghost.view)
         }

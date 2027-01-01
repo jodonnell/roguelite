@@ -6,7 +6,7 @@ import type { Stage } from "@/src/draw/stage"
 import { type Beat, taleOf } from "@/src/session/belfry"
 import type { Screen } from "@/src/session/game"
 import type { Menu } from "@/src/session/menu"
-import { drawHeirs } from "@/src/sim/heirs"
+import { drawRingers } from "@/src/sim/ringers"
 import { createLegacy } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { candleNames } from "@/src/sim/candles"
@@ -50,9 +50,9 @@ export const layPages = async (
   legacy.lit = candleNames.slice(0, 1)
   legacy.levels = Object.fromEntries(names.map((name, i) => [name, i % 3]))
   for (let i = 0; i < 4; i += 1) {
-    for (const heir of drawHeirs(legacy)) {
+    for (const ringer of drawRingers(legacy)) {
       legacy.family.push({
-        ...heir,
+        ...ringer,
         gold: 90 * i,
         rooms: 3 + i,
         hasWon: i === 2,
@@ -70,16 +70,20 @@ export const layPages = async (
   for (const name of Object.keys(legacy.gear.has).slice(0, 3)) {
     wearOwn(legacy.gear, name as PieceName)
   }
-  const heirs = drawHeirs(legacy)
-  legacy.arms.prints = heirs.flatMap(({ hero }) => weaponsOf(hero).slice(0, 1))
-  const run = emptyHall(heirs[1].hero)
-  Object.assign(run, { heir: heirs[1], gold: 212, ending: null })
+  const ringers = drawRingers(legacy)
+  legacy.arms.prints = ringers.flatMap(({ hero }) =>
+    weaponsOf(hero).slice(0, 1),
+  )
+  const run = emptyHall(ringers[1].hero)
+  Object.assign(run, { ringer: ringers[1], gold: 212, ending: null })
   // The hunter has the gold of the last one, and had that of others before.
-  const kept = [...legacy.family.slice(-2), heirs[1]].map(({ hero, name }) => ({
-    hero,
-    name,
-    gold: 412,
-  }))
+  const kept = [...legacy.family.slice(-2), ringers[1]].map(
+    ({ hero, name }) => ({
+      hero,
+      name,
+      gold: 412,
+    }),
+  )
   legacy.hoard = {
     ...legacy.hoard,
     gold: 1340,
@@ -89,7 +93,7 @@ export const layPages = async (
     returned: [{ name: legacy.family[0].name, gold: 900 }],
   }
   legacy.family.push({
-    ...heirs[1],
+    ...ringers[1],
     gold: 0,
     rooms: 7,
     hasWon: false,
@@ -106,7 +110,7 @@ export const layPages = async (
     { piece: "knockerCap", tier: 0 },
     { piece: "quoitCuff", tier: 1 },
   ]
-  const dealt = emptyHall(heirs[0].hero)
+  const dealt = emptyHall(ringers[0].hero)
   dealt.finds.offer = {
     picks: 1,
     bundle: null,
@@ -119,7 +123,7 @@ export const layPages = async (
   }
 
   // The last of them has won, and all but those who did before are lost.
-  const winner = { ...heirs[2], gold: 300, rooms: 30, hasWon: true }
+  const winner = { ...ringers[2], gold: 300, rooms: 30, hasWon: true }
   const tale = taleOf([...legacy.family, winner])
   const inBelfry = (what: Beat["what"]): Screen => {
     const beat = tale.beats.find((one) => one.what === what)
@@ -136,11 +140,11 @@ export const layPages = async (
   }
   const shown: Readonly<Record<string, Shown>> = {
     title: { screen: title },
-    heirs: { screen: { name: "heirs", heirs, chosen: 1 } },
+    ringers: { screen: { name: "ringers", ringers, chosen: 1 } },
     upgrades: {
       screen: {
         name: "upgrades",
-        heir: heirs[0],
+        ringer: ringers[0],
         chosen: names[3],
         refusals: 0,
       },
@@ -151,7 +155,7 @@ export const layPages = async (
     wardrobe: {
       screen: {
         name: "wardrobe",
-        heir: heirs[0],
+        ringer: ringers[0],
         chosen: pieceNames[1],
         refusals: 0,
       },
@@ -164,7 +168,7 @@ export const layPages = async (
     gate: {
       screen: {
         name: "gate",
-        heir: heirs[0],
+        ringer: ringers[0],
         chosen: candleNames[0],
         refusals: 0,
       },

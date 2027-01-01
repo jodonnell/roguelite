@@ -24,7 +24,7 @@ describe("a mighty sneeze", () => {
     }
   })
 
-  it("throws the heir back, and a foe before it away", () => {
+  it("throws the ringer back, and a foe before it away", () => {
     const { run, foe } = beforeSneeze()
     foe.x = run.hero.x + 250
     const { x } = run.hero

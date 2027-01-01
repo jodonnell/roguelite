@@ -73,10 +73,10 @@ export const prizePumpkin: Find = {
         pumpkin.since = pumpkin.age
         return
       }
-      const heir = foesNear(run, pumpkin, HOPS).find(
+      const ringer = foesNear(run, pumpkin, HOPS).find(
         ({ id }) => !pumpkinOn(run, id),
       )
-      if (heir) Object.assign(pumpkin, { foe: heir.id, since: null })
+      if (ringer) Object.assign(pumpkin, { foe: ringer.id, since: null })
       else pumpkin.lasts = 0
       return
     }

@@ -1,7 +1,7 @@
 import type { Run } from "./state"
 
 /*
- * A family gets stronger with all that it buys, and an heir with all that it finds. So
+ * A family gets stronger with all that it buys, and a ringer with all that it finds. So
  * does what it meets, from one part of the castle to the next.
  */
 

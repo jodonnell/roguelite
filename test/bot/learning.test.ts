@@ -1,5 +1,5 @@
 import { enterRoom } from "@/src/sim/doors"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { startRun } from "@/src/sim/run"
 import { createLearning, createMemory } from "./learning"
 
@@ -13,9 +13,9 @@ const LEARNER = {
 
 /** With a lord, and somebody who gets whatever it has more than an even chance to get. */
 const inHall = () => {
-  const heir = { name: "Wren", hero: "miller", quirk: "storyteller" } as const
-  const stats = statsOf(heir, {})
-  const run = startRun({ random: 5, heir, stats, color: 0 })
+  const ringer = { name: "Wren", hero: "miller", quirk: "storyteller" } as const
+  const stats = statsOf(ringer, {})
+  const run = startRun({ random: 5, ringer, stats, color: 0 })
   const { rooms, boss } = run.castle
   enterRoom(run, boss, rooms[boss].exits[0].door)
   const [lord] = run.rooms[boss].foes

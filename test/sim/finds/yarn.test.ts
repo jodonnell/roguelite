@@ -22,7 +22,7 @@ const start = (floor: string, ...finds: FindName[]): Run => {
   const air = `#${".".repeat(floor.length - 2)}#`
   const picture = [wall, ...Array<string>(6).fill(air), floor, wall].join("\n")
   const run = runIn(picture, {
-    heir: { name: "Wren", hero: "grandmother", quirk: "storyteller" },
+    ringer: { name: "Wren", hero: "grandmother", quirk: "storyteller" },
     stats: heroes.grandmother.stats,
   })
   run.hero.safeSteps = 10_000
@@ -57,7 +57,7 @@ const lunge = (run: Run) => {
 describe("what only the grandmother finds", () => {
   const offeredTo = (hero: HeroName) => {
     const run = start("#..@.............#")
-    run.heir = { ...run.heir, hero }
+    run.ringer = { ...run.ringer, hero }
     const seen = new Set<FindName>()
     for (let i = 0; i < 150; i += 1) {
       for (const name of dealCards(run)) seen.add(name)

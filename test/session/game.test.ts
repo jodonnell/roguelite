@@ -74,15 +74,15 @@ const fell = (game: Game) => {
   runOf(game).ending = "won"
   for (let i = 0; i < 1200 && game.screen.name === "run"; i += 1) wait(game, 1)
 }
-/** Wins, and goes on to the next heirs. */
+/** Wins, and goes on to the next ringers. */
 const win = (game: Game) => {
   toRun(game)
   fell(game)
-  for (let i = 0; i < 20 && game.screen.name !== "heirs"; i += 1) {
+  for (let i = 0; i < 20 && game.screen.name !== "ringers"; i += 1) {
     wait(game, LIGHT_STEPS)
     press(game, "confirm")
   }
-  expect(game.screen.name).toBe("heirs")
+  expect(game.screen.name).toBe("ringers")
 }
 /** Leaves the last page, once the light has reached the family's window. */
 const turnPage = (game: Game) => {
@@ -172,7 +172,7 @@ describe("the way back into a fight", () => {
 
   it("takes a few seconds, though there are a wardrobe and a gate by now", () => {
     const game = fallen()
-    const home = stepsUntil(game, "heirs", () => "confirm")
+    const home = stepsUntil(game, "ringers", () => "confirm")
     const back = stepsUntil(game, "run", () => "confirm")
     // Then there is time enough left to walk to the first foe.
     expect((home + back) / STEPS_PER_SECOND).toBeLessThan(5)
@@ -180,7 +180,7 @@ describe("the way back into a fight", () => {
 
   it("does nothing in there with the key that led there", () => {
     const game = fallen()
-    stepsUntil(game, "heirs", () => "confirm")
+    stepsUntil(game, "ringers", () => "confirm")
     press(game, "confirm")
     wait(game, 60)
     const hold = () => {
@@ -213,12 +213,12 @@ describe("the way back into a fight", () => {
       passed.add(game.screen.name)
       return "confirm"
     })
-    expect([...passed]).toEqual(["summary", "heirs", "upgrades"])
+    expect([...passed]).toEqual(["summary", "ringers", "upgrades"])
   })
 
   it("has a door to the wardrobe and one to the gate, for who wants that", () => {
     const game = fallen()
-    stepsUntil(game, "heirs", () => "confirm")
+    stepsUntil(game, "ringers", () => "confirm")
     press(game, "confirm")
     for (const door of ["wardrobe", "gate"] as const) {
       choose(game, door)
@@ -244,7 +244,7 @@ describe("the way back into a fight", () => {
 
   it("calls to a door until somebody went through it", () => {
     const game = fallen()
-    stepsUntil(game, "heirs", () => "confirm")
+    stepsUntil(game, "ringers", () => "confirm")
     press(game, "confirm")
     expect(newsAt(game.legacy, "gate")).not.toEqual([])
     choose(game, "gate")
@@ -308,7 +308,7 @@ describe("the way through the game", () => {
       wait(game, 60)
       expect(game.screen.name).toBe("title")
       press(game, button)
-      expect(game.screen.name).toBe("heirs")
+      expect(game.screen.name).toBe("ringers")
     }
   })
 
@@ -320,13 +320,13 @@ describe("the way through the game", () => {
     expect(game.screen.name).toBe("title")
   })
 
-  it("goes from the heirs to the upgrades to a run, and round again", () => {
+  it("goes from the ringers to the upgrades to a run, and round again", () => {
     const game = newGame()
-    expect(game.screen.name).toBe("heirs")
+    expect(game.screen.name).toBe("ringers")
     toRun(game)
     die(game)
     turnPage(game)
-    expect(game.screen.name).toBe("heirs")
+    expect(game.screen.name).toBe("ringers")
   })
 
   it("has a gate once the castle was won, and burns what is lit there", () => {
@@ -388,7 +388,7 @@ describe("the way through the game", () => {
     expect(game.screen).toMatchObject({ name: "belfry", part: 1 })
     stepsUntil(game, "summary", () => "confirm")
     turnPage(game)
-    expect(game.screen.name).toBe("heirs")
+    expect(game.screen.name).toBe("ringers")
   })
 
   it("tells it to the end if nobody presses, and waits there", () => {
@@ -446,13 +446,16 @@ describe("the way through the game", () => {
     expect(game.screen.name).toBe("title")
     game.open("daily")
     press(game, "confirm")
-    const { heir, levels } = runOf(game)
+    const { ringer, levels } = runOf(game)
     const { family, gold } = game.legacy
     const before = family.length
     runOf(game).gold = 30
     for (let i = 0; i < 2; i += 1) {
       const run = runOf(game)
-      expect({ heir: run.heir, levels: run.levels }).toEqual({ heir, levels })
+      expect({ ringer: run.ringer, levels: run.levels }).toEqual({
+        ringer,
+        levels,
+      })
       // Moths or an egg may save it from the first.
       for (let hits = 0; hits < 9 && !run.ending; hits += 1) {
         run.hero.safeSteps = 0
@@ -475,18 +478,18 @@ describe("the way through the game", () => {
     expect(game.legacy.days).toMatchObject([{ tries: 3 }])
   })
 
-  it("plays the heir that was chosen", () => {
+  it("plays the ringer that was chosen", () => {
     const game = newGame()
-    if (game.screen.name !== "heirs") throw new Error()
-    const second = game.screen.heirs[1]
+    if (game.screen.name !== "ringers") throw new Error()
+    const second = game.screen.ringers[1]
     press(game, "right")
-    expect(toRun(game).heir).toEqual(second)
+    expect(toRun(game).ringer).toEqual(second)
   })
 
   it("lets a mouse choose what it points at", () => {
     const game = newGame()
     choose(game, 2)
-    expect(game.screen).toMatchObject({ name: "heirs", chosen: 2 })
+    expect(game.screen).toMatchObject({ name: "ringers", chosen: 2 })
     press(game, "confirm")
     choose(game, "whetstone")
     expect(game.screen).toMatchObject({ chosen: "whetstone" })
@@ -498,7 +501,7 @@ describe("the way through the game", () => {
   it("lets a mouse choose nothing on a page that has just come", () => {
     const game = newGame()
     game.choose(2)
-    expect(game.screen).toMatchObject({ name: "heirs", chosen: 0 })
+    expect(game.screen).toMatchObject({ name: "ringers", chosen: 0 })
     press(game, "confirm")
     // The second click of a double click, where an upgrade lies now
     game.choose("whetstone")
@@ -533,7 +536,7 @@ describe("the way through the game", () => {
 
   it("tells at the end of a run what it has opened in the tail", () => {
     const game = newGame()
-    // Others open for the second heir, whoever that is.
+    // Others open for the second ringer, whoever that is.
     game.legacy.family.length = 1
     // The first on offer is of the same kind as the one before.
     press(game, "confirm")
@@ -541,12 +544,12 @@ describe("the way through the game", () => {
     choose(game, 1)
     press(game, "confirm")
     press(game, "confirm")
-    const { hero } = runOf(game).heir
+    const { hero } = runOf(game).ringer
     const others = names.filter((name) => !isOpen(game.legacy, name))
     die(game)
     const { opened } = summaryOf(game)
     expect(opened).toEqual(others.filter((name) => isOpen(game.legacy, name)))
-    // Some wait for a hero like this one, and others only for more heirs.
+    // Some wait for a hero like this one, and others only for more ringers.
     const waited = opened.filter((name) => needOf(name))
     expect(waited).not.toEqual([])
     expect(waited.length).toBeLessThan(opened.length)
@@ -555,7 +558,7 @@ describe("the way through the game", () => {
     }
   })
 
-  it("gets a part of the gold of an heir that fell", () => {
+  it("gets a part of the gold of a ringer that fell", () => {
     const game = newGame()
     toRun(game).gold = 100
     die(game)
@@ -563,7 +566,7 @@ describe("the way through the game", () => {
     expect(game.legacy.gold).toBeLessThan(100)
   })
 
-  it("keeps the gold of an heir that came home, to spend on an upgrade", () => {
+  it("keeps the gold of a ringer that came home, to spend on an upgrade", () => {
     const game = newGame()
     toRun(game).gold = 100
     goHome(game)
@@ -685,7 +688,7 @@ describe("the first run of a family", () => {
     die(game)
     expect(affordable(game.legacy)).not.toEqual([])
     turnPage(game)
-    expect(game.screen.name).toBe("heirs")
+    expect(game.screen.name).toBe("ringers")
   })
 
   it("points at a first upgrade that it can pay for, then at the way in", () => {
@@ -776,7 +779,7 @@ describe("the small door", () => {
     const game = openOldGame()
     game.legacy.lore.hasSmallDoor = true
     game.open("smallDoor")
-    expect(game.screen.name).toBe("heirs")
+    expect(game.screen.name).toBe("ringers")
     press(game, "confirm")
     for (let i = 0; i < 6 && game.screen.name !== "run"; i += 1) {
       press(game, "confirm")

@@ -26,7 +26,7 @@ import type { Run } from "@/src/sim/state"
 import { type Plan, TOLL } from "./plan"
 import type { Shot } from "@/src/sim/shots"
 import { boxesOf, kindOf } from "@/src/sim/stepFoes"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 
 /** What the bell itself does to a foe, and for how many steps that stops it. */
 type Clang = Readonly<{ foe: Foe; damage: number; calm: number }>

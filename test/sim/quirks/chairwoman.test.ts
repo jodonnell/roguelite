@@ -6,7 +6,7 @@ import { playUntil, struckBy } from "../play"
 import { calmFoe, runWith } from "./odd"
 
 describe("a chairwoman", () => {
-  it("helps her heir up once, and then no more", () => {
+  it("helps her ringer up once, and then no more", () => {
     const run = runWith("chairwoman")
     const foe = calmFoe(run)
     const fall = () => {

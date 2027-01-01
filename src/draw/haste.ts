@@ -75,7 +75,7 @@ export const createHasteView = () => {
     const lower = points
       .toReversed()
       .flatMap((one) => [one.x, one.y + one.half])
-    const [main, light] = heroLooks[run.heir.hero].bladeLight
+    const [main, light] = heroLooks[run.ringer.hero].bladeLight
     scarf
       .poly([...upper, ...lower])
       .fill({ color: light ?? main, alpha: Math.min(1, now * 2) })

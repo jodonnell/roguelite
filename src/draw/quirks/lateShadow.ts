@@ -6,11 +6,11 @@ import { Container } from "pixi.js"
 import type { HeroFigure } from "../look"
 import type { QuirkLook } from "./look"
 
-/** Night, with the colors of its heir hardly to be seen in it. */
+/** Night, with the colors of its ringer hardly to be seen in it. */
 const NIGHT = 0x6464ff
 const SEEN = 0.9
 
-/** The same figure as its heir, that is given what that one did before. */
+/** The same figure as its ringer, that is given what that one did before. */
 export const lateShadow: QuirkLook = ({ burst }) => {
   const view = new Container()
   view.tint = NIGHT

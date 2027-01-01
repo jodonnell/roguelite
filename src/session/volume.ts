@@ -43,7 +43,7 @@ const load = (storage: SaveStorage): typeof FIRST => {
   }
 }
 
-/** The volume is kept apart from the save, as it isn't handed down to heirs. */
+/** The volume is kept apart from the save, as it isn't handed down to ringers. */
 export const createVolume = (storage: SaveStorage): Volume => {
   const { isMuted: wasMuted, ...levels } = load(storage)
   let isMuted = wasMuted

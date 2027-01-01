@@ -10,7 +10,7 @@
  *   npm run judge heroes attacks        the same by hero, and what each attack does
  *   npm run judge dryingLoft spent=2000 with a family that is poorer than most are there
  *
- *   npm run judge memory 4              lords that remember an heir, against themselves
+ *   npm run judge memory 4              lords that remember a ringer, against themselves
  *
  * `spent` is about what a family has spent when it first gets the better of that lord:
  * 2000 at the first by docs/reports/balance.md, and a guess for the others.

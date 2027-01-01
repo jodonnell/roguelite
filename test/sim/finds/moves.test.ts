@@ -109,7 +109,7 @@ describe("the flighty carpet", () => {
     "catches the %s",
     (hero: HeroName) => {
       const run = fieldWith(["flightyCarpet"], heroes[hero].stats)
-      run.heir = { ...run.heir, hero }
+      run.ringer = { ...run.ringer, hero }
       run.hero.knack = createKnack(hero, run.stats)
       lift(run)
       const events = play(run, { right: true, dash: true }, 1)

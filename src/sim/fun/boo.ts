@@ -1,6 +1,6 @@
 import { type Body, type Box, type Direction, overlaps } from "@/src/sim/body"
 import { type Foe, FOE_GRAVITY, setMood } from "@/src/sim/foes/foe"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import { isHunter } from "@/src/sim/hunter/hunter"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -245,8 +245,8 @@ const fool = (run: Run, { at }: Fright, act: () => void) => {
 }
 
 const frighten = (run: Run, boo: Boo, foe: Foe) => {
-  const { hero, heir, stats } = run
-  const { after = null, harm } = shouts[heir.hero]
+  const { hero, ringer, stats } = run
+  const { after = null, harm } = shouts[ringer.hero]
   const away: Direction = foe.x < hero.x ? -1 : 1
   const victim = victimOf(run, foe, away)
   const at = victim ?? {
@@ -320,8 +320,8 @@ const isReady = (foe: Foe, isSudden = false) =>
   (isSudden && foe.mood === "idle" && !kindOf(foe.kind).helps)
 
 const shout = (run: Run, boo: Boo) => {
-  const { hero, heir } = run
-  const how = shouts[heir.hero]
+  const { hero, ringer } = run
+  const how = shouts[ringer.hero]
   const mouth = middleOf(hero)
   const { foes } = run.rooms[run.at]
   // Down is also for dropping off a ledge, and for aiming.
@@ -460,7 +460,7 @@ export const stepBoo = (run: Run, boo: Boo) => {
   const { buzz } = boo
   if (buzz) {
     buzz.steps -= 1
-    const { ahead } = shouts[run.heir.hero]
+    const { ahead } = shouts[run.ringer.hero]
     const near = rooms[at].foes.filter((foe) => {
       const { x, y } = middleOf(foe)
       const isNear = Math.hypot(x - buzz.x, y - buzz.y) < ahead

@@ -3,7 +3,7 @@ import type { Comfort } from "@/src/session/comfort"
 import { freshSpell } from "@/src/sim/conjure"
 import type { FindName } from "@/src/sim/finds"
 import { createFinds, giveFind } from "@/src/sim/finds/bag"
-import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { FIRST_RINGER } from "@/src/sim/firstCastle"
 import { CELL } from "@/src/sim/grid"
 import { createHero } from "@/src/sim/hero"
 import { type Input, NO_INPUT } from "@/src/sim/input"
@@ -59,11 +59,11 @@ const inputsOf = ({ beats }: Scene): Input[] =>
   })
 
 /** Another run, with the hero of this one, and nothing in it yet. */
-const copyOf = ({ heir, stats, weapon, gear }: Run): Run => {
+const copyOf = ({ ringer, stats, weapon, gear }: Run): Run => {
   const run = startRun({
     random: 1,
     // Its quirk would take a part in it.
-    heir: { ...heir, quirk: FIRST_HEIR.quirk },
+    ringer: { ...ringer, quirk: FIRST_RINGER.quirk },
     stats,
     color: 1,
     gone: 0,
@@ -115,7 +115,7 @@ export const createFindStage = (
     const x = FROM * CELL
     // Some knacks catch what comes flying, and here it has to hit.
     const isHurt = scene.hurtAt !== undefined
-    const knack = isHurt ? null : createKnack(run.heir.hero, stats)
+    const knack = isHurt ? null : createKnack(run.ringer.hero, stats)
     run.hero = createHero(x, FLOOR, stats, knack)
     run.hero.isGrounded = true
     run.hero.health = stats.health * (scene.health ?? 1)

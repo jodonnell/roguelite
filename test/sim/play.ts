@@ -12,7 +12,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Left } from "@/src/sim/leftBehind"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
-import type { Heir } from "@/src/sim/heirs"
+import type { Ringer } from "@/src/sim/ringers"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import type { GameEvent } from "@/src/sim/events"
 import type { Recipe } from "@/src/sim/secrets/recipe"
@@ -25,7 +25,7 @@ import type { Luck } from "@/src/sim/lucky/luck"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 
 type Options = Readonly<{
-  heir?: Heir
+  ringer?: Ringer
   stats?: Partial<Stats>
   seed?: number
   color?: number
@@ -38,13 +38,13 @@ type Options = Readonly<{
   /** What they know of hidden rooms. Without it, there are none. */
   lore?: Lore
   isBySmallDoor?: boolean
-  /** What the heir before has left. */
+  /** What the ringer before has left. */
   left?: Left
   /** The halls of lords that the family knows. */
   met?: readonly RoomName[]
   /** How often it has beaten them. */
   beaten?: Beaten
-  /** How many heirs have gone before. */
+  /** How many ringers have gone before. */
   gone?: number
   /** Whether nobody has sent this hero before. */
   isNew?: boolean
@@ -59,7 +59,7 @@ type Options = Readonly<{
   isHunted?: boolean
   /** What that holds of the family's gold. */
   hoard?: Hoard
-  /** Who has the hat and the gold of the heir before. */
+  /** Who has the hat and the gold of the ringer before. */
   luck?: Luck
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
@@ -68,14 +68,14 @@ type Options = Readonly<{
   isHigh?: boolean
 }>
 
-const PLAIN: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
+const PLAIN: Ringer = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
 
 /**
  * Begins a run, and draws its castle. Most tests want `newRun`, which is quicker: this is
  * for those that find out whether the same comes of the same.
  */
 export const drawRun = ({
-  heir = PLAIN,
+  ringer = PLAIN,
   stats,
   seed = 1,
   color = 0,
@@ -101,7 +101,7 @@ export const drawRun = ({
 }: Options = {}): Run => {
   const run = startRun({
     random: seedRandom(seed),
-    heir,
+    ringer,
     color,
     candles,
     panes,

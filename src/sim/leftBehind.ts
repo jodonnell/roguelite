@@ -11,7 +11,7 @@ import type { Room } from "./state"
 import type { LastCastle } from "./attractions"
 
 /*
- * How a run begins from the second heir on: with something of the last heir right on the
+ * How a run begins from the second ringer on: with something of the last ringer right on the
  * way into the castle.
  */
 
@@ -54,13 +54,13 @@ const placesBefore = (room: Room, { screen }: Door): Place[] => {
   return places.filter(({ y }) => y > floor - STEPS_UP)
 }
 
-/** Where an heir sets out further in: across from the way on, to walk through once. */
+/** Where a ringer sets out further in: across from the way on, to walk through once. */
 export const placeAcross = (room: Room, door: Door): Place | undefined => {
   const away = awayFrom({ x: door.box.left, y: door.box.bottom })
   return placesBefore(room, door).sort((a, b) => away(b) - away(a))[0]
 }
 
-/** Puts down what the last heir left, right on the way of the one that sets out. */
+/** Puts down what the last ringer left, right on the way of the one that sets out. */
 export const leaveBehind = (
   keeper: Keeper,
   room: Room,

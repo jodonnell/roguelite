@@ -28,7 +28,7 @@ import { weaponLooks } from "./weapons"
 import { createFlying } from "./weapons/flying"
 import { armWith, type Scene } from "./weapons/weapon"
 
-/** A picture of a hero with its weapon at rest, as on the heirs' cards. */
+/** A picture of a hero with its weapon at rest, as on the ringers' cards. */
 export const drawHero = (
   name: HeroName,
   worn: Worn = {},
@@ -54,7 +54,7 @@ type HeroView = Omit<HeroFigure, "rim"> &
 
 type Shown = Readonly<{
   run: Run
-  heir: Run["heir"]
+  ringer: Run["ringer"]
   weapon: WeaponName | null
   glass: HeroGlass
   worn: Worn
@@ -94,7 +94,7 @@ const wearing = (glass: HeroGlass, gear: Dress): HeroGlass => {
 /** The hero of a run, with what it holds now. */
 export const glassOf = (run: Run): HeroGlass => {
   const {
-    heir: { hero },
+    ringer: { hero },
     weapon,
     gear: { worn },
   } = run
@@ -137,14 +137,14 @@ export const createHeroView = (sparks: Sparks): HeroView => {
 
   /** Each run has a new one, so that nothing is left of the last. */
   const showKnack = (run: Run): KnackView => {
-    if (shown?.run === run && shown.heir === run.heir) return shown.knack
+    if (shown?.run === run && shown.ringer === run.ringer) return shown.knack
     if (shown) {
       const { behind, before, gauge: old, far: farOld } = shown.knack
       for (const one of [behind, before, old, farOld]) {
         one?.destroy({ children: true })
       }
     }
-    const knack = knackLooks[run.heir.hero].create(sparks)
+    const knack = knackLooks[run.ringer.hero].create(sparks)
     view.addChildAt(knack.before, 0)
     view.addChildAt(knack.behind, 0)
     if (knack.far) far.addChild(knack.far)
@@ -165,7 +165,9 @@ export const createHeroView = (sparks: Sparks): HeroView => {
       gear: { worn },
     } = run
     const isSame =
-      shown?.weapon === weapon && shown.worn === worn && shown.heir === run.heir
+      shown?.weapon === weapon &&
+      shown.worn === worn &&
+      shown.ringer === run.ringer
     if (shown?.run === run && isSame) return shown
     const isSameRun = shown?.run === run
     shown?.figure.view.destroy({ children: true })
@@ -186,7 +188,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     }
     shown = {
       run,
-      heir: run.heir,
+      ringer: run.ringer,
       weapon,
       worn,
       glass,

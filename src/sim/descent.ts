@@ -8,11 +8,12 @@ import { isThrough } from "./way"
  * nothing in it is where it was: only what `carry.ts` says goes along.
  */
 export const goDeeper = (before: Run): Run => {
-  const { heir, levels, stats, gone, part, last, from, candles, deeds } = before
+  const { ringer, levels, stats, gone, part, last, from, candles, deeds } =
+    before
   const { random, gear, folk, panes, rooms, castle, met } = before
   return startRun({
     random,
-    heir,
+    ringer,
     levels,
     stats,
     color: rooms[castle.boss].startColor,

@@ -203,7 +203,7 @@ export const createFindsView = (): FindsView => {
   const shadow: Show = (thing, { x, y }, { run, alpha }) => {
     let figure = cast.get(thing)
     if (!figure) {
-      figure = drawHero(run.heir.hero)
+      figure = drawHero(run.ringer.hero)
       figure.tint = "#7a5cf0"
       cast.set(thing, figure)
       shadows.addChild(figure)

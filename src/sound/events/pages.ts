@@ -21,8 +21,8 @@ export const soundsOfPages: Sounds = {
     })
     turnPage(later(synth, 0.1))
   },
-  chose(synth, { heir }) {
-    if (heir === null) {
+  chose(synth, { ringer }) {
+    if (ringer === null) {
       tone(synth, { type: "triangle", from: 440, length: 0.05, loud: 0.2 })
       noise(synth, { from: 1700, length: 0.03, loud: 0.07 })
       return
@@ -32,7 +32,7 @@ export const soundsOfPages: Sounds = {
       ["D4", "A4"],
       ["F4", "C5"],
       ["A4", "E5"],
-    ][heir % 3]
+    ][ringer % 3]
     notes.forEach((note, i) => {
       const at = later(synth, i * 0.07)
       chime(at, pitchOf(note), 0.13, 0.4)

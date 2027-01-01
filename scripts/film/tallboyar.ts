@@ -12,8 +12,8 @@ import type { Scene } from "./scenes"
 
 /** He reaches for somebody on the floor, who knots his sleeve, and is pulled up by it. */
 const knots = (hero: HeroName): Scene => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const run = atBoss("topDrawer", { heir, stats: heroes[hero].stats })
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+  const run = atBoss("topDrawer", { ringer, stats: heroes[hero].stats })
   const [lord] = run.rooms[run.at].foes
   for (let i = 0; i < WAKE_STEPS + 2; i += 1) stepRun(run, NO_INPUT)
   Object.assign(run.hero, { x: 10 * CELL, y: FLOORS[0], facing: 1 })

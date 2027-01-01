@@ -14,14 +14,14 @@ const FEW = 3
 
 /**
  * What was near, or better than ever, in a run that is over: a reason to go again.
- * The family has this heir already, as the last. If there is nothing, it is null.
+ * The family has this ringer already, as the last. If there is nothing, it is null.
  */
 export const featOf = (run: Run, family: Legacy["family"]): string | null => {
   const { rooms, at, ending, castle, part, seenBefore } = run
-  const { hunter, hoard, heir } = run
+  const { hunter, hoard, ringer } = run
   if (hunter?.isBeaten) {
     const last = hoard.returned.at(-1)
-    return wonBackLine(last?.name === heir.name ? last.gold : 0)
+    return wonBackLine(last?.name === ringer.name ? last.gold : 0)
   }
   const back = family.at(-1)?.hatBack
   if (back) return backLine(back.name, back.from)

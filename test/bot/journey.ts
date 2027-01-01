@@ -131,13 +131,13 @@ const HAD_HERO = 4
  * so often. Tells of each fight.
  */
 export const playTries = (setting: Setting, most: number): Fight[] => {
-  const { boss, heir, levels, random } = setting
+  const { boss, ringer, levels, random } = setting
   if (!boss) throw new Error("Nobody is there to fight")
   const met = parts
     .slice(0, partOfLord(boss) + 1)
     .flatMap(({ foes = [] }) => foes)
   const memory = acquainted(met, null, SEEN)
-  memory.runs.set(heir.hero, HAD_HERO)
+  memory.runs.set(ringer.hero, HAD_HERO)
   const all: Fight[] = []
   while (all.length < most && all.at(-1)?.left !== 0) {
     const seed = random + all.length * 7919
@@ -145,7 +145,7 @@ export const playTries = (setting: Setting, most: number): Fight[] => {
     const { castle } = run
     enterRoom(run, castle.boss, castle.rooms[castle.boss].exits[0].door)
     run.hero.health = Math.ceil(run.stats.health * HEALTH_AT_DOOR)
-    beginRun(memory, heir.hero)
+    beginRun(memory, ringer.hero)
     const bot = createBot(
       run,
       levelOf(setting),

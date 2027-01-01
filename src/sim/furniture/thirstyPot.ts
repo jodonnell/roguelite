@@ -17,7 +17,7 @@ import {
 export const DRIP_ASIDE = 3 * CELL
 export const SPOUT_HIGH = 276
 export const DRIP_EVERY = 84
-/** It is a tree then, and bears a pear for each heir who gives it water. */
+/** It is a tree then, and bears a pear for each ringer who gives it water. */
 export const FULL_GROWN = 3
 export const POT = { wide: 36, tall: 84 }
 /** A blow shoves it on by this. */
@@ -64,7 +64,7 @@ const bear = (piece: Piece, run: Run) => {
   const { waterers } = highLoreOf(run)
   learnHigh(run, {
     grown: piece.length,
-    waterers: [...waterers, run.heir.name].slice(-NAMES_KEPT),
+    waterers: [...waterers, run.ringer.name].slice(-NAMES_KEPT),
   })
   answerHigh(run, piece, at)
   const plus = GIVES[piece.length]

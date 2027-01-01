@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { drawHeirs } from "@/src/sim/heirs"
+import { drawRingers } from "@/src/sim/ringers"
 import { statsOf } from "@/test/sim/grown"
 import type { HeroName } from "@/src/sim/heroes"
 import { seedRandom } from "@/src/sim/random"
@@ -76,9 +76,9 @@ const ROOM = `
 `
 
 const setOut = (hero: HeroName): Run => {
-  const heir = { ...drawHeirs({ random: seedRandom(1) })[0], hero }
-  const stats = statsOf({ ...heir, quirk: "storyteller" }, {})
-  return runIn(ROOM.replace("@.", "@c"), { heir, stats })
+  const ringer = { ...drawRingers({ random: seedRandom(1) })[0], hero }
+  const stats = statsOf({ ...ringer, quirk: "storyteller" }, {})
+  return runIn(ROOM.replace("@.", "@c"), { ringer, stats })
 }
 /** A foe that keeps still, and that no blow fells or moves for long. */
 const still = (run: Run, ahead: number) => {

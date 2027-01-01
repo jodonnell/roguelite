@@ -36,7 +36,7 @@ const PAGES = [
   "src/sim/gear/compare.ts",
   "src/sim/finds/pairs.ts",
   "src/sim/finds/themes.ts",
-  ..."account bindings broughtPrints caps cards chronicle daily ending feat finds gate heaps heirs henDoors homecoming howTo needs oddness options outlook packed pause summary title upgrades wardrobe whatDidIt worn"
+  ..."account bindings broughtPrints caps cards chronicle daily ending feat finds gate heaps ringers henDoors homecoming howTo needs oddness options outlook packed pause summary title upgrades wardrobe whatDidIt worn"
     .split(" ")
     .map((page) => `src/draw/pages/${page}.ts`),
 ]

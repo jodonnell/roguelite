@@ -12,14 +12,18 @@ const together = (names: readonly string[]) =>
 const first = (name: string) => name.split(" ")[0]
 
 /** Instead of "Here ends the tale of", where it doesn't end. */
-export const fellowsTitle = ({ fellows, ending, heir }: Run): string | null =>
+export const fellowsTitle = ({
+  fellows,
+  ending,
+  ringer,
+}: Run): string | null =>
   fellows?.name === "piggyback" && ending === "fallen"
-    ? `${heir.name} sits in the castle, and waits`
+    ? `${ringer.name} sits in the castle, and waits`
     : null
 
 /** Who came home with the hero or before it, or what its fall means. */
 export const fellowsMore = (run: Run): string | null => {
-  const { fellows, ending, heir } = run
+  const { fellows, ending, ringer } = run
   if (!fellows) return null
   const carried = carriedIn(run).map(first)
   if (carried.length > 0) return `Carried home: ${together(carried)}`
@@ -28,6 +32,6 @@ export const fellowsMore = (run: Run): string | null => {
   const safe = fellows.relieved.map(firstNameOf)
   if (ending !== "fallen") return null
   return safe.length > 0
-    ? `${together(safe)} got home, thanks to ${firstNameOf(heir)}`
-    : `${firstNameOf(heir)} is gone for good`
+    ? `${together(safe)} got home, thanks to ${firstNameOf(ringer)}`
+    : `${firstNameOf(ringer)} is gone for good`
 }

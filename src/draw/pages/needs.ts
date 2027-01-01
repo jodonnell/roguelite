@@ -20,13 +20,13 @@ export const runsLine = (legacy: Legacy, missing: number): string => {
   return runs === 1 ? "about one more run" : `about ${runs} more runs`
 }
 
-/** How many heirs have to go first, whatever they do there. */
-const heirsMissing = ({ family }: Legacy, name: UpgradeName) =>
+/** How many ringers have to go first, whatever they do there. */
+const ringersMissing = ({ family }: Legacy, name: UpgradeName) =>
   Math.max(0, sinceOf("upgrade", name) - family.length)
 
 /** What the family has to do before an upgrade opens, in a few words. */
 export const taskOf = (legacy: Legacy, name: UpgradeName): string => {
-  const missing = heirsMissing(legacy, name)
+  const missing = ringersMissing(legacy, name)
   if (missing > 0) {
     return `Send ${missing === 1 ? "one more" : `${missing} more`} into the castle`
   }
@@ -63,7 +63,7 @@ const REASONS: Readonly<Record<Need["type"], string>> = {
 
 /** The same, and what it has to do with it. */
 export const hintOf = (legacy: Legacy, name: UpgradeName): string => {
-  if (heirsMissing(legacy, name) > 0) {
+  if (ringersMissing(legacy, name) > 0) {
     return `${taskOf(legacy, name)}. The hen is still hatching this one.`
   }
   const need = needOf(name)

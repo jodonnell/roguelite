@@ -61,7 +61,7 @@ export const createHeights = () => {
       if (hero.isGrounded) top = Math.min(top, hero.y - hero.height)
       shown = mix(shown, Math.max(top, SHOULDERS + 60), 0.09)
       if (!own) {
-        own = noted(`${run.heir.name}, today`, OWN, 31)
+        own = noted(`${run.ringer.name}, today`, OWN, 31)
         view.addChild(own)
       }
       own.position.set(MIDDLE, shown)

@@ -19,7 +19,7 @@ const COMMON = { porridge: 4, quiltedVest: 2, whetstone: 1, cloudBoots: 1 }
 /** What the player had who was watched, on 2027-01-01: its best run, and three before. */
 const STARTS = {
   bellguard: {
-    heir: { name: "Bot", hero: "bellguard", quirk: "ownCloud" },
+    ringer: { name: "Bot", hero: "bellguard", quirk: "ownCloud" },
     levels: {
       porridge: 5,
       quiltedVest: 3,
@@ -39,17 +39,17 @@ const STARTS = {
     gone: 15,
   },
   magpie: {
-    heir: { name: "Bot", hero: "magpie", quirk: "storyteller" },
+    ringer: { name: "Bot", hero: "magpie", quirk: "storyteller" },
     levels: COMMON,
     gone: 10,
   },
   miller: {
-    heir: { name: "Bot", hero: "miller", quirk: "storyteller" },
+    ringer: { name: "Bot", hero: "miller", quirk: "storyteller" },
     levels: { porridge: 3, quiltedVest: 2, whetstone: 1 },
     gone: 9,
   },
   foxglove: {
-    heir: { name: "Bot", hero: "foxglove", quirk: "storyteller" },
+    ringer: { name: "Bot", hero: "foxglove", quirk: "storyteller" },
     levels: COMMON,
     gone: 12,
   },
@@ -105,7 +105,7 @@ export const playItsLord = (
   const { boss, rooms } = run.castle
   enterRoom(run, boss, rooms[boss].exits[0].door)
   run.hero.health = HEALTH_AT_DOOR
-  beginRun(memory, run.heir.hero)
+  beginRun(memory, run.ringer.hero)
   const keeper = { random: seedRandom(random + 7) }
   const bot = createBot(
     run,

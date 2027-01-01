@@ -1,4 +1,4 @@
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import type { FoeName } from "@/src/sim/foes"
@@ -110,7 +110,7 @@ const sceneOf = (
       run.hunter = null
       if (weapon) {
         run.weapon = weapon
-        run.stats = statsOf(run.heir, {}, { weapon })
+        run.stats = statsOf(run.ringer, {}, { weapon })
       }
       run.hero.safeSteps = 999
       const foe = put(run, kind, {

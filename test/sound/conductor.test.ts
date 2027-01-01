@@ -215,7 +215,7 @@ describe("the conductor", () => {
       rises * 0.9,
     )
     expect(ways).toHaveLength(2)
-    // And the next heir hears it from the beginning.
+    // And the next ringer hears it from the beginning.
     playFor(3, null)
     expect(effort(playFor(40, place))).toBeLessThan(rises * 0.9)
   })
@@ -267,7 +267,7 @@ describe("the conductor", () => {
     },
   )
 
-  it("goes on in the castle of the next heir after what was heard before", () => {
+  it("goes on in the castle of the next ringer after what was heard before", () => {
     const { playFor } = newBand()
     const first = playFor(secondsOf("castle", 0) / 2, castle)
     playFor(3, null)

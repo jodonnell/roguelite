@@ -33,7 +33,7 @@ const REFUSED = new RegExp(
 /** A comment, or a text in quotes of any kind. What comes first counts. */
 const PIECES = /\/\*[\s\S]*?\*\/|\/\/.*|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g
 
-/** All that is written in some code, without what is put into it only later, as a name is for #heir. */
+/** All that is written in some code, without what is put into it only later, as a name is for #ringer. */
 const textsIn = (code: string): string[] =>
   (code.match(PIECES) ?? [])
     .filter((piece) => !piece.startsWith("/"))
@@ -41,7 +41,7 @@ const textsIn = (code: string): string[] =>
       // Words that are put in have quotes of their own.
       piece
         .slice(1, -1)
-        .replaceAll("#heir", "#")
+        .replaceAll("#ringer", "#")
         .replace(/\$\{[^{}]*\}/g, (put) =>
           (put.match(/"[^"]*"/g) ?? ["…"]).join(" "),
         ),

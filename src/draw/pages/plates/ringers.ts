@@ -4,12 +4,12 @@ import type { Plate } from "./plate"
 import { cutFrame, cutWall, PANEL_GLASS, within } from "./wall"
 
 /** The three windows, by the middle of their sills. */
-export const HEIR_WINDOWS = [380, 960, 1540].map((x) => ({ x, y: 992 }))
+export const RINGER_WINDOWS = [380, 960, 1540].map((x) => ({ x, y: 992 }))
 const WIDTH = 500
 const HEIGHT = 838
-export const HEIR_WINDOW = { width: WIDTH, height: HEIGHT }
+export const RINGER_WINDOW = { width: WIDTH, height: HEIGHT }
 /** How far the hero stands above the sill. */
-export const HEIR_STANDS = 388
+export const RINGER_STANDS = 388
 
 /** A sky for each of them, from the outside to the middle. */
 const SKIES = [
@@ -31,16 +31,16 @@ const SKIES = [
 ]
 
 /** Three windows that wait for somebody to stand in them. */
-export const heirsPlate: Plate = {
+export const ringersPlate: Plate = {
   sun: { x: 960, y: -700 },
   draw(on) {
     cutWall(on)
-    HEIR_WINDOWS.forEach(({ x, y }, i) => {
+    RINGER_WINDOWS.forEach(({ x, y }, i) => {
       const outline = lancet(x, y, WIDTH, HEIGHT)
       cutFrame(on, `frame ${i}`, lancet(x, y + 28, WIDTH + 56, HEIGHT + 72))
       const inside = within(on, outline)
       const sky = inside(`sky ${i}`)
-      const ground = y - HEIR_STANDS
+      const ground = y - RINGER_STANDS
       const middle = ground - 150
       const [far, near, halo] = SKIES[i]
       const air = { unlit: 0.3, lead: 5, inner: 2.8, shines: true }
@@ -63,7 +63,7 @@ export const heirsPlate: Plate = {
         cut: fan(x, middle, 10, [46]),
       })
       inside(`panel ${i}`)(
-        box(x - WIDTH / 2, ground, WIDTH, HEIR_STANDS),
+        box(x - WIDTH / 2, ground, WIDTH, RINGER_STANDS),
         PANEL_GLASS,
       )
       inside(`frame ${i}`)(box(x - WIDTH / 2, ground, WIDTH, 17), {

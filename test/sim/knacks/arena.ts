@@ -27,7 +27,7 @@ const HALL = `
 /** A hero with its knack, alone in a wide hall. Nothing hurts it. */
 export const alone = (hero: HeroName, picture = HALL): Run => {
   const run = runIn(picture, {
-    heir: { name: "Wren", hero, quirk: "storyteller" },
+    ringer: { name: "Wren", hero, quirk: "storyteller" },
     stats: heroes[hero].stats,
   })
   run.hero.safeSteps = 1e6

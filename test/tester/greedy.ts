@@ -73,7 +73,7 @@ export const createGreed = (run: Run, keeper: Keeper) => {
 
   let knackFor = 0
   const playsKnack = (isNear: boolean) => {
-    if (OWN_MIND.has(run.heir.hero)) return false
+    if (OWN_MIND.has(run.ringer.hero)) return false
     if (knackFor > 0) knackFor -= 1
     else if (isNear && draw(keeper, 40) === 0) knackFor = 3 + draw(keeper, 40)
     return knackFor > 0

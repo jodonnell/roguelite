@@ -33,7 +33,7 @@ type Story = Readonly<{
   step: (run: Run, seen: Corner) => void
 }>
 
-/** Tells who has the hat of the last heir, and the tale of an heir who is a storyteller. */
+/** Tells who has the hat of the last ringer, and the tale of a ringer who is a storyteller. */
 export const createStory = (): Story => {
   const view = words("", PLACES[0].x, PLACES[0].y, {
     size: 36,
@@ -60,7 +60,7 @@ export const createStory = (): Story => {
     view,
     step(run, seen) {
       const heardNow = rumorOf(run)
-      const isTeller = hasQuirk(run.heir, "storyteller")
+      const isTeller = hasQuirk(run.ringer, "storyteller")
       const next = heardNow || (isTeller && momentOf(run))
       if (next) {
         isRumor = !!heardNow

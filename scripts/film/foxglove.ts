@@ -3,7 +3,7 @@ import { giveFind } from "@/src/sim/finds/bag"
 import type { FoeName } from "@/src/sim/foes"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { enterRoom } from "@/src/sim/doors"
 import { startRun, stepRun } from "@/src/sim/run"
 import { createBot, LEVELS } from "../../test/bot/bot"
@@ -48,10 +48,22 @@ const taps = (from: number, count: number, apart = 24): Beat[] =>
 
 /** The bot plays her against the lord of a part. Her wounds are healed, for the film. */
 const atLord = (part: number, skips: number) => (): Scene => {
-  const heir = { name: "Wren", hero: "foxglove", quirk: "goodNapper" } as const
-  const stats = statsOf(heir, {})
+  const ringer = {
+    name: "Wren",
+    hero: "foxglove",
+    quirk: "goodNapper",
+  } as const
+  const stats = statsOf(ringer, {})
   const levels = {}
-  const begin = { color: 0, random: 11, heir, stats, levels, part, last: part }
+  const begin = {
+    color: 0,
+    random: 11,
+    ringer,
+    stats,
+    levels,
+    part,
+    last: part,
+  }
   const run = startRun(begin)
   enterRoom(
     run,

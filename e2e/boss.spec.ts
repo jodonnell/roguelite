@@ -8,7 +8,7 @@ import { doUntil, press, pressUntil } from "./press"
 
 declare const game: Game
 
-test("whoever wins against a boss gets into the next part, and in the end to the next heir", async ({
+test("whoever wins against a boss gets into the next part, and in the end to the next ringer", async ({
   page,
 }) => {
   // A busy computer draws it several times as slowly.
@@ -20,7 +20,7 @@ test("whoever wins against a boss gets into the next part, and in the end to the
     "homecoming",
     "summary",
     "chronicle",
-    "heirs",
+    "ringers",
   ])
   await drawNothing(page)
   await test.step("begins a run", () => beginRun(page))
@@ -50,7 +50,7 @@ test("whoever wins against a boss gets into the next part, and in the end to the
     await pressUntil(page, "summary")
     // Of what a winner brings home, the family may keep two: Enter alone would only take
     // the same one and put it back.
-    await doUntil(page, "heirs", async () => {
+    await doUntil(page, "ringers", async () => {
       await press(page, "ArrowRight")
       await press(page, "Enter")
     })

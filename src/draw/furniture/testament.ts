@@ -63,7 +63,7 @@ const createSheet = (slot: number, run: Run) => {
       return [name, view]
     }),
   )
-  const face = drawHero(run.heir.hero, {}, null)
+  const face = drawHero(run.ringer.hero, {}, null)
   face.scale.set(0.5)
   face.position.set(0, 48)
   const round = new Graphics().circle(0, 0, FACE).fill("#ffffff")

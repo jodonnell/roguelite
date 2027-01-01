@@ -16,7 +16,7 @@ import type { Stage } from "@/src/draw/stage"
 import { crown } from "@/src/sim/champions/crown"
 import { foes, type FoeName } from "@/src/sim/foes"
 import type { Mood } from "@/src/sim/foes/foe"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { FolkName } from "@/src/sim/folk"
 import { createGuest } from "@/src/sim/folk/guests"
 import { type HeroName, heroes } from "@/src/sim/heroes"
@@ -134,7 +134,7 @@ export const layHeroes = async (
         if (weapon && move !== "still") continue
         const run = emptyHall(hero)
         run.weapon = weapon
-        run.stats = statsOf(run.heir, {}, { weapon })
+        run.stats = statsOf(run.ringer, {}, { weapon })
         const glass = glassOf(run)
         paintStreaks()
         await paintAll(stage, picturesOfHero(glass))

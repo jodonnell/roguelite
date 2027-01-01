@@ -26,7 +26,7 @@ export const createCarriedPrints = () => {
   const ring = new Graphics()
   let shown: readonly Print[] = []
   let sheets: Container[] = []
-  let shownFor: Run["heir"] | null = null
+  let shownFor: Run["ringer"] | null = null
   let age = POP_SECONDS
   let shaking = 0
 
@@ -47,10 +47,10 @@ export const createCarriedPrints = () => {
     /** How much room they take. */
     wide: () => (shown.length > 0 ? placeOf(shown.length - 1) + APART : 0),
     draw(run: Run, seconds: number) {
-      const { heir, hero, stats, ending } = run
+      const { ringer, hero, stats, ending } = run
       const { prints } = run.gear
-      if (shown !== prints) show(prints, shownFor === heir)
-      shownFor = heir
+      if (shown !== prints) show(prints, shownFor === ringer)
+      shownFor = ringer
       age = Math.min(POP_SECONDS, age + seconds)
       const part = age / POP_SECONDS
       // A few more hits, and they are lost.

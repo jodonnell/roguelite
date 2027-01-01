@@ -34,7 +34,7 @@ const fellAll = (run: Run) => {
 
 const troublesIn = (seed: number, at: number, door: number): string[] => {
   const run = newRun({ seed, stats: { health: STURDY } })
-  const { spots } = waysThrough(run.castle.rooms[at].template, run.heir.hero)
+  const { spots } = waysThrough(run.castle.rooms[at].template, run.ringer.hero)
   enterRoom(run, at, door)
   const room = run.rooms[at]
   const { siege } = room

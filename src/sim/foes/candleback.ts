@@ -22,7 +22,7 @@ const REST_STEPS = 48
 const WAX = { aside: 118, steps: 46, hangs: 14, damage: 10, size: 36 }
 const WAX_GRAVITY = 0.62
 
-/** The first heir is spared, as it is still learning what a charge is. */
+/** The first ringer is spared, as it is still learning what a charge is. */
 const spillCandle = (foe: Foe, run: Run) => {
   if (run.gone === 0) return
   const way = run.hero.x < foe.x ? -1 : 1

@@ -13,7 +13,7 @@ export type PieceName = {
 /** One piece in one tier, as a blueprint or made. */
 export type Item = Readonly<{ piece: PieceName; tier: number }>
 
-/** What an heir has on. */
+/** What a ringer has on. */
 export type Worn = Readonly<Partial<Record<Slot, Item>>>
 
 export const setNames = Object.keys(sets) as SetName[]

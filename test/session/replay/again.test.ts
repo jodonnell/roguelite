@@ -1,7 +1,7 @@
 import { type CandleName, candleNames } from "@/src/sim/candles"
 import { enterRoom } from "@/src/sim/doors"
 import { setNames } from "@/src/sim/gear"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { createLore } from "@/src/sim/hidden/lore"
 import { LAST_PART, parts } from "@/src/sim/parts"
@@ -25,7 +25,7 @@ const WAYS: readonly HandsName[] = ["random", "mashing", "wandering"]
 /** All that a family could send somebody out with, another mixture for each number. */
 const optionsFor = (part: number, seed: number) => {
   const hero = heroNames[seed % heroNames.length]
-  const heir = {
+  const ringer = {
     name: "Wren",
     hero,
     quirk: quirkNames[(seed + part * heroNames.length) % quirkNames.length],
@@ -37,9 +37,9 @@ const optionsFor = (part: number, seed: number) => {
     seed % 2 === 0 ? [candleNames[(seed + part) % candleNames.length]] : []
   return {
     random: 1 + seed * 7919 + part * 104_729,
-    heir,
+    ringer,
     levels,
-    stats: statsOf(heir, levels, { weapon, worn }),
+    stats: statsOf(ringer, levels, { weapon, worn }),
     weapon,
     color: 0,
     part,

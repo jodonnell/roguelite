@@ -16,7 +16,7 @@ import type { Fun } from "./fun/fun"
 import type { Piece } from "./furniture/piece"
 import type { Gear } from "./gear/bag"
 import type { Cell, Grid } from "./grid"
-import type { Heir } from "./heirs"
+import type { Ringer } from "./ringers"
 import type { Homeward } from "./homeward"
 import type { Hidden } from "./hidden/hidden"
 import type { Beaten, IdeaName } from "./ideas"
@@ -102,7 +102,7 @@ export type Room = {
 }
 
 /**
- * One heir's way through one part of the castle. Each step changes it in place. The next
+ * One ringer's way through one part of the castle. Each step changes it in place. The next
  * part is another one: see `descent.ts`.
  */
 export type Run = {
@@ -112,10 +112,10 @@ export type Run = {
   random: number
   /** For how many steps it has gone on. */
   step: number
-  heir: Heir
+  ringer: Ringer
   /** What was bought before it, which goes for every weapon. */
   levels: Levels
-  /** How many heirs went before, see `almanac.ts`. */
+  /** How many ringers went before, see `almanac.ts`. */
   gone: number
   /** The part of the castle that this is, where it set out, and which is the last. */
   part: number
@@ -142,7 +142,7 @@ export type Run = {
   passing: number | null
   /** The family has never sent this hero before. */
   isNew: boolean
-  /** What the heir before has left. */
+  /** What the ringer before has left. */
   left: Left | undefined
   stats: Stats
   /** What the tricks of upgrades keep: see `tricks/bought/`. */
@@ -173,7 +173,7 @@ export type Run = {
   /** The first of the family has to find the map. All others have it. */
   hasMap: boolean
   shots: Shot[]
-  /** What the quirks of its heir are up to. */
+  /** What the quirks of its ringer are up to. */
   odd: Odd
   /** The spell that it has found, if it has, and one more: see `conjure.ts`. */
   spell: HeldSpell | null
@@ -197,7 +197,7 @@ export type Run = {
   hunter: Hunter | null
   /** What that holds of the gold of those who went before. */
   hoard: Hoard
-  /** Who has the hat and the gold of the heir before, if anybody does: see `lucky/`. */
+  /** Who has the hat and the gold of the ringer before, if anybody does: see `lucky/`. */
   lucky: Lucky | null
   /** Whom one can talk to in it, and what they know of the family. */
   folk: Company

@@ -38,7 +38,7 @@ import {
   stampOf,
   type WarhorseKnack,
 } from "@/src/sim/heroes/knacks/warhorse"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 import { tellKnack } from "@/src/sim/knack"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -58,7 +58,7 @@ const MOVED_BY_IT: readonly HeroName[] = [
  * the true rules there, and leaves the true one as it is.
  */
 export const mindOf = (run: Run, hero: Hero): Run | null => {
-  if (!MOVED_BY_IT.includes(run.heir.hero) || !hero.knack) return null
+  if (!MOVED_BY_IT.includes(run.ringer.hero) || !hero.knack) return null
   hero.knack = clone(hero.knack)
   const room = run.rooms[run.at]
   const rooms: Run["rooms"] = []

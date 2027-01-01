@@ -287,7 +287,7 @@ const STAYING: Partial<Record<HeroName, Pick<Demo, "floor" | "beats">>> = {
   },
 }
 
-/** A hero in its egg shows how it strikes, as on the page where heirs are picked. */
+/** A hero in its egg shows how it strikes, as on the page where ringers are picked. */
 export const arrivalOf = (hero: HeroName): Demo => {
   const { row, beats } = shows[hero].attack
   return { floor: `.${row}.`, beats, health: ARRIVAL_HEALTH, ...STAYING[hero] }

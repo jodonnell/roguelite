@@ -26,7 +26,7 @@ export type Candles = {
   lit: readonly CandleName[]
   /** The room that the hero was in at the end of the last step. */
   at: number
-  /** The rival heir: what he has got so far, and where he has been. */
+  /** The rival ringer: what he has got so far, and where he has been. */
   treasurer: { purse: number; seen: number[]; steps: number }
   echoes: Echo[]
   echoRest: number

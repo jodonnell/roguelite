@@ -57,7 +57,7 @@ const knot = (run: Run) => {
 /** Awake, with the hero on a drawer, and about to choose what to do. */
 const awake = (on = 2 - 1, storey: 0 | 1 | 2 = 0, hero?: HeroName) => {
   const run = atBoss("topDrawer", {
-    ...(hero && { heir: { name: "Wren", hero, quirk: "storyteller" } }),
+    ...(hero && { ringer: { name: "Wren", hero, quirk: "storyteller" } }),
     stats: { ...(hero && plain(hero).stats), health: 1e6 },
   })
   play(run, {}, WAKE_STEPS + 2)
@@ -573,7 +573,7 @@ describe("nobody is harmed by how he moves", () => {
       const { stats } = plain(hero)
       for (let seed = 1; seed <= 6; seed += 1) {
         const run = atBoss("topDrawer", {
-          heir: { name: "Wren", hero, quirk: "storyteller" },
+          ringer: { name: "Wren", hero, quirk: "storyteller" },
           stats: { ...stats, health: 1e6 },
           seed,
         })

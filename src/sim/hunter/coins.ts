@@ -10,7 +10,7 @@ import { setHoard } from "./hoard"
 
 /*
  * What the hunter throws, once it has learned to: the gold of the family, and the things
- * of heirs whom it has felled. Each can be got out of the way of, and most can be struck.
+ * of ringers whom it has felled. Each can be got out of the way of, and most can be struck.
  */
 
 const THROWER = {
@@ -41,7 +41,7 @@ export const rollCoins = (run: Run, { x, y }: Foe) => {
   }
 }
 
-/** A hat, a helmet or a lantern of an heir flies out, and comes back to its hand. */
+/** A hat, a helmet or a lantern of a ringer flies out, and comes back to its hand. */
 const KEEPSAKE = { look: "keepsake", size: 52, damage: 17 } as const
 /** So far beyond the hero it gets, and so it slows down on its way. */
 const BEYOND = 150
@@ -60,7 +60,7 @@ const middleOf = ({ x, y, height }: Pick<Foe, "x" | "y" | "height">) => ({
   y: y - height / 2,
 })
 
-/** Throws what it has of the heir that it has felled last, or of the one before. */
+/** Throws what it has of the ringer that it has felled last, or of the one before. */
 export const throwKept = (run: Run, foe: Foe, before = 0) => {
   const kept = foe.hoard?.kept ?? []
   const one = kept.at(-1 - before) ?? kept.at(-1)
@@ -110,7 +110,7 @@ const comesHome = (run: Run, shot: Shot, foe: Foe) => {
   return true
 }
 
-/** How a thing of an heir flies, in each step. */
+/** How a thing of a ringer flies, in each step. */
 export const stepKeepsake = (run: Run, shot: Shot) => {
   holdStill(shot)
   const pace = shot.isFriendly ? 1 : run.help.pace

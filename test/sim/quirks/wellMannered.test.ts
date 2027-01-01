@@ -6,7 +6,7 @@ import { calmFoe, runWith } from "./odd"
 const isBowing = ({ odd }: ReturnType<typeof runWith>) =>
   (odd.bow?.steps ?? 0) > 0
 
-describe("an heir with good manners", () => {
+describe("a ringer with good manners", () => {
   const fell = () => {
     const run = runWith("wellMannered")
     const foe = calmFoe(run)

@@ -178,7 +178,7 @@ describe.each(names)("two foes at %s", (name) => {
   })
 })
 
-describe("the first heirs of a family", () => {
+describe("the first ringers of a family", () => {
   it("never meet two that do something together", () => {
     const { run } = meet("torch", [], { gone: 1 })
     expect(foesOf(run).some(({ bond }) => bond)).toBe(false)

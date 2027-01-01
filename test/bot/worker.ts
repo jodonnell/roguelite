@@ -70,8 +70,8 @@ type Job =
       most: number
     }
   | (Alone & { kind: "fair" })
-  | { kind: "castles"; seed: number; heirs: number }
-  | { kind: "family"; seed: number; level: LevelName; heirs: number }
+  | { kind: "castles"; seed: number; ringers: number }
+  | { kind: "family"; seed: number; level: LevelName; ringers: number }
   | (Judged & { kind: "judge" })
   | {
       kind: "me"
@@ -131,9 +131,9 @@ const play = (job: Job) => {
     case "candles":
       return playCandles(job.seed, job.level, job.most)
     case "castles":
-      return lookAtFamily(job.seed, job.heirs)
+      return lookAtFamily(job.seed, job.ringers)
     case "family":
-      return playFamily(job.seed, job.level, job.heirs)
+      return playFamily(job.seed, job.level, job.ringers)
     case "way":
       return playWay(job.seed, job.level, job.most)
     case "hen":

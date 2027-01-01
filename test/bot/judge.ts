@@ -1,7 +1,7 @@
 import { enterRoom } from "@/src/sim/doors"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { HeroName } from "@/src/sim/heroes"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { IdeaName } from "@/src/sim/ideas"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { partOfLord, parts } from "@/src/sim/parts"
@@ -81,16 +81,16 @@ const memoryOf = (run: Run, seed: number): Remembered => {
 
 export const judgeFight = (job: Judged) => {
   const { boss, hero, seed, spent, way, idea = null, hasMemory } = job
-  const heir = { name: "Bot", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Bot", hero, quirk: "storyteller" } as const
   const levels = outfitFor(spent, seed)
   // One lord has no part of his own. He is found in the last.
   const at = partOfLord(boss)
   const part = at < 0 ? parts.length - 1 : at
-  const stats = statsOf(heir, levels, { worn: {} })
+  const stats = statsOf(ringer, levels, { worn: {} })
   const run = startRun({
     color: 0,
     random: seed,
-    heir,
+    ringer,
     levels,
     stats,
     part,
@@ -119,7 +119,7 @@ export const judgeFight = (job: Judged) => {
   let before = whole
   let hits = 0
   let lost = 0
-  /** What was left of it as an heir with one life would have fallen, and by what. */
+  /** What was left of it as a ringer with one life would have fallen, and by what. */
   let fell: { left: number; by: string } | null = null
   /** How long each phase was. Of a pair, the second begins as one of them falls. */
   const phases: number[] = []
@@ -175,7 +175,7 @@ export const judgeFight = (job: Judged) => {
   const lives = lost / run.stats.health
   return {
     isDone: isOver(),
-    /** With the one life that an heir has. */
+    /** With the one life that a ringer has. */
     isWon: isOver() && lives < 1,
     lives,
     attacks,

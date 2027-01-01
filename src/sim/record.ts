@@ -51,13 +51,13 @@ export type Book = Readonly<{
   isMirrored: boolean
   /** What he does himself is taken down as well. */
   hasHis: boolean
-  /** What this heir's blows are worth, beside those of others like it. */
+  /** What this ringer's blows are worth, beside those of others like it. */
   might: number
 }>
 
 /** So much harder this hero hits by now than it did as it set out. */
-const mightOf = ({ stats, heir }: Run) => {
-  const own = usualDamage(heroes[heir.hero].stats)
+const mightOf = ({ stats, ringer }: Run) => {
+  const own = usualDamage(heroes[ringer.hero].stats)
   const might = usualDamage(stats) / own
   return Math.max(LEAST_MIGHT, Math.min(MOST_MIGHT, might))
 }

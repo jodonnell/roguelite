@@ -16,7 +16,7 @@ import type { Quirk } from "./quirk"
 
 export type Goose = Body & {
   facing: Direction
-  /** It flies back to its heir, through walls if it has to. */
+  /** It flies back to its ringer, through walls if it has to. */
   isFlying: boolean
   /** Steps since its last bite, and until it feels like the next. */
   sinceBite: number
@@ -34,7 +34,7 @@ const REST_STEPS = 95
 const LEVEL = 80
 const FOE_WITHIN = 400
 const CAKE_WITHIN = 700
-/** It walks behind its heir, and flies if that one is this far away. */
+/** It walks behind its ringer, and flies if that one is this far away. */
 const BEHIND = 88
 const LEFT_BEHIND = 560
 const BITE = 0.4
@@ -121,7 +121,7 @@ export const goose: Quirk = {
     const { foes, loot } = run.rooms[run.at]
     const aside = Math.abs(hero.x - goose.x)
     const over = Math.abs(hero.y - goose.y)
-    // On a slope it is as far above or below its heir as it is behind.
+    // On a slope it is as far above or below its ringer as it is behind.
     const isLost =
       Math.hypot(aside, over) > LEFT_BEHIND ||
       (hero.isGrounded && over > LEVEL + aside)

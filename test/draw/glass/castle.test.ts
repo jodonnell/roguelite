@@ -1,6 +1,6 @@
 import { castleSeed, moodOf, planOf } from "@/src/draw/glass/castle"
 import { keyOf } from "@/src/draw/glass/painters"
-import { drawHeirs, statsOf } from "@/src/sim/heirs"
+import { drawRingers, statsOf } from "@/src/sim/ringers"
 import { createLegacy } from "@/src/sim/legacy"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
@@ -15,8 +15,8 @@ import { castleWith } from "../../sim/secrets/hide"
 vi.mock("@/src/draw/glass/worker?worker&inline", () => ({ default: class {} }))
 
 const createRun = (random: number) => {
-  const [heir] = drawHeirs(createLegacy(1))
-  return startRun({ random, heir, stats: statsOf(heir, {}), color: 0 })
+  const [ringer] = drawRingers(createLegacy(1))
+  return startRun({ random, ringer, stats: statsOf(ringer, {}), color: 0 })
 }
 
 test.each([

@@ -12,7 +12,7 @@ import { secondWave } from "./secondWave"
 import { thunderHooves } from "./thunderHooves"
 import { youngest } from "./youngest"
 import type { Foe } from "@/src/sim/foes/foe"
-import { levelFor } from "@/src/sim/heirs"
+import { levelFor } from "@/src/sim/ringers"
 import type { Blow, Harm } from "@/src/sim/heroes/knacks/knack"
 import type { Run } from "@/src/sim/state"
 import type { UpgradeName } from "@/src/sim/upgrades"
@@ -43,7 +43,7 @@ const tricksOf = () =>
 /** Goes through those that the family has, with their levels. */
 const each = (run: Run, tell: (trick: Trick, level: number) => void) => {
   for (const [name, trick] of tricksOf()) {
-    const level = levelFor(run.heir, run.levels, name)
+    const level = levelFor(run.ringer, run.levels, name)
     if (level > 0) tell(trick, level)
   }
 }

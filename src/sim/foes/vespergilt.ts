@@ -122,7 +122,7 @@ const DROP_STEPS = 34
 const DROP_REST = 60
 
 /**
- * What it learns from each heir that it fells: a rush that comes back, coins that roll
+ * What it learns from each ringer that it fells: a rush that comes back, coins that roll
  * from where it lands, a purse that is a trap, the throw, a second throw, the rain. They
  * come on top of its blows and never instead of them, or it would be easier by them.
  */
@@ -133,7 +133,7 @@ const THROWS = 4
 const THROWS_TWICE = 5
 const RAINS = 6
 
-/** The throw: it takes something of an heir off itself, and has it fly there and back. */
+/** The throw: it takes something of a ringer off itself, and has it fly there and back. */
 const THROW_FROM = 210
 const THROW_WINDUP = 44
 const THROW_STEPS = 10

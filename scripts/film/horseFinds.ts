@@ -37,7 +37,7 @@ export const horseFilms: Readonly<Record<string, () => Scene>> = {
       stage(run) {
         alone(run)
         // One that naps would sleep.
-        run.heir = { ...run.heir, quirk: "storyteller" }
+        run.ringer = { ...run.ringer, quirk: "storyteller" }
       },
       skips: 430,
       steps: 180,

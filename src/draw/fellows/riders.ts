@@ -19,9 +19,9 @@ const TURN = 0.055
 type Rider = ReturnType<typeof createRider>
 
 /** The run as it is for one of them: with its own body, and nothing that happens to others. */
-const runOf = (run: Run, { heir, hero, stats, mood }: Sitter): Run => ({
+const runOf = (run: Run, { ringer, hero, stats, mood }: Sitter): Run => ({
   ...run,
-  heir,
+  ringer,
   hero,
   stats,
   weapon: null,
@@ -30,7 +30,7 @@ const runOf = (run: Run, { heir, hero, stats, mood }: Sitter): Run => ({
 })
 
 const createRider = (sitter: Sitter) => {
-  const figure = createFigure(heroLooks[sitter.heir.hero])
+  const figure = createFigure(heroLooks[sitter.ringer.hero])
   /** It is found in the dark by that. */
   const light = new Graphics()
   for (let r = 20; r <= 150; r += 10)

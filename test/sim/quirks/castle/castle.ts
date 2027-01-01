@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { createBot, type Level } from "@/test/bot/bot"
-import { type Heir } from "@/src/sim/heirs"
+import { type Ringer } from "@/src/sim/ringers"
 import { statsOf } from "@/test/sim/grown"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -12,7 +12,7 @@ import { startRun, stepRun } from "@/src/sim/run"
 /*
  * A bot plays each quirk from the first room to the boss and past it, so that none
  * makes a run impossible. It can't fall, and hits hard, as only the way counts. Two
- * go at once, on one heir. This takes long, so that the pairs are shared out among a
+ * go at once, on one ringer. This takes long, so that the pairs are shared out among a
  * few files, which run side by side.
  */
 
@@ -50,12 +50,12 @@ const pairs = names.slice(0, half).map((quirk, i) => ({
 
 const FILES = 4
 
-const canWin = (heir: Heir, random: number): boolean => {
-  const stats = statsOf(heir, {})
+const canWin = (ringer: Ringer, random: number): boolean => {
+  const stats = statsOf(ringer, {})
   stats.damage *= STRONG
   // Each castle ends with another part, and the boss of it.
   const part = random % parts.length
-  const run = startRun({ random, heir, stats, color: 0, part, last: part })
+  const run = startRun({ random, ringer, stats, color: 0, part, last: part })
   const bot = createBot(run, SLEEPY, { random: seedRandom(random) })
   let room = run.at
   let since = 0
@@ -80,9 +80,9 @@ export const testCastles = (file: number) => {
     it.for(pairs.filter((_, i) => i % FILES === file))(
       "by a $hero with $quirk and $second",
       { retry: CASTLES - 1 },
-      ({ random, ...heir }, { task }) => {
+      ({ random, ...ringer }, { task }) => {
         const tried = task.result?.retryCount ?? 0
-        const named = { name: "Wren Vellum", ...heir }
+        const named = { name: "Wren Vellum", ...ringer }
         expect(canWin(named, random + tried * 50)).toBe(true)
       },
     )

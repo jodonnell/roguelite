@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
-import { FIRST_CASTLE, FIRST_HEIR } from "@/src/sim/firstCastle"
+import { FIRST_CASTLE, FIRST_RINGER } from "@/src/sim/firstCastle"
 import { CELL } from "@/src/sim/grid"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { Input } from "@/src/sim/input"
 import { draw, seedRandom } from "@/src/sim/random"
 import type { RoomName } from "@/src/sim/rooms"
@@ -13,8 +13,8 @@ import { newRun, play, playUntil } from "./play"
 const begin = (seed = 1) => {
   const run = startRun({
     random: seedRandom(seed),
-    heir: FIRST_HEIR,
-    stats: statsOf(FIRST_HEIR, {}),
+    ringer: FIRST_RINGER,
+    stats: statsOf(FIRST_RINGER, {}),
     color: 0,
     gone: 0,
   })
@@ -26,7 +26,7 @@ const templateAt = ({ castle, at }: Run): RoomName => castle.rooms[at].template
 const numberOf = (template: RoomName) =>
   FIRST_CASTLE.findIndex((spot) => spot.template === template)
 
-/** The first heir, who has just come into this room from the one before. */
+/** The first ringer, who has just come into this room from the one before. */
 const at = (template: RoomName, from: RoomName, seed = 1) => {
   const run = begin(seed)
   const { exits } = run.castle.rooms[numberOf(template)]
@@ -85,7 +85,7 @@ const mash = (run: Run, without: readonly (keyof Input)[], steps = 2400) => {
 }
 const SEEDS = [1, 2, 3, 4, 5, 6]
 
-describe("the castle of the first heir", () => {
+describe("the castle of the first ringer", () => {
   it("is the same whatever the seed", () => {
     const roomsOf = (seed: number) => begin(seed).castle.rooms
     expect(roomsOf(1)).toEqual(roomsOf(2))

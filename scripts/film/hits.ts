@@ -253,7 +253,7 @@ const inRooms = Array.from({ length: PARTS * FIGHTERS.length }, (_, i) => {
       enterRoom(run, room, run.castle.rooms[room].exits[0].door)
       return run
     }
-    const name = `${part + 1}-${template}-${first.heir.hero}`
+    const name = `${part + 1}-${template}-${first.ringer.hero}`
     return [name, { begin, most: ROOM_STEPS }]
   })
 }).flat()

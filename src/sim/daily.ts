@@ -1,6 +1,6 @@
 import { isEntrance } from "./entrance"
 import { type CandleName, candleNames } from "./candles"
-import { drawHeirs, type Heir } from "./heirs"
+import { drawRingers, type Ringer } from "./ringers"
 import { foundIn, isHome, type Legacy } from "./legacy"
 import { parts } from "./parts"
 import { draw, pick, seedRandom } from "./random"
@@ -36,7 +36,7 @@ export type Day = {
 
 type Daily = Readonly<{
   random: number
-  heir: Heir
+  ringer: Ringer
   levels: Levels
   candles: readonly CandleName[]
   /** The part of the castle that it is. Its lord is the last. */
@@ -55,12 +55,12 @@ const numberFrom = (text: string): number => {
 export const dailyOf = (day: string): Daily => {
   const keeper = { random: seedRandom(numberFrom(`castle of ${day}`)) }
   const part = draw(keeper, parts.length)
-  const [heir] = drawHeirs(keeper)
+  const [ringer] = drawRingers(keeper)
   const levels: Levels = {}
   const names = (Object.keys(upgrades) as UpgradeName[]).filter(
     (name) =>
       upgrades[name].levels < Infinity &&
-      (heroOf(name) ?? heir.hero) === heir.hero,
+      (heroOf(name) ?? ringer.hero) === ringer.hero,
   )
   for (let i = 0; i < LEVELS + part * LEVELS_EACH; i += 1) {
     const name = pick(
@@ -74,7 +74,7 @@ export const dailyOf = (day: string): Daily => {
   while (chosen.size < count) chosen.add(pick(keeper, candleNames))
   return {
     random: draw(keeper, 2 ** 32),
-    heir,
+    ringer,
     levels,
     part,
     candles: candleNames.filter((name) => chosen.has(name)),

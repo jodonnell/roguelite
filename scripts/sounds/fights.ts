@@ -1,6 +1,6 @@
 import type { HeroName } from "@/src/sim/heroes"
 import { enterRoom } from "@/src/sim/doors"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { createLegacy } from "@/src/sim/legacy"
 import { type LordName, lordNames, lords } from "@/src/sim/lords"
 import type { Lord } from "@/src/sim/lords/lord"
@@ -96,14 +96,14 @@ const fullest = ({ rooms: inside, castle }: Run) => {
 
 /** The castle of the first seed from this one on that has the room. */
 const castleWith = ({ part, hero, seed, hall }: Fight) => {
-  const heir = { name: "Bot", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Bot", hero, quirk: "storyteller" } as const
   const levels = outfitFor(3000 + part * 1500, seed)
-  const stats = statsOf(heir, levels, { worn: {} })
+  const stats = statsOf(ringer, levels, { worn: {} })
   const isLord = !!hall && rooms[hall].kind === "boss"
   for (let random = seed; random < seed + 400; random += 1) {
     const run = startRun({
       random,
-      heir,
+      ringer,
       levels,
       stats,
       part,

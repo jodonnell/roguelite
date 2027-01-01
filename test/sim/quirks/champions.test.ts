@@ -12,7 +12,7 @@ import { foesOf, untilTrick } from "../champions/arena"
 import { play, playUntil } from "../play"
 import { calmFoe, goldAround, runWith } from "./odd"
 
-/** An heir with this quirk, and one foe in front of it. */
+/** A ringer with this quirk, and one foe in front of it. */
 const meet = (quirk: QuirkName, kind: Foe["kind"], isChampion = true) => {
   const run = runWith(quirk)
   const { x, y } = run.hero

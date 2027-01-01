@@ -36,10 +36,10 @@ const changesIn = (
 
 const choiceOn = (page: Page): string | undefined => {
   switch (page.name) {
-    case "heirs": {
+    case "ringers": {
       const [chosen, ...others] = [
-        page.heirs[page.chosen],
-        ...page.heirs.filter((_, i) => i !== page.chosen),
+        page.ringers[page.chosen],
+        ...page.ringers.filter((_, i) => i !== page.chosen),
       ].map(({ hero, quirk }) => `${hero} (${quirk})`)
       return `${chosen}, not ${others.join(" or ")}`
     }

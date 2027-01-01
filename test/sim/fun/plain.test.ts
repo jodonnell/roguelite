@@ -27,7 +27,7 @@ const keysAt = (at: number, more: Partial<Input> = {}): Input => ({
 const begin = (hero: HeroName, fun?: FunName): Run => {
   const run = newRun({
     seed: 4,
-    heir: { name: "Wren", hero, quirk: "storyteller" },
+    ringer: { name: "Wren", hero, quirk: "storyteller" },
     stats: { ...heroes[hero].stats, health: 5000 },
   })
   if (fun) run.fun = createFun(fun)

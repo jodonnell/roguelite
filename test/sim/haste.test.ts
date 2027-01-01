@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { HASTE_FROM } from "@/src/sim/haste"
 import { type HeroName, heroes } from "@/src/sim/heroes"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { GALLOP_PACE, RUN_UP_STEPS } from "@/src/sim/heroes/knacks/warhorse"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { releaseHunter } from "@/src/sim/hunter/stepHunter"
@@ -25,8 +25,8 @@ const LONG = wide("#".repeat(64))
 const ENDS = 24
 
 const inRoom = (hero: HeroName = "bellguard", picture = LONG): Run => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const run = runIn(picture, { heir, stats: statsOf(heir, {}) })
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+  const run = runIn(picture, { ringer, stats: statsOf(ringer, {}) })
   run.rooms[run.at].color = 1
   return run
 }
@@ -74,7 +74,7 @@ describe("a room that is won", () => {
     const { knack, x } = run.hero
     expect(knack?.of === "warhorse" && knack.phase).toBe("gallop")
     expect(x).toBeLessThan(40 * CELL)
-    const walk = statsOf(run.heir, {}).speed
+    const walk = statsOf(run.ringer, {}).speed
     expect(pace(run)).toBeGreaterThan(walk * GALLOP_PACE)
     // But it isn't hurled along.
     expect(pace(run)).toBeLessThan(walk * GALLOP_PACE * 1.3)

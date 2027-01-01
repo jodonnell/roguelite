@@ -87,7 +87,7 @@ const isBarred = ({ x, y }: Piece, { hero }: Run, way: number) => {
 }
 
 /**
- * The full stop after the last thing that is told of the heir before. `spin` is how much
+ * The full stop after the last thing that is told of the ringer before. `spin` is how much
  * has been written since it was knocked off, in steps.
  */
 export const fullStop: FurnitureKind = {

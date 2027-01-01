@@ -17,38 +17,38 @@ import type { Upgrade } from "./upgrades/upgrade"
 import { type WeaponName, weapons } from "./weapons"
 import { layDown, wield } from "./weapons/wield"
 
-export type Heir = Readonly<{
+export type Ringer = Readonly<{
   name: string
   hero: HeroName
   quirk: QuirkName
-  /** Some heirs of an old family have two. */
+  /** Some ringers of an old family have two. */
   second?: QuirkName
   /** A line about it and those before it. */
   tale?: string
 }>
 
-/** Whoever draws the heirs, and the family that they are born into. */
+/** Whoever draws the ringers, and the family that they are born into. */
 type Family = Keeper &
   Readonly<{
     family?: readonly Ancestor[]
-    /** What it has bought. If it isn't said, all kinds of heirs are born into it. */
+    /** What it has bought. If it isn't said, all kinds of ringers are born into it. */
     levels?: Levels
   }>
 
-const HEIRS = 3
+const RINGERS = 3
 /** One in this many has learned from somebody. The first asked learned from the last. */
 const TAKES_AFTER = 2
-/** From so many who went before on, one in a few heirs has two quirks. */
+/** From so many who went before on, one in a few ringers has two quirks. */
 const OLD_FAMILY = 5
 const HAS_SECOND = 3
-/** Until so many heirs have met a lord, the last one's hero is offered again. */
+/** Until so many ringers have met a lord, the last one's hero is offered again. */
 const LEARNING = 2
 /** No name comes again before so many others were seen. */
 const REMEMBERED = 20
 
-const lastNameOf = ({ name }: Heir) => name.split(" ").slice(1).join(" ")
+const lastNameOf = ({ name }: Ringer) => name.split(" ").slice(1).join(" ")
 
-/** Whether an heir has got as far as to the lord of a part. */
+/** Whether a ringer has got as far as to the lord of a part. */
 const hasMetLord = ({ hasWon, lords = 0, part = 0, felledBy }: Ancestor) =>
   hasWon ||
   lords > 0 ||
@@ -65,16 +65,16 @@ const learnedBy = (family: readonly Ancestor[]): HeroName | null =>
     : null
 
 /**
- * Draws a few heirs that have nothing in common with each other, though some have
+ * Draws a few ringers that have nothing in common with each other, though some have
  * something of those who went before them, and some are named after what the family
  * has done. Whoever is new to the family is one of them. The first is of the hero that
  * the last one was, until the family knows its way.
  */
-export const drawHeirs = (
+export const drawRingers = (
   keeper: Family,
   gone = keeper.family?.length ?? MANY_GONE,
   deeds: readonly DeedName[] = [],
-): Heir[] => {
+): Ringer[] => {
   const { family = [], levels } = keeper
   const firstNames = [...FIRST_NAMES, ...namesFrom(deeds, "first")]
   const lastNames = [...LAST_NAMES, ...namesFrom(deeds, "last")]
@@ -82,7 +82,7 @@ export const drawHeirs = (
   const { has, isNew: isFresh } = almanacFor(Math.max(1, gone))
   const last = family.at(-1)
   const learned = learnedBy(family)
-  const heirs: Heir[] = []
+  const ringers: Ringer[] = []
   const recent = family.slice(-REMEMBERED)
   const used: string[] = recent.map(({ name }) => name.split(" ")[0])
   // Nobody is related to anybody, so nobody has the last name of another.
@@ -115,10 +115,11 @@ export const drawHeirs = (
   const pickQuirk = () =>
     pickNew(freshOf.quirk().length > 0 ? freshOf.quirk() : open.quirk)
 
-  for (let i = 0; i < HEIRS; i += 1) {
+  for (let i = 0; i < RINGERS; i += 1) {
     const isLike = last && draw(keeper, TAKES_AFTER) === 0
-    // Nobody has learned from another what the last heirs are needed to show.
-    const isFree = (way: "hero" | "quirk") => freshOf[way]().length < HEIRS - i
+    // Nobody has learned from another what the last ringers are needed to show.
+    const isFree = (way: "hero" | "quirk") =>
+      freshOf[way]().length < RINGERS - i
     const likeness = isLike
       ? likenessTo(keeper, i === 0 ? last : pick(keeper, family), isNew, isFree)
       : null
@@ -140,8 +141,8 @@ export const drawHeirs = (
     const surname = pickNew(otherNames)
     used.push(first, surname)
     if (second) used.push(second)
-    const told = heirs.map(({ tale }) => tale ?? "")
-    heirs.push({
+    const told = ringers.map(({ tale }) => tale ?? "")
+    ringers.push({
       name: `${first} ${surname}`,
       hero,
       quirk,
@@ -149,10 +150,10 @@ export const drawHeirs = (
       tale: tellOf(keeper, { hero, quirk }, last, likeness ?? undefined, told),
     })
   }
-  return heirs
+  return ringers
 }
 
-/** What an heir can have learned from another that none of the others has yet. */
+/** What a ringer can have learned from another that none of the others has yet. */
 const likenessTo = (
   keeper: Keeper,
   of: Ancestor,
@@ -165,15 +166,15 @@ const likenessTo = (
   return ways.length > 0 ? { of, in: pick(keeper, ways) } : null
 }
 
-/** How far an upgrade has come for an heir: that of another hero is none to it. */
+/** How far an upgrade has come for a ringer: that of another hero is none to it. */
 export const levelFor = (
-  heir: Pick<Heir, "hero">,
+  ringer: Pick<Ringer, "hero">,
   levels: Levels,
   name: UpgradeName,
 ): number =>
-  (heroOf(name) ?? heir.hero) === heir.hero ? (levels[name] ?? 0) : 0
+  (heroOf(name) ?? ringer.hero) === ringer.hero ? (levels[name] ?? 0) : 0
 
-/** What changes an heir's stats, beside what its family has bought. */
+/** What changes a ringer's stats, beside what its family has bought. */
 export type Outfit = Readonly<{
   /** Another than the one that it sets out with, as in `Run`. */
   weapon?: WeaponName | null
@@ -184,37 +185,43 @@ export type Outfit = Readonly<{
   born?: Strength
 }>
 
-/** What an heir is good and bad at: its hero's stats, and all that changes them. */
+/** What a ringer is good and bad at: its hero's stats, and all that changes them. */
 export const statsOf = (
-  heir: Heir,
+  ringer: Ringer,
   levels: Levels,
   { weapon = null, worn = {}, deeds = [], born = BORN }: Outfit = {},
 ): Stats => {
-  const kind = heroes[heir.hero]
+  const kind = heroes[ringer.hero]
   const stats: Stats = weapon ? wield(kind, weapons[weapon]) : { ...kind.stats }
   beginWeak(stats, born)
   // Always in the same order, whichever was bought first.
   for (const name of Object.keys(upgrades) as UpgradeName[]) {
     const { change }: Upgrade = upgrades[name]
-    const level = levelFor(heir, levels, name)
+    const level = levelFor(ringer, levels, name)
     if (level > 0) change?.(stats, level)
   }
   putMightIn(stats)
-  applyBoons(stats, deeds, heir.hero)
+  applyBoons(stats, deeds, ringer.hero)
   wear(stats, worn)
-  for (const { change } of quirksOf(heir)) change?.(stats)
+  for (const { change } of quirksOf(ringer)) change?.(stats)
   return stats
 }
 
 /** What the hero of a run is with all that it holds and wears now. */
-export const freshStats = ({ heir, levels, weapon, gear, deeds }: Run): Stats =>
-  statsOf(heir, levels, { weapon, worn: gear.worn, deeds: deeds.boons })
+export const freshStats = ({
+  ringer,
+  levels,
+  weapon,
+  gear,
+  deeds,
+}: Run): Stats =>
+  statsOf(ringer, levels, { weapon, worn: gear.worn, deeds: deeds.boons })
 
 /**
  * What the hero of a run is by itself, whatever it has found. A knack is as strong
  * as this, so that a weapon makes it neither stronger nor weaker.
  */
-export const ownStats = ({ weapon, stats, heir }: Run): Stats => {
+export const ownStats = ({ weapon, stats, ringer }: Run): Stats => {
   if (!weapon) return stats
-  return layDown(heroes[heir.hero], weapons[weapon], stats)
+  return layDown(heroes[ringer.hero], weapons[weapon], stats)
 }

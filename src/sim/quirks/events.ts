@@ -13,7 +13,7 @@ export type QuirkEvent = Readonly<
   | { type: "bow" }
   /** A goose bites, or has eaten a cake. */
   | { type: "honk" | "gobble" }
-  /** A shadow strikes as its heir did before. */
+  /** A shadow strikes as its ringer did before. */
   | { type: "echo" }
   /** Rain puts out a fire. */
   | { type: "douse" }
@@ -27,7 +27,7 @@ export type QuirkEvent = Readonly<
   /** A flower comes up, or is picked and heals this much. */
   | { type: "sprout" }
   | { type: "picked"; value: number }
-  /** A chairwoman puts her heir on its feet again. */
+  /** A chairwoman puts her ringer on its feet again. */
   | { type: "helpedUp" }
   /** One more hat on the head, or some fewer. */
   | { type: "hatOn"; hats: number }

@@ -15,7 +15,7 @@ const basket = (take: Partial<Take>): Scene =>
       const { hero, rooms, at } = run
       const piece = createPiece("washBasket", 9, hero.x + 120, hero.y)
       rooms[at].pieces.push(piece)
-      run.heir = { ...run.heir, quirk: "storyteller" }
+      run.ringer = { ...run.ringer, quirk: "storyteller" }
       run.homeward = { ways: [{ room: at, piece: 9 }], ride: null }
       run.gold = 412
     },
@@ -23,7 +23,7 @@ const basket = (take: Partial<Take>): Scene =>
     ...take,
   })
 
-/** The first heir of all, who finds some gold and then a way home. */
+/** The first ringer of all, who finds some gold and then a way home. */
 const firstWayHome = (): Scene => {
   const game = createGame({
     seed: 5,

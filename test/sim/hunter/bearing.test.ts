@@ -34,7 +34,7 @@ describe("the hunter bears what isn't a blow as a lord does", () => {
   it("is soon itself again when it was robbed", () => {
     const lastsFor = (kind: FoeName) => {
       const run = runIn(HALL, {
-        heir: { name: "Wren", hero: "magpie", quirk: "storyteller" },
+        ringer: { name: "Wren", hero: "magpie", quirk: "storyteller" },
         stats: heroes.magpie.stats,
       })
       const { hero } = run

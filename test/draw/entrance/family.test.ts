@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { atHomeOf } from "@/src/draw/entrance/family"
-import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { FIRST_RINGER } from "@/src/sim/firstCastle"
 import { type Ancestor, createLegacy } from "@/src/sim/legacy"
 import { parts } from "@/src/sim/parts"
 
-const run = { heir: FIRST_HEIR }
+const run = { ringer: FIRST_RINGER }
 const gone = (more: Partial<Ancestor>): Ancestor => ({
-  ...FIRST_HEIR,
+  ...FIRST_RINGER,
   gold: 0,
   rooms: 1,
   hasWon: false,
@@ -14,9 +14,9 @@ const gone = (more: Partial<Ancestor>): Ancestor => ({
 })
 
 describe("what the front hall shows of a family", () => {
-  it("is one hat for the first heir, no lord and an empty jar", () => {
+  it("is one hat for the first ringer, no lord and an empty jar", () => {
     const { hats, lords, gold } = atHomeOf(createLegacy(1), run)
-    expect(hats).toEqual([FIRST_HEIR.hero])
+    expect(hats).toEqual([FIRST_RINGER.hero])
     expect(lords).toEqual(parts.map(() => false))
     expect(gold).toBe(0)
   })
@@ -29,7 +29,7 @@ describe("what the front hall shows of a family", () => {
       gone({ hero: "angler" }),
     ]
     const { hats } = atHomeOf({ ...createLegacy(1), family }, run)
-    expect(hats).toEqual(["foxglove", "angler", FIRST_HEIR.hero])
+    expect(hats).toEqual(["foxglove", "angler", FIRST_RINGER.hero])
   })
 
   it("is a light for each part whose lord was beaten, whichever of them it was", () => {

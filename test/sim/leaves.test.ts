@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
 
@@ -112,7 +112,7 @@ describe("a leaf", () => {
   it("tears under what springs up again from it, too", () => {
     const run = onLeaf()
     // The steeple bounces on for as long as the key is held.
-    run.stats = statsOf(run.heir, {}, { weapon: "steeple" })
+    run.stats = statsOf(run.ringer, {}, { weapon: "steeple" })
     Object.assign(run.hero, { y: LEAF_TOP - CELL, isGrounded: false })
     const events = playUntil(run, ({ hero }) => hero.hasSlammed, {
       attack: true,

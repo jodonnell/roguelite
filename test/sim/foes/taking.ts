@@ -14,8 +14,8 @@ export const him = (run: Run) => {
 }
 
 export const atHim = (hero: HeroName = "bellguard", seed = 1) => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  return atBoss("recordHall", { seed, heir, stats: heroes[hero].stats })
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+  return atBoss("recordHall", { seed, ringer, stats: heroes[hero].stats })
 }
 
 /** He does nothing for a long while. */

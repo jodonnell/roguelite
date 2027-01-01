@@ -55,7 +55,7 @@ describe("the storyteller", () => {
     const tell = createTeller()
     const run = goDeeper(runWith("storyteller"))
     const lines: readonly string[] = LINES.deeper.map((line) =>
-      line.replaceAll("%", run.heir.name.split(" ")[0]),
+      line.replaceAll("%", run.ringer.name.split(" ")[0]),
     )
     expect(lines).toContain(tell(run)?.text)
   })

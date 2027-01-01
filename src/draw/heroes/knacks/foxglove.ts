@@ -15,7 +15,7 @@ import {
 import { wayToGo } from "@/src/sim/heroes/knacks/garden/bolts"
 import { wayOfLight } from "@/src/sim/heroes/styles/foxglove"
 import { isStoneAt } from "@/src/sim/grid"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 import type { GameEvent } from "@/src/sim/events"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isWon } from "@/src/sim/room"

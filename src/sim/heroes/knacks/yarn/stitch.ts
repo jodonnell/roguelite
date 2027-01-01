@@ -1,7 +1,7 @@
 import { boxOf, type Direction, middleOf, overlaps } from "@/src/sim/body"
 import { foeWith } from "@/src/sim/foes/foe"
 import { startMove } from "@/src/sim/hero"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { isHeavy } from "./heavy"

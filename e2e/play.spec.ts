@@ -20,7 +20,7 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
     await expect(page.locator("html[data-started]")).toBeAttached()
   })
   expect(await screenOf(page)).toBe("title")
-  for (const screen of ["heirs", "upgrades", "run"] as const) {
+  for (const screen of ["ringers", "upgrades", "run"] as const) {
     await test.step(screen, () => pressUntil(page, screen))
   }
 
@@ -73,12 +73,12 @@ test("a mouse leads into the castle too", async ({ page }) => {
       await page.mouse.up()
       await passStep(page)
     })
-  await clickUntil(STAGE_WIDTH / 2, STAGE_HEIGHT / 2, "heirs")
-  // The middle of the tail is nearly where the heir in the middle was.
+  await clickUntil(STAGE_WIDTH / 2, STAGE_HEIGHT / 2, "ringers")
+  // The middle of the tail is nearly where the ringer in the middle was.
   const [x, y] = [STAGE_WIDTH / 2, STAGE_HEIGHT / 2]
   await clickUntil(x, y, "upgrades")
 
-  // A feather lies where the heir was. More clicks there don't buy it, nor does
+  // A feather lies where the ringer was. More clicks there don't buy it, nor does
   // a mouse that only trembles choose it.
   await page.evaluate(() => {
     game.legacy.gold = 10_000

@@ -138,7 +138,7 @@ describe("the way to the options", () => {
     expect(game.screen.name).toBe("title")
     press("up")
     press("confirm")
-    expect(game.screen.name).toBe("heirs")
+    expect(game.screen.name).toBe("ringers")
   })
 
   it("leads to the left and right as well, as the choices stand in a row", () => {
@@ -165,7 +165,7 @@ describe("the way to the options", () => {
     expect(screen.isPaused).toBe(false)
   })
 
-  it("isn't there in the middle of a run, nor on the pages of the heirs", () => {
+  it("isn't there in the middle of a run, nor on the pages of the ringers", () => {
     const { press, menu, toRun, wait, game } = all
     press("confirm")
     wait(60)

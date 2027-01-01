@@ -58,7 +58,7 @@ const breakChest = (run: Run, at: number) => {
 const bundlesIn = (run: Run, at: number) =>
   run.finds.bundles.filter(({ room }) => room === at)
 
-/** The heirs for whom finds are open, and whose castle isn't all open yet. */
+/** The ringers for whom finds are open, and whose castle isn't all open yet. */
 const YOUNG = [2, 3, 5, 7]
 const runsOf = (gone: number, part = 0) =>
   [1, 2, 3, 4].map((seed) => newRun({ gone, seed, part }))
@@ -76,7 +76,7 @@ describe("the first hall that shuts", () => {
     }
   })
 
-  it("is there for every heir who can have one", () => {
+  it("is there for every ringer who can have one", () => {
     for (const run of YOUNG.flatMap((gone) => runsOf(gone))) {
       expect(gatedIn(run)).not.toEqual([])
     }
@@ -114,7 +114,7 @@ describe("the first hall that shuts", () => {
     }
   })
 
-  it("leaves none for the first heirs, nor further in", () => {
+  it("leaves none for the first ringers, nor further in", () => {
     for (const run of [...runsOf(0), ...runsOf(1), ...runsOf(9, 1)]) {
       for (const room of gatedIn(run).slice(0, 1)) {
         winRoom(run, room)

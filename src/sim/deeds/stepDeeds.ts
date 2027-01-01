@@ -7,7 +7,7 @@ import { type DeedName, deedNames, deedOf } from "./index"
 /** The deeds in a run: those done before it, those done in it, and what counts. */
 export type RunDeeds = {
   known: readonly DeedName[]
-  /** Those that make this heir stronger. */
+  /** Those that make this ringer stronger. */
   boons: readonly DeedName[]
   done: DeedName[]
   feats: Feats

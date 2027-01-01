@@ -7,7 +7,7 @@ import { newRun } from "../../sim/play"
 
 const runOf = (hero: HeroName) => {
   const run = newRun()
-  run.heir = { ...run.heir, hero }
+  run.ringer = { ...run.ringer, hero }
   run.stats = { ...run.stats, ...heroes[hero].stats }
   return run
 }

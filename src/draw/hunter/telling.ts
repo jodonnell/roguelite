@@ -91,14 +91,14 @@ const CALLED = "You rang?"
 /** One meeting in so many has it say something. */
 const SELDOM = 3
 
-type Taunted = Pick<Run, "hoard" | "hunter" | "heir">
+type Taunted = Pick<Run, "hoard" | "hunter" | "ringer">
 
 /** What it says as it comes in, if it says anything: always the same in one run. */
-export const tauntOf = ({ hoard, hunter, heir }: Taunted): string => {
+export const tauntOf = ({ hoard, hunter, ringer }: Taunted): string => {
   const { kept, taken, felled } = hoard
   if (hunter?.isCalled) return CALLED
   // By chance, but without a die: nothing else in the run may change by it.
-  const chance = taken + felled * 7 + heir.name.length * 5
+  const chance = taken + felled * 7 + ringer.name.length * 5
   if (kept.length === 0 || chance % SELDOM !== 0) return ""
   const turn = Math.floor(chance / SELDOM)
   const { name } = kept[turn % kept.length]

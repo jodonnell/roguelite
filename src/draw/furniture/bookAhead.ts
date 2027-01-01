@@ -174,7 +174,7 @@ const WRITES = 22
 
 export const bookAhead = secretLook({
   glasses: [shelf, cover, page, ahead, quill, unlit, lit],
-  create(piece, { heir: { name } }) {
+  create(piece, { ringer: { name } }) {
     const isFixed = true
     const lines = Array.from({ length: LINES_KEPT }, (_, i) =>
       words("", LINE.x, LINE.from + i * LINE.apart, {

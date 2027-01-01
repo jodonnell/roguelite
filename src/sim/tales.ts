@@ -1,4 +1,4 @@
-import type { Heir } from "./heirs"
+import type { Ringer } from "./ringers"
 import type { HeroName } from "./heroes"
 import { parts } from "./parts"
 import type { Ancestor } from "./legacy"
@@ -6,7 +6,7 @@ import type { QuirkName } from "./quirks"
 import { type Keeper, pick } from "./random"
 
 /*
- * A line about each heir: what it is like as a hero, what is odd about it, and what
+ * A line about each ringer: what it is like as a hero, what is odd about it, and what
  * it has learned or heard from those who went before. Any of these goes with any other, as
  * "Rings when it nods, owes a goose an apology, and means to get further than Wren."
  */
@@ -275,15 +275,15 @@ const causeOf = ({
   return lost === 0 ? "poor" : "late"
 }
 
-const firstNameOf = ({ name }: Pick<Heir, "name">) => name.split(" ")[0]
+const firstNameOf = ({ name }: Pick<Ringer, "name">) => name.split(" ")[0]
 
-/** From whom an heir has learned, and what. */
+/** From whom a ringer has learned, and what. */
 export type Likeness = Readonly<{ of: Ancestor; in: keyof typeof LIKE }>
 
 /** `told` is what is said of those next to it. */
 export const tellOf = (
   keeper: Keeper,
-  { hero, quirk }: Pick<Heir, "hero" | "quirk">,
+  { hero, quirk }: Pick<Ringer, "hero" | "quirk">,
   last?: Ancestor,
   likeness?: Likeness,
   told: readonly string[] = [],

@@ -5,7 +5,7 @@ import { calmFoe, runWith } from "./odd"
 describe("green fingers", () => {
   const withFlower = () => {
     const run = runWith("greenFingers")
-    // For a first heir, no Candleback that falls spills its candle.
+    // For a first ringer, no Candleback that falls spills its candle.
     run.gone = 0
     const foe = calmFoe(run)
     Object.assign(foe, { x: run.hero.x + 120, health: 1 })
@@ -19,7 +19,7 @@ describe("green fingers", () => {
     expect(run.odd.flowers?.[0].y).toBe(run.hero.y)
   })
 
-  it("do the heir good, once, when the flower has grown", () => {
+  it("do the ringer good, once, when the flower has grown", () => {
     const run = withFlower()
     run.hero.health = 10
     const [flower] = run.odd.flowers ?? []
@@ -29,7 +29,7 @@ describe("green fingers", () => {
     expect(run.hero.health).toBeGreaterThan(10)
   })
 
-  it("leave the flower for later if the heir is well", () => {
+  it("leave the flower for later if the ringer is well", () => {
     const run = withFlower()
     run.hero.x = run.odd.flowers?.[0].x ?? 0
     play(run, {}, 200)

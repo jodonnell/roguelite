@@ -1,4 +1,4 @@
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { countOf, type Item, pieceOf, type SetName, setOf } from "./index"
@@ -72,19 +72,19 @@ const byOf = (way: Way, before: number, after: number): number => {
 }
 
 /** All of a run that says what somebody is like. */
-type Dressed = Pick<Run, "heir" | "levels"> &
+type Dressed = Pick<Run, "ringer" | "levels"> &
   Readonly<{ gear: Pick<Run["gear"], "worn"> }>
 
-/** What would change if the heir put this on, beside what it has on. */
+/** What would change if the ringer put this on, beside what it has on. */
 export const compare = (
-  { heir, levels, gear }: Dressed,
+  { ringer, levels, gear }: Dressed,
   item: Item,
 ): Comparison => {
   const { slot } = pieceOf(item.piece)
   const old = gear.worn[slot]
   const worn = { ...gear.worn, [slot]: item }
-  const before = statsOf(heir, levels, { worn: gear.worn })
-  const after = statsOf(heir, levels, { worn })
+  const before = statsOf(ringer, levels, { worn: gear.worn })
+  const after = statsOf(ringer, levels, { worn })
   const changes = TOLD.flatMap(({ stat, words, way, isLess = false }) => {
     const change = byOf(way, Number(before[stat]), Number(after[stat]))
     const by = Math.round(isLess ? -change : change)

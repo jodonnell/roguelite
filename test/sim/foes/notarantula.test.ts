@@ -27,7 +27,7 @@ const DEADLY = ["bath", "carpet", "silver", "cat"] as const
 const meet = (hero: HeroName = "bellguard", seed = 1): Run =>
   atBoss("lastWill", {
     seed,
-    heir: { name: "Oda", hero, quirk: "storyteller" },
+    ringer: { name: "Oda", hero, quirk: "storyteller" },
     stats: heroes[hero].stats,
   })
 /** She has just hung this up, and nothing else. */

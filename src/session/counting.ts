@@ -1,4 +1,4 @@
-import type { Heir } from "@/src/sim/heirs"
+import type { Ringer } from "@/src/sim/ringers"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import type { Buttons } from "./buttons"
@@ -51,7 +51,7 @@ const countDays = (storage: SaveStorage, today: string): number => {
 
 const partOf = ({ part }: Run) => `part-${part + 1}`
 
-const isSame = (one: Heir, other: Heir) =>
+const isSame = (one: Ringer, other: Ringer) =>
   one.name === other.name && one.hero === other.hero
 
 type Options = Readonly<{
@@ -80,7 +80,7 @@ export const createCounting = ({ comfort, storage, today, send }: Options) => {
 
   const begin = (now: Run): string[] => {
     const isDeeper =
-      run !== null && isSame(now.heir, run.heir) && now.part > run.part
+      run !== null && isSame(now.ringer, run.ringer) && now.part > run.part
     run = now
     hasEnded = false
     if (isDeeper) return [`reached/${partOf(now)}`]
@@ -89,7 +89,7 @@ export const createCounting = ({ comfort, storage, today, send }: Options) => {
     return [
       ...(days > 1 ? [`back-on/day-${Math.min(days, 10)}`] : []),
       // One that was kept from an earlier visit is on its way already.
-      `${now.step > 1 ? "goes-on" : "run"}/${now.heir.hero}`,
+      `${now.step > 1 ? "goes-on" : "run"}/${now.ringer.hero}`,
       ...(RUNS.includes(runs) ? [`visit/${runs}-runs`] : []),
     ]
   }

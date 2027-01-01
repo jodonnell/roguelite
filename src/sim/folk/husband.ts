@@ -19,7 +19,7 @@ const RUMOR: Gossip = {
   aim: "That one? At the head, I hear. Do wear one.",
 }
 
-/** What he has heard of the one that comes after gold, a tale for each heir. */
+/** What he has heard of the one that comes after gold, a tale for each ringer. */
 const TALES: readonly (readonly Line[])[] = [
   [
     "Has the Vespergilt been to see you? It was her purse once. My wife's.",
@@ -103,7 +103,7 @@ export const husband: Folk = {
     {
       needs: 3,
       lines: [
-        "That walk, #heir! It has been in front of me all this time. It is hers.",
+        "That walk, #ringer! It has been in front of me all this time. It is hers.",
         "She was the first ringer to go in. She taught the second, and so on, up to you.",
         {
           text: "Stand up straight. No, straighter. There she is.",

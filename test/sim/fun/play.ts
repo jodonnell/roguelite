@@ -26,7 +26,7 @@ export const trying = (
   foes: readonly (readonly [kind: FoeName, away: number])[] = [],
 ): Run => {
   const run = runIn(HALL, {
-    heir: { name: "Wren", hero, quirk: "storyteller" },
+    ringer: { name: "Wren", hero, quirk: "storyteller" },
     stats: heroes[hero].stats,
   })
   run.fun = createFun(name)

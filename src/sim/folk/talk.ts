@@ -34,7 +34,7 @@ const show = (run: Run, guest: Guest, { lines, choices = [] }: Saying) => {
   say(run, guest, "speaks")
 }
 
-/** What it has to tell to this heir, before it comes to the point. */
+/** What it has to tell to this ringer, before it comes to the point. */
 const tell = (run: Run, guest: Guest, folk: Folk): Line[] => {
   if (guest.state === AT_SUPPER) return sayAtSupper(run, guest)
   const memory = memoryOf(run, guest.name)

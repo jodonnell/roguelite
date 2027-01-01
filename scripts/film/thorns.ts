@@ -17,7 +17,7 @@ const watch = (
   steps = 200,
 ): Scene => {
   const run = runInRoom(room, "bellguard", 3)
-  run.heir = { ...run.heir, quirk: "goodNapper" }
+  run.ringer = { ...run.ringer, quirk: "goodNapper" }
   const [x, y] = [(column + 0.5) * CELL, floor * CELL]
   standAt(run, x, y)
   const here = run.rooms[run.at]

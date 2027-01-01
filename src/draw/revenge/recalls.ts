@@ -15,7 +15,7 @@ import { lordName } from "./names"
 
 /*
  * A lord that has felled somebody of the family says so, across its window, in place of
- * its name: with the picture of the dead heir, and what it did to it in large letters.
+ * its name: with the picture of the dead ringer, and what it did to it in large letters.
  * These jump as it winds up for the very same. If that is dodged, the picture is back in
  * color over the hero. If not, the lord is pleased with itself.
  */
@@ -85,8 +85,8 @@ const createPicture = (hero: HeroName, isBright: boolean) => {
   }
 }
 
-const createRecall = (revenge: Revenge, heir: string) => {
-  const { says, deed } = comesLine(revenge, heir)
+const createRecall = (revenge: Revenge, ringer: string) => {
+  const { says, deed } = comesLine(revenge, ringer)
   const picture = createPicture(revenge.victim.hero, false)
   const glass = new Graphics()
   const line = words(`“${says}`, 0, -62, {
@@ -232,10 +232,10 @@ export const createRecallsView = () => {
       shown = run
       at = run.at
       steps += 1
-      const { revenge, heir, hero } = run
+      const { revenge, ringer, hero } = run
       if (!revenge) return
       if (!recall && revenge.state === "waits") {
-        recall = createRecall(revenge, heir.name)
+        recall = createRecall(revenge, ringer.name)
         behind.addChild(recall.view)
         recall.view.visible = false
       }
@@ -249,7 +249,7 @@ export const createRecallsView = () => {
       }
       if (what === "pleased") {
         since = 0
-        const text = pleasedLine(revenge, heir.name)
+        const text = pleasedLine(revenge, ringer.name)
         pleased = { text, view: createPlate({ says: text, size: 54 }, 0) }
         front.addChild(pleased.view)
       }

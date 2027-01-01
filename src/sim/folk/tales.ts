@@ -20,7 +20,7 @@ export const endedOf = (known: Known): FolkName[] =>
     return memory && isEnded(name, memory)
   })
 
-/** What it says of the last heir: what that did, or how it ended. */
+/** What it says of the last ringer: what that did, or how it ended. */
 export const greetingOf = (folk: Folk, memory: Memory): Line => {
   const { met, did, fate } = memory
   if (met % 2 === 0 && folk.remembers[did]) return folk.remembers[did]
@@ -38,7 +38,7 @@ export const fillIn = (
     typeof line === "string" ? ({ text: line, mood: "plain" } as const) : line
   const names = {
     "#last": memoryOf(run, name).last,
-    "#heir": firstNameOf(run.heir),
+    "#ringer": firstNameOf(run.ringer),
     ...folkOf(name).names?.(run),
   }
   const filled = Object.entries(names).reduce(
@@ -49,7 +49,7 @@ export const fillIn = (
 }
 
 /** What all of them know once a run is over. */
-export const handDown = ({ heir, ending, folk }: Run): Known => {
+export const handDown = ({ ringer, ending, folk }: Run): Known => {
   const known: Known = {}
   for (const name of Object.keys(folk.known) as FolkName[]) {
     const memory = folk.known[name]
@@ -60,7 +60,7 @@ export const handDown = ({ heir, ending, folk }: Run): Known => {
     known[name] = guest
       ? {
           ...memory,
-          last: firstNameOf(heir),
+          last: firstNameOf(ringer),
           did: guest.did,
           fate: ending ?? "fallen",
           away: 0,

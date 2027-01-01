@@ -26,7 +26,7 @@ const HILL = String.raw`
 `
 
 describe("quirks on a slope", () => {
-  it("has the goose walk down behind its heir, as on even ground", () => {
+  it("has the goose walk down behind its ringer, as on even ground", () => {
     const run = runWith("goose", HILL)
     calmFoe(run)
     playUntil(run, ({ hero }) => hero.tilt !== 0, { right: true })

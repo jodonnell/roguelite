@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { MANY_GONE } from "@/src/sim/almanac"
-import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
+import { drawRingers, type Ringer, statsOf } from "@/src/sim/ringers"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Ancestor } from "@/src/sim/legacy"
@@ -13,20 +13,20 @@ import { FIRST_HEROES } from "@/src/sim/upgrades/eggs"
 import { parts } from "@/src/sim/parts"
 import { play, playUntil, runIn } from "./play"
 
-describe("the heirs to choose from", () => {
-  const heirsOf = (seed: number) => drawHeirs({ random: seedRandom(seed) })
-  const many = Array.from({ length: 200 }, (_, seed) => heirsOf(seed))
+describe("the ringers to choose from", () => {
+  const ringersOf = (seed: number) => drawRingers({ random: seedRandom(seed) })
+  const many = Array.from({ length: 200 }, (_, seed) => ringersOf(seed))
 
   it("are three different heroes with different names", () => {
-    for (const heirs of many) {
-      expect(heirs).toHaveLength(3)
-      expect(new Set(heirs.map(({ hero }) => hero)).size).toBe(3)
-      expect(new Set(heirs.map(({ name }) => name)).size).toBe(3)
+    for (const ringers of many) {
+      expect(ringers).toHaveLength(3)
+      expect(new Set(ringers.map(({ hero }) => hero)).size).toBe(3)
+      expect(new Set(ringers.map(({ name }) => name)).size).toBe(3)
     }
   })
 
   it("are the same for the same seed", () => {
-    expect(heirsOf(4)).toEqual(heirsOf(4))
+    expect(ringersOf(4)).toEqual(ringersOf(4))
   })
 
   it("show every hero and every quirk sooner or later", () => {
@@ -40,10 +40,10 @@ describe("the heirs to choose from", () => {
   })
 })
 
-describe("the kinds of heirs", () => {
+describe("the kinds of ringers", () => {
   const draws = (levels: Levels, family: readonly Ancestor[] = []) =>
     Array.from({ length: 100 }, (_, seed) =>
-      drawHeirs({ random: seedRandom(seed), family, levels }, MANY_GONE).map(
+      drawRingers({ random: seedRandom(seed), family, levels }, MANY_GONE).map(
         ({ hero }) => hero,
       ),
     )
@@ -64,12 +64,12 @@ describe("the kinds of heirs", () => {
 
   it("have whoever has just hatched among the next three", () => {
     const family = FIRST_HEROES.map(of)
-    for (const heirs of draws({ anglerComes: 1 }, family)) {
-      expect(heirs).toContain("angler")
+    for (const ringers of draws({ anglerComes: 1 }, family)) {
+      expect(ringers).toContain("angler")
     }
     const met = { ...of("angler"), lords: 1 }
     const known = draws({ anglerComes: 1 }, [...family, met, met])
-    expect(known.some((heirs) => !heirs.includes("angler"))).toBe(true)
+    expect(known.some((ringers) => !ringers.includes("angler"))).toBe(true)
   })
 })
 
@@ -93,7 +93,7 @@ describe("the hero that a family has just learned", () => {
     Array.from(
       { length: 60 },
       (_, seed) =>
-        drawHeirs({ random: seedRandom(seed), family, levels: {} })[0].hero,
+        drawRingers({ random: seedRandom(seed), family, levels: {} })[0].hero,
     )
 
   it("is on offer again until two of them have met a lord", () => {
@@ -114,17 +114,17 @@ describe("the hero that a family has just learned", () => {
 
   it("leaves room for whoever is new to the family", () => {
     for (let seed = 0; seed < 60; seed += 1) {
-      const heirs = drawHeirs({
+      const ringers = drawRingers({
         random: seedRandom(seed),
         family: [byFoe],
         levels: {},
       })
-      for (const { hero } of heirs.slice(1)) expect(hero).not.toBe("miller")
+      for (const { hero } of ringers.slice(1)) expect(hero).not.toBe("miller")
     }
   })
 })
 
-describe("the heirs of a family", () => {
+describe("the ringers of a family", () => {
   /** One who went before, and never had a thing to do with those drawn here. */
   const elder: Ancestor = {
     name: "Wren Underbell",
@@ -135,22 +135,22 @@ describe("the heirs of a family", () => {
     hasWon: false,
   }
   const elders = (count: number) => Array.from({ length: count }, () => elder)
-  /** Very many heirs that come after these, as if all had opened by then. */
+  /** Very many ringers that come after these, as if all had opened by then. */
   const after = (family: readonly Ancestor[]) =>
     Array.from({ length: 300 }, (_, seed) =>
-      drawHeirs({ random: seedRandom(seed), family }, MANY_GONE),
+      drawRingers({ random: seedRandom(seed), family }, MANY_GONE),
     )
-  const surnameOf = ({ name }: Heir) => name.split(" ")[1]
+  const surnameOf = ({ name }: Ringer) => name.split(" ")[1]
 
   it("have learned from somebody now and then, as their tale says", () => {
-    const heirs = after([elder]).flat()
+    const ringers = after([elder]).flat()
     const taught = /taught by Wren|Wren wore|old things of Wren/
     const caught = /up from Wren|blames Wren|as bad as Wren/
-    const learned = heirs.filter(({ tale = "" }) => taught.test(tale))
-    const odd = heirs.filter(({ tale = "" }) => caught.test(tale))
+    const learned = ringers.filter(({ tale = "" }) => taught.test(tale))
+    const odd = ringers.filter(({ tale = "" }) => caught.test(tale))
     const alike = learned.length + odd.length
-    expect(alike).toBeGreaterThan(heirs.length / 10)
-    expect(alike).toBeLessThan(heirs.length / 2)
+    expect(alike).toBeGreaterThan(ringers.length / 10)
+    expect(alike).toBeLessThan(ringers.length / 2)
     expect(learned.length).toBeGreaterThan(0)
     expect(odd.length).toBeGreaterThan(0)
     expect(learned.every(({ hero }) => hero === elder.hero)).toBe(true)
@@ -158,8 +158,8 @@ describe("the heirs of a family", () => {
   })
 
   it("never have the last name of one who went before, as nobody is related", () => {
-    for (const heir of after([elder]).flat()) {
-      expect(surnameOf(heir)).not.toBe(surnameOf(elder))
+    for (const ringer of after([elder]).flat()) {
+      expect(surnameOf(ringer)).not.toBe(surnameOf(elder))
     }
   })
 
@@ -176,13 +176,13 @@ describe("the heirs of a family", () => {
   })
 
   it("never share a hero, a quirk or a name with each other", () => {
-    for (const heirs of after(elders(30))) {
-      const quirksHere = heirs.flatMap(({ quirk, second }) =>
+    for (const ringers of after(elders(30))) {
+      const quirksHere = ringers.flatMap(({ quirk, second }) =>
         second ? [quirk, second] : [quirk],
       )
       expect(new Set(quirksHere).size).toBe(quirksHere.length)
-      expect(new Set(heirs.map(({ hero }) => hero)).size).toBe(heirs.length)
-      expect(new Set(heirs.map(surnameOf)).size).toBe(heirs.length)
+      expect(new Set(ringers.map(({ hero }) => hero)).size).toBe(ringers.length)
+      expect(new Set(ringers.map(surnameOf)).size).toBe(ringers.length)
     }
   })
 
@@ -206,16 +206,16 @@ describe("the heirs of a family", () => {
   })
 
   it("never end their tales alike when they stand side by side", () => {
-    for (const heirs of [...after([]), ...after([elder])]) {
-      const ends = heirs.map(({ tale }) => tale?.split(", and ").at(-1))
-      expect(new Set(ends).size).toBe(heirs.length)
+    for (const ringers of [...after([]), ...after([elder])]) {
+      const ends = ringers.map(({ tale }) => tale?.split(", and ").at(-1))
+      expect(new Set(ends).size).toBe(ringers.length)
     }
   })
 
   it("speak of how deep in the castle the last one got", () => {
     const deep = after([{ ...elder, part: 2, lords: 1 }]).flat()
     const shallow = after([elder]).flat()
-    const isTold = ({ tale }: Heir) => !!tale?.includes(parts[2].name)
+    const isTold = ({ tale }: Ringer) => !!tale?.includes(parts[2].name)
     expect(deep.some(isTold)).toBe(true)
     expect(shallow.some(isTold)).toBe(false)
     for (const { tale = "" } of deep) {
@@ -249,10 +249,10 @@ describe("the quirks", () => {
 #......@.......#
 ################
 `
-  /** The same heir, with a quirk and without. */
+  /** The same ringer, with a quirk and without. */
   const withQuirk = (quirk: QuirkName) => {
-    const heir = { name: "Wren", hero: "bellguard", quirk } as const
-    return runIn(ROOM, { heir, stats: statsOf(heir, {}) })
+    const ringer = { name: "Wren", hero: "bellguard", quirk } as const
+    return runIn(ROOM, { ringer, stats: statsOf(ringer, {}) })
   }
   const without = () => withQuirk("storyteller")
 
@@ -270,7 +270,7 @@ describe("the quirks", () => {
     return floor - run.hero.y
   }
 
-  it("let a featherlight heir float down while jump is held", () => {
+  it("let a featherlight ringer float down while jump is held", () => {
     const stepsInAir = (run: Run) => {
       let steps = 0
       play(run, { jump: true }, 1)
@@ -285,13 +285,13 @@ describe("the quirks", () => {
     )
   })
 
-  it("make an heir with hiccups hop now and then", () => {
+  it("make a ringer with hiccups hop now and then", () => {
     const run = withQuirk("hiccups")
     playUntil(run, ({ hero }) => !hero.isGrounded)
     playUntil(run, ({ hero }) => hero.isGrounded)
   })
 
-  it("make an heir with a hole in the pocket drop gold when hurt", () => {
+  it("make a ringer with a hole in the pocket drop gold when hurt", () => {
     const run = withQuirk("holeInPocket")
     run.gold = 100
     hurtHero(run, 1, 0)

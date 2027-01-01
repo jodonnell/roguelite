@@ -10,12 +10,12 @@ export const nameOfPrint = (print: Print): string =>
 
 /** What a piece does by itself, in a few plain words: the two things that matter most. */
 export const tellPrint = (
-  { heir, levels }: Pick<Run, "heir" | "levels">,
+  { ringer, levels }: Pick<Run, "ringer" | "levels">,
   print: Print,
 ): string =>
   isOfWeapon(print)
     ? weaponOf(print.weapon).blurb
-    : compare({ heir, levels, gear: { worn: {} } }, print)
+    : compare({ ringer, levels, gear: { worn: {} } }, print)
         .changes.slice(0, 2)
         .map((change) => `${amountOf(change)} ${change.words}`)
         .join(", ")

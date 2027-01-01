@@ -118,11 +118,11 @@ const leave = (run: Run) => {
 
 /** Every other blueprint of gear or so has one of a weapon behind it, which comes loose. */
 const shakeLoose = (run: Run, { x, y, item }: Lying) => {
-  const { gear, heir, levels, part, at } = run
+  const { gear, ringer, levels, part, at } = run
   if (!gear.known || isOfWeapon(item)) return
   const had = gear.prints.filter(isOfWeapon).map(({ weapon }) => weapon)
   const known = [...gear.arms, ...had]
-  const print = drawWeapon(gear, { part, hero: heir.hero, levels, known })
+  const print = drawWeapon(gear, { part, hero: ringer.hero, levels, known })
   const place = print && placeNear(run, x, y)
   if (place) lay(run, at, place, print)
 }

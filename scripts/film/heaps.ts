@@ -36,14 +36,14 @@ const fallen =
     Object.assign(run, { ending: "fallen", felledBy, gold })
     if (share) run.stats.homeShare = share
     if (kind === "vespergilt") {
-      const { hero, name } = run.heir
+      const { hero, name } = run.ringer
       run.gold = Math.floor(gold * run.stats.homeShare)
       run.hoard = takeFrom(run.hoard, { hero, name, gold: gold - run.gold })
     }
     const legacy = createLegacy(1)
     if (!isFirst)
       legacy.family.push({
-        ...run.heir,
+        ...run.ringer,
         name: "Ada Tully",
         gold: 90,
         rooms: 9,
@@ -67,7 +67,7 @@ const atHen = (): Scene => {
   Object.assign(legacy, { gold: 1200, levels: { deepPurse: 2 } })
   const screen = {
     name: "upgrades",
-    heir: run.heir,
+    ringer: run.ringer,
     chosen: "deepPurse",
     refusals: 0,
   } as const

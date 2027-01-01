@@ -39,8 +39,8 @@ const isHit = ({ events }: Run) =>
 
 /** Stands about in a trap until it is hit. */
 const getCaught = (kind: TrapName, hero: HeroName, part: number) => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const { run } = hallWith(PLANS[kind], { heir, stats: heroes[hero].stats })
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+  const { run } = hallWith(PLANS[kind], { ringer, stats: heroes[hero].stats })
   const { left, right } = trapIn(run).box
   for (let i = 0; i < LONG; i += 1) {
     // It goes to and fro a little, as some traps wait for that.
@@ -104,8 +104,8 @@ const HALL = ["####", "#@.#", "####"].join("\n")
 it.each(
   (Object.keys(rooms) as RoomName[]).filter((name) => spikesOf(name).length),
 )("whoever has fallen on the spikes of %s gets off them unhurt", (name) => {
-  const heir = { name: "Wren", hero: slowest, quirk: "storyteller" } as const
-  const plain = runIn(HALL, { heir, stats: heroes[slowest].stats })
+  const ringer = { name: "Wren", hero: slowest, quirk: "storyteller" } as const
+  const plain = runIn(HALL, { ringer, stats: heroes[slowest].stats })
   plain.rooms[plain.at].grid = readPicture(
     rooms[name] as RoomTemplate,
   ).grid.map((cells) => [...cells])

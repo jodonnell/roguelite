@@ -140,7 +140,7 @@ export const walkIn = (boss: FoeName, hero: HeroName, seed: number): Run => {
   for (const { part, lord } of lords) {
     const run = startRun({
       random: seedRandom(seed),
-      heir: { name: "Wren", hero, quirk: "storyteller" },
+      ringer: { name: "Wren", hero, quirk: "storyteller" },
       stats: { ...heroes[hero].stats },
       color: 0,
       part,

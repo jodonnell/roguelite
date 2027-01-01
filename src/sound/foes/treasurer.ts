@@ -2,7 +2,7 @@ import { breath, creak, flap, jingle, squeak } from "../materials"
 import { noise, tone } from "../synth"
 import type { FoeVoice } from "./voice"
 
-/** The rival heir in a nightshirt of hot air: he leaks, and he counts. */
+/** The rival ringer in a nightshirt of hot air: he leaks, and he counts. */
 export const treasurer: Partial<FoeVoice> = {
   idle(synth, { beat, isLaden }) {
     if (beat % 2 !== 1) return

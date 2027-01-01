@@ -78,7 +78,7 @@ const goAfter = (foe: Foe, run: Run) => {
 }
 
 /**
- * The rival heir, under a nightshirt full of hot air. He snatches the gold that
+ * The rival ringer, under a nightshirt full of hot air. He snatches the gold that
  * lies about, and with his net a part of what the hero has. The more he has, the
  * slower he gets: fell him, and it is all there again.
  */

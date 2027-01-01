@@ -10,8 +10,8 @@ import { createPortrait } from "./portrait"
 import { CREAM, createPurse, fitTo, GOLD, say } from "./text"
 
 /*
- * A small window in the dark wall beside that of the title: in there is light on, as an
- * heir is still on its way. Below it is where that is, and what it has on it.
+ * A small window in the dark wall beside that of the title: in there is light on, as a
+ * ringer is still on its way. Below it is where that is, and what it has on it.
  */
 
 const PLACE = { x: 166, y: 226 }
@@ -72,16 +72,16 @@ export const createWaiting = (onTap: () => void) => {
           child.destroy({ children: true })
         }
       }
-      const { heir, gear, weapon, part, gold } = run
+      const { ringer, gear, weapon, part, gold } = run
       const portrait = createPortrait(
-        heir.hero,
+        ringer.hero,
         { width: 176, height: 150, scale: 1 },
         gear.worn,
         weapon,
       )
       hero.addChild(portrait.view)
       ;({ fit } = portrait)
-      name.text = firstName(heir.name)
+      name.text = firstName(ringer.name)
       where.text = parts[part].name
       for (const line of [name, where]) fitTo(line, WIDE)
       const amount = createPurse(0, 0, 32)

@@ -112,7 +112,7 @@ describe("the great record", () => {
 
   it.each(NAMES)("takes down the blows of a %s", (hero) => {
     const run = inHall()
-    run.heir = { ...run.heir, hero }
+    run.ringer = { ...run.ringer, hero }
     Object.assign(run.stats, heroes[hero].stats)
     run.hero.knack = createKnack(hero, run.stats)
     let hasStruck = false

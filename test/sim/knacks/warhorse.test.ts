@@ -33,7 +33,7 @@ const RIGHT = { right: true }
 
 const runWith = (floor: string) => {
   const run = runIn(HALL(floor), {
-    heir: { name: "Wren", hero: "warhorse", quirk: "storyteller" },
+    ringer: { name: "Wren", hero: "warhorse", quirk: "storyteller" },
     stats: heroes.warhorse.stats,
   })
   // They stand and wait, so that only the horse does anything.

@@ -1,5 +1,5 @@
 import { Container } from "pixi.js"
-import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { FIRST_RINGER } from "@/src/sim/firstCastle"
 import type { HeroName } from "@/src/sim/heroes"
 import { OPENING } from "@/src/session/opening"
 import { clamp01, mix, smooth } from "../between"
@@ -20,7 +20,7 @@ type At = Readonly<{
 
 /** Those who are there from the start. The others only join them later. */
 const FAMILY = [
-  FIRST_HEIR.hero,
+  FIRST_RINGER.hero,
   "foxglove",
   "miller",
   "magpie",

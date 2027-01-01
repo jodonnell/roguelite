@@ -8,7 +8,7 @@ import {
   type SetName,
   type Worn,
 } from "@/src/sim/gear"
-import { freshStats } from "@/src/sim/heirs"
+import { freshStats } from "@/src/sim/ringers"
 import type { Run } from "@/src/sim/state"
 
 /** So many pieces of a set, all of one tier. */

@@ -27,7 +27,7 @@ const withPrints = (
 }
 const item = (piece: PieceName, tier = 0): Item => ({ piece, tier })
 
-describe("a blueprint that an heir carries", () => {
+describe("a blueprint that a ringer carries", () => {
   const ended = (ending: Run["ending"]) => {
     const legacy = createLegacy(1)
     const run = newRun()
@@ -114,7 +114,7 @@ describe("having one made", () => {
   })
 })
 
-describe("what the next heir sets out in", () => {
+describe("what the next ringer sets out in", () => {
   it("is one piece for each place, all five from the start", () => {
     const legacy = withPrints(
       Object.fromEntries(pieceNames.map((name) => [name, [0]])),

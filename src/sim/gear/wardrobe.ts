@@ -5,7 +5,7 @@ import { type PieceName, pieceNames, pieceOf, type Worn } from "./index"
 import type { Slot } from "./piece"
 
 /*
- * What the family has to wear. An heir who comes home brings blueprints, and for gold the
+ * What the family has to wear. A ringer who comes home brings blueprints, and for gold the
  * hen has a piece made after one. That is the family's for good, and whoever sets out can
  * wear it: one for each place.
  */
@@ -15,7 +15,7 @@ export type Wardrobe = {
   prints: Partial<Record<PieceName, readonly number[]>>
   /** The tier of each piece that was made. */
   has: Partial<Record<PieceName, number>>
-  /** What the next heir sets out in. */
+  /** What the next ringer sets out in. */
   outfit: Partial<Record<Slot, PieceName>>
 }
 
@@ -64,7 +64,7 @@ export const affordablePieces = (legacy: Buyer): PieceName[] =>
     return offer !== null && offer.gold <= legacy.gold
   })
 
-/** What an heir has on that sets out in this. */
+/** What a ringer has on that sets out in this. */
 export const outfitOf = ({ has, outfit }: Wardrobe): Worn =>
   Object.fromEntries(
     Object.entries(outfit).map(([slot, piece]) => [
@@ -85,7 +85,7 @@ export const wearOwn = (
   return true
 }
 
-/** Brings home the blueprints that an heir has carried. */
+/** Brings home the blueprints that a ringer has carried. */
 export const bringHome = ({ prints }: Wardrobe, brought: readonly Print[]) => {
   for (const print of brought) {
     if (isOfWeapon(print)) continue

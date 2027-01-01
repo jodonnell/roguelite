@@ -4,7 +4,7 @@ import { NO_BUTTONS } from "@/src/session/buttons"
 import { type Bot, createBot, LEVELS } from "./bot"
 
 /*
- * Plays the game that is on the page, heir after heir. It is put into the page by
+ * Plays the game that is on the page, ringer after ringer. It is put into the page by
  * scripts/speed.mjs, which measures the game meanwhile.
  */
 

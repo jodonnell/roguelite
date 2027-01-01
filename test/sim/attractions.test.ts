@@ -14,9 +14,9 @@ const DANGERS: readonly Attraction[] = ["siege", "champions", "traps"]
 const FAMILY = 200
 
 /** What the castles of a family hold, one after the other. */
-const familyOf = (seed: number, heirs: number) => {
+const familyOf = (seed: number, ringers: number) => {
   const castles: Attraction[][] = []
-  for (let gone = 0; gone < heirs; gone += 1) {
+  for (let gone = 0; gone < ringers; gone += 1) {
     const keeper = { random: seedRandom(seed + gone * 977) }
     castles.push([
       ...chooseAttractions(keeper, almanacFor(gone), {

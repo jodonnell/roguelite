@@ -99,7 +99,7 @@ const sceneOf = (quirk: QuirkName, one: Shown) => (): Scene =>
     after: one.after,
     steps: one.steps,
     stage(run) {
-      run.heir = { ...run.heir, quirk }
+      run.ringer = { ...run.ringer, quirk }
       const here = run.rooms[run.at]
       here.pieces = []
       here.foes = (one.foes ?? []).map(([kind, away], i) =>

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { partOfLord, parts } from "@/src/sim/parts"
@@ -31,12 +31,12 @@ const HARDLY_EVER = 1
 
 const wins = (hall: RoomName, hero: HeroName, what: OneThing): boolean => {
   const seed = 1 + HEROES.indexOf(hero)
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
   // One has no part of his own. He is found in the last.
   const at = partOfLord(hall)
   const part = at < 0 ? parts.length - 1 : at
-  const stats = statsOf(heir, outfitFor(SPENT[part], seed), { worn: {} })
-  const run = atBoss(hall, { heir, seed, stats, part })
+  const stats = statsOf(ringer, outfitFor(SPENT[part], seed), { worn: {} })
+  const run = atBoss(hall, { ringer, seed, stats, part })
   const hands = createOneThing(run, what)
   const lordsLeft = () =>
     run.rooms[run.castle.boss].foes.some(({ kind }) => kindOf(kind).isBoss)

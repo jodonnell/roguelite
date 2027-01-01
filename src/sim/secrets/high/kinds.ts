@@ -14,7 +14,7 @@ type Laying = Readonly<{
   over: number
   /** The part of the castle that it is in. */
   part: number
-  /** It has something new to give to each heir, so it is always there. */
+  /** It has something new to give to each ringer, so it is always there. */
   isForEach?: boolean
   /** Whether there is anything for it to tell of. */
   suits?: (site: Site) => boolean

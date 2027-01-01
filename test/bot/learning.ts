@@ -93,7 +93,7 @@ export const createLearning = (
   const lordsHere = () => run.rooms[run.at].foes.filter(isLord)
   /** As it truly is now, if it was given as somebody thinks of it. */
   const isMe = ({ id }: Foe) => run.rooms[run.at].foes.find((f) => f.id === id)
-  const runsBefore = (runs.get(run.heir.hero) ?? 1) - 1
+  const runsBefore = (runs.get(run.ringer.hero) ?? 1) - 1
   return {
     clumsiness: 1 + learner.newHands * 0.5 ** runsBefore,
     watch() {

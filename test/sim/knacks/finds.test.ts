@@ -20,7 +20,7 @@ const heroNames = Object.keys(heroes) as HeroName[]
 /** A hero with its knack and these finds, among foes. */
 const amongFoes = (hero: HeroName, finds: readonly FindName[]): Run => {
   const run = fieldWith(finds, heroes[hero].stats)
-  Object.assign(run, { heir: { ...run.heir, hero } })
+  Object.assign(run, { ringer: { ...run.ringer, hero } })
   run.hero.knack = createKnack(hero, run.stats)
   for (const away of [-250, 150, 320]) putFoe(run, away, { isStill: false })
   return run

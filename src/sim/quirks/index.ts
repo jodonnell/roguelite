@@ -27,7 +27,7 @@ import { springHeels } from "./springHeels"
 import { storyteller } from "./storyteller"
 import { wellMannered } from "./wellMannered"
 
-/** Every quirk that an heir can have. */
+/** Every quirk that a ringer can have. */
 export const quirks = {
   // First the one that changes nothing in the rules.
   storyteller,
@@ -61,14 +61,14 @@ export const quirks = {
 
 export type QuirkName = keyof typeof quirks
 
-/** What an heir has that quirks come from. */
+/** What a ringer has that quirks come from. */
 type Odd = Readonly<{ quirk: QuirkName; second?: QuirkName }>
 
 const namesOf = ({ quirk, second }: Odd): QuirkName[] =>
   second ? [quirk, second] : [quirk]
 
-export const quirksOf = (heir: Odd): Quirk[] =>
-  namesOf(heir).map((name) => quirks[name])
+export const quirksOf = (ringer: Odd): Quirk[] =>
+  namesOf(ringer).map((name) => quirks[name])
 
-export const hasQuirk = (heir: Odd, name: QuirkName): boolean =>
-  namesOf(heir).includes(name)
+export const hasQuirk = (ringer: Odd, name: QuirkName): boolean =>
+  namesOf(ringer).includes(name)

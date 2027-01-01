@@ -17,7 +17,7 @@ import { type RoomName, rooms } from "@/src/sim/rooms"
 import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { createFoe } from "@/src/sim/stepFoes"
 import { isOnThreshold } from "@/src/sim/threshold"
 import { newRun, play, playUntil, struckBy } from "./play"
@@ -128,12 +128,12 @@ describe("a run through all parts", () => {
 
   it("finds a hall with room for a great door, whatever it has had before", () => {
     let lately: RoomName[] | undefined
-    for (let heir = 0; heir < 10; heir += 1) {
-      const keeper = { random: seedRandom(heir) }
+    for (let ringer = 0; ringer < 10; ringer += 1) {
+      const keeper = { random: seedRandom(ringer) }
       const seen: RoomName[] = []
       for (const part of parts.keys()) {
         const halls = { seen: [...seen], lately }
-        const hasLodger = heir % 2 === 0
+        const hasLodger = ringer % 2 === 0
         const castle = buildCastle(keeper, undefined, {
           part,
           halls,
@@ -175,8 +175,8 @@ describe("the great door", () => {
   it("isn't got past by anything that a hero can do but for the key", () => {
     const names = Object.keys(heroes) as HeroName[]
     names.forEach((hero, i) => {
-      const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-      const { run, door } = before({ seed: i + 1, part: i % 5, heir })
+      const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+      const { run, door } = before({ seed: i + 1, part: i % 5, ringer })
       const luck = { random: seedRandom(i + 1) }
       const maybe = (chance: number) => draw(luck, 100) < chance * 100
       for (let tries = 0; tries < 60; tries += 1) {
@@ -206,9 +206,9 @@ describe("the great door", () => {
   it("lets in every hero, in every part", () => {
     const names = Object.keys(heroes) as HeroName[]
     names.forEach((hero, i) => {
-      const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+      const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
       const { run, hall } = before({
-        heir,
+        ringer,
         stats: heroes[hero].stats,
         part: i % parts.length,
         seed: i + 1,
@@ -375,11 +375,15 @@ describe("the great door", () => {
 
 describe("the first castle", () => {
   it("has a great door at its end too", () => {
-    const heir = { name: "B", hero: "bellguard", quirk: "storyteller" } as const
+    const ringer = {
+      name: "B",
+      hero: "bellguard",
+      quirk: "storyteller",
+    } as const
     const run = startRun({
       random: 1,
-      heir,
-      stats: statsOf(heir, {}),
+      ringer,
+      stats: statsOf(ringer, {}),
       color: 0,
       gone: 0,
     })

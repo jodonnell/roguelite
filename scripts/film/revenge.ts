@@ -57,8 +57,8 @@ const comesIn = (
   hero: HeroName = "miller",
   name = "Bertram Crumb",
 ) => {
-  const heir = { name, hero, quirk: "storyteller" } as const
-  const run = atBoss(lords[by].hall, { seed: 5, heir })
+  const ringer = { name, hero, quirk: "storyteller" } as const
+  const run = atBoss(lords[by].hall, { seed: 5, ringer })
   run.remembered = remembered
   return run
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ownStats } from "@/src/sim/heirs"
+import { ownStats } from "@/src/sim/ringers"
 import { heroes } from "@/src/sim/heroes"
 import type { Stats } from "@/src/sim/stats"
 import type { Levels } from "@/src/sim/upgrades"
@@ -10,10 +10,10 @@ import { HALL, wield } from "./wield"
 
 const held = (weapon: WeaponName, levels: Levels = {}) => {
   const { hero } = weaponOf(weapon)
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
   return {
     own: heroes[hero].stats as Stats,
-    now: statsOf(heir, levels, { weapon }),
+    now: statsOf(ringer, levels, { weapon }),
   }
 }
 const stepsOf = ({ windup, recovery }: Stats) => windup + recovery
@@ -46,7 +46,7 @@ describe.each(weaponNames)("the hero with the %s", (weapon) => {
   it("has a knack as strong as ever, with all that was bought", () => {
     const levels = { whetstone: 2 }
     const run = wield(weapon, HALL, { levels })
-    const plain = statsOf(run.heir, levels)
+    const plain = statsOf(run.ringer, levels)
     const { damage, push, reach } = ownStats(run)
     expect(damage).toBeCloseTo(plain.damage)
     expect(push).toBeCloseTo(plain.push)

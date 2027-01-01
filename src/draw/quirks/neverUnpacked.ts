@@ -14,7 +14,7 @@ import { box } from "../things/shapes"
 import type { QuirkLook } from "./look"
 
 /*
- * A tower of cases on the back of an heir. Each stands on 0, 0, and is as high as it
+ * A tower of cases on the back of a ringer. Each stands on 0, 0, and is as high as it
  * says, for the next one to stand on.
  */
 

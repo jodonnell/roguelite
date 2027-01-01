@@ -596,7 +596,7 @@ export const picturesOf = (glass: HeroGlass): Glass[] => {
   ].filter((part) => part !== undefined)
 }
 
-/** A picture that stands still, as on the heirs' cards. */
+/** A picture that stands still, as on the ringers' cards. */
 export const drawFigure = (glass: HeroGlass): Container => {
   const parts = joinParts(glass)
   parts.cover.visible = false

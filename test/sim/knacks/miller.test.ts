@@ -39,7 +39,7 @@ const AHEAD = "#.....@...c............#"
 
 const start = (floor = EMPTY, stats: Partial<Stats> = {}) => {
   const run = runIn(hall(floor), {
-    heir: { name: "Oda", hero: "miller", quirk: "storyteller" },
+    ringer: { name: "Oda", hero: "miller", quirk: "storyteller" },
     stats: { ...heroes.miller.stats, ...stats },
   })
   return run
@@ -548,7 +548,7 @@ ${"#..............................#\n".repeat(10)}#.....@..............X........
 `
   const inHall = () => {
     const run = runIn(WIDE, {
-      heir: { name: "Oda", hero: "miller", quirk: "storyteller" },
+      ringer: { name: "Oda", hero: "miller", quirk: "storyteller" },
       stats: heroes.miller.stats,
     })
     const [boss] = foesOf(run)

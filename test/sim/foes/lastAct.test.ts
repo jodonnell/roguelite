@@ -110,7 +110,7 @@ describe.each(KINDS)("%s, as it falls", (_, mark) => {
   })
 })
 
-it("the candle of a candleback does nothing to the first heir, who is still learning", () => {
+it("the candle of a candleback does nothing to the first ringer, who is still learning", () => {
   const run = roomWith("c")
   run.gone = 0
   fell(run, foeOf(run))

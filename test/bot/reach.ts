@@ -55,7 +55,7 @@ export const chase = (run: Run, foe: Foe): Input => {
   const { aside, over } = wayTo(run, foe)
   const { hero, stats, step } = run
   // The tip of a rapier hits, and not its edge.
-  const near = run.heir.hero === "grandmother" ? stats.reach * 0.6 : 40
+  const near = run.ringer.hero === "grandmother" ? stats.reach * 0.6 : 40
   const turns = step % 24 < 2
   const at = turns ? 0 : near
   const isNear = Math.abs(aside) < stats.reach + foe.width / 2 + A_STEP
@@ -80,8 +80,8 @@ export type Chase = Readonly<{
 
 /** For how many seconds one holds out, out of reach on end, and in all. */
 export const chaseDown = ({ foe: kind, hero, seed, isCrowned }: Chase) => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const run = runIn(HALL, { heir, stats: heroes[hero].stats })
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
+  const run = runIn(HALL, { ringer, stats: heroes[hero].stats })
   run.random = seed
   run.hunter = null
   const room = run.rooms[run.at]

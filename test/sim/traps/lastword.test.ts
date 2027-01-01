@@ -57,7 +57,7 @@ describe("the last word", () => {
     "gives the %s time to get into an opening, from the worst place",
     (name) => {
       const { run, trap } = hallWith(PLANS.lastword, {
-        heir: { name: "Wren", hero: name, quirk: "storyteller" },
+        ringer: { name: "Wren", hero: name, quirk: "storyteller" },
         stats: heroes[name].stats,
       })
       putHero(run, middleOf(trap.box))

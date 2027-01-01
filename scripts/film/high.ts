@@ -129,7 +129,7 @@ const highScene =
         part: highKinds[name].part,
         last: 4,
         stats: heroes[hero].stats,
-        heir: { name: "Wren Inkthumb", hero, quirk: "storyteller" },
+        ringer: { name: "Wren Inkthumb", hero, quirk: "storyteller" },
         lore: { ...createLore(), high: { ...NO_HIGH_LORE, ...high } },
         left: {
           hasWon: false,

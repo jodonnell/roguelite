@@ -18,8 +18,8 @@ const LEAVE: readonly QuirkName[] = [
 it.each(LEAVE)(
   "a foe that falls as one leaves the room leaves nothing out of reach: %s",
   (quirk) => {
-    const heir = { name: "Wren", hero: "bellguard", quirk } as const
-    const run = newRun({ seed: 3, heir, stats: statsOf(heir, {}) })
+    const ringer = { name: "Wren", hero: "bellguard", quirk } as const
+    const run = newRun({ seed: 3, ringer, stats: statsOf(ringer, {}) })
     const from = run.rooms.findIndex(({ foes }) => foes.length > 0)
     enterRoom(run, from, run.castle.rooms[from].exits[0].door)
     play(run, {}, 1)

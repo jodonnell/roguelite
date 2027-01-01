@@ -15,7 +15,7 @@ describe("a brass band", () => {
     return { run, foe }
   }
 
-  it("marches in step: low and high in turn, and only while its heir walks", () => {
+  it("marches in step: low and high in turn, and only while its ringer walks", () => {
     const { run } = withBand()
     const marched = played(play(run, { right: true }, 90))
     expect(marched.length).toBeGreaterThan(3)

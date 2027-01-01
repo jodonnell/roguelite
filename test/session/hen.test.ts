@@ -48,7 +48,7 @@ describe("the page of the hen", () => {
     expect(affordable(game.legacy)).toContain(chosen)
   })
 
-  it("opens on the dearest that this heir will feel", () => {
+  it("opens on the dearest that this ringer will feel", () => {
     const game = atHen(100_000)
     const { screen, legacy } = game
     if (screen.name !== "upgrades") throw new Error()
@@ -57,7 +57,7 @@ describe("the page of the hen", () => {
       !upgradeOf(name).hatches &&
       upgradeOf(name).levels !== Infinity &&
       upgradeOf(name).branch !== "gold" &&
-      [null, screen.heir.hero].includes(heroOf(name))
+      [null, screen.ringer.hero].includes(heroOf(name))
     expect(isFelt(chosen)).toBe(true)
     const costs = affordable(legacy)
       .filter(isFelt)

@@ -50,8 +50,8 @@ export const softenTrial = (run: Run, harm: number): number => {
 /** Wakes the foe, and has it leave cake enough for all that it did. */
 export const stepTrial = (run: Run) => {
   if (!isInTrial(run)) return
-  const { heir, events, hero, stats } = run
-  if (isDeedIn(run, OWN_WAYS[heir.hero])) {
+  const { ringer, events, hero, stats } = run
+  if (isDeedIn(run, OWN_WAYS[ringer.hero])) {
     for (const foe of run.rooms[run.at].foes) wake(run, foe)
   }
   for (const event of events) {

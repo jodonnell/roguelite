@@ -18,9 +18,9 @@ const names = Object.keys(heroes) as HeroName[]
 
 /** The fight once she is awake. Nothing hurts the hero. */
 const facing = (hero: HeroName, seed = 1): { run: Run; her: Foe } => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Wren", hero, quirk: "storyteller" } as const
   const { stats } = heroes[hero]
-  const run = atBoss("dryingLoft", { heir, stats, seed })
+  const run = atBoss("dryingLoft", { ringer, stats, seed })
   const [her] = run.rooms[run.at].foes
   playUntil(run, () => her.moodSteps > WAKE_STEPS / 2, {}, 2 * WAKE_STEPS)
   playUntil(run, () => her.attack !== "wake", {}, 2 * WAKE_STEPS)

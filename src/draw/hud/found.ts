@@ -72,7 +72,7 @@ const createPlate = (run: Run, item: Print) => {
 
 export const createFoundPlate = () => {
   const view = new Container({ x: (STAGE_WIDTH - SIZE.width) / 2 })
-  let shownFor: Run["heir"] | null = null
+  let shownFor: Run["ringer"] | null = null
   let waiting: Print[] = []
   let plate: Container | null = null
   let text = ""
@@ -86,8 +86,8 @@ export const createFoundPlate = () => {
   return {
     view,
     step(run: Run) {
-      if (shownFor !== run.heir || run.ending) {
-        shownFor = run.heir
+      if (shownFor !== run.ringer || run.ending) {
+        shownFor = run.ringer
         waiting = []
         drop()
       }

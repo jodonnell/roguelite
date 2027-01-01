@@ -131,7 +131,7 @@ const createCracksView = () => {
       shards = shards.filter(({ age }) => age < SHARD_STEPS)
     },
     draw(run: Run, fun: Cracks, alpha: number) {
-      const color = LIGHTS[run.heir.hero]
+      const color = LIGHTS[run.ringer.hero]
       halo.clear()
       pen.clear()
       flash.clear()
@@ -266,10 +266,10 @@ const createBooView = () => {
           case "fizzles": {
             const isHeard = what === "shouts"
             cries.add(
-              isHeard ? shouts[run.heir.hero].word : "...boo?",
+              isHeard ? shouts[run.ringer.hero].word : "...boo?",
               { x: x + hero.facing * 70, y: y - 130 },
               isHeard ? 76 : 40,
-              isHeard ? LIGHTS[run.heir.hero] : "#c8c0e0",
+              isHeard ? LIGHTS[run.ringer.hero] : "#c8c0e0",
               SHOUT_STEPS,
             )
             if (isHeard) heard = { x, y, way: hero.facing, age: 0 }
@@ -297,8 +297,8 @@ const createBooView = () => {
     draw(run: Run, { buzz }: Boo, alpha: number) {
       cries.draw(alpha)
       waves.clear()
-      const color = LIGHTS[run.heir.hero]
-      const { ahead, behind } = shouts[run.heir.hero]
+      const color = LIGHTS[run.ringer.hero]
+      const { ahead, behind } = shouts[run.ringer.hero]
       if (heard) {
         const part = (heard.age + alpha) / 24
         for (let i = 0; i < 3; i += 1) {

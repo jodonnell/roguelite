@@ -1,6 +1,6 @@
 import { enterRoom } from "@/src/sim/doors"
 import { type HeroName } from "@/src/sim/heroes"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { partOfLord } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
@@ -17,14 +17,14 @@ const dinner = (
   hero: HeroName,
   { skips = 0, left = Infinity, steps = 900, seed = 1000 },
 ) => {
-  const heir = { name: "Bot", hero, quirk: "storyteller" } as const
+  const ringer = { name: "Bot", hero, quirk: "storyteller" } as const
   const levels = outfitFor(SPENT, seed)
   const part = partOfLord("longTable")
-  const stats = statsOf(heir, levels, { worn: {} })
+  const stats = statsOf(ringer, levels, { worn: {} })
   const run = startRun({
     color: 0,
     random: seed,
-    heir,
+    ringer,
     levels,
     stats,
     part,

@@ -10,7 +10,7 @@ export const AT_SUPPER = "supper"
 
 /** What the last one says that is listened to, and what it is good for. */
 const TOAST: readonly Line[] = [
-  "To #last, and to all of the others. And to you, #heir. That chair is yours.",
+  "To #last, and to all of the others. And to you, #ringer. That chair is yours.",
   {
     text: "To your health. The next three blows won't touch it.",
     mood: "gift",

@@ -1,5 +1,5 @@
 import type { Foe } from "@/src/sim/foes/foe"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type Ringer, statsOf } from "@/src/sim/ringers"
 import { createHero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
@@ -24,7 +24,7 @@ const pictureOf = (row: string) => {
   return `${air}${side}${row}${side}\n${"#".repeat(wide)}`
 }
 
-const heirOf = (hero: HeroName): Heir => ({
+const ringerOf = (hero: HeroName): Ringer => ({
   name: "",
   hero,
   quirk: "storyteller",
@@ -32,7 +32,7 @@ const heirOf = (hero: HeroName): Heir => ({
 
 /** A hero who plays its scene over and over, by the same rules as those of the game. */
 export const createPlay = (name: HeroName, { row, beats, isFight }: Scene) => {
-  const heir = heirOf(name)
+  const ringer = ringerOf(name)
   const inputs = beats.flatMap(([steps, ...keys]) => {
     const pressed = Object.fromEntries(keys.map((key) => [key, true]))
     const held: Input = { ...NO_INPUT, ...pressed }
@@ -43,8 +43,8 @@ export const createPlay = (name: HeroName, { row, beats, isFight }: Scene) => {
   /** A run of its own each time, so that all that is drawn begins anew as well. */
   const begin = (): Run => {
     at = 0
-    const stats = statsOf(heir, {})
-    const run = startRun({ random: 1, heir, stats, color: 1, gone: 1 })
+    const stats = statsOf(ringer, {})
+    const run = startRun({ random: 1, ringer, stats, color: 1, gone: 1 })
     const plan = readPicture(pictureOf(row))
     const room = createRoom(plan, [], 1)
     const start = plan.marks.find(({ mark }) => mark === "@")

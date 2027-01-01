@@ -60,7 +60,7 @@ const fall = (game: Game) => {
   run.hero.safeSteps = 0
   hurtHero(run, 10_000, 0)
 }
-/** What the last heir has brought home: a fall may cost all of it, or a part. */
+/** What the last ringer has brought home: a fall may cost all of it, or a part. */
 const broughtHome = ({ legacy }: Game) => legacy.family.at(-1)?.gold ?? 0
 const kept = () => {
   const game = open()
@@ -124,7 +124,7 @@ describe("a run that is kept at a door", () => {
 
 describe("the end of a run that was kept", () => {
   it.each(["fallen", "home", "won"] as const)(
-    "takes it away at once if it is %s, and the heir is gone though the page is closed",
+    "takes it away at once if it is %s, and the ringer is gone though the page is closed",
     (ending) => {
       const { game } = kept()
       const { length } = game.legacy.family
@@ -147,7 +147,7 @@ describe("the end of a run that was kept", () => {
     },
   )
 
-  it("is none if somebody helps the heir up after all", () => {
+  it("is none if somebody helps the ringer up after all", () => {
     const { game, atDoor } = kept()
     const run = runOf(game)
     const { length } = game.legacy.family
@@ -179,7 +179,7 @@ describe("whoever begins while a run is kept", () => {
     expect(runOf(game).gold).toBe(30)
   })
 
-  it("has the heir fall by giving the run up", () => {
+  it("has the ringer fall by giving the run up", () => {
     kept()
     const game = open()
     const { length } = game.legacy.family
@@ -188,7 +188,7 @@ describe("whoever begins while a run is kept", () => {
     expect(game.screen.name).toBe("summary")
     expect(open().legacy.family).toHaveLength(length + 1)
     expect(titleOf(open()).choices).not.toContain("goOn")
-    for (let i = 0; i < 9 && game.screen.name !== "heirs"; i += 1)
+    for (let i = 0; i < 9 && game.screen.name !== "ringers"; i += 1)
       press(game, "confirm")
     expect(setOut(game).gold).toBe(0)
   })
@@ -294,7 +294,7 @@ describe("a run that can't be gone on with", () => {
     fall(game)
     wait(game, 200)
     const { length } = game.legacy.family
-    for (let i = 0; i < 9 && game.screen.name !== "heirs"; i += 1)
+    for (let i = 0; i < 9 && game.screen.name !== "ringers"; i += 1)
       press(game, "confirm")
     press(game, "pause")
     expect(game.screen.name).toBe("title")

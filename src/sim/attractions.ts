@@ -5,7 +5,7 @@ import type { Run } from "./state"
 
 /*
  * What there is to a part of a castle besides its rooms, its foes and its boss. None has
- * all of it. Each draws a few, and none of what the last one had, so that an heir can
+ * all of it. Each draws a few, and none of what the last one had, so that a ringer can
  * tell of "the one with the locked hall and the stranger". Blueprints aren't among them:
  * one is in every part, see `gear/ground.ts`.
  */
@@ -25,7 +25,7 @@ export const DRAWN = 2
 export type LastCastle = Readonly<{
   halls: readonly RoomName[]
   attractions: readonly Attraction[]
-  /** How far its heir came: 0 is the start, and 1 the boss. */
+  /** How far its ringer came: 0 is the start, and 1 the boss. */
   far: number
 }>
 

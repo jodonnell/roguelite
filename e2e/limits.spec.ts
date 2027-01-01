@@ -58,7 +58,7 @@ test("it stays small, and does little in a frame", async ({ page }) => {
   const errors = errorsOf(page)
   await page.addInitScript(countPages)
   await page.addInitScript({ path: "scripts/speed/probe.js" })
-  // The windows that teach the first heir draw more, and are there only once.
+  // The windows that teach the first ringer draw more, and are there only once.
   // In the front hall, where it begins, nothing moves once its door is shut.
   await bringOldFamily(page, 8)
   await page.goto("/?debug&seed=8")
@@ -75,12 +75,12 @@ test("it stays small, and does little in a frame", async ({ page }) => {
   expect(loaded).toBeGreaterThan(0)
   expect(loaded).toBeLessThan(MOST_LOADED)
 
-  await pressUntil(page, "heirs")
+  await pressUntil(page, "ringers")
   // And so do those that show a new hero what it can do.
   await page.evaluate(() => {
-    if (game.screen.name !== "heirs") return
-    for (const heir of game.screen.heirs) {
-      Object.assign(heir, { hero: "bellguard" })
+    if (game.screen.name !== "ringers") return
+    for (const ringer of game.screen.ringers) {
+      Object.assign(ringer, { hero: "bellguard" })
     }
   })
   await pressUntil(page, "run")

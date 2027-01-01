@@ -11,7 +11,7 @@ import { addFoe, litRun } from "./lit"
 const roomOf = (run: ReturnType<typeof litRun>) => run.rooms[run.at]
 
 describe("a castle without a candle", () => {
-  it("has nobody in it whom only a candle brings, whichever heir it is", () => {
+  it("has nobody in it whom only a candle brings, whichever ringer it is", () => {
     const lost = Array.from({ length: 20 }, (_, gone) =>
       Array.from({ length: 6 }, (_, seed) => newRun({ seed: seed + 1, gone })),
     )

@@ -95,7 +95,7 @@ export const chooseParty = (
   family: Known,
   ...before: readonly (readonly Guest[] | undefined)[]
 ): Party | null => {
-  // Nobody is met twice by the same heir.
+  // Nobody is met twice by the same ringer.
   const met = before.flatMap((guests) => guests?.map(({ name }) => name) ?? [])
   const known = Object.fromEntries(
     Object.entries(family).map(([name, memory]) => [

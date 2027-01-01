@@ -23,7 +23,7 @@ export const openHall = (
   options: Parameters<typeof runIn>[1] = {},
 ): Run => {
   const run = runIn(HALL, {
-    heir: { name: "Wren", hero, quirk: "storyteller" },
+    ringer: { name: "Wren", hero, quirk: "storyteller" },
     stats: heroes[hero].stats,
     ...options,
   })

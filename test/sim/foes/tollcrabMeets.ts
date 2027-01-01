@@ -18,7 +18,7 @@ export const meetAgain = (
 ): Run =>
   withIdea(
     atBoss("bellChamber", {
-      heir: { name: "Wren", hero, quirk: "storyteller" },
+      ringer: { name: "Wren", hero, quirk: "storyteller" },
       stats: heroes[hero].stats,
     }),
     idea,

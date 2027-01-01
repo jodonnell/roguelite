@@ -36,7 +36,7 @@ const TOUGHER = 2
 const LEAST_HEALTH = 70
 /** It walks in on a hero who has been in a quiet room for so long. */
 const COMES_BY_AFTER = 50
-/** It has saved some itself, or nothing would fall out of it after a poor heir. */
+/** It has saved some itself, or nothing would fall out of it after a poor ringer. */
 const LEAST_GOLD = 30
 
 const STRUTS = 75

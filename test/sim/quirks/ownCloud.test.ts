@@ -28,7 +28,7 @@ describe("a cloud of one's own", () => {
     expect(events.filter(({ type }) => type === "douse")).toHaveLength(1)
   })
 
-  it("strikes the nearest foe back after its heir was hurt", () => {
+  it("strikes the nearest foe back after its ringer was hurt", () => {
     const run = runWith("ownCloud")
     const foe = calmFoe(run)
     foe.x = run.hero.x + 300

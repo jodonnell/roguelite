@@ -38,7 +38,7 @@ const pressFor = (run: Run): Partial<Input> => {
     return { dash: isNow, left: way, right: !way, attack: false }
   }
   if (fun?.name !== "boo" || fun.rest > 0) return {}
-  const { ahead } = shouts[run.heir.hero]
+  const { ahead } = shouts[run.ringer.hero]
   const isReady = run.rooms[run.at].foes.some(
     ({ mood, moodSteps, x, y }) =>
       mood === "windup" &&
@@ -60,7 +60,7 @@ const CAST: readonly (readonly [kind: FoeName, away: number, up?: number])[] = [
 
 const fight = (fun: FunName, hero: HeroName, steps: number) => (): Scene => {
   const run = runInRoom("bookStairs", hero, 3)
-  run.heir = { ...run.heir, quirk: "goodNapper" }
+  run.ringer = { ...run.ringer, quirk: "goodNapper" }
   const [x, y] = [32.5 * CELL, 34 * CELL]
   Object.assign(run.hero, { x, wasX: x, y, wasY: y, facing: 1 })
   run.hero.isGrounded = true

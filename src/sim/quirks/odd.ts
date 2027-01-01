@@ -12,7 +12,7 @@ import type { Packed } from "./neverUnpacked"
 import type { Cloud } from "./ownCloud"
 import type { Bow } from "./wellMannered"
 
-/** What the quirks of an heir keep in a run. Most heirs need little of it. */
+/** What the quirks of a ringer keep in a run. Most ringers need little of it. */
 export type Odd = {
   /**
    * What a blow takes now, and how fast the hero runs, as a part of the usual.
@@ -24,7 +24,7 @@ export type Odd = {
   busySteps: number
   /** Whether any button was held in the last step, also while it was busy. */
   isTold: boolean
-  /** How loud an audience claps that only the heir can hear, up to 100. */
+  /** How loud an audience claps that only the ringer can hear, up to 100. */
   applause?: number
   bow?: Bow
   goose?: Goose

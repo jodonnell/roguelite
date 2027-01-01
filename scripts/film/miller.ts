@@ -7,7 +7,7 @@ import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { enterRoom } from "@/src/sim/doors"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { partOfLord, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import type { RoomName } from "@/src/sim/rooms"
@@ -30,7 +30,7 @@ const fight = (
   beats: readonly Beat[],
 ): Scene => {
   const run: Run = runInRoom("bookStairs", "miller", 3)
-  run.heir = { ...run.heir, quirk: "storyteller" }
+  run.ringer = { ...run.ringer, quirk: "storyteller" }
   const [x, y] = [30.5 * CELL, 34 * CELL]
   Object.assign(run.hero, { x, wasX: x, y, wasY: y, facing: 1 })
   run.hero.isGrounded = true
@@ -68,16 +68,16 @@ type Lord = Readonly<{
 
 /** A bot plays him against a lord, and he gets up again, so that all of it is seen. */
 const against = ({ lord, spent, seed = 1000, skips = 240 }: Lord): Scene => {
-  const heir = { name: "Oda", hero: "miller", quirk: "storyteller" } as const
+  const ringer = { name: "Oda", hero: "miller", quirk: "storyteller" } as const
   const levels = outfitFor(spent, seed)
   const of = partOfLord(lord)
   const part = of < 0 ? parts.length - 1 : of
   const run = startRun({
     color: 0,
     random: seed,
-    heir,
+    ringer,
     levels,
-    stats: statsOf(heir, levels, { worn: {} }),
+    stats: statsOf(ringer, levels, { worn: {} }),
     part,
     last: part,
     lord: of < 0 ? undefined : lord,

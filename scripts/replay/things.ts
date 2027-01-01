@@ -9,7 +9,7 @@ import { placeOf, seconds, secondsIn, tally } from "./words"
 const signed = (value: number) => `${value > 0 ? "+" : ""}${Math.round(value)}`
 
 /** What may have given health in a step, each with the words that it has for it. */
-const giversIn = ({ events, heir }: Run): string[] =>
+const giversIn = ({ events, ringer }: Run): string[] =>
   events.flatMap((event) => {
     switch (event.type) {
       case "upgrade":
@@ -25,7 +25,7 @@ const giversIn = ({ events, heir }: Run): string[] =>
       case "craft":
         return ["its weapon"]
       case "helpedUp":
-        return [`the quirk ${heir.quirk}`]
+        return [`the quirk ${ringer.quirk}`]
       default:
         return []
     }

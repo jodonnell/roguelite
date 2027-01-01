@@ -1,10 +1,10 @@
 import type { Spot } from "./castle"
-import type { Heir } from "./heirs"
+import type { Ringer } from "./ringers"
 import type { RoomName } from "./rooms"
 import type { UpgradeName } from "./upgrades"
 
 /*
- * The castle that the first heir of a family comes to is always the same. Its first
+ * The castle that the first ringer of a family comes to is always the same. Its first
  * rooms teach by what is in them: none can be left without having done the one thing
  * that it is made for. After them it is a castle like any other.
  */
@@ -38,27 +38,27 @@ export const LESSONS: readonly RoomName[] = [
 
 /**
  * Here nobody comes along once the first foes have fallen. It is right before the lord, whom
- * half of the first heirs never got to see.
+ * half of the first ringers never got to see.
  */
 export const IN_ONE_GO: readonly RoomName[] = ["giantTable"]
 
 /** No room of it has more foes than this. */
 export const MOST_AT_FIRST = 7
 /**
- * So is it for the heir after this one. But there some come along, which don't yet in the
+ * So is it for the ringer after this one. But there some come along, which don't yet in the
  * first castle, and so it is a step up all the same.
  */
 export const THINNED = 1
 
 /** Whoever stood nearest to the gate. */
-export const FIRST_HEIR: Heir = {
+export const FIRST_RINGER: Ringer = {
   name: "Barnaby Underbell",
   hero: "bellguard",
   quirk: "storyteller",
 }
 
 /**
- * What a family is led to buy first, and what the first heir always leaves enough
+ * What a family is led to buy first, and what the first ringer always leaves enough
  * gold for: a new move, which is felt with the first jump.
  */
 export const FIRST_UPGRADE: UpgradeName = "cloudBoots"

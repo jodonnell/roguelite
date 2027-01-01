@@ -3,7 +3,7 @@ import { freshSpell } from "@/src/sim/conjure"
 import { enterRoom } from "@/src/sim/doors"
 import type { FindName } from "@/src/sim/finds"
 import { giveFind } from "@/src/sim/finds/bag"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { isWon } from "@/src/sim/room"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
@@ -42,11 +42,11 @@ const STEPS = 1200
 
 export const runIn = (part: number, turn: number): Run => {
   const { hero, finds, spell } = FIGHTERS[(part + turn) % FIGHTERS.length]
-  const heir = { name: "Wren", hero, quirk: "goodNapper" } as const
+  const ringer = { name: "Wren", hero, quirk: "goodNapper" } as const
   const run = startRun({
     random: 100 + part * 10 + turn,
-    heir,
-    stats: statsOf(heir, {}),
+    ringer,
+    stats: statsOf(ringer, {}),
     color: 0,
     gone: 12,
     part,
@@ -97,7 +97,7 @@ const all = Array.from({ length: PARTS * FIGHTERS.length }, (_, i) => {
   const [part, turn] = [Math.floor(i / FIGHTERS.length), i % FIGHTERS.length]
   const run = runIn(part, turn)
   return fullest(run).map(({ room }, at) => {
-    const { hero } = run.heir
+    const { hero } = run.ringer
     const name: RoomName = run.castle.rooms[room].template
     return [`fight-${part + 1}-${name}-${hero}`, fight(part, turn, at)] as const
   })

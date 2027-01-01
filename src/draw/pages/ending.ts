@@ -151,7 +151,7 @@ export const createEndingPage = (hands: Hands): Page => {
         }
       }
       const names = Object.keys(heroes) as HeroName[]
-      const { hero } = screen.run.heir
+      const { hero } = screen.run.ringer
       // For the last part all come.
       const here =
         screen.part === 2

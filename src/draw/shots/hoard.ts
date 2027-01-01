@@ -7,7 +7,7 @@ import { SCALE, type ShotView, shotGlass } from "./shotView"
 
 /*
  * What the hunter throws of the family's own: coins that roll, coins that fall, and the
- * things of heirs.
+ * things of ringers.
  */
 
 const coin = (r: number, mark: Glass[number]): Glass => [

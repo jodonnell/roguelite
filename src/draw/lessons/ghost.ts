@@ -1,8 +1,8 @@
 import { Container } from "pixi.js"
-import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { FIRST_RINGER } from "@/src/sim/firstCastle"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt } from "@/src/sim/grid"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { createHero } from "@/src/sim/hero"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { createRoom } from "@/src/sim/room"
@@ -64,10 +64,10 @@ const roomOf = ({ picture, furniture }: Lesson) => {
 }
 
 const createStageOf = (lesson: Lesson): Run => {
-  const stats = statsOf(FIRST_HEIR, {})
+  const stats = statsOf(FIRST_RINGER, {})
   const run = startRun({
     random: 1,
-    heir: FIRST_HEIR,
+    ringer: FIRST_RINGER,
     stats,
     color: 1,
     gone: 0,
@@ -126,13 +126,13 @@ export const createGhost = (lesson: Lesson) => {
     const { room, start } = roomOf(lesson)
     run.rooms[run.at] = room
     const { x, y } = start ?? topOf(run)
-    run.stats = run.hero.knack ? statsOf(FIRST_HEIR, {}) : run.stats
+    run.stats = run.hero.knack ? statsOf(FIRST_RINGER, {}) : run.stats
     run.random = 1
     run.hero = createHero(
       x,
       y,
       run.stats,
-      createKnack(FIRST_HEIR.hero, run.stats),
+      createKnack(FIRST_RINGER.hero, run.stats),
     )
     run.hero.isGrounded = true
     run.events = []

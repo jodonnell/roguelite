@@ -26,7 +26,7 @@ const heroNames = Object.keys(heroes) as HeroName[]
 const grownIn = (legacy: Legacy) =>
   names.filter((name) => isGrown(legacy, name))
 
-/** A family that has sent heirs of all kinds, has won often, and is rich. */
+/** A family that has sent ringers of all kinds, has won often, and is rich. */
 const great = (): Legacy => ({
   ...createOldFamily(),
   family: heroNames.flatMap((hero) =>
@@ -117,7 +117,7 @@ describe("the tail", () => {
     }
   })
 
-  it("grows the great one of a hero once an heir of its kind has gone", () => {
+  it("grows the great one of a hero once a ringer of its kind has gone", () => {
     for (const hero of heroNames) {
       const own = namesIn(hero).filter((name) => !upgrades[name].hatches)
       expect(own, hero).toHaveLength(1)

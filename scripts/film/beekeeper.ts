@@ -1,5 +1,5 @@
 import { enterRoom } from "@/src/sim/doors"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { hurtHero } from "@/src/sim/hurt"
 import type { RoomName } from "@/src/sim/rooms"
@@ -18,17 +18,17 @@ const against =
     { spent = 3500, seed = 1000, skips = 300, steps = 900 } = {},
   ) =>
   (): Scene => {
-    const heir = {
+    const ringer = {
       name: "Wren",
       hero: "beekeeper",
       quirk: "storyteller",
     } as const
     const levels = outfitFor(spent, seed)
-    const stats = statsOf(heir, levels, { worn: {} })
+    const stats = statsOf(ringer, levels, { worn: {} })
     const run = startRun({
       color: 0,
       random: seed,
-      heir,
+      ringer,
       levels,
       stats,
       part,
@@ -69,7 +69,7 @@ const moves =
       steps,
       stage(run: Run) {
         alone(run)
-        run.heir = { ...run.heir, quirk: "storyteller" }
+        run.ringer = { ...run.ringer, quirk: "storyteller" }
         for (const column of foes) {
           const away = column - 4
           const foe = put(run, "candleback", { away, health: 900 })
@@ -105,7 +105,7 @@ export const beekeeperFilms: Readonly<Record<string, () => Scene>> = {
       steps: 130,
       stage(run: Run) {
         alone(run)
-        run.heir = { ...run.heir, quirk: "storyteller" }
+        run.ringer = { ...run.ringer, quirk: "storyteller" }
         const foe = put(run, "candleback", { away: 3, health: 900 })
         Object.assign(foe, { stunSteps: 1e6, facing: -1 })
       },

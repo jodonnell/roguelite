@@ -1,4 +1,4 @@
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/src/sim/ringers"
 import { createLore } from "@/src/sim/hidden/lore"
 import { HANDS } from "@/test/tester/hands"
 import { playWritten } from "@/test/session/replay/written"
@@ -6,11 +6,15 @@ import { playFrom, watchReplay } from "./again"
 import { LEVELS } from "./bot"
 import { farFrom, habitsOf } from "./habits"
 
-const heir = { name: "Wren", hero: "bellguard", quirk: "featherlight" } as const
+const ringer = {
+  name: "Wren",
+  hero: "bellguard",
+  quirk: "featherlight",
+} as const
 const OPTIONS = {
   random: 5,
-  heir,
-  stats: statsOf(heir, {}),
+  ringer,
+  stats: statsOf(ringer, {}),
   color: 0,
   lore: createLore(),
 }
