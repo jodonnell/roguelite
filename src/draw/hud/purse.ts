@@ -28,6 +28,8 @@ const TOLD_TO = 3
 const tellsOf = ({ stats }: Run) =>
   `You carry this. If you fall, only ${percent(stats.homeShare)} of it gets home.`
 const TELLS_SECONDS = 7
+/** Whoever leaves the room after so long has read it. */
+const READ_SECONDS = 3
 
 export const createPurseSign = () => {
   const coin = new Graphics()
@@ -50,6 +52,7 @@ export const createPurseSign = () => {
     children: [record.view, home, coin, eye.view, gold, prints.view, tells],
   })
   let shownIn: Run | null = null
+  let room = -1
   let jump = 0
   /** For how long it has been told, or null before that. */
   let told: number | null = null
@@ -65,6 +68,8 @@ export const createPurseSign = () => {
       // The next part of a castle is another run, but the same heir.
       if (shownIn?.heir !== run.heir) told = null
       shownIn = run
+      if (run.at !== room && (told ?? 0) >= READ_SECONDS) told = TELLS_SECONDS
+      room = run.at
       const hasChanged = gold.text !== now
       gold.text = now
       if (hasChanged && !isNew) jump = 1
@@ -84,6 +89,8 @@ export const createPurseSign = () => {
         run.gone < TOLD_TO &&
         run.gold > 0 &&
         !run.ending &&
+        // The first room of all teaches how to walk, which is enough at a time.
+        !(run.isNew && run.at === run.castle.start) &&
         // A way home says it itself, and more.
         !wayHomeIn(run) &&
         (told ?? 0) < TELLS_SECONDS

@@ -58,6 +58,11 @@ describe("a swing", () => {
     expect(foe.health).toBe(health - bellguard.stats.damage)
   })
 
+  it("tells what kind of blow it was", () => {
+    const [hit] = hitsOf(swing(facing()))
+    expect(hit).toMatchObject({ by: "swing" })
+  })
+
   it("misses what is behind the hero", () => {
     const run = facing("#......c.@.....#")
     expect(hitsOf(swing(run))).toEqual([])

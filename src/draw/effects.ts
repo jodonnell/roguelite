@@ -22,6 +22,7 @@ import { heroLooks } from "./heroes"
 import { createCrowns } from "./moments/crowns"
 import { showSoul } from "./moments/soul"
 import { createTurns } from "./moments/turns"
+import { createMarks } from "./marks/view"
 import { createNumbers } from "./sparks/numbers"
 import { createSparks, type Sparks } from "./sparks/sparks"
 import { createWrecks } from "./sparks/wrecks"
@@ -66,6 +67,9 @@ export const createEffects = (
   const wrecks = createWrecks()
   // They fall behind the hero, who has to be seen.
   sparks.behind.addChild(wrecks.view)
+  const marks = createMarks()
+  // Splinters fly before them, and nothing lies under them but the foe.
+  sparks.front.addChildAt(marks.view, 0)
   const numbers = createNumbers(FONT, () => comfort.words)
   let corner: Corner = { x: 0, y: 0, scale: 1 }
   const { say } = numbers
@@ -75,6 +79,7 @@ export const createEffects = (
   sparks.front.addChild(crowns.view, pops.view, numbers.view)
   let shaking = 0
   let isStill = false
+  let here: readonly Foe[] = []
   let finale: Finale | null = null
   /** What is to be seen only after some steps. */
   let later: { steps: number; show: () => void }[] = []
@@ -88,6 +93,7 @@ export const createEffects = (
   const tools: Tools = {
     ...sparks,
     wrecks,
+    marks,
     numbers,
     say,
     shakeBy,
@@ -106,6 +112,7 @@ export const createEffects = (
       crowns.clear()
       sparks.clear()
       wrecks.clear()
+      marks.clear()
       numbers.clear()
       later = []
       finale = null
@@ -185,6 +192,7 @@ export const createEffects = (
     sparks,
     step(run, seen) {
       corner = seen
+      marks.step()
       for (const event of run.events) showEvent(event, tools, run)
       showTurns(run, tools)
       const { foes, props, grid } = run.rooms[run.at]
@@ -192,6 +200,7 @@ export const createEffects = (
       before.props = props
       // They are read while all else stands still.
       numbers.step(corner)
+      here = foes
       shaking *= SHAKE_FADE
       // While all stands still, the splinters hang in the air as well.
       isStill = run.freeze > 0
@@ -219,6 +228,7 @@ export const createEffects = (
       sparks.draw(isStill ? 0 : alpha)
       wrecks.draw(isStill ? 0 : alpha)
       numbers.draw(alpha)
+      marks.draw(here, isStill ? 1 : alpha)
     },
     shake: () => ({
       x: chance(-shaking, shaking) * 0.7 * comfort.shake,

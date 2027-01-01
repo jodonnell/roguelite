@@ -18,9 +18,12 @@ const ONE_BLOW = 8
 /** Each blow counts so many times then, or those with a weak one would be at it all day. */
 const OPEN_SOFTNESS = 3
 
+/** What is counted for it while its guard is broken. */
+const BROKEN = -1
+
 /** Whether its guard has given way, and isn't back yet. */
-export const isBrokenOpen = ({ kind, reign, dazedSteps }: Foe): boolean =>
-  !reign && !kindOf(kind).isBoss && !!kindOf(kind).guards && dazedSteps > 0
+export const isBrokenOpen = ({ clangs, dazedSteps }: Foe): boolean =>
+  clangs === BROKEN && dazedSteps > 0
 
 /** How many times over a blow counts for that. */
 export const opennessOf = (foe: Foe): number =>
@@ -45,9 +48,9 @@ export const bearClang = (foe: Foe, run: Run) => {
   if (foe.reign || kindOf(foe.kind).isBoss) return
   if (run.step - foe.clangedAt < ONE_BLOW) return
   foe.clangedAt = run.step
-  foe.clangs += 1
+  foe.clangs = Math.max(0, foe.clangs) + 1
   if (foe.clangs < BEARS_CLANGS) return
-  foe.clangs = 0
+  foe.clangs = BROKEN
   setMood(foe, "rest")
   foe.dazedSteps = OPEN_STEPS
   foe.vx = 0

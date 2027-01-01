@@ -21,8 +21,12 @@ declare const probe: {
  * parts and forty finds it is 4 MB, or 1.2 packed: all of it is glass and rules.
  */
 const MOST_LOADED = 5.5e6
-/** What a frame draws in a room where nothing happens. It was 18. */
-const MOST_DRAWS = 60
+/**
+ * What a frame draws in a room where nothing happens. It was 18. Now it is about 65: each
+ * kind of spark, smoke and mark has a layer that is always drawn, so that the first blow
+ * doesn't stutter, and rooms and furniture have many sheets of glass.
+ */
+const MOST_DRAWS = 70
 /** What such a frame sends to the graphics card. It was 0.1 MB. */
 const MOST_SENT = 1e6
 /** What the graphics card holds. It was 240 MB. */

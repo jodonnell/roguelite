@@ -95,7 +95,9 @@ export const createCoach = (): Coach => {
       return [{ what: "drop", deed: "drop", words: "Go down" }]
     }
     const known = run.rooms.filter(({ isVisited }) => isVisited).length
-    if (run.hasMap && known >= MANY_ROOMS && !isFoeNear(run)) {
+    // Nobody looks at a map before the room is won.
+    const isWon = run.rooms[run.at].foes.length === 0
+    if (run.hasMap && known >= MANY_ROOMS && isWon) {
       return [{ what: "map", deed: "map", words: "Hold for the whole map" }]
     }
     // The first castle has its windows.
@@ -142,7 +144,10 @@ export const createCoach = (): Coach => {
     step(run) {
       if (run.step <= 1) times.begin()
       const hasLeft = run.events.some(({ type }) => type === "room")
-      if (hasLeft) isAnew = true
+      if (hasLeft) {
+        isAnew = true
+        times.leave()
+      }
       if (hasLeft && isDown && !run.hero.isGrounded) drops += 1
       isDown = isAtWayDown(run, openWays(run))
       learn(run)

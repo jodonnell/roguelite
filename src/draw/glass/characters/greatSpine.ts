@@ -79,7 +79,10 @@ const endpaper = (cut: Cutter) => {
   }
 }
 
-/** Where the book leans: a back like a tower, bound in leather, with bands of gold. */
+/**
+ * Where the book leans: a back like a tower, bound in leather, with
+ * bands that are no gold, as nobody can stand on them.
+ */
 const spine = (cut: Cutter) => {
   body(cut, cells([32, 0, 36, 0, 36, 18, 32, 18]), {
     colors: LEATHER,
@@ -87,7 +90,7 @@ const spine = (cut: Cutter) => {
     cut: shards(110, 5),
   })
   for (const y of [1.2, 5.2, 9.2, 13.2, 16.8]) {
-    board(cut, [32, y, 4, 0.5], GILT)
+    board(cut, [32, y, 4, 0.5], { colors: LEATHER, light: 0.34, unlit: 0.6 })
   }
   for (const y of [3.4, 11.4]) {
     cut(ellipse(at(34), at(y + 0.05), 66, 66, 24), {

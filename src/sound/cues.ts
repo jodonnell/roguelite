@@ -298,6 +298,15 @@ export const createListener = (first: Game) => {
     if (now.isPaused !== before.isPaused) {
       return [{ type: "paused", isPaused: now.isPaused, side }]
     }
+    // The page may go on to another feather by itself, once one is bought.
+    if (now.bought > before.bought) {
+      const isFull = (Object.keys(upgrades) as UpgradeName[]).some(
+        (name) =>
+          now.levels[name] !== before.levels[name] &&
+          now.levels[name] === upgrades[name].levels,
+      )
+      return [{ type: "bought", level: now.bought, side, isFull }]
+    }
     if (now.chosen !== before.chosen) {
       const heir = typeof now.chosen === "number" ? now.chosen : null
       return [{ type: "chose", side, heir }]
@@ -311,14 +320,6 @@ export const createListener = (first: Game) => {
           isOut: now.lit < before.lit,
         },
       ]
-    }
-    if (now.bought > before.bought) {
-      const isFull = (Object.keys(upgrades) as UpgradeName[]).some(
-        (name) =>
-          now.levels[name] !== before.levels[name] &&
-          now.levels[name] === upgrades[name].levels,
-      )
-      return [{ type: "bought", level: now.bought, side, isFull }]
     }
     if (now.outfit !== before.outfit) {
       return [{ type: "chose", side, heir: null }]

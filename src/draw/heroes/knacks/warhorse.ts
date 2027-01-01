@@ -8,8 +8,6 @@ import {
   STAMP_REACH,
   type WarhorseKnack,
 } from "@/src/sim/heroes/knacks/warhorse"
-import { isKicking, KICK_REACH } from "@/src/sim/heroes/styles/warhorse"
-import { cutOf } from "../moves"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "../../between"
 import type { Glass } from "../../glass/paintPart"
@@ -41,8 +39,6 @@ const SHOE = shoeOf([GOLD, "#ffe07a", "#f0b035"], 1.35)
 const NO_SHOE = shoeOf(["#4a4458"], 0.5)
 const SHOE_APART = 31
 const SHOE_SIZE = 0.66
-
-const PRINT_STEPS = 9
 
 const GALLOPING: StreakLook = {
   colors: [CREAM, PALE, COBALT],
@@ -135,14 +131,6 @@ export const warhorse: KnackLook = {
       return { view, shoe: shoe.view, spring }
     })
     let left = MOST_SHOES
-    /** What a kick leaves in the air where it lands, for a moment. */
-    const prints = [-1, 1].map((side) => {
-      const one = createPart(SHOE).view
-      one.y = side * 25
-      return one
-    })
-    const print = new Container({ children: prints })
-    let sinceKick = 100
     let shaking = 0
     let time = 0
     let lastStep = -1
@@ -326,7 +314,7 @@ export const warhorse: KnackLook = {
       behind: new Container({
         children: [tack.behind, ...trails.map(({ streaks }) => streaks.view)],
       }),
-      before: new Container({ children: [wave, tack.before, print] }),
+      before: new Container({ children: [wave, tack.before] }),
       gauge,
       step(run) {
         const state = run.hero.knack
@@ -347,13 +335,6 @@ export const warhorse: KnackLook = {
           spring.step(1)
         })
         left = state.shoes
-        if (!isStill) sinceKick += 1
-        if (isKicking(run) && cutOf(run)) sinceKick = 0
-        if (sinceKick === 0) {
-          const { x, y, facing } = run.hero
-          print.position.set(x + facing * (KICK_REACH - 30), y - 62)
-          print.rotation = facing * -Math.PI * 0.5
-        }
       },
       draw(run, alpha) {
         const { hero, stats } = run
@@ -374,10 +355,6 @@ export const warhorse: KnackLook = {
         if (state?.of === "warhorse" && state.phase === "calm") {
           drawRunUp(wave, lanceReach(run), state.runUp / RUN_UP_STEPS)
         }
-        const age = (sinceKick + (isStill ? 0 : alpha)) / PRINT_STEPS
-        print.visible = age < 1
-        print.scale.set(1.15 + age * 0.5)
-        print.alpha = 1 - age ** 2
         for (const { streaks } of trails) streaks.draw(isStill ? 1 : alpha)
         gauge.x = Math.sin(shaking * 1.7) * shaking * 0.4
         shoes.forEach(({ view, shoe, spring }, i) => {

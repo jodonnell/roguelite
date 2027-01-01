@@ -335,7 +335,8 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     natureOf(foe)
   const isAnswer = !!counter?.isMet(foe, kind, isMighty)
   const isOpen = foe.heldSteps > 0 || isBrokenOpen(foe)
-  const isGuarding = !isMighty && !isAnswer && !isOpen
+  // The lucky one is too frightened to think of its guard.
+  const isGuarding = !isMighty && !isAnswer && !isOpen && !isLuckyOne(foe)
   if (isGuarding && !isPiercing && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
@@ -381,6 +382,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     foe: foe.id,
     damage: dealt,
     direction,
+    by: kind,
     ...(isMuffled && { isMuffled }),
     ...(isLight && { isLight }),
     ...(isBig && { isCrit: true }),

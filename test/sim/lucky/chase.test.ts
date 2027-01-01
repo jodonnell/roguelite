@@ -119,6 +119,38 @@ describe("the lucky one", () => {
     expect(luckyOf(run).foe.health).toBeGreaterThan(kindOf("pewter").health)
   })
 
+  it("keeps its wounds once it is cornered", () => {
+    const run = castleWith(luckWith("pewter"))
+    meetIt(run)
+    const lucky = luckyOf(run)
+    const { health: whole } = lucky.foe
+    for (let step = 0; step < 90 * STEPS_PER_SECOND; step += 1) {
+      if (lucky.mood === "fights") break
+      const isHit = lucky.mood === "flees" && lucky.room === run.at
+      if (isHit && step % STEPS_PER_SECOND === 0)
+        hurtFoe(run, lucky.foe, whole / 20, 1)
+      const { health } = lucky.foe
+      chaseIt(run)
+      expect(lucky.foe.health).toBeLessThanOrEqual(health)
+    }
+    expect(lucky.mood).toBe("fights")
+    expect(lucky.foe.health).toBeLessThan(whole)
+    expect(lucky.foe.health).toBeGreaterThanOrEqual(kindOf("pewter").health)
+  })
+
+  it("is too frightened to guard itself", () => {
+    const run = castleWith(luckWith("pewter"))
+    meetIt(run)
+    const { foe } = luckyOf(run)
+    for (const luck of ["runs", "fights"] as const) {
+      Object.assign(foe, { luck, mood: "idle", safeSteps: 0 })
+      Object.assign(run.hero, { x: foe.x - foe.width, y: foe.y })
+      const { health } = foe
+      hurtFoe(run, foe, 5, 1)
+      expect(foe.health).toBeLessThan(health)
+    }
+  })
+
   /** One that has just run out by a door, with the hero left behind. */
   const gone = () => {
     for (let seed = 1; seed < 20; seed += 1) {
