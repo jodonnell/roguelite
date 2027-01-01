@@ -782,13 +782,16 @@ export const vespergilt: FoeGlass = {
         turn: -sway * 0.03 - opens - parted.turn,
         wide: parted.wide,
       },
+      // It holds its belly from below, as anybody does who has had too much.
       nearHand: {
         x: -apart,
-        turn: isCounting ? Math.sin(time * 0.34) * 0.16 : 0,
+        y: apart * 1.5,
+        turn: -apart * 0.013 + (isCounting ? Math.sin(time * 0.34) * 0.16 : 0),
       },
       farHand: {
         x: apart,
-        turn: isCounting ? Math.cos(time * 0.34) * 0.16 : 0,
+        y: apart * 1.2,
+        turn: apart * 0.013 + (isCounting ? Math.cos(time * 0.34) * 0.16 : 0),
       },
       lining: { wide: opens * 2 },
     }

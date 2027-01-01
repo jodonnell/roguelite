@@ -90,7 +90,7 @@ export const handsApart = (foe: Foe): number => {
 
 /** The cords across its seam, which were never meant for so much. */
 const lace = ([wide, tall]: readonly [number, number]): Glass =>
-  [0.3, 0.5, 0.7].map((part, i) => {
+  [0.34, 0.56].map((part, i) => {
     const half = ajar(wide, part) + 11
     const way = i % 2 ? -1 : 1
     const points = [-half, part * tall - way * 7, half, part * tall + way * 7]
