@@ -1,5 +1,6 @@
 import { Application, Assets, Container, Graphics } from "pixi.js"
 import fontUrl from "@/assets/fonts/Grenze-SemiBold.woff2"
+import { quality } from "./glass/quality"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./size"
 
 export { STAGE_HEIGHT, STAGE_WIDTH }
@@ -22,7 +23,7 @@ export const createStage = async (): Promise<Stage> => {
     background: AROUND,
     resizeTo: window,
     antialias: true,
-    resolution: window.devicePixelRatio,
+    resolution: quality.resolution(innerWidth, devicePixelRatio),
     autoDensity: true,
   })
   document.body.appendChild(app.canvas)
@@ -48,11 +49,12 @@ export const createStage = async (): Promise<Stage> => {
     if (x > 0 || y > 0) bars.fill(AROUND)
   }
   // Zoomed, or on another screen, the picture gets as many pixels as fit there. A
-  // browser may tell of that late, so it is looked at in each frame.
+  // browser may tell of that late, so it is looked at in each frame. If frames are late,
+  // there are fewer of them, and the browser shows them larger.
   app.ticker.add(() => {
-    const { devicePixelRatio, innerWidth, innerHeight } = window
-    if (app.renderer.resolution === devicePixelRatio) return
-    app.renderer.resize(innerWidth, innerHeight, devicePixelRatio)
+    const wanted = quality.resolution(innerWidth, devicePixelRatio)
+    if (app.renderer.resolution === wanted) return
+    app.renderer.resize(innerWidth, innerHeight, wanted)
   })
   app.renderer.on("resize", fit)
   fit()
