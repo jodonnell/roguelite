@@ -8,7 +8,7 @@ import { type Hero, refresh, startMove } from "@/src/sim/hero"
 import { scatterGold, spillGold } from "@/src/sim/loot"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { boxesOf } from "@/src/sim/stepFoes"
+import { boxesOf, harmsOf, natureOf } from "@/src/sim/stepFoes"
 import { type TrinketName, trinketOf, trinketOfShot } from "@/src/sim/trinkets"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { interrupt } from "@/src/sim/trinkets/startle"
@@ -26,7 +26,12 @@ import { forget, holdUp, HOVER_STEPS, mark, OPEN_FREEZE, stab } from "./marks"
 import type { Knack } from "./knack"
 
 /** Something in its collar, and how often it was thrown and caught again. */
-type Held = { trinket: TrinketName; thrown: number }
+type Held = {
+  trinket: TrinketName
+  thrown: number
+  /** It was taken out of a blow, and hits hard when it is thrown. */
+  isHot?: boolean
+}
 
 /** What it is about while its knack moves it. */
 type Act =
@@ -58,6 +63,10 @@ export type MagpieKnack = Things & {
   passed: { foe: number; x: number; steps: number } | null
   /** It is inside a foe that it dashes through. */
   isPassing: boolean
+  /** Foes whose blow it has taken, by number, until that blow is over. */
+  snatched: number[]
+  /** When it last went through an echo of the great record. */
+  lastWord: number
   /** For how many steps its last hit still holds it up in the air. */
   hover: number
 }
@@ -98,6 +107,8 @@ const ROBBED_STEPS = 360
 /** A boss or a champion is soon itself again, and has nothing new for a while. */
 const BOSS_ROBBED_STEPS = 90
 const BOSS_BARE_STEPS = 300
+/** One that it meets again so soon is still the same word. */
+const WORD_STEPS = 30
 /** So long it is baffled, and only stands there. */
 const BAFFLED_STEPS = 60
 
@@ -179,7 +190,8 @@ const findShot = ({ hero, shots }: Run, isLying: boolean): Shot | null => {
 const pluck = (state: MagpieKnack, run: Run, shot: Shot) => {
   const { hero } = run
   run.shots = run.shots.filter((other) => other !== shot)
-  state.collar.push({ trinket: trinketOfShot(shot.look), thrown: 0 })
+  const isHot = shot.vx !== 0 || shot.vy !== 0
+  state.collar.push({ trinket: trinketOfShot(shot.look), thrown: 0, isHot })
   hero.safeSteps = Math.max(hero.safeSteps, SAFE_AFTER)
   run.freeze = Math.max(run.freeze, PLUCK_FREEZE)
   const { x, y } = middleOf(shot)
@@ -202,7 +214,8 @@ const rob = (state: MagpieKnack, run: Run, foe: Foe) => {
     lasts: steps,
     until: isLord ? BOSS_BARE_STEPS : steps,
   }
-  state.collar.push({ trinket: trinketOf(foe.kind), thrown: 0 })
+  const isHot = foe.mood === "strike"
+  state.collar.push({ trinket: trinketOf(foe.kind), thrown: 0, isHot })
   foe.stunSteps = Math.max(foe.stunSteps, stunOf(foe, BAFFLED_STEPS))
   interrupt(run, foe)
   if (!isBoss && !isAtTrick(foe) && !keepsItsMood(foe)) setMood(foe, "idle")
@@ -323,6 +336,26 @@ const begin = (state: MagpieKnack, hero: Hero, act: Act) => {
   startMove(hero, "knack")
 }
 
+/** Takes its blow from a foe, out of the middle of it. */
+const snatch = (state: MagpieKnack, run: Run, foe: Foe) => {
+  const { isHarmless } = natureOf(foe)
+  if (foe.mood !== "strike" || isHarmless?.(foe)) return
+  if (state.snatched.includes(foe.id)) return
+  const box = boxOf(run.hero)
+  if (!harmsOf(foe).some((harm) => overlaps(box, harm))) return
+  state.snatched.push(foe.id)
+  catchBlow(state, run, trinketOf(foe.kind))
+}
+
+/** Has what was a blow on its string now, and it is hot. */
+const catchBlow = (state: MagpieKnack, run: Run, trinket: TrinketName) => {
+  // This is worth more than what hangs there the longest.
+  if (state.collar.length >= COLLAR_SIZE) state.collar.shift()
+  state.collar.push({ trinket, thrown: 0, isHot: true })
+  run.freeze = Math.max(run.freeze, THEFT_FREEZE)
+  tellOf(run, "snatched", 0.25, middleOf(run.hero))
+}
+
 /** Marks all that it dashes through, and has the dash back at once for that. */
 const passThrough = (state: MagpieKnack, run: Run) => {
   const { hero, stats } = run
@@ -339,6 +372,7 @@ const passThrough = (state: MagpieKnack, run: Run) => {
   for (const foe of foes) {
     const isNew = state.passed?.foe !== foe.id
     mark(state, foe)
+    snatch(state, run, foe)
     if (isNew) tellOf(run, "marked", 0.1, middleOf(foe))
   }
 }
@@ -359,16 +393,29 @@ const turned = ({ x, y }: Readonly<{ x: number; y: number }>, by: number) => ({
   y: x * Math.sin(by) + y * Math.cos(by),
 })
 
+/** What is hot goes back at whoever it has just gone through, if no way is held. */
+const aimOfThrow = (state: MagpieKnack, run: Run) => {
+  const { hero } = run
+  const { left, right, up, down } = hero.held
+  const isAiming = left || right || up || down
+  const foe = state.passed && foeWith(run, state.passed.foe)
+  if (isAiming || !foe || !state.collar.at(-1)?.isHot) return aimOfHero(hero)
+  const [to, from] = [middleOf(foe), middleOf(hero)]
+  const [x, y] = [to.x - from.x, to.y - from.y]
+  const long = Math.hypot(x, y)
+  return long < 1 ? aimOfHero(hero) : { x: x / long, y: y / long }
+}
+
 /** Throws the last thing that it took. It doesn't stop for that. */
 const toss = (state: MagpieKnack, run: Run) => {
   const { hero } = run
   const isAll = run.finds.has.includes("upturnedPocket")
+  const aim = aimOfThrow(state, run)
   const held = state.collar.splice(isAll ? 0 : -1)
   if (held.length === 0) return
-  const aim = aimOfHero(hero)
-  held.forEach(({ trinket, thrown }, i) => {
+  held.forEach(({ trinket, thrown, isHot = false }, i) => {
     const way = turned(aim, (i - (held.length - 1) / 2) * SPREAD)
-    throwTrinket(run, state, trinket, thrown + 1, way)
+    throwTrinket(run, state, trinket, { throws: thrown + 1, isHot }, way)
   })
   state.lastThrow = { steps: 0, ...aim }
   if (aim.x !== 0) hero.facing = aim.x > 0 ? 1 : -1
@@ -422,9 +469,13 @@ export const inReach = (state: MagpieKnack, run: Run): Foe | Shot | null => {
   return findPrey(state, run) ?? findShot(run, true)
 }
 
-/** With down held on the floor it throws, whoever is near. */
+/**
+ * With down held on the floor it throws, whoever is near, and what is hot it throws
+ * before it takes anything else.
+ */
 const isThrowing = ({ collar }: MagpieKnack, { hero }: Run) =>
-  hero.isGrounded && hero.held.down && collar.length > 0
+  (hero.isGrounded && hero.held.down && collar.length > 0) ||
+  !!collar.at(-1)?.isHot
 
 /**
  * It darts through a foe and takes what shines on it. Without that the foe can't
@@ -448,6 +499,8 @@ export const magpie: Knack<MagpieKnack> = {
     marks: {},
     passed: null,
     isPassing: false,
+    snatched: [],
+    lastWord: -1000,
     hover: 0,
   }),
   step(state, run) {
@@ -508,10 +561,18 @@ export const magpie: Knack<MagpieKnack> = {
       if (!isRobbed(run, foe)) continue
       interrupt(run, foe)
     }
+    state.snatched = state.snatched.filter(
+      (id) => foeWith(run, id)?.mood === "strike",
+    )
     if (run.hero.move === "dash") passThrough(state, run)
     holdUp(state, run.hero)
     const isTied = run.finds.has.includes("otherEnd")
-    stepThings(run, state, (foe, way) => {
+    stepThings(run, state, (foe, way, isHot) => {
+      if (isHot) {
+        mark(state, foe)
+        run.freeze = Math.max(run.freeze, THEFT_FREEZE)
+        tellOf(run, "paid back", 0.35, middleOf(foe))
+      }
       if (isTied && run.hero.move !== "hurt") arrive(state, run, foe, way)
     })
     gather(state, run)
@@ -540,10 +601,19 @@ export const magpie: Knack<MagpieKnack> = {
     spillGold(run, FINE, x, y)
     tellOf(run, "fine", 0, { x, y })
   },
-  takes(_, run, { by }) {
+  takes(state, run, { by }) {
     const isTouch = typeof by === "object" && "foe" in by
+    const isWord =
+      typeof by === "object" && "piece" in by && by.piece === "greatRecord"
+    if (isWord && run.hero.move === "dash") {
+      if (run.step - state.lastWord > WORD_STEPS) catchBlow(state, run, "ink")
+      state.lastWord = run.step
+      return true
+    }
     if (isTouch && run.hero.move === "dash") return true
     if (isTouch && isMasked(run)) return true
+    // It has that blow on its string already.
+    if (isTouch && state.snatched.includes(by.foe.id)) return true
     // Who was robbed and reels from it, or from a blow, does no harm.
     return isTouch && by.foe.stunSteps > 0 && isRobbed(run, by.foe)
   },
@@ -566,6 +636,7 @@ export const magpie: Knack<MagpieKnack> = {
     state.pull = null
     state.marks = {}
     state.passed = null
+    state.snatched = []
     run.lure = null
   },
 }

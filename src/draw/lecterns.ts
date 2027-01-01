@@ -156,8 +156,8 @@ const createLectern = (lectern: Lectern, wide: number) => {
 }
 type Shown = ReturnType<typeof createLectern>
 
-/** The spells that wait in a room to be read. */
-export const createLecternsView = (hands: Hands): LecternsView => {
+/** The spells that wait in a room to be read. Without hands to take them, nothing is told. */
+export const createLecternsView = (hands: Hands | null): LecternsView => {
   preloadGlass([stand])
   const view = new Container()
   const calmOf = createCalm()
@@ -192,14 +192,15 @@ export const createLecternsView = (hands: Hands): LecternsView => {
       const mayRead = lingers(first?.lectern, step) && calm > 0
       for (const one of shown) {
         const { lectern, light, emblem, text } = one
-        if (!light || !emblem || !text) continue
+        if (!light || !emblem) continue
+        light.alpha = 0.8 + Math.sin(time * 0.07) * 0.2
+        emblem.position.set(0, -FLOATS_AT + Math.sin(time * 0.05) * 6)
+        emblem.rotation = Math.sin(time * 0.037) * 0.09
+        if (!hands || !text) continue
         const isRead =
           one === first &&
           mayRead &&
           turns.ask("lectern", "find", textIn(text.all))
-        light.alpha = 0.8 + Math.sin(time * 0.07) * 0.2
-        emblem.position.set(0, -FLOATS_AT + Math.sin(time * 0.05) * 6)
-        emblem.rotation = Math.sin(time * 0.037) * 0.09
         text.hints.draw([["take", "Take it"]], hands.device())
         text.key.alpha = near === lectern ? 1 : 0.55
         text.all.alpha += ((isRead ? calm : 0) - text.all.alpha) * COMES_BY

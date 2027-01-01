@@ -63,7 +63,7 @@ describe("the helm that answers", () => {
     return { lost: before - foesOf(run)[0].health, isHeard, run }
   }
 
-  it("answers when the bell rings in time, though less than when he is hurt", () => {
+  it("answers when the bell rings in time, and louder than when he is hurt", () => {
     const { lost, isHeard, run } = caught(1)
     expect(run.hero.health).toBe(run.stats.health)
     expect(isHeard).toBe(true)
@@ -75,7 +75,7 @@ describe("the helm that answers", () => {
     const [before] = healthOf(hurt)
     hurtHero(hurt, 1, 0)
     playUntil(hurt, () => healthOf(hurt)[0] < before)
-    expect(before - healthOf(hurt)[0]).toBeGreaterThan(lost)
+    expect(before - healthOf(hurt)[0]).toBeLessThan(lost)
   })
 
   it("says nothing when he ducked too early", () => {
@@ -160,9 +160,9 @@ describe("somebody else's pocket", () => {
   })
 })
 
-describe("the sourdough spine", () => {
+describe("the leaky sack", () => {
   const turning = (level: number) => {
-    const run = wearing("sourdoughSpine", "miller", level, "#.......@.......#")
+    const run = wearing("leakySack", "miller", level, "#.......@.......#")
     const knack = run.hero.knack as MillerKnack
     playUntil(run, () => knack.turning !== null, { spell: true })
     play(run, { spell: true }, 20)

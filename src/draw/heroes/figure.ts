@@ -115,6 +115,8 @@ export type HeroGlass = Readonly<{
   helm?: Glass
   /** Sits loose on the head. Without one, the helm itself is loose. */
   hat?: Glass
+  /** The end of that hat, drawn in its place, which bobs after it around x, y. */
+  tip?: Readonly<{ glass: Glass; x: number; y: number }>
   eyes?: Readonly<Record<Mood, Glass>>
   /** Whether its eyes are covered now, so that nothing is seen of them. */
   isBlind?: (run: Run) => boolean
@@ -173,6 +175,9 @@ const nodded = (pose: HeroPose, head: Head): HeroPose => ({
 type Frame = Readonly<Record<HeroNumber | "wide", number>>
 /** Nearer to the shoulder than this a hand pulls its arm down. */
 const HANGING = 34
+/** So far the end of a hat bobs. */
+const MOST_BOB = 0.6
+
 /** What can go all the way round. */
 const TURNING = ["weaponTurn", "farWeaponTurn"] as const
 
@@ -261,6 +266,12 @@ const joinParts = (glass: HeroGlass) => {
   const collar = partOf(glass.collar)
   const helm = partOf(glass.helm)
   const hat = partOf(glass.hat)
+  const tip = partOf(glass.tip?.glass)
+  if (glass.tip) {
+    tip.view.pivot.copyFrom(glass.tip)
+    tip.view.position.copyFrom(glass.tip)
+    hat.view.addChild(tip.view)
+  }
   const staged = glass.weaponStages && createStaged(glass.weaponStages.all)
   staged?.show(0)
   const weapon = staged ?? partOf(glass.weapon)
@@ -305,6 +316,7 @@ const joinParts = (glass: HeroGlass) => {
     [collar, glass.collar],
     [helm, glass.helm],
     [hat, glass.hat],
+    [tip, glass.tip?.glass],
   ] as const) {
     if (!picture) continue
     const light = createHalo(picture, EDGE_REACH)
@@ -331,6 +343,7 @@ const joinParts = (glass: HeroGlass) => {
     collar,
     helm,
     hat,
+    tip,
     weapon,
     farWeapon,
     cape,
@@ -347,7 +360,9 @@ const joinParts = (glass: HeroGlass) => {
   )
   hat.view.position.copyFrom(anatomy.hat)
   /** Nothing is seen of these: they are carried along, to tell where they are. */
-  const crown = new Container({ y: topOf(glass.hat ?? glass.helm ?? []) })
+  const crown = new Container({
+    y: topOf([...(glass.hat ?? glass.helm ?? []), ...(glass.tip?.glass ?? [])]),
+  })
   ;(glass.hat ? hat : helm).view.addChild(crown)
   const behind = new Container({ position: BACK })
   /** The cape is behind the legs, and yet moves with the upper body. */
@@ -538,6 +553,9 @@ const joinParts = (glass: HeroGlass) => {
       loose.y += lift
       worn.swing(turn * 1.6)
       loose.rotation = turn + (glass.hat ? 0 : loose.rotation)
+      // It comes after the hat, as the end of the cape does after its root.
+      const late = (bends.at(-1) ?? 0) - (hanging.at(-1) ?? 0)
+      tip.view.rotation = clamp(turn * 1.5 + late * 0.3, -MOST_BOB, MOST_BOB)
       holdStiff(weapon.view, frame, isStopped, 1)
       // It is the other way up in the other hand.
       holdStiff(farWeapon.view, farHandOf(frame), isStopped, -1)
@@ -555,7 +573,7 @@ const joinParts = (glass: HeroGlass) => {
 
 /** All that has to be painted before a hero is seen. */
 export const picturesOf = (glass: HeroGlass): Glass[] => {
-  const { cape, body, collar, helm, hat, eyes, gleam } = glass
+  const { cape, body, collar, helm, hat, tip, eyes, gleam } = glass
   const { weapon, farWeapon, cover, weaponLoad } = glass
   const { nearLeg, farLeg, nearArm, farArm } = glass
   const limbs = [nearLeg, farLeg, nearArm, farArm]
@@ -564,6 +582,7 @@ export const picturesOf = (glass: HeroGlass): Glass[] => {
     collar,
     helm,
     hat,
+    tip?.glass,
     gleam,
     weapon,
     ...(glass.weaponStages?.all.map((stage) => stage.glass) ?? []),

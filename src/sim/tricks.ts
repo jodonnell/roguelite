@@ -8,11 +8,9 @@ import { blowStats } from "./hero"
 import { hasPointed } from "./heroes/knacks/bees/order"
 import { powerOf } from "./strike"
 import { launch } from "./shots"
-import { returnShot } from "./shotWays"
 import { sendFireflies } from "./spell"
 import type { Run } from "./state"
 import { usualDamage } from "./stats"
-import { canCut } from "./stepShots"
 import { hitIn } from "./hits"
 import { hitAround, show } from "./tricks/around"
 import { holdFast } from "./tricks/honey"
@@ -51,15 +49,14 @@ const AROUND = 22
 export const ringBack = (run: Run, part: number) => {
   const { hero, stats, events } = run
   if (stats.answer === 0 || run.ending) return
-  const y = hero.y - hero.height / 2
-  events.push({ type: "helm", x: hero.x, y })
-  hitAround(run, HELM_REACH, usualDamage(stats) * stats.answer * part)
-  if (!stats.answersShots) return
-  for (const shot of run.shots.filter(canCut)) {
-    const far = Math.hypot(shot.x - hero.x, shot.y - shot.height / 2 - y)
-    if (far > HELM_REACH) continue
-    returnShot(run, shot, shot.x < hero.x ? -1 : 1)
-  }
+  const reach = HELM_REACH + stats.answerFar
+  events.push({
+    type: "helm",
+    x: hero.x,
+    y: hero.y - hero.height / 2,
+    reach,
+  })
+  hitAround(run, reach, usualDamage(stats) * stats.answer * part)
 }
 
 /** Once the hero has been hit, the helm says so. */
@@ -191,16 +188,9 @@ export const blowOn = (
   const { hero, stats } = run
   const isBehind = stats.backstab > 0 && direction === foe.facing
   const patience = hero.meantSteps > 0 ? stats.patience : 0
-  const risen = hero.hasRisen ? stats.leaven : 0
   const behind = isBehind ? stats.backstab : 0
-  const all = damage * (1 + patience) * (1 + behind) * (1 + risen)
+  const all = damage * (1 + patience) * (1 + behind)
   return strengthen(run, foe, all)
-}
-
-/** What rose in one swing is gone in the next. */
-const settleDough = ({ hero }: Run) => {
-  const isSwinging = hero.move === "swing" || hero.move === "knack"
-  if (!isSwinging || hero.moveSteps === 0) hero.hasRisen = false
 }
 
 /** Kicks whoever is under a jump in the air. */
@@ -235,7 +225,6 @@ const burstOut = (run: Run) => {
 
 export const stepTricks = (run: Run) => {
   burstOut(run)
-  settleDough(run)
   kick(run)
   calmDown(run)
   flyOn(run)
