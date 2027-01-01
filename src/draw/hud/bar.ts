@@ -18,11 +18,15 @@ type Bar = Readonly<{
   /** Has it painted before all that was wanted until now. */
   prepare: () => void
   /** `count` is how many panes it has now, and `part` how full they are. */
-  draw: (count: number, part: number, seconds: number) => void
+  /** `open` is how much of that could go just now, which shines then. */
+  draw: (count: number, part: number, seconds: number, open?: number) => void
 }>
 
 const RIM = 9
 const LOST = "#ffe9c9"
+/** What could go now has the light of a lord that lies open. */
+const SHINE = "#ffdc7a"
+const SHINE_EDGE = "#fff8dc"
 const LEAD = "#120e24"
 const GOLD = ["#b08434", "#c89a3c", "#9a7230"]
 /** What was lost stays pale for a moment, and then falls quickly. */
@@ -101,9 +105,20 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
   front.mask = frontMask
   const lost = new Graphics()
   const lead = new Graphics()
+  const shine = new Graphics()
   const edge = new Graphics().rect(-2, 0, 4, height).fill("#fff6dc")
   const view = new Container({
-    children: [back, backMask, lost, front, frontMask, lead, edge, end.view],
+    children: [
+      back,
+      backMask,
+      lost,
+      front,
+      frontMask,
+      lead,
+      shine,
+      edge,
+      end.view,
+    ],
   })
   let shownCount = 0
   let last = -1
@@ -113,7 +128,7 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
   return {
     view,
     prepare: () => preloadGlass([litGlass, groundGlass, endGlass], "next"),
-    draw(count, part, seconds) {
+    draw(count, part, seconds, open = 0) {
       const now = Math.max(0, Math.min(1, part))
       const across = count * width
       if (count !== shownCount) {
@@ -146,6 +161,14 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
       lost.clear()
       if (before > now) {
         lost.rect(across * now, 0, across * (before - now), height).fill(LOST)
+      }
+      shine.clear()
+      if (open > 0 && now > 0) {
+        const wide = across * Math.min(now, open)
+        const from = across * now - wide
+        shine.rect(from, 0, wide, height).fill({ color: SHINE, alpha: 0.9 })
+        shine.rect(from, -4, wide, height + 8)
+        shine.stroke({ color: SHINE_EDGE, width: 4 })
       }
       edge.x = across * now
       edge.visible = now > 0 && now < 0.985

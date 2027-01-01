@@ -42,7 +42,7 @@ const WHIRL_BOTTOM = 26
 
 /** The hook hangs so high over the floor: his feet are there while he holds on to it. */
 const HOOK = 600
-const HANG_STEPS = 58
+export const HANG_STEPS = 58
 const HANG_SPEED = 7
 /** For the last of it he no longer follows the hero: it is seen where he will fall. */
 const SLIPS_AT = HANG_STEPS - 22

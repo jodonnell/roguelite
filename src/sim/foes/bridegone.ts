@@ -41,6 +41,7 @@ import {
   stepLeap,
   type Stop,
 } from "./bridegoneWays"
+import { opensFor } from "./opening"
 import { type Felt, type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 
 /** How he is after each time that he has cracked. */
@@ -496,9 +497,11 @@ const isToGoOn = (foe: Foe, run: Run) =>
   !flightOf(foe).isAgain &&
   draw(run, 5) > 0
 
+/** So much more he takes before he jumps up. */
+const startlesIn = (foe: Foe) =>
+  STARTLED * HEALTH - (flightOf(foe).had - foe.health)
 const isStartled = (foe: Foe) =>
-  foe.moodSteps >= LEAST_PANT &&
-  flightOf(foe).had - foe.health >= STARTLED * HEALTH
+  foe.moodSteps >= LEAST_PANT && startlesIn(foe) <= 0
 
 const catchBreath = (foe: Foe, run: Run) => {
   stay(foe)
@@ -666,6 +669,23 @@ export const bridegone: FoeKind = {
   softness,
   yields: (foe) =>
     isDown(foe) || foe.mood === "rest" || foe.flight?.isNear ? 1 : AFAR_YIELDS,
+  // At the last gable he seldom falls, and is open whenever he stops for breath.
+  opening(foe) {
+    const { attack, moodSteps } = foe
+    if (isFallName(attack)) {
+      // In the air he can't get up yet.
+      const steps = FALLS[attack]
+      return opensFor(steps - moodSteps, steps)
+    }
+    if (foe.cracks < LAST || foe.mood !== "rest") return null
+    const pants = PANT_STEPS * phaseOf(foe).pace
+    if (attack === "pant")
+      return opensFor(pants - flightOf(foe).rush, pants, startlesIn(foe))
+    // After his boots he mostly comes running at once.
+    if (attack !== "string") return null
+    const steps = ATTACKS.string.restSteps * phaseOf(foe).pace + pants
+    return opensFor(steps - moodSteps, steps)
+  },
   feels,
   act(foe, run) {
     act(foe, run)

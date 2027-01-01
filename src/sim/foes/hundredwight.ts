@@ -3,8 +3,10 @@ import { draw, pick } from "@/src/sim/random"
 import { opened } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
+import { opensFor } from "./opening"
 import { isLacking, keepIdea, remember, turnsOf } from "./hundredwightAgain"
 import {
+  HANG_STEPS,
   ATTACKS,
   isFalling,
   isHanging,
@@ -257,6 +259,14 @@ export const hundredwight: FoeKind = {
     if (kind !== "plunge") return 1
     const deep = Math.max(0, boxOf(foe).top - heftOf(foe).top)
     return 1 + Math.min(DEEPEST, deep * DEEP)
+  },
+  opening(foe) {
+    if (!isOpen(foe)) return null
+    if (isHanging(foe)) return opensFor(HANG_STEPS - foe.moodSteps, HANG_STEPS)
+    // All of it is still to come until he has come down.
+    if (foe.attack === "thrown") return opensFor(OVER_STEPS, OVER_STEPS)
+    const steps = restOf(foe.attack, 1)
+    return opensFor(steps - foe.moodSteps, steps)
   },
   feels(foe, run, { look }) {
     if (look === "ounce") hug(foe, run)

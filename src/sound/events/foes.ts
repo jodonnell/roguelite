@@ -17,11 +17,26 @@ import { beats, boing, chime, flap, gulp, thump } from "../materials"
 import { bossLands } from "../moments"
 import { pitchOf, rising } from "../scale"
 import { voiceOfWeapon } from "../weapons"
-import { later, noise, softer, tone, vary } from "../synth"
+import {
+  bar,
+  bell,
+  later,
+  noise,
+  softer,
+  type Synth,
+  tone,
+  vary,
+} from "../synth"
 import { LOUD_VARIES, type Sounds } from "./sounds"
 
 /** The damage of a middling blow. */
 const MIDDLING_BLOW = 10
+
+/** A blow that did little: dull, short, and with nothing that rings. */
+const clank = (synth: Synth) => {
+  thump(synth, 150, 0.2, 0.07, 0.3)
+  bar(synth, { pitch: vary(175, 0.04), length: 0.11, loud: 0.3 })
+}
 
 /** What foes do and suffer. What each of them sounds like is in `foes/`. */
 export const soundsOfFoes: Sounds = {
@@ -29,7 +44,11 @@ export const soundsOfFoes: Sounds = {
   foeWindup: (synth, { pace, ...told }) => windUp({ ...synth, pace }, told),
   foeStrike: (synth, told) => strikeOut(synth, told),
   foeRest: (synth, { foe, ...state }) => voiceOf(foe).rest?.(synth, state),
-  foeHit(synth, { foe, damage, isCrit, weapon, streak, hero }) {
+  foeHit(synth, { foe, damage, isCrit, isDull, weapon, streak, hero }) {
+    if (isDull) {
+      clank(synth)
+      return
+    }
     const hard = Math.min(1.5, Math.sqrt(damage / MIDDLING_BLOW))
     const length = vary(0.12 + 0.05 * hard, 0.12)
     // The low body of it is felt, while the bright parts would tire.
@@ -58,6 +77,15 @@ export const soundsOfFoes: Sounds = {
   },
   antic: (synth, { foe, what }) => voiceOf(foe).antics?.[what]?.(synth),
   clang: (synth, { foe }) => voiceOf(foe).clang?.(synth),
+  /** "Now!": two clear notes up, which nothing else in a fight has. */
+  opens(synth) {
+    for (const [i, note] of (["G5", "D6"] as const).entries()) {
+      const pitch = pitchOf(note)
+      const shape = { after: i * 0.11, length: i ? 0.6 : 0.16 }
+      bell(synth, { pitch, loud: 0.34, ...shape })
+      tone(synth, { type: "triangle", from: pitch, loud: 0.26, ...shape })
+    }
+  },
   burst: (synth, { shot }) => SHOTS[shot](synth),
   wax(synth) {
     const from = vary(250, 0.08)
