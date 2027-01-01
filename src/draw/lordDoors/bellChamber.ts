@@ -1,3 +1,4 @@
+import type { Glass, Shape } from "../glass/paintPart"
 import { along, line, ring, spot, wash } from "../glass/brush"
 import { bricks, strips } from "../glass/cuts"
 import { box, ellipse, limb } from "../glass/shapes"
@@ -68,7 +69,42 @@ const bell = {
   },
 }
 
+const LEATHER = { deep: "#4a2430", high: "#f0c890", round: 10, hatch: 0.12 }
+
+const coin = (x: number, y: number, wide = 13): Shape => ({
+  points: ellipse(x, y, wide, wide * 0.42),
+  colors: ["#e8a838"],
+  light: 0.8,
+  outer: 3.4,
+  painted: { deep: "#8a4a28", high: "#fff0b0", round: 4 },
+})
+
+/** What a purse is when all of it was paid. */
+const purse: Glass = [
+  {
+    points: [
+      -46, 0, -50, -14, -34, -30, -16, -34, -6, -30, 8, -20, 22, -2, 14, 0,
+    ],
+    colors: ["#a8683c", "#925432"],
+    light: 0.7,
+    outer: 5,
+    cut: strips(1.2, 22),
+    painted: {
+      ...LEATHER,
+      strokes: [line([-20, -34, -12, -20, 4, -20], 3, { paint: "#3a1c2c" })],
+    },
+  },
+  {
+    points: limb([-12, -36, -2, -28, 10, -20], [7, 8, 7]),
+    colors: ["#c8924a"],
+    light: 0.75,
+    outer: 3.6,
+  },
+  coin(40, -5),
+]
+
 export const bellChamber: Gate = {
+  sign: purse,
   leaves: [
     leafOf({
       colors: ["#1b5a6e", "#1f6678", "#184e66"],

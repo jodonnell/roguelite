@@ -3,7 +3,7 @@ import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { ceilingAbove, CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { scatterGold } from "@/src/sim/loot"
-import { launch, type Shot } from "@/src/sim/shots"
+import { launch, type Shot, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { setHoard } from "./hoard"
@@ -89,12 +89,8 @@ const throwerOf = ({ rooms, at }: Run, { by }: Shot) =>
 const isStone = ({ rooms, at }: Run, { x, y, height }: Shot) =>
   isStoneAt(rooms[at].grid, x, y - height / 2)
 
-const drop = (run: Run, shot: Shot) => {
-  run.shots = run.shots.filter((other) => other !== shot)
-}
-
 const breakUp = (run: Run, shot: Shot) => {
-  drop(run, shot)
+  takeAway(run, shot)
   const { x, look } = shot
   const y = shot.y - shot.height / 2
   run.events.push({ type: "burst", x, y, shot: look })
@@ -158,7 +154,7 @@ export const stepHeirloom = (run: Run, shot: Shot) => {
     return
   }
   if (shot.isEcho && far < CAUGHT_WITHIN) {
-    drop(run, shot)
+    takeAway(run, shot)
     return
   }
   if (overlaps(boxOf(run.hero), boxOf(shot)))

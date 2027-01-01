@@ -1,3 +1,4 @@
+import { takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { canCut } from "@/src/sim/stepShots"
@@ -102,7 +103,7 @@ export const dachshund: Way<DachshundCraft> = {
   },
   meets(state, run, shot) {
     if (!canCut(shot)) return false
-    run.shots = run.shots.filter((other) => other !== shot)
+    takeAway(run, shot)
     tellCraft(run, "dachshund", "gulp", shot)
     eat(state, run, HAS.shot)
     return true

@@ -1,3 +1,4 @@
+import type { Glass } from "../glass/paintPart"
 import { line, ring, spot, wash } from "../glass/brush"
 import { strips } from "../glass/cuts"
 import { box, ellipse, limb } from "../glass/shapes"
@@ -42,7 +43,35 @@ const kettle = (x: number, y: number, size: number) => [
   },
 ]
 
+const PAPER = { deep: "#8a6a80", high: "#fffdf0", round: 8, hatch: 0.06 }
+
+/** A glove, which was to be taken off only for the ring. It lies beside it. */
+const glove: Glass = [
+  {
+    points: [
+      -52, 0, -54, -16, -30, -20, -4, -26, 8, -18, 26, -20, 28, -13, 12, -10,
+      30, -9, 30, -3, 10, -2, 0, 0,
+    ],
+    colors: ["#f0e4d4", "#d8c4d8"],
+    light: 0.85,
+    outer: 4.5,
+    cut: strips(1.57, 36),
+    painted: {
+      ...PAPER,
+      strokes: [line([-34, -17, -33, -8, -35, -2], 3)],
+    },
+  },
+  {
+    points: limb(ring(50, -14, 11, 12, 0.2, 6.2), [4.5]),
+    colors: ["#ffcf4a"],
+    light: 1,
+    outer: 3.4,
+    painted: { deep: "#8a4a28", high: "#fff6c0", round: 4 },
+  },
+]
+
 export const longRoofs: Gate = {
+  sign: glove,
   leaves: [
     leafOf({
       colors: IVORY,

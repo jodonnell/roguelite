@@ -1,3 +1,4 @@
+import type { Glass } from "../glass/paintPart"
 import { between, line, ring, spot } from "../glass/brush"
 import { bricks, strips } from "../glass/cuts"
 import { ellipse, limb } from "../glass/shapes"
@@ -66,7 +67,50 @@ const flower = [
   },
 ]
 
+const STEEL = { deep: "#2c2a5c", high: "#e8f0ff", round: 10, hatch: 0.1 }
+const PAPER = { deep: "#8a6a80", high: "#fffdf0", round: 8, hatch: 0.06 }
+
+/** A letter of farewell that got no further than its first lines, and the ink. */
+const letter: Glass = [
+  {
+    points: [-52, 0, -34, -20, 22, -20, 8, 0],
+    colors: ["#e6d8b8"],
+    isSharp: true,
+    light: 0.8,
+    outer: 4,
+    painted: {
+      ...PAPER,
+      strokes: [-15, -10].map((y) =>
+        line([-28 - y, y, -10, y + 1.5, 6, y], 2, { paint: "#4a3c70" }),
+      ),
+    },
+  },
+  {
+    points: [
+      22, 0, 20, -20, 28, -26, 28, -36, 44, -36, 44, -26, 52, -20, 50, 0,
+    ],
+    colors: ["#4a5aa8", "#3c4a94"],
+    light: 0.75,
+    outer: 4.6,
+    cut: strips(0, 26),
+    painted: STEEL,
+  },
+  {
+    points: limb([38, -36, 48, -66, 66, -92], [3, 13, 4]),
+    colors: ["#e8e0f0"],
+    light: 0.85,
+    outer: 3.6,
+    painted: {
+      deep: "#8070b0",
+      high: "#ffffff",
+      round: 5,
+      strokes: [line([38, -36, 48, -66, 64, -90], 2)],
+    },
+  },
+]
+
 export const recordHall: Gate = {
+  sign: letter,
   leaves: [
     leafOf({
       colors: PAGE,

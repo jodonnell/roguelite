@@ -3,6 +3,7 @@ import { type Foe, setMood } from "@/src/sim/foes/foe"
 import type { Harm } from "@/src/sim/heroes/knacks/knack"
 import { swingPhase } from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
+import { takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { canCut } from "@/src/sim/stepShots"
 import { isHeavy } from "./heavy"
@@ -84,7 +85,7 @@ export const gong: Way<GongCraft> = {
     if (!canCut(shot)) return false
     offend(state, run, "rings")
     if (run.stats.returnsShots) return false
-    run.shots = run.shots.filter((other) => other !== shot)
+    takeAway(run, shot)
     return true
   },
   hurt(state, run) {

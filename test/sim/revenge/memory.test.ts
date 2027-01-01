@@ -3,23 +3,17 @@ import type { FoeName } from "@/src/sim/foes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { createLegacy, endRun } from "@/src/sim/legacy"
 import { goDeeper } from "@/src/sim/descent"
-import type { RoomName } from "@/src/sim/rooms"
+import { type LordName, lordNames, lords } from "@/src/sim/lords"
+import type { Lord } from "@/src/sim/lords/lord"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { atBoss, newRun } from "../play"
 
-const HALLS: readonly (readonly [RoomName, FoeName, string])[] = [
-  ["bellChamber", "tollcrab", "toll"],
-  ["organLoft", "huffkin", "barge"],
-  ["organLoft", "treble", "timber"],
-  ["dryingLoft", "eiderdowager", "tuck"],
-  ["weighHouse", "hundredwight", "heave"],
-  ["longRoofs", "bridegone", "feet"],
-  ["wakingRoom", "insomniarch", "crook"],
-  ["longTable", "butlerfly", "china"],
-  ["recordHall", "stenotaph", "stamp"],
-  ["lastWill", "notarantula", "bath"],
-]
+/** Every lord that is met on the way, and what it does the most. */
+const HALLS = lordNames
+  .map((name): [LordName, Lord] => [name, lords[name]])
+  .filter(([, { part }]) => part !== undefined)
+  .map(([name, { hall, attacks }]) => [hall, name, attacks.known[0]] as const)
 const heir = (name: string) =>
   ({ name, hero: "miller", quirk: "storyteller" }) as const
 

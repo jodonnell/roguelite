@@ -7,7 +7,6 @@ import {
   type Renderer,
   type TextureSource,
 } from "pixi.js"
-import type { FoeName } from "@/src/sim/foes"
 import { CELL, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Camera, createCamera, sizeOfRoom } from "./camera"
@@ -43,12 +42,9 @@ import type { RoomPlan } from "./glass/room"
 import { createFarSource, createScene } from "./glass/scene"
 import { createStore } from "./glass/store"
 import { createWeather } from "./glass/weather"
-import { CRACK } from "./glass/windows/crackedBell"
-import { EMBERS } from "./glass/windows/gooseFields"
-import { MOONSHINE } from "./glass/windows/moonLine"
-import { LAMPLIGHT } from "./glass/windows/openRecord"
 import { createHangings } from "./hangings"
 import { type MoodName, moods } from "./moods"
+import { lordLookOf } from "./lords"
 import { BOSS_STANDS } from "./moments/bossEnd"
 import { hasEntered, isEntering } from "./moments/entrance"
 import type { Mood } from "./moods/mood"
@@ -136,14 +132,6 @@ const SHAKEN = 60
  * more than this many, and shown larger.
  */
 const MOST_WIDTH = { full: STAGE_WIDTH * 1.2, simple: STAGE_WIDTH * 0.75 }
-/** What lights up of the window behind each boss. */
-const GLIMMERS: Partial<Record<FoeName, typeof CRACK>> = {
-  tollcrab: CRACK,
-  huffkin: CRACK,
-  eiderdowager: EMBERS,
-  hundredwight: MOONSHINE,
-  stenotaph: LAMPLIGHT,
-}
 const CRACK_REACH = 44
 const CRACK_LIGHT = 0.4
 /** It is over before the boss begins its first attack. */
@@ -633,7 +621,7 @@ export const createRoomView = (): RoomView => {
     const boss = run.rooms[run.at].foes[0]
     if (now.entrance === "none") {
       now.entrance = "crack"
-      for (const { x, y } of GLIMMERS[boss?.kind] ?? []) {
+      for (const { x, y } of (boss && lordLookOf(boss.kind)?.glimmers) ?? []) {
         alight.spread(window.x + x, window.y + y, CRACK_REACH, CRACK_LIGHT)
       }
     }

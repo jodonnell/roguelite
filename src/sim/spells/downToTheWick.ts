@@ -1,6 +1,7 @@
 import { type Box, boxOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { hurtFoe } from "@/src/sim/hurt"
+import { takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import {
@@ -56,7 +57,7 @@ const flare = (run: Run, wick: Conjured) => {
   }
   for (const shot of run.shots) {
     if (shot.isFriendly || !isNear(run, boxOf(shot), wick.reach)) continue
-    run.shots = run.shots.filter((other) => other !== shot)
+    takeAway(run, shot)
     const middle = shot.y - shot.height / 2
     run.events.push({ type: "burst", x: shot.x, y: middle, shot: shot.look })
   }

@@ -1,3 +1,4 @@
+import type { Glass } from "../glass/paintPart"
 import { between, line, ring, spot, wash } from "../glass/brush"
 import { strips } from "../glass/cuts"
 import { ellipse, limb } from "../glass/shapes"
@@ -81,7 +82,36 @@ const buttons = [-150, -104, -58, -14].map((y) => ({
   },
 }))
 
+/** A slipper: whoever wore it left on tiptoe, and in a hurry. */
+const slipper: Glass = [
+  {
+    points: [
+      -46, 0, -48, -9, -16, -11, -8, -30, 12, -38, 32, -26, 52, -36, 50, -12,
+      40, 0,
+    ],
+    colors: ["#5a88b8", "#4a74a8"],
+    light: 0.72,
+    outer: 5,
+    cut: strips(0, 30),
+    painted: {
+      deep: "#24285c",
+      high: "#dcf0ff",
+      round: 11,
+      hatch: 0.12,
+      strokes: [line([-6, -28, 4, -18, 8, -4], 3.4, { paint: "#1c1c48" })],
+    },
+  },
+  {
+    points: ellipse(10, -38, 11),
+    colors: ["#f0e6f0"],
+    light: 0.85,
+    outer: 4,
+    painted: { deep: "#9080b8", high: "#ffffff", round: 6, hatch: 0.12 },
+  },
+]
+
 export const dryingLoft: Gate = {
+  sign: slipper,
   leaves: [
     leafOf({
       colors: PATCHES,

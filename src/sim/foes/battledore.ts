@@ -1,5 +1,5 @@
 import { sinOf } from "@/src/sim/angles"
-import { launch, type Shot } from "@/src/sim/shots"
+import { launch, type Shot, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { flyHome, hasClearWay } from "./clearWay"
 import {
@@ -97,7 +97,7 @@ const fetch = (foe: Foe, run: Run, chick: Shot) => {
   foe.vx += ((x / distance) * speed - foe.vx) * 0.2
   foe.vy += ((y / distance) * speed - foe.vy) * 0.2
   if (distance > FETCHES_WITHIN && chick.age < GIVES_UP) return
-  run.shots = run.shots.filter((shot) => shot !== chick)
+  takeAway(run, chick)
   foe.attack = ""
   setMood(foe, "idle")
 }

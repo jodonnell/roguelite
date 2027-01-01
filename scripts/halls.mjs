@@ -12,15 +12,11 @@ import { availableParallelism } from "node:os"
 import { fileURLToPath } from "node:url"
 import { Worker } from "node:worker_threads"
 import { build } from "vite"
+import { HEROES, PARTS } from "./rules.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/halls`
-const HEROES =
-  "angler beekeeper bellguard doorward foxglove grandmother magpie miller warhorse".split(
-    " ",
-  )
 const words = process.argv.slice(2)
-const PARTS = 5
 const CASTLES = Number(words.find((word) => Number(word) > 0) ?? 1)
 /** Fewer of a kind than this tell nothing. */
 const LEAST = 8

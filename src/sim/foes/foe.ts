@@ -327,6 +327,11 @@ export const stopShort = (foe: Foe) => {
   foe.vy *= 0.7
 }
 
+/** Nothing can hurt it now, nor in the next step. */
+export const keepSafe = (foe: Foe) => {
+  foe.safeSteps = Math.max(foe.safeSteps, 2)
+}
+
 /** Somebody has hit it, and it has never struck: for some that is enough of waiting. */
 export const isProvoked = ({ isNicked, strikes }: Foe) =>
   isNicked && strikes === 0

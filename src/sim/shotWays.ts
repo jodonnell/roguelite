@@ -15,6 +15,7 @@ import { isOver, panY, scalesIn, sideOf } from "./foes/hundredwightHeft"
 import { layPlate } from "./foes/butlerflyTray"
 import { knockHoop } from "./foes/hundredwightRing"
 import { hop } from "./foes/mothball"
+import { lordShotOf } from "./lords/shots"
 import { tell } from "./furniture/piece"
 import { payBack, sendHeirloomBack } from "./hunter/coins"
 import { launch, type Shot, type ShotLook } from "./shots"
@@ -155,25 +156,8 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
   return floor !== null
 }
 
-/** So fast it goes back, and what it does there, as a part of a blow. */
+/** So fast it goes back. What it does there, lords say of their own shots: see `lords/`. */
 const BATTED_SPEED = 23
-const BATTED: Partial<Record<ShotLook, number>> = {
-  alarm: 1.6,
-  boot: 1.5,
-  cloche: 0.5,
-  slipper: 1.5,
-  honk: 1,
-  mothball: 1.2,
-  ounce: 0.8,
-  plate: 0.4,
-  pillow: 1,
-  pudding: 0.6,
-  quill: 0.35,
-  sheep: 0.9,
-  quaver: 1,
-  spoon: 1.1,
-  squeal: 1,
-}
 
 /** Bats a pillow, a honk, a quill or a note back at whoever is nearest. */
 const bat = (run: Run, shot: Shot, part: number) => {
@@ -226,7 +210,7 @@ export const sendBack = (
   if (shot.look === "chick") return hitBack(run, shot)
   if (shot.look === "clapper") return sendHome(run, shot)
   if (shot.look === "heirloom") return sendHeirloomBack(run, shot)
-  const part = BATTED[shot.look]
+  const part = lordShotOf(shot.look)?.batted
   if (part) bat(run, shot, part)
   else if (shot.look === "hoop") knockHoop(run, shot)
   else if (shot.look === "ball") {

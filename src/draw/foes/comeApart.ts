@@ -2,6 +2,7 @@ import { Container, Graphics, GraphicsContext, type PointData } from "pixi.js"
 import type { FoeName } from "@/src/sim/foes"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
 import { chance } from "../between"
+import { ofLords } from "../lords"
 
 /*
  * How the parts of a foe leave each other when it falls. Each kind does it as what it
@@ -202,7 +203,7 @@ const manners = {
 } satisfies Record<string, Manner>
 export type MannerName = keyof typeof manners
 
-type Parting = Readonly<{
+export type Parting = Readonly<{
   /** What most of its parts do. */
   most: MannerName
   /** The parts that do something else. */
@@ -215,7 +216,9 @@ type Parting = Readonly<{
 
 const PLAIN: Parting = { most: "clatters" }
 
+/** Lords bring their own: see `lords/`. */
 export const partings: Readonly<Record<FoeName, Parting>> = {
+  ...ofLords("parting"),
   battledore: {
     most: "springs",
     but: { sails: ["farWing", "nearWing", "tassel"], clatters: ["racket"] },
@@ -223,12 +226,6 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   biter: {
     most: "sails",
     but: { clatters: ["spine", "upper", "lower"], sinks: ["drips"] },
-  },
-  // He runs on: see `runaways.ts`.
-  bridegone: PLAIN,
-  butlerfly: {
-    most: "clatters",
-    but: { sails: ["farTail", "nearTail", "napkin"] },
   },
   buttress: { most: "topples", but: { clatters: ["horn"] }, apart: 2 },
   candleback: {
@@ -266,11 +263,6 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "springs",
     but: { sails: ["bonnet", "nearEar", "farEar"], clatters: ["trumpet"] },
   },
-  eiderdowager: {
-    most: "sails",
-    but: { springs: ["pearls", "cap"], clatters: ["lorgnette", "crown"] },
-    apart: 1,
-  },
   fortywink: {
     most: "bursts",
     but: { sails: ["cap", "tip"], rises: ["bubble"] },
@@ -287,13 +279,10 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: { sails: ["nearWing", "farWing"], springs: ["lid"] },
     apart: 2,
   },
-  // It stays whole: see `moonrise.ts`.
-  hundredwight: PLAIN,
   hatboa: {
     most: "sails",
     but: { springs: ["lid"], topples: ["box"], sinks: ["gap"] },
   },
-  huffkin: { most: "clatters", but: { springs: ["lid"] }, apart: 1 },
   inglecrook: {
     most: "topples",
     but: { clatters: ["door", "cap"], springs: ["elbow"] },
@@ -313,9 +302,6 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "springs",
     but: { sails: ["bow", "tongue"], topples: ["boot"] },
   },
-  // Its back gives way bone by bone, and its hat comes down last.
-  // He goes to bed: see `bedtime.ts`.
-  insomniarch: PLAIN,
   lumbago: {
     most: "topples",
     but: {
@@ -367,37 +353,13 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "clatters",
     but: { sinks: ["drop"], sails: ["apron", "rag"] },
   },
-  // He stays whole too, and somebody writes about him: see `lastPage.ts`.
-  stenotaph: PLAIN,
-  // Nor does he: see `nobodysLamp.ts`.
-  nobody: PLAIN,
-  // Her pens go all over the place, and the wax stays where it is.
-  notarantula: {
-    most: "clatters",
-    but: {
-      topples: ["belly", "chest"],
-      springs: ["head", "knot"],
-      sails: ["bands", "quill"],
-    },
-    apart: 1,
-  },
   sloshpot: {
     most: "sinks",
     but: { clatters: ["glass", "pot", "rim", "lid"], sails: ["quill"] },
   },
   // All air, to the last.
   sockdolager: { most: "sails", but: { clatters: ["hoop"], bursts: ["cuff"] } },
-  tallboyar: {
-    most: "clatters",
-    but: {
-      sails: ["leftMoustache", "rightMoustache", "leftBrow", "rightBrow"],
-      topples: ["face", "hat"],
-    },
-    apart: 2,
-  },
   tapewyrm: { most: "springs", but: { clatters: ["pins"] }, apart: 4 },
-  tollcrab: { most: "clatters", but: { topples: ["bell", "dome"] }, apart: 1 },
-  treble: { most: "springs", but: { sails: ["skirt"] }, apart: 1 },
   // It ends as most eggs do: fried.
   yolkel: {
     most: "clatters",

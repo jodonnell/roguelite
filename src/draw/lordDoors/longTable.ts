@@ -1,3 +1,4 @@
+import type { Glass } from "../glass/paintPart"
 import { along, line, ring, spot, wash } from "../glass/brush"
 import { strips } from "../glass/cuts"
 import { box, ellipse, limb } from "../glass/shapes"
@@ -15,7 +16,27 @@ const BOW = "#e07868"
 const WING = "#d8c87a"
 const silver = { deep: "#3c3c90", high: "#ffffff", round: 12 }
 
+/** A spoon for the soup. Somebody left before it. */
+const spoon: Glass = [
+  {
+    points: [
+      -30, -8, -34, -24, -20, -36, -4, -30, 8, -34, 40, -58, 47, -52, 12, -24,
+      4, -8, -14, 0,
+    ], // prettier-ignore
+    colors: ["#b8c8f4"],
+    light: 0.9,
+    outer: 5,
+    painted: {
+      deep: "#3c3c90",
+      high: "#ffffff",
+      round: 8,
+      strokes: [line([-25, -12, -25, -22, -16, -28], 4, { paint: "light" })],
+    },
+  },
+]
+
 export const longTable: Gate = {
+  sign: spoon,
   leaves: [
     leafOf({
       colors: PLUM,

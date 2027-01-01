@@ -1,9 +1,11 @@
 import { Container, Graphics } from "pixi.js"
-import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
 import { SCREEN_WIDTH } from "@/src/sim/grid"
-import type { IdeaName, IdeaOf } from "@/src/sim/ideas"
+import type { IdeaOf } from "@/src/sim/ideas"
+import { type LordName, lordNames } from "@/src/sim/lords"
 import type { Run } from "@/src/sim/state"
+import { lordLookOf } from "../lords"
+import type { PlateOf } from "../lords/look"
 import { INK } from "../look"
 import { STAGE_WIDTH } from "../stage"
 import { turns } from "../turns"
@@ -11,48 +13,10 @@ import { words } from "../words"
 
 /*
  * The one line with which a lord tells that this time will be another. Most say it on a
- * plate over their heads, and it is gone before their first blow. The Eiderdowager says
- * hers to the whole hall. The Tollcrab shouts (`effects/antics.ts`), and the Stenotaph
- * writes (`inkIdeas.ts`).
+ * plate over their heads, and it is gone before their first blow: what stands on it is
+ * `plate` in the file of the lord in `lords/`. The Eiderdowager says hers to the whole
+ * hall. The Tollcrab shouts (`effects/antics/`), and the Stenotaph writes (`inkIdeas.ts`).
  */
-
-type Plate = Readonly<{
-  by: FoeName
-  says: string
-  size: number
-  /** So high over its head. */
-  over: number
-  /** From this step on, and until it begins to go. */
-  from: number
-  until: number
-  /** It gives way to what stands in the middle of the hall. */
-  isAside?: boolean
-}>
-const HUFFKIN = {
-  by: "huffkin",
-  size: 38,
-  over: 96,
-  from: 26,
-  until: 134,
-} as const
-const HUNDREDWIGHT = {
-  by: "hundredwight",
-  size: 46,
-  over: 128,
-  from: 8,
-  until: 150,
-  isAside: true,
-} as const
-
-const PLATES: Readonly<Partial<Record<IdeaName, Plate>>> = {
-  rope: { ...HUFFKIN, says: "This time, you skip!" },
-  umbrella: { ...HUFFKIN, says: "Make it rain, Dame! I brought this." },
-  bowls: { ...HUNDREDWIGHT, says: "I have taken up bowling." },
-  plumb: {
-    ...HUNDREDWIGHT,
-    says: "This is Plumb. Even I look up to Plumb.",
-  },
-}
 
 const COMES = 8
 const GOES = 14
@@ -61,11 +25,22 @@ const PAD = { x: 30, y: 18 }
 /** What stands in the middle of a hall stays free. */
 const MIDDLE = 70
 
-const plateIn = ({ idea }: Run) => (idea && PLATES[idea]) || null
+type Said = Readonly<{ by: LordName; plate: PlateOf; says: string }>
+
+/** Who says what this time, if it is said on a plate. */
+const saidIn = ({ idea }: Run): Said | null => {
+  if (!idea) return null
+  for (const by of lordNames) {
+    const plate = lordLookOf(by)?.plate
+    const says = plate?.says[idea]
+    if (plate && says) return { by, plate, says }
+  }
+  return null
+}
 
 /** So many words on a plate, with a tail to who says them. */
 export const createPlate = (
-  { says, size, isAside }: Pick<Plate, "says" | "size" | "isAside">,
+  { says, size, isAside }: Pick<PlateOf, "size" | "isAside"> & { says: string },
   from: number,
 ) => {
   const text = words(says, 0, 0, { size, color: "#fff2d0" })
@@ -113,7 +88,7 @@ export const createLordSays = () => {
   return {
     view,
     step(run: Run) {
-      const line = plateIn(run)
+      const line = saidIn(run)
       const { foes } = run.rooms[run.at]
       const speaker = line && foes.find(({ kind }) => kind === line.by)
       if (speaker !== foe) {
@@ -123,10 +98,11 @@ export const createLordSays = () => {
         age = 0
       }
       if (!line || !foe || run.freeze > 0 || run.revenge) return
-      const { says, from, until, over } = line
+      const { says, plate: own } = line
+      const { from, until, over } = own
       age += 1
       if (!plate && age === from) {
-        plate = createPlate(line, foe.x)
+        plate = createPlate({ ...own, says }, foe.x)
         view.addChild(plate)
       }
       if (!plate) return

@@ -2,7 +2,7 @@ import { boxOf, isLedgeAhead, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
-import { launch } from "@/src/sim/shots"
+import { launch, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Champion } from "./champion"
 import { dazeLord, softWhenDazed } from "./daze"
@@ -46,7 +46,7 @@ const trip = (foe: Foe, run: Run): boolean => {
     (shot) => shot.look === "rubble" && overlaps(boxOf(shot), boxOf(foe)),
   )
   if (!stone) return false
-  run.shots = run.shots.filter((other) => other !== stone)
+  takeAway(run, stone)
   const { x, y } = stone
   run.events.push({ type: "burst", x, y: y - stone.height / 2, shot: "rubble" })
   dazeLord(run, foe, TRIPPED_STEPS)

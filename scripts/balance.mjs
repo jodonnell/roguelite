@@ -84,8 +84,7 @@ import { fileURLToPath } from "node:url"
 import { Worker } from "node:worker_threads"
 import { build } from "vite"
 import { waysFolder } from "./botWays.mjs"
-// It lets Node read the code of the game as it is.
-import "../test/setup/load.ts"
+import { HALLS as BOSSES, HEROES, LORDS, PARTS } from "./rules.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/${process.env.BOT_OUT ?? "bot"}`
@@ -152,17 +151,6 @@ const numberAfter = (word, otherwise) =>
       otherwise,
   )
 
-const HEROES = [
-  "angler",
-  "beekeeper",
-  "bellguard",
-  "doorward",
-  "foxglove",
-  "grandmother",
-  "magpie",
-  "miller",
-  "warhorse",
-]
 /** What an early heir has: it may have bought little by then. */
 const EARLY = [
   { heir: 1, levels: {} },
@@ -287,24 +275,9 @@ const SETS = {
 }
 const isNamed = HEROES.some((hero) => process.argv.includes(hero))
 const PLAYED = HEROES.filter((hero) => !isNamed || process.argv.includes(hero))
-const BOSSES = [
-  "bellChamber",
-  "organLoft",
-  "wakingRoom",
-  "dryingLoft",
-  "topDrawer",
-  "weighHouse",
-  "longRoofs",
-  "longTable",
-  "recordHall",
-  "lastWill",
-]
-// The rules import each other in circles, and have to be loaded from this end.
-await import("../src/sim/run.ts")
-const { partOfLord } = await import("../src/sim/parts.ts")
-const PART_OF = Object.fromEntries(
-  BOSSES.map((room) => [room, Math.max(0, partOfLord(room))]),
-)
+/** From 0 on. */
+const EACH_PART = Array.from({ length: PARTS }, (_, at) => at)
+const PART_OF = Object.fromEntries(LORDS.map(({ hall, part }) => [hall, part]))
 const boss = BOSSES.find((room) => process.argv.includes(room))
 /** With five parts, a run of theirs takes long to play. */
 const MOST_HEIRS = 16
@@ -426,7 +399,7 @@ const killersOf = (list) =>
 /** What each part of the castle does to those who come into it. */
 const printParts = (title, list) => {
   const legs = list.flatMap((run) => run.legs)
-  const rows = BOSSES.flatMap((_, at) => {
+  const rows = EACH_PART.flatMap((at) => {
     const here = legs.filter((leg) => leg.part === at)
     const through = here.filter(({ hasBeaten }) => hasBeaten)
     const lords = here.filter(({ isAtBoss }) => isAtBoss)
@@ -492,7 +465,7 @@ if (isWanted("hunter")) {
     })
     print(
       `${level}: the hunter, part by part`,
-      BOSSES.flatMap((_, at) => {
+      EACH_PART.flatMap((at) => {
         const here = legs.filter((leg) => leg.part === at)
         return here.length > 0 ? { part: at + 1, ...tell(here) } : []
       }),
@@ -946,7 +919,7 @@ if (isWanted("legacies")) {
         .join(", ")}. In the middle: ${middle(wins)}.`,
     )
     const deepest = legacies.map((heirs) =>
-      BOSSES.map((_, at) => {
+      EACH_PART.map((at) => {
         const heir = heirs.findIndex((run) =>
           run.legs.some((leg) => leg.part === at && leg.hasBeaten),
         )
@@ -954,11 +927,11 @@ if (isWanted("legacies")) {
       }),
     )
     console.log(
-      `First past each lord, in the middle: ${BOSSES.map((room, at) => `${room} with heir ${middle(deepest.map((l) => l[at]))}`).join(", ")}.`,
+      `First past the lord of each part, in the middle: ${EACH_PART.map((at) => `${at + 1} with heir ${middle(deepest.map((l) => l[at]))}`).join(", ")}.`,
     )
     print(
       `${level}: the first heir of a family that comes to each part`,
-      BOSSES.map((_, at) => {
+      EACH_PART.map((at) => {
         const firsts = legacies.flatMap((heirs) => {
           const heir = heirs.findIndex(({ legs }) =>
             legs.some((leg) => leg.part === at),
@@ -1029,7 +1002,7 @@ if (isWanted("parts")) {
   }
   // Whoever sets out deeper has a family that has been there.
   for (const spent of [6000, 15_000]) {
-    for (let first = 1; first < BOSSES.length; first += 1) {
+    for (let first = 1; first < PARTS; first += 1) {
       const setting = { spent, part: first }
       const list = (await playAll(runs(16, setting))).flat()
       printParts(`Straight into part ${first + 1}, with ${spent} spent`, list)
@@ -1383,7 +1356,7 @@ if (isWanted("matches")) {
 if (isWanted("weapons")) {
   // Lords who are beaten about every second time tell the most.
   const spent = 5000
-  const lords = BOSSES.slice(0, 3)
+  const lords = ["bellChamber", "organLoft", "wakingRoom"]
   const cases = PLAYED.flatMap((hero) => [
     { hero },
     ...WEAPONS.filter((one) => one.hero === hero).map(({ name }) => ({
@@ -1769,7 +1742,9 @@ if (isWanted("blueprints")) {
   }))
   const began = Date.now()
   const legacies = await playAll(jobs, (_, job) =>
-    console.error(`family ${job} at ${Math.round((Date.now() - began) / 1000)} s`),
+    console.error(
+      `family ${job} at ${Math.round((Date.now() - began) / 1000)} s`,
+    ),
   )
   const all = legacies.flat()
   const brings = (l) => (l.isSafe ? l.prints : 0)
@@ -1833,10 +1808,7 @@ if (isWanted("blueprints")) {
         found: round(mean(list.map((l) => l.prints)), 2),
         "brought home": round(mean(list.map(brings)), 2),
         "made before it": round(mean(list.map(({ made }) => made)), 2),
-        "worn at the end": round(
-          mean(list.map(({ worn }) => worn.length)),
-          1,
-        ),
+        "worn at the end": round(mean(list.map(({ worn }) => worn.length)), 1),
         ...summary(list),
       })),
   )

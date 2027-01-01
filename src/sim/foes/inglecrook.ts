@@ -7,7 +7,7 @@ import {
   overlaps,
 } from "@/src/sim/body"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
-import type { Shot } from "@/src/sim/shots"
+import { type Shot, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
@@ -133,7 +133,7 @@ const inhale = (foe: Foe, run: Run): boolean => {
     if (!isLoose(shot) || !isInDraught(foe, grid, shot)) continue
     lure(foe, shot)
     if (!overlaps(boxOf(shot), mouth)) continue
-    run.shots = run.shots.filter((other) => other !== shot)
+    takeAway(run, shot)
     cough(foe, run, "choked")
     return false
   }

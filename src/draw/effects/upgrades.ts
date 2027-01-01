@@ -1,14 +1,7 @@
 import { middleOf } from "@/src/sim/body"
 import { mustBeSeen } from "../sparks/place"
-import {
-  AIR,
-  GOLD,
-  PAPER,
-  SHOT_COLORS,
-  STONE,
-  bladeLightOf,
-  wayTo,
-} from "./look"
+import { AIR, GOLD, PAPER, STONE, bladeLightOf, wayTo } from "./look"
+import { SHOT_COLORS } from "./shotColors"
 import type { Shows, Tools } from "./show"
 import type { GameEvent } from "@/src/sim/events"
 import type { UpgradeName } from "@/src/sim/upgrades"
