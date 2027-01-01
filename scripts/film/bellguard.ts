@@ -5,7 +5,7 @@ import { type Input, NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { fight, LORDS } from "./doorward"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 /*
  * The bellguard with each of the finds that only he is offered, among foes that are awake.

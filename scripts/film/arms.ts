@@ -7,7 +7,7 @@ import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import type { WeaponName } from "@/src/sim/weapons"
 import { weaponNames, weaponOf } from "@/src/sim/weapons/rack"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 /*
  * Each weapon that only one hero can use, among some who stand there: "arms-gong".

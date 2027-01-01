@@ -12,8 +12,7 @@ import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../../test/bot/bot"
 import { outfitFor } from "../../test/bot/measure"
 import { enterBoss } from "../../test/sim/play"
-import type { Scene } from "./scenes"
-import { gameOf } from "./stage"
+import { gameOf, type Scene } from "./stage"
 
 /*
  * The magpie against a lord, as a bot plays her, from some steps after she came in on:

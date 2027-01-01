@@ -4,7 +4,7 @@ import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 /*
  * What foes do together under the roof: "pair-hat", "pair-doubles" and "pair-fitting", and

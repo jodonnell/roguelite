@@ -10,8 +10,7 @@ import {
   standBy,
 } from "../../test/sim/foes/underTheBed"
 import { enterBoss, newRun, play } from "../../test/sim/play"
-import type { Scene } from "./scenes"
-import { gameOf } from "./stage"
+import { gameOf, type Scene } from "./stage"
 
 /** One of her honks goes back down her throat, and there she lies. */
 const honk = (): Scene => {

@@ -27,8 +27,10 @@ const BEGINNING = 100
 const EACH = 40
 
 const tell = async () => {
-  const { scenes } = await import("./scenes.ts")
+  // The game is loaded first, as in the page: some of its files need each other in turn.
+  await import("../../src/session/game.ts")
   const { NO_BUTTONS } = await import("../../src/session/buttons.ts")
+  const { scenes } = await import("./scenes.ts")
   const { writeDown } = await import("../../src/sim/writeDown.ts")
   const play = (name) => {
     // The same chances each time.

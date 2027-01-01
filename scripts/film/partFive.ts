@@ -4,7 +4,7 @@ import { stepRun } from "@/src/sim/run"
 import { createBot, LEVELS } from "../../test/bot/bot"
 import { runInRoom } from "../sheets/runs"
 import { gameWith } from "../sheets/hands"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 /** A bot fights in a room of the last part, from a while after it came in. */
 const fight =

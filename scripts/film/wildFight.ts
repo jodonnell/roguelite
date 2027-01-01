@@ -11,7 +11,7 @@ import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../../test/bot/bot"
 import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 /*
  * The two ideas of docs/reports/wild-fight.md, for `npm run film wild-`. A bot fights as

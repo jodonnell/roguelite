@@ -11,8 +11,7 @@ import type { Run } from "@/src/sim/state"
 import { luckWith } from "../../test/sim/lucky/chases"
 import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
-import type { Scene } from "./scenes"
-import { gameOf } from "./stage"
+import { gameOf, type Scene } from "./stage"
 
 /* What is promised: the hat where it lies, who has it on, and the hooks at home. */
 
