@@ -11,8 +11,10 @@ import { hitProp } from "@/src/sim/hits"
 import { ownStats } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp } from "@/src/sim/props"
+import { takeDown } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
+import { sayBack } from "./ownWord"
 import { type TrinketName, trinkets } from "./index"
 import { interrupt } from "./startle"
 import type { Lying, Things, Thrown, Trinket } from "./trinket"
@@ -111,8 +113,13 @@ const fly = (
     one.struck = foe.id
     const way: Direction = one.vx < 0 ? -1 : 1
     const { isHot } = one
-    if (isHot) interrupt(run, foe)
-    hurtFoe(run, foe, damage * forceOf(run, one), way, { kind: "knack" })
+    const force = damage * forceOf(run, one)
+    if (isHot) {
+      sayBack(run, foe, one.x - way)
+      interrupt(run, foe)
+    }
+    hurtFoe(run, foe, force, way, { kind: "knack" })
+    takeDown(run, boxOf(one), () => force)
     one.isHot = false
     struck(foe, way, isHot)
     return meets(run, things, one, { foe })
