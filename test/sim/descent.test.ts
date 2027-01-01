@@ -86,6 +86,13 @@ const nextOf = (run: Run): Run => {
   return onward(run)
 }
 
+it("heals nobody on the way to more than all its health", () => {
+  const run = runAt(0)
+  run.hero.health = run.stats.health - 0.5
+  const next = goDeeper(run)
+  expect(next.hero.health).toBe(next.stats.health)
+})
+
 describe("the fall of a lord on the way", () => {
   it("keeps a hero in sight that falls right before the way", () => {
     for (const seed of [1, 2, 3, 4]) {
