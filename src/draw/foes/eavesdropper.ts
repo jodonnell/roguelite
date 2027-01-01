@@ -5,11 +5,13 @@ import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 
-const FUR = "#7a52d0"
-const FUR_LIGHT = "#dcb0ff"
-const FUR_DEEP = "#2a1470"
+const FUR = "#9a4c14"
+const FUR_LIGHT = "#ffbe62"
+const FUR_DEEP = "#54141e"
 const ROSE = "#e07ab0"
 const ROSE_DEEP = "#742a7c"
+const MASK = "#e2a878"
+const WING = "#3c2a8e"
 const LINEN = "#f0e0c4"
 const LINEN_DEEP = "#8a6a9a"
 const BRASS = "#eaa632"
@@ -36,7 +38,7 @@ const ear = (way: 1 | -1): Glass => {
     {
       points: at([-4, 14, 4, -22, 26, -50, 54, -58, 62, -34, 50, -4, 24, 16]),
       colors: [FUR],
-      light: 1.3,
+      light: 1.12,
       outer: 5.5,
       painted: { deep: FUR_DEEP, high: FUR_LIGHT, round: 14 },
     },
@@ -68,7 +70,7 @@ const claw = (points: readonly number[], wide: readonly number[]): Glass => [
   {
     points: limb([...points], [...wide]),
     colors: [FUR],
-    light: 1.3,
+    light: 1.12,
     outer: 4.6,
     painted: { deep: FUR_DEEP, high: FUR_LIGHT, round: 7 },
   },
@@ -105,6 +107,31 @@ const trumpet: Glass = [
     painted: {},
   },
 ]
+
+/** It has folded them around itself, like somebody who was never here. */
+const wing = (way: 1 | -1): Glass => {
+  const at = (points: readonly number[]) =>
+    points.map((value, i) => (i % 2 ? value : value * way))
+  return [
+    {
+      points: at([
+        -6, -16, 16, -18, 30, 4, 34, 34, 26, 62, 20, 48, 10, 64, 4, 48, -8, 52,
+      ]),
+      colors: [WING],
+      light: 1.1,
+      outer: 5.5,
+      painted: {
+        deep: "#1e0c50",
+        high: "#d09aff",
+        round: 14,
+        strokes: [
+          line(at([4, -14, 20, 14, 26, 56]), 3, { strength: 0.7 }),
+          line(at([0, -12, 8, 18, 10, 58]), 3, { strength: 0.7 }),
+        ],
+      },
+    },
+  ]
+}
 
 const mouth = (a: number, b: number): Shape => ({
   points: round(9, 16, a, b),
@@ -154,6 +181,20 @@ export const eavesdropper: FoeGlass = {
     },
     farEar: { on: "body", at: [16, -38], late: 0.22, glass: ear(1) },
     nearEar: { on: "body", at: [-12, -38], late: 0.22, glass: ear(-1) },
+    farWing: {
+      on: "body",
+      at: [32, -12],
+      late: 0.3,
+      points: 1.4,
+      glass: wing(1),
+    },
+    nearWing: {
+      on: "body",
+      at: [-34, -12],
+      late: 0.3,
+      points: 1.7,
+      glass: wing(-1),
+    },
     trunk: {
       on: "body",
       glass: [
@@ -163,7 +204,7 @@ export const eavesdropper: FoeGlass = {
             -44, 26, -44, -4, -38, -30, -22, -48,
           ],
           colors: [FUR],
-          light: 1.42,
+          light: 1.14,
           outer: 6,
           painted: {
             deep: FUR_DEEP,
@@ -173,10 +214,26 @@ export const eavesdropper: FoeGlass = {
             strokes: [
               ...tufts([-36, 0, -34, 22, -22, 36], 4),
               // Its belly is softer than what it says.
-              wash([-8, 42, 8, 38, 24, 36], 17, 0.55, "#ffd0f0"),
+              wash([-8, 42, 8, 38, 24, 36], 17, 0.5, "#ffcc7a"),
               ...tufts([-10, 34, 8, 40, 26, 32], 4),
               wash([-24, -42, 4, -46, 28, -40], 12, 0.5),
             ],
+          },
+        },
+        {
+          // A pale face, like that of an owl: all that it hears ends up here.
+          points: [
+            6, -28, 20, -37, 38, -28, 42, -6, 32, 14, 8, 24, -18, 15, -30, -6,
+            -26, -28, -8, -37,
+          ],
+          colors: [MASK],
+          light: 1.12,
+          outer: 2.6,
+          painted: {
+            deep: "#9a3c5c",
+            high: "#ffe6b0",
+            round: 14,
+            strokes: [wash([-22, 8, 8, 18, 34, 6], 9, 0.35)],
           },
         },
       ],
@@ -194,7 +251,7 @@ export const eavesdropper: FoeGlass = {
             10, -20, 5,
           ],
           colors: [LINEN],
-          light: 1.45,
+          light: 1.25,
           outer: 5,
           painted: {
             deep: LINEN_DEEP,
@@ -247,6 +304,8 @@ export const eavesdropper: FoeGlass = {
         farPaw: { turn: -0.2 },
         farEar: { turn: 0.55, wide: -0.3 },
         nearEar: { turn: -0.55, wide: -0.3 },
+        farWing: { turn: -0.35 },
+        nearWing: { turn: 0.35 },
       },
       steps: 26,
       ease: creep,
@@ -258,6 +317,8 @@ export const eavesdropper: FoeGlass = {
         farPaw: { turn: -0.2, x: 4 },
         farEar: { turn: 0.7, wide: -0.35 },
         nearEar: { turn: -0.7, wide: -0.35 },
+        farWing: { turn: -0.7 },
+        nearWing: { turn: 0.7 },
       },
       steps: 4,
     },
@@ -298,11 +359,13 @@ export const eavesdropper: FoeGlass = {
       body: { turn: listens ? sway * 0.05 : ringing, wide: breath },
       farEar: { turn: -prick(0) + ringing },
       nearEar: { turn: prick(2.4) - ringing },
+      farWing: { turn: -sway * 0.07 - ringing * 2 },
+      nearWing: { turn: sway * 0.07 + ringing * 2 },
       trumpet: {
         turn: mood === "strike" ? Math.sin(moodSteps * 2.2) * 0.05 : 0,
       },
     }
   },
-  glow: { color: "#6a4ad0", floor: "#a88aff" },
-  splinters: [FUR, FUR_LIGHT, ROSE, BRASS, LINEN],
+  glow: { color: "#a85a2a", floor: "#ffb870" },
+  splinters: [FUR, FUR_LIGHT, WING, BRASS, LINEN],
 }
