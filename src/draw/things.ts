@@ -33,6 +33,8 @@ export const createThingsView = (): ThingsView => {
   ])
 
   let tint = 0xffffff
+  /** Gold is to be seen, but not before whoever drops it. */
+  let ofLoot = 0xffffff
   const drawProp = ({ kind, id, x, y }: Prop) => {
     const looks = propGlass[kind]
     crowd.put(looks[id % looks.length], { x, y, tint })
@@ -75,7 +77,7 @@ export const createThingsView = (): ThingsView => {
       return
     }
     if (loot.look === "cake") {
-      crowd.put(lootGlass.cake, { x, y })
+      crowd.put(lootGlass.cake, { x, y, tint: ofLoot })
       return
     }
     // In the air it spins like one that was tossed. On the floor it turns
@@ -84,7 +86,13 @@ export const createThingsView = (): ThingsView => {
       ? 0.42 + 0.58 * Math.abs(Math.sin(loot.age / 26 + loot.x))
       : 0.14 + 0.86 * Math.abs(Math.cos(loot.age / 3.4 + loot.value))
     const big = loot.value > SMALL_VALUE ? 1.4 : 1
-    const pose = { x, y: y - 14 * big, wide: turn * big, high: big }
+    const pose = {
+      x,
+      y: y - 14 * big,
+      wide: turn * big,
+      high: big,
+      tint: ofLoot,
+    }
     crowd.put(lootGlass.coin, pose)
   }
 
@@ -92,6 +100,7 @@ export const createThingsView = (): ThingsView => {
     view: crowd.view,
     hold(part) {
       tint = heldTint(part)
+      ofLoot = heldTint(part * 0.5)
     },
     draw(run, alpha) {
       const { props, loot } = run.rooms[run.at]

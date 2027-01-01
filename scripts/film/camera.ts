@@ -1,5 +1,6 @@
 import { zoomIn } from "@/src/draw/camera"
 import { chooseClearWay } from "@/src/draw/clear"
+import { lacksGlass, paintAhead } from "@/src/draw/glass/part"
 import { createStage } from "@/src/draw/stage"
 import { createView } from "@/src/draw/view"
 import { NO_BUTTONS } from "@/src/session/buttons"
@@ -120,6 +121,20 @@ export const film = async (scene: Scene, isCalm: boolean) => {
     app,
     game,
     draw,
+    /** Draws until all that is seen is painted, however busy the computer is. */
+    settle: async () => {
+      const late = performance.now() + PAINT_MS
+      draw()
+      while (lacksGlass()) {
+        if (performance.now() > late) throw new Error("It is never painted")
+        // To paint is quick, and to draw without a graphics card isn't.
+        while (lacksGlass() && performance.now() < late) {
+          paintAhead(app.renderer, "page")
+          await sleep(1)
+        }
+        draw()
+      }
+    },
     /** Nothing shakes from here on, so the same step can be drawn twice. */
     holdStill: () => hands.comfort.choose("shake", 2),
     /** Goes on without a picture. */
