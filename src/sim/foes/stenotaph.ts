@@ -3,7 +3,14 @@ import { spillCake } from "@/src/sim/loot"
 import { ECHO_STEPS, foldOf, turnPage } from "@/src/sim/record"
 import { opened, openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
-import { type Foe, FOE_GRAVITY, type FoeKind, setMood, turnToHero } from "./foe"
+import {
+  type Foe,
+  FOE_GRAVITY,
+  type FoeKind,
+  keepSafe,
+  setMood,
+  turnToHero,
+} from "./foe"
 import { opensFor } from "./opening"
 import { ATTACKS, isDangerous, partsOf } from "./stenotaphAttacks"
 import { ownWay, remember } from "./stenotaphIdeas"
@@ -90,10 +97,6 @@ const PHASES: readonly Phase[] = [
     hasHis: false,
   },
 ]
-
-const keepSafe = (foe: Foe) => {
-  foe.safeSteps = Math.max(foe.safeSteps, 2)
-}
 
 /** Stands, or comes down if something has stopped him in the air. */
 const settle = (foe: Foe, run: Run) => {

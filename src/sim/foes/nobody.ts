@@ -11,7 +11,7 @@ import { hurtFoe } from "@/src/sim/hurt"
 import { pick } from "@/src/sim/random"
 import { opened, openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
-import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
+import { type Foe, type FoeKind, keepSafe, setMood, turnToHero } from "./foe"
 import { opensFor } from "./opening"
 import { ATTACKS, isKind, moveHand } from "./nobodyAttacks"
 import {
@@ -95,10 +95,6 @@ const PHASES: readonly Phase[] = [
     slaps: 3,
   },
 ]
-
-const keepSafe = (foe: Foe) => {
-  foe.safeSteps = Math.max(foe.safeSteps, 2)
-}
 
 const EDGE = 270
 /** Where he would like to be: far from the light, or before the hero once he has it. */
