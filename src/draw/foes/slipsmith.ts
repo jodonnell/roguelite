@@ -3,7 +3,7 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   wash,
 } from "../glass/brush"
@@ -46,7 +46,7 @@ const EYES = {
 
 const mouth = (a: number, b: number): Glass => [
   {
-    points: ring(15, -14, a, b).slice(0, 24),
+    points: round(15, -14, a, b),
     colors: [NIGHT],
     light: 0.4,
     outer: 2.6,
@@ -74,7 +74,7 @@ export const slipsmith: FoeGlass = {
           painted: tin,
         },
         {
-          points: ring(-28, -29, 10.5).slice(0, 24),
+          points: round(-28, -29, 10.5),
           colors: [GOLD],
           light: 1.2,
           outer: 5,
@@ -117,7 +117,7 @@ export const slipsmith: FoeGlass = {
             strokes: [
               // The seam, and the hammer that closed it.
               ...along([-34, -61, 0, -57, 34, -61], 7, (x, y) =>
-                spot(ring(x, y - 2, 2.6).slice(0, 24), GOLD),
+                spot(round(x, y - 2, 2.6), GOLD),
               ),
               ...between(
                 [-40, -48, -46, -24],
@@ -188,7 +188,7 @@ export const slipsmith: FoeGlass = {
           },
         },
         {
-          points: ring(63, -8, 8).slice(0, 24),
+          points: round(63, -8, 8),
           colors: [GOLD],
           light: 1.2,
           outer: 4,

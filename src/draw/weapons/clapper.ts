@@ -1,6 +1,6 @@
 import { holdBoth, hold } from "../heroes/moves"
 import type { Ease } from "../pose"
-import { between, line, ring, spot, wash } from "../glass/brush"
+import { between, line, round, spot, wash } from "../glass/brush"
 import type { Shape } from "../glass/paintPart"
 import { box, oval } from "../things/shapes"
 import type { WeaponLook } from "./weapon"
@@ -30,7 +30,7 @@ export const clapper: WeaponLook = {
       painted: {
         ...IRON,
         round: 8,
-        strokes: [spot(ring(-24, 0, 6).slice(0, 24), "#160a2c")],
+        strokes: [spot(round(-24, 0, 6), "#160a2c")],
       },
     },
     {

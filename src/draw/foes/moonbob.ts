@@ -1,4 +1,4 @@
-import { along, line, spot, ring, wash } from "../glass/brush"
+import { along, line, ring, round, spot, wash } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse } from "../glass/shapes"
@@ -54,10 +54,10 @@ const moon = (color: string, light: number): Glass => [
       grain: 1.2,
       strokes: [
         // Its cheek, and the old holes of a moon.
-        spot(ring(40, 20, 11).slice(0, 24), "#ff9a7a"),
-        spot(ring(22, -44, 6, 4.5).slice(0, 24), "#d89a6a"),
-        spot(ring(38, -34, 3.6, 3).slice(0, 24), "#d89a6a"),
-        spot(ring(20, 48, 5, 3.4).slice(0, 24), "#d89a6a"),
+        spot(round(40, 20, 11), "#ff9a7a"),
+        spot(round(22, -44, 6, 4.5), "#d89a6a"),
+        spot(round(38, -34, 3.6, 3), "#d89a6a"),
+        spot(round(20, 48, 5, 3.4), "#d89a6a"),
         line([-28, 12, -20, 15, -14, 12], 3, { paint: "#a85a6a" }),
       ],
     },

@@ -6,6 +6,7 @@ import {
   between,
   line,
   ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -161,7 +162,7 @@ const waist: Glass = [
       round: 16,
       // Buttons, each of them a coin.
       strokes: [-36, -14, 8, 32].map((y) =>
-        spot(ring(2, y, 5.5).slice(0, 24), GILT_LIGHT as `#${string}`),
+        spot(round(2, y, 5.5), GILT_LIGHT as `#${string}`),
       ),
     },
   },
@@ -214,7 +215,7 @@ const cord: Glass = [
     painted: gilt(),
   },
   {
-    points: ring(0, 34, 9, 10).slice(0, 24),
+    points: round(0, 34, 9, 10),
     colors: [LINING],
     light: 1.5,
     outer: 3.2,
@@ -356,7 +357,7 @@ const smirk: Glass = [
 ]
 const open = (tall: number): Glass => [
   {
-    points: ring(9, 27 + tall / 3, 16, tall).slice(0, 24),
+    points: round(9, 27 + tall / 3, 16, tall),
     colors: [NIGHT],
     light: 0.5,
     outer: 2.6,

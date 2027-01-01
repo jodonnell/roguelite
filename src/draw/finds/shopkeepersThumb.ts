@@ -1,9 +1,9 @@
-import { line, ring, wash } from "@/src/draw/glass/brush"
+import { line, ring, round, wash } from "@/src/draw/glass/brush"
 import { limb } from "@/src/draw/glass/shapes"
 import { type FindLook, pane } from "./look"
 
 const coin = (x: number, y: number, size: number) =>
-  pane(ring(x, y, size, size * 0.94).slice(0, 24), "#ffc636", {
+  pane(round(x, y, size, size * 0.94), "#ffc636", {
     light: 1.35,
     outer: 6,
     painted: {

@@ -96,14 +96,14 @@ const tell = (value, depth = 0, above = []) => {
 }
 
 process.on("unhandledRejection", () => {})
-const unread = []
+const unread = {}
 for (const file of globSync("src/{draw,sound}/**/*.ts", {
   cwd: root,
 }).toSorted()) {
   try {
     await import(pathToFileURL(root + file).href)
   } catch (error) {
-    unread.push(`${file}: ${error.message.split("\n")[0]}`)
+    unread[file] = error.message.split("\n")[0]
   }
 }
 const prints = {}
@@ -114,20 +114,27 @@ for (const file of [...files.keys()].toSorted()) {
   }
 }
 const count = `${Object.keys(prints).length} prints of ${files.size} files`
-if (unread.length > 0) console.log(`Need a browser:\n  ${unread.join("\n  ")}`)
 
 if (process.argv.includes("keep")) {
   mkdirSync(`${root}node_modules/.cache`, { recursive: true })
-  writeFileSync(kept, JSON.stringify(prints))
+  writeFileSync(kept, JSON.stringify({ prints, unread }))
   console.log(`Kept ${count}.`)
   process.exit()
 }
-const before = JSON.parse(readFileSync(kept, "utf8"))
+const { prints: before, unread: unreadBefore } = JSON.parse(
+  readFileSync(kept, "utf8"),
+)
 const changed = Object.keys(before).filter(
   (name) => name in prints && prints[name] !== before[name],
 )
 const list = (title, names) =>
   names.length > 0 && console.log(`${title}:\n  ${names.join("\n  ")}`)
+// Workers need a browser, and were never read. Any other is broken now.
+const broken = Object.keys(unread).filter((file) => !(file in unreadBefore))
+list(
+  "CAN'T BE READ",
+  broken.map((file) => `${file}: ${unread[file]}`),
+)
 list(
   "Gone",
   Object.keys(before).filter((name) => !(name in prints)),
@@ -138,4 +145,4 @@ list(
 )
 list("CHANGED", changed)
 console.log(`${changed.length} changed, of ${count}.`)
-process.exit(changed.length > 0 ? 1 : 0)
+process.exit(changed.length + broken.length > 0 ? 1 : 0)

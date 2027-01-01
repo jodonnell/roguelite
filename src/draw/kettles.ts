@@ -3,7 +3,7 @@ import { KETTLES } from "@/src/sim/foes/bridegoneFalls"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { mix } from "./between"
-import { line, ring, spot, wash } from "./glass/brush"
+import { line, ring, round, spot, wash } from "./glass/brush"
 import { createHalo } from "./glass/halo"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
@@ -50,7 +50,7 @@ const kettle = (color: string): Glass => [
     },
   },
   {
-    points: ring(-1, -45, 6, 5).slice(0, 24),
+    points: round(-1, -45, 6, 5),
     colors: ["#ffe08a"],
     light: 1.4,
     outer: 4,
@@ -70,7 +70,7 @@ const can: Glass = [
       deep: "#3a2a8a",
       high: "#f4fbff",
       round: 9,
-      strokes: [spot(ring(4, -17, 4).slice(0, 24), "ink")],
+      strokes: [spot(round(4, -17, 4), "ink")],
     },
   },
 ]

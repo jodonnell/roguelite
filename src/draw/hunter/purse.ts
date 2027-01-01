@@ -1,5 +1,5 @@
 import type { Foe } from "@/src/sim/foes/foe"
-import { along, line, ring } from "../glass/brush"
+import { along, line, ring, round } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 
@@ -17,7 +17,7 @@ export const fullnessOf = ({ hoard }: Foe): number =>
 
 const GOLDS = ["#ffc42e", "#ffdc62", "#f5a628"]
 const coinAt = (x: number, y: number, r: number, i: number): Shape => ({
-  points: ring(x, y, r, r * 0.94).slice(0, 24),
+  points: round(x, y, r, r * 0.94),
   colors: [GOLDS[i % 3]],
   light: 1.55,
   outer: 3.6,

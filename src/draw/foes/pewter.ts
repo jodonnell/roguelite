@@ -5,7 +5,7 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   wash,
 } from "../glass/brush"
@@ -41,7 +41,7 @@ const paw: Glass = [
 
 /** A rolled end, as the arm of an old bench has. */
 const scroll = (x: number, y: number): Shape => ({
-  points: ring(x, y, 15).slice(0, 24),
+  points: round(x, y, 15),
   colors: [PEWTER],
   light: 1.1,
   outer: 4.5,
@@ -72,7 +72,7 @@ const EYES = {
 
 const mouth = (a: number, b: number): Glass => [
   {
-    points: ring(4, 16, a, b).slice(0, 24),
+    points: round(4, 16, a, b),
     colors: [NIGHT],
     light: 0.4,
     outer: 2.6,
@@ -164,7 +164,7 @@ export const pewter: FoeGlass = {
                 ),
               ),
               wash([-5, -15, -4, -15], 16, 0.5, VELVET_DEEP),
-              spot(ring(-5, -15, 5, 4).slice(0, 24), GOLD),
+              spot(round(-5, -15, 5, 4), GOLD),
             ],
           },
         },

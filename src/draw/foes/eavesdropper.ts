@@ -1,4 +1,4 @@
-import { along, between, line, ring, type Stroke, wash } from "../glass/brush"
+import { along, between, line, round, type Stroke, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
@@ -104,7 +104,7 @@ const trumpet: Glass = [
 ]
 
 const mouth = (a: number, b: number): Shape => ({
-  points: ring(9, 16, a, b).slice(0, 24),
+  points: round(9, 16, a, b),
   colors: [NIGHT],
   light: 0.5,
   outer: 2.6,

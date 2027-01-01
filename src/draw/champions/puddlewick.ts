@@ -1,5 +1,5 @@
 import { NO_LEAD } from "../foes/pieces"
-import { along, ring, spot, wash } from "../glass/brush"
+import { along, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { dress, gem, gilded, GOLD, PEARL } from "./dress"
 
@@ -63,7 +63,7 @@ export const puddlewick = dress("puddlewick", {
           outer: 4.6,
           painted: gilded(
             along([-34, 1, -18, 6, 0, 8, 18, 6, 34, 1], 9, (x, y) =>
-              spot(ring(x, y, 1.9).slice(0, 24), "#8a3a3c"),
+              spot(round(x, y, 1.9), "#8a3a3c"),
             ),
           ),
         },

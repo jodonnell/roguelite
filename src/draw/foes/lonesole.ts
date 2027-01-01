@@ -3,7 +3,7 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -93,9 +93,7 @@ const loop = (way: 1 | -1): Shape => ({
     deep: LACE_DEEP,
     high: "#fffbe0",
     round: 7,
-    strokes: [
-      spot(ring(way * 21, -6, 7, 4).slice(0, 24), "ink", { strength: 0.75 }),
-    ],
+    strokes: [spot(round(way * 21, -6, 7, 4), "ink", { strength: 0.75 })],
   },
 })
 
@@ -219,7 +217,7 @@ export const lonesole: FoeGlass = {
         loop(-1),
         loop(1),
         {
-          points: ring(0, 0, 7).slice(0, 24),
+          points: round(0, 0, 7),
           colors: [LACE],
           light: 1.4,
           outer: 3.6,

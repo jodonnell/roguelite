@@ -3,7 +3,7 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -60,9 +60,7 @@ const brow = (color: string, light: number): Glass => [
       strokes: [
         line([-8, -40, 8, -38], 3, { width: [3], strength: 0.7 }),
         line([-8, 36, 8, 32], 3, { width: [3], strength: 0.7 }),
-        ...[-22, -2, 18].map((y) =>
-          spot(ring(1, y, 4.4).slice(0, 24), ENGRAVED),
-        ),
+        ...[-22, -2, 18].map((y) => spot(round(1, y, 4.4), ENGRAVED)),
       ],
     },
   },

@@ -3,6 +3,7 @@ import {
   between,
   line,
   ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -75,7 +76,7 @@ const strings: Stroke[] = [
 
 const mouth = (a: number, b: number): Glass => [
   {
-    points: ring(2, 23, a, b).slice(0, 24),
+    points: round(2, 23, a, b),
     colors: [NIGHT],
     light: 0.5,
     outer: 2.4,
@@ -195,7 +196,7 @@ export const battledore: FoeGlass = {
               line(ring(0, 0, 48, 54, 5, 7.4), 2, { strength: 0.45 }),
               // Where each string comes out.
               ...along(ring(0, 0, 47, 53), 18, (x, y) =>
-                spot(ring(x, y, 2).slice(0, 24), "ink", { strength: 0.8 }),
+                spot(round(x, y, 2), "ink", { strength: 0.8 }),
               ),
             ],
           },

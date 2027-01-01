@@ -1,6 +1,14 @@
 import { Container, Graphics } from "pixi.js"
 import { DELAY, echoesOf, GLASS, heartOf } from "@/src/sim/traps/mirror"
-import { along, alongLines, line, ring, spot, wash } from "../glass/brush"
+import {
+  along,
+  alongLines,
+  line,
+  ring,
+  round,
+  spot,
+  wash,
+} from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -44,7 +52,7 @@ const frame: Glass = [
     })),
   ),
   {
-    points: ring(0, 0, RIM - 4).slice(0, 24),
+    points: round(0, 0, RIM - 4),
     colors: [GOLD, "#d89a48"],
     light: 0.95,
     outer: 6,
@@ -55,7 +63,7 @@ const frame: Glass = [
       round: 12,
       hatch: 0.1,
       strokes: along(ring(0, 0, RIM - 15), 18, (x, y) =>
-        spot(ring(x, y, 3.4).slice(0, 24), "ink"),
+        spot(round(x, y, 3.4), "ink"),
       ),
     },
   },
@@ -64,7 +72,7 @@ const frame: Glass = [
 /** What is in the glass: a face the wrong way up, that is never of one's own opinion. */
 const face = (look: Look, frown: number): Glass => [
   {
-    points: ring(0, 0, GLASS - 2).slice(0, 24),
+    points: round(0, 0, GLASS - 2),
     colors: [SILVER, "#a4b0dc", "#c8d0ee"],
     light: 0.92,
     outer: 5,

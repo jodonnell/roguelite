@@ -8,6 +8,7 @@ import {
   between,
   line,
   ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -678,10 +679,7 @@ const helm: Glass = [
     painted: {
       high: "#fff0a0",
       strokes: along([...RIM, ...RIM.slice(0, 2)], 22, (x, y) =>
-        spot(
-          ring(x + (24 - x) * 0.06, y + (-46 - y) * 0.08, 1.5).slice(0, 24),
-          "ink",
-        ),
+        spot(round(x + (24 - x) * 0.06, y + (-46 - y) * 0.08, 1.5), "ink"),
       ),
     },
   },
@@ -859,13 +857,13 @@ export const magpie: HeroGlass = {
       painted: {
         high: "#ffb870",
         strokes: [-24, -17, 17, 24].map((x) =>
-          spot(ring(x, -20, 1.5).slice(0, 24), "#ffe08a"),
+          spot(round(x, -20, 1.5), "#ffe08a"),
         ),
       },
     },
     {
       // A coin that was somebody else's.
-      points: ring(1, -18, 10, 10).slice(0, 24),
+      points: round(1, -18, 10, 10),
       colors: [GOLD],
       light: 1.2,
       outer: 3.6,

@@ -1,4 +1,4 @@
-import { between, line, ring, spot, wash } from "../glass/brush"
+import { between, line, round, spot, wash } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
@@ -101,7 +101,7 @@ const ball = (color: string, deep: string, high: string): Glass => [
       round: 28,
       hatch: 0.08,
       strokes: [
-        spot(ring(20, -23, 9, 5).slice(0, 24), "#ffffff", { strength: 0.8 }),
+        spot(round(20, -23, 9, 5), "#ffffff", { strength: 0.8 }),
         wash([-32, 16, -12, 32, 14, 33], 9, 0.4, "#b8a0ff"),
       ],
     },

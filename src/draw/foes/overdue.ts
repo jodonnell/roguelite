@@ -1,4 +1,12 @@
-import { alongLines, between, line, ring, spot, wash } from "../glass/brush"
+import {
+  alongLines,
+  between,
+  line,
+  ring,
+  round,
+  spot,
+  wash,
+} from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { creep, easeOut } from "../pose"
@@ -26,10 +34,6 @@ const hair = { deep: HAIR_DEEP, high: HAIR_HIGH }
 const face = { deep: FACE_DEEP, high: FACE_HIGH }
 const gold = { deep: GOLD_DEEP, high: GOLD_HIGH }
 const paper = { deep: PAPER_DEEP, high: PAPER_HIGH }
-
-/** A round thing: a bun, a hand, a coin. */
-const round = (x: number, y: number, a: number, b = a) =>
-  ring(x, y, a, b).slice(0, 24)
 
 const eyesIn = (look: Look, pupil?: string): Glass =>
   ([-3, 28] as const).flatMap((x, i) =>

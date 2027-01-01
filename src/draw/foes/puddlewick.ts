@@ -1,4 +1,4 @@
-import { alongLines, between, line, spot, ring, wash } from "../glass/brush"
+import { alongLines, between, line, round, spot, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { creep, easeOut, overshoot } from "../pose"
@@ -139,10 +139,7 @@ const drop = (long: number, wide: number): Glass => [
     painted: {
       ...paleWax,
       strokes: [
-        spot(
-          ring(wide * 0.3, long * 0.72, 2.2, 4).slice(0, 24),
-          PALE_HIGH as `#${string}`,
-        ),
+        spot(round(wide * 0.3, long * 0.72, 2.2, 4), PALE_HIGH as `#${string}`),
       ],
     },
   },

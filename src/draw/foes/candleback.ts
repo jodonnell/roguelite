@@ -4,6 +4,7 @@ import {
   between,
   line,
   ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -122,18 +123,18 @@ const eyesIn = (look: Look, pupil?: string): Glass => [
 /** A round window in its shell, with the light of a candle behind it. */
 const roseWindow = (x: number, y: number, r: number): Shape[] => [
   {
-    points: ring(x, y, r, r * 1.08).slice(0, 24),
+    points: round(x, y, r, r * 1.08),
     colors: [GOLD],
     outer: 5,
     painted: {
       high: "#fff0a0",
       strokes: along(ring(x, y, r * 0.86, r * 0.93), 12, (px, py) =>
-        spot(ring(px, py, r * 0.075).slice(0, 24), "ink"),
+        spot(round(px, py, r * 0.075), "ink"),
       ),
     },
   },
   {
-    points: ring(x, y, r * 0.68, r * 0.74).slice(0, 24),
+    points: round(x, y, r * 0.68, r * 0.74),
     colors: ["#ff9a2e"],
     light: 1.5,
     outer: 3.4,
@@ -157,7 +158,7 @@ const roseWindow = (x: number, y: number, r: number): Shape[] => [
               { width: [r * 0.13], strength: 0.95 },
             ),
         ),
-        spot(ring(x, y, r * 0.2).slice(0, 24), "ink"),
+        spot(round(x, y, r * 0.2), "ink"),
       ],
     },
   },

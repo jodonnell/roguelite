@@ -1,4 +1,4 @@
-import { alongLines, line, ring, spot, wash } from "../glass/brush"
+import { alongLines, line, round, spot, wash } from "../glass/brush"
 import { lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { hold } from "../heroes/moves"
@@ -46,13 +46,13 @@ const headOf = (neck: number, isFull: boolean): Glass => {
       },
     },
     {
-      points: ring(neck + 61, -10, 9, 8).slice(0, 24),
+      points: round(neck + 61, -10, 9, 8),
       colors: ["#2c1848"],
       outer: 3,
       painted: {
         deep: "#120828",
         high: "#a090e0",
-        strokes: [spot(ring(neck + 63, -13, 2.6).slice(0, 24), "#fff6e0")],
+        strokes: [spot(round(neck + 63, -13, 2.6), "#fff6e0")],
       },
     },
     {

@@ -13,7 +13,7 @@ import { mix } from "./between"
 import { createFoeFigure, type FoeFigure } from "./foes/figure"
 import { hundredwight } from "./foes/hundredwight"
 import { RAIL } from "./furniture/plumbLine"
-import { line as stroke, ring, spot } from "./glass/brush"
+import { line as stroke, ring, round, spot } from "./glass/brush"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
 import { HORIZON, SUNKEN } from "./glass/windows/moonLine"
@@ -46,7 +46,7 @@ const SIZE = SUNKEN.size * GROWS
 /** It wakes up. */
 const moon: Glass = [
   {
-    points: ring(0, 0, SIZE).slice(0, 24),
+    points: round(0, 0, SIZE),
     colors: ["#ffe9a0"],
     light: 0.9,
     outer: 7,
@@ -55,7 +55,7 @@ const moon: Glass = [
       high: "#fffbe0",
       round: 46,
       strokes: [
-        ...[-38, 38].map((x) => spot(ring(x, -14, 9, 12).slice(0, 24), "ink")),
+        ...[-38, 38].map((x) => spot(round(x, -14, 9, 12), "ink")),
         stroke([-30, 26, -12, 40, 12, 40, 30, 26], 6),
         ...[
           [-66, 34, 13],
@@ -79,7 +79,7 @@ const PUFFS = [
   [0, -34, 74],
 ] as const
 const cloud: Glass = PUFFS.map(([x, y, size], i) => ({
-  points: ring(x, y, size, size * 0.86).slice(0, 24),
+  points: round(x, y, size, size * 0.86),
   colors: i % 2 ? ["#b9a6ee"] : ["#a99ae6"],
   light: 0.85,
   inner: 4,

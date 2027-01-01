@@ -1,4 +1,4 @@
-import { line, ring, spot } from "@/src/draw/glass/brush"
+import { line, round, spot } from "@/src/draw/glass/brush"
 import { lampEye } from "@/src/draw/glass/gaze"
 import { ellipse } from "@/src/draw/glass/shapes"
 import { type FindLook, pane } from "./look"
@@ -74,7 +74,7 @@ export const spareRoom: FindLook = {
         strokes: [
           line([29, 60, 40, 59], 2.6),
           line([30, 69, 42, 68], 2.6),
-          spot(ring(33, 53, 2).slice(0, 24), "ink"),
+          spot(round(33, 53, 2), "ink"),
         ],
       },
     }),

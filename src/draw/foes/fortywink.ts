@@ -1,6 +1,6 @@
 import { EYES, openEyes } from "@/src/sim/foes/fortywink"
 import type { Foe } from "@/src/sim/foes/foe"
-import { alongLines, between, line, ring, spot, wash } from "../glass/brush"
+import { alongLines, between, line, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
@@ -52,7 +52,7 @@ const one = (size: number) =>
 /** A lid that is shut, and the crease under it. */
 const shut = (r: number): Glass => [
   {
-    points: ring(0, 0, r * 1.05, r * 0.95).slice(0, 24),
+    points: round(0, 0, r * 1.05, r * 0.95),
     colors: [SKIN],
     light: 1.05,
     outer: 2.2,
@@ -107,7 +107,7 @@ const eyeParts = Object.fromEntries(
 
 const mouth = (a: number, b: number): Glass => [
   {
-    points: ring(14, 8, a, b).slice(0, 24),
+    points: round(14, 8, a, b),
     colors: [NIGHT],
     light: 0.4,
     outer: 2.6,
@@ -144,7 +144,7 @@ export const fortywink: FoeGlass = {
                 [8, -40, 5, 2.5],
                 [52, 2, 3, 4],
               ].map(([x, y, a, b]) =>
-                spot(ring(x, y, a, b).slice(0, 24), SKIN_DEEP, {
+                spot(round(x, y, a, b), SKIN_DEEP, {
                   strength: 0.6,
                 }),
               ),
@@ -245,7 +245,7 @@ export const fortywink: FoeGlass = {
           },
         },
         {
-          points: ring(-30, 12, 8).slice(0, 24),
+          points: round(-30, 12, 8),
           colors: [DOWN],
           light: 1.2,
           outer: 3.4,

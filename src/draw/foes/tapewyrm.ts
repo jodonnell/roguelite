@@ -4,6 +4,7 @@ import {
   between,
   line,
   ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -119,7 +120,7 @@ const pin = (x: number, y: number, way: number): Shape[] => {
       painted: {},
     },
     {
-      points: ring(x + a * 23, y + b * 23, 6.4).slice(0, 24),
+      points: round(x + a * 23, y + b * 23, 6.4),
       colors: [BRASS],
       light: 1.35,
       outer: 3.4,
@@ -219,7 +220,7 @@ export const tapewyrm: FoeGlass = {
             strokes: Array.from({ length: 5 }, (_, i) => {
               const way = (i / 5) * Math.PI * 2 + 0.4
               return spot(
-                ring(Math.cos(way) * 14, Math.sin(way) * 14, 3.8).slice(0, 24),
+                round(Math.cos(way) * 14, Math.sin(way) * 14, 3.8),
                 "ink",
                 { strength: 0.85 },
               )
@@ -261,7 +262,7 @@ export const tapewyrm: FoeGlass = {
             ...jade,
             round: 17,
             strokes: [
-              spot(ring(43, -9, 2.4).slice(0, 24), "ink"),
+              spot(round(43, -9, 2.4), "ink"),
               line([4, 4, 24, 3, 44, 0], 2.4, { strength: 0.5 }),
               ...along([-14, -8, -12, -20, -6, -28], 3, (x, y) =>
                 line([x - 3, y - 3, x + 2, y, x - 3, y + 4], 2.2, {
@@ -304,7 +305,7 @@ export const tapewyrm: FoeGlass = {
               line([-16, -3, 0, -1, 16, -3], 2.4, { width: [2.4] }),
               ...[-8, -15, -21].flatMap((y, row) =>
                 [-8, -1, 6].map((x) =>
-                  spot(ring(x + (row % 2) * 3.5, y, 1.6).slice(0, 24), "ink", {
+                  spot(round(x + (row % 2) * 3.5, y, 1.6), "ink", {
                     strength: 0.75,
                   }),
                 ),

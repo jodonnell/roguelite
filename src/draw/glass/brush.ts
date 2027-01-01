@@ -128,6 +128,10 @@ export const ring = (
     (turn) => [x + Math.cos(turn) * a, y + Math.sin(turn) * b],
   )
 
+/** An oval as the outline of a pane: a ring without its last point, which is its first. */
+export const round = (x: number, y: number, a: number, b = a): number[] =>
+  ring(x, y, a, b).slice(0, 24)
+
 /**
  * Lines that lead over from one to another: folds, hair, or the grain of a horn.
  * `make` gets each one's points, its number, and its part of the way.
