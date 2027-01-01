@@ -1214,7 +1214,8 @@ export const createShotsView = (): ShotsView => {
       }
       const dangers = shots.filter(canHurt)
       trails.draw(dangers, alpha)
-      warnings.draw(dangers, run)
+      // What has hit already comes down nowhere.
+      warnings.draw(run.shots.filter(canHurt), run)
       if (seen) marks.draw(dangers, run, seen)
     },
   }

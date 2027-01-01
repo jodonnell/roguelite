@@ -53,12 +53,13 @@ export const createWarnings = () => {
     const left = Math.min(1, end.steps / CLOSES)
     const wide = shot.width * (1 + (WIDEST - 1) * left)
     for (const [color, width] of [
-      [EDGE, 17],
-      [RING, 11],
-      [CORE, 4.5],
+      [EDGE, 20],
+      [RING, 13],
+      [CORE, 6],
     ] as const)
       rings
         .ellipse(end.x, end.y - 2, wide, wide * FLAT)
+        .fill({ color: EDGE, alpha: 0.1 })
         .stroke({ color, width, alpha: 1 - left * 0.35 })
   }
 
@@ -71,14 +72,17 @@ export const createWarnings = () => {
       wax.clear()
       for (const foe of foes) {
         if (foe.kind !== "puddlewick" || foe.reign) continue
+        const isTipping = foe.mood === "strike"
         // It is chosen in the first step what will burn.
-        if (foe.mood !== "windup" || foe.moodSteps < 1) continue
+        if (!isTipping && (foe.mood !== "windup" || foe.moodSteps < 1)) continue
         const half = PUDDLE_SIZE / 2 + 4
-        const panes = willBurn(foe, grid).map(({ x, y }) => [
-          ...[x - half, y - HIGH, x + half, y - HIGH],
-          ...[x + half, y + 2, x - half, y + 2],
-        ])
-        drawDanger(wax, panes, Math.min(1, foe.moodSteps / 30))
+        const panes = willBurn(foe, grid)
+          .filter(({ x }) => !dangers.some((shot) => shot.x === x))
+          .map(({ x, y }) => [
+            ...[x - half, y - HIGH, x + half, y - HIGH],
+            ...[x + half, y + 2, x - half, y + 2],
+          ])
+        drawDanger(wax, panes, isTipping ? 1 : Math.min(1, foe.moodSteps / 30))
       }
     },
   }
