@@ -124,7 +124,7 @@ export const foes = {
   },
   winded({ x, y }, { say, dust }) {
     dust({ x, y: y + 20 }, { count: 9, speed: 5, size: 26 })
-    say("phew...", { x, y: y - 60 }, { color: "#bfe4ff", size: 1.1 })
+    say("phew!", { x, y: y - 60 }, { color: "#bfe4ff", size: 1.1 })
   },
   shakenOff({ x, y }, { say, dust }) {
     dust({ x, y }, { count: 7, speed: 8, size: 22 })
