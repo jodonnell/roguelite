@@ -464,6 +464,22 @@ const floorsOf = (room: Room, { doors, homes }: Siege) => {
   ).filter((place) => !isOnThreshold(room, place))
 }
 
+/** What walks needs a floor of so many cells to come at anybody. */
+const ROOM_TO_WALK = 8
+
+/** Whether a foe can walk about there. What flies can, and what perches needn't. */
+const canWalk = ({ grid }: Room, { kind, x, y }: Foe) => {
+  const { flies, perches } = kindOf(kind)
+  if (flies || perches) return true
+  const [column, row] = cellOf({ x, y })
+  const goesOn = (at: number) =>
+    isHeld(grid, at, row) && cellAt(grid, at, row) !== "solid"
+  let [left, right] = [column, column]
+  while (left > 0 && goesOn(left - 1)) left -= 1
+  while (right < grid[0].length - 1 && goesOn(right + 1)) right += 1
+  return right - left + 1 >= ROOM_TO_WALK
+}
+
 /** What flies has some air over it too, and is seen well. */
 const withAir = (foe: Foe): Box => {
   const box = boxOf(foe)
@@ -515,7 +531,10 @@ const announce = (run: Run, room: Room, siege: Siege) => {
     if (good.length === 0) {
       room.lostFoes -= 1
       expectLess(room, kind)
-    } else siege.coming.push(pick(run, good))
+      return
+    }
+    const roomy = good.filter((foe) => canWalk(room, foe))
+    siege.coming.push(pick(run, roomy.length > 0 ? roomy : good))
   })
   run.events.push({ type: "waveComes", x: hero.x, y: hero.y })
 }
