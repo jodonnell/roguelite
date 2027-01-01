@@ -37,6 +37,9 @@ const flame: Glass = [
   },
 ]
 
+/** Most of the flame, as a small heart is lost between three of them. */
+const FLAME_HEART = [-10, -2, -11, -15, -3, -30, 2, -47, 7, -29, 12, -14, 9, -2]
+
 /** A flame that is on the hero's side: green, with a heart of gold. */
 const kindFlame: Glass = [
   {
@@ -66,7 +69,7 @@ export const fireShotGlass = [...fireShotHalos, pool]
 export const fireShots = {
   puddle(glow) {
     const flames = FLAMES.map(({ x }) => {
-      const one = shotGlass(flame, glow)
+      const one = shotGlass(flame, glow, FLAME_HEART)
       one.position.set(x, -8)
       return one
     })
