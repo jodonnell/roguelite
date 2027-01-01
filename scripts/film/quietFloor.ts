@@ -44,7 +44,11 @@ export const quietFloorFilms: Readonly<Record<string, () => Scene>> = {
   "quiet-shown-out": () =>
     inRoom({
       column: COLUMN,
-      stage: stageOf(["puddlewick", 5, 0], ["overdue", 9, 1]),
+      stage: (run) => {
+        stageOf(["puddlewick", 5, 0], ["overdue", 8, 1])(run)
+        // It has just spilled, and would rather not do it alone again.
+        run.rooms[run.at].foes[0].moodSteps = 0
+      },
       press: (_, run) => {
         const ghost = run.rooms[run.at].foes[1]
         const comes =
