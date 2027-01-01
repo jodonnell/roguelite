@@ -66,8 +66,9 @@ const canScoop = (run: Run, { look }: Shot) =>
   !isLadleFull(run) &&
   (look === "puddle" || !UNCUT.includes(look))
 
-/** It only hangs there as yet, often where a blow has just felled whose it was. */
-const isHanging = ({ age, waits = 0 }: Shot) => age < waits
+/** Wax that only hangs there as yet, where a blow has just felled whose it was. */
+const isHanging = ({ look, age, waits = 0 }: Shot) =>
+  look === "drop" && age < waits
 
 /** Bursts the shots that a swing meets. Nothing stops a bell, a wave, burning wax or a sound. */
 export const cutShots = (run: Run, box: Box) => {
