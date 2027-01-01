@@ -60,6 +60,7 @@ import { quietFloorFilms } from "./quietFloor"
 import { quirkScenes } from "./quirks"
 import { dangerFilms } from "./dangers"
 import { touchFilms } from "./touch"
+import { warningFilms } from "./warnings"
 import { farFeathers } from "./farFeathers"
 import { treeFilms } from "./tree"
 import { anglerFilms } from "./angler"
@@ -1285,6 +1286,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...quirkScenes,
   ...dangerFilms,
   ...touchFilms,
+  ...warningFilms,
   ...farFeathers,
   ...treeFilms,
   ...lordDoorFilms,
