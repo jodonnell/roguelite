@@ -169,6 +169,7 @@ export const createView = (
     exits,
     createDoorEyesView(),
     laundry,
+    { view: tricks.far },
     { view: moonrise.back },
     { view: furniture.view, draw: furniture.draw },
     {

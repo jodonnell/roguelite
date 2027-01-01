@@ -18,6 +18,8 @@ type Moment = Readonly<{
 
 /** What the trick of an upgrade puts into the room, or on the hero. */
 export type TrickView = Readonly<{
+  /** Behind foes and heroes, for what is so large that it would hide a fight. */
+  far?: Container
   behind?: Container
   before?: Container
   draw: (moment: Moment, level: number) => void

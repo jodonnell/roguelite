@@ -35,6 +35,7 @@ export const UNCUT: readonly ShotLook[] = [
   "hoot",
   "knell",
   "masonry",
+  "pin",
   "plumb",
   "puddle",
   "rubble",
@@ -44,7 +45,13 @@ export const UNCUT: readonly ShotLook[] = [
 ]
 
 /** These can't leave the floor, whoever sent them. */
-export const ON_FLOOR: readonly ShotLook[] = ["crown", "groan", "gust", "wave"]
+export const ON_FLOOR: readonly ShotLook[] = [
+  "crown",
+  "groan",
+  "gust",
+  "pin",
+  "wave",
+]
 
 export const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
@@ -59,10 +66,15 @@ const canScoop = (run: Run, { look }: Shot) =>
   !isLadleFull(run) &&
   (look === "puddle" || !UNCUT.includes(look))
 
+/** Wax that only hangs there as yet, where a blow has just felled whose it was. */
+const isHanging = ({ look, age, waits = 0 }: Shot) =>
+  look === "drop" && age < waits
+
 /** Bursts the shots that a swing meets. Nothing stops a bell, a wave, burning wax or a sound. */
 export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
-    if (shot.isFriendly || !overlaps(box, boxOf(shot))) continue
+    if (shot.isFriendly || isHanging(shot)) continue
+    if (!overlaps(box, boxOf(shot))) continue
     // One that lies on the springs of the eiderdowager is only cleared away.
     if (shot.look === "pillow" && shot.isDown) burst(run, shot)
     else if (shot.look === "chick") hitBack(run, shot)
