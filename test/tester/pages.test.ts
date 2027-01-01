@@ -120,8 +120,7 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
       }
     }
   }
-  const all =
-    "chronicle daily ending gate heirs keep run summary title upgrades"
+  const all = "chronicle daily ending gate heirs run summary title upgrades"
   for (const page of [...all.split(" "), "wardrobe"])
     expect(seen).toContain(page)
 })

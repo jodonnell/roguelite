@@ -26,7 +26,7 @@ const COMES = 0.35
 const APART = 0.3
 const LASTS = 0.45
 /** So long a lost one is still seen as it was. */
-const HELD = 0.8
+const HELD = 0.4
 const SINKS = 26
 
 const nameOf = ({ piece }: Item) => pieceOf(piece).name
@@ -35,11 +35,11 @@ const nameOf = ({ piece }: Item) => pieceOf(piece).name
 export const tellPrints = (prints: readonly Item[], isHome: boolean) => {
   const [first, ...more] = prints
   if (!first) return null
-  const what =
-    more.length > 0
-      ? `${prints.length} blueprints`
-      : `the blueprint of the ${nameOf(first).replace(/^The /, "")}`
-  return isHome ? `and with ${what}` : `and ${what} with it`
+  const isOne = more.length === 0
+  const what = isOne
+    ? `The blueprint of the ${nameOf(first)}`
+    : `${prints.length} blueprints`
+  return `${what} ${isOne ? "is" : "are"} ${isHome ? "home" : "lost"}`
 }
 
 export const createBroughtPrints = (
@@ -89,7 +89,7 @@ export const createBroughtPrints = (
           rays.draw(age, 84, Math.max(0, 1 - since / 2.2) * 0.9)
           continue
         }
-        const gone = smooth((since - HELD) / 0.9)
+        const gone = smooth((since - HELD) / 0.6)
         sheet.scale.set(SIZE)
         sheet.rotation = sways + gone * (i % 2 ? 0.16 : -0.16)
         sheet.y = gone * SINKS
@@ -97,7 +97,7 @@ export const createBroughtPrints = (
         sheet.alpha = 1 - 0.55 * gone
         halo.alpha = 0.7 * (1 - gone)
         strike.y = sheet.y
-        strike.alpha = clamp01((since - HELD - 0.5) * 4)
+        strike.alpha = clamp01((since - HELD - 0.3) * 5)
       }
     },
   }
