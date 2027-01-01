@@ -36,7 +36,7 @@ const PARCEL_SIZE = 0.46
 const DROPS = 4
 const DROP_STEPS = 30
 /** The panes of a wave stand so far apart. */
-const APART = 40
+const APART = 54
 const WAVE_FADES = 8
 
 export const createBargains = () => {

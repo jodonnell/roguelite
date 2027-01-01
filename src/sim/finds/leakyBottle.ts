@@ -15,6 +15,8 @@ import {
 const NAME = "leakyBottle"
 /** What a hit gives back, as a part of all health, and how soon the next one can. */
 const GIVES = 0.03
+/** But never less, or a young family wouldn't notice. */
+const GIVES_LEAST = 2
 const RESTS = 50
 /** A wound tears it open. Until it is patched, no hit gives anything back. */
 const PATCH_STEPS = 90
@@ -65,7 +67,7 @@ export const leakyBottle: Find = {
       if (!isRested(run, NAME) || hero.health >= stats.health) return
       rest(run, NAME, RESTS)
       const { health } = hero
-      feed(run, stats.health * GIVES)
+      feed(run, Math.max(GIVES_LEAST, stats.health * GIVES))
       const healed = Math.max(1, Math.round(hero.health - health))
       tell(run, NAME, heroMiddle(run), 34, healed)
     },

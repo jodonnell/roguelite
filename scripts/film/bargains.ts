@@ -1,5 +1,6 @@
 import type { FindName } from "@/src/sim/finds"
 import { giveFind } from "@/src/sim/finds/bag"
+import { openCards } from "@/src/sim/finds/offers"
 import type { FoeName } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
@@ -128,4 +129,18 @@ export const bargainScenes: Record<string, () => Scene> = {
       ],
       beats: [[166], [16, "jump"], [64]],
     }),
+  "bargain-cards": () => {
+    const scene = fight({
+      find: "leakyBottle",
+      hero: "doorward",
+      gold: 380,
+      foes: [["sloshpot", 9, 60]],
+      beats: [[190], [2, "right"], [70], [2, "right"], [150]],
+    })
+    if (scene.game.screen.name === "run") {
+      const { run } = scene.game.screen
+      openCards(run, ["shopkeepersThumb", "tickingParcel", "unclesSavings"])
+    }
+    return scene
+  },
 }
