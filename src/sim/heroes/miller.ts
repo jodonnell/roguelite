@@ -5,8 +5,7 @@ export const miller: HeroKind = {
   name: "Miller",
   blurb: "Winds up a blow that shakes the floor, and no hit stops him.",
   knack: "Throw flour, and smash the cloud to blow it up. Hold to spin",
-  attack:
-    "Tap to shove flour ahead. Hold, and let go to smash",
+  attack: "Tap to shove flour ahead. Hold, and let go to smash",
   dash: "Roll, or hold to roll on",
   stats: {
     ...PLAIN_STATS,
