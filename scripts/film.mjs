@@ -33,8 +33,24 @@ const PAGES = 2
 const isCalm = words.includes("--calm")
 const [width, height] = option("size", "960x540").split("x").map(Number)
 
+/** The bots keep what they know in files, which a browser doesn't have. */
+const withoutFiles = {
+  name: "without-files",
+  enforce: "pre",
+  resolveId: (id) => (id.startsWith("node:") ? `\0${id}` : null),
+  load: (id) =>
+    id.startsWith("\0node:")
+      ? `const none = () => false
+         export const threadId = 0
+         export {${"createHash existsSync mkdirSync readFileSync renameSync writeFileSync"
+           .split(" ")
+           .map((name) => ` none as ${name}`)} }`
+      : null,
+}
 const server = await createServer({
   root,
+  plugins: [withoutFiles],
+  define: { "process.env.BOT_WAYS": "undefined" },
   logLevel: "error",
   cacheDir: `${out}/.vite`,
   server: { port: 0, host: "127.0.0.1", hmr: false, watch: null },
