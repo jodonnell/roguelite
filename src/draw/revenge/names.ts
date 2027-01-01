@@ -76,6 +76,12 @@ const NAMES: {
     sweep: ["Wiped up", "floor wipe"],
     clap: ["Applauded", "one-man applause"],
   },
+  tallboyar: {
+    grabs: ["Brushed off", "sleeve with no hand in it"],
+    shuts: ["Put away", "slammed drawer"],
+    drops: ["Kept from moths", "mothball hail"],
+    leans: ["Shrugged off", "three-storey shrug"],
+  },
 }
 
 const nameOf = (by: LordName, attack: string): Name =>
