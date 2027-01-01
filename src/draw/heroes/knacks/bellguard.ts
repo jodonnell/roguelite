@@ -381,7 +381,8 @@ export const bellguard: KnackLook = {
         if (reeler && reeling && isReeling(knack, run, reeler)) {
           const left = reeling.until - run.step
           const above = { x: reeler.x, y: reeler.y - reeler.height / 2 }
-          if (left % REELS_EVERY === 0) waves.peal(above, 150, 1, EMBER, reeler.y)
+          if (left % REELS_EVERY === 0)
+            waves.peal(above, 150, 1, EMBER, reeler.y)
         }
         const { x, y, vx } = run.hero
         hums *= 0.9
