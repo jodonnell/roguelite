@@ -8,6 +8,7 @@ import { createAimsView } from "./aims"
 import { createPlate } from "./champions/plate"
 import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
+import { makeClearer } from "./clear"
 import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
@@ -434,6 +435,10 @@ export const createView = (
           STAGE_WIDTH / 2 - camera.x * camera.scale,
           STAGE_HEIGHT / 2 - camera.y * camera.scale,
         )
+        makeClearer(hands.comfort.hasThorns)
+        const held = room.held()
+        furniture.hold(held)
+        things.hold(held)
         for (const { draw } of layers) draw?.(screen.run, alpha)
         iris.draw(screen.run, alpha, seen)
         hud.draw(game, seconds, seen)

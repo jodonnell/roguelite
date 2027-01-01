@@ -1,12 +1,13 @@
 import { Container, FillGradient, Graphics } from "pixi.js"
 import type { Run } from "@/src/sim/state"
+import { isWon } from "@/src/sim/room"
+import { hushOfHero } from "../clear"
 import { castleLight } from "./nightfall"
 
 const SIZE = 100
 /** How much wider than who stands there it is. */
 const ROOM = 1.5
-/** The hero is easy to find, and is there in lit rooms too. */
-const HERO_PART = 0.6
+const LIT_ROOM_PART = 0.6
 const DARK = "#0a0820"
 
 const createShade = () => {
@@ -33,8 +34,9 @@ export const createHush = () => {
   const view = new Container()
   return {
     view,
-    step(run: Run) {
+    draw(run: Run) {
       view.alpha = castleLight(run)
+      const isPeace = isWon(run.rooms[run.at])
       const bodies = [run.hero, ...run.rooms[run.at].foes]
       while (view.children.length < bodies.length) view.addChild(createShade())
       view.children.forEach((shade, i) => {
@@ -42,7 +44,8 @@ export const createHush = () => {
         shade.visible = !!body
         if (!body) return
         const { x, y, width, height } = body
-        shade.alpha = body === run.hero ? HERO_PART : 1
+        // In a room that is won nobody has to look for the hero.
+        shade.alpha = i > 0 ? 1 : isPeace ? LIT_ROOM_PART : hushOfHero()
         shade.position.set(x, y - height / 2)
         const half = Math.hypot(width, height) / 2
         shade.scale.set((half * ROOM + 34) / SIZE)

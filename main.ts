@@ -1,4 +1,5 @@
 import "./style.css"
+import { chooseClearWay } from "./src/draw/clear"
 import { hasWebGL, showNeedsWebGL } from "./src/draw/needsWebGL"
 import { startPainting } from "./src/draw/pages/painter"
 import { createLostPad } from "./src/draw/lostPad"
@@ -80,6 +81,7 @@ const startGame = async () => {
       })
     },
   })
+  if (query.has("debug")) chooseClearWay(query.get("foes"))
   const view = createView(
     stage,
     {

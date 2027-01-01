@@ -8,7 +8,8 @@
  * steps, `--every=12` says how many steps apart, and `--json=file` keeps it all.
  *
  * "Clear" is how far a foe is in light and color from what is right around it, for each
- * bit of unevenness there. Under 1 it is lost, and the hero should be over every foe.
+ * bit of unevenness there. Under 1 it is lost. "As striking" is how much of the picture
+ * catches the eye at least as much as it does, and is neither a foe nor the hero.
  */
 import { writeFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
@@ -66,8 +67,10 @@ const row = (name, list) => ({
   looks: list.length,
   clear: mean(list, "clear").toFixed(2),
   "lost, %": Math.round(
-    (list.filter(({ clear }) => clear < LOST).length / (list.length || 1)) * 100,
+    (list.filter(({ clear }) => clear < LOST).length / (list.length || 1)) *
+      100,
   ),
+  "as striking, %": (mean(list, "rivals") * 100).toFixed(1),
   lighter: mean(list, "light").toFixed(0),
   "other color": mean(list, "color").toFixed(0),
   "uneven around": mean(list, "uneven").toFixed(0),
@@ -80,9 +83,15 @@ const print = (title, rows) => {
   const heads = Object.keys(rows[0])
   const lines = [heads, ...rows.map((one) => heads.map((h) => String(one[h])))]
   const wide = heads.map((_, i) => Math.max(...lines.map((l) => l[i].length)))
-  lines.splice(1, 0, wide.map((many) => "-".repeat(many)))
+  lines.splice(
+    1,
+    0,
+    wide.map((many) => "-".repeat(many)),
+  )
   for (const line of lines)
-    console.log(`| ${line.map((cell, i) => cell.padEnd(wide[i])).join(" | ")} |`)
+    console.log(
+      `| ${line.map((cell, i) => cell.padEnd(wide[i])).join(" | ")} |`,
+    )
 }
 const LEAST_LOOKS = 5
 const groupsOf = (list, key) =>
@@ -102,10 +111,15 @@ for (const way of ways) {
     row("windup", of("windup")),
     row("strike", of("strike")),
     row("rest", of("rest")),
-    row("the hero", here.filter(({ who }) => who === "the hero")),
+    row(
+      "the hero",
+      here.filter(({ who }) => who === "the hero"),
+    ),
   ])
   const near = foes.filter(({ isIn, away }) => !isIn && away < 1)
-  const warning = near.filter(({ mood }) => mood === "windup" || mood === "strike")
+  const warning = near.filter(
+    ({ mood }) => mood === "windup" || mood === "strike",
+  )
   console.log(
     `\n${near.length} looks at foes just out of the picture, ${warning.length} of them in an attack`,
   )

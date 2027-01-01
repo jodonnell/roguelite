@@ -6,6 +6,7 @@ import type { Run } from "@/src/sim/state"
 import type { Worn } from "@/src/sim/gear"
 import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
+import { edgeOfFighters, isFought } from "./clear"
 import { isInHeap } from "./heap"
 import { type Dress, dressOf } from "./gear/dressed"
 import { seenOf } from "./gear/seen"
@@ -183,6 +184,8 @@ export const createHeroView = (sparks: Sparks): HeroView => {
   }
 
   let rim = 0
+  /** The same edge, for as long as there is a fight. */
+  let fight = 0
   /** How large it is seen. It wavers before it is as small as ever again. */
   let size = 1
   const grow = (run: Run) => {
@@ -223,7 +226,8 @@ export const createHeroView = (sparks: Sparks): HeroView => {
       // It goes more slowly than it comes, so that it never flickers.
       const change = isInHeap(run) ? RIM_BY : -RIM_BY / 4
       rim = Math.max(0, Math.min(1, rim + change))
-      figure.rim(rim)
+      const isIn = isFought(run) && !run.ending
+      fight = Math.max(0, Math.min(1, fight + (isIn ? RIM_BY : -RIM_BY / 4)))
       now.knack.step(run)
       now.scene?.step(run)
       flying.step(run)
@@ -232,6 +236,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
       const now = show(run)
       const { knack } = now
       const figure = figureOf(now, run)
+      figure.rim(Math.max(rim, fight * edgeOfFighters()))
       figure.draw(run, alpha)
       const { x, y } = placeOf(run.hero, alpha)
       grow(run)

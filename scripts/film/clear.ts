@@ -79,21 +79,41 @@ const sum = (lab: Float32Array, pixels: readonly number[]) => {
   return { mean, uneven: Math.sqrt(spread / pixels.length) }
 }
 
+/** How much a pixel catches the eye: bright ones do, and those of a strong color. */
+const catches = (lab: Float32Array, i: number) =>
+  lab[i * 3] + Math.hypot(lab[i * 3 + 1], lab[i * 3 + 2]) * 0.6
+
+/** The part of the picture that catches the eye at least as much as this does. */
+const rivals = (strikes: Float32Array, one: number) => {
+  let count = 0
+  for (const other of strikes) if (other >= one) count += 1
+  return count / strikes.length
+}
+
 /** How somebody stands out in the picture `all`, which is `bare` without them. */
 const judge = (
   { x, y, wide, high }: Box,
   all: Pixels,
   bare: Pixels,
   lab: Float32Array,
+  strikes: Float32Array,
 ) => {
   const body: number[] = []
   const ring: number[] = []
   const reach = OVER + AROUND
   const far = (at: number, middle: number, size: number) =>
     Math.abs(at + 0.5 - middle) - size / 2
-  for (let v = Math.floor(y - high / 2 - reach); v < y + high / 2 + reach; v++) {
+  for (
+    let v = Math.floor(y - high / 2 - reach);
+    v < y + high / 2 + reach;
+    v++
+  ) {
     if (v < 0 || v >= HEIGHT) continue
-    for (let u = Math.floor(x - wide / 2 - reach); u < x + wide / 2 + reach; u++) {
+    for (
+      let u = Math.floor(x - wide / 2 - reach);
+      u < x + wide / 2 + reach;
+      u++
+    ) {
       if (u < 0 || u >= WIDTH) continue
       const i = v * WIDTH + u
       const out = Math.max(far(u, x, wide), far(v, y, high))
@@ -116,6 +136,10 @@ const judge = (
     color,
     uneven: around.uneven,
     behind: around.mean[0],
+    rivals: rivals(
+      strikes,
+      body.reduce((total, i) => total + catches(lab, i), 0) / body.length,
+    ),
     clear: Math.hypot(light, color) / (EVEN + around.uneven),
   }
 }
@@ -158,8 +182,13 @@ const look = (ways: readonly string[]) => {
     const all = takePicture()
     const lab = toLab(all)
     const noFoes = takePicture(partsOf(app.stage, ["foes", "foes over"]))
-    const noHero = takePicture(partsOf(app.stage, ["hero"]))
     const noSparks = takePicture(partsOf(app.stage, ["sparks"]))
+    // All that is neither a foe nor the hero.
+    const bare = takePicture(partsOf(app.stage, ["foes", "foes over", "hero"]))
+    const rest = toLab(bare)
+    const strikes = new Float32Array(WIDTH * HEIGHT).map((_, i) =>
+      catches(rest, i),
+    )
     const hero = { way, who: "the hero", mood: run.hero.move ?? "" }
     const heroBox = places(run.hero)
     const seen = foes.map((foe) => {
@@ -176,8 +205,16 @@ const look = (ways: readonly string[]) => {
       }
       let covered = 0
       let count = 0
-      for (let v = Math.ceil(box.y - box.high / 2); v < box.y + box.high / 2; v++)
-        for (let u = Math.ceil(box.x - box.wide / 2); u < box.x + box.wide / 2; u++) {
+      for (
+        let v = Math.ceil(box.y - box.high / 2);
+        v < box.y + box.high / 2;
+        v++
+      )
+        for (
+          let u = Math.ceil(box.x - box.wide / 2);
+          u < box.x + box.wide / 2;
+          u++
+        ) {
           if (u < 0 || v < 0 || u >= WIDTH || v >= HEIGHT) continue
           count += 1
           if (farApart(all, noSparks, v * WIDTH + u) > CHANGED * 3) covered += 1
@@ -187,17 +224,26 @@ const look = (ways: readonly string[]) => {
         isIn,
         covered: covered / Math.max(1, count),
         moving: Math.hypot(foe.x - foe.wasX, foe.y - foe.wasY) * SCALE,
-        ...judge(box, all, noFoes, lab),
+        ...judge(box, all, noFoes, lab, strikes),
       }
     })
-    return [{ ...hero, isIn: true, ...judge(heroBox, all, noHero, lab) }, ...seen]
+    return [
+      {
+        ...hero,
+        isIn: true,
+        ...judge(heroBox, noFoes, bare, toLab(noFoes), strikes),
+      },
+      ...seen,
+    ]
   })
 }
 
 Object.assign(globalThis, {
   names: Object.keys(fightScenes),
   begin: async (name: string) => {
-    now.film = await film(fightScenes[name](), false)
+    // With all that any way needs, as it has longer for that in the game.
+    chooseClearWay("b")
+    now.film = await film({ ...fightScenes[name](), paints: 4000 }, false)
     now.film.holdStill()
     return now.film.steps
   },

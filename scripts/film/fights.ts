@@ -100,10 +100,7 @@ const all = Array.from({ length: PARTS * FIGHTERS.length }, (_, i) => {
   return fullest(run).map(({ room }, at) => {
     const { hero } = run.heir
     const name: RoomName = run.castle.rooms[room].template
-    return [
-      `fight-${part + 1}-${name}-${hero}`,
-      fight(part, turn, at),
-    ] as const
+    return [`fight-${part + 1}-${name}-${hero}`, fight(part, turn, at)] as const
   })
 }).flat()
 

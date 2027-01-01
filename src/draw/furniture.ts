@@ -5,6 +5,7 @@ import type { Run } from "@/src/sim/state"
 import { roomsAround } from "./glass/castle"
 import type { Light } from "./glass/filter"
 import { preloadGlass } from "./glass/part"
+import { heldTint } from "./clear"
 import { createGlints } from "./furniture/glints"
 import { furnitureLooks } from "./furniture/index"
 import type { FurnitureFigure } from "./furniture/figure"
@@ -17,12 +18,15 @@ type FurnitureView = Readonly<{
   /** Has all painted that stands in the room of a run, and behind its doors. */
   prepare: (run: Run) => void
   step: (run: Run) => void
+  /** What only stands there is darker while the room holds back, this far. */
+  hold: (part: number) => void
   draw: (run: Run, alpha: number) => void
   lights: () => readonly Light[]
 }>
 
 /** So far a piece goes to each side for each step that it still trembles. */
 const TREMBLES_BY = 0.2
+const FALLS_ASLEEP = 0.12
 
 /** All that can be played with in the room, behind the hero and before it. */
 export const createFurnitureView = (
@@ -35,7 +39,10 @@ export const createFurnitureView = (
   const front = new Container()
   let shown: readonly Piece[] | null = null
   let figures = new Map<number, FurnitureFigure>()
+  /** How far each is asleep: what is at work may hurt, and has all of its light. */
+  let still = new Map<number, { part: number; places: Container[] }>()
 
+  const places = () => [...still.values()].flatMap((one) => one.places)
   const enter = (run: Run) => {
     for (const figure of figures.values()) {
       figure.view.destroy({ children: true })
@@ -49,11 +56,19 @@ export const createFurnitureView = (
         furnitureLooks[piece.kind].create(piece, run),
       ]),
     )
-    for (const figure of figures.values()) {
-      pictures.addChild(figure.view)
-      if (figure.between) between.addChild(figure.between)
-      if (figure.front) front.addChild(figure.front)
-    }
+    for (const place of places()) place.destroy()
+    still = new Map(
+      [...figures].map(([id, figure]) => {
+        const put = (into: Container, one?: Container) =>
+          one ? [into.addChild(new Container({ children: [one] }))] : []
+        const places = [
+          ...put(pictures, figure.view),
+          ...put(between, figure.between),
+          ...put(front, figure.front),
+        ]
+        return [id, { part: 1, places }]
+      }),
+    )
     glints.enter(shown)
     prepare(run)
   }
@@ -76,10 +91,19 @@ export const createFurnitureView = (
       if (run.rooms[run.at].pieces !== shown) enter(run)
       if (run.freeze === 0) for (const one of figures.values()) one.step?.(run)
       if (run.freeze === 0) glints.step(run)
+      for (const { id, state, vx, trembles } of shown ?? []) {
+        const one = still.get(id)
+        const isAtWork = state !== "" || vx !== 0 || trembles > 0
+        if (one) one.part += ((isAtWork ? 0 : 1) - one.part) * FALLS_ASLEEP
+      }
       for (const event of run.events) {
         if (event.type === "furniture")
           figures.get(event.id)?.told?.(event, run)
       }
+    },
+    hold(part) {
+      for (const one of still.values())
+        for (const place of one.places) place.tint = heldTint(part * one.part)
     },
     draw(run, alpha) {
       for (const figure of figures.values()) figure.draw(run, alpha)

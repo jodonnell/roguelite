@@ -12,6 +12,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
+import { edgeOfFighters } from "./clear"
 import { uprightOf } from "./spells/wrongWayUp"
 import type { Flashes } from "./flashes"
 import { createDuetView } from "./duet"
@@ -79,6 +80,7 @@ const createFoeView = (foe: Foe) => {
     ],
   })
   const reach = Math.max(width, height) * 0.72
+  const isLord = !!kindOf(kind).isBoss
   const view = new Container({ children: [figure.view, ward, warning] })
   let time = 0
   /** How high it has been drawn in this wind-up. */
@@ -93,6 +95,8 @@ const createFoeView = (foe: Foe) => {
       figure.step(foe, isFrozen)
     },
     draw(foe: Foe, alpha: number) {
+      // Lords have a hall of their own, where nobody loses them.
+      figure.edge(isLord ? 0 : edgeOfFighters())
       figure.draw(foe, alpha)
       // It is a ghost, and can be gone.
       figure.view.alpha = reign && kind === "overdue" ? seenOfMatron(foe) : 1

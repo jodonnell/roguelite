@@ -220,6 +220,8 @@ export const createHollowFigure = (seed: number): FoeFigure => {
       glass.visible = false
     },
     scatter: () => false,
+    /** He is there only where there is light: an edge would give him away. */
+    edge: () => {},
     destroy() {
       dark.destroy()
       lit.destroy()

@@ -18,3 +18,14 @@ export const placeOf = (
   { x, y, wasX, wasY }: Pick<Body, "x" | "y" | "wasX" | "wasY">,
   alpha: number,
 ) => ({ x: mix(wasX, x, alpha), y: mix(wasY, y, alpha) })
+
+/** A color on the way from one to another, both as "#rrggbb". */
+export const mixColors = (from: string, to: string, part: number): number => {
+  const [one, other] = [from, to].map((color) => parseInt(color.slice(1), 16))
+  return [16, 8, 0].reduce(
+    (color, by) =>
+      color |
+      (Math.round(mix((one >> by) & 255, (other >> by) & 255, part)) << by),
+    0,
+  )
+}
