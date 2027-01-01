@@ -1,4 +1,4 @@
-import { line, ring, spot, wash } from "../glass/brush"
+import { line, round, spot, wash } from "../glass/brush"
 import type { Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { creep, easeOut, overshoot, thump } from "../pose"
@@ -55,7 +55,7 @@ export const rubric: FoeGlass = {
               // What it has rubbed has stayed on it.
               wash([30, -4, 48, -12, 60, -30], 12, 0.7),
               line([32, -9, 43, -13, 50, -24], 2.4, { strength: 0.6 }),
-              spot(ring(66, -80, 3.4, 2.6).slice(0, 24), RUBBER_DEEP),
+              spot(round(66, -80, 3.4, 2.6), RUBBER_DEEP),
               wash([8, -96, 4, -50, -10, -4], 8, 0.6),
             ],
           },
@@ -127,7 +127,7 @@ export const rubric: FoeGlass = {
         windup: mouth([-14, -4, 14, -4, 11, 6, -11, 6]),
         strike: mouth([-15, -6, 15, -6, 11, 7, -11, 7]),
         rest: mouth([-10, 2, 0, -5, 10, 2, 0, 5]),
-        "rest aghast": mouth(ring(0, 3, 7, 11).slice(0, 24)),
+        "rest aghast": mouth(round(0, 3, 7, 11)),
         "rest flat": mouth([-11, 3, 0, -4, 11, 3, 0, 0]),
       },
     },

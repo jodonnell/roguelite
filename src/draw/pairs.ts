@@ -1,5 +1,9 @@
 import { Container, Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
+import { isHung, RIM_HANGING } from "@/src/sim/foes/hatboa"
+import type { PairName } from "@/src/sim/pairs"
+import { chickHeight, PASSES } from "@/src/sim/pairs/doubles"
+import { marksOf } from "@/src/sim/pairs/fitting"
 import { floorUnder } from "@/src/sim/finds/harm"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
@@ -97,11 +101,37 @@ const drawStars = (g: Graphics, at: Place, wide: number, turn: number) => {
   }
 }
 
-/** Of two that carry one another, only the one on top shows the warning. */
-export const isWarnedBy = ({ bond }: Foe) =>
-  bond?.pair === "airMail"
-    ? bond.isLead
-    : bond?.pair !== "bellwether" || !bond.isLead
+/** Of two that carry one another, or move together, only one shows the warning. */
+const ONE_WARNS: Readonly<Record<"lead" | "mate", readonly PairName[]>> = {
+  lead: ["airMail", "hungHat", "doubles"],
+  mate: ["bellwether", "fitting"],
+}
+export const isWarnedBy = ({ bond }: Foe) => {
+  if (!bond) return true
+  if (ONE_WARNS.lead.includes(bond.pair)) return bond.isLead
+  return !ONE_WARNS.mate.includes(bond.pair) || !bond.isLead
+}
+
+const TURNS_STEPS = 22
+/** A box that a skylight carries turns over, from 1 on its feet to -1, lid down. */
+export const hungOf = (foe: Foe) => {
+  if (!isHung(foe)) return 1
+  const isOver = foe.mood === "strike" || (foe.aimY > 0 && foe.moodSteps > 0)
+  return isOver ? -1 : 1 - 2 * Math.min(1, foe.moodSteps / TURNS_STEPS)
+}
+
+/** Panes along the way that a chick is going to come by, so that one sees how high. */
+const drawWay = (g: Graphics, from: Place, to: number, steps: number) => {
+  const count = Math.floor(Math.abs(to - from.x) / 58)
+  const way = Math.sign(to - from.x)
+  for (let i = 1; i < count; i += 1) {
+    const x = from.x + way * i * 58
+    const isLit = Math.floor(steps / 4) % count === i
+    g.poly([x - 9, from.y, x, from.y - 6, x + 9, from.y, x, from.y + 6])
+      .fill({ color: DANGER, alpha: isLit ? 1 : 0.6 })
+      .stroke({ color: INK, width: 3, join: "round" })
+  }
+}
 
 /** What two foes have between them while they do something together. */
 export const createPairsView = (): PairsView => {
@@ -142,6 +172,34 @@ export const createPairsView = (): PairsView => {
         for (const way of [-1, 1]) {
           const top = { x: a.x + way * 14, y: a.y - 20 }
           drawStrap(lines, top, { x: b.x + way * 26, y: b.top + 12 })
+        }
+      }
+      if (pair === "hungHat" && beat > 0) {
+        for (const way of [-1, 1]) {
+          const top = { x: a.x + way * 40, y: a.y - 24 }
+          drawStrap(lines, top, { x: b.x + way * 34, y: b.top + 14 })
+        }
+        const floor =
+          floorUnder(grid, b.x, Math.max(b.y, run.hero.y - 10)) ?? run.hero.y
+        if (beat > 1 && mate.aimY > 0) {
+          const far = (floor - (b.y - RIM_HANGING)) / mate.aimY
+          const x = b.x + mate.aimX * far
+          drawTarget(lines, { x, y: floor }, mate.width * 1.2, beat > 2)
+        }
+      }
+      if (pair === "doubles" && beat > 0) {
+        const pass = Math.max(0, beat - 2)
+        const [from, to] = pass % 2 === 0 ? [a, b] : [b, a]
+        if (pass < PASSES) {
+          const y = chickHeight(pass, lead.aimY)
+          drawWay(lines, { x: from.x, y }, to.x, time)
+        }
+      }
+      if (pair === "fitting" && beat > 0) {
+        for (const [i, x] of marksOf(lead).entries()) {
+          if (beat > i + 2) continue
+          const isNext = beat > 1 ? i === beat - 2 : i === 0
+          drawTarget(lines, { x, y: lead.y }, mate.width * 1.1, isNext)
         }
       }
       if (pair === "pincers" && beat < 2 && lead.mood === "windup") {

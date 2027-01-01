@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { GAP, needleAt } from "@/src/sim/traps/needle"
 import { farOf, type Trap } from "@/src/sim/traps/trap"
-import { along, line, ring, spot, wash } from "../glass/brush"
+import { along, line, round, spot, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -88,13 +88,13 @@ const cushion: Glass = [
         line([13, 4, 22, 9, 30, 4], 4.4),
         line([-9, 21, 0, 17, 9, 21], 3.6),
         ...along([-42, -14, -20, -24, 20, -24, 42, -14], 7, (x, y) =>
-          spot(ring(x, y, 2.4).slice(0, 24), "light"),
+          spot(round(x, y, 2.4), "light"),
         ),
       ],
     },
   },
   ...PINS.map(([x, y, , color]) => ({
-    points: ring(x, y, 8).slice(0, 24),
+    points: round(x, y, 8),
     colors: [color],
     light: 1.2,
     outer: 4,

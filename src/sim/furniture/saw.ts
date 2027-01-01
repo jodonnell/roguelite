@@ -1,6 +1,6 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL, cellAt } from "@/src/sim/grid"
-import { hurtFoe, hurtHero } from "@/src/sim/hurt"
+import { bumpFoe, hurtHero } from "@/src/sim/hurt"
 import { spillCake, spillGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
 import {
@@ -62,8 +62,8 @@ const goOn = (piece: Piece, run: Run) => {
     piece.vx = 0
   }
   for (const foe of run.rooms[run.at].foes) {
-    if (foe.stunSteps > 0 || !overlaps(bladeOf(piece), boxOf(foe))) continue
-    hurtFoe(run, foe, DAMAGE, way)
+    if (!overlaps(bladeOf(piece), boxOf(foe))) continue
+    bumpFoe(run, foe, DAMAGE, way)
   }
   if (piece.vx === 0 && piece.state === "" && piece.spin >= STROKES) {
     setState(piece, "cracks")
@@ -78,8 +78,8 @@ const fall = (piece: Piece, run: Run) => {
   piece.turn += piece.vy
   const box = sawnBox(piece)
   for (const foe of foes) {
-    if (foe.stunSteps > 0 || !overlaps(box, boxOf(foe))) continue
-    hurtFoe(run, foe, FOE_DAMAGE, foe.x < piece.homeX ? -1 : 1)
+    if (!overlaps(box, boxOf(foe))) continue
+    bumpFoe(run, foe, FOE_DAMAGE, foe.x < piece.homeX ? -1 : 1)
   }
   if (overlaps(box, boxOf(hero)))
     hurtHero(run, HERO_DAMAGE, piece.homeX, { piece: piece.kind })

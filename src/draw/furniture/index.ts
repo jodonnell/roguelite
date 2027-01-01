@@ -63,6 +63,7 @@ import { pennyJam } from "./pennyJam"
 import { purseBell } from "./purseBell"
 import { popUp } from "./popUp"
 import { letterGoose } from "./letterGoose"
+import { littleHouse } from "./littleHouse"
 import { lighthouse } from "./lighthouse"
 import { readingPile } from "./readingPile"
 import { rose } from "./rose"
@@ -243,6 +244,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   knightHand,
   letterGoose,
   lighthouse,
+  littleHouse,
   litDoor,
   moth,
   mothShelf,

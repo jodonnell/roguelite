@@ -68,7 +68,7 @@ describe("a wheel of cheese", () => {
     const run = hill(PLAIN_FOOT.replace(".....", ".c..."))
     const [foe] = run.rooms[run.at].foes
     const { health } = foe
-    foe.stunSteps = 1e6
+    foe.heldSteps = 1e6
     Object.assign(run.hero, { x: 10 * CELL, y: FOOT })
     strikeAt(run)
     playUntil(run, () => pieceOf(run).state === "lies")

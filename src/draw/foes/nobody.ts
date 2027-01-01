@@ -1,4 +1,11 @@
-import { alongLines, line, ring, spot, type Stroke, wash } from "../glass/brush"
+import {
+  alongLines,
+  line,
+  round,
+  spot,
+  type Stroke,
+  wash,
+} from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
@@ -107,7 +114,7 @@ const coat: Glass = [
 
 const button = (x: number, y: number, color: string): Glass => [
   {
-    points: ring(x, y, 9).slice(0, 24),
+    points: round(x, y, 9),
     colors: [color],
     light: 1.4,
     outer: 4,
@@ -116,8 +123,8 @@ const button = (x: number, y: number, color: string): Glass => [
       high: "#fffbe0",
       round: 4,
       strokes: [
-        spot(ring(x - 2.6, y, 1.6).slice(0, 24), "ink"),
-        spot(ring(x + 2.6, y, 1.6).slice(0, 24), "ink"),
+        spot(round(x - 2.6, y, 1.6), "ink"),
+        spot(round(x + 2.6, y, 1.6), "ink"),
       ],
     },
   },
@@ -167,7 +174,7 @@ const collar: Glass = [
 /** The dark that he is made of. */
 const hollow: Glass = [
   {
-    points: ring(0, -274, 50, 40).slice(0, 24),
+    points: round(0, -274, 50, 40),
     colors: [NIGHT, "#1d1040"],
     light: 0.4,
     outer: 4,
@@ -247,7 +254,7 @@ const tag: Glass = [
       high: "#fffbe8",
       round: 5,
       strokes: [
-        spot(ring(0, 27, 2.2).slice(0, 24), "ink"),
+        spot(round(0, 27, 2.2), "ink"),
         line([-7, 38, 7, 37], 2.2),
         line([-7, 45, 7, 44], 2.2),
       ],

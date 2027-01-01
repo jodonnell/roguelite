@@ -45,6 +45,17 @@ const WARNINGS: Partial<Record<FurnitureName, (synth: Synth) => void>> = {
     }
   },
   greatRecord: readsOut,
+  littleHouse(synth) {
+    // Four small lamps are lit, each a little further up.
+    for (const [i, note] of ["D5", "F5", "A5", "D6"].entries()) {
+      bar(synth, {
+        pitch: pitchOf(note),
+        after: i * 0.15,
+        length: 0.2,
+        loud: 0.3,
+      })
+    }
+  },
   toyRam(synth) {
     // Hooves of wood scrape the floor, and a spring is let go in its catch.
     for (const at of [0, 0.2, 0.38, 0.52]) {

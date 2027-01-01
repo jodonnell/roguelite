@@ -1,7 +1,7 @@
 import { smooth } from "@/src/sim/between"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
-import { hurtFoe } from "@/src/sim/hurt"
+import { bumpFoe } from "@/src/sim/hurt"
 import {
   type FurnitureKind,
   type Ledge,
@@ -80,8 +80,8 @@ export const weatherPair: FurnitureKind = {
         bottom: y + 0.4 * CELL,
       }
       for (const foe of run.rooms[run.at].foes) {
-        if (foe.stunSteps > 0 || !overlaps(body, boxOf(foe))) continue
-        hurtFoe(run, foe, DAMAGE, foe.x < piece.homeX ? -1 : 1)
+        if (!overlaps(body, boxOf(foe))) continue
+        bumpFoe(run, foe, DAMAGE, foe.x < piece.homeX ? -1 : 1)
       }
     }
     if (part < 1) return

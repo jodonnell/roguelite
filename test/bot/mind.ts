@@ -12,9 +12,12 @@ import type { Hero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
 import {
   AIMS_WITHIN,
+  ANSWER_PART,
   type AnglerKnack,
   isAway,
+  nextUp,
   SPLASH,
+  staysOn,
 } from "@/src/sim/heroes/knacks/angler"
 import { FLIGHTS } from "@/src/sim/heroes/knacks/boat/load"
 import {
@@ -189,16 +192,30 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
 const FLIP_WORTH = 1.2
 /** What it minds the loss of a thing that took a hit. */
 const LOST_COST = 7
+/** The same for one that stays, as it does so only once. */
+const HELD_COST = 2
+/** How often what flies back at them lands. */
+const LANDS = 0.7
+/** What one more thing on the boat is worth, and the one that stops a lord, in blows. */
+const LOAD_WORTH = 0.9
+/** A boot that hops off one who is broad comes down on them again. */
+const HOPS_BACK = 0.8
+/** What it is worth that the next one can take what is coming, and a part of its throw. */
+const MEANT_WORTH = 0.5
+const NEXT_WORTH = 0.25
+const BROAD = 120
 
 /** The angler in the thoughts of a bot. */
 export type Boat = Readonly<{
-  /** After each step: what has just been thrown at one of these, or splashed. */
-  step: (foes: readonly Foe[]) => (Ride & { after: number }) | null
+  /** After each step: what has just been thrown at some of these, or splashed. */
+  step: (foes: readonly Foe[]) => (Ride & { after: number })[]
   /** What a hit with the oar brings, beside what it takes. */
   flips: () => number
   isUnder: () => boolean
   /** Something on the boat takes a hit. Tells what that costs. */
-  shields: () => number | null
+  shields: (hit: "shot" | "blow") => number | null
+  /** What it is worth to have all that on the boat. */
+  promise: () => number
 }>
 
 export const boatIn = (run: Run, mind: Run | null): Boat | null => {
@@ -207,37 +224,60 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
   const { hero } = mind
   const state: AnglerKnack = knack
   const { damage } = ownStats(run)
+  const aheadOf = (foe: Foe) => (foe.x - hero.x) * hero.facing
+  /** What a throw of this would take from whoever is there now, in blows. */
+  const { foes: there } = run.rooms[run.at]
+  const isBroad = there.some(({ width }) => width > BROAD)
+  const isShotAt = run.shots.some(({ isFriendly }) => !isFriendly)
+  const isHit = there.some(({ mood }) => mood !== "rest")
+  const worthOfNext = () => {
+    const look = nextUp(state)
+    const { damage: part, hops = 0, holds } = FLIGHTS[look]
+    const kicks = isBroad ? 1 + hops * HOPS_BACK : 1
+    const isMeant = holds === "shot" ? isShotAt : holds === "blow" && isHit
+    return part * kicks + (isMeant ? MEANT_WORTH : 0)
+  }
+  const flight = (look: keyof typeof FLIGHTS, foes: readonly Foe[]) => {
+    const { vx, damage: part, pierces, breaks, hops = 0 } = FLIGHTS[look]
+    const isThere = (one: Foe) =>
+      !isAway(state, one) && aheadOf(one) > 0 && aheadOf(one) < AIMS_WITHIN
+    const row = foes.filter(isThere).toSorted((a, b) => aheadOf(a) - aheadOf(b))
+    return row.slice(0, pierces ? 3 : 1).map((foe) => ({
+      box: boxOf(foe),
+      damage: damage * part * (foe.width > BROAD ? 1 + hops * HOPS_BACK : 1),
+      struck: [],
+      after: Math.ceil(aheadOf(foe) / vx),
+      isMighty: breaks,
+    }))
+  }
   return {
     step(foes) {
-      const { x, y, facing } = hero
+      const { x, y } = hero
       if (state.sinceSurfaced === 0) {
         const { aside, high } = SPLASH
         const box = { left: x - aside, right: x + aside, top: y - high }
         const splash = { ...box, bottom: y }
-        return { box: splash, damage, struck: [], after: 0 }
+        return [{ box: splash, damage, struck: [], after: 0 }]
       }
       const [toss] = state.tosses
-      if (state.sinceThrow !== 0 || !toss) return null
-      const aheadOf = (foe: Foe) => (foe.x - x) * facing
-      const [foe] = foes
-        .filter(
-          (one) =>
-            !isAway(state, one) &&
-            aheadOf(one) > 0 &&
-            aheadOf(one) < AIMS_WITHIN,
-        )
-        .toSorted((a, b) => aheadOf(a) - aheadOf(b))
-      if (!foe) return null
-      const { vx, damage: part } = FLIGHTS[toss.look]
-      const after = Math.ceil(aheadOf(foe) / vx)
-      return { box: boxOf(foe), damage: damage * part, struck: [], after }
+      return state.sinceThrow === 0 && toss ? flight(toss.look, foes) : []
     },
     flips: () => (state.boat.length === 0 ? damage * FLIP_WORTH : 0),
     isUnder: () => state.phase === "dive",
-    shields() {
-      if (!state.boat.pop()) return null
-      return LOST_COST
+    shields(hit) {
+      const top = state.boat.at(-1)
+      if (!top) return null
+      if (staysOn(top, hit)) {
+        top.isSpent = true
+        return HELD_COST
+      }
+      state.boat.pop()
+      // It flies at who did that, and does a part of what it does when it is thrown.
+      const answer = top.look === "foe" ? 0 : damage * ANSWER_PART
+      return LOST_COST - answer * FLIGHTS[top.look].damage * LANDS
     },
+    promise: () =>
+      damage * (state.boat.length * LOAD_WORTH + worthOfNext() * NEXT_WORTH),
   }
 }
 

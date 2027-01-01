@@ -9,6 +9,7 @@ import { branchOf, heroOf } from "@/src/sim/upgrades/tree"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import { say } from "../text"
 import { eyeGlass, litEyes, QUILL, vanes } from "./glass"
+import { starOf } from "@/src/draw/glass/shapes"
 
 type Place = Readonly<{ x: number; y: number; angle: number }>
 
@@ -41,11 +42,7 @@ const SPARK = [0, -22, 3, -3, 22, 0, 3, 3, 0, 22, -3, 3, -22, 0, -3, -3]
 const NEAR = "#d79a2e"
 
 /** A star for what is complete. */
-const STAR = Array.from({ length: 10 }, (_, i) => {
-  const far = i % 2 ? 7 : 16
-  const turn = (i / 10) * Math.PI * 2 - Math.PI / 2
-  return [Math.cos(turn) * far, Math.sin(turn) * far]
-}).flat()
+const STAR = starOf(0, 0, 16, 7, 5)
 
 /** One feather: its vane, its eye with the picture, its levels and its price. */
 export const createFeather = (

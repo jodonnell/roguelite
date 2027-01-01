@@ -1,4 +1,4 @@
-import { along, between, line, ring, spot, wash } from "../glass/brush"
+import { along, between, line, round, spot, wash } from "../glass/brush"
 import type { Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { creep, easeOut, overshoot } from "../pose"
@@ -56,7 +56,7 @@ const shell = (cracks: number): Glass => [
           [22, -50, 1.8],
           [-6, -61, 2.2],
         ].map(([x, y, r]) =>
-          spot(ring(x, y, r).slice(0, 24), "#b0703a", { strength: 0.55 }),
+          spot(round(x, y, r), "#b0703a", { strength: 0.55 }),
         ),
         ...CRACKS[cracks].flatMap((points) => [
           line(points, 5.5, { width: [4, 6, 4] }),
@@ -219,7 +219,7 @@ export const yolkel: FoeGlass = {
                 strength: 0.9,
               }),
               ...along([-30, -18, -14, -11, 14, -11, 30, -18], 5, (x, y) =>
-                spot(ring(x, y, 3.2, 3.8).slice(0, 24), "#eef4ff", {
+                spot(round(x, y, 3.2, 3.8), "#eef4ff", {
                   strength: 0.85,
                 }),
               ),
@@ -253,7 +253,7 @@ export const yolkel: FoeGlass = {
           painted: { deep: "#4a4a9a", high: "#ffffff" },
         },
         {
-          points: ring(0, -38, 10, 15).slice(0, 24),
+          points: round(0, -38, 10, 15),
           colors: [SILVER],
           light: 1.2,
           outer: 4.5,

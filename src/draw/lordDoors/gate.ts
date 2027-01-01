@@ -1,6 +1,6 @@
 import type { Glass, Shape } from "../glass/paintPart"
 import { bricks } from "../glass/cuts"
-import { type Points, arch } from "../glass/shapes"
+import { arch, flipped, type Points } from "../glass/shapes"
 
 /*
  * What the great doors of all lords share. Each is painted 540 high, as it is where
@@ -85,17 +85,15 @@ export const onBothSides = (...shapes: readonly Shape[]): Shape[] =>
     const { cut, painted, points } = shape
     const strokes = painted?.strokes?.map((stroke) => ({
       ...stroke,
-      points: turned(stroke.points),
+      points: flipped(stroke.points),
     }))
     return [
       shape,
       {
         ...shape,
-        points: turned(points),
+        points: flipped(points),
         ...(cut && { cut: (x: number, y: number) => cut(-x, y) }),
         ...(painted && { painted: { ...painted, strokes } }),
       },
     ]
   })
-const turned = (points: readonly number[]) =>
-  points.map((value, i) => (i % 2 ? value : -value))

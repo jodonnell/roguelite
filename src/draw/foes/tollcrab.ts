@@ -4,9 +4,9 @@ import {
   between,
   line,
   ring,
+  round,
   spot,
   type Stroke,
-  turnedOver,
   wash,
 } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
@@ -19,6 +19,7 @@ import { CELL } from "@/src/sim/grid"
 import type { FoeGlass } from "./figure"
 import { disc, NIGHT, NO_LEAD } from "./pieces"
 import { FETCHING, guestWindow, THROWING, THROWN } from "./tollcrabGuest"
+import { mirrored } from "../tallboyar/mirrored"
 
 const BRONZE = "#d8902e"
 const BRONZE_LIGHT = "#ffbf30"
@@ -32,17 +33,6 @@ const PLUM = "#8c2c6a"
 const PINK = "#e0709c"
 const CREAM = "#fff0c4"
 const LEAD = { outer: 6.5 }
-
-/** The same from the other side. */
-const mirrored = (glass: Glass): Glass =>
-  glass.map(({ points, cut, painted, ...rest }) => ({
-    ...rest,
-    points: points.map((value, i) => (i % 2 ? value : -value)),
-    ...(cut && { cut: (x: number, y: number) => cut(-x, y) }),
-    ...(painted && {
-      painted: { ...painted, strokes: turnedOver(painted.strokes) },
-    }),
-  }))
 
 /** Lines around the bell, as they are seen from a little above. */
 const hoop = (y: number, half: number): number[] => [
@@ -87,7 +77,7 @@ const engraved = (x: number, y: number): Stroke[] => [
       paint: "#6a2a1c",
     },
   ),
-  spot(ring(x, y + 12, 2).slice(0, 24), "#6a2a1c"),
+  spot(round(x, y + 12, 2), "#6a2a1c"),
   line([x + 14, y + 8, x + 20, y - 2, x + 15, y - 8], 2.2, {
     paint: "#6a2a1c",
     strength: 0.7,
@@ -186,10 +176,10 @@ const bell: Glass = [
       round: 12,
       strokes: [
         ...along([-160, -3, 0, 5, 160, -3], 17, (x, y) =>
-          spot(ring(x, y, 4.2, 5).slice(0, 24), "#7a3a24", { strength: 0.75 }),
+          spot(round(x, y, 4.2, 5), "#7a3a24", { strength: 0.75 }),
         ),
         ...along([-160, -3, 0, 5, 160, -3], 17, (x, y) =>
-          spot(ring(x + 1, y - 1, 2.6, 3).slice(0, 24), "#ffe9a0", {
+          spot(round(x + 1, y - 1, 2.6, 3), "#ffe9a0", {
             strength: 0.9,
           }),
         ),
@@ -203,9 +193,9 @@ const pits = (
   ...at: readonly (readonly [number, number, number])[]
 ): Stroke[] =>
   at.flatMap(([x, y, r]) => [
-    spot(ring(x, y, r).slice(0, 24), "#ffd8a0", { strength: 0.85 }),
+    spot(round(x, y, r), "#ffd8a0", { strength: 0.85 }),
     line(ring(x, y, r), 1.6, { width: [1.6], strength: 0.7 }),
-    spot(ring(x, y, r * 0.35).slice(0, 24), "ink"),
+    spot(round(x, y, r * 0.35), "ink"),
   ])
 
 const crack = (
@@ -374,7 +364,7 @@ const eye = (which: 0 | 1) => {
   const look = (stare: Look, pupil?: string): Glass => [
     {
       // An old lid of shell, with the lamp of its eye in it.
-      points: ring(0, 0, 23, 23).slice(0, 24),
+      points: round(0, 0, 23, 23),
       colors: ["#2c1040"],
       light: 0.6,
       outer: 5,
@@ -639,7 +629,7 @@ export const tollcrab: FoeGlass = {
               ),
               ...[-86, -40, 12, 66].flatMap((x) => [
                 line([x, -80, x - 4, -62, x + 3, -46], 2.4, { strength: 0.45 }),
-                spot(ring(x + 8, -34, 5, 4).slice(0, 24), "#ffe6d6", {
+                spot(round(x + 8, -34, 5, 4), "#ffe6d6", {
                   strength: 0.6,
                 }),
               ]),

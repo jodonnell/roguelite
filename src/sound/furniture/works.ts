@@ -57,6 +57,12 @@ const zip = (synth: Synth, from: number, to: number) => {
 
 /** What turns, slides, opens and winds. Most of it hasn't been oiled for long. */
 export const works: Sounds = {
+  "littleHouse shakes"(synth) {
+    // Every beam of the large one, and every cup of the small one.
+    thump(synth, 62, 0.7, 0.4)
+    creak(later(synth, 0.06), { from: 150, to: 120, loud: 0.3 })
+    jingle(later(synth, 0.1), 4, 0.2)
+  },
   "drawer slides": drawer.slides,
   "drawer shuts": drawer.shuts,
   "drawer sticks": drawer.sticks,

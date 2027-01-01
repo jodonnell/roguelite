@@ -6,6 +6,7 @@ import { createPart } from "../../glass/part"
 import type { Loose } from "../comeApart"
 import { breaks } from "./index"
 import { crack } from "./shards"
+import { chance } from "../../between"
 
 type Whole = Readonly<{ name: string; view: Container; glass?: Glass }>
 
@@ -29,8 +30,6 @@ const HARD = 0.4
 const CROWD = 14
 /** As large as this, it is neither a large nor a small foe. */
 const MIDDLING = 80
-
-const chance = (from: number, to: number) => from + Math.random() * (to - from)
 
 export const scrapPictures: readonly Glass[] = [
   ...new Set(

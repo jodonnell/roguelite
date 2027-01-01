@@ -34,6 +34,7 @@ import { pennyJam } from "./pennyJam"
 import { leadBed } from "./leadBed"
 import { leftBehind } from "./leftBehind"
 import { letterGoose } from "./letterGoose"
+import { littleHouse } from "./littleHouse"
 import { lighthouse } from "./lighthouse"
 import type { FurnitureKind } from "./piece"
 import { popUp } from "./popUp"
@@ -219,6 +220,7 @@ const everything = () =>
     knightHand,
     letterGoose,
     lighthouse,
+    littleHouse,
     moth,
     mouseTrap,
     nightLamp,

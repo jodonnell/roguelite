@@ -1,6 +1,6 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { clerkOf } from "@/src/sim/foes/stenotaphMind"
-import { line, ring } from "../glass/brush"
+import { line, round } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { creep } from "../pose"
 import type { FoeGlass } from "./figure"
@@ -16,7 +16,7 @@ const LEVEL = -Math.PI
 
 const blot = (size: number): Glass => [
   {
-    points: ring(0, 0, size, size).slice(0, 24),
+    points: round(0, 0, size, size),
     colors: [INKY],
     light: 1.35,
     outer: 4,

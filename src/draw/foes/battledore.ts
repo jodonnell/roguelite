@@ -3,16 +3,17 @@ import {
   between,
   line,
   ring,
+  round,
   spot,
   type Stroke,
   wash,
 } from "../glass/brush"
-import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { creep, easeOut } from "../pose"
 import { chick } from "./chick"
 import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
 
 const WOOD = "#d8742a"
 const WOOD_LIGHT = "#ffd070"
@@ -26,13 +27,16 @@ const TEAL_DEEP = "#1c2c7c"
 const NIGHT = "#1a0a2c"
 
 /** Two holes in its strings. Whoever looks out of them would like to be let out. */
-const eyesIn = (look: Look, pupil?: string): Glass => {
-  const eye = { color: "#ffb42a", high: "#fff8b8", dark: NIGHT, pupil }
-  return [
-    ...lampEye({ ...eye, x: -16, y: -8, size: 12, inward: 1 }, look),
-    ...lampEye({ ...eye, x: 18, y: -8, size: 12, inward: -1 }, look),
-  ]
-}
+const EYES = {
+  at: [
+    [-16, -8],
+    [18, -8],
+  ],
+  size: 12,
+  color: "#ffb42a",
+  high: "#fff8b8",
+  dark: NIGHT,
+} as const
 
 const feathers = (from: number, to: number, long: number): Glass =>
   [0, 1, 2].map((i) => {
@@ -75,7 +79,7 @@ const strings: Stroke[] = [
 
 const mouth = (a: number, b: number): Glass => [
   {
-    points: ring(2, 23, a, b).slice(0, 24),
+    points: round(2, 23, a, b),
     colors: [NIGHT],
     light: 0.5,
     outer: 2.4,
@@ -195,7 +199,7 @@ export const battledore: FoeGlass = {
               line(ring(0, 0, 48, 54, 5, 7.4), 2, { strength: 0.45 }),
               // Where each string comes out.
               ...along(ring(0, 0, 47, 53), 18, (x, y) =>
-                spot(ring(x, y, 2).slice(0, 24), "ink", { strength: 0.8 }),
+                spot(round(x, y, 2), "ink", { strength: 0.8 }),
               ),
             ],
           },
@@ -225,13 +229,13 @@ export const battledore: FoeGlass = {
       on: "head",
       blinks: true,
       looks: {
-        idle: [...eyesIn("calm"), ...mouth(6, 4)],
-        windup: [...eyesIn("angry", "#e81c10"), ...wince],
-        strike: [...eyesIn("shut"), ...wince],
-        rest: [...eyesIn("tired"), ...mouth(7, 5)],
-        "windup return": [...eyesIn("wide", "#e81c10"), ...wince],
-        "strike return": [...eyesIn("shut"), ...wince],
-        "rest missed": [...eyesIn("dazed"), ...mouth(11, 9)],
+        idle: [...lamps(EYES, "calm"), ...mouth(6, 4)],
+        windup: [...lamps(EYES, "angry", true), ...wince],
+        strike: [...lamps(EYES, "shut"), ...wince],
+        rest: [...lamps(EYES, "tired"), ...mouth(7, 5)],
+        "windup return": [...lamps(EYES, "wide", true), ...wince],
+        "strike return": [...lamps(EYES, "shut"), ...wince],
+        "rest missed": [...lamps(EYES, "dazed"), ...mouth(11, 9)],
       },
     },
     // It is held by the scruff, and is not looking forward to this.

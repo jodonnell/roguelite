@@ -6,8 +6,8 @@ import { seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import { createBot, LEVELS } from "../../test/bot/bot"
 import { outfitFor } from "../../test/bot/measure"
-import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 /** What a family has spent when it gets there. */
 const SPENT = 7000
@@ -41,7 +41,7 @@ const chase = (
   const { foes } = run.rooms[boss]
   const isPast = () => foes[0].cracks >= skips && foes[0].health <= left
   for (let i = 0; skips > 0 && !isPast() && i < 9000; i += 1) step()
-  const game = gameWith({ name: "run", run, isPaused: false, bought: [] })
+  const game = gameOf(run)
   return { game, steps, step }
 }
 

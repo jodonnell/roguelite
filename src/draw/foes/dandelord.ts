@@ -2,6 +2,7 @@ import {
   between,
   line,
   ring,
+  round,
   spot,
   type Stroke,
   turnedOver,
@@ -129,7 +130,7 @@ const coat: Glass = [
       deep: SILK_DEEP,
       high: SILK_LIGHT,
       round: 8,
-      strokes: [4, 14, 24].map((y) => spot(ring(0, y, 2.4).slice(0, 24), GOLD)),
+      strokes: [4, 14, 24].map((y) => spot(round(0, y, 2.4), GOLD)),
     },
   },
   ...([-1, 1] as const).map((way): Shape => ({
@@ -165,7 +166,7 @@ const bow: Glass = [
     painted: { deep: "#4a1a8a", high: "#f0b8ff", round: 6 },
   },
   {
-    points: ring(0, 0, 4.6).slice(0, 24),
+    points: round(0, 0, 4.6),
     colors: [GOLD],
     light: 1.4,
     outer: 2.6,
@@ -216,7 +217,7 @@ const moustache: Shape = {
 const moan: Glass = [
   moustache,
   {
-    points: ring(3, 23, 6, 5).slice(0, 24),
+    points: round(3, 23, 6, 5),
     colors: [NIGHT],
     light: 0.5,
     outer: 2,
@@ -226,7 +227,7 @@ const moan: Glass = [
 /** The rim of its monocle, and the light on its glass. */
 const monocle: Glass = [
   {
-    points: ring(14, -4, 15, 15.5).slice(0, 24),
+    points: round(14, -4, 15, 15.5),
     colors: ["#dcffb0"],
     light: 1.6,
     outer: 2.6,
@@ -313,7 +314,7 @@ export const dandelord: FoeGlass = {
             relief: 0.8,
             // Where its hair was, there are only the holes for it.
             strokes: [-10, 0, 10].map((x) =>
-              spot(ring(x, -18 + Math.abs(x) * 0.12, 1.8).slice(0, 24), "ink", {
+              spot(round(x, -18 + Math.abs(x) * 0.12, 1.8), "ink", {
                 strength: 0.7,
               }),
             ),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
+import { hitBack } from "@/src/sim/chick"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
 import { NO_HELP } from "@/src/sim/help"
@@ -52,6 +53,18 @@ const TEAMS: Readonly<Record<PairName, readonly [Placed, Placed]>> = {
   torch: [
     ["biter", 6, 5],
     ["candleback", 7, 0],
+  ],
+  doubles: [
+    ["battledore", -6, 2],
+    ["battledore", 6, 2],
+  ],
+  fitting: [
+    ["tapewyrm", 8, 0],
+    ["lonesole", 5, 4],
+  ],
+  hungHat: [
+    ["skylurk", 7, 5],
+    ["hatboa", 5, 0],
   ],
 }
 const names = Object.keys(pairs) as PairName[]
@@ -312,6 +325,117 @@ describe("Bellwether", () => {
     expect(lead.health).toBe(health)
     hurtFoe(run, lead, 5, lead.facing)
     expect(lead.health).toBe(health - 5)
+  })
+})
+
+describe("The Hung Hat", () => {
+  const untilHung = () => {
+    const met = meet("hungHat")
+    met.hero.safeSteps = 1e6
+    playUntil(met.run, () => met.mate.y < met.hero.y - 3 * CELL)
+    return met
+  }
+
+  it("springs down at who never jumps, which the boa alone doesn't", () => {
+    const { run, hero, mate } = meet("hungHat")
+    // It is on the floor all the time, as nobody holds a key.
+    playUntil(run, () => hero.health < run.stats.health)
+    expect(mate.mood).toBe("strike")
+  })
+
+  it("misses who steps aside once it hangs still", () => {
+    const { run, hero, lead } = meet("hungHat")
+    playUntil(run, () => lead.bond?.beat === 2)
+    playUntil(run, () => !lead.bond, { right: true })
+    expect(hero.health).toBe(run.stats.health)
+  })
+
+  it("lies on the floor when it is over, and takes blows there", () => {
+    const { run, hero, lead, mate } = untilHung()
+    playUntil(run, () => !lead.bond)
+    playUntil(run, () => mate.isGrounded)
+    expect(mate.y).toBe(hero.y)
+    expect(mate.mood).toBe("rest")
+    const { health } = mate
+    hurtFoe(run, mate, 5, 1)
+    expect(mate.health).toBeLessThan(health)
+  })
+
+  it("drops its hat when the light is hit", () => {
+    const { run, hero, lead, mate } = untilHung()
+    hurtFoe(run, lead, 1, 1)
+    playUntil(run, () => mate.isGrounded)
+    expect(mate.y).toBe(hero.y)
+    expect(mate.mood).toBe("rest")
+  })
+})
+
+describe("Doubles", () => {
+  const chicks = (run: Run) => run.shots.filter(({ look }) => look === "chick")
+
+  it("has one chick, which goes to and fro over the hero", () => {
+    const { run, hero, lead } = meet("doubles")
+    hero.safeSteps = 1e6
+    const ways: number[] = []
+    playUntil(run, () => {
+      expect(chicks(run).length).toBeLessThanOrEqual(1)
+      const way = Math.sign(chicks(run)[0]?.vx ?? 0)
+      if (way && lead.bond && way !== ways.at(-1)) ways.push(way)
+      return !lead.bond
+    })
+    expect(ways.length).toBeGreaterThan(2)
+  })
+
+  it("comes by low and high in turn, so that one jumps and stands", () => {
+    const { run, hero, lead } = meet("doubles")
+    hero.safeSteps = 1e6
+    const passes: string[] = []
+    playUntil(run, () => {
+      const [chick] = chicks(run)
+      if (chick && lead.bond && Math.abs(chick.x - hero.x) < CELL / 2) {
+        const isLow = chick.y > hero.y - hero.height
+        const pass = isLow ? "low" : "high"
+        if (passes.at(-1) !== pass) passes.push(pass)
+      }
+      return !lead.bond
+    })
+    expect(passes.slice(0, 3)).toEqual(["low", "high", "low"])
+  })
+
+  it("is lost by whoever gets the chick back from the hero", () => {
+    const { run, hero, lead, mate } = meet("doubles")
+    hero.safeSteps = 1e6
+    playUntil(run, () => chicks(run).length > 0)
+    const [health, other] = [lead.health, mate.health]
+    hitBack(run, chicks(run)[0])
+    playUntil(run, () => !lead.bond)
+    expect(lead.health + mate.health).toBeLessThan(health + other)
+  })
+})
+
+describe("The Fitting", () => {
+  it("treads here and there along the tape, and not between", () => {
+    const { run, hero, lead } = meet("fitting")
+    hero.safeSteps = 1e6
+    const trodden: number[] = []
+    playUntil(run, () => {
+      for (const event of run.events) {
+        if (event.type === "antic" && event.what === "treads")
+          trodden.push(event.x)
+      }
+      return !lead.bond
+    })
+    expect(trodden.length).toBeGreaterThan(2)
+    const apart = trodden.slice(1).map((x, i) => Math.abs(x - trodden[i]))
+    for (const far of apart) expect(far).toBeGreaterThan(3 * CELL)
+  })
+
+  it("comes to nothing when the tape is cut, and the boot falls", () => {
+    const { run, hero, lead, mate } = untilStrike("fitting")
+    playUntil(run, () => mate.y < hero.y - CELL)
+    hurtFoe(run, lead, 1, 1)
+    playUntil(run, () => mate.mood === "rest")
+    expect(mate.y).toBe(hero.y)
   })
 })
 

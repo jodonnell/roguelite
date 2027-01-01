@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { ARM_HALF, GLOVE_HIGH, tipsOf } from "@/src/sim/traps/usher"
 import { farOf, middleOf } from "@/src/sim/traps/trap"
-import { along, line, ring, spot, type Stroke } from "../glass/brush"
+import { along, line, round, spot, type Stroke } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box as rect } from "../glass/shapes"
@@ -119,7 +119,7 @@ const sleeve = (high: number): Glass => {
         strokes: [
           line([-9, -high, -11, -high / 2, -9, -20], 4, { strength: 0.6 }),
           ...along([13, -30, 13, -high], buttons, (x, y) =>
-            spot(ring(x, y, 5).slice(0, 24), "#ffd060"),
+            spot(round(x, y, 5), "#ffd060"),
           ),
         ],
       },
@@ -134,7 +134,7 @@ const sleeve = (high: number): Glass => {
         deep: LINEN_DEEP,
         high: "#fffbe8",
         round: 12,
-        strokes: [spot(ring(12, -17, 6.5).slice(0, 24), GOLD)],
+        strokes: [spot(round(12, -17, 6.5), GOLD)],
       },
     },
   ]
@@ -159,7 +159,7 @@ const tassel: Glass = [
     },
   },
   {
-    points: ring(0, -26, 17, 15).slice(0, 24),
+    points: round(0, -26, 17, 15),
     colors: [GOLD],
     light: 1.15,
     outer: 5,

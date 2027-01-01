@@ -1,4 +1,4 @@
-import { along, between, line, ring, spot, wash } from "../glass/brush"
+import { along, between, line, ring, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { easeOut, overshoot } from "../pose"
@@ -50,7 +50,7 @@ const EYES = {
 
 const mouth = (points: readonly number[], width = 3.4): Glass => [
   {
-    points: ring(7, 24, 1, 1).slice(0, 24),
+    points: round(7, 24, 1, 1),
     colors: ["#1a1030"],
     light: 0.3,
     outer: 0,
@@ -136,7 +136,7 @@ export const lumbago: FoeGlass = {
           },
         },
         {
-          points: ring(0, 2, 24, 9).slice(0, 24),
+          points: round(0, 2, 24, 9),
           colors: [BRASS],
           light: 1.1,
           outer: 5,
@@ -266,7 +266,7 @@ export const lumbago: FoeGlass = {
           },
         },
         {
-          points: ring(-1, -46, 9, 6).slice(0, 24),
+          points: round(-1, -46, 9, 6),
           colors: [BRASS],
           light: 1.2,
           outer: 4,

@@ -1,4 +1,4 @@
-import { clamp01 } from "@/src/draw/between"
+import { chance, clamp01 } from "@/src/draw/between"
 import type { Particle, PointData } from "pixi.js"
 import type { Box } from "@/src/sim/body"
 import { mix } from "../between"
@@ -138,8 +138,6 @@ const SCRATCH_SIZE = 0.68
 const RAYS = 9
 /** How far they reach to each side, so that they cover nothing either. */
 const RAYS_REACH = 84
-
-const chance = (from: number, to: number) => from + Math.random() * (to - from)
 
 /** Large at once, then a little too small, and then as it stays. */
 const snapAt = (age: number, snap: number) => {

@@ -11,18 +11,14 @@ import { fan } from "../glass/cuts"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import { ellipse } from "../glass/shapes"
+import { ellipse, starOf } from "../glass/shapes"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 import { MILK } from "../secrets/paint"
 
 /** Five short arms, a little plump. It has its eyes shut tight. */
 export const star: Glass = [
   {
-    points: Array.from({ length: 10 }, (_, i) => {
-      const turn = -Math.PI / 2 + (i / 10) * Math.PI * 2
-      const far = i % 2 ? 18 : 34
-      return [Math.cos(turn) * far, Math.sin(turn) * far]
-    }).flat(),
+    points: starOf(0, 0, 34, 18, 5),
     colors: OPAL,
     light: 1.35,
     outer: 5,

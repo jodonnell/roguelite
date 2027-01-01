@@ -4,7 +4,7 @@ import { CELL } from "@/src/sim/grid"
 import type { Input } from "@/src/sim/input"
 import { fan, strips } from "../glass/cuts"
 import { createPart } from "../glass/part"
-import { box, ellipse, lancet } from "../glass/shapes"
+import { box, ellipse, lancet, starOf } from "../glass/shapes"
 import { cutGlass } from "../furniture/cutGlass"
 import { capOf } from "../pages/caps"
 import type { Lesson } from "./lesson"
@@ -64,11 +64,7 @@ const frameOf = (wide: number) =>
   })
 /** What comes into its top when it is done. */
 const star = cutGlass((cut) => {
-  const points = Array.from({ length: 10 }, (_, i) => {
-    const far = i % 2 ? 12 : 28
-    const turn = (i / 10) * Math.PI * 2 - Math.PI / 2
-    return [Math.cos(turn) * far, Math.sin(turn) * far]
-  }).flat()
+  const points = starOf(0, 0, 28, 12, 5)
   cut(points, { colors: ["#fff6d4", "#ffe08a"], light: 1.2, cut: fan(0, 0, 5) })
   cut(ellipse(0, 0, 7, 7, 10), { colors: ["#ffffff"], light: 1.3, lead: 2 })
 })

@@ -79,3 +79,11 @@ export const cutPanel = (on: On, group: string, points: Points) => {
   cutFrame(on, group, grown, 84)
   on(group)(points, PANEL_GLASS)
 }
+
+/** A star in the night behind a window: four long points, the first straight up. */
+export const starAt = (x: number, y: number, size: number) =>
+  Array.from({ length: 8 }, (_, i) => {
+    const far = i % 2 ? size * 0.42 : size * 1.4
+    const turn = (i / 8) * Math.PI * 2
+    return [x + Math.sin(turn) * far, y - Math.cos(turn) * far]
+  }).flat()

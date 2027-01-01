@@ -119,7 +119,7 @@ export const rooms = {
     showHigh(event, tools, run)
     // Dust, wherever something moves. What else there is to see is its own.
     dust(event, { count: 8, speed: 5 })
-    if (["crash", "breaks", "booms"].includes(event.what)) {
+    if (["crash", "breaks", "booms", "shakes"].includes(event.what)) {
       ring(event, 190, GOLD)
       dust(event, { count: 14, speed: 12 })
       shakeBy(18)

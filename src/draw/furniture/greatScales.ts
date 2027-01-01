@@ -14,7 +14,7 @@ import { PLUNGE_FALL } from "@/src/sim/furniture/greatScales"
 import { SCREEN_WIDTH } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { mix } from "../between"
-import { along, line, ring, spot, wash } from "../glass/brush"
+import { along, line, ring, round, spot, wash } from "../glass/brush"
 import { strips } from "../glass/cuts"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -162,13 +162,13 @@ const beam: Glass = [
     },
   },
   ...SIDES.map((side) => ({
-    points: ring(side * PAN_ASIDE, 5, 15).slice(0, 24),
+    points: round(side * PAN_ASIDE, 5, 15),
     colors: [IRON],
     outer: 5,
     painted: {
       deep: "#1e1458",
       high: "#b8d0ff",
-      strokes: [spot(ring(side * PAN_ASIDE, 5, 4).slice(0, 24), "ink")],
+      strokes: [spot(round(side * PAN_ASIDE, 5, 4), "ink")],
     },
   })),
 ]
@@ -216,7 +216,7 @@ const dial: Glass = [
 /** The hub that the beam turns on: the moon again, full. */
 const hub: Glass = [
   {
-    points: ring(0, 0, 34).slice(0, 24),
+    points: round(0, 0, 34),
     colors: [MOON],
     light: 1.25,
     outer: 6,
