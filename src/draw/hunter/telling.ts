@@ -1,4 +1,6 @@
 import { foes } from "@/src/sim/foes"
+import type { GivesUp } from "@/src/sim/foes/foe"
+import { isAfterLucky } from "@/src/sim/lucky/lucky"
 import type { Hoard } from "@/src/sim/hunter/hoard"
 import type { Run } from "@/src/sim/state"
 
@@ -56,6 +58,23 @@ export const countLine = ({ taken, returned }: Hoard): string => {
         ? [...names].join(" and ")
         : `${firstOf(last.name)} and ${names.size - 1} others`
   return `${took}.\n${who} took ${sum(back)} back`
+}
+
+/** Why it goes, in its own words: as it gives up, and to whoever finds it so. */
+const GOES: Readonly<Record<GivesUp, readonly [now: string, later: string]>> = {
+  hurt: ["Ow! Enough!", "Still sore!"],
+  lost: ["Out of breath!", "Still out of breath!"],
+  lord: ["Not in there!", "Still out of breath!"],
+  lucky: ["One chase at a time!", "One chase at a time!"],
+}
+
+export const goesLine = ({
+  hunter,
+  lucky,
+}: Pick<Run, "hunter" | "lucky">): string => {
+  const why = isAfterLucky({ lucky }) ? "lucky" : (hunter?.gaveUp ?? "lost")
+  // It has only just come to that.
+  return GOES[why][(hunter?.steps ?? 0) > 1 ? 1 : 0]
 }
 
 /** Of one whose things it wears. Most of them never come up in the same family. */

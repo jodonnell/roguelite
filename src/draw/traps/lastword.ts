@@ -12,6 +12,7 @@ import {
   WORD,
 } from "@/src/sim/traps/lastword"
 import { farOf } from "@/src/sim/traps/trap"
+import { mix } from "../between"
 import { line, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -202,6 +203,18 @@ const panesUnder = (i: number, left: number, top: number, floor: number) => {
   })
 }
 
+/**
+ * As it hangs there it holds nobody, and isn't to be taken for a floor or a wall: so the
+ * beam and the letters step back, and have the rim of what hurts. Both grow with the
+ * warning, until it comes down in its full color.
+ */
+const HANGS = { light: [0.4, 0.42, 0.56], rim: 0.34 }
+const tintAt = (part: number) =>
+  HANGS.light.reduce(
+    (tint, dark) => tint * 256 + Math.round(255 * mix(dark, 1, part)),
+    0,
+  )
+
 /** How dark the ink of a line is on the paper, and how fast it dries. */
 const WET = 0.62
 const DRY = 0.26
@@ -328,7 +341,9 @@ export const lastword: TrapLook = {
         const feet = feetOf(now, at)
         word.position.set(left + shiver, feet - (warned > 0 ? lift : 0))
         const isHot = now.mood === "strike"
-        halo.alpha = isHot ? 1 : warned
+        halo.alpha = isHot ? 1 : Math.max(HANGS.rim, warned)
+        const tint = tintAt(isHot ? 1 : warned)
+        for (const part of [...letters, top, ...screws]) part.tint = tint
         lamps.forEach(({ gold }, i) => {
           const isLit = i < now.order.length
           gold.alpha += ((isLit ? 1 : 0) - gold.alpha) * 0.2

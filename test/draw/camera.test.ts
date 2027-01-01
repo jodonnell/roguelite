@@ -246,6 +246,42 @@ test("it follows a quick fall softly, and doesn't come up again", () => {
   expect(Math.max(...seen) - seen[seen.length - 1]).toBeLessThan(CELL / 2)
 })
 
+test("it doesn't stop dead at the end of a room after a long fall", () => {
+  for (const picture of [
+    ["O", "O"],
+    ["O ", "OO"],
+    ["OO", "O "],
+  ]) {
+    for (const column of [0.05, 0.3, 0.9]) {
+      for (const from of [0.3, 0.5, 0.8]) {
+        const run = runIn(picture)
+        const camera = createCamera()
+        const { hero } = run
+        const { grid } = run.rooms[run.at]
+        const open = grid[0].map(() => "empty" as const)
+        const floor = 34 * CELL
+        run.rooms[run.at].grid = Array.from({ length: 36 }, (_, row) =>
+          row * CELL < floor ? [...open] : open.map(() => "solid" as const),
+        )
+        const y = from * SCREEN_HEIGHT
+        Object.assign(hero, { x: column * SCREEN_WIDTH, y, facing: -1 })
+        for (let i = 0; i < 200; i += 1) camera.step(run)
+        const seen = [camera.at(1).y]
+        for (let i = 0; i < 160; i += 1) {
+          hero.vy = hero.y < floor ? Math.min(23, hero.vy + 1.35) : 0
+          hero.y = Math.min(floor, hero.y + hero.vy)
+          hero.isGrounded = hero.y === floor
+          camera.step(run)
+          seen.push(camera.at(1).y)
+        }
+        const speeds = seen.slice(1).map((y, i) => y - seen[i])
+        const jolts = speeds.slice(1).map((v, i) => Math.abs(v - speeds[i]))
+        expect(Math.max(...jolts)).toBeLessThan(15)
+      }
+    }
+  }
+})
+
 test("it stands still in a fight, and shows all who are in it", () => {
   const run = runIn(["OO"])
   const camera = createCamera()

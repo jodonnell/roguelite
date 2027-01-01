@@ -1,8 +1,9 @@
+import { CELL } from "@/src/sim/grid"
 import { fan, strips } from "../cuts"
 import { box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { block, body } from "./holding"
+import { block, body, ledge } from "./holding"
 
 const LINEN = ["#8a86a0", "#7e7a98", "#9692aa", "#848094"]
 const OAK = ["#9a7060", "#8a6256", "#a87e6a"]
@@ -36,10 +37,13 @@ const REELS: readonly Reel[] = [
 const reel = (cut: Cutter, [left, right, top, bottom, colors]: Reel) => {
   const middle = (left + right) / 2
   const half = (right - left) / 2
-  cut(box(middle - half * 0.68, top + 36, half * 1.36, bottom - top - 60), {
+  // Its stick goes up to where one stands, and the wall is seen on both sides of it.
+  cut(box(middle - 9, top + 12, 18, 52), { colors: OAK, light: 0.4, lead: 4 })
+  const from = top + 62
+  cut(box(middle - half * 0.68, from, half * 1.36, bottom - from - 24), {
     colors,
-    light: 0.5,
-    unlit: 0.66,
+    light: 0.4,
+    unlit: 0.56,
     cut: strips(Math.PI / 2 + 0.09, 21),
     inner: 2.2,
   })
@@ -58,26 +62,9 @@ const reel = (cut: Cutter, [left, right, top, bottom, colors]: Reel) => {
   )
 }
 
-/** Its lid, on which one stands. */
-const lid = (cut: Cutter, [left, right, top]: Reel) =>
-  body(
-    cut,
-    [
-      left,
-      top,
-      right,
-      top,
-      right,
-      top + 24,
-      right - 16,
-      top + 42,
-      left + 16,
-      top + 42,
-      left,
-      top + 24,
-    ],
-    { colors: LID, light: 0.68, cut: strips(0, 60) },
-  )
+/** What is seen of its rim: one jumps up through that, so there is next to nothing. */
+const rim = (cut: Cutter, [left, right, top]: Reel) =>
+  ledge(cut, [left / CELL, right / CELL, top / CELL], { colors: LID })
 
 /** Boards that hang on threads: a yardstick, and a hem that is still on the line. */
 const HUNG = [
@@ -239,7 +226,7 @@ export const ribbonShelves: Character = {
     }
   },
   holds(cut) {
-    for (const one of REELS) lid(cut, one)
+    for (const one of REELS) rim(cut, one)
   },
   front(cut) {
     // The left bank is cloth, folded and piled up.

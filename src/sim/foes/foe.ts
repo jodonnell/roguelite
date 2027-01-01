@@ -166,7 +166,15 @@ export type Hunt = Readonly<{
   mayTurn: boolean
   /** How strongly the gold draws it, from 0 to 1. */
   hunger: number
+  /** Why it is off, if it is. It changes nothing, and is there to be seen. */
+  goes?: GivesUp
 }>
+
+/**
+ * Why the hunter lets go of a hero: it was hurt too much, it has lost the trail and its
+ * breath, a lord is next, or the hero is after the lucky one.
+ */
+export type GivesUp = "hurt" | "lost" | "lord" | "lucky"
 
 /** Something beside its body that belongs to it, such as a claw. */
 export type Part = Readonly<{
