@@ -13,6 +13,7 @@
     "build": "vite build",
     "sheets": "node scripts/sheets.mjs",
     "film": "node scripts/film.mjs",
+    "blows": "node scripts/blows.mjs",
     "clear": "node scripts/clear.mjs",
     "replay": "node scripts/replay.mjs",
     "preview": "vite preview",
