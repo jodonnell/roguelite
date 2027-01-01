@@ -1,3 +1,4 @@
+import { isHome } from "@/src/sim/legacy"
 import type { Game, Screen } from "@/src/session/game"
 import { isRecord } from "@/src/session/record"
 import { tollsBy } from "@/src/session/opening"
@@ -179,6 +180,11 @@ const lookAt = (screen: Screen, { levels, lit, gear }: Game["legacy"]) => ({
   hasLight: screen.name === "summary" ? screen.hasLight : null,
   refusals: "refusals" in screen ? screen.refusals : 0,
   hasWon: screen.name === "summary" && screen.run.ending === "won",
+  /** The blueprints that an heir has brought home. */
+  home:
+    screen.name === "summary" && isHome(screen.run)
+      ? screen.run.gear.prints
+      : [],
   levels: { ...levels },
   chosen: "chosen" in screen ? screen.chosen : null,
   isPaused: screen.name === "run" && screen.isPaused,
@@ -226,6 +232,15 @@ export const createListener = (first: Game) => {
       const turned: Cue = { type: "turnedPage", side }
       if (before.name === "title") return [{ type: "begun", side }]
       if (before.name !== "run") return [turned]
+      // What came home is heard being unrolled, and the finest of it at that.
+      const tier = Math.max(...now.home.map((print) => print.tier))
+      const [print] = now.home.filter((one) => one.tier === tier)
+      if (print)
+        return [
+          hush,
+          turned,
+          { type: "printTaken", side, x: 0, y: 0, ...print },
+        ]
       const light: Cue = { type: "lightLeft", side, voices: LIGHT }
       return now.hasLight === false ? [hush, turned, light] : [hush, turned]
     }

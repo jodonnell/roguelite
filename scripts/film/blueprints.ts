@@ -64,6 +64,18 @@ const ends = (ending: "home" | "fallen") => (): Scene => {
 }
 
 export const blueprintScenes = {
+  /** The window in the spare room that shows how to hit what flies. */
+  "blueprint-window": () =>
+    inRoom({
+      room: "spareRoom",
+      column: 22,
+      floor: 14,
+      stage(run) {
+        run.hunter = null
+        run.gone = 0
+      },
+      steps: 200,
+    }),
   "blueprint-lead": lies(FOUND[0]),
   "blueprint-starlight": lies({ piece: "paperCrown", tier: 4 }),
   "blueprint-home": ends("home"),
