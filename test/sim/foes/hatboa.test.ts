@@ -104,7 +104,8 @@ describe("the hatboa", () => {
 
   it("goes over the head of who stands right beside it", () => {
     const run = settled()
-    run.hero.x = boaIn(run).x - CELL
+    const { x, width } = boaIn(run)
+    run.hero.x = x - (width + run.hero.width) / 2 - 2
     playUntil(run, () => mood(run) === "windup", { jump: true }, 60)
     run.hero.safeSteps = 0
     playUntil(run, ({ hero }) => hero.isGrounded)

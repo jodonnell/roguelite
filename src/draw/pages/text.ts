@@ -41,7 +41,7 @@ export const say = (
 /** So much narrower each try is. */
 const STEP = 12
 /** Makes lines about as long as each other, so that no word is left alone. */
-const balance = (text: Text, wrap: number) => {
+export const balance = (text: Text, wrap: number) => {
   const linesAt = (width: number) => {
     text.style.wordWrapWidth = width
     return CanvasTextMetrics.measureText(text.text, text.style).lines.length

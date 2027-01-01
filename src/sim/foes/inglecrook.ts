@@ -158,7 +158,6 @@ export const inglecrook: FoeKind = {
   // One that throws what it chokes on, and one that is light.
   goesWith: ["sloshpot", "biter"],
   bestWith: ["sloshpot"],
-  isHarmless: ({ mood }) => mood === "rest",
   softness: ({ mood, attack }) =>
     mood === "rest" && COUGHING.includes(attack) ? 2 : 1,
   parts: (foe) =>

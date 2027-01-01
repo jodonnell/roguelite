@@ -3,7 +3,7 @@ import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type SpellName, spells } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil } from "@/test/sim/play"
+import { play, playUntil, struckBy } from "@/test/sim/play"
 import { cast, deedsOf, foeOf, HALL, holding, lostBy } from "./cast"
 
 const NEAR = HALL.replace("......c", "..c....")
@@ -17,8 +17,7 @@ describe.each(Object.keys(spells) as SpellName[])("%s", (spell) => {
     if (spell === "takeItBack") {
       const foe = foeOf(run)
       const home = foe.x
-      foe.x = run.hero.x + 40
-      playUntil(run, ({ hero, stats }) => hero.health < stats.health)
+      struckBy(run, foe)
       foe.x = home
       playUntil(run, isUp)
     }

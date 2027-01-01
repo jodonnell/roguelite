@@ -8,7 +8,7 @@ const SAYS = [
   "a pleasure.",
   "charmed, I'm sure.",
   "so sorry.",
-  "regards to the family.",
+  "regards to all at home.",
   "most kind.",
   "until next time.",
 ]

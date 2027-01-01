@@ -50,10 +50,10 @@ const PLAIN: Readonly<Record<Saying, readonly Line[]>> = {
   gasps: [
     "YOU?! But I...",
     "There are MORE of you?!",
-    "Oh no. The whole FAMILY?",
+    "Oh no. The whole TOWN?",
     "I can explain the hat!",
-    "I thought you were an only child!",
-    "That's... a very familiar nose.",
+    "I thought you worked alone!",
+    "That's... a very familiar hat.",
   ],
   again: [
     "Still YOU?!",

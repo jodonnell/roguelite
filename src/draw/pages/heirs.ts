@@ -1,4 +1,4 @@
-import { Container, Graphics, Rectangle } from "pixi.js"
+import { Container, Graphics, Rectangle, type Text } from "pixi.js"
 import type { Screen } from "@/src/session/game"
 import type { Heir } from "@/src/sim/heirs"
 import { cutGlass } from "@/src/draw/furniture/cutGlass"
@@ -24,10 +24,11 @@ import { CELL } from "@/src/sim/grid"
 import { createGauges } from "./gauges"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
-import { createPurse, fitTo, GOLD, say, SEA } from "./text"
+import { whenSized } from "@/src/draw/words"
+import { balance, createPurse, fitTo, GOLD, say, SEA } from "./text"
 
 const MIDDLE = STAGE_WIDTH / 2
-const WIDTH = 420
+const WIDTH = 448
 const BOX = { width: 430, height: 350, scale: 1.75 }
 
 /** The chosen one stands still for so long, before it shows how it fights. */
@@ -81,6 +82,49 @@ const star = cutGlass((cut) => {
   })
 })
 
+/** What is told of an heir has the room from under its hero's name to the sill. */
+const TOLD = { from: 98, to: HEIR_STANDS - 12 }
+const GAUGES_HIGH = 44
+/** The air between two things that are told, and next to the line, which has twice as much. */
+const AIR = { least: 9, most: 16 }
+/** Long texts get no smaller than the last of these. */
+const SIZES = [1, 0.94, 0.88, 0.82]
+
+/**
+ * Puts a tale, the gauges, the line, the name of what is odd and the text on that under
+ * each other, with as much air between all of them as there is.
+ */
+const layOut = (
+  { about, oddName, blurb }: Readonly<Record<string, Text>>,
+  gauges: Container,
+  line: Container,
+) => {
+  const high = () => about.height + GAUGES_HIGH + oddName.height + blurb.height
+  /** Two on each side of the line, and one over the gauges and under the name. */
+  const airs = 4
+  const airAt = () => (TOLD.to - TOLD.from - high()) / airs
+  for (const size of SIZES) {
+    for (const text of [about, blurb]) {
+      if (!text.style.wordWrap) continue
+      text.scale.set(size)
+      balance(text, WIDTH / size)
+    }
+    if (airAt() >= AIR.least) break
+  }
+  const air = Math.min(AIR.most, airAt())
+  let y = (TOLD.from + TOLD.to - high() - airs * air) / 2
+  const put = (one: Container, height: number) => {
+    one.y = y + height / 2
+    y += height + air
+  }
+  put(about, about.height)
+  put(gauges, GAUGES_HIGH)
+  line.y = y
+  y += air
+  put(oddName, oddName.height)
+  put(blurb, blurb.height)
+}
+
 /** An heir in its window. All places are from where its hero stands. */
 const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
   const { name, hero, tale } = heir
@@ -93,43 +137,41 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
     .poly([-9, 0, 0, -9, 9, 0, 0, 9])
     .fill(SEA)
     .stroke({ color: INK, width: 3 })
-  line.y = 220
   // Whoever has played this hero before would rather hear about the heir.
   const isTale = isKnown && !!tale
-  const about = say(isTale ? tale : heroes[hero].blurb, 0, 131, {
+  const about = say(isTale ? tale : heroes[hero].blurb, 0, 0, {
     ...bare,
     size: isTale ? 21 : 25,
     color: "#d9d2ee",
     wrap: isTale ? WIDTH : undefined,
   })
   const gauges = createGauges(hero)
-  // A tale may be three lines long, and ends right above them.
-  gauges.y = 190
+  if (!isTale) fitTo(about, WIDTH)
+  const oddName = fitTo(
+    say(odd.name, 0, 0, { ...bare, size: 32, color: SEA }),
+    WIDTH,
+  )
+  const blurb = say(odd.blurb, 0, 0, {
+    ...bare,
+    size: odd.isDouble ? 21 : 25,
+    color: "#d9d2ee",
+    wrap: WIDTH,
+  })
+  // The last one made gets its size last.
+  whenSized(blurb, () => layOut({ about, oddName, blurb }, gauges, line))
   const text = new Container({
     children: [
       fitTo(say(name, 0, 40, { ...bare, size: 44, color: GOLD }), WIDTH),
       say(heroes[hero].name, 0, 76, { ...bare, size: 27 }),
-      isTale ? about : fitTo(about, WIDTH),
+      about,
       gauges,
       line,
-      fitTo(
-        say(odd.name, 0, odd.isDouble ? 245 : 250, {
-          ...bare,
-          size: 32,
-          color: SEA,
-        }),
-        WIDTH,
-      ),
-      say(odd.blurb, 0, odd.isDouble ? 308 : 298, {
-        ...bare,
-        size: odd.isDouble ? 21 : 25,
-        color: "#d9d2ee",
-        wrap: WIDTH,
-      }),
+      oddName,
+      blurb,
     ],
   })
   const sign = createPart(star).view
-  sign.position.set(-150, -330)
+  sign.position.set(-150, -290)
   sign.visible = !isKnown
   const view = new Container({ x, y, children: [portrait.view, text, sign] })
   let stage: ReturnType<typeof createStage> | null = null

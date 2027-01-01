@@ -7,6 +7,7 @@ import {
   type FoeKind,
   flyBy,
   setMood,
+  stopShort,
   turnToHero,
   wayToHero,
 } from "./foe"
@@ -158,8 +159,8 @@ export const biter: FoeKind = {
           setMood(foe, "idle")
           break
         }
-        foe.vx *= 0.9
-        foe.vy = foe.vy * 0.9 - 0.12
+        stopShort(foe)
+        foe.vy -= 0.36
         if (foe.moodSteps >= REST_STEPS) setMood(foe, "idle")
         break
     }

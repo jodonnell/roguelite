@@ -45,7 +45,7 @@ export const eggs = Object.fromEntries(
           name,
           does: `Play as ${name.replace("The ", "the ")}.`,
           joke,
-          brings: ["Your next heirs can be of this kind."],
+          brings: ["Whoever goes next can be of this kind."],
           branch: hero,
           place: 0,
           levels: 1,

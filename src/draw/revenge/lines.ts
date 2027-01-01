@@ -43,7 +43,7 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
     comes: [
       "Poor # slept right through my",
       "# was no match for my",
-      "You have #'s nose. Mind my",
+      "You stand like #. Mind my",
     ],
     pleased: ["Say good night to #, dear.", "Just like #, dear."],
   },
@@ -66,7 +66,7 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
   notarantula: {
     comes: [
       "# was left a great deal. Above all my",
-      "To the heirs of #: one",
+      "To all who miss #: one",
       "As read to #: one",
     ],
     pleased: ["I still have #'s copy.", "# didn't read it either."],

@@ -3,6 +3,7 @@ import type { Shows } from "./show"
 
 const BRASS = ["#ffc83e", "#ffe08a", "#c8742e"]
 const WOOD = ["#b8683c", "#d48a50", "#7c58a4"]
+const CLOTH = ["#8a68d0", "#b08af0", "#5a3a8c"]
 const LINEN = ["#f4ead8", "#8ad0e8", "#f0c8d8", "#8a68d0", "#ffe0a0"]
 
 /** What happens to the Tallboyar. All else of him is seen in his own drawers. */
@@ -49,6 +50,13 @@ export const tallboyar: Pick<Shows, "tall"> = {
       dust(event, { count: 10, speed: 8, size: 30 })
       burst(event, { count: 12, colors: WOOD, vy: -5, speed: 10, size: 26 })
       shakeBy(14)
+    } else if (what === "pulls") {
+      // His sleeve goes up with somebody at the end of it, and loses some threads.
+      const up = { way: -1.57, reach: 420, colors: CLOTH, count: 5 }
+      crack({ x, y: y - 40 }, up)
+      burst(event, { count: 16, colors: CLOTH, vy: -19, speed: 7, size: 26 })
+      say("hup!", { x, y: y - 190 }, { color: "#ffe08a", size: 1.1 })
+      shakeBy(8)
     } else {
       ring(event, 150, [WHITE, ...GOLD], 16)
       dust(event, { count: 14, speed: 9, size: 30 })

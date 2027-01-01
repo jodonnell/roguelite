@@ -13,7 +13,7 @@ export const LINES = {
     "Long ago, about a minute, % set out.",
     "Our hero was brave, quick and modest, said our hero.",
     "The part before this was mostly stairs.",
-    "% was good at hiding. Great-Uncle Osbert was better.",
+    "% was good at hiding. Old Osbert was better.",
   ],
   deeper: [
     "Chapter two or so, in which there are more stairs.",
@@ -114,7 +114,7 @@ export const LINES = {
     "The hero was held together by the plot.",
     "One more like that, and we need a new narrator.",
     "% leaned on the story, as there was no wall.",
-    "Is there an heir in the house?",
+    "Is there a doctor in the castle?",
     "There were few pages left, and they were thin.",
   ],
   cake: [
@@ -143,7 +143,7 @@ export const LINES = {
   ],
   jar: [
     "The jar had done nothing.",
-    "It was a family jar, but which family?",
+    "It was somebody's favorite jar, but whose?",
     "% opened it the quick way.",
     "The handle was fine, if anyone asks.",
     "It had been about to say something.",
@@ -152,7 +152,7 @@ export const LINES = {
   ],
   chest: [
     "The chest gave in, with a sigh of old coins.",
-    "It wasn't stealing, as it was an inheritance.",
+    "It wasn't stealing, as it was for a bell.",
     "Inside was gold, and somebody's other sock.",
     "The key turned up later, under the mat.",
   ],
@@ -161,7 +161,7 @@ export const LINES = {
     "The purse began to have opinions.",
     "Gold, said %, is only heavy sunlight.",
     "% counted it twice, for the exercise.",
-    "The grandchildren will have shoes. Both of them.",
+    "Somebody at home will have shoes. Both of them.",
   ],
   tear: [
     "The page gave way, as pages do.",
@@ -197,7 +197,7 @@ export const LINES = {
     "The hero lies down. It is a quiet chapter.",
     "It was a good end. It lacked only a middle.",
     "Tell them I was taller, said %.",
-    "The rest is written in a cousin's hand.",
+    "The rest is in somebody else's hand.",
   ],
   idle: [
     "% stood there. It was a thoughtful chapter.",

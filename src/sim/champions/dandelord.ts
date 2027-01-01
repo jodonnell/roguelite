@@ -98,7 +98,6 @@ export const dandelord: Champion = {
   chances: 12,
   gold: 60,
   traits: {
-    isHarmless: ({ mood }) => mood !== "windup",
     softness: softWhenDazed,
     onHit() {},
     feels(foe, run) {

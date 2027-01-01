@@ -84,8 +84,6 @@ export const circumspect: FoeKind = {
   // Those that come to the hero have to get over the line, or are shut in with it.
   goesWith: ["candleback", "omnibus", "gavelkind"],
   bestWith: ["gavelkind"],
-  isHarmless: ({ mood }) => mood === "rest",
-  isBodyHarmless: ({ mood }) => mood === "strike",
   softness: ({ mood, moodSteps }) =>
     mood === "strike" && moodSteps > SWEEP_STEPS ? GIDDY_SOFTNESS : 1,
   parts: (foe) =>

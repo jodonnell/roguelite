@@ -6,6 +6,7 @@
  *   npm run judge organLoft plain       only this one, as it comes first
  *   npm run judge weighHouse far 2      only by staying away, and twice as many fights
  *   npm run judge plain hands           by hands that only bounce, strike or stay away
+ *   npm run judge beginner              by a beginner, and how far each got before it fell
  *   npm run judge heroes attacks        the same by hero, and what each attack does
  *   npm run judge dryingLoft spent=2000 with a family that is poorer than most are there
  *
@@ -44,7 +45,12 @@ const SPENT = Number(
 )
 /** Of `test/bot/oneThing.ts`. They should hardly ever win. */
 const HANDS = ["bounces", "bouncesHigh", "strikes", "staysAway"]
-const WAYS = words.includes("hands") ? HANDS : ["decent", "far"]
+const LEVELS = ["beginner", "expert"].filter((word) => words.includes(word))
+const WAYS = words.includes("hands")
+  ? HANDS
+  : LEVELS.length > 0
+    ? LEVELS
+    : ["decent", "far"]
 const FIGHTS = 3 * Number(words.find((word) => Number(word) > 0) ?? 1)
 
 const asked = (all) => {
@@ -106,7 +112,8 @@ const phasesOf = (fights) => {
 
 /** What a designer wants to know of these fights. */
 const verdictOn = (fights) => {
-  const near = fights.filter(({ way }) => way === "decent")
+  const near = fights.filter(({ way }) => way === "decent" || way === LEVELS[0])
+  const fallen = near.flatMap(({ fell }) => (fell ? [fell] : []))
   const far = fights.filter(({ way }) => way === "far")
   return {
     ...Object.fromEntries(
@@ -124,6 +131,8 @@ const verdictOn = (fights) => {
       "a blow every": of(near, "between"),
       lives: of(near, "lives"),
       won: wins(near),
+      "left as one fell":
+        fallen.length > 0 ? percent(mean(fallen.map(({ left }) => left))) : "",
     }),
     ...(far.length > 0 && {
       "far: seconds": seconds(far),

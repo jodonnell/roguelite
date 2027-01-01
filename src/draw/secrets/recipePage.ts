@@ -263,7 +263,7 @@ export const createRecipePage = () => {
     const line = LINES[event.secret]
     title.text = line.title
     said.text = line.line
-    count.text = `${run.recipe.length} of ${ALL_LINES} lines of the family's soup`
+    count.text = `${run.recipe.length} of ${ALL_LINES} lines of the ringers' soup`
   }
   const lasts = () => (told?.what === "whole" ? LONGER : STAYS)
 

@@ -5,7 +5,7 @@ import { canDash, type Hero, spendDash, startMove } from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
-import { harmsOf, kindOf } from "@/src/sim/stepFoes"
+import { harmsOf, hurtsByTouch, kindOf } from "@/src/sim/stepFoes"
 import { cutShots } from "@/src/sim/stepShots"
 import type { Knack } from "./knack"
 import { runOnAir } from "./tack/air"
@@ -464,7 +464,7 @@ const isInDanger = ({ hero, rooms, at, shots }: Run): boolean => {
     rooms[at].foes.some(
       (foe) =>
         foe.mood === "strike" &&
-        !kindOf(foe.kind).isHarmless?.(foe) &&
+        hurtsByTouch(foe) &&
         harmsOf(foe).some((box) => overlaps(box, near)),
     ) ||
     shots.some(

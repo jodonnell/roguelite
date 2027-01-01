@@ -59,6 +59,7 @@ import { filmsOfMagpie } from "./magpie"
 import { quietFloorFilms } from "./quietFloor"
 import { quirkScenes } from "./quirks"
 import { dangerFilms } from "./dangers"
+import { touchFilms } from "./touch"
 import { farFeathers } from "./farFeathers"
 import { treeFilms } from "./tree"
 import { anglerFilms } from "./angler"
@@ -74,6 +75,7 @@ import { notarantulaFilms } from "./notarantula"
 import { insomniarchFilms } from "./insomniarch"
 import { butlerflyFilms } from "./butlerfly"
 import { hundredwightFilms } from "./hundredwight"
+import { tallboyarFilms } from "./tallboyar"
 import { duetFilms } from "./duet"
 import { firstHourFilms } from "./firstHour"
 import { heapFilms } from "./heaps"
@@ -1279,6 +1281,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "breaks-ten": breakTen,
   ...quirkScenes,
   ...dangerFilms,
+  ...touchFilms,
   ...farFeathers,
   ...treeFilms,
   ...lordDoorFilms,
@@ -1305,6 +1308,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...insomniarchFilms,
   ...butlerflyFilms,
   ...hundredwightFilms,
+  ...tallboyarFilms,
   ...duetFilms,
   ...againFilms,
   ...candleFilms,

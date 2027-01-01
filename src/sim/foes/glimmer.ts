@@ -22,7 +22,6 @@ export const glimmer: FoeKind = {
   flies: true,
   helps: true,
   byCandle: true,
-  isHarmless: () => true,
   gold: 1,
   act(foe, run) {
     foe.vx = 0

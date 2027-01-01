@@ -1,7 +1,7 @@
 import { SECRET_NAMES, type SecretName } from "./names"
 
 /*
- * The great window. When the family had to leave, it left by a window, and each of
+ * The great window. When the first ringers had to leave, they left by a window, and each of
  * them took a pane along and hid it. Every secret keeps the two panes of one chapter
  * of that story. They are handed down, and fill the window over many runs.
  */
@@ -27,14 +27,14 @@ export const CHAPTERS: Readonly<Record<SecretName, Chapter>> = {
   sealedDoor: {
     title: "The Door",
     lines: [
-      "Great-Uncle Osbert made a door, and forgot which side he was on.",
+      "Old Osbert made a door, and forgot which side he was on.",
       "He is said to be very happy there.",
     ],
   },
   roomBehind: {
     title: "The Rooms",
     lines: [
-      "Whoever married in brought a room along.",
+      "Whoever joined them brought a room along.",
       "Nobody asked where it should go. The rooms did.",
     ],
   },
@@ -48,21 +48,21 @@ export const CHAPTERS: Readonly<Record<SecretName, Chapter>> = {
   tellingWindow: {
     title: "The Painter",
     lines: [
-      "Cousin Perpetua painted every room, so that it could be found again.",
+      "Perpetua painted every room, so that it could be found again.",
       "When the paint was dry, it was a picture of somewhere else.",
     ],
   },
   strayKey: {
     title: "The Keys",
     lines: [
-      "Grandfather had a key for every door, and a hole in his pocket.",
+      "The caretaker had a key for every door, and a hole in his pocket.",
       "That is why the doors are open. Some are still cross about it.",
     ],
   },
   foesBell: {
     title: "The Bell",
     lines: [
-      "They hung up a bell, to tell the rooms when to stand still.",
+      "They hung up a bell, and rang it to make the rooms stand still.",
       "It liked being listened to. That was the trouble.",
     ],
   },

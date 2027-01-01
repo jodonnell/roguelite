@@ -3,7 +3,7 @@ import { castsIn, freshSpell } from "@/src/sim/conjure"
 import { enterRoom } from "@/src/sim/doors"
 import { spells } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil } from "@/test/sim/play"
+import { play, playUntil, struckBy } from "@/test/sim/play"
 import { cast, EMPTY, foeOf, HALL, holding, thingsOf } from "./cast"
 
 /** With a cabbage in the hand, and a bathtub in the pocket. */
@@ -59,8 +59,7 @@ describe("two spells", () => {
     run.pocket = freshSpell("takeItBack")
     const foe = foeOf(run)
     const home = foe.x
-    foe.x = run.hero.x + 40
-    playUntil(run, ({ hero }) => hero.health < run.stats.health)
+    struckBy(run, foe)
     foe.x = home
     playUntil(run, ({ hero, freeze }) => hero.move === "free" && !freeze)
     const { health } = run.hero

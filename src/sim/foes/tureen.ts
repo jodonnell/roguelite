@@ -38,7 +38,6 @@ export const tureen: FoeKind = {
   flies: true,
   helps: true,
   byCandle: true,
-  isHarmless: () => true,
   gold: 1,
   act(foe, run) {
     const lord = run.rooms[run.at].foes.find(({ id }) => id === foe.aimX)

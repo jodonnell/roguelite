@@ -27,14 +27,28 @@ import { softenTaste } from "./hunter/taste"
 import { fellLucky } from "./lucky/beaten"
 import { windednessOf } from "./foes/outOfBreath"
 import { bearClang, isBrokenOpen, opennessOf, opensFrom } from "./foes/giveWay"
-import { healthAfter, isLuckyOne, isOnTheRun } from "./lucky/lucky"
+import { healthAfter, isLuckyOne } from "./lucky/lucky"
 import { blowStats, startMove } from "./hero"
-import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
+import {
+  changeBlow,
+  takesHarm,
+  tellFelled,
+  tellHit,
+  tellHurt,
+  tellMet,
+} from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
 import { nextIdIn } from "./room"
 import type { ShotLook } from "./shots"
 import type { Run } from "./state"
-import { createFoe, harmsOf, kindOf, natureOf } from "./stepFoes"
+import {
+  createFoe,
+  harmsOf,
+  hurtsByTouch,
+  isOutOfIt,
+  kindOf,
+  natureOf,
+} from "./stepFoes"
 import { show } from "./tricks/around"
 import {
   isMetBy,
@@ -483,13 +497,13 @@ const fine = (run: Run, foe: Foe, part: number) => {
 export const touchFoes = (run: Run) => {
   const box = boxOf(run.hero)
   for (const foe of run.rooms[run.at].foes) {
-    if (foe.safeSteps > 0 || !harmsOf(foe).some((harm) => overlaps(box, harm)))
+    if (!harmsOf(foe).some((harm) => overlaps(box, harm))) continue
+    const { touch, steals, isBoss, hasOwnTouch } = natureOf(foe)
+    if (!hurtsByTouch(foe)) {
+      if (!isBoss && !isOutOfIt(foe)) tellMet(run, foe)
       continue
-    const { touch, steals, isHarmless } = natureOf(foe)
-    if (isHarmless?.(foe) || foe.isAsleep || isOnTheRun(foe)) continue
-    if (foe.dazedSteps > 0 || foe.heldSteps > 0) continue
-    // The one on the ribbon only hurts by what it does.
-    if (foe.isTied && foe.mood !== "strike") continue
+    }
+    if (hasOwnTouch) continue
     const { health } = run.hero
     hurtHero(run, foe.isTied ? touch * TAMED : touch, foe.x, { foe })
     // A hit that a moth took for the hero costs it no gold. Nor does its last:

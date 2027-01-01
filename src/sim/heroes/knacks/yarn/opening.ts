@@ -2,7 +2,7 @@ import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Hero } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
-import { harmsOf, natureOf } from "@/src/sim/stepFoes"
+import { harmsOf, hurtsByTouch } from "@/src/sim/stepFoes"
 
 /*
  * What she answers with a riposte: a blow that falls where she has just stood. To step
@@ -35,7 +35,7 @@ const isStruck = (
   foes.some(
     (foe) =>
       foe.mood === "strike" &&
-      !natureOf(foe).isHarmless?.(foe) &&
+      hurtsByTouch(foe) &&
       harmsOf(foe).some((harm) => overlaps(place, sweptBy(harm, foe))),
   ) ||
   shots.some(

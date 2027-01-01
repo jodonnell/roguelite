@@ -4,7 +4,7 @@ import type { RoomTemplate } from "./template"
 export const jarPantry: RoomTemplate = {
   kind: "treasure",
   name: "What Would Not Keep",
-  tale: "Great-grandmother put up a summer, a good laugh, a Tuesday, and one thunderstorm.",
+  tale: "The housekeeper put up a summer, a good laugh, a Tuesday, and one thunderstorm.",
   furniture: {
     1: "stormJar",
   },

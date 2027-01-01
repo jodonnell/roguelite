@@ -107,9 +107,13 @@ beforeEach(() => {
 
 it("tells a lord how many times the family has beaten it", () => {
   const game = newGame()
-  win(game)
-  win(game)
-  expect(Object.values(toRun(game).beaten)).toEqual([2])
+  const most = () => Math.max(0, ...Object.values(game.legacy.beaten))
+  let wins = 0
+  // Any lord may be at the end of a castle. There are fewer of them than this.
+  for (; most() < 2 && wins < 12; wins += 1) win(game)
+  const counts = Object.values(toRun(game).beaten)
+  expect(Math.max(...counts)).toBe(2)
+  expect(counts.reduce((sum, count) => sum + count, 0)).toBe(wins)
 })
 
 describe("the great window", () => {

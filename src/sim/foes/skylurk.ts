@@ -161,7 +161,6 @@ export const skylurk: FoeKind = {
   goesWith: ["candleback", "sloshpot", "hatboa"],
   bestWith: ["hatboa"],
   // Only its shutters bite.
-  isHarmless: ({ mood }) => mood !== "strike",
   softness: (foe) =>
     foe.attack === "poked"
       ? 1.6

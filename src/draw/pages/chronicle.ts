@@ -63,16 +63,16 @@ const DRAWING = [0.44, 0.45, 0.72]
 
 /** What a deed is good for, in a few words. */
 const rewardOf = (reward: Reward): string => {
-  if (reward.type === "gold") return `${reward.gold} gold for the family`
+  if (reward.type === "gold") return `${reward.gold} gold for the chest`
   if (reward.type === "boon") {
     const { words, onlyFor } = reward
     return onlyFor
       ? `${words} for each ${heroes[onlyFor].name}`
-      : `${words} for every heir`
+      : `${words} for everybody`
   }
   return reward.type === "first"
-    ? `There may be a little ${reward.name} now`
-    : `Some of the family are called ${reward.name} now`
+    ? `Somebody called ${reward.name} may come along now`
+    : `Some of the ringers are called ${reward.name} now`
 }
 
 /** On the wall below the window of the chosen deed. */

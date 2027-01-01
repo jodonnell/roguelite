@@ -14,7 +14,7 @@ const sum = (gold: number) => gold.toLocaleString("en-US")
 
 /** Its name over its health, with what there is to win. */
 export const barLine = ({ hoard }: Pick<Run, "hoard">): string =>
-  hoard.gold > 0 ? `${NAME}, ${sum(hoard.gold)} of your family's gold` : NAME
+  hoard.gold > 0 ? `${NAME}, ${sum(hoard.gold)} of the ringers' gold` : NAME
 
 /** On the page after a fall, below what it took. */
 export const takenLine = (gold: number): string =>

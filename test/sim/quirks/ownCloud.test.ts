@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
-import { play, playUntil } from "../play"
+import { play, playUntil, struckBy } from "../play"
 import { calmFoe, runWith } from "./odd"
 
 describe("a cloud of one's own", () => {
@@ -34,8 +34,7 @@ describe("a cloud of one's own", () => {
     foe.x = run.hero.x + 300
     foe.health = 1000
     play(run, {}, 1)
-    foe.x = run.hero.x
-    playUntil(run, ({ hero }) => hero.move === "hurt")
+    struckBy(run, foe)
     foe.x = run.hero.x + 300
     const events = playUntil(run, () => foe.health < 1000)
     expect(events.some(({ type }) => type === "bolt")).toBe(true)

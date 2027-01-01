@@ -139,7 +139,6 @@ export const tapewyrm: Champion = {
   traits: {
     flies: true,
     parts: () => [],
-    isHarmless: ({ mood }) => mood === "rest" || mood === "idle",
     softness: softWhenDazed,
     onHit() {},
   },

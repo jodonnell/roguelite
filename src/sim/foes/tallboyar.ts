@@ -1,6 +1,7 @@
 import { sinOf } from "@/src/sim/angles"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
+import { CELL } from "@/src/sim/grid"
 import { startMove } from "@/src/sim/hero"
 import { draw } from "@/src/sim/random"
 import { openingOf } from "@/src/sim/revenge/revenge"
@@ -163,6 +164,11 @@ const throwUp = (foe: Foe, { hero }: Run) => {
   const { left, right, y } = DRAWERS[throws.onto]
   const isThere = vy >= 0 || hero.y < y - THROWN_OVER
   foe.tall = { ...tall, throws: isThere ? null : { ...throws, vy } }
+  // His cuff goes along, and hangs under that drawer in the end.
+  if (throws.isPull && tall.sleeve) {
+    const low = Math.max(hero.y, y + CELL)
+    foe.tall = { ...foe.tall, sleeve: { ...tall.sleeve, y: low } }
+  }
   const aside = (left + right) / 2 - hero.x
   if (hero.move !== "free") startMove(hero, "free")
   Object.assign(hero, {
@@ -171,6 +177,39 @@ const throwUp = (foe: Foe, { hero }: Run) => {
     isGrounded: false,
     isJumping: false,
   })
+}
+
+/** The hero flies up to over this drawer. */
+const sendUp = (foe: Foe, run: Run, onto: number, what: "throws" | "pulls") => {
+  const { hero } = run
+  const high = Math.max(0, hero.y - DRAWERS[onto].y + THROWN_OVER)
+  const vy = -Math.sqrt(2 * THROW_SLOWS * high) - THROW_SLOWS
+  foe.tall = { ...tallOf(foe), throws: { vy, onto, isPull: what === "pulls" } }
+  run.events.push({ type: "tall", what, x: hero.x, y: hero.y })
+}
+
+/** From so near his sleeve takes along who has knotted it. */
+const TAKES_WITHIN = 3.5 * CELL
+/** Nothing hurts who is pulled up for so long. */
+const PULLED_STEPS = 30
+
+/**
+ * He pulls his knotted sleeve back in, and with it whoever is at it, up to the lock that
+ * is next. Who is there already stays.
+ */
+const pullUp = (foe: Foe, run: Run) => {
+  const tall = tallOf(foe)
+  const { hero } = run
+  const { by } = LOCKS[tall.at]
+  const isBelow = hero.y > DRAWERS[by].y + CELL
+  const middle = hero.y - hero.height / 2
+  const isAtIt =
+    !!tall.sleeve && Math.abs(tall.sleeve.y - middle) < TAKES_WITHIN
+  if (!isBelow || !isAtIt) return
+  // His breath goes out of him, and the drawer springs open.
+  foe.tall = { ...tall, shut: tall.shut.map((one, i) => (i === by ? 0 : one)) }
+  hero.safeSteps = Math.max(hero.safeSteps, PULLED_STEPS)
+  sendUp(foe, run, by, "pulls")
 }
 
 /** Two locks are gone, and all that they kept shut shoots open, from below to the top. */
@@ -195,13 +234,8 @@ const burst = (foe: Foe, run: Run) => {
   run.shots = run.shots.filter(({ isFriendly }) => isFriendly)
   const { x, y } = LOCKS[at]
   run.events.push({ type: "tall", what: "breaks", x, y })
-  const next = tallOf(foe)
-  const onto = nextDrawer(next.storey, run)
-  const high = Math.max(0, hero.y - DRAWERS[onto].y + THROWN_OVER)
-  const vy = -Math.sqrt(2 * THROW_SLOWS * high) - THROW_SLOWS
-  foe.tall = { ...next, throws: { vy, onto } }
   hero.safeSteps = Math.max(hero.safeSteps, BURST_STEPS + 20)
-  run.events.push({ type: "tall", what: "throws", x: hero.x, y: hero.y })
+  sendUp(foe, run, nextDrawer(tallOf(foe).storey, run), "throws")
 }
 
 /** A lock that has had enough is covered by his other sleeve, or an eye swells shut. */
@@ -238,6 +272,9 @@ const settleLocks = (foe: Foe, run: Run) => {
   if (isWon) burst(foe, run)
   else coverLock(foe, run, at)
 }
+
+/** He hits so many times as hard, the higher one has come. */
+const FURY = [1, 1.25, 1.5]
 
 /** His lids are shut but for where somebody stands, and as he bursts or wakes. */
 const isShut = (foe: Foe) => {
@@ -305,6 +342,7 @@ export const tallboyar: FoeKind = {
   height: LOCKS[0].height,
   health: HEALTH,
   weight: 1000,
+  fury: ({ cracks }) => FURY[cracks],
   touch: 34,
   gold: 220,
   isBoss: true,
@@ -335,6 +373,7 @@ export const tallboyar: FoeKind = {
       if (foe.attack === "shuts" && which !== LIP) {
         foe.tall = { ...tall, stuck: [...stuck, which] }
       }
+      if (foe.attack === "grabs") pullUp(foe, run)
       gasp(foe, run)
     },
   },
