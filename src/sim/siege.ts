@@ -25,7 +25,7 @@ import { isOnThreshold } from "./threshold"
  * waves of foes have fallen. Then there is a hoard. It is one of the halls that
  * there are, and holds nobody who doesn't walk in.
  *
- * On the way to the first lord there are guards too: halls that shut in the same way, and
+ * On the way to each lord there are guards too: halls that shut in the same way, and
  * that nobody gets around, or one could run all the way past everybody. That is a fight
  * and no more, so it has no hoard.
  *
@@ -177,14 +177,17 @@ const isFit = ({ foes }: Room) =>
   foes.length >= LEAST_FOES &&
   foes.some(({ kind }) => !kindOf(kind).flies && kindOf(kind).goesWith)
 
-/** So many halls on the way to a lord have guards, those nearest to it first. */
-const MOST_GUARDS = 2
+/** No more halls of a part shut than these, with the one that has a hoard. */
+const MOST_SHUT = 2
 
 /** The halls that nobody gets around on the way to the lord, the last of them first. */
-const onlyWays = ({ rooms: places, start, boss }: Run["castle"]) =>
+const onlyWays = (
+  { rooms: places, start, boss }: Run["castle"],
+  least: number,
+) =>
   places
     .flatMap(({ away }, room) => {
-      if (room === start || room === boss || away < LEAST_AWAY) return []
+      if (room === start || room === boss || away < least) return []
       const seen = new Set([start])
       for (const at of seen) {
         for (const { to } of places[at].exits) if (to !== room) seen.add(to)
@@ -221,10 +224,13 @@ export const sendMore = (
     const place = places[chosen]
     besiege(keeper, built[chosen], plans[chosen], place, almanac, holds)
   }
-  const guarded = onlyWays(castle)
+  // The halls nearest to the lord have guards first.
+  const shutting = built.filter(({ siege }) => siege?.gates.length).length
+  // In the first part the first halls are gentle.
+  const guarded = onlyWays(castle, part === 0 ? LEAST_AWAY : 1)
     .filter((i) => !built[i].siege?.gates.length)
     .filter((i) => rooms[places[i].template].kind === "hall" && isFit(built[i]))
-  for (const i of part === 0 ? guarded.slice(0, MOST_GUARDS) : []) {
+  for (const i of guarded.slice(0, MOST_SHUT - shutting)) {
     const room = built[i]
     const count = secondOf(room)
     // A champion is the end of the fight here too.
