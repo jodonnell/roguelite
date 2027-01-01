@@ -23,3 +23,9 @@ for half a minute of game time in a browser without an error. Nothing had to be 
   thrown in its own way, and a pike or a helmet takes a hit for you.
   - _Changed:_ both had taught the bot to weigh a hit anew. It now does both.
   - _Doubt:_ the pages can't tell of the tap or of the flour in a lord's face. A player has to find them.
+
+## Round 2
+
+- **grind-prints:** a blueprint you find rides on your back for all to see, and trembles when you may lose it. At home the wardrobe says what a
+  piece changes in a fight, such as "Candleback needs 5 hits to fell you, not 4", and it is made with three knocks of a hammer.
+  - _Doubt:_ bots now bring one home every second run instead of nearly every run, once they have the first. That may feel slow.
