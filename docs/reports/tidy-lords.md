@@ -4,7 +4,7 @@ A new lord changes about 25 files that are there already. It was about 50. Nothi
 
 Files changed that were there before, without docs: **lord-1 49, now 25; lord-2 50, now 25; lord-5 49, now 24.**
 The first number is what git says of each merge. The second is the same list, counted by hand, without the 31 files that ask the lord itself, and with the 5 lists that are new.
-About half of what is left is one line in an `index.ts`. The rest is its glass, furniture, room, film and bot.
+About half of what is left is one line in an `index.ts`.
 
 ## What was made simpler
 
@@ -30,8 +30,7 @@ About half of what is left is one line in an `index.ts`. The rest is its glass, 
 2. **`src/draw/shots/`, left alone for tidy-long,** is by family now. What only a lord throws could go by lord, as its colors and sounds do.
 3. **`ownWays.ts`, `shotWays.ts` and `stepShots.ts`** still name shots of lords that fly in a way of their own.
 4. **The spoon of the Notarantula has no words** on the page after a run: `called` is null there. Four lords have no `felled` line of their own.
-5. **`duet.ts` and `huffkin.ts` import each other:** whoever loads `duet.ts` first gets an error.
-6. **`npm run prints` says at times that `paintClouds` has changed.** It takes about the one second that the tool allows.
+5. **Two snags:** whoever loads `duet.ts` before the game gets an error, and `npm run prints` at times calls `paintClouds` changed, as it is slow.
 
 ## Wishes for AGENTS.md
 
