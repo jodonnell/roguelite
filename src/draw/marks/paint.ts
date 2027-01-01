@@ -74,8 +74,8 @@ const paints = {
   },
   /** Two knives: two nicks side by side. */
   nicks({ pane }) {
-    pane([-34, -34, 6, -18, 34, 10, -2, -6])
-    pane([-34, -4, 2, 12, 28, 38, -6, 24])
+    pane([-54, -62, 10, -40, 62, 6, 0, -22])
+    pane([-54, -14, 6, 10, 54, 58, -6, 30])
   },
   /** Something heavy: a web, as where a stone hits a window. */
   web(brush) {

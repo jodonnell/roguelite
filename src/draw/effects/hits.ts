@@ -107,9 +107,10 @@ export const hits = {
     const isSmall = run.stats.repeats || isLight
     const room = Math.min(MOST_ROOM, Math.max(LEAST_ROOM, width + height))
     const strong = isSmall ? SMALL : 0.8 + 0.5 * share
-    const aside = isSmall ? chance(-0.2, 0.2) * height : 0
+    // Who pecks stands right before the foe, so they are seen over its shoulder.
+    const aside = isSmall ? chance(-0.25, -0.05) * height : 0
     // On the foe itself, wherever it is by now, as the weapon covers where it has landed.
-    const part = isThrough || isSmall ? 0.84 : 0.62
+    const part = isSmall ? 0.95 : isThrough ? 0.84 : 0.62
     const deep = Math.min(DEEPEST, width * part) - width / 2
     const on = left ? { x: left.x, y: left.y - height / 2 } : { x, y }
     marks.show(
