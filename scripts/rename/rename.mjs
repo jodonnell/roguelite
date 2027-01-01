@@ -46,7 +46,7 @@ const familyOf = (name, file, type) => {
       return false
     if (LISTS.test(file)) return true
     const text = type()
-    return /\[\]$|^\{ view|^Container|^number|^Ancestor|^Gone/.test(
+    return /\[\]$|^\{ view|^Container|^number|^Ancestor|^Gone|^Family$/.test(
       text.replace(/ \| undefined$/, "").replace(/^.*\) => /, ""),
     )
   }
@@ -94,7 +94,14 @@ const STEPS = {
       relative: "ringer",
       relatives: "ringers",
     },
-    prose: word("family", "guild", "families", "guilds"),
+    prose: [
+      [/children of the family/g, "ringers of the guild"],
+      // The list of what there is to ask for stays in line, and a report keeps its name.
+      [/\blegacies {8}/g, "guilds          "],
+      [/(?<=wild-)family/g, "FAMILY_REPORT"],
+      ...word("family", "guild", "families", "guilds"),
+      [/(?<=wild-)(FAMILY|GUILD)_REPORT/g, "family"],
+    ],
     isFamily: true,
   },
 }
