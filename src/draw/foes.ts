@@ -36,7 +36,7 @@ import { createGroundsView } from "./grounds"
 import { BOSS_STANDS, isUnbroken, runsOn } from "./moments/bossEnd"
 import { createHollowFigure } from "./hollow"
 import { type Lean, leanOf } from "./lucky/pose"
-import { createPairsView, isWarnedBy } from "./pairs"
+import { createPairsView, hungOf, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
 import { createRubbedView } from "./rubbed"
@@ -408,7 +408,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         foeView.draw(foe, alpha)
         if (run.lucky?.foe === foe)
           foeView.lean(foe, alpha, leanOf(run.lucky, alpha))
-        else foeView.turnOver(foe, alpha, uprightOf(run, foe))
+        else foeView.turnOver(foe, alpha, uprightOf(run, foe) * hungOf(foe))
         foeView.light(1)
         foeView.view.visible = !isKept(run, foe)
         const isOver = isDangerous(foe) || guilty?.foe === foe.id

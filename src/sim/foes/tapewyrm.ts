@@ -51,6 +51,9 @@ const stoneBeside = (
 /** How much of its tape is out now. While it is, `aimX` is where it goes to. */
 export const tapeOf = ({ mood, moodSteps, attack, x, aimX }: Foe): number => {
   const all = Math.abs(aimX - x)
+  if (attack === "fitting") {
+    return mood === "idle" ? 0 : Math.min(all, moodSteps * TAPE_SPEED)
+  }
   if (attack === "reel") return mood === "rest" ? 0 : all
   if (attack !== "") return 0
   if (mood === "strike") return Math.min(all, moodSteps * TAPE_SPEED)
@@ -146,7 +149,8 @@ export const tapewyrm: FoeKind = {
   flies: true,
   gold: 13,
   // They keep the hero from staying at the height that is safe.
-  goesWith: ["buttress", "candleback", "overdue"],
+  goesWith: ["buttress", "candleback", "overdue", "lonesole"],
+  bestWith: ["lonesole"],
   parts(foe) {
     const long = tapeOf(foe)
     if (long < 1) return []

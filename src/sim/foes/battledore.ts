@@ -116,8 +116,8 @@ export const battledore: FoeKind = {
   touch: 10,
   flies: true,
   gold: 13,
-  // Somebody to hit with the chick, on the way back.
-  goesWith: ["candleback", "leaflet", "buttress"],
+  // Somebody to hit with the chick, on the way back, or to hit it to.
+  goesWith: ["battledore", "candleback", "leaflet", "buttress"],
   isHarmless: ({ mood }) => mood === "rest",
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === "missed" ? 1.5 : 1,

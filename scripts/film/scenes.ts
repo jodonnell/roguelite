@@ -37,6 +37,7 @@ import { chased as runFrom, huntOf } from "../../test/sim/hunter/hunts"
 import { gameWith } from "../sheets/hands"
 import { lowSecretScenes } from "./lowSecrets"
 import { filmsOfArms } from "./arms"
+import { filmsOfRoof } from "./underRoof"
 import { filmsOfBell } from "./bellguard"
 import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
@@ -1269,6 +1270,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...filmsOfMagpie({ inRoom, alone, put }),
   ...moveFilms,
   ...filmsOfArms({ inRoom, alone, put }),
+  ...filmsOfRoof({ inRoom, alone, put }),
   ...filmsOfBell({ inRoom, alone, put }),
   ...grandmotherFilms,
   ...hoardFilms,
