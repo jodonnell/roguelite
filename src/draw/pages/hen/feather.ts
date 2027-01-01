@@ -2,13 +2,13 @@ import { Container, Graphics } from "pixi.js"
 import { createPart } from "@/src/draw/glass/part"
 import { INK } from "@/src/draw/look"
 import { createSpring } from "@/src/draw/spring"
-import { createPicture, SHADE } from "@/src/draw/upgrades/picture"
+import { createGlaringPicture, SHADE } from "@/src/draw/upgrades/picture"
 import { costOf, isOpen, type Legacy } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { branchOf, heroOf } from "@/src/sim/upgrades/tree"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import { say } from "../text"
-import { eyeGlass, QUILL, vanes } from "./glass"
+import { eyeGlass, litEyes, QUILL, vanes } from "./glass"
 
 type Place = Readonly<{ x: number; y: number; angle: number }>
 
@@ -29,6 +29,13 @@ const PICTURE_UNLIT = "#a19dc6"
 const GREAT = 1.22
 /** After this time, one that has opened shows itself. */
 const OPENS_AFTER = 0.7
+/** As it is paid for it glares for so long, and the colors behind it come after that. */
+const GLARE_SECONDS = 0.13
+const LIGHT_SECONDS = 0.45
+/** What is complete glints now and then, for so long. */
+const GLINT = { every: 5.5, seconds: 0.7 }
+/** A spark with four long points. */
+const SPARK = [0, -22, 3, -3, 22, 0, 3, 3, 0, 22, -3, 3, -22, 0, -3, -3]
 
 /** A star for what is complete. */
 const STAR = Array.from({ length: 10 }, (_, i) => {
@@ -55,8 +62,11 @@ export const createFeather = (
   vane.position.set(x + quill.x, y + quill.y)
 
   const back = createPart(eyeGlass).view
-  const picture = createPicture(name, 94)
+  const litBack = createPart(litEyes[branchOf(name)]).view
+  const { view: picture, flash } = createGlaringPicture(name, 100)
   const ring = new Graphics()
+  const glint = new Graphics().poly(SPARK).fill("#fffdf0")
+  glint.position.set(Math.SQRT1_2 * RING, -Math.SQRT1_2 * RING)
   const plate = new Graphics()
   const price = say("", 0, 0, { size: 42, isBare: true })
   const tag = new Container({ x, y, children: [plate, price] })
@@ -66,7 +76,7 @@ export const createFeather = (
   const eye = new Container({
     x,
     y,
-    children: [back, picture, sign, ring],
+    children: [back, litBack, picture, sign, ring, glint],
   })
 
   const grown = createSpring(1, { stiffness: 0.16, damping: 0.78 })
@@ -76,6 +86,11 @@ export const createFeather = (
   let isDark = !isOpen(legacy, name)
   let opensIn = OPENS_AFTER
   let drawn = ""
+  /** From 0 to 1, as it is lit. */
+  let lit = (legacy.levels[name] ?? 0) > 0 ? 1 : 0
+  let glares = 0
+  /** Not all of them glint at once. */
+  let glintsIn = (x * 0.013 + y * 0.029 + 90) % GLINT.every
   let tagSize = 1
 
   const drawRing = (level: number) => {
@@ -128,6 +143,14 @@ export const createFeather = (
     isDark: () => isDark,
     isOut: () => waits <= 0,
     kick: () => kicked.kick(0.16),
+    /** It has just been paid for. */
+    light() {
+      kicked.kick(0.3)
+      glares = GLARE_SECONDS
+      glintsIn = LIGHT_SECONDS
+    },
+    /** Another one was, and it feels that. */
+    nudge: () => kicked.kick(0.05),
     /** Has it spring out of the hen, so many seconds from now. */
     grow(after: number) {
       waits = after
@@ -166,12 +189,27 @@ export const createFeather = (
       tag.visible = waits <= 0 && !isEmpty
 
       const level = now.levels[name] ?? 0
+      const isWhole = level >= most || most === Infinity
+      flash(glares > 0)
+      glares -= seconds
+      lit = level > 0 ? Math.min(1, lit + seconds / LIGHT_SECONDS) : 0
+      litBack.alpha = lit
+      litBack.visible = lit > 0
+      back.visible = lit < 1
+      glintsIn -= seconds
+      const part = -glintsIn / GLINT.seconds
+      glint.visible = level >= most && part > 0 && part < 1
+      if (part >= 1) glintsIn = GLINT.every
+      if (glint.visible) {
+        glint.scale.set(Math.sin(part * Math.PI) * 1.25)
+        glint.rotation = part * 0.9
+      }
+
       const cost = isDark ? null : costOf(now, name)
       const canPay = cost !== null && cost <= now.gold
       const key = `${level} ${cost} ${canPay} ${isDark}`
       if (key === drawn) return what
       drawn = key
-      const isWhole = level >= most || most === Infinity
       vane.tint = isDark ? SHADE : level === 0 ? UNLIT : isWhole ? LIT : FAINT
       back.tint = isDark ? "#4a4486" : LIT
       // Who is in an egg is only seen as a shape.

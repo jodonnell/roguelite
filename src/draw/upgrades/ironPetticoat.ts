@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { strips } from "@/src/draw/glass/cuts"
 import { ellipse } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
@@ -8,11 +9,26 @@ export const ironPetticoat = emblem((cut) => {
     colors: ["#8ea2cc", "#c4d0ea", "#7388b8"],
     light: 0.95,
     cut: (x, y) => Math.floor((y + 60) / 18) * 5 + Math.floor((x + 200) / 24),
+    strokes: [
+      ...[-24, -6, 12].map((y) =>
+        line(
+          [-20 - (y + 24) * 0.45, y, 0, y + 4, 20 + (y + 24) * 0.45, y],
+          3.4,
+          { paint: "#3a4478" },
+        ),
+      ),
+      ...[-20, -2, 16].map((y) =>
+        line([-16 - (y + 20) * 0.45, y, 0, y + 4, 16 + (y + 20) * 0.45, y], 2, {
+          paint: "#f4faff",
+        }),
+      ),
+    ],
   })
   cut([-18, -47, 18, -47, 17, -36, -17, -36], {
     colors: ["#f08ae0"],
     light: 1.05,
     lead: 4,
+    strokes: [line([-13, -41, 13, -41], 3, { paint: "#fff0fc" })],
   })
   cut(
     [

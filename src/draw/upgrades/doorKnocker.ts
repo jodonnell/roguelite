@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
 
@@ -8,7 +9,17 @@ export const doorKnocker = emblem((cut) => {
     light: 0.9,
     cut: (x) => (x < 0 ? 0 : 1),
   })
-  cut(ellipse(0, -16, 20, 20, 20), { colors: ["#ffc23e"], light: 1.15 })
+  cut(ellipse(0, -16, 20, 20, 20), {
+    colors: ["#ffc23e"],
+    light: 1.15,
+    strokes: [
+      // Its brows, its nose, and a wreath for hair
+      line([-14, -27, -8, -30, -3, -26], 3, { paint: "#7a3a1e" }),
+      line([14, -27, 8, -30, 3, -26], 3, { paint: "#7a3a1e" }),
+      line([0, -20, -2, -13, 2, -12], 2.6, { paint: "#7a3a1e" }),
+      line([-8, -6, 0, -3, 8, -6], 2.8, { paint: "#7a3a1e" }),
+    ],
+  })
   for (const side of [-1, 1]) {
     cut(ellipse(side * 8, -20, 4, 5, 10), {
       colors: ["#3a2050"],

@@ -1,3 +1,4 @@
+import { line, wash } from "@/src/draw/glass/brush"
 import { strips } from "@/src/draw/glass/cuts"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
@@ -13,6 +14,12 @@ export const fireflyJar = emblem((cut) => {
       colors: ["#5aa8b8", "#6ebccc", "#4a96aa"],
       light: 0.85,
       cut: strips(0.25, 22),
+      strokes: [
+        // Where the glass is thick, and the light that they make in it
+        line([-26, 2, -26, 34], 4, { paint: "#e4fffa" }),
+        wash([-13, 26, 13, 12], 18, 0.5, "#c8f04a"),
+        line([-16, 43, 16, 43], 3, { paint: "#1e5068" }),
+      ],
     },
   )
   cut(limb([-24, -26, 18, -40], [6, 6]), {

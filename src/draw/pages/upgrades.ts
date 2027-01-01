@@ -51,6 +51,8 @@ const PANEL = { x: 1640, width: 380 }
 const POINTING_SECONDS = 0.09
 /** How long the light of a purchase takes to go. */
 const FLARE_SECONDS = 0.9
+/** Its shock goes through the other feathers so many pixels in a second. */
+const SHOCK = { speed: 1500, reach: 560 }
 /** Splinters fall through the page without landing. */
 const OPEN = [["empty"]] as const
 
@@ -254,7 +256,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
       speed: isDone ? 17 : 13,
       size: 21,
     })
-    tail.feathers.get(name)?.kick()
+    tail.feathers.get(name)?.light()
     fresh = Math.min(fresh, 0.5)
   }
 
@@ -621,7 +623,13 @@ export const createUpgradesPage = (hands: Hands): Page => {
       pointer.draw(tip.x, tip.y, seconds)
       shards.draw(0)
       if (flare) {
+        const from = flare.age * SHOCK.speed
         flare.age += seconds
+        const to = Math.min(SHOCK.reach, flare.age * SHOCK.speed)
+        for (const { place, nudge } of tail.feathers.values()) {
+          const far = Math.hypot(place.x - flare.x, place.y - flare.y)
+          if (far > from && far <= to) nudge()
+        }
         if (flare.age > FLARE_SECONDS) flare = null
       }
       drawRays()

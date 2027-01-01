@@ -1,3 +1,4 @@
+import { line, ring, spot } from "@/src/draw/glass/brush"
 import { bricks, fan } from "@/src/draw/glass/cuts"
 import { emblem } from "./emblem"
 
@@ -15,14 +16,21 @@ export const heavyHeels = emblem((cut) => {
     {
       colors: ["#fff0b0", "#ffd25a"],
       light: 1.15,
-      cut: fan(-15, 35, 8),
-      lead: 4,
+      cut: fan(-15, 35, 4),
+      lead: 2.4,
+      inner: 1.2,
     },
   )
   cut([-38, -2, 4, -2, 1, 32, -34, 32], {
     colors: ["#7a86a4", "#93a0bc", "#66718f"],
     light: 0.92,
     cut: bricks(22, 17, 1),
+    strokes: [
+      [-31, 5],
+      [-3, 5],
+      [-29, 26],
+      [-5, 26],
+    ].map(([x, y]) => spot(ring(x, y, 2.6), "#e4ecff")),
   })
   cut(
     [
@@ -33,6 +41,11 @@ export const heavyHeels = emblem((cut) => {
       colors: ["#8a3f9a", "#a04eae", "#74348a"],
       light: 0.95,
       cut: (x) => (x < -14 ? 0 : x < 16 ? 1 : 2),
+      strokes: [
+        line([-31, -28, -26, -12, -6, -2, 18, 6, 38, 12], 2.8, {
+          paint: "#f4b8ff",
+        }),
+      ],
       isSoft: true,
     },
   )
