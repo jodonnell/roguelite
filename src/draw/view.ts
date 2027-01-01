@@ -270,15 +270,25 @@ export const createView = (
     hero.prepare(next)
   }
 
+  /**
+   * The run that is shown, for how many steps it was, and whether the hero has come into
+   * it from the part before. One may also go on with a run in the middle of it.
+   */
+  let shown: { run: Run | null; steps: number; isDeeper: boolean } = {
+    run: null,
+    steps: 0,
+    isDeeper: false,
+  }
   /** Since when a run waits for its first room, in milliseconds. */
   let waitsSince: number | null = null
   const isUnready = (screen: Screen) => {
-    const isNew = screen.name === "run" && screen.run.step === screen.run.began
+    const isNew =
+      screen.name === "run" && (screen.run !== shown.run || shown.steps <= 1)
     if (!isNew) {
       waitsSince = null
       return false
     }
-    const isDeeper = screen.run.began > 0
+    const { isDeeper } = shown
     if (waitsSince === null && isDeeper) prepare(screen.run)
     waitsSince ??= performance.now()
     const waited = performance.now() - waitsSince
@@ -304,7 +314,12 @@ export const createView = (
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
       gifts.bring(now, screen.bought)
-      if (now.step - now.began <= 1) {
+      if (now !== shown.run) {
+        const isDeeper = shown.run !== null && shown.run.passing !== null
+        shown = { run: now, steps: 0, isDeeper }
+      }
+      shown.steps += 1
+      if (shown.steps <= 2) {
         veil.alpha = 1
         turns.begin()
       }
