@@ -618,7 +618,8 @@ if (isWanted("way")) {
     const arrived = list.filter((run) => run[how].isAtBoss)
     return percent(mean(arrived.map((run) => run[how].healthAtBoss)))
   }
-  const groups = [[0], [1], [2], [3], [4], [5], [1, 2], [3, 4, 5]].filter(
+  const alone = Array.from({ length: most }, (_, heir) => [heir])
+  const groups = [...alone, [1, 2], [3, 4, 5], [2, 3, 4, 5, 6, 7]].filter(
     (heirs) => heirs.every((heir) => heir < most),
   )
   const rows = groups.map((heirs) => ({
