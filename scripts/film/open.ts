@@ -3,13 +3,15 @@ import { setHollow } from "@/src/sim/foes/nobodyMind"
 import { isOpen } from "@/src/sim/foes/opening"
 import type { FoeName } from "@/src/sim/foes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { createFoe } from "@/src/sim/stepFoes"
+import { launch } from "@/src/sim/shots"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../../test/bot/bot"
 import { walkIn } from "../../test/bot/unhurt"
 import { facingHim, him, lightAt } from "../../test/sim/foes/underTheBed"
-import { chased, huntOf } from "../../test/sim/hunter/hunts"
-import { enterRoom } from "@/src/sim/doors"
+import { beginNamed } from "../sounds/playing"
 import type { Scene } from "./scenes"
 import { gameOf } from "./stage"
 
@@ -71,17 +73,45 @@ const findsNobody = (): Fight => {
   return { run, foe, input }
 }
 
-/** The hunter has come into a room without anybody else. */
+/** A pudding comes back to him, and all that he carries begins to sway. */
+const getsPudding = (): Fight => {
+  const run = walkIn("butlerfly", "bellguard", 3)
+  const foe = lordIn(run, "butlerfly")
+  for (let i = 0; i < 900 && ["", "wake"].includes(foe.attack); i += 1) {
+    stepRun(run, NO_INPUT)
+  }
+  let at = 0
+  const input = () => {
+    at += 1
+    const { x, y, height } = foe
+    if (at === BEFORE) {
+      Object.assign(run.hero, { x: x - 420, y, facing: 1 })
+      const thrown = {
+        look: "pudding",
+        size: 40,
+        damage: 1,
+        gravity: 0,
+      } as const
+      const from = { x: x - 60, y: y - height / 2, vx: 12, vy: 0 }
+      launch(run, { ...thrown, ...from, isFriendly: true })
+    }
+    const isNear = run.hero.x > x - 130
+    return {
+      ...NO_INPUT,
+      right: at > 90 && !isNear,
+      attack: isNear && at % 30 < 3,
+    }
+  }
+  return { run, foe, input }
+}
+
+/** The hunter, in a hall where nobody else is. */
 const isHunted = (): Fight => {
-  const run = chased({ seed: 5 })
-  run.gold = 412
-  const hunter = huntOf(run)
-  enterRoom(run, run.at, run.castle.rooms[run.at].exits[0].door)
-  const { foe } = hunter
-  Object.assign(hunter, { room: run.at, to: null })
+  const run = walkIn("tollcrab", "bellguard", 3)
+  run.hunter = null
+  const { x, y } = run.hero
+  const foe = createFoe("vespergilt", 1, x + 420, y - 60)
   run.rooms[run.at].foes = [foe]
-  Object.assign(foe, { x: run.hero.x + 420, y: run.hero.y - 40 })
-  Object.assign(run.hero, { safeSteps: 0 })
   return withBot(run, foe)
 }
 
@@ -148,6 +178,15 @@ const fullFloor = (): Scene => {
 export const openFilms: Readonly<Record<string, () => Scene>> = {
   "open-tollcrab": opening(fights("tollcrab")),
   "open-late-tollcrab": part(fights("tollcrab", 0.5), 400, 900),
+  // Many shots in the air, and danger drawn with thorns.
+  "open-thorns-butlerfly": () => ({
+    ...opening(getsPudding)(),
+    hasThorns: true,
+  }),
+  "open-heard-tollcrab": () => {
+    const { run, step } = beginNamed("fight-open-tollcrab")
+    return { game: gameOf(run), steps: 20 * STEPS_PER_SECOND, step }
+  },
   "open-floor-tollcrab": fullFloor,
   "open-eiderdowager": opening(fights("eiderdowager")),
   "open-tallboyar": opening(fights("tallboyar")),
@@ -156,7 +195,7 @@ export const openFilms: Readonly<Record<string, () => Scene>> = {
   "open-stenotaph": opening(fights("stenotaph")),
   "open-notarantula": opening(fights("notarantula")),
   "open-huffkin": opening(fights("huffkin")),
-  "open-butlerfly": opening(fights("butlerfly")),
+  "open-butlerfly": opening(getsPudding),
   "open-insomniarch": opening(keepsStill),
   "open-nobody": opening(findsNobody),
   "open-hunter": opening(isHunted),
