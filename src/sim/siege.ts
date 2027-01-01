@@ -1,6 +1,6 @@
 import type { Almanac } from "./almanac"
 import type { Attraction } from "./attractions"
-import { type Box, boxOf, overlaps } from "./body"
+import { type Box, boxOf, holdStill, overlaps } from "./body"
 import { crowned, isFree } from "./champions/court"
 import { expectLess } from "./clearing"
 import { byBoldness } from "./climb"
@@ -258,6 +258,27 @@ const isClearOfDoors = ({ hero }: Run, { gates }: Siege) => {
   return !gates.some((gate) => overlaps(about, gate))
 }
 
+/**
+ * Puts whoever is in a shut gate back into the room. A foe may be there as it comes down,
+ * and a hero gets there again by a door of its own that it has put down in the doorway.
+ */
+const clearGates = ({ hero }: Run, { doors, foes }: Room, { gates }: Siege) => {
+  for (const body of [hero, ...foes]) {
+    const gate = gates.find((one) => overlaps(boxOf(body), one))
+    const door =
+      gate &&
+      doors.find(({ box }) => box.left === gate.left && box.top === gate.top)
+    if (!door) continue
+    const { side, box } = door
+    const half = body.width / 2
+    if (side === "left") body.x = box.right + half
+    if (side === "right") body.x = box.left - half
+    if (side === "top") body.y = box.bottom + body.height
+    if (side === "bottom") body.y = box.top
+    holdStill(body)
+  }
+}
+
 const shut = (run: Run, { grid, loot }: Room, siege: Siege) => {
   siege.state = "shut"
   siege.steps = 0
@@ -506,6 +527,7 @@ export const stepSiege = (run: Run) => {
     if (isClearOfDoors(run, siege) && !isLetBe) shut(run, room, siege)
     return
   }
+  if (hasGates) clearGates(run, room, siege)
   if (siege.coming.length > 0) {
     siege.steps += 1
     if (siege.steps >= COMING_STEPS) arrive(run, room, siege)
