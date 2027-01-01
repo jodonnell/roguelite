@@ -1,5 +1,11 @@
 import { parentPort, workerData } from "node:worker_threads"
 import { createCamera } from "@/src/draw/camera"
+import {
+  comingFrom,
+  fallingIn,
+  flyingIn,
+  throwerAt,
+} from "@/src/draw/danger/edges"
 import { type Box, middleOf } from "@/src/sim/body"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -113,6 +119,33 @@ const watch = (name: string) => {
       Math.abs(y - atY) < STAGE_HEIGHT / 2 / scale
     )
   }
+  /** Whether there is a mark at the edge of the picture for what will hit. */
+  const isMarked = ({ culprit }: Hit): boolean => {
+    const { x, y, scale } = camera.at(1)
+    const corner = {
+      x: x - STAGE_WIDTH / 2 / scale,
+      y: y - STAGE_HEIGHT / 2 / scale,
+      scale,
+    }
+    const { foes, pieces, grid } = run.rooms[run.at]
+    const { hero } = run
+    if (culprit.type === "foe") {
+      const foe = foes.find(({ id }) => id === culprit.id)
+      return (
+        !!foe && !!(throwerAt(foe, corner, hero) ?? flyingIn(foe, corner, hero))
+      )
+    }
+    if (culprit.type === "piece") {
+      const piece = pieces.find(({ id }) => id === culprit.id)
+      return !!piece && !!fallingIn(piece, corner, hero)
+    }
+    if (culprit.type !== "shot") return false
+    const shot = [...shots.born].find(
+      ([, { number }]) => number === culprit.born,
+    )
+    return !!shot && !!comingFrom(shot[0], corner, hero, grid)
+  }
+  const marked = new Set<Hit>()
   const throwers = new Map<Shot, number | undefined>()
   /** In which steps each foe was in the picture. */
   const foesSeen = new Map<number, boolean[]>()
@@ -172,8 +205,9 @@ const watch = (name: string) => {
       })
     }
     coming.forEach((hit, which) => {
-      if (step <= hit.step && step > hit.step - LONG)
-        seen[which][hit.step - step] = look(hit, step)
+      if (step > hit.step || step <= hit.step - LONG) return
+      seen[which][hit.step - step] = look(hit, step)
+      if (isMarked(hit)) marked.add(hit)
     })
   })
   return {
@@ -204,6 +238,7 @@ const watch = (name: string) => {
         kind,
         step,
         known,
+        isMarked: marked.has(hit),
         sawBegin: sawBegin !== false,
         by: by && "kind" in by ? by.kind : "",
       }

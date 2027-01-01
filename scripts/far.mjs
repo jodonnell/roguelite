@@ -59,13 +59,13 @@ const isOut = ({ known }) => known === 0
 const isSoon = ({ known }) => known > 0 && known < SOON
 const tell = (title, groups) => {
   console.log(
-    `\n${title}\n| | hits | out of it | in it under ${SOON} steps | under a second | begun out of it |`,
+    `\n${title}\n| | hits | out of it | in it under ${SOON} steps | under a second | of these, marked at the edge | begun out of it |`,
   )
   for (const [name, list] of Object.entries(groups).toSorted(
     ([, a], [, b]) => b.length - a.length,
   ))
     console.log(
-      `| ${name} | ${list.length} | ${list.filter(isOut).length} | ${list.filter(isSoon).length} | ${list.filter(({ known }) => known < 60).length} | ${list.filter(({ sawBegin }) => !sawBegin).length} |`,
+      `| ${name} | ${list.length} | ${list.filter(isOut).length} | ${list.filter(isSoon).length} | ${list.filter(({ known }) => known < 60).length} | ${list.filter(({ known, isMarked }) => known < 60 && isMarked).length} | ${list.filter(({ sawBegin }) => !sawBegin).length} |`,
     )
 }
 const steps = fights.reduce((sum, one) => sum + one.steps, 0)
