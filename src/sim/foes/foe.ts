@@ -49,6 +49,11 @@ export type Foe = Body & {
   clangs: number
   /** In which step it met the last of them. */
   clangedAt: number
+  /** For how many steps it has kept away since it last flopped: see `outOfBreath.ts`. */
+  panted: number
+  /** How often it has run out of breath, and whether it still lies there. */
+  flops: number
+  isWinded: boolean
   /** How often it has cracked further, if it does. */
   cracks: number
   /** Where it has taken aim: the way there, one long. */
@@ -56,6 +61,8 @@ export type Foe = Body & {
   aimY: number
   /** Steps for which a blow keeps it from doing anything. */
   stunSteps: number
+  /** For how long nothing that rolls or burns by itself hits it again: see `bumpFoe`. */
+  sparedSteps: number
   /** Steps for which it is held quite still, and does no harm. */
   heldSteps: number
   /** Something has hurt it since it was last at home. */
@@ -203,6 +210,8 @@ export type FoeKind = Readonly<{
   fallsIn?: number
   /** It has no weight in the air, and flies through platforms. */
   flies?: boolean
+  /** It is fixed up there and always swings back, so nobody has to go after it. */
+  hangs?: boolean
   /** The part of its gold that a hero loses when this touches it. */
   steals?: number
   /** It steals again and again. Others flee with what they have. */

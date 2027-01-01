@@ -1,9 +1,9 @@
-import { alongLines, between, line, ring, wash } from "../glass/brush"
+import { alongLines, between, line, round, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { creep, easeOut, thump } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
-import { NIGHT } from "./pieces"
+import { mouthAt } from "./pieces"
 
 const WOOD = "#cc6c34"
 const WOOD_LIGHT = "#ffc07a"
@@ -29,7 +29,7 @@ const foot: Glass = [
 
 /** A row of curls down one side of its head, as judges have them. */
 const curls: Glass = [0, 1, 2].map((i) => ({
-  points: ring(0, 6 + i * 17, 11 - i, 10).slice(0, 24),
+  points: round(0, 6 + i * 17, 11 - i, 10),
   colors: [WIG],
   light: 1.1,
   outer: 3.6,
@@ -57,15 +57,7 @@ const EYES = {
   high: "#fff8c0",
 } as const
 
-const mouth = (a: number, b: number): Glass => [
-  {
-    points: ring(20, -2, a, b).slice(0, 24),
-    colors: [NIGHT],
-    light: 0.4,
-    outer: 2.6,
-    painted: {},
-  },
-]
+const mouth = mouthAt(20, -2)
 
 /** A gavel that got tired of being held by others. */
 export const gavelkind: FoeGlass = {

@@ -15,6 +15,7 @@ import { createOldFamily } from "@/test/sim/family"
 import { newRun } from "@/test/sim/play"
 import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 /* What somebody sees in the first hour who has never played it. */
 
@@ -34,7 +35,7 @@ const scene = (
   steps: number,
   press: (at: number) => Partial<Input> = () => ({}),
 ): Scene => ({
-  game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+  game: gameOf(run),
   steps,
   step: (buttons, at) => stepRun(run, { ...buttons, ...press(at) }),
 })

@@ -1,5 +1,5 @@
 import { bricks, fan, strips } from "../cuts"
-import { ellipse, limb } from "../shapes"
+import { ellipse, limb, starOf } from "../shapes"
 import type { Picture } from "./picture"
 
 /** Where the moon has sunk to, and how large it is, from the middle of the sill. */
@@ -27,11 +27,7 @@ const STARS = [
   [-126, -330, 12],
 ] as const
 const star = (x: number, y: number, size: number) =>
-  Array.from({ length: 8 }, (_, i) => {
-    const turn = (i / 8) * Math.PI * 2 - Math.PI / 2
-    const far = i % 2 ? size * 0.42 : size
-    return [x + Math.cos(turn) * far, y + Math.sin(turn) * far]
-  }).flat()
+  starOf(x, y, size, size * 0.42, 4)
 
 /**
  * How the moon goes up and down: it hangs on a line over two wheels. At the other end

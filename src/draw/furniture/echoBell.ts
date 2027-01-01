@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
 import { mix } from "../between"
-import { alongLines, line, ring, spot, wash } from "../glass/brush"
+import { alongLines, line, round, spot, wash } from "../glass/brush"
 import { lampEye } from "../glass/gaze"
 import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
@@ -50,7 +50,7 @@ const body: Glass = [
       high: "#fff0a0",
       round: 7,
       strokes: [-34, -17, 0, 17, 34].map((x) =>
-        spot(ring(x, 3, 2.6).slice(0, 24), "#7a3a24", { strength: 0.8 }),
+        spot(round(x, 3, 2.6), "#7a3a24", { strength: 0.8 }),
       ),
     },
   },
@@ -63,7 +63,7 @@ const body: Glass = [
 ]
 const tongue: Glass = [
   {
-    points: ring(0, 0, 10, 10).slice(0, 24),
+    points: round(0, 0, 10, 10),
     colors: ["#ee9a34"],
     outer: 4,
     painted: { deep: "#6a1448", high: "#fff0a0" },

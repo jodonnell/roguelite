@@ -9,6 +9,7 @@ import type { Run } from "@/src/sim/state"
 import { chased, emptyCastle } from "../../test/sim/hunter/hunts"
 import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 /*
  * The hunter with the gold and the things of a family, in each of its moments.
@@ -76,7 +77,7 @@ const theirs = ({
   })
   const { foe } = hunter
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     steps,
     skips: 20,
     step(buttons, at) {

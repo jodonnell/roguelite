@@ -11,6 +11,7 @@ export const COMFORT_CHOICES = {
   rumble: ["full", "less", "none"],
   harm: ["whole", "half", "quarter"],
   foes: ["quick", "slower", "slowest"],
+  counts: ["yes", "no"],
 } as const
 
 export type ComfortRow = keyof typeof COMFORT_CHOICES
@@ -40,6 +41,8 @@ export type Comfort = Readonly<{
   readonly numbers: boolean
   /** Whether what strikes is told by its shape too, and not by red alone. */
   readonly hasThorns: boolean
+  /** Whether it may be counted how the game is played: see `counting.ts`. */
+  readonly isCounted: boolean
   /** The easier way, for the rules. */
   readonly help: Help
   /** Chooses by the number of the choice. There is nothing past the ends. */
@@ -113,6 +116,9 @@ export const createComfort = (
     },
     get hasThorns() {
       return choices.danger === "thorns"
+    },
+    get isCounted() {
+      return choices.counts === "yes"
     },
     get help() {
       const { harm, foes } = choices

@@ -6,6 +6,15 @@ import type { Input } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
+import { enterRoom } from "@/src/sim/doors"
+import { statsOf } from "@/src/sim/heirs"
+import { partOfLord, parts } from "@/src/sim/parts"
+import { seedRandom } from "@/src/sim/random"
+import type { RoomName } from "@/src/sim/rooms"
+import { startRun } from "@/src/sim/run"
+import { createBot, LEVELS } from "../../test/bot/bot"
+import { outfitFor } from "../../test/bot/measure"
+import { enterBoss } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
 import type { Scene } from "./scenes"
@@ -50,7 +59,62 @@ const MOB = [
   ["candleback", 10],
 ] as const
 
+type Lord = Readonly<{
+  lord: RoomName
+  spent: number
+  seed?: number
+  skips?: number
+}>
+
+/** A bot plays him against a lord, and he gets up again, so that all of it is seen. */
+const against = ({ lord, spent, seed = 1000, skips = 240 }: Lord): Scene => {
+  const heir = { name: "Oda", hero: "miller", quirk: "storyteller" } as const
+  const levels = outfitFor(spent, seed)
+  const of = partOfLord(lord)
+  const part = of < 0 ? parts.length - 1 : of
+  const run = startRun({
+    color: 0,
+    random: seed,
+    heir,
+    levels,
+    stats: statsOf(heir, levels, { worn: {} }),
+    part,
+    last: part,
+    lord: of < 0 ? undefined : lord,
+  })
+  const { boss, rooms } = run.castle
+  if (of < 0) enterBoss(run, lord)
+  else enterRoom(run, boss, rooms[boss].exits[0].door)
+  const bot = createBot(run, LEVELS.decent, { random: seedRandom(seed + 7) })
+  return {
+    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    step() {
+      stepRun(run, bot.input())
+      if (!run.ending) run.hero.health = run.stats.health
+    },
+    skips,
+    steps: 900,
+  }
+}
+
+const LORDS: Readonly<Record<string, Lord>> = {
+  crab: { lord: "bellChamber", spent: 2000 },
+  pair: { lord: "organLoft", spent: 3500 },
+  hen: { lord: "dryingLoft", spent: 2000 },
+  drawer: { lord: "topDrawer", spent: 5000 },
+  weight: { lord: "weighHouse", spent: 7000 },
+  groom: { lord: "longRoofs", spent: 7000 },
+  clerk: { lord: "recordHall", spent: 10_000 },
+  nobody: { lord: "underTheBed", spent: 12_000 },
+}
+
 export const millerScenes: Record<string, () => Scene> = {
+  ...Object.fromEntries(
+    Object.entries(LORDS).map(([name, lord]) => [
+      `own-miller-${name}`,
+      () => against(lord),
+    ]),
+  ),
   // He shoves the flour under a foe, lights it, rides the boom, and shakes the floor.
   "miller-flour": () =>
     fight(

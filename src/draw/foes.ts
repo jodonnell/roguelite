@@ -15,6 +15,7 @@ import { mix, placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
 import { edgeOfFoes, poolOfFoes } from "./clear"
 import { uprightOf } from "./spells/wrongWayUp"
+import { frightLean } from "./fun"
 import type { Flashes } from "./flashes"
 import { SHOWN_STEPS } from "./danger/blame"
 import { createDuetView } from "./duet"
@@ -40,7 +41,7 @@ import { createGroundsView } from "./grounds"
 import { BOSS_STANDS, isUnbroken, runsOn } from "./moments/bossEnd"
 import { createHollowFigure } from "./hollow"
 import { type Lean, leanOf } from "./lucky/pose"
-import { createPairsView, isWarnedBy } from "./pairs"
+import { createPairsView, hungOf, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
 import { createRubbedView } from "./rubbed"
@@ -164,6 +165,14 @@ const createFoeView = (foe: Foe) => {
       view.position.set(x, y)
       view.rotation = turn
       view.scale.set(wide, tall)
+    },
+    /** Takes all of that back, once it is over. */
+    stand() {
+      if (view.rotation === 0 && view.pivot.y === 0) return
+      view.pivot.set(0, 0)
+      view.position.set(0, 0)
+      view.rotation = 0
+      view.scale.set(1)
     },
     /** At 0 it is glass without light, that isn't really there yet. */
     light(part: number) {
@@ -419,7 +428,10 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         foeView.draw(foe, alpha)
         if (run.lucky?.foe === foe)
           foeView.lean(foe, alpha, leanOf(run.lucky, alpha))
-        else foeView.turnOver(foe, alpha, uprightOf(run, foe))
+        else foeView.turnOver(foe, alpha, uprightOf(run, foe) * hungOf(foe))
+        const fright = frightLean(run, foe, alpha)
+        if (fright) foeView.lean(foe, alpha, fright)
+        else if (run.fun) foeView.stand()
         foeView.light(1)
         foeView.view.visible = !isKept(run, foe)
         const isOver = isDangerous(foe) || guilty?.foe === foe.id

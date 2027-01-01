@@ -1,7 +1,7 @@
 import { bricks, fan, shards, strips } from "@/src/draw/glass/cuts"
 import { arch, box, lancet, limb, ellipse } from "@/src/draw/glass/shapes"
 import type { Plate } from "./plate"
-import { cutFrame, cutWall, PANEL_GLASS, within } from "./wall"
+import { cutFrame, cutWall, PANEL_GLASS, starAt, within } from "./wall"
 
 /** The middle of the great bell, and its rim, on which one can stand. */
 export const BELL = { x: 960, rim: 838 }
@@ -72,13 +72,6 @@ const outline = [
   ...SIDE.toReversed().flatMap(([x, y]) => [BELL.x - x, y]),
   ...SIDE.slice(1).flatMap(([x, y]) => [BELL.x + x, y]),
 ]
-
-const starAt = (x: number, y: number, size: number) =>
-  Array.from({ length: 8 }, (_, i) => {
-    const far = i % 2 ? size * 0.42 : size * 1.4
-    const turn = (i / 8) * Math.PI * 2
-    return [x + Math.sin(turn) * far, y - Math.cos(turn) * far]
-  }).flat()
 
 /** The belfry from inside: a bell of glass that fills it, and the night behind. */
 export const belfryPlate: Plate = {

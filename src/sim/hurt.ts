@@ -24,6 +24,7 @@ import { harmOf, lossOf } from "./help"
 import { fellHunter } from "./hunter/beaten"
 import { isHunter } from "./hunter/hunter"
 import { fellLucky } from "./lucky/beaten"
+import { windednessOf } from "./foes/outOfBreath"
 import { bearClang, isBrokenOpen, opennessOf, opensFrom } from "./foes/giveWay"
 import { healthAfter, isLuckyOne } from "./lucky/lucky"
 import { blowStats, startMove } from "./hero"
@@ -66,6 +67,11 @@ import { batTied, kneels, TAMED } from "./wild/ribbon"
 const SAFE_STEPS = 66
 /** The same, for a hit that hasn't stopped it. */
 const SHRUG_SAFE_STEPS = 24
+/**
+ * Whoever the castle itself has caught, with a trap, its furniture or its spikes, has so
+ * long to get out of there. Foes don't wait for that.
+ */
+const LETS_GO_STEPS = 160
 const HURT_FREEZE = 9
 const LAST_FREEZE = 26
 /** Time to get away from what felled it. */
@@ -107,6 +113,9 @@ const hatch = (run: Run): boolean => {
   return true
 }
 
+const isOfCastle = (by: Harm["by"]) =>
+  by === "spikes" || (typeof by === "object" && ("trap" in by || "piece" in by))
+
 const waysOfHarm = (by: Harm["by"]): Run["felledWith"] => {
   if (typeof by !== "object") return null
   if ("shot" in by) return by.shot.look
@@ -130,6 +139,7 @@ export const hurtHero = (
   if (run.finds.has.some((name) => findOf(name).takes?.(run, harm)))
     return false
   if (hero.safeSteps > 0) return false
+  if (hero.letGoSteps > 0 && isOfCastle(by)) return false
   if (stats.dashIsSafe && hero.move === "dash") {
     tellSlipped(run, harm)
     return false
@@ -139,6 +149,7 @@ export const hurtHero = (
   breakRide(run)
   if (takesHarm(run, harm)) return true
   hero.safeSteps = SAFE_STEPS
+  if (isOfCastle(by)) hero.letGoSteps = LETS_GO_STEPS
   if (hero.moths > 0) {
     hero.moths -= 1
     run.freeze = WARD_FREEZE
@@ -351,6 +362,21 @@ export const hurtFoe = (
   }
 }
 
+/** What nothing stuns is left alone for so long by a thing that has just hit it. */
+const SPARED_STEPS = 40
+
+/**
+ * Hits a foe with something that goes on by itself, and would meet it in each step. A
+ * foe that reels from it isn't hit again, and nor is one too heavy to reel, for a while.
+ */
+export const bumpFoe = (...hit: Parameters<typeof hurtFoe>): boolean => {
+  const [, foe] = hit
+  if (foe.stunSteps > 0 || foe.sparedSteps > 0) return false
+  hurtFoe(...hit)
+  if (foe.stunSteps === 0) foe.sparedSteps = SPARED_STEPS
+  return true
+}
+
 const land = (run: Run, blow: Blow, usualPush: number) => {
   const { foe, kind, direction, isMighty, isLight, isPiercing } = blow
   const push = usualPush * blow.push
@@ -388,7 +414,8 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const isMuffled = through < 1
   const isTwice = isLucky(run, blow)
   const force = kind === "find" ? 1 : run.finds.force
-  const soft = (softness?.(foe) ?? 1) * through * opennessOf(foe)
+  const soft =
+    (softness?.(foe) ?? 1) * through * opennessOf(foe) * windednessOf(foe)
   const isBig = isCrit(run, blow) || isTwice
   const crit = isBig ? run.finds.crit.harm : 1
   const dealt = blow.damage * run.odd.blow * force * soft * crit

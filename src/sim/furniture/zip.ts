@@ -1,6 +1,6 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
-import { hurtFoe } from "@/src/sim/hurt"
+import { bumpFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import {
   type FurnitureKind,
@@ -107,8 +107,8 @@ export const zip: FurnitureKind = {
       return
     }
     for (const foe of run.rooms[run.at].foes) {
-      if (foe.stunSteps > 0 || !overlaps(bodyOf(piece), boxOf(foe))) continue
-      hurtFoe(run, foe, DAMAGE, way)
+      if (!overlaps(bodyOf(piece), boxOf(foe))) continue
+      bumpFoe(run, foe, DAMAGE, way)
     }
     if (piece.x === to) return
     piece.vx = 0

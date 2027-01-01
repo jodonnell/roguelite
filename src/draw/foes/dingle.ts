@@ -3,7 +3,7 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   wash,
 } from "../glass/brush"
@@ -57,7 +57,7 @@ export const dingleEyes = (
 
 const mouth = (a: number, b: number): Glass => [
   {
-    points: ring(9, 70, a, b).slice(0, 24),
+    points: round(9, 70, a, b),
     colors: [HOLLOW],
     light: 0.5,
     outer: 2.2,
@@ -182,7 +182,7 @@ export const dingle: FoeGlass = {
           painted: { deep: GOLD_DEEP, high: GOLD_HIGH },
         },
         {
-          points: ring(0, 48, 15, 15).slice(0, 24),
+          points: round(0, 48, 15, 15),
           colors: [GOLD],
           light: 1.15,
           outer: 6,
@@ -246,7 +246,7 @@ export const dingle: FoeGlass = {
             high: LIP_HIGH,
             round: 9,
             strokes: along([-62, -3, 0, 4, 62, -3], 11, (x, y) =>
-              spot(ring(x, y, 2.6, 3.4).slice(0, 24), "#1a3a8a"),
+              spot(round(x, y, 2.6, 3.4), "#1a3a8a"),
             ),
           },
         },
@@ -327,7 +327,7 @@ export const dingle: FoeGlass = {
       hangs: true,
       glass: [
         {
-          points: ring(0, 9, 11, 11).slice(0, 24),
+          points: round(0, 9, 11, 11),
           colors: [GOLD],
           light: 1.3,
           outer: 5,

@@ -9,6 +9,7 @@ import type { Corner } from "../hud/clear"
 import { KEEPSAKES } from "../hunter/keepsakes"
 import { INK } from "../look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../size"
+import { clamp } from "@/src/sim/between"
 
 /*
  * The hat on a small pane, at the edge of the screen or over a door: there it went, for
@@ -40,9 +41,6 @@ const aimOf = (run: Run, lucky: Lucky, alpha: number): PointData | null => {
     ? { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 }
     : null
 }
-
-const within = (value: number, least: number, most: number) =>
-  Math.max(least, Math.min(most, value))
 
 export const createPointer = () => {
   const pane = new Graphics()
@@ -85,9 +83,9 @@ export const createPointer = () => {
       }
       const time = run.step + alpha
       const bobs = Math.sin(time * 0.13) * 5
-      const x = within(aim.x, seen.x + EDGE.side, right - EDGE.side)
+      const x = clamp(aim.x, seen.x + EDGE.side, right - EDGE.side)
       const over = isSeen ? OVER_DOOR : 0
-      const y = within(aim.y - over, seen.y + EDGE.top, bottom - EDGE.bottom)
+      const y = clamp(aim.y - over, seen.y + EDGE.top, bottom - EDGE.bottom)
       view.position.set(x, y + bobs)
       pane.rotation = Math.atan2(aim.y - y, aim.x - x)
     },

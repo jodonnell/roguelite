@@ -122,7 +122,7 @@ const drop = (foe: Foe, { rooms, at }: Run): boolean => {
 }
 
 /** It doesn't look whom it treads on. */
-const tread = (foe: Foe, run: Run) => {
+export const tread = (foe: Foe, run: Run) => {
   run.events.push({
     type: "antic",
     foe: "lonesole",
@@ -175,8 +175,8 @@ export const lonesole: FoeKind = {
   flies: true,
   gold: 12,
   // Whom it can tread on, and who keeps the hero where it is.
-  goesWith: ["candleback", "omnibus", "sloshpot"],
-  // Only being trodden on hurts, and running into it as it glides.
+  goesWith: ["candleback", "omnibus", "sloshpot", "tapewyrm"],
+  bestWith: ["tapewyrm"],
   softness: ({ mood, attack }) =>
     mood === "rest" ? (attack === "dropped" ? 1.6 : 1.3) : 1,
   onHit(foe) {

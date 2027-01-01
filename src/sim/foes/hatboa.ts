@@ -11,6 +11,8 @@ const HEIGHT = 104
 /** So high its box is without the lid. */
 const RIM = 56
 const NOTICES = 7 * CELL
+/** Who stands so much higher up is looking down on it. */
+const OVER = 2 * CELL
 /** It would like to be so near, and shuffles there while nobody jumps. */
 const COMES_WITHIN = 4 * CELL
 const SHUFFLE_SPEED = 1.8
@@ -20,8 +22,8 @@ const WINDUP_STEPS = 28
 /** So long before it springs its aim is settled. */
 const SETTLED_STEPS = 7
 /** From the rim of its box to the end of its nose. */
-const LONGEST = 6.2 * CELL
-const SPRING_SPEED = 46
+export const LONGEST = 6.2 * CELL
+export const SPRING_SPEED = 46
 const STRIKE_STEPS = 18
 const REST_STEPS = 104
 /** It springs up at least so steeply, and so over the head of who stands there. */
@@ -58,8 +60,17 @@ export const limpOf = (foe: Foe): number => {
   )
 }
 
+/** A skylight holds it up, lid down: see `pairs/hungHat.ts`. */
+export const isHung = ({ bond, mood }: Foe) =>
+  bond?.pair === "hungHat" && mood !== "idle"
+/** So high over its feet its rim is then. */
+export const RIM_HANGING = HEIGHT - RIM
+
 /** The middle of the rim that it comes out of. */
-const rimOf = ({ x, y }: Foe) => ({ x, y: y - RIM })
+const rimOf = (foe: Foe) => ({
+  x: foe.x,
+  y: foe.y - (isHung(foe) ? RIM_HANGING : RIM),
+})
 
 const around = (x: number, y: number, size: number): Box => ({
   left: x - size / 2,
@@ -89,7 +100,8 @@ const partsOf = (foe: Foe): readonly Part[] => {
   }
   if (foe.mood === "windup") {
     // It has put its head out.
-    return [{ box: around(foe.x, foe.y - HEIGHT, HEAD), hurts: false }]
+    const y = isHung(foe) ? foe.y : foe.y - HEIGHT
+    return [{ box: around(foe.x, y, HEAD), hurts: false }]
   }
   if (foe.mood !== "strike") return []
   const long = neckOf(foe)
@@ -101,6 +113,7 @@ const partsOf = (foe: Foe): readonly Part[] => {
   const head = headOf(foe)
   // It wears its lid for a hat, which harms nobody.
   const lid = { ...head, top: head.top - LID, bottom: head.top }
+  if (isHung(foe)) return [...neck, head].map((box) => ({ box, hurts: true }))
   return [
     ...[...neck, head].map((box) => ({
       box,
@@ -110,9 +123,14 @@ const partsOf = (foe: Foe): readonly Part[] => {
   ]
 }
 
-/** Looks at who is in the air. Where that was last, it springs. */
-const takeAim = (foe: Foe, { hero }: Run) => {
-  if (hero.isGrounded && foe.moodSteps > 1) return
+/** Whether the hero is higher up than it is: in the air, or on something over it. */
+const isOver = (foe: Foe, { hero }: Run) =>
+  !hero.isGrounded || foe.y - hero.y >= OVER
+
+/** Looks at who is over it. Where that was last, it springs. */
+const takeAim = (foe: Foe, run: Run) => {
+  const { hero } = run
+  if (!isOver(foe, run) && foe.moodSteps > 1) return
   const rim = rimOf(foe)
   const across = hero.x - rim.x
   const up = Math.max(
@@ -123,13 +141,13 @@ const takeAim = (foe: Foe, { hero }: Run) => {
   const far = Math.hypot(across, up)
   foe.aimX = across / far
   foe.aimY = -up / far
-  if (Math.abs(across) > foe.width / 4) turnToHero(foe, { hero } as Run)
+  if (Math.abs(across) > foe.width / 4) turnToHero(foe, run)
 }
 
 const isProvoked = (foe: Foe, run: Run) => {
   const { hero } = run
   return (
-    !hero.isGrounded &&
+    isOver(foe, run) &&
     hero.move !== "hurt" &&
     Math.hypot(hero.x - foe.x, hero.y - foe.y) < NOTICES &&
     hasClearWay(foe, run)
@@ -152,7 +170,7 @@ const shuffle = (foe: Foe, run: Run) => {
 
 /**
  * A feather boa that lives in a hatbox, and can't bear it that anybody is higher up
- * than it is. Who jumps near it is sprung at. Nothing gets into its box while that is
+ * than it is. Who jumps near it, or stands on a ledge over it, is sprung at. Nothing gets into its box while that is
  * shut: so hop once to tease it, be down again, and hit it while it lies about.
  */
 export const hatboa: FoeKind = {

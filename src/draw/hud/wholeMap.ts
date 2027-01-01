@@ -3,6 +3,7 @@ import type { Run } from "@/src/sim/state"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { type Box, createMap, drawHome, drawSwords } from "./map"
 import { CREAM, say } from "../pages/text"
+import { mix } from "@/src/draw/between"
 
 /** The most that it takes of the stage, and how large a room is at most. */
 const ROOM = { width: 1500, height: 740, most: 3.4 }
@@ -42,9 +43,6 @@ const drawPanes = (
   }
   g.stroke({ color: PANE.color, width: PANE.lead })
 }
-
-const between = (from: number, to: number, part: number) =>
-  from + (to - from) * part
 
 const LEGEND = { size: 30, mark: 1.4, gap: 60, down: 62, high: 64, wide: 32 }
 /** What the marks mean that nobody could guess. */
@@ -116,12 +114,12 @@ export const createWholeMap = (): WholeMap => {
       map.draw(run, seconds, wasShut ? 1 : seconds)
       const part = 1 - (1 - open) ** 3
       const { left, right, top, bottom } = map.box()
-      const x = between(small.left, left - AROUND, part)
-      const y = between(small.top, top - AROUND, part)
-      const width = between(small.right, right + AROUND, part) - x
-      const height = between(small.bottom, bottom + AROUND, part) - y
+      const x = mix(small.left, left - AROUND, part)
+      const y = mix(small.top, top - AROUND, part)
+      const width = mix(small.right, right + AROUND, part) - x
+      const height = mix(small.bottom, bottom + AROUND, part) - y
       ground.clear().roundRect(x, y, width, height, 16 + 12 * part)
-      ground.fill({ color: LEAD, alpha: between(0.62, 0.92, part) })
+      ground.fill({ color: LEAD, alpha: mix(0.62, 0.92, part) })
       if (part > 0.5) drawPanes(ground, x, y, width, height)
       // The little map has a thin line, and the large one the frame of a window.
       for (const [color, wide] of FRAME) {

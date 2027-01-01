@@ -38,23 +38,33 @@ import {
 
 const SKIN = "#e89a6c"
 const SKIN_DEEP = "#8a4448"
-const BEARD = "#ee7c20"
+const BEARD = "#f98a1e"
 const BEARD_DEEP = "#8e3a34"
 const BEARD_HIGH = "#ffd070"
-const LINEN = "#e8cc9a"
+const LINEN = "#f6e2b8"
 const LINEN_LIGHT = "#fff0cc"
-const LINEN_DEEP = "#9a6248"
-const CAP = "#6a9c3c"
+const LINEN_DEEP = "#a8785a"
+const CAP = "#6fb03a"
 const CAP_DEEP = "#1c4a48"
 const CAP_HIGH = "#d0e878"
 const WHEAT = "#ffc83e"
 const WHEAT_DEEP = "#b0602a"
-const STONE = "#a4a6b8"
+/** As the flowers that stand in the wheat. */
+const CORNFLOWER = "#3f7be8"
+const CORNFLOWER_DEEP = "#2a2f8e"
+const STONE = "#b4b6c6"
 const STONE_DEEP = "#4c4878"
 const MOUSE = "#c4bcd4"
 const IRON = "#4c4668"
 const WOOD = "#a8683a"
 const WOOD_DEEP = "#4e2440"
+
+/** Few and large panes, each with one light on it: he is seen from across a room. */
+const lit = (glass: Glass): Glass =>
+  glass.map((shape) => ({
+    ...shape,
+    painted: { relief: 0.7, depth: 0.55, ...shape.painted },
+  }))
 
 /** Where the middle of the stone is, and how far it reaches from there. */
 const STONE_AT = 122
@@ -577,27 +587,13 @@ const beard: Shape = {
     deep: BEARD_DEEP,
     high: BEARD_HIGH,
     round: 34,
-    depth: 0.85,
-    hatch: 0.12,
+    depth: 0.6,
     strokes: [
-      ...between(
-        [-46, -34, -46, -6, -36, 16, -40, 32],
-        [-24, -24, -30, 2, -22, 26, -18, 50],
-        4,
-        (points, i) => line(points, i % 2 ? 1.6 : 2.6, { strength: 0.66 }),
-      ),
-      ...between(
-        [-16, -18, -18, 6, -10, 32, -4, 56],
-        [18, -18, 14, 6, 22, 34, 30, 56],
-        6,
-        (points, i) => line(points, i % 2 ? 2.8 : 1.6, { strength: 0.66 }),
-      ),
-      ...between(
-        [32, -20, 30, 4, 36, 24, 40, 46],
-        [50, -28, 52, -4, 46, 18, 52, 38],
-        3,
-        (points) => line(points, 2, { strength: 0.6 }),
-      ),
+      // One long wave in each lock.
+      line([-40, -26, -42, 2, -34, 24, -34, 40], 2.6, { strength: 0.6 }),
+      line([-8, -12, -10, 12, 0, 34, 6, 54], 2.8, { strength: 0.6 }),
+      line([10, -12, 8, 10, 16, 30, 22, 48], 2, { strength: 0.5 }),
+      line([42, -20, 42, 2, 42, 22, 46, 40], 2.4, { strength: 0.6 }),
       // Flour has settled where he rubs his chin.
       wash([-2, -4, 10, 0, 24, -4], 13, 0.42, "#fff2d8"),
       wash([40, -20, 48, 0, 42, 20], 7, 0.45, "light"),
@@ -740,7 +736,6 @@ const ear: Glass = [
 ]
 
 const hat: Glass = [
-  ...ear,
   {
     // Too much cloth, that sinks to one side like dough.
     points: [
@@ -755,16 +750,9 @@ const hat: Glass = [
       deep: CAP_DEEP,
       high: CAP_HIGH,
       round: 24,
-      hatch: 0.12,
       strokes: [
-        ...between(
-          [-52, -16, -44, -6, -32, -2],
-          [-26, -38, -22, -18, -18, -4],
-          3,
-          (points) => line(points, 2, { strength: 0.6 }),
-        ),
+        line([-44, -30, -38, -14, -26, -4], 2.2, { strength: 0.6 }),
         line([2, -38, 14, -24, 16, -8], 2.2, { strength: 0.6 }),
-        line([24, -36, 36, -22, 38, -8], 1.8, { strength: 0.5 }),
         wash([-8, -42, 22, -39, 44, -24], 7, 0.45, "light"),
       ],
     },
@@ -840,21 +828,14 @@ const body: Glass = [
       deep: LINEN_DEEP,
       high: "#fff4d2",
       round: 40,
-      depth: 0.85,
-      hatch: 0.14,
+      depth: 0.6,
       strokes: [
         // It is tight over his belly.
         line([-62, -20, -48, -12, -36, -14], 2.2, { strength: 0.55 }),
         line([-58, -2, -46, 2, -34, -2], 2, { strength: 0.5 }),
         line([64, -22, 52, -13, 40, -15], 2.2, { strength: 0.55 }),
-        ...between(
-          [-24, 14, -20, 4, -8, -2],
-          [48, 12, 42, 2, 30, -4],
-          5,
-          (points) => line(points, 1.8, { strength: 0.5 }),
-        ),
         wash([44, -52, 56, -30, 56, -8], 8, 0.36, "light"),
-        wash([-30, -60, 4, -40, 44, -60], 24, 0.55),
+        wash([-30, -60, 4, -44, 44, -60], 18, 0.45),
       ],
     },
   },
@@ -872,6 +853,36 @@ const body: Glass = [
       strokes: along([-62, 0, -34, 8, 0, 10, 34, 8, 62, 0], 13, (x, y) =>
         line([x - 3, y + 4, x + 3, y - 4], 1.7, { strength: 0.65 }),
       ),
+    },
+  },
+]
+
+/** It is tied behind his neck, and flies after him. */
+const neckerchief: Glass = [
+  {
+    points: [
+      0, -12, 24, -19, 52, -23, 84, -31, 104, -27, 90, -12, 99, 3, 82, 14, 92,
+      30, 58, 23, 26, 17, 0, 12,
+    ],
+    colors: [CORNFLOWER, "#5a92f4"],
+    isSharp: true,
+    cut: (x, y) => Math.floor((x + y * 0.3) / 34),
+    painted: {
+      deep: CORNFLOWER_DEEP,
+      high: "#9cc4ff",
+      round: 11,
+      depth: 0.7,
+      strokes: [
+        line([6, 0, 40, 0, 76, -4], 2, { strength: 0.5 }),
+        wash([10, -9, 42, -15, 84, -24], 5, 0.35, "light"),
+        // White dots, as such a one has.
+        ...[
+          [22, -7],
+          [40, 11],
+          [56, -12],
+          [72, 7],
+        ].map(([x, y]) => spot(ring(x, y, 2.6).slice(0, 24), "#fff6e2")),
+      ],
     },
   },
 ]
@@ -984,7 +995,6 @@ const millstone: Glass = [
       deep: STONE_DEEP,
       high: "#f2f0ea",
       round: 15,
-      hatch: 0.1,
       strokes: [
         // Furrows as millstones have, with the flour of years in them.
         ...Array.from({ length: 8 }, (_, i) => (i / 8) * Math.PI * 2).flatMap(
@@ -999,8 +1009,7 @@ const millstone: Glass = [
               strength: 0.75,
               paint: "#fff2d8",
             }),
-            line(furrow(turn, 14, 14), 2.2, { strength: 0.6 }),
-            line(furrow(turn, 23, 14), 1.7, { strength: 0.5 }),
+            line(furrow(turn, 17, 14), 2, { strength: 0.5 }),
           ],
         ),
         // A chip that he is sorry about.
@@ -1067,23 +1076,27 @@ export const miller: HeroGlass = {
     eyes: { x: 20, y: -42 },
     nearShoulder: { x: 46, y: -82 },
     farShoulder: { x: -44, y: -80 },
+    cape: { x: -34, y: -84 },
   },
-  helm,
-  hat,
+  helm: lit(helm),
+  hat: lit(hat),
+  // The ear of wheat is loose, and nods after all that he does.
+  tip: { glass: lit(ear), x: -30, y: -22 },
+  cape: lit(neckerchief),
   eyes: {
     calm: eyesIn("calm"),
     tired: eyesIn("tired"),
     fierce: eyesIn("angry"),
     hurt: eyesIn("shut"),
   },
-  body,
-  nearArm: sleeve(CAP),
-  farArm: sleeve("#4a7434"),
-  nearLeg: clog("#b8743c"),
-  farLeg: clog("#8a5230"),
-  weapon: millstone,
+  body: lit(body),
+  nearArm: lit(sleeve(CAP)),
+  farArm: lit(sleeve("#4f8234")),
+  nearLeg: lit(clog("#c87e3e")),
+  farLeg: lit(clog("#945834")),
+  weapon: lit(millstone),
   weaponLength: STONE_AT + STONE_SIZE,
   glow: { color: "#c87a30", floor: "#ffc878" },
   bladeLight: ["#fff0d0", "#ffd9a0", "#f3e4c4"],
-  ownColors: [BEARD, LINEN, CAP, WHEAT],
+  ownColors: [BEARD, LINEN, CAP, CORNFLOWER],
 }

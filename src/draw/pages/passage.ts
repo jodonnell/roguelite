@@ -7,6 +7,7 @@ import { PASSAGE_WORDS, storeyOf } from "./plates/passage"
 import { createPortrait } from "./portrait"
 import { createSurface } from "./surface"
 import { CREAM, fitTo, GOLD, say, SEA } from "./text"
+import { smooth } from "@/src/draw/between"
 
 const WRAP = PASSAGE_WORDS.w - 60
 
@@ -14,11 +15,6 @@ const WRAP = PASSAGE_WORDS.w - 60
 const CLIMBS = 1.5
 /** Before that, one sees where it was. */
 const STARTS = 0.35
-
-const smooth = (part: number) => {
-  const at = Math.max(0, Math.min(1, part))
-  return at * at * (3 - 2 * at)
-}
 
 /** Between two parts of the castle: all of it, cut open, and how far up one is. */
 export const createPassagePage = (): Page => {

@@ -1,5 +1,13 @@
 import { isDown } from "@/src/sim/foes/bridegoneFalls"
-import { alongLines, line, ring, spot, type Stroke, wash } from "../glass/brush"
+import {
+  alongLines,
+  line,
+  ring,
+  round,
+  spot,
+  type Stroke,
+  wash,
+} from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { limb, soften } from "../glass/shapes"
@@ -87,8 +95,8 @@ const body: Glass = [
     ...LEAD,
     painted: coat(
       [
-        spot(ring(-5, -12, 3.2).slice(0, 24), FLOWER),
-        spot(ring(-3, -27, 3.2).slice(0, 24), FLOWER),
+        spot(round(-5, -12, 3.2), FLOWER),
+        spot(round(-3, -27, 3.2), FLOWER),
         wash([-16, 2, 0, 5, 14, 2], 7, 0.35),
       ],
       14,
@@ -136,7 +144,7 @@ const fore: Glass = [
     colors: [LINING],
     light: 1.3,
     outer: 4.5,
-    painted: lining([spot(ring(7, 28, 2.6).slice(0, 24), FLOWER)], 4),
+    painted: lining([spot(round(7, 28, 2.6), FLOWER)], 4),
   },
   {
     points: soften([-8, 33, 8, 33, 13, 42, 10, 54, 4, 60, -3, 60, -10, 51]),
@@ -212,7 +220,7 @@ const hat: Glass = [
       strokes: [
         line([-10, -14, -11, -30, -16, -58], 3, { paint: "light" }),
         ...[-20, -30, -44, -55].map((y) =>
-          spot(ring(6 + (y + 20) * 0.12, y, 2.6).slice(0, 24), "ink"),
+          spot(round(6 + (y + 20) * 0.12, y, 2.6), "ink"),
         ),
       ],
     },
@@ -282,7 +290,7 @@ const flower: Glass = [
   ...Array.from({ length: 5 }, (_, i) => {
     const turn = (i / 5) * Math.PI * 2 - 1.3
     return {
-      points: ring(Math.cos(turn) * 7, Math.sin(turn) * 7, 6.4).slice(0, 24),
+      points: round(Math.cos(turn) * 7, Math.sin(turn) * 7, 6.4),
       colors: [FLOWER],
       light: 1.45,
       outer: 3.6,
@@ -290,7 +298,7 @@ const flower: Glass = [
     }
   }),
   {
-    points: ring(0, 0, 4).slice(0, 24),
+    points: round(0, 0, 4),
     colors: ["#fff2c0"],
     light: 1.5,
     outer: 2.6,

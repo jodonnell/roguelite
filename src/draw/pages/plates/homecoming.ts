@@ -2,7 +2,7 @@ import { fan, shards, strips } from "@/src/draw/glass/cuts"
 import { box, ellipse } from "@/src/draw/glass/shapes"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import type { Plate } from "./plate"
-import { PANEL_GLASS } from "./wall"
+import { PANEL_GLASS, starAt } from "./wall"
 
 /** Where the lamp in the belfry is, once all of the castle is seen. */
 export const LAMP = { x: 960, y: 384 }
@@ -65,14 +65,12 @@ export const homecomingPlate: Plate = {
       [1850, 560, 10],
       [80, 590, 11],
     ]) {
-      on("stars")(
-        Array.from({ length: 8 }, (_, i) => {
-          const far = i % 2 ? size * 0.42 : size * 1.4
-          const turn = (i / 8) * Math.PI * 2
-          return [x + Math.sin(turn) * far, y - Math.cos(turn) * far]
-        }).flat(),
-        { colors: ["#fff3c4"], light: 1.2, unlit: 0.4, lead: 3 },
-      )
+      on("stars")(starAt(x, y, size), {
+        colors: ["#fff3c4"],
+        light: 1.2,
+        unlit: 0.4,
+        lead: 3,
+      })
     }
     on("far hills")(hills(664, 26, 2), {
       colors: ["#2c4a86", "#34548e", "#28447c"],
