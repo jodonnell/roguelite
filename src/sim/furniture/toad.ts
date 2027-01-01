@@ -36,11 +36,15 @@ const mouthOf = ({ x, y }: Piece) => ({
 })
 
 /** The nearest foe that is before him, and near enough. */
-const preyOf = (piece: Piece, { rooms, at }: Run): Foe | undefined => {
+const preyOf = (
+  piece: Piece,
+  { rooms, at }: Run,
+  reach = REACH,
+): Foe | undefined => {
   const mouth = mouthOf(piece)
   const farTo = ({ x, y }: Foe) => Math.hypot(x - mouth.x, y - mouth.y)
   return rooms[at].foes
-    .filter((foe) => foe.x < mouth.x && farTo(foe) < REACH)
+    .filter((foe) => foe.x < mouth.x && farTo(foe) < reach)
     .sort((a, b) => farTo(a) - farTo(b))[0]
 }
 
@@ -82,6 +86,17 @@ const boxes = ({ x, y }: Piece): Box[] => [
   },
 ]
 
+/** He was called by the bell on his desk, and not poked: then he serves anybody. */
+const CALLED = "called"
+
+/** Calls him, if he has nothing to do and somebody waits. Tells whether he comes. */
+export const callToad = (piece: Piece, run: Run): boolean => {
+  if (piece.state !== "" || !preyOf(piece, run, Infinity)) return false
+  setState(piece, CALLED)
+  tell(run, piece, "croaks")
+  return true
+}
+
 /**
  * A toad who waits to be called in. Whoever pokes him wakes him, and he puts out his
  * tongue: at a foe, or right across the room, where it can be walked on.
@@ -114,8 +129,9 @@ export const toad: FurnitureKind = {
     tell(run, piece, "croaks")
   },
   step(piece, run) {
-    if (piece.state === "wakes" && piece.steps >= WAKE_STEPS) {
-      const prey = preyOf(piece, run)
+    const isCalled = piece.state === CALLED
+    if ((isCalled || piece.state === "wakes") && piece.steps >= WAKE_STEPS) {
+      const prey = preyOf(piece, run, isCalled ? Infinity : REACH)
       piece.spin = prey?.id ?? -1
       setState(piece, prey ? "licks" : "reaches")
       if (!prey) tell(run, piece, "reaches")

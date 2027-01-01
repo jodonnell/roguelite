@@ -132,6 +132,7 @@ const tricks = (type: string): Entry[] => [
     "lightsOut 1",
     "shownOut 0",
     "shownOut 1",
+    "skittles 1",
   ].map((told) => pairOf(type, told)),
   ...["torch 1", "torch 2", "torch 3"].map((told) => pairOf(type, told)),
 ]

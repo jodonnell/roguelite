@@ -100,6 +100,7 @@ const LEVELS: Readonly<Record<string, number>> = {
   "saw cracks": 1.29,
   "shownOut 0": 2.26,
   "shownOut 1": 0.91,
+  "skittles 1": 1.23,
   skylurk: 0.65,
   "slipsmith squirt": 0.82,
   sloshpot: 1.25,

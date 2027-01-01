@@ -7,6 +7,7 @@ import { lightsOut } from "./lightsOut"
 import type { Pair } from "./pair"
 import { pincers } from "./pincers"
 import { shownOut } from "./shownOut"
+import { skittles } from "./skittles"
 import { torch } from "./torch"
 
 /** Everything that two foes do together: see `stepPairs.ts`. */
@@ -19,6 +20,7 @@ export const pairs = {
   lightsOut,
   pincers,
   shownOut,
+  skittles,
   torch,
 } satisfies Record<string, Pair>
 

@@ -313,7 +313,16 @@ export const startRun = ({
   // After the crowning, as some of the others stay away from a champion.
   introduce(keeper, inside, almanac)
   const inOneGo = isFirst ? IN_ONE_GO : []
-  sendMore(court, castle, inside, plans, almanac, holds, part, inOneGo)
+  sendMore(
+    court,
+    castle,
+    inside,
+    plans,
+    almanac,
+    holds,
+    { part, gone },
+    inOneGo,
+  )
   const first = inside[castle.start]
   const [door] = first.doors
   // One comes in by the front door, or further in at the side across from the way on. But

@@ -1,6 +1,6 @@
 import { boxOf, type Box } from "@/src/sim/body"
 import { floorUnder } from "@/src/sim/finds/harm"
-import { isStoneAt } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
 import { type Door, type Place, tell } from "./door"
@@ -53,6 +53,26 @@ const isInStone = (run: Run, { x, y }: Place) => {
   return [left + 1, x, right - 1].some((aside) =>
     [top + 1, (top + y) / 2, y - 1].some((at) => isStoneAt(grid, aside, at)),
   )
+}
+
+/**
+ * Where he comes out of it: there, or as near as he has room, on its way to him. He may be
+ * in a hurry while it is still on its way through a wall.
+ */
+export const wayOut = (run: Run, door: Door): Place => {
+  const { x, y } = door
+  if (!door.comes) return { x, y }
+  const { hero } = run
+  const [aside, down] = [hero.x - x, hero.y - y]
+  const far = Math.hypot(aside, down)
+  for (let gone = 0; gone < far; gone += CELL / 4) {
+    const there = {
+      x: x + (aside / far) * gone,
+      y: y + (down / far) * gone,
+    }
+    if (!isInStone(run, there)) return there
+  }
+  return { x: hero.x, y: hero.y }
 }
 
 const stop = (run: Run, door: Door) => {
