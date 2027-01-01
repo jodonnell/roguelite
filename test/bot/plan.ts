@@ -180,6 +180,15 @@ const dives = SIDES.flatMap((way) => [
   plan({ way, dashAt: 1, after: 0, turnAt: 30 }),
   plan({ way, attackAt: 1, turnAt: 3, after: -way }),
 ])
+/** It fishes for as long as it has time, or turns its load first, to throw what fits. */
+const fishing = [
+  plan({ castAt: 0, castFor: 38 }),
+  plan({ castAt: 0, castFor: 50, attackAt: 52 }),
+  ...SIDES.flatMap((way) => [
+    plan({ way, castAt: 0, castFor: 2, after: 0, turnAt: 3 }),
+    plan({ way, castAt: 0, castFor: 2, attackAt: 4, after: 0, turnAt: 7 }),
+  ]),
+]
 
 /** She points as she goes, and lets herself be carried out of the way. */
 const points = [1, -1, 0].flatMap((way) => [
@@ -223,7 +232,7 @@ export const SACKS: readonly Plan[] = [1, -1, 0].flatMap((way) => [
 export const OWN_PLANS: Partial<
   Record<HeroName, Readonly<{ ground: readonly Plan[]; air: readonly Plan[] }>>
 > = {
-  angler: { ground: dives, air: dives },
+  angler: { ground: [...dives, ...fishing], air: dives },
   beekeeper: { ground: points, air: points },
   bellguard: { ground: guardOnGround, air: guardInAir },
   foxglove: { ground: casting(), air: castingInAir() },

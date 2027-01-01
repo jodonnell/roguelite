@@ -3,6 +3,7 @@ import { giveFind } from "@/src/sim/finds/bag"
 import type { FoeName } from "@/src/sim/foes"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
+import { fightsOf } from "./doorward"
 import { alone, inRoom, put, type Scene } from "./scenes"
 
 /** From this step on, for so many steps, these keys are held. */
@@ -104,5 +105,28 @@ export const anglerFilms = {
     beats: [[10, 1, "spell"]],
     steps: 170,
   }),
+  /** One after the other, as each is thrown in its own way. */
+  "angler-throws": angler({
+    foes: [[9, "tollcrab"]],
+    beats: [
+      [10, 130, "spell"],
+      [150, 1, "attack"],
+      [200, 1, "attack"],
+      [250, 1, "attack"],
+    ],
+    steps: 300,
+  }),
+  /** A tap changes what bites next, and the oar brings that up. */
+  "angler-chooses": angler({
+    foes: [[2.6, "tollcrab"]],
+    beats: [
+      [10, 2, "spell"],
+      [60, 2, "spell"],
+      [110, 1, "attack"],
+      [150, 1, "attack"],
+    ],
+    steps: 190,
+  }),
   "angler-idle": angler({ steps: 620 }),
+  ...fightsOf("angler", "boat"),
 }

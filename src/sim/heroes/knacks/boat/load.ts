@@ -21,22 +21,28 @@ type Flight = Readonly<{
   breaks?: boolean
   /** So often it jumps on, off a foe or the floor. */
   hops?: number
+  /** It eats what flies at the angler. */
+  eats?: boolean
+  /** On top of the boat it takes one hit of this kind, and stays. */
+  holds?: "shot" | "blow"
 }>
 
 /** How a foe flies that is thrown, or one of the things out of the moat. */
 export const FLIGHTS: Readonly<Record<"foe" | MoatName, Flight>> = {
   foe: { vx: 25, vy: -6, gravity: 1.1, damage: 3.6, around: 60 },
-  // Straight ahead, and through all of them.
+  // Straight ahead, through all of them, and it eats what they have thrown.
   pike: {
     vx: 30,
     vy: -2,
     gravity: 0.3,
-    damage: 3.1,
+    damage: 3.5,
     around: 20,
     pierces: true,
+    eats: true,
+    holds: "shot",
   },
-  // It kicks one, and then the next.
-  boot: { vx: 19, vy: -7, gravity: 1, damage: 2.4, around: 30, hops: 2 },
+  // It kicks one, and then the next. One who is broad gets all three kicks.
+  boot: { vx: 19, vy: -7, gravity: 1, damage: 2.2, around: 30, hops: 2 },
   // It is full of mud, and no guard stops it.
   helmet: {
     vx: 17,
@@ -45,6 +51,7 @@ export const FLIGHTS: Readonly<Record<"foe" | MoatName, Flight>> = {
     damage: 3.9,
     around: 95,
     breaks: true,
+    holds: "blow",
   },
 }
 
@@ -63,8 +70,10 @@ export const SNAP_STEPS = 12
 export type Load = {
   /** For how long it has been up there. */
   steps: number
+  /** It has taken a hit and stayed, which it does only once. */
+  isSpent?: boolean
   /** It snaps this way just now, with a bosun's whistle. */
-  snap?: { left: number; x: number; y: number }
+  snap?: { left: number; x: number; y: number; far: number }
 } & ({ look: "foe"; foe: number } | { look: MoatName; body: Body })
 
 /** The same, once it flies through the room. */
@@ -77,6 +86,8 @@ export type Toss = Load & {
   struck: number[]
   /** For how long it had been on the boat. */
   aboard: number
+  /** It was hit on the boat, and flies at who did that. */
+  isAnswer?: boolean
   /** It is on its way back since so many steps, from there. */
   home?: { steps: number; x: number; y: number }
 }
