@@ -11,11 +11,11 @@ const APART = 1.6
 /** How far a firefly gets from the way that all of them go. */
 const STRAYS = 15
 /** How far while they hang where she has left them. */
-const HANGING = 46
+const HANGING = 34
 
 const createFly = () => {
   const wings = [createPart(flyWing).view, createPart(flyWing).view]
-  const body = createGlowing(fly, GLOW)
+  const body = createGlowing(fly, GLOW, 0.4)
   const view = new Container({ children: [wings[0], body.view, wings[1]] })
   return {
     view,
@@ -82,16 +82,16 @@ export const createSwarm = () => {
           .lineTo(b.x, b.y)
           .stroke({
             color: GLOW,
-            width: 26 * left * swell,
-            alpha: 0.13 * left,
+            width: 18 * left * swell,
+            alpha: 0.08 * left,
             cap: "round",
           })
           .moveTo(a.x, a.y)
           .lineTo(b.x, b.y)
           .stroke({
             color: "#f4ffd0",
-            width: 7 * left * swell,
-            alpha: 0.4 * left,
+            width: 5 * left * swell,
+            alpha: 0.28 * left,
             cap: "round",
           })
       }
@@ -108,7 +108,7 @@ export const createSwarm = () => {
         const last = loose > 0.5 ? stray(now - 1, before) : before
         const next = loose > 0.5 ? place : here
         const turn = Math.atan2(next.y - last.y, next.x - last.x)
-        one.pose(place, turn, now + i * 3, (0.95 - i * 0.07) * swell)
+        one.pose(place, turn, now + i * 3, (0.72 - i * 0.05) * swell)
       })
     },
     clear() {

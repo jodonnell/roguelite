@@ -45,9 +45,9 @@ describe("the spare egg", () => {
   })
 })
 
-describe("the miller's sourdough spine", () => {
+describe("the miller's leaky sack", () => {
   const hitWhile = (level: number, keys: Parameters<typeof play>[1]) => {
-    const run = wearing("sourdoughSpine", { hero: "miller", level })
+    const run = wearing("leakySack", { hero: "miller", level })
     play(run, keys, 3)
     const { health } = run.hero
     expect(hurtHero(run, 40, 0)).toBe(true)

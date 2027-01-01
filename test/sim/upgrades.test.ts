@@ -4,7 +4,7 @@ import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { buy, costOf, createLegacy, endRun, isOpen } from "@/src/sim/legacy"
-import { spillCake } from "@/src/sim/loot"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import {
   beforeOf,
@@ -160,17 +160,26 @@ describe("the upgrades", () => {
     expect(paying).toEqual(["deepPurse"])
   })
 
-  it("bring more of a fallen purse home in one place only, and never more than half", () => {
+  it("bring more of a fallen purse home with the same purse, and never more than half", () => {
     const shareWith = (levels: Levels) => statsOf(heir, levels).homeShare
     const plain = shareWith({})
     expect(names.filter((name) => shareWith({ [name]: 1 }) !== plain)).toEqual([
-      "footedPurse",
+      "deepPurse",
     ])
-    const { levels, cost } = upgrades.footedPurse
-    expect(shareWith({ footedPurse: levels })).toBeCloseTo(0.5)
-    // It is a goal for later.
-    for (const name of ["whetstone", "porridge", "quiltedVest"] as const)
-      expect(cost).toBeGreaterThan(5 * upgrades[name].cost)
+    const { levels } = upgrades.deepPurse
+    expect(shareWith({ deepPurse: levels })).toBeCloseTo(0.5)
+    expect(shareWith({ deepPurse: levels - 1 })).toBeLessThan(0.45)
+  })
+
+  it("say of the purse what it does", () => {
+    const { goldShare, homeShare } = statsOf(heir, {})
+    upgrades.deepPurse.brings?.forEach((line, i) => {
+      const now = statsOf(heir, { deepPurse: i + 1 })
+      const more = Math.round((now.goldShare / goldShare - 1) * 100)
+      expect(line).toContain(`${more}% more gold`)
+      expect(now.homeShare).toBeGreaterThan(homeShare)
+      expect(line).toContain(`${Math.round(now.homeShare * 100)}%`)
+    })
   })
 
   it.each(names)("%s changes its heroes at every level", (name) => {
@@ -184,8 +193,10 @@ describe("the upgrades", () => {
         expect(statsOf({ ...heir, hero }, { [name]: 1 })).toEqual(without)
         continue
       }
+      // The first level of this one puts something down, and the others are stats.
+      const from = name === "dogEar" ? 2 : 1
       let last = statsOf({ ...heir, hero }, {})
-      for (let level = 1; level <= Math.min(levels, 5); level += 1) {
+      for (let level = from; level <= Math.min(levels, 5); level += 1) {
         const next = statsOf({ ...heir, hero }, { [name]: level })
         expect(next, `${hero} at level ${level}`).not.toEqual(last)
         last = next
@@ -264,18 +275,28 @@ describe("the upgrades", () => {
     expect(dashesIn(2)).toBe(3)
   })
 
-  it("make every cake heal more, with the pie", () => {
+  it("bring a pie that heals once a room is cleared, and not before", () => {
     const healed = (level: number) => {
       const run = runWith("warmPie", level)
       run.hero.health = 1
-      spillCake(run, run.hero.x, run.hero.y)
-      const events = playUntil(run, ({ hero }) => hero.health > 1)
-      // What it says is what it does.
-      const cake = events.find(({ type }) => type === "cake")
-      expect(cake).toMatchObject({ value: run.hero.health - 1 })
+      const { foes } = run.rooms[run.at]
+      const [first, last] = [foes[0], { ...foes[0], id: 999 }]
+      foes.push(last)
+      last.stunSteps = 1e6
+      hurtFoe(run, first, first.health, 1)
+      play(run, {}, STEPS_PER_SECOND)
+      expect(run.hero.health).toBe(1)
+      hurtFoe(run, last, last.health, 1)
+      const events = play(run, {}, STEPS_PER_SECOND)
+      // It comes by itself, and what it says is what it does.
+      const pies = events.filter(({ type }) => type === "cake")
+      expect(pies).toHaveLength(level > 0 ? 1 : 0)
+      if (level > 0)
+        expect(pies).toMatchObject([{ value: run.hero.health - 1 }])
       return run.hero.health
     }
+    expect(healed(0)).toBe(1)
+    expect(healed(1)).toBeGreaterThan(1)
     expect(healed(3)).toBeGreaterThan(healed(1))
-    expect(healed(1)).toBeGreaterThan(healed(0))
   })
 })

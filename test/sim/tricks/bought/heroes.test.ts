@@ -37,13 +37,13 @@ const telling = (
 const lost = (foe: { health: number }) => HEALTH - foe.health
 
 describe("the sixth bee", () => {
-  it("is one more bee at each level", () => {
+  it("brings a friend, so that there are two more at each level", () => {
     const bees = (level: number) => {
       const { knack } = telling("sixthBee", level, []).run.hero
       return knack?.of === "beekeeper" ? knack.bees.length : 0
     }
-    expect(bees(1)).toBe(bees(0) + 1)
-    expect(bees(2)).toBe(bees(0) + 2)
+    expect(bees(1)).toBe(bees(0) + 2)
+    expect(bees(2)).toBe(bees(0) + 4)
   })
 })
 

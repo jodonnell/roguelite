@@ -12,7 +12,6 @@ import { isElusive, isRiposte } from "@/src/sim/heroes/styles/grandmother"
 import { ownStats } from "@/src/sim/heirs"
 import type { Run } from "@/src/sim/state"
 import type { Forecast } from "./forecast"
-import type { Cast } from "./magpie"
 
 /** What the fencer's own way to fight does in the thoughts of a bot. */
 type Fencer = Readonly<{
@@ -61,6 +60,12 @@ export const fencerIn = (run: Run, hero: Hero): Fencer | null => {
   }
 }
 
+/** What a press of the knack would bring, and foes that can do nothing for so many steps. */
+type Cast = Readonly<{
+  worth: number
+  calms: readonly (readonly [foe: number, steps: number])[]
+}>
+
 const NEEDLE_REACH = 720
 const LEVEL = 150
 /** What it hopes for from a foe that is on the thread. */
@@ -85,7 +90,7 @@ export const sewAs = (
   hero: Hero,
   { foes }: Forecast[number],
 ): Cast => {
-  const nothing: Cast = { worth: -1, calms: [], shot: null }
+  const nothing: Cast = { worth: -1, calms: [] }
   const { knack } = run.hero
   if (knack?.of !== "grandmother") return nothing
   const { damage } = ownStats(run)
