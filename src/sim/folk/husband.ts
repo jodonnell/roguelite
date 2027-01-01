@@ -44,7 +44,7 @@ const TALES: readonly (readonly Line[])[] = [
     "When its cloak opens, that is the lining. It is very ticklish about the lining.",
   ],
   [
-    "It learns, the Vespergilt. One thing from each of yours that it keeps.",
+    "The further in one meets the Vespergilt, the more tricks it has.",
     {
       text: "If it holds its hands before the gold, wait. It wants you to be rude first.",
       mood: "sly",

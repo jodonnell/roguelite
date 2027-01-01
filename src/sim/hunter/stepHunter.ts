@@ -19,6 +19,7 @@ import {
   wayThrough,
 } from "./flight"
 import { isAfterLucky } from "@/src/sim/lucky/lucky"
+import { cunningIn } from "./hoard"
 import { type Hunter, hunterOf, hungerFor, patienceFor } from "./hunter"
 import { doorsFrom, isBeforeLord, isOpenTo } from "./roads"
 
@@ -119,6 +120,7 @@ export const releaseHunter = (run: Run, before?: Hunter | null) => {
   putAt(hunter, placeAway(run, room, middleOfDoor(door)))
   run.hunter = hunter
   foe.hoard = run.hoard
+  foe.cunning = cunningIn(run.part)
 }
 
 type What =

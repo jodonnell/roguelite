@@ -24,15 +24,15 @@ const HALL = [
 
 const WREN = { hero: "bellguard", name: "Wren", gold: 500 } as const
 
-/** It has learned so much, and stands so far away in its own shape. */
+/** It uses so many of its tricks, and stands so far away in its own shape. */
 const facing = (cunning: number, aside = 260, kept = [WREN]) => {
   const run = runIn(HALL)
   const { hero } = run
   const foe = createFoe("vespergilt", 9999, hero.x + aside, hero.y - 60)
-  const hoard = { ...NO_HOARD, gold: 1000, kept, cunning }
+  const hoard = { ...NO_HOARD, gold: 1000, kept }
   run.rooms[run.at].foes = [foe]
   run.hoard = hoard
-  Object.assign(foe, { hoard })
+  Object.assign(foe, { hoard, cunning })
   // Only what it does is asked here, not where it goes.
   run.hunter = null
   playUntil(run, () => foe.attack === "stands")
@@ -61,7 +61,7 @@ const lostBy = (
   return health - run.hero.health
 }
 
-describe("what the hunter learns from heirs", () => {
+describe("what the hunter does further in", () => {
   it("does nothing new before that", () => {
     const { run, foe, hero } = facing(0)
     const seen = new Set<string>()
@@ -145,7 +145,7 @@ describe("the rush that comes back", () => {
 describe("the purse that is a trap", () => {
   /** By then a quick player has seen its hands. */
   const SEEN = 18
-  it("is there only once it has learned that", () => {
+  it("is there only if it uses so many tricks", () => {
     const has = (cunning: number) => {
       const { run, foe, hero } = facing(cunning, 130, [])
       let baited = false

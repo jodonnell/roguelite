@@ -70,11 +70,11 @@ const theirs = ({
     ...run.hoard,
     gold: sumOf(kept),
     taken: sumOf(kept),
-    cunning: Math.min(6, kept.length),
     felled: kept.length,
     kept,
   })
   const { foe } = hunter
+  foe.cunning = Math.min(6, kept.length)
   return {
     game: gameOf(run),
     steps,
@@ -211,7 +211,7 @@ export const hoardFilms = {
   "hoard-bell": () => {
     const kept = familyOf(3, LATER)
     const gold = sumOf(kept)
-    const hoard = { ...NO_HOARD, kept, gold, cunning: 3, felled: 3 }
+    const hoard = { ...NO_HOARD, kept, gold, felled: 3 }
     const run = emptyCastle({ seed: 3, hoard })
     const isBell = ({ kind }: { kind: string }) => kind === "purseBell"
     const room = run.rooms.findIndex(({ pieces }) => pieces.some(isBell))

@@ -490,7 +490,7 @@ if (isWanted("hunter")) {
 }
 
 if (isWanted("cunning")) {
-  // Whether it can still be beaten once it knows all of its tricks.
+  // Whether it can still be beaten where it uses all of its tricks.
   const rows = []
   for (const isTaught of [false, true]) {
     for (const cunning of isTaught ? [3, 6] : [0, 1, 3, 4, 6]) {
@@ -498,9 +498,9 @@ if (isWanted("cunning")) {
       const kept = HEROES.slice(0, cunning).map((hero) => {
         return { hero, name: "Bot", gold: 300 }
       })
-      const hoard = { gold: 300 * cunning, kept, cunning }
+      const hoard = { gold: 300 * cunning, kept }
       const more = { felled: cunning, taken: 300 * cunning, returned: [] }
-      const jobs = runs(81, { spent, hoard: { ...hoard, ...more } }).map(
+      const jobs = runs(81, { spent, cunning, hoard: { ...hoard, ...more } }).map(
         (job) => ({
           ...job,
           kind: "duel",
@@ -531,7 +531,7 @@ if (isWanted("cunning")) {
     }
   }
   print(
-    "decent: duels to the end with the hunter, by what it has learned",
+    "decent: duels to the end with the hunter, by how many of its tricks it uses",
     rows,
   )
 }
@@ -702,7 +702,6 @@ if (isWanted("hoard")) {
           ).length,
           "it holds, in the middle": sums[Math.floor(sums.length / 2)],
           "and at most": sums.at(-1),
-          cunning: round(mean(list.map(({ hoard }) => hoard.cunning)), 1),
         }
       }).filter(({ families }) => families > 0),
     )

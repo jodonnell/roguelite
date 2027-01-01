@@ -10,7 +10,7 @@ import { setHoard } from "./hoard"
 import { HURTS } from "./hurts"
 
 /*
- * What the hunter throws, once it has learned to: the gold of the family, and the things
+ * What the hunter throws, far into the castle: the gold of the family, and the things
  * of heirs whom it has felled. Each can be got out of the way of, and most can be struck.
  */
 

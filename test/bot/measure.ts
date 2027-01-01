@@ -218,7 +218,7 @@ type Result = Readonly<{
   /** What it wore at the end, by name and tier. */
   worn: readonly string[]
   /** What the hunter had of the family before this run, and after it. */
-  hoard: Readonly<{ before: number; after: number; cunning: number }>
+  hoard: Readonly<{ before: number; after: number }>
   /** The blueprints that it had on it in the end, and whether it got home with them. */
   prints: number
   isSafe: boolean
@@ -338,6 +338,8 @@ export type Setting = Readonly<{
   luck?: Luck
   /** What the hunter has of the gold of the family. */
   hoard?: Hoard
+  /** How many of its tricks it uses, if that isn't up to the part of the castle. */
+  cunning?: number
   remembered?: Remembered
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
@@ -650,7 +652,6 @@ export const playRun = (setting: Setting) => {
     hoard: {
       before: setting.hoard?.gold ?? 0,
       after: run.hoard.gold,
-      cunning: run.hoard.cunning,
     },
     made: 0,
   }
@@ -836,6 +837,7 @@ export const playDuel = (
   const { hunter } = run
   if (!hunter) throw new Error("Nobody hunts here")
   const { foe } = hunter
+  foe.cunning = setting.cunning ?? foe.cunning
   const health = foe.health
   const come = () => Object.assign(hunter, { mood: "hunts", fresh: foe.health })
   hunter.room = at

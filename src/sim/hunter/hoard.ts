@@ -16,8 +16,6 @@ export type Hoard = Readonly<{
   gold: number
   /** Whose things it wears: those it felled since it was last beaten, the newest last. */
   kept: readonly Keepsake[]
-  /** How much it has learned from them, from 0 to `MOST_CUNNING`. */
-  cunning: number
   /** How many it ever felled, and how much of the family's gold it ever got. */
   felled: number
   taken: number
@@ -28,42 +26,41 @@ export type Hoard = Readonly<{
 export const NO_HOARD: Hoard = {
   gold: 0,
   kept: [],
-  cunning: 0,
   felled: 0,
   taken: 0,
   returned: [],
 }
 
-/** It learns no more from heirs after this many. */
-export const MOST_CUNNING = 6
-
-/** What it can do by now: see `foes/vespergilt.ts`. */
-export const cunningOf = ({ hoard }: Pick<Foe, "hoard">): number =>
-  hoard?.cunning ?? 0
+/**
+ * How many of its tricks it uses in each part of the castle: see `foes/vespergilt.ts`. The
+ * further in, the more, and whom it has felled teaches it nothing.
+ */
+const TRICKS_IN = [0, 1, 3, 4, 6]
+export const cunningIn = (part: number): number => TRICKS_IN[part] ?? 0
+export const cunningOf = ({ cunning }: Pick<Foe, "cunning">): number =>
+  cunning ?? 0
 
 /** What it holds once it has felled one more. */
 export const takeFrom = (hoard: Hoard, heir: Keepsake): Hoard => ({
   ...hoard,
   gold: hoard.gold + heir.gold,
   kept: [...hoard.kept, heir],
-  cunning: Math.min(MOST_CUNNING, hoard.cunning + 1),
   felled: hoard.felled + 1,
   taken: hoard.taken + heir.gold,
 })
 
-/** What it holds with gold that it has only found. It learns nothing by that. */
+/** What it holds with gold that it has only found. */
 export const addTo = (hoard: Hoard, gold: number): Hoard => ({
   ...hoard,
   gold: hoard.gold + gold,
   taken: hoard.taken + gold,
 })
 
-/** And once somebody has beaten it: nothing, and it has lost some of its nerve. */
+/** And once somebody has beaten it: nothing. */
 const emptiedBy = (hoard: Hoard, name: string): Hoard => ({
   ...hoard,
   gold: 0,
   kept: [],
-  cunning: Math.max(0, hoard.cunning - 1),
   returned:
     hoard.gold > 0
       ? [...hoard.returned, { name, gold: hoard.gold }]

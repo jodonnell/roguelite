@@ -123,7 +123,7 @@ const DROP_STEPS = 34
 const DROP_REST = 60
 
 /**
- * What it learns from each heir that it fells: a rush that comes back, coins that roll
+ * What it does besides, further into the castle: a rush that comes back, coins that roll
  * from where it lands, a purse that is a trap, the throw, a second throw, the rain. They
  * come on top of its blows and never instead of them, or it would be easier by them.
  */
@@ -271,7 +271,7 @@ const hasLostHero = (foe: Foe, run: Run) =>
   wayToHero(foe, run).distance > OUT_OF_REACH ||
   !seesHero(foe, run)
 
-/** Whether it would rather do one of the things that it has learned, now and then. */
+/** Whether it would rather do one of its tricks, now and then. */
 const learned = (foe: Foe, run: Run, distance: number): string | null => {
   const cunning = cunningOf(foe)
   if (cunning < THROWS || !foe.hoard) return null

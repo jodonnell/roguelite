@@ -3,7 +3,6 @@ import { onward } from "@/src/sim/descent"
 import {
   cunningOf,
   type Hoard,
-  MOST_CUNNING,
   NO_HOARD,
   takeFrom,
 } from "@/src/sim/hunter/hoard"
@@ -12,9 +11,10 @@ import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { createLegacy, endRun, learnedIn } from "@/src/sim/legacy"
 import { launch } from "@/src/sim/shots"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { parts } from "@/src/sim/parts"
 import type { Run } from "@/src/sim/state"
 import { createOldFamily } from "../family"
-import { play, playUntil } from "../play"
+import { newRun, play, playUntil } from "../play"
 import { chased, huntOf } from "./hunts"
 
 const WREN = { name: "Wren Tully", hero: "bellguard", gold: 300 } as const
@@ -159,21 +159,24 @@ describe("the hoard of the hunter", () => {
     expect(learnedIn(createLegacy(1), run).hoard.gold).toBe(0)
   })
 
-  it("makes it more cunning with each heir, up to a point", () => {
-    expect(cunningOf({})).toBe(0)
-    expect(after(WREN).cunning).toBe(1)
+  it("teaches it nothing, however many it has felled", () => {
     const many = after(...Array.from({ length: 20 }, () => ODA))
-    expect(many.cunning).toBe(MOST_CUNNING)
     expect(many.gold).toBe(20 * ODA.gold)
+    expect(cunningOf(met(many).foe)).toBe(cunningOf(met().foe))
   })
 
-  it("leaves it a step less cunning when it loses that", () => {
-    const { run, foe } = met(after(WREN, ODA, WREN))
+  it("is held by one that has more tricks the further in it is met", () => {
+    const tricks = parts.map((_, part) =>
+      cunningOf(huntOf(newRun({ part, isHunted: true })).foe),
+    )
+    expect(tricks[0]).toBe(0)
+    expect(tricks).toEqual(tricks.toSorted((a, b) => a - b))
+    expect(new Set(tricks).size).toBe(parts.length)
+  })
+
+  it("gives nothing back that it never had", () => {
+    const { run, foe } = met()
     hurtFoe(run, foe, 1e6, 1)
-    expect(run.hoard.cunning).toBe(2)
-    const { run: other, foe: fresh } = met()
-    hurtFoe(other, fresh, 1e6, 1)
-    expect(other.hoard.cunning).toBe(0)
-    expect(other.hoard.returned).toEqual([])
+    expect(run.hoard.returned).toEqual([])
   })
 })

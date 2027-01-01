@@ -148,6 +148,8 @@ export type Foe = Body & {
   hunt?: Hunt
   /** And what it holds of the family's. It is never changed in place either. */
   hoard?: Hoard
+  /** How many of its tricks the hunter uses here. */
+  cunning?: number
   /** It is the lucky one: it runs, or fights as its kind does. See `lucky/`. */
   luck?: "runs" | "fights"
   /** It kneels, or is on the ribbon: see `wild/ribbon.ts`. It holds no room. */

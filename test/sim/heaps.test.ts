@@ -66,7 +66,7 @@ describe("the purse of whoever falls", () => {
 
   it("teaches the hunter nothing, and hangs it no hat on", () => {
     const { hoard } = fall(LORD, 400)
-    expect(hoard).toMatchObject({ cunning: 0, felled: 0, kept: [] })
+    expect(hoard).toMatchObject({ felled: 0, kept: [] })
   })
 
   it("comes home whole with whoever comes home", () => {
