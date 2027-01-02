@@ -79,6 +79,7 @@ import { omnibusFilms } from "./omnibus"
 import { openFilms } from "./open"
 import { paceFilms } from "./pace"
 import { crowdFiveFilms } from "./crowdFive"
+import { lookFiveFilms } from "./lookFive"
 import { partFiveFilms } from "./partFive"
 import { partFoeFilms } from "./partFoes"
 import { partOneFilms } from "./partOne"
@@ -209,6 +210,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...openFilms,
   ...paceFilms,
   ...crowdFiveFilms,
+  ...lookFiveFilms,
   ...partFiveFilms,
   ...partFoeFilms,
   ...partOneFilms,
