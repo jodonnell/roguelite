@@ -280,7 +280,7 @@ export const omnibus = dress("omnibus", {
       ],
     },
     strike: { pose: { laurels: { turn: -0.5, x: -14 } } },
-    rest: { pose: { laurels: { turn: 0.3, y: 10, x: 10 } } },
+    rest: { pose: { laurels: { turn: 0.12, y: 10, x: -14 } } },
   },
   stirs(scene): Pose {
     const { foe, time } = scene
