@@ -16,7 +16,8 @@ import {
 } from "./tools"
 
 const TIMBER = ["#5a4848", "#64504e", "#504044", "#6c5852"]
-const BONE = ["#b0a890", "#bcb49a", "#a49c88", "#c4bca2"]
+const BONE = ["#d8c49c", "#e4d2ac", "#ccb690"]
+const FLESH = ["#2c6c84", "#34788e", "#26607c"]
 const HEMP = ["#8a7450", "#947e58"]
 const PORTHOLES = [27, 70]
 const inAttic = (x: number, y: number) =>
@@ -40,11 +41,95 @@ const spine = (cut: Cutter, from: number, to: number, row: number) => {
   for (const x of range(from + 0.5, to - 0.5, 2)) {
     cut(ellipse(at(x), at(row + GAP + 0.18), 15, 10, 12), {
       colors: BONE,
-      light: 0.4,
+      light: 0.56,
       unlit: 0.5,
+      shines: true,
       lead: 4.4,
     })
   }
+}
+
+/** What is left of the whale by moonlight: as large as it was, and as blue. */
+const shadow = (cut: Cutter) => {
+  const flesh = {
+    colors: FLESH,
+    light: (x: number, y: number) =>
+      0.16 + 0.34 * Math.max(0, 1 - Math.abs(y / at(1) - 11.4) / 6) + x / 4e5,
+    unlit: 0.56,
+    shines: true,
+    isSoft: true,
+    // Long waves, as if it still swam
+    cut: (x: number, y: number) =>
+      Math.floor((y + Math.sin(x / 240) * 34) / 74) * 31 +
+      Math.floor((x + y) / 420),
+    lead: 5,
+    inner: 2.2,
+  }
+  // Its tail, held up at the far end
+  cut(
+    cells(
+      69,
+      11.6,
+      73.6,
+      10.3,
+      75.2,
+      8.8,
+      73,
+      7.6,
+      72.4,
+      5,
+      75.4,
+      6,
+      76.6,
+      7.6,
+      78.4,
+      7,
+      81.6,
+      7.6,
+      79.8,
+      9.4,
+      77.2,
+      9.8,
+      75.4,
+      12,
+      69,
+      14,
+    ),
+    { ...flesh, cut: fan(at(75.6), at(9), 22) },
+  )
+  cut(
+    cells(
+      14,
+      10.9,
+      24,
+      9.8,
+      40,
+      9.4,
+      56,
+      10,
+      70,
+      11.2,
+      71.4,
+      12.3,
+      70,
+      13.4,
+      58,
+      15.4,
+      42,
+      16.4,
+      24,
+      16.2,
+      15,
+      14.6,
+    ),
+    flesh,
+  )
+  // A fin, where its arm was
+  cut(cells(28, 14, 32, 13.8, 36.4, 15.9, 29.6, 15.8), {
+    ...flesh,
+    colors: ["#347e92", "#3c889a"],
+    cut: fan(at(27), at(13.4), 26),
+  })
 }
 
 const ribs = (cut: Cutter) => {
@@ -58,8 +143,9 @@ const ribs = (cut: Cutter) => {
     ])
     cut(limb(cells(...bow), [13, 13, 12, 11, 9, 7, 3]), {
       colors: BONE,
-      light: 0.44,
-      unlit: 0.66,
+      light: 0.6,
+      unlit: 0.5,
+      shines: true,
       cut: level(110),
       lead: 5,
     })
@@ -68,7 +154,13 @@ const ribs = (cut: Cutter) => {
 
 /** It smiles, as all of them do. */
 const skull = (cut: Cutter) => {
-  const bone = { colors: BONE, light: 0.48, unlit: 0.66, lead: 6 }
+  const bone = {
+    colors: BONE,
+    light: 0.66,
+    unlit: 0.28,
+    shines: true,
+    lead: 6,
+  }
   // The lower jaw rests on the floor.
   cut(
     cells(
@@ -93,7 +185,7 @@ const skull = (cut: Cutter) => {
       6.4,
       14.8,
     ),
-    { ...bone, light: 0.4, isSoft: true, cut: upright(100) },
+    { ...bone, light: 0.56, isSoft: true, cut: upright(100) },
   )
   cut(
     cells(
@@ -194,6 +286,7 @@ export const atticBeams: Character = {
   },
   stone: ["#3c3440", "#463c46", "#342e3c", "#4c424a"],
   window: null,
+  windowsAt: [{ x: 84, y: 7.4 }],
   shine: { x: at(48), y: at(7) },
   sun: { x: at(48), y: -460 },
   hasNave: false,
@@ -203,7 +296,7 @@ export const atticBeams: Character = {
   hasRoses: false,
   back(cut) {
     slab(cut, [1, 0, 95, 16], {
-      colors: ["#34565f", "#3c5e66", "#2e4e5a", "#466870"],
+      colors: ["#34565f", "#375962", "#31535d"],
       light: inAttic,
       unlit: 0.62,
       cut: bricks(330, 62, 2),
@@ -219,6 +312,7 @@ export const atticBeams: Character = {
         light: 0.38,
         cut: level(210),
       })
+      if (Math.abs(x - 48) < 20) continue
       const lean = x < 48 ? 2 : -2
       beam(cut, [x, roofAt(x) + 2.4, x + lean, roofAt(x + lean) - 0.4], 8, {
         colors: TIMBER,
@@ -262,6 +356,7 @@ export const atticBeams: Character = {
     for (const x of [19.4, 25, 32.4, 38.6, 58, 65.4]) {
       rope(cut, x, x > 30.5 && x < 53 ? 9.4 : 10.4)
     }
+    shadow(cut)
     ribs(cut)
     skull(cut)
     spine(cut, 18, 31, 10)

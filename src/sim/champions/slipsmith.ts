@@ -14,9 +14,9 @@ const WALK_SPEED = 4
 /** Slower than the slowest hero, or nobody would ever get anything back. */
 const RUN_SPEED = 6.6
 const WAITS_STEPS = 34
-const WINDUP_STEPS = 40
+const WINDUP_STEPS = 48
 /** Cornered, it has less time to make up its mind. */
-const CORNERED_STEPS = 30
+const CORNERED_STEPS = 42
 /** In the last of them it doesn't turn any more. */
 const AIMED_STEPS = 12
 const SLIDE_SPEED = 17

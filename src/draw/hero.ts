@@ -24,6 +24,7 @@ import {
   picturesOf,
 } from "./heroes/figure"
 import { type HeroFigure, INK, type Spot } from "./look"
+import { workedOf } from "./upgrades/worked"
 import { weaponLooks } from "./weapons"
 import { createFlying } from "./weapons/flying"
 import { armWith, type Scene } from "./weapons/weapon"
@@ -81,13 +82,20 @@ const figureOf = ({ glass, figure, other }: Shown, run: Run): HeroFigure => {
 const GAUGE_PLACE = { x: 196, y: 104 }
 
 /** What it has on, it has on at all times, and whatever it holds. */
-const wearing = (glass: HeroGlass, gear: Dress): HeroGlass => {
+const wearing = (
+  glass: HeroGlass,
+  gear: Dress,
+  worked: HeroGlass["worked"],
+): HeroGlass => {
   const { other, armed } = glass
   return {
     ...glass,
     gear,
-    ...(armed && { armed: wearing(armed, gear) }),
-    ...(other && { other: { ...other, glass: wearing(other.glass, gear) } }),
+    worked,
+    ...(armed && { armed: wearing(armed, gear, worked) }),
+    ...(other && {
+      other: { ...other, glass: wearing(other.glass, gear, worked) },
+    }),
   }
 }
 
@@ -101,6 +109,7 @@ export const glassOf = (run: Run): HeroGlass => {
   return wearing(
     withWeapon(hero, weapon),
     dressOf(worn, seenOf(worn, run.levels)),
+    workedOf(run.levels),
   )
 }
 
@@ -145,6 +154,8 @@ export const createHeroView = (sparks: Sparks): HeroView => {
       }
     }
     const knack = knackLooks[run.heir.hero].create(sparks)
+    // By these names `scripts/film/loud.ts` takes them away.
+    knack.before.label = knack.behind.label = "own knack"
     view.addChildAt(knack.before, 0)
     view.addChildAt(knack.behind, 0)
     if (knack.far) far.addChild(knack.far)
@@ -174,6 +185,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     const glass = glassOf(run)
     const figure = createFigure(glass, isSameRun)
     const other = glass.other && createFigure(glass.other.glass, isSameRun)
+    figure.view.label = "figure"
     const scene = showScene(run)
     // Between what of the knack is behind the hero, and what is before it.
     for (const one of [

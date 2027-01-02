@@ -11,8 +11,8 @@ const ACROSS = 12
 const FLIGHT_STEPS = 45
 /** Each gust goes out ever slower, stands still, and is drawn back in ever faster. */
 const GUST = { look: "gust", size: 52, damage: 13, gravity: 0 } as const
-const SPEED = 13
-const DRAWN = 0.21
+const SPEED = 8.5
+const DRAWN = 0.09
 /** It is back after so long, and a little more on the way up a hill. */
 const LASTS = Math.ceil((2 * SPEED) / DRAWN) + 12
 /** For so long it lies open once one has come home. */

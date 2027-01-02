@@ -172,6 +172,26 @@ export const lessons: readonly Lesson[] = [
   },
   {
     room: "guardRoom",
+    // On the way in, before the shelf that a Sloshpot stands on.
+    x: 4.6,
+    y: 9.2,
+    keys: ["up", "+", "attack"],
+    picture: `
+.........
+.........
+.........
+...s.....
+..----...
+.........
+@........
+#########
+`,
+    beats: [[30], [14, "right"], [16], [8, "up", "attack"], [70]],
+    isDone: (run) =>
+      run.hero.move === "swing" && run.hero.isHigh && has(run, "foeHit"),
+  },
+  {
+    room: "guardRoom",
     // The Biter of this room waits right beside it.
     x: 17.4,
     y: 9.2,

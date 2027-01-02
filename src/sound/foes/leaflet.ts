@@ -1,9 +1,10 @@
-import { noise, tone, vary } from "../synth"
+import { noise, slower, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** A few loose pages: three quick pairs of flicks, as of a nervous thumb. */
 export const leaflet: Partial<FoeVoice> = {
-  windup(synth) {
+  windup(quick) {
+    const synth = slower(quick, 1.62)
     ;[0, 0.055, 0.17, 0.225, 0.34, 0.395].forEach((after, i) => {
       const from = i % 2 ? 2900 : 2100
       noise(synth, { from, after, length: 0.032, loud: 0.27, q: 2.4 })

@@ -37,30 +37,6 @@ export const ward: Glass = [
   ),
 ]
 
-const CREAM = "#fff8e0"
-
-/**
- * The sign over a foe that winds up: a red plate that points down at it. It is as large for
- * a small foe as for a great one, and can be read from the sofa.
- */
-export const warning: Glass = [
-  {
-    points: [-31, -92, 31, -92, 35, -84, 25, -28, 0, 0, -25, -28, -35, -84],
-    colors: ["#ff2f18"],
-    isSharp: true,
-    light: 1.7,
-    outer: 7,
-  },
-  {
-    points: [-9, -83, 9, -83, 6, -46, -6, -46],
-    colors: [CREAM],
-    isSharp: true,
-    light: 1.9,
-    outer: 2,
-  },
-  disc(0, -33, 7.5, 7.5, CREAM, { light: 1.9, outer: 2 }),
-]
-
 /** What a boot and the bar through it are cut from. */
 const BOOT = ["#ffdf9a", "#f0c070"]
 const BAR = "#8fd0ff"

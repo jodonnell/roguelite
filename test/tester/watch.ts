@@ -31,8 +31,8 @@ export type Trouble = Readonly<{ what: string; step: number }>
 
 /** Longer than any blow holds everything still. */
 const LONGEST_FREEZE = 60
-/** No shot is of any use for longer than this. */
-const LONGEST_SHOT = 10 * 60
+/** No shot is of any use for longer than this: china flies, and then lies on a table. */
+const LONGEST_SHOT = 11 * 60
 /** What was thrown is home by then, wherever the hero ran. */
 const LONGEST_THROW = 5 * 60
 /** So much longer than its blow a swing lasts at most, if it isn't held back. */
@@ -459,7 +459,7 @@ export const watch = (run: Run) => {
     }
     for (const shot of shots) {
       // A chick waits on the floor for as long as its racket is out of sight.
-      // The Butlerfly's china is cleared away some time after it was laid.
+      // China lies on the table for a while, after all of its way there.
       const isWaiting =
         (shot.look === "chick" || shot.look === "plate") && shot.isDown
       // Some wait for as long as somebody has silenced them.

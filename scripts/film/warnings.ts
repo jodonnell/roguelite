@@ -8,9 +8,9 @@ import { inRoom, type Scene } from "./stage"
  */
 
 /** Common foes of the first two parts, side by side, as each begins to wind up in turn. */
-const inTurn = (kinds: readonly FoeName[]): Scene =>
+const inTurn = (kinds: readonly FoeName[], steps = 300): Scene =>
   inRoom({
-    steps: 300,
+    steps,
     stage(run) {
       const room = run.rooms[run.at]
       Object.assign(room, { foes: [], props: [], pieces: [] })
@@ -51,5 +51,7 @@ export const warningFilms: Readonly<Record<string, () => Scene>> = {
     inTurn(["sloshpot", "candleback", "biter", "puddlewick", "omnibus"]),
   "warnings-quiet": () =>
     inTurn(["overdue", "leaflet", "lonesole", "fortywink", "circumspect"]),
+  "warnings-thrown": () =>
+    inTurn(["sloshpot", "dandelord", "eavesdropper", "battledore"], 420),
   "warnings-stubborn": () => mashing("sloshpot"),
 }

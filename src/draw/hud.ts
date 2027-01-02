@@ -7,7 +7,7 @@ import { hunterOf } from "@/src/sim/hunter/hunter"
 import { isWaiting } from "@/src/sim/loot"
 import { createArrival } from "./hunter/arrival"
 import { barLine } from "./hunter/telling"
-import { createBar } from "./hud/bar"
+import { createBar, panesFor } from "./hud/bar"
 import { createDeedsNote } from "./hud/deeds"
 import { createCandleRow } from "./hud/candles"
 import { type Corner, createClearing } from "./hud/clear"
@@ -83,9 +83,7 @@ const LORD_BOX = {
   bottom: STAGE_HEIGHT,
 }
 
-/** The more health, the more panes. */
-const panesOf = (most: number) =>
-  Math.max(4, Math.min(HEALTH.most, Math.round(most / 16)))
+const panesOf = (most: number) => panesFor(most, HEALTH.most)
 
 /** Where the hero's own health and gold are. */
 const ownBox = (run: Run) => ({

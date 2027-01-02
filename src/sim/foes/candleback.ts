@@ -14,13 +14,13 @@ import {
 const PATROL_SPEED = 2
 const CHARGE_SPEED = 12
 const SIGHT = 620
-const WINDUP_STEPS = 32
+const WINDUP_STEPS = 46
 const CHARGE_STEPS = 60
 const REST_STEPS = 48
 
 /** The wax of its candle flies up as it falls, and comes down so far off on the side of the hero. */
-const WAX = { aside: 118, steps: 46, hangs: 14, damage: 10, size: 36 }
-const WAX_GRAVITY = 0.62
+const WAX = { aside: 118, steps: 60, hangs: 14, damage: 10, size: 36 }
+const WAX_GRAVITY = 0.36
 
 /** The first heir is spared, as it is still learning what a charge is. */
 const spillCandle = (foe: Foe, run: Run) => {

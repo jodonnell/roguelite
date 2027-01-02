@@ -25,7 +25,7 @@ import { fellHunter } from "./hunter/beaten"
 import { isHunter } from "./hunter/hunter"
 import { fellLucky } from "./lucky/beaten"
 import { windednessOf } from "./foes/outOfBreath"
-import { isBentOnIt, isStubborn, STUN_STEPS } from "./foes/stubborn"
+import { isBentOnIt, STUN_STEPS } from "./foes/stubborn"
 import { bearClang, isBrokenOpen, opennessOf, opensFrom } from "./foes/giveWay"
 import { healthAfter, isLuckyOne } from "./lucky/lucky"
 import { blowStats, startMove } from "./hero"
@@ -88,9 +88,12 @@ const MOST_AT_ONCE = 0.8
 /** A blow at a lord that does less than so much of what it could is seen to do little. */
 const DULL = 0.65
 const CLANG_FREEZE = 4
+/** How far the ring of a lucky blow goes. That of a light one goes half as far. */
+export const LUCKY_REACH = 96
 const FELL_FREEZE = 8
 const FOE_THROW_BACK = 13
 const FOE_THROW_UP = 5
+const FOE_THROW_HIGH = 11
 const SPLIT_APART = 9
 const SPLIT_UP = 12
 /** From this weight on, blows don't stop a foe. */
@@ -200,6 +203,10 @@ export const hurtHero = (
     by: fellerBy(by),
     ...(typeof by === "object" && "shot" in by && { shot: by.shot.look }),
   })
+  for (const name of ["quiltedVest", "ironPetticoat"] as const) {
+    const level = run.levels[name] ?? 0
+    if (level > 0) show(run, name, "softens", middleOf(hero), level)
+  }
   tellHurt(run, harm)
   tellWounded(run, before - hero.health)
   if (hero.health === 0 && !hatch(run)) {
@@ -269,7 +276,8 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
     const { health } = run.hero
     feed(run, run.stats.healthPerFoe)
     if (run.hero.health > health) {
-      show(run, "honeyThimble", "feeds", middleOf(run.hero))
+      const fed = run.hero.health - health
+      show(run, "honeyThimble", "feeds", middleOf(run.hero), fed)
     }
   }
   if (isBoss) {
@@ -306,6 +314,8 @@ type HurtOptions = Readonly<{
   push?: number
   /** It neither moves the foe nor stops what it is doing. */
   isLight?: boolean
+  /** It comes from below, and throws the foe up. */
+  isHigh?: boolean
   /** Neither a guard nor a ward stops it. */
   isMighty?: boolean
   /** What flew into it, if that was it. */
@@ -330,6 +340,7 @@ export const hurtFoe = (
     kind = "find",
     push = blowStats(run.hero, run.stats).push,
     isLight = false,
+    isHigh = false,
     isMighty = false,
     look,
     at,
@@ -350,7 +361,7 @@ export const hurtFoe = (
   }
   changeBlow(run, blow)
   sharpen(run, blow)
-  land(run, blow, push)
+  land(run, blow, push, isHigh)
   if (foe.health > 0) {
     natureOf(foe).feels?.(foe, run, { kind, direction, look })
   }
@@ -371,7 +382,7 @@ export const bumpFoe = (...hit: Parameters<typeof hurtFoe>): boolean => {
   return true
 }
 
-const land = (run: Run, blow: Blow, usualPush: number) => {
+const land = (run: Run, blow: Blow, usualPush: number, isHigh: boolean) => {
   const { foe, kind, direction, isMighty, isLight, isPiercing } = blow
   const push = usualPush * blow.push
   const { x } = foe
@@ -419,7 +430,10 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   if (!isAtTrick(foe) && !isLight) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
     foe.vx = (direction * FOE_THROW_BACK * push) / heft
-    foe.vy = -FOE_THROW_UP / heft
+    // From below it is thrown up, but not again until it has come down.
+    const isUp = !foe.isGrounded && !natureOf(foe).flies
+    if (!isHigh || weight >= STEADY_WEIGHT) foe.vy = -FOE_THROW_UP / heft
+    else if (!isUp) foe.vy = -FOE_THROW_HIGH / heft
   }
   run.freeze = Math.max(run.freeze, blowStats(run.hero, run.stats).hitFreeze)
   const canReel = weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight
@@ -438,7 +452,10 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     ...(isLight && { isLight }),
     ...(isBig && { isCrit: true }),
   })
-  if (isTwice) show(run, "luckyPenny", "lucky", middleOf(foe))
+  if (isTwice) {
+    const reach = isLight ? LUCKY_REACH / 2 : LUCKY_REACH
+    show(run, "luckyPenny", "lucky", middleOf(foe), reach)
+  }
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
   const isKept = isAtTrick(foe) || isBentOnIt(foe)
   if (weight < STEADY_WEIGHT && !isKept && !isLight) {
@@ -448,14 +465,6 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
       foe.reeled += Math.max(0, STUN_STEPS - foe.stunSteps)
       foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
       setMood(foe, "idle")
-      // That was the last one it reels from.
-      if (foe.health > 0 && isStubborn(foe))
-        run.events.push({
-          type: "stubborn",
-          x,
-          y: y - foe.height / 2,
-          foe: foe.id,
-        })
     }
   }
   tellHit(run, blow)

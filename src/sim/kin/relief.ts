@@ -1,6 +1,6 @@
 import { atHand } from "@/src/sim/atHand"
 import { CELL } from "@/src/sim/grid"
-import { createHero } from "@/src/sim/hero"
+import { createHero, looksUp } from "@/src/sim/hero"
 import { freshStats, type Heir } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
 import { createKnack } from "@/src/sim/knack"
@@ -112,7 +112,7 @@ export const stepRelief = (run: Run, kin: Kin, isHurt: boolean) => {
     kin.hasAsked = true
     tell(run, "asks", next)
   }
-  const pulls = hero.held.up && canPull(run) && !isHurt
+  const pulls = looksUp(hero) && canPull(run) && !isHurt
   kin.pulled = pulls
     ? kin.pulled + 1
     : isHurt

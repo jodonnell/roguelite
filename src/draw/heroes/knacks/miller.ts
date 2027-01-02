@@ -346,12 +346,12 @@ export const miller: KnackLook = {
     }
 
     return {
-      far: clouds.far,
+      // The boom too: whoever stands in it is seen before it, as a dark shape in a light.
+      far: new Container({ children: [clouds.far, blooms.view] }),
       behind: new Container({
         children: [
           clouds.near,
           extras.view,
-          blooms.view,
           omens.view,
           promise.view,
           wake.view,
@@ -400,10 +400,10 @@ export const miller: KnackLook = {
         clouds.draw(knack.clouds, run.freeze > 0 ? 1 : alpha, time, (cloud) =>
           paling(run, cloud, cloud),
         )
-        // Dough is warmer than flour.
+        // Both hang there for long, so they are dusk. Dough is warmer than flour.
         const tint = run.finds.has.includes("clingingDough")
-          ? "#ffd9a6"
-          : "#ffffff"
+          ? "#b3987e"
+          : "#a89fb6"
         clouds.far.tint = tint
         clouds.near.tint = tint
         extras.draw(run, knack.clouds, run.freeze > 0 ? 1 : alpha, time)
