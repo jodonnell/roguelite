@@ -114,12 +114,13 @@ const walks = (pose: Pose, walked: number) => {
 const rubs: Habit = (pose, at, time) => {
   const part = bell(at, 16, 120)
   const rub = Math.sin(time * 0.3) * part
-  pose.v1 = { turn: -part * 0.16 }
-  pose.v2 = { turn: -part * 0.12 }
+  pose.v1 = { turn: -part * 0.26 }
+  pose.v2 = { turn: -part * 0.2 }
   // Its stick stays where it stands, here and below.
-  pose.nearUpper = { turn: part * 0.24 }
-  pose.farUpper = { turn: rub * 0.1 }
-  pose.farLower = { turn: -rub * 0.24 }
+  pose.nearUpper = { turn: part * 0.4 }
+  pose.farUpper = { turn: rub * 0.2 }
+  pose.farLower = { turn: -rub * 0.44 }
+  pose.neck = { turn: -part * 0.14, x: rub * 2 }
   pose.browNear = { y: part * 4, turn: part * 0.2 }
   pose.browFar = { y: part * 4, turn: -part * 0.2 }
 }
