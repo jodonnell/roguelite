@@ -1,6 +1,7 @@
 import type { Foe } from "./foes/foe"
 import { SCREEN_COLUMNS, SCREEN_ROWS } from "./grid"
 import type { Run } from "./state"
+import { kindOf } from "./stepFoes"
 
 /**
  * How near the picture is to the hero: 0 is as it always was, and 1 to 3 are on trial, a
@@ -52,9 +53,16 @@ export const isInSight = (
 
 /** Who has begun may draw back by so much out of a nearer picture, and doesn't give up. */
 const DRAWS_BACK = 80
-/** Whether a foe is in sight, or has wound up there and is hardly out of it. */
-export const isFoeInSight = (foe: Foe, run: Run): boolean =>
-  isInSight(foe, run, nearOf(run) > 0 && foe.mood === "windup" ? DRAWS_BACK : 0)
+/**
+ * Whether a foe is in sight, or has wound up there and is hardly out of it. What hangs on a
+ * rod is looked for where it hangs, or it would swing out of sight.
+ */
+export const isFoeInSight = (foe: Foe, run: Run): boolean => {
+  if (nearOf(run) === 0) return isInSight(foe, run)
+  const { homeX: x, homeY: y } = foe
+  const at = kindOf(foe.kind).hangs ? { x, y } : foe
+  return isInSight(at, run, foe.mood === "windup" ? DRAWS_BACK : 0)
+}
 
 /** Whoever comes into sight looks for so long first: by then the camera has come too. */
 export const LOOKS_STEPS = 30
