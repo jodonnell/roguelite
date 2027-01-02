@@ -53,6 +53,10 @@ const WINDUPS: Sounds = {
     silver(synth, 587, 0, 0.34)
     const scrape = { after: 0.16, attack: 0.2, length: 0.16, loud: 0.34, q: 5 }
     noise(synth, { from: 700, to: 1500, ...scrape })
+    // His shoe paws the floor, twice.
+    for (const after of [0.34, 0.5]) {
+      noise(synth, { from: 1500, to: 600, after, length: 0.09, loud: 0.3, q: 1.6 }) // prettier-ignore
+    }
   },
   /** Up it goes, and the china on his other hand begins to slide. */
   lid(synth) {
@@ -69,11 +73,14 @@ const WINDUPS: Sounds = {
       noise(synth, { from: 480 + i * 260, to: 860 + i * 300, ...twist })
     }
   },
-  /** The seams give, and there is silk in the air. */
+  /** All of his silk goes up, is drawn around him, and rustles there. */
   above(synth) {
-    const rip = { attack: 0.06, length: 0.14, loud: 0.3, q: 1.2 }
-    noise(synth, { from: 1800, to: 700, ...rip })
-    wings(later(synth, 0.14), 6, 0.5, 0.42)
+    flap(synth, { pitch: 420, after: 0, length: 0.16, loud: 0.46 })
+    const folds = { after: 0.12, attack: 0.05, length: 0.16, loud: 0.4, q: 1 }
+    noise(synth, { from: 1900, to: 380, ...folds })
+    for (const [i, after] of [0.32, 0.43, 0.52, 0.59].entries()) {
+      flap(synth, { pitch: 300 + i * 50, after, length: 0.06, loud: 0.24 })
+    }
   },
   /** Soles that hurry to the end of the table, and a small hum: he has an idea. */
   cloth(synth) {
@@ -171,6 +178,12 @@ const ANTICS: Sounds = {
     silver(synth, 880, 0.34, 0.22)
   },
   serves,
+  /** The small bell on a dinner table: always as long before he lets go, whatever it is. */
+  rings(synth) {
+    for (const after of [0, 0.07]) {
+      bell(synth, { pitch: 2093, after, length: 0.34, loud: 0.34, bent: 0.01 })
+    }
+  },
   /** Like a racket, if rackets were silver. */
   returns(synth) {
     thump(synth, 170, 0.5, 0.1)
@@ -209,12 +222,15 @@ const ANTICS: Sounds = {
 
 /** He warns for so much longer before these than they were written for. */
 const LONGER: Readonly<Record<string, number>> = {
-  china: 1.35,
-  cloche: 1.2,
-  lid: 1.15,
-  napkin: 1.55,
-  above: 1.35,
-  soup: 1.25,
+  china: 1.6,
+  cloche: 1.5,
+  lid: 1.45,
+  napkin: 1.95,
+  above: 1.6,
+  cloth: 1.2,
+  pudding: 1.3,
+  soup: 1.42,
+  tray: 1.2,
 }
 
 /** The boss: a butler who has kept dinner warm for a hundred years. */

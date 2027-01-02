@@ -27,7 +27,7 @@ export const biter = dress("biter", {
   parts: {
     crown: {
       on: "upper",
-      at: [24, -31],
+      at: [26, -48],
       late: 0.12,
       hops: 0.3,
       glass: coronet(44, 34, 3, "#c86aff"),

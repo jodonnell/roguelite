@@ -160,6 +160,7 @@ export const anticWords = (): string[] => [
   "rubric flops",
   "rubric hops",
   "skylurk blinks",
+  "rodomontade shuts",
   "rodomontade startled",
   "rodomontade strikes",
   "rodomontade struck",

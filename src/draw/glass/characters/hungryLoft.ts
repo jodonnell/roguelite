@@ -127,10 +127,10 @@ const rafters = (cut: Cutter) => {
   // A swing, and a coffin of a violin, to get up to the hatch by
   const rope = { colors: ["#a08a5c"], light: 0.5 }
   for (const x of [27.4, 30.6]) {
-    beam(cut, [x, 1.9, x, 6.5], 0.14, rope)
-    cut(ellipse(at(x), at(6.6), 10, 12, 10), { ...rope, lead: 3 })
+    beam(cut, [x, 1.9, x, 7.5], 0.14, rope)
+    cut(ellipse(at(x), at(7.6), 10, 12, 10), { ...rope, lead: 3 })
   }
-  board(cut, [27, 6, 4, 0.34], { ...BEAM, light: 0.54, unlit: 0.98 })
+  board(cut, [27, 7, 4, 0.34], { ...BEAM, light: 0.54, unlit: 0.98 })
   cut(
     cells([
       33, 4, 39, 4, 39, 4.6, 38.7, 5.15, 37.8, 5.45, 36.9, 5.35, 36.2, 4.95,
