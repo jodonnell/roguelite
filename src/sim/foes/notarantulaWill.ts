@@ -1,26 +1,22 @@
 import type { Box, Direction } from "@/src/sim/body"
+import { clamp } from "@/src/sim/between"
+import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { Foe } from "./foe"
 
 /*
- * What the Notarantula reads out: pages with a picture of what comes, and the seal of
- * whoever gets it. One of them may be turned over, and then it is the other one's.
+ * What the Notarantula reads out: a page with a picture of what comes, and the seal of
+ * whoever gets it. A blow turns it over, and then it is hers.
  */
 
-export type ThingName = "bath" | "carpet" | "silver" | "cat" | "tea"
+export type ThingName = "bath" | "carpet" | "cat"
+/** The last page of all has the three of them on it. */
+export type PageName = ThingName | "all"
 /** Whose face is on the seal. */
 export type Heir = "hero" | "lord"
 
-/** One page, and where it hangs. */
-export type Clause = Readonly<{
-  thing: ThingName
-  heir: Heir
-  /** Which of the places for pages it hangs at, from 0. */
-  slot: number
-  state: "waits" | "read" | "done"
-  /** It is read together with the one before it. */
-  isTied: boolean
-}>
+/** What she is reading out, and where that hangs. */
+export type Page = Readonly<{ what: PageName; heir: Heir; x: number }>
 
 /** Something that is left to somebody, as long as it is in the hall. */
 export type Thing = Readonly<{
@@ -35,6 +31,7 @@ export type Thing = Readonly<{
    * her to whom it came.
    */
   phase: "warns" | "comes" | "lies" | "back" | "held"
+  /** Less than none as long as others come before it. */
   steps: number
   /** Which way it goes. */
   way: Direction
@@ -47,33 +44,38 @@ export type Thing = Readonly<{
 
 /** It is never changed in place. */
 export type Will = Readonly<{
-  page: readonly Clause[]
-  things: readonly Thing[]
-  /** A page was turned already, and the wax of the others is dry. */
-  isSpent: boolean
-  /** For how many steps the pages have hung there. */
+  page: Page | null
+  /** For how many steps the page has hung there. */
   age: number
-  /** Where she wants to stand. */
-  toX: number
-  /** How many pages she has written since she last cracked. */
-  rounds: number
-  /** She has had her tea. */
-  isBrisk: boolean
+  things: readonly Thing[]
+  /** What she still does before she has to catch her breath. */
+  row: readonly string[]
+  /** Which row that was. */
+  last: number
   /** How long she still holds on to what she was left. */
   holds: number
+  /** How far blows in a row have her wig slip, from 0 to 1. Then she sees nothing. */
+  slipped: number
+  /** So many steps ago she was last hit, and her health then. */
+  quiet: number
+  had: number
+  /** Where she has put her own seal on the floor, and how long ago. */
+  print: Readonly<{ x: number; age: number }> | null
   /** Where the hero was when she looked up. */
   came: number
 }>
 
 export const NOTHING: Will = {
-  page: [],
-  things: [],
-  isSpent: false,
+  page: null,
   age: 0,
-  toX: 0,
-  rounds: 0,
-  isBrisk: false,
+  things: [],
+  row: [],
+  last: -1,
   holds: 0,
+  slipped: 0,
+  quiet: 0,
+  had: 0,
+  print: null,
   came: 0,
 }
 
@@ -82,20 +84,49 @@ export const setWill = (foe: Foe, what: Partial<Will>) => {
   foe.will = { ...willOf(foe), ...what }
 }
 
-/** The middle of each place where a page may hang, in a hall of one screen. */
-export const SLOTS = [360, 960, 1560] as const
-/** So high the lower edge of a page is over the floor, and how large it is. */
-export const SHEET = { over: 104, width: 176, height: 226 }
+export const widthOf = ({ rooms, at }: Run) => rooms[at].grid[0].length * CELL
 
-export const sheetBox = (foe: Foe, slot: number): Box => {
+/** So high the lower edge of a page is over the floor, and how large it is. */
+export const SHEET = { over: 56, width: 176, height: 226 }
+/** The last page of all is as large as all that is on it. */
+export const sizeOf = (what: PageName) => (what === "all" ? 1.32 : 1)
+
+export const sheetBox = (foe: Foe, { x, what }: Page): Box => {
   const bottom = foe.homeY - SHEET.over
+  const half = (SHEET.width / 2) * sizeOf(what)
   return {
-    left: SLOTS[slot] - SHEET.width / 2,
-    right: SLOTS[slot] + SHEET.width / 2,
-    top: bottom - SHEET.height,
+    left: x - half,
+    right: x + half,
+    top: bottom - SHEET.height * sizeOf(what),
     bottom,
   }
 }
+
+/** She holds it out before her, and later behind her: so far it is from her then. */
+const BEFORE = 120
+const BEHIND = 180
+/** And the last one is as far away from the hero as one can get in time. */
+const AWAY = 400
+const EDGE = 190
+
+const placeFor = (foe: Foe, run: Run, what: PageName): number => {
+  const wide = widthOf(run)
+  const isIn = (x: number) => x > EDGE && x < wide - EDGE
+  if (what === "all") {
+    const beyond = run.hero.x + foe.facing * AWAY
+    return isIn(beyond)
+      ? beyond
+      : clamp(foe.x - foe.facing * AWAY, EDGE, wide - EDGE)
+  }
+  const far = foe.cracks === 0 ? BEFORE : -BEHIND
+  return clamp(foe.x + foe.facing * far, EDGE / 2, wide - EDGE / 2)
+}
+
+export const hangUp = (foe: Foe, run: Run, what: PageName) =>
+  setWill(foe, {
+    page: { what, heir: "hero", x: placeFor(foe, run, what) },
+    age: 0,
+  })
 
 /** What she does by herself, for whoever shows it or lets it be heard. */
 export const antic = (
@@ -114,39 +145,22 @@ export const antic = (
 export const notaryIn = ({ rooms, at }: Run): Foe | undefined =>
   rooms[at].foes.find(({ kind }) => kind === "notarantula")
 
-/** Whether a blow turns this page over now. */
-export const canTurn = (foe: Foe, { state }: Clause) => {
-  const { isSpent } = willOf(foe)
-  if (isSpent || foe.attack === "wake") return false
-  return state === "waits" || (state === "read" && foe.mood === "windup")
+/** The page that a blow turns over now. */
+export const pageToTurn = (foe: Foe): Page | null => {
+  const { page } = willOf(foe)
+  return foe.mood === "windup" && page?.heir === "hero" ? page : null
 }
 
-const otherOf = (heir: Heir): Heir => (heir === "hero" ? "lord" : "hero")
-
-/** Turns a page over, if that is still lawful. Tells whether it was. */
-export const turnOver = (foe: Foe, run: Run, slot: number): boolean => {
-  const { page, things } = willOf(foe)
-  const clause = page.find((one) => one.slot === slot)
-  if (!clause) return false
-  const box = sheetBox(foe, slot)
-  const at = { x: SLOTS[slot], y: (box.top + box.bottom) / 2 }
-  if (!canTurn(foe, clause)) {
-    if (clause.state === "waits") antic(foe, run, "dry", at)
-    return false
-  }
-  const heir = otherOf(clause.heir)
+/** Turns the page over: all that she is reading out is hers. */
+export const turnOver = (foe: Foe, run: Run) => {
+  const page = pageToTurn(foe)
+  if (!page) return
   setWill(foe, {
-    isSpent: true,
-    page: page.map((one) => (one === clause ? { ...one, heir } : one)),
-    // What she is reading just now thinks better of it.
-    things: things.map((one) =>
-      one.phase === "warns" &&
-      one.name === clause.thing &&
-      clause.state !== "waits"
-        ? { ...one, heir }
-        : one,
+    page: { ...page, heir: "lord" },
+    things: willOf(foe).things.map((one) =>
+      one.phase === "warns" ? { ...one, heir: "lord" } : one,
     ),
   })
-  antic(foe, run, heir === "lord" ? "turns" : "takes", at)
-  return true
+  const { top, bottom } = sheetBox(foe, page)
+  antic(foe, run, "turns", { x: page.x, y: (top + bottom) / 2 })
 }

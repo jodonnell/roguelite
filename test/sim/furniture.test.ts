@@ -95,9 +95,8 @@ const inRoom = (kind: FurnitureName) => {
   // And without her there is nothing to be read.
   if (kind === "testament") {
     const her = createFoe("notarantula", 900, CELL * 6, CELL * 15)
-    run.rooms[run.at].foes.push(Object.assign(her, { attack: "write" }))
-    const clause = { thing: "bath", heir: "hero", slot: 0 } as const
-    setWill(her, { page: [{ ...clause, state: "waits", isTied: false }] })
+    run.rooms[run.at].foes.push(Object.assign(her, { attack: "bath", mood: "windup" } as const))
+    setWill(her, { page: { what: "bath", heir: "hero", x: her.x + CELL } })
   }
   return run
 }

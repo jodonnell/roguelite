@@ -21,7 +21,6 @@ import { sentShotGlass, sentShotHalos, sentShots } from "./sent"
 import type { ShotView } from "./shotView"
 import { tomeGlass, tomeShot } from "./tome"
 import { weedGlass, weedShots } from "./weeds"
-import { willShotGlass, willShots } from "./will"
 
 type Create = (glow: string) => ShotView
 
@@ -66,7 +65,6 @@ export const shotPictures: Readonly<Record<ShotLook, ShotPicture>> = {
   ...family(insomniarchShots, insomniarchShotGlass, insomniarchShotGlass),
   ...family(dishShots, dishGlass),
   ...family(weedShots, weedGlass, weedGlass),
-  ...family(willShots, willShotGlass, willShotGlass),
   ...family(gearShots, gearShotGlass),
   ...family(againShots, againShotGlass, againShotHalos),
   ...family(hoardShots, hoardShotGlass, hoardShotGlass),
