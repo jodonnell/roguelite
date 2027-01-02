@@ -383,6 +383,67 @@ const isUndone = ({ mood, moodSteps, attack }: Foe) =>
     mood === "rest" ||
     (mood === "windup" && moodSteps >= UNDONE_AT))
 
+/** So long it takes to close what it has in it. */
+const CLOSES = 20
+/** Whether its books are apart, so that one sees what it has in it. */
+const isAjar = ({ mood, moodSteps }: Foe) =>
+  mood !== "idle" || moodSteps < CLOSES
+/** What is hidden in it isn't drawn at all, as that would take as long as if it were. */
+const inside = (
+  glass: Glass,
+  isSeen: (foe: Foe) => boolean = isAjar,
+): Pick<FoeGlass["parts"][string], "looks" | "wears"> => ({
+  looks: { out: glass },
+  wears: (foe) => (isSeen(foe) ? "out" : undefined),
+})
+
+/** Whether it has gone for somebody, or is still on its way back. */
+const isOut = ({ mood, attack }: Foe) =>
+  !attack && (mood === "strike" || mood === "rest")
+
+/** The end of its strap that stays where it is, around the lowest book. */
+const strapEnd: Shape = {
+  points: [-42, 3, -22, 3, -22, -45, -42, -45],
+  colors: [LEATHER],
+  isSharp: true,
+  light: 1.1,
+  outer: 5,
+  painted: {
+    ...leather,
+    round: 8,
+    strokes: [-9, -29].map((y) => spot(round(-32, y, 2.8), "ink")),
+  },
+}
+
+/** Torn off at its end: what its glass leaves behind on its way round the hinge. */
+const streak = (far: number, thick: number, until: number): number[] => {
+  const at = (away: number, turn: number) => [
+    Math.cos(turn) * away,
+    -Math.sin(turn) * away,
+  ]
+  const along = [0.06, 0.25, 0.45, 0.65, 0.85]
+  return [
+    ...along.flatMap((part) => at(far, part * until)),
+    ...at(far - thick * 0.35, until),
+    ...at(far - thick * 0.5, until * 0.8),
+    ...at(far - thick * 0.8, until * 0.88),
+    ...along
+      .toReversed()
+      .flatMap((part) => at(far - thick, part * until * 0.8)),
+  ]
+}
+const smear: Glass = [
+  { color: LEAF, high: LEAF_HIGH, far: 162, thick: 29, until: 1.15 },
+  { color: PAPER, high: PAPER_HIGH, far: 134, thick: 25, until: 0.95 },
+  { color: PLUM, high: PLUM_HIGH, far: 110, thick: 22, until: 1.05 },
+].map(({ color, high, far, thick, until }) => ({
+  points: streak(far, thick, until),
+  colors: [color],
+  light: 1.4,
+  outer: 3,
+  painted: { high, round: 12 },
+}))
+
 /** One of the pages that it raises behind its eyes, as a lizard does its frill. */
 const PAGE = 124
 const page = (color: string, cloth: typeof leaf): Glass => [
@@ -391,21 +452,21 @@ const page = (color: string, cloth: typeof leaf): Glass => [
       -6,
       -5,
       40,
-      -12,
+      -14,
       88,
-      -17,
+      -21,
       112,
-      -18,
+      -22,
       PAGE,
       -6,
       PAGE - 5,
       8,
       108,
-      18,
+      22,
       86,
-      17,
+      21,
       40,
-      12,
+      14,
       -6,
       5,
     ],
@@ -432,7 +493,7 @@ const page = (color: string, cloth: typeof leaf): Glass => [
     },
   },
 ]
-const PAGES = 6
+const PAGES = 5
 /** The first of them is the lowest at its back, and lies on the others. */
 const pageNames = Array.from({ length: PAGES }, (_, i) => `page${i}`)
 const pageParts = Object.fromEntries(
@@ -444,16 +505,20 @@ const pageParts = Object.fromEntries(
       isBehind: true,
       late: 0.06 + i * 0.03,
       points: -2,
-      glass: i % 2 ? page(LEAF, leaf) : page(PLUM, plum),
+      ...inside(
+        i % 2 ? page(LEAF, leaf) : page(PLUM, plum),
+        // The last ones are always there, to sail away when it falls apart.
+        (foe) => i > 1 || isAjar(foe) || habit(foe, "leafs", LEAFS_FOR) > 0,
+      ),
     } as const,
   ]),
 )
-/** How they stand: the first is turned so far, and the last, and so long they are. */
-const fanned = (from: number, to: number, wide = 0) =>
+/** How they stand: the first is turned so far, and the last. */
+const fanned = (from: number, to: number) =>
   Object.fromEntries(
     pageNames.map((name, i) => [
       name,
-      { turn: from + ((to - from) * (PAGES - 1 - i)) / (PAGES - 1), wide },
+      { turn: from + ((to - from) * (PAGES - 1 - i)) / (PAGES - 1) },
     ]),
   )
 
@@ -461,14 +526,10 @@ const fanned = (from: number, to: number, wide = 0) =>
 const SHUT = {
   lowTeeth: { y: 14 },
   topTeeth: { y: -20 },
-  jawTeeth: { y: 22 },
   maw: { tall: -1 },
-  light: { wide: -1, tall: -1 },
-  bellows: { wide: -1 },
-  smear: { tall: -1 },
 } as const
 /** And when it has opened it. */
-const OPEN = { ...SHUT, topTeeth: {}, jawTeeth: {}, maw: {} } as const
+const OPEN = { ...SHUT, topTeeth: {}, maw: {} } as const
 
 /** How far out its jaws are in a snap, which is as far as it hurts. */
 const SNAPS_BY = 114
@@ -507,6 +568,9 @@ const looseEnd: Glass = [
   },
 ]
 
+/** What is not seen of it takes no room either, or it would be held up by that. */
+const FOLDED = { bellows: { wide: -1 }, loose: { wide: -1 } } as const
+
 type Stirs = NonNullable<FoeGlass["stirs"]>
 
 /** It thinks nothing of anybody yet: it breathes like an accordion, and has habits. */
@@ -529,6 +593,7 @@ const lives: Stirs = ({ foe, time, walked, ahead }) => {
   const hop = habit(foe, "squares", 30)
   const wag = Math.sin(time * 0.09) * 0.16
   return {
+    ...FOLDED,
     all: {
       turn: sway(0) * 0.05,
       y: -drop * 4,
@@ -544,15 +609,15 @@ const lives: Stirs = ({ foe, time, walked, ahead }) => {
       y: -lift(-1) * 15,
       x: isWalking ? -Math.sin(at) * 13 : 0,
     },
-    low: { turn: sway(0.5) * 0.03, y: -2 - breath(0) * 2, tall: -hop * 0.1 },
+    low: { turn: sway(0.5) * 0.03, y: 0.5 - breath(0) * 2, tall: -hop * 0.1 },
     middle: {
       x: -sway(0.9) * 7 + slump * 20 + breath(0.4) * 3,
-      y: -4.5 - breath(0.7) * 5 - hop * 4,
+      y: -1 - breath(0.7) * 4.5 - hop * 2,
       turn: slump * 0.05 + breath(0.8) * 0.012,
     },
     top: {
       x: -sway(1.4) * 9 - slump * 34 - breath(0.9) * 4,
-      y: -2.5 - breath(1.4) * 5 + leafs * 3 - hop * 9,
+      y: -0.5 - breath(1.4) * 4.5 + leafs * 3 - hop,
       turn: -leafs * 0.13 - licks * 0.06 + sway(1.6) * 0.03 - slump * 0.09,
     },
     strap: { tall: 0.04 + breath(1.2) * 0.04, turn: slump * 0.07 },
@@ -589,6 +654,8 @@ const threatens: Stirs = ({ foe: { moodSteps } }) => {
   const strain = Math.sin(moodSteps * 1.7) * held * 0.008
   const light = opened * (0.55 + held * 0.35) + (isLast ? 0.35 : 0)
   return {
+    bellows: FOLDED.bellows,
+    loose: moodSteps < UNDONE_AT ? FOLDED.loose : {},
     top: { turn: strain * 2 },
     low: { turn: strain },
     ...Object.fromEntries(
@@ -597,7 +664,7 @@ const threatens: Stirs = ({ foe: { moodSteps } }) => {
         { turn: Math.sin(moodSteps * 1.15 - i * 0.9) * rattle },
       ]),
     ),
-    light: { wide: light, tall: light },
+    light: { wide: light - 1, tall: light - 1 },
     tongue: { turn: Math.sin(moodSteps * 0.45) * 0.22 * opened },
     bookmark: { turn: Math.sin(moodSteps * 0.8) * 0.25 * opened },
     nearBoot: {
@@ -608,12 +675,9 @@ const threatens: Stirs = ({ foe: { moodSteps } }) => {
 
 const bites: Stirs = ({ foe }) => {
   const out = snapOf(foe)
-  const { moodSteps } = foe
-  const streaks = moodSteps < 2 ? 0.6 : 1 - smoothFrom(3, 8, moodSteps)
   return {
     middle: { x: out * SNAPS_BY },
-    bellows: { wide: out },
-    smear: { tall: streaks, wide: -0.4 + out * 0.4 },
+    bellows: { wide: out - 1 },
   }
 }
 
@@ -629,11 +693,12 @@ const pants: Stirs = ({ foe, time }) => {
   return {
     all: { turn: -pull * 0.07, x: -pull * 7 },
     low: { tall: gasp * 0.03, x: gasp * 2 },
-    bellows: { wide: out + gasp * 0.02, tall: gasp * 0.12 },
+    bellows: { wide: out - 1 + gasp * 0.02, tall: gasp * 0.12 },
     middle: { x: out * SNAPS_BY + gasp * 3 },
     top: { turn: -Math.max(0, gasp) * 0.13 },
     topTeeth: { y: Math.max(0, gasp) * 8 },
-    page5: { turn: gasp * 0.1 },
+    page4: { turn: gasp * 0.1 },
+    loose: { wide: -pulls },
     tongue: { wide: gasp * 0.08 },
     nearBoot: { turn: -pull * 0.3 },
     farBoot: { turn: -pull * 0.2 },
@@ -654,7 +719,7 @@ export const omnibus: FoeGlass = {
     low: {
       at: [0, -28],
       hops: 0.2,
-      glass: [...tome(-76, 152, 42, LEAF, leaf), ...corners(76, 42)],
+      glass: [...tome(-76, 152, 42, LEAF, leaf), ...corners(76, 42), strapEnd],
     },
     loose: {
       on: "low",
@@ -669,7 +734,7 @@ export const omnibus: FoeGlass = {
       on: "low",
       at: [0, -42],
       isBehind: true,
-      glass: teeth(-16, 4, -1),
+      ...inside(teeth(-16, 4, -1)),
     },
     // What holds its books together, when they go for somebody.
     bellows: {
@@ -677,7 +742,7 @@ export const omnibus: FoeGlass = {
       at: [-46, -46],
       late: 0.12,
       bends: [-0.5, -0.3, 0, 0.3, 0.55, 0.7],
-      glass: bellows,
+      ...inside(bellows, isOut),
     },
     middle: {
       on: "low",
@@ -686,58 +751,11 @@ export const omnibus: FoeGlass = {
       late: 0.08,
       glass: [...tome(0, 134, 36, PLUM, plum), ...corners(134, 36)],
     },
-    // Where it has just been.
-    smear: {
-      on: "middle",
-      at: [34, -40],
-      isBehind: true,
-      light: LEAF_HIGH,
-      shine: 0.25,
-      // Each of its books leaves one of its own, torn off at its end.
-      glass: [
-        { color: LEAF, high: LEAF_HIGH, y: -34, long: 170 },
-        { color: PAPER, high: PAPER_HIGH, y: -6, long: 140 },
-        { color: PLUM, high: PLUM_HIGH, y: 20, long: 120 },
-      ].map(({ color, high, y, long }) => ({
-        points: [
-          0,
-          y - 15,
-          -long * 0.5,
-          y - 24,
-          -long,
-          y - 44,
-          -long * 0.82,
-          y - 27,
-          -long * 1.06,
-          y - 23,
-          -long * 0.7,
-          y - 9,
-          -long * 0.8,
-          y + 1,
-          -long * 0.3,
-          y + 9,
-          0,
-          y + 13,
-        ],
-        colors: [color],
-        light: 1.35,
-        outer: 3,
-        painted: {
-          high,
-          round: 12,
-          strokes: [
-            line([0, y - 3, -long * 0.4, y - 8, -long * 0.8, y - 22], 5, {
-              paint: high as `#${string}`,
-            }),
-          ],
-        },
-      })),
-    },
     maw: {
       on: "middle",
       at: [4, -34],
       isBehind: true,
-      glass: [
+      ...inside([
         {
           points: [0, 6, 0, -8, 104, -98, 88, -58, 88, -28, 118, 6],
           colors: ["#7a1c5c"],
@@ -756,7 +774,8 @@ export const omnibus: FoeGlass = {
             ),
           },
         },
-      ],
+        ...teeth(32, 4, -1),
+      ]),
     },
     light: {
       on: "middle",
@@ -764,21 +783,19 @@ export const omnibus: FoeGlass = {
       isBehind: true,
       light: "#ffd84a",
       shine: 0.75,
-      glass: [
-        {
-          points: round(0, 0, 25, 18),
-          colors: ["#ffd84a"],
-          light: 1.8,
-          outer: NO_LEAD,
-          painted: { deep: "#f0902c", high: "#fffce0", round: 22 },
-        },
-      ],
-    },
-    jawTeeth: {
-      on: "middle",
-      at: [0, -36],
-      isBehind: true,
-      glass: teeth(36, 4, -1),
+      ...inside(
+        [
+          {
+            points: round(0, 0, 25, 18),
+            colors: ["#ffd84a"],
+            light: 1.8,
+            outer: NO_LEAD,
+            painted: { deep: "#f0902c", high: "#fffce0", round: 22 },
+          },
+        ],
+        ({ mood, attack }) =>
+          !attack && (mood === "windup" || mood === "strike"),
+      ),
     },
     bookmark: {
       on: "middle",
@@ -808,10 +825,22 @@ export const omnibus: FoeGlass = {
       glass: [...tome(0, 146, 42, LEAF, leaf), ...corners(146, 42)],
     },
     ...pageParts,
+    // Where its jaw has just been, as it comes down.
+    smear: {
+      on: "top",
+      isBehind: true,
+      light: LEAF_HIGH,
+      shine: 0.3,
+      ...inside(
+        smear,
+        ({ mood, moodSteps, attack }) =>
+          !attack && mood === "strike" && moodSteps > 5 && moodSteps < 9,
+      ),
+    },
     topTeeth: {
       on: "top",
       isBehind: true,
-      glass: teeth(38, 5, 1),
+      ...inside(teeth(38, 5, 1)),
     },
     eyeFar: { on: "top", at: [102, -41], glass: bulge },
     lampFar: {
@@ -853,24 +882,6 @@ export const omnibus: FoeGlass = {
             relief: 0.5,
             grain: 0,
             strokes: [line([4, 0, 48, 0], 3, { strength: 0.45 })],
-          },
-        },
-      ],
-    },
-    strapEnd: {
-      on: "low",
-      at: [-32, 3],
-      glass: [
-        {
-          points: [-10, 0, 10, 0, 10, -48, -10, -48],
-          colors: [LEATHER],
-          isSharp: true,
-          light: 1.1,
-          outer: 5,
-          painted: {
-            ...leather,
-            round: 8,
-            strokes: [-12, -32].map((y) => spot(round(0, y, 2.8), "ink")),
           },
         },
       ],
@@ -928,7 +939,6 @@ export const omnibus: FoeGlass = {
     idle: {
       pose: {
         ...SHUT,
-        loose: { wide: -1 },
         low: { turn: 0.01 },
         middle: { x: 4, turn: -0.015 },
         top: { x: -5, turn: 0.02 },
@@ -942,7 +952,6 @@ export const omnibus: FoeGlass = {
     "idle minds": {
       pose: {
         ...SHUT,
-        loose: { wide: -1 },
         top: { x: -16, turn: -0.07 },
         middle: { x: -3 },
         eyeFar: { x: -18, y: -3 },
@@ -955,7 +964,6 @@ export const omnibus: FoeGlass = {
     "idle turns": {
       pose: {
         ...SHUT,
-        loose: { wide: -1 },
         top: { x: 20, wide: -0.42, turn: -0.03 },
         middle: { x: 16, wide: -0.26 },
         low: { wide: -0.12 },
@@ -1000,7 +1008,7 @@ export const omnibus: FoeGlass = {
             top: { x: -4, y: -4, turn: -0.66 },
             eyeFar: { turn: 0.5, y: 6 },
             eyeNear: { turn: 0.5, y: 4 },
-            ...fanned(-0.4, -1.65, 0),
+            ...fanned(-0.4, -1.65),
             tongue: { turn: -0.9 },
             bookmark: { turn: 0.9 },
           },
@@ -1019,7 +1027,7 @@ export const omnibus: FoeGlass = {
             top: { x: -4, y: -5, turn: -0.76 },
             eyeFar: { turn: 0.6, y: 6 },
             eyeNear: { turn: 0.6, y: 4 },
-            ...fanned(-0.36, -1.84, 0.05),
+            ...fanned(-0.36, -1.84),
             tongue: { turn: -1.3, wide: 0.1 },
             bookmark: { turn: 1.2 },
           },
@@ -1037,9 +1045,9 @@ export const omnibus: FoeGlass = {
             lowTeeth: { y: 8 },
             middle: { x: -22, y: 4, turn: -0.06 },
             top: { x: -8, turn: -0.6 },
-            eyeFar: { turn: 0.5, y: 4, tall: -0.34, wide: 0.1 },
-            eyeNear: { turn: 0.5, y: 3, tall: -0.34, wide: 0.1 },
-            ...fanned(-2.4, -2.5, -0.05),
+            eyeFar: { turn: 0.5, y: 4, tall: -0.34 },
+            eyeNear: { turn: 0.5, y: 3, tall: -0.34 },
+            ...fanned(-2.4, -2.5),
             tongue: { turn: -0.3, wide: -0.5 },
             bookmark: { turn: 0.2 },
           },
@@ -1058,7 +1066,7 @@ export const omnibus: FoeGlass = {
         top: { turn: -0.62, x: 0, wide: 0.06 },
         eyeFar: { turn: 0.3, y: 2 },
         eyeNear: { turn: 0.3, y: 2 },
-        ...fanned(-2.2, -2.8, 0),
+        ...fanned(-2.2, -2.8),
         tongue: { turn: -0.4, wide: 0.1 },
         bookmark: { turn: 0.6 },
       },
@@ -1077,9 +1085,9 @@ export const omnibus: FoeGlass = {
             low: { turn: 0.06, x: 12 },
             middle: { y: 52, turn: 0.02, wide: 0.05, tall: -0.1 },
             top: { turn: 0.03, tall: -0.12, wide: 0.03 },
-            eyeFar: { tall: -0.3, wide: 0.08 },
-            eyeNear: { tall: -0.3, wide: 0.08 },
-            ...fanned(-1.1, -1.8, -0.05),
+            eyeFar: { tall: -0.3 },
+            eyeNear: { tall: -0.3 },
+            ...fanned(-1.1, -1.8),
             tongue: { turn: -0.5, wide: -0.6 },
             bookmark: { turn: 0.9 },
             loose: { turn: 0.6 },
@@ -1097,10 +1105,10 @@ export const omnibus: FoeGlass = {
         low: { turn: 0.03, x: 8 },
         middle: { y: 54, turn: 0.03 },
         top: { x: -4, turn: -0.05 },
-        ...fanned(-0.12, -0.5, -0.06),
-        page5: { turn: -0.95 },
-        page4: { turn: -0.72, wide: -0.1 },
-        tongue: { turn: -1.05, x: -6, y: 8, wide: -0.2 },
+        ...fanned(-0.12, -0.5),
+        page4: { turn: -0.95 },
+        page3: { turn: -0.72 },
+        tongue: { turn: -1.05, wide: -0.2 },
         bookmark: { turn: 0.95 },
         loose: { turn: -1.15 },
       },
@@ -1119,7 +1127,7 @@ export const omnibus: FoeGlass = {
             middle: { x: 2, turn: 0 },
             top: { x: -3, turn: 0.02 },
             tongue: { turn: 0.1 },
-            loose: { turn: -0.9, wide: -1 },
+            loose: { turn: -0.9 },
             bookmark: { turn: 0.05, wide: -0.5 },
           },
         },
@@ -1129,7 +1137,6 @@ export const omnibus: FoeGlass = {
     "windup trick": {
       pose: {
         ...SHUT,
-        loose: { wide: -1 },
         bookmark: { wide: -0.35 },
         farBoot: { x: -18, y: 14, tall: -0.38 },
         nearBoot: { x: 18, y: 14, tall: -0.38 },
@@ -1140,7 +1147,6 @@ export const omnibus: FoeGlass = {
         eyeFar: { tall: -0.2 },
         eyeNear: { tall: -0.2 },
         strap: { tall: -0.24, wide: 0.45 },
-        strapEnd: { wide: 0.45 },
       },
       steps: 24,
     },
@@ -1148,7 +1154,6 @@ export const omnibus: FoeGlass = {
     "strike trick": {
       pose: {
         ...SHUT,
-        loose: { wide: -1 },
         bookmark: { wide: -0.35 },
         all: { turn: 0.04 },
         farBoot: { turn: 0.55, y: -20, tall: -0.2 },
@@ -1157,7 +1162,6 @@ export const omnibus: FoeGlass = {
         middle: { y: -14, turn: -0.06 },
         top: { turn: -0.06 },
         strap: { tall: 0.12, wide: -0.2 },
-        jawTeeth: { y: 10 },
         lowTeeth: {},
       },
       steps: 6,
@@ -1165,7 +1169,6 @@ export const omnibus: FoeGlass = {
     "rest trick": {
       pose: {
         ...SHUT,
-        loose: { wide: -1 },
         bookmark: { wide: -0.35 },
         farBoot: { x: -16, turn: 0.7, y: 4 },
         nearBoot: { x: 16, turn: -0.7, y: 4 },
@@ -1182,7 +1185,6 @@ export const omnibus: FoeGlass = {
     "rest dazed": {
       pose: {
         ...OPEN,
-        loose: { wide: -1 },
         bookmark: { wide: -0.35 },
         top: { turn: -0.28, x: -6 },
         middle: { turn: 0.05 },
@@ -1197,9 +1199,10 @@ export const omnibus: FoeGlass = {
   },
   stirs(moment) {
     const { foe, time } = moment
-    if (foe.isAsleep) return { top: { turn: Math.sin(time * 0.05) * -0.03 } }
+    if (foe.isAsleep)
+      return { ...FOLDED, top: { turn: Math.sin(time * 0.05) * -0.03 } }
     if (foe.mood === "idle") return lives(moment)
-    if (foe.attack) return {}
+    if (foe.attack) return FOLDED
     if (foe.mood === "windup") return threatens(moment)
     return foe.mood === "strike" ? bites(moment) : pants(moment)
   },
