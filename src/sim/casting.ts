@@ -55,8 +55,10 @@ const groupsOf = (
       )
 
 const isCompany = (group: readonly FoeName[]) =>
-  group.every((one) =>
-    group.some((other) => other !== one && areFriends(one, other)),
+  group.every(
+    (one) =>
+      group.some((other) => other !== one && areFriends(one, other)) &&
+      !group.some((other) => kindOf(one).apartFrom?.includes(other)),
   )
 
 /** Another on the floor under one that flies, if that is near and harms nobody. */

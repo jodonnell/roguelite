@@ -38,6 +38,19 @@ describe("behind the first part", () => {
       expect(castOf(room).size).toBeLessThan(4)
   })
 
+  it("nobody shoots while others dive in numbers", () => {
+    const groups = ALL.flatMap(fightsIn).flatMap(({ foes, siege }) => [
+      foes.map(({ kind }) => kind),
+      ...(siege?.waves ?? []),
+    ])
+    const isOneOf = (names: FoeName[]) => (name: FoeName) =>
+      names.includes(name)
+    const shoots = isOneOf(["mortarboard", "blunderbust"])
+    const dives = isOneOf(["biter", "overdue", "highstrung", "dustpanic"])
+    for (const group of groups.filter((kinds) => kinds.some(shoots)))
+      expect(group.filter(dives).length, `${group}`).toBeLessThan(2)
+  })
+
   it("the second fight is mostly with others than the first", () => {
     const isOther = ([first, second]: Room[]) => {
       const known = castOf(first)
