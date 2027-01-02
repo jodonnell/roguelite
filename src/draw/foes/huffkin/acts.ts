@@ -241,7 +241,7 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
       },
       steps: 4,
       ease: overshoot,
-      shape: { tall: 0.68, bend: -1.55, lean: -0.37, x: 14 },
+      shape: { tall: 0.66, bend: -1.45, lean: -0.34, x: 14 },
       pull: 0.2,
       eyes: "angry",
       mouth: "grit",
@@ -259,7 +259,7 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
         face: { turn: -0.2, y: -6 },
       },
       steps: 3,
-      shape: { tall: 0.3, bend: 0.78, lean: 0.16, x: -44 },
+      shape: { tall: 0.3, bend: 0.78, lean: 0.16, x: -34 },
       pull: 0.55,
       calms: 0.6,
       eyes: "angry",
@@ -805,7 +805,7 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
     {
       from: 18,
       pose: {
-        ...arms(1.9, 0.2, 1.4, 0.2, 0.15),
+        ...arms(2.5, 0.2, 2.1, 0.2),
         ...brows(-0.2, -14),
         ...whiskers(0.3),
       },

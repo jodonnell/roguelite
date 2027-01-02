@@ -79,8 +79,19 @@ const bump = (time: number, from: number, to: number) => {
     ? 0
     : Math.min(1, Math.sin(part * Math.PI) * 1.6)
 }
-/** What he does when he only stands there, one thing after the other. */
-const HABITS = 560
+/** What he does for himself as soon as he only stands there, one thing each time. */
+const HABIT = { count: 3, every: 90, from: 12, to: 74 }
+type Idling = { still: number; done: number }
+const idlings = new WeakMap<Foe, Idling>()
+/** Which of his habits he is at, and for how long. */
+const habitOf = (foe: Foe, isStill: boolean) => {
+  const now = idlings.get(foe) ?? { still: 0, done: 0 }
+  idlings.set(foe, now)
+  const isOver = now.still >= HABIT.every
+  if (now.still > HABIT.from && (isOver || !isStill)) now.done += 1
+  now.still = isStill && !isOver ? now.still + 1 : 0
+  return { which: now.done % HABIT.count, habit: now.still }
+}
 
 /** A fat old bellows with a weight for a hat, and a nozzle for a nose. */
 export const huffkin: FoeGlass = {
@@ -167,10 +178,13 @@ export const huffkin: FoeGlass = {
     const scrape = isScraping ? Math.sin(moodSteps * 0.42) : 0
 
     // What he does for himself, if nobody wants anything of him.
-    const habit = isStill ? time % HABITS : 0
-    const tips = bump(habit, 60, 130)
-    const twirls = bump(habit, 230, 330)
-    const swells = bump(habit, 420, 510)
+    const { which, habit } = habitOf(foe, isStill)
+    const [tips, twirls, swells] = [0, 1, 2].map((one) =>
+      one === which ? bump(habit, HABIT.from, HABIT.to) : 0,
+    )
+    // While they are announced, he sees to it that he looks his best.
+    const preens = attack === "entrance" ? bump(moodSteps, 96, 142) : 0
+    const curls = twirls + preens
 
     const more = (() => {
       // He rolls from one foot to the other, and each step squeezes a little out of him.
@@ -197,7 +211,7 @@ export const huffkin: FoeGlass = {
       // On one foot, and what it stands on is round.
       if (isWarning && isUp) {
         const wobble = Math.sin(moodSteps * 0.42) * Math.max(0, 46 - moodSteps)
-        return { lean: wobble * 0.009, bend: wobble * -0.014 }
+        return { lean: wobble * 0.005, bend: wobble * -0.008 }
       }
       if (look === "strike rope") {
         const way = Math.sin(roundOf(foe))
@@ -313,7 +327,7 @@ export const huffkin: FoeGlass = {
               ? Math.sin(roundOf(foe)) * -0.45
               : Math.sin(time * 0.06) * 0.06) -
           tips * 2.3 -
-          twirls * 0.9 +
+          curls * 0.9 +
           (isWalking && !isRunning ? roll * 0.35 : 0) +
           shiver * 0.03,
         tall: tips * 0.55,
@@ -321,7 +335,7 @@ export const huffkin: FoeGlass = {
       frontHand: {
         turn:
           -tips * 0.3 -
-          twirls * (1.3 + Math.sin(habit * 0.3) * 0.25) +
+          curls * (1.3 + Math.sin(time * 0.3) * 0.25) +
           swells * 0.2,
       },
       backArm: {
@@ -332,9 +346,9 @@ export const huffkin: FoeGlass = {
       },
       nozzle: { turn: (isShouting ? shout * 0.12 : 0) - swells * 0.25 },
       mouth: { tall: isShouting ? shout * 0.25 : 0 },
-      frontWhisker: { turn: -twirls * (0.5 + Math.sin(habit * 0.3) * 0.2) },
+      frontWhisker: { turn: -curls * (0.5 + Math.sin(time * 0.3) * 0.2) },
       backBrow: { y: -tips * 8 - swells * 5 },
-      frontBrow: { y: -tips * 8 - twirls * 9 - swells * 5 },
+      frontBrow: { y: -tips * 8 - curls * 9 - swells * 5 },
     }
   },
   splinters: [PLUM, BRASS, OAK, PINK, CREAM, TEAL],
