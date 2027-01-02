@@ -87,6 +87,7 @@ import { signFilms } from "./signs"
 import { skylurkFilms } from "./skylurk"
 import { sloshpotFilms } from "./sloshpot"
 import { sockFilms } from "./sock"
+import { slipsmithFilms } from "./slipsmith"
 import { spellFilms } from "./spells"
 import type { Scene } from "./stage"
 import { stenotaphFilms } from "./stenotaph"
@@ -94,6 +95,7 @@ import { tallboyarFilms } from "./tallboyar"
 import { thornScenes } from "./thorns"
 import { tollcrabFilms } from "./tollcrabAgain"
 import { touchFilms } from "./touch"
+import { trebleFilms } from "./treble"
 import { treeFilms } from "./tree"
 import { answerFilms } from "./twoAnswers"
 import { tapewyrmFilms } from "./tapewyrm"
@@ -202,6 +204,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...signFilms,
   ...skylurkFilms,
   ...sloshpotFilms,
+  ...slipsmithFilms,
   ...battledoreFilms,
   ...spellFilms,
   ...stenotaphFilms,
@@ -209,6 +212,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...thornScenes,
   ...tollcrabFilms,
   ...touchFilms,
+  ...trebleFilms,
   ...treeFilms,
   ...warhorseFilms,
   ...warningFilms,

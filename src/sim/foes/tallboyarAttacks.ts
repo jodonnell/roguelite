@@ -14,6 +14,7 @@ import {
   type Sleeve,
   type Tall,
   tallOf,
+  UPRIGHT,
   WALLS,
 } from "./tallboyarBody"
 
@@ -47,7 +48,7 @@ const BITES_STEPS = 60
 const SNAPS_FOR = 9
 
 const shuts: Attack = {
-  windupSteps: 62,
+  windupSteps: 76,
   restSteps: 40,
   suits(tall, run) {
     const under = drawerBelow(tall, run)
@@ -68,15 +69,26 @@ const shuts: Attack = {
 }
 
 /** So long before a hand of his comes, it stays where it is. */
-export const AIMED_STEPS = 32
-export const GRABS_SPEED = 18
+export const AIMED_STEPS = 40
+export const GRABS_SPEED = 26
 /** His sleeve stays stretched for so long, and one can walk on it. */
 const SLEEVE_STEPS = 210
 /** From his own face he soon takes it away, as it hides where he can be struck. */
 const SMARTS_FOR = 26
-/** His hand comes so near beforehand that it is in the picture, and then draws back. */
-const FEELS_TO = 400
-const DRAWS_BACK = 60
+/**
+ * His hand comes so near beforehand that it is in the picture. Then it draws back against
+ * the way of the blow: soon so far, and a little further all the time until it lets go.
+ */
+const FEELS_TO = 285
+const DRAWS_BACK = { grabs: 180, claps: 210, slaps: 104 }
+const DRAWN_AFTER = 20
+const STRAINS = 0.12
+const drawnBack = (by: number, aimed: number) =>
+  by *
+  (smooth(Math.min(1, aimed / DRAWN_AFTER)) + (STRAINS * aimed) / AIMED_STEPS)
+/** How much further back it is than a step ago. */
+const drawsBy = (by: number, aimed: number) =>
+  drawnBack(by, aimed) - drawnBack(by, aimed - 1)
 const COMES_FOR = 26
 /** So far past whom it reached for it still goes. */
 const GRABS_PAST = 620
@@ -102,12 +114,12 @@ const feelsFor = (
   hand: Sleeve,
   { hero }: Run,
   steps: number,
-  windupSteps: number,
+  attack: "grabs" | "claps",
 ): Sleeve => {
   const { side } = hand
-  const aimed = steps - (windupSteps - AIMED_STEPS)
+  const aimed = steps - (ATTACKS[attack].windupSteps - AIMED_STEPS)
   if (aimed > 0) {
-    const back = aimed <= 8 ? (side * DRAWS_BACK) / 8 : 0
+    const back = side * drawsBy(DRAWS_BACK[attack], aimed)
     return { ...hand, x: inHall(hand.x + back) }
   }
   const part = smooth(Math.min(1, steps / COMES_FOR))
@@ -123,7 +135,7 @@ const feelsFor = (
 
 /** One hand, right through where somebody stands. */
 const grabs: Attack = {
-  windupSteps: 72,
+  windupSteps: 86,
   restSteps: 30,
   choose: (_, run) => ({
     sleeve: handFrom(farSide(run), run),
@@ -133,7 +145,7 @@ const grabs: Attack = {
     if (!sleeve) return {}
     const isAimed = steps > grabs.windupSteps - AIMED_STEPS
     return {
-      sleeve: feelsFor(sleeve, run, steps, grabs.windupSteps),
+      sleeve: feelsFor(sleeve, run, steps, "grabs"),
       meets: isAimed ? meets : run.hero.x,
     }
   },
@@ -150,11 +162,11 @@ const grabs: Attack = {
 /** So long both hands take to where they meet, however far each has to go. */
 const CLAPS_FOR = 20
 /** They stop as they touch. */
-const TOUCH = CUFF.width / 2
+const TOUCH = UPRIGHT.width / 2
 
 /** Both hands at once. Whoever is between them is caught, and otherwise they catch each other. */
 const claps: Attack = {
-  windupSteps: 78,
+  windupSteps: 90,
   restSteps: 34,
   choose: (_, run) => ({
     sleeve: handFrom(1, run),
@@ -166,8 +178,8 @@ const claps: Attack = {
     if (!sleeve || !other) return {}
     const isAimed = steps > claps.windupSteps - AIMED_STEPS
     return {
-      sleeve: feelsFor(sleeve, run, steps, claps.windupSteps),
-      other: feelsFor(other, run, steps, claps.windupSteps),
+      sleeve: feelsFor(sleeve, run, steps, "claps"),
+      other: feelsFor(other, run, steps, "claps"),
       meets: isAimed ? meets : inHall(run.hero.x),
       had: run.hero.health,
     }
@@ -184,12 +196,12 @@ const claps: Attack = {
 }
 
 /** So high over somebody his hand hangs before it comes down. */
-const SLAPS_FROM = 270
+const SLAPS_FROM = 205
 const SLAPS_FOR = 9
 
 /** His hand comes down flat on whoever stands on him, as if on a fly. */
 const slaps: Attack = {
-  windupSteps: 74,
+  windupSteps: 88,
   restSteps: 36,
   choose: (_, run) => ({
     sleeve: { ...handFrom(farSide(run), run), y: middleOf(run) - SLAPS_FROM },
@@ -202,8 +214,8 @@ const slaps: Attack = {
     const had = hero.health
     const aimed = steps - (slaps.windupSteps - AIMED_STEPS)
     if (aimed > 0) {
-      // It is raised once more, and so one knows that it stays there.
-      const y = sleeve.y - (aimed <= 8 ? 6 : 0)
+      // It is raised high, and so one knows that it stays over there.
+      const y = sleeve.y - drawsBy(DRAWS_BACK.slaps, aimed)
       return { sleeve: { ...sleeve, y }, had }
     }
     const part = smooth(Math.min(1, steps / COMES_FOR))
@@ -235,14 +247,16 @@ export const ownGoal = (foe: Foe, { hero }: Run): "knots" | "slaps" | null => {
   return foe.attack === "slaps" ? "slaps" : null
 }
 
-const LEANS_FOR = 36
+/** He tips over in so many heaves, and each takes so long. */
+export const HEAVES = 4
+export const HEAVE_STEPS = 13
 /** He goes so far past the middle as he snaps back. */
 const PAST = -0.3
 const SNAP_STEPS = 9
 
 /** Nothing else comes meanwhile: his locks hang open until he snaps back. */
 const leans: Attack = {
-  windupSteps: 82,
+  windupSteps: 92,
   restSteps: 40,
   // He leans over to where somebody hangs on him.
   choose: (_, { hero }) => ({
@@ -250,8 +264,9 @@ const leans: Attack = {
   }),
   gather({ which, lean }, _, steps) {
     const way = which === 0 ? -1 : 1
-    const part = Math.min(1, steps / LEANS_FOR)
-    const wanted = way * part * part * (3 - 2 * part)
+    const heaved = Math.min(HEAVES, steps / HEAVE_STEPS)
+    const done = Math.floor(heaved)
+    const wanted = (way * (done + smooth(heaved - done))) / HEAVES
     return { lean: Math.abs(wanted) > Math.abs(lean) ? wanted : lean }
   },
   strike({ which }, _, steps) {
@@ -322,7 +337,14 @@ export const partsOfAttack = (foe: Foe): Part[] => {
   }
   if (isByHand(attack) && (isStriking || mood === "windup")) {
     return [tall.sleeve, tall.other].flatMap((hand) =>
-      hand ? [{ box: cuffBox(hand), hurts: isStriking }] : [],
+      hand
+        ? [
+            {
+              box: cuffBox(hand, attack === "claps" ? UPRIGHT : CUFF),
+              hurts: isStriking,
+            },
+          ]
+        : [],
     )
   }
   if (attack === "leans" && isStriking) return snapsIn(tall)

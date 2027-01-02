@@ -16,7 +16,7 @@ export const MIDDLE = 960
 export const HALF_SIZE = 2
 
 const BRASS = { deep: "#8a4a24", high: "#fff2b0" }
-const DRAWER_TALL = 116
+export const DRAWER_TALL = 116
 
 /** How each family of drawers was painted, by whoever put it there. */
 const PAINTS = [
@@ -46,7 +46,7 @@ const PAINTS = [
     deep: "#143c5c",
   },
 ] as const
-const paintOf = (i: number) => PAINTS[(i * 3) % PAINTS.length]
+export const paintOf = (i: number) => PAINTS[(i * 3) % PAINTS.length]
 
 /** What somebody painted on it: a flower, or a bird, or only a border. */
 const ornament = (half: number, color: string) =>
@@ -231,8 +231,8 @@ export const hanging: readonly Glass[] = [
   ],
 ]
 
-/** A knob, which is an eye, its pupil, and both as he is about to do something. */
-const knobOf = (color: string, deep: string, high: string): Glass => [
+/** A knob, which is an eye, and its pupil. */
+export const knob: Glass = [
   {
     points: ellipse(0, 2, 23, 23),
     colors: ["#2c1438"],
@@ -242,14 +242,12 @@ const knobOf = (color: string, deep: string, high: string): Glass => [
   },
   {
     points: ellipse(0, 0, 18),
-    colors: [color],
+    colors: [GOLD],
     light: 1.25,
     outer: 4,
-    painted: { deep, high, round: 8 },
+    painted: { deep: "#c8702a", high: "#fffbd0", round: 8 },
   },
 ]
-export const knob = knobOf(GOLD, "#c8702a", "#fffbd0")
-export const redKnob = knobOf("#ff4a24", "#b01c20", "#ffc070")
 export const knobPupil: Glass = [
   {
     points: ellipse(0, 0, 7, 9),
@@ -551,7 +549,7 @@ const chest = (storey: 0 | 1, half: number): Glass => {
   ]
 }
 /** So far each of them goes to each side of his middle, in pixels of the hall. */
-const CHEST_HALVES = [812, 640] as const
+export const CHEST_HALVES = [812, 640] as const
 export const chests: readonly [Glass, Glass] = [
   chest(0, CHEST_HALVES[0] / 2),
   chest(1, CHEST_HALVES[1] / 2),
@@ -671,81 +669,4 @@ export const beam: Glass = [
     painted: { deep: "#6a3440", high: "#ffe0a8", round: 5 },
   })),
   lip(0, BEAM_WIDE),
-]
-
-/** His sleeve, which is far too long. It lies along x, from its cuff on. */
-const SLEEVE_LONG = 1800
-export const SLEEVE_TALL = 72
-const sleeveOf = (
-  colors: readonly string[],
-  deep: string,
-  high: string,
-  thread: `#${string}`,
-): Glass => [
-  {
-    points: [
-      ...Array.from({ length: 19 }, (_, i) => [
-        i * 50,
-        i % 2 ? -17 : -15,
-      ]).flat(),
-      ...Array.from({ length: 19 }, (_, i) => [
-        900 - i * 50,
-        i % 2 ? 21 : 17,
-      ]).flat(),
-    ],
-    colors,
-    light: 0.9,
-    outer: 4,
-    cut: strips(0.3, 50),
-    inner: 2,
-    painted: {
-      deep,
-      high,
-      round: 9,
-      strokes: Array.from({ length: 35 }, (_, i) => {
-        const x = 16 + i * 25
-        return line([x, -13, x + 7, 0, x + 1, 15], 2.2, {
-          paint: i % 4 ? thread : GOLD,
-          strength: 0.7,
-        })
-      }),
-    },
-  },
-]
-export const sleeve = sleeveOf(COAT, "#0c3050", "#b0ffd8", "#0c4c58")
-/** The sleeve that is a bridge is all of the fur of its cuff, so nobody takes one for the other. */
-export const furSleeve = sleeveOf(FUR, "#2a1050", "#e8c8ff", "#3c1c68")
-/** The same, where it is stretched: one can walk on it. */
-export const sleeveLip: Glass = [lip(0, SLEEVE_LONG, 0)]
-/** The cuff at its end, of fur, with nobody's hand in it. Its opening is at the left. */
-export const cuff: Glass = [
-  ...tufts([44, -46, 50, 0, 44, 46], 7, 24, -1.5),
-  {
-    points: [
-      -38, -50, 30, -50, 48, -30, 50, 30, 30, 50, -38, 50, -50, 26, -50, -26,
-    ],
-    colors: FUR,
-    light: 0.9,
-    outer: 6,
-    cut: strips(0, 26),
-    painted: {
-      deep: "#241038",
-      high: "#d0a8ec",
-      round: 13,
-      hatch: 0.3,
-      strokes: [-24, 0, 24].map((y) =>
-        line([-28, y, 4, y + 4, 36, y], 2.4, {
-          paint: "#c8a0e0",
-          strength: 0.5,
-        }),
-      ),
-    },
-  },
-  {
-    points: ellipse(-41, 0, 17, 41),
-    colors: ["#1c0a24"],
-    light: 0.5,
-    outer: 5,
-    painted: {},
-  },
 ]
