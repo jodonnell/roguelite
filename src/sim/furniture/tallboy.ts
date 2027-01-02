@@ -17,8 +17,8 @@ const end = (piece: Piece, run: Run) => {
     piece.tall = {
       ...before,
       sleeve: null,
+      other: null,
       cover: null,
-      falls: [],
       gasps: 0,
       on: -1,
     }

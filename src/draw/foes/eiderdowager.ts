@@ -1,5 +1,5 @@
 import type { Foe } from "@/src/sim/foes/foe"
-import { SEAM_STEPS, WAKE_STEPS } from "@/src/sim/foes/eiderdowager"
+import { SEAM_STEPS, thinnessOf, WAKE_STEPS } from "@/src/sim/foes/eiderdowager"
 import { HONK_STEPS } from "@/src/sim/foes/eiderdowagerAttacks"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
@@ -336,6 +336,32 @@ const FLAT = {
   nearFoot: { y: 10, x: 80 },
 } as const
 
+/** Spread out in the air over somebody, with every corner held wide. */
+const HANGING = {
+  body: { wide: 0.3, tall: -0.25, y: 10 },
+  neck: { turn: 0.65, x: 2, y: 20 },
+  throat: { turn: 0.5 },
+  head: { turn: -0.4 },
+  nearWing: { turn: 0.55, x: -14, y: 6 },
+  farWing: { turn: 0.6, x: -14 },
+  nearFoot: { turn: 0.5, y: -10 },
+  farFoot: { turn: 0.5, y: -10 },
+} as const
+
+/** Her neck along the floor, and her beak ahead of it. */
+const PECKING = {
+  body: { y: 14, tall: -0.06 },
+  neck: { turn: 1.55, x: 4, y: 52 },
+  throat: { turn: 0.25, y: -6 },
+  head: { turn: -1.5 },
+  lowerBeak: { turn: 0.35 },
+  nearWing: { turn: 0.12, y: 26 },
+  farWing: { turn: 0.06, y: 24 },
+  tail: { turn: 0.4 },
+  nearFoot: { y: 12 },
+  farFoot: { y: 14, x: 10 },
+} as const
+
 /**
  * The best quilt of the castle, which has remembered that it was four hundred geese
  * once, and is far too grand for a bed now.
@@ -437,10 +463,10 @@ export const eiderdowager: FoeGlass = {
         "strike leak": eyes(FACE, "wide"),
         rest: eyes(FACE, "tired"),
         "rest swoop": eyes(FACE, "dazed"),
-        "rest hem": eyes(FACE, "dazed"),
+        "rest peck": eyes(FACE, "wide"),
+        "rest beaten": eyes(FACE, "dazed"),
         "rest leak": eyes(FACE, "dazed"),
         "rest batted": eyes(FACE, "dazed"),
-        "rest snapped": eyes(FACE, "wide"),
         "rest stuffed": eyes(FACE, "wide"),
         "rest tangled": eyes(FACE, "shut"),
       },
@@ -460,14 +486,15 @@ export const eiderdowager: FoeGlass = {
     // She rises up with her wings held high, and looks down at where she will go.
     "windup swoop": {
       pose: {
-        all: { turn: -0.12 },
+        all: { turn: -0.03 },
+        tail: { x: 30 },
         neck: { turn: -0.35 },
         throat: { turn: 0.5 },
         head: { turn: 0.3 },
-        nearWing: { turn: 0.75 },
-        farWing: { turn: 0.6 },
+        nearWing: { turn: 0.9, x: 10 },
+        farWing: { turn: 0.78, x: 12 },
       },
-      steps: 40,
+      steps: 26,
       ease: creep,
     },
     "strike swoop": {
@@ -556,40 +583,71 @@ export const eiderdowager: FoeGlass = {
       steps: 6,
       ease: overshoot,
     },
-    "windup quills": {
+    // Her neck goes back as far as it can, as with any goose one should run from.
+    "windup peck": {
       pose: {
-        all: { turn: -0.08 },
-        neck: { turn: -0.2 },
-        throat: { turn: 0.2 },
-        nearWing: { turn: 0.95, wide: 0.05 },
-        farWing: { turn: 0.8, wide: 0.05 },
-        lowerBeak: { turn: 0.1 },
+        all: { turn: -0.06 },
+        body: { y: 8, wide: 0.04 },
+        neck: { turn: -0.85, x: -4, y: 12 },
+        throat: { turn: 0.6 },
+        head: { turn: 0.6 },
+        lowerBeak: { turn: 0.3 },
+        nearWing: { turn: 1.05, y: 8 },
+        farWing: { turn: 0.9 },
+        nearFoot: { y: 12 },
+        farFoot: { y: 14, x: 10 },
       },
-      steps: 36,
+      steps: 40,
       ease: creep,
     },
-    "strike quills": {
+    "strike peck": { pose: PECKING, steps: 5 },
+    // Her beak is in the floor, and she tugs at it.
+    "rest peck": {
       pose: {
+        ...PECKING,
         all: { turn: 0.1 },
-        neck: { turn: 0.5 },
-        nearWing: { turn: -0.75 },
-        farWing: { turn: -0.6 },
-        lowerBeak: { turn: 0.4 },
+        nearWing: { turn: 0.15, y: 20 },
+        farWing: { turn: 0.1, y: 14 },
+        lowerBeak: { turn: 0 },
       },
-      steps: 4,
+      steps: 6,
       ease: overshoot,
     },
-    "rest quills": {
+    // After a row of attacks she has to sit down, and looks for her breath.
+    "rest worn": {
       pose: {
-        body: { y: 6 },
-        neck: { turn: 0.55, y: 6 },
-        throat: { turn: 0.4 },
-        head: { turn: -0.5 },
-        nearWing: { turn: -0.75, y: 6 },
-        farWing: { turn: -0.65 },
+        body: { y: 26, tall: -0.14, wide: 0.06 },
+        neck: { turn: 0.3, x: -14, y: 40 },
+        throat: { turn: 0.45 },
+        head: { turn: -0.35 },
+        lowerBeak: { turn: 0.5 },
+        nearWing: { turn: -0.5, x: 8, y: 40 },
+        farWing: { turn: -0.4, x: 6, y: 32 },
+        nearFoot: { turn: -0.7, x: 46, y: 10 },
+        farFoot: { turn: -0.7, x: 84, y: 12 },
       },
-      steps: 18,
+      steps: 24,
       ease: easeOut,
+    },
+    // Nothing but the cover is left, until she has gathered herself up.
+    "rest beaten": {
+      pose: {
+        ...FLAT,
+        neck: { x: 8, y: 92, turn: 1.4 },
+        body: { y: 66, tall: -0.62, wide: 0.34 },
+      },
+      steps: 7,
+      ease: overshoot,
+    },
+    "windup flop": { pose: HANGING, steps: 7, ease: easeOut },
+    "strike flop": {
+      pose: { ...FLAT, body: { y: 58, tall: -0.5, wide: 0.45 } },
+      steps: 6,
+    },
+    "rest flop": {
+      pose: { ...FLAT, body: { y: 62, tall: -0.52, wide: 0.46 } },
+      steps: 8,
+      ease: overshoot,
     },
     // She breathes in until every seam is tight.
     "windup tuck": {
@@ -645,46 +703,6 @@ export const eiderdowager: FoeGlass = {
       steps: 20,
       ease: easeOut,
     },
-    "windup hem": {
-      pose: {
-        all: { turn: -0.1 },
-        body: { wide: -0.16 },
-        neck: { turn: -0.3, x: -30 },
-        throat: { turn: 0.3 },
-        nearWing: { turn: 0.4, x: -4, wide: -0.1 },
-        farWing: { turn: 0.3, wide: -0.1 },
-      },
-      steps: 34,
-      ease: creep,
-    },
-    "strike hem": {
-      pose: {
-        body: { tall: -0.24, wide: -0.24, y: 20 },
-        neck: { turn: 1.25, x: -54, y: 62 },
-        throat: { turn: 0.1 },
-        head: { turn: -1.25 },
-        nearWing: { turn: 0, x: -5, y: 36, wide: -0.15 },
-        farWing: { turn: -0.05, wide: -0.15, y: 44 },
-        tail: { x: 34, y: 20 },
-        nearFoot: { turn: 1.2, x: -30 },
-        farFoot: { turn: 1.2, x: -10 },
-      },
-      steps: 6,
-    },
-    "rest hem": {
-      pose: {
-        body: { y: 24, tall: -0.12, wide: 0.05 },
-        neck: { turn: -0.35, x: 5, y: 34 },
-        throat: { turn: -0.3 },
-        head: { turn: 0.4 },
-        nearWing: { turn: -0.3, x: 1, y: 38 },
-        farWing: { turn: 0.2, y: 30 },
-        nearFoot: { turn: -0.9, x: 50, y: 10 },
-        farFoot: { turn: 0.5, x: 10, y: 12 },
-      },
-      steps: 12,
-      ease: easeOut,
-    },
     "windup honk": {
       pose: {
         body: { y: 16, wide: 0.08, tall: 0.02 },
@@ -723,42 +741,6 @@ export const eiderdowager: FoeGlass = {
         farFoot: { y: 14, x: 10 },
       },
       steps: 14,
-      ease: easeOut,
-    },
-    "windup moult": {
-      pose: {
-        body: { wide: 0.06, tall: 0.1 },
-        neck: { turn: -0.4, x: 6, y: -4 },
-        throat: { turn: -0.2 },
-        head: { turn: 0.5 },
-        nearWing: { turn: 0.7, x: 16, y: -4 },
-        farWing: { turn: 0.6, x: 16 },
-        tail: { x: 16 },
-      },
-      steps: 38,
-      ease: creep,
-    },
-    "strike moult": {
-      pose: {
-        neck: { turn: 0.35, x: 12 },
-        throat: { turn: 0.1 },
-        head: { turn: -0.3 },
-        nearWing: { turn: 0.2 },
-        farWing: { turn: 0.2 },
-      },
-      steps: 6,
-    },
-    "rest moult": {
-      pose: {
-        body: { y: 20, wide: -0.06, tall: -0.04 },
-        neck: { turn: -0.2, x: -19, y: 46 },
-        throat: { turn: 0.1, y: 16 },
-        nearWing: { turn: -0.25, x: 27, y: 27 },
-        farWing: { turn: -0.2, x: 20, y: 20 },
-        nearFoot: { y: 12 },
-        farFoot: { y: 14, x: 10 },
-      },
-      steps: 16,
       ease: easeOut,
     },
     // She swells, and holds her breath, but not for long.
@@ -827,21 +809,6 @@ export const eiderdowager: FoeGlass = {
       steps: 5,
       ease: overshoot,
     },
-    // Her thread is gone, and so is what she held on to.
-    "rest snapped": {
-      pose: {
-        body: { y: 24, tall: -0.12, wide: 0.05 },
-        neck: { turn: 0.7, x: 5, y: 34 },
-        throat: { turn: 0.3 },
-        head: { turn: -0.6 },
-        nearWing: { turn: 0.5, x: 1, y: 38 },
-        farWing: { turn: 0.4, y: 30 },
-        nearFoot: { turn: -0.9, x: 50, y: 10 },
-        farFoot: { turn: 0.5, x: 10, y: 12 },
-      },
-      steps: 8,
-      ease: overshoot,
-    },
     windup: { pose: { nearWing: { turn: 0.6 }, farWing: { turn: 0.5 } } },
     strike: { pose: {} },
     rest: { pose: { neck: { turn: 0.6 }, head: { turn: -0.4 } }, steps: 16 },
@@ -861,9 +828,11 @@ export const eiderdowager: FoeGlass = {
     const asleep = folded * folded * (3 - 2 * folded)
     const calling = honking(foe)
     const reel = mood === "rest" ? Math.sin(time * 0.13) * 0.12 : 0
+    /** Each blow in a row beats more of her down out, and so she sags. */
+    const thin = mood === "rest" ? 0 : thinnessOf(foe)
     const shiver =
-      (attack === "moult" && mood !== "idle") ||
-      (attack === "leak" && mood === "windup")
+      (attack === "leak" && mood === "windup") ||
+      (attack === "peck" && mood === "rest")
         ? Math.sin(time * 1.9)
         : 0
     const isFree = mood === "idle" && !isWaking
@@ -877,9 +846,9 @@ export const eiderdowager: FoeGlass = {
     return {
       all: { turn: lean, y: isFree ? bob : 0 },
       body: {
-        tall: breath * 0.02 - cracks * 0.05 - asleep * 0.42,
+        tall: breath * 0.02 - cracks * 0.05 - asleep * 0.42 - thin * 0.3,
         wide: -breath * 0.015 - cracks * 0.05 + asleep * 0.12,
-        y: asleep * 56,
+        y: asleep * 56 + thin * 18,
         x: shiver * 3,
       },
       backTear: {
@@ -938,7 +907,6 @@ function beatOf({ mood, attack, cracks, isGrounded, moodSteps }: Foe) {
   }
   if (attack === "seam" && moodSteps < SEAM_STEPS)
     return { speed: 0.6, far: 0.5 }
-  if (mood === "strike" && attack === "moult") return { speed: 0.9, far: 0.5 }
   if (mood === "strike" && attack === "pillows")
     return { speed: 0.34, far: 0.45 }
   if (mood === "strike") return { speed: 0.5, far: 0.08 }

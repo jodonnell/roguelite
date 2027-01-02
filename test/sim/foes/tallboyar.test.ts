@@ -1,11 +1,19 @@
 import { describe, expect, it } from "vitest"
-import { boxOf, isClear } from "@/src/sim/body"
+import { isClear } from "@/src/sim/body"
 import { setMood } from "@/src/sim/foes/foe"
 import { kindOf } from "@/src/sim/stepFoes"
-import { MOTHBALL } from "@/src/sim/foes/mothball"
 import { isOpen } from "@/src/sim/foes/opening"
-import { BURST_STEPS, WAKE_STEPS } from "@/src/sim/foes/tallboyar"
-import { ATTACKS, type AttackName } from "@/src/sim/foes/tallboyarAttacks"
+import {
+  BURST_STEPS,
+  MOST_IN_A_ROW,
+  WAKE_STEPS,
+} from "@/src/sim/foes/tallboyar"
+import {
+  AIMED_STEPS,
+  ATTACKS,
+  type AttackName,
+  isAttack,
+} from "@/src/sim/foes/tallboyarAttacks"
 import {
   bridgeLedge,
   cuffBox,
@@ -31,7 +39,6 @@ import { draw } from "@/src/sim/random"
 import { launch } from "@/src/sim/shots"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
-import { cutShots } from "@/src/sim/stepShots"
 import { plain } from "../movers"
 import { atBoss, play, playUntil } from "../play"
 
@@ -70,6 +77,7 @@ const awake = (on = 2 - 1, storey: 0 | 1 | 2 = 0, hero?: HeroName) => {
   }
   lord.health *= (3 - storey) / 3
   lord.cracks = storey
+  lord.felt = undefined
   lord.attack = "burst"
   setMood(lord, "idle")
   // Nobody gets further than a screen at once, as here.
@@ -90,28 +98,11 @@ const attack = (
   hero?: HeroName,
 ) => {
   const { run, lord } = awake(on, storey, hero)
-  const others = (["shuts", "grabs", "drops", "leans"] as const).filter(
-    (one) => one !== name,
-  )
-  // Mothballs alone are only the third thing that he ever does.
-  const turns = name === "drops" ? 2 : 9
-  lord.turns = turns
-  for (let i = 0; i < 4000; i += 1) {
-    if (lord.mood === "windup" && lord.attack === name) {
-      run.hero.safeSteps = 0
-      return { run, lord }
-    }
-    if (lord.mood !== "idle" && others.some((one) => one === lord.attack)) {
-      lord.tall = { ...tallIn(run), sleeve: null, falls: [], lean: 0 }
-      lord.attack = "none"
-      setMood(lord, "idle")
-      run.shots = []
-      lord.turns = turns
-    }
-    putOn(run, on)
-    play(run, {}, 1)
-  }
-  throw new Error(`He never ${name}`)
+  lord.attack = name
+  lord.tall = { ...tallIn(run), ...ATTACKS[name].choose?.(tallIn(run), run) }
+  setMood(lord, "windup")
+  run.hero.safeSteps = 0
+  return { run, lord }
 }
 
 describe("the body of the Tallboyar", () => {
@@ -339,9 +330,9 @@ describe("what the Tallboyar does to who climbs him", () => {
     playUntil(run, () => lord.mood === "strike")
     run.hero.safeSteps = 1e6
     playUntil(run, () => lord.mood === "rest")
-    const { left, right, y } = sleeveLedge(tallIn(run))
-    expect(right - left).toBeGreaterThan(20 * CELL)
-    Object.assign(run.hero, { x: 16 * CELL, y: y - 20, vy: 0 })
+    const { left, right, y } = sleeveLedge(tallIn(run).sleeve)
+    expect(right - left).toBeGreaterThan(10 * CELL)
+    Object.assign(run.hero, { x: (left + right) / 2, y: y - 20, vy: 0 })
     run.hero.isGrounded = false
     play(run, {}, 12)
     expect(run.hero).toMatchObject({ isGrounded: true, y })
@@ -470,7 +461,7 @@ describe("what the Tallboyar does to who climbs him", () => {
   })
 
   it("has its sleeve knotted by the light of the witch", () => {
-    const { run, lord } = attack("grabs", 1, 0, "foxglove")
+    const { run, lord } = attack("grabs", 4, 0, "foxglove")
     // Just as it draws back.
     playUntil(run, () => lord.moodSteps > ATTACKS.grabs.windupSteps - 12)
     const { sleeve } = tallIn(run)
@@ -542,20 +533,157 @@ describe("what the Tallboyar does to who climbs him", () => {
     playUntil(run, () => lord.mood === "strike")
   })
 
-  it("drops mothballs that hop from a drawer, and can be struck back", () => {
-    const { run, lord } = attack("drops")
+  /** Puts the hero so far over where he has aimed at, or beside it, just as he comes. */
+  const isGoneFrom = (run: Run, aside: number, up: number) => {
+    const { hero } = run
+    Object.assign(hero, { x: hero.x + aside, y: hero.y - up, vx: 0 })
+    hero.vy = up ? -12 : 0
+    hero.isGrounded = false
+  }
+
+  it("gets both of his hands into a knot if nobody is between them", () => {
+    const clap = (isGone: boolean) => {
+      const { run, lord } = attack("claps", 9, 1)
+      playUntil(run, () => lord.mood === "strike")
+      const { health } = run.hero
+      if (isGone) isGoneFrom(run, 0, 3 * CELL)
+      const events = playUntil(run, () => lord.mood === "rest")
+      const isKnot = events.some((e) => e.type === "tall" && e.what === "knots")
+      return { run, lord, isKnot, isHurt: run.hero.health < health }
+    }
+    const caught = clap(false)
+    expect([caught.isKnot, caught.isHurt]).toEqual([false, true])
+    const { run, lord, isKnot, isHurt } = clap(true)
+    expect([isKnot, isHurt]).toEqual([true, false])
+    expect(isOpen(lord, run)).toBe(true)
+    // And from wall to wall one can walk on them.
+    const ledges = [tallIn(run).sleeve, tallIn(run).other].map(sleeveLedge)
+    const [right, left] = ledges
+    expect(right.left - left.right).toBeLessThan(3 * CELL)
+  })
+
+  it("slaps himself if somebody is gone from where his hand comes down", () => {
+    const slap = (aside: number) => {
+      const { run, lord } = attack("slaps", LIP, 2)
+      playUntil(run, () => lord.mood === "strike")
+      const { health } = lord
+      if (aside) isGoneFrom(run, aside, 0)
+      const own = run.hero.health
+      playUntil(run, () => lord.mood === "rest")
+      return {
+        isOwn: lord.health < health,
+        isHurt: run.hero.health < own,
+        isOpen: isOpen(lord, run),
+      }
+    }
+    expect(slap(0)).toMatchObject({ isOwn: false, isHurt: true })
+    const gone = { isOwn: true, isHurt: false, isOpen: true }
+    expect(slap(4 * CELL)).toEqual(gone)
+  })
+
+  it("never fells himself with a slap", () => {
+    const { run, lord } = attack("slaps", LIP, 2)
+    playUntil(run, () => lord.mood === "strike")
+    lord.tall = {
+      ...tallIn(run),
+      left: LOCKS.map((_, i) => (i === LIP || i === 4 ? 1 / 6 + 0.001 : 0)),
+    }
+    lord.health = 2
+    lord.felt = { lost: 0, was: 2 }
+    isGoneFrom(run, 4 * CELL, 0)
+    playUntil(run, () => lord.mood === "rest")
+    expect(lord.health).toBeGreaterThan(0)
+    expect(run.ending).toBeNull()
+  })
+
+  it.each(["grabs", "claps", "slaps"] as const)(
+    "%s only where somebody was a while ago, and is near beforehand",
+    (name) => {
+      const storey = name === "slaps" ? 2 : 1
+      const { run, lord } = attack(name, storey === 2 ? LIP : 9, storey)
+      const handIn = () => {
+        const { sleeve } = tallIn(run)
+        if (!sleeve) throw new Error("He has no hand")
+        return sleeve
+      }
+      const aimedAt = ATTACKS[name].windupSteps - AIMED_STEPS
+      playUntil(run, () => lord.moodSteps >= aimedAt)
+      // It is in the picture, however near that is.
+      expect(Math.abs(handIn().x - run.hero.x)).toBeLessThan(9 * CELL)
+      const { meets } = tallIn(run)
+      isGoneFrom(run, 2 * CELL, 0)
+      playUntil(run, () => lord.mood === "strike")
+      expect(tallIn(run).meets).toBe(meets)
+    },
+  )
+
+  it("is worn out after a few attacks, if nobody has answered one", () => {
+    const { run, lord } = awake(-1)
+    lord.tall = { ...tallIn(run), row: 0 }
     run.hero.safeSteps = 1e6
-    const events = playUntil(run, () =>
-      run.shots.some(({ vy, wasY, y }) => vy < 0 && wasY <= y + 20),
-    )
-    expect(events.some(({ type }) => type === "bounced")).toBe(true)
-    const [ball] = run.shots
-    expect(ball.look).toBe(MOTHBALL.look)
-    const { health } = lord
-    run.shots = [ball]
-    cutShots(run, boxOf(ball))
-    putOn(run, 1)
-    playUntil(run, () => lord.health < health)
+    let attacks = 0
+    let was = ""
+    playUntil(run, () => {
+      run.hero.safeSteps = 1e6
+      // He catches somebody each time, or they would be his own undoing.
+      lord.tall = { ...tallIn(run), had: run.hero.health + 1 }
+      const now = `${lord.attack} ${lord.mood}`
+      if (now !== was && lord.mood === "windup") attacks += 1
+      was = now
+      return isOpen(lord, run)
+    })
+    expect(attacks).toBeGreaterThan(1)
+    expect(attacks).toBeLessThan(5)
+    playUntil(run, () => lord.mood === "windup")
+  })
+
+  it("reels from enough blows in a row, and not from the same ones far apart", () => {
+    const reelsFrom = (every: number) => {
+      const { run, lord } = attack("leans", 1)
+      const hit = kindOf(lord.kind).health * 0.022
+      let count = 0
+      const events = play(run, {}, every * 4, () => {
+        run.hero.safeSteps = 1e6
+        if (count % every === 0) {
+          hurtFoe(run, lord, hit, 1, { kind: "swing" })
+        }
+        count += 1
+        return false
+      })
+      return events.some((e) => e.type === "tall" && e.what === "reels")
+    }
+    expect(reelsFrom(6)).toBe(true)
+    expect(reelsFrom(200)).toBe(false)
+  })
+
+  it("does something else in each storey, and nothing too often in a row", () => {
+    const seen = ([0, 1, 2] as const).map((storey) => {
+      const on = LOCKS[storey * 2].by
+      const { run, lord } = awake(storey === 2 ? LIP : on, storey)
+      const did: string[] = []
+      let was = ""
+      play(run, {}, 2400, () => {
+        run.hero.safeSteps = 1e6
+        const now = `${lord.attack} ${lord.mood}`
+        if (now !== was && lord.mood === "windup") {
+          did.push(lord.attack)
+          putOn(run, storey === 2 ? LIP : on)
+        }
+        was = now
+        return false
+      })
+      for (let i = MOST_IN_A_ROW; i < did.length; i += 1) {
+        const last = did.slice(i - MOST_IN_A_ROW, i + 1)
+        expect(new Set(last).size, did.join(" ")).toBeGreaterThan(1)
+      }
+      expect(did.every(isAttack)).toBe(true)
+      return new Set(did)
+    })
+    expect(seen[0]).toContain("grabs")
+    expect(seen[1]).toContain("claps")
+    expect(seen[1]).toContain("leans")
+    expect(seen[2]).toContain("slaps")
+    expect(seen[0]).not.toContain("slaps")
   })
 
   it("is beaten in his face, and every drawer of him opens", () => {
