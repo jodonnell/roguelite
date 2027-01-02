@@ -1,3 +1,4 @@
+import { boxOf, overlaps } from "./body"
 import { isLit } from "./candles/candles"
 import { byBoldness } from "./climb"
 import type { Foe, FoeKind } from "./foes/foe"
@@ -88,6 +89,9 @@ export const mayBegin = (foe: Foe, run: Run): boolean => {
       ({ mood, moodSteps }) => mood === "windup" && moodSteps < apart,
     )
   )
+    return false
+  // Two that stand in each other would be one heap in which nobody sees who attacks.
+  if (attacking.some((other) => overlaps(boxOf(foe), boxOf(other))))
     return false
   // Whoever has waited longest is next, unless something has stopped it.
   return !others.some(

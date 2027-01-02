@@ -13,10 +13,15 @@ import {
   turnToHero,
   wayToHero,
 } from "./foe"
+import { freeSpot, standsFree } from "./apart"
 
 const HOVER_SPEED = 4.2
+/** It gets out of another faster than that. */
+const PARTS_SPEED = 7.5
 const ACCELERATION = 0.12
 const HOVER_ASIDE = 365
+/** While another of them has its turn, or others are on both sides, it waits so far up. */
+const WAITS_ABOVE = 270
 const NOTICES = 900
 const SWEEPS_FROM = 580
 /** It sweeps only at a hero that is about as high as it is. */
@@ -78,6 +83,19 @@ const lineOf = ({ x, y, width, height }: Foe): Box => ({
 export const isSpent = ({ purse, moodSteps }: Foe): boolean =>
   purse > 0 && moodSteps % (FLEES_STEPS + PANTS_STEPS) >= FLEES_STEPS
 
+/** One at a time comes down, and first whoever has swept less: they would end up in each other. */
+const waitsForAnother = (foe: Foe, { rooms, at }: Run) =>
+  rooms[at].foes.some(
+    (one) =>
+      one !== foe &&
+      one.kind === foe.kind &&
+      one.purse === 0 &&
+      Math.abs(one.x - foe.x) < NOTICES &&
+      (one.mood !== "idle" ||
+        one.strikes < foe.strikes ||
+        (one.strikes === foe.strikes && one.id < foe.id)),
+  )
+
 const hover = (foe: Foe, run: Run) => {
   const way = wayToHero(foe, run)
   const bob = sinOf(foe.moodSteps / 18) * 24
@@ -87,10 +105,21 @@ const hover = (foe: Foe, run: Run) => {
   }
   turnToHero(foe, run)
   const aside = way.x > 0 ? -HOVER_ASIDE : HOVER_ASIDE
-  flyBy(foe, way.x + aside, way.y + bob, HOVER_SPEED, ACCELERATION)
+  const level = foe.y + way.y
+  const isWaiting = waitsForAnother(foe, run)
+  const isFree = standsFree(foe, run)
+  const { x, y } = freeSpot(foe, run, [
+    ...[aside, -aside].map((to) => ({
+      x: run.hero.x + to,
+      y: isWaiting ? level - WAITS_ABOVE : level,
+    })),
+    { x: run.hero.x + aside, y: level - WAITS_ABOVE },
+  ])
+  const speed = isFree ? HOVER_SPEED : PARTS_SPEED
+  flyBy(foe, x - foe.x, y - foe.y + bob, speed, ACCELERATION)
   const isLevel = Math.abs(way.y) < LEVEL && way.distance < SWEEPS_FROM
   const isReady = isProvoked(foe) || (foe.moodSteps > IDLE_STEPS && isLevel)
-  if (isReady) setMood(foe, "windup")
+  if (isReady && isFree && !isWaiting) setMood(foe, "windup")
 }
 
 /** Makes off with the gold, and turns back over the hero's head at a wall. */

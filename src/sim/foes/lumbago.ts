@@ -2,6 +2,7 @@ import { type Body, type Box, isLedgeAhead, middleOf } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { standsFree, wayThrough } from "./apart"
 import { hasClearWay } from "./clearWay"
 import {
   type Foe,
@@ -130,9 +131,11 @@ const shuffle = (foe: Foe, run: Run) => {
   }
   turnToHero(foe, run)
   const goes = Math.abs(x) > NEAR && !isLedgeAhead(foe, grid, foe.facing)
-  foe.vx = goes ? foe.facing * SHUFFLE_SPEED : 0
+  const to = wayThrough(foe, run, goes ? foe.facing : 0)
+  foe.vx = to * SHUFFLE_SPEED
   const isThere = distance < DARK_REACH && Math.abs(y) < LEVEL
-  if (foe.moodSteps > IDLE_STEPS && isThere) setMood(foe, "windup")
+  if (foe.moodSteps > IDLE_STEPS && isThere && standsFree(foe, run))
+    setMood(foe, "windup")
 }
 
 /** Its back goes, and with it the light. In the dark everybody stubs a toe. */
@@ -166,8 +169,6 @@ export const lumbago: FoeKind = {
   weight: 1.7,
   touch: 0,
   parts: partsOf,
-  // Others go on in the dark, and stub their toes as well.
-  helps: true,
   gold: 16,
   goesWith: ["leaflet", "biter", "overdue"],
   // She sweeps through its light.
