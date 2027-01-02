@@ -35,7 +35,10 @@ const add = (sum: number, value: unknown, depth: number): number => {
         for (const one of value) next = add(next, one, depth + 1)
         return mix(next, value.length)
       }
-      for (const [key, one] of Object.entries(value)) {
+      // Buttons come in another order from a tape than from the keys.
+      const keys = Object.keys(value).toSorted()
+      for (const key of keys) {
+        const one = (value as Record<string, unknown>)[key]
         // JSON leaves these out, so they may be there or not.
         if (one === undefined) continue
         next = add(add(next, key, depth), one, depth + 1)
