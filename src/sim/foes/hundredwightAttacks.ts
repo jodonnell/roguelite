@@ -30,8 +30,8 @@ const LEAPS = 390
 
 const OUNCES_APART = 13
 const OUNCE_SIZE = 44
-const OUNCE_FLIGHT = 50
-const OUNCE_PULL = 0.55
+const OUNCE_FLIGHT = 64
+const OUNCE_PULL = 0.34
 const OUNCE_DAMAGE = 31
 
 const WHIRL_STEPS = 34
@@ -46,14 +46,6 @@ export const HANG_STEPS = 58
 const HANG_SPEED = 7
 /** For the last of it he no longer follows the hero: it is seen where he will fall. */
 const SLIPS_AT = HANG_STEPS - 22
-
-/** Does it again, if he does it more than once. Tells whether he was through with it. */
-const again = (foe: Foe): boolean => {
-  const { left } = heftOf(foe)
-  if (left <= 1) return true
-  setHeft(foe, { left: left - 1 })
-  return false
-}
 
 const throwOunce = (foe: Foe, run: Run, i: number) => {
   const { hero } = run
@@ -114,20 +106,19 @@ export const isHanging = (foe: Foe) =>
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** Goes up a little, and comes down with all he has: jump what runs along the floor. */
   heave: {
-    windupSteps: 36,
+    windupSteps: 48,
     restSteps: 24,
-    times: [1, 2, 1],
     strike(foe, run) {
       if (!heftOf(foe).isUp) {
         goUp(foe, run, HEAVES)
         return false
       }
-      return fly(foe, run) && again(foe)
+      return fly(foe, run)
     },
   },
   /** Throws the little ones. They like it. What misses may lie down in a pan. */
   ounces: {
-    windupSteps: 32,
+    windupSteps: 44,
     restSteps: 24,
     times: [3, 4, 4],
     strike(foe, run) {
@@ -142,7 +133,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Takes the ring off his head, and swings it round him. */
   whirl: {
-    windupSteps: 30,
+    windupSteps: 44,
     restSteps: 26,
     strike(foe, run) {
       sit(foe, run)
@@ -151,7 +142,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Leaps over into the other pan. The one that he leaves is thrown up. */
   leap: {
-    windupSteps: 32,
+    windupSteps: 46,
     restSteps: 18,
     strike(foe, run) {
       const heft = heftOf(foe)
@@ -179,7 +170,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Gets hold of the hook that he once hung from. It doesn't hold him. */
   hang: {
-    windupSteps: 34,
+    windupSteps: 46,
     restSteps: 40,
     strike(foe, run) {
       const top = (scalesIn(run)?.homeY ?? foe.homeY) - HOOK

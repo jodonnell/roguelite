@@ -11,7 +11,9 @@ import {
   type ThingName,
   willOf,
 } from "@/src/sim/foes/notarantulaWill"
+import { isOpen } from "@/src/sim/foes/opening"
 import { heroes, type HeroName } from "@/src/sim/heroes"
+import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { atBoss, play, playUntil } from "../play"
@@ -181,11 +183,16 @@ describe("the Notarantula", () => {
     expect(run.hero.health).toBe(run.stats.health)
   })
 
-  it("asks whoever stays away to come closer, and gets less from there", () => {
-    const run = withPage(["bath"], { at: 150 })
-    const foe = her(run)
-    setWill(foe, { toX: 1260 })
-    const events = play(run, {}, 200)
-    expect(told(events)).toContain("can't hear")
+  it("feels little but when she holds what she was left", () => {
+    const run = withPage(["cat"])
+    const lost = () => {
+      const { health } = her(run)
+      hurtFoe(run, her(run), 20, 1, { kind: "swing" })
+      return health - her(run).health
+    }
+    const busy = lost()
+    strikeAt(run, 0)
+    playUntil(run, () => isOpen(her(run), run))
+    expect(lost()).toBeGreaterThan(3 * busy)
   })
 })
