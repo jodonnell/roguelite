@@ -3,8 +3,8 @@ import { bookIn } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 
 /*
- * What is done in a heap, so that nobody has to look for the hero or for a foe that
- * winds up: the hero gets a light edge, and what covers one of them gets paler.
+ * What is done in a heap, so that nobody has to look for the hero or for a foe: the hero
+ * gets a light edge, and what one of them stands in gets paler.
  */
 
 type Round = Readonly<{ x: number; y: number; reach: number }>
@@ -36,12 +36,9 @@ export const isInHeap = (run: Run): boolean => {
   )
 }
 
-/** Whether something so large covers whoever has to be seen now. */
+/** Whether something so large covers somebody who fights. */
 const isInTheWay = (run: Run, round: Round) =>
-  [
-    run.hero,
-    ...run.rooms[run.at].foes.filter(({ mood }) => mood === "windup"),
-  ].some((one) => covers(round, boxOf(one)))
+  [run.hero, ...run.rooms[run.at].foes].some((one) => covers(round, boxOf(one)))
 
 /** Tells how much of each cloud and each find is seen now: 1 is all of it. */
 export const createPaling = () => {
