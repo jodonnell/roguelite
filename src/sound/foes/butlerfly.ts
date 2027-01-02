@@ -9,7 +9,16 @@ import {
   squeak,
   thump,
 } from "../materials"
-import { bar, bell, later, noise, type Synth, tone, vary } from "../synth"
+import {
+  bar,
+  bell,
+  later,
+  noise,
+  slower,
+  type Synth,
+  tone,
+  vary,
+} from "../synth"
 import type { FoeVoice } from "./voice"
 
 type Sounds = Readonly<Record<string, (synth: Synth) => void>>
@@ -184,9 +193,13 @@ const ANTICS: Sounds = {
   },
 }
 
+/** He warns for longer before these than they were written for. */
+const LONGER = ["china", "cloche", "napkin", "above"]
+
 /** The boss: a butler who has kept dinner warm for a hundred years. */
 export const butlerfly: Partial<FoeVoice> = {
-  windup: (synth, attack) => WINDUPS[attack]?.(synth),
+  windup: (synth, attack) =>
+    WINDUPS[attack]?.(LONGER.includes(attack) ? slower(synth, 1.35) : synth),
   strike: (synth, attack) => STRIKES[attack]?.(synth),
   antics: ANTICS,
   /** Most blows only ring on his tray. */
