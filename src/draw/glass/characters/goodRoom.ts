@@ -1,5 +1,5 @@
 import { bricks, fan, shards, strips } from "../cuts"
-import { arch, ellipse } from "../shapes"
+import { arch, box, ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import {
@@ -16,7 +16,7 @@ import {
 
 const GILT = ["#b08838", "#bc9442", "#a07a30"]
 const WALNUT = ["#5e4238", "#6a4c40", "#523a34"]
-const VELVET = ["#2f6a62", "#377468", "#295e5a"]
+const VELVET = ["#1f7a70", "#288678", "#196a66"]
 const SUN = { x: 50, y: 8.4 }
 const light = (x: number, y: number) =>
   Math.max(
@@ -24,23 +24,91 @@ const light = (x: number, y: number) =>
     glow(12, 8.4, 9, 0.24, 0.5)(x, y),
   )
 
-/** A tall window behind drapes that are only ever opened for visitors. */
+/**
+ * A tall window behind drapes that are only ever opened for visitors. The sun goes down
+ * behind the garden, as it has to be in by then.
+ */
 const drapes = (cut: Cutter, x: number) => {
+  const sky = { unlit: 0.4, shines: true, lead: 3, inner: 3 }
+  const rays = fan(at(x), at(10.8), 26, [at(3.4), at(5.4)])
   cut(arch(at(x), at(13), at(6), at(9)), {
-    colors: ["#e8c890", "#f2d8a4", "#d8b890", "#f8e4b8"],
-    light: glow(x, 8, 5, 0.62, 0.95),
-    unlit: 0.4,
-    shines: true,
-    cut: (px, py) => Math.floor(px / 88) + Math.floor(py / 104) * 60 + 100,
+    ...sky,
+    colors: ["#7a5a9c", "#8a629c", "#a8709a"],
+    light: 0.6,
+    cut: rays,
     lead: 6,
+  })
+  for (const [size, colors, light] of [
+    [3.5, ["#d8848c", "#e09088"], 0.62],
+    [2.5, ["#f0ac70", "#f4b87c"], 0.68],
+    [1.5, ["#ffe0a0", "#ffd88c"], 0.86],
+  ] as const) {
+    cut(arch(at(x), at(12), at(size * 1.7), at(size + 1.2)), {
+      ...sky,
+      colors,
+      light,
+      cut: rays,
+    })
+  }
+  // The same trees, seen from the other window
+  const way = x < 32 ? 1 : -1
+  const garden = { ...sky, isSoft: true, light: 0.44, lead: 5 }
+  // Hills, two poplars, and a path up to the door
+  cut(
+    cells(
+      x - 3,
+      13,
+      x - 3,
+      11.2,
+      x - 1,
+      10.7,
+      x + 1,
+      11.3,
+      x + 3,
+      10.6,
+      x + 3,
+      12.6,
+    ),
+    {
+      ...garden,
+      colors: ["#4a4a80", "#545088"],
+      cut: upright(96),
+    },
+  )
+  for (const [far, high] of [
+    [-1.5, 3.6],
+    [-0.7, 2.6],
+    [1.7, 3.1],
+  ]) {
+    cut(
+      ellipse(at(x + way * far), at(12.4 - high / 2), at(0.36), at(high / 2)),
+      {
+        ...garden,
+        colors: ["#2c4a5c", "#345464"],
+      },
+    )
+  }
+  cut(box(at(x - 3), at(12), at(6), at(1)), {
+    ...garden,
+    isSoft: false,
+    colors: ["#35685c", "#3e7462"],
+    cut: upright(70),
+  })
+  cut(cells(x - 0.2, 12, x + 0.3, 12, x + 1.2, 13, x - 0.9, 13), {
+    ...garden,
+    isSoft: false,
+    colors: ["#d8a890"],
+    light: 0.6,
   })
   for (const side of [-1, 1]) {
     const cloth = (...points: number[]) =>
       cells(...points.map((v, i) => (i % 2 ? v : x + side * v)))
-    cut(cloth(0.3, 4, 3.8, 4, 4, 13.6, 2.6, 13.6, 2.5, 10.4, 2, 7.6), {
+    cut(cloth(0.3, 4.4, 3.7, 4.4, 4, 13.6, 2.6, 13.6, 2.5, 10.4, 2, 7.6), {
       colors: VELVET,
-      light: 0.5,
-      unlit: 0.62,
+      light: 0.46,
+      unlit: 0.5,
+      shines: true,
+      isSoft: true,
       cut: fan(at(x + side * 3.2), at(10), 22),
       lead: 5,
     })
@@ -72,12 +140,13 @@ const portrait = (
     lead: 5,
   })
   cut(ellipse(at(x), at(y), at(size * 0.76), at(size)), {
-    colors: ["#3a4658", "#424e60"],
+    colors: ["#35507c", "#3e5a84"],
     light: 0.44,
+    shines: true,
     cut: shards(60, i),
     lead: 4,
   })
-  const head = [["#a88a70"], ["#8a9a7c"], ["#9a86a4"]][i % 3]
+  const head = [["#e0b48c"], ["#b0c890"], ["#c8a8d0"]][i % 3]
   cut(
     cells(
       x - size * 0.5,
@@ -91,13 +160,15 @@ const portrait = (
     ),
     {
       colors: [["#6c5a8c"], ["#4c7a74"], ["#7a6a44"]][i % 3],
-      light: 0.48,
+      light: 0.5,
+      shines: true,
       lead: 3.6,
     },
   )
   cut(ellipse(at(x), at(y - size * 0.1), at(size * 0.36), at(size * 0.42)), {
     colors: head,
-    light: 0.52,
+    light: 0.56,
+    shines: true,
     lead: 3.6,
   })
   for (const side of [-1, 1]) {
@@ -118,6 +189,7 @@ export const goodRoom: Character = {
   },
   stone: ["#3f3148", "#473850", "#372b42", "#513f54"],
   window: null,
+  windowsAt: [],
   shine: { x: at(SUN.x), y: at(SUN.y) },
   sun: { x: at(60), y: -300 },
   hasNave: false,
@@ -126,7 +198,7 @@ export const goodRoom: Character = {
   back(cut) {
     // Wallpaper, and wood below it
     slab(cut, [0, 0, 64, 16], {
-      colors: ["#4a4470", "#544c7a", "#433e66", "#5c5480"],
+      colors: ["#6a3c68", "#744470", "#5e3660", "#7c4a72"],
       light,
       unlit: 0.62,
       cut: (x, y) =>
@@ -194,8 +266,10 @@ export const goodRoom: Character = {
           row - 0.2,
         ),
         {
-          colors: ["#7f98b8", "#8aa4c0"],
-          light: 0.5,
+          colors: ["#7fb0d8", "#dce4e8", "#8abce0"],
+          light: 0.56,
+          unlit: 0.26,
+          shines: true,
           cut: upright(26),
           lead: 4,
         },
