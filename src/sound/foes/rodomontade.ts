@@ -30,11 +30,11 @@ export const rodomontade: Partial<FoeVoice> = {
     }
     thump(later(synth, 0.42), 110, 0.2, 0.12)
     // That one! That one!
-    for (const after of [0.59, 0.82]) {
+    for (const after of [0.56, 0.77]) {
       mumble(synth, { pitch: 440, syllables: 2, loud: 0.1, after })
     }
     // And over it the air begins to crackle, faster and faster.
-    const hum = { after: 0.4, attack: 0.82, length: 0.14, loud: 0.24 }
+    const hum = { after: 0.4, attack: 0.72, length: 0.14, loud: 0.24 }
     const wobble = { rate: 24, depth: 12 }
     tone(synth, {
       type: "sawtooth",
@@ -44,7 +44,7 @@ export const rodomontade: Partial<FoeVoice> = {
       wobble,
       ...hum,
     })
-    for (const [i, after] of beats(13, 0.9, 1.9).entries()) {
+    for (const [i, after] of beats(13, 0.8, 1.9).entries()) {
       const loud = 0.12 + i * 0.014
       flick(synth, { pitch: 2400, loud, after: after + 0.4 })
     }

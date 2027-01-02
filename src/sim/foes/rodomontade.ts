@@ -39,7 +39,7 @@ const HOBBLE_SPEED = 0.9
 const NOTICES = 11 * CELL
 const NOTICES_ABOVE = 8 * CELL
 const IDLE_STEPS = 80
-export const WINDUP_STEPS = 84
+export const WINDUP_STEPS = 78
 /** So long before it comes, the lightning has chosen its place. */
 export const SET_STEPS = 28
 /** And so long before, it shuts its lid: always, also if it is going to be struck itself. */
