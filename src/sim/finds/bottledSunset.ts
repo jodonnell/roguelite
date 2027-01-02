@@ -24,7 +24,7 @@ const everybody = (run: Run) => foesNear(run, heroMiddle(run), Infinity)
 /** Its tally counts to when the cork comes out, and stays there. */
 export const bottledSunset: Find = {
   name: "A Bottled Sunset",
-  line: "Best drunk by evening. It says so, faintly, in orange.",
+  line: "Best drunk by evening.",
   does: "Every enemy in a new room catches fire.",
   theme: "fire",
   enter: (run) => setTally(run, "bottledSunset", 0),

@@ -47,7 +47,7 @@ const drawPanes = (
 const LEGEND = { size: 30, mark: 1.4, gap: 60, down: 62, high: 64, wide: 32 }
 /** What the marks mean that nobody could guess. */
 const MEANS = [
-  [drawSwords, "The doors lock, and more enemies come"],
+  [drawSwords, "The doors lock, and enemies come in waves"],
   [drawHome, "A way home with all your gold"],
 ] as const
 

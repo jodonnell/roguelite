@@ -35,7 +35,7 @@ const nearestOn = (from: Place, to: Place, { x, y }: Place): Place => {
 
 export const cheeseWire: Find = {
   name: "A Length of Cheese Wire",
-  line: "The old goat never stood a chance. Nor did the board.",
+  line: "The cheese never stood a chance.",
   does: "Your thread cuts every enemy it touches.",
   more: "Your needle goes through them all, to the wall.",
   theme: "thorns",

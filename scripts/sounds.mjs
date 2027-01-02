@@ -6,6 +6,7 @@
  *   npm run sounds knacks folk       only these groups
  *   npm run sounds pages knacks      a page and a sound file for each of these groups
  *   npm run sounds warnings          also tells which warnings are the most alike
+ *   npm run sounds hits              the same for hits, on all that a foe can be made of
  *   npm run sounds crowd             twenty at once, over the music
  *   npm run sounds tales             a minute each of the music with the hunter, and coming home
  *   npm run sounds tales hunted      only this one of them
@@ -110,13 +111,16 @@ const tell = (heard) => {
 }
 
 const likeness = (a, b) => a.reduce((sum, one, i) => sum + one * b[i], 0)
-const tellAlike = (heard) => {
+const tellAlike = (heard, most = 24) => {
   const both = heard.flatMap((a, i) =>
     heard.slice(i + 1).map((b) => [likeness(a.print, b.print), a.name, b.name]),
   )
   both.sort(([a], [b]) => b - a)
-  console.log("\nThe most alike, where 1 is the same:")
-  for (const [like, a, b] of both.slice(0, 24)) {
+  const all = both.reduce((sum, [like]) => sum + like, 0) / both.length
+  console.log(
+    `\nThe most alike, where 1 is the same, and ${show(all, 2)} is usual:`,
+  )
+  for (const [like, a, b] of both.slice(0, most)) {
     console.log(show(like, 2, 5), a, "|", b)
   }
 }
@@ -160,6 +164,12 @@ try {
     tell(heard)
     await writeFile(`${out}/${group}.json`, JSON.stringify(heard))
     if (group === "warnings") tellAlike(heard)
+    // Those of one weight are to differ by what the foe is made of.
+    if (group === "hits")
+      tellAlike(
+        heard.filter(({ name }) => name.endsWith(" middling")),
+        10,
+      )
   }
   if (words.includes("tales")) {
     // With ONLY=hunter or ONLY=others, only their strings are heard.

@@ -24,7 +24,7 @@ const HEAD_START = 24
 
 export const timidTaper: Candle = {
   name: "The Timid Taper",
-  rule: "Cakes run away from you. They heal more, once they are caught.",
+  rule: "Cakes run away from you. Catch them: they heal more.",
   riches: 0.03,
   flame: "#ffe08a",
 }
