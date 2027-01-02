@@ -116,7 +116,7 @@ export const lonesole = dress("lonesole", {
       tongue: { wide: pant * 0.08 },
     }
   },
-  fits: 0.94,
+  fits: 0.86,
   glow: { color: "#6a3ab8", floor: "#ffd06a" },
   splinters: [PLUM, PLUM_LIGHT, CREAM, TEAL, GOLD],
 })

@@ -7,9 +7,7 @@ import {
   counterOf,
   fallOut,
   furyOf,
-  gasp,
   gather,
-  hopOver,
   goTo,
   HEALTH,
   inRoom,
@@ -26,28 +24,30 @@ import {
   sound,
   SWELLS,
   thud,
+  softness,
   type Turn,
-  yields,
 } from "./duet"
 import { ROPE_TURNS } from "./duetRope"
 import { umbrella } from "./duetUmbrella"
+import { CELL } from "@/src/sim/grid"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
 const WIDTH = 150
 const HEIGHT = 130
 
-const WADDLE_SPEED = 2.6
+const WADDLE_SPEED = 3.6
 const CELL_AHEAD = 60
-const NEAREST = 300
-const FARTHEST = 400
+/** He keeps coming, until the hero is right before him. */
+const NEAREST = 150
+const FARTHEST = 210
 
 const BARGE_WINDUP = 58
 const BARGE_SPEED = 18
 /** For the end of a wind-up he no longer turns: it is seen where he will go. */
 const AIMED_STEPS = 22
 
-/** From here on she hops over him, if she knows by now that he runs into her. */
-const HOPS_WITHIN = 270
+/** He runs so far past the hero before he can stop, so that he is soon got at again. */
+const PAST = 4.5 * CELL
 
 export const PUFFS = 3
 export const PUFFS_APART = 26
@@ -56,8 +56,8 @@ const PUFF_SPEED = 6.4
 const ROUSED = { puffs: 4, apart: PUFFS_APART, speed: 7.2 }
 
 const PUMPS = 3
-/** A jump takes less than that, so each wave can be jumped by itself. */
-export const PUMPS_APART = 62
+/** So long that whoever was hit by one is on its feet again, and can jump the next. */
+export const PUMPS_APART = 92
 
 /** How low he squats with her on his back. */
 const SQUAT = 86
@@ -116,13 +116,14 @@ const TURNS: Readonly<Record<string, Turn>> = {
   ...ROPE_TURNS,
   umbrella: umbrella.huffkin,
   /**
-   * Runs into the far wall, or into her. Jump over him, then hit him. Later on he
-   * takes aim once more from there: `aimX` tells that he has. Whoever comes down on him
-   * from above stops him.
+   * Runs past the hero, or into her. Jump over him, then hit him. Later on he takes
+   * aim once more from there: `aimX` tells that he has, and `aimY` how far he runs. He
+   * runs over whatever she has in the floor. Whoever comes down on him stops him.
    */
   barge: {
     windupSteps: BARGE_WINDUP,
     restSteps: 76,
+    slides: true,
     windup(foe, run) {
       settle(foe)
       if (foe.moodSteps < BARGE_WINDUP * paceOf(foe) - AIMED_STEPS)
@@ -130,6 +131,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
     },
     strike(foe, run) {
       settle(foe)
+      if (foe.moodSteps === 1) foe.aimY = run.hero.x + foe.facing * PAST
       const other = otherOf(foe, run)
       const isAhead = !!other && (other.x - foe.x) * foe.facing > 0
       if (other && isAhead && overlaps(boxOf(foe), boxOf(other))) {
@@ -139,11 +141,19 @@ const TURNS: Readonly<Record<string, Turn>> = {
           return false
         }
       }
-      const isNear = isAhead && Math.abs(other.x - foe.x) < HOPS_WITHIN
-      if (isNear && foe.wary === "barge") hopOver(other, run)
-      if (foe.moodSteps > 2 && foe.hitWall) {
-        foe.vx = 0
-        thud(foe, run)
+      run.shots = run.shots.filter(
+        (shot) =>
+          shot.isFriendly ||
+          shot.look !== "quaver" ||
+          !overlaps(boxOf(foe), boxOf(shot)),
+      )
+      const isPast = (foe.x - foe.aimY) * foe.facing > 0
+      const isAtWall = foe.moodSteps > 2 && foe.hitWall
+      if (isPast || isAtWall) {
+        if (isAtWall) {
+          foe.vx = 0
+          thud(foe, run)
+        }
         foe.aimX = isRoused(foe, run) && foe.aimX === 0 ? 1 : 0
         if (foe.aimX === 0) return true
         setMood(foe, "windup")
@@ -154,8 +164,8 @@ const TURNS: Readonly<Record<string, Turn>> = {
     },
   },
   /**
-   * Coughs up balls of dust. A swing bursts them. If they fly past the hero into her,
-   * the two quarrel, and whoever comes down on him from above stops him.
+   * Coughs up balls of dust. Struck back, one chokes him. If it gets to her, from
+   * whoever, the two quarrel. Whoever comes down on him from above stops him.
    */
   puffs: {
     windupSteps: 54,
@@ -259,12 +269,11 @@ export const huffkin: FoeKind = {
   pace: paceOf,
   fury: furyOf,
   isHarmless,
-  yields,
+  softness,
   opening: (foe) => openingIn(foe, TURNS),
   counter: counterOf(isAnswer),
   inhales,
   isTugged,
-  feels: (foe, run) => gasp(foe, run, TURNS),
   act(foe, run) {
     playDuet(foe, run, {
       turns: TURNS,

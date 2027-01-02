@@ -20,8 +20,17 @@ export const huffkin: Antics = {
     ring(at, 26, SHOT_COLORS.quaver, 8)
     burst(at, { count: 2, colors: SHOT_COLORS.quaver, vy: -5, size: 12 })
   },
-  // What little breath he had got back goes out of him again.
-  gasps(at, { dust }) {
-    dust(at, { count: 5, speed: 4, size: 24, vy: -5 })
+  // Belly against tin.
+  bumps(at, { ring, burst, dust, shakeBy }) {
+    ring(at, 130, ["#ffe08a", "#ffffff"])
+    burst(at, {
+      count: 9,
+      colors: ["#ffe08a", "#e0a0ff", "#ffffff"],
+      vy: -6,
+      speed: 9,
+      size: 22,
+    })
+    dust(at, { count: 5, speed: 7, size: 24, vy: -3 })
+    shakeBy(7)
   },
 }

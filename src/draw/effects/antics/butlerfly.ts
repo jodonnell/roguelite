@@ -1,4 +1,3 @@
-import { GOLD, WHITE } from "../look"
 import { SHOT_COLORS } from "../shotColors"
 import { type Antics, type At, FIRE, CREAM, footOf } from "./antic"
 
@@ -19,26 +18,11 @@ export const butlerfly: Antics = {
   serves(at, { ring }) {
     ring({ x: at.x, y: at.y - 70 }, 40, CHINA, 8)
   },
-  lays(at, { ring, dust }) {
-    ring(at, 44, ["#9ab8ff", WHITE], 10)
-    dust(at, { count: 3, speed: 4, size: 14, vy: -1 })
-  },
-  catches(at, { ring, glow, say, shakeBy }) {
-    ring(atTray(at), 76, CHINA, 12)
-    glow(atTray(at), 110, "#bcd0ff", 10)
-    say("Got it!", overHead(at), { color: CREAM, size: 0.8 })
-    shakeBy(4)
-  },
-  heaves(at, { ring, glow, say, shakeBy }) {
-    ring(atTray(at), 110, CHINA, 14)
-    glow(atTray(at), 150, "#bcd0ff", 12)
-    say("Oof! Got it!", overHead(at), { color: CREAM, size: 0.95 })
-    shakeBy(8)
-  },
-  totters(at, { ring, glow, say }) {
-    ring(atTray(at), 130, GOLD, 16)
-    glow(atTray(at), 170, "#ffe27a", 16)
-    say("Oh no! Oh no!", overHead(at), { color: "#ffe27a", size: 1.1 })
+  /** Silver on linen: he has it, and it is on its way again. */
+  returns(at, { ring, glow, shakeBy }) {
+    ring(atTray(at), 90, CHINA, 12)
+    glow(atTray(at), 130, "#bcd0ff", 10)
+    shakeBy(5)
   },
   crashes(at, { burst, crack, ring, shakeBy }) {
     const top = atTray(at)
@@ -47,9 +31,8 @@ export const butlerfly: Antics = {
     burst(top, { count: 26, colors: CHINA, vy: -9, speed: 12, size: 26 })
     shakeBy(18)
   },
-  rises(at, { dust, say }) {
+  rises(at, { dust }) {
     dust(footOf(at), { count: 6, speed: 6, size: 22, vy: -2 })
-    say("Saved one!", overHead(at), { color: CREAM, size: 0.85 })
   },
   /** His coat splits, and out come his tails. */
   opens(at, { burst, ring, glow, say }) {

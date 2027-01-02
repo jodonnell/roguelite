@@ -1,11 +1,10 @@
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import { type Box, overlaps } from "@/src/sim/body"
 import {
   isDown,
   isHiddenIn,
   isTaut,
   kettleBox,
 } from "@/src/sim/foes/bridegoneFalls"
-import { isFull, isLaid, loadOf } from "@/src/sim/foes/butlerflyTray"
 import type { Foe } from "@/src/sim/foes/foe"
 import { allFurniture } from "@/src/sim/furniture"
 import type { Piece } from "@/src/sim/furniture/piece"
@@ -32,12 +31,6 @@ const insteadOf = (run: Run, { flight }: Foe): Piece | undefined =>
   )
 
 export const boxesInstead = (run: Run, foe: Foe): readonly Box[] | null => {
-  if (foe.kind === "butlerfly") {
-    // China that lies there is what gets at him, while he has nothing in his hands.
-    const laid = run.shots.filter(isLaid).map(boxOf)
-    const isShut = loadOf(foe) === 0 && foe.attack !== "down"
-    return isShut && laid.length > 0 ? laid : null
-  }
   if (foe.kind !== "bridegone") return null
   const piece = insteadOf(run, foe)
   return piece ? boxesOf(piece, run) : null
@@ -45,7 +38,6 @@ export const boxesInstead = (run: Run, foe: Foe): readonly Box[] | null => {
 
 /** What a blow at this place does besides, if he falls over it. */
 export const worthOfFall = (foe: Foe, box: Box): number => {
-  if (foe.kind === "butlerfly") return isFull(foe) ? FALL_WORTH : 0
   if (foe.kind !== "bridegone" || !foe.flight || isDown(foe)) return 0
   const { kettles } = foe.flight
   const isWhirling = foe.attack === "string" && foe.mood === "strike"

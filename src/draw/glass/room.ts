@@ -3,6 +3,16 @@ import type { Mood } from "@/src/draw/moods/mood"
 import { CELL, type Grid } from "@/src/sim/grid"
 import type { RoomName } from "@/src/sim/rooms"
 import type { Plan } from "@/src/sim/rooms/template"
+import {
+  atTwilight,
+  atticMood,
+  cutRafters,
+  cutSwags,
+  eveningOf,
+  inDusk,
+  isAttic,
+  LOW_SUN,
+} from "./attic"
 import { type Cells, createCells, isSlant } from "./cells"
 import { characters } from "./characters"
 import type { Character } from "./characters/character"
@@ -504,9 +514,12 @@ export const cutRoom = ({
   }
   /** What its part is built of, if that is the same in all of its rooms. */
   const built = home === undefined ? undefined : places[home]
-  const mood: Mood = built
-    ? { ...painted, ...built.colors }
-    : moodAt(painted, home)
+  const isSewn = isAttic(home, name)
+  const moodOf = (): Mood => {
+    if (built) return { ...painted, ...built.colors }
+    return isSewn ? atticMood(moods[moodName]) : moodAt(painted, home)
+  }
+  const mood = moodOf()
   const hasWindow = character.window !== null
   const sheetOf = (layer: LayerName) => {
     const { width, height } = layerArea(layer, cells)
@@ -557,7 +570,14 @@ export const cutRoom = ({
     return cells.at(...cell) === "empty"
   }
   if (built) built.wall({ cut: wall.cut, x, y, width, height, seed, isOpen })
-  else
+  else if (isSewn) {
+    cutSwags(wall.cut, { x, y, width, height }, seed)
+    cutRafters(
+      receding(wall.cut),
+      (px, py) => toLayer("wall", cells, px, py),
+      cells,
+    )
+  } else
     wall.cut(box(x, y, width, height), {
       colors: mood.wall,
       light: wallLight,
@@ -566,7 +586,7 @@ export const cutRoom = ({
       inner: 2,
     })
   const behind = receding(wall.cut)
-  if (hasNave && !built) {
+  if (hasNave && !built && !isSewn) {
     const bays = findBays(cells, isAtWindow).map((bay) => {
       const from = toLayer("wall", cells, bay.x - bay.width / 2, bay.ceiling)
       const to = toLayer("wall", cells, bay.x + bay.width / 2, bay.floor)
@@ -586,7 +606,7 @@ export const cutRoom = ({
     })
   }
   if (hasWindow) {
-    cutWindow(wall, picture, mood, {
+    cutWindow(wall, isSewn ? eveningOf(picture) : picture, mood, {
       ...place,
       x: onWall.x,
       y: onWall.y + half.y,
@@ -642,14 +662,13 @@ export const cutRoom = ({
     if (glass.shines && size > LARGE_SHINE) hasOwnLight = true
   }
   const back = receding(farBehind(ground.cut, far, cells, note))
-  character.back?.(
-    home === undefined
-      ? back
-      : built
-        ? tinted(back, built)
-        : nightly(back, home),
-    seed,
-  )
+  const leaning = (cut: Cutter) =>
+    home === undefined ? cut : nightly(cut, home)
+  const ofPart = () => {
+    if (built) return tinted(back, built)
+    return isSewn ? atTwilight(back, cells) : leaning(back)
+  }
+  character.back?.(ofPart(), seed)
   const { windowsAt } = character
   /** The middle of what shines, and where that light comes from. */
   let light: Spot & { sun?: Spot } = { ...middle, sun: character.sun }
@@ -688,9 +707,11 @@ export const cutRoom = ({
           colors: built?.boards ?? boards,
         })
   }
-  const inColors = (cut: Cutter) => (built ? tinted(cut, built) : cut)
-  const holds = honest(cells, ground.cut, receding(ground.cut))
-  character.holds?.(inColors(holds), seed)
+  const own = (cut: Cutter) => {
+    if (built) return tinted(cut, built)
+    return isSewn ? inDusk(cut) : cut
+  }
+  character.holds?.(own(honest(cells, ground.cut, receding(ground.cut))), seed)
   // Those farther up lie in front of what holds those below.
   for (const footing of footings.toReversed()) {
     const { from, to, row } = footing
@@ -701,8 +722,8 @@ export const cutRoom = ({
         to * CELL < right &&
         row * CELL > top + (bottom - top) / 4,
     )
-    const own = { cells, mood, seed, footing, word, isOnGreat, hasSlabs }
-    cutDeck({ cut: ground.cut, ...own })
+    const about = { cells, mood, seed, footing, word, isOnGreat, hasSlabs }
+    cutDeck({ cut: ground.cut, ...about })
   }
   cutThreads(ground, cells, mood, leaves)
   const stone = {
@@ -714,10 +735,13 @@ export const cutRoom = ({
     hasNiches: character.hasRoses ?? true,
     stoneCut: built?.stoneCut ?? character.stoneCut,
     isStraight: built?.isStraight,
+    isSewn,
   }
   cutStone(stone)
-  const before = honest(cells, lifting(ground.cut), receding(ground.cut))
-  character.front?.(inColors(before), seed)
+  character.front?.(
+    own(honest(cells, lifting(ground.cut), receding(ground.cut))),
+    seed,
+  )
   cutLips(stone)
   for (const footing of footings) cutDeckEdge(ground.cut, footing)
   cutWays(ground.cut, mood, ways)
@@ -741,7 +765,7 @@ export const cutRoom = ({
 
   // From one side, so that the beams cross the wall beside the window.
   const side = scatter(seed, 3) < 0.5 ? -1 : 1
-  const aside = side * (480 + scatter(seed, 4) * 320)
+  const aside = side * (480 + scatter(seed, 4) * 320) * (isSewn ? LOW_SUN : 1)
   return {
     sheets,
     sun: light.sun ?? {
