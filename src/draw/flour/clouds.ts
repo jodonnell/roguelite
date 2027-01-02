@@ -7,7 +7,9 @@ import { createPart } from "../glass/part"
 import { cloudGlass, PAINTED_REACH } from "./glass"
 
 /** So much of it is seen over what is in it. */
-const VEIL = 0.2
+const VEIL = 0.08
+/** And of the cloud itself, which hangs there for long and hurts nobody by itself. */
+const BODY = 0.8
 
 const createCloudView = (id: number) => {
   const { milk, ember } = cloudGlass[id % cloudGlass.length]
@@ -42,7 +44,7 @@ const createCloudView = (id: number) => {
         one.scale.set(size * (1 + fast * 0.4), size * (1 - fast * 0.3))
       }
       const seen = Math.min(1, age / 4) * (1 - thin)
-      body.alpha = 0.88 * seen * part
+      body.alpha = BODY * seen * part
       veil.alpha = VEIL * seen * part
       glowing.visible = lit > 0
       const flicker = Math.sin(age * 2.1) * 0.12

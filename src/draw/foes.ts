@@ -83,6 +83,8 @@ const SIGN_FROM = 104
 const SIGN_GAP = 9
 /** So far beside it the sign stands that it lets nobody bounce on it. */
 const FED_UP_ASIDE = 44
+/** So much is seen of the ring around a foe that is kept from harm. */
+const WARD_SEEN = 0.5
 /** How often a boss trembles from side to side before it falls apart. */
 const STANDS_SHAKES = 20
 
@@ -109,7 +111,9 @@ const createFoeView = (foe: Foe) => {
     children: [createHalo(noBootsGlass, 9), createPart(noBootsGlass).view],
   })
   const sign = kindOf(kind).opening ? createOpenSign() : null
-  const view = new Container({ children: [figure.view, ward, fedUp] })
+  // It is less bright than the one within, who still has to be looked out for.
+  ward.alpha = WARD_SEEN
+  const view = new Container({ children: [ward, figure.view, fedUp] })
   if (sign) view.addChildAt(sign.behind, 0)
   let time = 0
   /** How high it has been drawn while its sign is there. */
