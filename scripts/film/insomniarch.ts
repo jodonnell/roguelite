@@ -11,6 +11,7 @@ import type { Run } from "@/src/sim/state"
 import { startRun, stepRun } from "@/src/sim/run"
 import { createBot, LEVELS } from "../../test/bot/bot"
 import { outfitFor } from "../../test/bot/measure"
+import { createOneThing } from "../../test/bot/oneThing"
 import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
 
@@ -85,6 +86,17 @@ const hush = (hero: HeroName, { health = 1, steps = 900, seed = 1000 }) => {
   return { game, steps, step }
 }
 
+/** A hand that only hops about on him, which he has an answer to. */
+const hops = (hero: HeroName): Scene => {
+  const { run, game } = night(hero, {})
+  const hands = createOneThing(run, "bounces")
+  const step = () => {
+    stepRun(run, hands.input())
+    if (!run.ending) run.hero.health = run.stats.health
+  }
+  return { game, steps: 600, step }
+}
+
 /** The hero stands before his door, and then goes in. */
 const atHisDoor = (): Scene => {
   const { run, game } = night("foxglove", {})
@@ -119,6 +131,7 @@ export const insomniarchFilms: Readonly<Record<string, () => Scene>> = {
   "insomniarch-hush": () => hush("bellguard", { steps: 1400 }),
   "insomniarch-flock": () => hush("bellguard", { health: 0.7, steps: 700 }),
   "insomniarch-topple": () => hush("bellguard", { health: 0.37, steps: 700 }),
+  "insomniarch-hops": () => hops("bellguard"),
   "insomniarch-door": atHisDoor,
   "insomniarch-miller": () => night("miller", { seed: 1003 }),
 }
