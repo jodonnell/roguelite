@@ -1,9 +1,8 @@
 # Art of parts four and five
 
 Over the Roofs and Where It Is Written: their rooms and their common foes, laid next to each other on sheets, and the
-weakest drawn again. Only looks changed: nothing that hurts, holds, costs or warns.
-
-No boss was touched: they went to another session, and none is half done here.
+weakest drawn again. Only looks changed: nothing that hurts, holds, costs or warns. No boss was touched, so none
+is half done here.
 
 ## Foes
 
@@ -18,7 +17,7 @@ No boss was touched: they went to another session, and none is half done here.
 
 ## Rooms
 
-Over the roofs nothing lit up once a room was won. Now each has one great thing that does.
+In the open over the roofs nothing lit up once a room was won. Now each of these has one great thing that does.
 
 ![Five rooms of part four, before and now](../shots/art-high/roofs.jpg)
 
