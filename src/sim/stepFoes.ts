@@ -18,7 +18,6 @@ import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { standsFree } from "./foes/apart"
-import { isLarge } from "./foes/steadfast"
 import { isWinded, loseBreath } from "./foes/outOfBreath"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isHunter } from "./hunter/hunter"
@@ -371,9 +370,6 @@ const stepFoe = (run: Run, foe: Foe) => {
     if (foe.reign) wakeOn(foe)
     foe.vx *= STUN_BRAKING
     if (flies) foe.vy *= STUN_BRAKING
-    // The rest of the way it is thrown while it does what it likes.
-    if (foe.stunSteps === 0 && !foe.reign && isLarge(foe.kind))
-      foe.shoved = foe.vx
   } else if (foe.isAsleep) {
     foe.vx = 0
   } else if (isTurn && foe.dazedSteps > 0) {
