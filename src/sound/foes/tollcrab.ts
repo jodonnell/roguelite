@@ -335,7 +335,6 @@ export const comeToGrief = (synth: Synth, what: Bonk) => {
     clapper: 131,
     house: 117,
     outside: 392,
-    shard: 330,
     wall: 208,
   }
   const isBell = what === "bell" || what === "clapper" || what === "house"

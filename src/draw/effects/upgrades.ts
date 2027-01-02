@@ -289,12 +289,14 @@ export const upgrades = {
   },
   helm(event, { ring, glow, say, shakeBy }, run) {
     const { x, y } = event
+    shakeBy(10)
+    // His own bell shows it itself.
+    if (run.hero.knack?.of === "bellguard") return
     for (const [i, part] of [0.46, 0.73, 1].entries()) {
       ring(event, event.reach * part, GOLD, 16 + i * 5)
     }
     glow(event, event.reach * 1.25, "#ffd45a")
     say("dong!", { x, y: y - 120 }, { color: "#ffe08a", busy: mustBeSeen(run) })
-    shakeBy(10)
   },
   calm(event, { ring, glow, glint }, run) {
     const { x, y } = event

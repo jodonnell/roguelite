@@ -5,7 +5,15 @@ import { type Input, NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { fight, LORDS } from "./doorward"
-import { alone, inRoom, put, type Scene } from "./stage"
+import {
+  alone,
+  type Beat,
+  inRoom,
+  type Press,
+  pressesOf,
+  put,
+  type Scene,
+} from "./stage"
 
 /*
  * The bellguard with each of the finds that only he is offered, among foes that are awake.
@@ -66,6 +74,48 @@ const paying = ({ game }: Scene): Scene => {
   }
 }
 
+const MOVES: readonly Beat[] = [
+  // Three in a row.
+  [14],
+  [3, "attack"],
+  [14],
+  [3, "attack"],
+  [14],
+  [3, "attack"],
+  [44],
+  // The same upwards.
+  [3, "attack", "up"],
+  [14, "up"],
+  [3, "attack", "up"],
+  [14, "up"],
+  [3, "attack", "up"],
+  [44, "up"],
+  // Out of a jump, and down on it.
+  [14, "jump", "left"],
+  [3, "jump", "attack", "right"],
+  [40, "right"],
+  [18, "jump", "right"],
+  [6, "down"],
+  [3, "down", "attack"],
+  [50, "down"],
+  // A charge.
+  [34, "left"],
+  [6, "right"],
+  [3, "dash", "right"],
+  [40],
+  // Into the bell, out of it, and into it from a jump.
+  [30, "spell"],
+  [30],
+  [14, "jump"],
+  [44, "spell"],
+  [30],
+]
+
+const pressedIn = (beats: readonly Beat[]): Press => {
+  const presses = pressesOf(beats)
+  return (at) => presses[at] ?? {}
+}
+
 const film =
   (finds: readonly FindName[], press: Take["press"], steps: number) => () =>
     inRoom({
@@ -96,6 +146,13 @@ export const bellFilms: Readonly<Record<string, () => Scene>> = {
     const scene = fight("bellChamber", { spent: 2000, hero: "bellguard" })
     return paying(scene)
   },
+  /** The same with the helm that answers. */
+  "bell-helm": (): Scene => {
+    const scene = fight("bellChamber", { spent: 2000, hero: "bellguard" })
+    const { run } = scene.game.screen as { run: Run }
+    run.stats.answer = 0.6
+    return paying(scene)
+  },
   "bell-butter": film(["hotButter"], (at) => holds(at, 110, 74), 260),
   "bell-sister": film(
     ["olderSister"],
@@ -116,6 +173,32 @@ export const bellFilms: Readonly<Record<string, () => Scene>> = {
       },
       press: (at) => ({ attack: at === 6 }),
       steps: 150,
+    }),
+  /** All that he does with his hands and feet, one after the other. */
+  "bell-moves": () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        const foe = put(run, "sloshpot", { away: 2.4, health: 9000 })
+        foe.stunSteps = 9000
+      },
+      press: pressedIn(MOVES),
+      steps: pressesOf(MOVES).length,
+    }),
+  /** Down on somebody, and then on the floor. */
+  "bell-plunge": () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        put(run, "sloshpot", { away: 0.5, health: 9000 }).stunSteps = 9000
+      },
+      press: (at) => ({
+        jump: at > 2 && at < 20,
+        down: at > 20,
+        attack: at > 22 && at < 25,
+        right: at > 40 && at < 58,
+      }),
+      steps: 90,
     }),
   "bell-all": film(
     ["hotButter", "olderSister", "unhurriedClapper"],

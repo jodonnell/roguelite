@@ -45,7 +45,7 @@ import { PLAYER } from "./playerKnobs"
 import { pressAt } from "./lordDoor"
 import { createGifts, REACHES } from "./gifts"
 import { climbIn } from "./climbing"
-import { pageToTurn, worthOfWill } from "./notary"
+import { pageInstead, worthOfWill } from "./notary"
 import { ledgesNow } from "./ledges"
 import { type Aim, createStraying } from "./straying"
 import { imagine as thinkOf, tryOut } from "./tricks"
@@ -293,7 +293,6 @@ const SENT_BACK: readonly ShotLook[] = [
   "honk",
   "boot",
   "slipper",
-  "spoon",
   "plate",
   "tray",
   "pudding",
@@ -757,7 +756,7 @@ export const createBot = (
         const seen = sight.foes.find((foe) => foe.id === id)
         if (!seen) return []
         if (!isWise) return boxesOf(seen)
-        return pageToTurn(run, seen) ?? boxesInstead(run, seen) ?? boxesOf(seen)
+        return pageInstead(seen) ?? boxesInstead(run, seen) ?? boxesOf(seen)
       })
       // From some places it just gets there, or the foe comes nearer.
       for (const slack of [0, 40, 160]) {
@@ -1016,9 +1015,7 @@ export const createBot = (
         worth += fall * (1 - t / 130)
       }
       const will =
-        isWise && stops && !hasRung
-          ? worthOfWill(run, sight?.foes ?? [], box)
-          : 0
+        isWise && stops && !hasRung ? worthOfWill(sight?.foes ?? [], box) : 0
       if (will > 0) {
         hasRung = true
         worth += will * (1 - t / 130)

@@ -1,6 +1,7 @@
 import { NO_BUTTONS } from "@/src/session/buttons"
 import { createListener, mergeCues } from "@/src/sound/cues"
 import { scoreOf } from "@/src/sound/music/score"
+import { airOf } from "@/src/sound/areas/air"
 import { renderTold, TOLD_LEAD } from "../sounds/played"
 import type { Told } from "../sounds/playing"
 import type { Scene } from "./stage"
@@ -36,11 +37,14 @@ export const hear = async (scene: Scene): Promise<string[]> => {
   const score = scoreOf(game.screen)
   const told: Told[] = Array.from({ length: LEAD_STEPS }, () => ({
     score,
+    air: airOf(game.screen),
     cues: [],
   }))
   for (let at = 0; at < steps; at += 1) {
     step(NO_BUTTONS, at)
-    told.push({ score: scoreOf(game.screen), cues: mergeCues(listen(game)) })
+    const { screen } = game
+    const cues = mergeCues(listen(game))
+    told.push({ score: scoreOf(screen), air: airOf(screen), cues })
   }
   const from = TOLD_LEAD + LEAD_STEPS / 60
   const sides = await renderTold(told)

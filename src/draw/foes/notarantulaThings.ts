@@ -3,7 +3,7 @@ import { SHEET, type ThingName } from "@/src/sim/foes/notarantulaWill"
 import { line, ring, spot, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
-import { ellipse, limb, soften } from "../glass/shapes"
+import { limb, soften } from "../glass/shapes"
 
 /*
  * The pages of the Notarantula, and all that they leave to somebody. Each thing stands on
@@ -14,7 +14,6 @@ const VELLUM = "#fbe8c0"
 const WAX = "#b0409c"
 const CREAM = "#fff0cc"
 const BRASS = "#f0b23c"
-const SILVER = "#c4d6f4"
 const INK = "#3d4fc4"
 
 const disc = (x: number, y: number, a: number, b = a) =>
@@ -220,64 +219,6 @@ const carpet: Glass = [
   },
 ]
 
-const spoonAt = (x: number, y: number, turn: number, long: number): Shape[] => {
-  const to = (far: number) => [
-    x + Math.cos(turn) * far,
-    y + Math.sin(turn) * far,
-  ]
-  const [bx, by] = to(long)
-  return [
-    {
-      points: limb([x, y, ...to(long * 0.5), ...to(long - 8)], [5, 3.4, 4]),
-      colors: [SILVER],
-      light: 1.25,
-      outer: 4,
-      painted: { deep: "#3c3c98", high: "#ffffff", round: 3 },
-    },
-    {
-      points: soften(
-        Array.from({ length: 8 }, (_, i) => {
-          const at = (i / 8) * Math.PI * 2
-          const [a, b] = [Math.cos(at) * 17, Math.sin(at) * 11]
-          const [c, s] = [Math.cos(turn), Math.sin(turn)]
-          return [bx + a * c - b * s, by + a * s + b * c]
-        }).flat(),
-      ),
-      colors: [SILVER],
-      light: 1.3,
-      outer: 4.4,
-      painted: {
-        deep: "#3c3c98",
-        high: "#ffffff",
-        round: 7,
-        strokes: [
-          line([bx - 5, by - 5, bx + 3, by - 6], 2.6, { paint: "light" }),
-        ],
-      },
-    },
-  ]
-}
-/** All of the silver, held together by a ribbon. */
-const silver: Glass = [
-  ...[-2.5, -0.64, -2.1, -1.04, -1.57].flatMap((turn) =>
-    spoonAt(Math.cos(turn) * 8, -30, turn, 62),
-  ),
-  {
-    points: [-17, -42, 0, -36, 17, -42, 20, -22, 9, -4, -9, -4, -20, -22],
-    colors: [WAX],
-    light: 1.15,
-    outer: 4.6,
-    painted: {
-      deep: "#3c1068",
-      high: "#ffc4ec",
-      round: 7,
-      strokes: [line([-14, -30, 0, -25, 15, -30], 3)],
-    },
-  },
-]
-/** One of it, as it flies, from its middle. */
-export const spoon: Glass = spoonAt(-26, 0, 0, 44)
-
 const FUR = "#7a62c8"
 const fur = (round = 12) => ({
   deep: "#2a1468",
@@ -407,47 +348,6 @@ export const catGlass = {
   ],
 } satisfies Record<string, Glass>
 
-/** Her tea. It has been the same cup for three hundred years. */
-const tea: Glass = [
-  {
-    points: limb([26, -40, 46, -42, 44, -20, 22, -16], [5, 5, 5, 4]),
-    colors: [CREAM],
-    light: 1.2,
-    outer: 4.4,
-    painted: { deep: "#8a7ab8", high: "#ffffff", round: 3 },
-  },
-  {
-    points: soften([-34, -52, 34, -52, 30, -24, 16, -8, -16, -8, -30, -24]),
-    colors: [CREAM],
-    light: 1.25,
-    outer: 5,
-    painted: {
-      deep: "#8a7ab8",
-      high: "#ffffff",
-      round: 11,
-      strokes: [
-        spot(disc(0, -30, 7), WAX),
-        line([-20, -30, -9, -30], 3, { paint: INK }),
-        line([9, -30, 20, -30], 3, { paint: INK }),
-      ],
-    },
-  },
-  {
-    points: ellipse(0, -52, 33, 7),
-    colors: ["#d8843c"],
-    light: 1.25,
-    outer: 4,
-    painted: { deep: "#7a3430", high: "#ffe0a0", round: 4 },
-  },
-  {
-    points: soften([-44, -8, 44, -8, 30, 1, -30, 1]),
-    colors: [CREAM],
-    light: 1.2,
-    outer: 4.6,
-    painted: { deep: "#8a7ab8", high: "#ffffff", round: 4 },
-  },
-]
-
 /** The carpet once she has it: around her shoulders, as it is cold in here. */
 export const shawl: Glass = [
   {
@@ -473,40 +373,5 @@ export const shawl: Glass = [
 export const thingGlass: Readonly<Record<ThingName, Glass>> = {
   bath,
   carpet,
-  silver,
   cat: catGlass.sits,
-  tea,
 }
-
-/** A bow for two pages that are read as one. */
-export const bow: Glass = [
-  ...[-1, 1].flatMap((side): Shape[] => [
-    {
-      points: limb([side * 4, 4, side * 16, 26, side * 24, 44], [5, 7, 7]),
-      colors: [WAX],
-      light: 1,
-      outer: 4,
-      painted: { deep: "#3c1068", high: "#ffc4ec", round: 4 },
-    },
-    {
-      points: soften([0, 0, side * 22, -18, side * 40, -8, side * 34, 14, side * 16,
-        10]), // prettier-ignore
-      colors: [WAX],
-      light: 1.18,
-      outer: 4.6,
-      painted: {
-        deep: "#3c1068",
-        high: "#ffc4ec",
-        round: 7,
-        strokes: [line([side * 6, 0, side * 24, -4], 2.6)],
-      },
-    },
-  ]),
-  {
-    points: disc(0, 0, 9),
-    colors: ["#d062b4"],
-    light: 1.25,
-    outer: 4,
-    painted: { deep: "#3c1068", high: "#ffc4ec", round: 4 },
-  },
-]

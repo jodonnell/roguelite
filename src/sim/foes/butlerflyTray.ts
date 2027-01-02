@@ -92,19 +92,22 @@ export const isOnTable = ({ hero, rooms, at }: Run): boolean => {
   return !!table && hero.isGrounded && Math.abs(hero.y - table.y) < 4
 }
 
-/** What is hot on the floor is so wide, and one sees it for a moment before it burns. */
-const WIDE = 44
-const pool = (count: number, lasts: number) =>
-  Array.from({ length: count }, (_, i) => ({
-    aside: (i - (count - 1) / 2) * WIDE,
-    look: "puddle",
-    size: WIDE,
-    damage: 9,
-    lasts,
-    waits: 10,
-  } as const)) // prettier-ignore
-/** What his soup and his pudding leave on the floor, where nobody has struck them. */
-export const SPILLS = { broth: pool(3, 270), pudding: pool(5, 200) }
+/** So wide and high is what his dishes do to the floor, and it takes a moment to rise. */
+const SPLASH = { size: 44, damage: 9, waits: 4 } as const
+const splash = (aside: number) =>
+  ({ ...SPLASH, aside, look: "splash", vx: 0, lasts: 24 }) as const
+/** So fast the flames of the pudding run off to each side, and so long. */
+const FLAMES_RUN = 9
+const flames = (way: number) =>
+  ({ ...SPLASH, aside: way * 40, look: "puddle", vx: way * FLAMES_RUN, lasts: 34 }) as const // prettier-ignore
+/**
+ * What they do where nobody has struck them: his soup splashes up and is gone, and the
+ * flames of his pudding run out to both sides.
+ */
+export const SPILLS = {
+  broth: [splash(-SPLASH.size), splash(0), splash(SPLASH.size)],
+  pudding: [flames(-1), flames(1)],
+}
 
 const SIZES = { plate: 54, broth: 60, tray: 74, pudding: 84 } as const
 const HURTS = { plate: 11, broth: 14, tray: 13, pudding: 16 } as const

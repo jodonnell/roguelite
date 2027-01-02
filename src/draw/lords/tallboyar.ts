@@ -1,4 +1,3 @@
-import { WHITE } from "../effects/colors"
 import { WAKE_STEPS } from "@/src/sim/foes/tallboyar"
 import { disc } from "../foes/pieces"
 import { half } from "../quirks/brim"
@@ -8,7 +7,8 @@ export const tallboyar: LordLook<"tallboyar"> = {
   deeds: {
     grabs: ["Brushed off", "sleeve with no hand in it"],
     shuts: ["Put away", "slammed drawer"],
-    drops: ["Kept from moths", "mothball hail"],
+    claps: ["Applauded", "round of applause"],
+    slaps: ["Swatted", "slap that was meant for a fly"],
     leans: ["Shrugged off", "three-storey shrug"],
   },
   says: {
@@ -54,10 +54,6 @@ export const tallboyar: LordLook<"tallboyar"> = {
     disc(-7, -14, 3, 3, gold, { outer: 2, light: 1.4 }),
     disc(7, -14, 3, 3, gold, { outer: 2, light: 1.4 }),
   ],
-  called: {
-    mothball: "a mothball",
-  },
-  shots: {
-    mothball: ["#e4dcff", "#b8a8f0", WHITE],
-  },
+  called: {},
+  shots: {},
 }

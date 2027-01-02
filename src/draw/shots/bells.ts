@@ -1,18 +1,10 @@
 import { Container } from "pixi.js"
-import { createHot, DANGER } from "../danger/hot"
 import { NO_LEAD } from "../foes/pieces"
 import { lostBell } from "../foes/tollcrab"
 import { alongLines, line, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
-import { createPart } from "../glass/part"
 import { ellipse } from "../glass/shapes"
-import {
-  DYING_STEPS,
-  SCALE,
-  shotGlass,
-  type ShotView,
-  turnAhead,
-} from "./shotView"
+import { SCALE, shotGlass, type ShotView, turnAhead } from "./shotView"
 
 /* What comes off a bell of bronze, and what it sounds like. */
 
@@ -33,28 +25,6 @@ const chip: Glass = [
         line([-24, 9, -11, -13, 4, -26], 5, { paint: "#fff6c0" }),
         line([4, -28, 1, -4, -5, 15], 3),
         line([1, -4, 28, 8], 3),
-      ],
-    },
-  },
-]
-
-/** One that has stuck in the floor, point up. Its foot is in the middle. */
-const shard: Glass = [
-  {
-    points: [-34, 4, -26, -26, -12, -14, 2, -58, 14, -22, 28, -36, 36, 4],
-    colors: ["#f0a030"],
-    isSharp: true,
-    light: 1.25,
-    painted: {
-      deep: "#8a2c34",
-      high: "#fff2a4",
-      round: 10,
-      // Where it broke, it is bright.
-      strokes: [
-        line([-29, 2, -23, -20], 4, { paint: "#f0c890" }),
-        line([-7, -10, 2, -50], 5, { paint: "#f0c890" }),
-        line([3, -44, 4, -20, -3, 1], 3),
-        line([26, -29, 20, -8, 23, 2], 3),
       ],
     },
   },
@@ -143,7 +113,7 @@ const BRIM = 170 * BELL_SCALE
 /** A ring of sound is as far as it goes after so many steps. */
 const RINGING_STEPS = 7
 
-export const bellShotGlass = [lostBell, knell, chip, clapper, shard, wave]
+export const bellShotGlass = [lostBell, knell, chip, clapper, wave]
 
 export const bellShots = {
   bell(glow) {
@@ -183,29 +153,6 @@ export const bellShots = {
       draw(shot, age) {
         view.rotation = age * 0.16 * Math.sign(shot.vx || 1)
         view.scale.set(SCALE)
-      },
-    }
-  },
-  shard(glow) {
-    // It stands still, so it has the edge of what hurts, but not the white heat of what
-    // comes at somebody: a wave behind it is seen at once.
-    const inner =
-      glow === DANGER
-        ? new Container({
-            children: [createHot(shard).under, createPart(shard).view],
-          })
-        : shotGlass(shard, glow)
-    const view = new Container({ children: [inner] })
-    return {
-      view,
-      draw(shot, age) {
-        inner.y = shot.height / 2
-        const left = (shot.lasts ?? 1e3) - age
-        // It springs up as it lands, and rattles before it falls apart.
-        const up = Math.min(1, 0.3 + age / 6)
-        inner.scale.set(SCALE, SCALE * up)
-        inner.rotation = left < DYING_STEPS ? Math.sin(age * 1.2) * 0.08 : 0
-        view.alpha = Math.max(0.3, Math.min(1, left / DYING_STEPS))
       },
     }
   },

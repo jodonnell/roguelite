@@ -40,7 +40,7 @@ it.each(names)(
   },
 )
 
-it.each(["swoop", "quills", "tuck", "pillows"])(
+it.each(["swoop", "peck", "honk", "tuck", "pillows"])(
   "grandmother foresees where her %s goes, and the foresight changes nothing",
   (attack) => {
     const { run, her } = facing("grandmother")
@@ -61,10 +61,10 @@ it.each(["swoop", "quills", "tuck", "pillows"])(
 )
 
 describe("a knack", () => {
-  it("turns her quills back at her, if it is the bell", () => {
+  it("turns her honks back at her, if it is the bell", () => {
     const { run, her } = facing("bellguard")
     const knack = run.hero.knack as BellguardKnack
-    begin(her, "quills")
+    begin(her, "honk")
     playUntil(run, ({ shots }) => shots.length > 0)
     run.hero.safeSteps = 0
     const isNear = ({ shots, hero }: Run) =>
@@ -122,7 +122,7 @@ describe("a knack", () => {
   it("takes the cap off her in the middle of her wind-up, if it is theft", () => {
     const { run, her } = facing("magpie")
     const knack = run.hero.knack as MagpieKnack
-    begin(her, "quills")
+    begin(her, "pillows")
     play(run, {}, 5)
     run.hero.x = her.x - her.width / 2 - 60
     run.hero.y = her.y
