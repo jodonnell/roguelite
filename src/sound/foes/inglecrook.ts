@@ -28,9 +28,9 @@ export const inglecrook: Partial<FoeVoice> = {
     for (const after of beats(8, LATCH - 0.72, 1.6)) {
       click(synth, { pitch: vary(720, 0.08), loud: 0.14, after: after + 0.72 })
     }
-    // The latch: it always opens so long after that.
+    // The latch, lower than the bell of a Pewter: it always opens so long after that.
     click(synth, { pitch: 1180, loud: 0.34, after: LATCH })
-    bar(synth, { pitch: 784, length: 0.12, loud: 0.3, after: LATCH })
+    bar(synth, { pitch: 587, length: 0.12, loud: 0.3, after: LATCH })
   },
   strike(synth) {
     thump(synth, 66, 0.55, 0.24)

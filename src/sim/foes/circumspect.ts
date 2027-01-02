@@ -8,6 +8,7 @@ import {
   isSlope,
   isStoneAt,
 } from "@/src/sim/grid"
+import { isTakenAhead } from "@/src/sim/elbowRoom"
 import type { Run } from "@/src/sim/state"
 import {
   FOOT,
@@ -39,8 +40,9 @@ const LEAST = 3.4 * CELL
 const MOST = 7 * CELL
 /** It doesn't take the trouble for who is further off than this. */
 const CARES = MOST + CELL
-/** What is so much higher or lower is out of its circle. */
+/** What is so much higher is out of its circle, and its pencil gets through no floor. */
 const HIGHEST = 7 * CELL
+const LOWEST = 1.5 * CELL
 /** It is stuck and giddy, and each blow counts for more. */
 const STUCK_SOFTNESS = 1.6
 const CUTS = 14
@@ -149,9 +151,11 @@ const isTurning = ({ span, moodSteps }: Foe) =>
   !!span && span.turns !== null && moodSteps - span.turns < TURN_STEPS
 
 /** It only sets out if its pencil has found firm floor for all of the stride. */
-const setOut = (foe: Foe, { rooms, at }: Run) => {
+const setOut = (foe: Foe, run: Run) => {
+  const { rooms, at } = run
   const { far } = roomFor(rooms[at].grid, needleOf(foe), foe.y, foe.facing)
   if (far < STRIDE + 2 * FOOT + CELL / 2) return
+  if (isTakenAhead(foe, run, STRIDE)) return
   foe.span = { ...STANDS, strides: foe.moodSteps }
 }
 
@@ -169,6 +173,7 @@ export const circumspect: FoeKind = {
   weight: 1.3,
   touch: 12,
   gold: 15,
+  yields: 0,
   // Those that come to the hero drive it to where the pencil comes down.
   goesWith: ["alphabite", "omnibus", "slipsmith"],
   softness: ({ mood, moodSteps }) =>
@@ -209,8 +214,9 @@ export const circumspect: FoeKind = {
           break
         }
         if (distance > NOTICES) break
+        const below = run.hero.y - foe.y
         const isReady = foe.moodSteps > IDLE_STEPS
-        if (isReady && Math.abs(x) < CARES && Math.abs(y) < HIGHEST) {
+        if (isReady && Math.abs(x) < CARES && y > -HIGHEST && below < LOWEST) {
           lookAround(foe, run)
           setMood(foe, "windup")
         } else if (Math.abs(x) > LIKES) setOut(foe, run)

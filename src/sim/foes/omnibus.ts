@@ -101,6 +101,7 @@ export const omnibus: FoeKind = {
   weight: 5,
   touch: 17,
   gold: 9,
+  yields: 1,
   // Somebody who keeps the hero busy behind it.
   goesWith: ["alphabite", "gavelkind", "candleback", "dandelord"],
   splitsInto: { kind: "alphabite", count: 4 },

@@ -1,3 +1,4 @@
+import { lacksGlass } from "@/src/draw/glass/part"
 import { film } from "./camera"
 import { hear } from "./heard"
 import { scenes } from "./scenes"
@@ -12,5 +13,11 @@ Object.assign(globalThis, {
     return now.steps
   },
   hear: (name: string) => hear(scenes[name]()),
-  next: (count: number) => now?.next(count),
+  next: async (count: number) => {
+    const picture = now?.next(count)
+    if (!now || !lacksGlass()) return picture
+    // The game would have painted it in the frames that are left out here.
+    await now.settle()
+    return now.next(0)
+  },
 })

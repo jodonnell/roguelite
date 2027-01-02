@@ -1,9 +1,11 @@
 import { sinOf } from "@/src/sim/angles"
 import type { Box, Direction } from "@/src/sim/body"
+import { CELL, ceilingAbove, type Grid } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, patrol, seesHeroAhead, setMood } from "./foe"
+import { turnBackAtOthers } from "./walkAround"
 
 /** It leans over its foot first, and then drags that after it, so far each time. */
 export const HEAVE_STEPS = 46
@@ -88,6 +90,11 @@ const heaveSpeed = (moodSteps: number) => {
   return (HEAVE * pull * Math.PI) / (2 * HEAVE_STEPS * (1 - LEANS_FOR))
 }
 
+/** So much air it needs over its feet, to heave all of its wax up there. */
+const AIR = 5.2 * CELL
+const fits = (grid: Grid, x: number, y: number) =>
+  y - ceilingAbove(grid, x, y - CELL) >= AIR
+
 /**
  * A candle taller than a door. It melts, heaves all of that up on its head, and bows: one
  * wave of hot wax runs out before it, and is over. Jump that, or get behind it.
@@ -103,11 +110,13 @@ export const puddlewick: FoeKind = {
   gold: 11,
   // They throw and run, while its wax does.
   goesWith: ["sloshpot", "candleback", "yolkel"],
+  fits,
   parts: (foe) => [{ box: headOf(foe), hurts: false }],
   act(foe, run) {
     const { grid } = run.rooms[run.at]
     switch (foe.mood) {
       case "idle":
+        turnBackAtOthers(foe, run)
         patrol(foe, grid, heaveSpeed(foe.moodSteps))
         if (foe.moodSteps > IDLE_STEPS && seesHeroAhead(foe, run, SIGHT))
           setMood(foe, "windup")

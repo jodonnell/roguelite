@@ -1,5 +1,5 @@
 import type { Direction } from "@/src/sim/body"
-import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
+import { CELL, ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, type Part, setMood, turnToHero } from "./foe"
@@ -98,6 +98,11 @@ export const spreadOf = (foe: Foe): readonly Part[] => {
   return [{ box, hurts: false }]
 }
 
+/** So much air it needs over its feet, for its lid and its pin. */
+const AIR = 4.8 * CELL
+const fits = (grid: Grid, x: number, y: number) =>
+  y - ceilingAbove(grid, x, y - CELL) >= AIR
+
 /**
  * A pork pie, as round as it is high, that guards a crumb. It cares for nobody but who
  * stands on its mat, and rolls its pin at them: to the edge, and back again. Jump that, and
@@ -112,10 +117,13 @@ export const crumbailiff: FoeKind = {
   weight: 1.1,
   touch: 15,
   gold: 12,
+  // Two would stand in each other on one mat.
+  enough: 1,
   // They make heroes go where they shouldn't.
   goesWith: ["sloshpot", "candleback"],
   // It bowls with that one: see `pairs/skittles.ts`.
   bestWith: ["sloshpot"],
+  fits,
   parts(foe) {
     const { mood, attack, aimX, aimY } = foe
     if (mood !== "strike" || attack !== "roll") return spreadOf(foe)

@@ -9,7 +9,7 @@ import {
 import { CELL, ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
 import { type Shot, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { kindOf } from "./kinds"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
 const NOTICES = 10 * CELL

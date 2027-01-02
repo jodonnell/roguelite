@@ -1,6 +1,7 @@
 import { isLedgeAhead } from "@/src/sim/body"
 import { CELL, ceilingAbove } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
+import { standsFree, wayThrough } from "./apart"
 import { hasClearWay } from "./clearWay"
 import {
   type Foe,
@@ -22,7 +23,7 @@ const THICK = 80
 /** It raises it at who is so near, and as high as it is. */
 const NEAR = FINGER + WIDTH * 0.3
 const LEVEL = 2.5 * CELL
-const IDLE_STEPS = 28
+const IDLE_STEPS = 18
 /**
  * From so many steps of its wind-up on it does each of these: after its start it makes a
  * fist, puts up one finger, and holds its breath. Last it cocks that, always as long
@@ -77,8 +78,10 @@ const glide = (foe: Foe, run: Run) => {
   turnToHero(foe, run)
   const isNear = Math.abs(x) < NEAR
   const goes = !isNear && !isLedgeAhead(foe, grid, foe.facing)
-  foe.vx = goes ? foe.facing * GLIDE_SPEED : 0
-  if (foe.moodSteps > IDLE_STEPS && isNear && Math.abs(y) < LEVEL)
+  const to = wayThrough(foe, run, goes ? foe.facing : 0)
+  foe.vx = to * GLIDE_SPEED
+  const isFree = standsFree(foe, run)
+  if (foe.moodSteps > IDLE_STEPS && isNear && isFree && Math.abs(y) < LEVEL)
     setMood(foe, "windup")
 }
 

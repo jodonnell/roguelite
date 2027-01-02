@@ -157,17 +157,22 @@ export const leanOf = (foe: Foe): Lean => {
   }
 }
 
-/** So much room it takes up over its place while it holds its head up. */
+/** So much room it takes up over its place as it hangs there. */
+const HANGS_UP = HEAD.height + HANDLE.height
+/** And while it holds its head up. */
 const STANDS = (1 + SWELLS) * (TO_KNOB + 1.85 * (HEAD.height / 2))
 /** It doesn't come closer than this to the floor for that, which is over any hero. */
 const LEAST_ROOM = 2.2 * CELL
 const SINKS = 5
 
-/** How fast it has to sink, so that its head has room under the stone over it. */
-const sinkingOf = (foe: Foe, run: Run): number => {
-  if (foe.aimY - foe.y < LEAST_ROOM) return 0
+/** What is higher than this over the hero is out of the picture, or nearly so. */
+const SEEN_UP = 8.4 * CELL
+
+/** How high it may be at most, so that so much of it has room under the stone over it. */
+const highestOf = (foe: Foe, run: Run, stands: number, seen = 0): number => {
   const { grid } = run.rooms[run.at]
   const roof = Math.max(
+    seen,
     ...[-1, 0, 1].map((side) =>
       ceilingAbove(
         grid,
@@ -176,7 +181,7 @@ const sinkingOf = (foe: Foe, run: Run): number => {
       ),
     ),
   )
-  return clamp(roof + STANDS - foe.y, 0, SINKS)
+  return roof + stands
 }
 
 /** The floor under it is where the hero stood last. */
@@ -206,6 +211,21 @@ const besideOf = (foe: Foe, { hero, rooms, at }: Run): number => {
   ).length
   return before * APART * (foe.x < hero.x ? -1 : 1)
 }
+
+/** Nobody would see it among those who stand around the hero: it hangs over their heads. */
+const overHeads = (foe: Foe, { hero, rooms, at }: Run): number =>
+  Math.min(
+    hero.y - HANGS,
+    ...rooms[at].foes
+      .filter(
+        (other) =>
+          other.isGrounded &&
+          other.kind !== foe.kind &&
+          Math.abs(other.y - hero.y) < CELL &&
+          Math.abs(other.x - foe.x) < (other.width + foe.width) / 2,
+      )
+      .map(({ y, height }) => y - height - CELL / 4),
+  )
 
 /** For how long its head has been stuck in the floor, or null if it isn't. */
 export const stuckFor = (foe: Foe) => (isDown(foe) ? restedFor(foe) : null)
@@ -251,7 +271,12 @@ export const gavelkind: FoeKind = {
           break
         }
         const beside = besideOf(foe, run)
-        flyBy(foe, x + beside, hero.y - HANGS - foe.y, FLY_SPEED, TURNING)
+        // Under a floor that the hero is on, its handle doesn't stick up through that.
+        const isUnder = hero.y < foe.y
+        const hasRoom = isUnder || hero.y - foe.y > LEAST_ROOM
+        const highest = hasRoom ? highestOf(foe, run, HANGS_UP) : 0
+        const up = Math.max(overHeads(foe, run), highest) - foe.y
+        flyBy(foe, x + beside, up, FLY_SPEED, TURNING)
         const isOver =
           beside === 0 && hero.y - foe.y > LEAST_FALL && Math.abs(x) < ASIDE
         if (!isOver || foe.moodSteps <= IDLE_STEPS) break
@@ -272,7 +297,13 @@ export const gavelkind: FoeKind = {
           const isHeld = foe.moodSteps <= WINDUP.goes
           foe.vy = isHeld ? -STRAINS_UP / (WINDUP.goes - WINDUP.aimed) : 0
         }
-        foe.vy = sinkingOf(foe, run) || foe.vy
+        if (foe.aimY - foe.y >= LEAST_ROOM)
+          foe.vy =
+            clamp(
+              highestOf(foe, run, STANDS, foe.aimY - SEEN_UP) - foe.y,
+              0,
+              SINKS,
+            ) || foe.vy
         if (foe.moodSteps < WINDUP.ends) break
         setMood(foe, "strike")
         break

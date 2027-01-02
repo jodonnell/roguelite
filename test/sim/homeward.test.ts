@@ -38,14 +38,11 @@ const straightWay = ({ castle }: Run) => {
 }
 
 describe("the ways home of a castle", () => {
-  it("are one or two in each part, in halls away from the straight way", () => {
-    const counts = new Set<number>()
-    let beside = 0
+  it("are in halls away from the straight way", () => {
     for (const { part, seed } of everywhere) {
       const run = newRun({ part, seed })
       const { castle } = run
       const ways = waysHomeOf(run)
-      counts.add(ways.length)
       const straight = straightWay(run)
       const before = castle.rooms[castle.boss].exits.map(({ to }) => to)
       for (const { room } of ways) {
@@ -55,6 +52,17 @@ describe("the ways home of a castle", () => {
         expect(room).not.toBe(castle.lodger)
         expect(run.rooms[room].threshold).toBeNull()
       }
+    }
+  })
+
+  it("are one or two in each part, and seldom next to where one sets out", () => {
+    const counts = new Set<number>()
+    let beside = 0
+    for (const { part, seed } of everywhere) {
+      const run = newRun({ part, seed })
+      const { castle } = run
+      const ways = waysHomeOf(run)
+      counts.add(ways.length)
       const [{ room }] = ways
       const { exits } = castle.rooms[castle.start]
       if (exits.some(({ to }) => to === room)) beside += 1

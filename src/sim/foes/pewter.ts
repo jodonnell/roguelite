@@ -2,6 +2,7 @@ import { cosOf, sinOf } from "@/src/sim/angles"
 import type { Box } from "@/src/sim/body"
 import { CELL, ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
+import type { Run } from "@/src/sim/state"
 import {
   type Foe,
   type FoeKind,
@@ -10,6 +11,7 @@ import {
   turnToHero,
   wayToHero,
 } from "./foe"
+import { turnBackAtOthers } from "./walkAround"
 
 const LENGTH = 288
 const HEIGHT = 100
@@ -137,7 +139,9 @@ const fits = (grid: Grid, x: number, y: number) =>
   y - ceilingAbove(grid, x, y - CELL) >= AIR
 
 /** It plods to and fro by itself, and never to where it couldn't stand on end. */
-const plod = (foe: Foe, grid: Grid) => {
+const plod = (foe: Foe, run: Run) => {
+  const { grid } = run.rooms[run.at]
+  turnBackAtOthers(foe, run)
   const { x, homeX, facing, moodSteps } = foe
   const isFar = Math.abs(x - homeX) > STRAYS && (x - homeX) * facing > 0
   const ahead = x + facing * (CELL / 2)
@@ -191,7 +195,7 @@ export const pewter: FoeKind = {
         const { grid } = run.rooms[run.at]
         const { x, y } = wayToHero(foe, run)
         if (Math.abs(x) > NOTICES || Math.abs(y) > NOTICES_ABOVE) {
-          if (foe.isGrounded) plod(foe, grid)
+          if (foe.isGrounded) plod(foe, run)
           break
         }
         // Whoever is right over it doesn't make it turn to and fro.

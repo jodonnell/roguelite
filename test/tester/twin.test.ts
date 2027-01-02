@@ -130,15 +130,23 @@ describe("a run that was kept goes on as if nobody had gone", () => {
     expect(run.ending).toBe("home")
   })
 
+  /** In the first castle where running on is enough to have them shut behind it. */
+  const shutIn = (): Run => {
+    for (let seed = 1; seed < 20; seed += 1) {
+      const run = newRun({ seed, stats: { health: STURDY } })
+      const room = run.rooms.findIndex(({ siege }) => siege?.gates.length)
+      if (room < 0) continue
+      comeInto(run, room)
+      const isRight = run.hero.facing > 0
+      const isShut = () => run.rooms[room].siege?.state === "shut"
+      play(run, { right: isRight, left: !isRight }, 600, isShut)
+      if (isShut()) return run
+    }
+    throw new Error("No gates shut")
+  }
+
   it("while the gates are shut", () => {
-    const run = newRun({ seed: 2, stats: { health: STURDY } })
-    const room = run.rooms.findIndex(({ siege }) => siege?.gates.length)
-    comeInto(run, room)
-    playUntil(
-      run,
-      () => run.rooms[room].siege?.state === "shut",
-      run.hero.facing > 0 ? { right: true } : { left: true },
-    )
+    const run = shutIn()
     expect(partsFromTwin(run, { steps: 1500 })).toBe(null)
   })
 
