@@ -16,42 +16,29 @@ import { createHomecomingPage } from "./pages/homecoming"
 import { createOpeningPage } from "./pages/opening"
 import { createOptionsPage } from "./pages/options"
 import type { Hands, Page } from "./pages/page"
-import { paintPlates } from "./pages/painter"
+import { createPagePainter } from "./pages/painter"
 import { createPassagePage } from "./pages/passage"
 import { createPausePage } from "./pages/pause"
-import { type PlateName, plates } from "./pages/plates"
 import { createSummaryPage } from "./pages/summary"
 import { createTitle } from "./pages/titles"
 import type { TitleName } from "./pages/titles/asked"
+import { AT_HAND, createUpcoming, NEXT, type PageName } from "./pages/upcoming"
 import { createUpgradesPage } from "./pages/upgrades"
 import { createWardrobePage } from "./pages/wardrobe"
 
 type Screens = Readonly<{
   view: Container
-  /** Has those pages painted that aren't needed before the first room. */
-  paintOthers: () => void
   /** Whether nothing is seen of what is behind the pages. */
   isCovering: () => boolean
   /** Whether the title is painted, or no longer shown. */
   isPainted: (screen: Screen) => boolean
   /** Whether its page has turned. */
   isOpen: (screen: Screen) => boolean
+  /** Whether a page stays a moment longer, as the next one is still being painted. */
+  isHeld: () => boolean
   /** If it `stays`, the page isn't turned yet. */
   draw: (game: Game, seconds: number, stays: boolean) => void
 }>
-
-/**
- * In which order pages are painted. Only the first of a family sees the opening, and is in
- * the castle right after it: all other pages would only keep it waiting for its first room.
- */
-const platesFor = (hasFamily: boolean, title: TitleName) => {
-  const later = (Object.keys(plates) as PlateName[]).filter(
-    (name) => !name.startsWith("title") && name !== "opening",
-  )
-  return hasFamily
-    ? { first: [title, ...later], later: [] }
-    : { first: [title, "opening"] as const, later }
-}
 
 /** Stands for a page that won't be seen, as its glass would take 55 MB. */
 const createNoPage = (): Page => ({
@@ -65,15 +52,6 @@ const createNoPage = (): Page => ({
 /** How long it takes to turn a page, in seconds. A press needn't wait for it. */
 const TURN_SECONDS = 0.3
 
-type PageName =
-  | Exclude<Screen["name"], "run">
-  | "pause"
-  | "homecoming"
-  | "passage"
-  | "cards"
-  | "options"
-  | "bindings"
-  | "debug"
 /** What is behind these is still seen. */
 const PANELS: readonly PageName[] = [
   "pause",
@@ -92,31 +70,6 @@ const TURNED: readonly PageName[] = [
   "summary",
   "daily",
 ]
-
-/** What each page can lead to. All others needn't be on the graphics card. */
-const NEXT: Readonly<Record<PageName | "ending run", readonly PageName[]>> = {
-  title: ["opening", "heirs", "daily", "chronicle", "options"],
-  opening: [],
-  heirs: ["title", "upgrades"],
-  upgrades: ["wardrobe", "gate"],
-  wardrobe: ["upgrades"],
-  gate: ["upgrades"],
-  summary: ["heirs"],
-  chronicle: ["title"],
-  daily: ["title"],
-  belfry: ["homecoming"],
-  homecoming: ["ending", "summary"],
-  ending: ["summary"],
-  pause: ["options"],
-  options: ["bindings", "debug"],
-  bindings: ["options"],
-  debug: ["options"],
-  cards: [],
-  passage: [],
-  "ending run": ["summary", "belfry", "homecoming", "daily"],
-}
-/** These come up in the middle of a run, and at once. */
-const AT_HAND: readonly PageName[] = ["pause", "cards"]
 
 /** The pages that may be shown next. */
 const mayFollow = (
@@ -205,22 +158,27 @@ export const createScreens = (
     page.view.visible = false
     view.addChild(page.view)
   }
-  const painting = paintPlates(platesFor(hasFamily, title), (name, painted) => {
+  const painter = createPagePainter((name, painted) => {
     const isTitle = name === title
-    pages[isTitle ? "title" : (name as PageName)].setPlate(painted)
+    if (painted) pages[isTitle ? "title" : (name as PageName)].setPlate(painted)
     if (!isTitle) return
     isTitlePainted = true
     performance.mark("title painted")
   })
+  const upcoming = createUpcoming(painter, hasFamily, title)
+  let isHeld = false
 
   return {
     view,
-    paintOthers: painting.goOn,
     isCovering: () => isCovering,
     isPainted: ({ name }) => name !== "title" || isTitlePainted,
+    isHeld: () => isHeld,
     isOpen: ({ name }) => name === "run" || shown.get(pages[name]) === 1,
     draw(game, seconds, stays) {
-      const next = hands.menu.page ?? (stays ? current : pageOf(game.screen))
+      const wanted = hands.menu.page ?? (stays ? current : pageOf(game.screen))
+      upcoming.paint(mayFollow(game.screen, wanted), wanted)
+      isHeld = upcoming.isHeld(current, wanted)
+      const next = isHeld ? current : wanted
       // The options lie over the title, which goes on behind them.
       const isBehind = hands.menu.page && game.screen.name === "title"
       const behind = isBehind ? pages.title : null

@@ -32,6 +32,19 @@ const rulesVersion = (): string => {
 export default defineConfig({
   base: "./",
   plugins: [
+    {
+      // What is seen first comes with the page itself, and not after it.
+      name: "dawn-inline",
+      transformIndexHtml: {
+        order: "pre",
+        handler(html) {
+          const path = "/assets/loading/title.webp"
+          const bytes = readFileSync(new URL(`.${path}`, import.meta.url))
+          const data = `data:image/webp;base64,${bytes.toString("base64")}`
+          return html.replace(path, data)
+        },
+      },
+    },
     tellVersion(),
     keepReplays(),
     {
