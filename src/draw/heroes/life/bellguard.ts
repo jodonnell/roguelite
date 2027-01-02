@@ -1,6 +1,7 @@
 import { type Change, hold } from "../moves"
-import { acting, createTrail, hop, pulse, ringing } from "./springs"
-import { weighed } from "./weight"
+import { acting, arm, fade, hop, ringing } from "./acting"
+import { createSpring } from "../../spring"
+import type { Life } from "./life"
 
 /*
  * The bellguard: short legs under a great weight. Wherever he goes the bell comes later,
@@ -122,56 +123,67 @@ export const stomping = (stride: number): Change => {
   }
 }
 
-export const bellguardLife = weighed(() => {
+export const bellguardLife: Life = () => {
   /** It is never quite where his head is. */
-  const bell = createTrail(0.16, 0.82)
+  const bell = createSpring(0, { stiffness: 0.16, damping: 0.82 })
   return {
-    knees: 11,
-    nods: 0.55,
-    grip: { stiffness: 0.36, damping: 0.58 },
-    brakes: 13,
-    airy: 1,
-    ready(pose, much, time) {
-      pose.bodyY += 4 * much
-      pose.lean += 0.045 * much
-      pose.nearLegX += 9 * much
-      pose.farLegX -= 9 * much
-      pose.farLegTurn += 0.18 * much
-      pose.weaponX += 6 * much
-      pose.nearHandX += 6 * much
-      pose.weaponTurn += (0.24 + Math.sin(time * 0.11) * 0.05) * much
-      pose.farHandX -= 10 * much
-      pose.farHandY -= 16 * much
+    weight: {
+      knees: 11,
+      nods: 0.55,
+      head: 0.7,
+      hand: 0.7,
+      grip: { stiffness: 0.36, damping: 0.58 },
+      swings: 0.5,
+      brakes: 13,
+      turns: "on its toes",
+      airy: 1,
+      rocks: 1,
+      thrown: 1,
+      lastWord: { nearLegTurn: -0.45, nearHandY: -10 },
     },
-    isGlad: ({ doing, still }) =>
-      doing === "bored" && (still - 300) % 480 > PLEASED_FROM - 300,
-    own(pose, { run, doing, time, sinceTurn }, { since, hard }) {
+    ready: (time) => ({
+      bodyY: 4,
+      lean: 0.045,
+      nearLegX: 9,
+      farLegX: -9,
+      farLegTurn: 0.18,
+      ...arm(6, 0, 0.24 + Math.sin(time * 0.11) * 0.05),
+      farHandX: -10,
+      farHandY: -16,
+    }),
+    face: ({ key, still }) =>
+      key === "bored" && (still - 300) % 480 > PLEASED_FROM - 300
+        ? "glad"
+        : null,
+    own(pose, moment) {
+      const { run, key, time, sinceTurn, sinceLand, hard } = moment
+      const felt = 0.6 + 0.4 * hard
       const { hero, ending, endingSteps } = run
-      if (doing === "idle" || doing === "land") {
+      if (key === "idle" || key === "land") {
         // His free hand goes to the floor, and his bell comes down over his eyes.
-        const down = pulse(since, 15) * hard
+        const down = fade(sinceLand, 18) * felt
         pose.farHandX += down * 12
         pose.farHandY += down * 34
         pose.helmY += down * 7
-        pose.helmTurn += ringing(since, 26, 0.55) * hard * 0.16
+        pose.helmTurn += ringing(sinceLand, 26, 0.55) * felt * 0.16
       }
-      if (doing === "air" && hero.vy > 3) {
+      if (key === "air" && hero.vy > 3) {
         // Nothing about him is made for this.
         pose.nearLegTurn += Math.sin(time * 0.55) * 0.3
         pose.farLegTurn -= Math.sin(time * 0.55) * 0.3
         pose.farHandY += Math.sin(time * 0.55 - 1) * 9
       }
       if (sinceTurn === 0) bell.set(-0.34)
-      if (doing !== "dash") pose.helmTurn += bell.follow(0)
-      if (doing === "idle") {
+      if (key !== "dash") pose.helmTurn += bell.step(0)
+      if (key === "idle") {
         // He breathes, and that lifts it off his shoulders each time.
         pose.helmTurn += Math.sin(time * 0.065 - 1.3) * 0.03
         pose.helmY -= Math.max(0, Math.sin(time * 0.065 - 0.5)) * 4
       }
-      if (doing === "under the bell") {
+      if (key === "under the bell") {
         // It has come down with a clang. Then he looks out from under it.
         pose.helmTurn += ringing(hero.moveSteps + 1, 16, 1.1) * 0.2
-        pose.tall -= pulse(hero.moveSteps, 7) * 0.13
+        pose.tall -= fade(hero.moveSteps, 8) * 0.13
         // His feet are busy under the rim, and it rocks on them.
         const patter = Math.sin(hero.moveSteps * 0.75)
         pose.bodyTurn += patter * 0.045
@@ -182,17 +194,17 @@ export const bellguardLife = weighed(() => {
         pose.helmY -= peeks * 13
         pose.helmTurn -= peeks * 0.09
       }
-      if (doing === "sliding") {
+      if (key === "sliding") {
         pose.helmTurn += Math.sin(hero.moveSteps * 0.9) * 0.09
         pose.helmY -= Math.abs(Math.sin(hero.moveSteps * 0.45)) * 6
         pose.capeTurn += Math.sin(hero.moveSteps * 0.9 - 1) * 0.25
       }
-      if (doing === "dash") {
+      if (key === "dash") {
         // Short legs, and far too fast for them.
         const step = hero.moveSteps * 1.15
-        pose.helmX += 12 * pulse(hero.moveSteps, 8)
-        pose.lean += pulse(hero.moveSteps, 6) * 0.13
-        pose.tall += pulse(hero.moveSteps, 6) * 0.1
+        pose.helmX += 12 * fade(hero.moveSteps, 10)
+        pose.lean += fade(hero.moveSteps, 7) * 0.13
+        pose.tall += fade(hero.moveSteps, 7) * 0.1
         pose.bodyY += Math.sin(step * 2) * 3.5
         pose.helmY += Math.sin(step * 2 - 1.2) * 5
         pose.helmTurn += Math.sin(step * 2 - 1.6) * 0.06
@@ -205,11 +217,11 @@ export const bellguardLife = weighed(() => {
         pose.farLegY -= Math.max(0, -Math.cos(step)) * 8
         pose.weaponTurn += Math.sin(step - 1) * 0.07
       }
-      if (doing === "hurt" || doing === "flung") {
+      if (key === "hurt" || key === "flung") {
         const at = ending ? endingSteps : hero.moveSteps
         // First he folds around it, and then all of him is thrown open.
-        const fold = pulse(at, 6)
-        const open = hop(at, 3, 17)
+        const fold = fade(at, 7)
+        const open = ending ? 0 : hop(at, 3, 17)
         pose.bodyTurn += fold * 0.34 - open * 0.08
         pose.helmTurn += fold * 0.3 + ringing(at, 20, 0.75) * 0.34
         pose.helmY -= open * 20
@@ -220,18 +232,14 @@ export const bellguardLife = weighed(() => {
         pose.weaponTurn += fold * 0.5 - open * 0.55
         pose.lean -= open * 0.1
       }
-      if (doing === "lying" || doing === "dark") {
+      if (key === "lying" || key === "dark") {
         const at = endingSteps - 14
         // The bell comes off his head a little, and rolls until it sits.
         pose.helmY -= hop(at, 9, 24) * 26 + Math.min(1, at / 20) * 8
         pose.helmTurn += ringing(at - 10, 44, 0.42) * 0.3
-        // His boots go up once more.
-        const kick = hop(at, 6, 24)
-        pose.nearLegTurn -= kick * 0.9
-        pose.farLegTurn -= hop(at, 9, 27) * 0.7
         pose.weaponTurn -= hop(at, 10, 21) * 0.1
       }
-      if (doing === "slam") pose.helmTurn += ringing(since, 24, 0.9) * 0.14
+      if (key === "slam") pose.helmTurn += ringing(sinceLand, 24, 0.9) * 0.14
     },
   }
-})
+}

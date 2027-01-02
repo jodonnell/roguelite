@@ -24,9 +24,12 @@ import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { creep, easeOut, overshoot } from "../pose"
 import type { HeroGlass } from "./figure"
-import { gasp, gladEye, grin } from "./life/faces"
+import { gladEye } from "./life/faces"
 import {
   foxgloveLife,
+  gasp,
+  grin,
+  hangingFrom,
   looksIn,
   LOOKS_FOR,
   skipping,
@@ -807,8 +810,6 @@ export const foxglove: HeroGlass = {
     tired: eyesIn("tired"),
     fierce: eyesIn("angry"),
     hurt: eyesIn("shut"),
-  },
-  faces: {
     glad: [
       ...[-11, 12].map((x) =>
         gladEye({ x, y: 1, size: 8, color: GLOW, high: "#fbffd0" }),
@@ -817,7 +818,7 @@ export const foxglove: HeroGlass = {
     ],
     wide: [...eyesIn("wide"), ...gasp],
   },
-  weight: foxgloveLife,
+  life: foxgloveLife,
   body: [
     skirt(-29, 13, 6, "#6e1c62"),
     skirt(30, 13, 6, "#6e1c62"),
@@ -882,7 +883,8 @@ export const foxglove: HeroGlass = {
     },
   ],
   weapon: [...staff, ...lantern],
-  hangs: { glass: lantern, x: 124, y: 30, bare: staff },
+  weaponBare: staff,
+  loose: [hangingFrom(lantern)],
   weaponLength: 143,
   glow: {
     color: "#8a3ab8",

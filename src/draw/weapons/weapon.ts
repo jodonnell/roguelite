@@ -149,7 +149,8 @@ const holding = (
       })),
     },
     weapon: glass,
-    hangs: undefined,
+    weaponBare: undefined,
+    loose: hero.loose?.filter(({ on }) => on !== "weapon"),
     // The lamp hung on its own.
     ...(hero.glow && { glow: { ...hero.glow, lamp: undefined } }),
     weaponLength: length,

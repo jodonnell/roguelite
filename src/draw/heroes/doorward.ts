@@ -14,13 +14,20 @@ import {
 } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
-import { gladEye, NIGHT } from "./faces"
+import { NIGHT } from "./faces"
+import {
+  AT_DOOR,
+  bowsToYou,
+  doorwardLife,
+  knocksAtHome,
+  looksForIt,
+} from "./life/doorward"
+import { gladEyes } from "./life/faces"
+import { hairOn } from "./life/loose"
 import type { HeroGlass } from "./figure"
-import { type Hung, type Sway, through } from "./sway"
 import { overshoot } from "../pose"
 import {
   aim,
-  blend,
   type Change,
   fallenWith,
   hold,
@@ -28,7 +35,6 @@ import {
   UPRIGHT,
   uppercut,
   type Moves,
-  once,
 } from "./moves"
 
 const COAT = { color: "#d8682c", deep: "#5a143e", high: "#ffc06a" } as const
@@ -214,17 +220,6 @@ const sledging = (time: number, isAir: boolean): Change => {
   }
 }
 
-/** As he stands, with the door at his back. */
-const AT_DOOR: Change = {
-  ...hold(-36, -60, -Math.PI / 2 - 0.02),
-  nearLegX: 14,
-  farLegX: -14,
-  nearHandX: 32,
-  nearHandY: -44,
-  farHandX: -44,
-  farHandY: -60,
-}
-
 /** Off he goes, arms first: it is his door that doesn't want to. */
 const RISING: Change = {
   lean: 0.1,
@@ -398,15 +393,6 @@ const moves: Partial<Moves> = {
           nearLegY: -3,
           nearLegTurn: -0.5,
         },
-  // He bounces once, and his boots come down after him.
-  settling: (steps) => {
-    const hop = once((steps - 11) / 11)
-    return {
-      y: -52 - hop * 16,
-      nearLegTurn: 0.5 - hop * 0.9 - once((steps - 2) / 14) * 0.9,
-      farLegTurn: 0.35 - hop * 0.6 - once((steps - 5) / 14) * 0.7,
-    }
-  },
   // Shoulder to it, and through.
   dashing: {
     lean: 0.24,
@@ -587,81 +573,8 @@ const moves: Partial<Moves> = {
     farLegTurn: 0.6,
   },
   fallen: fallenWith([64, -55, 0], undefined, 0.1),
-  // He draws himself up, and bows as to a guest: this way, please.
-  proud: (time) =>
-    through(time, blend, [
-      [0, AT_DOOR],
-      [
-        12,
-        {
-          ...AT_DOOR,
-          tall: 1.08,
-          bodyTurn: -0.08,
-          helmTurn: -0.18,
-          nearHandX: 46,
-          nearHandY: -128,
-        },
-      ],
-      [
-        34,
-        {
-          ...AT_DOOR,
-          bodyX: -8,
-          bodyTurn: 0.42,
-          helmTurn: 0.2,
-          ...hold(-20, -74, -1.98),
-          nearHandX: 66,
-          nearHandY: -56,
-          farHandX: -48,
-        },
-        12,
-      ],
-      [72, { ...AT_DOOR, helmTurn: -0.1 }, 16],
-    ]),
-  // He knocks at his own door, puts his ear to it, and nobody lets him in.
-  bored: (time) => {
-    const isKnocking = time > 20 && time < 52
-    const knock = isKnocking ? Math.abs(Math.sin((time - 20) * 0.295)) : 0
-    const turned: Change = {
-      ...AT_DOOR,
-      lean: -0.07,
-      bodyTurn: -0.08,
-      helmTurn: -0.2,
-      nearHandX: 22,
-      farHandX: -62,
-      farHandY: -104,
-    }
-    const pose = through(time, blend, [
-      [0, AT_DOOR],
-      [14, turned],
-      [52, turned],
-      // His ear is at it, and the rest of him is as quiet as that.
-      [68, { ...turned, lean: -0.15, helmX: -14, helmTurn: -0.34 }, 14],
-      [112, { ...turned, lean: -0.15, helmX: -14, helmTurn: -0.34 }],
-      // Then he shrugs.
-      [
-        124,
-        {
-          ...AT_DOOR,
-          tall: 1.05,
-          bodyY: -5,
-          helmY: 8,
-          helmTurn: 0.12,
-          nearHandX: 62,
-          nearHandY: -74,
-          farHandX: -66,
-          farHandY: -76,
-        },
-      ],
-      [146, { ...AT_DOOR, bodyY: 4, helmTurn: 0.1 }, 12],
-    ])
-    return {
-      ...pose,
-      bodyTurn: (pose.bodyTurn ?? 0) + knock * 0.06,
-      farHandX: (pose.farHandX ?? 0) + knock * 20,
-      farHandY: (pose.farHandY ?? 0) - knock * 10,
-    }
-  },
+  proud: bowsToYou,
+  bored: knocksAtHome,
   boredSteps: 158,
 }
 
@@ -865,25 +778,7 @@ const keyMoves = {
     farHandX: -50,
     farHandY: -50,
   }),
-  bored: (time: number) => {
-    // Where did he leave it? He looks ahead, and up, and scratches his head.
-    const looks = through<Change>(time, blend, [
-      [0, { helmTurn: 0 }],
-      [14, { lean: 0.1, helmX: 6, helmTurn: 0.22, bodyTurn: 0.06 }],
-      [48, { lean: -0.06, helmX: -4, helmTurn: -0.26, bodyTurn: -0.05 }],
-      [88, { lean: 0.02, bodyY: 5, helmTurn: 0.12 }],
-      [134, { helmTurn: 0 }],
-    ])
-    const scratches = time > 84 && time < 124 ? Math.sin(time * 0.9) * 5 : 0
-    return {
-      ...looks,
-      ...hold(58, -58, -0.9),
-      farHandX: time > 72 ? -2 + scratches : -52,
-      farHandY: time > 72 ? -146 - scratches : -62,
-      nearLegX: 20,
-      farLegX: -18,
-    }
-  },
+  bored: looksForIt,
 } satisfies Partial<Moves>
 
 const helm: Glass = [
@@ -946,7 +841,7 @@ const hair = (points: number[]): Stroke =>
   line(points, 2, { paint: "#5a5a9c", strength: 0.75 })
 
 /** They go up when he is glad, droop when he is tired, and are blown about. */
-const hung: readonly Hung[] = [
+const beard = hairOn([
   {
     glass: [
       whiskers(
@@ -1011,8 +906,7 @@ const hung: readonly Hung[] = [
     way: 0,
     gives: 0.16,
   },
-]
-const sway: Sway = { hung, head: 1, hand: 1, weapon: 0.8 }
+])
 
 /** They hang over his eyes, and go up when he wonders. */
 const browsAt = (up: number, frown: number): Glass =>
@@ -1180,11 +1074,18 @@ const man = {
     hurt: eyesIn("shut", 3, -3),
     wide: eyesIn("wide", 9, -4),
     glad: [
-      ...[-11, 11].map((x) => gladEye(x, 1, 8, "#ffd45a", "#fffbd8")),
+      ...gladEyes({
+        apart: 11,
+        y: 1,
+        size: 8,
+        color: "#ffd45a",
+        high: "#fffbd8",
+      }),
       ...browsAt(6, -3),
     ],
   },
-  sway,
+  life: doorwardLife,
+  loose: beard,
   body: [
     {
       // One long coat, buttoned up to where the whiskers begin.

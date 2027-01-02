@@ -1,23 +1,10 @@
 import { clamp } from "@/src/sim/between"
 import { isKicking } from "@/src/sim/heroes/styles/warhorse"
-import { line, round, spot } from "../glass/brush"
-import type { Glass, Shape } from "../glass/paintPart"
-import { gladEyes, twoEyes } from "./gladEyes"
-import {
-  arm,
-  fade,
-  hump,
-  isCutting,
-  landing,
-  lastWord,
-  type Life,
-  ring,
-  stopping,
-  tiltOf,
-  times,
-  tumbling,
-  turning,
-} from "./life"
+import { line, round, spot } from "../../glass/brush"
+import type { Glass, Shape } from "../../glass/paintPart"
+import { gladEyes, twoEyes } from "./faces"
+import { add, arm, fade, hop, isCutting, ring } from "./acting"
+import { type Life, tiltOf } from "./life"
 import type { Loose } from "./loose"
 import {
   COAT,
@@ -28,7 +15,7 @@ import {
   CREAM_LIGHT,
   DARK_COAT,
   EYE,
-} from "./warhorseColors"
+} from "../warhorseColors"
 
 /*
  * It is heavy, proud, and a horse: its ears say all that it thinks, its mane comes late,
@@ -40,26 +27,35 @@ const RESTLESS_EVERY = 230
 const restless = (still: number) =>
   still < RESTLESS_EVERY / 3 ? 0 : still % RESTLESS_EVERY
 
-export const warhorseLife: Life = {
-  acts(moment) {
+/** Here its free hand is a foreleg, which it stands on. */
+const ON_ALL_FOUR = /^(gallop|leap|drop|wheel|rear|digIn|stamp)/
+
+export const warhorseLife: Life = () => ({
+  weight: {
+    knees: 9,
+    nods: 0.55,
+    head: 1,
+    hand: 1,
+    grip: { stiffness: 0.34, damping: 0.68 },
+    swings: 0.5,
+    brakes: 10,
+    turns: "on its heels",
+    rocks: 0,
+    thrown: 1,
+    lastWord: { farHandY: -34, nearLegTurn: -0.5 },
+    isOnAllFour: (key) => ON_ALL_FOUR.test(key),
+  },
+  own(pose, moment) {
     const { key, at, time, still, rise, top, fall, aired } = moment
     const { sinceHurt, sinceWon, stride } = moment
-    const acts = [
-      landing(moment, 1.25),
-      stopping(moment, 1.1),
-      turning(moment, 1.2),
-      tumbling(moment),
-      times(lastWord(moment), { farHandY: -34, nearLegTurn: -0.5 }),
-    ]
     if (key === "idle" || key === "tired") {
       const now = restless(still)
       // A snort: its chin goes to its breast, and up it flies.
-      const snort = hump(now, 20, 36)
-      const toss = hump(now, 32, 58)
-      const shifts = hump(now, 100, 190)
-      const taps =
-        Math.max(0, Math.sin((now - 112) * 0.3)) * hump(now, 108, 156)
-      acts.push({
+      const snort = hop(now, 20, 36)
+      const toss = hop(now, 32, 58)
+      const shifts = hop(now, 100, 190)
+      const taps = Math.max(0, Math.sin((now - 112) * 0.3)) * hop(now, 108, 156)
+      add(pose, {
         helmTurn: 0.2 * snort - 0.2 * toss + 0.03 * Math.sin(time * 0.021),
         helmY: 5 * snort - 5 * toss,
         bodyY: 4 * snort,
@@ -75,7 +71,7 @@ export const warhorseLife: Life = {
     if (key === "run" || key === "trot") {
       // All its weight comes down with each hoof, and its neck pumps along.
       const beat = Math.cos(stride * 2)
-      acts.push({
+      add(pose, {
         tall: 0.035 * beat,
         bodyTurn: 0.05 + 0.03 * Math.sin(stride * 2),
         helmY: 3 * beat,
@@ -86,7 +82,7 @@ export const warhorseLife: Life = {
     }
     if (key === "air") {
       const gallops = Math.sin(aired * 0.55)
-      acts.push({
+      add(pose, {
         lean: -0.07 * rise + 0.06 * fall,
         bodyY: 5 * top,
         helmTurn: -0.16 * rise + 0.12 * top + 0.24 * fall,
@@ -105,7 +101,7 @@ export const warhorseLife: Life = {
     }
     if (key === "dash" || key === "shy" || key === "stumble") {
       const paws = Math.sin(at * 0.9)
-      acts.push({
+      add(pose, {
         helmTurn: -0.34 * fade(at, 7) + 0.1 * paws * fade(at, 16),
         farHandX: 10 * paws,
         farHandY: -14 * paws,
@@ -118,14 +114,14 @@ export const warhorseLife: Life = {
     if (key === "hurt") {
       // Its head snaps back, and then all four look for the floor.
       const snaps = fade(at, 8)
-      const flails = Math.sin(at * 0.95) * hump(at, 1, 18)
-      acts.push({
-        helmTurn: -0.3 * snaps + 0.5 * hump(at, 6, 18),
+      const flails = Math.sin(at * 0.95) * hop(at, 1, 18)
+      add(pose, {
+        helmTurn: -0.3 * snaps + 0.5 * hop(at, 6, 18),
         helmX: -7 * snaps,
-        bodyTurn: 0.14 * hump(at, 3, 16),
+        bodyTurn: 0.14 * hop(at, 3, 16),
         farHandX: 16 * flails,
-        farHandY: -34 * hump(at, 1, 14) + 20 * flails,
-        ...arm(8 * flails, -14 * hump(at, 2, 15), 0.35 * hump(at, 2, 16)),
+        farHandY: -34 * hop(at, 1, 14) + 20 * flails,
+        ...arm(8 * flails, -14 * hop(at, 2, 15), 0.35 * hop(at, 2, 16)),
         nearLegTurn: 0.6 * flails,
         farLegTurn: -0.6 * flails,
         hatTurn: -0.35 * snaps,
@@ -133,24 +129,24 @@ export const warhorseLife: Life = {
     }
     // It shakes it off, as a horse does, from the nose to the plume.
     if (key !== "hurt" && sinceHurt < 60) {
-      const shakes = Math.sin(sinceHurt * 0.75) * hump(sinceHurt, 18, 48)
-      acts.push({ helmTurn: 0.1 * shakes, hatTurn: 0.22 * shakes })
+      const shakes = Math.sin(sinceHurt * 0.75) * hop(sinceHurt, 18, 48)
+      add(pose, { helmTurn: 0.1 * shakes, hatTurn: 0.22 * shakes })
     }
     if (key.startsWith("windup")) {
-      acts.push({ helmY: 4 * hump(at, 0, 9), bodyY: 3 * hump(at, 0, 9) })
+      add(pose, { helmY: 4 * hop(at, 0, 9), bodyY: 3 * hop(at, 0, 9) })
     }
     if (isCutting(key)) {
-      acts.push({ smear: fade(at, 3), helmTurn: 0.12 * ring(at, 7) })
+      add(pose, { helmTurn: 0.12 * ring(at, 7) })
     }
     if (key.startsWith("recovery")) {
-      acts.push({
+      add(pose, {
         bodyTurn: 0.1 * ring(at, 13, 0.3),
         helmTurn: 0.12 * ring(at - 2, 12, 0.35),
-        bodyY: 5 * hump(at, 0, 9),
+        bodyY: 5 * hop(at, 0, 9),
       })
     }
     if (key === "slam") {
-      acts.push({
+      add(pose, {
         bodyY: 9 * ring(at, 12, 0.5),
         helmY: 13 * ring(at - 1, 13, 0.45),
         helmTurn: 0.24 * ring(at - 1, 13, 0.45),
@@ -158,24 +154,23 @@ export const warhorseLife: Life = {
       })
     }
     if (key === "proud" || key === "cheering") {
-      const neighs = Math.sin(sinceWon * 0.55) * hump(sinceWon, 6, 66)
-      acts.push({
-        helmTurn: -0.12 * hump(sinceWon, 4, 70) + 0.07 * neighs,
+      const neighs = Math.sin(sinceWon * 0.55) * hop(sinceWon, 6, 66)
+      add(pose, {
+        helmTurn: -0.12 * hop(sinceWon, 4, 70) + 0.07 * neighs,
         hatTurn: 0.15 * neighs,
       })
     }
-    return acts
   },
   face({ key, run, sinceHurt, sinceWon, aired, fall, still }) {
-    if (key === "hurt" || run.ending === "fallen") return "whinnies"
-    if (key === "shy" || key === "stumble" || key === "skid") return "startled"
-    if (sinceHurt < 46) return "winces"
+    if (key === "hurt" || run.ending === "fallen") return "cries"
+    if (key === "shy" || key === "stumble" || key === "skid") return "wide"
+    if (sinceHurt < 46) return "sore"
     if (run.ending || (sinceWon < 90 && run.hero.move === "free")) return "glad"
-    if (fall === 1 && aired > 34) return "startled"
+    if (fall === 1 && aired > 34) return "wide"
     const now = restless(still)
-    return key === "idle" && now > 18 && now < 36 ? "winces" : null
+    return key === "idle" && now > 18 && now < 36 ? "sore" : null
   },
-}
+})
 
 const EYES = { apart: 11, y: 0, size: 7, color: EYE, high: "#c8f8ff" }
 /** All that it can bite with, when it laughs. */
@@ -214,11 +209,11 @@ const cry: Shape[] = [
     },
   },
 ]
-export const horseFaces: Readonly<Record<string, Glass>> = {
+export const horseFaces = {
   glad: [...gladEyes({ ...EYES, size: 7.6 }), ...grin],
-  winces: twoEyes(EYES, "angry", "shut"),
-  startled: twoEyes({ ...EYES, size: 7.6 }, "wide", "wide"),
-  whinnies: [...twoEyes(EYES, "shut", "shut"), ...cry],
+  sore: twoEyes(EYES, "angry", "shut"),
+  wide: twoEyes({ ...EYES, size: 7.6 }, "wide", "wide"),
+  cries: [...twoEyes(EYES, "shut", "shut"), ...cry],
 }
 
 /** Its legs are short, but not while it kicks: then they are as long as the way. */
@@ -260,7 +255,7 @@ const ear = (glass: Glass, x: number, y: number, late: number): Loose => ({
   damping: 0.66,
   hangs({ key, time, sinceHurt, sinceWon, down, ahead }) {
     const since = (time + late * 41) % FLICKS_EVERY
-    const flick = key === "idle" ? hump(since, 0, 9) - hump(since, 9, 16) : 0
+    const flick = key === "idle" ? hop(since, 0, 9) - hop(since, 9, 16) : 0
     const wags = sinceWon < 80 ? Math.sin(sinceWon * 0.6 + late * 2) * 0.16 : 0
     const wind = clamp(ahead * 0.018 - down * 0.02, -0.3, 0.3)
     return {

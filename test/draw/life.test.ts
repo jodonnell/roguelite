@@ -6,30 +6,13 @@ import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import { play, runIn } from "@/test/sim/play"
 
-/** The beekeeper only points, and never swings. */
-const SWINGING = ["warhorse", "angler"] as const
-const BLOWS: readonly Partial<Input>[] = [
-  { attack: true },
-  { attack: true, up: true },
-]
+const BLOWS = {
+  ahead: { attack: true },
+  up: { attack: true, up: true },
+} as const satisfies Record<string, Partial<Input>>
 
 const FLOOR = `
-................................
-................................
-................................
-................................
-................................
-................................
-................................
-................................
-................................
-................................
-................................
-................................
-................................
-................................
-................................
-.........@......................
+${"................................\n".repeat(15)}.........@......................
 ################################
 ################################
 `
@@ -50,24 +33,33 @@ const twice = (hero: HeroName) => {
         figure.draw(run, 1)
       }
     },
-    tips: () => figures.map((figure) => figure.spots().tip),
+    spots: () => figures.map((figure) => figure.spots()),
   }
 }
 
-describe.each(SWINGING)("the life of the %s", (hero) => {
-  it("leaves its weapon where it hits, also right out of a run", () => {
-    for (const blow of BLOWS) {
-      const { run, step, tips } = twice(hero)
+/** The beekeeper only points, and her bees do the rest. */
+const heroes = Object.keys(heroLooks).filter((name) => name !== "beekeeper")
+
+describe.each(heroes as HeroName[])("the life of the %s", (hero) => {
+  it.each(Object.keys(BLOWS) as (keyof typeof BLOWS)[])(
+    "leaves body and weapon where they are in each blow %s, also out of a run",
+    (way) => {
+      const { run, step, spots } = twice(hero)
+      const phase = () => swingPhase(run.hero, run.stats)
+      // It comes running and turns round, so that all of it is on the move.
       for (let i = 0; i < 30; i += 1) step({ right: true })
-      step({ ...blow, right: true })
-      while (swingPhase(run.hero, run.stats) === "windup") step()
-      expect(swingPhase(run.hero, run.stats)).toBe("active")
-      while (swingPhase(run.hero, run.stats) === "active") {
-        const [alive, plain] = tips()
-        expect(alive.x).toBeCloseTo(plain.x)
-        expect(alive.y).toBeCloseTo(plain.y)
-        step()
+      for (let i = 0; i < 4; i += 1) step({ left: true })
+      for (let blow = 0; blow < 3; blow += 1) {
+        while (phase() !== "active") step({ ...BLOWS[way], right: true })
+        while (phase() === "active") {
+          const [alive, plain] = spots()
+          for (const spot of ["tip", "hand", "back"] as const) {
+            expect(alive[spot].x).toBeCloseTo(plain[spot].x)
+            expect(alive[spot].y).toBeCloseTo(plain[spot].y)
+          }
+          step()
+        }
       }
-    }
-  })
+    },
+  )
 })

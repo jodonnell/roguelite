@@ -55,9 +55,11 @@ const STAND = {
   light: 1,
   /** How broad the weapon is, as it is smeared by its own speed. */
   weaponWide: 1,
-  /** How far a cape or a tail is thrown up, and what hangs at the weapon is turned. */
+  /** How far a cape or a tail is thrown up. */
   capeTurn: 0,
-  hangTurn: 0,
+  /** What sits loose on the head: a hat, or the helm itself. */
+  hatY: 0,
+  hatTurn: 0,
 }
 export type HeroNumber = keyof typeof STAND
 export type HeroPose = Numbers<HeroNumber>
@@ -492,8 +494,6 @@ export type Moves = Readonly<{
   landedHard?: Change
   /** What it does in so many steps of being hurt, and of its last fall, over `hurt`. */
   reeling?: (steps: number) => Change
-  /** And how it comes to lie, over `fallen`. */
-  settling?: (steps: number) => Change
 }>
 
 /** How a hero moves that does not say otherwise: as the bellguard does. */
@@ -552,10 +552,10 @@ export type Clock = Readonly<{
   /** Steps for which it has stood still, with nothing to do. */
   still: number
   /** Steps since it ran, and since it turned round. */
-  sinceRun?: number
-  sinceTurn?: number
-  /** How hard it landed, from 0 to 1. */
-  hard?: number
+  sinceRun: number
+  sinceTurn: number
+  /** How far it came down: 0 after a jump of its own, and at most 1. */
+  hard: number
 }>
 /** As if nothing had happened for a long time. */
 export const LONG_AGO: Clock = {
@@ -565,6 +565,9 @@ export const LONG_AGO: Clock = {
   sinceLand: 1000,
   sinceWon: 1000,
   still: 0,
+  sinceRun: 1000,
+  sinceTurn: 1000,
+  hard: 0,
 }
 
 const SLAM_STEPS = 14
@@ -708,9 +711,7 @@ export const aimOf = (
       })
     // One that is swept up afterwards goes on glowing, as it is quite well.
     if (endingSteps < LYING_STEPS || run.gone === 0)
-      return aim("lying", 24, thump, moves.fallen, {
-        ...moves.settling?.(endingSteps - FLUNG_STEPS),
-      })
+      return aim("lying", 24, thump, moves.fallen)
     return aim("dark", DARK_STEPS, (part) => part, moves.fallen, {
       light: 0.32,
     })
@@ -769,7 +770,7 @@ export const aimOf = (
   if (sinceSlam < (isRunning(hero) ? 4 : SLAM_STEPS)) {
     return aim("slam", 4, overshoot, moves.slammed)
   }
-  const { sinceRun = 1000, sinceTurn = 1000, hard = 0 } = clock
+  const { sinceRun, sinceTurn, hard } = clock
   if (isRunning(hero)) {
     const { turning } = moves
     const turns = turning && sinceTurn < TURN_STEPS

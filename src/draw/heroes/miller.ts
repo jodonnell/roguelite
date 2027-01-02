@@ -18,9 +18,11 @@ import {
 } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
-import { gladEye, oval } from "./faces"
+import { oval } from "./faces"
+import { gladEye } from "./life/faces"
+import { hairOn } from "./life/loose"
+import { millerLife } from "./life/miller"
 import type { HeroGlass } from "./figure"
-import type { Sway } from "./sway"
 import { sneezeNow } from "./sneeze"
 import type { Run } from "@/src/sim/state"
 import { heftOf, stoneAt, type Turning } from "@/src/sim/stone"
@@ -38,7 +40,6 @@ import {
   UPRIGHT,
   uppercut,
   type Moves,
-  once,
 } from "./moves"
 
 const SKIN = "#e89a6c"
@@ -816,16 +817,6 @@ const moves: Partial<Moves> = {
           nearLegY: 0,
           nearLegTurn: -0.45,
         },
-  // So much of him bounces for longer than others do.
-  settling: (steps) => {
-    const hop = once((steps - 11) / 10) + once((steps - 21) / 8) * 0.35
-    return {
-      y: -52 - hop * 18,
-      tall: 1 - hop * 0.05,
-      nearLegTurn: 0.5 - hop * 0.8 - once((steps - 1) / 15) * 0.9,
-      farLegTurn: 0.35 - hop * 0.6 - once((steps - 4) / 15) * 0.7,
-    }
-  },
   bored: leaningOn,
   boredSteps: 170,
 }
@@ -971,38 +962,33 @@ const nose: Shape = {
 }
 
 /** All that hair swings after his head, and somebody in it holds on. */
-const sway: Sway = {
-  hung: [
-    {
-      glass: lit([beard, ...mouse]),
-      x: 4,
-      y: -34,
-      way: Math.PI / 2,
-      gives: 0.5,
-      faces: { glad: -0.05, tired: 0.05, hurt: 0.1 },
-    },
-    {
-      glass: lit([moustache[0]]),
-      x: 18,
-      y: -22,
-      way: Math.PI,
-      gives: 0.6,
-      faces: { glad: 0.34, tired: -0.14, hurt: 0.3, wide: 0.2 },
-    },
-    {
-      glass: lit([moustache[1]]),
-      x: 30,
-      y: -22,
-      way: 0,
-      gives: 0.7,
-      faces: { glad: -0.42, tired: 0.2, hurt: -0.45, wide: -0.26 },
-    },
-    { glass: lit([nose]), x: 26, y: -32, way: 0, gives: 0.14 },
-  ],
-  head: 0.85,
-  hand: 1,
-  weapon: 1,
-}
+const hair = hairOn([
+  {
+    glass: lit([beard, ...mouse]),
+    x: 4,
+    y: -34,
+    way: Math.PI / 2,
+    gives: 0.5,
+    faces: { glad: -0.05, tired: 0.05, hurt: 0.1 },
+  },
+  {
+    glass: lit([moustache[0]]),
+    x: 18,
+    y: -22,
+    way: Math.PI,
+    gives: 0.6,
+    faces: { glad: 0.34, tired: -0.14, hurt: 0.3, wide: 0.2 },
+  },
+  {
+    glass: lit([moustache[1]]),
+    x: 30,
+    y: -22,
+    way: 0,
+    gives: 0.7,
+    faces: { glad: -0.42, tired: 0.2, hurt: -0.45, wide: -0.26 },
+  },
+  { glass: lit([nose]), x: 26, y: -32, way: 0, gives: 0.14 },
+])
 
 /** An ear of wheat, that grew out of his cap or was forgotten there. */
 const ear: Glass = [
@@ -1074,7 +1060,7 @@ const hat: Glass = [
 const eyesIn = (look: Look | "glad"): Glass => [
   ...[-11, 13].flatMap((x, i) =>
     look === "glad"
-      ? [gladEye(x, 0, 6.6, "#ffa82a", "#ffe890")]
+      ? [gladEye({ x, size: 6.6, color: "#ffa82a", high: "#ffe890" })]
       : lampEye(
           {
             x,
@@ -1399,7 +1385,8 @@ export const miller: HeroGlass = {
     wide: eyesIn("wide"),
     glad: eyesIn("glad"),
   },
-  sway,
+  life: millerLife,
+  loose: hair,
   body: lit(body),
   nearArm: lit(sleeve(CAP)),
   farArm: lit(sleeve("#4f8234")),

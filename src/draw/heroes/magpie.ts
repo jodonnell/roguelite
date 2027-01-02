@@ -892,14 +892,12 @@ export const magpie: HeroGlass = {
     tired: eyesIn("tired"),
     fierce: eyesIn("angry"),
     hurt: eyesIn("shut"),
-  },
-  faces: {
     glad: [-15, 15].map((x) =>
       gladEye({ x, y: 1, size: 8, color: EYE, high: "#8af6ff" }),
     ),
     wide: eyesIn("wide"),
   },
-  weight: magpieLife,
+  life: magpieLife,
   // Four thin points of light.
   gleam: [
     {

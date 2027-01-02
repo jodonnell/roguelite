@@ -12,13 +12,13 @@ import {
 } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
-import { gladEye, NIGHT, oval } from "./faces"
+import { NIGHT, oval } from "./faces"
+import { gladEye } from "./life/faces"
+import { grandmotherLife, looksAlong } from "./life/grandmother"
 import type { HeroGlass } from "./figure"
-import { type Sway, through } from "./sway"
 import { YARN, YARN_DEEP, YARN_HIGH } from "./knacks/yarn/glass"
 import {
   aim,
-  blend,
   type Change,
   type Clock,
   fallenWith,
@@ -352,14 +352,6 @@ const knack = (run: Run, clock: Clock) => {
   return fence(run, clock)
 }
 
-/** As she stands, with nothing to do. */
-const STANDS: Change = {
-  ...hold(62, -66, -0.98),
-  ...handOnBack,
-  nearLegX: 15,
-  farLegX: -13,
-}
-
 const moves: Partial<Moves> = {
   idle: (time) => {
     const breath = Math.sin(time * 0.05)
@@ -583,16 +575,6 @@ const moves: Partial<Moves> = {
           nearLegY: -3,
           nearLegTurn: -0.45,
         },
-  // She is light: she bounces higher, and her shoes click together.
-  settling: (steps) => {
-    const hop = once((steps - 11) / 12)
-    const kick = once((steps - 2) / 17)
-    return {
-      y: -52 - hop * 22,
-      nearLegTurn: 0.5 - kick * 1.1,
-      farLegTurn: 0.35 - kick * 0.8,
-    }
-  },
   slammed: {
     lean: 0.08,
     tall: 0.93,
@@ -633,52 +615,7 @@ const moves: Partial<Moves> = {
       nearLegTurn: -0.2,
     }
   },
-  // She looks along the rapier with one eye, flicks it straight, and pushes up her glasses.
-  bored: (time) => {
-    const sights: Change = {
-      ...STANDS,
-      bodyTurn: 0.05,
-      helmX: 7,
-      helmTurn: 0.17,
-      ...hold(56, -112, -0.04),
-      farHandX: 84,
-      farHandY: -118,
-    }
-    // The rapier goes into the other hand meanwhile.
-    const pushes: Change = {
-      ...STANDS,
-      bodyTurn: -0.04,
-      helmTurn: -0.07,
-      weaponX: -46,
-      weaponY: -58,
-      weaponTurn: -1.95,
-      farHandX: -46,
-      farHandY: -58,
-      nearHandX: 55,
-      nearHandY: -112,
-    }
-    const pose = through(time, blend, [
-      [0, STANDS],
-      [16, sights, 12],
-      [58, sights],
-      [64, { ...sights, helmTurn: -0.08, helmX: -3, farHandX: 104 }, 5],
-      [84, { ...STANDS, ...hold(70, -84, -1.4), helmTurn: -0.1 }],
-      [104, pushes, 14],
-      [136, pushes],
-      [150, STANDS, 12],
-    ])
-    // The blade sings for a while after the flick.
-    const since = time - 60
-    const sings = since > 0 && since < 24 ? Math.sin(since * 1.7) : 0
-    // Once, and again, as they never stay there.
-    const nudge = once((time - 102) / 12) + once((time - 120) / 12)
-    return {
-      ...pose,
-      weaponTurn: (pose.weaponTurn ?? 0) + sings * 0.05 * (1 - since / 24),
-      nearHandY: (pose.nearHandY ?? 0) - nudge * 9,
-      helmTurn: (pose.helmTurn ?? 0) - nudge * 0.07,
-    }
-  },
+  bored: looksAlong,
   boredSteps: 152,
 }
 
@@ -1185,8 +1122,6 @@ const gritted = mouth(
   [line([0, 29, 7, 29, 14, 29.5], 4.4, { paint: "#fff6e6", width: [4.4] })],
 )
 
-const sway: Sway = { hung: [], head: 0.7, hand: 0.9, weapon: 0.8 }
-
 /** Straight and severe, with needles in her hair and a long rapier. */
 export const grandmother: HeroGlass = {
   moves,
@@ -1210,12 +1145,12 @@ export const grandmother: HeroGlass = {
     hurt: [...eyesIn("shut"), gritted],
     wide: [...eyesIn("wide"), gasp],
     glad: [
-      gladEye(-15, 1, 7.6, "#58c8ff", "#d8fbff"),
-      gladEye(13, 1, 6.8, "#58c8ff", "#d8fbff"),
+      gladEye({ x: -15, y: 1, size: 7.6, color: "#58c8ff", high: "#d8fbff" }),
+      gladEye({ x: 13, y: 1, size: 6.8, color: "#58c8ff", high: "#d8fbff" }),
       smile,
     ],
   },
-  sway,
+  life: grandmotherLife,
   body,
   collar: scarf,
   nearArm: sleeve(COAT),

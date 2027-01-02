@@ -1,7 +1,7 @@
 import { smooth } from "../../between"
 import { type Change, hold } from "../moves"
-import { acting, hop, pulse } from "./springs"
-import { weighed } from "./weight"
+import { acting, fade, hop } from "./acting"
+import type { Life } from "./life"
 
 /*
  * The magpie: nothing in it weighs much, and all of it is quick. It is still, and then
@@ -97,50 +97,63 @@ export const struts = (time: number): Change => {
 /** So often its tail goes up, as it does in the real bird. */
 const FLICKS_EVERY = 104
 
-export const magpieLife = weighed(() => {
+export const magpieLife: Life = () => {
   let sinceDash = 99
   return {
-    knees: 8,
-    nods: 0.3,
-    grip: { stiffness: 0.5, damping: 0.62 },
-    brakes: 11,
-    airy: 1,
-    ready(pose, much, time) {
+    weight: {
+      knees: 8,
+      nods: 0.3,
+      head: 0.6,
+      hand: 0.6,
+      grip: { stiffness: 0.5, damping: 0.62 },
+      swings: 0.4,
+      brakes: 11,
+      turns: "on its toes",
+      airy: 1,
+      rocks: 1,
+      thrown: 1,
+      lastWord: { nearLegTurn: -0.5, farHandY: -14, capeTurn: 0.5 },
+    },
+    ready(time) {
       // It can hardly wait.
       const shift = Math.sin(time * 0.24)
-      pose.bodyY += (5 + shift * 2) * much
-      pose.lean += 0.1 * much
-      pose.helmX += 5 * much
-      pose.helmTurn -= 0.08 * much
-      pose.nearLegX += 7 * much
-      pose.farLegX -= 6 * much
-      pose.farLegY -= Math.max(0, shift) * 3 * much
-      pose.farLegTurn += 0.22 * much
-      pose.weaponTurn += 0.22 * much
-      pose.farHandY -= 26 * much
-      pose.farWeaponTurn += 0.5 * much
-      pose.capeTurn += 0.34 * much
+      return {
+        bodyY: 5 + shift * 2,
+        lean: 0.1,
+        helmX: 5,
+        helmTurn: -0.08,
+        nearLegX: 7,
+        farLegX: -6,
+        farLegY: -Math.max(0, shift) * 3,
+        farLegTurn: 0.22,
+        weaponTurn: 0.22,
+        farHandY: -26,
+        farWeaponTurn: 0.5,
+        capeTurn: 0.34,
+      }
     },
-    isGlad: ({ doing, still }) =>
-      doing === "bored" && (still - 300) % 480 > CATCHES_AT,
-    own(pose, { run, doing, time, sinceTurn }, { since, hard }) {
+    face: ({ key, still }) =>
+      key === "bored" && (still - 300) % 480 > CATCHES_AT ? "glad" : null,
+    own(pose, moment) {
+      const { run, key, time, sinceTurn, sinceLand, hard } = moment
+      const felt = 0.6 + 0.4 * hard
       const { hero, ending, endingSteps } = run
-      if (doing === "idle" || doing === "land") {
+      if (key === "idle" || key === "land") {
         // Its wings and its tail are still up there, and it folds them one after the other.
-        const wings = pulse(since, 15) * hard
+        const wings = fade(sinceLand, 18) * felt
         pose.weaponY -= wings * 14
         pose.nearHandY -= wings * 14
         pose.weaponTurn -= wings * 0.5
         pose.farHandX -= wings * 8
         pose.farHandY -= wings * 46
         pose.farWeaponTurn += wings * 0.9
-        pose.capeTurn += (wings + hop(since, 10, 24) * hard * 0.6) * 0.7
-        pose.helmTurn += pulse(since, 9) * hard * 0.16
+        pose.capeTurn += (wings + hop(sinceLand, 10, 24) * felt * 0.6) * 0.7
+        pose.helmTurn += fade(sinceLand, 11) * felt * 0.16
       }
-      sinceDash = doing === "dash" || doing === "flit" ? 0 : sinceDash + 1
+      sinceDash = key === "dash" || key === "flit" ? 0 : sinceDash + 1
       if (hero.move === "free") {
         // Out go its wings and its tail, and that stops it.
-        const flare = pulse(sinceDash, 12)
+        const flare = fade(sinceDash, 14)
         pose.lean -= flare * 0.3
         pose.farHandX -= flare * 10
         pose.farHandY -= flare * 44
@@ -148,11 +161,11 @@ export const magpieLife = weighed(() => {
         pose.capeTurn += flare * 1
         pose.helmX += flare * 6
       }
-      pose.capeTurn += pulse(sinceTurn, 9) * 0.5
-      if (doing === "grab" || doing === "look") {
+      pose.capeTurn += fade(sinceTurn, 11) * 0.5
+      if (key === "grab" || key === "look") {
         // It goes off its back foot for it, and its tail keeps it from falling over.
         const at = hero.moveSteps
-        const snap = pulse(at, 8)
+        const snap = fade(at, 10)
         pose.tall += snap * 0.1
         pose.helmX += snap * 9
         pose.farLegX -= snap * 20
@@ -167,7 +180,7 @@ export const magpieLife = weighed(() => {
       if (knack?.of === "magpie" && hero.move === "free") {
         // The other wing goes back as far as this one goes out.
         const { steps } = knack.lastThrow
-        const thrown = pulse(steps, 13)
+        const thrown = fade(steps, 16)
         pose.tall += thrown * 0.05
         pose.farHandY -= thrown * 16
         pose.farWeaponTurn += thrown * 0.5
@@ -176,25 +189,25 @@ export const magpieLife = weighed(() => {
         pose.helmTurn += thrown * 0.12 - hop(steps, 6, 18) * 0.12
         pose.capeTurn += thrown * 0.8
       }
-      if (doing === "idle" || doing === "bored") {
+      if (key === "idle" || key === "bored") {
         const at = time % FLICKS_EVERY
         pose.capeTurn += hop(at, 0, 9) * 0.55 + hop(at, 11, 19) * 0.4
         pose.bodyTurn += hop(at, 0, 9) * 0.04
       }
-      if (doing === "run") pose.capeTurn += 0.1
-      if (doing === "air") {
+      if (key === "run") pose.capeTurn += 0.1
+      if (key === "air") {
         // At the top it hangs on its wings for a moment.
         const top = Math.max(0, 1 - Math.abs(hero.vy) / 7)
         pose.capeTurn += top * 0.3
         pose.farHandX -= top * 8
         pose.farHandY -= top * 10
       }
-      if (doing === "dash" || doing === "flit") {
+      if (key === "dash" || key === "flit") {
         const at = hero.moveSteps
-        pose.lean += pulse(at, 5) * 0.16
-        pose.tall += pulse(at, 5) * 0.14
+        pose.lean += fade(at, 6) * 0.16
+        pose.tall += fade(at, 6) * 0.14
         // One beat of its wings, and they are folded.
-        const beat = pulse(at, 6)
+        const beat = fade(at, 7)
         pose.weaponTurn += beat * 1.1
         pose.weaponY += beat * 16
         pose.nearHandY += beat * 16
@@ -204,34 +217,28 @@ export const magpieLife = weighed(() => {
         pose.farLegTurn -= Math.sin(at * 1.3) * 0.22
         pose.capeTurn += Math.sin(at * 1.4) * 0.16
       }
-      if (doing === "hurt" || doing === "flung") {
+      if (key === "hurt" || key === "flung") {
         const at = ending ? endingSteps : hero.moveSteps
-        const fold = pulse(at, 5)
+        const fold = fade(at, 6)
         const beat = Math.sin(at * 1.15)
+        const open = ending ? 0 : hop(at, 3, 16)
         // It flaps with all that it has, and it doesn't help.
         pose.bodyTurn += fold * 0.3 - 0.1
-        pose.helmTurn += fold * 0.3 - hop(at, 3, 16) * 0.5
+        pose.helmTurn += fold * 0.3 - open * 0.5
         pose.weaponY += beat * 20
         pose.nearHandY += beat * 20
         pose.weaponTurn += beat * 0.42
         pose.farHandY += beat * 20
         pose.farWeaponTurn -= beat * 0.42
-        pose.nearLegTurn -= hop(at, 2, 17) * 0.35 + Math.sin(at * 0.9) * 0.2
-        pose.farLegTurn += Math.sin(at * 0.9) * 0.3 - hop(at, 2, 17) * 0.3
+        pose.nearLegTurn -= open * 0.35 + Math.sin(at * 0.9) * 0.2
+        pose.farLegTurn += Math.sin(at * 0.9) * 0.3 - open * 0.3
         pose.capeTurn += hop(at, 1, 16) * 0.9
       }
-      if (doing === "lying" || doing === "dark") {
-        const at = endingSteps - 14
-        pose.y -= hop(at, 11, 21) * 12
-        pose.helmTurn -= hop(at, 9, 22) * 0.3
-        pose.nearLegTurn -= hop(at, 8, 20) * 1
-        pose.farLegTurn -= hop(at, 11, 24) * 0.8
+      if (key === "lying" || key === "dark") {
         // One foot goes on for a while.
-        pose.nearLegTurn -= hop(at, 26, 31) * 0.4 + hop(at, 34, 38) * 0.25
-        pose.nearHandY -= hop(at, 8, 24) * 24
-        pose.farHandY -= hop(at, 10, 26) * 20
-        pose.capeTurn += hop(at, 9, 26) * 0.5
+        pose.nearLegTurn -=
+          hop(endingSteps, 48, 53) * 0.4 + hop(endingSteps, 56, 60) * 0.25
       }
     },
   }
-})
+}

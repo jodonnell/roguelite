@@ -143,21 +143,3 @@ export const eyesOf = ({
     }),
   }
 }
-
-/** An eye that is pressed up into an arch by a smile: what is left of the lamp. */
-export const gladEye = (
-  x: number,
-  y: number,
-  size: number,
-  color: string,
-  high: string,
-): Shape => ({
-  points: [
-    -1.3, 0.6, -0.95, -0.45, 0, -1, 0.95, -0.45, 1.3, 0.6, 0.6, 0.12, 0, -0.1,
-    -0.6, 0.12,
-  ].map((value, i) => (i % 2 ? y : x) + value * size),
-  colors: [color],
-  light: 1.75,
-  outer: 2,
-  painted: { deep: color, high, relief: 0.5 },
-})
