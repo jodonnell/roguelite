@@ -45,6 +45,10 @@ export const sloshpotFilms: Readonly<Record<string, () => Scene>> = {
     fight((run) => {
       put(run, "sloshpot", { away: 5, up: 3.4, health: 30 })
     }, batsBack),
+  "sloshpot-dozes": () =>
+    fight((run) => {
+      put(run, "sloshpot", { away: 5, up: 1 }).isAsleep = true
+    }),
   "sloshpot-crowned": () =>
     fight((run) => {
       run.hero.safeSteps = 999
