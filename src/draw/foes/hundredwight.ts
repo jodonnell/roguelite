@@ -1209,14 +1209,14 @@ const PEEPS = [0, 1, 2, 3] as const
 const PEEP_AT = [-52, 46, -4, 22] as const
 const peep = (i: number) => `peep${i}`
 
+/** All of them in one. It is made anew in each step, so it copies as little as it can. */
 const add = (...all: readonly Pose[]): Pose => {
   const sum: Record<string, Record<string, number>> = {}
   for (const pose of all) {
-    for (const [part, place] of Object.entries(pose)) {
+    for (const part in pose) {
       const own = (sum[part] ??= {})
-      for (const [name, value] of Object.entries(place)) {
-        own[name] = (own[name] ?? 0) + (value ?? 0)
-      }
+      const place: Record<string, number | undefined> = pose[part]
+      for (const name in place) own[name] = (own[name] ?? 0) + (place[name] ?? 0) // prettier-ignore
     }
   }
   return sum
