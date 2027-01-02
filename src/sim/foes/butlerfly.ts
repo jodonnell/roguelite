@@ -238,6 +238,17 @@ const keepFire = (foe: Foe, run: Run) => {
   }
 }
 
+/** He drives nobody into a corner, and least of all into one that burns. */
+const CORNERS = [2, 2, 5.5].map((cells) => cells * CELL)
+const keepOut = (foe: Foe, run: Run) => {
+  const wide = run.rooms[run.at].grid[0].length * CELL
+  const corner = CORNERS[foe.cracks]
+  const to = Math.min(wide - corner, Math.max(corner, foe.x + foe.vx))
+  const way = to - foe.x
+  // He walks out of it, if he is in it.
+  foe.vx = Math.sign(way) * Math.min(Math.abs(way), Math.max(6, Math.abs(foe.vx))) // prettier-ignore
+}
+
 const act = (foe: Foe, run: Run) => {
   if (!foe.tray) {
     setTray(foe, { dishes: PHASES[0].tower, had: foe.health })
@@ -266,6 +277,7 @@ const act = (foe: Foe, run: Run) => {
     if (next && foe.health <= next.from * HEALTH) crack(foe, run)
     else attend(foe, run)
   } else attack(foe, run)
+  keepOut(foe, run)
 }
 
 /** Each blow has his tower lean further, and what he threw himself the most. */

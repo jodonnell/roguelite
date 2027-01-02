@@ -228,6 +228,17 @@ describe("the Butlerfly", () => {
     expect(burns(true) || burns(false)).toBe(false)
   })
 
+  it("leaves room behind him for whoever he has driven to the fire", () => {
+    const run = dinner()
+    const foe = begins(run, "cloche", { cracks: 2, far: 700 })
+    playUntil(run, () => foe.attack !== "cloche")
+    play(run, {}, 40)
+    const wide = run.rooms[run.at].grid[0].length * CELL
+    const fire = Math.min(...run.shots.filter(({ look, x }) => look === "puddle" && x > foe.x).map(({ x }) => x)) // prettier-ignore
+    expect(fire).toBeLessThan(wide)
+    expect(fire - foe.x).toBeGreaterThan(2 * run.hero.width)
+  })
+
   it("winds up for each of his attacks", () => {
     for (const { windupSteps } of Object.values(ATTACKS)) {
       for (const { pace } of PHASES) {

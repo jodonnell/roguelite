@@ -7,7 +7,7 @@ import { startRun, stepRun } from "@/src/sim/run"
 import { NO_INPUT } from "@/src/sim/input"
 import { PHASES } from "@/src/sim/foes/butlerfly"
 import { sendBack } from "@/src/sim/shotWays"
-import { createBot, LEVELS } from "../../test/bot/bot"
+import { createBot, LEVELS, type LevelName } from "../../test/bot/bot"
 import { outfitFor } from "../../test/bot/measure"
 import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
@@ -18,7 +18,13 @@ const SPENT = 2000
 /** A bot has dinner. It gets up again, so that all of it is seen. */
 const dinner = (
   hero: HeroName,
-  { skips = 0, left = Infinity, steps = 900, seed = 1000 },
+  {
+    skips = 0,
+    left = Infinity,
+    steps = 900,
+    seed = 1000,
+    level = "decent" as LevelName,
+  },
 ) => {
   const heir = { name: "Bot", hero, quirk: "storyteller" } as const
   const levels = outfitFor(SPENT, seed)
@@ -36,7 +42,7 @@ const dinner = (
   })
   const { boss, rooms } = run.castle
   enterRoom(run, boss, rooms[boss].exits[0].door)
-  const bot = createBot(run, LEVELS.decent, { random: seedRandom(seed + 7) })
+  const bot = createBot(run, LEVELS[level], { random: seedRandom(seed + 7) })
   const step = () => {
     stepRun(run, bot.input())
     if (!run.ending) run.hero.health = run.stats.health
@@ -81,6 +87,12 @@ export const butlerflyFilms: Readonly<Record<string, () => Scene>> = {
   "butlerfly-does-pudding": does("pudding", 2, true),
   "butlerfly-meets": () => dinner("bellguard", {}),
   "butlerfly-above": () => dinner("foxglove", { skips: 1 }),
+  // As one who is like a real player sees him.
+  "butlerfly-first": () => dinner("foxglove", { level: "player", steps: 1500 }),
+  "butlerfly-tails": () =>
+    dinner("warhorse", { level: "player", skips: 1, steps: 1500 }),
+  "butlerfly-burns": () =>
+    dinner("bellguard", { level: "player", skips: 2, steps: 1500 }),
   "butlerfly-dessert": () => dinner("grandmother", { skips: 2, steps: 1260 }),
   "butlerfly-ends": () =>
     dinner("grandmother", { skips: 2, left: 50, steps: 460 }),
