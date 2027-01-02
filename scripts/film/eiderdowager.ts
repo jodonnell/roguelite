@@ -33,7 +33,14 @@ const does =
         run.hero.safeSteps = 1e5
         const mood = MOODS[attack] ?? "windup"
         const x = run.hero.x + 5 * CELL
-        const at = { x, y: run.hero.y, safeSteps: 0, facing: -1 } as const
+        // Her low honk comes first.
+        const at = {
+          x,
+          aimY: -1,
+          y: run.hero.y,
+          safeSteps: 0,
+          facing: -1,
+        } as const
         Object.assign(herIn(run), { attack, cracks, mood, moodSteps: 0, ...at })
       },
       press,
