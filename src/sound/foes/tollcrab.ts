@@ -151,7 +151,7 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
 
 /** Its wind-ups take their time, and these sounds were made for shorter ones. */
 const SLOWER: Readonly<Record<string, number>> = {
-  clap: 1.48,
+  clap: 1.65,
   clapper: 1.2,
   clapperAgain: 1.22,
   drop: 1.24,

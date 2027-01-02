@@ -293,6 +293,20 @@ describe("the tollcrab", () => {
     it("goes right on if that hit", () => {
       expect(scuttleAt(true).mood).toBe("idle")
     })
+
+    it("goes right on if somebody stood in it who was only just hit", () => {
+      const run = atLandedBoss()
+      const boss = beginIn(run, "scuttle")
+      playUntil(run, () => boss.mood === "strike")
+      Object.assign(run.hero, { x: boss.x, safeSteps: 0 })
+      playUntil(run, () => isHurt(run))
+      beginIn(run, "toll")
+      setMood(boss, "strike")
+      const { health } = run.hero
+      playUntil(run, () => boss.mood !== "strike", {}, 60)
+      expect(run.hero.health).toBe(health)
+      expect(boss.mood).toBe("idle")
+    })
   })
 
   it("rings higher with each blow, and then falls silent", () => {

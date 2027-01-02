@@ -26,7 +26,7 @@ export type Attack = Readonly<{
 }>
 
 /** What it claps at whoever won't budge: that is not to be stood through. */
-const CLAP_HARM = 24
+const CLAP_HARM = 33
 const CLAPS_FOR = 6
 /** From the floor up to over its bell, where its claws meet. */
 const CLAP_HIGH = 300
@@ -267,7 +267,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
    * Be gone: then it only hits its own bell, and reels.
    */
   clap: {
-    windupSteps: 68,
+    windupSteps: 76,
     isHarmless: true,
     windup(foe, run) {
       turnToHero(foe, run)

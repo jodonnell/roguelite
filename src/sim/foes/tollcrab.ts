@@ -1,8 +1,10 @@
+import { boxOf, overlaps } from "@/src/sim/body"
 import { createPiece } from "@/src/sim/furniture/piece"
 import { CELL } from "@/src/sim/grid"
 import { pick } from "@/src/sim/random"
 import { opened } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
+import { harmsOf } from "@/src/sim/stepFoes"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 import { opensFor } from "./opening"
 import { ATTACKS, thud } from "./tollcrabAttacks"
@@ -43,7 +45,7 @@ const AT_ITS_FEET = 5.5 * CELL
 const SPENT = 2
 /** For so long it reels, by what it is seen to do. */
 const REELS: Readonly<Record<string, number>> = {
-  stars: 140,
+  stars: 150,
   crack: 80,
 }
 /** The last crack leaves it with nothing to hide in. */
@@ -90,7 +92,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.34,
     pace: 0.85,
-    shows: [["nip"], ["pull"], ["pounce"]],
+    shows: [["nip"], ["pull", "nip"], ["pounce"]],
     rows: [
       ["nip", "pounce"],
       ["pull", "nip"],
@@ -234,8 +236,16 @@ const seeHit = (foe: Foe, { hero }: Run) => {
   const mind = mindOf(foe)
   // Somebody may have helped the hero up at once, so that is seen in two ways.
   const isThrown = hero.move === "hurt" && hero.safeSteps > mind.safe
-  if (hero.health < mind.saw || isThrown) mind.hasHit = true
-  Object.assign(mind, { saw: hero.health, safe: hero.safeSteps })
+  const isHurt = hero.health < mind.saw || isThrown
+  // For a while nothing hurts it again. Whoever stands in the next one hasn't got away.
+  const isDazed = isHurt || (mind.isDazed && hero.safeSteps > 0)
+  const isInIt =
+    isDazed &&
+    hero.move !== "dash" &&
+    foe.mood === "strike" &&
+    harmsOf(foe).some((box) => overlaps(box, boxOf(hero)))
+  if (isHurt || isInIt) mind.hasHit = true
+  Object.assign(mind, { saw: hero.health, safe: hero.safeSteps, isDazed })
 }
 
 /** It feels each blow in its bell. Enough of them in a row, and it has had enough. */

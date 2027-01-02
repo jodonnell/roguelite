@@ -146,8 +146,8 @@ const stepsAway = (hero: HeroName, steps: number): Scene => {
 
 /** The Tollcrab, before a family that has beaten it twice. */
 export const tollcrabFilms: Readonly<Record<string, () => Scene>> = {
-  "tollcrab-claps": () => standsBy("bellguard", 110),
-  "tollcrab-misses": () => stepsAway("bellguard", 260),
+  "tollcrab-claps": () => standsBy("bellguard", 140),
+  "tollcrab-misses": () => stepsAway("bellguard", 280),
   "tollcrab-swings": () => fightsFrom(0.66, "bellguard", 840),
   "tollcrab-bare": () => fightsFrom(0.33, "warhorse", 1300),
   "tollcrab-guest": () => meets("guest", "bellguard", guest, 480),

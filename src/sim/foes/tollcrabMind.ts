@@ -22,6 +22,8 @@ export type Mind = {
   /** The health of the hero a step ago, and for how long nothing could hurt it then. */
   saw: number
   safe: number
+  /** It was hit just before, and so nothing hurts it yet. */
+  isDazed: boolean
   /** Whether this attack has hit the hero. */
   hasHit: boolean
   /** What it still does before it has to catch its breath. */
@@ -63,6 +65,7 @@ export const mindOf = (foe: Foe): Mind => {
     way: 1,
     saw: 0,
     safe: 0,
+    isDazed: false,
     hasHit: false,
     row: [],
     did: "",
