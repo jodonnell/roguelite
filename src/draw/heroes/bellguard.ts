@@ -9,6 +9,7 @@ import { easeOut, overshoot } from "../pose"
 import { NIGHT } from "./faces"
 import type { HeroGlass } from "./figure"
 import { guardMoves, loaded, rocking, ROCKS_FOR } from "./guardMoves"
+import { bellguardLife } from "./life/bellguard"
 import { armOf, legOf } from "./limbs"
 import { aim, type Change, type Moves } from "./moves"
 
@@ -280,6 +281,17 @@ export const bellguard: HeroGlass = {
       eye([23, -10, 5, 0, 23, 10, 21, 4, 14, 0, 21, -4]),
     ],
   },
+  faces: {
+    glad: [
+      eye([-24, 7, -20, -5, -14, -8, -8, -5, -4, 7, -10, 1, -14, -1, -18, 1]),
+      eye([5, 7, 9, -5, 15, -8, 21, -5, 25, 7, 19, 1, 15, -1, 11, 1]),
+    ],
+    wide: [
+      eye([-24, -12, -6, -13, -5, 11, -23, 12]),
+      eye([6, -13, 24, -12, 23, 12, 7, 11]),
+    ],
+  },
+  life: bellguardLife,
   body: lit([
     {
       points: [-34, -66, 34, -66, 42, -16, 34, 6, -32, 6, -40, -16],
