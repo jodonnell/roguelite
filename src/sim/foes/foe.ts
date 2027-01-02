@@ -140,6 +140,8 @@ export type Foe = Body & {
   vigil?: Vigil
   /** What the Butlerfly holds. It is never changed in place. */
   tray?: Tray
+  /** How often a Fortywink has landed on its way, and for how long it is still flat. */
+  tumble?: Readonly<{ hops: number; squashed: number }>
   /** What the hunter is up to. It is never changed in place. */
   hunt?: Hunt
   /** And what it holds of the family's. It is never changed in place either. */

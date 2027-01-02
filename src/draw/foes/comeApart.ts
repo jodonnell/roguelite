@@ -270,7 +270,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   fortywink: {
     most: "bursts",
-    but: { sails: ["cap", "tip"], rises: ["bubble"] },
+    but: { sails: ["cap", "tailTop", "tailEnd"], rises: ["bubble"] },
   },
   gavelkind: { most: "topples", but: { springs: ["head"] }, apart: 3 },
   glimmer: { most: "rises" },
