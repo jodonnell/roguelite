@@ -3,9 +3,9 @@ import type { HeroKind } from "./hero"
 
 export const warhorse: HeroKind = {
   name: "War Horse",
-  blurb: "Gallops through enemies, and tramples the rest.",
-  knack: "Gallop. Press again to go faster, and at full speed to stop",
-  attack: "Kick off from an enemy. Leap over one to trample it",
+  blurb: "Gallops through enemies, and tramples whom it leaps over.",
+  knack: "Charge through any guard. At a gallop: stop with a stamp",
+  attack: "Kick off from an enemy. At a gallop: ram it with the lance",
   dash: "Hop back. At a gallop: turn round",
   stats: {
     ...PLAIN_STATS,
@@ -17,8 +17,7 @@ export const warhorse: HeroKind = {
     damage: 10,
     push: 2.3,
     bounce: 17,
-    // It is heavy: it steers badly in the air, and comes down hard.
-    airControl: 0.85,
+    // It is heavy, and comes down hard.
     fallSpeed: 28,
     dashRest: 28,
     reach: 195,

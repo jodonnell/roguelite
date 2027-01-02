@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { lordPieces, type LordPiece } from "@/src/sound/music/lords"
 import { type Piece, type PieceName, pieces } from "@/src/sound/music"
 import { createConductor } from "@/src/sound/music/conductor"
 import type { Score } from "@/src/sound/music/score"
@@ -32,8 +33,10 @@ beforeEach(() => {
 })
 
 const castle: Score = { piece: "castle", part: 0, weight: 0, color: 0 }
-const boss: Score = { ...castle, piece: "boss" }
+const boss: Score = { ...castle, piece: "tollcrab" }
 const TURN_SECONDS = 0.05
+/** One of each piece: what changes with the color has nothing to do with the way through it. */
+const LORDS = ["tollcrab", "bridegone"] as const satisfies LordPiece[]
 
 const newBand = () => {
   const context = { currentTime: 0 }
@@ -229,21 +232,28 @@ describe("the conductor", () => {
     expect(heard.lifts[0].at).toBeLessThan(before + 1.5)
   })
 
-  it("keeps the crest for the last part of the boss, and has it only once", () => {
+  it.each(LORDS)("gets louder with each part of the fight to %s", (piece) => {
     const { playFor } = newBand()
     const parts = [0, 1, 2].map((part) =>
-      loudest(playFor(90, { ...boss, part })),
+      loudest(playFor(40, { ...boss, piece, part })),
     )
     expect(parts[1]).toBeGreaterThan(parts[0])
     expect(parts[2]).toBeGreaterThan(parts[1])
-    // The high violins are heard nowhere else.
-    const high = notes.filter(({ line }) => line === "highViolins")
-    const once = pieces.boss.music.lines.highViolins.notes.length
-    expect(high).toHaveLength(once)
-    playFor(120, { ...boss, part: 2 })
-    expect(notes.filter(({ line }) => line === "highViolins")).toHaveLength(
-      once,
+  })
+
+  it("has somebody else sing at the next try against the same lord", () => {
+    const { playFor } = newBand()
+    const tries = [0, 1, 2].map(() => {
+      const played = playFor(12, boss)
+      playFor(3, null)
+      return played
+    })
+    const singers = tries.map(
+      (played) => played.find(({ line }) => line === "solo")?.group,
     )
+    const { solo } = lordPieces.tollcrab.music.lines
+    const other = lordPieces.tollcrab.swaps.solo.group
+    expect(singers).toEqual([solo.group, other, solo.group])
   })
 
   it.each([
@@ -309,74 +319,68 @@ describe("the conductor", () => {
   })
 })
 
-describe.each(["boss", "heels", "stairs", "oneNote"] as const)(
-  "the conductor in a fight to %s",
-  (name) => {
-    const { music, bar, ends }: Piece = pieces[name]
-    const beat = 60 / music.pace
-    const fight: Score = { ...castle, piece: name }
-    const next: Score = { ...castle, closes: true }
-    const secondsOfEnd = (end: "win" | "fall") => {
-      const leg = ends![end]
-      return "rest" in leg ? 0 : (leg.to - leg.from) * beat
-    }
-    const own = new Set(Object.keys(pieces.castle.music.lines))
-    const isNext = ({ line, seconds }: Played) => own.has(line) && seconds > 12
+describe.each(LORDS)("the conductor in a fight to %s", (name) => {
+  const { music, bar, ends }: Piece = pieces[name]
+  const beat = 60 / music.pace
+  const fight: Score = { ...castle, piece: name }
+  const next: Score = { ...castle, closes: true }
+  const secondsOfEnd = (end: "win" | "fall") => {
+    const leg = ends![end]
+    return "rest" in leg ? 0 : (leg.to - leg.from) * beat
+  }
+  const own = new Set(Object.keys(pieces.castle.music.lines))
+  const isNext = ({ line, seconds }: Played) => own.has(line) && seconds > 12
 
-    it("goes on for as long as it takes", () => {
-      const { playFor } = newBand()
-      playFor(240, fight)
-      const late = playFor(8, fight)
-      expect(late.length).toBeGreaterThan(8)
-      expect(heard.lifts).toHaveLength(0)
-    })
+  it("goes on for as long as it takes", () => {
+    const { playFor } = newBand()
+    playFor(240, fight)
+    const late = playFor(8, fight)
+    expect(late.length).toBeGreaterThan(8)
+    expect(heard.lifts).toHaveLength(0)
+  })
 
-    it("goes on to the next part at the end of a bar", () => {
-      const { playFor } = newBand()
-      const [{ at: first }] = playFor(bar! * beat * 2.4, fight)
-      playFor(bar! * beat * 1.2, { ...fight, part: 1 })
-      expect(heard.lifts).toHaveLength(1)
-      const bars = (heard.lifts[0].at - first) / (bar! * beat)
-      expect(Math.abs(bars - Math.round(bars))).toBeLessThan(0.1)
-    })
+  it("goes on to the next part at the end of a bar", () => {
+    const { playFor } = newBand()
+    const [{ at: first }] = playFor(bar! * beat * 2.4, fight)
+    playFor(bar! * beat * 1.2, { ...fight, part: 1 })
+    expect(heard.lifts).toHaveLength(1)
+    const bars = (heard.lifts[0].at - first) / (bar! * beat)
+    expect(Math.abs(bars - Math.round(bars))).toBeLessThan(0.1)
+  })
 
-    it("comes to its end when it is won, before anything else is played", () => {
-      const { playFor } = newBand()
-      playFor(20, fight)
-      const end = playFor(secondsOfEnd("win") - 1, next)
-      expect(end.length).toBeGreaterThan(0)
-      expect(end.some(isNext)).toBe(false)
-      // It is lifted once for the end, and nothing of that is cut.
-      playFor(20, next)
-      expect(heard.lifts).toHaveLength(1)
-      expect(notes.length).toBeGreaterThan(0)
-      expect(playFor(30, next).length).toBeGreaterThan(0)
-    })
+  it("comes to its end when it is won, before anything else is played", () => {
+    const { playFor } = newBand()
+    playFor(20, fight)
+    const end = playFor(secondsOfEnd("win") - 1, next)
+    expect(end.length).toBeGreaterThan(0)
+    expect(end.some(isNext)).toBe(false)
+    // It is lifted once for the end, and nothing of that is cut.
+    playFor(20, next)
+    expect(heard.lifts).toHaveLength(1)
+    expect(notes.length).toBeGreaterThan(0)
+    expect(playFor(30, next).length).toBeGreaterThan(0)
+  })
 
-    it("comes to another end when the hero falls, and is silent then", () => {
-      const { playFor } = newBand()
-      playFor(20, fight)
-      const fallen: Score = { ...fight, hasFallen: true }
-      expect(playFor(3, fallen).length).toBeGreaterThan(0)
-      playFor(secondsOfEnd("fall"), fallen)
-      expect(playFor(10, fallen)).toHaveLength(0)
-      expect(playFor(20, { ...castle, piece: "pages" }).length).toBeGreaterThan(
-        0,
-      )
-      expect(heard.lifts).toHaveLength(1)
-    })
+  it("comes to another end when the hero falls, and is silent then", () => {
+    const { playFor } = newBand()
+    playFor(20, fight)
+    const fallen: Score = { ...fight, hasFallen: true }
+    // The end begins with a beat.
+    expect(playFor(3 + beat, fallen).length).toBeGreaterThan(0)
+    playFor(secondsOfEnd("fall"), fallen)
+    expect(playFor(10, fallen)).toHaveLength(0)
+    expect(playFor(20, { ...castle, piece: "pages" }).length).toBeGreaterThan(0)
+    expect(heard.lifts).toHaveLength(1)
+  })
 
-    it("breaks off when the game is left", () => {
-      const { playFor } = newBand()
-      playFor(20, fight)
-      playFor(3, { ...castle, piece: "pages" })
-      expect(heard.lifts).toHaveLength(1)
-      expect(playFor(8, { ...castle, piece: "pages" }).length).toBeGreaterThan(
-        0,
-      )
-    })
-  },
-)
+  it("breaks off when the game is left", () => {
+    const { playFor } = newBand()
+    playFor(20, fight)
+    playFor(3, { ...castle, piece: "pages" })
+    expect(heard.lifts).toHaveLength(1)
+    expect(playFor(8, { ...castle, piece: "pages" }).length).toBeGreaterThan(0)
+  })
+})
 
 describe("revenge", () => {
   const isSung = ({ line }: Played) => line.startsWith("revenge")

@@ -3,7 +3,7 @@ import { bar, later, vary } from "../synth"
 import type { LordSound } from "./sound"
 
 export const hundredwight: LordSound<"hundredwight"> = {
-  piece: "oneNote",
+  piece: "hundredwight",
   warnings: {
     bowl: 1.2,
     hang: 1.26,

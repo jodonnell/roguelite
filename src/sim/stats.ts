@@ -196,6 +196,8 @@ export type Stats = {
   patience: number
   /** How much harder it hits a foe from behind, which then spills some gold. */
   backstab: number
+  /** How many more fly along when the magpie throws back a stolen attack. */
+  throwsBack: number
 }
 
 /** What a weapon does that is swung as a sword is. */
@@ -298,6 +300,7 @@ export const PLAIN_STATS = {
   helpings: 0,
   patience: 0,
   backstab: 0,
+  throwsBack: 0,
 } satisfies Partial<Stats>
 
 /** What a blow takes in the middle, whether the foe is open to it or not. */
