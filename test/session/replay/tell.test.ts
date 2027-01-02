@@ -16,7 +16,7 @@ const OPTIONS = {
 const SECOND = 60
 
 /** Nearly each run has all that is told of, but one may not, whenever castles change. */
-const SEEDS = [5, 6, 7]
+const SEEDS = [5, 6, 7, 8]
 
 const told: { rooms: number; hasMoments: boolean }[] = []
 it.each(SEEDS)(

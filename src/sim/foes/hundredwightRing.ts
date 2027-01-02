@@ -42,7 +42,7 @@ export const noteRing = (foe: Foe, run: Run) => {
 }
 
 export const bowl: Attack = {
-  windupSteps: 50,
+  windupSteps: 64,
   restSteps: 16,
   strike(foe, run) {
     sit(foe, run)
