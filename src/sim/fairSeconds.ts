@@ -13,6 +13,7 @@ type Fair = Readonly<{
 }>
 
 export const FAIR_SECONDS: Partial<Record<FoeName, Fair>> = {
+  alphabite: { alone: 1 },
   battledore: { alone: 3 },
   biter: { alone: 2, crowned: 9 },
   buttress: { alone: 3, crowned: 6 },

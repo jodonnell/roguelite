@@ -26,6 +26,7 @@ export type TrinketName = keyof typeof trinkets
 
 /** What each foe has on it. One that isn't named has some brass. For lords see `lords/`. */
 const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
+  alphabite: "ink",
   battledore: "ribbon",
   biter: "ribbon",
   buttress: "brass",

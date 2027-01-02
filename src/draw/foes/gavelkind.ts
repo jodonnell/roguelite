@@ -1,5 +1,5 @@
-import { alongLines, between, line, round, wash } from "../glass/brush"
-import type { Glass } from "../glass/paintPart"
+import { AIMED_STEPS } from "@/src/sim/foes/gavelkind"
+import { between, line, wash } from "../glass/brush"
 import { creep, easeOut, thump } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
@@ -9,182 +9,107 @@ const WOOD = "#cc6c34"
 const WOOD_LIGHT = "#ffc07a"
 const WOOD_DEEP = "#7a2430"
 const GOLD = "#f0b83a"
-const ROBE = "#3a4cc8"
-const ROBE_LIGHT = "#8ac0ff"
-const ROBE_DEEP = "#24106a"
-const WIG = "#f4e4c0"
-const WIG_LIGHT = "#fffbe4"
-const WIG_DEEP = "#9a6a9a"
+const GOLD_LIGHT = "#f4e4c0"
 
 const wood = { deep: WOOD_DEEP, high: WOOD_LIGHT }
-const wool = { deep: WIG_DEEP, high: WIG_LIGHT }
-
-const foot: Glass = [
-  {
-    points: [-12, 0, -13, -12, 5, -14, 18, -8, 20, 1],
-    colors: ["#5a2c50"],
-    painted: { high: "#c08ab0", deep: "#200a3a" },
-  },
-]
-
-/** A row of curls down one side of its head, as judges have them. */
-const curls: Glass = [0, 1, 2].map((i) => ({
-  points: round(0, 6 + i * 17, 11 - i, 10),
-  colors: [WIG],
-  light: 1.1,
-  outer: 3.6,
-  painted: {
-    ...wool,
-    strokes: [
-      line(
-        [-6, 8 + i * 17, 0, 2 + i * 17, 5, 7 + i * 17, 0, 10 + i * 17],
-        2.2,
-        {
-          strength: 0.6,
-        },
-      ),
-    ],
-  },
-}))
 
 const EYES = {
   at: [
-    [3, -24],
-    [33, -24],
+    [-18, -56],
+    [28, -56],
   ],
-  size: 10.5,
+  size: 15,
   color: "#ffc23a",
   high: "#fff8c0",
 } as const
+const mouth = mouthAt(6, -23, 3.4)
 
-const mouth = mouthAt(20, -2)
-
-/** A gavel that got tired of being held by others. */
+/** The great hammer of a judge. Nobody has held it for a long time. */
 export const gavelkind: FoeGlass = {
-  scale: 0.6,
+  scale: 0.75,
+  gives: 0.6,
   parts: {
-    farFoot: { at: [-20, 0], glass: foot },
-    nearFoot: { at: [14, 0], glass: foot },
-    robe: {
-      at: [0, -8],
-      hops: 0.2,
+    handle: {
+      at: [0, -96],
+      late: 0.06,
       glass: [
         {
           points: [
-            -18, -66, -34, -34, -46, 2, -28, 8, -12, 0, 4, 8, 22, 0, 40, 8, 48,
-            0, 34, -34, 20, -66,
+            -20, 8, -15, -30, -21, -92, -14, -112, -25, -132, -17, -152, 17,
+            -152, 25, -132, 14, -112, 21, -92, 15, -30, 20, 8,
           ],
-          colors: [ROBE],
-          light: 1.04,
-          cut: alongLines([18, -70, 22, -36, 27, 14]),
-          painted: {
-            deep: ROBE_DEEP,
-            high: ROBE_LIGHT,
-            round: 26,
-            hatch: 0.14,
-            strokes: [
-              ...between(
-                [-14, -58, -26, -30, -36, 2],
-                [14, -58, 14, -30, 12, 2],
-                5,
-                (points) => line(points, 3, { strength: 0.6 }),
-              ),
-              wash([-16, -60, 0, -56, 18, -60], 10, 0.5),
-            ],
-          },
-        },
-      ],
-    },
-    neck: {
-      on: "robe",
-      at: [2, -52],
-      glass: [
-        {
-          points: [-10, 6, -9, -34, 10, -34, 11, 6],
           colors: [WOOD],
+          light: 1.04,
           painted: {
             ...wood,
+            round: 14,
+            grain: Math.PI / 2,
             strokes: [
-              line([-9, -14, 0, -11, 10, -14], 2.6, { width: [2.6] }),
-              wash([-9, -28, 0, -26, 10, -28], 9, 0.5),
-            ],
-          },
-        },
-      ],
-    },
-    lace: {
-      on: "robe",
-      at: [6, -56],
-      late: 0.4,
-      hangs: true,
-      glass: [
-        {
-          points: [-9, -8, 11, -8, 15, 10, 8, 20, 3, 14, -4, 22, -12, 10],
-          colors: [WIG],
-          light: 1.12,
-          outer: 3.4,
-          painted: {
-            ...wool,
-            strokes: [
-              line([1, -6, 2, 4, 3, 13], 2.2, { strength: 0.7 }),
-              line([-8, 9, -2, 12, 2, 8, 7, 12, 12, 9], 1.8, { strength: 0.5 }),
+              line([-14, -112, 0, -109, 14, -112], 3.6, { width: [3.6] }),
+              wash([-16, -6, 0, 0, 16, -6], 12, 0.6),
             ],
           },
         },
       ],
     },
     head: {
-      on: "neck",
-      at: [0, -30],
       glass: [
         {
-          // A barrel on its side.
-          points: [-50, -46, 50, -46, 58, -20, 50, 10, -50, 10, -58, -20],
+          // A barrel on its side, and its neck in the middle.
+          points: [
+            -96, -96, -24, -96, -20, -108, 20, -108, 24, -96, 96, -96, 96, -6,
+            -96, -6,
+          ],
           colors: [WOOD],
+          isSharp: true,
           light: 1.04,
+          outer: 6.5,
           painted: {
             ...wood,
-            round: 28,
+            round: 30,
             grain: 0,
             hatch: 0.1,
             strokes: [
               ...between(
-                [-52, -36, 0, -39, 52, -36],
-                [-50, 4, 0, 7, 50, 4],
-                7,
+                [-88, -84, 0, -88, 88, -84],
+                [-88, -14, 0, -10, 88, -14],
+                5,
                 (points, i) =>
-                  line(points, i % 2 ? 1.6 : 2.4, {
+                  line(points, i % 2 ? 2 : 3, {
                     paint: WOOD_DEEP,
-                    strength: 0.5,
+                    strength: 0.45,
                   }),
               ),
-              // A knot, right where a cheek would be.
-              line([-22, -14, -16, -20, -9, -14, -15, -9, -22, -14], 2, {
-                strength: 0.55,
-              }),
-              wash([-50, -40, 0, -36, 50, -40], 9, 0.45),
+              wash([-88, -14, 0, -10, 88, -14], 14, 0.5),
             ],
           },
         },
-        ...[-37, 47].map((x) => ({
+        // What it strikes with, at both ends.
+        ...[-1, 1].map((way) => ({
           points: [
-            x - 6,
-            -49,
-            x + 5,
-            -49,
-            x + 7,
-            -18,
-            x + 5,
-            13,
-            x - 6,
-            13,
-            x - 4,
-            -18,
+            way * 64,
+            -106,
+            way * 106,
+            -112,
+            way * 113,
+            -104,
+            way * 113,
+            -8,
+            way * 106,
+            0,
+            way * 64,
+            -4,
           ],
           colors: [GOLD],
-          light: 1.15,
-          outer: 4,
-          painted: { high: "#fff4b0", deep: "#8a3a2a", grain: Math.PI / 2 },
+          isSharp: true,
+          light: 1.1,
+          outer: 6.5,
+          painted: {
+            high: "#fff4b0",
+            deep: "#8a3a2a",
+            round: 12,
+            grain: Math.PI / 2,
+          },
         })),
       ],
     },
@@ -201,100 +126,58 @@ export const gavelkind: FoeGlass = {
     mouth: {
       on: "head",
       looks: {
-        idle: mouth(7, 2.6),
-        windup: mouth(6, 6),
-        strike: mouth(14, 10),
-        rest: mouth(8, 4),
+        idle: mouth(13, 3.4),
+        windup: mouth(9, 9),
+        strike: mouth(24, 13),
+        rest: mouth(13, 6),
       },
-    },
-    wig: {
-      on: "head",
-      at: [-2, -46],
-      late: 0.12,
-      hops: 0.5,
-      glass: [
-        {
-          points: [
-            -47, 10, -46, -8, -26, -20, 4, -23, 30, -18, 45, -4, 43, 8, 34, 4,
-            22, 10, 8, 4, -8, 10, -22, 4, -34, 11,
-          ],
-          colors: [WIG],
-          light: 1.1,
-          painted: {
-            ...wool,
-            round: 14,
-            strokes: [
-              ...between(
-                [-40, 4, -40, -8, -28, -15],
-                [40, 4, 38, -6, 24, -13],
-                7,
-                (points) => line(points, 2.2, { strength: 0.5 }),
-              ),
-            ],
-          },
-        },
-      ],
-    },
-    curls: {
-      on: "wig",
-      at: [-38, 6],
-      late: 0.6,
-      hangs: true,
-      glass: curls,
     },
   },
   poses: {
     idle: { pose: {} },
-    // It draws itself up to its full height, and leans back.
+    // Its handle goes back, as if an arm had it.
     windup: {
       pose: {
-        robe: { tall: 0.06, turn: -0.08 },
-        neck: { tall: 0.1, turn: -0.22 },
-        head: { turn: -0.16 },
-        nearFoot: { x: 6 },
-        farFoot: { x: -6 },
+        all: { turn: -0.13 },
+        handle: { turn: -0.24, tall: 0.04 },
       },
-      steps: 50,
+      steps: 46,
       ease: creep,
     },
-    // Down it comes: the whole of it is the handle.
     strike: {
       pose: {
-        robe: { turn: 0.5, tall: -0.12, x: -6 },
-        neck: { turn: 0.62, tall: 0.05 },
-        head: { turn: 0.44 },
-        nearFoot: { x: -8 },
-        farFoot: { x: -12, turn: 0.3 },
+        all: { wide: -0.03 },
+        handle: { turn: 0.04 },
       },
-      steps: 5,
+      steps: 4,
       ease: thump,
     },
     rest: {
       pose: {
-        robe: { turn: 0.52, tall: -0.1, x: -6 },
-        neck: { turn: 0.6, tall: 0.02 },
-        head: { turn: 0.5 },
-        wig: { x: 10, turn: 0.3 },
-        nearFoot: { x: -8 },
-        farFoot: { x: -12, turn: 0.2 },
+        all: { tall: -0.08, wide: 0.05 },
       },
-      steps: 8,
+      steps: 7,
       ease: easeOut,
     },
   },
-  stirs({ foe: { mood, moodSteps }, time }) {
-    const sway = Math.sin(time * 0.05)
+  stirs({ foe: { mood, moodSteps }, time, ahead }) {
     const isCalm = mood === "idle"
+    const sway = Math.sin(time * 0.045)
     /** It pulls and pulls, but its head doesn't come out. */
     const tug = mood === "rest" ? Math.sin(moodSteps * 0.34) : 0
+    // So heavy that it hangs behind wherever it goes.
+    const lean = isCalm ? ahead * -0.022 : 0
+    const isSet = mood === "windup" && moodSteps > AIMED_STEPS
     return {
-      robe: { turn: (isCalm ? sway * 0.03 : 0) - Math.max(0, tug) * 0.06 },
-      neck: { turn: isCalm ? sway * 0.03 : 0, tall: Math.max(0, tug) * 0.1 },
-      // It has always heard enough already.
-      head: { turn: isCalm ? Math.sin(time * 0.05 + 1.2) * 0.07 : 0 },
-      nearFoot: { turn: tug * 0.3 },
+      all: {
+        y: isCalm ? sway * 7 : 0,
+        turn: lean + (isCalm ? sway * 0.03 : tug * 0.05),
+      },
+      handle: {
+        turn: lean * 1.6 + tug * 0.14 + (isSet ? Math.sin(time) * 0.02 : 0),
+      },
     }
   },
-  glow: { color: "#7a4ac0", floor: "#ffa85a" },
-  splinters: [WOOD, ROBE, WIG, GOLD, WOOD_DEEP],
+  glow: { color: "#c0703a", floor: "#ffa85a" },
+  splinters: [WOOD, GOLD, GOLD_LIGHT, WOOD_LIGHT, WOOD_DEEP],
 }

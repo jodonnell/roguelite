@@ -148,9 +148,9 @@ const slide = (foe: Foe, reign: { stolen: number }, run: Run) => {
 export const slipsmith: Champion = {
   name: "Duke Butterhands",
   greeting: "Nothing up my sleeve. Not yet.",
-  size: 1.7,
+  size: 1.35,
   crown: 16,
-  health: 8,
+  health: 7.3,
   chances: 6,
   gold: 60,
   traits: {

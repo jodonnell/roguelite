@@ -219,6 +219,7 @@ const PLAIN: Parting = { most: "clatters" }
 /** Lords bring their own: see `lords/`. */
 export const partings: Readonly<Record<FoeName, Parting>> = {
   ...ofLords("parting"),
+  alphabite: { most: "springs", but: { sinks: ["letter"] } },
   battledore: {
     most: "springs",
     but: { sails: ["farWing", "nearWing", "tassel"], clatters: ["racket"] },
@@ -267,12 +268,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "bursts",
     but: { sails: ["cap", "tip"], rises: ["bubble"] },
   },
-  gavelkind: {
-    most: "topples",
-    but: { sails: ["robe", "lace", "curls", "wig"], springs: ["head"] },
-    apart: 3,
-    isFromBelow: true,
-  },
+  gavelkind: { most: "topples", but: { springs: ["head"] }, apart: 3 },
   glimmer: { most: "rises" },
   tureen: {
     most: "clatters",

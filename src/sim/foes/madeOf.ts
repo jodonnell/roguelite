@@ -17,6 +17,7 @@ export type Matter =
 
 /** One that isn't told of here is plain glass. A lord tells it itself: see `lords/`. */
 const MATTER: Readonly<Partial<Record<FoeName, Matter>>> = {
+  alphabite: "ink",
   battledore: "wood",
   biter: "paper",
   buttress: "stone",

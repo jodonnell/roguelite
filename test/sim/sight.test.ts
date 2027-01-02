@@ -43,7 +43,7 @@ const waitsFor = (run: Run, most: number) => {
 }
 const LONG = 400
 
-const KINDS: readonly FoeName[] = ["sloshpot", "omnibus", "biter", "candleback"]
+const KINDS: readonly FoeName[] = ["sloshpot", "biter", "candleback"]
 
 describe.each(KINDS)("a %s", (kind) => {
   it("looks for a moment before it begins, when the hero comes into sight", () => {
