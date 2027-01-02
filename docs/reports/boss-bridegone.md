@@ -17,25 +17,23 @@
 
 ## Before and now
 
-Before: ![before](../shots/boss-bridegone/before.jpg)
-Now: ![now](../shots/boss-bridegone/now.jpg)
-Tripped; on a chimney; the leap. Struck off it; the whirl; tied up. The bow, and its sweep.
+![before](../shots/boss-bridegone/before.jpg)
+![now](../shots/boss-bridegone/now.jpg)
+First before, then now: tripped; on a chimney; the leap. Struck off it; the whirl; tied up. The bow, and its sweep.
 
 | `player` bot, 27 fights                             | before                    | now                     |
 | --------------------------------------------------- | ------------------------- | ----------------------- |
 | seconds / lives lost / won                          | 65 / 1.0 / 44%            | 69 / 0.9 / 70%          |
 | longest time in which blows do nothing              | 1.1 s                     | none                    |
-| longest time without a blow                         | 10.1 s                    | 7.8 s                   |
 | quickest and slowest hero                           | warhorse 54, bellguard 93 | magpie 38, bellguard 97 |
 | wins of hands that only strike / bounce / stay away | 44 / 15 / 4%              | 15 / 4 / 0%             |
 
 - **Thrown out:** hiding in chimneys, reeling on one boot, hopping down, the startled flight and the fourth part.
-- **Many blows in a row don't fell him.** The job asked for it, but later word was that standing and swinging beat the
-  rebuilt bosses, so he only falls for an answer to an attack. `standing.test.ts` and `oneThing.test.ts` pass unloosened.
-- Every wind-up is 0.7 s or more. His health is 1280, and was 1250.
+- **Many blows in a row don't fell him**, though the job asked for it: standing and swinging beat the rebuilt bosses, as
+  was found later. So he falls only for an answer. Wind-ups are 0.7 s or more; health is 1280, and was 1250.
 
 ## Not as good as it should be
 
-- Three fights for each hero are few: doorward, grandmother and warhorse won only one of three, and lose most lives.
-- Hands that only strike still win with the angler and the beekeeper (two of three each), and with nobody else.
-- Only bots have played it, and nobody has heard its new sounds. No browser test was run here.
+- Three fights for each hero are few. Doorward, grandmother and warhorse won only one of them.
+- Hands that only strike still win two of three with the angler and the beekeeper, and none with the others.
+- Only bots have played it, nobody has heard its new sounds, and no browser test was run here.
