@@ -55,10 +55,11 @@ const paintOutside = (
   const bright = isLit ? light.won : light.fight
   for (const far of ["sky", "land"] as const) {
     const map = paintFar(name, far)
-    // Over a large room it is stretched: the camera has all of it to go along.
+    // It goes along with the camera, so each screen of a large room has it anew.
     const placeIn = (at: number, size: number, screen: number, all: number) => {
-      const pace = Math.min(1, screen / (size / DENSITY))
-      return Math.floor(((all - screen) / 2 + (at / DENSITY) * pace) / 2)
+      const screens = Math.max(1, Math.round(size / DENSITY / screen))
+      const own = (at / DENSITY) % (size / DENSITY / screens)
+      return Math.floor(((all - screen) / 2 + own) / 2)
     }
     for (let y = 0; y < height; y += 1) {
       const row = placeIn(y, height, STAGE_HEIGHT, FAR.height)
