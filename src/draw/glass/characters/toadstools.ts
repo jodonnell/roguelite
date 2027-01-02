@@ -4,14 +4,14 @@ import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { at, beam, board, cells, waking } from "./joinery"
 
-const WOOD = { colors: ["#5a4a50", "#64545a", "#504248"] }
-const BRASS = { colors: ["#a07a3c", "#ae8844", "#927034"], light: 0.54 }
-const STALK = ["#6c6a66", "#74716a", "#64625e"]
-const REEDS = ["#3c6a5a", "#447462", "#345e52"]
+const WOOD = { colors: ["#8c4c6c", "#985678", "#7e4260"] }
+const BRASS = { colors: ["#d89838", "#e4a644", "#c88a2e"], light: 0.54 }
+const STALK = ["#b0a4d8", "#bcb0e4", "#a296ca"]
+const REEDS = ["#2cb06c", "#38bc78", "#24a060"]
 const CAPS = [
-  ["#3f8a88", "#4a9692", "#367c7e"],
-  ["#8a6ab0", "#9676bc", "#7c5ea2"],
-  ["#b0843c", "#bc9046", "#a07834"],
+  ["#18b4b4", "#24c0c0", "#10a4a6"],
+  ["#9c50ec", "#a85ef8", "#8e44dc"],
+  ["#f08c2c", "#fc9a38", "#e07e22"],
 ]
 
 /** A stool: its cap is flat, as it was sat on, and its stalk stands in the bog. */
@@ -147,9 +147,9 @@ const portraits = (cut: Cutter) => {
     })
     cut(ellipse(at(x), at(y), at(0.86), at(1.14), 26), {
       colors: [
-        ["#4a5c94", "#54669e"],
-        ["#6a4a80", "#74548a"],
-        ["#3c6e78", "#467882"],
+        ["#3460dc", "#406ce8"],
+        ["#a03cb4", "#ac48c0"],
+        ["#1c98a0", "#28a4ac"],
       ][i],
       light: 0.44,
       unlit: 0.62,
@@ -169,13 +169,13 @@ const portraits = (cut: Cutter) => {
         y + 0.98,
       ]),
       {
-        colors: ["#8a7a9a"],
+        colors: ["#d8b8f8"],
         light: 0.46,
         lead: 4,
       },
     )
     cut(ellipse(at(x), at(y - 0.2), at(0.36), at(0.4), 16), {
-      colors: [["#b08a4c"], ["#8a5a48"], ["#a8a07c"]][i],
+      colors: [["#f0b43c"], ["#b8542c"], ["#f0e0a0"]][i],
       light: 0.48,
       cut: strips(0, 15),
       lead: 4,
@@ -211,7 +211,7 @@ const counter = (cut: Cutter) => {
     board(cut, [x, 4.4, 0.34, 3.6], { ...WOOD, light: 0.46 })
   }
   cut(arch(at(27.5), at(8), at(5.6), at(3.9)), {
-    colors: ["#38305c", "#403764"],
+    colors: ["#2c2470", "#342c7c"],
     light: 0.36,
     unlit: 0.62,
     cut: strips(0, 40),
@@ -238,7 +238,7 @@ const sign = (cut: Cutter) => {
   }
   board(cut, [41, 4, 5, 0.5], { ...BRASS, light: 0.56 })
   cut(box(at(41.4), at(4.45), at(4.2), at(1.9)), {
-    colors: ["#2c3c60", "#324468"],
+    colors: ["#2448a0", "#2c52ac"],
     light: 0.5,
     unlit: 0.7,
     cut: strips(0, 84),
@@ -269,7 +269,7 @@ const window = (cut: Cutter, x: number, foot: number, high: number) => {
     lead: 7,
   })
   cut(arch(at(x), at(foot - 0.3), at(3.7), at(high - 0.65)), {
-    colors: ["#7ab06c", "#8cbc78", "#6aa068", "#a4c884", "#5c9470"],
+    colors: ["#6ce05c", "#88ec68", "#50cc60", "#b0f474", "#3cb878"],
     light: (_, y) => 0.76 - ((y - at(foot - high)) / at(high)) * 0.24,
     unlit: 0.38,
     shines: true,
@@ -293,12 +293,12 @@ const window = (cut: Cutter, x: number, foot: number, high: number) => {
 
 export const toadstools: Character = {
   hues: {
-    wall: ["#24424c", "#284a52", "#203a46"],
-    column: ["#4c6c70"],
-    niche: ["#2c5a60"],
-    deep: ["#162e3a"],
+    wall: ["#3438a0", "#3c40ac", "#2c3092"],
+    column: ["#5c64c8"],
+    niche: ["#2c3c98"],
+    deep: ["#1c2060"],
   },
-  stone: ["#3e4a56", "#46525e", "#36424e", "#4e5a62"],
+  stone: ["#1c5c54", "#22685c", "#164e48", "#2c7464"],
   stoneCut: shards(98, 6),
   window: null,
   shine: { x: at(36), y: at(7) },
@@ -308,9 +308,9 @@ export const toadstools: Character = {
   hasSlabs: false,
   hasRoses: false,
   back: waking((cut) => {
-    // Paper on the wall, as green as if somebody had chosen it
+    // Paper on the wall, as blue as the evening in the story
     cut(box(0, 0, at(64), at(14)), {
-      colors: ["#24444a", "#294c50", "#203c44", "#2e5254"],
+      colors: ["#3438a4", "#3e42b0", "#2c3096", "#4a4cbc"],
       light: 0.38,
       unlit: 0.62,
       cut: strips(0, 72),
@@ -323,7 +323,7 @@ export const toadstools: Character = {
         45, 11.3, 53, 10.4, 60, 11.5, 64, 10.6, 64, 18,
       ]),
       {
-        colors: ["#1e3c40", "#234446", "#1a3438"],
+        colors: ["#147c5c", "#1a8864", "#106e50"],
         light: 0.34,
         unlit: 0.62,
         isSoft: true,
@@ -333,7 +333,7 @@ export const toadstools: Character = {
       },
     )
     cut(box(at(21), at(14.6), at(18), at(3)), {
-      colors: ["#34305c", "#3a3664", "#2c2a52"],
+      colors: ["#1c70a8", "#247cb4", "#16629a"],
       light: 0.42,
       unlit: 0.66,
       cut: (x, y) =>

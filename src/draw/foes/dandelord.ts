@@ -23,10 +23,10 @@ const GOLD = "#f2b030"
 const NIGHT = "#12122e"
 
 const eyesIn = (look: Look, pupil?: string): Glass => {
-  const eye = { color: "#ffb82a", high: "#fff6b0", pupil }
+  const eye = { color: "#ffb82a", high: "#fff6b0", pupil, dark: NIGHT }
   return [
-    ...lampEye({ ...eye, x: -10, y: -4, size: 9.5, inward: 1 }, look),
-    ...lampEye({ ...eye, x: 14, y: -4, size: 9.5, inward: -1 }, look),
+    ...lampEye({ ...eye, x: -10, y: -4, size: 10.5, inward: 1 }, look),
+    ...lampEye({ ...eye, x: 14, y: -4, size: 10.5, inward: -1 }, look),
   ]
 }
 
@@ -34,7 +34,7 @@ const eyesIn = (look: Look, pupil?: string): Glass => {
 const cloud = (tufts: number, far: number, turn: number): Shape["points"] =>
   Array.from({ length: tufts * 2 }, (_, i) => {
     const way = turn + (i / (tufts * 2)) * Math.PI * 2
-    const reach = i % 2 ? far * 0.92 : far
+    const reach = i % 2 ? far * 0.86 : far
     return [Math.cos(way) * reach, Math.sin(way) * reach]
   }).flat()
 
@@ -71,7 +71,7 @@ const hair = (
   {
     points: cloud(tufts, far, turn),
     colors: [SILK],
-    light: 1.62,
+    light: 1.28,
     outer,
     painted: {
       deep: SILK_DEEP,
@@ -94,7 +94,7 @@ const leaf = (way: 1 | -1): Glass => [
       (value, i) => (i % 2 ? value : value * way),
     ),
     colors: [LEAF],
-    light: 1.55,
+    light: 1.08,
     outer: 5,
     painted: {
       deep: LEAF_DEEP,
@@ -124,7 +124,7 @@ const coat: Glass = [
   {
     points: [-9, -10, 9, -10, 12, 10, 8, 30, 0, 37, -8, 30, -12, 10],
     colors: [SILK],
-    light: 1.5,
+    light: 1.06,
     outer: 4,
     painted: {
       deep: SILK_DEEP,
@@ -138,7 +138,7 @@ const coat: Glass = [
       (value, i) => (i % 2 ? value : value * way),
     ),
     colors: [LEAF],
-    light: 1.5,
+    light: 1.06,
     outer: 5,
     painted: {
       deep: LEAF_DEEP,
@@ -202,7 +202,7 @@ const moustache: Shape = {
     -17, 10, -7, 6,
   ],
   colors: [SILK],
-  light: 1.55,
+  light: 1.08,
   outer: 3.4,
   painted: {
     deep: SILK_DEEP,
@@ -286,7 +286,7 @@ export const dandelord: FoeGlass = {
           ],
           colors: [LEAF],
           isSharp: true,
-          light: 1.55,
+          light: 1.08,
           outer: 4.6,
           painted: {
             deep: LEAF_DEEP,
@@ -305,7 +305,7 @@ export const dandelord: FoeGlass = {
         {
           points: ellipse(1, 3, 29, 28, 18),
           colors: ["#b4ec4e"],
-          light: 1.9,
+          light: 1.2,
           outer: 5,
           painted: {
             deep: "#3aa04e",

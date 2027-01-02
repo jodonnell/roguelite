@@ -104,19 +104,22 @@ export const isInWall = (body: Body, grid: Grid) => {
   }
 }
 
-/** The first number anywhere in a value that isn't one. */
-const findBadNumber = (value: unknown, path = ""): string | null => {
-  if (typeof value === "number") {
-    // Some things never go out by themselves.
-    const isForGood =
-      (value === Infinity && path.endsWith(".lasts")) ||
-      path.endsWith(".flung.highest")
-    return Number.isFinite(value) || isForGood ? null : path
-  }
-  if (typeof value !== "object" || value === null) return null
-  for (const [key, inner] of Object.entries(value)) {
-    const found = findBadNumber(inner, `${path}.${key}`)
-    if (found) return found
+/** Some things never go out by themselves. */
+const isForGood = (value: number, key: string, of: string) =>
+  (value === Infinity && key === "lasts") ||
+  (key === "highest" && of === "flung")
+
+/** The way to the first number anywhere in a value that isn't one. */
+const findBadNumber = (value: object, of = ""): string | null => {
+  for (const key in value) {
+    const inner = value[key as keyof typeof value] as unknown
+    if (typeof inner === "number") {
+      if (Number.isFinite(inner) || isForGood(inner, key, of)) continue
+      return `.${key}`
+    }
+    if (typeof inner !== "object" || inner === null) continue
+    const found = findBadNumber(inner, key)
+    if (found) return `.${key}${found}`
   }
   return null
 }
@@ -456,7 +459,9 @@ export const watch = (run: Run) => {
     }
     for (const shot of shots) {
       // A chick waits on the floor for as long as its racket is out of sight.
-      const isWaiting = shot.look === "chick" && shot.isDown
+      // The Butlerfly's china is cleared away some time after it was laid.
+      const isWaiting =
+        (shot.look === "chick" || shot.look === "plate") && shot.isDown
       // Some wait for as long as somebody has silenced them.
       // China that is laid on a table says itself how long it lies there.
       const longest = Math.max(LONGEST_SHOT, shot.lasts ?? 0)

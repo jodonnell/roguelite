@@ -117,6 +117,15 @@ describe("a castle", () => {
     }
   })
 
+  it("has no treasure room twice", () => {
+    for (const [seed, castle] of castles.entries()) {
+      const treasures = castle.rooms
+        .map(({ template }) => template)
+        .filter((name) => rooms[name].kind === "treasure")
+      expect(new Set(treasures).size, `seed ${seed}`).toBe(treasures.length)
+    }
+  })
+
   it("has the boss of its part of the castle", () => {
     const all = Object.entries(rooms).filter(([, { kind }]) => kind === "boss")
     expect(parts.flatMap((_, part) => lordsOf(part)).sort()).toEqual(
@@ -131,7 +140,11 @@ describe("a castle", () => {
   it("has a trap room or two, each another", () => {
     const counts = new Set<number>()
     const seen = new Map<string, number>()
-    for (const castle of castles) {
+    // In fewer, a room that is rather seldom there is rare by chance.
+    const more = Array.from({ length: 400 }, (_, i) =>
+      castleOf(castles.length + i, i % parts.length),
+    )
+    for (const castle of [...castles, ...more]) {
       const traps = castle.rooms.flatMap(({ template }) =>
         rooms[template].kind === "trap" ? [template] : [],
       )

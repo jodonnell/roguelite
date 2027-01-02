@@ -1,9 +1,10 @@
 import { Container } from "pixi.js"
 import { JELLY_HEIGHT, JELLY_WIDTH } from "@/src/sim/furniture/jelly"
 import { mix } from "../between"
-import { shards } from "../glass/cuts"
+import { strips } from "../glass/cuts"
 import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
+import { limb } from "../glass/shapes"
 import { oval } from "../things/shapes"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
@@ -11,81 +12,124 @@ import { lip } from "./lip"
 const W = JELLY_WIDTH / 2
 const H = JELLY_HEIGHT
 
-/** Three rounds of it, each paler than the one below, with fruit inside. */
+const LOBES = 7
+const LOBE = (W * 2) / LOBES
+
+/** One of the round lobes at its foot, with its middle here. */
+const lobe = (x: number): number[] => {
+  const half = LOBE / 2
+  const top = -H * 0.44
+  return [
+    x - half * 0.94,
+    -8,
+    x - half * 1.06,
+    -H * 0.16,
+    x - half * 0.94,
+    top,
+    x - half * 0.56,
+    top - 17,
+    x,
+    top - 24,
+    x + half * 0.56,
+    top - 17,
+    x + half * 0.94,
+    top,
+    x + half * 1.06,
+    -H * 0.16,
+    x + half * 0.94,
+    -8,
+  ]
+}
+
+/** It came out of a mold: a body that is twisted, and a foot of lobes, with fruit inside. */
 const glass: Glass = [
   {
     points: [
-      -W - 6,
+      -W - 22,
+      -17,
+      W + 22,
+      -17,
+      W + 12,
+      -5,
+      W * 0.7,
       0,
-      -W,
-      -H * 0.3,
-      -W * 0.93,
-      -H * 0.36,
-      W * 0.93,
-      -H * 0.36,
-      W,
-      -H * 0.3,
-      W + 6,
+      -W * 0.7,
       0,
+      -W - 12,
+      -5,
     ],
-    colors: ["#3fa86a", "#4ab878", "#359a62"],
-    isSharp: true,
-    light: 0.68,
-    outer: 6,
-    cut: shards(84, 4),
+    colors: ["#a8c4f4", "#bcd4fc"],
+    light: 0.8,
+    outer: 5,
+    cut: strips(0, 74),
   },
   {
     points: [
-      -W * 0.96,
-      -H * 0.34,
+      -W * 0.9,
+      -H * 0.3,
       -W * 0.94,
-      -H * 0.62,
-      -W * 0.88,
-      -H * 0.68,
-      W * 0.88,
-      -H * 0.68,
-      W * 0.94,
-      -H * 0.62,
+      -H * 0.5,
+      -W * 0.96,
+      -H * 0.66,
+      -W * 0.96,
+      -H * 0.8,
+      -W * 0.945,
+      -H + 16,
+      -W * 0.91,
+      -H + 10,
+      -W * 0.84,
+      -H + 9,
+      0,
+      -H + 9,
+      W * 0.84,
+      -H + 9,
+      W * 0.91,
+      -H + 10,
+      W * 0.945,
+      -H + 16,
       W * 0.96,
-      -H * 0.34,
-    ],
-    colors: ["#5ac890", "#66d49c", "#4fbc84"],
-    isSharp: true,
-    light: 0.72,
-    outer: 6,
-    cut: shards(78, 9),
-  },
-  {
-    points: [
-      -W * 0.92,
+      -H * 0.8,
+      W * 0.96,
       -H * 0.66,
-      -W * 0.92,
-      -H + 12,
-      W * 0.92,
-      -H + 12,
-      W * 0.92,
-      -H * 0.66,
+      W * 0.94,
+      -H * 0.5,
+      W * 0.9,
+      -H * 0.3,
     ],
-    colors: ["#8ae0b0", "#98e8bc", "#7cd6a6"],
-    isSharp: true,
-    light: 0.76,
+    colors: ["#4cdc98", "#6cf0b0", "#38c884"],
+    light: 0.74,
     outer: 6,
-    cut: shards(72, 2),
+    cut: strips(0.42, 50),
   },
   ...[
-    [-128, -40, 22],
-    [-30, -76, 18],
-    [92, -46, 25],
-    [140, -104, 15],
-    [-92, -118, 16],
-    [34, -126, 20],
-  ].map(([x, y, size]) => ({
-    points: oval(x, y, size),
-    colors: ["#d8a0e0", "#f0c070"],
-    light: 0.86,
+    [-118, -112, 17, "#ff9ad8"],
+    [-34, -132, 15, "#ffc860"],
+    [44, -110, 19, "#ff9ad8"],
+    [134, -128, 16, "#ffc860"],
+  ].map(([x, y, size, color]) => ({
+    points: oval(Number(x), Number(y), Number(size)),
+    colors: [String(color)],
+    light: 0.9,
     outer: 4,
-    cut: (px: number) => (px < x ? 0 : 1),
+    cut: (px: number) => (px < Number(x) ? 0 : 1),
   })),
+  // From both sides to the middle, so that the nearest lobe is whole.
+  ...[0, 6, 1, 5, 2, 4, 3].map((i) => ({
+    points: lobe(-W + LOBE * (i + 0.5)),
+    colors: i % 2 ? ["#28b070", "#34bc7c"] : ["#3cc888", "#48d494"],
+    light: 0.72,
+    outer: 5,
+  })),
+  // Light that is caught on its shoulder
+  {
+    points: limb(
+      [-W * 0.88, -H * 0.62, -W * 0.89, -H * 0.76, -W * 0.8, -H * 0.86],
+      [3, 6, 3],
+    ),
+    colors: ["#ecfff4"],
+    light: 1,
+    outer: 1.5,
+  },
   { ...lip(-W * 0.96, W * 0.96, -H + 1) },
 ]
 

@@ -163,13 +163,11 @@ const ANTICS: Sounds = {
   inks(synth) {
     tone(synth, { from: 620, to: 190, length: 0.16, loud: 0.3 })
   },
-  /** He rocks: stone knocks on stone, slower and slower. */
+  /** He goes over: stone grinds, and holds its breath on the edge. */
   caught(synth) {
-    bar(synth, { pitch: 165, length: 0.5, loud: 0.44 })
-    for (const [i, after] of [0.22, 0.45, 0.72].entries()) {
-      const knock = { after, length: 0.09, loud: 0.34 - i * 0.07 }
-      tone(synth, { from: 150, to: 90, ...knock })
-    }
+    noise(synth, { from: 420, to: 150, attack: 0.1, length: 0.4, loud: 0.42 })
+    tone(synth, { from: 165, to: 82, length: 0.5, loud: 0.46 })
+    bar(synth, { pitch: 330, after: 0.1, length: 0.6, loud: 0.34 })
   },
   "mid word"(synth) {
     bar(synth, { pitch: 247, length: 0.6, loud: 0.44 })
@@ -202,12 +200,20 @@ const ANTICS: Sounds = {
   },
 }
 
+/** He takes his time: his warnings last so much longer than they say, but for two. */
+const SLOW = 1.35
+const IDEAS = ["stop", "stays"]
+
 /** The boss: a gravestone. Whatever he says sounds of stone, paper or a small bell. */
 export const stenotaph: Partial<FoeVoice> = {
   idle(synth, { beat }) {
     if (beat % 3 === 0) scratch(synth, 0, 1900, 0.12)
   },
-  windup: (synth, attack) => (WINDUPS[attack] ?? WINDUPS.stamp)(synth),
+  windup(synth, attack) {
+    const pace = IDEAS.includes(attack) ? 1 : SLOW
+    const slow = { ...synth, pace: pace * (synth.pace ?? 1) }
+    ;(WINDUPS[attack] ?? WINDUPS.stamp)(slow)
+  },
   strike: (synth, attack) => (STRIKES[attack] ?? STRIKES.stamp)(synth),
   antics: ANTICS,
   hit(synth) {

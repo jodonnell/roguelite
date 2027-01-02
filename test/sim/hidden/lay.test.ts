@@ -126,13 +126,19 @@ describe("hidden rooms", () => {
     }
   })
 
-  it("are there about as often as each other, in every part of the castle", () => {
-    const further = [1, 2, 3, 4].flatMap((part) =>
-      SEEDS.slice(0, 40).map((seed) =>
-        newRun({ seed, part, gone: 12, known: {}, lore: createLore() }),
-      ),
+  const all = [...castles]
+  // Part by part, as it takes long to draw so many castles.
+  it.each([1, 2, 3, 4])("are at most two in part %i as well", (part) => {
+    const further = SEEDS.slice(0, 40).map((seed) =>
+      newRun({ seed, part, gone: 12, known: {}, lore: createLore() }),
     )
-    const all = [...castles, ...further]
+    for (const { hidden } of further) {
+      expect(ownWays(hidden).length).toBeLessThanOrEqual(2)
+    }
+    all.push(...further)
+  })
+
+  it("are there about as often as each other, in every part of the castle", () => {
     const kinds = all.flatMap(({ hidden }) =>
       ownWays(hidden).map(({ kind }) => kind),
     )

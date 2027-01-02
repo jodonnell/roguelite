@@ -65,10 +65,11 @@ export const pause: Plate = {
         on(`${name} ${level}`)(
           box(at.x, at.y - at.height, at.width, at.height),
           {
-            colors: row === 0 ? ["#ffc84a", "#ffd564"] : ["#4ec8c0", "#62d6c8"],
+            colors: row === 0 ? ["#ffbe4a", "#ffb644"] : ["#4ec8c0", "#62d6c8"],
             light: 0.95,
-            unlit: 0.26,
+            unlit: 0.2,
             cut: whole,
+            even: 0.75,
             lead: 6,
           },
         )

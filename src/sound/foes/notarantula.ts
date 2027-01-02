@@ -201,14 +201,15 @@ const ANTICS: Sounds = {
     }
     mumble(later(synth, 0.2), { pitch: 494, syllables: 3, loud: 0.26 })
   },
-  "can't hear"(synth) {
-    mumble(synth, { pitch: 523, syllables: 4, loud: 0.24 })
-  },
 }
+
+/** She reads slowly: all that she reads out lasts so much longer than it says. */
+const SLOW = 1.12
 
 /** The boss: the notary of the family, who has read out everybody's last will. */
 export const notarantula: Partial<FoeVoice> = {
-  windup: (synth, attack) => WINDUPS[attack]?.(synth),
+  windup: (synth, attack) =>
+    WINDUPS[attack]?.({ ...synth, pace: SLOW * (synth.pace ?? 1) }),
   strike: (synth, attack) => STRIKES[attack]?.(synth),
   antics: ANTICS,
   /** Wax, and a pen in it. */

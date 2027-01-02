@@ -2,7 +2,7 @@ import { bricks, fan, strips } from "../cuts"
 import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, glow, range, slab, upright } from "./tools"
+import { at, beam, cells, glow, range, slab, upright } from "./tools"
 
 const FRAME = ["#8a7048", "#967a50", "#7c6440"]
 const ROD = ["#a08c5c"]
@@ -10,6 +10,15 @@ const BEADS = [
   ["#3f8f86", "#4a9c92"],
   ["#c89a3e", "#d4a84c"],
   ["#5a7cb8", "#6688c4"],
+]
+/** Where the sum hangs that won't come out. */
+const OVER = { x: 30.9, y: 6, r: 3.9 }
+const TENTHS = [
+  ["#ffc45a", "#ffd278"],
+  ["#4cc4b4", "#68d4c0"],
+  ["#f09a6a", "#f6ae80"],
+  ["#7a9cf0", "#92b0f6"],
+  ["#c48ae0", "#d2a0ea"],
 ]
 /** Both frames, from post to post. Whoever built the second one didn't trust the first. */
 const FRAMES = [
@@ -25,12 +34,12 @@ const oldRow = (
   seed: number,
 ) => {
   beam(cut, [from, y, to, y], 4, { colors: ROD, light: 0.42, lead: 3 })
-  const left = 3 + ((seed * 5) % 6)
-  for (const i of range(0, 11)) {
-    const x = i < left ? from + 1.1 + i * 0.86 : to - 1.1 - (11 - i) * 0.86
-    cut(ellipse(at(x), at(y), 23, 31, 14), {
-      colors: BEADS[(seed + Math.floor(i / 4)) % 3],
-      light: 0.54,
+  const left = 2 + ((seed * 5) % 5)
+  for (const i of range(0, 7)) {
+    const x = i < left ? from + 1.3 + i * 1.24 : to - 1.3 - (7 - i) * 1.24
+    cut(ellipse(at(x), at(y), 33, 44, 18), {
+      colors: BEADS[seed % 3],
+      light: 0.5,
       cut: fan(at(x), at(y), 5),
       lead: 4,
     })
@@ -54,7 +63,7 @@ export const countingRoom: Character = {
   stone: ["#3c4632", "#444e38", "#343e2c", "#4c5640"],
   window: null,
   windowsAt: [{ x: 31, y: 12.7 }],
-  shine: { x: at(31), y: at(7) },
+  shine: { x: at(OVER.x), y: at(OVER.y) },
   hasNave: false,
   hasSlabs: false,
   hasRoses: false,
@@ -68,7 +77,7 @@ export const countingRoom: Character = {
       inner: 2.4,
     })
     for (const [f, [from, to]] of FRAMES.entries()) {
-      for (const [i, y] of [2.2, 3.6, 5, 6.4, 12.2, 13.8].entries())
+      for (const [i, y] of [2.7, 5.2, 12.9].entries())
         oldRow(cut, [from, to], y, i * 2 + f)
       for (const x of [from - 0.5, to + 0.5]) {
         slab(cut, [x - 0.45, 0.6, x + 0.45, 16], {
@@ -89,13 +98,6 @@ export const countingRoom: Character = {
       })
     }
     for (const [x, y] of [
-      [27, 3],
-      [29, 3],
-      [31, 3],
-      [33, 3],
-      [27, 5],
-      [29, 5],
-      [31, 5],
       [59.6, 9.6],
       [61.2, 9.6],
       [59.6, 11.4],
@@ -103,12 +105,40 @@ export const countingRoom: Character = {
       [1.6, 7],
     ])
       strokes(cut, x, y)
-    // And the one that was left over, on a nail of its own
-    beam(cut, [33.2, 5, 33.2, 5.6], 2, { colors: ROD, lead: 2 })
-    cut(ellipse(at(33.2), at(6), 25, 25, 16), {
-      colors: ["#e0b450"],
-      light: 0.6,
-      cut: fan(at(33.2), at(6), 6),
+    // And the one that was left over, every time. By now it is rather large.
+    const [x, y] = [at(OVER.x), at(OVER.y)]
+    beam(cut, [OVER.x, 0.8, OVER.x, OVER.y - OVER.r], 6, { colors: ROD })
+    cut(ellipse(x, y, at(OVER.r + 0.5), at(OVER.r + 0.5), 48), {
+      colors: FRAME,
+      light: 0.54,
+      cut: fan(x, y, 30),
+      lead: 6,
+    })
+    // Ten tenths, and no two next to each other alike
+    for (const i of range(0, 9)) {
+      const turns = range(0, 4).map((n) => ((i + n / 4) / 10) * Math.PI * 2)
+      const edge = (far: number, all: readonly number[]) =>
+        all.flatMap((way) => [
+          OVER.x + Math.sin(way) * far,
+          OVER.y - Math.cos(way) * far,
+        ])
+      cut(cells(...edge(OVER.r, turns), ...edge(1.3, turns.toReversed())), {
+        colors: TENTHS[i % TENTHS.length],
+        light: 0.76,
+        unlit: 0.38,
+        shines: true,
+        cut: fan(x, y, 20, [at(2.6)]),
+        lead: 5,
+        inner: 2.8,
+      })
+    }
+    cut(ellipse(x, y, at(1.3), at(1.3), 28), {
+      colors: ["#ffdc8c", "#ffe8b0"],
+      light: 0.96,
+      unlit: 0.4,
+      shines: true,
+      cut: fan(x, y, 8),
+      lead: 5,
     })
   },
 }
