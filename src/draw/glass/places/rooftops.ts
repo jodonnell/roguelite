@@ -33,12 +33,12 @@ const MOST_BANK = 5
 /** Asks something of a cell. */
 type Ask = (column: number, row: number) => boolean
 
-const FRONT = ["#172a48", "#1a304f", "#142440"]
-const TILES = ["#285276", "#2f5c82", "#234a6c", "#35668c"]
-const EDGE = ["#7f90d0", "#8b9cd8"]
-const CLOUD = ["#6b6fb8", "#7378c0", "#656ab0"]
-const LINING = ["#c0c8f4", "#ccd4f8"]
-const IRON = ["#27305f", "#2e386c"]
+const FRONT = ["#123228", "#15382d", "#0f2b23"]
+const TILES = ["#1f6149", "#256b51", "#1a5741", "#2d7659"]
+const EDGE = ["#9cc98f", "#aad59b"]
+const CLOUD = ["#3f7d5c", "#468663", "#397455"]
+const LINING = ["#c4e4a8", "#d0ecb4"]
+const IRON = ["#1c3d34", "#22463b"]
 const WARM = ["#ffc45e", "#ffd488", "#ffb04a"]
 
 /** How far down from its upper edge a roof goes, until the front of the house begins. */
@@ -235,7 +235,7 @@ const cutLights = ({ sheet, cells, seed }: Options, isCloud: Ask) => {
       const isLit = scatter(column * 5 + row, seed) < 0.45
       cut(arch(x, y + 7, 62, 100), { colors: IRON, light: 0.5, lead: 5 })
       cut(arch(x, y, 44, 84), {
-        colors: isLit ? WARM : ["#39478a"],
+        colors: isLit ? WARM : ["#2a5a48"],
         light: isLit ? 0.92 : 0.4,
         unlit: isLit ? 0.5 : 0.7,
         shines: isLit,
@@ -323,6 +323,26 @@ const cutRooftops = (options: Options) => {
   cutClouds(options, isCloud)
 }
 
+/** So light at most is what was blue as slate, and not as a flower. */
+const SLATE = 150
+/** How much of each is in the copper of old roofs. */
+const COPPER = [0.5, 1.22, 0.84]
+
+/** Blue roofs, bricks and glass turn to copper that has been rained on, as light as before. */
+const coppered = (color: string) => {
+  const [red, green, blue] = [1, 3, 5].map((from) =>
+    parseInt(color.slice(from, from + 2), 16),
+  )
+  const gray = red * 0.3 + green * 0.55 + blue * 0.15
+  const isBlue = blue > green * 1.04 && green >= red * 0.94
+  if (!isBlue || gray > SLATE) return color
+  return `#${COPPER.map((part) =>
+    Math.round(gray * part)
+      .toString(16)
+      .padStart(2, "0"),
+  ).join("")}`
+}
+
 /** Higher than this, in cells, a mast would be in the way. */
 const MOST_MAST = 7
 const FINIAL = CELL * 2.6
@@ -396,5 +416,8 @@ export const rooftops: Place = {
     !shines && shareOf(points, cells) >= WALL_PART,
   whereNone: "nothing",
   cutProps: (cut, cells, footings) => cutMasts(receding(cut), cells, footings),
+  // Blue belongs to the library.
+  glaze: (cut) => (points, glass) =>
+    cut(points, { ...glass, colors: glass.colors.map(coppered) }),
   stone: { build: cutRooftops, hasCeilings: false },
 }

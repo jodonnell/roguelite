@@ -22,7 +22,7 @@ export const HELD = {
 /** How light the haze is: a little lighter in a room that is light itself. */
 const HAZE = { light: 0.16, more: 0.1 }
 /** Walls out of doors are dark before the sky, also once the room is won. */
-const OUTSIDE = 0.15
+const OUTSIDE = 0.18
 /** How light the dark is behind whoever fights. */
 const DARK = 0.04
 /** How much more color both have than the room. */
