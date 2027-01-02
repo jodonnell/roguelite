@@ -1,7 +1,6 @@
 import type { ShotLook } from "@/src/sim/shots"
 import { tinkle } from "./glass"
 import { letterLands, pennyLands, skittleLands } from "./gear"
-import { tomeLands } from "./foes/hushpuppet"
 import { lordShotSounds } from "./lords"
 import {
   breath,
@@ -52,7 +51,6 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     bar(synth, { pitch: 260, length: 0.12, loud: 0.3 })
     knock(synth, { pitch: 340, after: 0.06, loud: 0.2 })
   },
-  tome: tomeLands,
   /** A coin as large as a plate falls over. */
   crown(synth) {
     bell(synth, { pitch: vary(392, 0.04), length: 0.4, loud: 0.24, bent: 0.04 })
