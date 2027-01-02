@@ -1,6 +1,7 @@
 import { CELL, ceilingAbove } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { hasClearWay } from "./clearWay"
 import {
   type Foe,
   type FoeKind,
@@ -24,6 +25,9 @@ const ASIDE = 4.5 * CELL
 const APART = 3.5 * CELL
 /** Its bottom is so high over the hero's feet. */
 const HIGH = 3.4 * CELL
+/** This far over its place, or aside of the hero, its ball would be out of the picture. */
+const TOO_HIGH = 1.2 * CELL
+const FARTHEST = 8.5 * CELL
 /** Empty, it sinks until it is as high as this. */
 const LOW = 0.5 * CELL
 const TOP_SPEED = 3.6
@@ -89,10 +93,16 @@ const flapTo = (foe: Foe, run: Run, high: number, acceleration: number) => {
   flyBy(foe, x - foe.x, y - foe.y, TOP_SPEED, acceleration)
 }
 
-/** It only flings from up there, unless something has kept it down for long. */
-const isUp = (foe: Foe, run: Run) =>
-  foe.y < heightFor(foe, run, HIGH) + HIGH * 0.25 ||
-  foe.moodSteps > 3 * IDLE_STEPS
+/**
+ * It only flings from up there, unless something has kept it down for long. All of it has
+ * to be in the picture, with the ball that it holds up.
+ */
+const isInPlace = (foe: Foe, run: Run) => {
+  if (Math.abs(foe.x - run.hero.x) > FARTHEST) return false
+  const over = heightFor(foe, run, HIGH) - foe.y
+  const isLow = over < -HIGH * 0.25 && foe.moodSteps <= 3 * IDLE_STEPS
+  return over < TOO_HIGH && !isLow && hasClearWay(foe, run)
+}
 
 const fling = (foe: Foe, run: Run) => {
   const { hero } = run
@@ -149,7 +159,8 @@ export const sloshpot: FoeKind = {
         }
         turnToHero(foe, run)
         flapTo(foe, run, HIGH, ACCELERATION)
-        if (foe.moodSteps > IDLE_STEPS && isUp(foe, run)) setMood(foe, "windup")
+        if (foe.moodSteps > IDLE_STEPS && isInPlace(foe, run))
+          setMood(foe, "windup")
         break
       }
       case "windup":
