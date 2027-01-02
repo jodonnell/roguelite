@@ -237,8 +237,8 @@ const moves: Partial<Moves> = {
   // As over a fence: forelegs tucked in, and the lance along its back.
   rising: {
     lean: -0.16,
-    helmTurn: 0.1,
-    ...hold(52, -92, -0.75),
+    helmTurn: 0.04,
+    ...hold(70, -66, -0.75),
     farHandX: 40,
     farHandY: -96,
     nearLegX: 12,
@@ -250,7 +250,7 @@ const moves: Partial<Moves> = {
   falling: (time) => ({
     lean: 0.1,
     helmTurn: -0.14,
-    ...hold(60, -98, -1.05),
+    ...hold(72, -66, -1.05),
     farHandX: -62,
     farHandY: -110 + Math.sin(time * 0.5) * 8,
     nearLegX: 30,
@@ -402,12 +402,50 @@ const moves: Partial<Moves> = {
       lean: -0.24 * once((time + 14) / 100),
       tall: 1.05,
       helmTurn: -0.28,
-      ...hold(50 + paw * 6, -120 - paw * 8, -1.2 + paw * 0.1),
-      farHandX: 50 - paw * 6,
-      farHandY: -116 + paw * 8,
+      // Low enough to leave its face free.
+      ...hold(74 + paw * 7, -66 - paw * 9, -1.2 + paw * 0.1),
+      farHandX: 76 - paw * 7,
+      farHandY: -62 + paw * 9,
       nearLegX: 26,
       farLegX: -20,
     }
+  },
+  // It prances from one leg to the other, and throws its head about.
+  cheering: (time) => {
+    const prance = Math.sin(time * 0.15)
+    const hop = Math.abs(prance)
+    return {
+      y: -hop * 20,
+      lean: -0.14,
+      tall: 0.97 + hop * 0.08,
+      helmTurn: -0.16 + Math.sin(time * 0.3 - 0.6) * 0.12,
+      ...hold(74, -66 - prance * 8, -1.25),
+      farHandX: 74,
+      farHandY: -62 + prance * 8,
+      nearLegX: 24,
+      nearLegY: -Math.max(0, prance) * 16,
+      nearLegTurn: -Math.max(0, prance) * 0.6,
+      farLegX: -22,
+      farLegY: -Math.max(0, -prance) * 16,
+      farLegTurn: -Math.max(0, -prance) * 0.6,
+    }
+  },
+  // It shies: its head goes up and away from it, and all hooves are against it.
+  hurt: {
+    lean: -0.36,
+    tall: 1.05,
+    bodyX: -8,
+    helmX: -12,
+    helmY: -4,
+    helmTurn: -0.42,
+    ...hold(70, -64, -0.95),
+    farHandX: 62,
+    farHandY: -52,
+    nearLegX: 36,
+    nearLegY: -8,
+    nearLegTurn: -0.8,
+    farLegX: -2,
+    farLegTurn: -0.3,
   },
   // It scrapes the floor with a hoof, looks round for its rider, and kneels, so that he
   // can get on. Nobody does.

@@ -2,6 +2,7 @@ import { bricks, fan, shards } from "../cuts"
 import { arch, ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
+import { mouse } from "./smallLife"
 import {
   at,
   beam,
@@ -14,17 +15,17 @@ import {
   upright,
 } from "./tools"
 
-const ASH = ["#6e6648", "#787050", "#645c42", "#827a58"]
+const ASH = ["#8c5088", "#985a94", "#7e467a", "#a464a0"]
 const RINDS = [
-  ["#3f7a62", "#48846a"],
-  ["#8a6a94", "#94749c"],
-  ["#a8843e", "#b28e48"],
-  ["#5a7a9a", "#6484a2"],
+  ["#1ca878", "#28b484"],
+  ["#b04cd0", "#bc5adc"],
+  ["#e85c8c", "#f46c9a"],
+  ["#3480e8", "#448ef4"],
 ]
-const CURD = ["#c8b478", "#d2be84", "#beaa6e"]
-/** A round window of milk glass, over the middle of the slope. */
+const CURD = ["#ffd878", "#ffe28c", "#f8cc68"]
+/** A round window like a whole cheese, over the middle of the slope. */
 const MILK = { x: 23.4, y: 15.6 }
-const byMilk = glow(MILK.x, MILK.y, 17, 0.28, 0.54)
+const byMilk = glow(MILK.x, MILK.y, 17, 0.32, 0.6)
 
 const window = (cut: Cutter) => {
   const { x, y } = MILK
@@ -35,7 +36,7 @@ const window = (cut: Cutter) => {
     lead: 7,
   })
   cut(ellipse(at(x), at(y), at(4.2)), {
-    colors: ["#b8c4b0", "#c4d0ba", "#acb8a8", "#d0d8c2"],
+    colors: ["#ffe094", "#ffeaac", "#fcd480", "#fff2c4"],
     light: 0.6,
     unlit: 0.55,
     shines: true,
@@ -51,7 +52,7 @@ const window = (cut: Cutter) => {
     [-0.9, 2.2, 0.42],
   ]) {
     cut(ellipse(at(x + u), at(y + v), at(r)), {
-      colors: ["#8a9a84"],
+      colors: ["#d88c3c"],
       light: 0.56,
       unlit: 0.6,
       lead: 5,
@@ -114,7 +115,7 @@ const churn = (cut: Cutter, x: number, foot: number, big: number) => {
       foot,
     ),
     {
-      colors: ["#7c94a0", "#88a0aa", "#70889a"],
+      colors: ["#78b4f0", "#8cc4fc", "#68a4e0"],
       light: 0.46,
       unlit: 0.64,
       cut: level(40),
@@ -152,14 +153,14 @@ const apron = (cut: Cutter, x: number, colors: readonly string[]) => {
 const cask = (cut: Cutter, x: number) => {
   const y = 32.1
   cut(ellipse(at(x), at(y), at(1.75)), {
-    colors: ["#7a5638", "#845e3e", "#6e4e34"],
+    colors: ["#a85c34", "#b4683c", "#9a502c"],
     light: 0.42,
     unlit: 0.64,
     cut: upright(36),
     lead: 6,
   })
   cut(ellipse(at(x), at(y), at(1.35)), {
-    colors: ["#94683f", "#8a6040", "#9e7248"],
+    colors: ["#d87c3c", "#cc7034", "#e48a48"],
     light: 0.42,
     unlit: 0.64,
     cut: upright(44),
@@ -173,12 +174,12 @@ const cask = (cut: Cutter, x: number) => {
 
 export const crookedClimb: Character = {
   hues: {
-    wall: ["#34483a", "#3c5040", "#2e4236", "#465844"],
-    column: ["#5e7458", "#687e60"],
-    niche: ["#465e4a", "#506852"],
-    deep: ["#22342c", "#283a30"],
+    wall: ["#4c8c2c", "#569830", "#427e2a", "#64a438"],
+    column: ["#7cb04c", "#88bc58"],
+    niche: ["#3c7830", "#468434"],
+    deep: ["#1c4c24", "#22562a"],
   },
-  stone: ["#3e3a34", "#48423a", "#363430", "#524a3c"],
+  stone: ["#4c3470", "#563c7c", "#422c64", "#62488a"],
   window: null,
   shine: { x: at(MILK.x), y: at(MILK.y) },
   sun: { x: at(14), y: -480 },
@@ -188,7 +189,7 @@ export const crookedClimb: Character = {
   hasRoses: false,
   back(cut) {
     slab(cut, [1, 0, 63, 30], {
-      colors: ["#3e5644", "#465e4a", "#364e40", "#52684e"],
+      colors: ["#4c9430", "#58a034", "#42862c", "#6cb03c"],
       light: byMilk,
       unlit: 0.62,
       cut: shards(128, 6),
@@ -236,19 +237,19 @@ export const crookedClimb: Character = {
     // The dairy: churns by the door, and the brothers' aprons
     churn(cut, 60, 14, 0.9)
     churn(cut, 61.6, 14, 0.7)
-    apron(cut, 48.4, ["#9aa8b4", "#a6b4be"])
-    apron(cut, 58.4, ["#8aa08a", "#96ac94"])
+    apron(cut, 48.4, ["#ff8cb4", "#ff9cc0"])
+    apron(cut, 58.4, ["#5cc8f4", "#70d4fc"])
     churn(cut, 13.6, 29, 0.8)
     // The cellar is brown and cool, with one row of casks
     slab(cut, [3, 29.8, 63, 34], {
-      colors: ["#4a3a34", "#54423a", "#40342f", "#5c4a3c"],
+      colors: ["#6c3470", "#783c7c", "#602c64", "#84488a"],
       light: glow(35, 28, 14, 0.3, 0.48),
       unlit: 0.62,
       cut: bricks(110, 56, 4),
       inner: 2.4,
     })
     slab(cut, [32, 21.6, 38, 30], {
-      colors: ["#4a4436", "#544c3c"],
+      colors: ["#6c3470", "#783c7c"],
       light: glow(35, 21, 7, 0.32, 0.5),
       unlit: 0.62,
       cut: bricks(96, 50, 7),
@@ -257,7 +258,7 @@ export const crookedClimb: Character = {
       if (x < 30 || x > 40) cask(cut, x)
     })
     cut(arch(at(35.4), at(34), at(4.4), at(3.1)), {
-      colors: ["#5e4c3e", "#685444"],
+      colors: ["#a05a34", "#ac643c"],
       light: 0.44,
       cut: fan(at(35.4), at(34), 12, [at(1.6)]),
     })
@@ -281,6 +282,10 @@ export const crookedClimb: Character = {
         cut: upright(75),
       })
     beam(cut, [38.7, 31.3, 38.7, 34], 8, { colors: ASH, light: 0.44 })
+    // Nobody makes so much cheese without them.
+    mouse(cut, at(30.4), at(34))
+    mouse(cut, at(41), at(34), -1)
+    mouse(cut, at(6.6), at(26), -1)
   },
   front(cut) {
     // The cupboard for the cheeses that are not to be touched
@@ -292,7 +297,7 @@ export const crookedClimb: Character = {
     })
     for (const y of [14.75, 17.4]) {
       slab(cut, [7.3, y, 8.7, y + 2.2], {
-        colors: ["#4e6a58", "#587462", "#46604e"],
+        colors: ["#2c9c8c", "#38a898", "#248e80"],
         light: 0.44,
         cut: fan(at(8), at(y + 1.1), 8),
         lead: 5,

@@ -51,9 +51,6 @@ const CAP_DEEP = "#1c4a48"
 const CAP_HIGH = "#d0e878"
 const WHEAT = "#ffc83e"
 const WHEAT_DEEP = "#b0602a"
-/** As the flowers that stand in the wheat. */
-const CORNFLOWER = "#3f7be8"
-const CORNFLOWER_DEEP = "#2a2f8e"
 const STONE = "#b4b6c6"
 const STONE_DEEP = "#4c4878"
 const MOUSE = "#c4bcd4"
@@ -83,19 +80,19 @@ const running = (stride: number): Change => {
   const late = 1 - Math.abs(Math.cos(stride - 0.7))
   return {
     lean: 0.12 + lift * 0.09,
-    tall: 1.03 - drop * 0.07,
-    bodyY: drop * 13,
+    tall: 1.04 - drop * 0.1,
+    bodyY: drop * 12,
     bodyTurn: swing * 0.12,
     helmTurn: -swing * 0.1,
     ...hold(58, -86 + late * 9, -2.52 - late * 0.13),
     farHandX: -58 + swing * 20,
     farHandY: -56 - Math.abs(swing) * 8,
-    nearLegX: 16 + swing * 18,
-    nearLegY: -Math.max(0, lift) * 17,
-    nearLegTurn: -swing * 0.75,
-    farLegX: -16 - swing * 18,
-    farLegY: -Math.max(0, -lift) * 17,
-    farLegTurn: swing * 0.75,
+    nearLegX: 16 + swing * 24,
+    nearLegY: -Math.max(0, lift) * 20,
+    nearLegTurn: -swing * 0.85,
+    farLegX: -16 - swing * 24,
+    farLegY: -Math.max(0, -lift) * 20,
+    farLegTurn: swing * 0.85,
   }
 }
 
@@ -501,7 +498,10 @@ const moves: Partial<Moves> = {
   falling: (time) => ({
     lean: 0.06,
     bodyTurn: 0.04,
-    ...holdBoth(28, -128, -1.75),
+    // Beside him, so that one sees what he thinks of it.
+    ...hold(80, -116, -1.62),
+    farHandX: -66,
+    farHandY: -98 + Math.sin(time * 0.5) * 8,
     nearLegX: 30,
     nearLegY: -8,
     nearLegTurn: -0.4 + Math.sin(time * 0.5) * 0.4,
@@ -607,8 +607,44 @@ const moves: Partial<Moves> = {
       tall: 1 + up * 0.05,
       bodyY: 6 - up * 8,
       helmTurn: -0.08,
-      ...holdBoth(38, -120 - up * 14, -1.5),
+      ...hold(82, -110 - up * 16, -1.42),
+      farHandX: -62,
+      farHandY: -112 - up * 12,
     }
+  },
+  // All of him goes up, and comes down, and one feels it.
+  cheering: (time) => {
+    const up = Math.abs(Math.sin(time * 0.1))
+    return {
+      y: -up * 16,
+      tall: 0.9 + up * 0.15,
+      bodyY: 10 - up * 10,
+      helmTurn: -up * 0.1,
+      ...hold(82, -104 - up * 20, -1.42),
+      farHandX: -62,
+      farHandY: -100 - up * 22,
+      nearLegX: 30,
+      nearLegTurn: -up * 0.35,
+      farLegX: -30,
+      farLegTurn: up * 0.35,
+    }
+  },
+  // He is too heavy to be thrown. His belly takes it, and his head comes after.
+  hurt: {
+    lean: -0.17,
+    tall: 0.88,
+    bodyX: -14,
+    bodyY: 8,
+    bodyTurn: 0.14,
+    helmX: 8,
+    helmTurn: 0.24,
+    ...hold(88, -62, -0.9),
+    farHandX: -70,
+    farHandY: -96,
+    nearLegX: 46,
+    nearLegTurn: -0.5,
+    farLegX: -24,
+    farLegTurn: 0.2,
   },
   bored: leaningOn,
   boredSteps: 170,
@@ -686,13 +722,14 @@ const helm: Glass = [
       -36, -64, 4, -72, 42, -66, 49, -42, 44, -14, 6, -6, -34, -12, -42, -38,
     ],
     colors: [SKIN],
+    light: 1.12,
     outer: 5,
     painted: {
       deep: SKIN_DEEP,
       high: "#ffdcae",
       strokes: [
         // The shade under his cap, out of which he looks.
-        wash([-36, -56, 4, -53, 48, -55], 18, 0.5),
+        wash([-36, -58, 4, -55, 48, -57], 13, 0.4),
         spot(round(2, -24, 9, 6), "#ff8a5a", {
           strength: 0.4,
           soft: 7,
@@ -864,8 +901,8 @@ const body: Glass = [
   {
     // He is made like a sack of flour, and wears one.
     points: [
-      -36, -72, 0, -76, 36, -72, 58, -52, 67, -18, 60, 8, 36, 17, 0, 14, -36,
-      17, -60, 8, -67, -18, -58, -52,
+      -36, -72, 0, -76, 36, -72, 58, -52, 67, -22, 60, 0, 36, 8, 0, 5, -36, 8,
+      -60, 0, -67, -22, -58, -52,
     ],
     colors: [LINEN],
     outer: 5.6,
@@ -878,9 +915,8 @@ const body: Glass = [
       depth: 0.6,
       strokes: [
         // It is tight over his belly.
-        line([-62, -20, -48, -12, -36, -14], 2.2, { strength: 0.55 }),
-        line([-58, -2, -46, 2, -34, -2], 2, { strength: 0.5 }),
-        line([64, -22, 52, -13, 40, -15], 2.2, { strength: 0.55 }),
+        line([-62, -28, -48, -20, -36, -22], 2.2, { strength: 0.55 }),
+        line([64, -30, 52, -21, 40, -23], 2.2, { strength: 0.55 }),
         wash([44, -52, 56, -30, 56, -8], 8, 0.36, "light"),
         wash([-30, -60, 4, -44, 44, -60], 18, 0.45),
       ],
@@ -889,15 +925,15 @@ const body: Glass = [
   {
     // A belt of rope.
     points: [
-      -64, -4, -34, 4, 0, 6, 34, 4, 64, -5, 63, 4, 34, 13, 0, 15, -34, 13, -62,
-      5,
+      -65, -13, -34, -5, 0, -3, 34, -5, 65, -14, 64, -5, 34, 4, 0, 6, -34, 4,
+      -63, -4,
     ],
     colors: [CAP],
     outer: 4,
     painted: {
       deep: CAP_DEEP,
       high: CAP_HIGH,
-      strokes: along([-62, 0, -34, 8, 0, 10, 34, 8, 62, 0], 13, (x, y) =>
+      strokes: along([-63, -9, -34, -1, 0, 1, 34, -1, 63, -9], 13, (x, y) =>
         line([x - 3, y + 4, x + 3, y - 4], 1.7, { strength: 0.65 }),
       ),
     },
@@ -911,12 +947,12 @@ const neckerchief: Glass = [
       0, -12, 24, -19, 52, -23, 84, -31, 104, -27, 90, -12, 99, 3, 82, 14, 92,
       30, 58, 23, 26, 17, 0, 12,
     ],
-    colors: [CORNFLOWER, "#5a92f4"],
+    colors: [CAP, "#82c044"],
     isSharp: true,
     cut: (x, y) => Math.floor((x + y * 0.3) / 34),
     painted: {
-      deep: CORNFLOWER_DEEP,
-      high: "#9cc4ff",
+      deep: CAP_DEEP,
+      high: CAP_HIGH,
       round: 11,
       depth: 0.7,
       strokes: [
@@ -1145,5 +1181,5 @@ export const miller: HeroGlass = {
   weaponLength: STONE_AT + STONE_SIZE,
   glow: { color: "#c87a30", floor: "#ffc878" },
   bladeLight: ["#fff0d0", "#ffd9a0", "#f3e4c4"],
-  ownColors: [BEARD, LINEN, CAP, CORNFLOWER],
+  ownColors: [BEARD, LINEN, CAP, WHEAT],
 }

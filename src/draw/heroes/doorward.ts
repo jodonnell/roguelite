@@ -256,6 +256,24 @@ const moves: Partial<Moves> = {
     farLegY: -6,
     farLegTurn: 0.2 + Math.sin(time * 0.42) * 0.45,
   }),
+  // At his back there is always the door. He sits down against it, and his whiskers fly up.
+  hurt: {
+    lean: -0.2,
+    tall: 0.94,
+    bodyX: -8,
+    bodyY: 8,
+    helmTurn: -0.34,
+    ...hold(-34, -66, -1.76),
+    nearHandX: 52,
+    nearHandY: -106,
+    farHandX: -46,
+    farHandY: -74,
+    nearLegX: 34,
+    nearLegY: -8,
+    nearLegTurn: -0.8,
+    farLegX: 0,
+    farLegTurn: -0.3,
+  },
   // Shoulder to it, and through.
   dashing: {
     lean: 0.24,
@@ -524,6 +542,12 @@ const keyMoves = {
     }
   },
   stride: 160,
+  hurt: {
+    ...moves.hurt,
+    ...hold(62, -96, -0.9),
+    farHandX: -56,
+    farHandY: -110,
+  },
   rising: {
     lean: 0.08,
     ...hold(54, -100, -1.9),
@@ -587,15 +611,16 @@ const helm: Glass = [
       -26, -4, -34, -32, -29, -62, -8, -84, 18, -83, 37, -64, 42, -34, 34, -4,
       4, 6,
     ],
-    colors: ["#c87850"],
+    colors: ["#dc8a58"],
+    light: 1.08,
     outer: 5,
     painted: {
-      deep: "#4a1c50",
+      deep: "#6a2a58",
       high: "#ffd0a0",
       round: 26,
       strokes: [
         // Under his brows it is as dark as in a hall.
-        wash([2, -50, 22, -52, 42, -50], 19, 0.8, "#4a1c50"),
+        wash([2, -50, 22, -52, 42, -50], 15, 0.6, "#4a1c50"),
         wash([-30, -68, -10, -80, 16, -80], 10, 0.4),
         line([-22, -56, -18, -48, -21, -40], 1.8, { strength: 0.5 }),
       ],
@@ -604,8 +629,8 @@ const helm: Glass = [
   {
     // His brows throw a shadow as deep as a hall, and he looks out of that.
     points: [
-      0, -46, 3, -57, 14, -61, 28, -61, 41, -57, 45, -47, 43, -37, 30, -33, 12,
-      -33, 2, -37,
+      0, -46, 3, -56, 14, -60, 28, -60, 40, -56, 44, -47, 42, -39, 30, -36, 12,
+      -36, 2, -39,
     ],
     colors: ["#4a1c42"],
     light: 0.62,
@@ -710,11 +735,9 @@ const eyesIn = (look: Look, up: number, frown: number): Glass => [
       {
         x,
         y: 0,
-        size: 7.6,
+        size: 8.4,
         color: "#ffd45a",
         high: "#fffbd8",
-        // Lit from behind like the window of his door, with nobody to be seen in it.
-        pupil: "#fff0a8",
         inward: x < 0 ? 1 : -1,
       },
       look,

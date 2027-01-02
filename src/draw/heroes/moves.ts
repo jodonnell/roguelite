@@ -453,6 +453,8 @@ export type Moves = Readonly<{
   /** It changes with the time, as nobody hangs still in the air. */
   falling: (time: number) => Change
   dashing: Change
+  /** Thrown back by a blow, and also by its last. */
+  hurt: Change
   /** One after the other. */
   swings: readonly Swing[]
   /** Which one it is, for a hero whose blows each do something else. */
@@ -485,6 +487,7 @@ export const MOVES: Moves = {
   rising,
   falling,
   dashing,
+  hurt,
   swings: [downSwing, upSwing],
   highSwing,
   plungeWindup,
@@ -666,7 +669,7 @@ export const aimOf = (
   const { time, stride, sinceSlam, sinceLand, sinceWon, still } = clock
   const { idle, running, rising, falling } = moves
   if (ending === "fallen") {
-    if (endingSteps < FLUNG_STEPS) return aim("flung", 5, overshoot, hurt)
+    if (endingSteps < FLUNG_STEPS) return aim("flung", 5, overshoot, moves.hurt)
     // One that is swept up afterwards goes on glowing, as it is quite well.
     if (endingSteps < LYING_STEPS || run.gone === 0)
       return aim("lying", 24, thump, moves.fallen)
@@ -678,7 +681,7 @@ export const aimOf = (
   if (isGlad && hero.isGrounded && hero.move === "free") {
     return aim("cheering", 10, overshoot, moves.cheering(time))
   }
-  if (hero.move === "hurt") return aim("hurt", 5, overshoot, hurt)
+  if (hero.move === "hurt") return aim("hurt", 5, overshoot, moves.hurt)
   const byKnack = moves.knack(run, clock)
   if (byKnack) return byKnack
   if (hero.move === "dash")

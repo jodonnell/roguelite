@@ -27,38 +27,44 @@ export const soak = (file: number) => {
     (_, i) => i % FILES === file,
   )
   describe.each(Object.keys(MINUTES) as HandsName[])("%s hands", (hands) => {
-    it("find nothing that is wrong", { timeout: 600_000 }, () => {
-      const found = new Map<string, string[]>()
-      const seen = new Set<string>()
-      let ends = 0
-      for (const seed of seeds) {
+    const found = new Map<string, string[]>()
+    const seen = new Set<string>()
+    let ends = 0
+
+    // Each run has its own time, as some take much longer than others.
+    it.each(seeds)(
+      "find nothing that is wrong in run %i",
+      { timeout: 600_000 },
+      (seed) => {
         const trial = { seed, hands, steps: MINUTES[hands] * MINUTE }
         const tried = tryRun(trial)
         const troubles = tried.troubles.map(({ what, step }) => ({
           what,
-          when: `seed ${seed}, step ${step}`,
+          step,
         }))
         if (!isRepeatable(trial, tried)) {
-          troubles.push({ what: "another run from the same", when: `${seed}` })
+          troubles.push({ what: "another run from the same", step: 0 })
         }
-        for (const { what, when } of troubles) {
+        for (const { what, step } of troubles) {
+          const when = `seed ${seed}, step ${step}`
           found.set(what, [...(found.get(what) ?? []), when])
         }
         tried.run.rooms.forEach(({ isVisited }, room) => {
           if (isVisited) seen.add(tried.run.castle.rooms[room].template)
         })
         if (tried.run.ending) ends += 1
-      }
-      if (process.env.SOAK) {
-        const all = [...found].map(
-          ([what, when]) => `${when.length}x ${what}: ${when.slice(0, 3)}`,
-        )
-        console.log(
-          `${hands}: ${ends}/${seeds.length} ended, ${seen.size} rooms`,
-          all,
-        )
-      }
-      expect(Object.fromEntries(found)).toEqual({})
+        expect(troubles).toEqual([])
+      },
+    )
+
+    it.runIf(process.env.SOAK)("tell what was found in all of them", () => {
+      const all = [...found].map(
+        ([what, when]) => `${when.length}x ${what}: ${when.slice(0, 3)}`,
+      )
+      console.log(
+        `${hands}: ${ends}/${seeds.length} ended, ${seen.size} rooms`,
+        all,
+      )
     })
   })
 }

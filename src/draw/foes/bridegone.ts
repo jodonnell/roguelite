@@ -2,7 +2,6 @@ import { isDown } from "@/src/sim/foes/bridegoneFalls"
 import {
   alongLines,
   line,
-  ring,
   round,
   spot,
   type Stroke,
@@ -15,23 +14,27 @@ import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
 
 /** A morning coat that has seen a hundred years of rain, and was white once. */
-const COAT = "#f0e2c4"
-const COAT_DEEP = "#8a5cb8"
+const COAT = "#f3e6cc"
+const COAT_DEEP = "#7a58c0"
 const COAT_HIGH = "#fffbe4"
-const LINING = "#e0a83c"
-const LINING_DEEP = "#8a3c7a"
+/** What is left of the night in which he ran: his trousers and his hat. */
+const DUSK = "#5672d0"
+const DUSK_LIGHT = "#7c9ae6"
+const LINING = "#f0ac34"
+const LINING_DEEP = "#9a3c6a"
 const LINING_HIGH = "#fff0b0"
-const FACE = "#e6d2e4"
+const FACE = "#ecd4e0"
 const FLOWER = "#ffb02e"
 const NIGHT = "#1a0a2c"
 const LEAD = { outer: 6 }
 const SCALE = 0.74
 
 const coat = (strokes: readonly Stroke[] = [], round = 10) => ({
+  depth: 0.55,
   deep: COAT_DEEP,
   high: COAT_HIGH,
   round,
-  hatch: 0.1,
+  hatch: 0.08,
   strokes,
 })
 const lining = (strokes: readonly Stroke[] = [], round = 7) => ({
@@ -40,199 +43,235 @@ const lining = (strokes: readonly Stroke[] = [], round = 7) => ({
   round,
   strokes,
 })
+const dusk = (strokes: readonly Stroke[] = [], round = 9) => ({
+  deep: "#24126a",
+  high: "#dcecff",
+  round,
+  strokes,
+})
+const stripe = (points: readonly number[]) =>
+  line(points, 2.6, { paint: "#dcd6ff", width: [2.4], strength: 0.75 })
 
-/** Trousers with a crease that has held for a hundred years. */
+/** Striped trousers, as wide as one wore them a hundred years ago. */
 const thigh: Glass = [
   {
-    points: limb([0, -3, 1, 24, 0, 50], [13, 11, 8.5]),
-    colors: [LINING],
+    points: limb([0, -4, 2, 22, 0, 50], [17, 14, 10]),
+    colors: [DUSK],
     light: 1.2,
     ...LEAD,
-    painted: lining([line([2, 2, 3, 26, 2, 48], 3, { paint: "light" })]),
+    painted: dusk([
+      stripe([-8, 0, -5, 24, -4, 48]),
+      stripe([5, 0, 7, 24, 4, 48]),
+    ]),
   },
 ]
 /** They are too short by now, and so one sees his socks, which are no pair. */
 const shin = (sock: string): Glass => [
   {
-    points: limb([0, 24, 0, 42], [6, 5.5]),
+    points: limb([0, 20, 0, 42], [7, 6.5]),
     colors: [sock],
-    light: 1.25,
+    light: 1.35,
     outer: 4.5,
     painted: { deep: COAT_DEEP, high: COAT_HIGH },
   },
   {
-    points: [-9, -3, 9, -3, 9, 28, -10, 28],
-    colors: [LINING],
+    points: soften([-10, -4, 10, -4, 12, 12, 14, 29, 0, 26, -14, 30, -11, 12]),
+    colors: [DUSK],
     light: 1.2,
     ...LEAD,
-    painted: lining([line([2, 0, 3, 24], 3, { paint: "light" })]),
+    painted: dusk([stripe([-4, 0, -6, 24]), stripe([4, 0, 6, 24])]),
   },
+  // Dancing shoes, with toes that always point to the door.
   {
-    points: soften([-9, 38, 6, 37, 20, 43, 34, 42, 37, 49, 30, 53, -9, 53]),
+    points: soften([
+      -12, 38, 2, 35, 14, 40, 28, 45, 40, 38, 47, 30, 49, 40, 42, 51, 30, 54,
+      -12, 54,
+    ]),
     colors: ["#6a4aa8"],
-    light: 1.25,
+    light: 1.3,
     outer: 5,
     painted: {
       deep: "#2a1060",
-      high: "#dcc4ff",
-      round: 7,
-      strokes: [line([-6, 49, 10, 50, 32, 49], 3), spot(ring(8, 43, 3), "ink")],
+      high: "#e4d0ff",
+      round: 8,
+      strokes: [
+        line([-9, 49, 10, 50, 32, 49], 3),
+        line([6, 42, 24, 46], 4, { paint: "light" }),
+      ],
     },
   },
 ]
 
-/** As narrow as a candle, and bent from looking back. */
+/** All chest and no courage: broad at the shoulders, and gone at the waist. */
 const body: Glass = [
   {
     points: soften([
-      -17, 8, -21, -16, -20, -42, -13, -62, 4, -68, 19, -60, 22, -40, 18, -14,
-      15, 8,
+      -15, 10, -17, -10, -25, -30, -35, -50, -29, -65, -8, -72, 14, -71, 31,
+      -62, 34, -44, 26, -24, 17, -8, 17, 10, 0, 14,
     ]),
-    colors: [COAT, "#fff6dc", LINING],
-    light: 1.2,
-    cut: alongLines([-24, -10, 2, -30, 12, -70], [0, 12, 8, -24, 22, -62]),
-    inner: 3.4,
+    colors: [COAT],
+    light: 1.4,
     ...LEAD,
     painted: coat(
       [
-        spot(round(-5, -12, 3.2), FLOWER),
-        spot(round(-3, -27, 3.2), FLOWER),
-        wash([-16, 2, 0, 5, 14, 2], 7, 0.35),
+        line([-25, -52, -14, -28, -11, 4], 3, { strength: 0.6 }),
+        wash([-16, 4, 0, 7, 14, 4], 8, 0.35),
       ],
-      14,
+      12,
     ),
+  },
+  // His waistcoat, and two lapels that were ironed by somebody who loved him.
+  {
+    points: [-4, -64, 22, -62, 22, -40, 15, -16, 9, 2, 1, -14, -4, -40],
+    colors: [LINING],
+    light: 1.3,
+    outer: 4.5,
+    painted: lining(
+      [-40, -27, -14].map((y) => spot(round(9, y, 2.8), "#8a3c5a")),
+      7,
+    ),
+  },
+  {
+    points: [-5, -71, 4, -64, 4, -40, 6, -14, -12, -34, -20, -50, -14, -55, -18, -62], // prettier-ignore
+    colors: ["#fffaf0"],
+    light: 1.35,
+    outer: 4,
+    painted: coat([], 6),
   },
 ]
 
-/** One of his two tails. It goes out behind him, and has been through many thorns. */
+/** One of his two tails, as long as a swallow's, and lined with gold. */
 const tail = (isNear: boolean): Glass => [
   {
-    points: soften([
-      -11, -6, 11, -7, 14, 22, 10, 50, 4, 78, -2, 66, -7, 82, -12, 58, -15, 24,
-    ]),
-    colors: isNear ? [COAT, LINING] : ["#d4bcd6"],
-    light: isNear ? 1.2 : 0.95,
-    cut: alongLines([6, -10, 6, 24, 1, 84]),
+    points: [
+      -15, -8, 13, -9, 20, 18, 19, 42, 9, 92, -4, 66, -18, 80, -23, 44, -20, 16,
+    ],
+    colors: isNear ? [COAT, LINING] : [LINING],
+    light: isNear ? 1.25 : 1,
+    cut: alongLines([4, -12, 3, 30, 2, 92]),
     inner: 3.2,
     ...LEAD,
-    painted: coat([
-      line([-7, 4, -8, 30, -8, 60], 2.6, { strength: 0.6 }),
-      line([-14, 38, -6, 36], 2.4),
-    ]),
+    painted: isNear
+      ? { ...coat([line([-9, 2, -12, 30, -13, 62], 3, { strength: 0.5 })]) }
+      : lining([line([-6, 4, -8, 34, -8, 60], 3, { strength: 0.6 })]),
   },
 ]
 
 const sleeve: Glass = [
   {
-    points: limb([0, -2, 1, 20, 0, 42], [11, 9, 9]),
+    points: limb([0, -4, 1, 18, 0, 42], [15, 12, 10]),
     colors: [COAT],
     light: 1.36,
     ...LEAD,
-    painted: coat([line([-7, 32, 1, 35, 8, 32], 2.6)], 7),
+    painted: coat([line([-8, 30, 1, 34, 9, 30], 2.6, { strength: 0.6 })], 9),
   },
 ]
 const fore: Glass = [
   {
-    points: [-8, -4, 8, -4, 11, 26, -11, 27],
+    points: soften([-9, -5, 9, -5, 12, 12, 15, 27, -15, 28, -11, 12]),
     colors: [COAT],
     light: 1.36,
     ...LEAD,
-    painted: coat([], 7),
+    painted: coat([], 8),
   },
   {
-    points: [-11, 24, 11, 23, 12, 33, -12, 34],
+    points: [-15, 23, 15, 22, 16, 33, -16, 34],
     colors: [LINING],
-    light: 1.3,
+    light: 1.35,
     outer: 4.5,
-    painted: lining([spot(round(7, 28, 2.6), FLOWER)], 4),
+    painted: lining([spot(round(9, 28, 2.8), "#8a3c5a")], 4),
   },
   {
-    points: soften([-8, 33, 8, 33, 13, 42, 10, 54, 4, 60, -3, 60, -10, 51]),
+    points: soften([-9, 32, 9, 32, 15, 43, 12, 55, 5, 62, -4, 62, -12, 53]),
     colors: ["#fff6e0"],
-    light: 1.3,
+    light: 1.35,
     outer: 5,
     painted: {
       deep: COAT_DEEP,
       high: COAT_HIGH,
-      strokes: [line([-2, 58, -2, 49], 2.6), line([4, 58, 4, 49], 2.6)],
+      strokes: [line([-3, 60, -2, 50], 2.6), line([5, 60, 5, 50], 2.6)],
     },
   },
 ]
 
 /** A long face with a long nose, which has always come round the corner first. */
 const head: Glass = [
+  // A collar like two doors that won't shut behind him any more.
+  {
+    points: [-25, -6, -13, 2, 2, 12, 17, 2, 29, -8, 25, 15, 3, 21, -21, 17],
+    colors: ["#fffaf0"],
+    light: 1.35,
+    outer: 5,
+    painted: coat([line([2, 12, 2, 20], 3)], 6),
+  },
   {
     points: soften([
-      -15, -34, 14, -36, 21, -26, 34, -18, 32, -12, 20, -11, 17, 4, 7, 13, -6,
-      11, -15, -4, -19, -20,
+      -20, -40, 18, -42, 25, -31, 41, -25, 53, -14, 49, -7, 32, -9, 23, -6, 21,
+      4, 9, 13, -7, 11, -18, -3, -24, -22,
     ]),
     colors: [FACE],
-    light: 1.25,
+    light: 1.28,
     ...LEAD,
     painted: {
       deep: "#7a5cc0",
       high: "#fffbe8",
-      round: 11,
+      round: 13,
       strokes: [
-        line([21, -12, 26, -14, 31, -13], 2.6),
-        line([-15, -18, -11, -22, -9, -16, -13, -12], 2.6),
-        line([-2, 4, 4, 6, 9, 3], 2.4, { strength: 0.5 }),
+        // The tip of it is always cold.
+        wash([44, -18, 50, -12], 8, 0.5, "#f08a78"),
+        line([27, -13, 36, -13, 42, -11], 2.8),
+        line([-19, -20, -15, -25, -12, -18, -16, -13], 2.8),
       ],
     },
   },
-  // His collar, which he can't get off any more.
-  {
-    points: [-15, 4, 0, 11, 13, 4, 16, 17, 2, 20, -15, 18],
-    colors: ["#fff6e0"],
-    light: 1.3,
-    outer: 5,
-    painted: coat([line([0, 10, 1, 19], 3)], 5),
-  },
-  {
-    points: [-10, 12, 0, 17, 0, 23, -11, 27],
+  ...([-1, 1] as const).map((side) => ({
+    points: soften([2, 14, 2 + side * 19, 6, 2 + side * 21, 25, 2, 19]),
     colors: [LINING],
-    light: 1.3,
+    light: 1.35,
     outer: 4,
-    painted: lining([], 4),
-  },
-  {
-    points: [14, 12, 3, 17, 3, 23, 15, 27],
-    colors: [LINING],
-    light: 1.3,
-    outer: 4,
-    painted: lining([], 4),
-  },
+    painted: lining([line([2 + side * 5, 16, 2 + side * 14, 14], 2.4)], 5),
+  })),
 ]
 
 /** A hat that was a stovepipe in earnest: it has a seam, a bend, and it smokes. */
 const hat: Glass = [
   {
-    points: [-18, 2, -19, -28, -25, -62, 9, -68, 15, -32, 17, 2],
-    colors: ["#5a78c8", "#7c9ae6", FLOWER],
-    light: 1.15,
-    cut: (_, y) => (y > -11 ? 2 : y > -37 ? 0 : 1),
+    points: soften([
+      -25, 3, -25, -18, -29, -34, -39, -52, -20, -58, 2, -61, 23, -59, 22, -38,
+      24, -18, 26, 3, 0, 7,
+    ]),
+    colors: [DUSK, DUSK_LIGHT],
+    light: 1.2,
+    cut: alongLines([-50, -34, 0, -31, 40, -38]),
     inner: 4,
     ...LEAD,
-    painted: {
-      deep: "#24126a",
-      high: "#dcecff",
-      round: 13,
-      strokes: [
-        line([-10, -14, -11, -30, -16, -58], 3, { paint: "light" }),
-        ...[-20, -30, -44, -55].map((y) =>
-          spot(round(6 + (y + 20) * 0.12, y, 2.6), "ink"),
+    painted: dusk(
+      [
+        line([13, -22, 11, -38, 12, -53], 6, { paint: "light" }),
+        line([-15, -20, -18, -34, -27, -52], 3, { strength: 0.6 }),
+        ...[-24, -38, -48].map((y) =>
+          spot(round(-5 + (y + 20) * 0.12, y, 2.8), "ink"),
         ),
       ],
-    },
+      17,
+    ),
+  },
+  {
+    points: [-25, -17, 0, -12, 25, -18, 26, -3, 0, 3, -26, -2],
+    colors: [LINING],
+    light: 1.35,
+    outer: 4.5,
+    painted: lining([], 5),
   },
   {
     points: soften([
-      -33, -2, -20, -6, 18, -6, 33, -3, 31, 6, 16, 4, -18, 5, -31, 7,
+      -47, -9, -30, -3, 0, 0, 30, -4, 47, -11, 45, 2, 27, 9, 0, 11, -28, 9, -45,
+      4,
     ]),
-    colors: ["#5a78c8"],
-    light: 1.2,
+    colors: [DUSK],
+    light: 1.25,
     outer: 5.5,
-    painted: { deep: "#24126a", high: "#dcecff", round: 5 },
+    painted: dusk([line([10, 4, 38, -2], 4, { paint: "light" })], 6),
   },
 ]
 
@@ -240,9 +279,9 @@ const eyesIn = (look: Look, isHot = false): Glass =>
   ([-1, 1] as const).flatMap((side) =>
     lampEye(
       {
-        x: side * 9 + 6,
-        y: 0,
-        size: side < 0 ? 7.4 : 6.6,
+        x: side * 11 + 8,
+        y: -2,
+        size: side < 0 ? 10 : 9,
         color: isHot ? "#ff4a24" : "#ffc23a",
         high: isHot ? "#ffc070" : "#fff8c0",
         inward: side < 0 ? 1 : -1,
@@ -257,8 +296,8 @@ const whiskers = (from: number, tip: number, curl = 0): Glass => [
   {
     points: [
       ...limb(
-        [2, 0, -8, from, -19, tip, -25, tip - curl, -22, tip - curl * 1.7],
-        [4.6, 5, 3.4, 2.4, 1.2],
+        [2, 0, -10, from, -23, tip, -32, tip - curl, -28, tip - curl * 1.8],
+        [5.6, 7, 5, 3.4, 1.6],
       ),
     ],
     colors: ["#8a5ac8"],
@@ -269,8 +308,8 @@ const whiskers = (from: number, tip: number, curl = 0): Glass => [
   {
     points: [
       ...limb(
-        [2, 0, 12, from, 21, tip, 27, tip - curl, 24, tip - curl * 1.7],
-        [4.6, 5, 3.4, 2.4, 1.2],
+        [2, 0, 14, from, 27, tip, 36, tip - curl, 32, tip - curl * 1.8],
+        [5.6, 7, 5, 3.4, 1.6],
       ),
     ],
     colors: ["#8a5ac8"],
@@ -280,8 +319,8 @@ const whiskers = (from: number, tip: number, curl = 0): Glass => [
   },
 ]
 const WHISKERS = {
-  sad: whiskers(3, 13),
-  proud: whiskers(2, 0, 8),
+  sad: whiskers(3, 15),
+  proud: whiskers(3, 1, 11),
   stiff: whiskers(-1, -2),
   fright: whiskers(-5, -15),
 }
@@ -447,7 +486,7 @@ export const bridegone: FoeGlass = {
     whiskers: {
       isLost: true,
       on: "head",
-      at: [14, -5],
+      at: [17, -4],
       looks: {
         idle: WHISKERS.sad,
         "idle crack": WHISKERS.fright,
@@ -486,7 +525,7 @@ export const bridegone: FoeGlass = {
     hat: {
       isLost: true,
       on: "head",
-      at: [-3, -33],
+      at: [-3, -40],
       hops: 0.45,
       glass: hat,
     },
@@ -625,6 +664,7 @@ export const bridegone: FoeGlass = {
         farArm: { x: 42, y: 18, turn: 1 },
         ...TAILS(1.6),
         head: { turn: 0.1 },
+        all: { x: -3 },
       },
       steps: 4,
     },
@@ -758,5 +798,5 @@ export const bridegone: FoeGlass = {
       bonds: attack === "tied" ? {} : { wide: -1, tall: -1 },
     }
   },
-  splinters: [COAT, LINING, FLOWER, "#7c9ae6", FACE],
+  splinters: [COAT, LINING, FLOWER, DUSK_LIGHT, FACE],
 }

@@ -21,10 +21,10 @@ import { type Foe, setMood } from "./foe"
 
 /** For how many steps he lies there. */
 export const FALLS = {
-  tripped: 72,
-  dropped: 76,
-  booted: 40,
-  smoked: 90,
+  tripped: 110,
+  dropped: 110,
+  booted: 80,
+  smoked: 120,
   tied: 140,
 } as const
 export type FallName = keyof typeof FALLS
