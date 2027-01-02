@@ -11,11 +11,14 @@ const WORKERS = 2
  * only after the first slow frames, and the title was a second later.
  */
 let early: Thread | null = null
-export const startPainting = () => {
-  early = new PlateWorker()
+/** Which version of the game this is, for the pages that are kept: see `kept.ts`. */
+let version = ""
+export const startPainting = (ofGame: string) => {
+  version = ofGame
+  early = new PlateWorker({ name: version })
 }
 const createWorker = (): Thread => {
-  const worker = early ?? new PlateWorker()
+  const worker = early ?? new PlateWorker({ name: version })
   early = null
   return worker
 }

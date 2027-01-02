@@ -51,7 +51,10 @@ const tellLoaded = (parts: 1 | 2 | 3) => {
 
 const startGame = async () => {
   tellLoaded(1)
-  startPainting()
+  const version =
+    document.querySelector<HTMLMetaElement>("meta[name=version]")?.content ??
+    "unknown"
+  startPainting(version)
   const stage = await createStage(() => tellLoaded(2))
   tellLoaded(3)
   const volumeView = createVolumeView()
@@ -59,9 +62,7 @@ const startGame = async () => {
   const query = new URLSearchParams(location.search)
   const replays = openReplayStore()
   const recorder = createRecorder({
-    version:
-      document.querySelector<HTMLMetaElement>("meta[name=version]")?.content ??
-      "unknown",
+    version,
     now: Date.now,
     keep(replay) {
       replays.keep(replay)
