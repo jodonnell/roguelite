@@ -70,7 +70,9 @@ export const moonLine: Picture = {
   isOnFloor: true,
   draw(cut, outline) {
     cut(outline, {
-      colors: ["#2c4c9c", "#384098", "#2c5ca0", "#4048a4"],
+      colors: ["#2c8652", "#257648", "#33925a", "#2a7e58"],
+      // It is the sky of its whole hall, also before the lord has lost anything
+      unlit: 0.5,
       light: (x, y) =>
         0.36 +
         0.56 * Math.exp(-((x - SUNKEN.x) ** 2 + (y - SUNKEN.y) ** 2) / 90000),
@@ -127,13 +129,13 @@ export const moonLine: Picture = {
       )
     }
     cut(FAR_ROOFS, {
-      colors: ["#3c3a80", "#343f86", "#443a84"],
+      colors: ["#1f5f44", "#24684a", "#1b563e"],
       light: 0.5,
       cut: strips(0.9, 116),
       lead: 7,
     })
     cut(NEAR_ROOFS, {
-      colors: ["#22507a", "#2c4880", "#265a7c"],
+      colors: ["#174a38", "#1c523e", "#134232"],
       light: 0.5,
       cut: strips(0, 148),
       lead: 7,
