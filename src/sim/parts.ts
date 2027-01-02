@@ -96,11 +96,6 @@ export const parts: readonly Part[] = [
       "lumbago",
       "leaflet",
       "biter",
-      "candleback",
-      "puddlewick",
-      "omnibus",
-      "fortywink",
-      "dingle",
     ],
   },
   {
