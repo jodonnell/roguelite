@@ -35,17 +35,25 @@ import { goToHall } from "./src/sim/hidden/lay"
 import { USUAL_NEAR } from "./src/sim/sight"
 import { createSound } from "./src/sound/sound"
 
+/** Lights the next window of the load screen. See `index.html`. */
+const tellLoaded = (parts: 1 | 2 | 3) => {
+  document.documentElement.dataset.loaded = `${parts}`
+}
+
 const startGame = async () => {
-  startPainting()
-  const stage = await createStage()
+  tellLoaded(1)
+  const version =
+    document.querySelector<HTMLMetaElement>("meta[name=version]")?.content ??
+    "unknown"
+  const query = new URLSearchParams(location.search)
+  startPainting(version, titleIn(query))
+  const stage = await createStage(() => tellLoaded(2))
+  tellLoaded(3)
   const volumeView = createVolumeView()
   const storage = openStorage()
-  const query = new URLSearchParams(location.search)
   const replays = openReplayStore()
   const recorder = createRecorder({
-    version:
-      document.querySelector<HTMLMetaElement>("meta[name=version]")?.content ??
-      "unknown",
+    version,
     now: Date.now,
     keep(replay) {
       replays.keep(replay)
@@ -169,7 +177,11 @@ const startGame = async () => {
   })
   const { app } = stage
   const context = app.canvas.getContext("webgl2")
+  let isSeen = false
   app.ticker.add(() => {
+    // The load screen goes once there is a picture below it: that is in the second frame.
+    if (isSeen) document.documentElement.dataset.shown ??= "true"
+    isSeen = true
     // A frame may come before it is told below that the card is gone.
     app.stage.visible = !context?.isContextLost()
     if (!app.stage.visible) return
@@ -218,5 +230,10 @@ const startGame = async () => {
   document.documentElement.dataset.started = "true"
 }
 
-if (hasWebGL()) await startGame()
-else showNeedsWebGL()
+try {
+  if (hasWebGL()) await startGame()
+  else showNeedsWebGL()
+} catch (error) {
+  document.documentElement.dataset.failed = ""
+  throw error
+}

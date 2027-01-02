@@ -16,6 +16,7 @@ import {
 import { quality } from "@/src/draw/glass/quality"
 import { areSent, sendSoon } from "@/src/draw/glass/uploads"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
+import { dawnOf } from "./dawn"
 import { createGlow, type Glow } from "./glow"
 import type { PaintedPlate } from "./paintPlate"
 import type { PlateName } from "./plates"
@@ -116,7 +117,7 @@ export const createSurface = (name: PlateName): Surface => {
       ground.alpha = shown
       if (!glow) {
         if (sketch.texture === Texture.EMPTY) {
-          sketch.texture = sketchPlate(name)
+          sketch.texture = dawnOf(name) ?? sketchPlate(name)
           sketch.setSize(STAGE_WIDTH, STAGE_HEIGHT)
         }
         sketch.alpha = shown

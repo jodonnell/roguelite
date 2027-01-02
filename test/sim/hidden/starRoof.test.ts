@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { STAR_STEPS } from "@/src/sim/furniture/sleepingStar"
 import { heroMiddle } from "@/src/sim/finds/harm"
+import { CELL } from "@/src/sim/grid"
 import { ledgesOf } from "../rooms/poses"
 import { play, playUntil } from "../play"
 import { goTo, standAt, told } from "../secrets/hide"
@@ -51,6 +52,17 @@ describe("the roof", () => {
     play(run, {}, 90)
     expect(run.hero.isGrounded).toBe(true)
     expect(run.hero.y).toBeLessThan(from.y - 60)
+  })
+
+  it("has a sky that nobody flies out of", () => {
+    const { run } = inside("starRoof")
+    const { hero } = run
+    for (let i = 0; i < 200; i += 1) {
+      Object.assign(hero, { vy: -CELL / 4, isGrounded: false })
+      play(run, {}, 1)
+      expect(hero.y).toBeGreaterThanOrEqual(hero.height)
+    }
+    playUntil(run, () => hero.isGrounded)
   })
 
   it("has seven stars that wake when they are touched, and fall asleep again", () => {

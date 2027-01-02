@@ -1,4 +1,5 @@
 import { roomsSeen } from "./entrance"
+import { findOf } from "./finds"
 import { createOdd } from "./quirks/odd"
 import type { Run } from "./state"
 
@@ -21,6 +22,8 @@ const heroOf = ({ hero: before, stats }: Run, { hero }: Run): Run["hero"] => ({
   knack: before.knack,
   held: before.held,
   swings: before.swings,
+  soup: before.soup,
+  craft: before.craft,
   moths: Math.max(hero.moths, before.moths),
 })
 
@@ -35,12 +38,14 @@ const gearOf = ({ gear }: Run): Run["gear"] => ({
   ...gear,
   lying: [],
   due: null,
-  powers: { ...gear.powers, lamp: null },
+  powers: { ...gear.powers, lamp: null, flights: [], rolled: [] },
 })
 
 const findsOf = ({ finds: before }: Run, { finds }: Run): Run["finds"] => {
   const { has, tallies, saved, restsUntil } = before
-  return { ...finds, has, tallies, saved, restsUntil }
+  // Only who goes through doors comes along to the next part as well, to where the hero is.
+  const things = before.things.filter(({ find }) => findOf(find).comesAlong)
+  return { ...finds, has, tallies, saved, restsUntil, things, at: -1 }
 }
 
 const folkOf = ({ folk: before }: Run, { folk }: Run): Run["folk"] => {
