@@ -10,15 +10,17 @@ const by = (kind: FoeName, felledWith: Run["felledWith"]) =>
   })
 
 describe("what is said plainly of the last hit", () => {
-  it("names the foe, and whether it struck, threw or was only touched", () => {
+  it("names the foe, and whether it threw or was only touched", () => {
     for (const kind of Object.keys(foes) as FoeName[]) {
-      const lines = (["attack", "touch", "blot"] as const).map((how) =>
-        by(kind, how),
-      )
+      const lines = (["touch", "blot"] as const).map((how) => by(kind, how))
       for (const line of lines)
         expect(line).toContain(foes[kind].name.replace(/^The /, ""))
       expect(new Set(lines).size).toBe(lines.length)
     }
+  })
+
+  it("says nothing of a plain blow, as the picture of the foe is right there", () => {
+    expect(by("candleback", "attack")).toBeNull()
   })
 
   it("names spikes, and says nothing of what nobody knows", () => {

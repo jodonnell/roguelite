@@ -250,7 +250,10 @@ const createTale = (run: Run, legacy: Legacy) => {
     ? `Through all of the castle, by ${seen} rooms`
     : isSafe
       ? `Came home by the washing basket`
-      : `Fell ${where}, the ${ordinalOf(part)} part`
+      : // Whoever has only seen the first part doesn't know yet that there are more.
+        part > 0
+        ? `Fell ${where}, the ${ordinalOf(part)} part`
+        : null
   const isFallen = ending === "fallen"
   const deed = isFallen ? deedOf(felledBy) : null
   const told = tellPrints(run.gear.prints, hasWon || isSafe, legacy.gold)
@@ -263,7 +266,8 @@ const createTale = (run: Run, legacy: Legacy) => {
     feat ??
     (isFallen ? null : seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
-  const plainly = isFallen ? whatDidIt(run) : null
+  // What a lord did is said plainly already.
+  const plainly = isFallen && !deed ? whatDidIt(run) : null
   const gold = isFallen
     ? createHeaps(legacy.family[legacy.family.length - 1], legacy.luck)
     : createBrought(run, legacy)
@@ -284,7 +288,9 @@ const createTale = (run: Run, legacy: Legacy) => {
       ...(plainly
         ? [fitTo(say(plainly, 0, 0, { ...bare, size: 27, color: CREAM }), WIDE)]
         : []),
-      fitTo(say(went, 0, 0, { ...bare, size: 26, color: CREAM }), WIDE),
+      ...(went
+        ? [fitTo(say(went, 0, 0, { ...bare, size: 26, color: CREAM }), WIDE)]
+        : []),
       ...(more
         ? [
             fitTo(
@@ -299,7 +305,7 @@ const createTale = (run: Run, legacy: Legacy) => {
         : []),
     ],
     isFallen
-      ? { top: 24, bottom: 186, gap: 2 }
+      ? { top: 24, bottom: 170, gap: 4 }
       : { top: 20, bottom: 250, gap: 4 },
   )
   return {

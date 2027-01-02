@@ -79,14 +79,17 @@ const thingIn = ({
   if (by?.type === "trap") return `a trap, the ${traps[by.kind].name}`
   if (by?.type === "piece") return PIECES[by.kind] ?? null
   if (by?.type !== "foe") return null
+  if (felledWith === "attack") return null
   const who = whoIs(by.kind, by.isChampion)
   if (felledWith === "touch") return `running into ${who}`
-  if (felledWith === "attack") return `an attack of ${who}`
   const thrown = felledWith && (THROWN[felledWith] ?? lordThrown[felledWith])
   return thrown ? `${thrown}, from ${who}` : null
 }
 
-/** In plain words by whom and with what an heir was felled, if there is more to say. */
+/**
+ * In plain words by whom and with what an heir was felled, if there is more to say: that a
+ * foe struck is said by its picture already.
+ */
 export const whatDidIt = (
   run: Pick<Run, "felledBy" | "felledWith">,
 ): string | null => {
