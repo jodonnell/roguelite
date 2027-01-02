@@ -544,6 +544,11 @@ const faceOf = ({ mood, moodSteps, attack }: Foe): Face => {
 }
 
 const isSpitting = ({ attack }: Foe) => attack === ""
+/** Ink goes up through its spout. */
+const pumps = ({ mood, moodSteps }: Foe) =>
+  mood === "windup" && moodSteps >= PUMPS[0][0] && moodSteps < PUMPED + 20
+    ? "idle"
+    : undefined
 const holdsBall = (foe: Foe) =>
   isSpitting(foe) &&
   ((foe.mood === "windup" && foe.moodSteps > PUMPS[0][0] + 6) ||
@@ -694,27 +699,35 @@ const waits: Stirs = ({ time, walked, ahead }) => {
   const grown = clamp01(since / 226) * (1 - smoothFrom(232, 240, since))
   return {
     farFoot: {
-      turn: going * step * 0.5,
-      x: going * lift * -13,
-      y: going * -Math.max(0, step) * 11,
+      turn: going * step * 0.75,
+      x: going * lift * -24,
+      y: going * -Math.max(0, step) * 17,
     },
     nearFoot: {
-      turn: going * -step * 0.5 - tap * 0.42,
-      x: going * lift * 13,
-      y: going * -Math.max(0, -step) * 11,
+      turn: going * -step * 0.75 - tap * 0.5,
+      x: going * lift * 24,
+      y: going * -Math.max(0, -step) * 17,
     },
     can: {
       // All that is in it sloshes after it.
-      turn: going * (step * 0.09 + Math.sign(ahead) * 0.07) + sway * 0.014,
-      y: going * -Math.abs(lift) * 7 - tap * 1.5,
-      wide: -sway * 0.018 + going * Math.sin(stride * 2) * 0.03,
-      tall: sway * 0.022 - going * Math.sin(stride * 2) * 0.04 + sniff * 0.012,
+      turn:
+        going * (step * 0.13 + Math.sign(ahead) * 0.1) +
+        sway * 0.014 -
+        sniffs * 0.07,
+      // It goes high on its legs, and drops onto each of them.
+      y: going * (-7 - Math.abs(step) * 9) - tap * 2,
+      wide: -sway * 0.018 + going * Math.cos(stride * 2) * 0.05,
+      tall: sway * 0.022 - going * Math.cos(stride * 2) * 0.07 + sniff * 0.012,
     },
     nose: {
-      turn: sway * 0.07 - sniffs * 0.25 + sniff * 0.05 - going * step * 0.1,
+      turn: sway * 0.07 - sniffs * 0.45 + sniff * 0.07 - going * step * 0.14,
     },
     nose2: {
-      turn: Math.sin(time * 0.09 - 0.7) * 0.1 + sniff * 0.06 + sniffs * 0.1,
+      turn:
+        Math.sin(time * 0.09 - 0.7) * 0.1 +
+        sniff * 0.1 -
+        sniffs * 0.25 -
+        going * Math.sin(stride - 0.7) * 0.14,
     },
     nose3: { turn: Math.sin(time * 0.09 - 1.4) * 0.14 + sniff * 0.1 },
     tip: { turn: sniff * 0.22 },
@@ -737,7 +750,7 @@ const waits: Stirs = ({ time, walked, ahead }) => {
 const IDLE = {
   ...plain,
   ...spout(0.14, 0.74, 1.24, 0.6),
-  ...reaches(HANGS),
+  ...reaches(HANGS, 0, -22),
 }
 
 /** An oilcan with an apron, always in a hurry on behalf of others. */
@@ -772,20 +785,32 @@ export const slipsmith: FoeGlass = {
       nods: 0.12,
       glass: joint(LONG[0], 15, 11),
     },
-    gulp1: { on: "nose", at: [0, -14], glass: gulp },
+    gulp1: {
+      on: "nose",
+      at: [0, -14],
+      isLost: true,
+      looks: { idle: gulp },
+      wears: pumps,
+    },
     nose2: {
       on: "nose",
       at: [0, -LONG[0]],
       glass: joint(LONG[1], 11, 8.5),
     },
-    gulp2: { on: "nose2", at: [0, -14], glass: gulp },
+    gulp2: {
+      on: "nose2",
+      at: [0, -14],
+      isLost: true,
+      looks: { idle: gulp },
+      wears: pumps,
+    },
     nose3: {
       on: "nose2",
       at: [0, -LONG[1]],
-      late: 0.08,
+      late: 0.05,
       glass: joint(LONG[2], 8.5, 6.5),
     },
-    tip: { on: "nose3", at: [0, -LONG[2]], late: 0.16, glass: nozzle },
+    tip: { on: "nose3", at: [0, -LONG[2]], late: 0.1, glass: nozzle },
     collar: { on: "can", at: [1, -98], glass: collar },
     drop: {
       on: "tip",
@@ -855,7 +880,12 @@ export const slipsmith: FoeGlass = {
     browFar: { on: "face", at: [34, -24], glass: brow(1) },
     mouth: { on: "face", at: [13, 27], looks: MOUTHS, wears: faceOf },
     // What a wall does to it.
-    dent: { on: "can", glass: dent },
+    dent: {
+      on: "can",
+      isLost: true,
+      looks: { idle: dent },
+      wears: ({ attack }) => (attack === "dented" ? "idle" : undefined),
+    },
     arm: { on: "can", at: [-44, -62], glass: arm },
     rag: {
       on: "arm",
