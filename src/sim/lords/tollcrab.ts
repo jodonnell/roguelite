@@ -15,6 +15,7 @@ export const tollcrab = {
     known: [
       "scuttle",
       "toll",
+      "clap",
       "clapper",
       "peal",
       "hang",
@@ -32,7 +33,13 @@ export const tollcrab = {
       fetch: "guest",
     },
     // It has its house on at the start.
-    instead: { nip: "scuttle", pounce: "hang", pull: "toll", guest: "toll" },
+    instead: {
+      clap: "toll",
+      nip: "scuttle",
+      pounce: "hang",
+      pull: "toll",
+      guest: "toll",
+    },
     ideas: { guest: "guest" },
   },
   byPieces: { ownHouse: "pull", thrownBell: "guest" },

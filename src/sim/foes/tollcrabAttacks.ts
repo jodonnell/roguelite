@@ -2,11 +2,12 @@ import { cosOf, sinOf } from "@/src/sim/angles"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Piece } from "@/src/sim/furniture/piece"
 import { CELL } from "@/src/sim/grid"
+import { hurtHero } from "@/src/sim/hurt"
 import { draw } from "@/src/sim/random"
 import { launch, type Shot, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { FOE_GRAVITY, type Foe, setMood, turnToHero } from "./foe"
-import { CLAW_REACH, clawsOf } from "./tollcrabClaws"
+import { CLAPS_AT, CLAW_REACH, clawsOf } from "./tollcrabClaws"
 import { guestAttacks } from "./tollcrabGuest"
 import { bonk, mindOf } from "./tollcrabMind"
 
@@ -24,9 +25,14 @@ export type Attack = Readonly<{
   waits?: (foe: Foe, run: Run) => boolean
 }>
 
+/** What it claps over whoever won't budge: that is not to be stood through. */
+const CLAP_HARM = 22
+const CLAPS_FOR = 6
+/** From the floor up to over its bell, where its claws meet. */
+const CLAP_HIGH = 300
 const WAVE_SIZE = 62
 const WAVE_SPEED = 11
-const WAVE_HARM = 9
+const WAVE_HARM = 8
 /** So long they last that a leap makes. */
 const SPLASH_STEPS = 32
 /** They swell for so long where it has come down, before they run. */
@@ -263,6 +269,43 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       if (foe.moodSteps === 1) {
         sendWaves(foe, run, {})
         thud(foe, run)
+      }
+      return foe.moodSteps > AT_ONCE
+    },
+  },
+  /**
+   * Opens its claws wide, and beats the floor on both sides of whoever went on striking
+   * from one spot: a wave runs in from each. Step back, or jump.
+   */
+  clap: {
+    windupSteps: 46,
+    isHarmless: true,
+    windup: turnToHero,
+    strike(foe, run) {
+      if (foe.moodSteps === 1) {
+        thud(foe, run)
+        for (const way of [1, -1]) {
+          launch(run, {
+            look: "wave",
+            size: WAVE_SIZE,
+            damage: CLAP_HARM,
+            gravity: 0,
+            x: foe.x - way * CLAPS_AT,
+            y: foe.y,
+            vx: way * WAVE_SPEED,
+            vy: 0,
+            lasts: Math.round(CLAPS_AT / WAVE_SPEED),
+          })
+        }
+      }
+      const hero = boxOf(run.hero)
+      const isCaught =
+        Math.abs(run.hero.x - foe.x) < CLAPS_AT &&
+        hero.bottom > foe.y - CLAP_HIGH
+      // It is the floor that shakes, so nobody is safe for being close to the crab.
+      const wave = run.shots.find(({ look }) => look === "wave")
+      if (foe.moodSteps <= CLAPS_FOR && isCaught && wave) {
+        hurtHero(run, CLAP_HARM, foe.x, { shot: wave })
       }
       return foe.moodSteps > AT_ONCE
     },

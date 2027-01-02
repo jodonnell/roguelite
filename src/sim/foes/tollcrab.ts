@@ -6,7 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 import { opensFor } from "./opening"
 import { ATTACKS, thud } from "./tollcrabAttacks"
-import { clawsOf } from "./tollcrabClaws"
+import { CLAPS_AT, clawsOf } from "./tollcrabClaws"
 import { goHome } from "./tollcrabGuest"
 import { announce, remember, takeBack, thrownIn } from "./tollcrabIdeas"
 import { bonk, mindOf, STAGGERS } from "./tollcrabMind"
@@ -37,6 +37,9 @@ const STAGGERS_AT = 0.11
 /** Its bell rings on for so long after a blow, and then that dies away. */
 const RINGS_ON = 150
 const DIES_AWAY = 1 / 90
+/** So many blows from one spot, and it claps its claws together over that. */
+const STAYS_FOR = 5
+const ONE_SPOT = 1.5 * CELL
 /** So many times a blow counts while it reels. */
 const REELING = 1.5
 /** For so long it reels, by what it is seen to do. */
@@ -179,8 +182,17 @@ const choose = (foe: Foe, run: Run): Row => {
   )
 }
 
+/** Whoever has struck it again and again from one spot, and is there yet. */
+const isStoodBy = (foe: Foe, run: Run) =>
+  mindOf(foe).stays >= STAYS_FOR && Math.abs(wayToHero(foe, run).x) < CLAPS_AT
+
 const begin = (foe: Foe, run: Run) => {
   const mind = mindOf(foe)
+  if (isStoodBy(foe, run)) {
+    mind.stays = 0
+    foe.attack = "clap"
+    return setMood(foe, "windup")
+  }
   if (mind.row.length === 0) {
     mind.row = choose(foe, run)
     foe.turns += 1
@@ -208,21 +220,28 @@ const finish = (foe: Foe) => {
   setMood(foe, "rest")
 }
 
+/** Nothing stops that one, or whoever strikes the fastest would never meet it. */
+const isClapping = ({ attack, mood }: Foe) =>
+  attack === "clap" && (mood === "windup" || mood === "strike")
+
 /** It feels each blow in its bell. Enough of them in a row, and it staggers. */
 const feel = (foe: Foe, run: Run) => {
   const mind = mindOf(foe)
   const lost = mind.health - foe.health
   mind.health = foe.health
   mind.since += 1
+  if (Math.abs(run.hero.x - mind.spot) > ONE_SPOT) {
+    Object.assign(mind, { spot: run.hero.x, stays: 0 })
+  }
   if (lost <= 0) {
     if (mind.since > RINGS_ON) mind.ring = Math.max(0, mind.ring - DIES_AWAY)
     return
   }
   mind.since = 0
+  mind.stays += 1
   mind.way = run.hero.x < foe.x ? 1 : -1
   if (isReeling(foe)) return
   mind.ring = Math.min(1, mind.ring + lost / (STAGGERS_AT * HEALTH))
-  if (mind.ring >= 1) bonk(run, foe, mind.isOut ? "outside" : "bell")
 }
 
 /**
@@ -240,7 +259,7 @@ export const tollcrab: FoeKind = {
   height: 190,
   health: HEALTH,
   weight: 40,
-  touch: 11,
+  touch: 9,
   gold: 220,
   isBoss: true,
   fallsIn: 11 * CELL,
@@ -258,8 +277,10 @@ export const tollcrab: FoeKind = {
     const mind = mindOf(foe)
     if (mind.idea === undefined) remember(foe, run)
     feel(foe, run)
+    const isOn = isClapping(foe)
+    if (mind.ring >= 1 && !isOn) bonk(run, foe, mind.isOut ? "outside" : "bell")
     const next = PHASES.at(foe.cracks + 1)
-    if (next && foe.health <= next.from * HEALTH) crack(foe, run)
+    if (next && !isOn && foe.health <= next.from * HEALTH) crack(foe, run)
     const attack = ATTACKS[foe.attack]
     // Its shadow goes with the throw that never came.
     if (foe.mood === "rest" && thrownIn(run)?.state === "aims") {

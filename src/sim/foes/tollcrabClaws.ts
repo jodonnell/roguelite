@@ -29,6 +29,9 @@ const both = (ahead: number, up: number): Pose => [
   { ahead: -ahead, up },
 ]
 
+/** So far out it beats the floor on both sides of whoever stands at its bell. */
+export const CLAPS_AT = 190
+
 const CALM = both(150, 50)
 const ON_ROPE = both(45, 225)
 const SPREAD = both(185, HEIGHT / 2)
@@ -75,6 +78,13 @@ const LEAPING: Moves = {
 const MOVES: Readonly<Record<string, Moves>> = {
   /** They heave the bell up, and beat the floor along with it. */
   toll: { windup: both(130, 205), strike: SPREAD, rest: SPREAD, hurtsFor: 5 },
+  /** They open as wide as they can, and beat the floor on both sides of who is there. */
+  clap: {
+    windup: both(CLAPS_AT, 150),
+    strike: both(70, 235),
+    rest: both(70, 235),
+    hurtsFor: 0,
+  },
   scuttle: RUNNING,
   /** They throw the bell, and then run after it. */
   guest: {

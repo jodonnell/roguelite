@@ -40,6 +40,13 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       noise(synth, { from, after, attack: 0.05, length: 0.1, loud: 0.3, q: 14 })
     }
   },
+  /** Its joints creak as it opens its arms, wider and higher in two goes. */
+  clap(synth) {
+    creak(synth, 0, 300, 520)
+    creak(synth, 0.3, 420, 820)
+    const open = { attack: 0.55, length: 0.16, loud: 0.26, cutoff: 1300 }
+    tone(synth, { type: "sawtooth", from: 110, to: 330, ...open })
+  },
   /** Its claws tap the floor, faster and faster. */
   scuttle(synth) {
     let after = 0
@@ -207,6 +214,24 @@ const leap = (synth: Synth) => {
 const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
   toll: (synth) =>
     bell(synth, { pitch: 147, length: 2.6, loud: 0.62, bent: 0.018 }),
+  /** Two hard claws meet over the bell, and that hums with it. */
+  clap(synth) {
+    noise(synth, { from: 1800, to: 700, length: 0.09, loud: 0.5, q: 0.7 })
+    tone(synth, {
+      type: "square",
+      from: 420,
+      to: 130,
+      length: 0.09,
+      loud: 0.34,
+    })
+    bell(synth, {
+      pitch: 196,
+      after: 0.03,
+      length: 1.1,
+      loud: 0.34,
+      bent: 0.02,
+    })
+  },
   scuttle: run,
   peal(synth) {
     bell(synth, { pitch: 392, length: 1.2, loud: 0.4, bent: 0.03 })

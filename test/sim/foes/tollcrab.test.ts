@@ -186,6 +186,60 @@ describe("the tollcrab", () => {
     expect(bossOf(run).mind?.ring).toBeLessThan(0.5)
   })
 
+  describe("the clap of its claws", () => {
+    const CLOSE = 1.5 * CELL
+    /** Strikes again and again from beside it, and sees what it begins next. */
+    const striking = (aside: (blow: number) => number) => {
+      const run = atLandedBoss()
+      const boss = bossOf(run)
+      Object.assign(boss, { x: 16 * CELL, attack: "toll" })
+      setMood(boss, "rest")
+      for (let blow = 0; blow < 8; blow += 1) {
+        run.hero.x = boss.x + aside(blow)
+        boss.moodSteps = 0
+        hurtFoe(run, boss, 1, 1)
+        watch(run, 6, () => {})
+      }
+      boss.moodSteps = 1000
+      playUntil(run, () => boss.mood === "windup")
+      return { run, boss }
+    }
+
+    it("is for who strikes again and again from one spot", () => {
+      expect(striking(() => CLOSE).boss.attack).toBe("clap")
+    })
+
+    it("isn't for who strikes as often, but moves about", () => {
+      const { boss } = striking((blow) => (blow % 3 ? CLOSE : -2 * CLOSE))
+      expect(boss.attack).not.toBe("clap")
+    })
+
+    it.each([0, 150])(
+      "catches who stays there, also %i over the floor",
+      (over) => {
+        const { run, boss } = striking(() => CLOSE)
+        while (boss.mood !== "rest" && !isHurt(run)) {
+          const y = boss.y - over
+          Object.assign(run.hero, { x: boss.x + CLOSE, y, vy: 0, safeSteps: 0 })
+          play(run, {}, 1)
+        }
+        expect(isHurt(run)).toBe(true)
+      },
+    )
+
+    it("isn't stopped by blows, and the crab reels right after it", () => {
+      const { run, boss } = striking(() => CLOSE)
+      const seen: string[] = []
+      // Each blow holds the time still for a moment.
+      for (let i = 0; i < 300 && !isReeling(boss); i += 1) {
+        if (i % 12 === 0) hurtFoe(run, boss, 60, 1)
+        watch(run, 1, () => seen.push(boss.mood))
+      }
+      expect(seen).toContain("strike")
+      expect(isReeling(boss)).toBe(true)
+    })
+  })
+
   it("rings higher with each blow, and then falls silent", () => {
     const run = atLandedBoss()
     const rings = Array.from({ length: 4 }, () => {
@@ -668,6 +722,7 @@ describe("the tollcrab", () => {
 
   describe.each(Object.keys(heroes) as HeroName[])("before the %s", (hero) => {
     it.each([
+      ["clap", 0],
       ["toll", 0],
       ["peal", 0],
       ["clapper", 0],
@@ -678,7 +733,7 @@ describe("the tollcrab", () => {
     ])(
       "does nothing that legs alone don't get away from: %s",
       (attack, cracks) => {
-        for (const cells of [4, -9]) {
+        for (const cells of attack === "clap" ? [1.5, -1.5] : [4, -9]) {
           const run = atBossOf("bellChamber", {
             heir: { name: "Wren", hero, quirk: "storyteller" },
             stats: heroes[hero].stats,

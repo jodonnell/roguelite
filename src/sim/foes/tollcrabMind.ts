@@ -19,6 +19,9 @@ export type Mind = {
   /** So many steps ago it was last hit, and from where. */
   since: number
   way: number
+  /** So many blows in a row came from one spot, and where that is. */
+  stays: number
+  spot: number
   /** What it still does before it has to catch its breath. */
   row: readonly string[]
   /** What it did last. */
@@ -57,6 +60,8 @@ export const mindOf = (foe: Foe): Mind => {
     ring: 0,
     since: 1000,
     way: 1,
+    stays: 0,
+    spot: 0,
     row: [],
     did: "",
     goal: foe.x + foe.facing * FAR,
