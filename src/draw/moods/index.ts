@@ -3,6 +3,7 @@ import { glasshouse } from "./glasshouse"
 import { honeydeep } from "./honeydeep"
 import { linen } from "./linen"
 import type { Mood } from "./mood"
+import { moonless } from "./moonless"
 import { night } from "./night"
 import { supper } from "./supper"
 import { tempest } from "./tempest"
@@ -15,6 +16,7 @@ export const moods = {
   glasshouse,
   honeydeep,
   linen,
+  moonless,
   night,
   supper,
   tempest,

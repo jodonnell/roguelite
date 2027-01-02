@@ -285,61 +285,18 @@ const basket: Shape = ({ cut, x, y, way }) => {
   )
 }
 
-const SLATES = ["#2f6a70", "#377880", "#285c64"]
-/** The edge of a roof, tile over tile, and its gutter. */
-const eaves: Shape = ({ cut, mood, x, y, way }) => {
-  const wide = 74
-  for (let row = 2; row >= 0; row -= 1) {
-    const top = y - 30 + row * 50
-    for (let i = 0; i < 6 - row; i += 1) {
-      const at = x + way * (i * wide - 40 + (row % 2) * 34)
-      cut(
-        [
-          at,
-          top,
-          at + way * wide,
-          top,
-          at + way * wide,
-          top + 40,
-          at + way * wide * 0.8,
-          top + 66,
-          at + way * wide * 0.5,
-          top + 76,
-          at + way * wide * 0.2,
-          top + 66,
-          at,
-          top + 40,
-        ],
-        { ...TOLD, colors: [SLATES[(i + row) % 3]], light: 0.22 + row * 0.02 },
-      )
-    }
-  }
-  // It has a mouth like a fish, for the rain.
-  const [px, py] = [x + way * 292, y + 104]
-  cut(
-    [
-      x - way * 40,
-      y + 158,
-      px,
-      py + 22,
-      px + way * 64,
-      py - 8,
-      px + way * 48,
-      py + 18,
-      px + way * 70,
-      py + 40,
-      px,
-      py + 56,
-      x - way * 40,
-      y + 192,
-    ],
-    { ...TOLD, colors: ["#5aa89c", "#4c988e"], cut: strips(0, 70) },
-  )
-  cut(ellipse(px + way * 14, py + 20, 6, 6, 10), {
-    ...DARK,
-    colors: mood.deep,
-    lead: 3,
-  })
+/** Clouds that drift by so near that they are dark. */
+const drift: Shape = ({ cut, mood, x, y, way }) => {
+  for (const [at, size, down] of [
+    [210, 120, 6],
+    [110, 150, 30],
+    [0, 170, 62],
+  ])
+    cut(ellipse(x + way * at, y - 30 + down, size, size * 0.6, 28), {
+      ...DARK,
+      colors: mood.prop,
+      light: 0.3,
+    })
 }
 const pots: Shape = ({ cut, mood, x, y, way }) => {
   cut(box(x - (way < 0 ? 300 : 30), y - 34, 330, 70), {
@@ -365,11 +322,11 @@ const pots: Shape = ({ cut, mood, x, y, way }) => {
         px + wide,
         y - 30,
       ],
-      { ...TOLD, colors: ["#b87848", "#a86c40"], cut: strips(Math.PI / 2, 24) },
+      { ...TOLD, colors: ["#7a5a78", "#70526e"], cut: strips(Math.PI / 2, 24) },
     )
     cut(box(px - wide, y - high, wide * 2, 17), {
       ...TOLD,
-      colors: ["#c88a54"],
+      colors: ["#8a6886"],
       light: 0.26,
     })
   }
@@ -459,7 +416,7 @@ const FRONTS: readonly (readonly [above: Shape, below: Shape])[] = [
   [ladles, jugs],
   [overdueBooks, pileOfBooks],
   [washing, basket],
-  [eaves, pots],
+  [drift, pots],
   [slips, inkwell],
 ]
 export const shapesOf = (part: number) => FRONTS[part]

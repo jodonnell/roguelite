@@ -1,7 +1,12 @@
+import { clamp01 } from "@/src/draw/between"
 import { castleSeed, planOf } from "@/src/draw/glass/castle"
 import { layerArea, LAYERS, toLayer } from "@/src/draw/glass/layers"
+import { FAR_SIZE, paintFar } from "@/src/draw/glass/paint"
 import { cutRoom } from "@/src/draw/glass/room"
 import { shade } from "@/src/draw/glass/shade"
+import { moods } from "@/src/draw/moods"
+import { FAR, type Mood } from "@/src/draw/moods/mood"
+import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { CELL, type Grid, isSlope, isThin, SLOPES } from "@/src/sim/grid"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { runInRoom } from "../sheets/runs"
@@ -15,6 +20,8 @@ import { runInRoom } from "../sheets/runs"
 const DENSITY = 0.5
 const C = CELL * DENSITY
 const FINE = 2
+/** How bright it is outside, for moods that don't say: as in `src/draw/room.ts`. */
+const OUTSIDE = { fight: 0.33, won: 0.92 }
 
 type Picture = Readonly<{
   width: number
@@ -25,6 +32,51 @@ type Picture = Readonly<{
 
 const brightOf = (pixels: Uint8Array, i: number) =>
   pixels[i] * 0.3 + pixels[i + 1] * 0.55 + pixels[i + 2] * 0.15
+
+/** What is far or only scenery is held back in a fight, as the shader of the glass does. */
+const heldBack = (color: readonly number[], part: number) => {
+  const [r, g, b] = color.map((one) => one / 255)
+  const gray = r * 0.3 + g * 0.55 + b * 0.15
+  const press = 1.7 / (1 + 5 * gray)
+  return [r, g, b].map((one) => {
+    const deep = Math.max(0, gray + (one - gray) * 1.12) * press
+    return Math.min(255, (one + (deep - one) * part) * 255)
+  })
+}
+
+/** What is seen where a room is open, with the middle of it in the middle of the screen. */
+const paintOutside = (
+  plan: ReturnType<typeof planOf>,
+  isLit: boolean,
+  { width, height, pixels }: Picture,
+) => {
+  const name = plan.outside ?? plan.mood
+  const light = (moods[name] as Mood).outsideLight ?? OUTSIDE
+  const bright = isLit ? light.won : light.fight
+  for (const far of ["sky", "land"] as const) {
+    const map = paintFar(name, far)
+    // It goes along with the camera, so each screen of a large room has it anew.
+    const placeIn = (at: number, size: number, screen: number, all: number) => {
+      const screens = Math.max(1, Math.round(size / DENSITY / screen))
+      const own = (at / DENSITY) % (size / DENSITY / screens)
+      return Math.floor(((all - screen) / 2 + own) / 2)
+    }
+    for (let y = 0; y < height; y += 1) {
+      const row = placeIn(y, height, STAGE_HEIGHT, FAR.height)
+      for (let x = 0; x < width; x += 1) {
+        const column = placeIn(x, width, STAGE_WIDTH, FAR.width)
+        const from = (row * FAR_SIZE.width + column) * 4
+        const there = Math.min(1, (map[from + 3] / 255) * 2.02)
+        const to = (y * width + x) * 3
+        const own = [0, 1, 2].map((part) => map[from + part] * bright)
+        const color = isLit ? own : heldBack(own, 1)
+        for (let part = 0; part < 3; part += 1)
+          pixels[to + part] =
+            pixels[to + part] * (1 - there) + Math.min(255, color[part]) * there
+      }
+    }
+  }
+}
 
 /** What is seen of a room, from right before each place. */
 const paint = (
@@ -40,8 +92,8 @@ const paint = (
   }
   const width = size.width * DENSITY
   const height = size.height * DENSITY
-  // The night outside
-  const pixels = new Uint8Array(width * height * 3).fill(26)
+  const pixels = new Uint8Array(width * height * 3)
+  paintOutside(plan, isLit, { width, height, pixels })
   for (const name of ["wall", "hall", "ground", "front"] as const) {
     if (name === "front") onGround({ width, height, pixels })
     const own = layerArea(name, size)
@@ -66,11 +118,17 @@ const paint = (
         const pane = cut.list[detail[from + 2] + detail[from + 3] * 256]
         const bright = 1 + ((isLit ? 1.08 : pane.unlit) - 1) * clear
         const to = (y * width + x) * 3
-        for (let part = 0; part < 3; part += 1) {
+        const own = [0, 1, 2].map((part) => glass[from + part] * bright)
+        // What holds one says so by its unlit light: see the shader.
+        const isSolid = clamp01((pane.unlit - 0.76) / 0.08)
+        const isLip = clamp01((pane.unlit - 0.94) / 0.04)
+        const free =
+          name === "ground" ? isSolid * 0.45 * (1 - isLip) + isLip : 0
+        const isHeld = !isLit && name !== "front"
+        const color = isHeld ? heldBack(own, 1 - free) : own
+        for (let part = 0; part < 3; part += 1)
           pixels[to + part] =
-            pixels[to + part] * (1 - there) +
-            Math.min(255, glass[from + part] * bright) * there
-        }
+            pixels[to + part] * (1 - there) + Math.min(255, color[part]) * there
       }
     }
   }

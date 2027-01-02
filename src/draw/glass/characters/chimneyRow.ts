@@ -1,6 +1,6 @@
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { abyss, chimney, cutSky, gable, litWindow, roof } from "./openSky"
+import { abyss, chimney, gable, litWindow, roof } from "./openSky"
 import { at, beam, range, slab, upright } from "./tools"
 
 const COPPER = ["#4c988e", "#5aa89c", "#3f867e"]
@@ -23,21 +23,9 @@ const scaffold = (cut: Cutter, from: number, to: number, y: number) => {
 }
 
 export const chimneyRow: Character = {
-  hues: {
-    wall: ["#234c5e", "#2a5668", "#1e4252"],
-    column: ["#4c8490", "#588e96"],
-    niche: ["#34687a", "#3c7282"],
-    deep: ["#16323e", "#1b3a46"],
-  },
-  stone: ["#2a5058", "#325a60", "#24464e", "#3a6468"],
-  window: null,
-  hasNave: false,
-  hasLamps: false,
-  hasSlabs: false,
-  hasRoses: false,
+  isOpenAir: true,
   shine: { x: at(HOUSE), y: at(8) },
   back(cut) {
-    cutSky(cut, 64, 18)
     roof(cut, [0, 9, 13, 17], 0.3)
     roof(cut, [20, 35, 12.4, 17], 0.3)
     roof(cut, [46, 63, 12, 17], 0.3)
