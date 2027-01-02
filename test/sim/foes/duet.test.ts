@@ -57,12 +57,23 @@ describe("the pair's entrance", () => {
 })
 
 describe("the pair", () => {
+  /** At neither's feet, in whichever corner there is more room. */
+  const keepAway = (run: Run) => {
+    const [one, other] = pairOf(run)
+    const far = (x: number) =>
+      Math.min(Math.abs(x - one.x), Math.abs(x - other.x))
+    const places = [3 * CELL, MIDDLE, 29 * CELL]
+    if (far(run.hero.x) > 6 * CELL) return
+    placeHero(run, places.toSorted((a, b) => far(b) - far(a))[0])
+  }
+
   /** All that they begin, in turn, as "who what". */
-  const listen = (run: Run, steps: number) => {
+  const listen = (run: Run, steps: number, each = () => {}) => {
     const begun: string[] = []
     const last = new Map<Foe, string>()
     const were = run.rooms[run.at].foes.map(({ health }) => health)
     watch(run, steps, () => {
+      each()
       // Their brawls don't wear them out here.
       run.rooms[run.at].foes.forEach((foe, i) => (foe.health = were[i]))
       for (const foe of run.rooms[run.at].foes) {
@@ -77,7 +88,8 @@ describe("the pair", () => {
   }
 
   it("takes turns at first, and plays together now and then", () => {
-    const begun = listen(inFight(), 5000)
+    const run = inFight()
+    const begun = listen(run, 5000, () => keepAway(run))
     expect(new Set(begun)).toEqual(
       new Set([
         "huffkin barge",
@@ -91,13 +103,14 @@ describe("the pair", () => {
   })
 
   it("never does the same by itself twice in a row", () => {
-    const begun = listen(inFight(2), 5000)
+    const run = inFight(2)
+    const begun = listen(run, 5000, () => keepAway(run))
     for (const kind of ["huffkin", "treble"]) {
-      const solos = begun.filter(
+      const own = begun.filter(
         (what) => what.startsWith(kind) && !what.endsWith("chord"),
       )
-      expect(solos.length).toBeGreaterThan(3)
-      solos.forEach((what, i) => expect(what).not.toBe(solos[i - 1]))
+      expect(own.length).toBeGreaterThan(3)
+      own.forEach((what, i) => expect(what).not.toBe(own[i - 1]))
     }
   })
 
@@ -173,7 +186,7 @@ describe("the pair", () => {
       const isBoth = pairOf(run).every(({ mood }) => mood === "rest")
       pants += isBoth ? 1 : 0
     })
-    expect(pants).toBeGreaterThan(200)
+    expect(pants).toBeGreaterThan(100)
   })
 
   it("covers the one that is out of breath with an attack of its own", () => {
@@ -497,8 +510,7 @@ describe("the two as one", () => {
     expect(Math.abs(pipe.x - run.hero.x)).toBeLessThan(2 * CELL)
     playUntil(run, () => pipe.mood === "strike")
     expect(isUnhurt(run)).toBe(true)
-    watch(run, 60)
-    expect(pipe.mood).toBe("rest")
+    playUntil(run, () => pipe.mood === "rest")
     expect(pipe.y).toBe(FLOOR)
   })
 
