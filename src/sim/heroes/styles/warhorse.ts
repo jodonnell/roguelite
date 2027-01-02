@@ -1,6 +1,7 @@
 import {
   blowStats,
   goesDown,
+  goesHigh,
   isAsked,
   startBlow,
   startMove,
@@ -62,14 +63,20 @@ const press = (now: Moving) => {
     startPlunge(now, { slamReach: STAMP_REACH + stats.slamReach })
     return
   }
-  startBlow(now, isGalloping ? null : kickOf(stats))
-  if (!isGalloping) tell(now, "turn", 0)
+  // With its hind legs it can't get up there: for that there is the lance.
+  startBlow(now, isGalloping || goesHigh(hero) ? null : kickOf(stats))
+  if (isKicking(now)) tell(now, "turn", 0)
 }
 
 /** Whoever is kicked is what it pushes itself off. */
 const pushOff = (now: Moving) => {
   const { hero, stats } = now
   const { knack } = hero
+  // Up came a little after attack.
+  const isDrawn = swingPhase(hero, stats) === "windup"
+  if (isDrawn && hero.held.up && !hero.isHigh) {
+    Object.assign(hero, { isHigh: true, blow: null })
+  }
   if (knack?.of !== "warhorse" || knack.kicked !== hero.swings) return
   if (swingPhase(hero, blowStats(hero, stats)) !== "recovery") return
   knack.kicked = 0

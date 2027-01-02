@@ -49,6 +49,19 @@ test("it gets simple by itself when that brings frames back in time", () => {
   expect(quality.quality()).toBe("simple")
 })
 
+test("the light of won rooms is the first thing that is left out", () => {
+  const quality = createQuality(createStorage())
+  expect(quality.hasWonLight()).toBe(true)
+  let light: Light = "full"
+  // Frames are late until it is gone.
+  createPlayer(quality)(10, () => {
+    light = quality.quality()
+    return quality.hasWonLight() ? 28 : ON_TIME
+  })
+  expect(quality.hasWonLight()).toBe(false)
+  expect(light).toBe("full")
+})
+
 test.each([30, 40])("a screen that shows %i frames keeps it full", (rate) => {
   const quality = createQuality(createStorage())
   const play = createPlayer(quality)

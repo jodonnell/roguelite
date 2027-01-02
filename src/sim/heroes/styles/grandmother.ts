@@ -130,7 +130,7 @@ const press = (now: Moving) => {
 
 /** The lunge takes her along until it meets somebody, but not over an edge. */
 const carry = ({ hero, stats, grid }: Moving) => {
-  if (hero.move !== "swing" || hero.struck.length > 0) return
+  if (hero.move !== "swing" || hero.struck.length > 0 || hero.isHigh) return
   const isAnswer = isRiposte(hero)
   if (!hero.isGrounded && !isAnswer) return
   if (isHeldBack(hero, stats)) return

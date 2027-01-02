@@ -2,6 +2,7 @@ import { parentPort, workerData } from "node:worker_threads"
 import { createCamera } from "@/src/draw/camera"
 import { comingFrom } from "@/src/draw/danger/edges"
 import { type Box, middleOf } from "@/src/sim/body"
+import { CELL } from "@/src/sim/grid"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import type { Foe } from "@/src/sim/foes/foe"
 import { stepRun } from "@/src/sim/run"
@@ -15,6 +16,7 @@ import {
   fights,
   harmsIn,
   type Hit,
+  NEAR,
   playFight,
   playThrough,
 } from "./hits"
@@ -23,6 +25,9 @@ import {
  * Plays fights for `scripts/far.mjs`, and finds out for how long all that hit was in the
  * picture before it did. Nothing is drawn: the camera is the one of the game.
  */
+
+/** A fall of less than this is a jump. */
+const FALL = 200
 
 /** Longer than this nobody asks. */
 const LONG = 60
@@ -48,6 +53,7 @@ const watch = (name: string) => {
     ? playThrough(room, inHaste(room.seed))
     : playFight(name)
   const run = (room ?? fights[name]).begin()
+  run.near = NEAR
   run.step = FIRST_STEP
   const camera = createCamera()
   const shots = countShots()
@@ -84,6 +90,13 @@ const watch = (name: string) => {
   const thrown = new Map<Shot, boolean>()
   const begun: { kind: string; what: string; isSeen: boolean }[] = []
   const coming = hits.filter(({ culprit }) => culprit.type !== "spikes")
+  /** How near the picture was in each step, and how high the foes were in it. */
+  const scales: number[] = []
+  const heights: number[] = []
+  /** For how many steps before the hero landed there was ground in the picture. */
+  const landed: number[] = []
+  let knowsGround = 0
+  let fell = 0
   /** In which steps what did each hit was in the picture. */
   const seen = coming.map((): (boolean | undefined)[] => [])
 
@@ -103,11 +116,28 @@ const watch = (name: string) => {
     run.hero.health = run.stats.health
     stepRun(run, input)
     camera.step(run)
+    const { scale } = camera.at(1)
+    scales.push(scale)
+    const { hero } = run
+    const row = Math.ceil(hero.y / CELL)
+    const column = Math.floor(hero.x / CELL)
+    const { grid } = run.rooms[run.at]
+    const down = grid.slice(row).findIndex((cells) => cells[column] !== "empty")
+    if (hero.isGrounded) {
+      if (knowsGround >= 0 && fell > FALL) landed.push(knowsGround)
+      knowsGround = 0
+      fell = 0
+    } else if (hero.vy > 0) {
+      fell += hero.vy
+      const isIn = isSeen({ x: hero.x, y: (row + Math.max(0, down)) * CELL })
+      knowsGround = isIn ? knowsGround + 1 : 0
+    }
     shots.see(run, step)
     for (const foe of run.rooms[run.at].foes) {
       const list = foesSeen.get(foe.id) ?? []
       foesSeen.set(foe.id, list)
       list[step] = isSeen(middleOf(foe))
+      if (list[step]) heights.push(foe.height * scale)
       const { kind, id, mood } = foe
       const isNew = moods.get(id) !== mood
       moods.set(id, mood)
@@ -141,6 +171,9 @@ const watch = (name: string) => {
   })
   return {
     steps: keys.length,
+    scales,
+    heights,
+    landed,
     begun,
     hits: coming.map((hit, which) => {
       const { culprit, step, kind } = hit

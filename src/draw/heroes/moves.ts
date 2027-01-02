@@ -232,6 +232,35 @@ export const upSwing: Swing = {
   ease: snap,
 }
 
+/** Straight up, a whole turn on from where it is seen, as it goes by way of the ground. */
+export const UPRIGHT = -Math.PI / 2 - Math.PI * 2
+/** It is up in the first step that cuts, though it has far to go. */
+export const uppercut: Ease = (part) => 1 - (1 - part) ** 8
+/** From low behind, along the ground and up before him, until he stands on his toes. */
+const highSwing: Swing = {
+  windup: {
+    lean: -0.06,
+    tall: 0.88,
+    bodyY: 9,
+    bodyTurn: -0.08,
+    helmTurn: -0.12,
+    ...holdBoth(-34, -56, -4.1),
+  },
+  cuts: [
+    {
+      lean: -0.05,
+      tall: 1.12,
+      bodyX: 4,
+      helmY: -8,
+      helmTurn: -0.26,
+      ...hold(20, -138, UPRIGHT),
+      farHandX: -50,
+      farHandY: -58,
+    },
+  ],
+  ease: uppercut,
+}
+
 const plungeWindup: Change = {
   tall: 0.9,
   ...tuckedLegs,
@@ -432,8 +461,8 @@ export type Moves = Readonly<{
   swingOf?: (run: Run) => Swing | null
   /** It has its back to where the rules have it look. */
   isTurned?: (run: Run) => boolean
-  /** What a weapon that can also go up does then. */
-  highSwing?: Swing
+  /** How it strikes up. */
+  highSwing: Swing
   plungeWindup: Change
   plunging: Change
   slammed: Change
@@ -460,6 +489,7 @@ export const MOVES: Moves = {
   dashing,
   hurt,
   swings: [downSwing, upSwing],
+  highSwing,
   plungeWindup,
   plunging,
   slammed,
@@ -600,7 +630,7 @@ const swingAim = (
   if (!phase) return null
   const number = hero.swings
   const swingAt = (at: number) =>
-    (hero.isHigh && highSwing) || swings[(number - 1 + at) % swings.length]
+    hero.isHigh ? highSwing : swings[(number - 1 + at) % swings.length]
   const { windup, cuts, ease } = swingOf?.(run) ?? swingAt(0)
   const cutting = cutOf(run)
   if (cutting) {

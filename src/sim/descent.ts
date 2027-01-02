@@ -30,7 +30,6 @@ export const goDeeper = (before: Run): Run => {
     met,
     beaten: beatenIn(before),
     before,
-    fun: before.fun?.name,
   })
 }
 

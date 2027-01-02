@@ -15,7 +15,6 @@ import { isHurried } from "./candles/soreLoser"
 import { weaken } from "./candles/stubbornStub"
 import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
-import { wrongWayOf } from "./fun/boo"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { glide, stepOil } from "./foes/oil"
 import { isWinded, loseBreath } from "./foes/outOfBreath"
@@ -27,7 +26,6 @@ import type { Door } from "./rooms/template"
 import { hasLooked, isInSight, lookAtHero } from "./sight"
 import type { Run } from "./state"
 import { actInTurn } from "./turns"
-import { claimTied, stepTied } from "./wild/ribbon"
 
 const MAX_FALL_SPEED = 20
 /** What a stunned foe keeps of its speed in each step. */
@@ -164,7 +162,7 @@ export const fitsAt = (kind: FoeName, grid: Grid, x: number, y: number) =>
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
   foesHere
-    .filter((foe) => !isHunter(foe) && !isLuckyOne(foe) && !foe.isTied)
+    .filter((foe) => !isHunter(foe) && !isLuckyOne(foe))
     .map((left) => {
       const { kind, id, homeX, homeY, purse, isCopy, reign } = left
       const foe = createFoe(kind, id, homeX, homeY)
@@ -185,7 +183,7 @@ export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
  * Keeps a foe off the edge of its room. Doors are for heroes, also those that lead
  * to where a part of the room isn't there.
  */
-export const keepInside = (foe: Foe, grid: Grid, doors: readonly Door[]) => {
+const keepInside = (foe: Foe, grid: Grid, doors: readonly Door[]) => {
   const { left, right, top, bottom } = boxOf(foe)
   const width = (grid[0].length - 1) * CELL
   const height = (grid.length - 1) * CELL
@@ -226,8 +224,7 @@ const actOf = ({ kind, reign }: Foe): FoeKind["act"] => {
 const ifFooled =
   (act: FoeKind["act"]): FoeKind["act"] =>
   (foe, run) => {
-    const { hero } = run
-    const lure = wrongWayOf(run, foe) ?? run.lure
+    const { hero, lure } = run
     if (lure) run.hero = { ...hero, ...lure }
     act(foe, run)
     run.hero = hero
@@ -300,7 +297,6 @@ const stepFoe = (run: Run, foe: Foe) => {
   const { grid, doors } = run.rooms[run.at]
   // It is led by `lucky/stepLucky.ts`.
   if (isOnTheRun(foe)) return
-  if (foe.isTied && stepTied(run, foe)) return
   if (lagsInFlour(foe)) return
   const isTurn = isTurnOfFoes(run, isFoeInFlour(run, foe) ? 2 : 1)
   loseBreath(foe, run)
@@ -343,9 +339,7 @@ const stepFoe = (run: Run, foe: Foe) => {
     stepOil(foe, run)
     foe.moodSteps += hurryOf(foe, run)
     // Two that do something together are led by `stepPairs`.
-    const before = foe.isTied && [...run.shots]
     if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
-    if (before) claimTied(run, before)
     glide(foe, run)
     claimShots(run, [foe])
   }
