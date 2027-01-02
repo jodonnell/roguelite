@@ -76,6 +76,7 @@ import { tollcrabFilms } from "./tollcrabAgain"
 import { touchFilms } from "./touch"
 import { treeFilms } from "./tree"
 import { answerFilms } from "./twoAnswers"
+import { tapewyrmFilms } from "./tapewyrm"
 import { underRoofFilms } from "./underRoof"
 import { warhorseFilms } from "./warhorse"
 import { warningFilms } from "./warnings"
@@ -117,6 +118,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...armsFilms,
   ...bellFilms,
   ...magpieFilms,
+  ...tapewyrmFilms,
   ...underRoofFilms,
   ...firstHourFilms,
   ...gearFilms,

@@ -15,35 +15,9 @@ type Place = Readonly<{ x: number; y: number }>
 
 const LACE = ["#e8d09c", "#b88a58"]
 const BRASS = "#e39a35"
-const CHALK = "#ff5a3c"
 const WOOL = ["#3f6ab8", "#c8b89c", "#2c4a94"]
 /** So much of a bell rope hangs out under whoever holds it. */
 const ROPE_END = 34
-const DASH = 44
-const CHALK_SPEED = 45
-
-/** Before the tape comes, a line of chalk says where, and runs on along it. */
-const drawChalk = (g: Graphics, foe: Foe, alpha: number) => {
-  if (foe.mood !== "windup" || foe.attack !== "") return
-  const { x, y } = placeOf(foe, alpha)
-  const middle = y - foe.height / 2
-  const to = foe.aimX
-  const long = Math.abs(to - x)
-  const steps = foe.moodSteps + alpha
-  const shown = Math.min(long, steps * CHALK_SPEED)
-  for (let at = (steps * 2) % DASH; at < shown; at += DASH) {
-    const end = Math.min(shown, at + DASH * 0.55)
-    g.moveTo(x + foe.facing * at, middle).lineTo(x + foe.facing * end, middle)
-  }
-  g.stroke({ color: CHALK, width: 6, cap: "round", alpha: 0.85 })
-  if (shown < long) return
-  // A cross where it will catch.
-  for (const way of [-1, 1]) {
-    g.moveTo(to - 12, middle - 12 * way).lineTo(to + 12, middle + 12 * way)
-  }
-  g.stroke({ color: CHALK, width: 6, cap: "round" })
-}
-
 /** A bell rope, with wool where hands go. It hangs there also if nobody hangs on it. */
 const drawBellRope = (g: Graphics, foe: Foe, grid: Grid, alpha: number) => {
   const { x, y } = placeOf(foe, alpha)
@@ -88,7 +62,6 @@ export const createRopesView = (): RopesView => {
         // Those with a crown hang from no hook: see `champions/realms/`.
         if (foe.reign) continue
         if (foe.kind === "eavesdropper") drawBellRope(view, foe, grid, alpha)
-        if (foe.kind === "tapewyrm") drawChalk(view, foe, alpha)
       }
     },
   }
