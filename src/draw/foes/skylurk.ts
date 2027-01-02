@@ -15,7 +15,9 @@ import { FLINGS_AT, OPEN_AT, TELLS_AT } from "@/src/sim/foes/skylurk"
 import { isDown } from "@/src/sim/foes/liesOn"
 import { easeIn, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { type Flinch, flinchOf, isWincing, recoil, toss } from "./flinch"
 import { disc, NO_LEAD } from "./pieces"
+import { together } from "./together"
 
 const PAINT = "#2f52b4"
 const PAINT_LIGHT = "#a4e0ff"
@@ -288,10 +290,13 @@ const holeIn = (way: 1 | -1) =>
 
 /** It is hit while it rests, which it will go on with. */
 const DOWN = "down"
+/** It is hit as it goes along. */
+const HURT = "hurt"
 /** It starts, and then it presses them shut. */
 const STARTS = 9
 const lookOut = ({ mood, moodSteps, attack }: Foe): string => {
   if (attack === DOWN) return "tight"
+  if (attack === HURT) return "round"
   if (attack === "poked") return "tight"
   if (mood === "rest") return moodSteps < 78 ? "tired" : "idle"
   if (mood === "strike") return "tight"
@@ -448,10 +453,137 @@ const during = (time: number, from: number, to: number) => {
     : Math.min(1, Math.sin(part * Math.PI) * 1.6)
 }
 const ROUND = 460
+type Moment = Parameters<NonNullable<FoeGlass["stirs"]>>[0]
 type Stirred = ReturnType<NonNullable<FoeGlass["stirs"]>>
 
 /** It lies within the frame, so the glow behind it would never be seen. */
 const WITHIN = { light: MOON, shine: 0 } as const
+
+/** All of it that moves by itself. */
+const stirring = ({ foe, time, ahead }: Moment): Stirred => {
+  const { mood, moodSteps, attack } = foe
+  const sway = Math.sin(time * 0.045)
+  if (mood === "windup") {
+    if (moodSteps < STARTS) return {}
+    if (moodSteps < FLINGS_AT) {
+      // It can hardly keep them shut.
+      const strains = (moodSteps - STARTS) / (FLINGS_AT - STARTS)
+      const shakes = Math.sin(time * 2.1) * strains
+      return {
+        frame: { turn: shakes * 0.03 },
+        left: { wide: -Math.abs(shakes) * 0.07 },
+        right: { wide: -Math.abs(shakes) * 0.07 },
+      }
+    }
+    if (moodSteps < TELLS_AT) {
+      // They beat slowly, as those of a moth at a lamp.
+      const beat = Math.sin((moodSteps - FLINGS_AT) * 0.19)
+      return {
+        frame: { turn: sway * 0.02, y: -beat * 3 },
+        left: { turn: beat * 0.06, wide: beat * 0.1 },
+        right: { turn: -beat * 0.06, wide: beat * 0.1 },
+        eye: grown(Math.sin(moodSteps * 0.3) * 0.015),
+      }
+    }
+    const shakes = Math.sin(time * 2.4)
+    return {
+      frame: { x: shakes * 2 },
+      left: { turn: shakes * 0.02 },
+      right: { turn: shakes * 0.02 },
+    }
+  }
+  if (mood === "strike") {
+    // It chews on what it has caught, or on nothing.
+    const chews = moodSteps < 4 ? 0 : Math.abs(Math.sin((moodSteps - 4) * 0.8))
+    return {
+      frame: { tall: chews * 0.05, wide: -chews * 0.03 },
+      left: { wide: -chews * 0.16 },
+      right: { wide: -chews * 0.16 },
+    }
+  }
+  if (mood === "rest") {
+    // It swings out, and everything in there goes round.
+    const left = Math.exp(-moodSteps / 42)
+    const swings = Math.sin(moodSteps * 0.12) * left
+    const pants = Math.sin(moodSteps * 0.2)
+    const isPoked = attack === "poked"
+    // It rubs its eye with both of them.
+    const rubs =
+      isPoked && moodSteps > 14
+        ? Math.max(0, Math.sin(moodSteps * 0.42)) * left * 0.9
+        : 0
+    const dizzy = isPoked ? 0 : 16 * Math.exp(-moodSteps / 26)
+    return {
+      frame: { turn: swings * (isPoked ? 0.14 : 0.2) },
+      left: { wide: rubs + pants * 0.04 },
+      right: { wide: rubs + pants * 0.04, turn: swings * 0.2 },
+      pupil: {
+        x: Math.cos(moodSteps * 0.3) * dizzy,
+        y: Math.sin(moodSteps * 0.3) * dizzy,
+      },
+      latch: { tall: moodSteps < 78 ? pants * 0.1 : 0 },
+    }
+  }
+  // It pulls itself along, hand over hand: a heave to one side, and one to the other.
+  const walks = clamp(Math.abs(ahead) / 1.6, 0, 1)
+  const pull = Math.sin((foe.x / STRIDE) * Math.PI * 2)
+  const heave = Math.abs(pull) * walks
+  // And when it has nothing to do, it peeps out, wiggles its nose, and yawns.
+  if (isDown(foe)) return {}
+  const at = time % ROUND
+  const still = 1 - walks
+  const peeps = during(at, 20, 115) * still
+  const other = during(at, 140, 225) * still
+  const sniffs = during(at, 252, 296) * Math.sin(at * 0.9)
+  // It yawns, and its clouds come down. Then it shuts with a click.
+  const yawns = during(at, 318, 408) * still
+  const clicks =
+    at > 406 && at < 420 ? Math.sin(((at - 406) / 14) * Math.PI) : 0
+  const breath = (Math.sin(time * 0.06) + 1) / 2
+  const ajar = -breath * 0.07 - heave * 0.06 - yawns * 0.66
+  return {
+    frame: {
+      turn:
+        sway * 0.07 * still +
+        (other - peeps) * 0.05 +
+        pull * 0.16 * walks * foe.facing,
+      y: -heave * 13 + yawns * 6 + clicks * 5,
+      x: (other - peeps) * 5,
+      tall: heave * 0.03 + yawns * 0.07 + breath * 0.015 - clicks * 0.05,
+      wide: -yawns * 0.04 - breath * 0.01 + clicks * 0.05,
+    },
+    left: { wide: ajar - peeps * 0.66 },
+    right: { wide: ajar - other * 0.66 },
+    lidTop: { tall: yawns * 0.32 },
+    lidLow: { tall: yawns * 0.55 },
+    pupil: { x: (other - peeps) * 24, y: yawns * 6 },
+    feelerLeft: { turn: peeps * 0.5 + yawns * 0.9 },
+    feelerRight: { turn: -other * 0.5 - yawns * 0.9 },
+    latch: {
+      turn: -sway * 0.2,
+      y: sniffs * 5 + yawns * 40 - clicks * 8,
+      x: (peeps - other) * 5,
+    },
+  }
+}
+
+/** Its shutters fly open and clatter, and it swings on its cords. */
+const flinches = (flinch: Flinch): Stirred => {
+  const thrown = recoil(flinch)
+  const open = toss(flinch, 24) * (0.6 + 0.4 * Math.cos(flinch.age * 0.9))
+  return {
+    frame: { turn: thrown * flinch.away * 0.16 },
+    left: { wide: -open * 0.75, turn: thrown * 0.1 },
+    right: { wide: -open * 0.75, turn: -thrown * 0.1 },
+    pupil: {
+      ...grown(-0.3 * toss(flinch, 24)),
+      x: Math.cos(flinch.age * 0.5) * thrown * 18,
+      y: Math.sin(flinch.age * 0.5) * thrown * 18,
+    },
+    latch: { y: -toss(flinch, 16) * 30, turn: thrown },
+    ...feelers(thrown * 0.9),
+  }
+}
 
 /** The window of an attic that hangs about elsewhere, and has brought its own sky. */
 export const skylurk: FoeGlass = {
@@ -537,6 +669,7 @@ export const skylurk: FoeGlass = {
         "rest poked": moon(1.2, winced),
         "windup poked": moon(1.2, winced),
         "idle poked": moon(1.2, winced),
+        "idle hurt": moon(1.2, winced),
       },
     },
     pupil: {
@@ -592,10 +725,11 @@ export const skylurk: FoeGlass = {
             : "idle",
     },
   },
-  acts: (foe) =>
-    foe.mood === "idle" && foe.attack !== "poked" && isDown(foe)
-      ? DOWN
-      : foe.attack,
+  acts(foe) {
+    if (foe.mood !== "idle" || foe.attack === "poked") return foe.attack
+    if (isDown(foe)) return DOWN
+    return isWincing(foe) ? HURT : foe.attack
+  },
   poses: {
     idle: { pose: { ...SHUT, ...feelers(0) } },
     windup: {
@@ -790,86 +924,12 @@ export const skylurk: FoeGlass = {
       steps: 4,
     },
   },
-  stirs({ foe, time, ahead }): Stirred {
-    const { mood, moodSteps, attack } = foe
-    const sway = Math.sin(time * 0.045)
-    if (mood === "windup") {
-      if (moodSteps < STARTS) return {}
-      if (moodSteps < FLINGS_AT) {
-        // It can hardly keep them shut.
-        const strains = (moodSteps - STARTS) / (FLINGS_AT - STARTS)
-        const shakes = Math.sin(time * 2.1) * strains
-        return {
-          frame: { turn: shakes * 0.03 },
-          left: { wide: -Math.abs(shakes) * 0.07 },
-          right: { wide: -Math.abs(shakes) * 0.07 },
-        }
-      }
-      if (moodSteps < TELLS_AT) {
-        // They beat slowly, as those of a moth at a lamp.
-        const beat = Math.sin((moodSteps - FLINGS_AT) * 0.19)
-        return {
-          frame: { turn: sway * 0.02, y: -beat * 3 },
-          left: { turn: beat * 0.06, wide: beat * 0.1 },
-          right: { turn: -beat * 0.06, wide: beat * 0.1 },
-          eye: grown(Math.sin(moodSteps * 0.3) * 0.015),
-        }
-      }
-      const shakes = Math.sin(time * 2.4)
-      return {
-        frame: { x: shakes * 2 },
-        left: { turn: shakes * 0.02 },
-        right: { turn: shakes * 0.02 },
-      }
-    }
-    if (mood === "strike") return {}
-    if (mood === "rest") {
-      // It swings out, and everything in there goes round.
-      const left = Math.exp(-moodSteps / 42)
-      const swings = Math.sin(moodSteps * 0.12) * left
-      const pants = Math.sin(moodSteps * 0.2)
-      const isPoked = attack === "poked"
-      // It rubs its eye with both of them.
-      const rubs =
-        isPoked && moodSteps > 14
-          ? Math.max(0, Math.sin(moodSteps * 0.42)) * left * 0.9
-          : 0
-      const dizzy = isPoked ? 0 : 16 * Math.exp(-moodSteps / 26)
-      return {
-        frame: { turn: swings * (isPoked ? 0.14 : 0.2) },
-        left: { wide: rubs + pants * 0.04 },
-        right: { wide: rubs + pants * 0.04, turn: swings * 0.2 },
-        pupil: {
-          x: Math.cos(moodSteps * 0.3) * dizzy,
-          y: Math.sin(moodSteps * 0.3) * dizzy,
-        },
-        latch: { tall: moodSteps < 78 ? pants * 0.1 : 0 },
-      }
-    }
-    // It pulls itself along, hand over hand: a heave to one side, and one to the other.
-    const walks = clamp(Math.abs(ahead) / 1.6, 0, 1)
-    const pull = Math.sin((foe.x / STRIDE) * Math.PI * 2)
-    const heave = Math.abs(pull) * walks
-    // And when it has nothing to do, it peeps out, wiggles its nose, and stretches.
-    if (isDown(foe)) return {}
-    const at = time % ROUND
-    const peeps = during(at, 40, 130)
-    const other = during(at, 170, 250)
-    const sniffs = during(at, 290, 330) * Math.sin(at * 0.9)
-    const stretches = during(at, 360, 420)
-    return {
-      frame: {
-        turn: sway * 0.05 * (1 - walks) + pull * 0.16 * walks * foe.facing,
-        y: -heave * 13 - stretches * 4,
-        tall: heave * 0.03 + stretches * 0.03,
-      },
-      left: { wide: -peeps * 0.62 - other * 0.06 - heave * 0.06 },
-      right: { wide: -other * 0.62 - peeps * 0.06 - heave * 0.06 },
-      pupil: { x: (other - peeps) * 22 },
-      feelerLeft: { turn: peeps * 0.4 + stretches * 0.4 },
-      feelerRight: { turn: -other * 0.4 - stretches * 0.4 },
-      latch: { turn: sway * 0.1, y: sniffs * 5, x: (peeps - other) * 5 },
-    }
+  stirs(moment) {
+    const flinch = flinchOf(moment.foe)
+    const { mood } = moment.foe
+    return flinch && (mood === "idle" || mood === "rest")
+      ? together(stirring(moment), flinches(flinch))
+      : stirring(moment)
   },
   glow: { color: "#5a86d8", floor: "#a8d0ff" },
   splinters: [PAINT, COPPER, MOON, SKY, COPPER_LIGHT],
