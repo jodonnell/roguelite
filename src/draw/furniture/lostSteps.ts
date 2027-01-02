@@ -8,22 +8,31 @@ import { box, ellipse } from "../glass/shapes"
 import { GILT, MILK } from "../secrets/paint"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 
-/** Seen from the side it is flat: a sole and a heel, that go to the right. */
+const WET = { deep: "#4a7cb8", high: "#ffffff", round: 4 }
+/** Of a bare foot, that goes to the right. They would be pebbles without the toes. */
 const print: Glass = [
   {
-    points: [-9, -3, 2, -6, 15, -6, 22, -2, 15, 2, 2, 2, -9, 0],
+    points: [
+      -24, 1, -20, -5, -10, -6, 2, -4, 12, -8, 20, -6, 22, 1, 18, 7, 8, 8, -4,
+      5, -18, 7,
+    ],
     colors: ["#bfeaf4", "#9cd4ec"],
-    light: 1.1,
-    outer: 2.6,
-    painted: { deep: "#4a7cb8", high: "#ffffff", round: 3 },
+    light: 1.15,
+    outer: 3,
+    painted: WET,
   },
-  {
-    points: ellipse(-20, -2, 6, 4, 12),
-    colors: ["#bfeaf4"],
-    light: 1.1,
-    outer: 2.6,
-    painted: { deep: "#4a7cb8", high: "#ffffff", round: 3 },
-  },
+  ...[
+    [26, -9, 4.6],
+    [31, -3, 3.8],
+    [32, 3, 3.4],
+    [29, 8, 3],
+  ].map(([x, y, size]) => ({
+    points: ellipse(x, y, size, size, 10),
+    colors: ["#dff6fa"],
+    light: 1.2,
+    outer: 2.4,
+    painted: WET,
+  })),
 ]
 /** The joint of a stone that can be moved, from the face of the wall to the right. */
 const joint: Glass = [
@@ -65,7 +74,7 @@ const hollow: Glass = [
     painted: GILT,
   },
 ]
-const APART = 44
+const APART = 50
 const STEPS = 5
 
 export const lostSteps = secretLook({
@@ -76,7 +85,7 @@ export const lostSteps = secretLook({
     const prints = Array.from({ length: STEPS }, (_, i) => {
       const one = createPart(print).view
       // The last is only the heel: its toes are in the wall.
-      one.position.set(wall + 12 - i * APART, i % 2 ? -3 : 1)
+      one.position.set(wall + 8 - i * APART, i % 2 ? 1 : 8)
       return one
     })
     const inside = createPart(hollow).view
@@ -109,7 +118,7 @@ export const lostSteps = secretLook({
         // They dry from the oldest on, and somebody always has just gone by.
         prints.forEach((one, i) => {
           const since = (time / 60 + i) % (STEPS + 1)
-          one.alpha = 0.5 + 0.45 * clamp01(1 - Math.abs(since - 2) / 2)
+          one.alpha = 0.62 + 0.38 * clamp01(1 - Math.abs(since - 2) / 2)
         })
       },
       lights: () => [
