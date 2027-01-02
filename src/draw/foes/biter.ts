@@ -4,6 +4,7 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { creep, easeIn, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc } from "./pieces"
+import type { Foe } from "@/src/sim/foes/foe"
 
 const WINE = "#74203a"
 const WINE_HIGH = "#e89058"
@@ -167,16 +168,31 @@ const corner = (points: readonly number[]): Shape => ({
   painted: { ...gold, round: 8 },
 })
 
-/** A book that has grown teeth, and flies with its own pages. */
+/** Its middle, about which it turns as it dives: so far ahead, and so far up. */
+const MIDDLE = { x: 24, y: 67 }
+/** It takes so long to bring its jaws round to the hero, and to level out. */
+const TURNS_FOR = 14
+
+/** How steeply it points down, with its jaws first. */
+const diveOf = ({ mood, moodSteps, attack, aimX, aimY }: Foe) => {
+  const part = Math.min(1, moodSteps / TURNS_FOR)
+  // What it had missed it looks after for a moment, and then it is level again.
+  const isStuck = attack === "stuck"
+  const late = isStuck ? 1 : Math.max(0, 1 - moodSteps / 30)
+  const much = { idle: 0, windup: part, strike: 1, rest: late }[mood]
+  return Math.atan2(aimY, Math.abs(aimX) || 1) * much
+}
+
+/** A heavy book that has grown teeth, and flies with its own pages. */
 export const biter: FoeGlass = {
-  scale: 0.42,
+  scale: 0.58,
   trick: ["tongue"],
   parts: {
-    body: { at: [-23, -32] },
+    body: { at: [-34, -36] },
     // It steers with the ribbon that kept somebody's place.
     tail: {
       on: "body",
-      at: [-14, 12],
+      at: [-8, 12],
       late: 0.75,
       bends: [2.8, 2.5, 2.9, 3.4],
       glass: [
@@ -392,11 +408,11 @@ export const biter: FoeGlass = {
     // As long and thin as a dart, with its wings laid back.
     strike: {
       pose: {
-        body: { x: -9, turn: 0.02, wide: 0.14, tall: -0.18 },
+        body: { x: -14, turn: 0.02, wide: 0.08, tall: -0.18 },
         upper: { turn: -0.19 },
         lower: { turn: 0.16 },
         gullet: { tall: -0.5 },
-        tongue: { wide: -0.1 },
+        tongue: { wide: -0.35 },
         nearWing: { turn: -0.7, wide: -0.24, tall: -0.25 },
         farWing: { turn: -0.9, tall: -0.2 },
         nearEar: { turn: -1.0 },
@@ -407,11 +423,11 @@ export const biter: FoeGlass = {
     // It hangs in the air with its mouth full of nothing.
     rest: {
       pose: {
-        body: { turn: 0.06, x: -2, y: 10 },
+        body: { turn: 0.06, x: -14, y: 10 },
         upper: { turn: 0 },
         lower: { turn: 0.2 },
         gullet: { tall: -0.75 },
-        tongue: { turn: 0.5, wide: -0.15 },
+        tongue: { turn: 0.5, wide: -0.35 },
         nearWing: { turn: -0.88, wide: -0.24 },
         farWing: { turn: -0.8, tall: -0.15 },
         nearEar: { turn: -1.15 },
@@ -442,26 +458,31 @@ export const biter: FoeGlass = {
   stirs({ foe, time, ahead }) {
     const { mood, moodSteps, attack, isInked } = foe
     const isStuck = mood === "rest" && attack === "stuck"
-    const beats = time * (mood === "windup" ? 0.75 : isStuck ? 1 : 0.34)
+    const beats = time * (mood === "windup" ? 0.5 : isStuck ? 0.9 : 0.19)
     // Down in a stroke, and up again slowly, as it has a whole book to carry.
     const flap = Math.sin(beats + 0.55 * Math.sin(beats))
     const calm = mood === "idle" ? 1 : 0.2
     const chew = Math.sin(time * 0.17) * 0.07 * calm
     // It snaps as it flies.
     const snap = mood === "strike" ? Math.sin(moodSteps * 0.5) * 0.15 : 0
-    const isAiming = mood === "windup" || mood === "strike"
-    const aim = isAiming ? Math.atan2(foe.aimY, Math.abs(foe.aimX) || 1) : 0
+    const dive = diveOf(foe)
     // Now and then it pulls with all its might, to get loose.
     const pull = isStuck ? Math.max(0, Math.sin(moodSteps * 0.16)) ** 3 : 0
-    const wide = { idle: 0.36, windup: 0.16, strike: 0.05, rest: 0.13 }[mood]
+    const wide = { idle: 0.36, windup: 0.3, strike: 0.05, rest: 0.13 }[mood]
     const beat = flap * (isStuck ? 0.1 + pull * 0.4 : wide)
     const drips = isInked ? 1.6 + Math.sin(time * 0.15) * 0.2 : 0
     const ear = Math.max(0, Math.sin(time * 0.043)) ** 24
     return {
+      all: {
+        turn: dive,
+        x: MIDDLE.x * (1 - Math.cos(dive)) - MIDDLE.y * Math.sin(dive),
+        y: -MIDDLE.x * Math.sin(dive) - MIDDLE.y * (1 - Math.cos(dive)),
+      },
       body: {
-        y: Math.sin(time * 0.17 + 1) * 5 * calm - flap * 4 * calm,
+        // So heavy that each stroke of its wings is seen in all of it.
+        y: -flap * 9 * calm,
         x: -pull * 7,
-        turn: aim * 0.1 + ahead * 0.012 * calm + pull * 0.12,
+        turn: ahead * 0.012 * calm + pull * 0.16,
       },
       nearWing: { turn: beat, tall: -Math.max(0, -flap) * 0.22 * calm },
       farWing: { turn: -beat * 0.8 },

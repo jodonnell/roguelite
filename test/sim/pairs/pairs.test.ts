@@ -653,13 +653,13 @@ describe("a pot that stands in a pit", () => {
 #..............................#
 #..............................#
 #......@.......................#
-##############..################
-##############..################
+##############...###############
+##############...###############
 ################################
 `)
     const { hero } = run
     const edge = 14 * CELL
-    const pot = createFoe("sloshpot", 1, edge + CELL, hero.y + 2 * CELL)
+    const pot = createFoe("sloshpot", 1, edge + 1.5 * CELL, hero.y + 2 * CELL)
     const book = createFoe("biter", 2, edge + 3 * CELL, hero.y - 3 * CELL)
     for (const foe of [pot, book]) {
       foe.moodSteps = 25
