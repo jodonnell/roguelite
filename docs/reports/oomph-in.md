@@ -3,9 +3,7 @@
 What a player tried as `/?debug&oomph=2` is what everybody sees and hears now. There is no switch any more.
 **In one sentence:** what you hit gives way, and a great blow lights up the room.
 
-![Third blow of a row, before and now; a blow on the open Notarantula, before and now](../shots/oomph-in/hits.jpg)
-
-Rows one and three are before, two and four now. Every second step of the game is shown.
+![Third blow of a row, above before, below now; then the same for a blow on the open Notarantula](../shots/oomph-in/hits.jpg)
 
 **What is gone:** strengths 1 and 3, `&stop`, the save of its own, the file that made saves for trials (nothing else used it any
 more), and the shiver that hits and falls had before. The code is in `src/session/blows.ts`
