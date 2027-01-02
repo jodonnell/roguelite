@@ -20,12 +20,12 @@ const WOOL = ["#3f6ab8", "#c8b89c", "#2c4a94"]
 /** So much of a bell rope hangs out under whoever holds it. */
 const ROPE_END = 22
 /** It is held so high over the feet of whoever hangs on it. */
-const HELD_AT = 182
+const HELD_AT = 159
 /** And the wool begins over the paw that holds it. */
-const WOOL_LONG = 290
-const WOOL_BANDS = 11
+const WOOL_LONG = 264
+const WOOL_BANDS = 10
 /** These of them are behind whoever hangs on it. */
-const HIDDEN = { from: 4, to: 9 }
+const HIDDEN = { from: 3, to: 8 }
 const DASH = 44
 const CHALK_SPEED = 45
 

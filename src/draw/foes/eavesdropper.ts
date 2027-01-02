@@ -556,7 +556,7 @@ const SHOUTS = {
 
 /** It says it is only here for the view. Its horn is for listening, and for telling. */
 export const eavesdropper: FoeGlass = {
-  scale: 0.95,
+  scale: 0.83,
   tells: true,
   // Only who has fallen down stands on the floor, and who has just got up from it.
   hovers: ({ mood, moodSteps, attack }) =>
@@ -719,12 +719,12 @@ export const eavesdropper: FoeGlass = {
           after: STARTS,
           pose: {
             ...SHOUTS,
-            hang: { turn: 0.24, y: -8 },
-            trunk: { wide: 0.5, tall: 0.24, y: 2 },
-            head: { turn: -0.24, x: 20, y: -6 },
+            hang: { turn: 0.3, y: -6 },
+            trunk: { wide: 0.7, tall: 0.34, y: 4 },
+            head: { turn: -0.3, x: 24, y: -10 },
             cheeks: { wide: 0.1, tall: 0.1 },
-            nearEar: { turn: -0.72, wide: 0.22, tall: 0.06 },
-            farEar: { turn: 0.72, wide: 0.22, tall: 0.06 },
+            nearEar: { turn: -0.5, wide: 0.3, tall: 0.12 },
+            farEar: { turn: 0.5, wide: 0.3, tall: 0.12 },
             nearTip: { turn: -0.2 },
             farTip: { turn: 0.2 },
             nearWing: { turn: 0.75, x: -12 },
@@ -738,12 +738,12 @@ export const eavesdropper: FoeGlass = {
           after: IS_FULL,
           pose: {
             ...SHOUTS,
-            hang: { turn: 0.3, y: -8 },
-            trunk: { wide: 0.6, tall: 0.3, y: 3 },
-            head: { turn: -0.3, x: 24, y: -8 },
+            hang: { turn: 0.38, y: -6 },
+            trunk: { wide: 0.86, tall: 0.44, y: 5 },
+            head: { turn: -0.38, x: 30, y: -12 },
             cheeks: { wide: 0.25, tall: 0.25 },
-            nearEar: { turn: -0.6, wide: 0.28, tall: 0.1 },
-            farEar: { turn: 0.6, wide: 0.28, tall: 0.1 },
+            nearEar: { turn: -0.42, wide: 0.36, tall: 0.15 },
+            farEar: { turn: 0.42, wide: 0.36, tall: 0.15 },
             nearWing: { turn: 0.9, x: -16 },
             farWing: { turn: -0.9, x: 16 },
             hornLight: { wide: 0, tall: 0 },
@@ -758,9 +758,9 @@ export const eavesdropper: FoeGlass = {
             ...SHOUTS,
             tube: { x: 6 },
             bell: { x: 6, wide: 0.1, tall: 0.14 },
-            hang: { turn: 0.38, y: -10 },
-            trunk: { wide: 0.62, tall: 0.14, y: 4 },
-            head: { turn: -0.38, x: 28, y: 2, tall: -0.1, wide: 0.06 },
+            hang: { turn: 0.46, y: -6 },
+            trunk: { wide: 0.9, tall: 0.26, y: 5 },
+            head: { turn: -0.46, x: 34, y: 2, tall: -0.1, wide: 0.06 },
             cheeks: { wide: 0.5, tall: 0.5 },
             nearEar: { turn: -2.62, x: 2, wide: -0.1, tall: -0.2 },
             farEar: { turn: 2.62, x: -2, wide: -0.1, tall: -0.2 },
@@ -935,6 +935,6 @@ export const eavesdropper: FoeGlass = {
     },
   },
   stirs: eavesdropperStirs,
-  glow: { color: "#a85a2a", floor: "#ffb870" },
+  glow: { color: "#6e3a1c", floor: "#ffb870" },
   splinters: [FUR, FUR_LIGHT, WING, BRASS, LINEN],
 }

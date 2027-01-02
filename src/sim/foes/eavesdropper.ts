@@ -53,15 +53,15 @@ const HOOT_SIZE = 58
 /** In this step of its strike the shout leaves its horn. */
 export const LETS_GO = 4
 /** So far from its rope the horn ends then: further if it is held level. */
-const ENDS = { least: 172, level: 40 }
+const ENDS = { least: 150, level: 35 }
 /** How far ahead of it the horn is, as it winds up and as it shouts, and how wide. */
-const HORN = { winds: 112, shouts: 184, wide: 40 }
+const HORN = { winds: 98, shouts: 160, wide: 36 }
 /** For so long after its shout it still holds it out. */
 const LOWERS = 12
 /** Its ears are wider than it is, and stand up over it. */
-const EARS = { wide: 318, above: 108, below: 60 }
+const EARS = { wide: 278, above: 72, below: 60 }
 /** Its mouth is so high up on it. */
-const MOUTH = 0.68
+const MOUTH = 0.6
 /** Its shout leaves so far from the hero at least, so that one can still meet it. */
 const LEAST_FLIGHT = 130
 
