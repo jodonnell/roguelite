@@ -7,7 +7,13 @@ import { lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse } from "../glass/shapes"
-import { SCALE, type ShotView, turnAhead, shotGlass } from "./shotView"
+import {
+  breaksInto,
+  SCALE,
+  type ShotView,
+  turnAhead,
+  shotGlass,
+} from "./shotView"
 import { createHot, DANGER } from "../danger/hot"
 
 /*
@@ -215,6 +221,9 @@ const ballFace: Glass = [
   },
 ]
 
+/** So soon after it was let go of it is as large as it stays. */
+const HELD_STEPS = 12
+
 export const championShotGlass = [
   ember,
   note,
@@ -300,15 +309,12 @@ export const championShots: Readonly<
     }
   },
   ball(glow) {
-    const { under: halo, core } = createHot(ball)
-    const isHot = glow === DANGER
-    halo.visible = isHot
-    core.visible = isHot
     const body = createPart(ball)
     const face = createPart(ballFace).view
-    const view = new Container({ children: [halo, body.view, core, face] })
+    const under = glow === DANGER ? [createHot(ball)] : []
+    const view = new Container({ children: [...under, body.view, face] })
     return {
-      view,
+      view: new Container({ children: [breaksInto(view, ball)] }),
       draw(shot, age) {
         body.flash(shot.isFriendly && age < 6)
         const way = Math.sign(shot.vx || 1)
@@ -316,7 +322,9 @@ export const championShots: Readonly<
         const fast = Math.min(0.2, Math.abs(shot.vy) * 0.014)
         body.view.rotation = age * 0.09 * way
         face.rotation = shot.vy * 0.02 * way
-        view.scale.set(SCALE * way * (1.06 - fast), SCALE * (0.96 + fast))
+        // It was a larger one that was held up.
+        const big = SCALE * (1 + 0.35 * Math.max(0, 1 - age / HELD_STEPS))
+        view.scale.set(big * way * (1.06 - fast), big * (0.96 + fast))
       },
     }
   },

@@ -6,7 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { trapKind } from "@/src/sim/stepTraps"
 import type { Corner } from "../hud/clear"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../size"
-import { CORE, EDGE, RING } from "./hot"
+import { EDGE, EMBER, RING } from "./hot"
 
 /*
  * Why the hero was hit. For half a second all else goes dark, but who did it, or what,
@@ -127,7 +127,8 @@ export const createBlame = () => {
     if (lit) {
       const { left, right, top, bottom } = lit
       for (const [color, width] of [
-        [EDGE, 15],
+        [EMBER, 18],
+        [EDGE, 14],
         [RING, 7],
       ] as const)
         sign
@@ -154,9 +155,10 @@ export const createBlame = () => {
     ]
     // Broad where it comes from, and its point is on the hero.
     for (const [color, out] of [
-      [EDGE, 1],
+      [EMBER, 1.1],
+      [EDGE, 0.92],
       [RING, 0.66],
-      [CORE, 0.36],
+      [EMBER, 0.36],
     ] as const) {
       const thick = THICK * out
       sign

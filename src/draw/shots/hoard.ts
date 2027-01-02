@@ -1,4 +1,4 @@
-import { Container, Graphics } from "pixi.js"
+import { Container } from "pixi.js"
 import type { ShotLook } from "@/src/sim/shots"
 import { line, round, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
@@ -52,24 +52,15 @@ export const hoardShotGlass = [florin, ...Object.values(KEEPSAKES)]
 
 /** It shivers for so long before it falls. */
 const SHIVERS = 13
-const WAY_DOWN = 1400
 
 export const hoardShots = {
   florin(glow) {
     const piece = shotGlass(florin, glow)
-    const way = new Graphics()
-      .rect(-18, 0, 36, WAY_DOWN)
-      .fill({ color: glow, alpha: 0.12 })
-      .rect(-1.5, 0, 3, WAY_DOWN)
-      .fill({ color: glow, alpha: 0.5 })
-    const view = new Container({ children: [way, piece] })
+    const view = new Container({ children: [piece] })
     return {
       view,
-      draw({ waits = 0, y, height, endsAt }, age) {
+      draw({ waits = 0 }, age) {
         const left = waits - age
-        way.visible = left > 0
-        way.alpha = Math.min(1, age / 8)
-        way.scale.y = endsAt ? (endsAt - y + height / 2) / WAY_DOWN : 1
         piece.rotation =
           left < SHIVERS && left > 0 ? Math.sin(age * 1.9) * 0.2 : 0
         // It turns over and over as it comes.

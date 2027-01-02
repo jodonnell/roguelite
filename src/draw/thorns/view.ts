@@ -27,7 +27,7 @@ export const springOut = (out: Out, goal: number) => {
   out.far += out.speed
 }
 
-/** Danger told by shape: whatever strikes has thorns, for eyes that can't tell red. */
+/** Danger told by shape: whatever strikes has thorns, for eyes that don't see its glow. */
 export const createThornsView = (
   comfort: Pick<Comfort, "hasThorns">,
 ): ThornsView => {

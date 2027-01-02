@@ -5,7 +5,7 @@ import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Corner } from "../hud/clear"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../size"
-import { CORE, EDGE, RING } from "./hot"
+import { EDGE, EMBER, RING } from "./hot"
 
 /** It is told of so many steps before it comes into the picture. */
 const AHEAD = 48
@@ -21,12 +21,14 @@ let shape: GraphicsContext | null = null
 const mark = () => {
   shape ??= new GraphicsContext()
     .poly(wedge)
-    .fill(EDGE)
-    .stroke({ color: EDGE, width: 26, join: "round" })
+    .fill(EMBER)
+    .stroke({ color: EMBER, width: 30, join: "round" })
+    .poly(wedge)
+    .stroke({ color: EDGE, width: 24, join: "round" })
     .poly(wedge)
     .stroke({ color: RING, width: 13, join: "round" })
     .poly(wedge)
-    .fill(CORE)
+    .fill(EMBER)
   return shape
 }
 

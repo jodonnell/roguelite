@@ -190,7 +190,7 @@ export const organShots = {
   },
   quaver(glow) {
     const falling = shotGlass(quaver, glow)
-    // Once it stands in the floor it harms nobody, and isn't red any more.
+    // Once it stands in the floor it harms nobody, and isn't hot any more.
     const standing = shotGlass(quaver, RINGS)
     const note = new Container({ children: [falling, standing] })
     const thread = new Graphics()

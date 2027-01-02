@@ -86,6 +86,7 @@ import { revengeFilms } from "./revenge"
 import { roofRoomFilms } from "./roofRooms"
 import { roofFilms } from "./roofs"
 import { signFilms } from "./signs"
+import { shotFilms } from "./shots"
 import { skylurkFilms } from "./skylurk"
 import { sloshpotFilms } from "./sloshpot"
 import { sockFilms } from "./sock"
@@ -206,6 +207,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...roofRoomFilms,
   ...rubricFilms,
   ...signFilms,
+  ...shotFilms,
   ...skylurkFilms,
   ...sloshpotFilms,
   ...slipsmithFilms,
