@@ -1,5 +1,5 @@
 import { Graphics } from "pixi.js"
-import { hunterOf } from "@/src/sim/hunter/hunter"
+import { hunterOf, sightOf } from "@/src/sim/hunter/hunter"
 import type { Run } from "@/src/sim/state"
 import { INK } from "../look"
 
@@ -25,7 +25,10 @@ export const createPurseEye = () => {
       if (!hunter) return
       time += seconds
       const isHunting = hunter.mood === "hunts"
-      const wanted = isHunting ? 1.15 : hunter.appetite * 0.9
+      // It closes as the hunter loses the trail.
+      const wanted = isHunting
+        ? 0.2 + 0.95 * sightOf(run)
+        : hunter.appetite * 0.9
       open += (wanted - open) * (1 - Math.exp(-seconds * 5))
       // It blinks now and then, more often as it wakes.
       const blink = Math.sin(time * (0.7 + open)) > 0.992 ? 0.1 : 1
