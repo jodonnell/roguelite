@@ -179,14 +179,14 @@ const flies = ({ moodSteps }: Foe, down: number, slant: number): Pose => {
   return {
     all: { tall: falls * 0.07, wide: -falls * 0.04 },
     boot: { turn: -rises * 0.3 + bows * 0.32 - falls * 0.03 },
-    foot: { turn: -bows * 0.46 - snaps * 0.36 },
+    foot: { turn: -bows * 0.46 - snaps * 0.26 },
     gullet: {
       tall: bows * 0.9 + snaps * 0.8,
       turn: -bows * 0.2 - snaps * 0.16,
     },
     shaft: {
-      turn: rises * 0.34 + bows * 0.16 - falls * 0.05,
-      tall: rises * 0.02 - bows * 0.26 + falls * 0.1,
+      turn: rises * 0.34 + bows * 0.16 + snaps * 0.16 - falls * 0.05,
+      tall: rises * 0.02 - bows * 0.26 + falls * 0.02 - snaps * 0.08,
       wide: bows * 0.06 - falls * 0.03,
     },
     loopBack: { turn: -rises * 0.6 + bows * 0.3 + falls * 1.05 + late * 0.06 },
