@@ -52,6 +52,12 @@ export const boxesOf = (foe: Foe): Box[] => {
   return [...body, ...soft.map(({ box }) => box)]
 }
 
+/** Whether two foes stand in each other. Some are far higher than their feet are wide. */
+export const standsIn = (one: Foe, other: Foe) => {
+  const [own, its] = [one, other].map((foe) => [boxOf(foe), ...boxesOf(foe)])
+  return own.some((a) => its.some((b) => overlaps(a, b)))
+}
+
 /** Where nobody is. The body comes first, also if it does no harm. */
 const NOWHERE: Box = { left: -1e6, right: -1e6, top: -1e6, bottom: -1e6 }
 

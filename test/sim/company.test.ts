@@ -11,7 +11,7 @@ import { createRoom } from "@/src/sim/room"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { foeByMark, kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, foeByMark, kindOf } from "@/src/sim/stepFoes"
 import { newRun } from "./play"
 
 const runs = Array.from({ length: 60 }, (_, seed) => newRun({ seed }))
@@ -192,6 +192,23 @@ it("no large one comes along that would only wait beside another of its kind", (
           expect(apart).toBeGreaterThan(goat.width * 2)
         }
       })
+    }
+  }
+})
+
+it("who flies and comes along isn't put into the long neck of somebody", () => {
+  for (let seed = 0; seed < 24; seed += 1) {
+    for (const { foes } of newRun({ seed, gone: MANY_GONE, part: 3 }).rooms) {
+      for (const rod of foes.filter(({ kind }) => kind === "rodomontade")) {
+        // The little ones hang around somebody, wherever that is.
+        const others = foes.filter(
+          ({ kind }) => kind !== "dingle" && kindOf(kind).flies,
+        )
+        for (const other of others) {
+          const isIn = boxesOf(rod).some((box) => overlaps(box, boxOf(other)))
+          expect(isIn, `seed ${seed}: ${other.kind}`).toBe(false)
+        }
+      }
     }
   }
 })

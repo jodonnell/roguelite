@@ -8,7 +8,7 @@ import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import type { Plan } from "./rooms/template"
 import type { Room } from "./state"
-import { createFoe, fitsAt, kindOf } from "./stepFoes"
+import { createFoe, fitsAt, kindOf, standsIn } from "./stepFoes"
 import { isOnThreshold } from "./threshold"
 
 /*
@@ -75,6 +75,9 @@ const hasItsLikeNear = ({ foes: all }: Room, name: FoeName, at: Place) =>
     ({ kind, x, y }) =>
       kind === name && Math.hypot(x - at.x, y - at.y) < FROM_ITS_LIKE,
   )
+
+const isInAnyone = ({ foes: all }: Room, foe: Foe) =>
+  all.some((one) => standsIn(one, foe))
 
 /** The row of the floor under a place, as a flier has none of its own. */
 const floorUnder = (room: Room, column: number, from: number) => {
@@ -182,7 +185,8 @@ export const addCompany = (
       const places = placesNear({ room, doors }, friend, foes[name]).filter(
         (at) =>
           fitsAt(name, room.grid, at.x, at.y) &&
-          !hasItsLikeNear(room, name, at),
+          !hasItsLikeNear(room, name, at) &&
+          !isInAnyone(room, createFoe(name, 0, at.x, at.y)),
       )
       if (places.length === 0) continue
       const { x, y } = pick(keeper, places)
