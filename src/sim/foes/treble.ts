@@ -401,7 +401,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
 }
 
 /** Her last sign comes so long before she lets go, whatever she is about to do. */
-export const LAST_SIGN = 12
+export const LAST_SIGN = 14
 /** How many steps she winds up for, as long as she doesn't hurry. */
 export const windupOf = (attack: string): number =>
   TURNS[attack]?.windupSteps ?? 0

@@ -169,6 +169,25 @@ const conductsAt = (foe: Foe) => {
   return (0.5 - part) * way * foe.facing * 1.5 + beat * 0.14
 }
 
+const TURNS_IN = 18
+/** A figure makes itself so narrow in the first steps after a turn: not this one. */
+const NARROWED = [0.5, 0.85]
+const THIN = 0.3
+const turnings = new WeakMap<Foe, { facing: number; since: number }>()
+/** She turns round as a pillar does, and for 18 steps it can be seen how. */
+const turnsRound = (foe: Foe) => {
+  const { facing } = foe
+  const last = turnings.get(foe) ?? { facing, since: TURNS_IN }
+  const since = last.facing === facing ? last.since + 1 : 0
+  turnings.set(foe, { facing, since })
+  const way = -Math.cos(Math.PI * smooth(clamp01((since + 1) / TURNS_IN)))
+  const wide = Math.abs(way) < THIN ? (way < 0 ? -THIN : THIN) : way
+  return {
+    wide: wide / (NARROWED[since] ?? 1) - 1,
+    swings: Math.sin(Math.PI * clamp01(since / (TURNS_IN + 8))),
+  }
+}
+
 /** What isn't there has no size. */
 const sized = (size: number) => ({ wide: size - 1, tall: size - 1 })
 /** The stone at her brow flashes, and she lets go. */
@@ -347,9 +366,10 @@ export const treble: FoeGlass = {
     const shout = isShouting ? Math.sin(time * 0.62 + 2) : 0
     const breath = Math.sin(time / 24)
     // She goes from hip to hip, and carries her head as if there were a book on it.
+    const round = turnsRound(foe)
     const hip = isWalking ? Math.sin(pace) : 0
-    const bounce = isWalking ? Math.abs(Math.cos(pace)) * 9 : 0
-    const steps = isWalking ? 16 : 0
+    const bounce = isWalking ? Math.abs(Math.cos(pace)) * 14 : 0
+    const steps = isWalking ? 26 : 0
     /** She hums on after she has come down on her point, as a fork does. */
     const hum =
       mood === "rest" && attack === "dive"
@@ -405,36 +425,43 @@ export const treble: FoeGlass = {
 
     return {
       all: {
+        wide: round.wide,
         turn:
           lean +
           teeters +
           strains +
           hum +
-          wriggles * 0.05 +
+          wriggles * 0.12 +
           (isShouting ? swats(moodSteps) : 0),
         x: (-HALF_HEIGHT * Math.sin(lean)) / SCALE,
         y: (-HALF_WIDTH * Math.sin(lean)) / SCALE,
       },
       hips: {
-        turn: hip * 0.08,
-        x: hip * 7,
+        turn: hip * 0.13,
+        x: hip * 11,
         y: -bounce - tugs,
       },
-      sleeve: { turn: hip * -0.07 },
+      sleeve: { turn: hip * -0.12 },
       body: {
-        turn: hip * -0.15 + trill * 0.008,
-        y: -breath * 2 - pants * 7 - hums - trill * 2,
-        x: hip * -7,
+        turn:
+          hip * -0.25 +
+          trill * 0.008 -
+          round.swings * 0.14 -
+          (isWalking ? 0.05 : 0) -
+          wriggles * 0.14,
+        y: -breath * 2 - pants * 11 - hums - trill * 2,
+        x: hip * -11,
       },
       head: {
         // It stays upright, whatever is below it.
         turn:
-          hip * 0.08 +
+          hip * 0.13 +
+          round.swings * 0.24 +
           trill * 0.022 +
           shout * -0.12 +
           breath * 0.006 +
           sobs * 0.08 +
-          pants * -0.03 -
+          pants * -0.06 -
           bounces,
         y: pants * 4,
       },
@@ -451,17 +478,17 @@ export const treble: FoeGlass = {
       flash: flashOf(foe),
       backLeg: {
         tall: (bounce - Math.max(0, -Math.sin(pace)) * steps) / glass.LEG,
-        turn: isWalking ? Math.cos(pace) * 0.3 : kick * 0.4,
+        turn: isWalking ? Math.cos(pace) * 0.42 : kick * 0.4,
       },
       frontLeg: {
         tall: (bounce - Math.max(0, Math.sin(pace)) * steps) / glass.LEG,
-        turn: isWalking ? Math.cos(pace) * -0.3 : kick * -0.4 - taps * 0.25,
+        turn: isWalking ? Math.cos(pace) * -0.42 : kick * -0.4 - taps * 0.25,
       },
       frontArm: {
         turn:
           conducts +
           rains +
-          hip * 0.08 +
+          hip * 0.16 +
           pats +
           teeters * 2 +
           wriggles * 0.1 +
@@ -472,7 +499,7 @@ export const treble: FoeGlass = {
       },
       frontHand: { turn: fans * 0.5 + rains },
       backArm: {
-        turn: -rains - hip * 0.06 - teeters * 6 + trill * 0.02 + kick * 0.05,
+        turn: -rains - hip * 0.3 - teeters * 6 + trill * 0.02 + kick * 0.05,
       },
       backFore: { turn: -rains },
       sweep: sized(falls),

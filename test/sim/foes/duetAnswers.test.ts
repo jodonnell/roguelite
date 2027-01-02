@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import { TOGETHER } from "@/src/sim/foes/duet"
 import type { Foe } from "@/src/sim/foes/foe"
 import { FLOP_AIMS } from "@/src/sim/foes/huffkin"
 import { isOpen } from "@/src/sim/foes/opening"
@@ -33,7 +32,7 @@ const isQuarrel = (run: Run) =>
 /** Both doing the same, as two that play together. */
 const beginAsOne = (run: Run, attack: string, mood: Foe["mood"]) => {
   pairOf(run).forEach((foe, i) => {
-    Object.assign(foe, { mood, attack, moodSteps: 0, x: MIDDLE + i * TOGETHER })
+    Object.assign(foe, { mood, attack, moodSteps: 0, x: MIDDLE + i * 136 })
   })
   return pairOf(run)
 }

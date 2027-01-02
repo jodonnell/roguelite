@@ -431,8 +431,9 @@ export const poses: FoeGlass["poses"] = {
   ),
   "rest knot": to(
     {
-      out: -14,
-      sinks: 8,
+      out: -30,
+      sinks: 22,
+      full: -0.08,
       front: [0.1, 0.35],
       back: [-0.1, -0.35],
       frowns: 0.2,
@@ -462,12 +463,14 @@ export const poses: FoeGlass["poses"] = {
   // She fans herself. It doesn't help.
   rest: to(
     {
-      out: -26,
-      bows: 0.1,
-      sinks: 10,
-      nods: 0.06,
-      front: [-0.75, 2.1, 0.2],
-      back: [0.35, -0.5, 0.2],
+      leans: 0.05,
+      out: -50,
+      bows: 0.2,
+      sinks: 20,
+      nods: 0.12,
+      front: [-1.15, 1.75, 0.2],
+      back: [0.55, 0.25, 0.3],
+      feet: 0.16,
       brows: -3,
       frowns: -0.25,
     },
