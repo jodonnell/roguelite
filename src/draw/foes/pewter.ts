@@ -567,17 +567,18 @@ export const pewter: FoeGlass = {
   poses: {
     idle: { pose: { ...shut, smear: HIDDEN }, steps: 16 },
     windup: {
-      // It starts: both its ends go up, its ears are flung out, and nothing of it sags.
+      // It starts: its back jumps up as that of a cat does, and its ears fly.
       pose: {
         ...open(0.6),
         ...brows(15, -0.25),
         ...paws(-0.45, 0, 0.45),
         smear: HIDDEN,
         tongue: HIDDEN,
-        face: { y: -1, x: -14, turn: -0.18 },
-        front: { turn: -0.16 },
-        back: { turn: 0.1 },
-        tail: { turn: 0.5 },
+        face: { y: -12, x: -8, turn: -0.42 },
+        middle: { y: -16 },
+        front: { turn: 0.28, x: -5 },
+        back: { turn: -0.3, x: 5 },
+        tail: { turn: 0.7 },
         nearEar: { turn: 0.78 },
         farEar: { turn: -0.78 },
         cushion: { tall: 0.35 },
