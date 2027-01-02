@@ -78,6 +78,7 @@ const OPEN_SOFT: Readonly<Record<string, number>> = { deaf: 1.3, doze: 2.2 }
 /** So many blows from one spot, and that is where he strikes next, also out of a yawn. */
 const STAYS_FOR = 4
 const ONE_SPOT = 1.5 * CELL
+const ON_HIM = 1.5 * CELL
 
 const phaseOf = ({ cracks }: Foe) => PHASES[cracks]
 
@@ -103,6 +104,10 @@ const fallOpen = (foe: Foe, run: Run, how: "deaf" | "doze", what: string) => {
 const isStoodBy = (foe: Foe, run: Run) =>
   vigilOf(foe).stays >= STAYS_FOR && Math.abs(run.hero.x - foe.x) < NEAR
 
+/** Whoever hops about on him goes wherever he goes, and is over the crook. */
+const isHoppedOn = (foe: Foe, { hero }: Run) =>
+  hero.y < foe.y - CELL && Math.abs(hero.x - foe.x) < ON_HIM
+
 const begin = (foe: Foe, run: Run) => {
   let { row } = vigilOf(foe)
   if (isStoodBy(foe, run)) {
@@ -112,12 +117,21 @@ const begin = (foe: Foe, run: Run) => {
     row = choose(foe, run)
     foe.turns += 1
   }
-  const [attack, ...rest] = row
+  const [next, ...rest] = row
+  const isOver = isHoppedOn(foe, run)
+  const isInVain = isOver && next === "crook" && vigilOf(foe).did !== "snuff"
+  const attack = isInVain ? "snuff" : next
   foe.attack = attack
   foe.aimX = loudestIn(run)
   foe.facing = sideOf(foe, foe.aimX)
   setMood(foe, "windup")
-  setVigil(foe, { row: rest, did: attack, cone: null, sent: 0 })
+  setVigil(foe, {
+    row: rest,
+    did: attack,
+    cone: null,
+    sent: 0,
+    isHoppedOn: isOver,
+  })
 }
 
 /** At first what is new, then what he likes, but nothing twice. */

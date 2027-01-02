@@ -245,6 +245,32 @@ describe("the Insomniarch", () => {
     expect(isHurtUntil(run, () => foe.mood === "rest")).toBe(false)
   })
 
+  it("brings his snuffer down right before him on who hops about on him", () => {
+    const isMet = (away: number) => {
+      const run = awake()
+      const foe = him(run)
+      const hop = (x: number) => {
+        place(run, x)
+        run.hero.y -= 2.5 * CELL
+      }
+      until(run, () => {
+        hop(foe.x)
+        return foe.mood === "windup" && foe.attack === "snuff"
+      })
+      until(run, () => {
+        hop(foe.x)
+        return foe.mood === "strike"
+      })
+      run.hero.safeSteps = 0
+      return isHurtUntil(run, () => {
+        hop(foe.x - away)
+        return foe.mood === "rest"
+      })
+    }
+    expect(isMet(0)).toBe(true)
+    expect(isMet(CONE.half * 2)).toBe(false)
+  })
+
   it("falls on whoever is before him, and lies there", () => {
     for (const away of [1, 3, 5]) {
       const run = awake()

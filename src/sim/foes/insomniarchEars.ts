@@ -21,6 +21,8 @@ export type Vigil = Readonly<{
   /** So many blows in a row came from one spot, and where that is. */
   stays: number
   spot: number
+  /** The hero hops about on him, so he brings the snuffer down at his own feet. */
+  isHoppedOn: boolean
   /** His health a step ago. */
   was: number
 }>
@@ -33,6 +35,7 @@ const AWAKE: Vigil = {
   cone: null,
   stays: 0,
   spot: 0,
+  isHoppedOn: false,
   was: Infinity,
 }
 

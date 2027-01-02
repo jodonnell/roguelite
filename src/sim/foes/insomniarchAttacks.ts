@@ -72,9 +72,14 @@ const standBy = (foe: Foe, run: Run, near: number, far: number) => {
 const snuff: Attack = {
   windupSteps: 68,
   warn(foe, run, part) {
-    followNoise(foe, run, part)
-    standBy(foe, run, POLE.near, POLE.far)
-    const { cone } = vigilOf(foe)
+    const { cone, isHoppedOn } = vigilOf(foe)
+    if (isHoppedOn) {
+      foe.vx = 0
+      foe.aimX = foe.x
+    } else {
+      followNoise(foe, run, part)
+      standBy(foe, run, POLE.near, POLE.far)
+    }
     const from = cone ?? { x: foe.x, y: foe.y - HANGS }
     const x = from.x + (foe.aimX - from.x) * (part > IS_SET ? 0.5 : 0.22)
     setVigil(foe, { cone: { x, y: foe.y - HANGS } })
