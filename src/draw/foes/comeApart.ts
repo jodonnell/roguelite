@@ -304,7 +304,10 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   lonesole: {
     most: "springs",
-    but: { sails: ["bow", "tongue"], topples: ["boot"] },
+    but: {
+      sails: ["tongue", "loopBack", "loopFront"],
+      topples: ["foot", "shaft"],
+    },
   },
   lumbago: {
     most: "topples",
