@@ -1,28 +1,69 @@
-import { beats, boing, chime, click, creak, knock, squeak } from "../materials"
+import {
+  COCKS,
+  LIFTS,
+  STARTS,
+  SWING_STEPS,
+  TAPS,
+  TUGS,
+} from "@/src/sim/foes/circumspectLegs"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import {
+  beats,
+  boing,
+  chime,
+  click,
+  creak,
+  knock,
+  squeak,
+  thump,
+} from "../materials"
 import { later, noise, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
-/** Compasses: a screw that is turned, notch by notch, and then a pencil in a hurry. */
+const seconds = (steps: number) => steps / STEPS_PER_SECOND
+
+/** Compasses: a screw that is turned, notch by notch, and a pencil that comes down. */
 export const circumspect: Partial<FoeVoice> = {
   windup(synth) {
-    beats(11, 0.92, 1.5).forEach((after, i) => {
-      click(synth, { pitch: 520 + i * 62, loud: 0.15 + i * 0.01, after })
+    // It snaps shut, and opens again as far as the hero is off. There it taps.
+    knock(synth, { pitch: 470, loud: 0.22, after: 0.02 })
+    for (const after of beats(5, seconds(TAPS - STARTS - 5))) {
+      const pitch = 430 + after * 500
+      click(synth, { pitch, loud: 0.13, after: after + seconds(STARTS + 3) })
+    }
+    knock(synth, { pitch: 620, loud: 0.34, after: seconds(TAPS) })
+    // Up goes the leg, and the screw with it.
+    const lifts = { after: seconds(LIFTS), attack: 0.4, length: 0.2 }
+    creak(synth, { from: 150, to: 350, loud: 0.15, ...lifts })
+    beats(9, seconds(COCKS - LIFTS) - 0.04, 1.4).forEach((after, i) => {
+      const at = after + seconds(LIFTS)
+      click(synth, { pitch: 560 + i * 60, loud: 0.12 + i * 0.012, after: at })
     })
-    const strain = { length: 0.3, attack: 0.5, loud: 0.13 }
-    creak(synth, { from: 170, to: 330, after: 0.2, ...strain })
+    // The last sign: it is as far back as it goes, and its eyeglass rings.
+    const last = seconds(COCKS)
+    knock(synth, { pitch: 880, loud: 0.3, after: last })
+    chime(later(synth, last), 1568, 0.24, 0.22)
   },
   strike(synth) {
-    // Once around, and the lead is pressed hard.
-    const scratch = { attack: 0.05, length: 0.4, loud: 0.42, q: 1.6 }
-    noise(synth, { from: 1500, to: 3400, ...scratch })
-    const body = { attack: 0.06, length: 0.34, loud: 0.16 }
-    squeak(synth, { from: 340, to: 720, ...body })
-    knock(synth, { pitch: 380, loud: 0.4, after: 0.42 })
+    // All the way around, and into the floor.
+    const swish = { attack: seconds(SWING_STEPS) * 0.8, length: 0.08 }
+    noise(synth, { from: 500, to: 3000, loud: 0.42, q: 1.6, ...swish })
+    const down = later(synth, seconds(SWING_STEPS))
+    thump(down, 82, 0.5)
+    knock(down, { pitch: 340, loud: 0.45 })
+    boing(down, { from: 520, to: 300, loud: 0.13, after: 0.03, length: 0.4 })
   },
   rest(synth) {
-    // It comes down on both feet again, one after the other.
-    knock(synth, { pitch: 300, loud: 0.2 })
-    knock(synth, { pitch: 250, loud: 0.2, after: 0.13 })
+    // It pulls, and the point doesn't come.
+    TUGS.slice(0, 2).forEach((tug, i) => {
+      const pulls = { after: seconds(tug), attack: 0.08, length: 0.08 }
+      squeak(synth, {
+        from: 300 + i * 50,
+        to: 470 + i * 70,
+        loud: 0.1,
+        ...pulls,
+      })
+    })
   },
   hit(synth) {
     chime(synth, vary(880, 0.06), 0.3, 0.16)

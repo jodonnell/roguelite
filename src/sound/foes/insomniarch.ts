@@ -1,3 +1,5 @@
+import { ATTACKS, LAST_SIGN } from "@/src/sim/foes/insomniarchAttacks"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import {
   beats,
   breath,
@@ -9,16 +11,7 @@ import {
   squeak,
   thump,
 } from "../materials"
-import {
-  bar,
-  bell,
-  later,
-  noise,
-  slower,
-  type Synth,
-  tone,
-  vary,
-} from "../synth"
+import { bar, bell, later, noise, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 type Sounds = Readonly<Record<string, (synth: Synth) => void>>
@@ -39,49 +32,74 @@ const bleat = (synth: Synth, pitch: number, after: number, loud: number) => {
   }
 }
 
-/** Each of his attacks has a warning of its own, to be known by ear. */
+/** He pricks up his ears: every warning of his begins with that. */
+const hears = (synth: Synth) => {
+  squeak(synth, { from: 440, to: 659, length: 0.09, loud: 0.16 })
+  breath(synth, { from: 700, to: 1500, length: 0.1, loud: 0.16 })
+}
+/** And each ends with the same sign, as long before the blow: a gasp, and the bell of his cap. */
+const gasps = (synth: Synth) => {
+  bell(synth, { pitch: 1319, length: 0.16, loud: 0.2 })
+  const gasp = { attack: 0.1, length: 0.04, loud: 0.34, q: 2 }
+  noise(synth, { from: 500, to: 2100, ...gasp })
+}
+/** His mantle is flung open. */
+const billows = (synth: Synth, after: number, loud = 0.3) =>
+  noise(synth, { from: 260, to: 620, after, attack: 0.1, length: 0.16, loud })
+
+/**
+ * Between those two, each of his attacks has a warning of its own, to be known by ear. What is
+ * heard goes with what he does: the seconds are those of `insomniarchActs.ts`.
+ */
 const WINDUPS: Sounds = {
-  /** The brass cone is lifted, and hums as a glass does when a finger goes round it. */
+  /** He groans under the brass cone, heaves it up, and it hums as it hangs there. */
   snuff(synth) {
-    bell(synth, { pitch: 392, length: 0.5, loud: 0.16, bent: 0.01 })
-    const hum = { attack: 0.5, length: 0.2, loud: 0.26 }
-    tone(synth, { type: "triangle", from: 196, to: 392, ...hum })
-    noise(synth, { from: 400, to: 1300, q: 5, ...hum, loud: 0.3 })
+    creak(synth, { from: 120, to: 90, after: 0.14, length: 0.2, loud: 0.3 })
+    billows(synth, 0.4)
+    const there = later(synth, 0.42)
+    bell(there, { pitch: 392, length: 0.6, loud: 0.18, bent: 0.01 })
+    const hum = { attack: 0.5, length: 0.16, loud: 0.26 }
+    tone(there, { type: "triangle", from: 196, to: 392, ...hum })
+    noise(there, { from: 400, to: 1300, q: 5, ...hum, loud: 0.28 })
   },
-  /** The pole is drawn back over the floor. It scrapes, downwards. */
+  /** The pole is drawn back over the floor, and the wood groans as he winds himself up. */
   crook(synth) {
-    creak(synth, { from: 210, to: 120, attack: 0.3, length: 0.2, loud: 0.3 })
-    for (const after of [0, 0.17, 0.34, 0.5]) {
-      const scrape = { after, attack: 0.03, length: 0.11, loud: 0.34, q: 3 }
-      noise(synth, { from: 1000 - after * 900, to: 380, ...scrape })
+    for (const after of [0.14, 0.26, 0.38]) {
+      const scrape = { after, attack: 0.03, length: 0.1, loud: 0.34, q: 3 }
+      noise(synth, { from: 1000 - after * 1200, to: 380, ...scrape })
     }
+    const wood = { after: 0.5, attack: 0.3, length: 0.14, loud: 0.3 }
+    creak(synth, { from: 120, to: 220, ...wood })
   },
-  /** He yawns, and two sheep answer. */
+  /** He hugs himself, and then opens his arms with a yawn, and two sheep answer. */
   sheep(synth) {
-    const yawn = { attack: 0.16, length: 0.36, loud: 0.28, cutoff: 900 }
-    tone(synth, { type: "sawtooth", from: 262, to: 131, ...yawn })
+    const yawn = { after: 0.16, attack: 0.16, length: 0.4, cutoff: 900 }
+    tone(synth, { type: "sawtooth", from: 262, to: 131, loud: 0.28, ...yawn })
+    billows(synth, 0.42, 0.2)
     bleat(synth, 392, 0.46, 0.2)
-    bleat(synth, 466, 0.7, 0.2)
+    bleat(synth, 466, 0.64, 0.2)
   },
-  /** He winds them up. */
+  /** He winds one up, tooth by tooth, until its spring can't go any further. */
   clocks(synth) {
-    for (const [i, start] of [0, 0.3, 0.58].entries()) {
-      for (const after of beats(6, 0.2)) {
+    for (const [i, start] of [0.3, 0.52, 0.72].entries()) {
+      for (const after of beats(5, 0.15)) {
         const pitch = 900 + i * 260
         click(synth, { pitch, after: start + after, loud: 0.3 })
       }
     }
-    const spring = { after: 0.58, attack: 0.16, length: 0.06, loud: 0.2 }
+    const spring = { after: 0.66, attack: 0.24, length: 0.06, loud: 0.2 }
     tone(synth, { from: 330, to: 660, ...spring })
   },
   /** He is asleep on his feet: a long yawn that goes up, and boards that give way. */
   topple(synth) {
-    const yawn = { attack: 0.42, length: 0.36, loud: 0.3, cutoff: 1000 }
-    tone(synth, { type: "sawtooth", from: 147, to: 294, ...yawn })
-    for (const after of [0.1, 0.34, 0.54])
-      creak(synth, { from: 150, to: 230, after, length: 0.14, loud: 0.26 })
+    const yawn = { after: 0.12, attack: 0.56, length: 0.4, cutoff: 1000 }
+    tone(synth, { type: "sawtooth", from: 147, to: 294, loud: 0.3, ...yawn })
+    for (const after of [0.3, 0.62, 0.92])
+      creak(synth, { from: 150, to: 230, after, length: 0.18, loud: 0.26 })
   },
 }
+const signOf = (attack: string) =>
+  (ATTACKS[attack].windupSteps - LAST_SIGN) / STEPS_PER_SECOND
 
 const STRIKES: Sounds = {
   snuff(synth) {
@@ -89,6 +107,9 @@ const STRIKES: Sounds = {
     const there = later(synth, 0.15)
     thump(there, 74, 0.62, 0.3)
     bell(there, { pitch: 196, length: 0.9, loud: 0.3, bent: 0.012 })
+    // It is stuck, and he tugs at it twice.
+    for (const after of [0.4, 0.6])
+      squeak(synth, { from: 294, to: 392, after, length: 0.1, loud: 0.14 })
   },
   crook(synth) {
     noise(synth, { from: 300, to: 1200, attack: 0.08, length: 0.3, loud: 0.42 })
@@ -130,6 +151,9 @@ const ANTICS: Sounds = {
   falls(synth) {
     thump(synth, 58, 0.8, 0.4)
     knock(synth, { pitch: 110, after: 0.05, loud: 0.3 })
+    // And there he sleeps, for a moment.
+    const snore = { after: 0.55, attack: 0.3, length: 0.2, cutoff: 460 }
+    tone(synth, { type: "sawtooth", from: 78, to: 98, loud: 0.2, ...snore })
     bell(synth, {
       pitch: 196,
       after: 0.08,
@@ -166,13 +190,14 @@ const ANTICS: Sounds = {
   },
 }
 
-/** He warns for so much longer than these were written for. */
-const LONGER = 1.32
-
 /** The boss: an old king who hasn't slept for three hundred years, and hears a pin. */
 export const insomniarch: Partial<FoeVoice> = {
-  windup: (synth, attack) =>
-    WINDUPS[attack]?.(attack === "sheep" ? synth : slower(synth, LONGER)),
+  windup(synth, attack) {
+    if (!(attack in WINDUPS)) return
+    hears(synth)
+    WINDUPS[attack](synth)
+    gasps(later(synth, signOf(attack)))
+  },
   strike: (synth, attack) => STRIKES[attack]?.(synth),
   antics: ANTICS,
   hit(synth) {

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { foes } from "@/src/sim/foes"
-import { topOf } from "@/src/sim/foes/rodomontade"
+import {
+  COMES_LOOSE_AT,
+  DUCKED_AT,
+  LAST_STEPS,
+  PEEKS_AT,
+  pointsAt,
+  topOf,
+} from "@/src/sim/foes/rodomontade"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -62,8 +69,50 @@ describe("the rodomontade", () => {
     const head = boxOf(run.hero).top
     expect(topOf(rodOf(run))).toBeLessThan(head)
     playUntil(run, () => mood(run) === "windup")
-    play(run, {}, 12)
+    play(run, {}, DUCKED_AT)
     expect(topOf(rodOf(run))).toBeGreaterThan(head)
+  })
+
+  it("points at who will be struck, and can be hit at that arm", () => {
+    const run = runIn(FLAT)
+    playUntil(run, () => !!rodOf(run).bolt?.isSet)
+    const rod = rodOf(run)
+    const side = Math.sign(run.hero.x - rod.x)
+    expect(rod.facing).toBe(side)
+    expect(Math.sign(Math.cos(pointsAt(rod) ?? 0))).toBe(side)
+    const reach = Math.max(
+      ...boxesOf(rod).map(({ left, right }) =>
+        side > 0 ? right - rod.x : rod.x - left,
+      ),
+    )
+    expect(reach).toBeGreaterThan(rod.width)
+  })
+
+  it("gives the same last sign, whoever is going to be struck", () => {
+    for (const isHit of [false, true]) {
+      const run = runIn(FLAT)
+      playUntil(run, () => mood(run) === "windup")
+      if (isHit) hurtFoe(run, rodOf(run), 5, 1)
+      const isShut = () =>
+        run.events.some(
+          (event) => event.type === "antic" && event.what === "shuts",
+        )
+      playUntil(run, isShut)
+      const from = run.step
+      playUntil(run, () => mood(run) === "strike")
+      expect(run.step - from).toBeCloseTo(LAST_STEPS, -1)
+    }
+  })
+
+  it("is stuck with its neck after that, and can be hit", () => {
+    const run = runIn(FLAT)
+    playUntil(run, () => mood(run) === "rest")
+    play(run, {}, PEEKS_AT + 6)
+    const stuck = topOf(rodOf(run))
+    play(run, {}, COMES_LOOSE_AT - PEEKS_AT - 8)
+    expect(topOf(rodOf(run))).toBe(stuck)
+    playUntil(run, () => mood(run) === "idle")
+    expect(topOf(rodOf(run))).toBeLessThan(stuck)
   })
 
   it("can be hit at its rod only while that is up", () => {
@@ -91,7 +140,7 @@ describe("the rodomontade", () => {
 
   it("has it strike another foe that is higher, and spare the hero", () => {
     const run = runIn(FLAT)
-    const flier = createFoe("dandelord", 77, 13 * CELL, 4 * CELL)
+    const flier = createFoe("dandelord", 77, 16 * CELL, 4 * CELL)
     run.rooms[run.at].foes.push(flier)
     playUntil(
       run,
@@ -146,6 +195,9 @@ describe("the rodomontade", () => {
 #.........##########
 #.........##########
 #.........##########
+#.........##########
+#.........##########
+#.........##########
 #.....D............#
 #@.................#
 ####################
@@ -159,8 +211,8 @@ describe("the rodomontade", () => {
       }
     }
     const { grid } = run.rooms[run.at]
-    expect(fitsAt("rodomontade", grid, 5.5 * CELL, 6 * CELL)).toBe(true)
-    expect(fitsAt("rodomontade", grid, 14.5 * CELL, 6 * CELL)).toBe(false)
+    expect(fitsAt("rodomontade", grid, 5.5 * CELL, 9 * CELL)).toBe(true)
+    expect(fitsAt("rodomontade", grid, 14.5 * CELL, 9 * CELL)).toBe(false)
   })
 
   it("hurts nobody that touches it, but by lightning", () => {

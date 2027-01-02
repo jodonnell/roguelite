@@ -11,6 +11,7 @@ import {
   isRally,
   isServed,
   partsOf,
+  RINGS_BEFORE,
   riseTo,
 } from "./butlerflyAttacks"
 import { type DishName, setTray, towerOf, trayOf } from "./butlerflyTray"
@@ -78,7 +79,7 @@ const MINDS_AFTER = 80
 const DOWN_STEPS = 200
 const DOWN_SOFT = 2
 /** Whoever stands higher than this is over him, and not before him. */
-const HEAD_HIGH = 130
+const HEAD_HIGH = 150
 
 const phaseOf = ({ cracks }: Foe) => PHASES[cracks]
 const isAtFeet = (foe: Foe, { hero }: Run) =>
@@ -165,10 +166,14 @@ const isInAir = ({ shots }: Run, look: string) =>
 /** What he does on his feet, also once he flies. */
 const GROUNDED: readonly string[] = ["cloche", "cloth", "lid"]
 
+/** For so long he winds up for what he does now. */
+export const windupOf = (foe: Foe): number =>
+  Math.ceil((ATTACKS[foe.attack]?.windupSteps ?? 0) * phaseOf(foe).pace)
+
 const attack = (foe: Foe, run: Run) => {
   const { attack: name, moodSteps } = foe
-  const { windupSteps, strike, restSteps } = ATTACKS[name]
-  const { pace, walks, hovers } = phaseOf(foe)
+  const { strike, restSteps } = ATTACKS[name]
+  const { walks, hovers } = phaseOf(foe)
   foe.vx = 0
   foe.vy = 0
   if (foe.mood === "strike") {
@@ -185,7 +190,9 @@ const attack = (foe: Foe, run: Run) => {
     // His napkin only reaches so far, so he comes along with it.
     const far = (run.hero.x - foe.x) * foe.facing
     if (name === "napkin" && far > CLOSE) foe.vx = foe.facing * walks
-    if (foe.moodSteps >= windupSteps * pace) setMood(foe, "strike")
+    const left = windupOf(foe) - foe.moodSteps
+    if (left === RINGS_BEFORE) antic(foe, run, "rings")
+    if (left <= 0) setMood(foe, "strike")
     return
   }
   if (isRally(name) && isInAir(run, name)) {
@@ -330,8 +337,8 @@ const feels = (foe: Foe, run: Run, { look }: Felt) => {
 export const butlerfly: FoeKind = {
   name: "Butlerfly",
   mark: "F",
-  width: 84,
-  height: 214,
+  width: 96,
+  height: 250,
   health: HEALTH,
   fury: ({ attack }) => (attack === "lid" ? LID_FURY : 1),
   weight: 100,

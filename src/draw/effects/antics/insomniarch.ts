@@ -6,20 +6,14 @@ const WOOLLY = ["#fffdf2", "#eee6ff", "#cfdcff"]
 const over = ({ x, y }: At, by: number) => ({ x, y: y - by })
 
 export const insomniarch: Antics = {
-  wakes(at, { ring, say }) {
-    ring(over(at, -40), 150, NIGHTLY, 18)
-    say("WHO is WALKING?", over(at, 20), { color: CREAM, size: 1.05 })
-  },
+  wakes: (at, { say }) =>
+    say("WHO is WALKING?", over(at, 20), { color: CREAM, size: 1.05 }),
   yawns: (at, { say }) =>
     say("Haaah...", over(at, 10), { color: CREAM, size: 0.85 }),
-  one: (at, { ring, say }) => {
-    ring(over(at, -60), 110, NIGHTLY, 14)
-    say("One...", over(at, 130), { color: "#cfe0ff", size: 1.3 })
-  },
-  two: (at, { ring, say }) => {
-    ring(over(at, -60), 130, NIGHTLY, 16)
-    say("Two...", over(at, 130), { color: "#cfe0ff", size: 1.4 })
-  },
+  one: (at, { say }) =>
+    say("One...", over(at, 130), { color: "#cfe0ff", size: 1.3 }),
+  two: (at, { say }) =>
+    say("Two...", over(at, 130), { color: "#cfe0ff", size: 1.4 }),
   deafened(at, { ring, burst, glow, crack, say, shakeBy }) {
     const ear = over(at, -40)
     ring(ear, 190, NIGHTLY, 20)
@@ -29,9 +23,8 @@ export const insomniarch: Antics = {
     say("My EAR!", over(at, 20), { color: "#ffe08a", size: 1.05 })
     shakeBy(11)
   },
-  falls(at, { dust, ring, burst, shakeBy }) {
+  falls(at, { dust, burst, shakeBy }) {
     dust(at, { count: 14, speed: 12, size: 32, vy: -2 })
-    ring(at, 200, NIGHTLY, 16)
     burst(at, { count: 8, colors: WOOLLY, vy: -6, speed: 9, size: 20 })
     shakeBy(14)
   },
@@ -47,9 +40,8 @@ export const insomniarch: Antics = {
     burst(at, { count: 16, colors: NIGHTLY, vy: -9, speed: 11, size: 26 })
     shakeBy(12)
   },
-  snuffs(at, { dust, ring, shakeBy }) {
-    dust(at, { count: 9, speed: 9, size: 28, vy: -2 })
-    ring(at, 100, ["#ffe08a", "#fff6c0"], 10)
+  snuffs(at, { dust, shakeBy }) {
+    dust(at, { count: 12, speed: 10, size: 30, vy: -2 })
     shakeBy(9)
   },
   rings(at, { ring, shakeBy }) {

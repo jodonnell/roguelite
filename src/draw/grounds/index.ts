@@ -3,31 +3,21 @@ import type { FoeName } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
 import { circumspect } from "./circumspect"
 import { crumbailiff } from "./crumbailiff"
-import { gavelkind } from "./gavelkind"
-import { insomniarch } from "./insomniarch"
 import { lumbago } from "./lumbago"
 import type { Ground } from "./ground"
 import { inglecrook } from "./inglecrook"
-import { hatboa } from "./hatboa"
-import { rubric } from "./rubric"
 import { skylurk } from "./skylurk"
 import { rodomontade } from "./rodomontade"
-import { yolkel } from "./yolkel"
 import { sockdolager } from "./sockdolager"
 
 /** Those that do something to the floor. */
 const grounds: Partial<Record<FoeName, () => Ground>> = {
   circumspect,
   crumbailiff,
-  gavelkind,
   inglecrook,
-  insomniarch,
   lumbago,
-  hatboa,
-  rubric,
   skylurk,
   rodomontade,
-  yolkel,
   sockdolager,
 }
 
