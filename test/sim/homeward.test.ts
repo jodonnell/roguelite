@@ -59,6 +59,10 @@ describe("the ways home of a castle", () => {
       const { exits } = castle.rooms[castle.start]
       if (exits.some(({ to }) => to === room)) beside += 1
     }
+    // Few castles have two, so it looks for one until it is found.
+    for (let seed = 1; seed <= 100 && !counts.has(2); seed += 1) {
+      counts.add(waysHomeOf(newRun({ part: parts.length - 1, seed })).length)
+    }
     expect([...counts].sort()).toEqual([1, 2])
     expect(beside).toBeLessThan(everywhere.length / 3)
   })
