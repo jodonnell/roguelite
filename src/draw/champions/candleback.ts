@@ -112,12 +112,17 @@ export const candleback = dress("candleback", {
         head: { x: -8, y: -2, turn: -0.16, wide: 0.08, tall: 0.1 },
         horn: { turn: 0 },
         jaw: { turn: 0.7 },
-        gleam: { wide: -1, tall: -1 },
         ...Object.fromEntries(
-          [0, 1, 2, 3, 4, 5].flatMap((i) => [
-            [`leg${i}`, { turn: 0 }],
-            [`foot${i}`, { turn: 0 }],
-          ]),
+          [
+            "leg0",
+            "leg1",
+            "leg2",
+            "leg3",
+            "leg5",
+            "foot0",
+            "foot1",
+            "foot2",
+          ].map((name) => [name, { turn: 0 }]),
         ),
         ...Object.fromEntries(
           [0, 1, 2, 3, 4].map((i) => [
@@ -136,7 +141,6 @@ export const candleback = dress("candleback", {
         head: { x: -14, y: 4, turn: 0.05, wide: 0.06 },
         horn: { turn: 0 },
         jaw: { turn: 0.45 },
-        gleam: { wide: -1, tall: -1 },
         ...Object.fromEntries(
           [0, 1, 2, 3, 4].map((i) => [`flame${i}`, { tall: -0.8, wide: -0.5 }]),
         ),
