@@ -14,6 +14,7 @@ import { weaponLooks } from "@/src/draw/weapons"
 import { armWith } from "@/src/draw/weapons/weapon"
 import { blowStats, swingPhase } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
+import { highReach } from "@/src/sim/strike"
 import type { Input } from "@/src/sim/input"
 import type { WeaponName } from "@/src/sim/weapons"
 import { weaponNames, weaponOf } from "@/src/sim/weapons/rack"
@@ -78,15 +79,15 @@ describe.each(pairs)("the %s in the hands of the %s", (weapon, hero) => {
     }
   })
 
-  it("goes as far up as it hits, if it can go up", () => {
+  it("goes as far up as it hits", () => {
     const { run, glass, phase, placeOf, step } = follow(weapon, hero)
-    const { goesHigh, isThrown, reach } = run.stats
-    if (!goesHigh || isThrown) return
+    const { isThrown, isLoose } = run.stats
+    if (isThrown || isLoose || hero === "beekeeper") return
     for (let i = 0; i < 20; i += 1) step()
     step({ attack: true, up: true })
     while (phase() !== "active") step()
     const { x, y } = placeOf(tipOf(glass))
-    const highest = run.hero.height / 2 + reach
+    const highest = run.hero.height / 2 + highReach(run.stats)
     expect(Math.abs(x)).toBeLessThan(46)
     expect(-y).toBeGreaterThan(highest * 0.9)
     expect(-y).toBeLessThan(highest * 1.1)

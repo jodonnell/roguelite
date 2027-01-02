@@ -19,6 +19,7 @@ import type { Glass } from "@/src/draw/glass/paintPart"
 import { createPoser } from "@/src/draw/pose"
 import { blowStats, swingPhase } from "@/src/sim/hero"
 import { heroes, type HeroName } from "@/src/sim/heroes"
+import { highReach } from "@/src/sim/strike"
 import type { Input } from "@/src/sim/input"
 import { play, runIn } from "@/test/sim/play"
 
@@ -140,6 +141,26 @@ describe.each(swinging)("the %s", (name) => {
         step()
       }
       while (phase()) step()
+    }
+  })
+
+  it("is as far up as it hits in the first step of each cut upwards", () => {
+    const { run, glass, blow, phase, pose, step } = follow(name)
+    const { scale, hip } = anatomyOf(glass)
+    for (let i = 0; i < 20; i += 1) step()
+    step({ attack: true, up: true })
+    while (phase() !== "active") step({ up: true })
+    const highest = run.hero.height / 2 + highReach(blow())
+    for (let now = cutOf(run); now; now = cutOf(run)) {
+      if (now.at === 0) {
+        const isFar = now.cut % 2 === 1 && glass.farWeapon !== undefined
+        const held = isFar ? farHandOf(pose()) : pose()
+        const { x, y } = placeOnWeapon(held, hip, glass.weaponLength)
+        expect.soft(Math.abs(x * scale)).toBeLessThan(46)
+        expect.soft(-y * scale).toBeGreaterThan(highest * 0.9)
+        expect.soft(-y * scale).toBeLessThan(highest * 1.1)
+      }
+      step({ up: true })
     }
   })
 
