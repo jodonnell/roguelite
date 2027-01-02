@@ -65,7 +65,10 @@ export const crownedFilms: Readonly<Record<string, () => Scene>> =
   Object.fromEntries(
     KINDS.flatMap((kind) => [
       [`crowned-${kind}-comes`, scene(kind, { steps: 90 })],
-      [`crowned-${kind}-tricks`, scene(kind, { isOn: true, steps: 280 })],
+      [
+        `crowned-${kind}-tricks`,
+        scene(kind, { isOn: true, steps: kind === "moonbob" ? 440 : 280 }),
+      ],
       [
         `crowned-${kind}-falls`,
         scene(kind, {

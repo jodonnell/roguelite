@@ -1,4 +1,7 @@
+import { SWELLS } from "@/src/sim/champions/moonbob"
 import type { FoeName } from "@/src/sim/foes"
+import { ACROSS_STEPS } from "@/src/sim/foes/moonbob"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import {
   beats,
   breath,
@@ -106,6 +109,35 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
         const star = { after: 0.1 + i * 0.16, length: 0.24, loud: 0.17 }
         bell(synth, { pitch, bent: 0.02, ...star })
       }
+    },
+    strike(synth) {
+      // Across, as ever. Then she takes a deep breath up there.
+      const across = { attack: 0.7, length: 0.44, loud: 0.42, q: 1.1 }
+      noise(synth, { from: 240, to: 640, ...across })
+      tone(synth, { from: 52, to: 92, attack: 0.7, length: 0.44, loud: 0.34 })
+      const there = ACROSS_STEPS / STEPS_PER_SECOND
+      const signs = there + SWELLS.tells / STEPS_PER_SECOND
+      const puffs = there + SWELLS.puffs / STEPS_PER_SECOND
+      const swells = { after: there, attack: 0.42, length: 0.1, loud: 0.3 }
+      squeak(synth, { from: 196, to: 587, ...swells })
+      noise(synth, { from: 500, to: 2200, ...swells })
+      // The last sign is that of her kind: it rings twice.
+      bell(synth, { pitch: 1047, after: signs, length: 0.1, loud: 0.2 })
+      bell(synth, {
+        pitch: 1568,
+        after: signs + 0.07,
+        length: 0.2,
+        loud: 0.24,
+      })
+      // And out with all of them.
+      const puff = { after: puffs, attack: 0.01, length: 0.24, loud: 0.42 }
+      noise(synth, { from: 2400, to: 320, ...puff })
+      for (const [i, note] of ["A5", "F5", "D5"].entries()) {
+        const star = { after: puffs + i * 0.06, length: 0.2, loud: 0.16 }
+        bell(synth, { pitch: pitchOf(note), ...star })
+      }
+      const back = { after: puffs + 0.2, attack: 0.55, length: 0.35, q: 1.1 }
+      noise(synth, { from: 560, to: 250, ...back, loud: 0.34 })
     },
   },
   omnibus: {
