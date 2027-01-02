@@ -21,7 +21,7 @@ const PANES = [
   { to: 0.34, color: "#c8641c" },
   { to: 0.62, color: "#f0921e" },
   { to: 0.84, color: "#ffb52a" },
-  { to: 1, color: "#ffd860" },
+  { to: 1, color: "#ffcb4a" },
 ]
 
 const pairOf = ({ x, y }: PointData) => [x, y] as const
@@ -82,7 +82,7 @@ export const drawStroke = (
     const from = PANES[i - 1]?.to ?? 0
     trace(from, to, 0, 0.27).fill({ color, alpha })
   })
-  trace(0.1, 1, -3, 0.07).fill({ color: "#fff2b8", alpha })
+  trace(0.3, 1, -3, 0.05).fill({ color: "#fff2b8", alpha })
   for (const { to } of PANES.slice(0, -1)) {
     const inner = 1 - thickAt(to, 0.27)
     ribbon.moveTo(...pairOf(at(partAt(to), 1)))

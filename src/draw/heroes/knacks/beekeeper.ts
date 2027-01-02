@@ -323,20 +323,18 @@ export const beekeeper: KnackLook = {
           return
         // All of them at once, right through it.
         case "swoop":
-          sparks.glow(at, 130 + force * 160, "#ffc42e")
-          sparks.ring(at, 130 + force * 130, HONEY)
+          sparks.ring(at, 130 + force * 100, HONEY)
           sparks.crack(at, {
             way: Math.PI / 2,
-            reach: 120 + force * 160,
-            count: 9,
+            reach: 110 + force * 120,
+            count: 7,
             colors: HONEY,
           })
           sparks.burst(at, { count: 20, size: 26, vy: -5, ...HONEYED })
           return
         // It is thick, and some of it flies on.
         case "honey":
-          sparks.ring(at, 100, HONEY)
-          sparks.crack(at, { reach: 90, colors: HONEY })
+          sparks.crack(at, { reach: 80, colors: HONEY })
           sparks.burst(at, { count: 12, size: 22, vy: -3, ...HONEYED })
           return
         // They look about for her, and turn back.
