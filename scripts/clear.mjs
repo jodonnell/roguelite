@@ -6,6 +6,7 @@
  *
  * After `--`, `--ways=off,a,b` measures several ways of showing them on the very same
  * steps, `--every=12` says how many steps apart, and `--json=file` keeps it all.
+ * `--oomph=2` measures it with more weight in blows (see `src/session/oomph.ts`).
  * `--cost` tells instead what a frame takes in each way: for one fight, about a minute.
  *
  * "Clear" is how far a foe is in light and color from what is right around it, for each
@@ -36,7 +37,7 @@ const QUIET = 3
 const studio = await openStudio({
   root,
   out: `${root}/node_modules/.cache/clear`,
-  page: "scripts/film/clear.html",
+  page: `scripts/film/clear.html?oomph=${option("oomph", "0")}`,
   size: { width: 960, height: 540 },
 })
 const first = await studio.openPage()

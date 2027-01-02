@@ -241,6 +241,10 @@ export const createHeroView = (sparks: Sparks): HeroView => {
         tip: spotIn(tip),
       }
     },
+    blaze(much) {
+      shown?.figure.blaze(much)
+      shown?.other?.blaze(much)
+    },
     far,
     gauge,
     step(run) {

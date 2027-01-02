@@ -46,7 +46,7 @@ const tintAt = (light: number) =>
   Math.round(mix(66, 255, light))
 
 /** The ways on, side by side. A family that has just begun has fewer. */
-const CHOICES: Readonly<Record<TitleChoice, string>> = {
+export const CHOICES: Readonly<Record<TitleChoice, string>> = {
   goOn: "Go on",
   giveUp: "Give up this run",
   begin: "Begin",

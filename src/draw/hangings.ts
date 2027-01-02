@@ -134,6 +134,11 @@ export const createHangings = () => {
 
   return {
     view,
+    /** All of them swing the same way, as a blow goes through the room. */
+    sway(by: number) {
+      for (const { swing } of lamps) swing.push(-by * 0.02)
+      for (const { swing } of chains) swing.push(by * 4)
+    },
     show(room: Readonly<{ lamps: readonly Lamp[]; chains: readonly Chain[] }>) {
       for (const { view: old } of lamps) old.destroy({ children: true })
       lamps = room.lamps.map((lamp) => {

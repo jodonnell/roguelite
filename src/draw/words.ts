@@ -50,6 +50,12 @@ export const sharpenWords = (pixels: number) => {
   for (const text of written) text.resolution = wanted
 }
 
+/** Has all words drawn once more, as the font has come after them. */
+export const writeAnew = () => {
+  for (const text of written) text.style.update()
+  for (const all of resizers.values()) for (const resize of all) resize()
+}
+
 /** Does this now, and again whenever the words get another size. */
 export const whenSized = (text: Text, resize: () => void) => {
   resizers.get(text)?.push(resize)

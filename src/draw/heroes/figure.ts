@@ -997,6 +997,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     rim(much) {
       rim = much
     },
+    blaze: streaks.blaze,
     spots: () => ({
       crown: spotOf(parts.crown),
       back: spotOf(parts.back),
