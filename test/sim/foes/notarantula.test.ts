@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
-import { WAKE_STEPS } from "@/src/sim/foes/notarantula"
-import { PENS } from "@/src/sim/foes/notarantulaPens"
+import { stepsToStrike, WAKE_STEPS } from "@/src/sim/foes/notarantula"
+import { LAST_SIGN, PENS } from "@/src/sim/foes/notarantulaPens"
 import { LEFT, readsOf } from "@/src/sim/foes/notarantulaThings"
 import {
   hangUp,
@@ -109,9 +109,22 @@ describe("the Notarantula", () => {
   })
 
   it("is quick in no part of the fight", () => {
-    const least = 0.9
     const all = [...OWN.map((one) => PENS[one].windupSteps), ...PAGES.map(readsOf)] // prettier-ignore
-    expect(Math.min(...all) * least).toBeGreaterThan(0.7 * STEPS_PER_SECOND)
+    expect(Math.min(...all)).toBeGreaterThan(STEPS_PER_SECOND)
+  })
+
+  it.each([...PAGES, ...OWN])("warns as long of the %s at the end", (name) => {
+    const warned = [0, 2].map((cracks) => {
+      const run = withRow([name])
+      const foe = her(run)
+      foe.cracks = cracks
+      const first = stepsToStrike(foe)
+      const steps = foe.moodSteps
+      playUntil(run, () => foe.mood === "strike")
+      return first + steps
+    })
+    expect(warned[0]).toBe(warned[1])
+    expect(stepsToStrike(her(withRow([name])))).toBeGreaterThan(LAST_SIGN)
   })
 
   it.each(OWN)("hits whoever stays before her with the %s", (name) => {
@@ -124,7 +137,7 @@ describe("the Notarantula", () => {
   it.each(["stab", "sign"])("misses whoever is behind her: %s", (name) => {
     const run = withRow([name], { aside: 120 })
     playUntil(run, () => {
-      if (her(run).moodSteps > 45) place(run, her(run).x + 120)
+      if (stepsToStrike(her(run)) < 10) place(run, her(run).x + 120)
       return her(run).mood === "strike"
     })
     playUntil(run, () => her(run).mood === "rest")

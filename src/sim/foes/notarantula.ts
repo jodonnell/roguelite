@@ -27,8 +27,6 @@ import { opensFor } from "./opening"
 type Phase = Readonly<{
   /** With so much of her health left, this begins. */
   from: number
-  /** How long she winds up, as a part of what she does at first. */
-  pace: number
   walks: number
   /** What she does, a row at a time. She goes through them once, and then chooses. */
   rows: readonly (readonly string[])[]
@@ -62,21 +60,18 @@ const SOFT = 1.5
 const PHASES: readonly Phase[] = [
   {
     from: 1,
-    pace: 1,
     walks: 4.6,
     rows: [["bath"], ["stab", "carpet"], ["stab", "bath"], ["carpet", "stab"]],
     breath: 70,
   },
   {
     from: 0.7,
-    pace: 0.95,
     walks: 5.2,
     rows: [["stamp"], ["cat", "stab"], ["bath", "stamp"], ["stab", "stamp"]],
     breath: 66,
   },
   {
     from: 0.38,
-    pace: 0.9,
     walks: 6,
     rows: [["sign"], ["all"], ["stamp", "sign"], ["bath", "stamp", "stab"]],
     breath: 66,
@@ -167,17 +162,22 @@ const idle = (foe: Foe, run: Run) => {
   else come(foe, run)
 }
 
-const readsFor = (foe: Foe, what: PageName) => readsOf(what) * phaseOf(foe).pace
-
 const read = (foe: Foe, what: PageName) => {
   comeDown(foe)
-  const reads = readsFor(foe, what)
+  const reads = readsOf(what)
   if (willOf(foe).page?.heir === "lord") {
-    foe.moodSteps = Math.max(foe.moodSteps, Math.floor(reads) - TURNED_STEPS)
+    foe.moodSteps = Math.max(foe.moodSteps, reads - TURNED_STEPS)
   }
   if (foe.moodSteps < reads) return
   handOut(foe)
   setMood(foe, "strike")
+}
+
+/** How long she still winds up. Her warnings are counted from here. */
+export const stepsToStrike = ({ mood, attack, moodSteps }: Foe): number => {
+  if (mood !== "windup") return Infinity
+  const all = isPage(attack) ? readsOf(attack) : PENS[attack]?.windupSteps
+  return (all ?? Infinity) - moodSteps
 }
 
 const windup = (foe: Foe, run: Run) => {
@@ -185,8 +185,8 @@ const windup = (foe: Foe, run: Run) => {
     read(foe, foe.attack)
     return
   }
-  const { windupSteps, windup: lifts } = PENS[foe.attack]
-  const left = windupSteps * phaseOf(foe).pace - foe.moodSteps
+  const left = stepsToStrike(foe)
+  const { windup: lifts } = PENS[foe.attack]
   lifts(foe, run, left)
   if (left <= 0) setMood(foe, "strike")
 }
@@ -256,9 +256,8 @@ const act = (foe: Foe, run: Run) => {
     slipped: quiet > IN_A_ROW ? Math.max(0, slipped - SLIPS_BACK) : slipped,
     print: print && { ...print, age: print.age + 1 },
   })
-  const { attack, mood, moodSteps } = foe
-  const isReading = mood === "windup" && isPage(attack)
-  stepThings(foe, run, isReading ? readsFor(foe, attack) - moodSteps : 0)
+  const isReading = foe.mood === "windup" && isPage(foe.attack)
+  stepThings(foe, run, isReading ? stepsToStrike(foe) : 0)
   if (foe.health <= 0) return
   if (willOf(foe).holds > 0) hold(foe, run)
   else if (foe.mood === "idle") idle(foe, run)
@@ -282,26 +281,42 @@ const feels = (foe: Foe, run: Run) => {
   antic(foe, run, "reels")
 }
 
-/** So far her legs go out from her, where they stand, and how high they are. */
-const LEGS = { half: 172, high: 150 }
-/** Her pens go this far ahead as she stabs, and all of her is wide on her thread. */
-const PENS_OUT = { ahead: 245, high: 276 }
-const SPREAD = { half: 208, high: 276 }
+/** So far all of her goes ahead, behind her and up, by what she does with herself. */
+type Reach = Readonly<{ ahead: number; behind: number; high: number }>
+const STANDS: Reach = { ahead: 240, behind: 232, high: 205 }
+const REACHES: Readonly<Record<string, Reach>> = {
+  stab: { ahead: 250, behind: 235, high: 490 },
+  sign: { ahead: 250, behind: 400, high: 330 },
+  stamp: { ahead: 235, behind: 235, high: 465 },
+  bath: { ahead: 230, behind: 225, high: 500 },
+  cat: { ahead: 240, behind: 206, high: 380 },
+  all: { ahead: 285, behind: 285, high: 470 },
+}
+/** Her wig, and the two pens in it, which stand up as she attacks. */
+const WIG = { half: 90, high: 385, up: 425 }
 const legsOf = ({ x, y, facing, mood, attack }: Foe) => {
   const isAtIt = mood === "windup" || mood === "strike"
-  const isOut = isAtIt && (attack === "stab" || attack === "sign")
-  const { half, high } = isAtIt && attack === "stamp" ? SPREAD : LEGS
-  const ahead = isOut ? PENS_OUT.ahead : half
+  const { ahead, behind, high } = (isAtIt && REACHES[attack]) || STANDS
   return {
     box: {
-      left: x - (facing < 0 ? ahead : half),
-      right: x + (facing > 0 ? ahead : half),
-      top: y - (isOut ? PENS_OUT.high : high),
+      left: x - (facing < 0 ? ahead : behind),
+      right: x + (facing > 0 ? ahead : behind),
+      top: y - high,
       bottom: y,
     },
     hurts: false,
   }
 }
+
+const wigOf = ({ x, y, mood }: Foe) => ({
+  box: {
+    left: x - WIG.half,
+    right: x + WIG.half,
+    top: y - (mood === "windup" || mood === "strike" ? WIG.up : WIG.high),
+    bottom: y,
+  },
+  hurts: false,
+})
 
 /**
  * The last boss: a spider who is the notary of the castle. She reads out what the hero
@@ -313,15 +328,15 @@ const legsOf = ({ x, y, facing, mood, attack }: Foe) => {
 export const notarantula: FoeKind = {
   name: "Notarantula",
   mark: "Z",
-  width: 176,
-  height: 250,
+  width: 208,
+  height: 296,
   health: HEALTH,
   weight: 100,
   touch: 28,
   gold: 240,
   isBoss: true,
   flies: true,
-  parts: (foe) => [legsOf(foe), ...pensOf(foe), ...harmsIn(foe)],
+  parts: (foe) => [legsOf(foe), wigOf(foe), ...pensOf(foe), ...harmsIn(foe)],
   isBodyHarmless: () => true,
   softness: ({ attack }) =>
     attack === "touched" || attack === "reels" ? SOFT : 1,

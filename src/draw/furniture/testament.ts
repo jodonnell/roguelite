@@ -32,7 +32,10 @@ import type { FurnitureLook } from "./figure"
 const clamp = (part: number) => Math.max(0, Math.min(1, part))
 
 const THINGS = Object.keys(thingGlass) as ThingName[]
+/** Only what flies and hurts has this edge. What she only reads out has that of her wax. */
 const DANGER = "#ff3a1e"
+const READ = "#ff9ade"
+const SHADOW = "#0c0420"
 /** What comes to her is good news for both. */
 const GIFT = "#ffd25a"
 const SILK = "#e8dcff"
@@ -44,7 +47,8 @@ const FACE = 22
 const PRINTS = 30
 const FLOOR = 16 * CELL
 
-const colorOf = (heir: Heir) => (heir === "hero" ? DANGER : GIFT)
+const colorOf = (heir: Heir, isFlying = false) =>
+  heir === "hero" ? (isFlying ? DANGER : READ) : GIFT
 /** How large the picture of each is on a page of its own, and where. */
 type Place = readonly [size: number, x: number, y: number]
 const ALONE: Readonly<Record<ThingName, Place>> = {
@@ -162,10 +166,10 @@ const createThing = (name: ThingName) => {
     return { look, halo, view }
   })
   const view = new Container({ children: shown.map((one) => one.view) })
-  const wear = (now: string, heir: Heir, glow: number) => {
+  const wear = (now: string, color: string, glow: number) => {
     for (const { look, halo, view: one } of shown) {
       one.visible = look === now
-      halo.tint = colorOf(heir)
+      halo.tint = color
       halo.alpha = glow
     }
   }
@@ -197,10 +201,10 @@ const createThing = (name: ThingName) => {
         }
         if (phase === "back") view.rotation = Math.sin(age * 0.7) * 0.06
         if (phase === "held") {
-          view.position.set(x + 20, y + 56)
+          view.position.set(x + 26, y + 62)
           view.rotation = Math.PI + Math.sin(time / 13) * 0.07
           view.position.y -= BATH.height
-          view.scale.set(0.84)
+          view.scale.set(0.98)
         }
       }
       if (name === "carpet") {
@@ -210,8 +214,8 @@ const createThing = (name: ThingName) => {
         if (phase === "held") {
           look = "shawl"
           view.rotation = 0
-          view.position.set(x + 2, y - 88)
-          view.scale.set(1 + Math.sin(time / 13) * 0.02)
+          view.position.set(x + 2, y - 106)
+          view.scale.set(1.2 + Math.sin(time / 13) * 0.024)
         }
       }
       if (name === "cat") {
@@ -227,26 +231,29 @@ const createThing = (name: ThingName) => {
         if (phase === "lies") view.alpha = clamp((40 - age) / 10)
         if (phase === "held") {
           view.scale.set(0.92)
-          view.position.set(x + 30, y + 146)
+          view.position.set(x + 36, y + 176)
         }
       }
-      wear(look, heir, glow)
+      wear(look, colorOf(heir, phase === "comes"), glow)
     },
   }
 }
 type ThingFigure = ReturnType<typeof createThing>
 
-/** Where something will come down, which is where nobody should be. */
+/** Its own shadow says where something will come down. It gets darker until it is there. */
 const drawMarks = (marks: Graphics, thing: Thing, time: number) => {
   const { name, heir, toX, x, steps } = thing
   if (heir !== "hero") return
   const isWarning = thing.phase === "warns" || steps < 0
-  const near = (steps < 0 ? 1 : clamp(steps / 12)) * (0.72 + 0.28 * Math.sin(time * 0.35)) // prettier-ignore
+  const near =
+    steps < 0 ? 1 : clamp((thing.phase === "warns" ? steps : 60) / 50)
+  const sways = Math.sin(time * 0.3) * 4
   const spotAt = (at: number, half: number) =>
     marks
-      .ellipse(at, FLOOR - 4, half, 13)
-      .fill({ color: "#8a1420", alpha: 0.55 * near })
-      .stroke({ color: DANGER, width: 6, alpha: near })
+      .ellipse(at, FLOOR - 3, half * (0.7 + 0.3 * near) + sways, 15)
+      .fill({ color: SHADOW, alpha: 0.35 + 0.35 * near })
+      .ellipse(at, FLOOR - 3, half * 0.66 * (0.7 + 0.3 * near), 9)
+      .fill({ color: SHADOW, alpha: 0.5 * near })
   const isComing = thing.phase === "comes"
   if (name === "bath" && (isWarning || isComing)) spotAt(x, BATH.width / 2)
   const isToLeap = isWarning || (isComing && thing.y >= FLOOR - 1 && steps < 30)
@@ -258,6 +265,9 @@ const LEAF = { x: 1178, y: 604, size: 1.3 }
 /** So long after she is gone, she is found to be on it. */
 const JOINS = 72
 const LANDS = 16
+
+/** Where she has the thread that she hauls at, ahead of her. */
+const HAULS_AT = 72
 
 /** Threads from the roof, by which the page hangs, and she herself, if she is up there. */
 const drawSilk = (
@@ -285,12 +295,25 @@ const drawSilk = (
         .stroke({ color: SILK, width: 2.6, alpha: 0.62 })
     }
   }
-  const isUp = clamp((foe.homeY - herY) / 20)
-  if (isUp === 0) return
+  // She hauls a bath up on it, and herself.
+  const isHauling =
+    foe.mood === "windup" &&
+    (foe.attack === "bath" || (foe.attack === "all" && foe.moodSteps < 54))
+  const isClimbing = foe.attack === "stamp" && foe.mood !== "rest"
+  if (!isHauling && !isClimbing) return
+  const at = herX + (isHauling ? HAULS_AT * foe.facing : 0)
+  const shot = clamp((foe.moodSteps + alpha) / 9)
+  const end = herY - (isHauling ? 70 : 330)
+  const pulled = isHauling ? Math.sin((foe.moodSteps / 9) * Math.PI) * 7 : 0
   silk
-    .moveTo(herX - 40, CELL)
-    .lineTo(herX - 40, herY - 140)
-    .stroke({ color: SILK, width: 5, alpha: 0.85 * isUp })
+    .moveTo(at, CELL)
+    .quadraticCurveTo(
+      at + pulled,
+      (CELL + end) / 2,
+      at,
+      CELL + (end - CELL) * shot,
+    )
+    .stroke({ color: SILK, width: 5, alpha: 0.85 })
 }
 
 /** The page that hangs in the hall of the Notarantula, and all that comes out of them. */
@@ -372,7 +395,7 @@ export const testament: FurnitureLook = {
           x,
           y: y - 50,
           reach: 250,
-          color: heir === "hero" ? [1, 0.5, 0.35] : [1, 0.85, 0.5],
+          color: heir === "hero" ? [1, 0.6, 0.85] : [1, 0.85, 0.5],
           strength: 0.6,
         })),
     }
