@@ -10,8 +10,9 @@ import type { Run } from "@/src/sim/state"
  * In the usual way, "lit", the room goes down to dusk, and each foe is a lantern in it: the
  * light that it throws on the floor tells where it stands, and it flashes as it comes in.
  *
- * To compare: `/?debug&foes=a` has only the room, `b` only the edge, `both` is what there
- * was before the lanterns, and `off` is neither.
+ * `npm run clear` and `npm run film` can still show others, to measure it against them: `a`
+ * has only the room, `b` only the edge, `both` is what there was before the lanterns, and
+ * `off` is neither.
  */
 
 const WAYS = ["off", "a", "b", "both", "lit"] as const
