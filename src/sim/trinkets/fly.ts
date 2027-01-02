@@ -3,6 +3,7 @@ import {
   createBody,
   type Direction,
   holdStill,
+  middleOf,
   overlaps,
 } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -24,16 +25,42 @@ const HAND = 44
 
 /** With knives of this much damage, loot hits as hard as each trinket says. */
 const KNIVES = 1.34
-/** What was taken out of a blow goes back with all of it. */
-const HOT = 3
-const forceOf = (run: Run, { isHot }: Thrown) =>
-  (ownStats(run).damage / KNIVES) * (isHot ? HOT : 1)
+/** What was taken out of a blow hits as hard as that, whatever it is. */
+const HOT = 60
+/** And what flies along with it is half of it. */
+const MORE = 0.5
+const forceOf = (run: Run, { isHot, isMore }: Thrown, damage: number) =>
+  (ownStats(run).damage / KNIVES) * (isHot ? HOT * (isMore ? MORE : 1) : damage)
+/** It flies this fast to whom it goes back to, and for so long at most. */
+const HOT_SPEED = 27
+const HOT_LASTS = 150
+const HOT_TURN = 0.24
+
+/** Turns what was stolen to whom it goes back to. Tells whether anybody is there. */
+const seek = (run: Run, one: Thrown): boolean => {
+  const foe =
+    one.isHot && run.rooms[run.at].foes.find(({ id }) => id === one.target)
+  if (!foe) return false
+  const [to, from] = [middleOf(foe), middleOf(one)]
+  const [x, y] = [to.x - from.x, to.y - from.y]
+  const long = Math.hypot(x, y) || 1
+  // It turns in the more sharply the longer it flies, so that it never circles.
+  const turn = Math.min(1, HOT_TURN + one.age * 0.02)
+  one.vx += ((x / long) * HOT_SPEED - one.vx) * turn
+  one.vy += ((y / long) * HOT_SPEED - one.vy) * turn
+  return true
+}
 
 export const throwTrinket = (
   run: Run,
   things: Things,
   trinket: TrinketName,
-  { throws, isHot }: Pick<Thrown, "throws" | "isHot">,
+  {
+    throws,
+    isHot,
+    target,
+    isMore,
+  }: Pick<Thrown, "throws" | "isHot" | "target" | "isMore">,
   aim: Readonly<{ x: number; y: number }>,
 ) => {
   const { hero } = run
@@ -42,11 +69,13 @@ export const throwTrinket = (
   const y = hero.y - hero.height / 2 + size / 2 + aim.y * HAND
   things.thrown.push({
     ...createBody(x, y, size, size),
-    vx: aim.x * speed,
-    vy: aim.y === 0 ? -up : aim.y * speed,
+    vx: aim.x * (isHot ? HOT_SPEED : speed),
+    vy: isHot ? aim.y * HOT_SPEED : aim.y === 0 ? -up : aim.y * speed,
     trinket,
     throws,
     isHot,
+    target,
+    isMore,
     age: 0,
     bounces: 0,
     struck: null,
@@ -98,7 +127,8 @@ const fly = (
     trinkets[one.trinket]
   holdStill(one)
   one.age += 1
-  one.vy += gravity
+  const isSeeking = seek(run, one)
+  if (!isSeeking) one.vy += gravity
   one.x += one.vx
   one.y += one.vy
   if (isGone(run, one)) return false
@@ -113,22 +143,25 @@ const fly = (
     one.struck = foe.id
     const way: Direction = one.vx < 0 ? -1 : 1
     const { isHot } = one
-    const force = damage * forceOf(run, one)
+    const force = forceOf(run, one, damage)
     if (isHot) {
       sayBack(run, foe, one.x - way)
       interrupt(run, foe)
     }
-    hurtFoe(run, foe, force, way, { kind: "knack" })
+    hurtFoe(run, foe, force, way, { kind: "knack", isMighty: isHot })
     takeDown(run, boxOf(one), () => force)
     one.isHot = false
     struck(foe, way, isHot)
-    return meets(run, things, one, { foe })
+    return !one.isMore && meets(run, things, one, { foe })
   }
-  if (isInWall(run, one)) return meets(run, things, one, "wall")
-  if (hooksEdges && one.vy < 0 && isOverEdge(run, one)) {
+  if (isInWall(run, one)) {
+    return !one.isMore && meets(run, things, one, "wall")
+  }
+  if (hooksEdges && !isSeeking && one.vy < 0 && isOverEdge(run, one)) {
     return meets(run, things, one, "edge")
   }
-  return one.age < lasts || meets(run, things, one, "nothing")
+  const most = isSeeking ? HOT_LASTS : lasts
+  return one.age < most || (!one.isMore && meets(run, things, one, "nothing"))
 }
 
 const lie = (run: Run, things: Things, one: Lying): boolean => {

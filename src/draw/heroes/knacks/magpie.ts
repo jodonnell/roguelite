@@ -4,7 +4,7 @@ import type { GameEvent } from "@/src/sim/events"
 import type { Hero } from "@/src/sim/hero"
 import { COLLAR_SIZE, type MagpieKnack } from "@/src/sim/heroes/knacks/magpie"
 import type { Run } from "@/src/sim/state"
-import { type TrinketName, trinketOf } from "@/src/sim/trinkets"
+import type { TrinketName } from "@/src/sim/trinkets"
 import { RING_REACH } from "@/src/sim/trinkets/bell"
 import { FIRE_REACH } from "@/src/sim/trinkets/flame"
 import { SPLASH_REACH } from "@/src/sim/trinkets/ink"
@@ -20,7 +20,7 @@ import { trinketLooks } from "../../trinkets"
 import type { LyingView } from "../../trinkets/look"
 import { cutOf } from "../moves"
 import type { KnackLook, KnackView } from "./look"
-import { createSpilled, createWanted, drawString } from "./magpieAims"
+import { drawString } from "./magpieAims"
 
 const names = Object.keys(trinketLooks) as TrinketName[]
 /** What its own light looks like. */
@@ -30,15 +30,23 @@ const PALE = ["#ffffff", "#e4f6ff", "#fff8e0"]
 /** What was taken out of a blow still glows from it. */
 const EMBERS = ["#ffb43c", "#fff3c4", "#ff8a2c"]
 const hotLook: StreakLook = { colors: EMBERS, taper: 0.5, width: 0.9 }
-const flitLook: StreakLook = { colors: COLORS, taper: 0.5, width: 0.92 }
+/** As if its tail had swept through there. */
+const flitLook: StreakLook = {
+  colors: ["#2a9aa0", "#dff6ff", "#4cc0ee"],
+  taper: 0.3,
+  width: 0.9,
+}
 
 /** How large a trinket is in the air, and on the string that it trails. */
 const THROWN_SIZE = 0.82
-const THROWN_HOT = 1.15
+const THROWN_HOT = 1.5
 const NEXT_SIZE = 0.8
 const CARRIED_SIZE = 0.62
 /** Where the string is tied, seen from the feet, and how far apart they hang. */
 const TIED = { x: -20, y: -62 }
+/** A stolen attack isn't on the string: it is held up, ready to be thrown. */
+const HOT_HAND = { x: -72, y: -130 }
+const HOT_SIZE = 1.12
 const BEAD_GAP = 29
 const BEAD_WEIGHT = 0.9
 const STEAL_STEPS = 15
@@ -180,6 +188,7 @@ const createTail = () => {
       alpha: number,
       /** One is still on its way to it. */
       coming: number,
+      time: number,
     ) {
       const seen = collar.slice(0, collar.length - coming).toReversed()
       const from = tiedTo(placeOf(hero, alpha), hero.facing)
@@ -189,6 +198,17 @@ const createTail = () => {
         const held = seen[i]
         picture.show(held?.trinket, held?.isHot)
         if (!held) return
+        if (i === 0 && held.isHot) {
+          const { x, y } = placeOf(hero, alpha)
+          const shiver = Math.sin(time * 0.9) * 1.6
+          picture.view.position.set(
+            x + HOT_HAND.x * hero.facing,
+            y + HOT_HAND.y + shiver,
+          )
+          picture.view.rotation = 0
+          picture.view.scale.set(HOT_SIZE * grown)
+          return
+        }
         const { was, now } = beads[i]
         const at = wayBetween(was, now, alpha)
         picture.view.position.copyFrom(at)
@@ -280,79 +300,6 @@ const drawBand = (
   }
 }
 
-/** Over a foe that was robbed: what is missing, and for how long. */
-const MARK_REACH = 19
-const createMissing = () => {
-  const ring = new Graphics()
-  const picture = createAny()
-  picture.view.scale.set(0.45)
-  picture.view.alpha = 0.55
-  return {
-    view: new Container({ children: [ring, picture.view] }),
-    draw(name: TrinketName, left: number, baffled: number, wide: number) {
-      picture.show(name)
-      const end = -Math.PI / 2 + left * Math.PI * 2
-      ring
-        .clear()
-        .circle(0, 0, MARK_REACH)
-        .fill({ color: "#252c4a", alpha: 0.85 })
-        .stroke({ color: INK, width: 7 })
-        .moveTo(0, -MARK_REACH)
-        .arc(0, 0, MARK_REACH, -Math.PI / 2, end)
-        .stroke({ color: "#9fdcff", width: 3.5 })
-      if (baffled === 0) return
-      // Its wits go round it for as long as it is safe to touch.
-      for (let i = 0; i < 3; i += 1) {
-        const turn = baffled * 0.16 + (i * Math.PI * 2) / 3
-        const at = { x: Math.cos(turn) * wide, y: Math.sin(turn) * wide * 0.3 }
-        ring
-          .star(at.x, at.y, 4, 9, 4, turn)
-          .fill("#d5f1ff")
-          .stroke({ color: INK, width: 2.5, join: "round" })
-      }
-    },
-  }
-}
-
-/** So near the end of its time a mark flickers. */
-const MARK_FADES = 40
-/** A feather of its own in whoever it went through: here the knives go deep. */
-const drawMark = (g: Graphics, { x, y }: PointData, left: number) => {
-  if (left < MARK_FADES && left % 8 < 3) return
-  const sway = Math.sin(left * 0.16) * 0.22
-  const at = (aside: number, up: number) => [
-    x + Math.cos(sway) * aside + Math.sin(sway) * up,
-    y + Math.sin(sway) * aside - Math.cos(sway) * up,
-  ]
-  const vane = [
-    ...at(0, 0),
-    ...at(17, 24),
-    ...at(18, 50),
-    ...at(0, 80),
-    ...at(-18, 50),
-    ...at(-17, 24),
-  ]
-  const tip = [...at(18, 50), ...at(0, 80), ...at(-18, 50), ...at(0, 42)]
-  g.poly(vane)
-    .fill(COLORS[2])
-    .stroke({ color: INK, width: 6, join: "round" })
-    .poly(tip)
-    .fill("#ffffff")
-    .moveTo(...(at(0, -12) as [number, number]))
-    .lineTo(...(at(0, 68) as [number, number]))
-    .stroke({ color: GOLD, width: 5, cap: "round" })
-}
-
-/** Green seals for as many blows as a foe still pays for. */
-const drawDebt = (g: Graphics, { x, y }: PointData, owed: number) => {
-  for (let i = 0; i < owed; i += 1) {
-    const at = x + (i - (owed - 1) / 2) * 13
-    g.poly([at, y - 7, at + 6, y, at, y + 7, at - 6, y])
-      .fill(i % 2 ? "#6af07a" : "#a4ffa0")
-      .stroke({ color: INK, width: 2.5, join: "round" })
-  }
-}
-
 type Stolen = { name: TrinketName; from: PointData; age: number }
 
 const create = (sparks: Sparks): KnackView => {
@@ -362,31 +309,16 @@ const create = (sparks: Sparks): KnackView => {
   const stabs = new Graphics()
   let needles: Needle[] = []
   const band = new Graphics()
-  const seals = new Graphics()
   const lying = new Container()
   const flying = new Container()
-  const missing = new Container()
   const behind = new Container({ children: [streaks.view] })
   /** What was taken, on its way from a foe to the string. */
   const takenView = createAny(0.7)
-  const wanted = createWanted(createAny(0.5))
-  const spilled = createSpilled(() => createAny(0.7))
   const before = new Container({
-    children: [
-      tail.view,
-      missing,
-      seals,
-      band,
-      flying,
-      spilled.view,
-      wanted.view,
-      takenView.view,
-      stabs,
-    ],
+    children: [tail.view, band, flying, takenView.view, stabs],
   })
   const thrownViews = new Map<Thrown, ReturnType<typeof createAny>>()
   const lyingViews = new Map<Lying, LyingView>()
-  const missingViews = new Map<number, ReturnType<typeof createMissing>>()
   let taken: Stolen | null = null
   let time = 0
   let lastStep = -1
@@ -437,8 +369,7 @@ const create = (sparks: Sparks): KnackView => {
         if (!next) break
         // Out of the middle of a blow: all of it is light for a moment.
         taken = { name: next, from: { x: event.x, y: event.y }, age: 0 }
-        sparks.crack(event, { reach: 112, colors: PALE })
-        sparks.ring(event, 96, EMBERS)
+        sparks.crack(event, { reach: 120, colors: PALE })
         sparks.glow(event, 230, EMBERS[0])
         sparks.burst(event, {
           count: 16,
@@ -451,15 +382,16 @@ const create = (sparks: Sparks): KnackView => {
         break
       }
       case "paid back":
-        sparks.crack(event, { reach: 130, colors: PALE })
-        sparks.ring(event, 120, EMBERS)
-        sparks.glow(event, 260, EMBERS[0])
+        // The heaviest blow that it has: a star, and large splinters that fly on.
+        sparks.crack(event, { reach: 190, colors: PALE })
+        sparks.glow(event, 300, EMBERS[0])
         sparks.burst(event, {
-          count: 20,
+          count: 18,
           colors: [...EMBERS, "#ffffff"],
-          vy: -6,
+          vx: state.lastThrow.x * 11,
+          vy: state.lastThrow.y * 11 - 4,
           speed: 13,
-          size: 40,
+          size: 50,
         })
         break
       case "marked":
@@ -482,6 +414,18 @@ const create = (sparks: Sparks): KnackView => {
           life: 16,
         })
         break
+      case "threw back":
+        // It is torn loose: light the way that it goes, and some of it stays behind.
+        sparks.glow(event, 130, EMBERS[0])
+        sparks.burst(event, {
+          count: 7,
+          colors: EMBERS,
+          vx: state.lastThrow.x * 9,
+          vy: state.lastThrow.y * 9,
+          speed: 5,
+          size: 26,
+        })
+        break
       case "threw":
         tail.pop()
         sparks.crack(
@@ -499,16 +443,6 @@ const create = (sparks: Sparks): KnackView => {
         break
       case "broke":
         sparks.burst(event, { count: 10, colors: colorsOf("brass"), speed: 8 })
-        break
-      case "lost":
-        sparks.crack(event, { reach: 60, colors: PALE })
-        sparks.burst(event, {
-          count: 24,
-          colors: names.flatMap((name) => trinketLooks[name].colors[0]),
-          vy: -9,
-          speed: 13,
-          size: 40,
-        })
         break
       case "brass":
         sparks.crack(event, { reach: 48, colors: PALE })
@@ -764,7 +698,8 @@ const create = (sparks: Sparks): KnackView => {
       view.show(one.trinket, one.isHot)
       const { spin, points = 0 } = trinketLooks[one.trinket]
       view.view.position.set(x, y - one.height / 2)
-      view.view.scale.set(one.isHot ? THROWN_HOT : THROWN_SIZE)
+      const size = one.isHot ? THROWN_HOT : THROWN_SIZE
+      view.view.scale.set(one.isMore ? size * 0.66 : size)
       view.view.rotation =
         spin === undefined
           ? Math.atan2(one.vy, one.vx) + points
@@ -791,44 +726,6 @@ const create = (sparks: Sparks): KnackView => {
     }
   }
 
-  const drawFoes = (run: Run, state: MagpieKnack, alpha: number) => {
-    const { foes } = run.rooms[run.at]
-    seals.clear()
-    for (const [id, { view }] of missingViews) {
-      const isLeft = (state.robbed[id]?.steps ?? 0) > 0
-      if (isLeft && foes.some((foe) => foe.id === id)) continue
-      view.destroy({ children: true })
-      missingViews.delete(id)
-    }
-    for (const foe of foes) {
-      const { x, y } = placeOf(foe, alpha)
-      const top = y - foe.height - 34
-      const owed = state.debts[foe.id]?.blows ?? 0
-      const marked = state.marks[foe.id] ?? 0
-      if (marked > 0) {
-        // Beside what was stolen, if anything was.
-        const aside = (state.robbed[foe.id]?.steps ?? 0) > 0 ? 40 : 0
-        drawMark(seals, { x: x + aside, y: top + 22 }, marked)
-      }
-      if (owed > 0) drawDebt(seals, { x, y: y + 13 }, owed)
-      const robbed = state.robbed[foe.id]
-      if (!robbed || robbed.steps === 0) continue
-      let view = missingViews.get(foe.id)
-      if (!view) {
-        view = createMissing()
-        missingViews.set(foe.id, view)
-        missing.addChild(view.view)
-      }
-      view.view.position.set(x, top)
-      view.draw(
-        trinketOf(foe.kind),
-        robbed.steps / robbed.lasts,
-        foe.stunSteps,
-        34 + foe.width * 0.2,
-      )
-    }
-  }
-
   return {
     far: lying,
     behind,
@@ -839,7 +736,6 @@ const create = (sparks: Sparks): KnackView => {
       if (state?.of !== "magpie") return
       for (const event of run.events) feel(run, state, event)
       if (run.step !== lastStep) move(run, state)
-      if (run.step !== lastStep) wanted.step(run, state)
       isStill = run.step === lastStep || run.freeze > 0
       if (isStill) tail.hold()
       lastStep = run.step
@@ -850,25 +746,24 @@ const create = (sparks: Sparks): KnackView => {
       if (state?.of !== "magpie") return
       const alpha = isStill ? 1 : given
       const at = placeOf(hero, given)
-      tail.draw(state, hero, given, taken ? 1 : 0)
+      tail.draw(state, hero, given, taken ? 1 : 0, time)
       tail.view.visible = run.ending !== "fallen"
       gauge.draw(state, run.finds.has.includes("upturnedPocket"))
       drawThrown(state, alpha)
       drawLying(run, state, alpha)
-      drawFoes(run, state, given)
-      wanted.draw(run, alpha)
-      spilled.draw(state, alpha)
       takenView.show(taken?.name, state.collar.at(-1)?.isHot)
       if (taken) {
         // It hangs in the air for a moment, and then flies after the thief.
         const part = Math.min(1, (taken.age + alpha) / STEAL_STEPS)
-        const to = { x: at.x + TIED.x * hero.facing, y: at.y + TIED.y }
+        const end = state.collar.at(-1)?.isHot ? HOT_HAND : TIED
+        const to = { x: at.x + end.x * hero.facing, y: at.y + end.y }
         const spot = wayBetween(taken.from, to, part ** 1.8)
         // Over the star first, so that it is seen what it is.
         const up = 54 * (1 - part) + Math.sin(part * Math.PI) * 40
         takenView.view.position.set(spot.x, spot.y - up)
         takenView.view.rotation = part ** 2 * Math.PI * 2
-        takenView.view.scale.set(mix(1.4, NEXT_SIZE, part))
+        const size = state.collar.at(-1)?.isHot ? HOT_SIZE : NEXT_SIZE
+        takenView.view.scale.set(mix(1.5, size, part))
       }
       band.clear()
       drawString(band, run, state, alpha)

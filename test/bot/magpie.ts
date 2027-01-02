@@ -10,7 +10,7 @@ import {
   mark,
 } from "@/src/sim/heroes/knacks/marks"
 import type { Run } from "@/src/sim/state"
-import { boxesOf, harmsOf } from "@/src/sim/stepFoes"
+import { boxesOf, harmsOf, isRed } from "@/src/sim/stepFoes"
 import type { Forecast } from "./forecast"
 
 /** It would rather go through a foe than not, even if it strikes only later. */
@@ -41,7 +41,7 @@ export const acrobatIn = (run: Run, hero: Hero): Acrobat | null => {
   const state = {
     ...knack,
     marks: { ...knack.marks },
-    snatched: [...knack.snatched],
+    snatched: { ...knack.snatched },
     passed: knack.passed && { ...knack.passed },
   }
   hero.knack = state
@@ -51,8 +51,7 @@ export const acrobatIn = (run: Run, hero: Hero): Acrobat | null => {
       isOpen(foe, hero, hero.facing, state.marks) ? run.stats.edge : 1,
     isTickle: (edge) => edge === 1 && !run.weapon,
     isPassing,
-    hasBlowOf: ({ id, mood }) =>
-      mood === "strike" && state.snatched.includes(id),
+    hasBlowOf: ({ id, mood }) => mood === "strike" && id in state.snatched,
     step(foes) {
       forget(state)
       holdUp(state, hero)
@@ -68,11 +67,11 @@ export const acrobatIn = (run: Run, hero: Hero): Acrobat | null => {
       hero.safeSteps = Math.max(hero.safeSteps, 10)
       const fresh = passed.filter(({ id }) => !(id in state.marks))
       const snatched = passed.filter((foe) => {
-        const isNew = !state.snatched.includes(foe.id)
-        const isStriking = foe.mood === "strike" && isNew
-        return isStriking && harmsOf(foe).some((harm) => overlaps(box, harm))
+        if (!isRed(foe) || foe.id in state.snatched) return false
+        const all = foe.mood === "strike" ? harmsOf(foe) : boxesOf(foe)
+        return all.some((one) => overlaps(box, one))
       })
-      state.snatched.push(...snatched.map(({ id }) => id))
+      for (const { id, mood } of snatched) state.snatched[id] = mood
       for (const foe of passed) mark(state, foe)
       return fresh.length * MARK_WORTH + snatched.length * SNATCH_WORTH
     },

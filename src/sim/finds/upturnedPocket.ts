@@ -15,7 +15,8 @@ export const upturnedPocket: Find = {
   hero: "magpie",
   on: {
     knack(run, { what }) {
-      if (what === "threw") tell(run, "upturnedPocket", heroMiddle(run), 39)
+      if (what === "threw" || what === "threw back")
+        tell(run, "upturnedPocket", heroMiddle(run), 39)
     },
   },
   found({ hero: { knack } }) {

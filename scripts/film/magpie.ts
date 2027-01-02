@@ -74,20 +74,22 @@ const snatching = () => {
     press(step, run) {
       const [foe] = run.rooms[run.at].foes
       if (foe) {
-        // It strikes while she dashes, and is calm before and after that.
-        const mood = step > 70 && step < 100 ? "strike" : "rest"
+        // It winds up until she has taken that from it.
+        const { knack } = run.hero
+        const isTaken = knack?.of === "magpie" && foe.id in knack.robbed
+        const mood = step > 14 && !isTaken ? "windup" : "rest"
         Object.assign(foe, { ...at, mood, moodSteps: 0, vx: 0, vy: 0 })
         foe.facing = -1
       }
       return {
-        right: step < 9 || step === 74,
-        attack: step > 12 && step < 60,
-        dash: step === 75,
-        left: step > 100 && step < 103,
-        spell: step === 128,
+        right: step < 20,
+        dash: step === 30,
+        spell: step === 78,
+        left: step > 100 && step < 120,
+        attack: step > 112,
       }
     },
-    steps: 200,
+    steps: 170,
   })
 }
 

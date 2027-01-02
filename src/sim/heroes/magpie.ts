@@ -3,10 +3,11 @@ import type { HeroKind } from "./hero"
 
 export const magpie: HeroKind = {
   name: "Magpie Thief",
-  blurb: "Dashes through an attack, and throws it back.",
-  knack: "Rob enemies, catch shots, throw it all back. Aim down to throw",
+  blurb: "Steals attacks, and throws them back.",
+  knack:
+    "Throw it back: it finds its owner. With nothing to throw, rob whoever is near",
   attack: "Hold to stab: 4 times the damage from behind or above",
-  dash: "Dash through an attack to steal it",
+  dash: "Dash through a red enemy or a shot to steal the attack",
   stats: {
     ...PLAIN_STATS,
     health: 56,
@@ -14,7 +15,7 @@ export const magpie: HeroKind = {
     airControl: 1.5,
     weight: 0.7,
     // Little by itself. See `knacks/marks.ts` for when it is more.
-    damage: 2,
+    damage: 1.7,
     edge: 4,
     push: 0.3,
     cuts: 2,

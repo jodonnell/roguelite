@@ -4,6 +4,7 @@ import { type Heir } from "@/src/sim/heirs"
 import { statsOf } from "@/test/sim/grown"
 import type { HeroName } from "@/src/sim/heroes"
 import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
+import type { MagpieKnack } from "@/src/sim/heroes/knacks/magpie"
 import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
 import { sew, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
 import { createCloud } from "@/src/sim/flour"
@@ -142,19 +143,28 @@ describe("grandmother's long look", () => {
 })
 
 describe("somebody else's pocket", () => {
-  it("is open after a theft, as that ends behind the foe", () => {
-    const stab = (level: number) => {
-      const run = wearing("backPocket", "magpie", level, "#....@..c.......#")
-      const [foe] = foesOf(run)
-      foe.facing = -1
-      play(run, { spell: true }, 1)
-      playUntil(run, isReady)
-      const { health } = foe
-      play(run, { attack: true }, 1)
-      playUntil(run, isReady)
-      return health - foe.health
+  const thrownBack = (level: number, isHot = true) => {
+    const run = wearing("backPocket", "magpie", level, "#..@.......c....#")
+    const [foe] = foesOf(run)
+    Object.assign(foe, { health: 10_000, mood: "rest", moodSteps: -10_000 })
+    const knack = run.hero.knack as MagpieKnack
+    knack.collar = [{ trinket: "ink", thrown: 0, isHot }]
+    play(run, { spell: true }, 1)
+    const { length } = knack.thrown
+    playUntil(run, () => knack.thrown.length === 0)
+    return { length, lost: 10_000 - foe.health }
+  }
+
+  it("has one more fly along with a stolen attack for each step of it", () => {
+    for (const level of [0, 1, 2, 3]) {
+      expect(thrownBack(level).length).toBe(1 + level)
     }
-    expect(stab(1)).toBeGreaterThan(stab(0))
+    expect(thrownBack(1).lost).toBeGreaterThan(thrownBack(0).lost)
+    expect(thrownBack(3).lost).toBeGreaterThan(thrownBack(1).lost)
+  })
+
+  it("does nothing for loot of other kinds", () => {
+    expect(thrownBack(3, false).length).toBe(1)
   })
 })
 

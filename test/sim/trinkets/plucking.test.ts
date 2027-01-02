@@ -41,9 +41,9 @@ describe("what is thrown at the magpie", () => {
     expect(other.hero.move).toBe("knack")
   })
 
-  it("can't be held with a full collar", () => {
+  it("is let by with something to throw", () => {
     const run = magpieIn("#.....@...........#")
-    give(run, "brass", "brass", "brass")
+    give(run, "brass")
     throwAt(run, "blot")
     pressKnack(run)
     expect(run.shots).toHaveLength(1)

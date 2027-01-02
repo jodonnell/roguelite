@@ -156,6 +156,30 @@ const tossing = (ahead: number, down: number): Change => {
   }
 }
 
+/** All of it goes after a stolen attack: off its back foot, and over its front knee. */
+const hurling = (ahead: number, down: number): Change => {
+  const way = Math.atan2(down, Math.abs(ahead))
+  return {
+    lean: 0.42 + down * 0.16,
+    tall: 1.08,
+    bodyX: 26,
+    bodyY: 8 + down * 6,
+    bodyTurn: 0.26 + down * 0.12,
+    helmX: 6,
+    helmTurn: -0.16 + down * 0.3,
+    ...hold(-44, -58, -3.3),
+    // The hand that held it is stretched right after it, and open.
+    farHandX: 30 + Math.cos(way) * 62,
+    farHandY: -92 + Math.sin(way) * 58,
+    farWeaponTurn: 3.5,
+    nearLegX: 46,
+    nearLegTurn: -0.55,
+    farLegX: -48,
+    farLegY: -12,
+    farLegTurn: 1.15,
+  }
+}
+
 /** With a blow on its string it is all arm, drawn back to throw, and can hardly wait. */
 const loaded = (time: number): Change => {
   const shiver = Math.sin(time * 0.9) * 1.6
@@ -165,7 +189,8 @@ const loaded = (time: number): Change => {
     bodyTurn: -0.16,
     helmTurn: 0.14,
     ...hold(62, -62 + shiver, -0.34),
-    ...holdFar(-70, -122 + shiver * 2, 4.2),
+    // What it holds there is drawn by its knack: see `HOT_HAND`.
+    ...holdFar(-66, -132 + shiver * 2, 4.2),
   }
 }
 
@@ -229,6 +254,7 @@ const peckingDown = (isNear: boolean): Change => ({
 
 /** For so long its arm is seen to throw, or to take something out of the air. */
 const TOSS_STEPS = 9
+const HURL_STEPS = 17
 const HOP_LEAN: Change = { lean: 0.5, tall: 1.12 }
 
 const legsOn = (hero: Hero, { stride, time }: Clock): Change => {
@@ -272,6 +298,12 @@ const byKnack = (run: Run, clock: Clock) => {
     return aim(key, 2, flick, peckingDown(isNear))
   }
   if (hero.move !== "free" || swingPhase(hero, stats)) return null
+  if (lastThrow.isHot && lastThrow.steps < HURL_STEPS) {
+    const pose = hurling(lastThrow.x, lastThrow.y)
+    const legs =
+      hero.isGrounded && Math.abs(hero.vx) < 1 ? {} : legsOn(hero, clock)
+    return aim(`hurl ${knack.collar.length}`, 3, overshoot, pose, legs)
+  }
   if (lastThrow.steps < TOSS_STEPS) {
     const pose = tossing(lastThrow.x, lastThrow.y)
     const name = `toss ${knack.collar.length}`
