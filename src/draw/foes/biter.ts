@@ -9,6 +9,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { BITER_SCALE, faceOf, type Opens, stirBiter } from "./biterStirs"
 import type { FoeGlass } from "./figure"
 import { disc, NO_LEAD } from "./pieces"
+import { HURT, isReeling } from "./reeling"
 
 const WINE = "#74203a"
 const WINE_HIGH = "#e89058"
@@ -401,8 +402,12 @@ export const biter: FoeGlass = {
   gives: 0.6,
   trick: ["tongue"],
   // Its later lunges, if it has a crown, are quicker.
-  acts: ({ attack, reign }) =>
-    attack === "trick" && reign && reign.beat > 0 ? "again" : attack,
+  acts: (foe) =>
+    isReeling(foe)
+      ? HURT
+      : foe.attack === "trick" && foe.reign && foe.reign.beat > 0
+        ? "again"
+        : foe.attack,
   parts: {
     body: { at: [-34, -58] },
     smear: {
@@ -709,6 +714,21 @@ export const biter: FoeGlass = {
         tongue: { wide: -0.95 },
       },
       steps: 24,
+    },
+    // It has bitten its own tongue: its covers are shut on that, and all else flies ahead.
+    "idle hurt": {
+      pose: {
+        ...AWAY,
+        ...gape(0.1, 0.02, 0.4),
+        ...lid(-0.2, 0.2),
+        ...wings(-0.55, 0.9, 0.15),
+        body: { x: -12, y: -6, turn: -0.34, wide: -0.16, tall: 0.1 },
+        nearEar: { turn: 0.9, tall: 0.15 },
+        tail: { turn: 0.9 },
+        tongue: { wide: 0.5, turn: 0.45 },
+      },
+      steps: 4,
+      ease: overshoot,
     },
     windup: opening(OPENS),
     "windup trick": opening(TRICK_OPENS.first),
