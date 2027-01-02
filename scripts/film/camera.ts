@@ -4,6 +4,7 @@ import { lacksGlass, paintAhead } from "@/src/draw/glass/part"
 import { createStage } from "@/src/draw/stage"
 import { createView } from "@/src/draw/view"
 import { NO_BUTTONS } from "@/src/session/buttons"
+import { nearIn } from "@/src/session/near"
 import { createHands } from "../sheets/hands"
 import type { Scene } from "./stage"
 
@@ -32,6 +33,10 @@ localStorage.setItem("glass", "full")
 const query = new URLSearchParams(location.search)
 chooseClearWay(query.get("foes"))
 zoomIn(Number(query.get("zoom") ?? 1.2))
+const near = nearIn(new URLSearchParams(`debug&${query}`))
+const rulesNear = nearIn(
+  new URLSearchParams(`debug&near=${query.get("rules") ?? query.get("near")}`),
+)
 const stage = await createStage()
 const { app } = stage
 app.ticker.stop()
@@ -79,6 +84,8 @@ export const film = async (scene: Scene, isCalm: boolean) => {
   let pageFrames = 0
   const goOn = () => {
     const { screen } = game
+    // The same fight is seen from near and from far, if the rules are those of one of them.
+    if (screen.name === "run") screen.run.near = rulesNear
     const isOnPage =
       screen.name === "run" &&
       screen.run.began > 0 &&
@@ -89,6 +96,7 @@ export const film = async (scene: Scene, isCalm: boolean) => {
       return
     }
     step(NO_BUTTONS, at)
+    if (game.screen.name === "run") game.screen.run.near = near
     view.step(game.screen)
     at += 1
   }

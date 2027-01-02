@@ -24,12 +24,16 @@ const CARRIED = 70
 
 const gapTo = (hero: Hero, foe: Foe) => Math.abs(foe.x - hero.x) - foe.width / 2
 
+/** In a blow upwards, whoever is overhead: she can't step back from there. */
+const isOverhead = ({ isHigh, y, height }: Hero, foe: Foe) =>
+  isHigh && foe.y <= y - height
+
 export const isTooClose = (hero: Hero, { reach }: Stats, foe: Foe) =>
-  gapTo(hero, foe) < reach * CLOSE
+  !isOverhead(hero, foe) && gapTo(hero, foe) < reach * CLOSE
 
 /** Whether it is the tip that gets there. */
 export const isAtTip = (hero: Hero, { reach }: Stats, foe: Foe) =>
-  gapTo(hero, foe) >= reach * TIP_FROM
+  isOverhead(hero, foe) || gapTo(hero, foe) >= reach * TIP_FROM
 
 /** Whether a lunge gets there, as that carries her along. */
 export const isInLunge = (hero: Hero, { reach }: Stats, foe: Foe) =>

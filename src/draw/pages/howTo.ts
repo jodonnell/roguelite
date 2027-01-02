@@ -44,6 +44,7 @@ export const ownWaysOf = ({
 export const COMMON_WAYS: readonly (readonly [Deed, string])[] = [
   ["move", "Move"],
   ["jump", "Jump"],
+  ["strikeUp", "Strike up"],
   ["plunge", "Plunge, in the air"],
   ["drop", "Drop through a floor"],
   ["take", "Take or open"],

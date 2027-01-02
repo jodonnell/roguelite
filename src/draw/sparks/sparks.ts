@@ -107,6 +107,12 @@ type Whole = { left: number; isOver: boolean }
 const GRAVITY = 0.62
 /** Before this many, the oldest have to go. */
 const MOST = 320
+/**
+ * Of more splinters than this in the air, those that have flown for a while are over
+ * twice as soon. Those of the newest blow are as bright and as many as ever.
+ */
+const CROWDED = 60
+const FRESH = 10
 /** Light never adds up to more than this, however many blows land at once. */
 const MOST_LIGHT = 1
 const DUST = ["#c9c4ea", "#a49cd0", "#ded6e6"]
@@ -234,6 +240,8 @@ export const createSparks = (font: string, light: Light): Sparks => {
         turn += Math.PI / 2
         across = wide * (0.3 + 0.7 * easeOut(part)) * (1 - part * 0.4)
         down = high * (1 - part) ** 0.8
+        // It tells how far something reached, and is no louder than what it reached.
+        seen = 0.8 - 0.5 * part
         break
       }
       case "fade": {
@@ -272,8 +280,9 @@ export const createSparks = (font: string, light: Light): Sparks => {
     particle.alpha = spark.whole?.isOver ? 0 : seen
   }
 
-  const move = (spark: Spark, grid: Grid) => {
-    spark.age += 1
+  const move = (spark: Spark, grid: Grid, isCrowded: boolean) => {
+    const isOld = spark.act === "fly" && spark.age >= FRESH
+    spark.age += isCrowded && isOld ? 2 : 1
     spark.turn += spark.spin
     if (spark.act === "fly") {
       spark.vx *= 0.97
@@ -482,7 +491,8 @@ export const createSparks = (font: string, light: Light): Sparks => {
     step(grid) {
       shining = Math.max(0, shining - 0.05)
       // Those that glints come from may go in this step, so all move first.
-      for (const spark of sparks.slice()) move(spark, grid)
+      const isCrowded = sparks.length > CROWDED
+      for (const spark of sparks.slice()) move(spark, grid, isCrowded)
       const tooMany = sparks.length - MOST
       let i = 0
       remove(({ age, life, whole }) => {

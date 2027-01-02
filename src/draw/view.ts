@@ -9,7 +9,7 @@ import { createPlate } from "./champions/plate"
 import { createBedtimeView } from "./bedtime"
 import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
-import { heldTint, makeClearer } from "./clear"
+import { heldTint, holdsBack, makeClearer } from "./clear"
 import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
@@ -49,14 +49,12 @@ import { createLeavesView } from "./leaves"
 import { createLordDoorsView } from "./lordDoors"
 import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
-import { createFunView } from "./fun"
 import { createFriendView } from "./friend"
 import { createIris } from "./iris"
 import { createDoorEyesView } from "./hunter/doorEyes"
 import { createSnufferView } from "./snuffer"
 import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
-import { createKinView } from "./kin/view"
 import { createLuckyView } from "./lucky/view"
 import { createBossName } from "./moments/bossName"
 import { createLordSays } from "./moments/lordSays"
@@ -84,7 +82,6 @@ import { createTricksView } from "./upgrades/tricks"
 import { turns } from "./turns"
 import { createThornsView } from "./thorns/view"
 import { createWornView } from "./upgrades/worn"
-import { createWildView } from "./wild"
 
 type View = Readonly<{
   /** Called when there is a graphics card again, after it was taken away. */
@@ -107,6 +104,8 @@ type Layer = Readonly<{
 }>
 
 const VEIL_FADE = 0.86
+/** How far what finds, spells and quirks put into a room steps back: see `brought`. */
+const OWN = 0.45
 
 /**
  * If the first room takes longer than this, a run begins without its glass, which comes
@@ -162,12 +161,10 @@ export const createView = (
   const blows = createBlowsView({ comfort, flashes, room, hero })
   const haste = createHasteView()
   const sweep = createSweepView(hero.view)
-  const fun = createFunView()
+  const conjured = createConjuredView()
   const plate = createPlate()
   const greeting = createGreetingView()
   const lucky = createLuckyView()
-  const wild = createWildView(hands)
-  const kin = createKinView(hands)
   const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
@@ -236,13 +233,12 @@ export const createView = (
     createTableclothView(),
     createKettlesView(),
     createRunawaysView(),
-    { view: fun.back },
     createBedtimeView(),
     createLastSupperView(),
     foes,
     createSnufferView(),
     createTrayView(),
-    createConjuredView(),
+    conjured,
     friend,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     { view: moonrise.view, step: moonrise.step, draw: moonrise.draw },
@@ -259,7 +255,6 @@ export const createView = (
     },
     { view: foes.over },
     { view: lucky.head },
-    { view: wild.behind },
     { view: shots.view },
     createThornsView(hands.comfort),
     {
@@ -274,8 +269,6 @@ export const createView = (
       ...haste,
       draw: (now, alpha) => haste.draw(now, alpha, hero.spots().back),
     },
-    { view: kin.rope },
-    { view: kin.riders },
     { view: carried.behind, step: carried.step },
     hero,
     {
@@ -331,17 +324,6 @@ export const createView = (
     { view: folk.words },
     homeward,
     createBellWords(hands),
-    {
-      view: wild.before,
-      step: wild.step,
-      draw: (now, alpha) => wild.draw(now, alpha, seen),
-    },
-    {
-      view: kin.front,
-      step: kin.step,
-      draw: (now, alpha) => kin.draw(now, alpha, seen),
-    },
-    { view: fun.front, step: fun.step, draw: fun.draw },
   ]
   /**
    * What is as bright and as large as a foe, and is nobody to fight: each goes back into
@@ -357,12 +339,31 @@ export const createView = (
     [trade.view, 0.7],
     [folk.view, 0.5],
   ] as const
+  /** And what the hero brings along, which is never as bright as who is fought. */
+  const brought = [
+    conjured.view,
+    finds.back,
+    finds.along,
+    quirks.behind,
+    quirks.before,
+  ]
+  /** How much light there is in the castle: next to none once the hero falls. */
+  let lit = 1
   // By these names `clear.ts` and `why.ts` in `scripts/film/` take them away, to see
   // what is behind them.
   for (const [name, one] of [
     ["foes", foes.view],
     ["foes over", foes.over],
     ["hero", hero.view],
+    ["own knack", hero.far],
+    ["own spell", conjured.view],
+    ["own finds", finds.back],
+    ["own finds", finds.along],
+    ["own finds", finds.front],
+    ["own quirks", quirks.behind],
+    ["own quirks", quirks.sparks],
+    ["own quirks", quirks.before],
+    ["own light", effects.behind],
     ["sparks", effects.front],
     ["shots", shots.hot],
     ["traps", traps.view],
@@ -378,7 +379,6 @@ export const createView = (
   const edge = new Container({
     children: [
       hud.view,
-      kin.faces,
       plate.view,
       siege.banner,
       secrets.page,
@@ -467,7 +467,8 @@ export const createView = (
       veil.alpha *= VEIL_FADE
       if (veil.alpha < 0.02) veil.visible = false
       // When the hero falls, only its own glass still glows.
-      const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
+      lit = 0.1 + 0.9 * castleLight(now)
+      const light = Math.round(255 * lit)
       for (const { view } of [
         entrance,
         lessons,
@@ -480,8 +481,6 @@ export const createView = (
         spikes,
         siege,
         things,
-        { view: quirks.behind },
-        { view: quirks.before },
       ]) {
         view.tint = light * 0x10101
       }
@@ -557,6 +556,10 @@ export const createView = (
         furniture.hold(held)
         things.hold(held)
         for (const [one, part] of bystanders) one.tint = heldTint(held * part)
+        // The halls of lords don't hold back, and this does there too.
+        const isOn = !isWon(screen.run.rooms[screen.run.at])
+        const own = Math.max(held, isOn ? holdsBack() : 0) * OWN
+        for (const one of brought) one.tint = heldTint(own, lit)
         entrance.draw(screen.run, alpha, game.legacy)
         for (const { draw } of layers) draw?.(screen.run, alpha)
         iris.draw(screen.run, alpha, seen)

@@ -4,6 +4,7 @@
  *
  *   npm run warned                 some fights of parts one and two, about a minute
  *   npm run warned fight-3 miller  only fights with one of these in their name
+ *   npm run warned full-           the fullest fights, in which a hero brings much along
  *
  * After `--`, `--most=10` is how many wind-ups of a fight are looked at, `--shoot=folder`
  * keeps the two pictures of each, `--json=file` keeps the numbers, and `--root=../other`

@@ -12,7 +12,6 @@ import type { Finds } from "./finds/find"
 import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
 import type { Company } from "./folk/folk"
-import type { Fun } from "./fun/fun"
 import type { Piece } from "./furniture/piece"
 import type { Gear } from "./gear/bag"
 import type { Cell, Grid } from "./grid"
@@ -24,7 +23,6 @@ import type { Hoard } from "./hunter/hoard"
 import type { Hunter } from "./hunter/hunter"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
-import type { Kin } from "./kin/kin"
 import type { Lectern } from "./lecterns"
 import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
@@ -42,6 +40,7 @@ import type { Secrets } from "./secrets/secret"
 import type { Panes } from "./secrets/window"
 import type { Siege } from "./siege"
 import type { Shot, ShotLook } from "./shots"
+import type { Near } from "./sight"
 import type { SpellName } from "./spells"
 import type { Conjured, HeldSpell } from "./spells/spell"
 import type { Stats } from "./stats"
@@ -49,7 +48,6 @@ import type { Trap } from "./traps/trap"
 import type { Levels, UpgradeName } from "./upgrades"
 import type { Way } from "./way"
 import type { WeaponName } from "./weapons"
-import type { Wild } from "./wild/wild"
 
 /** A room as it is now. It stays so while the hero is elsewhere. */
 export type Room = {
@@ -148,6 +146,8 @@ export type Run = {
   /** What the tricks of upgrades keep: see `tricks/bought/`. */
   tricks: Partial<Record<UpgradeName, object>>
   help: Help
+  /** How near the picture is, if not as usual. */
+  near?: Near
   /** This part of the castle, as is all below that speaks of one. */
   castle: Castle
   /** What there is to it besides its rooms and foes: see `attractions.ts`. */
@@ -214,16 +214,10 @@ export type Run = {
   endingSteps: number
   /** Who or what brought the hero down, once anything has. */
   felledBy: Feller | null
-  /** An idea that is only tried out: see `kin/`. The plain game has none. */
-  kin?: Kin
   /** With what: what was thrown, an attack, or only as the hero ran into it. */
   felledWith: ShotLook | "attack" | "touch" | null
   /** Nothing fells the hero: see `debug.ts`. The plain game has none of that. */
   cannotFall?: boolean
-  /** An idea that is only tried out: see `wild/`. The plain game has none. */
-  wild?: Wild
-  /** An idea that is only tried out: see `fun/`. The plain game has none. */
-  fun?: Fun
   /** What happened in the last step. */
   events: GameEvent[]
 }

@@ -103,7 +103,7 @@ export const pretzel: WeaponLook = {
         lean: 0.04,
         tall: 1.07,
         helmTurn: -0.2,
-        ...hold(58, -126, -0.9),
+        ...hold(34, -132, -1.4),
         farHandX: -54,
         farHandY: -62,
       },
