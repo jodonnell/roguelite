@@ -20,7 +20,7 @@ About 25 halls in each, all heroes; 0.15 hits up or down is chance, so the first
 - **A hit does all its harm from area 2 on** (0.7 to 0.9 before). In area 1 it does 0.68, not 0.6: with all of it the young family lost a quarter more.
 - **The young family** (0 to 6 levels, area 1) loses 0.066 lives in a hall, 0.060 before: a tenth more. The first boss falls in run 9 in the middle of 12 families, 8 before.
 
-![The same hall of area 2 at the same moments: before above, now below (without `last-one`)](../shots/bolder/before-and-now.jpg)
+![The same hall of area 2 at the same moments: before above, now below](../shots/bolder/before-and-now.jpg)
 
 ## For you to decide
 1. **How halls get dangerous.** More health is no way: twice as much makes halls a third longer for about 0.3 hits more. I would try that **a large enemy finishes the blow that it had begun when it falls**: one short sentence, and seen in its body. Or halls stay the easy part, and champions and lords the danger.
