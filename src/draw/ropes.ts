@@ -24,6 +24,8 @@ const HELD_AT = 182
 /** And the wool begins over the paw that holds it. */
 const WOOL_LONG = 290
 const WOOL_BANDS = 11
+/** These of them are behind whoever hangs on it. */
+const HIDDEN = { from: 4, to: 9 }
 const DASH = 44
 const CHALK_SPEED = 45
 
@@ -74,28 +76,29 @@ const drawBellRope = (g: Graphics, foe: Foe, grid: Grid, alpha: number) => {
   line(0, 1)
   g.stroke({ color: LACE[1], width: 7, cap: "round" })
   const wool = Math.min(1, WOOL_LONG / (low - beam.y))
+  line(1 - wool, 1)
+  g.stroke({ color: INK, width: 21 })
   for (let i = 0; i < WOOL_BANDS; i += 1) {
-    line(
-      1 - wool + (wool * i) / WOOL_BANDS,
-      1 - wool + (wool * (i + 1)) / WOOL_BANDS,
-    )
-    g.stroke({ color: INK, width: 21 })
-    line(
-      1 - wool + (wool * i) / WOOL_BANDS,
-      1 - wool + (wool * (i + 1)) / WOOL_BANDS,
-    )
+    if (!isLeft && i > HIDDEN.from && i < HIDDEN.to) continue
+    const from = at(1 - wool + (wool * i) / WOOL_BANDS)
+    const to = at(1 - wool + (wool * (i + 1)) / WOOL_BANDS)
+    g.moveTo(from.x, from.y).lineTo(to.x, to.y)
     g.stroke({ color: WOOL[i % 3], width: 13 })
   }
   // Its end is a tassel.
   const end = at(1)
-  g.circle(end.x, end.y, 9)
-    .moveTo(end.x - 5, end.y + 6)
-    .lineTo(end.x + 5, end.y + 6)
-    .lineTo(end.x + 10, end.y + 26)
-    .lineTo(end.x - 10, end.y + 26)
-    .closePath()
+  g.poly(
+    [
+      [end.x - 8, end.y - 7],
+      [end.x + 8, end.y - 7],
+      [end.x + 5, end.y + 6],
+      [end.x + 10, end.y + 26],
+      [end.x - 10, end.y + 26],
+      [end.x - 5, end.y + 6],
+    ].flat(),
+  )
     .fill(BRASS)
-    .stroke({ color: INK, width: 5, join: "round" })
+    .stroke({ color: INK, width: 5 })
   g.circle(beam.x, beam.y + 4, 13)
     .fill(BRASS)
     .stroke({ color: INK, width: 5 })

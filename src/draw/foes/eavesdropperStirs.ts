@@ -149,8 +149,7 @@ const strains: Stirs = ({ foe }) => {
   const since = moodSteps - SHUTS_EARS_AT - 4
   const clap = since < 0 ? 0 : Math.cos(since * 0.9) * Math.exp(-since * 0.3)
   return {
-    nearFlap: { turn: -clap * 0.3, wide: clap * 0.15 },
-    farFlap: { turn: clap * 0.3, wide: clap * 0.15 },
+    flaps: { wide: clap * 0.16, tall: -clap * 0.08 },
     trunk: { wide: tremble * 0.025, tall: -tremble * 0.02 },
     head: { ...head, x: head.x + tremble * 0.9 },
     cheeks: { wide: tremble * 0.08, tall: -tremble * 0.08 },

@@ -278,7 +278,7 @@ const flatten = (glass: FoeGlass) => {
   const flat = (pose: Pose) =>
     Object.fromEntries(
       [...names].map((name) => {
-        const [part, place] = name.split(".") as [string, keyof Place]
+        const [part, place] = splitName(name)
         return [name, pose[part]?.[place] ?? 0]
       }),
     )
@@ -302,7 +302,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
   view.position.set(at[0], at[1])
   const under = new Container()
   const pictures = new Container()
-  view.addChild(under, pictures)
+  view.addChild(pictures)
   const middle = middleOf(part)
   /** How far its eyes are open. */
   const lid = (open: number) => {
@@ -363,6 +363,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     part,
     view,
     under,
+    pictures,
     lid,
     halos,
     was: rest,
@@ -451,6 +452,8 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     face(foe: Foe) {
       if (!part.looks) return
       const look = part.wears ? part.wears(foe) : lookOf(foe, looks)
+      // Whoever wears nothing there doesn't have it worked out where that would be.
+      if (part.wears && !glass) pictures.visible = look !== undefined
       for (const { view: picture } of shown) {
         if (picture.label in looks) picture.visible = picture.label === look
       }
@@ -492,8 +495,12 @@ const joinParts = (glass: FoeGlass) => {
     const joint = createJoint(name, part, glow)
     const on = part.on ? known[part.on] : undefined
     if (!on) root.addChild(joint.view)
-    else if (part.isBehind) on.under.addChild(joint.view)
-    else on.view.addChild(joint.view)
+    else if (part.isBehind) {
+      // Only what has something behind it needs a place for that.
+      if (!on.under.parent)
+        on.view.addChildAt(on.under, on.view.getChildIndex(on.pictures))
+      on.under.addChild(joint.view)
+    } else on.view.addChild(joint.view)
     joints.push(joint)
     known[name] = joint
   }
@@ -551,6 +558,17 @@ const GLARE_STEPS = 2
 const SLANTING = 0.16
 
 /** `seed` is any number, and makes it move at other times than others do. */
+/** The part and its place, out of a name like "head.turn". All of them come in every step. */
+const splits = new Map<string, [string, keyof Place]>()
+const splitName = (name: string) => {
+  let split = splits.get(name)
+  if (!split) {
+    split = name.split(".") as [string, keyof Place]
+    splits.set(name, split)
+  }
+  return split
+}
+
 export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const { root, glow, joints, known } = joinParts(glass)
   const { scale = SCALE, gives = 1, stirs, poses, acts } = glass
@@ -611,7 +629,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         ? drawnOn(foe.moodSteps - after - steps)
         : 1
     for (const [name, value] of Object.entries(flat)) {
-      const [part, place] = name.split(".") as [string, keyof Place]
+      const [part, place] = splitName(name)
       ;(pose[part] ??= {})[place] = place === "turn" ? value * further : value
     }
     if (!stirs) return pose
@@ -887,8 +905,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         joint.view.tint = isFending && flashSteps === 0 ? FENDING : 0xffffff
       }
       // It stands on its feet, or on whatever else is lowest.
-      if (!glass.hovers?.(foe))
-        root.y -= Math.max(0, edges(false).bottom - y)
+      if (!glass.hovers?.(foe)) root.y -= Math.max(0, edges(false).bottom - y)
       const shade = Math.round(255 * (isBlamed ? 1 : light))
       root.tint =
         (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.7))

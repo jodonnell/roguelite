@@ -130,33 +130,34 @@ const earTip = (way: 1 | -1): Glass => [
 ]
 
 /** The back of one, folded down over the side of its head so that it hears nothing. */
-const flap = (way: 1 | -1): Glass => [
-  {
-    points: sided(
-      way,
-      [
+const flap = (way: 1 | -1, x: number): Glass => {
+  const on = (points: readonly number[]) =>
+    sided(way, points).map((value, i) => (i % 2 ? value : value + x))
+  return [
+    {
+      points: on([
         -22, -10, -4, -20, 16, -12, 27, 14, 27, 46, 14, 76, 0, 92, -10, 74, -22,
         46, -27, 16,
-      ],
-    ),
-    colors: [FUR],
-    light: 1.36,
-    outer: 6,
-    painted: {
-      ...fur,
-      round: 20,
-      strokes: [
-        ...between(
-          sided(way, [-6, -8, -14, 24, -3, 76]),
-          sided(way, [6, -8, 16, 24, 3, 76]),
-          3,
-          (points) => line(points, 3, { strength: 0.55 }),
-        ),
-        line(sided(way, [14, -2, 21, 20, 18, 46]), 4, { paint: "light" }),
-      ],
+      ]),
+      colors: [FUR],
+      light: 1.36,
+      outer: 6,
+      painted: {
+        ...fur,
+        round: 20,
+        strokes: [
+          ...between(
+            on([-6, -8, -14, 24, -3, 76]),
+            on([6, -8, 16, 24, 3, 76]),
+            3,
+            (points) => line(points, 3, { strength: 0.55 }),
+          ),
+          line(on([14, -2, 21, 20, 18, 46]), 4, { paint: "light" }),
+        ],
+      },
     },
-  },
-]
+  ]
+}
 
 const claw = (points: readonly number[], wide: readonly number[]): Glass => [
   {
@@ -286,7 +287,7 @@ const ringOf = (x: number, high: number, thick: number): Shape => ({
   painted: { ...brass, round: 7 },
 })
 /** For a moment the horn is as long as its shout. */
-const smear: Glass = [ringOf(0, 36, 14), ringOf(20, 44, 16), ringOf(42, 52, 18)]
+const smear: Glass = [ringOf(0, 26, 11), ringOf(15, 32, 12), ringOf(32, 38, 14)]
 
 /** It has folded them around itself, like somebody who was never here. */
 const wing = (way: 1 | -1): Glass => [
@@ -557,7 +558,9 @@ const SHOUTS = {
 export const eavesdropper: FoeGlass = {
   scale: 0.95,
   tells: true,
-  hovers: ({ mood, attack }) => mood !== "idle" && attack !== "startled",
+  // Only who has fallen down stands on the floor, and who has just got up from it.
+  hovers: ({ mood, moodSteps, attack }) =>
+    attack !== "startled" && (mood !== "idle" || moodSteps > 40),
   parts: {
     // All of it hangs from its paw on the rope.
     hang: { at: [0, -192] },
@@ -626,7 +629,13 @@ export const eavesdropper: FoeGlass = {
         stung: eyes("shut"),
       },
     },
-    cheeks: { on: "head", at: [0, 12], glass: cheeks },
+    cheeks: {
+      on: "head",
+      at: [0, 12],
+      wears: ({ mood }) =>
+        mood === "windup" || mood === "strike" ? "idle" : undefined,
+      looks: { idle: cheeks },
+    },
     mouth: {
       on: "head",
       wears: faceOf,
@@ -654,28 +663,27 @@ export const eavesdropper: FoeGlass = {
       },
       looks: { idle: tongue },
     },
-    farFlap: { on: "head", at: [40, -22], ...flaps(flap(1)) },
-    nearFlap: { on: "head", at: [-36, -22], ...flaps(flap(-1)) },
+    flaps: {
+      on: "head",
+      at: [2, -22],
+      ...flaps([...flap(1, 38), ...flap(-1, -38)]),
+    },
     horn: { on: "head", at: [24, 15], glass: pipe(6, 34) },
     tube: { on: "horn", at: [10, 0], glass: pipe(8.5, 34) },
     bell: { on: "tube", at: [14, 0], glass: bell },
+    // As it lets go, for a moment its horn is as long as its shout.
     hornLight: {
       on: "bell",
       at: [48, 0],
       light: "#ffd45a",
       isLost: true,
-      glass: hornLight,
-    },
-    smear: {
-      on: "bell",
-      at: [50, 0],
-      light: "#ffc24a",
-      isLost: true,
-      looks: { idle: smear },
       wears: ({ mood, moodSteps }) =>
         mood === "strike" && moodSteps > 0 && moodSteps <= LETS_GO
-          ? "idle"
-          : undefined,
+          ? "shouts"
+          : mood === "windup" || mood === "strike"
+            ? "idle"
+            : undefined,
+      looks: { idle: hornLight, shouts: smear },
     },
     paw: { on: "horn", at: [12, 4], glass: paw },
   },
@@ -758,8 +766,6 @@ export const eavesdropper: FoeGlass = {
             farEar: { turn: 2.62, x: -2, wide: -0.1, tall: -0.2 },
             nearTip: { turn: 0.5 },
             farTip: { turn: -0.5 },
-            nearFlap: { turn: -0.12 },
-            farFlap: { turn: 0.12 },
             nearWing: { turn: 0.6, x: -14 },
             farWing: { turn: -0.6, x: 14 },
             hornLight: { wide: 0.3, tall: 0.2 },
