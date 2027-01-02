@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { isClear } from "@/src/sim/body"
 import { TRICK } from "@/src/sim/champions/champion"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
@@ -39,7 +40,32 @@ const untilUp = (run: Run) => {
 }
 const isAtTop = (foe: Foe) => foe.attack === TRICK && foe.mood === "windup"
 
+/** The ceiling comes down on both sides of the first boot. */
+const NARROW = String.raw`
+################################
+#........##/........\##........#
+#........#/..........\#........#
+#........#............#........#
+#........#............#........#
+#..............................#
+#..............................#
+#..............................#
+#...............@..............#
+################################
+`
+
 describe("Left and Right", () => {
+  it("come in with neither of them in a wall", () => {
+    for (let aside = -6; aside <= 6; aside += 1) {
+      const { run } = meet("lonesole", { aside, picture: NARROW })
+      const { grid } = run.rooms[run.at]
+      if (!isClear(foesOf(run)[0], grid)) continue
+      play(run, {}, 1)
+      expect(foesOf(run)).toHaveLength(2)
+      for (const foe of foesOf(run)) expect(isClear(foe, grid)).toBe(true)
+    }
+  })
+
   it("are two, and only one of them has been counted before", () => {
     const { run, left, right } = meetBoth()
     expect(foesOf(run)).toHaveLength(2)

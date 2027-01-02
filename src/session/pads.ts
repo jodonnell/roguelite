@@ -7,6 +7,8 @@ export type Pad = Readonly<{
   index?: number
   id?: string
   mapping?: string
+  /** Some browsers still list one that is gone. */
+  connected?: boolean
   axes: readonly number[]
   buttons: readonly Readonly<{ pressed: boolean; value?: number }>[]
 }>

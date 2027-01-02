@@ -328,7 +328,7 @@ export const createSummaryPage = (hands: Hands): Page => {
   const panes = new Container()
   const spark = new Graphics()
   const shards = createShards()
-  const hints = createHints(LAST_WINDOW.x, 1050)
+  const hints = createHints(LAST_WINDOW.x, 1042)
   const outlook = new Container(OUTLOOK)
   const gone = say("", 0, 0, { size: 27, isBare: true, color: PALE })
   const content = new Container({
