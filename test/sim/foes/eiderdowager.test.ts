@@ -497,6 +497,14 @@ describe("a good answer", () => {
     },
   )
 
+  it("lays her open: she feels more then than in a rest of her own", () => {
+    const { boss } = attack("tuck")
+    boss.mood = "rest"
+    const resting = eiderdowager.softness?.(boss) ?? 1
+    boss.attack = "stuffed"
+    expect(eiderdowager.softness?.(boss) ?? 1).toBeGreaterThan(resting)
+  })
+
   it("meets her head on, which knocks her out of the air", () => {
     for (const [name, cracks] of [
       ["swoop", 0],
