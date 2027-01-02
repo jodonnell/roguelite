@@ -100,7 +100,7 @@ export const moonbob = dress("moonbob", {
         bob: { wide: 0.02, tall: -0.03 },
         moon: { turn: 0.26 },
         jaw: { turn: 0.2 },
-        cap: { y: -24, turn: -0.28 },
+        cap: { y: -40, turn: -0.35 },
         rays: { wide: 0.06, tall: 0.06, turn: -0.2 },
       },
       steps: 14,
