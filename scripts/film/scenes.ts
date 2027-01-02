@@ -37,6 +37,7 @@ import { horseFilms } from "./horseFinds"
 import { dowagerFilms } from "./eiderdowager"
 import { hundredwightFilms } from "./hundredwight"
 import { hunterFilms } from "./hunter"
+import { hushpuppetFilms } from "./hushpuppet"
 import { insomniarchFilms } from "./insomniarch"
 import { belowStairs } from "./kitchen"
 import { leadFilms } from "./lead"
@@ -132,6 +133,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...dowagerFilms,
   ...hundredwightFilms,
   ...hunterFilms,
+  ...hushpuppetFilms,
   ...insomniarchFilms,
   ...leadFilms,
   ...lightFilms,
