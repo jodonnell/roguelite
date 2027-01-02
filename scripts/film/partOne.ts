@@ -5,7 +5,7 @@ import { alone, inRoom, put, type Scene } from "./stage"
 
 /*
  * What foes and halls do with each other Below Stairs:
- * `npm run film bowled candle-spilled fuse-lured toad-called`.
+ * `npm run film bowled fuse-lured toad-called`.
  */
 
 /** One that is awake, and looks at the hero. */
@@ -33,18 +33,6 @@ const skittles = (isAnswered: boolean) => (): Scene =>
       const isNear = pot !== undefined && pot.x - run.hero.x < 4 * CELL
       return { attack: isAnswered && isNear && run.step % 12 < 3 }
     },
-  })
-
-/** It falls before it charged, and its candle comes down on whoever stays. */
-const candleSpilled = (): Scene =>
-  inRoom({
-    steps: 130,
-    stage(run) {
-      alone(run)
-      run.gone = 3
-      awake(run, "candleback", { away: 2, health: 4 })
-    },
-    press: (at) => ({ attack: at > 10 && at < 14, left: at > 42 && at < 62 }),
   })
 
 /** It is lured over the fuse of the wedding. */
@@ -84,7 +72,6 @@ const toadCalled = (): Scene =>
 export const partOneFilms = {
   bowled: skittles(true),
   "bowled-over": skittles(false),
-  "candle-spilled": candleSpilled,
   "fuse-lured": fuseLured,
   "toad-called": toadCalled,
 }

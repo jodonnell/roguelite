@@ -10,6 +10,7 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { weaponNames, weaponOf } from "@/src/sim/weapons/rack"
 import { isFree } from "./look"
 import { play, playUntil, runIn } from "./play"
+import { standIn } from "./standIn"
 import { wield } from "./weapons/wield"
 
 const HALL = `
@@ -45,7 +46,8 @@ const over = (
   kind: Foe["kind"] = "candleback",
 ) => {
   const { x, y, facing } = run.hero
-  const foe = createFoe(kind, 1, x + ahead * facing, y - up)
+  const made = createFoe(kind, 1, x + ahead * facing, y - up)
+  const foe = kind === "candleback" ? standIn(made) : made
   Object.assign(foe, { health: 10_000, mood: "rest", moodSteps: -10_000 })
   run.rooms[run.at].foes = [foe]
   return foe
