@@ -1,3 +1,4 @@
+import { LAST_PART } from "@/src/sim/parts"
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
 import { type FindName, findNames, findOf } from "@/src/sim/finds"
@@ -56,6 +57,8 @@ const fight = (run: Run, steps: number) => {
 /** For how many steps the hero lasts beside somebody who never stops to strike. */
 const lastsFor = (run: Run, most: number) => {
   run.hero.safeSteps = 0
+  // Whoever has found so much is far in, where they hit harder.
+  run.part = LAST_PART
   let steps = 0
   while (!run.ending && steps < most) {
     const { foes } = run.rooms[run.at]

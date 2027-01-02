@@ -25,6 +25,7 @@ import { fellHunter } from "./hunter/beaten"
 import { isHunter } from "./hunter/hunter"
 import { fellLucky } from "./lucky/beaten"
 import { windednessOf } from "./foes/outOfBreath"
+import { lightnessOf } from "./foes/lighter"
 import { isBentOnIt, STUN_STEPS } from "./foes/steadfast"
 import { bearClang, isBrokenOpen, opennessOf, opensFrom } from "./foes/giveWay"
 import { healthAfter, isLuckyOne } from "./lucky/lucky"
@@ -174,7 +175,8 @@ export const hurtHero = (
   const most = by === "other" ? Infinity : stats.health * MOST_AT_ONCE
   const softened = softenByCraft(run, Math.min(whole, most))
   const thorny = Math.min(MOST_THORNY, gainOf(run, "thorns"))
-  const taken = harmOf(run, softened) * (1 - thorny)
+  const lightness = lightnessOf(fellerBy(by), run.part)
+  const taken = harmOf(run, softened * lightness) * (1 - thorny)
   const lost = by === "other" ? taken : softenTrial(run, taken)
   const before = hero.health
   const isMerciful = typeof by === "object" && "trap" in by && by.isMerciful
