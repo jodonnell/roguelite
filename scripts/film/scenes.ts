@@ -49,7 +49,6 @@ import { mendFilms } from "./mends"
 import { millerScenes } from "./miller"
 import { moveFilms } from "./moves"
 import { notarantulaFilms } from "./notarantula"
-import { oomphFilms } from "./oomph"
 import { openFilms } from "./open"
 import { paceFilms } from "./pace"
 import { partFiveFilms } from "./partFive"
@@ -73,6 +72,7 @@ import { underRoofFilms } from "./underRoof"
 import { warhorseFilms } from "./warhorse"
 import { warningFilms } from "./warnings"
 import { wayBackFilms } from "./wayBack"
+import { weightFilms } from "./weight"
 import { wildFilms } from "./wild"
 import { wildFights } from "./wildFight"
 
@@ -136,7 +136,6 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...millerScenes,
   ...moveFilms,
   ...notarantulaFilms,
-  ...oomphFilms,
   ...openFilms,
   ...paceFilms,
   ...partFiveFilms,
@@ -157,6 +156,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...warhorseFilms,
   ...warningFilms,
   ...wayBackFilms,
+  ...weightFilms,
   ...wildFights,
   ...wildFilms,
   ...witchScenes,

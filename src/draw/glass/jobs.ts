@@ -3,6 +3,7 @@ import type { LayerName } from "./layers"
 import {
   type FarPart,
   paintFar,
+  type PaintedTile,
   paintFrame,
   paintSmall,
   paintTile,
@@ -10,7 +11,6 @@ import {
   type SmallRoom,
 } from "./paint"
 import type { RoomPlan } from "./room"
-import type { Maps } from "./shade"
 
 /** What can be painted away from the game. `key` tells one room from another. */
 type Jobs = {
@@ -26,7 +26,7 @@ type Jobs = {
 type Results = {
   frame: RoomFrame
   /** Null if there is nothing in this piece. */
-  tile: Maps | null
+  tile: PaintedTile | null
   small: SmallRoom
   far: Uint8Array<ArrayBuffer>
 }

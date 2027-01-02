@@ -36,7 +36,7 @@ import { scatter } from "./glass/noise"
 import type { RoomFrame } from "./glass/paint"
 import { createPainters, keyOf } from "./glass/painters"
 import { areSent, hasJustSent, sendSoon } from "./glass/uploads"
-import { createQuality } from "./glass/quality"
+import { quality } from "./glass/quality"
 import { wonLevelOf } from "./glass/reward"
 import type { RoomPlan } from "./glass/room"
 import { createFarSource, createScene } from "./glass/scene"
@@ -45,14 +45,13 @@ import { createWeather } from "./glass/weather"
 import { createHangings } from "./hangings"
 import { type MoodName, moods } from "./moods"
 import { lordLookOf } from "./lords"
-import type { Answer } from "./oomph"
+import type { Answer } from "./blows"
 import { BOSS_STANDS } from "./moments/bossEnd"
 import { hasEntered, isEntering } from "./moments/entrance"
 import type { Mood } from "./moods/mood"
 import { looksOf } from "./parts"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { words } from "./words"
-import { openStorage } from "@/src/session/storage"
 
 /*
  * The room behind everything, as stained glass: unlit while it is lost, alight
@@ -81,9 +80,9 @@ type RoomView = Readonly<{
   isReady: (run: Run) => boolean
   /**
    * Makes what is painted ready to be shown. Called once in each frame. While all
-   * waits for it, frames may take longer.
+   * waits for it, frames may take longer. Tells whether this frame had to send something.
    */
-  load: (renderer: Renderer, isAwaited: boolean) => void
+  load: (renderer: Renderer, isAwaited: boolean) => boolean
   /**
    * Has all pieces painted again, as they were nowhere but on a graphics card that
    * was taken away.
@@ -100,7 +99,7 @@ type RoomView = Readonly<{
   held: () => number
   /** The middle of the window of this room, once its glass is there. */
   window: () => Place | null
-  /** Its glass and its lamps answer a blow, if `oomph/` asks for that. */
+  /** Its glass and its lamps answer a blow, if `blows/` asks for that. */
   answer: (to: Answer) => void
   /** How the picture draws back when the castle is won. */
   ending: (
@@ -134,7 +133,7 @@ const SHAKEN = 60
  * On screens with more pixels than the maps have, the light is worked out for no
  * more than this many, and shown larger.
  */
-const MOST_WIDTH = { full: STAGE_WIDTH * 1.2, simple: STAGE_WIDTH * 0.75 }
+const MOST_WIDTH = STAGE_WIDTH * 1.2
 const CRACK_REACH = 44
 const CRACK_LIGHT = 0.4
 /** It is over before the boss begins its first attack. */
@@ -298,7 +297,6 @@ export const createRoomView = (): RoomView => {
 
   const painters = createPainters()
   const store = createStore(painters)
-  const quality = createQuality(openStorage())
   const lights = createLights()
   const dreadOf = createDread()
   /** How much light the hunter leaves to the room. */
@@ -333,8 +331,6 @@ export const createRoomView = (): RoomView => {
   let others: Job[] = []
   /** The run that comes next, while the pages before it are shown. */
   let foreseen: Foreseen | null = null
-  /** Whether this frame has sent something to the graphics card. */
-  let isSending = false
 
   const knownOf = (run: Run, room: number): Known => {
     const found = known.get(room)
@@ -515,11 +511,11 @@ export const createRoomView = (): RoomView => {
   const showTiles = (now: Shown) => {
     now.toShow = now.toShow.filter((job) => {
       const name = nameOf(job)
-      const sources = store.get(name)
-      if (sources === undefined) return true
-      if (sources) {
+      const painted = store.get(name)
+      if (painted === undefined) return true
+      if (painted) {
         const area = tilesOf(job.layer, now.size)[job.tile]
-        scene.addTile(name, job.layer, area, sources)
+        scene.addTile(name, job.layer, area, painted)
       } else empty.add(name)
       return false
     })
@@ -716,12 +712,8 @@ export const createRoomView = (): RoomView => {
     const corner = back.toGlobal({ x: 0, y: 0 })
     const scale =
       (back.toGlobal({ x: STAGE_WIDTH, y: 0 }).x - corner.x) / STAGE_WIDTH
-    const chosen = quality.quality()
-    const fitting = Math.min(
-      resolution,
-      MOST_WIDTH[chosen] / (STAGE_WIDTH * scale),
-    )
-    scene.setQuality(chosen)
+    const fitting = Math.min(resolution, MOST_WIDTH / (STAGE_WIDTH * scale))
+    scene.setQuality(quality.quality())
     enlarge.resolution = fitting
     const isEnlarged = fitting < resolution
     if (isEnlarged !== !!back.filters?.length) {
@@ -732,7 +724,6 @@ export const createRoomView = (): RoomView => {
   back.onRender = (renderer: Renderer) => {
     if (!back.visible) return
     fitScreen(renderer)
-    if (!isSending) quality.frame(performance.now())
   }
 
   addEventListener("keydown", ({ code, repeat }) => {
@@ -773,10 +764,11 @@ export const createRoomView = (): RoomView => {
         : (shown?.toShow ?? [])
       const names = urgent.map(nameOf)
       // One map in a frame is little enough not to be felt.
-      isSending = hasJustSent() || store.upload(renderer, names)
+      const isSending = hasJustSent() || store.upload(renderer, names)
       for (let i = 1; i < AWAITED_MAPS && isAwaited; i += 1) {
         if (!store.upload(renderer, names)) break
       }
+      return isSending
     },
     held: () => fight * holdsBack(),
     window: () => shown?.frame?.window ?? null,

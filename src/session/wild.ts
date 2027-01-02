@@ -42,7 +42,7 @@ const triedFamily = (seed: number): Legacy => ({
 
 export const wildStorage = (
   storage: SaveStorage,
-  name: WildName | "oomph",
+  name: WildName,
   seed: number,
 ): SaveStorage => {
   const own: SaveStorage = {

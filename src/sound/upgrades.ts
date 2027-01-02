@@ -29,6 +29,21 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
       tone(synth, { from: 330, to: 620, after: 0.12, loud: 0.12, ...drop })
     },
   },
+  quiltedVest: {
+    /** A pillow that is hit. */
+    softens(synth) {
+      const puff = { attack: 0.02, length: 0.16, loud: 0.26, q: 0.7 }
+      noise(synth, { from: 620, to: 210, ...puff })
+    },
+  },
+  ironPetticoat: {
+    /** A pan that is hit, and its lid. */
+    softens(synth) {
+      pluck(synth, vary(pitchOf("D5"), 0.02), 0.16, 0.34)
+      pluck(later(synth, 0.04), vary(pitchOf("A5"), 0.02), 0.1, 0.26)
+      noise(synth, { from: 2900, length: 0.04, loud: 0.14, q: 3 })
+    },
+  },
   luckyPenny: {
     /** A coin that is flicked, and comes down on its better side. */
     lucky(synth) {
