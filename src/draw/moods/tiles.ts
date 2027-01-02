@@ -182,8 +182,8 @@ export const tiles: Mood = {
   furniture: ["barrels", "clock", "statue", "stairs"],
   weather: "clouds",
   // Any brighter in a fight, and foes stand out less: `npm run clear fight-4` tells.
-  outsideLight: { fight: 0.2, won: 1.06 },
-  haze: [0.1, 0.5, 0.26],
+  outsideLight: { fight: 0.13, won: 1.06 },
+  haze: [0.04, 0.5, 0.22],
   sky(cut) {
     cutNight(cut)
     cutMoon(cut)

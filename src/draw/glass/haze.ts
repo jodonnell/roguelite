@@ -22,9 +22,9 @@ export const HELD = {
 /** How light the haze is: a little lighter in a room that is light itself. */
 const HAZE = { light: 0.16, more: 0.1 }
 /** Walls out of doors are dark before the sky, also once the room is won. */
-const OUTSIDE = 0.18
-/** How light the dark is behind whoever fights. */
-const DARK = 0.04
+const OUTSIDE = 0.12
+/** How light the dark is behind whoever fights. Out of doors it is green, which looks lighter. */
+const DARK = { inside: 0.04, outside: 0.028 }
 /** How much more color both have than the room. */
 const DEEPER = 1.6
 /** No room is darker than this, so nothing is divided by 0. */
@@ -50,4 +50,5 @@ export const hazeOf = ({ color, isOutside }: Haze) => {
   return [...deepOf(color, light), light]
 }
 /** The darkest that there is in such a room. */
-export const darkOf = ({ color }: Haze) => deepOf(color, DARK)
+export const darkOf = ({ color, isOutside }: Haze) =>
+  deepOf(color, isOutside ? DARK.outside : DARK.inside)
