@@ -62,8 +62,16 @@ const scroll = (x: number, y: number): Shape => ({
 
 /** A window of a chapel, half as wide as `wide` tells, with its foot here. */
 const pane = (x: number, y: number, wide: number) => [
-  ...[x - wide, y + 1, x - wide, y - 9, x, y - 12 - wide * 0.6],
-  ...[x + wide, y - 9, x + wide, y + 1],
+  x - wide,
+  y + 1,
+  x - wide,
+  y - 9,
+  x,
+  y - 12 - wide * 0.6,
+  x + wide,
+  y - 9,
+  x + wide,
+  y + 1,
 ]
 
 /** An ear of velvet, like its cushion. `way` is to which side of the head it hangs. */
