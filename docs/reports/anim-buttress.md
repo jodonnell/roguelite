@@ -34,6 +34,6 @@
 - **Old Cornerstone loses a little more often for the bot**: 93% won, and 96% before, though it loses less health. He also fits in fewer places.
 - Commit 5d4099dff doesn't compile without the one after it: I cut those two apart wrongly. 8ce60e77f moved two foes in `twinTowers`, and the one after it undoes that.
 - `told` has just about doubled. It counts the light around a foe as its outline: without the lights it is 56% before and 77% now. The two strips show those numbers, in a larger frame and with more pictures than the tool draws.
-- Outside of my job: in `unhurt1.test.ts`, the Foxglove's way out of `mendingRoom` takes 46 s of processor time, also without my work. In a full run that can pass the limit of 60 s, as it did for me once. I left it.
+- Outside of my job: in `unhurt1.test.ts`, the Foxglove's way out of `mendingRoom` takes 46 s of processor time alone, also without my work. With four tests at once on this VM it took 70 to 78 s, over the limit of 60, and failed `npm run check` in three of five full runs. I left it, and ran the last check with two at once (`VITEST_MAX_WORKERS=2`).
 - Also outside: `isFree` in `court.ts` looks a hair outside a box whose left side is exactly at a cell's edge. So no champion comes right at a wall.
 - Nobody has played this by hand or heard its sound.
