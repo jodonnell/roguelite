@@ -23,6 +23,21 @@ const stageOf =
   }
 
 export const quietFloorFilms: Readonly<Record<string, () => Scene>> = {
+  /** All six of them at once, as they never are, to tell them apart. */
+  "quiet-six": () =>
+    inRoom({
+      column: COLUMN,
+      stage: stageOf(
+        ...[2, 2.8, 3.6, 4.4, 5.2].map((away) => ["leaflet", away, 0] as const),
+        ["hushpuppet", 8, 0],
+        ["lumbago", -5, 0],
+        ["biter", 3, 5],
+        ["overdue", -7, 3],
+        ["eavesdropper", -2, 4],
+      ),
+      press: () => ({}),
+      steps: 240,
+    }),
   /** One runs into the light, and jumps over who sweeps through it. */
   "quiet-lights-out": () =>
     inRoom({
@@ -56,14 +71,6 @@ export const quietFloorFilms: Readonly<Record<string, () => Scene>> = {
         const leaps = ghost?.mood === "strike" && ghost.moodSteps < 26
         return { left: leaps, jump: comes }
       },
-      steps: 260,
-    }),
-  /** Far from the glove, and still heard by it. */
-  "quiet-telltale": () =>
-    inRoom({
-      column: COLUMN,
-      stage: stageOf(["hushpuppet", 9, 0], ["eavesdropper", 2, 1]),
-      press: (at) => ({ attack: at % 70 > 64, left: at > 40 && at < 60 }),
       steps: 260,
     }),
   /** Somebody took the silver, and is out of each row just in time. */

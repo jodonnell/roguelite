@@ -117,6 +117,7 @@ describe("a leaflet and fire", () => {
     run.hero.safeSteps = 1e6
     const [leaflet] = run.rooms[run.at].foes
     const beetle = createFoe("candleback", 9, leaflet.x - CELL, FLOOR)
+    run.hero.x = leaflet.x - 4 * CELL
     beetle.stunSteps = 1e6
     run.rooms[run.at].foes.push(beetle)
     playUntil(run, () => leaflet.alight > 0)

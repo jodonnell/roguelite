@@ -1,3 +1,4 @@
+import { createAir } from "@/src/sound/areas/air"
 import { createDesk } from "@/src/sound/desk"
 import { createConductor } from "@/src/sound/music/conductor"
 import { createOutput, type Output, turnTo } from "@/src/sound/output"
@@ -77,6 +78,7 @@ export const renderTold = async (
   }
   const conductor = createConductor(context, { ...strings, tell }, seat)
   const desk = createDesk(context, output)
+  const blow = createAir(context, output)
   let dippedUntil = 0
   let isDipped = false
 
@@ -100,6 +102,7 @@ export const renderTold = async (
     if (!isTurn && step.cues.length === 0 && !isDipped) return
     void context.suspend(TOLD_LEAD + i / STEPS_PER_SECOND).then(() => {
       if (isTurn) conductor.play(step.score)
+      if (isTurn) blow(step.air)
       hear(step)
       void context.resume()
     })

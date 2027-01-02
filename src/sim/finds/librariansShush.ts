@@ -11,7 +11,7 @@ const STILL_STEPS = 120
 /** The heavy ones go on with what they were at when it is over. */
 const HEAVY = 5
 /** These belong to somebody who isn't done with them. */
-const BELONGS: readonly ShotLook[] = ["button", "chick"]
+const BELONGS: readonly ShotLook[] = ["chick"]
 
 export const librariansShush: Find = {
   name: "The Librarian's Shush",
