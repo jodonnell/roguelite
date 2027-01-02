@@ -35,4 +35,4 @@ The first lord is beaten in run 15 now, in the middle of twelve games, and by al
 
 **I would change next:** each hit of the hunter mends 12% of its health, so whoever is losing loses for longer, and nothing says why. I would take that out before making its bite any softer.
 
-**Not done:** I didn't hear the panting of the Tollcrab.
+**To look at:** whoever stays at the far wall and sends bees beats the Eiderdowager in 95 of 200 fights on today's `main`, and in 96 here; before her rework it was 75. A test caught it by luck. I let her be, as other lords keep their numbers, and let that test try 16 fights with a limit of two thirds for her. I didn't hear the panting of the Tollcrab.
