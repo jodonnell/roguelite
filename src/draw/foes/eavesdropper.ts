@@ -36,14 +36,20 @@ const ear = (way: 1 | -1): Glass => {
     points.map((value, i) => (i % 2 ? value : value * way))
   return [
     {
-      points: at([-4, 14, 4, -22, 26, -50, 54, -58, 62, -34, 50, -4, 24, 16]),
+      points: at([
+        -6, 16, 2, -14, 30, -40, 66, -54, 98, -52, 108, -32, 98, -4, 70, 18, 34,
+        26,
+      ]),
       colors: [FUR],
       light: 1.28,
-      outer: 5.5,
-      painted: { deep: FUR_DEEP, high: FUR_LIGHT, round: 14 },
+      outer: 6,
+      painted: { deep: FUR_DEEP, high: FUR_LIGHT, round: 18 },
     },
     {
-      points: at([10, 4, 16, -18, 32, -38, 48, -44, 51, -30, 40, -8, 24, 6]),
+      points: at([
+        14, 10, 18, -10, 40, -30, 68, -42, 92, -40, 97, -28, 86, -6, 64, 8, 34,
+        15,
+      ]),
       colors: [ROSE],
       light: 1.2,
       outer: 3.6,
@@ -52,13 +58,13 @@ const ear = (way: 1 | -1): Glass => {
         high: "#ffc8b8",
         round: 14,
         strokes: [
-          wash(at([14, 2, 26, 2]), 14, 0.5),
+          wash(at([16, 2, 34, 6]), 20, 0.55),
           // The folds that catch every word.
           ...between(
-            at([16, -2, 22, -22, 44, -40]),
-            at([28, 0, 38, -12, 49, -32]),
+            at([20, 0, 42, -24, 84, -36]),
+            at([28, 8, 58, 2, 90, -18]),
             3,
-            (points) => line(points, 3, { strength: 0.6 }),
+            (points) => line(points, 3.4, { strength: 0.6 }),
           ),
         ],
       },
@@ -168,9 +174,9 @@ const tufts = (points: readonly number[], count: number): Stroke[] =>
 
 /** It says it is only here for the view. Its trumpet is for listening, and for telling. */
 export const eavesdropper: FoeGlass = {
-  scale: 0.57,
+  scale: 0.72,
   parts: {
-    body: { at: [0, -72] },
+    body: { at: [0, -74] },
     farFoot: { on: "body", at: [14, 40], late: 0.3, hangs: true, glass: foot },
     nearFoot: {
       on: "body",
@@ -179,8 +185,8 @@ export const eavesdropper: FoeGlass = {
       hangs: true,
       glass: foot,
     },
-    farEar: { on: "body", at: [16, -38], late: 0.22, glass: ear(1) },
-    nearEar: { on: "body", at: [-12, -38], late: 0.22, glass: ear(-1) },
+    farEar: { on: "body", at: [18, -24], late: 0.3, glass: ear(1) },
+    nearEar: { on: "body", at: [-16, -24], late: 0.3, glass: ear(-1) },
     farWing: {
       on: "body",
       at: [32, -12],
@@ -302,8 +308,8 @@ export const eavesdropper: FoeGlass = {
         body: { turn: -0.16, wide: 0.06, tall: 0.04, x: -4 },
         trumpet: { x: 2, y: 50, turn: 0 },
         farPaw: { turn: -0.2 },
-        farEar: { turn: 0.55, wide: -0.3 },
-        nearEar: { turn: -0.55, wide: -0.3 },
+        farEar: { turn: -0.16, wide: -0.12 },
+        nearEar: { turn: 0.16, wide: -0.12 },
         farWing: { turn: -0.35 },
         nearWing: { turn: 0.35 },
       },
@@ -315,8 +321,8 @@ export const eavesdropper: FoeGlass = {
         body: { turn: 0.14, wide: 0.05, tall: -0.05, x: 2 },
         trumpet: { x: 4, y: 50, turn: 0, wide: 0.05, tall: 0.2 },
         farPaw: { turn: -0.2, x: 4 },
-        farEar: { turn: 0.7, wide: -0.35 },
-        nearEar: { turn: -0.7, wide: -0.35 },
+        farEar: { turn: 0.5, wide: -0.2 },
+        nearEar: { turn: -0.5, wide: -0.2 },
         farWing: { turn: -0.7 },
         nearWing: { turn: 0.7 },
       },
@@ -328,8 +334,8 @@ export const eavesdropper: FoeGlass = {
         body: { turn: 0.08, y: 3 },
         trumpet: { turn: -0.35 },
         farPaw: { turn: -1.2 },
-        farEar: { wide: 0.06, y: 5 },
-        nearEar: { wide: 0.06, y: 5 },
+        farEar: { turn: 0.16, y: 5 },
+        nearEar: { turn: -0.16, y: 5 },
       },
       steps: 16,
       ease: overshoot,
@@ -339,14 +345,14 @@ export const eavesdropper: FoeGlass = {
         body: { turn: -0.1, tall: -0.14, wide: 0.08, y: 14 },
         trumpet: { x: 18, y: 84, turn: 0.1, wide: -0.1, tall: -0.1 },
         farPaw: { turn: -1.7, x: 2, y: -8 },
-        farEar: { turn: 1.5, tall: -0.1, y: 6 },
-        nearEar: { turn: -1.5, tall: -0.1, y: 6 },
+        farEar: { turn: 0.85, tall: -0.1, y: 6 },
+        nearEar: { turn: -0.85, tall: -0.1, y: 6 },
       },
       steps: 8,
       ease: easeOut,
     },
   },
-  stirs({ foe: { mood, moodSteps, attack }, time }) {
+  stirs({ foe: { mood, moodSteps, attack }, time, down }) {
     const isStartled = attack === "startled"
     const sway = Math.sin(time * 0.05)
     const listens = mood === "idle" || (mood === "rest" && !isStartled)
@@ -354,11 +360,13 @@ export const eavesdropper: FoeGlass = {
     const prick = (at: number) =>
       listens ? Math.max(0, Math.sin(time * 0.07 + at)) ** 6 * 0.22 : 0
     const ringing = isStartled ? Math.sin(moodSteps * 1.3) * 0.05 : 0
+    // They are so large that they wave as it goes up and down.
+    const wave = listens ? Math.sin(time * 0.055) * 0.08 - down * 0.03 : 0
     const breath = mood === "windup" ? Math.min(1, moodSteps / 40) * 0.05 : 0
     return {
       body: { turn: listens ? sway * 0.05 : ringing, wide: breath },
-      farEar: { turn: -prick(0) + ringing },
-      nearEar: { turn: prick(2.4) - ringing },
+      farEar: { turn: -prick(0) + ringing + wave },
+      nearEar: { turn: prick(2.4) - ringing - wave },
       farWing: { turn: -sway * 0.07 - ringing * 2 },
       nearWing: { turn: sway * 0.07 + ringing * 2 },
       trumpet: {

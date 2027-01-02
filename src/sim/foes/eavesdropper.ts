@@ -5,16 +5,16 @@ import type { Run } from "@/src/sim/state"
 import { hasClearWay } from "./clearWay"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
-const HEIGHT = 92
+const HEIGHT = 120
 /** It hangs so high over the hero's feet: low enough to be hit from the ground. */
-const HANGS_AT = 104
+const HANGS_AT = 96
 const LEAST_ROPE = 24
 const SLIDE_SPEED = 5
 const NOTICES = 11 * CELL
 /** It hears steps far below it, and comes down for them. */
 const HEARS = 17 * CELL
 const IDLE_STEPS = 34
-const WINDUP_STEPS = 46
+const WINDUP_STEPS = 50
 const STRIKE_STEPS = 16
 /** It listens for at least so long whether its shout has hit. */
 const REST_STEPS = 56
@@ -22,7 +22,7 @@ const STARTLED_STEPS = 132
 const FALL_ACCELERATION = 1.1
 const FALL_SPEED = 16
 const HOOT_SPEED = 6.9
-const HOOT_DAMAGE = 14
+const HOOT_DAMAGE = 16
 
 /** Where its rope is tied. */
 export const beamOf = ({ homeX, homeY }: Foe, grid: Grid) => ({
@@ -67,14 +67,14 @@ const slide = (foe: Foe, run: Run): boolean => {
 }
 
 /**
- * It hangs on a bell rope with its ears open, and shouts what it has heard. What it
- * shouts comes back from the wall, louder than it can bear: whoever lets the shout by,
- * and its echo too, sees it fall off its rope.
+ * Two ears as wide as a door, on a bell rope. It shouts what it has heard, and can't
+ * bear to hear that itself: hit the shout back, or let it by and have the wall do so,
+ * and it falls off its rope.
  */
 export const eavesdropper: FoeKind = {
   name: "Eavesdropper",
   mark: "x",
-  width: 84,
+  width: 176,
   height: HEIGHT,
   health: 30,
   weight: 1.4,
@@ -82,7 +82,7 @@ export const eavesdropper: FoeKind = {
   flies: true,
   gold: 12,
   // Its echo hits them too.
-  goesWith: ["candleback", "leaflet", "biter"],
+  goesWith: ["hushpuppet", "leaflet"],
   // It comes down onto heads as it listens: only what it shouts is meant to hurt.
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === "startled" ? 1.6 : 1,
