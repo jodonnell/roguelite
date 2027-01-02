@@ -2,6 +2,7 @@ import { pitchOf } from "../scale"
 import type { Strings } from "../strings"
 import { createHunted, SIGH_BEATS } from "./hunted"
 import { type Leg, type Piece, type PieceName, pieces } from "./index"
+import { lordPieces } from "./lords"
 import { sungOf, type Told } from "./revenge"
 import type { Score } from "./score"
 import { createStage } from "./stage"
@@ -62,15 +63,14 @@ const BREATH_BEATS = 2
 const BREATH_LOUD = 0.07
 
 /** These begin from the start each time. */
-const ANEW: ReadonlySet<PieceName> = new Set([
-  "boss",
-  "heels",
-  "stairs",
-  "oneNote",
+const ANEW: ReadonlySet<string> = new Set([
+  ...Object.keys(lordPieces),
   "home",
   "cameHome",
   "end",
 ])
+/** The way of a piece that is to begin anew. */
+const NOT_YET = -1
 const PLAIN = { group: null, times: 1 }
 /** A fight and the hunter go on while one piece goes and another comes. */
 const GO_ON = ["weight", "hunter", "hunterBelow", "hunterLow", "hunterLeans"]
@@ -165,7 +165,8 @@ export const createConductor = (
     if (!playing) return
     const place = places.get(playing)
     if (place && place.beats > 0) goOn(playing, place)
-    if (ANEW.has(playing)) places.delete(playing)
+    // It knows that it was played, for others to have the tune the next time.
+    if (place && ANEW.has(playing)) place.way = NOT_YET
     playing = null
   }
 
