@@ -7,6 +7,7 @@ import { isBentOnIt } from "@/src/sim/foes/stubborn"
 import { isRed, kindOf } from "@/src/sim/stepFoes"
 import { mix, mixColors, placeOf } from "../between"
 import { FOE_EDGE, tiredLight } from "../clear"
+import { EMBER } from "../danger/hot"
 import { createBandHalo, createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
 import {
@@ -1061,7 +1062,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const redness = isBlamed ? 1 : Math.min(1, reds * REDDENS)
       const ownShine = edge > 0 ? edge : reds
       const shine = isBlamed ? 1 : Math.max(ownShine, opened)
-      const hot = isStriking && !isBlamed ? STRIKING : WARNING
+      // Who has hit the hero is as hot as the shots, and as the frame around the blow.
+      const hot = isBlamed ? EMBER : isStriking ? STRIKING : WARNING
       // What it has just done matters less than that one can strike it now.
       const isLit = opened > 0
       const tint = isLit
