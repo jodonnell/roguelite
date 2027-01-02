@@ -1,6 +1,6 @@
 import type { PointData } from "pixi.js"
 import type { FoeName } from "@/src/sim/foes"
-import { GOLD, MOST_SHAKE, WHITE, wayTo } from "../effects/look"
+import { GOLD, WHITE, wayTo } from "../effects/look"
 import type { Tools } from "../effects/show"
 import { lordLookOf } from "../lords"
 
@@ -32,7 +32,7 @@ type How = Readonly<{ colors: readonly string[]; direction: number }>
 export const burstBoss = (
   at: PointData,
   { colors, direction }: How,
-  { ring, glow, beams, burst, celebrate, shakeBy }: Tools,
+  { ring, glow, beams, burst, celebrate }: Tools,
 ) => {
   ring(at, 420, [...colors, WHITE], 30)
   glow(at, 620, colors[0], 34)
@@ -51,11 +51,10 @@ export const burstBoss = (
     headStart: 2,
   })
   celebrate({ at, colors, steps: FINALE_STEPS })
-  shakeBy(MOST_SHAKE)
 }
 
 export const showBossEnd = (at: PointData, how: How, tools: Tools) => {
-  const { crack, ring, glow, beams, after, shakeBy, burst } = tools
+  const { crack, ring, glow, beams, after, burst } = tools
   const { colors, direction } = how
   const way = wayTo(direction)
   crack(at, {
@@ -66,14 +65,12 @@ export const showBossEnd = (at: PointData, how: How, tools: Tools) => {
     life: 18,
   })
   glow(at, 300, colors[0], 20)
-  shakeBy(20)
   for (const [i, wait] of LEAKS.entries()) {
     after(wait, () => {
       const from = { x: at.x + (i % 2 ? 46 : -46), y: at.y + (i - 1.5) * 26 }
       beams(from, 240 + i * 130, GOLD, 24)
       ring(from, 70 + i * 34, [...GOLD, WHITE], 12)
       burst(from, { count: 5, colors, vy: -4, speed: 9, size: 24, inFront: 3 })
-      shakeBy(8 + i * 5)
     })
   }
   after(BOSS_STANDS, () => {
