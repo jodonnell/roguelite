@@ -35,7 +35,10 @@ describe.each(names)("the champion of the kind %s", (name) => {
       if (foe.mood === "strike") seen.add(foe.attack)
     }
     const { trick } = champions[name] ?? {}
-    const isItsOwn = !!trick && "acts" in trick
+    // The moon only swings: with a crown it does so and sheds stars.
+    const isItsOwn = (!!trick && "acts" in trick) || name === "moonbob"
+    // A tape does what it does in two parts.
+    seen.delete("reel")
     expect([...seen].sort()).toEqual(isItsOwn ? [TRICK] : ["", TRICK])
   })
 

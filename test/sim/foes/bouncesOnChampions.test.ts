@@ -25,7 +25,6 @@ it.each(Object.keys(champions) as FoeName[])(
     const { hero } = run
     const up = kindOf(name).flies ? 150 : 0
     const foe = crown(createFoe(name, 50, hero.x + 400, hero.y - up))
-    if (foe.reign) foe.reign.pact = "refused"
     foe.health = 1e5
     run.rooms[run.at].foes = [foe]
     const hands = createOneThing(run, "bounces")

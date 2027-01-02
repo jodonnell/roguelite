@@ -79,11 +79,16 @@ export type RoomPlan = Readonly<{
 /** The front of what one stands on, wherever a room says nothing else. */
 const PALE_WOOD = ["#a8765c", "#b48266", "#9c6c56", "#ba8a6a"]
 
-const outlineOf = ({ shape, width, height }: Picture, grow = 0) => {
+/** So far below its sill a window goes on that stands on the floor, and into its pits. */
+const BELOW_FLOOR = 130
+
+const outlineOf = (picture: Picture, grow = 0) => {
+  const { shape, width, height, isOnFloor } = picture
   const w = width + grow * 2
   if (shape === "rose") return ellipse(0, -height / 2, w / 2, w / 2, 60)
   const outline = shape === "arch" ? arch : lancet
-  return outline(0, grow, w, height + grow * 2)
+  const foot = isOnFloor ? BELOW_FLOOR : grow
+  return outline(0, foot, w, height + grow + foot)
 }
 
 /** A window may be smaller than there is room for, to be seen whole. */

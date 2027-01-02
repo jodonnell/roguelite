@@ -142,14 +142,20 @@ export const stepThread = (run: Run, yarn: Yarn) => {
   }
 }
 
-/** A blow runs along the thread to all others that are on it. */
-export const shareBlow = (run: Run, yarn: Yarn, foe: Foe, damage: number) => {
+/** A blow runs along the thread to all others that are on it, or this part of it. */
+export const shareBlow = (
+  run: Run,
+  yarn: Yarn,
+  foe: Foe,
+  damage: number,
+  part = SHARE,
+) => {
   if (!isSewn(yarn, foe)) return
   const others = yarn.knots.flatMap(({ foe: id }) =>
     id === foe.id ? [] : (foeWith(run, id) ?? []),
   )
   for (const other of others) {
     const way = other.x < foe.x ? -1 : 1
-    hurtFoe(run, other, damage * SHARE, way, { kind: "knack" })
+    hurtFoe(run, other, damage * part, way, { kind: "knack" })
   }
 }

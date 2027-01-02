@@ -4,8 +4,7 @@ import type { Run } from "@/src/sim/state"
 import type { Foe } from "./foe"
 
 /*
- * What the Butlerfly has on his hand, and what he serves. Each blow in a row has his tower
- * lean further, until it comes down on his own head.
+ * What the Butlerfly has on his hand, and what he serves.
  */
 
 export type DishName = "plate" | "cloche" | "pudding"
@@ -23,11 +22,12 @@ export type Tray = Readonly<{
   row: readonly string[]
   /** Which of his rows that was, so that the next is another. */
   last: number
-  /** So much of all his health he has lost in blows that came one after the other. */
-  shaken: number
-  /** Steps since the last of them, and what he had after it. */
-  quiet: number
-  had: number
+  /** For how many steps the hero has stayed at his feet. */
+  stays: number
+  /** What health he last saw the hero have. */
+  sees: number
+  /** Whether he has hit the hero in this row. */
+  hasHit: boolean
   /** How often he has hit back what is in the air between him and the hero. */
   rally: number
   /** He has thrown his tray, and is without it until that is over. */
@@ -42,9 +42,9 @@ const NO_TRAY: Tray = {
   dishes: [],
   row: [],
   last: -1,
-  shaken: 0,
-  quiet: 0,
-  had: 0,
+  stays: 0,
+  sees: 0,
+  hasHit: false,
   rally: 0,
   isBare: false,
   isUpward: false,
@@ -57,10 +57,11 @@ export const setTray = (foe: Foe, change: Partial<Tray>) => {
   foe.tray = { ...trayOf(foe), ...change }
 }
 
-/** So much of all his health in a row, and the tower falls. */
-const HOLDS = 0.13
-/** How far the tower leans, from 0 to 1, when it falls. */
-export const leanOf = (foe: Foe) => Math.min(1, trayOf(foe).shaken / HOLDS)
+/** How far his tower leans, from 0 to 1: the more, the further down he bends with his dome. */
+export const leanOf = ({ attack, mood, moodSteps }: Foe) => {
+  if (attack !== "lid") return 0
+  return mood === "windup" ? Math.min(1, moodSteps / 50) : 1
+}
 
 /** So high each of them is in the tower. */
 export const HIGH: Readonly<Record<DishName, number>> = {
@@ -110,7 +111,7 @@ export const SPILLS = {
 }
 
 const SIZES = { plate: 54, broth: 60, tray: 74, pudding: 84 } as const
-const HURTS = { plate: 11, broth: 14, tray: 13, pudding: 16 } as const
+const HURTS = { plate: 8, broth: 9, tray: 10, pudding: 13 } as const
 const GRAVITY = 0.3
 
 /** Sends one of them in a bow, so that it is there in so many steps. */

@@ -20,6 +20,11 @@ export const grandmother: KnackSounds = {
     bell(synth, { pitch: vary(1175, 0.02), length: 0.45, loud: 0.24 })
     noise(synth, { from: 2300, q: 2, length: 0.04, loud: 0.2 })
   },
+  /** Too near: a dull push with the guard, and no ping. */
+  shove(synth) {
+    thump(synth, 130, 0.34, 0.09, 0.25)
+    flap(synth, { pitch: 520, loud: 0.24, length: 0.05 })
+  },
   /** A blow goes past her, and her blade rings softly upwards, like a question: now? */
   evade(synth) {
     breath(synth, {
@@ -33,10 +38,17 @@ export const grandmother: KnackSounds = {
     bell(synth, { pitch: 660, after: 0.02, length: 0.16, loud: 0.13 })
     bell(synth, { pitch: 990, after: 0.08, length: 0.3, loud: 0.17 })
   },
+  /** All of her behind one point: it goes in with a thud, and the steel sings. */
   riposte(synth) {
+    thump(synth, 82, 0.9, 0.2, 0.45)
     noise(synth, { from: 1700, to: 2900, q: 2, length: 0.08, loud: 0.26 })
     bell(synth, { pitch: 880, length: 0.9, loud: 0.24 })
     bell(synth, { pitch: 1318, after: 0.05, length: 1, loud: 0.16 })
+  },
+  /** A spoon in a cup of tea: that did her good. */
+  mend(synth) {
+    bell(synth, { pitch: 784, after: 0.14, length: 0.22, loud: 0.13 })
+    bell(synth, { pitch: 1046, after: 0.22, length: 0.35, loud: 0.13 })
   },
   /** The needle whistles, and the yarn runs off its ball. */
   throw(synth) {
@@ -68,7 +80,7 @@ export const grandmother: KnackSounds = {
   },
   /** Those that were sewn together meet. Her loudest. */
   meet(synth) {
-    thump(synth, 66, 0.72, 0.24, 0.4)
+    thump(synth, 58, 0.85, 0.3, 0.45)
     noise(synth, { filter: "lowpass", from: 1100, length: 0.14, loud: 0.42 })
     tinkle(later(synth, 0.03), 7, 0.1)
   },

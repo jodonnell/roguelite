@@ -9,6 +9,7 @@ import type { Tools } from "./show"
 const said = (piece: FurnitureName, { left }: Run): string | null => {
   if (piece === "looseThread") return "the moths take two hits for you"
   if (piece === "fallingStar") return "it falls on your enemies now"
+  if (piece === "mothWick") return "the moth takes a hit for you"
   const by = left?.last?.felledBy
   if (piece !== "fullStop") return null
   return by?.type === "foe"

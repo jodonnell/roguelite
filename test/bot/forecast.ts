@@ -46,10 +46,7 @@ const KEPT: Partial<Record<Foe["kind"], number>> = {
 const copyFoe = (foe: Foe): Foe => ({
   ...foe,
   mind: foe.mind && { ...foe.mind },
-  reign: foe.reign && {
-    ...foe.reign,
-    tapes: foe.reign.tapes.map((tape) => ({ ...tape })),
-  },
+  reign: foe.reign && { ...foe.reign },
   bond: foe.bond && { ...foe.bond },
 })
 

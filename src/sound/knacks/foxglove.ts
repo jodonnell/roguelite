@@ -31,14 +31,16 @@ export const foxglove: KnackSounds = {
     playReady(synth, "foxglove")
   },
   "full light"(synth) {
-    tone(synth, { from: 180, to: 520, attack: 0.02, length: 0.4, loud: 0.42 })
+    // What it leans on as it goes, and then the rush of it.
+    tone(synth, { from: 150, to: 52, attack: 0.004, length: 0.26, loud: 0.5 })
+    tone(synth, { from: 180, to: 520, attack: 0.02, length: 0.4, loud: 0.36 })
     const rush = { attack: 0.02, length: 0.35, loud: 0.26, q: 1 }
     noise(synth, { from: 900, to: 3000, ...rush })
     ;[587, 880, 1175].forEach((from, i) => glint(synth, from, 0.13, i * 0.03))
   },
   push(synth) {
     noise(synth, { from: 420, to: 1300, q: 0.8, length: 0.13, loud: 0.36 })
-    tone(synth, { from: 210, to: 130, length: 0.1, loud: 0.26 })
+    tone(synth, { from: 210, to: 84, length: 0.15, loud: 0.38 })
   },
   // What a flower does to them. It is to be heard that it was one light before.
   split(synth) {
@@ -69,6 +71,12 @@ export const foxglove: KnackSounds = {
   root(synth) {
     tone(synth, { from: vary(196), to: 330, length: 0.12, loud: 0.26 })
     noise(synth, { from: 700, length: 0.05, loud: 0.14 })
+  },
+  // Somebody falls, and a flower comes of it: two notes up, as of a small bell.
+  sow(synth) {
+    petals(synth, 0.2, 0.1)
+    glint(synth, 784, 0.11, 0.06)
+    glint(synth, 1175, 0.12, 0.15)
   },
   // It dries up from the tip down, and lets its petals go.
   wither(synth) {

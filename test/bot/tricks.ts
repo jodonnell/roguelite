@@ -46,11 +46,21 @@ const copyOf = (run: Run): Run => {
   // Whoever beats the boss brings the color back everywhere.
   const rooms = run.rooms.map((one) => ({ ...one }))
   // Whoever leaves by a door wakes what is behind it.
-  for (const { to } of run.castle.rooms[run.at].exits) {
+  const nextTo = new Set(run.castle.rooms[run.at].exits.map(({ to }) => to))
+  // And whoever breaks a wall opens a way, which is one more exit on both of its sides.
+  const places = [...run.castle.rooms]
+  const walledUp = run.secrets.laid.flatMap(({ room: from, way }) =>
+    way && from === run.at ? [way.to] : way?.to === run.at ? [from] : [],
+  )
+  for (const to of walledUp) nextTo.add(to)
+  for (const at of [run.at, ...walledUp])
+    places[at] = { ...places[at], exits: [...places[at].exits] }
+  for (const to of nextTo) {
     const next = rooms[to]
     next.grid = next.grid.map((row) => [...row])
     next.leaves = clone(next.leaves)
   }
+  for (const to of walledUp) rooms[to].pieces = clone(rooms[to].pieces)
   const { leaves, grid, traps } = room
   rooms[run.at] = {
     ...room,
@@ -71,6 +81,7 @@ const copyOf = (run: Run): Run => {
   const { tricks, lordDoors, homeward, way } = run
   return {
     ...run,
+    castle: { ...run.castle, rooms: places },
     rooms,
     // It goes on by what it was after, and nobody's thoughts call it.
     hunter: null,

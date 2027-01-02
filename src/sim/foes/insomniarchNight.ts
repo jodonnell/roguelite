@@ -10,15 +10,8 @@ import { boxesOf } from "@/src/sim/stepFoes"
  * counts, and his alarm clocks.
  */
 
-const SHEEP = { size: 96, damage: 24, speed: 9 }
-/** From so far off it sees whether somebody stands there like a fence. */
-const LOOKS = 2.4 * CELL
-const LAST_LOOK = 46
-const HOP_UP = 19.5
-const HOP_PULL = 1.15
-/** So little is still still. */
-const STILL = 0.8
-
+const SHEEP = { size: 96, damage: 12, speed: 8 }
+const HOME_SPEED = 16
 export const sendSheep = (run: Run, x: number, y: number, way: 1 | -1) =>
   launch(run, {
     look: "sheep",
@@ -30,13 +23,6 @@ export const sendSheep = (run: Run, x: number, y: number, way: 1 | -1) =>
     vx: way * SHEEP.speed,
     vy: 0,
   })
-
-export const sheepIn = ({ shots }: Run) =>
-  shots.filter(({ look, isFriendly }) => look === "sheep" && !isFriendly)
-
-/** It has yet to get to the hero. */
-export const isComing = ({ hero }: Run, { x, vx }: Shot) =>
-  (hero.x - x) * vx > -CELL
 
 const burst = (run: Run, shot: Shot) => {
   takeAway(run, shot)
@@ -61,50 +47,41 @@ const flyBack = (run: Run, shot: Shot) => {
   if (foe || isOver || shot.age > 120) burst(run, shot)
 }
 
-/** It jumps over whoever holds still, as sheep do, and runs down everybody else. */
+/** Whatever has turned it, it runs home to him. */
+const runHome = (run: Run, sheep: Shot) => {
+  const him = run.rooms[run.at].foes.find(({ kind }) => kind === "insomniarch")
+  const speed = Math.max(HOME_SPEED, Math.abs(sheep.vx))
+  if (him) sheep.vx = him.x < sheep.x ? -speed : speed
+  sheep.vy = 0
+  flyBack(run, sheep)
+}
+
+/** It runs along the floor, and down whoever stands there. */
 export const stepSheep = (run: Run, sheep: Shot) => {
   holdStill(sheep)
   const { pace } = run.help
   sheep.age += pace
   if (sheep.isFriendly) {
-    flyBack(run, sheep)
+    runHome(run, sheep)
     return
   }
-  const { hero } = run
-  const floor = sheep.landsAt ?? sheep.y
-  sheep.landsAt = floor
-  const ahead = (hero.x - sheep.x) * Math.sign(sheep.vx)
-  const isStill =
-    hero.isGrounded && Math.abs(hero.vx) < STILL && hero.move === "free"
-  if (!sheep.isDown && isStill && ahead < LOOKS && ahead > LAST_LOOK) {
-    // In the air it does no harm.
-    Object.assign(sheep, { isDown: true, vy: -HOP_UP, gravity: HOP_PULL })
-    const at = { x: sheep.x, y: sheep.y }
-    run.events.push({ type: "antic", foe: "insomniarch", what: "leaps", ...at })
-  }
-  sheep.vy += sheep.gravity * pace
   sheep.x += sheep.vx * pace
-  sheep.y = Math.min(floor, sheep.y + sheep.vy * pace)
-  if (sheep.isDown && sheep.y >= floor && sheep.vy > 0) {
-    Object.assign(sheep, { isDown: false, vy: 0, gravity: 0 })
-  }
   const front = sheep.x + Math.sign(sheep.vx) * (sheep.width / 2)
   if (isStoneAt(run.rooms[run.at].grid, front, sheep.y - sheep.height / 2)) {
     burst(run, sheep)
     return
   }
-  const isMet = !sheep.isDown && overlaps(boxOf(hero), boxOf(sheep))
+  const isMet = overlaps(boxOf(run.hero), boxOf(sheep))
   if (isMet && hurtHero(run, sheep.damage, sheep.wasX, { shot: sheep })) {
     if (!sheep.isFriendly) burst(run, sheep)
   }
 }
 
-const ALARM = { size: 58, damage: 26, gravity: 0.7, flies: 40 }
-/** It ticks for so long where it has come down, and then it rings. */
-export const TICKS = 74
+const ALARM = { size: 58, damage: 20, gravity: 0.55, flies: 56 }
+/** It goes off as it lands, and then only rings on for so long. */
 export const RINGS = 84
-/** As it goes off, it hurts whoever is so near. */
-export const ALARM_REACH = 1.9 * CELL
+/** As it lands, it hurts whoever is so near. */
+const ALARM_REACH = 1.15 * CELL
 
 export const throwAlarm = (
   run: Run,
@@ -124,7 +101,10 @@ export const throwAlarm = (
   })
 }
 
-/** Its age is counted from when it comes down. `isEcho` says that it rings. */
+/**
+ * It goes off as it lands. From then on `isEcho` says that it rings, and its age is counted
+ * from there: that harms nobody, and he takes it for somebody loud.
+ */
 export const stepAlarm = (run: Run, clock: Shot) => {
   holdStill(clock)
   const { pace } = run.help
@@ -140,19 +120,22 @@ export const stepAlarm = (run: Run, clock: Shot) => {
     clock.y += clock.vy * pace
     const floor = clock.landsAt ?? clock.y
     if (clock.y < floor || clock.vy < 0) return
-    Object.assign(clock, { y: floor, vx: 0, vy: 0, age: 0, isDown: true })
-    run.events.push({ type: "bounced", x: clock.x, y: clock.y })
-    return
-  }
-  const at = { x: clock.x, y: clock.y - clock.height / 2 }
-  if (!clock.isEcho && clock.age >= TICKS) {
-    clock.isEcho = true
+    Object.assign(clock, {
+      y: floor,
+      vx: 0,
+      vy: 0,
+      age: 0,
+      isDown: true,
+      isEcho: true,
+    })
+    const at = { x: clock.x, y: clock.y - clock.height / 2 }
     run.events.push({ type: "antic", foe: "insomniarch", what: "rings", ...at })
     const { hero } = run
     const far = Math.hypot(hero.x - at.x, hero.y - hero.height / 2 - at.y)
     if (far < ALARM_REACH) hurtHero(run, clock.damage, at.x, { shot: clock })
+    return
   }
-  if (clock.age >= TICKS + RINGS) burst(run, clock)
+  if (clock.age >= RINGS) burst(run, clock)
 }
 
 /** The snuffer has come down on these, and that is the end of them. */

@@ -111,7 +111,6 @@ export const buttress = dress("buttress", {
     windup: { pose: { trunk: { turn: -0.5, x: 20 } } },
     rest: { pose: { crown: { turn: 0.16 } } },
   },
-  fits: 0.94,
   glow: { color: "#2a7a6a", floor: "#7ae0b0" },
   splinters: [GREEN, STONE, GREEN_HIGH, GOLD, "#8a5ac0"],
 })

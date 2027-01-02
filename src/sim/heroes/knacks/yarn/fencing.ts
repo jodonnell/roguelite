@@ -10,11 +10,6 @@ import { farBetween } from "./yarn"
  * What her fencing has to know of foes: how far away they are, and whom she faces.
  */
 
-/** Nearer than this part of her reach her rapier is of no use. */
-const CLOSE = 0.3
-/** What is left there of what the blade does. */
-export const SCRATCH = 0.25
-
 /** She is on guard against foes that are so near. */
 const GUARD_WITHIN = 440
 const GUARD_LEVEL = 170
@@ -28,8 +23,13 @@ const gapTo = (hero: Hero, foe: Foe) => Math.abs(foe.x - hero.x) - foe.width / 2
 const isOverhead = ({ isHigh, y, height }: Hero, foe: Foe) =>
   isHigh && foe.y <= y - height
 
-export const isTooClose = (hero: Hero, { reach }: Stats, foe: Foe) =>
-  !isOverhead(hero, foe) && gapTo(hero, foe) < reach * CLOSE
+/** Whoever is shoved lands at this part of her reach, if nothing is in the way. */
+const SHOVED_TO = 0.75
+/** So far a foe is thrown for each pixel that it is thrown in a step. */
+const THROWN = 5.5
+/** So fast who stands this near has to be thrown, to get to where her tip is. */
+export const shoveFor = (hero: Hero, { reach }: Stats, foe: Foe) =>
+  Math.max(0, reach * SHOVED_TO - gapTo(hero, foe)) / THROWN
 
 /** Whether it is the tip that gets there. */
 export const isAtTip = (hero: Hero, { reach }: Stats, foe: Foe) =>

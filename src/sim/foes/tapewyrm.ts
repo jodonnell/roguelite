@@ -6,6 +6,7 @@ import {
   type Foe,
   FOE_GRAVITY,
   type FoeKind,
+  type Part,
   patrol,
   setMood,
   turnToHero,
@@ -105,6 +106,24 @@ const haul = (foe: Foe): boolean => {
   return false
 }
 
+/** Its tape, which hurts as it runs out and can be hit for as long as it is there. */
+export const tapePartsOf = (foe: Foe): readonly Part[] => {
+  const long = tapeOf(foe)
+  if (long < 1) return []
+  const to = foe.x + foe.facing * long
+  return [
+    {
+      box: {
+        left: Math.min(foe.x, to),
+        right: Math.max(foe.x, to),
+        top: middleOf(foe) - TAPE_HEIGHT / 2,
+        bottom: middleOf(foe) + TAPE_HEIGHT / 2,
+      },
+      hurts: foe.mood === "strike" && foe.attack === "",
+    },
+  ]
+}
+
 /**
  * A tailor's tape as long as a sofa, which crawls along the floor and measures whoever
  * stands there. It always strikes low: first its tape runs out along the floor, and then it
@@ -122,22 +141,7 @@ export const tapewyrm: FoeKind = {
   gold: 13,
   goesWith: ["hatboa", "lonesole", "fortywink"],
   bestWith: ["lonesole"],
-  parts(foe) {
-    const long = tapeOf(foe)
-    if (long < 1) return []
-    const to = foe.x + foe.facing * long
-    return [
-      {
-        box: {
-          left: Math.min(foe.x, to),
-          right: Math.max(foe.x, to),
-          top: middleOf(foe) - TAPE_HEIGHT / 2,
-          bottom: middleOf(foe) + TAPE_HEIGHT / 2,
-        },
-        hurts: foe.mood === "strike" && foe.attack === "",
-      },
-    ]
-  },
+  parts: tapePartsOf,
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === "snapped" ? 1.6 : 1,
   onHit(foe, run) {

@@ -2,6 +2,8 @@ import { turnToHero } from "@/src/sim/foes/foe"
 import { spitBall } from "@/src/sim/foes/inkBall"
 import type { Champion } from "./champion"
 
+/** For so long it blows itself up, before it spits. */
+export const TRICK_WINDUP = 56
 const BALL = { damage: 16, bounces: 5 }
 const STRIKE_STEPS = 20
 const SINKS = 6
@@ -15,7 +17,7 @@ export const sloshpot: Champion = {
   health: 10.5,
   gold: 45,
   trick: {
-    windupSteps: 56,
+    windupSteps: TRICK_WINDUP,
     restSteps: 96,
     prepare(foe, run) {
       foe.vx = 0

@@ -11,7 +11,6 @@ import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { creep, overshoot } from "../pose"
 import type { FoeGlass } from "../foes/figure"
-import { NO_LEAD } from "../foes/pieces"
 
 const MOON = "#28a8ae"
 const MOON_DEEP = "#1c3a96"
@@ -67,24 +66,6 @@ const mouth = (a: number, b: number): Glass => [
     },
   },
 ]
-
-/** Rings of sound, on this side of it. */
-const ringing = (way: 1 | -1, color: string): Glass =>
-  [0, 22].map((far) => ({
-    points: [
-      way * (64 + far),
-      10 - far * 0.6,
-      way * (80 + far * 1.2),
-      44,
-      way * (66 + far),
-      82 + far * 0.6,
-      way * (72 + far),
-      44,
-    ],
-    colors: [color],
-    light: 1.7,
-    outer: NO_LEAD,
-  }))
 
 /** A corner of its sheet that it uses as a hand, from 0, 0 down. */
 const hand: Glass = [
@@ -143,9 +124,6 @@ const tail = (long: number): Glass => [
     },
   },
 ]
-
-const HIDDEN = { wide: -1, tall: -1 }
-const SILENT = { leftRing: HIDDEN, rightRing: HIDDEN }
 
 /** A large old bell, and a ghost for all that: what Madam Carillon wears. */
 export const carillon: FoeGlass = {
@@ -359,29 +337,12 @@ export const carillon: FoeGlass = {
         },
       ],
     },
-    leftRing: {
-      on: "bell",
-      light: "#ffb03a",
-      looks: {
-        windup: ringing(-1, "#ffb03a"),
-        strike: ringing(-1, "#fff0a0"),
-      },
-    },
-    rightRing: {
-      on: "bell",
-      light: "#ffb03a",
-      looks: {
-        windup: ringing(1, "#ffb03a"),
-        strike: ringing(1, "#fff0a0"),
-      },
-    },
   },
   poses: {
-    idle: { pose: { ...SILENT } },
+    idle: { pose: {} },
     // It holds on to nothing with both hands, and makes itself heavy.
     windup: {
       pose: {
-        ...SILENT,
         bell: { tall: -0.12, wide: 0.12, y: 4 },
         cap: { y: 5, tall: -0.1 },
         clapper: { y: 14 },
@@ -394,7 +355,6 @@ export const carillon: FoeGlass = {
     // Straight down, mouth first, with its cap flying after it.
     strike: {
       pose: {
-        ...SILENT,
         bell: { tall: 0.04, wide: -0.1, y: 6 },
         cap: { y: -3, tall: 0.04 },
         band: { y: -1 },
@@ -407,7 +367,6 @@ export const carillon: FoeGlass = {
     // It rings with it from top to bottom.
     rest: {
       pose: {
-        ...SILENT,
         bell: { tall: -0.14, wide: 0.1, y: 26 },
         leftTail: { y: -24, wide: -0.6 },
         rightTail: { y: -24, wide: -0.6 },
@@ -421,8 +380,11 @@ export const carillon: FoeGlass = {
       ease: overshoot,
     },
   },
-  stirs({ foe: { mood, moodSteps, attack }, time }) {
-    if (attack !== "trick" && mood !== "idle") {
+  stirs({
+    foe: { mood, moodSteps },
+    time,
+  }): ReturnType<FoeGlass["stirs"] & {}> {
+    if (mood !== "idle") {
       const rung = mood === "rest" ? Math.exp(-moodSteps / 26) : 0
       const strain = mood === "windup" ? moodSteps / 40 : 0
       return {
@@ -433,23 +395,10 @@ export const carillon: FoeGlass = {
         },
       }
     }
-    const isWarning = mood === "windup"
-    const wide = isWarning ? Math.min(0.13, 0.05 + moodSteps * 0.005) : 0.08
-    const swing = isWarning
-      ? Math.sin(moodSteps * 0.3) * wide
-      : Math.sin(time * 0.07) * wide
-    const rings = isWarning || mood === "strike"
-    const hum = Math.sin(time * 0.8) * 0.12
     return {
-      bell: {
-        turn: mood === "strike" ? Math.sin(moodSteps * 0.9) * 0.1 : swing,
-      },
+      bell: { turn: Math.sin(time * 0.07) * 0.08 },
       leftHand: { turn: Math.sin(time * 0.06) * 0.25 },
       rightHand: { turn: -Math.sin(time * 0.06 + 0.8) * 0.25 },
-      ...(rings && {
-        leftRing: { wide: hum, tall: hum * 0.5 },
-        rightRing: { wide: hum, tall: hum * 0.5 },
-      }),
     }
   },
   glow: { color: "#2a8aa0", floor: "#5ae0d0" },

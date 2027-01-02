@@ -1,7 +1,7 @@
 import { type Direction, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { isPlunging } from "@/src/sim/hero"
-import { draw, pick } from "@/src/sim/random"
+import { pick } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { opened } from "@/src/sim/revenge/revenge"
 import { plungeBox, swingBox } from "@/src/sim/strike"
@@ -9,9 +9,8 @@ import {
   aimRush,
   ATTACKS,
   FIRST_STEPS,
-  HIDES_IN,
   isHarmful,
-  isRushing,
+  perchFor,
   partsOf,
   throwBoot,
 } from "./bridegoneAttacks"
@@ -20,21 +19,16 @@ import {
   dragKettles,
   fallFlat,
   FALLS,
-  type FallName,
   isDown,
   isFallName,
   isSlack,
   isTaut,
   kettleBox,
   ROPE,
-  SLACK,
 } from "./bridegoneFalls"
 import {
   flightOf,
-  goTo,
   onRoof,
-  piecesOf,
-  POT_TOP,
   roofAt,
   runTo,
   setFlight,
@@ -43,14 +37,7 @@ import {
   type Stop,
 } from "./bridegoneWays"
 import { opensFor } from "./opening"
-import {
-  type Felt,
-  type Foe,
-  type FoeKind,
-  keepSafe,
-  setMood,
-  turnToHero,
-} from "./foe"
+import { type Felt, type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 
 /** How he is after each time that he has cracked. */
 type Phase = Readonly<{
@@ -58,53 +45,39 @@ type Phase = Readonly<{
   from: number
   /** His wind-ups, and how long he pants, are this much of what they are at first. */
   pace: number
-  /** Between which cells he runs, counted from the door that the hero came in by. */
-  place: readonly [number, number]
-  /** What he runs to there, besides a place on the roof. */
-  climbs: "flue" | "washLine" | null
-  /** What he does where he gets to: these first, one after the other, and then any. */
-  fresh: readonly string[]
-  attacks: readonly string[]
-  fury: number
+  /** The house that he is on now, in cells from the door that the hero came in by. */
+  place: number
+  /** What he does, a row at a time. He goes through them once, and then chooses. */
+  rows: readonly (readonly string[])[]
 }>
 
-const HEALTH = 1250
+const HEALTH = 1280
 export const PHASES: readonly Phase[] = [
+  // He wants to get past the hero, to the door.
   {
     from: 1,
     pace: 1,
-    place: [3, 31],
-    climbs: "flue",
-    fresh: ["pant", "boots", "feet", "pots"],
-    attacks: ["boots", "feet", "pots"],
-    fury: 1,
+    place: 22,
+    rows: [["feet"], ["boots"], ["feet", "boots"], ["boots", "feet"]],
   },
+  // He comes down on the hero from above, off the washing and off the chimneys.
   {
-    from: 0.72,
+    from: 0.68,
     pace: 0.95,
-    place: [37, 59],
-    climbs: "washLine",
-    fresh: ["pant", "boots", "string", "feet"],
-    attacks: ["boots", "feet", "string"],
-    fury: 1.1,
+    place: 45,
+    rows: [
+      ["spring"],
+      ["feet", "spring"],
+      ["boots", "feet"],
+      ["spring", "boots"],
+    ],
   },
+  // There is no more roof: he turns round, and what he dragged along is his weapon.
   {
-    from: 0.44,
+    from: 0.36,
     pace: 0.9,
-    place: [64, 88],
-    climbs: "flue",
-    fresh: ["boots", "pots", "string"],
-    attacks: ["pots", "boots", "feet", "string"],
-    fury: 1.15,
-  },
-  {
-    from: 0.25,
-    pace: 0.9,
-    place: [82, 91],
-    climbs: null,
-    fresh: ["string", "boots", "feet", "string"],
-    attacks: ["string", "boots", "feet"],
-    fury: 1.2,
+    place: 72,
+    rows: [["string"], ["feet", "feet"], ["boots", "string"], ["feet"]],
   },
 ]
 
@@ -116,277 +89,157 @@ export const WAKE_STEPS = 78
 const SKIPS_AFTER = 130
 const SKIPS_FROM = 20
 const CRACK_STEPS = 34
-/** He pants for so long once the hero is there, which is time for the slowest blow. */
-const PANT_STEPS = 76
-/** If nobody comes, he thinks of something else after so long. */
-const ALONE_STEPS = 40
-const THERE = 3.2 * CELL
-/** So much at once has him jump up and run, and so soon at the least. */
-const STARTLED = 0.11
-const LEAST_PANT = 34
-/** He runs so much faster than this hero does, whoever it is, and the kettles slow him. */
-const PACE = 1.12
-const LEAST_SPEED = 7.8
-/** He likes to get so far away from the hero, and never gets farther than he can be seen. */
-const LIKES = 5 * CELL
-const FARTHEST = 11 * CELL
-/** He never runs farther at a time, unless he has to change houses. */
-const STRETCH = 7 * CELL
-/** As he cracks he runs to the next house: for so long, and so much faster than the hero. */
-const LONG_STEPS = 125
-/** Until then he carries the kettles. Then they slip out from under his arm. */
-const SLIPS_AFTER = 66
-const LONG_PACE = 1.06
-/** Whoever is this far behind has him look back, and go slower. */
-const LAGS = 9 * CELL
-const LAGS_PACE = 0.85
-/** At that time he throws one back so often. */
+/** Out of breath, he pants for so long once the hero is there. */
+const PANT_STEPS = 84
+/** If nobody comes, he goes on after so long. */
+const ALONE_STEPS = 80
+const THERE = 3.4 * CELL
+/** He begins from so far away, and comes nearer if it is more than that. */
+const LIKES = 4.6 * CELL
+const TOO_FAR = 8 * CELL
+/** He leads back whoever has got so far away from his house. */
+const STRAYS = 9 * CELL
+/** He keeps so far from the walls. */
+const EDGE = 2.5 * CELL
+const SPEED = 13
+/** To the next house he carries the kettles so far. Then they slip out from under his arm. */
+const SLIPS_AFTER = 40
+/** So soon after he sets out the string is tight. */
+const SNAPS_AT = 8
+/** They slow him down, so whoever goes after him gets at them. He waits for who is far behind. */
+const LONG_PACE = 0.95
+const LAGS = 7 * CELL
+const LAGS_PACE = 0.7
+/** At that time he throws one back so often, and for the first time so soon. */
 const LONG_EVERY = 60
-/** His own boot has him reel for so long. */
-const REEL_STEPS = 24
-/** In cells from the hero, as he leads on to another part of the roofs. */
-const AHEAD = [10, 6]
-/** He goes straight to where he likes it, if that is no farther from the hero. */
-const STRAIGHT = 19 * CELL
-const TOO_NEAR = 2.5 * CELL
-/** What he minds of having to pass the hero, in pixels of his way. */
-const PASSING = 90
-/** He is in the flue for about as long as it takes to get to where he comes out. */
-const HIDES = { least: 54, most: 84, before: 24 }
-/** Once he has fallen, he keeps the kettles under his arm for so many bolts. */
-const HUGS = 2
 const BACK_FROM = 20
+/** Whoever has stayed so near for so long is bowed to. */
+const AT_HIS_FEET = 3 * CELL
+const STAYS_FOR = 40
 /** A blow does him much more as he lies there. */
-const DOWN_SOFT = 1.8
-/** And that is nearly the end of him. */
-const TIED_SOFT = 2.2
+const DOWN_SOFT = 1.6
+const TIED_SOFT = 2
 
 const speedOf = (foe: Foe, { stats, hero }: Run) => {
-  if (!flightOf(foe).isLong) return Math.max(LEAST_SPEED, stats.speed * PACE)
+  if (!flightOf(foe).isLong) return SPEED
   const isLagging = Math.abs(foe.x - hero.x) > LAGS
   return stats.speed * (isLagging ? LAGS_PACE : LONG_PACE)
 }
 const phaseOf = ({ cracks }: Foe) => PHASES[cracks]
 
-/** Where a cell is, counted from the door that the hero came in by. */
-const xOf = (way: Direction, cell: number) =>
-  (way > 0 ? cell : COLUMNS - cell) * CELL
-const isIn = (foe: Foe, { x }: Readonly<{ x: number }>) => {
-  const { way } = flightOf(foe)
-  const [from, to] = phaseOf(foe).place
-  const cell = way > 0 ? x / CELL : COLUMNS - x / CELL
-  return cell >= from && cell <= to
-}
-
-/** All places where he may stop now. */
-const stopsFor = (foe: Foe, run: Run): Stop[] => {
-  const { grid } = run.rooms[run.at]
-  const { way } = flightOf(foe)
-  const { place, climbs } = phaseOf(foe)
-  const roofs: Stop[] = []
-  for (let cell = place[0] + 0.5; cell < place[1]; cell += 3) {
-    const x = xOf(way, cell)
-    const y = roofAt(grid, x)
-    if (y !== null) roofs.push({ x, y, on: null })
-  }
-  const pots = piecesOf(run, "flue").map(({ homeX, homeY, id }): Stop => ({
-    x: homeX,
-    y: homeY - POT_TOP,
-    on: id,
-  }))
-  const lines = piecesOf(run, "washLine")
-    .filter(({ state }) => state !== "slack")
-    .flatMap(({ homeX, homeY, id }) =>
-      [-2, 0, 2].map((aside): Stop => ({
-        x: homeX + aside * CELL,
-        y: homeY,
-        on: id,
-      })),
-    )
-  // From the roof he goes up on the washing, as long as it holds, and then down again.
-  const { isHugged, on: isOn } = flightOf(foe)
-  const isToClimb = !isHugged && isOn === null
-  if (climbs === "washLine" && lines.length > 0 && isToClimb) return lines
-  // He keeps to the roof at first, where his kettles are seen and he has room to run.
-  const isFirst = foe.cracks === 0 && foe.turns === 0
-  const high =
-    climbs === "flue" && !isFirst ? pots.filter((pot) => isIn(foe, pot)) : []
-  return [...roofs, ...high]
-}
-
-/** If all of them are so far from the hero, he only goes ahead that way, and waits. */
-const inSight = (
-  foe: Foe,
-  run: Run,
-  stops: readonly Stop[],
-  within: number,
-) => {
-  const { x } = run.hero
-  if (stops.some((stop) => Math.abs(stop.x - x) < within)) return stops
-  const { grid } = run.rooms[run.at]
-  const middle = (grid[0].length * CELL) / 2
-  const side = Math.sign((stops[0]?.x ?? middle) - x) || 1
-  const [far, near] = AHEAD.map((cells): Stop => ({
-    ...onRoof(grid, x + side * cells * CELL),
-    on: null,
-  }))
-  return [Math.abs(far.x - foe.x) < 2 * CELL ? near : far]
-}
-
-/** Where he runs to: far enough from the hero, and rather not past it. */
-const chooseGoal = (
-  foe: Foe,
-  run: Run,
-  climbs: boolean,
-  within: number,
-): Stop => {
-  const { hero } = run
-  const costOf = ({ x }: Stop) => {
-    const far = Math.abs(x - hero.x)
-    const isPast = (x - hero.x) * (foe.x - hero.x) < 0
-    const tooFar = Math.max(0, far - FARTHEST) * 6
-    const own = Math.abs(x - foe.x) < 3 * CELL ? 900 : 0
-    const near = far < TOO_NEAR ? 500 : 0
-    const tooLong = Math.max(0, Math.abs(x - foe.x) - STRETCH) * 2
-    return (
-      Math.abs(far - LIKES) +
-      tooFar +
-      own +
-      near +
-      tooLong +
-      (isPast ? PASSING : 0) +
-      draw(run, 150)
-    )
-  }
-  const all = inSight(foe, run, stopsFor(foe, run), within)
-  const up = all.filter(({ on }) => on !== null)
-  const some = climbs && up.length > 0 ? up : all
-  const [first, ...rest] = some.map((stop) => ({ stop, cost: costOf(stop) }))
-  return rest.reduce((a, b) => (b.cost < a.cost ? b : a), first).stop
-}
-
-const bolt = (foe: Foe, run: Run, isDiving = false, within = STRAIGHT) => {
+const runOff = (foe: Foe, run: Run, goal: Stop, isLong = false) => {
   foe.attack = "bolt"
   setMood(foe, "idle")
-  // Now and then he looks for something to climb.
-  const climbs = isDiving || draw(run, 3) === 0
-  const goal = chooseGoal(foe, run, climbs, within)
-  setFlight(foe, { goal, isDiving, isLong: false })
+  setFlight(foe, { goal, isLong })
   antic(foe, run, "bolts")
+}
+
+const placeOf = (foe: Foe) => {
+  const { place } = phaseOf(foe)
+  return (flightOf(foe).way > 0 ? place : COLUMNS - place) * CELL
+}
+
+/**
+ * To where he begins from: a few cells from the hero, on his own side if there is room, or
+ * else where they both come back to his house.
+ */
+const besideHero = (foe: Foe, run: Run): Stop => {
+  const { grid } = run.rooms[run.at]
+  const { x } = run.hero
+  const home = placeOf(foe)
+  const isOff = Math.abs(x - home) > STRAYS
+  const side = (isOff ? home : foe.x) < x ? -1 : 1
+  const at = x + side * LIKES
+  const isRoom = at > EDGE && at < grid[0].length * CELL - EDGE
+  return { ...onRoof(grid, isRoom ? at : x - side * LIKES), on: null }
 }
 
 /** To the next house in one go, with his kettles right behind him. */
 const runFar = (foe: Foe, run: Run) => {
-  const { way } = flightOf(foe)
-  const [from, to] = phaseOf(foe).place
-  const cell = way > 0 ? foe.x / CELL : COLUMNS - foe.x / CELL
-  const far = (run.stats.speed * LONG_PACE * LONG_STEPS) / CELL
-  const x = xOf(way, Math.max(from + 2, Math.min(to - 4, cell + far)))
-  const farFrom = (stop: Stop) => Math.abs(stop.x - x)
-  const all = stopsFor(foe, run)
-  const pots = all.filter(({ on }) => on !== null)
-  const isDiving = foe.cracks === HIDES_IN && pots.length > 0
-  const some = isDiving ? pots : all
-  const ahead: Stop = { ...onRoof(run.rooms[run.at].grid, x), on: null }
-  const goal = some.reduce(
-    (a, b) => (farFrom(b) < farFrom(a) ? b : a),
-    some[0] ?? ahead,
-  )
-  foe.attack = "bolt"
-  setMood(foe, "idle")
-  setFlight(foe, { goal, isLong: true, isDiving, isHugged: true, hugs: 1 })
-  antic(foe, run, "bolts")
+  const there = onRoof(run.rooms[run.at].grid, placeOf(foe))
+  runOff(foe, run, { ...there, on: null }, true)
+  setFlight(foe, { isHugged: true })
 }
 
-/** Down from the chimney where somebody has struck him, and on. */
-const hopDown = (foe: Foe, run: Run) => {
-  const { grid } = run.rooms[run.at]
-  const aside = (foe.x < run.hero.x ? -1 : 1) * 4 * CELL
-  bolt(foe, run)
-  setFlight(foe, { goal: { ...onRoof(grid, foe.x + aside), on: null } })
-  antic(foe, run, "hops")
-}
-
-const pant = (foe: Foe) => {
+const pant = (foe: Foe, run: Run) => {
+  const { isHugged } = flightOf(foe)
   foe.attack = "pant"
   setMood(foe, "rest")
-  setFlight(foe, { had: foe.health, goal: null, rush: 0, isAgain: false })
-}
-
-/** Into the chimney that he stands on, and on his way to the one where he'll come out. */
-const dive = (foe: Foe, run: Run) => {
-  const pots = stopsFor(foe, run).filter(({ on }) => on !== null)
-  const near = pots.filter(({ x }) => Math.abs(x - run.hero.x) < FARTHEST)
-  const to = pick(run, near.length > 0 ? near : pots)
-  antic(foe, run, "dives")
-  foe.attack = "pots"
-  setMood(foe, "windup")
-  const far = Math.abs(to.x - run.hero.x) / run.stats.speed
-  foe.solo = "pots"
-  const hides = Math.min(HIDES.most, Math.max(HIDES.least, far + HIDES.before))
-  setFlight(foe, { on: to.on, goal: to, rush: hides, isDiving: false })
-}
-
-/** Whether he can do it where he stands, and hasn't done it last. */
-const canDo = (foe: Foe, run: Run, attack: string) => {
-  const { on } = flightOf(foe)
-  if (attack === foe.solo) return false
-  if (attack === "pots") return true
-  // Up on a chimney he only gets into it, and on his way to another house he only goes on.
-  const isOnPot = piecesOf(run, "flue").some(({ id }) => id === on)
-  if (attack === "boots") return !isOnPot
-  if (attack === "string") return on === null
-  return isIn(foe, foe) && !isOnPot
-}
-
-const begin = (foe: Foe, run: Run, attack: string) => {
-  const { on } = flightOf(foe)
-  if (attack === "pots") {
-    const isOnPot = piecesOf(run, "flue").some(({ id }) => id === on)
-    if (isOnPot) dive(foe, run)
-    else bolt(foe, run, true)
-    return
+  setFlight(foe, { goal: null, isLong: false, row: [], breath: 0 })
+  // He keeps them under his arm for two rows after he fell over them.
+  if (isHugged && !foe.wary) {
+    antic(foe, run, "slips")
+    setFlight(foe, { isHugged: false })
   }
+  foe.wary = ""
+}
+
+/** What he does instead of something that he can't do here, or did twice just now. */
+const INSTEAD = { spring: "feet", feet: "boots", boots: "feet", string: "feet" }
+const isTooMuch = (foe: Foe, attack: string) =>
+  foe.solo === attack && flightOf(foe).again >= 2
+const whatOf = (foe: Foe, run: Run, wanted: string): string => {
+  const isNowhere = wanted === "spring" && !perchFor(foe, run)
+  const can = isNowhere ? INSTEAD.spring : wanted
+  return isTooMuch(foe, can) ? INSTEAD[can as keyof typeof INSTEAD] : can
+}
+
+const chooseRow = (foe: Foe, run: Run) => {
+  const { rows } = phaseOf(foe)
+  // He begins with another thing than the one that he has just done.
+  const others = rows.filter(([first]) => first !== foe.solo)
+  const next = rows[foe.turns] ?? pick(run, others)
+  const row = foe.turns === 0 ? opened(foe, run, next) : next
+  foe.turns += 1
+  setFlight(foe, { row })
+}
+
+const windUp = (foe: Foe, run: Run, attack: string) => {
+  const { again } = flightOf(foe)
+  setFlight(foe, { again: foe.solo === attack ? again + 1 : 1, goal: null })
   foe.attack = attack
   foe.solo = attack
-  if (attack === "string") setFlight(foe, { isHugged: false })
   setMood(foe, "windup")
   turnToHero(foe, run)
+  if (attack === "string") setFlight(foe, { isHugged: false })
   if (attack === "feet") aimRush(foe, run)
 }
 
-/** This if he can, and else another. If there is nothing that he can do, he gets his breath back, and runs on. */
-const doSome = (foe: Foe, run: Run, wanted?: string) => {
-  const able = phaseOf(foe).attacks.filter((name) => canDo(foe, run, name))
-  if (wanted && canDo(foe, run, wanted)) begin(foe, run, wanted)
-  else if (able.length > 0) begin(foe, run, pick(run, able))
-  else if (foe.attack === "pant") bolt(foe, run)
-  else pant(foe)
-}
-
-const isFarOff = (foe: Foe, run: Run) =>
-  Math.abs(foe.x - run.hero.x) > FARTHEST + CELL
-
-/** What he does where he has got to. */
-const arrive = (foe: Foe, run: Run) => {
-  const { fresh } = phaseOf(foe)
-  const { isHugged, hugs, isDiving } = flightOf(foe)
-  setFlight(foe, { isLong: false })
-  if (isDiving) {
-    begin(foe, run, "pots")
+/** The next thing of his row. Up to a line or a chimney he has to get first. */
+const goOn = (foe: Foe, run: Run) => {
+  const [wanted, ...row] = flightOf(foe).row
+  const attack = whatOf(foe, run, wanted)
+  const perch = attack === "spring" ? perchFor(foe, run) : null
+  if (perch) {
+    runOff(foe, run, perch)
     return
   }
-  if (isHugged && foe.cracks < LAST) {
-    setFlight(foe, { isHugged: hugs > 1, hugs: hugs - 1 })
+  setFlight(foe, { row })
+  windUp(foe, run, attack)
+}
+
+/** He has got to where he was running. */
+const arrive = (foe: Foe, run: Run) => {
+  const { on, row } = flightOf(foe)
+  setFlight(foe, { isLong: false })
+  if (on !== null) {
+    setFlight(foe, { row: row.slice(1) })
+    windUp(foe, run, "spring")
+  } else if (Math.abs(foe.x - run.hero.x) > TOO_FAR) {
+    runOff(foe, run, besideHero(foe, run))
+  } else {
+    // A fall keeps him from nothing that he had in mind.
+    if (row.length === 0) chooseRow(foe, run)
+    goOn(foe, run)
   }
-  const isCaught = Math.abs(foe.x - run.hero.x) < THERE
-  const next =
-    (foe.cracks === LAST ? fresh : opened(foe, run, fresh))[foe.turns] ??
-    (isCaught ? "feet" : undefined)
-  foe.turns += 1
-  // He only throws at those whom he sees, and waits for the others.
-  if (next === "pant" || isFarOff(foe, run)) pant(foe)
-  else doSome(foe, run, next)
+}
+
+/** He is himself again. He bows to whoever stayed there, and gets away from all others. */
+const collect = (foe: Foe, run: Run) => {
+  const isNear = Math.abs(foe.x - run.hero.x) < AT_HIS_FEET
+  if (isNear && flightOf(foe).close > STAYS_FOR && foe.solo !== "bow")
+    windUp(foe, run, "bow")
+  else runOff(foe, run, besideHero(foe, run))
 }
 
 const wake = (foe: Foe, run: Run) => {
@@ -397,9 +250,7 @@ const wake = (foe: Foe, run: Run) => {
   if (isSeen && foe.moodSteps > SKIPS_FROM) foe.moodSteps = WAKE_STEPS
   if (foe.moodSteps < WAKE_STEPS) return
   antic(foe, run, "wakes")
-  // Who belongs to a family that he remembers has to see at once what he does.
-  if (run.revenge) bolt(foe, run)
-  else runFar(foe, run)
+  runOff(foe, run, besideHero(foe, run))
 }
 
 /** He takes his place on the house that the hero comes to first. */
@@ -418,16 +269,16 @@ const takePlace = (foe: Foe, run: Run) => {
     leap: null,
     on: null,
     isHugged: false,
-    hugs: 0,
-    isDiving: false,
     isLong: false,
-    isAgain: false,
+    row: [],
+    again: 0,
     kettles,
     wasKettles: kettles,
     falls: 0,
     rope: ROPE,
-    had: foe.health,
-    rush: HIDES.least,
+    close: 0,
+    rush: 0,
+    breath: 0,
   }
   if (foe.mood === "idle") foe.attack = "wake"
 }
@@ -437,9 +288,10 @@ const crack = (foe: Foe, run: Run) => {
   foe.turns = 0
   foe.attack = "crack"
   setMood(foe, "idle")
-  // At the last gable he has them in his hand, and needs them.
-  const isHugged = foe.cracks === LAST
-  setFlight(foe, { goal: null, isHugged })
+  setFlight(foe, { goal: null, row: [] })
+  // Either end of the roofs will do for the last, and he takes the nearer one.
+  const middle = (COLUMNS * CELL) / 2
+  if (foe.cracks === LAST) setFlight(foe, { way: foe.x < middle ? -1 : 1 })
   run.events.push({ type: "crack", x: foe.x, y: foe.y - foe.height / 2 })
   antic(foe, run, foe.cracks === LAST ? "cornered" : "cracks")
 }
@@ -447,90 +299,40 @@ const crack = (foe: Foe, run: Run) => {
 /** Whether something keeps him from cracking just now. */
 const isBusy = (foe: Foe) => {
   const { leap, isLong } = flightOf(foe)
-  return (
-    foe.mood === "strike" || foe.attack === "pots" || leap !== null || isLong
-  )
-}
-
-const pots = (foe: Foe, run: Run) => {
-  const { goal, rush } = flightOf(foe)
-  // Nobody sees him on his way.
-  keepSafe(foe)
-  goTo(foe, goal ?? foe)
-  if (foe.moodSteps < rush) return
-  foe.safeSteps = 0
-  antic(foe, run, "pops")
-  turnToHero(foe, run)
-  setMood(foe, "strike")
+  return foe.mood === "strike" || leap !== null || isLong || isDown(foe)
 }
 
 const attack = (foe: Foe, run: Run) => {
   const { windupSteps, strike, restSteps } = ATTACKS[foe.attack]
   const { pace } = phaseOf(foe)
-  if (foe.mood === "windup") {
-    if (foe.attack === "pots") {
-      pots(foe, run)
-      return
+  if (foe.mood === "strike") {
+    // Whoever he runs over doesn't get his kettles: he snatches them up as he goes by.
+    const isHit = foe.attack === "feet" && run.hero.move === "hurt"
+    if (isHit && !flightOf(foe).isHugged) {
+      antic(foe, run, "hugs")
+      setFlight(foe, { isHugged: true })
     }
-    stay(foe)
-    if (foe.moodSteps >= windupSteps * pace) setMood(foe, "strike")
-  } else if (foe.mood === "strike") {
-    if (!strike(foe, run)) return
-    setMood(foe, "rest")
-    setFlight(foe, { had: foe.health })
-  } else if (!stepLeap(foe)) {
-    stay(foe)
-    const isPot = foe.attack === "pots"
-    if (
-      foe.moodSteps < restSteps * (isPot ? 1 : pace) &&
-      !(isPot && isStartled(foe))
-    )
-      return
-    // He hangs in there until he has his breath back.
-    if (isPot) bolt(foe, run)
-    else if (isToGoOn(foe, run)) {
-      // He thinks better of it, and then better of that.
-      begin(foe, run, "feet")
-      setFlight(foe, { isAgain: true })
-    } else pant(foe)
+    if (strike(foe, run)) setMood(foe, "rest")
+    return
   }
+  if (stepLeap(foe)) return
+  stay(foe)
+  if (foe.mood === "windup") {
+    if (foe.moodSteps >= windupSteps * pace) setMood(foe, "strike")
+  } else if (foe.moodSteps < restSteps) return
+  else if (flightOf(foe).row.length > 0) goOn(foe, run)
+  else pant(foe, run)
 }
-
-/** From his second part on, he may run back at who comes after him, or turn round again. */
-const isToGoOn = (foe: Foe, run: Run) =>
-  foe.cracks > 0 &&
-  foe.attack === "boots" &&
-  canDo(foe, run, "feet") &&
-  !flightOf(foe).isAgain &&
-  draw(run, 5) > 0
-
-/** So much more he takes before he jumps up. */
-const startlesIn = (foe: Foe) =>
-  STARTLED * HEALTH - (flightOf(foe).had - foe.health)
-const isStartled = (foe: Foe) =>
-  foe.moodSteps >= LEAST_PANT && startlesIn(foe) <= 0
 
 const catchBreath = (foe: Foe, run: Run) => {
   stay(foe)
   turnToHero(foe, run)
-  if (isStartled(foe)) {
-    // Whoever is near him sends him running, whatever he had in mind.
-    bolt(foe, run)
-    return
-  }
+  const { breath } = flightOf(foe)
   // His breath comes back once somebody is there: he waits for who is slow.
-  const { rush: there } = flightOf(foe)
-  const isThere = there > 0 || Math.abs(foe.x - run.hero.x) < THERE
-  if (isThere) {
-    setFlight(foe, { rush: there + 1 })
-    if (there >= PANT_STEPS * phaseOf(foe).pace) bolt(foe, run)
-  } else if (foe.moodSteps < ALONE_STEPS) return
-  else if (isFarOff(foe, run)) {
-    // Nobody runs from somebody who isn't there: he comes back to look.
-    bolt(foe, run, false, FARTHEST)
-  } else {
-    doSome(foe, run)
-  }
+  const isThere = breath > 0 || Math.abs(foe.x - run.hero.x) < THERE
+  if (isThere) setFlight(foe, { breath: breath + 1 })
+  const isOver = breath >= PANT_STEPS * phaseOf(foe).pace
+  if (isOver || (!isThere && foe.moodSteps >= ALONE_STEPS)) collect(foe, run)
 }
 
 const lieThere = (foe: Foe, run: Run) => {
@@ -539,21 +341,31 @@ const lieThere = (foe: Foe, run: Run) => {
     return
   }
   stay(foe)
-  const steps = isFallName(foe.attack) ? FALLS[foe.attack] : 0
-  if (foe.moodSteps < steps) return
+  const how = foe.attack
+  if (foe.moodSteps < (isFallName(how) ? FALLS[how] : 0)) return
+  if (flightOf(foe).isLong) runFar(foe, run)
+  else collect(foe, run)
+  if (how !== "tripped") return
   // Once bitten, he takes them under his arm.
+  foe.wary = "kettles"
   antic(foe, run, "hugs")
-  bolt(foe, run)
-  setFlight(foe, { isHugged: true, hugs: HUGS })
+  setFlight(foe, { isHugged: true })
 }
 
-/** On his way to another house, he throws a boot over his shoulder now and then. */
-const throwBack = (foe: Foe, run: Run) => {
-  const far = Math.abs(foe.x - run.hero.x)
-  const isSeen = far > THERE && far < FARTHEST
-  if (foe.cracks === 0 || !flightOf(foe).isLong) return
-  if (foe.moodSteps % LONG_EVERY !== BACK_FROM) return
-  if (isSeen) throwBoot(foe, run, 1)
+/** On his way to another house he throws boots over his shoulder, and drops his kettles. */
+const runAway = (foe: Foe, run: Run) => {
+  const { goal, isLong, isHugged } = flightOf(foe)
+  if (isLong) {
+    const far = Math.abs(foe.x - run.hero.x)
+    const isSeen = far > THERE && far < TOO_FAR
+    if (isSeen && foe.moodSteps % LONG_EVERY === BACK_FROM)
+      throwBoot(foe, run, 1)
+    if (isHugged && !foe.wary && foe.moodSteps >= SLIPS_AFTER) {
+      setFlight(foe, { isHugged: false })
+      antic(foe, run, "slips")
+    }
+  }
+  if (!goal || runTo(foe, run, goal, speedOf(foe, run))) arrive(foe, run)
 }
 
 const act = (foe: Foe, run: Run) => {
@@ -562,35 +374,22 @@ const act = (foe: Foe, run: Run) => {
     wake(foe, run)
     return
   }
+  const { close, on } = flightOf(foe)
+  const isClose = Math.abs(foe.x - run.hero.x) < AT_HIS_FEET
+  setFlight(foe, { close: isClose ? close + 1 : Math.max(0, close - 2) })
   const next = PHASES.at(foe.cracks + 1)
   const isToCrack = !!next && foe.health <= next.from * HEALTH
-  if (isToCrack && !isBusy(foe) && !isDown(foe)) crack(foe, run)
-  if (isSlack(run, flightOf(foe).on)) {
-    if (canFall(foe, "dropped")) fallFlat(foe, run, "dropped")
-    else hopDown(foe, run)
-  }
+  if (isSlack(run, on)) fallFlat(foe, run, "dropped")
+  else if (isToCrack && !isBusy(foe)) crack(foe, run)
   if (isDown(foe)) lieThere(foe, run)
   else if (foe.attack === "crack") {
-    if (!stepLeap(foe)) stay(foe)
-    if (foe.moodSteps >= CRACK_STEPS) {
-      if (foe.cracks === LAST) bolt(foe, run)
-      else runFar(foe, run)
-    }
-  } else if (foe.attack === "reels") {
-    if (!stepLeap(foe)) stay(foe)
-    if (foe.moodSteps >= REEL_STEPS) bolt(foe, run)
-  } else if (foe.attack === "bolt") {
-    const { goal, isLong, isHugged } = flightOf(foe)
-    throwBack(foe, run)
-    if (isLong && isHugged && foe.moodSteps >= SLIPS_AFTER) {
-      setFlight(foe, { isHugged: false })
-      antic(foe, run, "slips")
-    }
-    if (!goal || runTo(foe, run, goal, speedOf(foe, run))) arrive(foe, run)
-  } else if (foe.attack in ATTACKS && foe.mood !== "idle") attack(foe, run)
+    stay(foe)
+    if (foe.moodSteps >= CRACK_STEPS) runFar(foe, run)
+  } else if (foe.attack === "bolt") runAway(foe, run)
+  else if (foe.attack in ATTACKS && foe.mood !== "idle") attack(foe, run)
   else if (foe.attack === "pant" && foe.mood === "rest") catchBreath(foe, run)
   // Something else has stopped him.
-  else if (!stepLeap(foe)) pant(foe)
+  else if (!stepLeap(foe)) pant(foe, run)
 }
 
 /** Whether what has hit him has met his kettles. */
@@ -609,52 +408,32 @@ const softness = (foe: Foe): number => {
   return isDown(foe) ? DOWN_SOFT : 1
 }
 
-/** With the kettles under his arm nothing does, and at the last gable only his string. */
-const canFall = (foe: Foe, how: FallName): boolean =>
-  how === "tied" || (!flightOf(foe).isHugged && foe.cracks < LAST)
-
-/** One of his own boots was not enough to fell him. */
-const reel = (foe: Foe, run: Run) => {
-  antic(foe, run, "reels")
-  foe.attack = "reels"
-  setMood(foe, "rest")
-  setFlight(foe, { had: foe.health, goal: null, isLong: false })
-}
-
-/** What a blow does to him besides: most of it ends with him flat on his face. */
+/** What a blow does to him besides: only his own things fell him, and never many blows. */
 const feels = (foe: Foe, run: Run, { kind, look }: Felt) => {
   if (!foe.flight || isDown(foe) || foe.attack === "wake") return
-  const fall = (how: FallName) => {
-    if (canFall(foe, how)) fallFlat(foe, run, how)
-  }
-  if (look === "slipper") {
-    fall("booted")
-    return
-  }
-  if (look === "boot" && !isBusy(foe) && canFall(foe, "booted")) {
-    reel(foe, run)
-    return
-  }
   const isHard =
     kind === "swing" ||
     kind === "plunge" ||
     kind === "throw" ||
     kind === "knack"
-  if (!isHard || foe.attack === "pots") return
-  const isWhirling = foe.attack === "string" && foe.mood === "strike"
-  const isOnPot = piecesOf(run, "flue").some(({ id }) => id === foe.flight?.on)
-  if (isWhirling) {
-    const isOver = foe.moodSteps >= FIRST_STEPS
-    if (isOver && hasMetKettles(foe, run)) fall("tied")
-  } else if (isTaut(foe) && hasMetKettles(foe, run)) fall("tripped")
-  else if (isOnPot && foe.mood !== "strike") hopDown(foe, run)
+  const isWhirled =
+    foe.attack === "string" &&
+    foe.mood === "strike" &&
+    foe.moodSteps >= FIRST_STEPS
+  if (look === "slipper") fallFlat(foe, run, "booted")
+  else if (isHard && isWhirled && hasMetKettles(foe, run))
+    fallFlat(foe, run, "tied")
+  else if (isHard && isTaut(foe) && hasMetKettles(foe, run))
+    fallFlat(foe, run, "tripped")
 }
 
 /**
  * A boss: a bridegroom who climbed out of a window on his wedding day, and has run over
  * the roofs ever since. The kettles that were tied to him for luck still come after him.
- * He is off as soon as somebody comes, and whoever pounces on the kettles as he runs has
- * him fall flat on his face. At the last gable he has to turn round.
+ * The way out is behind the hero, so he runs at them, and past: whoever jumps over him and
+ * strikes the kettles that follow has him fall flat on his face. To whoever stays at his
+ * feet he bows, and his hat and his tails sweep the roof. Twice he runs on to the
+ * next house. After the last there is no more roof, and he whirls the kettles about him.
  */
 export const bridegone: FoeKind = {
   name: "Bridegone",
@@ -662,31 +441,19 @@ export const bridegone: FoeKind = {
   width: 66,
   height: 196,
   health: HEALTH,
-  fury: ({ cracks }) => PHASES[cracks].fury,
   weight: 100,
-  touch: 34,
+  touch: 30,
   gold: 240,
   isBoss: true,
   flies: true,
   parts: partsOf,
   isHarmless: (foe) => !isHarmful(foe),
-  isBodyHarmless: (foe) => !isRushing(foe),
+  isBodyHarmless: () => true,
   softness,
-  // At the last gable he seldom falls, and is open whenever he stops for breath.
-  opening(foe) {
-    const { attack, moodSteps } = foe
-    if (isFallName(attack)) {
-      // In the air he can't get up yet.
-      const steps = FALLS[attack]
-      return opensFor(steps - moodSteps, steps)
-    }
-    if (foe.cracks < LAST || foe.mood !== "rest") return null
-    const pants = PANT_STEPS * phaseOf(foe).pace
-    if (attack === "pant")
-      return opensFor(pants - flightOf(foe).rush, pants, startlesIn(foe))
-    // After his boots he mostly comes running at once.
-    if (attack !== "string") return null
-    const steps = ATTACKS.string.restSteps * phaseOf(foe).pace + pants
+  opening({ attack, moodSteps }) {
+    if (!isFallName(attack)) return null
+    // In the air he can't get up yet.
+    const steps = FALLS[attack]
     return opensFor(steps - moodSteps, steps)
   },
   feels,
@@ -696,8 +463,10 @@ export const bridegone: FoeKind = {
     const isWhirling = foe.attack === "string" && foe.mood === "strike"
     if (!isWhirling) {
       dragKettles(foe, (x) => roofAt(grid, x) ?? Infinity)
-      const isTight = foe.attack === "bolt" && foe.moodSteps === SLACK
-      if (isTight && !flightOf(foe).isHugged) antic(foe, run, "snaps")
+      // The string twangs as he runs: now his kettles can be had.
+      const isRush = foe.attack === "feet" && foe.mood === "strike"
+      if (isRush && foe.moodSteps === SNAPS_AT && isTaut(foe))
+        antic(foe, run, "snaps")
     }
   },
 }

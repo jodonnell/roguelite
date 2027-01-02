@@ -1,5 +1,4 @@
 import { middleOf } from "@/src/sim/body"
-import { cutTapes } from "./champions/tapes"
 import { type Box, boxOf, type Direction } from "./body"
 import { cutWithCraft } from "./craft"
 import { bearBounce, isFedUp, shakeOff } from "./foes/fedUp"
@@ -197,7 +196,6 @@ export const strike = (run: Run) => {
   const box = swingBox(hero, { ...stats, reach: stats.reach * stretch })
   if (!box) return
   cutShots(run, box)
-  cutTapes(run, box)
   const damageTo = (foe: Foe) => swingDamage(run, foe)
   const { isHigh } = hero
   const isAround = isHigh || stats.allRound || isCharged(hero, stats)

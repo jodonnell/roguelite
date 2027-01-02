@@ -3,7 +3,7 @@ import type { HeroKind } from "./hero"
 
 export const foxglove: HeroKind = {
   name: "Foxglove Witch",
-  blurb: "Plants flowers, and throws light through them.",
+  blurb: "Throws light through flowers, which grow where enemies fall.",
   knack: "Plant a flower. Hold to change places with one",
   attack: "Throw a small light. Hold for a large one",
   dash: "Vanish, and appear farther on, or at a flower",
@@ -22,8 +22,8 @@ export const foxglove: HeroKind = {
     ownDash: "foxglove",
     dashSteps: 7,
     dashRest: 46,
-    // A push takes a quarter of it, a small light half as much again, and a
-    // large one seven times as much. See `styles/foxglove.ts` and `knacks/garden/lantern.ts`.
+    // A push takes most of it, a small light twice as much, and a large one
+    // more than five times as much. See `styles/foxglove.ts` and `knacks/garden/lantern.ts`.
     damage: 8,
     plunge: 0.8,
     lunge: 0,
