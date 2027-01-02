@@ -4,6 +4,7 @@
     "electron/main.cjs",
     "test/bot/worker.ts",
     "scripts/cloud-guard.mjs",
+    "scripts/dawn/page.ts",
     "scripts/sheets/page.ts",
     "scripts/film/page.ts",
     "scripts/film/clear.ts",
