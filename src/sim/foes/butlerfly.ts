@@ -78,25 +78,25 @@ const HURRIES = 11
 /** Whoever is so near gets the napkin, sooner or later. */
 const CLOSE = 3.1 * CELL
 /** He puts one dish away, if nobody has sent another back for so long. */
-const KEEPS = 400
+const KEEPS = 700
 /** So long he runs about under his tower, and so fast. */
-const TOTTERS = 104
+const TOTTERS = 150
 const TOTTER_SPEED = 6.5
 /** And then it leans the other way. */
-const LEANS = 44
+const LEANS = 50
 /** So often something slops over, to both sides. */
-const SLOPS_EVERY = 26
+const SLOPS_EVERY = 46
 /** So long he lies there, and at least so long if he is hit hard. */
-const DOWN_STEPS = 96
-const LEAST_DOWN = 40
-const MOST_AT_ONCE = 0.1
+const DOWN_STEPS = 140
+const LEAST_DOWN = 60
+const MOST_AT_ONCE = 0.13
 /** What a tower takes from him, for each plate that it is high. */
 const TOWER_TAKES = 0.012
 
 /** What gets through to him, by how full his hands are. His tray keeps off the rest. */
-const YIELDS = [0.1, 0.3, 0.5]
+const YIELDS = [0.2, 0.4, 0.6]
 /** At least so much does just after he has served, as he holds his tray down then. */
-const HAS_SERVED = 0.45
+const HAS_SERVED = 0.65
 export const hasServed = ({ attack, mood }: Foe) =>
   mood === "rest" && attack in ATTACKS
 const DOWN_SOFT = 1.15

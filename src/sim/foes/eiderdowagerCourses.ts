@@ -117,7 +117,7 @@ const swoop = ({ facing, aimX, aimY }: Foe, air: Air): Course => {
   const dive = Math.max(LEAST_DIVE, (aimX - from) * facing - LEVELS_OUT)
   return {
     length,
-    speed: 21,
+    speed: 17,
     at(gone) {
       const part = Math.min(1, gone / dive)
       const high = (1 + cosOf(Math.PI * part)) / 2
@@ -135,7 +135,7 @@ const hem = ({ facing, aimX }: Foe, air: Air): Course => {
   const from = sideOf(air, facing)
   return {
     length: air.right - air.left - ASIDE * 2,
-    speed: 17,
+    speed: 14,
     at(gone) {
       const x = from + facing * gone
       const turn = ((x - aimX) / HEM_LENGTH) * Math.PI * 2
@@ -160,7 +160,7 @@ const leak = ({ facing, aimX, aimY }: Foe, air: Air): Course => {
   const half = BURSTING.width / 2
   return {
     length: 2450,
-    speed: 24,
+    speed: 19,
     at: (gone) => ({
       x: fold(from.x + aimX * gone, air.left + half, air.right - half),
       y: fold(from.y + aimY * gone, air.top + BURSTING.height, air.floor),

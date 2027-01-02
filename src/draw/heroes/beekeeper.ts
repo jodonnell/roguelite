@@ -1,14 +1,6 @@
 import type { Hero } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
-import {
-  along,
-  alongLines,
-  between,
-  line,
-  round,
-  type Stroke,
-  wash,
-} from "../glass/brush"
+import { alongLines, between, line, round, spot, wash } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { easeOut, overshoot } from "../pose"
@@ -25,8 +17,12 @@ import {
   once,
 } from "./moves"
 
-const VEIL = "#7cc8c0"
-const LAVENDER = "#8a4ed8"
+const VEIL = "#f6e4b8"
+const VEIL_DEEP = "#7460b0"
+const VEIL_LINE = "#8a76b8" as const
+const LAVENDER = "#8a5ae0"
+const SKIN = "#c8743e"
+const SKIN_DEEP = "#6a2a4a"
 
 /** Where the middle of the dipper's head is, and how far it reaches. */
 const HEAD_AT = 102
@@ -38,10 +34,11 @@ const running = (stride: number): Change => {
   const lift = Math.cos(stride)
   const bob = Math.abs(lift)
   return {
-    lean: 0.12,
-    bodyY: 2 - bob * 8,
-    bodyTurn: swing * 0.09,
-    helmTurn: -swing * 0.07,
+    lean: 0.15,
+    tall: 0.97 + bob * 0.05,
+    bodyY: 4 - bob * 11,
+    bodyTurn: swing * 0.13,
+    helmTurn: -swing * 0.1,
     ...hold(52, -66 - bob * 4, -2.05 + swing * 0.12),
     farHandX: -40 - swing * 14,
     farHandY: -78 - Math.max(0, swing) * 14,
@@ -107,10 +104,11 @@ const dangling = ({ vx, facing }: Hero, time: number): Change => ({
 const pointing = ({ held }: Hero): Change => {
   const turn = held.up ? -1.3 : held.down ? 0.75 : -0.08
   return {
-    bodyTurn: held.up ? -0.1 : 0.12,
-    bodyX: 8,
-    tall: 1.05,
-    helmTurn: held.up ? -0.25 : 0.04,
+    // All of her goes after her dipper, with the hive on top.
+    bodyTurn: held.up ? -0.12 : 0.17,
+    bodyX: held.up ? 4 : 13,
+    tall: held.up ? 1.08 : 0.98,
+    helmTurn: held.up ? -0.25 : 0.02,
     ...hold(80, held.up ? -118 : -84, turn),
     farHandX: -54,
     farHandY: -104,
@@ -170,6 +168,16 @@ const byKnack = (run: Run, clock: Clock) => {
     : null
 }
 
+/** She lies on her hive, and not in the floor with it: ahead of her is up then. */
+const HIVE_THICK = 9
+const onHive = (fallen: Change): Change => ({
+  ...fallen,
+  bodyX: HIVE_THICK,
+  weaponX: (fallen.weaponX ?? 0) - HIVE_THICK,
+  nearLegX: (fallen.nearLegX ?? 0) + HIVE_THICK * 0.6,
+  farLegX: (fallen.farLegX ?? 0) + HIVE_THICK * 0.6,
+})
+
 const moves: Partial<Moves> = {
   knack: byKnack,
   idle: (time) => {
@@ -177,8 +185,9 @@ const moves: Partial<Moves> = {
     return {
       bodyY: 1.5 + breath * 1.6,
       // She hums, and sways to it.
-      bodyTurn: Math.sin(time * 0.0275) * 0.025,
-      helmTurn: -Math.sin(time * 0.0275) * 0.05,
+      bodyX: Math.sin(time * 0.0275) * 2,
+      bodyTurn: Math.sin(time * 0.0275) * 0.045,
+      helmTurn: Math.sin(time * 0.0275 - 0.9) * 0.075,
       nearLegX: 17,
       farLegX: -17,
       ...hold(62, -58 + breath, -1.2 + Math.sin(time * 0.055 - 0.7) * 0.03),
@@ -213,6 +222,21 @@ const moves: Partial<Moves> = {
     farLegY: -8,
     farLegTurn: 0.3 + Math.sin(time * 0.4) * 0.3,
   }),
+  // The hive pulls her over backwards, and she rows with both arms.
+  hurt: {
+    lean: -0.46,
+    tall: 0.96,
+    bodyY: 4,
+    helmTurn: 0.06,
+    ...hold(72, -96, -1.05),
+    farHandX: -50,
+    farHandY: -128,
+    nearLegX: 32,
+    nearLegY: -14,
+    nearLegTurn: -0.9,
+    farLegX: 0,
+    farLegTurn: -0.35,
+  },
   // As if a hundred bees had her by the collar.
   dashing: {
     lean: 0.34,
@@ -295,12 +319,15 @@ const moves: Partial<Moves> = {
     farHandX: 34,
     farHandY: -112,
   },
-  fallen: fallenWith([50, -26, 0.02], undefined, 0.24),
-  // A twirl of the dipper, as if she led a band.
+  fallen: onHive(fallenWith([50, -26, 0.02], undefined, 0.24)),
+  // A twirl of the dipper, as if she led a band, and a hop from one foot to the other.
   proud: (time) => ({
-    tall: 1.03,
-    bodyY: -Math.abs(Math.sin(time * 0.16)) * 7,
-    helmTurn: -0.12,
+    y: -Math.abs(Math.sin(time * 0.16)) * 9,
+    lean: Math.sin(time * 0.16) * 0.07,
+    tall: 0.98 + Math.abs(Math.sin(time * 0.16)) * 0.07,
+    helmTurn: -0.1 - Math.sin(time * 0.16) * 0.1,
+    nearLegTurn: -Math.max(0, Math.sin(time * 0.16)) * 0.5,
+    farLegTurn: Math.max(0, -Math.sin(time * 0.16)) * 0.5,
     ...hold(56, -118, -1.5 + Math.sin(time * 0.16) * 0.5),
     farHandX: -58,
     farHandY: -70,
@@ -326,39 +353,30 @@ const HAT = {
   deep: "#8a3a34",
   high: "#fff0a0",
 }
-const LINEN = { color: "#e2bc78", deep: "#84465a", high: "#fff0b8" }
-const HIVE = { color: "#d98a2a", deep: "#7a3434", high: "#ffc84a" }
-
-/** Straw that is wound round and round, and sewn. */
-const windings = (
-  from: readonly number[],
-  to: readonly number[],
-  count: number,
-): Stroke[] =>
-  between(from, to, count, (points) => [
-    line(points, 2.4, { strength: 0.75 }),
-    ...along(points, 7, (x, y) =>
-      line([x - 3, y - 5, x + 2, y - 11], 1.6, { strength: 0.45 }),
-    ),
-  ]).flat()
+const DRESS = { color: LAVENDER, deep: "#2a1468", high: "#d4b4ff" }
+const LINEN = { color: "#f2dcae", deep: "#8a5a88", high: "#fff6d8" } as const
+const HIVE = { color: "#e0922a", deep: "#84363a", high: "#ffd25a" } as const
 
 const hat: Glass = [
   {
-    // A crown like a loaf.
+    // It is wound of straw as a hive is, and one sees it from its outline.
     points: [
-      -40, -6, -39, -28, -26, -44, 0, -50, 24, -45, 38, -30, 42, -8, 20, 0, -20,
-      0,
+      -42, -6, -46, -14, -40, -24, -42, -32, -34, -40, -34, -48, -20, -56, -14,
+      -64, 2, -68, 18, -64, 23, -56, 36, -48, 36, -40, 44, -32, 42, -24, 48,
+      -14, 44, -6, 20, 0, -20, 0,
     ],
     colors: [HAT.color],
+    light: 1.06,
     outer: 5,
     painted: {
       ...HAT,
-      round: 24,
-      strokes: windings(
-        [-40, -14, 0, -8, 42, -16],
-        [-26, -42, 0, -36, 28, -42],
-        3,
-      ),
+      round: 26,
+      strokes: [
+        line([-42, -25, 0, -19, 44, -25], 3, { strength: 0.8 }),
+        line([-36, -41, 0, -35, 38, -41], 3, { strength: 0.8 }),
+        line([-20, -56, 2, -52, 23, -56], 2.6, { strength: 0.75 }),
+        wash([24, -50, 32, -34, 36, -22], 8, 0.4, "light"),
+      ],
     },
   },
   {
@@ -368,10 +386,10 @@ const hat: Glass = [
     painted: { deep: "#3a1470", high: "#d8b0ff", round: 6 },
   },
   {
-    // The brim is wide enough for two, and has seen a lot of rain.
+    // The brim has seen a lot of rain, and hangs down at both ends.
     points: [
-      -96, 10, -80, -2, -46, -10, 0, -6, 48, -11, 84, -4, 100, 12, 76, 12, 44,
-      9, 0, 14, -44, 10, -74, 14,
+      -88, 22, -76, 4, -46, -9, 0, -6, 48, -10, 78, 2, 92, 20, 72, 17, 44, 10,
+      0, 14, -44, 11, -70, 19,
     ],
     colors: [HAT.color],
     light: 1.1,
@@ -383,12 +401,12 @@ const hat: Glass = [
       round: 9,
       strokes: [
         ...between(
-          [-86, 5, -40, -5, 0, -1, 44, -6, 90, 6],
-          [-80, 11, -40, 5, 0, 9, 44, 4, 84, 10],
-          3,
+          [-80, 13, -42, -3, 0, 0, 44, -4, 84, 11],
+          [-76, 16, -42, 5, 0, 9, 44, 4, 80, 15],
+          2,
           (points) => line(points, 1.8, { strength: 0.6 }),
         ),
-        wash([40, -8, 70, -5, 92, 6], 5, 0.5, "light"),
+        wash([40, -7, 64, -3, 84, 12], 5, 0.5, "light"),
       ],
     },
   },
@@ -430,97 +448,123 @@ const sprig: Glass = [
 
 const helm: Glass = [
   {
-    // One great veil from the brim to her shoulders, all round her head.
+    // One great veil from the brim to her elbows, and the light is in it.
     points: [
-      -52, -48, 0, -54, 62, -48, 62, -20, 68, 10, 60, 22, 44, 16, 28, 24, 8, 17,
-      -12, 24, -32, 16, -52, 21, -60, 8, -54, -20,
+      -50, -48, 0, -56, 60, -48, 64, -18, 72, 10, 64, 24, 50, 19, 36, 30, 18,
+      21, 2, 31, -14, 22, -30, 30, -42, 20, -56, 22, -58, 4, -52, -20,
     ],
     colors: [VEIL],
+    light: 1.1,
     outer: 5,
     inner: 2.2,
-    cut: alongLines([-20, -56, -26, -20, -30, 26]),
+    cut: alongLines([-24, -56, -28, -20, -32, 36]),
     painted: {
-      deep: "#24468a",
-      high: "#e4fff0",
-      round: 26,
+      deep: VEIL_DEEP,
+      high: "#fffbe4",
+      round: 28,
+      depth: 0.6,
       grain: 1.5,
       strokes: [
         ...between(
-          [-44, -44, -48, -16, -54, 10],
-          [-24, -44, -30, -14, -30, 14],
-          4,
-          (points) => line(points, 1.8, { paint: "#2a5a8a", strength: 0.6 }),
+          [-44, -44, -46, -16, -50, 12],
+          [-30, -44, -35, -14, -38, 16],
+          2,
+          (points) => line(points, 1.8, { paint: VEIL_LINE, strength: 0.6 }),
         ),
-        ...between([-10, 2, -14, 16], [54, 2, 58, 16], 6, (points) =>
-          line(points, 1.8, { paint: "#2a5a8a", strength: 0.6 }),
+        ...between([-14, 6, -24, 22], [58, 2, 66, 18], 6, (points) =>
+          line(points, 1.8, { paint: VEIL_LINE, strength: 0.6 }),
         ),
-        wash(
-          [-46, 14, -32, 10, -12, 18, 8, 11, 28, 18, 44, 10, 60, 15],
-          5,
-          0.5,
-          "light",
+        // It is of tulle, with a dot wherever two threads meet.
+        ...[
+          [-44, -30],
+          [-38, -12],
+          [-47, 2],
+          [-37, 12],
+          [-20, 14],
+          [-4, 20],
+          [12, 16],
+          [30, 20],
+          [44, 10],
+          [60, 14],
+          [58, -6],
+        ].map(([x, y]) =>
+          spot(round(x, y, 2.1), HIVE.color, { strength: 0.75 }),
         ),
+        // The shade of her brim, and of her round face.
+        wash([-52, -46, 0, -50, 58, -46], 12, 0.4),
+        wash([-16, 6, 14, 15, 48, 2], 9, 0.35),
       ],
     },
   },
   {
-    // Where it is thin, one looks in, and she looks out.
+    // It is put aside for her face, which is as round as a bun.
     points: [
-      -16, -46, 14, -51, 46, -46, 53, -30, 50, -10, 36, 3, 14, 6, -8, 1, -20,
-      -14, -22, -32,
+      -18, -46, 14, -52, 46, -46, 54, -28, 51, -8, 36, 7, 14, 10, -9, 4, -22,
+      -12, -25, -30,
     ],
-    colors: ["#2a1a44"],
-    light: 0.7,
-    outer: 3.6,
+    colors: [SKIN],
+    light: 1.12,
+    outer: 4.2,
     painted: {
-      deep: "#120c30",
-      high: "#4a3464",
-      round: 20,
+      deep: SKIN_DEEP,
+      high: "#ffc486",
+      round: 22,
       strokes: [
-        // Only so much of her is seen in there: a smile, and that it is warm.
-        wash([0, -12, 16, -8, 34, -11], 12, 0.4, "#9a5448"),
-        line([9, -5, 18, 0, 28, -0.5, 35, -6], 2.4, {
-          paint: "#ffb070",
-          strength: 0.55,
-        }),
-        // The net itself.
-        ...between([-14, -44, -16, 0], [50, -44, 48, 0], 7, (points) =>
-          line(points, 1, { paint: "#b8f0e0", strength: 0.3 }),
+        wash([-20, -42, 14, -45, 50, -41], 17, 0.55),
+        ...[-5, 43].map((x) =>
+          spot(round(x, -11, 9, 7), "#f0685a", { strength: 0.55, soft: 7 }),
         ),
-        ...between(
-          [-20, -40, 14, -38, 52, -40],
-          [-14, 0, 14, 3, 42, 0],
-          5,
-          (points) => line(points, 1, { paint: "#b8f0e0", strength: 0.3 }),
-        ),
+        // A smile that goes up to her cheeks.
+        line([5, -5, 12, 1.5, 22, 3, 32, 1, 38, -6], 3),
+        wash([12, 6.5, 22, 8, 32, 6], 4, 0.5, "light"),
       ],
     },
+  },
+  {
+    // A nose like a berry.
+    points: round(25, -14, 7, 6),
+    colors: ["#e0804e"],
+    light: 1.15,
+    outer: 2.6,
+    painted: { deep: SKIN_DEEP, high: "#ffd8a8" },
   },
 ]
 
 const eyesIn = (look: Look): Glass =>
-  [-11, 11].flatMap((x) =>
+  [-16, 14].flatMap((x) =>
     lampEye(
       {
         x,
         y: 0,
-        size: 9.5,
+        size: 8.4,
         color: "#ffc43a",
         high: "#fff8c8",
         inward: x < 0 ? 1 : -1,
-        dark: "#3a1838",
         hasLash: true,
       },
       look,
     ),
   )
 
+/** For once she doesn't smile. */
+const wail: Shape = {
+  points: [-16, 18, -6, 15, 8, 15, 18, 18, 16, 28, 8, 33, -6, 33, -14, 28],
+  colors: ["#5a1a34"],
+  light: 0.7,
+  outer: 2.6,
+  painted: {
+    deep: "#2a0c24",
+    high: "#c04a50",
+    strokes: [wash([-8, 30, 1, 27, 11, 30], 5, 0.7, "#f07a70")],
+  },
+}
+
 const body: Glass = [
   {
-    // The hive, wound like a rope.
+    // The hive, wound like a rope, and one sees each turn of it.
     points: [
-      -30, 2, -56, 0, -76, -14, -84, -38, -78, -64, -62, -82, -42, -86, -24,
-      -76, -12, -40,
+      -30, 4, -56, 2, -71, -3, -76, -12, -85, -20, -83, -34, -88, -45, -83, -57,
+      -82, -69, -71, -78, -63, -89, -44, -92, -26, -82, -12, -40,
     ],
     colors: [HIVE.color],
     light: 1.1,
@@ -529,17 +573,19 @@ const body: Glass = [
       ...HIVE,
       round: 30,
       strokes: [
-        ...windings(
-          [-74, -10, -50, -4, -20, -4],
-          [-66, -76, -44, -72, -22, -74],
-          5,
+        ...between(
+          [-84, -16, -50, -9, -20, -8],
+          [-74, -75, -48, -71, -22, -73],
+          4,
+          (points) => line(points, 3, { strength: 0.8 }),
         ),
+        wash([-80, -62, -72, -74, -52, -84], 7, 0.35, "light"),
       ],
     },
   },
   {
     // It is warm in there.
-    points: round(-62, -34, 9, 11),
+    points: round(-67, -34, 9, 11),
     colors: ["#ffe27a"],
     light: 1.7,
     outer: 4,
@@ -550,12 +596,12 @@ const body: Glass = [
       -24, -64, 0, -60, 26, -64, 36, -36, 50, 0, 44, 14, 22, 10, 4, 17, -16, 11,
       -38, 15, -42, 2, -31, -34,
     ],
-    colors: [LINEN.color],
+    colors: [DRESS.color],
     outer: 5,
     inner: 2.4,
     cut: alongLines([4, -66, 2, -20, 6, 20]),
     painted: {
-      ...LINEN,
+      ...DRESS,
       round: 22,
       hatch: 0.1,
       grain: 1.5,
@@ -564,11 +610,15 @@ const body: Glass = [
           [-18, -30, -28, -8, -32, 8],
           [24, -30, 34, -8, 40, 6],
           5,
-          (points) => line(points, 2, { paint: "#84465a", strength: 0.55 }),
+          (points) => line(points, 2, { paint: "#2a1468", strength: 0.6 }),
         ),
         // The shadow of her veil.
         wash([-22, -60, 2, -52, 26, -60], 16, 0.5),
-        wash([-38, 9, -16, 6, 4, 12, 22, 5, 44, 9], 5, 0.45, "light"),
+        // Its hem is of the linen of her veil.
+        line([-40, 5, -16, 2, 4, 8, 22, 1, 47, 5], 5, {
+          width: [5],
+          paint: LINEN.color,
+        }),
       ],
     },
   },
@@ -606,8 +656,8 @@ const sleeve = (color: string, glove: string): Glass => [
     colors: [glove],
     outer: 4.5,
     painted: {
-      deep: "#1c2c66",
-      high: "#a8e8f0",
+      deep: LINEN.deep,
+      high: LINEN.high,
       strokes: [
         line([49, -6, 58, -4], 1.7, { strength: 0.6 }),
         line([49, 2, 59, 3], 1.7, { strength: 0.6 }),
@@ -621,9 +671,9 @@ const sleeve = (color: string, glove: string): Glass => [
     colors: [color],
     outer: 4.5,
     painted: {
-      ...LINEN,
+      ...DRESS,
       strokes: [
-        line([33, -11, 35, 0, 33, 12], 4, { paint: LAVENDER, strength: 1 }),
+        line([33, -11, 35, 0, 33, 12], 4, { paint: LINEN.color, strength: 1 }),
         line([4, -8, 16, -2, 24, -3], 1.8, { strength: 0.5 }),
       ],
     },
@@ -642,8 +692,8 @@ const bootOf = (color: string, stocking: string): Glass => [
     colors: [color],
     outer: 4.5,
     painted: {
-      deep: "#1c2c66",
-      high: "#a8e8f0",
+      deep: "#4a1c3c",
+      high: "#ffb878",
       strokes: [
         line([-14, 34, 10, 35, 33, 34], 2, { strength: 0.7 }),
         line([-14, 14, 11, 14], 2, { strength: 0.6 }),
@@ -659,13 +709,13 @@ const train: Glass = [
       0, -14, 24, -19, 52, -23, 78, -25, 92, -19, 88, -9, 98, -1, 92, 9, 96, 20,
       80, 24, 52, 20, 24, 16, 0, 12,
     ],
-    colors: [VEIL, "#6ab8b8"],
+    colors: [VEIL, "#e6d4c0"],
     outer: 5,
     inner: 2.2,
     cut: (x) => Math.floor(x / 33),
     painted: {
-      deep: "#24468a",
-      high: "#e4fff0",
+      deep: VEIL_DEEP,
+      high: "#fffbe4",
       round: 13,
       depth: 0.8,
       strokes: [
@@ -673,7 +723,7 @@ const train: Glass = [
           [2, -7, 44, -12, 82, -16],
           [2, 6, 44, 11, 82, 16],
           4,
-          (points) => line(points, 1.8, { paint: "#2a5a8a", strength: 0.55 }),
+          (points) => line(points, 1.8, { paint: VEIL_LINE, strength: 0.55 }),
         ),
         wash([10, -11, 44, -15, 76, -18], 5, 0.4, "light"),
       ],
@@ -702,13 +752,13 @@ export const beekeeper: HeroGlass = {
     calm: eyesIn("calm"),
     tired: eyesIn("tired"),
     fierce: eyesIn("angry"),
-    hurt: eyesIn("shut"),
+    hurt: [...eyesIn("shut"), wail],
   },
   body,
-  nearArm: sleeve("#ecc884", "#3f7fa8"),
-  farArm: sleeve("#b08a5c", "#2c5a80"),
-  nearLeg: bootOf("#3f7fa8", "#c8a064"),
-  farLeg: bootOf("#2c5a80", "#98764c"),
+  nearArm: sleeve(LAVENDER, "#f2dcae"),
+  farArm: sleeve("#6a40b8", "#c8ae8c"),
+  nearLeg: bootOf("#a8643a", "#d8c094"),
+  farLeg: bootOf("#7a4430", "#a08a74"),
   weapon: [
     {
       points: [-34, -5, 78, -6, 78, 6, -34, 5],
@@ -753,5 +803,5 @@ export const beekeeper: HeroGlass = {
     lamp: { x: 102, y: 0, reach: 70, color: "#ffb02a" },
   },
   bladeLight: ["#ffd45a", "#ffb52a", "#fff0b0"],
-  ownColors: [HAT.color, LINEN.color, HIVE.color, VEIL],
+  ownColors: [HAT.color, LAVENDER, HIVE.color, VEIL],
 }
