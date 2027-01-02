@@ -1,5 +1,5 @@
-import { boing, click, gulp, thump } from "../materials"
-import { bar, later, noise, slower, type Synth, tone, vary } from "../synth"
+import { boing, click, gulp } from "../materials"
+import { bar, noise, slower, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** The bottom of an oilcan, pressed in and let go. */
@@ -48,18 +48,4 @@ export const slipsmith: Partial<FoeVoice> = {
       noise(synth, { from: 2400, to: 700, length: 0.4, loud: 0.16, q: 2 })
     },
   },
-}
-
-/** Somebody goes twice as fast now, and shines. */
-export const oiled = (synth: Synth) => {
-  const up = { attack: 0.02, length: 0.24, loud: 0.26 }
-  tone(synth, { from: 294, to: 988, wobble: { rate: 14, depth: 22 }, ...up })
-  noise(synth, { from: 700, to: 2000, q: 3, ...up, loud: 0.2 })
-}
-
-export const slips = (synth: Synth) => {
-  const down = { attack: 0.01, length: 0.28, loud: 0.22 }
-  tone(synth, { type: "triangle", from: 1250, to: 250, cutoff: 2200, ...down })
-  thump(later(synth, 0.3), 78, 0.46, 0.16, 0.3)
-  bar(synth, { pitch: 330, after: 0.31, length: 0.2, loud: 0.12 })
 }

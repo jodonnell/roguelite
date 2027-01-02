@@ -12,8 +12,8 @@ import type { Run } from "@/src/sim/state"
 import { comeInto, newRun, play, playUntil, runIn } from "./play"
 
 const roomOf = (run: Run) => run.rooms[run.at]
-const floor = (row: string, stats = {}) =>
-  runIn(
+const floor = (row: string, stats = {}) => {
+  const run = runIn(
     `
 ################
 #..............#
@@ -25,6 +25,10 @@ ${row}
 `,
     { stats },
   )
+  // What comes out of things goes by chance, which isn't to change with the castle.
+  run.random = 1
+  return run
+}
 const swingUntil = (run: Run, until: (run: Run) => boolean) => {
   for (let i = 0; i < 20 && !until(run); i += 1) {
     play(run, { attack: true }, 1)

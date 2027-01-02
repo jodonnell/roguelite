@@ -39,12 +39,12 @@ const swing = (run: Run) => play(run, { attack: true }, 14)
 
 describe("the pewter", () => {
   it.each(["front", "back"] as const)(
-    "takes no harm from a blow at its %s while it stands",
+    "is hurt by a blow at its %s while it stands",
     (side) => {
       const run = runIn(ROOM)
       standBy(run, side)
-      expect(swing(run).map(({ type }) => type)).toContain("clang")
-      expect(isHurt(run)).toBe(false)
+      swing(run)
+      expect(isHurt(run)).toBe(true)
     },
   )
 
@@ -216,7 +216,7 @@ describe("the pewter", () => {
     Object.assign(run.hero, { x: 6.5 * CELL, y: 7 * CELL })
     run.hero.safeSteps = 10_000
     const pew = pewOf(run)
-    playUntil(run, () => pew.y >= 8 * CELL, {}, 3000)
+    playUntil(run, () => pew.y >= 7 * CELL, {}, 3000)
     expect(pew.isGrounded).toBe(true)
   })
 })

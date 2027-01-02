@@ -54,7 +54,7 @@ export const putFoe = (
   run: Run,
   x: number,
   y = FLOOR * CELL,
-  kind: FoeName = "sloshpot",
+  kind: FoeName = "slipsmith",
 ) => {
   const foe = createFoe(kind, 100 + run.rooms[run.at].foes.length, x, y)
   foe.isGrounded = true

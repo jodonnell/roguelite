@@ -8,6 +8,7 @@ import { MOST_BALLS, sew, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
 import { foesOf } from "../look"
+import { standIn } from "@/test/sim/standIn"
 
 /*
  * The finds that only the grandmother is offered. Each of them makes something else
@@ -28,7 +29,11 @@ const start = (floor: string, ...finds: FindName[]): Run => {
   run.hero.safeSteps = 10_000
   for (const find of finds) giveFind(run, find)
   for (const foe of foesOf(run)) {
-    Object.assign(foe, { mood: "rest", moodSteps: -10_000, health: HEALTH })
+    Object.assign(standIn(foe), {
+      mood: "rest",
+      moodSteps: -10_000,
+      health: HEALTH,
+    })
   }
   return run
 }

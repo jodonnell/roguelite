@@ -3,6 +3,7 @@ import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "@/test/sim/play"
 import { apart, EMPTY, HALL, lostBy, wield } from "./wield"
+import { standIn } from "@/test/sim/standIn"
 
 /** Lets the hero fall so many cells, with these keys held. */
 const drop = (run: Run, cells: number, keys = {}) => {
@@ -138,7 +139,7 @@ describe("the overpacked suitcase", () => {
     walled[6] = "#.....#c.....................#"
     walled[7] = "#....@#......................#"
     const run = wield("suitcase", walled.join("\n"))
-    const foe = run.rooms[run.at].foes[0]
+    const foe = standIn(run.rooms[run.at].foes[0])
     Object.assign(foe, { health: 10_000, heldSteps: 10_000 })
     drop(run, 5)
     expect(lostBy(run)).toBe(0)

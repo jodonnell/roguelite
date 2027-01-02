@@ -37,14 +37,14 @@ export const puddlewick = dress("puddlewick", {
   },
   parts: {
     pearls: {
-      on: "trunk",
-      at: [2, 0],
+      on: "neck",
+      at: [2, 8],
       late: 0.2,
       hangs: true,
       hops: 0.3,
       glass: Array.from({ length: 7 }, (_, i) => {
         const part = i / 3 - 1
-        return gem(part * 38, 5 - part * part * 12, i === 3 ? 9 : 7, PEARL)
+        return gem(part * 33, 5 - part * part * 12, i === 3 ? 9 : 7, PEARL)
       }),
     },
     crown: {
@@ -103,7 +103,7 @@ export const puddlewick = dress("puddlewick", {
     "strike trick": {
       pose: {
         skirt: { wide: -0.04, tall: 0.04 },
-        trunk: { turn: -0.06, tall: 0.14, wide: -0.08 },
+        trunk: { turn: -0.06, tall: 0.07, wide: -0.06 },
         head: { turn: -0.08, y: -6 },
         nearSleeve: { turn: 0.35, x: 8 },
         farSleeve: { turn: -0.35, x: -14 },

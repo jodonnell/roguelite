@@ -281,7 +281,7 @@ export const readBook = (): Book => ({
       const [foe, what] = split(told)
       return entry(told, { type: "antic", foe, what })
     }),
-    ...alone(["verdict", "bonk", "oiled", "slip", "thud"]),
+    ...alone(["verdict", "bonk", "thud"]),
     ...[1, 2, 3].map((value) =>
       entry(`peep ${value}`, { type: "peep", value }),
     ),

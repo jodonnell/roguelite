@@ -33,7 +33,7 @@ the floor. What holds is a dark teal quilt with stitches along its seams. Neithe
 nearly black. Smoother cloth and a still darker wall didn't mend it.
 
 ## What to know
-- The look is in `src/draw/glass/attic.ts`. `room.ts` and `stone.ts` ask it only in this area, and in the halls of its two lords.
+- The look is in `src/draw/glass/places/attic.ts`, for this area and for the halls of its two lords.
 - The Dance Floor, the Spike Well, the Thimble Well and the Coat are in other areas too. There they look as they did.
 - Secret rooms keep their own look, as they did before. Furniture and traps are as they were: that wasn't mine.
 - `npm run sheets rooms` was broken on `main`, and works again. `npm run solid -- --part=2` shows rooms as they are in any part.

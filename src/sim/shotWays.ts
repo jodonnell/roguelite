@@ -1,7 +1,7 @@
 import type { Direction } from "./body"
 import { hitBack } from "./chick"
 import { mightOf } from "./finds/harm"
-import type { Foe } from "./foes/foe"
+import { type Foe, foeWith } from "./foes/foe"
 import {
   CELL,
   cellAt,
@@ -207,6 +207,16 @@ const sendHome = (run: Run, shot: Shot): boolean => {
   return true
 }
 
+/** Straight along, or up at who has flung it, if that is still there. */
+const wayBack = (run: Run, shot: Shot, way: Direction) => {
+  const foe = foeWith(run, shot.by)
+  if (!foe) return { vx: way * Math.abs(shot.vx) * BACK_SPEED, vy: 0 }
+  const right = foe.x - shot.x
+  const down = foe.y - foe.height / 2 - (shot.y - shot.height / 2)
+  const far = Math.hypot(right, down) || 1
+  return { vx: (right / far) * BATTED_SPEED, vy: (down / far) * BATTED_SPEED }
+}
+
 /** Sends a shot back to where it came from, if that is possible. */
 export const sendBack = (
   run: Run,
@@ -228,8 +238,7 @@ export const sendBack = (
       age: 0,
       gravity: 0,
       bounces: 0,
-      vx: way * Math.abs(shot.vx) * BACK_SPEED,
-      vy: 0,
+      ...wayBack(run, shot, way),
       damage: run.stats.damage * BACK_PART,
     })
   } else return false

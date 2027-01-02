@@ -23,14 +23,14 @@ import {
 export const LEFT: Readonly<
   Record<ThingName, Readonly<{ reads: number; costs: number; holds: number }>>
 > = {
-  bath: { reads: 68, costs: 62, holds: 120 },
-  carpet: { reads: 58, costs: 48, holds: 100 },
-  silver: { reads: 50, costs: 44, holds: 90 },
-  cat: { reads: 56, costs: 24, holds: 176 },
+  bath: { reads: 68, costs: 110, holds: 120 },
+  carpet: { reads: 58, costs: 85, holds: 100 },
+  silver: { reads: 50, costs: 78, holds: 90 },
+  cat: { reads: 56, costs: 42, holds: 176 },
   tea: { reads: 50, costs: 0, holds: 0 },
 }
 /** What is sent back does this much to her, and has her hold her head for so long. */
-const BACK = { costs: 30, holds: 44 }
+const BACK = { costs: 54, holds: 44 }
 
 export const BATH = { width: 196, height: 128 }
 /** It follows somebody until so long before it falls. */
@@ -175,10 +175,9 @@ const take = (
 ) => {
   const isLeft = thing.phase !== "back"
   antic(foe, run, isLeft ? `gets ${thing.name}` : "bumped")
-  setWill(foe, { holds: Math.max(willOf(foe).holds, holds), isGiven: true })
+  setWill(foe, { holds: Math.max(willOf(foe).holds, holds) })
   const way: Direction = thing.x <= foe.x ? 1 : -1
   hurtFoe(run, foe, costs, way, { isMighty: true, push: 0 })
-  setWill(foe, { isGiven: false })
 }
 
 type Goes = (thing: Thing, foe: Foe, run: Run) => Thing | null

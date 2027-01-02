@@ -233,13 +233,7 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
     },
   },
   yolkel: {
-    lands(at, { ring, dust, burst, shakeBy }) {
-      ring(at, 70, GOLD, 10)
-      dust(at, { count: 7, speed: 7, size: 24, vy: -1 })
-      const bits = { colors: ["#f2d2a4", "#fffbe4"], life: 30 }
-      burst(at, { count: 6, vy: -7, speed: 5, size: 13, ...bits })
-      shakeBy(5)
-    },
+    lands: (at, { dust }) => dust(at, { count: 3, speed: 4, size: 15 }),
   },
 }
 

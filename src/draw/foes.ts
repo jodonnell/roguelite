@@ -433,8 +433,7 @@ export const createFoesView = (
           const foeView = viewOf(foe)
           const isSmall = run.stats.repeats || !!event.isLight
           if (event.isBorne) foeView.bear(isFlashing())
-          else if (event.isMuffled || event.isDull)
-            foeView.fend(event.direction, isFlashing())
+          else if (event.isDull) foeView.fend(event.direction, isFlashing())
           else foeView.hit(event.direction, isSmall, isFlashing())
           if (foeView.isOpen()) lesson.step(true, true)
         }

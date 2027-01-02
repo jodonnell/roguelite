@@ -1,4 +1,3 @@
-import { ASK } from "@/src/sim/foes/ask"
 import { line, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { creep, overshoot } from "../pose"
@@ -21,48 +20,36 @@ const ink = { deep: INK_DEEP, high: INK_HIGH }
 
 const brass = { deep: "#7a2a4c", high: "#fff0a0" }
 
-/** Paws of brass, as old pots have, with three toes. */
-const foot: Glass = [
-  {
-    points: [-15, 1, -17, -10, -8, -19, 8, -17, 22, -11, 27, 0, 14, 4, 4, 2],
-    colors: [BRASS],
-    outer: 5,
-    painted: {
-      ...brass,
-      round: 8,
-      strokes: [
-        line([10, -11, 13, 0], 2.6, { strength: 0.8 }),
-        line([19, -8, 21, 0], 2.4, { strength: 0.8 }),
-      ],
+/** One of its lids, from the hinge out to the right, or to the left: its wings. */
+const wing = (way: 1 | -1): Glass => {
+  const turned = (points: readonly number[]) =>
+    points.map((value, i) => (i % 2 ? value : value * way))
+  return [
+    {
+      points: round(way * 42, -32, 9, 8),
+      colors: [BRASS],
+      light: 1.2,
+      outer: 5,
+      painted: brass,
     },
-  },
-]
-
-/** A feather that lies along the x axis, with its barbs on both sides. */
-const plume: Glass = [
-  {
-    points: [
-      -5, -4, 8, -6, 16, -14, 30, -18, 45, -15, 57, -7, 62, 3, 52, 6, 47, 13,
-      41, 8, 32, 15, 26, 10, 18, 12, 12, 6, -5, 4,
-    ],
-    colors: [QUILL],
-    outer: 5,
-    painted: {
-      deep: "#b0587a",
-      high: "#fffbe6",
-      round: 11,
-      grain: 0,
-      strokes: [
-        line([-4, 0, 18, 0, 42, -3, 59, 2], 3.2, { paint: "#8a4a6a" }),
-        ...[18, 29, 40].flatMap((x) => [
-          line([x, -1, x + 7, -10], 2.2, { paint: "#a8587a", strength: 0.7 }),
-          line([x - 2, 1, x + 5, 8], 2.2, { paint: "#a8587a", strength: 0.7 }),
-        ]),
-        wash([44, -5, 59, 1], 12, 0.5, "#8a4ae0"),
-      ],
+    {
+      points: turned([
+        -6, 5, 2, -12, 18, -25, 38, -29, 57, -19, 68, 1, 66, 8, 34, 10,
+      ]),
+      colors: [BRASS],
+      light: 1.1,
+      outer: 6,
+      painted: {
+        ...brass,
+        round: 15,
+        strokes: [
+          line(turned([2, 2, 36, -2, 62, 1]), 3.4, { strength: 0.7 }),
+          wash(turned([16, -14, 36, -19, 54, -11]), 8, 0.5, "light"),
+        ],
+      },
     },
-  },
-]
+  ]
+}
 
 /** Drops that have run over its rim, and never quite fall. */
 const runs: Glass = [
@@ -93,47 +80,27 @@ const EYES = {
   dark: NIGHT,
 } as const
 
-/** A full pot of ink that is easily upset, and never keeps its lid on. */
+/** A full pot of jam that is easily upset, and flies on its own two lids. */
 export const sloshpot: FoeGlass = {
-  scale: 0.6,
+  scale: 0.72,
   trick: ["ink", "blob"],
   parts: {
-    farFoot: { at: [-22, 0], glass: foot },
-    nearFoot: { at: [18, 0], glass: foot },
     pot: { at: [0, -10], hops: 0.3 },
-    // It leans back in its pot, and tells where the next blot goes.
-    quill: {
+    farWing: {
       on: "pot",
-      at: [-1, -79],
+      at: [40, -66],
       isBehind: true,
-      late: 0.5,
-      bends: [-2.05, -2.45, -2.95, -3.45],
-      glass: plume,
-    },
-    lid: {
-      on: "pot",
-      at: [-38, -91],
       late: 0.12,
-      hops: 0.3,
-      glass: [
-        {
-          points: [
-            -5, 5, -3, -5, 14, -14, 32, -18, 33, -25, 39, -30, 46, -25, 47, -18,
-            64, -13, 81, -4, 83, 5, 38, 3,
-          ],
-          colors: [BRASS],
-          light: 1.1,
-          outer: 5.4,
-          painted: {
-            ...brass,
-            round: 10,
-            strokes: [
-              line([4, -1, 38, -8, 74, -1], 3, { strength: 0.7 }),
-              wash([14, -8, 38, -13, 60, -9], 6, 0.5, "light"),
-            ],
-          },
-        },
-      ],
+      points: 0,
+      glass: wing(1),
+    },
+    nearWing: {
+      on: "pot",
+      at: [-40, -66],
+      isBehind: true,
+      late: 0.12,
+      points: Math.PI,
+      glass: wing(-1),
     },
     blob: {
       on: "pot",
@@ -239,33 +206,6 @@ export const sloshpot: FoeGlass = {
       ],
     },
     runs: { on: "pot", at: [-8, -76], late: 0.1, hops: 0.12, glass: runs },
-    // Whoever bought it never took this off.
-    label: {
-      on: "pot",
-      at: [-35, -62],
-      late: 0.55,
-      hangs: true,
-      glass: [
-        {
-          points: [-9, 6, 0, -2, 9, 6, 11, 33, -11, 34],
-          colors: [QUILL],
-          isSharp: true,
-          light: 1.1,
-          outer: 3.6,
-          painted: {
-            deep: "#b0587a",
-            high: "#fffbe6",
-            round: 6,
-            strokes: [
-              spot(round(0, 6, 2.2), "ink"),
-              line([-5, 15, 0, 13, 6, 15], 2.2, { paint: "#6a2ed0" }),
-              line([-5, 21, 1, 20, 6, 22], 2.2, { paint: "#6a2ed0" }),
-              line([-5, 27, 3, 27], 2.2, { paint: "#6a2ed0" }),
-            ],
-          },
-        },
-      ],
-    },
     face: {
       on: "pot",
       looks: {
@@ -330,111 +270,75 @@ export const sloshpot: FoeGlass = {
     },
   },
   poses: {
-    idle: { pose: { blob: { tall: -0.95, wide: -0.2 }, quill: { turn: 0 } } },
-    // It swells up, and the ink with it, until its lid stands open.
+    idle: { pose: { blob: { tall: -0.72, wide: 0 } } },
+    // It holds both lids up, and all that is in it rises out of its rim.
     windup: {
       pose: {
-        pot: { wide: 0.17, tall: -0.16, turn: -0.09 },
-        blob: { tall: -0.12, wide: 0.1 },
-        lid: { turn: -0.36, y: 0 },
-        quill: { turn: 0.15, x: 10 },
+        pot: { wide: 0.05, tall: -0.08, turn: -0.1 },
+        blob: { tall: 0.1, wide: 0.15 },
+        nearWing: { turn: 1 },
+        farWing: { turn: -1 },
         runs: { tall: 0.25 },
         ink: { y: -12, tall: 0.45 },
-        farFoot: { x: -9 },
-        nearFoot: { x: 9 },
       },
       steps: 42,
       ease: creep,
     },
-    // Its quill comes over, and points to where one is running.
-    "windup lead": {
-      pose: {
-        pot: { wide: 0.1, tall: -0.05, turn: 0.13 },
-        blob: { tall: -0.12, wide: 0.05, x: 5 },
-        lid: { turn: -0.62, y: 0 },
-        quill: { turn: 2.7, x: 20, y: 8 },
-        runs: { tall: 0.25 },
-        ink: { y: -12, tall: 0.45 },
-        farFoot: { x: -14, turn: 0.16 },
-        nearFoot: { x: 12 },
-      },
-      steps: 34,
-      ease: creep,
-    },
+    // They clap down, and it is out.
     strike: {
       pose: {
-        pot: { wide: -0.14, tall: 0 },
-        blob: { tall: -0.36, wide: -0.5, x: 8, y: 2 },
-        lid: { turn: -0.22, y: -2 },
-        quill: { turn: 0.1, x: 6, y: 8 },
+        pot: { wide: -0.1, tall: 0.06, turn: 0.2 },
+        blob: { tall: -0.8, wide: -0.3 },
+        nearWing: { turn: -0.8 },
+        farWing: { turn: 0.8 },
         runs: { tall: -0.2 },
-        ink: { y: -12, tall: -0.2 },
-        farFoot: { x: 5, turn: 0.2 },
-        nearFoot: { x: -5 },
+        ink: { y: 4, tall: -0.2 },
       },
       steps: 4,
     },
-    // There is nothing left in it.
+    // There is nothing left in it, and its lids hardly hold it.
     rest: {
       pose: {
-        pot: { wide: 0.09, tall: -0.2, turn: -0.1 },
+        pot: { wide: 0.05, tall: -0.08, turn: -0.08 },
         blob: { tall: -1, wide: -0.4 },
-        lid: { turn: 0.06, y: 1 },
-        quill: { turn: -0.2, x: 12 },
+        nearWing: { turn: -0.45 },
+        farWing: { turn: 0.45 },
         runs: { tall: 0.2 },
         ink: { y: 12, tall: -0.6, wide: -0.2 },
-        farFoot: { x: -7 },
-        nearFoot: { x: 8, turn: -0.12 },
       },
       steps: 18,
       ease: overshoot,
     },
-    // It sits on its feet, its lid is shut, and its quill hangs down.
+    // It has shut itself, and hangs there.
     asleep: {
       pose: {
-        pot: { wide: 0.07, tall: -0.1, turn: 0.07, y: 6 },
+        pot: { wide: 0.04, tall: -0.06, turn: 0.07 },
         blob: { tall: -1, wide: -0.4 },
-        lid: { turn: 0, y: 2 },
-        quill: { turn: -0.35, x: 6 },
-        farFoot: { x: -8 },
-        nearFoot: { x: 8 },
+        nearWing: { turn: -1 },
+        farWing: { turn: 1 },
       },
       steps: 20,
       ease: overshoot,
     },
   },
-  stirs({ foe: { mood, moodSteps, attack, isAsleep }, time, walked }) {
-    const step = Math.sin(walked / 9) * 0.3
-    const slosh = Math.sin(time * 0.11)
+  stirs({ foe: { mood, moodSteps, isAsleep }, time, ahead }) {
     const isWarning = mood === "windup"
+    const isTired = mood === "rest"
+    // Slow heavy strokes: it drops a little between two, and each lifts it again.
+    const pace = isAsleep ? 0.05 : isTired ? 0.5 : 0.23
+    const beat = Math.sin(time * pace)
+    const wide = isWarning || mood === "strike" ? 0 : isTired ? 0.22 : 0.55
+    const lift = Math.sin(time * pace + 1.1)
+    const slosh = Math.sin(time * 0.11)
     const boil = isWarning ? Math.sin(moodSteps * 0.7) : 0
-    // A ball that can be hit back is seen on it first, as large as it will be.
-    const isBall = attack === ASK && isWarning
-    const ball = isBall ? Math.min(1, moodSteps / 30) : 0
-    /** It is thrown back by what it spits out, and wobbles. */
-    const recoil = mood === "strike" ? Math.exp(-moodSteps / 7) : 0
-    // What boils in it knocks at the lid.
-    const knock = Math.max(0, Math.sin(time * (isAsleep ? 0.05 : 0.055))) ** 12
-    const isCalm = mood === "idle"
     return {
-      all: { x: -recoil * 9, turn: -recoil * 0.12 },
-      pot: {
-        turn: isCalm ? slosh * 0.05 : boil * 0.03,
-        tall: slosh * 0.014,
-      },
+      all: { y: isAsleep || wide === 0 ? 0 : lift * (isTired ? 2 : 7) },
+      pot: { turn: slosh * 0.05 + ahead * 0.03 + boil * 0.03 },
+      nearWing: { turn: beat * wide + boil * 0.06 },
+      farWing: { turn: -beat * wide - boil * 0.06 },
       ink: { turn: Math.sin(time * 0.11 - 1) * 0.1 + boil * 0.12 },
       runs: { tall: Math.sin(time * 0.06) * 0.12 },
-      blob: {
-        wide: boil * 0.06 + ball * 0.22,
-        tall: -boil * 0.08 + ball * 0.35,
-        y: -ball * 6,
-      },
-      lid: {
-        turn: isCalm ? -knock * 0.22 : isWarning ? boil * 0.09 : 0,
-      },
-      quill: { turn: Math.sin(time * 0.08) * 0.06 + boil * 0.05 },
-      farFoot: { turn: step },
-      nearFoot: { turn: -step },
+      blob: { wide: boil * 0.06 + slosh * 0.03, tall: -boil * 0.08 },
     }
   },
   glow: { color: "#3a7ae0", floor: "#a880ff" },

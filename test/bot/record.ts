@@ -2,7 +2,6 @@ import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { stepsToStop } from "@/src/sim/foes/stenotaph"
 import { saidIn } from "@/src/sim/foes/stenotaphIdeas"
-import { SENTENCE, SENTENCE_STEPS } from "@/src/sim/foes/stenotaphMind"
 import type { Hero } from "@/src/sim/hero"
 import {
   bookIn,
@@ -26,7 +25,7 @@ const HIS_DAMAGE = 13
 const CAUGHT_WORTH = 24
 /** He may be gone by then, or the hero may be there itself. */
 const HOPE = 0.6
-/** He takes in no second word so soon after one, but for those of the same sentence. */
+/** No second word so soon after one has him lean over. */
 const DEAF = 100
 /** Two blows of a hero are at least so far apart. */
 const APART = 10
@@ -98,11 +97,7 @@ export const recordFor = (run: Run, hero: Hero) => {
         (one) => Math.abs(one - at) < DEAF,
       )
       const isFirst = near.length === 0
-      const ago = near.map((one) => at - one)
-      const goesOn =
-        near.length < SENTENCE &&
-        ago.every((steps) => steps >= APART && steps < SENTENCE_STEPS)
-      if (!isFirst && !goesOn) return 0
+      if (near.some((one) => Math.abs(at - one) < APART)) return 0
       counted.push(at)
       return (wordOf(book) + (isFirst ? CAUGHT_WORTH : 0)) * HOPE
     },

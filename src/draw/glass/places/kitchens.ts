@@ -3,11 +3,12 @@ import { CELL } from "@/src/sim/grid"
 import { type Cells, lineIn } from "../cells"
 import { bricks, fan, strips } from "../cuts"
 import { findNiches } from "../stone"
-import { type LayerName, toLayer, toRoom } from "../layers"
+import { toLayer, toRoom } from "../layers"
 import { scatter } from "../noise"
 import { arch, box, ellipse, limb, type Points } from "../shapes"
-import type { Cutter, Glass, Sheet } from "../sheet"
+import type { Cutter, Glass } from "../sheet"
 import { warmed } from "./copper"
+import type { Place, Wall } from "./place"
 
 /*
  * Below Stairs: kitchens and cellars. Round vaults of brick, black with soot above and
@@ -24,16 +25,8 @@ const VERDIGRIS = ["#5aa08c", "#4c9080", "#6aac94"]
 const EMBER = ["#ff8428", "#ff9638", "#ff7620", "#ffa648"]
 const IRON = ["#3a2420", "#442a24"]
 
-export type Kitchen = Readonly<{
-  cells: Cells
-  seed: number
-  sheets: Readonly<Record<LayerName, Sheet>>
-  isTaken: (x: number, y: number) => boolean
-}>
-
 /** Its walls and its stone: whatever a room was, it is of soot and brick here. */
-export const kitchenMood = (mood: Mood): Mood => ({
-  ...mood,
+const COLORS: Partial<Mood> = {
   wall: BRICK,
   column: ["#b06236", "#a45a30", "#bc6c3c"],
   niche: ["#8a4826", "#985230", "#7c4022"],
@@ -47,7 +40,7 @@ export const kitchenMood = (mood: Mood): Mood => ({
   nave: "roundels",
   edge: "bricks",
   furniture: ["barrels", "table", "barrels", "urn"],
-})
+}
 
 /** So many cells farther from the heat it seems to be over a ramp. */
 const ON_RAMP = 3
@@ -224,7 +217,8 @@ const kettle = (
 }
 
 /** An oven in every other vault, and a kettle in the next. */
-export const cutKitchen = ({ cells, seed, sheets, isTaken }: Kitchen) => {
+const cutKitchen = ({ cells, seed, sheets, isTaken, cutPlain }: Wall) => {
+  cutPlain()
   const over = highOver(cells)
   const { cut } = sheets.wall
   const at = (x: number, y: number) => toLayer("wall", cells, x, y)
@@ -350,7 +344,7 @@ const DOORS_APART = 10
 const LEAST_DOOR = 1.7
 
 /** In thick stone there are the doors of more fires, and pipes that go round. */
-export const cutDoors = (cut: Cutter, cells: Cells, seed: number) => {
+const cutDoors = (cut: Cutter, cells: Cells, seed: number) => {
   for (const [i, place] of placesIn(cells).entries()) {
     const [x, y, size] = [place.x, place.y, place.reach * 0.86].map(
       (value) => value * CELL,
@@ -395,25 +389,18 @@ const reachOf = (points: Points, at: 0 | 1) => {
 }
 
 /** Wider and higher than this, in cells, it is a wall: and the walls are of the kitchen. */
-const WALL = { wide: 9, high: 5 }
+const LEAST_WALL = { wide: 9, high: 5 }
 const isWall = (points: Points, { shines, isHole }: Glass) =>
   !shines &&
   !isHole &&
-  reachOf(points, 0) >= WALL.wide &&
-  reachOf(points, 1) >= WALL.high
+  reachOf(points, 0) >= LEAST_WALL.wide &&
+  reachOf(points, 1) >= LEAST_WALL.high
 
 /** Only what is smaller than this, in cells each way, may be of verdigris. */
 const MOST_COLD = 4
 
-/** Cuts all but the walls that a room has of its own. */
-export const withoutWalls =
-  (cut: Cutter): Cutter =>
-  (points, glass) => {
-    if (!isWall(points, glass)) cut(points, glass)
-  }
-
 /** Cuts the same in the colors of a kitchen. Windows may be cold, as it is night outside. */
-export const inKitchen =
+const inKitchen =
   (cut: Cutter): Cutter =>
   (points, glass) => {
     const size = reachOf(points, 0) * reachOf(points, 1)
@@ -424,7 +411,7 @@ export const inKitchen =
   }
 
 /** Fires under the floor, behind a row of round mouths in the stone. */
-export const cutFires = (cut: Cutter, cells: Cells, seed: number) => {
+const cutFires = (cut: Cutter, cells: Cells, seed: number) => {
   const { isSolid, isStone } = cells
   const tops = cells.stretches(
     (column, row) =>
@@ -454,4 +441,20 @@ export const cutFires = (cut: Cutter, cells: Cells, seed: number) => {
       })
     }
   }
+}
+
+export const kitchens: Place = {
+  colors: COLORS,
+  wall: cutKitchen,
+  isWall,
+  whereNone: "nothing",
+  glaze: inKitchen,
+  stone: {
+    duller: 0.1,
+    hasNiches: false,
+    before({ sheet, cells, seed }) {
+      cutDoors(sheet.cut, cells, seed)
+      cutFires(sheet.cut, cells, seed)
+    },
+  },
 }

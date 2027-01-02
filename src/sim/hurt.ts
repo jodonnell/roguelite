@@ -10,7 +10,7 @@ import { leaveReward } from "./champions/crown"
 import { flinch } from "./champions/scorn"
 import { colorCastle, colorRoom } from "./color"
 import { softenByCraft } from "./craft"
-import { claimShots, fellerBy, foeBehind } from "./feller"
+import { fellerBy, foeBehind } from "./feller"
 import { isCrit } from "./finds/crits"
 import { findOf } from "./finds/index"
 import { gainOf } from "./finds/themes"
@@ -257,10 +257,6 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
     return
   }
   if (hasLastWord(run, foe)) return
-  if (!foe.reign && !foe.isCopy && !foe.isAsleep && foe.strikes === 0) {
-    kindOf(foe.kind).lastAct?.(foe, run)
-    claimShots(run, [foe])
-  }
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
@@ -385,8 +381,7 @@ const land = (run: Run, blow: Blow, usualPush: number, isHigh: boolean) => {
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
-  const { weight, guards, yields, isStone, softness, opening, onHit, counter } =
-    natureOf(foe)
+  const { weight, guards, softness, opening, onHit, counter } = natureOf(foe)
   const isAnswer = !!counter?.isMet(foe, kind, isMighty)
   const isOpen = foe.heldSteps > 0 || isBrokenOpen(foe)
   // The lucky one is too frightened to think of its guard.
@@ -412,13 +407,9 @@ const land = (run: Run, blow: Blow, usualPush: number, isHigh: boolean) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const isHard = isGuarding || !!isStone
-  const through = (isHard && yields?.(foe, kind)) || 1
-  const isMuffled = through < 1
   const isTwice = isLucky(run, blow)
   const force = kind === "find" ? 1 : run.finds.force
-  const soft =
-    (softness?.(foe) ?? 1) * through * opennessOf(foe) * windednessOf(foe)
+  const soft = (softness?.(foe) ?? 1) * opennessOf(foe) * windednessOf(foe)
   const isDull = !!opening && soft < DULL
   const isBig = isCrit(run, blow) || isTwice
   const crit = isBig ? run.finds.crit.harm : 1
@@ -444,7 +435,6 @@ const land = (run: Run, blow: Blow, usualPush: number, isHigh: boolean) => {
     damage: dealt,
     direction,
     by: kind,
-    ...(isMuffled && { isMuffled }),
     ...(isDull && { isDull }),
     ...(isBorne && { isBorne }),
     ...(isLight && { isLight }),
@@ -474,23 +464,13 @@ const land = (run: Run, blow: Blow, usualPush: number, isHigh: boolean) => {
   if (isAnswer) counter?.answer(foe, run, kind, blow.at)
 }
 
-/** Even in the iron of a lord there is a gap for something so small. */
-const LEAST_STING = 0.35
-
 /**
- * Takes a little from a foe that hardly notices, whatever it guards itself with. Only
- * a lord whom blows hardly reach just now is hardly reached by this either.
+ * Takes a little from a foe that hardly notices, whatever it guards itself with.
  * Tells whether it could.
  */
 export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
   if (foe.safeSteps > 0 || foe.isWarded) return false
-  const { isBoss, yields, isOutOfReach } = natureOf(foe)
-  if (isOutOfReach?.(foe)) return false
-  const through = (isBoss && yields?.(foe, "knack")) || 1
-  foe.health = healthAfter(
-    foe,
-    lossOf(run, damage * Math.max(LEAST_STING, through)),
-  )
+  foe.health = healthAfter(foe, lossOf(run, damage))
   if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
   return true
 }

@@ -1,4 +1,4 @@
-import { bricks, fan, shards, strips } from "../cuts"
+import { bricks, fan, strips } from "../cuts"
 import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import { scatter } from "../noise"
@@ -257,7 +257,7 @@ const lamp = (cut: Cutter) => {
   }
   beam(cut, [x, 33.6, x, y + 0.6], 7, { colors: OAK, light: 0.5 })
   cut(cells(x - 1.2, y - 2, x + 1.2, y - 2, x + 2.7, y + 1, x - 2.7, y + 1), {
-    colors: ["#ffbe5c", "#ffca70", "#f4ae4c"],
+    colors: ["#3fae74", "#54c084", "#319a68"],
     light: 0.72,
     unlit: 0.62,
     shines: true,
@@ -275,12 +275,7 @@ export const bookStairs: Character = {
   },
   stone: ["#2c2a4c", "#343052", "#282848", "#3a3454"],
   window: null,
-  windowsAt: [
-    { x: 4, y: 20.8 },
-    { x: 28, y: 7 },
-    { x: 28.2, y: 20.8 },
-    { x: 36, y: 27 },
-  ],
+  windowsAt: [{ x: 28.2, y: 11 }],
   shine: { x: at(LAMP.x), y: at(LAMP.y) },
   sun: { x: at(27), y: -420 },
   hasNave: false,
@@ -294,12 +289,6 @@ export const bookStairs: Character = {
       light: glow(25, 26, 20, 0.3, 0.44),
       unlit: 0.62,
       cut: strips(0, 180),
-    })
-    slab(cut, [32, 18, 63, 34], {
-      colors: ["#34366a", "#3c3e70", "#303264", "#46426e"],
-      light: byLamp,
-      unlit: 0.62,
-      cut: shards(130, 8),
     })
     // The bookcase
     slab(cut, [7.4, 5, 25.4, 34], {

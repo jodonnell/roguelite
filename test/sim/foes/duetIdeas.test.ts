@@ -37,6 +37,8 @@ const beginIdea = (
   { hero = "bellguard" as HeroName, him = MIDDLE, her = 20 * CELL } = {},
 ) => {
   const run = inFight(1, hero)
+  // What they do goes by random numbers, which aren't to change with the castle.
+  run.random = 1
   run.idea = idea
   const [bellows, pipe] = pairOf(run)
   for (const foe of [bellows, pipe]) {

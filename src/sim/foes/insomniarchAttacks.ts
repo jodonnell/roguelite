@@ -43,7 +43,7 @@ const CROOK_STEPS = 32
 
 const SHEEP_EVERY = 46
 const SHEEP_RUN = 4.8 * CELL
-const COUNT = [3, 3, 4]
+const COUNT = [2, 2, 3]
 
 const edgesOf = ({ rooms, at }: Run) => ({
   left: 2.2 * CELL,
@@ -146,6 +146,8 @@ const sheep: Attack = {
 
 /** Where they come down beside the hero. */
 const ASIDE = [-1.3 * CELL, 3.4 * CELL]
+/** The first time he only throws one. */
+const CLOCKS = [1, 2, 2]
 const clocks: Attack = {
   windupSteps: 62,
   warn(foe) {
@@ -154,7 +156,7 @@ const clocks: Attack = {
   strike(foe, run) {
     foe.vx = 0
     const which = (foe.moodSteps - 1) / 9
-    if (which in ASIDE) {
+    if (which in ASIDE && which < CLOCKS[foe.cracks]) {
       const side = sideOf(foe, run.hero.x)
       const { left, right } = edgesOf(run)
       const x = clamp(run.hero.x + side * ASIDE[which], left, right)

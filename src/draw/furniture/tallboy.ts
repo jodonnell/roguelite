@@ -125,9 +125,6 @@ const createLock = (i: number) => {
       cover.visible = !isDone
       cover.scale.y = 1 - open * 1.22
       cover.rotation = open * 0.08
-      // It rattles a little where it is to be struck next.
-      const isNext = tall.storey === storey && !isDone && !isOpen
-      cover.x = isNext && time % 90 < 12 ? Math.sin(time * 2.2) * 2.4 : 0
       cover.tint = tall.storey === storey ? 0xffffff : 0x8d83b4
       halo.visible = isOpen
       // He gasps: now each blow there does all that it can.
