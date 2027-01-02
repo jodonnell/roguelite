@@ -18,6 +18,8 @@ type Pose = ReturnType<Stirs>
 const TURNS = 14
 /** It is never flat, however it is turned. */
 const THIN = 0.42
+/** It is all but as thick as it is high: that is what one sees of it as it rolls over. */
+const ROLLS = 0.74
 /** Without a jolt, or it would seem to spin all the way round in one step. */
 const SETTLES = 0.7
 /** A figure makes itself so narrow in the first steps after a turn: not this one. */
@@ -67,9 +69,9 @@ const during = (at: number, from: number, to: number) =>
     : Math.min(1, 4 * Math.sin((Math.PI * (at - from)) / (to - from)) ** 2)
 
 /** How wide or tall something flat is that turns from -1 to 1, with some depth to it. */
-const turned = (part: number) => {
+const turned = (part: number, thin = THIN) => {
   const way = -Math.cos(Math.PI * swing(part))
-  return Math.abs(way) < THIN ? THIN * (way < 0 ? -1 : 1) : way
+  return Math.abs(way) < thin ? thin * (way < 0 ? -1 : 1) : way
 }
 
 /** How wide it is as it turns round. */
@@ -202,16 +204,23 @@ const lies = ({ moodSteps }: Foe): Pose => {
   const rocks = Math.sin(moodSteps * 0.23) * tries
   const part = clamp((moodSteps - RIGHTS) / RIGHTING_STEPS, 0, 1)
   const gives = pants * 0.05 * (1 - tries)
+  // It rolls over as dogs do: its head first, bent like a bow, and its tail end last.
+  const rolls = Math.sin(Math.PI * part)
+  const side = part < 0.5 ? 1 : -1
+  const late = Math.sin(Math.PI * clamp(part * 1.5 - 0.5, 0, 1))
   return {
     all: {
       turn: rocks * 0.035,
-      tall: -turned(part) - 1,
-      y: -Math.sin(Math.PI * part) * 26,
+      tall: -turned(part, ROLLS) - 1,
+      y: -rolls * 20,
     },
     middle: { tall: gives },
-    back: { turn: rocks * 0.06 },
-    front: { turn: -rocks * 0.05 },
-    face: { turn: pants * 0.06 - rocks * 0.16, y: pants * 1.5 },
+    back: { turn: rocks * 0.06 - late * side * 0.3 },
+    front: { turn: -rocks * 0.05 + rolls * side * 0.24 },
+    face: {
+      turn: pants * 0.06 - rocks * 0.16 + rolls * side * 0.4,
+      y: pants * 1.5,
+    },
     maw: { tall: pants * 0.12 },
     tongue: { tall: pants * 0.16, turn: rocks * 0.4 },
     tail: { turn: rocks * 0.5 },
@@ -280,3 +289,38 @@ export const stirPewter: Stirs = ({ foe, time, walked, ahead }) => {
     lampsOf(foe, time),
   )
 }
+
+/**
+ * It is a long way through it: its head is driven in, its back buckles, and its other end
+ * only hears of it. Its ears and jowls fly on.
+ */
+export const wincePewter: NonNullable<FoeGlass["winces"]> = ({
+  much,
+  away,
+}) => ({
+  front: { x: away * much * 6, turn: -much * 0.17 },
+  middle: { y: -much * 5 },
+  back: { turn: much * 0.17 },
+  face: {
+    x: away * much * 13,
+    y: -much * 4,
+    turn: away * much * 0.34,
+    tall: -much * 0.1,
+    wide: much * 0.07,
+  },
+  maw: { tall: much * 0.7, wide: much * 0.15 },
+  chin: { y: much * 9 },
+  browNear: { y: much * 5, turn: much * 0.5 },
+  browFar: { y: much * 5, turn: -much * 0.5 },
+  nearEar: { turn: -away * much * 2 },
+  farEar: { turn: -away * much * 1.6 },
+  jowlNear: { turn: -away * much * 1.1 },
+  jowlFar: { turn: -away * much * 1.1 },
+  cushion: { tall: much * 0.5 },
+  cushionBack: { tall: much * 0.4 },
+  cushionFront: { tall: much * 0.5 },
+  tail: { turn: much * 1.1 },
+  pawFront: { turn: -much * 0.5 },
+  pawFrontFar: { turn: -much * 0.3 },
+  pawBack: { turn: much * 0.4 },
+})

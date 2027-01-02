@@ -4,7 +4,7 @@ import { easeIn, easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 import { NIGHT, NO_LEAD } from "./pieces"
-import { PEWTER_SCALE, stirPewter } from "./pewterStirs"
+import { PEWTER_SCALE, stirPewter, wincePewter } from "./pewterStirs"
 
 const PEWTER = "#7a96cc"
 const PEWTER_LIGHT = "#e8f6ff"
@@ -557,6 +557,7 @@ export const pewter: FoeGlass = {
         windup: lamps(EYES, "wide"),
         strike: lamps(EYES, "angry"),
         rest: lamps(EYES, "dazed"),
+        hurt: lamps(EYES, "shut"),
         asleep: lamps(EYES, "shut"),
       },
     },
@@ -566,16 +567,22 @@ export const pewter: FoeGlass = {
   poses: {
     idle: { pose: { ...shut, smear: HIDDEN }, steps: 16 },
     windup: {
-      // It starts, with its ears up.
+      // It starts: both its ends go up, its ears are flung out, and nothing of it sags.
       pose: {
-        ...open(0.35),
-        ...brows(11, -0.15),
+        ...open(0.6),
+        ...brows(15, -0.25),
+        ...paws(-0.45, 0, 0.45),
         smear: HIDDEN,
         tongue: HIDDEN,
-        face: { y: -5, x: -9, turn: -0.09 },
-        front: { turn: -0.1 },
-        nearEar: { turn: 0.7 },
-        farEar: { turn: -0.7 },
+        face: { y: -1, x: -14, turn: -0.18 },
+        front: { turn: -0.16 },
+        back: { turn: 0.1 },
+        tail: { turn: 0.5 },
+        nearEar: { turn: 0.78 },
+        farEar: { turn: -0.78 },
+        cushion: { tall: 0.35 },
+        cushionBack: { tall: 0.35 },
+        cushionFront: { tall: 0.35 },
       },
       steps: 5,
       next: [
@@ -779,6 +786,7 @@ export const pewter: FoeGlass = {
     },
   },
   stirs: stirPewter,
+  winces: wincePewter,
   glow: { color: "#3a3a8a", floor: "#3c5090" },
   splinters: [PEWTER, PEWTER_LIGHT, VELVET, GOLD, PEWTER_DEEP],
 }
