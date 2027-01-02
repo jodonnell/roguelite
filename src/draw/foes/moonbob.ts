@@ -6,7 +6,7 @@ import {
   STARTS,
   WINDUP_STEPS,
 } from "@/src/sim/foes/moonbob"
-import { clamp01 } from "../between"
+import { clamp01, smoothFrom } from "../between"
 import { between, line, ring, round, spot, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import { easeOut, overshoot, swingOver } from "../pose"
@@ -315,8 +315,12 @@ const EYES = {
   dazed: lamps({ ...EYE, size: 17 }, "dazed"),
 } satisfies Record<string, Glass>
 
-const peeps = ({ moodSteps }: Foe) =>
-  moodSteps < DROWSY || moodSteps % PEEP_EVERY > PEEP_EVERY - PEEP_STEPS
+/** Where it is in the round of its sleep. No two of them snore alike. */
+const sleptFor = ({ moodSteps, id }: Foe) => (moodSteps + id * 97) % PEEP_EVERY
+/** From then on it is half awake, as its own snort has woken it. */
+const SNORTS_AT = PEEP_EVERY - PEEP_STEPS
+
+const peeps = (foe: Foe) => foe.moodSteps < DROWSY || sleptFor(foe) >= SNORTS_AT
 
 const eyesOf = (foe: Foe): keyof typeof EYES => {
   const { mood, moodSteps, isAsleep } = foe
@@ -468,6 +472,32 @@ const isHurt = (foe: Foe): Pose => {
   }
 }
 
+/** It breathes so often until it snorts, each time louder. */
+const BREATHS = 3
+const BREATH = SNORTS_AT / BREATHS
+const IN_FOR = BREATH * 0.64
+
+/** How it snores now: in with its mouth wide open, out with a puff, and the snort at the end. */
+const snoreAt = (at: number) => {
+  if (at >= SNORTS_AT) {
+    const since = at - SNORTS_AT
+    const jumps = Math.exp(-since / 7) * Math.cos(since * 0.45)
+    // It smacks its lips, and is off again.
+    const smacks = smoothFrom(18, 24, since) * (1 - smoothFrom(52, 62, since))
+    return { gapes: 0, puffs: 0, jumps, smacks }
+  }
+  const nth = Math.floor(at / BREATH)
+  const part = at % BREATH
+  const loud = 0.5 + (0.5 * nth) / (BREATHS - 1)
+  // The last one only goes in, and in, and is stuck there.
+  const isLast = nth === BREATHS - 1
+  const shuts = isLast ? 0 : smoothFrom(IN_FOR, IN_FOR + 8, part)
+  const gapes = smoothFrom(0, isLast ? BREATH - 20 : IN_FOR, part) * (1 - shuts)
+  const out = (part - IN_FOR) / (BREATH - IN_FOR)
+  const puffs = isLast || out < 0 ? 0 : Math.sin(out * Math.PI)
+  return { gapes: gapes * loud, puffs: puffs * loud, jumps: 0, smacks: 0 }
+}
+
 const swings = ({ foe, time, ahead, down }: Moment): Pose => {
   const { mood, moodSteps } = foe
   const tilt = -swungTo(foe) * LIES_OVER
@@ -475,27 +505,40 @@ const swings = ({ foe, time, ahead, down }: Moment): Pose => {
   switch (mood) {
     case "idle": {
       const isUp = !foe.isAsleep && peeps(foe)
-      // In is slow, with its jaw down, and out is a puff that lifts its own bobble.
-      const breath = Math.sin(time * 0.04)
-      const puff = Math.max(0, Math.sin(time * 0.04 + 2.2)) ** 3
-      const gapes = isUp ? 0 : clamp01(0.3 + breath) * 0.3
-      const mumbles = time % 610 < 70 && !isUp
-      const chews = mumbles ? Math.sin(time * 0.42) * 0.09 : 0
+      // It has to settle first, and asleep its mood stands still.
+      const settled = foe.isAsleep || moodSteps > DROWSY ? 1 : 0
+      const at = foe.isAsleep ? time % PEEP_EVERY : sleptFor(foe)
+      const snore = snoreAt(at)
+      const [gapes, puffs, jumps, smacks] = [
+        snore.gapes * settled,
+        snore.puffs * settled,
+        snore.jumps * settled,
+        snore.smacks * settled,
+      ]
+      // Its jaw flaps as the air goes past it.
+      const flaps = Math.sin(time * 0.9) * gapes * 0.05
+      const chews = smacks * (0.1 + Math.sin(time * 0.42) * 0.1)
       return {
         bob: {
-          wide: breath * 0.03 - puff * 0.02,
-          tall: breath * 0.045 - puff * 0.03,
+          wide: gapes * 0.05 - puffs * 0.03,
+          tall: gapes * 0.06 - puffs * 0.05 + jumps * 0.06,
         },
         moon: {
           turn:
             tilt +
-            breath * -0.14 +
-            Math.sin(time * 0.013) * 0.08 -
+            Math.sin(time * 0.013) * 0.06 -
+            gapes * 0.3 +
+            puffs * 0.12 -
+            jumps * 0.16 -
             (isUp ? 0.2 : 0),
         },
-        jaw: { turn: Math.max(0, gapes + chews) },
-        cap: { y: -breath * 2, turn: puff * 0.04 },
-        tail: { turn: isUp ? 0 : -puff * 0.5 },
+        jaw: { turn: gapes * 0.55 + flaps + chews + Math.max(0, jumps) * 0.1 },
+        cap: {
+          y: -gapes * 2 - Math.max(0, jumps) * 9,
+          turn: puffs * 0.05,
+        },
+        // Each puff lifts its own bobble.
+        tail: { turn: isUp ? 0 : -puffs * 0.9 - jumps * 0.4 },
         trail: NONE,
       }
     }
