@@ -12,7 +12,7 @@ import { tell } from "./door"
 
 const HARDER = 1.5
 /** What becomes of these, they know best themselves. */
-const ODD: readonly ShotLook[] = ["button", "chick", "pillow", "sprout"]
+const ODD: readonly ShotLook[] = ["chick", "pillow", "sprout"]
 
 export const slamBack = (run: Run, box: Box) => {
   const met = run.shots.filter(

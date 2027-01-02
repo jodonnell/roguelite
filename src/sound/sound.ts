@@ -3,6 +3,7 @@ import type { Game, Screen } from "@/src/session/game"
 import type { Menu } from "@/src/session/menu"
 import type { Bindings } from "@/src/session/bindings"
 import type { Volume } from "@/src/session/volume"
+import { airOf, createAir } from "./areas/air"
 import { createListener, type Cue, mergeCues } from "./cues"
 import { createConductor } from "./music/conductor"
 import { type Score, scoreOf } from "./music/score"
@@ -86,6 +87,7 @@ export const createSound = (
   let output: Output | null = null
   let desk: ReturnType<typeof createDesk> | null = null
   let band: ReturnType<typeof createBand> | null = null
+  let air: ReturnType<typeof createAir> | null = null
   let held = NO_BUTTONS
   /** What was to be heard while it slept, and how many steps ago that was. */
   let missed: readonly Cue[] = []
@@ -107,6 +109,7 @@ export const createSound = (
       output = createOutput(context)
       desk = createDesk(context, output)
       band = createBand(context, output)
+      air = createAir(context, output)
       turn()
     }
     // It may be refused if this was no key, but a gamepad: the next may do.
@@ -146,6 +149,7 @@ export const createSound = (
         band?.hear(cue)
       }
       band?.step(now.screen)
+      air?.(airOf(now.screen))
     },
   }
 }

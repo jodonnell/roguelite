@@ -15,6 +15,7 @@ import { createListener, mergeCues } from "@/src/sound/cues"
 import { scoreOf } from "@/src/sound/music/score"
 import { createBot, LEVELS } from "@/test/bot/bot"
 import { outfitFor } from "@/test/bot/measure"
+import { airOf } from "@/src/sound/areas/air"
 import type { Told } from "./playing"
 
 /*
@@ -141,7 +142,7 @@ export const fightOut = (name: string): Told[] => {
     stepRun(run, bot.input())
     run.hero.health = run.stats.health
     const cues = mergeCues(listen({ screen, legacy } as never))
-    told.push({ score: scoreOf(screen), cues })
+    told.push({ score: scoreOf(screen), air: airOf(screen), cues })
     if (run.at !== at || isWon(run.rooms[at])) left -= 1
   }
   return told
