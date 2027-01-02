@@ -158,21 +158,30 @@ describe("the body of the Tallboyar", () => {
     expect(lord.mood).toBe("windup")
   })
 
-  it("keeps his lids shut until somebody stands on the drawer beside it", () => {
+  it("feels a blow at any lock of his storey, wherever one stands", () => {
     const run = atBoss("topDrawer")
     play(run, {}, WAKE_STEPS + 12)
     const lord = lordOf(run)
+    for (const on of [0, 1, 4]) {
+      putOn(run, on)
+      play(run, {}, 2)
+      const { health } = lord
+      hurtFoe(run, lord, 40, 1, { kind: "shot" })
+      play(run, {}, 2)
+      expect(health - lord.health).toBeGreaterThanOrEqual(40)
+    }
+  })
+
+  it("loses all that a blow does, if the lock holds less than that, too", () => {
+    const { run, lord } = awake(1)
+    const { at } = tallIn(run)
+    const hit = kindOf(lord.kind).health * tallIn(run).left[at] * 1.4
     const { health } = lord
-    hurtFoe(run, lord, 40, 1, { kind: "shot" })
-    expect(lord.health).toBe(health)
-    putOn(run, 0)
-    play(run, {}, 12)
-    hurtFoe(run, lord, 40, 1, { kind: "shot" })
-    expect(lord.health).toBe(health)
-    putOn(run, 1)
-    play(run, {}, 12)
-    hurtFoe(run, lord, 40, 1, { kind: "shot" })
-    expect(lord.health).toBeLessThan(health)
+    hurtFoe(run, lord, hit, 1, { kind: "swing" })
+    playUntil(run, () => run.freeze === 0)
+    play(run, {}, 2)
+    expect(tallIn(run).left[at]).toBe(0)
+    expect(health - lord.health).toBeGreaterThan(hit - 1)
   })
 
   /** Strikes at the lock beside him until it has had enough. */
@@ -188,7 +197,7 @@ describe("the body of the Tallboyar", () => {
   }
 
   it("covers a lock that has had enough, and his sleeve is a bridge to the other", () => {
-    const { run, lord } = awake(1)
+    const { run } = awake(1)
     strikeOut(run)
     play(run, {}, 30)
     const tall = tallIn(run)
@@ -197,29 +206,6 @@ describe("the body of the Tallboyar", () => {
     const [from, to] = [ledgesOn(tall)[1], ledgesOn(tall)[5]]
     expect([left < from.right, right > to.left]).toEqual([true, true])
     expect(y).toBe(from.y)
-    const { health } = lord
-    putOn(run, 1)
-    play(run, {}, 2)
-    hurtFoe(run, lord, 40, 1, { kind: "swing" })
-    expect(lord.health).toBe(health)
-  })
-
-  it("opens a lock for who stands in front of it on his sleeve, too", () => {
-    const { run, lord } = awake(LOCKS[0].by)
-    strikeOut(run)
-    play(run, {}, 30)
-    const stand = (x: number, y: number) => {
-      Object.assign(run.hero, { x, y, vx: 0, vy: 0, isGrounded: true })
-      lord.attack = "none"
-      setMood(lord, "idle")
-      play(run, {}, 2)
-      expect(run.hero.isGrounded).toBe(true)
-      return kindOf(lord.kind).guards?.(lord, run, 1)
-    }
-    const { y } = bridgeLedge(tallIn(run))
-    expect(stand(LOCKS[1].x, y)).toBe(false)
-    // But not from the middle of it, where nobody gets at it.
-    expect(stand(16 * CELL, y)).toBe(true)
   })
 
   it("hits harder, the higher one has come", () => {
@@ -487,7 +473,12 @@ describe("what the Tallboyar does to who climbs him", () => {
     const { run, lord } = attack("grabs", 1, 0, "foxglove")
     // Just as it draws back.
     playUntil(run, () => lord.moodSteps > ATTACKS.grabs.windupSteps - 12)
-    run.hero.facing = tallIn(run).sleeve?.side ?? 1
+    const { sleeve } = tallIn(run)
+    if (!sleeve) throw new Error("He has no sleeve")
+    // It may come from either wall. From so far her light meets it as it shoots out, and
+    // no lock of his is in between.
+    run.hero.x = sleeve.x - sleeve.side * 7 * CELL
+    run.hero.facing = sleeve.side
     for (let i = 0; i < 90 && tallIn(run).gasps === 0; i += 1) {
       stepRun(run, { ...NO_INPUT, attack: i < 2 })
     }

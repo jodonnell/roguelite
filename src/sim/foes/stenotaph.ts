@@ -34,13 +34,11 @@ type Phase = Readonly<{
   fresh: readonly string[]
   /** Then come any of these. */
   attacks: readonly string[]
-  /** What gets through his stone of a blow that isn't one of his own words. */
-  yields: number
   isMirrored: boolean
   hasHis: boolean
 }>
 
-const HEALTH = 2300
+const HEALTH = 3300
 /** So long he writes on without looking up, if nobody comes near. */
 export const WAKE_STEPS = 170
 /** Whoever has gone this far, or strikes, has seen enough. */
@@ -59,8 +57,7 @@ const PHASES: readonly Phase[] = [
     pace: 1,
     idleSteps: 14,
     fresh: ["stamp", "cross", "blots"],
-    attacks: ["stamp", "cross", "blots", "stamp"],
-    yields: 0.02,
+    attacks: ["stamp", "cross", "blots"],
     isMirrored: false,
     hasHis: false,
   },
@@ -68,9 +65,8 @@ const PHASES: readonly Phase[] = [
     from: 0.76,
     pace: 1,
     idleSteps: 10,
-    fresh: ["stamp", "rule", "rule", "stamp"],
-    attacks: ["stamp", "cross", "rule", "stamp", "blots"],
-    yields: 0.02,
+    fresh: ["stamp", "rule", "cross", "rule"],
+    attacks: ["stamp", "cross", "rule", "blots"],
     isMirrored: true,
     hasHis: false,
   },
@@ -79,9 +75,8 @@ const PHASES: readonly Phase[] = [
     pace: 0.9,
     idleSteps: 6,
     // Whoever is near him as he crosses that out has it written where he still stands.
-    fresh: ["cross", "blots", "stamp", "stamp"],
-    attacks: ["stamp", "cross", "blots", "stamp", "cross"],
-    yields: 0.02,
+    fresh: ["cross", "stamp", "blots", "rule"],
+    attacks: ["stamp", "cross", "blots", "rule"],
     isMirrored: false,
     hasHis: true,
   },
@@ -90,8 +85,7 @@ const PHASES: readonly Phase[] = [
     pace: 0.9,
     idleSteps: 8,
     fresh: ["clapper", "bellows", "quilt", "stamp"],
-    attacks: ["clapper", "bellows", "quilt", "stamp", "bellows", "cross"],
-    yields: 0.02,
+    attacks: ["clapper", "bellows", "quilt", "stamp", "cross"],
     isMirrored: false,
     hasHis: false,
   },
@@ -137,8 +131,12 @@ const crack = (foe: Foe, run: Run) => {
 }
 
 const begin = (foe: Foe, run: Run, { fresh, attacks }: Phase) => {
-  const next = opened(foe, run, fresh)[foe.turns] ?? pick(run, attacks)
+  // Never the same thing twice in a row.
+  const others = attacks.filter((one) => one !== foe.solo)
+  const first = opened(foe, run, fresh)[foe.turns]
+  const next = first && first !== foe.solo ? first : pick(run, others)
   foe.attack = openingOf(foe, run) ?? ownWay(foe, run, next)
+  foe.solo = next
   foe.turns += 1
   setMood(foe, "windup")
   turnToHero(foe, run)
@@ -216,10 +214,9 @@ const act = (foe: Foe, run: Run) => {
 
 /**
  * A boss: a gravestone that is a clerk. He takes down all that is done in his hall, and
- * a little later all of it is done once more by an echo. No blow gets through his stone
- * but one that he has written down himself: strike where he is going to be, and be gone
- * by then, or it is the hero that is struck. Whatever catches him has him lean right
- * over, and then every blow counts.
+ * a little later all of it is done once more by an echo, which strikes him as well: strike
+ * where he is going to be, and be gone by then, or it is the hero that is struck. Whatever
+ * of it catches him has him lean right over, and then every blow counts for more.
  */
 export const stenotaph: FoeKind = {
   name: "Stenotaph",
@@ -235,12 +232,7 @@ export const stenotaph: FoeKind = {
   parts: partsOf,
   isHarmless: (foe) => !isDangerous(foe),
   isBodyHarmless: ({ attack }) => attack !== "stamp",
-  isStone: true,
-  softness: (foe) => (isCaught(foe) && !clerkOf(foe).isTold ? CAUGHT_SOFT : 1),
-  yields(foe) {
-    const isOpen = clerkOf(foe).isTold || isCaught(foe)
-    return isOpen ? 1 : PHASES[foe.cracks].yields
-  },
+  softness: (foe) => (isCaught(foe) ? CAUGHT_SOFT : 1),
   opening(foe) {
     if (!isCaught(foe)) return null
     return opensFor(CAUGHT_STEPS - foe.moodSteps, CAUGHT_STEPS)

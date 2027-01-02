@@ -68,7 +68,7 @@ describe("the late guests' book", () => {
   it("has whoever falls get up as a ghost, and fight for the hero", () => {
     const run = withGuest()
     const [guest] = thingsOf(run, "guestBook")
-    expect(guest.kind).toBe("sloshpot")
+    expect(guest.kind).toBe("slipsmith")
     const foe = putFoe(run, 420)
     playUntil(run, () => lossOf(foe) > 0, {}, 200)
     expect(run.hero.move).toBe("free")

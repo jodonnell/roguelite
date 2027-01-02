@@ -6,9 +6,9 @@ import type { FoeVoice } from "./voice"
 export const pewter: Partial<FoeVoice> = {
   windup(synth) {
     // One long groan of metal, with a pause for breath before the edge.
-    creak(synth, { from: 98, to: 250, attack: 0.44, length: 0.05, loud: 0.72 })
+    creak(synth, { from: 98, to: 250, attack: 0.62, length: 0.05, loud: 0.72 })
     bar(synth, { pitch: 262, after: 0.02, length: 0.2, loud: 0.2 })
-    bar(synth, { pitch: 392, after: 0.5, length: 0.16, loud: 0.3 })
+    bar(synth, { pitch: 392, after: 0.66, length: 0.2, loud: 0.3 })
   },
   strike(synth) {
     noise(synth, { from: 300, to: 900, attack: 0.16, length: 0.1, loud: 0.34 })

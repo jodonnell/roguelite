@@ -19,7 +19,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { play, playUntil } from "../play"
 import { alone, foesOf, knackIn, put, putLord } from "./arena"
 import { shoot, whatOf } from "./deeds"
-import { shieldTheButtress } from "@/test/sim/foes/shielded"
+import { shieldTheButtress } from "@/test/sim/standIn"
 
 shieldTheButtress()
 

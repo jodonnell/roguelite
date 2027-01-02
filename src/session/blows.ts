@@ -77,8 +77,7 @@ export const createBlows = () => {
         event.type === "foeHit" &&
         !!event.by &&
         event.by !== "find" &&
-        !event.isDull &&
-        !event.isMuffled,
+        !event.isDull,
     ) as Extract<Run["events"][number], { type: "foeHit" }>[]
     if (hits.length === 0) return null
 

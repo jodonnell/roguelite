@@ -62,7 +62,7 @@ export const hasPaid = (
 ) => {
   const { paying } = state
   if (!paying) return
-  // What was written of the Stenotaph's blow is said to him, or stone would not feel it.
+  // What was written of the Stenotaph's blow is said to him, as he doesn't reel.
   const book = foe.kind === "stenotaph" ? bookIn(run) : undefined
   if (book && !clerkOf(foe).isTold) {
     const word = wordOf(book) * OWN_WORD

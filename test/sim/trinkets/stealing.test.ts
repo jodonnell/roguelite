@@ -15,7 +15,7 @@ import {
   pressKnack,
 } from "./magpie"
 import { isFree } from "../look"
-import { shieldTheButtress } from "@/test/sim/foes/shielded"
+import { shieldTheButtress } from "@/test/sim/standIn"
 
 shieldTheButtress()
 

@@ -359,7 +359,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   sloshpot: {
     most: "sinks",
-    but: { clatters: ["glass", "pot", "rim", "lid"], sails: ["quill"] },
+    but: { clatters: ["glass", "pot", "rim", "nearWing", "farWing"] },
   },
   // All air, to the last.
   sockdolager: { most: "sails", but: { clatters: ["hoop"], bursts: ["cuff"] } },
@@ -367,7 +367,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   // It ends as most eggs do: fried.
   yolkel: {
     most: "clatters",
-    but: { sails: ["cape"], sinks: ["inside"], topples: ["foot"] },
+    but: { sinks: ["eyes", "mouth"], springs: ["farLeg", "nearLeg"] },
   },
   vespergilt: {
     most: "sails",

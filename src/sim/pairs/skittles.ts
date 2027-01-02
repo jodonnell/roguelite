@@ -57,7 +57,7 @@ const payBack = (pie: Foe, pot: Foe | undefined, run: Run) => {
 }
 
 /**
- * A pork pie lays an inkpot before it on the floor, and bowls it at the hero with its pin.
+ * A pork pie gets a flying pot down before it on the floor, and bowls it at the hero with its pin.
  * Jump over it. Or strike it on its way: then all of its ink goes back into the pie's face.
  */
 export const skittles: Pair = {
@@ -69,14 +69,13 @@ export const skittles: Pair = {
     const far = Math.abs(hero.x - lead.x)
     return (
       lead.isGrounded &&
-      mate.isGrounded &&
       lead.attack === "" &&
       Math.abs(lead.x - mate.x) < WITHIN &&
-      Math.abs(lead.y - mate.y) < CELL / 2 &&
+      Math.abs(lead.y - mate.y) < WITHIN &&
       far > LEAST &&
       far < MOST &&
       Math.abs(hero.y - lead.y) < ABOVE &&
-      isOneFloor(mate, lead, run) &&
+      isOneFloor(lead, { x: mate.x, y: lead.y }, run) &&
       isOneFloor(lead, hero, run)
     )
   },
@@ -91,16 +90,20 @@ export const skittles: Pair = {
         turnToHero(pie, run)
         const from = (pie.width + pot.width) / 2 + GAP
         const left = pie.x + pie.facing * from - pot.x
+        const down = pie.y - pot.y
         pot.vx = Math.max(-WALK_SPEED, Math.min(WALK_SPEED, left))
+        // It comes down to be bowled.
+        pot.vy = Math.max(-WALK_SPEED, Math.min(WALK_SPEED, down))
         if (Math.abs(left) > 1) pot.facing = left < 0 ? -1 : 1
         if (pie.moodSteps > WALK_STEPS) return "done"
-        if (Math.abs(left) > WALK_SPEED) return "on"
+        if (Math.max(Math.abs(left), Math.abs(down)) > WALK_SPEED) return "on"
         pot.facing = pie.facing
         bothTo(team, "windup")
         return "next"
       }
       case 1:
         pot.vx = 0
+        pot.vy = 0
         if (pie.moodSteps < WINDUP_STEPS) return "on"
         bothTo(team, "strike")
         return "next"

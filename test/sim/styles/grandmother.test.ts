@@ -10,7 +10,7 @@ import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { alone, foesOf, knackIn, put } from "../knacks/arena"
 import { shoot, whatOf } from "../knacks/deeds"
-import { shieldTheButtress } from "@/test/sim/foes/shielded"
+import { shieldTheButtress } from "@/test/sim/standIn"
 
 shieldTheButtress()
 

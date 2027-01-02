@@ -146,7 +146,12 @@ const drawGuests = (
   almanac: Almanac,
 ) => {
   const guests = guestsOf(room, almanac)
-  return Array.from({ length: count }, () => pick(keeper, guests))
+  return Array.from({ length: count }, () => pick(keeper, guests)).flatMap(
+    (kind) => {
+      const { strikesTogether, swarm = 1 } = kindOf(kind)
+      return Array.from({ length: strikesTogether ? swarm : 1 }, () => kind)
+    },
+  )
 }
 
 const gatesOf = (plan: Plan, exits: InCastle["exits"]) =>
@@ -468,10 +473,9 @@ const floorsOf = (room: Room, { doors, homes }: Siege) => {
 /** On a floor of so many cells there is room enough to walk. */
 const ROOM_TO_WALK = 10
 
-/** How much room a foe has to walk there. What flies has enough, and what perches too. */
+/** How much room a foe has to walk there. What flies has enough. */
 const roomToWalk = ({ grid }: Room, { kind, x, y }: Foe) => {
-  const { flies, perches } = kindOf(kind)
-  if (flies || perches) return ROOM_TO_WALK
+  if (kindOf(kind).flies) return ROOM_TO_WALK
   const [column, row] = cellOf({ x, y })
   const goesOn = (at: number) =>
     isHeld(grid, at, row) && cellAt(grid, at, row) !== "solid"

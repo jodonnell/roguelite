@@ -7,9 +7,11 @@ import { line, spot } from "../../glass/brush"
 import type { Glass } from "../../glass/paintPart"
 import { createPart, preloadGlass } from "../../glass/part"
 import { warn } from "../../grounds/ground"
-import { SHEEN } from "../../grounds/oil"
 import { INK } from "../../look"
 import type { Realm } from "./realm"
+
+/** What oil shines in. */
+const SHEEN = ["#5ae0ff", "#c08aff", "#8affc0", "#ffb0f0"]
 
 /** What has been taken is of the color of what heals. */
 const LIFE = ["#8af06a", "#e8ffb0"]

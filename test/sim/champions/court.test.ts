@@ -12,7 +12,7 @@ import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { drawRun, newRun } from "../play"
 import { meet } from "./arena"
-import { meant } from "@/test/sim/foes/meant"
+import { crowdOf } from "@/test/sim/crowd"
 
 /** The ceiling comes down to the right. */
 const ROOF = String.raw`
@@ -90,7 +90,7 @@ describe("champions in a castle", () => {
   it("have no equal in their room, nor a crowd", () => {
     for (const { lords, room } of HELD) {
       expect(lords).toHaveLength(1)
-      expect(meant(room.foes)).toBeLessThanOrEqual(7)
+      expect(crowdOf(room.foes.map(({ kind }) => kind))).toBeLessThanOrEqual(7)
       expect(room.lostFoes).toBe(room.foes.length)
     }
   })

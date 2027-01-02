@@ -70,7 +70,7 @@ describe("the sand", () => {
     const { picture, furniture } = eggTimer
     const run = runIn(picture, { furniture })
     const room = run.rooms[run.at]
-    const lord = crown(createFoe("sloshpot", 100, column * CELL, 16 * CELL))
+    const lord = crown(createFoe("leaflet", 100, column * CELL, 16 * CELL))
     lord.stunSteps = Infinity
     room.foes = [lord]
     strikeAt(run)

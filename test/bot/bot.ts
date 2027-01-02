@@ -962,17 +962,13 @@ export const createBot = (
           (learning?.knowsGuard(foe) ?? true)
         if (foe.safeSteps > 0 || isGuarded) continue
         const health = left.get(foe.id) ?? foe.health
-        const through = (isWise && isCovered && kind.yields?.(foe, how)) || 1
         const soft = (isWise && kind.softness?.(foe)) || 1
         const edge =
           acrobat?.edgeOn(foe) ??
           fencer?.edgeOn(foe) ??
           bell?.edgeOn(foe, t) ??
           1
-        // Whoever has heard iron once knows that it is in vain.
-        const isIron = foe.kind === "hundredwight" && through < 0.3
-        if (isIron) continue
-        const dealt = Math.min(health, damage * edge * soft * through)
+        const dealt = Math.min(health, damage * edge * soft)
         left.set(foe.id, health - dealt)
         // Whoever runs doesn't stop for a blow.
         const soon = goal.isFlight ? 0 : 1 - t / 130

@@ -216,7 +216,9 @@ describe("the welcome mat", () => {
   })
 
   it("lands on whoever the librarian has silenced, too", () => {
-    const { run, foe } = fallOn(["welcomeMat", "librariansShush"])
+    const { run, foe } = fallOn(["welcomeMat", "librariansShush"], {
+      kind: "crumbailiff",
+    })
     expect(lossOf(foe)).toBeGreaterThan(0)
     play(run, {}, 1)
     playUntil(run, ({ hero }) => hero.vy > 0)

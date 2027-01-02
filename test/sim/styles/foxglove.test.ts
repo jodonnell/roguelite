@@ -12,7 +12,7 @@ import type { Levels } from "@/src/sim/upgrades"
 import { alone, foesOf, knackIn, put } from "../knacks/arena"
 import { plantAt, whatOf } from "../knacks/deeds"
 import { play, playUntil } from "../play"
-import { shieldTheButtress } from "@/test/sim/foes/shielded"
+import { shieldTheButtress, standIn } from "@/test/sim/standIn"
 
 shieldTheButtress()
 
@@ -65,7 +65,7 @@ const calm = (
   above = 0,
   kind: FoeName = "candleback",
 ) =>
-  Object.assign(put(run, kind, aside, above), {
+  Object.assign(standIn(put(run, kind, aside, above)), {
     mood: "rest",
     moodSteps: -1e6,
   }) as Foe

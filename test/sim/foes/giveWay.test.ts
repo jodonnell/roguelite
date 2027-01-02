@@ -11,6 +11,9 @@ import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { stepRun } from "@/src/sim/run"
 import { createFoe } from "@/src/sim/stepFoes"
 import { runIn } from "../play"
+import { shieldTheButtress } from "@/test/sim/standIn"
+
+shieldTheButtress()
 
 /*
  * No common foe can hold off for long whoever only stays near it and strikes: a guard
@@ -114,5 +117,5 @@ it("tells with each clang from where it can be hit, if it can", () => {
     const clang = run.events.find(({ type }) => type === "clang")
     return clang?.type === "clang" ? clang.opens : "not hit"
   }
-  expect(opens("pewter")).toBe("above")
+  expect(opens("buttress")).toBe("behind")
 })

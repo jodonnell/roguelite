@@ -13,8 +13,7 @@
  *
  *   npm run judge memory 4              lords that remember an heir, against themselves
  *
- * `spent` is about what a family has spent when it first gets the better of that lord:
- * 2000 at the first by docs/reports/balance.md, and a guess for the others.
+ * Without `spent`, a hero is as strong as the Debug page says that one is there.
  */
 import { availableParallelism } from "node:os"
 import { fileURLToPath } from "node:url"
@@ -25,15 +24,7 @@ import { HEROES, LORDS as lords } from "./rules.mjs"
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/judge`
 const words = process.argv.slice(2)
-/** What a family has spent at each part, and at a lord that is in none. */
-const SPENT_AT = [2000, 3500, 5000, 7000, 10000]
-const SPENT_ELSEWHERE = 12000
-const LORDS = Object.fromEntries(
-  lords.map(({ hall, part, ideas }) => [
-    hall,
-    { spent: part < 0 ? SPENT_ELSEWHERE : SPENT_AT[part], ideas },
-  ]),
-)
+const LORDS = Object.fromEntries(lords.map(({ hall, ideas }) => [hall, { ideas }]))
 const SPENT = Number(
   words.find((word) => word.startsWith("spent="))?.slice("spent=".length),
 )
@@ -121,7 +112,9 @@ const verdictOn = (fights) => {
       "of each phase": phasesOf(near),
       open: percent(mean(near.map(({ open }) => open))),
       "longest shut": of(near, "longestShut"),
+      "longest away": of(near, "longestAway"),
       "longest dry": of(near, "longestDry"),
+      "in a row": Math.max(...near.map(({ mostInARow }) => mostInARow)),
       "a blow every": of(near, "between"),
       lives: of(near, "lives"),
       won: wins(near),
@@ -140,14 +133,18 @@ const verdictOn = (fights) => {
 const attacksIn = (fights) => {
   const all = {}
   for (const { attacks } of fights) {
-    for (const [name, { steps, hits }] of Object.entries(attacks)) {
-      all[name] ??= { steps: 0, hits: 0 }
+    for (const [name, { steps, hits, times }] of Object.entries(attacks)) {
+      all[name] ??= { steps: 0, hits: 0, times: 0 }
       all[name].steps += steps
       all[name].hits += hits
+      all[name].times += times
     }
   }
-  return Object.entries(all).map(([attack, { steps, hits }]) => ({
+  const begun = Object.values(all).reduce((sum, { times }) => sum + times, 0)
+  const list = Object.entries(all).sort((a, b) => b[1].steps - a[1].steps)
+  return list.map(([attack, { steps, hits, times }]) => ({
     attack,
+    "part of all": percent(times / begun),
     "seconds in a fight": (steps / 60 / fights.length).toFixed(1),
     "hits in a fight": (hits / fights.length).toFixed(1),
   }))
@@ -172,7 +169,7 @@ for (const { boss, idea, hasMemory } of all) {
         hasMemory,
         way,
         seed: 1000 + i * 7919,
-        spent: SPENT || LORDS[boss].spent,
+        spent: SPENT || undefined,
       })),
     ),
   )

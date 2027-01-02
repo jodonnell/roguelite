@@ -130,10 +130,7 @@ export const stepRevenge = (run: Run) => {
     hasStruck &&
     events.some(
       (event) =>
-        event.type === "foeHit" &&
-        event.foe === revenge.foe &&
-        !event.isMuffled &&
-        !event.isLight,
+        event.type === "foeHit" && event.foe === revenge.foe && !event.isLight,
     )
   const over = isAtIt ? 0 : revenge.over + 1
   const isOver = over > SHORTEST && (over > LONGEST || !isInAir(run, revenge))
