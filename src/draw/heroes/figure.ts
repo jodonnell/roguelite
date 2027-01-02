@@ -895,6 +895,8 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
         break
       case "knack":
         if (event.force === 0) break
+        // What the angler throws comes down far from its own feet.
+        if (event.hero === "angler" && event.what === "crash") break
         sinceKnack = 0
         // It springs up by as much as it is felt, and what sits loose hops.
         squash.hit(event.force * 0.5)

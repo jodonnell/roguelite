@@ -113,13 +113,13 @@ describe("the acrobat's dash", () => {
     expect(run.hero.health).toBe(run.stats.health)
   })
 
-  it("doesn't go through a shot", () => {
+  it("goes through a shot unhurt", () => {
     const run = alone("magpie")
     run.hero.safeSteps = 0
     play(run, { dash: true }, 2)
     shootAt(run)
     play(run, {}, 2)
-    expect(run.hero.health).toBeLessThan(run.stats.health)
+    expect(run.hero.health).toBe(run.stats.health)
   })
 
   it("marks the foe, so that blows from the front are strong too", () => {

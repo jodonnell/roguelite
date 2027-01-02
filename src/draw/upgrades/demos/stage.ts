@@ -128,7 +128,7 @@ const beginOf = (
   for (const foe of room.foes) {
     foe.health = demo.health ?? HEALTH
     keepStill(run)
-    foe.facing = foe.x > start.x === !!demo.isBehind ? 1 : -1
+    foe.facing = foe.x > start.x ? -1 : 1
   }
   run.events = []
   return run

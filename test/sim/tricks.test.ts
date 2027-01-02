@@ -381,9 +381,9 @@ describe("the magpie's hand in somebody else's pocket", () => {
   const stab = (facing: Direction, level = 1) => {
     const run = wearing("backPocket", {
       hero: "magpie",
-      level,
       floor: "#......@.c.....#",
     })
+    run.stats = { ...run.stats, backstab: level }
     const [foe] = foesOf(run)
     foe.facing = facing
     const { health } = foe
