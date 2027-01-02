@@ -161,8 +161,8 @@ const JOINTS = 8
 const GHOSTS = [0.5, 0.32, 0.16]
 /** So far the light of the snuffer falls at most. */
 const FALLS = 620
-const SLICES = 6
-const SIDES = [1, 0.84, 0.66, 0.44]
+const SLICES = 4
+const SIDES = [1, 0.8, 0.54]
 
 /** From its hands to the curl, as an arrow that has a length and a way. */
 const armOf = ({ near, far, curl }: Held) => {
@@ -368,7 +368,7 @@ export const createSnufferView = () => {
                   rim.x - foot,
                   rim.y - 8 + b * far,
                 ])
-                .fill({ color: LIGHT, alpha: 0.075 * light * (1 - a * 0.75) })
+                .fill({ color: LIGHT, alpha: 0.1 * light * (1 - a * 0.75) })
             }
           }
         }

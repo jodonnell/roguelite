@@ -107,6 +107,9 @@ const STRIKES: Sounds = {
     const there = later(synth, 0.15)
     thump(there, 74, 0.62, 0.3)
     bell(there, { pitch: 196, length: 0.9, loud: 0.3, bent: 0.012 })
+    // It is stuck, and he tugs at it twice.
+    for (const after of [0.4, 0.6])
+      squeak(synth, { from: 294, to: 392, after, length: 0.1, loud: 0.14 })
   },
   crook(synth) {
     noise(synth, { from: 300, to: 1200, attack: 0.08, length: 0.3, loud: 0.42 })
@@ -148,6 +151,9 @@ const ANTICS: Sounds = {
   falls(synth) {
     thump(synth, 58, 0.8, 0.4)
     knock(synth, { pitch: 110, after: 0.05, loud: 0.3 })
+    // And there he sleeps, for a moment.
+    const snore = { after: 0.55, attack: 0.3, length: 0.2, cutoff: 460 }
+    tone(synth, { type: "sawtooth", from: 78, to: 98, loud: 0.2, ...snore })
     bell(synth, {
       pitch: 196,
       after: 0.08,
