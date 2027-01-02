@@ -70,7 +70,7 @@ export const DRAWERS: readonly Drawer[] = [
 
 type Spot = Readonly<{
   storey: Storey
-  /** The drawer beside it. Its lid hangs on that, and opens as somebody stands there. */
+  /** The drawer beside it, from which everybody reaches it. */
   by: number
   x: number
   y: number
@@ -228,18 +228,16 @@ export const ledgesOn = (tall: Tall): Ledge[] => [
   bridgeLedge(tall),
 ]
 
-/** Leaning over so far, he has all his lids swing open. */
+/** Leaning over so far, he lies open. */
 const SWINGS_OPEN = 0.3
 
-/** All his lids hang open as he gasps, and as he leans over. */
+/** Blows do him more as he gasps, and as he leans over. */
 export const isGaping = ({ gasps, lean }: Tall) =>
   gasps > 0 || Math.abs(lean) > SWINGS_OPEN
 
-/** Whether the lid of a lock is open: it isn't covered, and somebody stands beside it. */
+/** Whether the lid of a lock is open: it is of this storey, and hasn't had enough yet. */
 export const isOpenLock = (tall: Tall, i: number) =>
-  LOCKS[i].storey === tall.storey &&
-  tall.left[i] > 0 &&
-  (LOCKS[i].by === tall.on || isGaping(tall))
+  LOCKS[i].storey === tall.storey && tall.left[i] > 0
 
 export const lockBox = (tall: Tall, i: number): Box => {
   const { x, y, width, height } = LOCKS[i]

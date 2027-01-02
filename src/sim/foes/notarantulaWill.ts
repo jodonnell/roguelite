@@ -63,8 +63,6 @@ export type Will = Readonly<{
   holds: number
   /** Where the hero was when she looked up. */
   came: number
-  /** Something is being handed to her right now, and nothing softens that. */
-  isGiven: boolean
 }>
 
 export const NOTHING: Will = {
@@ -77,7 +75,6 @@ export const NOTHING: Will = {
   isBrisk: false,
   holds: 0,
   came: 0,
-  isGiven: false,
 }
 
 export const willOf = (foe: Foe): Will => foe.will ?? NOTHING

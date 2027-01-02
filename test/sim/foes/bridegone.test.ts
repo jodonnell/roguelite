@@ -8,6 +8,8 @@ import {
   onRoof,
   piecesOf,
   roofAt,
+  runTo,
+  setFlight,
 } from "@/src/sim/foes/bridegoneWays"
 import { CELL } from "@/src/sim/grid"
 import { heroes, type HeroName } from "@/src/sim/heroes"
@@ -149,19 +151,6 @@ describe("the Bridegone", () => {
     until(run, () => foe.attack === "bolt" && isTaut(foe))
   })
 
-  it("takes half from who throws from afar, and all of a blow in passing", () => {
-    const { yields } = kindOf("bridegone")
-    const run = chased()
-    const foe = him(run)
-    const taken = (aside: number) => {
-      Object.assign(run.hero, { x: foe.x - aside })
-      step(run)
-      return yields?.(foe, "swing")
-    }
-    expect(taken(2 * CELL)).toBe(1)
-    expect(taken(8 * CELL)).toBeLessThan(1)
-  })
-
   it("leaves his kettles behind for a moment as he bolts, until the string is tight", () => {
     const run = chased()
     const foe = him(run)
@@ -202,11 +191,37 @@ describe("the Bridegone", () => {
     expect(farOff()).toBeLessThanOrEqual(13 * CELL)
   })
 
+  it("gets wherever he runs to on the roofs, also right behind a gap", () => {
+    const run = chased()
+    const foe = him(run)
+    const { grid } = run.rooms[run.at]
+    const places = Array.from({ length: 90 * 4 }, (_, i) => (3 + i / 4) * CELL)
+    for (const x of places.filter((at) => roofAt(grid, at) !== null)) {
+      for (const aside of [-6, -2, 2, 6]) {
+        const from = x + aside * CELL
+        if (roofAt(grid, from) === null) continue
+        Object.assign(foe, onRoof(grid, from))
+        setFlight(foe, { on: null, leap: null })
+        const goal = { ...onRoof(grid, x), on: null }
+        let steps = 0
+        while (steps < 200 && !runTo(foe, run, goal, 8)) {
+          foe.x += foe.vx
+          foe.y += foe.vy
+          steps += 1
+        }
+        expect(steps, `from ${from} to ${x}`).toBeLessThan(200)
+      }
+    }
+  })
+
   it("only hops down when he is struck on a chimney", () => {
     const run = chased()
     const foe = him(run)
     const pots = piecesOf(run, "flue").map(({ id }) => id)
-    until(run, () => pots.includes(flightOf(foe).on ?? -1))
+    until(
+      run,
+      () => foe.attack === "pant" && pots.includes(flightOf(foe).on ?? -1),
+    )
     strikeFrom(run, foe.x - 80, foe.y + 20, 1)
     expect(isDown(foe)).toBe(false)
     until(run, () => flightOf(foe).on === null && flightOf(foe).leap === null)

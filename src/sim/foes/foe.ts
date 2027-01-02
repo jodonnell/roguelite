@@ -279,17 +279,8 @@ export type FoeKind = Readonly<{
   onHit?: (foe: Foe, run: Run, direction: Direction) => void
   /** What a blow that has hit it does to it besides, as with nothing else. */
   feels?: (foe: Foe, run: Run, blow: Felt) => void
-  /**
-   * What part of a blow gets through to it now, if not all of it. What finds do by
-   * themselves is a "find".
-   */
-  yields?: (foe: Foe, kind: BlowKind) => number
-  /** Nothing gets at it now, not even what stings through iron. */
-  isOutOfReach?: (foe: Foe) => boolean
   /** How many times as much all hurts by now while it is there. Once, if nothing is said. */
   fury?: (foe: Foe) => number
-  /** It is no guard that it holds up: not even a mighty blow gets more through to it. */
-  isStone?: boolean
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */

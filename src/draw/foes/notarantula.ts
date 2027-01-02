@@ -464,7 +464,6 @@ export const notarantula: FoeGlass = {
   scatters: 2,
   gives: 0.6,
   glow: { color: "#ffd0f0", floor: "#e8a0e0" },
-  guards: ["belly", "chest"],
   parts: {
     ...legsIn(false),
     farArm: {
