@@ -44,22 +44,22 @@ export const HEALTH = 900
 const ENTRANCE_STEPS = 150
 const GRIEF_STEPS = 120
 /** They go for each other so often, and each time takes this from both. */
-const BUMPS = 4
-export const BUMP_EVERY = 34
+const BUMPS = 3
+export const BUMP_EVERY = 30
 const BUMP_COSTS = HEALTH * 0.025
-const QUARREL_STEPS = BUMPS * BUMP_EVERY + 30
+const QUARREL_STEPS = BUMPS * BUMP_EVERY + 16
 /** How far apart their middles are as they meet, and between two times. */
 const BUMPED_APART = 108
 const STANDS_OFF = 190
 const BUMP_SPEED = 17
 /** For so long one that has lost the tune lies there. */
-export const FLAT_STEPS = 120
+export const FLAT_STEPS = 100
 /** Blows that take so much from one in a row knock it over. What was long ago counts less. */
 const STAGGERS = HEALTH * 0.18
 const FORGETS = STAGGERS / (60 * 9)
 const STAGGER_FREEZE = 12
 /** After a few attacks both of them pant. */
-const PANT_STEPS = 76
+const PANT_STEPS = 66
 /** They fly at each other for so long, if a thread is tugged. */
 const TUGGED_STEPS = 14
 const FASTEST_TUG = 60
@@ -131,7 +131,7 @@ const GATHER_WITHIN = 3
 
 const WAVE_SPEED = 8.5
 const VOICE_SIZE = 56
-const VOICE_DAMAGE = 13
+const VOICE_DAMAGE = 16
 export const SWELLS = 24
 
 const MIDDLE = (SCREEN_COLUMNS * CELL) / 2
@@ -295,18 +295,28 @@ const goFlat = (foe: Foe, run: Run) => {
 const isOut = ({ mood, attack }: Foe) =>
   mood === "rest" && ["flat", "quarrel", "knot"].includes(attack)
 
+/** What it is on its guard against once might alone has stopped it. */
+const MIGHT = "might"
+
 /**
  * Whatever of theirs is struck back at one of them knocks it over, and so does what
  * nothing withstands, if there is something to stop. All others need the right moment.
+ * Might alone does it again only once it has got to an attack: a hero with many mighty
+ * blows would never let them get to anything.
  */
 export const counterOf = (
   isAnswer: (foe: Foe, kind: BlowKind) => boolean,
 ): NonNullable<FoeKind["counter"]> => ({
   isMet: (foe, kind, isMighty) =>
     !isOut(foe) &&
-    ((isMighty && (kind === "shot" || foe.mood !== "idle")) ||
+    ((isMighty &&
+      (kind === "shot" || (foe.mood !== "idle" && foe.wary !== MIGHT))) ||
       (kind !== "find" && isAnswer(foe, kind))),
-  answer: goFlat,
+  answer(foe, run, kind) {
+    const isByMight = kind !== "shot" && !isAnswer(foe, kind)
+    goFlat(foe, run)
+    if (isByMight && isOut(foe)) foe.wary = MIGHT
+  },
 })
 
 /** Enough blows in a row knock it over, whatever it does. */
@@ -598,6 +608,7 @@ export const playDuet = (foe: Foe, run: Run, player: Player) => {
       break
     case "strike":
       if (!now.strike(foe, run)) break
+      if (foe.wary === MIGHT) foe.wary = ""
       setMood(foe, "rest")
       break
     case "rest":

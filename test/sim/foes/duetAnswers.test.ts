@@ -389,14 +389,20 @@ describe("each hero's knack has its moment with the pair", () => {
     expect(stateOf(bellows)).toBe("idle ready")
   })
 
-  it("and does so each time", () => {
+  it("and does so again only once that one has got to an attack", () => {
     const run = inFight()
     const [bellows] = pairOf(run)
-    for (let i = 0; i < 3; i += 1) {
+    const isFelledAgain = () => {
       Object.assign(bellows, { mood: "windup", attack: "barge", moodSteps: 0 })
       hurtFoe(run, bellows, 10, 1, { kind: "knack", isMighty: true })
-      expect(stateOf(bellows)).toBe("rest flat")
+      return bellows.attack === "flat"
     }
+    expect(isFelledAgain()).toBe(true)
+    expect(isFelledAgain()).toBe(false)
+    placeHero(run, 4 * CELL)
+    play(run, {}, 400, () => bellows.mood === "rest")
+    expect(stateOf(bellows)).toBe("rest barge")
+    expect(isFelledAgain()).toBe(true)
   })
 
   it("flour that he breathes in makes Huffkin sneeze, and is gone", () => {
