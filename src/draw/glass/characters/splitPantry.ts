@@ -137,16 +137,16 @@ const tidyHalf = (cut: Cutter) => {
     beam(cut, [6.8 + i * 1.25, 4.2, 6.8 + i * 1.25, 4.7], 0.08, NEAT)
   }
   // The counter, down to the floor
-  board(cut, [3, 13.3, 5, 2.7], { colors: ["#1c5c84"], light: 0.4 })
+  board(cut, [3, 13.3, 6, 2.7], { colors: ["#1c5c84"], light: 0.4 })
   for (let i = 0; i < 2; i += 1) {
-    board(cut, [3.2 + i * 2.35, 13.7, 2.2, 2.1], { ...NEAT, light: 0.42 })
-    cut(ellipse(at(5.05 + i * 2.35), at(14.6), 7, 7, 10), {
+    board(cut, [3.2 + i * 2.85, 13.7, 2.7, 2.1], { ...NEAT, light: 0.42 })
+    cut(ellipse(at(5.5 + i * 2.85), at(14.6), 7, 7, 10), {
       colors: ["#c8a04c"],
       light: 0.56,
       lead: 3,
     })
   }
-  board(cut, [2.8, 13, 5.4, 0.42], { ...NEAT, light: 0.54 })
+  board(cut, [2.8, 13, 6.4, 0.42], { ...NEAT, light: 0.54 })
 }
 
 const looseHalf = (cut: Cutter) => {
