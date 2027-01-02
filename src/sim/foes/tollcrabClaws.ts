@@ -69,9 +69,9 @@ const STRETCHED = each(214, FLAT + 4, 128, 62)
 const THROWING: Moves = {
   windup: {
     starts: each(100, 62, 170, 62),
-    gathers: [each(92, 48, 172, 62), each(62, 246, 176, 54)],
-    holds: each(-34, 262, 150, 60),
-    last: each(-78, 244, 128, 74),
+    gathers: [each(92, 48, 172, 62), each(104, 262, 176, 54)],
+    holds: each(76, 280, 176, 54),
+    last: each(34, 288, 186, 50),
   },
   through: each(120, 246, 150, 90),
   strike: STRETCHED,
@@ -97,13 +97,13 @@ const RUNNING: Moves = {
   ducks: [0, 186],
 }
 
-/** Without its bell it is small, and draws its claw far back, as one who fences. */
+/** Without its bell it is small, and cocks its claw over its head, as a mantis does. */
 const DARTING: Moves = {
   windup: {
     starts: each(150, 110, 150, 84),
-    gathers: [each(190, 70, 158, 50), each(0, 152, 176, 50)],
-    holds: each(-46, 168, 180, 48),
-    last: each(-84, 158, 184, 46),
+    gathers: [each(190, 70, 158, 50), each(112, 190, 176, 50)],
+    holds: each(92, 216, 184, 48),
+    last: each(58, 232, 190, 46),
   },
   through: each(130, 130, 160, 50),
   strike: STRETCHED,
@@ -370,7 +370,7 @@ const raisedOf = (foe: Foe): Box | null => {
 }
 
 /** How far the clapper is from the claw that whirls it. */
-const CHAIN = 96
+const CHAIN = 132
 const WHIRLS = 2.5
 const CLAPPER = 54
 const isThrower = (attack: string) =>
