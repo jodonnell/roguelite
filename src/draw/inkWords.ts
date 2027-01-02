@@ -11,13 +11,12 @@ import { stepsToStrike } from "@/src/sim/foes/stenotaph"
 import { type Book, heardIn } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { clamp01, mix } from "./between"
+import { EDGE, EMBER } from "./danger/hot"
 
 /** What is written, and still only written. */
 const INK = "#7f8cff"
 const DEEP = "#1a1050"
 /** What is about to be done. */
-const DANGER = "#ff3a1e"
-const HOT = "#ffb04a"
 const PALE = "#eaf0ff"
 /** So long before it is done, a word begins to redden. */
 const REDDENS = 34
@@ -121,11 +120,11 @@ const writeWord = (g: Graphics, { from, box, way }: Word, time: number) => {
   const pulse = 0.85 + 0.15 * Math.sin(time * 0.5)
   const grown = 0.1 + 0.1 * red
   stroke(g, box, way, grown + 0.16, {
-    color: DANGER,
+    color: EMBER,
     alpha: 0.55 * red * pulse,
   })
   stroke(g, box, way, grown + 0.07, { color: DEEP, alpha: 0.8 * red })
-  const color = isNow ? PALE : red > 0.35 ? DANGER : INK
+  const color = isNow ? PALE : red > 0.35 ? EMBER : INK
   stroke(g, box, way, grown, { color, alpha: red })
 }
 
@@ -193,8 +192,8 @@ const paintCross = (g: Graphics, foe: Foe, alpha: number) => {
   }
   const fades = 1 - clamp01((now - 9) / 5)
   for (const [width, color, much] of [
-    [78, DANGER, 0.5],
-    [60, HOT, 0.95],
+    [78, EMBER, 0.5],
+    [60, EDGE, 0.95],
     [42, DEEP, 1],
     [12, INK, 0.8],
   ] as const) {
@@ -229,8 +228,8 @@ const paintRule = (g: Graphics, foe: Foe, alpha: number) => {
   }
   const fades = 1 - clamp01((now - 8) / 5)
   for (const [high, color, much] of [
-    [54, DANGER, 0.45],
-    [40, HOT, 0.95],
+    [54, EMBER, 0.45],
+    [40, EDGE, 0.95],
     [24, DEEP, 1],
     [6, INK, 0.9],
   ] as const) {
@@ -314,8 +313,8 @@ export const createWords = (): Words => {
       if (!rung) return
       const part = rung.steps / RINGS
       for (const [thick, color] of [
-        [0.42, DANGER],
-        [0.3, HOT],
+        [0.42, EMBER],
+        [0.3, EDGE],
         [0.16, PALE],
       ] as const) {
         stroke(g, rung.box, rung.way, thick * part, { color, alpha: part })

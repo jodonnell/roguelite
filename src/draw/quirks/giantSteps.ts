@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { GIANT_WARNING, STONE_SIZE } from "@/src/sim/quirks/giantSteps"
 import { mix } from "../between"
+import { EDGE, EMBER } from "../danger/hot"
 import { line } from "../glass/brush"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
@@ -42,12 +43,11 @@ const hole: Glass = [
   },
 ]
 const DUST = ["#c4b8ea", "#8d82c0", "#efe6ff"]
-const DANGER = "#ff4a2e"
 const WORDS = ["THOOM", "DOOM", "BOOOM"]
 
 const createStone = () => {
   const halo = createHalo(stone)
-  halo.tint = DANGER
+  halo.tint = EMBER
   const rock = new Container({ children: [halo, createPart(stone).view] })
   return { rock, halo, gap: createPart(hole).view }
 }
@@ -120,13 +120,13 @@ export const giantSteps: QuirkLook = ({ burst, shout }) => {
           ? Math.sin(time * 1.1) * 0.05 * near
           : (y - floor) * 0.0012
         one.halo.alpha = near
-        // Its shadow on the floor closes in, and gets redder.
+        // Its shadow on the floor closes in, and gets hot at its rim.
         const wide = (STONE_SIZE / 2) * (1.9 - 0.8 * near)
         marks
           .ellipse(x, floor - 3, wide, 8)
           .fill({ color: "#1a1030", alpha: 0.25 + near * 0.4 })
           .ellipse(x, floor - 3, wide, 8)
-          .stroke({ color: DANGER, width: 3.5, alpha: 0.3 + near * 0.7 })
+          .stroke({ color: EDGE, width: 3.5, alpha: 0.3 + near * 0.7 })
       }
     },
   }

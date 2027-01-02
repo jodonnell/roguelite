@@ -5,15 +5,8 @@ import { disc, NIGHT } from "../foes/pieces"
 import { box as rect } from "../glass/shapes"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import {
-  drawDanger,
-  panesIn,
-  RED,
-  redHalo,
-  type TrapLook,
-  warningOf,
-  WARM,
-} from "./figure"
+import { redHalo, type TrapLook, warningOf, WARM } from "./figure"
+import { drawSteam } from "../danger/tells"
 
 /** Its body in the floor, below 0, with a window to see it glow. */
 const body: Glass = [
@@ -127,7 +120,7 @@ export const toaster: TrapLook = {
   splinters: ["#ffc46a", "#b8682a", "#ffe08a"],
   create({ box, way }) {
     const x = middleOf(box)
-    const danger = new Graphics()
+    const steam = new Graphics()
     const wires = createPart(coils).view
     const machine = new Container({
       children: [createPart(body).view, wires],
@@ -159,30 +152,37 @@ export const toaster: TrapLook = {
     let glow = 0
     return {
       view: new Container({
-        children: [danger, handle, above, toast, machine],
+        children: [steam, handle, above, toast, machine],
       }),
       draw(trap, at, time) {
         const warned = warningOf(trap)
         const isOut = trap.mood === "strike"
         glow = warned > 0 ? warned : isOut ? 1 - trap.moodSteps / 60 : 0
         wires.alpha = 0.12 + 0.88 * clamp01(glow)
-        machine.y = box.bottom + Math.sin(time * 2.1) * warned * 1.6
+        machine.y = box.bottom + Math.sin(time * 2.1) * warned * 2.6
+        machine.scale.set(1 + warned * 0.05, 1 - warned * 0.08)
         const pushed = warned > 0 ? 1 : 0
         handle.position.set(leverX, box.bottom + pushed * 22)
         handle.rotation = Math.sin(time * 1.7) * warned * 0.05
         slices.forEach(({ view, halo, aside }, i) => {
           view.position.set(
             x + aside,
-            box.bottom - 32 - at + (isOut ? 0 : 52 - warned * 14),
+            box.bottom - 32 - at + (isOut ? 0 : 52 - warned * 27),
           )
           const turn = isOut ? trap.moodSteps * 0.13 : 0
           view.rotation = Math.sin(turn) * (i ? 0.35 : -0.35)
           halo.alpha = isOut ? 0.95 : warned
         })
-        danger.clear()
-        if (warned === 0) return
-        const panes = panesIn(x - 62, box.top + 8, x + 62, box.bottom - 4, 62)
-        drawDanger(danger, panes, warned)
+        steam.clear()
+        // It smokes as high as the slices are going to fly.
+        if (warned > 0)
+          for (const { aside } of slices)
+            drawSteam(
+              steam,
+              { x: x + aside, top: box.top, bottom: box.bottom - 8 },
+              warned,
+              time + aside,
+            )
       },
       lights: () =>
         glow > 0.05
@@ -191,7 +191,7 @@ export const toaster: TrapLook = {
                 x,
                 y: box.bottom - 20,
                 reach: 170 + 120 * glow,
-                color: glow > 0.6 ? RED : WARM,
+                color: WARM,
                 strength: glow,
               },
             ]

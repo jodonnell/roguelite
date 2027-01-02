@@ -6,15 +6,9 @@ import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
-import {
-  drawDanger,
-  drawRope,
-  panesIn,
-  redHalo,
-  type TrapLook,
-  WARM,
-  warningOf,
-} from "./figure"
+import { drawRope, redHalo, type TrapLook, WARM, warningOf } from "./figure"
+import { smooth } from "../between"
+import { drawDust } from "../danger/tells"
 
 const NIGHT = "#1a0a2c"
 const TEAL = "#2f8f9a"
@@ -223,7 +217,7 @@ export const cuckoo: TrapLook = {
   splinters: ["#8ad8f0", "#ffcf5a", "#e8c888"],
   create(trap, ceiling) {
     const { box, way } = trap
-    const danger = new Graphics()
+    const dust = new Graphics()
     const laths = new Graphics()
     const homeX = way > 0 ? box.left - 58 : box.right + 58
     const post = new Graphics()
@@ -265,7 +259,7 @@ export const cuckoo: TrapLook = {
     let y = 0
     return {
       view: new Container({
-        children: [post, danger, weights, laths, home, flier],
+        children: [post, dust, weights, laths, home, flier],
       }),
       draw(now, part, time) {
         const warned = warningOf(now)
@@ -274,7 +268,7 @@ export const cuckoo: TrapLook = {
         const goesBack = now.mood === "rest"
         y = place.y
         home.position.set(homeX, y)
-        home.rotation = Math.sin(time * 1.6) * warned * 0.05
+        home.rotation = Math.sin(time * 1.6) * warned * 0.1
         lit = now.count
         pips.forEach((view, i) => {
           const isLit = i < now.count
@@ -286,26 +280,22 @@ export const cuckoo: TrapLook = {
           ? place.x
           : goesBack
             ? place.x + (homeX - place.x) * Math.min(1, now.moodSteps / 12)
-            : homeX + way * warned * 22
+            : homeX + way * smooth(warned * 1.5) * 64
         const mood = isOut ? "strike" : warned > 0 ? "windup" : "calm"
         for (const { mood: its, view } of looks) view.visible = its === mood
         flier.position.set(x, y + (isOut ? Math.sin(time * 0.9) * 2 : 0))
-        const size = isOut || goesBack ? 1 : 0.62 + 0.2 * warned
+        const size = isOut || goesBack ? 1 : 0.62 + 0.38 * smooth(warned * 1.5)
         flier.scale.set(way * size, size)
-        halo.alpha = isOut ? 1 : 0
+        halo.alpha = isOut ? 1 : warned
         laths.clear()
         laths.y = y
-        if (isOut || goesBack) drawLaths(laths, homeX, x)
+        if (isOut || goesBack || warned > 0) drawLaths(laths, homeX, x)
         weights.y = at.y + (now.count % 2) * 10
-        danger.clear()
+        dust.clear()
         if (warned === 0) return
-        const [low, high] = [y + BIRD.high, y - BIRD.high]
-        drawDanger(
-          danger,
-          panesIn(box.left, high, box.right, low, 120),
-          warned,
-          [box.left, high, box.right, high, box.right, low, box.left, low],
-        )
+        const from = homeX + way * 58
+        const long = box.right - box.left
+        drawDust(dust, { x: from, y: y + BIRD.high, long }, way, warned, time)
       },
       lights: () =>
         lit > 0

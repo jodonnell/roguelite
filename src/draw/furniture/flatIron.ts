@@ -14,7 +14,8 @@ import { box, ellipse, limb } from "../glass/shapes"
 import { INK } from "../look"
 import { cutGlass } from "./cutGlass"
 import type { FurnitureLook } from "./figure"
-import { createHop, drawDanger, dullOf, lightOf } from "./ready"
+import { drawCrumbs, drawShadow } from "../danger/tells"
+import { createHop, dullOf, lightOf } from "./ready"
 
 const IRON = ["#4a6aa8", "#3e5c98", "#587ab8", "#466498"]
 const STEEL = ["#c8d4e6", "#b0c0d8", "#dce6f2"]
@@ -95,7 +96,7 @@ export const flatIron: FurnitureLook = {
   create(piece, run) {
     const { homeX: x, homeY } = piece
     const hook = hookOf(piece, run.rooms[run.at].grid)
-    const danger = new Graphics()
+    const shadow = new Graphics()
     const rope = new Graphics()
     const body = createPart(iron).view
     const pull = createPart(tassel).view
@@ -105,7 +106,7 @@ export const flatIron: FurnitureLook = {
     let sway = 0
     let speed = 0
     return {
-      view: new Container({ children: [danger, rope, roll, body, pull] }),
+      view: new Container({ children: [shadow, rope, roll, body, pull] }),
       told({ what }) {
         if (what === "warns") speed = 0.05
       },
@@ -121,8 +122,8 @@ export const flatIron: FurnitureLook = {
         const part = isWarning ? steps / CREAK_STEPS : 0
         const strain = Math.sin(steps * 1.7) * part
         const isLying = piece.state === "spent" && piece.steps < 24
-        body.position.set(x + strain * 5, y)
-        body.rotation = strain * 0.03
+        body.position.set(x + strain * 8, y)
+        body.rotation = strain * 0.06
         // It is squashed as it lands, and jumps back into its shape.
         const squash = isLying
           ? Math.cos(steps * 0.55) * Math.exp(-steps * 0.16) * 0.2
@@ -163,14 +164,21 @@ export const flatIron: FurnitureLook = {
               .stroke({ color, width })
           }
         }
-        danger.clear()
+        shadow.clear()
         if (!isWarning && !isSlack) return
-        drawDanger(
-          danger,
-          { left: x - W, right: x + W, top: y, bottom: homeY },
-          isWarning ? part : 1,
-          steps,
+        drawShadow(
+          shadow,
+          { left: x - W, right: x + W, bottom: homeY },
+          isWarning ? Math.sqrt(part) : 1,
         )
+        if (isWarning)
+          drawCrumbs(
+            shadow,
+            { left: x - W, right: x + W, top: y, bottom: homeY },
+            part,
+            steps,
+            ["#d8b070", "#8a7ab8"],
+          )
       },
       lights: () =>
         readyPart(piece) === 1
