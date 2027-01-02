@@ -21,7 +21,7 @@ export const timesOf = (foe: Pick<Foe, "id">) => ({
 /** For so many steps it turns round, with a hop. */
 const TURNS = 10
 /** So many steps go by from one habit to the next, and this long is one. */
-const HABIT_EVERY = 130
+const HABIT_EVERY = 112
 const HABIT_STEPS = 80
 /** It walks so far with one foot. */
 const STRIDE = 9
@@ -51,28 +51,37 @@ const HABITS: readonly ((part: number) => Pose)[] = [
     const slips = swell(part, 0, 0.62)
     const pushes = swell(part, 0.42, 1)
     return {
-      cap: { y: slips * 17 - pushes * 9, turn: slips * 0.2 },
-      nearWing: { turn: pushes * 2.3 },
-      egg: { turn: slips * 0.1 - pushes * 0.08 },
+      cap: { y: slips * 20 - pushes * 8, turn: slips * 0.26 },
+      nearWing: { turn: pushes * 2.5 },
+      egg: {
+        turn: slips * 0.17 - pushes * 0.13,
+        y: slips * 2 - pushes * 2,
+        tall: pushes * 0.06 - slips * 0.06,
+      },
     }
   },
   (part) => {
     const taps = swell(part, 0, 1)
     return {
-      egg: { turn: -taps * 0.09 },
-      farLeg: { turn: -taps * Math.max(0, Math.sin(part * 50)) * 0.45 },
-      nearWing: { turn: taps * 0.7 },
-      farWing: { turn: -taps * 0.7 },
+      egg: { turn: -taps * 0.16, x: -taps * 3 },
+      farLeg: { turn: -taps * Math.max(0, Math.sin(part * 50)) * 0.7 },
+      cap: { y: -taps * Math.max(0, Math.sin(part * 50 - 0.9)) * 4 },
+      nearWing: { turn: taps * 1 },
+      farWing: { turn: -taps * 1 },
     }
   },
   (part) => {
     const proud = swell(part, 0, 1)
     return {
-      egg: { y: -proud * 4, tall: proud * 0.08, turn: -proud * 0.1 },
-      farWing: { turn: -proud * 2.5 },
+      // It stands on its toes for that, and its arm trembles.
+      egg: { y: -proud * 5, tall: proud * 0.06, turn: -proud * 0.12 },
+      yolk: { tall: proud * 0.12 },
+      eyes: { tall: -proud * 0.16 },
+      cap: { y: -proud * 3 },
+      farWing: { turn: -proud * (2.6 + Math.sin(part * 90) * 0.12) },
       nearWing: { turn: proud * 0.3 },
-      farLeg: { x: -proud * 5, tall: proud * 0.1 },
-      nearLeg: { x: proud * 5, tall: proud * 0.1 },
+      farLeg: { x: -proud * 5, tall: proud * 0.3 },
+      nearLeg: { x: proud * 5, tall: proud * 0.3 },
     }
   },
 ]
@@ -105,21 +114,25 @@ const stands = ({ foe, time, walked, ahead }: Moment): Pose => {
   const at = (time % HABIT_EVERY) / HABIT_STEPS
   const habit = at < 1 ? HABITS[count % HABITS.length](at) : {}
   const breath = Math.sin(time * 0.075)
-  const { egg = {}, cap = {}, nearWing = {}, farWing = {} } = habit
+  const { egg = {}, cap = {}, nearWing = {}, farWing = {}, yolk = {} } = habit
+  // It can't wait: it bobs in its knees, and its helmet is always a little late.
+  const bob = Math.sin(time * 0.15)
+  const late = Math.sin(time * 0.15 - 1)
   return {
     ...habit,
     egg: {
       ...egg,
-      y: (egg.y ?? 0) - hop * 9,
-      wide: -hop * 0.24,
-      turn: (egg.turn ?? 0) + Math.sin(time * 0.05) * 0.035,
+      y: (egg.y ?? 0) - hop * 9 + bob * 1.5,
+      tall: (egg.tall ?? 0) - bob * 0.045,
+      wide: -hop * 0.24 + bob * 0.035,
+      turn: (egg.turn ?? 0) + Math.sin(time * 0.05) * 0.05,
     },
     cap: {
       ...cap,
-      y: (cap.y ?? 0) - breath * 2 - hop * 5,
+      y: (cap.y ?? 0) + late * 1.5 - hop * 5,
       turn: (cap.turn ?? 0) - hop * 0.3,
     },
-    yolk: { tall: breath * 0.03 },
+    yolk: { tall: (yolk.tall ?? 0) + breath * 0.04 },
     nearWing: { turn: (nearWing.turn ?? 0) + breath * 0.1 + hop },
     farWing: { turn: (farWing.turn ?? 0) - breath * 0.1 - hop },
   }
@@ -177,6 +190,22 @@ const pants = ({ foe: { moodSteps } }: Moment): Pose => {
     nearLeg: { turn: Math.sin(moodSteps * 0.5 + 2) * 0.28 * sits },
   }
 }
+
+/** It jumps out of its shell, all but its feet, and its helmet out of its hands. */
+export const winceYolkel: NonNullable<FoeGlass["winces"]> = ({
+  much,
+  away,
+}) => ({
+  egg: { x: away * much * 5, turn: away * much * 0.3, tall: -much * 0.12 },
+  yolk: { tall: much * 0.5, turn: away * much * 0.2 },
+  eyes: { tall: -much * 0.3 },
+  mouth: { tall: -much * 0.2 },
+  cap: { y: -much * 40, x: away * much * 9, turn: away * much * 0.6 },
+  nearWing: { turn: much * 2.2 },
+  farWing: { turn: -much * 2.2 },
+  farLeg: { turn: -much * 0.7, x: much * 5 },
+  nearLeg: { turn: much * 0.45, x: -much * 5 },
+})
 
 export const stirYolkel: Stirs = (moment) => {
   switch (moment.foe.mood) {
