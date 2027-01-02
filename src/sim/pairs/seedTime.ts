@@ -68,12 +68,7 @@ export const seedTime: Pair = {
     sock.vx = 0
     sock.vy = 0
     const hang = (speed: number) =>
-      flyThere(
-        flower,
-        sock.x + sock.facing * BEFORE,
-        sock.y + BELOW,
-        speed,
-      )
+      flyThere(flower, sock.x + sock.facing * BEFORE, sock.y + BELOW, speed)
     switch (beat) {
       case 0:
         turnToHero(sock, run)
