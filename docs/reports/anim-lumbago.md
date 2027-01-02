@@ -1,9 +1,7 @@
 # The Lumbago, animated
 
 Before: `docs/shots/anim-lumbago/before.jpg`. Now: `now.jpg`, and in a room `room.jpg`, all in the same folder.
-The films are `npm run film lumbago-lit`, `-dark`, `-habits` and `-turns`.
-
-## What it does now
+The films are `npm run film lumbago-lit`, `-dark`, `-habits` and `-turns`. What it does now:
 
 1. It is an old reading lamp with a real spine: five loose bones, two jointed arms, a stick and a face that acts.
 2. It shuffles two short steps to each tap of its stick, and now and then stops for a rest.
@@ -16,12 +14,11 @@ The films are `npm run film lumbago-lit`, `-dark`, `-habits` and `-turns`.
 9. Its back goes. It crashes down in 4 steps with a smear of green glass, and everybody in the dark is hit.
 10. It lies folded up, out of light and breath, for 1.9 s. Then the light stutters back on, and it pulls itself up.
 
-## Numbers
-
 | | before | now |
 | --- | --- | --- |
-| `told` on the motion sheet, as it comes (and in a taller frame that shows all of it) | 9% (9%) | 24% (33%) |
+| `told` on the motion sheet, as it comes (and in a taller frame that shows all of it) | 9% (9%) | 22% (33%) |
 | `alive`, likewise | 21% (22%) | 35% (37%) |
+| height as drawn, standing | 1 | about 1.4 |
 | size of its body in the rules | 132 x 238 | 144 x 280 (+9% x +18%), and up to 425 high as it stretches |
 | script per picture, four of them in a room, mean of two runs | 5.4 ms | 5.6 ms (+3%) |
 | whole picture, without a graphics card | 146 ms | 152 ms (+4%) |
@@ -31,8 +28,6 @@ The films are `npm run film lumbago-lit`, `-dark`, `-habits` and `-turns`.
 The wind-up takes 116 steps (1.9 s). Health, damage and rest are as they were.
 The light is a cone now instead of a circle, so the edge that is drawn is the edge that counts.
 No red, no ring and no mark is left. "my back!" stays, but comes only after it has fallen.
-
-## Good to know
 
 - Nobody has played it by hand or heard its sounds yet. I only measured that its warning is as loud as the others'.
 - The bot breaks off most wind-ups with a blow, so it says little about how well the strike can be read.
