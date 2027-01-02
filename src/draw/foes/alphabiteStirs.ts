@@ -105,6 +105,57 @@ const taps = (at: number): Pose => {
   }
 }
 
+/** Who ran away looks over its shoulder: its eye first, then its head, and its flourish last. */
+const glances = (at: number): Pose => {
+  const eye = during(at, 6, 52)
+  const head = during(at, 13, 58)
+  const tail = during(at, 20, 66)
+  // And once more, as it can't believe that nobody is there.
+  const again = arc(at, 60, 76)
+  const look = { x: -eye * 6 - again * 5, y: -again * 2 }
+  return {
+    eyes: look,
+    lowEye: look,
+    dotEye: look,
+    upper: { turn: -head * 0.09 },
+    dot: { x: -head * 7 - again * 3, y: -head * 2 },
+    letter: { turn: -head * 0.1, tall: head * 0.05, wide: -head * 0.03 },
+    flourish: { turn: tail * 0.3 },
+    curl: { turn: tail * 0.5 },
+  }
+}
+
+/**
+ * It has just seen somebody, and nearly jumps out of its ink: it shrinks, goes up with its
+ * head far ahead of the rest, and comes down flat.
+ */
+const starts = (seen: number): Pose => {
+  const shrinks = arc(seen, 0, 5)
+  const up = arc(seen, 3, 15)
+  const late = arc(seen, 6, 19)
+  const lands = arc(seen, 14, 22)
+  const flat = shrinks + lands
+  const wide = Math.min(1, up + late) * 0.22
+  const eye = { wide, tall: wide }
+  return {
+    letter: {
+      y: -up * 14 + flat * 2,
+      tall: up * 0.2 - flat * 0.2,
+      wide: flat * 0.14 - up * 0.1,
+    },
+    upper: { turn: -late * 0.3 },
+    maw: { tall: late * 0.25 },
+    dot: { y: -late * 24 + flat * 3 },
+    eyes: eye,
+    lowEye: eye,
+    dotEye: eye,
+    farFoot: { y: -up * 10, turn: up * 0.7 },
+    nearFoot: { y: -late * 9, turn: -late * 0.7 },
+    flourish: { turn: up * 0.7 - lands * 0.3 },
+    curl: { turn: -late * 1.1 + lands * 0.4 },
+  }
+}
+
 /**
  * It goes as one walks a heavy chest: over one corner, and over the other. Each of its
  * steps has its teeth clack.
@@ -143,23 +194,20 @@ const stands: Stirs = ({ foe, time, walked, ahead }) => {
       flourish: { turn: Math.sin(time * 0.3) * 0.2 },
     }
   }
-  // It has just seen somebody, and nearly jumps out of its ink.
   const seen = foe.looks > 0 ? LOOKS_STEPS - foe.looks : 0
-  const starts = arc(seen, 1, 14)
   const at = time % HABIT_EVERY
   const isCalm = goes === 0 && seen === 0
-  const habits = isCalm ? [HABITS[letterOf(foe)](at), taps(at)] : []
-  return together(waddles(walked, goes), ...habits, {
+  const habits = isCalm
+    ? [glances(at), HABITS[letterOf(foe)](at), taps(at)]
+    : []
+  return together(waddles(walked, goes), ...habits, starts(seen), {
     letter: {
       turn: (1 - goes) * Math.sin(time * 0.05) * 0.045,
-      y: -starts * 13,
-      tall: breath * 0.02 + starts * 0.12,
+      tall: breath * 0.02,
     },
-    dot: { y: -starts * 12 - (1 + breath) * 1.5 },
-    farFoot: { y: -starts * 10, turn: starts * 0.4 },
-    nearFoot: { y: -starts * 10, turn: -starts * 0.4 },
-    flourish: { turn: Math.sin(time * 0.047) * 0.14 + starts * 0.6 },
-    curl: { turn: Math.sin(time * 0.047 - 1.1) * 0.2 - starts * 0.8 },
+    dot: { y: -(1 + breath) * 1.5 },
+    flourish: { turn: Math.sin(time * 0.047) * 0.14 },
+    curl: { turn: Math.sin(time * 0.047 - 1.1) * 0.2 },
   })
 }
 
