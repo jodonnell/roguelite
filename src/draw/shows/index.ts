@@ -230,8 +230,8 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
     knack: {
       keys: ["spell"],
       row: "@....c...",
-      beats: [[20], [30, "spell"], [50, "right"]],
-      deeds: ["ride"],
+      beats: [[20], [3, "spell"], [27, "right"], [3, "spell"], [50]],
+      deeds: ["ride", "stamp"],
     },
   },
 }

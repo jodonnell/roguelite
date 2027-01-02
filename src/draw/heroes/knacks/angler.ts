@@ -37,7 +37,12 @@ const DEEP = "#164a78"
 const ROPE = "#e8cf9a"
 const DARK = "#4a4458"
 const SPLASH = [AQUA, FOAM, "#7ae4ee", "#ffffff"]
-const FLYING: StreakLook = { colors: SPLASH, taper: 0.5, width: 0.7 }
+/** Behind what flies, by how full the boat was: the last is as hot as a great blow. */
+const FLYING: readonly StreakLook[] = [
+  { colors: SPLASH, taper: 0.5, width: 0.6 },
+  { colors: SPLASH, taper: 0.5, width: 0.95 },
+  { colors: [GOLD, FOAM, "#ffe89a", "#ffffff"], taper: 0.5, width: 1.25 },
+]
 
 /** Where the hand holds the line, and how high over the floor. */
 const HAND = { x: 62, y: 92 }
@@ -45,7 +50,9 @@ const SLOT_APART = 32
 const SLOT_SIZE = 13
 const SPIN = 0.24
 const TOP_SIZE = 1.25
-const FLYING_SIZE = 1.35
+/** The fuller the boat was, the larger it flies, as it hits so much harder. */
+const FLYING_SIZES = [1.25, 1.5, 1.8] as const
+const sizeOf = ({ heft = 1 }: Partial<Toss>) => FLYING_SIZES[heft - 1]
 
 /** A pike points at whom it bites, a boot kicks, and a helmet butts. */
 const biteTurn = (
@@ -312,6 +319,9 @@ const createGauge = () => {
   }
 }
 
+/** A crash is felt more than this if the boat was full. */
+const GREAT = 0.65
+
 const feel = (run: Run, sparks: Sparks) => {
   for (const event of run.events) {
     if (event.type !== "knack") continue
@@ -329,22 +339,46 @@ const feel = (run: Run, sparks: Sparks) => {
         )
         break
       case "throw":
-        sparks.ring({ x, y: y - 20 }, 70, [FOAM, AQUA])
+        sparks.ring({ x, y: y - 20 }, 50 + event.force * 120, [FOAM, AQUA])
+        sparks.burst(
+          { x, y },
+          {
+            count: Math.round(event.force * 26),
+            colors: SPLASH,
+            vx: run.hero.facing * 9,
+            vy: -4,
+            speed: 6,
+          },
+        )
         break
       case "hop":
         sparks.burst({ x, y }, { count: 6, colors: SPLASH, vy: -4, speed: 6 })
         break
-      case "crash":
-        sparks.ring({ x, y: y - 20 }, 105, [GOLD, ...SPLASH])
-        sparks.crack(
-          { x, y: y - 20 },
-          { reach: 100, colors: [FOAM, "#ffffff"] },
-        )
+      // The more was on the boat, the more there is to see of it.
+      case "crash": {
+        const { force } = event
+        const isGreat = force > GREAT
+        const middle = { x, y: y - 20 }
+        sparks.ring(middle, 60 + force * 150, [GOLD, ...SPLASH])
+        sparks.crack(middle, {
+          reach: 45 + force * 165,
+          colors: isGreat ? [GOLD, FOAM, "#ffffff"] : [FOAM, "#ffffff"],
+          count: isGreat ? 13 : 9,
+        })
         sparks.burst(
           { x, y: y - 10 },
-          { count: 18, colors: SPLASH, vy: -9, speed: 12, inFront: 6 },
+          {
+            count: Math.round(6 + force * 34),
+            colors: SPLASH,
+            vy: -6 - force * 9,
+            speed: 9 + force * 8,
+            size: 20 + force * 20,
+            inFront: 6,
+          },
         )
+        if (isGreat) sparks.dust({ x, y }, { count: 7, vx: 0, vy: -2 })
         break
+      }
       case "dive":
       case "surface":
         sparks.burst(
@@ -447,14 +481,15 @@ export const angler: KnackLook = {
       let mine = trails.get(toss)
       if (!mine) {
         mine = { streaks: createStreaks(), gone: 0 }
-        mine.streaks.begin(FLYING)
+        mine.streaks.begin(FLYING[(toss.heft ?? 1) - 1])
         trails.set(toss, mine)
         flying.addChild(mine.streaks.view)
       }
       // Across the way that it flies, and ending behind it.
       const [vx, vy] = [body.x - body.wasX, body.y - body.wasY]
       const far = Math.hypot(vx, vy) || 1
-      const half = body.height * 0.42
+      const size = toss.look === "foe" ? 1 : sizeOf(toss)
+      const half = body.height * 0.42 * size
       const middle = { x: body.x - vx, y: body.y - vy - body.height / 2 }
       const [across, down] = [(-vy / far) * half, (vx / far) * half]
       mine.streaks.add({
@@ -586,7 +621,7 @@ export const angler: KnackLook = {
         const isFull = load.isSpent && load.look === "pike"
         const askew = load.isSpent && load.look === "helmet" ? 0.55 : 0
         const size =
-          (isTop ? TOP_SIZE : isFlying ? FLYING_SIZE : 1) * (isFull ? 1.35 : 1)
+          (isTop ? TOP_SIZE : isFlying ? sizeOf(load) : 1) * (isFull ? 1.35 : 1)
         const had = picture.scale.y
         picture.scale.y = had + (size - had) * 0.25
         picture.position.set(x, y - body.height / 2)

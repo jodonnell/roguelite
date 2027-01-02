@@ -1,6 +1,6 @@
 import { standIn } from "@/test/sim/standIn"
 import { describe, expect, it } from "vitest"
-import { hurtFoe, hurtHero } from "@/src/sim/hurt"
+import { hurtFoe } from "@/src/sim/hurt"
 import { foes, type FoeName } from "@/src/sim/foes"
 import { trinketOf } from "@/src/sim/trinkets"
 import type { Run } from "@/src/sim/state"
@@ -133,18 +133,25 @@ describe("the magpie's theft", () => {
     expect(stepsWithout("X")).toBeLessThan(stepsWithout("c") / 2)
   })
 
-  it("holds no more than three things", () => {
-    const run = magpieIn("#...@.c...........#")
-    give(run, "brass", "brass", "brass")
+  it("throws what it has before it robs anybody else", () => {
+    const run = magpieIn(NEAR)
+    calm(foeOf(run))
+    give(run, "stamp")
+    pressKnack(run)
+    expect(run.hero.move).toBe("free")
+    expect(collarOf(run)).toEqual([])
+    playUntil(run, () => knackOf(run).thrown.length === 0)
+    playUntil(run, () => run.freeze === 0)
     steal(run)
-    expect(collarOf(run)).not.toContain(trinketOf("candleback"))
+    expect(collarOf(run)).toEqual([trinketOf("candleback")])
   })
 
-  it("loses all of them when it is hurt", () => {
-    const run = magpieIn(NEAR)
-    give(run, "brass", "brass")
-    hurtHero(run, 1, 0)
-    expect(collarOf(run)).toEqual([])
+  it("waits for the end of a dash", () => {
+    const run = magpieIn("#...@.c..........c#")
+    for (const foe of foesOf(run)) calm(foe)
+    play(run, { dash: true }, 1)
+    play(run, { spell: true }, 2)
+    expect(run.hero.move).toBe("dash")
   })
 
   it("grabs at the air when there is nothing, which takes a moment", () => {

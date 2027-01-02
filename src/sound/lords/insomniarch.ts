@@ -13,7 +13,7 @@ import { bell, later, vary } from "../synth"
 import type { LordSound } from "./sound"
 
 export const insomniarch: LordSound<"insomniarch"> = {
-  piece: "oneNote",
+  piece: "insomniarch",
   warnings: {
     clocks: 0.6,
     crook: 2.29,

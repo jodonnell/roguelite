@@ -4,7 +4,7 @@ import { tone, vary } from "../synth"
 import type { LordSound } from "./sound"
 
 export const treble: LordSound<"treble"> = {
-  piece: "heels",
+  piece: "huffkin",
   warnings: {
     chord: 1.23,
     dive: 0.81,
