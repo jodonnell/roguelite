@@ -35,6 +35,5 @@ didn't was a face that screws up at a blow, and so these have that now too. Pict
 
 - Nothing in `src/sim` changed, so health, harm, reach and wind-ups are the same.
 - To move and place a boss took at most 0.014 ms more, of a frame of 5 to 10 ms, before the eyes and Treble's entrance came.
-  Whole frames differ by up to 25% from run to run, which hides anything as small.
 - **Mended:** tablecloth, supper, moon, bed and runaways could stay in the halls of other bosses. Older films show the cloth.
 - **Left:** "rrrip!" and stars cover two faces as they crack. `figure.ts` has `winces` and `flinches`: one would do.
