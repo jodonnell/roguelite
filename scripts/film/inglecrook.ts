@@ -7,12 +7,12 @@ import { alone, inRoom, type Press, put, type Scene } from "./stage"
  * An Inglecrook at work in its own kitchen: `npm run film inglecrook`.
  */
 
-const KITCHEN = { room: "sunkenKitchen" as RoomName, floor: 34, column: 14 }
+const KITCHEN = { room: "sunkenKitchen" as RoomName, floor: 34, column: 33 }
 
 const fight = (
   away: readonly number[],
   press: Press,
-  { steps = 300, isAsleep = false } = {},
+  { steps = 300, skips = 30, isAsleep = false } = {},
 ): Scene =>
   inRoom({
     ...KITCHEN,
@@ -28,7 +28,7 @@ const fight = (
     },
     press,
     steps,
-    skips: 30,
+    skips,
   })
 
 const nearestTo = ({ hero, rooms, at }: Run) =>
@@ -52,9 +52,9 @@ export const inglecrookFilms: Readonly<Record<string, () => Scene>> = {
       { steps: 290 },
     ),
   /** It comes nearer, from as far as it notices anybody. */
-  "inglecrook-walks": () => fight([9.7], () => ({}), { steps: 290 }),
+  "inglecrook-walks": () => fight([8.5], () => ({}), { steps: 150, skips: 0 }),
   "inglecrook-crowd": () =>
-    fight([-8, -5, 5, 8, 11], () => ({}), { steps: 200 }),
+    fight([-5, -3, 4, 7, 10], () => ({}), { steps: 200 }),
   "inglecrook-dozes": () =>
     fight([5], () => ({}), { steps: 60, isAsleep: true }),
 }

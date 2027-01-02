@@ -18,6 +18,8 @@ const NOTICES_ABOVE = 2.5 * CELL
 const NEAR = 6 * CELL
 const SHUFFLE_SPEED = 0.9
 const IDLE_STEPS = 54
+/** Who is further away than that sees it come for so long first. */
+const WALKS_FOR = 150
 /** It starts for so long, then blows itself flat, and stretches from here on. */
 export const FLATTENS = 9
 export const STRETCHES = 34
@@ -233,9 +235,10 @@ export const inglecrook: FoeKind = {
         if (Math.abs(x) > NOTICES || Math.abs(y) > NOTICES_ABOVE) break
         turnToHero(foe, run)
         const { grid } = run.rooms[run.at]
-        if (Math.abs(x) > NEAR && !isLedgeAhead(foe, grid, foe.facing))
-          foe.vx = foe.facing * SHUFFLE_SPEED
-        if (foe.moodSteps > IDLE_STEPS && foe.isGrounded) setMood(foe, "windup")
+        const walks = Math.abs(x) > NEAR && !isLedgeAhead(foe, grid, foe.facing)
+        if (walks) foe.vx = foe.facing * SHUFFLE_SPEED
+        const waits = walks ? WALKS_FOR : IDLE_STEPS
+        if (foe.moodSteps > waits && foe.isGrounded) setMood(foe, "windup")
         break
       }
       case "windup":

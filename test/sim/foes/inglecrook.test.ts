@@ -57,6 +57,15 @@ describe("the inglecrook", () => {
     expect(run.hero.x).toBe(x)
   })
 
+  it("comes nearer to who is far away before it opens", () => {
+    const run = runIn(ROOM)
+    const stove = stoveOf(run)
+    run.hero.x = stove.x - 9 * CELL
+    const { x } = stove
+    playUntil(run, () => mood(run) === "windup")
+    expect(stove.x).toBeLessThan(x - CELL)
+  })
+
   it("lets go of who runs from it", () => {
     const run = drawing()
     const { x } = run.hero

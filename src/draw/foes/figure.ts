@@ -75,6 +75,8 @@ type FoePart = Readonly<{
   gazes?: number
   /** How far it turns up or down to the hero, as a part of the way there. */
   nods?: number
+  /** It lies within the outline of the rest, so it needs no edge of its own. */
+  isInner?: boolean
   /** Nothing of it is left when the foe falls. */
   isLost?: boolean
   /**
@@ -319,6 +321,8 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
       const made = createRibbon(one, ribbon)
       length = made.length
       picture = made
+    } else if (part.isInner) {
+      picture = createPart(one)
     } else {
       picture = createPart(one)
       const halo = createHalo(one)

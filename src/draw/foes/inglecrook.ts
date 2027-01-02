@@ -333,7 +333,7 @@ const sleeps: Stirs = ({ time }) => {
  */
 const stands: Stirs = ({ foe, time, walked, ahead }) => {
   const { gait, sinceTurn } = remember(foe, ahead)
-  const phase = walked / 11
+  const phase = walked / 8
   const rock = Math.sin(phase) * gait
   const front = Math.max(0, rock)
   const behind = Math.max(0, -rock)
@@ -353,8 +353,8 @@ const stands: Stirs = ({ foe, time, walked, ahead }) => {
   const breath = Math.sin(time * 0.05)
   return {
     body: {
-      turn: -front * 0.1 + behind * 0.05 - swings * 0.1,
-      y: -Math.abs(rock) * 4,
+      turn: -front * 0.14 + behind * 0.07 - swings * 0.1,
+      y: -Math.abs(rock) * 6,
       tall: breath * 0.018 - sighs * 0.05 - swallows * 0.05,
       wide: -breath * 0.012 + sighs * 0.035 + swallows * 0.03 - swings * 0.2,
     },
@@ -379,8 +379,8 @@ const stands: Stirs = ({ foe, time, walked, ahead }) => {
       wide: breath * 0.15 + (sighs + simmers) * 0.5,
       tall: breath * 0.15 + (sighs + simmers) * 0.5,
     },
-    frontNear: { y: -front * 15, x: front * 9, turn: -front * 0.28 },
-    frontFar: { y: -front * 11, x: front * 9, turn: -front * 0.2 },
+    frontNear: { y: -front * 19, x: front * 9, turn: -front * 0.28 },
+    frontFar: { y: -front * 14, x: front * 9, turn: -front * 0.2 },
     backNear: { y: -behind * 10, x: behind * 7, turn: behind * 0.24 },
     backFar: { y: -behind * 8, x: behind * 7, turn: behind * 0.2 },
   }
@@ -473,6 +473,13 @@ const heatOf = ({ mood, moodSteps, isAsleep }: Foe): string => {
   return moodSteps < UNLATCHES ? "warm" : "hot"
 }
 
+/** Whether its two halves are apart, so that one sees between them. */
+const isParted = ({ mood, moodSteps, attack, isAsleep }: Foe) =>
+  !isAsleep &&
+  ((mood === "windup" && moodSteps >= STRETCHES) ||
+    mood === "strike" ||
+    (mood === "rest" && (attack !== "" || moodSteps < 6)))
+
 const on = (part: string, x: number, y: number) =>
   ({ on: part, at: [x, y] }) as const
 
@@ -493,8 +500,8 @@ export const inglecrook: FoeGlass = {
           ? "idle"
           : undefined,
     },
-    backFar: { at: [-56, -3 - HIP], glass: paw("#b87a3a") },
-    frontFar: { at: [34, -3 - HIP], glass: paw("#b87a3a") },
+    backFar: { at: [-56, -3 - HIP], isInner: true, glass: paw("#b87a3a") },
+    frontFar: { at: [34, -3 - HIP], isInner: true, glass: paw("#b87a3a") },
     backNear: { at: [-34, -HIP], glass: paw(BRASS) },
     frontNear: { at: [54, -HIP], glass: paw(BRASS) },
     // Its lower half, which its upper one sits in like an egg in its cup.
@@ -560,8 +567,10 @@ export const inglecrook: FoeGlass = {
     folds: {
       ...on("body", 0, -98),
       isBehind: true,
+      isInner: true,
       looks: { idle: folds(0), warm: folds(1), hot: folds(2) },
-      wears: heatOf,
+      // Shut, nothing of them is seen: then they aren't painted.
+      wears: (foe) => (isParted(foe) ? heatOf(foe) : undefined),
     },
     top: {
       ...on("body", 0, -98),
@@ -677,6 +686,7 @@ export const inglecrook: FoeGlass = {
     },
     eyes: {
       ...on("top", 17, -26),
+      isInner: true,
       blinks: true,
       gazes: 6,
       looks: {
@@ -699,17 +709,25 @@ export const inglecrook: FoeGlass = {
         return attack === "slammed" ? "slammed" : "rest"
       },
     },
-    browNear: { ...on("top", -4, -42), glass: brow(-1) },
-    browFar: { ...on("top", 37, -43), glass: brow(1) },
+    browNear: { ...on("top", -4, -42), isInner: true, glass: brow(-1) },
+    browFar: { ...on("top", 37, -43), isInner: true, glass: brow(1) },
     // As it opens wide, its mouth comes out of it on a pipe of its own.
     neck: {
       ...on("body", 30, -60),
-      glass: [0, 1, 2].map((i) => ({
-        points: round(6 + i * 13, 0, 13, 41),
-        colors: [IRON],
-        outer: 5,
-        painted: { ...iron, round: 9 },
-      })),
+      isInner: true,
+      wears: ({ mood, moodSteps, attack }) =>
+        mood === "strike" ||
+        (mood === "rest" && !attack && moodSteps < HANGS + 12)
+          ? "out"
+          : undefined,
+      looks: {
+        out: [0, 1, 2].map((i) => ({
+          points: round(6 + i * 13, 0, 13, 41),
+          colors: [IRON],
+          outer: 5,
+          painted: { ...iron, round: 9 },
+        })),
+      },
     },
     maw: {
       ...on("body", 44, -60),
@@ -718,6 +736,7 @@ export const inglecrook: FoeGlass = {
     },
     tongue: {
       ...on("maw", 4, 15),
+      isInner: true,
       late: 0.5,
       hangs: true,
       isLost: true,
@@ -744,6 +763,7 @@ export const inglecrook: FoeGlass = {
     },
     door: {
       ...on("maw", 0, -38),
+      isInner: true,
       late: 0.08,
       points: Math.PI / 2,
       looks: {
