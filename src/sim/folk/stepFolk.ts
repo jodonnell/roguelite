@@ -1,4 +1,5 @@
 import { atHand } from "@/src/sim/atHand"
+import { wantsToTake } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { keepBoons } from "./boons"
 import type { Guest } from "./folk"
@@ -71,10 +72,10 @@ export const stepFolk = (run: Run) => {
     poke(run, guest)
     folkOf(guest.name).step?.(run, guest)
   }
-  // Something else may have used that key up already.
-  const isPressed = hero.held.up && !folk.held.up && hero.takeWait > 0
   folk.held = hero.held
-  if (!isPressed || run.ending || finds.offer || hero.move !== "free") return
+  // Something else may have used that key up already.
+  if (!wantsToTake(hero) || run.ending || finds.offer || hero.move !== "free")
+    return
   const { guest } = atHand(run)
   if (!guest) return
   hero.takeWait = 0

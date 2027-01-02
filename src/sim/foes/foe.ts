@@ -150,8 +150,6 @@ export type Foe = Body & {
   hoard?: Hoard
   /** It is the lucky one: it runs, or fights as its kind does. See `lucky/`. */
   luck?: "runs" | "fights"
-  /** It kneels, or is on the ribbon: see `wild/ribbon.ts`. It holds no room. */
-  isTied?: true
   /** How many things of theirs it has thrown that are still out. */
   out?: number
   /** The other one that it fought with has fallen, or never was there. */

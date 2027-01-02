@@ -17,7 +17,6 @@ import { mix, placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
 import { edgeOfFoes, poolOfFoes } from "./clear"
 import { uprightOf } from "./spells/wrongWayUp"
-import { frightLean } from "./fun"
 import type { Flashes } from "./flashes"
 import { SHOWN_STEPS } from "./danger/blame"
 import { createDuetView } from "./duet"
@@ -83,6 +82,8 @@ const SIGN_FROM = 104
 const SIGN_GAP = 9
 /** So far beside it the sign stands that it lets nobody bounce on it. */
 const FED_UP_ASIDE = 44
+/** So much is seen of the ring around a foe that is kept from harm. */
+const WARD_SEEN = 0.5
 /** How often a boss trembles from side to side before it falls apart. */
 const STANDS_SHAKES = 20
 
@@ -109,7 +110,9 @@ const createFoeView = (foe: Foe) => {
     children: [createHalo(noBootsGlass, 9), createPart(noBootsGlass).view],
   })
   const sign = kindOf(kind).opening ? createOpenSign() : null
-  const view = new Container({ children: [figure.view, ward, fedUp] })
+  // It is less bright than the one within, who still has to be looked out for.
+  ward.alpha = WARD_SEEN
+  const view = new Container({ children: [ward, figure.view, fedUp] })
   if (sign) view.addChildAt(sign.behind, 0)
   let time = 0
   /** How high it has been drawn while its sign is there. */
@@ -188,14 +191,6 @@ const createFoeView = (foe: Foe) => {
       view.position.set(x, y)
       view.rotation = turn
       view.scale.set(wide, tall)
-    },
-    /** Takes all of that back, once it is over. */
-    stand() {
-      if (view.rotation === 0 && view.pivot.y === 0) return
-      view.pivot.set(0, 0)
-      view.position.set(0, 0)
-      view.rotation = 0
-      view.scale.set(1)
     },
     /** At 0 it is glass without light, that isn't really there yet. */
     light(part: number) {
@@ -476,9 +471,6 @@ export const createFoesView = (
         if (run.lucky?.foe === foe)
           foeView.lean(foe, alpha, leanOf(run.lucky, alpha))
         else foeView.turnOver(foe, alpha, upright)
-        const fright = frightLean(run, foe, alpha)
-        if (fright) foeView.lean(foe, alpha, fright)
-        else if (run.fun) foeView.stand()
         foeView.drawSign(foe, alpha, upright, lesson.isShown())
         foeView.light(1)
         foeView.view.visible = !isKept(run, foe)

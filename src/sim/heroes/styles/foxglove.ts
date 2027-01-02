@@ -222,6 +222,7 @@ export const foxglove: Style = {
   attack: {
     press,
     during: gather,
+    aims: true,
     needsNoWeapon: true,
     strike: (run) =>
       castLight(run, {
