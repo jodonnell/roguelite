@@ -149,6 +149,14 @@ const pool = (color: string, light: number, tall: number): Glass => [
       strokes: [wash([-10, 1, 12, 1], tall * 0.9, 0.5, "light")],
     },
   }),
+  {
+    // Its wick.
+    points: [-3, 5, -3, -7, 1, -14, 7, -13, 5, -5, 5, 5],
+    colors: [NIGHT],
+    light: 0.7,
+    outer: 1.5,
+    painted: { high: "#ff8a3a" },
+  },
 ]
 
 /** All that it has melted, heaped up on its head: this is what it is about to pour. */
@@ -529,6 +537,9 @@ const isOut = ({ mood, moodSteps, attack }: Foe) =>
   ((mood === "strike" && moodSteps >= 2) ||
     (mood === "rest" && moodSteps < LIT_AT))
 
+/** It lies on its body, whose edge glows for it: a glow of its own would only cost time. */
+const ON_IT = { light: PALE, shine: 0 } as const
+
 /** An old candle, bent and run down into a skirt, with sleeves too long for it. */
 export const puddlewick: FoeGlass = {
   scale: 1,
@@ -660,31 +671,14 @@ export const puddlewick: FoeGlass = {
       looks: { idle: load },
       wears: (foe) => (isHeaving(foe) ? "idle" : undefined),
     },
-    // What burns in it shines out of it, more and more.
-    glows: {
-      on: "load",
-      at: [0, -34],
-      isBehind: true,
-      isLost: true,
-      light: FLAME,
-      shine: 0.9,
-      wears: (foe) => (isHeaving(foe) ? "idle" : undefined),
-      looks: { idle: [disc(0, 0, 50, 30, AMBER, { light: 1.4, outer: 0 })] },
-    },
     // Some of it is still soft, and swings when it moves.
     drip: {
+      ...ON_IT,
       on: "head",
       at: [-25, -8],
       late: 0.5,
       hangs: true,
       glass: drop(50, 10),
-    },
-    shortDrip: {
-      on: "head",
-      at: [-7, -4],
-      late: 0.35,
-      hangs: true,
-      glass: drop(24, 8),
     },
     // Too much for one head: some runs over.
     runs: {
@@ -698,6 +692,7 @@ export const puddlewick: FoeGlass = {
     },
     face: { on: "neck", at: [2, -34] },
     eyes: {
+      ...ON_IT,
       on: "face",
       blinks: true,
       wears: eyesOf,
@@ -710,10 +705,17 @@ export const puddlewick: FoeGlass = {
         tired: lamps(EYES, "tired"),
       },
     },
-    farBrow: { on: "face", at: [26, -25], gazes: 3, glass: brow(13) },
-    nearBrow: { on: "face", at: [-7, -26], gazes: 3, glass: brow(15) },
+    farBrow: { ...ON_IT, on: "face", at: [26, -25], gazes: 3, glass: brow(13) },
+    nearBrow: {
+      ...ON_IT,
+      on: "face",
+      at: [-7, -26],
+      gazes: 3,
+      glass: brow(15),
+    },
     // Its nose runs, as noses do in a draft.
     nose: {
+      ...ON_IT,
       on: "face",
       at: [10, -4],
       late: 0.3,
@@ -722,6 +724,7 @@ export const puddlewick: FoeGlass = {
       glass: drop(23, 7.5),
     },
     mouth: {
+      ...ON_IT,
       on: "face",
       at: [0, 12],
       wears: mouthOf,
@@ -730,11 +733,12 @@ export const puddlewick: FoeGlass = {
         gasp: mouth(7, 9, true),
         pressed,
         windup: mouth(8, 11, true),
-        strike: mouth(15, 13, true),
+        strike: mouth(13, 11, true),
         rest: mouth(6, 8),
       },
     },
     pool: {
+      ...ON_IT,
       on: "head",
       at: [0, -16],
       looks: {
@@ -743,19 +747,6 @@ export const puddlewick: FoeGlass = {
         strike: pool(AMBER, 1.5, 11),
         rest: pool(DEEP_PINK, 0.8, 8),
       },
-    },
-    wick: {
-      on: "head",
-      at: [1, -14],
-      glass: [
-        {
-          points: [-4, 3, -4, -9, 0, -16, 6, -15, 4, -7, 4, 3],
-          colors: [NIGHT],
-          light: 0.7,
-          outer: 1.5,
-          painted: { high: "#ff8a3a" },
-        },
-      ],
     },
     flame: {
       on: "head",
@@ -772,7 +763,7 @@ export const puddlewick: FoeGlass = {
       late: 0.7,
       hangs: true,
       light: SMOKE,
-      shine: 0.15,
+      shine: 0,
       isLost: true,
       wears: (foe) =>
         isOut(foe) && foe.mood === "rest" && foe.moodSteps > 8
@@ -919,7 +910,6 @@ export const puddlewick: FoeGlass = {
         load: { tall: 0.1, wide: -0.25, y: 14 },
         flame: { y: -40 },
         drip: { tall: -0.6 },
-        shortDrip: { tall: -0.5 },
         nose: { tall: -0.3 },
       },
       steps: 3,
@@ -938,7 +928,6 @@ export const puddlewick: FoeGlass = {
             nearSleeve: { turn: -1.1, tall: -0.35 },
             farSleeve: { turn: -1.5, tall: -0.4, wide: -0.2 },
             drip: { tall: -0.6 },
-            shortDrip: { tall: -0.5 },
             nose: { tall: -0.3 },
           },
           steps: 7,
@@ -954,7 +943,6 @@ export const puddlewick: FoeGlass = {
             nearSleeve: { turn: -1.35, tall: -0.5 },
             farSleeve: { turn: -1.85, tall: -0.6, wide: -0.3 },
             drip: { tall: -0.6 },
-            shortDrip: { tall: -0.5 },
             nose: { tall: -0.3 },
           },
           steps: 9,
@@ -974,7 +962,6 @@ export const puddlewick: FoeGlass = {
         nearSleeve: { turn: -1.35, tall: -0.5 },
         farSleeve: { turn: -1.85, tall: -0.6, wide: -0.3 },
         drip: { tall: -0.6 },
-        shortDrip: { tall: -0.5 },
         nose: { tall: -0.3 },
       },
       steps: 8,

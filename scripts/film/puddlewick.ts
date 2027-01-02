@@ -17,6 +17,7 @@ type Take = Readonly<{
   room?: Readonly<{ room: RoomName; floor: number; column: number }>
   isWarded?: boolean
   isCrowned?: boolean
+  facing?: -1 | 1
 }>
 
 const candles =
@@ -30,6 +31,7 @@ const candles =
     room = KITCHEN,
     isWarded = false,
     isCrowned = false,
+    facing = -1,
   }: Take) =>
   (): Scene =>
     inRoom({
@@ -46,7 +48,7 @@ const candles =
             health: 30,
           })
           foe.stunSteps = 1
-          foe.facing = -1
+          foe.facing = facing
           if (isCrowned) Object.assign(foe, crown(foe))
         }
       },
@@ -75,8 +77,8 @@ export const puddlewickFilms = {
     },
     steps: 260,
   }),
-  /** Nobody is near: how it passes the time. */
-  "puddlewick-alone": candles({ away: 12, steps: 340, skips: 1 }),
+  /** It looks the other way: how it passes the time. */
+  "puddlewick-alone": candles({ away: 3, facing: 1, steps: 340, skips: 1 }),
   /** Its champion wears its glass. */
   "puddlewick-crowned": candles({
     isCrowned: true,
