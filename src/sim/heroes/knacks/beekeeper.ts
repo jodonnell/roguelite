@@ -40,7 +40,9 @@ import { stingInSmoke } from "./bees/smoke"
  */
 
 const FIRST_STING = 12
-const STING_EVERY = 32
+const STING_EVERY = 34
+/** All of her comes down with her hive on her back, and not with her dipper alone. */
+const PLUNGES = 1.7
 /** What each of those takes that go for whoever struck at their keeper, in stings. */
 const CROSS_DAMAGE = 6
 const CROSS_PUSH = 0.6
@@ -243,6 +245,7 @@ export const beekeeper: Knack<BeekeeperKnack> = {
 
   // No shield is of use against the floor.
   strike({ flung, lift }, _, blow) {
+    if (blow.kind === "plunge") blow.damage *= PLUNGES
     if (blow.kind !== "knack") return
     const isOwn = flung?.struck[0] === blow.foe.id || lift?.foe === blow.foe.id
     if (blow.isLight) blow.isPiercing = true

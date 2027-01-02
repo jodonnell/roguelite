@@ -93,6 +93,27 @@ describe("a dab of her dipper", () => {
   })
 })
 
+describe("a plunge of hers", () => {
+  it("strikes no less than a dab, and has honey and a bee in it", () => {
+    const dabbed = facing(NEAR)
+    point(dabbed.run)
+    const byDab = 1000 - dabbed.foe.health
+    const { run, foe } = facing(0)
+    foe.health = 1000
+    Object.assign(run.hero, {
+      y: foe.y - foe.height - 2 * CELL,
+      isGrounded: false,
+    })
+    play(run, { down: true, attack: true }, 1)
+    playUntil(run, () => foe.health < 1000, { down: true })
+    const { health } = foe
+    play(run, {}, 1)
+    expect(1000 - health).toBeGreaterThanOrEqual(byDab)
+    expect(knackOf(run).honey[foe.id] ?? 0).toBeGreaterThan(run.step)
+    expect(count(run, "home")).toBe(run.stats.bees - 1)
+  })
+})
+
 describe("a bee on its foe", () => {
   const stinging = () => {
     const { run, foe } = facing(NEAR)

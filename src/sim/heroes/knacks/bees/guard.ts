@@ -26,7 +26,7 @@ import {
 const BEES_TO_GUARD = 3
 const SAFE_STEPS = 40
 const GUARD_FREEZE = 6
-const DOWN_STEPS = 420
+const DOWN_STEPS = 270
 /** They can't be caught before they lie somewhere. */
 const TUMBLE_STEPS = 16
 const GRAVITY = 1
