@@ -14,7 +14,6 @@ import {
 import { isOver, panY, scalesIn, sideOf } from "./foes/hundredwightHeft"
 import { SPILLS } from "./foes/butlerflyTray"
 import { knockHoop } from "./foes/hundredwightRing"
-import { hop } from "./foes/mothball"
 import { lordShotOf } from "./lords/shots"
 import { tell } from "./furniture/piece"
 import { payBack, sendHeirloomBack } from "./hunter/coins"
@@ -154,7 +153,6 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
   if (shot.look === "wave") turnAtWall(run, shot)
   if (shot.look === "pip") return !takeRoot(run, shot)
   if (shot.look === "ounce") lieInPan(run, shot)
-  if (shot.look === "mothball") hop(run, shot)
   if (!["gust", "pin"].includes(shot.look)) return true
   // It keeps to the ground, up and down slopes, and ends where that does.
   const floor = walkTo(gridOf(run), { x: shot.wasX, y: shot.y }, shot.x)

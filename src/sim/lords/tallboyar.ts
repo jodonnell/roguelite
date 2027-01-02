@@ -6,17 +6,14 @@ export const tallboyar = {
   madeOf: "wood",
   pocket: "ribbon",
   gossip: {
-    fear: "The Tallboyar? Whoever jumps on a drawer that rattles. The bottom falls out of it, and he can't breathe.",
+    fear: "The Tallboyar? His own two hands. Be gone as they clap, and he can't get them apart.",
     worth:
       "The Tallboyar never threw a thing away. There is gold in him, between the socks.",
     aim: "The Tallboyar? Go up him. Strike the cuff that grabs at you, and it pulls you to the next lock.",
   },
   attacks: {
-    known: ["grabs", "shuts", "drops", "leans"],
+    known: ["grabs", "shuts", "claps", "leans", "slaps"],
     // Whoever comes in doesn't stand on him yet.
-    instead: { shuts: "grabs", leans: "grabs" },
-  },
-  shots: {
-    mothball: { batted: 1.2 },
+    instead: { shuts: "grabs", leans: "grabs", slaps: "grabs" },
   },
 } as const satisfies Lord

@@ -54,10 +54,10 @@ export type Cue = Readonly<
     /** What only this hero can do is at hand again. */
     | { type: "knackReady"; hero: HeroName }
     | { type: "dash"; hero: HeroName }
-    /** A foot of the hero comes down as it runs. */
-    | { type: "footstep"; hero: HeroName; isLeft: boolean }
+    /** A foot of the hero comes down as it runs, on the ground of this part. */
+    | { type: "footstep"; hero: HeroName; isLeft: boolean; part: number }
     /** `fall` is how hard: 0 for a hop, and 1 for as fast as it can fall. */
-    | { type: "land"; hero: HeroName; fall: number }
+    | { type: "land"; hero: HeroName; fall: number; part: number }
     /** What found weapons do beside that. */
     | { type: "charged" | "toll" | "catch" | "scoop" | "serve" }
     | { type: "plunge" }
