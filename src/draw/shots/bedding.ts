@@ -52,30 +52,6 @@ const pillow: Glass = [
   },
 ]
 
-/** A mothball, as large as a head, and pressed by hand. */
-const mothball: Glass = [
-  {
-    points: oval(0, 0, 41),
-    colors: ["#e4dcff"],
-    light: 1.3,
-    outer: 6.5,
-    painted: {
-      deep: "#7a68c8",
-      high: "#ffffff",
-      round: 22,
-      strokes: [
-        ...[-20, 0, 20].map((y) =>
-          line([-34, y - 5, 0, y + 5, 34, y - 5], 3, {
-            paint: "#8a78d0",
-            strength: 0.55,
-          }),
-        ),
-        spot(oval(-15, -18, 8, 6), "#ffffff"),
-      ],
-    },
-  },
-]
-
 /** One honk: it opens to the right, as a mouth does. */
 const honk: Glass = [
   [-34, 22],
@@ -108,7 +84,7 @@ const honk: Glass = [
   }
 })
 
-export const beddingShotGlass = [pillow, mothball, honk]
+export const beddingShotGlass = [pillow, honk]
 
 export const beddingShots = {
   pillow(glow) {
@@ -131,16 +107,6 @@ export const beddingShots = {
         const wobble = Math.sin(age * 0.45) * 0.05
         view.rotation = Math.sin(shot.x + age * 0.12) * 0.16
         view.scale.set(SCALE * (1 - long + wobble), SCALE * (1 + long - wobble))
-      },
-    }
-  },
-  mothball(glow) {
-    const view = shotGlass(mothball, glow)
-    return {
-      view,
-      draw(shot, age) {
-        view.rotation = age * (shot.vx === 0 ? 0.05 : Math.sign(shot.vx) * 0.13)
-        view.scale.set(SCALE)
       },
     }
   },

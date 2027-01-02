@@ -293,7 +293,6 @@ export const readBook = (): Book => ({
   shots: [
     "ball",
     "blot",
-    "mothball",
     "candle",
     "charm",
     "chick",
