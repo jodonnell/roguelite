@@ -252,6 +252,8 @@ export type FoeKind = Readonly<{
   swarm?: number
   /** All of its swarm strike at once, and don't take turns with others. */
   strikesTogether?: boolean
+  /** No two of this kind attack at once: they would ask for the same answer at two places. */
+  oneAtATime?: boolean
   /** Whether it can be fought where its feet are here. Everywhere, if nothing is said. */
   fits?: (grid: Grid, x: number, y: number) => boolean
   /** What it falls apart into. The room isn't clear until these fall too. */

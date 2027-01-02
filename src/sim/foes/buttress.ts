@@ -112,6 +112,7 @@ export const buttress: FoeKind = {
   weight: 7,
   touch: 15,
   gold: 17,
+  oneAtATime: true,
   goesWith: ["dingle", "sockdolager", "dandelord", "sloshpot"],
   isBodyHarmless: () => true,
   parts(foe) {

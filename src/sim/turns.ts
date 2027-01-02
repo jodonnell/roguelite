@@ -86,7 +86,9 @@ export const mayBegin = (foe: Foe, run: Run): boolean => {
     return false
   if (
     attacking.some(
-      ({ mood, moodSteps }) => mood === "windup" && moodSteps < apart,
+      ({ kind, mood, moodSteps }) =>
+        (kind === foe.kind && kindOf(kind).oneAtATime) ||
+        (mood === "windup" && moodSteps < apart),
     )
   )
     return false

@@ -71,6 +71,26 @@ const CROWDS: readonly (readonly FoeName[])[] = [
   ["overdue", "omnibus", "biter", "puddlewick"],
 ]
 
+describe("two large ones of a kind", () => {
+  it.each<FoeName>(["buttress", "rodomontade"])(
+    "never ask for the same answer at two places at once: %s",
+    (name) => {
+      const run = fight([name, name, name, name])
+      const { hero } = run
+      let strikes = 0
+      for (let step = 0; step < 1500; step += 1) {
+        hero.safeSteps = 1e6
+        play(run, {}, 1)
+        const isAtIt = ({ mood }: Foe) => mood === "windup" || mood === "strike"
+        const busy = foesOf(run).filter(isAtIt)
+        if (busy.some(({ mood }) => mood === "strike")) strikes += 1
+        expect(busy.length).toBeLessThan(2)
+      }
+      expect(strikes).toBeGreaterThan(0)
+    },
+  )
+})
+
 describe.each(CROWDS.map((names) => [names.join(", "), names] as const))(
   "the foes %s",
   (_, names) => {
