@@ -5,6 +5,7 @@ import {
   type Foe,
   type FoeKind,
   FOE_GRAVITY,
+  type Part,
   setMood,
   turnToHero,
   wayToHero,
@@ -13,19 +14,53 @@ import {
 const NOTICES = 12 * CELL
 const TODDLE_SPEED = 3.2
 /** They admire heroes from so far away, each from a place of its own behind the last. */
-const RESPECT = 2.6 * CELL
-const IN_A_ROW = 0.75 * CELL
-const ROW = 4
+const RESPECT = 2.8 * CELL
+const IN_A_ROW = CELL
+/** So many are in it, each a little later than the one before. */
+export const ROW = 4
 /** So near to its place it stands still. */
 const THERE = 10
 const IDLE_STEPS = 16
-const WINDUP_STEPS = 44
+/**
+ * In which steps of its wind-up it begins with each part of it, if it is the first of its
+ * row: it starts, sinks back into its shell, stands up out of that, and snaps shut.
+ */
+export const WINDUP = { gathers: 7, opens: 20, snaps: 51, jumps: 62 } as const
+/** Each goes up so much later than the one before it, as corn pops. */
+const POPS_APART = 4
+/** So long it takes it to be back in its shell. */
+const CLOSES = 3
+/** How far it stands out of its shell. */
+const STANDS_OUT = 46
+/** And how far its wings do, to each side. */
+const ARMS = 8
 const REST_STEPS = 64
 const UP = 17
 const MOST_ACROSS = 17
 /** So long it is in the air, if it lands as high as it began. */
 const FLIGHT_STEPS = Math.round((2 * UP) / FOE_GRAVITY)
 const TRAMPLES = 9
+
+/** How much later than the first of its row it does everything. */
+export const lagOf = ({ id }: Pick<Foe, "id">) => (id % ROW) * POPS_APART
+
+/** What stands out of its shell can be hit as well. */
+const yolkOf = (foe: Foe): readonly Part[] => {
+  const { mood, moodSteps } = foe
+  const isOpen =
+    mood === "windup" &&
+    moodSteps >= WINDUP.opens + lagOf(foe) &&
+    moodSteps < WINDUP.snaps + CLOSES + lagOf(foe)
+  if (!isOpen) return []
+  const { left, right, top, bottom } = boxOf(foe)
+  const box = {
+    left: left - ARMS,
+    right: right + ARMS,
+    top: top - STANDS_OUT,
+    bottom,
+  }
+  return [{ box, hurts: false }]
+}
 
 const hasJumped = ({ events }: Run) =>
   events.some(({ type }) => type === "jump" || type === "airJump")
@@ -73,8 +108,8 @@ const fly = (foe: Foe, { hero }: Run) => {
 export const yolkel: FoeKind = {
   name: "Yolkel",
   mark: "Y",
-  width: 42,
-  height: 50,
+  width: 60,
+  height: 70,
   health: 8,
   weight: 0.6,
   touch: 7,
@@ -88,6 +123,7 @@ export const yolkel: FoeKind = {
     foe.mood === "strike" && foe.vy > 0
       ? { box: boxOf(foe), damage: TRAMPLES }
       : null,
+  parts: yolkOf,
   act(foe, run) {
     switch (foe.mood) {
       case "idle":
@@ -99,9 +135,7 @@ export const yolkel: FoeKind = {
       case "windup":
         foe.vx = 0
         turnToHero(foe, run)
-        // One after the other, as corn pops.
-        if (foe.moodSteps >= WINDUP_STEPS + (foe.id % ROW) * 4)
-          setMood(foe, "strike")
+        if (foe.moodSteps >= WINDUP.jumps + lagOf(foe)) setMood(foe, "strike")
         break
       case "strike":
         if (!fly(foe, run)) break

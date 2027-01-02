@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const ROOM = `
@@ -46,6 +46,36 @@ describe("the yolkel", () => {
     expect(mood(run)).toBe("windup")
     playUntil(run, () => mood(run) === "strike")
     playUntil(run, () => !eggOf(run).isGrounded)
+  })
+
+  it("goes up one after the other, if there is a row of them", () => {
+    const run = begin()
+    const { foes } = run.rooms[run.at]
+    const [first] = foes
+    for (const i of [1, 2, 3])
+      foes.push(createFoe("yolkel", first.id + i, first.x + i * CELL, first.y))
+    const wentUp = new Set<number>()
+    play(run, { jump: true }, 2)
+    while (wentUp.size < foes.length) {
+      play(run, {}, 1)
+      const rising = foes.filter(
+        ({ id, mood: does }) => does === "strike" && !wentUp.has(id),
+      )
+      expect(rising.length).toBeLessThanOrEqual(1)
+      for (const { id } of rising) wentUp.add(id)
+    }
+  })
+
+  it("can be hit where it stands up out of its shell, until it snaps shut", () => {
+    const run = begin()
+    const tall = () => Math.min(...boxesOf(eggOf(run)).map(({ top }) => top))
+    const before = tall()
+    play(run, { jump: true }, 2)
+    expect(tall()).toBe(before)
+    playUntil(run, () => tall() < before)
+    expect(mood(run)).toBe("windup")
+    playUntil(run, () => tall() === before)
+    expect(mood(run)).toBe("windup")
   })
 
   it("comes down where the hero came down", () => {

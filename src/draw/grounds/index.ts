@@ -12,7 +12,6 @@ import { hatboa } from "./hatboa"
 import { rubric } from "./rubric"
 import { skylurk } from "./skylurk"
 import { rodomontade } from "./rodomontade"
-import { yolkel } from "./yolkel"
 import { sockdolager } from "./sockdolager"
 
 /** Those that do something to the floor. */
@@ -27,7 +26,6 @@ const grounds: Partial<Record<FoeName, () => Ground>> = {
   rubric,
   skylurk,
   rodomontade,
-  yolkel,
   sockdolager,
 }
 
