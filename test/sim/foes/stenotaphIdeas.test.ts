@@ -72,7 +72,7 @@ it.each(IDEAS)("has him do it again and again: %s", (idea) => {
   foe.attack = "ready"
   setMood(foe, "idle")
   let was = ""
-  for (let i = 0; i < 4000; i += 1) {
+  for (let i = 0; i < 6000; i += 1) {
     run.hero.safeSteps = 99
     play(run, {}, 1)
     const now = `${foe.mood} ${foe.attack}`
