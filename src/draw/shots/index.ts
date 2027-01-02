@@ -15,12 +15,12 @@ import { insomniarchShotGlass, insomniarchShots } from "./insomniarch"
 import { organShotGlass, organShots } from "./organ"
 import { ounceShotGlass, ounceShots } from "./ounce"
 import { pinShot } from "./pin"
+import { pipGlass, pipShot } from "./pip"
 import { realmShotGlass, realmShots } from "./realms"
 import { roofShotGlass, roofShots } from "./roofs"
 import { sentShotGlass, sentShotHalos, sentShots } from "./sent"
 import type { ShotView } from "./shotView"
 import { tomeGlass, tomeShot } from "./tome"
-import { weedGlass, weedShots } from "./weeds"
 import { willShotGlass, willShots } from "./will"
 
 type Create = (glow: string) => ShotView
@@ -65,7 +65,7 @@ export const shotPictures: Readonly<Record<ShotLook, ShotPicture>> = {
   ...family(roofShots, roofShotGlass),
   ...family(insomniarchShots, insomniarchShotGlass, insomniarchShotGlass),
   ...family(dishShots, dishGlass),
-  ...family(weedShots, weedGlass, weedGlass),
+  ...family({ pip: pipShot }, [pipGlass], [pipGlass]),
   ...family(willShots, willShotGlass, willShotGlass),
   ...family(gearShots, gearShotGlass),
   ...family(againShots, againShotGlass, againShotHalos),

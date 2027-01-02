@@ -1,15 +1,15 @@
 import { launch } from "@/src/sim/shots"
 import type { Champion } from "./champion"
 
-/** Where its three drops go, from where the hero is: beyond, short, and there. */
-const DROPS = [210, -210, 0]
-const DROP_EVERY = 13
-const FLIGHT_STEPS = 92
-const GRAVITY = 0.213
+const DROPS = 4
+/** Long enough apart to see where each one goes. */
+const DROP_EVERY = 24
+const FLIGHT_STEPS = 76
+const GRAVITY = 0.28
 
 /**
- * It spits up three great drops of wax, and where they come down the floor burns.
- * Cut them in the air, or keep to the gaps.
+ * It throws up great drops of its wax, one after the other, and each comes down where
+ * the hero was. Keep walking, and best towards it: then it has none left for a while.
  */
 export const puddlewick: Champion = {
   name: "Nanny Drip",
@@ -25,21 +25,21 @@ export const puddlewick: Champion = {
     strike(foe, run) {
       foe.vx = 0
       const i = (foe.moodSteps - 1) / DROP_EVERY
-      if (Number.isInteger(i) && i < DROPS.length) {
+      if (Number.isInteger(i) && i < DROPS) {
         const y = foe.y - foe.height
-        const to = run.hero.x + DROPS[i] * foe.facing
+        const { hero } = run
         launch(run, {
           look: "drop",
-          size: 40,
+          size: 48,
           damage: 12,
           gravity: GRAVITY,
           x: foe.x,
           y,
-          vx: (to - foe.x) / FLIGHT_STEPS,
-          vy: foe.height / FLIGHT_STEPS - (GRAVITY * FLIGHT_STEPS) / 2,
+          vx: (hero.x - foe.x) / FLIGHT_STEPS,
+          vy: (hero.y - y) / FLIGHT_STEPS - (GRAVITY * FLIGHT_STEPS) / 2,
         })
       }
-      return i < DROPS.length ? "on" : "done"
+      return i < DROPS - 1 ? "on" : "done"
     },
   },
 }

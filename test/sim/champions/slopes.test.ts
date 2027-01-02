@@ -68,8 +68,7 @@ const begin = (kind: FoeName, foeAt: number, heroAt: number) => {
   let isDone = false
   const isOver = () => {
     isDone ||= foe.mood === "rest"
-    // Its next attack may begin before the last of the wax is out.
-    return isDone && (run.shots.length === 0 || foe.mood === "windup")
+    return isDone && run.shots.length === 0
   }
   return { run, hero, foe, grid, isOver }
 }
@@ -104,16 +103,6 @@ describe("on a hill", () => {
       return far.length > 0 && run.shots.length === 0
     })
     expect(Math.max(...far) - Math.min(...far)).toBeGreaterThan(10 * CELL)
-  })
-
-  it("a drop burns where it came down, on the ground", () => {
-    const { run, grid } = begin("puddlewick", 14, 20)
-    playUntil(run, () => run.shots.some(({ look }) => look === "puddle"))
-    for (const { look, x, y } of run.shots) {
-      if (look !== "puddle") continue
-      expect(isStoneAt(grid, x, y + 2)).toBe(true)
-      expect(isStoneAt(grid, x, y - 2)).toBe(false)
-    }
   })
 
   it("a ball bounces off the ground, and never gets into it", () => {

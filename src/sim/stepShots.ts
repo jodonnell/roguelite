@@ -14,7 +14,6 @@ import { goItsWay, meetWall, returnShot, sendBack, SUNG } from "./shotWays"
 import { fillLadle, isLadleFull } from "./soup"
 import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
-import { mow } from "./weeds"
 
 /** From how near a firefly finds a foe, and how sharply it turns to it. */
 const SEEK_WITHIN = 620
@@ -75,10 +74,7 @@ export const cutShots = (run: Run, box: Box) => {
     // One that lies on the springs of the eiderdowager is only cleared away.
     if (shot.look === "pillow" && shot.isDown) burst(run, shot)
     else if (shot.look === "chick") hitBack(run, shot)
-    else if (shot.look === "sprout") {
-      burst(run, shot)
-      mow(run, shot)
-    } else if (meetByCraft(run, shot)) continue
+    else if (meetByCraft(run, shot)) continue
     else if (canScoop(run, shot)) {
       takeAway(run, shot)
       fillLadle(run, run.stats.ladleful)

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { champions } from "@/src/sim/champions"
 import { CELL } from "@/src/sim/grid"
 import { dodges } from "../dodger"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -246,6 +247,17 @@ describe("Madam Carillon", () => {
 })
 
 describe("Mother Gibbous", () => {
+  it("hangs there dazed once it has swung back", () => {
+    const { run, foe } = meet("moonbob", { picture: GALLERY, aside: 3 })
+    untilTrick(run, foe)
+    run.hero.safeSteps = 1e6
+    playUntil(run, () => foe.dazedSteps > 0, {}, 400)
+    const { x } = foe
+    play(run, {}, 60)
+    expect(Math.abs(foe.x - x)).toBeLessThan(CELL / 2)
+    expect(foe.dazedSteps).toBeGreaterThan(0)
+  })
+
   it("sheds stars on the side to which it has swung, and nowhere else", () => {
     const options = { picture: GALLERY, aside: 2 }
     const { run, foe } = meet("moonbob", options)
@@ -292,27 +304,62 @@ describe("The Complete Works", () => {
   })
 })
 
-describe("Nanny Drip", () => {
-  it("lets the floor burn where its drops come down, and then no more", () => {
-    const { run, foe } = meet("puddlewick")
+describe("the floor after the trick of a champion", () => {
+  /** What lies there for longer than this is in the way. */
+  const SOON = 30
+
+  it.each(HARMFUL)("is free again soon after that of the %s", (kind, place) => {
+    const { run, foe } = meet(kind, place)
+    const lies = new Map<object, number>()
     untilTrick(run, foe)
     run.hero.safeSteps = 1e6
-    playUntil(run, () => looks(run).join() === "puddle,puddle,puddle")
-    for (const { y } of run.shots) expect(y).toBe(foe.y)
-    const burning = [...run.shots]
-    playUntil(run, () => !run.shots.some((shot) => burning.includes(shot)))
+    for (let i = 0; i < 400; i += 1) {
+      // Each of its attacks is its trick.
+      if (foe.reign && "strike" in (champions[kind]?.trick ?? {}))
+        foe.reign.attacks = 1
+      play(run, {}, 1)
+      for (const shot of run.shots) {
+        const isStill = shot.vx === 0 && shot.vy === 0
+        lies.set(shot, isStill ? (lies.get(shot) ?? 0) + 1 : 0)
+      }
+    }
+    expect(Math.max(0, ...lies.values())).toBeLessThanOrEqual(SOON)
+  })
+})
+
+describe("Nanny Drip", () => {
+  /** Where each of her drops comes down, with the hero going on like this. */
+  const drops = (buttons: Parameters<typeof play>[1]) => {
+    const { run, hero, foe } = meet("puddlewick", { aside: 9 })
+    untilTrick(run, foe)
+    playUntil(run, isAt(foe, "strike"))
+    hero.safeSteps = 1e6
+    const fell: { to: number; hero: number }[] = []
+    playUntil(
+      run,
+      () => {
+        for (const { type, x = 0 } of run.events as {
+          type: string
+          x?: number
+        }[])
+          if (type === "burst") fell.push({ to: x, hero: hero.x })
+        return foe.mood === "rest" && run.shots.length === 0
+      },
+      buttons,
+    )
+    return fell
+  }
+
+  it("hits whoever stands still with each of her drops", () => {
+    const fell = drops({})
+    expect(fell.length).toBeGreaterThan(2)
+    for (const { to, hero } of fell)
+      expect(Math.abs(to - hero)).toBeLessThan(CELL / 2)
   })
 
-  it("burns nothing with a drop that is cut", () => {
-    const { run, hero, foe } = meet("puddlewick")
-    untilTrick(run, foe)
-    playUntil(run, () => looks(run).includes("drop"))
-    const [shot] = run.shots
-    Object.assign(shot, { x: hero.x + hero.facing * CELL, y: hero.y - CELL })
-    run.shots = [shot]
-    play(run, { attack: true }, 10)
-    expect(looks(run)).not.toContain("puddle")
-    expect(run.shots).not.toContain(shot)
+  it("misses whoever keeps walking", () => {
+    for (const { to, hero } of drops({ right: true }))
+      expect(Math.abs(to - hero)).toBeGreaterThan(CELL)
   })
 })
 

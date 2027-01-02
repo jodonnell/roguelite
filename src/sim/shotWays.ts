@@ -2,15 +2,7 @@ import type { Direction } from "./body"
 import { hitBack } from "./chick"
 import { mightOf } from "./finds/harm"
 import { type Foe, foeWith } from "./foes/foe"
-import {
-  CELL,
-  cellAt,
-  type Grid,
-  isSlope,
-  isStoneAt,
-  isThin,
-  SLOPES,
-} from "./grid"
+import { CELL, cellAt, type Grid, isSlope, isStoneAt, SLOPES } from "./grid"
 import { isOver, panY, scalesIn, sideOf } from "./foes/hundredwightHeft"
 import { SPILLS } from "./foes/butlerflyTray"
 import { knockHoop } from "./foes/hundredwightRing"
@@ -21,16 +13,13 @@ import { payBack, sendHeirloomBack } from "./hunter/coins"
 import { launch, type Shot, type ShotLook } from "./shots"
 import { walkTo } from "./slopes"
 import type { Run } from "./state"
-import { WEED } from "./weeds"
 
 /*
  * What some shots do that others don't: some spill, some bounce, some keep to the
  * floor, and one can be hit back.
  */
 
-/** Burning wax that has come down lies there for so long. */
-const PUDDLE = { look: "puddle", size: 44, damage: 12, lasts: 150 } as const
-/** And a chip of a bell sticks in the floor. */
+/** A chip of a bell sticks in the floor. */
 const SHARD = { look: "shard", size: 46, damage: 9, lasts: 540 } as const
 /** What is left of a bounce in the next. */
 const BOUNCINESS = 0.96
@@ -86,22 +75,10 @@ const lieDown = (
   launch(run, { ...what, gravity: 0, x, y: floor, vx: 0, vy: 0, thrower })
 }
 
-/** Has a pip take root on a ledge, if it falls onto one. Tells whether it does. */
-const takeRoot = (run: Run, shot: Shot): boolean => {
-  const { x, y, wasY, vy, thrower } = shot
-  const row = Math.floor(y / CELL)
-  if (vy <= 0 || wasY > row * CELL) return false
-  if (!isThin(cellAt(gridOf(run), Math.floor(x / CELL), row))) return false
-  launch(run, { ...WEED, gravity: 0, x, y: row * CELL, vx: 0, vy: 0, thrower })
-  return true
-}
-
 /** A shot has gone into something solid. */
 export const meetWall = (run: Run, shot: Shot) => {
   if (shot.vy <= 0 || shot.isFriendly) return
   const { look } = shot
-  if (look === "drop") lieDown(run, shot, PUDDLE)
-  if (look === "pip") lieDown(run, shot, WEED)
   if (look === "broth" || look === "pudding") {
     for (const { aside, ...spill } of SPILLS[look])
       lieDown(run, { ...shot, x: shot.x + aside }, spill)
@@ -149,7 +126,6 @@ const lieInPan = (run: Run, shot: Shot) => {
 export const goItsWay = (run: Run, shot: Shot): boolean => {
   bounce(run, shot)
   if (shot.look === "wave") turnAtWall(run, shot)
-  if (shot.look === "pip") return !takeRoot(run, shot)
   if (shot.look === "ounce") lieInPan(run, shot)
   if (shot.look === "mothball") hop(run, shot)
   if (!["gust", "crown", "pin"].includes(shot.look)) return true

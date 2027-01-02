@@ -48,7 +48,6 @@ const SIZES: Partial<Readonly<Record<ShotLook, number>>> = {
   seed: 24,
   shard: 40,
   slate: 38,
-  sprout: 70,
   squeal: 40,
   star: 34,
   tome: 90,
