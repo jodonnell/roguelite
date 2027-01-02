@@ -12,8 +12,9 @@ export const paintNothing = async (page: Page) => {
     Object.assign(window, {
       Worker: class extends EventTarget {
         onerror?: () => void
-        postMessage(job: { kind?: string }) {
-          if (job.kind) setTimeout(() => this.onerror?.())
+        postMessage(job: string | { kind?: string }) {
+          if (typeof job === "string" || job.kind)
+            setTimeout(() => this.onerror?.())
         }
         terminate() {}
       },

@@ -1,6 +1,7 @@
 import { heroMiddle } from "@/src/sim/finds/harm"
 import type { Help } from "@/src/sim/help"
 import type { Harm } from "@/src/sim/heroes/knacks/knack"
+import type { Run } from "@/src/sim/state"
 import { show } from "@/src/sim/tricks/around"
 import { memoryOf, type Trick } from "./trick"
 
@@ -23,6 +24,13 @@ const isAttack = ({ by }: Harm) => {
   return "foe" in by ? by.foe.mood === "strike" : "shot" in by || "trap" in by
 }
 
+/** From here on all are as fast as they usually are. */
+const giveBack = (run: Run) => {
+  const second = secondOf(run)
+  if (second.usual) run.help = second.usual
+  second.usual = null
+}
+
 export const longSecond: Trick = {
   slipped(run, harm) {
     const second = secondOf(run)
@@ -34,6 +42,8 @@ export const longSecond: Trick = {
   // It is slow only while the foes have their turn, so that nothing else hears of it.
   step(run) {
     const second = secondOf(run)
+    // The hero has fallen in the middle of it, and was helped up again.
+    giveBack(run)
     second.rests = Math.max(0, second.rests - 1)
     if (second.left === 0) return
     second.left -= 1
@@ -41,9 +51,5 @@ export const longSecond: Trick = {
     run.help = { ...run.help, pace: run.help.pace * PACE }
     if (second.left === 0) show(run, "longSecond", "ends", heroMiddle(run))
   },
-  hear(run) {
-    const second = secondOf(run)
-    if (second.usual) run.help = second.usual
-    second.usual = null
-  },
+  hear: giveBack,
 }

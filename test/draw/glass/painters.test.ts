@@ -1,3 +1,4 @@
+import { createAhead } from "@/src/draw/glass/ahead"
 import { type Job, nameOf, type Result } from "@/src/draw/glass/jobs"
 import { createPainters, keyOf } from "@/src/draw/glass/painters"
 import type { RoomPlan } from "@/src/draw/glass/room"
@@ -43,11 +44,15 @@ const createStudio = () => {
     }
     return worker
   }
-  const painters = createPainters(() => {
-    const worker = createWorker()
-    workers.push(worker)
-    return worker
-  }, 2)
+  const painters = createPainters(
+    () => {
+      const worker = createWorker()
+      workers.push(worker)
+      return worker
+    },
+    2,
+    createAhead(),
+  )
   /** The one that paints this room now. */
   const at = (job: Job) =>
     workers.find((worker) => worker.job && nameOf(worker.job) === nameOf(job))
@@ -137,4 +142,18 @@ test("painters end too if what is painted is asked for in each frame", () => {
   }
   expect(studio.running()).toBe(0)
   vi.useRealTimers()
+})
+
+test("what isn't urgent is painted one by one, and after all else", () => {
+  const studio = createStudio()
+  studio.painters.want([first, second, third], 1)
+  expect(studio.at(first)).toBeDefined()
+  expect(studio.at(second)).toBeUndefined()
+  studio.at(first)?.finish()
+  studio.painters.goOn()
+  expect(studio.at(second)).toBeDefined()
+  expect(studio.at(third)).toBeUndefined()
+  // Somebody has gone in, and now all of it is urgent.
+  studio.painters.want([first, second, third])
+  expect(studio.at(third)).toBeDefined()
 })

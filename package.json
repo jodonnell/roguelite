@@ -14,6 +14,7 @@
     "dev": "vite",
     "build": "vite build",
     "sheets": "node scripts/sheets.mjs",
+    "dawn": "node scripts/dawn.mjs",
     "prints": "node scripts/sheets/prints.mjs",
     "film": "node scripts/film.mjs",
     "films": "node scripts/film/same.mjs",

@@ -1,5 +1,5 @@
 import { type Box, type Direction, overlaps } from "@/src/sim/body"
-import { CELL } from "@/src/sim/grid"
+import { CELL, ceilingAbove } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { spillCake } from "@/src/sim/loot"
 import { launch } from "@/src/sim/shots"
@@ -258,9 +258,12 @@ const leap: Goes = (thing, foe, run) => {
 
 const pour: Goes = (thing, foe, run) => {
   if (thing.heir === "hero") {
-    const { x, y } = run.hero
-    spillCake(run, x, y - 200)
-    antic(foe, run, "serves", { x, y: y - 200 })
+    const { x, y, height } = run.hero
+    const roof = ceilingAbove(run.rooms[run.at].grid, x, y - height)
+    // Whoever is high up gets it from right under the ceiling.
+    const from = Math.max(y - 200, roof + CELL / 2)
+    spillCake(run, x, from)
+    antic(foe, run, "serves", { x, y: from })
     return null
   }
   setWill(foe, { isBrisk: true })
