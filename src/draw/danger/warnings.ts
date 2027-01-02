@@ -70,15 +70,15 @@ export const createWarnings = () => {
     for (const [size, much] of LAYERS)
       lit
         .ellipse(x, y, wide * size, wide * size * FLAT)
-        .fill({ color, alpha: much * (0.55 + 0.45 * near) })
+        .fill({ color, alpha: much * (0.75 + 0.25 * near) })
     // As hot at its edge as what comes down there, and dark where that will stand.
-    const dark = width * (0.35 + 0.5 * near)
-    const edge = 3 + 4 * near
+    const dark = width * (0.45 + 0.4 * near)
+    const edge = 5 + 3 * near
     lit
       .ellipse(x, y, dark + edge * 1.8, dark * FLAT + edge * 1.8)
-      .fill({ color: EMBER, alpha: 0.5 + 0.5 * near })
+      .fill({ color: EMBER, alpha: 0.75 + 0.25 * near })
       .ellipse(x, y, dark + edge, dark * FLAT + edge)
-      .fill({ color: EDGE, alpha: 0.6 + 0.4 * near })
+      .fill({ color: EDGE, alpha: 0.85 + 0.15 * near })
       .ellipse(x, y, dark, dark * FLAT)
       .fill(RING)
   }
