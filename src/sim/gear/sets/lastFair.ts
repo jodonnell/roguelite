@@ -29,10 +29,10 @@ export const lastFair = {
     },
     quoitCuff: {
       name: "Quoit Cuff",
-      does: "Every third swing also throws a ring.",
+      does: "Every swing also throws a ring.",
       slot: "hand",
       change(stats, might) {
-        stats.quoits += 0.25 * might
+        stats.quoits += 0.085 * might
       },
     },
     goldfishBowl: {

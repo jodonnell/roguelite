@@ -225,7 +225,7 @@ const POWERS: Readonly<Record<string, (synth: Synth) => void>> = {
     knock(synth, { pitch: vary(262, 0.1), loud: 0.34, length: 0.1 })
   },
   /** One more stroke on the slate, and the ball has hit. */
-  "skittleAlley fifth"(synth) {
+  "skittleAlley afterDash"(synth) {
     thump(synth, 82, 0.6, 0.16, 0.2)
     knock(synth, { pitch: 392, loud: 0.5, length: 0.1 })
     bar(synth, { pitch: 1175, after: 0.05, length: 0.3, loud: 0.17 })

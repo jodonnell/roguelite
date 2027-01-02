@@ -25,6 +25,12 @@ import { badges, badgeOf } from "./index"
  * What the sets do, to be seen around the hero: small, and never as bright as a foe.
  */
 
+/** First its dark edge, and then the chalk. */
+const CHALK = [
+  [INK, 10],
+  ["#fff6e0", 5],
+] as const
+
 type AuraView = Readonly<{
   /** Behind the hero, and before it. */
   back: Container
@@ -171,19 +177,17 @@ export const createAuraView = (): AuraView => {
       }
       coins.alpha = 0.8
 
-      // Chalked up behind the hero: the next after four is the hard one.
+      // Chalked up behind the hero since it dashed, until it has hit.
       tally.clear()
       tally.position.set(-side * 58, -128)
-      for (let i = 0; i < powers.tally; i += 1) {
-        const stroke = [-18 + i * 12, -12, -20 + i * 12, 12] as const
-        tally.moveTo(stroke[0], stroke[1]).lineTo(stroke[2], stroke[3])
-      }
-      if (powers.tally > 0) {
-        tally.stroke({ color: INK, width: 10, cap: "round" })
-        for (let i = 0; i < powers.tally; i += 1) {
-          tally.moveTo(-18 + i * 12, -12).lineTo(-20 + i * 12, 12)
+      if (run.stats.afterDash > 0 && powers.hasDashed) {
+        for (const [color, width] of CHALK) {
+          for (let i = 0; i < 4; i += 1) {
+            tally.moveTo(-18 + i * 12, -12).lineTo(-20 + i * 12, 12)
+          }
+          tally.moveTo(-28, 8).lineTo(26, -8)
+          tally.stroke({ color, width, cap: "round" })
         }
-        tally.stroke({ color: "#fff6e0", width: 5, cap: "round" })
       }
 
       // It burns over the hero for as long as there is little health left.

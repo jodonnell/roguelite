@@ -132,7 +132,7 @@ export const gear = {
         glow(event, 240, colors[0], 40)
         ring(event, 110, colors, 30)
         break
-      case "fifth":
+      case "afterDash":
         ring(event, reach, colors, 16)
         burst(event, { count: 12, colors, speed: 13, size: 28 })
         glint(event, 1.8, colors[1])

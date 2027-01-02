@@ -22,7 +22,7 @@ describe("what a piece changes in a fight", () => {
     expect((felt.now - 1) * usualDamage(after)).toBeLessThan(health)
   })
 
-  it.each(["burns", "quoits", "fifth"] as const)(
+  it.each(["burns", "quoits", "afterDash"] as const)(
     "counts no blows where %s takes some of its own",
     (stat) => {
       const before = stats()

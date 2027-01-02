@@ -11,9 +11,9 @@ numbers. None was added or taken out, and no price changed.
 | Borrowed Slippers | weaker Puddle Skippers | dash again 17% to 51% sooner, and dashes hurt |
 | Windsock Cap | the same as the Envelope Hat | each jump hits what is around your feet, 0.6 to 1.8 of a blow |
 | Bell Bonnet, Kingpin Hat | health, damage or knockback | your first hit on an enemy stuns it, 1 to 3 seconds; when one dies, those near it are stunned, 0.6 to 1.9 |
-| Quoit Cuff | damage | every third swing throws a ring through all, 0.6 to 1.8 of a blow |
+| Quoit Cuff | damage | every swing throws a ring through all, 0.2 to 0.6 of a blow |
 | Burnt Mitten | damage | who you hit burns on for 3 seconds, 0.8 to 2.6 blows in all |
-| Score Slate | health, damage | every fifth hit does 108% to 329% more; chalk strokes behind the hero count |
+| Score Slate | health, damage | the first hit after a dash does 96% to 292% more; chalk behind the hero shows it is ready |
 | Paper Crown, Snuffer Hat | health, damage | 12% to 37% of hits do double damage; after a hit you are safe 60% to 183% longer |
 | Moth-Eaten Coat | fireflies only one hero had | 1 to 3 moths a room, each takes a hit for you |
 | Jar of Dusk | a little health, for eight of nine heroes | a firefly flies out as you swing and hits several |
@@ -22,7 +22,7 @@ numbers. None was added or taken out, and no price changed.
 ![Eight of them, before and now](../shots/gear-felt/before-now.jpg)
 - **Said:** each piece has one sentence of ten words at most, first on its card in the wardrobe and on the plate as its blueprint is
   found. ![The wardrobe, before and now](../shots/gear-felt/wardrobe.jpg)
-- **Seen:** flames on who burns, pale and still who is stunned, chalk for the fifth hit, a ring that flies, a gust at the feet; each
+- **Seen:** flames on who burns, pale and still who is stunned, chalk for the hit after a dash, a ring that flies, a gust at the feet; each
   has a sound. To see one: `npm run film piece-burntMitten`, or any other piece.
 ## Measured
 The `player` bot without feathers, in four rooms, 216 fights a row, in lead. Rooms cleared and health lost; with nothing on: 88%, 16.3.

@@ -53,7 +53,11 @@ const COMES_FROM: Partial<Record<What, keyof Stats>> = {
 }
 
 /** These take some besides the blows, so that counting blows alone would be unfair. */
-const BESIDES = ["burns", "quoits", "fifth"] as const satisfies (keyof Stats)[]
+const BESIDES = [
+  "burns",
+  "quoits",
+  "afterDash",
+] as const satisfies (keyof Stats)[]
 
 /** What is different in the fights of this part, if anything is. */
 export const feltIn = (before: Stats, after: Stats, part: number): Felt[] =>

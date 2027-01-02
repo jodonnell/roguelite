@@ -77,7 +77,7 @@ export const createGear = (
     rolled: [],
     burning: [],
     met: { room: -1, foes: [] },
-    tally: 0,
+    hasDashed: false,
   },
   hastened: null,
 })

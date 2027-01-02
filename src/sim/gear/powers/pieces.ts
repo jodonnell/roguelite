@@ -13,8 +13,6 @@ import { tellPower } from "./tell"
  * hero hits with, so that they work for all heroes alike.
  */
 
-/** A ring flies out with every so many swings. */
-const QUOIT_EVERY = 3
 const QUOIT_SIZE = 50
 const QUOIT_SPEED = 19
 const QUOIT_STEPS = 40
@@ -28,14 +26,12 @@ export const BURN_STEPS = 180
 export const GUST_REACH = 140
 /** How far from a foe that falls others are stunned. */
 const TOPPLES_WITHIN = 330
-/** Every so many hits one is harder. */
-export const FIFTH = 5
-const FIFTH_FREEZE = 9
+/** The game stands still for so long as the first hit after a dash lands. */
+const AFTER_DASH_FREEZE = 9
 
 const throwQuoit = (run: Run) => {
   const { hero, stats } = run
   if (stats.quoits === 0 || !isCutting(run)) return
-  if (hero.swings % QUOIT_EVERY !== 0) return
   launch(run, {
     look: "quoit",
     isFriendly: true,
@@ -109,16 +105,15 @@ const hearHit = (run: Run, id: number, damage: number) => {
     if (fire) fire.steps = BURN_STEPS - BURNS_EACH + (fire.steps % BURNS_EACH)
     else powers.burning.push({ foe: id, steps: BURN_STEPS })
   }
-  if (stats.fifth === 0) return
+  if (stats.afterDash === 0 || !powers.hasDashed) return
   const foe = run.rooms[run.at].foes.find((one) => one.id === id)
-  powers.tally = Math.min(FIFTH, powers.tally + 1)
   // One that has fallen already would waste it, so the next one gets it.
-  if (powers.tally < FIFTH || !foe) return
-  powers.tally = 0
-  run.freeze = Math.max(run.freeze, FIFTH_FREEZE)
+  if (!foe) return
+  powers.hasDashed = false
+  run.freeze = Math.max(run.freeze, AFTER_DASH_FREEZE)
   const at = { x: foe.x, y: foe.y - foe.height / 2 }
-  tellPower(run, "skittleAlley", "fifth", at, 110)
-  nip(run, foe, damage * stats.fifth, run.hero.x, { isSure: true })
+  tellPower(run, "skittleAlley", "afterDash", at, 110)
+  nip(run, foe, damage * stats.afterDash, run.hero.x, { isSure: true })
 }
 
 export const hearPieces = (run: Run) => {
@@ -130,6 +125,8 @@ export const hearPieces = (run: Run) => {
       for (const { id } of foesNear(run, event, TOPPLES_WITHIN)) {
         stun(run, id, stats.topples, "skittleAlley")
       }
+    } else if (event.type === "dash") {
+      gear.powers.hasDashed = true
     } else if (event.type === "heroHurt" && stats.mercy > 0) {
       hero.safeSteps += Math.round(SAFE_STEPS * stats.mercy)
       tellPower(run, "smallHours", "hush")

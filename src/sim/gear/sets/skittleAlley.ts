@@ -36,11 +36,11 @@ export const skittleAlley = {
     },
     scoreSlate: {
       name: "Score Slate",
-      does: "Every fifth hit does far more damage.",
+      does: "Your first hit after a dash does far more damage.",
       slot: "keepsake",
       change(stats, might) {
         stats.health += Math.round(5 * might)
-        stats.fifth += 0.45 * might
+        stats.afterDash += 0.4 * might
       },
     },
   },

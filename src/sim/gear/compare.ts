@@ -39,7 +39,7 @@ const TOLD: readonly Readonly<{
   { stat: "quoits", words: "ring damage", way: "share" },
   { stat: "burns", words: "burn damage", way: "share" },
   { stat: "gust", words: "jump damage", way: "share" },
-  { stat: "fifth", words: "damage every fifth hit", way: "share" },
+  { stat: "afterDash", words: "damage after a dash", way: "share" },
   { stat: "luck", words: "of hits do double damage", way: "share" },
   { stat: "moths", words: "moths in each room", way: "count" },
   { stat: "dashes", words: "dashes in a row", way: "count" },

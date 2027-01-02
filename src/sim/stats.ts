@@ -196,7 +196,7 @@ export type Stats = {
   backstab: number
   /** How many more fly along when the magpie throws back a stolen attack. */
   throwsBack: number
-  /** What a ring takes that flies out with every third swing. */
+  /** What a ring takes that flies out with each swing. */
   quoits: number
   /** What a hit goes on to take as it burns, as a part of a plain one. */
   burns: number
@@ -208,8 +208,8 @@ export type Stats = {
   topples: number
   /** For how much longer than others it is safe after a hit, as a part of that. */
   mercy: number
-  /** How much more every fifth hit takes, as a part of it. */
-  fifth: number
+  /** How much more the first hit after a dash takes, as a part of it. */
+  afterDash: number
 }
 
 /** What a weapon does that is swung as a sword is. */
@@ -318,7 +318,7 @@ export const PLAIN_STATS = {
   awe: 0,
   topples: 0,
   mercy: 0,
-  fifth: 0,
+  afterDash: 0,
 } satisfies Partial<Stats>
 
 /** What a blow takes in the middle, whether the foe is open to it or not. */

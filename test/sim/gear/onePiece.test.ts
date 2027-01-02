@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { type PieceName, pieceOf } from "@/src/sim/gear"
-import { BURN_STEPS, FIFTH, GUST_REACH } from "@/src/sim/gear/powers/pieces"
+import { BURN_STEPS, GUST_REACH } from "@/src/sim/gear/powers/pieces"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import { SAFE_STEPS } from "@/src/sim/hurt"
 import { createKnack } from "@/src/sim/knack"
@@ -34,11 +34,11 @@ const toughFoe = (run: Run, away: number) => {
 const heroNames = Object.keys(heroes) as HeroName[]
 
 describe("a single piece", () => {
-  it("throws a ring with every third swing: the Quoit Cuff", () => {
+  it("throws a ring with each swing: the Quoit Cuff", () => {
     const rings = (piece: PieceName | null) => {
       const run = wearing(piece)
       const far = toughFoe(run, 420)
-      for (let i = 0; i < 3; i += 1) swing(run)
+      swing(run)
       play(run, {}, 60)
       return 5000 - far.health
     }
@@ -112,18 +112,22 @@ describe("a single piece", () => {
     expect(isSafe("snufferHat")).toBe(true)
   })
 
-  it("makes every fifth hit far harder: the Score Slate", () => {
+  it("makes the first hit after a dash far harder: the Score Slate", () => {
     const run = wearing("scoreSlate")
     const foe = toughFoe(run, 90)
-    const losses = Array.from({ length: FIFTH * 2 }, () => {
+    const lossOf = () => {
       const { health } = foe
-      foe.x = run.hero.x + 90
+      foe.x = run.hero.x + 90 * run.hero.facing
       foe.y = run.hero.y
       swing(run)
       return health - foe.health
-    })
-    const isHard = losses.map((loss) => loss > losses[0] * 1.5)
-    expect(isHard).toEqual(losses.map((_, i) => i % FIFTH === FIFTH - 1))
+    }
+    const plain = lossOf()
+    foe.x = run.hero.x + 2000
+    play(run, { dash: true }, 1)
+    playUntil(run, isReady)
+    expect(lossOf()).toBeGreaterThan(plain * 1.5)
+    expect(lossOf()).toBe(plain)
   })
 
   it("jumps and dashes once more, and twice from amethyst on", () => {
