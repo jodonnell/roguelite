@@ -58,13 +58,19 @@ const hitOf = (kind: LordName, room: RoomName, part?: number): Scene =>
     part,
     ...OF_BOSS,
     column: 13,
-    skips: 110,
+    // These are safe until they have been announced.
+    skips: ["huffkin", "treble", "eiderdowager"].includes(kind) ? 185 : 110,
     steps: 60,
     before(run) {
       const [first] = run.rooms[run.at].foes.filter((foe) => foe.kind === kind)
       first.safeSteps = 0
+      // One that naps would have dozed off by now.
+      Object.assign(run, { heir: { ...run.heir, quirk: "storyteller" } })
+      const isUp = first.y + first.height / 2 < run.hero.y - 40
       Object.assign(run.hero, {
-        x: first.x - first.width / 2 - 50,
+        x: first.x - first.width / 2 - (isUp ? 10 : 50),
+        // One that is up in the air is hit there.
+        y: isUp ? first.y : run.hero.y,
         facing: 1,
         safeSteps: 99,
       })
@@ -175,5 +181,7 @@ const deeper = (): Scene => {
 export const lordFilms: Readonly<Record<string, () => Scene>> = {
   ...bossesFilms,
   "boss-ends-treble": endOfTreble,
+  "boss-hit-treble": () =>
+    hitOf("treble", theirHall ?? "bellChamber", theirPart),
   deeper,
 }

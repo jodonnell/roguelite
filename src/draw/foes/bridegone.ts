@@ -1249,7 +1249,7 @@ export const bridegone: FoeGlass = {
       on: "head",
       at: [3, -21],
       blinks: true,
-      looks: { idle: EYES.wide, ...EYES },
+      looks: { idle: EYES.wide, hurt: EYES.shut, ...EYES },
       wears: (foe) => faceOf(foe).eyes,
     },
     hat: {

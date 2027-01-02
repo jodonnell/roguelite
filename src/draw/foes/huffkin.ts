@@ -363,5 +363,6 @@ export const huffkin: FoeGlass = {
       frontBrow: { y: -tips * 8 - curls * 9 - swells * 5 },
     }
   },
+  flinches: true,
   splinters: [PLUM, BRASS, OAK, PINK, CREAM, TEAL],
 }

@@ -1502,6 +1502,7 @@ export const hundredwight: FoeGlass = {
       looks: {
         idle: eyes("tired"),
         lit: eyes("wide", true),
+        hurt: eyes("shut"),
         ...Object.fromEntries(
           (["tired", "calm", "sly", "shut", "wide", "angry", "dazed"] as const).map((look) => [look, eyes(look)]), // prettier-ignore
         ),

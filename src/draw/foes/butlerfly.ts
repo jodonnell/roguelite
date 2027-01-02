@@ -503,6 +503,7 @@ export const butlerfly: FoeGlass = {
         angry: glass.eyes("angry", true),
         calm: glass.eyes("calm"),
         shut: glass.eyes("shut"),
+        hurt: glass.eyes("shut"),
         dazed: glass.eyes("dazed"),
       },
       wears: eyesOf,
@@ -603,5 +604,6 @@ export const butlerfly: FoeGlass = {
     rest: { pose: {} },
   },
   stirs,
+  flinches: true,
   splinters: [glass.WINGS, glass.PLUM, glass.LINEN, glass.BOW, "#c8d4f8"],
 }

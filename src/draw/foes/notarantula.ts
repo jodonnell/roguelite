@@ -164,5 +164,6 @@ export const notarantula: FoeGlass = {
   },
   poses: { idle: ACTED, windup: ACTED, strike: ACTED, rest: ACTED },
   stirs,
+  flinches: true,
   splinters: [WAX, VELLUM, BRASS, INK],
 }

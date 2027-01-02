@@ -187,8 +187,11 @@ export type FoeGlass = Readonly<{
   poses: Readonly<Record<string, FoePose>>
   /** What moves all the time: added to the pose. */
   stirs?: (moment: Moment) => Pose
-  /** The same for a lord, who swings to and fro after a blow, and what hangs on him later. */
-  flinches?: (flung: Flung) => Pose
+  /**
+   * The same for a lord, who swings to and fro after a blow, and what hangs on him later.
+   * It is `true` if what stirs him does that already. He wears his "hurt" looks as well.
+   */
+  flinches?: true | ((flung: Flung) => Pose)
   /**
    * What it does for a moment as a blow hits it: added to the pose, and there at once,
    * while the blow still stops the game. Whatever of it has a look named "hurt" wears that
@@ -825,7 +828,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     }
     const moment = { foe, time, walked, ahead, down, flung: flung.now }
     if (stirs) add(stirs(moment))
-    if (flinches) add(flinches(flung.now))
+    if (flinches && flinches !== true) add(flinches(flung.now))
     if (glass.winces && winceSteps > 0) {
       const left = (winceSteps / WINCE_STEPS) ** 1.5
       const much = winceBy * left * (isBusy(foe) ? WINCES_BUSY : 1)
@@ -835,7 +838,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   }
   const isBusy = ({ mood }: Foe) => mood === "windup" || mood === "strike"
   const isWincing = (foe: Foe) =>
-    !!glass.winces && flinchSteps > 0 && !isBusy(foe)
+    !!(glass.winces ?? glass.flinches) && flinchSteps > 0 && !isBusy(foe)
 
   /** Its eyes jump to the hero now and then, and never leave who it is about to hit. */
   const look = (foe: Foe, hero?: Seen) => {

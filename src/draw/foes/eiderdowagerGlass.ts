@@ -668,6 +668,7 @@ export const eyeLooks = {
   tired: lamps(EYES, "tired"),
   dazed: lamps(EYES, "dazed"),
   shut: lamps(EYES, "shut"),
+  hurt: lamps(EYES, "shut"),
 }
 
 /** A brow that has been drawn on. It says more than her eyes do. */

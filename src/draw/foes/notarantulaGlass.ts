@@ -305,6 +305,7 @@ const eyes = {
   glad: eyesIn(["shut", "wide", "shut"]),
   tired: eyesIn(["tired"]),
   dazed: eyesIn(["dazed", "wide"]),
+  hurt: eyesIn(["shut"]),
 }
 
 /** Her mouth, by its upper lip. She has nibs for teeth. */
