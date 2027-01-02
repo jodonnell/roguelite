@@ -17,8 +17,8 @@ import { stoneOf } from "./slants"
  */
 
 /** How much of its light paper has in a fight. */
-const DIM = 0.26
-const CREAM = "#fbe0a6"
+const DIM = 0.48
+const CREAM = "#ffd99a"
 const SEPIA = "#7a5a3c"
 /** Darker than anything that hurts, and never alight. */
 const RUBRIC = ["#a03c30", "#92342c"]
@@ -79,9 +79,9 @@ export const printed =
       ...glass,
       colors: colors.map((color) => {
         if (lightOf(color) * bright < LINE) return mixed(CREAM, SEPIA, 0.4)
-        return mixed(CREAM, inkOf(color), shines ? 0.56 : 0.26)
+        return mixed(CREAM, inkOf(color), shines ? 0.56 : 0.2)
       }),
-      light: shines ? 0.96 : 0.84 + 0.2 * bright,
+      light: shines ? 0.96 : 0.9 + 0.12 * bright,
       unlit: DIM,
       shines: false,
       even: 1,
