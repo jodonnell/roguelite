@@ -1,3 +1,4 @@
+import { type Air, airOf } from "@/src/sound/areas/air"
 import { type Cue, createListener, mergeCues } from "@/src/sound/cues"
 import { type Score, scoreOf } from "@/src/sound/music/score"
 import { onward } from "@/src/sim/descent"
@@ -40,7 +41,11 @@ type Game = Readonly<{
 }>
 
 /** What the sound is told in one step. */
-export type Told = Readonly<{ score: Score | null; cues: readonly Cue[] }>
+export type Told = Readonly<{
+  score: Score | null
+  air: Air | null
+  cues: readonly Cue[]
+}>
 
 const fight = {
   at: "lord",
@@ -133,7 +138,7 @@ const playGame = (game: Game) => {
     if (isTough) run.hero.health = run.stats.health
     const screen = screenOf(run)
     const cues = mergeCues(listen(gameOf(run) as never))
-    told.push({ score: scoreOf(screen), cues })
+    told.push({ score: scoreOf(screen), air: airOf(screen), cues })
     if (over < 0 && (run.ending || !hasLord(run))) over = told.length
     if (over >= 0 && told.length >= over + seconds * STEPS_PER_SECOND) break
     const next = onward(run)
