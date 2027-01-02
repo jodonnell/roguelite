@@ -10,7 +10,7 @@ import type { Ground } from "./ground"
 const CORD = ["#e8d09c", "#a87848"]
 const BRASS = "#e39a35"
 /** Where its cords are tied to it, from its middle and from its top. */
-const EYELET = { x: 61, y: 62 }
+const EYELET = { x: 61, y: 42 }
 const LIGHT = "#5a9cff"
 const LIGHTER = "#b4dcff"
 const DOWN = ["#ffffff", "#bfe8ff", "#ffe9b0"]

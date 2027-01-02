@@ -21,6 +21,24 @@ const attic = (press: Press, steps: number, away = 5) =>
   })
 
 export const skylurkFilms: Readonly<Record<string, () => Scene>> = {
+  /** It comes along the ceiling, hand over hand, after a hero who walks away from it. */
+  "skylurk-comes": () => attic((at) => ({ left: at % 40 < 16 }), 240, 3),
+  /** Five at once, to count them, and to measure how long they take to draw. */
+  "skylurk-five": () =>
+    inRoom({
+      room: "atticBeams",
+      part: 3,
+      column: 70,
+      floor: 16,
+      stage(run) {
+        alone(run)
+        for (const away of [-7, -3, 0, 4, 8]) {
+          put(run, "skylurk", { away, health: 60, up: 5 })
+        }
+        run.hero.safeSteps = 9999
+      },
+      steps: 300,
+    }),
   /** The hero stands still, and is lifted and bitten. */
   "skylurk-lifts": () => attic(() => ({}), 360),
   /** The hero walks out of its light, and then goes after it. */

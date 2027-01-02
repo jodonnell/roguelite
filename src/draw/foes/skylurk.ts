@@ -165,8 +165,30 @@ const edgeOf = (way: 1 | -1) =>
     [REACH - way * LONG, y],
   ])
 
+/** What its shutters bite with: each tooth is shod with brass. */
+const fangs = (way: 1 | -1, gleams: boolean): Glass =>
+  FANGS.map((y) => {
+    const tip = way > 0 ? y + APART / 2 : y
+    return {
+      points: flat(way, [
+        [REACH - LONG + 1, tip - 11],
+        [REACH + LONG + 3, tip],
+        [REACH - LONG + 1, tip + 11],
+      ]),
+      colors: [gleams ? "#fff0b0" : "#f0a848"],
+      isSharp: true,
+      light: gleams ? 1.7 : 1.3,
+      outer: 4,
+      painted: {
+        deep: gleams ? "#ffc050" : "#a8503a",
+        high: "#fff6c8",
+        round: 5,
+      },
+    }
+  })
+
 /** The left one, or the right one. The hole in it is a part of its own. */
-const shutter = (way: 1 | -1, isLining: boolean): Glass => {
+const shutter = (way: 1 | -1, isLining: boolean, gleams = false): Glass => {
   const outer = curveOf(-Math.PI / 2, Math.PI / 2, 14, 87)
   const halfAt = (y: number) => Math.sqrt(Math.max(0, 80 ** 2 - y ** 2))
   const slats = [-62, -50, 32, 44, 56, 68].map((y, i) =>
@@ -222,30 +244,9 @@ const shutter = (way: 1 | -1, isLining: boolean): Glass => {
         ],
       },
     },
+    ...fangs(way, gleams),
   ]
 }
-
-/** What its shutters bite with: each tooth is shod with brass. */
-const fangs = (way: 1 | -1, gleams: boolean): Glass =>
-  FANGS.map((y) => {
-    const tip = way > 0 ? y + APART / 2 : y
-    return {
-      points: flat(way, [
-        [REACH - LONG + 1, tip - 11],
-        [REACH + LONG + 3, tip],
-        [REACH - LONG + 1, tip + 11],
-      ]),
-      colors: [gleams ? "#fff0b0" : "#f0a848"],
-      isSharp: true,
-      light: gleams ? 1.7 : 1.3,
-      outer: 4,
-      painted: {
-        deep: gleams ? "#ffc050" : "#a8503a",
-        high: "#fff6c8",
-        round: 5,
-      },
-    }
-  })
 
 type Hole = "calm" | "round" | "tight" | "tired"
 /** The hole in a shutter is a moon, and somebody looks out of that. */
@@ -302,15 +303,12 @@ const lookOut = ({ mood, moodSteps, attack }: Foe): string => {
 const TURNS_OVER = 3
 /** And so long it takes to shut. */
 const CLAPS = 2
+/** Which side of its shutters one sees, and whether their teeth gleam, as it is about to. */
 const sideOf = ({ mood, moodSteps, attack }: Foe): string => {
-  const isOpen = mood === "windup" && moodSteps > FLINGS_AT + TURNS_OVER
-  const isClapping = mood === "strike" && moodSteps < CLAPS
-  return (isOpen || isClapping) && attack !== "poked" ? "lining" : "idle"
-}
-const gleamOf = ({ mood, moodSteps, attack }: Foe): string => {
-  const isAboutTo = mood === "windup" && moodSteps >= TELLS_AT
-  const gleams = attack !== "poked" && (isAboutTo || mood === "strike")
-  return gleams ? "gleams" : "idle"
+  if (attack === "poked") return "idle"
+  if (mood === "strike") return moodSteps < CLAPS ? "gleams" : "idle"
+  if (mood !== "windup" || moodSteps <= FLINGS_AT + TURNS_OVER) return "idle"
+  return moodSteps < TELLS_AT ? "lining" : "gleams"
 }
 
 /** The latch between them, which would be a nose, and is a tongue when they are open. */
@@ -343,7 +341,7 @@ const eyelet = (x: number): Shape =>
   })
 
 /** The loose end of a cord, with a knot in it: it has two, as a moth has feelers. */
-const feeler: Glass = [
+const FEELER: Glass = [
   {
     points: [14, -3, 21, -6, 28, -7, 30, 0, 28, 7, 21, 6, 14, 3],
     colors: [ROPE],
@@ -365,6 +363,19 @@ const feeler: Glass = [
     painted: { deep: COPPER_DEEP, high: COPPER_LIGHT, round: 4 },
   }),
 ]
+
+/** It points this way, drawn so, as it is too short to bend. */
+const feeler = (way: number): Glass =>
+  FEELER.map((shape) => ({
+    ...shape,
+    points: Array.from({ length: shape.points.length / 2 }, (_, i) => {
+      const [x, y] = shape.points.slice(i * 2, i * 2 + 2)
+      return [
+        x * Math.cos(way) - y * Math.sin(way),
+        x * Math.sin(way) + y * Math.cos(way),
+      ]
+    }).flat(),
+  }))
 
 /** What its shutters leave behind them as they clap: two sweeps, from up there to the middle. */
 const sweep = (from: number, to: number, wide: number): Glass =>
@@ -439,6 +450,9 @@ const during = (time: number, from: number, to: number) => {
 const ROUND = 460
 type Stirred = ReturnType<NonNullable<FoeGlass["stirs"]>>
 
+/** It lies within the frame, so the glow behind it would never be seen. */
+const WITHIN = { light: MOON, shine: 0 } as const
+
 /** The window of an attic that hangs about elsewhere, and has brought its own sky. */
 export const skylurk: FoeGlass = {
   scale: 1.06,
@@ -498,8 +512,8 @@ export const skylurk: FoeGlass = {
       isBehind: true,
       late: 0.6,
       isLost: true,
-      bends: [-2.75, -3.1, -3.5],
-      glass: feeler,
+      points: -2.85,
+      glass: feeler(-2.85),
     },
     feelerRight: {
       on: "frame",
@@ -507,13 +521,14 @@ export const skylurk: FoeGlass = {
       isBehind: true,
       late: 0.6,
       isLost: true,
-      bends: [-0.39, -0.04, 0.36],
-      glass: feeler,
+      points: -0.29,
+      glass: feeler(-0.29),
     },
     eye: {
       on: "frame",
       at: [0, MIDDLE],
       gazes: 9,
+      ...WITHIN,
       looks: {
         idle: moon(1.4),
         windup: moon(1.5),
@@ -524,35 +539,37 @@ export const skylurk: FoeGlass = {
         "idle poked": moon(1.2, winced),
       },
     },
-    pupil: { on: "eye", gazes: 15, looks: { idle: pupil } },
-    lidTop: { on: "eye", at: [0, -62], isLost: true, glass: lid(1) },
-    lidLow: { on: "eye", at: [0, 62], isLost: true, glass: lid(-1) },
+    pupil: {
+      on: "eye",
+      isLost: true,
+      ...WITHIN,
+      gazes: 15,
+      looks: { idle: pupil },
+    },
+    lidTop: { on: "eye", at: [0, -62], isLost: true, ...WITHIN, glass: lid(1) },
+    lidLow: { on: "eye", at: [0, 62], isLost: true, ...WITHIN, glass: lid(-1) },
     left: {
       on: "frame",
       at: [-REACH, MIDDLE],
-      looks: { idle: shutter(1, false), lining: shutter(1, true) },
+      looks: {
+        idle: shutter(1, false),
+        lining: shutter(1, true),
+        gleams: shutter(1, true, true),
+      },
       wears: sideOf,
     },
-    fangsLeft: {
-      on: "left",
-      isLost: true,
-      looks: { idle: fangs(1, false), gleams: fangs(1, true) },
-      wears: gleamOf,
-    },
-    holeLeft: { on: "left", isLost: true, ...holeIn(1) },
+    holeLeft: { on: "left", isLost: true, ...WITHIN, ...holeIn(1) },
     right: {
       on: "frame",
       at: [REACH, MIDDLE],
-      looks: { idle: shutter(-1, false), lining: shutter(-1, true) },
+      looks: {
+        idle: shutter(-1, false),
+        lining: shutter(-1, true),
+        gleams: shutter(-1, true, true),
+      },
       wears: sideOf,
     },
-    fangsRight: {
-      on: "right",
-      isLost: true,
-      looks: { idle: fangs(-1, false), gleams: fangs(-1, true) },
-      wears: gleamOf,
-    },
-    holeRight: { on: "right", isLost: true, ...holeIn(-1) },
+    holeRight: { on: "right", isLost: true, ...WITHIN, ...holeIn(-1) },
     latch: {
       on: "frame",
       at: [0, MIDDLE - 4],
@@ -597,7 +614,7 @@ export const skylurk: FoeGlass = {
         {
           after: STARTS,
           pose: {
-            frame: { y: 6, wide: -0.24, tall: -0.1 },
+            frame: { y: 6, wide: -0.32, tall: -0.06 },
             ...both(0.05),
             ...lids(0),
             ...feelers(-0.6),
@@ -842,8 +859,8 @@ export const skylurk: FoeGlass = {
     const stretches = during(at, 360, 420)
     return {
       frame: {
-        turn: sway * 0.05 * (1 - walks) + pull * 0.1 * walks * foe.facing,
-        y: -heave * 9 - stretches * 4,
+        turn: sway * 0.05 * (1 - walks) + pull * 0.16 * walks * foe.facing,
+        y: -heave * 13 - stretches * 4,
         tall: heave * 0.03 + stretches * 0.03,
       },
       left: { wide: -peeps * 0.62 - other * 0.06 - heave * 0.06 },
