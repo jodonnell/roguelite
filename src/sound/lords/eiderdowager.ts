@@ -4,7 +4,7 @@ import { bar, noise, tone, vary } from "../synth"
 import type { LordSound } from "./sound"
 
 export const eiderdowager: LordSound<"eiderdowager"> = {
-  piece: "stairs",
+  piece: "eiderdowager",
   warnings: {
     hem: 0.94,
     honk: 0.99,

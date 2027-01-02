@@ -4,7 +4,7 @@ import type { LordSound } from "./sound"
 
 export const notarantula: LordSound<"notarantula"> = {
   // What she reads out is said again, word for word, and comes nearer each time.
-  piece: "heels",
+  piece: "notarantula",
   warnings: {
     bath: 0.88,
     carpet: 1.16,

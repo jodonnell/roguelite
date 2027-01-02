@@ -21,6 +21,8 @@ const TONES = {
   D1: ["D"],
   Eb: ["Eb", "G", "Bb"],
   F: ["F", "A", "C"],
+  /** Under a D that is to come: nothing is as dark. */
+  Adim: ["A", "C", "Eb"],
   A7: ["A", "C#", "E"],
 } as const satisfies Record<string, readonly string[]>
 type Chord = keyof typeof TONES

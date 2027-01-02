@@ -4,7 +4,7 @@ import { bell, noise, vary } from "../synth"
 import type { LordSound } from "./sound"
 
 export const butlerfly: LordSound<"butlerfly"> = {
-  piece: "stairs",
+  piece: "butlerfly",
   warnings: {
     china: 1.2,
     cloche: 0.7,
