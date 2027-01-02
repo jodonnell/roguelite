@@ -29,7 +29,7 @@ type Phase = Readonly<{
   fury: number
 }>
 
-const HEALTH = 2400
+const HEALTH = 2500
 export const PHASES: readonly Phase[] = [
   { from: 1, pace: 1, course: ["hears", "hears", "clocks"], fury: 1 },
   { from: 0.72, pace: 0.88, course: ["sheep", "hears", "hears"], fury: 1.1 },

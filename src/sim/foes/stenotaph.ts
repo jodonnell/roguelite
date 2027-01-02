@@ -38,7 +38,7 @@ type Phase = Readonly<{
   hasHis: boolean
 }>
 
-const HEALTH = 3100
+const HEALTH = 3300
 /** So long he writes on without looking up, if nobody comes near. */
 export const WAKE_STEPS = 170
 /** Whoever has gone this far, or strikes, has seen enough. */

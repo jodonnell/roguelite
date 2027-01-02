@@ -32,7 +32,7 @@ import {
   tallOf,
 } from "./tallboyarBody"
 
-const HEALTH = 1780
+const HEALTH = 2000
 
 /** He opens his eyes, one pair after the other, from the floor to his hat. */
 export const WAKE_STEPS = 110

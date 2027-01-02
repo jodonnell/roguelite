@@ -153,7 +153,7 @@ const leaveButtons = (foe: Foe, run: Run, air: Air) => {
     launch(run, {
       look: "button",
       size: BUTTON_SIZE,
-      damage: 19,
+      damage: 17,
       gravity: 0,
       x,
       y: y - foe.height / 2 + BUTTON_SIZE / 2,
@@ -240,7 +240,7 @@ const throwQuills = (foe: Foe, run: Run, count: number) => {
     launch(run, {
       look: "quill",
       size: 30,
-      damage: 19,
+      damage: 17,
       gravity: 0,
       x: from,
       y: y + 15,
@@ -358,7 +358,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "pillow",
           size: 64,
-          damage: 19,
+          damage: 17,
           gravity: 0.32,
           // She can't get over a corner, but it can be dropped into one.
           x: foe.x + clamp(way, -PILLOW_ASIDE, PILLOW_ASIDE),
@@ -424,7 +424,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "honk",
           size: HONK_SIZE,
-          damage: 19,
+          damage: 17,
           gravity: 0,
           x,
           y,
