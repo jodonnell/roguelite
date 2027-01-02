@@ -103,7 +103,7 @@ export const LOCKS: readonly Spot[] = [
 ]
 
 /** One of his sleeves, as it is out: a cuff, and the cloth between it and the wall. */
-type Sleeve = Readonly<{
+export type Sleeve = Readonly<{
   /** The side that it comes from. */
   side: 1 | -1
   /** The middle of the cuff. */
@@ -141,10 +141,20 @@ export type Tall = Readonly<{
   /** The lock that the hero is nearest to. */
   at: number
   sleeve: Sleeve | null
-  /** Where things will drop down his front. */
-  falls: readonly number[]
+  /** His other hand, if he comes with both. */
+  other: Sleeve | null
+  /** The place that a hand has been aimed at: how far along, or how far down if it slaps. */
+  meets: number
+  /** How much health the hero had as his hands came. */
+  had: number
+  /** How many attacks he has begun since he last got his breath back. */
+  row: number
+  /** How often in a row he has done what he does now. */
+  again: number
   /** For how many more steps he is out of breath, and blows do more. */
   gasps: number
+  /** And for how many he was as he began to be. */
+  gaspsOf: number
   /** How fast he still throws the hero up, to above which drawer, and if by his sleeve. */
   throws: Readonly<{ vy: number; onto: number; isPull: boolean }> | null
 }>
@@ -168,8 +178,13 @@ const START = {
   which: -1,
   at: 0,
   sleeve: null,
-  falls: [],
+  other: null,
+  meets: 0,
+  had: 0,
+  row: 0,
+  again: 0,
   gasps: 0,
+  gaspsOf: 1,
   throws: null,
 } as const
 /** Asleep: an old chest of drawers, of which somebody has left a few open. */
@@ -191,11 +206,11 @@ const HOLDS_FROM = 0.5
 export const isOut = ({ out }: Tall, i: number) => out[i] >= HOLDS_FROM
 
 export const WALLS = [CELL, 31 * CELL] as const
-/** His cuff, and how far over its middle the sleeve is that one stands on. */
-export const CUFF = { width: 120, height: 96 }
+/** His cuff with the mitten in it, and how far over its middle the sleeve is that one stands on. */
+export const CUFF = { width: 144, height: 92 }
 const OVER = 30
 
-export const sleeveLedge = ({ sleeve }: Tall): Ledge => {
+export const sleeveLedge = (sleeve: Sleeve | null): Ledge => {
   if (!sleeve || sleeve.holds === 0) return NOWHERE
   const wall = WALLS[sleeve.side > 0 ? 1 : 0]
   const [left, right] = [wall, sleeve.x].sort((a, b) => a - b)
@@ -224,7 +239,8 @@ export const ledgesOn = (tall: Tall): Ledge[] => [
     const aside = asideAt(tall, y)
     return { left: left + aside, right: right + aside, y }
   }),
-  sleeveLedge(tall),
+  sleeveLedge(tall.sleeve),
+  sleeveLedge(tall.other),
   bridgeLedge(tall),
 ]
 
