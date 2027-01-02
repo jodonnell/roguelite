@@ -65,6 +65,8 @@ describe("a knack", () => {
     const { run, her } = facing("bellguard")
     const knack = run.hero.knack as BellguardKnack
     begin(her, "honk")
+    // The low one first, as the other goes over the bell.
+    her.aimY = -1
     playUntil(run, ({ shots }) => shots.length > 0)
     run.hero.safeSteps = 0
     const isNear = ({ shots, hero }: Run) =>
