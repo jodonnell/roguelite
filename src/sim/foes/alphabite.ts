@@ -20,7 +20,7 @@ const NOTICES = 13 * CELL
 const JUMPS_FROM = 3.2 * CELL
 /** The first of them stands so near, and each of the others behind the one before it. */
 const CROWDS = 1.3 * CELL
-const APART = 0.95
+const APART = 1.15
 const IDLE_STEPS = 46
 /**
  * When it does what as it winds up: it starts, throws its mouth open, holds it open, and
@@ -109,7 +109,7 @@ const scurry = (foe: Foe, run: Run) => {
 /** How far all of it reaches as it does this, as parts of how wide and high it is. */
 const REACHES = {
   idle: { behind: 0.95, ahead: 0.5, up: 1.15 },
-  windup: { behind: 1.25, ahead: 0.6, up: 1.65 },
+  windup: { behind: 1.3, ahead: 0.6, up: 1.65 },
   strike: { behind: 1.1, ahead: 0.5, up: 1.3 },
   rest: { behind: 0.95, ahead: 0.7, up: 1.35 },
 } as const

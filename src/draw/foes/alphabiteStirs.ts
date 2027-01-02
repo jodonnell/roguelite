@@ -89,7 +89,20 @@ const HABITS: Readonly<
     }
   },
 }
-const HABIT_EVERY = 230
+const HABIT_EVERY = 250
+
+/** And all of them: a foot that taps four times, and a flourish that stretches. */
+const taps = (at: number): Pose => {
+  const waits = during(at, 178, 236)
+  const tap = Math.max(0, Math.sin((at - 178) * 0.43)) * waits
+  return {
+    letter: { turn: -waits * 0.09, y: -waits },
+    nearFoot: { turn: -tap * 0.6, y: -tap * 2 },
+    flourish: { turn: -waits * 0.3 },
+    curl: { turn: -waits * 0.8 },
+    dot: { x: -waits * 3 },
+  }
+}
 
 /**
  * It goes as one walks a heavy chest: over one corner, and over the other. Each of its
@@ -132,9 +145,10 @@ const stands: Stirs = ({ foe, time, walked, ahead }) => {
   // It has just seen somebody, and nearly jumps out of its ink.
   const seen = foe.looks > 0 ? LOOKS_STEPS - foe.looks : 0
   const starts = arc(seen, 1, 14)
-  const habit =
-    goes > 0 || seen > 0 ? {} : HABITS[letterOf(foe)](time % HABIT_EVERY)
-  return merge(waddles(walked, goes), habit, {
+  const at = time % HABIT_EVERY
+  const isCalm = goes === 0 && seen === 0
+  const habits = isCalm ? [HABITS[letterOf(foe)](at), taps(at)] : []
+  return merge(waddles(walked, goes), ...habits, {
     letter: {
       turn: (1 - goes) * Math.sin(time * 0.05) * 0.045,
       y: -starts * 13,

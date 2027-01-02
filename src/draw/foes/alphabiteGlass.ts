@@ -23,8 +23,8 @@ type Halves = Readonly<Record<Letter, Glass>>
 
 /** Where the halves are joined, from the middle of its foot. */
 export const HINGE = [-20, -30] as const
-/** How long its mouth is, from there. */
-const LONG = 46
+/** How far its throat is seen. The rest of its mouth is open, so that its outline says so. */
+const THROAT_TO = 25
 
 const fromHinge = (points: readonly number[]) =>
   points.map((value, i) => value - HINGE[i % 2])
@@ -221,10 +221,10 @@ export const LOWER: Halves = {
   ],
 }
 
-/** All that is dark in it: a fan that spreads between its halves. */
+/** Its throat: a dark fan that spreads between its halves. */
 export const maw: Glass = [
   {
-    points: [-5, 0, ...ring(0, 0, LONG - 3, LONG - 3, -0.75, 0.55)],
+    points: [-5, 0, ...ring(0, 0, THROAT_TO, THROAT_TO, -0.75, 0.55)],
     colors: [THROAT],
     isSharp: true,
     light: 0.5,
@@ -234,7 +234,7 @@ export const maw: Glass = [
       high: "#7a3cae",
       round: 10,
       strokes: [0.42, 0.66].map((part) =>
-        line(ring(0, 0, LONG * part, LONG * part, -0.6, 0.45), 2.4, {
+        line(ring(0, 0, THROAT_TO * part, THROAT_TO * part, -0.6, 0.45), 2.4, {
           paint: "#6a34a8",
           strength: 0.6,
         }),
@@ -246,11 +246,11 @@ export const maw: Glass = [
 /** The light of the words that it has swallowed: it swells until it leaps. */
 export const swallowed: Glass = [
   {
-    points: [0, 0, ...ring(0, 0, 30, 30, -0.62, 0.42)],
+    points: [0, 0, ...ring(0, 0, 17, 17, -0.62, 0.42)],
     colors: ["#4a48d8"],
     light: 1.15,
     outer: NO_LEAD,
-    painted: { deep: "#4a24a0", high: "#8ea8ff", round: 12 },
+    painted: { deep: "#4a24a0", high: "#8ea8ff", round: 8 },
   },
 ]
 
