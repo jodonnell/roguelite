@@ -13,6 +13,7 @@ import {
   COMFORT_ROWS,
   type ComfortRow,
 } from "./comfort"
+import type { DebugChoice, DebugDesk } from "./debug"
 import type { FullScreen } from "./fullScreen"
 import type { Screen } from "./game"
 import type { Quit } from "./quit"
@@ -40,6 +41,7 @@ export const OPTION_ROWS = [
   "counts",
   "harm",
   "foes",
+  "debug",
 ] as const
 export type OptionRow = (typeof OPTION_ROWS)[number]
 
@@ -60,7 +62,7 @@ export type Note =
   /** So many runs are in the file that was just saved. */
   | { type: "runsSaved"; count: number }
 
-type Page = "options" | "bindings"
+type Page = "options" | "bindings" | "debug"
 export type TitleChoice =
   | "goOn"
   | "giveUp"
@@ -110,6 +112,9 @@ export type Menu = Readonly<{
   /** Chooses in a row, by the number of the pane. Below the first, it is silent. */
   choosePane: (row: OptionRow, pane: number) => void
   pointAtBinding: (row: BindingRow, column: number) => void
+  pointAtDebug: (row: number, column: number) => void
+  /** Chooses something there that doesn't lead anywhere. */
+  chooseDebug: (row: number, column: number) => void
 }>
 
 /** On these pages back leads to the one before. */
@@ -133,6 +138,9 @@ type MenuOptions = Readonly<{
   open?: (page: TitlePage) => void
   /** Saves the last runs as a file, and then tells how many there are. */
   saveRuns?: (onSaved: (count: number) => void) => void
+  debug?: DebugDesk
+  /** Begins a debug run, or with null ends it. */
+  tryOut?: (choice: DebugChoice | null) => void
 }>
 
 const WAYS = ["left", "right", "up", "down"] as const
@@ -141,6 +149,8 @@ const REPEAT_AFTER = 24
 const REPEAT_EVERY = 6
 /** After this long without a key, it stops waiting for one. */
 const LISTENING_STEPS = 600
+/** Who has just fallen in a debug run may still press keys, and begins no other by that. */
+const RETURN_STEPS = 24
 /** So long it waits for a second yes to quitting. */
 const ASKING_STEPS = 300
 
@@ -152,8 +162,8 @@ const isVolume = (row: OptionRow): row is VolumeRow =>
 export const isComfort = (row: OptionRow): row is ComfortRow =>
   (COMFORT_ROWS as readonly string[]).includes(row)
 /** Nothing is chosen in these: they do something. */
-export const isDeed = (row: OptionRow): row is "bindings" | "runs" =>
-  row === "bindings" || row === "runs"
+export const isDeed = (row: OptionRow): row is "bindings" | "runs" | "debug" =>
+  row === "bindings" || row === "runs" || row === "debug"
 
 const names = Object.keys(NO_BUTTONS) as (keyof Buttons)[]
 const isOfGame = (name: keyof Buttons) =>
@@ -172,6 +182,8 @@ export const createMenu = ({
   showRumble,
   open,
   saveRuns,
+  debug,
+  tryOut,
 }: MenuOptions): Menu => {
   let page: Page | null = null
   let title: TitleChoice = "begin"
@@ -184,6 +196,8 @@ export const createMenu = ({
   let note: Note | null = null
   let sinceChange = Infinity
   let sinceChoice = Infinity
+  let lastScreen: Screen | null = null
+  let sinceReturn = Infinity
   let before: Buttons = NO_BUTTONS
   const heldFor = { left: 0, right: 0, up: 0, down: 0 }
   /** Pressed for the menu, and not to be heard by the game until it is let go. */
@@ -243,7 +257,7 @@ export const createMenu = ({
     else if (isComfort(option)) chooseIn(option, choiceOf(comfort, option) + by)
   }
   const confirmOption = () => {
-    if (option === "bindings") show("bindings")
+    if (option === "bindings" || option === "debug") show(option)
     else if (option === "runs") {
       saveRuns?.((count) => {
         note = { type: "runsSaved", count }
@@ -304,6 +318,12 @@ export const createMenu = ({
     touch()
   }
 
+  const pointAtDebug: Menu["pointAtDebug"] = (row, column) => {
+    if (debug?.at.row === row && debug.at.column === column) return
+    debug?.pointAt(row, column)
+    touch()
+  }
+
   const leave = () =>
     quit(() => {
       quitting = "refused"
@@ -322,6 +342,19 @@ export const createMenu = ({
       else if (isConfirmed) confirmOption()
       else if (down) pointAtOption(next(OPTION_ROWS, option, down))
       else if (right) turn(right)
+      return
+    }
+    if (page === "debug") {
+      if (sinceReturn < RETURN_STEPS) return
+      if (isPressed("back", "pause")) show("options")
+      else if (isConfirmed && debug) {
+        debug.take()
+        show(null)
+        tryOut?.(debug.choice)
+      } else if (down || right) {
+        debug?.move(right, down)
+        touch()
+      }
       return
     }
     if (isPressed("back", "pause")) show("options")
@@ -361,6 +394,10 @@ export const createMenu = ({
       touch()
     }
     const isConfirmed = isPressed("confirm", "jump", "attack")
+    if (isPaused && screen.debug && isPressed("clear")) {
+      tryOut?.(null)
+      return NO_BUTTONS
+    }
     if (isPaused && isPressed("clear")) {
       if (wasAsked) leave()
       else quitting = "asked"
@@ -419,6 +456,12 @@ export const createMenu = ({
       sinceChoice += 1
       before = buttons
       sinceChange += 1
+      sinceReturn += 1
+      if (screen !== lastScreen && screen.name === "title" && screen.tried) {
+        show("debug")
+        sinceReturn = 0
+      }
+      lastScreen = screen
       for (const way of WAYS) {
         heldFor[way] = buttons[way] ? heldFor[way] + 1 : 0
       }
@@ -461,5 +504,11 @@ export const createMenu = ({
     pointAtOption,
     choosePane,
     pointAtBinding,
+    pointAtDebug,
+    chooseDebug(row, column) {
+      debug?.pointAt(row, column)
+      debug?.take()
+      touch()
+    },
   }
 }

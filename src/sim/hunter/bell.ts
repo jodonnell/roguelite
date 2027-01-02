@@ -83,14 +83,16 @@ const wake = (hunter: Hunter) =>
 /** So many cells from the door it is then: soon there, but one hears it first. */
 const COMES_FROM = 13
 
-/** Has it come to where the hero is. */
-export const callHunter = (run: Run, bell: Piece) => {
+/** Has it come to where the hero is, by its bell if there is one. */
+export const callHunter = (run: Run, bell?: Piece) => {
   const hunter = hunterOf(run)
   const room = nextDoorTo(run, run.at)
   if (!hunter || room === undefined || !canCall(run)) return
   wake(hunter)
-  tell(run, bell, "rings")
-  run.events.push({ type: "hunter", what: "calls", x: bell.x, y: bell.y })
+  if (bell) {
+    tell(run, bell, "rings")
+    run.events.push({ type: "hunter", what: "calls", x: bell.x, y: bell.y })
+  }
   if (hunter.room === run.at) return
   const { exits } = run.castle.rooms[room]
   // The doors of a room are in the order of its exits.

@@ -334,6 +334,22 @@ const moves: Partial<Moves> = {
     farLegY: -3,
     farLegTurn: 0.4,
   },
+  // She weighs no more than a flower does, and is blown back with her toes in the air.
+  hurt: {
+    lean: -0.34,
+    tall: 1.06,
+    y: -10,
+    helmTurn: -0.04,
+    ...hold(58, -92, -1.1),
+    farHandX: -64,
+    farHandY: -112,
+    nearLegX: 26,
+    nearLegY: -8,
+    nearLegTurn: -0.95,
+    farLegX: 2,
+    farLegY: -4,
+    farLegTurn: -0.5,
+  },
   // The staff lies on its lantern.
   fallen: fallenWith([50, -26, -0.335], undefined, 0.34),
   // Round goes the lantern over her head.
