@@ -59,15 +59,15 @@ export const countLine = ({ taken, returned }: Hoard): string => {
   return `${took}.\n${who} took ${sum(back)} back`
 }
 
+/** To whoever has too little for it. */
+export const SPARES = `Under ${WORTH_IT} gold? Keep it.`
+
 /** Why it goes, in its own words: as it gives up, and to whoever finds it so. */
 const GOES: Readonly<Record<GivesUp, readonly [now: string, later: string]>> = {
   lost: ["Out of breath!", "Still out of breath!"],
   lord: ["Not in there!", "Still out of breath!"],
   lucky: ["One chase at a time!", "One chase at a time!"],
-  poor: [
-    `Under ${WORTH_IT} gold? Keep it.`,
-    `Under ${WORTH_IT} gold? Keep it.`,
-  ],
+  poor: [SPARES, SPARES],
 }
 
 export const goesLine = (run: Pick<Run, "hunter" | "lucky" | "gold">): string =>
