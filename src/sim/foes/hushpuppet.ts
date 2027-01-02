@@ -12,7 +12,7 @@ import {
   wayToHero,
 } from "./foe"
 
-const GLIDE_SPEED = 2.6
+const GLIDE_SPEED = 3.2
 const NOTICES = 12 * CELL
 const WIDTH = 150
 const HEIGHT = 194
@@ -24,7 +24,7 @@ const NEAR = FINGER + WIDTH * 0.3
 const LEVEL = 2.5 * CELL
 const IDLE_STEPS = 28
 /** Time to walk past it, as it turns no more. */
-const WINDUP_STEPS = 72
+const WINDUP_STEPS = 62
 /** Like a tree: it takes a moment to come down. */
 const FALLS_FOR = 6
 const STRIKE_STEPS = 18

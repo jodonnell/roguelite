@@ -24,9 +24,9 @@ const LUNGES_FROM = 500
 const IDLE_STEPS = 40
 const WINDUP_STEPS = 54
 /** From here on in the wind-up it aims no more: there is time to step aside. */
-const AIMED_STEPS = 34
-const LUNGE_SPEED = 17
-const LUNGE_STEPS = 44
+const AIMED_STEPS = 40
+const LUNGE_SPEED = 19
+const LUNGE_STEPS = 40
 const REST_STEPS = 36
 
 /** In a wall or a floor its teeth hold it for so long, and a blow then counts so many times. */

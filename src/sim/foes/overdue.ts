@@ -17,9 +17,9 @@ const HOVER_SPEED = 4.2
 const ACCELERATION = 0.12
 const HOVER_ASIDE = 330
 const NOTICES = 900
-const SWEEPS_FROM = 460
+const SWEEPS_FROM = 540
 /** It sweeps only at a hero that is about as high as it is. */
-const LEVEL = 70
+const LEVEL = 100
 const IDLE_STEPS = 30
 const WINDUP_STEPS = 48
 export const SWEEP_SPEED = 13
