@@ -1,51 +1,6 @@
-import { bricks, fan } from "../cuts"
-import { ellipse } from "../shapes"
-import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { bookcase, books, ladder, OAK, pile } from "./library"
-import { at, beam, cells, glow, range, slab, upright } from "./tools"
-
-const ROSE = { x: 15.5, y: 12.6 }
-const byRose = glow(ROSE.x, ROSE.y, 12, 0.24, 0.58)
-
-/** An open book as a window, with a sun between its pages for a bookmark. */
-const window = (cut: Cutter) => {
-  const { x, y } = ROSE
-  cut(ellipse(at(x), at(y), at(4.7)), {
-    colors: OAK,
-    light: 0.54,
-    cut: fan(at(x), at(y), 20),
-    lead: 7,
-  })
-  cut(ellipse(at(x), at(y), at(4.2)), {
-    colors: ["#7a5aa8", "#8a68b4", "#6c5aac", "#9a74b4"],
-    light: glow(x, y, 4.4, 0.62, 0.95),
-    unlit: 0.4,
-    shines: true,
-    cut: fan(at(x), at(y), 12, [at(1.4), at(2.9)]),
-    lead: 5,
-  })
-  cut(ellipse(at(x), at(y - 1), at(1.3)), {
-    colors: ["#ffd98a", "#ffcb6c"],
-    light: 1,
-    unlit: 0.5,
-    shines: true,
-    cut: fan(at(x), at(y - 1), 8),
-    lead: 5,
-  })
-  for (const side of [-1, 1]) {
-    const page = (...points: number[]) =>
-      cells(...points.map((v, i) => (i % 2 ? y + v : x + side * v)))
-    cut(page(0, 0.4, 1.4, -0.2, 3, 0.2, 3, 2, 1.5, 1.6, 0, 2.3), {
-      colors: ["#f6e6c0", "#ffefcc", "#eedcb4"],
-      light: 0.9,
-      unlit: 0.45,
-      shines: true,
-      cut: (_, py) => Math.floor(py / 26),
-      lead: 5,
-    })
-  }
-}
+import { beam, cells, range, upright } from "./tools"
 
 /** Mind the Pages: a tower of all that is too heavy to be borrowed. */
 export const pageClimb: Character = {
@@ -57,20 +12,10 @@ export const pageClimb: Character = {
   },
   stone: ["#33324c", "#3a3a56", "#2c2c44", "#42405c"],
   window: null,
-  shine: { x: at(ROSE.x), y: at(ROSE.y) },
-  sun: { x: at(20), y: -500 },
   hasNave: false,
   hasSlabs: false,
   hasRoses: false,
   back(cut) {
-    slab(cut, [0, 0, 32, 34], {
-      colors: ["#3d3152", "#47385a", "#372d4e", "#4f3f5e"],
-      light: byRose,
-      unlit: 0.62,
-      cut: bricks(128, 66, 7),
-      inner: 2.4,
-    })
-    window(cut)
     // Shelves around the shaft, too high for anybody
     for (const [left, right, row, seed] of [
       [9, 14, 27.4, 5],
