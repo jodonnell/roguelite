@@ -30,7 +30,7 @@ const GONE = [2, 5, 9, 14]
 const KNOWS = 30
 
 /** The `turn`th castle, in its `room`th room. */
-export const below = (turn: number, room: number): Scene => {
+const below = (turn: number, room: number): Scene => {
   const hero = HEROES[turn % HEROES.length]
   const run = startWith({
     random: 7000 + turn * 131,
