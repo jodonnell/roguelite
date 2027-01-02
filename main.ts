@@ -203,10 +203,9 @@ const startGame = async () => {
     }
   })
   loop.start()
-  // Another window is used, or a gamepad was pulled out.
-  for (const type of ["blur", "gamepaddisconnected"]) {
-    window.addEventListener(type, game.goAway)
-  }
+  // Another window is used. That a gamepad goes is found out in each step, as it only
+  // matters if it was played with.
+  window.addEventListener("blur", game.goAway)
 
   // The page may never come back from either of these.
   window.addEventListener("pagehide", recorder.flush)

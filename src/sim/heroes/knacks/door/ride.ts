@@ -1,5 +1,5 @@
 import type { Box, Direction } from "@/src/sim/body"
-import { startMove } from "@/src/sim/hero"
+import { lateWay, startMove } from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
@@ -26,7 +26,7 @@ const HIGH = 74
 export const tryRide = (state: DoorwardKnack, run: Run) => {
   const { hero } = run
   if (hero.move !== "dash" || state.door) return
-  state.ride = { steps: 0, way: hero.facing, struck: [] }
+  state.ride = { steps: 0, way: lateWay(hero) || hero.facing, struck: [] }
   startMove(hero, "knack")
   tell(run, "sledge", 0, hero)
 }
@@ -74,6 +74,11 @@ export const ride = (state: DoorwardKnack, run: Run) => {
     return
   }
   now.steps += 1
+  const late = lateWay(hero)
+  if (late !== 0 && late !== now.way) {
+    now.way = late
+    hero.vx = -hero.vx
+  }
   const { steps, way } = now
   hero.facing = way
   const isDownhill = hero.isGrounded && hero.y > hero.wasY + 1
