@@ -7,11 +7,10 @@
 **Joy and drag,** from films of his moves and of eight bosses, and from fights of the `player` bot. No person has played this.
 1. Joy: a caught blow that goes back is the best moment of his. It took 51 from the Tollcrab at once.
 2. Joy: three blows in a row, each with a shape of its own, the last with all his weight.
-3. Drag: after a catch he stood there as if nothing had happened. That he was loaded could be told only by a glow.
+3. Drag: after a catch he stood there as if nothing had happened. That he was ready to answer could be told only by a glow.
 4. Drag: his bell sat on him like a hat. In a jump, a plunge and a hit he had the poses that all heroes share.
 5. Drag: five small bells flew round the head of whoever he had paid back, and his upgrade wrote "dong!" over his face.
 **What is new**
-
 - **The catch:** the bell flies up off his shoulders, rocks, and drops back. Then he holds the sword far back with both hands until he
   strikes. It also flies up whenever he comes out of it: [picture](../shots/hero-bellguard/up.jpg).
 - **Its sound** begins with a knock on bronze and a low bell, and then rings as before. I could not listen to it.
@@ -30,10 +29,11 @@ are the numbers of the `player` bot, measured before my changes, 12 fights for e
 
 Rooms: 77% cleared in 45 seconds, 29 seconds each, 0.23 lives lost.
 
-**Proposed, not done: bosses.** At the Tallboyar the bot ducked 30 times in three fights, and only 5 of them caught a blow. So reward the catch, and
-leave the sword alone: let whoever was paid back stay open for 110 steps instead of 72 (`REELS_STEPS`). I did not measure that.
-**Seen, and left alone**
+**Proposed, not done: bosses.** Let the third of his three blows take 2.6 times as much as the first, and not 2 times. Its timing stays. Over
+these seven bosses the bot then wins 45% and not 30% with one life, and needs 82 seconds and not 85: fewer deaths, hardly quicker.
+I also tried keeping whoever was paid back open for 110 steps and not 72. That changed nothing (32%, 87 seconds), as the bot seldom catches a blow.
 
+**Seen, and left alone**
 - `npm run judge player heroes bellguard 2` crashes after the Hundredwight's idea "bowls": "Can't draw a whole number below 0", in a `chooseAttack`.
 - Stars, sparks and light round a stunned boss are bright enough that a gold hero is hard to find in front of it.
 - To look for yourself: `npm run film -- bell-moves bell-pays bell-helm bell-plunge`.
