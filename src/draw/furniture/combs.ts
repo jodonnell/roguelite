@@ -4,7 +4,7 @@ import type { Ledge } from "@/src/sim/furniture/piece"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { ledgesOf } from "@/src/sim/stepFurniture"
-import { ICE, LIP_TOP, slimEdge } from "../glass/edges"
+import { combNow, LIP_TOP, slimEdge } from "../glass/edges"
 
 /*
  * The slim comb of ice on furniture that holds the hero and has none in its own
@@ -60,7 +60,7 @@ const paint = ({ view }: Comb, wide: number) => {
     .poly(points)
     .stroke({ color: "#0d0a1c", width: 8, join: "round" })
     .poly(points)
-    .fill(ICE[1])
+    .fill(combNow())
 }
 
 const between = (from: number, to: number, part: number) =>
