@@ -8,7 +8,7 @@ import { isOnThreshold } from "./threshold"
 
 /** However many swarms of a kind there are in a room, it holds no more than so many. */
 const MOST = 8
-/** They lie so close together, and no farther from the first than this. */
+/** They lie so close together, and nearer to the first than this. */
 const APART = 6
 const FARTHEST = 3 * CELL
 
@@ -26,7 +26,7 @@ export const joinSwarm = (room: Room, first: Foe): Foe[] => {
   if (room.foes.some(({ reign }) => reign)) return others
   for (let i = 0; others.length + 1 < swarm; i += 1) {
     const aside = (width + APART) * (1 + (i >> 1)) * (i % 2 ? -1 : 1)
-    if (Math.abs(aside) > FARTHEST) break
+    if (Math.abs(aside) >= FARTHEST) break
     if (room.foes.filter((foe) => foe.kind === kind).length >= MOST) break
     const x = homeX + aside
     const body = createBody(x, homeY, width, height)

@@ -96,6 +96,7 @@ import { warhorseFilms } from "./warhorse"
 import { warningFilms } from "./warnings"
 import { wayBackFilms } from "./wayBack"
 import { weightFilms } from "./weight"
+import { yolkelFilms } from "./yolkel"
 
 /** What is in them is told where they are made. */
 export type { Scene }
@@ -201,5 +202,6 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...warningFilms,
   ...wayBackFilms,
   ...weightFilms,
+  ...yolkelFilms,
   ...witchScenes,
 }

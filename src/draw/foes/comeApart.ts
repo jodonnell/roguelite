@@ -380,7 +380,10 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   // It ends as most eggs do: fried.
   yolkel: {
     most: "clatters",
-    but: { sinks: ["eyes", "mouth"], springs: ["farLeg", "nearLeg"] },
+    but: {
+      sinks: ["yolk", "eyes", "mouth"],
+      springs: ["farLeg", "nearLeg", "farWing", "nearWing"],
+    },
   },
   vespergilt: {
     most: "sails",
