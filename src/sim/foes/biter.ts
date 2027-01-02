@@ -23,7 +23,9 @@ const HOVER_ABOVE = 230
 /** If another has that place, it tries one that is so much further out. */
 const APART = 120
 const NOTICES = 800
-const LUNGES_FROM = 560
+const LUNGES_FROM = 520
+/** Not from right over the hero, where nobody would see it open up. */
+const LUNGES_BEYOND = 175
 const IDLE_STEPS = 40
 /**
  * In which steps of its wind-up it has clapped shut, rears back, and throws its covers
@@ -186,6 +188,7 @@ export const biter: FoeKind = {
         if (
           foe.moodSteps > IDLE_STEPS &&
           way.distance < LUNGES_FROM &&
+          way.distance > LUNGES_BEYOND &&
           standsFree(foe, run)
         ) {
           setMood(foe, "windup")

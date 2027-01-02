@@ -3,6 +3,7 @@ import { boxOf, overlaps } from "@/src/sim/body"
 import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { foesOf } from "../look"
 import { play, runIn } from "../play"
@@ -36,7 +37,19 @@ const crowd = (...names: readonly FoeName[]) => {
   return run
 }
 
+const isInHero = (foe: Foe, { hero }: Run) => overlaps(boxOf(foe), boxOf(hero))
 const isIn = (one: Foe, other: Foe) => overlaps(boxOf(one), boxOf(other))
+
+describe("a biter that is right at the hero", () => {
+  it("first gets away from there, so that it is seen to open up", () => {
+    const run = crowd("biter")
+    const [biter] = foesOf(run)
+    const { hero } = run
+    Object.assign(biter, { x: hero.x, y: hero.y, moodSteps: 1000 })
+    while (biter.mood === "idle") play(run, {}, 1)
+    expect(isInHero(biter, run)).toBe(false)
+  })
+})
 
 describe("large foes that are after one hero", () => {
   it.each<[FoeName, FoeName]>([

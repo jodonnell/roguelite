@@ -23,7 +23,8 @@ const HOVER_ASIDE = 365
 /** While another of them has its turn, or others are on both sides, it waits so far up. */
 const WAITS_ABOVE = 270
 const NOTICES = 900
-const SWEEPS_FROM = 580
+/** From here its face is in the picture, and not behind the edge of it. */
+const SWEEPS_FROM = 480
 /** It sweeps only at a hero that is about as high as it is. */
 const LEVEL = 100
 const IDLE_STEPS = 30
@@ -113,7 +114,12 @@ const hover = (foe: Foe, run: Run) => {
       x: run.hero.x + to,
       y: isWaiting ? level - WAITS_ABOVE : level,
     })),
-    { x: run.hero.x + aside, y: level - WAITS_ABOVE },
+    ...[aside, -aside].map((to) => ({
+      x: run.hero.x + to,
+      y: level - WAITS_ABOVE,
+    })),
+    // Where many wait, they do so one over the other.
+    { x: run.hero.x + aside, y: level - 1.6 * WAITS_ABOVE },
   ])
   const speed = isFree ? HOVER_SPEED : PARTS_SPEED
   flyBy(foe, x - foe.x, y - foe.y + bob, speed, ACCELERATION)
