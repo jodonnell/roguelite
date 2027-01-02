@@ -14,6 +14,9 @@ import { boxesOf } from "./stepFoes"
 const FAR_STEPS = 114
 /** It takes a moment to turn round, so that one sees that it will come back. */
 const TURN_STEPS = 16
+/** It swells out of the horn, and only flies as fast as it can after so many steps. */
+const LEAVES_IN = 12
+const LEAVES_AT = 0.3
 const ECHO_SPEED = 6
 const ECHO_DAMAGE = 9
 
@@ -40,8 +43,11 @@ export const stepHoot = (run: Run, shot: Shot) => {
       shot.vy = (y / distance) * ECHO_SPEED
     }
   }
-  shot.x += shot.vx * run.help.pace
-  shot.y += shot.vy * run.help.pace
+  const speed = shot.isEcho
+    ? 1
+    : Math.min(1, LEAVES_AT + (shot.age / LEAVES_IN) * (1 - LEAVES_AT))
+  shot.x += shot.vx * speed * run.help.pace
+  shot.y += shot.vy * speed * run.help.pace
   const box = boxOf(shot)
   if (
     !shot.isFriendly &&
@@ -70,7 +76,9 @@ export const stepHoot = (run: Run, shot: Shot) => {
   }
   for (const foe of foesHere) {
     if (shot.struck.includes(foe.id)) continue
-    if (!boxesOf(foe).some((one) => overlaps(one, box))) continue
+    // Back to its owner it goes all the way down the horn, into the ears.
+    const hits = foe === owner ? [boxOf(foe)] : boxesOf(foe)
+    if (!hits.some((one) => overlaps(one, box))) continue
     shot.struck.push(foe.id)
     if (foe !== owner) {
       hurtFoe(run, foe, ECHO_DAMAGE, shot.vx < 0 ? -1 : 1)

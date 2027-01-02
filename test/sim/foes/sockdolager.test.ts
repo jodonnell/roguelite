@@ -4,7 +4,8 @@ import { galeIn } from "@/src/sim/gale"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
+import { SOCK_FULL } from "@/src/sim/foes/sockdolager"
+import { createFoe, natureOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 import { told } from "./taking"
 
@@ -56,6 +57,17 @@ describe("the sockdolager", () => {
     const { x } = run.hero
     playUntil(run, () => mood(run) === "strike")
     expect(run.hero.x).toBe(x)
+  })
+
+  it("is as large to hit as it is seen to swell, and that hurts nobody", () => {
+    const run = runIn(HALL)
+    playUntil(run, () => mood(run) === "windup")
+    expect(natureOf(sockOf(run)).parts?.(sockOf(run))).toEqual([])
+    play(run, {}, SOCK_FULL)
+    const sock = sockOf(run)
+    const [belly] = natureOf(sock).parts?.(sock) ?? []
+    expect(belly.box.top).toBeLessThan(sock.y - sock.height)
+    expect(belly.hurts).toBe(false)
   })
 
   it("blows whoever stands there along", () => {

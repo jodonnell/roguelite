@@ -32,7 +32,7 @@ export const butlerfly: LordLook<"butlerfly"> = {
   wakeSteps: WAKE_STEPS,
   parting: {
     most: "clatters",
-    but: { sails: ["farTail", "nearTail", "napkin"] },
+    but: { sails: ["nearFore", "nearHind", "farFore", "farHind", "napkin"] },
   },
   ends: "sits down",
   /** The dome of a dinner for one. */

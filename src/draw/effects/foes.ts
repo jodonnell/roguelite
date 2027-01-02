@@ -50,16 +50,18 @@ export const foes = {
     })
     shakeBy(7)
   },
-  verdict(event, { burst, dust, say, shakeBy }, run) {
-    const { x, y } = event
+  verdict(event, { burst, dust, shakeBy }) {
     dust(event, { count: 12, speed: 9, size: 32 })
     burst(event, { count: 9, colors: PLANKS, vy: -12, speed: 8, size: 26 })
-    say(
-      "guilty!",
-      { x, y: y - 150 },
-      { color: "#ffe08a", busy: mustBeSeen(run) },
-    )
+
     shakeBy(12)
+  },
+  pricked(event, { burst, dust, shakeBy }) {
+    // Crumbs of its lead, and of the floor.
+    dust(event, { count: 9, speed: 8, size: 30 })
+    const colors = ["#f2ae3a", "#ffe2b0", "#4a7ae0"]
+    burst(event, { count: 10, colors, vy: -11, speed: 9, size: 24 })
+    shakeBy(11)
   },
   bonk(event, { burst, ring, dust, shakeBy }) {
     ring(event, 110, STONE)
