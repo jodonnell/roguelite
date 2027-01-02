@@ -464,7 +464,13 @@ export const RESTS: Readonly<Record<string, Act>> = {
       steps: 8,
       to: { hipX: 38, hipY: 26, lean: 0.72, nearX: -42, nearToe: 0.7, farX: 74, near: 1.1, nearFar: 1, lash: 0.78, lashTurn: 6.95, open: 0.35, head: 0.2, brow: 0.5 }, // prettier-ignore
     },
-    settles(12, { near: 0.7 }),
+    // That was more than is good for him, and nobody need know.
+    {
+      at: 9,
+      steps: 7,
+      to: { hipX: -4, hipY: 34, lean: 0.5, nearX: -30, farX: 40, near: 0.5, nearFar: 1, head: 0.42, headY: 4, whisker: -0.9, feeler: -0.5, mouth: 0.7, open: 0.05, lash: 0, brow: 0.7 }, // prettier-ignore
+    },
+    settles(19, { near: 0.7, whisker: 0, feeler: 0, headY: 0 }),
   ],
   cloche: [
     {
@@ -472,7 +478,12 @@ export const RESTS: Readonly<Record<string, Act>> = {
       steps: 7,
       to: { hipX: 4, hipY: 36, lean: 0.86, holds: 1, domeX: 66, domeSize: 0.66, domeTurn: 0.22, nearX: -38, farX: 22, farToe: -0.3, open: 0.6, swept: -0.3, brow: 0.7 }, // prettier-ignore
     },
-    settles(11, { domeSize: 0, domeY: -30, holds: 0, domeTurn: 0 }),
+    {
+      at: 8,
+      steps: 8,
+      to: { hipX: -4, hipY: 40, lean: 0.72, holds: 0, domeX: 40, domeSize: 0, head: 0.44, headY: 4, whisker: -0.9, feeler: -0.5, mouth: 0.7, open: 0.05, swept: 0 }, // prettier-ignore
+    },
+    settles(19, { domeSize: 0, domeY: -30, holds: 0, domeTurn: 0, whisker: 0, feeler: 0, headY: 0 }), // prettier-ignore
   ],
   /** And what has he got there? */
   lid: [
