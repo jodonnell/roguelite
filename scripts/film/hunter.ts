@@ -6,6 +6,8 @@ import { isOpenTo } from "@/src/sim/hunter/roads"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { chased as runFrom, huntOf } from "../../test/sim/hunter/hunts"
+import { createFoe } from "@/src/sim/stepFoes"
+import { walkIn } from "../../test/bot/unhurt"
 import { gameOf, type Press, type Scene } from "./stage"
 
 /* The hunter: how it nears, fights, and is got rid of. */
@@ -101,46 +103,56 @@ export const hunterFilms: Readonly<Record<string, () => Scene>> = {
       },
     }),
   /** Somebody strikes it in its open purse, and steps back to see what comes of that. */
-  "hunter-bursts": () =>
-    hunted({
-      isIn: true,
+  "hunter-bursts": () => {
+    const run = walkIn("tollcrab", "bellguard", 3)
+    run.hunter = null
+    const { hero } = run
+    const foe = createFoe("vespergilt", 9999, hero.x + 420, hero.y - 60)
+    run.rooms[run.at].foes = [foe]
+    return {
+      game: gameOf(run),
       steps: 420,
-      before(run) {
-        bringNear(run, 150)
-        run.hero.safeSteps = 1e6
-      },
-      after(_, run) {
-        const { foe } = huntOf(run)
+      skips: 20,
+      step(buttons) {
+        hero.safeSteps = 1e6
         // It opens its purse, whatever it would rather do.
         if (foe.mood === "windup" && ["rush", "drop"].includes(foe.attack))
           foe.attack = "purse"
-      },
-      press(_, run) {
-        const { foe } = huntOf(run)
-        const way = Math.sign(foe.x - run.hero.x)
-        const isNow = isOpen(foe) && foe.moodSteps > 30
-        if (isNow) return { attack: foe.moodSteps % 24 < 3 }
         const isOff = foe.attack === "stung"
-        return { left: isOff && way > 0, right: isOff && way < 0 }
+        const isNow = isOpen(foe) && foe.moodSteps > 30
+        stepRun(run, {
+          ...buttons,
+          attack: isNow && foe.moodSteps % 24 < 3,
+          left: isOff && hero.x < foe.x && foe.x - hero.x < 420,
+          right: isOff && hero.x > foe.x && hero.x - foe.x < 420,
+        })
       },
-    }),
+    }
+  },
   /** Somebody has got out of its room, and its eyes close. */
-  "hunter-eyes": () =>
-    hunted({
+  "hunter-eyes": () => {
+    let held = { x: 0, y: 0 }
+    return hunted({
       steps: 420,
       stage(run) {
-        huntOf(run).hasSeen = true
+        const hunter = huntOf(run)
+        const { exits } = run.castle.rooms[run.at]
+        const { door } = exits.find(({ to }) => to === hunter.room) ?? exits[0]
+        enterRoom(run, run.at, door)
+        held = farthestFrom(run.rooms[hunter.room].grid, hunter.foe)
+        Object.assign(hunter.foe, held)
       },
       // It is held up there.
       after(_, run) {
-        const hunter = huntOf(run)
-        if (hunter.room !== run.at) hunter.to = null
-        Object.assign(
-          hunter.foe,
-          farthestFrom(run.rooms[hunter.room].grid, run.hero),
-        )
+        Object.assign(huntOf(run).foe, held)
       },
-    }),
+      press: (at, run) => {
+        const { grid } = run.rooms[run.at]
+        const isLeft = run.hero.x < (grid[0].length * CELL) / 2
+        return at < 60 ? { right: isLeft, left: !isLeft } : {}
+      },
+    })
+  },
   /** Whoever keeps going gets away. */
   "hunter-loses": () =>
     hunted({

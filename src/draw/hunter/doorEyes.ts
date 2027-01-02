@@ -18,11 +18,11 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "../size"
 const FADES = 0.08
 const DARK = { reach: 96, color: "#0c0618" }
 /** How large they are, far away and as it is about to come. */
-const SIZES = [0.6, 1.15] as const
+const SIZES = [0.9, 1.6] as const
 /** From so far away, and nearer, they are as large as they get. */
 const FAR = 2200
 /** So far from the edges, where nothing of the display is. */
-const EDGE = { side: 96, top: 230, bottom: 150 }
+const EDGE = { side: 120, top: 430, bottom: 210 }
 /** So much of it sticks in before it is seen itself. */
 const HIDDEN = 30
 /** They are heavy from here on, and nearly shut from there. */

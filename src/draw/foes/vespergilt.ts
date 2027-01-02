@@ -838,15 +838,15 @@ export const vespergilt: FoeGlass = {
     "rest stung": {
       pose: {
         ...AS_ITSELF,
-        all: { turn: 1.16, x: -6 },
+        all: { turn: 1.32, x: -6 },
         lining: { wide: -0.66, tall: -0.3 },
-        head: { turn: -0.72, x: 4, y: 6 },
+        head: { turn: -0.8, x: 10, y: 4 },
         nearWing: { turn: 0.42, wide: -0.1 },
         farWing: { turn: 0.16, wide: -0.1 },
         nearEar: { turn: -0.5 },
         farEar: { turn: -0.2 },
-        nearHand: { x: 34, y: -46, turn: 0.5 },
-        farHand: { x: 40, y: -58, turn: -0.6 },
+        nearHand: { x: 52, y: -70, turn: 0.9 },
+        farHand: { x: 50, y: -112, turn: 0.1 },
       },
       steps: 9,
       ease: overshoot,
@@ -876,7 +876,7 @@ export const vespergilt: FoeGlass = {
       const grabs = Math.sin(time * 0.42)
       return {
         ...worn,
-        all: { y: middle + Math.abs(grabs) * 4, turn: grabs * 0.05 },
+        all: { y: middle + 24 - Math.abs(grabs) * 5, turn: grabs * 0.05 },
         nearHand: { x: grabs * 16, y: -grabs * 22, turn: grabs * 0.3 },
         farHand: { x: -grabs * 16, y: grabs * 22, turn: -grabs * 0.3 },
         head: { turn: grabs * 0.1 },
