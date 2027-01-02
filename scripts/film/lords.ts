@@ -58,24 +58,29 @@ const hitOf = (kind: LordName, room: RoomName, part?: number): Scene =>
     part,
     ...OF_BOSS,
     column: 13,
-    // These are safe until they have been announced.
-    skips: ["huffkin", "treble", "eiderdowager"].includes(kind) ? 185 : 110,
+    // The pair is safe until both have been announced.
+    skips: kind === "huffkin" || kind === "treble" ? 185 : 110,
     steps: 60,
     before(run) {
       const [first] = run.rooms[run.at].foes.filter((foe) => foe.kind === kind)
       first.safeSteps = 0
+      const isUp = first.y + first.height / 2 < run.hero.y - 40
+      if (isUp) first.stunSteps = 30
       // One that naps would have dozed off by now.
       Object.assign(run, { heir: { ...run.heir, quirk: "storyteller" } })
-      const isUp = first.y + first.height / 2 < run.hero.y - 40
       Object.assign(run.hero, {
-        x: first.x - first.width / 2 - (isUp ? 10 : 50),
-        // One that is up in the air is hit there.
-        y: isUp ? first.y : run.hero.y,
+        x: first.x - first.width / 2 - 50,
         facing: 1,
         safeSteps: 99,
       })
     },
-    press: (at) => ({ attack: at >= 4 && at < 7 }),
+    press(at, run) {
+      // One that flies is brought down to where it can be hit.
+      for (const foe of run.rooms[run.at].foes) {
+        if (at < 12) foe.y = Math.max(foe.y, run.hero.y - 20)
+      }
+      return { attack: at >= 4 && at < 7 }
+    },
   })
 
 const bossesFilms = Object.fromEntries(
