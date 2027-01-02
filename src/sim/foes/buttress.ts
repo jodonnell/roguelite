@@ -75,7 +75,7 @@ export const buttress: FoeKind = {
   mark: "g",
   width: WIDTH,
   height: HEIGHT,
-  health: 76,
+  health: 60,
   // No blow moves it.
   weight: 7,
   touch: 13,

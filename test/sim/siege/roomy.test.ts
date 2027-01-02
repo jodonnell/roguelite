@@ -38,13 +38,13 @@ const besieged = (name: RoomName, part: number, from: number) => {
   }
 }
 
-/** So much a buttress runs at once, in cells. */
+/** So much a beetle runs at once, in cells. */
 const ROOM_TO_RUN = 6
 
 it("who walks comes where it has room to walk, not on a small ledge", () => {
   for (let from = 0; from < 6; from += 1) {
     const { run, room, siege } = besieged("ribbonShelves", 2, from)
-    siege.waves.splice(0, 9, ["buttress", "buttress"])
+    siege.waves.splice(0, 9, ["candleback", "candleback"])
     room.foes = []
     playUntil(run, () => siege.coming.length > 0)
     for (const { x, y } of siege.coming) {
