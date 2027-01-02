@@ -2,7 +2,7 @@ import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { type Foe, type Part, turnToHero } from "./foe"
+import type { Foe, Part } from "./foe"
 import { antic, fly, goUp, PULL, sit, speedUp } from "./hundredwightFlights"
 import {
   besideAt,
@@ -26,6 +26,9 @@ export type Attack = Readonly<{
   strike: (foe: Foe, run: Run) => boolean
 }>
 
+/** So long before every blow his heart flares up, whatever he is about to do. */
+export const LAST_SIGN = 11
+
 const HEAVES = 240
 const LEAPS = 390
 
@@ -34,6 +37,8 @@ const OUNCE_SIZE = 44
 const OUNCE_FLIGHT = 64
 const OUNCE_PULL = 0.34
 const OUNCE_DAMAGE = 22
+/** They jump out of him, and not off the top of him. */
+const OPENS_AT = 150
 
 const WHIRL_STEPS = 34
 /** How far his ring gets to each side, and how high over his feet it goes round. */
@@ -42,7 +47,7 @@ const WHIRL_TOP = 96
 const WHIRL_BOTTOM = 26
 
 /** The hook hangs so high over the floor: his feet are there while he holds on to it. */
-const HOOK = 520
+const HOOK = 484
 export const HANG_STEPS = 68
 const HANG_SPEED = 24
 /** For the last of it he no longer follows the hero: it is seen where he will fall. */
@@ -50,7 +55,7 @@ const SLIPS_AT = HANG_STEPS - 26
 
 const throwOunce = (foe: Foe, run: Run, i: number) => {
   const { hero } = run
-  const y = foe.y - foe.height
+  const y = foe.y - OPENS_AT
   const [far, down] = [hero.x + (i - 1) * 46 - foe.x, hero.y - y]
   launch(run, {
     look: "ounce",
@@ -69,20 +74,45 @@ const throwOunce = (foe: Foe, run: Run, i: number) => {
 export const isWhirling = ({ attack, mood }: Foe) =>
   attack === "whirl" && mood === "strike"
 
-/** His arms reach far, and can be hit as all of him. */
-const ARMS_REACH = 160
-const ARMS_TOP = 232
+/** How far he reaches to each side and up, and can be hit as all of him. */
+type Stretch = Readonly<{ aside: number; up: number }>
+const STRETCH: Stretch = { aside: 190, up: 300 }
+const FLUNG: Stretch = { aside: 230, up: 400 }
+const REBOUNDS: Stretch = { aside: 205, up: 330 }
+/** He acts with all of his body: where that is large, there is more of him to hit. */
+const STRETCHES: Readonly<Record<string, Stretch>> = {
+  "idle crack": FLUNG,
+  "windup heave": { aside: 200, up: 300 },
+  "strike heave": FLUNG,
+  "rest heave": REBOUNDS,
+  "windup ounces": { aside: 200, up: 390 },
+  "strike ounces": { aside: 200, up: 390 },
+  "windup whirl": { aside: 270, up: 340 },
+  "rest whirl": { aside: 260, up: 340 },
+  "windup leap": { aside: 230, up: 300 },
+  "strike leap": FLUNG,
+  "rest leap": REBOUNDS,
+  "windup hang": { aside: 210, up: 470 },
+  "strike hang": { aside: 200, up: 420 },
+  "rest hang": REBOUNDS,
+  "windup bowl": { aside: 260, up: 320 },
+  "windup plumb": { aside: 220, up: 330 },
+  "strike plumb": { aside: 220, up: 330 },
+}
 const ARMS_BOTTOM = 50
 
-const armsOf = ({ x, y }: Foe): Part => ({
-  box: {
-    left: x - ARMS_REACH,
-    right: x + ARMS_REACH,
-    top: y - ARMS_TOP,
-    bottom: y - ARMS_BOTTOM,
-  },
-  hurts: false,
-})
+const armsOf = ({ x, y, mood, attack }: Foe): Part => {
+  const { aside, up } = STRETCHES[`${mood} ${attack}`] ?? STRETCH
+  return {
+    box: {
+      left: x - aside,
+      right: x + aside,
+      top: y - up,
+      bottom: y - ARMS_BOTTOM,
+    },
+    hurts: false,
+  }
+}
 
 /** What there is of him besides his body: his arms, and his ring if he swings it. */
 export const partsOf = (foe: Foe): readonly Part[] => {
@@ -94,6 +124,12 @@ export const partsOf = (foe: Foe): readonly Part[] => {
     bottom: foe.y - WHIRL_BOTTOM,
   }
   return [armsOf(foe), { box, hurts: true }]
+}
+
+/** The pan that he leaps to. From beside the scales that is the one where somebody is. */
+export const leapsTo = (foe: Foe, run: Run) => {
+  const { side, beside } = heftOf(foe)
+  return beside === null ? flip(side) : sideOf(run.hero.x)
 }
 
 /** Whether he comes down on whoever is there. */
@@ -110,7 +146,7 @@ export const isHanging = (foe: Foe) =>
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** Goes up a little, and comes down with all he has: jump what runs along the floor. */
   heave: {
-    windupSteps: 48,
+    windupSteps: 66,
     restSteps: 24,
     strike(foe, run) {
       if (!heftOf(foe).isUp) {
@@ -122,7 +158,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Throws the little ones. They like it. What misses may lie down in a pan. */
   ounces: {
-    windupSteps: 44,
+    windupSteps: 62,
     restSteps: 24,
     times: [3, 4, 4],
     strike(foe, run) {
@@ -137,7 +173,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Takes the ring off his head, and swings it round him. */
   whirl: {
-    windupSteps: 44,
+    windupSteps: 66,
     restSteps: 26,
     strike(foe, run) {
       sit(foe, run)
@@ -146,14 +182,12 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Leaps over into the other pan. The one that he leaves is thrown up. */
   leap: {
-    windupSteps: 46,
+    windupSteps: 62,
     restSteps: 18,
     strike(foe, run) {
       const heft = heftOf(foe)
       if (!heft.isUp) {
-        // From beside the scales he goes back to where somebody is.
-        const isBeside = heft.beside !== null
-        const side = isBeside ? sideOf(run.hero.x) : flip(heft.side)
+        const side = leapsTo(foe, run)
         setHeft(foe, { side, beside: null })
         // Up, and then down to where the scales hang when nobody is in them.
         const up = speedUp(LEAPS) / PULL
@@ -180,7 +214,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
    * scales the floor doesn't hold him either.
    */
   hang: {
-    windupSteps: 46,
+    windupSteps: 64,
     restSteps: 24,
     strike(foe, run) {
       const top = (scalesIn(run)?.homeY ?? foe.homeY) - HOOK
@@ -205,7 +239,6 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         const { side, beside } = heftOf(foe)
         const to = beside ?? panX(scalesIn(run), side, foe)
         foe.vx = Math.max(-HANG_SPEED, Math.min(HANG_SPEED, to - foe.x))
-        turnToHero(foe, run)
         return false
       }
       if (foe.moodSteps === HANG_STEPS) {
