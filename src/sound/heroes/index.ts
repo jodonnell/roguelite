@@ -10,7 +10,8 @@ import { magpie } from "./magpie"
 import { miller } from "./miller"
 import { plain } from "./plain"
 import { thump } from "../materials"
-import { softer, type Synth } from "../synth"
+import { pitchOf } from "../scale"
+import { softer, type Synth, tone } from "../synth"
 import { warhorse } from "./warhorse"
 
 /** The heroes with a cry of their own. The others have a plain one. */
@@ -47,4 +48,9 @@ export const hurt = (synth: Synth, hero: HeroName) => {
   const evened = softer(synth, EVENED[hero] * OVER_ALL)
   thump(evened, 70, 0.62, 0.22, 0.4)
   cryOf(hero)(evened)
+  // Under each cry the same two notes go down, which nothing that is good for it does.
+  for (const [i, from] of (["Eb5", "G4"] as const).entries()) {
+    const note = { after: i * 0.09, length: 0.13 + i * 0.1, loud: 0.2 }
+    tone(synth, { type: "triangle", from: pitchOf(from), ...note })
+  }
 }

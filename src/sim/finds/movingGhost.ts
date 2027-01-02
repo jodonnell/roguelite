@@ -65,7 +65,7 @@ const moveGhost = (run: Run, ghost: Thing) => {
 
 export const movingGhost: Find = {
   name: "A Ghost in the Removal Trade",
-  line: "Nobody told him that the house has moved. Nor that he has.",
+  line: "Nobody told him that the house has moved.",
   does: "A ghost throws chairs at your enemies.",
   theme: "helpers",
   step(run) {

@@ -10,7 +10,7 @@ export const SNEEZE_STEPS = 24
 /** The miller has ground pepper, and all his flour is full of it. */
 export const wrongMill: Find = {
   name: "The Wrong Mill",
-  line: "It says pepper on it. Nobody had told him.",
+  line: "It says pepper on the sack.",
   does: "Enemies sneeze in your flour. It explodes.",
   theme: "fire",
   hero: "miller",

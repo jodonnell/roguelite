@@ -40,8 +40,7 @@ const rain = ({ shots, events }: Run, cloud: Cloud) => {
 
 export const ownCloud: Quirk = {
   name: "Own Weather",
-  blurb:
-    "Get hurt: lightning strikes an enemy. The cloud is its own. 15% less health.",
+  blurb: "Get hurt: lightning strikes an enemy. 15% less health.",
   change(stats) {
     stats.health = Math.round(stats.health * 0.85)
   },
