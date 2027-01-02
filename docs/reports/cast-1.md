@@ -1,9 +1,7 @@
 # Seven monsters that one tells apart across the room
-
 Below Stairs has only its own seven now. Each has an outline, a size, a way of moving and an answer that no other there has.
 
 ![Before above, now below, at true size beside the hero](../shots/cast-1/line-black.jpg)
-
 ![The same in color](../shots/cast-1/line-color.jpg)
 
 | Monster              | Before (wide × high) | Now       | What it does                                       | The answer                   |
@@ -13,22 +11,17 @@ Below Stairs has only its own seven now. Each has an outline, a size, a way of m
 | Pewter, a church pew | 132 × 62             | 216 × 68  | Rises on its end, falls over, and lies on its back | Keep away, then hit it       |
 | Crumbailiff, a pie   | 88 × 84              | 128 × 120 | Guards its mat with a rolling pin, and only that   | Strike while the pin is away |
 | Sloshpot, a jam pot  | 76 × 78              | 146 × 88  | Flies, and throws jam. Then it is empty and sinks  | Hit the jam back             |
-| Puddlewick, a candle | 78 × 104             | 64 × 176  | Bows, and its flame sweeps the floor before it     | Get behind it                |
+| Puddlewick, a candle | 78 × 104             | 64 × 176  | Bows, and its wax burns on the floor before it     | Get behind it                |
 | Inglecrook, a stove  | 84 × 118             | 176 × 220 | Fills a passage, and draws the hero to its fire    | Hit it first                 |
 
-Every wind-up is 0.7 to 0.9 seconds. None has a guard: the pew had one, and each blow that touches counts now. No sign, ring or
-mark was added. Foes of other areas are gone from the area's list and from nine of its rooms, and no other list was changed.
+Every wind-up is 0.7 to 0.9 seconds. None has a guard: each blow that touches counts. No sign, ring or mark was added. The area
+lists only these seven, 13 of its rooms have other foes than before, and no other area's list was changed.
 
 ![A kitchen, before and now](../shots/cast-1/room.jpg)
-
-## How each moves: idle, wind-up, strike, rest, and hit
-
-![Now](../shots/cast-1/moves-now.jpg)
-
-Before, for comparison: [the same strip](../shots/cast-1/moves-before.jpg).
+![How each moves now: idle, wind-up, strike, rest, and hit](../shots/cast-1/moves-now.jpg)
+The same strips from before are [here](../shots/cast-1/moves-before.jpg).
 
 ## As hard as before, or a little kinder
-
 The bot `player`, in today's `main` without and with these monsters, on the same seeds:
 
 | What                                  | Without  | With     |
@@ -40,8 +33,7 @@ The bot `player`, in today's `main` without and with these monsters, on the same
 | A frame in the middle, 1 in 100       | 8, 33 ms | 7, 27 ms |
 
 ## Not sure, or not done
-
 - **Two things got worse in those few runs.** Foxglove loses more health a minute (47 to 52), and the stronger bot `beginner` got to
-  the lord in 3 of 7 runs, where it was 6. Both are few runs, and nobody has played it by hand yet.
-- **Two tests of the bot** no longer compare how often it is hit with what a player was counted at, as that was with the old monsters.
-- **The pot still flies in other areas** that list it, until their own jobs take it out.
+  the lord in 3 of 9 runs, where it was 6. Both are few runs, and nobody has played it by hand yet.
+- **Two tests of the bot** no longer compare how often it is hit with what a player was counted at, on the old monsters.
+- **Sloshpot, candleback and puddlewick are still listed in other areas,** until the jobs of those take them out.
