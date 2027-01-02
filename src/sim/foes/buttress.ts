@@ -1,6 +1,6 @@
 import { clamp } from "@/src/sim/between"
 import { type Box, isLedgeAhead } from "@/src/sim/body"
-import { CELL } from "@/src/sim/grid"
+import { CELL, ceilingAbove, cellAt, type Grid } from "@/src/sim/grid"
 import {
   type Foe,
   type FoeKind,
@@ -71,6 +71,26 @@ const raisedOf = ({
   }
 }
 
+/** It walks up and down, so it has a floor of twice so many cells. */
+const PACES = 4
+/** Whether it can rear here: its head would be in the roof, or it on a shelf. */
+const fits = (grid: Grid, x: number, y: number) => {
+  const isHigh = [-WIDTH / 2, 0, WIDTH / 2].every(
+    (aside) => y - ceilingAbove(grid, x + aside, y - HEIGHT) >= HEIGHT + RISES,
+  )
+  const row = Math.floor(y / CELL)
+  const column = Math.floor(x / CELL)
+  const isHeld = (at: number) => cellAt(grid, at, row) !== "empty"
+  let wide = 1
+  for (let at = column - 1; at > column - 2 * PACES && isHeld(at); at -= 1) {
+    wide += 1
+  }
+  for (let at = column + 1; at < column + 2 * PACES && isHeld(at); at += 1) {
+    wide += 1
+  }
+  return isHigh && wide >= 2 * PACES
+}
+
 /** Its horns are on their way down for so long before they are where one stands. */
 const ON_ITS_WAY = 4
 /** Its horns and its hooves, which come down before it. Its back harms nobody. */
@@ -114,6 +134,7 @@ export const buttress: FoeKind = {
   gold: 17,
   oneAtATime: true,
   goesWith: ["dingle", "sockdolager", "dandelord", "sloshpot"],
+  fits,
   isBodyHarmless: () => true,
   parts(foe) {
     if (foe.mood === "idle") return []

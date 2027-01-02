@@ -178,3 +178,20 @@ it("nobody comes along to where there is no room for the hero", () => {
     }
   }
 })
+
+it("no large one comes along that would only wait beside another of its kind", () => {
+  const roofs = Array.from({ length: 12 }, (_, seed) =>
+    newRun({ seed, gone: MANY_GONE, part: 3 }),
+  )
+  for (const { rooms: all } of roofs) {
+    for (const { foes } of all) {
+      const goats = foes.filter(({ kind }) => kind === "buttress")
+      goats.forEach((goat, i) => {
+        for (const { x, y } of goats.slice(i + 1)) {
+          const apart = Math.hypot(x - goat.x, y - goat.y)
+          expect(apart).toBeGreaterThan(goat.width * 2)
+        }
+      })
+    }
+  }
+})
