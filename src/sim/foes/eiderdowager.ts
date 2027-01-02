@@ -36,7 +36,7 @@ type Phase = Readonly<{
   move: (foe: Foe, run: Run, air: Air) => void
 }>
 
-const HEALTH = 1330
+const HEALTH = 1460
 /** Brought down by a good answer, she feels each blow so much more. */
 const FALLEN_SOFT = 1.5
 /** From when the hero comes in until she is up in the air, and awake. */
