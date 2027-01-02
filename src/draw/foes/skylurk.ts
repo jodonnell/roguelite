@@ -13,6 +13,7 @@ import { clamp } from "@/src/sim/between"
 import type { Foe } from "@/src/sim/foes/foe"
 import { FLINGS_AT, OPEN_AT, TELLS_AT } from "@/src/sim/foes/skylurk"
 import { isDown } from "@/src/sim/foes/liesOn"
+import { isWinded } from "@/src/sim/foes/outOfBreath"
 import { easeIn, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { type Flinch, flinchOf, isWincing, recoil, toss } from "./flinch"
@@ -292,13 +293,22 @@ const holeIn = (way: 1 | -1) =>
 const DOWN = "down"
 /** It is hit as it goes along. */
 const HURT = "hurt"
+/** It has been chased until it fell down, and lies there for longer than it else rests. */
+const SPENT = "spent"
+const MENDS = "mends"
+/** It pulls itself together again so long before it goes up, or from this step of its rest. */
+const MENDS_IN = 18
+const MENDS_AT = 78
+const isMending = (foe: Foe) =>
+  isWinded(foe) ? foe.dazedSteps <= MENDS_IN : foe.moodSteps >= MENDS_AT
 /** It starts, and then it presses them shut. */
 const STARTS = 9
-const lookOut = ({ mood, moodSteps, attack }: Foe): string => {
+const lookOut = (foe: Foe): string => {
+  const { mood, moodSteps, attack } = foe
   if (attack === DOWN) return "tight"
   if (attack === HURT) return "round"
   if (attack === "poked") return "tight"
-  if (mood === "rest") return moodSteps < 78 ? "tired" : "idle"
+  if (mood === "rest") return isMending(foe) ? "idle" : "tired"
   if (mood === "strike") return "tight"
   if (mood !== "windup") return "idle"
   // Open, they are what some moths have on their wings.
@@ -459,6 +469,48 @@ type Stirred = ReturnType<NonNullable<FoeGlass["stirs"]>>
 /** It lies within the frame, so the glow behind it would never be seen. */
 const WITHIN = { light: MOON, shine: 0 } as const
 
+/** One of them has come off its upper hinge. */
+const HANGS = {
+  pose: {
+    frame: { turn: 0.1 },
+    left: { wide: -0.3, turn: 0.06 },
+    right: { wide: -0.42, turn: -0.3, y: 6 },
+    ...lids(0.36, 0),
+    ...feelers(-0.9),
+    pupil: grown(0.1),
+    latch: { y: 76, x: -8 },
+  },
+  steps: 12,
+  ease: overshoot,
+  next: [
+    {
+      after: 34,
+      pose: {
+        frame: { turn: 0.05, tall: 0.03 },
+        left: { wide: -0.4, turn: 0.04 },
+        right: { wide: -0.5, turn: -0.34, y: 8 },
+        ...lids(0.6, 0.08),
+        ...feelers(-1),
+        pupil: { ...grown(-0.1), y: 14 },
+        latch: { y: 78, x: -6 },
+      },
+      steps: 26,
+    },
+  ],
+}
+/** It heaves the loose one back onto its hinge. */
+const HEAVES = {
+  pose: {
+    frame: { turn: -0.05, y: -6 },
+    ...both(-0.08),
+    ...lids(0.2),
+    ...feelers(0.3),
+    latch: { y: -4 },
+  },
+  steps: 12,
+  ease: overshoot,
+}
+
 /** All of it that moves by itself. */
 const stirring = ({ foe, time, ahead }: Moment): Stirred => {
   const { mood, moodSteps, attack } = foe
@@ -521,7 +573,9 @@ const stirring = ({ foe, time, ahead }: Moment): Stirred => {
         x: Math.cos(moodSteps * 0.3) * dizzy,
         y: Math.sin(moodSteps * 0.3) * dizzy,
       },
-      latch: { tall: moodSteps < 78 ? pants * 0.1 : 0 },
+      // While it can't do anything else, it pants, and its clouds come and go.
+      lidTop: { tall: isMending(foe) ? 0 : pants * 0.12 },
+      latch: { tall: isMending(foe) ? 0 : pants * 0.14 },
     }
   }
   // It pulls itself along, hand over hand: a heave to one side, and one to the other.
@@ -726,6 +780,8 @@ export const skylurk: FoeGlass = {
     },
   },
   acts(foe) {
+    if (isWinded(foe) && foe.mood === "rest")
+      return isMending(foe) ? MENDS : SPENT
     if (foe.mood !== "idle" || foe.attack === "poked") return foe.attack
     if (isDown(foe)) return DOWN
     return isWincing(foe) ? HURT : foe.attack
@@ -827,48 +883,12 @@ export const skylurk: FoeGlass = {
         },
       ],
     },
-    // One of them has come off its upper hinge.
     rest: {
-      pose: {
-        frame: { turn: 0.1 },
-        left: { wide: -0.3, turn: 0.06 },
-        right: { wide: -0.42, turn: -0.3, y: 6 },
-        ...lids(0.36, 0),
-        ...feelers(-0.9),
-        pupil: grown(0.1),
-        latch: { y: 76, x: -8 },
-      },
-      steps: 12,
-      ease: overshoot,
-      next: [
-        {
-          after: 34,
-          pose: {
-            frame: { turn: 0.05, tall: 0.03 },
-            left: { wide: -0.4, turn: 0.04 },
-            right: { wide: -0.5, turn: -0.34, y: 8 },
-            ...lids(0.6, 0.08),
-            ...feelers(-1),
-            pupil: { ...grown(-0.1), y: 14 },
-            latch: { y: 78, x: -6 },
-          },
-          steps: 26,
-        },
-        // It heaves the loose one back onto its hinge.
-        {
-          after: 78,
-          pose: {
-            frame: { turn: -0.05, y: -6 },
-            ...both(-0.08),
-            ...lids(0.2),
-            ...feelers(0.3),
-            latch: { y: -4 },
-          },
-          steps: 12,
-          ease: overshoot,
-        },
-      ],
+      ...HANGS,
+      next: [...HANGS.next, { after: MENDS_AT, ...HEAVES }],
     },
+    "rest spent": HANGS,
+    "rest mends": HEAVES,
     "rest poked": {
       pose: {
         frame: { turn: -0.16, wide: -0.08, y: -6 },
