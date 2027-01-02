@@ -5,7 +5,7 @@ import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { writeDown } from "@/src/sim/writeDown"
 import { createOldFamily } from "../sim/family"
-import { wait, press, runOf } from "./playing"
+import { wait, walkOut, press, runOf } from "./playing"
 
 let texts: Map<string, string>
 let storage: SaveStorage
@@ -44,17 +44,6 @@ const stateOf = ({ hero, folk, ...run }: Run) =>
     hero: { ...hero, held: null },
     folk: { ...folk, held: null },
   })
-/** Puts the hero right behind a door of its room. */
-const walkOut = (run: Run) => {
-  const [{ side, box }] = run.rooms[run.at].doors
-  const middle = { x: (box.left + box.right) / 2, y: box.bottom }
-  const { hero } = run
-  Object.assign(hero, middle, { vx: 0, vy: 0 })
-  if (side === "left") hero.x = box.left - 1
-  if (side === "right") hero.x = box.right + 1
-  if (side === "top") hero.y = box.top + hero.height / 2 - 2
-  if (side === "bottom") hero.y = box.bottom + hero.height
-}
 const fall = (game: Game) => {
   const run = runOf(game)
   run.hero.safeSteps = 0
