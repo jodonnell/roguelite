@@ -115,7 +115,7 @@ const LONG_EVERY = 60
 const BACK_FROM = 20
 /** Whoever has stayed so near for so long is bowed to. */
 const AT_HIS_FEET = 3 * CELL
-const STAYS_FOR = 70
+const STAYS_FOR = 40
 /** A blow does him much more as he lies there. */
 const DOWN_SOFT = 1.6
 const TIED_SOFT = 2
