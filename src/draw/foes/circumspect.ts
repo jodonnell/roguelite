@@ -10,16 +10,16 @@ import { NIGHT } from "./pieces"
 const STEEL = "#b4c8ee"
 const STEEL_HIGH = "#fdf8e4"
 const STEEL_DEEP = "#3a3494"
-const ENAMEL = "#2aa88e"
-const ENAMEL_HIGH = "#a8f8d0"
-const ENAMEL_DEEP = "#14607a"
+const ENAMEL = "#b458d0"
+const ENAMEL_HIGH = "#fcc8ff"
+const ENAMEL_DEEP = "#5a2290"
 const BRASS = "#d8943a"
 const PENCIL = "#f2ae3a"
 const CORK = "#d49a6a"
 
 const steel = { deep: STEEL_DEEP, high: STEEL_HIGH }
 const enamel = { deep: ENAMEL_DEEP, high: ENAMEL_HIGH }
-const brass = { deep: "#7a2c50", high: "#fff0a0" }
+const brass = { deep: "#a04848", high: "#fff6b8" }
 
 /** From the hinge down. Each leg stands on its end when it is turned by this. */
 const LEG = 158
@@ -29,7 +29,7 @@ const SPREAD = 0.28
 const shank: Shape = {
   points: [-12, -6, 12, -6, 16, 34, 11, 88, -11, 88, -16, 34],
   colors: [STEEL],
-  light: 0.98,
+  light: 1.14,
   cut: alongLines([-20, 46, 20, 40]),
   painted: {
     ...steel,
@@ -44,11 +44,11 @@ const shank: Shape = {
 }
 const sleeve: Shape = {
   points: [-14, 80, 14, 80, 15, 98, -15, 98],
-  colors: [BRASS],
-  light: 1,
+  colors: [ENAMEL],
+  light: 1.2,
   outer: 4.6,
   painted: {
-    ...brass,
+    ...enamel,
     round: 8,
     strokes: [line([-13, 89, 0, 91, 13, 89], 2.4, { width: [2.4] })],
   },
@@ -153,10 +153,10 @@ export const circumspect: FoeGlass = {
             -31, 8, -20, -5, 0, -10, 20, -5, 31, 8, 27, 14, 16, 5, 0, 1, -16, 5,
             -27, 14,
           ],
-          colors: [BRASS],
-          light: 1,
+          colors: [ENAMEL],
+          light: 1.2,
           outer: 4.4,
-          painted: { ...brass, round: 5 },
+          painted: { ...enamel, round: 5 },
         },
         {
           points: round(0, -4, 9),
@@ -188,10 +188,10 @@ export const circumspect: FoeGlass = {
         {
           points: round(0, 0, HEAD),
           colors: [ENAMEL],
-          light: 0.96,
+          light: 1.3,
           painted: {
             ...enamel,
-            round: 28,
+            round: 20,
             hatch: 0.12,
             strokes: [wash([-30, 14, -10, 28, 16, 30], 12, 0.5)],
           },
@@ -203,7 +203,7 @@ export const circumspect: FoeGlass = {
             ...ring(0, 4, HEAD - 9, HEAD - 13, Math.PI * 1.97, Math.PI * 1.03),
           ],
           colors: [BRASS],
-          light: 1,
+          light: 1.2,
           outer: 4.6,
           painted: {
             ...brass,
@@ -301,6 +301,6 @@ export const circumspect: FoeGlass = {
       head: { turn: sway - giddy * 0.34, x: giddy * 5 },
     }
   },
-  glow: { color: "#3aa8b0", floor: "#ffc06a" },
+  glow: { color: "#8a6af0", floor: "#ffc06a" },
   splinters: [STEEL, ENAMEL, PENCIL, STEEL_HIGH],
 }
