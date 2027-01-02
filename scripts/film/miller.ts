@@ -138,6 +138,28 @@ export const millerScenes: Record<string, () => Scene> = {
         [60],
       ],
     ),
+  // He rolls up to a great one and brings the stone down, then jumps and comes down with it,
+  // and then gets one over his head.
+  "miller-rolls-in": () =>
+    fight(
+      [
+        ["omnibus", 11],
+        ["candleback", 15],
+      ],
+      [],
+      [
+        [8],
+        [23, "dash", "right"],
+        [2, "attack", "right"],
+        [44],
+        [30, "attack"],
+        [14, "attack", "jump"],
+        [4, "attack", "down"],
+        [40, "down"],
+        [30, "attack", "up"],
+        [40, "up"],
+      ],
+    ),
   "miller-pepper": () =>
     fight(MOB, ["wrongMill"], [[24], [2, "spell"], [16], [2, "spell"], [90]]),
   // The first carries it back among the others, and only then does it go up.
