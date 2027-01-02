@@ -72,15 +72,16 @@ describe("the hen", () => {
     expect(chicksOf(whole)).toHaveLength(allHeroes.length)
   })
 
-  it("can be gone through with the arrows, from anywhere to anywhere", () => {
-    const families = [
-      createLegacy(1),
-      familyWith(["miller"], 0.4),
-      familyWith(allHeroes.slice(0, 4), 0.5, 5),
-      familyWith(allHeroes.slice(3), 0.7, 9),
-      whole,
-    ]
-    for (const legacy of families) {
+  const families = {
+    "a new family": createLegacy(1),
+    "one with a second hero": familyWith(["miller"], 0.4),
+    "one with a few heroes": familyWith(allHeroes.slice(0, 4), 0.5, 5),
+    "one with most heroes": familyWith(allHeroes.slice(3), 0.7, 9),
+    "one that has all": whole,
+  }
+  it.each(Object.entries(families))(
+    "can be gone through with the arrows, from anywhere to anywhere, by %s",
+    (_, legacy) => {
       const all = ["go", ...feathersOf(legacy).keys()] as const
       for (const start of all) {
         const seen = new Set<UpgradeName | "go">([start])
@@ -91,8 +92,8 @@ describe("the hen", () => {
         }
         expect(all.filter((name) => !seen.has(name))).toEqual([])
       }
-    }
-  })
+    },
+  )
 
   it("leads from the door back to where one was", () => {
     expect(nextFeather(whole, "go", -1, 0, "porridge")).toBe("porridge")

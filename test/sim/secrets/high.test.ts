@@ -365,22 +365,27 @@ describe("where they are", () => {
       pieces.flatMap(({ kind }) => HIGH_NAMES.filter((name) => name === kind)),
     )
 
-  it.each([0, 1, 2, 3, 4])(
-    "is each in its own part, and mostly there for who lacks it: part %i",
-    (part) => {
-      const own = HIGH_NAMES.filter((name) => highKinds[name].part === part)
-      let count = 0
-      const seeds = 60
-      for (let seed = 1; seed <= seeds; seed += 1) {
+  describe.each([0, 1, 2, 3, 4])("in part %i", (part) => {
+    const own = HIGH_NAMES.filter((name) => highKinds[name].part === part)
+    const EACH = 20
+    const begins = [1, 1 + EACH, 1 + 2 * EACH]
+    let count = 0
+
+    it.each(begins)("is none of another part, from castle %i on", (from) => {
+      for (let seed = from; seed < from + EACH; seed += 1) {
         const run = newRun({ seed, part, lore: loreOf() })
         const there = kindsIn(run)
         for (const name of there) expect(own).toContain(name)
         count += there.length
       }
+    })
+
+    it("is each mostly there for who lacks it", () => {
+      const seeds = EACH * begins.length
       // Nobody has gone before, so there is nothing to be told of anybody.
       const most = own.filter((name) => name !== "fullStop").length * seeds
       expect(count).toBeLessThanOrEqual(most)
       expect(count).toBeGreaterThanOrEqual(most * 0.5)
-    },
-  )
+    })
+  })
 })

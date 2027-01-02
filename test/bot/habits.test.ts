@@ -15,8 +15,12 @@ const OPTIONS = {
   lore: createLore(),
 }
 const STEPS = 10 * 60
-const written = () =>
-  playWritten(OPTIONS, () => HANDS.mashing({ random: 3 }), STEPS).replay
+/** Played once, as all of these only read it. */
+const { replay } = playWritten(
+  OPTIONS,
+  () => HANDS.mashing({ random: 3 }),
+  STEPS,
+)
 
 const countIn = (found: ReturnType<typeof watchReplay>) => {
   if (typeof found === "number") throw new Error(`Went astray at ${found}`)
@@ -24,27 +28,25 @@ const countIn = (found: ReturnType<typeof watchReplay>) => {
 }
 
 it("counts the habits in a run that was written down", () => {
-  const { steps, presses, swings } = countIn(watchReplay(written()))
+  const { steps, presses, swings } = countIn(watchReplay(replay))
   expect(steps).toBe(STEPS)
   expect(presses).toBeGreaterThan(0)
   expect(swings).toBeGreaterThan(0)
 })
 
 it("tells where a run goes astray", () => {
-  const replay = written()
   const sums = replay.sums.map((sum, i) => (i === 1 ? "other" : sum))
   expect(watchReplay({ ...replay, sums })).toBe(2 * replay.sumEvery)
 })
 
 it("sends a bot out from the same start, for as long", () => {
-  const replay = written()
   const { steps, presses } = playFrom(replay, LEVELS.player, 1, 0)
   expect(steps).toBe(STEPS)
   expect(presses).toBeGreaterThan(0)
 })
 
 it("finds nobody far from itself, and others farther", () => {
-  const one = habitsOf([countIn(watchReplay(written()))])
+  const one = habitsOf([countIn(watchReplay(replay))])
   const double = { ...one, "presses a second": 2 * one["presses a second"] }
   const more = { ...one, "presses a second": 4 * one["presses a second"] }
   expect(farFrom(one, one)).toBe(0)
