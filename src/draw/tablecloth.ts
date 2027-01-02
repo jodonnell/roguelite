@@ -58,7 +58,8 @@ export const createTableclothView = () => {
   view.visible = false
   let one: Container | null = null
   let time = 0
-  let laidIn = -1
+  /** In which hall, and of which run: all the others have no cloth. */
+  let laid: Readonly<{ run: Run; at: number }> | null = null
   return {
     view,
     step(run: Run) {
@@ -70,11 +71,11 @@ export const createTableclothView = () => {
       const table = him && tableIn(grid)
       // It stays there when he has sat down.
       if (!him || !table) {
-        if (run.at !== laidIn) view.visible = false
+        if (run !== laid?.run || run.at !== laid.at) view.visible = false
         return
       }
       view.visible = true
-      laidIn = run.at
+      laid = { run, at: run.at }
       if (!one) {
         preloadGlass([cloth])
         one = createPart(cloth).view
