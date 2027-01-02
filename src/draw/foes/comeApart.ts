@@ -219,7 +219,10 @@ const PLAIN: Parting = { most: "clatters" }
 /** Lords bring their own: see `lords/`. */
 export const partings: Readonly<Record<FoeName, Parting>> = {
   ...ofLords("parting"),
-  alphabite: { most: "springs", but: { sinks: ["letter"] } },
+  alphabite: {
+    most: "springs",
+    but: { sinks: ["lower"], clatters: ["upper"] },
+  },
   battledore: {
     most: "springs",
     but: {

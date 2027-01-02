@@ -1,7 +1,13 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { ownStats } from "@/src/sim/heirs"
-import { canDash, type Hero, spendDash, startMove } from "@/src/sim/hero"
+import {
+  canDash,
+  type Hero,
+  lateWay,
+  spendDash,
+  startMove,
+} from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -553,6 +559,11 @@ const steer = (state: WarhorseKnack, run: Run) => {
     return
   }
   if (state.phase === "shy") {
+    const late = lateWay(hero)
+    if (late !== 0) {
+      hero.facing = late
+      hero.vx = -late * Math.abs(hero.vx)
+    }
     if (state.steps < SHY_STEPS) return
     startMove(hero, "free")
     hero.vx *= WHEEL_BRAKING / 2
