@@ -781,7 +781,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
   const poser = createPoser<HeroNumber>(standingAs(moves), TURNING)
   const drag = createDrag(hanging)
   const squash = createSquash()
-  const weight = glass.weight?.()
+  const weigh = glass.weight?.()
   let acted: Lively | null = null
   let was = atRest
   let now = atRest
@@ -997,7 +997,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     doing = aim.key
     const since = { sinceTurn, sinceHurt, sinceWon }
     acted =
-      weight?.({ run, pose: usualPose, doing, still, time, ...since }) ?? null
+      weigh?.({ run, pose: usualPose, doing, still, time, ...since }) ?? null
     const pose = acted?.pose ?? usualPose
     still = STANDING.includes(doing) ? still + 1 : 0
     const foe = watched(run)
