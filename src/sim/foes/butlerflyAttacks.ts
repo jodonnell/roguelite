@@ -47,7 +47,7 @@ const SOUP = { asides: [0, 260, -260], apart: 9, flies: 62 }
 
 /** So high he hangs over the hero, where a jump still gets at him. */
 const AIR = { up: 3.1 * CELL, rises: 26, speed: 4.8, sinks: 24 }
-/** Two of them are soup, so that it is no good to stay where one is. */
+/** Two of them are soup, which splashes: one has to get further away from those. */
 const DROPS = ["plate", "broth", "plate", "plate", "broth", "plate"] as const
 const DROPS_APART = 26
 const DROP_FLIES = 42
@@ -143,7 +143,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
     restSteps: 16,
   },
-  /** It makes the floor hot for a while, but not the table. */
+  /** It splashes up where it lands, but not as high as the table: stand between two. */
   soup: {
     windupSteps: 54,
     strike(foe, run) {
