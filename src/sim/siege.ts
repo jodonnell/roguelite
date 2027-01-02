@@ -139,13 +139,26 @@ const prepare = (
   room.lostFoes += more.waves.flat().length
 }
 
+/** One of them, and one that goes with it: a wave is somebody, and not a bit of each. */
+const pairOf = (keeper: Keeper, guests: readonly FoeName[]): FoeName[] => {
+  const first = pick(keeper, guests)
+  const { goesWith = [], bestWith = [] } = kindOf(first)
+  const isMate = (name: FoeName) => name !== first && goesWith.includes(name)
+  const mates = guests.filter(isMate)
+  const best = mates.filter((name) => bestWith.includes(name))
+  const [from] = [best, mates].filter(({ length }) => length > 0)
+  return from ? [first, pick(keeper, from)] : [first]
+}
+
 const drawGuests = (
   keeper: Keeper,
   room: Room,
   count: number,
   almanac: Almanac,
+  part: number,
 ) => {
-  const guests = guestsOf(room, almanac)
+  const all = guestsOf(room, almanac)
+  const guests = part === 0 ? all : pairOf(keeper, all)
   return Array.from({ length: count }, () => pick(keeper, guests)).flatMap(
     (kind) => {
       const { strikesTogether, swarm = 1 } = kindOf(kind)
@@ -165,13 +178,14 @@ const besiege = (
   { exits }: InCastle,
   almanac: Almanac,
   holds: readonly Attraction[],
+  part: number,
 ) => {
   const isFar = room.boldness >= FAR
   const isLed = isFar && holds.includes("champions")
   const many = Math.round(byBoldness(room.boldness, ...WAVE))
   const waves = Array.from({ length: isFar ? 2 : 1 }, (_, i) =>
     // The last of three has a champion instead.
-    drawGuests(keeper, room, isLed && i > 0 ? many - 1 : many, almanac),
+    drawGuests(keeper, room, isLed && i > 0 ? many - 1 : many, almanac, part),
   )
   prepare(room, plan, { gates: gatesOf(plan, exits), waves, hasLord: isLed })
 }
@@ -241,7 +255,7 @@ export const sendMore = (
   if (holds.includes("siege") && far.length > 0) {
     const chosen = pick(keeper, far)
     const place = places[chosen]
-    besiege(keeper, built[chosen], plans[chosen], place, almanac, holds)
+    besiege(keeper, built[chosen], plans[chosen], place, almanac, holds, part)
   }
   // The halls nearest to the lord have guards first.
   const shutting = built.filter(({ siege }) => siege?.gates.length).length
@@ -262,7 +276,7 @@ export const sendMore = (
     const waves =
       hasLord(room) || isOneGo || isAsEver
         ? []
-        : [drawGuests(keeper, room, count, almanac)]
+        : [drawGuests(keeper, room, count, almanac, part)]
     const gates = gatesOf(plans[i], places[i].exits)
     prepare(room, plans[i], { gates, waves, isGuard: true })
   }
@@ -273,7 +287,7 @@ export const sendMore = (
     const isSmall = room.screens.length < SECOND_LEAST_SCREENS
     if (room.siege || isKind || isSmall) continue
     const count = secondOf(room, most)
-    const second = drawGuests(keeper, room, count, almanac)
+    const second = drawGuests(keeper, room, count, almanac, part)
     prepare(room, plans[i], { gates: [], waves: [second] })
   }
 }

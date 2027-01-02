@@ -12,6 +12,7 @@ import { crownSome } from "./champions/court"
 import { carryOver } from "./carry"
 import { stepClearing } from "./clearing"
 import { amongTraps, boldnessAt } from "./climb"
+import { castRooms } from "./casting"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import type { DeedName } from "./deeds"
@@ -208,6 +209,7 @@ const layFirstCake = (run: Run) => {
 
 /** From numbers of its own, so that nothing else depends on what is drawn. */
 const OWN_NUMBERS = 31
+const OWN_NUMBERS_OF_CAST = 41
 
 export const startRun = ({
   random,
@@ -296,6 +298,8 @@ export const startRun = ({
   for (const door of lordDoors) clearThreshold(inside[door.room], door)
   if (gone <= THINNED && part === 0)
     for (const room of inside) thinOut(room, MOST_AT_FIRST)
+  const troupe = { random: seedRandom(random + OWN_NUMBERS_OF_CAST) }
+  if (part > 0) castRooms(troupe, castle, inside, almanac)
   // Champions have numbers of their own, so that the rest of a run is as before.
   const isFull = candles.includes("fullHouse")
   const court = { random: seedRandom(random + 1) }

@@ -26,11 +26,15 @@ const AS_DRAWN = 1
 const FOR_EACH_GONE = { first: 0.5, further: 3 }
 /** So many come along in the first room after those, and in the last one. */
 const COMPANY = { least: 3, most: 7 }
+/** Further in those who are there are stronger, and there are fewer of them. */
+const COMPANY_FURTHER = { least: 1, most: 5 }
 /** There are many fights in a castle, and so there is a little less in each. */
 const RICHES = 0.85
 /** How much more gold there is with each room, and in each part further in: that tempts. */
 const RICHER = 0.03
 const RICHER_PART = 0.17
+/** And as there are fewer foes further in than in the first part, each has more. */
+const RICHER_FURTHER = 1.2
 
 /** So many columns away from the one it goes with. */
 const NEAREST = 2
@@ -141,12 +145,15 @@ export const addCompany = (
   const { has } = almanacFor(gone, part)
   room.riches =
     RICHES + RICHER * Math.max(0, away - AS_DRAWN) + RICHER_PART * part
+  if (part > 0) room.riches *= RICHER_FURTHER
   const drawn = room.foes.filter(
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )
   if (isCrowded || drawn.length === 0) return
   const doors = plan.doors.map(({ box }) => box)
-  const { least, most } = COMPANY
+  const { least, most } = part === 0 ? COMPANY : COMPANY_FURTHER
+  // There, each room has its cast, and nobody else comes along: see `casting.ts`.
+  const cast = new Set(room.foes.map(({ kind }) => kind))
   // The first heirs meet few at once.
   const bold =
     away > AS_DRAWN ? Math.round(byBoldness(room.boldness, least, most)) : 0
@@ -157,7 +164,9 @@ export const addCompany = (
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
     const { goesWith = [], bestWith = [] } = kindOf(friend.kind)
-    const names = goesWith.filter((name) => has("foe", name))
+    const names = goesWith.filter(
+      (name) => has("foe", name) && (part === 0 || cast.has(name)),
+    )
     if (names.length === 0) continue
     const first = draw(keeper, names.length)
     const inTurn = names.map((_, n) => names[(first + n) % names.length])
