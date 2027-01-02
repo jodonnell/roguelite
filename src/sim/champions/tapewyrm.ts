@@ -1,6 +1,6 @@
 import type { Box } from "@/src/sim/body"
 import { type Foe, turnToHero } from "@/src/sim/foes/foe"
-import { LONGEST, tapePartsOf } from "@/src/sim/foes/tapewyrm"
+import { bitsOf, LONGEST, partsOf, tapePartsOf } from "@/src/sim/foes/tapewyrm"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Champion, TRICK } from "./champion"
@@ -61,6 +61,14 @@ const tapeBox = (foe: Foe): Box => {
   }
 }
 
+/** The shears on its back, which go up with that as it takes aim. */
+const shearsBox = (foe: Foe): Box => ({
+  left: foe.x - 70,
+  right: foe.x + 70,
+  top: foe.y - (foe.mood === "windup" ? 260 : 208),
+  bottom: foe.y,
+})
+
 /** All of its tape is out, and stays so for a moment. */
 const isAllOut = (foe: Foe) => {
   const { left, right } = endsOf(foe)
@@ -98,11 +106,13 @@ export const tapewyrm: Champion = {
   gold: 60,
   traits: {
     parts(foe) {
-      if (foe.attack !== TRICK) return tapePartsOf(foe)
+      const shears = { box: shearsBox(foe), hurts: false }
+      if (foe.attack !== TRICK) return [shears, ...partsOf(foe)]
       const box = tapeBox(foe)
-      if (box.right - box.left < 1) return []
+      const higher = [shears, ...bitsOf(foe)]
+      if (box.right - box.left < 1) return higher
       const isRunning = foe.mood === "strike" && foe.reign?.beat === 0
-      return [{ box, hurts: isRunning }]
+      return [...higher, { box, hurts: isRunning }]
     },
     softness: softWhenDazed,
     onHit() {},

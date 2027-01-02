@@ -1,8 +1,14 @@
+import { FLATTENS, STRETCHES, UNLATCHES } from "@/src/sim/foes/inglecrook"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { beats, breath, click, creak, gulp, knock, thump } from "../materials"
 import { bar, noise, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
-/** An old iron stove: it simmers, its door creaks open, and then it breathes in. */
+/** Seconds for each step of the rules, and when its latch clicks. */
+const STEP = 1 / STEPS_PER_SECOND
+const LATCH = UNLATCHES * STEP
+
+/** An old iron stove: it blows itself empty, creaks as it stretches, and breathes in. */
 export const inglecrook: Partial<FoeVoice> = {
   idle(synth, { beat }) {
     if (beat % 4 !== 2) return
@@ -11,37 +17,55 @@ export const inglecrook: Partial<FoeVoice> = {
     }
   },
   windup(synth) {
-    // A hinge that wants oil, and a lid that rattles faster and faster.
-    creak(synth, { from: 130, to: 330, attack: 0.5, length: 0.24, loud: 0.5 })
-    for (const after of beats(9, 0.7, 1.6)) {
-      click(synth, { pitch: vary(720, 0.08), loud: 0.15, after })
+    // Its lid jumps, and all that is in it goes out through its pipe.
+    bar(synth, { pitch: 392, length: 0.1, loud: 0.26 })
+    const out = { after: FLATTENS * STEP, attack: 0.07, length: 0.38 }
+    breath(synth, { from: 980, to: 190, loud: 0.42, ...out })
+    tone(synth, { type: "triangle", from: 196, to: 82, loud: 0.2, ...out })
+    // Iron that is stretched, and a lid that rattles faster and faster on it.
+    const up = { after: STRETCHES * STEP, attack: 0.12, length: 0.3 }
+    creak(synth, { from: 110, to: 390, loud: 0.5, ...up })
+    for (const after of beats(8, LATCH - 0.72, 1.6)) {
+      click(synth, { pitch: vary(720, 0.08), loud: 0.14, after: after + 0.72 })
     }
-    breath(synth, { from: 240, to: 520, attack: 0.6, length: 0.16, loud: 0.3 })
+    // The latch: it always opens so long after that.
+    click(synth, { pitch: 1180, loud: 0.34, after: LATCH })
+    bar(synth, { pitch: 784, length: 0.12, loud: 0.3, after: LATCH })
   },
   strike(synth) {
-    // One long breath in, with a hum of the pipe in it.
+    thump(synth, 66, 0.55, 0.24)
+    bar(synth, { pitch: 165, length: 0.3, loud: 0.3 })
+    // One long breath in, with a hum of the pipe in it, and gulps all the way.
     noise(synth, {
       from: 300,
       to: 1250,
       q: 1.5,
       attack: 0.35,
-      length: 1.5,
+      length: 1.6,
       loud: 0.4,
     })
     const wobble = { rate: 7, depth: 7 }
     tone(synth, {
       type: "triangle",
       from: 98,
-      to: 147,
+      to: 165,
       attack: 0.3,
-      length: 1.5,
+      length: 1.6,
       loud: 0.24,
       wobble,
     })
+    for (let i = 1; i <= 6; i += 1) {
+      const from = 110 + i * 9
+      gulp(synth, { from, to: from * 1.7, after: i * 0.29, loud: 0.13 })
+    }
   },
   rest(synth) {
     knock(synth, { pitch: 210, loud: 0.3 })
-    breath(synth, { from: 700, to: 260, after: 0.1, length: 0.35, loud: 0.2 })
+    // It is out of breath.
+    for (const [i, after] of [0.08, 0.5].entries()) {
+      const loud = 0.24 - i * 0.07
+      breath(synth, { from: 700, to: 260, after, length: 0.24, loud })
+    }
   },
   hit(synth) {
     bar(synth, { pitch: vary(196, 0.04), length: 0.22, loud: 0.42 })

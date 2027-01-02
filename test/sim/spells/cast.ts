@@ -1,3 +1,4 @@
+import { standIn } from "@/test/sim/standIn"
 import { freshSpell } from "@/src/sim/conjure"
 import type { GameEvent } from "@/src/sim/events"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -34,6 +35,7 @@ export const holding = (
   const run = runIn(picture, { stats })
   run.spell = freshSpell(name)
   for (const foe of run.rooms[run.at].foes) {
+    if (foe.kind === "candleback") standIn(foe)
     foe.mood = "rest"
     foe.moodSteps = -100_000
     foe.health = LONG_HEALTH

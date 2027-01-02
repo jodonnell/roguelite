@@ -181,7 +181,7 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
     },
     hops: (at, { dust }) => dust(at, { count: 4, speed: 5, size: 18 }),
     aghast(at, { say }) {
-      say("oh.", { x: at.x, y: at.y - 104 }, { color: CRUMBS[1], size: 0.85 })
+      say("oh.", { x: at.x, y: at.y - 124 }, { color: CRUMBS[1], size: 0.85 })
     },
     flops(at, { burst, dust, ring, shakeBy }) {
       ring(at, 70, CRUMBS, 10)
@@ -191,10 +191,8 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
     },
   },
   rodomontade: {
-    startled(at, { ring, say }) {
-      ring(at, 60, GOLD, 10)
-      say("eek!", { x: at.x, y: at.y - 24 }, { color: "#bff4ff", size: 0.8 })
-    },
+    startled: (at, { burst }) =>
+      burst(at, { count: 4, colors: GOLD, vy: -4, speed: 5, size: 14 }),
     strikes(at, { ring, burst, glow, crack, shakeBy }) {
       glow(at, 300, "#fff0b0", 12)
       ring(at, 120, BOLT, 12)

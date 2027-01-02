@@ -89,7 +89,7 @@ const HEADS: Partial<Record<FoeName, Partial<Head>>> = {
   lonesole: { x: -48, up: 204 },
   lumbago: { x: 62, up: 298 },
   pewter: { x: 108, size: 0.9 },
-  rodomontade: { up: 236 },
+  rodomontade: { up: 334 },
   sockdolager: { x: 114, up: 126 },
 }
 

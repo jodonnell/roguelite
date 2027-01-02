@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
-import { PHASES } from "@/src/sim/foes/butlerfly"
-import { ATTACKS, NAPKIN } from "@/src/sim/foes/butlerflyAttacks"
+import { PHASES, windupOf } from "@/src/sim/foes/butlerfly"
+import { ATTACKS, NAPKIN, RINGS_BEFORE } from "@/src/sim/foes/butlerflyAttacks"
 import { tableIn, towerOf } from "@/src/sim/foes/butlerflyTray"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isOpen } from "@/src/sim/foes/opening"
@@ -198,8 +198,9 @@ describe("the Butlerfly", () => {
 
   it("misses whoever runs from under him with his plates", () => {
     const stands = () => {}
-    const runs = (run: Run) => {
-      run.hero.x += run.hero.x < 1700 ? run.stats.speed * 0.8 : 0
+    const runs = (run: Run, foe: Foe) => {
+      if (foe.mood !== "windup" || windupOf(foe) - foe.moodSteps < 48)
+        run.hero.x += run.hero.x < 1700 ? run.stats.speed * 0.8 : 0
       run.hero.vx = 0
     }
     expect(hurts("above", stands, { cracks: 1, far: 0 })).toBe(true)
@@ -298,6 +299,25 @@ describe("the Butlerfly", () => {
     for (const { windupSteps } of Object.values(ATTACKS)) {
       for (const { pace } of PHASES) {
         expect(windupSteps * pace).toBeGreaterThan(STEPS_PER_SECOND / 2)
+      }
+    }
+  })
+
+  it("rings as long before each of his blows, whatever it is", () => {
+    for (const [cracks, { rows }] of PHASES.entries()) {
+      for (const attack of new Set([...rows.flat(), "lid"])) {
+        const run = dinner()
+        const foe = begins(run, attack, { cracks })
+        playUntil(run, () =>
+          run.events.some(
+            (event) => event.type === "antic" && event.what === "rings",
+          ),
+        )
+        expect(foe.mood).toBe("windup")
+        play(run, {}, RINGS_BEFORE - 1)
+        expect(foe.mood, attack).toBe("windup")
+        play(run, {}, 1)
+        expect(foe.mood, attack).toBe("strike")
       }
     }
   })
