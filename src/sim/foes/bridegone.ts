@@ -9,6 +9,8 @@ import {
   aimRush,
   ATTACKS,
   FIRST_STEPS,
+  HAT_JUMPS,
+  haul,
   isHarmful,
   perchFor,
   partsOf,
@@ -200,6 +202,9 @@ const windUp = (foe: Foe, run: Run, attack: string) => {
   foe.attack = attack
   foe.solo = attack
   setMood(foe, "windup")
+  // Later he has no time to be startled first. All that comes after that is as long.
+  const { windupSteps } = ATTACKS[attack]
+  foe.moodSteps = Math.round(windupSteps * (1 - phaseOf(foe).pace))
   turnToHero(foe, run)
   if (attack === "string") setFlight(foe, { isHugged: false })
   if (attack === "feet") aimRush(foe, run)
@@ -304,7 +309,6 @@ const isBusy = (foe: Foe) => {
 
 const attack = (foe: Foe, run: Run) => {
   const { windupSteps, strike, restSteps } = ATTACKS[foe.attack]
-  const { pace } = phaseOf(foe)
   if (foe.mood === "strike") {
     // Whoever he runs over doesn't get his kettles: he snatches them up as he goes by.
     const isHit = foe.attack === "feet" && run.hero.move === "hurt"
@@ -318,7 +322,9 @@ const attack = (foe: Foe, run: Run) => {
   if (stepLeap(foe)) return
   stay(foe)
   if (foe.mood === "windup") {
-    if (foe.moodSteps >= windupSteps * pace) setMood(foe, "strike")
+    if (foe.moodSteps === windupSteps - HAT_JUMPS) antic(foe, run, "ready")
+    if (foe.attack === "string") haul(foe, run)
+    if (foe.moodSteps >= windupSteps) setMood(foe, "strike")
   } else if (foe.moodSteps < restSteps) return
   else if (flightOf(foe).row.length > 0) goOn(foe, run)
   else pant(foe, run)
@@ -438,8 +444,8 @@ const feels = (foe: Foe, run: Run, { kind, look }: Felt) => {
 export const bridegone: FoeKind = {
   name: "Bridegone",
   mark: "E",
-  width: 66,
-  height: 196,
+  width: 78,
+  height: 244,
   health: HEALTH,
   weight: 100,
   touch: 30,
