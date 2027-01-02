@@ -295,7 +295,7 @@ const sweep: Glass = [
 const HOLE = [-122, -104, -66, -40, 4, 44, 72, 108, 124]
 const splinters: Glass = HOLE.slice(1).map((right, i) => {
   const left = HOLE[i]
-  const [high, lean] = [[38, 30, 46, 24, 40, 28, 48, 34][i], i < 4 ? -12 : 12]
+  const [high, lean] = [[50, 38, 58, 34, 52, 36, 60, 46][i], i < 4 ? -12 : 12]
   return {
     points: [left, 6, left + 4 + lean, -high * 0.6, (left + right) / 2 + lean, -high, right, 6], // prettier-ignore
     colors: [i % 2 ? "#7a4a8a" : "#94609c"],
@@ -328,7 +328,7 @@ const turned = (turn: number) => ({
 /** On his head he is a little lower, as his ring lies down beside it. */
 const LIES = 13
 /** So deep he goes into the floor. */
-const SINKS = 50
+const SINKS = 64
 
 /** So long he takes to tip over, slowly at first. */
 const TIPS_STEPS = 16

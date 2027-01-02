@@ -32,6 +32,8 @@ const PIVOT = 236
 /** So far it is turned when one pan is all the way down. */
 const MOST_TURN = Math.asin(TRAVEL / PAN_ASIDE)
 const HOOK_AT = 168
+/** It comes so far down to whoever wants to hang from it. */
+const LOWERED = 56
 const BRASS = "#d8922c"
 const BRASS_DEEP = "#7a2a50"
 const BRASS_HIGH = "#ffe89a"
@@ -326,17 +328,18 @@ const drawThreat = () => {
 }
 
 /** The end of the line on which the moon hangs, with nobody on it. */
-const drawHook = (g: Graphics, from: number, x: number) => {
-  g.moveTo(from, RAIL).lineTo(x, HOOK_AT - 22)
+const drawHook = (g: Graphics, from: number, x: number, low: number) => {
+  const at = HOOK_AT + low
+  g.moveTo(from, RAIL).lineTo(x, at - 22)
   g.stroke({ color: INK, width: 9 })
-  g.moveTo(from, RAIL).lineTo(x, HOOK_AT - 22)
+  g.moveTo(from, RAIL).lineTo(x, at - 22)
   g.stroke({ color: "#ffe9b8", width: 4 })
   g.circle(from, RAIL, 13).fill(INK).circle(from, RAIL, 8).fill("#e8a838")
   for (const [color, width] of [
     [INK, 14],
     ["#ffc94a", 7],
   ] as const) {
-    g.moveTo(x, HOOK_AT - 22).arc(x, HOOK_AT - 6, 16, -Math.PI / 2, 2.6)
+    g.moveTo(x, at - 22).arc(x, at - 6, 16, -Math.PI / 2, 2.6)
     g.stroke({ color, width, cap: "round" })
   }
 }
@@ -414,6 +417,8 @@ export const greatScales: FurnitureLook = {
     const plumbLine = createPlumbLine()
     let hookX = MIDDLE
     let wasHookX = MIDDLE
+    /** From 0 to 1, as the hook comes down to his hands. */
+    let low = 0
     const crowd = TRYING.map(() => {
       const one = createPart(ounce("wide")).view
       one.scale.set(0.9)
@@ -461,6 +466,7 @@ export const greatScales: FurnitureLook = {
         const isHanging = him?.attack === "hang" && him.mood !== "rest"
         // It rolls to where he wants it, and back over the middle.
         const wanted = isHanging ? him.x : MIDDLE
+        low = mix(low, isHanging ? 1 : 0, 0.12)
         hookX += (wanted - hookX) * (isHanging ? 0.3 : 0.05)
         SIDES.forEach((side, i) => {
           const wanted = promiseOf(run, side, panY(piece, side))
@@ -489,7 +495,7 @@ export const greatScales: FurnitureLook = {
         hook.clear()
         const x = mix(wasHookX, hookX, alpha)
         const sway = Math.sin((time + alpha) / 23) * 5
-        drawHook(hook, x, x + sway)
+        drawHook(hook, x, x + sway, low * LOWERED)
         const threatened = threatenedBy(run)
         SIDES.forEach((side, i) => {
           const y = panY(piece, side)

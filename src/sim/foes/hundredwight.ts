@@ -65,7 +65,7 @@ const OPEN_SOFT = 1.7
 /** Now and then, whoever stands near him gets the ring. */
 const KEEPS_AWAY = 30
 /** So much of his health, lost to blows in a row, tips him over. */
-const TIPS_AT = 0.13
+const TIPS_AT = 0.085
 /** But no single blow does more than this part of it. */
 const MOST = 0.5
 /** Blows are in a row if no more than this is between them. Then he comes to rest. */
