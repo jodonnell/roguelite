@@ -1,13 +1,15 @@
 import { Container, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
-import { BATH, CARPET, CAT } from "@/src/sim/foes/notarantulaThings"
+import type { Foe } from "@/src/sim/foes/foe"
+import { BATH, CARPET, CAT, LIES } from "@/src/sim/foes/notarantulaThings"
 import {
-  type Clause,
   type Heir,
   notaryIn,
   NOTHING,
+  type Page,
   SHEET,
-  SLOTS,
+  sheetBox,
+  sizeOf,
   type Thing,
   type ThingName,
   willOf,
@@ -15,7 +17,6 @@ import {
 import type { Run } from "@/src/sim/state"
 import { mix } from "../between"
 import {
-  bow,
   catGlass,
   heroSeal,
   ladySeal,
@@ -30,6 +31,7 @@ import type { FurnitureLook } from "./figure"
 
 const clamp = (part: number) => Math.max(0, Math.min(1, part))
 
+const THINGS = Object.keys(thingGlass) as ThingName[]
 const DANGER = "#ff3a1e"
 /** What comes to her is good news for both. */
 const GIFT = "#ffd25a"
@@ -38,31 +40,32 @@ const TURNS = 13
 const DROPS = 26
 const UNROLLS = 16
 const FACE = 22
+/** Her seal is seen on the floor for half a second. It does no harm, so it must not look so. */
+const PRINTS = 30
+const FLOOR = 16 * CELL
 
 const colorOf = (heir: Heir) => (heir === "hero" ? DANGER : GIFT)
-/** How large the picture of each is on a page, and where. */
-const PICTURES: Readonly<Record<ThingName, readonly [number, number]>> = {
-  bath: [0.62, 2],
-  carpet: [0.78, -44],
-  silver: [0.92, -2],
-  cat: [1, 2],
-  tea: [1.15, -14],
+/** How large the picture of each is on a page of its own, and where. */
+type Place = readonly [size: number, x: number, y: number]
+const ALONE: Readonly<Record<ThingName, Place>> = {
+  bath: [0.62, 0, 2],
+  carpet: [0.78, 0, -44],
+  cat: [1, 0, 2],
+}
+/** And where it is on the page that has everything on it. */
+const AMONG: typeof ALONE = {
+  bath: [0.42, 0, -40],
+  carpet: [0.36, -46, -4],
+  cat: [0.6, 42, 22],
 }
 
-/** One of the places for a page, with whatever hangs there now. */
-const createSheet = (slot: number, run: Run) => {
-  const [x, floor] = [SLOTS[slot], 16 * CELL]
-  const y = floor - SHEET.over - SHEET.height / 2
+/** The page, with whatever is on it now. */
+const createSheet = (run: Run) => {
   const halo = createHalo(sheet)
-  const pictures = Object.fromEntries(
-    Object.entries(thingGlass).map(([name, glass]) => {
-      const { view } = createPart(glass)
-      const [size, at] = PICTURES[name as ThingName]
-      view.scale.set(size)
-      view.position.set(0, at)
-      return [name, view]
-    }),
-  )
+  const pictures = THINGS.map((name) => ({
+    name,
+    view: createPart(thingGlass[name]).view,
+  }))
   const face = drawHero(run.heir.hero, {}, null)
   face.scale.set(0.5)
   face.position.set(0, 48)
@@ -73,90 +76,77 @@ const createSheet = (slot: number, run: Run) => {
     hero: new Container({ children: [createPart(heroSeal).view, inside] }),
     lord: createPart(ladySeal).view,
   }
-  for (const seal of Object.values(seals)) {
-    seal.position.set(0, 66)
-    seal.scale.set(1.16)
-  }
-  const page = new Container({
+  for (const seal of Object.values(seals)) seal.position.set(0, 66)
+  const view = new Container({
     children: [
       halo,
       createPart(sheet).view,
-      ...Object.values(pictures),
+      ...pictures.map((one) => one.view),
       ...Object.values(seals),
     ],
   })
-  const view = new Container({ children: [page] })
   view.visible = false
-  let heir: Heir = "hero"
+  let shown: Page | null = null
   let turned = Infinity
   let dropped = 0
-  let isGone = true
+  const wear = ({ what, heir }: Page) => {
+    for (const { name, view: picture } of pictures) {
+      const [size, x, y] = (what === "all" ? AMONG : ALONE)[name]
+      picture.visible = what === "all" || what === name
+      picture.scale.set(size)
+      picture.position.set(x, y)
+    }
+    seals.hero.visible = heir === "hero"
+    seals.lord.visible = heir === "lord"
+  }
   return {
     view,
-    step(clause: Clause | undefined, age: number) {
+    step(page: Page | null, age: number) {
       turned += 1
-      if (!clause || clause.state === "done") {
+      if (!page) {
         dropped += 1
         return
       }
       if (age <= 1) turned = Infinity
-      else if (!isGone && clause.heir !== heir) turned = 0
-      heir = clause.heir
-      isGone = false
+      else if (page.heir !== shown?.heir) turned = 0
+      shown = page
       dropped = 0
+      wear(page)
     },
-    draw(
-      clause: Clause | undefined,
-      {
-        age,
-        time,
-        isSpent,
-      }: Readonly<{ age: number; time: number; isSpent: boolean }>,
-      alpha: number,
-    ) {
-      const isOver = !clause || clause.state === "done"
-      const fallen = isOver ? dropped + alpha : 0
-      view.visible = !isGone && fallen < DROPS
-      if (!view.visible) return
-      if (isOver) {
+    draw(age: number, time: number, alpha: number) {
+      const fallen = dropped > 0 ? dropped + alpha : 0
+      view.visible = !!shown && fallen < DROPS
+      if (!shown || !view.visible) return
+      const { x, what, heir } = shown
+      const size = sizeOf(what)
+      const y = FLOOR - SHEET.over - (SHEET.height / 2) * size
+      view.skew.y = 0
+      if (fallen > 0) {
         const part = fallen / DROPS
-        view.position.set(x + Math.sin(part * 5) * 26, y + part * part * 190)
+        view.scale.set(size)
+        view.position.set(x + Math.sin(part * 5) * 26, y + part * part * 140)
         view.rotation = Math.sin(part * 4) * 0.5
         view.alpha = 1 - part * part
         halo.alpha = 0
-        if (part > 0.96) isGone = true
         return
       }
-      view.alpha = 1
-      const isRead = clause.state === "read"
       const beat = 0.5 + 0.5 * Math.sin(time * 0.3)
-      view.position.set(x, y + Math.sin(time / 31 + slot * 2) * 3)
-      view.rotation =
-        Math.sin(time / 27 + slot) * 0.014 +
-        (isRead ? Math.sin(time * 0.9) * 0.01 : 0)
-      const open = clamp((age + alpha - slot * 5) / UNROLLS)
+      const open = clamp((age + alpha) / UNROLLS)
       const turn = turned + alpha
-      const flip = turn < TURNS ? Math.cos((turn / TURNS) * Math.PI * 2) : 1
-      const swell = (isRead ? 1.05 + beat * 0.02 : 1) * (0.1 + 0.9 * open)
-      page.scale.set((0.35 + 0.65 * Math.abs(flip)) * swell, swell)
-      page.skew.y = turn < TURNS ? Math.sin((turn / TURNS) * Math.PI) * 0.2 : 0
-      halo.tint = colorOf(clause.heir)
-      halo.alpha = isRead ? 0.65 + beat * 0.35 : 0
-      // Only what may still be turned over is as bright as it can be.
-      const light = isRead || !isSpent ? 255 : 178
-      page.tint = (light << 16) | (light << 8) | light
-      for (const [name, picture] of Object.entries(pictures)) {
-        picture.visible = name === clause.thing
-      }
-      seals.hero.visible = clause.heir === "hero"
-      seals.lord.visible = clause.heir === "lord"
-      // The wax of the others is dry by now.
-      const size = turn < TURNS ? 1.16 + (1 - turn / TURNS) * 0.5 : 1.16
-      seals[clause.heir].scale.set(size)
+      const isTurning = turn < TURNS
+      const flip = isTurning ? Math.cos((turn / TURNS) * Math.PI * 2) : 1
+      const swell = size * (1.02 + beat * 0.02) * (0.1 + 0.9 * open)
+      view.alpha = 1
+      view.position.set(x, y + Math.sin(time / 31) * 3)
+      view.rotation = Math.sin(time / 27) * 0.014 + Math.sin(time * 0.9) * 0.01
+      view.scale.set((0.35 + 0.65 * Math.abs(flip)) * swell, swell)
+      if (isTurning) view.skew.y = Math.sin((turn / TURNS) * Math.PI) * 0.2
+      halo.tint = colorOf(heir)
+      halo.alpha = 0.65 + beat * 0.35
+      seals[heir].scale.set(isTurning ? 1.16 + (1 - turn / TURNS) * 0.5 : 1.16)
     },
   }
 }
-type SheetFigure = ReturnType<typeof createSheet>
 
 /** One of all that she can leave to somebody. */
 const createThing = (name: ThingName) => {
@@ -182,10 +172,12 @@ const createThing = (name: ThingName) => {
   return {
     view,
     draw(thing: Thing, time: number, alpha: number) {
-      const { phase, steps, way, heir, leaps } = thing
+      const { steps, way, heir } = thing
+      // What has to wait for others is only seen where it will come.
+      const phase = steps < 0 ? "warns" : thing.phase
       const x = mix(thing.wasX, thing.x, alpha)
       const y = mix(thing.wasY, thing.y, alpha)
-      const age = steps + alpha
+      const age = Math.max(0, steps + alpha)
       const isWarning = phase === "warns"
       const beat = 0.5 + 0.5 * Math.sin(time * 0.35)
       const glow = isWarning ? 0.5 + beat * 0.5 : phase === "comes" ? 0.9 : 0
@@ -201,7 +193,7 @@ const createThing = (name: ThingName) => {
           // It is as surprised as anyone.
           const rocks = Math.max(0, 1 - age / 34)
           view.rotation = Math.sin(age * 0.5) * 0.1 * rocks
-          view.alpha = clamp((96 - age) / 14)
+          view.alpha = clamp((LIES - age) / 14)
         }
         if (phase === "back") view.rotation = Math.sin(age * 0.7) * 0.06
         if (phase === "held") {
@@ -222,15 +214,6 @@ const createThing = (name: ThingName) => {
           view.scale.set(1 + Math.sin(time / 13) * 0.02)
         }
       }
-      if (name === "silver") {
-        view.scale.set(isWarning ? 0.7 + 0.3 * clamp(age / 12) : 1)
-        view.rotation = Math.sin(time * 0.5) * (isWarning ? 0.12 : 0.3)
-        if (phase === "comes" && heir === "hero") view.alpha = 0.4
-        if (phase === "held") {
-          view.position.set(x + 62, y + 190)
-          view.rotation = 0.3 + Math.sin(time / 13) * 0.07
-        }
-      }
       if (name === "cat") {
         const isUp = y < 16 * CELL - 4 && phase === "comes"
         look = isUp ? "leaps" : isWarning || phase === "comes" ? "crouches" : "sits" // prettier-ignore
@@ -246,72 +229,28 @@ const createThing = (name: ThingName) => {
           view.scale.set(0.92)
           view.position.set(x + 30, y + 146)
         }
-        void leaps
       }
-      if (name === "tea") view.position.y += 20
       wear(look, heir, glow)
     },
   }
 }
 type ThingFigure = ReturnType<typeof createThing>
 
-/** Where something will come down or roll along, which is where nobody should be. */
-const drawMarks = (
-  marks: Graphics,
-  thing: Thing,
-  time: number,
-  hall: number,
-) => {
-  const { name, phase, heir, toX, way, x, steps } = thing
-  const floor = 16 * CELL - 4
-  const color = colorOf(heir)
-  const near = clamp(steps / 12) * (0.72 + 0.28 * Math.sin(time * 0.35))
-  const spotAt = (at: number, half: number, alpha = near) =>
+/** Where something will come down, which is where nobody should be. */
+const drawMarks = (marks: Graphics, thing: Thing, time: number) => {
+  const { name, heir, toX, x, steps } = thing
+  if (heir !== "hero") return
+  const isWarning = thing.phase === "warns" || steps < 0
+  const near = (steps < 0 ? 1 : clamp(steps / 12)) * (0.72 + 0.28 * Math.sin(time * 0.35)) // prettier-ignore
+  const spotAt = (at: number, half: number) =>
     marks
-      .ellipse(at, floor, half, 13)
-      .fill({
-        color: heir === "hero" ? "#8a1420" : "#8a5a14",
-        alpha: 0.55 * alpha,
-      })
-      .stroke({ color, width: 6, alpha })
-  const isWarning = phase === "warns"
-  if (name === "bath" && (isWarning || phase === "comes") && heir === "hero") {
-    const half = BATH.width / 2
-    spotAt(x, half)
-    for (const side of [-1, 1]) {
-      marks
-        .moveTo(x + side * half, floor)
-        .lineTo(x + side * half, floor - 66)
-        .stroke({ color, width: 6, alpha: near * 0.7, cap: "round" })
-    }
-  }
-  if (name === "carpet" && isWarning) {
-    // Arrows along the floor, one after the other.
-    for (let i = 0; i < 9; i += 1) {
-      const at = x + way * (110 + i * 120)
-      if (at < CELL * 1.5 || at > hall - CELL * 1.5) break
-      const lit = 0.25 + 0.75 * Math.max(0, Math.cos(time * 0.24 - i * 0.8))
-      marks
-        .moveTo(at - way * 14, floor - 15)
-        .lineTo(at + way * 8, floor - 2)
-        .moveTo(at - way * 14, floor + 11)
-        .lineTo(at + way * 8, floor - 2)
-        .stroke({
-          color,
-          width: 7,
-          alpha: lit * clamp(steps / 12),
-          cap: "round",
-        })
-    }
-  }
-  if (name === "silver" && isWarning && heir === "hero") {
-    for (const aside of [-330, -165, 0, 165, 330]) spotAt(toX + aside, 22)
-  }
-  const isToLeap =
-    name === "cat" &&
-    heir === "hero" &&
-    (isWarning || (phase === "comes" && thing.y >= 16 * CELL - 1 && steps < 30))
-  if (isToLeap) spotAt(toX, CAT.width / 2)
+      .ellipse(at, FLOOR - 4, half, 13)
+      .fill({ color: "#8a1420", alpha: 0.55 * near })
+      .stroke({ color: DANGER, width: 6, alpha: near })
+  const isComing = thing.phase === "comes"
+  if (name === "bath" && (isWarning || isComing)) spotAt(x, BATH.width / 2)
+  const isToLeap = isWarning || (isComing && thing.y >= FLOOR - 1 && steps < 30)
+  if (name === "cat" && isToLeap) spotAt(toX, CAT.width / 2)
 }
 
 /** A free place in the web behind her: see `sealedWeb.ts`. */
@@ -320,14 +259,21 @@ const LEAF = { x: 1178, y: 604, size: 1.3 }
 const JOINS = 72
 const LANDS = 16
 
-/** Threads from the roof, by which the pages hang, and her ribbon. */
-const drawSilk = (silk: Graphics, page: readonly Clause[], age: number) => {
-  const top = 16 * CELL - SHEET.over - SHEET.height
-  for (const { slot, state } of page) {
-    if (state === "done") continue
-    const open = clamp((age - slot * 5) / 8)
-    for (const side of [-1, 1]) {
-      const x = SLOTS[slot] + side * (SHEET.width / 2 - 10)
+/** Threads from the roof, by which the page hangs, and she herself, if she is up there. */
+const drawSilk = (
+  silk: Graphics,
+  foe: Foe,
+  { x: herX, y: herY }: Readonly<{ x: number; y: number }>,
+  alpha: number,
+) => {
+  const { page, age } = willOf(foe)
+  if (page) {
+    const { top, left, right } = sheetBox(foe, page)
+    const open = clamp((age + alpha) / 8)
+    for (const [x, side] of [
+      [left + 10, -1],
+      [right - 10, 1],
+    ]) {
       silk
         .moveTo(x + side * 34, CELL)
         .quadraticCurveTo(
@@ -339,40 +285,40 @@ const drawSilk = (silk: Graphics, page: readonly Clause[], age: number) => {
         .stroke({ color: SILK, width: 2.6, alpha: 0.62 })
     }
   }
+  const isUp = clamp((foe.homeY - herY) / 20)
+  if (isUp === 0) return
+  silk
+    .moveTo(herX - 40, CELL)
+    .lineTo(herX - 40, herY - 140)
+    .stroke({ color: SILK, width: 5, alpha: 0.85 * isUp })
 }
 
-const THINGS = Object.keys(thingGlass) as ThingName[]
-
-/** The pages that hang in the hall of the Notarantula, and all that comes out of them. */
+/** The page that hangs in the hall of the Notarantula, and all that comes out of them. */
 export const testament: FurnitureLook = {
   glasses: [
     sheet,
     heroSeal,
     ladySeal,
     shawl,
-    bow,
     ...Object.values(thingGlass),
     ...Object.values(catGlass),
   ],
   create(_, run) {
     const silk = new Graphics()
-    const ribbon = createPart(bow).view
-    const sheets: SheetFigure[] = SLOTS.map((__, slot) =>
-      createSheet(slot, run),
-    )
+    const page = createSheet(run)
     const member = createPart(ladySeal).view
     member.position.set(LEAF.x, LEAF.y)
+    const print = createPart(ladySeal).view
     const marks = new Graphics()
     const things = Object.fromEntries(
       THINGS.map((name) => [name, createThing(name)]),
     ) as Record<ThingName, ThingFigure>
     const view = new Container({
-      children: [member, silk, ...sheets.map((one) => one.view), ribbon, marks],
+      children: [member, print, silk, page.view, marks],
     })
     const front = new Container({
       children: THINGS.map((name) => things[name].view),
     })
-    const hall = run.rooms[run.at].grid[0].length * CELL
     let time = 0
     let shines: readonly Thing[] = []
     /** Since when she is gone, if she was there at all. */
@@ -387,48 +333,26 @@ export const testament: FurnitureLook = {
         const foe = notaryIn(now)
         isMet ||= !!foe
         if (isMet && !foe) over += 1
-        const { page, age } = foe ? willOf(foe) : NOTHING
-        sheets.forEach((one, slot) =>
-          one.step(
-            page.find((clause) => clause.slot === slot),
-            age,
-          ),
-        )
+        const will = foe ? willOf(foe) : NOTHING
+        page.step(will.page, will.age)
       },
       draw(now, alpha) {
         const foe = notaryIn(now)
-        const { page, things: here, age, isSpent } = foe ? willOf(foe) : NOTHING
-        shines = here
+        const will = foe ? willOf(foe) : NOTHING
+        shines = will.things
         const at = time + alpha
-        sheets.forEach((one, slot) =>
-          one.draw(
-            page.find((clause) => clause.slot === slot),
-            { age, time: at, isSpent },
-            alpha,
-          ),
-        )
+        page.draw(will.age, at, alpha)
         silk.clear()
-        drawSilk(silk, page, age + alpha)
-        // Two that are read as one.
-        const tied = page.findIndex(({ isTied }) => isTied)
-        const both = tied > 0 ? [page[tied - 1], page[tied]] : []
-        ribbon.visible =
-          both.length > 0 && both.every(({ state }) => state !== "done")
-        if (ribbon.visible) {
-          const [from, to] = both.map(({ slot }) => SLOTS[slot]).sort((a, b) => a - b) // prettier-ignore
-          const y = 16 * CELL - SHEET.over - SHEET.height + 20
-          const edge = SHEET.width / 2
-          const sag = 46 + Math.sin(at / 25) * 4
-          ribbon.position.set((from + to) / 2, y + sag * 0.5 + 4)
-          for (const [width, color] of [
-            [15, "#1a0a2c"],
-            [8, "#c452a8"],
-          ] as const) {
-            silk
-              .moveTo(from + edge - 6, y)
-              .quadraticCurveTo((from + to) / 2, y + sag, to - edge + 6, y)
-              .stroke({ color, width })
-          }
+        if (foe) {
+          const x = mix(foe.wasX, foe.x, alpha)
+          drawSilk(silk, foe, { x, y: mix(foe.wasY, foe.y, alpha) }, alpha)
+        }
+        const left = will.print ? 1 - will.print.age / PRINTS : 0
+        print.visible = left > 0
+        if (will.print && print.visible) {
+          print.position.set(will.print.x, FLOOR - 2)
+          print.scale.set(2.5, 0.5)
+          print.alpha = clamp(left * 4)
         }
         const joined = clamp((over + alpha - JOINS) / LANDS)
         member.visible = joined > 0
@@ -440,7 +364,7 @@ export const testament: FurnitureLook = {
           things[name].view.visible = false
           if (!thing) continue
           things[name].draw(thing, at, alpha)
-          drawMarks(marks, thing, at, hall)
+          drawMarks(marks, thing, at)
         }
       },
       lights: () =>

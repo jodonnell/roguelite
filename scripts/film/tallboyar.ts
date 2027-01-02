@@ -1,47 +1,123 @@
 import { setMood } from "@/src/sim/foes/foe"
 import { WAKE_STEPS } from "@/src/sim/foes/tallboyar"
-import { edgeOf, grabs } from "@/src/sim/foes/tallboyarAttacks"
-import { ASLEEP, FLOORS } from "@/src/sim/foes/tallboyarBody"
+import { ATTACKS, type AttackName } from "@/src/sim/foes/tallboyarAttacks"
+import {
+  ASLEEP,
+  DRAWERS,
+  FLOORS,
+  LIP,
+  LOCKS,
+  type Storey,
+} from "@/src/sim/foes/tallboyarBody"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
-import { NO_INPUT } from "@/src/sim/input"
+import { type Input, NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
 import { atBoss } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
 
-/** He reaches for somebody on the floor, who knots his sleeve, and is pulled up by it. */
-const knots = (hero: HeroName): Scene => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const run = atBoss("topDrawer", { heir, stats: heroes[hero].stats })
-  const [lord] = run.rooms[run.at].foes
-  for (let i = 0; i < WAKE_STEPS + 2; i += 1) stepRun(run, NO_INPUT)
-  Object.assign(run.hero, { x: 10 * CELL, y: FLOORS[0], facing: 1 })
-  const y = FLOORS[0] - 50
-  lord.attack = "grabs"
-  lord.tall = {
-    ...(lord.tall ?? ASLEEP),
-    sleeve: { side: 1, x: edgeOf(1), y, holds: 0 },
-  }
-  setMood(lord, "windup")
-  return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
-    steps: grabs.windupSteps + 130,
-    step(_, at) {
-      const { sleeve } = lord.tall ?? ASLEEP
-      const away = sleeve ? sleeve.x - run.hero.x : Infinity
-      const isNear = lord.mood === "strike" && away < 330
-      const isUp = lord.attack === "gasps" && run.hero.isGrounded
-      stepRun(run, {
-        ...NO_INPUT,
-        attack: isNear || (isUp && at % 14 < 3),
-        right: isUp && run.hero.x < 11.4 * CELL,
-      })
-    },
-  }
-}
+const AFTER = 130
 
-/** The Tallboyar is his own way up. */
+type Moment = Readonly<{
+  hero: HeroName
+  attack: AttackName
+  storey: Storey
+  /** The drawer that the hero stands on, or the floor. */
+  on: number | null
+  /** What the hero does, so many steps before he strikes, or after that. */
+  keys: (left: number, run: Run) => Partial<Input>
+}>
+
+/** He does this to somebody who stands there, and they know what to do about it. */
+const moment =
+  ({ hero, attack, storey, on, keys }: Moment) =>
+  (): Scene => {
+    const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+    const run = atBoss("topDrawer", { heir, stats: heroes[hero].stats })
+    const [lord] = run.rooms[run.at].foes
+    for (let i = 0; i < WAKE_STEPS + 2; i += 1) stepRun(run, NO_INPUT)
+    const left = LOCKS.map((one) => (one.storey < storey ? 0 : 1 / 6))
+    lord.tall = { ...(lord.tall ?? ASLEEP), storey, left }
+    lord.health *= (3 - storey) / 3
+    lord.felt = undefined
+    lord.cracks = storey
+    lord.attack = "none"
+    setMood(lord, "idle")
+    const place = on === null ? null : DRAWERS[on]
+    Object.assign(run.hero, {
+      x: place ? (place.left + place.right) / 2 : 10 * CELL,
+      y: place?.y ?? FLOORS[storey],
+      isGrounded: true,
+    })
+    const settled = lord.tall
+    lord.tall = {
+      ...settled,
+      out: DRAWERS.map((one) =>
+        one.storey < storey || (one.storey === storey && !one.isLater) ? 1 : 0,
+      ),
+    }
+    for (let i = 0; i < 4; i += 1) stepRun(run, NO_INPUT)
+    lord.attack = attack
+    lord.tall = {
+      ...lord.tall,
+      ...ATTACKS[attack].choose?.(lord.tall, run),
+    }
+    setMood(lord, "windup")
+    const { windupSteps } = ATTACKS[attack]
+    return {
+      game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+      steps: windupSteps + AFTER,
+      step(_, at) {
+        stepRun(run, { ...NO_INPUT, ...keys(windupSteps - at, run) })
+      },
+    }
+  }
+
+/** Jumps up as he comes, and strikes at whatever is there afterwards. */
+const jumps =
+  (from: number) =>
+  (left: number): Partial<Input> => ({
+    jump: left < from && left > from - 20,
+    attack: left < -50 && left % 14 > -3,
+  })
+
+/** The Tallboyar is his own way up, and his own undoing. */
 export const tallboyarFilms: Readonly<Record<string, () => Scene>> = {
-  "tallboyar-knot": () => knots("bellguard"),
+  "tallboyar-knot": moment({
+    hero: "bellguard",
+    attack: "grabs",
+    storey: 0,
+    on: null,
+    keys(left, { hero, rooms, at }) {
+      const { sleeve } = rooms[at].foes[0].tall ?? ASLEEP
+      const isNear = !!sleeve && Math.abs(sleeve.x - hero.x) < 250
+      return { attack: left < 1 && left > -30 && isNear }
+    },
+  }),
+  "tallboyar-claps": moment({
+    hero: "foxglove",
+    attack: "claps",
+    storey: 1,
+    on: 8,
+    keys: jumps(4),
+  }),
+  "tallboyar-slaps": moment({
+    hero: "miller",
+    attack: "slaps",
+    storey: 2,
+    on: LIP,
+    keys: (left) => ({
+      left: left < 14 && left > -30,
+      dash: left < 6 && left > 2,
+    }),
+  }),
+  "tallboyar-leans": moment({
+    hero: "magpie",
+    attack: "leans",
+    storey: 1,
+    on: 9,
+    keys: jumps(5),
+  }),
 }
