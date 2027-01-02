@@ -12,6 +12,7 @@ import { walkIn } from "@/test/bot/unhurt"
  */
 const LORDS: readonly FoeName[] = [
   "bridegone",
+  "eiderdowager",
   "hundredwight",
   "insomniarch",
   "notarantula",

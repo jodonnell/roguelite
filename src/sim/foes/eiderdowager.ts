@@ -35,7 +35,7 @@ type Phase = Readonly<{
   move: (foe: Foe, run: Run, air: Air) => void
 }>
 
-const HEALTH = 950
+const HEALTH = 900
 /** Brought down by a good answer, she feels each blow so much more. */
 const FALLEN_SOFT = 1.5
 /** From when the hero comes in until she is up in the air, and awake. */
@@ -70,7 +70,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.67,
     pace: 0.9,
-    fury: 1.2,
+    fury: 1.05,
     idleSteps: 12,
     fresh: ["hem", "honk"],
     attacks: ["hem", "honk", "quills", "tuck", "pillows"],
@@ -88,7 +88,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.34,
     pace: 0.82,
-    fury: 1.5,
+    fury: 1.15,
     idleSteps: 10,
     fresh: ["leak", "moult"],
     attacks: ["leak", "moult", "honk", "hem", "tuck"],
@@ -208,7 +208,7 @@ export const eiderdowager: FoeKind = {
   ...PLUMP,
   health: HEALTH,
   weight: 40,
-  touch: 35,
+  touch: 27,
   gold: 220,
   isBoss: true,
   flies: true,
