@@ -1,3 +1,5 @@
+import { ATTACKS, LAST_SIGN } from "@/src/sim/foes/hundredwightAttacks"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { bar, bell, noise, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
@@ -14,8 +16,10 @@ const WINDUPS: Sounds = {
       noise(synth, { from: 900 + i * 180, ...link })
     }
   },
-  /** He takes little ones out of himself: they squeak, each higher. */
+  /** His lid creaks open, and the little ones in him squeak, each higher. */
   ounces(synth) {
+    const creak = { after: 0.1, attack: 0.1, length: 0.12, loud: 0.24, q: 9 }
+    noise(synth, { from: 300, to: 820, ...creak })
     for (const [i, after] of [0, 0.15, 0.3, 0.42].entries()) {
       const from = 620 + i * 150
       const shape = { after, length: 0.1, loud: 0.22 }
@@ -207,13 +211,23 @@ const ANTICS: Sounds = {
   },
 }
 
-/** He takes his time: all of his warnings last so much longer than they say. */
-const SLOW = 1.33
+/** So many seconds each of his warnings says that it lasts. */
+const TOLD = 0.6
+/** The last sign is the same before every blow: his heart rings, as it flares up. */
+const ring = (synth: Synth, after: number) => {
+  bell(synth, { pitch: 1175, after, length: 0.24, loud: 0.26, bent: 0.002 })
+  bar(synth, { pitch: 1760, after, length: 0.12, loud: 0.16 })
+}
 
 /** The boss: the weight that the moon hung on. All of him is iron, but his heart. */
 export const hundredwight: Partial<FoeVoice> = {
-  windup: (synth, attack) =>
-    WINDUPS[attack]?.({ ...synth, pace: SLOW * (synth.pace ?? 1) }),
+  windup(synth, attack) {
+    if (!(attack in ATTACKS)) return
+    const { windupSteps } = ATTACKS[attack]
+    const slow = windupSteps / STEPS_PER_SECOND / TOLD
+    WINDUPS[attack]?.({ ...synth, pace: slow * (synth.pace ?? 1) })
+    ring(synth, (windupSteps - LAST_SIGN) / STEPS_PER_SECOND)
+  },
   strike: (synth, attack) => STRIKES[attack]?.(synth),
   antics: ANTICS,
   hit(synth) {

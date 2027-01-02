@@ -1,9 +1,9 @@
-import { CELL } from "@/src/sim/grid"
 import { fan, strips } from "../cuts"
 import { box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { block, body, ledge } from "./holding"
+import { block, body } from "./holding"
+import { at, cells } from "./joinery"
 
 const LINEN = ["#8a86a0", "#7e7a98", "#9692aa", "#848094"]
 const OAK = ["#9a7060", "#8a6256", "#a87e6a"]
@@ -16,61 +16,130 @@ const OCHRE = ["#b88a48", "#a87c40", "#c89a58"]
 const BLUE = ["#4a6ca8", "#3f6098", "#587cb8"]
 const GOLD = ["#c89a4a", "#d8ac5c"]
 
-type Reel = readonly [
-  left: number,
-  right: number,
-  top: number,
-  bottom: number,
-  colors: readonly string[],
-]
-
-/** What one climbs by: reels of thread, the tall ones on others. */
-const REELS: readonly Reel[] = [
-  [720, 900, 660, 840, BLUE],
-  [660, 900, 840, 1020, OCHRE],
-  [1080, 1320, 840, 1020, MINT],
-  [1140, 1320, 660, 840, PLUM],
-  [1620, 1860, 840, 1020, BLUE],
-]
+/** The two reels that one climbs by: from where to where, and their top. */
+const REELS = [
+  [18, 27, 10, OCHRE],
+  [37, 46, 10, MINT],
+] as const
+const FLOOR = 16
 
 /** The thread of a reel, and its foot. One walks past them. */
-const reel = (cut: Cutter, [left, right, top, bottom, colors]: Reel) => {
+const reel = (
+  cut: Cutter,
+  [left, right, top, colors]: (typeof REELS)[number],
+) => {
   const middle = (left + right) / 2
-  const half = (right - left) / 2
   // Its stick goes up to where one stands, and the wall is seen on both sides of it.
-  cut(box(middle - 9, top + 12, 18, 52), { colors: OAK, light: 0.4, lead: 4 })
-  const from = top + 62
-  cut(box(middle - half * 0.68, from, half * 1.36, bottom - from - 24), {
+  cut(box(at(middle) - 12, at(top) + 12, 24, 62), {
+    colors: OAK,
+    light: 0.4,
+    lead: 4,
+  })
+  cut(box(at(middle - 2.8), at(top + 1.2), at(5.6), at(4.3)), {
     colors,
     light: 0.4,
     unlit: 0.56,
-    cut: strips(Math.PI / 2 + 0.09, 21),
+    cut: strips(Math.PI / 2 + 0.09, 25),
     inner: 2.2,
   })
   cut(
-    [
-      left + 14,
-      bottom - 24,
-      right - 14,
-      bottom - 24,
-      right,
-      bottom,
-      left,
-      bottom,
-    ],
+    cells([
+      middle - 3.2,
+      FLOOR - 0.5,
+      middle + 3.2,
+      FLOOR - 0.5,
+      middle + 3.6,
+      FLOOR,
+      middle - 3.6,
+      FLOOR,
+    ]),
     { colors: OAK, light: 0.42, unlit: 0.66, cut: strips(0, 44) },
   )
 }
 
-/** What is seen of its rim: one jumps up through that, so there is next to nothing. */
-const rim = (cut: Cutter, [left, right, top]: Reel) =>
-  ledge(cut, [left / CELL, right / CELL, top / CELL], { colors: LID })
+const SUN = { x: 32, y: 5.9 }
 
-/** Boards that hang on threads: a yardstick, and a hem that is still on the line. */
-const HUNG = [
-  [660, 1140, 240],
-  [1200, 1560, 300],
+/** A button of glass, that the evening comes in by. */
+const button = (cut: Cutter) => {
+  const [x, y] = [at(SUN.x), at(SUN.y)]
+  cut(ellipse(x, y, 276, 276, 60), {
+    colors: BLUE,
+    light: 0.42,
+    cut: fan(x, y, 30),
+    lead: 8,
+  })
+  cut(ellipse(x, y, 238, 238, 60), {
+    colors: ["#bfe0ee", "#a8d2e8", "#d4ecf2", "#96c6e2"],
+    light: 0.84,
+    unlit: 0.32,
+    cut: fan(x, y, 16, [90, 168]),
+    shines: true,
+    lead: 6,
+  })
+  for (const way of [-1, 1]) {
+    cut(limb([x - 55, y - 55 * way, x + 55, y + 55 * way], [9, 9]), {
+      colors: OCHRE,
+      light: 0.58,
+      cut: strips(way > 0 ? 0.8 : 2.3, 24),
+      lead: 4,
+    })
+    for (const side of [-55, 55]) {
+      cut(ellipse(x + side, y + side * way, 27, 27, 24), {
+        colors: PLUM,
+        light: 0.42,
+        cut: fan(x + side, y + side * way, 5),
+        lead: 6,
+      })
+    }
+  }
+}
+
+/** Shears, open, on a nail in the wall over the right bank. */
+const shears = (cut: Cutter) => {
+  const x = at(53)
+  for (const [way, tip] of [
+    [1, x - 110],
+    [-1, x + 100],
+  ]) {
+    cut([x - way * 16, 212, x + way * 18, 206, tip + way * 14, 390, tip, 394], {
+      colors: STEEL,
+      light: 0.42,
+      cut: strips(Math.PI / 2, 60),
+      lead: 6,
+    })
+    cut(ellipse(x + way * 74, 130, 56, 50, 30), {
+      colors: MINT,
+      light: 0.54,
+      cut: fan(x + way * 74, 130, 9),
+      lead: 6,
+    })
+    cut(ellipse(x + way * 74, 130, 32, 28, 24), {
+      colors: ["#3c3860"],
+      light: 0.36,
+      lead: 5,
+    })
+  }
+  cut(ellipse(x, 206, 15, 15, 14), { colors: GOLD, light: 0.6, lead: 5 })
+}
+
+/** The pins in the cushion: each stands aslant, and has a bead for a head. */
+const PINS = [
+  [28.2, 27.4, 11.6, MINT],
+  [30.4, 30, 10.4, OCHRE],
+  [34, 34.6, 10.9, BLUE],
+  [35.8, 36.7, 11.9, PLUM],
 ] as const
+
+const pins = (cut: Cutter) => {
+  for (const [foot, x, y, colors] of PINS) {
+    cut(limb(cells([foot, 15, x, y]), [3, 3]), {
+      colors: STEEL,
+      light: 0.5,
+      lead: 3,
+    })
+    cut(ellipse(at(x), at(y), 22, 22, 18), { colors, light: 0.5, lead: 5 })
+  }
+}
 
 /** A sewing table, as large as a hall, and all that was left on it. */
 export const ribbonShelves: Character = {
@@ -82,211 +151,109 @@ export const ribbonShelves: Character = {
   },
   stone: ["#6c5a7c", "#625072", "#786688", "#66547a"],
   window: null,
+  windowsAt: [],
   hasNave: false,
   hasLamps: false,
   hasRoses: false,
   hasSlabs: false,
-  boards: OCHRE,
-  shine: { x: 960, y: 520 },
-  sun: { x: 700, y: -520 },
+  boards: LID,
+  shine: { x: at(SUN.x), y: at(SUN.y) },
+  sun: { x: at(SUN.x) - 260, y: -520 },
   back(cut) {
     // Checked cloth hangs behind it all, with a seam
-    cut(box(60, 60, 1800, 960), {
+    cut(box(60, 60, at(62), at(15)), {
       colors: LINEN,
       light: 0.42,
       unlit: 0.42,
       cut: (x, y) => {
         const fold = Math.sin(x / 150) * 14
-        return Math.floor((y + fold) / 96) * 40 + Math.floor((x + fold) / 96)
+        return Math.floor((y + fold) / 144) * 90 + Math.floor((x + fold) / 144)
       },
       inner: 2.2,
     })
-    // A button of glass, that the day comes in by
-    cut(ellipse(960, 520, 262, 262, 60), {
-      colors: BLUE,
-      light: 0.42,
-      cut: fan(960, 520, 30),
-      lead: 8,
-    })
-    cut(ellipse(960, 520, 226, 226, 60), {
-      colors: ["#bfe0ee", "#a8d2e8", "#d4ecf2", "#96c6e2"],
-      light: 0.84,
-      unlit: 0.32,
-      cut: fan(960, 520, 16, [90, 168]),
-      shines: true,
-      lead: 6,
-    })
-    for (const [x, y] of [
-      [905, 465],
-      [1015, 465],
-      [905, 575],
-      [1015, 575],
-    ]) {
-      cut(ellipse(x, y, 27, 27, 24), {
-        colors: PLUM,
-        light: 0.42,
-        cut: fan(x, y, 5),
-        lead: 6,
-      })
-    }
-    for (const [a, b, c, d] of [
-      [905, 465, 1015, 575],
-      [1015, 465, 905, 575],
-    ]) {
-      cut(limb([a, b, c, d], [9, 9]), {
-        colors: OCHRE,
-        light: 0.58,
-        cut: strips(b > 500 ? 2.3 : 0.8, 24),
-        lead: 4,
-      })
-    }
-    // Shears, open, on a nail in the wall over the right bank
-    for (const [way, tip] of [
-      [1, 1480],
-      [-1, 1690],
-    ]) {
-      cut(
-        [
-          1590 - way * 16,
-          268,
-          1590 + way * 18,
-          262,
-          tip + way * 14,
-          470,
-          tip,
-          474,
-        ],
-        {
-          colors: STEEL,
-          light: 0.42,
-          cut: strips(Math.PI / 2, 60),
-          lead: 6,
-        },
-      )
-      cut(limb([1590, 262, 1590 + way * 50, 190], [15, 12]), {
-        colors: MINT,
-        light: 0.54,
-        lead: 5,
-      })
-      cut(ellipse(1590 + way * 76, 138, 58, 54, 30), {
-        colors: MINT,
-        light: 0.54,
-        cut: fan(1590 + way * 76, 138, 9),
-        lead: 6,
-      })
-      cut(ellipse(1590 + way * 76, 138, 33, 30, 24), {
-        colors: ["#3c3860"],
-        light: 0.36,
-        lead: 5,
-      })
-    }
-    cut(ellipse(1590, 262, 15, 15, 14), { colors: GOLD, light: 0.6, lead: 5 })
-    // The dark drawer that stands open under the right bank
-    cut(box(1320, 660, 540, 360), {
-      colors: PLUM,
-      light: 0.36,
-      unlit: 0.6,
-      cut: strips(Math.PI / 2, 84),
-    })
-    for (const [x, y, wide, colors] of [
-      [1530, 700, 46, OCHRE],
-      [1650, 716, 34, MINT],
-      [1750, 694, 40, BLUE],
-    ] as const) {
-      cut(limb([x, 660, x, y + 20], [3, 3]), {
-        colors: GOLD,
-        light: 0.5,
-        lead: 2,
-      })
-      cut(ellipse(x, y + 42, wide, wide, 24), {
-        colors,
-        light: 0.5,
-        cut: fan(x, y + 42, 7, [wide * 0.55]),
-        lead: 5,
-      })
-    }
+    button(cut)
+    shears(cut)
     for (const one of REELS) reel(cut, one)
-    for (const [left, right, y] of HUNG) {
-      for (const x of [left + 40, right - 40]) {
-        cut(limb([x, 60, x, y + 14], [3, 3]), {
-          colors: GOLD,
-          light: 0.62,
-          cut: strips(Math.PI / 2, 36),
-          lead: 2.5,
-        })
-      }
-    }
-    // Two pins hold up a ruler over the hatch
-    for (const x of [1400, 1600]) {
-      cut(limb([x, 660, x, 966], [3, 3]), {
-        colors: STEEL,
-        light: 0.5,
-        lead: 3,
+    pins(cut)
+    // A yardstick on threads
+    for (const x of [11.6, 18.4]) {
+      cut(limb(cells([x, 1, x, 4.2]), [3, 3]), {
+        colors: GOLD,
+        light: 0.62,
+        cut: strips(Math.PI / 2, 36),
+        lead: 2.5,
       })
     }
-  },
-  holds(cut) {
-    for (const one of REELS) rim(cut, one)
   },
   front(cut) {
     // The left bank is cloth, folded and piled up.
-    const pile = [
-      [60, 360, 376, 58, PLUM],
-      [60, 360, 434, 62, OCHRE],
-      [60, 660, 496, 56, BLUE],
-      [60, 660, 552, 72, MINT],
-      [60, 660, 624, 58, PLUM],
-      [60, 660, 682, 76, OCHRE],
-      [60, 660, 758, 62, BLUE],
-      [60, 660, 820, 82, PLUM],
-      [60, 660, 902, 64, MINT],
-      [60, 660, 966, 54, OCHRE],
-    ] as const
-    pile.forEach(([left, right, y, high, colors], i) => {
-      const round = Math.min(26, high / 2)
-      const end = y === 496 ? 600 : right
+    const pile = [PLUM, OCHRE, BLUE, MINT, PLUM, OCHRE, BLUE]
+    pile.forEach((colors, i) => {
+      const high = 9.7 / pile.length
+      const y = 7.27 + i * high
+      const end = 18
       body(
         cut,
-        [
-          left,
+        cells([
+          1,
           y,
-          end - round,
+          end - 0.4,
           y,
-          right - 8,
-          y + high * 0.25,
-          right,
-          y + high / 2,
-          right - 8,
-          y + high * 0.75,
-          right - round,
+          end,
+          y + high * 0.3,
+          end,
+          y + high * 0.7,
+          end - 0.4,
           y + high,
-          left,
+          1,
           y + high,
-        ],
+        ]),
         {
           colors,
           light: 0.42,
           cut: (x, py) =>
-            Math.floor((x + i * 53) / 104) * 3 + (py > y + high * 0.55 ? 1 : 0),
+            Math.floor((x + i * 83) / 210) * 3 +
+            (py > at(y + high * 0.55) ? 1 : 0),
         },
       )
     })
-    body(cut, [366, 380, 366, 496, 600, 496], {
-      colors: OCHRE,
+    body(cut, cells([1, 6.27, 10, 6.27, 11.7, 7.2, 1, 7.2]), {
+      colors: MINT,
       light: 0.42,
       cut: strips(Math.PI / 2, 66),
     })
+    // The cushion, sewn in segments that meet under its top
+    body(
+      cut,
+      cells([24.5, FLOOR - 0.02, 30, 13.27, 34, 13.27, 39.5, FLOOR - 0.02]),
+      { colors: PLUM, light: 0.46, isSoft: true, cut: fan(at(32), at(12), 22) },
+    )
     // The right bank is the top of the table, with a brass rule let into it.
     for (const [y, high, wide, colors] of [
-      [8.27, 0.76, 132, LID],
-      [9.03, 0.47, 30, GOLD],
-      [9.5, 1.5, 180, LID],
+      [7.27, 0.76, 132, LID],
+      [8.03, 0.47, 30, GOLD],
+      [8.5, 1.5, 180, LID],
     ] as const) {
-      block(cut, [22, y, 9, high], {
+      block(cut, [46, y, 17, high], {
         colors,
         light: 0.42,
         cut: strips(0, wide),
       })
+    }
+    // And its drawers, which nobody has shut all at once
+    for (const [i, x] of [46.6, 52, 57.4].entries()) {
+      for (const y of [10.5, 13.3]) {
+        block(cut, [x, y, 4.8, 2.3], {
+          colors: i % 2 ? OAK : LID,
+          light: 0.36,
+          cut: strips(0, 190),
+        })
+        cut(ellipse(at(x + 2.4), at(y + 1.15), 15, 15, 14), {
+          colors: GOLD,
+          light: 0.5,
+          lead: 4,
+        })
+      }
     }
   },
 }

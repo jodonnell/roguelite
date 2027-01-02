@@ -78,7 +78,7 @@ const fall = (shot: Shot) =>
   Object.assign(shot, { isDown: false, age: 0, damage: PLUMB_DAMAGE })
 
 export const plumb: Attack = {
-  windupSteps: 50,
+  windupSteps: 62,
   restSteps: 12,
   strike(foe, run) {
     sit(foe, run)

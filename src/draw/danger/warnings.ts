@@ -1,14 +1,12 @@
 import { Container, Graphics } from "pixi.js"
-import { POURS_AT, WAX_SIZE, willBurn } from "@/src/sim/foes/puddlewick"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { drawDanger } from "../traps/figure"
 import { CORE, EDGE, RING } from "./hot"
 
 /*
  * What is about to hurt, on the floor where it will: a ring where a thrown thing comes
- * down, for as long as it flies, and red glass where wax will run, until it has. Whoever runs sees what comes from behind in front of their feet.
+ * down, for as long as it flies. Whoever runs sees what comes from behind in front of their feet.
  */
 
 /** It isn't followed for longer than this. */
@@ -24,8 +22,6 @@ const MANY = 3
 const WIDEST_OF_MANY = 1.5
 const THIN = 0.7
 const FLAT = 0.3
-/** Red glass on the floor is so high. */
-const HIGH = 18
 
 /** Where something thrown in an arc comes down on the floor, and in how many steps. */
 export const landingOf = (
@@ -50,8 +46,7 @@ export const landingOf = (
 
 export const createWarnings = () => {
   const rings = new Graphics()
-  const wax = new Graphics()
-  const view = new Container({ children: [wax, rings] })
+  const view = new Container({ children: [rings] })
 
   const drawRing = (
     { width }: Shot,
@@ -77,7 +72,7 @@ export const createWarnings = () => {
   return {
     view,
     draw(dangers: readonly Shot[], { rooms, at }: Run) {
-      const { grid, foes } = rooms[at]
+      const { grid } = rooms[at]
       rings.clear()
       const falling = dangers.flatMap((shot) => {
         const end = landingOf(shot, grid)
@@ -85,33 +80,6 @@ export const createWarnings = () => {
       })
       for (const { shot, end } of falling) {
         drawRing(shot, end, falling.length >= MANY)
-      }
-      wax.clear()
-      for (const foe of foes) {
-        if (foe.kind !== "puddlewick" || foe.reign) continue
-        const isTipping = foe.mood === "strike"
-        // It is chosen in the first step where it will run.
-        if (!isTipping && (foe.mood !== "windup" || foe.moodSteps < 1)) continue
-        const isPoured = isTipping && foe.moodSteps >= POURS_AT
-        const wave = dangers.find(
-          ({ look, vx, y }) =>
-            look === "puddle" && vx * foe.facing > 0 && y === foe.y,
-        )
-        if (isPoured && !wave) continue
-        const half = WAX_SIZE / 2 + 4
-        const panes = willBurn(foe, grid)
-          .filter(({ x }) => !wave || (x - wave.x) * foe.facing > half)
-          .map(({ x, y }) => [
-            x - half,
-            y - HIGH,
-            x + half,
-            y - HIGH,
-            x + half,
-            y + 2,
-            x - half,
-            y + 2,
-          ])
-        drawDanger(wax, panes, isTipping ? 1 : Math.min(1, foe.moodSteps / 30))
       }
     },
   }

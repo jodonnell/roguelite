@@ -6,10 +6,10 @@ import type { LordSound } from "./sound"
 export const bridegone: LordSound<"bridegone"> = {
   piece: "bridegone",
   warnings: {
-    boots: 1.14,
+    boots: 2,
     feet: 1.53,
-    bow: 1.4,
-    spring: 1.4,
+    bow: 0.95,
+    spring: 2.2,
     string: 1.4,
   },
   door: {

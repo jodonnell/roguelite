@@ -1,5 +1,6 @@
 import { Container, Graphics, type Text } from "pixi.js"
 import type { Direction } from "@/src/sim/body"
+import { KNOT } from "@/src/sim/foes/bridegoneFalls"
 import { roofAt } from "@/src/sim/foes/bridegoneWays"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, type Grid } from "@/src/sim/grid"
@@ -290,7 +291,7 @@ export const createRunawaysView = () => {
         heaps[i].position.set(at, wayOver(grid, at) - hops)
         heaps[i].rotation = isTied ? Math.sin(now * 0.33) * 0.16 : 0
         if (heaps[i].visible) {
-          const from = { x: lead - way * 12, y: wayOver(grid, lead) - 84 }
+          const from = { x: lead - way * 12, y: wayOver(grid, lead) - KNOT }
           drawString(strings, from, heaps[i])
         }
       }

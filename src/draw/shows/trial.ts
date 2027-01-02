@@ -23,7 +23,7 @@ const small = (x: number, y: number): Hook => ({ x, y, size: SMALL })
 const HOOKS: Partial<Record<RoomName, readonly Hook[]>> = {
   fittingRoom: [7, 15.6, 24.2].map((x) => ({ x, y: 13.4 })),
   landing: [small(16, 9), small(26.4, 11.9), small(5.6, 11.9)],
-  dumbwaiter: [small(14, 12.6), small(4, 9), small(21.6, 9)],
+  dumbwaiter: [small(14, 11.6), small(5, 11.6), small(21.4, 9.8)],
   ridge: [small(27.4, 12.6), small(16, 9), small(4.4, 12.6)],
   margin: [small(17.4, 13), small(23.4, 13), small(28, 6.6)],
 }
