@@ -119,8 +119,8 @@ const tidyHalf = (cut: Cutter) => {
       })
     }
   }
-  for (let i = 0; i < 6; i += 1) {
-    jar(cut, [8.1 + i * 0.95, 13], 0.66 + i * 0.07, JAMS[1 + (i % 2) * 2])
+  for (let i = 0; i < 2; i += 1) {
+    jar(cut, [6.3 + i * 0.95, 13], 0.66 + i * 0.07, JAMS[1 + (i % 2) * 2])
   }
   // A plate rail, and the plates of it, under the hatch
   board(cut, [6, 4, 5, 0.4], { ...NEAT, light: 0.52 })
@@ -137,47 +137,17 @@ const tidyHalf = (cut: Cutter) => {
     beam(cut, [6.8 + i * 1.25, 4.2, 6.8 + i * 1.25, 4.7], 0.08, NEAT)
   }
   // The counter, down to the floor
-  board(cut, [3, 13.3, 8, 2.7], { colors: ["#1c5c84"], light: 0.4 })
-  for (let i = 0; i < 4; i += 1) {
-    board(cut, [3.2 + i * 1.95, 13.7, 1.75, 2.1], { ...NEAT, light: 0.42 })
-    cut(ellipse(at(4.65 + i * 1.95), at(14.6), 7, 7, 10), {
+  board(cut, [3, 13.3, 6, 2.7], { colors: ["#1c5c84"], light: 0.4 })
+  for (let i = 0; i < 2; i += 1) {
+    board(cut, [3.2 + i * 2.85, 13.7, 2.7, 2.1], { ...NEAT, light: 0.42 })
+    cut(ellipse(at(5.5 + i * 2.85), at(14.6), 7, 7, 10), {
       colors: ["#c8a04c"],
       light: 0.56,
       lead: 3,
     })
   }
-  board(cut, [2.8, 13, 8.4, 0.42], { ...NEAT, light: 0.54 })
+  board(cut, [2.8, 13, 6.4, 0.42], { ...NEAT, light: 0.54 })
 }
-
-const sack = (cut: Cutter, x: number, foot: number, big: number) =>
-  cut(
-    cells([
-      x - 0.8 * big,
-      foot,
-      x - 0.95 * big,
-      foot - 0.8 * big,
-      x - 0.4 * big,
-      foot - 1.6 * big,
-      x - 0.55 * big,
-      foot - 2 * big,
-      x + 0.5 * big,
-      foot - 2.05 * big,
-      x + 0.3 * big,
-      foot - 1.6 * big,
-      x + 0.9 * big,
-      foot - 0.7 * big,
-      x + 0.8 * big,
-      foot,
-    ]),
-    {
-      colors: ["#d08c58", "#dc9864", "#c27e4c"],
-      light: 0.44,
-      unlit: 0.62,
-      isSoft: true,
-      cut: shards(58, Math.round(x)),
-      lead: 5.5,
-    },
-  )
 
 const looseHalf = (cut: Cutter) => {
   cut(box(at(16), 0, at(16), at(16)), {
@@ -219,23 +189,6 @@ const looseHalf = (cut: Cutter) => {
       },
     )
   }
-  // Under her door: a heap that nobody may touch
-  sack(cut, 26.2, 16, 1.15)
-  jar(cut, [27, 10], 0.8, JAMS[3], 0.16)
-  sack(cut, 23.9, 16, 0.8)
-  // Shelves on a prop that is a ladle, and on books
-  beam(cut, [26.7, 15.9, 27.2, 10.2], 0.2, { colors: ["#b8a880"], light: 0.46 })
-  board(cut, [26, 10, 5, 0.4], { ...LOOSE, light: 0.52 })
-  // The way out, which one also jumps up through.
-  board(cut, [26, 7, 5, 0.42], { ...LOOSE, light: 0.52 })
-  jar(cut, [29.9, 10], 1.1, JAMS[4], -0.12)
-  for (const [i, y] of [16, 15.6, 15.2].entries()) {
-    board(cut, [28.05 + i * 0.12, y - 0.4, 1.9 - i * 0.2, 0.38], {
-      colors: [JAMS[(i * 2 + 1) % 5]],
-      light: 0.42,
-    })
-  }
-  jar(cut, [27.1, 16], 1, JAMS[0], 0.2)
 }
 
 export const splitPantry: Character = {

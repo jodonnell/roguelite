@@ -1,11 +1,11 @@
-import { bricks, fan, strips } from "../cuts"
+import { fan, strips } from "../cuts"
 import { ellipse, limb, starOf } from "../shapes"
 import type { Picture } from "./picture"
 
 /** Where the moon has sunk to, and how large it is, from the middle of the sill. */
-export const SUNKEN = { x: 214, y: -196, size: 118 }
+export const SUNKEN = { x: 250, y: -160, size: 214 }
 /** What it is behind. */
-export const HORIZON = -214
+export const HORIZON = -204
 
 /** What the moon still lights, from the middle of the window. */
 export const MOONSHINE = [
@@ -14,20 +14,50 @@ export const MOONSHINE = [
   { x: SUNKEN.x + 90, y: 120 },
 ]
 
-const wheel = (x: number, y: number, size: number) => ({ x, y, size }) as const
-const WHEELS = [wheel(214, -596, 58), wheel(-214, -596, 58)]
+/** The line goes over these, high above either pan of the scales. */
+const WHEELS = [-250, 250].map((x) => ({ x, y: -618, size: 64 }))
 
 const STARS = [
-  [-316, -420, 15],
-  [-92, -486, 18],
-  [66, -404, 13],
-  [336, -430, 14],
-  [-20, -690, 16],
-  [118, -500, 10],
-  [-126, -330, 12],
+  [-520, -330, 18],
+  [-96, -520, 22],
+  [-400, -520, 15],
+  [500, -470, 20],
+  [20, -716, 17],
 ] as const
-const star = (x: number, y: number, size: number) =>
-  starOf(x, y, size, size * 0.42, 4)
+
+/** Roofs behind roofs, level only where the moon is. */
+const FAR_ROOFS = [
+  -660,
+  -170,
+  -560,
+  -262,
+  -460,
+  -176,
+  -350,
+  -300,
+  -236,
+  -190,
+  -120,
+  -262,
+  -10,
+  -206,
+  20,
+  HORIZON,
+  480,
+  HORIZON,
+  560,
+  -262,
+  660,
+  -180,
+  660,
+  130,
+  -660,
+  130,
+]
+const NEAR_ROOFS = [
+  -660, -60, -500, -168, -340, -66, -190, -150, -30, -60, 130, -128, 290, -56,
+  450, -140, 660, -40, 660, 130, -660, 130,
+]
 
 /**
  * How the moon goes up and down: it hangs on a line over two wheels. At the other end
@@ -35,52 +65,39 @@ const star = (x: number, y: number, size: number) =>
  */
 export const moonLine: Picture = {
   shape: "arch",
-  width: 860,
+  width: 1300,
   height: 800,
+  isOnFloor: true,
   draw(cut, outline) {
     cut(outline, {
-      colors: ["#2c4c9c", "#384098", "#26609e", "#4848a8", "#2c70a8"],
+      colors: ["#2c4c9c", "#384098", "#2c5ca0", "#4048a4"],
       light: (x, y) =>
-        0.42 +
-        0.5 * Math.exp(-((x - SUNKEN.x) ** 2 + (y - SUNKEN.y) ** 2) / 42000),
-      cut: fan(SUNKEN.x, SUNKEN.y, 13, [180, 290, 400, 520]),
+        0.36 +
+        0.56 * Math.exp(-((x - SUNKEN.x) ** 2 + (y - SUNKEN.y) ** 2) / 90000),
+      cut: fan(SUNKEN.x, SUNKEN.y, 13, [330, 490, 680]),
       lead: 8,
     })
     for (const [x, y, size] of STARS) {
-      cut(star(x, y, size), { colors: ["#ffe9a0"], light: 1.1, lead: 4 })
+      cut(starOf(x, y, size, size * 0.42, 4), {
+        colors: ["#ffe9a0"],
+        light: 1.1,
+        lead: 4,
+      })
     }
     const line = { colors: ["#e8c890"], light: 0.95, lead: 3.4 }
-    const [right, left] = WHEELS
-    cut(limb([left.x, -652, 0, -660, right.x, -652], [3, 3, 3]), line)
+    const [left, right] = WHEELS
+    cut(limb([left.x, -682, 0, -616, right.x, -682], [3.6]), line)
     cut(
-      limb([right.x + 56, -596, right.x + 30, -440, SUNKEN.x, -308], [3, 3, 3]),
+      limb([right.x + 62, -618, right.x + 30, -520, SUNKEN.x, -366], [3.6]),
       line,
     )
-    cut(
-      limb(
-        [left.x - 56, -596, left.x - 58, -480, left.x - 56, -372],
-        [3, 3, 3],
-      ),
-      line,
-    )
+    cut(limb([left.x - 62, -618, left.x - 62, -400], [3.6]), line)
     // The hook that nobody hangs on.
+    const hook = [0, 0, 4, 34, 32, 56, 26, 94, -10, 104, -30, 74]
     cut(
       limb(
-        [
-          left.x - 56,
-          -376,
-          left.x - 54,
-          -350,
-          left.x - 32,
-          -334,
-          left.x - 36,
-          -306,
-          left.x - 62,
-          -300,
-          left.x - 76,
-          -320,
-        ],
-        [6, 8, 9, 10, 8, 3],
+        hook.map((value, i) => value + (i % 2 ? -404 : left.x - 62)),
+        [8, 11, 13, 13, 11, 4],
       ),
       { colors: ["#e8a838"], light: 1, lead: 5 },
     )
@@ -88,94 +105,45 @@ export const moonLine: Picture = {
       cut(ellipse(x, y, size), {
         colors: ["#c8842e", "#e0a23a"],
         light: 0.86,
-        cut: fan(x, y, 8, [16, 44]),
+        cut: fan(x, y, 8, [18]),
         lead: 6,
       })
-      cut(ellipse(x, y, 13), { colors: ["#ffe9a0"], light: 1.1, lead: 4 })
     }
     // It is asleep, as there is nothing else to do down there.
-    cut(ellipse(SUNKEN.x, SUNKEN.y, SUNKEN.size, SUNKEN.size, 40), {
+    const { x, y, size } = SUNKEN
+    cut(ellipse(x, y, size, size, 52), {
       colors: ["#ffeaa8", "#ffdc80", "#fff4cc"],
       light: 1.1,
-      cut: fan(SUNKEN.x - 30, SUNKEN.y + 160, 22, [150, 230]),
-      lead: 7,
+      cut: fan(x - 50, y + 290, 22, [270, 400]),
+      lead: 8,
     })
-    for (const x of [-38, 38]) {
+    for (const aside of [-74, 74]) {
       cut(
         limb(
-          [
-            SUNKEN.x + x - 17,
-            -246,
-            SUNKEN.x + x,
-            -236,
-            SUNKEN.x + x + 17,
-            -246,
-          ],
-          [3, 5, 3],
+          [x + aside - 36, y - 112, x + aside, y - 90, x + aside + 36, y - 112],
+          [4, 9, 4],
         ),
         { colors: ["#8a5a8a"], light: 0.5, lead: 3 },
       )
     }
-    // Roofs behind roofs.
-    cut(
-      [
-        -460,
-        -196,
-        -380,
-        -262,
-        -300,
-        -196,
-        -214,
-        -284,
-        -130,
-        -204,
-        -50,
-        -250,
-        20,
-        -206,
-        92,
-        -226,
-        150,
-        HORIZON,
-        280,
-        HORIZON,
-        330,
-        -252,
-        400,
-        -202,
-        460,
-        -230,
-        460,
-        20,
-        -460,
-        20,
-      ],
-      {
-        colors: ["#4a3a88", "#3a4a94", "#5a3f86"],
-        light: 0.56,
-        cut: strips(0.9, 58),
-        lead: 6,
-      },
-    )
-    cut(
-      [
-        -460, -96, -340, -176, -230, -96, -120, -150, -20, -92, 110, -168, 226,
-        -100, 330, -142, 460, -80, 460, 20, -460, 20,
-      ],
-      {
-        colors: ["#2a6a86", "#3a5a92", "#2f7a86"],
-        light: 0.6,
-        cut: bricks(66, 38),
-        lead: 6,
-      },
-    )
-    for (const [x, y] of [
-      [-340, -96],
-      [-110, -84],
-      [112, -98],
-      [330, -76],
+    cut(FAR_ROOFS, {
+      colors: ["#3c3a80", "#343f86", "#443a84"],
+      light: 0.5,
+      cut: strips(0.9, 116),
+      lead: 7,
+    })
+    cut(NEAR_ROOFS, {
+      colors: ["#22507a", "#2c4880", "#265a7c"],
+      light: 0.5,
+      cut: strips(0, 148),
+      lead: 7,
+    })
+    for (const [u, v] of [
+      [-500, -84],
+      [-190, -70],
+      [450, -62],
     ]) {
-      cut([x - 11, y, x - 11, y - 26, x + 11, y - 26, x + 11, y], {
+      cut([u - 15, v, u - 15, v - 34, u + 15, v - 34, u + 15, v], {
         colors: ["#ffc85a"],
         light: 1.1,
         lead: 4,

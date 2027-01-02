@@ -34,14 +34,14 @@ const SLIPPERS = {
   },
 }
 
-/** A chair for a giant: its back, its seat, and its rungs. */
+/** A stool for a giant, which one climbs on from the top of the slope. */
 const farChair = (cut: Cutter) => {
   // The other one, at the far side. Nobody ever sat on it.
   const dim = { colors: ["#4a3048", "#54364c"], light: 0.34 }
-  beam(cut, [57, 34, 57, 19], 24, { ...dim, cut: level(120) })
-  beam(cut, [61.6, 34, 61.6, 19], 20, { ...dim, cut: level(120) })
-  slab(cut, [54.4, 24.4, 62.6, 25.4], { ...dim, cut: upright(90) })
-  beam(cut, [57, 30, 61.6, 30], 11, dim)
+  for (const x of [55.7, 60.3]) {
+    beam(cut, [x, 25, x, 22.4], 18, { ...dim, cut: level(120) })
+  }
+  slab(cut, [55, 22.2, 61, 22.9], { ...dim, cut: upright(90) })
 }
 
 /** Two candles: his has burnt low, and the other was never lit. */
@@ -257,10 +257,14 @@ const farCloth = (cut: Cutter) => {
 /** A slipper that is as long as a table for others. Its toe is on the side of `way`. */
 const slipper = (
   cut: Cutter,
-  { x, long, way }: Readonly<{ x: number; long: number; way: 1 | -1 }>,
+  {
+    x,
+    long,
+    way,
+    floor = 33.95,
+  }: Readonly<{ x: number; long: number; way: 1 | -1; floor?: number }>,
   { felt, tuft }: Readonly<Record<"felt" | "tuft", readonly string[]>>,
 ) => {
-  const floor = 33.95
   const to = (along: number) => x + way * along * long
   const up = (part: number) => floor - part * long
   const shape = (...places: readonly (readonly [number, number])[]) =>
@@ -336,7 +340,7 @@ const spoon = (cut: Cutter) => {
 
 /** The napkins: one is caught under a plate, and hangs down to the floor. */
 const napkins = (cut: Cutter) => {
-  range(16, 31, 3).forEach((row, i) => {
+  range(16, 19, 3).forEach((row, i) => {
     const out = i % 2 ? 3.9 : 2.9
     const next = i % 2 ? 2.9 : 3.9
     cut(
@@ -520,11 +524,10 @@ export const giantTable: Character = {
     // His own, kicked off, and those that he had put out for a guest
     slipper(cut, { x: 14.9, long: 5.4, way: -1 }, SLIPPERS.his)
     slipper(cut, { x: 26.2, long: 5.4, way: 1 }, SLIPPERS.his)
-    slipper(cut, { x: 42.2, long: 3.2, way: 1 }, SLIPPERS.hers)
-    slipper(cut, { x: 48.8, long: 3.2, way: 1 }, SLIPPERS.hers)
+    slipper(cut, { x: 56.4, long: 2, way: 1, floor: 24.95 }, SLIPPERS.hers)
+    slipper(cut, { x: 58.3, long: 2, way: 1, floor: 24.95 }, SLIPPERS.hers)
     spoon(cut)
     mouseHouse(cut, 23, 34)
-    mouseHouse(cut, 39.5, 34)
     candlestick(cut)
     goblet(cut, 16)
     // Legs of the table, turned
@@ -572,15 +575,12 @@ export const giantTable: Character = {
   holds(cut) {
     // Folds of the napkins, which are as good as steps
     for (const [from, to, row] of [
-      [51, 54, 19],
-      [51, 55, 22],
-      [51, 54, 25],
-      [51, 55, 28],
-      [51, 54, 31],
+      [51, 55, 19],
       [10, 13, 19],
     ] as const) {
       ledge(cut, [from, to, row], { colors: ["#a8a6d0", "#b6b4da", "#9a98c4"] })
     }
+    ledge(cut, [55, 61, 22], { colors: WALNUT })
     // Ribs of the umbrella
     ledge(cut, [43, 49, 4], { colors: ["#7ac0b8", "#a894cc", "#88ccc2"] })
   },

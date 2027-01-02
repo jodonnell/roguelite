@@ -6,7 +6,6 @@ import { crumbailiff } from "./crumbailiff"
 import { lonesole } from "./lonesole"
 import type { Realm } from "./realm"
 import { slipsmith } from "./slipsmith"
-import { tapewyrm } from "./tapewyrm"
 
 /** Those that change the room around them. */
 const realms: Partial<Record<FoeName, () => Realm>> = {
@@ -14,7 +13,6 @@ const realms: Partial<Record<FoeName, () => Realm>> = {
   crumbailiff,
   lonesole,
   slipsmith,
-  tapewyrm,
 }
 
 type RealmsView = Readonly<{

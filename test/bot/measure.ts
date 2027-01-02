@@ -250,7 +250,6 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   puff: "huffkin",
   quaver: "treble",
   squeal: "treble",
-  crown: "vespergilt",
   florin: "vespergilt",
   heirloom: "vespergilt",
   hoot: "eavesdropper",
@@ -793,7 +792,7 @@ const DUEL_ROOMS = [
 /** How it went between somebody who doesn't run and the hunter. */
 type Duel = Fight &
   Readonly<{
-    /** How often it broke off, and whether the hero had stood that the first time. */
+    /** How often its purse burst, and whether that or more was reached. */
     fled: number
     hasStoodOne: boolean
     /** How long the first meeting took. */
@@ -831,7 +830,7 @@ export const playDuel = (
   if (!hunter) throw new Error("Nobody hunts here")
   const { foe } = hunter
   const health = foe.health
-  const come = () => Object.assign(hunter, { mood: "hunts", fresh: foe.health })
+  const come = () => Object.assign(hunter, { mood: "hunts" })
   hunter.room = at
   come()
   const keeper = { random: seedRandom(setting.random + 7) }
@@ -852,10 +851,10 @@ export const playDuel = (
       hits += 1
       by[attack] = (by[attack] ?? 0) + 1
     }
-    if (hunter.mood === "hunts" || hunter.isBeaten) continue
-    fled += run.events.some((e) => e.type === "hunter" && e.what === "flees")
+    fled += run.events.some((e) => e.type === "hunter" && e.what === "bursts")
       ? 1
       : 0
+    if (hunter.mood === "hunts" || hunter.isBeaten) continue
     firstSteps ||= run.step
     come()
   }

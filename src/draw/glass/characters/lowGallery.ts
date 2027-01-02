@@ -37,6 +37,45 @@ const scaffold = (
   }
 }
 
+/** One to each part of her: her feet, her knees, her lap and her curls. */
+const SCAFFOLDS = [
+  [
+    [
+      [2.6, 9, 17],
+      [11.4, 9, 17],
+    ],
+    [
+      [9, 2, 12],
+      [14, 9, 13],
+    ],
+  ],
+  [
+    [
+      [33.4, 1, 4.2],
+      [40.6, 1, 4.2],
+    ],
+    [[4, 33, 41]],
+  ],
+  [
+    [
+      [51.5, 8, 11],
+      [60.5, 8, 11],
+    ],
+    [[8, 51, 61]],
+  ],
+  [
+    [
+      [76.5, 11, 17],
+      [82.4, 11, 17],
+      [90.4, 11, 17],
+    ],
+    [
+      [11, 73, 91],
+      [14, 77, 82],
+    ],
+  ],
+] as const
+
 /** A gallery with one statue in it. She was made standing. */
 export const lowGallery: Character = {
   hues: {
@@ -221,59 +260,7 @@ export const lowGallery: Character = {
         lead: 5,
       },
     )
-    scaffold(
-      cut,
-      [
-        [9.4, 14, 17],
-        [12.7, 14, 17],
-        [12.6, 6.4, 11.4],
-        [14.6, 3.4, 12],
-        [20.6, 3.4, 9.7],
-      ],
-      [
-        [14, 9, 13],
-        [10, 8, 13],
-        [7, 10, 15],
-        [4, 14, 21],
-      ],
-    )
-    scaffold(
-      cut,
-      [
-        [33.4, 1, 4.2],
-        [40.6, 1, 4.2],
-      ],
-      [[4, 33, 41]],
-    )
-    scaffold(
-      cut,
-      [
-        [52.5, 8, 11],
-        [57.3, 4.2, 11],
-        [63.4, 4.2, 11],
-      ],
-      [
-        [8, 52, 58],
-        [5, 56, 64],
-      ],
-    )
-    scaffold(
-      cut,
-      [
-        [76.5, 11, 17],
-        [81.6, 11, 17],
-        [86.5, 10.4, 17],
-        [91.4, 4.4, 17],
-        [94.4, 4.4, 17],
-      ],
-      [
-        [11, 76, 82],
-        [14, 80, 87],
-        [11, 86, 92],
-        [8, 88, 94],
-        [5, 90, 95],
-      ],
-    )
+    for (const [poles, planks] of SCAFFOLDS) scaffold(cut, poles, planks)
   },
   front(cut) {
     const part = { light: 0.42, unlit: 0.7, isSoft: false, lead: 7 }

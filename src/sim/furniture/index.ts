@@ -150,6 +150,14 @@ import { looseThread } from "./looseThread"
 import { signHere } from "./signHere"
 import { thirstyPot } from "./thirstyPot"
 import { wishStar } from "./wishStar"
+import { lumpyMat } from "./lumpyMat"
+import { mothWick } from "./mothWick"
+import { lostSteps } from "./lostSteps"
+import { hungPurse } from "./hungPurse"
+import { stillBird } from "./stillBird"
+import { smallPrint } from "./smallPrint"
+import { pushyBooks } from "./pushyBooks"
+import { restlessLid } from "./restlessLid"
 
 const everything = () =>
   ({
@@ -318,6 +326,15 @@ const everything = () =>
     signHere,
     thirstyPot,
     wishStar,
+    // These are little ones, each in several parts: see `src/sim/secrets/little/`.
+    lumpyMat,
+    mothWick,
+    lostSteps,
+    hungPurse,
+    stillBird,
+    smallPrint,
+    pushyBooks,
+    restlessLid,
   }) satisfies Record<string, FurnitureKind>
 
 type Furniture = ReturnType<typeof everything>

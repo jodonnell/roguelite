@@ -1,7 +1,7 @@
 import { ellipse } from "../shapes"
 import type { Character } from "./character"
-import { bookcase, books, ladder, OAK } from "./library"
-import { at, beam, range, slab, UNDER_LIP } from "./tools"
+import { bookcase, greatLadder, OAK } from "./library"
+import { at, range, slab, UNDER_LIP } from "./tools"
 
 /** The Shelf That Can't Stop: cases up to the vault, and what falls before them. */
 export const longFall: Character = {
@@ -19,27 +19,10 @@ export const longFall: Character = {
   hasRoses: false,
   back(cut) {
     // One stands on another, as there was no room left
-    bookcase(cut, [14, 4, 18, 7], [], 3)
-    bookcase(cut, [13, 7, 19, 16], [10, 13], 11)
-    bookcase(cut, [9, 10, 13, 16], [13], 29)
-    ladder(cut, [19.4, 6.6, 16])
+    bookcase(cut, [8, 10, 21, 16], [13], 11)
+    greatLadder(cut, [14, 0, 18, 16])
     bookcase(cut, [29, 13, 34, 16], [], 41)
-    bookcase(cut, [43, 13, 48, 16], [], 47)
-    bookcase(cut, [48, 10, 55, 16], [13], 53)
-    ladder(cut, [41.6, 11.6, 16])
-    // The upper shelves go on where nobody has been for long.
-    for (const [left, right, row, seed] of [
-      [2.6, 7.6, 7.4, 61],
-      [21.6, 24.6, 9.4, 67],
-      [39.6, 46.4, 8.6, 71],
-      [56.6, 61, 7.4, 79],
-    ]) {
-      books(cut, [left, row - 2, right, row], seed)
-      slab(cut, [left - 0.3, row, right + 0.3, row + 0.3], { colors: OAK })
-      for (const x of [left + 0.3, right - 0.3]) {
-        beam(cut, [x, row + 0.3, x, row + 1], [8, 3], { colors: OAK })
-      }
-    }
+    bookcase(cut, [43, 10, 57, 16], [13], 53)
   },
   front(cut) {
     // Whoever sorted them has numbered the floor.

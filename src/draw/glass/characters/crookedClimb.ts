@@ -3,17 +3,7 @@ import { arch, ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { mouse } from "./smallLife"
-import {
-  at,
-  beam,
-  cells,
-  glow,
-  level,
-  range,
-  slab,
-  UNDER_LIP,
-  upright,
-} from "./tools"
+import { at, beam, cells, glow, level, range, slab, upright } from "./tools"
 
 const ASH = ["#8c5088", "#985a94", "#7e467a", "#a464a0"]
 const RINDS = [
@@ -23,8 +13,8 @@ const RINDS = [
   ["#3480e8", "#448ef4"],
 ]
 const CURD = ["#ffd878", "#ffe28c", "#f8cc68"]
-/** A round window like a whole cheese, over the middle of the slope. */
-const MILK = { x: 23.4, y: 15.6 }
+/** A round window like a whole cheese, under the stairs of stone. */
+const MILK = { x: 12.6, y: 15.6 }
 const byMilk = glow(MILK.x, MILK.y, 17, 0.32, 0.6)
 
 const window = (cut: Cutter) => {
@@ -196,7 +186,7 @@ export const crookedClimb: Character = {
       inner: 2.4,
     })
     // Posts of the great shed that was built over the hill
-    for (const x of [14.5, 34.6, 45, 60.6]) {
+    for (const x of [5.4, 20.6, 34.6, 45, 60.6]) {
       beam(cut, [x, 0, x, 30], 15, {
         colors: ASH,
         light: 0.32,
@@ -204,8 +194,9 @@ export const crookedClimb: Character = {
       })
     }
     window(cut)
-    for (const x of [1.4, 5.5, 9.6]) {
-      beam(cut, [x, x > 9 ? 5 : 3, x, 29], 9, {
+    // One long shelf of cheeses, and a step to it
+    for (const x of [7.2, 17.6]) {
+      beam(cut, [x, 23, x, 29], 9, {
         colors: ASH,
         light: 0.42,
         cut: level(190),
@@ -213,27 +204,18 @@ export const crookedClimb: Character = {
     }
     const racks = [
       [26, 1, 7],
-      [23, 3, 14],
-      [20, 1, 5],
-      [20, 11, 13],
-      [17, 9, 16],
-      [11, 1, 6],
-      [8, 8, 10],
-      [6, 12, 16],
+      [23, 6, 19],
     ] as const
-    beam(cut, [12, 17.4, 12, 23], 8, { colors: ASH, light: 0.42 })
-    // What the cupboard stands on
-    slab(cut, [5.3, 20, 9.8, 20.42], {
-      colors: ASH,
-      light: 0.46,
-      cut: upright(85),
-    })
     racks.forEach(([row, left, right], i) => rack(cut, left, right, row, i * 3))
-    slab(cut, [2.6, 4.2, 10.4, 4.52], {
+    // The landing at the foot of the stairs hangs from them.
+    slab(cut, [27, 20.2, 32, 20.52], {
       colors: ASH,
       light: 0.5,
       cut: upright(85),
     })
+    for (const x of [27.6, 31.4]) {
+      beam(cut, [x, x > 30 ? 12 : 17, x, 20.3], 7, { colors: ASH, light: 0.42 })
+    }
     // The dairy: churns by the door, and the brothers' aprons
     churn(cut, 60, 14, 0.9)
     churn(cut, 61.6, 14, 0.7)
@@ -285,29 +267,6 @@ export const crookedClimb: Character = {
     // Nobody makes so much cheese without them.
     mouse(cut, at(30.4), at(34))
     mouse(cut, at(41), at(34), -1)
-    mouse(cut, at(6.6), at(26), -1)
-  },
-  front(cut) {
-    // The cupboard for the cheeses that are not to be touched
-    slab(cut, [7, 14 + UNDER_LIP, 9, 20], {
-      colors: ASH,
-      light: 0.46,
-      cut: level(120),
-      lead: 6,
-    })
-    for (const y of [14.75, 17.4]) {
-      slab(cut, [7.3, y, 8.7, y + 2.2], {
-        colors: ["#2c9c8c", "#38a898", "#248e80"],
-        light: 0.44,
-        cut: fan(at(8), at(y + 1.1), 8),
-        lead: 5,
-        inner: 2.4,
-      })
-      cut(ellipse(at(8), at(y + 1.1), 9), {
-        colors: CURD,
-        light: 0.46,
-        lead: 4,
-      })
-    }
+    mouse(cut, at(4.6), at(26), -1)
   },
 }

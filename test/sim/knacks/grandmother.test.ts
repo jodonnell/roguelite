@@ -136,10 +136,11 @@ describe("a lunge of the grandmother's", () => {
   })
 
   it("sews a foe that is on the thread to the wall behind it", () => {
-    const run = start("#............@.c.#")
-    foesOf(run)[0].x = 16.2 * CELL
+    const run = start("#...........@..c.#")
+    foesOf(run)[0].x = 16 * CELL
     lunge(run)
-    foesOf(run)[0].x = 16.2 * CELL
+    foesOf(run)[0].x = 16 * CELL
+    run.hero.x = 14 * CELL
     lunge(run)
     expect(yarnOf(run).knots.map(({ foe }) => foe)).toEqual([
       foesOf(run)[0].id,

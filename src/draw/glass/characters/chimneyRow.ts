@@ -45,14 +45,11 @@ export const chimneyRow: Character = {
     }
     // One is taller than all others, and no smoke has come out of it for years.
     chimney(cut, NEST, 4, 13)
-    scaffold(cut, 8, 15, 7)
-    scaffold(cut, 18, 25, 10)
-    scaffold(cut, 51, 57, 10)
+    scaffold(cut, 6, 13, 7)
     // The flue that they all share goes from roof to roof.
     for (const [from, to, y] of [
-      [14, 33, 14.2],
-      [32, 42, 14.2],
-      [41, 51, 14.2],
+      [17, 22, 14.6],
+      [34, 40, 14.6],
     ]) {
       slab(cut, [from, y, to, y + 0.8], {
         colors: COPPER,
@@ -68,9 +65,7 @@ export const chimneyRow: Character = {
     }
   },
   front(cut) {
-    abyss(cut, [8, 11, 15, 18])
-    abyss(cut, [19, 22, 15, 18])
-    abyss(cut, [34, 37, 15, 18])
-    abyss(cut, [45, 48, 15, 18])
+    abyss(cut, [18, 21, 15, 18])
+    abyss(cut, [36, 39, 15, 18])
   },
 }

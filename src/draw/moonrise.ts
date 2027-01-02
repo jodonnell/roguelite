@@ -43,6 +43,8 @@ const RISES_BY = 318
 const CROWD = [-84, -30, 28, 84]
 
 const SIZE = SUNKEN.size * GROWS
+/** Its face was drawn for a moon that was so large. */
+const FACE = SIZE / 122
 /** It wakes up. */
 const moon: Glass = [
   {
@@ -53,18 +55,25 @@ const moon: Glass = [
     painted: {
       deep: "#e8a070",
       high: "#fffbe0",
-      round: 46,
+      round: 46 * FACE,
       strokes: [
-        ...[-38, 38].map((x) => spot(round(x, -14, 9, 12), "ink")),
-        stroke([-30, 26, -12, 40, 12, 40, 30, 26], 6),
+        ...[-38, 38].map((x) =>
+          spot(round(x * FACE, -14 * FACE, 9 * FACE, 12 * FACE), "ink"),
+        ),
+        stroke(
+          [-30, 26, -12, 40, 12, 40, 30, 26].map((value) => value * FACE),
+          6 * FACE,
+        ),
         ...[
           [-66, 34, 13],
           [62, 44, 10],
           [30, -72, 14],
           [-54, -58, 9],
-        ].map(([x, y, r]) =>
-          stroke(ring(x, y, r, r * 0.8, 0.2, 3.2), 3.4, { strength: 0.5 }),
-        ),
+        ]
+          .map((crater) => crater.map((value) => value * FACE))
+          .map(([x, y, r]) =>
+            stroke(ring(x, y, r, r * 0.8, 0.2, 3.2), 3.4, { strength: 0.5 }),
+          ),
       ],
     },
   },
@@ -77,7 +86,7 @@ const PUFFS = [
   [-46, -74, 58],
   [48, -78, 60],
   [0, -34, 74],
-] as const
+].map((puff) => puff.map((value) => value * FACE))
 const cloud: Glass = PUFFS.map(([x, y, size], i) => ({
   points: round(x, y, size, size * 0.86),
   colors: i % 2 ? ["#b9a6ee"] : ["#a99ae6"],

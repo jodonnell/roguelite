@@ -82,7 +82,7 @@ const himIn = ({ rooms, at }: Run): Foe | undefined =>
 type Held = Readonly<{ x: number; y: number; turn: number }>
 
 /** Over his shoulder, unless the rules have it somewhere. */
-const placeOf = (foe: Foe, { cone: at, lean }: Vigil): Held => {
+const placeOf = (foe: Foe, { cone: at }: Vigil): Held => {
   const { x, y, facing, attack, mood } = foe
   const along = crookAt(foe)
   if (along !== null)
@@ -93,10 +93,13 @@ const placeOf = (foe: Foe, { cone: at, lean }: Vigil): Held => {
       : { x: x + facing * 250, y: y - 34, turn: facing * 1.57 }
   }
   if (at) return { ...at, turn: 0 }
+  // It has slipped out of his hands, and lies behind him.
+  if (attack === "topple" && mood !== "windup")
+    return { x: x - facing * 130, y: y - 34, turn: -facing * 1.9 }
   return {
-    x: x - facing * (92 + lean * 26),
-    y: y - 300 + lean * 130,
-    turn: -facing * (0.66 + lean * 0.3),
+    x: x - facing * 92,
+    y: y - 300,
+    turn: -facing * 0.66,
   }
 }
 
@@ -158,11 +161,15 @@ export const createSnufferView = () => {
         x: x + Math.sin(turn) * (high + 10),
         y: y - Math.cos(turn) * (high + 10),
       }
-      const hand = {
+      const held = {
         x: mix(him.wasX, him.x, alpha) + him.facing * 34,
         y: mix(him.wasY, him.y, alpha) - 176,
       }
       pole.clear()
+      const hand =
+        him.attack === "topple" && him.mood !== "windup"
+          ? { x: x - Math.sin(turn) * 90, y: y + Math.cos(turn) * 90 }
+          : held
       for (const [color, width] of [
         [INK, 17],
         ["#9a6ad0", 8],

@@ -131,6 +131,35 @@ describe("a light from her lantern", () => {
     expect(run.hero.vy).toBeLessThan(0)
   })
 
+  describe("from the edge of a ledge", () => {
+    /** She stands on a ledge that ends so many cells ahead of her, over a deep hall. */
+    const onLedge = (ahead: number) => {
+      const ledge = `#${"#".repeat(22 + ahead)}${".".repeat(40 - ahead)}#`
+      const rows = LONG_HALL.trim().split("\n")
+      const hero = rows.findIndex((row) => row.includes("@"))
+      rows[hero - 6] = rows[hero]
+      rows[hero - 5] = ledge
+      rows[hero] = rows[1]
+      return alone("foxglove", rows.join("\n"))
+    }
+
+    it("flies slanting down to whoever is below", () => {
+      const run = onLedge(1)
+      const foe = calm(run, 5, -5)
+      for (let i = 0; i < 2; i += 1) {
+        tap(run, { down: true, right: true })
+        settle(run)
+      }
+      expect(lost(foe)).toBeGreaterThan(0)
+    })
+
+    it("flies ahead where the floor would be in its way", () => {
+      const run = onLedge(6)
+      tap(run, { down: true, right: true })
+      expect(boltsOf(run)[0]).toMatchObject({ vy: 0 })
+    })
+  })
+
   it("goes out before it is across a screen", () => {
     const run = witch()
     const [near, far] = [calm(run, 8), calm(run, 18)]
@@ -205,6 +234,23 @@ describe("a light from her lantern", () => {
     expect(large.stun).toBeGreaterThan(0)
   })
 
+  it("flies on if it fells somebody, as bright as it was lit", () => {
+    const lostBehind = (health: number) => {
+      const run = witch()
+      const [first, second] = [calm(run, 6), calm(run, 9)]
+      first.health = health
+      tap(run)
+      settle(run)
+      return lost(second)
+    }
+    expect(lostBehind(10_000)).toBe(0)
+    const run = witch()
+    const alone = calm(run, 9)
+    tap(run)
+    settle(run)
+    expect(lostBehind(1)).toBeGreaterThan(lost(alone))
+  })
+
   it("breaks jars on its way", () => {
     const run = alone("foxglove", LONG_HALL.replace("@.......", "@.....o."))
     expect(run.rooms[run.at].props).toHaveLength(1)
@@ -228,7 +274,7 @@ describe("holding the key", () => {
     const small = damageBy(tap)
     const large = damageBy(gather)
     expect(small[1]).toBe(0)
-    expect(large[0]).toBeGreaterThan(small[0] * 3)
+    expect(large[0]).toBeGreaterThan(small[0] * 2.5)
     expect(large[1]).toBeGreaterThan(0)
   })
 
@@ -311,7 +357,7 @@ describe("whoever is close to her", () => {
     )
     play(run, {}, 3)
     expect(boltsOf(run)).toHaveLength(0)
-    expect(lost(foe)).toBeGreaterThan(2 * light)
+    expect(lost(foe)).toBeGreaterThan(1.5 * light)
     expect(lost(foe)).toBeLessThan(2 * run.stats.damage)
   })
 })

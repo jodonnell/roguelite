@@ -419,6 +419,7 @@ export const butlerfly: FoeGlass = {
         "rest pudding": eyesIn("wide"),
         "rest down": eyesIn("dazed"),
         "rest cloth": eyesIn("sly"),
+        "rest lid": eyesIn("sly"),
         "rest supper": eyesIn("shut"),
       },
     },
@@ -514,6 +515,48 @@ export const butlerfly: FoeGlass = {
         all: { y: 8 },
       },
       steps: 4,
+    },
+    // High over his head with both hands, until it comes down on somebody.
+    "windup lid": {
+      pose: {
+        all: { turn: -0.1, y: -4 },
+        ...NEAR(2.75, 0.1),
+        head: { turn: 0.16, y: 2 },
+        ...WINGS(0.95, 0.15),
+        ...LEGS(0.35, -0.3),
+        dome: { x: -58, y: -262, turn: -0.12, wide: 0.5, tall: 0.5 },
+      },
+      steps: 24,
+      ease: creep,
+    },
+    "strike lid": {
+      pose: {
+        body: { turn: 0.72 },
+        nearArm: { x: 38, y: 24, turn: -0.5 },
+        farArm: { x: 36, y: 20 },
+        head: { x: 50, y: 34, turn: 0.35 },
+        farFeeler: { x: 50, y: 34 },
+        ...WINGS(1.5, 0.25),
+        ...LEGS(0.6, -0.5),
+        all: { y: 10 },
+        dome: { x: 6, wide: 0.9, tall: 1.1 },
+      },
+      steps: 3,
+    },
+    // And what has he got there?
+    "rest lid": {
+      pose: {
+        body: { turn: 0.6 },
+        nearArm: { x: 32, y: 22, turn: -0.6 },
+        farArm: { x: 30, y: 18 },
+        head: { x: 44, y: 40, turn: 0.75 },
+        farFeeler: { x: 44, y: 40 },
+        ...WINGS(0.5),
+        ...LEGS(0.5, -0.4),
+        all: { y: 10 },
+        dome: { x: 6, y: -40, turn: -0.3, wide: 0.9, tall: 1.1 },
+      },
+      steps: 9,
     },
     // As far back as it goes, like one who serves at tennis.
     "windup tray": {
@@ -731,7 +774,7 @@ export const butlerfly: FoeGlass = {
         ? { y: trayOf(foe).isUpward ? -CELL / SCALE : 0 }
         : hides,
       fan: isPart("china"),
-      dome: isPart("cloche", mood === "strike"),
+      dome: attack === "lid" ? {} : isPart("cloche", mood === "strike"),
       disc: isPart("tray"),
       bowl: isPart("soup"),
       treat: isPart("pudding"),

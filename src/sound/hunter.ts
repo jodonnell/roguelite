@@ -1,8 +1,9 @@
 import type { GameEvent } from "@/src/sim/events"
+import { sightOf } from "@/src/sim/hunter/hunter"
 import { nearingOf } from "@/src/sim/hunter/nearing"
 import type { Run } from "@/src/sim/state"
 import { coin, drone, vespergilt, wingbeat } from "./foes/vespergilt"
-import { breath, jingle } from "./materials"
+import { breath, jingle, thump } from "./materials"
 import { later, softer, type Synth } from "./synth"
 
 /*
@@ -30,9 +31,11 @@ export const createNearing = () => {
     const { near, door } = nearing
     const isHunting = run.hunter?.mood === "hunts"
     const [slow, quick] = APART
-    const steps = slow + (quick - slow) * near
+    // As its eyes close, its wings beat slower, and are harder to hear.
+    const awake = isHunting ? 0.4 + 0.6 * sightOf(run) : 1
+    const steps = slow + (quick - slow) * near * awake
     wait = Math.round(steps * (isHunting ? 1 : PROWLING.apart))
-    return { near: near * (isHunting ? 1 : PROWLING.loud), door }
+    return { near: near * awake * (isHunting ? 1 : PROWLING.loud), door }
   }
 }
 
@@ -93,12 +96,16 @@ const SOUNDS: Readonly<Record<What, (synth: Synth) => void>> = {
     wingbeat(synth, 0.55, 1.3)
     coin(synth, 0.2, 1.62, 587)
   },
-  /** That was more than it had meant to spend. */
-  flees(synth) {
-    breath(synth, { from: 700, to: 2100, length: 0.34, loud: 0.42 })
-    for (const after of [0.12, 0.24, 0.35, 0.45]) wingbeat(synth, 0.5, after)
-    jingle(later(synth, 0.08), 7, 0.09, 0.05)
+  /** Its seam gives way with a crack, and all of it rolls over the floor. */
+  bursts(synth) {
+    thump(synth, 92, 0.6, 0.16, 1)
+    breath(synth, { from: 2400, to: 500, length: 0.26, loud: 0.5 })
+    jingle(later(synth, 0.05), 16, 0.13, 0.05)
+    for (const [i, after] of [0.42, 0.6, 0.74, 0.85, 0.94, 1.01].entries())
+      coin(synth, 0.14 - i * 0.015, after, 1480 - i * 60)
   },
+  /** It has one of them back. */
+  picks: (synth) => coin(synth, 0.2, 0, 1175),
   beaten(synth) {
     vespergilt.fell?.(synth)
     jingle(later(synth, 0.5), 18, 0.1, 0.07)

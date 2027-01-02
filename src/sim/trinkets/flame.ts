@@ -12,9 +12,9 @@ import { lay, tellOf, type Trinket } from "./trinket"
 /** How far the fire gets to each side, and how high. */
 export const FIRE_REACH = 110
 const FIRE_HEIGHT = 74
-export const FIRE_STEPS = 210
-const BURNS_EVERY = 21
-const BURN = 3
+export const FIRE_STEPS = 120
+const BURNS_EVERY = 20
+const BURN = 5
 
 /** How high the floor is under a part of the fire: it follows slopes. */
 export const groundOfFire = (

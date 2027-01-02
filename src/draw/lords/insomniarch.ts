@@ -8,6 +8,7 @@ export const insomniarch: LordLook<"insomniarch"> = {
     crook: ["Hooked", "sheep hook"],
     sheep: ["Counted out", "counted sheep"],
     clocks: ["Rung up", "alarm clocks"],
+    topple: ["Slept on", "forty winks"],
   },
   says: {
     comes: [

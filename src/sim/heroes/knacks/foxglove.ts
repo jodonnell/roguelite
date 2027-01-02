@@ -35,14 +35,15 @@ import type { Knack } from "./knack"
 
 /*
  * The foxglove witch's garden. She throws seeds, which take root wherever they
- * land. The lights that she throws fly through them: see `garden/bolts.ts`. A swing
- * with a weapon that she has found sends her fireflies out: from flower to flower,
- * in the order she planted them, and back to her, through all that is on their way.
- * A blink leaves them behind, and then they come after her. Flowers open when a
- * large light or fireflies with a sting come to them, and the nearest one when a foe
- * falls. One that is open catches the first foe or shot that comes by, and shuts. If
- * the key is held, she changes places with a flower, and leaves it where she stood,
- * open, for whoever was after her. Whoever is too heavy to be held is slapped.
+ * land. The lights that she throws fly through them: see `garden/bolts.ts`. Where a
+ * foe falls a flower grows by itself, open, while she has fewer than three. If she has
+ * all of them, the nearest opens. A swing with a weapon that she has found sends her
+ * fireflies out: from flower to flower, in the order she planted them, and back to her,
+ * through all that is on their way. A blink leaves them behind, and then they come
+ * after her. Flowers open when a large light or fireflies with a sting come to them. One
+ * that is open catches the first foe or shot that comes by, and shuts. If the key is
+ * held, she changes places with a flower, and leaves it where she stood, open, for
+ * whoever was after her. Whoever is too heavy to be held is slapped.
  */
 
 /** A flower that is on its way. */
@@ -769,6 +770,13 @@ export const foxglove: Knack<FoxgloveKnack> = {
     const holding = state.flowers.find((flower) => flower.foe === foe.id)
     if (holding) holding.foe = null
     const at = middleOf(foe)
+    if (state.flowers.length + state.seeds.length < MOST_FLOWERS) {
+      const { nextId: id } = state
+      dropSeed(state, { id, isOpen: true, ...at, vx: 0, vy: 0 })
+      state.nextId += 1
+      tell(run, "sow", at)
+      return
+    }
     const far = (flower: Flower) => {
       const { x, y } = mouthOf(flower)
       return Math.hypot(x - at.x, y - at.y)
