@@ -89,8 +89,11 @@ export const atticMood = (mood: Mood): Mood => ({
   edge: "eaves",
 })
 
-/** From the ridge down to the floor, as the evening sky is. */
-const SWAGS = ["#8e4460", "#ac5068", "#c8656a", "#dc8468", "#eca668"]
+/**
+ * From the ridge down to the floor, as the evening sky is. It goes from rose to amber by a
+ * dusty pink, and never by red: that is for what hurts.
+ */
+const SWAGS = ["#8c446a", "#b05878", "#cc7684", "#e09a80", "#ecb46c"]
 const swagAt = (part: number) => {
   const at = Math.max(0, Math.min(0.999, part)) * (SWAGS.length - 1)
   const from = Math.floor(at)
@@ -129,13 +132,15 @@ export const cutSwags = (cut: Cutter, area: Area, seed: number) => {
       colors: [
         color,
         mixed(color, "#ffe0b0", 0.1),
-        mixed(color, "#5c2c48", 0.14),
+        mixed(color, "#4c2c58", 0.14),
       ],
       light: 0.46,
-      unlit: 0.27,
+      unlit: 0.2,
       cut: folds,
-      lead: 6,
-      inner: 2,
+      lead: 5,
+      inner: 1.6,
+      // Cloth has no streaks, and who stands before it is seen the better.
+      even: 0.7,
     })
   }
 }
