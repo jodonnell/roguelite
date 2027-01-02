@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
+import { BREATH } from "@/src/sim/foes/dandelord"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -41,6 +42,36 @@ describe("the dandelord", () => {
     // They don't fly forever.
     run.hero.safeSteps = 1e6
     playUntil(run, () => shotsOf(run, "seed").length === 0, {}, 240)
+  })
+
+  it("aims no more once its eyes are shut, and its seeds fly where its hair pointed", () => {
+    const run = runIn(ROOM)
+    const lord = lordOf(run)
+    playUntil(
+      run,
+      () => lord.mood === "windup" && lord.moodSteps > BREATH.shuts,
+    )
+    const { aimX, aimY } = lord
+    run.hero.x += 3 * CELL
+    playUntil(run, () => shotsOf(run, "seed").length > 0)
+    expect([lord.aimX, lord.aimY]).toEqual([aimX, aimY])
+    const isAhead = ({ vx, vy }: Run["shots"][number]) =>
+      (vx * aimX + vy * aimY) / Math.hypot(vx, vy) > 0.99
+    expect(shotsOf(run, "seed").some(isAhead)).toBe(true)
+  })
+
+  it("is hit in its hair too while that stands wide open", () => {
+    const run = runIn(ROOM)
+    const lord = lordOf(run)
+    const { parts = () => [] } = foes.dandelord
+    expect(parts(lord)).toHaveLength(0)
+    playUntil(
+      run,
+      () => lord.mood === "windup" && lord.moodSteps > BREATH.holds,
+    )
+    const [hair] = parts(lord)
+    expect(hair.hurts).toBe(false)
+    expect(hair.box.right - hair.box.left).toBeGreaterThan(lord.width)
   })
 
   it("gets its seeds back from any blow that meets them", () => {
