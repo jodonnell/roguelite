@@ -1,19 +1,18 @@
-import { bricks } from "../cuts"
+import { bricks, fan } from "../cuts"
 import { scatter } from "../noise"
 import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { at, beam, cells, glow, level, range, slab } from "./tools"
 
-const LATH = ["#7a5a4a", "#866452", "#6c4e42"]
-const DUST = ["#6a5470", "#765e7c", "#5e4a66"]
+const LATH = ["#a8683c", "#b47446", "#985c34"]
+const DUST = ["#2a7a80", "#34868a", "#216c74"]
 /** The bulbs that somebody has strung along here, so as not to trip again. */
 const BULBS = [
   [4, 5.6],
   [11, 4.6],
-  [18.5, 5.4],
-  [26, 4.3],
-  [35, 5.2],
+  [14.2, 5.2],
+  [34, 5.2],
   [44, 4.6],
   [53, 5.6],
   [60, 4.4],
@@ -32,13 +31,62 @@ const laths = (cut: Cutter) => {
     lead: 4.4,
     inner: 2.4,
   })
-  for (const x of [2.6, 9.4, 15.6, 22.4, 31, 40.8, 49.4, 56, 62]) {
+  for (const x of [2.6, 9.4, 23.5, 32.8, 40.8, 49.4, 56, 62]) {
     slab(cut, [x, 0, x + 0.62, 18], {
       colors: LATH,
       light: 0.42,
       unlit: 0.75,
       cut: level(130),
       lead: 5,
+    })
+  }
+}
+
+/** The middle of each eye, and how large both are. */
+const EYES = { at: [19.4, 28.2], y: 6, wide: 3.5, high: 1.75 }
+
+/** The eyes of the largest portrait: from in here one sees that they are holes. */
+const eyes = (cut: Cutter) => {
+  const { y, wide, high } = EYES
+  for (const x of EYES.at) {
+    const lid = (by: number) => {
+      const upper = range(0, 12).flatMap((i) => {
+        const part = i / 6 - 1
+        return [x + part * wide * by, y - (1 - part ** 2) * high * by]
+      })
+      const lower = range(1, 11).flatMap((i) => {
+        const part = 1 - i / 6
+        return [x + part * wide * by, y + (1 - part ** 2) * high * by]
+      })
+      return cells(...upper, ...lower)
+    }
+    cut(lid(1.22), {
+      colors: LATH,
+      light: 0.54,
+      cut: fan(at(x), at(y), 22),
+      lead: 6,
+    })
+    cut(lid(1), {
+      colors: ["#ffd070", "#ffdc8c", "#f8c058"],
+      light: 0.96,
+      unlit: 0.36,
+      shines: true,
+      cut: fan(at(x), at(y), 18),
+      lead: 6,
+    })
+    // Somebody on the other side looks back.
+    cut(ellipse(at(x + 0.5), at(y), at(1.3), at(1.5), 28), {
+      colors: ["#3c8cd8", "#4a9ae0", "#307cc8"],
+      light: 0.8,
+      unlit: 0.4,
+      shines: true,
+      cut: fan(at(x + 0.5), at(y), 12),
+      lead: 5,
+    })
+    cut(ellipse(at(x + 0.5), at(y), at(0.58), at(0.68), 18), {
+      colors: ["#1a1430"],
+      light: 0.2,
+      lead: 4,
     })
   }
 }
@@ -120,7 +168,8 @@ export const backOfPictures: Character = {
   stone: ["#5c4a58", "#665262", "#52424f", "#705a68"],
   stoneCut: bricks(118, 60, 9),
   window: null,
-  shine: { x: at(26), y: at(4.8) },
+  windowsAt: [],
+  shine: { x: at(23.8), y: at(EYES.y) },
   sun: { x: at(32), y: -500 },
   hasNave: false,
   hasSlabs: false,
@@ -133,7 +182,6 @@ export const backOfPictures: Character = {
     // Props that keep the gallery from falling into this
     for (const [x, y, u, v] of [
       [3, 13, 8.6, 4.6],
-      [17, 14, 21.6, 5],
       [38.6, 9, 33.5, 3.4],
       [50.6, 14, 45, 5.2],
       [61, 12, 56.8, 4],
@@ -156,9 +204,12 @@ export const backOfPictures: Character = {
     ]) {
       beam(cut, [x, y, x, 14], 8, { colors: LATH, light: 0.46 })
     }
+    eyes(cut)
     // Wires, and the bulbs on them
     BULBS.slice(1).forEach(([x, y], i) => {
       const [u, v] = BULBS[i]
+      // No wire goes past the eyes.
+      if (u < EYES.at[0] && x > EYES.at[1]) return
       const points = range(0, 6).flatMap((k) => {
         const part = k / 6
         return [

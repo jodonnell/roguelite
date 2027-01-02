@@ -5,7 +5,9 @@ import type { Character } from "./character"
 import { at, board } from "./joinery"
 
 const ROOF = { x: at(16), y: at(3.55) }
-const WALL = ["#2c5450", "#336058", "#274a48", "#3a6a60"]
+const WALL = ["#a02c84", "#ac3890", "#902474", "#b8449c"]
+/** Where the only picture hangs, which all of the light falls on. */
+const HIM = 17.5
 const GILT = { colors: ["#b8924a", "#c8a258"], light: 0.6, lead: 4 }
 
 /** A diamond pattern, as on paper that was dear. */
@@ -18,7 +20,7 @@ const ghost = (
   [x, y, wide, high]: readonly [number, number, number, number],
 ) => {
   cut(box(at(x - wide / 2), at(y), at(wide), at(high)), {
-    colors: ["#4c7c6e", "#548678"],
+    colors: ["#d070b0", "#d87cba"],
     light: 0.52,
     unlit: 0.66,
     cut: damask,
@@ -32,12 +34,13 @@ const ghost = (
 export const galleryOfOne: Character = {
   hues: {
     wall: WALL,
-    column: ["#5a7a70", "#648478"],
-    niche: ["#284a50", "#2e5458"],
-    deep: ["#183230", "#1c3a38"],
+    column: ["#b0609c", "#bc6ca8"],
+    niche: ["#902c78", "#9c3884"],
+    deep: ["#401c38", "#4a2442"],
   },
-  stone: ["#34505c", "#3b5a66", "#2d4652", "#43626c"],
+  stone: ["#4c3a58", "#584464", "#40304c", "#644e70"],
   window: null,
+  windowsAt: [],
   shine: ROOF,
   sun: { x: ROOF.x, y: -420 },
   hasNave: false,
@@ -47,9 +50,7 @@ export const galleryOfOne: Character = {
     cut(box(0, 0, at(32), at(14)), {
       colors: WALL,
       light: (x, y) =>
-        0.43 +
-        0.24 *
-          Math.exp(-((x - at(17)) ** 2 / 200000 + (y - at(8)) ** 2 / 130000)),
+        Math.abs(x - at(HIM)) < at(1.9) + (y - ROOF.y) * 0.34 ? 0.78 : 0.34,
       unlit: 0.62,
       cut: damask,
       inner: 1.8,

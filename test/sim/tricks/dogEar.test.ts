@@ -4,7 +4,7 @@ import { CELL } from "@/src/sim/grid"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { startRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil } from "@/test/sim/play"
+import { play, pressUp, playUntil } from "@/test/sim/play"
 import { EMPTY, holding } from "@/test/sim/spells/cast"
 import { foesOf, isFree } from "./wearing"
 
@@ -63,7 +63,7 @@ describe("the dog's ear", () => {
       expect(Math.abs(lectern.x - run.hero.x)).toBeLessThan(10 * CELL)
       Object.assign(run.hero, { x: lectern.x, y: lectern.y })
       play(run, {}, 2)
-      play(run, { up: true }, 1)
+      pressUp(run)
       expect(castsOf(run)).toBe(1)
     }
   })

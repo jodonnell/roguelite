@@ -39,8 +39,8 @@ const gearOf = ({ gear }: Run): Run["gear"] => ({
 })
 
 const findsOf = ({ finds: before }: Run, { finds }: Run): Run["finds"] => {
-  const { has, tallies, saved, restsUntil, wasUp } = before
-  return { ...finds, has, tallies, saved, restsUntil, wasUp }
+  const { has, tallies, saved, restsUntil } = before
+  return { ...finds, has, tallies, saved, restsUntil }
 }
 
 const folkOf = ({ folk: before }: Run, { folk }: Run): Run["folk"] => {
