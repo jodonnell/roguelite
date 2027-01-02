@@ -1,4 +1,5 @@
 import { clamp } from "@/src/sim/between"
+import { createBlows, oomph } from "@/src/session/oomph"
 import type { GameEvent } from "@/src/sim/events"
 import { COMES_BACK, WARNS_FOR } from "@/src/sim/candles/backtalker"
 import { type FoeName, foes } from "@/src/sim/foes"
@@ -115,6 +116,7 @@ export const createRunListener = () => {
   let seen: Seen | null = null
   let row = 0
   let sinceCoin = Infinity
+  const blowIn = createBlows()
   /** For how long the hero has been in a room with a great door. */
   let doorSteps = 0
   /** A swing has begun that can be held back, and has not been let go. */
@@ -365,6 +367,13 @@ export const createRunListener = () => {
       }
       cues.push(ofEvent(event, run, before))
       if (isRefused(event, run)) cues.push({ type: "noWayDown", side })
+    }
+    const blow = oomph() > 0 ? blowIn(run) : null
+    if (blow && (blow.isLarge || blow.isLast || blow.isGong)) {
+      const what = blow.isGong ? "gong" : blow.isLast ? "last" : "large"
+      // It comes first, as the hit is to wait for the breath before it.
+      const at = cues.findIndex(({ type }) => type === "foeHit")
+      cues.splice(Math.max(0, at), 0, { type: "heavyBlow", side, what })
     }
     const ready = readyNow(run)
     if (ready) cues.push({ type: "knackReady", side, hero: ready })

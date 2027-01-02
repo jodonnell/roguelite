@@ -49,6 +49,7 @@ import { mendFilms } from "./mends"
 import { millerScenes } from "./miller"
 import { moveFilms } from "./moves"
 import { notarantulaFilms } from "./notarantula"
+import { oomphFilms } from "./oomph"
 import { openFilms } from "./open"
 import { paceFilms } from "./pace"
 import { partFiveFilms } from "./partFive"
@@ -135,6 +136,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...millerScenes,
   ...moveFilms,
   ...notarantulaFilms,
+  ...oomphFilms,
   ...openFilms,
   ...paceFilms,
   ...partFiveFilms,

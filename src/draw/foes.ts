@@ -55,6 +55,7 @@ import {
 } from "./moments/bossEnd"
 import { createHollowFigure } from "./hollow"
 import { type Lean, leanOf } from "./lucky/pose"
+import type { Pressed } from "./oomph/body"
 import { createPairsView, hungOf, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
@@ -151,6 +152,7 @@ const createFoeView = (foe: Foe) => {
     sign: sign?.over,
     isOpen: () => !!sign && sign.part() > 0,
     hit: figure.hit,
+    press: figure.press,
     fend: figure.fend,
     blame: figure.blame,
     tellBent: steam.tell,
@@ -337,7 +339,11 @@ export const preloadFoes = () => {
   }
 }
 
-export const createFoesView = (flashes: Flashes): FoesView => {
+/** `bodyOf` tells how a blow presses a foe out of its shape, if it does. */
+export const createFoesView = (
+  flashes: Flashes,
+  bodyOf: (foe: Foe) => Pressed | null = () => null,
+): FoesView => {
   preloadOpenSign()
   preloadGlass([warningGlass, wardGlass, noBootsGlass, ...scrapPictures])
   const view = new Container()
@@ -540,6 +546,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
       for (const foe of run.rooms[run.at].foes) {
         const foeView = viewOf(foe)
         foeView.strip(isRobbed(run, foe))
+        foeView.press(bodyOf(foe))
         foeView.blame(guilty?.foe === foe.id)
         const upright = uprightOf(run, foe) * hungOf(foe)
         foeView.draw(foe, alpha, hush, upright)
