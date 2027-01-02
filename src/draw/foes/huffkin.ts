@@ -1,4 +1,5 @@
 import type { Foe } from "@/src/sim/foes/foe"
+import { PUFFS, PUFFS_APART, PUMPS_APART } from "@/src/sim/foes/huffkin"
 import { between, line, type Painted, ring, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
@@ -628,9 +629,11 @@ export const huffkin: FoeGlass = {
         case "windup chord":
           return 0.09 * Math.min(1, moodSteps / 34)
         case "strike puffs":
-          return moodSteps < 58 ? pumping(moodSteps, 19, 0.3) : -0.2
+          return moodSteps < PUFFS * PUFFS_APART
+            ? pumping(moodSteps, PUFFS_APART, 0.3)
+            : -0.2
         case "strike chord":
-          return pumping(moodSteps, 52, 0.42)
+          return pumping(moodSteps, PUMPS_APART, 0.42)
         case "windup skylark":
           return (foe.height - STANDING) / SCALE / LEATHER
         case "strike skylark":

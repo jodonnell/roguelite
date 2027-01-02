@@ -1,5 +1,5 @@
 import { beats, boing, breath, flap, flick, squeak, thump } from "../materials"
-import { later, noise, type Synth, tone, vary } from "../synth"
+import { later, noise, slower, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** A horn in a feather bed, very offended: one goose, and one a fifth above her. */
@@ -169,12 +169,19 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
   },
 }
 
+/** She warns for so many times as long as these were written for. */
+const LONGER: Readonly<Record<string, number>> = { tuck: 1.6, recoil: 1 }
+const ELSE_LONGER = 1.38
+
 /** The best quilt of the castle, which was four hundred geese once. */
 export const eiderdowager: Partial<FoeVoice> = {
   idle(synth, { beat, attack }) {
     if (attack === "wake" && beat === 1) WINDUPS.wake(synth)
   },
-  windup: (synth, attack) => (WINDUPS[attack] ?? WINDUPS.swoop)(synth),
+  windup: (synth, attack) =>
+    (WINDUPS[attack] ?? WINDUPS.swoop)(
+      slower(synth, LONGER[attack] ?? ELSE_LONGER),
+    ),
   strike: (synth, attack) => (STRIKES[attack] ?? STRIKES.swoop)(synth),
   hit(synth) {
     noise(synth, {
