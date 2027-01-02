@@ -51,6 +51,26 @@ describe("the buttress", () => {
     expect(run.hero.health).toBe(run.stats.health)
   })
 
+  it("walks its rounds, and stands still now and then", () => {
+    const run = runIn(`
+##########################
+#...........####.........#
+#...........####.........#
+#...........####.........#
+#...........####.........#
+#.@.........####....g....#
+##########################
+`)
+    const goat = goatOf(run)
+    const isWalking = () => goat.x !== goat.wasX
+    playUntil(run, isWalking)
+    playUntil(run, () => !isWalking(), {}, 600)
+    const { x, facing } = goat
+    play(run, {}, 120)
+    expect(goat).toMatchObject({ x, facing, mood: "idle" })
+    playUntil(run, isWalking, {}, 600)
+  })
+
   it("isn't stopped by a blow", () => {
     const run = runIn(ROOM)
     playUntil(run, () => mood(run) === "windup")

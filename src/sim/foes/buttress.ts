@@ -15,6 +15,11 @@ const WIDTH = 300
 /** It just fits under a ceiling five cells up. */
 const HEIGHT = 296
 const PATROL_SPEED = 0.8
+/** It walks for so long, and then it stands, to see whether everything still holds. */
+const WALKS = 210
+const ROUND = WALKS + 290
+/** For how long it has stood there on its round. It is less than 0 while it walks. */
+export const stoodFor = ({ moodSteps }: Foe) => (moodSteps % ROUND) - WALKS
 const ADVANCE_SPEED = 1.5
 const NOTICES = 11 * CELL
 const NOTICES_ABOVE = 4 * CELL
@@ -125,7 +130,8 @@ export const buttress: FoeKind = {
       case "idle": {
         const { x, y } = wayToHero(foe, run)
         if (Math.abs(x) > NOTICES || Math.abs(y) > NOTICES_ABOVE) {
-          patrol(foe, grid, PATROL_SPEED)
+          if (stoodFor(foe) < 0) patrol(foe, grid, PATROL_SPEED)
+          else foe.vx = 0
           break
         }
         const isAhead = x * foe.facing > 0
