@@ -16,7 +16,7 @@ import {
 
 const flyingChick = chick("flying")
 const dizzyChick = chick("dizzy")
-const CHICK_SCALE = 0.62
+const CHICK_SCALE = 0.8
 
 const HUSK = "#c87e3a"
 const husk = { deep: "#6a2444", high: "#ffdc90", round: 5 }
@@ -115,7 +115,7 @@ export const atticShots = {
         const press = isTurning ? 0.35 + 0.3 * Math.abs(Math.sin(age * 0.4)) : 1
         const swell = Math.min(1, 0.6 + age / 14) + Math.sin(age * 0.8) * 0.08
         view.rotation = from
-        view.scale.set(0.6 * press * swell, 0.6 * (isTurning ? 1.15 : swell))
+        view.scale.set(0.76 * press * swell, 0.76 * (isTurning ? 1.15 : swell))
       },
     }
   },

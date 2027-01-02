@@ -22,8 +22,13 @@ const NOTICES = 14 * CELL
 const ASIDE = 6.5 * CELL
 const LEASH = 9 * CELL
 const IDLE_STEPS = 84
-const WINDUP_STEPS = 58
-const GALE_STEPS = 156
+/** It starts, and then takes its gulps of air, until it has all of it. */
+export const SOCK_STARTS = 10
+export const SOCK_FULL = 48
+export const SOCK_WINDUP = 76
+/** So long before it lets go, always, its eyes fly open. */
+export const SOCK_LAST_SIGN = 12
+export const GALE_STEPS = 156
 /** The gale swells, and dies down, within so many steps. */
 const SWELLS = 14
 const REST_STEPS = 84
@@ -44,6 +49,17 @@ const SLATE_SIZE = 42
 const SLATE_RATTLES = 28
 
 export const EMPTIED = "empty"
+
+const SWOLLEN = 112
+const HANGING = 98
+/** How far it is over its own height: it swells, and then it hangs from its hoop. */
+const risesBy = ({ mood, moodSteps, strikes }: Foe): number => {
+  if (mood === "windup") return moodSteps > 2 ? SWOLLEN : 0
+  if (mood === "strike") return moodSteps < 116 ? SWOLLEN : 0
+  // It takes a moment to get up again.
+  if (mood === "idle") return strikes > 0 && moodSteps < 26 ? HANGING : 0
+  return HANGING
+}
 
 /** How strongly it blows now: to the right above 0, and to the left below. */
 export const windOf = ({ mood, moodSteps, attack, facing }: Foe): number => {
@@ -100,8 +116,8 @@ const zoom = (foe: Foe) => {
 export const sockdolager: FoeKind = {
   name: "Sockdolager",
   mark: "O",
-  width: 272,
-  height: 110,
+  width: 352,
+  height: 156,
   health: 32,
   weight: 1.1,
   touch: 10,
@@ -110,6 +126,14 @@ export const sockdolager: FoeKind = {
   // Those that it blows at a hero, and one that minds who is up in the air.
   goesWith: ["dingle", "rodomontade", "dandelord"],
   bestWith: ["rodomontade"],
+  // What is over its box can be hit too, and hurts nobody.
+  parts(foe) {
+    const rises = risesBy(foe)
+    if (rises === 0) return []
+    const top = foe.y - foe.height
+    const box = { left: foe.x - 176, right: foe.x + 176, top: top - rises }
+    return [{ box: { ...box, bottom: top }, hurts: false }]
+  },
   softness: ({ attack }) => (attack === EMPTIED ? 1.7 : 1),
   onHit(foe, run) {
     if (foe.mood !== "windup" && foe.mood !== "strike") return
@@ -150,7 +174,7 @@ export const sockdolager: FoeKind = {
       case "windup":
         foe.vx *= 0.86
         foe.vy *= 0.86
-        if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
+        if (foe.moodSteps >= SOCK_WINDUP) setMood(foe, "strike")
         break
       case "strike":
         foe.vx *= 0.86

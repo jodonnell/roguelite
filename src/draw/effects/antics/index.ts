@@ -21,7 +21,6 @@ const ECHO = SHOT_COLORS.hoot
 const HAIR = SHOT_COLORS.seed.slice(0, 2)
 const STONY = ["#a9c6bd", "#e6fff0", "#7f96ff"]
 const ASH = ["#4a3440", "#8a6a70", "#ffb04a"]
-const SHUSH = ["#fff0cc", "#a9b4ff"]
 const CRUMBS = ["#ffb288", "#fff2c8", "#e88a78"]
 const TAPE = ["#ffe04a", "#fff3b8"]
 
@@ -146,20 +145,21 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
   },
   skylurk: {
     blinks(at, { ring, burst, say }) {
-      const eye = { x: at.x, y: at.y - 62 }
+      const eye = { x: at.x, y: at.y - 123 }
       ring(eye, 120, ["#bfe8ff", WHITE], 14)
       burst(eye, { count: 8, colors: HAIR, vy: -3, speed: 7, size: 18 })
-      say("ow!", { x: at.x, y: at.y - 120 }, { color: "#bfe8ff", size: 0.8 })
+      say("ow!", { x: at.x, y: at.y - 236 }, { color: "#bfe8ff", size: 0.8 })
     },
   },
   lumbago: {
-    dark(at, { ring, burst, say, shakeBy }) {
-      ring(at, 170, SHUSH, 16)
+    dark(at, { after, burst, say, shakeBy }) {
       burst(at, { count: 8, colors: GOLD, vy: -7, speed: 6, size: 16 })
-      say(
-        "my back!",
-        { x: at.x, y: at.y - 96 },
-        { color: "#ffe08a", size: 0.8 },
+      after(8, () =>
+        say(
+          "my back!",
+          { x: at.x, y: at.y - 170 },
+          { color: "#ffe08a", size: 0.8 },
+        ),
       )
       shakeBy(11)
     },
@@ -181,7 +181,7 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
     },
     hops: (at, { dust }) => dust(at, { count: 4, speed: 5, size: 18 }),
     aghast(at, { say }) {
-      say("oh.", { x: at.x, y: at.y - 104 }, { color: CRUMBS[1], size: 0.85 })
+      say("oh.", { x: at.x, y: at.y - 124 }, { color: CRUMBS[1], size: 0.85 })
     },
     flops(at, { burst, dust, ring, shakeBy }) {
       ring(at, 70, CRUMBS, 10)
@@ -191,10 +191,8 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
     },
   },
   rodomontade: {
-    startled(at, { ring, say }) {
-      ring(at, 60, GOLD, 10)
-      say("eek!", { x: at.x, y: at.y - 24 }, { color: "#bff4ff", size: 0.8 })
-    },
+    startled: (at, { burst }) =>
+      burst(at, { count: 4, colors: GOLD, vy: -4, speed: 5, size: 14 }),
     strikes(at, { ring, burst, glow, crack, shakeBy }) {
       glow(at, 300, "#fff0b0", 12)
       ring(at, 120, BOLT, 12)

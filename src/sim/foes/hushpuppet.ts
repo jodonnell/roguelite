@@ -14,28 +14,33 @@ import {
 
 const GLIDE_SPEED = 3.2
 const NOTICES = 12 * CELL
-const WIDTH = 150
-const HEIGHT = 194
+const WIDTH = 202
+const HEIGHT = 270
 /** Its finger is so long, and so thick. */
-const FINGER = 190
-const THICK = 62
+const FINGER = 240
+const THICK = 80
 /** It raises it at who is so near, and as high as it is. */
 const NEAR = FINGER + WIDTH * 0.3
 const LEVEL = 2.5 * CELL
 const IDLE_STEPS = 28
-/** Time to walk past it, as it turns no more. */
-const WINDUP_STEPS = 62
+/**
+ * From so many steps of its wind-up on it does each of these: after its start it makes a
+ * fist, puts up one finger, and holds its breath. Last it cocks that, always as long
+ * before it falls: there is time to walk past it, as it turns no more.
+ */
+export const WINDUP = { fist: 11, rises: 29, holds: 45, cocks: 66 }
+const WINDUP_STEPS = 78
 /** Like a tree: it takes a moment to come down. */
-const FALLS_FOR = 6
-const STRIKE_STEPS = 18
+export const FALLS_FOR = 9
+const STRIKE_STEPS = 21
 /** And longer to be picked up again. */
-const REST_STEPS = 100
-export const PICKED_UP = 76
-const CURLED_UP = PICKED_UP + 16
+const REST_STEPS = 110
+export const PICKED_UP = 80
+export const CURLED_UP = PICKED_UP + 18
 /** So high its finger is over it. */
-const OVER = 128
+const OVER = 160
 /** And so far to each side of it, as it unrolls. */
-const ASIDE = 116
+const ASIDE = 162
 
 /** Its finger: over it as it warns, and then before it on the floor. */
 const fingerOf = ({ mood, moodSteps, facing, x, y }: Foe): Part[] => {

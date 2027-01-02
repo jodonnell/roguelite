@@ -13,6 +13,9 @@ type Attack = Readonly<{
   restSteps: number
 }>
 
+/** So long before each of his blows he rings for it, whatever it is. */
+export const RINGS_BEFORE = 14
+
 /** What he does in all parts of the fight, for whoever does it. */
 export const antic = (foe: Foe, run: Run, what: string) =>
   run.events.push({
@@ -23,7 +26,7 @@ export const antic = (foe: Foe, run: Run, what: string) =>
     y: foe.y - foe.height / 2,
   })
 
-const HAND = { ahead: 46, up: 150 }
+const HAND = { ahead: 54, up: 176 }
 const handOf = ({ x, y, facing }: Foe) => ({
   x: x + facing * HAND.ahead,
   y: y - HAND.up,
@@ -68,8 +71,8 @@ const RALLY = [54, 50, 46]
 const CLOTH = { steps: 10, damage: 16 }
 
 /** Throws what is hit to and fro, or hits it back. */
-const volley = (look: "tray" | "pudding"): Attack => ({
-  windupSteps: 58,
+const volley = (look: "tray" | "pudding", windupSteps: number): Attack => ({
+  windupSteps,
   strike(foe, run) {
     if (foe.moodSteps === 1) {
       const { hero } = run
@@ -95,13 +98,13 @@ export const isServed = (attack: string) =>
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** To get away from: he claps his dome over whoever stays at his feet. */
   lid: {
-    windupSteps: 58,
+    windupSteps: 74,
     strike: (foe) => foe.moodSteps >= LID.steps,
     restSteps: 26,
   },
   /** To jump: he runs his silver dome along the floor. */
   cloche: {
-    windupSteps: 50,
+    windupSteps: 66,
     strike(foe, run) {
       if (foe.moodSteps === 1) {
         const far = Math.abs(run.hero.x - foe.x) + SLIDES.past
@@ -115,7 +118,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** To get past: whoever is behind him by then feels nothing. */
   napkin: {
-    windupSteps: 46,
+    windupSteps: 62,
     strike(foe) {
       foe.vx = foe.facing * NAPKIN.lunge
       return foe.moodSteps >= NAPKIN.steps
@@ -124,7 +127,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** To hit back: plates, one after the other. */
   china: {
-    windupSteps: 54,
+    windupSteps: 66,
     strike(foe, run) {
       const { count, apart, flies, leads } = CHINA
       const which = Math.floor(foe.moodSteps / apart)
@@ -135,16 +138,18 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         serve(run, "plate", handOf(foe), to, flies)
         antic(foe, run, "serves")
       }
+      if (foe.moodSteps % apart === apart - RINGS_BEFORE && which < count - 1)
+        antic(foe, run, "rings")
       return foe.moodSteps >= (count - 1) * apart + 4
     },
     restSteps: CHINA.flies,
   },
   /** And the one that goes to and fro. */
-  tray: volley("tray"),
-  pudding: volley("pudding"),
+  tray: volley("tray", 70),
+  pudding: volley("pudding", 76),
   /** To run from: he hangs over the hero, and lets go of dish after dish. */
   above: {
-    windupSteps: 50,
+    windupSteps: 66,
     strike(foe, run) {
       const { moodSteps } = foe
       const last = AIR.rises + DROPS.length * DROPS_APART
@@ -165,7 +170,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** It splashes up where it lands, but not as high as the table: stand between two. */
   soup: {
-    windupSteps: 54,
+    windupSteps: 66,
     strike(foe, run) {
       const { asides, apart, flies } = SOUP
       const which = Math.floor(foe.moodSteps / apart)
@@ -180,7 +185,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** The trick with the tablecloth. He does it once. */
   cloth: {
-    windupSteps: 46,
+    windupSteps: 56,
     strike(foe, run) {
       if (foe.moodSteps === 1) {
         setTray(foe, { bare: 0 })
@@ -210,33 +215,45 @@ export const goToCloth = (foe: Foe, run: Run) => {
 
 /** Whether his tails are spread. They take a moment to fold. */
 const isSpread = ({ attack, cracks, mood, moodSteps }: Foe) =>
-  attack === "above" ||
   attack === "crack" ||
+  attack === "wake" ||
+  (attack === "breath" && moodSteps < 20) ||
+  mood === "windup" ||
+  mood === "strike" ||
   (cracks === 1 && attack !== "breath") ||
   ((mood === "idle" || mood === "rest") && moodSteps < 20)
-const SPREAD = { wide: 146, low: 60, high: 250 }
+const SPREAD = { wide: 195, low: 40, high: 420 }
 /** The hand that holds something out. */
-const HELD = { ahead: 88, low: 50, high: 176 }
+const HELD = { ahead: 116, low: 60, high: 210 }
+/** His feelers, as he looks up again. */
+const FEELERS = { wide: 40, low: 240, high: 280 }
 /** His tails, as he walks. */
-const TAILS = { behind: 110, high: 150 }
+const TAILS = { behind: 130, high: 180 }
 /** How far he leans out with what he runs before him, or throws. */
 const LEANS: Readonly<Record<string, readonly [number, number]>> = {
-  cloche: [-150, 150],
-  tray: [-146, 156],
-  soup: [-154, 110],
+  cloche: [-190, 210],
+  china: [-220, 150],
+  cloth: [-280, 150],
+  napkin: [-330, 272],
+  tray: [-220, 232],
+  pudding: [-260, 232],
+  soup: [-195, 225],
 }
 
 /** How wide he sits there, and his dome: over his head, and then before him. */
-const SITS = { wide: 150, high: 130 }
-const RAISED = { behind: 168, ahead: 124, high: 356 }
-const CLAPPED = { behind: 176, ahead: 216, high: 210 }
+const SITS = { wide: 234, high: 130 }
+const RAISED = { behind: 230, ahead: 195, high: 510 }
+const CLAPPED = { behind: 200, ahead: 240, high: 330 }
 
+/** His hand is still behind him for so many steps after he lets go. */
+const COMES: Readonly<Record<string, number>> = {
+  napkin: 3,
+  cloche: 2,
+  lid: LID.falls,
+}
 /** Whether something of him hurts now: his dome, or his napkin. */
 export const isHarmful = ({ attack, mood, moodSteps }: Foe) =>
-  mood === "strike" &&
-  (attack === "napkin" ||
-    attack === "cloche" ||
-    (attack === "lid" && moodSteps >= LID.falls))
+  mood === "strike" && moodSteps >= (COMES[attack] ?? Infinity)
 
 /** All of him that isn't his body: a blow at that is one at him. */
 export const partsOf = (foe: Foe, tower: number): Part[] => {
@@ -255,7 +272,7 @@ export const partsOf = (foe: Foe, tower: number): Part[] => {
   else {
     if (tower > 0) {
       const high = y - boxOf(foe).top
-      add([-44, 44], [high, high + tower])
+      add([-44, 44], [high, high + tower + 14])
     }
     add([0, HELD.ahead], [HELD.low, HELD.high])
     add([-TAILS.behind, 0], [8, TAILS.high])
@@ -266,6 +283,8 @@ export const partsOf = (foe: Foe, tower: number): Part[] => {
     add([-RAISED.behind, RAISED.ahead], [8, RAISED.high])
   else if (attack === "lid")
     add([-CLAPPED.behind, CLAPPED.ahead], [8, CLAPPED.high])
+  if (attack === "breath")
+    add([-FEELERS.wide, FEELERS.wide], [FEELERS.low, FEELERS.high])
   if (isSpread(foe)) add([-SPREAD.wide, SPREAD.wide], [SPREAD.low, SPREAD.high])
   if (!isHarmful(foe)) return parts
   const up = trayOf(foe).isUpward ? CELL : 0
