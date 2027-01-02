@@ -86,9 +86,11 @@ describe("the rooms further from the start", () => {
       const doors = readPicture(rooms[template]).doors.map(({ box }) => box)
       for (const foe of foes.slice(drawnIn(template))) {
         const box = boxOf(foe)
+        // The others of a swarm lie on both sides of who has come.
+        const aside = kindOf(foe.kind).swarm ? 0 : CELL
         const about = {
-          left: box.left - CELL,
-          right: box.right + CELL,
+          left: box.left - aside,
+          right: box.right + aside,
           top: box.top - CELL,
           bottom: box.bottom + CELL,
         }

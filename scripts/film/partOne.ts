@@ -50,6 +50,28 @@ const fuseLured = (): Scene =>
     press: (at) => ({ jump: at > 40 && at < 62 }),
   })
 
+/** It walks about, sees the hero, and charges: he jumps over it, and strikes. */
+const beetleAlone = (): Scene =>
+  inRoom({
+    steps: 330,
+    stage(run) {
+      alone(run)
+      awake(run, "candleback", { away: 7, health: 90 })
+    },
+    press(_, run) {
+      const foe = run.rooms[run.at].foes[0]
+      if (!foe) return {}
+      const near = (foe.x - run.hero.x) * -foe.facing
+      const isResting = foe.mood === "rest" && foe.moodSteps > 20
+      return {
+        jump: foe.mood === "strike" && near < 330 && near > -150,
+        right: isResting && foe.x - run.hero.x > 130,
+        left: isResting && run.hero.x - foe.x > 130,
+        attack: isResting && run.step % 24 < 3,
+      }
+    },
+  })
+
 /** "Next, please." */
 const toadCalled = (): Scene =>
   inRoom({
@@ -73,5 +95,6 @@ export const partOneFilms = {
   bowled: skittles(true),
   "bowled-over": skittles(false),
   "fuse-lured": fuseLured,
+  "beetle-alone": beetleAlone,
   "toad-called": toadCalled,
 }

@@ -1,3 +1,4 @@
+import { standIn } from "@/test/sim/standIn"
 import { takeUp } from "../weapons/wield"
 import { describe, expect, it } from "vitest"
 import { isClear } from "@/src/sim/body"
@@ -320,6 +321,7 @@ describe("a door that is carried along", () => {
   describe("slams back what is thrown at it", () => {
     const throwAt = (look: ShotLook, aside: number) => {
       const run = facing("#..c...@.........#")
+      foesOf(run).forEach(standIn)
       press(run)
       const { x, y } = doorOf(run)!
       run.hero.x = 15 * CELL
@@ -554,7 +556,7 @@ describe("a door that is carried along", () => {
   describe("in his hands", () => {
     it("lets in whoever it is swung at, and out behind him", () => {
       const run = facing()
-      const [foe] = foesOf(run)
+      const foe = standIn(foesOf(run)[0])
       foe.x = run.hero.x + 100
       const events = play(run, { attack: true }, 25)
       expect(knacksIn(events)).toContain("let in")

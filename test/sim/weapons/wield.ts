@@ -1,3 +1,4 @@
+import { standIn } from "@/test/sim/standIn"
 import { freshStats } from "@/src/sim/heirs"
 import { statsOf } from "@/test/sim/grown"
 import type { Run } from "@/src/sim/state"
@@ -59,7 +60,7 @@ export const EMPTY = HALL.replace("c", ".")
 
 /** The same, with the foe so far ahead that this much is between them. */
 export const apart = (run: Run, gap: number) => {
-  const foe = foeOf(run)
+  const foe = standIn(foeOf(run))
   foe.x = run.hero.x + gap + foe.width / 2
   foe.health = 10_000
   return foe

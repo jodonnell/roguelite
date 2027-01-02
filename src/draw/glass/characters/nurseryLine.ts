@@ -196,14 +196,14 @@ const bed = (cut: Cutter) => {
 
 /** The top of the bridge, which has a hump for the train to go through under it. */
 const bridgeAt = (x: number) =>
-  Math.max(8, 10 - Math.max(0, Math.min(x - 20, 44 - x)) / 2)
+  Math.max(8, 9 - Math.max(0, Math.min(x - 20, 44 - x)) / 2)
 
 /** The bridge is of blocks, two cells wide each. */
 const bridge = (cut: Cutter) => {
   for (const [i, x] of range(18, 44, 2).entries()) {
     const [left, right] = [bridgeAt(x), bridgeAt(x + 2)]
     cut(
-      cells(x, left + UNDER_LIP, x + 2, right + UNDER_LIP, x + 2, 11, x, 11),
+      cells(x, left + UNDER_LIP, x + 2, right + UNDER_LIP, x + 2, 10, x, 10),
       {
         colors: TOYS[(i * 2) % TOYS.length],
         light: 0.5,
@@ -278,8 +278,8 @@ export const nurseryLine: Character = {
     for (const [left, right, row, foot] of [
       [12, 18, 12, 15],
       [46, 52, 12, 15],
-      [18, 21, 10, 15],
-      [43, 46, 10, 15],
+      [18, 21, 9, 15],
+      [43, 46, 9, 15],
     ]) {
       const wide = right - left
       const size = foot - row > 4 ? 2.8 : 2.3
