@@ -1,3 +1,4 @@
+import { MENDS } from "@/src/sim/heroes/knacks/grandmother"
 import type { FoeName } from "@/src/sim/foes"
 import { payOfIdea } from "@/src/sim/ideas"
 import { isOnTheRun } from "@/src/sim/lucky/lucky"
@@ -366,6 +367,8 @@ export const watch = (run: Run) => {
       }
       if (event.type === "foeFell") most += stats.healthPerFoe
       if (event.type === "picked") most += event.value
+      if (event.type === "knack" && event.what === "mend")
+        most += Math.round(stats.health * MENDS)
       if (event.type === "helpedUp") most = stats.health
       const isMended =
         event.type === "spell" &&

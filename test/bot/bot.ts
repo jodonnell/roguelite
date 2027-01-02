@@ -981,8 +981,7 @@ export const createBot = (
         if (level.isTaught && foe.attack === "baits") worth -= BITTEN
         worth += (foe.isWarded ? 4 : dealt * HIT_WORTH) * soon
         if (health > 0 && dealt >= health) worth += FELL_WORTH * soon
-        const isTickle =
-          !stops || (acrobat?.isTickle(edge) ?? fencer?.isTickle(foe))
+        const isTickle = !stops || acrobat?.isTickle(edge)
         if (health <= dealt) calm.set(foe.id, 1e9)
         else if (kind.weight < 5 && !isTickle)
           calm.set(foe.id, t + (fencer?.isMighty() ? 50 : 18))

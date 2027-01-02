@@ -319,12 +319,6 @@ type HurtOptions = Readonly<{
   at?: Box
 }>
 
-/** Whether nothing guards against this blow, as the hero has taken its time. */
-const isMeant = ({ hero, stats }: Run, kind: BlowKind) =>
-  stats.isMeant &&
-  hero.meantSteps > 0 &&
-  (kind === "swing" || kind === "throw" || kind === "plunge")
-
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (
   run: Run,
@@ -349,7 +343,7 @@ export const hurtFoe = (
     damage,
     direction,
     push: 1,
-    isMighty: isMighty || isMeant(run, kind),
+    isMighty,
     isLight,
     at,
   }

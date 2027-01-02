@@ -144,7 +144,7 @@ exports[`what has been approved stays as it is > for the grandmother 1`] = `
     0,
   ],
   "strikes": {
-    "damage": 1.5,
+    "damage": 6,
     "freeze": 5,
     "landed": 5,
   },

@@ -37,7 +37,7 @@ const FELT = {
     frozen: 5,
     thrown: 10.062000000000001,
     reach: 361,
-    plunge: 7.799999999999272,
+    plunge: 14.399999999999636,
     bounce: -20,
   },
   magpie: {
