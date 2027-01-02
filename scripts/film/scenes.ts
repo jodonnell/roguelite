@@ -35,7 +35,6 @@ import { horseFilms } from "./horseFinds"
 import { hundredwightFilms } from "./hundredwight"
 import { hunterFilms } from "./hunter"
 import { insomniarchFilms } from "./insomniarch"
-import { kinFilms } from "./kin"
 import { belowStairs } from "./kitchen"
 import { leadFilms } from "./lead"
 import { lightFilms } from "./light"
@@ -75,8 +74,6 @@ import { underRoofFilms } from "./underRoof"
 import { warhorseFilms } from "./warhorse"
 import { warningFilms } from "./warnings"
 import { wayBackFilms } from "./wayBack"
-import { wildFilms } from "./wild"
-import { wildFights } from "./wildFight"
 
 /** What is in them is told where they are made. */
 export type { Scene }
@@ -126,7 +123,6 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...hundredwightFilms,
   ...hunterFilms,
   ...insomniarchFilms,
-  ...kinFilms,
   ...leadFilms,
   ...lightFilms,
   ...looseEnds,
@@ -161,7 +157,5 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...warhorseFilms,
   ...warningFilms,
   ...wayBackFilms,
-  ...wildFights,
-  ...wildFilms,
   ...witchScenes,
 }

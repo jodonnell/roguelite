@@ -5,8 +5,6 @@ import { CELL } from "@/src/sim/grid"
 import { waysHomeOf, wayHomeIn } from "@/src/sim/homeward"
 import { heroes } from "@/src/sim/heroes"
 import { type Input, UP_HEARS_STEPS } from "@/src/sim/input"
-import { placeKin } from "@/src/sim/kin"
-import { LANDS, PULL_STEPS } from "@/src/sim/kin/relief"
 import { lordDoorIn } from "@/src/sim/lordDoors"
 import type { Run } from "@/src/sim/state"
 import { comeInto, newRun, play, runIn } from "./play"
@@ -76,22 +74,6 @@ const things: Record<string, Thing> = {
       return standAt(run, x, box.bottom)
     },
     isDone: (run) => lordDoorIn(run)?.state !== "shut",
-  },
-  "somebody on a rope": {
-    before() {
-      const run = newRun({ seed: 3 })
-      const heir = {
-        name: "Ada",
-        hero: "grandmother",
-        quirk: "storyteller",
-      } as const
-      placeKin(run, { name: "relief", waiting: [], ready: [heir] })
-      Object.assign(run.rooms[run.at], { foes: [], lecterns: [] })
-      run.hero.isGrounded = true
-      return run
-    },
-    isDone: ({ heir }) => heir.name === "Ada",
-    held: PULL_STEPS + LANDS + 20,
   },
   "a cold hearth": {
     before() {
@@ -181,7 +163,6 @@ describe.each(Object.entries(things))("up before %s", (_, thing) => {
   it("is never done by any hero who strikes up again and again", () => {
     for (const hero of Object.values(heroes)) {
       const run = thing.before()
-      if (run.heir.hero !== "bellguard" && run.kin) continue
       run.stats = { ...run.stats, ownAttack: hero.stats.ownAttack }
       const blows = Array.from(
         { length: 6 },

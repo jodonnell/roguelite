@@ -1,5 +1,4 @@
 import "./style.css"
-import { chooseClearWay } from "./src/draw/clear"
 import { zoomIn } from "./src/draw/camera"
 import { hasWebGL, showNeedsWebGL } from "./src/draw/needsWebGL"
 import { startPainting } from "./src/draw/pages/painter"
@@ -20,10 +19,8 @@ import {
 import { dayOf } from "./src/session/day"
 import { createDebugDesk } from "./src/session/debug"
 import { createFullScreen } from "./src/session/fullScreen"
-import { funStorage, heroAsked } from "./src/session/fun"
 import { createGame } from "./src/session/game"
 import { askForNames, createKeyNames } from "./src/session/keyNames"
-import { kinFrom, kinStorage } from "./src/session/kin"
 import { createLoop } from "./src/session/loop"
 import { createMenu } from "./src/session/menu"
 import { createQuit } from "./src/session/quit"
@@ -39,8 +36,6 @@ import { openReplayStore } from "./src/session/replay/store"
 import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
-import { wildIn, wildStorage } from "./src/session/wild"
-import { isFunName } from "./src/sim/fun/fun"
 import { goToHall } from "./src/sim/hidden/lay"
 import { createSound } from "./src/sound/sound"
 
@@ -63,28 +58,15 @@ const startGame = async () => {
   })
   const today = () => dayOf(new Date())
   const seed = Number(query.get("seed") ?? Date.now())
-  const wanted = query.has("debug") ? query.get("fun") : null
-  const fun = isFunName(wanted) ? wanted : null
-  const wild = wildIn(query)
-  const kin = kinFrom(query)
   const oomph = oomphIn(query)
   chooseOomph(oomph)
   const stopLonger = oomph && query.has("stop") ? createLongStop() : null
-  const storageOfIdea = () => {
-    if (fun) return funStorage(storage, fun, seed)
-    if (wild) return wildStorage(storage, wild, seed)
-    if (kin) return kinStorage(storage, kin, seed)
-    return oomph ? oomphStorage(storage, seed) : storage
-  }
   const game = createGame({
-    storage: storageOfIdea(),
+    storage: oomph ? oomphStorage(storage, seed) : storage,
     seed,
-    wild,
-    kin,
     today,
     // What is only tried out isn't written down.
-    recorder: fun || wild || kin || oomph ? undefined : recorder,
-    ...(fun && { fun: { name: fun, hero: heroAsked(query.get("hero")) } }),
+    recorder: oomph ? undefined : recorder,
     // Written there by vite.config.ts.
     version:
       document.querySelector<HTMLMetaElement>("meta[name=rules]")?.content,
@@ -129,7 +111,6 @@ const startGame = async () => {
   })
   // To try how much nearer is best, also on the live site.
   zoomIn(Number(query.get("zoom") ?? 1.2))
-  if (query.has("debug")) chooseClearWay(query.get("foes"))
   const view = createView(
     stage,
     {
