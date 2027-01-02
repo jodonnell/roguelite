@@ -90,7 +90,11 @@ const standInFor = (
           ? underIt(room, foe, name)
           : inPlaceOf(room, foe, name)) ?? [],
     )
-    .find((other) => hasPlace(room, other, foe))
+    .find(
+      (other) =>
+        countOf(other.kind) < (kindOf(other.kind).enough ?? Infinity) &&
+        hasPlace(room, other, foe),
+    )
 }
 
 /** Gives the places of those that aren't in the cast to those that are. */

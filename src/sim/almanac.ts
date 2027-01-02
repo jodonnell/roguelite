@@ -72,14 +72,14 @@ const PAGES: readonly Page[] = [
   },
   {
     quirk: ["springHeels", "featherlight", "brassBand"],
-    foe: ["puddlewick", "vespergilt", "dustpanic"],
+    foe: ["puddlewick", "vespergilt"],
     room: ["giantTable"],
     upgrade: ["cloudBoots", "whetstone", "porridge", "quiltedVest"],
     custom: ["gear", "hunter"],
   },
   {
     quirk: ["mothFriend", "goose", "neverUnpacked"],
-    foe: ["crumbailiff"],
+    foe: ["crumbailiff", "dustpanic"],
     room: ["flueClimb"],
     upgrade: ["deepPurse"],
     custom: ["finds"],

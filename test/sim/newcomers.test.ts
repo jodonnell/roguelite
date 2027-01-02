@@ -41,3 +41,20 @@ ${`#${".".repeat(38)}#\n`.repeat(9)}#.@.......${biter.mark}.${candleback.mark}..
     expect(overlaps(one, other)).toBe(false)
   }
 })
+
+it("puts no more of a kind into a room than are enough there", () => {
+  const { biter, candleback, dustpanic } = foes
+  const row = `#.@....${biter.mark}.......${biter.mark}.......${biter.mark}.....${candleback.mark}`
+  const picture = `
+########################################
+${`#${".".repeat(38)}#\n`.repeat(9)}${row.padEnd(39, ".")}#
+########################################
+`
+  const many = Array.from({ length: 20 }, (_, seed) => {
+    const run = runIn(picture)
+    const room = run.rooms[run.at]
+    replaceClosed({ random: seedRandom(seed) }, room, almanacFor(2, 0))
+    return room.foes.filter(({ kind }) => kind === "dustpanic").length
+  })
+  expect(Math.max(...many)).toBe(dustpanic.enough)
+})
