@@ -1,13 +1,12 @@
 import { sinOf } from "@/src/sim/angles"
 import { clamp } from "@/src/sim/between"
-import { pick, draw } from "@/src/sim/random"
+import { pick } from "@/src/sim/random"
 import { opened } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
-import { ATTACKS, dropButtons, flyTo } from "./eiderdowagerAttacks"
+import { ATTACKS, flyTo } from "./eiderdowagerAttacks"
 import { type Air, airOf, headOf, PLUMP, SIZES } from "./eiderdowagerCourses"
 import { fallInto, isFallen } from "./eiderdowagerFalls"
 import { attacksOf, goesOnWith, nextOf, think } from "./eiderdowagerIdeas"
-import { isFedUp } from "./fedUp"
 import {
   type Felt,
   type Foe,
@@ -27,15 +26,19 @@ type Phase = Readonly<{
   /** All hurts so many times as much. */
   fury: number
   idleSteps: number
-  /** What is new. It comes first, and by itself. */
+  /** What is new. It comes first, each by itself. */
   fresh: readonly string[]
-  /** Then come any of these, and more than one thing at once. */
+  /** Then come any of these. */
   attacks: readonly string[]
+  /** After so many of them she is worn out. */
+  row: number
+  /** So much of all her health, lost to blows in a row, beats the down out of her. */
+  holds: number
   /** How she moves between two attacks. */
   move: (foe: Foe, run: Run, air: Air) => void
 }>
 
-const HEALTH = 980
+const HEALTH = 1230
 /** Brought down by a good answer, she feels each blow so much more. */
 const FALLEN_SOFT = 1.5
 /** From when the hero comes in until she is up in the air, and awake. */
@@ -43,8 +46,6 @@ export const WAKE_STEPS = 150
 const RISES_AT = 62
 const HONKS_AT = 112
 export const SEAM_STEPS = 62
-const SLIP_SPEED = 30
-
 /** So much of the way to another size she goes in each step. */
 const SWELLS = 0.7
 const SHRINKS = 0.12
@@ -52,51 +53,55 @@ const SHRINKS = 0.12
 /** Whichever side of the hero there is more room on. */
 const roomyWay = ({ hero }: Run, { middle }: Air) => (hero.x > middle ? -1 : 1)
 
+/** So far beside the hero she is between two attacks: a step, and a blow reaches her. */
+const BESIDE = 230
+
 const PHASES: readonly Phase[] = [
   {
     from: 1,
     pace: 1,
     fury: 1,
-    idleSteps: 18,
-    fresh: ["swoop", "pillows", "quills", "tuck"],
-    attacks: ["swoop", "pillows", "quills", "tuck"],
-    /** She glides about, as a dowager does. */
+    idleSteps: 16,
+    fresh: ["swoop", "pillows", "tuck"],
+    attacks: ["swoop", "pillows", "tuck"],
+    row: 2,
+    holds: 0.16,
+    /** She glides about, as a dowager does, just over the floor. */
     move(foe, run, air) {
-      const x = run.hero.x + roomyWay(run, air) * 270
+      const x = run.hero.x + roomyWay(run, air) * BESIDE
       const sway = sinOf(run.step / 24)
-      flyTo(foe, x + sway * 60, air.floor - 190 + sway * 40, 16)
+      flyTo(foe, x + sway * 40, air.floor - 110 + sway * 30, 16)
     },
   },
   {
     from: 0.67,
-    pace: 0.9,
+    pace: 0.92,
     fury: 1.05,
-    idleSteps: 12,
-    fresh: ["hem", "honk"],
-    attacks: ["hem", "honk", "quills", "tuck", "pillows"],
-    /** She flits from one place to the next. */
+    idleSteps: 14,
+    fresh: ["peck", "honk"],
+    attacks: ["peck", "honk", "tuck"],
+    row: 3,
+    holds: 0.14,
+    /** Too heavy to fly with a hole in her, she waddles about, as any cross goose. */
     move(foe, run, air) {
-      if (foe.moodSteps % 24 === 1) {
-        const way = roomyWay(run, air)
-        const aside = 170 + draw(run, 200)
-        foe.aimX = clamp(run.hero.x + way * aside, air.left, air.right)
-        foe.aimY = air.floor - 60 - draw(run, 190)
-      }
-      flyTo(foe, foe.aimX, foe.aimY, 30)
+      const x = run.hero.x + roomyWay(run, air) * BESIDE
+      flyTo(foe, x, air.floor, 14)
     },
   },
   {
     from: 0.34,
-    pace: 0.82,
+    pace: 0.86,
     fury: 1.13,
-    idleSteps: 10,
-    fresh: ["leak", "moult"],
-    attacks: ["leak", "moult", "honk", "hem", "tuck"],
+    idleSteps: 12,
+    fresh: ["leak", "tuck"],
+    attacks: ["leak", "tuck", "honk"],
+    row: 2,
+    holds: 0.11,
     /** There is so little in her that she only hops, and the floor throws her. */
     move(foe, run, air) {
-      if (foe.moodSteps === 1) foe.aimX = roomyWay(run, air)
-      const hop = Math.abs(sinOf(foe.moodSteps / 7.4)) * 190
-      foe.vx += (foe.aimX * 9 - foe.vx) * 0.2
+      const x = run.hero.x + roomyWay(run, air) * BESIDE
+      const hop = Math.abs(sinOf(foe.moodSteps / 7.4)) * 110
+      foe.vx += (clamp(x - foe.x, -12, 12) - foe.vx) * 0.2
       foe.vy = clamp(air.floor - hop - foe.y, -24, 24)
     },
   },
@@ -120,7 +125,7 @@ const wake = (foe: Foe, run: Run, air: Air) => {
   }
 }
 
-/** A seam bursts: all she has thrown is gone, and she gets out of the way. */
+/** A seam bursts: all she has thrown is gone, and for a moment she only minds that. */
 const burstSeam = (foe: Foe, run: Run) => {
   foe.cracks += 1
   foe.turns = 0
@@ -129,6 +134,33 @@ const burstSeam = (foe: Foe, run: Run) => {
   run.shots = run.shots.filter(({ isFriendly }) => isFriendly)
   run.events.push({ type: "seam", x: foe.x, y: foe.y - foe.height / 2 })
 }
+
+/** In so many steps she has forgotten as much as she holds. */
+const FORGETS_IN = 400
+
+/** Enough blows in a row beat all the down out of her, whatever she does. */
+const feelBlows = (foe: Foe, run: Run) => {
+  const { lost, was } = foe.felt ?? { lost: 0, was: foe.health }
+  const most = PHASES[foe.cracks].holds * HEALTH
+  const now = lost + Math.max(0, was - foe.health) - most / FORGETS_IN
+  const isOut = isFallen(foe) || foe.attack === "seam"
+  const isTooMuch = !isOut && now >= most
+  foe.felt = {
+    lost: isOut || isTooMuch ? 0 : Math.max(0, now),
+    was: foe.health,
+  }
+  if (isTooMuch) fallInto(foe, run, "beaten")
+}
+
+/** How much of her down is out, from 0 to 1. At 1 she drops, as flat as a cover. */
+export const thinnessOf = ({ felt, cracks }: Foe): number =>
+  Math.min(1, (felt?.lost ?? 0) / (PHASES[cracks].holds * HEALTH))
+
+/** She has done a few things in a row, and has to catch her breath. */
+const isWornOut = (foe: Foe) =>
+  foe.attack !== "worn" &&
+  foe.turns > 0 &&
+  foe.turns % PHASES[foe.cracks].row === 0
 
 const chooseAttack = (foe: Foe, run: Run, phase: Phase) => {
   const { fresh: usual, attacks } = attacksOf(foe, phase)
@@ -141,11 +173,8 @@ const chooseAttack = (foe: Foe, run: Run, phase: Phase) => {
   return next
 }
 
-/** Nothing is left in her at last, and a blow sends her off, if she lets it. */
-const LIGHT_FROM = 2
-const LIGHT_SPEED = 15
 /** In these she comes at the hero. */
-const FLIGHTS = ["swoop", "hem", "leak", "recoil"]
+const FLIGHTS = ["swoop", "leak", "recoil"]
 const BATTED_SPEED = 20
 
 const feel = (foe: Foe, run: Run, { kind, direction, look }: Felt) => {
@@ -163,8 +192,6 @@ const feel = (foe: Foe, run: Run, { kind, direction, look }: Felt) => {
     fallInto(foe, run, "batted")
     foe.vx = direction * BATTED_SPEED
     foe.vy = -4
-  } else if (foe.cracks >= LIGHT_FROM && foe.mood !== "strike") {
-    foe.vx = direction * LIGHT_SPEED
   }
 }
 
@@ -199,8 +226,10 @@ const reshape = (foe: Foe, { left, right, top }: Air) => {
 
 /**
  * A boss: the best quilt of the castle, which has remembered that it was four
- * hundred geese once. She bursts a seam twice as she is beaten, and moves otherwise
- * and knows other things each time. She harms only as she strikes.
+ * hundred geese once. At first she sails about just over the floor. With a seam burst she
+ * is a cross goose on foot, and with another hardly more than an empty cover. Blows in a
+ * row beat the down out of her, and the hall's own washing wraps her up. She harms only
+ * as she strikes, and every blow counts at any time but while she wakes.
  */
 export const eiderdowager: FoeKind = {
   name: "Eiderdowager",
@@ -216,6 +245,8 @@ export const eiderdowager: FoeKind = {
   fury: furyOf,
   parts: headOf,
   isHarmless: ({ mood }) => mood !== "strike",
+  // She pecks with her beak alone: whoever gets past that is safe.
+  isBodyHarmless: ({ attack }) => attack === "peck",
   feels: feel,
   softness: (foe) => (isFallen(foe) ? FALLEN_SOFT : 1),
   // She is as soft at any time, but only keeps still while she rests.
@@ -232,29 +263,22 @@ export const eiderdowager: FoeKind = {
     const next = PHASES.at(foe.cracks + 1)
     if (next && foe.health <= next.from * HEALTH) burstSeam(foe, run)
     const phase = PHASES[foe.cracks]
+    feelBlows(foe, run)
     const attack = ATTACKS[foe.attack]
-    const isSlipping = isFedUp(foe)
-    if (isSlipping) {
-      keepSafe(foe)
-      if (foe.mood === "rest") setMood(foe, "idle")
-    }
     // Whoever was dazed as she woke or burst a seam begins that again.
     if (!attack && foe.mood !== "idle") setMood(foe, "idle")
-    if (foe.mood !== "strike") dropButtons(run)
     switch (foe.mood) {
       case "idle": {
         if (foe.attack === "wake") {
           wake(foe, run, air)
           if (foe.moodSteps < WAKE_STEPS) break
         } else if (foe.attack === "seam") {
-          keepSafe(foe)
           turnToHero(foe, run)
-          flyTo(foe, air.middle, air.floor - 330, 18)
+          flyTo(foe, run.hero.x + roomyWay(run, air) * BESIDE, air.floor, 12)
           if (foe.moodSteps < SEAM_STEPS) break
         } else {
           turnToHero(foe, run)
           phase.move(foe, run, air)
-          if (isSlipping) foe.vx = roomyWay(run, air) * SLIP_SPEED
           if (foe.moodSteps < phase.idleSteps) break
         }
         begin(foe, run, air, chooseAttack(foe, run, phase))
@@ -280,7 +304,11 @@ export const eiderdowager: FoeKind = {
         break
       case "rest":
         attack.rest(foe, run, air)
-        if (foe.moodSteps >= attack.restSteps) setMood(foe, "idle")
+        if (foe.moodSteps < attack.restSteps) break
+        if (isWornOut(foe)) {
+          foe.attack = "worn"
+          setMood(foe, "rest")
+        } else setMood(foe, "idle")
         break
     }
     reshape(foe, air)

@@ -230,7 +230,7 @@ export const readBook = (): Book => ({
   ]),
   lords: [
     ...foeSounds(foeNames.filter(isLord)),
-    ...["tangled", "stuffed", "snapped", "batted"].map((how) =>
+    ...["tangled", "stuffed", "batted", "beaten"].map((how) =>
       entry(`floored ${how}`, { type: "floored", how }),
     ),
     ...alone(["quarrel", "wary", "flat", "pump", "seam", "honk"]),
@@ -288,14 +288,12 @@ export const readBook = (): Book => ({
   shots: [
     "ball",
     "blot",
-    "button",
     "mothball",
     "candle",
     "charm",
     "chick",
     "china",
     "chip",
-    "down",
     "drop",
     "ember",
     "firefly",
@@ -310,7 +308,6 @@ export const readBook = (): Book => ({
     "puddle",
     "puff",
     "quaver",
-    "quill",
     "seed",
     "shard",
     "slate",

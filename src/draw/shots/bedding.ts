@@ -3,33 +3,9 @@ import { line, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { oval } from "../things/shapes"
-import { SCALE, shotGlass, type ShotView, turnAhead } from "./shotView"
+import { SCALE, shotGlass, type ShotView } from "./shotView"
 
 /* What a great bed is full of, and the honk of whoever sleeps in it. */
-
-/** One of her feathers, with a point to it. It flies to the right. */
-const quill: Glass = [
-  {
-    points: [
-      -46, -4, -38, -17, -8, -18, 20, -9, 48, 0, 20, 7, -10, 15, -36, 13,
-    ],
-    colors: ["#d8d4f4"],
-    light: 1.3,
-    outer: 5,
-    painted: {
-      deep: "#4452d0",
-      high: "#ffffff",
-      round: 12,
-      strokes: [
-        line([-44, -2, 0, -1, 44, 0], 4, { paint: "#b86a1c" }),
-        ...[-24, -4, 16].flatMap((x) => [
-          line([x + 9, -2, x, -7, x - 7, -14], 2.4, { strength: 0.6 }),
-          line([x + 9, 1, x, 6, x - 6, 12], 2.4, { strength: 0.6 }),
-        ]),
-      ],
-    },
-  },
-]
 
 /** Plump in the middle, and with a tassel at each corner. */
 const pillow: Glass = [
@@ -76,27 +52,6 @@ const pillow: Glass = [
   },
 ]
 
-/** As large as a saucer, and with four holes. */
-const button: Glass = [
-  {
-    points: oval(0, 0, 25),
-    colors: ["#f0b83c"],
-    light: 1.3,
-    outer: 6,
-    painted: {
-      deep: "#8a3f2c",
-      high: "#fff0a0",
-      round: 14,
-      strokes: [
-        spot(oval(0, 0, 15), "#ffe08a"),
-        ...[-5.5, 5.5].flatMap((x) =>
-          [-5.5, 5.5].map((y) => spot(oval(x, y, 3.4), "#4a2438")),
-        ),
-      ],
-    },
-  },
-]
-
 /** A mothball, as large as a head, and pressed by hand. */
 const mothball: Glass = [
   {
@@ -118,32 +73,6 @@ const mothball: Glass = [
         spot(oval(-15, -18, 8, 6), "#ffffff"),
       ],
     },
-  },
-]
-
-/** A curled feather with a fluffy end. */
-const tuft: Glass = [
-  {
-    points: [
-      -4, 24, -18, 24, -14, 17, -27, 10, -19, 4, -28, -10, -17, -12, -12, -28,
-      4, -35, 27, -32, 15, -24, 23, -14, 13, -8, 19, 5, 10, 8, 14, 19, 4, 23,
-    ],
-    colors: ["#e4d0e4"],
-    light: 1.35,
-    outer: 4.5,
-    painted: {
-      deep: "#6a58d0",
-      high: "#fffdf0",
-      round: 12,
-      strokes: [line([1, 26, -7, 6, 3, -22], 4.5, { paint: "#b86a1c" })],
-    },
-  },
-  {
-    points: limb([1, 20, 2, 26, 1, 33], [2.6, 2.4, 1.6]),
-    colors: ["#f0b83c"],
-    light: 1.4,
-    outer: 3,
-    painted: {},
   },
 ]
 
@@ -179,19 +108,9 @@ const honk: Glass = [
   }
 })
 
-export const beddingShotGlass = [quill, pillow, tuft, button, mothball, honk]
+export const beddingShotGlass = [pillow, mothball, honk]
 
 export const beddingShots = {
-  quill(glow) {
-    const view = shotGlass(quill, glow)
-    return {
-      view,
-      draw(shot, age) {
-        turnAhead(view, shot)
-        view.scale.set(SCALE, SCALE * (1 + Math.sin(age * 0.9) * 0.14))
-      },
-    }
-  },
   pillow(glow) {
     const view = shotGlass(pillow, glow)
     const [under, , core] = view.children
@@ -221,30 +140,6 @@ export const beddingShots = {
       view,
       draw(shot, age) {
         view.rotation = age * (shot.vx === 0 ? 0.05 : Math.sign(shot.vx) * 0.13)
-        view.scale.set(SCALE)
-      },
-    }
-  },
-  button(glow) {
-    const view = shotGlass(button, glow)
-    return {
-      view,
-      draw(shot, age) {
-        // It trembles once the thread is pulled, and spins as it goes.
-        const isPulled = shot.vx !== 0 || shot.vy !== 0
-        const isGoing = age > (shot.waits ?? 0)
-        const shake = isPulled && !isGoing ? Math.sin(age * 2.2) * 0.12 : 0
-        view.rotation = isGoing ? age * 0.4 : Math.sin(age * 0.12) * 0.2
-        view.scale.set(SCALE * (Math.min(1, age / 5) + shake))
-      },
-    }
-  },
-  down(glow) {
-    const view = shotGlass(tuft, glow)
-    return {
-      view,
-      draw(shot, age) {
-        view.rotation = Math.sin(shot.x + age * 0.11) * 0.5
         view.scale.set(SCALE)
       },
     }
