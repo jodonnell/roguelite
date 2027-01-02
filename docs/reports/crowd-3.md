@@ -18,22 +18,22 @@ I filmed 25 real fights in 14 different rooms with the `player` bot, before and 
 Before and now: [one lump](../shots/crowd-3/one-lump.jpg), [a wave arrives](../shots/crowd-3/arriving.jpg),
 [the basket](../shots/crowd-3/basket.jpg) (there "before" already has the other changes).
 
-- **Whoever only waits makes room** (`src/sim/elbowRoom.ts`). The light ones yield to the heavy ones, and nobody is pushed out of an attack, off a ledge or into stone.
+- **Whoever only waits makes room** (`src/sim/elbowRoom.ts`). Only where a large one is in the heap; the light ones yield to the heavy ones, and nobody is pushed out of an attack, off a ledge or into stone.
 - **Turns** (`turns.ts`): 18 to 24 steps between two wind-ups instead of 6 to 12. Nobody begins while inside one that attacks.
 - Waves arrive side by side. A Hatboa is only put where it can rear up. The basket is in front only while somebody sits in it.
 
 | 123 fights, same seeds | commit 7c88690fe | before | now |
 | --- | --- | --- | --- |
-| health that the `player` bot loses | 28.2% ±3.2 | 17.4% ±2.3 | 19.6% ±2.3 |
+| health that the `player` bot loses | 28.2% ±3.2 | 17.4% ±2.3 | 19.8% ±2.3 |
 | fights it dies in / clears | 7% / 92% | 1% / 98% | 2% / 97% |
 | blows within 16 steps of another | 4% | 6% | 0% |
-| steps with monsters in each other | not measured | 16,724 | 5,867 |
-| steps with a wind-up covered by another | not measured | 9,495 | 4,163 |
-| steps with three winding up | not measured | 608 | 260 |
+| steps with monsters in each other | not measured | 16,724 | 6,259 |
+| steps with a wind-up covered by another | not measured | 9,495 | 5,260 |
+| steps with three winding up | not measured | 608 | 312 |
 
-So it is easier than on 7c88690fe, as it already was before this work; 17.4 and 19.6 are the same within the noise. Single rooms have too few fights to judge. `hangingLamps` looked harder, so I played 30 fights there: 12.9% ±3.3 then, 15.2% ±3.2 now.
+So it is easier than on 7c88690fe, as it already was before this work; 17.4 and 19.8 are the same within the noise. Single rooms have too few fights to judge. `hangingLamps` looked harder, so I played 30 fights there: 12.9% ±3.3 then, 15.2% ±3.2 now.
 Outlines, light and sizes are of one world. I only read the sounds and didn't listen: each wind-up has its own material and last sign. Left:
-- Making room and the longer turns work in every area, but I measured and filmed only this one.
+- Both rules work in every area. Health lost there, before and now: area 1 4.7 and 5.6%, area 2 20.2 and 22.7%, area 4 34.5 and 40.0%, area 5 55.7 and 52.7%. Each is within the noise (±0.8, 1.8, 3.6, 4.7), but 2 and 4 may be a little harder. I filmed only this area.
 - The Skylurk hangs so high on purpose: no jump gets there without its light. Lowering it breaks that, and its test.
 - Monsters in the small left loft of `threeLofts` are never found by the bot: 2 of 13 fights there ran out of time.
 - The map in the corner and "Go home with gold" still cover monsters for a moment. A monster that has hit still gets a red outline.
