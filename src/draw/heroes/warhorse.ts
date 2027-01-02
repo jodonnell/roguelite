@@ -23,7 +23,7 @@ import {
   HOOF,
   EYE,
 } from "./warhorseColors"
-import { horseFaces, looseOnHorse, warhorseLife } from "./warhorseLife"
+import { horseFaces, looseOnHorse, warhorseLife } from "./life/warhorse"
 import { onFour } from "./warhorseOnFour"
 import { aim, type Change, fallenWith, hold, type Moves, once } from "./moves"
 
@@ -671,7 +671,6 @@ const upright: HeroGlass = {
   helm: head,
   life: warhorseLife,
   loose: looseOnHorse({ farEar, mane, nearEar }),
-  faces: horseFaces,
   // The plume of a knight who liked to be seen, though not by the enemy.
   hat: [
     {
@@ -715,6 +714,7 @@ const upright: HeroGlass = {
     },
   ],
   eyes: {
+    ...horseFaces,
     calm: eyesIn("calm"),
     tired: eyesIn("tired"),
     fierce: eyesIn("angry"),
