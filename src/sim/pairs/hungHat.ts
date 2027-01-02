@@ -62,9 +62,13 @@ export const hungHat: Pair = {
         const { grid } = run.rooms[run.at]
         const roof = ceilingAbove(grid, light.x, light.y - light.height)
         const head = hero.y - hero.height
-        const y = Math.max(roof + light.height + 8, head - OVER - box.height + HOLDS)
+        const y = Math.max(
+          roof + light.height + 8,
+          head - OVER - box.height + HOLDS,
+        )
         flyThere(light, hero.x, y, CARRY_SPEED)
-        if (light.moodSteps > CARRY_STEPS || isTorn(box, mouthOf(light))) return "done"
+        if (light.moodSteps > CARRY_STEPS || isTorn(box, mouthOf(light)))
+          return "done"
         hangUnder(box, mouthOf(light))
         const isOver = Math.abs(hero.x - light.x) < NEAR
         if (!isOver || head - box.y < LEAST_OVER) return "on"
