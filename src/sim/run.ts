@@ -102,6 +102,7 @@ import { createRoom } from "./room"
 import { type RoomName, rooms } from "./rooms"
 import { placeHigh } from "./secrets/high/lay"
 import { placeSecrets } from "./secrets/lay"
+import { placeLittle } from "./secrets/little/lay"
 import { placeLow } from "./secrets/low/lay"
 import type { Remembered } from "./revenge/memory"
 import { stepRevenge } from "./revenge/revenge"
@@ -436,6 +437,7 @@ export const startRun = ({
   placeLegends(run, isBySmallDoor)
   placeLow(run)
   placeHigh(run)
+  placeLittle(run)
   layToSleep(run)
   if (gone > 0 && almanac.has("custom", "hunter"))
     releaseHunter(run, before?.hunter)

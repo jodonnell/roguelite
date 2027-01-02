@@ -5,7 +5,7 @@ import {
   Graphics,
 } from "pixi.js"
 import { type Foe, foeWith } from "@/src/sim/foes/foe"
-import type { Book } from "@/src/sim/record"
+import { type Book, heardIn, type Line } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { clamp01 } from "./between"
 import { createFoeFigure } from "./foes/figure"
@@ -14,9 +14,7 @@ import { glassOf } from "./hero"
 import { createFigure } from "./heroes/figure"
 import type { HeroFigure } from "./look"
 
-/** His own is as if of ink. */
-const INKED = 0xb0c2ff
-/** That of the hero is nothing but ink: what has any other color is the hero. */
+/** They are nothing but ink: what has any other color is the hero, or him. */
 const createInk = () => {
   const row = (part: number, add: number) => [
     0.35 * part,
@@ -45,6 +43,19 @@ const FAINT = 0.2
 const APART = 110
 /** It comes out of the page, and is gone again, in so many steps. */
 const FADES = 16
+/** It gets up so long before it does anything, and stands there. */
+const GETS_UP = 45
+
+/** Whom one sees of the hero's own echo: it is there before it begins. */
+const shownIn = (book: Book): Line | null => {
+  const isOf = (line: Line | null) => line?.isTold && !line.his
+  if (isOf(book.read)) return book.read
+  for (let at = 1; at <= GETS_UP; at += 1) {
+    const line = heardIn(book, at)
+    if (isOf(line)) return line
+  }
+  return null
+}
 
 type Echoes = Readonly<{
   view: Container
@@ -57,7 +68,7 @@ type Echoes = Readonly<{
 /** The echo of the hero, and later that of the Stenotaph, as they do it all once more. */
 export const createEchoes = (): Echoes => {
   const heroes = new Container({ filters: [createInk()] })
-  const his = new Container({ tint: INKED })
+  const his = new Container({ filters: [createInk()] })
   /** Ink that shines, so that it isn't lost before a dark wall. */
   const glow = new Graphics()
   for (const [reach, alpha] of [
@@ -95,8 +106,10 @@ export const createEchoes = (): Echoes => {
     return ghost
   }
   /** The same run, but it is the echo that is the hero of it. */
-  const heardBy = (run: Run, book: Book): Run | null =>
-    book.read && { ...run, hero: book.read.hero, events: [], ending: null }
+  const heardBy = (run: Run, book: Book): Run | null => {
+    const line = shownIn(book)
+    return line && { ...run, hero: line.hero, events: [], ending: null }
+  }
   /** He has to be the same one for his figure from one step to the next. */
   const hisOwn = (book: Book | undefined): Foe | undefined =>
     book?.read?.his?.foe
@@ -129,7 +142,7 @@ export const createEchoes = (): Echoes => {
       if (foe && ghost) ghost.draw(foe, alpha)
       const him = foeWith(run, foe?.id)
       const isApart = !foe || !him || Math.abs(him.x - foe.x) > him.width / 2
-      his.alpha = ghostly * (isApart ? 0.7 : 0.35)
+      his.alpha = ghostly * (isApart ? 0.85 : 0.5)
     },
   }
 }

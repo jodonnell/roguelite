@@ -56,9 +56,9 @@ exports[`what has been approved stays as it is > for the beekeeper 1`] = `
     0,
   ],
   "strikes": {
-    "damage": 7.2000000000000455,
+    "damage": 6,
     "freeze": 5,
-    "landed": 8,
+    "landed": 1,
   },
 }
 `;
@@ -122,7 +122,7 @@ exports[`what has been approved stays as it is > for the foxglove 1`] = `
     0,
   ],
   "strikes": {
-    "damage": 2,
+    "damage": 6.399999999999977,
     "freeze": 5,
     "landed": 4,
   },
@@ -144,7 +144,7 @@ exports[`what has been approved stays as it is > for the grandmother 1`] = `
     0,
   ],
   "strikes": {
-    "damage": 1.5,
+    "damage": 6,
     "freeze": 5,
     "landed": 5,
   },

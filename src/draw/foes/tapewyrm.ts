@@ -18,17 +18,17 @@ const BRASS_DEEP = "#7a3440"
 const NIGHT = "#150a2c"
 
 /** Its tape comes out in pieces of this length, in pixels of the room. */
-const PIECE = 60
-const PIECES = Math.ceil(LONGEST / PIECE)
+export const PIECE = 60
+export const PIECES = Math.ceil(LONGEST / PIECE)
 /** Its mouth, from the middle of its feet. */
-const MOUTH = [0, -40] as const
+export const MOUTH = [0, -40] as const
 
 const mark = (x: number, tall: number): Stroke =>
   line([x, -14, x, -14 + tall], 4.6, { width: [4.6], strength: 0.95 })
 
 const long = PIECE / SCALE
 /** Marked like a tape, but for the numbers, on which nobody agrees. */
-const piece: Glass = [
+export const piece: Glass = [
   {
     points: [-2, -15, long + 2, -15, long + 2, 15, -2, 15],
     colors: [TAPE],

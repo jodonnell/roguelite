@@ -24,8 +24,6 @@ const LONGEST = 2 * 60 * STEPS_PER_SECOND
 const SEEDS = [1, 2]
 /** Of two fights of each hero. */
 const BY_CHANCE = 3
-/** These still fall to it. Take each out of here once it doesn't. */
-const TOO_DULL: readonly RoomName[] = ["bellChamber", "longTable"]
 
 const wins = (hall: RoomName, hero: HeroName, seed: number): boolean => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
@@ -46,12 +44,9 @@ const wins = (hall: RoomName, hero: HeroName, seed: number): boolean => {
   return run.ending !== "fallen" && !lordsLeft()
 }
 
-it.each(lordsHalls().filter((hall) => !TOO_DULL.includes(hall)))(
-  "%s isn't won by standing there and striking",
-  (hall) => {
-    const winners = (Object.keys(heroes) as HeroName[]).flatMap((hero) =>
-      SEEDS.filter((seed) => wins(hall, hero, seed)).map(() => hero),
-    )
-    expect(winners.length, winners.join()).toBeLessThanOrEqual(BY_CHANCE)
-  },
-)
+it.each(lordsHalls())("%s isn't won by standing there and striking", (hall) => {
+  const winners = (Object.keys(heroes) as HeroName[]).flatMap((hero) =>
+    SEEDS.filter((seed) => wins(hall, hero, seed)).map(() => hero),
+  )
+  expect(winners.length, winners.join()).toBeLessThanOrEqual(BY_CHANCE)
+})

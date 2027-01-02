@@ -151,6 +151,7 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
 
 /** Its wind-ups take their time, and these sounds were made for shorter ones. */
 const SLOWER: Readonly<Record<string, number>> = {
+  clap: 1.65,
   clapper: 1.2,
   clapperAgain: 1.22,
   drop: 1.24,
@@ -160,7 +161,7 @@ const SLOWER: Readonly<Record<string, number>> = {
   pounce: 1.36,
   pounceAgain: 1.6,
   pull: 1.12,
-  scuttle: 1.3,
+  scuttle: 1.47,
 }
 
 /** What it says to those who have beaten it before. */
@@ -297,7 +298,7 @@ const RESTS: Readonly<Record<string, (synth: Synth) => void>> = {
   },
 }
 
-/** The scale that blows in a row ring on its bell, up to the top, where it staggers. */
+/** The scale that blows in a row ring on its bell, up to the top, where it claps. */
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 const LOWEST = 262
 

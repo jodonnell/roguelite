@@ -47,15 +47,6 @@ const fights =
     return withBot(run, foe)
   }
 
-/** Whoever is quiet enough sees him doze off. */
-const keepsStill = (): Fight => {
-  const run = walkIn("insomniarch", "bellguard", 3)
-  const foe = lordIn(run, "insomniarch")
-  foe.health *= 0.6
-  const input = () => ({ ...NO_INPUT, right: run.hero.x < foe.x - 260 })
-  return { run, foe, input }
-}
-
 /** The lamp has come over to where he thought that it was dark. */
 const findsNobody = (): Fight => {
   const run = facingHim()
@@ -191,7 +182,7 @@ export const openFilms: Readonly<Record<string, () => Scene>> = {
   "open-notarantula": opening(fights("notarantula")),
   "open-huffkin": opening(fights("huffkin")),
   "open-butlerfly": opening(getsTray),
-  "open-insomniarch": opening(keepsStill),
+  "open-insomniarch": opening(fights("insomniarch")),
   "open-nobody": opening(findsNobody),
   "open-hunter": opening(isHunted),
 }

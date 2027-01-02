@@ -1,3 +1,4 @@
+import { ballTop, sloshpot as pot } from "../foes/sloshpot"
 import { ellipse } from "../glass/shapes"
 import { coronet, dress, gilded, GOLD } from "./dress"
 
@@ -22,8 +23,8 @@ export const sloshpot = dress("sloshpot", {
       glass: [
         {
           points: [
-            -30, -24, -58, -50, -66, -96, -46, -84, -30, -70, 30, -70, 46, -84,
-            66, -96, 58, -50, 30, -24,
+            -30, -30, -62, -58, -72, -112, -48, -98, -32, -84, 32, -84, 48, -98,
+            72, -112, 62, -58, 30, -30,
           ],
           colors: [COLLAR],
           isSharp: true,
@@ -35,22 +36,22 @@ export const sloshpot = dress("sloshpot", {
     // A stopper keeps all of that in.
     blob: {
       on: "pot",
-      at: [0, -90],
+      at: [0, -104],
       late: 0.15,
       hops: 0.3,
       glass: coronet(50, 40, 5, "#c86aff"),
     },
     monocle: {
       on: "pot",
-      at: [33, -61],
+      at: [34, -66],
       glass: [
         {
           points: [
-            ...ellipse(0, 0, 19, 19, 20),
-            19,
+            ...ellipse(0, 0, 22, 22, 20),
+            22,
             0,
-            ...ellipse(0, 0, 14, -14, 20),
-            14,
+            ...ellipse(0, 0, 17, -17, 20),
+            17,
             0,
           ],
           colors: [GOLD],
@@ -64,20 +65,24 @@ export const sloshpot = dress("sloshpot", {
   },
   poses: {
     idle: { pose: { blob: {} } },
-    windup: {
-      pose: { pot: { wide: 0.1, tall: -0.1 }, blob: { y: -5, turn: 0 } },
-    },
-    strike: {
-      pose: { pot: { tall: 0.05 }, blob: { y: -6, turn: 0.3, x: -6 } },
-    },
+    windup: { pose: { blob: {} } },
+    strike: { pose: { blob: { turn: 0.3, x: 4 } } },
     rest: {
       pose: {
-        blob: { turn: -0.3, y: 6, x: -6 },
+        blob: { turn: -0.3, y: 4, x: -6 },
         monocle: { y: 14, turn: 0.3 },
       },
     },
   },
-  fits: 0.98,
+  // The stopper is lifted by all that wants out.
+  stirs(moment) {
+    const { foe } = moment
+    const plain = pot.stirs?.(moment) ?? {}
+    if (foe.mood !== "windup") return plain
+    const up = foe.attack ? 8 : ballTop(foe)
+    return { ...plain, blob: { y: -up, turn: Math.sin(up * 0.3) * 0.12 } }
+  },
+  fits: 0.95,
   glow: { color: "#2a9a7a", floor: "#ffe08a" },
   splinters: [GREEN, "#8a4ff0", GOLD, COLLAR, "#fff0d0"],
 })

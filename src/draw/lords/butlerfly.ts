@@ -8,6 +8,7 @@ export const butlerfly: LordLook<"butlerfly"> = {
   deeds: {
     china: ["Served", "flying china"],
     cloche: ["Bowled over", "silver dome"],
+    lid: ["Kept warm", "silver lid"],
     napkin: ["Flicked off", "folded napkin"],
     above: ["Waited on", "dinner from above"],
     cloth: ["Cleared away", "tablecloth trick"],

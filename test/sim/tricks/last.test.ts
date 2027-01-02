@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { CALM_STEPS } from "@/src/sim/tricks"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { play, playUntil } from "@/test/sim/play"
 import { doneBy, foesOf, isFree, wearing } from "./wearing"
@@ -190,23 +189,6 @@ describe("the last level", () => {
     })
     expect(before[1]).toBe(before[0])
     expect(last[1]).toBeGreaterThan(last[0])
-  })
-
-  it("of the long look goes through whatever guards a foe", () => {
-    const { last, before } = atTheEnd("longLook", (level) => {
-      const run = wearing("longLook", {
-        hero: "grandmother",
-        level,
-        floor: "#..@..c........#",
-      })
-      foesOf(run)[0].isWarded = true
-      return lostBy(run, () => {
-        play(run, {}, CALM_STEPS + 1)
-        swing(run)
-      })
-    })
-    expect(before).toEqual([0])
-    expect(last[0]).toBeGreaterThan(0)
   })
 
   it("is told of where it isn't seen by itself", () => {

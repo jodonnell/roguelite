@@ -12,20 +12,15 @@ const TILES = ["#1c8c94", "#18808c", "#249ca0", "#1a7488"]
 const MOON = { x: 2460, y: 1470 }
 const FLOOR = 2040
 
-/** The plates of the tower from the lowest, by their left edge. All are as wide. */
+/** The plates of the tower from the lowest, by their left edge. It stands on the board. */
 const PLATES = [
-  [480, 1860],
-  [720, 1680],
-  [540, 1500],
-  [780, 1320],
-  [600, 1140],
-  [840, 960],
-  [660, 780],
-  [900, 600],
-  [720, 420],
-  [900, 240],
+  [540, 600],
+  [900, 420],
+  [960, 240],
 ] as const
 const WIDE = 480
+/** Where the lowest of them has its foot, on the slope of the board. */
+const ON_BOARD = 1090
 
 const glaze = { colors: CHINA, light: 0.56, unlit: 0.62 }
 const paint = { colors: BLUE, light: 0.56, unlit: 0.6, lead: 4 }
@@ -54,7 +49,7 @@ const cup: Holder = (cut, x, y, high) => {
   cut(box(x - 44, y - 16, 88, 16), glaze)
 }
 const pile: Holder = (cut, x, y, high) => {
-  const count = 5
+  const count = Math.round(high / 27)
   for (let i = 0; i < count; i += 1) {
     const base = y - (high / count) * i
     const wide = 92 + ((i * 37) % 28)
@@ -306,7 +301,7 @@ export const scullery: Character = {
     // The tower
     PLATES.forEach(([x, y], i) => {
       const below = PLATES[i - 1]
-      const foot = below ? below[1] : FLOOR
+      const foot = below ? below[1] : ON_BOARD
       const middle = below
         ? (Math.max(x, below[0]) + Math.min(x, below[0]) + WIDE) / 2
         : x + WIDE / 2
@@ -338,25 +333,9 @@ export const scullery: Character = {
       cut: strips(Math.PI / 2, 62),
     })
     const wood = { colors: WOOD, light: 0.6, unlit: 0.7 }
-    // The rack at the left, and the shelf where the pans hang
-    cut(box(60, 1335, 300, 14), { ...wood, cut: strips(0, 60) })
-    cut(limb([60, 1470, 320, 1350], [10, 10]), {
-      ...wood,
-      cut: strips(0.4, 66),
-    })
-    cut(box(1440, 1335, 480, 16), { ...wood, cut: strips(0, 60) })
     pan(cut, 1520, 1351, 52)
     pan(cut, 1650, 1351, 38)
     pan(cut, 1770, 1351, 60)
-    cut(limb([1860, 1560, 1700, 1351], [9, 9]), {
-      ...wood,
-      cut: strips(1, 66),
-    })
-    cut(box(1440, 795, 300, 14), { ...wood, cut: strips(0, 60) })
-    cut(limb([1740, 920, 1480, 806], [10, 10]), {
-      ...wood,
-      cut: strips(0.4, 66),
-    })
     // The door of the cupboard fell open, and hangs by a chain.
     cut(box(2940, 1515, 180, 18), { ...wood, cut: strips(0, 60) })
     cut(limb([2952, 1512, 3110, 1290], [4, 4]), {

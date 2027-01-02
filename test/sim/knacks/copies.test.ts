@@ -50,14 +50,11 @@ describe("a copy", () => {
     expect(miller.grist > grist || miller.handfuls > 0).toBe(!is)
   })
 
-  it.each([true, false])("opens no flower: %s", (is) => {
+  it.each([true, false])("leaves no flower where it falls: %s", (is) => {
     const run = alone("foxglove")
-    const foe = page(run, 2, is)
-    plantAt(run, { x: run.hero.x - 400, y: run.hero.y })
-    const [flower] = knackIn(run, "foxglove").flowers
-    flower.isOpen = false
-    fell(run, foe)
-    expect(flower.isOpen).toBe(!is)
+    fell(run, page(run, 2, is))
+    const { flowers, seeds } = knackIn(run, "foxglove")
+    expect(flowers.length + seeds.length).toBe(is ? 0 : 1)
   })
 
   it("doesn't open one when the fireflies sting it either", () => {
@@ -66,13 +63,18 @@ describe("a copy", () => {
       // They fly out to each note of her fiddle.
       run.weapon = "fiddle"
       run.stats = statsOf(run.heir, {}, { weapon: "fiddle" })
-      page(run, 4, isCopy)
+      const foe = page(run, 4, isCopy)
       plantAt(run, { x: run.hero.x + 600, y: run.hero.y })
       const [flower] = knackIn(run, "foxglove").flowers
       flower.isOpen = false
       // Her light goes the other way.
       play(run, { attack: true, left: true }, 1)
-      play(run, {}, 90)
+      // It sways, and is to be in their way out, not in their way home.
+      const { x, y } = foe
+      for (let i = 0; i < 90; i += 1) {
+        Object.assign(foe, { x, y })
+        play(run, {}, 1)
+      }
       expect(foesOf(run)).toHaveLength(0)
       return flower.isOpen
     }

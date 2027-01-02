@@ -19,6 +19,7 @@ export const insomniarch: LordSound<"insomniarch"> = {
     crook: 2.29,
     sheep: 1.3,
     snuff: 1.1,
+    topple: 1.2,
   },
   door: {
     evened: 1.8,

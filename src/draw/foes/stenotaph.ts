@@ -365,6 +365,25 @@ const quill: Glass = (
   points: shape.points.map((value) => value * PEN),
 }))
 
+/** What he has written, and it is never enough. */
+const sheet: Glass = [
+  {
+    points: [-27, -8, 0, -12, 27, -7, 29, 34, 20, 42, -2, 38, -28, 42],
+    colors: ["#fff1d6"],
+    light: 1.3,
+    outer: 5,
+    isSharp: true,
+    painted: {
+      deep: "#c8a890",
+      high: "#fffdf0",
+      round: 6,
+      strokes: [0, 9, 18, 27].map((y, i) =>
+        line([-19, y, -4, y - 2, i === 3 ? 6 : 19, y], 3.2, { strength: 0.8 }),
+      ),
+    },
+  },
+]
+
 const eyesIn = (look: Look, isHot = false): Glass =>
   ([-1, 1] as const).flatMap((side) =>
     lampEye(
@@ -513,8 +532,12 @@ export const stenotaph: FoeGlass = {
         "idle home": mouths.glad,
         windup: mouths.grit,
         strike: mouths.grit,
+        "windup reads": mouths.glad,
+        "strike reads": mouths.round,
+        "rest tired": mouths.round,
         rest: mouths.flat,
         "rest caught": mouths.round,
+        "rest flop": mouths.round,
       },
     },
     eyes: {
@@ -526,10 +549,13 @@ export const stenotaph: FoeGlass = {
         idle: eyesIn("calm"),
         "idle wake": eyesIn("tired"),
         "idle crack": eyesIn("angry"),
+        "windup reads": eyesIn("calm"),
+        "strike reads": eyesIn("calm"),
         windup: eyesIn("angry", true),
         strike: eyesIn("angry", true),
         rest: eyesIn("tired"),
         "rest caught": eyesIn("dazed"),
+        "rest flop": eyesIn("dazed"),
       },
     },
     specs: {
@@ -568,6 +594,12 @@ export const stenotaph: FoeGlass = {
       glass: quill,
     },
     drop,
+    sheet: {
+      isLost: true,
+      on: "farFore",
+      at: [2, 46],
+      glass: sheet,
+    },
   },
   // Nothing of him flies about: `furniture/lastPage.ts` shows what becomes of him.
   poses: {
@@ -608,6 +640,29 @@ export const stenotaph: FoeGlass = {
       },
       steps: 6,
     },
+    // He leans back as far as a stone can, and a little farther.
+    "windup flop": {
+      pose: {
+        ...arms([-2.9, -2.6], [-2.9, -2.6], LEVEL),
+        all: { turn: -0.42, tall: 0.05 },
+      },
+      steps: 26,
+      ease: creep,
+    },
+    "strike flop": {
+      pose: {
+        ...arms(OVERHEAD, OVERHEAD, LEVEL),
+        all: { turn: Math.PI / 2, y: -92 },
+      },
+      steps: 5,
+    },
+    "rest flop": {
+      pose: {
+        ...arms([-1.4, -1.2], [-1.4, -1.2], LEVEL),
+        all: { turn: Math.PI / 2, y: -92 },
+      },
+      steps: 8,
+    },
     "windup cross": {
       pose: {
         ...arms([-3.6, -2.98], [0.3, -0.6], LEVEL),
@@ -620,27 +675,38 @@ export const stenotaph: FoeGlass = {
       pose: { ...arms([0, 0.2], [0.2, 0.3], UP), all: { turn: 0.11 } },
       steps: 5,
     },
-    "windup blots": {
+    // He bends over his sheet, and his pen flies.
+    "idle notes": {
       pose: {
-        ...arms([-0.5, -0.9], [0.3, 0.2], -2.9),
-        all: { turn: 0.12, tall: -0.06 },
+        ...arms([-0.3, -2.5], [-0.25, -1.75], UP),
+        all: { turn: 0.07, tall: -0.03 },
+        specs: { y: 4 },
       },
-      steps: 18,
+      steps: 9,
+    },
+    // He holds it far away from him, as he needs better spectacles.
+    "windup reads": {
+      pose: {
+        ...arms([0.35, -0.5], [-1.1, -2.5], UP),
+        all: { turn: -0.09, tall: 0.05 },
+      },
+      steps: 16,
       ease: creep,
     },
-    "strike blots": {
+    "strike reads": {
       pose: {
-        ...arms([-3.48, -3.28], [0.2, 0.2], 1.7 - 2 * Math.PI),
-        all: { turn: -0.12 },
+        ...arms([0.5, -2.6], [-1.1, -2.5], UP),
+        all: { turn: -0.05, tall: 0.05 },
       },
-      steps: 5,
+      steps: 7,
     },
-    "rest blots": {
+    "rest tired": {
       pose: {
-        ...arms([-3.5, -3.3], [0.2, 0.2], 1.7 - 2 * Math.PI),
-        all: { turn: -0.05 },
+        ...arms([0.25, 0.1], [0.25, 0.05], UP),
+        all: { tall: -0.1, wide: 0.03, turn: 0.07 },
+        specs: { y: 4 },
       },
-      steps: 10,
+      steps: 16,
       ease: easeOut,
     },
     ...ideaPoses,
@@ -672,17 +738,32 @@ export const stenotaph: FoeGlass = {
   stirs({ foe, time }) {
     const { attack, mood, cracks } = foe
     const breath = Math.sin(time / 26)
+    const isBusy = attack === "notes"
     const isWriting =
       attack === "wake" || (mood === "idle" && attack !== "crack")
+    const hasSheet = isBusy || attack === "reads"
+    // He pants, or drones on with his whole body.
+    const heaves =
+      attack === "tired"
+        ? Math.sin(time * 0.24) * 0.022
+        : attack === "reads" && mood === "strike"
+          ? Math.sin(time * 0.5) * 0.014
+          : 0
     const lean = leanOf(foe)
     return {
-      all: { turn: lean },
+      all: { turn: lean, tall: heaves },
       slab: { tall: breath * 0.006 },
+      sheet: { wide: hasSheet ? 0 : -1 },
       // As he leans he hasn't got his pen: it has flown out of his hand.
       quill: isWriting
-        ? { turn: Math.sin(time * 0.55) * 0.12 }
+        ? {
+            turn:
+              Math.sin(time * (isBusy ? 1.3 : 0.55)) * (isBusy ? 0.22 : 0.12),
+          }
         : { wide: isCaught(foe) ? -1 : 0 },
-      nearFore: isWriting ? { turn: Math.sin(time * 0.31) * 0.1 } : {},
+      nearFore: isWriting
+        ? { turn: Math.sin(time * (isBusy ? 0.9 : 0.31)) * 0.1 }
+        : {},
       nearFoot: { turn: lean * 1.4 },
       firstCrack: { wide: cracks > 0 ? 0 : -1 },
       ...signsOf(foe),

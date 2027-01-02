@@ -11,7 +11,7 @@ const OAK = ["#a8602c", "#b86c34", "#985428"]
 const IRON = ["#3a4c78", "#445884"]
 const BRASS = ["#d89a3c", "#e4a84a"]
 /** The head of the great cask, which is as good as a window. */
-const GREAT = { x: 50, y: 24.3, size: 8.1 }
+const GREAT = { x: 56, y: 22, size: 6.2 }
 const byCask = glow(GREAT.x, GREAT.y, 17, 0.3, 0.62)
 
 /** The ones along the gallery, each older and larger than the last. */
@@ -112,13 +112,13 @@ const greatCask = (cut: Cutter) => {
     inner: 4.4,
   })
   // A board holds the staves together, as it does on every old cask.
-  slab(cut, [x - size * 0.9, y + 4.1, x + size * 0.9, y + 4.9], {
+  slab(cut, [x - size * 0.84, y + 3.1, x + size * 0.84, y + 3.8], {
     colors: OAK,
     light: 0.5,
     cut: upright(210),
     lead: 5,
   })
-  sleeper(cut, x, 19.9, size, 0.38)
+  sleeper(cut, x, 18.9, size, 0.38)
 }
 
 /** Ribs of a vault, which spring from the wall and meet over the middle. */
@@ -172,13 +172,13 @@ export const cellarBend: Character = {
     for (const one of CASKS) cask(cut, one)
     greatCask(cut)
     // What drips from the tap is not lost.
-    slab(cut, [43.9, 33.2, 45.4, 34], {
+    slab(cut, [60.4, 33.2, 61.9, 34], {
       colors: IRON,
       light: 0.6,
       cut: upright(30),
       lead: 4,
     })
-    mouse(cut, at(46.3), at(34), -1)
-    mouse(cut, at(53.6), at(34), 1)
+    mouse(cut, at(38), at(23), -1)
+    mouse(cut, at(59.8), at(34), 1)
   },
 }

@@ -168,10 +168,9 @@ export type Hunt = Readonly<{
 }>
 
 /**
- * Why the hunter lets go of a hero: it was hurt too much, it has lost the trail and its
- * breath, a lord is next, or the hero is after the lucky one.
+ * Why the hunter lets go of a hero: it has lost the trail and its breath, a lord is next, or the hero is after the lucky one.
  */
-export type GivesUp = "hurt" | "lost" | "lord" | "lucky"
+export type GivesUp = "lost" | "lord" | "lucky"
 
 /** Something beside its body that belongs to it, such as a claw. */
 export type Part = Readonly<{
@@ -202,8 +201,6 @@ export type FoeKind = Readonly<{
   weight: number
   /** What its strike takes from who touches it. At any other time a touch does nothing. */
   touch: number
-  /** It sees itself to what its strike does to who touches it, as that is more. */
-  hasOwnTouch?: boolean
   /** What it has beside its body now, by its mood, its attack and its steps. */
   parts?: (foe: Foe) => readonly Part[]
   /** Whether the touch of a lord does nothing now. All others only hurt as they strike. */

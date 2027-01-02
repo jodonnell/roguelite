@@ -7,7 +7,11 @@ import {
   HONEY_STEPS,
   HONEYED,
 } from "@/src/sim/heroes/knacks/bees/bee"
-import { inDipperReach, pointedAt } from "@/src/sim/heroes/knacks/bees/order"
+import {
+  aimOf,
+  inDipperReach,
+  pointedAt,
+} from "@/src/sim/heroes/knacks/bees/order"
 import { isWhirled } from "@/src/sim/heroes/knacks/bees/lift"
 import type { Hero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
@@ -315,8 +319,8 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
 const STINGS = 8
 /** A bee that is sent stings by itself, and yet not always to the end. */
 const SENT_PART = 0.5
-/** Where there is no honey it bites once, and then lies there. */
-const WASTED = 0.3
+/** What a dab takes by itself, in the damage of what she holds. */
+const DABS = 1.3
 /** That they go for whoever struck at her is worth more than it costs to fetch them. */
 const AVENGED_WORTH = 10
 const TO_GUARD = 3
@@ -373,29 +377,27 @@ export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
       const fetched = fetch()
       if (hero.swings === strokes) return fetched
       strokes = hero.swings
-      // Who hangs right over her isn't ahead, unless she holds up as she points.
-      const meant = pointedAt(hero, foes)
-      const heard = meant && Math.abs(meant.x - hero.x) < HEARS ? [meant] : []
-      const reach = inDipperReach(hero, run.stats)
+      const reach = inDipperReach(hero, run.stats, aimOf(hero))
       dabbed = reach
       const isNear = (foe: Foe) =>
         boxesOf(foe).some((box) => overlaps(box, reach))
-      const worth = run.stats.beeDamage * STINGS * SENT_PART
+      const worth = run.stats.beeDamage * STINGS * SENT_PART * HONEYED
       // Honey is worth more than a bee, for as long as there is little left.
       const near = foes.filter(isNear)
       const isLow = ({ id }: Foe) => !hasHoney(knack, mind.step + HONEY_LOW, id)
-      const honey = near.some(isLow) ? worth * HONEYED : 0
+      const honey = near.some(isLow) ? worth : 0
+      const dab = near.length * run.stats.damage * DABS
       for (const { id } of near) knack.honey[id] = mind.step + HONEY_STEPS
-      const next = bees.find(isThere)
-      if (heard.length === 0 || !next) return fetched + (honey || -0.5)
-      away(next)
-      return (
-        fetched +
-        honey +
-        (heard.some(({ id }) => hasHoney(knack, mind.step, id))
-          ? worth * HONEYED
-          : WASTED)
+      // They only go where there is honey, and she is near.
+      const sticky = foes.filter(
+        ({ id, x }) =>
+          hasHoney(knack, mind.step, id) && Math.abs(x - hero.x) < HEARS,
       )
+      const meant = pointedAt(hero, sticky)
+      const next = bees.find(isThere)
+      if (!meant || !next) return fetched + (honey + dab || -0.5)
+      away(next)
+      return fetched + honey + dab + worth
     },
     isUnder: () => isWhirled(knack),
     shields() {

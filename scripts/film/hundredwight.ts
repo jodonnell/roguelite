@@ -65,15 +65,25 @@ const sendsHome = (hero: HeroName): Scene => {
   }
 }
 
-/** The pan was struck, but not hard enough. */
-const tips = (hero: HeroName): Scene => {
-  const run = facingHim(1, hero)
-  holdOver(run, freeSide(run), 2 * CELL)
+/** He hangs over somebody at the wall, and the floor there doesn't hold him. */
+const fallsThrough = (hero: HeroName): Scene => {
+  const run = facingHim(2, hero)
+  const foe = begin(run, "hang")
+  const left = 4.5 * CELL
+  Object.assign(run.hero, { x: left, y: 16 * CELL })
   return {
     game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
-    steps: 110,
+    steps: 260,
     step(_, at) {
-      stepRun(run, { ...NO_INPUT, down: at < 12, attack: at < 3 })
+      const isFalling = foe.attack === "hang" && foe.moodSteps > 44
+      const isStuck = foe.attack === "stuck"
+      const away = foe.x - run.hero.x
+      stepRun(run, {
+        ...NO_INPUT,
+        right: foe.mood === "strike" && isFalling && run.hero.x < 8 * CELL,
+        left: isStuck && away < -150,
+        attack: isStuck && Math.abs(away) < 200 && at % 14 < 3,
+      })
     },
   }
 }
@@ -82,5 +92,5 @@ const tips = (hero: HeroName): Scene => {
 export const hundredwightFilms: Readonly<Record<string, () => Scene>> = {
   "hundredwight-over": () => crosses("bellguard"),
   "hundredwight-hugs": () => sendsHome("magpie"),
-  "hundredwight-reels": () => tips("miller"),
+  "hundredwight-falls": () => fallsThrough("bellguard"),
 }

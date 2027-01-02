@@ -125,9 +125,29 @@ const standsBy = (hero: HeroName, steps: number): Scene => {
   return { game: gameOf(run), steps, step }
 }
 
+/** One who rings its bell to the top, and is gone by then, has it hit itself. */
+const stepsAway = (hero: HeroName, steps: number): Scene => {
+  const { game, step: strike } = standsBy(hero, steps)
+  const { run } = game.screen as Readonly<{ run: Run }>
+  const [crab] = run.rooms[run.at].foes
+  const side = run.hero.x < crab.x ? -1 : 1
+  return {
+    game,
+    steps,
+    step: (...at) => {
+      if (crab.attack !== "clap") return strike(...at)
+      return stepRun(run, {
+        ...NO_INPUT,
+        ...goTo(run, crab.x + side * 430),
+      })
+    },
+  }
+}
+
 /** The Tollcrab, before a family that has beaten it twice. */
 export const tollcrabFilms: Readonly<Record<string, () => Scene>> = {
-  "tollcrab-claps": () => standsBy("magpie", 110),
+  "tollcrab-claps": () => standsBy("bellguard", 140),
+  "tollcrab-misses": () => stepsAway("bellguard", 280),
   "tollcrab-swings": () => fightsFrom(0.66, "bellguard", 840),
   "tollcrab-bare": () => fightsFrom(0.33, "warhorse", 1300),
   "tollcrab-guest": () => meets("guest", "bellguard", guest, 480),

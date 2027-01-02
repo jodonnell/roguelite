@@ -24,7 +24,8 @@ export const teacupStorm: Find = {
   on: {
     knack(run, { what }) {
       const { knack } = run.hero
-      if (what !== "whistle" || knack?.of !== "beekeeper") return
+      const areHome = what === "whistle" || what === "swoop"
+      if (!areHome || knack?.of !== "beekeeper") return
       if (tallyOf(run, "teacupStorm") > 0) return
       if (!knack.bees.some(({ task }) => task === "home")) return
       setTally(run, "teacupStorm", STORM_STEPS)

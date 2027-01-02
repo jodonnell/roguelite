@@ -122,6 +122,29 @@ export const witchScenes = {
       ],
       310,
     ),
+  /** Where each of them falls a flower grows, and her next light goes through it. */
+  "witch-sow": () =>
+    inRoom({
+      hero: "foxglove",
+      steps: 260,
+      stage(run) {
+        alone(run)
+        for (const [kind, away, health] of [
+          ["sloshpot", 7, 20],
+          ["candleback", 13, 150],
+          ["biter", 15, 150],
+        ] as const) {
+          put(run, kind, { away, health }).stunSteps = 1e6
+        }
+      },
+      press: (at) => ({
+        attack:
+          (at >= 8 && at < 10) ||
+          (at >= 32 && at < 34) ||
+          (at >= 80 && at < 82) ||
+          (at >= 130 && at < 176),
+      }),
+    }),
   "witch-boots": () =>
     witch(
       ["bouquetBoots"],

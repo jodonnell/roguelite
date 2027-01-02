@@ -6,16 +6,14 @@ import type { HeroName } from "@/src/sim/heroes"
 import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
 import type { MagpieKnack } from "@/src/sim/heroes/knacks/magpie"
 import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
-import { sew, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
 import { createCloud } from "@/src/sim/flour"
 import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { heftOf } from "@/src/sim/stone"
-import { CALM_STEPS } from "@/src/sim/tricks"
 import type { UpgradeName } from "@/src/sim/upgrades"
 import { play, playUntil, runIn } from "../play"
-import { foesOf, isReady } from "../look"
+import { foesOf } from "../look"
 
 /*
  * What an upgrade that only one hero can have does together with its knack.
@@ -118,27 +116,6 @@ describe("second helpings", () => {
       stung(0, alone).length + 2,
     )
     expect(stung(3, alone).length).toBeGreaterThan(stung(0, alone).length)
-  })
-})
-
-describe("grandmother's long look", () => {
-  /** What a thrust at one foe takes from another that is on the same thread. */
-  const shared = (stillFor: number) => {
-    const run = wearing("longLook", "grandmother", 1, "#..@..c.....c...#")
-    for (const { x, y, height, id } of foesOf(run)) {
-      sew(run, run.hero.knack as Yarn, { x, y: y - height / 2 }, id)
-    }
-    const other = foesOf(run)[1]
-    const { health } = other
-    play(run, {}, stillFor)
-    play(run, { attack: true }, 1)
-    playUntil(run, isReady)
-    return health - other.health
-  }
-
-  it("goes along the thread, to all that is sewn on it", () => {
-    expect(shared(1)).toBeGreaterThan(0)
-    expect(shared(CALM_STEPS + 1)).toBeGreaterThan(2 * shared(1))
   })
 })
 

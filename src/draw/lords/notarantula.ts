@@ -23,7 +23,7 @@ export const notarantula: LordLook<"notarantula"> = {
   falls: [
     "The Notarantula left everything to herself. It was about time.",
     "She took off her spectacles, all four pairs.",
-    "The Notarantula is up on her own tree now. % held the ladder.",
+    "The Notarantula hangs in her own web now. % held the ladder.",
   ],
   wakeSteps: WAKE_STEPS,
   // Her pens go all over the place, and the wax stays where it is.
