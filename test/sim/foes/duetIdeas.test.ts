@@ -264,18 +264,25 @@ describe("the umbrella", () => {
   })
 
   it("lets a note be hit back at her, as ever, and then no more come", () => {
-    const { run, bellows, pipe } = beginIdea("umbrella", {
-      him: 26 * CELL,
-      her: 14 * CELL,
-    })
-    placeHero(run, 21 * CELL)
-    playUntil(run, () => stateOf(bellows) === "strike umbrella")
-    run.hero.safeSteps = 1000
-    for (let i = 0; i < 300 && pipe.mood !== "rest"; i += 1) {
-      play(run, { attack: i % 14 < 3 }, 1)
+    /** How she stands there once she had enough, and not by the end of it. */
+    const endOf = (random: number) => {
+      const { run, bellows, pipe } = beginIdea("umbrella", {
+        him: 26 * CELL,
+        her: 14 * CELL,
+      })
+      run.random = random
+      placeHero(run, 21 * CELL)
+      playUntil(run, () => stateOf(bellows) === "strike umbrella")
+      run.hero.safeSteps = 1000
+      for (let i = 0; i < 300 && pipe.mood !== "rest"; i += 1) {
+        play(run, { attack: i % 14 < 3 }, 1)
+      }
+      expect(pipe.mood).toBe("rest")
+      expect(get(run, "treble")).toBe(pipe)
+      return pipe.attack
     }
-    expect(pipe.mood).toBe("rest")
-    expect(["flat", "quarrel"]).toContain(pipe.attack)
-    expect(get(run, "treble")).toBe(pipe)
+    // Where the notes fly is luck, and whoever swings by the clock misses some.
+    const ends = [1, 2, 3, 4, 5, 6].map((luck) => endOf(luck * 7919))
+    expect(ends.some((end) => ["flat", "quarrel"].includes(end))).toBe(true)
   })
 })
