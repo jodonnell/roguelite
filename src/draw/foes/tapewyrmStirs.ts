@@ -529,6 +529,17 @@ const during = (at: number, from: number, to: number) =>
     ? 0
     : Math.min(1, 3 * Math.sin((Math.PI * (at - from)) / (to - from)) ** 2)
 
+/** In which step of its round it is, as it has nothing to do. */
+const ROUND = 430
+/** An itch goes up its back in this many steps, twice, and its thimble jumps for it. */
+const ITCH = { from: 284, steps: 46, high: 15 }
+const itchOf = (time: number): number | null => {
+  const since = (time % ROUND) - ITCH.from
+  return since < 0 || since > ITCH.steps * 2
+    ? null
+    : (since % ITCH.steps) / ITCH.steps
+}
+
 const SAMPLES = 24
 type Place = Readonly<{ x: number; y: number }>
 
@@ -574,7 +585,7 @@ const habitsOf = (
   if (mood === "idle") {
     const inch = inchOf(foe) * crawls
     const still = attack === HAIL ? 0 : 1 - crawls
-    const at = time % 430
+    const at = time % ROUND
     const measures = during(at, 30, 110) * still
     const rears = during(at, 130, 275) * still
     const shakes = during(at, 320, 390) * still
@@ -795,8 +806,14 @@ export const stirTapewyrm: Stirs = ({ foe, time, ahead }) => {
   const line = lineOf(hold)
   const isFast = mood === "strike"
   const pose: Pose = {}
+  const itch = mood === "idle" && !flinch ? itchOf(time) : null
+  const itches = attack === HAIL ? 0 : 1 - body.crawls
+  const itchAt = (itch ?? -1) * (ROLLS + 3) - 1.5
+  const itchOn = (i: number) =>
+    itch === null ? 0 : Math.exp(-(((i - itchAt) / 0.95) ** 2)) * itches
   body.rolls.forEach((roll, i) => {
-    const { x, y } = line[i]
+    const { x } = line[i]
+    const y = line[i].y - itchOn(i) * ITCH.high
     const late = ROLLS - 1 - i
     const pull = isFast ? 0.6 - late * 0.045 : 0.34 - late * 0.02
     const keeps = isFast ? 0.45 : 0.56
@@ -894,6 +911,9 @@ export const stirTapewyrm: Stirs = ({ foe, time, ahead }) => {
   return {
     ...pose,
     ...feet,
+    ...(itch === null
+      ? {}
+      : { thimble: { y: -itchOn(ROLLS) * 13, turn: itchOn(ROLLS) * 0.35 } }),
     ...(hics > 0 ? { thimble: { y: -hics * 5, turn: -hics * 0.3 } } : {}),
     ...(flinch ? rattled(flinch) : {}),
     all: {
