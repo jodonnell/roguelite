@@ -754,7 +754,7 @@ const BLINK_EVERY = 190
 const BLINK_STEPS = 7
 
 /** Faster than after any jump of its own, and with so much more it can't be harder. */
-const HARD_FALL = { from: 20.9, more: 1.8 }
+const HARD_FALL = { from: 21.6, more: 1.2 }
 /** How hard it lands, from 0 to 1. */
 const hardness = (fell: number) =>
   clamp((fell - HARD_FALL.from) / HARD_FALL.more, 0, 1)

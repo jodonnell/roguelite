@@ -142,7 +142,7 @@ export const createLife = ({ hung, head, hand, weapon }: Life): Living => {
       return {
         ...pose,
         helmX: pose.helmX + clamp(pushX * 0.7, -6, 6) * head,
-        helmY: pose.helmY + clamp(pushY * 0.55, -6, 9) * head,
+        helmY: pose.helmY + clamp(pushY * 0.5, -6, 8) * head,
         helmTurn,
         farHandX:
           pose.farHandX + clamp(offX * hand * free, -MOST_HAND, MOST_HAND),

@@ -195,10 +195,13 @@ const steppingBack: Change = {
 }
 /** Level, at whoever is before her: so far she gets. */
 const onGuard = (breath: number): Change => ({
-  tall: 0.97,
-  ...hold(58, -76 + breath, -0.03),
-  farHandX: -50,
-  farHandY: -100,
+  // All on springs: her point draws a small circle before whoever it is meant for.
+  tall: 0.96 + breath * 0.008,
+  bodyX: breath * 1.6,
+  bodyY: 4 - Math.abs(breath) * 2.6,
+  ...hold(58, -76 + breath, -0.03 - breath * 0.03),
+  farHandX: -50 - breath * 2,
+  farHandY: -100 + breath * 4,
 })
 /**
  * A blow has just missed her: she sinks back behind her own point, all of her a spring.
@@ -282,7 +285,7 @@ const fence = (run: Run, { time, stride, sinceSlam }: Clock) => {
   if (!isHers || isBusy || !isReady) return null
   if (Math.abs(hero.vx) > 1)
     return aim("walking on guard", 9, swingOver, running(stride), onGuard(0))
-  const breath = Math.sin(time * 0.08) * 1.5
+  const breath = Math.sin(time * 0.13) * 1.5
   return aim("on guard", 8, swingOver, wide, onGuard(breath))
 }
 
@@ -601,7 +604,7 @@ const moves: Partial<Moves> = {
       nearLegTurn: -0.2,
     }
   },
-  // She looks along the rapier with one eye, flicks it straight, and sees to her hair.
+  // She looks along the rapier with one eye, flicks it straight, and pushes up her glasses.
   bored: (time) => {
     const sights: Change = {
       ...STANDS,
@@ -612,14 +615,18 @@ const moves: Partial<Moves> = {
       farHandX: 84,
       farHandY: -118,
     }
-    const tucks: Change = {
+    // The rapier goes into the other hand meanwhile.
+    const pushes: Change = {
       ...STANDS,
-      bodyTurn: -0.05,
-      helmTurn: 0.14,
-      helmY: 3,
-      ...hold(64, -60, -0.72),
-      farHandX: -38,
-      farHandY: -150,
+      bodyTurn: -0.04,
+      helmTurn: -0.07,
+      weaponX: -46,
+      weaponY: -58,
+      weaponTurn: -1.95,
+      farHandX: -46,
+      farHandY: -58,
+      nearHandX: 55,
+      nearHandY: -112,
     }
     const pose = through(time, blend, [
       [0, STANDS],
@@ -627,18 +634,20 @@ const moves: Partial<Moves> = {
       [58, sights],
       [64, { ...sights, helmTurn: -0.08, helmX: -3, farHandX: 104 }, 5],
       [84, { ...STANDS, ...hold(70, -84, -1.4), helmTurn: -0.1 }],
-      [102, tucks, 12],
-      [136, tucks],
+      [104, pushes, 14],
+      [136, pushes],
       [150, STANDS, 12],
     ])
     // The blade sings for a while after the flick.
     const since = time - 60
     const sings = since > 0 && since < 24 ? Math.sin(since * 1.7) : 0
-    const pats = time > 100 && time < 136 ? Math.sin((time - 100) * 0.52) : 0
+    // Once, and again, as they never stay there.
+    const nudge = once((time - 102) / 12) + once((time - 120) / 12)
     return {
       ...pose,
       weaponTurn: (pose.weaponTurn ?? 0) + sings * 0.05 * (1 - since / 24),
-      farHandY: (pose.farHandY ?? 0) + pats * 7,
+      nearHandY: (pose.nearHandY ?? 0) - nudge * 9,
+      helmTurn: (pose.helmTurn ?? 0) - nudge * 0.07,
     }
   },
   boredSteps: 152,
@@ -1185,6 +1194,7 @@ export const grandmother: HeroGlass = {
   farLeg: bootOf("#372e70"),
   cape,
   weapon: rapier,
+  isBoredInFront: true,
   weaponLength: 236,
   // It is lit for as long as she may answer, and while she does.
   weaponGlow: {
