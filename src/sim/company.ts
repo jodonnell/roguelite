@@ -32,11 +32,15 @@ const COMPANY = { least: 3, most: 7 }
  * so many for each of its screens: each is to be seen as it attacks.
  */
 const LARGE = { width: 2 * CELL, perScreen: 2 }
+/** Further in those who are there are stronger, and there are fewer of them. */
+const COMPANY_FURTHER = { least: 1, most: 5 }
 /** There are many fights in a castle, and so there is a little less in each. */
 const RICHES = 0.85
 /** How much more gold there is with each room, and in each part further in: that tempts. */
 const RICHER = 0.03
 const RICHER_PART = 0.17
+/** And as there are fewer foes further in than in the first part, each has more. */
+const RICHER_FURTHER = 1.2
 
 /** So many columns away from the one it goes with. */
 const NEAREST = 2
@@ -149,6 +153,7 @@ export const addCompany = (
   const { has } = almanacFor(gone, part)
   room.riches =
     RICHES + RICHER * Math.max(0, away - AS_DRAWN) + RICHER_PART * part
+  if (part > 0) room.riches *= RICHER_FURTHER
   const drawn = room.foes.filter(
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )
@@ -156,7 +161,9 @@ export const addCompany = (
   const doors = plan.doors.map(({ side, box }) =>
     side === "bottom" ? { ...box, top: box.top - LEAPS_IN } : box,
   )
-  const { least, most } = COMPANY
+  const { least, most } = part === 0 ? COMPANY : COMPANY_FURTHER
+  // There, each room has its cast, and nobody else comes along: see `casting.ts`.
+  const cast = new Set(room.foes.map(({ kind }) => kind))
   // The first heirs meet few at once.
   const bold =
     away > AS_DRAWN ? Math.round(byBoldness(room.boldness, least, most)) : 0
@@ -176,7 +183,9 @@ export const addCompany = (
       room.foes.filter(({ kind }) => kind === name).length >=
       ((foes[name] as FoeKind).enough ?? Infinity)
     const fits = (name: FoeName) =>
-      !isEnough(name) && (!isFull() || !isLarge(name))
+      (part === 0 || cast.has(name)) &&
+      !isEnough(name) &&
+      (!isFull() || !isLarge(name))
     const names = goesWith.filter((name) => has("foe", name) && fits(name))
     if (names.length === 0) continue
     const first = draw(keeper, names.length)
