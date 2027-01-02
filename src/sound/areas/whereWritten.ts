@@ -91,7 +91,7 @@ export const whereWritten: Area = {
     heel: 0.3,
     gives(synth, _, fall) {
       if (fall === null) crinkle(synth, 2, 0.04, 0.05)
-      else crinkle(synth, 5 + Math.round(fall * 5), 0.07 + fall * 0.1, 0.06)
+      else crinkle(synth, 5 + Math.round(fall * 5), 0.07 + fall * 0.1, 0.04)
     },
   },
 }

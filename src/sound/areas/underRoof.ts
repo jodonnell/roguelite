@@ -84,11 +84,11 @@ export const underRoof: Area = {
     gives(synth, weight, fall) {
       const from = vary(235 - weight * 55, 0.05)
       const deep = fall ?? 0
-      const hollow = { length: 0.07 + deep * 0.08, loud: 0.13 + deep * 0.12 }
+      const hollow = { length: 0.07 + deep * 0.08, loud: 0.095 + deep * 0.08 }
       tone(synth, { from, to: from * 0.82, attack: 0.003, ...hollow })
       tone(synth, { from: from * 2.4, length: 0.03, loud: hollow.loud * 0.3 })
       if (fall === null || fall < 0.4) return
-      flap(synth, { pitch: 520, loud: 0.07 * fall, after: 0.05, length: 0.14 })
+      flap(synth, { pitch: 520, loud: 0.05 * fall, after: 0.05, length: 0.14 })
     },
   },
 }

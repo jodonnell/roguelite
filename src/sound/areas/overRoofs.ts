@@ -67,7 +67,7 @@ export const overRoofs: Area = {
       const from = vary(1180 - weight * 260, 0.07)
       const many = fall === null ? 2 : 3 + Math.round(fall * 2)
       for (let i = 0; i < many; i += 1) {
-        const loud = vary(0.04 + (fall ?? 0) * 0.02, 0.3) / (i + 1)
+        const loud = vary(0.028 + (fall ?? 0) * 0.02, 0.3) / (i + 1)
         const clack = { after: i * vary(0.034, 0.3), attack: 0.001, loud }
         const pitch = from * (1 + i * 0.13)
         tone(synth, { from: pitch, length: 0.04, ...clack })
