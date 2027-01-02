@@ -6,21 +6,31 @@ import PlateWorker from "./worker?worker&inline"
 
 const WORKERS = 2
 
-/**
- * A thread that is ready before the stage is. Asked for with the pages, it began
- * only after the first slow frames, and the title was a second later.
- */
-let early: Thread | null = null
 /** Which version of the game this is, for the pages that are kept: see `kept.ts`. */
 let version = ""
-export const startPainting = (ofGame: string) => {
+const createWorker = (): Thread => new PlateWorker({ name: version })
+
+/**
+ * A thread that paints the title before there is anything to show it on: asked for with
+ * all other pages, it was there half a second later. What it says meanwhile is kept.
+ */
+let early: Readonly<{
+  title: PlateName
+  worker: Thread
+  said: (() => void)[]
+}> | null = null
+export const startPainting = (ofGame: string, title: PlateName) => {
   version = ofGame
-  early = new PlateWorker({ name: version })
-}
-const createWorker = (): Thread => {
-  const worker = early ?? new PlateWorker({ name: version })
-  early = null
-  return worker
+  const worker = createWorker()
+  const said: (() => void)[] = []
+  worker.onmessage = (event) => {
+    said.push(() => worker.onmessage?.call(worker as Worker, event))
+  }
+  worker.onerror = (event) => {
+    said.push(() => worker.onerror?.call(worker as Worker, event))
+  }
+  worker.postMessage(title)
+  early = { title, worker, said }
 }
 
 type PagePainter = Readonly<{
@@ -50,7 +60,9 @@ export const createPagePainter = (
 
   const begin = (name: PlateName) => {
     rest.begin()
-    const worker = idle.pop() ?? create()
+    const begunEarly = early?.title === name ? early : null
+    if (begunEarly) early = null
+    const worker = begunEarly?.worker ?? idle.pop() ?? create()
     const end = ahead.begin("page")
     begun.add(name)
     busy += 1
@@ -76,7 +88,8 @@ export const createPagePainter = (
       show(null)
       finish()
     }
-    worker.postMessage(name)
+    if (!begunEarly) worker.postMessage(name)
+    for (const say of begunEarly?.said ?? []) say()
   }
 
   return {

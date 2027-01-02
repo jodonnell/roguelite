@@ -54,12 +54,12 @@ const startGame = async () => {
   const version =
     document.querySelector<HTMLMetaElement>("meta[name=version]")?.content ??
     "unknown"
-  startPainting(version)
+  const query = new URLSearchParams(location.search)
+  startPainting(version, titleIn(query))
   const stage = await createStage(() => tellLoaded(2))
   tellLoaded(3)
   const volumeView = createVolumeView()
   const storage = openStorage()
-  const query = new URLSearchParams(location.search)
   const replays = openReplayStore()
   const recorder = createRecorder({
     version,
