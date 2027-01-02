@@ -1,4 +1,5 @@
 import { crown } from "@/src/sim/champions/crown"
+import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { alone, inRoom, type Press, put, type Scene } from "./stage"
 
@@ -8,9 +9,15 @@ import { alone, inRoom, type Press, put, type Scene } from "./stage"
 
 const ROOF = { room: "twoStairs", floor: 34, column: 8 } as const
 
-const fight = (stage: (run: Run) => void, steps: number, press?: Press) =>
+const fight = (
+  stage: (run: Run) => void,
+  steps: number,
+  press?: Press,
+  column: number = ROOF.column,
+) =>
   inRoom({
     ...ROOF,
+    column,
     steps,
     skips: 20,
     press,
@@ -46,14 +53,27 @@ export const buttressFilms: Readonly<Record<string, () => Scene>> = {
       420,
       getsBehind,
     ),
+  "buttress-stands": () =>
+    fight((run) => {
+      // Its round is nearly over, and it stands still soon.
+      const goat = put(run, "buttress", { ...big, away: 11.5 })
+      Object.assign(goat, { facing: -1, moodSteps: 180, stunSteps: 0 })
+      run.hero.x -= 1.5 * CELL
+    }, 320),
   "buttress-turns": () =>
     fight((run) => {
       put(run, "buttress", { ...big, away: 4 })
     }, 130),
   "buttress-crowned": () =>
-    fight((run) => {
-      crown(put(run, "buttress", { ...big, away: 8 })).facing = -1
-    }, 520),
+    // It is too high for the middle of this room.
+    fight(
+      (run) => {
+        crown(put(run, "buttress", { ...big, away: 6 })).facing = -1
+      },
+      520,
+      undefined,
+      21,
+    ),
   "buttress-pair": () =>
     fight((run) => {
       // As many as there are in any room.
