@@ -7,7 +7,7 @@ export const magpie: HeroKind = {
   knack:
     "Throw it back: it finds its owner. With nothing to throw, rob whoever is near",
   attack: "Hold to stab: 4 times the damage from behind or above",
-  dash: "Dash through a red enemy or a shot to steal the attack",
+  dash: "Dash through an attacking enemy or a shot to steal the attack",
   stats: {
     ...PLAIN_STATS,
     health: 56,
