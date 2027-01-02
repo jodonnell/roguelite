@@ -1,6 +1,7 @@
 import type { Almanac } from "./almanac"
 import type { Attraction } from "./attractions"
 import { type Box, boxOf, holdStill, overlaps } from "./body"
+import { champions } from "./champions"
 import { crowned, isFree } from "./champions/court"
 import { expectLess, expectMore } from "./clearing"
 import { byBoldness } from "./climb"
@@ -177,6 +178,8 @@ const drawGuests = (
 const gatesOf = (plan: Plan, exits: InCastle["exits"]) =>
   exits.map(({ door }) => plan.doors[door].box)
 
+const canLead = (name: FoeName) => Number(name in champions)
+
 /** Lets a room that is this far away have waves. */
 const besiege = (
   keeper: Keeper,
@@ -194,7 +197,15 @@ const besiege = (
     // The last of three has a champion instead.
     drawGuests(keeper, room, isLed && i > 0 ? many - 1 : many, almanac, part),
   )
-  prepare(room, plan, { gates: gatesOf(plan, exits), waves, hasLord: isLed })
+  // Of those who come, it is one that can wear a crown.
+  const led = waves.map((wave) =>
+    isLed ? wave.toSorted((a, b) => canLead(b) - canLead(a)) : wave,
+  )
+  prepare(room, plan, {
+    gates: gatesOf(plan, exits),
+    waves: led,
+    hasLord: isLed,
+  })
 }
 
 const secondOf = ({ boldness, screens }: Room, most: number) =>
