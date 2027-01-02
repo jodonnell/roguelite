@@ -21,6 +21,11 @@ const FOES_EACH = { harm: 0.21, toughness: 0.45 }
 /** The first lord is one that a young family can beat. The last asks for all it has. */
 const LORDS = { harm: 1, toughness: 0.96 }
 const LORDS_EACH = { harm: 0.38, toughness: 0.58 }
+/**
+ * Until it has been beaten once, the first has so much less to it. To those who are
+ * born weak it would otherwise be three hundred blows away.
+ */
+const UNBEATEN = 0.5
 
 /** What who lives in the halls of this part is made of. */
 export const foeMettleIn = (part: number): Mettle => ({
@@ -32,10 +37,13 @@ export const mettleOf = ({
   part,
   at,
   castle,
-}: Pick<Run, "part" | "at" | "castle">): Mettle => {
+  beaten,
+}: Pick<Run, "part" | "at" | "castle" | "beaten">): Mettle => {
   if (at !== castle.boss) return foeMettleIn(part)
+  const isNew = part === 0 && !beaten[castle.rooms[castle.boss].template]
+  const toughness = LORDS.toughness + LORDS_EACH.toughness * part
   return {
     harm: LORDS.harm + LORDS_EACH.harm * part,
-    toughness: LORDS.toughness + LORDS_EACH.toughness * part,
+    toughness: isNew ? toughness * UNBEATEN : toughness,
   }
 }

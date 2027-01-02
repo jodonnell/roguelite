@@ -146,6 +146,8 @@ export const walkIn = (boss: FoeName, hero: HeroName, seed: number): Run => {
       part,
       last: part,
       lord,
+      // The first is easier until then.
+      beaten: { [lord]: 1 },
     })
     const { castle, rooms } = run
     if (rooms[castle.boss].foes[0].kind !== boss) continue
