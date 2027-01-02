@@ -28,7 +28,7 @@ const LEVELS: Readonly<Record<string, number>> = {
   "crumbailiff trick": 1.6,
   dandelord: 1.06,
   "dandelord trick": 0.88,
-  dingle: 1.13,
+  dingle: 0.83,
   "dingle trick": 1.34,
   dinnerGong: 1.73,
   "doubles 1": 1.25,
