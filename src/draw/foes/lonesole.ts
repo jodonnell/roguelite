@@ -11,7 +11,7 @@ import {
 import type { Glass, Shape } from "../glass/paintPart"
 import { creep, easeOut, overshoot } from "../pose"
 import type { Foe } from "@/src/sim/foes/foe"
-import { WINDUP } from "@/src/sim/foes/lonesole"
+import { REST, WINDUP } from "@/src/sim/foes/lonesole"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 import { stirLonesole } from "./lonesoleStirs"
@@ -379,23 +379,27 @@ export const lonesole: FoeGlass = {
     // It hangs out of the top when there is nothing left to say.
     tongue: {
       on: "shaft",
-      at: [12, -70],
+      at: [4, -72],
       isBehind: true,
-      late: 0.35,
-      bends: [-0.7, -0.5, -0.25, 0.05, 0.35, 0.65, 0.9, 1.1, 1.25, 1.35],
+      late: 0.3,
       glass: [
         {
           points: [
-            0, -13, 26, -15, 48, -16, 62, -12, 68, 0, 62, 12, 48, 16, 26, 15, 0,
-            13,
+            -17, 8, -17, -18, -2, -34, 24, -37, 50, -29, 66, -8, 67, 16, 54, 28,
+            40, 18, 38, -2, 28, -10, 16, -6, 15, 8,
           ],
           colors: [TONGUE],
+          light: 1.1,
           outer: 5,
           painted: {
             deep: "#5a1c5e",
             high: "#ffb4b0",
-            round: 12,
-            strokes: [line([3, 0, 30, 1, 56, 0], 3.4, { strength: 0.7 })],
+            round: 15,
+            strokes: [
+              line([0, -8, 8, -20, 28, -23, 46, -14, 53, 4, 54, 16], 3.4, {
+                strength: 0.7,
+              }),
+            ],
           },
         },
       ],
@@ -607,6 +611,18 @@ export const lonesole: FoeGlass = {
             lidFront: { y: 7, turn: 0.25 },
           },
           steps: 12,
+          ease: easeOut,
+        },
+        // It has got it off. It pulls itself together.
+        {
+          after: REST.tears - 4,
+          pose: {
+            ...shut,
+            shaft: { tall: -0.08 },
+            lidBack: { y: 3 },
+            lidFront: { y: 3 },
+          },
+          steps: 10,
           ease: easeOut,
         },
       ],

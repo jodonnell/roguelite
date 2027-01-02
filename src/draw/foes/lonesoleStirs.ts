@@ -199,8 +199,11 @@ const sticks = ({ moodSteps }: Foe, slant: number): Pose => {
   // The second time it does so with all its might.
   const tug = Math.max(...tugs.map((from, i) => pull(from) * (0.75 + i * 0.35)))
   const shakes = Math.sin(moodSteps * 1.5) * tug
-  const pants = Math.sin(moodSteps * 0.3) * rising(moodSteps, 8, 16) * (1 - tug)
-  const gone = rising(moodSteps, tears - 4, tears + 5)
+  const pants =
+    Math.sin(moodSteps * 0.3) *
+    rising(moodSteps, 8, 16) *
+    (1 - rising(moodSteps, tears - 8, tears)) *
+    (1 - tug)
   const free = during(moodSteps, tears, ends)
   const smears = moodSteps < 4 ? 1 - moodSteps / 5 : 0
   return {
@@ -216,10 +219,7 @@ const sticks = ({ moodSteps }: Foe, slant: number): Pose => {
     loopFront: { turn: -pants * 0.12 - tug * 0.5 },
     lidBack: { turn: tug * 0.45, y: pants * 2 },
     lidFront: { turn: -tug * 0.1, y: pants * 2 },
-    tongue: {
-      wide: pants * 0.08 - gone,
-      tall: -tug * 0.35 - gone * (1 - tug * 0.35),
-    },
+    tongue: { turn: pants * 0.1, wide: pants * 0.05, tall: -tug * 0.3 },
     blaze: lit(Math.max(0, 1 - moodSteps / 9)),
     // It points up, and is hidden at -1.
     wake: {
