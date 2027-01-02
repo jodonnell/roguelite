@@ -133,6 +133,14 @@ describe("Old Cornerstone", () => {
 })
 
 describe("Matron Hush", () => {
+  it("is out of breath after her sweep, and keeps her hands off the gold", () => {
+    const { run, hero, foe } = meet("overdue")
+    hero.safeSteps = 0
+    untilTrick(run, foe)
+    playUntil(run, () => foe.dazedSteps > 60, {}, 300)
+    expect(foe.purse).toBe(0)
+  })
+
   it("comes from behind", () => {
     const { run, hero, foe } = meet("overdue")
     untilTrick(run, foe)
