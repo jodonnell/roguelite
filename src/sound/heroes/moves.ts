@@ -88,16 +88,10 @@ export const swings: Partial<Record<HeroName, Swing>> = {
       ...hum,
     })
   },
-  /** A key as long as an arm: brass, and its ring rattles. */
+  /** A whole door takes a lot of air along, and its hinges complain. */
   doorward(synth, { at }) {
-    rush(synth, 900, 460, at, 0.46, 0.14)
-    bar(synth, { pitch: vary(494, 0.03), after: at, length: 0.09, loud: 0.13 })
-    bar(synth, {
-      pitch: vary(622, 0.03),
-      after: at + 0.05,
-      length: 0.06,
-      loud: 0.09,
-    })
+    rush(synth, 680, 300, at, 0.56, 0.17)
+    creak(synth, { from: 190, to: 260, attack: 0.05, length: 0.06, loud: 0.16 })
   },
   /** A shove of a lance as long as a room. */
   warhorse(synth, { at }) {
@@ -146,9 +140,10 @@ export const hits: Partial<Record<HeroName, (synth: Synth) => void>> = {
     knock(synth, { pitch: 294, loud: 0.42 })
     gulp(synth, { from: 392, to: 220, after: 0.04, length: 0.14, loud: 0.34 })
   },
+  // Three planks, and the latch rattles.
   doorward(synth) {
-    bar(synth, { pitch: vary(392), length: 0.2, loud: 0.42 })
-    click(synth, { pitch: 294, loud: 0.34, after: 0.02, length: 0.05 })
+    knock(synth, { pitch: 139, loud: 0.7, length: 0.14 })
+    click(synth, { pitch: 294, loud: 0.24, after: 0.05, length: 0.05 })
   },
   // Ash wood, that would like to split.
   warhorse(synth) {
