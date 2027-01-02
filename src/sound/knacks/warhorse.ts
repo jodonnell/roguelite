@@ -44,7 +44,6 @@ export const warhorse: KnackSounds = {
   fullTilt(synth) {
     bar(synth, { pitch: 830, length: 0.6, loud: 0.17 })
     bar(later(synth, 0.07), { pitch: 1245, length: 0.7, loud: 0.13 })
-    neigh(synth, 520, 0.1)
   },
   rear: (synth) => neigh(synth, vary(430), 0.13),
   wheel(synth) {
