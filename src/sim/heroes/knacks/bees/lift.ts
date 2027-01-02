@@ -107,7 +107,7 @@ const callHome = (state: BeekeeperKnack, run: Run) => {
   )
   for (const bee of state.bees) {
     if (all.includes(bee)) setTask(bee, "called")
-    else if (bee.task !== "down") setTask(bee, "home")
+    else if (bee.task !== "down" && bee.task !== "home") setTask(bee, "home")
   }
   if (foe) state.swoop = { foe: foe.id, steps: 0, bees: all.length }
   const at = { x: hero.x, y: hero.y - hero.height }

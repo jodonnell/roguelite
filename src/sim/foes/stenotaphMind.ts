@@ -92,7 +92,7 @@ export const floorUnder = (grid: Grid, x: number, from: number): number => {
 }
 
 /** One word rings in him for so long before the next one can. */
-const DEAF_STEPS = 9
+const DEAF_STEPS = 11
 /** So long he leans right over if his own book has caught him, and each blow does more. */
 export const CAUGHT_STEPS = 160
 /** He can't stand up straight then, and hasn't got his pen. */

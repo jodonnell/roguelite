@@ -208,8 +208,8 @@ export const doubleBed: Character = {
     hatch(cut, MOON.x, MOON.y)
     wardrobe(cut, 26.6, 17)
     // The way down, from ledge to ledge
-    for (const x of [25.4, 28.8, 3.6]) {
-      beam(cut, [x, x < 10 ? 22 : 20, x, 33], 8, {
+    for (const x of [23.5, 30.4]) {
+      beam(cut, [x, 21, x, 33], 8, {
         colors: TIMBER,
         light: 0.42,
         cut: level(170),

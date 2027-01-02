@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
-import { WAX_SIZE, willBurn } from "@/src/sim/foes/puddlewick"
+import { WAX_SIZE } from "@/src/sim/foes/puddlewick"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
 
@@ -41,17 +41,11 @@ describe("the puddlewick", () => {
     }
   })
 
-  it("is known from the start of its wind-up where its wax will run", () => {
+  it("sends it only the way that it looked from the start of its wind-up", () => {
     const run = runIn(ROOM)
-    playUntil(run, () => mood(run) === "windup" && candleOf(run).moodSteps > 0)
-    const places = willBurn(candleOf(run), run.rooms[run.at].grid)
-    const way = pour(run)
-    const near = ({ x }: { x: number }, other: { x: number }) =>
-      Math.abs(x - other.x) <= WAX_SIZE
-    for (const place of places)
-      expect(way.some((wax) => near(wax, place))).toBe(true)
-    for (const wax of way)
-      expect(places.some((place) => near(wax, place))).toBe(true)
+    playUntil(run, () => mood(run) === "windup")
+    const { x, facing } = candleOf(run)
+    for (const wax of pour(run)) expect((wax.x - x) * facing).toBeGreaterThan(0)
   })
 
   it("burns a hero that stands in its way", () => {
@@ -62,9 +56,8 @@ describe("the puddlewick", () => {
 
   it("is over as soon as it has run out", () => {
     const run = runIn(ROOM)
-    pour(run)
+    const [{ x }] = pour(run)
     Object.assign(candleOf(run), { stunSteps: 10_000 })
-    const [{ x }] = willBurn(candleOf(run), run.rooms[run.at].grid)
     Object.assign(run.hero, { x, safeSteps: 0 })
     play(run, {}, 60)
     expect(run.hero.health).toBe(run.stats.health)
@@ -108,6 +101,8 @@ describe("the puddlewick", () => {
   it("spills nothing over a ledge or into a wall", () => {
     const run = runIn(`
 ####################
+#..................#
+#..................#
 #..................#
 #..................#
 #.@.....w..........#

@@ -101,7 +101,8 @@ describe("the family counts how often it has beaten a lord", () => {
     const beaten: Partial<Record<RoomName, number>> = {}
     for (const lord of LORDS) beaten[lord.boss] = 2
     const met = new Map(LORDS.map((lord) => [lord.boss, new Set<IdeaName>()]))
-    for (const seed of SEEDS) {
+    // A lord that isn't in every castle has its idea in about one of ten.
+    for (let seed = 1; seed <= 40; seed += 1) {
       let run = newRun({ seed, part, last: LORDS.at(-1)?.part, beaten })
       // Each part may have another lord than its first.
       const { castle } = run
