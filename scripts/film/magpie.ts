@@ -61,6 +61,35 @@ const against =
     }
   }
 
+/** A bot goes through an area with her, and has seen some of it already. */
+const roams =
+  (part: number, { seed = 1000, skips = 500, steps = 700 } = {}) =>
+  (): Scene => {
+    const heir = { name: "Wren", hero: "magpie", quirk: "storyteller" } as const
+    const levels = outfitFor(2000 * part, seed)
+    const stats = statsOf(heir, levels, { worn: {} })
+    const last = part
+    const run = startRun({
+      color: 0,
+      random: seed,
+      heir,
+      levels,
+      stats,
+      part,
+      last,
+    })
+    const bot = createBot(run, LEVELS.player, { random: seedRandom(seed + 7) })
+    return {
+      game: gameOf(run),
+      step(buttons) {
+        run.hero.health = run.stats.health
+        stepRun(run, run.ending ? buttons : { ...buttons, ...bot.input() })
+      },
+      skips,
+      steps,
+    }
+  }
+
 /** Her stabs, a dash through a blow, and what she took out of it thrown back. */
 const snatching = () => {
   let at = { x: 0, y: 0 }
@@ -74,25 +103,60 @@ const snatching = () => {
     press(step, run) {
       const [foe] = run.rooms[run.at].foes
       if (foe) {
-        // It strikes while she dashes, and is calm before and after that.
-        const mood = step > 70 && step < 100 ? "strike" : "rest"
+        // It winds up until she has taken that from it.
+        const { knack } = run.hero
+        const isTaken = knack?.of === "magpie" && foe.id in knack.robbed
+        const mood = step > 14 && !isTaken ? "windup" : "rest"
         Object.assign(foe, { ...at, mood, moodSteps: 0, vx: 0, vy: 0 })
         foe.facing = -1
       }
       return {
-        right: step < 9 || step === 74,
-        attack: step > 12 && step < 60,
-        dash: step === 75,
-        left: step > 100 && step < 103,
-        spell: step === 128,
+        right: step < 20,
+        dash: step === 30,
+        spell: step === 78,
+        left: step > 100 && step < 120,
+        attack: step > 112,
       }
     },
-    steps: 200,
+    steps: 170,
   })
 }
 
+/** Her stabs each way, on the floor and off it, at a foe that stays where it is. */
+const stabbing = () =>
+  inRoom({
+    hero: "magpie",
+    stage(run) {
+      alone(run)
+      const foe = put(run, "candleback", { away: 2, health: 900 })
+      foe.mood = "rest"
+    },
+    press(step, run) {
+      const [foe] = run.rooms[run.at].foes
+      const { hero } = run
+      if (foe) Object.assign(foe, { mood: "rest", moodSteps: 0, vx: 0, vy: 0 })
+      const high = { x: hero.x, y: hero.y - 190 }
+      if (foe && step === 46) Object.assign(foe, high)
+      if (foe && step > 46 && step < 90) Object.assign(foe, { y: high.y })
+      if (foe && step === 90)
+        Object.assign(foe, { x: hero.x + 90, y: hero.y - 120 })
+      return {
+        attack: step > 10 && step % 14 < 3,
+        up: step > 46 && step < 90,
+        jump: step > 92 && step < 112,
+        right: step > 118 && step < 130,
+        down: step > 130,
+      }
+    },
+    steps: 190,
+  })
+
 export const magpieFilms: Readonly<Record<string, () => Scene>> = {
   "magpie-snatch": snatching,
+  "magpie-stabs": stabbing,
+  ...Object.fromEntries(
+    [0, 1, 2, 3, 4].map((part) => [`magpie-roams-${part + 1}`, roams(part)]),
+  ),
   "magpie-crab": against("bellChamber", { spent: 2000 }),
   "magpie-duet": against("organLoft", { spent: 3500 }),
   "magpie-goose": against("dryingLoft", { spent: 5000 }),

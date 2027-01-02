@@ -33,11 +33,17 @@ export const warhorse: KnackSounds = {
     hoof(synth, 0.35)
     bar(synth, { pitch: vary(620, 0.03), length: 0.35, loud: 0.2 })
   },
+  // The whole horse is behind it: a thud deep down, the wood, and the iron at its tip.
+  joust(synth) {
+    tone(synth, { from: 150, to: 46, length: 0.3, loud: 0.5, attack: 0.002 })
+    noise(synth, { from: 1500, to: 220, length: 0.16, loud: 0.34, q: 0.8 })
+    bar(later(synth, 0.02), { pitch: vary(370, 0.03), length: 0.45, loud: 0.2 })
+    hooves(synth, [0.12, 0.19], 0.24)
+  },
   // The lance rings, and it is heard that nothing stops it now.
   fullTilt(synth) {
     bar(synth, { pitch: 830, length: 0.6, loud: 0.17 })
     bar(later(synth, 0.07), { pitch: 1245, length: 0.7, loud: 0.13 })
-    neigh(synth, 520, 0.1)
   },
   rear: (synth) => neigh(synth, vary(430), 0.13),
   wheel(synth) {

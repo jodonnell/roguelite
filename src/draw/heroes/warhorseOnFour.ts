@@ -1,10 +1,14 @@
-import { isAtFullTilt, isGalloping } from "@/src/sim/heroes/knacks/warhorse"
+import {
+  isAtFullTilt,
+  isGalloping,
+  STAMP_AT,
+} from "@/src/sim/heroes/knacks/warhorse"
 import type { Run } from "@/src/sim/state"
 import { along, between, line, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { easeOut, overshoot, swingOver } from "../pose"
 import type { HeroGlass } from "./figure"
-import { aim, type Change, hold, type Moves } from "./moves"
+import { aim, type Change, hold, type Moves, type Swing } from "./moves"
 import {
   COAT,
   COAT_DEEP,
@@ -22,7 +26,8 @@ import {
 
 /*
  * The war horse walks on its hind legs, as it has manners. But at a gallop it forgets
- * them, and is a horse: on all four, stretched out, with an empty saddle on its back.
+ * them, and is a horse: on all four, stretched out, with an empty saddle on its back. So
+ * it is as it rears for one, and in the two blows that end one: the lance, and the stamp.
  */
 
 /** The lance hangs at its side, and stays level whatever goes on beside it. */
@@ -118,14 +123,90 @@ const wheeling: Change = {
   farLegTurn: 1,
 }
 const DROP_STEPS = 4
+/** As on a monument: up on its haunches, and its forehooves beat the air. */
+const rearing = (time: number): Change => {
+  const paw = Math.sin(time * 0.7) * 9
+  return {
+    lean: -0.86,
+    tall: 1.04,
+    y: -34,
+    helmTurn: 0.5,
+    helmX: 4,
+    ...lance(-0.86, -0.5),
+    ...fore(86, -34 + paw, 70, -62 - paw),
+    nearLegX: -34,
+    nearLegTurn: 0.9,
+    farLegX: -52,
+    farLegTurn: 1.05,
+  }
+}
+/** Both forehooves are in the floor, with all of the horse over them. */
+const stamping: Change = {
+  lean: 0.2,
+  tall: 0.96,
+  y: -4,
+  helmX: 8,
+  helmY: 8,
+  helmTurn: 0.24,
+  ...lance(0.2, -0.16),
+  ...fore(64, 2, 48, 4),
+  nearLegX: -60,
+  nearLegY: -16,
+  nearLegTurn: 0.55,
+  farLegX: -74,
+  farLegY: -12,
+  farLegTurn: 0.8,
+}
+
+/** It sits back with the lance at its side, and then all of it goes into the point. */
+const joust: Swing = {
+  windup: {
+    lean: -0.14,
+    tall: 0.94,
+    bodyX: -12,
+    helmX: -6,
+    helmTurn: 0.2,
+    ...hold(-2, -58, 0.14),
+    ...fore(66, -34, 48, -46),
+    nearLegX: -38,
+    nearLegTurn: -0.45,
+    farLegX: -56,
+    farLegTurn: -0.25,
+  },
+  cuts: [
+    {
+      lean: 0.06,
+      tall: 0.9,
+      bodyX: 24,
+      helmX: 14,
+      helmY: 8,
+      helmTurn: 0.16,
+      ...hold(74, -56, -0.06),
+      ...fore(112, -20, 96, -38),
+      nearLegX: -66,
+      nearLegTurn: 1.25,
+      farLegX: -82,
+      farLegTurn: 1.45,
+    },
+  ],
+  ease: (part) => 1 - (1 - part) ** 5,
+}
 
 const moves: Partial<Moves> = {
   // So long is one bound, in which it needs all four.
   stride: 250,
   idle: () => ({ ...hold(34, -58, 0), ...fore(52, -6, 40, -6) }),
-  knack({ hero }, { stride }) {
+  swings: [joust],
+  knack({ hero }, { stride, time }) {
     const { knack } = hero
     if (knack?.of !== "warhorse") return null
+    if (hero.move === "swing") return null
+    if (knack.phase === "rear") return aim("rear", 8, easeOut, rearing(time))
+    if (knack.phase === "stamp") {
+      return knack.steps < STAMP_AT
+        ? aim("digIn", STAMP_AT - 2, easeOut, rearing(time))
+        : aim("stamp", 2, overshoot, stamping)
+    }
     if (knack.phase === "wheel") return aim("wheel", 4, easeOut, wheeling)
     if (!hero.isGrounded) return aim("leap", 6, easeOut, leaping(hero.vy))
     if (knack.steps < DROP_STEPS) return aim("drop", 2, overshoot, dropping)
@@ -313,11 +394,15 @@ const barrel: Glass = [
   },
 ]
 
-const isOnFour = ({ hero, ending }: Run) =>
-  hero.knack?.of === "warhorse" &&
-  !ending &&
-  ((isGalloping(hero.knack) && hero.move === "free") ||
-    (hero.knack.phase === "wheel" && hero.move === "dash"))
+const isOnFour = ({ hero, ending, weapon }: Run) => {
+  const { knack, move, swings, isHigh } = hero
+  if (knack?.of !== "warhorse" || ending) return false
+  const { phase, heavySwing } = knack
+  // What it has found is swung, and for that it gets up.
+  if (move === "swing") return heavySwing === swings && !isHigh && !weapon
+  if (move === "knack") return phase === "rear" || phase === "stamp"
+  return move === "free" ? isGalloping(knack) : phase === "wheel"
+}
 
 /** The same horse at a gallop: its head, its tail and its lance are as they were. */
 export const onFour = (upright: HeroGlass): HeroGlass["other"] => ({
@@ -325,6 +410,7 @@ export const onFour = (upright: HeroGlass): HeroGlass["other"] => ({
   glass: {
     ...upright,
     moves,
+    isThrust: true,
     isArmInFront: true,
     anatomy: {
       ...upright.anatomy,

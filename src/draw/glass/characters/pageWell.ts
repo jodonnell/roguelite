@@ -16,24 +16,17 @@ const SPINE = 960
 
 /** Stones that stick out of the wall: a row, how far they do, and from where. */
 const CORBELS = [
-  [16, 3, 1, 1],
+  [16, 4, 1, 1],
   [13, 5, 1, 1],
-  [10, 7, 1, 1],
+  [10, 6, 1, 1],
   [7, 5, 1, 1],
   [4, 10, 1, 1],
-  [27, 4, 1, 1],
-  [30, 6, 1, 1],
-  [21, 4, 2, 1],
-  [24, 5, 2, 1],
-  [16, 3, 31, -1],
-  [13, 5, 31, -1],
-  [10, 5, 31, -1],
-  [7, 6, 31, -1],
+  [19, 5, 1, 1],
+  [22, 5, 2, 1],
+  [25, 6, 1, 1],
+  [28, 6, 1, 1],
+  [10, 7, 31, -1],
   [4, 10, 31, -1],
-  [27, 4, 31, -1],
-  [30, 6, 31, -1],
-  [21, 4, 30, -1],
-  [24, 5, 30, -1],
 ] as const
 
 /** What props up the end of such a stone. */
@@ -283,27 +276,6 @@ export const pageWell: Character = {
       light: 0.62,
       cut: strips(0.4, 50),
       lead: 4,
-    })
-    // Ledges for who climbs up from the water: a comb, and a pair of spectacles
-    cut(limb([570, 2040, 640, 1900], [16, 16]), {
-      colors: GOLD,
-      light: 0.6,
-      cut: strips(1, 40),
-    })
-    cut(limb([740, 2040, 680, 1900], [16, 16]), {
-      colors: GOLD,
-      light: 0.6,
-      cut: strips(1, 40),
-    })
-    cut(limb([1170, 2040, 1240, 1900], [16, 16]), {
-      colors: GOLD,
-      light: 0.6,
-      cut: strips(1, 40),
-    })
-    cut(limb([1340, 2040, 1280, 1900], [16, 16]), {
-      colors: GOLD,
-      light: 0.6,
-      cut: strips(1, 40),
     })
     for (const side of [-1, 1] as const) {
       const at = (x: number) => SPINE + side * x

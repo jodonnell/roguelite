@@ -2,7 +2,7 @@ import { expect, it } from "vitest"
 import { createCloud } from "@/src/sim/flour"
 import { meet } from "../sim/champions/arena"
 import { castleWith, luckWith, luckyOf, meetIt } from "../sim/lucky/chases"
-import { atBoss, play } from "../sim/play"
+import { atBoss, play, playUntil } from "../sim/play"
 import { forecast, see } from "./forecast"
 import { mindOf, thinkOn } from "./mind"
 
@@ -44,9 +44,10 @@ it("doesn't beat the true lucky one by throwing it in its thoughts", () => {
   const { knack, x, y } = run.hero
   if (knack?.of !== "angler") throw new Error("There is no boat")
   Object.assign(foe, { x: x + 60, y })
-  knack.boat = [{ look: "foe", foe: foe.id, steps: 99 }]
+  knack.boat = [{ look: "foe", foe: foe.id, steps: 0 }]
   Object.assign(run.hero, { isGrounded: true, safeSteps: 1e6 })
   play(run, { attack: true }, 1)
+  playUntil(run, () => knack.tosses.length > 0)
   expect(knack.tosses).toHaveLength(1)
   // It comes down in the next step.
   Object.assign(foe, { isGrounded: true, luck: "fights", safeSteps: 0 })

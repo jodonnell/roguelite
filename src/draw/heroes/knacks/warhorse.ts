@@ -171,6 +171,22 @@ export const warhorse: KnackLook = {
             sparks.ring({ x: hero.x, y: hero.y - 60 }, 170, [GOLD, "#ffffff"])
             sparks.glow({ x: hero.x, y: hero.y - 60 }, 190, GOLD)
             break
+          // What was a gallop comes out at the other end.
+          case "joust":
+            sparks.crack(event, {
+              way: hero.facing > 0 ? 0 : Math.PI,
+              reach: 210,
+              colors: [GOLD, CREAM, "#ffffff"],
+              count: 5,
+            })
+            sparks.dust(feet, {
+              count: 9,
+              size: 24,
+              speed: 6,
+              vx: back * 8,
+              vy: -3,
+            })
+            break
           case "trample":
             sparks.crack(
               { x: hero.x, y: hero.y + 40 },
