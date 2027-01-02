@@ -36,3 +36,5 @@ Gold, finds and guests keep one going: an area brings one or two finds, a treasu
 5. **Areas 2 and 4 are both blue in a fight,** if not the same blue: the red of area 3 and the ochre of area 5 are seen at once. I'd give the night of area 4 a moonlit green or silver, so that one glance tells it from the library.
 
 Also seen: area 1 still has 4.4 kinds in a fight, and the same cast would help there. I left it to play-early.
+**Wrong outside of my job:** the angler beats Huffkin by standing there and striking, in 14 of 16 fights on main too. `standing.test.ts` plays two fights a
+hero, so it passes or fails by the dice: here it fails, and with the same dice main fails with the same four winners. Mend Huffkin, not the test.
