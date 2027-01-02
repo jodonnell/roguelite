@@ -3,7 +3,16 @@ import type { Mood } from "@/src/draw/moods/mood"
 import { CELL, type Grid } from "@/src/sim/grid"
 import type { RoomName } from "@/src/sim/rooms"
 import type { Plan } from "@/src/sim/rooms/template"
-import { atTwilight, atticMood, cutSwags, inDusk, isAttic } from "./attic"
+import {
+  atTwilight,
+  atticMood,
+  cutRafters,
+  cutSwags,
+  eveningOf,
+  inDusk,
+  isAttic,
+  LOW_SUN,
+} from "./attic"
 import { type Cells, createCells, isSlant } from "./cells"
 import { characters } from "./characters"
 import type { Character } from "./characters/character"
@@ -495,8 +504,14 @@ export const cutRoom = ({
     0.16 *
       Math.exp(-((x - onWall.x) ** 2 / 420000 + (y - onWall.y) ** 2 / 200000))
   const { x, y, width, height } = layerArea("wall", cells)
-  if (isSewn) cutSwags(wall.cut, { x, y, width, height }, seed)
-  else
+  if (isSewn) {
+    cutSwags(wall.cut, { x, y, width, height }, seed)
+    cutRafters(
+      receding(wall.cut),
+      (px, py) => toLayer("wall", cells, px, py),
+      cells,
+    )
+  } else
     wall.cut(box(x, y, width, height), {
       colors: mood.wall,
       light: wallLight,
@@ -525,7 +540,7 @@ export const cutRoom = ({
     })
   }
   if (hasWindow) {
-    cutWindow(wall, picture, mood, {
+    cutWindow(wall, isSewn ? eveningOf(picture) : picture, mood, {
       ...place,
       x: onWall.x,
       y: onWall.y + half.y,
@@ -644,7 +659,7 @@ export const cutRoom = ({
 
   // From one side, so that the beams cross the wall beside the window.
   const side = scatter(seed, 3) < 0.5 ? -1 : 1
-  const aside = side * (480 + scatter(seed, 4) * 320)
+  const aside = side * (480 + scatter(seed, 4) * 320) * (isSewn ? LOW_SUN : 1)
   return {
     sheets,
     sun: character.sun ?? {

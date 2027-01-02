@@ -175,6 +175,7 @@ export const dormitory: Character = {
   },
   stone: ["#403c58", "#484462", "#38344e", "#524e6e"],
   window: null,
+  windowsAt: [],
   shine: { x: at(MOON.x), y: at(MOON.y) },
   sun: { x: at(MOON.x), y: -400 },
   hasNave: false,

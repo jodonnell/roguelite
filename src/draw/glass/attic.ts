@@ -7,6 +7,7 @@ import { dull } from "./recede"
 import { scatter } from "./noise"
 import { ellipse, limb, type Points, type Spans } from "./shapes"
 import type { Cutter, Glass, Sheet } from "./sheet"
+import type { Picture } from "./windows/picture"
 import { stoneOf } from "./slants"
 
 /*
@@ -131,7 +132,7 @@ export const cutSwags = (cut: Cutter, area: Area, seed: number) => {
         mixed(color, "#5c2c48", 0.14),
       ],
       light: 0.46,
-      unlit: 0.36,
+      unlit: 0.31,
       cut: folds,
       lead: 6,
       inner: 2,
@@ -207,6 +208,12 @@ export const inDusk =
   (points, glass) =>
     cut(points, { ...glass, colors: duskOf(glass.colors) })
 
+/** The same window, with the evening behind it. */
+export const eveningOf = (picture: Picture): Picture => ({
+  ...picture,
+  draw: (cut, outline) => picture.draw(inDusk(cut), outline),
+})
+
 /** What a room says is the wall is so large a part of it. */
 const WALL_PART = 0.13
 
@@ -222,7 +229,8 @@ export const atTwilight =
       return Math.max(...along) - Math.min(...along)
     }
     const part = (reach(0) * reach(1)) / (cells.width * cells.height)
-    if (part > WALL_PART && !glass.shines) return
+    // Walls are boxes. Drapes and frames aren't, however large they are.
+    if (part > WALL_PART && points.length === 8 && !glass.shines) return
     cut(points, { ...glass, colors: duskOf(glass.colors) })
   }
 
@@ -267,5 +275,39 @@ export const cutSun = (cut: Cutter, size: number) => {
       light,
       cut: fan(0, low, part < 0.5 ? 1 : 14),
     })
+  }
+}
+
+/** So far aside of its usual place is the sun, which makes its rays low ones. */
+export const LOW_SUN = 2.4
+
+/** A pair of them comes down from each ridge, one to so many cells. */
+const RAFTER = { across: 32, down: 18, foot: 13 }
+
+/** The great timbers between the cloth and the room, each pair like a tent. */
+export const cutRafters = (
+  cut: Cutter,
+  place: (x: number, y: number) => Readonly<{ x: number; y: number }>,
+  cells: Cells,
+) => {
+  for (let top = 0; top < cells.rows; top += RAFTER.down) {
+    for (let left = 0; left < cells.columns; left += RAFTER.across) {
+      for (const way of [-1, 1]) {
+        const ridge = (left + RAFTER.across / 2) * CELL
+        const from = place(ridge, top * CELL)
+        const to = place(
+          ridge + way * (RAFTER.across / 2) * CELL,
+          (top + RAFTER.foot) * CELL,
+        )
+        cut(limb([from.x, from.y, to.x, to.y], [21]), {
+          colors: ["#5c3638", "#683e3c", "#523034"],
+          light: 0.42,
+          unlit: 0.6,
+          cut: strips(way * 0.7, 210),
+          lead: 8,
+          inner: 3,
+        })
+      }
+    }
   }
 }
