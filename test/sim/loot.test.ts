@@ -5,7 +5,7 @@ import { CELL, hasSpikes } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { rooms, type RoomName } from "@/src/sim/rooms"
 import { readPicture } from "@/src/sim/rooms/template"
-import { type Loot, scatterGold, spillCake } from "@/src/sim/loot"
+import { isWaiting, type Loot, scatterGold, spillCake } from "@/src/sim/loot"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { PROPS } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
@@ -94,6 +94,18 @@ describe("loot", () => {
       over: null,
     })
     playUntil(run, ({ hero }) => hero.health > 10)
+  })
+
+  it("stays there as a cake until somebody is hurt", () => {
+    const run = floor("#......@.......#")
+    spillCake(run, run.hero.x, run.hero.y - CELL)
+    play(run, {}, 200)
+    const [cake] = roomOf(run).loot
+    expect(isWaiting(run, cake)).toBe(true)
+    run.hero.health -= 1
+    expect(isWaiting(run, cake)).toBe(false)
+    playUntil(run, ({ hero }) => hero.health === run.stats.health)
+    expect(roomOf(run).loot).toEqual([])
   })
 
   it("lets a plunge bounce off a jar", () => {
