@@ -55,7 +55,7 @@ import {
 } from "./moments/bossEnd"
 import { createHollowFigure } from "./hollow"
 import { type Lean, leanOf } from "./lucky/pose"
-import type { Pressed } from "./oomph/body"
+import type { Pressed } from "./blows/body"
 import { createPairsView, hungOf, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"

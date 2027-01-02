@@ -9,7 +9,7 @@ import { alone, inRoom, put, type Press, type Scene } from "./stage"
 
 /*
  * Twenty typical moments of a fight, with all nine heroes, to see where its energy goes:
- * `npm run film oomph-`, and with `--oomph=2` as `src/session/oomph.ts` has them.
+ * `npm run film weight-`. How heavy each is, is in `src/session/blows.ts`.
  */
 
 type Moment = Readonly<{
@@ -145,13 +145,13 @@ const moments: Readonly<Record<string, Moment>> = {
   },
 }
 
-export const oomphFilms: Readonly<Record<string, () => Scene>> = {
+export const weightFilms: Readonly<Record<string, () => Scene>> = {
   ...Object.fromEntries(
     Object.entries(moments).map(([name, one]) => [
-      `oomph-${name}`,
+      `weight-${name}`,
       () => moment(one),
     ]),
   ),
-  "oomph-open": openFilms["open-tollcrab"],
-  "oomph-lord": lordFilms["boss-ends-tollcrab"],
+  "weight-open": openFilms["open-tollcrab"],
+  "weight-lord": lordFilms["boss-ends-tollcrab"],
 }

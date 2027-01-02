@@ -64,7 +64,7 @@ import { createRecallsView } from "./revenge/recalls"
 import { createClearedWords } from "./moments/cleared"
 import { createPrizeView } from "./moments/prize"
 import type { Hands } from "./pages/page"
-import { createOomph } from "./oomph"
+import { createBlowsView } from "./blows"
 import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
 import { createRoomName } from "./roomName"
@@ -146,7 +146,7 @@ export const createView = (
   preloadFoes()
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
-  const foes = createFoesView(flashes, (foe) => oomph.bodyOf(foe))
+  const foes = createFoesView(flashes, (foe) => blows.bodyOf(foe))
   const geese = createGeeseView()
   const friend = createFriendView()
   const entrance = createEntranceView()
@@ -161,7 +161,7 @@ export const createView = (
   const effects = createEffects(hands.comfort, flashes, room.window)
   const hero = createHeroView(effects.sparks)
   const { comfort } = hands
-  const oomph = createOomph({ comfort, flashes, room, hero })
+  const blows = createBlowsView({ comfort, flashes, room, hero })
   const haste = createHasteView()
   const sweep = createSweepView(hero.view)
   const fun = createFunView()
@@ -501,7 +501,7 @@ export const createView = (
       flashes.step()
       room.step(now, [...furniture.lights(), ...traps.lights()])
       for (const { step } of layers) step?.(now)
-      oomph.step(now)
+      blows.step(now)
       iris.step(now)
       plate.step(now)
       hud.step(now, seen)
@@ -541,7 +541,7 @@ export const createView = (
       run.renderable = screen.name !== "run" || !isUnready(screen)
       if (screen.name === "run" && !screen.isPaused) {
         const shaken = effects.shake()
-        const shoved = oomph.shove(alpha)
+        const shoved = blows.shove(alpha)
         const x = shaken.x + shoved.x
         const y = shaken.y + shoved.y
         const pixels = root.scale.x * app.renderer.resolution
