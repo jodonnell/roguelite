@@ -5,12 +5,12 @@ import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
-const WALK_SPEED = 2.2
+const WALK_SPEED = 2.6
 const NOTICES = 12 * CELL
 /** It would rather stand as far off as its circles are wide. */
 const LIKES = 5 * CELL
-const IDLE_STEPS = 62
-const WINDUP_STEPS = 60
+const IDLE_STEPS = 70
+const WINDUP_STEPS = 64
 /** From here on in the wind-up its legs are set: there is time to get in or out. */
 export const AIMED_STEPS = 30
 /** How far from its own middle the line may be. */
@@ -18,8 +18,8 @@ const LEAST = 3.4 * CELL
 const MOST = 7 * CELL
 /** In so many steps it is once around, and then the line stands for as long as this. */
 export const SWEEP_STEPS = 26
-export const STRIKE_STEPS = 132
-const REST_STEPS = 50
+export const STRIKE_STEPS = 112
+const REST_STEPS = 60
 /** It is giddy from turning, and each blow counts for more. */
 const GIDDY_SOFTNESS = 1.6
 /** The line is so thick, and is hit in pieces of this length. */
@@ -27,12 +27,12 @@ export const LINE = 20
 const PIECE = 26
 const CUTS = 14
 const FULL = 2 * Math.PI
-/** Its circles are around its hinge, and not around its feet. */
-const HINGE_UP = 70
+/** Its circles are around the foot that it has set down. */
+const NEEDLE_UP = 12
 
 export const middleOfCircle = ({ x, y }: Pick<Foe, "x" | "y">) => ({
   x,
-  y: y - HINGE_UP,
+  y: y - NEEDLE_UP,
 })
 
 /** How much of its circle is there after so many steps of a strike, from 0 to 1. */
@@ -68,22 +68,21 @@ const takeMeasure = (foe: Foe, { hero }: Run) => {
 }
 
 /**
- * A pair of compasses that likes everybody at a distance. It takes that of the hero, and
+ * A pair of compasses, twice as tall as a hero, that likes everybody at a distance. It takes that of the hero, and
  * draws a circle just as wide: whoever keeps the distance is on the line. Get in, and
  * it is giddy, and nobody gets in after you. Get out, and it is safe in there.
  */
 export const circumspect: FoeKind = {
   name: "Circumspect",
   mark: "A",
-  width: 74,
-  height: 122,
+  width: 104,
+  height: 246,
   health: 34,
   weight: 1.3,
   touch: 12,
   gold: 15,
   // Those that come to the hero have to get over the line, or are shut in with it.
-  goesWith: ["candleback", "omnibus", "gavelkind"],
-  bestWith: ["gavelkind"],
+  goesWith: ["alphabite", "omnibus", "slipsmith"],
   softness: ({ mood, moodSteps }) =>
     mood === "strike" && moodSteps > SWEEP_STEPS ? GIDDY_SOFTNESS : 1,
   parts: (foe) =>

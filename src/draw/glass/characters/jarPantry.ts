@@ -191,7 +191,7 @@ export const jarPantry: Character = {
     })
     // A glow round the storm
     cut(ellipse(JAR, at(12), at(5.6), at(4.9), 40), {
-      colors: ["#6a5cd0", "#7868dc", "#5c50c4", "#8a78e4"],
+      colors: ["#c8703c", "#d47c44", "#b86434", "#dc8a50"],
       light: 0.62,
       unlit: 0.7,
       shines: true,

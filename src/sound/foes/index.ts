@@ -4,6 +4,7 @@ import { champions } from "@/src/sim/champions"
 import { TRICK } from "@/src/sim/champions/champion"
 import { type PairName, pairs } from "@/src/sim/pairs"
 import { ringAlarm } from "./alarm"
+import { alphabite } from "./alphabite"
 import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { bridegone } from "./bridegone"
@@ -58,6 +59,7 @@ import type { Synth } from "../synth"
 
 /** The foes with a voice of their own. The others have a plain one. */
 export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
+  alphabite,
   battledore,
   biter,
   bridegone,
