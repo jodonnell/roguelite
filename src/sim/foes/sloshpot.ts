@@ -19,8 +19,10 @@ export const WINDUP_STEPS = 72
 export const LETS_GO = 3
 const STRIKE_STEPS = 18
 const REST_STEPS = 100
-/** It keeps so far aside of the hero, and its bottom so high over the hero's feet. */
+/** It keeps so far aside of the hero, and so far from another one. */
 const ASIDE = 4.5 * CELL
+const APART = 3.5 * CELL
+/** Its bottom is so high over the hero's feet. */
 const HIGH = 3.4 * CELL
 /** Empty, it sinks until it is as high as this. */
 const LOW = 0.5 * CELL
@@ -38,7 +40,7 @@ const LEAST_FLIGHT = 58
 const WIDTH = 194
 /** What it has beside its body: its two lids, and the ball that it holds up behind it. */
 const LIDS = { behind: 0, up: 108, width: 240, height: 96 }
-const HELD = { behind: 50, up: 148, width: 108, height: 116 }
+const HELD = { behind: 54, up: 150, width: 114, height: 120 }
 /** A crowned one holds its crown up there too. */
 const CROWNED = { ...HELD, up: 168, height: 160 }
 /** From this step of its wind-up on, its ball is large enough to be hit. */
@@ -77,7 +79,12 @@ const heightFor = (foe: Foe, { hero, rooms, at }: Run, high: number) => {
 /** Flaps to a place beside the hero, and as high as it is told to. */
 const flapTo = (foe: Foe, run: Run, high: number, acceleration: number) => {
   const side = foe.x < run.hero.x ? -1 : 1
-  const x = run.hero.x + side * ASIDE
+  // Those that were here first are nearer, so that no two are in one place.
+  const before = run.rooms[run.at].foes.filter(
+    ({ kind, id, x }) =>
+      kind === foe.kind && id < foe.id && x < run.hero.x === side < 0,
+  )
+  const x = run.hero.x + side * (ASIDE + before.length * APART)
   const y = heightFor(foe, run, high)
   flyBy(foe, x - foe.x, y - foe.y, TOP_SPEED, acceleration)
 }

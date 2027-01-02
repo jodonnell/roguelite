@@ -79,6 +79,18 @@ describe("the sloshpot", () => {
     expect(pot.y - highest()).toBeGreaterThan(before)
   })
 
+  it("keeps out of the place of another one", () => {
+    const run = runIn(ROOM.replace("s...", "ss.."))
+    run.hero.safeSteps = 1e5
+    const [one, other] = run.rooms[run.at].foes
+    playUntil(
+      run,
+      () => Math.abs(one.x - other.x) > foes.sloshpot.width * 0.75,
+      {},
+      300,
+    )
+  })
+
   it("throws it under a low ceiling too", () => {
     const run = runIn(LOW_ROOM)
     playUntil(run, ({ shots }) => shots.length > 0)

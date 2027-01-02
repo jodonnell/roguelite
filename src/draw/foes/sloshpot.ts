@@ -4,7 +4,7 @@ import { LETS_GO, WINDUP_STEPS } from "@/src/sim/foes/sloshpot"
 import { clamp01, smoothFrom } from "../between"
 import { line, ring, round, spot, wash } from "../glass/brush"
 import type { Look } from "../glass/gaze"
-import type { Glass } from "../glass/paintPart"
+import type { Glass, Shape } from "../glass/paintPart"
 import { creep, type Ease, easeIn, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
@@ -24,6 +24,15 @@ const TONGUE = "#a04ae8"
 const glass = { deep: BLUE_DEEP, high: BLUE_HIGH }
 const ink = { deep: INK_DEEP, high: INK_HIGH }
 const brass = { deep: "#7a2a4c", high: "#fff0a0" }
+
+/** A mouth: nothing shines in there. */
+const hole = (points: readonly number[], outer = 2): Shape => ({
+  points,
+  colors: [NIGHT],
+  light: 0.4,
+  outer,
+  painted: { strokes: [spot(points, NIGHT)] },
+})
 
 /** It has seen its chance: for so long it only starts, before it gathers. */
 const STARTS = 9
@@ -110,8 +119,16 @@ const side = Math.sqrt(JAM ** 2 - LEVEL ** 2)
 const jam: Glass = [
   {
     points: [
-      ...[-side, LEVEL - 3, -side * 0.5, LEVEL - 5, 0, LEVEL + 1],
-      ...[side * 0.5, LEVEL - 5, side, LEVEL - 3],
+      -side,
+      LEVEL - 3,
+      -side * 0.5,
+      LEVEL - 5,
+      0,
+      LEVEL + 1,
+      side * 0.5,
+      LEVEL - 5,
+      side,
+      LEVEL - 3,
       ...ring(0, 0, JAM, JAM, 0.28, Math.PI - 0.28),
     ],
     colors: [INK],
@@ -195,9 +212,7 @@ const EYES = {
 } as const
 const eyes = (look: Look) => lamps(EYES, look)
 
-const dark = (points: readonly number[]): Glass => [
-  { points, colors: [NIGHT], light: 0.5, outer: NO_LEAD, painted: {} },
-]
+const dark = (points: readonly number[]): Glass => [hole(points)]
 
 /** Full of air, on both sides of its mouth. */
 const cheeks = (size: number): Glass =>
@@ -224,17 +239,8 @@ const ballFace = (look: Look): Glass => [
     },
     look,
   ),
-  disc(
-    10,
-    -BALL + 25,
-    look === "wide" ? 9 : 6,
-    look === "wide" ? 8 : 3,
-    NIGHT,
-    {
-      light: 0.5,
-      outer: NO_LEAD,
-      painted: {},
-    },
+  hole(
+    look === "wide" ? round(10, 25 - BALL, 9, 8) : round(10, 25 - BALL, 7, 3),
   ),
 ]
 
@@ -276,7 +282,7 @@ export const ballTop = ({ moodSteps }: Foe) => {
   const grown = climbs(clamp01((moodSteps - STARTS) / (HAS_IT - STARTS)))
   const swells = clamp01((moodSteps - HAS_IT) / (DUCKS_AT - HAS_IT))
   const stretched = smoothFrom(DUCKS_AT, DUCKS_AT + 7, moodSteps)
-  return 2 * BALL * (grown * 1.08 + swells * 0.12 + stretched * 0.3)
+  return 2 * BALL * (grown * 1.08 + swells * 0.12 + stretched * 0.4)
 }
 
 /** It shakes under all that, a little more all the time. */
@@ -291,6 +297,18 @@ const strains: Stirs = ({ foe: { moodSteps } }) => {
     ink: { turn: boil * 0.3 },
     ball: { wide: boil * 0.05, tall: -boil * 0.05 },
     blob: { tall: boil * 0.2 },
+  }
+}
+
+/** It has thrown itself along with its ball, and dangles to and fro. */
+const dangles: Stirs = ({ foe: { moodSteps } }) => {
+  const since = Math.max(0, moodSteps - LETS_GO - 3)
+  const sway = Math.sin(since * 0.55) * Math.exp(-since * 0.07)
+  return {
+    all: { turn: sway * 0.2 },
+    pot: { tall: -sway * 0.07, wide: sway * 0.05 },
+    farWing: { turn: sway * 0.4 },
+    ink: { turn: -sway * 0.5 },
   }
 }
 
@@ -337,7 +355,7 @@ const flaps: Stirs = ({ time, ahead, down }) => {
 
 const stirsIn = ({ mood, isAsleep }: Foe): Stirs => {
   if (isAsleep) return sleeps
-  return { idle: flaps, windup: strains, strike: () => ({}), rest: pants }[mood]
+  return { idle: flaps, windup: strains, strike: dangles, rest: pants }[mood]
 }
 
 /** A full pot of jam that is easily upset, and flies on its own two lids. */
@@ -428,6 +446,8 @@ export const sloshpot: FoeGlass = {
             strokes: [
               wash([-46, -44, -41, -64, -29, -80], 10, 0.85, "#d8fff8"),
               wash([48, -28, 50, -46, 44, -62], 5, 0.5, "#8ae8ff"),
+              line([-38, -18, -22, -6, 2, -3, 24, -8], 3.4, { paint: "light" }),
+              wash([28, -78, 36, -66, 40, -54], 6, 0.7, "#f0fffc"),
               // Marks that tell how much is left.
               ...[-58, -47, -36].map((y) =>
                 line([42, y, 53, y + 1], 2.4, { width: [2.4], strength: 0.55 }),
@@ -463,10 +483,8 @@ export const sloshpot: FoeGlass = {
       gazes: 3,
       wears: faceOf,
       looks: {
-        idle: dark([-15, -6, -6, 0, 7, -1, 17, -8, 13, 4, 2, 9, -11, 5]),
-        starts: [
-          disc(0, 0, 7, 8, NIGHT, { light: 0.5, outer: 2, painted: {} }),
-        ],
+        idle: dark([-18, -9, -7, -2, 7, -3, 19, -11, 15, 4, 2, 11, -13, 5]),
+        starts: [hole(round(0, 0, 7, 8), 2)],
         // Its lips are pressed together, and its cheeks are full.
         strains: [
           ...cheeks(13),
@@ -477,19 +495,15 @@ export const sloshpot: FoeGlass = {
           ...dark([-9, 0, -4, -7, 5, -7, 10, 0, 5, 6, -5, 6]),
         ],
         lets: [
-          disc(0, 4, 21, 20, NIGHT, { light: 0.5, outer: 3, painted: {} }),
+          hole(round(0, 4, 21, 20), 3),
           disc(0, 15, 13, 8, TONGUE, {
             light: 1.3,
             outer: NO_LEAD,
             painted: ink,
           }),
         ],
-        spent: [
-          disc(0, 2, 13, 9, NIGHT, { light: 0.5, outer: 2.4, painted: {} }),
-        ],
-        asleep: [
-          disc(0, 1, 6, 5, NIGHT, { light: 0.5, outer: 2, painted: {} }),
-        ],
+        spent: [hole(round(0, 2, 13, 9), 2.4)],
+        asleep: [hole(round(0, 1, 6, 5), 2)],
       },
     },
     tongue: {
@@ -581,9 +595,9 @@ export const sloshpot: FoeGlass = {
           pose: {
             all: { turn: -0.66, x: 30 },
             pot: { wide: 0.24, tall: -0.2 },
-            nearWing: { turn: 1.35 },
-            farWing: { turn: 0.74, wide: 0.3 },
-            ball: { wide: 0.26, tall: 0.5 },
+            nearWing: { turn: 1.05, wide: 0.1 },
+            farWing: { turn: 0.74, wide: 0.34 },
+            ball: { wide: 0.34, tall: 0.6 },
             blob: { tall: -1, wide: -0.2 },
             runs: { tall: -0.5 },
             ink: { wide: -0.8, tall: -0.8, y: 38 },
