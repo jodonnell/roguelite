@@ -312,6 +312,23 @@ const moves: Partial<Moves> = {
     farLegY: -8,
     farLegTurn: 0.35 + Math.sin(time * 0.6) * 0.45,
   }),
+  // It pulls its head in, and the boat comes down over it.
+  hurt: {
+    lean: -0.28,
+    tall: 0.9,
+    bodyY: 6,
+    helmX: -4,
+    helmY: 15,
+    helmTurn: 0.2,
+    ...hold(68, -70, -0.7),
+    farHandX: -56,
+    farHandY: -86,
+    nearLegX: 32,
+    nearLegY: -10,
+    nearLegTurn: -0.9,
+    farLegX: -4,
+    farLegTurn: -0.3,
+  },
   // Head first, like a boat that slides into the water.
   dashing: {
     lean: 0.95,
