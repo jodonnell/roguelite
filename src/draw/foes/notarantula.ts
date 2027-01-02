@@ -72,6 +72,8 @@ const mouthOf = (foe: Foe): keyof typeof mouths => {
 }
 
 const DOWN = Math.PI / 2
+/** What she does in this mood is all in `notarantulaActs.ts`. */
+const ACTED = { pose: {} } as const
 const LOST = { isLost: true } as const
 const ON_BODY = { ...LOST, on: "body" } as const
 const ON_HEAD = { ...LOST, on: "head" } as const
@@ -152,8 +154,7 @@ export const notarantula: FoeGlass = {
     farInk: { ...INKY, on: "farCPen", at: nibOf("farC"), glass: ink },
     arc: { ...INKY, at: [0, 0], glass: arcOf(198, 300, 78) },
   },
-  // She is moved by `notarantulaActs.ts`, as her feet have to stay where they are.
-  poses: { idle: { pose: {} } },
+  poses: { idle: ACTED, windup: ACTED, strike: ACTED, rest: ACTED },
   stirs,
   splinters: [WAX, VELLUM, BRASS, INK],
 }
