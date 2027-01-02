@@ -60,43 +60,16 @@ vec3 northAt(vec2 at, float t, vec2 room) {
   return mix(vec3(.85, .22, 1.), vec3(.34, 1., .5), smoothstep(.3, .8, band)) * light * 1.8;
 }`
 
-/** Somebody reads in an old book, and its lines run over the walls as light. */
-const WRITING = `
-float anyOf(float a, float b) {
-  return fract(sin(a * 127.1 + b * 311.7) * 43758.5453);
-}
-vec3 writingAt(vec2 at, float t, vec2 room) {
-  const float HIGH = 122.;
-  const float LINES = 7.;
-  // It slants: what is level would look like something to stand on.
-  float down = at.y + at.x * .16;
-  float line = floor(down / HIGH);
-  float y = down - (line + .55) * HIGH;
-  float x = at.x + y * .12 + line * 311.;
-  // Each word is a row of upright strokes, as a broad quill makes them.
-  float word = floor(x / 192.);
-  float inWord = x - word * 192.;
-  float written = step(8., inWord) * step(inWord, 96. + 80. * anyOf(word, line));
-  float pen = floor(x / 16.);
-  float off = abs(fract(x / 16.) - .5) * 16.;
-  float any = anyOf(pen, line + 7.);
-  float top = 18. + 21. * step(.84, any) - off * .9;
-  float foot = 18. + 19. * step(any, .1) - off * .9;
-  float stroke = smoothstep(5.4, 4., off) * smoothstep(-top - 1., -top + 1., y) * smoothstep(foot + 1., foot - 1., y);
-  float since = mod(t * .36 - line - at.x / room.x, LINES);
-  float read = exp(-since * .5) * smoothstep(0., .03, since);
-  return vec3(1., .72, .3) * (.06 + stroke * written * (.3 + 1.5 * read) + .14 * read);
-}`
-
 /** By the part of the castle, the first is 1. None has 0. */
-export const AREA_LIGHT = `${FIRE}${MOON}${SUN}${NORTH}${WRITING}
+export const AREA_LIGHT = `${FIRE}${MOON}${SUN}${NORTH}
 vec3 areaLight(float area, vec2 at, float t, vec2 room) {
   if (area < .5) return vec3(0.);
   if (area < 1.5) return fireAt(at, t, room);
   if (area < 2.5) return moonAt(at, t, room);
   if (area < 3.5) return sunAt(at, t, room);
   if (area < 4.5) return northAt(at, t, room);
-  return writingAt(at, t, room);
+  // Lines of light were tried for the last part, and were too busy behind its ledges.
+  return vec3(0.);
 }`
 
 /**
