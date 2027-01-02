@@ -16,11 +16,10 @@ import { ATTACKS, isDangerous, partsOf } from "./stenotaphAttacks"
 import { ownWay, remember } from "./stenotaphIdeas"
 import {
   antic,
-  caughtFor,
+  CAUGHT_STEPS,
   clerkOf,
   floorUnder,
   isCaught,
-  isLeaning,
   setClerk,
 } from "./stenotaphMind"
 
@@ -49,8 +48,8 @@ const SKIPS_AFTER = 330
 export const CRACK_STEPS = 84
 /** A page that is turned sooner than this is worth a cake. */
 export const BRISK_STEPS = 1300
-/** What gets through as he rocks. Even then he is stone. As he leans, all of it does. */
-const ROCKING_YIELDS = 0.5
+/** As he leans over, a blow does him so much more. */
+const CAUGHT_SOFT = 2
 /** After that he stands fast until he hears what was struck as he stood up. */
 const WARY_STEPS = ECHO_STEPS - 1
 
@@ -67,7 +66,7 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.76,
-    pace: 0.88,
+    pace: 1,
     idleSteps: 10,
     fresh: ["stamp", "rule", "rule", "stamp"],
     attacks: ["stamp", "cross", "rule", "stamp", "blots"],
@@ -76,8 +75,8 @@ const PHASES: readonly Phase[] = [
     hasHis: false,
   },
   {
-    from: 0.52,
-    pace: 0.72,
+    from: 0.61,
+    pace: 0.9,
     idleSteps: 6,
     // Whoever is near him as he crosses that out has it written where he still stands.
     fresh: ["cross", "blots", "stamp", "stamp"],
@@ -87,8 +86,8 @@ const PHASES: readonly Phase[] = [
     hasHis: true,
   },
   {
-    from: 0.27,
-    pace: 0.8,
+    from: 0.31,
+    pace: 0.9,
     idleSteps: 8,
     fresh: ["clapper", "bellows", "quilt", "stamp"],
     attacks: ["clapper", "bellows", "quilt", "stamp", "bellows", "cross"],
@@ -202,7 +201,7 @@ const act = (foe: Foe, run: Run) => {
       const isRocking = isCaught(foe)
       // Something may have stopped him between two attacks.
       const rests = foe.attack in ATTACKS ? attack.restSteps * phase.pace : 0
-      const steps = isRocking ? caughtFor(foe) : rests
+      const steps = isRocking ? CAUGHT_STEPS : rests
       if (foe.moodSteps < steps) break
       if (isRocking) {
         antic(foe, run, "stands")
@@ -219,7 +218,8 @@ const act = (foe: Foe, run: Run) => {
  * A boss: a gravestone that is a clerk. He takes down all that is done in his hall, and
  * a little later all of it is done once more by an echo. No blow gets through his stone
  * but one that he has written down himself: strike where he is going to be, and be gone
- * by then, or it is the hero that is struck.
+ * by then, or it is the hero that is struck. Whatever catches him has him lean right
+ * over, and then every blow counts.
  */
 export const stenotaph: FoeKind = {
   name: "Stenotaph",
@@ -236,15 +236,14 @@ export const stenotaph: FoeKind = {
   isHarmless: (foe) => !isDangerous(foe),
   isBodyHarmless: ({ attack }) => attack !== "stamp",
   isStone: true,
+  softness: (foe) => (isCaught(foe) && !clerkOf(foe).isTold ? CAUGHT_SOFT : 1),
   yields(foe) {
-    if (clerkOf(foe).isTold) return 1
-    if (isLeaning(foe)) return 1
-    return isCaught(foe) ? ROCKING_YIELDS : PHASES[foe.cracks].yields
+    const isOpen = clerkOf(foe).isTold || isCaught(foe)
+    return isOpen ? 1 : PHASES[foe.cracks].yields
   },
   opening(foe) {
     if (!isCaught(foe)) return null
-    const steps = caughtFor(foe)
-    return opensFor(steps - foe.moodSteps, steps)
+    return opensFor(CAUGHT_STEPS - foe.moodSteps, CAUGHT_STEPS)
   },
   act,
 }

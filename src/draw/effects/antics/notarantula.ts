@@ -92,9 +92,6 @@ export const notarantula: Antics = {
   sighs(at, { say }) {
     say("back to you!", overHer(at), { color: CREAM, size: 0.8 })
   },
-  "can't hear"(at, { say }) {
-    say("closer! I hear nothing!", overHer(at), { color: CREAM })
-  },
   cracks(at, { say, burst, shakeBy }) {
     burst(at, { count: 16, colors: WAXY, vy: -9, speed: 11, size: 24 })
     say("There is a codicil!", overHer(at), { color: CREAM, size: 1.05 })

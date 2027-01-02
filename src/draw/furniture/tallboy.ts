@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
-import { ATTACKS } from "@/src/sim/foes/tallboyarAttacks"
+import { AIMED_STEPS, ATTACKS } from "@/src/sim/foes/tallboyarAttacks"
 import {
   ASLEEP,
   CUFF,
@@ -391,7 +391,7 @@ export const tallboy: FurnitureLook = {
       marks.clear()
       if (!lord || lord.mood !== "windup") return
       const part = Math.min(1, lord.moodSteps / 30)
-      if (lord.attack === "drops" || lord.attack === "leans") {
+      if (lord.attack === "drops") {
         // Dust trickles down where they will come, and the place is marked.
         for (const x of tall.falls) {
           const top = run.hero.y - 760
@@ -410,7 +410,7 @@ export const tallboy: FurnitureLook = {
       }
       if (lord.attack === "grabs" && tall.sleeve) {
         const { x, y, side } = tall.sleeve
-        const isAimed = lord.moodSteps > ATTACKS.grabs.windupSteps - 20
+        const isAimed = lord.moodSteps > ATTACKS.grabs.windupSteps - AIMED_STEPS
         const to = WALLS[side > 0 ? 0 : 1]
         const from = x - side * 70
         for (let i = 0; i < 24; i += 1) {

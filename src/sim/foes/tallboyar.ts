@@ -18,6 +18,7 @@ import {
 import {
   ASLEEP,
   cuffBox,
+  isGaping,
   isOpenLock,
   frontOf,
   stoodOn,
@@ -39,7 +40,7 @@ export const WAKE_STEPS = 110
 /** A lock has burst, and what it kept shut shoots open. */
 export const BURST_STEPS = 46
 /** So long he gasps once somebody has answered him, and all blows do more. */
-const GASP_STEPS = 80
+const GASP_STEPS = 130
 const GASP_SOFT = 1.6
 /** As he leans over, the lids of his locks swing wide open. */
 const LEAN_SOFT = 2
@@ -79,7 +80,7 @@ const choose = (foe: Foe, run: Run, tall: Tall): AttackName => {
   )
   if (all.length > 0) return all[draw(run, all.length)]
   // Who stands on nothing of his has little to fear from a drawer, but all from mothballs.
-  return tall.storey > 0 ? "leans" : "drops"
+  return "drops"
 }
 
 /** His breath is gone, and he does nothing for a while. */
@@ -277,7 +278,7 @@ const settleLocks = (foe: Foe, run: Run) => {
 /** He hits so many times as hard, the higher one has come. */
 const FURY = [1, 1.25, 1.5]
 
-/** His lids are shut but for where somebody stands, and as he bursts or wakes. */
+/** As he bursts or wakes his lids are shut, and else where nobody stands, unless he gapes. */
 const isShut = (foe: Foe) => {
   const tall = tallOf(foe)
   const isBusy = foe.attack === "wake" || foe.attack === "burst"
@@ -360,8 +361,13 @@ export const tallboyar: FoeKind = {
     if (gasps > 0) return GASP_SOFT
     return foe.attack === "leans" && foe.mood === "windup" ? LEAN_SOFT : 1
   },
-  // He leans over with his lids open too, but something comes down then.
-  opening: (foe) => opensFor(tallOf(foe).gasps, GASP_STEPS),
+  opening(foe) {
+    const { attack, mood, moodSteps } = foe
+    const { windupSteps } = ATTACKS.leans
+    if (attack === "leans" && mood === "windup" && isGaping(tallOf(foe)))
+      return opensFor(windupSteps - moodSteps, windupSteps)
+    return opensFor(tallOf(foe).gasps, GASP_STEPS)
+  },
   counter: {
     isMet: ({ attack, mood }, kind) =>
       (attack === "shuts" &&
@@ -408,9 +414,6 @@ export const tallboyar: FoeKind = {
         foe.attack = name
         foe.solo = name
         set({ falls: [], ...ATTACKS[name].choose?.(tall, run) })
-        // The first time he only leans, so that one learns what that is.
-        if (name === "leans" && storey === 1 && foe.turns === 0)
-          set({ falls: [] })
         foe.turns += 1
         setMood(foe, "windup")
         return

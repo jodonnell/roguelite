@@ -664,6 +664,7 @@ export const bridegone: FoeGlass = {
         farArm: { x: 42, y: 18, turn: 1 },
         ...TAILS(1.6),
         head: { turn: 0.1 },
+        all: { x: -3 },
       },
       steps: 4,
     },
