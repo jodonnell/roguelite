@@ -204,6 +204,20 @@ describe("a meeting", () => {
     },
   )
 
+  it("brings one back who is felled as soon as it is there again", () => {
+    const set = setup()
+    set.meet(all[0])
+    const { room } = set.now()
+    let times = 0
+    for (let i = 0; i < 7 * STEPS_PER_SECOND; i += 1) {
+      if (holdersOf(room).length > 0) times += 1
+      // It is gone before the room has been looked at with it in it.
+      room.foes = []
+      set.step()
+    }
+    expect(times).toBeGreaterThan(2)
+  })
+
   it("counts for nothing: no gold, no deed, no save, no replay", () => {
     const set = setup()
     const before = JSON.stringify([...set.kept])
