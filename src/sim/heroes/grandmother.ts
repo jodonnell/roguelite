@@ -5,7 +5,7 @@ export const grandmother: HeroKind = {
   name: "Grandmother",
   blurb: "Steps back from a hit, and strikes with the tip.",
   knack: "Sew two enemies, then pull: they crash. Aim up and hold: swing",
-  attack: "Lunge. Only the tip hits hard",
+  attack: "The tip hits hard. Too near, it shoves them off",
   dash: "Step back from an attack, then strike back harder",
   stats: {
     ...PLAIN_STATS,

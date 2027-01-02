@@ -3,7 +3,11 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import { holdAbove } from "@/src/sim/heroes/knacks/yarn/needle"
-import { isRiposte, mayAnswer } from "@/src/sim/heroes/styles/grandmother"
+import {
+  isRiposte,
+  mayAnswer,
+  TIP_FROM,
+} from "@/src/sim/heroes/styles/grandmother"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
@@ -72,19 +76,29 @@ describe("the fencer's lunge", () => {
     expect(lostAt(reach * 0.6)).toBeCloseTo(lostAt(reach * 0.9))
   })
 
-  it("hardly scratches who is too close, and doesn't stop them", () => {
-    expect(lostAt(10)).toBeGreaterThan(0)
-    expect(lostAt(10)).toBeLessThan(lostAt(reach * 0.9) / 8)
-    for (const [away, mood] of [
-      [10, "windup"],
-      [reach * 0.9, "idle"],
-    ] as const) {
+  it("shoves who is too close out to where its tip is, and stops them", () => {
+    for (const away of [0, reach * 0.3]) {
       const { run, foe } = facing(away)
-      foe.mood = "windup"
-      foe.moodSteps = 0
+      Object.assign(foe, { mood: "windup", moodSteps: 0 })
       play(run, { attack: true }, 8)
-      expect(foe.mood).toBe(mood)
+      expect(foe.mood).toBe("idle")
+      playUntil(run, isFree)
+      const gap = Math.abs(foe.x - run.hero.x) - foe.width / 2
+      expect(gap).toBeGreaterThan(reach * TIP_FROM)
+      expect(gap).toBeLessThan(reach)
     }
+  })
+
+  it("has her leap back from who is too heavy to be shoved", () => {
+    const run = alone("grandmother")
+    const foe = put(run, "tollcrab", 3)
+    Object.assign(foe, { mood: "rest", attack: "nip", moodSteps: -10_000 })
+    foe.y = run.hero.y
+    foe.x = run.hero.x + foe.width / 2 + 20
+    const { x } = run.hero
+    strike(run)
+    expect(x - run.hero.x).toBeGreaterThan(CELL)
+    expect(run.hero.facing).toBe(1)
   })
 
   it("tells of each hit with the tip, and of no other", () => {

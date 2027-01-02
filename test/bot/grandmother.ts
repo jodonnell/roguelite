@@ -3,14 +3,14 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { blowStats, type Hero } from "@/src/sim/hero"
 import {
   guardOf,
+  isAtTip,
   isInLunge,
-  isTooClose,
-  SCRATCH,
 } from "@/src/sim/heroes/knacks/yarn/fencing"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
 import { isMeantFor, stoodAt } from "@/src/sim/heroes/knacks/yarn/opening"
 import {
   hasAnswered,
+  leapOff,
   isElusive,
   isRiposte,
   mayAnswer,
@@ -24,8 +24,6 @@ import type { Forecast } from "./forecast"
 type Fencer = Readonly<{
   /** How many times as strong this blow is on this foe as at its best. */
   edgeOn: (foe: Foe) => number
-  /** Whether it stops nobody. */
-  isTickle: (foe: Foe) => boolean
   /** Whether no guard helps against it. */
   isMighty: () => boolean
   /** Whether blows go past her. */
@@ -42,20 +40,18 @@ export const fencerIn = (run: Run, hero: Hero): Fencer | null => {
   const { grid } = run.rooms[run.at]
   let { stood } = hero.knack
   const isOwn = stats.ownAttack === "grandmother"
-  const isTickle = (foe: Foe) =>
+  const isShoved = (foe: Foe) =>
     isOwn &&
     hero.move === "swing" &&
     !isRiposte(hero) &&
-    isTooClose(hero, stats, foe)
+    !isAtTip(hero, stats, foe)
   return {
     edgeOn(foe) {
       if (hero.move !== "swing") return 1
       const { reach, tipFrom, nearDamage } = blowStats(hero, stats)
       const gap = Math.abs(foe.x - hero.x) - foe.width / 2
-      const near = gap >= reach * tipFrom ? 1 : nearDamage
-      return near * (isTickle(foe) ? SCRATCH : 1)
+      return gap >= reach * tipFrom ? 1 : nearDamage
     },
-    isTickle,
     isMighty: () => isRiposte(hero),
     isPassing: () => isElusive(hero, stats),
     step({ foes, shots } = { foes: [], shots: [] }) {
@@ -70,6 +66,7 @@ export const fencerIn = (run: Run, hero: Hero): Fencer | null => {
       if (isRiposte(hero)) hasAnswered(hero, foes.some(isHeavy))
       if (hero.isGrounded)
         hero.vx = -hero.facing * blowStats(hero, stats).recoil
+      if (foes.some((foe) => isHeavy(foe) && isShoved(foe))) leapOff(hero)
     },
   }
 }

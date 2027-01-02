@@ -20,6 +20,11 @@ export const grandmother: KnackSounds = {
     bell(synth, { pitch: vary(1175, 0.02), length: 0.45, loud: 0.24 })
     noise(synth, { from: 2300, q: 2, length: 0.04, loud: 0.2 })
   },
+  /** Too near: a dull push with the guard, and no ping. */
+  shove(synth) {
+    thump(synth, 130, 0.34, 0.09, 0.25)
+    flap(synth, { pitch: 520, loud: 0.24, length: 0.05 })
+  },
   /** A blow goes past her, and her blade rings softly upwards, like a question: now? */
   evade(synth) {
     breath(synth, {

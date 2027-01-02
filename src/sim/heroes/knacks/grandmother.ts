@@ -1,19 +1,22 @@
 import { boxOf } from "@/src/sim/body"
 import {
   hasAnswered,
+  leapOff,
   isElusive,
   isRiposte,
   mayAnswer,
 } from "@/src/sim/heroes/styles/grandmother"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
+import { blowStats } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import type { BlowKind, Knack } from "./knack"
-import { guardOf, isAtTip, isTooClose, SCRATCH } from "./yarn/fencing"
+import { guardOf, isAtTip, shoveFor } from "./yarn/fencing"
 import { isHeavy } from "./yarn/heavy"
 import { callHome, stepLoose } from "./yarn/loose"
 import { isMeantFor, type Stood, stoodAt } from "./yarn/opening"
 import { isForNext, stepNeedle, throwNeedle } from "./yarn/needle"
+import { kindOf } from "@/src/sim/stepFoes"
 import { shareBlow, stepThread } from "./yarn/thread"
 import { stepStitch } from "./yarn/stitch"
 import { hangOn, stepSwing } from "./yarn/swing"
@@ -35,6 +38,8 @@ export type GrandmotherKnack = Yarn
 const HEM_SPEED = 20
 const HEM_STEPS = 26
 const HEM_STUN = 22
+/** As in `hurt.ts`: what a blow throws back at. */
+const THROW_BACK = 13
 
 /** The weapon itself sews, whichever it is and however it gets there. */
 const SEWS: ReadonlySet<BlowKind> = new Set(["swing", "plunge", "throw"])
@@ -134,37 +139,43 @@ export const grandmother: Knack<GrandmotherKnack> = {
     stepPull(run, yarn)
     stepLoose(run, yarn)
   },
-  /** Only the tip of her own rapier is worth much, and an answer gets through all. */
+  /** Her answer gets through all. */
   strike(yarn, run, blow) {
     const { hero, stats } = run
     if (blow.kind !== "swing" || stats.ownAttack !== "grandmother") return
-    if (isRiposte(hero)) {
-      const { foe } = blow
-      blow.isMighty = true
-      for (const loose of yarn.loose) loose.isComing = true
-      tell(run, "riposte", { x: foe.x, y: foe.y - foe.height / 2 })
-    } else if (isTooClose(hero, stats, blow.foe)) {
-      blow.damage *= SCRATCH
-      blow.isLight = true
+    const { foe } = blow
+    if (!isRiposte(hero)) {
+      if (isAtTip(hero, stats, foe)) return
+      const { push } = blowStats(hero, stats)
+      const { weight } = kindOf(foe.kind)
+      const plain = (THROW_BACK * push) / weight
+      blow.push = Math.max(1, shoveFor(hero, stats, foe) / plain)
+      return
     }
+    blow.isMighty = true
+    for (const loose of yarn.loose) loose.isComing = true
+    tell(run, "riposte", { x: foe.x, y: foe.y - foe.height / 2 })
   },
   hit(yarn, run, { foe, kind, damage, isLight }) {
     if (kind === "knack") return
     const { hero, stats } = run
+    const isLunge = kind === "swing" && stats.ownAttack === "grandmother"
+    const isShove = isLunge && !isRiposte(hero) && !isAtTip(hero, stats, foe)
     if (kind === "swing" && isRiposte(hero)) {
       hasAnswered(hero, isHeavy(foe))
       if (!isHeavy(foe)) daze(foe)
-    } else if (kind === "swing" && stats.ownAttack === "grandmother") {
+    } else if (isLunge) {
       const { x, y, height } = foe
       const at = { x: x - hero.facing * foe.width * 0.34, y: y - height / 2 }
-      if (isAtTip(hero, stats, foe)) tell(run, "tip", at)
+      if (isShove && isHeavy(foe)) leapOff(hero)
+      tell(run, isShove ? "shove" : "tip", at)
     }
     shareBlow(run, yarn, foe, damage)
     if (kind === "plunge") yarn.hemSteps = HEM_STEPS
     if (!SEWS.has(kind) || isLight || foe.health <= 0) return
     if (isSewn(yarn, foe)) {
       if (kind === "swing") sewToWall(run, yarn)
-    } else if (yarn.balls > 0) {
+    } else if (yarn.balls > 0 && !isShove) {
       sew(run, yarn, { x: foe.x, y: foe.y - foe.height / 2 }, foe.id)
     }
   },

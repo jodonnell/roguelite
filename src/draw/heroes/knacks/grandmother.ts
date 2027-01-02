@@ -285,6 +285,17 @@ const createView = (sparks: Sparks): KnackView => {
         sparks.crack(event, { reach: 74, colors: GOLD, count: 6 })
         sparks.ring(event, 74, GOLD)
         break
+      // No gold: who was too near is only pushed away.
+      case "shove":
+        sparks.burst(event, {
+          count: 5,
+          colors: STEEL,
+          vx: hero.facing * 11,
+          speed: 4,
+          size: 20,
+          life: 14,
+        })
+        break
       case "hang":
         sparks.ring(event, 64, YARN_LIGHT)
         sparks.glow(event, 90, YARN)
