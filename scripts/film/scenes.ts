@@ -20,6 +20,7 @@ import { dangerFilms } from "./dangers"
 import { doorwardFights } from "./doorward"
 import { doorwardFilms } from "./doorwardDoors"
 import { duetFilms } from "./duet"
+import { eavesdropperFilms } from "./eavesdropper"
 import { entranceFilms } from "./entrance"
 import { fallFilms } from "./falls"
 import { farFeathers } from "./farFeathers"
@@ -73,6 +74,7 @@ import { overdueFilms } from "./overdue"
 import { fortywinkFilms } from "./fortywink"
 import { pewterFilms } from "./pewter"
 import { puddlewickFilms } from "./puddlewick"
+import { rubricFilms } from "./rubric"
 import { quietFloorFilms } from "./quietFloor"
 import { quirkScenes } from "./quirks"
 import { realGameFilms } from "./realGame"
@@ -129,6 +131,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...doorwardFights,
   ...doorwardFilms,
   ...duetFilms,
+  ...eavesdropperFilms,
   ...entranceFilms,
   ...crumbailiffFilms,
   ...fallFilms,
@@ -192,6 +195,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...roofFilms,
   ...sockFilms,
   ...roofRoomFilms,
+  ...rubricFilms,
   ...signFilms,
   ...shotFilms,
   ...skylurkFilms,

@@ -269,7 +269,10 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   eavesdropper: {
     most: "springs",
-    but: { sails: ["bonnet", "nearEar", "farEar"], clatters: ["trumpet"] },
+    but: {
+      sails: ["bonnet", "nearEar", "farEar"],
+      clatters: ["horn", "tube", "bell"],
+    },
   },
   fortywink: {
     most: "bursts",
@@ -352,8 +355,11 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     apart: 3,
     isFromBelow: true,
   },
-  // Its sleeve sails off, and what was in it bounces.
-  rubric: { most: "springs", but: { sails: ["sleeve"] } },
+  // Rubber bounces, and what it had on its feet doesn't.
+  rubric: {
+    most: "springs",
+    but: { clatters: ["back", "backFar", "front", "frontFar"] },
+  },
   // Its eye goes back to where it came from.
   skylurk: {
     most: "clatters",
