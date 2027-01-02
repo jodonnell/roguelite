@@ -182,11 +182,10 @@ export const anglerLife: Life = () => ({
       })
     }
   },
-  face({ key, run, sinceHurt, sinceWon, aired, fall, still, time }) {
+  face({ key, run, sinceHurt, sinceWon, still, time }) {
     if (run.ending === "fallen" || key === "hurt") return null
     if (sinceHurt < 46) return "sore"
     if (run.ending || (sinceWon < 90 && run.hero.move === "free")) return "glad"
-    if (fall === 1 && aired > 34) return "wide"
     if (key === "surface") return "wide"
     if (key !== "idle") return null
     const now = slipOf(still)

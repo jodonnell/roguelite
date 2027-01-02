@@ -181,11 +181,10 @@ export const beekeeperLife: Life = () => ({
       })
     }
   },
-  face({ key, run, sinceHurt, sinceWon, aired, fall, still }) {
+  face({ key, run, sinceHurt, sinceWon, still }) {
     if (run.ending === "fallen" || key === "hurt") return null
     if (sinceHurt < 46) return "sore"
     if (run.ending || (sinceWon < 90 && run.hero.move === "free")) return "glad"
-    if (fall === 1 && aired > 34) return "wide"
     const now = passing(still)
     if (key !== "idle") return null
     if (now > 50 && now < 116) return "wide"

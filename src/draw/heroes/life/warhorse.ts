@@ -161,12 +161,11 @@ export const warhorseLife: Life = () => ({
       })
     }
   },
-  face({ key, run, sinceHurt, sinceWon, aired, fall, still }) {
+  face({ key, run, sinceHurt, sinceWon, still }) {
     if (key === "hurt" || run.ending === "fallen") return "cries"
     if (key === "shy" || key === "stumble" || key === "skid") return "wide"
     if (sinceHurt < 46) return "sore"
     if (run.ending || (sinceWon < 90 && run.hero.move === "free")) return "glad"
-    if (fall === 1 && aired > 34) return "wide"
     const now = restless(still)
     return key === "idle" && now > 18 && now < 36 ? "sore" : null
   },
