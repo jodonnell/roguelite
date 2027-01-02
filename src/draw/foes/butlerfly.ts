@@ -9,6 +9,7 @@ import { type Act, createActor, GONE, lay, sized, type Stance } from "./butlerfl
 import { IDLES, RESTS, STRIKES, WINDUPS } from "./butlerflyActs"
 import * as glass from "./butlerflyGlass"
 import type { FoeGlass } from "./figure"
+import { LORDLY } from "./flinch"
 
 const DOWN = Math.PI / 2
 type Stirs = NonNullable<FoeGlass["stirs"]>
@@ -603,6 +604,7 @@ export const butlerfly: FoeGlass = {
     rest: { pose: {} },
   },
   stirs,
-  flinches: true,
+  takes: LORDLY,
+  winces: true,
   splinters: [glass.WINGS, glass.PLUM, glass.LINEN, glass.BOW, "#c8d4f8"],
 }

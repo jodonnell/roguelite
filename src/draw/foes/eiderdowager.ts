@@ -1,4 +1,5 @@
 import type { FoeGlass } from "./figure"
+import { LORDLY } from "./flinch"
 import { AT } from "./eiderdowagerActs"
 import {
   arm,
@@ -228,7 +229,8 @@ export const eiderdowager: FoeGlass = {
   acts: actsOf,
   stirs: stirsOf,
   /** A blow goes into her as into a pillow, and comes out at her head, her cap and her crown. */
-  flinches: (flung) => ({
+  takes: LORDLY,
+  winces: ({ flung }) => ({
     trunk: { x: flung() * 14, turn: flung() * 0.07 },
     quilt: { wide: -Math.abs(flung()) * 0.12, tall: Math.abs(flung()) * 0.09 },
     pad0: { turn: flung(2) * 0.14 },

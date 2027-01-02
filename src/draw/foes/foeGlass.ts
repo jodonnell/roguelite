@@ -2,8 +2,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Glass } from "../glass/paintPart"
 import type { Glow } from "../glass/spill"
 import type { Ease } from "../pose"
-import type { Flinch } from "./flinch"
-import type { Flung } from "./flung"
+import type { Flinch, Flung, TakesTold } from "./flinch"
 
 /*
  * What a foe is cut from, and how that moves: all that a monster says of itself.
@@ -148,16 +147,12 @@ export type FoeGlass = Readonly<{
   /** What moves all the time: added to the pose. */
   stirs?: (moment: Moment) => Pose
   /**
-   * The same for a lord, who swings to and fro after a blow, and what hangs on him later.
-   * It is `true` if what stirs him does that already. He wears his "hurt" looks as well.
+   * What it does for a moment as a blow hits it: added to the pose. Whatever of it has a
+   * look named "hurt" wears that meanwhile. It is `true` if what stirs it does that already.
    */
-  flinches?: true | ((flung: Flung) => Pose)
-  /**
-   * What it does for a moment as a blow hits it: added to the pose, and there at once,
-   * while the blow still stops the game. Whatever of it has a look named "hurt" wears that
-   * meanwhile, and as it falls.
-   */
-  winces?: (flinch: Flinch) => Pose
+  winces?: true | ((flinch: Flinch) => Pose)
+  /** The numbers by which it does that, if it isn't `LIMP`: lords are `LORDLY`. */
+  takes?: TakesTold
   /** The light that it throws around it, and on the floor. */
   glow?: Glow
   /** How large that is, next to its body: less than 1 for a large one, which has no need of all. */

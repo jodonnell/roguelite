@@ -2,6 +2,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { stepsToStrike } from "@/src/sim/foes/notarantula"
 import { LAST_SIGN } from "@/src/sim/foes/notarantulaPens"
 import type { FoeGlass } from "./figure"
+import { LORDLY } from "./flinch"
 import { isEnding } from "./lastBreath"
 import { isStartled } from "./notarantulaActs"
 import {
@@ -163,6 +164,7 @@ export const notarantula: FoeGlass = {
   },
   poses: { idle: ACTED, windup: ACTED, strike: ACTED, rest: ACTED },
   stirs,
-  flinches: true,
+  takes: LORDLY,
+  winces: true,
   splinters: [WAX, VELLUM, BRASS, INK],
 }

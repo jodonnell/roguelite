@@ -16,6 +16,7 @@ import { limb, soften } from "../glass/shapes"
 import { mix } from "../between"
 import { creep, easeOut, overshoot, thump } from "../pose"
 import type { FoeGlass } from "./figure"
+import { LORDLY } from "./flinch"
 
 /** A morning coat that has seen a hundred years of rain, and was white once. */
 const COAT = "#f3e6cc"
@@ -1113,7 +1114,8 @@ const HANGS = [DOWN + 0.1, DOWN + 0.24, DOWN + 0.44] as const
  */
 export const bridegone: FoeGlass = {
   /** His hat stays where it was for a moment, and his hands are up before he knows why. */
-  flinches: (flung) => ({
+  takes: LORDLY,
+  winces: ({ flung }) => ({
     body: { turn: flung() * 0.22 },
     back: { turn: flung() * 0.22 },
     head: { turn: flung(2) * 0.3 },

@@ -10,7 +10,7 @@ import {
 import { clamp01, mix, smoothFrom } from "../between"
 import { type Ease, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
-import { flinchOf, type Takes } from "./flinch"
+import { flinchOf, type TakesNoticed } from "./flinch"
 
 /*
  * All of an Eavesdropper that moves by itself: how it listens, laughs to itself, pulls
@@ -42,7 +42,7 @@ const wideOf = (foe: Foe) => {
 }
 
 /** It feels the smallest sting, and shows nothing of it in an attack. */
-const STUNG: Takes = {
+const STUNG: TakesNoticed = {
   hardness: (lost) => (lost > 0 ? 1 : 0),
   returns: (steps) => (1 - steps / 16) ** 2,
   lasts: 17,

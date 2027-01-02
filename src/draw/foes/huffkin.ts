@@ -1,6 +1,7 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { huffkin as rules, PUMPS_APART } from "@/src/sim/foes/huffkin"
 import type { FoeGlass } from "./figure"
+import { LORDLY } from "./flinch"
 import {
   breathe,
   eyesOf,
@@ -362,6 +363,7 @@ export const huffkin: FoeGlass = {
       frontBrow: { y: -tips * 8 - curls * 9 - swells * 5 },
     }
   },
-  flinches: true,
+  takes: LORDLY,
+  winces: true,
   splinters: [PLUM, BRASS, OAK, PINK, CREAM, TEAL],
 }

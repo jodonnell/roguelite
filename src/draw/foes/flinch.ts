@@ -8,15 +8,12 @@ import { kindOf } from "@/src/sim/stepFoes"
  * which numbers it takes from here. How a blow presses all of it is in `blows/body.ts`.
  *
  * One that only names what flies where says so with `winces` in its glass, and the figure
- * does the rest. One that mixes that with what it does otherwise asks `flinchOf` in `stirs`.
+ * does the rest. Lords do that too, and swing to and fro by `flung`. One that mixes it with
+ * what it does otherwise, and goes by its health, asks `flinchOf` in `stirs`.
  */
 
 /** The numbers by which a monster takes a blow. Its steps count from 1, as the blow lands. */
-export type Takes = Readonly<{
-  /** How hard a loss of health is, and of which part of all: 0 if it is no blow to it, up to 1. */
-  hardness: (lost: number, part: number) => number
-  /** For so many steps the next blow is nothing new to it. */
-  busy?: number
+type Takes = Readonly<{
   /** How far it gets in its first steps, before it is thrown all the way. */
   rises?: readonly number[]
   /** How far out it still is so many steps after that: below 0 it is over on the other side. */
@@ -28,21 +25,49 @@ export type Takes = Readonly<{
   /** So much of it is seen in an attack, which has to be read. */
   inAttack: Readonly<{ windup: number; strike: number }>
 }>
+/** Those of one that is told of each blow by its figure. */
+export type TakesTold = Takes &
+  Readonly<{
+    /** How hard a small blow is. Any other is 1. */
+    small: number
+    /** It is seen in its limbs while the blow still stops the game, and as it falls apart. */
+    isAtOnce: boolean
+  }>
+/** Those of one that finds out by its health. */
+export type TakesNoticed = Takes &
+  Readonly<{
+    /** How hard a loss is, and of which part of all: 0 if it is no blow to it, up to 1. */
+    hardness: (lost: number, part: number) => number
+    /** For so many steps the next blow is nothing new to it. */
+    busy?: number
+  }>
 
 /** To and fro and less and less, by so much in each step, and fading in about so many. */
 const swinging = (pace: number, fades: number) => (steps: number) =>
   Math.cos(steps * pace) * Math.exp(-steps / fades)
 
 /** It is thrown all the way at once, and only comes back. */
-export const LIMP: Takes = {
-  hardness: () => 1,
+export const LIMP: TakesTold = {
+  small: 0.55,
+  isAtOnce: true,
   returns: (steps) => Math.max(0, 1 - steps / 20) ** 1.5,
   lasts: 21,
   face: [12, 12],
   inAttack: { windup: 0.3, strike: 0.3 },
 }
+/** As a lord does: a little later and further, so that it is seen beside the flash. */
+export const LORDLY: TakesTold = {
+  small: 0.4,
+  isAtOnce: false,
+  rises: [0, 0.85],
+  // Then it stands still, and what hangs on it does so a little later.
+  returns: (steps) => (steps < 43 ? 1.7 * swinging(0.34, 9)(steps) : 0),
+  lasts: 52,
+  face: [12, 12],
+  inAttack: { windup: 0.7, strike: 0.7 },
+}
 /** It swings back at once and too far, for long, and only a strike keeps it from that. */
-export const SPRINGY: Takes = {
+export const SPRINGY: TakesNoticed = {
   hardness: (_, part) => (part > 0.03 ? clamp(part / 0.22, 0.55, 1) : 0),
   returns: swinging(0.34, 9),
   lasts: 34,
@@ -50,7 +75,7 @@ export const SPRINGY: Takes = {
   inAttack: { windup: 1, strike: 0 },
 }
 /** It gives way a little later, and soon stands again. */
-export const STIFF: Takes = {
+export const STIFF: TakesNoticed = {
   hardness: (_, part) =>
     part > 0.05 ? Math.min(1, 0.45 + (0.55 * part) / 0.16) : 0,
   busy: 7,
@@ -61,7 +86,7 @@ export const STIFF: Takes = {
   inAttack: { windup: 0.3, strike: 0.3 },
 }
 /** It goes out slowly and comes back slowly, as far from every blow. */
-export const SLACK: Takes = {
+export const SLACK: TakesNoticed = {
   hardness: (lost) => (lost >= 2 ? 1 : 0),
   rises: [1 / 3, 2 / 3],
   returns: swinging(0.17, 7),
@@ -78,6 +103,12 @@ export type Blow = Readonly<{
   away: number
 }>
 
+/**
+ * How far a blow throws it now, or what comes so many steps later: 1 the way that it looks,
+ * and -1 back.
+ */
+export type Flung = (later?: number) => number
+
 export type Flinch = Readonly<{
   /** In steps, from 1 on. */
   age: number
@@ -88,6 +119,7 @@ export type Flinch = Readonly<{
   much: number
   /** The same for what comes so many steps later. */
   muchLater: (steps: number) => number
+  flung: Flung
   /** From 1 down to 0, without any swing. */
   left: number
 }>
@@ -118,6 +150,7 @@ export const flinchFrom = (
     away: blow.away,
     much: muchLater(0),
     muchLater,
+    flung: (later = 0) => blow.away * muchLater(later),
     left,
   }
 }
@@ -139,7 +172,7 @@ export const faceFrom = (
 const SOON = 70
 
 type Felt = {
-  takes: Takes
+  takes: TakesNoticed
   health: number
   /** When it was looked at last. */
   time: number
@@ -155,7 +188,7 @@ const felt = new WeakMap<Foe, Felt>()
 export const flinchOf = (
   foe: Foe,
   time: number,
-  takes: Takes,
+  takes: TakesNoticed,
 ): Flinch | null => {
   const { health, mood } = foe
   let own = felt.get(foe)

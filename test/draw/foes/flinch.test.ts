@@ -1,7 +1,6 @@
 import { expect, test } from "vitest"
 import {
   flinchOf,
-  LIMP,
   SLACK,
   SPRINGY,
   STIFF,
@@ -10,8 +9,7 @@ import {
 import { createFoe } from "@/src/sim/stepFoes"
 
 const NOW = 100
-const ways = Object.entries({ LIMP, SPRINGY, STIFF, SLACK })
-const noticing = ways.filter(([, takes]) => takes !== LIMP)
+const noticing = Object.entries({ SPRINGY, STIFF, SLACK })
 
 const struck = (
   takes = STIFF,
