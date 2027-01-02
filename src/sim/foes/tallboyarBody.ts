@@ -196,7 +196,7 @@ export const ASLEEP: Tall = {
 export const tallOf = ({ tall }: Pick<Foe, "tall">): Tall => tall ?? ASLEEP
 
 /** What he leans over at the very top. */
-const LEANS = 180
+const LEANS = 270
 /** How far aside he is at this height, as he leans. */
 export const asideAt = ({ lean }: Pick<Tall, "lean">, y: number) =>
   (lean * LEANS * (FLOORS[0] - y)) / FLOORS[0]
@@ -206,8 +206,10 @@ const HOLDS_FROM = 0.5
 export const isOut = ({ out }: Tall, i: number) => out[i] >= HOLDS_FROM
 
 export const WALLS = [CELL, 31 * CELL] as const
-/** His cuff with the mitten in it, and how far over its middle the sleeve is that one stands on. */
-export const CUFF = { width: 144, height: 92 }
+/** His mitten and the cuff behind it, lying and raised as for a clap. */
+export const CUFF = { width: 176, height: 108 }
+export const UPRIGHT = { width: 124, height: 144 }
+/** How far over its middle the sleeve is that one stands on. */
 const OVER = 30
 
 export const sleeveLedge = (sleeve: Sleeve | null): Ledge => {
@@ -273,11 +275,14 @@ export const frontOf = (tall: Tall, i: number): Box => {
   return { left: left + aside, right: right + aside, top: y, bottom: y + 96 }
 }
 
-export const cuffBox = ({ x, y }: Pick<Sleeve, "x" | "y">): Box => ({
-  left: x - CUFF.width / 2,
-  right: x + CUFF.width / 2,
-  top: y - CUFF.height / 2,
-  bottom: y + CUFF.height / 2,
+export const cuffBox = (
+  { x, y }: Pick<Sleeve, "x" | "y">,
+  { width, height } = CUFF,
+): Box => ({
+  left: x - width / 2,
+  right: x + width / 2,
+  top: y - height / 2,
+  bottom: y + height / 2,
 })
 
 /** So far under somebody who jumps a drawer is still the one that they came from. */

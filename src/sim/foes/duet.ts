@@ -67,7 +67,7 @@ export const BUMP_EVERY = 30
 const BUMP_COSTS = HEALTH * 0.025
 const QUARREL_STEPS = BUMPS * BUMP_EVERY + 16
 /** How far apart their middles are as they meet, and between two times. */
-const BUMPED_APART = 108
+const BUMPED_APART = 122
 const STANDS_OFF = 190
 const BUMP_SPEED = 17
 /** For so long one that has lost the tune lies there. */
@@ -145,7 +145,7 @@ const ideaOf = ({ idea, at, castle }: Run) => (at === castle.boss ? idea : null)
 const TO = "to "
 
 /** How far apart they stand when they play together. */
-const TOGETHER = 122
+const TOGETHER = 136
 const GATHER_SPEED = 9
 const GATHER_WITHIN = 3
 
@@ -661,11 +661,19 @@ const moveOn = (foe: Foe, run: Run, player: Player, other: Foe | undefined) => {
   setMood(foe, "windup")
 }
 
+/** How long a wind-up or a rest of this one lasts, and 0 for all else. */
+export const stepsOf = (foe: Foe, turns: Player["turns"]): number => {
+  const now = { ...turns, ...RESTS }[foe.attack]
+  const { mood } = foe
+  const steps =
+    mood === "windup" ? now?.windupSteps : mood === "rest" ? now?.restSteps : 0
+  return (steps ?? 0) * paceOf(foe)
+}
+
 /** On the floor, in a brawl or bound, one of them lies open: see `opening.ts`. */
 export const openingIn = (foe: Foe, turns: Player["turns"]): Opening | null => {
   if (!isOut(foe)) return null
-  const rest = { ...turns, ...RESTS }[foe.attack]
-  const steps = (rest?.restSteps ?? 0) * paceOf(foe)
+  const steps = stepsOf(foe, turns)
   return opensFor(steps - foe.moodSteps, steps)
 }
 

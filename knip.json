@@ -32,7 +32,8 @@
     "scripts/speed/pixels.js",
     "scripts/speed/probe.js",
     "scripts/solid/room.ts",
-    "scripts/words/kinds.ts"
+    "scripts/words/kinds.ts",
+    "scripts/read/page.ts"
   ],
   "ignore": ["docs/art/**"],
   "ignoreBinaries": ["tailscale", "ffmpeg"]

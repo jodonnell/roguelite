@@ -1,5 +1,11 @@
 import { type Input, NO_INPUT } from "@/src/sim/input"
-import { type Action, ACTIONS, type Bindings, type Kind } from "./bindings"
+import {
+  type Action,
+  ACTIONS,
+  type Bindings,
+  type Kind,
+  type RightHand,
+} from "./bindings"
 import type { createKeyNames } from "./keyNames"
 import {
   createStick,
@@ -50,7 +56,8 @@ const ON_PAGES: Readonly<Record<string, Button>> = {
   ArrowRight: "right",
   ArrowUp: "up",
   ArrowDown: "down",
-  Backspace: "back",
+  // On a Mac it says "delete" on this one, and many have no other.
+  Backspace: "clear",
   Delete: "clear",
   Pad0: "confirm",
   Pad1: "back",
@@ -61,6 +68,16 @@ const ON_PAGES: Readonly<Record<string, Button>> = {
   Pad15: "right",
 }
 const WAYS: readonly (Button | undefined)[] = ["left", "right", "up", "down"]
+const OPPOSITES = [
+  ["left", "right"],
+  ["up", "down"],
+] as const
+/** With Ctrl these would do harm in a browser, and a finger may just lie on it. */
+const WITH_CTRL = /^(Arrow.+|Space|Key[WASDEQ])$/
+/** Whoever presses these has the right hand on the letters, and not on a mouse. */
+const OF_RIGHT_HAND = /^Key[HUIOJKL]$/
+/** What goes to where the mouse is, also by a key, if that has just been moved. */
+const AIMED: readonly Button[] = ["attack", "spell", "conjure"]
 
 /** The names of those that are always the same, to be shown. */
 const FIXED = {
@@ -122,7 +139,9 @@ const POINTING_STEPS = 30
 const MOST_WAITING = 12
 
 /** The gamepads, and what is pressed on each. */
-const createPads = (gamepads: () => readonly (Pad | null)[]) => {
+const createPads = (listed: () => readonly (Pad | null)[]) => {
+  const gamepads = () =>
+    listed().map((pad) => (pad?.connected === false ? null : pad))
   type Known = {
     stick: ReturnType<typeof createStick>
     pressed: ReadonlySet<string>
@@ -133,6 +152,10 @@ const createPads = (gamepads: () => readonly (Pad | null)[]) => {
   return {
     used: (): Pad | null =>
       gamepads().find((pad, i) => pad && (pad.index ?? i) === used) ?? null,
+    /** The one in use, or else one that waits to be. */
+    atHand(): Pad | null {
+      return this.used() ?? gamepads().find((pad) => pad !== null) ?? null
+    },
     /** Goes on with one that has just come, though nothing is pressed on it yet. */
     use(index: number) {
       used = index
@@ -194,12 +217,15 @@ export const createButtons = ({
   /** Held since before the page was turned, for something that is over. */
   const stale = new Set<string>()
 
-  let hasMouse = false
+  /** What the right hand is on, unless the left one is on the arrows or near them. */
+  let right: RightHand | null = null
   let mouseAt = { x: 0, y: 0 }
   /** For so many more steps, what is struck goes to the side of the mouse. */
   let aiming = 0
   /** For so many more steps, that is so for somebody who walks as well. */
   let pointing = 0
+  /** Keys that are still held, and have asked for where the mouse is already. */
+  const aimed = new Set<string>()
   /** From a click that was heard as a key to be set, until it is let go of. */
   let isClickSpent = false
 
@@ -216,6 +242,21 @@ export const createButtons = ({
     hadAttack = buttons.attack
   }
 
+  /** For each two ways that exclude each other, which of them was pressed last. */
+  const latest = OPPOSITES.map(() => 0)
+  let wasHeld: ReadonlySet<Button> = new Set()
+  /** Of two opposite ways only the newer one goes, or the hero would stand still. */
+  const settleWays = (buttons: Record<keyof Buttons, boolean>) => {
+    const held = new Set(WAYS.filter((way) => way && buttons[way as "left"]))
+    OPPOSITES.forEach((ways, i) => {
+      const fresh = ways.findIndex((way) => held.has(way) && !wasHeld.has(way))
+      if (fresh >= 0) latest[i] = fresh
+      if (ways.every((way) => held.has(way)))
+        buttons[ways[1 - latest[i]]] = false
+    })
+    wasHeld = held as ReadonlySet<Button>
+  }
+
   const buttonOf = (code: string, isOnPage: boolean): Button | undefined =>
     // On pages it clicks on things instead.
     isOnPage && code.startsWith("Mouse")
@@ -227,17 +268,17 @@ export const createButtons = ({
   const deviceNow = (): Device => {
     const nameOf = (action: Action) => {
       const [first = ""] = bindings.of(action, kind)
-      const isBeside = kind === "keys" && hasMouse
-      if (action === "plunge" && kind === "keys" && !isBeside) return ""
-      const code = isBeside ? (bindings.besideMouse(action) ?? "") : first
+      const hand = kind === "keys" ? right : null
+      if (action === "plunge" && kind === "keys" && hand !== "mouse") return ""
+      const code = hand ? (bindings.underHands(action, hand) ?? "") : first
       return kind === "keys" ? names.nameOf(code) : code
     }
     const own = ACTIONS.map((action) => [action, nameOf(action)] as const)
-    const pad = pads.used()
+    const pad = pads.atHand()
     return {
       kind,
       family: pad ? familyOf(pad) : "letters",
-      hasMouse: kind === "keys" && hasMouse,
+      hasMouse: kind === "keys" && right === "mouse",
       marks: {
         ...(Object.fromEntries(own) as Device["marks"]),
         ...FIXED[kind],
@@ -252,6 +293,14 @@ export const createButtons = ({
     if (JSON.stringify(now) !== JSON.stringify(device)) device = now
   }
 
+  /** Finds out by a key where the two hands are. */
+  const findHands = (code: string) => {
+    if (code.startsWith("Arrow")) right = null
+    else if (/^Key[WASD]$/.test(code)) right ??= "letters"
+    else if (OF_RIGHT_HAND.test(code) && bindings.actionOf(code)) {
+      right = "letters"
+    }
+  }
   const useKeys = () => {
     kind = "keys"
     isUsed = true
@@ -259,7 +308,8 @@ export const createButtons = ({
   }
   window.addEventListener("keydown", (event) => {
     const { code } = event
-    if (event.metaKey || event.ctrlKey) return
+    if (event.metaKey) return
+    if (event.ctrlKey && (listener || !WITH_CTRL.test(code))) return
     names.learn(event)
     if (listener) {
       if (!/^F\d+$/.test(code)) event.preventDefault()
@@ -271,14 +321,14 @@ export const createButtons = ({
     if (event.repeat) return
     waiting.push({ code, isDown: true })
     useKeys()
-    if (code.startsWith("Arrow")) hasMouse = false
+    findHands(code)
   })
   window.addEventListener("mousedown", (event) => {
     const code = `Mouse${event.button}`
     // Else the middle one scrolls, and those at the side leave the game.
     if (event.button > 0) event.preventDefault()
     useKeys()
-    hasMouse = true
+    right = "mouse"
     mouseAt = { x: event.clientX, y: event.clientY }
     if (listener) {
       isClickSpent = true
@@ -313,7 +363,12 @@ export const createButtons = ({
    * is down in this step and up in the next, so that no press is lost.
    */
   const takeKeys = (isOnPage: boolean) => {
-    if (waiting.length > MOST_WAITING) waiting = waiting.slice(-MOST_WAITING)
+    // What is too old to be a press still says what is held by now.
+    const late = waiting.splice(0, Math.max(0, waiting.length - MOST_WAITING))
+    for (const { code, isDown } of late) {
+      if (isDown) keysDown.add(code)
+      else keysDown.delete(code)
+    }
     const changed = new Set<Button>()
     waiting = waiting.filter(({ code, isDown }) => {
       const button = buttonOf(code, isOnPage)
@@ -368,11 +423,17 @@ export const createButtons = ({
       aiming = isOnPage ? 0 : Math.max(0, aiming - 1)
       pointing = Math.max(0, pointing - 1)
       let isClicked = false
+      for (const code of aimed) if (!keysDown.has(code)) aimed.delete(code)
       for (const code of [...keysDown, ...pad.pressed]) {
         const button = buttonOf(code, isOnPage)
         if (!button || stale.has(code)) continue
         held.add(button)
+        const isFresh = right === "mouse" && !aimed.has(code)
         if (code.startsWith("Mouse")) isClicked = true
+        else if (AIMED.includes(button)) {
+          if (isFresh && pointing > 0) isClicked = true
+          aimed.add(code)
+        }
       }
       // Whoever walks past a mouse that only lies there strikes where they walk.
       const isWalking = held.has("left") || held.has("right")
@@ -384,6 +445,7 @@ export const createButtons = ({
       for (const button of held) {
         if (button !== "plunge") buttons[button] = true
       }
+      if (!isOnPage) settleWays(buttons)
       plunge(buttons, held.has("plunge") && !isOnPage)
       return buttons
     },

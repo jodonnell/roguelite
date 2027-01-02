@@ -122,7 +122,7 @@ export const createBelfryPage = (hands: Hands): Page => {
     BELFRY_WORDS.x,
     (BELFRY_WORDS.top + BELFRY_WORDS.bottom) / 2,
   )
-  const hints = createHints(STAGE_WIDTH - 130, STAGE_HEIGHT - 36, 24)
+  const hints = createHints(STAGE_WIDTH - 130, STAGE_HEIGHT - 46, 24)
   const white = new Graphics()
     .rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
     .fill("#fff0c0")
