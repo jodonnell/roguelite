@@ -109,7 +109,7 @@ const EDGES_FOR = 1.2
 /** It comes nearer again only if that was fine for so long, and goes back at once. */
 const HOLDS_STEPS = 100
 /** A lord is here and there, and back again soon. */
-const HOLDS_FOR_LORDS = 240
+const HOLDS_FOR_LORDS = 140
 /** Less is seen under who falls, so it looks farther ahead than `FALL_AHEAD`. */
 const NEAR_FALL_AHEAD = 24
 /** Less than this isn't worth it. */
