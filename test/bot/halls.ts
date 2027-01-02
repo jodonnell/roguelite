@@ -36,11 +36,15 @@ type Fared = {
   letGo: number
   /** For how many seconds it was seen. */
   seen: number
+  /** And from when it was first seen on. */
+  lived: number
+  /** How many blows it took. */
+  blows: number
   hasFallen: boolean
 }
 
-/** About what a family has spent when it gets to each part. */
-const SPENT = [2000, 3500, 5000, 7000, 10_000]
+/** What a family has spent when it gets to each part, as in `src/sim/debug.ts`. */
+const SPENT = [1500, 3000, 7000, 14_000, 20_000]
 const GONE = 12
 /** A hall that takes longer is one that the bot is lost in. */
 const LONGEST = 45 * STEPS_PER_SECOND
@@ -115,6 +119,9 @@ const fight = ({ part, hero, seed, level = "decent" }: Halls, turn: number) => {
     stepRun(run, bot.input())
     for (const event of run.events) {
       if (event.type === "heroHurt") lost += event.damage
+      if (event.type !== "foeHit" || event.isLight) continue
+      const one = all.get(event.foe)
+      if (one) one.blows += 1
     }
     run.hero.health = run.stats.health
     const { foes } = run.rooms[room]
@@ -137,12 +144,16 @@ const fight = ({ part, hero, seed, level = "decent" }: Halls, turn: number) => {
         struck: 0,
         letGo: 0,
         seen: 0,
+        lived: 0,
+        blows: 0,
         hasFallen: false,
         mood: "idle",
       }
       all.set(foe.id, fared)
       fared.hasFallen = false
-      if (isInSight(foe, run)) fared.seen += 1 / STEPS_PER_SECOND
+      const isSeen = isInSight(foe, run)
+      if (isSeen) fared.seen += 1 / STEPS_PER_SECOND
+      if (isSeen || fared.lived > 0) fared.lived += 1 / STEPS_PER_SECOND
       if (foe.mood !== fared.mood) {
         if (foe.mood === "windup") fared.begun += 1
         if (foe.mood === "strike") fared.struck += 1
