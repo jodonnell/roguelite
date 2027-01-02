@@ -129,7 +129,9 @@ const POINTING_STEPS = 30
 const MOST_WAITING = 12
 
 /** The gamepads, and what is pressed on each. */
-const createPads = (gamepads: () => readonly (Pad | null)[]) => {
+const createPads = (listed: () => readonly (Pad | null)[]) => {
+  const gamepads = () =>
+    listed().map((pad) => (pad?.connected === false ? null : pad))
   type Known = {
     stick: ReturnType<typeof createStick>
     pressed: ReadonlySet<string>
@@ -150,6 +152,10 @@ const createPads = (gamepads: () => readonly (Pad | null)[]) => {
       const ways = new Set<Button>()
       const fresh: string[] = []
       const here = new Set<number>()
+    /** The one in use, or else one that waits to be. */
+    atHand(): Pad | null {
+      return this.used() ?? gamepads().find((pad) => pad !== null) ?? null
+    },
       let arrived: number | null = null
       gamepads().forEach((pad, i) => {
         if (!pad) return
@@ -240,7 +246,7 @@ export const createButtons = ({
       return kind === "keys" ? names.nameOf(code) : code
     }
     const own = ACTIONS.map((action) => [action, nameOf(action)] as const)
-    const pad = pads.used()
+    const pad = pads.atHand()
     return {
       kind,
   /** For each two ways that exclude each other, which of them was pressed last. */

@@ -453,6 +453,33 @@ it("holds on to no key after a long wait full of presses", () => {
 })
 
 it("removes with the key that a Mac calls delete", () => {
+it("knows a gamepad as gone that is still listed", () => {
+  let pad: Pad = padWith(0)
+  const pads = setup(() => [pad])
+  pads.read()
+  pad = { ...pad, connected: false }
+  pads.read()
+  expect(pads.isPadLost()).toBe(true)
+})
+
+it("doesn't mind a gamepad that goes while the keys are played with", () => {
+  let here: (Pad | null)[] = [padWith()]
+  const pads = setup(() => here)
+  key("keydown", "ArrowRight")
+  pads.read()
+  here = [null]
+  pads.read()
+  expect(pads.isPadLost()).toBe(false)
+  expect(pads.device().kind).toBe("keys")
+})
+
+it("signs the buttons of a gamepad that waits beside the keys", () => {
+  const pads = setup(() => [{ ...padWith(), id: "DualSense" }])
+  key("keydown", "KeyX")
+  pads.read()
+  expect(pads.device()).toMatchObject({ kind: "keys", family: "shapes" })
+})
+
   key("keydown", "Backspace")
   expect(read(true)).toMatchObject({ clear: true, back: false })
 })
