@@ -1,6 +1,7 @@
 import { hurt } from "../heroes"
 import { dashes, swings } from "../heroes/moves"
 import { playReady } from "../heroes/ready"
+import { playLanding, playStep } from "../heroes/steps"
 import { tinkle } from "../glass"
 import { playKnack } from "../knacks"
 import { boing, chimes, thump } from "../materials"
@@ -27,15 +28,8 @@ export const soundsOfHero: Sounds = {
     const puff = { attack: 0.02, length: 0.18, loud: vary(0.17, 0.3) }
     noise(synth, { from: vary(1100, 0.15), to: vary(2600, 0.15), ...puff })
   },
-  land(synth) {
-    const from = vary(135, 0.12)
-    tone(synth, { from, to: vary(62, 0.08), length: 0.09, loud: 0.28 })
-    // Two feet, which never come down quite together.
-    for (const after of [0, vary(0.028, 0.6)]) {
-      const foot = { after, length: 0.05, loud: vary(0.13, 0.35) }
-      noise(synth, { filter: "lowpass", from: vary(750, 0.2), ...foot })
-    }
-  },
+  land: (synth, { hero, fall }) => playLanding(synth, hero, fall),
+  footstep: (synth, { hero, isLeft }) => playStep(synth, hero, isLeft),
   dash(synth, { hero }) {
     const own = dashes[hero]
     if (own) {

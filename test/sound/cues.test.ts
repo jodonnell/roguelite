@@ -80,6 +80,31 @@ describe("what is heard of a run", () => {
     expect(cues).toContain("land")
   })
 
+  it("hears how far the hero fell", () => {
+    const run = toRun()
+    const fallFrom = (cells: number) => {
+      play(60)
+      run.hero.y -= cells * CELL
+      const cue = play(60).find(({ type }) => type === "land")
+      return cue && "fall" in cue ? cue.fall : NaN
+    }
+    expect(fallFrom(0.5)).toBeLessThan(fallFrom(2))
+  })
+
+  it("hears one foot after the other while the hero runs, and none in the air", () => {
+    const run = toRun()
+    play(60)
+    const feet = play(40, { right: true }).flatMap((cue) =>
+      cue.type === "footstep" ? [cue.isLeft] : [],
+    )
+    expect(feet.length).toBeGreaterThan(1)
+    feet.slice(1).forEach((isLeft, i) => expect(isLeft).toBe(!feet[i]))
+    play(60)
+    expect(typesOf(play(20))).not.toContain("footstep")
+    run.hero.y -= 2 * CELL
+    expect(typesOf(play(4, { right: true }))).not.toContain("footstep")
+  })
+
   it("hears a knock when the hero can't go down through a floor", () => {
     const run = toRun()
     // Onto stone, as there may be a floor under it that it could go down through.

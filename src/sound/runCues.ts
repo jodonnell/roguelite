@@ -17,6 +17,7 @@ import { canHoldBack, isSent, streakOf, weaponOf } from "./coming"
 import { litNow } from "./homeward"
 import { createNearing } from "./hunter"
 import { createFeet } from "./lucky"
+import { createSteps } from "./heroes/steps"
 import { createReadiness } from "./readiness"
 import type { Maker } from "./voices"
 import type { Cue } from "./cues"
@@ -49,6 +50,8 @@ type Seen = {
   at: number
   colors: readonly number[]
   move: string
+  /** How fast the hero fell. */
+  falls: number
   ending: Run["ending"]
   kinds: ReadonlyMap<number, FoeName>
   shots: ReadonlySet<Shot>
@@ -69,6 +72,7 @@ const see = (run: Run): Seen => {
     at: run.at,
     colors: run.rooms.map(({ color }) => color),
     move: run.hero.move,
+    falls: run.hero.vy,
     ending: run.ending,
     kinds: new Map(here.map(({ id, kind }) => [id, kind])),
     shots: new Set(run.shots),
@@ -138,6 +142,7 @@ export const createRunListener = () => {
   /** A swing has begun that can be held back, and has not been let go. */
   let isHeldBack = false
   const readyNow = createReadiness()
+  const stepNow = createSteps()
   const nearingNow = createNearing()
   const footNow = createFeet()
 
@@ -210,6 +215,10 @@ export const createRunListener = () => {
       case "ring": {
         const hasWarded = run.rooms[run.at].foes.length > 1
         return { type: "ring", side, hasWarded }
+      }
+      case "land": {
+        const fall = clamp(before.falls / run.stats.fallSpeed, 0, 1)
+        return { type: "land", side, hero: heir.hero, fall }
       }
       case "dash":
         return { type: "dash", side, hero: heir.hero }
@@ -397,6 +406,9 @@ export const createRunListener = () => {
       const at = cues.findIndex(({ type }) => type === "foeHit")
       cues.splice(Math.max(0, at), 0, { type: "heavyBlow", side, what })
     }
+    const foot = stepNow(run)
+    if (foot)
+      cues.push({ type: "footstep", side, hero: run.heir.hero, ...foot })
     const ready = readyNow(run)
     if (ready) cues.push({ type: "knackReady", side, hero: ready })
     cues.push(...ofLetGo(run))
