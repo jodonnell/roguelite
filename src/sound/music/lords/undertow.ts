@@ -295,6 +295,6 @@ export const undertow: Music = {
 const { leg, part: partOf } = legsIn(BAR)
 export const undertowWays = {
   bar: BAR,
-  ways: [partOf(0, 2.2), partOf(1, 2.1), partOf(2, 1.25)],
+  ways: [partOf(0, 2.6), partOf(1, 2.2), partOf(2, 1.25)],
   ends: { win: leg(WIN, 3, 1.6), fall: leg(FALL, 2, 2.2) },
 } as const
