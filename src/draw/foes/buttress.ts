@@ -1,6 +1,11 @@
 import { AGAIN_STEPS } from "@/src/sim/champions/buttress"
 import type { Foe } from "@/src/sim/foes/foe"
-import { LANDS, LAST_SIGN, WINDUP_STEPS } from "@/src/sim/foes/buttress"
+import {
+  LANDS,
+  LAST_SIGN,
+  stoodFor,
+  WINDUP_STEPS,
+} from "@/src/sim/foes/buttress"
 import { clamp01, smoothFrom } from "../between"
 import {
   along,
@@ -482,10 +487,10 @@ const HOLDS = {
 /** The last sign: it snorts, shuts its eyes, and its horns go over. */
 const SIGNS = {
   ...stand(trunks.signs, { nearHind: -36, farHind: 4 }),
-  ...liftWith("nearFront", trunks.signs, -0.8, 0.75),
-  ...liftWith("farFront", trunks.signs, -1.15, 0.5),
-  neck: { turn: 0.5 },
-  head: { turn: 1.5 },
+  ...liftWith("nearFront", trunks.signs, -0.35, 1.3),
+  ...liftWith("farFront", trunks.signs, -0.8, 1.1),
+  neck: { turn: 0.45 },
+  head: { turn: 1.75 },
   brow: { y: 7 },
   nearEar: { turn: -0.3 },
 }
@@ -513,6 +518,9 @@ const ORDER: Readonly<Record<Leg, number>> = {
   farFront: 0.75,
 }
 
+/** So long its snort hangs in the air. */
+const SNORTS = 11
+
 const idlePose = stand({})
 
 /**
@@ -527,14 +535,24 @@ const walks: Stirs = ({ foe, time, walked, ahead }) => {
   const thud = isOff ? Math.exp(-beat * 7) : 0
   const lean = Math.sin(at * Math.PI * 2)
   // Standing, it chews, sways, and looks up now and then whether the sky still holds.
-  const since = isOff ? 999 : time % 330
+  const since = isOff ? 999 : stoodFor(foe)
   const looksUp = smoothFrom(0, 26, since) * (1 - smoothFrom(86, 104, since))
   const sighs = Math.sin(clamp01((since - 92) / 40) * Math.PI)
+  // Then it lifts a hoof and sets it down, to hear whether the roof is sound.
+  const tries = since < 200 || since > 270 ? 0 : 1
+  const lifts = tries * smoothFrom(200, 226, since) * (since < 236 ? 1 : 0)
+  const sets = tries * (since < 236 ? 0 : Math.exp((236 - since) * 0.16))
   const breath = Math.sin(time * 0.045)
   const back = smoothFrom(8, 20, foe.behindSteps)
   const trunk = {
     x: isOff ? lean * 2 : breath * 1.2,
-    y: 3 + thud * 5 + (isOff ? 0 : breath * 1.4) - looksUp * 4 + sighs * 7,
+    y:
+      3 +
+      thud * 5 +
+      (isOff ? 0 : breath * 1.4) -
+      looksUp * 4 +
+      sighs * 7 +
+      sets * 5,
     turn: isOff ? Math.sin(at * Math.PI * 4) * 0.022 : -looksUp * 0.045,
   }
   const feet = Object.fromEntries(
@@ -546,6 +564,9 @@ const walks: Stirs = ({ foe, time, walked, ahead }) => {
       const up = isOff
         ? Math.sin(Math.min(1, swing * 1.02) * Math.PI) ** 0.7
         : 0
+      if (!isOff && leg === "nearFront") {
+        return [leg, [STANDS[leg] + lifts * 10, -lifts * 26]]
+      }
       return [leg, [STANDS[leg] + reach * (part - 0.5), -up * 17]]
     }),
   ) as Partial<Record<Leg, Spot>>
@@ -556,7 +577,13 @@ const walks: Stirs = ({ foe, time, walked, ahead }) => {
     trunk,
     body: { tall: breath * 0.014 + sighs * -0.03 },
     neck: {
-      turn: thud * 0.07 - looksUp * 0.3 + sighs * 0.16 + breath * 0.02,
+      turn:
+        thud * 0.07 -
+        looksUp * 0.3 +
+        sighs * 0.16 +
+        breath * 0.02 +
+        lifts * 0.12 +
+        sets * 0.06,
     },
     head: {
       turn:
@@ -565,7 +592,7 @@ const walks: Stirs = ({ foe, time, walked, ahead }) => {
         lean * 0.03 +
         Math.sin(time * 0.03) * 0.04,
       // It looks over its shoulder before all of it turns.
-      wide: -1.6 * back,
+      wide: back < 0.5 ? -back : -0.8 - back * 0.8,
       x: -back * 26,
       y: back * 12,
     },
@@ -573,7 +600,7 @@ const walks: Stirs = ({ foe, time, walked, ahead }) => {
       turn: chews * (0.07 + Math.sin(time * 0.16) * 0.09),
       x: chews * Math.cos(time * 0.16) * 2.6,
     },
-    brow: { y: -looksUp * 5 + sighs * 3 - back * 3 },
+    brow: { y: -looksUp * 5 + sighs * 3 - back * 3 - sets * 5 },
     nearEar: { turn: flick * 0.7 * Math.sin(time * 0.9) },
     tail: { turn: Math.sin(time * 0.5) * flick * 0.9 },
   }
@@ -587,6 +614,7 @@ const strains: Stirs = ({ foe }) => {
   const sway = Math.sin(moodSteps * 0.33) * isUp
   const shake = Math.sin(moodSteps * 1.7) * isUp * 0.012
   const swells = smoothFrom(when.isUp, when.signs, moodSteps) * 0.09
+  const blown = smoothFrom(0, SNORTS, moodSteps - when.signs)
   return {
     body: { wide: swells * 0.4, tall: swells },
     trunk: { turn: shake },
@@ -595,6 +623,12 @@ const strains: Stirs = ({ foe }) => {
     nearFrontShin: { turn: Math.sin(moodSteps * 0.33 - 0.9) * isUp * 0.22 },
     farFrontShin: { turn: -Math.sin(moodSteps * 0.33 - 0.9) * isUp * 0.22 },
     head: { turn: -shake * 2 },
+    snort: {
+      turn: 0.76,
+      x: blown * 20,
+      wide: blown * 0.5,
+      tall: blown * 0.3,
+    },
   }
 }
 
@@ -638,13 +672,15 @@ const STIRS: Readonly<Record<Foe["mood"], Stirs>> = {
   rest: pulls,
 }
 
-/** It snorts as the last sign, and pants between two tugs. */
-const isPuffing = (foe: Foe) => {
-  const { mood, moodSteps } = foe
+/** It pants between two tugs. */
+const isPanting = ({ mood, moodSteps }: Foe) => {
   const since = moodSteps - TUGS_FROM
-  if (mood === "rest") return since > 0 && since % TUG > TUG * 0.6
-  return faceOf(foe) === "ducks" && moodSteps < whenOf(foe).signs + 9
+  return mood === "rest" && since > 0 && since % TUG > TUG * 0.6
 }
+
+/** It snorts as the last sign. */
+const isSnorting = (foe: Foe) =>
+  faceOf(foe) === "ducks" && foe.moodSteps < whenOf(foe).signs + SNORTS
 
 /** As its horns come down, and for the time that they are in the roof. */
 const isBreaking = ({ mood, moodSteps }: Foe) =>
@@ -670,7 +706,7 @@ export const buttress: FoeGlass = {
         if (mood !== "strike" || moodSteps < LANDS - 6) return undefined
         if (moodSteps < LANDS - 3) return "idle"
         if (moodSteps < LANDS - 1) return "high"
-        return moodSteps <= LANDS ? "low" : undefined
+        return moodSteps < LANDS ? "low" : undefined
       },
     },
     trunk: { at: HIP },
@@ -811,7 +847,17 @@ export const buttress: FoeGlass = {
       light: "#a8c0ff",
       shine: 0.4,
       looks: { idle: puff },
-      wears: (foe) => (isPuffing(foe) ? "idle" : undefined),
+      wears: (foe) => (isPanting(foe) ? "idle" : undefined),
+    },
+    // This hangs in the air where its nose was, while its head goes on.
+    snort: {
+      on: "trunk",
+      at: [172, 6],
+      isLost: true,
+      light: "#a8c0ff",
+      shine: 0.4,
+      looks: { idle: puff },
+      wears: (foe) => (isSnorting(foe) ? "idle" : undefined),
     },
     farEar: {
       on: "head",
