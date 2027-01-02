@@ -84,6 +84,8 @@ type FoePart = Readonly<{
   light?: string
   /** How bright the glow around that is, from 0 to 1. */
   shine?: number
+  /** It lies within the others, so that no edge of light is needed around it. */
+  isInner?: boolean
 }>
 
 /** What a foe does right now, for all that goes on by itself. */
@@ -251,7 +253,9 @@ const picturesIn = (parts: readonly FoePart[]): Glass[] =>
 
 /** All that glows with danger, and so needs a glow of its own. */
 export const glowingOf = ({ parts }: FoeGlass): Glass[] =>
-  picturesIn(Object.values(parts).filter(({ bends }) => !bends))
+  picturesIn(
+    Object.values(parts).filter(({ bends, isInner }) => !bends && !isInner),
+  )
 
 /** All that has to be painted before a foe is seen. */
 export const picturesOf = ({ parts }: FoeGlass): Glass[] =>
@@ -321,6 +325,8 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
       picture = made
     } else {
       picture = createPart(one)
+    }
+    if (!bends && !part.isInner) {
       const halo = createHalo(one)
       const place = new Container({ children: [halo] })
       if (part.light) {
