@@ -52,6 +52,28 @@ describe("the runaway rolling pin", () => {
     expect(full.far).toBeGreaterThan(half.far)
   })
 
+  it("is tossed up first by a blow upwards, and rolls on from where it falls", () => {
+    for (const holds of [20, 90]) {
+      const run = wield("rollingPin", HALL)
+      const foe = apart(run, CELL / 2)
+      foe.y = run.hero.y - 4 * CELL
+      foe.wasY = foe.y
+      foe.stunSteps = 1000
+      play(run, { up: true, attack: true }, holds)
+      playUntil(run, () => pinOf(run) !== null, { up: true }, 30)
+      const ground = run.hero.y
+      let highest = ground
+      playUntil(run, () => {
+        highest = Math.min(highest, pinOf(run)?.y ?? ground)
+        return highest < ground && pinOf(run)?.y === ground
+      })
+      expect(ground - highest).toBeGreaterThan(3 * CELL)
+      const from = pinOf(run)?.x ?? 0
+      expect(Math.abs(from - run.hero.x)).toBeLessThan(3 * CELL)
+      playUntil(run, () => (pinOf(run)?.x ?? 0) > from + 2 * CELL, {}, 60)
+    }
+  })
+
   it("breaks at a wall", () => {
     const run = wield("rollingPin", EMPTY)
     run.hero.x = 26 * CELL

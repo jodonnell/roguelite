@@ -32,6 +32,8 @@ export type Attack = Readonly<{
   during?: (now: Moving) => void
   /** Once in each swing, as it begins to hit. For shots, and all that needs a run. */
   strike?: (run: Run) => void
+  /** It says by itself which way each blow goes, in `hero.isHigh`. */
+  aims?: boolean
   /** It goes on while the weapon has flown off, and calls that back as well. */
   needsNoWeapon?: boolean
 }>
