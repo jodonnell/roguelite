@@ -1,12 +1,10 @@
-import { Container, Graphics, Rectangle } from "pixi.js"
+import { Container, Graphics, Rectangle, type Text } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
 import { MOST_VOLUME, VOLUME_ROWS, type VolumeRow } from "@/src/session/volume"
-import { parts } from "@/src/sim/parts"
 import { heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
-import { createMap } from "@/src/draw/hud/map"
 import { createFindsList } from "./finds"
 import { COMMON_WAYS, ownWaysOf } from "./howTo"
 import { createHints, keysOf } from "./keys"
@@ -32,80 +30,95 @@ const NAMES: Readonly<Record<VolumeRow, string>> = {
 }
 const LEFT = 760
 /** What only this hero can do: a key, its name, and how it is done. */
-const OWN = { y: 527, apart: 53, closer: 46, keys: 806, name: 822, how: 1024 }
-const NAME_WIDTH = OWN.how - OWN.name - 14
+const OWN = { top: 420, bottom: 628, keys: 530, name: 548, how: 784 }
+const NAME_WIDTH = OWN.how - OWN.name - 20
 /** The words about what is odd, from here down. */
 const ODD = { top: 318, width: 740, nearly: 800 }
-const HOW = { width: 516, sizes: [24, 23, 22, 21, 20, 19, 18], high: 52 }
-/** What all can do, in one line. */
-const COMMON = { y: 664, size: 21, width: 1090, between: 34 }
-
-/** The castle as far as it is known, below the heir. */
-const MAP = { x: 545, y: 576, width: 290, height: 96, most: 1.1 }
+const HOW = { width: 730, size: 27 }
+/** A row is as high as its key, at least. */
+const ROW = { high: 46, apart: 8 }
+/** Whoever has found two spells has more rows, which are smaller then. */
+const SCALES = [1, 0.94, 0.88, 0.82, 0.76]
+/** What all can do, in two lines. */
+const COMMON = { y: 650, apart: 46, size: 26, width: 1090, between: 44 }
 
 const fromLeft = (text: ReturnType<typeof say>) => {
   text.anchor.set(0, 0.5)
   return text
 }
 
-/** As large as it can be, in the two lines that there is room for. */
-const createHow = (how: string, size: number) => {
-  const text = say(how, OWN.how, 0, { size, wrap: HOW.width, isBare: true })
+/** How one of them is done, as wide as there is room for. */
+const createHow = (how: string, scale: number) => {
+  const { size, width } = HOW
+  const text = say(how, OWN.how, 0, {
+    size,
+    wrap: width / scale,
+    isBare: true,
+  })
   text.style.align = "left"
+  text.scale.set(scale)
   return fromLeft(text)
 }
 
 const createOwnWays = (run: Run, device: Device) => {
   const ways = ownWaysOf(run)
-  const { sizes, high } = HOW
-  // All are as small as the longest has to be.
-  const size =
-    sizes.find((one) =>
-      ways.every(({ how }) => {
-        const text = createHow(how, one)
-        const fits = text.height <= high
-        text.destroy()
-        return fits
-      }),
-    ) ?? sizes[sizes.length - 1]
-  return ways.flatMap<Container>(({ deed, name, how }, i) => {
-    // Two found spells make a fifth row.
-    const apart = ways.length > 4 ? OWN.closer : OWN.apart
-    const y = OWN.y + (i - (ways.length - 1) / 2) * apart
+  const most = OWN.bottom - OWN.top
+  const heightOf = (text: Text, scale: number) =>
+    Math.max(ROW.high * scale, text.height) + ROW.apart
+  const layAt = (scale: number) => {
+    const texts = ways.map(({ how }) => createHow(how, scale))
+    const high = texts.reduce((sum, text) => sum + heightOf(text, scale), 0)
+    return { scale, texts, high }
+  }
+  let laid = layAt(SCALES[0])
+  // All are as small as it takes, so that none looks less important.
+  for (const scale of SCALES.slice(1)) {
+    if (laid.high <= most) break
+    for (const text of laid.texts) text.destroy()
+    laid = layAt(scale)
+  }
+  const { scale, texts, high } = laid
+  let top = (OWN.top + OWN.bottom - high) / 2
+  return ways.flatMap<Container>(({ deed, name }, i) => {
+    const y = top + heightOf(texts[i], scale) / 2
+    top += heightOf(texts[i], scale)
     const keys = keysOf(deed, device)
-    keys.position.set(OWN.keys - keys.long, y)
+    keys.scale.set(1.15 * scale)
+    keys.position.set(OWN.keys - keys.long * 1.15 * scale, y)
     const title = say(name, OWN.name, y - 1, {
-      size: 26,
+      size: 32 * scale,
       color: GOLD,
       isBare: true,
     })
-    const text = createHow(how, size)
-    text.y = y - 1
-    return [keys, fromLeft(fitTo(title, NAME_WIDTH)), text]
+    texts[i].y = y - 1
+    return [keys, fromLeft(fitTo(title, NAME_WIDTH)), texts[i]]
   })
 }
 
 const createCommonWays = (device: Device) => {
-  const { y, size, width, between } = COMMON
-  const row = new Container({ y })
-  let x = 0
-  for (const [deed, text] of COMMON_WAYS) {
-    const keys = keysOf(deed, device)
-    keys.scale.set(0.84)
-    keys.x = x
-    x += keys.long * 0.84 + 10
-    const label = say(text, x, -1, { size, color: PALE, isBare: true })
-    x += label.width + between
-    row.addChild(keys, fromLeft(label))
-  }
-  row.scale.set(Math.min(1, width / (x - between)))
-  row.x = MIDDLE - ((x - between) * row.scale.x) / 2
-  return row
+  const { y, apart, size, width, between } = COMMON
+  const half = Math.ceil(COMMON_WAYS.length / 2)
+  const lines = [COMMON_WAYS.slice(0, half), COMMON_WAYS.slice(half)]
+  return lines.map((ways, i) => {
+    const row = new Container({ y: y + i * apart })
+    let x = 0
+    for (const [deed, text] of ways) {
+      const keys = keysOf(deed, device)
+      keys.x = x
+      x += keys.long + 10
+      const label = say(text, x, -1, { size, color: PALE, isBare: true })
+      x += label.width + between
+      row.addChild(keys, fromLeft(label))
+    }
+    row.scale.set(Math.min(1, width / (x - between)))
+    row.x = MIDDLE - ((x - between) * row.scale.x) / 2
+    return row
+  })
 }
 
 const createKeys = (run: Run, device: Device) =>
   new Container({
-    children: [...createOwnWays(run, device), createCommonWays(device)],
+    children: [...createOwnWays(run, device), ...createCommonWays(device)],
   })
 
 /** What is odd about it, in one line or more: no word may be too small to read. */
@@ -115,10 +128,10 @@ const createOdd = (blurb: string) => {
     text.anchor.set(0, 0)
     return text
   }
-  const line = say(blurb, LEFT, ODD.top, { ...bare, size: 26 })
+  const line = say(blurb, LEFT, ODD.top, { ...bare, size: 28 })
   if (line.width <= ODD.nearly) return from(fitTo(line, ODD.width))
   line.destroy()
-  const size = 22
+  const size = 24
   const text = say(blurb, LEFT, ODD.top, { ...bare, size, wrap: ODD.width })
   text.style.align = "left"
   return from(text)
@@ -129,11 +142,11 @@ const createHead = ({ heir, gear: { worn } }: Run) => {
   const bare = { isBare: true }
   const box = { width: 262, height: 236, scale: 1.55 }
   const hero = createPortrait(heir.hero, box, worn)
-  hero.view.position.set(PAUSE_ROUND.x, PAUSE_ROUND.y + 106)
-  const name = say(heir.name, LEFT, 238, { ...bare, size: 48, color: GOLD })
+  hero.view.position.set(PAUSE_ROUND.x, PAUSE_ROUND.y + 94)
+  const called = heroes[heir.hero].name
+  const name = say(called, LEFT, 236, { ...bare, size: 52, color: GOLD })
   const odd = oddnessOf(heir)
   const blurb = createOdd(odd.blurb)
-  const kind = `${heroes[heir.hero].name}, ${odd.name}`
   const view = new Container({
     children: [
       hero.view,
@@ -141,7 +154,7 @@ const createHead = ({ heir, gear: { worn } }: Run) => {
       createSetsLine(worn, LEFT, 400),
       fromLeft(fitTo(name, 740)),
       fromLeft(
-        fitTo(say(kind, LEFT, 286, { ...bare, size: 28, color: SEA }), 740),
+        fitTo(say(odd.name, LEFT, 288, { ...bare, size: 32, color: SEA }), 740),
       ),
       blurb,
     ],
@@ -186,18 +199,6 @@ export const createPausePage = (hands: Hands): Page => {
 
   const head = new Container()
   const keys = new Container()
-  const map = createMap({
-    lay({ width, height }) {
-      const { x, y, most } = MAP
-      const scale = Math.min(most, MAP.width / width, MAP.height / height)
-      return { x: x - (width * scale) / 2, y: y - (height * scale) / 2, scale }
-    },
-  })
-  const where = say("", MAP.x, MAP.y - MAP.height / 2 - 22, {
-    size: 25,
-    isBare: true,
-    color: PALE,
-  })
   const marker = new Graphics().poly([-10, -12, 10, 0, -10, 12]).fill(GOLD)
   marker.stroke({ color: INK, width: 4, join: "round", alignment: 0 })
   const rows = VOLUME_ROWS.map((row, i) => {
@@ -245,8 +246,6 @@ export const createPausePage = (hands: Hands): Page => {
       say("Paused", MIDDLE, 172, { size: 52, isBare: true }),
       head,
       keys,
-      map.view,
-      where,
       ...rows.flatMap(({ name, target }) => [target, name]),
       marker,
       muted,
@@ -277,7 +276,6 @@ export const createPausePage = (hands: Hands): Page => {
       const made = createHead(screen.run)
       fit = made.fit
       head.addChild(made.view)
-      where.text = parts[screen.run.part].name
       for (const child of found.removeChildren()) {
         child.destroy({ children: true })
       }
@@ -299,7 +297,6 @@ export const createPausePage = (hands: Hands): Page => {
         keys.addChild(createKeys(screen.run, device))
       }
       fit()
-      if (screen.name === "run") map.draw(screen.run, seconds, 1)
       const { levels, chosen, isMuted } = volume
       for (const { row, name, y } of rows) {
         const isChosen = row === chosen
