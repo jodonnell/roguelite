@@ -30,6 +30,6 @@ Is each step noticed in the next room, within ten seconds? Ten weren't. They are
 | 18 | Dog's Ear, Packed Trunk, Spare Egg, heroes' eggs | something new to choose, a second life, a new hero | not measured |
 | – | The nine heroes' own | each only in its hero's own move | Second Helpings 25 → 20 s; Sack 15.9 → 11.8 harm a hit; Helm 30 → 28 s; Bees 16 → 15 s; Hooves 18 → 16 s. Pocket, Knock, Wave and Long Look: nothing that the bot shows |
 
-**Changed for it:** more feathers open after one step of the one before, so that joining makes none wait longer. The bot `player` has its steps anew, those nearest to what the player had paid. Films: `npm run film buy-porridge far-plain-bellguard`.
+**Changed for it:** more feathers open after one step of the one before, so that joining makes none wait longer. The bot `player` has its steps anew, those nearest to what the player had paid. The tester took the Butlerfly's china for endless, as it flies longer since `bosses-fair` (612 steps, limit 600): its limit is 660 now. Films: `npm run film buy-porridge far-plain-bellguard`.
 **The grind goes on as before:** six families of twelve beginners bought something at 65 of 66 visits to the hen (before: 62), and the twelfth owned 23 steps (before: 21.5), though each is larger now.
 **Left:** the Long Look, as whoever fights rarely stands still; the first two Nimble Wrists for the Angler; later heirs than the twelfth, and better players.
