@@ -141,7 +141,6 @@ export type GameEvent = Readonly<
     | { type: "guardBroke"; foe: number }
     /** The hero has hit a shot back to where it came from. */
     | { type: "sentBack"; direction: Direction }
-    /** A muffled one counts only a little, as the foe was ready for it. */
     | {
         type: "foeHit"
         foe: number
@@ -149,7 +148,6 @@ export type GameEvent = Readonly<
         direction: Direction
         /** What kind of blow it was, if the hero struck it. */
         by?: BlowKind
-        isMuffled?: true
         /** It did little, whatever the reason: a lord was not open to it. */
         isDull?: true
         /** It was a pinprick, which the foe hardly notices. */

@@ -64,10 +64,10 @@ const LEVEL_OF: Readonly<Record<Exclude<Way, OneThing>, Level>> = {
 
 /** What part of a blow at its side gets through to it now, as one stands there. */
 export const openness = (foe: Foe, run: Run): number => {
-  const { guards, yields, softness } = kindOf(foe.kind)
+  const { guards, softness } = kindOf(foe.kind)
   if (foe.safeSteps > 0) return 0
   if (guards?.(foe, run, foe.x < run.hero.x ? -1 : 1)) return 0
-  return (yields?.(foe, "swing") ?? 1) * (softness?.(foe) ?? 1)
+  return softness?.(foe) ?? 1
 }
 
 /** A jump gets a blow about so much higher than the floor that it began on. */
