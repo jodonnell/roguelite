@@ -38,7 +38,7 @@ const CATCHES = 6
 /** What a blade could cut as well, and what isn't part of a trick of its thrower. */
 const LIGHT: readonly ShotLook[] = [
   ...(["blot", "chip", "drop", "ember", "fluff"] as const),
-  ...(["note", "pip", "quaver", "quill", "seed", "star"] as const),
+  ...(["note", "pip", "quaver", "seed", "star"] as const),
 ]
 
 const blow = (run: Run, bubbles: Bubble[]) => {

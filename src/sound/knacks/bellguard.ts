@@ -31,7 +31,10 @@ export const bellguard: KnackSounds = {
   rise(synth) {
     creak(synth, { from: 196, to: 294, attack: 0.05, length: 0.06, loud: 0.34 })
   },
+  // A blow on bronze, the weight of it, and then the bell rings over all.
   ring(synth) {
+    knock(synth, { pitch: 392, loud: 0.5 })
+    bell(synth, { pitch: 294, length: 1, loud: 0.2, bent: 0.006 })
     bell(synth, { pitch: 587, length: 1.4, loud: 0.26, bent: 0.006 })
     bell(synth, { pitch: 880, length: 0.9, loud: 0.13 })
     thump(synth, 98, 0.42, 0.16, 0.2)
