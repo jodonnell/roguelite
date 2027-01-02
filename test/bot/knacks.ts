@@ -5,6 +5,9 @@ import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
 import type { Run } from "@/src/sim/state"
 import { lightWorth } from "./ducking"
 
+/** So many bees on a lord are worth calling home. */
+const MOST_ON = 4
+
 /** Whether a decent player would use this knack just now. */
 const wants: {
   readonly [Name in KnackState["of"]]?: (
@@ -12,14 +15,15 @@ const wants: {
     run: Run,
   ) => boolean
 } = {
-  // A foe that is stung is lifted, and flung with the next press. Nobody flies
-  // for fun.
+  // A foe that is stung is lifted, and flung with the next press. One that is too heavy
+  // takes the stings of nearly all at once. Nobody flies for fun.
   beekeeper: ({ bees }, { rooms, at }) =>
-    rooms[at].foes.some(
-      (foe) =>
-        !isHeavy(foe) &&
-        bees.some(({ task, foe: id }) => task === "sting" && id === foe.id),
-    ),
+    rooms[at].foes.some((foe) => {
+      const on = bees.filter(
+        ({ task, foe: id }) => task === "sting" && id === foe.id,
+      )
+      return on.length >= (isHeavy(foe) ? MOST_ON : 1)
+    }),
 
   // Whoever is near and light goes on the boat.
   angler: ({ boat }, { hero, rooms, at }) =>

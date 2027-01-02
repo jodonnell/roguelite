@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Bee, BeekeeperKnack } from "@/src/sim/heroes/knacks/bees/bee"
-import { HEARS } from "@/src/sim/heroes/knacks/bees/bee"
+import { HEARS, HONEY_STEPS } from "@/src/sim/heroes/knacks/bees/bee"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -55,44 +55,75 @@ const hit = (run: Run, by?: Foe) => {
   run.freeze = 0
 }
 
-describe("a bee that comes down on a foe", () => {
-  it("doesn't stop it, if there is no honey on it", () => {
-    const { run, foe } = facing(FAR)
-    point(run)
-    const events = playUntil(run, () => count(run, "down") === 1)
+describe("a dab of her dipper", () => {
+  it("lands at once, and stops whoever had no honey on yet", () => {
+    const { run, foe } = facing(NEAR)
+    const events = point(run)
+    expect(whatOf(events)).toContain("foeHit")
     expect(foe.health).toBeLessThan(1000)
-    expect(foe.stunSteps).toBe(0)
-    expect(whatOf(events)).not.toContain("foeHit")
+    expect(foe.stunSteps).toBeGreaterThan(0)
   })
 
-  it("stops it where there is honey, but not once others are on it", () => {
+  it("doesn't stop it again while there is honey on", () => {
     const { run, foe } = facing(NEAR)
     point(run)
-    playUntil(run, () => count(run, "sting") === 1)
-    expect(foe.stunSteps).toBeGreaterThan(0)
     playUntil(run, () => knackOf(run).rest === 0)
+    const { health } = foe
     foe.stunSteps = 0
     point(run)
-    playUntil(run, () => count(run, "sting") === 2)
+    expect(foe.health).toBeLessThan(health)
     expect(foe.stunSteps).toBe(0)
+  })
+
+  it("hits once in a stroke, and sends one bee", () => {
+    const { run } = facing(NEAR)
+    const events = point(run)
+    events.push(...playUntil(run, () => knackOf(run).rest === 0))
+    expect(whatOf(events).filter((what) => what === "foeHit")).toHaveLength(1)
+    expect(count(run, "home")).toBe(run.stats.bees - 1)
+  })
+
+  it("sends one too if somebody runs into it a little later", () => {
+    const { run, foe } = facing(FAR)
+    point(run)
+    expect(count(run, "home")).toBe(run.stats.bees)
+    standIn(foe).x = run.hero.x + NEAR
+    play(run, {}, 2)
+    expect(count(run, "home")).toBe(run.stats.bees - 1)
   })
 })
 
 describe("a bee on its foe", () => {
-  /** Whether it comes back for that its keeper is suddenly far away. */
-  const isBack = (hasHoney: boolean) => {
+  const stinging = () => {
     const { run, foe } = facing(NEAR)
     point(run)
     playUntil(run, () => count(run, "sting") === 1)
-    if (!hasHoney) knackOf(run).honey = {}
-    foe.x = run.hero.x + HEARS + 2 * CELL
-    knackOf(run).bees[0].x = foe.x
-    return whatOf(play(run, {}, 20)).includes("lost")
+    return { run, foe }
   }
 
   it("comes home from too far off its keeper, honey or not", () => {
-    expect(isBack(true)).toBe(true)
-    expect(isBack(false)).toBe(true)
+    const { run, foe } = stinging()
+    foe.x = run.hero.x + HEARS + 2 * CELL
+    knackOf(run).bees[0].x = foe.x
+    expect(whatOf(play(run, {}, 20))).toContain("lost")
+  })
+
+  it("comes home as soon as there is no honey left", () => {
+    const { run } = stinging()
+    knackOf(run).honey = {}
+    play(run, {}, 2)
+    expect(count(run, "home")).toBe(run.stats.bees)
+  })
+
+  it("stays for as long as she dabs on more", () => {
+    const { run, foe } = stinging()
+    for (let steps = 0; steps < 2 * HONEY_STEPS; steps += 50) {
+      // It would walk off.
+      foe.x = run.hero.x + NEAR
+      point(run)
+      play(run, {}, 50)
+      expect(knackOf(run).bees[0].task).toBe("sting")
+    }
   })
 })
 
@@ -133,7 +164,7 @@ describe("the bees that guard her", () => {
     for (const { x } of down) expect((x - foe.x) * way).toBeGreaterThan(0)
   })
 
-  it("send home whoever was at it already, before it is swatted", () => {
+  it("send home whoever was at it already", () => {
     const { run, foe } = honeyed()
     point(run)
     playUntil(run, () => count(run, "sting") === 1)
@@ -180,6 +211,26 @@ describe("her dipper", () => {
     }
     expect(over(true)).toBe(true)
     expect(over(false)).toBe(false)
+  })
+
+  it("dabs it on who is under her, if she points down as they carry her", () => {
+    const under = (down: boolean) => {
+      const { run, foe } = facing(0)
+      play(run, { dash: true, up: true }, 12)
+      foe.y = run.hero.y + reach / 2 + foe.height
+      play(run, { dash: true, attack: true, down }, 1)
+      return (knackOf(run).honey[foe.id] ?? 0) > run.step
+    }
+    expect(under(true)).toBe(true)
+    expect(under(false)).toBe(false)
+  })
+
+  it("goes on the way it began, whatever is held meanwhile", () => {
+    const { run, foe } = facing(0)
+    play(run, { attack: true, up: true }, 1)
+    foe.y = run.hero.y - run.hero.height - reach / 2
+    play(run, { right: true }, 1)
+    expect(knackOf(run).honey[foe.id] ?? 0).toBeGreaterThan(run.step)
   })
 
   it("gets as high as the swings of all others do", () => {

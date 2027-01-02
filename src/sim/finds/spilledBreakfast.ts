@@ -7,7 +7,7 @@ import type { Run } from "@/src/sim/state"
 /** To each side of its middle. */
 const POOL_REACH = 130
 const LASTS = 330
-/** One foe called home from by five bees makes one pool of it, not five. */
+/** One pool after the other, and not one in another. */
 const RESTS = 40
 /** What is left of each step in it. */
 const STICKS = 0.25
@@ -34,7 +34,7 @@ export const spilledBreakfast: Find = {
   hero: "beekeeper",
   on: {
     knack(run, { what, x, y }) {
-      if (what === "crash" || what === "part") spill(run, { x, y })
+      if (what === "crash" || what === "swoop") spill(run, { x, y })
     },
   },
   move(run, pool) {
