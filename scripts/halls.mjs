@@ -6,6 +6,9 @@
  *   npm run halls 3    of three castles
  *   npm run halls 3 beekeeper   only as this hero
  *   npm run halls 3 player      by one who is like a real player
+ *   npm run halls 1 player strong   with what a player had after two days, in the fullest
+ *                               halls and in usual ones
+ *   npm run halls 4 player young    the same with a family of the first runs, in part one
  *   npm run halls 3 json=file   and writes all of it down
  *
  * It takes two or three minutes for each castle on four cores.
@@ -24,13 +27,16 @@ const CASTLES = Number(words.find((word) => Number(word) > 0) ?? 1)
 /** Fewer of a kind than this tell nothing. */
 const LEAST = 8
 
+const family = ["strong", "young"].find((name) => words.includes(name))
+
 const jobs = Array.from({ length: CASTLES }, (_, castle) =>
-  Array.from({ length: PARTS }, (_, part) =>
+  Array.from({ length: family === "young" ? 1 : PARTS }, (_, part) =>
     HEROES.map((hero, i) => ({
       kind: "halls",
       part,
       hero,
       level: words.includes("player") ? "player" : "decent",
+      family,
       seed: 500 + part * 100 + castle * 7919 + i * 13,
     })).filter(
       ({ hero }) =>
@@ -92,6 +98,32 @@ for (const [hero, some] of Object.entries(Object.groupBy(halls, ({ hero }) => he
     part(some, ({ lives }) => lives === 0),
   ]
   console.log(`| ${cells.join(" | ")} |`)
+}
+if (family) {
+  const middleOf = (list) => list.toSorted((a, b) => a - b)[list.length >> 1]
+  console.log(
+    "\n| part | halls | foes | hits by common foes | in the middle | lives lost to them | a hit takes | without a hit |",
+  )
+  console.log("| --- | --- | --- | --- | --- | --- | --- | --- |")
+  const groups = Object.groupBy(
+    halls,
+    ({ part, isFullest }) => `${part + 1} ${isFullest ? "fullest" : "usual"}`,
+  )
+  for (const [name, some] of Object.entries(groups).toSorted()) {
+    const hits = some.map((hall) => hall.hits)
+    const lost = some.map(({ byCommon }) => byCommon)
+    const cells = [
+      name,
+      some.length,
+      mean(some.map((hall) => hall.foes.length)).toFixed(1),
+      mean(hits).toFixed(2),
+      middleOf(hits),
+      mean(lost).toFixed(3),
+      (mean(lost) / mean(hits)).toFixed(3),
+      part(hits, (count) => count === 0),
+    ]
+    console.log(`| ${cells.join(" | ")} |`)
+  }
 }
 /** Those who are so small fall at one blow. */
 const SMALL = new Set(["alphabite", "dingle", "leaflet", "yolkel"])

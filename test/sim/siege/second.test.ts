@@ -84,6 +84,29 @@ describe("a second group", () => {
     }
   })
 
+  it("comes while the last ones still stand, from the second part on", () => {
+    const leftWhenTheyCome = (part: number) => {
+      const held = HELD.find(({ room }) => room.foes.length > 3)
+      if (!held) throw new Error("No hall is full enough")
+      const { run, room, siege } = goInto(held)
+      run.part = part
+      while (siege.coming.length === 0 && room.foes.length > 0) {
+        const [foe] = room.foes
+        foe.safeSteps = 0
+        foe.health = 0.1
+        foe.mood = "rest"
+        hurtFoe(run, foe, 1000, foe.facing)
+        for (let i = 0; i < 30 && siege.coming.length === 0; i += 1) {
+          run.hero.safeSteps = 1e6
+          play(run, {}, 1)
+        }
+      }
+      return room.foes.length
+    }
+    expect(leftWhenTheyCome(0)).toBe(0)
+    expect(leftWhenTheyCome(4)).toBeGreaterThan(0)
+  })
+
   it("is announced in sight, and not on top of the hero", () => {
     let near = 0
     let open = 0

@@ -20,15 +20,15 @@ import { kindOf } from "./foes/kinds"
  */
 
 /** For so many foes there is one turn more at the same time. */
-const FOES_PER_TURN = [2.5, 1.25] as const
-const MOST_TURNS = [3, 6] as const
+const FOES_PER_TURN = [2.5, 1] as const
+const MOST_TURNS = [3, 8] as const
 /**
  * From one wind-up to the next, so that each is seen to begin. Most of them take about as
  * long, so this is also what lies between two blows.
  */
-const BEGINS_APART = [18, 6] as const
+const BEGINS_APART = [18, 4] as const
 /** From one strike to the next: time to be done with the first. */
-const LANDS_APART = [16, 12] as const
+const LANDS_APART = [16, 9] as const
 /** After this much of a strike another may begin: some go on for long. */
 const STRIKES_FOR = 30
 
