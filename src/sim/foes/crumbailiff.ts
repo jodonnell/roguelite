@@ -127,6 +127,7 @@ export const crumbailiff: FoeKind = {
   gold: 12,
   // Two would stand in each other on one mat.
   enough: 1,
+  stays: true,
   // They make heroes go where they shouldn't.
   goesWith: ["sloshpot", "candleback"],
   // It bowls with that one: see `pairs/skittles.ts`.

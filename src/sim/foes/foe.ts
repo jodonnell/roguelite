@@ -24,6 +24,7 @@ import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
 import type { Span } from "./circumspectLegs"
 import type { Opening } from "./opening"
+import type { Seeking } from "@/src/sim/seek"
 
 /**
  * Every attack goes through these in turn, so that it can always be seen coming:
@@ -93,6 +94,11 @@ export type Foe = Body & {
   waited: number
   /** For how many steps it still looks before it begins anything: see `sight.ts`. */
   looks: number
+  /** For how many steps nobody has seen it, and its way to the hero then: see `seek.ts`. */
+  unseen?: number
+  seeks?: Seeking | null
+  /** Where it belongs, if it has made itself at home nearer to the hero. */
+  belongs?: Readonly<{ x: number; y: number }>
   /** It is a champion: see `champions/`. */
   reign: Reign | null
   /** It was made by Page One, and is worth nothing. */
@@ -238,6 +244,10 @@ export type FoeKind = Readonly<{
   flies?: boolean
   /** It is fixed up there and always swings back, so nobody has to go after it. */
   hangs?: boolean
+  /** It is tied to its place, or guards it, and doesn't come to a hero out of sight. */
+  stays?: boolean
+  /** It is meant to be found as it is, and comes only once all the others are gone. */
+  comesLast?: boolean
   /** The part of its gold that a hero loses when this touches it. */
   steals?: number
   /** It likes to fight from afar: as it winds up it flies back from the hero this fast. */
