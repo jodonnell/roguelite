@@ -24,7 +24,7 @@ No part of it turns red any more, and there are no marks over it. Its own shutte
 | outline changed by the wind-up ("told") | 14% | 34% |
 | outline changed while it only hangs there ("alive") | 23% | 23% |
 | `player` bot alone with it, 360 fights: won | all | all |
-| health lost in a fight, time of a fight (mean) | 0.66, 4.8 s | 0.49, 4.3 s (before the last touches) |
+| health lost in a fight, time of a fight (mean) | 0.66, 4.8 s | 0.48, 4.4 s |
 | a frame with two of them, no graphics card | 125 ms | 136 ms (+9%) |
 | a frame with five of them, no graphics card | 154 to 158 ms | 176 to 197 ms (+14 to 25%) |
 
