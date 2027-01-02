@@ -23,6 +23,12 @@ const taper: Glass = [
   },
 ]
 
+/** Her two tapers have burnt down. */
+const OUT = {
+  leftTaper: { tall: -0.6, wide: -0.4 },
+  rightTaper: { tall: -0.6, wide: -0.4 },
+} as const
+
 /** Somebody's aunt, in pearls, with a branched candlestick for a crown. */
 export const puddlewick = dress("puddlewick", {
   crown: "crown",
@@ -90,10 +96,11 @@ export const puddlewick = dress("puddlewick", {
     "windup trick": {
       pose: {
         skirt: { wide: 0.12, tall: -0.1 },
-        trunk: { turn: -0.12, tall: -0.12, wide: 0.16 },
-        head: { turn: -0.12, tall: 0.12, wide: 0.12, y: -2 },
-        nearSleeve: { turn: 0.3, x: 8 },
-        farSleeve: { turn: -0.3, x: -10 },
+        trunk: { turn: -0.08, tall: -0.12, wide: 0.12 },
+        neck: { turn: -0.1, wide: 0.08 },
+        head: { turn: -0.16, tall: 0.12, wide: 0.1, y: -2 },
+        nearSleeve: { turn: 0.3 },
+        farSleeve: { turn: -0.3 },
         flame: { tall: 0.9, wide: 0.5 },
         leftTaper: { tall: 0.7, wide: 0.3 },
         rightTaper: { tall: 0.7, wide: 0.3 },
@@ -104,36 +111,37 @@ export const puddlewick = dress("puddlewick", {
       pose: {
         skirt: { wide: -0.04, tall: 0.04 },
         trunk: { turn: -0.06, tall: 0.07, wide: -0.06 },
+        neck: { turn: -0.05 },
         head: { turn: -0.08, y: -6 },
-        nearSleeve: { turn: 0.35, x: 8 },
-        farSleeve: { turn: -0.35, x: -14 },
+        nearSleeve: { turn: 0.35 },
+        farSleeve: { turn: -0.35 },
+        drip: {},
+        shortDrip: {},
+        nose: {},
         flame: { tall: 0.3 },
       },
       steps: 6,
     },
-    windup: {
+    // She has spat straight up, so she only sags.
+    "rest trick": {
       pose: {
-        trunk: { turn: -0.17, tall: 0.1 },
-        head: { turn: -0.2, y: -4 },
-        nearSleeve: { turn: 0.6, x: 8 },
+        ...OUT,
+        skirt: { wide: 0.14, tall: -0.18 },
+        trunk: { turn: 0.1, tall: -0.16 },
+        neck: { turn: 0.16 },
+        head: { turn: 0.14, y: 5 },
+        farBrow: { turn: -0.35 },
+        nearBrow: { turn: 0.35 },
+        drip: { tall: 0.25 },
+        shortDrip: {},
+        nose: { tall: 0.6 },
+        nearSleeve: { turn: -0.1 },
+        farSleeve: { turn: -0.15 },
       },
-    },
-    strike: {
-      pose: {
-        trunk: { turn: 0.1, tall: -0.05 },
-        head: { turn: 0.12, y: 0 },
-        farSleeve: { turn: -0.35, x: -22 },
-      },
+      steps: 24,
     },
     rest: {
-      pose: {
-        leftTaper: { tall: -0.6, wide: -0.4 },
-        rightTaper: { tall: -0.6, wide: -0.4 },
-        crown: { turn: 0.05, y: 4 },
-        skirt: { wide: 0.06, tall: -0.2 },
-        trunk: { tall: -0.24, turn: 0.04 },
-        head: { tall: -0.2, turn: 0.06, y: 6 },
-      },
+      pose: OUT,
     },
   },
   fits: 0.94,
