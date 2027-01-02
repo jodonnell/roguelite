@@ -8,8 +8,9 @@ describe("an heir who thinks that all is a play", () => {
     const run = runWith("onStage")
     const foe = calmFoe(run)
     foe.x = run.hero.x + 90
+    const { health } = foe
     play(run, { attack: true }, 1)
-    playUntil(run, () => foe.health < 20)
+    playUntil(run, () => foe.health < health)
     return { run, foe }
   }
 
