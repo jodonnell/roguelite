@@ -193,6 +193,9 @@ const openness = ({ mood, attack, moodSteps }: Foe, alpha: number) => {
   return mood === "strike" ? 1 : mood === "rest" ? 0.42 : 0
 }
 
+/** So far before his middle is the hand that he holds it with. */
+const HELD_AHEAD = 92
+const STICK_LEANS = Math.asin(HELD_AHEAD / (TIP - 84))
 /** So high he holds it. */
 const HAND = 92
 
@@ -206,7 +209,11 @@ export const createDuetIdeasView = (): IdeasView => {
   const knot = new Graphics()
   const dry = new Graphics()
   const cloth = createPart(canopy).view
-  const umbrella = new Container({ children: [createPart(stick).view, cloth] })
+  const held = createPart(stick).view
+  // It hangs from the middle of the cloth, and ends where his hand is.
+  held.pivot.y = -TIP
+  held.position.y = -TIP
+  const umbrella = new Container({ children: [held, cloth] })
   behind.addChild(dry, ropeBehind, umbrella)
   near.addChild(knot)
   before.addChild(ropeBefore)
@@ -250,6 +257,7 @@ export const createDuetIdeasView = (): IdeasView => {
     const sway = him.mood === "strike" ? Math.sin(steps * 0.11) * 0.012 : 0
     umbrella.position.set(x - him.facing * 26 * fold, y - HAND)
     umbrella.rotation = sway - him.facing * 0.5 * fold
+    held.rotation = -him.facing * STICK_LEANS * (1 - fold)
     cloth.scale.x = Math.max(0.06, mix(isOver ? 1 : open, 0.3, fold))
     cloth.scale.y = 1 + 0.3 * (1 - Math.min(1, cloth.scale.x))
     if (isOver) return
