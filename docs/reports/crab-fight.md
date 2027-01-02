@@ -23,15 +23,15 @@
 | | before | now |
 | --- | --- | --- |
 | a blow counts in full / longest without that | 69% of the time / 1.7 s | always / never |
-| longest time in which the bot hit nothing | 6.5 s | 8.3 s |
-| length of a fight, the middle one | 66 s | 74 s, from 42 s (Warhorse) to 116 s (Bellguard) |
-| lives that it costs / fights won | 3.8 / 4% | 1.5 / 30%: at the third or fourth meeting |
+| longest time in which the bot hit nothing | 6.5 s | 8.1 s |
+| length of a fight, the middle one | 66 s | 75 s, from 42 s (Warhorse) to 116 s (Bellguard) |
+| lives that it costs / fights won | 3.8 / 4% | 1.5 / 26%: at the third or fourth meeting |
 
 Gone are the guard, the clank, the shout, the bounces and two of seven splinters. Red only means that it hits, or is about to.
 It has 2200 health, its touch costs 11 and a wave 9. That it pants after a row is an idea from `claude/kinder`.
 
 ## What is weak
 - Only bots have fought it, and nobody has heard it yet: the rising scale needs your ear.
-- Bellguard and Miller need over 90 s, and Bellguard hit nothing for 11 s. Grandmother, Miller and Bellguard won none of 6.
-- Hands that only strike won 7 of 36 fights, mostly the Angler's. No number of the boss changed that, so it is the hero.
-- For a skilled bot, standing far off is as good as being near, but no better. The swing lands the most hits: 2.7 a fight.
+- Bellguard needs 116 s, and hit nothing for 11 s. Beekeeper, Bellguard, Grandmother and Miller won none of their 6 fights.
+- Hands that only strike won 6 of 36 fights, mostly the Angler's. None of the boss's numbers that I tried changed that much.
+- For a skilled bot, standing far off is as good as being near, but no better. The swing lands the most hits: 2.4 a fight.
