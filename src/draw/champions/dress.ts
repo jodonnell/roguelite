@@ -84,13 +84,15 @@ const mergePoses = (plain: Poses, more: Poses): Poses =>
           ...from,
           ...extra,
           pose: { ...from.pose, ...extra?.pose },
-          // What it holds otherwise stays so until the end of the mood.
-          ...(from.next && {
-            next: from.next.map((one) => ({
-              ...one,
-              pose: { ...one.pose, ...extra?.pose },
-            })),
-          }),
+          // What it holds otherwise stays so until the end of the mood, unless it has
+          // somewhere else to go from there.
+          ...(from.next &&
+            !extra?.next && {
+              next: from.next.map((one) => ({
+                ...one,
+                pose: { ...one.pose, ...extra?.pose },
+              })),
+            }),
         },
       ]
     }),
