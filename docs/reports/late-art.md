@@ -30,7 +30,11 @@ Nobody's body, blows or warnings changed. The crowned overdue and tapewyrm have 
 
 ## Measured
 
-How well foes stand out is still being measured.
+- How well foes stand out, in 3,690 looks at fights in both parts (`npm run clear`): 2.82, and 2.84 before. 12 in 100 are
+  hard to see, as before. The battledore was the worst and still is: 1.72, and 1.78 before.
+- `npm run solid`, in the eight rooms: what looks like a floor and isn't one fell from 311 to 135. But floors hardly brighter
+  than what is over them rose from 111 to 183, mostly single cells at doors. The book stairs got 25 of the first kind; they had none.
+- `npm run check` passes with the latest `main`. The browser tests were not run.
 
 ## Please judge
 
