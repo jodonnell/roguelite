@@ -453,7 +453,7 @@ export const isHarmless = ({ mood, attack, vy }: Foe) =>
   STANDING.includes(attack) ||
   (attack === "flop" && vy < 0)
 /** Whoever lies on the floor, brawls or is bound feels a blow so many times over. */
-const LIES_OPEN = 2.5
+const LIES_OPEN = 2.25
 export const softness = (foe: Foe) => (isOut(foe) ? LIES_OPEN : 1)
 
 /** Has nothing to do just now. */
