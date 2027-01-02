@@ -254,7 +254,7 @@ const OUTLINES: Readonly<Record<string, Outline>> = {
   "windup bow": [94, 130, 408],
   "strike bow": [204, 165, 330],
   "rest bow": BOWS,
-  "windup feet": [134, 124, 266],
+  "windup feet": [134, 144, 266],
   "strike feet": [140, 146, 200],
   "rest feet": [134, 92, 258],
   "rest pant": [126, 96, 258],
