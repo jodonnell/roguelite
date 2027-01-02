@@ -50,14 +50,11 @@ describe("a copy", () => {
     expect(miller.grist > grist || miller.handfuls > 0).toBe(!is)
   })
 
-  it.each([true, false])("opens no flower: %s", (is) => {
+  it.each([true, false])("leaves no flower where it falls: %s", (is) => {
     const run = alone("foxglove")
-    const foe = page(run, 2, is)
-    plantAt(run, { x: run.hero.x - 400, y: run.hero.y })
-    const [flower] = knackIn(run, "foxglove").flowers
-    flower.isOpen = false
-    fell(run, foe)
-    expect(flower.isOpen).toBe(!is)
+    fell(run, page(run, 2, is))
+    const { flowers, seeds } = knackIn(run, "foxglove")
+    expect(flowers.length + seeds.length).toBe(is ? 0 : 1)
   })
 
   it("doesn't open one when the fireflies sting it either", () => {
