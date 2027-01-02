@@ -277,7 +277,7 @@ export const cutKitchen = ({ cells, seed, sheets, isTaken }: Kitchen) => {
       kettle(cut, x, b.y - high * 0.45, size, b.y - high, way)
     }
   })
-  cutPipes(cells, sheets.hall.cut)
+  cutPipes(cells, cut)
 }
 
 /** As thick as a hero, to each side of its middle. */
@@ -297,7 +297,7 @@ const cutPipes = (cells: Cells, cut: Cutter) => {
     if (Math.abs(row - last) > MOST_STEP) runs.push([])
     last = row
     const under = row * CELL + PIPE + 16
-    const { x, y } = toLayer("hall", cells, (column + 0.5) * CELL, under)
+    const { x, y } = toLayer("wall", cells, (column + 0.5) * CELL, under)
     runs.at(-1)?.push(x, y)
   }
   for (const points of runs.filter(({ length }) => length >= 4))
