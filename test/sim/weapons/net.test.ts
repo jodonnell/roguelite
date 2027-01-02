@@ -29,7 +29,7 @@ describe("the moat net", () => {
     const run = three()
     press(run)
     play(run, {}, 30)
-    play(run, { attack: true }, 2)
+    press(run)
     expect(knackOf(run).boat).toHaveLength(0)
     expect(knackOf(run).tosses).toHaveLength(3)
   })
