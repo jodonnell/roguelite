@@ -37,6 +37,7 @@ import { createHeroView } from "./hero"
 import { createHomewardWords } from "./homeward"
 import { createBellWords } from "./hunter/bellWords"
 import { createHud } from "./hud"
+import { createLastOne } from "./hud/lastOne"
 import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
 import { createTableclothView } from "./tablecloth"
@@ -165,6 +166,7 @@ export const createView = (
   const sweep = createSweepView(hero.view)
   const conjured = createConjuredView()
   const plate = createPlate()
+  const lastOne = createLastOne()
   const greeting = createGreetingView()
   const lucky = createLuckyView()
   const candles = createCandlesView(() => seen, room.windowLight)
@@ -381,6 +383,7 @@ export const createView = (
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({
     children: [
+      lastOne.view,
       hud.view,
       plate.view,
       siege.banner,
@@ -568,6 +571,7 @@ export const createView = (
         for (const { draw } of layers) draw?.(screen.run, alpha)
         iris.draw(screen.run, alpha, seen)
         hud.draw(game, seconds, seen)
+        lastOne.draw(screen.run, seconds, seen)
         plate.draw()
         edge.alpha = edgeLight(screen.run, alpha)
         edge.visible = edge.alpha > 0

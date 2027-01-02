@@ -197,6 +197,8 @@ describe("the pewter", () => {
     const { homeX } = pew
     const places = Array.from({ length: 900 }, () => {
       play(run, {}, 1)
+      // Or it would come to the hero: see `seek.ts`.
+      pew.unseen = 0
       return pew.x - homeX
     })
     expect(Math.max(...places) - Math.min(...places)).toBeGreaterThan(CELL)
