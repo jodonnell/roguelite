@@ -77,6 +77,8 @@ type FoePart = Readonly<{
   nods?: number
   /** Nothing of it is left when the foe falls. */
   isLost?: boolean
+  /** It is there only now and then. While it has no size, no time is spent on it. */
+  isSeldom?: boolean
   /**
    * It is nothing but light of this color, as flames and sounds are. Only that may
    * be far outside of where the foe can be hit.
@@ -362,6 +364,8 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     ...place,
     bent: joints.map((joint, i) => (bends?.[i] ?? 0) + joint.now()),
   })
+  /** Without any size now, so that there is nothing to do for it. */
+  const isGone = () => !!part.isSeldom && !view.visible
   const rest = read({ x: 0, y: 0, turn: 0, wide: 1, tall: 1 })
 
   return {
@@ -371,6 +375,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     under,
     lid,
     halos,
+    isGone,
     was: rest,
     now: rest,
     /** The way that it is turned in the room, with all that it is on. */
@@ -383,6 +388,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
       onWorld: number,
     ) {
       this.was = this.now
+      if (part.isSeldom && wide === -1 && this.now.wide === 0) return
       const held = onWorld + turn
       const blow = (way: number) =>
         clamp(
@@ -432,6 +438,10 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     },
     draw(alpha: number, onWorld: number, blink: number) {
       const { was, now } = this
+      if (part.isSeldom) {
+        view.visible = was.wide > 0 || now.wide > 0
+        if (!view.visible) return
+      }
       view.position.set(
         at[0] + mix(was.x, now.x, alpha),
         at[1] + mix(was.y, now.y, alpha),
@@ -466,6 +476,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     },
     /** Moves the edges out to what is seen of it. `at` is where it is. */
     reach(edges: Edges, at: Matrix) {
+      if (isGone()) return
       if (bends) {
         includeRibbon(edges, ribbon, width / 2, at)
         return
@@ -891,6 +902,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
           on ? known[on].world : now.turn,
           isBlinking ? 0.12 : lids,
         )
+        if (joint.isGone()) continue
         const isFending = fendSteps > 0 && glass.guards?.includes(joint.name)
         joint.flash(flashSteps > 0 || !!isFending)
         joint.warm(warmth)
@@ -915,7 +927,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         : edge > 0 && redness < 1
           ? mixColors(FOE_EDGE, hot, redness)
           : hot
-      for (const { halos } of joints) {
+      for (const { halos, isGone } of joints) {
+        if (isGone()) continue
         for (const place of halos) {
           const [halo] = place.children
           halo.visible = shine > 0
