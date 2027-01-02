@@ -14,7 +14,12 @@ const worthOfStroke = (up: boolean) => {
   // Her bees come out of the hive.
   stepRun(run, NO_INPUT)
   const { hero } = run
-  const over = createFoe("biter", 1, hero.x + 4, hero.y - hero.height - 2 * CELL)
+  const over = createFoe(
+    "biter",
+    1,
+    hero.x + 4,
+    hero.y - hero.height - 2 * CELL,
+  )
   const swarm = swarmIn(run, mindOf(run, hero))
   hero.held = { ...NO_INPUT, up }
   hero.swings += 1
