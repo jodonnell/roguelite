@@ -76,6 +76,42 @@ const does =
     return { game, steps: isHitBack ? 330 : 190, step }
   }
 
+const ALL_OF_IT = [
+  ["cloche", 0],
+  ["lid", 0],
+  ["napkin", 0],
+  ["china", 0],
+  ["tray", 0],
+  ["cloth", 0],
+  ["above", 1],
+  ["soup", 1],
+  ["pudding", 2],
+] as const
+/** All that he does, one after the other, to somebody who never gets out of his way. */
+const doesAll = (): Scene => {
+  const { game, run } = dinner("bellguard", { steps: 0 })
+  const [foe] = run.rooms[run.at].foes
+  for (let i = 0; i < 120; i += 1) stepRun(run, NO_INPUT)
+  let next = 0
+  const step = () => {
+    run.hero.health = run.stats.health
+    const isOver = foe.mood === "idle" || foe.attack === "breath"
+    if (isOver && foe.moodSteps > 20 && next < ALL_OF_IT.length) {
+      const [attack, cracks] = ALL_OF_IT[next]
+      next += 1
+      const now = { cracks, attack, mood: "windup", moodSteps: 0, x: 760, facing: 1 } // prettier-ignore
+      Object.assign(foe, now)
+      // Only whoever stays at his feet has the dome clapped over it.
+      const far = attack === "lid" ? 120 : 330
+      Object.assign(run.hero, { x: foe.x + far, y: foe.homeY, facing: -1 })
+      const { tower } = PHASES[cracks]
+      if (foe.tray) foe.tray = { ...foe.tray, dishes: tower, row: [], stays: 0, isBare: false } // prettier-ignore
+    }
+    stepRun(run, NO_INPUT)
+  }
+  return { game, steps: 1700, step }
+}
+
 /** Somebody walks up to him and only swings, with the health of a player who did so. */
 const stoodAt = (): Scene => {
   const { game, run } = dinner("bellguard", { steps: 0 })
@@ -97,6 +133,7 @@ export const butlerflyFilms: Readonly<Record<string, () => Scene>> = {
   "butlerfly-does-cloth": does("cloth", 1),
   "butlerfly-does-tray": does("tray", 1, true),
   "butlerfly-does-pudding": does("pudding", 2, true),
+  "butlerfly-does-all": doesAll,
   "butlerfly-stood-at": stoodAt,
   "butlerfly-meets": () => dinner("bellguard", {}),
   "butlerfly-above": () => dinner("foxglove", { skips: 1 }),
