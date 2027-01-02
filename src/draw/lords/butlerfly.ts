@@ -49,12 +49,14 @@ export const butlerfly: LordLook<"butlerfly"> = {
     broth: "hot soup",
     plate: "a flying plate",
     pudding: "a burning pudding",
+    splash: "a splash of hot soup",
     tray: "a silver tray",
   },
   shots: {
     broth: ["#ff9a3a", "#ffd88a", "#e8502c"],
     plate: ["#ffffff", "#8ab0ff", "#fff0d8"],
     pudding: ["#b06a3a", "#ffcf7a", "#f08a4a"],
+    splash: ["#ff9a3a", "#ffd88a", "#e8502c"],
     tray: ["#dfe8ff", "#a8b8ec", WHITE],
   },
 }
