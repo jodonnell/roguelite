@@ -2,7 +2,6 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { clerkOf } from "@/src/sim/foes/stenotaphMind"
 import { line, round } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
-import { creep } from "../pose"
 import type { FoeGlass } from "./figure"
 
 /*
@@ -12,7 +11,6 @@ import type { FoeGlass } from "./figure"
 
 const INKY = "#3d4fc4"
 const INK_HIGH = "#b8c8ff"
-const LEVEL = -Math.PI
 
 const blot = (size: number): Glass => [
   {
@@ -52,7 +50,7 @@ const column: Glass = [-1, 1].flatMap((side) => [
   },
 ])
 
-const ON_PLATE = { isLost: true, on: "slab", at: [2, -103] } as const
+const ON_PLATE = { isLost: true, on: "plate" } as const
 
 export const signs = {
   signStop: { ...ON_PLATE, glass: blot(15) },
@@ -63,7 +61,7 @@ export const signs = {
 export const drop = {
   isLost: true,
   on: "quill",
-  at: [-24, 6],
+  at: [-84, 8],
   glass: blot(13),
 } satisfies FoeGlass["parts"][string]
 
@@ -84,54 +82,3 @@ export const signsOf = (foe: Foe) => {
 }
 const swells = ({ attack, mood, moodSteps }: Foe) =>
   attack === "stop" && mood === "windup" ? Math.min(0.7, moodSteps / 60) : 0
-
-export const ideaPoses: FoeGlass["poses"] = {
-  // His pen goes straight up, with all that it has to say hanging from it.
-  "windup stop": {
-    pose: {
-      nearArm: { turn: 3.55 },
-      nearFore: { turn: -0.55 },
-      farArm: { turn: 0.5 },
-      farFore: { turn: -1.3 },
-      quill: { turn: LEVEL - 3 },
-      all: { tall: 0.07, turn: -0.07 },
-    },
-    steps: 22,
-    ease: creep,
-  },
-  "strike stop": {
-    pose: {
-      nearArm: { turn: -0.6 },
-      nearFore: { turn: 0.5 },
-      farArm: { turn: 0.3 },
-      farFore: { turn: 0.2 },
-      quill: { turn: -1.6 },
-      all: { tall: -0.12, wide: 0.05, turn: 0.08 },
-    },
-    steps: 4,
-  },
-  // Both arms go wide, over the whole page.
-  "windup stays": {
-    pose: {
-      nearArm: { turn: 3.2 },
-      nearFore: { turn: 0.1 },
-      farArm: { turn: -3.2 },
-      farFore: { turn: 0.1 },
-      quill: { turn: LEVEL - 3.2 },
-      all: { tall: 0.05 },
-    },
-    steps: 26,
-    ease: creep,
-  },
-  "strike stays": {
-    pose: {
-      nearArm: { turn: -0.7 },
-      nearFore: { turn: 0.4 },
-      farArm: { turn: 0.7 },
-      farFore: { turn: -0.4 },
-      quill: { turn: LEVEL },
-      all: { tall: -0.07, wide: 0.05 },
-    },
-    steps: 5,
-  },
-}

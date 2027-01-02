@@ -61,7 +61,7 @@ export const crumbailiff = dress("crumbailiff", {
   crown: "hat",
   colors: {},
   parts: {
-    hat: { on: "pie", at: [2, -86], late: 0.3, hops: 0.6, glass: toque },
+    hat: { on: "lid", at: [58, -16], late: 0.3, hops: 0.6, glass: toque },
     bill: {
       on: "pie",
       at: [-34, -34],
@@ -70,16 +70,17 @@ export const crumbailiff = dress("crumbailiff", {
       glass: bill,
     },
   },
-  fits: 0.94,
+  fits: 0.9,
   poses: {
     // It has forgotten about the pin.
     "strike trick": {
       pose: {
         pie: { turn: 0.05, tall: 0.05 },
         hat: { turn: -0.12 },
-        pin: { wide: -1, tall: -1 },
-        nearArm: { turn: -0.7, x: 14 },
-        farArm: { turn: -0.5 },
+        nearArm: { turn: 0.3 },
+        nearHand: { turn: -0.9 },
+        farArm: { turn: -1.25 },
+        farHand: { turn: 5.93 },
         bill: { turn: 0.3 },
       },
       steps: 6,
@@ -90,10 +91,12 @@ export const crumbailiff = dress("crumbailiff", {
       pose: {
         pie: { tall: -0.46, wide: 0.12, turn: 0 },
         hat: { turn: 0.24, x: 8, y: 6 },
-        pin: { wide: -1, tall: -1 },
-        nearArm: { turn: 0.9 },
-        farArm: { turn: 0.7, y: 30 },
-        moustache: { turn: 0.2 },
+        nearArm: { turn: 2.2 },
+        nearHand: { turn: 0.5 },
+        farArm: { turn: 0.9 },
+        farHand: { turn: -0.5 },
+        nearWhisker: { turn: -0.3 },
+        farWhisker: { turn: 0.5 },
         bill: { tall: -0.4 },
       },
       steps: 5,
