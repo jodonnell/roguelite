@@ -194,15 +194,16 @@ const swinging = (at: number, span: Span): readonly [number, number] => {
   return [mix(LEANS, wide, by), mix(raisedIn(span)[1], 2 * Math.PI - wide, by)]
 }
 
-/** It lands too hard, and its legs slide apart. Then it pulls, three times. */
+/** It lands too hard, and its legs slide apart. Then it pulls, three times, and harder each time. */
 const stuck = (at: number, far: number): Legs => {
   const point = 2 * LEG * sinOf(spreadOf(far)) - FOOT
   const sinks = 0.15 * over(part(0, 10, at)) - 0.04 * softly(12, 26, at)
   const pulls = TUGS.reduce(
-    (sum, tug) => sum + sinOf(part(tug, tug + 11, at) * Math.PI),
+    (sum, tug, i) =>
+      sum + sinOf(part(tug, tug + 11, at) * Math.PI) * (0.1 + i * 0.08),
     0,
   )
-  const wide = Math.min(1.12, spreadOf(far) + sinks) - pulls * 0.13
+  const wide = Math.min(1.12, spreadOf(far) + sinks) - pulls
   return onFeet([point - 2 * LEG * sinOf(wide), 0], [point, 0])
 }
 
