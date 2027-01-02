@@ -3,7 +3,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe } from "@/src/sim/hurt"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
-import { newRun, play, playUntil } from "../play"
+import { newRun, play, playUntil, pressUp } from "../play"
 
 const gatedIn = ({ rooms }: Run) =>
   rooms.flatMap(({ siege }, room) => (siege?.gates.length ? [room] : []))
@@ -95,7 +95,7 @@ describe("the first hall that shuts", () => {
       play(run, {}, 60)
       Object.assign(run.hero, { x: bundle.x, y: bundle.y, isGrounded: true })
       play(run, {}, 2)
-      play(run, { up: true }, 1)
+      pressUp(run)
       expect(run.finds.offer?.cards).toHaveLength(3)
     }
   })

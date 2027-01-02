@@ -23,3 +23,8 @@ export const NO_INPUT: Input = {
   spell: false,
   conjure: false,
 }
+
+/** What takes and opens hears for so long first whether up was meant for a blow. */
+export const UP_HEARS_STEPS = 4
+/** And for so long it is remembered that somebody has pressed it. */
+export const UP_WAIT_STEPS = UP_HEARS_STEPS + 6

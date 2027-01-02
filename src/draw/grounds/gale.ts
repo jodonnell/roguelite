@@ -6,7 +6,7 @@ export const AIR = ["#e8f8ff", "#bfe4ff", "#fff3d8"]
 /** Slivers of it are seen as far as this around who blows. */
 const WIDE = 1500
 const HIGH = 620
-const SLIVERS = 44
+const SLIVERS = 28
 const SPEED = 23
 /** The same for the same number, from 0 to 1. */
 export const chanceOf = (i: number) => {
@@ -61,8 +61,9 @@ export const drawGale = (
     const long = (90 + chanceOf(i + 150) * 130) * force
     const bent = Math.cos(gone / 170 + i) * long * 0.09
     drawSliver(g, { x, y }, [way * long, bent], {
-      thick: 3.5 + chanceOf(i + 200) * 4,
-      alpha: force * (0.45 + chanceOf(i + 250) * 0.35),
+      thick: 2.5 + chanceOf(i + 200) * 3,
+      // Air hurts nobody, so it is no brighter than the wall behind it needs.
+      alpha: force * (0.16 + chanceOf(i + 250) * 0.16),
       color: AIR[i % AIR.length],
     })
   }
