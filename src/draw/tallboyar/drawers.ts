@@ -144,10 +144,11 @@ const gritsTeeth = ({ mood, gathers, holds, sign }: Beat): Face => {
   return {
     ...CALM,
     near: 0.05 * gathers,
-    gape: 0.2 * gathers + 0.12 * holds,
-    brow: 0.7 * gathers - 0.6 * holds,
-    cross: -0.9 * gathers + (sign > 0 ? 2 : 0),
-    eyes: sign > 0 ? 0.3 : 1 + 0.35 * gathers,
+    gape: 0.3 * gathers + 0.22 * holds,
+    tall: 1 - 0.08 * gathers,
+    brow: 0.8 * gathers - 0.8 * holds,
+    cross: -0.9 * gathers + 1.3 * holds + (sign > 0 ? 0.7 : 0),
+    eyes: sign > 0 ? 0.3 : 1 + 0.4 * gathers,
     light: 0.3 * holds + (sign > 0 ? 0.3 : 0),
   }
 }
@@ -364,7 +365,9 @@ export const createDrawer = (i: number) => {
       front.scale.set(scale * (isLip ? 1 + face.gape * 0.06 : 1), scale * high)
       halo.scale.copyFrom(front.scale)
       // What holds stays level, whatever hangs out of it.
-      front.rotation = sags * 0.045 * scale
+      const tilts = (tall.lean * 0.075 * out) / scale
+      front.rotation = sags * 0.045 * scale + tilts
+      maw.rotation = tilts
       const gape = Math.max(0, face.gape)
       const under = (DRAWER_TALL + 3) * high
       maw.visible = !isLip && gape > 0.015
@@ -391,7 +394,7 @@ export const createDrawer = (i: number) => {
       maw.tint = front.tint
       if (hung) {
         hung.visible = out > 0.3
-        hung.rotation = Math.sin(time * 0.03) * 0.06 - tall.lean * 0.5
+        hung.rotation = Math.sin(time * 0.03) * 0.06 - tall.lean * 0.85
         hung.scale.y = out
       }
       const light = clamp01(face.light)

@@ -247,7 +247,9 @@ export const ownGoal = (foe: Foe, { hero }: Run): "knots" | "slaps" | null => {
   return foe.attack === "slaps" ? "slaps" : null
 }
 
-const LEANS_FOR = 46
+/** He tips over in so many heaves, and each takes so long. */
+const HEAVES = 4
+const HEAVE_STEPS = 13
 /** He goes so far past the middle as he snaps back. */
 const PAST = -0.3
 const SNAP_STEPS = 9
@@ -262,8 +264,9 @@ const leans: Attack = {
   }),
   gather({ which, lean }, _, steps) {
     const way = which === 0 ? -1 : 1
-    const part = Math.min(1, steps / LEANS_FOR)
-    const wanted = way * part * part * (3 - 2 * part)
+    const heaved = Math.min(HEAVES, steps / HEAVE_STEPS)
+    const done = Math.floor(heaved)
+    const wanted = (way * (done + smooth(heaved - done))) / HEAVES
     return { lean: Math.abs(wanted) > Math.abs(lean) ? wanted : lean }
   },
   strike({ which }, _, steps) {

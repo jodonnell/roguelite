@@ -17,19 +17,19 @@ type Wool = Readonly<{
   light: string
 }>
 
-const CREAM: Wool = {
-  colors: ["#f2d79a", "#e8c988", "#f6e0ac"],
-  deep: "#9a5470",
-  high: "#fffad0",
-  thread: "#2f8a86",
-  light: "#fff0c0",
+const MARIGOLD: Wool = {
+  colors: ["#ee9c34", "#e28a28", "#f4aa44"],
+  deep: "#8a3050",
+  high: "#ffe08c",
+  thread: "#fff2cc",
+  light: "#ffc870",
 }
-const SEA: Wool = {
-  colors: ["#7accbe", "#68b8ae", "#8ad8c8"],
-  deep: "#2c4a88",
-  high: "#ecffdc",
-  thread: "#f6dc9c",
-  light: "#b0fff0",
+const ROSE: Wool = {
+  colors: ["#e07aa4", "#d26a96", "#ea8cb0"],
+  deep: "#5c2470",
+  high: "#ffd0dc",
+  thread: "#fff0d4",
+  light: "#ffb0dc",
 }
 
 /** From the tips of its fingers to its wrist, and where that is, as it lies straight. */
@@ -80,7 +80,7 @@ const mittOf = ({ colors, deep, high, thread }: Wool): Glass => [
       184, 32, 154, 37, 126, 47, 96, 51, 62, 48, 28, 40, 7, 26,
     ],
     colors,
-    light: 1.14,
+    light: 1,
     outer: 6,
     inner: 2.8,
     cut: alongLines([54, -60, 46, 0, 54, 60], [112, -60, 122, 0, 112, 60]),
@@ -121,7 +121,7 @@ const fistOf = ({ colors, deep, high, thread }: Wool): Glass => [
       -32, 54, 0, 42, 26, 31,
     ],
     colors,
-    light: 1.12,
+    light: 1,
     outer: 6,
     inner: 2.8,
     cut: alongLines([-60, -70, -52, 0, -60, 70]),
@@ -163,7 +163,7 @@ const thumbOf = ({ colors, deep, high, thread }: Wool): Glass => [
       [18, 27, 27, 25, 13],
     ),
     colors: [colors[1], colors[0]],
-    light: 1.1,
+    light: 0.98,
     outer: 5.5,
     inner: 2.6,
     cut: alongLines([-38, -40, -42, 0, -38, 60]),
@@ -205,4 +205,4 @@ const dressed = (wool: Wool) => ({
   light: wool.light,
 })
 /** The one that comes alone, or from the right, and the one from the left. */
-export const hands = [CREAM, SEA].map(dressed)
+export const hands = [MARIGOLD, ROSE].map(dressed)

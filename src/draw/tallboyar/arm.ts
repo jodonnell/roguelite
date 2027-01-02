@@ -195,18 +195,31 @@ const rests = (
   plight: Plight,
   since: number,
   time: number,
+  isOver: boolean,
 ): Hand => {
   if (plight === "knots") {
     // They hold on to each other, and pull, first the one and then the other.
-    const pull = Math.sin(time * 0.16)
-    return pose({
-      turn: 0.3 + pull * 0.16,
-      fingers: -1 - pull * 0.16,
-      tip: -0.9,
-      thumb: 0.35,
-      wide: 1 + Math.abs(pull) * 0.1,
-      x: 34,
-    })
+    const pull = Math.sin(time * 0.19)
+    // The one has hold of the other from above, and that one from below.
+    return isOver
+      ? pose({
+          turn: 0.5 + pull * 0.12,
+          fingers: -0.95,
+          tip: -0.3,
+          thumb: 0.3,
+          wide: 1 + pull * 0.1,
+          x: 14,
+          y: -12,
+        })
+      : pose({
+          turn: -0.42 + pull * 0.12,
+          fingers: 0.7,
+          tip: 0.2,
+          thumb: -0.2,
+          wide: 1 - pull * 0.1,
+          x: 14,
+          y: 14,
+        })
   }
   if (plight === "slapped") {
     const shakes = Math.sin(time * 0.9)
@@ -280,7 +293,7 @@ export const createArm = (which: number) => {
   const window = new Graphics().rect(0, -40, 1, 60).fill("#ffffff")
   const plank = new Container({ children: [window, edge] })
   edge.mask = window
-  const view = new Container({ children: [cloth, plank, smear, hand] })
+  const view = new Container({ children: [cloth, smear, plank, hand] })
 
   const springs = Object.fromEntries(
     NAMES.map((name) => {
@@ -311,7 +324,7 @@ export const createArm = (which: number) => {
     if (leaves > 0) return { ...LIMP, turn: -0.4, size: 0.8, bunch: 0.5 }
     if (beat.mood === "windup") return windsUp(beat, time)
     if (beat.mood === "strike") return strikes(beat)
-    return rests(beat, plight, since, time)
+    return rests(beat, plight, since, time, which === 0)
   }
 
   return {
@@ -401,7 +414,7 @@ export const createArm = (which: number) => {
         smear.position.set(isDown ? -14 : 20, isDown ? -20 : 0)
         const long = Math.min(1.15, speed / 30)
         smear.scale.set(long, isDown ? 1.5 : 1.15)
-        smear.alpha = 0.72
+        smear.alpha = 0.9
       }
       // His cloth, from the wrist to the wall.
       const wall = Math.abs(WALLS[side > 0 ? 1 : 0] - view.position.x)
