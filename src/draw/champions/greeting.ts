@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { champions } from "@/src/sim/champions"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
+import { boxesOf } from "@/src/sim/stepFoes"
 import type { Corner } from "../hud/clear"
 import { INK } from "../look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../size"
@@ -26,6 +27,10 @@ const GLASS = "#2a1650"
 /** So far over the head, with its crown lifted. */
 const OVER = 74
 const TAIL = 20
+/** So high a crown may be lifted. */
+const LIFTED = 44
+/** And so far beside the body, where there is no room over that. */
+const BESIDE = 24
 /** It keeps clear of the edge, and of the name at the top. */
 const EDGE = { side: 30, top: 190 }
 
@@ -53,20 +58,20 @@ const createPlate = (run: Run, foe: Foe) => {
       -10,
       half - 14,
       0,
-      16,
-      -2,
-      0,
-      TAIL,
-      -14,
-      -2,
       -half + 8,
       0,
     ])
     .fill({ color: GLASS, alpha: 0.94 })
     .stroke({ color: INK, width: 10, join: "round" })
     .stroke({ color: DARK_GOLD, width: 3.5, join: "round" })
-  const view = new Container({ children: [pane, text, prize] })
-  return { view, said, half, high }
+  // Only over its head does it point at who says it.
+  const tail = new Graphics()
+    .poly([16, -5, 0, TAIL, -14, -5])
+    .fill(GLASS)
+    .stroke({ color: INK, width: 7, join: "round" })
+    .stroke({ color: DARK_GOLD, width: 3.5, join: "round" })
+  const view = new Container({ children: [tail, pane, text, prize] })
+  return { view, tail, said, half, high }
 }
 
 /** What a champion says as it sees the hero, and what it has on it. */
@@ -105,7 +110,8 @@ export const createGreetingView = (): GreetingView => {
       // Nothing covers its first warning.
       if (foe.isNicked) age = Math.max(age, STAYS_STEPS - NICKED_STEPS)
       if (foe.mood === "windup") age = Math.max(age, STAYS_STEPS - FADES_STEPS)
-      const { half, high } = shown
+      const { half, high, tail } = shown
+      const { x: middle } = foe
       const wide = STAGE_WIDTH / seen.scale
       const tall = STAGE_HEIGHT / seen.scale
       const within = (value: number, least: number, most: number) =>
@@ -121,11 +127,20 @@ export const createGreetingView = (): GreetingView => {
       // It follows whoever says it, but not every step of it.
       const pace = age <= 1 ? 1 : 0.12
       const at = shown.view.position
-      const over = foe.y - foe.height - OVER
-      at.set(
-        inX(at.x + (foe.x - at.x) * pace),
-        inY(at.y + (over - at.y) * pace),
-      )
+      const head = Math.min(...boxesOf(foe).map(({ top }) => top))
+      const over = head - OVER
+      // Nothing that it says hangs over its face: high up there is room beside it, and
+      // rather on the side where neither the hero is nor the second of two.
+      tail.visible = inY(over) < head - LIFTED
+      const aside = foe.width / 2 + BESIDE + half
+      const isLeft = foe.x < run.hero.x
+      const away = isLeft === !champions[foe.kind]?.isTwo ? -1 : 1
+      const isFree = (way: number) =>
+        inX(middle + way * aside) === middle + way * aside
+      const way = isFree(away) || !isFree(-away) ? away : -away
+      const x = tail.visible ? foe.x : foe.x + way * aside
+      const y = tail.visible ? over : head + high
+      at.set(inX(at.x + (x - at.x) * pace), inY(at.y + (y - at.y) * pace))
       const big = Math.min(1, age / COMES_STEPS)
       shown.view.scale.set(1 + 0.3 * (1 - big) * big * 4 * 0.4, big)
       shown.view.alpha = Math.min(1, (STAYS_STEPS - age) / FADES_STEPS)
