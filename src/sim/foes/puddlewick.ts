@@ -56,7 +56,7 @@ const UPRIGHT: Lean = [44, 70, 10]
 /** So long it takes until both of its arms are up. */
 const ARMS_UP = 38
 const HEAVING: Lean = [92, 94, 64]
-const HEAVED: Lean = [176, 24, 64]
+const HEAVED: Lean = [182, 24, 64]
 const BOWED: Lean = [76, 148, 0]
 const SLUMPED: Lean = [56, 72, 0]
 
