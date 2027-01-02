@@ -12,6 +12,9 @@
  *   npm run sounds tales hunted      only this one of them
  *   npm run sounds pieces            each piece of music as it is written, equally loud
  *   npm run sounds pieces castle     only this one of them
+ *   npm run sounds areas             each area while nobody fights: its air, steps and music
+ *   npm run sounds areas air         only its air
+ *   npm run sounds areas page        writes docs/sounds/area-sounds/index.html, to listen to them
  *   npm run sounds played            a bot fights lords and walks through the castle, as one hears it
  *   npm run sounds played walk-quiet-floor   only this one of them
  *
@@ -27,11 +30,20 @@ import { createServer } from "vite"
 import { SCENES } from "./sounds/scenes.mjs"
 import { encodeEqually } from "./sounds/equally.mjs"
 import { pageOf } from "./sounds/listen.mjs"
+import { writeLivePage } from "./sounds/live.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const out = process.env.OUT ?? `${root}node_modules/.cache/sounds`
 const words = process.argv.slice(2)
 const isWithPages = words.includes("pages")
+
+if (words.includes("areas") && words.includes("page")) {
+  const folder = `${root}docs/sounds/area-sounds`
+  await mkdir(folder, { recursive: true })
+  await writeLivePage(root, `${folder}/index.html`)
+  console.log(`${folder}/index.html`)
+  process.exit()
+}
 
 const server = await createServer({
   root,
@@ -205,6 +217,62 @@ try {
       }
     }
     await Promise.all(pages.map(makeAll))
+  }
+  if (words.includes("areas")) {
+    const all = ["air", "steps", "music"]
+    const named = all.filter((kind) => words.includes(kind))
+    const kinds = named.length > 0 ? named : all
+    const left = Array.from({ length: 5 }, (_, part) => part).flatMap((part) =>
+      kinds.map((kind) => ({ part, kind })),
+    )
+    const found = []
+    const makeAll = async (one) => {
+      for (let next = left.shift(); next; next = left.shift()) {
+        const { part, kind } = next
+        const { sides, ...heard } = await one.evaluate(
+          (area) => globalThis.sounds.renderArea(...area),
+          [part, 60, [kind]],
+        )
+        encodeBoth(sides, `${out}/area-${part + 1}-${kind}.mp3`, "96k")
+        found.push({ part, kind, ...heard })
+      }
+    }
+    await Promise.all(pages.map(makeAll))
+    for (const kind of kinds) {
+      const row = found
+        .filter((one) => one.kind === kind)
+        .toSorted((a, b) => a.part - b.part)
+      console.log(
+        `\n== ${kind}: dB(A) mean, soft, usual, loud; pitch; comes round`,
+      )
+      for (const { part, mean, soft, usual, loud, pitch, comesRound } of row) {
+        const louds = [mean, soft, usual, loud].map((value) =>
+          show(value, 1, 6),
+        )
+        const { much, after } = comesRound
+        console.log(
+          part + 1,
+          ...louds,
+          show(pitch, 0, 6),
+          show(much, 2, 5),
+          `after ${show(after, 1, 4)} s`,
+        )
+      }
+      const pairs = row.flatMap((a, i) => row.slice(i + 1).map((b) => [a, b]))
+      const likes = await page.evaluate(
+        (pair) => pair.map((both) => globalThis.sounds.apart(...both)),
+        pairs.map((both) => both.map(({ colors }) => colors)),
+      )
+      console.log(
+        "dB apart:",
+        pairs
+          .map(
+            ([a, b], i) =>
+              `${a.part + 1}-${b.part + 1} ${show(likes[i], 1, 4)}`,
+          )
+          .join("  "),
+      )
+    }
   }
   if (words.includes("played")) {
     // With ONLY=music or ONLY=sounds, nothing else is heard.
