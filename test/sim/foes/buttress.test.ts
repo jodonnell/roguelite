@@ -7,6 +7,7 @@ import { createRoom } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
 import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
+import { fitsAt } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const goatOf = (run: Run) => run.rooms[run.at].foes[0]
@@ -43,6 +44,28 @@ describe("the buttress", () => {
       return isIn ? [template.name] : []
     })
     expect(stuck).toEqual([])
+  })
+
+  it("is only put where it can rear, and not onto a shelf", () => {
+    const { grid } = runIn(`
+####################
+#..................#
+#..................#
+#........###########
+#..................#
+#..................#
+#..................#
+#..................#
+#......----........#
+#..................#
+#.@................#
+####################
+`).rooms[0]
+    const canBe = (column: number, row: number) =>
+      fitsAt("buttress", grid, column * CELL, row * CELL)
+    expect(canBe(5, 11)).toBe(true)
+    expect(canBe(14, 11)).toBe(false)
+    expect(canBe(9, 8)).toBe(false)
   })
 
   it.each(["front", "back"] as const)("feels a blow on its %s", (side) => {
