@@ -3,6 +3,7 @@ import { foes } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
 import { sendBack } from "@/src/sim/shotWays"
 import type { Run } from "@/src/sim/state"
+import { boxesOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const potOf = (run: Run) => run.rooms[run.at].foes[0]
@@ -19,6 +20,15 @@ const ROOM = `
 #..@...............#
 ####################
 `
+const LOW_ROOM = `
+####################
+#..................#
+#..................#
+#..................#
+#..............s...#
+#..@...............#
+####################
+`
 /** A pot that has just flung its ball at a hero who stands there. */
 const flung = () => {
   const run = runIn(ROOM)
@@ -28,7 +38,10 @@ const flung = () => {
 /** The hero swings as soon as the ball is near. */
 const batBack = (run: Run) => {
   playUntil(run, ({ hero, shots }) =>
-    shots.some(({ x }) => x - hero.x < run.stats.reach),
+    shots.some(
+      ({ x, y }) =>
+        Math.hypot(x - hero.x, y - hero.y + hero.height / 2) < run.stats.reach,
+    ),
   )
   play(run, { right: true, attack: true }, 1)
 }
@@ -55,6 +68,34 @@ describe("the sloshpot", () => {
     const run = flung()
     playUntil(run, ({ shots }) => shots.length === 0, { right: true })
     expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("holds its ball up where a blow can meet it", () => {
+    const run = runIn(ROOM)
+    const pot = potOf(run)
+    playUntil(run, () => mood(run) === "windup")
+    const highest = () => Math.min(...boxesOf(pot).map(({ top }) => top))
+    const before = pot.y - highest()
+    playUntil(run, () => mood(run) === "strike")
+    expect(pot.y - highest()).toBeGreaterThan(before)
+  })
+
+  it("keeps out of the place of another one", () => {
+    const run = runIn(ROOM.replace("s...", "ss.."))
+    run.hero.safeSteps = 1e5
+    const [one, other] = run.rooms[run.at].foes
+    playUntil(
+      run,
+      () => Math.abs(one.x - other.x) > foes.sloshpot.width * 0.75,
+      {},
+      300,
+    )
+  })
+
+  it("throws it under a low ceiling too", () => {
+    const run = runIn(LOW_ROOM)
+    playUntil(run, ({ shots }) => shots.length > 0)
+    playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 120)
   })
 
   it("gets its ball back if that is hit, wherever it has flown since", () => {
