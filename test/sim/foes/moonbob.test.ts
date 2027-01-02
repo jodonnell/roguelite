@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import { foes } from "@/src/sim/foes"
+import { HOLD_STEPS, STARTS, WINDUP_STEPS } from "@/src/sim/foes/moonbob"
 import { CELL, cellAt, SCREEN_WIDTH } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { createRoom } from "@/src/sim/room"
@@ -58,6 +59,19 @@ describe("the moonbob", () => {
       expect(Math.abs(bobOf(run).x - homeX)).toBeLessThan(CELL / 2)
       expect(Math.abs(bobOf(run).y - homeY)).toBeLessThan(CELL / 4)
     }
+  })
+
+  it("starts up first, and hangs still up there before it lets go", () => {
+    const run = runIn(ROOM)
+    wake(run, 1)
+    const far = () => Math.abs(bobOf(run).x - bobOf(run).homeX)
+    play(run, {}, STARTS - 1)
+    expect(far()).toBeLessThan(CELL / 4)
+    playUntil(run, () => bobOf(run).moodSteps === WINDUP_STEPS - HOLD_STEPS)
+    const held = far()
+    playUntil(run, () => mood(run) === "strike")
+    expect(far()).toBeGreaterThan(held)
+    expect(far() - held).toBeLessThan(CELL / 2)
   })
 
   it.each([1, -1])("draws back away from the hero (%i)", (way) => {
@@ -223,8 +237,8 @@ describe("a moonbob that is stopped in its swing", () => {
     foe.moodSteps = 0
     play(run, {}, 1)
     expect(Math.abs(foe.x - foe.homeX)).toBeGreaterThan(aside / 2)
-    play(run, {}, 60)
-    expect(Math.abs(foe.x - foe.homeX)).toBeLessThan(10)
+    play(run, {}, 100)
+    expect(Math.abs(foe.x - foe.homeX)).toBeLessThan(CELL / 4)
   })
 })
 

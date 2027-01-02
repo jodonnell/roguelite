@@ -55,6 +55,7 @@ import { magpieFilms } from "./magpie"
 import { meetFilms } from "./meets"
 import { mendFilms } from "./mends"
 import { millerScenes } from "./miller"
+import { moonbobFilms } from "./moonbob"
 import { moveFilms } from "./moves"
 import { notarantulaFilms } from "./notarantula"
 import { openFilms } from "./open"
@@ -155,6 +156,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...meetFilms,
   ...mendFilms,
   ...millerScenes,
+  ...moonbobFilms,
   ...moveFilms,
   ...notarantulaFilms,
   ...openFilms,
