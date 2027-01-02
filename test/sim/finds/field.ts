@@ -41,15 +41,19 @@ export const fieldWith = (
 
 let lastId = 1000
 
+type Wanted = Readonly<{ kind?: FoeName; health?: number; isStill?: boolean }>
+
 /** A foe this far from the hero that stands still, and can take a lot. */
 export const putFoe = (
   run: Run,
   away: number,
-  { kind = "slipsmith" as FoeName, health = 10_000, isStill = true } = {},
+  { kind, health = 10_000, isStill = true }: Wanted = {},
 ): Foe => {
   lastId += 1
   const room = run.rooms[run.at]
-  const foe = createFoe(kind, lastId, run.hero.x + away, FLOOR)
+  const foe = createFoe(kind ?? "slipsmith", lastId, run.hero.x + away, FLOOR)
+  // So what finds reach doesn't change with how large that is.
+  if (!kind) Object.assign(foe, { width: 72, height: 84 })
   foe.health = health
   if (isStill) foe.stunSteps = 100_000
   room.foes.push(foe)
