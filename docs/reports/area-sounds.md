@@ -1,8 +1,7 @@
 # What each area sounds like when nobody fights
 
 **Nobody has heard any of this: it was only measured.** To listen, open `docs/sounds/area-sounds/index.html`. Its buttons play
-each area live, from the game's own code, so there are no recordings. One can switch on and off the steps, the music, a
-fight, and "as it was before", turn the air up or down, and play each small thing by itself.
+each area live, from the game's own code, and there is a switch for "as it was before".
 
 | Area             | Always there, and never the same         | Now and then                                     | Steps and landings                 |
 | ---------------- | ---------------------------------------- | ------------------------------------------------ | ---------------------------------- |
@@ -26,7 +25,8 @@ nothing small is heard. With a lord, at the end of a run and on the pages there 
 | A landing (it was -54.9)                       | -55.1 | -54.1 | -53.4 | -54.0 | -53.7 |
 
 - **How alike:** the air of two areas differs by 4.4 dB in each third of an octave at least (kitchens and attic), and by 12.4 at most
-  (library and book). Steps differ by 3.2 (flagstones and slates) to 8.5 dB (attic and book). Where it was all the same, that was 0.
+  (library and book). Steps differ by 3.2 (flagstones and slates) to 8.5 dB (attic and book).
+- **No loops:** in two and a half minutes of the library, no stretch came back. The likeness of 0.63 after 22 s in one minute was chance.
 - **Warnings:** in five fights, one in each area, one warning was on the edge of being drowned, the Sockdolager's. I played that
   fight six times over with the air and six times without: it stands out for 51% and 50% of its time. So that isn't the air.
 - **Cost:** about 4% of one core on this VM, beside the game and not in its frames, and 3 ms once as it begins.
@@ -37,4 +37,4 @@ nothing small is heard. With a lord, at the end of a run and on the pages there 
 3. Flagstones and slates are the two grounds most alike.
 - If it is all too loud or too soft: `loud` in each file of `src/sound/areas/`. `npm run sounds areas` measures again, and
   `npm run sounds areas page` makes the page anew. It doesn't follow changes by itself.
-- Not mine, and left as it is: the Sockdolager's warning is the faintest in a crowd, and stands out by about 3 dB where others have 13 or more.
+- Not mine, and left: the Sockdolager's warning stands out by about 3 dB, where others have 13 or more.
