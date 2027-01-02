@@ -15,6 +15,7 @@ import { LOOSE_STEPS } from "@/src/sim/furniture/bedsheet"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { rooms } from "@/src/sim/rooms"
 import { daze } from "@/src/sim/spells/spell"
 import type { Run } from "@/src/sim/state"
@@ -122,6 +123,17 @@ describe("the eiderdowager", () => {
     expect(hero.health).toBe(run.stats.health)
     expect(boss.health).toBe(eiderdowager.health)
     expect(boss.y).toBeLessThan(hero.y - CELL)
+  })
+
+  it("is seen for 0.7 seconds or more before each thing she does", () => {
+    const { boss } = awake(2)
+    const pace = eiderdowager.pace?.(boss) ?? 1
+    for (const [name, { windupSteps }] of Object.entries(ATTACKS)) {
+      // She never begins these: they come over her.
+      if (windupSteps === 0) continue
+      const seconds = (windupSteps * pace) / STEPS_PER_SECOND
+      expect(seconds, name).toBeGreaterThanOrEqual(0.7)
+    }
   })
 
   it("only harms who touches her as she strikes", () => {
@@ -312,7 +324,7 @@ describe("her flop", () => {
   })
 
   it("doesn't come as long as there is down in her", () => {
-    const { run, boss, hero } = attack("tuck", { cracks: 1 })
+    const { run, boss, hero } = attack("tuck", { cracks: 0 })
     hero.safeSteps = 1000
     playUntil(run, () => boss.mood === "rest")
     expect(boss.attack).toBe("tuck")

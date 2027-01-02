@@ -38,7 +38,7 @@ type Phase = Readonly<{
   move: (foe: Foe, run: Run, air: Air) => void
 }>
 
-const HEALTH = 1230
+const HEALTH = 1330
 /** Brought down by a good answer, she feels each blow so much more. */
 const FALLEN_SOFT = 1.5
 /** From when the hero comes in until she is up in the air, and awake. */
@@ -64,8 +64,8 @@ const PHASES: readonly Phase[] = [
     idleSteps: 16,
     fresh: ["swoop", "pillows", "tuck"],
     attacks: ["swoop", "pillows", "tuck"],
-    row: 2,
-    holds: 0.16,
+    row: 3,
+    holds: 0.115,
     /** She glides about, as a dowager does, just over the floor. */
     move(foe, run, air) {
       const x = run.hero.x + roomyWay(run, air) * BESIDE
@@ -79,10 +79,10 @@ const PHASES: readonly Phase[] = [
     fury: 1.05,
     idleSteps: 14,
     fresh: ["peck", "honk"],
-    attacks: ["peck", "honk", "tuck"],
+    attacks: ["peck", "honk", "swoop"],
     row: 3,
-    holds: 0.14,
-    /** Too heavy to fly with a hole in her, she waddles about, as any cross goose. */
+    holds: 0.105,
+    /** Too cross to sail about, she waddles after the hero, as any goose. */
     move(foe, run, air) {
       const x = run.hero.x + roomyWay(run, air) * BESIDE
       flyTo(foe, x, air.floor, 14)
@@ -96,7 +96,7 @@ const PHASES: readonly Phase[] = [
     fresh: ["leak", "tuck"],
     attacks: ["leak", "tuck", "honk"],
     row: 2,
-    holds: 0.11,
+    holds: 0.09,
     /** There is so little in her that she only hops, and the floor throws her. */
     move(foe, run, air) {
       const x = run.hero.x + roomyWay(run, air) * BESIDE
@@ -136,7 +136,7 @@ const burstSeam = (foe: Foe, run: Run) => {
 }
 
 /** In so many steps she has forgotten as much as she holds. */
-const FORGETS_IN = 400
+const FORGETS_IN = 1000
 
 /** Enough blows in a row beat all the down out of her, whatever she does. */
 const feelBlows = (foe: Foe, run: Run) => {
@@ -156,11 +156,11 @@ const feelBlows = (foe: Foe, run: Run) => {
 export const thinnessOf = ({ felt, cracks }: Foe): number =>
   Math.min(1, (felt?.lost ?? 0) / (PHASES[cracks].holds * HEALTH))
 
-/** She has done a few things in a row, and has to catch her breath. */
+/** She has to catch her breath after a few things in a row, or once all air is out of her. */
 const isWornOut = (foe: Foe) =>
   foe.attack !== "worn" &&
-  foe.turns > 0 &&
-  foe.turns % PHASES[foe.cracks].row === 0
+  (foe.attack === "leak" ||
+    (foe.turns > 0 && foe.turns % PHASES[foe.cracks].row === 0))
 
 const chooseAttack = (foe: Foe, run: Run, phase: Phase) => {
   const { fresh: usual, attacks } = attacksOf(foe, phase)

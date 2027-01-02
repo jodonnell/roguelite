@@ -67,17 +67,21 @@ const LOW_HEAD = { ahead: 40, above: 24 }
 const FLAT_HEAD = { ahead: 36, above: 60 }
 const HIGH_HEAD = { ahead: 55, above: 40 }
 /** As she pecks, and while her beak is stuck in the floor, it is down there. */
-const PECKING_HEAD = { ahead: 110, above: -70 }
+const PECKING_HEAD = { ahead: 78, above: -70 }
+const PECKS_AFTER = 4
 const HEAD_SIZE = 110
 
 /** Her head, which is large. It can be hit as all of her can. */
 export const headOf = (foe: Foe): readonly Part[] => {
   if (isTangled(foe)) return []
-  const { mood, attack, x, y, width, height, facing } = foe
+  const { mood, moodSteps, attack, x, y, width, height, facing } = foe
   const { striking, resting } = SIZES[attack] ?? {}
   const isLow = mood === "strike" && striking
   const isFlat = mood === "rest" && resting
-  const isPecking = attack === "peck" && (mood === "strike" || mood === "rest")
+  // Her head has to get down there first.
+  const isPecking =
+    attack === "peck" &&
+    (mood === "rest" || (mood === "strike" && moodSteps >= PECKS_AFTER))
   const { ahead, above } = isPecking
     ? PECKING_HEAD
     : isFlat

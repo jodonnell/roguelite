@@ -175,7 +175,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Her elastic pulls her back, tail first. Jump over her again, or cut it before. */
   recoil: {
-    windupSteps: 46,
+    windupSteps: 50,
     settledSteps: 0,
     restSteps: 40,
     choose() {},
@@ -317,7 +317,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   leak: {
     windupSteps: 62,
     settledSteps: 36,
-    restSteps: 60,
+    restSteps: 24,
     choose: fromFarSide,
     gather(foe, run, air, left) {
       foe.homeX = asideOf(air, run.hero.x, -foe.facing, LEAKS_AWAY)

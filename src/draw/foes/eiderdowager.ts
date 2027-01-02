@@ -339,7 +339,7 @@ const FLAT = {
 /** Spread out in the air over somebody, with every corner held wide. */
 const HANGING = {
   body: { wide: 0.3, tall: -0.25, y: 10 },
-  neck: { turn: 0.9, x: 20, y: 20 },
+  neck: { turn: 0.65, x: 2, y: 20 },
   throat: { turn: 0.5 },
   head: { turn: -0.4 },
   nearWing: { turn: 0.55, x: -14, y: 6 },
@@ -355,8 +355,8 @@ const PECKING = {
   throat: { turn: 0.25, y: -6 },
   head: { turn: -1.5 },
   lowerBeak: { turn: 0.35 },
-  nearWing: { turn: 0.85, y: 14 },
-  farWing: { turn: 0.75, y: 10 },
+  nearWing: { turn: 0.12, y: 26 },
+  farWing: { turn: 0.06, y: 24 },
   tail: { turn: 0.4 },
   nearFoot: { y: 12 },
   farFoot: { y: 14, x: 10 },
@@ -486,14 +486,15 @@ export const eiderdowager: FoeGlass = {
     // She rises up with her wings held high, and looks down at where she will go.
     "windup swoop": {
       pose: {
-        all: { turn: -0.12 },
+        all: { turn: -0.03 },
+        tail: { x: 30 },
         neck: { turn: -0.35 },
         throat: { turn: 0.5 },
         head: { turn: 0.3 },
-        nearWing: { turn: 0.75 },
-        farWing: { turn: 0.6 },
+        nearWing: { turn: 0.9, x: 10 },
+        farWing: { turn: 0.78, x: 12 },
       },
-      steps: 40,
+      steps: 26,
       ease: creep,
     },
     "strike swoop": {
@@ -605,8 +606,8 @@ export const eiderdowager: FoeGlass = {
       pose: {
         ...PECKING,
         all: { turn: 0.1 },
-        nearWing: { turn: 0.5, y: 16 },
-        farWing: { turn: 0.4 },
+        nearWing: { turn: 0.15, y: 20 },
+        farWing: { turn: 0.1, y: 14 },
         lowerBeak: { turn: 0 },
       },
       steps: 6,
@@ -616,7 +617,7 @@ export const eiderdowager: FoeGlass = {
     "rest worn": {
       pose: {
         body: { y: 26, tall: -0.14, wide: 0.06 },
-        neck: { turn: 0.55, x: 4, y: 40 },
+        neck: { turn: 0.3, x: -14, y: 40 },
         throat: { turn: 0.45 },
         head: { turn: -0.35 },
         lowerBeak: { turn: 0.5 },
@@ -638,7 +639,7 @@ export const eiderdowager: FoeGlass = {
       steps: 7,
       ease: overshoot,
     },
-    "windup flop": { pose: HANGING, steps: 30, ease: creep },
+    "windup flop": { pose: HANGING, steps: 7, ease: easeOut },
     "strike flop": {
       pose: { ...FLAT, body: { y: 58, tall: -0.5, wide: 0.45 } },
       steps: 6,
