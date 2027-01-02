@@ -6,6 +6,13 @@ import { at, beam, cells, range } from "./tools"
 
 const IRON = ["#4a6474", "#54707e", "#40586a"]
 const GOLD = ["#c49a5c", "#d0a868"]
+/** Each of them has a color of its own: from the north, the east, the south and the west. */
+const WINDS = [
+  ["#8ad4f0", "#a4e0f4"],
+  ["#ffc45e", "#ffd888"],
+  ["#f08a8e", "#f6a49a"],
+  ["#9a7ce0", "#ae94ea"],
+]
 const ROSE = { x: 32, y: 5.4 }
 
 export const vaneRoof: Character = {
@@ -32,6 +39,31 @@ export const vaneRoof: Character = {
     chimney(cut, 61, 9.8, 14)
     // The rose of the winds, wrought in iron. They were all invited.
     const [x, y] = [at(ROSE.x), at(ROSE.y)]
+    for (const i of range(0, 7)) {
+      // Glass between its arms, a fourth of it for each wind.
+      const turns = range(0, 4).map(
+        (one) => ((i + one / 4) / 8) * Math.PI * 2 + 0.16,
+      )
+      const edge = (far: number, all: readonly number[]) =>
+        all.flatMap((turn) => [
+          ROSE.x + Math.cos(turn) * far,
+          ROSE.y + Math.sin(turn) * far,
+        ])
+      for (const [inner, outer, light] of [
+        [3.3, 6.1, 0.62],
+        [0.8, 3.3, 0.8],
+      ]) {
+        cut(cells(...edge(outer, turns), ...edge(inner, turns.toReversed())), {
+          colors: WINDS[Math.floor(((i + 7) % 8) / 2)],
+          light,
+          unlit: 0.28,
+          shines: true,
+          cut: fan(x, y, 16),
+          lead: 4.6,
+          inner: 2.6,
+        })
+      }
+    }
     for (const [reach, wide] of [
       [6.2, 0.4],
       [3.4, 0.28],

@@ -1,5 +1,5 @@
-import { bricks } from "../cuts"
-import { box } from "../shapes"
+import { bricks, fan, strips } from "../cuts"
+import { arch, box } from "../shapes"
 import type { Cutter } from "../sheet"
 import { at, beam, cells } from "./tools"
 
@@ -58,6 +58,75 @@ export const chimney = (cut: Cutter, x: number, top: number, foot: number) => {
     colors: COPPER,
     light: 0.42,
   })
+}
+
+const FRAME = ["#7c6a5a", "#887464", "#6e5e50"]
+const HEARTH = ["#ffc86a", "#ffb457", "#ffdb92", "#f79a4e"]
+
+/** A window under a round top, with a light on. It is what wakes when the room is won. */
+export const litWindow = (
+  cut: Cutter,
+  [x, foot, wide, high]: readonly [number, number, number, number],
+  colors: readonly string[] = HEARTH,
+) => {
+  const spring = foot - high + wide / 2
+  cut(arch(at(x), at(foot + 0.18), at(wide + 0.5), at(high + 0.44)), {
+    colors: FRAME,
+    light: 0.5,
+    cut: fan(at(x), at(spring), 18),
+    lead: 5,
+  })
+  cut(arch(at(x), at(foot), at(wide), at(high)), {
+    colors,
+    light: 0.86,
+    unlit: 0.42,
+    shines: true,
+    cut: fan(at(x), at(spring), 10, [at(wide * 0.26)]),
+    lead: 5,
+  })
+}
+
+/** The gable of somebody's house, with its own windows still to come. */
+export const gable = (
+  cut: Cutter,
+  [x, half, ridge, foot]: readonly [number, number, number, number],
+) => {
+  const eaves = ridge + half * 1.05
+  cut(
+    cells(
+      x - half,
+      foot,
+      x - half,
+      eaves,
+      x,
+      ridge,
+      x + half,
+      eaves,
+      x + half,
+      foot,
+    ),
+    {
+      colors: ["#3c5a78", "#456484", "#34506c"],
+      light: 0.46,
+      unlit: 0.66,
+      cut: strips(0, at(half / 3)),
+      inner: 2.4,
+      lead: 6,
+    },
+  )
+  for (const way of [-1, 1]) {
+    beam(
+      cut,
+      [x, ridge - 0.3, x + way * (half + 0.9), eaves + 0.65],
+      [15, 11],
+      {
+        colors: COPPER,
+        light: 0.5,
+        cut: bricks(46, 46, 5),
+        inner: 2.4,
+      },
+    )
+  }
 }
 
 const DEPTHS = ["#1d2a5c", "#223368", "#182450"]

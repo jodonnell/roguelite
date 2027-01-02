@@ -10,14 +10,16 @@ import { NIGHT } from "./pieces"
 const STEEL = "#b4c8ee"
 const STEEL_HIGH = "#fdf8e4"
 const STEEL_DEEP = "#3a3494"
-const PLUM = "#8a3f9e"
-const PLUM_HIGH = "#eaa4f0"
-const PLUM_DEEP = "#30104e"
+const ENAMEL = "#b458d0"
+const ENAMEL_HIGH = "#fcc8ff"
+const ENAMEL_DEEP = "#5a2290"
+const BRASS = "#d8943a"
 const PENCIL = "#f2ae3a"
 const CORK = "#d49a6a"
 
 const steel = { deep: STEEL_DEEP, high: STEEL_HIGH }
-const plum = { deep: PLUM_DEEP, high: PLUM_HIGH }
+const enamel = { deep: ENAMEL_DEEP, high: ENAMEL_HIGH }
+const brass = { deep: "#a04848", high: "#fff6b8" }
 
 /** From the hinge down. Each leg stands on its end when it is turned by this. */
 const LEG = 158
@@ -25,9 +27,9 @@ const SPREAD = 0.28
 
 /** The upper half of a leg, which both of them have. */
 const shank: Shape = {
-  points: [-10, -6, 10, -6, 13, 38, 9, 88, -9, 88, -13, 38],
+  points: [-12, -6, 12, -6, 16, 34, 11, 88, -11, 88, -16, 34],
   colors: [STEEL],
-  light: 1.12,
+  light: 1.14,
   cut: alongLines([-20, 46, 20, 40]),
   painted: {
     ...steel,
@@ -41,11 +43,15 @@ const shank: Shape = {
   },
 }
 const sleeve: Shape = {
-  points: [-12, 82, 12, 82, 13, 98, -13, 98],
-  colors: [PLUM],
+  points: [-14, 80, 14, 80, 15, 98, -15, 98],
+  colors: [ENAMEL],
   light: 1.2,
-  outer: 4,
-  painted: { ...plum, round: 7 },
+  outer: 4.6,
+  painted: {
+    ...enamel,
+    round: 8,
+    strokes: [line([-13, 89, 0, 91, 13, 89], 2.4, { width: [2.4] })],
+  },
 }
 
 /** It has put a cork on its needle, as somebody might get hurt. */
@@ -100,13 +106,14 @@ const pencilLeg: Glass = [
   sleeve,
 ]
 
-const HEAD = 37
+const range = (count: number) => Array.from({ length: count }, (_, i) => i)
+const HEAD = 39
 const EYES = {
   at: [
-    [-3, 2],
-    [21, 2],
+    [-8, 0],
+    [20, 0],
   ],
-  size: 9.6,
+  size: 11.5,
   color: "#ffc23a",
   high: "#fff8c0",
 } as const
@@ -114,7 +121,7 @@ const eyes = (look: Look, isRaging = false): Glass => [
   ...lamps(EYES, look, isRaging),
   // An eyeglass, for the one that measures.
   {
-    points: [...round(21, 2, 16), 37, 2, ...round(21, 2, 11.5, -11.5), 32.5, 2],
+    points: [...round(20, 0, 19), 39, 0, ...round(20, 0, 14, -14), 34, 0],
     colors: [PENCIL],
     light: 1.3,
     outer: 2.6,
@@ -146,10 +153,10 @@ export const circumspect: FoeGlass = {
             -31, 8, -20, -5, 0, -10, 20, -5, 31, 8, 27, 14, 16, 5, 0, 1, -16, 5,
             -27, 14,
           ],
-          colors: [PLUM],
-          light: 1.15,
+          colors: [ENAMEL],
+          light: 1.2,
           outer: 4.4,
-          painted: { ...plum, round: 5 },
+          painted: { ...enamel, round: 5 },
         },
         {
           points: round(0, -4, 9),
@@ -180,17 +187,36 @@ export const circumspect: FoeGlass = {
         },
         {
           points: round(0, 0, HEAD),
-          colors: [PLUM],
-          light: 1.12,
+          colors: [ENAMEL],
+          light: 1.3,
           painted: {
-            ...plum,
-            round: 22,
+            ...enamel,
+            round: 20,
             hatch: 0.12,
-            strokes: [
-              wash([-30, 14, -10, 28, 16, 30], 12, 0.5),
-              // The scratches of all its circles.
-              line(ring(0, 0, 29).slice(8, 18), 2, { strength: 0.4 }),
-            ],
+            strokes: [wash([-30, 14, -10, 28, 16, 30], 12, 0.5)],
+          },
+        },
+        {
+          // All the degrees that there are, worn like a cap. It knows each of them.
+          points: [
+            ...ring(0, 0, HEAD + 2, HEAD + 2, Math.PI * 1.03, Math.PI * 1.97),
+            ...ring(0, 4, HEAD - 9, HEAD - 13, Math.PI * 1.97, Math.PI * 1.03),
+          ],
+          colors: [BRASS],
+          light: 1.2,
+          outer: 4.6,
+          painted: {
+            ...brass,
+            round: 7,
+            strokes: range(9).map((i) => {
+              const way = Math.PI * (1.1 + i * 0.1)
+              const [u, v] = [Math.cos(way), Math.sin(way)]
+              const long = i % 4 ? 32 : 28
+              return line([u * 38, v * 38, u * long, v * long], 2.4, {
+                width: [2.4],
+                strength: 0.8,
+              })
+            }),
           },
         },
       ],
@@ -198,10 +224,10 @@ export const circumspect: FoeGlass = {
     mouth: {
       on: "head",
       looks: {
-        idle: mouth([2, 20, 9, 18, 17, 20, 9, 22]),
-        windup: mouth([5, 19, 9, 16, 13, 19, 9, 23]),
-        strike: mouth([0, 22, 9, 15, 18, 22, 9, 26]),
-        rest: mouth([1, 24, 9, 18, 17, 24, 9, 21]),
+        idle: mouth([-1, 23, 6, 21, 14, 23, 6, 25]),
+        windup: mouth([2, 22, 6, 19, 10, 22, 6, 26]),
+        strike: mouth([-3, 25, 6, 18, 15, 25, 6, 29]),
+        rest: mouth([-2, 27, 6, 21, 14, 27, 6, 24]),
       },
     },
     eyes: {
@@ -276,5 +302,5 @@ export const circumspect: FoeGlass = {
     }
   },
   glow: { color: "#8a6af0", floor: "#ffc06a" },
-  splinters: [STEEL, PLUM, PENCIL, STEEL_HIGH],
+  splinters: [STEEL, ENAMEL, PENCIL, STEEL_HIGH],
 }
