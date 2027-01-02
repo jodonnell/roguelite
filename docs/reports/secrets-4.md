@@ -36,3 +36,4 @@ in the new looks: pale, milky glass stands out from orange, blue, rose, night an
   as it needs a light foe that walks.
 - Mended: a ball struck back after its thrower had gone could hang in the air.
 - The ways into the seven hidden rooms were checked too. There are no new ones.
+- Left: a test of the sounds of the areas (`never quite the same: 4.1`) fails by chance, about 1 time in 12.
