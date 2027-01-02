@@ -110,17 +110,17 @@ export const battledore: FoeGlass = {
     racket: { at: [0, -8], late: 0.04 },
     farWing: {
       on: "racket",
-      at: [16, -68],
+      at: [14, -56],
       late: 0.4,
       points: -0.5,
-      glass: feathers(-0.95, 0.35, 52),
+      glass: feathers(-0.5, 0.75, 58),
     },
     nearWing: {
       on: "racket",
-      at: [-16, -68],
+      at: [-14, -56],
       late: 0.4,
       points: Math.PI + 0.5,
-      glass: feathers(Math.PI + 0.95, Math.PI - 0.35, 52),
+      glass: feathers(Math.PI + 0.5, Math.PI - 0.75, 58),
     },
     handle: {
       on: "racket",
