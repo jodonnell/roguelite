@@ -144,9 +144,22 @@ const fights = () => {
   } satisfies Scene
 }
 
+/** The last blow, and what becomes of him. */
+const ends = () => {
+  const run = facingHim("bellguard")
+  standBy(run, -118)
+  him(run).health = 1
+  return {
+    game: gameOf(run),
+    steps: 260,
+    step: (_, at) => stepRun(run, { ...NO_INPUT, attack: at === 10 }),
+  } satisfies Scene
+}
+
 /** What is written is done again: to him. */
 export const stenotaphFilms: Readonly<Record<string, () => Scene>> = {
   "stenotaph-fight": fights,
+  "stenotaph-ends": ends,
   "stenotaph-quotes": quotes,
   "stenotaph-back": drawsBack,
   "stenotaph-both": bothLeap,
