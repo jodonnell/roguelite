@@ -1,23 +1,21 @@
 import { describe, expect, it } from "vitest"
-import type { Foe } from "@/src/sim/foes/foe"
+import { boxOf } from "@/src/sim/body"
 import { PHASES } from "@/src/sim/foes/butlerfly"
 import { ATTACKS, NAPKIN } from "@/src/sim/foes/butlerflyAttacks"
-import {
-  type DishName,
-  isLaid,
-  isFull,
-  loadOf,
-  tableIn,
-  trayOf,
-} from "@/src/sim/foes/butlerflyTray"
+import { leanOf, tableIn, towerOf } from "@/src/sim/foes/butlerflyTray"
+import type { Foe } from "@/src/sim/foes/foe"
 import { isOpen } from "@/src/sim/foes/opening"
 import { CELL } from "@/src/sim/grid"
+import { hurtFoe } from "@/src/sim/hurt"
+import { NO_INPUT } from "@/src/sim/input"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
-import { launch } from "@/src/sim/shots"
+import type { ShotLook } from "@/src/sim/shots"
+import { sendBack } from "@/src/sim/shotWays"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { atBoss, play, playUntil } from "../play"
 
+const WHOLE = kindOf("butlerfly").health
 const him = (run: Run): Foe => {
   const foe = run.rooms[run.at].foes.find(({ kind }) => kind === "butlerfly")
   if (!foe) throw new Error("He isn't there")
@@ -30,41 +28,50 @@ const dinner = (seed = 1): Run => {
   playUntil(run, () => !["", "wake"].includes(him(run).attack))
   return run
 }
-const sendHim = (run: Run, ...dishes: readonly DishName[]) => {
-  for (const look of dishes) {
-    const { x, y, height } = him(run)
-    launch(run, {
-      look,
-      size: 40,
-      damage: 1,
-      gravity: 0,
-      x: x - 60,
-      y: y - height / 2,
-      vx: 12,
-      vy: 0,
-      isFriendly: true,
-    })
-    const before = loadOf(him(run))
-    playUntil(run, () => loadOf(him(run)) !== before || him(run).attack === "down") // prettier-ignore
-  }
-}
-/** The hero strikes him once, from right before him. */
-const strike = (run: Run) => {
-  // The button is let go of first.
-  play(run, {}, 12)
-  const { x, y } = him(run)
-  const { stats, hero } = run
-  Object.assign(hero, { x: x - 70, y, vx: 0, vy: 0, facing: 1, move: "free" })
-  const before = him(run).health
-  play(run, { attack: true }, stats.windup + stats.active + 2)
-  return before - him(run).health
-}
-const begins = (run: Run, attack: string, cracks = 0) => {
+/** He begins this now, and the hero stands so far before him. */
+const begins = (run: Run, attack: string, { cracks = 0, far = 300 } = {}) => {
   const foe = him(run)
-  Object.assign(foe, { attack, mood: "windup", moodSteps: 0, cracks })
+  const x = 960
+  Object.assign(foe, { attack, mood: "windup", moodSteps: 0, cracks, x })
+  Object.assign(foe, { facing: 1, turns: 9 })
+  Object.assign(run.hero, { x: x + far, y: foe.homeY, vx: 0, vy: 0 })
+  run.hero.safeSteps = 0
+  run.shots = []
   return foe
 }
-const tableOf = ({ rooms, at }: Run) => tableIn(rooms[at].grid)!
+const hit = (run: Run, part: number) =>
+  hurtFoe(run, him(run), WHOLE * part, 1, { kind: "swing" })
+const isIt = (run: Run, attack: string) => () => him(run).attack === attack
+/** Whether this hurts a hero who does so in each step. */
+const hurts = (
+  attack: string,
+  keep: (run: Run, foe: Foe) => void,
+  options = {},
+) => {
+  const run = dinner()
+  const foe = begins(run, attack, options)
+  const { health } = run.hero
+  for (let i = 0; i < 400 && foe.attack === attack; i += 1) {
+    keep(run, foe)
+    play(run, {}, 1)
+  }
+  return run.hero.health < health
+}
+/** The hero hits back what comes, as soon as it is near. Tells how often. */
+const hitsBack = (run: Run, look: ShotLook): number => {
+  let times = 0
+  for (let i = 0; i < 900 && him(run).attack === look; i += 1) {
+    const coming = run.shots.find(
+      (shot) => shot.look === look && !shot.isFriendly,
+    )
+    if (coming && Math.abs(coming.x - run.hero.x) < 90) {
+      sendBack(run, coming)
+      times += 1
+    }
+    play(run, {}, 1)
+  }
+  return times
+}
 
 describe("the Butlerfly", () => {
   it("sleeps until somebody has come to dinner", () => {
@@ -73,164 +80,181 @@ describe("the Butlerfly", () => {
     expect(him(run).attack).toBe("wake")
   })
 
-  it("keeps nearly all of a blow off with his tray", () => {
-    const run = dinner()
-    const shielded = strike(run)
-    sendHim(run, "cloche", "plate")
-    strike(run)
-    expect(him(run).attack).toBe("down")
-    const open = strike(run) + strike(run)
-    expect(open).toBeGreaterThan(5 * shielded)
+  it("takes every blow in full, whatever he does", () => {
+    for (const [i, { rows }] of PHASES.entries()) {
+      for (const attack of new Set([...rows.flat(), "breath", "cloth"])) {
+        for (const mood of ["windup", "strike", "rest"] as const) {
+          const run = dinner()
+          Object.assign(begins(run, attack, { cracks: i }), { mood })
+          const { health } = him(run)
+          hit(run, 0.01)
+          expect(health - him(run).health).toBeGreaterThan(WHOLE * 0.0099)
+        }
+      }
+    }
   })
 
-  it("is open for a moment after he has served, as his tray is down", () => {
+  it("has his tower fall on him after enough blows in a row", () => {
+    const run = dinner()
+    for (let i = 0; i < 5; i += 1) hit(run, 0.01)
+    expect(leanOf(him(run))).toBeGreaterThan(0)
+    expect(him(run).attack).not.toBe("down")
+    for (let i = 0; i < 9; i += 1) hit(run, 0.01)
+    expect(him(run).attack).toBe("down")
+    expect(isOpen(him(run), run)).toBe(true)
+    expect(towerOf(him(run))).toBe(0)
+  })
+
+  it("finds his balance again if he is left alone", () => {
+    const run = dinner()
+    hit(run, 0.05)
+    const lean = leanOf(him(run))
+    run.hero.x = him(run).x + 8 * CELL
+    play(run, {}, 5 * STEPS_PER_SECOND)
+    expect(leanOf(him(run))).toBeLessThan(lean)
+  })
+
+  it("feels blows more as he sits in the pieces", () => {
+    const run = dinner()
+    hit(run, 0.14)
+    const { health } = him(run)
+    hit(run, 0.01)
+    expect(health - him(run).health).toBeGreaterThan(WHOLE * 0.012)
+  })
+
+  it("runs his dome along the floor, under whoever jumps", () => {
+    const over = (run: Run) => {
+      Object.assign(run.hero, { y: him(run).homeY - 2 * CELL, vy: 0 })
+    }
+    expect(hurts("cloche", () => {})).toBe(true)
+    expect(hurts("cloche", over)).toBe(false)
+  })
+
+  it("flicks his napkin higher than a jump, but never behind him", () => {
+    const at = (far: number, up: number) => (run: Run, foe: Foe) =>
+      Object.assign(run.hero, {
+        x: foe.x + far,
+        y: foe.homeY - up,
+        vx: 0,
+        vy: 0,
+      })
+    const near = NAPKIN.reach - CELL
+    expect(hurts("napkin", at(near, 0))).toBe(true)
+    expect(hurts("napkin", at(near, 2 * CELL))).toBe(true)
+    expect(hurts("napkin", at(-CELL, 0))).toBe(false)
+  })
+
+  it("misses whoever runs from under him with his plates", () => {
+    const stands = () => {}
+    const runs = (run: Run) => {
+      run.hero.x += run.hero.x < 1700 ? run.stats.speed * 0.8 : 0
+      run.hero.vx = 0
+    }
+    expect(hurts("above", stands, { cracks: 1, far: 0 })).toBe(true)
+    expect(hurts("above", runs, { cracks: 1, far: -500 })).toBe(false)
+  })
+
+  it("hangs low enough over the hero for a jump to get at him", () => {
+    const run = dinner()
+    const foe = begins(run, "above", { cracks: 1, far: 0 })
+    let highest = Infinity
+    playUntil(run, () => {
+      highest = Math.min(highest, foe.y)
+      return foe.attack !== "above"
+    })
+    expect(highest).toBeLessThan(foe.homeY - 2 * CELL)
+    const top = foe.homeY - 3 * CELL - run.hero.height
+    expect(highest).toBeGreaterThan(top)
+  })
+
+  it("is knocked over by his own tray, and hits it back once more in each part", () => {
+    for (const [cracks, look] of (
+      ["tray", "tray", "pudding"] as const
+    ).entries()) {
+      // prettier-ignore
+      const run = dinner()
+      begins(run, look, { cracks, far: 420 })
+      expect(hitsBack(run, look)).toBe(cracks + 1)
+      expect(him(run).attack).toBe("down")
+    }
+  })
+
+  it("goes on with the dinner if nobody hits his tray back", () => {
+    const run = dinner()
+    begins(run, "tray")
+    playUntil(run, () => him(run).attack !== "tray")
+    expect(him(run).attack).toBe("breath")
+  })
+
+  it("makes the floor hot with soup for a while, but not the table", () => {
+    const run = dinner()
+    begins(run, "soup", { cracks: 1 })
+    const pools = () => run.shots.filter(({ look }) => look === "puddle")
+    playUntil(run, () => pools().length > 3)
+    const table = tableIn(run.rooms[run.at].grid)!
+    expect(pools().every((shot) => boxOf(shot).top > table.y)).toBe(true)
+    begins(run, "napkin", { cracks: 1 })
+    playUntil(run, () => pools().length === 0)
+  })
+
+  it("pulls the cloth from under whoever is on the table, once, before he flies", () => {
     const run = dinner()
     const foe = him(run)
-    const { yields } = kindOf("butlerfly")
-    playUntil(run, () => foe.mood === "windup")
-    const before = yields?.(foe, "swing") ?? 1
-    playUntil(run, () => foe.mood === "rest")
-    expect(yields?.(foe, "swing")).toBeGreaterThan(3 * before)
-    playUntil(run, () => foe.mood !== "rest")
-    expect(yields?.(foe, "swing")).toBe(before)
-  })
-
-  it("catches what is sent back to him, until his hands are full", () => {
-    const run = dinner()
-    sendHim(run, "plate", "plate")
-    expect(trayOf(him(run)).dishes).toEqual(["plate", "plate"])
-    expect(him(run).attack).not.toBe("totter")
-    sendHim(run, "plate")
-    expect(him(run).attack).toBe("totter")
-  })
-
-  it("totters after one pudding", () => {
-    const run = dinner()
-    sendHim(run, "pudding")
-    expect(him(run).attack).toBe("totter")
-    expect(isOpen(him(run), run)).toBe(true)
-  })
-
-  it("lies under his tower after any blow at it", () => {
-    const run = dinner()
-    sendHim(run, "pudding")
-    strike(run)
-    expect(him(run).attack).toBe("down")
-    expect(isOpen(him(run), run)).toBe(true)
-    expect(loadOf(him(run))).toBe(0)
-  })
-
-  it("is never felled by the tower alone", () => {
-    const run = dinner()
-    sendHim(run, "pudding")
-    him(run).health = 3
-    sendHim(run, "pudding", "plate")
-    expect(him(run).attack).toBe("down")
-    expect(him(run).health).toBeGreaterThan(0)
-  })
-
-  it("serves all of it at once to whoever leaves the tower alone", () => {
-    const run = dinner()
-    sendHim(run, "plate", "plate", "plate")
-    run.hero.x = him(run).x + 8 * CELL
-    playUntil(run, () => him(run).attack === "round")
-    expect(isOpen(him(run), run)).toBe(false)
-    playUntil(run, () => him(run).attack !== "round")
-    expect(loadOf(him(run))).toBe(0)
-  })
-
-  it("comes down if he is hit by dishes in the air", () => {
-    const run = dinner()
-    begins(run, "above", 1)
-    playUntil(run, () => him(run).y < him(run).homeY - 3 * CELL)
-    sendHim(run, "plate", "plate")
-    expect(him(run).attack).toBe("down")
-  })
-
-  it("lays plates on the table that stay whole, and breaks them on the floor", () => {
-    const run = dinner()
-    const { left, right, y } = tableOf(run)
-    const plate = { look: "plate", size: 54, damage: 1, gravity: 0.4 } as const
-    run.shots = []
-    launch(run, { ...plate, x: (left + right) / 2, y: y - 60, vx: 0, vy: 2 })
-    launch(run, { ...plate, x: left - 3 * CELL, y: y - 60, vx: 0, vy: 2 })
-    begins(run, "napkin")
-    play(run, {}, 40)
-    expect(run.shots.filter(isLaid)).toHaveLength(1)
-    expect(run.shots.every(({ x }) => x > left)).toBe(true)
-  })
-
-  it("throws up what lies on the table with the cloth, and tips off who is on it", () => {
-    const run = dinner()
-    const { left, right, y } = tableOf(run)
-    const x = (left + right) / 2
-    const lies = { isDown: true, gravity: 0, vx: 0, vy: 0, lasts: 1e4 }
-    launch(run, { look: "plate", size: 54, damage: 1, x: x + 200, y, ...lies })
-    Object.assign(run.hero, { x, y, vx: 0, vy: 0, isGrounded: true })
-    begins(run, "cloth", 1)
+    foe.health = PHASES[1].from * WHOLE - 1
+    const { y, left, right } = tableIn(run.rooms[run.at].grid)!
+    const at = { x: (left + right) / 2, y, vx: 0, vy: 0, isGrounded: true }
+    playUntil(run, isIt(run, "cloth"))
     const { health } = run.hero
-    playUntil(run, () => him(run).attack === "cloth" && him(run).mood === "strike") // prettier-ignore
-    play(run, {}, 4)
-    expect(run.shots.some(isLaid)).toBe(false)
+    playUntil(run, () => {
+      if (foe.mood === "windup") Object.assign(run.hero, at, { safeSteps: 0 })
+      return foe.attack === "crack"
+    })
     expect(run.hero.health).toBeLessThan(health)
+    playUntil(run, () => foe.attack === "" && foe.y < foe.homeY)
+    expect(PHASES[1].rows.flat()).not.toContain("cloth")
   })
 
-  it("reaches who stands before him with his napkin, and who is on the table", () => {
-    const hurts = (aside: number, isOnTable: boolean) => {
-      const run = dinner()
-      run.shots = []
-      const foe = begins(run, "napkin")
-      foe.attack = ""
-      // He chooses it himself, so that he looks where the hero is.
-      const { left, y } = tableOf(run)
-      Object.assign(foe, { x: left + 4 * CELL, mood: "idle", moodSteps: 99 })
-      const at = { x: foe.x + aside, y: isOnTable ? y : foe.y }
-      for (let i = 0; i < 1200; i += 1) {
-        Object.assign(run.hero, at, { vx: 0, vy: 0, isGrounded: true })
-        Object.assign(foe, { x: left + 4 * CELL })
-        run.shots = []
-        const { health } = run.hero
-        play(run, {}, 1)
-        if (him(run).attack !== "napkin") continue
-        if (run.hero.health < health) return true
-      }
-      return false
-    }
-    expect(hurts(NAPKIN.reach - 2 * CELL, false)).toBe(true)
-    expect(hurts(NAPKIN.reach - 2 * CELL, true)).toBe(true)
-    expect(hurts(NAPKIN.reach + 2 * CELL, false)).toBe(false)
+  it("sets fire to both ends of the hall for dessert, and it goes out with him", () => {
+    const run = dinner()
+    const foe = him(run)
+    Object.assign(foe, { cracks: 1, health: PHASES[2].from * WHOLE - 1 })
+    playUntil(run, () => foe.cracks === 2)
+    play(run, {}, 90)
+    const burns = (isLeft: boolean) =>
+      run.shots.some(({ look, x }) => look === "puddle" && x < 900 === isLeft)
+    expect(burns(true) && burns(false)).toBe(true)
+    run.rooms[run.at].foes = []
+    play(run, {}, 2 * STEPS_PER_SECOND)
+    expect(burns(true) || burns(false)).toBe(false)
   })
 
   it("winds up for each of his attacks", () => {
     for (const { windupSteps } of Object.values(ATTACKS)) {
       for (const { pace } of PHASES) {
-        expect(windupSteps * pace).toBeGreaterThan(STEPS_PER_SECOND / 3)
+        expect(windupSteps * pace).toBeGreaterThan(STEPS_PER_SECOND / 2)
       }
     }
   })
 
-  it("never lets a guest wait for something to send back", () => {
+  it("is out of breath after each row, and never long without that", () => {
     for (const cracks of [0, 1, 2]) {
       const run = dinner(cracks + 1)
-      Object.assign(him(run), { cracks, health: kindOf("butlerfly").health * 0.3 }) // prettier-ignore
+      Object.assign(him(run), { cracks, health: WHOLE * 0.3, attack: "", mood: "idle" }) // prettier-ignore
       let waited = 0
       let longest = 0
-      for (let i = 0; i < 30 * STEPS_PER_SECOND; i += 1) {
-        play(run, {}, 1)
-        const isServed = run.shots.some(({ look }) => look !== "broth")
-        waited = isServed || isFull(him(run)) ? 0 : waited + 1
+      for (let i = 0; i < 40 * STEPS_PER_SECOND; i += 1) {
+        play(run, NO_INPUT, 1)
+        waited = ["breath", "down"].includes(him(run).attack) ? 0 : waited + 1
         longest = Math.max(longest, waited)
       }
-      expect(longest).toBeLessThan(3.2 * STEPS_PER_SECOND)
+      expect(longest).toBeLessThan(10 * STEPS_PER_SECOND)
     }
   })
 
-  it("gets angrier twice", () => {
+  it("comes to whoever stands far away", () => {
     const run = dinner()
-    for (const phase of [1, 2]) {
-      him(run).health = PHASES[phase].from * kindOf("butlerfly").health - 1
-      playUntil(run, () => him(run).cracks === phase)
-    }
-    expect(him(run).cracks).toBe(2)
+    const foe = begins(run, "breath", { far: 800 })
+    foe.mood = "rest"
+    playUntil(run, () => Math.abs(foe.x - run.hero.x) < 4 * CELL)
   })
 })

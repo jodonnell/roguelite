@@ -1,24 +1,15 @@
-import { type Box, boxOf } from "@/src/sim/body"
+import { boxOf } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
-import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { isOnTable, serve, setTray, tableIn, trayOf } from "./butlerflyTray"
 import type { Foe, Part } from "./foe"
-import {
-  GRAVITY,
-  isLaid,
-  isOnTable,
-  serve,
-  setTray,
-  tableIn,
-  trayOf,
-  wayOutOfCorner,
-} from "./butlerflyTray"
 
 type Attack = Readonly<{
   windupSteps: number
   /** Does a step of it, and tells whether it is over. */
   strike: (foe: Foe, run: Run) => boolean
+  /** Before the next of his row: after the last one he is out of breath. */
   restSteps: number
 }>
 
@@ -32,277 +23,216 @@ export const antic = (foe: Foe, run: Run, what: string) =>
     y: foe.y - foe.height / 2,
   })
 
-const HAND = { ahead: 46, up: 176 }
+const HAND = { ahead: 46, up: 150 }
 const handOf = ({ x, y, facing }: Foe) => ({
   x: x + facing * HAND.ahead,
   y: y - HAND.up,
 })
 
-/** So long a dish flies. */
-const FLIES = 54
-/** What he brings in each part, one after the other: "table" is a plate for that. */
-const MENUS = [
-  ["plate", "table", "plate"],
-  ["plate", "broth", "table", "plate"],
-  ["broth", "plate", "table", "broth", "plate"],
-] as const
-const APART = [36, 28, 22]
-/** Every second one comes down where the hero is running to. */
-const LEADS = 0.7
-
-const targetOf = (run: Run, which: number, isForTable: boolean) => {
-  const { hero } = run
-  const ahead = which % 2 ? hero.vx * FLIES * LEADS : 0
-  const table = tableIn(run.rooms[run.at].grid)
-  if (!isForTable || !table)
-    return { x: hero.x + ahead, y: hero.y - hero.height * 0.3 }
-  const near = Math.min(table.right - CELL, Math.max(table.left + CELL, hero.x))
-  return { x: near, y: table.y + 8 }
+/** He comes down, or goes up, no faster than this. */
+export const riseTo = (foe: Foe, up: number, most = 9) => {
+  const far = foe.homeY - up - foe.y
+  foe.vy = Math.sign(far) * Math.min(most, Math.abs(far))
 }
 
-const CLOCHE = { size: 84, damage: 23, speed: 8 }
-const CLOCHES_APART = 46
-/** `lifted` is how much higher he flicks it at somebody on the table. */
-export const NAPKIN = { reach: 236, low: 62, high: 176, lifted: 112, steps: 13 }
+/** His dome goes along the floor before him, to a little behind where the hero was. */
+const DOME = { speed: 11.5, from: -36, to: 118, high: 78 }
+const SLIDES = { past: 2.2 * CELL, least: 4.5 * CELL, most: 12 * CELL }
 
-/** From above he lets so many fall, one after the other. */
-const AIR = { height: 7.4 * CELL, rises: 30, speed: 4.4, leaves: 12 }
-const DROPS = [
-  ["plate", "plate", "broth", "plate", "plate"],
-  ["plate", "broth", "plate", "plate", "broth", "plate"],
-] as const
-const DROPS_APART = [28, 23]
-const DROP_FLIES = 58
-/** He comes down by himself in so many steps. */
-const SINKS = 26
-const ASIDE = [0, 90, -70, 40, -110, 0]
+/** It is taller than anybody jumps, and goes no way but forward. */
+export const NAPKIN = { reach: 226, low: 24, high: 240, steps: 12, lunge: 7 }
 
-const CLOTH = { steps: 10, damage: 20 }
-const PUDDING = { size: 132, damage: 30, speed: 6 }
+const CHINA = { count: 3, apart: 36, flies: 52, leads: 0.6 }
+const SOUP = { asides: [0, 260, -260], apart: 9, flies: 62 }
 
-/** Sauce runs over the edge of his tower, and comes down on both sides of him. */
-const SLOPS = [150, -150]
-export const slop = (foe: Foe, run: Run) => {
-  const from = { x: foe.x, y: foe.y - 250 }
-  for (const aside of SLOPS) {
-    serve(run, "broth", from, { x: foe.x + aside, y: foe.y }, 50)
-  }
-}
+/** So high he hangs over the hero, where a jump still gets at him. */
+const AIR = { up: 3.1 * CELL, rises: 26, speed: 4.8, sinks: 24 }
+const DROPS = { count: 6, apart: 24, flies: 40 }
 
-/** What lies on the table flies up, and comes down about the hero. */
-const tossUp = (run: Run) => {
-  const laid = run.shots.filter(isLaid)
-  laid.forEach((plate, i) => {
-    const steps = 52 + i * 9
-    const far = run.hero.x + ASIDE[i % ASIDE.length] - plate.x
-    Object.assign(plate, {
-      isDown: false,
-      age: 0,
-      lasts: undefined,
-      gravity: GRAVITY,
-      vx: far / steps,
-      vy: (run.hero.y - 60 - plate.y) / steps - (GRAVITY * steps) / 2,
-    })
-  })
-}
+/** What goes to and fro takes so long for each way, however near the two are. */
+const RALLY = [54, 50, 46]
 
-/** Whoever stands on the table is tipped off it. */
-const tipOff = (foe: Foe, run: Run) => {
-  if (!isOnTable(run)) return
-  hurtHero(run, CLOTH.damage, foe.x, { foe })
-}
+const CLOTH = { steps: 10, damage: 16 }
+
+/** Throws what is hit to and fro, or hits it back. */
+const volley = (look: "tray" | "pudding"): Attack => ({
+  windupSteps: 58,
+  strike(foe, run) {
+    if (foe.moodSteps === 1) {
+      const { hero } = run
+      const { rally } = trayOf(foe)
+      const to = { x: hero.x, y: hero.y - hero.height * 0.3 }
+      serve(run, look, handOf(foe), to, RALLY[Math.min(rally, 2)])
+      setTray(foe, look === "tray" ? { isBare: true } : { dishes: [] })
+      antic(foe, run, rally > 0 ? "returns" : "serves")
+    }
+    return foe.moodSteps >= 12
+  },
+  restSteps: 24,
+})
+
+/** What he throws that way, for as long as it is in the air. */
+export const isRally = (attack: string): attack is "tray" | "pudding" =>
+  attack === "tray" || attack === "pudding"
 
 export const ATTACKS: Readonly<Record<string, Attack>> = {
-  /** China, one plate after the other, and soup among it later on. */
-  china: {
-    windupSteps: 56,
-    strike(foe, run) {
-      const menu = MENUS[foe.cracks]
-      const apart = APART[foe.cracks]
-      const which = Math.floor(foe.moodSteps / apart)
-      if (foe.moodSteps % apart === 1 && which < menu.length) {
-        const what = menu[which]
-        const look = what === "broth" ? "broth" : "plate"
-        const to = targetOf(run, which, what === "table")
-        serve(run, look, handOf(foe), to, FLIES)
-        antic(foe, run, "serves")
-      }
-      return foe.moodSteps >= (menu.length - 1) * apart + 4
-    },
-    restSteps: 26,
-  },
-  /** A silver dome, along the floor. */
+  /** To jump: he runs his silver dome along the floor. */
   cloche: {
+    windupSteps: 50,
+    strike(foe, run) {
+      if (foe.moodSteps === 1) {
+        const far = Math.abs(run.hero.x - foe.x) + SLIDES.past
+        foe.aimX = Math.min(SLIDES.most, Math.max(SLIDES.least, far))
+      }
+      foe.vx = foe.facing * DOME.speed
+      riseTo(foe, 0)
+      return foe.hitWall || foe.moodSteps * DOME.speed >= foe.aimX
+    },
+    restSteps: 18,
+  },
+  /** To get past: whoever is behind him by then feels nothing. */
+  napkin: {
+    windupSteps: 46,
+    strike(foe) {
+      foe.vx = foe.facing * NAPKIN.lunge
+      return foe.moodSteps >= NAPKIN.steps
+    },
+    restSteps: 18,
+  },
+  /** To hit back: plates, one after the other. */
+  china: {
     windupSteps: 54,
     strike(foe, run) {
-      const count = Math.min(2, 1 + foe.cracks)
-      const { moodSteps, facing } = foe
-      if (moodSteps % CLOCHES_APART === 1) {
-        const { size, damage, speed } = CLOCHE
-        launch(run, {
-          look: "cloche",
-          size,
-          damage,
-          gravity: 0,
-          x: foe.x + facing * 60,
-          y: foe.y,
-          vx: facing * (speed + foe.cracks),
-          vy: 0,
-        })
-      }
-      return moodSteps >= (count - 1) * CLOCHES_APART + 8
-    },
-    restSteps: 30,
-  },
-  /** At whoever stands right before him. */
-  napkin: {
-    windupSteps: 44,
-    strike: (foe) => foe.moodSteps >= NAPKIN.steps,
-    restSteps: 46,
-  },
-  /** He opens his tails, and serves from above. */
-  above: {
-    windupSteps: 56,
-    strike(foe, run) {
-      const { moodSteps, homeY, cracks } = foe
-      const menu = DROPS[Math.max(0, cracks - 1)]
-      const apart = DROPS_APART[Math.max(0, cracks - 1)]
-      const last = AIR.rises + menu.length * apart
-      const isSinking = moodSteps > last
-      const way = Math.min(1, moodSteps / AIR.rises)
-      const up = isSinking ? 1 - (moodSteps - last) / SINKS : way * (2 - way)
-      foe.vy = homeY - Math.max(0, up) * AIR.height - foe.y
-      const far = run.hero.x - foe.x
-      const out = wayOutOfCorner(foe, run)
-      foe.vx =
-        isSinking && out !== 0
-          ? out * AIR.leaves
-          : Math.sign(far) * Math.min(AIR.speed, Math.abs(far) / 12)
-      const since = moodSteps - AIR.rises
-      const which = Math.floor(since / apart)
-      if (since >= 0 && since % apart === 0 && which < menu.length) {
-        const aside = ASIDE[which % ASIDE.length]
-        const to = { x: run.hero.x + aside, y: run.hero.y - 40 }
-        serve(run, menu[which], { x: foe.x, y: foe.y }, to, DROP_FLIES)
+      const { count, apart, flies, leads } = CHINA
+      const which = Math.floor(foe.moodSteps / apart)
+      if (foe.moodSteps % apart === 1 && which < count) {
+        const { hero } = run
+        const ahead = which % 2 ? hero.vx * flies * leads : 0
+        const to = { x: hero.x + ahead, y: hero.y - hero.height * 0.3 }
+        serve(run, "plate", handOf(foe), to, flies)
         antic(foe, run, "serves")
       }
-      return moodSteps >= last + SINKS
+      return foe.moodSteps >= (count - 1) * apart + 4
     },
-    restSteps: 34,
+    restSteps: 18,
   },
-  /** The trick with the tablecloth. */
+  /** And the one that goes to and fro. */
+  tray: volley("tray"),
+  pudding: volley("pudding"),
+  /** To run from: he hangs over the hero, and lets go of plate after plate. */
+  above: {
+    windupSteps: 50,
+    strike(foe, run) {
+      const { moodSteps } = foe
+      const last = AIR.rises + DROPS.count * DROPS.apart
+      const isSinking = moodSteps > last
+      riseTo(foe, isSinking ? 0 : AIR.up)
+      const far = run.hero.x - foe.x
+      foe.vx = Math.sign(far) * Math.min(AIR.speed, Math.abs(far) / 10)
+      const since = moodSteps - AIR.rises
+      if (since >= 0 && since % DROPS.apart === 0 && !isSinking) {
+        const from = { x: foe.x, y: foe.y - 20 }
+        serve(run, "plate", from, { x: foe.x, y: foe.homeY }, DROPS.flies)
+        antic(foe, run, "serves")
+      }
+      return moodSteps >= last + AIR.sinks
+    },
+    restSteps: 16,
+  },
+  /** It makes the floor hot for a while, but not the table. */
+  soup: {
+    windupSteps: 54,
+    strike(foe, run) {
+      const { asides, apart, flies } = SOUP
+      const which = Math.floor(foe.moodSteps / apart)
+      if (foe.moodSteps % apart === 1 && which < asides.length) {
+        const to = { x: run.hero.x + asides[which], y: foe.homeY }
+        serve(run, "broth", handOf(foe), to, flies)
+        antic(foe, run, "serves")
+      }
+      return foe.moodSteps >= asides.length * apart
+    },
+    restSteps: 24,
+  },
+  /** The trick with the tablecloth. He does it once. */
   cloth: {
     windupSteps: 46,
     strike(foe, run) {
       if (foe.moodSteps === 1) {
         setTray(foe, { bare: 0 })
         antic(foe, run, "pulls")
-        tossUp(run)
       }
-      if (foe.moodSteps <= 3) tipOff(foe, run)
+      if (foe.moodSteps <= 3 && isOnTable(run))
+        hurtHero(run, CLOTH.damage, foe.x, { foe })
       return foe.moodSteps >= CLOTH.steps
     },
-    restSteps: 34,
-  },
-  /** What was meant to come last, at the wedding. It burns. */
-  pudding: {
-    windupSteps: 56,
-    strike(foe, run) {
-      if (foe.moodSteps === 1) {
-        const { size, damage, speed } = PUDDING
-        launch(run, {
-          look: "pudding",
-          size,
-          damage,
-          gravity: 0,
-          x: foe.x + foe.facing * 80,
-          y: foe.y,
-          vx: foe.facing * speed,
-          vy: 0,
-        })
-      }
-      return foe.moodSteps >= 12
-    },
-    restSteps: 40,
-  },
-  /** If nobody brings his tower down, he serves all of it at once. */
-  round: {
-    windupSteps: 36,
-    strike(foe, run) {
-      const { dishes } = trayOf(foe)
-      if (foe.moodSteps % 7 === 1 && dishes.length > 0) {
-        const at = handOf(foe)
-        const which = Math.floor(foe.moodSteps / 7)
-        const aside = ASIDE[which % ASIDE.length]
-        const to = { x: run.hero.x + aside, y: run.hero.y - 60 }
-        serve(run, "plate", at, to, FLIES)
-        setTray(foe, { dishes: dishes.slice(0, -1) })
-      }
-      return trayOf(foe).dishes.length === 0
-    },
-    restSteps: 34,
+    restSteps: 10,
   },
 }
 
-export const isAirborne = (foe: Foe) => foe.y < foe.homeY - 1
+/** He hurries to the end of the table that is nearer, and takes hold of its cloth there. */
+const HURRIES = 11
+export const goToCloth = (foe: Foe, run: Run) => {
+  const table = tableIn(run.rooms[run.at].grid)
+  if (!table) return
+  const { left, right } = table
+  const isLeft = foe.x - left < right - foe.x
+  const far = (isLeft ? left - 50 : right + 50) - foe.x
+  foe.vx = Math.sign(far) * Math.min(HURRIES, Math.abs(far))
+  if (Math.abs(far) > HURRIES) foe.moodSteps = Math.min(foe.moodSteps, 12)
+  else if (Math.abs(far) > 0 || foe.moodSteps === 1) antic(foe, run, "grips")
+  else foe.facing = isLeft ? 1 : -1
+}
 
 /** Whether his tails are spread. They take a moment to fold. */
-const isSpread = ({ attack, mood, moodSteps, tray, cracks, turns }: Foe) =>
+const isSpread = ({ attack, cracks, mood, moodSteps }: Foe) =>
   attack === "above" ||
   attack === "crack" ||
-  (mood === "idle" &&
-    (tray?.last === "above" || (cracks > 0 && turns === 0)) &&
-    moodSteps < 20)
+  (cracks === 1 && attack !== "breath") ||
+  ((mood === "idle" || mood === "rest") && moodSteps < 20)
 const SPREAD = { wide: 146, low: 60, high: 250 }
-/** His tray, or the hand that holds something out. */
+/** The hand that holds something out. */
 const HELD = { ahead: 88, low: 50, high: 176 }
 /** His tails, as he walks. */
 const TAILS = { behind: 110, high: 150 }
+/** How far he leans out with what he runs before him, or throws. */
+const LEANS: Readonly<Record<string, readonly [number, number]>> = {
+  cloche: [-150, 150],
+  tray: [-146, 156],
+  soup: [-154, 110],
+}
 
-/** All of him that isn't his body: a blow at that is one at him, and only his napkin hurts. */
+/** Whether something of him hurts now: his dome as he runs, or his napkin. */
+export const isHarmful = ({ attack, mood }: Foe) =>
+  mood === "strike" && (attack === "napkin" || attack === "cloche")
+
+/** All of him that isn't his body: a blow at that is one at him. */
 export const partsOf = (foe: Foe, tower: number): Part[] => {
-  const { x, y, facing, attack, mood } = foe
+  const { x, y, facing, attack } = foe
   const parts: Part[] = []
-  if (tower > 0 && attack !== "down") {
-    const top = boxOf(foe).top
-    const box = { left: x - 44, right: x + 44, top: top - tower, bottom: top }
-    parts.push({ box, hurts: false })
+  /** From so far before his middle to there, and from so low to so high. */
+  const add = (
+    [from, to]: readonly [number, number],
+    [low, high]: readonly [number, number],
+    hurts = false,
+  ) => {
+    const [left, right] = [x + facing * from, x + facing * to].sort((a, b) => a - b) // prettier-ignore
+    parts.push({ box: { left, right, top: y - high, bottom: y - low }, hurts })
   }
   if (attack !== "down") {
-    const held = x + facing * HELD.ahead
-    const box = {
-      left: Math.min(x, held),
-      right: Math.max(x, held),
-      top: y - HELD.high,
-      bottom: y - HELD.low,
+    if (tower > 0) {
+      const high = y - boxOf(foe).top
+      add([-44, 44], [high, high + tower])
     }
-    parts.push({ box, hurts: false })
-    const tail = x - facing * TAILS.behind
-    const tails = {
-      left: Math.min(x, tail),
-      right: Math.max(x, tail),
-      top: y - TAILS.high,
-      bottom: y - 8,
-    }
-    parts.push({ box: tails, hurts: false })
+    add([0, HELD.ahead], [HELD.low, HELD.high])
+    add([-TAILS.behind, 0], [8, TAILS.high])
+    const leans = LEANS[attack]
+    if (leans) add(leans, [8, TAILS.high])
   }
-  if (isSpread(foe)) {
-    const { wide, low, high } = SPREAD
-    const box = { left: x - wide, right: x + wide, top: y - high, bottom: y - low } // prettier-ignore
-    parts.push({ box, hurts: false })
-  }
-  if (attack === "napkin" && mood === "strike") {
-    const far = x + facing * NAPKIN.reach
-    const up = trayOf(foe).isUpward ? NAPKIN.lifted : 0
-    const box: Box = {
-      left: Math.min(x, far),
-      right: Math.max(x, far),
-      top: y - NAPKIN.high - up,
-      bottom: y - NAPKIN.low - up,
-    }
-    parts.push({ box, hurts: true })
-  }
+  if (isSpread(foe)) add([-SPREAD.wide, SPREAD.wide], [SPREAD.low, SPREAD.high])
+  if (!isHarmful(foe)) return parts
+  const up = trayOf(foe).isUpward ? CELL : 0
+  if (attack === "cloche") add([DOME.from, DOME.to], [0, DOME.high], true)
+  else add([0, NAPKIN.reach], [NAPKIN.low + up, NAPKIN.high + up], true)
   return parts
 }
-export const isFlicking = ({ attack, mood }: Foe) =>
-  attack === "napkin" && mood === "strike"
