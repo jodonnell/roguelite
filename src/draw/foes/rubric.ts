@@ -267,8 +267,9 @@ const tongue: Glass = [
 const brow: Glass = [
   {
     points: [
-      -38, -4, -25, -15, -7, -10, 4, -5, 15, -11, 33, -16, 42, -5, 31, -3, 15,
-      1, 4, 6, -9, 1, -27, -2,
+      -46, -3, -50, -19, -37, -13, -33, -24, -23, -14, -8, -12, 4, -6, 16, -13,
+      30, -17, 38, -27, 42, -16, 55, -21, 50, -4, 33, -1, 16, 3, 4, 8, -10, 3,
+      -29, 0,
     ],
     colors: [GRAPHITE],
     light: 0.8,
@@ -277,7 +278,7 @@ const brow: Glass = [
       deep: NIGHT,
       high: "#8a78c0",
       round: 6,
-      strokes: between([-29, -7, -23, -13], [29, -7, 35, -13], 9, (points) =>
+      strokes: between([-38, -6, -32, -15], [36, -6, 42, -16], 11, (points) =>
         line(points, 1.8, { paint: "light", strength: 0.5 }),
       ),
     },
@@ -501,6 +502,8 @@ const acts: Stirs = ({ foe, time, walked, ahead }) => {
   /** It waits, and a foot of it can't. */
   const tap = Math.max(0, Math.sin(moodSteps * 0.5)) * taps * still
   const yawn = stretches * still
+  /** It carries its nose high: nobody else here spells as well. */
+  const proud = still * (1 - speck) * (1 - yawn)
   const grumbles = Math.sin(time * 0.06) * still
   const chews = Math.max(0, Math.sin(time * 0.045)) ** 4 * still
 
@@ -551,19 +554,21 @@ const acts: Stirs = ({ foe, time, walked, ahead }) => {
     smear: {},
     slab: {
       x: scrub * 7 + shivers * 1.2 + jerk * 3 - pulls * 8 + turning * -4,
-      y: -arch * 2 + speck * 10 - turning * 3,
+      y: -arch * 2 + proud * 4 + speck * 10 - turning * 3,
       turn:
-        -arch * 0.26 +
+        -arch * 0.26 -
+        proud * 0.07 +
         lag * 0.05 +
         grumbles * 0.02 +
         speck * -0.2 -
         puff * 0.03 +
-        yawn * 0.14 -
+        yawn * 0.17 -
         turning * 0.26 +
         pulls * -0.24 +
         shivers * 0.012,
       bend:
         arch * 0.45 +
+        proud * 0.26 +
         speck * 0.12 +
         scrub * 0.16 -
         yawn * 0.3 +
@@ -571,7 +576,8 @@ const acts: Stirs = ({ foe, time, walked, ahead }) => {
         pulls * 0.144 +
         shivers * 0.03,
       curl:
-        arch * 0.08 +
+        arch * 0.08 -
+        proud * 0.26 +
         speck * 0.45 -
         scrub * 0.12 -
         puff * 0.14 -
@@ -582,7 +588,7 @@ const acts: Stirs = ({ foe, time, walked, ahead }) => {
         Math.max(0, pant) * 0.1 +
         grumbles * 0.05,
       wide: yawn * 0.05 - turning ** 2 * 0.25 - pulls * 0.05,
-      tall: pant * 0.05 + grumbles * 0.012,
+      tall: pant * 0.09 + grumbles * 0.012,
     },
     face: { y: speck * 4, x: speck * 3, turn: speck * 0.1 },
     brow: {
@@ -688,7 +694,7 @@ export const rubric: FoeGlass = {
     },
     brow: {
       on: "face",
-      at: [1, -18],
+      at: [1, -17],
       late: 0.1,
       hops: 0.3,
       clings: true,
@@ -721,6 +727,7 @@ export const rubric: FoeGlass = {
   },
   poses: {
     idle: { pose: {}, steps: 14 },
+    asleep: { pose: { slab: { bend: 0.12, curl: 0.3, y: 6 } }, steps: 20 },
     // It leaps as a fish does.
     "idle hop": {
       pose: {
@@ -886,14 +893,31 @@ export const rubric: FoeGlass = {
           ease: thump,
         },
         {
+          // Out it comes, like a cork,
           after: POPS,
           pose: {
-            slab: { bend: 0.1, curl: -0.3, y: 9, x: -4 },
-            brow: { y: -2, turn: 0.15 },
-            face: { y: 2 },
+            slab: { turn: -0.2, bend: 0.5, curl: -0.5, x: -8, y: 2 },
+            brow: { y: -12 },
+            front: { y: -18, turn: -0.5 },
+            frontFar: { y: -24, turn: -0.7 },
+          },
+          steps: 5,
+          ease: overshoot,
+        },
+        {
+          // and sags in the middle, as rubber does that has been bent too often.
+          after: POPS + 9,
+          pose: {
+            slab: { turn: 0.24, bend: -0.5, curl: 0.3, y: 20, wide: 0.03 },
+            brow: { y: 5, turn: 0.15 },
+            face: { y: 3 },
+            back: { x: -12, turn: 0.45 },
+            backFar: { x: -16, turn: 0.55 },
+            front: { x: 16, turn: -0.45 },
+            frontFar: { x: 12, turn: -0.6 },
           },
           steps: 7,
-          ease: overshoot,
+          ease: thump,
         },
       ],
     },
