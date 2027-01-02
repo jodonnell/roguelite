@@ -421,7 +421,8 @@ const hovers: Stirs = ({ foe, time, ahead, down }): ReturnType<Stirs> => {
     const row = moodSteps < IS_OVER ? Math.sin(moodSteps * 1.1) * 0.25 : 0
     // It starts so that it rings the alarm with itself.
     const alarm =
-      Math.sin(moodSteps * 1.6) * Math.max(0, 1 - moodSteps / (NOTICES_FOR + 3))
+      Math.sin(moodSteps * 0.95) *
+      Math.max(0, 1 - moodSteps / (NOTICES_FOR + 3))
     return {
       bell: {
         turn: tips * 0.09 + hums * 0.025 + alarm * 0.42,
