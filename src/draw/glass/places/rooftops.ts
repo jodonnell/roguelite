@@ -285,8 +285,9 @@ const cutRooftops = (options: Options) => {
     inner: 3,
     even: 0.3,
   })
-  // A pale line down each side that one may run into
-  const rim = { colors: EDGE, light: 0.78, unlit: 0.8, lead: 4.5 }
+  // The moon is on each side that one may run into. Any more `unlit`, and it is taken for
+  // stone, which a fight makes darker than the air: see `scene.ts`.
+  const rim = { colors: EDGE, light: 0.9, unlit: 0.75, lead: 4.5 }
   for (const side of [-1, 1] as const) {
     for (let column = 0; column < columns; column += 1) {
       const isEdge = (row: number) =>
