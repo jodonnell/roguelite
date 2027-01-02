@@ -48,7 +48,7 @@ const HELD = 14
  * How far from there the middle of the stone is, then from that to its edge, and
  * how far out it hits.
  */
-const STONE = { rod: 102, edge: 35, hits: 44 }
+const STONE = { rod: 102, edge: 44, hits: 44 }
 /** The end of what he has found is not as large. */
 const END = { edge: 20, hits: 30 }
 /** One that is thrown reaches far, but isn't longer for that. */

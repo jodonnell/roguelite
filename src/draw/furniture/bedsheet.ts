@@ -1,9 +1,5 @@
 import { Container, Graphics } from "pixi.js"
-import {
-  COMES_STEPS,
-  isLoose,
-  SHEET_HEIGHT,
-} from "@/src/sim/furniture/bedsheet"
+import { COMES_STEPS, SHEET_HEIGHT } from "@/src/sim/furniture/bedsheet"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { placeOf } from "../between"
 import { disc, NIGHT } from "../foes/pieces"
@@ -14,6 +10,8 @@ import { ellipse } from "../glass/shapes"
 import { INK } from "../look"
 import { withEyes } from "./dimmed"
 import type { FurnitureLook } from "./figure"
+
+type Place = Readonly<{ x: number; y: number }>
 
 const H = SHEET_HEIGHT
 const LINEN = ["#eaf2ff", "#c4dcff", "#fff8e4", "#c4dcff"]
@@ -99,13 +97,17 @@ const ghost: Glass = [
   disc(76, -44, 9, 12, NIGHT, { light: 0.3, outer: 4 }),
 ]
 
-const pull = (g: Graphics, y: number) => {
-  const bend = () =>
-    g
-      .moveTo(CELL, y - 12)
-      .quadraticCurveTo(SCREEN_WIDTH / 2, y + 12, SCREEN_WIDTH - CELL, y - 12)
-  bend().stroke({ color: INK, width: 9 })
-  bend().stroke({ color: "#c99a55", width: 4 })
+/** The line goes from wall to wall, and sags to each sheet that was pulled down. */
+const pull = (g: Graphics, y: number, sheets: readonly Place[]) => {
+  const ends = { left: { x: CELL, y: y - 12 }, right: SCREEN_WIDTH - CELL }
+  const lay = () => {
+    g.moveTo(ends.left.x, ends.left.y)
+    for (const at of sheets) g.lineTo(at.x - 54, at.y).lineTo(at.x + 54, at.y)
+    return g.lineTo(ends.right, y - 12)
+  }
+  g.clear()
+  lay().stroke({ color: INK, width: 9, join: "round" })
+  lay().stroke({ color: "#c99a55", width: 4, join: "round" })
 }
 
 export const bedsheet: FurnitureLook = withEyes({
@@ -123,26 +125,22 @@ export const bedsheet: FurnitureLook = withEyes({
     const view = new Container({ children: [hung] })
     const { pieces } = run.rooms[run.at]
     // The first of them has the line that all of them hang on.
-    if (pieces.find(({ kind }) => kind === "bedsheet") === piece) {
-      const line = new Graphics()
-      pull(line, piece.homeY)
-      view.addChildAt(line, 0)
-    }
+    const isFirst = pieces.find(({ kind }) => kind === "bedsheet") === piece
+    const line = new Graphics()
+    if (isFirst) view.addChildAt(line, 0)
     const { view: under } = createPart(ghost)
     const front = new Container({ children: [under] })
 
-    let [turn, speed, time, side] = [0, 0, 0, 1]
+    let [turn, speed, time] = [0, 0, 0]
     return {
       view,
       front,
       step({ freeze }) {
         if (freeze > 0) return
         time += 1
-        if (piece.vx) side = Math.sign(piece.vx)
-        // It swings behind the way it slides, and from one peg once it is loose.
-        const wanted = isLoose(piece) ? side * 0.24 : 0
+        // It swings behind the way it slides.
         const draught = Math.sin(time / 41 + piece.homeX) * 0.0008
-        speed += piece.vx * 0.0016 + draught - (turn - wanted) * 0.03
+        speed += piece.vx * 0.0016 + draught - turn * 0.03
         speed *= 0.9
         turn += speed
       },
@@ -154,14 +152,18 @@ export const bedsheet: FurnitureLook = withEyes({
         front.visible = state === "wraps"
         hung.position.set(x, y)
         hung.alpha = state === "comes" ? Math.min(1, steps / COMES_STEPS) : 1
-        const isHanging = isLoose(piece)
-        linen.pivot.set(isHanging ? side * 54 : 0, 0)
-        linen.position.set(isHanging ? side * 54 : 0, 0)
         linen.rotation = turn
-        // The peg that it has lost is not there either.
-        pegs.forEach((peg, i) => {
-          peg.visible = !isHanging || i === (side > 0 ? 1 : 0)
-        })
+        if (isFirst) {
+          const isOnIt = ({ kind, state: its }: typeof piece) =>
+            kind === "bedsheet" && (its === "" || its === "comes")
+          const sheets = now.rooms[now.at].pieces.filter(isOnIt)
+          const places = sheets.map((one) => placeOf(one, alpha))
+          pull(
+            line,
+            piece.homeY,
+            places.toSorted((a, b) => a.x - b.x),
+          )
+        }
         worn.forEach((hole, i) => {
           hole.visible = piece.turn > (i + 0.6) / (worn.length + 0.6)
         })

@@ -28,8 +28,19 @@ import {
 import { cutShots } from "@/src/sim/stepShots"
 import { hitIn } from "@/src/sim/hits"
 import { awayFrom, swingBox } from "@/src/sim/strike"
-import { brace, isWaiting, stageNow } from "@/src/sim/heroes/styles/miller"
-import { hurl, type Hurled, isSmall, stepHurled } from "@/src/sim/juggernaut"
+import {
+  brace,
+  comesDownFull,
+  isWaiting,
+  stageNow,
+} from "@/src/sim/heroes/styles/miller"
+import {
+  hurl,
+  type Hurled,
+  isSmall,
+  quake,
+  stepHurled,
+} from "@/src/sim/juggernaut"
 import { hotBox } from "@/src/sim/weapons/ways/pancake"
 import { pinBox } from "@/src/sim/weapons/ways/rollingPin"
 import type { Knack } from "./knack"
@@ -52,11 +63,15 @@ export type MillerKnack = {
   turning: Turning | null
   /** Whom this roll has gone over, by number, and what a full blow has thrown. */
   rolledOver: number[]
+  /** How far that has wound his stone up: as much as if he had held it back so long. */
+  rolledUp: number
   hurled: Hurled[]
 }
 
 /** From one throw to the next. */
 const THROW_REST = 12
+/** For so long after a roll he can still bring down what it has wound up. */
+const ROLLED_UP_STEPS = 14
 const HAND_HEIGHT = 74
 const THROW_AHEAD = 18
 const THROW_UP = 17
@@ -288,12 +303,16 @@ export const miller: Knack<MillerKnack> = {
     pressed: 0,
     turning: null,
     rolledOver: [],
+    rolledUp: 0,
     hurled: [],
   }),
 
   step(state, run) {
     const { hero } = run
     if (hero.move !== "knack") state.turning = null
+    if (hero.move !== "free" || hero.moveSteps > ROLLED_UP_STEPS) {
+      state.rolledUp = 0
+    }
     tryThrow(state, run)
     if (hero.move !== "dash") state.sowing = null
     else if (state.sowing !== null) {
@@ -340,7 +359,9 @@ export const miller: Knack<MillerKnack> = {
   },
 
   strike(state, run, blow) {
-    if (blow.kind !== "swing" || stageNow(run) !== "quake") return
+    const isSwing = blow.kind === "swing" && stageNow(run) === "quake"
+    const isPlunge = blow.kind === "plunge" && comesDownFull(run)
+    if (!isSwing && !isPlunge) return
     blow.isMighty = true
     if (isSmall(blow.foe)) state.hurled.push(hurl(blow.foe, blow.direction))
   },
@@ -373,6 +394,7 @@ export const miller: Knack<MillerKnack> = {
   },
 
   landed({ turning, clouds }, run) {
+    if (run.hero.hasSlammed && comesDownFull(run)) quake(run)
     if (!turning || heftOf(turning) < THUMP.least) return
     const { hero } = run
     const own = ownStats(run)

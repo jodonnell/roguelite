@@ -8,26 +8,14 @@ export const eiderdowager = {
   gossip: {
     fear: "The Eiderdowager? Her own voice. Send a honk back, and she has to swallow it.",
     worth: "The Eiderdowager is all down. But there are rings in the down.",
-    aim: "The Eiderdowager sews her way into the air before she flies it. Vain, you see.",
+    aim: "The Eiderdowager never looks where she flies. Pull her washing down in front of her.",
   },
   attacks: {
-    known: [
-      "swoop",
-      "tuck",
-      "pillows",
-      "quills",
-      "hem",
-      "honk",
-      "leak",
-      "moult",
-    ],
-    as: { recoil: "swoop" },
+    known: ["swoop", "tuck", "pillows", "peck", "honk", "leak"],
+    as: { recoil: "swoop", flop: "tuck" },
   },
   shots: {
     honk: { batted: 1, isUncut: true, trinket: "bell" },
     pillow: { batted: 1, trinket: "ribbon" },
-    quill: { batted: 0.35, trinket: "ribbon" },
-    button: { trinket: "ribbon" },
-    down: { trinket: "ribbon" },
   },
 } as const satisfies Lord

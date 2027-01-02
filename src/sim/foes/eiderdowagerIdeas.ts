@@ -26,22 +26,22 @@ type Attacks = Readonly<{
 const CHANGES: Readonly<Record<Idea, Readonly<Record<number, Attacks>>>> = {
   elastic: {
     1: {
-      fresh: ["hem", "honk", "swoop"],
-      attacks: ["hem", "honk", "swoop", "tuck", "pillows"],
+      fresh: ["peck", "honk", "swoop"],
+      attacks: ["peck", "honk", "swoop", "tuck"],
     },
     2: {
-      fresh: ["leak", "moult", "swoop"],
-      attacks: ["leak", "moult", "honk", "swoop", "tuck"],
+      fresh: ["leak", "tuck", "swoop"],
+      attacks: ["leak", "tuck", "swoop", "honk"],
     },
   },
   springs: {
     0: {
-      fresh: ["pillows", "tuck", "swoop", "quills"],
-      attacks: ["swoop", "pillows", "quills", "tuck"],
+      fresh: ["pillows", "tuck", "swoop"],
+      attacks: ["swoop", "pillows", "tuck"],
     },
     2: {
-      fresh: ["leak", "moult"],
-      attacks: ["leak", "moult", "honk", "pillows", "tuck"],
+      fresh: ["leak", "pillows", "tuck"],
+      attacks: ["leak", "pillows", "tuck", "honk"],
     },
   },
 }
@@ -70,6 +70,11 @@ export const nextOf = ({ idea, solo }: Foe, { shots }: Run): string | null => {
   return isMade && solo !== "tuck" ? "tuck" : null
 }
 
+/** Empty enough for it, she is thrown up again by the floor. */
+const BOUNCES_FROM = 2
+
 /** What an attack leads to, instead of a rest. */
-export const goesOnWith = ({ idea, attack }: Foe): string | null =>
-  idea === "elastic" && attack === "swoop" ? "recoil" : null
+export const goesOnWith = ({ idea, attack, cracks }: Foe): string | null => {
+  if (attack === "swoop" && idea === "elastic") return "recoil"
+  return attack === "tuck" && cracks >= BOUNCES_FROM ? "flop" : null
+}

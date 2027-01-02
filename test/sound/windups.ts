@@ -33,19 +33,18 @@ const OF_LORDS: Readonly<Record<LordName, readonly string[]>> = {
   eiderdowager: [
     "swoop",
     "recoil",
-    "quills",
     "tuck",
     "pillows",
-    "hem",
+    "peck",
+    "flop",
     "honk",
-    "moult",
     "leak",
   ],
   tallboyar: Object.keys(TALLBOYAR),
   hundredwight: Object.keys(HUNDREDWIGHT),
   bridegone: Object.keys(BRIDEGONE),
   stenotaph: Object.keys(STENOTAPH),
-  notarantula: ["bath", "carpet", "silver", "cat", "tea"],
+  notarantula: ["bath", "carpet", "cat", "all", "stab", "sign", "stamp"],
   nobody: Object.keys(NOBODYS),
 }
 

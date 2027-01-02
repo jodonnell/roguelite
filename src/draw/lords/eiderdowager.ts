@@ -1,4 +1,4 @@
-import { DOWN, GOLD, WHITE } from "../effects/colors"
+import { DOWN, GOLD } from "../effects/colors"
 import { WAKE_STEPS } from "@/src/sim/foes/eiderdowager"
 import { disc } from "../foes/pieces"
 import { EMBERS } from "../glass/windows/gooseFields"
@@ -10,11 +10,9 @@ export const eiderdowager: LordLook<"eiderdowager"> = {
     swoop: ["Swept up", "belly slide"],
     tuck: ["Flattened", "belly flop"],
     pillows: ["Pillowed", "pillow bombing"],
-    quills: ["Pinned", "fan of quills"],
-    hem: ["Stitched up", "needlework"],
+    peck: ["Pecked", "goose-step"],
     honk: ["Blown over", "enormous honk"],
     leak: ["Bowled over", "runaway-balloon trick"],
-    moult: ["Snowed under", "feather storm"],
   },
   says: {
     comes: [
@@ -55,15 +53,9 @@ export const eiderdowager: LordLook<"eiderdowager"> = {
   called: {
     honk: "a honk",
     pillow: "a falling pillow",
-    quill: "a flying feather",
-    button: "a flying button",
-    down: "a falling feather",
   },
   shots: {
     honk: GOLD,
     pillow: DOWN,
-    quill: ["#ffeec4", "#7ac8ff"],
-    button: ["#ffd45a", "#b79aff", WHITE],
-    down: DOWN,
   },
 }

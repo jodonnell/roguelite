@@ -2,7 +2,6 @@ import { type Box, boxOf, holdStill, overlaps } from "./body"
 import { hitBack } from "./chick"
 import { meetByCraft } from "./craft"
 import { isDish } from "./foes/butlerflyTray"
-import { cutThread } from "./foes/eiderdowagerFalls"
 import type { Foe } from "./foes/foe"
 import { FLOUR_PACE, isShotInFlour } from "./flour"
 import { CELL, isStoneAt } from "./grid"
@@ -78,11 +77,7 @@ export const cutShots = (run: Run, box: Box) => {
       takeAway(run, shot)
       fillLadle(run, run.stats.ladleful)
     } else if (UNCUT.includes(shot.look)) sendBack(run, shot)
-    else if (shot.look === "button") {
-      // It holds a thread that has to be cut, so it isn't sent back.
-      burst(run, shot)
-      cutThread(run)
-    } else if (!sendBack(run, shot)) {
+    else if (!sendBack(run, shot)) {
       // So light a thing flies the way of the blow, whoever strikes it.
       if (run.stats.returnsShots || shot.look === "seed") returnShot(run, shot)
       else burst(run, shot)

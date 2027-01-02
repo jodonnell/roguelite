@@ -45,7 +45,6 @@ const REELING = 1.5
 /** For so long it reels, by what it is seen to do. */
 const REELS: Readonly<Record<string, number>> = {
   stars: 90,
-  trip: 110,
   crack: 110,
 }
 /** The last crack leaves it with nothing to hide in. */

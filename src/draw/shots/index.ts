@@ -20,7 +20,6 @@ import { realmShotGlass, realmShots } from "./realms"
 import { roofShotGlass, roofShots } from "./roofs"
 import { sentShotGlass, sentShotHalos, sentShots } from "./sent"
 import type { ShotView } from "./shotView"
-import { willShotGlass, willShots } from "./will"
 
 type Create = (glow: string) => ShotView
 
@@ -64,7 +63,6 @@ export const shotPictures: Readonly<Record<ShotLook, ShotPicture>> = {
   ...family(insomniarchShots, insomniarchShotGlass, insomniarchShotGlass),
   ...family(dishShots, dishGlass),
   ...family({ pip: pipShot }, [pipGlass], [pipGlass]),
-  ...family(willShots, willShotGlass, willShotGlass),
   ...family(gearShots, gearShotGlass),
   ...family(againShots, againShotGlass, againShotHalos),
   ...family(hoardShots, hoardShotGlass, hoardShotGlass),

@@ -5,6 +5,7 @@ import { rankOf } from "@/src/sound/first"
 import { createOutput, makeWay, synthAt, turnTo } from "@/src/sound/output"
 import { playCue } from "@/src/sound/play"
 import { createStrings } from "@/src/sound/strings"
+import { apart, measureArea, tellArea } from "./areas"
 import { readBook } from "./book"
 import { type Heard, measure, soundPrint } from "./measure"
 import { pieceNames, renderPiece } from "./pieces"
@@ -114,6 +115,13 @@ const api = {
   /** What one hears while somebody plays. */
   renderTold: async (...told: Parameters<typeof renderTold>) =>
     (await renderTold(...told)).map(toText),
+  /** An area while nobody fights: what is heard of it, and what can be told of that. */
+  async renderArea(...area: Parameters<typeof tellArea>) {
+    random = seedRandom(area[0] + 1)
+    const sides = await renderTold(tellArea(...area))
+    return { sides: sides.map(toText), ...measureArea(sides, RATE) }
+  },
+  apart,
   /** A fight for both ears, and what was drowned in it. */
   async measureFight(told: readonly Told[]) {
     random = seedRandom(1)
