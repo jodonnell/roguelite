@@ -21,7 +21,7 @@ To film it: `npm run film gavelkind`. What it does now:
 | Wind-up; time from when it stops following to the blow | 1.0 s; 0.8 s | 1.3 s; 0.8 s |
 | `alive`; `told` | 16%; 35% | 65%; 52% |
 | `player` bot, one alone: health lost, hits (180 fights) | 11.4, 0.72 | 8.4, 0.54 |
-| `player` bot, three at once (180 and 324 before) | 11.7, 0.80 | 10.1, 0.66 |
+| `player` bot, three at once (324 fights before, 180 now) | 11.7, 0.80 | 10.1, 0.66 |
 | A frame with four, without a graphics card; script alone | 87 ms; 3.1 ms | 97 ms; 3.4 ms |
 
 - **`told` has not doubled.** Measured at the last sign instead, it was 47%. The number also counts the light around it, which stays.
@@ -35,5 +35,5 @@ To film it: `npm run film gavelkind`. What it does now:
 - A line or so in `comeApart.ts`, `effects/foes.ts`, `grounds/index.ts`, `levels.ts` and `film/scenes.ts`.
 
 ## To know
-- Nobody has played or heard this. Its warning was only measured: as loud as most others.
+- Nobody has played or heard this. Its warning measured a little too quiet, so I turned it up, and did not measure it again.
 - If another foe has just struck, it waits with its head up before the whirl. Rarely it may still wait for a moment in the middle of it.
