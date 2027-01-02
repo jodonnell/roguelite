@@ -318,7 +318,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   moonbob: {
     most: "topples",
-    but: { sails: ["cap"], clatters: ["bobble"] },
+    but: { sails: ["cap", "tail"], clatters: ["bobble"] },
     apart: 2,
   },
   omnibus: {

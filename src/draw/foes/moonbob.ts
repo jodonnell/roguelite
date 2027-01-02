@@ -522,7 +522,12 @@ export const moonbob: FoeGlass = {
   },
   poses: {
     idle: {
-      pose: { ...DARK, moon: { turn: 0.12 }, tail: { turn: -0.5 } },
+      pose: {
+        ...DARK,
+        bob: { wide: -0.06, tall: -0.05 },
+        moon: { turn: 0.12 },
+        tail: { turn: -0.5 },
+      },
       steps: 26,
     },
     windup: {
