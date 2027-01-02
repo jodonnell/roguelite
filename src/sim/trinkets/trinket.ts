@@ -16,6 +16,10 @@ export type Thrown = Body & {
   struck: number | null
   /** It was taken out of a blow, and has not been thrown since. */
   isHot: boolean
+  /** Whom it goes back to, by number, as long as it is hot. */
+  target?: number
+  /** It only flies along with another, and does nothing but hit. */
+  isMore?: boolean
   /** The jars and chests that it has met since then. */
   broken: number[]
 }

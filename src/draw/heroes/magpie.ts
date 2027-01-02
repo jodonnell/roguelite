@@ -27,8 +27,8 @@ import {
   type Moves,
 } from "./moves"
 
-const BLUE = "#1f55a8"
-const BLUE_LIGHT = "#5ad0f0"
+const BLUE = "#1c4496"
+const BLUE_LIGHT = "#4cc0ee"
 const BLUE_DEEP = "#160c4e"
 const WHITE = "#dfe8f4"
 const WHITE_DEEP = "#5a68a8"
@@ -156,6 +156,30 @@ const tossing = (ahead: number, down: number): Change => {
   }
 }
 
+/** All of it goes after a stolen attack: off its back foot, and over its front knee. */
+const hurling = (ahead: number, down: number): Change => {
+  const way = Math.atan2(down, Math.abs(ahead))
+  return {
+    lean: 0.42 + down * 0.16,
+    tall: 1.08,
+    bodyX: 26,
+    bodyY: 8 + down * 6,
+    bodyTurn: 0.26 + down * 0.12,
+    helmX: 6,
+    helmTurn: -0.16 + down * 0.3,
+    ...hold(-44, -58, -3.3),
+    // The hand that held it is stretched right after it, and open.
+    farHandX: 30 + Math.cos(way) * 62,
+    farHandY: -92 + Math.sin(way) * 58,
+    farWeaponTurn: 3.5,
+    nearLegX: 46,
+    nearLegTurn: -0.55,
+    farLegX: -48,
+    farLegY: -12,
+    farLegTurn: 1.15,
+  }
+}
+
 /** With a blow on its string it is all arm, drawn back to throw, and can hardly wait. */
 const loaded = (time: number): Change => {
   const shiver = Math.sin(time * 0.9) * 1.6
@@ -165,7 +189,8 @@ const loaded = (time: number): Change => {
     bodyTurn: -0.16,
     helmTurn: 0.14,
     ...hold(62, -62 + shiver, -0.34),
-    ...holdFar(-70, -122 + shiver * 2, 4.2),
+    // What it holds there is drawn by its knack: see `HOT_HAND`.
+    ...holdFar(-78, -134 + shiver * 2, 4.2),
   }
 }
 
@@ -229,6 +254,7 @@ const peckingDown = (isNear: boolean): Change => ({
 
 /** For so long its arm is seen to throw, or to take something out of the air. */
 const TOSS_STEPS = 9
+const HURL_STEPS = 17
 const HOP_LEAN: Change = { lean: 0.5, tall: 1.12 }
 
 const legsOn = (hero: Hero, { stride, time }: Clock): Change => {
@@ -272,6 +298,12 @@ const byKnack = (run: Run, clock: Clock) => {
     return aim(key, 2, flick, peckingDown(isNear))
   }
   if (hero.move !== "free" || swingPhase(hero, stats)) return null
+  if (lastThrow.isHot && lastThrow.steps < HURL_STEPS) {
+    const pose = hurling(lastThrow.x, lastThrow.y)
+    const legs =
+      hero.isGrounded && Math.abs(hero.vx) < 1 ? {} : legsOn(hero, clock)
+    return aim(`hurl ${knack.collar.length}`, 3, overshoot, pose, legs)
+  }
   if (lastThrow.steps < TOSS_STEPS) {
     const pose = tossing(lastThrow.x, lastThrow.y)
     const name = `toss ${knack.collar.length}`
@@ -622,7 +654,7 @@ const rays = (
     )
     .map((points) => line(points, 1.7, { strength: 0.6 }))
 
-/** One of seven in its collar, dark with a white tip. They hang like a fan. */
+/** One of seven in its collar, white with a dark tip. They hang like a fan. */
 const feather = (at: number): Shape[] => {
   const turn = at * 0.31
   const place = (aside: number, along: number) =>
@@ -642,14 +674,14 @@ const feather = (at: number): Shape[] => {
         ...place(-11, long - 10),
         ...place(-14, long - 26),
       ],
-      colors: [at % 2 ? TEAL : BLUE],
+      colors: [WHITE],
       outer: 4,
       painted: {
-        deep: BLUE_DEEP,
-        high: at % 2 ? "#6af0c8" : BLUE_LIGHT,
+        deep: WHITE_DEEP,
+        high: "#fffdf0",
         strokes: [
           ...rays(place, 34, long - 30, 11, 4),
-          // Its tip is white, as if it had been dipped.
+          // Its tip is dark, as if it had been dipped.
           spot(
             [
               ...place(-20, long - 20),
@@ -660,7 +692,7 @@ const feather = (at: number): Shape[] => {
               ...place(12, long + 6),
               ...place(-12, long + 6),
             ],
-            "#ffffff",
+            at % 2 ? TEAL : BLUE,
             { strength: 0.96 },
           ),
           line([...place(0, 26), ...place(0, long - 3)], 2.2, {
@@ -668,7 +700,7 @@ const feather = (at: number): Shape[] => {
           }),
           ...(rays(place, long - 18, long - 6, 8, 2).map((stroke) => ({
             ...stroke,
-            paint: WHITE_DEEP,
+            paint: "light",
           })) as Stroke[]),
         ],
       },
@@ -936,36 +968,34 @@ export const magpie: HeroGlass = {
   farArm: sleeve("#1a5a78"),
   nearLeg: boot("#9a5a34"),
   farLeg: boot("#6e3c30"),
-  // The long feathers of its tail.
+  // The long feathers of its tail. By these one knows a magpie from afar.
   cape: [
     {
       points: [
-        0, -9, 30, -14, 64, -17, 96, -22, 108, -15, 96, -4, 109, 9, 98, 16, 64,
-        15, 30, 13, 0, 9,
+        0, -9, 42, -14, 92, -18, 138, -23, 158, -15, 142, -4, 160, 9, 140, 17,
+        92, 16, 42, 13, 0, 9,
       ],
       colors: [TEAL, "#2a6ac0"],
-      outer: 4.5,
+      outer: 5,
       inner: 2.6,
-      cut: alongLines([-5, 0, 40, -1, 80, -3, 120, -4]),
+      cut: alongLines([-5, 0, 56, -1, 114, -3, 172, -4]),
       painted: {
         deep: "#1c0c5a",
         high: "#6af0c8",
         round: 9,
         strokes: [
-          wash([70, -14, 86, -14], 12, 0.5, "#7a3ad0"),
-          wash([70, 8, 86, 8], 12, 0.5, "#1ec8a0"),
+          wash([98, -15, 124, -15], 13, 0.5, "#7a3ad0"),
+          wash([98, 9, 124, 9], 13, 0.5, "#1ec8a0"),
           ...[-8, 7].flatMap((y) => [
-            line([4, y * 0.5, 40, y * 0.9, 74, y, 102, y * 1.4], 2.2, {
+            line([4, y * 0.5, 56, y * 0.9, 106, y, 150, y * 1.4], 2.2, {
               strength: 0.75,
             }),
-            ...[14, 26, 38, 50, 62, 74, 86].flatMap((x) =>
+            ...[20, 40, 60, 80, 100, 120].flatMap((x) =>
               [-1, 1].map((side) =>
                 line(
-                  [x, y * 0.9, x + 6, y + side * 4, x + 12, y + side * 8],
-                  1.5,
-                  {
-                    strength: 0.55,
-                  },
+                  [x, y * 0.9, x + 8, y + side * 4, x + 16, y + side * 8],
+                  1.6,
+                  { strength: 0.55 },
                 ),
               ),
             ),

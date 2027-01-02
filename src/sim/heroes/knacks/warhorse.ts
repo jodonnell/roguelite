@@ -12,13 +12,15 @@ import { runOnAir } from "./tack/air"
 import { canFork, holdFork, LIFTS_FOR, putOnFork } from "./tack/fork"
 
 /*
- * The speed of the war horse is all its strength. It is slow at first, gets faster
- * for as long as it runs one way, and slides on when it should stop. At a gallop its
- * lance rides down all that is in its way, without a button, and no hit stops it.
+ * The speed of the war horse is what it saves up, and then spends. It is slow at first,
+ * and gets faster for as long as it runs. At a gallop its lance rides down all that is
+ * in its way, without a button, and no hit stops it. But its strongest blows are those
+ * that end a gallop: the lance, and a stamp that stops it on the spot, on the knack key.
+ * It goes where it is steered: let go, and it stands; turn, and it keeps most of its run-up.
  * At a stand it only has its hooves, and a kick throws it into a run-up. A horseshoe
- * saves it one, and each foe on the lance gives one back. So does each blow that it gets
- * out of the way of, and whoever it leaps over gets its hooves: its dodging is its attack.
- * At full tilt no shoe makes it faster: the same key stamps all its speed into the floor.
+ * saves it one and has it charge at full tilt, which no guard stops. Each foe on the lance
+ * gives one back. So does each blow that it gets out of the way of, and whoever it leaps
+ * over gets its hooves: its dodging is its attack.
  */
 
 export type WarhorseKnack = {
@@ -26,7 +28,7 @@ export type WarhorseKnack = {
   /**
    * A "shy" is a hop back, which is all of a dash that it can do from a stand.
    * "rear" and "wheel" come before a gallop, from standing and out of another one.
-   * A "stumble" is what a guard makes of it, and a "stamp" stops it at full tilt.
+   * A "stumble" is what a guard makes of it, and a "stamp" stops it on the spot.
    */
   phase: "calm" | "shy" | "rear" | "wheel" | "gallop" | "stumble" | "stamp"
   /** For how many steps. */
@@ -36,8 +38,11 @@ export type WarhorseKnack = {
   shoes: number
   /** Foes on the lance, one after the other, without having lost the gallop. */
   row: number
-  /** Steps for which it runs on by itself, whatever is held. */
+  /** Steps for which it runs on by itself, until another way is held than as it began. */
   bolting: number
+  boltFrom: number
+  /** For how many steps it has been turning, with its run-up kept. */
+  turning: number
   /** How many times its usual speed it has now. */
   pace: number
   /** The stats that it has made so fast, and what that has made of their speed. */
@@ -75,18 +80,21 @@ export const RUN_UP_STEPS = 44
 const WALK_STEPS = 22
 /** Below this part of its speed it isn't running. */
 const LEAST_SPEED = 0.8
-export const GALLOP_PACE = 2
+export const GALLOP_PACE = 1.9
 /** Above this part of its walk it slides, and in the air it never does. */
 const SLIDES_FROM = 1.45
 /** Each foe in a row makes it so much faster. */
-const ROW_PACE = 0.16
+const ROW_PACE = 0.12
 /** With so many in a row, it is at full tilt: no guard and no ward stops it. */
 const FULL_TILT = 2
 
 export const MOST_SHOES = 3
 /** What it loses of its speed in a step, against its will and with it. */
-const STOPPING = 0.75
-const TURNING = 1.1
+const STOPPING = 1.6
+const TURNING = 2
+/** What is left of a run-up when it is turned round, and for how long that may take. */
+const KEPT_STEPS = 28
+const TURN_STEPS = 14
 
 const SHY_STEPS = 11
 const SHY_SPEED = 15
@@ -103,19 +111,21 @@ const STAMP_STEPS = 18
 /** So far to each side, and as high as whoever stands there. */
 export const STAMP_REACH = 150
 const STAMP_HIGH = 90
-/** What they take, as a part of a blow: less than on the lance. */
-export const STAMP_DAMAGE = 2.4
+/** What they take, as a part of a blow: a whole gallop is in it. */
+export const STAMP_DAMAGE = 4.2
 const STAMP_UP = 14
 
 const STUMBLE_STEPS = 14
 const STUMBLE_SPEED = 8
 const STUMBLE_UP = 7
 
-/** What the lance takes at a gallop, as a part of a blow. */
-export const RIDE_DAMAGE = 4
+/** What the lance takes at a gallop, as a part of a blow: less than what ends one. */
+const RIDE_DAMAGE = 2.2
+/** The same at full tilt, for which it has reared, or has ridden down two in a row. */
+const TILT_DAMAGE = 3.8
 const RIDE_PUSH = 1.5
 /** The same of a swing that has a whole gallop in it. */
-export const JOUST_DAMAGE = 5.4
+export const JOUST_DAMAGE = 6.2
 /** What is left of a hit at a gallop. */
 export const HARDENED = 0.4
 const RIDE_UP = 13
@@ -145,6 +155,10 @@ const isOnLance = (state: WarhorseKnack, { id }: Foe) =>
   isGalloping(state) && state.ridden.includes(id)
 
 export const isAtFullTilt = ({ row }: WarhorseKnack) => row >= FULL_TILT
+
+/** What the lance takes from whom it rides down. */
+export const rideDamage = (state: WarhorseKnack, run: Run) =>
+  ownStats(run).damage * (isAtFullTilt(state) ? TILT_DAMAGE : RIDE_DAMAGE)
 
 const tell = ({ hero, events }: Run, what: string, force: number) => {
   const { x, y } = hero
@@ -181,17 +195,41 @@ const setPace = (state: WarhorseKnack, { stats }: Run, pace: number) => {
   state.speed = stats.speed
 }
 
+const wayOf = ({ held }: Hero) => Number(held.right) - Number(held.left)
+
 const calmDown = (state: WarhorseKnack, run: Run) => {
   setPhase(state, "calm")
   setPace(state, run, 1)
   state.runUp = 0
   state.row = 0
   state.bolting = 0
+  state.turning = 0
+}
+
+/** It is off by itself. Whatever is held only now counts for nothing until it changes. */
+const bolt = (state: WarhorseKnack, { hero }: Run, steps: number) => {
+  state.bolting = steps
+  state.boltFrom = wayOf(hero)
+}
+
+/** Turned round by its rider it only has to shake itself, and is soon at a gallop again. */
+const keepsRunUp = (state: WarhorseKnack, run: Run): boolean => {
+  const { hero } = run
+  const isTurned = wayOf(hero) !== 0 && hero.move === "free"
+  if (!isTurned || state.runUp === 0 || state.turning >= TURN_STEPS)
+    return false
+  if (isGalloping(state)) setPhase(state, "calm")
+  state.row = 0
+  state.turning += 1
+  state.runUp = Math.min(KEPT_STEPS, state.runUp)
+  setPace(state, run, paceOf(state))
+  return true
 }
 
 const gallop = (state: WarhorseKnack, run: Run) => {
   setPhase(state, "gallop")
   setPace(state, run, paceOf(state))
+  state.runUp = RUN_UP_STEPS
   state.ridden = [...state.fork]
   tell(run, "gallop", 0.15)
 }
@@ -222,8 +260,6 @@ const isRunning = ({ hero, stats }: Run, state: WarhorseKnack) => {
   return hero.move === "free" && hero.vx * hero.facing >= speed
 }
 
-const wayOf = ({ held }: Hero) => Number(held.right) - Number(held.left)
-
 export const stampOf = ({ x, y }: Hero): Box => ({
   left: x - STAMP_REACH,
   right: x + STAMP_REACH,
@@ -248,13 +284,12 @@ const stamp = (run: Run) => {
   tell(run, "stamp", 0.5)
 }
 
-/** Digs its hooves in, if it has a horseshoe left for it. */
+/** Out of a gallop it stamps. From a stand it is off at full tilt, for a horseshoe. */
 const useShoe = (state: WarhorseKnack, run: Run) => {
   const { hero } = run
   if (hero.spellWait === 0 || !hero.isGrounded) return
   hero.spellWait = 0
-  // Faster than that it can't be: so it is how to stop at once.
-  if (isGalloping(state) && isAtFullTilt(state)) {
+  if (isGalloping(state)) {
     calmDown(state, run)
     setPhase(state, "stamp")
     startMove(hero, "knack")
@@ -267,12 +302,8 @@ const useShoe = (state: WarhorseKnack, run: Run) => {
     return
   }
   state.shoes -= 1
-  if (isGalloping(state)) {
-    state.row = FULL_TILT
-    setPace(state, run, paceOf(state))
-    tell(run, "fullTilt", 0.3)
-    return
-  }
+  // What is left of a run-up is no part of this.
+  calmDown(state, run)
   const way = wayOf(hero)
   if (way !== 0) hero.facing = way > 0 ? 1 : -1
   setPhase(state, "rear")
@@ -331,6 +362,10 @@ const slideOn = (state: WarhorseKnack, run: Run) => {
 const runOn = (state: WarhorseKnack, { hero }: Run) => {
   if (state.roundFrom !== wayOf(hero)) state.roundFrom = 0
   if (state.bolting === 0 && state.roundFrom === 0) return
+  const way = wayOf(hero)
+  if (way !== 0 && way !== state.boltFrom) state.bolting = 0
+  if (way !== state.boltFrom) state.boltFrom = 0
+  if (state.bolting === 0 && state.roundFrom === 0) return
   state.bolting = Math.max(0, state.bolting - 1)
   const { facing, held } = hero
   hero.held = { ...held, left: facing < 0, right: facing > 0 }
@@ -348,7 +383,7 @@ const rideDown = (state: WarhorseKnack, run: Run) => {
   cutShots(run, lance)
   const before = [...ridden]
   const count = events.length
-  const damage = ownStats(run).damage * RIDE_DAMAGE
+  const damage = rideDamage(state, run)
   hitIn(run, lance, () => damage, { kind: "knack", struck: ridden })
   if (!events.slice(count).some(({ type }) => type === "clang")) return
   // Whom it hasn't hit it can still run into.
@@ -403,7 +438,7 @@ const holdOn = (state: WarhorseKnack, run: Run) => {
   }
   const isSmashed = holdFork(run, state, {
     reach: lanceReach(run),
-    damage: ownStats(run).damage * RIDE_DAMAGE,
+    damage: rideDamage(state, run),
     turned: isWheeling ? Math.min(1, steps / WHEEL_STEPS) : 0,
   })
   if (isSmashed) tellAt(run, "crash", 0.5)
@@ -496,10 +531,6 @@ const watchDanger = (state: WarhorseKnack, run: Run) => {
   state.danger = isFeat ? -BREATHER : 0
   state.hasDodged = false
   if (!isFeat) return
-  // With all of them on, there is only one thing left to do with so much spirit.
-  if (state.shoes === MOST_SHOES && state.phase === "calm") {
-    state.runUp = RUN_UP_STEPS
-  }
   gainShoe(state)
   tell(run, "nearMiss", 0)
 }
@@ -533,8 +564,12 @@ const steer = (state: WarhorseKnack, run: Run) => {
     state.steps >= (state.phase === "wheel" ? WHEEL_STEPS : REAR_STEPS)
   if (!isReady) return
   startMove(hero, "free")
+  // It has gathered itself for this: no guard is to stop it.
+  const isOff = state.phase === "rear"
+  if (isOff) state.row = FULL_TILT
   gallop(state, run)
-  state.bolting = BOLT_STEPS
+  if (isOff) tell(run, "fullTilt", 0.3)
+  bolt(state, run, BOLT_STEPS)
   hero.vx = hero.facing * stats.speed
 }
 
@@ -560,9 +595,11 @@ const follow = (state: WarhorseKnack, run: Run) => {
       return
     }
     if (hasHitWall && hero.move === "free") tell(run, "skid", 0.2)
+    if (!hasHitWall && keepsRunUp(state, run)) return
     if (state.phase === "gallop" || state.runUp > 0) calmDown(state, run)
     return
   }
+  state.turning = 0
   if (isGalloping(state)) {
     rideDown(state, run)
     return
@@ -581,6 +618,8 @@ export const warhorse: Knack<WarhorseKnack> = {
     shoes: MOST_SHOES,
     row: 0,
     bolting: 0,
+    boltFrom: 0,
+    turning: 0,
     pace: 1,
     stats: null,
     speed: 0,
@@ -636,6 +675,8 @@ export const warhorse: Knack<WarhorseKnack> = {
     const isKick =
       kind === "swing" && state.heavySwing !== hero.swings && !hero.isHigh
     if (isKick && stats.ownAttack === "warhorse") state.kicked = hero.swings
+    if (kind === "swing" && state.heavySwing === hero.swings)
+      tellAt(run, "joust", 0.45)
     if (kind === "swing") state.fork = state.fork.filter((id) => id !== foe.id)
     if (kind !== "knack" || !isOnLance(state, foe)) return
     if (canFork(run, state, foe)) putOnFork(state, foe)

@@ -82,7 +82,9 @@ export const DEEDS: Readonly<
   theft: [
     "magpie",
     (run) => {
-      expect(knacksIn(play(run, { spell: true }, 14))).toContain("stole")
+      // It is called so if the foe was about to strike.
+      const done = knacksIn(play(run, { spell: true }, 14))
+      expect(done.includes("stole") || done.includes("snatched")).toBe(true)
     },
   ],
   "the needle and a tug": [

@@ -208,7 +208,59 @@ const thrown: Change = {
   farLegY: -6,
   farLegTurn: 0.8,
 }
-const THROWN_STEPS = 12
+/** The more it was, the longer it takes to stand up straight again. */
+const THROWN_STEPS = [11, 15, 21]
+/** All of its back goes into it, and the boat with what is on it goes back first. */
+const heaving: Change = {
+  ...stowed,
+  lean: -0.42,
+  tall: 0.86,
+  bodyX: -10,
+  bodyY: 10,
+  helmX: -14,
+  helmY: 6,
+  helmTurn: -0.34,
+  nearHandX: 10,
+  nearHandY: -136,
+  nearLegX: 42,
+  nearLegY: -8,
+  nearLegTurn: -0.6,
+  farLegX: -30,
+  farLegTurn: 0.35,
+}
+/** Up from the knees, with both feet nearly off the floor. */
+const lobbed: Change = {
+  ...stowed,
+  lean: -0.06,
+  tall: 1.1,
+  y: -6,
+  helmX: 2,
+  helmY: -2,
+  helmTurn: -0.2,
+  nearHandX: 46,
+  nearHandY: -150,
+  nearLegX: 22,
+  nearLegTurn: -0.25,
+  farLegX: -20,
+  farLegTurn: 0.5,
+}
+/** It takes a bow, and the boat is empty. */
+const tipped: Change = {
+  ...stowed,
+  lean: 0.62,
+  tall: 0.88,
+  bodyX: 10,
+  helmX: 20,
+  helmY: 14,
+  helmTurn: 0.85,
+  nearHandX: 62,
+  nearHandY: -84,
+  nearLegX: 42,
+  nearLegTurn: -0.3,
+  farLegX: -38,
+  farLegY: -10,
+  farLegTurn: 1,
+}
 /** A pike goes off like a spear, with the far arm out to aim. */
 const speared: Change = {
   ...thrown,
@@ -425,6 +477,31 @@ const moves: Partial<Moves> = {
     ],
     ease: uppercut,
   },
+  // It poles off with the oar, as in a punt that is stuck.
+  plungeWindup: {
+    lean: -0.1,
+    tall: 0.86,
+    helmTurn: -0.16,
+    ...holdBoth(18, -132, 1.3),
+    nearLegX: 20,
+    nearLegY: -18,
+    nearLegTurn: -0.9,
+    farLegX: -14,
+    farLegY: -14,
+    farLegTurn: 0.7,
+  },
+  plunging: {
+    lean: 0.1,
+    tall: 1.14,
+    helmTurn: 0.16,
+    ...holdBoth(14, -78, Math.PI / 2),
+    nearLegX: 24,
+    nearLegY: -26,
+    nearLegTurn: -0.9,
+    farLegX: -20,
+    farLegY: -22,
+    farLegTurn: 1,
+  },
   slammed: {
     bodyY: 13,
     helmY: 8,
@@ -481,7 +558,7 @@ const moves: Partial<Moves> = {
     const { knack } = hero
     if (knack?.of !== "angler") return null
     const { phase, steps, sinceThrow, sinceSurfaced, boat, bite } = knack
-    const { tosses } = knack
+    const { tosses, aim: throws } = knack
     if (hero.move === "knack" || hero.move === "dash") {
       if (phase === "drop" || phase === "dive") {
         return aim("plunge", 3, easeOut, plunging)
@@ -490,6 +567,7 @@ const moves: Partial<Moves> = {
         const near = Math.max(0, 1 - bite / BITE_STEPS)
         return aim("fish", 6, easeOut, fishing(time, near))
       }
+      if (phase === "heave") return aim("heave", 4, easeOut, heaving)
       if (phase === "hook") return aim("hook", 3, overshoot, cast)
       if (phase === "reel") return aim("ski", 5, overshoot, skiing(time))
       return steps < 5
@@ -501,9 +579,12 @@ const moves: Partial<Moves> = {
     if (sinceSurfaced < SURFACED_STEPS) {
       return aim("surface", 3, overshoot, surfacing)
     }
-    if (sinceThrow < THROWN_STEPS) {
-      const look = tosses.findLast(({ isAnswer }) => !isAnswer)?.look ?? "foe"
-      return aim(`throw ${look}`, 4, overshoot, THROWS[look])
+    // One that came back or was bitten off is none that was just thrown.
+    const last = tosses.findLast(({ heft }) => heft)
+    if (sinceThrow < THROWN_STEPS[(last?.heft ?? 1) - 1]) {
+      const look = last?.look ?? "foe"
+      const pose = { ahead: THROWS[look], up: lobbed, down: tipped }[throws]
+      return aim(`throw ${throws} ${look}`, 4, overshoot, pose)
     }
     if (tosses.some((one) => one.isAnswer && one.steps < BONKED_STEPS)) {
       return aim("bonked", 2, overshoot, bonked)

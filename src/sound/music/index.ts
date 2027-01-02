@@ -3,14 +3,12 @@ import { allOfThem } from "./allOfThem"
 import { cameHome } from "./cameHome"
 import { closer } from "./closer"
 import { line } from "./line"
-import { heels, heelsWays } from "./lords/heels"
-import { oneNote, oneNoteWays } from "./lords/oneNote"
-import { stairs, stairsWays } from "./lords/stairs"
+import { lordPieces } from "./lords"
 import { overRoofs } from "./places/overRoofs"
 import { quietFloor } from "./places/quietFloor"
 import { underRoof } from "./places/underRoof"
 import { whereWritten } from "./places/whereWritten"
-import { FALL, wider, WIN } from "./wider"
+import { wider } from "./wider"
 import type { Music } from "./written"
 
 /** One leg of the way through a piece, or silence for so many beats. */
@@ -166,29 +164,9 @@ export const pieces = {
     },
     follows: "castle",
   },
-  /** The boss. It climbs with each part of the fight, and has the crest in the last.
-   * What it goes around in stops short of the high violins, which are for the crest. */
-  boss: {
-    music: wider,
-    ways: [
-      { legs: [leg(132, 159, 1.8), leg(168, 188, 1.5)], again: 0 },
-      { legs: [leg(188, 199, 1.3), leg(168, 188, 1.6)], again: 0 },
-      {
-        legs: [leg(198, 224, 0.85), leg(178, 199, 1.3), leg(168, 188, 1.6)],
-        again: 1,
-      },
-    ],
-    bar: 1,
-    turns: { fades: 1, rests: 0.8 },
-    ends: { win: leg(WIN, WIN + 11.5, 1.6), fall: leg(FALL, FALL + 7.5, 1.6) },
-  },
-  /*
-   * These are for a lord of their own: `lords.ts` says for whom. Each part of such a fight has
-   * a minute and a half, and there is a short end for a win and for a fall.
-   */
-  heels: { music: heels, ...heelsWays },
-  stairs: { music: stairs, ...stairsWays },
-  oneNote: { music: oneNote, ...oneNoteWays },
+  /** The lords: one of two pieces for each, in a color of its own. It climbs with each part of
+   * the fight, and has a short end for a win and for a fall. */
+  ...lordPieces,
   /*
    * From the second part of the castle on, each has its own. They go around their crest too.
    */
@@ -268,8 +246,5 @@ export const pieces = {
     ],
   },
 } as const satisfies Record<string, Piece>
-
-/** What a lord may be fought to. */
-export type LordPiece = "boss" | "heels" | "stairs" | "oneNote"
 
 export type PieceName = keyof typeof pieces
