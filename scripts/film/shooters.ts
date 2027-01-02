@@ -91,6 +91,12 @@ export const shooterFilms: Readonly<Record<string, () => Scene>> = {
   "shooters-bust": shoots(ATTIC, "blunderbust"),
   "shooters-mortar-met": meets(KITCHEN, "mortarboard", 26),
   "shooters-bust-met": meets(ATTIC, "blunderbust", 30),
+  /** An older one that now puffs from farther off. */
+  "shooters-old-clock": () =>
+    staged({ ...ATTIC, column: 38 }, (run) => {
+      run.hero.safeSteps = 999
+      put(run, "dandelord", { away: 10, health: 99 })
+    }),
   "shooters-fight-1": fights("mortarboard", 0, 3, "bellguard"),
   "shooters-fight-2": fights("mortarboard", 1, 5, "foxglove"),
   "shooters-fight-3": fights("blunderbust", 2, 4, "warhorse"),
