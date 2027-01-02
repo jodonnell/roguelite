@@ -6,7 +6,12 @@ const LUNGES = 3
 const LUNGE_SPEED = 18
 const LUNGE_STEPS = 32
 /** In the last steps before each lunge it aims no more. */
-const AIMED_STEPS = 15
+const AIMED_STEPS = 20
+/** How its covers go open before its first lunge, and before each of the others. */
+export const TRICK_OPENS = {
+  first: { rears: 5, opens: 17, snaps: 58 - AIMED_STEPS, lunges: 58 },
+  again: { rears: 3, opens: 10, snaps: 46 - AIMED_STEPS, lunges: 46 },
+} as const
 
 /** Its teeth sink in if it meets stone about as straight as this. Else it slides on. */
 const STRAIGHT = 0.55
@@ -29,8 +34,8 @@ export const biter: Champion = {
   health: 4.8,
   gold: 45,
   trick: {
-    windupSteps: 48,
-    againSteps: 38,
+    windupSteps: TRICK_OPENS.first.lunges,
+    againSteps: TRICK_OPENS.again.lunges,
     restSteps: 48,
     prepare(foe, run, left) {
       if (left >= AIMED_STEPS) {
