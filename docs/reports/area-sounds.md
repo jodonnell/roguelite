@@ -25,7 +25,7 @@ nothing small is heard. With a lord, at the end of a run and on the pages there 
 | A landing (it was -54.9)                       | -55.1 | -54.1 | -53.4 | -54.0 | -53.7 |
 
 - **How alike:** the air of two areas differs by 4.4 dB in each third of an octave at least (kitchens and attic), and by 12.4 at most
-  (library and book). Steps differ by 3.2 (flagstones and slates) to 8.5 dB (attic and book).
+  (library and book). Steps differ by 3.2 (flagstones and slates, the two most alike) to 8.5 dB (attic and book).
 - **No loops:** in two and a half minutes of the library, no stretch came back. The likeness of 0.63 after 22 s in one minute was chance.
 - **Warnings:** in five fights, one in each area, one warning was on the edge of being drowned, the Sockdolager's. I played that
   fight six times over with the air and six times without: it stands out for 51% and 50% of its time. So that isn't the air.
@@ -34,7 +34,6 @@ nothing small is heard. With a lord, at the end of a run and on the pages there 
 ## What to listen for first
 1. Are the bells over the roofs far enough away? They ring in G and D, as the music does, but it doesn't wait for them.
 2. Is the pen in the book tiring? It is the highest of all, and the one that comes most often there.
-3. Flagstones and slates are the two grounds most alike.
 - If it is all too loud or too soft: `loud` in each file of `src/sound/areas/`. `npm run sounds areas` measures again, and
   `npm run sounds areas page` makes the page anew. It doesn't follow changes by itself.
 - Not mine, and left: the Sockdolager's warning stands out by about 3 dB, where others have 13 or more.
