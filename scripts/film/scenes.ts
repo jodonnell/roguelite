@@ -30,6 +30,7 @@ import { gearFilms } from "./gear"
 import { grandmotherFilms } from "./grandmother"
 import { hallFilms } from "./halls"
 import { harmFilms } from "./harm"
+import { hatboaFilms } from "./hatboa"
 import { heapFilms } from "./heaps"
 import { heightsFilms } from "./heights"
 import { highFilms } from "./high"
@@ -131,6 +132,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...grandmotherFilms,
   ...hallFilms,
   ...harmFilms,
+  ...hatboaFilms,
   ...heapFilms,
   ...heightsFilms,
   ...highFilms,
