@@ -1,4 +1,4 @@
-import { fan, shards, strips } from "../cuts"
+import { fan, shards } from "../cuts"
 import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
@@ -159,26 +159,13 @@ export const moveAlong: Character = {
   },
   stone: ["#453848", "#4d3f50", "#3d3140", "#574858"],
   window: null,
+  windowsAt: [],
   shine: { x: at(MOON.x), y: at(MOON.y) },
   sun: { x: at(MOON.x + 3), y: at(4) },
   hasNave: false,
   hasSlabs: false,
   hasRoses: false,
   back(cut) {
-    slab(cut, [0, 1, 32, 16], {
-      colors: ["#4a365e", "#543e68", "#402e54", "#5c4672"],
-      light: glow(26, 6, 11, 0.26, 0.5),
-      unlit: 0.62,
-      cut: strips(0, 92),
-      inner: 2.4,
-    })
-    slab(cut, [31, 19, 64, 33], {
-      colors: ["#4a365e", "#543e68", "#402e54", "#5c4672"],
-      light: glow(47, 24, 12, 0.28, 0.54),
-      unlit: 0.62,
-      cut: strips(0, 92),
-      inner: 2.4,
-    })
     scenery(cut)
     curtain(cut, 4, 1, 16)
     curtain(cut, 31, -1, 18)

@@ -8,7 +8,6 @@ import { insomniarch } from "./insomniarch"
 import { hushpuppet } from "./hushpuppet"
 import { lumbago } from "./lumbago"
 import type { Ground } from "./ground"
-import { drawOil } from "./oil"
 import { inglecrook } from "./inglecrook"
 import { hatboa } from "./hatboa"
 import { pewter } from "./pewter"
@@ -59,7 +58,6 @@ export const createGroundsView = (): GroundsView => {
       paint.clear()
       for (const ground of known.values()) ground.keep?.(foes)
       for (const foe of foes) {
-        if (foe.oilSteps > 0) drawOil(foe, scene)
         known.get(foe.kind)?.draw(foe, scene)
       }
     },

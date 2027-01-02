@@ -128,12 +128,15 @@ type Stir = Record<
 
 /** An old stove that swallows whatever is loose in its kitchen. */
 export const inglecrook: FoeGlass = {
+  // So heavy that a blow hardly shakes it.
+  gives: 0.35,
+  scale: 1.36,
   parts: {
     farPaw: { at: [-34, 0], glass: paw },
     nearPaw: { at: [26, 0], glass: paw },
     // The pipe goes up, thinks better of it, and goes up somewhere else.
     pipe: {
-      at: [-26, -97],
+      at: [-26, -92],
       late: 0.14,
       isBehind: true,
       glass: [
@@ -159,7 +162,7 @@ export const inglecrook: FoeGlass = {
       glass: [
         {
           points: [
-            -12, 2, -13, -9, 2, -19, 9, -23, 9, -37, 34, -37, 34, -14, 13, -2,
+            -12, 2, -13, -9, 2, -17, 9, -20, 9, -30, 34, -30, 34, -12, 13, -2,
             12, 3,
           ],
           colors: [IRON],
@@ -168,8 +171,8 @@ export const inglecrook: FoeGlass = {
             round: 11,
             strokes: [
               line([-10, -8, 6, -16, 16, -20], 2.4, { strength: 0.6 }),
-              wash([13, -34, 13, -20, 0, -8], 9, 0.4),
-              line([29, -34, 29, -17, 12, -6], 3, {
+              wash([13, -27, 13, -18, 0, -8], 9, 0.4),
+              line([29, -27, 29, -15, 12, -6], 3, {
                 paint: "light",
                 strength: 0.55,
               }),
@@ -180,7 +183,7 @@ export const inglecrook: FoeGlass = {
     },
     cap: {
       on: "elbow",
-      at: [22, -37],
+      at: [22, -30],
       late: 0.42,
       glass: [
         {
@@ -293,10 +296,10 @@ export const inglecrook: FoeGlass = {
     // It leans back, lifts its door, and holds its breath.
     windup: {
       pose: {
-        body: { x: -4, turn: -0.13, wide: 0.08, tall: 0.07 },
-        pipe: { turn: -0.2, tall: 0.1 },
+        body: { x: -3, turn: -0.07, wide: 0.03, tall: 0.03 },
+        pipe: { turn: -0.14 },
         farPaw: { x: -5 },
-        nearPaw: { x: 9, turn: -0.3, y: -2 },
+        nearPaw: { x: 4, turn: -0.15, y: -2 },
         cap: { y: -2 },
         door: { turn: -1.25, x: 4, tall: -0.2 },
         smoke: { wide: -1, tall: -1 },
@@ -307,7 +310,7 @@ export const inglecrook: FoeGlass = {
     strike: {
       pose: {
         body: { x: 9, turn: 0.07, wide: 0.03, tall: -0.03 },
-        maw: { x: 24, y: 1, wide: 0.12, tall: 0.12 },
+        maw: { x: 12, y: 1, wide: 0.08, tall: 0.08 },
         eyes: { x: -13, y: 1 },
         pipe: { turn: 0.2, tall: -0.1 },
         cap: { y: 4 },
@@ -353,7 +356,7 @@ export const inglecrook: FoeGlass = {
   stirs({ foe: { mood, moodSteps, attack }, time, walked }): Stir {
     const breath = Math.sin(time * 0.05)
     const simmer = Math.sin(time * 0.9)
-    const step = Math.sin(walked / 7)
+    const step = Math.sin(walked / 15)
     /** What it ate last is still not quite gone. */
     const chews = Math.sin(time * 0.24) * Math.max(0, Math.sin(time * 0.04))
     if (mood === "windup") {
@@ -388,8 +391,8 @@ export const inglecrook: FoeGlass = {
         tall: breath * 0.03,
         wide: -breath * 0.02,
       },
-      maw: { wide: chews * 0.07, tall: -chews * 0.07 },
-      door: { turn: -Math.max(0, chews) * 0.16 },
+      maw: { wide: chews * 0.04, tall: -chews * 0.05 },
+      door: { turn: -Math.max(0, chews) * 0.08 },
       pipe: { turn: breath * 0.07, tall: breath * 0.05 },
       elbow: { turn: Math.sin(time * 0.05 - 0.9) * 0.1 },
       nearPaw: { y: -Math.max(0, step) * 7, turn: step * 0.2 },

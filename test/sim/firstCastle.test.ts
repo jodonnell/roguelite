@@ -1,3 +1,5 @@
+import { crowdOf } from "@/test/sim/crowd"
+import { foes } from "@/src/sim/foes"
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
 import { FIRST_CASTLE, FIRST_HEIR } from "@/src/sim/firstCastle"
@@ -122,7 +124,8 @@ describe("the castle of the first heir", () => {
     const alone = (["longWelcome", "pantryDrop", "spareRoom"] as const).map(
       kindsIn,
     )
-    expect(alone).toEqual([["candleback"], ["sloshpot"], ["biter"]])
+    const swarm = Array(foes.yolkel.swarm).fill("yolkel")
+    expect(alone).toEqual([["candleback"], ["sloshpot"], swarm])
     expect(new Set(kindsIn("guardRoom"))).toEqual(new Set(alone.flat()))
   })
 
@@ -132,7 +135,8 @@ describe("the castle of the first heir", () => {
     const lessons = ["cloakroom", "longWelcome", "pantryDrop", "spareRoom"]
     for (const name of lessons as RoomName[]) {
       expect(roomOf(name).boldness).toBe(0)
-      expect(roomOf(name).foes.length).toBeLessThan(2)
+      const kinds = roomOf(name).foes.map(({ kind }) => kind)
+      expect(crowdOf(kinds)).toBeLessThan(2)
     }
     expect(roomOf("bandRoom").foes.length).toBeGreaterThan(1)
     for (const name of ["guardRoom", "giantTable"] as const) {
@@ -275,13 +279,14 @@ describe("the first Sloshpot", () => {
   })
 })
 
-describe("the first Biter", () => {
-  it("lets the hero look at it in peace from the door on", () => {
+describe("the first Yolkels", () => {
+  it("do nothing until the hero jumps, and then all of them do", () => {
     const run = at("spareRoom", "bandRoom")
-    const [biter] = run.rooms[run.at].foes
+    const { foes: eggs } = run.rooms[run.at]
     play(run, {}, 200)
-    expect(biter.mood).toBe("idle")
-    playUntil(run, () => biter.mood === "windup", { left: true })
+    for (const { mood } of eggs) expect(mood).toBe("idle")
+    play(run, { jump: true }, 2)
+    for (const { mood } of eggs) expect(mood).toBe("windup")
   })
 })
 
@@ -318,7 +323,7 @@ describe("the band room", () => {
   it("has somebody to practice on behind its other door", () => {
     const run = come()
     playUntil(run, () => templateAt(run) === "spareRoom", { left: true })
-    expect(run.rooms[run.at].foes.map(({ kind }) => kind)).toEqual(["biter"])
+    expect(run.rooms[run.at].foes.map(({ kind }) => kind)).toContain("yolkel")
   })
 })
 

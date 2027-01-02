@@ -26,7 +26,7 @@ describe("loot that is thrown at the Stenotaph", () => {
     expect(isWritten(run)).toBe(true)
     const { health } = him(run)
     untilHeard(run)
-    expect(health - him(run).health).toBeGreaterThan(10 * lost)
+    expect(health - him(run).health).toBeGreaterThan(lost)
   })
 
   it("is his own word if it is hot, and he is caught at once", () => {

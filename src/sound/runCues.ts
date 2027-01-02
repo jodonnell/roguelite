@@ -195,7 +195,7 @@ export const createRunListener = () => {
           heft: heftOf(event, run, blow),
           ...(event.isCrit && { isCrit: true }),
           ...(event.isBorne && { isBorne: true }),
-          ...((event.isDull || event.isMuffled) && { isDull: true }),
+          ...(event.isDull && { isDull: true }),
           ...(ring !== undefined && { ring }),
           weapon,
           streak,

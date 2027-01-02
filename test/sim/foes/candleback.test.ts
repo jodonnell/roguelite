@@ -64,6 +64,23 @@ describe("the candleback beetle", () => {
     playUntil(run, () => mood(run) === "idle")
   })
 
+  it("looks round for who let it run past", () => {
+    const run = runIn(`
+################################
+#..............................#
+#..............................#
+#.............@....c...........#
+################################
+`)
+    const beetle = beetleOf(run)
+    beetle.facing = -1
+    run.hero.safeSteps = 1000
+    playUntil(run, () => mood(run) === "rest")
+    expect(beetle.x).toBeLessThan(run.hero.x)
+    playUntil(run, () => mood(run) === "windup")
+    expect(beetle.facing).toBe(1)
+  })
+
   it("doesn't see through a wall", () => {
     const run = runIn(TOGETHER.replace("#..@.......c...#", "#..@...#...c...#"))
     for (let i = 0; i < 600; i += 1) {

@@ -1,17 +1,12 @@
 import { bell, noise, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
-/** A pot of ink: it comes to the boil, then coughs. */
+/** A pot of jam: it comes to the boil, then coughs. */
 export const sloshpot: Partial<FoeVoice> = {
-  windup(synth, attack) {
-    if (attack === "lead") {
-      // Its quill swishes over, to where somebody is going.
-      const swish = { attack: 0.08, length: 0.16, loud: 0.3, q: 2 }
-      noise(synth, { from: 900, to: 2800, ...swish })
-    }
+  windup(synth) {
     for (let i = 0; i < 8; i += 1) {
       const from = vary(170 + i * 34, 0.08)
-      const shape = { after: i * 0.08, attack: 0.012, length: 0.07 }
+      const shape = { after: i * 0.095, attack: 0.012, length: 0.07 }
       tone(synth, { from, to: from * 2.1, loud: 0.16 + i * 0.02, ...shape })
     }
   },
@@ -29,7 +24,7 @@ export const sloshpot: Partial<FoeVoice> = {
         tone(synth, { from, to: from * 1.6, loud: 0.05, ...shape })
       }
     },
-    // It chokes on its own ink, and its lid rattles.
+    // It chokes on its own jam, and its lid rattles.
     wakes(synth) {
       tone(synth, { from: 130, to: 480, length: 0.12, loud: 0.26 })
       for (let i = 0; i < 3; i += 1) {

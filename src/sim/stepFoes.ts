@@ -16,7 +16,6 @@ import { weaken } from "./candles/stubbornStub"
 import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
-import { glide, stepOil } from "./foes/oil"
 import { isWinded, loseBreath } from "./foes/outOfBreath"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isHunter } from "./hunter/hunter"
@@ -126,7 +125,6 @@ export const createFoe = (
     heldSteps: 0,
     // What falls in is safe from the start.
     safeSteps: fallsIn > 0 ? 1 : 0,
-    oilSteps: 0,
     alight: 0,
     isInked: false,
     isNicked: false,
@@ -336,11 +334,9 @@ const stepFoe = (run: Run, foe: Foe) => {
     if (flies) foe.vy *= DAZED_BRAKING
   } else if (isTurn) {
     foe.moodSteps += 1
-    stepOil(foe, run)
     foe.moodSteps += hurryOf(foe, run)
     // Two that do something together are led by `stepPairs`.
     if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
-    glide(foe, run)
     claimShots(run, [foe])
   }
   if (!flies) {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { foes } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
@@ -12,98 +13,66 @@ const ROOM = `
 #..................#
 #..................#
 #..................#
+#..................#
 #..............s...#
-#............#######
 #..@...............#
 ####################
 `
+/** A pot that has just flung its ball at a hero who stands there. */
+const flung = () => {
+  const run = runIn(ROOM)
+  playUntil(run, ({ shots }) => shots.length > 0)
+  return run
+}
+/** The hero swings as soon as the ball is near. */
+const batBack = (run: Run) => {
+  playUntil(run, ({ hero, shots }) =>
+    shots.some(({ x }) => x - hero.x < run.stats.reach),
+  )
+  play(run, { right: true, attack: true }, 1)
+}
 
 describe("the sloshpot", () => {
-  it("winds up, then throws a blot that reaches the hero", () => {
+  it("is never on the floor", () => {
+    const run = runIn(ROOM)
+    run.hero.safeSteps = 1e5
+    for (let i = 0; i < 900; i += 1) {
+      play(run, {}, 1)
+      expect(potOf(run).isGrounded).toBe(false)
+    }
+  })
+
+  it("winds up, then flings a ball that reaches the hero", () => {
     const run = runIn(ROOM)
     playUntil(run, () => mood(run) === "windup")
     expect(run.shots).toEqual([])
-    playUntil(run, () => mood(run) === "strike")
-    playUntil(run, ({ shots }) => shots.length > 0, {}, 10)
+    playUntil(run, ({ shots }) => shots.length > 0)
     playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 120)
-    expect(run.shots).toEqual([])
   })
 
-  it("throws where the hero was, and the blot bursts on the floor", () => {
-    const run = runIn(ROOM)
-    playUntil(run, ({ shots }) => shots.length > 0)
-    const events = playUntil(run, ({ shots }) => shots.length === 0, {
-      right: true,
-    })
-    expect(run.hero.health).toBe(run.stats.health)
-    expect(events.map(({ type }) => type)).toContain("burst")
-  })
-
-  it("has its blot burst by a swing", () => {
-    const run = runIn(ROOM)
-    playUntil(run, ({ shots }) => shots.length > 0)
-    run.rooms[run.at].foes = []
-    const near = ({ hero, shots }: Run) =>
-      shots.some(({ x }) => x - hero.x < run.stats.reach)
-    playUntil(run, near)
-    play(run, { right: true, attack: true }, 1)
-    playUntil(run, ({ shots }) => shots.length === 0, {}, 20)
+  it("flings it at where the hero was", () => {
+    const run = flung()
+    playUntil(run, ({ shots }) => shots.length === 0, { right: true })
     expect(run.hero.health).toBe(run.stats.health)
   })
-})
 
-describe("a sloshpot that a hero runs away from", () => {
-  const LONG = `
-################################
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#........@............s........#
-################################
-`
-  /** Where the next blot is going to be once it is as low as the hero. */
-  const landingOf = (run: Run) => {
-    const before = run.shots.length
-    // It runs, but never gets away.
-    const isThrown = ({ hero, shots }: Run) => {
-      if (hero.x < 6 * CELL) hero.x = 12 * CELL
-      return shots.length > before
-    }
-    playUntil(run, isThrown, { left: true })
-    const { x, y, vx, vy, gravity } = run.shots[run.shots.length - 1]
-    const down = run.hero.y - run.hero.height / 2 - y
-    const steps = (-vy + Math.sqrt(vy * vy + 2 * gravity * down)) / gravity
-    return x + vx * steps
-  }
-
-  it("throws ahead of it the second time", () => {
-    const run = runIn(LONG)
-    run.hero.safeSteps = 1e6
-    const first = landingOf(run)
-    expect(Math.abs(first - run.hero.x)).toBeLessThan(CELL)
-    run.shots = []
-    const second = landingOf(run)
-    expect(second).toBeLessThan(run.hero.x - 2 * CELL)
+  it("gets its ball back if that is hit, wherever it has flown since", () => {
+    const run = flung()
+    const pot = potOf(run)
+    batBack(run)
+    playUntil(run, () => pot.health < foes.sloshpot.health, {}, 200)
+    expect(run.hero.health).toBe(run.stats.health)
   })
 
-  it("throws at one that stands still where that is", () => {
-    const run = runIn(LONG)
-    run.hero.safeSteps = 1e6
-    potOf(run).wary = "run"
-    playUntil(run, ({ shots }) => shots.length > 0)
-    const { hero, shots } = run
-    expect(Math.sign(shots[0].vx)).toBe(Math.sign(hero.x - potOf(run).x))
-    playUntil(run, (now) => now.shots.length === 0, {}, 200)
-  })
-
-  it("throws ahead if another is about to throw", () => {
-    const run = runIn(LONG.replace("......s........#", "s...s..........#"))
-    run.hero.safeSteps = 1e6
-    playUntil(run, () =>
-      run.rooms[run.at].foes.some(({ attack }) => attack === "lead"),
-    )
+  it("is out of reach from the floor, until it is empty", () => {
+    const run = runIn(ROOM)
+    run.hero.safeSteps = 1e5
+    playUntil(run, () => mood(run) === "rest")
+    playUntil(run, () => mood(run) === "windup")
+    const over = () => run.hero.y - run.hero.height - potOf(run).y
+    expect(over()).toBeGreaterThan(0)
+    playUntil(run, () => mood(run) === "rest")
+    playUntil(run, () => over() < -CELL, {}, 90)
+    expect(mood(run)).toBe("rest")
   })
 })

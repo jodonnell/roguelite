@@ -1,6 +1,6 @@
 import type { MoodName } from "@/src/draw/moods"
 import { CELL } from "@/src/sim/grid"
-import { cutSun } from "./attic"
+import { cutSun } from "./places/attic"
 import type { Cells } from "./cells"
 import { fan, strips } from "./cuts"
 import { mixed } from "./doors"

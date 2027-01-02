@@ -105,11 +105,11 @@ describe("the Hundredwight", () => {
     playUntil(run, () => him(run).attack === "ready", { [way]: true }, 60)
   })
 
-  it("is iron while he is on his feet", () => {
+  it("feels each blow in full while he is on his feet", () => {
     const run = facingHim()
     const { health } = him(run)
     hurtFoe(run, him(run), 100, 1, { kind: "swing" })
-    expect(health - him(run).health).toBeLessThan(25)
+    expect(health - him(run).health).toBeGreaterThanOrEqual(100)
   })
 
   it.each(NAMES)("is thrown on his back by the plunge of a %s", (hero) => {
@@ -158,16 +158,14 @@ describe("the Hundredwight", () => {
     expect(isOver(run)).toBe(false)
   })
 
-  it("reels after a small hop, and is no iron until he stands", () => {
+  it("reels after a small hop", () => {
     const run = facingHim(1)
     plungeInto(run, freeSide(run), 2 * CELL)
     playUntil(run, isDown)
     expect(him(run).attack).toBe("reels")
-    expect(lostTo(run, 20)).toBeGreaterThanOrEqual(20)
     // Else the hero comes down in the pan again, and turns him over.
     run.hero.x = 16 * CELL
     playUntil(run, () => him(run).attack !== "reels")
-    expect(lostTo(run, 20)).toBeLessThan(10)
   })
 
   it("goes over, however small the second blow is that finds him reeling", () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
 import { statsOf } from "@/src/sim/heirs"
 import { startRun } from "@/src/sim/run"
+import { crowdOf } from "@/test/sim/crowd"
 
 /** How many foes there are in the fullest room of a castle, except the hall of its lord. */
 const fullest = (gone: number, random: number) => {
@@ -9,7 +10,7 @@ const fullest = (gone: number, random: number) => {
   const stats = statsOf(heir, {})
   const { rooms, castle } = startRun({ random, heir, stats, color: 1, gone })
   const counts = rooms.map(({ foes }, i) =>
-    i === castle.boss ? 0 : foes.length,
+    i === castle.boss ? 0 : crowdOf(foes.map(({ kind }) => kind)),
   )
   return Math.max(...counts)
 }

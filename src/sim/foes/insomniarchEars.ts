@@ -25,12 +25,10 @@ export type Vigil = Readonly<{
   /** How many sheep he has sent, and how many he has counted. */
   sent: number
   counted: number
-  /** Whether the hero is near enough for a blow to be felt through so much flannel. */
-  isNear: boolean
   /** Where the snuffer stands or hangs, or null if he has it over his shoulder. */
   cone: Readonly<{ x: number; y: number }> | null
-  /** What he has done last, so that it isn't always the same. */
-  last: string
+  /** The last two things that he did, the newest first, so that it isn't always the same. */
+  last: readonly string[]
 }>
 
 export const AWAKE: Vigil = {
@@ -42,9 +40,8 @@ export const AWAKE: Vigil = {
   trodden: 0,
   sent: 0,
   counted: 0,
-  isNear: false,
   cone: null,
-  last: "",
+  last: [],
 }
 
 export const vigilOf = ({ vigil }: Foe): Vigil => vigil ?? AWAKE

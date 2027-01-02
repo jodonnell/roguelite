@@ -55,8 +55,6 @@ export const WINDUPS: Readonly<Partial<Record<FoeName, readonly string[]>>> = {
   battledore: ["", "return"],
   crumbailiff: ["roll"],
   dingle: ["", "drop"],
-  puddlewick: ["", "round"],
-  sloshpot: ["", "lead"],
   tapewyrm: ["", "reel"],
   vespergilt: ["dons", "rush", "purse", "drop", "throw", "rain"],
 }

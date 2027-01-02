@@ -2,7 +2,6 @@ import { standsFast } from "../foes/alarm"
 import { strikeOut, voiceOf, windUp } from "../foes"
 import { verdictFalls } from "../foes/gavelkind"
 import { goose } from "../foes/eiderdowager"
-import { oiled, slips } from "../foes/slipsmith"
 import { fallsOpen } from "../foes/tallboyar"
 import { trill } from "../foes/dingle"
 import { championSounds } from "../champions"
@@ -178,8 +177,6 @@ export const soundsOfFoes: Sounds = {
     noise(synth, { filter: "lowpass", from: 420, length: 0.16, loud: 0.42 })
   },
   tall: (synth, { what }) => fallsOpen[what](synth),
-  oiled: (synth) => oiled(synth),
-  slip: (synth) => slips(synth),
   peep(synth, { value }) {
     // Each eye is a step higher, and so it is heard how many there are.
     chime(synth, rising(value * 2), 0.16, 0.2)

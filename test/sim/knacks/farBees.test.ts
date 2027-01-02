@@ -8,6 +8,7 @@ import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
+import { standIn } from "@/test/sim/standIn"
 
 const FIELD = `
 ####################
@@ -31,7 +32,7 @@ const sentTo = (away: number, field = FIELD) => {
   run.hero.safeSteps = 10_000
   const [foe] = run.rooms[run.at].foes
   Object.assign(foe, { health: 1000, mood: "rest", moodSteps: -10_000 })
-  foe.x = run.hero.x + away
+  standIn(foe).x = run.hero.x + away
   play(run, { attack: true }, 1)
   return { run, foe }
 }
