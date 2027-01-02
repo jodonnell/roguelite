@@ -42,6 +42,7 @@ export const createArrival = () => {
   /** It lets a hero go by, and says so the first time in a run. */
   let isSparing = false
   let hasSpared = false
+  let sparedIn = -1
   let wasCalled = false
   const isInSight = ({ hero, hunter }: Run) =>
     !!hunter &&
@@ -65,8 +66,12 @@ export const createArrival = () => {
       // Nor from one that has had enough: its name goes at once.
       if (run.hunter?.mood === "prowls" && !isSparing)
         steps = Math.max(steps, STAYS.line + COMES)
+      // What it said there isn't to lie over the next fight.
+      if (isSparing && run.at !== sparedIn)
+        steps = Math.max(steps, STAYS.line + COMES)
       if (!hasSpared && !hasSaid && isSpared(run)) {
         hasSpared = isSparing = true
+        sparedIn = run.at
         steps = 0
       }
       if (!hasSaid && isHuntedHere(run) && isInSight(run)) {
