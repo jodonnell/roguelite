@@ -272,7 +272,11 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "bursts",
     but: { sails: ["cap", "tip"], rises: ["bubble"] },
   },
-  gavelkind: { most: "topples", but: { springs: ["head"] }, apart: 3 },
+  gavelkind: {
+    most: "topples",
+    but: { springs: ["head", "capBack", "capFront"], sails: ["strap"] },
+    apart: 3,
+  },
   glimmer: { most: "rises" },
   tureen: {
     most: "clatters",

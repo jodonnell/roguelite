@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
-import { AIMED_STEPS } from "@/src/sim/foes/gavelkind"
+import { leanOf, WINDUP } from "@/src/sim/foes/gavelkind"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe } from "@/src/sim/stepFoes"
 import { playUntil, runIn } from "../play"
 
 const ROOM = `
@@ -22,7 +22,7 @@ const FLOOR = 9 * CELL
 const judgeOf = (run: Run) => run.rooms[run.at].foes[0]
 const mood = (run: Run) => judgeOf(run).mood
 const hasMadeUpItsMind = (run: Run) =>
-  mood(run) === "windup" && judgeOf(run).moodSteps > AIMED_STEPS
+  mood(run) === "windup" && judgeOf(run).moodSteps > WINDUP.aimed
 
 describe("the gavelkind", () => {
   it("is never on the floor but to strike it", () => {
@@ -40,6 +40,41 @@ describe("the gavelkind", () => {
     playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 40)
     playUntil(run, () => mood(run) === "rest", {}, 20)
     expect(judgeOf(run).y).toBe(FLOOR)
+  })
+
+  it("has its head up over its handle before it comes down, and its handle up after", () => {
+    const run = runIn(ROOM)
+    playUntil(run, () => mood(run) === "idle")
+    const { top } = boxesOf(judgeOf(run))[1]
+    expect(top).toBeLessThan(judgeOf(run).y - judgeOf(run).height)
+    playUntil(
+      run,
+      () => mood(run) === "windup" && judgeOf(run).moodSteps === WINDUP.cocks,
+    )
+    const { head, handle } = leanOf(judgeOf(run))
+    expect(head.bottom).toBeLessThan((handle.top + handle.bottom) / 2)
+    playUntil(run, () => mood(run) === "strike")
+    const falling = leanOf(judgeOf(run))
+    expect(falling.head.top).toBeGreaterThanOrEqual(falling.handle.bottom)
+  })
+
+  it("can be hit at its head while it holds that up", () => {
+    const run = runIn(ROOM)
+    playUntil(run, () => hasMadeUpItsMind(run))
+    const foe = judgeOf(run)
+    const { head } = leanOf(foe)
+    expect(Math.min(...boxesOf(foe).map(({ top }) => top))).toBe(head.top)
+  })
+
+  it("doesn't turn to and fro over who stands right under it", () => {
+    const run = runIn(ROOM)
+    run.hero.safeSteps = 10000
+    playUntil(run, () => mood(run) === "windup")
+    const { facing } = judgeOf(run)
+    playUntil(run, () => {
+      expect(judgeOf(run).facing).toBe(facing)
+      return mood(run) === "rest"
+    })
   })
 
   it("misses who walks away once it has made up its mind", () => {
@@ -62,6 +97,14 @@ describe("the gavelkind", () => {
       60,
     )
     playUntil(run, () => judgeOf(run).health < health, { attack: true }, 20)
+  })
+
+  it("pulls itself out before it goes on", () => {
+    const run = runIn(ROOM)
+    playUntil(run, () => mood(run) === "rest", {}, 400)
+    const { y } = judgeOf(run)
+    playUntil(run, () => mood(run) === "idle", {}, 200)
+    expect(judgeOf(run).y).toBeLessThan(y)
   })
 
   it("gets at who stands on a platform, and stops there", () => {

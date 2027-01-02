@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { clamp } from "@/src/sim/between"
 import { type Box, boxOf } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
@@ -13,34 +14,122 @@ import {
 
 const NOTICES = 16 * CELL
 /** It hangs so high over whoever it judges. */
-const HANGS = 4.6 * CELL
+const HANGS = 4.2 * CELL
 const FLY_SPEED = 4.4
 const TURNING = 0.07
 const IDLE_STEPS = 50
-const WINDUP_STEPS = 62
-/** From here on in the wind-up its verdict stands: there is time to step aside. */
-export const AIMED_STEPS = 30
+/** From which step of its wind-up on it does what. */
+export const WINDUP = {
+  /** It has seen somebody: now its head dips, to get going. */
+  dips: 9,
+  /** Its head goes up, and its handle comes round under it. */
+  heaves: 18,
+  /** From here on its verdict stands: there is time to step aside. */
+  aimed: 38,
+  /** It leans back once more, and draws in its breath. That is the last sign. */
+  cocks: 60,
+  /** It whirls over. */
+  goes: 72,
+  ends: 78,
+} as const
 /** It only judges who is so far under it, and nearly right there. */
 const LEAST_FALL = 1.6 * CELL
 const ASIDE = 1.5 * CELL
-/** It draws itself up by this much before it comes down. */
-const DRAWS_UP = 46
+/** It strains up by this much more while it holds its head up. */
+const STRAINS_UP = 12
+/** It has whirled over, and is this fast already. */
+const FALLS_FROM = 16
 const FALLS_BY = 2.2
 const MOST_SPEED = 26
 /** It can't fall for longer than this. */
 const LONGEST_FALL = 70
-/** Its head is stuck in the floor for so long. */
-const REST_STEPS = 80
+/** Its head is stuck in the floor for so long, until it pulls that out. */
+export const FREES = 84
+export const REST_STEPS = 98
+const POPS_OUT = 11
 const TRAMPLES = 16
+/** It only turns to who is so far beside it. */
+const TURNS_AT = 0.7 * CELL
 
+const HEAD = { width: 226, height: 112 }
 /** Its handle sticks up out of its head, and is hit too. */
-const HANDLE = { width: 44, height: 100 }
-const handleOf = ({ x, y, height }: Foe): Box => ({
-  left: x - HANDLE.width / 2,
-  right: x + HANDLE.width / 2,
-  top: y - height - HANDLE.height,
-  bottom: y - height,
-})
+const HANDLE = { width: 58, height: 134 }
+/** From the middle of its head to the middle of its handle, and to the end of that. */
+const TO_HANDLE = (HEAD.height + HANDLE.height) / 2
+const TO_KNOB = HEAD.height / 2 + HANDLE.height
+/** How far its head goes aside on its way round. */
+const SWINGS = 66
+
+const TURN = Math.PI * 2
+/** How far round it has gone by when, and it slows down at each of these. */
+const KEYS = [
+  [0, 0],
+  [WINDUP.dips, 0.06],
+  [WINDUP.heaves, -0.42],
+  [WINDUP.aimed, 2.96],
+  [WINDUP.aimed + 7, 2.76],
+  [WINDUP.cocks, 2.66],
+  [WINDUP.cocks + 7, 2.24],
+  [WINDUP.goes, 2.2],
+] as const
+
+/** Slow, then fast, then slow. */
+const swing = (part: number) => part * part * (3 - 2 * part)
+
+/** How far it is turned, from 0 with its handle up, the way that it faces, and all round. */
+const turnOf = ({ mood, moodSteps }: Foe): number => {
+  if (mood !== "windup") return 0
+  const { goes, ends } = WINDUP
+  if (moodSteps >= goes) {
+    const [, from] = KEYS[KEYS.length - 1]
+    const part = Math.min(1, (moodSteps - goes) / (ends - goes))
+    return from + (TURN - from) * part ** 1.3
+  }
+  const i = KEYS.findIndex(([at]) => at > moodSteps)
+  const [[from, was], [to, will]] = [KEYS[i - 1], KEYS[i]]
+  return was + (will - was) * swing((moodSteps - from) / (to - from))
+}
+
+/** What is turned takes up so much from its middle on. */
+const around = (
+  x: number,
+  y: number,
+  { width, height }: Readonly<{ width: number; height: number }>,
+  turn: number,
+): Box => {
+  const [cos, sin] = [Math.abs(cosOf(turn)), Math.abs(sinOf(turn))]
+  const wide = (cos * width + sin * height) / 2
+  const high = (sin * width + cos * height) / 2
+  return { left: x - wide, right: x + wide, top: y - high, bottom: y + high }
+}
+
+type Lean = Readonly<{
+  turn: number
+  /** Where the middle of its head is, beside its place, the way that it faces. */
+  aside: number
+  head: Box
+  handle: Box
+}>
+
+/** How it holds itself now. Whatever of it is lowest is where its place is. */
+export const leanOf = (foe: Foe): Lean => {
+  const turn = turnOf(foe)
+  const [cos, sin] = [cosOf(turn), sinOf(turn)]
+  const aside = -SWINGS * sin
+  const x = foe.x + aside * foe.facing
+  const up = Math.max(
+    (Math.abs(cos) * HEAD.height + Math.abs(sin) * HEAD.width) / 2,
+    -cos * TO_KNOB + (Math.abs(sin) * HANDLE.width) / 2,
+  )
+  const y = foe.y - up
+  const handleX = x + sin * TO_HANDLE * foe.facing
+  return {
+    turn,
+    aside,
+    head: around(x, y, HEAD, turn),
+    handle: around(handleX, y - cos * TO_HANDLE, HANDLE, turn),
+  }
+}
 
 /** The floor under it is where the hero stood last. */
 const takeAim = (foe: Foe, { hero }: Run) => {
@@ -49,22 +138,26 @@ const takeAim = (foe: Foe, { hero }: Run) => {
 }
 
 /**
- * The hammer of a judge, and nobody holds it. It hangs over whoever it judges, and comes
- * straight down: step aside, and hit it while its head sticks in the floor. The floor
+ * The hammer of a judge, and nobody holds it. It hangs over whoever it judges, lifts its
+ * own head up high, and brings that straight down: step aside, and hit it while its head sticks in the floor. The floor
  * asks nobody whose friend they are.
  */
 export const gavelkind: FoeKind = {
   name: "Gavelkind",
   mark: "u",
-  width: 170,
-  height: 84,
+  width: HEAD.width,
+  height: HEAD.height,
   health: 32,
   weight: 1.9,
   touch: 16,
   gold: 14,
   flies: true,
   goesWith: ["alphabite", "omnibus", "rubric"],
-  parts: (foe) => [{ box: handleOf(foe), hurts: false }],
+  parts: (foe) => {
+    const { head, handle } = leanOf(foe)
+    const hold = { box: handle, hurts: false }
+    return foe.mood === "windup" ? [hold, { box: head, hurts: false }] : [hold]
+  },
   tramples: (foe) =>
     foe.mood === "strike" ? { box: boxOf(foe), damage: TRAMPLES } : null,
   act(foe, run) {
@@ -72,7 +165,7 @@ export const gavelkind: FoeKind = {
     const { x, distance } = wayToHero(foe, run)
     switch (foe.mood) {
       case "idle": {
-        turnToHero(foe, run)
+        if (Math.abs(x) > TURNS_AT) turnToHero(foe, run)
         if (distance > NOTICES) {
           foe.vx *= 0.9
           foe.vy *= 0.9
@@ -86,15 +179,18 @@ export const gavelkind: FoeKind = {
         break
       }
       case "windup":
-        if (foe.moodSteps <= AIMED_STEPS) {
+        if (foe.moodSteps <= WINDUP.aimed) {
           takeAim(foe, run)
           foe.vx = clamp((foe.aimX - foe.x) / 6, -FLY_SPEED, FLY_SPEED)
           foe.vy = 0
         } else {
           foe.vx = 0
-          foe.vy = -DRAWS_UP / (WINDUP_STEPS - AIMED_STEPS)
+          const isHeld = foe.moodSteps <= WINDUP.goes
+          foe.vy = isHeld ? -STRAINS_UP / (WINDUP.goes - WINDUP.aimed) : 0
         }
-        if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
+        if (foe.moodSteps < WINDUP.ends) break
+        foe.vy = FALLS_FROM
+        setMood(foe, "strike")
         break
       case "strike": {
         foe.vx = 0
@@ -110,7 +206,8 @@ export const gavelkind: FoeKind = {
       }
       case "rest":
         foe.vx = 0
-        foe.vy = 0
+        foe.vy = foe.moodSteps < FREES ? 0 : Math.min(0, foe.vy * 0.86)
+        if (foe.moodSteps === FREES) foe.vy = -POPS_OUT
         if (foe.moodSteps >= REST_STEPS) setMood(foe, "idle")
         break
     }
