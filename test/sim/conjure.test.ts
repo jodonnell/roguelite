@@ -14,7 +14,8 @@ const names = Object.keys(spells) as SpellName[]
 /** Puts the foe right before the hero, and strikes it once. */
 const strikeOnce = (run: Run) => {
   foeOf(run).x = run.hero.x + run.stats.reach / 2
-  foeOf(run).stunSteps = 0
+  // It doesn't go anywhere meanwhile.
+  Object.assign(foeOf(run), { stunSteps: 0, mood: "rest", moodSteps: -1000 })
   const events = play(run, { attack: true }, 1)
   return [...events, ...playUntil(run, isFree)]
 }

@@ -17,6 +17,7 @@ import { weaken } from "./candles/stubbornStub"
 import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
+import { standsFree } from "./foes/apart"
 import { isWinded, loseBreath } from "./foes/outOfBreath"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isHunter } from "./hunter/hunter"
@@ -295,8 +296,13 @@ const hurryOf = (foe: Foe, run: Run): number => {
   const isLord = !!kindOf(foe.kind).isBoss || isHunter(foe)
   // One that has been at the gold only wants to get away with it.
   const isWaiting = mood === "idle" && !isLord && purse === 0
-  // And none waits long before it shows for the first time what it can do.
-  const isFresh = foe.strikes === 0 && foe.moodSteps < FIRST_WAIT && isSeen(foe)
+  // And none waits long before it shows for the first time what it can do, once it has a
+  // place to itself.
+  const isFresh =
+    foe.strikes === 0 &&
+    foe.moodSteps < FIRST_WAIT &&
+    isSeen(foe) &&
+    standsFree(foe, run)
   if (isWaiting && (isFresh || isNicked || isRunInto(foe, run)))
     return IMPATIENCE
   const boldness = Math.max(rooms[at].boldness, luck ? LUCKY_BOLDNESS : 0)
@@ -358,8 +364,9 @@ const stepFoe = (run: Run, foe: Foe) => {
   }
   if (foe.stunSteps > 0) {
     foe.stunSteps -= 1
-    // What it waits for comes no later for a blow.
-    if (foe.mood === "idle" && foe.isNicked) foe.moodSteps += 1
+    // What it waits for comes no later for a blow: that has cost it its patience.
+    if (foe.mood === "idle" && foe.isNicked)
+      foe.moodSteps += 1 + hurryOf(foe, run)
     if (foe.reign) wakeOn(foe)
     foe.vx *= STUN_BRAKING
     if (flies) foe.vy *= STUN_BRAKING

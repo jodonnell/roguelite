@@ -82,7 +82,7 @@ export const lookAtHero = (foe: Foe, run: Run) => {
 }
 
 /** By then the camera has come so far that it is in the picture. */
-const IN_PICTURE = LOOKS_STEPS / 3
+const IN_PICTURE = LOOKS_STEPS / 5
 
 /** Whether it is in the picture, or was a moment ago, and so may wind up. */
 export const isSeen = ({ looks }: Foe): boolean => looks < IN_PICTURE

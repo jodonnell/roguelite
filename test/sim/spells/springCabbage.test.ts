@@ -23,6 +23,7 @@ it("stays where it was planted, and flings the first foe that comes high up", ()
   let highest = floor
   const events = play(run, {}, 90, () => {
     highest = Math.min(highest, foe.y)
+    Object.assign(foe, { mood: "rest", moodSteps: -1000 })
     return false
   })
   expect(deedsOf(events)).toContain("struck")
