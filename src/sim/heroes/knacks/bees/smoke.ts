@@ -24,7 +24,7 @@ const STING_EVERY = 24
 /** They don't all sting in the same step. */
 const LATER = 5
 /** Each has more than one foe to sting, so it stings each less. */
-const PART = 0.77
+const PART = 0.62
 const FIRST = { damage: 1.5, push: 0.2 }
 const OUT_SPEED = 21
 

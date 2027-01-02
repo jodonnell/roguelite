@@ -314,8 +314,8 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
     health: 200,
   },
   sixthBee: {
-    floor: "..@....c...",
-    beats: [[STANDS], [1, "attack"], [40], [1, "attack"], [120]],
+    floor: "..@.c......",
+    beats: [[STANDS], [110, "attack"], [90]],
     health: 200,
   },
   doorKnocker: {
@@ -338,7 +338,7 @@ const ARRIVAL_HEALTH = 400
 /** These two would run out of this window, which stays where it is. */
 const STAYING: Partial<Record<HeroName, Pick<Demo, "floor" | "beats">>> = {
   beekeeper: {
-    floor: "..@....c...",
+    floor: "..@.c......",
     beats: [[20], [40, "attack"], [60]],
   },
   warhorse: {

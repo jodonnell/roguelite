@@ -1,17 +1,15 @@
-import { type Body, createBody, middleOf } from "@/src/sim/body"
+import { type Body, createBody, type Direction, middleOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import type { Lift } from "./lift"
 
 export type Bee = Body & {
-  /** With its keeper, on its way out, on a foe, carrying somebody, or knocked out. */
-  task: "home" | "out" | "sting" | "carry" | "down"
+  /** With its keeper, on its way out, on a foe, called off it, carrying somebody, or knocked out. */
+  task: "home" | "out" | "sting" | "called" | "carry" | "down"
   /** The number of the foe it was sent to. */
   foe: number
   /** For how many steps it has been at its task. */
   taskSteps: number
-  /** How many more times it stings. */
-  stings: number
   /** Its keeper was struck at, and it has only that in mind. */
   isCross: boolean
   /** For how many steps it has been too far away to hear its keeper. */
@@ -31,8 +29,16 @@ export type Flung = {
   struck: number[]
 }
 
+/** All that are on a foe too heavy to lift rise over it, and come down as one. */
+type Swoop = { foe: number; steps: number; bees: number }
+
 /** A foe that hangs where the bees have let go of it. */
 type Hung = { foe: number; steps: number; x: number; y: number }
+
+export type DipperAim = Readonly<{
+  way: "ahead" | "up" | "down"
+  facing: Direction
+}>
 
 export type BeekeeperKnack = {
   of: "beekeeper"
@@ -41,12 +47,16 @@ export type BeekeeperKnack = {
   /** Whom they carry, if they do. */
   lift: Lift | null
   flung: Flung | null
+  /** On whom they come down together, if she has just called them. */
+  swoop: Swoop | null
   /** Who hangs there like a chandelier, if she has found one. */
   hung: Hung | null
   /** Until which step there is honey of hers on a foe, by its number. */
   honey: Record<number, number>
   /** Steps until she can point again. */
   rest: number
+  /** Which way her last stroke goes, whatever is held meanwhile. */
+  aim: DipperAim
   /** The last of the strokes for which one of them was sent. */
   stroke: number
 }
@@ -62,8 +72,8 @@ export const HEARS = 280
 /** They look about for so long, and then come home. */
 const LOST_STEPS = 6
 /**
- * As long as it takes one bee to be done there. Who stays near dabs more on with each
- * stroke, and who only comes by for a moment is soon without.
+ * They go for honey, and sting for as long as there is any. Who stays near dabs more on
+ * with each stroke, and who only comes by for a moment has them home soon.
  */
 export const HONEY_STEPS = 110
 /** How much harder they sting where there is honey. */
@@ -78,7 +88,6 @@ export const createBees = ({ hero, stats }: Run): Bee[] =>
     task: "home",
     foe: -1,
     taskSteps: 0,
-    stings: 0,
     isCross: false,
     astray: 0,
   }))

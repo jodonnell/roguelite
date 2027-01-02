@@ -15,12 +15,12 @@ import { drawAim } from "./bees/aim"
 import { chandelierGlass, createChandelier } from "./bees/chandelier"
 import { drawComb } from "./bees/comb"
 import { drawStorm } from "./bees/storm"
+import { drawStroke, type Stroke, STROKE_STEPS } from "./bees/stroke"
 import type { KnackLook } from "./look"
 
 const NIGHT = "#2a1a30"
 const HONEY = ["#ffd45a", "#fff2b8", "#ffb52a"]
 const HONEYED = { colors: HONEY, speed: 7, gravity: 0.3 }
-const SWATTED = ["#e4f8ff", "#c8ecf4", "#6a6690"]
 const LOST = { colors: ["#c8ecf4", "#6a6690"], speed: 3, vy: -1 }
 
 /** A fat bee that flies to the right. */
@@ -70,7 +70,7 @@ const wing: Glass = [
 ]
 
 const SCALE = 0.6
-/** One that is cross looks like twice the bee. */
+/** One that is cross, or called, looks like twice the bee. */
 const CROSS_SCALE = 0.95
 
 const beesOf = ({ hero }: Run): readonly Bee[] =>
@@ -91,7 +91,8 @@ const createBeeView = () => {
     view,
     draw(bee: Bee, time: number, alpha: number, sat: number) {
       const { x, y } = placeOf(bee, alpha)
-      const { vx, vy, task, isCross } = bee
+      const { vx, vy, task } = bee
+      const isGrown = bee.isCross || task === "called"
       const isFast = Math.hypot(vx, vy) > 6
       if (Math.abs(vx) > 1) ahead = vx < 0 ? -1 : 1
       const to = isFast ? Math.atan2(vy, Math.abs(vx)) : 0.12
@@ -100,9 +101,9 @@ const createBeeView = () => {
         x,
         y - bee.height / 2 + Math.sin(time * 0.5) * 2 * (1 - sat),
       )
-      halo.alpha = isCross ? 1 : task === "carry" ? 0.8 : 0
+      halo.alpha = isGrown ? 1 : task === "carry" ? 0.8 : 0
       halo.tint = task === "down" ? "#c8ecf4" : "#ffc42e"
-      size += ((isCross ? CROSS_SCALE : SCALE) - size) * 0.3
+      size += ((isGrown ? CROSS_SCALE : SCALE) - size) * 0.3
       view.scale.set(ahead * size, size)
       view.rotation = ahead * turn
       view.alpha = 1
@@ -208,7 +209,7 @@ const drawHoney = (honey: Graphics, run: Run, time: number, part: number) => {
     const left = ((knack.honey[foe.id] ?? 0) - time) / HONEY_STEPS
     if (left <= 0) continue
     const { x, y } = placeOf(foe, part)
-    const half = Math.min(foe.width * 0.36, 70)
+    const half = Math.min(foe.width * 0.36, 110)
     const top = y - foe.height
     const deep = Math.min(44, foe.height * 0.42) * Math.min(1, left * 1.5)
     const drips = DRIPS.map(({ at, long }, i) => ({
@@ -277,12 +278,22 @@ const onHat = (run: Run, bee: Bee, i: number, count: number, sat: number) => {
 /** When the run is over they come and circle over their keeper. */
 const LAST_CIRCLE = { x: 64, y: 16, above: 128, steps: 24 }
 
+const STILL: Stroke & { age: number } = {
+  way: "ahead",
+  facing: 1,
+  isBack: false,
+  age: STROKE_STEPS,
+}
+
 export const beekeeper: KnackLook = {
   pictures: [body, wing, ...chandelierGlass],
   create(sparks) {
     const flying = new Container()
     const threads = new Graphics()
     const honey = new Graphics()
+    const ribbon = new Graphics()
+    /** Her last stroke, and how long ago it was. */
+    let stroke = { ...STILL }
     const comb = new Graphics()
     const aim = new Graphics()
     const storm = new Graphics()
@@ -296,7 +307,7 @@ export const beekeeper: KnackLook = {
     /** How far they have sat down on her hat, from 0 to 1. */
     let sat = 0
 
-    const show = ({ what, x, y }: GameEvent & { type: "knack" }) => {
+    const show = ({ what, force, x, y }: GameEvent & { type: "knack" }) => {
       const at = { x, y }
       const honey = { colors: HONEY, speed: 6 }
       switch (what) {
@@ -306,22 +317,29 @@ export const beekeeper: KnackLook = {
         case "whistle":
           sparks.ring(at, 90, HONEY)
           return
-        case "part":
-          sparks.crack(at, { reach: 70, colors: HONEY })
-          sparks.burst(at, { count: 6, size: 18, vy: -2, ...honey })
+        // Up with them all!
+        case "called":
+          sparks.ring(at, 110, HONEY)
           return
+        // All of them at once, right through it.
+        case "swoop":
+          sparks.ring(at, 130 + force * 100, HONEY)
+          sparks.crack(at, {
+            way: Math.PI / 2,
+            reach: 110 + force * 120,
+            count: 7,
+            colors: HONEY,
+          })
+          sparks.burst(at, { count: 20, size: 26, vy: -5, ...HONEYED })
+          return
+        // It is thick, and some of it flies on.
         case "honey":
-          sparks.ring(at, 100, HONEY)
-          sparks.burst(at, { count: 8, size: 20, vy: -3, ...HONEYED })
+          sparks.crack(at, { reach: 80, colors: HONEY })
+          sparks.burst(at, { count: 12, size: 22, vy: -3, ...HONEYED })
           return
         // They look about for her, and turn back.
         case "lost":
           sparks.burst(at, { count: 5, size: 11, life: 26, ...LOST })
-          return
-        // Off with it: its foe has a hand free.
-        case "swatted":
-          sparks.crack(at, { reach: 80, colors: SWATTED })
-          sparks.burst(at, { count: 7, size: 17, ...LOST, speed: 7 })
           return
         case "send":
           sparks.burst(at, { count: 3, size: 14, life: 14, ...honey })
@@ -385,7 +403,8 @@ export const beekeeper: KnackLook = {
     const streak = (run: Run) => {
       const drops = { colors: HONEY, speed: 0.6, size: 15, life: 16 }
       for (const bee of beesOf(run)) {
-        if (bee.isCross) sparks.burst(bee, { count: 2, spread: 8, ...drops })
+        const isFast = bee.isCross || bee.task === "called"
+        if (isFast) sparks.burst(bee, { count: 2, spread: 8, ...drops })
       }
     }
 
@@ -394,7 +413,7 @@ export const beekeeper: KnackLook = {
         children: [comb, storm, chandelier.behind, threads],
       }),
       before: new Container({
-        children: [chandelier.before, honey, aim, flying],
+        children: [chandelier.before, honey, ribbon, aim, flying],
       }),
       gauge: gauge.view,
       step(run) {
@@ -405,10 +424,15 @@ export const beekeeper: KnackLook = {
           flying.addChild(one.view)
         }
         for (const event of run.events) {
-          if (event.type === "knack") show(event)
+          if (event.type !== "knack") continue
+          show(event)
+          const { knack, swings } = run.hero
+          if (event.what !== "point" || knack?.of !== "beekeeper") continue
+          stroke = { ...knack.aim, isBack: swings % 2 === 0, age: -1 }
         }
         isStill = run.freeze > 0
         if (isStill) return
+        stroke.age += 1
         quietSteps = isQuiet(run) ? quietSteps + 1 : 0
         sat =
           quietSteps > SITS.after
@@ -441,6 +465,8 @@ export const beekeeper: KnackLook = {
         drawHoney(honey, run, time, part)
         const { x, y } = placeOf(run.hero, part)
         drawComb(comb, run, x, y)
+        const age = Math.max(0, stroke.age) + (isStill ? 0 : alpha)
+        drawStroke(ribbon, run, stroke, x, y, age)
         drawAim(aim, run, time)
         drawStorm(storm, run, time)
         chandelier.draw(run, time, part)

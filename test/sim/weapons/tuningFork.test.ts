@@ -7,7 +7,7 @@ import { apart, HALL, lostBy, wield } from "./wield"
 const beesOf = (run: Run) => (run.hero.knack as BeekeeperKnack).bees
 const areHome = (run: Run) => beesOf(run).every(({ task }) => task === "home")
 
-const facing = (gap = 200) => {
+const facing = (gap = 60) => {
   const run = wield("tuningFork", HALL)
   apart(run, gap)
   play(run, {}, 1)
@@ -50,14 +50,10 @@ describe("the tuning fork", () => {
     expect(said(events, "hums")).toHaveLength(1)
   })
 
-  it("strikes harder where there is honey", () => {
-    const lostAt = (gap: number) => {
-      const run = facing(gap)
-      play(run, { attack: true }, 1)
-      playUntil(run, areHome)
-      return lostBy(run)
-    }
-    expect(lostAt(40)).toBeGreaterThan(1.5 * lostAt(260))
+  it("sends nobody where there is no honey", () => {
+    const run = facing(260)
+    play(run, { attack: true }, 1)
+    expect(areHome(run)).toBe(true)
   })
 
   it("has them carry off whom they have struck", () => {
