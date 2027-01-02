@@ -35,7 +35,7 @@ describe("a lord that lies open", () => {
   it.each(LORDS)("is %s, for a while that runs out", (name) => {
     const run = walkIn(name, "bellguard", 3)
     const foe = lordIn(run, name)
-    const bot = createBot(run, LEVELS.decent, { random: 5 })
+    const bot = createBot(run, LEVELS.decent, { random: 9 })
     const play = (until: () => boolean) => {
       for (let i = 0; i < LONGEST && !until(); i += 1) {
         run.hero.health = run.stats.health
@@ -47,7 +47,7 @@ describe("a lord that lies open", () => {
     expect(isOpen(foe, run)).toBe(false)
     play(() => isOpen(foe, run))
 
-    let last = Infinity
+    let least = 1
     play(() => {
       const opening = openingOf(foe, run)
       if (!opening) return true
@@ -57,10 +57,11 @@ describe("a lord that lies open", () => {
         false,
       )
       expect(opening.left).toBeLessThanOrEqual(opening.of)
-      last = opening.left
+      least = Math.min(least, opening.left / opening.of)
       return false
     })
-    expect(last).toBeLessThan(LONGEST)
+    // What is left of it is seen to go by.
+    expect(least).toBeLessThan(0.5)
   })
 
   it("tells of a blow that does little, so that one sees it", () => {

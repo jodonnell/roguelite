@@ -1,4 +1,5 @@
 import type { RoomName } from "@/src/sim/rooms"
+import { cellarBend } from "./cellarBend"
 import type { Character } from "./character"
 import { frontHall } from "./frontHall"
 import { ironingDay } from "./ironingDay"
@@ -31,6 +32,8 @@ import { longFall } from "./longFall"
 import { pageClimb } from "./pageClimb"
 import { recordHall } from "./recordHall"
 import { lastWill } from "./lastWill"
+import { margin } from "./margin"
+import { ridge } from "./ridge"
 import { redPen } from "./redPen"
 import { runOn } from "./runOn"
 import { soupWell } from "./soupWell"
@@ -121,6 +124,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   longRoofs,
   bellRopes,
   bookStairs,
+  cellarBend,
   cloakroom,
   crookedClimb,
   danceFloor,
@@ -135,6 +139,8 @@ export const characters: Partial<Record<RoomName, Character>> = {
   recordHall,
   lastWill,
   redPen,
+  margin,
+  ridge,
   soupWell,
   lateBreakfast,
   goodRoom,

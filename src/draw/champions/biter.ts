@@ -20,9 +20,9 @@ const whisker = (way: 1 | -1) => ({
 export const biter = dress("biter", {
   crown: "crown",
   colors: {
-    "#741a46": BLUE,
-    "#d8584c": "#7ac8ff",
-    "#2c0c48": "#1a1468",
+    "#74203a": BLUE,
+    "#e89058": "#7ac8ff",
+    "#2a0a46": "#1a1468",
   },
   parts: {
     crown: {

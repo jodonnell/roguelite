@@ -57,15 +57,15 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
     grumble(synth, 74, 98, { after: 1.15, length: 0.6, loud: 0.4 })
   },
   shuts(synth) {
-    rattle(synth, 11, 0.68, 320)
-    squeak(synth, { from: 300, to: 520, attack: 0.5, length: 0.2, loud: 0.16 })
+    rattle(synth, 14, 0.92, 320)
+    squeak(synth, { from: 300, to: 520, attack: 0.74, length: 0.2, loud: 0.16 })
   },
   grabs(synth) {
     // Cloth that is pulled out of a wall, hand over hand.
-    for (const after of [0, 0.26, 0.5, 0.7]) {
+    for (const after of [0, 0.32, 0.62, 0.88]) {
       flap(synth, { pitch: 420 + after * 500, after, length: 0.16, loud: 0.5 })
     }
-    const pull = { after: 0.72, attack: 0.2, length: 0.08, loud: 0.5 }
+    const pull = { after: 0.95, attack: 0.2, length: 0.08, loud: 0.5 }
     breath(synth, { from: 300, to: 900, ...pull })
   },
   drops(synth) {

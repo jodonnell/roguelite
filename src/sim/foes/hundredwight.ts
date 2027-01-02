@@ -44,8 +44,6 @@ type Phase = Readonly<{
   yields: number
   /** He hits so many times as hard. */
   fury: number
-  /** He has come down too often by now, and reels after each fall of his own. */
-  isWorn?: boolean
 }>
 
 const HEALTH = 700
@@ -71,7 +69,7 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.67,
-    pace: 0.78,
+    pace: 0.9,
     idleSteps: 7,
     fresh: ["leap", "ounces", "leap", "heave"],
     attacks: ["leap", "ounces", "heave", "leap"],
@@ -80,18 +78,17 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.34,
-    pace: 0.6,
+    pace: 0.8,
     idleSteps: 5,
     fresh: ["leap", "leap", "hang", "leap"],
     attacks: ["leap", "leap", "leap", "hang", "ounces"],
     yields: 0.25,
     fury: 1.5,
-    isWorn: true,
   },
 ]
 
-/** What he falls far enough in for that. */
-const COSTS_BALANCE: readonly string[] = ["leap", "hang"]
+/** All that he comes down from by himself. He reels after each of these. */
+const COSTS_BALANCE: readonly string[] = ["heave", "leap", "hang"]
 
 /** So fast he comes over the pan again that he falls into. */
 const FALLS_ASIDE = 12
@@ -207,7 +204,7 @@ const act = (foe: Foe, run: Run) => {
       // Something may have been the end of it, or of him.
       if (foe.attack === "thrown") break
       setMood(foe, "rest")
-      if (phase.isWorn && COSTS_BALANCE.includes(foe.attack)) {
+      if (COSTS_BALANCE.includes(foe.attack)) {
         foe.attack = "reels"
         antic(foe, run, "reels")
       }
@@ -232,7 +229,7 @@ const act = (foe: Foe, run: Run) => {
  * A boss: the counterweight of the moon, which fell from its hook long ago. He sits in
  * the scales of the weigh house, too heavy for all that was ever put in the other pan.
  * On his feet he is iron. Whoever comes down hard in that pan throws him up, and then
- * nothing hurts him like his own weight. And if somebody sends one of his little ones
+ * nothing hurts him like his own weight. Whenever he has come down he reels. And if somebody sends one of his little ones
  * home to him, he hugs it, and has no thought for anything else.
  */
 export const hundredwight: FoeKind = {

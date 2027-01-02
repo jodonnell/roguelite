@@ -68,12 +68,26 @@ export const fitTo = (text: Text, width: number): Text => {
   return text
 }
 
-/** A coin cut from yellow glass, around 0, 0. */
+/** The bell that is struck on a coin, in a coin of radius 1. */
+const BELL = [
+  0, -0.42, 0.17, -0.34, 0.24, -0.06, 0.27, 0.14, 0.42, 0.26, 0.42, 0.34, 0.12,
+  0.34, 0, 0.46, -0.12, 0.34, -0.42, 0.34, -0.42, 0.26, -0.27, 0.14, -0.24,
+  -0.06, -0.17, -0.34,
+]
+
+/** A coin of yellow glass around x, y: a bright rim, a deeper middle, and a bell on it. */
 export const drawCoin = (g: Graphics, x: number, y: number, size: number) => {
   g.circle(x, y, size).fill(INK)
-  g.circle(x, y, size * 0.8).fill("#ffc93c")
-  g.arc(x, y, size * 0.8, Math.PI * 0.75, Math.PI * 1.75).fill("#ffe58a")
-  g.rect(x - size * 0.07, y - size * 0.8, size * 0.14, size * 1.6).fill(INK)
+  g.circle(x, y, size * 0.84).fill("#e8981f")
+  // The light comes from the upper right, as on all glass.
+  g.circle(x + size * 0.05, y - size * 0.05, size * 0.77).fill("#ffd04a")
+  g.circle(x, y, size * 0.6).fill("#f0a62c")
+  g.circle(x + size * 0.05, y - size * 0.05, size * 0.53).fill("#ffc23e")
+  g.poly(BELL.map((at, i) => (i % 2 ? y : x) + at * size)).fill("#8a4a14")
+  const rim = size * 0.71
+  g.moveTo(x + Math.cos(-1.3) * rim, y + Math.sin(-1.3) * rim)
+  g.arc(x, y, rim, -1.3, -0.25)
+  g.stroke({ color: "#fff6d0", width: size * 0.11, cap: "round" })
 }
 
 type Purse = Readonly<{
