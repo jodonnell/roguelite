@@ -148,7 +148,7 @@ const throwing = (across: number, along: number): Change => ({
   helmTurn: along * 0.16,
   ...hold(
     12 + across * 30,
-    -78 + along * (along < 0 ? 44 : 26),
+    -78 + along * (along < 0 ? 12 : 26),
     Math.atan2(along, across),
   ),
   farHandX: -56,
@@ -338,7 +338,7 @@ const moves: Partial<Moves> = {
         lean: -0.04,
         tall: 1.12,
         helmTurn: -0.24,
-        ...hold(16, -146, -1.55),
+        ...hold(16, -112, -1.55),
         farHandX: -62,
         farHandY: -76,
         nearLegX: 8,

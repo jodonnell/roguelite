@@ -34,6 +34,7 @@ const HIGH_BEHIND = 46
 const HIGH_AHEAD = 80
 /** Everybody gets whoever stands on the next ledge, and that is 3 cells up. */
 const LEAST_HIGH = 2.25 * CELL
+const AIMED_HIGH = 1.5 * CELL
 /** A plunge hits what is this near to the feet. */
 const PLUNGE_UNDER = 36
 const PLUNGE_ASIDE = 18
@@ -48,8 +49,11 @@ const HIGH_PUSH = 0.3
 const AIR_LIFT = 3
 
 /** How far over the middle of the hero a blow gets that goes up. */
-export const highReach = ({ reach }: Pick<Stats, "reach">) =>
-  Math.max(reach, LEAST_HIGH)
+export const highReach = (stats: Stats) =>
+  // Where a light is thrown, whoever is on the next ledge is for that.
+  attackOf(stats)?.aims
+    ? Math.min(stats.reach, AIMED_HIGH)
+    : Math.max(stats.reach, LEAST_HIGH)
 
 /** Where the weapon hits now, if it does. */
 export const swingBox = (hero: Hero, usual: Stats): Box | null => {
