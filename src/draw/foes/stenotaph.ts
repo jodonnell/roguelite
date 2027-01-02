@@ -9,7 +9,7 @@ import {
   wash,
 } from "../glass/brush"
 import type { Foe } from "@/src/sim/foes/foe"
-import { caughtFor, isLeaning } from "@/src/sim/foes/stenotaphMind"
+import { CAUGHT_STEPS, isCaught } from "@/src/sim/foes/stenotaphMind"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { limb, soften } from "../glass/shapes"
@@ -448,8 +448,6 @@ const OVERHEAD = [-3.48, -2.98] as const
 /** The pen is raised, and the other hand is at his side. */
 const READY = arms([0, -3.68], [0.25, -0.5], UP)
 
-/** How far he rocks to each side as his own words ring in him. */
-const ROCKS_BY = 0.12
 /** He tips over onto one corner, as old gravestones do, and only just doesn't fall. */
 const LEANS_BY = 0.29
 const LEANS_IN = 9
@@ -458,10 +456,10 @@ const GETS_UP_IN = 20
 
 /** How far he leans back from the way that he looks. */
 const leanOf = (foe: Foe) => {
-  if (!isLeaning(foe)) return 0
+  if (!isCaught(foe)) return 0
   const { moodSteps } = foe
   const falls = easeOut(Math.min(1, moodSteps / LEANS_IN))
-  const left = caughtFor(foe) - moodSteps
+  const left = CAUGHT_STEPS - moodSteps
   const isUp = Math.max(0, 1 - Math.max(0, left) / GETS_UP_IN)
   const sways = Math.sin(moodSteps * 0.13) * 0.025
   return -(LEANS_BY + sways) * falls * (1 - isUp ** 2)
@@ -673,27 +671,20 @@ export const stenotaph: FoeGlass = {
     },
   },
   stirs({ foe, time }) {
-    const { attack, mood, moodSteps, cracks } = foe
+    const { attack, mood, cracks } = foe
     const breath = Math.sin(time / 26)
     const isWriting =
       attack === "wake" || (mood === "idle" && attack !== "crack")
     const lean = leanOf(foe)
-    const rocks =
-      attack === "caught" && mood === "rest" && !isLeaning(foe)
-        ? Math.sin(moodSteps * 0.31) *
-          ROCKS_BY *
-          Math.max(0.35, 1 - moodSteps / 90)
-        : 0
     return {
-      all: { turn: rocks + lean },
+      all: { turn: lean },
       slab: { tall: breath * 0.006 },
       // As he leans he hasn't got his pen: it has flown out of his hand.
       quill: isWriting
         ? { turn: Math.sin(time * 0.55) * 0.12 }
-        : { wide: isLeaning(foe) ? -1 : 0 },
+        : { wide: isCaught(foe) ? -1 : 0 },
       nearFore: isWriting ? { turn: Math.sin(time * 0.31) * 0.1 } : {},
-      farFoot: { y: Math.max(0, -rocks) * -60 },
-      nearFoot: { y: Math.max(0, rocks) * -60, turn: lean * 1.4 },
+      nearFoot: { turn: lean * 1.4 },
       firstCrack: { wide: cracks > 0 ? 0 : -1 },
       ...signsOf(foe),
       secondCrack: { wide: cracks > 1 ? 0 : -1 },
