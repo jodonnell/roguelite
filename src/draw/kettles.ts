@@ -1,9 +1,10 @@
 import { Container, Graphics } from "pixi.js"
 import { KETTLES, KNOT } from "@/src/sim/foes/bridegoneFalls"
 import type { Foe } from "@/src/sim/foes/foe"
+import type { Spot } from "@/src/sim/foes/bridegoneWays"
 import type { Run } from "@/src/sim/state"
 import { mix } from "./between"
-import { handOnString } from "./foes/bridegone"
+import { handOnString, knotOf } from "./foes/bridegone"
 import { line, ring, round, spot, wash } from "./glass/brush"
 import { createHalo } from "./glass/halo"
 import type { Glass } from "./glass/paintPart"
@@ -108,6 +109,37 @@ export const createHeap = () =>
 const himIn = ({ rooms, at }: Run): Foe | undefined =>
   rooms[at].foes.find(({ kind, flight }) => kind === "bridegone" && flight)
 
+const isWhirled = ({ attack, mood }: Foe) =>
+  attack === "string" && mood === "strike"
+
+/** For how many steps one sees where they have been, and how wide that is. */
+const SMEAR = 7
+const WIDE = 30
+/** A bow of their own glass behind them, which runs out to a point. */
+const drawSmear = (smear: Graphics, trail: readonly Spot[]) => {
+  smear.clear()
+  if (trail.length < 4) return
+  const last = trail.length - 1
+  const edge = (wide: number, shift: number) =>
+    trail.map(({ x, y }, i) => {
+      const before = trail[Math.max(0, i - 1)]
+      const after = trail[Math.min(last, i + 1)]
+      const [dx, dy] = [after.x - before.x, after.y - before.y]
+      const far = Math.hypot(dx, dy) || 1
+      const out = (wide + shift) * (1 - i / last) ** 0.7
+      return {
+        x: x - (dy / far) * out,
+        y: y - KETTLES.height / 2 + (dx / far) * out,
+      }
+    })
+  const between = (from: readonly Spot[], to: readonly Spot[]) =>
+    smear.poly([...from, ...to.toReversed()])
+  const [above, below, middle] = [edge(WIDE, 0), edge(-WIDE, 0), edge(0, 6)]
+  between(above, below).fill({ color: "#f0a040", alpha: 0.9 })
+  between(above, middle).fill({ color: FLYING, alpha: 0.95 })
+  between(above, below).stroke({ color: INK, width: 5, join: "round" })
+}
+
 /**
  * The kettles that were tied to him for luck, and the string. They are where the rules
  * have them: loose behind him as he bolts, and then tight, in the air, or under his arm.
@@ -115,6 +147,7 @@ const himIn = ({ rooms, at }: Run): Foe | undefined =>
 export const createKettlesView = () => {
   const view = new Container()
   const string = new Graphics()
+  const smear = new Graphics()
   const heap = new Container()
   const parts = HEAP.map(({ glass, at, size }) => {
     const halo = createHalo(glass)
@@ -124,13 +157,15 @@ export const createKettlesView = () => {
     heap.addChild(one)
     return { one, halo, at }
   })
-  view.addChild(string, heap)
+  view.addChild(smear, string, heap)
   view.visible = false
   let time = 0
   /** How tight the string is, and how it still trembles from that. */
   let twang = 0
   let wasTight = false
   let turned = 0
+  /** Where they have just been, as he whirls them: the last place comes first. */
+  let trail: Spot[] = []
   return {
     view,
     step(run: Run) {
@@ -148,6 +183,14 @@ export const createKettlesView = () => {
       if (isTight && !wasTight) twang = 1
       wasTight = isTight
       turned += (kettles.x - wasKettles.x) * 0.02
+      const [last, before] = trail
+      const isBack =
+        before &&
+        (kettles.x - last.x) * (last.x - before.x) +
+          (kettles.y - last.y) * (last.y - before.y) <
+          0
+      if (isBack || !isWhirled(him)) trail = []
+      if (isWhirled(him)) trail = [{ ...kettles }, ...trail.slice(0, SMEAR)]
     },
     draw(run: Run, alpha: number) {
       const him = himIn(run)
@@ -160,7 +203,7 @@ export const createKettlesView = () => {
         kettles.x - wasKettles.x,
         kettles.y - wasKettles.y,
       )
-      const isWhirling = him.attack === "string" && him.mood === "strike"
+      const isWhirling = isWhirled(him)
       heap.position.set(x, y)
       heap.scale.set(isHugged ? 0.72 : 1)
       // The middle of them goes round, and not their feet.
@@ -174,13 +217,14 @@ export const createKettlesView = () => {
         halo.tint = isWhirling ? FLYING : "#ffcf6a"
         halo.alpha = isWhirling ? 1 : isHugged ? 0 : 0.35
       })
+      drawSmear(smear, [{ x, y }, ...trail.slice(1)])
       string.clear()
       if (isHugged) return
       const at = {
         x: mix(him.wasX, him.x, alpha),
         y: mix(him.wasY, him.y, alpha),
       }
-      const waist = { x: at.x - him.facing * 12, y: at.y - KNOT }
+      const waist = { x: at.x - him.facing * 12, y: at.y - knotOf(him) }
       // He takes it into his hand to whirl them.
       const hand = handOnString(him)
       const from = hand

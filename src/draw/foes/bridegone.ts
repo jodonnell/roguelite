@@ -1,5 +1,5 @@
 import { ATTACKS, HAT_JUMPS, throwsOf } from "@/src/sim/foes/bridegoneAttacks"
-import { isDown } from "@/src/sim/foes/bridegoneFalls"
+import { isDown, KNOT } from "@/src/sim/foes/bridegoneFalls"
 import type { Foe } from "@/src/sim/foes/foe"
 import { clamp } from "@/src/sim/between"
 import {
@@ -642,6 +642,7 @@ type Stance = Readonly<{
   hat?: Readonly<{ x?: number; y?: number; turn?: number }>
   /** How much longer than it is his near arm gets. */
   reach?: number
+  farReach?: number
   /** How what he has in his hand is turned. */
   holds?: number
 }>
@@ -664,10 +665,12 @@ const stance = ({
   tails = [0.06, 0.16],
   hat = {},
   reach = 0,
+  farReach = 0,
   holds = 0,
 }: Stance): Pose => {
   // His hand, and what is in it, stay as large as they are.
   const same = 1 / (1 + reach) - 1
+  const farSame = 1 / (1 + farReach) - 1
   const back = { turn: body - lean, ...chest }
   return {
     all: { x, y, turn: lean, wide, tall },
@@ -679,7 +682,7 @@ const stance = ({
       tall: HEAD - 1,
     },
     nearArm: { turn: -near[0] - body, tall: reach },
-    farArm: { turn: -far[0] - body },
+    farArm: { turn: -far[0] - body, tall: farReach },
     nearFore: { turn: -near[1] },
     farFore: { turn: -far[1] },
     nearThigh: { turn: -nearLeg[0] - lean },
@@ -691,6 +694,8 @@ const stance = ({
     hat,
     nearHand: { tall: same },
     held: { turn: holds, tall: same },
+    farHand: { tall: farSame },
+    farHeld: { turn: holds, tall: farSame },
   }
 }
 const DEEP = 90
@@ -863,13 +868,12 @@ const handOf = (foe: Foe, isNear: boolean): keyof typeof HANDS => {
   const act = `${foe.mood} ${actOf(foe)}`
   const { moodSteps } = foe
   const isShown =
-    /crack|leap|sink|soar|strike spring|rest boots|rest feet|rest spring/.test(
-      act,
-    ) ||
+    /crack|leap|sink|soar|strike spring|rest feet|rest spring/.test(act) ||
     (act === "idle wake" && moodSteps > 50) ||
+    (act === "rest boots" && moodSteps < 12) ||
     (isDown(foe) && foe.attack !== "tied") ||
     (act === "windup boots" && !isNear) ||
-    (act.endsWith("bow") && !isNear) ||
+    (act.endsWith("bow") && isNear) ||
     act === "windup spring"
   return isShown ? "spread" : "fist"
 }
@@ -881,7 +885,6 @@ const isBareheaded = ({ attack, mood, moodSteps }: Foe) =>
   attack === "bow" &&
   (mood === "windup" ? moodSteps >= LIFTS_HAT : moodSteps < 38)
 const holdsWhat = (foe: Foe): string | undefined => {
-  if (isBareheaded(foe)) return "hat"
   const act = `${foe.mood} ${actOf(foe)}`
   if (act === "windup boots")
     return foe.moodSteps >= FINDS_BOOT ? "boot" : undefined
@@ -948,22 +951,20 @@ export const handOnString = (foe: Foe) => {
   }
 }
 
+/** How high the string is tied to him: it goes down as he falls. */
+export const knotOf = (foe: Foe): number =>
+  isDown(foe) ? mix(KNOT, 30, clamp(foe.moodSteps / 6, 0, 1)) : KNOT
+
 const SWEEPS = {
   hurl: sweep([6, -140], 118, 44, -2.5, 0.5, ["#ffb08a", "#fff6e0"]),
   bow: sweep([0, -78], 186, 52, 2.9, 0.1, [LINING, COAT], 0.4),
 }
-const sweepOf = (foe: Foe): string | undefined => {
-  const act = `${foe.mood} ${actOf(foe)}`
-  if (act === "strike boots") {
-    const since = throwsOf(foe).some((at) => {
-      const steps = foe.moodSteps - at
-      return steps >= 0 && steps < 3
-    })
-    return since ? "hurl" : undefined
-  }
-  const isBowing = act === "strike bow" && foe.moodSteps < 5
-  return isBowing ? "bow" : undefined
-}
+const isHurling = (foe: Foe): boolean =>
+  foe.mood === "strike" &&
+  actOf(foe) === "boots" &&
+  throwsOf(foe).some((at) => foe.moodSteps >= at && foe.moodSteps < at + 3)
+const isBowing = ({ attack, mood, moodSteps }: Foe) =>
+  attack === "bow" && mood === "strike" && moodSteps < 5
 
 /** He lies flat on his face, and gets up again at last: first his seat, and then the rest. */
 const flat = (lasts: number): Poses[string] => ({
@@ -1078,6 +1079,10 @@ export const bridegone: FoeGlass = {
   glow: { color: "#ffe2b0", floor: "#ffd890" },
   acts: actOf,
   parts: {
+    hurl: {
+      looks: { idle: SWEEPS.hurl },
+      wears: onlyIf(isHurling, "idle"),
+    },
     // What is behind his legs turns as his body does.
     back: { at: [0, -98] },
     farTail: {
@@ -1102,6 +1107,13 @@ export const bridegone: FoeGlass = {
       late: 0.14,
       points: DOWN,
       glass: fore,
+    },
+    // His hat goes into the hand behind his face, as that is what one is to see.
+    farHeld: {
+      on: "farFore",
+      at: [0, 52],
+      looks: { idle: hat },
+      wears: onlyIf(isBareheaded, "idle"),
     },
     farHand: {
       on: "farFore",
@@ -1209,7 +1221,7 @@ export const bridegone: FoeGlass = {
     held: {
       on: "nearFore",
       at: [0, 52],
-      looks: { idle: boot, boot, slipper, hat },
+      looks: { idle: boot, boot, slipper },
       wears: holdsWhat,
     },
     nearHand: {
@@ -1225,8 +1237,8 @@ export const bridegone: FoeGlass = {
       wears: onlyIf(({ attack }) => attack === "tied", "idle"),
     },
     sweep: {
-      looks: { idle: SWEEPS.hurl, ...SWEEPS },
-      wears: sweepOf,
+      looks: { idle: SWEEPS.bow },
+      wears: onlyIf(isBowing, "idle"),
     },
   },
   poses: {
@@ -1237,7 +1249,7 @@ export const bridegone: FoeGlass = {
         y: DEEP,
         body: 0.3,
         head: -0.3,
-        near: [1.0, 2.0],
+        near: [0.9, 2.4],
         far: [0.3, 0.2],
         nearLeg: [1.75, 1.3],
         farLeg: [1.45, 0.6],
@@ -1346,7 +1358,7 @@ export const bridegone: FoeGlass = {
       pose: stance({
         body: 0.42,
         head: 0.1,
-        near: [0.1, 1.5],
+        near: [-0.3, 1.25],
         far: [2.35, 0.9],
         nearLeg: [0, 0],
         farLeg: [0, 0],
@@ -1499,7 +1511,7 @@ export const bridegone: FoeGlass = {
             lean: -0.1,
             body: -0.62,
             head: -0.05,
-            near: [3.95, 0.35],
+            near: [4.3, 0.3],
             far: [1.75, 0.05],
             nearLeg: [1.75, 1.35],
             farLeg: [-0.05, 0.3],
@@ -1517,7 +1529,7 @@ export const bridegone: FoeGlass = {
             lean: -0.16,
             body: -0.85,
             head: 0.05,
-            near: [4.3, 0.3],
+            near: [4.75, 0.2],
             far: [1.95, 0],
             nearLeg: [2.05, 1.1],
             farLeg: [0, 0.45],
@@ -1565,9 +1577,9 @@ export const bridegone: FoeGlass = {
         y: 50,
         body: 0.75,
         head: 0.7,
-        near: [0.3, 0.1],
-        far: [0.45, 0.1],
-        nearLeg: [1.35, 0.9],
+        near: [0.1, 0],
+        far: [0.3, 0.05],
+        nearLeg: [1.55, 1.65],
         farLeg: [0.1, 0.45],
         tails: [0.5, 0.75],
       }),
@@ -1607,13 +1619,13 @@ export const bridegone: FoeGlass = {
         {
           after: 12,
           pose: stance({
-            body: 0.72,
-            head: 0.3,
-            near: [0.3, 0.1],
-            far: [0.45, 0.1],
-            nearLeg: [1.4, 0.85],
+            body: 0.3,
+            head: 0.15,
+            near: [0.5, 0.05],
+            far: [0.66, 0.05],
+            nearLeg: [2.1, 1.9],
             farLeg: [0.05, 0.2],
-            tails: [0.35, 0.55],
+            tails: [0.2, 0.36],
           }),
           steps: 8,
         },
@@ -1767,8 +1779,8 @@ export const bridegone: FoeGlass = {
         y: 20,
         body: 0.2,
         head: 0.45,
-        near: [1.9, 1.75],
-        far: [0.6, 0.6],
+        far: [1.9, 1.75],
+        near: [0.6, 0.6],
         hat: { y: -4 },
       }),
       steps: 9,
@@ -1779,9 +1791,9 @@ export const bridegone: FoeGlass = {
             tall: 0.05,
             body: -0.05,
             head: 0.15,
-            near: [2.55, 0.05],
-            reach: 0.3,
-            far: [-1.0, -0.2],
+            far: [2.55, 0.05],
+            farReach: 0.3,
+            near: [-1.0, -0.2],
             nearLeg: [0.12, 0],
             farLeg: [-0.12, 0],
             tails: [0.35, 0.6],
@@ -1798,9 +1810,9 @@ export const bridegone: FoeGlass = {
             body: -0.14,
             chest: { tall: 0.1 },
             head: 0.2,
-            near: [2.75, 0],
-            reach: 0.6,
-            far: [-1.6, -0.15],
+            far: [2.75, 0],
+            farReach: 0.6,
+            near: [-1.6, -0.15],
             nearLeg: [0.2, 0],
             farLeg: [-0.1, 0],
             tails: [0.9, 1.3],
@@ -1816,9 +1828,9 @@ export const bridegone: FoeGlass = {
             body: -0.26,
             chest: { tall: 0.16 },
             head: 0.2,
-            near: [2.95, 0],
-            reach: 0.75,
-            far: [-1.9, -0.1],
+            far: [2.95, 0],
+            farReach: 0.75,
+            near: [-1.9, -0.1],
             nearLeg: [0.3, 0],
             farLeg: [-0.06, 0],
             tails: [1.1, 1.6],
@@ -1835,9 +1847,9 @@ export const bridegone: FoeGlass = {
         body: 1.62,
         chest: { tall: 0.1 },
         head: 1.5,
-        near: [0.7, 0.1],
-        reach: 0.1,
-        far: [-1.45, 0],
+        far: [0.7, 0.1],
+        farReach: 0.1,
+        near: [-1.45, 0],
         nearLeg: [0.95, 0.1],
         farLeg: [-0.3, 1],
         tails: [1.75, 2.0],
@@ -1853,8 +1865,8 @@ export const bridegone: FoeGlass = {
         body: 1.6,
         chest: { x: 6 },
         head: 1.3,
-        near: [0.9, 0.1],
-        far: [-1.4, 0],
+        far: [0.9, 0.1],
+        near: [-1.4, 0],
         nearLeg: [0.9, 0.1],
         farLeg: [-0.3, 1],
         tails: [1.2, 1.35],
@@ -1869,8 +1881,8 @@ export const bridegone: FoeGlass = {
             body: 1.45,
             chest: { x: 6 },
             head: 0.85,
-            near: [0.35, 0.2],
-            far: [-0.6, -1.6],
+            far: [0.35, 0.2],
+            near: [-0.6, -1.6],
             nearLeg: [0.5, 0.6],
             farLeg: [-0.1, 0.55],
             tails: [0.9, 1.1],
@@ -1884,8 +1896,8 @@ export const bridegone: FoeGlass = {
             y: 60,
             body: 0.9,
             head: 0.5,
-            near: [1.9, 1.6],
-            far: [-0.5, -1.3],
+            far: [1.9, 1.6],
+            near: [-0.5, -1.3],
             nearLeg: [0.45, 0.7],
             farLeg: [-0.05, 0.5],
             tails: [0.5, 0.7],
@@ -1930,10 +1942,10 @@ export const bridegone: FoeGlass = {
           after: 18,
           pose: stance({
             y: DEEP + 20,
-            body: 0.95,
-            head: 0.5,
-            near: [-1.6, -0.2],
-            far: [1.7, 0.2],
+            body: 0.55,
+            head: 0.3,
+            near: [-1.4, -0.2],
+            far: [1.5, 0.2],
             nearLeg: [1.7, 2.35],
             farLeg: [1.35, 2.2],
             tails: [1.9, 2.3],
@@ -1944,11 +1956,14 @@ export const bridegone: FoeGlass = {
           after: 36,
           pose: stance({
             y: DEEP + 30,
-            body: 1.15,
-            head: 0.55,
-            near: [-2, -0.3],
+            tall: -0.06,
+            wide: 0.06,
+            body: 0.4,
+            head: 0.25,
+            near: [-1.85, -0.25],
             reach: 0.15,
-            far: [2.05, 0.3],
+            far: [1.9, 0.25],
+            farReach: 0.15,
             nearLeg: [1.95, 2.6],
             farLeg: [1.6, 2.5],
             tails: [2.3, 2.7],
@@ -1960,13 +1975,14 @@ export const bridegone: FoeGlass = {
           after: 53,
           pose: stance({
             y: DEEP + 30,
-            tall: -0.1,
-            wide: 0.08,
-            body: 1.25,
-            head: 0.5,
-            near: [-2.3, -0.3],
+            tall: -0.16,
+            wide: 0.12,
+            body: 0.35,
+            head: 0.2,
+            near: [-2.25, -0.3],
             reach: 0.3,
-            far: [2.3, 0.3],
+            far: [2.25, 0.3],
+            farReach: 0.3,
             nearLeg: [2.05, 2.65],
             farLeg: [1.7, 2.6],
             tails: [2.5, 3],
@@ -2256,7 +2272,7 @@ export const bridegone: FoeGlass = {
     const jump = jumpOf(foe)
     add("hat", "y", -30 * jump)
     add("hat", "turn", -0.2 * jump)
-    add("held", "turn", 0.35 * jump)
+    add("farHeld", "turn", 0.35 * jump)
     add("flower", "wide", 0.7 * jump)
     add("flower", "tall", 0.7 * jump)
 
@@ -2302,7 +2318,7 @@ export const bridegone: FoeGlass = {
       // It is hard to stand like that.
       const sways = clamp((moodSteps - 34) / 20, 0, 1)
       add("all", "turn", Math.sin(moodSteps / 4.5) * 0.022 * sways)
-      add("farHand", "turn", Math.sin(moodSteps / 3) * 0.2 * sways)
+      add("nearHand", "turn", Math.sin(moodSteps / 3) * 0.2 * sways)
     }
     if (does === "windup spring") {
       const shakes = clamp((moodSteps - 34) / 26, 0, 1)
@@ -2341,8 +2357,8 @@ export const bridegone: FoeGlass = {
       const hop = Math.abs(Math.sin((moodSteps - 12) / 4.1))
       add("all", "y", -24 * hop)
       add("nearShin", "turn", wave(2, 0.12))
-      add("nearTail", "turn", hop * 0.35)
-      add("farTail", "turn", hop * 0.45)
+      add("nearTail", "turn", hop * 0.2)
+      add("farTail", "turn", hop * 0.28)
     }
     if (does === "rest bow" && moodSteps > 14) {
       // Up? No.
