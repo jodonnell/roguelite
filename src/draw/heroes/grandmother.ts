@@ -177,6 +177,17 @@ const flying = (turn: number): Change => ({
   farLegTurn: 0.6,
 })
 const THROW_STEPS = 7
+/** She lets the thread run through her fingers, and looks after the needle. */
+const payingOut = (steps: number): Change => ({
+  lean: -0.1,
+  tall: 1.03,
+  bodyX: -4,
+  helmTurn: -0.1,
+  ...hold(-44, -74, -2.1),
+  farHandX: 66,
+  farHandY: -92 + Math.sin(steps * 0.9) * 5,
+  ...wide,
+})
 
 /** She leans back out of a blow, with her point still on whoever it came from. */
 const steppingBack: Change = {
@@ -197,12 +208,27 @@ const steppingBack: Change = {
 const onGuard = (breath: number): Change => ({
   // All on springs: her point draws a small circle before whoever it is meant for.
   tall: 0.96 + breath * 0.008,
-  bodyX: breath * 1.6,
-  bodyY: 4 - Math.abs(breath) * 2.6,
-  ...hold(58, -76 + breath, -0.03 - breath * 0.03),
-  farHandX: -50 - breath * 2,
-  farHandY: -100 + breath * 4,
+  bodyX: breath * 2.4,
+  bodyY: 4 - Math.abs(breath) * 3.4,
+  helmTurn: -breath * 0.02,
+  ...hold(58 + breath * 2, -76 + breath * 1.5, -0.03 - breath * 0.045),
+  farHandX: -50 - breath * 3,
+  farHandY: -100 + breath * 6,
 })
+const STAMPS_EVERY = 104
+const STAMP_STEPS = 16
+/** Now and then she stamps with the foot in front, as fencers do. */
+const stamping = (time: number): Change => {
+  const part = (time % STAMPS_EVERY) / STAMP_STEPS
+  if (part >= 1) return {}
+  const up = Math.sin(part * Math.PI)
+  return {
+    lean: -up * 0.07,
+    nearLegX: 34 + up * 9,
+    nearLegY: -up * 15,
+    nearLegTurn: -0.4 - up * 0.35,
+  }
+}
 /**
  * A blow has just missed her: she sinks back behind her own point, all of her a spring.
  * It is the one moment in which her next lunge is a riposte.
@@ -286,7 +312,7 @@ const fence = (run: Run, { time, stride, sinceSlam }: Clock) => {
   if (Math.abs(hero.vx) > 1)
     return aim("walking on guard", 9, swingOver, running(stride), onGuard(0))
   const breath = Math.sin(time * 0.13) * 1.5
-  return aim("on guard", 8, swingOver, wide, onGuard(breath))
+  return aim("on guard", 8, swingOver, wide, onGuard(breath), stamping(time))
 }
 
 /** How far she leans as she hangs, so that her arms are along the thread. */
@@ -320,6 +346,9 @@ const knack = (run: Run, clock: Clock) => {
     const up = Math.max(0, -needle.vy / Math.hypot(needle.vx, needle.vy))
     return aim("thrown", 3, overshoot, thrown(up))
   }
+  const isStill = hero.isGrounded && Math.abs(hero.vx) <= 1
+  if (needle && !needle.isBack && isStill)
+    return aim("paying out", 7, overshoot, payingOut(needle.steps))
   return fence(run, clock)
 }
 
@@ -1167,6 +1196,7 @@ export const grandmother: HeroGlass = {
     eyes: { x: 20, y: -30 },
     nearShoulder: { x: 20, y: -80 },
     farShoulder: { x: -20, y: -80 },
+    twist: 46,
     cape: { x: -16, y: -86 },
     hanging: [1.25, 0.85, 0.55, 0.5, 0.65].map((by) => Math.PI / 2 + by),
   },

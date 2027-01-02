@@ -63,6 +63,8 @@ type Anatomy = Readonly<{
   eyes: PointData
   nearShoulder: PointData
   farShoulder: PointData
+  /** How far that shoulder comes to the front as the hand reaches ahead. */
+  twist?: number
   /** From the shoulder to the middle of the hand. */
   arm: number
   /** Where the cape is fastened, and the angle of each of its joints at rest. */
@@ -430,6 +432,12 @@ const joinParts = (glass: HeroGlass) => {
     arm.scale.x = clamp(Math.hypot(x, y) / anatomy.arm, 0.5, 1.4)
   }
 
+  const farShoulderOf = ({ farHandX }: Frame): PointData => {
+    const { farShoulder, arm, twist = 0 } = anatomy
+    const { x, y } = farShoulder
+    return { x: x + clamp(farHandX - x - arm * 1.1, 0, twist), y }
+  }
+
   /** Puts a weapon into a hand, and takes the stretching of the body off it. */
   const holdStiff = (
     held: Container,
@@ -589,7 +597,7 @@ const joinParts = (glass: HeroGlass) => {
         frame.nearHandX,
         frame.nearHandY,
       )
-      reach(farArm.view, anatomy.farShoulder, frame.farHandX, frame.farHandY)
+      reach(farArm.view, farShoulderOf(frame), frame.farHandX, frame.farHandY)
       bendCape(bends)
     },
   }

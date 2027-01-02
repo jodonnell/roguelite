@@ -215,7 +215,29 @@ const throwing = ({ hero }: Run): Change => {
   if (down) {
     return { tall: 0.92, bodyY: 8, nearHandX: 70, nearHandY: -34 }
   }
-  return { bodyTurn: 0.12, bodyX: 6, nearHandX: 108, nearHandY: -88 }
+  return {
+    lean: 0.14,
+    bodyTurn: 0.14,
+    bodyX: 14,
+    helmTurn: -0.16,
+    nearHandX: 110,
+    nearHandY: -90,
+  }
+}
+const DUST_STEPS = 32
+/** What is left on his hand he shakes off, and his belly goes along. */
+const dusting = (since: number): Change => {
+  const shake = Math.sin(since * 0.95) * (1 - since / (DUST_STEPS * 1.3))
+  return {
+    lean: -0.07,
+    tall: 1.02,
+    bodyX: -7,
+    bodyY: Math.abs(shake) * 4,
+    bodyTurn: -0.05 + shake * 0.04,
+    helmTurn: 0.1,
+    nearHandX: 74 + shake * 6,
+    nearHandY: -62 + shake * 17,
+  }
 }
 
 /** The stone drawn back flat before his belly, to push it ahead. */
@@ -449,8 +471,10 @@ const byKnack = (run: Run, clock: Clock) => {
       ? aim("turning", 1, easeOut, turningPose(run, turning, clock))
       : aim("hauled", 1, easeOut, hauledPose(run, turning))
   }
-  if (move !== "free" || sinceThrow >= THROW_STEPS) return null
   const isRunning = hero.isGrounded && Math.abs(hero.vx) > 1
+  const isStill = hero.isGrounded && !isRunning
+  if (move !== "free" || sinceThrow >= (isStill ? DUST_STEPS : THROW_STEPS))
+    return null
   const legs = !hero.isGrounded
     ? dangling
     : isRunning
@@ -458,6 +482,10 @@ const byKnack = (run: Run, clock: Clock) => {
       : braced
   // The other hand has the stone, on his shoulder.
   const held = holdBoth(-30, -70, -2.2)
+  if (sinceThrow >= THROW_STEPS) {
+    const dusted = { ...held, ...dusting(sinceThrow), ...legs }
+    return aim("dusting", 6, overshoot, dusted)
+  }
   const pose = { ...held, ...throwing(run), ...legs }
   return aim("throwing", 5, overshoot, pose)
 }
