@@ -3,7 +3,17 @@ import { launch, type Shot, type ShotLook } from "@/src/sim/shots"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { fightIn, fullest, runIn } from "./fights"
-import { inRoom, type Scene } from "./stage"
+import { alone, inRoom, put, type Scene } from "./stage"
+import { butlerflyFilms } from "./butlerfly"
+import { dowagerFilms } from "./eiderdowager"
+import { hundredwightFilms } from "./hundredwight"
+import { tollcrabFilms } from "./tollcrabAgain"
+import { duetFilms } from "./duet"
+import { bridegoneFilms } from "./bridegone"
+import { insomniarchFilms } from "./insomniarch"
+import { NO_BUTTONS } from "@/src/session/buttons"
+import { crown } from "@/src/sim/champions/crown"
+import type { FoeName } from "@/src/sim/foes"
 
 /*
  * All that enemies throw: laid out as on a sheet, and flying through the fullest fight of
@@ -186,6 +196,33 @@ const roomOf = (part: number) => (): Scene => {
   }
 }
 
+const BEFORE = 6
+/** Just before and after something is let go of: does it leave the hand, and when? */
+const lettingGo = (make: () => Scene) => (): Scene => {
+  const first = make()
+  const { screen } = first.game
+  if (screen.name !== "run") throw new Error("Nobody throws anything here")
+  let steps = 0
+  const isOut = () => screen.run.shots.some((shot) => !shot.isFriendly)
+  for (; !isOut() && steps < 900; steps += 1) first.step(NO_BUTTONS, steps)
+  const skips = Math.max(0, steps - BEFORE)
+  return { ...make(), before: undefined, skips, steps: 16, paints: 2500 }
+}
+const thrower = (kind: FoeName, { up = 0, isCrowned = false } = {}) =>
+  lettingGo(() =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        run.hero.safeSteps = 999
+        const foe = put(run, kind, { away: 5, up, health: 99 })
+        Object.assign(foe, { stunSteps: 0, facing: -1 })
+        if (isCrowned) crown(foe)
+      },
+      after: (_, run) => Object.assign(run.hero, { safeSteps: 99 }),
+    }),
+  )
+const CROWNED = { isCrowned: true }
+
 const numbered = (
   count: number,
   name: string,
@@ -197,4 +234,27 @@ export const shotFilms: Readonly<Record<string, () => Scene>> =
   Object.fromEntries([
     ...numbered(PAGES, "shots-sheet", sheet),
     ...numbered(THROWN.length, "shots-room", roomOf),
+    ...Object.entries({
+      sloshpot: thrower("sloshpot", { up: 3.4 }),
+      dandelord: thrower("dandelord", { up: 2 }),
+      eavesdropper: thrower("eavesdropper", { up: 3 }),
+      battledore: thrower("battledore"),
+      puddlewick: thrower("puddlewick"),
+      candleback: thrower("candleback", CROWNED),
+      wicks: thrower("puddlewick", CROWNED),
+      moonbob: thrower("moonbob", { ...CROWNED, up: 3 }),
+      omnibus: thrower("omnibus", CROWNED),
+      earl: thrower("dandelord", { ...CROWNED, up: 2 }),
+      china: lettingGo(butlerflyFilms["butlerfly-does-china"]),
+      tray: lettingGo(butlerflyFilms["butlerfly-does-tray"]),
+      soup: lettingGo(butlerflyFilms["butlerfly-does-soup"]),
+      pillows: lettingGo(dowagerFilms["goose-pillows"]),
+      honk: lettingGo(dowagerFilms["goose-honk"]),
+      ounces: lettingGo(hundredwightFilms["hundredwight-does-ounces"]),
+      bowl: lettingGo(hundredwightFilms["hundredwight-does-bowl"]),
+      crab: lettingGo(tollcrabFilms["tollcrab-claps"]),
+      notes: lettingGo(duetFilms["duet-notes"]),
+      boots: lettingGo(bridegoneFilms["bridegone-acts"]),
+      sheep: lettingGo(insomniarchFilms["insomniarch-sheep"]),
+    }).map(([name, film]) => [`shots-from-${name}`, film] as const),
   ])

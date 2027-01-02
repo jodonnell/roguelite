@@ -95,6 +95,7 @@ export const splinterOf = (color: string) => {
 
 const SPLINTERS = 5
 
+type Place = Readonly<{ x: number; y: number }>
 type Way = Readonly<{ vx: number; vy: number }>
 
 export const createShotPieces = () => {
@@ -141,11 +142,7 @@ export const createShotPieces = () => {
       }
     },
     /** It is let go of here, and flies this way. */
-    fire(
-      at: Readonly<{ x: number; y: number }>,
-      { vx, vy }: Way,
-      colors: readonly string[],
-    ) {
+    fire(at: Place, { vx, vy }: Way, colors: readonly string[]) {
       const way = Math.atan2(vy, vx)
       for (let i = 0; i < SPLINTERS; i += 1) {
         const piece = new Graphics(splinterOf(colors[i % colors.length]))
@@ -162,6 +159,15 @@ export const createShotPieces = () => {
           life: Math.round(chance(11, 17)),
         })
       }
+    },
+    /** A crumb comes off something that is about to fall, and shows its way. */
+    crumble(at: Place, colors: readonly string[]) {
+      const color = colors[Math.floor(chance(0, colors.length))]
+      const piece = new Graphics(splinterOf(color))
+      piece.position.set(at.x + chance(-12, 12), at.y)
+      piece.rotation = Math.PI / 2
+      const spin = chance(-0.1, 0.1)
+      add({ view: piece, vx: 0, vy: 3, spin, size: 0.6, life: 34 })
     },
     step() {
       flying = flying.filter((one) => {

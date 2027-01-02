@@ -221,6 +221,9 @@ const ballFace: Glass = [
   },
 ]
 
+/** So soon after it was let go of it is as large as it stays. */
+const HELD_STEPS = 12
+
 export const championShotGlass = [
   ember,
   note,
@@ -319,7 +322,9 @@ export const championShots: Readonly<
         const fast = Math.min(0.2, Math.abs(shot.vy) * 0.014)
         body.view.rotation = age * 0.09 * way
         face.rotation = shot.vy * 0.02 * way
-        view.scale.set(SCALE * way * (1.06 - fast), SCALE * (0.96 + fast))
+        // It was a larger one that was held up.
+        const big = SCALE * (1 + 0.35 * Math.max(0, 1 - age / HELD_STEPS))
+        view.scale.set(big * way * (1.06 - fast), big * (0.96 + fast))
       },
     }
   },

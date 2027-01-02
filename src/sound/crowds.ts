@@ -17,6 +17,7 @@ const MOST: Partial<Record<Cue["type"], number>> = {
   upgrade: 3,
   wardBroke: 2,
   wax: 2,
+  whistle: 2,
 }
 /** What begins within this time is heard as one. */
 const AT_ONCE_SECONDS = 0.09

@@ -47,6 +47,10 @@ const BIGGER: Partial<Readonly<Record<ShotLook, number>>> = {
   seed: 1.55,
 }
 
+/** What hangs there crumbles before it falls: so long before, and so often. */
+const COMING = 26
+const CRUMB_EVERY = 5
+
 const STILL = { x: 0, y: 0 }
 
 const SOUP_GLOW = "#ffd45a"
@@ -96,6 +100,12 @@ export const createShotsView = (): ShotsView => {
       if (here !== rooms[at]) pieces.clear()
       here = rooms[at]
       pieces.step()
+      for (const { look, x, y, gravity, waits = 0, age, isFriendly } of shots) {
+        const isComing = waits - age > 0 && waits - age < COMING
+        const isNow = Math.floor(age) % CRUMB_EVERY === 0
+        if (isComing && isNow && gravity > 0 && !isFriendly)
+          pieces.crumble({ x, y }, SHOT_COLORS[look])
+      }
       const isBurst = events.some(({ type }) => type === "burst")
       for (const [shot, { view: picture }] of isBurst ? views : []) {
         const isGone = events.some(

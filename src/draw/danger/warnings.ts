@@ -35,6 +35,7 @@ export const landingOf = (
 ): { x: number; y: number; steps: number } | null => {
   if (shot.gravity <= 0 || shot.bounces || shot.isDown) return null
   let { x, vx, vy } = shot
+  const floor = shot.endsAt ?? shot.landsAt
   /** Some hang there first. */
   const waits = Math.max(0, (shot.waits ?? 0) - (shot.age ?? 0))
   let middle = shot.y - shot.height / 2
@@ -44,6 +45,9 @@ export const landingOf = (
     vy += shot.gravity
     x += vx
     middle += vy
+    // Something may be held over the floor.
+    if (floor !== undefined && vy > 0 && middle + shot.height / 2 >= floor)
+      return { x, y: floor, steps: steps + waits }
     if (!isStoneAt(grid, x, middle)) continue
     if (vy <= 0 || isStoneAt(grid, x, before)) return null
     return { x, y: Math.floor(middle / CELL) * CELL, steps: steps + waits }
