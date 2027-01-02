@@ -278,6 +278,14 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "springs",
     but: { sails: ["leftWing", "rightWing"], clatters: ["bell"] },
   },
+  dustpanic: {
+    most: "clatters",
+    but: {
+      springs: ["nearBrush", "farBrush", "bunny"],
+      sails: ["puff"],
+      topples: ["upper", "gullet"],
+    },
+  },
   eavesdropper: {
     most: "springs",
     but: {
@@ -307,6 +315,15 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
       topples: ["base", "middle", "box"],
       sinks: ["inside"],
     },
+  },
+  highstrung: {
+    most: "sails",
+    but: {
+      clatters: ["spine"],
+      springs: ["bow0", "bow1", "bow2"],
+      sinks: ["stub", "mouth"],
+    },
+    apart: 1,
   },
   inglecrook: {
     most: "topples",

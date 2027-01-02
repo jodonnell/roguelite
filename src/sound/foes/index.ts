@@ -16,12 +16,14 @@ import { cousin } from "./cousin"
 import { crumbailiff } from "./crumbailiff"
 import { dandelord } from "./dandelord"
 import { dingle } from "./dingle"
+import { dustpanic } from "./dustpanic"
 import { eavesdropper } from "./eavesdropper"
 import { eiderdowager } from "./eiderdowager"
 import { fortywink } from "./fortywink"
 import { gavelkind } from "./gavelkind"
 import { glimmer } from "./glimmer"
 import { hatboa } from "./hatboa"
+import { highstrung } from "./highstrung"
 import { huffkin } from "./huffkin"
 import { hundredwight } from "./hundredwight"
 import { insomniarch } from "./insomniarch"
@@ -71,12 +73,14 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   crumbailiff,
   dandelord,
   dingle,
+  dustpanic,
   eavesdropper,
   eiderdowager,
   fortywink,
   gavelkind,
   glimmer,
   hatboa,
+  highstrung,
   huffkin,
   hundredwight,
   inglecrook,

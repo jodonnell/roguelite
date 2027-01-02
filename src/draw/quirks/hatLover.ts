@@ -158,6 +158,22 @@ const SHAPES: Readonly<Record<FoeName, HatOf>> = {
     disc(34, -12, 5, 5, gold, { outer: 3, light: 1.3 }),
   ],
   /** Its bonnet, with both ears still in it. */
+  /** A dustpan, upside down, with its handle up. */
+  dustpanic: ([enamel, rim, , wood]) => [
+    {
+      points: [-6, -24, -8, -42, 0, -47, 8, -42, 6, -24],
+      colors: [wood],
+      outer: 4,
+      light: 1.1,
+    },
+    {
+      points: [-22, -2, -20, -18, -9, -28, 9, -28, 20, -18, 22, -2],
+      colors: [enamel],
+      outer: 4,
+      light: 1.15,
+    },
+    brim(rim, 26),
+  ],
   eavesdropper: ([a, b, blush, , sky]) => [
     ...[-1, 1].map((way) => ({
       points: [
@@ -286,6 +302,19 @@ const SHAPES: Readonly<Record<FoeName, HatOf>> = {
   ],
   /** A page, folded twice. */
   /** The lid of its pipe, that never sat quite straight. */
+  /** A kite of paper, folded as one does for a parade. */
+  highstrung: ([aqua, silk, bow]) => [
+    {
+      points: [-26, -2, 0, -40, 26, -2],
+      colors: [aqua, silk],
+      isSharp: true,
+      outer: 4,
+      light: 1.15,
+      cut: half,
+    },
+    brim(silk, 27),
+    disc(0, -40, 5.5, 5.5, bow, { outer: 3, light: 1.3 }),
+  ],
   inglecrook: ([enamel, light, brass, tin]) => [
     {
       points: [-9, -12, -8, -30, 9, -30, 10, -12],
