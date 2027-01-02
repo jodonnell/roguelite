@@ -670,7 +670,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
       glowing.scale.set(size)
       if (!isAtDoor) drawGlow(chosen)
       const tip = isGoing
-        ? { x: GO_PLACE.x, y: GO_PLACE.y - 90 }
+        ? { x: GO_PLACE.x, y: GO_PLACE.y - 62 }
         : isHenDoor(chosen)
           ? { x: DOOR_PLACES[chosen].x, y: DOOR_PLACES[chosen].y - 36 }
           : onStage({ x, y: y - EYE_REACH * size })
