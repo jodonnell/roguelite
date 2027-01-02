@@ -10,6 +10,7 @@ import {
   setTask,
   tell,
 } from "./bee"
+import { SETTLE_STEPS } from "./guard"
 
 /*
  * What is too heavy to be thrown takes all the stings at once: those that are on it rise
@@ -35,6 +36,8 @@ const strike = (state: BeekeeperKnack, run: Run) => {
   const all = state.bees.filter(({ task }) => task === "called")
   for (const bee of all) {
     setTask(bee, "home")
+    // They come back as a wall, and not one by one.
+    bee.taskSteps = SETTLE_STEPS
     bee.vy = -16
   }
   if (!foe || !swoop) return
