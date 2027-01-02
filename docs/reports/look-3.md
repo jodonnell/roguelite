@@ -13,8 +13,7 @@ again in the same strips (before → now). The `player` bot fought them in three
 | Fortywink  | 7       | 8     | 9       | 9       | 7     | 8        | 6 → 8 | 7   | 8     |
 
 **What was missing in all of them:** none acted when it was hit. Each has a reaction of its own now:
-[three](../shots/look-3/hit-1.jpg), [three more](../shots/look-3/hit-2.jpg), [in a room](../shots/look-3/in-a-room.jpg).
-And [three blows](../shots/look-3/blows.jpg).
+[three](../shots/look-3/hit-1.jpg), [three more](../shots/look-3/hit-2.jpg), [in a room](../shots/look-3/in-a-room.jpg). Blows: [three](../shots/look-3/blows.jpg).
 
 - **Tapewyrm** ([pictures](../shots/look-3/tapewyrm.jpg)): a blow runs through it roll by roll, and its tape blurts out. Idle, it
   rears up to feel about, and an itch runs up its back. Before it bites it backs away in three pulls. Worn out, it gulps its
@@ -27,9 +26,8 @@ And [three blows](../shots/look-3/blows.jpg).
 - **Fortywink**: it shouts, and its cap jumps. In its blow it stretches, curls up and lands as a star.
 
 **Numbers.** "Alive" is how much of its picture changes while it is idle, in my own, denser strips: Tapewyrm 15 → 28%, Hatboa
-25 → 41%, Skylurk 33 → 40%, the others the same. One monster takes at most 3 µs more of a frame of 16,667 µs (Battledore the
-most, 22 → 25 µs). I timed its own code before the last
-touches, not whole frames. Nothing in `src/sim` changed, so I ran no balance.
+25 → 41%, Skylurk 33 → 40%, the others the same. One monster takes at most 4 µs more of a frame of 16,667 µs (the Tapewyrm,
+67 → 71 µs). I timed its own code, not whole frames. Nothing in `src/sim` changed, so I ran no balance.
 
 **Still below 8:** the blows of Tapewyrm and Fortywink (a straight tape, and a small square that spins), the
 Hatboa's idle (its boxes are stiff by nature), the Tapewyrm's outline and its start, the Fortywink's small outline, and the
