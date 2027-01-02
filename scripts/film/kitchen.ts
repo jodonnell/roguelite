@@ -44,6 +44,27 @@ export const belowStairs: Readonly<Record<string, () => Scene>> = {
       steps: 330,
       skips: 70,
     }),
+  /** All who live below stairs, side by side. */
+  "all-below": () =>
+    inRoom({
+      ...KITCHEN,
+      column: 9,
+      stage(run) {
+        alone(run)
+        awake(run)
+        run.hero.safeSteps = 9999
+        put(run, "yolkel", { away: 2.5, health: 99 })
+        put(run, "yolkel", { away: 3.3, health: 99 })
+        put(run, "yolkel", { away: 4.1, health: 99 })
+        put(run, "candleback", { away: 6, health: 99 })
+        put(run, "puddlewick", { away: 9, health: 99 })
+        put(run, "sloshpot", { away: 7.5, up: 4, health: 99 })
+        put(run, "pewter", { away: -4, health: 99 })
+        put(run, "crumbailiff", { away: 11.5, health: 99 })
+        put(run, "inglecrook", { away: 15, health: 99 })
+      },
+      steps: 120,
+    }),
   "egg-led": () =>
     inRoom({
       ...KITCHEN,
