@@ -72,14 +72,16 @@ it.each(IDEAS)("has him do it again and again: %s", (idea) => {
   foe.attack = "ready"
   setMood(foe, "idle")
   let was = ""
-  for (let i = 0; i < 4000; i += 1) {
+  const times = () => seen.filter((one) => one === idea).length
+  // He draws what he does, so it may take a while.
+  for (let i = 0; i < 12_000 && times() < 3; i += 1) {
     run.hero.safeSteps = 99
     play(run, {}, 1)
     const now = `${foe.mood} ${foe.attack}`
     if (foe.mood === "windup" && now !== was) seen.push(foe.attack)
     was = now
   }
-  expect(seen.filter((one) => one === idea).length).toBeGreaterThan(2)
+  expect(times()).toBeGreaterThan(2)
   expect(new Set(seen).size).toBeGreaterThan(2)
 })
 

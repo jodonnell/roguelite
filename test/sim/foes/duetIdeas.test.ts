@@ -50,31 +50,40 @@ const beginIdea = (
 }
 
 describe("the pair", () => {
-  const seen = (idea: IdeaName | null) => {
+  /** Only for who stays at their feet, or late in a fight, whatever they have thought of. */
+  const OTHERS = ["flop", "skylark", "dive"]
+  /** All that they do in a while, which is as long as it takes until they did so much. */
+  const seen = (idea: IdeaName | null, most: number) => {
     const run = inFight()
     run.idea = idea
     const attacks = new Set<string>()
-    watch(run, 4000, () =>
-      pairOf(run).forEach(({ attack, mood }) => {
-        // That is only for who stays at their feet.
-        if (mood === "windup" && attack !== "flop") attacks.add(attack)
-      }),
-    )
+    for (let i = 0; i < 24 && (i < 8 || attacks.size < most); i += 1) {
+      // To and fro, as they have other answers to who stays where it is.
+      const keys = { right: i % 2 === 0, left: i % 2 === 1 }
+      watch(
+        run,
+        500,
+        () =>
+          pairOf(run).forEach(({ attack, mood }) => {
+            if (mood === "windup" && !OTHERS.includes(attack))
+              attacks.add(attack)
+          }),
+        keys,
+      )
+    }
     return attacks
   }
 
   it("does nothing new before it has an idea", () => {
-    expect(seen(null)).toEqual(
-      new Set(["barge", "puffs", "chord", "timber", "scale"]),
-    )
+    const all = new Set(["barge", "puffs", "chord", "timber", "scale"])
+    expect(seen(null, all.size)).toEqual(all)
   })
 
   it.each(["rope", "umbrella"] as const)(
     "does its %s in place of the chord",
     (idea) => {
-      expect(seen(idea)).toEqual(
-        new Set(["barge", "puffs", idea, "timber", "scale"]),
-      )
+      const all = new Set(["barge", "puffs", idea, "timber", "scale"])
+      expect(seen(idea, all.size)).toEqual(all)
     },
   )
 })

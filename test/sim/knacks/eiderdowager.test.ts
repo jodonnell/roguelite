@@ -27,6 +27,18 @@ const facing = (hero: HeroName, seed = 1): { run: Run; her: Foe } => {
   run.hero.safeSteps = 100_000
   return { run, her }
 }
+/** She honks, and the first of it flies low enough for a hero who stands. */
+const honksLow = (run: Run, her: Foe) => {
+  begin(her, "honk")
+  // She draws which it is, so she does it again until it is.
+  for (let i = 0; i < 50; i += 1) {
+    playUntil(run, ({ shots }) => shots.length > 0)
+    if (her.aimY < 0) return
+    run.shots = []
+    begin(her, "honk", "strike")
+  }
+  throw new Error("She honks only high up")
+}
 const begin = (foe: Foe, attack: string, mood: Foe["mood"] = "windup") =>
   Object.assign(foe, { mood, moodSteps: 0, attack })
 
@@ -64,8 +76,7 @@ describe("a knack", () => {
   it("turns her honks back at her, if it is the bell", () => {
     const { run, her } = facing("bellguard")
     const knack = run.hero.knack as BellguardKnack
-    begin(her, "honk")
-    playUntil(run, ({ shots }) => shots.length > 0)
+    honksLow(run, her)
     run.hero.safeSteps = 0
     const isNear = ({ shots, hero }: Run) =>
       shots.some(({ x, y }) => Math.hypot(x - hero.x, y - hero.y + 40) < 150)

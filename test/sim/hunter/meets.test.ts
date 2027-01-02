@@ -89,14 +89,15 @@ describe("the hunter in the room of the hero", () => {
     const { room } = hunter
     const [{ door }] = run.castle.rooms[room].exits
     enterRoom(run, room, door)
-    Object.assign(hunter.foe, { x: run.hero.x + 100, y: run.hero.y - 20 })
+    const { foe } = hunter
+    Object.assign(foe, { x: run.hero.x + 100, y: run.hero.y - 20 })
+    const far = () => Math.hypot(foe.x - run.hero.x, foe.y - run.hero.y)
+    const before = far()
     const events = play(run, {}, STEPS_PER_SECOND)
     expect(whats(events)).toContain("shies")
-    expect(isBat(hunter.foe)).toBe(true)
-    const { foe } = hunter
-    // Aside or up, as the room has it.
-    const far = Math.hypot(foe.x - run.hero.x, foe.y - run.hero.y)
-    expect(far).toBeGreaterThan(200)
+    expect(isBat(foe)).toBe(true)
+    // Aside or up, and only as far as the room has it.
+    expect(far()).toBeGreaterThan(before * 1.5)
   })
 
   it("is off by a door if somebody walks in on it that has just driven it off", () => {

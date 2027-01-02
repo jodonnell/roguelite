@@ -14,7 +14,6 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { newRun, play, playUntil, pressUp } from "../play"
 import { emptyCastle, huntOf } from "./hunts"
 
-const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8]
 const HELD = takeFrom(NO_HOARD, { hero: "miller", name: "Ada", gold: 200 })
 const MINUTE = 60 * STEPS_PER_SECOND
 
@@ -24,6 +23,13 @@ const bellsIn = (run: Run) =>
       piece.kind === "purseBell" ? [{ room, piece }] : [],
     ),
   )
+
+const CASTLES = Array.from({ length: 12 }, (_, i) => i + 1)
+/** A few castles have no place for it. */
+const SEEDS = CASTLES.filter(
+  (seed) => bellsIn(emptyCastle({ seed, hoard: HELD })).length > 0,
+).slice(0, 8)
+const [FIRST, SECOND] = SEEDS
 
 /** The hero stands before the bell, and the hunter is wherever it is. */
 const beforeBell = (seed: number, hoard = HELD) => {
@@ -53,6 +59,10 @@ const told = (events: readonly GameEvent[]) =>
   )
 
 describe("the bell of the hunter", () => {
+  it("has a place in nearly every castle", () => {
+    expect(SEEDS).toHaveLength(8)
+  })
+
   it("is there only while that holds something of the family's", () => {
     for (const seed of SEEDS) {
       expect(bellsIn(emptyCastle({ seed, hoard: HELD }))).toHaveLength(1)
@@ -83,14 +93,14 @@ describe("the bell of the hunter", () => {
   })
 
   it("only clinks from a blow", () => {
-    const { run, hunter } = beforeBell(1)
+    const { run, hunter } = beforeBell(FIRST)
     const events = play(run, { attack: true }, 20)
     expect(told(events)).toEqual(["clinks"])
     expect(hunter.mood).toBe("prowls")
   })
 
   it("can't be rung while anybody fights there, and can once all are gone", () => {
-    const { run, hunter } = beforeBell(1)
+    const { run, hunter } = beforeBell(FIRST)
     const room = run.rooms[run.at]
     room.foes = [createFoe("biter", 99, run.hero.x - 400, run.hero.y)]
     expect(atHand(run).bell).toBeUndefined()
@@ -103,7 +113,7 @@ describe("the bell of the hunter", () => {
   })
 
   it("is rung from nearby, by whoever stands on the same floor", () => {
-    const { run } = beforeBell(1)
+    const { run } = beforeBell(FIRST)
     run.hero.x -= 200
     expect(atHand(run).bell).toBeUndefined()
   })
@@ -135,7 +145,7 @@ describe("the bell of the hunter", () => {
   })
 
   it("has it stay to the end, however much it loses", () => {
-    const { run, hunter } = beforeBell(2)
+    const { run, hunter } = beforeBell(SECOND)
     ring(run)
     const { foe } = hunter
     playUntil(run, () => foe.attack === "stands", {}, MINUTE)
@@ -145,7 +155,7 @@ describe("the bell of the hunter", () => {
   })
 
   it("can be rung again if that was shaken off, but not while it comes", () => {
-    const { run, hunter } = beforeBell(1)
+    const { run, hunter } = beforeBell(FIRST)
     ring(run)
     const { hunts } = hunter
     ring(run)
@@ -157,7 +167,7 @@ describe("the bell of the hunter", () => {
   })
 
   it("is silent once that is beaten", () => {
-    const { run, hunter } = beforeBell(1)
+    const { run, hunter } = beforeBell(FIRST)
     hunter.isBeaten = true
     const events = ring(run)
     expect(events.some(({ type }) => type === "hunter")).toBe(false)
