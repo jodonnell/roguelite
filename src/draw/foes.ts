@@ -40,6 +40,7 @@ import { createRealmsView } from "./champions/realms"
 import { createGroundsView } from "./grounds"
 import {
   actsItsEnd,
+  goesTo,
   isAsleep,
   isUnbroken,
   runsOn,
@@ -290,6 +291,8 @@ type Fallen = {
   stands: number
   lasts: number
   isActing: boolean
+  /** It isn't broken, as it is a part of the window then. */
+  isGoing: boolean
 }
 
 /**
@@ -414,12 +417,14 @@ export const createFoesView = (
             isBeaten ||
             (!!kindOf(foe.kind).isBoss &&
               isWon(run.rooms[run.at]) &&
-              !isUnbroken(foe.kind) &&
-              !runsOn(foe.kind))
+              (actsItsEnd(foe.kind) ||
+                (!isUnbroken(foe.kind) && !runsOn(foe.kind))))
           const lasts = standsFor(foe.kind)
           const stands = isEnd ? lasts : 0
           const isActing = isEnd && actsItsEnd(foe.kind)
-          fallen.push({ foeView, direction, force, stands, lasts, isActing })
+          const isGoing = isActing && !!goesTo(foe.kind)
+          const how = { direction, force, stands, lasts, isActing, isGoing }
+          fallen.push({ foeView, ...how })
           if (isEnd) foeView.falter(0)
           else foeView.shatter(direction, isFlashing(), force, crowd)
         } else foeView.destroy()
@@ -445,7 +450,8 @@ export const createFoesView = (
           if (isHere && one.stands > 0) {
             one.stands -= 1
             if (!one.isActing) foeView.falter(1 - one.stands / one.lasts)
-            if (one.stands === 0)
+            if (one.stands === 0 && one.isGoing) foeView.view.visible = false
+            else if (one.stands === 0)
               foeView.shatter(direction, isFlashing(), force, 0)
             return true
           }

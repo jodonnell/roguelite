@@ -7,6 +7,7 @@ import { championGlasses } from "../champions"
 import { mustBeSeen } from "../sparks/place"
 import { openDoors } from "../sparks/doors"
 import {
+  actsItsEnd,
   burstBoss,
   isAsleep,
   isUnbroken,
@@ -71,8 +72,8 @@ export const falls = {
         return
       }
       // One of a pair is out of the way of the other at once.
-      if (isWon(run.rooms[run.at]) && !isUnbroken(kind) && !runsOn(kind))
-        showBossEnd(at, how, tools)
+      const isActed = actsItsEnd(kind) || (!isUnbroken(kind) && !runsOn(kind))
+      if (isWon(run.rooms[run.at]) && isActed) showBossEnd(at, how, tools)
       else burstBoss(at, how, tools)
       return
     }

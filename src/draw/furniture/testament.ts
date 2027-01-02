@@ -27,6 +27,7 @@ import {
 import { createHalo } from "../glass/halo"
 import { createPart } from "../glass/part"
 import { drawHero } from "../hero"
+import { HER_PLACE } from "../lords/notarantula"
 import { EMBER } from "../danger/hot"
 import type { FurnitureLook } from "./figure"
 
@@ -260,9 +261,9 @@ const drawMarks = (marks: Graphics, thing: Thing, time: number) => {
   if (name === "cat" && isToLeap) spotAt(toX, CAT.width / 2)
 }
 
-/** A free place in the web behind her: see `sealedWeb.ts`. */
-const LEAF = { x: 1178, y: 604, size: 1.3 }
-/** So long after she is gone, she is found to be on it. */
+/** Where she goes herself, and is a seal like the others. */
+const LEAF = { ...HER_PLACE, size: 1.3 }
+/** So long after her last blow she is there. */
 const JOINS = 72
 const LANDS = 16
 

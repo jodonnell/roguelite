@@ -62,6 +62,8 @@ export type LordLook<L extends LordName> = Readonly<{
     steps: number
     /** What is seen around it then. `way` is where the blow went: 1 or -1. */
     shows?: (at: PointData, way: number, tools: Tools) => void
+    /** It goes there, and is a part of the window from then on: nothing of it breaks. */
+    goesTo?: PointData
   }>
   /** It doesn't fall apart. */
   ends?: "stays whole" | "sits down" | "goes to bed" | "runs on"

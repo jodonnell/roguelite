@@ -454,6 +454,15 @@ const others: Readonly<Record<string, readonly Beat[]>> = {
     from(13, key(9, easeOut, sags)),
     from(36, hops),
   ],
+  // She signs for the last thing that she leaves, which is herself, and takes her thread.
+  "rest ends": [
+    key(5, overshoot, rears(0.35), arms(2.1, 0.6, 2, 0.5), { knot: -14 }),
+    from(10, key(8, thump, sags)),
+    from(20, lifts(true)),
+    from(29, signs(true)),
+    from(40, key(9, overshoot, hangs(0))),
+    from(52, key(16, easeOut, hangs(1.4), belly(46, 70, 0.1, 0.1))),
+  ],
   // So is she herself, as she is a ball of wax after all.
   "rest stamp": [
     key(3, thump, sticks),
