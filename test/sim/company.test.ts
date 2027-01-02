@@ -83,7 +83,10 @@ describe("the rooms further from the start", () => {
     for (const { run, at } of placesWith(() => true)) {
       const { foes, grid } = run.rooms[at]
       const { template } = run.castle.rooms[at]
-      const doors = readPicture(rooms[template]).doors.map(({ box }) => box)
+      // Who comes in by a door in the floor leaps up out of it.
+      const doors = readPicture(rooms[template]).doors.map(({ side, box }) =>
+        side === "bottom" ? { ...box, top: box.top - 5 * CELL } : box,
+      )
       for (const foe of foes.slice(drawnIn(template))) {
         const box = boxOf(foe)
         // The others of a swarm lie on both sides of who has come.
