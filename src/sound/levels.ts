@@ -24,7 +24,7 @@ const LEVELS: Readonly<Record<string, number>> = {
   "chandelier cut": 0.88,
   circumspect: 1.2,
   cousin: 0.85,
-  "crumbailiff roll": 1.33,
+  "crumbailiff roll": 0.72,
   "crumbailiff trick": 1.6,
   dandelord: 1.06,
   "dandelord trick": 0.88,

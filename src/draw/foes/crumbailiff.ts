@@ -446,6 +446,36 @@ const AT_EASE = {
   farHand: { turn: 1.9 },
 }
 
+/** On the floor, with its pin in its lap and its soles to the hero. */
+const SITS = {
+  pie: { turn: 0.04, x: -6, y: 17, tall: -0.13, wide: 0.1 },
+  lid: { turn: -0.13 },
+  hat: { turn: 0.2, x: 12, y: 3 },
+  nearArm: { turn: 1.42 },
+  nearHand: { turn: -1.1 },
+  pin: { turn: -0.3, x: 2, y: 9 },
+  farArm: { turn: 1.25 },
+  farHand: { turn: 1.65 },
+  farFoot: { x: 56, y: -15, turn: -0.95 },
+  nearFoot: { x: 32, y: -15, turn: -1.15 },
+  nearBrow: { y: 2, turn: -0.35 },
+  farBrow: { y: 2, turn: 0.35 },
+  nearWhisker: { turn: -0.5 },
+  farWhisker: { turn: 0.5 },
+}
+
+/** How each of them faced last, and when that changed. */
+const turns = new WeakMap<Foe, { facing: number; at: number }>()
+const TURNS_FOR = 13
+/** How much of a turn is left: 1 as it begins, and 0 once it is over. */
+const turnLeft = (foe: Foe, time: number) => {
+  const known = turns.get(foe) ?? { facing: foe.facing, at: -TURNS_FOR }
+  const isNew = known.facing !== foe.facing
+  const last = isNew ? { facing: foe.facing, at: time } : known
+  if (last !== turns.get(foe)) turns.set(foe, last)
+  return Math.max(0, 1 - (time - last.at) / TURNS_FOR)
+}
+
 /**
  * It bowls: back with the pin, and the lid goes up with its temper. Its other hand goes up
  * past its shoulder, and not out ahead: that is why it turns so far.
@@ -747,27 +777,22 @@ export const crumbailiff: FoeGlass = {
       steps: 4,
       ease: easeOut,
       next: [
+        { after: GASPS, pose: SITS, steps: 11, ease: overshoot },
         {
-          // And it sits down.
-          after: GASPS,
+          // It wipes its brow, and pulls itself together.
+          after: 36,
           pose: {
-            pie: { turn: 0.04, x: -6, y: 11, tall: -0.13, wide: 0.1 },
-            lid: { turn: -0.13 },
-            hat: { turn: 0.2, x: 12, y: 3 },
-            nearArm: { turn: 1.25 },
-            nearHand: { turn: -0.95 },
-            pin: { turn: -0.3, x: -6, y: 8 },
-            farArm: { turn: 1.5 },
-            farHand: { turn: 0.5 },
-            farFoot: { x: 4, y: -13, turn: -1.05 },
-            nearFoot: { x: 26, y: -14, turn: -1.15 },
-            nearBrow: { y: 2, turn: -0.35 },
-            farBrow: { y: 2, turn: 0.35 },
-            nearWhisker: { turn: -0.5 },
-            farWhisker: { turn: 0.5 },
+            ...SITS,
+            pie: { turn: -0.06, x: -4, y: 14, tall: -0.07, wide: 0.07 },
+            lid: { turn: -0.05 },
+            hat: { turn: -0.16, x: -2, y: -3 },
+            farArm: { turn: -0.75 },
+            farHand: { turn: 4 },
+            nearBrow: { y: -3, turn: -0.3 },
+            farBrow: { y: -3, turn: 0.3 },
           },
-          steps: 11,
-          ease: overshoot,
+          steps: 13,
+          ease: easeOut,
         },
       ],
     },
@@ -801,14 +826,16 @@ export const crumbailiff: FoeGlass = {
     const roll = Math.cos(march) * going
     const wail = isLost ? Math.sin(moodSteps * 0.5) : 0
 
-    const still = isCalm ? 1 - going : 0
+    /** It stands at ease only once it has stood for a while. */
+    const isSettled = isCalm ? Math.min(1, moodSteps / 50) : 0
+    const still = isSettled * (1 - going)
     /** It knocks on the floor with its pin, twice. */
     const knocks = (pulse(time, 210, 20, 15) + pulse(time, 210, 38, 15)) * still
     /** It sets its hat straight, and its moustache curls with pride. */
     const sets = Math.min(1, pulse(time, 210, 88, 64) * 1.8) * still
     const wiggles = sets * Math.sin(time * 0.36)
     /** It clears its throat, and its lid lifts. */
-    const huffs = pulse(time, 210, 168, 22) * (isCalm ? 1 : 0)
+    const huffs = pulse(time, 210, 168, 22) * isSettled
     const sway = Math.sin(time * 0.06) * still
 
     /** It swells more and more, until its lid can't be held. */
@@ -826,6 +853,10 @@ export const crumbailiff: FoeGlass = {
     const reaches =
       mood === "strike" && moodSteps > 20 ? Math.max(0, 1 - far / 260) : 0
 
+    /** It turns with a hop, and its hat comes after. */
+    const turning = turnLeft(foe, time)
+    const hop = Math.sin(turning * Math.PI)
+
     const isSpent = mood === "rest" && !isLost && moodSteps > GASPS
     const pant = isSpent ? Math.sin(moodSteps * 0.32) : 0
     const isSteaming = isSpent || strains > 0 || huffs > 0.2
@@ -834,12 +865,12 @@ export const crumbailiff: FoeGlass = {
 
     return {
       farFoot: {
-        y: -lift(0) * 15 - Math.max(0, waits) * 7,
+        y: -lift(0) * 20 - Math.max(0, waits) * 7 - hop * 11,
         x: Math.cos(march) * 12 * going,
         turn: -lift(0) * 0.5,
       },
       nearFoot: {
-        y: -lift(Math.PI) * 15 - Math.max(0, -waits) * 7,
+        y: -lift(Math.PI) * 20 - Math.max(0, -waits) * 7 - hop * 11,
         x: -Math.cos(march) * 12 * going,
         turn: -lift(Math.PI) * 0.5,
       },
@@ -847,19 +878,24 @@ export const crumbailiff: FoeGlass = {
         turn:
           sway * 0.045 +
           roll * 0.085 +
+          turning * 0.03 +
           wail * 0.07 +
           huffs * -0.07 +
           waits * 0.03 +
           rattle * 0.012,
         x: rattle * 1.2,
-        y: -Math.abs(Math.sin(march)) * 5 * going + knocks * 4 - huffs * 3,
+        y:
+          -Math.abs(Math.sin(march)) * 7 * going -
+          hop * 5 +
+          knocks * 4 -
+          huffs * 3,
         tall:
           (isCalm ? Math.sin(time * 0.085) * 0.022 : 0) +
           strains * 0.03 +
-          pant * 0.035 +
+          pant * 0.05 +
           huffs * 0.05 +
           sets * 0.05,
-        wide: pant * -0.02 - sets * 0.03,
+        wide: pant * -0.03 - sets * 0.03 - turning ** 2 * 0.3,
       },
       lid: {
         turn:
@@ -871,7 +907,7 @@ export const crumbailiff: FoeGlass = {
       },
       hat: {
         y: (isCalm ? -Math.sin(time * 0.085 - 0.6) * 1.6 : 0) + rattle * 2,
-        turn: roll * -0.05 + wiggles * 0.11,
+        turn: roll * -0.05 + wiggles * 0.11 - turning * 0.1,
       },
       filling: { y: rattle * 2 },
       nearArm: { turn: knocks * 0.28 + wail * 0.4 - reaches * 0.3 },
