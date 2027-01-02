@@ -10,9 +10,16 @@ import {
   type Spot,
 } from "@/src/sim/foes/nobodyMind"
 import { mix } from "./between"
-import { createFoeFigure, type FoeFigure } from "./foes/figure"
+import {
+  createFoeFigure,
+  type FoeFigure,
+  glowingOf,
+  picturesOf,
+} from "./foes/figure"
 import { nobody } from "./foes/nobody"
 import { GLOVES } from "./foes/nobodyGlove"
+import { preloadHalos } from "./glass/halo"
+import { preloadGlass } from "./glass/part"
 
 /*
  * Nobody, twice over. In the dark there is no more of him than lead and a shimmer, and
@@ -104,6 +111,9 @@ const litOf = (light: Light | null | undefined, box: Box) => {
 type Seen = Readonly<{ light: Light | null; hands: Hollow["hands"] }>
 
 export const createHollowFigure = (seed: number): FoeFigure => {
+  // Nothing is seen of him for a while, and by then his gloves are painted too.
+  preloadGlass(GLOVES.flatMap(picturesOf), "next")
+  preloadHalos(GLOVES.flatMap(glowingOf), "next")
   const dark = createFoeFigure(nobody, seed)
   const lit = createFoeFigure(nobody, seed)
   const [darkGloves, litGloves] = [0, 1].map(() =>

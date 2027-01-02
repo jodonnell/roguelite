@@ -8,6 +8,9 @@ import { begin, facingHim, him, lampOf } from "../../test/sim/foes/underTheBed"
 import { atBoss, play } from "../../test/sim/play"
 import { gameOf, type Scene } from "./stage"
 
+/** His coat is large, and is to be painted before he is seen. */
+const PAINT_MS = 9000
+
 type Moment = Readonly<{
   attack: string
   cracks?: number
@@ -57,6 +60,7 @@ const moment =
     return {
       game: gameOf(run),
       steps,
+      paints: PAINT_MS,
       step(_, now) {
         if (now === 20 && attack) {
           begin(run, attack, hand)
