@@ -187,11 +187,8 @@ export const preloadGlass = (
  * the others wait packed: to unpack one takes a frame or two.
  */
 export const restGlass = (pictures: readonly Glass[]) => {
-  for (const glass of pictures) {
-    lasting.delete(glass)
-    preloader.drop(glass)
-    if (preloader.isKnown(glass)) resting.add(glass)
-  }
+  for (const glass of pictures) lasting.delete(glass)
+  for (const glass of preloader.drop(pictures)) resting.add(glass)
 }
 
 /** Calls back as soon as a picture is painted, for those who cut it up. */

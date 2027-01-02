@@ -4,9 +4,11 @@ import {
   GlProgram,
   Graphics,
   Mesh,
+  type Renderer,
   Shader,
   type TextureSource,
   UniformGroup,
+  type WebGLRenderer,
 } from "pixi.js"
 import type { Camera } from "@/src/draw/camera"
 import { FAR } from "@/src/draw/moods/mood"
@@ -360,6 +362,8 @@ export const createScene = () => {
   const front = programOf(sheetOf("simple", true), "sheet-front")
   const far = programOf(outside, "outside")
   const falling = programOf(fall, "fall")
+  /** What the graphics card hasn't been told yet how to draw. */
+  const untold = [front, far, falling]
 
   const createLayer = () => ({
     view: new Container(),
@@ -403,6 +407,7 @@ export const createScene = () => {
     ],
   })
   let quality: Quality = "full"
+  let isTold = false
   let room: Size = { width: STAGE_WIDTH, height: STAGE_HEIGHT }
   let farFlip = 1
 
@@ -597,6 +602,17 @@ export const createScene = () => {
       if (layer === "wall") forgetHoles()
     },
     dropTile: drop,
+    /**
+     * Tells the graphics card how to draw a room, one thing in each call. Left to the first
+     * frame of a run, all of it together takes long enough to be seen.
+     */
+    tellNext(renderer: Renderer) {
+      const next = isTold ? untold.pop() : programs[quality]
+      isTold = true
+      if (!next || !("shader" in renderer)) return
+      const { shader } = renderer as WebGLRenderer
+      shader.bind(new Shader({ glProgram: next, resources: {} }), true)
+    },
     setQuality(to: Quality) {
       if (to === quality) return
       quality = to

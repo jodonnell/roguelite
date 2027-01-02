@@ -26,10 +26,11 @@ type Preloader<Key, Result> = Readonly<{
   ) => void
   /** It, if it is made. */
   get: (key: Key) => Result | undefined
-  /** It isn't needed after all, if nobody waits for it. What was begun is still made. */
-  drop: (key: Key) => void
-  /** Whether it is made, or about to be. */
-  isKnown: (key: Key) => boolean
+  /**
+   * These aren't needed after all. What was begun is still made, and what somebody waits
+   * for. Gives those of them that are made, or will be.
+   */
+  drop: (keys: readonly Key[]) => readonly Key[]
   /** It is made again if it is wanted again. */
   forget: (key: Key) => void
   /** Works for a part of a frame, if there is anything to do. */
@@ -99,13 +100,15 @@ export const createPreloader = <Key, Result>(
       jobs = [job, ...jobs.filter((other) => other !== job)]
     },
     get: (key) => made.get(key),
-    drop(key) {
+    drop(keys) {
+      const dropped = new Set(keys)
       jobs = jobs.filter(
-        (job) =>
-          job.key !== key || job.end || job.isNext || job.waiting.length > 0,
+        ({ key, end, isNext, waiting }) =>
+          !dropped.has(key) || end || isNext || waiting.length > 0,
       )
+      const left = new Set(jobs.map(({ key }) => key))
+      return keys.filter((key) => made.has(key) || left.has(key))
     },
-    isKnown: (key) => made.has(key) || jobs.some((job) => job.key === key),
     forget: (key) => made.delete(key),
     isLacking: () => jobs.some(isSeen),
     work({ ms, unseenMs = ms, mostSent = Infinity }) {

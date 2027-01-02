@@ -762,6 +762,7 @@ export const createRoomView = (): RoomView => {
     },
     load(renderer, isAwaited) {
       painters.goOn()
+      if (!shown) scene.tellNext(renderer)
       if (foreseen) collect(foreseen.run)
       const urgent = foreseen
         ? tilesAround(knownOf(foreseen.run, foreseen.run.at), foreseen.view, 0)
