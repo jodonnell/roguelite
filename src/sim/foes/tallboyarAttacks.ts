@@ -69,7 +69,7 @@ const shuts: Attack = {
 
 /** So long before he grabs, the cuff stays where it is. */
 export const AIMED_STEPS = 32
-const GRABS_SPEED = 18
+export const GRABS_SPEED = 18
 /** His sleeve stays stretched for so long, and one can walk on it. */
 const SLEEVE_STEPS = 210
 /** It comes out of the wall so far, to feel about. */
