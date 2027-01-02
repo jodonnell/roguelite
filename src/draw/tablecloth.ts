@@ -32,12 +32,13 @@ const cloth: Glass = [
       44,
       ...[...middles].reverse().flatMap((x) => [x, 74, x - WIDE / 2, 46]),
     ],
-    colors: ["#d8c4dc"],
-    light: 0.9,
+    // Calmer than he is, who stands before it.
+    colors: ["#a8949c"],
+    light: 0.64,
     outer: 5,
     painted: {
       deep: "#5a3c98",
-      high: "#fff2e0",
+      high: "#e8d0e4",
       round: 14,
       strokes: [
         line([-HALF, 30, HALF, 30], 3, { paint: "#8a62b8" }),
@@ -46,7 +47,7 @@ const cloth: Glass = [
           spot(round(x, 49, 3), "#f0b0a0"),
           wash([x + 36, 0, x + 40, 20, x + 38, 44], 9, 0.3),
         ]),
-        line([-HALF, 2, HALF, 2], 4, { paint: "light" }),
+        line([-HALF, 0, HALF, 0], 7, { paint: "#fff6e8", width: [6] }),
       ],
     },
   },
