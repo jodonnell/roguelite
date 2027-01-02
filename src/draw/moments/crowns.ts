@@ -4,6 +4,7 @@ import type { Run } from "@/src/sim/state"
 import { coronet } from "../champions/dress"
 import { GOLD, WHITE } from "../effects/look"
 import type { Tools } from "../effects/show"
+import type { Glass } from "../glass/paintPart"
 import { createPart, preloadGlass } from "../glass/part"
 
 /*
@@ -36,7 +37,7 @@ export const createCrowns = () => {
   const view = new Container()
   let crowns: Crown[] = []
 
-  const move = (crown: Crown, grid: Grid, { glint, ring }: Tools) => {
+  const move = (crown: Crown, grid: Grid, { glint }: Tools) => {
     const { position } = crown.view
     crown.age += 1
     if (crown.lain > 0) {
@@ -52,7 +53,6 @@ export const createCrowns = () => {
     if (wasRising && crown.vy >= 0) glint(position, 2.2, WHITE)
     const next = position.y + crown.vy
     if (crown.vy > 0 && isStoneAt(grid, position.x, next + LOW)) {
-      ring({ x: position.x, y: position.y + LOW }, 60, GOLD, 12)
       glint(position, 1.1, GOLD[1])
       crown.vy *= -BOUNCE
       crown.vx *= 0.5
@@ -78,8 +78,12 @@ export const createCrowns = () => {
         return false
       })
     },
-    throwUp({ x, y }: Readonly<{ x: number; y: number }>, way: number) {
-      const crown = new Container({ children: [createPart(crownGlass).view] })
+    throwUp(
+      { x, y }: Readonly<{ x: number; y: number }>,
+      way: number,
+      own: Glass = crownGlass,
+    ) {
+      const crown = new Container({ children: [createPart(own).view] })
       const [part] = crown.children
       part.y = LOW
       crown.position.set(x, y - 40)

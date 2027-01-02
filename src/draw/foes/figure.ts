@@ -175,6 +175,8 @@ export type FoeGlass = Readonly<{
   scatters?: number
   /** It falls apart into these colors. */
   splinters: readonly string[]
+  /** What a champion has on its head, and is thrown up as it falls. */
+  crown?: Glass
 }>
 
 const SCALE = 0.7

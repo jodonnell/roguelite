@@ -133,12 +133,16 @@ export const dress = (
       },
     ]),
   )
+  const all = { ...recolored, ...parts }
+  const worn = all[crown]
   return {
     ...plain,
+    crown: worn.glass ?? worn.looks?.idle,
     // It has more weight, and stands firmer.
     gives: 0.6 * (plain.gives ?? 1),
     scale: (plain.scale ?? 0.7) * (champions[kind]?.size ?? 1) * fits,
-    parts: { ...recolored, ...parts },
+    // That is thrown up as it falls, and nothing else is made of it.
+    parts: { ...all, [crown]: { ...worn, isLost: true } },
     poses: {
       ...mergePoses(plain.poses, { ...hailing(crown), ...poses }),
       ...own,
