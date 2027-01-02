@@ -72,6 +72,15 @@ const mustache: Glass = [1, -1].map((way) => ({
   painted: { deep: "#180a40", high: "#b89aff" },
 }))
 
+const HIDDEN = { wide: -1, tall: -1 }
+/** As it is while it neither pumps nor has run into something. */
+const STANDS = {
+  dent: HIDDEN,
+  belly: HIDDEN,
+  gulp1: HIDDEN,
+  gulp2: HIDDEN,
+}
+
 /** It was a common oilcan once. Now it is a duke, by its own account. */
 export const slipsmith = dress("slipsmith", {
   crown: "crown",
@@ -88,62 +97,67 @@ export const slipsmith = dress("slipsmith", {
     "#40408a": "#5a3ab0",
     "#ff8ae0": "#ffe27a",
     "#a03ad0": "#d0802c",
+    "#6a38e0": "#e8a83a",
+    "#1e0c66": "#8a3a2c",
+    "#dcb4ff": "#fff2b0",
+    "#b07af0": "#ffe89a",
     "#7a2a4a": "#d89a3a",
   },
   parts: {
-    rag: {
-      at: [-24, -58],
-      late: 0.4,
-      bends: [2.3, 1.9, 1.7],
+    cape: {
+      on: "can",
+      at: [-30, -64],
+      late: 0.3,
+      bends: [1.95, 1.7, 1.6],
       isBehind: true,
       glass: cape,
     },
     crown: {
       on: "can",
-      at: [-4, -80],
+      at: [-38, -72],
       late: 0.15,
       hops: 0.6,
-      glass: coronet(40, 27, 3, "#7ae0ff"),
+      glass: coronet(46, 31, 3, "#7ae0ff"),
     },
-    mustache: { on: "can", at: [15, -28], late: 0.3, glass: mustache },
-    farGlove: { at: [-18, -36], isBehind: true, late: 0.12, glass: glove },
-    nearGlove: { at: [20, -28], late: 0.12, glass: glove },
+    mustache: { on: "face", at: [13, 20], late: 0.3, glass: mustache },
+    farGlove: {
+      on: "can",
+      at: [50, -40],
+      isBehind: true,
+      late: 0.12,
+      glass: glove,
+    },
+    nearGlove: { on: "arm", at: [48, 0], glass: glove },
   },
   poses: {
-    idle: {
-      pose: {
-        dent: { wide: -1, tall: -1 },
-        farGlove: { turn: 2.6 },
-        nearGlove: { turn: 0.5 },
-      },
-    },
+    idle: { pose: { dent: HIDDEN, farGlove: { turn: 0.7 } } },
     "idle hail": {
       pose: {
-        dent: { wide: -1, tall: -1 },
+        ...STANDS,
         crown: { y: -25, turn: 0.3 },
-        nose: { turn: -0.3 },
-        farGlove: { turn: 2.6 },
-        nearGlove: { turn: 0.9, x: -4 },
+        nose: { turn: 0.2 },
+        arm: { turn: -1.3 },
+        rag: { turn: 1.3 },
+        farGlove: { turn: 0.7 },
       },
       steps: 14,
       ease: overshoot,
     },
-    // Its hands stay out of the way while it pumps itself up.
-    windup: {
-      pose: { farGlove: { turn: 2.6 }, nearGlove: { turn: 0.5 } },
-    },
-    strike: {
-      pose: { farGlove: { turn: 2.2 }, nearGlove: { turn: 0.9 } },
-    },
+    // That hand stays out of the way while the other one pumps.
+    windup: { pose: { farGlove: { turn: 0.5 } } },
+    strike: { pose: { farGlove: { turn: -0.3 } } },
     // It rubs its hands, and gets down.
     "windup trick": {
       pose: {
-        dent: { wide: -1, tall: -1 },
-        can: { wide: 0.12, tall: -0.14, turn: -0.18, x: -8 },
-        nose: { turn: -0.5, x: -8 },
-        farGlove: { x: 44, y: -10, turn: 0.2 },
-        nearGlove: { x: -6, y: -12, turn: -0.7 },
-        lever: { x: -2, turn: -0.5 },
+        ...STANDS,
+        can: { wide: 0.12, tall: -0.16, turn: -0.18, x: -8 },
+        nose: { turn: -0.6 },
+        nose2: { turn: -0.4 },
+        nose3: { turn: 0.3 },
+        tip: { turn: 0.3 },
+        arm: { turn: 0.35 },
+        rag: { turn: -0.35 },
+        farGlove: { x: -26, y: 6, turn: -2.6 },
       },
       steps: 14,
       ease: overshoot,
@@ -151,43 +165,46 @@ export const slipsmith = dress("slipsmith", {
     // On its heels, with both hands out.
     "strike trick": {
       pose: {
-        dent: { wide: -1, tall: -1 },
+        ...STANDS,
         can: { turn: -0.34, x: -6, y: 4 },
-        nose: { turn: 0.5 },
-        farFoot: { turn: -0.8, x: 24, y: -4 },
-        nearFoot: { turn: -0.8, x: 14, y: -4 },
-        farGlove: { x: 50, y: -26, turn: -0.1, wide: 0.15, tall: 0.15 },
-        nearGlove: { x: 4, y: 4, wide: 0.2, tall: 0.2 },
+        nose: { turn: -0.5 },
+        nose2: { turn: -0.5 },
+        nose3: { turn: -0.3 },
+        tip: { turn: -0.2 },
+        farFoot: { turn: -0.8, x: 40, y: -6 },
+        nearFoot: { turn: -0.8, x: 26, y: -6 },
+        arm: { turn: -0.2 },
+        rag: { turn: 1.6 },
+        farGlove: { x: 8, y: -12, turn: -0.3 },
         crown: { turn: -0.3, x: -4 },
       },
       steps: 5,
       ease: overshoot,
     },
-    rest: {
-      pose: {
-        dent: { wide: -1, tall: -1 },
-        can: { turn: 0.1, tall: -0.05 },
-        farGlove: { turn: 2.2 },
-        nearGlove: { turn: 0.8 },
-      },
-      steps: 8,
-    },
+    rest: { pose: { farGlove: { turn: 0.8 } } },
     // On its back side, with its hands on the floor.
     "rest dazed": {
       pose: {
-        can: { wide: -0.14, tall: -0.12, turn: -0.2, x: -8 },
-        nose: { turn: 1.05, wide: -0.12 },
-        crown: { turn: 0.5, x: 14, y: 6 },
-        farGlove: { turn: 1.9, y: 14, x: 6 },
-        nearGlove: { turn: 1.3, y: 14 },
-        farFoot: { turn: 0.2, x: 6 },
-        nearFoot: { turn: -0.25, x: -4 },
+        belly: HIDDEN,
+        gulp1: HIDDEN,
+        gulp2: HIDDEN,
+        can: { wide: -0.1, tall: -0.14, turn: -0.2, x: -8, y: 8 },
+        nose: { turn: 0.75 },
+        nose2: { turn: 0.9 },
+        nose3: { turn: 0.7 },
+        tip: { turn: 0.3 },
+        crown: { turn: 0.5, x: 14, y: 4 },
+        arm: { turn: 1.9 },
+        rag: { turn: -1.9 },
+        farGlove: { turn: 1.3, y: 8 },
+        farFoot: { turn: -1, x: 80, y: -12 },
+        nearFoot: { turn: -1.15, x: 52, y: -12 },
       },
       steps: 6,
       ease: overshoot,
     },
   },
-  fits: 0.84,
+  fits: 0.94,
   glow: { color: "#c08a2a", floor: "#ffe27a" },
   splinters: [BUTTER, VIOLET, GLOVE, GOLD, "#fffbd0"],
 })
