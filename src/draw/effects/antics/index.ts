@@ -152,12 +152,14 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
     },
   },
   lumbago: {
-    dark(at, { burst, say, shakeBy }) {
+    dark(at, { after, burst, say, shakeBy }) {
       burst(at, { count: 8, colors: GOLD, vy: -7, speed: 6, size: 16 })
-      say(
-        "my back!",
-        { x: at.x, y: at.y - 170 },
-        { color: "#ffe08a", size: 0.8 },
+      after(8, () =>
+        say(
+          "my back!",
+          { x: at.x, y: at.y - 170 },
+          { color: "#ffe08a", size: 0.8 },
+        ),
       )
       shakeBy(11)
     },
