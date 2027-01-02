@@ -81,36 +81,99 @@ describe("the pair quarrels", () => {
   })
 })
 
-describe("the pair learns", () => {
-  /** He barges at the hero, with her in between, or she is hit by something else. */
+describe("the pair in a brawl", () => {
+  /** He barges at the hero, with her in between. */
   const barge = (run: Run) => {
-    const bellows = begin(run, "huffkin", "barge", 24 * CELL)
+    begin(run, "huffkin", "barge", 24 * CELL)
     const pipe = get(run, "treble")
     Object.assign(pipe, { x: 12 * CELL, mood: "idle", attack: "ready" })
     pipe.moodSteps = 0
-    let hasQuarrelled = false
-    let isWary = false
-    for (let i = 0; i < 150 && !hasQuarrelled; i += 1) {
+    for (let i = 0; i < 150 && !isQuarrel(run); i += 1) {
       placeHero(run, 5 * CELL)
       run.hero.safeSteps = 100
-      const events = play(run, {}, 1)
-      hasQuarrelled = isQuarrel(run)
-      isWary ||= events.some(({ type }) => type === "wary")
+      play(run, {}, 1)
     }
-    return { bellows, hasQuarrelled, isWary }
+    return isQuarrel(run)
   }
 
-  it("not to fall for the same twice in a row", () => {
+  it("falls for the same again and again", () => {
     const run = inFight()
-    expect(barge(run)).toMatchObject({ hasQuarrelled: true, isWary: false })
-    expect(barge(run)).toMatchObject({ hasQuarrelled: false, isWary: true })
+    for (let i = 0; i < 3; i += 1) expect(barge(run)).toBe(true)
   })
 
-  it("and forgets it over something else", () => {
+  it("hurts both again and again, and fells neither", () => {
+    const run = inFight()
+    const both = pairOf(run)
+    barge(run)
+    placeHero(run, 2 * CELL)
+    both[0].health = 1
+    const before = both[1].health
+    const lost = new Set<number>()
+    watch(run, 400, () => {
+      if (isQuarrel(run)) lost.add(before - both[1].health)
+    })
+    expect(lost.size).toBeGreaterThan(3)
+    expect(both[0].health).toBe(1)
+  })
+
+  it("does no harm to who stands in the middle of it", () => {
     const run = inFight()
     barge(run)
-    for (const foe of pairOf(run)) foe.wary = "puffs"
-    expect(barge(run).hasQuarrelled).toBe(true)
+    const [one, other] = pairOf(run)
+    placeHero(run, (one.x + other.x) / 2)
+    playUntil(run, () => !isQuarrel(run))
+    expect(isUnhurt(run)).toBe(true)
+  })
+
+  it("begins by itself once a third of them is gone, and then never again", () => {
+    const run = inFight()
+    placeHero(run, 3 * CELL)
+    for (const foe of pairOf(run)) foe.health *= 0.6
+    watch(run, 1)
+    expect(isQuarrel(run)).toBe(true)
+    playUntil(run, () => {
+      run.hero.safeSteps = 100
+      return !isQuarrel(run)
+    })
+    watch(run, 5)
+    expect(isQuarrel(run)).toBe(false)
+  })
+})
+
+describe("enough blows in a row", () => {
+  /** Strikes one of them so often, so many steps apart. Tells whether it fell over. */
+  const strike = (kind: Foe["kind"], blows: number, apart: number) => {
+    const run = inFight()
+    const foe = begin(run, kind, kind === "huffkin" ? "puffs" : "scale")
+    placeHero(run, 2 * CELL)
+    let isFlat = false
+    for (let i = 0; i < blows; i += 1) {
+      hurtFoe(run, foe, foe.health / 40, 1, { kind: "swing" })
+      watch(run, apart, () => (isFlat ||= stateOf(foe) === "rest flat"))
+    }
+    return isFlat
+  }
+
+  it.each(["huffkin", "treble"] as const)("knock %s over", (kind) => {
+    expect(strike(kind, 7, 10)).toBe(true)
+    expect(strike(kind, 3, 10)).toBe(false)
+  })
+
+  it("aren't in a row if they are far apart", () => {
+    expect(strike("huffkin", 7, 200)).toBe(false)
+  })
+
+  it("have her lie there, and get up where she stood", () => {
+    const run = inFight()
+    const pipe = begin(run, "treble", "scale")
+    const { x, width, height } = pipe
+    hurtFoe(run, pipe, 200, 1, { kind: "swing" })
+    watch(run, 30)
+    expect(pipe.width).toBeCloseTo(height)
+    expect(pipe.height).toBeCloseTo(width)
+    playUntil(run, () => pipe.mood !== "rest")
+    expect([pipe.width, pipe.height]).toEqual([width, height])
+    expect(Math.abs(pipe.x - x)).toBeLessThan(CELL)
   })
 })
 
@@ -238,6 +301,24 @@ describe("one of the pair is stopped", () => {
   })
 })
 
+describe("his dust struck back", () => {
+  it("chokes him, by any blade", () => {
+    const run = inFight()
+    const bellows = begin(run, "huffkin", "puffs", 20 * CELL)
+    get(run, "treble").x = 28 * CELL
+    placeHero(run, 12 * CELL)
+    run.hero.facing = 1
+    for (let i = 0; i < 300 && bellows.attack !== "flat"; i += 1) {
+      const isNear = run.shots.some(
+        ({ x }) => x - run.hero.x < run.stats.reach + 60,
+      )
+      play(run, { attack: isNear && i % 2 === 0 }, 1)
+    }
+    expect(stateOf(bellows)).toBe("rest flat")
+    expect(isUnhurt(run)).toBe(true)
+  })
+})
+
 describe("a swing that meets both of the pair", () => {
   it("makes no clang if one of them can be hit", () => {
     const run = inFight()
@@ -295,23 +376,14 @@ describe("each hero's knack has its moment with the pair", () => {
     expect(stateOf(bellows)).toBe("idle ready")
   })
 
-  it("nor can might alone stop the same one twice in a row", () => {
+  it("and does so each time", () => {
     const run = inFight()
     const [bellows] = pairOf(run)
-    const hit = () => {
+    for (let i = 0; i < 3; i += 1) {
       Object.assign(bellows, { mood: "windup", attack: "barge", moodSteps: 0 })
       hurtFoe(run, bellows, 10, 1, { kind: "knack", isMighty: true })
-      return bellows.mood
+      expect(stateOf(bellows)).toBe("rest flat")
     }
-    expect([hit(), hit()]).toEqual(["rest", "windup"])
-    // Once it has done what it meant to, it can be caught again.
-    placeHero(run, 3 * CELL)
-    watch(run, 1)
-    playUntil(run, () => {
-      run.hero.safeSteps = 100
-      return bellows.mood === "rest"
-    })
-    expect(hit()).toBe("rest")
   })
 
   it("flour that he breathes in makes Huffkin sneeze, and is gone", () => {

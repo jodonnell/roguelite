@@ -18,6 +18,6 @@ export const huffkin = {
     ideas: { rope: "rope", umbrella: "umbrella" },
   },
   shots: {
-    puff: { trinket: "ribbon" },
+    puff: { batted: 1, trinket: "ribbon" },
   },
 } as const satisfies Lord

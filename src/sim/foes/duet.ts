@@ -10,10 +10,11 @@ import { type Opening, opensFor } from "./opening"
 
 /*
  * How Huffkin and Dame Treble fight together: a bellows and an organ pipe, who
- * can't agree on which of them makes the music. At first they take turns, and play
- * together now and then. Weakened, they no longer wait for each other to be done.
- * What one of them does can be turned against the other, and that is how to win.
- * And once one of them has fallen, the other has to do without.
+ * can't agree on which of them makes the music. Each blow at them counts in full. At
+ * first they take turns, and both pant after every two attacks. Once a third of them is
+ * gone they brawl, and then they take the hero in the middle. Whenever one of them hits
+ * the other by mistake, they brawl again. And once one has fallen, the other has to do
+ * without.
  */
 
 /** One attack, as one of the two does it. */
@@ -26,8 +27,8 @@ export type Turn = Readonly<{
   windup?: (foe: Foe, run: Run) => void
   /** Does a step of the strike. Tells whether it is over. */
   strike: (foe: Foe, run: Run) => boolean
-  /** What its rest is called, if not as the attack. */
-  endsIn?: string
+  /** It slides on for a while as it rests, and doesn't stop dead. */
+  slides?: boolean
 }>
 
 /** What one of the two can do, and how it gets about in between. */
@@ -42,13 +43,23 @@ type Player = Readonly<{
 export const HEALTH = 900
 const ENTRANCE_STEPS = 150
 const GRIEF_STEPS = 120
-const QUARREL_STEPS = 100
-/** For so long one that was stopped in what it did has lost the tune. */
-const FLAT_STEPS = 90
-/** Whoever is struck while it is out of breath stays so for this much longer at least. */
-const GASP_STEPS = 50
-/** Then it has had enough of that, and gets up all the same. */
-const MOST_GASPS = 4
+/** They go for each other so often, and each time takes this from both. */
+const BUMPS = 4
+export const BUMP_EVERY = 34
+const BUMP_COSTS = HEALTH * 0.025
+const QUARREL_STEPS = BUMPS * BUMP_EVERY + 30
+/** How far apart their middles are as they meet, and between two times. */
+const BUMPED_APART = 108
+const STANDS_OFF = 190
+const BUMP_SPEED = 17
+/** For so long one that has lost the tune lies there. */
+export const FLAT_STEPS = 120
+/** Blows that take so much from one in a row knock it over. What was long ago counts less. */
+const STAGGERS = HEALTH * 0.13
+const FORGETS = STAGGERS / (60 * 9)
+const STAGGER_FREEZE = 12
+/** After a few attacks both of them pant. */
+const PANT_STEPS = 76
 /** They fly at each other for so long, if a thread is tugged. */
 const TUGGED_STEPS = 14
 const FASTEST_TUG = 60
@@ -57,13 +68,13 @@ const TUG_PART = 5.4
 
 /** Between two attacks, both only look at the hero for so long. */
 const BREATH_STEPS = 10
-/** With less than this part of all their health, they no longer wait so long. */
-const HASTY_BELOW = 0.8
 const HASTY_BREATH_STEPS = 5
+/** With less than this part of all their health, they begin to play as one. */
+const ROUSED_BELOW = 2 / 3
 /** While one is out of breath for so long, the other begins, and covers it. */
 const OVERLAP_STEPS = 44
 const HASTY_OVERLAP_STEPS = 30
-/** Weakened, he joins in once her notes have hung there for so long. */
+/** Later on, he joins in once her notes have hung there for so long. */
 const SCALE_ALONE = 30
 /** What their times are for one that is alone, and for one that is nearly done. */
 const ALONE = 0.88
@@ -72,26 +83,36 @@ const NEARLY_DONE = 0.76
 /** One that is left takes heart: it has at least this part of its health. */
 const HEART = 0.4
 
-/**
- * Who is next: one of them, or the two as one. One of them has an odd number of turns,
- * so that its two attacks meet others of its partner the next time round.
- */
+/** In this turn of theirs, both only get their breath back. */
+const PANT = "pant"
+/** Who is next: one of them, the two as one, or nobody for a while. */
 const AT_FIRST = [
   "huffkin",
   "treble",
-  "huffkin",
-  "treble",
+  PANT,
   "chord",
   "treble",
+  PANT,
+  "huffkin",
+  "treble",
+  PANT,
+  "treble",
+  "huffkin",
+  PANT,
 ] as const
 const LATER = [
-  "treble",
-  "huffkin",
   "skylark",
   "huffkin",
+  PANT,
   "treble",
   "huffkin",
+  PANT,
   "chord",
+  "treble",
+  PANT,
+  "huffkin",
+  "treble",
+  PANT,
 ] as const
 
 /** Something new comes after so many turns at the latest. */
@@ -113,6 +134,7 @@ const VOICE_SIZE = 56
 const VOICE_DAMAGE = 18
 export const SWELLS = 24
 
+const MIDDLE = (SCREEN_COLUMNS * CELL) / 2
 const LEFTMOST = 3 * CELL
 const RIGHTMOST = (SCREEN_COLUMNS - 3) * CELL
 export const inRoom = (x: number) => clamp(x, LEFTMOST, RIGHTMOST)
@@ -180,6 +202,11 @@ export const gather = (foe: Foe, run: Run): boolean => {
   return isThere && foe.isGrounded && other.isGrounded
 }
 
+/** All that they have in the air, or in the floor, is gone. */
+const clear = (run: Run) => {
+  run.shots = run.shots.filter(({ isFriendly }) => isFriendly)
+}
+
 /** What still swells or hangs there is never sung to its end. */
 const hush = (run: Run) => {
   run.shots = run.shots.filter(
@@ -189,11 +216,13 @@ const hush = (run: Run) => {
 
 /** Both have had enough of each other, and see nothing else. */
 const quarrel = (run: Run, both: readonly Foe[]) => {
-  hush(run)
+  clear(run)
   for (const foe of both) {
     setMood(foe, "rest")
     foe.attack = "quarrel"
+    foe.wary = ""
     foe.vx = 0
+    foe.vy = 0
   }
   const x = (both[0].x + both[1].x) / 2
   const y = both[0].y - both[0].height
@@ -202,24 +231,40 @@ const quarrel = (run: Run, both: readonly Foe[]) => {
 
 /**
  * One of them has hurt the other by what was meant for the hero, which is the best
- * that can happen to the hero. But they don't fall for the same twice in a row: then
- * the other one ducks. Tells whether they quarrel.
+ * that can happen to the hero. Tells whether they quarrel.
  */
-export const fallOut = (foe: Foe, run: Run, over = foe.attack): boolean => {
+export const fallOut = (foe: Foe, run: Run): boolean => {
   const other = otherOf(foe, run)
-  if (!other || [foe.wary, other.wary].includes(over)) return false
-  foe.wary = over
-  other.wary = over
+  if (!other || foe.attack === "quarrel") return false
   quarrel(run, [foe, other])
   return true
 }
 
-/** So near the other one is seen to be on its guard, and hops out of the way. */
-const HOP_ASIDE = 21
-export const hopOver = (foe: Foe, run: Run) => {
-  if (!foe.isGrounded || foe.mood !== "idle") return
-  foe.vy = -HOP_ASIDE
-  run.events.push({ type: "wary", x: foe.x, y: foe.y - foe.height })
+/** They fly at each other again and again, and it hurts both. */
+const brawl = (foe: Foe, run: Run, other: Foe) => {
+  foe.facing = other.x < foe.x ? -1 : 1
+  const since = foe.moodSteps % BUMP_EVERY
+  const nth = Math.floor(foe.moodSteps / BUMP_EVERY)
+  // They draw back first, and come together just as the next one is due.
+  const isOver = nth >= BUMPS
+  const apart = since > BUMP_EVERY - 12 && !isOver ? BUMPED_APART : STANDS_OFF
+  const isLeft = foe.x === other.x ? foe.kind === "huffkin" : foe.x < other.x
+  const half = STANDS_OFF / 2
+  const middle = clamp((foe.x + other.x) / 2, LEFTMOST + half, RIGHTMOST - half)
+  goTo(foe, middle + ((isLeft ? -1 : 1) * apart) / 2, BUMP_SPEED)
+  // He tells it for both.
+  const isDue = since === 0 && nth > 0 && nth <= BUMPS
+  if (!isDue || foe.kind !== "huffkin") return
+  for (const one of [foe, other]) {
+    one.health = Math.max(1, one.health - BUMP_COSTS)
+  }
+  run.events.push({
+    type: "antic",
+    foe: "huffkin",
+    what: "bumps",
+    x: middle,
+    y: foe.y - foe.height * 0.7,
+  })
 }
 
 /** What they do as one. The last two are new ideas: see `ideas.ts`. */
@@ -229,7 +274,7 @@ const AS_ONE: readonly string[] = ["chord", "skylark", "rope", "umbrella"]
 export const joins = ({ attack }: Foe, what: string) =>
   attack === what || attack === TO + what
 
-/** It was stopped in what it did, and has to find the tune again. */
+/** It was stopped in what it did, or has had too much: over it goes. */
 const goFlat = (foe: Foe, run: Run) => {
   const other = otherOf(foe, run)
   const isAsOne = AS_ONE.includes(foe.attack) && other?.attack === foe.attack
@@ -239,41 +284,54 @@ const goFlat = (foe: Foe, run: Run) => {
   foe.attack = "flat"
   foe.vx = 0
   foe.vy = 0
+  // Whether she lies there already.
+  foe.aimY = foe.kind === "treble" && foe.aimX !== 0 ? 1 : 0
+  if (foe.aimY === 0) foe.facing = foe.x < MIDDLE ? 1 : -1
+  run.freeze = Math.max(run.freeze, STAGGER_FREEZE)
   run.events.push({ type: "flat", x: foe.x, y: foe.y - foe.height })
 }
 
-/** What it is on its guard against once might alone has stopped it. */
-const MIGHT = "might"
-const isStoppable = ({ mood, wary }: Foe) => mood !== "idle" && wary !== MIGHT
+/** Lost in a tussle, or on the floor already. */
+const isOut = ({ mood, attack }: Foe) =>
+  mood === "rest" && ["flat", "quarrel", "knot"].includes(attack)
 
 /**
- * Only what is struck at the right moment stops it, or what nothing withstands. But
- * might alone needs something to stop, and doesn't do so twice in a row: a hero with
- * many mighty blows would never let them get to anything.
+ * Whatever of theirs is struck back at one of them knocks it over, and so does what
+ * nothing withstands, if there is something to stop. All others need the right moment.
  */
 export const counterOf = (
   isAnswer: (foe: Foe, kind: BlowKind) => boolean,
 ): NonNullable<FoeKind["counter"]> => ({
   isMet: (foe, kind, isMighty) =>
-    // Her last notes still fall while she is out of breath, and count as well.
-    (foe.mood !== "rest" || (isMighty && foe.attack === "scale")) &&
-    ((isMighty && (kind === "shot" || isStoppable(foe))) ||
+    !isOut(foe) &&
+    ((isMighty && (kind === "shot" || foe.mood !== "idle")) ||
       (kind !== "find" && isAnswer(foe, kind))),
-  answer(foe, run, kind) {
-    const isByMight = kind !== "shot" && !isAnswer(foe, kind)
-    goFlat(foe, run)
-    if (isByMight) foe.wary = MIGHT
-  },
+  answer: goFlat,
 })
+
+/** Enough blows in a row knock it over, whatever it does. */
+const feelBlows = (foe: Foe, run: Run) => {
+  const { lost, was } = foe.felt ?? { lost: 0, was: foe.health }
+  const isSpared = isOut(foe) || foe.safeSteps > 0
+  const now = lost + Math.max(0, was - foe.health) - FORGETS
+  const isTooMuch = !isSpared && now >= STAGGERS
+  const left = isSpared || isTooMuch ? 0 : Math.max(0, now)
+  foe.felt = { lost: left, was: foe.health }
+  if (isTooMuch) goFlat(foe, run)
+}
 
 /** He sneezes. */
 export const sneeze = goFlat
 
+const TUG = "tug"
 /** Sewn together, they are flung at each other. */
 export const isTugged = (foe: Foe, run: Run): boolean => {
   const other = otherOf(foe, run)
   if (!other || foe.safeSteps > 0) return false
-  if (!fallOut(foe, run, "tug")) return false
+  // A thread is in her hand all the time, so that alone doesn't do it twice in a row.
+  if ([foe.wary, other.wary].includes(TUG) || !fallOut(foe, run)) return false
+  foe.wary = TUG
+  other.wary = TUG
   for (const [one, mate] of [
     [foe, other],
     [other, foe],
@@ -285,10 +343,23 @@ export const isTugged = (foe: Foe, run: Run): boolean => {
   return true
 }
 
-/** Weakened, or alone: they do more, and wait less. */
+/** They have made up, or one is alone: then they do more, and wait less. */
 export const isRoused = (foe: Foe, run: Run): boolean => {
   const other = otherOf(foe, run)
-  return !other || foe.health + other.health < 2 * HEALTH * HASTY_BELOW
+  return !other || foe.cracks > 0
+}
+
+/** Once a third of them is gone, each says that it was the other's fault. */
+const turn = (foe: Foe, run: Run, other: Foe): boolean => {
+  const isWeak = foe.health + other.health < 2 * HEALTH * ROUSED_BELOW
+  const areBusy = [foe, other].some(({ attack }) => attack === "entrance")
+  if (!isWeak || foe.cracks > 0 || areBusy) return false
+  for (const one of [foe, other]) {
+    one.cracks = 1
+    one.turns = 0
+  }
+  quarrel(run, [foe, other])
+  return true
 }
 
 export const paceOf = ({ isAlone, health }: Foe) =>
@@ -310,35 +381,20 @@ const STANDING = [
 /** Only one that comes at the hero hurts who touches it. */
 export const isHarmless = ({ mood, attack }: Foe) =>
   mood !== "strike" || STANDING.includes(attack)
-/** Full of air, it only gives way under a blow, which counts for so little. */
-const MUFFLED = 0.12
-/**
- * An idea of theirs takes a while, and so a blow counts for more where it has gone wrong:
- * bound by their own rope, and he with his umbrella over his ears.
- */
-const HANDS_FULL = 0.45
-const OPEN: Partial<Record<string, number>> = { knot: 1.7, umbrella: 1.5 }
-/** They have hurt each other, or were stopped: that was well done, and pays. */
-const WELL_DONE: Partial<Record<string, number>> = { quarrel: 1.5, flat: 1.5 }
-/**
- * A blow always does something, so that nobody has to wait. But it only counts in full
- * once one of them is out of breath, and the good answers get them there. What finds
- * do goes by what a blow has done already.
- */
-export const yields = ({ kind: who, mood, attack }: Foe, kind: BlowKind) => {
-  // He has no hand left to hold his bellows shut.
-  const isFull = who === "huffkin" && attack === "umbrella"
-  if (isFull && mood === "strike" && kind !== "find") return HANDS_FULL
-  if (mood !== "rest") return kind === "find" ? 1 : MUFFLED
-  const isOfIdea = who === "huffkin" || attack === "knot"
-  return WELL_DONE[attack] ?? (isOfIdea ? OPEN[attack] : null) ?? 1
-}
+/** Whoever lies on the floor, brawls or is bound feels a blow so many times over. */
+const LIES_OPEN = 1.5
+export const softness = (foe: Foe) => (isOut(foe) ? LIES_OPEN : 1)
 
 /** Has nothing to do just now. */
 export const isFree = ({ mood, attack }: Foe) =>
   mood === "idle" && !attack.startsWith(TO) && attack !== "entrance"
 
 const begin = (foe: Foe, attack: string) => {
+  if (attack === PANT) {
+    setMood(foe, "rest")
+    foe.attack = PANT
+    return
+  }
   setMood(foe, "idle")
   foe.attack = TO + attack
 }
@@ -404,7 +460,7 @@ const takeTurn = (
   const isEager = !foe.hasTried && !other.hasTried && turns >= TRIED_AFTER
   const next = idea && (isEager || planned === "chord") ? idea : planned
   const isOtherFree = isFree(other) && other.moodSteps >= breath
-  if (AS_ONE.includes(next)) {
+  if (next === PANT || AS_ONE.includes(next)) {
     if (!isOtherFree) return
     begin(foe, next)
     begin(other, next)
@@ -419,7 +475,9 @@ const takeTurn = (
     other.mood === "rest" &&
     other.attack !== "quarrel" &&
     other.moodSteps >= covers &&
-    run.shots.every((shot) => shot.isFriendly || isPast(shot, run))
+    run.shots.every(
+      (shot) => shot.isFriendly || shot.isDown || isPast(shot, run),
+    )
   // Between two of her notes there is room to answer him as well.
   const isUnderScale =
     isHasty && other.attack === "scale" && isOver(other, SCALE_ALONE)
@@ -451,13 +509,16 @@ const mourn = (foe: Foe, run: Run) => {
   run.shots = run.shots.filter(({ isFriendly }) => isFriendly)
 }
 
-const QUARREL: Turn = {
+const onlyRests = (restSteps: number): Turn => ({
   windupSteps: 0,
-  restSteps: QUARREL_STEPS,
+  restSteps,
   strike: () => true,
+})
+const RESTS: Player["turns"] = {
+  quarrel: onlyRests(QUARREL_STEPS),
+  flat: onlyRests(FLAT_STEPS),
+  [PANT]: onlyRests(PANT_STEPS),
 }
-
-const FLAT: Turn = { ...QUARREL, restSteps: FLAT_STEPS }
 
 const moveOn = (foe: Foe, run: Run, player: Player, other: Foe | undefined) => {
   if (foe.attack === "entrance") {
@@ -492,39 +553,16 @@ const moveOn = (foe: Foe, run: Run, player: Player, other: Foe | undefined) => {
   setMood(foe, "windup")
 }
 
-/** What it rests from now, if it rests from one of these. */
-const restIn = (
-  { attack }: Foe,
-  turns: Player["turns"],
-): Pick<Turn, "restSteps"> | undefined =>
-  ({ ...turns, quarrel: QUARREL, flat: FLAT })[attack]
-
-/** Struck when it is out of breath, it can't catch it: that pays who has come near. */
-export const gasp = (foe: Foe, run: Run, turns: Player["turns"]) => {
-  const { gasps = 0 } = foe
-  if (foe.mood !== "rest" || gasps >= MOST_GASPS) return
-  const rest = restIn(foe, turns)
-  if (!rest) return
-  foe.gasps = gasps + 1
-  const { x, y, height } = foe
-  run.events.push({
-    type: "antic",
-    foe: foe.kind,
-    what: "gasps",
-    x,
-    y: y - height,
-  })
-  const latest = rest.restSteps * paceOf(foe) - GASP_STEPS
-  foe.moodSteps = Math.min(foe.moodSteps, Math.max(0, Math.floor(latest)))
-}
-
-/** Out of breath, one of them lies open: see `opening.ts`. */
+/** On the floor, in a brawl or bound, one of them lies open: see `opening.ts`. */
 export const openingIn = (foe: Foe, turns: Player["turns"]): Opening | null => {
-  if (foe.mood !== "rest") return null
-  const rest = restIn(foe, turns)
+  if (!isOut(foe)) return null
+  const rest = { ...turns, ...RESTS }[foe.attack]
   const steps = (rest?.restSteps ?? 0) * paceOf(foe)
   return opensFor(steps - foe.moodSteps, steps)
 }
+
+/** What is left of a slide after each step. */
+const SLIDES = 0.88
 
 /** Decides what one of the two does in a step. */
 export const playDuet = (foe: Foe, run: Run, player: Player) => {
@@ -535,43 +573,35 @@ export const playDuet = (foe: Foe, run: Run, player: Player) => {
   }
   foe.brings = other ? ideaOf(run) : null
   if (!foe.attack) foe.attack = "entrance"
-  if (foe.mood !== "rest") foe.gasps = 0
+  if (!other || !turn(foe, run, other)) feelBlows(foe, run)
   if (foe.mood === "idle") {
     moveOn(foe, run, player, other)
     return
   }
-  const turns: Player["turns"] = {
-    ...player.turns,
-    quarrel: QUARREL,
-    flat: FLAT,
-  }
+  const turns: Player["turns"] = { ...player.turns, ...RESTS }
   // Dazed in between two attacks, it has none to go on with.
   if (!(foe.attack in turns)) {
     setMood(foe, "idle")
     return
   }
-  const turn = turns[foe.attack]
+  const now = turns[foe.attack]
   const pace = paceOf(foe)
   switch (foe.mood) {
     case "windup":
       foe.vx = 0
-      if (turn.windup) turn.windup(foe, run)
+      if (now.windup) now.windup(foe, run)
       else settle(foe)
-      if (foe.moodSteps >= turn.windupSteps * pace) setMood(foe, "strike")
+      if (foe.moodSteps >= now.windupSteps * pace) setMood(foe, "strike")
       break
     case "strike":
-      if (!turn.strike(foe, run)) break
-      if (turn.endsIn) foe.attack = turn.endsIn
-      if (foe.wary === MIGHT) foe.wary = ""
+      if (!now.strike(foe, run)) break
       setMood(foe, "rest")
       break
     case "rest":
-      foe.vx = 0
+      foe.vx = now.slides ? foe.vx * SLIDES : 0
       settle(foe)
-      if (foe.attack === "quarrel" && other) {
-        foe.facing = other.x < foe.x ? -1 : 1
-      }
-      if (foe.moodSteps >= turn.restSteps * pace) setMood(foe, "idle")
+      if (foe.attack === "quarrel" && other) brawl(foe, run, other)
+      if (foe.moodSteps >= now.restSteps * pace) setMood(foe, "idle")
       break
   }
 }
