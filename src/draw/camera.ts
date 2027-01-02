@@ -94,6 +94,10 @@ const NEAR_VIEWS: Readonly<Record<Exclude<Near, 0>, NearView>> = {
   2: { peace: 1.65, fight: 1.4, traps: 1.2, lords: [1, 1.5] },
   3: { peace: 2.05, fight: 1.75, traps: 1.45, lords: [1, 1.75] },
 }
+/** How much larger than the stage a room is shown, with nobody about. */
+export const scaleFor = (near: Near): number =>
+  near === 0 ? 1 : NEAR_VIEWS[near].peace
+
 /** Great halls are shown from a little farther away, and nooks as all the rest. */
 const NEAR_HALL = 0.92
 /** So far inside the picture is the middle of a foe, and all that a lord is. */
