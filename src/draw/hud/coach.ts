@@ -10,6 +10,7 @@ import { isHuntedHere } from "@/src/sim/hunter/hunter"
 import { spells } from "@/src/sim/spells"
 import type { Spell } from "@/src/sim/spells/spell"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { createHints, type Deed } from "@/src/draw/pages/keys"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { turns } from "@/src/draw/turns"
@@ -88,8 +89,9 @@ export const createCoach = (): Coach => {
     const { stats, heir, finds, folk, spell, hero, gone } = run
     // The cards say themselves what to press, and so does a talk.
     if (finds.offer || folk.talk || run.ending) return []
-    // The name of a champion is there.
-    if (run.rooms[run.at].foes.some(({ reign }) => reign)) return []
+    // The name of a champion is there, and nobody reads while a lord is about to strike.
+    const { foes } = run.rooms[run.at]
+    if (foes.some(({ reign, kind }) => reign || kindOf(kind).isBoss)) return []
     // And so is that of the hunter, and then there is only one thing to do.
     if (isHuntedHere(run)) return []
     if (isDown && hero.isGrounded) {
