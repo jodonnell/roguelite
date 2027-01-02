@@ -2,7 +2,7 @@ import { STAGE_HEIGHT } from "@/src/draw/size"
 
 /*
  * The light that is at home in each part of the castle, as it falls on the walls of its
- * rooms. In a fight it is only a hint. Once a room is won, all of it is there.
+ * rooms. A fight does without it. Once a room is won, it is there.
  *
  * Each is a function of a place on the wall, the time in seconds and the size of the room.
  * They lie behind all that moves, and a slow computer does without them.
@@ -97,14 +97,14 @@ vec3 areaLight(float area, vec2 at, float t, vec2 room) {
   if (area < 3.5) return sunAt(at, t, room);
   if (area < 4.5) return northAt(at, t, room);
   return writingAt(at, t, room);
-}
-// Which way dust goes there: up over the fire, along with the wind on the roofs, and
-// elsewhere it sinks.
-vec2 dustWay(float area) {
-  if (area > .5 && area < 1.5) return vec2(.05, .42);
-  if (area > 3.5 && area < 4.5) return vec2(-.75, -.12);
-  return vec2(.09, -.05);
 }`
 
-/** How much of it there is in a fight. */
-export const AREA_HINT = 0.08
+/**
+ * Which way dust goes there, across and down: up over the fire, along with the wind on
+ * the roofs, and elsewhere it sinks.
+ */
+export const dustWay = (area: number): [x: number, y: number] => {
+  if (area === 1) return [0.05, 0.42]
+  if (area === 4) return [-0.75, -0.12]
+  return [0.09, -0.05]
+}

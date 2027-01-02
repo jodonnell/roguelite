@@ -12,7 +12,7 @@ import type { Camera } from "@/src/draw/camera"
 import { FAR } from "@/src/draw/moods/mood"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import type { Alight } from "./alight"
-import { AREA_HINT, AREA_LIGHT } from "./areaLight"
+import { AREA_LIGHT, dustWay } from "./areaLight"
 import {
   type Light,
   LIGHT_HEIGHT,
@@ -95,7 +95,7 @@ uniform sampler2D uAir;
 uniform float uFall;
 uniform float uHeld;
 uniform vec4 uWave;
-uniform vec2 uArea;
+uniform vec4 uArea;
 
 // While there is a fight the glass holds its breath: it keeps its color, so that the room
 // is no dead one, but what is bright in it comes down, and the more the brighter it is.
@@ -116,7 +116,6 @@ float passed(vec2 at) {
 // Its edge has a little of the rainbow, as light has at the rim of thick glass, and the
 // glass behind it glows on for a while.
 vec3 waveEdge(vec2 at) {
-  if (uWave.w <= 0.) return vec3(0.);
   float behind = uWave.z - distance(at, uWave.xy);
   vec3 off = (vec3(behind) - vec3(70., 92., 118.)) / vec3(88., 90., 96.);
   float glow = smoothstep(0., 160., behind) * exp(-max(0., behind) / 620.);
@@ -124,10 +123,6 @@ vec3 waveEdge(vec2 at) {
 }
 
 ${AREA_LIGHT}
-// How much of the light of this part of the castle is at a place.
-float areaPart(float gone) {
-  return mix(${AREA_HINT}, 1., max(gone, uArea.y));
-}
 
 // Light in the air is known for where a place is seen from right before it.
 vec3 beamAt(vec2 p, out float onStone) {
@@ -144,7 +139,7 @@ float shaftAt(vec2 at) {
   return .66 + .34 * sin(angle * 46. + uMood.x * .35) * sin(angle * 19. - uMood.x * .22);
 }
 vec3 dustIn(vec3 beam, vec2 at) {
-  vec2 drift = at / 62. + dustWay(uArea.x) * uMood.x + vec2(0., sin(uMood.x * .11) * .5);
+  vec2 drift = at / 62. + uArea.zw * uMood.x + vec2(0., sin(uMood.x * .11) * .5);
   vec2 cell = floor(drift);
   vec2 any = fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5453);
   vec2 off = (drift - cell - .25 - .5 * any - .14 * sin(uMood.x * (.3 + any) + any.yx * 6.3)) * 62.;
@@ -201,9 +196,18 @@ const lampsOn = (quality: Quality) => `
     color += uGlow[i].rgb * fade * thrown * mix(.55, 1., uSpan.w);
   }`
 
+/**
+ * "lit" is "full" with the light of a won room, and is only used while there is any: so a
+ * fight takes no longer to draw for it, and a slow computer does without.
+ */
+type Way = Quality | "lit"
+/** So many pictures are drawn in the way "lit" at first, or the first win would wait for it. */
+const WARM_UP = 3
+
 const sheetOf = (
-  quality: Quality,
+  way: Way,
   isFront: boolean,
+  quality: Quality = way === "simple" ? "simple" : "full",
   hasFall = quality === "full" && !isFront,
 ) => `${HEAD}
 uniform sampler2D uGlass;
@@ -247,19 +251,18 @@ void main() {
       : `// The lips of floors and ledges are needed, and stay as they are.
   float solid = smoothstep(.76, .84, pane.b);
   float lip = smoothstep(.94, .98, pane.b);
-  float gone = passed(vAt);
+  float keeps = uHeld * (1. - uSpan.w * mix(solid * (1. - ${SOLID_HELD}), 1., lip));
   ${
-    quality === "full"
-      ? `// It falls on walls, also on those that are painted with the ground, and on nothing solid.
-  float onWall = 1. - max(solid * uSpan.w, onStone);
-  if (onWall > .01) {
-    vec3 own = areaLight(uArea.x, vAir, uMood.x, uSun.zw) * areaPart(gone) * uMood.w;
-    color += own * (.2 + tint * .2 + glass.rgb * .7) * glass.a * onWall;
+    way === "lit"
+      ? `float gone = passed(vAt);
+  // It falls on walls, also on those that are painted with the ground, and on nothing solid.
+  float here = max(gone, uArea.y) * (1. - max(solid * uSpan.w, onStone));
+  vec3 own = areaLight(uArea.x, vAir, uMood.x, uSun.zw) * here * uMood.w;
+  color += own * (.2 + tint * .2 + glass.rgb * .7) * glass.a;
+  color = held(color, keeps * (1. - gone));
+  color += waveEdge(vAt) * (tint * .34 + glass.rgb * .9) * glass.a * (1. - .5 * uSpan.w);`
+      : "color = held(color, keeps);"
   }`
-      : ""
-  }
-  color = held(color, uHeld * (1. - gone) * (1. - uSpan.w * mix(solid * (1. - ${SOLID_HELD}), 1., lip)));
-  ${quality === "full" ? "color += waveEdge(vAt) * (tint * .34 + glass.rgb * .9) * glass.a * (1. - .5 * uSpan.w);" : ""}`
   }
 
   ${isFront ? "" : lampsOn(quality)}
@@ -282,7 +285,7 @@ void main() {
   finalColor = vec4(${hasFall ? "beforeFall(shown(color))" : "shown(color)"}, 1.) * there * uMood.z * uColor;
 }`
 
-const outside = `${HEAD}
+const outsideOf = (way: "full" | "lit") => `${HEAD}
 uniform sampler2D uGlass;
 uniform vec4 uFar;
 
@@ -293,11 +296,16 @@ void main() {
   vec3 color = glass.rgb * uFar.x;
   float onStone;
   color += beamAt(vAir, onStone) * .5 * shaftAt(vAt);
-  color = held(color, uHeld * (1. - passed(vAt)));
+  ${
+    way === "lit"
+      ? `float gone = passed(vAt);
+  color = held(color, uHeld * (1. - gone));
   color += waveEdge(vAt) * glass.rgb * .5;
   // Northern light is in the sky itself.
-  if (uFall > .5 && uArea.x > 3.5 && uArea.x < 4.5) {
-    color += northAt(vAt, uMood.x, uSun.zw) * areaPart(passed(vAt)) * uMood.w * (.16 + glass.rgb * .7);
+  if (uArea.x > 3.5 && uArea.x < 4.5) {
+    color += northAt(vAt, uMood.x, uSun.zw) * max(gone, uArea.y) * uMood.w * (.16 + glass.rgb * .7);
+  }`
+      : "color = held(color, uHeld);"
   }
   float far = distance(vAt, uDoor.xy) - uDoor.z;
   if (far > -${EDGE}.) color *= mix(.28, 1., smoothstep(0., -${EDGE}., far));
@@ -351,10 +359,14 @@ const APPEAR_STEPS = 24
 
 type Tile = {
   mesh: Mesh<Geometry, Shader>
-  shaders: Record<Quality, Shader>
+  shaders: Record<Way, Shader>
   layer: LayerName
   area: Area
 }
+type FarTile = Readonly<{
+  mesh: Mesh<Geometry, Shader>
+  shaders: Record<"full" | "lit", Shader>
+}>
 
 export const createScene = () => {
   const lights = new UniformGroup({
@@ -365,8 +377,9 @@ export const createScene = () => {
     uHeld: { value: 0, type: "f32" },
     // Where the light of a won room comes from, how far it is, and how bright its edge is
     uWave: vec4([0, 0, -1e5, 0]),
-    // Which part of the castle this is, from 1, and how much of its light has come to stay
-    uArea: { value: new Float32Array(2), type: "vec2<f32>" },
+    // Which part of the castle this is, from 1, and how much of its light is
+    // there. Then which way dust goes
+    uArea: vec4(),
     // The door that the hero came in by, how far its light has run, and
     // how bright the dust is
     uDoor: vec4([0, 0, 1e5, 0]),
@@ -388,10 +401,14 @@ export const createScene = () => {
   const quad = createQuad()
   const programs = {
     full: programOf(sheetOf("full", false), "sheet-full"),
+    lit: programOf(sheetOf("lit", false), "sheet-lit"),
     simple: programOf(sheetOf("simple", false), "sheet-simple"),
   }
   const front = programOf(sheetOf("simple", true), "sheet-front")
-  const far = programOf(outside, "outside")
+  const far = {
+    full: programOf(outsideOf("full"), "outside"),
+    lit: programOf(outsideOf("lit"), "outside-lit"),
+  }
   const falling = programOf(fall, "fall")
 
   const createLayer = () => ({
@@ -413,7 +430,7 @@ export const createScene = () => {
   /** The light that falls on all that stands in the room. */
   const inLight = createLayer()
   let fallMesh: Mesh<Geometry, Shader> | null = null
-  const farMeshes: Partial<Record<FarPart, Mesh<Geometry, Shader>>> = {}
+  const farTiles: Partial<Record<FarPart, FarTile>> = {}
   const farShown: Partial<Record<FarPart, TextureSource>> = {}
   const tiles = new Map<string, Tile>()
   /** Dark glass stands in for the pieces of the far wall that are to come. */
@@ -431,6 +448,21 @@ export const createScene = () => {
     ],
   })
   let quality: Quality = "full"
+  /** Whether a won room has light of its own now. */
+  let isLit = false
+  /** How many pictures there were with glass in the way "lit". */
+  let warm = 0
+  let way: Way = "lit"
+  const showWay = () => {
+    const wanted =
+      quality === "full" && (isLit || warm < WARM_UP) ? "lit" : quality
+    if (wanted === way) return
+    way = wanted
+    for (const { mesh, shaders } of tiles.values()) mesh.shader = shaders[way]
+    for (const { mesh, shaders } of Object.values(farTiles)) {
+      mesh.shader = shaders[way === "lit" ? "lit" : "full"]
+    }
+  }
   let room: Size = { width: STAGE_WIDTH, height: STAGE_HEIGHT }
   let farFlip = 1
 
@@ -515,18 +547,21 @@ export const createScene = () => {
     isFar: (source: TextureSource) => Object.values(farShown).includes(source),
     showFar(part: FarPart, source: TextureSource) {
       farShown[part] = source
-      const last = farMeshes[part]
-      // It would hold on to the glass of a sky that is given back.
-      const lastShader = last?.shader
-      last?.destroy()
-      lastShader?.destroy()
+      const last = farTiles[part]
+      last?.mesh.destroy()
+      // They would hold on to the glass of a sky that is given back.
+      for (const shader of Object.values(last?.shaders ?? {})) shader.destroy()
       const layer = outsides[part]
       const area = { x: 0, y: 0, width: FAR.width, height: FAR.height }
+      const shaders = {
+        full: createShader(far.full, layer, area, { uGlass: source }),
+        lit: createShader(far.lit, layer, area, { uGlass: source }),
+      }
       const mesh = new Mesh<Geometry, Shader>({
         geometry: quad,
-        shader: createShader(far, layer, area, { uGlass: source }),
+        shader: shaders[way === "lit" ? "lit" : "full"],
       })
-      farMeshes[part] = mesh
+      farTiles[part] = { mesh, shaders }
       layer.view.addChild(mesh)
     },
     /** Hides the world outside where a piece of the far wall is still missing. */
@@ -562,11 +597,12 @@ export const createScene = () => {
       const only = layer === "front" ? of(front) : null
       const shaders = {
         full: only ?? of(programs.full),
+        lit: only ?? of(programs.lit),
         simple: only ?? of(programs.simple),
       }
       const mesh = new Mesh<Geometry, Shader>({
         geometry: quad,
-        shader: shaders[quality],
+        shader: shaders[way],
       })
       if (curtains.has(name)) mesh.alpha = 0
       layers[layer].view.addChild(mesh)
@@ -578,7 +614,7 @@ export const createScene = () => {
       quality = to
       // A slow computer does without it, so nothing has to be darker for it.
       lights.uniforms.uFall = to === "full" ? 1 : 0
-      for (const { mesh, shaders } of tiles.values()) mesh.shader = shaders[to]
+      showWay()
     },
     showAlight(alight: Pick<Alight, "panes" | "air">, airColumns: number) {
       const rows = alight.air.length / 4 / airColumns
@@ -587,7 +623,9 @@ export const createScene = () => {
         air = sourceOf(alight.air, airColumns, rows)
         const shaders = [
           ...[...tiles.values()].flatMap((tile) => Object.values(tile.shaders)),
-          ...Object.values(farMeshes).map(({ shader }) => shader as Shader),
+          ...Object.values(farTiles).flatMap((tile) =>
+            Object.values(tile.shaders),
+          ),
           ...(fallMesh?.shader ? [fallMesh.shader] : []),
         ]
         for (const { resources } of shaders) resources.uAir = air
@@ -613,14 +651,19 @@ export const createScene = () => {
       lights.uniforms.uMood.set([seconds, level, shown, gain])
       lights.uniforms.uFar[0] = outsideLight
     },
-    hold(part: number) {
-      lights.uniforms.uHeld = part
-    },
-    setArea(area: number, settled: number) {
-      lights.uniforms.uArea.set([area, settled])
-    },
-    setWave(wave: readonly number[]) {
+    /**
+     * How far the room holds back for a fight. `dusk` is how far it still does where the
+     * wave of a won room has not been yet, and null if there is no wave.
+     */
+    hold(part: number, wave: readonly number[], dusk: number | null) {
+      lights.uniforms.uHeld = quality === "full" ? (dusk ?? part) : part
       lights.uniforms.uWave.set(wave)
+    },
+    /** `settled` is how much of the light of this part of the castle has come to stay. */
+    setArea(area: number, settled: number, isInWave: boolean) {
+      lights.uniforms.uArea.set([area, settled, ...dustWay(area)])
+      isLit = isInWave || settled > 0.01
+      showWay()
     },
     setDoor(x: number, y: number, reach: number, dust: number) {
       lights.uniforms.uDoor.set([x, y, reach, dust])
@@ -674,6 +717,7 @@ export const createScene = () => {
         })
       }
       inLight.view.visible = quality === "full"
+      if (way === "lit" && tiles.size > 0) warm += 1
       setPlace(inLight, 1, camera, camera)
       for (const { mesh, layer, area } of tiles.values()) {
         const { position, scale } = layers[layer].view

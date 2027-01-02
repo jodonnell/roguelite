@@ -838,9 +838,9 @@ export const createRoomView = (): RoomView => {
       }
       const held = fight * holdsBack()
       // Where the light of a won room has not been yet, it is as dark as it was.
-      scene.hold(wave.keepsDusk() ? dusk : held)
-      scene.setWave(wave.at())
-      scene.setArea(areaOf(shown), wave.isOver() ? 1 - fight : 0)
+      scene.hold(held, wave.at(), wave.keepsDusk() ? dusk : null)
+      const settled = wave.isOver() ? 1 - fight : 0
+      scene.setArea(areaOf(shown), settled, wave.keepsDusk())
       hush.draw(run)
       hangings.view.tint = heldTint(held)
       // At the end the whole room is seen from afar, and a blow shakes it.
