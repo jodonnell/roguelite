@@ -64,7 +64,7 @@ export const puddlewick: Champion = {
         launch(run, {
           look: "drop",
           size: 48,
-          damage: 12,
+          damage: 8,
           gravity: GRAVITY,
           x: foe.x,
           y,
