@@ -1,5 +1,10 @@
 import { CELL } from "@/src/sim/grid"
-import { boltAt, strikeFoes, topOf } from "@/src/sim/foes/rodomontade"
+import {
+  boltAt,
+  strikeFoes,
+  topOf,
+  WINDUP_STEPS,
+} from "@/src/sim/foes/rodomontade"
 import { setMood, turnToHero } from "@/src/sim/foes/foe"
 import { bothTo, daze, flyThere, type Pair } from "./pair"
 
@@ -11,7 +16,6 @@ const OVER = 1.3 * CELL
 const NEAR = 20
 /** It keeps over the hero, but is slower than who runs. */
 const KEEPS_SPEED = 4.2
-const WINDUP_STEPS = 78
 const SET_STEPS = 26
 const STRIKE_STEPS = 14
 const DAZED_STEPS = 120

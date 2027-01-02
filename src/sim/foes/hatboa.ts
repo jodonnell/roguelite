@@ -4,12 +4,19 @@ import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { hasClearWay } from "./clearWay"
 import { type Foe, type FoeKind, type Part, setMood, turnToHero } from "./foe"
+import {
+  HEAD,
+  REST_STEPS,
+  type Spot,
+  spineAt,
+  WINDUP_STEPS,
+} from "./hatboaSpine"
 import { isDown, lieOn, restedFor, stayDown } from "./liesOn"
 
-const WIDTH = 108
-const HEIGHT = 214
+const WIDTH = 144
+const HEIGHT = 300
 /** So high its boxes are without the lid: well over the head of any hero. */
-export const RIM = 176
+export const RIM = 230
 const NOTICES = 7 * CELL
 /** Who stands so much higher up is looking down on it. */
 const OVER = 2 * CELL
@@ -18,41 +25,20 @@ const COMES_WITHIN = 4 * CELL
 const SHUFFLE_SPEED = 1.8
 const IDLE_STEPS = 24
 
-const WINDUP_STEPS = 44
 /** So long before it springs its aim is settled. */
-const SETTLED_STEPS = 12
-/** From the rim of its box to the end of its nose. */
-export const LONGEST = 6.2 * CELL
-export const SPRING_SPEED = 46
+const SETTLED_STEPS = 16
 const STRIKE_STEPS = 18
-const REST_STEPS = 104
-const NECK = 40
-const HEAD = 72
-const LID = 26
+const NECK = 52
+/** Its lid stands out so far over its head, and to both sides of it. */
+const LID = 70
+const BRIM = 26
+const TAIL = 80
+/** So large its head is with its feathers: spread out before it springs, and ruffled. */
+const SPREAD = 196
+const RUFFLED = 136
 /** It is made of so many pieces, for what it hits and where it can be hit. */
-const PIECES = 7
-/** So much of it hangs out of the box, and lies on the floor, when it is worn out. */
-const LIMP = 150
-const LIMP_HEIGHT = 40
-/** It falls down in so many steps, and is reeled in again in so many. */
-const DOWN_STEPS = 6
-const REEL_STEPS = 14
+const PIECES = 9
 const BUTT = 16
-
-/** How far it is out of its box. */
-export const neckOf = ({ mood, moodSteps }: Foe): number =>
-  mood === "strike" ? Math.min(LONGEST, moodSteps * SPRING_SPEED) : 0
-
-/** How much of it lies about, from 0 to 1. */
-export const limpOf = (foe: Foe): number => {
-  if (!isDown(foe)) return 0
-  const rested = restedFor(foe)
-  return clamp(
-    Math.min(rested / DOWN_STEPS, (REST_STEPS - rested) / REEL_STEPS),
-    0,
-    1,
-  )
-}
 
 /** A skylight holds it up, lid down: see `pairs/hungHat.ts`. */
 export const isHung = ({ bond, mood }: Foe) =>
@@ -66,57 +52,77 @@ const rimOf = (foe: Foe) => ({
   y: foe.y - (isHung(foe) ? RIM_HANGING : RIM),
 })
 
-const around = (x: number, y: number, size: number): Box => ({
+/**
+ * So many places along it, from the middle of its rim, as if it faced right: the last one
+ * is the middle of its head.
+ */
+export const spineOf = (foe: Foe, count: number): Spot[] => {
+  const isWorn = isDown(foe)
+  return spineAt(
+    {
+      mood: isWorn ? "rest" : foe.mood === "idle" ? "inside" : foe.mood,
+      steps: isWorn ? restedFor(foe) : foe.moodSteps,
+      aim: { ahead: foe.aimX * foe.facing, up: Math.abs(foe.aimY) },
+      floor: RIM,
+      isHung: isHung(foe),
+    },
+    count,
+  )
+}
+
+const around = ([x, y]: Spot, size: number): Box => ({
   left: x - size / 2,
   right: x + size / 2,
   top: y - size / 2,
   bottom: y + size / 2,
 })
 
-const headOf = (foe: Foe): Box => {
+/** Its neck, and its head as the last of it, where they are in the room. */
+const piecesOf = (foe: Foe): Box[] => {
   const rim = rimOf(foe)
-  const far = Math.max(0, neckOf(foe) - HEAD / 2)
-  return around(rim.x + foe.aimX * far, rim.y + foe.aimY * far, HEAD)
+  const way = isHung(foe) ? -1 : 1
+  return spineOf(foe, PIECES).map(([ahead, down], i) =>
+    around(
+      [rim.x + ahead * foe.facing, rim.y + down * way],
+      i === PIECES - 1 ? HEAD : NECK,
+    ),
+  )
+}
+const headOf = (foe: Foe): Box => piecesOf(foe)[PIECES - 1]
+
+/** The end of it that there was no room for, over the rim behind it. */
+const tailOf = (foe: Foe): Box => {
+  const { x, y } = rimOf(foe)
+  const ends = [foe.width / 2, foe.width / 2 + TAIL].map(
+    (far) => x - far * foe.facing,
+  )
+  return {
+    left: Math.min(...ends),
+    right: Math.max(...ends),
+    top: y - TAIL,
+    bottom: y + TAIL,
+  }
 }
 
 const partsOf = (foe: Foe): readonly Part[] => {
-  const limp = limpOf(foe)
-  if (limp > 0) {
-    const [near, far] = [foe.width / 2, foe.width / 2 + LIMP * limp]
-    const ends = [foe.x + foe.facing * near, foe.x + foe.facing * far]
-    const box = {
-      left: Math.min(...ends),
-      right: Math.max(...ends),
-      top: foe.y - LIMP_HEIGHT,
-      bottom: foe.y,
-    }
-    // And the rest hangs down from the rim.
-    const side = [foe.x, foe.x + foe.facing * (near + NECK)]
-    const hanging = {
-      left: Math.min(...side),
-      right: Math.max(...side),
-      top: foe.y - RIM - NECK / 2,
-      bottom: foe.y,
-    }
-    return [box, hanging].map((one) => ({ box: one, hurts: false }))
-  }
-  if (foe.mood === "windup") {
-    // It has put its head out.
-    const y = isHung(foe) ? foe.y : foe.y - HEIGHT
-    return [{ box: around(foe.x, y, HEAD), hurts: false }]
-  }
-  if (foe.mood !== "strike") return []
-  const long = neckOf(foe)
-  const rim = rimOf(foe)
-  const neck = Array.from({ length: PIECES }, (_, i) => {
-    const far = ((i + 0.5) * Math.max(0, long - HEAD / 2)) / PIECES
-    return around(rim.x + foe.aimX * far, rim.y + foe.aimY * far, NECK)
-  })
-  const head = headOf(foe)
-  // It wears its lid for a hat, which harms nobody.
-  const lid = { ...head, top: head.top - LID, bottom: head.top }
-  const all = [...neck, head].map((box) => ({ box, hurts: true }))
-  return isHung(foe) ? all : [...all, { box: lid, hurts: false }]
+  const tail = { box: tailOf(foe), hurts: false }
+  if (foe.mood === "idle" && !isDown(foe)) return [tail]
+  const pieces = piecesOf(foe)
+  const { left, right, top, bottom } = pieces[PIECES - 1]
+  const hurts = foe.mood === "strike"
+  const all = pieces.map((box) => ({ box, hurts }))
+  if (isHung(foe)) return all
+  // Its feathers and its lid harm nobody, and a blow at them is one at its head.
+  const more = ((isDown(foe) ? RUFFLED : SPREAD) - HEAD) / 2
+  const around: Box = hurts
+    ? { left: left - BRIM, right: right + BRIM, top: top - LID, bottom: top }
+    : {
+        left: left - more,
+        right: right + more,
+        top: top - LID,
+        bottom: Math.min(foe.y, bottom + more),
+      }
+  return [...all, { box: around, hurts: false }, tail]
 }
 
 /** Whether the hero is higher up than it is: in the air, or on something over it. */
@@ -162,8 +168,9 @@ const shuffle = (foe: Foe, run: Run) => {
 
 /**
  * A feather boa on top of a tower of hatboxes, so that nobody is higher up than it is. It
- * always strikes high: at who jumps or stands on a ledge, and else straight out, over all
- * heads. So stay down, and then hit it while it hangs to the floor.
+ * rears, draws back from where it is going to go, and always strikes high: at who jumps or
+ * stands on a ledge, and else straight out, over all heads. So stay down, and then hit it
+ * while it hangs to the floor.
  */
 export const hatboa: FoeKind = {
   name: "Hatboa",

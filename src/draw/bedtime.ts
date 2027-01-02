@@ -48,7 +48,7 @@ export const createBedtimeView = () => {
     clear()
     age = 0
     const foe = createFoe("insomniarch", 0, x, y)
-    Object.assign(foe, { attack: "doze", mood: "rest", cracks: 2 })
+    Object.assign(foe, { attack: "nods", mood: "rest", cracks: 2 })
     foe.facing = x < BED.side ? 1 : -1
     const him = createFoeFigure(insomniarch, 1)
     const turned = new Container({ children: [him.view] })
@@ -81,7 +81,7 @@ export const createBedtimeView = () => {
         x,
         vx: x - foe.x,
         moodSteps: age,
-        attack: age < NODS ? "doze" : "",
+        attack: age < NODS ? "nods" : part < 1 ? "sleepwalks" : "bed",
         mood: age < NODS ? "rest" : "idle",
       })
       // In bed his feet are to the right, and his face is up.

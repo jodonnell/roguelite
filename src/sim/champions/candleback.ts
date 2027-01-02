@@ -8,8 +8,8 @@ const FLIGHT_STEPS = 80
 const LONGER = 6
 const HIGH = 200
 /** Where the first comes down, and how far apart they are. */
-const FROM = 190
-const APART = 165
+const FROM = 220
+const APART = 160
 
 /**
  * It blows out its own candles. The sparks come down before it in a row, from near

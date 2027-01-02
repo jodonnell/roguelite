@@ -1,8 +1,22 @@
-import { beats, breath, flap, flick, squeak } from "../materials"
+import {
+  SOCK_FULL,
+  SOCK_LAST_SIGN,
+  SOCK_STARTS,
+  SOCK_WINDUP,
+} from "@/src/sim/foes/sockdolager"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { beats, breath, flap, flick, gulp, pop, squeak } from "../materials"
 import { noise, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
-/** A windsock: it takes one breath, much too deep, and then all the roofs hear it. */
+const HELD_AT = SOCK_FULL / STEPS_PER_SECOND
+const LAST_SIGN_AT = (SOCK_WINDUP - SOCK_LAST_SIGN) / STEPS_PER_SECOND
+/** When each gulp of it is seen. */
+const GULPS = [0, 1, 2].map(
+  (i) => SOCK_STARTS / STEPS_PER_SECOND + 0.11 + i * 0.19,
+)
+
+/** A windsock: it takes three gulps, much too deep, and then all the roofs hear it. */
 export const sockdolager: Partial<FoeVoice> = {
   idle(synth, { beat }) {
     // It flaps about a little.
@@ -12,21 +26,39 @@ export const sockdolager: Partial<FoeVoice> = {
     }
   },
   windup(synth) {
-    breath(synth, {
-      from: 240,
-      to: 1700,
-      attack: 0.84,
-      length: 0.08,
-      loud: 0.5,
-    })
-    // The cloth gets tight, and squeaks.
-    for (const [i, after] of beats(7, 0.6, 1.5).entries()) {
-      const from = 330 + i * 50
-      const seam = { after: 0.28 + after, length: 0.06, loud: 0.09 + i * 0.012 }
-      squeak(synth, { from, to: from * 1.25, ...seam })
+    // All of its cloth is stiff at once.
+    flap(synth, { pitch: 760, loud: 0.3, length: 0.05 })
+    // Three gulps, each deeper than the last, and each goes down its neck.
+    for (const [i, after] of GULPS.entries()) {
+      const more = i * 0.07
+      breath(synth, {
+        from: 260 + i * 60,
+        to: 1300 + i * 250,
+        after: after - 0.12,
+        attack: 0.13,
+        length: 0.05,
+        loud: 0.32 + more,
+      })
+      gulp(synth, {
+        from: 300 - i * 45,
+        to: 120 - i * 15,
+        after: after + 0.03,
+        loud: 0.24 + more,
+      })
     }
+    // It is shut, and its seams are tight.
+    for (const [i, after] of beats(4, 0.26).entries()) {
+      const from = 420 + i * 45
+      const seam = { after: HELD_AT + after, length: 0.06, loud: 0.1 }
+      squeak(synth, { from, to: from * 1.2, ...seam })
+    }
+    // The last sign: its eyes fly open.
+    const eyes = { after: LAST_SIGN_AT, attack: 0.01, length: 0.12 }
+    squeak(synth, { from: 620, to: 1180, loud: 0.24, ...eyes })
   },
   strike(synth) {
+    // All of it at once, as when a bung flies out.
+    pop(synth, { pitch: 190, loud: 0.4 })
     // It howls around the chimneys for as long as it blows.
     const howl = { attack: 0.3, hold: 1.7, length: 0.6 }
     noise(synth, { from: 480, to: 760, q: 2.2, loud: 0.34, ...howl })

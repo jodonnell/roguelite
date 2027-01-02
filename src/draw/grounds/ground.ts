@@ -26,7 +26,7 @@ export type Scene = Readonly<{
 
 /** These are painted larger than they are, as foes are. */
 export const SCALE = 0.6
-export const DANGER = "#ff3a1e"
+const DANGER = "#ff3a1e"
 
 /** Something that each foe has one of, for as long as it is here. */
 export const createBelongings = <T extends Readonly<{ view: Container }>>(

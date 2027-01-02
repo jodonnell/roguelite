@@ -18,7 +18,7 @@ import { NO_INPUT, type Input } from "@/src/sim/input"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import { atBoss } from "../play"
 
 const him = (run: Run): Foe => {
@@ -200,6 +200,33 @@ describe("the Insomniarch", () => {
     })
     for (const [i, attack] of did.slice(1).entries())
       expect(attack).not.toBe(did[i])
+  })
+
+  it("warns as long when he is hurt as when he isn't", () => {
+    const warned = [0, 1, 2].map((cracks) => {
+      const run = awake()
+      const foe = him(run)
+      until(run, () => foe.mood === "idle")
+      Object.assign(foe, { cracks, attack: "snuff", mood: "windup" })
+      foe.moodSteps = 0
+      const { step: from } = run
+      until(run, () => foe.mood === "strike")
+      return run.step - from
+    })
+    expect(new Set(warned).size).toBe(1)
+  })
+
+  it("can be hit on his head, also when he has leant far over", () => {
+    const run = awake(3 * CELL)
+    const foe = him(run)
+    until(run, () => foe.attack === "crook" && foe.mood === "strike")
+    until(run, () => foe.mood === "rest")
+    const ahead = boxesOf(foe).some(
+      ({ left, right }) =>
+        Math.max((right - foe.x) * foe.facing, (left - foe.x) * foe.facing) >
+        foe.width,
+    )
+    expect(ahead).toBe(true)
   })
 
   it("is heard and seen before each of his attacks", () => {

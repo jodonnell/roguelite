@@ -14,7 +14,7 @@ import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { alone, foesOf, knackIn, put } from "../knacks/arena"
 import { shoot, whatOf } from "../knacks/deeds"
-import { shieldTheButtress } from "@/test/sim/standIn"
+import { shieldTheButtress, standIn } from "@/test/sim/standIn"
 
 shieldTheButtress()
 
@@ -363,7 +363,7 @@ describe("a riposte", () => {
 
   it("isn't earned by a blow that was never meant for her", () => {
     const { run, foe } = facing(7 * CELL)
-    Object.assign(foe, { mood: "strike", moodSteps: -10_000, vx: 9 })
+    Object.assign(standIn(foe), { mood: "strike", moodSteps: -10_000, vx: 9 })
     const events = play(run, { dash: true }, 1)
     events.push(...playUntil(run, isFree), ...strike(run).events)
     expect(whatOf(events)).not.toContain("evade")
