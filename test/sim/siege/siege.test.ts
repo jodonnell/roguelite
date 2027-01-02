@@ -12,7 +12,8 @@ import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { newRun, play, playUntil } from "../play"
 
-const RUNS = Array.from({ length: 80 }, (_, seed) => newRun({ seed }))
+// Enough of them that what one castle happens to draw decides nothing.
+const RUNS = Array.from({ length: 160 }, (_, seed) => newRun({ seed }))
 const siegesIn = (run: Run) =>
   run.rooms.flatMap(({ siege }, room) =>
     siege && siege.gates.length > 0 && !siege.isGuard ? { siege, room } : [],
