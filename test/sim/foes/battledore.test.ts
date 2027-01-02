@@ -4,7 +4,7 @@ import { foes } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe } from "@/src/sim/stepFoes"
 import { cutShots } from "@/src/sim/stepShots"
 import { play, playUntil, runIn } from "../play"
 
@@ -55,6 +55,37 @@ describe("the battledore", () => {
     expect(racketOf(run).mood).toBe("strike")
     playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 90)
     expect(chickOf(run)?.isDown).toBe(true)
+  })
+
+  it("goes too far with its serve, and hangs there where it can be hit", () => {
+    const run = served()
+    run.hero.safeSteps = 1000
+    const racket = racketOf(run)
+    playUntil(run, () => racket.mood === "rest")
+    const { y } = racket
+    playUntil(run, () => racket.mood !== "rest")
+    expect(racket.y).toBeGreaterThan(y)
+  })
+
+  it("can be hit at its head, which is far behind it as it winds up", () => {
+    const run = runIn(ROOM)
+    const racket = racketOf(run)
+    playUntil(run, () => racket.mood === "windup" && racket.moodSteps > 60)
+    const behind = racket.x - racket.facing * racket.width * 0.8
+    const isHead = boxesOf(racket).some(
+      ({ left, right }) => left < behind && right > behind,
+    )
+    expect(isHead).toBe(true)
+  })
+
+  it("keeps aside of another one", () => {
+    const run = runIn(ROOM)
+    const racket = racketOf(run)
+    const other = createFoe("battledore", 9, racket.x, racket.y)
+    run.rooms[run.at].foes.push(other)
+    run.hero.safeSteps = 1000
+    play(run, {}, 120)
+    expect(Math.abs(other.x - racket.x)).toBeGreaterThan(racket.width / 2)
   })
 
   it("gets a chick back that is hit, and returns it, faster", () => {
