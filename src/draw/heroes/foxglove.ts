@@ -83,7 +83,7 @@ const winding: Change = {
   farHandX: -66,
   farHandY: -110,
 }
-const flung: Change = {
+const sown: Change = {
   lean: 0.17,
   tall: 0.96,
   bodyX: 8,
@@ -201,7 +201,7 @@ const knack: Moves["knack"] = (run, clock) => {
   }
   if (garden.aimSteps > 0) return aim("winding", 4, easeOut, winding, legs)
   if (garden.rest > THROW_REST - THROWN_STEPS) {
-    return aim("flung", 4, overshoot, flung, legs)
+    return aim("sown", 4, overshoot, sown, legs)
   }
   return null
 }

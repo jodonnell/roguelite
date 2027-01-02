@@ -120,6 +120,7 @@ const IN_A_BLOW = /^(windup|cut|throwing|kicked)/
 
 export const foxgloveLife = weighed(() => {
   const lantern = createTrail(0.09, 0.9)
+  let sinceSown = 99
   let wasSpeed = 0
   let wasFall = 0
   let wasPointing = -Math.PI / 2
@@ -153,6 +154,20 @@ export const foxgloveLife = weighed(() => {
         pose.bodyTurn += Math.sin(time * 0.13 - 0.5) * 0.05
         pose.helmTurn += Math.sin(time * 0.13 - 1) * 0.06
         pose.capeTurn += 0.2
+      }
+      if (doing === "sown") sinceSown = sinceSown > 20 ? 0 : sinceSown + 1
+      else if (sinceSown < 99) sinceSown += 1
+      if (hero.move === "free") {
+        // Off it goes, and she goes after it on one toe.
+        const on = hop(sinceSown, -1, 18)
+        pose.lean += on * 0.05
+        pose.helmTurn +=
+          pulse(sinceSown, 10) * 0.16 - hop(sinceSown, 6, 22) * 0.1
+        pose.farLegX -= on * 12
+        pose.farLegY -= on * 10
+        pose.farLegTurn += on * 0.8
+        pose.weaponTurn -= on * 0.12
+        pose.capeTurn += on * 0.7
       }
       if (doing === "blinking") {
         // Folded up in the first step, and open like a flower in the next ones.
@@ -220,6 +235,11 @@ export const foxgloveLife = weighed(() => {
         lantern.follow(clamp(-swung * 0.9, -0.7, 0.7) + down * 0.3)
       } else lantern.follow(down)
       pose.hangTurn += clamp(lantern.now(), -1.9, 1.9)
+      // Straight up it is flung off her hat, and falls back on its crook.
+      const struck =
+        hero.move === "swing" ? hero.moveSteps - run.stats.windup : -1
+      if (hero.isHigh && struck >= 0)
+        pose.hangTurn -= hop(struck, -3, 15) * 1.15
     },
   }
 })
