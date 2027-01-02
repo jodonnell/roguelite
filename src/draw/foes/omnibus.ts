@@ -570,7 +570,7 @@ const looseEnd: Glass = [
 
 /** What is not seen of it takes no room either, or it would be held up by that. */
 const AWAY = { wide: -1 } as const
-export const FOLDED = { bellows: AWAY, loose: AWAY, light: AWAY } as const
+const FOLDED = { bellows: AWAY, loose: AWAY, light: AWAY } as const
 /** And all of it, once it is shut. */
 const PUT_AWAY = {
   ...FOLDED,

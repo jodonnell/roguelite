@@ -34,7 +34,7 @@ const OPEN_STEPS = 110
 /** Its laurels can be hit too, and its pages as they fly, and they hurt nobody. */
 const wornBox = ({ x, y, width, height, attack, facing }: Foe) => {
   const isApart = attack === TRICK || attack === DAZED
-  const [up, ahead, back] = isApart ? [180, 90, 270] : [80, 50, 40]
+  const [up, ahead, back] = isApart ? [180, 90, 270] : [80, 65, 40]
   const half = width / 2
   return {
     left: x - half - (facing > 0 ? back : ahead),
