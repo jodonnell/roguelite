@@ -32,6 +32,8 @@ type StoneOptions = Readonly<{
   hasNiches: boolean
   /** How it is cut, if it isn't laid in courses. */
   stoneCut?: Cut
+  /** Under its ceilings are steps, and not vaults. */
+  isStraight?: boolean
 }>
 
 /** How light stone is, by how many cells it is to the open. The wall is lighter. */
@@ -305,7 +307,30 @@ const cutEdges = (options: StoneOptions) => {
 const LEAST_VAULT = 70
 const MOST_VAULT = 290
 
-const cutVaults = ({ sheet, cells, mood, seed }: StoneOptions) => {
+/** So many steps, each as wide as it is high, lead from a wall to its ceiling. */
+const CORNICE = { steps: 3, size: 26 }
+
+const cutCornice = (
+  cut: Cutter,
+  mood: Mood,
+  x: number,
+  y: number,
+  way: 1 | -1,
+) => {
+  const { steps, size } = CORNICE
+  for (let step = 1; step <= steps; step += 1) {
+    const wide = size * step
+    const high = size * (steps + 1 - step) * 1.5
+    cut(box(way > 0 ? x : x - wide, y, wide, high), {
+      colors: mood.prop,
+      light: 0.34 + step * 0.04,
+      unlit: 0.7,
+      lead: 5,
+    })
+  }
+}
+
+const cutVaults = ({ sheet, cells, mood, seed, isStraight }: StoneOptions) => {
   const { isSolid, at, rows, columns } = cells
   const isOpen = (column: number, row: number) => at(column, row) === "empty"
   for (let row = 1; row < rows; row += 1) {
@@ -331,6 +356,10 @@ const cutVaults = ({ sheet, cells, mood, seed }: StoneOptions) => {
         if (reach < LEAST_VAULT) continue
         const x = (way > 0 ? column : column + 1) * CELL
         const y = row * CELL
+        if (isStraight) {
+          cutCornice(sheet.cut, mood, x, y, way)
+          continue
+        }
         const vault = { unlit: 0.72, lead: 6, inner: 2.6 }
         // A pale rib runs along its edge, and ends on a corbel.
         sheet.cut(cornerVault(x, y, way, reach + 20), {

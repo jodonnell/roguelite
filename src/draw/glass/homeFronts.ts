@@ -94,8 +94,8 @@ const jugs: Shape = ({ cut, mood, x, y, way }) => {
 
 const COVERS = [
   ["#3a58c0", "#3450b4"],
-  ["#5a48b0", "#5040a4"],
-  ["#2f7aa8", "#2a6e9a"],
+  ["#2c4490", "#304a98"],
+  ["#2a8a60", "#267e58"],
   ["#4a6ad0", "#4260c4"],
 ]
 /** A shelf over one's head, and the ribbons of all that nobody has read to the end. */
@@ -143,7 +143,7 @@ const overdueBooks: Shape = ({ cut, mood, x, y, way, seed }) => {
           ribbon - 9,
           shelf + long,
         ],
-        { ...TOLD, colors: ["#7fe0d2"], lead: 4 },
+        { ...TOLD, colors: ["#d8a63e"], lead: 4 },
       )
     }
     at += wide
