@@ -107,4 +107,4 @@ vec2 dustWay(float area) {
 }`
 
 /** How much of it there is in a fight. */
-export const AREA_HINT = 0.16
+export const AREA_HINT = 0.08
