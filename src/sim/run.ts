@@ -1,5 +1,6 @@
 import { almanacFor, MANY_GONE } from "./almanac"
 import { type Attraction, castleOf, chooseAttractions } from "./attractions"
+import { beginAt, type BeginsAt } from "./beginAt"
 import { holdStill } from "./body"
 import { type CandleName, richesOf } from "./candles"
 import { CHAMPIONS } from "./candles/fullHouse"
@@ -28,7 +29,13 @@ import { createFinds } from "./finds/bag"
 import { chooseCard } from "./finds/offers"
 import { holdOnCarpet } from "./finds/flightyCarpet"
 import { placeSeller } from "./finds/seller"
-import { FIRST_CASTLE, IN_ONE_GO, LESSONS, MOST_AT_FIRST } from "./firstCastle"
+import {
+  FIRST_CAKE,
+  FIRST_CASTLE,
+  IN_ONE_GO,
+  LESSONS,
+  MOST_AT_FIRST,
+} from "./firstCastle"
 import { holdFinds, meetFoes, stepFinds } from "./finds/stepFinds"
 import { keepBoons } from "./folk/boons"
 import type { Known } from "./folk/folk"
@@ -58,6 +65,7 @@ import {
   placeHomeward,
   stepHomeward,
 } from "./homeward"
+import { CELL } from "./grid"
 import { createHidden } from "./hidden/hidden"
 import { placeHidden, placeLegends } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
@@ -77,7 +85,7 @@ import { createKnack, tellKnack } from "./knack"
 import { placeSpells, readLectern, rewardWithSpell } from "./lecterns"
 import { stepRubbed } from "./rubbed"
 import { stepLeaves } from "./leaves"
-import { stepLoot } from "./loot"
+import { layCake, stepLoot } from "./loot"
 import { stepPairs } from "./pairs/stepPairs"
 import { quirksOf } from "./quirks"
 import { createOdd } from "./quirks/odd"
@@ -168,6 +176,10 @@ type RunOptions = Readonly<{
   /** The part of the castle that it sets out in, and the last that it can get to. */
   part?: number
   last?: number
+  /** Where in that part, if not at its entrance. Only who tries something out says so. */
+  beginsAt?: BeginsAt
+  /** It is hurt as ever, but nothing fells it. This too is only for trying out. */
+  cannotFall?: boolean
   /** In a part further in: where it set out, and its run until now. */
   from?: number
   before?: Run
@@ -189,6 +201,12 @@ type RunOptions = Readonly<{
 const firstCastle = () => {
   const lessons = arrange(FIRST_CASTLE)
   return addFrontHall(lessons) ?? lessons
+}
+
+const layFirstCake = (run: Run) => {
+  const { room, column, row } = FIRST_CAKE
+  const at = run.castle.rooms.findIndex(({ template }) => template === room)
+  layCake(run, at, (column + 0.5) * CELL, row * CELL)
 }
 
 /** From numbers of its own, so that nothing else depends on what is drawn. */
@@ -219,6 +237,8 @@ export const startRun = ({
   lord,
   part = 0,
   last = LAST_PART,
+  beginsAt,
+  cannotFall: isSafe,
   from = part,
   before,
   holds: wanted,
@@ -316,6 +336,7 @@ export const startRun = ({
   const isByMark = part === 0 || isNew
   const place = (!isByMark && placeAcross(first, door)) || start
   if (left && !before) leaveBehind(court, first, place, door, left)
+  const cannotFall = isSafe ?? before?.cannotFall
   const wild = before?.wild ?? (tried && createWild(tried))
   const run: Run = {
     random: keeper.random,
@@ -384,6 +405,7 @@ export const startRun = ({
     felledBy: null,
     felledWith: null,
     events: [],
+    ...(cannotFall && { cannotFall }),
     ...(wild && { wild }),
     ...(fun && { fun: createFun(fun) }),
   }
@@ -418,6 +440,8 @@ export const startRun = ({
   beginTricks(run)
   beginWild(run)
   placeKin(run, kin, before?.kin)
+  if (isFirst) layFirstCake(run)
+  if (beginsAt) beginAt(run, beginsAt)
   return run
 }
 

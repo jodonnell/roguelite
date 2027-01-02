@@ -218,6 +218,8 @@ export type Run = {
   kin?: Kin
   /** With what: what was thrown, an attack, or only as the hero ran into it. */
   felledWith: ShotLook | "attack" | "touch" | null
+  /** Nothing fells the hero: see `debug.ts`. The plain game has none of that. */
+  cannotFall?: boolean
   /** An idea that is only tried out: see `wild/`. The plain game has none. */
   wild?: Wild
   /** An idea that is only tried out: see `fun/`. The plain game has none. */
