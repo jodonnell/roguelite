@@ -33,10 +33,10 @@ const BREAKS: Readonly<Record<Matter, (synth: Synth) => void>> = {
     noise(synth, { from: 2600, q: 0.7, attack: 0.001, length: 0.04, loud: 0.3 })
     const pitch = vary(523, 0.03)
     bell(synth, { pitch, after: 0.02, length: 0.6, loud: 0.12 })
-    bell(synth, { pitch: pitch * 0.93, after: 0.17, length: 0.8, loud: 0.13 })
+    bell(synth, { pitch: pitch * 0.93, after: 0.14, length: 0.45, loud: 0.13 })
     // The halves rock on the floor.
-    for (const after of [0.5, 0.62, 0.71, 0.78]) {
-      const loud = 0.17 - after * 0.14
+    for (const after of [0.34, 0.45, 0.53, 0.59]) {
+      const loud = 0.17 - after * 0.18
       bar(synth, { pitch: vary(700, 0.06), after, length: 0.12, loud })
     }
   },
@@ -72,15 +72,15 @@ const BREAKS: Readonly<Record<Matter, (synth: Synth) => void>> = {
   metal(synth) {
     bar(synth, { pitch: vary(311, 0.05), length: 0.5, loud: 0.2 })
     // Something round rolls on, and falls over faster and faster.
-    for (const after of beats(11, 0.62, 1.8)) {
+    for (const after of beats(9, 0.4, 1.8)) {
       const pitch = vary(720 + after * 160, 0.03)
       const loud = 0.12 - after * 0.14
-      bar(synth, { pitch, after: 0.34 + after, length: 0.09, loud })
+      bar(synth, { pitch, after: 0.22 + after, length: 0.09, loud })
     }
   },
   paper(synth) {
     noise(synth, { from: 3000, to: 1200, q: 1.1, length: 0.11, loud: 0.24 })
-    for (const after of beats(9, 0.75, 0.8)) {
+    for (const after of beats(8, 0.5, 0.8)) {
       const pitch = 2300 - after * 900
       flick(synth, { pitch, after: 0.1 + after, loud: 0.2 - after * 0.17 })
     }

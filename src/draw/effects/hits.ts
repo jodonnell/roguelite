@@ -41,6 +41,10 @@ const DEEPEST = 95
 const SMALL = 0.8
 const FELLED = 1.3
 
+/** What is knocked out of a foe flies up by so much more, and is so much larger. */
+const RISES = 4
+const LARGER = 1.35
+
 /** How many blows were boasted of, as no two are told alike. */
 let told = 0
 const healthOf = ({ kind, reign }: Foe) =>
@@ -159,13 +163,18 @@ export const hits = {
       return
     }
     glow({ x, y }, 170 * much, bladeLight, 12)
-    burst(out, {
-      ...flies,
-      count: Math.round((3 + 7 * much) * few * chips.many),
-      speed: apart,
-      size: (20 + 12 * share) * size * chips.size,
-      inFront: 3,
-    })
+    // Out of its upper half, or all of them would be behind the foe itself.
+    burst(
+      { x: out.x, y: isDown ? out.y : out.y - height * 0.2 },
+      {
+        ...flies,
+        vy: -up - RISES,
+        count: Math.round((3 + 7 * much) * few * chips.many),
+        speed: apart,
+        size: (20 + 12 * share) * size * chips.size * LARGER,
+        inFront: 6,
+      },
+    )
   },
   /** The small harm that finds do. It goes to the number of the blows, if there is one. */
   nip(event, { burst, numbers, before }, run) {

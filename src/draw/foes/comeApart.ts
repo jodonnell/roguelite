@@ -309,7 +309,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   lonesole: {
     most: "springs",
-    but: { sails: ["bow", "tongue"], topples: ["boot"] },
+    but: { sails: ["bow", "tongue"], topples: ["boot", "upper"] },
   },
   lumbago: {
     most: "topples",
@@ -441,6 +441,9 @@ type Remains = Readonly<{
 }>
 
 const SHRINKING_STEPS = 14
+/** What has turned into the floor is lifted by so much at a time, and so far in a step. */
+const LIFTED_BY = 3
+const MOST_LIFTED = 24
 /**
  * Nothing of a common foe is left after so many steps, which is less than a second: others
  * are to be seen, and the next one is to be hit. Its parts go one after the other.
@@ -659,6 +662,14 @@ export const comeApart = (
     }
     position.set(position.x + wreck.vx + aside, position.y + wreck.vy)
     part.rotation += turn
+    // As it turns over on the floor, its corners are not to go through it.
+    if (!isCommon || !isDown) return
+    const deep = lowOf(wreck) - LIFTED_BY
+    for (let up = 0; up < MOST_LIFTED; up += LIFTED_BY) {
+      if (!isStoneAt(grid, view.x + position.x, view.y + position.y + deep))
+        break
+      position.y -= LIFTED_BY
+    }
   }
 
   const show = (wreck: Wreck) => {
@@ -695,7 +706,7 @@ export const comeApart = (
     }
     if (manner.gravity < 0) {
       // Nobody takes that for a foe: it is thin air soon.
-      part.alpha = left ** 0.5
+      part.alpha = isCommon ? Math.max(0, 1 - age / life) : left ** 0.5
       part.tint = tint
       return
     }

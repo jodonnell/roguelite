@@ -53,7 +53,7 @@ export const inglecrook: Partial<FoeVoice> = {
     for (const [i, after] of [0.16, 0.3, 0.39].entries()) {
       bar(synth, { pitch: 294 - i * 40, after, length: 0.16, loud: 0.2 })
     }
-    breath(synth, { from: 620, to: 180, after: 0.5, length: 0.7, loud: 0.2 })
+    breath(synth, { from: 620, to: 180, after: 0.34, length: 0.4, loud: 0.2 })
   },
   antics: {
     slammed(synth) {

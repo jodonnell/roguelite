@@ -58,18 +58,18 @@ export const hatboa: Partial<FoeVoice> = {
     knock(synth, { pitch: 240, loud: 0.2, after: 0.06 })
   },
   fell(synth) {
-    const hiss = { after: 0.08, attack: 0.03, length: 0.7, loud: 0.22 }
+    const hiss = { after: 0.05, attack: 0.03, length: 0.42, loud: 0.22 }
     breath(synth, { from: 3000, to: 420, ...hiss })
     tone(synth, {
       from: 520,
       to: 150,
       after: 0.1,
       attack: 0.03,
-      length: 0.6,
+      length: 0.38,
       loud: 0.12,
       wobble: { rate: 17, depth: 40 },
     })
     // The lid comes down last.
-    knock(synth, { pitch: 230, loud: 0.3, after: 0.85 })
+    knock(synth, { pitch: 230, loud: 0.3, after: 0.5 })
   },
 }

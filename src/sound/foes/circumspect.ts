@@ -32,7 +32,7 @@ export const circumspect: Partial<FoeVoice> = {
     // The point breaks. Then a leg falls over, and after a while the other.
     click(synth, { pitch: 1500, loud: 0.4, after: 0.03 })
     boing(synth, { from: 620, to: 250, loud: 0.2, after: 0.08, length: 0.35 })
-    for (const after of [0.4, 0.72]) {
+    for (const after of [0.28, 0.48]) {
       chime(later(synth, after), vary(700, 0.12), 0.16, 0.2)
       knock(synth, { pitch: vary(330, 0.1), loud: 0.2, after })
     }

@@ -90,14 +90,14 @@ export const skylurk: Partial<FoeVoice> = {
   },
   fell(synth) {
     // The moon gets away.
-    const goes = { after: 0.15, attack: 0.05, length: 0.9, loud: 0.12 }
+    const goes = { after: 0.1, attack: 0.05, length: 0.45, loud: 0.12 }
     tone(synth, {
       from: 392,
       to: 1568,
       wobble: { rate: 6, depth: 14 },
       ...goes,
     })
-    bell(synth, { pitch: 1046, length: 0.7, loud: 0.12, after: 0.8 })
+    bell(synth, { pitch: 1046, length: 0.4, loud: 0.12, after: 0.45 })
   },
   antics: {
     blinks(synth) {

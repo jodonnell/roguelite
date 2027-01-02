@@ -128,6 +128,9 @@ const EVENED: Partial<Record<Matter, number>> = {
   crust: 1.35,
   ink: 1.1,
   metal: 0.68,
+  rag: 0.52,
+  rubber: 1.6,
+  shell: 0.78,
   wax: 0.7,
   wood: 0.9,
 }

@@ -37,8 +37,8 @@ export const yolkel: Partial<FoeVoice> = {
   fell(synth) {
     pop(synth, { pitch: 240, loud: 0.3, after: 0.04 })
     // Whoever has had breakfast knows this one.
-    const pan = { attack: 0.2, length: 0.9, loud: 0.13 }
-    noise(synth, { from: 5200, to: 3600, q: 0.7, after: 0.32, ...pan })
+    const pan = { attack: 0.08, length: 0.4, loud: 0.13 }
+    noise(synth, { from: 5200, to: 3600, q: 0.7, after: 0.2, ...pan })
   },
   antics: {
     lands(synth) {

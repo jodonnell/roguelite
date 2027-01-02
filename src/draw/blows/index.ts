@@ -6,6 +6,7 @@ import { createBody, type Pressed } from "./body"
 import { givesOf } from "./gives"
 import { createKick } from "./kick"
 import type { Foe } from "@/src/sim/foes/foe"
+import { heftOf } from "@/src/sim/champions/bearing"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
 
@@ -95,7 +96,8 @@ export const createBlowsView = ({
       for (const id of blow.foes) {
         const foe = here.foes.find((one) => one.id === id)
         if (!foe) continue
-        const { weight: heft, isBoss } = kindOf(foe.kind)
+        const { isBoss } = kindOf(foe.kind)
+        const heft = heftOf(foe)
         const part = isBoss ? LORD_GIVES : Math.min(1, HEFTY / (heft + 2))
         const gives = isBoss ? null : givesOf(foe.kind)
         const rings = isGong ? GONG * comfort.shake : 0
