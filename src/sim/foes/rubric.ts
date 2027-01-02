@@ -21,7 +21,7 @@ const LANDED_STEPS = 30
 const WINDUP_STEPS = 46
 /** From here on in the wind-up it is clear which way it will rub. */
 const AIMED_STEPS = 18
-const RUB_SPEED = 8.4
+const RUB_SPEED = 8
 /** It goes on past the hero for so long, if the ledge does. */
 const FARTHEST = 11 * CELL
 const REST_STEPS = 62
@@ -34,7 +34,7 @@ const HOPS_UP = 6 * CELL
 const HOPS_OVER = 1.3 * CELL
 const HOP_SPEED = 9
 /** It never lands on the hero, but this far from it. */
-const LANDS_ASIDE = 3.4 * CELL
+const LANDS_ASIDE = 4 * CELL
 
 const rowUnder = ({ y }: Pick<Foe, "y">) => Math.round(y / CELL)
 
@@ -186,15 +186,14 @@ const rest = (foe: Foe, run: Run) => {
 export const rubric: FoeKind = {
   name: "Rubric",
   mark: "e",
-  width: 84,
-  height: 62,
+  width: 152,
+  height: 66,
   health: 38,
   weight: 1.6,
   touch: 13,
   gold: 15,
   // It drops them on their heads, or keeps the hero moving for them.
-  goesWith: ["leaflet", "candleback", "circumspect"],
-  bestWith: ["circumspect"],
+  goesWith: ["alphabite", "gavelkind", "circumspect"],
   softness: ({ mood, attack }) =>
     mood === "rest" && attack !== "" ? FLAT_SOFTNESS : 1,
   act(foe, run) {

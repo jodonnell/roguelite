@@ -14,13 +14,13 @@ import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 import { mouthAt } from "./pieces"
 
-const COPPER = "#d8683a"
-const COPPER_LIGHT = "#ffc47a"
-const COPPER_DEEP = "#6a1a54"
-const TIN = "#7ab8c8"
-const TIN_LIGHT = "#e8ffff"
-const TIN_DEEP = "#24488a"
-const APRON = "#1f8aa0"
+const COPPER = "#8a52d8"
+const COPPER_LIGHT = "#dcb8ff"
+const COPPER_DEEP = "#321a7a"
+const TIN = "#e8b440"
+const TIN_LIGHT = "#fff6b0"
+const TIN_DEEP = "#8a4a3a"
+const APRON = "#5a34b0"
 const GOLD = "#f0b83a"
 const OIL = "#ff8ae0"
 
@@ -50,7 +50,7 @@ const FLAT = { wide: -1, tall: -1 }
 
 /** An oilcan with an apron, always in a hurry on behalf of others. */
 export const slipsmith: FoeGlass = {
-  scale: 0.62,
+  scale: 0.76,
   parts: {
     farFoot: { at: [-20, 0], glass: foot },
     nearFoot: { at: [14, 0], glass: foot },
@@ -346,6 +346,6 @@ export const slipsmith: FoeGlass = {
       drop: { tall: isCalm ? ((time % 90) / 90) * 0.7 - 0.4 : 0 },
     }
   },
-  glow: { color: "#c0502a", floor: "#ff9a6a" },
+  glow: { color: "#7a4ae0", floor: "#c8a0ff" },
   splinters: [COPPER, TIN, APRON, OIL, GOLD],
 }

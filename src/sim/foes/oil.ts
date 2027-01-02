@@ -10,7 +10,6 @@ import { type Foe, setMood } from "./foe"
  * wears off it slips, and lies there for as long as after any strike.
  */
 
-export const OIL_STEPS = 460
 /** So many steps of its rest go by in one, and of the time between two attacks. */
 const HURRY = 3
 

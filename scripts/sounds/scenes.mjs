@@ -5,7 +5,7 @@ const crowd = [
   "lonesole",
   "pewter",
   "dandelord",
-  "slipsmith oil",
+  "slipsmith",
 ]
 const hits = ["biter", "gavelkind", "lonesole", "pewter", "dandelord"]
 
