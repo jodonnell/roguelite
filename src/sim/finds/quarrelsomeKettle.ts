@@ -38,7 +38,7 @@ const lift = (run: Run) => {
 
 export const quarrelsomeKettle: Find = {
   name: "The Quarrelsome Kettle",
-  line: "It boils over at the least thing. You need only run past it.",
+  line: "It boils over at the least thing.",
   does: "Your dash leaves steam that burns enemies.",
   more: "Jump in it to fly higher.",
   theme: "fire",

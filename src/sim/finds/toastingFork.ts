@@ -7,7 +7,7 @@ const CRASH_REACH = 150
 /** How they are held is in the knack of the war horse. */
 export const toastingFork: Find = {
   name: "The Longest Toasting Fork",
-  line: "Made for one slice. It has never met only one.",
+  line: "Made for one slice.",
   does: "Enemies you ride down stay on your lance.",
   more: "Ram a wall, and they crash and burn.",
   theme: "fire",

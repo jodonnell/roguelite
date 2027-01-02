@@ -58,7 +58,7 @@ const sendHome = (from: At, colors: readonly string[], tools: Tools) => {
 /** Foes that fall, and what follows if it was the last one. */
 export const falls = {
   foeFell({ x, y, kind, direction }, tools, run) {
-    const { burst, crack, ring, glow, beams, glint, shakeBy } = tools
+    const { burst, crack, ring, glow, beams, glint } = tools
     const { after } = tools
     const colors = foeGlasses[kind].splinters
     const at = { x, y }
@@ -110,7 +110,6 @@ export const falls = {
       headStart: 2,
     })
     partings[kind]?.(at, tools)
-    shakeBy(15 + force * 8)
     // Of many that fall at once, one is a feast, or all of it is only white.
     const isFirst = run.events.find(({ type }) => type === "foeFell")?.x === x
     if (force > FEAST && isFirst) {

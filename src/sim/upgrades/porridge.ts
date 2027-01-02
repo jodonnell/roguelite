@@ -5,7 +5,7 @@ const STEPS = [12, 11, 10, 9, 8] as const
 export const porridge: Upgrade = {
   name: "Thick Porridge",
   does: "You have more health.",
-  joke: "The spoon stands up in it, and salutes.",
+  joke: "The spoon stands up in it.",
   shows: "health",
   branch: "life",
   place: 0,

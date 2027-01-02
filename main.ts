@@ -27,12 +27,6 @@ import { createQuit } from "./src/session/quit"
 import { download, sendToFolder } from "./src/session/replay/handOver"
 import { createRecorder } from "./src/session/replay/recorder"
 import { nearIn } from "./src/session/near"
-import {
-  chooseOomph,
-  createLongStop,
-  oomphIn,
-  oomphStorage,
-} from "./src/session/oomph"
 import { openReplayStore } from "./src/session/replay/store"
 import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
@@ -60,16 +54,13 @@ const startGame = async () => {
   })
   const today = () => dayOf(new Date())
   const seed = Number(query.get("seed") ?? Date.now())
-  const oomph = oomphIn(query)
-  chooseOomph(oomph)
   const near = nearIn(query)
-  const stopLonger = oomph && query.has("stop") ? createLongStop() : null
   const game = createGame({
-    storage: oomph ? oomphStorage(storage, seed) : storage,
+    storage,
     seed,
     today,
     // What is only tried out isn't written down.
-    recorder: oomph || near !== USUAL_NEAR ? undefined : recorder,
+    recorder: near === USUAL_NEAR ? recorder : undefined,
     // Written there by vite.config.ts.
     version:
       document.querySelector<HTMLMetaElement>("meta[name=rules]")?.content,
@@ -169,7 +160,6 @@ const startGame = async () => {
         const aim = buttonReader.aim()
         const isAiming = aim && screen.name === "run"
         game.step(buttons, isAiming ? view.sideOf(aim, screen.run) : 0)
-        if (game.screen.name === "run") stopLonger?.(game.screen.run)
         view.step(game.screen)
         rumble.step(game)
         counting.step(game, buttons)

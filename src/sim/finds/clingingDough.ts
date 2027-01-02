@@ -11,7 +11,7 @@ const OVER_GROUND = 0.75
 /** The miller's flour is wet, and has whoever it meets carry it about. */
 export const clingingDough: Find = {
   name: "Clinging Dough",
-  line: "It has never let go of anybody, and it isn't going to start.",
+  line: "It has never let go of anybody.",
   does: "Flour sticks to enemies and goes with them.",
   theme: "helpers",
   hero: "miller",

@@ -7,6 +7,7 @@ const MOST: Partial<Record<Cue["type"], number>> = {
   burst: 4,
   clang: 3,
   coin: 3,
+  crushed: 2,
   foeFell: 3,
   foeHit: 4,
   furniture: 4,
@@ -14,6 +15,7 @@ const MOST: Partial<Record<Cue["type"], number>> = {
   knock: 3,
   propHit: 3,
   upgrade: 3,
+  wardBroke: 2,
   wax: 2,
 }
 /** What begins within this time is heard as one. */
@@ -37,7 +39,7 @@ export const createCrowds = () => {
       )
       const isLeftOut = lately.length >= most
       began.set(type, isLeftOut ? lately : [...lately, now])
-      return isLeftOut ? 0 : 1 / Math.sqrt(lately.length + 1)
+      return isLeftOut ? 0 : 1 / (lately.length + 1)
     },
   }
 }

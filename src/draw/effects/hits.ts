@@ -60,7 +60,7 @@ export const hits = {
       isCrit = false,
       by,
     },
-    { burst, ring, glow, glint, marks, numbers, say, shakeBy, before, comfort },
+    { burst, ring, glow, glint, marks, numbers, say, before, comfort },
     run,
   ) {
     const { foes } = run.rooms[run.at]
@@ -94,7 +94,6 @@ export const hits = {
       // It is seen to do little, so that a full blow is known when it lands.
       const edge = { x: x - (direction * width) / 3, y }
       burst(edge, { ...DULL_SPARKS, vx: -direction * 7 })
-      shakeBy(1)
       return
     }
     if (isCrit) {
@@ -152,10 +151,8 @@ export const hits = {
     }
     if (isSmall) {
       burst(out, { ...flies, count: 2, speed: 4, size: 17, inFront: 1 })
-      shakeBy(2)
       return
     }
-    shakeBy(8)
     glow({ x, y }, 170 * much, bladeLight, 12)
     burst(out, {
       ...flies,

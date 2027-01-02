@@ -6,7 +6,7 @@ const STEPS = [0.16, 0.11, 0.1] as const
 export const whetstone: Upgrade = {
   name: "River Whetstone",
   does: "You hit harder.",
-  joke: "It was such a calm river, before.",
+  joke: "It was a calm river, before.",
   shows: "damage",
   branch: "strike",
   place: 0,
