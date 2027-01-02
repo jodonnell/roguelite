@@ -2,6 +2,7 @@ import { clamp01 } from "@/src/draw/between"
 import { Container, Graphics } from "pixi.js"
 import type { FindName } from "@/src/sim/finds"
 import { isWhole } from "@/src/sim/finds/eggshellCrown"
+import { BITES_EVERY, BURN_STEPS } from "@/src/sim/finds/burn"
 import type { Thing } from "@/src/sim/finds/find"
 import { isLit } from "@/src/sim/finds/lastCandleEnd"
 import { faceOf } from "@/src/sim/finds/borrowedFace"
@@ -20,19 +21,17 @@ import {
   chair,
   coldFlame,
   comet,
-  FLAME_LENGTH,
-  flame,
-  foeFire,
   headCrown,
   moon,
   needle,
-  PUFF_SIZE,
-  puff,
   slash,
   SLASH_REACH,
+  STEAM_WIDE,
+  steamCloud,
   sun,
   SUN_SIZE,
 } from "./bag/pictures"
+import { BLAZE, blaze, BREATH_LENGTH, breath, goldFlame } from "./bag/fire"
 import { createMovesView } from "./bag/moves"
 import { sister } from "./bag/sister"
 import { honeyPool, POOL_WIDE } from "./bag/honeyPool"
@@ -72,7 +71,6 @@ type Moment = Readonly<{ run: Run; alpha: number; now: number }>
 type Show = (thing: Thing, at: Place, moment: Moment) => void
 
 const TURN = Math.PI * 2
-const PUFFS = 11
 /** So many needles fly apart. */
 const NEEDLES = 18
 /** So many cold flames are around whoever has little health left. */
@@ -82,10 +80,18 @@ const SUNSET_STEPS = 130
 const SINKS = 330
 /** The middle of a jar is so far over its foot. */
 const JAR_MIDDLE = 33
-/** So many flames whoever burns has on it. */
-const FIRES = 3
+/** What burns is a fire this much larger than itself, but never larger than this. */
+const BLAZES = { wide: 1.35, high: 1.9, most: 1.5 }
+/** So often a tongue of it gets loose, and goes up. */
+const LOOSE_STEPS = 34
 /** For so long the dragon's fire is there once it has come. */
 const FIRE_STEPS = 18
+/** They lie behind all who fight, and low or only for a moment. */
+const HIDES_NOBODY: ReadonlySet<FindName> = new Set([
+  "dragonsLeftovers",
+  "quarrelsomeKettle",
+  "spilledBreakfast",
+])
 /** How large the ghost of the removal trade is, beside his picture. */
 const MOVER_SIZE = 0.8
 /** Bees are few and small, and still they have to be seen. */
@@ -128,10 +134,11 @@ export const createFindsView = (): FindsView => {
       mover,
       sun,
       moon,
-      puff,
+      steamCloud,
       coldFlame,
-      flame,
-      foeFire,
+      breath,
+      blaze,
+      goldFlame,
       slash,
       honeyPool,
     ]),
@@ -152,28 +159,21 @@ export const createFindsView = (): FindsView => {
   const cast = new Map<Thing, Container>()
   const guests = new Map<Thing, { foe: Foe; figure: FoeFigure; step: number }>()
 
-  const steam: Show = ({ age, lasts, reach, x }, at, { alpha, now }) => {
+  /** It wells up as far as it scalds, rolls, and is blown thin as it goes. */
+  const steam: Show = ({ age, lasts, reach, x }, at, { alpha }) => {
     const old = age + alpha
     const grown = 1 - (1 - clamp01(old / 12)) ** 3
-    const fade = clamp01((lasts - old) / 26) * 0.62
-    for (let i = 0; i < PUFFS; i += 1) {
-      const wild = scatter(i, x)
-      const big = 0.66 + 0.5 * wild
-      const way = i * 2.4 + x
-      // They well up, and roll over each other as they go.
-      const far =
-        (reach - PUFF_SIZE * big) * Math.sqrt((i + 0.6) / PUFFS) * grown
-      const size = big * grown * (1 + 0.1 * Math.sin(now * 0.06 + i * 2))
-      const side = i % 2 ? 1 : -1
-      clouds.put(puff, {
-        x: at.x + Math.cos(way) * far,
-        y: at.y + Math.sin(way) * far * 0.94 - Math.sin(now * 0.04 + i) * 5,
-        angle: side * (0.25 * Math.sin(now * 0.03 + i) + wild - 0.5),
-        wide: size * side,
-        high: size,
-        alpha: fade * (0.55 + 0.25 * wild),
-      })
-    }
+    const gone = 1 - clamp01((lasts - old) / 26)
+    const size = (reach / STEAM_WIDE) * grown * (1 + 0.12 * gone)
+    const roll = Math.sin(old * 0.11)
+    clouds.put(steamCloud, {
+      x: at.x,
+      y: at.y - 26 * gone - 3 * roll,
+      angle: 0.07 * Math.sin(old * 0.07 + x),
+      wide: size * (1 + 0.04 * roll) * (x % 2 < 1 ? 1 : -1),
+      high: size * (1 - 0.04 * roll),
+      alpha: 0.72 * (1 - gone),
+    })
   }
 
   /** A ring of needles that flies apart, as far as they prick. */
@@ -340,23 +340,28 @@ export const createFindsView = (): FindsView => {
     const { windup } = blowStats(run.hero, run.stats)
     const old = fire.age + alpha - windup
     if (fire.age < windup) {
-      const facing = run.hero.facing
-      const size = 0.1 + 0.06 * clamp01(1 + old / windup)
-      clouds.put(flame, {
-        x: at.x + facing * 16,
-        y: at.y - 14,
-        wide: facing * size,
-        high: size * 1.6,
+      // It smolders at the mouth until the blow comes.
+      const { facing } = run.hero
+      const size = 0.25 + 0.2 * clamp01(1 + old / windup)
+      clouds.put(goldFlame, {
+        x: at.x + facing * 20,
+        y: at.y - 8,
+        angle: facing * (0.9 + 0.15 * Math.sin(old)),
+        wide: size,
+        high: size,
       })
       return
     }
-    const out = 1 - (1 - clamp01((old + 3) / 7)) ** 2
+    const out = 1 - (1 - clamp01((old + 3) / 6)) ** 2
     const part = clamp01(old / FIRE_STEPS)
-    clouds.put(flame, {
-      ...at,
-      wide: (fire.facing * out * fire.reach) / FLAME_LENGTH,
-      high: (1 + 0.08 * Math.sin(old * 1.7)) * (1 - 0.5 * part ** 3),
-      alpha: 1 - part ** 3,
+    // At its end it leaves the mouth, and gets thin.
+    const gone = clamp01((part - 0.45) / 0.55) ** 2
+    const long = fire.facing * fire.reach
+    clouds.put(breath, {
+      x: at.x + long * gone * 0.4,
+      y: at.y,
+      wide: (long * out * (1 - 0.4 * gone)) / BREATH_LENGTH,
+      high: (1 + 0.1 * Math.sin(old * 1.1)) * (1 - 0.85 * gone),
     })
   }
 
@@ -405,28 +410,38 @@ export const createFindsView = (): FindsView => {
     })
   }
 
-  /** Flames behind whoever burns: they rise over it, and never hide its face. */
+  /** One fire behind whoever burns: it stands over it, and never hides its face. */
   const drawBurning = ({ run, alpha, now }: Moment) => {
     for (const { foe: id, steps } of run.finds.burning) {
       const foe = foeWith(run, id)
       if (!foe) continue
       const { x, y } = placeOf(foe, alpha)
-      const { width, height } = foe
-      const fade = clamp01(steps / 30)
-      const size = Math.min(1.5, 0.6 + Math.max(width, height) / 220) * fade
-      for (let i = 0; i < FIRES; i += 1) {
-        const side = i / (FIRES - 1) - 0.5
-        const isTop = i === Math.floor(FIRES / 2)
-        const lick = 1 + 0.22 * Math.sin(now * 0.31 + i * 2.1 + id)
-        clouds.put(foeFire, {
-          x: x + side * width * 1.1,
-          y: isTop ? y - height * 0.9 : y - height * 0.3,
-          angle: side * 0.5 + 0.1 * Math.sin(now * 0.2 + i + id),
-          wide: size * (2 - lick),
-          high: size * lick,
-          alpha: 0.95,
-        })
-      }
+      const fade = clamp01((steps - alpha) / 14)
+      // It leaps up with each bite.
+      const bite =
+        1 - ((BURN_STEPS - steps + alpha) % BITES_EVERY) / BITES_EVERY
+      const lick = 0.1 * Math.sin(now * 0.31 + id) + 0.12 * bite ** 2
+      const sized = (size: number, painted: number, more: number) =>
+        Math.max(0.55, Math.min(BLAZES.most, (size * more) / painted))
+      const wide = sized(foe.width, BLAZE.wide * 2, BLAZES.wide)
+      const high = sized(foe.height, BLAZE.high, BLAZES.high) * fade
+      const sway = 0.07 * Math.sin(now * 0.17 + id)
+      clouds.put(blaze, {
+        x,
+        y: y + 2,
+        angle: sway,
+        wide: wide * (1 - lick * 0.4) * (id % 2 ? 1 : -1),
+        high: high * (1 + lick),
+      })
+      const up = ((now + id * 13) % LOOSE_STEPS) / LOOSE_STEPS
+      const size = 0.5 * Math.sin(up * Math.PI) * fade
+      clouds.put(goldFlame, {
+        x: x + Math.sin(now * 0.12 + id) * 8,
+        y: y - high * BLAZE.high * (0.75 + 0.4 * up),
+        angle: sway * 2,
+        wide: size,
+        high: size * 1.2,
+      })
     }
   }
 
@@ -504,12 +519,14 @@ export const createFindsView = (): FindsView => {
   const runsOut: Show = ({ age, lasts, reach }, { x, y }, { alpha }) => {
     const old = age + alpha
     const out = 1 - (1 - clamp01(old / 14)) ** 3
-    const left = clamp01((lasts - old) / 40)
+    const left = clamp01((lasts - old) / 30)
+    // It is thick, and goes on quivering.
+    const quiver = 0.07 * Math.sin(old * 0.13)
     clouds.put(honeyPool, {
       x,
       y: y + 3,
-      wide: (reach / POOL_WIDE) * out * (0.35 + 0.65 * left),
-      high: (1 + 0.5 * Math.sin(out * Math.PI)) * left,
+      wide: (reach / POOL_WIDE) * out * (0.35 + 0.65 * left) * (1 - quiver / 4),
+      high: (1 + 0.6 * Math.sin(out * Math.PI) + quiver) * left,
     })
   }
 
@@ -633,7 +650,7 @@ export const createFindsView = (): FindsView => {
       bolts.clear()
       over.clear()
       for (const thing of things) {
-        seenPart = paling(run, thing, thing)
+        seenPart = HIDES_NOBODY.has(thing.find) ? 1 : paling(run, thing, thing)
         shows[thing.find]?.(thing, placeOf(thing, alpha), moment)
       }
       seenPart = 1
