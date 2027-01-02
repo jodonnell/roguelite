@@ -29,6 +29,8 @@ const GOES_ON = 0.86
 /** How strongly it is drawn to where it hangs, and what is left of its speed. */
 const PULL = 0.006
 const LEFT = 0.95
+/** What moves it while it sleeps. */
+const SWAYS = 0.00016
 /** It never rocks faster than this by itself, as an angle for each step. */
 const MOST_ROCKING = 0.03
 
@@ -114,7 +116,8 @@ export const moonbob: FoeKind = {
             foe.facing = hero.x < pivot.x ? -1 : 1
             setMood(foe, "windup")
           }
-          return settle()
+          // It sways in its sleep.
+          return settle() + sinOf(moodSteps / 50) * SWAYS
         }
         case "windup": {
           if (moodSteps >= WINDUP_STEPS) setMood(foe, "strike")

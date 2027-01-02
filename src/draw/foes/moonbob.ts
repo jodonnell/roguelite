@@ -167,22 +167,20 @@ const jaw = (color: string, light: number): Glass => [
 /** All the night is in there. */
 const gullet: Glass = [
   {
-    points: fromHinge([-30, 16, 24, 20, 25, 44, 17, 66, -4, 70, -32, 62]),
+    points: round(0, 0, 25, 21),
     colors: [NIGHT],
     light: 0.45,
-    outer: 3,
+    outer: 4,
     painted: {
       deep: "#0c0628",
-      high: "#5a3ab0",
-      round: 16,
+      high: "#3a2490",
+      round: 18,
       strokes: [
-        [12, 42, 2.6],
-        [2, 52, 1.7],
-        [17, 54, 1.8],
-        [6, 36, 1.5],
-      ].map(([x, y, r]) =>
-        spot(fromHinge(round(x, y, r)), MOON_HIGH, { strength: 1 }),
-      ),
+        [9, -8, 2.6],
+        [-3, -11, 1.7],
+        [14, 3, 1.8],
+        [2, 1, 1.5],
+      ].map(([x, y, r]) => spot(round(x, y, r), MOON_HIGH, { strength: 1 })),
     },
   },
 ]
@@ -298,9 +296,10 @@ const EYES = {
   /** Shut as tight as it can, as it yawns. */
   tight: [
     lid([
-      -12, -2, -2, -10, 8, -14, 20, -14, 24, -8, 16, -8, 8, -7, 0, -3, -9, 5,
+      -15, 0, -11, -11, 0, -18, 12, -17, 21, -8, 23, 0, 16, -7, 9, -10, 0, -10,
+      -8, -5,
     ]),
-    lid([-12, -16, -2, -14, 8, -15, 8, -11, -2, -9, -12, -11]),
+    lid([-16, -14, -9, -20, 0, -23, 2, -21, -7, -17]),
   ],
   peeps: lamps({ ...EYE, size: 13 }, "tired"),
   wide: lamps({ ...EYE, size: 19 }, "wide"),
@@ -485,7 +484,7 @@ export const moonbob: FoeGlass = {
     },
     gullet: {
       on: "moon",
-      at: HINGE,
+      at: [-1, 45],
       isBehind: true,
       isLost: true,
       glass: gullet,
@@ -550,9 +549,9 @@ export const moonbob: FoeGlass = {
             cheek: NONE,
             tongue: { x: -12, y: -4, wide: 0.1, tall: 0.1 },
             jaw: { turn: 1.15 },
-            gullet: { turn: 0.42, wide: 0.28, tall: 0.1 },
+            gullet: { x: 15, y: 1, turn: 0.35, wide: 0.1, tall: 0.5 },
             cap: { y: 4, turn: -0.04 },
-            tail: { turn: -0.5 },
+            tail: { turn: -0.95 },
           },
           steps: 30,
           ease: swingOver,
@@ -580,7 +579,7 @@ export const moonbob: FoeGlass = {
             beam: { wide: 0.12, tall: 0.12 },
             tongue: NONE,
             jaw: { turn: 0.06 },
-            cap: { y: 1, turn: -0.05 },
+            cap: { y: 5, turn: -0.03 },
             // Its bobble flies ahead, the way that all of it will go.
             tail: { turn: -0.8 },
           },
@@ -593,10 +592,13 @@ export const moonbob: FoeGlass = {
       // Its end is whipped over its head, and lies back from then on.
       pose: {
         ...FULL,
+        // It lets go all stretched.
+        bob: { wide: 0.17, tall: 0.02 },
         moon: { turn: 0.08 },
-        jaw: { turn: 0.44, x: 2, y: -9 },
+        jaw: { turn: 0.62, x: 3, y: -12 },
+        gullet: { x: 9, y: -4 },
         cap: { y: 4 },
-        tail: { turn: -3, y: 12, tall: -0.55 },
+        tail: { turn: -3, x: -8, y: 20, tall: -0.6 },
       },
       steps: 4,
       next: [
@@ -605,9 +607,10 @@ export const moonbob: FoeGlass = {
           pose: {
             ...FULL,
             moon: { turn: 0.08 },
-            jaw: { turn: 0.44, x: 2, y: -9 },
+            jaw: { turn: 0.62, x: 3, y: -12 },
+            gullet: { x: 9, y: -4 },
             cap: { y: 4 },
-            tail: { turn: -4.2, y: 7 },
+            tail: { turn: -4.4, x: -22, y: 4 },
           },
           steps: 8,
         },
@@ -657,23 +660,27 @@ export const moonbob: FoeGlass = {
     switch (mood) {
       case "idle": {
         const isUp = !foe.isAsleep && peeps(foe)
-        // In is slow, and out is a puff that lifts its own bobble.
+        // In is slow, with its jaw down, and out is a puff that lifts its own bobble.
         const breath = Math.sin(time * 0.04)
         const puff = Math.max(0, Math.sin(time * 0.04 + 2.2)) ** 3
+        const gapes = isUp ? 0 : clamp01(0.3 + breath) * 0.3
         const mumbles = time % 610 < 70 && !isUp
-        const chews = mumbles ? Math.sin(time * 0.42) * 0.07 : 0
+        const chews = mumbles ? Math.sin(time * 0.42) * 0.09 : 0
         return {
-          bob: { wide: breath * 0.022, tall: breath * 0.03 },
+          bob: {
+            wide: breath * 0.03 - puff * 0.02,
+            tall: breath * 0.045 - puff * 0.03,
+          },
           moon: {
             turn:
               tilt +
-              breath * 0.1 +
-              Math.sin(time * 0.013) * 0.07 -
-              (isUp ? 0.12 : 0),
+              breath * -0.14 +
+              Math.sin(time * 0.013) * 0.08 -
+              (isUp ? 0.2 : 0),
           },
-          jaw: { turn: isUp ? 0 : 0.1 + breath * 0.1 + chews },
-          cap: { y: -breath * 1.6 },
-          tail: { turn: isUp ? 0 : -puff * 0.5 },
+          jaw: { turn: Math.max(0, gapes + chews) },
+          cap: { y: -breath * 2, turn: puff * 0.04 },
+          tail: { turn: isUp ? 0 : -puff * 0.62 },
           trail: NONE,
         }
       }

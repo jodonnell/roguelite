@@ -34,7 +34,24 @@ const swings = (isChampion: boolean) =>
     skips: 30,
   })
 
+/** What it does in its sleep, while nobody comes near. */
+const sleeps = () =>
+  inRoom({
+    room: "chimneyRow",
+    part: 3,
+    column: 46,
+    floor: 12,
+    stage(run) {
+      run.heir = { ...run.heir, quirk: "storyteller" }
+      const room = run.rooms[run.at]
+      room.foes = room.foes.filter(({ kind }) => kind === "moonbob")
+      run.hero.facing = -1
+    },
+    steps: 700,
+  })
+
 export const moonbobFilms: Readonly<Record<string, () => Scene>> = {
+  "moonbob-sleeps": sleeps,
   "moonbob-swings": () => swings(false),
   "moonbob-crowned": () => swings(true),
 }
