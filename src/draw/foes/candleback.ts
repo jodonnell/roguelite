@@ -200,6 +200,16 @@ const stiff = (i: number, color: string): Glass => {
   ]
 }
 
+/** So much is added to how each part is held. */
+type Habit = Readonly<
+  Record<string, Partial<Record<"x" | "y" | "turn" | "wide" | "tall", number>>>
+>
+const both = (one: Habit[string], other: Habit[string]): Habit[string] => {
+  const sum = { ...one }
+  let name: keyof Habit[string]
+  for (name in other) sum[name] = (sum[name] ?? 0) + (other[name] ?? 0)
+  return sum
+}
 type LegPart = Readonly<{
   at: Place
   on?: string
@@ -235,6 +245,8 @@ const stepTo = (of: (i: number) => Readonly<{ x: number; up: number }>) =>
       return holdLeg(i, foot + x, -at[1] - up - SOLE)
     }),
   )
+/** As it stands still, which is most of the time: that is worked out only once. */
+const STANDING: Habit = stepTo(() => ({ x: 0, up: 0 }))
 /** Added to how a leg stands: its thigh, and its shin. */
 const legPose = (i: number, turn: number, shinTurn = 0) =>
   isFar(i)
@@ -790,9 +802,6 @@ const pace = (at: number, isWalking: number) => {
   }
 }
 
-type Habit = Readonly<
-  Record<string, Partial<Record<"x" | "y" | "turn" | "wide" | "tall", number>>>
->
 /** What it does while it stands: each after the other. */
 const HABITS: readonly ((at: number) => Habit)[] = [
   // One of its candles has gone out. It looks up at that, shrugs, and it burns again.
@@ -1272,32 +1281,24 @@ export const candleback: FoeGlass = {
     const sway = Math.sin(step * TAU) * isWalking
     // Its back clatters after each step.
     const late = Math.cos(step * TAU * 2 - 1.2) * isWalking
-    const sum: Record<string, Record<string, number>> = {
-      all: {},
-      belly: {},
-      shell: {},
-      farShell: {},
-      wing: {},
-      farWing: {},
-      head: {},
-      horn: {},
-      jaw: {},
-      ...stepTo((i) => {
-        if (isCharging) {
-          // Its feet gather under it, and are thrown out again.
-          const bound = Math.sin(((moodSteps + i * 1.3) / 12) * TAU)
-          return { x: bound * 26, up: Math.max(0, 1 - Math.abs(bound)) * 20 }
-        }
-        return pace(step + LEGS[i].beat, isWalking)
-      }),
-    }
+    const sum: Record<string, Habit[string]> = {}
     const add = (more: Habit) => {
-      for (const [part, place] of Object.entries(more)) {
-        const to = (sum[part] ??= {})
-        for (const [name, value] of Object.entries(place))
-          to[name] = (to[name] ?? 0) + value
+      for (const part in more) {
+        const so = sum[part]
+        sum[part] = so ? both(so, more[part]) : more[part]
       }
     }
+    if (isCharging)
+      add(
+        // Its feet gather under it, and are thrown out again.
+        stepTo((i) => {
+          const bound = Math.sin(((moodSteps + i * 1.3) / 12) * TAU)
+          return { x: bound * 26, up: Math.max(0, 1 - Math.abs(bound)) * 20 }
+        }),
+      )
+    else if (isWalking > 0)
+      add(stepTo((i) => pace(step + LEGS[i].beat, isWalking)))
+    else add(STANDING)
     add({
       all: {
         wide: -0.3 * turning,
