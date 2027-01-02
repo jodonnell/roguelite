@@ -11,7 +11,6 @@ All rooms once they are won, before and then now: ![Before](../shots/area-5/room
 A fight, before above and now below: ![Fight](../shots/area-5/fight.jpg)
 
 ## Three ways
-
 I tried one room with only its pictures, with only great letters, and with both. I took **both**: the letters say "book" from
 afar, and the pictures tell one room from the next. They stand beside the room as it was. ![Ways](../shots/area-5/ways.jpg)
 
@@ -27,17 +26,14 @@ fight the paper is at about half its light, and the wave of a won room brings it
 | How clear they are as they wind up                | 2.75           | 2.88           |
 | How clear the hero is, and how many looks lose it | 2.12, 20%      | 2.27, 15%      |
 | Script for a frame of one fight, two runs of each | 8.3 and 8.0 ms | 8.7 and 8.4 ms |
-| Things drawn in that frame                        | 86             | 91             |
 
-"Before" is main of the same night. Both were measured before my last merge of main, and not again after it.
+"Before" is main of the same night. A frame draws 91 things, before it was 86. All was measured before my last merge of main, and not after it.
 
 ## What is not proven
-
 - **`npm run solid` can't tell whether ledges are as clear as before.** It looks for bright edges, so for paper I made it look for dark
   ones, with a limit twice as high. In a fight it counts mock 773, dim 1858, side 277, heavy 3714, off 77. Before, with the
   old measure: 654, 250, 174, 53, 0. In a won room mock and heavy are far higher still, as it takes printed lines for edges.
   To my eye, blue combs and gold floors are found at once: nothing else is blue and level. Please look at that first.
-- Swings, boards and other furniture one can stand on keep their pale combs with a black outline.
-- The hall of the lord is paper too. I saw it in films, and measured nothing in it.
+- Swings and boards keep pale combs with a black outline. The hall of the lord is paper too: seen in films, not measured.
 
 `src/draw/glass/paper.ts` and `letters.ts` hold the look. `npm run solid -- --part=5` paints rooms as they are in this area.
