@@ -28,6 +28,8 @@ const ALL_TESTS = [
   "checks (1)",
   "checks (2)",
   "checks (3)",
+  "checks (4)",
+  "checks (5)",
   "browser (1)",
   "browser (2)",
 ]

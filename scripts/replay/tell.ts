@@ -86,6 +86,14 @@ const threatLines = ({ threats }: Story) =>
       return `  ${name}: ${often}hit ${times(hit, "time")}, took ${lost}`
     })
 
+/** A debug run is nobody's own: what was chosen for it is told first. */
+const debugLines = ({ debug }: Replay): string[] => {
+  if (!debug) return []
+  const { place, strength, hero, cannotFall } = debug
+  const safe = cannotFall ? ", and can't die" : ""
+  return [`A DEBUG RUN: to ${place}, strength "${strength}", ${hero}${safe}.`]
+}
+
 const startLines = (replay: Replay, run: Run): string[] => {
   const { heir, stats, levels, candles, weapon, gear, gone, part, spell } = run
   const bought = Object.entries(levels).filter(([, level]) => level)
@@ -102,6 +110,7 @@ const startLines = (replay: Replay, run: Run): string[] => {
   return [
     `Hero: ${heir.hero} (${heir.quirk}), with ${weapon ?? "its own weapon"}, ${Math.round(run.hero.health)} of ${Math.round(stats.health)} health. ` +
       `${times(gone, "heir")} went before${replay.day ? `; the castle of the day ${replay.day}` : ""}.`,
+    ...debugLines(replay),
     ...("run" in replay.start
       ? [`It goes on from a run that was kept, in part ${part + 1}.`]
       : []),
@@ -126,7 +135,7 @@ const headOf = (replay: Replay, number: number): string => {
       ? `fell to ${felledBy ?? "something"}`
       : { won: "won", home: "went home" }[ending]
     : "broken off"
-  return `Run ${number}: ${new Date(at).toISOString().slice(0, 16).replace("T", " ")} UTC, ${hero}, ${clock(length)}, ${times(rooms, "room")}, to part ${part + 1}, ${gold} gold, ${end}`
+  return `${replay.debug ? "Debug run" : "Run"} ${number}: ${new Date(at).toISOString().slice(0, 16).replace("T", " ")} UTC, ${hero}, ${clock(length)}, ${times(rooms, "room")}, to part ${part + 1}, ${gold} gold, ${end}`
 }
 
 /** What happened in a run, for somebody who wasn't there. */
@@ -225,7 +234,7 @@ export const tell = (replay: Replay, number = 1): string => {
 
 /** Several runs side by side. */
 export const table = (runs: readonly Replay[]): string => {
-  const rows = runs.map(({ at, version, length, result, start }, i) => {
+  const rows = runs.map(({ at, version, length, result, start, debug }, i) => {
     const { hero, quirk, ending, part, rooms, gold, felledBy } = result
     const options =
       "options" in start ? fromPlain<{ gone?: number }>(start.options) : null
@@ -241,6 +250,7 @@ export const table = (runs: readonly Replay[]): string => {
       gold,
       end: ending ?? "broken off",
       "felled by": felledBy ?? "",
+      debug: debug ? `${debug.place}, ${debug.strength}` : "",
     }
   })
   const heads = Object.keys(rows[0]) as (keyof (typeof rows)[number])[]

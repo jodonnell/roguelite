@@ -83,15 +83,19 @@ describe("every room", () => {
             const { vy } = body
             moveBody(body, grid)
             const aside = Math.abs(body.x - x) + TINY
+            const [down, up] = [Math.max(0, vy), Math.min(0, vy)]
+            const risen = body.y - y
+            // Only what is wrong is told: to ask `expect` each time took most of this.
+            const isFine =
+              (vy < 0 || aside <= speed + 2 * TINY) &&
+              isHeadFree(body, grid) &&
+              risen <= aside + down &&
+              risen >= up - aside
+            if (isFine) continue
             const where = `${size[0]} wide, at ${x / CELL}, ${y / CELL}`
-            if (vy >= 0)
-              expect(aside, where).toBeLessThanOrEqual(speed + 2 * TINY)
-            expect(isHeadFree(body, grid), where).toBe(true)
-            expect(body.y - y, where).toBeLessThanOrEqual(
-              aside + Math.max(0, vy),
-            )
-            expect(body.y - y, where).toBeGreaterThanOrEqual(
-              -aside + Math.min(0, vy),
+            const { x: toX, y: toY } = body
+            expect({ vy, speed, toX: toX / CELL, toY: toY / CELL }, where).toBe(
+              "smooth, and with its head out of stone",
             )
           }
         }

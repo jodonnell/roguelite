@@ -63,10 +63,12 @@ import { createRecallsView } from "./revenge/recalls"
 import { createClearedWords } from "./moments/cleared"
 import { createPrizeView } from "./moments/prize"
 import type { Hands } from "./pages/page"
+import { createOomph } from "./oomph"
 import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
 import { createRoomName } from "./roomName"
 import { createScreens } from "./screens"
+import type { TitleName } from "./pages/titles/asked"
 import { createSecretsView } from "./secrets"
 import { createTradeView } from "./seller"
 import { createShotsView } from "./shots"
@@ -122,6 +124,7 @@ export const createView = (
   { app, root }: Stage,
   hands: Hands,
   hasFamily: boolean,
+  title?: TitleName,
 ): View => {
   // What hurts comes first, so that its glass is painted before all else.
   const shots = createShotsView()
@@ -144,7 +147,7 @@ export const createView = (
   preloadFoes()
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
-  const foes = createFoesView(flashes)
+  const foes = createFoesView(flashes, (foe) => oomph.bodyOf(foe))
   const geese = createGeeseView()
   const friend = createFriendView()
   const entrance = createEntranceView()
@@ -158,6 +161,8 @@ export const createView = (
   const carried = createCarriedView()
   const effects = createEffects(hands.comfort, flashes, room.window)
   const hero = createHeroView(effects.sparks)
+  const { comfort } = hands
+  const oomph = createOomph({ comfort, flashes, room, hero })
   const haste = createHasteView()
   const sweep = createSweepView(hero.view)
   const fun = createFunView()
@@ -170,7 +175,7 @@ export const createView = (
   const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
-  const screens = createScreens(hands, hasFamily)
+  const screens = createScreens(hands, hasFamily, title)
   const iris = createIris()
   const gifts = createGiftsView()
   const cleared = createClearedWords()
@@ -516,6 +521,7 @@ export const createView = (
       flashes.step()
       room.step(now, [...furniture.lights(), ...traps.lights()])
       for (const { step } of layers) step?.(now)
+      oomph.step(now)
       iris.step(now)
       plate.step(now)
       hud.step(now, seen)
@@ -552,7 +558,10 @@ export const createView = (
       run.visible = screen.name === "run" || isEnding
       run.renderable = screen.name !== "run" || !isUnready(screen)
       if (screen.name === "run" && !screen.isPaused) {
-        const { x, y } = effects.shake()
+        const shaken = effects.shake()
+        const shoved = oomph.shove(alpha)
+        const x = shaken.x + shoved.x
+        const y = shaken.y + shoved.y
         const pixels = root.scale.x * app.renderer.resolution
         const camera = room.draw(screen.run, alpha, pixels)
         seen = {

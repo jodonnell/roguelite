@@ -7,7 +7,8 @@
  *   npm run warned full-           the fullest fights, in which a hero brings much along
  *
  * After `--`, `--most=10` is how many wind-ups of a fight are looked at, `--shoot=folder`
- * keeps the two pictures of each, `--json=file` keeps the numbers, and `--root=../other`
+ * keeps the two pictures of each, `--json=file` keeps the numbers, `--oomph=2` gives blows
+ * more weight (see `src/session/oomph.ts`), and `--root=../other`
  * measures another copy of the game, which has to have this script as well.
  *
  * "Own" is how much the picture changes at the foe. "Rivals" is how many other places of
@@ -39,7 +40,7 @@ if (shoot) await mkdir(shoot, { recursive: true })
 const studio = await openStudio({
   root,
   out: `${root}/node_modules/.cache/warned`,
-  page: "scripts/film/warned.html",
+  page: `scripts/film/warned.html?oomph=${option("oomph", "0")}`,
   size: { width: 640, height: 360 },
 })
 const first = await studio.openPage()
