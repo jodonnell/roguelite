@@ -26,7 +26,7 @@ import { isHunter } from "./hunter/hunter"
 import { fellLucky } from "./lucky/beaten"
 import { windednessOf } from "./foes/outOfBreath"
 import { lightnessOf } from "./foes/lighter"
-import { isBentOnIt, isLarge, STUN_STEPS } from "./foes/steadfast"
+import { isBentOnIt, STUN_STEPS, stunFor } from "./foes/steadfast"
 import { bearClang, isBrokenOpen, opennessOf, opensFrom } from "./foes/giveWay"
 import { healthAfter, isLuckyOne } from "./lucky/lucky"
 import { blowStats, startMove } from "./hero"
@@ -449,9 +449,7 @@ const land = (run: Run, blow: Blow, usualPush: number, isHigh: boolean) => {
     // One that is stunned for longer already stays so.
     if (foe.reign) flinch(foe, run)
     else {
-      // Nor is a large one kept reeling by blow after blow.
-      const isReeling = foe.stunSteps > 0 && isLarge(foe.kind)
-      if (!isReeling) foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
+      foe.stunSteps = Math.max(foe.stunSteps, stunFor(foe))
       // One that is about to begin only does so later.
       if (foe.mood !== "idle") setMood(foe, "idle")
     }

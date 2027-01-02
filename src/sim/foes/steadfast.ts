@@ -9,8 +9,10 @@ import type { Foe } from "./foe"
  * guard. Two that do something together are stopped as ever, by a blow at one of them.
  */
 
-/** How long a foe reels from a blow that stops it, or that finds it at ease. */
+/** How long a small foe reels from a blow. */
 export const STUN_STEPS = 16
+/** And a large one that isn't attacking. It is thrown as far, and is itself again on the way. */
+const LARGE_STUN_STEPS = 4
 
 /** What is larger than this, its width and its height together, is a large one. */
 const SMALL = 3 * CELL
@@ -20,3 +22,7 @@ export const isLarge = (kind: Foe["kind"]): boolean =>
 /** Whether it attacks, and no blow breaks that off. */
 export const isBentOnIt = ({ kind, mood, bond }: Foe): boolean =>
   (mood === "windup" || mood === "strike") && !bond && isLarge(kind)
+
+/** For how long a blow keeps it from doing anything, unless it is bent on it. */
+export const stunFor = ({ kind }: Foe): number =>
+  isLarge(kind) ? LARGE_STUN_STEPS : STUN_STEPS
