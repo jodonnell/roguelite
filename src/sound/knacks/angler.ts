@@ -1,3 +1,4 @@
+import { creak, gulp, thump } from "../materials"
 import { bar, later, noise, tone, vary } from "../synth"
 import type { KnackSounds } from "./sounds"
 
@@ -23,16 +24,37 @@ export const angler: KnackSounds = {
       tone(later(synth, after), drop)
     }
   },
-  throw(synth) {
-    noise(synth, { from: 400, to: 1500, length: 0.22, loud: 0.3, q: 1 })
-    tone(synth, { from: 220, to: 480, length: 0.16, loud: 0.16 })
+  // The hull leans back, and so do all the boards in it.
+  heave: (synth) =>
+    creak(synth, {
+      from: 130,
+      to: 205,
+      attack: 0.03,
+      length: 0.06,
+      loud: 0.34,
+    }),
+  // The fuller the boat, the lower and longer is the rush of it.
+  throw(synth, force) {
+    const low = 1 - force * 0.7
+    const length = 0.16 + force * 0.3
+    const rush = { from: 420 * low, to: 1600 * low, q: 1 }
+    noise(synth, { ...rush, length, loud: 0.26 + force * 0.3 })
+    tone(synth, { from: 190 * low, to: 430 * low, length, loud: 0.2 })
   },
   hop: (synth) =>
     tone(synth, { from: 180, to: 420, length: 0.1, loud: 0.2, attack: 0.002 }),
   // A splash, though there is no water anywhere near.
-  crash(synth) {
-    tone(synth, { from: 190, to: 52, length: 0.26, loud: 0.5, attack: 0.002 })
-    noise(synth, { from: 1200, to: 420, length: 0.34, loud: 0.32, q: 0.7 })
+  crash(synth, force) {
+    const length = 0.14 + force * 0.34
+    thump(synth, vary(78 - force * 42), 0.3 + force * 0.55, length)
+    const wet = { from: 1300 - force * 400, to: 420 - force * 200, q: 0.7 }
+    noise(synth, { ...wet, length: length * 1.3, loud: 0.2 + force * 0.32 })
+    // What was in it comes down after it.
+    const drops = Math.round(force * 5)
+    for (let i = 0; i < drops; i += 1) {
+      const after = length + i * 0.055
+      gulp(synth, { from: vary(520, 0.3), to: 900, after, loud: 0.1 })
+    }
   },
   // It has had enough, and hops off.
   slip(synth) {

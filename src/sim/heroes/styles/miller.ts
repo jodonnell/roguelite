@@ -14,7 +14,8 @@ import type { Moving, Style } from "./style"
 
 /*
  * The juggernaut: few blows, each of them an event. He holds his stone back for as
- * long as the key is held, and hardly anything stops him. He doesn't dash, but rolls.
+ * long as the key is held, and hardly anything stops him. He doesn't dash, but rolls,
+ * and that winds the stone up as well: he rolls in, and brings it down.
  */
 
 export type Stage = "shove" | "heave" | "quake"
@@ -26,6 +27,8 @@ const FULL_WINDUP = 2.5
 const LEAST_QUAKE = 24
 /** What his stone takes of a hit while it is up. A hit doesn't get it down. */
 const BRACED = 0.2
+/** So far over his head the stone goes round, as it is as long as he is high. */
+const OVERHEAD = 80
 /** How fast he still walks while he waits, as a part of how fast others swing. */
 const WADING = 1.7
 
@@ -56,6 +59,12 @@ export const stageNow = ({ hero, stats }: Run): Stage | null =>
     ? stageOf(hero, stats)
     : null
 
+/** Whether he goes down with it, or has just come down, and it is as heavy as it gets. */
+export const comesDownFull = ({ hero, stats }: Run): boolean =>
+  stats.ownAttack === "miller" &&
+  (hero.move === "plunge" || hero.hasSlammed) &&
+  stageOf(hero, stats) === "quake"
+
 /** Whether he holds his own stone back, and goes on with it in this step. */
 export const isWaiting = (run: Run): boolean =>
   stageNow(run) !== null &&
@@ -75,8 +84,12 @@ const BLOWS: Record<Stage, (stats: Stats) => Partial<Stats>> = {
     recovery: Math.round(recovery * SHORT_REST),
     hitFreeze: 4,
   }),
-  heave: ({ recovery }) => ({ recovery: Math.round(recovery * 2.2) }),
-  quake: ({ damage, push, recovery, chargeSteps }) => ({
+  heave: ({ recovery, over }) => ({
+    recovery: Math.round(recovery * 2.2),
+    over: Math.max(over, OVERHEAD),
+  }),
+  quake: ({ damage, push, recovery, chargeSteps, over }) => ({
+    over: Math.max(over, OVERHEAD),
     // Whatever gets stronger by waiting has done so already.
     damage: damage * (chargeSteps > 0 ? 1 : 2.2),
     push: push * 2.2,
@@ -95,7 +108,29 @@ const blowOf = (stage: Stage, stats: Stats): Partial<Stats> => ({
 
 const wayOf = ({ held }: Hero) => Number(held.right) - Number(held.left)
 
-const wait = ({ hero, stats, events }: Moving) => {
+/** Even a plunge shakes the floor a little. */
+const PLUNGE_SHAKES = 90
+
+/** Down, with the stone as far up as it was: a heavy one comes down as heavy. */
+const comeDown = (now: Moving) => {
+  const { hero, stats } = now
+  const { damage = stats.damage } = blowOf(stageOf(hero, stats), stats)
+  startPlunge(now, {
+    damage: Math.max(stats.damage, damage),
+    slamReach: PLUNGE_SHAKES + stats.slamReach,
+  })
+}
+
+const tellStage = ({ hero, stats, events }: Moving, before: Stage) => {
+  const now = stageOf(hero, stats)
+  if (now === before || now === "shove") return
+  const { x, y } = hero
+  const what = now === "quake" ? "full" : "wound"
+  events.push({ type: "knack", hero: "miller", what, force: 0, x, y })
+}
+
+const wait = (moving: Moving) => {
+  const { hero, stats } = moving
   const windup = shoveSteps(stats)
   if (hero.move !== "swing" || hero.moveSteps > windup) return
   const way = hero.aim || wayOf(hero)
@@ -108,13 +143,12 @@ const wait = ({ hero, stats, events }: Moving) => {
   if (hero.moveSteps === windup && !isLetGo) {
     hero.moveSteps -= 1
     hero.charge += 1
-    const now = stageOf(hero, stats)
-    if (now !== before) {
-      const isFull = now === "quake"
-      const { x, y } = hero
-      const what = isFull ? "full" : "wound"
-      events.push({ type: "knack", hero: "miller", what, force: 0, x, y })
-    }
+    tellStage(moving, before)
+  }
+  const isRaised = hero.moveSteps === windup && before !== "shove"
+  if (isRaised && !hero.isGrounded && hero.held.down) {
+    comeDown(moving)
+    return
   }
   const speed = hero.isGrounded ? stats.speed * WADING : stats.speed
   const isWaiting = hero.moveSteps < windup
@@ -138,15 +172,28 @@ export const brace = (run: Run): boolean => {
   return true
 }
 
-/** Even a plunge shakes the floor a little. */
-const PLUNGE_SHAKES = 90
+/**
+ * What a roll has wound up is still in the stone for a moment after it. The knack is a new
+ * one then, as whoever thinks ahead with a copy of the hero has that of the hero itself.
+ */
+const keepWound = (hero: Hero, rolledUp: number) => {
+  const { knack } = hero
+  if (knack?.of === "miller") hero.knack = { ...knack, rolledUp }
+}
 
 const press = (now: Moving) => {
   const { hero, stats } = now
   if (!isAsked(now) || hero.move !== "free") return
-  if (goesDown(now)) {
-    startPlunge(now, { slamReach: PLUNGE_SHAKES + stats.slamReach })
-  } else startBlow(now, blowOf("shove", stats))
+  const { knack } = hero
+  const wound = knack?.of === "miller" ? knack.rolledUp : 0
+  hero.charge = wound
+  if (goesDown(now)) comeDown(now)
+  else {
+    startBlow(now, blowOf("shove", stats))
+    hero.charge = wound
+    hero.blow = blowOf(stageOf(hero, stats), stats)
+  }
+  if (wound > 0) keepWound(hero, 0)
 }
 
 /** What a roll begins with of its speed, and what it gathers in each step. */
@@ -159,10 +206,13 @@ const SLOWEST = 4
 const LONGEST = 2.5
 const HOP = 0.8
 const STRIKES_FROM = 6
+/** At this part of a roll that isn't held on to, the stone is as heavy as it gets. */
+const WINDS_BY = 0.85
 
 /** He bounces off what the stone can't get over. */
-const crash = ({ hero, events }: Pick<Moving, "hero" | "events">) => {
+export const crash = ({ hero, events }: Pick<Moving, "hero" | "events">) => {
   const { x, y } = hero
+  keepWound(hero, hero.charge)
   startMove(hero, "free")
   hero.vx = -hero.facing * 7
   hero.vy = -7
@@ -182,6 +232,11 @@ const roll = (now: Moving) => {
   const { hero, stats, events } = now
   const { dashSpeed, dashSteps, jumpSpeed } = stats
   const isFirst = hero.moveSteps === 1
+  const before = isFirst ? "shove" : stageOf(hero, stats)
+  const wound = hero.moveSteps / (dashSteps * WINDS_BY)
+  const { quake: full } = waitsOf(stats)
+  hero.charge = Math.min(full, Math.ceil(wound * full))
+  tellStage(now, before)
   if (!isFirst && hero.vx === 0) {
     crash(now)
     return
@@ -201,12 +256,15 @@ const roll = (now: Moving) => {
     events.push({ type: "jump", x: hero.x, y: hero.y })
   }
   if (hero.attackWait > 0 && hero.moveSteps >= STRIKES_FROM) {
+    keepWound(hero, hero.charge)
     startMove(hero, "free")
     tryAttack(now)
     return
   }
   const lasts = hero.held.dash ? dashSteps * LONGEST : dashSteps
-  if (hero.moveSteps >= lasts || speed < SLOWEST) startMove(hero, "free")
+  if (hero.moveSteps < lasts && speed >= SLOWEST) return
+  keepWound(hero, hero.charge)
+  startMove(hero, "free")
 }
 
 export const miller: Style = {
