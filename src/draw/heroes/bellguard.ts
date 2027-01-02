@@ -8,7 +8,7 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { easeOut, overshoot } from "../pose"
 import { NIGHT } from "./faces"
 import type { HeroGlass } from "./figure"
-import { guardMoves } from "./guardMoves"
+import { guardMoves, loaded, rocking, ROCKS_FOR } from "./guardMoves"
 import { armOf, legOf } from "./limbs"
 import { aim, type Change, type Moves } from "./moves"
 
@@ -229,11 +229,19 @@ const blinded = (time: number): Change => {
 
 const isDazed = (run: Run) => bellOf(run)?.bell === "over"
 
-const knack: Moves["knack"] = (run, { time }) => {
+const knack: Moves["knack"] = (run, clock) => {
   const { hero, freeze } = run
+  const { time } = clock
   const bell = bellOf(run)
   // As it rings he is free already, but all stands still for a moment.
   const isRinging = freeze > 0 && bell?.bell === "worn" && bell.bellSteps === 0
+  // What he has caught is in his sword, and it is seen that he means to give it back.
+  if (!isRinging && hero.move === "free" && bell?.answers) {
+    const { bellSteps } = bell
+    return bellSteps < ROCKS_FOR
+      ? aim("rocking", 3, easeOut, rocking(run, clock, bellSteps))
+      : aim("loaded", 5, overshoot, loaded(run, clock))
+  }
   if (hero.move !== "knack" && !isRinging) return null
   if (isDazed(run)) {
     return aim("blinded", 6, overshoot, blinded(time))
