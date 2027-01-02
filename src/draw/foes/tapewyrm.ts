@@ -122,7 +122,8 @@ const roll: Glass = [
 const rolls = Object.fromEntries(
   Array.from({ length: ROLLS }, (_, i) => [
     `roll${i}`,
-    { at: [0, -ROLL_UP] as const, glass: roll },
+    // Each second one is lit by those beside it.
+    { at: [0, -ROLL_UP] as const, isInner: i % 2 === 1, glass: roll },
   ]),
 )
 
@@ -147,7 +148,14 @@ const pin: Glass = [
 const pins = Object.fromEntries(
   PINNED.map((i) => [
     `pin${i}`,
-    { on: `roll${i}`, at: [-2, -25], isBehind: true, late: 0.3, glass: pin },
+    {
+      on: `roll${i}`,
+      at: [-2, -25],
+      isBehind: true,
+      late: 0.3,
+      isInner: true,
+      glass: pin,
+    },
   ]),
 ) satisfies FoeGlass["parts"]
 
@@ -278,8 +286,8 @@ export const tapewyrm: FoeGlass = {
         },
       ],
     },
-    hindFar: { glass: foot },
-    foreFar: { glass: foot },
+    hindFar: { isInner: true, glass: foot },
+    foreFar: { isInner: true, glass: foot },
     loops: {
       at: [-20, -40],
       late: 0.2,
@@ -287,26 +295,11 @@ export const tapewyrm: FoeGlass = {
       glass: [curl(-42, -6, 22, 1), curl(40, -2, 20, -1), curl(0, -16, 28, 1)],
     },
     ...rolls,
-    hindNear: { glass: foot },
-    foreNear: { glass: foot },
+    hindNear: { isInner: true, glass: foot },
+    foreNear: { isInner: true, glass: foot },
     ...pins,
-    jaw: {
-      nods: 0.14,
-      glass: [
-        {
-          points: [-10, -4, 30, -3, 48, -4, 50, 7, 32, 20, 2, 19, -10, 10],
-          colors: [JADE],
-          light: 1,
-          outer: 4.8,
-          painted: {
-            ...jade,
-            round: 11,
-            strokes: [line([4, 10, 22, 12, 40, 6], 2, { strength: 0.4 })],
-          },
-        },
-      ],
-    },
     maw: {
+      isInner: true,
       nods: 0.14,
       glass: [
         {
@@ -330,6 +323,23 @@ export const tapewyrm: FoeGlass = {
           light: 1.8,
           outer: NO_LEAD,
           painted: { deep: BRASS, high: "#ffffff", round: 11 },
+        },
+      ],
+    },
+    jaw: {
+      isInner: true,
+      nods: 0.14,
+      glass: [
+        {
+          points: [-10, -4, 30, -3, 48, -4, 50, 7, 32, 20, 2, 19, -10, 10],
+          colors: [JADE],
+          light: 1,
+          outer: 4.8,
+          painted: {
+            ...jade,
+            round: 11,
+            strokes: [line([4, 10, 22, 12, 40, 6], 2, { strength: 0.4 })],
+          },
         },
       ],
     },
@@ -384,6 +394,7 @@ export const tapewyrm: FoeGlass = {
     // The corner of its mouth, from behind which its tape comes.
     cheek: {
       on: "head",
+      isInner: true,
       glass: [
         {
           points: [-24, 0, -4, -4, 12, 2, 15, 12, 6, 22, -10, 20, -22, 12],
@@ -424,6 +435,7 @@ export const tapewyrm: FoeGlass = {
     },
     face: {
       on: "head",
+      isInner: true,
       blinks: true,
       wears: looksNow,
       looks: {
@@ -435,8 +447,8 @@ export const tapewyrm: FoeGlass = {
         asleep: lamps(EYES, "shut"),
       },
     },
-    browNear: { on: "head", at: [-1, -28], glass: brow(-1) },
-    browFar: { on: "head", at: [29, -27], glass: brow(1) },
+    browNear: { on: "head", at: [-1, -28], isInner: true, glass: brow(-1) },
+    browFar: { on: "head", at: [29, -27], isInner: true, glass: brow(1) },
     // A thimble, worn as a crown.
     thimble: {
       on: "head",

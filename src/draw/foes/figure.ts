@@ -84,6 +84,8 @@ type FoePart = Readonly<{
   light?: string
   /** How bright the glow around that is, from 0 to 1. */
   shine?: number
+  /** It lies within others, so that it needs no edge of light: that takes time to draw. */
+  isInner?: boolean
 }>
 
 /** What a foe does right now, for all that goes on by itself. */
@@ -319,7 +321,8 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
       const made = createRibbon(one, ribbon)
       length = made.length
       picture = made
-    } else {
+    } else if (part.isInner) picture = createPart(one)
+    else {
       picture = createPart(one)
       const halo = createHalo(one)
       const place = new Container({ children: [halo] })
