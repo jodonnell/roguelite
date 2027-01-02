@@ -32,10 +32,8 @@ Strips: [before](../shots/anim-candleback/before.jpg) and [now](../shots/anim-ca
 
 - Its sound: light sucked in, two clicks, whirring wings that rise, and two stamps with a ring as the last sign.
 - The crowned one: its cake rides on the wing case, it has a deep breath of its own, and its sparks start a little further out.
-- `pairs/pincers.ts` begins where it rears up. Two scenes in `shows/index.ts` wait for the longer wind-up.
-- Tests of what heroes do used it as a dummy, and now use `standIn`, which keeps the old size.
+- `pairs/pincers.ts` begins where it rears up, and two scenes in `shows/index.ts` wait longer. Tests of what heroes do used it as a dummy, and now use `standIn`, which keeps the old size.
 
 **Seen outside of this job, and left**
 
 - `npm run sheets motion` draws 8 pictures in a row, but its paper is only wide enough for 6: the end of each wind-up is cut off.
-- Foes that come along in a swarm may stand right next to a door.
