@@ -8,6 +8,10 @@ import type { Act, Face, Key, Stance } from "./vespergiltRig"
  * always the same time before the blow, and it lets go, goes too far, and is worn out.
  */
 
+/** Its purse gives way at this step of the change, and at that one the bat flies out. */
+export const BURSTS_AT = 36
+export const FLIES_AT = SHED_STEPS - 14
+
 /** Something has rung like gold: a start that goes through all of it. */
 const notices = (to: Partial<Stance> = {}): Key => ({
   at: 0,
@@ -121,7 +125,7 @@ export const WINDUPS: Readonly<Record<string, Act>> = {
     },
     // All of it at once, and as large as it ever is.
     {
-      at: 36,
+      at: BURSTS_AT,
       steps: 7,
       isAtOnce: true,
       ease: overshoot,
@@ -604,7 +608,7 @@ export const RESTS: Readonly<Record<string, Act>> = {
       to: { shut: 0.66, peeps: 0, nearUp: -1, farUp: -1, size: 1 },
     },
     {
-      at: SHED_STEPS - 14,
+      at: FLIES_AT,
       steps: 8,
       isAtOnce: true,
       isBat: true,

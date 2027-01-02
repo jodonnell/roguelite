@@ -129,6 +129,43 @@ export const hunterFilms: Readonly<Record<string, () => Scene>> = {
       },
     }
   },
+  /** It comes as a bat, and then shows all that it can do, one thing after the other. */
+  "hunter-acts": () => {
+    const run = walkIn("tollcrab", "bellguard", 3)
+    run.hunter = null
+    const { hero } = run
+    const { grid } = run.rooms[run.at]
+    hero.x = (grid[0].length * CELL) / 2
+    const foe = createFoe("vespergilt", 9999, hero.x + 700, hero.y - 240)
+    const kept = [{ hero: "miller", name: "Wren", gold: 50 } as const]
+    Object.assign(foe, { hoard: { gold: 400, kept, cunning: 2 } })
+    run.rooms[run.at].foes = [foe]
+    const shows = ["rush", "purse", "drop", "throw", "baits", "rain"]
+    let shown = 0
+    return {
+      game: gameOf(run),
+      steps: 1260,
+      skips: 20,
+      step(buttons) {
+        Object.assign(hero, { safeSteps: 1e6, health: run.stats.health })
+        // Somebody keeps off as it stands there, to where there is more room.
+        const isNear = foe.attack === "stands" && Math.abs(hero.x - foe.x) < 300
+        const isLeft = hero.x < (grid[0].length * CELL) / 2
+        stepRun(run, {
+          ...buttons,
+          left: isNear && !isLeft,
+          right: isNear && isLeft,
+        })
+        if (foe.mood !== "windup" || foe.moodSteps > 0) return
+        if (!["rush", "purse", "drop", "throw"].includes(foe.attack)) return
+        const attack = shows[shown]
+        if (!attack) return
+        shown += 1
+        // One of them is a go of its own, so it is seen to be worn out.
+        Object.assign(foe, { attack, solo: attack, cracks: 1 })
+      },
+    }
+  },
   /** Somebody has got out of its room, and its eyes close. */
   "hunter-eyes": () => {
     let held = { x: 0, y: 0 }
