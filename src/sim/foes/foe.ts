@@ -240,6 +240,8 @@ export type FoeKind = Readonly<{
   steals?: number
   /** It steals again and again. Others flee with what they have. */
   isGreedy?: boolean
+  /** How readily it steps aside for others on its floor, from 0 on: see `elbowRoom.ts`. */
+  yields?: number
   /** Its strike harms nobody, but helps the others: it needs no turn for it. */
   helps?: boolean
   /** Who comes along with it further from the start: see `company.ts`. */

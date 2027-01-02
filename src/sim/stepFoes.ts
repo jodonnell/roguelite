@@ -24,6 +24,7 @@ import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
 import { hasLooked, isInSight, lookAtHero } from "./sight"
 import type { Run } from "./state"
+import { makeRoom } from "./elbowRoom"
 import { actInTurn } from "./turns"
 
 const MAX_FALL_SPEED = 20
@@ -335,7 +336,10 @@ const stepFoe = (run: Run, foe: Foe) => {
     foe.moodSteps += 1
     foe.moodSteps += hurryOf(foe, run)
     // Two that do something together are led by `stepPairs`.
-    if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
+    if (!foe.bond) {
+      actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
+      makeRoom(foe, run)
+    }
     claimShots(run, [foe])
   }
   if (!flies) {

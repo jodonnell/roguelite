@@ -145,9 +145,9 @@ const createFoeView = (foe: Foe) => {
       const isProud = isLord && foe.kind !== "nobody"
       figure.step(foe, isFrozen, isProud ? undefined : run.hero)
     },
-    draw(foe: Foe, alpha: number) {
+    draw(foe: Foe, alpha: number, pool = 1) {
       // Lords have a hall of their own, where nobody loses them.
-      figure.edge(isLord ? 0 : edgeOfFoes(), isLord ? 0 : poolOfFoes())
+      figure.edge(isLord ? 0 : edgeOfFoes(), isLord ? 0 : poolOfFoes() * pool)
       figure.open(sign?.part() ?? 0)
       figure.draw(foe, alpha)
       // One that is as large as his hall is drawn with what stands in it.
@@ -230,6 +230,20 @@ const createFoeView = (foe: Foe) => {
       view.destroy({ children: true })
     },
   }
+}
+
+/** The light on the floor below it reaches so many times as far as it is wide. */
+const POOL_REACH = 1.25
+
+/** How much of its light on the floor is left: those of many side by side blinded one. */
+const shareOfPool = (foe: Foe, all: readonly Foe[]) => {
+  let near = 1
+  for (const other of all) {
+    if (other === foe || Math.abs(other.y - foe.y) > other.height) continue
+    const reach = ((foe.width + other.width) / 2) * POOL_REACH
+    near += Math.max(0, 1 - Math.abs(other.x - foe.x) / reach)
+  }
+  return 1 / near
 }
 
 /** A light that only waits to get up hurts nobody. */
@@ -464,7 +478,7 @@ export const createFoesView = (
         foeView.press(bodyOf(foe))
         foeView.blame(guilty?.foe === foe.id)
         const upright = uprightOf(run, foe) * hungOf(foe)
-        foeView.draw(foe, alpha)
+        foeView.draw(foe, alpha, shareOfPool(foe, run.rooms[run.at].foes))
         if (run.lucky?.foe === foe)
           foeView.lean(foe, alpha, leanOf(run.lucky, alpha))
         else foeView.turnOver(foe, alpha, upright)
