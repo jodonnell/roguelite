@@ -95,6 +95,7 @@ export const parts: readonly Part[] = [
       "hushpuppet",
       "lumbago",
       "leaflet",
+      "biter",
       "candleback",
       "puddlewick",
       "omnibus",
