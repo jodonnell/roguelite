@@ -445,10 +445,10 @@ const SHRINKING_STEPS = 14
 const LIFTED_BY = 3
 const MOST_LIFTED = 24
 /**
- * Nothing of a common foe is left after so many steps, which is less than a second: others
+ * Most of a common foe is gone in half a second, and all of it after so many steps: others
  * are to be seen, and the next one is to be hit. Its parts go one after the other.
  */
-const GONE_STEPS = 52
+const GONE_STEPS = 42
 const LONGEST_WAIT_IN_A_FIGHT = 8
 /** How far a foe of this weight flies: lighter ones further, and a heavy one hardly. */
 const MIDDLING_WEIGHT = 1.7
