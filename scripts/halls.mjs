@@ -5,6 +5,7 @@
  *   npm run halls      three halls of a castle for each part and hero
  *   npm run halls 3    of three castles
  *   npm run halls 3 beekeeper   only as this hero
+ *   npm run halls 3 player      by one who is like a real player
  *
  * It takes two or three minutes for each castle on four cores.
  */
@@ -27,6 +28,7 @@ const jobs = Array.from({ length: CASTLES }, (_, castle) =>
       kind: "halls",
       part,
       hero,
+      level: words.includes("player") ? "player" : "decent",
       seed: 500 + part * 100 + castle * 7919 + i * 13,
     })).filter(
       ({ hero }) =>
@@ -74,6 +76,18 @@ console.log(
     `${foes.length} foes, ${part(foes, isIdle)} fell without having struck`,
   ].join(", "),
 )
+console.log("\n| hero | cleared | seconds | lives lost | without a hit |")
+console.log("| --- | --- | --- | --- | --- |")
+for (const [hero, some] of Object.entries(Object.groupBy(halls, ({ hero }) => hero))) {
+  const cells = [
+    hero,
+    part(some, ({ isCleared }) => isCleared),
+    mean(some.map(({ seconds }) => seconds)).toFixed(1),
+    mean(some.map(({ lives }) => lives)).toFixed(2),
+    part(some, ({ lives }) => lives === 0),
+  ]
+  console.log(`| ${cells.join(" | ")} |`)
+}
 console.log("\n| foe | met | never struck | strikes | let go | seconds seen |")
 console.log("| --- | --- | --- | --- | --- | --- |")
 const kinds = Object.entries(Object.groupBy(foes, ({ kind }) => kind))

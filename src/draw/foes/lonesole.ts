@@ -9,7 +9,7 @@ import {
   wash,
 } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
-import { easeOut, overshoot } from "../pose"
+import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 
@@ -100,11 +100,12 @@ const loop = (way: 1 | -1): Shape => ({
   },
 })
 
-/** An old boot that has lost the other one, and hangs about until it is found. */
+/** The boot of a giant, which has lost the other one and walks about until it is found. */
 export const lonesole: FoeGlass = {
-  scale: 0.57,
+  scale: 1.06,
+  gives: 0.5,
   parts: {
-    boot: { at: [0, 0], hops: 0.2 },
+    boot: { at: [-8, -4] },
     // It hangs out of the top when there is nothing left to say.
     tongue: {
       on: "boot",
@@ -211,11 +212,11 @@ export const lonesole: FoeGlass = {
         },
       ],
     },
-    // The bow it hangs by.
+    // The bow that somebody has tied, and never got a foot into again.
     bow: {
       on: "boot",
-      at: [0, -140],
-      late: 0.4,
+      at: [6, -118],
+      late: 0.15,
       glass: [
         loop(-1),
         loop(1),
@@ -242,52 +243,46 @@ export const lonesole: FoeGlass = {
     },
   },
   poses: {
-    idle: {
-      pose: {
-        boot: { turn: 0.12 },
-        tongue: { wide: -0.5 },
-        gullet: { tall: -0.6 },
-      },
-    },
-    // It draws itself up by its lace, with its toe in the air.
+    idle: { pose: { tongue: { wide: -1 }, gullet: { tall: -0.6 } } },
+    // Its toe goes up, and up, and there is a mouth under it. Its heel stays down.
     windup: {
       pose: {
-        boot: { turn: -0.24, y: -6, tall: 0.02, wide: -0.04 },
-        sole: { turn: 0.27 },
-        gullet: { turn: 0.14, tall: 1.1 },
-        tongue: { wide: -0.6 },
+        boot: { turn: -0.2, x: 4, y: -13 },
+        sole: { turn: 0.17, y: 4 },
+        gullet: { turn: 0.12, tall: 1.1 },
+        tongue: { wide: -1 },
         eyes: { y: -4, wide: 0.1, tall: 0.1 },
       },
-      steps: 14,
-      ease: overshoot,
+      steps: 44,
+      ease: creep,
     },
     // All of its weight is in its sole.
     strike: {
       pose: {
-        boot: { tall: 0, wide: -0.03 },
+        boot: { tall: 0.02 },
         gullet: { tall: -0.7 },
-        tongue: { wide: -0.45 },
+        tongue: { wide: -1 },
       },
-      steps: 4,
+      steps: 8,
     },
     rest: {
       pose: {
-        boot: { tall: -0.13, wide: 0.07 },
-        upper: { turn: -0.05 },
+        boot: { tall: -0.15, wide: 0.05 },
+        upper: { turn: -0.04 },
         gullet: { tall: 0.1 },
         tongue: { wide: 0.1 },
         eyes: { y: 8 },
       },
-      steps: 10,
+      steps: 5,
       ease: easeOut,
     },
     "idle dropped": {
-      pose: { boot: { turn: 0.35, tall: 0.05 }, tongue: { wide: 0.1 } },
+      pose: { boot: { turn: 0.2, tall: 0.05 }, tongue: { wide: 0.1 } },
       steps: 6,
     },
     "rest dropped": {
       pose: {
-        boot: { turn: -0.1, tall: -0.2, wide: 0.1 },
+        boot: { tall: -0.2, wide: 0.06 },
         gullet: { tall: 0.2 },
         tongue: { wide: 0.1 },
         eyes: { y: 10 },
@@ -296,16 +291,19 @@ export const lonesole: FoeGlass = {
       ease: easeOut,
     },
   },
-  stirs({ foe: { mood, moodSteps }, time, ahead }) {
-    const sway = Math.sin(time * 0.06)
-    /** It walks on air, as it can't leave off. */
-    const stride = mood === "idle" ? Math.sin(time * 0.16) * Math.abs(ahead) : 0
-    const pant = mood === "rest" ? Math.sin(moodSteps * 0.2) : 0
-    const mutter = mood === "idle" ? Math.max(0, Math.sin(time * 0.21)) : 0
+  stirs({ foe: { mood, moodSteps }, time, down }) {
+    const pant = mood === "rest" ? Math.sin(moodSteps * 0.14) : 0
+    /** It taps its toe, twice, as it has been waiting for so long. */
+    const beat = (time * 0.02) % Math.PI
+    const taps =
+      mood === "idle" && beat < 1.2 ? Math.abs(Math.sin(beat * 5.2)) : 0
+    /** On its way up its toe leads, and on its way down its heel does. */
+    const leans =
+      mood === "strike" ? Math.max(-0.2, Math.min(0.12, down * 0.01)) : 0
     return {
-      boot: { turn: (mood === "idle" ? sway * 0.05 : 0) + stride * 0.03 },
-      sole: { turn: mutter * 0.05 + pant * 0.03 },
-      gullet: { tall: mutter * 0.3 },
+      boot: { turn: leans - taps * 0.07, y: -taps * 2, tall: pant * 0.02 },
+      sole: { turn: pant * 0.02 },
+      gullet: { tall: taps * 0.3 },
       tongue: { wide: pant * 0.08 },
     }
   },

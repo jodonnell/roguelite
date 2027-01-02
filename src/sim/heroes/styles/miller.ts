@@ -21,7 +21,7 @@ export type Stage = "shove" | "heave" | "quake"
 
 /** What a shove takes of the time of a whole blow, and a full one more than that. */
 const SHOVE_WINDUP = 0.35
-const FULL_WINDUP = 3.5
+const FULL_WINDUP = 2.5
 /** However light his weapon is, he has to put his weight behind a quake. */
 const LEAST_QUAKE = 24
 /** What his stone takes of a hit while it is up. A hit doesn't get it down. */
@@ -62,6 +62,9 @@ export const isWaiting = (run: Run): boolean =>
   run.hero.held.attack &&
   run.hero.moveSteps <= shoveSteps(run.stats)
 
+/** What he rests after a push, as a part of a whole blow. A full one tires him no more. */
+const SHORT_REST = 0.85
+
 /** A heave is what the stone does by itself, and he has to get his breath back. */
 const BLOWS: Record<Stage, (stats: Stats) => Partial<Stats>> = {
   shove: ({ damage, push, reach, recovery }) => ({
@@ -69,7 +72,7 @@ const BLOWS: Record<Stage, (stats: Stats) => Partial<Stats>> = {
     push: push * 1.5,
     reach: reach * 0.75,
     active: 4,
-    recovery: Math.round(recovery * 0.85),
+    recovery: Math.round(recovery * SHORT_REST),
     hitFreeze: 4,
   }),
   heave: ({ recovery }) => ({ recovery: Math.round(recovery * 2.2) }),
@@ -78,7 +81,7 @@ const BLOWS: Record<Stage, (stats: Stats) => Partial<Stats>> = {
     damage: damage * (chargeSteps > 0 ? 1 : 2.2),
     push: push * 2.2,
     active: 8,
-    recovery: Math.round(recovery * 2.2),
+    recovery: Math.round(recovery * SHORT_REST),
     lunge: 14,
     hitFreeze: 9,
   }),

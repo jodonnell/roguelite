@@ -1,53 +1,54 @@
-import { CELL, cellAt, type Grid, isThin } from "@/src/sim/grid"
-import { launch, type Shot, type ShotLook, takeAway } from "@/src/sim/shots"
+import { CELL, type Grid, isThin } from "@/src/sim/grid"
+import { launch, type ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Foe } from "./foe"
 
 /*
- * What the Butlerfly has on his tray. Whatever is sent back to him he has to catch, and
- * with enough of it in his hands he can't keep a blow off any more.
+ * What the Butlerfly has on his hand, and what he serves. Each blow in a row has his tower
+ * lean further, until it comes down on his own head.
  */
 
-/** What he catches, and how much of his hands each of them fills. */
-const HEAVY = { plate: 1, cloche: 2, pudding: 3 } as const
-export type DishName = keyof typeof HEAVY
-export const isDish = (look: ShotLook | undefined): look is DishName =>
-  !!look && look in HEAVY
+export type DishName = "plate" | "cloche" | "pudding"
 
-/** His hands are full, and he totters after the tower. */
-const FULL = 3
-/** And so much nobody can hold up. */
-export const MOST = 6
+/** What can be struck back at him, and is too large for a ladle. */
+const DISHES: readonly ShotLook[] = ["plate", "tray", "pudding"]
+export const isDish = (look: ShotLook | undefined) =>
+  !!look && DISHES.includes(look)
 
 /** It is never changed in place. */
 export type Tray = Readonly<{
-  /** The lowest first. */
+  /** His tower, the lowest first. */
   dishes: readonly DishName[]
-  /** For how many steps he has caught nothing. */
-  since: number
-  /** His health as he fell, or as he rose into the air. */
+  /** What is left of the row of attacks that he is in. */
+  row: readonly string[]
+  /** Which of his rows that was, so that the next is another. */
+  last: number
+  /** So much of all his health he has lost in blows that came one after the other. */
+  shaken: number
+  /** Steps since the last of them, and what he had after it. */
+  quiet: number
   had: number
-  /** What he did last, so that he does something else. */
-  last: string
-  /** How many towers have come down on him. */
-  falls: number
-  /** Which way the tower leans first. */
-  leans: 1 | -1
+  /** How often he has hit back what is in the air between him and the hero. */
+  rally: number
+  /** He has thrown his tray, and is without it until that is over. */
+  isBare: boolean
   /** Whether he flicks his napkin at somebody over him. */
   isUpward: boolean
-  /** Steps since he has pulled the cloth off the table. */
+  /** Steps since he has pulled the cloth off the table, or -1 as long as it is there. */
   bare: number
 }>
 
 const NO_TRAY: Tray = {
   dishes: [],
-  since: 0,
+  row: [],
+  last: -1,
+  shaken: 0,
+  quiet: 0,
   had: 0,
-  last: "",
-  falls: 0,
-  leans: 1,
+  rally: 0,
+  isBare: false,
   isUpward: false,
-  bare: 1e4,
+  bare: -1,
 }
 
 export const trayOf = ({ tray = NO_TRAY }: Foe): Tray => tray
@@ -56,10 +57,10 @@ export const setTray = (foe: Foe, change: Partial<Tray>) => {
   foe.tray = { ...trayOf(foe), ...change }
 }
 
-export const loadOf = (foe: Foe): number =>
-  trayOf(foe).dishes.reduce((sum, dish) => sum + HEAVY[dish], 0)
-
-export const isFull = (foe: Foe) => loadOf(foe) >= FULL
+/** So much of all his health in a row, and the tower falls. */
+const HOLDS = 0.13
+/** How far the tower leans, from 0 to 1, when it falls. */
+export const leanOf = (foe: Foe) => Math.min(1, trayOf(foe).shaken / HOLDS)
 
 /** So high each of them is in the tower. */
 export const HIGH: Readonly<Record<DishName, number>> = {
@@ -85,49 +86,29 @@ export const tableIn = (grid: Grid): Table | null => {
   return found
 }
 
-/** He serves in the middle of the hall: this is the way there, if he is too near a wall. */
-const CORNER = 6 * CELL
-export const wayOutOfCorner = (foe: Foe, run: Run): -1 | 0 | 1 => {
-  const wide = run.rooms[run.at].grid[0].length * CELL
-  if (foe.x < CORNER) return 1
-  return foe.x > wide - CORNER ? -1 : 0
-}
-
 /** Whether somebody stands on it. */
 export const isOnTable = ({ hero, rooms, at }: Run): boolean => {
   const table = tableIn(rooms[at].grid)
   return !!table && hero.isGrounded && Math.abs(hero.y - table.y) < 4
 }
 
-/** China lies on the table for so long, and there is only room for so much of it. */
-const LIES_STEPS = 560
-const SETTINGS = 4
+/** What is hot on the floor is so wide, and one sees it for a moment before it burns. */
+const WIDE = 44
+const pool = (count: number, lasts: number) =>
+  Array.from({ length: count }, (_, i) => ({
+    aside: (i - (count - 1) / 2) * WIDE,
+    look: "puddle",
+    size: WIDE,
+    damage: 9,
+    lasts,
+    waits: 10,
+  } as const)) // prettier-ignore
+/** What his soup and his pudding leave on the floor, where nobody has struck them. */
+export const SPILLS = { broth: pool(3, 270), pudding: pool(5, 200) }
 
-/** Whether this is his china, whole and on the table, for anybody to send back to him. */
-export const isLaid = ({ look, isDown, isFriendly }: Shot) =>
-  look === "plate" && !!isDown && !isFriendly
-
-/** A plate that comes down on the table stays whole. */
-export const layPlate = (run: Run, shot: Shot) => {
-  const { x, y, wasY, vy } = shot
-  if (shot.isFriendly || shot.isDown || vy <= 0) return
-  const row = Math.floor(y / CELL)
-  const { grid } = run.rooms[run.at]
-  if (wasY > row * CELL || !isThin(cellAt(grid, Math.floor(x / CELL), row)))
-    return
-  const laid = run.shots.filter(isLaid)
-  if (laid.length >= SETTINGS) {
-    const [oldest] = laid
-    takeAway(run, oldest)
-  }
-  Object.assign(shot, { isDown: true, gravity: 0, vx: 0, vy: 0, y: row * CELL })
-  shot.lasts = shot.age + LIES_STEPS
-  run.events.push({ type: "antic", foe: "butlerfly", what: "lays", x, y })
-}
-
-const SIZES = { plate: 54, broth: 60 } as const
-const HURTS = { plate: 20, broth: 25 } as const
-export const GRAVITY = 0.3
+const SIZES = { plate: 54, broth: 60, tray: 74, pudding: 84 } as const
+const HURTS = { plate: 11, broth: 14, tray: 13, pudding: 16 } as const
+const GRAVITY = 0.3
 
 /** Sends one of them in a bow, so that it is there in so many steps. */
 export const serve = (

@@ -36,4 +36,4 @@ fight the paper is at about half its light, and the wave of a won room brings it
   To my eye, blue combs and gold floors are found at once: nothing else is blue and level. Please look at that first.
 - Swings and boards keep pale combs with a black outline. The hall of the lord is paper too: seen in films, not measured.
 
-`src/draw/glass/paper.ts` and `letters.ts` hold the look. `npm run solid -- --part=5` paints rooms as they are in this area.
+`src/draw/glass/paper.ts` and `letters.ts` hold the look. `npm run solid -- --part=4` paints rooms as they are in this area.

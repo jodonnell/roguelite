@@ -9,7 +9,7 @@ export const huffkin = {
     fear: "Huffkin and the Dame? Each other. If he runs into her, they won't speak.",
     worth:
       "Huffkin and the Dame are paid by the hour. It has been a very long hour.",
-    aim: "Huffkin and the Dame take turns. Hit the one that rests, and go on. It needs that breath.",
+    aim: "Huffkin and the Dame? Stand by her, and jump when he comes. He can't stop in time.",
   },
   attacks: {
     known: ["barge", "puffs", "chord", "pogo", "rope", "umbrella"],
@@ -18,6 +18,6 @@ export const huffkin = {
     ideas: { rope: "rope", umbrella: "umbrella" },
   },
   shots: {
-    puff: { trinket: "ribbon" },
+    puff: { batted: 1, trinket: "ribbon" },
   },
 } as const satisfies Lord

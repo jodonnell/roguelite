@@ -6,7 +6,8 @@
  *
  * After `--`, `--list` tells each place, `--marked` marks them in the pictures, `--lit`
  * paints rooms as they are once they are won, `--json=file` keeps all that was found,
- * `--part=5` shows them as they are in that part, and `--only-pictures` measures nothing.
+ * `--part=2` shows them as they are in the third part, and `--only-pictures` measures
+ * nothing.
  *
  *   mock   looks like a floor, and holds nobody: a long, level, bright upper edge
  *   dim    a floor or a ledge that is hardly brighter than what is over it
@@ -58,6 +59,12 @@ const pngOf = ({ width, height, pixels }) => {
   ])
 }
 
+/** `--part=2` shows all rooms as they are in the third part of the castle. */
+const partOf = (words) => {
+  const word = words.find((one) => one.startsWith("--part="))
+  return word ? Number(word.split("=")[1]) : undefined
+}
+
 const openRooms = async () => {
   const server = await createServer({
     root,
@@ -91,9 +98,7 @@ if (!isMainThread) {
     isLit: has("lit"),
     isMarked: has("marked"),
     isMeasured: !has("only-pictures"),
-    part: Number(
-      words.find((word) => word.startsWith("--part="))?.slice(7) ?? 0,
-    ),
+    part: partOf(words),
   }
   const work = () =>
     new Promise((done, fail) => {

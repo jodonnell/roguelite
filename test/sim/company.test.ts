@@ -3,6 +3,7 @@ import { boxOf, overlaps } from "@/src/sim/body"
 import { MANY_GONE } from "@/src/sim/almanac"
 import { addCompany } from "@/src/sim/company"
 import type { FoeName } from "@/src/sim/foes"
+import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isThin } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { seedRandom } from "@/src/sim/random"
@@ -31,8 +32,16 @@ const placesWith = (fits: (away: number, run: Run) => boolean): Place[] =>
         : [],
     ),
   )
+/** A whole swarm is drawn as one of them. */
+const countOf = (foes: readonly Foe[]) => {
+  const kinds = [...new Set(foes.map(({ kind }) => kind))]
+  return kinds.reduce((sum, kind) => {
+    const count = foes.filter((foe) => foe.kind === kind).length
+    return sum + Math.ceil(count / (kindOf(kind).swarm ?? 1))
+  }, 0)
+}
 const more = ({ run, at }: Place) =>
-  run.rooms[at].foes.length - drawnIn(run.castle.rooms[at].template)
+  countOf(run.rooms[at].foes) - drawnIn(run.castle.rooms[at].template)
 const mean = (values: readonly number[]) =>
   values.reduce((a, b) => a + b, 0) / values.length
 const bossAway = (run: Run) => run.castle.rooms[run.castle.boss].away

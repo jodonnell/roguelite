@@ -173,7 +173,7 @@ const pileOfBooks: Shape = ({ cut, x, y, way, seed }) => {
 }
 
 /** All of it is pale, so it gets less light than the rest. */
-const LINEN_LIGHT = 0.18
+const LINEN_LIGHT = 0.26
 const LINEN = [
   ["#f0d8dc", "#e4c8d0"],
   ["#d8b4d0", "#cca8c6"],

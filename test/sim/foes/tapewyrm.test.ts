@@ -26,49 +26,22 @@ const ROOM = `
 #.......@....${mark}.#
 ################
 `
-/** The hero stands high up in the middle, on a block. */
-const HIGH = ROOM.replace("#.......@....", "#.......#....").replace(
-  "#..............#\n#.......#",
-  "#.......@......#\n#.......#",
-)
-const RIGHT_WALL = 15 * CELL
 const FLOOR = 8 * CELL
 
 describe("the tapewyrm", () => {
-  it("climbs the wall until it is as high as the hero", () => {
-    const run = runIn(HIGH)
-    run.hero.safeSteps = 1e6
-    playUntil(run, is("windup", ""))
+  it("crawls along the floor, and never leaves it", () => {
+    const run = runIn(ROOM.replace("@", ".").replace("#....", "#@..."))
     const wyrm = wyrmOf(run)
-    expect(wyrm.y).toBeLessThan(FLOOR - CELL / 2)
-    expect(wyrm.x + wyrm.width / 2).toBeGreaterThan(RIGHT_WALL - 12)
-    expect(wyrm.facing).toBe(-1)
-  })
-
-  it("lets go of a wall that ends over a door, to get down to the hero", () => {
-    const rows = ROOM.trim().split("\n")
-    const run = runIn(
-      rows
-        .map((row, i) => (i > 4 && i < 8 ? `${row.slice(0, -1)}R` : row))
-        .map((row) => row.replace(mark, "."))
-        .with(3, `#.............${mark}#`)
-        .join("\n"),
-    )
-    playUntil(run, is("windup", ""))
-    expect(wyrmOf(run).y).toBeCloseTo(FLOOR)
-    playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 90)
-  })
-
-  it("gets over a step that its tape goes over", () => {
-    const run = runIn(ROOM.replace("#.......@....", "#..@.....#..."))
+    run.hero.y = 2 * CELL
     run.hero.safeSteps = 1e6
-    const wyrm = wyrmOf(run)
-    // Its middle is just over the block.
-    const y = FLOOR - CELL + wyrm.height / 2 - 6
-    Object.assign(wyrm, { y, aimX: CELL, facing: -1, attack: "reel" })
-    Object.assign(wyrm, { mood: "strike", moodSteps: 0 })
-    playUntil(run, () => wyrm.mood === "rest", {}, 90)
-    expect(wyrm.x).toBeLessThan(3 * CELL)
+    const { x } = wyrm
+    let farthest = 0
+    for (let i = 0; i < 300; i += 1) {
+      play(run, {}, 1)
+      farthest = Math.max(farthest, Math.abs(wyrm.x - x))
+      expect(wyrm.y).toBeCloseTo(FLOOR)
+    }
+    expect(farthest).toBeGreaterThan(CELL)
   })
 
   it("doesn't measure a block that is between it and the hero", () => {
@@ -115,8 +88,19 @@ describe("the tapewyrm", () => {
     expect(run.hero.health).toBe(run.stats.health)
   })
 
-  it("snaps when its tape is hit, falls down and lies there", () => {
-    const run = runIn(HIGH)
+  it("misses whoever jumps over it too as it comes along", () => {
+    const run = runIn(ROOM)
+    playUntil(run, is("strike", ""))
+    playUntil(run, is("windup", "reel"), { jump: true })
+    playUntil(run, is("strike", "reel"))
+    const wyrm = wyrmOf(run)
+    playUntil(run, () => wyrm.x - run.hero.x < 4.5 * CELL)
+    playUntil(run, () => wyrm.mood === "rest", { jump: true })
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("snaps when it is hit while its tape is out, and lies there", () => {
+    const run = runIn(ROOM)
     run.hero.safeSteps = 1e6
     playUntil(run, is("windup", "reel"))
     hurtFoe(run, wyrmOf(run), 1, 1)

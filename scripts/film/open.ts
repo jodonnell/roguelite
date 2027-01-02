@@ -73,8 +73,8 @@ const findsNobody = (): Fight => {
   return { run, foe, input }
 }
 
-/** A pudding comes back to him, and all that he carries begins to sway. */
-const getsPudding = (): Fight => {
+/** His tray comes back to him, and his tower comes down. */
+const getsTray = (): Fight => {
   const run = walkIn("butlerfly", "bellguard", 3)
   const foe = lordIn(run, "butlerfly")
   for (let i = 0; i < 900 && ["", "wake"].includes(foe.attack); i += 1) {
@@ -86,12 +86,7 @@ const getsPudding = (): Fight => {
     const { x, y, height } = foe
     if (at === BEFORE) {
       Object.assign(run.hero, { x: x - 420, y, facing: 1 })
-      const thrown = {
-        look: "pudding",
-        size: 40,
-        damage: 1,
-        gravity: 0,
-      } as const
+      const thrown = { look: "tray", size: 40, damage: 1, gravity: 0 } as const
       const from = { x: x - 60, y: y - height / 2, vx: 12, vy: 0 }
       launch(run, { ...thrown, ...from, isFriendly: true })
     }
@@ -180,7 +175,7 @@ export const openFilms: Readonly<Record<string, () => Scene>> = {
   "open-late-tollcrab": part(fights("tollcrab", 0.5), 400, 900),
   // Many shots in the air, and danger drawn with thorns.
   "open-thorns-butlerfly": () => ({
-    ...opening(getsPudding)(),
+    ...opening(getsTray)(),
     hasThorns: true,
   }),
   "open-heard-tollcrab": () => {
@@ -195,7 +190,7 @@ export const openFilms: Readonly<Record<string, () => Scene>> = {
   "open-stenotaph": opening(fights("stenotaph")),
   "open-notarantula": opening(fights("notarantula")),
   "open-huffkin": opening(fights("huffkin")),
-  "open-butlerfly": opening(getsPudding),
+  "open-butlerfly": opening(getsTray),
   "open-insomniarch": opening(keepsStill),
   "open-nobody": opening(findsNobody),
   "open-hunter": opening(isHunted),
