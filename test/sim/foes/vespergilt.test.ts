@@ -7,7 +7,7 @@ import { CELL, isStoneAt } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
-import { createFoe } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe, harmsOf } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
 import { statsOf } from "../grown"
 import { mayBegin } from "@/src/sim/turns"
@@ -364,6 +364,15 @@ describe("the vespergilt itself", () => {
       expect(hero.x - foe.x).toBeGreaterThan(REACH)
     },
   )
+
+  it("can be struck on a wing that it holds up, which hurts nobody", () => {
+    const { foe } = at("rush", 300)
+    foe.moodSteps = 30
+    const [wings] = boxesOf(foe).toSorted((a, b) => a.top - b.top)
+    expect(wings.top).toBeLessThan(boxOf(foe).top - CELL)
+    foe.mood = "strike"
+    for (const { top } of harmsOf(foe)) expect(top).toBe(boxOf(foe).top)
+  })
 
   it("is as large as it is hit", () => {
     const { run, foe } = meet(300)

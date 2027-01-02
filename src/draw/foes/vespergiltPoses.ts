@@ -104,11 +104,12 @@ const COILS: Pose = {
 const RUSHES: Poses[string] = {
   pose: {
     ...AS_ITSELF,
-    all: { turn: 1.4, x: 20, tall: 0.44, wide: -0.1 },
+    all: { turn: 1.4, x: -64, tall: 0.4, wide: -0.1 },
     head: { turn: -1.2, x: 2, y: -6 },
     ...sails(-0.95, -0.95, 0.7),
     ...cloak(-0.1, -0.1, -0.2),
-    ...ears(-1),
+    nearEar: { turn: -2 },
+    farEar: { turn: 2.4, x: -6 },
     nearHand: { y: -130, x: 20, turn: 1.3 },
     farHand: { y: -140, x: -10, turn: -1.4 },
   },

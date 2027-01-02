@@ -736,6 +736,84 @@ const isSkidding = ({ attack, mood }: Foe) =>
 const NEAR: readonly BlowKind[] = ["swing", "plunge", "knack"]
 
 /** Its wings, which a blow meets as well. */
+type Spread = Readonly<{
+  /** From here on, in steps, or for a warning in parts of it. */
+  from: number
+  ahead: number
+  behind: number
+  up: number
+}>
+/** How far its great wings are out of its cloak, which it does for each in its own way. */
+const LANDS = { from: 0, ahead: 250, behind: 190, up: 230 }
+const WORN_OUT = { from: 28, ahead: 125, behind: 172, up: 140 }
+const DARTS = { from: 0, ahead: 125, behind: 215, up: 195 }
+const CLAPS = { from: 0, ahead: 235, behind: 200, up: 250 }
+/** They are still out as it goes on to something else, and then it folds them up. */
+const FOLDS = { from: 0, ahead: 170, behind: 190, up: 215 }
+const IN = { ahead: 0, behind: 0, up: 0 }
+const SPREADS: Readonly<Record<string, readonly Spread[]>> = {
+  "windup rush": [
+    { from: 0, ahead: 95, behind: 190, up: 240 },
+    { from: 0.3, ahead: 75, behind: 240, up: 285 },
+  ],
+  "windup turns": [
+    { from: 0, ahead: 180, behind: 140, up: 225 },
+    { from: 0.3, ahead: 190, behind: 212, up: 325 },
+    { from: 0.9, ahead: 95, behind: 135, up: 150 },
+  ],
+  "idle stands": [FOLDS, { ...IN, from: 10 }],
+  "windup purse": [
+    FOLDS,
+    { from: 0.15, ahead: 165, behind: 220, up: 195 },
+    { from: 0.78, ahead: 200, behind: 230, up: 325 },
+  ],
+  "windup bites": [{ from: 0, ahead: 195, behind: 255, up: 320 }],
+  "windup drop": [
+    FOLDS,
+    { from: 0.25, ahead: 70, behind: 70, up: 195 },
+    { from: 0.78, ahead: 265, behind: 265, up: 190 },
+  ],
+  "windup throw": [{ from: 0, ahead: 190, behind: 215, up: 265 }],
+  "strike rush": [DARTS],
+  "strike turns": [DARTS],
+  "strike purse": [CLAPS],
+  "strike bites": [CLAPS],
+  "strike drop": [{ from: 0, ahead: 150, behind: 150, up: 240 }],
+  "strike throw": [{ from: 0, ahead: 185, behind: 120, up: 235 }],
+  "strike rain": [{ from: 0, ahead: 212, behind: 212, up: 145 }],
+  "rest rush": [LANDS, WORN_OUT],
+  "rest turns": [LANDS, WORN_OUT],
+  "rest purse": [LANDS, WORN_OUT],
+  "rest bites": [LANDS, WORN_OUT],
+  "rest throw": [LANDS, WORN_OUT],
+  "rest drop": [{ from: 0, ahead: 285, behind: 272, up: 180 }, WORN_OUT],
+}
+
+/** Its wings can be struck as far as they reach, but they hurt nobody. */
+const spreadOf = (foe: Foe) => {
+  const { mood, attack, moodSteps, facing, cracks } = foe
+  const lasts = attack in WARNS ? WARNS[attack as keyof typeof WARNS] : 1
+  const isQuick = cracks > 0 && attack !== "turns" && attack !== "bites"
+  const passed =
+    mood === "windup"
+      ? moodSteps / (isQuick ? lasts * QUICKER : lasts)
+      : moodSteps
+  const spread = SPREADS[`${mood} ${attack}`]?.findLast(
+    ({ from }) => passed >= from,
+  )
+  if (!spread?.ahead) return []
+  const { x, y } = middleOf(foe)
+  const [left, right] =
+    facing > 0 ? [spread.behind, spread.ahead] : [spread.ahead, spread.behind]
+  const box = {
+    left: x - left,
+    right: x + right,
+    top: y - spread.up,
+    bottom: y + foe.height / 2,
+  }
+  return [{ box, hurts: false }]
+}
+
 const wingsOf = (foe: Foe) => {
   const { x, y } = middleOf(foe)
   return ([-1, 1] as const).map((side: Direction) => {
@@ -765,6 +843,7 @@ export const vespergilt: FoeKind = {
   isHarmless: ({ mood }) => mood !== "strike",
   parts(foe) {
     const { attack, mood, moodSteps, height } = foe
+    const wings = spreadOf(foe)
     const isChanging = attack === "dons" || attack === "sheds"
     if (isBat(foe) && !isChanging) return wingsOf(foe)
     const turns =
@@ -784,7 +863,7 @@ export const vespergilt: FoeKind = {
     const isWide = isChanging || isSpreading || turns || goesOn
     const isLow = height === LOW.height && mood !== "rest"
     const shape = isWide ? SPREAD : isLow ? STOOPED : CLOAK
-    const parts = [{ box: around(foe, shape, EARS), hurts: false }]
+    const parts = [{ box: around(foe, shape, EARS), hurts: false }, ...wings]
     const snaps = isPurse(foe) && mood === "strike"
     return snaps ? [...parts, { box: purseBox(foe), hurts: true }] : parts
   },
