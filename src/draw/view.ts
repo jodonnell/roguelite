@@ -40,7 +40,6 @@ import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
 import { createTableclothView } from "./tablecloth"
-import { createTrayView } from "./tray"
 import { createKettlesView } from "./kettles"
 import { createMoonriseView } from "./moonrise"
 import { createLastSupperView } from "./lastSupper"
@@ -236,7 +235,6 @@ export const createView = (
     createBedtimeView(),
     createLastSupperView(),
     foes,
-    createTrayView(),
     conjured,
     friend,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
