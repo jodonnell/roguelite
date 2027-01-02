@@ -36,6 +36,14 @@ import { tableForTwo } from "./tableForTwo"
 import { fullCup, saucer } from "./fullCup"
 import { fallingStar } from "./fallingStar"
 import { farRoof } from "./farRoof"
+import { lumpyMat } from "./lumpyMat"
+import { mothWick } from "./mothWick"
+import { lostSteps } from "./lostSteps"
+import { hungPurse } from "./hungPurse"
+import { stillBird } from "./stillBird"
+import { smallPrint } from "./smallPrint"
+import { pushyBooks } from "./pushyBooks"
+import { restlessLid } from "./restlessLid"
 import { fullStop } from "./fullStop"
 import { looseThread } from "./looseThread"
 import { signHere } from "./signHere"
@@ -314,6 +322,14 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   windChime,
   fallingStar,
   farRoof,
+  lumpyMat,
+  mothWick,
+  lostSteps,
+  hungPurse,
+  stillBird,
+  smallPrint,
+  pushyBooks,
+  restlessLid,
   fullStop,
   looseThread,
   signHere,

@@ -29,7 +29,7 @@ const BARE: ReadonlySet<string> = new Set<FurnitureName>([
   "mothShelf",
   "oldVane",
   "quiltBreath",
-
+  "restlessLid",
   "rose",
   "seesaw",
   "smokingChimney",
