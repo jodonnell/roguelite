@@ -11,7 +11,8 @@ import { clamp01, smooth } from "../between"
 import type { Glass } from "../glass/paintPart"
 import type { FoeGlass } from "./figure"
 import * as glass from "./trebleGlass"
-import { poses } from "./treblePoses"
+import { isEnding } from "./lastBreath"
+import { LAST_NOTE, poses, SHUTS } from "./treblePoses"
 
 const SCALE = 0.8
 /** Half of her height, and of her width, in the rules. */
@@ -92,6 +93,9 @@ const byAttack =
 
 const SINGS = ["chord", "yodel", "umbrella", "scale"]
 const isSinging = ({ attack, mood, moodSteps }: Foe) =>
+  (attack === "ends" &&
+    moodSteps >= LAST_NOTE.from &&
+    moodSteps < LAST_NOTE.until) ||
   (mood === "strike" && SINGS.includes(attack)) ||
   attack === "encore" ||
   (attack === "entrance" && moodSteps > ENTRANCE.sings)
@@ -119,6 +123,11 @@ const eyesOf = (foe: Foe): keyof typeof glass.eyes => {
     if (attack === "timber") return "shut"
     if (attack === "dive" || attack === "tangle") return "wide"
     return attack === "skylark" ? "hot" : "shut"
+  }
+  if (isEnding(foe)) {
+    if (moodSteps < LAST_NOTE.from) return "wide"
+    if (moodSteps < LAST_NOTE.until) return "shut"
+    return moodSteps < SHUTS[2] + 20 ? "wide" : "dazed"
   }
   if (mood === "rest") {
     if (["timber", "dive", "flat"].includes(attack)) return "dazed"
@@ -188,6 +197,15 @@ const turnsRound = (foe: Foe) => {
     wide: wide / (NARROWED[since] ?? 1) - 1,
     swings: Math.sin(Math.PI * clamp01(since / (TURNS_IN + 8))),
   }
+}
+
+/** Each of her tubes that shuts throws up what she has on her head. */
+const thrownUp = (foe: Foe) => {
+  if (!isEnding(foe)) return 0
+  const since =
+    foe.moodSteps - (SHUTS.findLast((at) => foe.moodSteps >= at) ?? 0)
+  const isShut = foe.moodSteps >= SHUTS[0]
+  return isShut && since < 14 ? Math.sin((since / 14) * Math.PI) : 0
 }
 
 /** What isn't there has no size. */
@@ -398,7 +416,10 @@ export const treble: FoeGlass = {
       attack === "timber" && part > 0.45
         ? Math.sin(moodSteps * 0.33) * 0.03 * clamp01((1 - part) * 5)
         : 0
-    const pants = mood === "rest" && !isLying ? Math.sin(moodSteps * 0.24) : 0
+    const pants =
+      mood === "rest" && !isLying && !isEnding(foe)
+        ? Math.sin(moodSteps * 0.24)
+        : 0
     const fans =
       mood === "rest" && ["scale", "yodel", "pant", "umbrella"].includes(attack)
         ? Math.sin(moodSteps * 0.55)
@@ -486,8 +507,8 @@ export const treble: FoeGlass = {
       tiara: sized(crowned < 1 ? 1 : 0),
       weight: {
         ...sized(crowned > 0 ? 1 : 0),
-        y: (1 - crowned ** 2) * -150,
-        turn: 0.12,
+        y: (1 - crowned ** 2) * -150 - thrownUp(foe) * 64,
+        turn: 0.12 + thrownUp(foe) * 0.5,
       },
       flash: flashOf(foe),
       backLeg: {

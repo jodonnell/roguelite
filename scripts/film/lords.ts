@@ -21,6 +21,36 @@ export const bosses: readonly (readonly [LordName, RoomName, number?])[] =
       return [name, hall, part === undefined ? DEEPEST : undefined]
     })
 
+/** It has one blow left to take, and is alone. */
+const endOf = (kind: LordName, room: RoomName, part?: number): Scene =>
+  inRoom({
+    room,
+    part,
+    ...OF_BOSS,
+    column: 13,
+    skips: 110,
+    steps: 250,
+    before(run) {
+      const room = run.rooms[run.at]
+      room.foes = room.foes.filter((foe) => foe.kind === kind).slice(0, 1)
+      const [first] = room.foes
+      Object.assign(first, { health: 1, cracks: 2, safeSteps: 0 })
+      first.stunSteps = 30
+      Object.assign(run.hero, {
+        x: first.x - first.width / 2 - 50,
+        facing: 1,
+        safeSteps: 99,
+      })
+    },
+    press(at, run) {
+      // One that flies is brought down to where it can be hit.
+      for (const foe of run.rooms[run.at].foes) {
+        if (at < 30) foe.y = Math.max(foe.y, run.hero.y - 20)
+      }
+      return { attack: at % 24 >= 4 && at % 24 < 7 && at < 90 }
+    },
+  })
+
 const bossesFilms = Object.fromEntries(
   bosses.flatMap(([kind, room, part]) => [
     [
@@ -72,39 +102,14 @@ const bossesFilms = Object.fromEntries(
           },
         }),
     ],
-    [
-      `boss-ends-${kind}`,
-      () =>
-        inRoom({
-          room,
-          part,
-          ...OF_BOSS,
-          column: 13,
-          skips: 110,
-          steps: 250,
-          before(run) {
-            const room = run.rooms[run.at]
-            room.foes = room.foes.slice(0, 1)
-            const [first] = room.foes
-            Object.assign(first, { health: 1, cracks: 2, safeSteps: 0 })
-            first.stunSteps = 30
-            Object.assign(run.hero, {
-              x: first.x - first.width / 2 - 50,
-              facing: 1,
-              safeSteps: 99,
-            })
-          },
-          press(at, run) {
-            // One that flies is brought down to where it can be hit.
-            for (const foe of run.rooms[run.at].foes) {
-              if (at < 30) foe.y = Math.max(foe.y, run.hero.y - 20)
-            }
-            return { attack: at % 24 >= 4 && at % 24 < 7 && at < 90 }
-          },
-        }),
-    ],
+    [`boss-ends-${kind}`, () => endOf(kind, room, part)],
   ]),
 )
+
+const [, theirHall, theirPart] =
+  bosses.find(([kind]) => kind === "huffkin") ?? []
+/** The other one of the pair is the last of them as often as he is. */
+const endOfTreble = () => endOf("treble", theirHall ?? "bellChamber", theirPart)
 
 /** A lord falls, and the hero walks on into the next part. */
 const deeper = (): Scene => {
@@ -147,5 +152,6 @@ const deeper = (): Scene => {
 
 export const lordFilms: Readonly<Record<string, () => Scene>> = {
   ...bossesFilms,
+  "boss-ends-treble": endOfTreble,
   deeper,
 }
