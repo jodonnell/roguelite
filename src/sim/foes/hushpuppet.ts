@@ -12,17 +12,17 @@ import {
   wayToHero,
 } from "./foe"
 
-const GLIDE_SPEED = 2
+const GLIDE_SPEED = 2.6
 const NOTICES = 12 * CELL
 const WIDTH = 150
-const HEIGHT = 190
+const HEIGHT = 194
 /** Its finger is so long, and so thick. */
 const FINGER = 190
 const THICK = 62
 /** It raises it at who is so near, and as high as it is. */
 const NEAR = FINGER + WIDTH * 0.3
 const LEVEL = 2.5 * CELL
-const IDLE_STEPS = 50
+const IDLE_STEPS = 28
 /** Time to walk past it, as it turns no more. */
 const WINDUP_STEPS = 72
 /** Like a tree: it takes a moment to come down. */
@@ -87,9 +87,9 @@ export const hushpuppet: FoeKind = {
   width: WIDTH,
   height: HEIGHT,
   parts: fingerOf,
-  health: 46,
+  health: 54,
   weight: 2.4,
-  touch: 22,
+  touch: 24,
   gold: 16,
   goesWith: ["leaflet", "eavesdropper"],
   bestWith: ["eavesdropper"],

@@ -258,7 +258,7 @@ export const hushpuppet: FoeGlass = {
     // Its finger is hooked over its forehead, and waits for a reason.
     idle: {
       pose: {
-        finger: { turn: 1.0, tall: -0.46 },
+        finger: { turn: 1.0, tall: -0.5 },
         fingertip: { turn: 2.05, tall: -0.25 },
         thumb: { turn: -0.75 },
       },

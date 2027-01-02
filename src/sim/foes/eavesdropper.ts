@@ -5,7 +5,7 @@ import type { Run } from "@/src/sim/state"
 import { hasClearWay } from "./clearWay"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
-const HEIGHT = 120
+const HEIGHT = 124
 /** It hangs so high over the hero's feet: low enough to be hit from the ground. */
 const HANGS_AT = 96
 const LEAST_ROPE = 24
@@ -13,11 +13,11 @@ const SLIDE_SPEED = 5
 const NOTICES = 11 * CELL
 /** It hears steps far below it, and comes down for them. */
 const HEARS = 17 * CELL
-const IDLE_STEPS = 34
+const IDLE_STEPS = 22
 const WINDUP_STEPS = 50
 const STRIKE_STEPS = 16
 /** It listens for at least so long whether its shout has hit. */
-const REST_STEPS = 56
+const REST_STEPS = 44
 const STARTLED_STEPS = 132
 const FALL_ACCELERATION = 1.1
 const FALL_SPEED = 16

@@ -14,7 +14,7 @@ import {
 } from "./foe"
 
 const WIDTH = 130
-const HOVER_SPEED = 3.6
+const HOVER_SPEED = 4.4
 const HOVER_ACCELERATION = 0.14
 /** Where it likes to be: high over the hero, and this far beside it. */
 const HOVER_ASIDE = 150
@@ -27,7 +27,7 @@ const WINDUP_STEPS = 54
 const AIMED_STEPS = 34
 const LUNGE_SPEED = 17
 const LUNGE_STEPS = 44
-const REST_STEPS = 44
+const REST_STEPS = 36
 
 /** In a wall or a floor its teeth hold it for so long, and a blow then counts so many times. */
 const STUCK_STEPS = 84
@@ -105,7 +105,7 @@ export const biter: FoeKind = {
   height: 96,
   health: 26,
   weight: 1.2,
-  touch: 14,
+  touch: 17,
   flies: true,
   parts: upright,
   gold: 7,

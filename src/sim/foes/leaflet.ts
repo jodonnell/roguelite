@@ -64,10 +64,10 @@ const burn = (foe: Foe, run: Run): boolean => {
 }
 
 const leap = leapAtHero({
-  noticesWithin: 420,
-  idleSteps: 40,
+  noticesWithin: 480,
+  idleSteps: 24,
   windupSteps: 44,
-  restSteps: 40,
+  restSteps: 32,
   up: 13,
   across: 8,
   flightSteps: 22,
@@ -105,7 +105,7 @@ export const leaflet: FoeKind = {
   height: 36,
   health: 5,
   weight: 0.5,
-  touch: 6,
+  touch: 7,
   gold: 1,
   swarm: 5,
   goesWith: ["biter", "lumbago", "hushpuppet", "fortywink", "puddlewick"],

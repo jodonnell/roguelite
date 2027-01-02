@@ -20,11 +20,11 @@ const NOTICES = 900
 const SWEEPS_FROM = 460
 /** It sweeps only at a hero that is about as high as it is. */
 const LEVEL = 70
-const IDLE_STEPS = 50
+const IDLE_STEPS = 30
 const WINDUP_STEPS = 48
 export const SWEEP_SPEED = 13
 const SWEEP_STEPS = 52
-const REST_STEPS = 46
+const REST_STEPS = 38
 /** Slower than the slowest hero, and just over its head. */
 const FLEE_SPEED = 6
 const FLEES_ABOVE = 2.4 * CELL
@@ -79,9 +79,9 @@ export const overdue: FoeKind = {
   mark: "v",
   width: 210,
   height: 92,
-  health: 26,
+  health: 30,
   weight: 0.8,
-  touch: 13,
+  touch: 14,
   isEager: true,
   flies: true,
   gold: 12,
