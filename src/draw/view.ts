@@ -9,7 +9,7 @@ import { createPlate } from "./champions/plate"
 import { createBedtimeView } from "./bedtime"
 import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
-import { heldTint, makeClearer } from "./clear"
+import { heldTint, holdsBack, makeClearer } from "./clear"
 import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
@@ -104,6 +104,8 @@ type Layer = Readonly<{
 }>
 
 const VEIL_FADE = 0.86
+/** How far what finds, spells and quirks put into a room steps back: see `brought`. */
+const OWN = 0.45
 
 /**
  * If the first room takes longer than this, a run begins without its glass, which comes
@@ -159,6 +161,7 @@ export const createView = (
   const oomph = createOomph({ comfort, flashes, room, hero })
   const haste = createHasteView()
   const sweep = createSweepView(hero.view)
+  const conjured = createConjuredView()
   const plate = createPlate()
   const greeting = createGreetingView()
   const lucky = createLuckyView()
@@ -235,7 +238,7 @@ export const createView = (
     foes,
     createSnufferView(),
     createTrayView(),
-    createConjuredView(),
+    conjured,
     friend,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     { view: moonrise.view, step: moonrise.step, draw: moonrise.draw },
@@ -336,12 +339,31 @@ export const createView = (
     [trade.view, 0.7],
     [folk.view, 0.5],
   ] as const
+  /** And what the hero brings along, which is never as bright as who is fought. */
+  const brought = [
+    conjured.view,
+    finds.back,
+    finds.along,
+    quirks.behind,
+    quirks.before,
+  ]
+  /** How much light there is in the castle: next to none once the hero falls. */
+  let lit = 1
   // By these names `clear.ts` and `why.ts` in `scripts/film/` take them away, to see
   // what is behind them.
   for (const [name, one] of [
     ["foes", foes.view],
     ["foes over", foes.over],
     ["hero", hero.view],
+    ["own knack", hero.far],
+    ["own spell", conjured.view],
+    ["own finds", finds.back],
+    ["own finds", finds.along],
+    ["own finds", finds.front],
+    ["own quirks", quirks.behind],
+    ["own quirks", quirks.sparks],
+    ["own quirks", quirks.before],
+    ["own light", effects.behind],
     ["sparks", effects.front],
     ["shots", shots.hot],
     ["traps", traps.view],
@@ -445,7 +467,8 @@ export const createView = (
       veil.alpha *= VEIL_FADE
       if (veil.alpha < 0.02) veil.visible = false
       // When the hero falls, only its own glass still glows.
-      const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
+      lit = 0.1 + 0.9 * castleLight(now)
+      const light = Math.round(255 * lit)
       for (const { view } of [
         entrance,
         lessons,
@@ -458,8 +481,6 @@ export const createView = (
         spikes,
         siege,
         things,
-        { view: quirks.behind },
-        { view: quirks.before },
       ]) {
         view.tint = light * 0x10101
       }
@@ -535,6 +556,10 @@ export const createView = (
         furniture.hold(held)
         things.hold(held)
         for (const [one, part] of bystanders) one.tint = heldTint(held * part)
+        // The halls of lords don't hold back, and this does there too.
+        const isOn = !isWon(screen.run.rooms[screen.run.at])
+        const own = Math.max(held, isOn ? holdsBack() : 0) * OWN
+        for (const one of brought) one.tint = heldTint(own, lit)
         entrance.draw(screen.run, alpha, game.legacy)
         for (const { draw } of layers) draw?.(screen.run, alpha)
         iris.draw(screen.run, alpha, seen)

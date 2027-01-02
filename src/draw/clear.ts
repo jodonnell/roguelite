@@ -59,10 +59,11 @@ export const holdsBack = () =>
   (isStronger ? (way === "lit" ? 1.15 : MORE) : 1)
 /** What is left of the red, green and blue of a thing that only stands there then. */
 const HELD = [0.5, 0.54, 0.66]
-/** The tint of such a thing, for a room that holds back so far. */
-export const heldTint = (part: number) =>
+/** The tint of such a thing, for a room that holds back so far, in so much light. */
+export const heldTint = (part: number, light = 1) =>
   HELD.reduce(
-    (tint, left) => tint * 256 + Math.round(255 * (1 - (1 - left) * part)),
+    (tint, left) =>
+      tint * 256 + Math.round(255 * light * (1 - (1 - left) * part)),
     0,
   )
 /** What is left of the light of a foe that is out of breath: now it can be hit. */
