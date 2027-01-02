@@ -160,7 +160,7 @@ const kettle = (
   top: number,
   way: 1 | -1,
 ) => {
-  const glass = { colors: COPPER, unlit: 0.46, lead: 6 }
+  const glass = { colors: COPPER, unlit: 0.4, lead: 6 }
   const light = (_: number, py: number) =>
     0.2 + 0.5 * Math.max(0, Math.min(1, (py - y + size) / (size * 1.8)))
   cut(limb([x, top, x, y - size * 1.5], [7]), {
@@ -237,7 +237,7 @@ export const cutKitchen = ({ cells, seed, sheets, isTaken }: Kitchen) => {
   cut(box(-64, -64, end.x + 128, end.y + 128), {
     colors: SOOT,
     light: heat,
-    unlit: 0.48,
+    unlit: 0.42,
     cut: bricks(150, 74, seed),
     inner: 2.2,
   })
@@ -252,7 +252,7 @@ export const cutKitchen = ({ cells, seed, sheets, isTaken }: Kitchen) => {
     cut(arch(x, b.y + 90, wide + 6, high + 84), {
       colors: BRICK,
       light: (px, py) => heat(px, py) * 1.3 + 0.08,
-      unlit: 0.42,
+      unlit: 0.36,
       cut: fan(x, spring, 24),
       inner: 2.6,
       lead: 7,
@@ -260,7 +260,7 @@ export const cutKitchen = ({ cells, seed, sheets, isTaken }: Kitchen) => {
     cut(arch(x, b.y + 90, inner, high + 20), {
       colors: INNER,
       light: heat,
-      unlit: 0.42,
+      unlit: 0.35,
       // No course of it is level, or one would try to stand on that.
       cut: fan(x, spring, 15, [64, 200, 350, 500, 650]),
       inner: 2.2,
@@ -305,7 +305,7 @@ const cutPipes = (cells: Cells, cut: Cutter) => {
 }
 
 const cutPipe = (cut: Cutter, points: readonly number[]) => {
-  const pipe = { colors: COPPER, unlit: 0.46 }
+  const pipe = { colors: COPPER, unlit: 0.4 }
   cut(limb(points, [PIPE]), {
     ...pipe,
     light: 0.3,
