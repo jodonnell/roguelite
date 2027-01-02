@@ -32,6 +32,7 @@ const LONG_FILES: Readonly<Record<string, number>> = {
   "test/tester/everyDoor1.test.ts": 24,
   "test/tester/everyDoor2.test.ts": 27,
   "test/tester/everyDoor3.test.ts": 19,
+  "test/tester/everyPlace.test.ts": 20,
   "test/tester/furnished.test.ts": 41,
   "test/tester/lords.test.ts": 30,
   "test/tester/soak1.test.ts": 69,

@@ -664,7 +664,9 @@ export const warhorse: Knack<WarhorseKnack> = {
     const last = events.pop()
     if (last?.type !== "heroHurt") return
     const damage = Math.ceil(last.damage * HARDENED)
-    hero.health = Math.max(0, state.health - damage)
+    // What spared it the last of its health still does.
+    const least = Math.min(1, hero.health)
+    hero.health = Math.max(least, state.health - damage)
     events.push({ ...last, damage })
     if (hero.health === 0) return
     startMove(hero, "free")
