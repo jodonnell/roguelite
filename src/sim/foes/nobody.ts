@@ -13,7 +13,7 @@ import { opened, openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, keepSafe, setMood, turnToHero } from "./foe"
 import { opensFor } from "./opening"
-import { ATTACKS, isKind, LAST_SIGN, moveHand } from "./nobodyAttacks"
+import { ATTACKS, isKind, LAST_SIGN, moveHand, STARTS } from "./nobodyAttacks"
 import {
   antic,
   boxOfCoat,
@@ -158,7 +158,9 @@ const restHands = (foe: Foe, run: Run) => {
       (i === hand || foe.attack === "clap" || foe.attack === "fetch")
     )
       continue
-    if (isBusy && foe.attack === "sweep") {
+    // Once he has started, as it goes past his eyes.
+    const isSwinging = foe.mood === "strike" || foe.moodSteps > STARTS
+    if (isBusy && foe.attack === "sweep" && isSwinging) {
       moveHand(foe, i, hatOf(foe), 30)
       continue
     }
