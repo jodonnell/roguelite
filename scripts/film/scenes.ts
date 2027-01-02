@@ -28,6 +28,7 @@ import { fightScenes } from "./fights"
 import { fullFights } from "./full"
 import { firstHourFilms } from "./firstHour"
 import { witchScenes } from "./foxglove"
+import { gavelkindFilms } from "./gavelkind"
 import { gearFilms } from "./gear"
 import { grandmotherFilms } from "./grandmother"
 import { hallFilms } from "./halls"
@@ -136,6 +137,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...magpieFilms,
   ...underRoofFilms,
   ...firstHourFilms,
+  ...gavelkindFilms,
   ...gearFilms,
   ...grandmotherFilms,
   ...hallFilms,
