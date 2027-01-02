@@ -1,16 +1,24 @@
 import type { Graphics } from "pixi.js"
-import type { Bolt } from "@/src/sim/foes/rodomontade"
+import { clamp } from "@/src/sim/between"
+import {
+  type Bolt,
+  LAST_STEPS,
+  SET_STEPS,
+  WINDUP_STEPS,
+} from "@/src/sim/foes/rodomontade"
 import { INK } from "../look"
 import type { Ground } from "./ground"
 
-const DANGER = "#ff3a1e"
-const PALE = "#ffe0b0"
+/** Its light is that of the sky. Who stands in it will be struck. */
+const SKY = "#ffd45a"
+const PALE = "#fff3c8"
 /** The lightning is cut into panes that are about so long. */
 const PANE = 74
 /** A thread of it feels its way down, and another one every so many steps. */
 const FLICKERS = 4
 const GROPING = 40
 const COMING_STEPS = 16
+const OVER_HEAD = 14
 
 /** The same for the same two, from -1 to 1. */
 const chanceOf = (a: number, b: number) => {
@@ -34,50 +42,58 @@ const bendsOf = (
   }))
 }
 
-/** Whoever is the highest now wears this over the head. */
-const drawMark = (g: Graphics, x: number, to: number, isSet: boolean) => {
-  const y = to - (isSet ? 12 : 20)
-  g.poly([x - 17, y - 25, x, y - 15, x + 17, y - 25, x, y])
-    .fill(isSet ? DANGER : "#ff8a2e")
-    .stroke({ color: INK, width: 4.5, join: "round" })
+/**
+ * Once it is set, the light comes down pane by pane, as wide as what it will hit. It is
+ * down just as the Rodomontade shuts its lid, and then it only gets brighter.
+ */
+const drawShaft = (g: Graphics, { box }: Bolt, left: number, time: number) => {
+  const { left: from, right, top, bottom } = box
+  const wide = right - from
+  const count = Math.max(1, Math.round((bottom - top) / PANE))
+  const high = (bottom - top) / count
+  const down = clamp((SET_STEPS - left) / (SET_STEPS - LAST_STEPS), 0, 1)
+  const swells = clamp(1 - left / LAST_STEPS, 0, 1)
+  for (let i = 0; i < count; i += 1) {
+    const since = down * (count + 1) - i
+    if (since <= 0) break
+    const fresh = Math.max(0, 1 - Math.abs(since - 1)) * (1 - swells)
+    const own = i % 2 ? 0.05 : 0
+    const flickers = 0.03 * Math.sin(time * 0.9 + i)
+    const alpha = 0.16 + own + flickers + fresh * 0.3 + swells * 0.34
+    const y = top + i * high
+    g.rect(from, y, wide, high)
+      .fill({ color: SKY, alpha: alpha * Math.min(1, since) })
+      .stroke({ color: INK, width: 3.5, alpha: 0.5 })
+    for (const edge of [from, right]) {
+      g.moveTo(edge, y).lineTo(edge, y + high)
+      g.stroke({ color: PALE, width: 2.5 + swells * 2.5, alpha: 0.75 })
+    }
+  }
 }
 
 const drawComing = (g: Graphics, bolt: Bolt, steps: number, time: number) => {
-  const { left, right, top, bottom } = bolt.box
+  const { left, right, top } = bolt.box
   const seed = Math.floor(time / FLICKERS)
   const coming = Math.min(1, steps / COMING_STEPS)
-  const x = (left + right) / 2
-  if (bolt.isSet) {
-    // From now on it is known where, and only this is hit.
-    const pulse = 0.2 + 0.1 * Math.sin(time * 0.5)
-    const count = Math.max(1, Math.round((bottom - top) / PANE))
-    const high = (bottom - top) / count
-    for (let i = 0; i < count; i += 1) {
-      g.rect(left, top + i * high, right - left, high)
-        .fill({ color: DANGER, alpha: i % 2 ? pulse : pulse + 0.1 })
-        .stroke({ color: INK, width: 4, alpha: 0.6 })
-    }
-    for (const edge of [left, right]) {
-      g.moveTo(edge, top).lineTo(edge, bottom)
-      g.stroke({ color: DANGER, width: 6 })
-      g.moveTo(edge, top).lineTo(edge, bottom)
-      g.stroke({ color: PALE, width: 1.8 })
-    }
+  const to = top + (bolt.to - OVER_HEAD - top) * coming
+  if (!bolt.isSet) {
+    // A first ray, which goes along with whoever is the highest.
+    const middle = (left + right) / 2
+    g.poly([middle - 7, top, middle + 7, top, right - 8, to, left + 8, to])
+    g.fill({ color: SKY, alpha: 0.13 })
+  } else drawShaft(g, bolt, WINDUP_STEPS - steps, time)
+  if (to - top <= 20) return
+  const bends = bendsOf(bolt, to, GROPING, seed)
+  const wide = bolt.isSet ? 1.3 : 1
+  for (const [color, width] of [
+    [INK, 11],
+    [SKY, 6.5],
+    [PALE, 2.6],
+  ] as const) {
+    g.moveTo(bends[0].x, bends[0].y)
+    for (const bend of bends.slice(1)) g.lineTo(bend.x, bend.y)
+    g.stroke({ color, width: width * wide, join: "round" })
   }
-  const to = top + (bolt.to - 30 - top) * coming
-  if (to - top > 20) {
-    const bends = bendsOf(bolt, to, GROPING, seed)
-    for (const [color, width] of [
-      [INK, 12],
-      [bolt.isSet ? DANGER : "#ff8a2e", 7],
-      [PALE, 2.6],
-    ] as const) {
-      g.moveTo(bends[0].x, bends[0].y)
-      for (const bend of bends.slice(1)) g.lineTo(bend.x, bend.y)
-      g.stroke({ color, width, join: "round" })
-    }
-  }
-  if (coming === 1) drawMark(g, x, bolt.to, bolt.isSet)
 }
 
 /** All of it at once, as panes of cream and gold that are as wide as what it hits. */

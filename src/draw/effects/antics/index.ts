@@ -191,10 +191,8 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
     },
   },
   rodomontade: {
-    startled(at, { ring, say }) {
-      ring(at, 60, GOLD, 10)
-      say("eek!", { x: at.x, y: at.y - 24 }, { color: "#bff4ff", size: 0.8 })
-    },
+    startled: (at, { burst }) =>
+      burst(at, { count: 4, colors: GOLD, vy: -4, speed: 5, size: 14 }),
     strikes(at, { ring, burst, glow, crack, shakeBy }) {
       glow(at, 300, "#fff0b0", 12)
       ring(at, 120, BOLT, 12)
