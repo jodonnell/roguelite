@@ -76,7 +76,7 @@ export type Cue = Readonly<
       })
     /**
      * The blow of this step is a large one, or the last of a room, or it was struck on a
-     * lord that lies open. It comes before the blow itself. See `src/session/oomph.ts`.
+     * lord that lies open. It comes before the blow itself. See `src/session/blows.ts`.
      */
     | { type: "heavyBlow"; what: "large" | "last" | "gong" }
     /** It waits. This comes again and again, and `beat` counts it. */

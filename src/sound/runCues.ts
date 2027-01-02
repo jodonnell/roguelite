@@ -1,5 +1,5 @@
 import { clamp } from "@/src/sim/between"
-import { createBlows, oomph } from "@/src/session/oomph"
+import { createBlows } from "@/src/session/blows"
 import type { GameEvent } from "@/src/sim/events"
 import { COMES_BACK, WARNS_FOR } from "@/src/sim/candles/backtalker"
 import { type FoeName, foes } from "@/src/sim/foes"
@@ -371,7 +371,7 @@ export const createRunListener = () => {
       cues.push(ofEvent(event, run, before))
       if (isRefused(event, run)) cues.push({ type: "noWayDown", side })
     }
-    const blow = oomph() > 0 ? blowIn(run) : null
+    const blow = blowIn(run)
     if (blow && (blow.isLarge || blow.isLast || blow.isGong)) {
       const what = blow.isGong ? "gong" : blow.isLast ? "last" : "large"
       // It comes first, as the hit is to wait for the breath before it.

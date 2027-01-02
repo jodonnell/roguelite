@@ -269,13 +269,13 @@ export const yolkel: FoeGlass = {
   },
   poses: {
     idle: { pose: { spoon: { turn: -0.68, y: -2 } } },
-    // It squats in its cup, all resolve, and the spoon goes back.
+    // It goes down into its cup until only its eyes look out, and the spoon goes back.
     windup: {
       pose: {
-        all: { tall: -0.13, wide: 0.07 },
-        egg: { y: 7, turn: -0.14, tall: -0.05 },
-        spoon: { turn: -0.95 },
-        cape: { turn: 0.2 },
+        all: { tall: -0.12, wide: 0.07 },
+        egg: { y: 17, turn: -0.2, tall: -0.04 },
+        spoon: { turn: -1.15, x: 11, y: 8 },
+        cape: { turn: 0.3 },
       },
       steps: 24,
       ease: creep,
@@ -304,6 +304,9 @@ export const yolkel: FoeGlass = {
   stirs({ foe: { mood, moodSteps }, time, walked, down }): Stir {
     const rock = Math.sin(walked / 9)
     const breath = Math.sin(time * 0.08)
+    /** It rolls from side to side in its cup, and now and then salutes itself. */
+    const rolls = Math.sin(time * 0.055)
+    const salute = Math.max(0, Math.sin(time * 0.031)) ** 10
     if (mood === "windup") {
       const eager = Math.sin(moodSteps * 1.1) * 0.03
       return { egg: { turn: eager }, spoon: { turn: eager * 2 } }
@@ -316,8 +319,14 @@ export const yolkel: FoeGlass = {
       return { egg: { turn: Math.sin(moodSteps * 0.14) * 0.16 } }
     return {
       all: { turn: rock * 0.09, y: -Math.abs(rock) * 3 },
-      egg: { turn: -rock * 0.06, tall: breath * 0.012 },
-      spoon: { turn: breath * 0.05 },
+      egg: {
+        turn: -rock * 0.06 + rolls * 0.09,
+        x: rolls * 2.5,
+        y: -Math.abs(rock) * 3 + breath * 1.5,
+        tall: breath * 0.02,
+      },
+      spoon: { turn: breath * 0.1 + salute * 0.9, y: -salute * 4 },
+      cape: { turn: Math.sin(time * 0.11) * 0.16 },
     }
   },
   glow: { color: "#7a8ae8", floor: "#ffd88a" },
