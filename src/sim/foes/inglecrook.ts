@@ -155,7 +155,7 @@ export const inglecrook: FoeKind = {
   mark: "I",
   width: 176,
   height: 220,
-  health: 64,
+  health: 52,
   fits,
   // It is cast iron: no blow moves it, or stops it.
   weight: 5,

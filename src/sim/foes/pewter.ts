@@ -113,7 +113,7 @@ export const pewter: FoeKind = {
   mark: "p",
   width: LENGTH,
   height: HEIGHT,
-  health: 42,
+  health: 36,
   // So heavy that no blow gets it back onto its feet, nor stops it.
   weight: 5,
   touch: 16,

@@ -26,7 +26,7 @@ export const candleback: FoeKind = {
   height: 90,
   health: 28,
   weight: 1,
-  touch: 20,
+  touch: 18,
   gold: 9,
   // What comes along makes a jump over its charge harder.
   goesWith: ["puddlewick", "sloshpot", "yolkel", "pewter"],
