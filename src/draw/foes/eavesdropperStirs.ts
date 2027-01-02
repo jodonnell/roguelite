@@ -244,6 +244,17 @@ const stirsIn = ({ mood, attack, isAsleep }: Foe): Stirs => {
   return { idle: stands, windup: strains, strike: shouts }[mood]
 }
 
+const added = (
+  place: Pose[string] | undefined,
+  more: Readonly<Record<string, number>>,
+): Pose[string] => {
+  const sum: Record<string, number> = { ...place }
+  for (const [name, by] of Object.entries(more)) {
+    sum[name] = (sum[name] ?? 0) + by
+  }
+  return sum
+}
+
 export const eavesdropperStirs: Stirs = (moment) => {
   const { foe } = moment
   const pose = stirsIn(foe)(moment)
@@ -251,9 +262,15 @@ export const eavesdropperStirs: Stirs = (moment) => {
   return {
     ...pose,
     all: { wide: wideOf(foe) },
-    // Its head goes back, and its ears lie down flat.
-    head: { ...pose.head, turn: (pose.head?.turn ?? 0) - sting * 0.3 },
-    nearEar: { ...pose.nearEar, turn: (pose.nearEar?.turn ?? 0) - sting * 0.6 },
-    farEar: { ...pose.farEar, turn: (pose.farEar?.turn ?? 0) + sting * 0.6 },
+    // It is flung back on its rope, with all that it has: its ears lie down flat.
+    hang: added(pose.hang, { turn: sting * 0.34, y: -sting * 6 }),
+    trunk: added(pose.trunk, { wide: -sting * 0.14, tall: sting * 0.14 }),
+    head: added(pose.head, { turn: -sting * 0.5, x: -sting * 8 }),
+    nearEar: added(pose.nearEar, { turn: -sting * 0.9 }),
+    farEar: added(pose.farEar, { turn: sting * 0.9 }),
+    nearWing: added(pose.nearWing, { turn: sting * 1.2 }),
+    farWing: added(pose.farWing, { turn: -sting * 1.2 }),
+    horn: added(pose.horn, { turn: -sting * 0.7 }),
+    feet: added(pose.feet, { turn: -sting * 0.8 }),
   }
 }
