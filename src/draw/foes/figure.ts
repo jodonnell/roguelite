@@ -156,6 +156,8 @@ export type FoeGlass = Readonly<{
    * So it isn't flooded with red, and doesn't tremble by itself as it winds up.
    */
   tells?: boolean
+  /** It pulls a face of its own as it is hit, so its eyes are left as that has them. */
+  winces?: boolean
   /** Whether it hangs in the air now: then what reaches down from it doesn't lift it. */
   hovers?: (foe: Foe) => boolean
   /** How far it is squashed by blows and falls. Most foes do that by 1. */
@@ -1036,13 +1038,14 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
           (isAgain &&
             sinceBlink >= BLINKS_AGAIN &&
             sinceBlink < BLINKS_AGAIN + BLINK_STEPS))
-      const lids = flinchSteps > 0 ? SQUINT : 1
+      const isWincing = glass.winces && flinchSteps > 0
+      const lids = flinchSteps > 0 && !isWincing ? SQUINT : 1
       for (const joint of joints) {
         const { on, along } = joint.part
         joint.draw(
           alpha,
           on ? known[on].worldAt(along) : now.turn,
-          isBlinking ? 0.12 : lids,
+          isBlinking && !isWincing ? 0.12 : lids,
           on && along !== undefined ? known[on].seat(along) : undefined,
         )
         if (joint.isGone()) continue
