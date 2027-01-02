@@ -599,7 +599,7 @@ const moves: Partial<Moves> = {
     farLegX: -18,
     farLegY: -20,
     farLegTurn: 0.6,
-    ...holdBoth(6, -58, Math.PI / 2),
+    ...holdBoth(6, -80, Math.PI / 2),
   },
   slammed: sunk,
   // The stone stands on its edge.
@@ -1158,6 +1158,7 @@ export const miller: HeroGlass = {
     },
   },
   isArmInFront: true,
+  isBlunt: true,
   anatomy: {
     scale: SCALE,
     neck: { x: 6, y: -92, turn: 0 },
