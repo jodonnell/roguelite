@@ -21,17 +21,21 @@ No part of him turns red, and the red air and the red pans are gone too: his own
 | wind-ups | 0.73 to 0.83 s, shorter later on | 1.03 to 1.1 s, always |
 | outline changed by the end of the wind-up ("told"), mean | 37% | 56% |
 | of heave, ounces, whirl, leap, hang, bowl, plumb | 42, 39, 24, 40, 27, 51, 39 | 48, 53, 54, 66, 55, 53, 60 |
-| `player` bot: health bars lost in a fight | 1.61 | 1.49 |
-| `player` bot: fights won, and how long they take | 90%, 59 s | 89%, 60 s |
+| his health; out of breath; hugging | 1450; 80; 84 steps | 1650; 60; 68 steps |
+| `player` bot, 72 fights: bars lost, won, time | 1.58, 88%, 62 s | 1.52, 92%, 64 s |
+| the same when he bowls, 36 fights | 1.94, 81%, 53 s | 2.07, 92%, 65 s |
+| the same with Plumb, 36 fights | 2.38, 78%, 53 s | 2.12, 86%, 62 s |
+| fights won by only mashing, of 216 | 7 | 4 |
 | a frame in his hall, in the middle | 4.2, 4.3, 4.3 ms | 3.9, 4.5 ms |
 
-The bot played 108 fights before and 72 now, with all nine heroes. He himself costs 0.03 ms more in a frame.
+"Before" is main, for the bots. Larger, he is hit more easily: with his old health, mashing beat him about twice as often, and a
+test failed. So he has more health and shorter pauses. He himself costs 0.03 ms more in a frame.
 
 Weak:
 - `told` has doubled for the whirl and the hang only: on the whole it is one and a half times what it was. He was told from the
   outline of his arms before, and a round weight can only change so much. The last crouch of the hang looks much like the heave.
 - Some marks are still on him in the fight, from files that all foes share: the red edge of shots, "Now!" and the stars.
-- Found on the way, and left alone: in one of the bot's fights (bellguard, seed 4) `colorCastle` failed as he was beaten: "Cannot set properties of undefined
-  (setting 'color')". I didn't find out why.
+- Found on the way, and left alone: now and then `colorCastle` fails as he is beaten, in my script of bot fights, on main too:
+  "Cannot set properties of undefined (setting 'color')". I didn't find out why.
 
 `npm run film hundredwight-does-heave` (or ounces, whirl, leap, hang, bowl, plumb), `hundredwight-wakes` and `hundredwight-ends` show him.
