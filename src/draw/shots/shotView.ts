@@ -29,7 +29,7 @@ export const breaksInto = (view: Container, glass: Glass) => {
 export const glassIn = (
   view: Container,
 ): readonly Readonly<{ part: Container; glass: Glass }>[] =>
-  view.getChildrenByLabel(LABEL, true).flatMap((part) => {
+  [view, ...view.getChildrenByLabel(LABEL, true)].flatMap((part) => {
     const glass = glasses.get(part)
     return glass ? [{ part, glass }] : []
   })
