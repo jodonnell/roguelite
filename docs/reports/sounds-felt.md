@@ -31,7 +31,6 @@
 **Foes that have only the plain voice: none.** All have a warning, a strike and a hit of their own. But some were hard to tell apart. Four have a
 new warning: the candleback beats its wings, the dandelord sings three notes, the hatboa squeaks, and the omnibus lets its pages run.
 The nearest now are biter and rubric, and buttress and inglecrook (0.89 both).
-
 **Left alone:** dashes, the light of a room that is won, and a purchase on the pages. They are neither shrill nor too loud.
 **For an ear to judge:** whether steps tire after an hour (`FEET` in `heroes/steps.ts`), whether 8 dB under warnings is heard as pumping
 (`LEFT_TO_WARN` in `output.ts`), and whether metal rings too long. Paper foes (biter, leaflet, omnibus) still break nearly alike.
