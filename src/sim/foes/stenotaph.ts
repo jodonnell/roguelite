@@ -176,6 +176,13 @@ const isBlank = (run: Run) => {
   return !book || !hasBlows(book)
 }
 
+/** Nobody gets to see the same thing three times in a row. */
+const sparing = (foe: Foe, next: string) => {
+  const { last, before } = clerkOf(foe)
+  if (next !== last || next !== before) return next
+  return next === "rule" ? "cross" : "rule"
+}
+
 const begin = (foe: Foe, run: Run) => {
   const before = clerkOf(foe).row
   const isNew = before.length === 0
@@ -205,8 +212,8 @@ const begin = (foe: Foe, run: Run) => {
     antic(foe, run, "goes off", { x: foe.x, y: foe.y - foe.height })
   // There is nothing to read out, so he draws a line under it.
   const next = name === "reads" && isBlank(run) ? "rule" : name
-  setClerk(foe, { last: next })
-  foe.attack = own ?? ownWay(foe, next)
+  foe.attack = own ?? sparing(foe, ownWay(foe, next))
+  setClerk(foe, { last: foe.attack, before: clerkOf(foe).last })
   setMood(foe, "windup")
 }
 
@@ -328,7 +335,7 @@ export const stenotaph: FoeKind = {
   height: 262,
   health: HEALTH,
   weight: 100,
-  touch: 13,
+  touch: 11,
   gold: 240,
   isBoss: true,
   flies: true,

@@ -26,8 +26,9 @@ export type Clerk = Readonly<{
   row: readonly string[]
   /** What his last row began with. */
   did: string
-  /** And the last thing that he did. */
+  /** The last thing that he did, and the one before that. */
   last: string
+  before: string
   /** Steps since that row began. */
   since: number
   /** What he does now goes into his own memoirs. */
@@ -56,6 +57,7 @@ const NOTHING: Clerk = {
   row: [],
   did: "",
   last: "",
+  before: "",
   since: 0,
   isOfHim: false,
   behind: 0,

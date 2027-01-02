@@ -17,7 +17,7 @@ import { harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { type FurnitureKind, tell } from "./piece"
 
 /** What a blow of its own echo takes from the hero, and what his does. */
-const ECHO_DAMAGE = 12
+const ECHO_DAMAGE = 28
 const HIS_DAMAGE = 13
 
 /** A blow is heard to come this long before it does. */
