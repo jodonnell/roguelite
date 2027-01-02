@@ -1,5 +1,14 @@
+import {
+  LAST_SIGN,
+  LIES_FOR,
+  TUG_STEPS,
+  TUGS,
+  WINDUP_STEPS,
+} from "@/src/sim/foes/dingle"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { click, creak, flap, pop } from "../materials"
 import { pitchOf } from "../scale"
-import { noise, slower, type Synth, tone, vary } from "../synth"
+import { bar, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /**
@@ -20,19 +29,54 @@ export const trill = (
   }
 }
 
-/** One little bell of many: it pulls itself up, and whistles as it drops. */
+const SNAPS_AT = (WINDUP_STEPS - LAST_SIGN) / STEPS_PER_SECOND
+const BACK_AT = 0.15
+const OVER_AT = 0.36
+const FILLS_AT = 0.52
+/** Two notes in turn, so many times, until it snaps. */
+const HUMS = 9
+const PULLS_AT = Array.from(
+  { length: TUGS },
+  (_, i) => (LIES_FOR - (TUGS - i) * TUG_STEPS) / STEPS_PER_SECOND,
+)
+
+/**
+ * One little bell of many. It swings back, and over its own head, and hums to itself there,
+ * louder and louder. The last of it is always the same: it snaps shut, and is silent.
+ */
 export const dingle: Partial<FoeVoice> = {
-  windup(quick) {
-    const synth = slower(quick, 1.35)
-    // Note by note, and then it holds on.
-    ;[1047, 1175, 1319, 1568, 1760].forEach((from, i) => {
-      const pull = { after: i * 0.11, length: 0.1, loud: 0.12 + i * 0.015 }
-      tone(synth, { type: "triangle", from, ...pull })
-      noise(synth, { from: 1800 + i * 300, q: 7, ...pull, loud: 0.12 })
-    })
+  windup(synth) {
+    tone(synth, { from: 1319, to: 2093, length: 0.07, loud: 0.14 })
+    bar(synth, { pitch: 784, length: 0.16, loud: 0.17, after: BACK_AT })
+    flap(synth, { pitch: 900, loud: 0.2, after: BACK_AT })
+    bar(synth, { pitch: 1175, length: 0.2, loud: 0.21, after: OVER_AT })
+    flap(synth, { pitch: 1300, loud: 0.3, after: OVER_AT - 0.06 })
+    const apart = (SNAPS_AT - FILLS_AT) / HUMS
+    for (let i = 0; i < HUMS; i += 1) {
+      const from = (i % 2 ? 1760 : 1568) * (1 + i * 0.012)
+      const shape = { after: FILLS_AT + i * apart, attack: 0.008, length: 0.07 }
+      tone(synth, { type: "triangle", from, loud: 0.07 + i * 0.016, ...shape })
+      tone(synth, { from: from / 2, loud: 0.05 + i * 0.012, ...shape })
+    }
+    click(synth, { pitch: 1900, loud: 0.3, after: SNAPS_AT })
+    bar(synth, { pitch: 2637, length: 0.05, loud: 0.26, after: SNAPS_AT })
   },
   strike(synth) {
     tone(synth, { from: 2093, to: 784, length: 0.24, loud: 0.18 })
+  },
+  rest(synth, { attack }) {
+    // Its champion never gets stuck.
+    if (attack) return
+    for (const [i, after] of PULLS_AT.entries()) {
+      const pull = { after, attack: 0.16, loud: 0.07 + i * 0.02 }
+      creak(synth, { from: 300 + i * 50, to: 460 + i * 90, ...pull })
+      for (const beat of [0, 0.07, 0.14, 0.21]) {
+        flap(synth, { pitch: 1500, loud: 0.07, after: after + beat })
+      }
+    }
+    const off = LIES_FOR / STEPS_PER_SECOND
+    pop(synth, { pitch: 520, loud: 0.2, after: off })
+    bar(synth, { pitch: 1568, length: 0.14, loud: 0.1, after: off + 0.05 })
   },
   hit(synth) {
     const from = vary(1175, 0.04)

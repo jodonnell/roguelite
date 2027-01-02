@@ -25,7 +25,8 @@ type IdeasView = Readonly<{
   draw: (run: Run, alpha: number) => void
 }>
 
-const DANGER = "#ff3a1e"
+/** As it comes down, it is the brightest thing of all. */
+const TAUT = "#fff3c8"
 const HEMP = "#f2b84a"
 const HEMP_LIGHT = "#fff0c0"
 const TEAL = "#2fa8a8"
@@ -93,7 +94,7 @@ type Place = Readonly<{ x: number; y: number }>
 /** Where each of them holds an end of it. The hands go round with it. */
 const handOf = (foe: Foe, alpha: number, turn: number): Place => {
   const { x, y } = placeOf(foe, alpha)
-  const [out, up] = foe.kind === "huffkin" ? [70, 66] : [38, 112]
+  const [out, up] = foe.kind === "huffkin" ? [104, 92] : [38, 112]
   return {
     x: x + foe.facing * (out + Math.cos(turn) * 8),
     y: y - up - Math.sin(turn) * 16,
@@ -120,21 +121,21 @@ const trace = (g: Graphics, way: readonly Place[]) => {
   for (const { x, y } of way.slice(1)) g.lineTo(x, y)
 }
 
-type RopeLook = Readonly<{ thick: number; red: number }>
+type RopeLook = Readonly<{ thick: number; near: number }>
 const drawRope = (
   g: Graphics,
   way: readonly Place[],
-  { thick, red }: RopeLook,
+  { thick, near }: RopeLook,
 ) => {
   const ends = { cap: "round", join: "round" } as const
-  if (red > 0) {
+  if (near > 0) {
     trace(g, way)
-    g.stroke({ color: DANGER, width: thick * 2.6, alpha: red * 0.35, ...ends })
+    g.stroke({ color: HEMP, width: thick * 2.6, alpha: near * 0.3, ...ends })
   }
   trace(g, way)
   g.stroke({ color: INK, width: thick + 9, ...ends })
   trace(g, way)
-  g.stroke({ color: red > 0.5 ? DANGER : HEMP, width: thick, ...ends })
+  g.stroke({ color: near > 0.5 ? TAUT : HEMP, width: thick, ...ends })
   // Its strands, laid round each other.
   for (let i = 1; i < way.length - 1; i += 1) {
     const [a, b] = [way[i], way[i + 1]]
@@ -145,22 +146,18 @@ const drawRope = (
     g.lineTo(a.x + ux * reach + uy * reach, a.y + uy * reach - ux * reach)
   }
   g.stroke({
-    color: red > 0.5 ? "#ffd0a0" : HEMP_LIGHT,
+    color: near > 0.5 ? HEMP : HEMP_LIGHT,
     width: 3.5,
     alpha: 0.95,
     cap: "round",
   })
 }
 
-/** Red glass along the whole floor, that fills as the rope comes down to it. */
-const drawFloor = (g: Graphics, y: number, part: number) => {
-  const right = (SCREEN_COLUMNS - 1) * CELL
-  for (let x = CELL, i = 0; x < right; x += CELL, i += 1) {
-    g.rect(x, y - 12 * part, CELL, 12 * part + 2)
-  }
-  g.fill({ color: DANGER, alpha: 0.15 + 0.6 * part })
-  g.stroke({ color: INK, width: 3, alpha: 0.7 * part })
-}
+/** The shadow of the rope on the whole floor, that darkens as it comes down to it. */
+const drawShadow = (g: Graphics, y: number, part: number) =>
+  g
+    .rect(CELL, y - 5 * part, (SCREEN_COLUMNS - 2) * CELL, 5 + 7 * part)
+    .fill({ color: INK, alpha: 0.55 * part })
 
 /** It is wound around both of them at once, or around who is left: so many times. */
 const drawKnot = (g: Graphics, bound: readonly Foe[], alpha: number) => {
@@ -181,7 +178,7 @@ const drawKnot = (g: Graphics, bound: readonly Foe[], alpha: number) => {
         y: y - up + 16 * (1 - part * part) + tilt * part,
       }
     })
-    drawRope(g, way, { thick: 11, red: 0 })
+    drawRope(g, way, { thick: 11, near: 0 })
   })
 }
 
@@ -196,6 +193,9 @@ const openness = ({ mood, attack, moodSteps }: Foe, alpha: number) => {
   return mood === "strike" ? 1 : mood === "rest" ? 0.42 : 0
 }
 
+/** So far before his middle is the hand that he holds it with. */
+const HELD_AHEAD = 92
+const STICK_LEANS = Math.asin(HELD_AHEAD / (TIP - 84))
 /** So high he holds it. */
 const HAND = 92
 
@@ -209,7 +209,11 @@ export const createDuetIdeasView = (): IdeasView => {
   const knot = new Graphics()
   const dry = new Graphics()
   const cloth = createPart(canopy).view
-  const umbrella = new Container({ children: [createPart(stick).view, cloth] })
+  const held = createPart(stick).view
+  // It hangs from the middle of the cloth, and ends where his hand is.
+  held.pivot.y = -TIP
+  held.position.y = -TIP
+  const umbrella = new Container({ children: [held, cloth] })
   behind.addChild(dry, ropeBehind, umbrella)
   near.addChild(knot)
   before.addChild(ropeBefore)
@@ -228,7 +232,7 @@ export const createDuetIdeasView = (): IdeasView => {
     const [from, to] = [him, her].map((foe) => handOf(foe, alpha, turn))
     const comes = isTurning ? now.comes : 0
     const isDown = isTurning && now.isDown
-    const red = isDown ? 1 : clamp01((comes - 0.3) / 0.4)
+    const near = isDown ? 1 : clamp01((comes - 0.3) / 0.4)
     // On its way down it is before all that stand there, and so it is larger.
     const isBefore = isTurning && (now.isBefore || isDown)
     const swung = Math.sqrt(Math.max(0, comes * (1 - comes))) * 2
@@ -236,9 +240,9 @@ export const createDuetIdeasView = (): IdeasView => {
     // Before the first turn they try it out, and it jumps up a little.
     const isTried = isTurned && him.mood === "windup"
     const tries = isTried ? Math.abs(Math.sin(steps * 0.2)) * 26 : 0
-    if (red > 0) drawFloor(ropeBehind, him.y, red)
+    if (near > 0) drawShadow(ropeBehind, him.y, near)
     const way = wayOf(from, to, him.y, now.height + tries)
-    drawRope(isBefore ? ropeBefore : ropeBehind, way, { thick, red })
+    drawRope(isBefore ? ropeBefore : ropeBehind, way, { thick, near })
   }
 
   const drawTheUmbrella = (him: Foe, alpha: number) => {
@@ -253,6 +257,7 @@ export const createDuetIdeasView = (): IdeasView => {
     const sway = him.mood === "strike" ? Math.sin(steps * 0.11) * 0.012 : 0
     umbrella.position.set(x - him.facing * 26 * fold, y - HAND)
     umbrella.rotation = sway - him.facing * 0.5 * fold
+    held.rotation = -him.facing * STICK_LEANS * (1 - fold)
     cloth.scale.x = Math.max(0.06, mix(isOver ? 1 : open, 0.3, fold))
     cloth.scale.y = 1 + 0.3 * (1 - Math.min(1, cloth.scale.x))
     if (isOver) return

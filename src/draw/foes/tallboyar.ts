@@ -36,7 +36,14 @@ const gaze = (down: number, turn: number) => ({
   rightBrow: { y: down * 0.5, turn: -turn * 1.4 },
 })
 
+/** Both halves of his moustache, so far up, and so far curled. */
+const whiskers = (y: number, curls: number) => ({
+  leftMoustache: { y, turn: curls },
+  rightMoustache: { y, turn: -curls },
+})
+
 export const tallboyar: FoeGlass = {
+  tells: true,
   scale: 0.42,
   gives: 0.5,
   splinters: ["#d29554", "#8a5ab0", "#ffc83e", "#24967c", "#f4e8d0"],
@@ -69,13 +76,41 @@ export const tallboyar: FoeGlass = {
   poses: {
     idle: { pose: gaze(14, 0) },
     windup: {
-      steps: 14,
-      pose: { ...gaze(26, 0.24), jaw: { y: 24 }, all: { y: 6, tall: -0.03 } },
+      // He sees somebody, and his hat hops.
+      steps: 5,
+      pose: {
+        ...gaze(-6, -0.1),
+        hat: { y: -14 },
+        nose: { y: -6 },
+        jaw: { y: 4 },
+      },
       ease: easeOut,
+      next: [
+        {
+          // His mouth opens as wide as it goes, and his moustache is up at his eyes.
+          after: 9,
+          steps: 16,
+          ease: overshoot,
+          pose: {
+            ...gaze(-4, 0.3),
+            ...whiskers(-20, 0.5),
+            hat: { y: -10, turn: -0.06 },
+            nose: { y: -16 },
+            jaw: { y: 34 },
+            all: { tall: 0.04 },
+          },
+        },
+      ],
     },
     strike: {
-      steps: 5,
-      pose: { ...gaze(8, 0.34), jaw: { y: -10 }, all: { tall: 0.05 } },
+      steps: 4,
+      pose: {
+        ...gaze(62, 0.4),
+        ...whiskers(6, -0.3),
+        hat: { y: 8 },
+        jaw: { y: -12 },
+        all: { tall: -0.05, wide: 0.04 },
+      },
       ease: overshoot,
     },
     rest: { steps: 16, pose: { ...gaze(40, -0.16), jaw: { y: 16 } } },
