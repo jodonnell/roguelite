@@ -22,8 +22,8 @@ export const foxglove: HeroKind = {
     ownDash: "foxglove",
     dashSteps: 7,
     dashRest: 46,
-    // A push takes a quarter of it, a small light half as much again, and a
-    // large one seven times as much. See `styles/foxglove.ts` and `knacks/garden/lantern.ts`.
+    // A push takes half of it, a small light twice as much, and a large one
+    // six times as much. See `styles/foxglove.ts` and `knacks/garden/lantern.ts`.
     damage: 8,
     plunge: 0.8,
     lunge: 0,

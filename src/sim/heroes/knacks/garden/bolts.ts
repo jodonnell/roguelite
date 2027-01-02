@@ -66,7 +66,7 @@ const APART = 0.27
 const SPLIT_PART = 0.7
 /** What it gains by each flower that doesn't split it. */
 const GROWS = 1.25
-const DAMAGE_GROWS = 1.8
+const DAMAGE_GROWS = 1.35
 /** From so near it finds another foe, if it wants more. */
 const MORE_WITHIN = 560
 

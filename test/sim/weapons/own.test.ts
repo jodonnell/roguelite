@@ -23,7 +23,7 @@ const FELT = {
   },
   // So near she only pushes. What her light does is in `styles/foxglove.test.ts`.
   foxglove: {
-    hits: [4, 2],
+    hits: [4, 4],
     steps: 21,
     frozen: 5,
     thrown: 20.124000000000002,
