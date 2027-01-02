@@ -173,7 +173,8 @@ const conductsAt = (foe: Foe) => {
 const TURNS_IN = 18
 /** A figure makes itself so narrow in the first steps after a turn: not this one. */
 const NARROWED = [0.5, 0.85]
-const THIN = 0.3
+/** She is round, so she never gets thin as a pane. */
+const THIN = 0.6
 const turnings = new WeakMap<Foe, { facing: number; since: number }>()
 /** She turns round as a pillar does, and for 18 steps it can be seen how. */
 const turnsRound = (foe: Foe) => {
