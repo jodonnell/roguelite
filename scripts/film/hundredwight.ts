@@ -88,9 +88,34 @@ const fallsThrough = (hero: HeroName): Scene => {
   }
 }
 
+/** He does this once, and somebody stands there and looks on. */
+const does = (attack: string, cracks = 0, idea?: "bowls" | "plumb"): Scene => {
+  const run = facingHim(cracks, "bellguard", idea)
+  const foe = begin(run, attack, 3)
+  const middle = CELL * 16
+  const x = middle - Math.sign(foe.x - middle) * (attack === "leap" ? 700 : 120)
+  const y = attack === "leap" ? 16 * CELL : 13 * CELL
+  return {
+    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    steps: 190,
+    before: () => begin(run, attack, 3),
+    step() {
+      Object.assign(run.hero, { x, y, vx: 0, vy: 0, safeSteps: 9, facing: 1 })
+      stepRun(run, NO_INPUT)
+    },
+  }
+}
+
 /** The Hundredwight on his back, and who comes to see him there. */
 export const hundredwightFilms: Readonly<Record<string, () => Scene>> = {
   "hundredwight-over": () => crosses("bellguard"),
   "hundredwight-hugs": () => sendsHome("magpie"),
   "hundredwight-falls": () => fallsThrough("bellguard"),
+  "hundredwight-does-heave": () => does("heave"),
+  "hundredwight-does-ounces": () => does("ounces"),
+  "hundredwight-does-whirl": () => does("whirl"),
+  "hundredwight-does-leap": () => does("leap", 1),
+  "hundredwight-does-hang": () => does("hang", 2),
+  "hundredwight-does-bowl": () => does("bowl", 0, "bowls"),
+  "hundredwight-does-plumb": () => does("plumb", 0, "plumb"),
 }
