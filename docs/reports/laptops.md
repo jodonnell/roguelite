@@ -36,5 +36,4 @@ In 16 frozen pictures 3 in 100 values differ at most, by 19 of 255 at most. A sl
 
 At 1280x720 title, pages, pause and fights are whole and readable; so were cards, settings and summary before main's last art.
 The word at the weapons was covered at every size, and is free now. At 1366x630 the smallest words are 11 pixels high. Not
-looked at: opening, passage, belfry, homecoming, ending. `npm run speed laptop` measures the three fights.
-**Worth doing next:** play a siege on a friend's laptop.
+looked at: opening, passage, belfry, homecoming, ending. **Worth doing next:** play a siege on a friend's laptop.
