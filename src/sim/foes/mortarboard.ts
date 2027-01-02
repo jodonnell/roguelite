@@ -111,7 +111,8 @@ export const mortarboard: FoeKind = {
   // It only leaves its place if nobody else is left.
   comesLast: true,
   // Those who keep the hero busy on the floor.
-  goesWith: ["candleback", "puddlewick", "crumbailiff", "overdue", "biter"],
+  goesWith: ["candleback", "puddlewick", "crumbailiff", "lumbago", "leaflet"],
+  apartFrom: ["overdue", "biter"],
   parts: partsOf,
   act(foe, run) {
     foe.vx *= 0.8

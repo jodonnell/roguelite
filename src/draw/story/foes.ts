@@ -79,6 +79,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "% appealed, and was heard.",
     "Case closed. So was the lid.",
   ],
+  highstrung: [
+    "The Highstrung can let go now.",
+    "% told it to go and fly itself.",
+    "It had no strings attached. That was the trouble.",
+  ],
   inglecrook: [
     "The Inglecrook has gone out. It didn't say where.",
     "% closed the door on it, and the matter.",
@@ -178,6 +183,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The Tapewyrm didn't measure up.",
     "It was cut short, by about a head.",
     "Measured twice, said %, and hit once.",
+  ],
+  dustpanic: [
+    "The Dustpanic has been emptied.",
+    "% bit the dust, and the dust had it coming.",
+    "It only ever wanted to be hung up by its handle.",
   ],
   eavesdropper: [
     "The Eavesdropper has heard enough.",

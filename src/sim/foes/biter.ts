@@ -13,28 +13,29 @@ import {
   wayToHero,
 } from "./foe"
 import { freeSpot, standsFree } from "./apart"
+import { flingUp, isHighUp, underCeiling, waitUp } from "./swoop"
 
 const WIDTH = 184
-const HOVER_SPEED = 5.6
+const HOVER_SPEED = 7
 const HOVER_ACCELERATION = 0.14
-/** Where it likes to be: high over the hero, and this far beside it. */
-const HOVER_ASIDE = 170
-const HOVER_ABOVE = 230
+/** Where it likes to be: high over the hero, and this far beside it, out of its reach. */
+const HOVER_ASIDE = 270
+const HOVER_ABOVE = 290
 /** If another has that place, it tries one that is so much further out. */
 const APART = 120
 const NOTICES = 800
-const LUNGES_FROM = 520
+const LUNGES_FROM = 480
 /** Not from right over the hero, where nobody would see it open up. */
-const LUNGES_BEYOND = 175
-const IDLE_STEPS = 30
+const LUNGES_BEYOND = 220
+const IDLE_STEPS = 16
 /**
  * In which steps of its wind-up it has clapped shut, rears back, and throws its covers
  * open. Then it is seen to snap them open still further, and from there on it aims no
  * more: there is time to step aside.
  */
-export const OPENS = { rears: 8, opens: 26, snaps: 60, lunges: 78 } as const
+export const OPENS = { rears: 6, opens: 22, snaps: 46, lunges: 62 } as const
 const LUNGE_SPEED = 19
-const LUNGE_STEPS = 40
+const LUNGE_STEPS = 56
 const REST_STEPS = 36
 
 /** In a wall or a floor its teeth hold it for so long, and a blow then counts so many times. */
@@ -51,7 +52,7 @@ const DIP_STEPS = 150
 /** It is there when it is so near to its mouth. */
 const AT_POT = 45
 /** Then it takes a moment before it lunges. */
-const DIPPED_STEPS = 20
+const DIPPED_STEPS = 14
 const DROP_EVERY = 7
 const DROP = { look: "blot", size: 26, damage: 9, gravity: 0.24 } as const
 
@@ -88,14 +89,22 @@ const dip = (foe: Foe, run: Run, pot: Foe) => {
   })
 }
 
+/** In its heave it gets itself out of reach. He with the crown is above such haste. */
+const HEAVES = { aside: 3, up: 9 }
+/** But no higher than this over the hero, where it would be out of the picture. */
+const HIGHEST = 350
 /** Away from where it will go: with a heave, then hardly at all, and with a last jerk. */
-const drawBack = (foe: Foe) => {
+const drawBack = (foe: Foe, { hero }: Run) => {
   const { rears, opens, snaps } = OPENS
   const at = foe.moodSteps
   const isHeaving = at > rears && at < opens + 8
   const speed = isHeaving ? 2.6 : at > snaps && at < snaps + 8 ? 2.2 : 0.3
-  foe.vx += (-foe.aimX * speed - foe.vx) * 0.3
-  foe.vy += (-foe.aimY * speed - foe.vy) * 0.3
+  const isHasty = isHeaving && !foe.reign
+  const back = isHasty ? foe.facing * HEAVES.aside : foe.aimX * speed
+  const isTooHigh = !foe.reign && hero.y - foe.y > HIGHEST
+  const up = isTooHigh ? -3 : isHasty ? HEAVES.up : foe.aimY * speed
+  foe.vx += (-back - foe.vx) * 0.3
+  foe.vy += (-up - foe.vy) * 0.3
 }
 
 /** Whether it has come down on stone: what flies is stopped by that alone. */
@@ -160,6 +169,9 @@ export const biter: FoeKind = {
   onHit(foe) {
     foe.isInked = false
   },
+  feels(foe) {
+    if (!foe.reign) flingUp(foe)
+  },
   act(foe, run) {
     const way = wayToHero(foe, run)
     switch (foe.mood) {
@@ -172,17 +184,16 @@ export const biter: FoeKind = {
         }
         const bob = sinOf(foe.moodSteps / 14) * 40
         if (way.distance > NOTICES) {
-          flyTo(foe, 0, bob)
+          waitUp(foe, run, HOVER_ABOVE, HOVER_SPEED, HOVER_ACCELERATION, bob)
           break
         }
         turnToHero(foe, run)
         const side = way.x > 0 ? -1 : 1
-        const above = foe.y + way.y - HOVER_ABOVE
         const spots = [0, 1, 2].flatMap((out) =>
-          [side, -side].map((to) => ({
-            x: run.hero.x + to * (HOVER_ASIDE + out * APART),
-            y: above,
-          })),
+          [side, -side].map((to) => {
+            const x = run.hero.x + to * (HOVER_ASIDE + out * APART)
+            return { x, y: underCeiling(foe, run, x, HOVER_ABOVE) }
+          }),
         )
         const { x, y } = freeSpot(foe, run, spots)
         flyTo(foe, x - foe.x, y - foe.y + bob)
@@ -190,6 +201,7 @@ export const biter: FoeKind = {
           foe.moodSteps > IDLE_STEPS &&
           way.distance < LUNGES_FROM &&
           way.distance > LUNGES_BEYOND &&
+          isHighUp(foe, run) &&
           standsFree(foe, run)
         ) {
           setMood(foe, "windup")
@@ -197,12 +209,14 @@ export const biter: FoeKind = {
         break
       }
       case "windup":
+        // Until it has had its turn nobody can say that it runs away.
+        if (foe.strikes === 0) foe.panted = 0
         if (foe.moodSteps <= OPENS.snaps) {
           turnToHero(foe, run)
           foe.aimX = way.x / way.distance
           foe.aimY = way.y / way.distance
         }
-        drawBack(foe)
+        drawBack(foe, run)
         if (foe.moodSteps >= OPENS.lunges) setMood(foe, "strike")
         break
       case "strike": {

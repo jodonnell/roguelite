@@ -57,6 +57,11 @@ export const under = ({ grid }: Room, { id, homeX, homeY }: Foe) => {
   return { id, homeX, homeY: row * CELL }
 }
 
+/** Whether as many of a kind are in the room as there are ever to be. */
+const isEnough = (room: Room, name: FoeName) =>
+  room.foes.filter(({ kind }) => kind === name).length >=
+  (kindOf(name).enough ?? Infinity)
+
 const put = (room: Room, foe: Foe) => {
   room.foes = room.foes.map((one) => (one.id === foe.id ? foe : one))
 }
@@ -73,7 +78,7 @@ export const replaceClosed = (keeper: Keeper, room: Room, { has }: Almanac) => {
     const isSame = (name: FoeName) =>
       !!kindOf(name).flies === !!kindOf(foe.kind).flies
     const others = open
-      .filter(isSame)
+      .filter((name) => isSame(name) && !isEnough(room, name))
       .flatMap((name) => inPlaceOf(room, foe, name) ?? [])
     const apart = others.filter((other) => !isInAnother(room, other))
     if (others.length > 0)
