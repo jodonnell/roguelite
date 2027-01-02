@@ -5,21 +5,18 @@ Pictures, each move before and now: `docs/shots/look-heroes-2/` has `warhorse.jp
 
 Marks by my own eye, from 1 to 10, before → now:
 
-| Move                 | War horse | Angler | Beekeeper |
-| -------------------- | --------- | ------ | --------- |
-| Standing, and habits | 5 → 8     | 6 → 8  | 5 → 8     |
-| Running, turning     | 5 → 8     | 5 → 8  | 5 → 8     |
-| Jump, top, falling   | 4 → 8     | 4 → 8  | 4 → 8     |
-| Landing soft, hard   | 5 → 8     | 5 → 8  | 5 → 8     |
-| Dash                 | 6 → 8     | 7 → 8  | 7 → 8     |
-| Blows of the row     | 5 → 8     | 7 → 8  | 6 → 7     |
-| Up and down          | 4 → 8     | 7 → 8  | 6 → 7     |
-| Knack                | 7 → 8     | 7 → 8  | 7 → 8     |
-| Hurt                 | 5 → 8     | 4 → 8  | 5 → 8     |
-| Falling in the end   | 4 → 8     | 4 → 8  | 4 → 8     |
-| After a win          | 5 → 9     | 5 → 8  | 5 → 9     |
-
-## What is new
+| Move                  | War horse | Angler | Beekeeper |
+| --------------------- | --------- | ------ | --------- |
+| Standing, and habits  | 5 → 8     | 6 → 8  | 5 → 8     |
+| Running, turning      | 5 → 8     | 5 → 8  | 5 → 8     |
+| Jump, top, falling    | 4 → 8     | 4 → 8  | 4 → 8     |
+| Landing soft, hard    | 5 → 8     | 5 → 8  | 5 → 8     |
+| Dash                  | 6 → 8     | 7 → 8  | 7 → 8     |
+| Blows of the row      | 5 → 8     | 7 → 8  | 6 → 7     |
+| Up and down           | 4 → 8     | 7 → 8  | 6 → 7     |
+| Knack                 | 7 → 8     | 7 → 8  | 7 → 8     |
+| Hurt, falling at last | 4 → 8     | 4 → 8  | 4 → 8     |
+| After a win           | 5 → 9     | 5 → 8  | 5 → 9     |
 
 - **All three** were one frozen pose in the air, when hurt and when they fell. Now they rise, hang and drop, and are thrown in
   an arc. The higher they fell from, the deeper they land. Head, free hand and weapon come late and swing past their place.
@@ -37,6 +34,6 @@ Marks by my own eye, from 1 to 10, before → now:
 ## What is still weak
 
 - The beekeeper's blows are 7: she only points, and her bees do the rest.
-- The angler's beard is small, so little of its swing is seen. The honey still covers half of her face as she tastes it.
+- The angler's beard is small, so little of its swing is seen. The honey still covers half of the beekeeper's face as she tastes it.
 - I looked at strips and four scenes of the real game, not at each weapon that can be found. Tests check where those hit.
 - `npm run speed -- --help` starts a run of five minutes instead of telling what it can do. I left that.
