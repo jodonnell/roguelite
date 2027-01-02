@@ -2,7 +2,7 @@ import type { Direction } from "@/src/sim/body"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
-import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
+import { type Foe, type FoeKind, type Part, setMood, turnToHero } from "./foe"
 
 /** Its mat goes so far to both sides of its crumb, if the floor does. */
 const MAT_REACH = 4.5 * CELL
@@ -12,20 +12,22 @@ const NOTICES = 11 * CELL
 const PACE_SPEED = 2.2
 const HOME_SPEED = 5.5
 /** It keeps this far from who is on its mat, and from the edges of it. */
-const NEAR = 2.3 * CELL
+const NEAR = 3.1 * CELL
 /** And this far from who is beside it, out of reach of a sword. */
-const FAR = 4 * CELL
+const FAR = 4.5 * CELL
 const FROM_EDGE = 0.7 * CELL
 const IDLE_STEPS = 30
-const WINDUP_STEPS = 46
-const REST_STEPS = 46
+export const WINDUP_STEPS = 64
+const REST_STEPS = 62
+/** It is still larger than itself for so long as it throws. */
+const SWINGS_FOR = 14
 /** It comes home at least this far before it is itself again. */
 const HOME_AGAIN = 0.4 * CELL
 
 export const PIN_SIZE = 50
 const PIN_SPEED = 7.8
 /** The pin is this far before it when it lets go. */
-const PIN_FROM = 84
+const PIN_FROM = 112
 
 type Mat = Readonly<{ left: number; right: number }>
 
@@ -79,6 +81,24 @@ const roll = (foe: Foe, grid: Grid, mat: Mat): boolean => {
 }
 
 /**
+ * It gets far larger than itself as it winds up: its lid stands open, and its pin is far
+ * behind it. Both can be hit, and do no harm. Ahead it is no nearer than before.
+ */
+export const spreadOf = (foe: Foe): readonly Part[] => {
+  const { mood, moodSteps, x, y, facing, width, height } = foe
+  const isSwinging = mood === "strike" && moodSteps < SWINGS_FOR
+  if (mood !== "windup" && !isSwinging) return []
+  const [back, front] = [x - facing * width * 1.35, x + facing * width * 0.5]
+  const box = {
+    left: Math.min(back, front),
+    right: Math.max(back, front),
+    top: y - height * 1.65,
+    bottom: y - height * 0.3,
+  }
+  return [{ box, hurts: false }]
+}
+
+/**
  * A pork pie, as round as it is high, that guards a crumb. It cares for nobody but who
  * stands on its mat, and rolls its pin at them: to the edge, and back again. Jump that, and
  * hit it while its hands are empty. Thrown off its mat, it is lost.
@@ -86,8 +106,8 @@ const roll = (foe: Foe, grid: Grid, mat: Mat): boolean => {
 export const crumbailiff: FoeKind = {
   name: "Crumbailiff",
   mark: "r",
-  width: 128,
-  height: 120,
+  width: 168,
+  height: 184,
   health: 38,
   weight: 1.1,
   touch: 15,
@@ -96,21 +116,13 @@ export const crumbailiff: FoeKind = {
   goesWith: ["sloshpot", "candleback"],
   // It bowls with that one: see `pairs/skittles.ts`.
   bestWith: ["sloshpot"],
-  parts: ({ mood, attack, aimX, aimY }) =>
-    mood === "strike" && attack === "roll"
-      ? [
-          {
-            box: {
-              left: aimX - PIN_SIZE / 2,
-              right: aimX + PIN_SIZE / 2,
-              top: aimY - PIN_SIZE,
-              bottom: aimY,
-            },
-            hurts: true,
-            isHard: true,
-          },
-        ]
-      : [],
+  parts(foe) {
+    const { mood, attack, aimX, aimY } = foe
+    if (mood !== "strike" || attack !== "roll") return spreadOf(foe)
+    const across = { left: aimX - PIN_SIZE / 2, right: aimX + PIN_SIZE / 2 }
+    const box = { ...across, top: aimY - PIN_SIZE, bottom: aimY }
+    return [...spreadOf(foe), { box, hurts: true, isHard: true }]
+  },
   act(foe, run) {
     const { grid } = run.rooms[run.at]
     const mat = matOf(foe, grid)

@@ -13,7 +13,7 @@ import {
   wordOf,
 } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
-import { harmsOf, kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { type FurnitureKind, tell } from "./piece"
 
 /** What a blow of its own echo takes from the hero, and what his does. */
@@ -64,7 +64,7 @@ const readOut = (run: Run, book: Book, { hero, blows, weight, his }: Line) => {
   const word = wordOf(book)
   if (his && isMetBy(harms, boxOf(clerk))) {
     hear(clerk, run, { word: word * OWN_WORD, fromX: his.foe.x, isOwn: true })
-  } else if (!isBetween && isMetBy(blows, boxOf(clerk))) {
+  } else if (!isBetween && boxesOf(clerk).some((box) => isMetBy(blows, box))) {
     // A blow that the hero is in the way of never gets to him.
     hear(clerk, run, { word: word * weight, fromX: hero.x, isOwn: false })
   }

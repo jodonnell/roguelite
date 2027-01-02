@@ -15,8 +15,7 @@ export const stenotaph: Antics = {
   writes(at, { say }) {
     say("Go on!", { x: at.x, y: at.y - LIFTED }, { ...SAYS, size: 0.7 })
   },
-  reads(at, { ring, say }) {
-    ring({ x: at.x, y: at.y + 90 }, 110, INKED, 12)
+  reads(at, { say }) {
     say("And I quote!", { x: at.x, y: at.y - LIFTED }, SAYS)
   },
   // He has learnt to be somewhere else. In the end he only writes of himself.
@@ -65,6 +64,6 @@ export const stenotaph: Antics = {
   },
   stands(at, { dust, say }) {
     dust(at, { count: 8, speed: 8, size: 26, vy: -1 })
-    say("noted", { x: at.x, y: at.y - 350 }, { ...SAYS, size: 0.7 })
+    say("noted", { x: at.x, y: at.y - 400 }, { ...SAYS, size: 0.7 })
   },
 }

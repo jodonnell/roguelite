@@ -5,7 +5,8 @@ export const beekeeper: HeroKind = {
   name: "Beekeeper",
   blurb: "Dabs honey on enemies, and her bees fall on them.",
   knack: "Throw the stung enemy. A heavy one is stung by all at once",
-  attack: "Honey on an enemy: bees sting it. Three bees with you block a hit",
+  attack:
+    "Honey on an enemy: bees sting it. Three that settle on you block a hit",
   dash: "Hold, and bees carry you",
   stats: {
     ...PLAIN_STATS,
@@ -23,7 +24,7 @@ export const beekeeper: HeroKind = {
     ownAttack: "beekeeper",
     ownDash: "beekeeper",
     bees: 5,
-    beeDamage: 1.8,
+    beeDamage: 1.6,
     beeRest: 14,
   },
   weapon: {
