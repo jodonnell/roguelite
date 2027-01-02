@@ -93,14 +93,14 @@ const stands = (time: number): Pose => {
     loopFront: {
       turn: -looks * 0.35 + hears * 0.2 + sighs * 0.6 - late * 0.05,
     },
-    eyes: { x: -looks * 9, y: -looks * 2 + sighs * 2 },
+    eyes: { x: -looks * 13, y: -looks * 2 + sighs * 2 },
     lidBack: {
-      x: -looks * 7,
+      x: -looks * 10,
       y: -looks * 5 + sighs * 6 + breath,
       turn: -sighs * 0.2,
     },
     lidFront: {
-      x: -looks * 7,
+      x: -looks * 10,
       y: -looks * 5 + sighs * 6 + breath,
       turn: sighs * 0.25,
     },
@@ -143,11 +143,20 @@ const gapes = ({ moodSteps }: Foe): Pose => {
   const isUp = moodSteps < claps ? held : 0
   const sway = Math.sin(moodSteps * 0.42) * isUp
   const strains = Math.sin(moodSteps * 1.7) * isUp
+  // Crouching, it is pressed together further and further, like a spring.
+  const ducks = rising(moodSteps, claps + 3, ends)
+  const shakes = Math.sin(moodSteps * 2.2) * ducks
   return {
     boot: { turn: sway * 0.035 },
     foot: { turn: strains * 0.014 },
     sole: { turn: -strains * 0.02 },
-    shaft: { turn: -sway * 0.07 },
+    shaft: {
+      turn: -sway * 0.07 - ducks * 0.05 + shakes * 0.03,
+      tall: -ducks * 0.14,
+    },
+    all: { tall: -ducks * 0.06, x: shakes * 1.2 - ducks * 4 },
+    loopBack: { turn: -ducks * 0.35 },
+    loopFront: { turn: ducks * 0.35 },
     strap: { turn: sway * 0.3 },
     blaze: lit(0.5 * isUp + rising(moodSteps, claps, ends)),
   }
@@ -215,7 +224,7 @@ const sticks = ({ moodSteps }: Foe, slant: number): Pose => {
     // It points up, and is hidden at -1.
     wake: {
       wide: smears > 0 ? 1 : 0,
-      tall: smears > 0 ? -smears : 0,
+      tall: smears > 0 ? -smears * 1.5 : 0,
       turn: -slant,
     },
   }
