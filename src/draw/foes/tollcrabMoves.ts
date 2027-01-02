@@ -21,7 +21,7 @@ import { aimOf, CALM, type Stance } from "./tollcrabActs"
 
 export const SCALE = 0.68
 /** Where its body is, from the middle of its feet. */
-export const BODY_AT = -74
+const BODY_AT = -74
 /** Where its bell is on that. */
 export const BELL_AT = -34
 /** Its claws fill the boxes that the rules have for them. */
