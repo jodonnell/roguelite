@@ -92,7 +92,7 @@ const STRETCHES: Readonly<Record<string, Stretch>> = {
   "windup leap": { aside: 230, up: 300 },
   "strike leap": FLUNG,
   "rest leap": REBOUNDS,
-  "windup hang": { aside: 200, up: 470 },
+  "windup hang": { aside: 210, up: 470 },
   "strike hang": { aside: 200, up: 420 },
   "rest hang": REBOUNDS,
   "windup bowl": { aside: 260, up: 320 },
