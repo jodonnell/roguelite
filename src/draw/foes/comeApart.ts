@@ -323,7 +323,11 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   omnibus: {
     most: "topples",
-    but: { sails: ["bookmark", "teeth", "lowTeeth", "topTeeth", "tongue"] },
+    but: {
+      sails: ["bookmark", "page0", "page1", "page2", "page3", "page4", "page5"],
+      springs: ["tongue"],
+      clatters: ["jawTeeth", "lowTeeth", "topTeeth"],
+    },
     apart: 3,
   },
   overdue: {
