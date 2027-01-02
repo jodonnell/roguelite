@@ -113,7 +113,7 @@ describe("the hot oven", () => {
     const { run } = kitchen()
     putHero(run, inShade)
     const burnt = putFoe(run, inLight)
-    const safe = putFoe(run, inShade - CELL)
+    const safe = putFoe(run, inShade - CELL, FLOOR * CELL, "alphabite")
     const [{ health }, { health: whole }] = [burnt, safe]
     until(run, "strike")
     until(run, "rest")

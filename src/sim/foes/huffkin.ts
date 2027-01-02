@@ -28,15 +28,38 @@ import {
   SWELLS,
   thud,
   softness,
+  stepsOf,
   type Turn,
 } from "./duet"
 import { ROPE_TURNS } from "./duetRope"
 import { umbrella } from "./duetUmbrella"
 import { CELL } from "@/src/sim/grid"
-import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
+import {
+  type Foe,
+  type FoeKind,
+  type Part,
+  setMood,
+  turnToHero,
+  wayToHero,
+} from "./foe"
 
-const WIDTH = 150
-const HEIGHT = 130
+const WIDTH = 178
+const HEIGHT = 156
+/** With his hat first he is so low that he can be jumped over. */
+const CHARGING = 130
+const REARS = 40
+const LUNGES = 5
+/** So much taller he gets by all the air that he can draw, or by pulling himself up. */
+const BIGGEST = 74
+/** And so flat he presses himself before he throws himself on somebody. */
+const FLATTEST = 92
+const STRETCHES = 54
+/** He grows and shrinks from here to there in a wind-up, as a part of it. */
+const SWELLS_FROM = 0.15
+const SWELLS_TO = 0.7
+
+/** He hiccups so long before every blow. After it there is no way back. */
+export const HICCUP_STEPS = 14
 
 const WADDLE_SPEED = 3.6
 const CELL_AHEAD = 60
@@ -44,7 +67,7 @@ const CELL_AHEAD = 60
 const NEAREST = 170
 const FARTHEST = 230
 
-const BARGE_WINDUP = 68
+const BARGE_WINDUP = 72
 const BARGE_SPEED = 19
 /** For the end of a wind-up he no longer turns: it is seen where he will go. */
 const AIMED_STEPS = 22
@@ -52,7 +75,7 @@ const AIMED_STEPS = 22
 /** He runs so far past the hero before he can stop, so that he is soon got at again. */
 const PAST = 4.5 * CELL
 
-export const PUFFS = 3
+const PUFFS = 3
 export const PUFFS_APART = 26
 const PUFF_SPEED = 6.4
 /** Once they are weakened, he has more to cough up. */
@@ -63,12 +86,12 @@ const PUMPS = 3
 export const PUMPS_APART = 92
 
 /** How low he squats with her on his back. */
-const SQUAT = 86
+const SQUAT = 102
 const SQUATS_AT = 20
 const SQUATS_FOR = 26
 
 /** With her pipe under him he is so high. */
-const ON_PIPE = 190
+const ON_PIPE = 226
 const CLIMBS_AT = 18
 const HOPS = 3
 const HOP_WAIT = 12
@@ -77,7 +100,7 @@ const HOP_ACROSS = 10
 const HOP_STEPS = 44
 
 /** He swells and squats for so long, and is up there for so long. */
-const FLOP_WINDUP = 58
+const FLOP_WINDUP = 66
 const FLOP_STEPS = 41
 /** He still turns to the hero for so long, and then it is seen where he comes down. */
 export const FLOP_AIMS = 12
@@ -90,17 +113,6 @@ const FLOP_WALK = 9
 const FLOP_ASIDE = 50
 /** He needn't come down right in the middle of her to hit her. */
 const FLOP_GRAZES = 24
-
-/** How high he is now: he can be pressed flat, and climb on things. */
-const heightNow = ({ mood, attack, moodSteps }: Foe): number => {
-  if (attack === "skylark" && mood === "windup") {
-    const part = (moodSteps - SQUATS_AT) / SQUATS_FOR
-    return HEIGHT - (HEIGHT - SQUAT) * Math.max(0, Math.min(1, part))
-  }
-  if (attack !== "pogo") return HEIGHT
-  const isUp = mood === "strike" || (mood === "windup" && moodSteps > CLIMBS_AT)
-  return isUp ? ON_PIPE : HEIGHT
-}
 
 /** Pumps wind through her, and out at the floor on both sides of the two. */
 const pump = (foe: Foe, run: Run) => {
@@ -238,7 +250,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
    * whoever, the two quarrel. Whoever comes down on him from above stops him.
    */
   puffs: {
-    windupSteps: 54,
+    windupSteps: 72,
     restSteps: 70,
     strike(foe, run) {
       settle(foe)
@@ -293,7 +305,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
   },
   /** Hops about on what is left of her. Run under him. */
   pogo: {
-    windupSteps: 56,
+    windupSteps: 62,
     restSteps: 80,
     strike(foe, run) {
       if (foe.moodSteps === 1) Object.assign(foe, { aimX: 0, aimY: 0 })
@@ -323,6 +335,70 @@ const TURNS: Readonly<Record<string, Turn>> = {
   },
 }
 
+/** How high he is now: he swells, he can be pressed flat, and climb on things. */
+const heightNow = (foe: Foe): number => {
+  const { mood, attack, moodSteps, vy } = foe
+  const isWindup = mood === "windup"
+  const part = isWindup ? moodSteps / (stepsOf(foe, TURNS) || 1) : 0
+  const grown = clamp((part - SWELLS_FROM) / (SWELLS_TO - SWELLS_FROM), 0, 1)
+  switch (attack) {
+    case "skylark":
+      return isWindup
+        ? HEIGHT -
+            (HEIGHT - SQUAT) * clamp((moodSteps - SQUATS_AT) / SQUATS_FOR, 0, 1)
+        : HEIGHT
+    case "puffs":
+    case "chord":
+      return HEIGHT + BIGGEST * grown
+    case "flop":
+      // On his way up he is drawn out, and hurts nobody.
+      return mood === "strike" && vy < -CELL / 5
+        ? HEIGHT + STRETCHES
+        : HEIGHT - (HEIGHT - FLATTEST) * grown
+    case "barge":
+      // He rears up before he runs, and is down again a few steps later.
+      return mood === "strike" && moodSteps > LUNGES
+        ? CHARGING
+        : HEIGHT + REARS * (isWindup ? grown : mood === "strike" ? 1 : 0)
+    case "pogo":
+      return mood === "strike" || (isWindup && moodSteps > CLIMBS_AT)
+        ? ON_PIPE
+        : HEIGHT
+  }
+  return HEIGHT
+}
+
+/** For how many steps what he does now still lasts, if that is known. */
+export const stepsLeft = (foe: Foe): number =>
+  stepsOf(foe, TURNS) - foe.moodSteps
+
+/** Whether his hat jumps now. Each of his blows comes just as long after it. */
+const isHiccup = (foe: Foe): boolean => {
+  const { mood, attack, moodSteps } = foe
+  // Under his umbrella he is at ease, as the blows are hers.
+  if (attack === "umbrella") return false
+  if (mood === "windup") return Math.ceil(stepsLeft(foe)) === HICCUP_STEPS
+  const isPumping = mood === "strike" && attack === "chord"
+  const toNext = PUMPS_APART - (moodSteps % PUMPS_APART)
+  const isLast = moodSteps > (PUMPS - 1) * PUMPS_APART
+  return isPumping && !isLast && toNext === HICCUP_STEPS
+}
+
+/** His arms and his hat are a part of him too: whoever hits them hits him. */
+const ABOUT_HIM = { aside: 52, above: 56 }
+/** He is never where his arms are for who touches him. */
+const limbsOf = (foe: Foe): Part[] => {
+  const { left, right, top, bottom } = boxOf(foe)
+  const { aside, above } = ABOUT_HIM
+  const box = {
+    left: left - aside,
+    right: right + aside,
+    top: top - above,
+    bottom,
+  }
+  return [{ box, hurts: false }]
+}
+
 /** A fat old bellows. He has all the wind, and so he says that he is the music. */
 export const huffkin: FoeKind = {
   name: "Huffkin",
@@ -340,6 +416,7 @@ export const huffkin: FoeKind = {
   fury: furyOf,
   isHarmless,
   softness,
+  parts: limbsOf,
   opening: (foe) => openingIn(foe, TURNS),
   counter: counterOf(isAnswer),
   inhales,
@@ -359,5 +436,10 @@ export const huffkin: FoeKind = {
       },
     })
     foe.height = heightNow(foe)
+    if (isHiccup(foe)) {
+      const { x, y, height } = foe
+      const at = { x, y: y - height }
+      run.events.push({ type: "antic", foe: "huffkin", what: "hics", ...at })
+    }
   },
 }

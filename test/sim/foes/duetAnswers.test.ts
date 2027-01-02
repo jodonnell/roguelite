@@ -32,7 +32,7 @@ const isQuarrel = (run: Run) =>
 /** Both doing the same, as two that play together. */
 const beginAsOne = (run: Run, attack: string, mood: Foe["mood"]) => {
   pairOf(run).forEach((foe, i) => {
-    Object.assign(foe, { mood, attack, moodSteps: 0, x: MIDDLE + i * 122 })
+    Object.assign(foe, { mood, attack, moodSteps: 0, x: MIDDLE + i * 136 })
   })
   return pairOf(run)
 }
@@ -56,7 +56,8 @@ describe("the pair quarrels", () => {
     const run = inFight()
     const pipe = begin(run, "treble", "timber")
     get(run, "huffkin").x = MIDDLE + 2.5 * CELL
-    placeHero(run, MIDDLE + 5 * CELL)
+    // She is as long as she is tall, and doesn't get as far as here.
+    placeHero(run, MIDDLE + pipe.height + 2 * CELL)
     playUntil(run, () => pipe.mood === "rest")
     expect(isQuarrel(run)).toBe(true)
   })
