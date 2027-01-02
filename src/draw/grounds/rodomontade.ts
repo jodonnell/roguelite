@@ -53,6 +53,7 @@ const drawShaft = (g: Graphics, { box }: Bolt, left: number, time: number) => {
   const high = (bottom - top) / count
   const down = clamp((SET_STEPS - left) / (SET_STEPS - LAST_STEPS), 0, 1)
   const swells = clamp(1 - left / LAST_STEPS, 0, 1)
+  let lit = 0
   for (let i = 0; i < count; i += 1) {
     const since = down * (count + 1) - i
     if (since <= 0) break
@@ -61,14 +62,22 @@ const drawShaft = (g: Graphics, { box }: Bolt, left: number, time: number) => {
     const flickers = 0.03 * Math.sin(time * 0.9 + i)
     const alpha = 0.16 + own + flickers + fresh * 0.3 + swells * 0.34
     const y = top + i * high
-    g.rect(from, y, wide, high)
-      .fill({ color: SKY, alpha: alpha * Math.min(1, since) })
-      .stroke({ color: INK, width: 3.5, alpha: 0.5 })
-    for (const edge of [from, right]) {
-      g.moveTo(edge, y).lineTo(edge, y + high)
-      g.stroke({ color: PALE, width: 2.5 + swells * 2.5, alpha: 0.75 })
-    }
+    lit = i + 1
+    g.rect(from, y, wide, high).fill({
+      color: SKY,
+      alpha: alpha * Math.min(1, since),
+    })
   }
+  if (lit === 0) return
+  const until = top + lit * high
+  for (let i = 1; i <= lit; i += 1)
+    g.moveTo(from, top + i * high).lineTo(right, top + i * high)
+  g.stroke({ color: INK, width: 3.5, alpha: 0.5 })
+  g.moveTo(from, top)
+    .lineTo(from, until)
+    .moveTo(right, top)
+    .lineTo(right, until)
+  g.stroke({ color: PALE, width: 2.5 + swells * 2.5, alpha: 0.75 })
 }
 
 const drawComing = (g: Graphics, bolt: Bolt, steps: number, time: number) => {

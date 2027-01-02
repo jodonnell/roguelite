@@ -622,8 +622,8 @@ const winds = (foe: Foe, time: number): Pose => {
   const peep = moodSteps < SHUTS_AT ? Math.sin(moodSteps * 0.24) * 1.5 : 0
   return join(aims(foe, time), {
     head: { x: shiver * 0.8, y: peep },
-    gown: { wide: fear * 0.05 + shiver * 0.006, tall: -fear * 0.06 },
-    ruff: { y: fear * 4, x: -shiver * 0.5 },
+    gown: { wide: fear * 0.07 + shiver * 0.008, tall: -fear * 0.13 },
+    ruff: { y: fear * 8, x: -shiver * 0.7 },
   })
 }
 
@@ -896,7 +896,7 @@ const figure: FoeGlass = {
         {
           after: SET_AT,
           pose: join(DUCKED, flat(0.02), {
-            all: { turn: -0.06, x: -5 },
+            all: { turn: -0.1, x: -4 },
           }),
           steps: 7,
           ease: overshoot,
@@ -906,8 +906,8 @@ const figure: FoeGlass = {
     },
     "windup startled": {
       pose: join(PROUD, arms([-2.3, -0.4], [2.3, 0.4]), curls(-0.9), {
-        neckB: { y: -4, tall: 0.04 },
-        neckC: { y: -5, tall: 0.06 },
+        neckB: { y: 2, tall: 0.07 },
+        neckC: { y: 1, tall: 0.1 },
         head: { turn: -0.2, y: -2 },
         gown: { wide: -0.14, tall: 0.08 },
         ruff: { y: -5 },
@@ -917,7 +917,7 @@ const figure: FoeGlass = {
       next: [
         {
           after: SHUTS_AT,
-          pose: join(PROUD, arms([-2.75, -1.6], [2.75, 1.6]), curls(0.6), {
+          pose: join(PROUD, arms([-2.75, -1.6], [2.75, 1.6]), curls(0.15), {
             neckB: { y: 5 },
             neckC: { y: 8 },
             head: { turn: 0.2, y: 6 },
@@ -937,9 +937,9 @@ const figure: FoeGlass = {
         {
           after: 3,
           pose: join(SHUT, {
-            all: { y: -8 },
-            nearFoot: { y: 8, turn: 0.4 },
-            farFoot: { y: 6, turn: 0.5 },
+            all: { y: -13 },
+            nearFoot: { y: 9, turn: 0.5 },
+            farFoot: { y: 6, turn: 0.7 },
             gown: { wide: 0.16, tall: -0.2 },
           }),
           steps: 4,
@@ -961,7 +961,7 @@ const figure: FoeGlass = {
         // Is it over? One piece of its neck comes out, and no more.
         {
           after: PEEKS_AT,
-          pose: join(slid(1, 0.9, 0, -24), arms([-0.95, 0.15], [0.95, -0.15]), {
+          pose: join(slid(1, 0.9, 0, -24), arms([-1.3, 0.2], [1.3, -0.2]), {
             spike: { turn: 0.5 },
             gown: { wide: 0.08, tall: -0.08 },
             ruff: { y: 5 },
