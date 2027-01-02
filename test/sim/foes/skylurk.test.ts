@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
-import { beamOf } from "@/src/sim/foes/skylurk"
+import { beamOf, SNAPS_AT, TELLS_AT } from "@/src/sim/foes/skylurk"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { scatterGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const { mark } = foes.skylurk
@@ -52,6 +52,34 @@ describe("the skylurk", () => {
     playUntil(run, ({ hero }) => hero.y < FLOOR - 3 * CELL)
     expect(run.hero.health).toBe(run.stats.health)
     expect(mood(run)).toBe("windup")
+  })
+
+  it("squeezes its shutters shut first, and lets no light out until they are open", () => {
+    const run = runIn(ROOM)
+    playUntil(run, () => mood(run) === "windup")
+    expect(beamOf(lurkIn(run))?.open).toBe(0)
+    playUntil(run, () => beamOf(lurkIn(run))?.open === 1, {}, SNAPS_AT)
+    expect(run.hero.y).toBe(FLOOR)
+  })
+
+  it("shows that it is about to snap always the same long before", () => {
+    const run = open()
+    playUntil(run, () => lurkIn(run).moodSteps === TELLS_AT)
+    playUntil(run, () => mood(run) === "strike", {}, SNAPS_AT - TELLS_AT)
+  })
+
+  it("can be hit at its shutters too while they stand open", () => {
+    const run = runIn(ROOM)
+    const wide = () => {
+      const boxes = boxesOf(lurkIn(run))
+      const right = Math.max(...boxes.map((box) => box.right))
+      return right - Math.min(...boxes.map((box) => box.left))
+    }
+    const shut = wide()
+    playUntil(run, () => (beamOf(lurkIn(run))?.lift ?? 0) > 0)
+    expect(wide()).toBeGreaterThan(shut * 1.5)
+    playUntil(run, () => mood(run) === "rest")
+    expect(wide()).toBe(shut)
   })
 
   it("snaps at who has let itself be lifted all the way", () => {

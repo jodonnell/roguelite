@@ -9,6 +9,7 @@ export const huffkin: LordLook<"huffkin"> = {
     barge: ["Bounced", "belly barge"],
     puffs: ["Dusted off", "dusty cough"],
     chord: ["Blown over", "big oompah"],
+    flop: ["Sat on", "belly flop"],
     pogo: ["Trampled", "organ-pipe pogo"],
     rope: ["Tripped up", "skipping rope"],
     umbrella: ["Rained off", "musical rain"],

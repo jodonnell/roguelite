@@ -5,8 +5,8 @@ import type { FurnitureKind, Piece } from "./piece"
 import { setState, tell } from "./piece"
 
 /** The bell of the Tollcrab with nobody in it, as large as it is on the crab. */
-const WIDTH = 170
-const HEIGHT = 112
+const WIDTH = 200
+const HEIGHT = 134
 const FLIGHT_STEPS = 50
 const GRAVITY = 0.9
 const DAMAGE = 12
