@@ -35,5 +35,5 @@ Bots that play like a player, their health topped up so that they get to the end
   a newcomer, none got to the lord of part two. That is for `kinder`. I would take a third of the company away.
 - The Last Dance is the longest room, at nearly two minutes. It has two floors, and I would let it have no last wave.
 - A last foe two storeys up is ringed, but it takes a beginner long to look up. An arrow at the edge would say it: that is new.
-- Tests: a hall comes twice in about one run in 400, on `main` too, and the test allows that now. The tester no longer takes a
-  plate that lies on the Butlerfly's table for a mistake.
+- Two tests failed by chance as castles fall out otherwise now. A hall comes twice in about one run in 400, on `main` too, which
+  the test allows now. Hands that only strike win about 1 fight in 100 in the organ loft, on `main` too: the test plays more then.
