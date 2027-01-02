@@ -145,6 +145,7 @@ export const alphabite: FoeKind = {
   weight: 0.5,
   touch: 8,
   gold: 2,
+  yields: 4,
   goesWith: ["alphabite", "slipsmith", "rubric"],
   bestWith: ["alphabite"],
   parts: fringeOf,

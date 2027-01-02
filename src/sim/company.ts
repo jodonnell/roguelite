@@ -4,6 +4,7 @@ import { foes, type FoeName } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
 import { byBoldness } from "./climb"
 import { CELL, cellAt } from "./grid"
+import { LAST_PART } from "./parts"
 import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import type { Plan } from "./rooms/template"
@@ -26,6 +27,11 @@ const AS_DRAWN = 1
 const FOR_EACH_GONE = { first: 0.5, further: 3 }
 /** So many come along in the first room after those, and in the last one. */
 const COMPANY = { least: 3, most: 7 }
+/**
+ * In the last part nearly all are large, and so no more of these are in a room than one, and
+ * so many for each of its screens: each is to be seen as it attacks.
+ */
+const LARGE = { width: 2 * CELL, perScreen: 2 }
 /** There are many fights in a castle, and so there is a little less in each. */
 const RICHES = 0.85
 /** How much more gold there is with each room, and in each part further in: that tempts. */
@@ -154,10 +160,16 @@ export const addCompany = (
   const allowed =
     part === 0 ? Math.ceil(slowly * gone) : further * (gone + part)
   const count = Math.min(allowed, bold) + more
+  const isLarge = (name: FoeName) => kindOf(name).width >= LARGE.width
+  const isFull = () =>
+    part === LAST_PART &&
+    room.foes.filter(({ kind }) => isLarge(kind)).length >
+      LARGE.perScreen * room.screens.length
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
     const { goesWith = [], bestWith = [] } = kindOf(friend.kind)
-    const names = goesWith.filter((name) => has("foe", name))
+    const fits = (name: FoeName) => !isFull() || !isLarge(name)
+    const names = goesWith.filter((name) => has("foe", name) && fits(name))
     if (names.length === 0) continue
     const first = draw(keeper, names.length)
     const inTurn = names.map((_, n) => names[(first + n) % names.length])
