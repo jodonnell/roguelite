@@ -26,7 +26,7 @@ import { createOutlook } from "./outlook"
 import { BLUES } from "@/src/draw/gear/colors"
 import { createBroughtPrints, tellPrints } from "./broughtPrints"
 import { createFeller } from "./feller"
-import { featOf } from "./feat"
+import { closeLine, featOf } from "./feat"
 import { deedLine, lordName } from "@/src/draw/revenge/names"
 import { deedOf } from "@/src/sim/revenge/memory"
 import { homeLine, lineOf, wonLine } from "./felledLines"
@@ -258,7 +258,10 @@ const createTale = (run: Run, legacy: Legacy) => {
   const told = tellPrints(run.gear.prints, hasWon || isSafe, legacy.gold)
   // This is what the next one will hear of.
   const grudge = deed && meansIt(lordName(deed.by))
+  // Above all that it was close, as that is what one goes again for.
+  const close = isFallen ? closeLine(run) : null
   const more =
+    close ??
     grudge ??
     told ??
     feat ??
@@ -294,8 +297,9 @@ const createTale = (run: Run, legacy: Legacy) => {
             fitTo(
               say(more, 0, 0, {
                 ...bare,
-                size: grudge ? 26 : told ? 25 : 23,
-                color: grudge ? SEA : told ? BLUES[1] : feat ? SEA : PALE,
+                size: close || grudge ? 26 : told ? 25 : 23,
+                color:
+                  close || grudge ? SEA : told ? BLUES[1] : feat ? SEA : PALE,
               }),
               WIDE,
             ),
