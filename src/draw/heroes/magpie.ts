@@ -345,6 +345,22 @@ const moves: Partial<Moves> = {
     farLegTurn: 1,
   },
   falling,
+  // It flutters back with both wings out, and its beak tucked in.
+  hurt: {
+    lean: -0.34,
+    tall: 0.92,
+    y: -12,
+    bodyY: 6,
+    helmTurn: 0.34,
+    ...hold(66, -104, -0.95),
+    ...holdFar(-70, -112, 3.9),
+    nearLegX: 30,
+    nearLegY: -14,
+    nearLegTurn: -1,
+    farLegX: -8,
+    farLegY: -8,
+    farLegTurn: -0.5,
+  },
   dashing: {
     lean: 0.58,
     tall: 0.8,
