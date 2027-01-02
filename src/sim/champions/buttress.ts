@@ -51,7 +51,8 @@ const shakeLoose = (foe: Foe, run: Run, beat: number) => {
 export const buttress: Champion = {
   name: "Old Cornerstone",
   greeting: "I carry this castle. Alone. Every day.",
-  size: 1.15,
+  // It still gets under what is six cells up.
+  size: 1.12,
   crown: 24,
   health: 3,
   chances: 2,

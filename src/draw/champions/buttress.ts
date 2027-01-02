@@ -28,8 +28,8 @@ export const buttress = dress("buttress", {
   },
   parts: {
     beard: {
-      on: "head",
-      at: [18, 32],
+      on: "jaw",
+      at: [24, 24],
       late: 0.55,
       hangs: true,
       isBehind: true,
@@ -123,6 +123,5 @@ export const buttress = dress("buttress", {
     },
     rest: { pose: { crown: { turn: 0.16 } } },
   },
-  glow: { color: "#2a7a6a", floor: "#7ae0b0" },
   splinters: [GREEN, STONE, GREEN_HIGH, GOLD, "#8a5ac0"],
 })
