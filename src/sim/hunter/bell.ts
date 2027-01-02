@@ -75,6 +75,7 @@ const wake = (hunter: Hunter) =>
     hunts: hunter.hunts + 1,
     appetite: 1,
     steps: 0,
+    stared: 0,
     lost: 0,
     idle: 0,
     to: null,

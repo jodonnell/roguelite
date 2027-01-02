@@ -8,6 +8,7 @@ import { isGoingIn } from "@/src/sim/lordDoors"
 import { draw } from "@/src/sim/random"
 import type { Door } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
+import { isInSight } from "@/src/sim/sight"
 import { createFoe } from "@/src/sim/stepFoes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import {
@@ -36,8 +37,11 @@ import { doorsFrom, isBeforeLord, isOpenTo } from "./roads"
 
 /** In the room of the hero its eyes open again so much faster than they close. */
 const SEES_AGAIN = 6
-/** Nothing takes its own shape so soon after one of them came in. */
-const GRACE_STEPS = 60
+/**
+ * The first that is seen of it in a room is that it stares at the hero for so long,
+ * whichever of the two came in. It can't do anything before that.
+ */
+const STARES_STEPS = STEPS_PER_SECOND
 /** It comes no nearer than this to a hero who has just come in to where it is. */
 const SHIES_WITHIN = 8 * CELL
 const SHIES_STEPS = 75
@@ -106,6 +110,7 @@ export const releaseHunter = (run: Run, before?: Hunter | null) => {
     steps: 0,
     appetite: before?.appetite ?? STARTS_WITH,
     here: 0,
+    stared: 0,
     hasSeen: false,
     lost: 0,
     idle: 0,
@@ -132,6 +137,7 @@ const setMood = (hunter: Hunter, mood: Hunter["mood"]) => {
   Object.assign(hunter, {
     mood,
     steps: 0,
+    stared: 0,
     lost: 0,
     idle: 0,
     to: null,
@@ -210,6 +216,7 @@ const leaveRoom = (run: Run, hunter: Hunter) => {
 /** It is in the room of the hero now, by a door or as that came in. */
 const comeIn = (run: Run, hunter: Hunter) => {
   hunter.here = 0
+  hunter.stared = 0
   hunter.hasSeen = true
   // It flies its first step there before it knows what it is after.
   hunter.foe.hunt = { to: null, mayTurn: false, hunger: hungerFor(run.gold) }
@@ -306,7 +313,7 @@ const feed = (run: Run, hunter: Hunter) => {
 
 /** What it is after in the room that the hero is in. */
 const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
-  const { foe, here } = hunter
+  const { foe } = hunter
   const { doors } = run.rooms[run.at]
   const hunger = hungerFor(run.gold)
   const middle = middleOf(hunter)
@@ -323,11 +330,15 @@ const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
     if (hunter.idle >= BORED_AFTER) {
       loseTrail(run, hunter)
     } else {
-      const isShy = here < SHIES_STEPS && hunter.to !== null
+      if (hunter.stared > 0 || isInSight(foe, run)) hunter.stared += 1
+      const { stared } = hunter
+      const notices = stared > 0 && stared <= STARES_STEPS
+      const isShy = stared < STARES_STEPS + SHIES_STEPS && hunter.to !== null
       return {
-        to: isShy ? hunter.to : null,
-        mayTurn: here >= GRACE_STEPS,
+        to: isShy && !notices ? hunter.to : null,
+        mayTurn: stared > STARES_STEPS,
         hunger,
+        notices,
       }
     }
   }

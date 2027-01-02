@@ -205,7 +205,6 @@ export const rubric: FoeKind = {
   weight: 1.6,
   touch: 13,
   gold: 15,
-  yields: 2,
   // It drops them on their heads, or keeps the hero moving for them.
   goesWith: ["alphabite", "gavelkind", "circumspect"],
   softness: ({ mood, attack }) =>

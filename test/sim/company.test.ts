@@ -27,6 +27,8 @@ const placesWith = (fits: (away: number, run: Run) => boolean): Place[] =>
       at !== run.castle.boss &&
       rooms[template].kind !== "trap" &&
       drawnIn(template) > 0 &&
+      // Whoever is on a visit is alone.
+      !run.rooms[at].visitor &&
       fits(away, run)
         ? [{ run, at }]
         : [],

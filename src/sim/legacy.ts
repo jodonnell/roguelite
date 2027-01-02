@@ -74,7 +74,7 @@ export type Legacy = {
   wins: number
   /** The farthest part of the castle that a way was opened into. */
   deepest: number
-  /** The halls of lords that one of them has been in. */
+  /** The halls of lords that they have been in: one for each time, the last one last. */
   met: RoomName[]
   /** How often it has beaten each of them. */
   beaten: Beaten
@@ -297,7 +297,8 @@ export const learnedIn = (legacy: Legacy, run: Run): Legacy => ({
   ...legacy,
   // While this run was kept, others may have found some in the castle of a day.
   ...foundIn(legacy, run),
-  met: [...new Set([...legacy.met, ...run.met])],
+  // The run goes on with the list of the family.
+  met: run.met.length > legacy.met.length ? [...run.met] : legacy.met,
   beaten: beatenIn(run),
   remembered: rememberedIn(run),
   hoard: run.hoard,
