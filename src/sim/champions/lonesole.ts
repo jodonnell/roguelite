@@ -154,7 +154,7 @@ export const lonesole: Champion = {
   name: "Left and Right",
   greeting: "Left. Right. Left. Was that somebody?",
   size: 1.1,
-  crown: 46,
+  crown: 76,
   health: 3.7,
   chances: 8,
   gold: 60,

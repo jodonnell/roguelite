@@ -15,7 +15,7 @@ export const puddlewick: Champion = {
   name: "Nanny Drip",
   greeting: "Look how you've grown. Hold still.",
   size: 1.18,
-  crown: 16,
+  crown: 26,
   health: 7,
   chances: 2,
   gold: 50,

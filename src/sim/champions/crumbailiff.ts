@@ -149,7 +149,7 @@ export const crumbailiff: Champion = {
   name: "Chancellor Shortcrust",
   greeting: "Eat now. Pay later.",
   size: 1.25,
-  crown: 14,
+  crown: 28,
   health: 7.5,
   chances: 14,
   gold: 60,

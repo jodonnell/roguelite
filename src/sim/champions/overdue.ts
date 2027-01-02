@@ -50,7 +50,7 @@ export const overdue: Champion = {
   name: "Matron Hush",
   greeting: "Shh. You are three years late.",
   size: 1.35,
-  crown: 18,
+  crown: 30,
   health: 5.6,
   chances: 2,
   gold: 50,

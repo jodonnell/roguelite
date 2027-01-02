@@ -103,7 +103,7 @@ export const overdue = dress("overdue", {
       steps: 10,
     },
   },
-  fits: 0.9,
+  fits: 0.95,
   glow: { color: "#2a8a80", floor: "#8af0c0" },
   splinters: [SEA, FACE, HAIR, GOLD, "#fff0c4"],
 })

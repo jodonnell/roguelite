@@ -16,6 +16,7 @@ export const moonbob: Champion = {
   name: "Mother Gibbous",
   greeting: "Stay up late, did we?",
   size: 1.1,
+  crown: 12,
   health: 2.8,
   chances: 12,
   gold: 55,

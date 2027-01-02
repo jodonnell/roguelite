@@ -162,7 +162,6 @@ export const dandelord = dress("dandelord", {
       innerHair: { ...plain.innerHair, ...size },
     }
   },
-  fits: 0.96,
   glow: { color: "#c8904a", floor: "#ffe0a0" },
   splinters: [SILK, PLUM, GOLD, "#ffffff", WICKER],
 })

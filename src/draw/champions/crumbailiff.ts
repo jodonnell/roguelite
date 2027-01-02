@@ -99,6 +99,5 @@ export const crumbailiff = dress("crumbailiff", {
       ease: overshoot,
     },
   },
-  fits: 0.92,
   splinters: ["#e8a04a", PLUM, CREAM, GOLD, INK_BLUE],
 })
