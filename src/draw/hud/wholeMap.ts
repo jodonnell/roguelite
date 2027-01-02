@@ -1,33 +1,43 @@
 import { Container, Graphics } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import { STAGE_WIDTH } from "@/src/draw/size"
-import { type Box, createMap, drawHome, drawSwords } from "./map"
-import { CREAM, say } from "../pages/text"
+import { type Box, createMap } from "./map"
+import { LEAD, mapColors } from "./mapColors"
+import { roomsOnMap, type Sign, signOf } from "./mapRooms"
+import { createLegend } from "./mapSigns"
 import { mix } from "@/src/draw/between"
 
 /** The most that it takes of the stage, and how large a room is at most. */
-const ROOM = { width: 1500, height: 740, most: 3.4 }
-const TOP = 130
-const AROUND = 70
+const ROOM = { width: 1500, height: 680, most: 3.2 }
+/** Its frame is below the health, and what it says is over the lines at the foot. */
+const TOP = 104
+const AROUND = 64
+/** How far what it says is below its frame, and how wide that may be. */
+const LEGEND = { down: 62, width: 1800 }
+/** In this order the signs are explained. */
+const SIGNS: readonly Sign[] = ["boss", "home", "waves", "key"]
 /** It unrolls and rolls up in so many seconds. */
 const OPENS = 0.2
 const CLOSES = 0.13
-const LEAD = "#120e24"
 /** Its colors from the outside in, and how wide each is once it is open. */
-const FRAME = [
-  [LEAD, 26],
-  ["#8a6428", 16],
-  ["#c89a48", 5],
-] as const
+const frameOf = (part: number) => {
+  const { bright, deep } = mapColors(part)
+  return [
+    [LEAD, 26],
+    [deep, 16],
+    [bright, 4],
+  ] as const
+}
 
 /** What it lies on is a window in the dark, of panes on their points. */
-const PANE = { wide: 92, high: 66, color: "#211c46", lead: 3 }
+const PANE = { wide: 92, high: 66, lead: 3 }
 const drawPanes = (
   g: Graphics,
   x: number,
   y: number,
   width: number,
   height: number,
+  color: number,
 ) => {
   const slope = PANE.high / PANE.wide
   for (const way of [1, -1]) {
@@ -41,38 +51,7 @@ const drawPanes = (
       g.lineTo(across(to), y + (to - at) * slope)
     }
   }
-  g.stroke({ color: PANE.color, width: PANE.lead })
-}
-
-const LEGEND = { size: 30, mark: 1.4, gap: 60, down: 62, high: 64, wide: 32 }
-/** What the marks mean that nobody could guess. */
-const MEANS = [
-  [drawSwords, "The doors lock, and enemies come in waves"],
-  [drawHome, "A way home with all your gold"],
-] as const
-
-/** A line of them, with its middle at 0. */
-const createLegend = () => {
-  const plate = new Graphics()
-  const view = new Container<Container>({ children: [plate] })
-  let x = 0
-  for (const [drawMark, words] of MEANS) {
-    const mark = new Graphics()
-    drawMark(mark, 0, 0)
-    mark.scale.set(LEGEND.mark)
-    mark.x = x + 16
-    const text = say(words, x + 42, 0, { size: LEGEND.size, color: CREAM })
-    text.anchor.set(0, 0.5)
-    view.addChild(mark, text)
-    x += 42 + text.width + LEGEND.gap
-  }
-  const width = x - LEGEND.gap
-  const { high, wide } = LEGEND
-  plate
-    .roundRect(-wide, -high / 2, width + 2 * wide, high, high / 2)
-    .fill({ color: LEAD, alpha: 0.9 })
-  view.pivot.x = width / 2
-  return view
+  g.stroke({ color, width: PANE.lead })
 }
 
 type WholeMap = Readonly<{
@@ -91,13 +70,17 @@ export const createWholeMap = (): WholeMap => {
         ROOM.width / width,
         ROOM.height / height,
       )
-      return { x: (STAGE_WIDTH - width * scale) / 2, y: TOP + AROUND, scale }
+      return {
+        x: (STAGE_WIDTH - width * scale) / 2,
+        y: TOP + AROUND + (ROOM.height - height * scale) / 2,
+        scale,
+      }
     },
   })
   const sheet = new Container({ children: [map.view] })
-  const legend = createLegend()
+  const legend = createLegend(LEGEND.width)
   const view = new Container({
-    children: [ground, sheet, legend],
+    children: [ground, sheet, legend.view],
     visible: false,
   })
   let open = 0
@@ -120,9 +103,10 @@ export const createWholeMap = (): WholeMap => {
       const height = mix(small.bottom, bottom + AROUND, part) - y
       ground.clear().roundRect(x, y, width, height, 16 + 12 * part)
       ground.fill({ color: LEAD, alpha: mix(0.62, 0.92, part) })
-      if (part > 0.5) drawPanes(ground, x, y, width, height)
+      if (part > 0.5)
+        drawPanes(ground, x, y, width, height, mapColors(run.part).empty)
       // The little map has a thin line, and the large one the frame of a window.
-      for (const [color, wide] of FRAME) {
+      for (const [color, wide] of frameOf(run.part)) {
         ground.roundRect(x, y, width, height, 16 + 12 * part)
         ground.stroke({ color, width: 3 + (wide - 3) * part })
       }
@@ -133,8 +117,17 @@ export const createWholeMap = (): WholeMap => {
       sheet.scale.set(scale)
       sheet.pivot.set((left + right) / 2, (top + bottom) / 2)
       sheet.position.set(x + width / 2, y + height / 2)
-      legend.position.set(x + width / 2, y + height + LEGEND.down)
-      legend.alpha = Math.max(0, part * 2 - 1)
+      const rooms = roomsOnMap(run)
+      const signs = rooms.map((room) => signOf(run, room))
+      legend.show(
+        SIGNS.filter((sign) => signs.includes(sign)),
+        rooms.some(
+          (room) => room !== run.castle.boss && !run.rooms[room].isVisited,
+        ),
+        mapColors(run.part),
+      )
+      legend.view.position.set(x + width / 2, y + height + LEGEND.down)
+      legend.view.alpha = Math.max(0, part * 2 - 1)
       return part
     },
   }
