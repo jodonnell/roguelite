@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { WINDUP } from "@/src/sim/foes/overdue"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { sendHome } from "@/src/sim/stepFoes"
+import { boxesOf, sendHome } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const ghostOf = (run: Run) => run.rooms[run.at].foes[0]
@@ -39,14 +40,38 @@ describe("the overdue", () => {
     expect(run.gold + ghostOf(run).purse).toBe(100)
   })
 
-  it("sweeps on under a hero that jumps", () => {
+  it.each([2.5, 3.5, 4.5])(
+    "sweeps on under a hero that jumps as it is %d cells away",
+    (away) => {
+      const run = richRun()
+      playUntil(run, () => mood(run) === "strike")
+      const isNear = ({ hero }: Run) =>
+        Math.abs(ghostOf(run).x - hero.x) < ghostOf(run).width / 2 + away * CELL
+      playUntil(run, isNear)
+      playUntil(run, () => mood(run) === "rest", { jump: true })
+      expect(run.gold).toBe(100)
+    },
+  )
+
+  it("goes where it has pointed, also if the hero is behind it by then", () => {
     const run = richRun()
-    playUntil(run, () => mood(run) === "strike")
-    const isNear = ({ hero }: Run) =>
-      Math.abs(ghostOf(run).x - hero.x) < 3.5 * CELL
-    playUntil(run, isNear)
-    playUntil(run, () => mood(run) === "rest", { jump: true })
+    playUntil(run, () => mood(run) === "windup")
+    play(run, {}, WINDUP.points)
+    const ghost = ghostOf(run)
+    const { facing } = ghost
+    run.hero.x = ghost.x - facing * 4 * CELL
+    playUntil(run, () => mood(run) === "rest")
+    expect(ghost.facing).toBe(facing)
     expect(run.gold).toBe(100)
+  })
+
+  it("can be hit at its train, as that is rolled up over it", () => {
+    const run = richRun()
+    playUntil(run, () => mood(run) === "windup")
+    const topOf = () => Math.min(...boxesOf(ghostOf(run)).map(({ top }) => top))
+    const before = topOf()
+    play(run, {}, WINDUP.points)
+    expect(topOf()).toBeLessThan(before - ghostOf(run).height / 2)
   })
 
   it("makes off with the gold, and does nothing more", () => {

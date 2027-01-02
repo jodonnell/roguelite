@@ -1,4 +1,4 @@
-import { setMood } from "@/src/sim/foes/foe"
+import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { LONGEST, RIM_HANGING, SPRING_SPEED } from "@/src/sim/foes/hatboa"
 import { CELL, ceilingAbove } from "@/src/sim/grid"
 import { bothTo, daze, flyThere, type Pair } from "./pair"
@@ -17,10 +17,14 @@ const NEAR = 18
 /** Then it hangs still, and looks where the hero is for the last time. */
 const HANG_STEPS = 44
 const SETTLED_AT = 12
+/** The light has the box by its lid, so far in its mouth. */
+const HOLDS = 1.3 * CELL
 /** It leans over by no more than this. */
 const MOST_ASIDE = 0.45
 const DANGLE_STEPS = 14
 const DAZED_STEPS = 110
+
+const mouthOf = (light: Foe): Foe => ({ ...light, y: light.y - HOLDS })
 
 /**
  * A skylight draws up a hatbox, and hangs it over the hero, lid down. So the boa, which
@@ -33,7 +37,7 @@ export const hungHat: Pair = {
   mates: ["hatboa"],
   fits({ lead, mate }, { hero, rooms, at }) {
     const roof = ceilingAbove(rooms[at].grid, hero.x, hero.y - hero.height)
-    const needs = LEAST_OVER + mate.height + lead.height
+    const needs = LEAST_OVER + mate.height + lead.height - HOLDS
     return (
       mate.isGrounded &&
       Math.hypot(lead.x - mate.x, lead.y - mate.y) < WITHIN &&
@@ -50,7 +54,7 @@ export const hungHat: Pair = {
         box.vx = 0
         box.aimY = 0
         if (light.moodSteps > FETCH_STEPS) return "done"
-        if (!flyThere(light, box.x, box.y - box.height, FETCH_SPEED))
+        if (!flyThere(light, box.x, box.y - box.height + HOLDS, FETCH_SPEED))
           return "on"
         bothTo(team, "windup")
         return "next"
@@ -58,10 +62,14 @@ export const hungHat: Pair = {
         const { grid } = run.rooms[run.at]
         const roof = ceilingAbove(grid, light.x, light.y - light.height)
         const head = hero.y - hero.height
-        const y = Math.max(roof + light.height + 8, head - OVER - box.height)
+        const y = Math.max(
+          roof + light.height + 8,
+          head - OVER - box.height + HOLDS,
+        )
         flyThere(light, hero.x, y, CARRY_SPEED)
-        if (light.moodSteps > CARRY_STEPS || isTorn(box, light)) return "done"
-        hangUnder(box, light)
+        if (light.moodSteps > CARRY_STEPS || isTorn(box, mouthOf(light)))
+          return "done"
+        hangUnder(box, mouthOf(light))
         const isOver = Math.abs(hero.x - light.x) < NEAR
         if (!isOver || head - box.y < LEAST_OVER) return "on"
         bothTo(team, "windup")
@@ -70,7 +78,7 @@ export const hungHat: Pair = {
       case 2: {
         light.vx = 0
         light.vy = 0
-        hangUnder(box, light)
+        hangUnder(box, mouthOf(light))
         if (light.moodSteps <= HANG_STEPS - SETTLED_AT) {
           const down = hero.y - hero.height / 2 - (box.y - RIM_HANGING)
           const most = Math.max(1, down) * MOST_ASIDE
@@ -88,7 +96,7 @@ export const hungHat: Pair = {
         light.vy = 0
         const isOut = box.moodSteps > LONGEST / SPRING_SPEED + DANGLE_STEPS
         if (!isOut) {
-          hangUnder(box, light)
+          hangUnder(box, mouthOf(light))
           return "on"
         }
         setMood(light, "rest")

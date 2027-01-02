@@ -37,7 +37,7 @@ const SLACK = 30
 const REELS = 16
 const PULL = 1.2
 /** Where the string is tied to him, over his feet. */
-const KNOT = 84
+export const KNOT = 92
 export const KETTLES = { width: 104, height: 62 }
 /** He falls so far ahead, over his own feet. */
 const SPRAWLS = 1.9 * CELL

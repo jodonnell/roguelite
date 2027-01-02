@@ -336,6 +336,13 @@ export const treble: FoeGlass = {
       },
       steps: 10,
     },
+    "rest flat": {
+      pose: {
+        backGlove: { turn: 2.8, x: -2 },
+        frontGlove: { turn: -2.8, x: 2 },
+      },
+      steps: 10,
+    },
     // One hand up: they are to come from there.
     "windup scale": {
       pose: {
