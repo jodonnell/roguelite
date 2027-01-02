@@ -36,10 +36,6 @@ const TEAMS: Readonly<Record<PairName, readonly [Placed, Placed]>> = {
     ["biter", 8, 4],
     ["sloshpot", 6, 0],
   ],
-  bellwether: [
-    ["buttress", 6, 0],
-    ["dingle", 9, 4],
-  ],
   lightsOut: [
     ["lumbago", 5, 0],
     ["overdue", 9, 2],
@@ -54,7 +50,7 @@ const TEAMS: Readonly<Record<PairName, readonly [Placed, Placed]>> = {
   ],
   pincers: [
     ["candleback", -5, 0],
-    ["buttress", 5, 0],
+    ["candleback", 5, 0],
   ],
   shownOut: [
     ["puddlewick", 4, 0],
@@ -304,7 +300,7 @@ describe("Pincers", () => {
     expect(stepsOf(0.5) / stepsOf(1)).toBeCloseTo(2, 0)
   })
 
-  it.each(["bellwether", "torch"] as const)(
+  it.each(["torch"] as const)(
     "let no more fly at the hero in %s when they are slower",
     (name) => {
       const flownIn = (pace: number) => {
@@ -460,18 +456,6 @@ describe("Shown Out", () => {
   })
 })
 
-describe("Bellwether", () => {
-  it("doesn't take a blow on the brow, but one from behind", () => {
-    const { run, hero, lead } = untilStrike("bellwether")
-    hero.x = lead.x + lead.facing * 3 * CELL
-    const { health } = lead
-    hurtFoe(run, lead, 5, lead.facing > 0 ? -1 : 1)
-    expect(lead.health).toBe(health)
-    hurtFoe(run, lead, 5, lead.facing)
-    expect(lead.health).toBe(health - 5)
-  })
-})
-
 describe("The Hung Hat", () => {
   const untilHung = () => {
     const met = meet("hungHat")
@@ -616,7 +600,7 @@ describe("on a hill", () => {
     Object.assign(hero, placeAt(18), { safeSteps: 1e6 })
     foesOf(run).push(
       ...[13, 23].map((column, i) => ({
-        ...createFoe(i ? "buttress" : "candleback", i + 1, 0, 0),
+        ...createFoe("candleback", i + 1, 0, 0),
         ...placeAt(column),
         facing: i ? (-1 as const) : (1 as const),
         moodSteps: 25,

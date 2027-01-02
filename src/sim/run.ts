@@ -90,6 +90,7 @@ import { quirksOf } from "./quirks"
 import { createOdd } from "./quirks/odd"
 import { LAST_PART, lordFor } from "./parts"
 import { seedRandom } from "./random"
+import { gatherSwarms } from "./foes/swarm"
 import { introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
 import { type RoomName, rooms } from "./rooms"
@@ -314,6 +315,7 @@ export const startRun = ({
   }
   // After the crowning, as some of the others stay away from a champion.
   introduce(keeper, inside, almanac)
+  for (const room of inside) gatherSwarms(room)
   const inOneGo = isFirst ? IN_ONE_GO : []
   sendMore(
     court,

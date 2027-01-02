@@ -12,6 +12,7 @@ import { readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
 import { newRun } from "./play"
+import { meant } from "@/test/sim/foes/meant"
 
 const runs = Array.from({ length: 60 }, (_, seed) => newRun({ seed }))
 
@@ -32,7 +33,7 @@ const placesWith = (fits: (away: number, run: Run) => boolean): Place[] =>
     ),
   )
 const more = ({ run, at }: Place) =>
-  run.rooms[at].foes.length - drawnIn(run.castle.rooms[at].template)
+  meant(run.rooms[at].foes) - drawnIn(run.castle.rooms[at].template)
 const mean = (values: readonly number[]) =>
   values.reduce((a, b) => a + b, 0) / values.length
 const bossAway = (run: Run) => run.castle.rooms[run.castle.boss].away

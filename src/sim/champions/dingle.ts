@@ -2,7 +2,7 @@ import { cosOf, sinOf } from "@/src/sim/angles"
 import { launch } from "@/src/sim/shots"
 import type { Champion } from "./champion"
 
-const NOTES = 7
+const NOTES = 6
 const NOTE_SPEED = 5.4
 const NOTE_STEPS = 170
 const PEALS = 2
@@ -14,12 +14,12 @@ const PEALS = 2
 export const dingle: Champion = {
   name: "Madam Carillon",
   greeting: "Silence! I'm about to be loud.",
-  size: 1.55,
+  size: 2.55,
   crown: 14,
-  health: 10,
+  health: 47,
   gold: 45,
   wants(_, run) {
-    // Alone, it has nobody to ring for.
+    // Alone, it makes up for all the others.
     return run.rooms[run.at].foes.length > 1 ? null : true
   },
   trick: {

@@ -1,6 +1,6 @@
 import { between, line, round } from "../glass/brush"
-import { dingleEyes } from "../foes/dingle"
 import type { Glass } from "../glass/paintPart"
+import { carillon, dingleEyes } from "./carillon"
 import { dress, GOLD } from "./dress"
 
 const VIOLET = "#7c3cc8"
@@ -51,6 +51,7 @@ const chime = (r: number): Glass => [
 
 /** A whole bell tower in one bell. Small ones ring along in its crown. */
 export const dingle = dress("dingle", {
+  from: carillon,
   crown: "cap",
   colors: {
     "#28a8ae": VIOLET,
@@ -107,9 +108,10 @@ export const dingle = dress("dingle", {
       blinks: true,
       looks: {
         idle: dingleEyes("calm", undefined, true),
-        windup: dingleEyes("shut"),
+        windup: dingleEyes("angry", "#e81c10"),
+        "windup trick": dingleEyes("shut"),
         strike: dingleEyes("wide", "#e81c10"),
-        rest: dingleEyes("tired", undefined, true),
+        rest: dingleEyes("dazed", undefined, true),
       },
     },
     chimeLeft: {

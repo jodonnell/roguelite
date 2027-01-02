@@ -74,7 +74,6 @@ const tricks = (type: string): Entry[] => [
   ...[
     "airMail 1",
     "airMail 2",
-    "bellwether 1",
     "borrowedHead 1",
     "pincers 1",
     "hungHat 1",

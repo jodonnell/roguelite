@@ -1,5 +1,4 @@
 import { airMail } from "./airMail"
-import { bellwether } from "./bellwether"
 import { borrowedHead } from "./borrowedHead"
 import { doubles } from "./doubles"
 import { fitting } from "./fitting"
@@ -15,7 +14,6 @@ import { torch } from "./torch"
 /** Everything that two foes do together: see `stepPairs.ts`. */
 export const pairs = {
   airMail,
-  bellwether,
   borrowedHead,
   doubles,
   fitting,

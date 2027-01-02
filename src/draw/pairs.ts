@@ -208,10 +208,6 @@ export const createPairsView = (): PairsView => {
         const end = b.x + mate.facing * 7 * CELL
         drawArrows(lines, b, mate.facing, end, lead.moodSteps)
       }
-      if (pair === "bellwether" && beat > 0) {
-        const neck = { x: a.x + lead.facing * 14, y: a.y - lead.height * 0.35 }
-        drawStrap(lines, { x: b.x, y: b.y - 6 }, neck)
-      }
       if (pair === "borrowedHead" && beat > 0 && beat < 2) {
         // It has a crown of sparks on, so that it is the highest here.
         drawStars(
