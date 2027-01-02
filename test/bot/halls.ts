@@ -4,12 +4,14 @@ import { statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
 import { isHunter } from "@/src/sim/hunter/hunter"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { parts } from "@/src/sim/parts"
 import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
-import { createBot, LEVELS } from "./bot"
+import { createBot, type LevelName, LEVELS } from "./bot"
+import { acquainted, beginRun } from "./learning"
 import { outfitFor } from "./measure"
 
 /*
@@ -17,7 +19,12 @@ import { outfitFor } from "./measure"
  * it got to what it is there for before it fell: one fight is like the next if none does.
  */
 
-export type Halls = Readonly<{ part: number; hero: HeroName; seed: number }>
+export type Halls = Readonly<{
+  part: number
+  hero: HeroName
+  seed: number
+  level?: LevelName
+}>
 
 /** How one foe has fared. */
 type Fared = {
@@ -38,6 +45,8 @@ const GONE = 12
 /** A hall that takes longer is one that the bot is lost in. */
 const LONGEST = 45 * STEPS_PER_SECOND
 const LEAST_FOES = 2
+/** So often a player has seen each foe by then. */
+const SEEN = 60
 /** It is watched for a moment after the last has fallen, for what that lets go of. */
 const ENDS_AFTER = STEPS_PER_SECOND
 /** Of each castle, the halls with the most foes. */
@@ -68,7 +77,7 @@ const letGoBy = ({ shots }: Run) =>
       : [],
   )
 
-const fight = ({ part, hero, seed }: Halls, turn: number) => {
+const fight = ({ part, hero, seed, level = "decent" }: Halls, turn: number) => {
   const heir = { name: "Bot", hero, quirk: "storyteller" } as const
   const levels = outfitFor(SPENT[part], seed)
   const run = startRun({
@@ -85,7 +94,19 @@ const fight = ({ part, hero, seed }: Halls, turn: number) => {
   const room = fullestOf(run)[turn]
   if (room === undefined) return null
   enterRoom(run, room, run.castle.rooms[room].exits[0].door)
-  const bot = createBot(run, LEVELS.decent, { random: seed + 7 })
+  // Who learns as it plays knows the foes of each part up to here.
+  const met = parts.slice(0, part + 1).flatMap(({ foes = [] }) => foes)
+  const memory = acquainted(met, hero, SEEN)
+  beginRun(memory, hero)
+  const bot = createBot(
+    run,
+    LEVELS[level],
+    { random: seed + 7 },
+    false,
+    undefined,
+    null,
+    level === "player" ? memory : undefined,
+  )
   const all = new Map<number, Fared & { mood: string }>()
   const began = run.step
   let lost = 0

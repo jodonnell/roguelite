@@ -386,7 +386,7 @@ export const omnibus: FoeGlass = {
     eyes: {
       on: "top",
       at: [0, -42],
-      blinks: true,
+      blinks: "down",
       looks: {
         idle: eyesIn("calm", 36),
         windup: eyesIn("angry", 27, "#e81c10"),
@@ -546,7 +546,7 @@ export const omnibus: FoeGlass = {
   },
   stirs({ foe, time, walked }) {
     const { mood, moodSteps, attack } = foe
-    const step = Math.sin(walked / 9) * 0.35
+    const step = Math.sin(walked / 9) * 0.45
     const breath = Math.sin(time * 0.08)
     const isCalm = mood === "idle"
     const pant = mood === "rest" ? Math.sin(time * 0.18) * 0.03 : 0
@@ -564,17 +564,24 @@ export const omnibus: FoeGlass = {
       all: { x: shake * 7, turn: shake * 0.04 },
       farBoot: { turn: step + flap * 0.35 },
       nearBoot: { turn: -step - flap * 0.35 },
-      low: { y: isCalm ? Math.abs(step) * -4 : 0 },
+      low: {
+        y: isCalm ? Math.abs(step) * -10 : 0,
+        turn: isCalm ? step * 0.08 : 0,
+      },
       // It mutters: the books shift against each other.
       middle: {
-        x: (isCalm ? breath * 3 : 0) + out * SNAPS_BY,
+        x: (isCalm ? breath * 5 : 0) + out * SNAPS_BY,
         y: isCalm ? -2 - breath * 2 : flap * 5,
         turn: flap * 0.05 + (isCalm ? step * 0.12 : 0),
       },
       top: {
-        x: isCalm ? -breath * 4 : 0,
+        x: isCalm ? -breath * 6 : 0,
         tall: pant,
-        turn: breath * 0.015 - flap * 0.07 + rage * 0.1 - lick * 0.09,
+        turn:
+          breath * (isCalm ? 0.035 : 0.015) -
+          flap * 0.07 +
+          rage * 0.1 -
+          lick * 0.09,
         y: -rage * 16 - lick * 3,
       },
       bellows: { wide: out * 1.1 },

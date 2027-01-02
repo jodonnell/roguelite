@@ -315,9 +315,14 @@ export const names = Object.keys(rooms) as RoomName[]
 
 export const look = (
   name: RoomName,
-  { isLit = false, isMarked = false, isMeasured = true } = {},
+  {
+    isLit = false,
+    isMarked = false,
+    isMeasured = true,
+    part = undefined as number | undefined,
+  } = {},
 ) => {
-  const run = runInRoom(name, "bellguard", names.indexOf(name))
+  const run = runInRoom(name, "bellguard", names.indexOf(name), part)
   const plan = planOf(run, castleSeed(run), 0)
   let findings: Finding[] = []
   const picture = paint(plan, isLit, (ground) => {

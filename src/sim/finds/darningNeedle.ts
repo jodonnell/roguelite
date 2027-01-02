@@ -55,7 +55,7 @@ const passFire = (run: Run) => {
 
 export const darningNeedle: Find = {
   name: "The Chairwoman's Needle",
-  line: "She mended everything, whether it liked it or not.",
+  line: "She mended everything, like it or not.",
   does: "Enemies you hit are sewn together.",
   more: "Hurt one, and you hurt them all.",
   theme: "crowds",

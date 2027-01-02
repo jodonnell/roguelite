@@ -4,9 +4,11 @@ import {
   GlProgram,
   Graphics,
   Mesh,
+  type Renderer,
   Shader,
   type TextureSource,
   UniformGroup,
+  type WebGLRenderer,
 } from "pixi.js"
 import type { Camera } from "@/src/draw/camera"
 import { FAR } from "@/src/draw/moods/mood"
@@ -430,6 +432,8 @@ export const createScene = () => {
     lit: programOf(outsideOf("lit"), "outside-lit"),
   }
   const falling = programOf(fall, "fall")
+  /** What the graphics card hasn't been told yet how to draw. */
+  const untold = [front, far.full, falling]
 
   const createLayer = () => ({
     view: new Container(),
@@ -473,6 +477,7 @@ export const createScene = () => {
     ],
   })
   let quality: Quality = "full"
+  let isTold = false
   /** Whether this computer is fast enough for the light of won rooms. */
   let hasWonLight = true
   /** Whether a won room has light of its own now. */
@@ -692,6 +697,22 @@ export const createScene = () => {
       if (layer === "wall") forgetHoles()
     },
     dropTile: drop,
+    /**
+     * Tells the graphics card how to draw a room, one thing in each call. Left to the first
+     * frame of a run, all of it together takes long enough to be seen.
+     */
+    tellNext(renderer: Renderer) {
+      if (!isTold) {
+        isTold = true
+        untold.push(programs[quality])
+        // The first run begins in this way: see `WARM_UP`.
+        if (way === "lit") untold.push(far.lit, programs.lit)
+      }
+      const next = untold.pop()
+      if (!next || !("shader" in renderer)) return
+      const { shader } = renderer as WebGLRenderer
+      shader.bind(new Shader({ glProgram: next, resources: {} }), true)
+    },
     setQuality(to: Quality, withWonLight: boolean) {
       if (to === quality && withWonLight === hasWonLight) return
       quality = to

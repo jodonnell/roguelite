@@ -5,6 +5,7 @@
  *   npm run sheets                  all of them, in about ten minutes
  *   npm run sheets heroes foes      only these, of heroes, foes, folk, things, rooms,
  *                                   play, pages and scenes, which show what finds do
+ *   npm run sheets motion biter     how common foes move, in strips from a real fight
  *   npm run sheets rooms jarPantry  only what has this in its name
  *   npm run sheets rooms spikeWell part3  the same, as it is in that part of the castle
  *
@@ -26,6 +27,7 @@ const out = process.env.OUT ?? `${root}node_modules/.cache/sheets`
 const kinds = [
   "heroes",
   "foes",
+  "motion",
   "folk",
   "things",
   "rooms",
@@ -79,6 +81,7 @@ const openPage = async () => {
   })
   page.on("pageerror", (error) => console.error(error.stack))
   page.on("console", (message) => {
+    if (message.text().startsWith("motion ")) console.log(message.text())
     if (message.type() === "error" && !message.text().includes("404")) {
       console.error(message.text())
     }

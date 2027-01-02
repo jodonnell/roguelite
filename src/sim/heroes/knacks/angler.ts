@@ -352,7 +352,15 @@ const useDash = (state: AnglerKnack, run: Run) => {
   tell(run, state.phase, 0.2, hero)
 }
 
-/** Throws up what stands there. The first that is light comes down on the boat. */
+/** The next thing out of the moat comes up here, and lands on the boat. */
+const bringUp = (state: AnglerKnack, run: Run, x: number) => {
+  const { y } = run.hero
+  state.boat.push(fishUp(nextUp(state), x, y))
+  state.fished += 1
+  tell(run, "bite", 0.1, { x, y })
+}
+
+/** Throws up who stands there. One always comes down on the boat, or else a bit of moat. */
 const surface = (state: AnglerKnack, run: Run) => {
   const { hero } = run
   const { aside, high, damage, push } = SPLASH
@@ -364,11 +372,19 @@ const surface = (state: AnglerKnack, run: Run) => {
   tell(run, "surface", 0.3, hero)
   const box = { left: x - aside, right: x + aside, top: y - high, bottom: y }
   const own = ownStats(run)
+  const isMet = run.rooms[run.at].foes.some(
+    (foe) =>
+      !isAway(state, foe) && boxesOf(foe).some((one) => overlaps(box, one)),
+  )
   state.isSurfacing = true
   hitIn(run, box, () => own.damage * damage, {
     kind: "knack",
     pushTo: () => own.push * push,
   })
+  // Who is too heavy, or guards itself, stays where it is.
+  if (isMet && state.isSurfacing && state.boat.length < MOST_ON_BOAT) {
+    bringUp(state, run, x)
+  }
   state.isSurfacing = false
 }
 
@@ -388,14 +404,6 @@ const dive = (state: AnglerKnack, run: Run) => {
   if (!hero.isGrounded || (state.steps > LEAST_DIVE && (isOver || wantsUp))) {
     surface(state, run)
   }
-}
-
-/** The next thing out of the moat comes up here, and lands on the boat. */
-const bringUp = (state: AnglerKnack, run: Run, x: number) => {
-  const { y } = run.hero
-  state.boat.push(fishUp(nextUp(state), x, y))
-  state.fished += 1
-  tell(run, "bite", 0.1, { x, y })
 }
 
 const fish = (state: AnglerKnack, run: Run) => {

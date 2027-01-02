@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const swallowRibbon: Upgrade = {
   name: "Swallow Ribbon",
   does: "Nothing hurts you while you dash.",
-  joke: "The swallow would like it back by autumn.",
+  joke: "The swallow wants it back by autumn.",
   brings: [
     "You are safe for a whole dash.",
     "You can also dash again almost twice as soon.",

@@ -1,6 +1,4 @@
-import { hasServed } from "@/src/sim/foes/butlerfly"
-import { NAPKIN } from "@/src/sim/foes/butlerflyAttacks"
-import { isFull, loadOf, trayOf } from "@/src/sim/foes/butlerflyTray"
+import { leanOf, trayOf } from "@/src/sim/foes/butlerflyTray"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
   along,
@@ -14,8 +12,9 @@ import {
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { limb, soften } from "../glass/shapes"
+import { CELL } from "@/src/sim/grid"
 import { creep, easeOut, overshoot } from "../pose"
-import { cloche, plate, pudding } from "../shots/dishes"
+import { broth, cloche, plate, pudding, trayGlass } from "../shots/dishes"
 import type { FoeGlass } from "./figure"
 
 /** His tails are those of a swallowtail: pale, with a dark hem, and a plate on each. */
@@ -219,18 +218,19 @@ const napkin: Glass = [
 /** The same, as it cracks. It points ahead. */
 const whip: Glass = [
   {
-    points: limb([0, 0, 52, -16, 104, 6, 158, -12, 212, 2], [6, 15, 17, 14, 3]),
+    points: soften([
+      18, -140, 92, -138, 162, -104, 204, -44, 210, 4, 186, 56, 130, 90, 44, 98,
+      104, 62, 140, 14, 134, -40, 92, -94,
+    ]), // prettier-ignore
     colors: ["#ffd8c0", LINEN],
     light: 1.45,
-    outer: 5,
-    cut: (x) => (x > 128 ? 0 : 1),
-    inner: 3,
+    outer: 6,
     painted: {
-      ...linen([], 8),
+      ...linen([], 12),
       strokes: [
-        line([10, 2, 54, -10, 104, 10, 158, -6, 204, 2], 3, { strength: 0.6 }),
-        line([150, -14, 180, -6, 208, 2], 7, { paint: "#ff3a1e" }),
-      ],
+        line([60, -128, 130, -100, 172, -40, 172, 20, 120, 78], 4, { strength: 0.6 }),
+        line([150, -108, 196, -44, 200, 4, 176, 52], 8, { paint: "#ff3a1e" }),
+      ], // prettier-ignore
     },
   },
 ]
@@ -353,10 +353,17 @@ const WINGS = (turn: number, wide = 0, tall = 0) => ({
   nearTail: { turn, wide, tall },
   farTail: { turn: turn < 0.9 ? turn * 0.45 : -turn, wide, tall },
 })
+/** Whoever waits for what comes back to him. */
+const READY = {
+  all: { turn: 0.06, y: 8 },
+  ...NEAR(-1.2, 0.6),
+  ...WINGS(0.7, 0.1),
+  ...LEGS(0.5, -0.5),
+}
 /** Spread, for everybody to see. */
 const OPEN = WINGS(1.75, 0.3)
 
-const isUp = (foe: Foe) => loadOf(foe) > 0
+const isUp = (foe: Foe) => trayOf(foe).dishes.length > 0
 const hides = { wide: -1, tall: -1 }
 
 /**
@@ -369,7 +376,6 @@ export const butlerfly: FoeGlass = {
   gives: 0.7,
   glow: { color: "#fff0b8", floor: "#ffe890" },
   acts: (foe) => foe.attack,
-  guards: ["nearArm", "nearFore", "dome"],
   parts: {
     farTail: {
       at: [6, -158],
@@ -408,7 +414,9 @@ export const butlerfly: FoeGlass = {
         windup: eyesIn("angry", true),
         strike: eyesIn("angry", true),
         rest: eyesIn("calm"),
-        "rest totter": eyesIn("wide"),
+        "rest breath": eyesIn("tired"),
+        "rest tray": eyesIn("wide"),
+        "rest pudding": eyesIn("wide"),
         "rest down": eyesIn("dazed"),
         "rest cloth": eyesIn("sly"),
         "rest supper": eyesIn("shut"),
@@ -431,7 +439,9 @@ export const butlerfly: FoeGlass = {
       glass: napkin,
     },
     fan: { on: "nearFore", at: [0, 48], glass: fan },
-    dome: { on: "nearFore", at: [0, 50], glass: smaller(cloche, 0.8, 50) },
+    dome: { at: [88, 0], glass: smaller(cloche, 1.15, 0) },
+    disc: { on: "nearFore", at: [0, 56], glass: smaller(trayGlass, 0.8, 0) },
+    bowl: { on: "nearFore", at: [0, 50], glass: smaller(broth, 1.1, 0) },
     treat: { on: "nearFore", at: [0, 46], glass: smaller(pudding, 0.72, 10) },
     whip: { at: [20, -132], points: 0, glass: whip },
   },
@@ -491,15 +501,63 @@ export const butlerfly: FoeGlass = {
       steps: 18,
       ease: creep,
     },
+    // He puts all of himself behind it, and his tails fly.
     "strike cloche": {
       pose: {
-        body: { turn: 0.55 },
-        nearArm: { x: 30, y: 18, turn: -1.3 },
-        farArm: { x: 28, y: 14 },
-        head: { x: 40, y: 22 },
-        farFeeler: { x: 40, y: 22 },
+        body: { turn: 0.62 },
+        nearArm: { x: 32, y: 20, turn: -0.75 },
+        farArm: { x: 30, y: 16 },
+        head: { x: 44, y: 26, turn: 0.1 },
+        farFeeler: { x: 44, y: 26 },
+        ...WINGS(1.1, 0.1),
+        ...LEGS(0.9, -0.6),
+        all: { y: 8 },
+      },
+      steps: 4,
+    },
+    // As far back as it goes, like one who serves at tennis.
+    "windup tray": {
+      pose: {
+        all: { turn: -0.2 },
+        ...NEAR(-2.5, -0.5),
         ...WINGS(0.5),
-        ...LEGS(0.8, -0.5),
+        ...LEGS(0.55, -0.2),
+        head: { turn: 0.12 },
+      },
+      steps: 22,
+      ease: creep,
+    },
+    "strike tray": {
+      pose: {
+        all: { turn: 0.2 },
+        ...NEAR(1.7, 0.1),
+        ...WINGS(0.9),
+        ...LEGS(0.65, -0.45),
+      },
+      steps: 3,
+    },
+    // On his toes, until it comes back.
+    "rest tray": { pose: READY, steps: 10 },
+    "rest pudding": { pose: READY, steps: 10 },
+    "windup soup": {
+      pose: {
+        bowl: { turn: 1.85 },
+        all: { turn: -0.1, y: 6 },
+        ...NEAR(1.35, 0.5),
+        ...WINGS(0.9, 0.15),
+        ...LEGS(0.3, -0.3),
+        head: { turn: 0.2 },
+      },
+      steps: 20,
+      ease: creep,
+    },
+    "strike soup": {
+      pose: {
+        all: { turn: -0.16 },
+        ...NEAR(2.7, 0.1),
+        ...WINGS(1.3, 0.2),
+        ...LEGS(0.3, -0.2),
+        head: { turn: -0.25 },
       },
       steps: 4,
     },
@@ -586,28 +644,22 @@ export const butlerfly: FoeGlass = {
       },
       steps: 4,
     },
-    "windup round": {
-      pose: {
-        all: { turn: -0.2 },
-        ...NEAR(1.9, 0.5),
-        ...WINGS(0.6),
-        ...LEGS(0.4, -0.2),
-      },
-      steps: 16,
-      ease: creep,
-    },
-    "strike round": {
-      pose: { all: { turn: 0.2 }, ...NEAR(1.4, 0.1), ...WINGS(0.9) },
-      steps: 4,
-    },
     rest: { pose: { ...NEAR(0.45, 1.3), ...WINGS(0.2) }, steps: 12 },
-    "rest totter": {
+    // Bent over, with a hand on his knee.
+    "rest breath": {
       pose: {
-        ...NEAR(-2.3, -0.3),
-        ...WINGS(0.8, 0.15),
-        head: { turn: -0.35 },
+        body: { turn: 0.6 },
+        nearArm: { x: 32, y: 22, turn: 0.15 },
+        farArm: { x: 30, y: 18 },
+        nearFore: { turn: 0.1 },
+        head: { x: 44, y: 34, turn: 0.62 },
+        farFeeler: { x: 44, y: 34 },
+        ...WINGS(0.04),
+        ...LEGS(0.5, -0.3),
+        all: { y: 14, x: -10 },
       },
-      steps: 6,
+      steps: 9,
+      ease: easeOut,
     },
     // He sits in what is left of it.
     "rest down": {
@@ -635,50 +687,55 @@ export const butlerfly: FoeGlass = {
     },
   },
   stirs({ foe, time, walked, ahead }) {
-    const { attack, mood } = foe
-    const isTottering = attack === "totter"
-    const isFlying = attack === "above" && mood === "strike"
+    const { attack, mood, cracks } = foe
+    const isSupper = attack === "supper"
+    const isDown = attack === "down" || isSupper
+    const isPanting = attack === "breath"
+    // In the second part of the fight his feet are off the floor, until he is out of breath.
+    const isFlying =
+      (attack === "above" && mood === "strike") ||
+      (cracks === 1 && !isDown && !isPanting && attack !== "cloche" && attack !== "cloth") // prettier-ignore
     const isWalking = Math.abs(ahead) > 1 && !isFlying
-    const stride = walked / (isTottering ? 26 : 34)
-    const swing = isWalking ? Math.sin(stride) * (isTottering ? 0.7 : 0.42) : 0
+    const stride = walked / 34
+    const swing = isWalking ? Math.sin(stride) * 0.42 : 0
     const beats = isFlying
       ? Math.sin(time * 0.42) * 0.32
       : Math.sin(time / 26) * 0.05
-    const isSupper = attack === "supper"
-    const isDown = attack === "down" || isSupper
     /** From the plate to his mouth, and no faster than is proper. */
     const spoons = isSupper ? Math.max(0, Math.sin(time / 15)) * 0.9 : 0
-    // One hand holds up the tower. With nothing on it, the tray is before him.
-    // He has just served, and holds it down: now a blow gets past it.
-    const isLow = isDown || (hasServed(foe) && !isUp(foe))
-    const holds = isLow ? 0.1 : isUp(foe) ? 2.95 : 0.75
-    const hand = isLow ? 0.2 : isUp(foe) ? 0.1 : 1.1
-    const sways = isTottering ? Math.sin(time / 7) * 0.13 : 0
-    const isPart = (name: string) =>
-      attack === name && mood === "windup" ? {} : hides
+    const lean = leanOf(foe)
+    // One hand holds up the tower, if there is one.
+    const holds = isUp(foe) ? 2.95 : isDown ? 0.1 : 0.75
+    const sways = Math.sin(time / (24 - 15 * lean)) * 0.16 * lean
+    const pants = isPanting ? Math.sin(time / 6) * 0.07 : 0
+    const isPart = (name: string, also = false) =>
+      attack === name && (mood === "windup" || also) ? {} : hides
+    const isFlicking = attack === "napkin" && mood === "strike"
     return {
       all: {
         y: isWalking ? -Math.abs(Math.sin(stride)) * 5 : 0,
         turn: sways,
       },
-      nearLeg: { turn: swing },
-      farLeg: { turn: -swing },
-      nearTail: { turn: beats },
+      body: { turn: pants },
+      nearLeg: { turn: swing + (isFlying ? 0.25 : 0) },
+      farLeg: { turn: -swing + (isFlying ? 0.5 : 0) },
+      nearTail: { turn: beats, ...(isFlying && { wide: 0.25 }) },
       farTail: { turn: isFlying ? -beats : beats * 0.6 },
       farArm: { turn: -holds - sways },
-      farFore: { turn: -hand },
-      head: { turn: isDown ? Math.sin(time / 9) * 0.08 : 0 },
+      farFore: { turn: isUp(foe) ? -0.1 : -1.1 },
+      head: { turn: isDown ? Math.sin(time / 9) * 0.08 : pants },
       nearFore: { turn: -spoons },
       curl: { turn: Math.sin(time / 31) * 0.05 },
-      napkin: attack === "napkin" && mood === "strike" ? hides : {},
-      whip:
-        attack === "napkin" && mood === "strike"
-          ? { y: trayOf(foe).isUpward ? -NAPKIN.lifted / SCALE : 0 }
-          : hides,
+      napkin: isFlicking ? hides : {},
+      whip: isFlicking
+        ? { y: trayOf(foe).isUpward ? -CELL / SCALE : 0 }
+        : hides,
       fan: isPart("china"),
-      dome: isPart("cloche"),
+      dome: isPart("cloche", mood === "strike"),
+      disc: isPart("tray"),
+      bowl: isPart("soup"),
       treat: isPart("pudding"),
-      eyes: { tall: isFull(foe) ? 0.12 : 0 },
+      eyes: { tall: lean * 0.12 },
     }
   },
   splinters: [WING, PLUM, LINEN, BOW, "#c8d4f8"],

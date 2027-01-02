@@ -1,5 +1,6 @@
 import type { Mood } from "@/src/draw/moods/mood"
 import { CELL } from "@/src/sim/grid"
+import { cutBrace, cutStitches, HEM, quilted } from "./attic"
 import type { Cells } from "./cells"
 import { bricks, type Cut, fan, shards, strips } from "./cuts"
 import { LIP, LIP_HEIGHT, LIP_TOP } from "./edges"
@@ -34,16 +35,23 @@ type StoneOptions = Readonly<{
   stoneCut?: Cut
   /** Whether it is out of doors: see `rooftops.ts`. */
   isOpen: boolean
+  /** It is a quilt, and braces of wood are in its corners: see `attic.ts`. */
+  isSewn: boolean
 }>
 
 /** How light stone is, by how many cells it is to the open. The wall is lighter. */
 const MASS = [0, 0.28, 0.2, 0.15, 0.12]
+/** Patches are larger than stones, and are to be known in the dark too. */
+const SEWN_MASS = [0, 0.4, 0.36, 0.3, 0.24]
+/** So much of its color goes from the edge of stone, and from that of a quilt. */
+const DULLER = { stone: 0.6, sewn: 0.25 }
 
 const cutMass = ({
   sheet,
   cells,
   mood,
   hasStairs,
+  isSewn,
   stoneCut = bricks(118, CELL, 5),
 }: StoneOptions) => {
   const { isSolid } = cells
@@ -62,9 +70,9 @@ const cutMass = ({
   }
   sheet.lay(stoneOf(cells, hasStairs), {
     colors: mood.stone,
-    light: (x, y) => MASS[depthAt(x, y)],
-    unlit: 0.66,
-    cut: stoneCut,
+    light: (x, y) => (isSewn ? SEWN_MASS : MASS)[depthAt(x, y)],
+    unlit: isSewn ? 0.85 : 0.66,
+    cut: isSewn ? quilted : stoneCut,
     inner: 3.4,
     lead: 7,
   })
@@ -267,11 +275,13 @@ const cutSide = (
 }
 
 const cutEdges = (options: StoneOptions) => {
-  const { sheet, cells, mood, seed } = options
+  const { sheet, cells, mood, seed, isSewn } = options
   const { isSolid, isStone, rows, columns } = cells
   // Without its color, as gold is only what one stands on.
-  const colors = mood.rim.map((color) => dull(color, 0.6))
-  const glass = { colors, light: 0.66, unlit: 0.84 }
+  const colors = isSewn
+    ? HEM
+    : mood.rim.map((color) => dull(color, DULLER.stone))
+  const glass = { colors, light: isSewn ? 0.84 : 0.66, unlit: 0.84 }
   const edge: Edge = { cut: sheet.cut, mood, seed, glass }
   // Nobody stands on a ceiling: its trimming is duller than the gold of a floor.
   const ceiling: Edge = {
@@ -307,7 +317,7 @@ const cutEdges = (options: StoneOptions) => {
 const LEAST_VAULT = 70
 const MOST_VAULT = 290
 
-const cutVaults = ({ sheet, cells, mood, seed }: StoneOptions) => {
+const cutVaults = ({ sheet, cells, mood, seed, isSewn }: StoneOptions) => {
   const { isSolid, at, rows, columns } = cells
   const isOpen = (column: number, row: number) => at(column, row) === "empty"
   for (let row = 1; row < rows; row += 1) {
@@ -333,6 +343,10 @@ const cutVaults = ({ sheet, cells, mood, seed }: StoneOptions) => {
         if (reach < LEAST_VAULT) continue
         const x = (way > 0 ? column : column + 1) * CELL
         const y = row * CELL
+        if (isSewn) {
+          cutBrace(sheet.cut, { x, y, way, reach })
+          continue
+        }
         const vault = { unlit: 0.72, lead: 6, inner: 2.6 }
         // A pale rib runs along its edge, and ends on a corbel.
         sheet.cut(cornerVault(x, y, way, reach + 20), {
@@ -534,6 +548,7 @@ export const cutLips = ({
   mood,
   hasStairs,
   isOpen,
+  isSewn,
 }: StoneOptions) => {
   const { isStone, at } = cells
   const tops = cells.stretches(
@@ -579,7 +594,8 @@ export const cutLips = ({
       inner: 2.4,
     })
   }
-  const colors = mood.rim.map((color) => dull(color, 0.6))
+  const duller = isSewn ? DULLER.sewn : DULLER.stone
+  const colors = mood.rim.map((color) => dull(color, duller))
   const rim = { colors, light: 0.34, unlit: 0.66, lead: 4 }
   cutSlants(sheet, cells, {
     lip: LIP,
@@ -595,7 +611,11 @@ export const cutLips = ({
 export const cutStone = (options: StoneOptions) => {
   cutVaults(options)
   cutMass(options)
-  if (options.hasNiches) cutNiches(options)
-  cutCracks(options)
+  if (options.isSewn)
+    cutStitches(options.sheet, options.cells, options.hasStairs)
+  else {
+    if (options.hasNiches) cutNiches(options)
+    cutCracks(options)
+  }
   cutEdges(options)
 }

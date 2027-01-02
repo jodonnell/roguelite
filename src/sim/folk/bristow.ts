@@ -15,17 +15,17 @@ type Ware = Readonly<{
 const WARES = {
   breath: {
     what: "a deep breath, hardly used",
-    does: "30 more health until you fall.",
+    does: "30 more health until you die.",
     boon: { stat: "health", plus: 30 },
   },
   edge: {
     what: "the edge off a very good sword",
-    does: "You hit a sixth harder until you fall.",
+    does: "17% more damage until you die.",
     boon: { stat: "damage", times: 7 / 6 },
   },
   moths: {
     what: "two moths with a sense of duty",
-    does: "They take the next two blows for you.",
+    does: "They take the next two hits for you.",
     wards: 2,
   },
 } satisfies Record<string, Ware>
@@ -67,7 +67,7 @@ const deal = (run: Run, guest: Guest, line: Line): Saying => {
       {
         id: "less",
         word: "Ask for less",
-        does: "Free, until he has sniffed. After that he rolls up.",
+        does: "He asks for less, until he sniffs. Ask once more, and he sells nothing.",
       },
     ],
   }
@@ -117,7 +117,7 @@ export const bristow: Folk = {
   ],
   keepsake: {
     name: "The Receipt",
-    does: "All of you find 10% more gold, from now on.",
+    does: "Every hero finds 10% more gold, from now on.",
     boon: { stat: "goldShare", times: 1.1 },
   },
   remembers: {

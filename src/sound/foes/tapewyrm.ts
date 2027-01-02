@@ -2,13 +2,13 @@ import { beats, boing, click, flick } from "../materials"
 import { noise, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
-/** A tape measure that climbs: it takes aim one click after the other. */
+/** A tape measure that crawls: it takes aim one click after the other. */
 export const tapewyrm: Partial<FoeVoice> = {
   windup(synth, attack) {
     if (attack === "reel") {
       // The tape is taut, and hums ever higher. Then all of it comes along.
       const wobble = { rate: 42, depth: 26 }
-      const hum = { attack: 0.38, length: 0.1, loud: 0.26, wobble }
+      const hum = { attack: 0.56, length: 0.12, loud: 0.26, wobble }
       tone(synth, { type: "triangle", from: 294, to: 880, ...hum })
       return
     }

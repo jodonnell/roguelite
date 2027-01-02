@@ -14,9 +14,9 @@ export type EggName = `${Hatching}Comes`
 
 /** What is said of each as it hatches. Those who cost the least come first. */
 const HATCHING: Readonly<Record<HeroName, readonly [string, string]>> = {
-  beekeeper: ["The Beekeeper", "Please tell the bees yourself."],
+  beekeeper: ["The Beekeeper", "She has told the bees."],
   bellguard: ["The Bellguard", "One can hear him from here."],
-  grandmother: ["The Grandmother", "She has packed already. She always has."],
+  grandmother: ["The Grandmother", "She has packed already."],
   foxglove: ["The Foxglove", "It needs a pot by the window."],
   doorward: ["The Doorward", "Brings a door along, just in case."],
   miller: ["The Miller", "There is flour on the stairs now."],
@@ -45,7 +45,7 @@ export const eggs = Object.fromEntries(
           name,
           does: `Play as ${name.replace("The ", "the ")}.`,
           joke,
-          brings: ["Whoever goes next may be this hero."],
+          brings: ["May turn up when you choose a hero."],
           branch: hero,
           place: 0,
           levels: 1,

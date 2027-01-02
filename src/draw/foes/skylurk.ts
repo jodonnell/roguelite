@@ -205,7 +205,7 @@ const eyelet = (x: number): Shape =>
 
 /** The window of an attic that hangs about elsewhere, and has brought its own sky. */
 export const skylurk: FoeGlass = {
-  scale: 0.6,
+  scale: 0.79,
   gives: 0.6,
   parts: {
     frame: {
@@ -256,6 +256,7 @@ export const skylurk: FoeGlass = {
     },
     eye: {
       on: "frame",
+      gazes: 11,
       looks: {
         idle: moon("peers"),
         windup: moon("stares"),
@@ -289,6 +290,7 @@ export const skylurk: FoeGlass = {
     // Wide open. They stand out like two ears.
     windup: {
       pose: {
+        frame: { tall: 0.03, turn: -0.03 },
         left: { wide: -1.33 },
         right: { wide: -1.33 },
         latch: { y: 96, tall: -0.2 },
@@ -338,17 +340,17 @@ export const skylurk: FoeGlass = {
   },
   stirs({ foe, time, ahead }) {
     const isIdle = foe.mood === "idle"
-    const sway = Math.sin(time * 0.045) * (isIdle ? 0.035 : 0.015)
+    const sway = Math.sin(time * 0.045) * (isIdle ? 0.06 : 0.015)
     /** They can hardly wait to shut. */
     const late = Math.max(0, (beamOf(foe)?.lift ?? 0) - 0.68)
     const rattle = Math.sin(time * 1.7) * late * 0.5
     // Now and then it peeps out.
-    const peeps = isIdle ? Math.max(0, Math.sin(time * 0.05) - 0.55) : 0
+    const peeps = isIdle ? Math.max(0, Math.sin(time * 0.05) - 0.3) : 0
     return {
       frame: { turn: sway + ahead * 0.02 },
       left: { wide: rattle + late * 0.9 - peeps * 0.5 },
       right: { wide: late * 0.9 - rattle - peeps * 0.5 },
-      eye: isIdle ? { x: Math.sin(time * 0.03) * 8 } : {},
+      latch: { turn: isIdle ? sway * 2 : 0 },
     }
   },
   glow: { color: "#5a86d8", floor: "#a8d0ff" },

@@ -1,5 +1,6 @@
 import type { MoodName } from "@/src/draw/moods"
 import { CELL } from "@/src/sim/grid"
+import { cutSun } from "./attic"
 import type { Cells } from "./cells"
 import { fan, strips } from "./cuts"
 import { mixed } from "./doors"
@@ -22,6 +23,8 @@ type Window = Readonly<{
   /** Around 0, 0, and larger by so many pixels. */
   outline: (grow: number) => Points
   bars: (cut: Cutter, glass: Glass) => void
+  /** What is in it, where one doesn't look out at the world. */
+  view?: (cut: Cutter) => void
 }>
 type Home = Readonly<{
   /** All of its rooms lean toward this color, as far as they do. */
@@ -71,13 +74,16 @@ const slim: Window = {
 }
 /** A bull's eye, as they are in gables. */
 const round: Window = {
-  wide: 5,
-  high: 5,
-  outline: (grow) => ellipse(0, 0, c(1.85) + grow, c(1.85) + grow, 36),
+  wide: 6,
+  high: 6,
+  outline: (grow) => ellipse(0, 0, c(2.4) + grow, c(2.4) + grow, 36),
   bars(cut, glass) {
-    cut(limb([-c(1.85), 0, c(1.85), 0], [5]), glass)
-    cut(limb([0, -c(1.85), 0, c(1.85)], [5]), glass)
+    // Aslant, as nobody lands on that
+    const end = c(1.7)
+    for (const way of [-1, 1])
+      cut(limb([-end, way * end, end, -way * end], [7]), glass)
   },
+  view: (cut) => cutSun(cut, c(2.4)),
 }
 /** An open book, with the evening in place of what was written there. */
 const book: Window = {
@@ -141,7 +147,7 @@ const HOMES: readonly [Home, ...Home[]] = [
   // Old roses, and sheets with the sun behind them
   {
     night: "#a0587c",
-    frame: ["#c49ab0", "#d0a8ba", "#b68ca4"],
+    frame: ["#3c6c72", "#44767a", "#346068"],
     outside: "linen",
     window: round,
   },
@@ -359,7 +365,8 @@ export const cutHomeWindows = (
       cut: fan(0, 0, 17),
       lead: 8,
     })
-    cut(window.outline(0), { ...nothing, lead: 7 })
+    if (window.view) window.view(cut)
+    else cut(window.outline(0), { ...nothing, lead: 7 })
     window.bars(cut, {
       colors: frame,
       light: 0.42,

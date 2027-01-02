@@ -1,6 +1,6 @@
 # More weight in blows
 
-**Try it: `/?debug&oomph=2`.** 1 is a little of it, 3 is too much on purpose. It has a save of its own. Without it, nothing is different.
+**Strength 2 is the normal game now, and the switch is gone: see [oomph-in.md](oomph-in.md).** This is how it was tried out.
 
 [now-2.mp4](../shots/oomph/now-2.mp4) and [now-3.mp4](../shots/oomph/now-3.mp4) are the same fights, now on the left. Each is shown
 twice: first with the sound of now, then with the other. The ♪ is at the one that you hear. The end is slow.

@@ -1,6 +1,6 @@
 import { cosOf, sinOf } from "@/src/sim/angles"
 import { boxOf, overlaps } from "@/src/sim/body"
-import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
+import { CELL, SCREEN_COLUMNS, SCREEN_ROWS } from "@/src/sim/grid"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { draw } from "@/src/sim/random"
 import { launch, type Shot } from "@/src/sim/shots"
@@ -8,13 +8,13 @@ import {
   counterOf,
   fallOut,
   furyOf,
-  gasp,
   gather,
   goTo,
   HEALTH,
   inRoom,
   isFree,
   isHarmless,
+  isRoused,
   isTugged,
   openingIn,
   otherOf,
@@ -24,8 +24,9 @@ import {
   shake,
   sound,
   thud,
+  FLAT_STEPS,
   type Turn,
-  yields,
+  softness,
 } from "./duet"
 import { ROPE_TURNS } from "./duetRope"
 import { umbrella } from "./duetUmbrella"
@@ -35,10 +36,12 @@ import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 const WIDTH = 70
 const HEIGHT = 230
 
-const HOP_SPEED = 3.4
+const HOP_SPEED = 4.4
 /** She keeps him between the hero and herself, so far away from him. */
-const BEHIND_HIM = 210
-const ALONE_AWAY = 380
+const BEHIND_HIM = 180
+/** Later on they take the hero in the middle, with her so far on the other side. */
+const ACROSS = 400
+const ALONE_AWAY = 230
 
 const TIMBER_FROM = 170
 const TIMBER_SPEED = 7.5
@@ -50,12 +53,15 @@ const RISE_STEPS = 16
 
 const NOTES = 9
 const NOTES_APART = 200
+/** For so long each stands in the floor, and can be knocked out of it. */
+const NOTE_STAYS = 200
+const FLOOR = (SCREEN_ROWS - 2) * CELL
 const NOTE_SIZE = 44
 /** The first note hangs for so long, and each other for so much longer. */
 const NOTE_WAITS = 32
-const NOTE_AFTER = 9
-/** It is sung again after so long, between where the notes were. */
-const BACK_AGAIN = 74
+const NOTE_AFTER = 8
+/** All of them have let go by then. */
+const SUNG_STEPS = NOTE_WAITS + NOTES * NOTE_AFTER
 
 const JUMP_STEPS = 16
 const FLIGHT_SPEED = 46
@@ -103,22 +109,24 @@ const chokes = (foe: Foe, run: Run) => {
     overlaps(boxOf(foe), boxOf(shot))
   if (foe.mood === "rest" || !run.shots.some(isDusty)) return
   run.shots = run.shots.filter((shot) => !isDusty(shot))
-  fallOut(foe, run, "puffs")
+  fallOut(foe, run)
 }
 
 /** How far she has toppled, as an angle: a quarter turn is flat on the floor. */
 export const leanOf = (foe: Foe): number => {
   const { mood, attack, moodSteps } = foe
+  const isFlat = mood === "rest" && attack === "flat"
   // She gets up faster to quarrel.
-  if (mood === "rest" && ["quarrel", "flat"].includes(attack) && foe.aimX) {
+  if (mood === "rest" && attack === "quarrel" && foe.aimX) {
     return HALF_CIRCLE * Math.max(0, 1 - moodSteps / FALL_STEPS)
   }
-  if (attack !== "timber") return 0
-  if (mood === "strike") {
+  if (attack !== "timber" && !isFlat) return 0
+  // `aimY` tells whether she lay there already as she was knocked over.
+  if (mood === "strike" || (isFlat && !foe.aimY && moodSteps < FALL_STEPS)) {
     return HALF_CIRCLE * Math.min(1, moodSteps / FALL_STEPS) ** 2
   }
   if (mood !== "rest") return 0
-  const left = TIMBER_REST * paceOf(foe) - moodSteps
+  const left = (isFlat ? FLAT_STEPS : TIMBER_REST) * paceOf(foe) - moodSteps
   const part = Math.max(0, Math.min(1, left / RISE_STEPS))
   return HALF_CIRCLE * part * part * (3 - 2 * part)
 }
@@ -146,14 +154,32 @@ const hangNotes = (run: Run, { from, count, isUp }: Scale) => {
     launch(run, {
       look: "quaver",
       size: NOTE_SIZE,
-      damage: 18,
+      damage: 15,
       gravity: 0.9,
       x: from + i * NOTES_APART,
       y: CELL * 1.2 + NOTE_SIZE,
       vx: 0,
       vy: 0,
       waits: NOTE_WAITS + order * NOTE_AFTER,
+      landsAt: FLOOR,
     })
+  }
+}
+
+/** What she has sung stands in the floor for a while: it harms nobody, and can be struck. */
+const plantNotes = (run: Run) => {
+  for (const shot of run.shots) {
+    const isHers = shot.look === "quaver" && !shot.isFriendly
+    if (!isHers || shot.landsAt === undefined || shot.gravity === 0) continue
+    if (shot.y + shot.vy + shot.gravity < shot.landsAt) continue
+    Object.assign(shot, {
+      y: shot.landsAt,
+      vy: 0,
+      gravity: 0,
+      isDown: true,
+    })
+    shot.lasts = shot.age + NOTE_STAYS
+    run.events.push({ type: "bounced", x: shot.x, y: shot.y })
   }
 }
 
@@ -193,8 +219,8 @@ const TURNS: Readonly<Record<string, Turn>> = {
     },
   },
   /**
-   * Has a scale hang from the ceiling, and drops it, and then once more. Stand
-   * between two notes, and then step to where one was.
+   * Has a scale hang from the ceiling, and drops it. Stand between two notes, and then
+   * knock those that stick in the floor back at the two.
    */
   scale: {
     windupSteps: 46,
@@ -203,17 +229,11 @@ const TURNS: Readonly<Record<string, Turn>> = {
       settle(foe)
       foe.vx = 0
       if (foe.moodSteps === 1) {
-        // `aimY` is where the first note hangs, and below 0 if the last falls first.
         const middle = (SCREEN_COLUMNS * CELL - (NOTES - 1) * NOTES_APART) / 2
         const from = middle - CELL / 2 + draw(run, CELL)
-        foe.aimY = draw(run, 2) === 0 ? from : -from
-        hangNotes(run, { from, count: NOTES, isUp: foe.aimY > 0 })
+        hangNotes(run, { from, count: NOTES, isUp: draw(run, 2) === 0 })
       }
-      if (foe.moodSteps < BACK_AGAIN) return false
-      const from = Math.abs(foe.aimY) + NOTES_APART / 2
-      hangNotes(run, { from, count: NOTES - 1, isUp: foe.aimY > 0 })
-      foe.aimY = 0
-      return true
+      return foe.moodSteps > SUNG_STEPS
     },
   },
   /** Has him pump her. He says when it is over, or is kept from it. */
@@ -323,25 +343,30 @@ export const treble: FoeKind = {
   pace: paceOf,
   fury: furyOf,
   isHarmless,
-  yields,
+  softness,
   opening: (foe) => openingIn(foe, TURNS),
   counter: counterOf(isAnswer),
   isTugged,
-  feels: (foe, run) => gasp(foe, run, TURNS),
+  feels(foe, run, { look }) {
+    if (look === "puff") fallOut(foe, run)
+  },
   act(foe, run) {
     playDuet(foe, run, {
       turns: TURNS,
       solos: ["timber", "scale"],
       lament: "yodel",
       stroll(_, { hero }, him) {
-        const { x, away } = him
-          ? { x: him.x, away: BEHIND_HIM }
-          : { x: hero.x, away: ALONE_AWAY }
         const side = Math.sign((him ?? foe).x - hero.x) || 1
-        goTo(foe, inRoom(x + side * away), HOP_SPEED)
+        const to = !him
+          ? hero.x + side * ALONE_AWAY
+          : isRoused(foe, run)
+            ? hero.x - side * ACROSS
+            : him.x + side * BEHIND_HIM
+        goTo(foe, inRoom(to), HOP_SPEED)
       },
     })
     chokes(foe, run)
+    plantNotes(run)
     topple(foe)
   },
 }

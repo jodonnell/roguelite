@@ -11,9 +11,8 @@ const LONG = 16 * CELL
 const HALF = LONG / 2
 const POINTS = 12
 const WIDE = LONG / POINTS
-/** So long it is gone, and so long it takes to be laid again. */
-const GONE = 250
-const LAID = 40
+/** It is gone in so many steps, and stays so. */
+const GOES = 11
 
 const middles = Array.from(
   { length: POINTS },
@@ -85,18 +84,14 @@ export const createTableclothView = () => {
       const middle = (table.left + table.right) / 2
       // He stands at one end of it, and it comes to him.
       const way = him.x < middle ? -1 : 1
-      const gone = Math.min(1, bare / 11)
-      const back = Math.min(1, Math.max(0, (bare - GONE) / LAID))
-      const isOff = bare < GONE
-      // It is bunched up at his hand, and is spread again from the left.
-      const wide = isOff ? 1 - gone * gone * 0.9 : Math.max(0.02, back)
-      one.visible = isOff ? gone < 1 : back > 0
-      one.scale.set(wide, isOff ? 1 + gone * 0.5 : 1)
-      one.x = isOff
-        ? middle + way * (1 - wide) * (HALF + 60)
-        : table.left + HALF * wide
-      one.y = table.y - (isOff ? gone * 40 : 0)
-      one.skew.x = isOff ? 0 : Math.sin(time / 50) * 0.01
+      const gone = Math.min(1, Math.max(0, bare) / GOES)
+      // It is bunched up at his hand.
+      const wide = 1 - gone * gone * 0.9
+      one.visible = gone < 1
+      one.scale.set(wide, 1 + gone * 0.5)
+      one.x = middle + way * (1 - wide) * (HALF + 60)
+      one.y = table.y - gone * 40
+      one.skew.x = Math.sin(time / 50) * 0.01
     },
   }
 }

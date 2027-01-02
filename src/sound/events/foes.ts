@@ -14,30 +14,13 @@ import { hits } from "../heroes/moves"
 import { tinkle } from "../glass"
 import { playFeat } from "../feats"
 import { playHail } from "../hail"
+import { strikeBody, strikeDull } from "../hits"
 import { beats, boing, chime, flap, gulp, thump } from "../materials"
 import { bossLands } from "../moments"
 import { pitchOf, rising } from "../scale"
 import { voiceOfWeapon } from "../weapons"
-import {
-  bar,
-  bell,
-  later,
-  noise,
-  softer,
-  type Synth,
-  tone,
-  vary,
-} from "../synth"
+import { bell, later, noise, softer, tone, vary } from "../synth"
 import { LOUD_VARIES, type Sounds } from "./sounds"
-
-/** The damage of a middling blow. */
-const MIDDLING_BLOW = 10
-
-/** A blow that did little: dull, short, and with nothing that rings. */
-const clank = (synth: Synth) => {
-  thump(synth, 150, 0.2, 0.07, 0.3)
-  bar(synth, { pitch: vary(175, 0.04), length: 0.11, loud: 0.3 })
-}
 
 /** What foes do and suffer. What each of them sounds like is in `foes/`. */
 export const soundsOfFoes: Sounds = {
@@ -45,28 +28,19 @@ export const soundsOfFoes: Sounds = {
   foeWindup: (synth, { pace, ...told }) => windUp({ ...synth, pace }, told),
   foeStrike: (synth, told) => strikeOut(synth, told),
   foeRest: (synth, { foe, ...state }) => voiceOf(foe).rest?.(synth, state),
-  foeHit(
-    synth,
-    { foe, damage, isCrit, isDull, isBorne, weapon, streak, hero },
-  ) {
+  foeHit(synth, cue) {
+    const { foe, heft, isCrit, isDull, isBorne, weapon, streak, hero } = cue
     if (isDull) {
-      clank(synth)
+      strikeDull(synth, foe)
       return
     }
-    const hard = Math.min(1.5, Math.sqrt(damage / MIDDLING_BLOW))
-    const length = vary(0.12 + 0.05 * hard, 0.12)
-    // The low body of it is felt, while the bright parts would tire.
-    thump(synth, vary(105 / hard, 0.12), vary(0.37, 0.1) * hard, length, 0.12)
+    strikeBody(synth, foe, heft)
     voiceOf(foe).hit(softer(synth, vary(0.28, LOUD_VARIES)))
     if (isCrit) playCrit(synth)
     if (isBorne) standsFast(synth)
-    const found = voiceOfWeapon(weapon)
-    found?.hit(softer(synth, vary(0.4, LOUD_VARIES)), { streak })
-    if (hero) hits[hero]?.(softer(synth, vary(0.4, LOUD_VARIES)))
-    // Many small pecks are not to break as much glass as one great blow.
-    if (Math.random() < hard) {
-      tinkle(synth, 1 + Math.round(Math.random()), 0.04)
-    }
+    const loud = vary(0.3 + heft * 0.2, LOUD_VARIES)
+    voiceOfWeapon(weapon)?.hit(softer(synth, loud), { streak })
+    if (hero) hits[hero]?.(softer(synth, loud))
   },
   // Under the hit itself: what is felt more than it is heard, or the ring of a gong.
   heavyBlow(synth, { what }) {
@@ -77,21 +51,21 @@ export const soundsOfFoes: Sounds = {
         loud: 0.34,
         bent: 0.006,
       })
-      thump(synth, 46, 0.5, 0.3, 0.2)
+      thump(synth, 46, 0.26, 0.3, 0.2)
       return
     }
-    thump(synth, 44, what === "last" ? 0.8 : 0.6, 0.34, 0.25)
+    thump(synth, 44, what === "last" ? 0.45 : 0.28, 0.34, 0.25)
     const glass = what === "last" ? 5 : 2
     tinkle(later(synth, 0.05), glass, 0.045)
   },
   foeFell(synth, { kind }) {
     thump(synth, 58, 0.6, 0.3)
     // It comes apart into scraps, and into small panes.
-    const burst = { attack: 0.01, length: 0.38, loud: 0.24, q: 0.6 }
+    const burst = { attack: 0.01, length: 0.24, loud: 0.13, q: 0.6 }
     noise(synth, { from: 1700, to: 500, ...burst })
-    const pop = { after: 0.03, length: 0.2, loud: 0.24 }
-    tone(synth, { type: "triangle", from: 520, to: 1250, ...pop })
-    tinkle(later(synth, 0.05), 3, 0.05)
+    const pop = { after: 0.03, length: 0.16, loud: 0.13 }
+    tone(synth, { type: "triangle", from: 520, to: 1050, ...pop })
+    tinkle(later(synth, 0.05), 2, 0.05)
     const { fell } = voiceOf(kind)
     breakDown(synth, kind, !!fell)
     fell?.(synth)

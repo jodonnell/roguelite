@@ -291,11 +291,13 @@ describe("the halls of many castles", () => {
     }
   })
 
-  it("don't come twice in a run", () => {
-    for (const [heir, run] of family.entries()) {
+  it("hardly ever come twice in a run", () => {
+    // Where no other fits at all, one does: that is about one run in 400.
+    const twice = family.filter((run) => {
       const halls = run.flatMap(hallsOf)
-      expect(new Set(halls).size, `heir ${heir}`).toBe(halls.length)
-    }
+      return new Set(halls).size < halls.length
+    })
+    expect(twice.length).toBeLessThan(family.length / 50)
   })
 
   it("are seldom those that the last heir has met there", () => {

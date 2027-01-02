@@ -20,7 +20,7 @@ import { createEntranceView } from "./entrance"
 import { createExitsView } from "./exits"
 import { createFindsView } from "./finds"
 import { createFolkView } from "./folk"
-import { createFoesView, preloadFoes } from "./foes"
+import { createFoesView } from "./foes"
 import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { sendNext } from "./glass/uploads"
@@ -62,7 +62,7 @@ import { createRecallsView } from "./revenge/recalls"
 import { createClearedWords } from "./moments/cleared"
 import { createPrizeView } from "./moments/prize"
 import type { Hands } from "./pages/page"
-import { createOomph } from "./oomph"
+import { createBlowsView } from "./blows"
 import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
 import { createRoomName } from "./roomName"
@@ -86,7 +86,7 @@ import { createWornView } from "./upgrades/worn"
 type View = Readonly<{
   /** Called when there is a graphics card again, after it was taken away. */
   restore: () => void
-  /** Whether a run has to wait until its first room can be shown. */
+  /** Whether the game has to wait, until a run's first room or the next page can be shown. */
   isWaiting: (screen: Screen) => boolean
   /** Whether a place in the window is to the left (-1) or right of the hero, or on it. */
   sideOf: (place: Readonly<{ x: number; y: number }>, run: Run) => -1 | 0 | 1
@@ -140,10 +140,9 @@ export const createView = (
   const trade = createTradeView(hands)
   const folk = createFolkView(hands)
   const homeward = createHomewardWords(hands)
-  preloadFoes()
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
-  const foes = createFoesView(flashes, (foe) => oomph.bodyOf(foe))
+  const foes = createFoesView(flashes, (foe) => blows.bodyOf(foe))
   const geese = createGeeseView()
   const friend = createFriendView()
   const entrance = createEntranceView()
@@ -158,7 +157,7 @@ export const createView = (
   const effects = createEffects(hands.comfort, flashes, room.window)
   const hero = createHeroView(effects.sparks)
   const { comfort } = hands
-  const oomph = createOomph({ comfort, flashes, room, hero })
+  const blows = createBlowsView({ comfort, flashes, room, hero })
   const haste = createHasteView()
   const sweep = createSweepView(hero.view)
   const conjured = createConjuredView()
@@ -436,11 +435,11 @@ export const createView = (
     screen.name === "run" && !screen.isPaused && isUnready(screen)
   /** The page on which the room of the next run was last asked for. */
   let preparedOn: Screen["name"] | null = null
-  /** The run whose first room is being painted before it begins. */
+  /** The run whose first room isn't ready yet. */
   let foreseen: Run | null = null
 
   return {
-    isWaiting,
+    isWaiting: (screen) => screens.isHeld() || isWaiting(screen),
     sideOf({ x, y }, { hero }) {
       const place = new Point()
       app.renderer.events.mapPositionToPoint(place, x, y)
@@ -493,7 +492,7 @@ export const createView = (
       flashes.step()
       room.step(now, [...furniture.lights(), ...traps.lights()])
       for (const { step } of layers) step?.(now)
-      oomph.step(now)
+      blows.step(now)
       iris.step(now)
       plate.step(now)
       hud.step(now, seen)
@@ -519,9 +518,10 @@ export const createView = (
         if (next) prepare(next)
         foreseen = next
       }
-      if (foreseen && (screen.name === "run" || room.isReady(foreseen))) {
+      if (screen.name === "run") foreseen = null
+      if (foreseen && room.isReady(foreseen)) {
+        performance.mark("first room ready")
         foreseen = null
-        screens.paintOthers()
       }
       sendNext(app.renderer)
       const isSending = room.load(app.renderer, isWaiting(screen))
@@ -533,7 +533,7 @@ export const createView = (
       run.renderable = screen.name !== "run" || !isUnready(screen)
       if (screen.name === "run" && !screen.isPaused) {
         const shaken = effects.shake()
-        const shoved = oomph.shove(alpha)
+        const shoved = blows.shove(alpha)
         const x = shaken.x + shoved.x
         const y = shaken.y + shoved.y
         const pixels = root.scale.x * app.renderer.resolution
