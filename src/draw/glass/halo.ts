@@ -88,7 +88,8 @@ export const createHalo = (glass: Glass, reach?: number): Sprite => {
     ({ texture, left, top }) => {
       if (sprite.destroyed) return
       sprite.texture = texture
-      sprite.position.set(left, top)
+      // So that whoever made it may place it, before it is there as well as later.
+      sprite.pivot.set(-left, -top)
     },
     () => isShown(sprite),
   )

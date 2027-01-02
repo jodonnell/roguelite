@@ -171,9 +171,8 @@ export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
       if (!reign) return foe
       const lord = crown(foe)
       // It has seen this hero before, and has nothing more to say.
-      const { greeted, stolen, pact, hasCake } = reign
-      if (lord.reign)
-        Object.assign(lord.reign, { greeted, stolen, pact, hasCake })
+      const { greeted, hasCake } = reign
+      if (lord.reign) Object.assign(lord.reign, { greeted, hasCake })
       return lord
     })
 
@@ -348,14 +347,27 @@ const stepFoe = (run: Run, foe: Foe) => {
   slowInFlour(run, foe)
 }
 
+/** So long one may look around in its hall, and then a lord that one knows gets up faster. */
+const LOOKS_AROUND = 40
+const FASTER = 3
+
+const isKnown = ({ lordDoors, at }: Run) =>
+  lordDoors.some((door) => door.to === at && door.isKnown)
+
+/** How many steps at once it goes. */
+const stepsAtOnce = (foe: Foe, run: Run): number => {
+  const isEntering = foe.attack === "wake" || foe.attack === "entrance"
+  if (isEntering && foe.moodSteps > LOOKS_AROUND && isKnown(run)) return FASTER
+  return isHurried(foe, run) ? 2 : 1
+}
+
 export const stepFoes = (run: Run) => {
   for (const foe of run.rooms[run.at].foes) {
     lookAtHero(foe, run)
     stepFoe(run, foe)
-    if (!isHurried(foe, run)) continue
-    // It goes two steps at once, and is drawn so.
+    // It goes several steps at once, and is drawn so.
     const { wasX, wasY } = foe
-    stepFoe(run, foe)
+    for (let i = 1; i < stepsAtOnce(foe, run); i += 1) stepFoe(run, foe)
     Object.assign(foe, { wasX, wasY })
   }
 }

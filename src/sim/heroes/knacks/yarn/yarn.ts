@@ -76,6 +76,8 @@ export type Yarn = {
   isHeld: boolean
   /** Where she stood before this step back, until a blow has fallen there. */
   stood: Stood | null
+  /** Whose wind-up has earned her an answer already, by number. */
+  dared: number[]
   /** The foes that a tug has laid down in this step, by number. */
   laid: number[]
 }
@@ -96,9 +98,11 @@ export type YarnDeed =
   | "trip"
   | "snap"
   | "tip"
+  | "shove"
   | "hang"
   | "evade"
   | "riposte"
+  | "mend"
   | "call"
   | "wind"
 
@@ -113,9 +117,11 @@ const FORCES: Readonly<Record<YarnDeed, number>> = {
   trip: 0.45,
   snap: 0,
   tip: 0.15,
+  shove: 0.12,
   hang: 0.1,
   evade: 0.1,
   riposte: 0.4,
+  mend: 0,
   call: 0,
   wind: 0,
 }
@@ -135,6 +141,7 @@ export const createYarn = (): Yarn => ({
   hemSteps: 0,
   isHeld: false,
   stood: null,
+  dared: [],
   laid: [],
 })
 

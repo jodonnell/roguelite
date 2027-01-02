@@ -4,13 +4,18 @@ import {
   himIn,
   isIn,
   isOver,
+  isWorthIt,
   panX,
   panY,
   PAN_HALF,
   scalesIn,
 } from "@/src/sim/foes/hundredwightHeft"
 import type { Foe } from "@/src/sim/foes/foe"
-import { forceOf, isGallopedInto } from "@/src/sim/furniture/greatScales"
+import {
+  forceOf,
+  isGallopedInto,
+  LEAST_FALL,
+} from "@/src/sim/furniture/greatScales"
 import { CELL } from "@/src/sim/grid"
 import type { Hero } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
@@ -27,9 +32,6 @@ const MET_WORTH = 90
 const STRONG = 230
 /** Whatever is higher than this isn't the floor. */
 const LOW = 14 * CELL
-
-const isOpen = ({ attack, mood }: Foe) =>
-  attack === "over" || attack === "thrown" || mood === "idle"
 
 /** Whether this is in the pan that he isn't in, which is as good a place as any. */
 export const isInFreePan = (run: Run, { x, y }: Pick<Hero, "x" | "y">) => {
@@ -71,7 +73,9 @@ export const slamInPan = (
   const side = flip(heftOf(his).side)
   const isThere =
     isOver(door.x, side) && Math.abs(door.y - panY(scales, side)) < 4
-  return isThere && isIn(his, flip(side)) && !isOpen(his) ? THROWN_WORTH : 0
+  return isThere && isIn(his, flip(side)) && isWorthIt(his, side)
+    ? THROWN_WORTH
+    : 0
 }
 
 /** Watches the hero fall in the thoughts of a bot, and tells what its landing is worth. */
@@ -97,11 +101,12 @@ export const landingOn = (run: Run, hero: Hero) => {
     if (Math.abs(hero.y - panY(scales, side)) > 4) return 0
     const fall = Math.max(0, hero.y - from)
     const force = forceOf(run, scales, side, { fall, isPlunge })
-    const part = Math.min(1.3, force / STRONG)
+    if (!isPlunge && fall < LEAST_FALL) return 0
+    const part = Math.max(0.8, Math.min(1.3, force / STRONG))
     const [his] = foesAt(0)
     if (!his || his.kind !== "hundredwight" || his.safeSteps > 0) return 0
     if (isIn(his, flip(side))) {
-      return isOpen(his) || part < 0.5 ? 0 : THROWN_WORTH * part
+      return isWorthIt(his, side) ? THROWN_WORTH * part : 0
     }
     const { isUp, side: lands } = heftOf(his)
     const isMet = isUp && his.attack !== "thrown" && lands === flip(side)

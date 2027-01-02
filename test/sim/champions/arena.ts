@@ -28,26 +28,17 @@ type Options = Readonly<{
   above?: number
   picture?: string
   stats?: Partial<Stats>
-  /** Whether its bargain still stands, if it offers one. */
-  isAtPeace?: boolean
 }>
 
 /** A hero and a champion, alone in a hall. */
 export const meet = (
   kind: FoeName,
-  {
-    aside = 5,
-    above = 0,
-    picture = HALL,
-    stats,
-    isAtPeace = false,
-  }: Options = {},
+  { aside = 5, above = 0, picture = HALL, stats }: Options = {},
 ) => {
   const run = runIn(picture, { stats })
   const { hero } = run
   const x = hero.x + aside * CELL
   const foe = crown(createFoe(kind, 50, x, hero.y - above * CELL))
-  if (foe.reign?.pact && !isAtPeace) foe.reign.pact = "refused"
   run.rooms[run.at].foes = [foe]
   run.rooms[run.at].lostFoes = 1
   return { run, hero, foe }

@@ -2,6 +2,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { statsOf } from "@/src/sim/heirs"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { hurtHero } from "@/src/sim/hurt"
+import type { FoeName } from "@/src/sim/foes"
 import type { RoomName } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
@@ -59,20 +60,25 @@ const pressing = (beats: readonly Beat[], at: number) =>
 
 /** All that she does, one after the other, in a hall with some who take it. */
 const moves =
-  (beats: readonly Beat[], steps: number, foes: number[] = []) =>
+  (
+    beats: readonly Beat[],
+    steps: number,
+    foes: number[] = [],
+    kind: FoeName = "candleback",
+    column = 4,
+  ) =>
   (): Scene =>
     inRoom({
       room: "bellChamber",
       floor: 15,
       hero: "beekeeper",
-      column: 4,
+      column,
       steps,
       stage(run: Run) {
         alone(run)
         run.heir = { ...run.heir, quirk: "storyteller" }
-        for (const column of foes) {
-          const away = column - 4
-          const foe = put(run, "candleback", { away, health: 900 })
+        for (const at of foes) {
+          const foe = put(run, kind, { away: at - column, health: 900 })
           Object.assign(foe, { stunSteps: 1e6, facing: -1 })
         }
       },
@@ -94,6 +100,38 @@ export const beekeeperFilms: Readonly<Record<string, () => Scene>> = {
     ],
     460,
     [13],
+  ),
+  /** Each stroke that she has at one who takes it: ahead, up, from the air, down and the call. */
+  "bees-strokes": moves(
+    [
+      [20, 2, "attack"],
+      [50, 2, "attack"],
+      [64, 2, "attack"],
+      [78, 2, "attack"],
+      [120, 2, "spell"],
+      [190, 12, "jump"],
+      [198, 2, "attack"],
+      [250, 14, "jump"],
+      [266, 2, "attack", "down"],
+      [320, 2, "attack", "up"],
+      [360, 30, "dash"],
+      [374, 2, "attack", "down"],
+    ],
+    420,
+    [13.6],
+    "candleback",
+    12,
+  ),
+  /** All on one that is too heavy to throw, and then the call. */
+  "bees-call": moves(
+    [
+      [10, 74, "attack"],
+      [100, 2, "spell"],
+    ],
+    160,
+    [14.2],
+    "pewter",
+    12,
   ),
   /** Honey first, then three stay at home, and who strikes at her has them all. */
   "bees-answer": () =>

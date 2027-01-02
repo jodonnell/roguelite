@@ -2,7 +2,7 @@ import { bricks, fan, shards, strips } from "../cuts"
 import { arch, box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, board, cells, shelf, waking } from "./joinery"
+import { at, beam, board, cells, waking } from "./joinery"
 
 const WOOD = { colors: ["#7a5644", "#86604c", "#6c4c3c"] }
 const PLASTER = ["#8a86a0", "#9490aa", "#807c96"]
@@ -13,8 +13,7 @@ const balconies = (cut: Cutter) => {
   for (const [from, to, y] of [
     [9, 13, 28],
     [19, 23, 28],
-    [8, 13, 16],
-    [19, 24, 16],
+    [19, 22, 19],
   ]) {
     const isLeft = from < 16
     const [wall, edge] = isLeft ? [to, from + 0.7] : [from, to - 0.7]
@@ -26,8 +25,6 @@ const balconies = (cut: Cutter) => {
     board(cut, [from, y - 1.06, to - from, 0.24], { ...WOOD, light: 0.42 })
     board(cut, [from, y, to - from, 0.44], wood)
   }
-  shelf(cut, 1, 6, 19, wood)
-  shelf(cut, 26, 31, 19, wood)
   // The vane on the ridge: a hen that points where the wind has gone
   beam(cut, [16, 7, 16, 2.8], 0.2, { colors: ["#8a86a8"], light: 0.5 })
   board(cut, [13, 4, 6, 0.36], { colors: ["#a07c44", "#8c6c3a"], light: 0.56 })
@@ -195,7 +192,7 @@ export const twoStairs: Character = {
     garden(cut)
     // A jackdaw's nest hangs under the eaves, by two cords.
     for (const side of [-0.7, 0.7]) {
-      const cord = [24.5 + side * 0.4, 11, 24.5 + side, 14.5] as const
+      const cord = [20.5 + side * 0.4, 11, 20.5 + side, 13.5] as const
       beam(cut, cord, 0.08, { colors: ["#8a7a6c", "#9a8a78"], light: 0.5 })
     }
   }),

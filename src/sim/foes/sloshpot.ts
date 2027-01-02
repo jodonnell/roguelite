@@ -4,6 +4,7 @@ import type { Run } from "@/src/sim/state"
 import {
   type Foe,
   type FoeKind,
+  type Part,
   flyBy,
   setMood,
   turnToHero,
@@ -12,52 +13,107 @@ import {
 
 const NOTICES = 15 * CELL
 const IDLE_STEPS = 50
-const WINDUP_STEPS = 48
+/** Long enough for all of its jam to climb out of it, and to be held up. */
+export const WINDUP_STEPS = 72
+/** In this step of its strike the ball has left it. */
+export const LETS_GO = 3
 const STRIKE_STEPS = 18
 const REST_STEPS = 100
-/** It keeps so far aside of the hero, and its bottom so high over the hero's feet. */
+/** It keeps so far aside of the hero, and so far from another one. */
 const ASIDE = 4.5 * CELL
+const APART = 3.5 * CELL
+/** Its bottom is so high over the hero's feet. */
 const HIGH = 3.4 * CELL
 /** Empty, it sinks until it is as high as this. */
 const LOW = 0.5 * CELL
 const TOP_SPEED = 3.6
 const ACCELERATION = 0.08
 const SINKS = 0.09
-/** It stays so far under a ceiling. */
-const UNDER = 20
+/** It stays so far under a ceiling, as it holds its ball up there. */
+const UNDER = 84
 
 const BALL = { size: 54, damage: 16, gravity: 0.21 }
 const BALL_SPEED = 7.5
 /** A ball is in the air for at least this long, so that it can be seen, and met. */
 const LEAST_FLIGHT = 58
 
-/** Flaps to a place beside the hero, so high over those feet, but not into a ceiling. */
+const WIDTH = 194
+/** What it has beside its body: its two lids, and the ball that it holds up behind it. */
+const LIDS = { behind: 0, up: 108, width: 240, height: 96 }
+const HELD = { behind: 54, up: 150, width: 114, height: 120 }
+/** A crowned one holds its crown up there too. */
+const CROWNED = { ...HELD, up: 168, height: 160 }
+/** From this step of its wind-up on, its ball is large enough to be hit. */
+const HAS_BALL = 18
+const HAS_CROWN = 12
+
+/** A champion is larger, and so is all that it has. */
+const partOf = (
+  { x, y, facing, width }: Foe,
+  { behind, up, width: wide, height }: typeof LIDS,
+): Part => {
+  const size = width / WIDTH
+  const middle = x - facing * behind * size
+  return {
+    box: {
+      left: middle - (wide / 2) * size,
+      right: middle + (wide / 2) * size,
+      top: y - (up + height / 2) * size,
+      bottom: y - (up - height / 2) * size,
+    },
+    hurts: false,
+  }
+}
+
+const hasBall = ({ mood, moodSteps, attack, reign }: Foe) =>
+  !attack &&
+  ((mood === "windup" && moodSteps >= (reign ? HAS_CROWN : HAS_BALL)) ||
+    (mood === "strike" && moodSteps <= LETS_GO))
+
+/** How high it wants to be: so high over the hero's feet, but not into a ceiling. */
+const heightFor = (foe: Foe, { hero, rooms, at }: Run, high: number) => {
+  const roof = ceilingAbove(rooms[at].grid, foe.x, foe.y - foe.height)
+  return Math.max(roof + foe.height + UNDER, hero.y - high)
+}
+
+/** Flaps to a place beside the hero, and as high as it is told to. */
 const flapTo = (foe: Foe, run: Run, high: number, acceleration: number) => {
-  const { hero } = run
-  const { grid } = run.rooms[run.at]
-  const side = foe.x < hero.x ? -1 : 1
-  const roof = ceilingAbove(grid, foe.x, foe.y - foe.height)
-  const y = Math.max(roof + foe.height + UNDER, hero.y - high)
-  const x = hero.x + side * ASIDE
+  const side = foe.x < run.hero.x ? -1 : 1
+  // Those that were here first are nearer, so that no two are in one place.
+  const before = run.rooms[run.at].foes.filter(
+    ({ kind, id, x }) =>
+      kind === foe.kind && id < foe.id && x < run.hero.x === side < 0,
+  )
+  const x = run.hero.x + side * (ASIDE + before.length * APART)
+  const y = heightFor(foe, run, high)
   flyBy(foe, x - foe.x, y - foe.y, TOP_SPEED, acceleration)
 }
 
 /** It only flings from up there, unless something has kept it down for long. */
-const isUp = (foe: Foe, { hero }: Run) =>
-  hero.y - foe.y > HIGH * 0.75 || foe.moodSteps > 3 * IDLE_STEPS
+const isUp = (foe: Foe, run: Run) =>
+  foe.y < heightFor(foe, run, HIGH) + HIGH * 0.25 ||
+  foe.moodSteps > 3 * IDLE_STEPS
 
 const fling = (foe: Foe, run: Run) => {
+  const { hero } = run
   const { x, distance } = wayToHero(foe, run)
   const steps = Math.max(LEAST_FLIGHT, distance / BALL_SPEED)
-  const y = foe.y - foe.height
-  const down = run.hero.y - run.hero.height / 2 - y
+  const roof = ceilingAbove(run.rooms[run.at].grid, foe.x, foe.y - foe.height)
+  const y = Math.max(roof + BALL.size + 8, foe.y - foe.height)
+  const down = hero.y - hero.height / 2 - y
+  const upBy = (gravity: number) => (gravity * steps) / 2 - down / steps
+  const highest = upBy(BALL.gravity) ** 2 / (2 * BALL.gravity)
+  // Where there is no room for an arc, it throws it flat.
+  const isLow = down > 0 && y - BALL.size - highest < roof
+  const gravity = isLow ? (2 * down) / steps ** 2 : BALL.gravity
   launch(run, {
     look: "ball",
     ...BALL,
+    gravity,
     x: foe.x,
     y,
     vx: x / steps,
-    vy: down / steps - (BALL.gravity * steps) / 2,
+    vy: -upBy(gravity),
     by: foe.id,
   })
 }
@@ -70,8 +126,8 @@ const fling = (foe: Foe, run: Run) => {
 export const sloshpot: FoeKind = {
   name: "Sloshpot",
   mark: "s",
-  width: 146,
-  height: 88,
+  width: WIDTH,
+  height: 117,
   health: 20,
   weight: 1.4,
   touch: 12,
@@ -79,6 +135,10 @@ export const sloshpot: FoeKind = {
   flies: true,
   // Somebody to stand behind.
   goesWith: ["candleback", "crumbailiff", "puddlewick", "buttress"],
+  parts: (foe) => [
+    partOf(foe, LIDS),
+    ...(hasBall(foe) ? [partOf(foe, foe.reign ? CROWNED : HELD)] : []),
+  ],
   act(foe, run) {
     switch (foe.mood) {
       case "idle": {
@@ -101,7 +161,7 @@ export const sloshpot: FoeKind = {
       case "strike":
         foe.vx *= 0.9
         foe.vy *= 0.9
-        if (foe.moodSteps === 1) fling(foe, run)
+        if (foe.moodSteps === LETS_GO) fling(foe, run)
         if (foe.moodSteps >= STRIKE_STEPS) setMood(foe, "rest")
         break
       case "rest":

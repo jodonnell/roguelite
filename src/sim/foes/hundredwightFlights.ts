@@ -7,11 +7,10 @@ import { type Foe, setMood } from "./foe"
 import {
   flip,
   heftOf,
-  isDistracted,
+  isHoldingOn,
   isIn,
   isMeeting,
   isOver,
-  MEET_FORCE,
   ouncesIn,
   panX,
   panY,
@@ -29,19 +28,19 @@ import {
 /** What pulls him down. It is little for so much weight, so that it can be watched. */
 export const PULL = 1.1
 
-/** How much of a landing in the other pan reaches him, by how often he has cracked. */
-const GAINS = [2.6, 1.15, 1.35] as const
+/** How much of a landing in the other pan reaches him. */
+const GAINS = 1.3
 const HIGHEST = 600
-/** Thrown as high as this, he turns over, and comes down on his back. */
-export const OVER_FROM = 280
-/** With both hands on the chains he is hardly lifted. */
-const GRIPS_HEIGHT = 80
+/** He always goes up at least as high as this, and comes down on his back. */
+export const LEAST_THROW = 280
 /** A pan that comes up as he comes down throws him so high. */
 const MET_HEIGHT = 560
 
 /** Nothing hurts him like his own weight. */
 const FALL_HURTS = 20
 const FALL_HURTS_BY = 0.1
+/** Nor does a floor that doesn't hold him. */
+const STUCK_HURTS = 40
 export const MET_HURTS = 36
 
 /** How high the hero is thrown over a pan that is up, besides how far he has fallen. */
@@ -62,7 +61,9 @@ export const speedUp = (height: number, pull = PULL) =>
 /** Where his feet belong while he is in this pan. */
 export const footOf = (foe: Foe, run: Run) => {
   const scales = scalesIn(run)
-  return scales ? panY(scales, heftOf(foe).side) : foe.homeY
+  const { side, beside } = heftOf(foe)
+  if (!scales) return foe.homeY
+  return beside === null ? panY(scales, side) : scales.homeY
 }
 
 /** Nothing that hits him changes how he flies: he is too heavy for that. */
@@ -89,13 +90,6 @@ export const throwUp = (foe: Foe, run: Run, height: number, what: string) => {
   antic(foe, run, what)
 }
 
-/** Whether he holds on to the chains, as he isn't up to anything. */
-const isHoldingOn = ({ mood }: Foe) => mood === "idle"
-
-/** He has let go of the chains, as he is about to do something, or has his mind elsewhere. */
-const isBusy = (foe: Foe) =>
-  foe.mood === "windup" || foe.mood === "strike" || isDistracted(foe)
-
 /** The hero has come down this hard in the pan that he isn't in. */
 export const pressed = (
   foe: Foe,
@@ -107,15 +101,13 @@ export const pressed = (
   if (foe.safeSteps > 0 || !isIn(foe, flip(side))) return
   // On his back he goes up with his pan, and stays where he is.
   if (foe.attack === "over") return
+  // He goes up with his pan, and comes down with it.
   if (isHoldingOn(foe)) {
-    throwUp(foe, run, GRIPS_HEIGHT, "holds on")
+    antic(foe, run, "holds on")
     return
   }
-  // Any good blow that takes him by surprise turns him over.
-  const isSurprised = isDistracted(foe) || force >= MEET_FORCE
-  const least = isBusy(foe) && isSurprised ? OVER_FROM : 0
-  const height = Math.min(highest, Math.max(least, force * GAINS[foe.cracks]))
-  throwUp(foe, run, height, height < OVER_FROM ? "hops" : "thrown")
+  const height = Math.min(highest, Math.max(LEAST_THROW, force * GAINS))
+  throwUp(foe, run, height, "thrown")
 }
 
 /** Throws up a hero that stands in this pan. */
@@ -165,9 +157,17 @@ export const shake = (foe: Foe, run: Run) => {
 export const hurtHimself = (foe: Foe, run: Run, damage: number) =>
   hurtFoe(run, foe, damage, foe.facing, { push: 0 })
 
+/** He is on his back, and nothing that he was about comes to anything. */
+const turnOver = (foe: Foe, run: Run) => {
+  foe.attack = "over"
+  setMood(foe, "rest")
+  setHeft(foe, { row: [], left: 0 })
+  antic(foe, run, "over")
+}
+
 /** He is down again. */
 const land = (foe: Foe, run: Run, foot: number) => {
-  const { side, from, height } = heftOf(foe)
+  const { side, from, height, beside } = heftOf(foe)
   const scales = scalesIn(run)
   const isThrown = foe.attack === "thrown"
   const isMet = !!scales && isMeeting(scales, foe)
@@ -180,29 +180,18 @@ const land = (foe: Foe, run: Run, foot: number) => {
   foe.vy = foot - foe.y
   setHeft(foe, { isUp: false })
   const fallen = Math.max(0, foot - from)
-  if (scales) {
+  if (scales && beside === null) {
     slam(scales, side)
     for (const ounce of ouncesIn(run, flip(side))) burst(run, ounce)
     fling(run, flip(side), fallen)
   }
   if (!isThrown) {
     antic(foe, run, "lands")
-    setHeft(foe, { shakes: true })
+    if (beside === null) setHeft(foe, { shakes: true })
+    else hurtHimself(foe, run, STUCK_HURTS)
     return
   }
-  if (height < OVER_FROM) {
-    antic(foe, run, "stands")
-    // It was no throw, but it has cost him his balance.
-    foe.attack = "reels"
-    setMood(foe, "rest")
-    antic(foe, run, "reels")
-    return
-  }
-  // With the little ones on him he shakes the floor however he comes down.
-  if (foe.cracks > 0) setHeft(foe, { shakes: true })
-  foe.attack = "over"
-  setMood(foe, "rest")
-  antic(foe, run, "over")
+  turnOver(foe, run)
   hurtHimself(foe, run, FALL_HURTS + height * FALL_HURTS_BY)
 }
 
@@ -228,7 +217,8 @@ export const fly = (foe: Foe, run: Run): boolean => {
 
 /** Sits in his pan, wherever that goes. */
 export const sit = (foe: Foe, run: Run) => {
-  const x = panX(scalesIn(run), heftOf(foe).side, foe)
+  const { side, beside } = heftOf(foe)
+  const x = beside ?? panX(scalesIn(run), side, foe)
   foe.vx = Math.max(-6, Math.min(6, x - foe.x))
   foe.vy = footOf(foe, run) - foe.y
 }

@@ -122,6 +122,5 @@ export const candleback = dress("candleback", {
     },
     rest: { pose: { crown: { turn: 0.3, y: 4 } } },
   },
-  fits: 0.92,
   splinters: [COCOA, "#fff4f0", ROSE, MINT, GOLD],
 })

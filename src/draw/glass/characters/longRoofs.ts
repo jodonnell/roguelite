@@ -1,4 +1,4 @@
-import { bricks, strips } from "../cuts"
+import { bricks, fan, strips } from "../cuts"
 import { arch, box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
@@ -62,47 +62,81 @@ const leftBy = (cut: Cutter, x: number, lit: readonly string[]) => {
   }
 }
 
-/** The far side of the street, with a clock that is a hundred years late. */
+/** How far down its square part begins, and where its clock is. */
+const TOWER = { half: 4.6, eaves: 3.6, foot: 15, clock: 7, size: 2.9 }
+
+/** The church of the wedding, over all roofs, with a clock that is a hundred years late. */
 const clockTower = (cut: Cutter, x: number) => {
-  cut(box(at(x - 2.4), at(4), at(4.8), at(9)), {
+  const { half, eaves, foot, clock, size } = TOWER
+  cut(box(at(x - half), at(eaves), at(half * 2), at(foot - eaves)), {
     colors: STONE,
-    light: 0.32,
-    cut: bricks(70, 38, 4),
+    light: 0.34,
+    cut: bricks(150, 84, 4),
     inner: 2.2,
   })
-  cut([at(x - 3), at(4.1), at(x), at(0.9), at(x + 3), at(4.1)], {
-    colors: COPPER,
-    light: 0.44,
-    cut: strips(0, 46),
-  })
-  cut(ellipse(at(x), at(6.4), 100, 100, 28), { colors: COPPER, light: 0.55 })
-  cut(ellipse(at(x), at(6.4), 84, 84, 28), {
-    colors: ["#ffdf94", "#ffeab4"],
-    light: 0.9,
-    unlit: 0.6,
-    cut: (px, py) =>
-      Math.floor(((Math.atan2(py - at(6.4), px - at(x)) + 7) / Math.PI) * 6),
-    shines: true,
-  })
-  for (const [dx, dy, thick] of [
-    [0.1, -1.05, 7],
-    [-0.65, -0.35, 9],
-  ]) {
+  for (const side of [-1, 1]) {
     cut(
-      limb([at(x), at(6.4), at(x + dx), at(6.4 + dy)], [thick, thick * 0.5]),
-      {
-        colors: ["#2a2050"],
-        light: 0.4,
-        lead: 3,
-      },
+      limb(
+        [at(x + side * half), at(eaves), at(x + side * half), at(foot)],
+        [20],
+      ),
+      { colors: COPPER, light: 0.36, cut: bricks(200, 150, 2) },
+    )
+    // A small spire at each corner
+    cut(
+      [
+        at(x + side * half - 0.7), at(eaves), at(x + side * half), at(1.1),
+        at(x + side * half + 0.7), at(eaves),
+      ], // prettier-ignore
+      { colors: COPPER, light: 0.42 },
     )
   }
+  cut(
+    [
+      at(x - half),
+      at(eaves + 0.3),
+      at(x),
+      at(-1.4),
+      at(x + half),
+      at(eaves + 0.3),
+    ],
+    {
+      colors: COPPER,
+      light: 0.44,
+      cut: strips(0, 92),
+    },
+  )
+  const middle = at(clock)
+  cut(ellipse(at(x), middle, at(size) + 26, at(size) + 26, 48), {
+    colors: COPPER,
+    light: 0.5,
+    cut: fan(at(x), middle, 24),
+  })
+  cut(ellipse(at(x), middle, at(size), at(size), 48), {
+    colors: ["#ffdf94", "#ffeab4"],
+    light: 0.95,
+    unlit: 0.6,
+    cut: fan(at(x), middle, 12, [at(size * 0.3), at(size * 0.72)]),
+    shines: true,
+    lead: 6,
+  })
+  // It stopped while they waited for him
+  for (const [dx, dy, thick] of [
+    [-0.34, -2.3, 13],
+    [-1.1, -0.95, 17],
+  ]) {
+    cut(
+      limb([at(x), middle, at(x + dx), at(clock + dy)], [thick, thick * 0.5]),
+      { colors: ["#2a2050"], light: 0.4, lead: 3 },
+    )
+  }
+  cut(ellipse(at(x), middle, 20), { colors: ["#2a2050"], light: 0.4 })
 }
 
 /** Houses side by side, at night. Out of two of their windows hang knotted sheets. */
 export const longRoofs: Character = {
   isOpenAir: true,
-  shine: { x: at(48), y: at(6) },
+  shine: { x: at(48), y: at(TOWER.clock) },
   back(cut) {
     for (const side of [0, 1]) {
       const from = (x: number) => (side ? WIDE - x : x)
@@ -117,12 +151,12 @@ export const longRoofs: Character = {
         chimney(cut, from(x), top, 12)
       }
     }
-    roof(cut, [40, 56, 9.4, 14], 0.28)
     leftBy(cut, 23.4, ["#ffcf7a", "#ffe0a0", "#ffbe62"])
     leftBy(cut, WIDE - 23.4, ["#ffb0c8", "#ffd0dc", "#f898b8"])
     clockTower(cut, 48)
+    roof(cut, [40, 56, 11.4, 15], 0.28)
     // A wire goes from house to house, for nobody knows whom.
-    beam(cut, [25.9, 3.4, 45.6, 4.6], 4, { colors: COPPER, light: 0.4 })
-    beam(cut, [50.4, 4.6, 70.1, 3.4], 4, { colors: COPPER, light: 0.4 })
+    beam(cut, [25.9, 3.4, 43.4, 4.6], 4, { colors: COPPER, light: 0.4 })
+    beam(cut, [52.6, 4.6, 70.1, 3.4], 4, { colors: COPPER, light: 0.4 })
   },
 }

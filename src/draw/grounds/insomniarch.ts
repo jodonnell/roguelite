@@ -1,14 +1,12 @@
 import { CELL } from "@/src/sim/grid"
-import { CONE } from "@/src/sim/foes/insomniarchAttacks"
-import { earOf, vigilOf } from "@/src/sim/foes/insomniarchEars"
-import { LISTENS } from "@/src/sim/foes/insomniarch"
+import { CONE, LENGTH } from "@/src/sim/foes/insomniarchAttacks"
+import { vigilOf } from "@/src/sim/foes/insomniarchEars"
 import { INK } from "../look"
 import { type Ground, type Scene, warn } from "./ground"
 
 const HEARD = "#ffd878"
-const FADES = 90
 
-/** Sound that lies on the floor where it was made: that is where he thinks one is. */
+/** Sound that lies on the floor where it was made: that is where he will strike. */
 const drawNoise = (
   { paint, time }: Scene,
   x: number,
@@ -26,54 +24,30 @@ const drawNoise = (
   }
 }
 
-/** What the Insomniarch has heard, where he will strike for it, and how well he listens. */
-export const insomniarch = (): Ground => {
-  let heard = { x: 0, at: -FADES }
-  return {
-    draw(foe, scene) {
-      const { paint, time } = scene
-      const { at, doubt, heard: now, cone } = vigilOf(foe)
-      if (now !== null) heard = { x: now, at: time }
-      const since = time - heard.at
-      const isAimed = foe.mood === "windup" || foe.mood === "strike"
-      if (since < FADES && !isAimed)
-        drawNoise(scene, heard.x, foe.y, 1 - since / FADES)
-      const floor = () => foe.y
-      const part = Math.min(1, foe.moodSteps / 40)
-      if (foe.mood === "windup" && foe.attack === "snuff") {
-        drawNoise(scene, foe.aimX, foe.y, 1)
-        warn(scene, [foe.aimX - CONE.half, foe.aimX + CONE.half], floor, part)
-        // Its shadow comes down before it does.
-        if (cone) {
-          paint
-            .moveTo(cone.x, cone.y + 14)
-            .lineTo(foe.aimX, foe.y - 10)
-            .stroke({ color: "#ff7a3a", width: 3, alpha: part * 0.5 })
-        }
-      }
-      if (foe.mood === "windup" && foe.attack === "crook") {
-        const from = foe.x - foe.facing * 0.6 * CELL
-        warn(scene, [from, foe.x + foe.facing * 5.6 * CELL], floor, part)
-      }
-      if (at <= 0) return
-      // His ear is open. It closes again, and that is seen as well.
-      const ear = earOf(foe)
-      const left = Math.max(0, 1 - at / LISTENS)
-      const beat = 1 + 0.07 * Math.sin(time * 0.35)
-      for (const [color, width] of [
-        [INK, 15],
-        [doubt > 0 ? "#ff7a3a" : "#fff2b0", 7],
-      ] as const) {
+/** Where the Insomniarch will strike, and where he will lie. */
+export const insomniarch = (): Ground => ({
+  draw(foe, scene) {
+    if (foe.mood !== "windup") return
+    const { paint } = scene
+    const { cone } = vigilOf(foe)
+    const floor = () => foe.y
+    const part = Math.min(1, foe.moodSteps / 40)
+    if (foe.attack === "snuff") {
+      drawNoise(scene, foe.aimX, foe.y, 1)
+      warn(scene, [foe.aimX - CONE.half, foe.aimX + CONE.half], floor, part)
+      // Its shadow comes down before it does.
+      if (cone) {
         paint
-          .arc(
-            ear.x,
-            ear.y,
-            76 * beat,
-            -Math.PI / 2,
-            -Math.PI / 2 + Math.PI * 2 * (doubt > 0 ? 1 : left) + 0.01,
-          )
-          .stroke({ color, width, cap: "round" })
+          .moveTo(cone.x, cone.y + 14)
+          .lineTo(foe.aimX, foe.y - 10)
+          .stroke({ color: "#ff7a3a", width: 3, alpha: part * 0.5 })
       }
-    },
-  }
-}
+    }
+    if (foe.attack === "crook") {
+      const from = foe.x - foe.facing * 0.6 * CELL
+      warn(scene, [from, foe.x + foe.facing * 5.6 * CELL], floor, part)
+    }
+    if (foe.attack === "topple")
+      warn(scene, [foe.x, foe.x + foe.facing * (LENGTH + 72)], floor, part)
+  },
+})

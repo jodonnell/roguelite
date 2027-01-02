@@ -26,7 +26,7 @@ It is a pork pie that guards its mat with a rolling pin, as before. Now all of i
 | `player` against one alone: hits in 160 fights                | 18           | 7            |
 
 Health, harm, and the size and speed of the pin are as they were. While it winds up, what it flings out can be hit and harms nobody.
-In the room `splitPantry` it stands three marks further left, as a wall was in its way.
+In the room `splitPantry` it stands four marks further left, as a wall was in its way.
 
 ## What isn't as asked
 - **`told` didn't double at the last step**, where the sheet takes it: there it crouches. It is 2.5 times as much just before.

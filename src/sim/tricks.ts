@@ -37,8 +37,8 @@ const FLAME_FROM = 78
 const FLAME_APART = 74
 const FLAME_SIZE = 46
 /** What a flame takes, as a part of the damage, and how long it burns. */
-const FLAME_PART = 0.7
-const FLAME_STEPS = 170
+const FLAME_PART = 0.8
+const FLAME_STEPS = 100
 /** So long a jar is quiet, whatever is swung, and what one that got out takes. */
 const STRAY_REST = 75
 const STRAY_PART = 0.8

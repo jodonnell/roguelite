@@ -32,7 +32,7 @@ const toque: Glass = [
   ...coronet(76, 40, 4, "#7ae0ff"),
 ]
 
-/** What has been eaten on credit so far. It hangs down to the floor. */
+/** All that it is owed. It hangs down to the floor. */
 const bill: Glass = [
   {
     points: [
@@ -70,6 +70,7 @@ export const crumbailiff = dress("crumbailiff", {
       glass: bill,
     },
   },
+  fits: 0.9,
   poses: {
     // It has forgotten about the pin.
     "strike trick": {
@@ -78,8 +79,8 @@ export const crumbailiff = dress("crumbailiff", {
         hat: { turn: -0.12 },
         nearArm: { turn: 0.3 },
         nearHand: { turn: -0.9 },
-        farArm: { turn: -0.4 },
-        farHand: { turn: -0.6 },
+        farArm: { turn: -1.25 },
+        farHand: { turn: 5.93 },
         bill: { turn: 0.3 },
       },
       steps: 6,
@@ -102,6 +103,5 @@ export const crumbailiff = dress("crumbailiff", {
       ease: overshoot,
     },
   },
-  fits: 0.86,
   splinters: ["#e8a04a", PLUM, CREAM, GOLD, INK_BLUE],
 })

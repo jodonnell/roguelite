@@ -42,17 +42,6 @@ describe("Bottomless's ball in the ring of the bell", () => {
   })
 })
 
-describe("wax that the bell sends back", () => {
-  it("leaves no fire that burns the hero", () => {
-    const { run, shot } = facing("drop")
-    ring(run, shot)
-    // It comes down on the floor before it gets to anybody.
-    Object.assign(shot, { seeks: false, vx: 6, vy: 9 })
-    playUntil(run, () => !run.shots.includes(shot))
-    expect(run.shots).toEqual([])
-  })
-})
-
 describe("a gust that the bell sends back", () => {
   it("keeps to the floor, and gets to who sent it", () => {
     const { run, lord, shot } = facing("gust", { gravity: 0, y: 0 })

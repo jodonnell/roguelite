@@ -17,6 +17,14 @@ const WINDUPS: Sounds = {
     noise(synth, { from: 210, to: 520, ...grind })
     tone(synth, { from: 74, to: 148, attack: 0.34, length: 0.2, loud: 0.36 })
   },
+  /** Stone creaks, farther and farther back. */
+  flop(synth) {
+    for (const [i, after] of [0, 0.2, 0.38].entries()) {
+      const creak = { after, attack: 0.1, length: 0.1, loud: 0.34, q: 3 }
+      noise(synth, { from: 340 - i * 50, to: 180 - i * 20, ...creak })
+    }
+    tone(synth, { from: 130, to: 62, attack: 0.5, length: 0.14, loud: 0.34 })
+  },
   /** Two long strokes of the pen, the second higher. */
   cross(synth) {
     for (const [after, from] of [
@@ -29,12 +37,15 @@ const WINDUPS: Sounds = {
       tone(synth, { from: from / 4, to: from / 2.6, ...sings })
     }
   },
-  /** The pen goes round and round in the ink. */
-  blots(synth) {
-    for (const [i, after] of [0, 0.15, 0.3, 0.43].entries()) {
-      const from = 240 + i * 90
-      const drop = { after, attack: 0.03, length: 0.09, loud: 0.3 }
-      tone(synth, { from, to: from * 1.9, ...drop })
+  /** He clears his throat, twice. */
+  reads(synth) {
+    for (const [after, from] of [
+      [0, 170],
+      [0.26, 210],
+    ]) {
+      const ahem = { after, attack: 0.06, length: 0.14, loud: 0.34 }
+      tone(synth, { type: "triangle", from, to: from * 0.8, ...ahem })
+      noise(synth, { from: from * 3, to: from * 2, ...ahem, q: 2 })
     }
   },
   /** One note, as straight as the line that he is going to draw. */
@@ -63,44 +74,18 @@ const WINDUPS: Sounds = {
       tone(synth, { type: "triangle", from, ...held })
     }
   },
-  /** Somebody large breathes in, through leather. */
-  bellows(synth) {
-    const breath = { attack: 0.46, length: 0.2, loud: 0.38, q: 1.8 }
-    noise(synth, { from: 320, to: 1300, ...breath })
-    for (const [i, after] of [0, 0.2, 0.4].entries()) {
-      const creak = { after, attack: 0.03, length: 0.12, loud: 0.2 }
-      tone(synth, { type: "triangle", from: 150 + i * 40, to: 220, ...creak })
-    }
-  },
-  /** Linen flaps far above, nearer each time. */
-  quilt(synth) {
-    for (const [i, after] of [0, 0.2, 0.39, 0.56].entries()) {
-      const flap = { after, attack: 0.03, length: 0.09, loud: 0.2 + i * 0.06 }
-      noise(synth, { from: 500, to: 900 + i * 160, ...flap })
-    }
-  },
-  /** A cracked bell far away, and a rope that is wound up. */
-  clapper(synth) {
-    for (const [i, after] of [0, 0.14, 0.28, 0.42].entries()) {
-      const click = { after, attack: 0.02, length: 0.08, loud: 0.26, q: 7 }
-      noise(synth, { from: 620 + i * 190, ...click })
-    }
-    const hum = { attack: 0.46, length: 0.2, loud: 0.26 }
-    tone(synth, { from: 98, to: 196, ...hum })
-  },
 }
 
 const STRIKES: Sounds = {
-  bellows(synth) {
-    noise(synth, { from: 900, to: 300, length: 0.5, loud: 0.4 })
+  flop(synth) {
+    noise(synth, { from: 700, to: 200, length: 0.16, loud: 0.34 })
   },
-  quilt(synth) {
-    noise(synth, { from: 1100, to: 200, attack: 0.1, length: 0.3, loud: 0.4 })
-  },
-  clapper(synth) {
-    bell(synth, { pitch: 98, length: 1.8, loud: 0.42, bent: 0.03 })
-    const sweeps = { attack: 0.3, length: 0.4, loud: 0.3 }
-    noise(synth, { from: 240, to: 700, ...sweeps })
+  /** He drones, as whoever reads out minutes. */
+  reads(synth) {
+    for (const [i, pitch] of [147, 147, 165, 147, 131].entries()) {
+      const word = { after: i * 0.22, attack: 0.04, length: 0.14, loud: 0.2 }
+      tone(synth, { type: "triangle", from: pitch, to: pitch * 0.96, ...word })
+    }
   },
   stamp(synth) {
     const up = { attack: 0.05, hold: 0.06, length: 0.34, loud: 0.3 }
@@ -110,9 +95,6 @@ const STRIKES: Sounds = {
     for (const after of [0, 0.07]) {
       noise(synth, { from: 3000, to: 700, after, length: 0.13, loud: 0.42 })
     }
-  },
-  blots(synth) {
-    noise(synth, { from: 700, to: 2100, length: 0.18, loud: 0.26 })
   },
   stop(synth) {
     tone(synth, { from: 196, to: 41, length: 0.5, loud: 0.8 })
@@ -155,13 +137,13 @@ const ANTICS: Sounds = {
   /** A large page is turned. */
   "page 1": (synth) => turned(synth),
   "page 2": (synth) => turned(synth),
-  "page 3": (synth) => turned(synth),
+  /** His pen sets off, and hardly keeps up. */
+  writes(synth) {
+    for (let i = 0; i < 9; i += 1) scratch(synth, i * 0.13, 1700, 0.2)
+  },
   stamps(synth) {
     tone(synth, { from: 130, to: 34, length: 0.42, loud: 0.8 })
     noise(synth, { from: 340, to: 120, length: 0.3, loud: 0.4 })
-  },
-  inks(synth) {
-    tone(synth, { from: 620, to: 190, length: 0.16, loud: 0.3 })
   },
   /** He goes over: stone grinds, and holds its breath on the edge. */
   caught(synth) {
@@ -169,27 +151,15 @@ const ANTICS: Sounds = {
     tone(synth, { from: 165, to: 82, length: 0.5, loud: 0.46 })
     bar(synth, { pitch: 330, after: 0.1, length: 0.6, loud: 0.34 })
   },
-  "mid word"(synth) {
-    bar(synth, { pitch: 247, length: 0.6, loud: 0.44 })
-    noise(synth, { from: 2600, to: 600, length: 0.2, loud: 0.36 })
-    ANTICS.caught(synth)
-  },
-  /** He goes over: stone grinds, and holds its breath on the edge. */
-  leans(synth) {
-    noise(synth, { from: 420, to: 150, attack: 0.1, length: 0.4, loud: 0.42 })
-    tone(synth, { from: 165, to: 82, length: 0.5, loud: 0.46 })
-    bar(synth, { pitch: 330, after: 0.1, length: 0.6, loud: 0.34 })
-  },
-  /** All his sheets go up into the air. */
-  "loses his page"(synth) {
-    for (const [i, after] of [0, 0.07, 0.15, 0.25, 0.38].entries()) {
-      const sheet = { after, attack: 0.03, length: 0.1, loud: 0.28 - i * 0.03 }
-      noise(synth, { from: 1500 + i * 260, to: 3200, q: 1, ...sheet })
-    }
+  flops(synth) {
+    ANTICS.stamps(synth)
+    bar(synth, { pitch: 165, after: 0.04, length: 0.5, loud: 0.3 })
   },
   /** By his own word: the desk bell falls off the desk. */
   "own word"(synth) {
-    ANTICS["mid word"](synth)
+    bar(synth, { pitch: 247, length: 0.6, loud: 0.44 })
+    noise(synth, { from: 2600, to: 600, length: 0.2, loud: 0.36 })
+    ANTICS.caught(synth)
     for (const [i, after] of [0.1, 0.24, 0.35, 0.43].entries()) {
       bell(synth, { pitch: 988 + i * 60, after, length: 0.4, loud: 0.22 })
     }

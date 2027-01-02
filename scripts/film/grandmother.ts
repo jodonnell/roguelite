@@ -157,6 +157,37 @@ export const grandmotherFilms: Readonly<Record<string, () => Scene>> = {
       beats: [tap(10, X), tap(50, V), tap(95, V)],
       steps: 180,
     }),
+  // Too near for her tip, twice.
+  "granny-near": () =>
+    played({
+      foes: [["candleback", 1.1, 900]],
+      beats: [tap(10, X), tap(48, X)],
+      steps: 80,
+    }),
+  // It turns red, and she doesn't wait for the blow.
+  "granny-red": () =>
+    played({
+      foes: [["candleback", 3, 400]],
+      isCalm: false,
+      health: 20,
+      beats: [tap(28, C), tap(38, X)],
+      steps: 90,
+    }),
+  "granny-above": () =>
+    played({
+      foes: [["candleback", 1.6, 900]],
+      beats: [
+        [6, 16, { jump: true }],
+        [8, 16, { right: true }],
+        [24, 4, { down: true, attack: true }],
+      ],
+      steps: 70,
+    }),
+  "granny-up": () =>
+    played({
+      beats: [[8, 4, { up: true, attack: true }]],
+      steps: 40,
+    }),
   // She steps out of a blow and answers it, and then steps back from nobody.
   "granny-answers": () =>
     played({

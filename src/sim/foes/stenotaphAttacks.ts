@@ -1,11 +1,10 @@
 import { clamp } from "@/src/sim/between"
-import { type Box, boxOf } from "@/src/sim/body"
+import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
-import { launch } from "@/src/sim/shots"
+import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import type { Foe, Part } from "./foe"
 import { newIdeas, strokesOf } from "./stenotaphIdeas"
-import { oldIn, readings } from "./stenotaphOld"
 import { antic, clerkOf, floorUnder, setClerk } from "./stenotaphMind"
 
 /** One of the things that he does, in steps. */
@@ -22,6 +21,7 @@ export type Attack = Readonly<{
 
 /* The stamp: he comes down where the hero was. */
 export const FLIGHT_STEPS = 44
+const STAMP_WINDUP = 52
 const FLIES_HIGH = 330
 const LEAST_HIGH = 120
 /** Whoever is by as he lands is shaken off their feet: so far to each side. */
@@ -43,16 +43,27 @@ const RULE_HEIGHT = 40
 /** The upper edge of the low line and of the high one, over the floor. */
 const RULED_AT = { low: 62, high: 196 } as const
 
-const BLOTS = 5
-const BLOT = { look: "blot", size: 38, damage: 11, gravity: 0.32 } as const
-const BLOT_FLIES = 58
-const BLOTS_APART = 205
+/* He falls flat on his face, and on whoever stays at his feet. */
+const LEANS_BACK = 56
+const FALLS_IN = 5
+const FLOP_STEPS = 12
+const FLOP_DAMAGE = 24
+/** So far before him he lies then, and so high he is. */
+export const LIES = { far: 245, high: 185 } as const
+/** With nobody to land on, he lies there for so long. */
+export const FLAT_STEPS = 130
+
+/* His minutes, and how he reads them out. */
+/** For so long he takes down all that the hero does. */
+export const WRITES_STEPS = 90
+/** So long he clears his throat before it, while it gets up out of the book. */
+const AHEM_STEPS = 45
 
 const widthOf = ({ rooms, at }: Run) => rooms[at].grid[0].length * CELL
 const gridOf = ({ rooms, at }: Run) => rooms[at].grid
 
 /** The ground that the hero is over, where he can come down. */
-export const landingAt = (foe: Foe, run: Run) => {
+const landingAt = (foe: Foe, run: Run) => {
   const { hero } = run
   const half = foe.width / 2 + CELL
   const x = clamp(hero.x, half, widthOf(run) - half)
@@ -97,25 +108,6 @@ const flyOn = (foe: Foe, run: Run): boolean => {
   return false
 }
 
-/** Where the ink may fall: so many places beside each other, around the hero. */
-const flingInk = (foe: Foe, run: Run): boolean => {
-  const from = { x: foe.x + foe.facing * 60, y: foe.y - foe.height }
-  const { hero } = run
-  for (let i = 0; i < BLOTS; i += 1) {
-    const x = hero.x + (i - (BLOTS - 1) / 2) * BLOTS_APART
-    const steps = BLOT_FLIES + i * 4
-    const down = hero.y - 60 - from.y
-    launch(run, {
-      ...BLOT,
-      ...from,
-      vx: (x - from.x) / steps,
-      vy: down / steps - (BLOT.gravity * steps) / 2,
-    })
-  }
-  antic(foe, run, "inks", from)
-  return true
-}
-
 /** He puts his pen on the hero, and takes it off a moment before he strikes. */
 const penOn = (foe: Foe, { hero }: Run, stepsLeft: number) => {
   if (stepsLeft < PEN_RESTS) return
@@ -138,9 +130,9 @@ export const crossAt = (x: number, y: number): Box[] =>
     return far === 0 ? [down] : [down, boxAround(x + far, y - far, STROKE)]
   }).flat()
 
-/** Which line it is. The one after a low one is high, but he never opens with that. */
-export const ruleOf = ({ turns }: Foe): "low" | "high" =>
-  turns % 2 === 0 || turns === 1 ? "low" : "high"
+/** Which line it is: low ones and high ones take turns, and a low one is the first. */
+export const ruleOf = (foe: Foe): "low" | "high" =>
+  clerkOf(foe).lines % 2 === 0 ? "high" : "low"
 
 /** Where that line hurts, right through the hall. */
 export const ruledBox = (foe: Foe): Box => {
@@ -154,9 +146,34 @@ export const ruledBox = (foe: Foe): Box => {
 }
 
 export const ATTACKS: Readonly<Record<string, Attack>> = {
-  ...readings,
   ...newIdeas,
-  stamp: { windupSteps: 52, restSteps: 44, strike: flyOn },
+  stamp: { windupSteps: STAMP_WINDUP, restSteps: 40, strike: flyOn },
+  // What he reads is what hurts, and that is done by the great record.
+  reads: {
+    windupSteps: AHEM_STEPS,
+    isSteady: true,
+    restSteps: 0,
+    aim(foe, run) {
+      const at = { x: foe.x, y: foe.y - foe.height }
+      if (foe.moodSteps === 1) antic(foe, run, "reads", at)
+    },
+    strike: (foe) => foe.moodSteps >= WRITES_STEPS,
+  },
+  flop: {
+    windupSteps: LEANS_BACK,
+    isSteady: true,
+    restSteps: 40,
+    strike(foe, run) {
+      if (foe.moodSteps === FALLS_IN) {
+        const { hero } = run
+        const isUnder = overlaps(lyingBox(foe), boxOf(hero))
+        if (isUnder) hurtHero(run, FLOP_DAMAGE, foe.x, { foe })
+        setClerk(foe, { hasMissed: !isUnder })
+        antic(foe, run, "flops", { x: foe.x + foe.facing * 130, y: foe.y })
+      }
+      return foe.moodSteps >= FLOP_STEPS
+    },
+  },
   cross: {
     windupSteps: 60,
     restSteps: 44,
@@ -168,16 +185,43 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       return foe.moodSteps >= CROSS_STEPS
     },
   },
-  blots: { windupSteps: 50, restSteps: 46, strike: flingInk },
   rule: {
     windupSteps: 54,
     restSteps: 40,
+    aim(foe) {
+      if (foe.moodSteps === 1) setClerk(foe, { lines: clerkOf(foe).lines + 1 })
+    },
     strike(foe, run) {
       if (foe.moodSteps === 1) antic(foe, run, "rules")
       return foe.moodSteps >= RULE_STEPS
     },
   },
 }
+
+/*
+ * When all that he has written is done again. On his first page that is as he reads it
+ * out, where he stands. On the second he goes off first, and it is as he comes down. On
+ * the last it is his own leap, right on the heels of his next one.
+ */
+/** An echo comes so long after him. */
+const ON_HIS_HEELS = 10
+export const READ_AFTER = WRITES_STEPS + AHEM_STEPS
+export const HOPS_AFTER = WRITES_STEPS + STAMP_WINDUP + FLIGHT_STEPS + 4
+/** From one leap of his to the next, with something else in between. */
+export const LEAPS_APART = 255
+export const MEMOIR_AFTER = LEAPS_APART + ON_HIS_HEELS
+
+/** He lies on his face. */
+export const isLying = ({ attack, mood, moodSteps }: Foe) =>
+  attack === "flop" &&
+  (mood === "rest" || (mood === "strike" && moodSteps >= FALLS_IN))
+
+const lyingBox = ({ x, y, facing }: Foe): Box => ({
+  left: facing > 0 ? x : x - LIES.far,
+  right: facing > 0 ? x + LIES.far : x,
+  top: y - LIES.high,
+  bottom: y,
+})
 
 const isLanding = (foe: Foe) =>
   foe.attack === "stamp" && foe.moodSteps >= FLIGHT_STEPS
@@ -191,13 +235,12 @@ const hard = (box: Box): Part => ({ box, hurts: true, isHard: true })
 
 /** What hurts beside his body, or instead of it. */
 export const partsOf = (foe: Foe): readonly Part[] => {
+  if (isLying(foe)) return [{ box: lyingBox(foe), hurts: false, isHard: true }]
   if (foe.mood !== "strike") return []
   if (foe.attack === "cross") return crossAt(foe.aimX, foe.aimY).map(hard)
   if (foe.attack === "rule") return [hard(ruledBox(foe))]
   const own = strokesOf(foe)
   if (own) return own.map(hard)
-  const old = oldIn(foe)
-  if (old) return [hard(old.box)]
   if (!isLanding(foe)) return []
   const { bottom } = boxOf(foe)
   return [

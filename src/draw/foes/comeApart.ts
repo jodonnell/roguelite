@@ -332,7 +332,10 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     apart: 2,
     isFromBelow: true,
   },
-  pewter: { most: "clatters", but: { springs: ["cushion"] } },
+  pewter: {
+    most: "clatters",
+    but: { springs: ["cushion", "cushionBack", "cushionFront"] },
+  },
   puddlewick: {
     most: "sinks",
     but: { rises: ["flame"] },

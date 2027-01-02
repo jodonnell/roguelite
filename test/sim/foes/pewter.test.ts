@@ -146,6 +146,64 @@ describe("the pewter", () => {
     expect(healths[1]).toBeLessThan(healths[0])
   })
 
+  it("sits back first, and only then goes over", () => {
+    const run = runIn(ROOM)
+    run.hero.safeSteps = 1000
+    playUntil(run, () => mood(run) === "windup")
+    const turns: number[] = []
+    playUntil(run, () => {
+      turns.push(leanOf(pewOf(run)).turn)
+      return mood(run) === "strike"
+    })
+    const lowest = turns.indexOf(Math.min(...turns))
+    expect(Math.min(...turns)).toBeLessThan(0)
+    expect(lowest).toBeLessThan(turns.indexOf(Math.max(...turns)))
+  })
+
+  it("leans back once more, right before it falls", () => {
+    const run = runIn(ROOM)
+    run.hero.safeSteps = 1000
+    playUntil(run, () => mood(run) === "windup" && pewOf(run).moodSteps > 60)
+    const { turn } = leanOf(pewOf(run))
+    playUntil(run, () => mood(run) === "strike")
+    expect(leanOf(pewOf(run)).turn).toBeLessThan(turn)
+  })
+
+  it("rolls over its side to get up, and looks the other way then", () => {
+    const run = runIn(ROOM)
+    run.hero.safeSteps = 1000
+    playUntil(run, () => mood(run) === "rest")
+    const { facing } = pewOf(run)
+    // Right over it, it doesn't turn to who is there.
+    playUntil(run, () => {
+      run.hero.x = pewOf(run).x
+      return mood(run) === "idle"
+    })
+    expect(pewOf(run).facing).toBe(-facing)
+  })
+
+  it("plods about its place while nobody is near", () => {
+    const run = runIn(String.raw`
+####################################
+#..................................#
+#..................................#
+#..................................#
+#..................................#
+#..................................#
+#.@......................p.........#
+####################################
+`)
+    const pew = pewOf(run)
+    const { homeX } = pew
+    const places = Array.from({ length: 900 }, () => {
+      play(run, {}, 1)
+      return pew.x - homeX
+    })
+    expect(Math.max(...places) - Math.min(...places)).toBeGreaterThan(CELL)
+    expect(Math.max(...places.map(Math.abs))).toBeLessThan(5 * CELL)
+    expect(mood(run)).toBe("idle")
+  })
+
   it("harms nobody while it lies there", () => {
     const run = runIn(ROOM)
     run.hero.safeSteps = 1000

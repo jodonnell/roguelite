@@ -2,7 +2,7 @@ import { type Box, boxOf, middleOf, overlaps } from "@/src/sim/body"
 import { daze } from "@/src/sim/champions/bearing"
 import { FOE_GRAVITY, type Foe, foeWith } from "@/src/sim/foes/foe"
 import { type Hero, startMove } from "@/src/sim/hero"
-import { hurtFoe, stingFoe } from "@/src/sim/hurt"
+import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { burst, cutShots } from "@/src/sim/stepShots"
@@ -32,7 +32,6 @@ export type Lift = {
 }
 
 const LIFT_REST = 20
-const PARTING_DAMAGE = 2.2
 
 /** They get hold of it first, which is seen before it flies. */
 export const GRIP_STEPS = 6
@@ -90,29 +89,43 @@ export const letGo = (state: BeekeeperKnack) => {
   for (const bee of carriers(state)) setTask(bee, "home")
 }
 
-/** It stings once more as it is called away, and means it. */
-const partFrom = (run: Run, bee: Bee) => {
-  const foe = foeWith(run, bee.foe)
-  if (foe && stingFoe(run, foe, run.stats.beeDamage * PARTING_DAMAGE)) {
-    tell(run, "part", middleOf(bee))
-  }
+/** The foe that most of them are on, if that is too heavy for them. */
+const heaviest = ({ bees }: BeekeeperKnack, run: Run): Foe | undefined => {
+  const count = (foe: Foe) =>
+    bees.filter((bee) => bee.task === "sting" && isOn(run, bee, foe)).length
+  return run.rooms[run.at].foes
+    .filter((foe) => count(foe) > 0)
+    .sort((a, b) => count(b) - count(a))[0]
 }
 
-/** The key was pressed: they lift the foe that they are on, or come home. */
+/** They come home, and those that are on a foe strike it as one first. */
+const callHome = (state: BeekeeperKnack, run: Run) => {
+  const { hero } = run
+  const foe = heaviest(state, run)
+  const all = state.bees.filter(
+    (bee) => !!foe && bee.task === "sting" && isOn(run, bee, foe),
+  )
+  for (const bee of state.bees) {
+    if (all.includes(bee)) setTask(bee, "called")
+    else if (bee.task !== "down") setTask(bee, "home")
+  }
+  if (foe) state.swoop = { foe: foe.id, steps: 0, bees: all.length }
+  const at = { x: hero.x, y: hero.y - hero.height }
+  tell(run, foe ? "called" : "whistle", at)
+}
+
+/** The key was pressed: they lift the foe that they are on, or strike it and come home. */
 export const tryLift = (state: BeekeeperKnack, run: Run) => {
   const { hero } = run
-  if (hero.spellWait === 0 || hero.spellRest > 0 || state.lift) return
+  if (hero.spellWait === 0 || hero.spellRest > 0) return
+  if (state.lift || state.swoop) return
   if (hero.move === "hurt" || hero.move === "plunge") return
   hero.spellWait = 0
   hero.spellRest = LIFT_REST
   const { bees } = state
   const foe = lightest(state, run)
   if (!foe) {
-    for (const bee of bees) {
-      if (bee.task === "sting") partFrom(run, bee)
-      if (bee.task !== "down") setTask(bee, "home")
-    }
-    tell(run, "whistle", { x: hero.x, y: hero.y - hero.height })
+    callHome(state, run)
     return
   }
   const all = bees.filter((bee) => bee.task === "home" || isOn(run, bee, foe))
@@ -125,11 +138,21 @@ export const tryLift = (state: BeekeeperKnack, run: Run) => {
   tell(run, "lift", middleOf(foe))
 }
 
-/** The dash key: they lift her for as long as it is held, if any are at home. */
+const nearestOut = ({ bees }: BeekeeperKnack, { hero }: Run): Bee[] => {
+  const awayOf = ({ x, y }: Bee) => Math.hypot(x - hero.x, y - hero.y)
+  return bees
+    .filter(({ task }) => task === "out" || task === "sting")
+    .sort((a, b) => awayOf(a) - awayOf(b))
+    .slice(0, 1)
+}
+
+/** The dash key: they lift her for as long as it is held. */
 export const tryFly = (state: BeekeeperKnack, run: Run) => {
   const { hero } = run
   if (hero.move !== "dash" || state.lift) return
   const home = state.bees.filter(({ task }) => task === "home")
+  // None of them lets her fall: then the one that is nearest drops all else.
+  if (home.length === 0) home.push(...nearestOut(state, run))
   if (home.length === 0) return
   for (const bee of home) {
     bee.foe = -1

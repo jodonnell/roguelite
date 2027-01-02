@@ -30,6 +30,13 @@ const met = (hoard: Hoard = NO_HOARD, seed = 1) => {
   return { run, foe: huntOf(run).foe }
 }
 
+/** The bat is only knocked down by a last blow, so it has its own shape first. */
+const beat = (run: Run) => {
+  const { foe } = huntOf(run)
+  playUntil(run, () => foe.attack === "stands", {}, 60 * STEPS_PER_SECOND)
+  hurtFoe(run, foe, 1e6, 1)
+}
+
 /** The last blow that this heir ever gets is one of these. */
 const fellBy = (run: Run, by: Parameters<typeof hurtHero>[3]) => {
   Object.assign(run.hero, { safeSteps: 0, health: 1, moths: 0, eggs: 0 })
@@ -82,8 +89,8 @@ describe("the hoard of the hunter", () => {
       Object.assign(hero, { safeSteps: 0, health: 1, moths: 0, eggs: 0 })
       run.freeze = 0
       launch(run, {
-        look: "crown",
-        size: 46,
+        look: "florin",
+        size: 36,
         damage: 50,
         gravity: 0,
         x: hero.x,
@@ -136,10 +143,10 @@ describe("the hoard of the hunter", () => {
   })
 
   it("is all given back to who beats it, to be carried home", () => {
-    const { run, foe } = met(after(WREN, ODA))
+    const { run } = met(after(WREN, ODA))
     const own = met().run
-    hurtFoe(own, huntOf(own).foe, 1e6, 1)
-    hurtFoe(run, foe, 1e6, 1)
+    beat(own)
+    beat(run)
     const lying = ({ rooms, at }: Run) =>
       rooms[at].loot.reduce((sum, { value }) => sum + value, 0)
     expect(lying(run) - lying(own)).toBe(WREN.gold + ODA.gold)
@@ -154,8 +161,8 @@ describe("the hoard of the hunter", () => {
   })
 
   it("is empty for good once it was beaten, also if the page is closed", () => {
-    const { run, foe } = met(after(WREN))
-    hurtFoe(run, foe, 1e6, 1)
+    const { run } = met(after(WREN))
+    beat(run)
     expect(learnedIn(createLegacy(1), run).hoard.gold).toBe(0)
   })
 
@@ -168,11 +175,11 @@ describe("the hoard of the hunter", () => {
   })
 
   it("leaves it a step less cunning when it loses that", () => {
-    const { run, foe } = met(after(WREN, ODA, WREN))
-    hurtFoe(run, foe, 1e6, 1)
+    const { run } = met(after(WREN, ODA, WREN))
+    beat(run)
     expect(run.hoard.cunning).toBe(2)
-    const { run: other, foe: fresh } = met()
-    hurtFoe(other, fresh, 1e6, 1)
+    const { run: other } = met()
+    beat(other)
     expect(other.hoard.cunning).toBe(0)
     expect(other.hoard.returned).toEqual([])
   })
