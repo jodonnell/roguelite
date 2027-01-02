@@ -36,5 +36,4 @@ The tester itself was wrong about four things, such as what it pays to find one'
 
 ## Left for you to decide
 
-- If a part has no room for the hunter, it is gone from there on without a word.
-- The lucky one's hair may touch a low ceiling by two pixels while it gives up. I left that.
+If a part has no room for the hunter, it is gone from there on without a word.
