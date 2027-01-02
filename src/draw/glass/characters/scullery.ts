@@ -3,11 +3,13 @@ import { arch, box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 
-const CHINA = ["#b9cbe4", "#a8bcdc", "#c8d6ea", "#b0c4e0"]
-const BLUE = ["#4a78b8", "#5a86c4"]
-const COPPER = ["#c87a4a", "#b86a40", "#d88c5a"]
-const WOOD = ["#7a5a6a", "#6c4e62", "#88667a"]
-const PANE = ["#8fd0e8", "#b4e4f0", "#78bce0", "#d4f2f4"]
+const CHINA = ["#c4d8ff", "#b0caff", "#d8e6ff", "#bcd2ff"]
+const BLUE = ["#2c62f0", "#3c74fc"]
+const COPPER = ["#f08440", "#e07434", "#fc9850"]
+const WOOD = ["#8c4a7c", "#7c406e", "#9c568a"]
+const PANE = ["#2a5ce0", "#2450cc", "#3a70ec", "#1e48b8"]
+const TILES = ["#1c8c94", "#18808c", "#249ca0", "#1a7488"]
+const MOON = { x: 2460, y: 1470 }
 const FLOOR = 2040
 
 /** The plates of the tower from the lowest, by their left edge. All are as wide. */
@@ -166,15 +168,114 @@ const pan = (cut: Cutter, x: number, y: number, size: number) => {
   })
 }
 
+/** Small pictures in blue on white, of what giants wash up after. */
+const PICTURES: readonly ((cut: Cutter, x: number, y: number) => void)[] = [
+  // A fish
+  (cut, x, y) => {
+    cut(ellipse(x - 8, y, 26, 14, 14), paint)
+    cut([x + 14, y, x + 36, y - 16, x + 30, y, x + 36, y + 16], paint)
+  },
+  // A tulip
+  (cut, x, y) => {
+    cut([x - 3, y, x + 3, y, x + 3, y + 36, x - 3, y + 36], paint)
+    cut(
+      [
+        x - 18,
+        y - 30,
+        x - 8,
+        y - 16,
+        x,
+        y - 32,
+        x + 8,
+        y - 16,
+        x + 18,
+        y - 30,
+        x + 16,
+        y + 2,
+        x,
+        y + 10,
+        x - 16,
+        y + 2,
+      ],
+      paint,
+    )
+    cut([x + 4, y + 30, x + 24, y + 4, x + 20, y + 26], paint)
+  },
+  // A ship
+  (cut, x, y) => {
+    cut([x - 32, y + 12, x + 34, y + 12, x + 20, y + 30, x - 22, y + 30], paint)
+    cut([x - 2, y - 34, x - 2, y + 6, x - 28, y + 6], paint)
+    cut([x + 4, y - 26, x + 28, y + 6, x + 4, y + 6], paint)
+  },
+]
+/** Where a tile has a picture, in tiles */
+const PAINTED_TILES = [
+  [2, 3],
+  [10, 3],
+  [12, 5],
+  [3, 10],
+
+  [13, 9],
+  [9, 12],
+  [3, 8],
+  [12, 14],
+  [14, 11],
+  [9, 15],
+  [15, 14],
+  [28, 13],
+  [27, 15],
+  [29, 16],
+  [14, 16],
+  [12, 2],
+  [2, 13],
+
+  [5, 11],
+] as const
+
+const tile = (cut: Cutter, x: number, y: number, which: number) => {
+  cut(box(x + 7, y + 7, 106, 106), { ...glaze, light: 0.42, lead: 4 })
+  PICTURES[which](cut, x + 60, y + 60)
+}
+
+/** It fell asleep over the washing up. */
+const moon = (cut: Cutter) => {
+  const { x, y } = MOON
+  cut(ellipse(x, y, 104, 104, 36), {
+    colors: ["#ffe89c", "#ffdc80", "#fff2bc"],
+    light: 0.95,
+    unlit: 0.5,
+    cut: fan(x - 16, y + 10, 7, [70]),
+    shines: true,
+    lead: 6,
+  })
+  const line = { colors: ["#4a2c50"], light: 0.3, lead: 3 }
+  for (const side of [-1, 1])
+    cut(
+      limb(
+        [
+          x + side * 42 - 20,
+          y - 16,
+          x + side * 42,
+          y - 6,
+          x + side * 42 + 20,
+          y - 16,
+        ],
+        [2, 6, 2],
+      ),
+      line,
+    )
+  cut(limb([x - 26, y + 36, x, y + 50, x + 26, y + 36], [2, 6, 2]), line)
+}
+
 /** The kitchen of giants at night, with a moon over the sink. */
 export const scullery: Character = {
   hues: {
-    wall: ["#3a5a7c", "#345274", "#436488", "#3c6080"],
-    column: ["#5a7a9c", "#64869c"],
-    niche: ["#2c4470", "#34507c"],
-    deep: ["#223660", "#283e6a"],
+    wall: TILES,
+    column: ["#3ca4ac", "#48b0b4"],
+    niche: ["#14606c", "#186874"],
+    deep: ["#10485c", "#145064"],
   },
-  stone: ["#3a4a72", "#34426a", "#445480", "#2e3c62"],
+  stone: ["#2c3c84", "#283678", "#344690", "#22306c"],
   window: null,
   hasNave: false,
   hasLamps: false,
@@ -186,27 +287,17 @@ export const scullery: Character = {
   back(cut) {
     // Tiles, and here and there one with a picture on it
     cut(box(60, 60, 3720, 1980), {
-      colors: ["#3a5a7c", "#345274", "#436488", "#3c6080", "#3a6684"],
-      light: 0.4,
+      colors: TILES,
+      // The moon shines in, and the farther up the tower, the darker it is.
+      light: (x, y) =>
+        0.3 +
+        0.26 * Math.exp(-((x - MOON.x) ** 2 + (y - MOON.y) ** 2) / 1100 ** 2),
       unlit: 0.62,
       cut: (x, y) => Math.floor(y / 120) * 97 + Math.floor(x / 120),
       inner: 2.2,
     })
-    for (let i = 0; i < 26; i += 1) {
-      const x = 180 + ((i * 7) % 29) * 120
-      const y = 240 + ((i * 5) % 15) * 120
-      if (x > 1860 && y < 1200) continue
-      cut([x - 26, y, x, y - 16, x + 22, y, x, y + 16], {
-        ...paint,
-        light: 0.5,
-        lead: 3,
-      })
-      cut([x + 18, y, x + 40, y - 14, x + 40, y + 14], {
-        ...paint,
-        light: 0.5,
-        lead: 3,
-      })
-    }
+    for (const [i, [x, y]] of PAINTED_TILES.entries())
+      tile(cut, x * 120, y * 120, i % PICTURES.length)
     // The window over the sink, with the moon in it
     cut(arch(2310, 1800, 720, 580), {
       colors: WOOD,
@@ -216,20 +307,34 @@ export const scullery: Character = {
     })
     cut(arch(2310, 1776, 656, 526), {
       colors: PANE,
-      light: 0.72,
+      light: (x, y) =>
+        0.46 + 0.4 * Math.exp(-Math.hypot(x - MOON.x, y - MOON.y) / 190),
       unlit: 0.42,
-      cut: fan(2430, 1480, 14, [130, 230, 330]),
+      cut: fan(MOON.x, MOON.y, 14, [150, 250, 360]),
       shines: true,
       lead: 6,
     })
-    cut(ellipse(2430, 1480, 84, 84, 32), {
-      colors: ["#fff4cc", "#ffe8b0", "#fff9e4"],
-      light: 0.95,
-      unlit: 0.5,
-      cut: fan(2400, 1460, 5, [52]),
-      shines: true,
-      lead: 6,
-    })
+    moon(cut)
+    for (const [x, y, size] of [
+      [2080, 1470, 20],
+      [2190, 1350, 15],
+      [2230, 1650, 18],
+      [2060, 1660, 12],
+      [2540, 1690, 15],
+    ])
+      cut(
+        [
+          [0, -1],
+          [0.24, -0.24],
+          [1, 0],
+          [0.24, 0.24],
+          [0, 1],
+          [-0.24, 0.24],
+          [-1, 0],
+          [-0.24, -0.24],
+        ].flatMap(([dx, dy]) => [x + dx * size, y + dy * size]),
+        { colors: ["#fff0b0"], light: 0.9, unlit: 0.5, shines: true, lead: 4 },
+      )
     cut(box(2302, 1250, 16, 526), { colors: WOOD, light: 0.56 })
     cut(box(1982, 1560, 656, 14), { colors: WOOD, light: 0.56 })
     // Cloths on a line, at the top of the shaft
@@ -240,9 +345,9 @@ export const scullery: Character = {
       lead: 3,
     })
     for (const [x, wide, long, colors] of [
-      [206, 130, 210, ["#d8a4b8", "#e4d4dc"]],
-      [360, 110, 160, ["#8ac0b0", "#d4e8dc"]],
-      [494, 150, 240, ["#a89cd8", "#dcd4f0"]],
+      [206, 130, 210, ["#f05c94", "#ffd0e0"]],
+      [360, 110, 160, ["#3cc47c", "#ccf4dc"]],
+      [494, 150, 240, ["#8c5cf0", "#dcccff"]],
     ] as const) {
       cut(
         [
@@ -267,7 +372,7 @@ export const scullery: Character = {
       )
     }
     // A fork of the giants, leaning in the corner
-    const silver = { colors: ["#a8a4c4", "#9894b8", "#b8b4d0"], light: 0.54 }
+    const silver = { colors: ["#c8b8f4", "#b4a4e8", "#dcccff"], light: 0.54 }
     cut(limb([190, FLOOR, 250, 1720], [22, 13]), {
       ...silver,
       cut: strips(1.3, 90),
@@ -292,7 +397,7 @@ export const scullery: Character = {
     })
     // What is in the cupboard
     cut(box(3120, 1200, 660, 300), {
-      colors: ["#4a3a5c", "#54426a"],
+      colors: ["#4c2c74", "#583484"],
       light: 0.46,
       cut: strips(0, 110),
     })

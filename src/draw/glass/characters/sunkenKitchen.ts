@@ -4,12 +4,12 @@ import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { at, beam, board, cells, waking } from "./joinery"
 
-const WOOD = { colors: ["#6a4a44", "#74524a", "#5e403c"] }
-const COPPER = ["#b0703c", "#be7c46", "#a06434"]
+const WOOD = { colors: ["#a85c38", "#b46640", "#984e30"] }
+const COPPER = ["#f08038", "#fc9044", "#e0702c"]
 const PLATES = [
-  ["#5a86a8", "#6892b4"],
-  ["#c0b48c", "#ccc098"],
-  ["#6a9a86", "#76a692"],
+  ["#3c8cf0", "#4c9afc"],
+  ["#fcd48c", "#ffe09c"],
+  ["#3cb884", "#4cc490"],
 ]
 /** The floor was here, before it sank. */
 const OLD = 14
@@ -24,7 +24,7 @@ const window = (cut: Cutter) => {
     lead: 7,
   })
   cut(arch(at(x), at(foot - 0.4), at(8), at(7.7)), {
-    colors: ["#7c9cc8", "#88a8d2", "#6e8ebc", "#a0b8d8"],
+    colors: ["#4494f4", "#54a2fc", "#3884e4", "#80bcff"],
     light: (_, y) => 0.6 + (y / at(foot)) * 0.22,
     unlit: 0.4,
     shines: true,
@@ -70,7 +70,7 @@ const window = (cut: Cutter) => {
           [4, 9, 2],
         ),
         {
-          colors: ["#4a8a5c", "#549466"],
+          colors: ["#3cb45c", "#48c068"],
           light: 0.5,
           lead: 4,
         },
@@ -135,7 +135,7 @@ const hearth = (cut: Cutter) => {
       FLOOR,
     ]),
     {
-      colors: ["#5c4660", "#66506a", "#523e56"],
+      colors: ["#8c3c8c", "#984698", "#7c347c"],
       light: 0.4,
       unlit: 0.64,
       cut: bricks(94, 50, 7),
@@ -143,7 +143,7 @@ const hearth = (cut: Cutter) => {
     },
   )
   cut(arch(at(38), at(FLOOR), at(10.4), at(6.3)), {
-    colors: ["#3a2434", "#42293a"],
+    colors: ["#c4602c", "#d06c34"],
     light: (x, y) =>
       0.22 +
       0.44 *
@@ -214,6 +214,101 @@ const crane = (cut: Cutter) => {
   }
 }
 
+/** What it sank past, and nobody had seen for an age: bones of a fish, a shell, a spoon. */
+const passed = (cut: Cutter) => {
+  const bone = { colors: ["#e4b8dc", "#d8a8d0"], light: 0.44, lead: 4.4 }
+  const [x, y] = [24.2, 23.7]
+  cut(limb(cells([x, y, x + 2.6, y + 0.2, x + 5.4, y - 0.2]), [7, 7, 4]), {
+    ...bone,
+    cut: strips(0, 40),
+  })
+  for (const i of [0, 1, 2, 3, 4, 5]) {
+    const long = 1.3 - i * 0.15
+    const from = x + 0.8 + i * 0.72
+    for (const way of [-1, 1])
+      cut(
+        limb(
+          cells([
+            from,
+            y + 0.1 + way * 0.2,
+            from + 0.3,
+            y + way * long * 0.7,
+            from + 0.7,
+            y + 0.1 + way * long,
+          ]),
+          [5, 4, 2],
+        ),
+        bone,
+      )
+  }
+  cut(
+    cells([
+      x + 0.2,
+      y - 0.9,
+      x - 1,
+      y - 0.7,
+      x - 2,
+      y + 0.1,
+      x - 1.2,
+      y + 0.3,
+      x - 1.9,
+      y + 0.6,
+      x - 0.9,
+      y + 0.9,
+      x + 0.3,
+      y + 0.9,
+    ]),
+    { ...bone, isSoft: true },
+  )
+  cut(ellipse(at(x - 0.7), at(y - 0.05), 10, 10, 12), {
+    colors: ["#3c1c48"],
+    light: 0.24,
+    lead: 3,
+  })
+  cut(
+    cells([
+      x + 5.3,
+      y - 0.2,
+      x + 6.5,
+      y - 1.3,
+      x + 6.2,
+      y - 0.1,
+      x + 6.6,
+      y + 0.9,
+    ]),
+    bone,
+  )
+  // A shell, wound up
+  const shell = { x: 48.8, y: 30.6 }
+  for (const [size, light] of [
+    [1.4, 0.44],
+    [0.95, 0.5],
+    [0.5, 0.56],
+  ])
+    cut(
+      ellipse(
+        at(shell.x + (1.4 - size) * 0.35),
+        at(shell.y + (1.4 - size) * 0.2),
+        at(size),
+        at(size * 0.94),
+        28,
+      ),
+      {
+        ...bone,
+        light,
+        cut: fan(at(shell.x + 0.2), at(shell.y), Math.round(size * 12)),
+      },
+    )
+  // A spoon of somebody who sank before
+  cut(limb(cells([23.4, 28.6, 26.6, 26.6]), [4, 7]), bone)
+  cut(
+    cells([
+      26.4, 26.9, 26.9, 25.9, 28, 25.5, 28.3, 26.1, 27.7, 26.9, 26.7, 27.2,
+    ]),
+    { ...bone, isSoft: true },
+  )
+}
+
 const table = (cut: Cutter) => {
   for (const x of [29.6, 32.9]) {
     cut(
@@ -235,7 +330,7 @@ const table = (cut: Cutter) => {
 
 const larder = (cut: Cutter) => {
   cut(box(at(4), at(30), at(20), at(4)), {
-    colors: ["#2e2c50", "#343258", "#282648"],
+    colors: ["#2c2c84", "#343490", "#262674"],
     light: 0.38,
     unlit: 0.62,
     cut: bricks(88, 46, 3),
@@ -258,7 +353,7 @@ const larder = (cut: Cutter) => {
     beam(cut, [x, 30, x, 31.8], 0.08, WOOD)
     for (const [i, y] of [30.6, 31.1, 31.6].entries()) {
       cut(ellipse(at(x + (i % 2 ? 0.16 : -0.16)), at(y), 19, 17, 14), {
-        colors: ["#b09448", "#bca054"],
+        colors: ["#e8a848", "#f4b454"],
         light: 0.48,
         cut: fan(at(x), at(y - 0.4), 5),
         lead: 4,
@@ -269,7 +364,7 @@ const larder = (cut: Cutter) => {
 
 export const sunkenKitchen: Character = {
   hues: {
-    wall: ["#40304c", "#483654", "#3a2a46"],
+    wall: ["#5c2c60", "#683468", "#502654"],
     column: ["#6a5068"],
     niche: ["#4a4068"],
     deep: ["#241c38"],
@@ -286,7 +381,7 @@ export const sunkenKitchen: Character = {
   back: waking((cut) => {
     // Where the kitchen was, there are tiles.
     cut(box(0, 0, at(64), at(OLD)), {
-      colors: ["#38507a", "#3e5682", "#334a72", "#465e8a"],
+      colors: ["#2c5cb4", "#3466c0", "#2652a4", "#4072cc"],
       light: 0.4,
       unlit: 0.62,
       cut: bricks(82, 82, 2),
@@ -294,7 +389,7 @@ export const sunkenKitchen: Character = {
     })
     // Below that, only what it sank through
     cut(box(0, at(OLD), at(64), at(22)), {
-      colors: ["#40304a", "#483652", "#392a42", "#4e3a54"],
+      colors: ["#6c3070", "#783878", "#5c2864", "#843c74"],
       light: (_, y) => 0.4 - ((y - at(OLD)) / at(20)) * 0.08,
       unlit: 0.62,
       cut: (x, y) => {
@@ -332,6 +427,7 @@ export const sunkenKitchen: Character = {
         lead: 6,
       },
     )
+    passed(cut)
     window(cut)
     dresser(cut)
     hearth(cut)

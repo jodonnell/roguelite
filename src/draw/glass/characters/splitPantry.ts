@@ -5,10 +5,10 @@ import type { Character } from "./character"
 import { at, beam, board, cells, waking } from "./joinery"
 
 /** The one half is scrubbed and labeled, and the other is as it comes. */
-const NEAT = { colors: ["#3c6a78", "#447482", "#365f70"] }
-const LOOSE = { colors: ["#7c4a70", "#885478", "#704266"] }
-const LABEL = ["#c8c0a0"]
-const JAMS = ["#7a5aa0", "#b0743c", "#4f8a5a", "#a05a80", "#b8a04a"]
+const NEAT = { colors: ["#3c9cc8", "#48a8d4", "#3290bc"] }
+const LOOSE = { colors: ["#b0489c", "#bc54a8", "#a23e90"] }
+const LABEL = ["#fff0c4"]
+const JAMS = ["#8c50f0", "#f08c34", "#38b45c", "#e8508c", "#f4c444"]
 
 /** How high the ceiling is at a place, as the picture of the room has it. */
 const PIER = [14, 18] as const
@@ -65,7 +65,7 @@ const window = (cut: Cutter) => {
   })
   // Each pane as large as the last: she measured them.
   cut(arch(at(3.7), at(9.3), at(3.3), at(5.3)), {
-    colors: ["#8ac4c8", "#9accd0", "#7ab8c4", "#a8d4cc"],
+    colors: ["#74e0f4", "#8ceafc", "#5cd0ec", "#a8f4f4"],
     light: 0.72,
     unlit: 0.4,
     shines: true,
@@ -85,7 +85,7 @@ const slippedWindow = (cut: Cutter) => {
     lead: 6,
   })
   cut(ellipse(x + 5, y + 7, at(1.6), at(1.46), 30), {
-    colors: ["#e0a04c", "#d88a5a", "#e8b85c", "#cc7c70"],
+    colors: ["#ffa83c", "#fc8c4c", "#ffc450", "#f47c74"],
     light: 0.76,
     unlit: 0.38,
     shines: true,
@@ -93,12 +93,12 @@ const slippedWindow = (cut: Cutter) => {
     lead: 5,
     inner: 3.2,
   })
-  beam(cut, [21.7, 8.7, 23, 7.9], 0.16, { colors: ["#b8a880"], light: 0.5 })
+  beam(cut, [21.7, 8.7, 23, 7.9], 0.16, { colors: ["#dcc4f8"], light: 0.5 })
 }
 
 const tidyHalf = (cut: Cutter) => {
   cut(box(0, 0, at(16), at(16)), {
-    colors: ["#1d4354", "#214a5a", "#1b3e50"],
+    colors: ["#1c78a8", "#2084b4", "#186c9c"],
     light: 0.4,
     unlit: 0.62,
     cut: strips(0, 60),
@@ -127,7 +127,7 @@ const tidyHalf = (cut: Cutter) => {
   for (let i = 0; i < 2; i += 1) {
     const x = at(6.8 + i * 1.25)
     cut(ellipse(x, at(5.15), at(0.56), at(0.56), 20), {
-      colors: ["#7c98a8", "#8aa4b0"],
+      colors: ["#a8d8ff", "#bce4ff"],
       light: 0.44,
       unlit: 0.62,
       cut: fan(x, at(5.15), 8, [at(0.26)]),
@@ -137,7 +137,7 @@ const tidyHalf = (cut: Cutter) => {
     beam(cut, [6.8 + i * 1.25, 4.2, 6.8 + i * 1.25, 4.7], 0.08, NEAT)
   }
   // The counter, down to the floor
-  board(cut, [3, 13.3, 8, 2.7], { colors: ["#2c5666"], light: 0.4 })
+  board(cut, [3, 13.3, 8, 2.7], { colors: ["#1c5c84"], light: 0.4 })
   for (let i = 0; i < 4; i += 1) {
     board(cut, [3.2 + i * 1.95, 13.7, 1.75, 2.1], { ...NEAT, light: 0.42 })
     cut(ellipse(at(4.65 + i * 1.95), at(14.6), 7, 7, 10), {
@@ -170,7 +170,7 @@ const sack = (cut: Cutter, x: number, foot: number, big: number) =>
       foot,
     ]),
     {
-      colors: ["#8a6a5c", "#967464", "#7c5e54"],
+      colors: ["#d08c58", "#dc9864", "#c27e4c"],
       light: 0.44,
       unlit: 0.62,
       isSoft: true,
@@ -181,7 +181,7 @@ const sack = (cut: Cutter, x: number, foot: number, big: number) =>
 
 const looseHalf = (cut: Cutter) => {
   cut(box(at(16), 0, at(16), at(16)), {
-    colors: ["#4a2450", "#522a58", "#44204c", "#5a2c54"],
+    colors: ["#8c2880", "#98308c", "#7e2074", "#a43c88"],
     light: 0.4,
     unlit: 0.62,
     cut: shards(96, 4),
@@ -190,9 +190,9 @@ const looseHalf = (cut: Cutter) => {
   slippedWindow(cut)
   // What she hung up, wherever there was a nail
   for (const [x, long, color] of [
-    [19.2, 1.4, "#9a5f58"],
-    [20.4, 2.2, "#a8744c"],
-    [27.4, 1, "#9a5f58"],
+    [19.2, 1.4, "#f07860"],
+    [20.4, 2.2, "#f09c4c"],
+    [27.4, 1, "#f07860"],
   ] as const) {
     const top = 4.7 - Math.max(0, x - 18) * 0.5
     beam(cut, [x, top, x + 0.06, top + long], 0.08, LOOSE)
@@ -240,12 +240,12 @@ const looseHalf = (cut: Cutter) => {
 
 export const splitPantry: Character = {
   hues: {
-    wall: ["#1d4354", "#214a5a"],
-    column: ["#4a6a80"],
-    niche: ["#2c5c70"],
-    deep: ["#182e42"],
+    wall: ["#1c78a8", "#2084b4"],
+    column: ["#4c98c0"],
+    niche: ["#1c6890"],
+    deep: ["#103c5c"],
   },
-  stone: ["#4a3e66", "#54466e", "#42385e", "#5c4a74"],
+  stone: ["#54388c", "#604298", "#482e7c", "#6c4ca4"],
   stoneCut: bricks(120, 60, 5),
   window: null,
   shine: { x: at(3.7), y: at(7) },
