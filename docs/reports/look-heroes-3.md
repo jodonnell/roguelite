@@ -44,7 +44,7 @@ Grandmother [before](../shots/look-heroes-3/grandmother-before.jpg) and [now](..
 
 **Numbers**
 
-- A frame, painted without a graphics card, old and new by turns, 3 rounds of 130 frames: 52.6 ms (was 53.1) for the Miller
-  running, 72.2 (was 71.2) for the Grandmother fighting, 53.9 (was 53.3) for the Doorward running: -1% to +1.4%.
-  Not measured on a real card.
+- A frame, old and new by turns, 3 or 4 rounds of up to 130 frames, without a graphics card (not measured on a real one):
+  Miller running -1%, Doorward running +1.1%, Grandmother fighting -2.2%. The Miller's knack: +1.7% against today's `main`
+  (+3.3% against the `main` I began from, which had another sky). Rounds differ by 1 to 7% from each other.
 - New test, `test/draw/life.test.ts`: in the first step of a blow out of a run and two turns, each tip is as far as the rules hit.
