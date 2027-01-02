@@ -214,9 +214,7 @@ const findShot = ({ hero, shots }: Run, isLying: boolean): Shot | null => {
 const pluck = (state: MagpieKnack, run: Run, shot: Shot) => {
   const { hero } = run
   takeAway(run, shot)
-  const isHot = shot.vx !== 0 || shot.vy !== 0
-  const owner = throwerOf(run, shot)
-  hang(state, { trinket: trinketOfShot(shot.look), thrown: 0, isHot, owner })
+  hang(state, { trinket: trinketOfShot(shot.look), thrown: 0 })
   hero.safeSteps = Math.max(hero.safeSteps, SAFE_AFTER)
   run.freeze = Math.max(run.freeze, PLUCK_FREEZE)
   const { x, y } = middleOf(shot)

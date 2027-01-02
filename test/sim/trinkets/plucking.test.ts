@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { launch, type ShotLook } from "@/src/sim/shots"
 import { play } from "../play"
-import { calm, collarOf, foeOf, give, magpieIn, pressKnack } from "./magpie"
+import { calm, collarOf, foeOf, give, knackOf, magpieIn, pressKnack } from "./magpie"
 
 const throwAt = (run: ReturnType<typeof magpieIn>, look: ShotLook) => {
   const { x, y } = run.hero
@@ -39,6 +39,13 @@ describe("what is thrown at the magpie", () => {
     throwAt(other, "puddle")
     pressKnack(other)
     expect(other.hero.move).toBe("knack")
+  })
+
+  it("flies back as plain loot: only a dash steals the blow in it", () => {
+    const run = magpieIn("#.....@...........#")
+    throwAt(run, "blot")
+    pressKnack(run)
+    expect(knackOf(run).collar.map(({ isHot }) => !!isHot)).toEqual([false])
   })
 
   it("is let by with something to throw", () => {
