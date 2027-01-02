@@ -26,7 +26,7 @@ She is still the notary who reads out pages that can be turned over on her, and 
 | `told` with that light, all but the stamp                           | 31%                 | 34 to 46%           |
 | Wind-up of stab, signature, stamp, in the first part of the fight   | 0.9, 0.97, 1.4 s    | 1.1, 1.2, 1.57 s    |
 | Body that can be hit (wide × high); she is drawn 1.2 times as large | 176 × 250           | 208 × 296           |
-| `player` in 81 fights: won, lives lost, seconds                     | 84%, 0.6, 54        | 83%, 0.6, 58        |
+| `player` in 81 fights: won, lives lost, seconds                     | 84%, 0.6, 54        | 85%, 0.6, 54        |
 | A frame with four of her, no graphics card: all of it, script alone | 70 to 76 ms, 0.5 ms | 66 to 74 ms, 0.7 ms |
 
 Her wind-ups no longer get shorter as she cracks. Health, harm and where her blows hit are as they were.
