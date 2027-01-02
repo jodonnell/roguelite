@@ -32,7 +32,7 @@ const CLAPS_FOR = 6
 const CLAP_HIGH = 300
 const WAVE_SIZE = 62
 const WAVE_SPEED = 11
-const WAVE_HARM = 8
+const WAVE_HARM = 7
 /** So long they last that a leap makes. */
 const SPLASH_STEPS = 32
 /** They swell for so long where it has come down, before they run. */
