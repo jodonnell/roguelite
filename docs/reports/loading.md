@@ -20,17 +20,16 @@ or a real graphics card.** `npm run speed start` measures it again (`-- --slow=4
 A new player's numbers are alike. The slowest frame is the one in which the title appears. What is left is painted by about one
 thread, for a minute or so: on the fast processor it is calm later than before (40 s), but hardly busy.
 
-**Work less, and later**
+**Work less, and later:**
 
 - What comes next is painted first: the title, the way to a run, the first room. All else waits, one thing at a time. Only the foes of this castle are painted.
-- Nobody comes to a plain page: the last one stays until the next is painted, for 2.5 s at most. `upcoming.test.ts` holds that.
+- Nobody comes to a plain page: the last one stays until the next is painted, for 2.5 s at most, and only then it comes plain. `upcoming.test.ts` holds that.
 - Painted pages are kept for the next visit, about 110 MB at most, for one version only. If there is no room or it fails, they are painted as before. The desktop build doesn't keep them.
 
 **The load screen** is the title before its light: 35 kB inside the page. Four small windows light up as the page, the game, the
 graphics card and the letters are there, and only the next one glimmers. The three titles on trial have their own. Before, then now, 4x slower:
 
-![Before](../shots/loading/before.jpg)
-![Now](../shots/loading/now.jpg)
+![Before](../shots/loading/before.jpg) ![Now](../shots/loading/now.jpg)
 
 **Where it loads again.** Into the first room, the longest frame went from 394 to 233 ms. Who hurries there with an old save waits
 as long as before, about 6 s. Between areas nothing was black or still before, and it takes the same 3.4 s.
