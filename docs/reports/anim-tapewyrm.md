@@ -1,8 +1,6 @@
 # The Tapewyrm, animated
 
-Before and now, from the same script: `docs/shots/anim-tapewyrm/before.jpg` and `now.jpg`.
-
-## What it does now
+Before and now: `docs/shots/anim-tapewyrm/before.jpg` and `now.jpg`. What it does now:
 
 1. It walks as an inchworm does: it draws both ends together, and its feet stay where they are.
 2. While it waits it measures the air with its tape, looks round, or rattles its tail. It turns round with its whole body.
