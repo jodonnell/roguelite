@@ -18,7 +18,7 @@ const LEVELS: Readonly<Record<string, number>> = {
   "borrowedHead 1": 1.42,
   buttress: 1.55,
   "buttress trick": 1.48,
-  candleback: 1.36,
+  candleback: 1,
   "candleback trick": 0.96,
   "cannon burns": 0.7,
   "chandelier cut": 0.88,
