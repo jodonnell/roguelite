@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -92,6 +93,10 @@ describe("a second group", () => {
       for (const foe of signs) {
         const far = Math.hypot(foe.x - hero.x, foe.y - hero.y)
         expect(far).toBeGreaterThan(2 * CELL)
+        const others = signs.filter((other) => other !== foe)
+        for (const other of others) {
+          expect(overlaps(boxOf(foe), boxOf(other))).toBe(false)
+        }
       }
       play(run, {}, 45)
       expect(room.foes).toEqual([])

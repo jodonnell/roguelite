@@ -89,6 +89,8 @@ const CLEAR_OF_DOORS = 2 * CELL
 /** A second group comes no farther from the hero than this, if there is a place. */
 const NEAR = 10 * CELL
 const APART = 1.5 * CELL
+/** Between the sides of two who arrive there is this much room, so that one can count them. */
+const ELBOW_ROOM = CELL / 2
 /** So high over a floor is what flies. */
 const FLIES_AT = 2 * CELL
 const HOARD_FROM = 3 * CELL
@@ -497,6 +499,17 @@ const withAir = (foe: Foe): Box => {
   return kindOf(foe.kind).flies ? { ...box, top: box.top - CELL } : box
 }
 
+const isBeside = (one: Foe, other: Foe) => {
+  const { left, right, top, bottom } = boxOf(one)
+  const about = {
+    left: left - ELBOW_ROOM,
+    right: right + ELBOW_ROOM,
+    top,
+    bottom,
+  }
+  return between(one, other) > APART && !overlaps(about, boxOf(other))
+}
+
 /** Those of a second group that are neither too near nor too far, if there are any. */
 const nearOf = (guests: readonly Foe[], hero: Place) => {
   const farOf = (foe: Foe) => between(foe, hero)
@@ -521,7 +534,7 @@ const announce = (run: Run, room: Room, siege: Siege) => {
       .filter(({ x, y }) => fitsAt(kind, room.grid, x, y))
       .map(({ x, y }) => createFoe(kind, nextIdIn(room) + i, x, y - high))
       .filter((foe) => isFree(room, withAir(foe)))
-      .filter((foe) => siege.coming.every((o) => between(o, foe) > APART))
+      .filter((foe) => siege.coming.every((other) => isBeside(foe, other)))
       .toSorted((a, b) => between(b, hero) - between(a, hero))
     const lords =
       isLed && i === 0
