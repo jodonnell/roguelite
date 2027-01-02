@@ -36,7 +36,6 @@ export const UNCUT: readonly ShotLook[] = [
   "pin",
   "puddle",
   "rubble",
-  "tome",
   "wave",
   ...lordShotNames.filter((look) => lordShots[look].isUncut),
 ]
