@@ -10,6 +10,7 @@ const GREAT: Readonly<Record<Exclude<PropName, "jar">, number>> = {
   chest: 1,
   trove: 1.35,
   hoard: 1.7,
+  trunk: 1,
 }
 const LID = 26
 

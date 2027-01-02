@@ -281,6 +281,19 @@ describe("what is handed down", () => {
     })
   })
 
+  it("is every meeting with a lord, in turn, also with the same one again", () => {
+    const legacy = createLegacy(1)
+    for (const lord of ["bellChamber", "bellChamber", "longTable"] as const) {
+      const run = newRun({ met: legacy.met })
+      run.met = [...run.met, lord]
+      // It is asked for more than once while a run goes on.
+      expect(learnedIn(legacy, run).met).toEqual([...legacy.met, lord])
+      endRun(legacy, Object.assign(run, { ending: "fallen" }))
+      expect(legacy.met.at(-1)).toBe(lord)
+    }
+    expect(legacy.met).toHaveLength(3)
+  })
+
   it("has no color at first, nor from an heir that only fell", () => {
     const legacy = createLegacy(1)
     endRun(legacy, ended("fallen"))

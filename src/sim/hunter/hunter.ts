@@ -20,6 +20,8 @@ export type Hunter = {
   appetite: number
   /** For how many steps the hero has been in one room with it. */
   here: number
+  /** For how many steps it has been seen there since then. At first it only stares. */
+  stared: number
   /** It has seen the hero since it is after it. */
   hasSeen: boolean
   /** For how many steps it has had no scent of the hero. */

@@ -1,6 +1,6 @@
 import type { Box } from "./body"
 
-export type PropName = "jar" | "chest" | "trove" | "hoard"
+export type PropName = "jar" | "chest" | "trove" | "hoard" | "trunk"
 
 /** Something in a room that breaks when it is struck, and has gold in it. */
 export type Prop = {
@@ -47,6 +47,16 @@ export const PROPS: Readonly<Record<PropName, PropKind>> = {
     hits: 4,
     gold: 80,
     cakeOdds: 1,
+    isDare: true,
+  },
+  // Only a visitor has one with it: see `visitor.ts`.
+  trunk: {
+    mark: "€",
+    width: 124,
+    height: 112,
+    hits: 3,
+    gold: 45,
+    cakeOdds: 10,
     isDare: true,
   },
 }

@@ -32,7 +32,7 @@ type Phase = Readonly<{
   rows: readonly (readonly string[])[]
 }>
 
-const HEALTH = 2300
+const HEALTH = 1500
 const CHINA = ["plate", "plate", "cloche", "plate"] as const
 export const PHASES: readonly Phase[] = [
   {

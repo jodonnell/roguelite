@@ -3,6 +3,7 @@ import { SLAB } from "@/src/sim/furniture/looseSlab"
 import { holeOf } from "@/src/sim/furniture/shyPot"
 import { hourOf } from "@/src/sim/furniture/stoppedClock"
 import { CELL } from "@/src/sim/grid"
+import { rooms } from "@/src/sim/rooms"
 import { ODDMENT_NAMES, type OddmentName } from "@/src/sim/secrets/names"
 import { partsOf } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
@@ -36,6 +37,9 @@ const oddmentIn = (kind: OddmentName) => {
     const run = newRun({ seed, recipe })
     const laid = run.secrets.laid.find((one) => one.kind === kind)
     if (!laid) continue
+    // The floor of a trap may not be there to stand on.
+    const { template } = run.castle.rooms[laid.room]
+    if (rooms[template].kind !== "hall") continue
     goTo(run, laid.room)
     run.hero.safeSteps = 1e6
     return { run, laid, piece: partsOf(run, laid)[0] }

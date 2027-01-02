@@ -238,6 +238,78 @@ const hoard: Glass = [
   },
 ]
 
+const PAPER = { deep: "#8a5a6a", high: "#fffae0" }
+/** A label of some far place, which it has been to. */
+const label = (points: readonly number[], color: string): Glass[number] => ({
+  points: [...points],
+  colors: [color],
+  light: 1.2,
+  outer: 2.6,
+  painted: { ...PAPER, round: 5 },
+})
+/**
+ * The trunk of a visitor, with a hat box on it: as pale as nothing else is that stands about in
+ * the castle, with a label in another color from every place that it has been to.
+ */
+const trunk: Glass = [
+  {
+    points: box(-62, -74, 124, 73),
+    colors: ["#fbeecb"],
+    isSharp: true,
+    light: 1.45,
+    outer: 5.5,
+    painted: {
+      deep: "#c08a8a",
+      high: "#ffffff",
+      round: 14,
+      grain: 0,
+      strokes: [line([-59, -40, 0, -39, 59, -40], 3, { strength: 0.8 })],
+    },
+  },
+  ...[-42, 42].map((x): Glass[number] => ({
+    points: box(x - 7, -77, 14, 76),
+    colors: ["#1fa8a0"],
+    isSharp: true,
+    light: 1.3,
+    outer: 4,
+    painted: { deep: "#0c4a78", high: "#a0ffe8", round: 6 },
+  })),
+  label([-29, -69, 5, -74, 9, -48, -24, -44], "#f0559a"),
+  label(ellipse(19, -21, 15, 14, 14), "#3f7fe0"),
+  label([-30, -30, -4, -34, -15, -8], "#ffc43a"),
+  // The handle on which it was carried up, or down, all those stairs.
+  {
+    points: [
+      -14, -77, -9, -88, 9, -88, 14, -77, 8, -77, 4, -82, -4, -82, -8, -77,
+    ],
+    colors: [GOLD],
+    light: 1.2,
+    outer: 3.4,
+    painted: { ...GILT, round: 4 },
+  },
+  {
+    points: [-44, -84, 38, -84, 34, -116, -40, -116],
+    colors: ["#f0559a"],
+    light: 1.4,
+    outer: 5,
+    painted: {
+      deep: "#7a1c78",
+      high: "#ffc0dc",
+      round: 18,
+      strokes: [-26, -3, 20].map((x) =>
+        line([x, -114, x - 1, -86], 6, { paint: "#fff4dc" }),
+      ),
+    },
+  },
+  {
+    points: [-48, -114, 42, -114, 37, -127, -3, -132, -43, -127],
+    colors: ["#fbeecb"],
+    light: 1.45,
+    outer: 5,
+    painted: { deep: "#c08a8a", high: "#ffffff", round: 9 },
+  },
+]
+
 /** What each prop may look like. Which of them it is goes by its number. */
 export const propGlass: Readonly<Record<PropName, readonly Glass[]>> = {
   jar: [
@@ -248,6 +320,7 @@ export const propGlass: Readonly<Record<PropName, readonly Glass[]>> = {
   chest: [chest],
   trove: [trove],
   hoard: [hoard],
+  trunk: [trunk],
 }
 
 type Pane = readonly [x: number, y: number, width: number, height: number]
@@ -306,5 +379,18 @@ export const propPanes: Readonly<Record<PropName, readonly Pane[]>> = {
     [-57, -46, 40, 46],
     [-16, -48, 32, 36],
     [17, -46, 40, 46],
+  ],
+  trunk: [
+    [-49, -133, 46, 22],
+    [-4, -133, 47, 22],
+    [-46, -113, 42, 32],
+    [-5, -113, 44, 32],
+    [-63, -78, 30, 41],
+    [-34, -78, 36, 35],
+    [1, -78, 32, 39],
+    [32, -78, 31, 41],
+    [-63, -38, 38, 38],
+    [-26, -44, 46, 44],
+    [19, -38, 44, 38],
   ],
 }
