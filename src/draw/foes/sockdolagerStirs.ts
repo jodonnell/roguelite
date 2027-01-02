@@ -9,6 +9,7 @@ import {
 } from "@/src/sim/foes/sockdolager"
 import { clamp01, smoothFrom } from "../between"
 import type { FoeGlass } from "./figure"
+import { feel, onTop, recoil } from "./reel"
 
 type Stirs = NonNullable<FoeGlass["stirs"]>
 
@@ -110,7 +111,7 @@ const swims: Stirs = ({ time, ahead, down }) => {
   // It practises: one cheek full goes down all of its neck.
   const puffs = hump(since - 112, 9)
   const swallows = (ring: number) => hump(since - 124 - ring * 6, 5)
-  const waves = wave(beat, 0.17 + Math.min(0.08, Math.abs(ahead) * 0.03))
+  const waves = wave(beat, 0.19 + Math.min(0.08, Math.abs(ahead) * 0.03))
   return {
     ...droops(waves, -0.08 * sags),
     ...ringsBy(
@@ -152,6 +153,8 @@ const gathers: Stirs = ({ foe }) => {
     smoothFrom(SOCK_STARTS, SOCK_STARTS + 4, moodSteps)
   const shiver =
     Math.sin(moodSteps * 1.5) * (0.012 + held * 0.03) * (1 - gulping)
+  // Noticing somebody goes through it like a shock, and the threads at its end stand up.
+  const shock = Math.max(0, 1 - moodSteps / (SOCK_STARTS + 4))
   const last = smoothFrom(
     SOCK_WINDUP - SOCK_LAST_SIGN,
     SOCK_WINDUP - 4,
@@ -162,13 +165,14 @@ const gathers: Stirs = ({ foe }) => {
       (i) =>
         filled(i, foe) +
         lump(i, moodSteps) * 0.24 +
-        shiver * (i % 2 ? -0.8 : 0.8),
+        shiver * (i % 2 ? -0.8 : 0.8) +
+        shock * Math.sin(moodSteps * 1.3 - i * 1.5) * 0.22,
     ),
     cuff: { tall: gulp * 0.12 + shiver, turn: -gulp * 0.08 },
     hoop: { wide: gulp * 0.4 - last * 0.1, tall: gulp * 0.1 },
     cheek: { wide: gulp * 0.4 + shiver * 3, tall: gulp * 0.4 - shiver * 3 },
     seam2: { turn: shiver },
-    toe: { turn: shiver * 6 },
+    toe: { turn: shiver * 6, wide: shock * 0.45, tall: shock * 0.35 },
   }
 }
 
@@ -236,8 +240,28 @@ const sleeps: Stirs = ({ time }) => {
 
 const STIRS = { idle: swims, windup: gathers, strike: blows, rest: pants }
 
+/** Its mouth is pushed in, and the dent runs all the way down to its end. */
+const isHurt = (foe: Foe): ReturnType<Stirs> => {
+  const hurt = feel(foe)
+  const back = recoil(foe, hurt)
+  const calm = foe.mood === "windup" || foe.mood === "strike" ? 0.3 : 1
+  const dent = hurt.hard * calm
+  return {
+    ...ringsBy((i) => {
+      const at = hurt.since - 2 - i * 3
+      return (hump(at - 4, 3) * 0.26 - hump(at, 2.6) * 0.34) * dent
+    }),
+    body: { x: -back * 9, turn: -back * 0.1 },
+    cuff: { wide: -back * 0.26, tall: back * 0.16 },
+    hoop: { wide: back * 0.3, tall: -back * 0.1 },
+    cheek: { wide: back * 0.5, tall: back * 0.3 },
+    browNear: { y: -back * 9 },
+    browFar: { y: -back * 12 },
+  }
+}
+
 /** What a Sockdolager does all the time. */
 export const stirSock: Stirs = (moment) => {
   const { isAsleep, mood } = moment.foe
-  return (isAsleep ? sleeps : STIRS[mood])(moment)
+  return onTop((isAsleep ? sleeps : STIRS[mood])(moment), isHurt(moment.foe))
 }
