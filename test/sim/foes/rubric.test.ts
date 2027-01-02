@@ -5,7 +5,9 @@ import { CELL, cellAt } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { RUBBED_STEPS } from "@/src/sim/rubbed"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
+import { WINDUP_STEPS } from "@/src/sim/foes/rubric"
+import { boxOf } from "@/src/sim/body"
+import { boxesOf, createFoe, harmsOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const ROOM = `
@@ -67,6 +69,28 @@ describe("the rubric", () => {
     const { health } = run.hero
     playUntil(run, () => run.hero.health < health)
     expect(rubricOf(run).mood).toBe("strike")
+  })
+
+  it("lies so flat as it rubs that a jump from where one stands goes over it", () => {
+    const leads = Array.from({ length: 20 }, (_, lead) => {
+      const run = runIn(ROOM.replaceAll("-", "#"))
+      const { health } = run.hero
+      playUntil(run, () => rubricOf(run).mood === "strike")
+      play(run, {}, lead)
+      play(run, { jump: true }, 60)
+      return run.hero.health === health
+    })
+    expect(leads.filter(Boolean).length).toBeGreaterThan(8)
+  })
+
+  it("can be hit on its back while that is up, and harms nobody with it", () => {
+    const run = quietly()
+    const rubric = rubricOf(run)
+    playUntil(run, () => rubric.mood === "strike")
+    Object.assign(rubric, { mood: "windup", moodSteps: WINDUP_STEPS - 1 })
+    const { top } = boxOf(rubric)
+    expect(Math.min(...boxesOf(rubric).map((box) => box.top))).toBeLessThan(top)
+    expect(harmsOf(rubric)).toHaveLength(1)
   })
 
   it("is left with nothing under it, falls, and lies there", () => {

@@ -1,3 +1,4 @@
+import { standIn } from "@/test/sim/standIn"
 import { describe, expect, it } from "vitest"
 import { hurtFoe } from "@/src/sim/hurt"
 import { foes, type FoeName } from "@/src/sim/foes"
@@ -164,7 +165,7 @@ describe("the magpie's theft", () => {
 
   it("doesn't reach through walls", () => {
     const run = magpieIn("#...@.#c..........#")
-    calm(foeOf(run))
+    calm(standIn(foeOf(run)))
     steal(run)
     expect(collarOf(run)).toEqual([])
   })

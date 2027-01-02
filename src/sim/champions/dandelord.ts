@@ -9,7 +9,7 @@ import { dazeLord, softWhenDazed } from "./daze"
 
 const NOTICES = 18 * CELL
 /** So high over the hero no sword gets, not even with a jump. */
-const ABOVE = 5.6 * CELL
+const ABOVE = 5.8 * CELL
 const ASIDE = 2.5 * CELL
 const DRIFT_SPEED = 4.4
 const IDLE_STEPS = 58
@@ -31,7 +31,7 @@ const PIP_WEIGHT = 0.22
 const PIP_LEAP = 5.5
 /** After so many rows there is no hair left to fly with. */
 const HAIR = 3
-const BALD_STEPS = 165
+const BALD_STEPS = 190
 
 const tell = (foe: Foe, run: Run, what: string) => {
   const { kind, x, y, height } = foe

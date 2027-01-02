@@ -9,7 +9,7 @@ const TEAL = "#2fb0b4"
 
 /** A striped stocking with nobody in it, from its foot up. */
 const stocking: Glass = Array.from({ length: 5 }, (_, i) => {
-  const [low, high] = [-i * 17, -(i + 1) * 17]
+  const [low, high] = [-i * 12, -(i + 1) * 12]
   const wide = (y: number) => 31 - y * 0.05
   return {
     points: [
@@ -31,7 +31,7 @@ const stocking: Glass = Array.from({ length: 5 }, (_, i) => {
       high: i % 2 ? "#ffffff" : "#b0fff0",
       round: 16,
       strokes: [
-        line([-24, low - 6, 0, low - 3, 24, low - 6], 2.2, { strength: 0.5 }),
+        line([-24, low - 5, 0, low - 2, 24, low - 5], 2.2, { strength: 0.5 }),
         wash([24, low - 8, 26, high + 4], 9, 0.5),
       ],
     },
@@ -66,29 +66,41 @@ export const lonesole = dress("lonesole", {
   },
   parts: {
     stocking: {
-      on: "boot",
-      at: [-6, -140],
+      on: "shaft",
+      at: [0, -80],
       late: 0.12,
       isBehind: true,
       glass: stocking,
     },
     crown: {
-      on: "boot",
-      at: [-6, -138],
+      on: "shaft",
+      at: [0, -80],
       late: 0.08,
       hops: 0.3,
       glass: coronet(92, 40, 4, "#ff9ad8"),
     },
-    buckle: { on: "upper", at: [14, -114], glass: buckle },
+    buckle: { on: "shaft", at: [18, -46], glass: buckle },
   },
   poses: {
+    // It hangs over its place with its mouth open, and shuts it as it comes down.
+    "windup trick": {
+      pose: {
+        all: {},
+        boot: { turn: -0.12, x: 16 },
+        foot: { turn: -0.3 },
+        sole: { turn: 0.1 },
+        gullet: { tall: -0.3 },
+        shaft: { turn: 0.42, tall: -0.12 },
+        cuff: {},
+        lidBack: { turn: 0.35, y: 2 },
+        lidFront: { turn: 0.25, y: 2 },
+      },
+    },
     // Up it goes, with its toe hanging.
     "idle lifted": {
       pose: {
         boot: { turn: 0.1, tall: 0.03, wide: -0.03 },
         sole: { turn: 0.06 },
-        tongue: { wide: -0.4 },
-        gullet: { tall: -0.6 },
       },
       steps: 10,
     },
@@ -109,11 +121,14 @@ export const lonesole = dress("lonesole", {
   stirs({ foe: { mood, attack, moodSteps }, time }) {
     const isUp = attack === "lifted"
     const pant = mood === "rest" ? Math.sin(moodSteps * 0.2) : 0
+    const isComing = attack === "trick" && (mood === "strike" || moodSteps > 30)
     return {
+      // What comes down is bright.
+      blaze: isComing && !isUp ? { wide: 1, tall: 1 } : {},
       // The one that stands taps, as it can't wait.
       sole: { turn: isUp ? 0 : Math.max(0, Math.sin(time * 0.24)) * 0.06 },
       boot: { turn: isUp ? Math.sin(moodSteps * 0.3) * 0.05 : 0 },
-      tongue: { wide: pant * 0.08 },
+      tongue: { wide: mood === "rest" ? pant * 0.08 : 0 },
     }
   },
   fits: 0.92,
