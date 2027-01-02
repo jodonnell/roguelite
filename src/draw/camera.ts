@@ -3,8 +3,9 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, type Grid } from "@/src/sim/grid"
 import type { Screen } from "@/src/sim/rooms/template"
 import { isWon } from "@/src/sim/room"
-import { isInSight } from "@/src/sim/sight"
+import { isInSight, type Near, nearOf } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./size"
 
 /*
@@ -75,6 +76,37 @@ const LEAST_FIGHT_SCALE = 0.84
 const FIGHT_BORDER = 200
 /** Whoever may attack is at least so far inside the picture. */
 const SEEN_BORDER = 130
+
+/**
+ * How near it is where the picture is nearer: see `near` in the address. All are scales:
+ * with nobody about, in a fight at the farthest, and in a small room of traps. In the hall
+ * of a lord it goes from the first of its two, if both are at the ends, to the second.
+ * `SIGHTS` in the rules has to fit to `fight`, or who attacks would be out of the picture.
+ */
+type NearView = Readonly<{
+  peace: number
+  fight: number
+  traps: number
+  lords: readonly [number, number]
+}>
+const NEAR_VIEWS: Readonly<Record<Exclude<Near, 0>, NearView>> = {
+  1: { peace: 1.4, fight: 1.25, traps: 1.1, lords: [1, 1.2] },
+  2: { peace: 1.65, fight: 1.4, traps: 1.2, lords: [1, 1.4] },
+  3: { peace: 2.05, fight: 1.75, traps: 1.45, lords: [1, 1.75] },
+}
+/** Great halls are shown from a little farther away, and nooks as all the rest. */
+const NEAR_HALL = 0.92
+/** So far inside the picture is the middle of a foe, and all that a lord is. */
+const NEAR_BORDER = { x: 110, y: 90 }
+/** In a fight the hero may go so far from the middle before it follows. */
+const NEAR_LOOSE = { x: 170, y: 90 }
+/** All that holds the hero off the edges was made for this scale. */
+const EDGES_FOR = 1.2
+/** It comes nearer again only if that was fine for so long, and goes back at once. */
+const HOLDS_STEPS = 100
+/** Less than this isn't worth it. */
+const SAME_SCALE = 0.02
+const STIFF_SCALE = 0.003
 
 const LEAN = { x: 130, y: 70 }
 const LEAN_SPEED = 0.035
@@ -248,19 +280,28 @@ const withHero = (
 }
 
 /** At which scale all of these are in the picture, so far from its edges. */
-const fittingFor = (all: readonly Place[], border: number) => {
+const fittingFor = (
+  all: readonly Place[],
+  border: number,
+  borderY: number = border,
+) => {
   const across = all.map(({ x }) => x)
   const down = all.map(({ y }) => y)
   return Math.min(
     STAGE_WIDTH / (Math.max(...across) - Math.min(...across) + border * 2),
-    STAGE_HEIGHT / (Math.max(...down) - Math.min(...down) + border * 2),
+    STAGE_HEIGHT / (Math.max(...down) - Math.min(...down) + borderY * 2),
   )
 }
 
 /** As close to `at` as it can be with all of these in the picture. */
-const withAll = (at: Place, all: readonly Place[], scale: number): Place => {
-  const wide = STAGE_WIDTH / 2 / scale - SEEN_BORDER
-  const high = STAGE_HEIGHT / 2 / scale - SEEN_BORDER
+const withAll = (
+  at: Place,
+  all: readonly Place[],
+  scale: number,
+  border: Place = { x: SEEN_BORDER, y: SEEN_BORDER },
+): Place => {
+  const wide = STAGE_WIDTH / 2 / scale - border.x
+  const high = STAGE_HEIGHT / 2 / scale - border.y
   const across = all.map(({ x }) => x)
   const down = all.map(({ y }) => y)
   return {
@@ -278,6 +319,45 @@ export const zoomIn = (by: number) => {
   nearer = clamp(by, 1, 2)
 }
 
+/** Nearer only after a while in which that was fine all the time, or it would pump. */
+const createHold = () => {
+  let held = 1
+  let steps = 0
+  let most = Infinity
+  return {
+    begin(scale: number) {
+      held = scale
+      steps = 0
+      most = Infinity
+    },
+    step(scale: number) {
+      if (scale <= held + SAME_SCALE) {
+        held = Math.min(held, scale)
+        steps = 0
+        most = Infinity
+      } else {
+        steps += 1
+        most = Math.min(most, scale)
+        if (steps > HOLDS_STEPS) this.begin(most)
+      }
+      return held
+    },
+  }
+}
+
+const isLordsHall = ({ at, castle }: Run) =>
+  at === castle.boss || at === castle.lodger
+
+/** All of a lord has to be seen, and of anybody else that it is there. */
+const placesOf = (foe: Foe): readonly Place[] => {
+  if (!kindOf(foe.kind).isBoss) return [middleOf(foe)]
+  const { x, y, width, height } = foe
+  return [
+    { x: x - width / 2, y: y - height },
+    { x: x + width / 2, y },
+  ]
+}
+
 export const createCamera = () => {
   let now: Camera = {
     x: STAGE_WIDTH / 2,
@@ -291,13 +371,76 @@ export const createCamera = () => {
   let ahead = 0
   let floor = 0
   let shown: { run: Run; at: number; areas: Areas } | null = null
+  const hold = createHold()
+  let scaleSpeed = 0
+
+  /** Where it looks with nobody about: ahead of the hero, and to where that lands. */
+  const restAt = ({ hero, rooms, at: here }: Run): Place => {
+    const falls = hero.isGrounded ? 0 : Math.max(0, hero.vy)
+    const at = {
+      x: middleOf(hero).x + ahead,
+      // Never below where it lands, or it would have to come up again.
+      y:
+        (hero.y >= floor
+          ? Math.max(
+              floor,
+              Math.min(
+                floor + falls * FALL_AHEAD,
+                groundUnder(rooms[here].grid, hero.x, hero.y),
+              ),
+            )
+          : floor) - ABOVE,
+    }
+    return {
+      x: clamp(now.x, at.x - LOOSE.x, at.x + LOOSE.x),
+      y: clamp(now.y, at.y - LOOSE.y, at.y + LOOSE.y),
+    }
+  }
+
+  /** The same as `wishOf`, for a picture that is nearer. */
+  const nearWishOf = (
+    run: Run,
+    { size: room, leastScale }: Areas,
+    { peace, fight, traps, lords }: NearView,
+    isNew: boolean,
+  ) => {
+    const { grid, foes, siege, traps: inside } = run.rooms[run.at]
+    const hero = middleOf(run.hero)
+    const isOneScreen = room.width <= STAGE_WIDTH && room.height <= STAGE_HEIGHT
+    const isLords = isLordsHall(run)
+    const isHall = scaleAt(grid, hero.x, hero.y) < 1
+    const free = peace * (isHall ? NEAR_HALL : 1)
+    const closer = isOneScreen && inside.length > 0 ? traps : free
+    const [least, most] = isLords ? lords : [Math.min(fight, closer), closer]
+    const seen = [...foes, ...(siege?.coming ?? [])].filter((foe) =>
+      isInSight(foe, run),
+    )
+    const all = [hero, ...seen.flatMap(placesOf)]
+    const wanted = Math.max(
+      leastScale,
+      clamp(fittingFor(all, NEAR_BORDER.x, NEAR_BORDER.y), least, most),
+    )
+    if (isNew) hold.begin(wanted)
+    const scale = hold.step(wanted)
+    if (seen.length === 0) return { ...restAt(run), scale, isFight: false }
+    // It stays where it is, as long as all of them are seen from there.
+    const still = {
+      x: clamp(now.x, hero.x - NEAR_LOOSE.x, hero.x + NEAR_LOOSE.x),
+      y: clamp(now.y, hero.y - NEAR_LOOSE.y, hero.y + NEAR_LOOSE.y),
+    }
+    return {
+      ...withAll(still, all, scale, NEAR_BORDER),
+      scale,
+      isFight: true,
+    }
+  }
 
   /** Where the camera would like to be, if there were no walls. */
   const wishOf = (run: Run, { size: room, leastScale: least }: Areas) => {
     const { grid, foes, siege } = run.rooms[run.at]
     const hero = middleOf(run.hero)
     const isOneScreen = room.width <= STAGE_WIDTH && room.height <= STAGE_HEIGHT
-    const isLords = run.at === run.castle.boss || run.at === run.castle.lodger
+    const isLords = isLordsHall(run)
     const isToBeSeenWhole = isOneScreen && run.rooms[run.at].traps.length > 0
     const closer = isLords || isToBeSeenWhole ? 1 : nearer
     if (isOneScreen && closer === 1) {
@@ -307,27 +450,8 @@ export const createCamera = () => {
     const near = foesAround(run.hero, [...foes, ...(siege?.coming ?? [])])
     const isShut = siege?.state === "shut" && !isWon(run.rooms[run.at])
     if (near.length === 0 && !isShut) {
-      const falls = run.hero.isGrounded ? 0 : Math.max(0, run.hero.vy)
-      const at = {
-        x: hero.x + ahead,
-        // Never below where it lands, or it would have to come up again.
-        y:
-          (run.hero.y >= floor
-            ? Math.max(
-                floor,
-                Math.min(
-                  floor + falls * FALL_AHEAD,
-                  groundUnder(grid, run.hero.x, run.hero.y),
-                ),
-              )
-            : floor) - ABOVE,
-      }
       const scale = Math.max(least, scaleAt(grid, hero.x, hero.y) * closer)
-      const loose = {
-        x: clamp(now.x, at.x - LOOSE.x, at.x + LOOSE.x),
-        y: clamp(now.y, at.y - LOOSE.y, at.y + LOOSE.y),
-      }
-      return { ...loose, scale, isFight: false }
+      return { ...restAt(run), scale, isFight: false }
     }
     const all = [hero, ...near.map(placeOfFoe)]
     const across = all.map(({ x }) => x)
@@ -382,7 +506,14 @@ export const createCamera = () => {
       if (hero.isGrounded || hero.y > floor) floor = hero.y
       floor = Math.min(floor, hero.y + JUMP_ROOM)
 
-      const wish = wishOf(run, areas)
+      const near = nearOf(run)
+      const wish =
+        near === 0
+          ? wishOf(run, areas)
+          : nearWishOf(run, areas, NEAR_VIEWS[near], isNew)
+      const edges = near === 0 ? 1 : Math.sqrt(EDGES_FOR / wish.scale)
+      const edgeOf = ({ x, y }: Place) =>
+        near > 0 && wish.isFight ? NEAR_BORDER : { x: x * edges, y }
       const body = middleOf(hero)
       /** How far the hero will soon be from where it can be seen well. */
       const soon = {
@@ -390,7 +521,7 @@ export const createCamera = () => {
         y: body.y + hero.vy * FALL_AHEAD,
       }
       const unseenFrom = (place: Place, scale: number) =>
-        farBetween(place, withHero(place, soon, scale, LEAST_EDGE))
+        farBetween(place, withHero(place, soon, scale, edgeOf(LEAST_EDGE)))
       const goal = nearestOf(
         areas.at(wish.scale),
         (at) => farBetween(at, wish) + SEEN_WORTH * unseenFrom(at, wish.scale),
@@ -403,10 +534,18 @@ export const createCamera = () => {
       if (isNew) {
         now = { ...goal, scale: wish.scale, leanX: lean.x, leanY: lean.y }
         was = now
+        scaleSpeed = 0
         return
       }
 
-      const scale = now.scale + (wish.scale - now.scale) * SCALE_SPEED
+      const toScale = wish.scale - now.scale
+      scaleSpeed =
+        near === 0
+          ? toScale * SCALE_SPEED
+          : scaleSpeed +
+            toScale * STIFF_SCALE -
+            scaleSpeed * 2 * Math.sqrt(STIFF_SCALE)
+      const scale = now.scale + scaleSpeed
       const free = areas.at(scale)
       const from = slide(free, now, now)
       // Round a corner it has to finish the one way first.
@@ -416,14 +555,14 @@ export const createCamera = () => {
         !isIn(free, { x: from.x, y: goal.y })
       const past = (to: number, at: number) =>
         isBlocked ? to + Math.sign(to - at) * PAST_CORNER : to
-      const stiff = wish.isFight ? STIFF_IN_FIGHT : STIFF
+      const stiff = wish.isFight && near === 0 ? STIFF_IN_FIGHT : STIFF
       const damp = 2 * Math.sqrt(stiff)
       const before = speed
       speed = {
         x: speed.x + (past(goal.x, now.x) - now.x) * stiff - speed.x * damp,
         y: speed.y + (past(goal.y, now.y) - now.y) * stiff - speed.y * damp,
       }
-      const edge = isBlocked ? CORNER_EDGE : LEAST_EDGE
+      const edge = edgeOf(isBlocked ? CORNER_EDGE : LEAST_EDGE)
       let next = slide(free, from, { x: now.x + speed.x, y: now.y + speed.y })
       for (let i = 0; i < MOST_HURRY; i += 1) {
         const seen = withHero(next, body, scale, edge)

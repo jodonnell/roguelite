@@ -1,6 +1,7 @@
 import { type Box, boxOf } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import type { GameEvent } from "@/src/sim/events"
+import { nearIn } from "@/src/session/near"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { lordsOf, parts } from "@/src/sim/parts"
 import { isWon } from "@/src/sim/room"
@@ -36,6 +37,11 @@ const ON_SOFA: Level = {
 export const FIRST_STEP = 60
 
 type Hurt = Extract<GameEvent, { type: "heroHurt" }>
+
+/** How near the picture is: as the game has it, or as `npm run far -- --near=2` asks. */
+export const NEAR = nearIn(
+  new URLSearchParams(`debug&near=${process.env.NEAR ?? ""}`),
+)
 
 /** What hit, by what one can find it by when the fight is played again. */
 export type Culprit =
@@ -208,6 +214,7 @@ export const playThrough = (
   playerIn: (run: Run) => Player,
 ): Played => {
   const run = begin()
+  run.near = NEAR
   const { at } = run
   run.step = FIRST_STEP
   const bot = playerIn(run)
