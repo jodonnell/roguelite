@@ -1,6 +1,4 @@
-# The Notarantula, fought anew
-
-## The fight, as a player lives through it
+# The Notarantula, fought anew: as a player lives through the fight
 
 1. A spider in a wig sleeps over her papers. She looks up: "A client! At last!"
 2. She lets down a page between us: a bath, and a seal with my face. A bath creaks over my head. I strike at her, hit the page, and it turns over.
@@ -26,7 +24,6 @@ The rule is one sentence: _hit the page, and she gets it herself._ The first pag
 | Seconds (quickest, slowest hero)         | 57 (24, 90)      | 55 (28, 95)              |
 | Lives lost; fights won                   | 0.9; 63%         | 0.7; 74%                 |
 | Blows count in full; longest without one | always; 7.0 s    | always; 6.5 s            |
-| What she does                            | 5 things, read   | 4 read, and 3 by herself |
 | The most that one attack takes up        | bath, 34%        | bath, 22%                |
 
 **Thrown out:** the silver, the tea, three pages at a time, pages tied together, the arrows on the floor, and the hidden rule that only one page a round could be turned.
@@ -35,10 +32,8 @@ Health is 2060 (2110 before), a hit takes 28 (34 before). Every wind-up is 0.8 s
 
 ## Weak
 
-- **Shorter than the 75 seconds of a last fight.** The bellguard needs 95 already, so more health would push him over 100. Foxglove (28 s), magpie (35) and war horse (39) are quick.
+- **Shorter than the 75 seconds of a last fight.** The bellguard needs 95 already, so more health would push that over 100. Foxglove (28 s), magpie (35) and war horse (39) are quick.
 - **Hands that only strike win 35%** by `judge` with the gear of the Debug page (26% before): angler, doorward and war horse. The shared test, with less gear, passes unchanged.
 - The beekeeper wins less often (67%, 100% before), the grandmother still seldom (22%).
 - Only bots have played this, and nobody has heard the new sounds: the stab, the signing, the stamp, the wig. No browser test was run.
-- In `reach.test.ts` her pens stuck out further than she could be hit: she can now be hit there too.
-
-**See it:** `npm run film notarantula-meets notarantula-stamps notarantula-signs notarantula-all`.
+- **See it:** `npm run film notarantula-meets notarantula-stamps notarantula-signs notarantula-all`.
