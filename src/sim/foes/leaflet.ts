@@ -6,10 +6,10 @@ import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { type Foe, type FoeKind, wayToHero } from "./foe"
 import { leapAtHero } from "./leap"
 
-/** It burns for so long, and hardly waits any more. */
+/** It burns for so long at most, and hardly waits any more. */
 const BURNS_FOR = 300
-/** Where it leaps off, the floor burns on. Behind it, so that it is seen itself. */
-const SCORCH = { look: "puddle", size: 40, damage: 9, lasts: 80 } as const
+/** Where it comes down from a leap, all of it goes up at once. */
+const FLARE = { look: "puddle", size: 56, damage: 9, lasts: 16 } as const
 /** The flames on the back of a beetle are so high. */
 const FLAMES = 24
 
@@ -44,6 +44,14 @@ const tell = (foe: Foe, run: Run, what: string) =>
     y: foe.y - foe.height / 2,
   })
 
+/** All that is left of it is ashes, if no ward keeps it. Tells whether it is gone. */
+const burnUp = (foe: Foe, run: Run): boolean => {
+  tell(foe, run, "burnt")
+  if (stingFoe(run, foe, foe.health)) return true
+  foe.alight = 1
+  return false
+}
+
 /** Has a page burn that has caught fire. Tells whether it is all gone. */
 const burn = (foe: Foe, run: Run): boolean => {
   // The first page of all is too proud for that.
@@ -55,12 +63,7 @@ const burn = (foe: Foe, run: Run): boolean => {
   }
   if (foe.mood === "idle" || foe.mood === "rest") foe.moodSteps += 1
   foe.alight -= 1
-  if (foe.alight > 0) return false
-  tell(foe, run, "burnt")
-  if (stingFoe(run, foe, foe.health)) return true
-  // Its ward still keeps it.
-  foe.alight = 1
-  return false
+  return foe.alight <= 0 && burnUp(foe, run)
 }
 
 const leap = leapAtHero({
@@ -95,8 +98,8 @@ const skip = (foe: Foe, run: Run) => {
 
 /**
  * Loose pages, each no larger than a hand, that come in heaps and skip about. One blow
- * is enough for as many as it meets. Fire sets them alight: then they hop wildly from
- * one to the next and leave flames where they were, until they are ashes.
+ * is enough for as many as it meets. Fire sets them alight: then each leaps once more,
+ * and goes up in a flare where it comes down, which may light the next.
  */
 export const leaflet: FoeKind = {
   name: "Leaflet",
@@ -115,7 +118,8 @@ export const leaflet: FoeKind = {
     const { mood } = foe
     leap(foe, run)
     skip(foe, run)
-    if (foe.alight === 0 || mood !== "windup" || foe.mood !== "strike") return
-    launch(run, { ...SCORCH, gravity: 0, x: foe.x, y: foe.y, vx: 0, vy: 0 })
+    if (foe.alight === 0 || mood !== "strike" || foe.mood !== "rest") return
+    launch(run, { ...FLARE, gravity: 0, x: foe.x, y: foe.y, vx: 0, vy: 0 })
+    burnUp(foe, run)
   },
 }

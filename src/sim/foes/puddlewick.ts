@@ -18,42 +18,47 @@ const IDLE_STEPS = 40
 const WINDUP_STEPS = 50
 const REST_STEPS = 80
 
-export const PUDDLES = 7
-/** One more puddle after so many steps, this far from the last. */
-export const SPILL_EVERY = 5
-const PUDDLE_STEP = 58
-export const PUDDLE_SIZE = 44
-const PUDDLE_STEPS = 210
+/** So many steps after it has gone over, its wax is on the floor, and runs out. */
+export const POURS_AT = 5
+const STRIKE_STEPS = 40
+/** One wave of it, as fast as this, which a jump clears, and then it has set. */
+export const WAX_SIZE = 44
+const WAX_SPEED = 8.5
+const WAX_STEPS = 42
+/** Where it will run is told in panes this far apart. */
+const PANE = 58
+const PANES = 7
 
-const placeOfPuddle = (foe: Foe, i: number, way: Direction) =>
-  foe.x + way * (foe.width / 2 + PUDDLE_SIZE / 2 + i * PUDDLE_STEP)
+const startOfWax = (foe: Foe, way: Direction) =>
+  foe.x + way * (foe.width / 2 + WAX_SIZE / 2)
 
 /** Wax runs along the floor: it doesn't get past where one place has none. */
-const puddleAt = (grid: Grid, foe: Foe, count: number, way: Direction) => {
-  const x = placeOfPuddle(foe, count, way)
+const waxAt = (grid: Grid, foe: Foe, count: number, way: Direction) => {
+  const x = startOfWax(foe, way) + way * count * PANE
   const y = walkTo(grid, foe, x)
   return y === null ? null : { x, y }
 }
 
-/** The places that will burn. */
+/** The places that its wax will run over. */
 export const willBurn = (foe: Foe, grid: Grid) => {
-  return Array.from({ length: PUDDLES }, (_, i) =>
-    puddleAt(grid, foe, i, foe.facing),
+  return Array.from({ length: PANES }, (_, i) =>
+    waxAt(grid, foe, i, foe.facing),
   ).filter((place) => place !== null)
 }
 
-export const spill = (foe: Foe, run: Run, count: number, way: Direction) => {
-  const place = puddleAt(run.rooms[run.at].grid, foe, count, way)
+/** Has the wave of its wax run out before it. */
+export const spill = (foe: Foe, run: Run, way: Direction) => {
+  const place = waxAt(run.rooms[run.at].grid, foe, 0, way)
   if (!place) return
   launch(run, {
     look: "puddle",
-    size: PUDDLE_SIZE,
+    size: WAX_SIZE,
     damage: 16,
     gravity: 0,
     ...place,
-    vx: 0,
+    vx: way * WAX_SPEED,
     vy: 0,
-    lasts: PUDDLE_STEPS,
+    lasts: WAX_STEPS,
   })
 }
 
@@ -78,8 +83,8 @@ const headOf = ({ x, y, width, height, facing, mood }: Foe): Box => {
 }
 
 /**
- * A candle as tall as a door. It bows, and its wax runs out before it, where the floor
- * burns for a while. Get behind it.
+ * A candle as tall as a door. It bows, and one wave of hot wax runs out before it, and is
+ * over. Jump that, or get behind it.
  */
 export const puddlewick: FoeKind = {
   name: "Puddlewick",
@@ -90,7 +95,7 @@ export const puddlewick: FoeKind = {
   weight: 1.6,
   touch: 16,
   gold: 11,
-  // They throw and run, while the floor burns.
+  // They throw and run, while its wax does.
   goesWith: ["sloshpot", "candleback", "yolkel"],
   parts: (foe) => [{ box: headOf(foe), hurts: false }],
   act(foe, run) {
@@ -105,13 +110,11 @@ export const puddlewick: FoeKind = {
         foe.vx = 0
         if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
         break
-      case "strike": {
+      case "strike":
         foe.vx = 0
-        const count = foe.moodSteps / SPILL_EVERY - 1
-        if (count >= PUDDLES) setMood(foe, "rest")
-        else if (Number.isInteger(count)) spill(foe, run, count, foe.facing)
+        if (foe.moodSteps === POURS_AT) spill(foe, run, foe.facing)
+        if (foe.moodSteps >= STRIKE_STEPS) setMood(foe, "rest")
         break
-      }
       case "rest":
         foe.vx = 0
         if (foe.moodSteps >= REST_STEPS) setMood(foe, "idle")

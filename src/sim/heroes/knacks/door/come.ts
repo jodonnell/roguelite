@@ -19,9 +19,10 @@ const MOST_SPEED = 30
 /** As near as this it is there. */
 const ARRIVES = 20
 /** What it takes, as a part of what the door does. */
-export const COME_DAMAGE = 0.8
+export const COME_DAMAGE = 1.2
 const COME_PUSH = 1
-const HALF = 44
+/** As wide as its leaves flap. */
+const HALF = 72
 const HEIGHT = 136
 /** A hatch comes sliding over the floor. */
 const HATCH_HEIGHT = 50

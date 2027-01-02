@@ -36,6 +36,42 @@ export const doorwardFilms = {
       right: isIn(at, 14, 34),
       attack: isIn(at, 54),
     })),
+  /** All of it: the door, three slams that light its lamps, and out of it. */
+  "doorward-loop": () =>
+    inRoom({
+      hero: "doorward",
+      stage(run) {
+        alone(run)
+        for (const away of [2.4, -2.6]) {
+          put(run, "buttress", { away, health: 900 }).stunSteps = 9999
+        }
+        run.hero.safeSteps = 9999
+      },
+      press: (at) => ({
+        spell: isIn(at, 6) || isIn(at, 172),
+        right: isIn(at, 10, 38),
+        attack: isIn(at, 44) || isIn(at, 84) || isIn(at, 124),
+      }),
+      steps: 205,
+    }),
+  /** Each way he strikes with the door in his hands. */
+  "doorward-strikes": () =>
+    inRoom({
+      hero: "doorward",
+      stage(run) {
+        alone(run)
+        put(run, "buttress", { away: 2.6, health: 900 }).stunSteps = 9999
+        run.hero.safeSteps = 9999
+      },
+      press: (at) => ({
+        attack: [6, 36, 74, 122, 172].some((from) => isIn(at, from)),
+        up: isIn(at, 70, 12),
+        jump: isIn(at, 112, 16) || isIn(at, 150, 18),
+        right: isIn(at, 150, 22),
+        down: isIn(at, 168, 12),
+      }),
+      steps: 205,
+    }),
   "doorward-come": () =>
     atDoor(
       null,
