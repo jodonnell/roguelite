@@ -20,8 +20,9 @@ All five areas, each quiet, in a fight, and with its boss. Area 4 is the fourth 
 Small and blurred, in color and gray. Above: areas 1 to 5. Below: area 4 before, the first green, silver, dusk, and now.
 ![Small](../shots/night-4/small.jpg)
 
-**In gray, a fight here is as dark as one in the library.** Color tells them apart, not light. A brighter sky would do both, but
-monsters got lost in it.
+**In gray, a fight here is as dark as one in the library.** Color tells them apart, not light. A green half as bright again was as
+clear in four fights (2.54 to 2.55, on fixed places). I kept the darker one, as monsters are further above it: it is `fight` in
+`tiles.ts` and `OUTSIDE` in `haze.ts`.
 
 ## What changed
 Sky, far roofs, ground, house corners, clouds, the map and its frame, the haze of fights, the light of a won room, both boss halls.
@@ -43,6 +44,6 @@ The iron of the great scales is green too, so Hundredwight, who is blue, stands 
 - The ten fights were measured just before the house corners got brighter. Four of them, measured after that, came out the same.
 
 ## What I saw and left
-- The blue brick chimney with a picture in it, in some rooms here, is the same in all areas.
+- The blue brick chimney with a picture in it, in some rooms here, hides a secret and is the same in all areas.
 - `atticBeams` in area 3 is teal once it is won: the one room elsewhere that comes near this green.
 - The hall of the Bridegone is still very dark, as it was. It is green, but only just.
