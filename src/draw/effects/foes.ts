@@ -61,6 +61,13 @@ export const foes = {
     )
     shakeBy(12)
   },
+  pricked(event, { burst, dust, shakeBy }) {
+    // Crumbs of its lead, and of the floor.
+    dust(event, { count: 9, speed: 8, size: 30 })
+    const colors = ["#f2ae3a", "#ffe2b0", "#4a7ae0"]
+    burst(event, { count: 10, colors, vy: -11, speed: 9, size: 24 })
+    shakeBy(11)
+  },
   bonk(event, { burst, ring, dust, shakeBy }) {
     ring(event, 110, STONE)
     dust(event, { count: 8, speed: 8, size: 28 })
