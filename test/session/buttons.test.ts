@@ -452,3 +452,7 @@ it("holds on to no key after a long wait full of presses", () => {
   expect(read()).toMatchObject({ right: true, jump: true, up: false })
 })
 
+it("removes with the key that a Mac calls delete", () => {
+  key("keydown", "Backspace")
+  expect(read(true)).toMatchObject({ clear: true, back: false })
+})

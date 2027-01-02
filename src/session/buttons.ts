@@ -50,7 +50,8 @@ const ON_PAGES: Readonly<Record<string, Button>> = {
   ArrowRight: "right",
   ArrowUp: "up",
   ArrowDown: "down",
-  Backspace: "back",
+  // On a Mac it says "delete" on this one, and many have no other.
+  Backspace: "clear",
   Delete: "clear",
   Pad0: "confirm",
   Pad1: "back",
