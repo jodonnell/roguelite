@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
-import { ATTACKS, FIRST_STEPS } from "@/src/sim/foes/bridegoneAttacks"
+import { ATTACKS, FIRST_STEPS, throwsOf } from "@/src/sim/foes/bridegoneAttacks"
 import { fallFlat, isDown, isTaut } from "@/src/sim/foes/bridegoneFalls"
 import { PHASES } from "@/src/sim/foes/bridegone"
 import {
@@ -445,6 +445,35 @@ describe("the Bridegone", () => {
       const seconds = (windupSteps * fastest) / STEPS_PER_SECOND
       expect(seconds, name).toBeGreaterThanOrEqual(0.7)
     }
+  })
+
+  it("has his hat jump equally long before each blow, however fast he is", () => {
+    const waits = [0, 1, 2].flatMap((phase) => {
+      const run = chased()
+      inPhase(run, phase)
+      return ["boots", "bow", "string"].map((attack) => {
+        const foe = has(run, attack, "windup")
+        const jumps = () =>
+          run.events.some((one) => one.type === "antic" && one.what === "ready")
+        until(run, jumps)
+        const jumped = run.step
+        until(run, () => foe.mood === "strike")
+        return run.step - jumped
+      })
+    })
+    expect(new Set(waits).size).toBe(1)
+  })
+
+  it("has his kettles behind him before he whirls them", () => {
+    const run = chased()
+    const foe = has(run, "string", "windup")
+    until(run, () => foe.mood === "strike")
+    expect((flightOf(foe).kettles.x - foe.x) * foe.facing).toBeLessThan(0)
+  })
+
+  it("needs longer to get at his slipper than at another boot", () => {
+    const [first, second, slipper] = throwsOf(him(chased()))
+    expect(slipper - second).toBeGreaterThan(2 * (second - first))
   })
 })
 

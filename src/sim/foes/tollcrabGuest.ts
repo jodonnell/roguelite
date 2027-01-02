@@ -3,6 +3,7 @@ import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Foe, setMood, turnToHero } from "./foe"
 import type { Attack } from "./tollcrabAttacks"
+import { WARNS } from "./tollcrabBeats"
 import { putInto, takeBack, thrownIn } from "./tollcrabIdeas"
 import { mindOf } from "./tollcrabMind"
 
@@ -45,7 +46,7 @@ export const guestAttacks = ({ sendWaves, begin }: Tools) =>
      * flies, and hit it.
      */
     guest: {
-      windupSteps: 62,
+      windupSteps: WARNS.guest,
       isHarmless: true,
       windup: aimAt,
       strike(foe, run) {
@@ -66,7 +67,7 @@ export const guestAttacks = ({ sendWaves, begin }: Tools) =>
     },
     /** Runs home with its claws held before it. Jump, and hit it. */
     fetch: {
-      windupSteps: 30,
+      windupSteps: WARNS.fetch,
       windup(foe, run) {
         const bell = thrownIn(run)
         if (bell) foe.facing = bell.x < foe.x ? -1 : 1
