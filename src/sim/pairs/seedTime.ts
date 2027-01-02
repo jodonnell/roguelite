@@ -12,6 +12,8 @@ const FETCH_SPEED = 8
 const FETCH_STEPS = 120
 /** So far before the mouth of the sock it hangs. */
 const BEFORE = 210
+/** And so much lower than that: any more, and it would stand on the floor. */
+const BELOW = 40
 const WINDUP_STEPS = 62
 /** How high over the floor of the hero the seeds of each wave fly. */
 const LOW = [0.45, 1.15]
@@ -69,7 +71,7 @@ export const seedTime: Pair = {
       flyThere(
         flower,
         sock.x + sock.facing * BEFORE,
-        sock.y + (flower.height - sock.height) / 2,
+        sock.y + BELOW,
         speed,
       )
     switch (beat) {

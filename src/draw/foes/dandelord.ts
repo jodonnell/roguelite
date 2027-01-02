@@ -1,434 +1,475 @@
+import { BREATH, SEEDS } from "@/src/sim/foes/dandelord"
+import type { Foe } from "@/src/sim/foes/foe"
+import type { Look } from "../glass/gaze"
+import type { Glass } from "../glass/paintPart"
+import { easeIn, easeOut, overshoot, swingOver } from "../pose"
 import {
-  between,
-  line,
-  ring,
-  round,
-  spot,
-  type Stroke,
-  turnedOver,
-} from "../glass/brush"
-import { lampEye, type Look } from "../glass/gaze"
-import type { Glass, Shape } from "../glass/paintPart"
-import { ellipse, limb } from "../glass/shapes"
-import { creep, easeOut, overshoot } from "../pose"
+  arm,
+  bow,
+  brow,
+  cheek,
+  chest,
+  down,
+  farEye,
+  GOLD,
+  hand,
+  LEAF,
+  LEAF_LIGHT,
+  lastHair,
+  leg,
+  monocle,
+  moustache,
+  mouth,
+  nearEye,
+  ruff,
+  shine,
+  shoe,
+  SILK,
+  SILK_LIGHT,
+  skull,
+  tail,
+  tuft,
+} from "./dandelordGlass"
+import { stirDandelord } from "./dandelordStirs"
 import type { FoeGlass } from "./figure"
 
-const LEAF = "#5ab83e"
-const LEAF_LIGHT = "#e8ff8a"
-const LEAF_DEEP = "#0e4a52"
-const SILK = "#dfe8ff"
-const SILK_LIGHT = "#fffdec"
-const SILK_DEEP = "#7070d8"
-const GOLD = "#f2b030"
-const NIGHT = "#12122e"
+const HIDDEN = { wide: -1, tall: -1 }
+/** Where its head is, which all else hangs from. */
+const HEAD = [0, -126] as const
 
-const eyesIn = (look: Look, pupil?: string): Glass => {
-  const eye = { color: "#ffb82a", high: "#fff6b0", pupil, dark: NIGHT }
-  return [
-    ...lampEye({ ...eye, x: -10, y: -4, size: 10.5, inward: 1 }, look),
-    ...lampEye({ ...eye, x: 14, y: -4, size: 10.5, inward: -1 }, look),
-  ]
+const LOOKS = ["calm", "sly", "wide", "angry", "tired", "shut"] as const
+const looksOf = (eye: (look: Look) => Glass) => ({
+  idle: eye("calm"),
+  ...Object.fromEntries(LOOKS.map((look) => [look, eye(look)])),
+})
+/** What its eyes say now: they start, take aim, and are shut before it lets go. */
+const stares = ({ mood, moodSteps, attack, isAsleep }: Foe): string => {
+  if (isAsleep) return "shut"
+  if (attack === "blown") return "wide"
+  switch (mood) {
+    case "idle":
+      return attack === "preen" ? "sly" : "calm"
+    case "windup":
+      if (moodSteps < BREATH.folds) return "wide"
+      return moodSteps < BREATH.shuts ? "angry" : "shut"
+    case "strike":
+      // The one with a crown looks where he throws.
+      return attack === "trick" ? "angry" : "shut"
+    case "rest":
+      return "tired"
+  }
 }
 
-/** A round cloud of so many tufts. */
-const cloud = (tufts: number, far: number, turn: number): Shape["points"] =>
-  Array.from({ length: tufts * 2 }, (_, i) => {
-    const way = turn + (i / (tufts * 2)) * Math.PI * 2
-    const reach = i % 2 ? far * 0.86 : far
-    return [Math.cos(way) * reach, Math.sin(way) * reach]
-  }).flat()
-
-/** Each hair is the stalk of a parachute, with a small star at its end. */
-const hairs = (tufts: number, far: number, turn: number): Stroke[] =>
-  Array.from(
-    { length: tufts },
-    (_, i) => turn + (i / tufts) * Math.PI * 2,
-  ).flatMap((way) => {
-    const at = (reach: number, aside = 0) => [
-      Math.cos(way + aside) * far * reach,
-      Math.sin(way + aside) * far * reach,
-    ]
-    return [
-      line([...at(0.4), ...at(0.68)], 2.4, {
-        paint: "#5a58c0",
-        strength: 0.8,
-      }),
-      ...[-0.13, 0, 0.13].map((aside) =>
-        line([...at(0.68), ...at(0.9, aside)], 2, {
-          paint: "#5a58c0",
-          strength: 0.7,
-        }),
-      ),
-    ]
-  })
-
-const hair = (
-  tufts: number,
+type Place = Readonly<{ x?: number; y?: number; turn?: number }>
+/** Its head and its hair go together, but its hair doesn't nod as far. */
+const top = ({ x = 0, y = 0, turn = 0 }: Place) => ({
+  head: { x, y, turn },
+  hair: { x, y },
+})
+const arms = (
+  near: number,
+  nearBent: number,
   far: number,
-  turn: number,
-  outer: number,
-): Glass => [
-  {
-    points: cloud(tufts, far, turn),
-    colors: [SILK],
-    light: 1.28,
-    outer,
-    painted: {
-      deep: SILK_DEEP,
-      high: SILK_LIGHT,
-      round: far * 0.42,
-      relief: 0.7,
-      strokes: hairs(tufts, far, turn),
-    },
-  },
-]
-
-const LEAF_VEINS: readonly Stroke[] = [
-  line([2, 0, 20, -1, 40, -2], 3, { strength: 0.7 }),
-  line([14, 0, 22, -8], 2.2, { strength: 0.55 }),
-  line([16, 0, 24, 8], 2.2, { strength: 0.55 }),
-]
-const leaf = (way: 1 | -1): Glass => [
-  {
-    points: [0, -6, 20, -14, 30, -6, 44, -2, 34, 6, 26, 14, 12, 9, 0, 6].map(
-      (value, i) => (i % 2 ? value : value * way),
-    ),
-    colors: [LEAF],
-    light: 1.08,
-    outer: 5,
-    painted: {
-      deep: LEAF_DEEP,
-      high: LEAF_LIGHT,
-      round: 8,
-      strokes: way > 0 ? LEAF_VEINS : turnedOver(LEAF_VEINS),
-    },
-  },
-]
-
-/** A root that would be a leg, if it ever had to walk. */
-const root = (way: 1 | -1): Glass => [
-  {
-    points: limb(
-      [0, 0, way * 5, 12, way * 1, 22, way * 11, 28],
-      [5.5, 5, 4, 2.6],
-    ),
-    colors: ["#c8a06a"],
-    light: 1.3,
-    outer: 4.4,
-    painted: { deep: "#6a3a5a", high: "#ffe8b0", round: 5 },
-  },
-]
-
-/** There is hardly anything under so much hair: a stalk, hollow and a little bent. */
-const stalk: Glass = [
-  {
-    points: [-6, -18, 6, -18, 7, 4, 10, 24, 7, 46, -5, 46, -3, 24, -6, 4],
-    colors: [LEAF],
-    light: 1.12,
-    outer: 5.5,
-    painted: {
-      deep: LEAF_DEEP,
-      high: LEAF_LIGHT,
-      round: 6,
-      strokes: [line([0, -12, 2, 10, 4, 40], 2.6, { strength: 0.5 })],
-    },
-  },
-]
-
-const bow: Glass = [
-  {
-    points: [
-      -2, -4, -15, -9, -17, 0, -15, 9, -2, 4, 2, 4, 15, 9, 17, 0, 15, -9, 2, -4,
-    ],
-    colors: ["#b05ad8"],
-    light: 1.4,
-    outer: 4,
-    painted: { deep: "#4a1a8a", high: "#f0b8ff", round: 6 },
-  },
-  {
-    points: round(0, 0, 4.6),
-    colors: [GOLD],
-    light: 1.4,
-    outer: 2.6,
-    painted: { high: "#fff4b0" },
-  },
-]
-
-/** The only one that is left, when all others have flown. */
-const lastHair: Glass = [
-  {
-    points: [
-      -2, -3.6, 14, -3.4, 24, -8, 34, -8, 38, 0, 34, 8, 24, 8, 14, 3.4, -2, 3.6,
-    ],
-    colors: [SILK],
-    light: 1.6,
-    outer: 3.4,
-    painted: {
-      deep: SILK_DEEP,
-      high: SILK_LIGHT,
-      strokes: [
-        line([16, 0, 33, -5], 1.8, { paint: "#5a58c0" }),
-        line([16, 0, 35, 0], 1.8, { paint: "#5a58c0" }),
-        line([16, 0, 33, 5], 1.8, { paint: "#5a58c0" }),
-      ],
-    },
-  },
-]
-
-/** Curled up at both ends, and waxed each morning. */
-const moustache: Shape = {
-  points: [
-    1, 9, 10, 6, 20, 10, 28, 2, 25, 16, 12, 19, 2, 13, -8, 19, -21, 16, -25, 2,
-    -17, 10, -7, 6,
-  ],
-  colors: [SILK],
-  light: 1.08,
-  outer: 3.4,
-  painted: {
-    deep: SILK_DEEP,
-    high: SILK_LIGHT,
-    round: 5,
-    strokes: [
-      line([4, 11, 14, 13, 24, 8], 1.8, { strength: 0.6 }),
-      line([-1, 11, -10, 13, -21, 8], 1.8, { strength: 0.6 }),
-    ],
-  },
-}
-const moan: Glass = [
-  moustache,
-  {
-    points: round(3, 23, 6, 5),
-    colors: [NIGHT],
-    light: 0.5,
-    outer: 2,
-    painted: {},
-  },
-]
-/** The rim of its monocle, and the light on its glass. */
-const monocle: Glass = [
-  {
-    points: round(14, -4, 15, 15.5),
-    colors: ["#dcffb0"],
-    light: 1.6,
-    outer: 2.6,
-    painted: {
-      deep: "#5ac07a",
-      high: "#fffff0",
-      round: 6,
-      strokes: [line(ring(14, -4, 12.4), 3.6, { width: [3.6], paint: GOLD })],
-    },
-  },
-]
-const facing = (look: Look, pupil?: string): Glass => [
-  ...monocle,
-  ...eyesIn(look, pupil),
-]
-
-const NONE = { wide: -1, tall: -1 }
+  farBent: number,
+) => ({
+  nearArm: { turn: near },
+  nearHand: { turn: nearBent },
+  farArm: { turn: far },
+  farHand: { turn: farBent },
+})
+/** Each leg, how far it is drawn up, and where its toes point. */
+const legs = (near: number, far: number, tall = 0, toes = 0) => ({
+  nearLeg: { turn: near, tall },
+  farLeg: { turn: far, tall },
+  nearShoe: { turn: toes },
+  farShoe: { turn: toes },
+})
+const brows = (y: number, turn: number) => ({
+  browNear: { y, turn },
+  browFar: { y, turn: -turn },
+})
+/** Both ends of its moustache: up as they turn by more than 0. */
+const waxed = (turn: number, y = 0, wide = 0) => ({
+  moustacheNear: { turn, y, wide },
+  moustacheFar: { turn: -turn, y, wide },
+})
+const cheeks = (size: number) => ({
+  cheekNear: { wide: size, tall: size },
+  cheekFar: { wide: size, tall: size },
+})
+const shut = { mouth: HIDDEN }
+const haired = { lastHair: HIDDEN }
 
 /** A dandelion that has never yet been seen without its hair, as far as it knows. */
 export const dandelord: FoeGlass = {
-  scale: 1.1,
+  tells: true,
+  scale: 1.15,
+  gives: 0.7,
   parts: {
-    farRoot: {
-      at: [5, -30],
+    shine: {
+      at: HEAD,
+      light: SILK_LIGHT,
+      shine: 0.8,
+      isLost: true,
+      glass: shine,
+    },
+    hair: { at: HEAD },
+    ...Object.fromEntries(
+      // The lowest ones first, so that those on top lie over them.
+      [0, 6, 1, 5, 2, 4, 3]
+        .slice(0, SEEDS)
+        .map((i) => [`tuft${i}`, { on: "hair", isLost: true, glass: tuft }]),
+    ),
+    down: { on: "hair", isLost: true, glass: down },
+    head: { at: HEAD },
+    chest: {
+      on: "head",
+      at: [0, 37],
+      late: 0.3,
+      hangs: true,
+      points: Math.PI / 2,
+      glass: chest,
+    },
+    nearTail: {
+      on: "chest",
+      isBehind: true,
+      at: [-5, 36],
       late: 0.7,
-      hangs: true,
       points: Math.PI / 2,
-      glass: root(1),
+      glass: tail,
     },
-    nearRoot: {
-      at: [-5, -30],
-      late: 0.75,
-      hangs: true,
+    farTail: {
+      on: "chest",
+      isBehind: true,
+      at: [6, 36],
+      late: 0.6,
       points: Math.PI / 2,
-      glass: root(-1),
+      glass: tail,
     },
-    stem: {
-      at: [0, -70],
-      late: 0.22,
-      hangs: true,
+    farLeg: {
+      on: "chest",
+      isBehind: true,
+      at: [4, 43],
+      late: 0.5,
       points: Math.PI / 2,
-      glass: stalk,
+      glass: leg(1),
     },
-    farLeaf: { at: [15, -64], late: 0.3, points: 0, glass: leaf(1) },
-    head: { at: [0, -102], late: 0.06 },
-    outerHair: { on: "head", isLost: true, glass: hair(13, 58, 0.1, 6) },
-    innerHair: { on: "head", isLost: true, glass: hair(9, 40, 0.3, 2) },
-    ruff: {
-      on: "head",
-      at: [0, 24],
-      glass: [
-        {
-          points: [
-            -26, -6, -14, -10, 0, -8, 14, -10, 26, -6, 18, 2, 14, 12, 6, 5, 0,
-            14, -6, 5, -14, 12, -18, 2,
-          ],
-          colors: [LEAF],
-          isSharp: true,
-          light: 1.08,
-          outer: 4.6,
-          painted: {
-            deep: LEAF_DEEP,
-            high: LEAF_LIGHT,
-            round: 6,
-            strokes: between([-14, -8, -13, 8], [14, -8, 13, 8], 3, (points) =>
-              line(points, 2.2, { strength: 0.6 }),
-            ),
-          },
-        },
-      ],
+    farShoe: { on: "farLeg", at: [1, 38], late: 0.3, glass: shoe },
+    nearLeg: {
+      on: "chest",
+      isBehind: true,
+      at: [-4, 43],
+      late: 0.55,
+      points: Math.PI / 2,
+      glass: leg(-1),
     },
-    skull: {
-      on: "head",
-      glass: [
-        {
-          points: ellipse(1, 3, 29, 28, 18),
-          colors: ["#b4ec4e"],
-          light: 1.2,
-          outer: 5,
-          painted: {
-            deep: "#3aa04e",
-            high: "#fcffb0",
-            round: 19,
-            relief: 0.8,
-            // Where its hair was, there are only the holes for it.
-            strokes: [-10, 0, 10].map((x) =>
-              spot(round(x, -18 + Math.abs(x) * 0.12, 1.8), "ink", {
-                strength: 0.7,
-              }),
-            ),
-          },
-        },
-      ],
-    },
+    nearShoe: { on: "nearLeg", at: [-1, 38], late: 0.35, glass: shoe },
+    farArm: { on: "chest", at: [9, 2], late: 0.25, points: 0, glass: arm },
+    farHand: { on: "farArm", at: [29, 0], late: 0.4, points: 0, glass: hand },
+    ruff: { on: "head", at: [0, 29], glass: ruff },
+    bow: { on: "head", at: [1, 39], late: 0.3, hops: 0.2, glass: bow },
     lastHair: {
       on: "head",
-      at: [3, -23],
+      at: [3, -29],
       late: 0.8,
-      bends: [-1.3, -1.0, -0.3],
+      bends: [-1.35, -1.0, -0.3],
       isLost: true,
       glass: lastHair,
     },
-    face: {
-      on: "head",
+    skull: { on: "head", glass: skull },
+    face: { on: "head", gazes: 5 },
+    mouth: { on: "face", at: [3, 14], glass: mouth },
+    cheekNear: { on: "face", at: [-17, 15], glass: cheek },
+    cheekFar: { on: "face", at: [22, 15], glass: cheek },
+    monocle: { on: "face", at: [17, -7], glass: monocle },
+    nearEye: {
+      on: "face",
       blinks: true,
-      looks: {
-        idle: facing("calm"),
-        windup: facing("angry", "#e81c10"),
-        strike: facing("shut"),
-        rest: facing("tired"),
-        "idle preen": facing("sly"),
-        "idle blown": eyesIn("wide"),
-        "rest blown": eyesIn("wide"),
-      },
+      looks: looksOf(nearEye),
+      wears: stares,
     },
-    beard: {
-      on: "head",
-      looks: { idle: [moustache], "rest blown": moan, "idle blown": moan },
+    farEye: {
+      on: "face",
+      at: [17, -7],
+      blinks: true,
+      looks: looksOf(farEye),
+      wears: stares,
+    },
+    browNear: { on: "face", at: [-13, -22], glass: brow(-1) },
+    browFar: { on: "face", at: [19, -24], glass: brow(1) },
+    moustacheNear: {
+      on: "face",
+      at: [2, 15],
+      late: 0.25,
+      points: Math.PI,
+      glass: moustache(-1),
+    },
+    moustacheFar: {
+      on: "face",
+      at: [4, 15],
+      late: 0.25,
+      points: 0,
+      glass: moustache(1),
     },
     // It does its hair with this one.
-    nearLeaf: { at: [-15, -64], late: 0.3, points: Math.PI, glass: leaf(-1) },
-    bow: { on: "head", at: [1, 33], late: 0.2, hops: 0.2, glass: bow },
+    nearArm: { on: "head", at: [-10, 40], late: 0.25, points: 0, glass: arm },
+    nearHand: { on: "nearArm", at: [29, 0], late: 0.4, points: 0, glass: hand },
   },
   poses: {
-    idle: { pose: { head: { turn: 0.06 }, lastHair: NONE } },
+    idle: {
+      pose: {
+        ...shut,
+        ...haired,
+        ...cheeks(-0.45),
+        // One hand at its hip, and the other held out, for whoever would like to kiss it.
+        ...arms(2.5, -1.7, 0.45, -0.7),
+        ...legs(0.1, -0.12),
+        nearTail: { turn: 1.9 },
+        farTail: { turn: 1.25 },
+      },
+      steps: 20,
+      ease: swingOver,
+    },
     // Look at it. It has all day.
     "idle preen": {
       pose: {
-        lastHair: NONE,
-        head: { turn: -0.13, y: -2 },
-        outerHair: { wide: 0.05, tall: 0.05 },
-        nearLeaf: { turn: 1.35, x: -8, y: -14 },
-        farLeaf: { turn: 0.45, x: -4 },
-        bow: { wide: 0.12, tall: 0.12 },
+        ...shut,
+        ...haired,
+        ...cheeks(-0.3),
+        ...top({ y: -4, turn: -0.14 }),
+        ...arms(3.78, 0.75, 0.9, 1.9),
+        ...legs(0.35, -0.2, 0, 0.3),
+        ...brows(-4, -0.1),
+        ...waxed(0.14),
+        nearTail: { turn: 1.9 },
+        farTail: { turn: 1.25 },
       },
       steps: 24,
-      ease: easeOut,
+      ease: swingOver,
     },
-    // A breath that goes all the way down to its root.
     windup: {
+      // It sees somebody who has not admired it: its moustache stands on end.
       pose: {
-        lastHair: NONE,
-        head: { y: -7, turn: -0.12 },
-        outerHair: { wide: 0.14, tall: 0.14 },
-        innerHair: { wide: 0.2, tall: 0.2 },
-        nearLeaf: { turn: 0.7 },
-        farLeaf: { turn: -0.7 },
-        beard: { wide: 0.2, y: -3 },
-        stem: { tall: 0.04 },
+        ...haired,
+        ...cheeks(-0.45),
+        ...top({ x: -3, y: -7, turn: -0.1 }),
+        ...arms(2.9, 0.5, -0.4, -0.5),
+        ...legs(0.3, -0.4, 0, -0.4),
+        ...brows(-9, -0.2),
+        ...waxed(0.4, -2),
+        mouth: { wide: -0.3, tall: -0.3 },
+        nearTail: { turn: 2.3 },
+        farTail: { turn: 0.8 },
       },
-      steps: 44,
-      ease: creep,
+      steps: 5,
+      ease: overshoot,
+      next: [
+        {
+          // It folds, and breathes in, and draws up all that it has.
+          after: BREATH.folds,
+          steps: 24,
+          ease: easeOut,
+          pose: {
+            ...haired,
+            ...cheeks(-0.6),
+            ...top({ x: -6, y: 34, turn: 0.24 }),
+            ...arms(1.1, -1.5, 1.9, 1.5),
+            ...legs(-0.9, -1.15, -0.25, 0.7),
+            ...brows(3, 0.35),
+            ...waxed(-0.55, 0, -0.1),
+            mouth: { wide: -0.25, tall: 0.1 },
+            chest: { tall: -0.1 },
+            nearTail: { turn: 1.2 },
+            farTail: { turn: 0.9 },
+          },
+        },
+        {
+          // All of it opens at once.
+          after: BREATH.opens,
+          steps: 15,
+          ease: overshoot,
+          pose: {
+            ...shut,
+            ...haired,
+            ...cheeks(0.7),
+            ...top({ x: -7, y: -6, turn: -0.2 }),
+            ...arms(2.3, 0.35, 0.85, -0.35),
+            ...legs(0.35, -0.1, 0.1, 1.05),
+            ...brows(-2, 0.4),
+            ...waxed(0.12, -1),
+            skull: { wide: 0.08, tall: 0.03 },
+            nearTail: { turn: 2.5 },
+            farTail: { turn: 0.7 },
+          },
+        },
+        {
+          // Its eyes go shut. It is about to go off.
+          after: BREATH.shuts,
+          steps: 7,
+          ease: easeOut,
+          pose: {
+            ...shut,
+            ...haired,
+            ...cheeks(1.15),
+            ...top({ x: -12, y: 4, turn: -0.32 }),
+            ...arms(2.8, 0.7, 0.3, -0.7),
+            ...legs(0.7, 0.3, -0.1, 1.2),
+            ...brows(5, 0.5),
+            ...waxed(0.3, -1),
+            skull: { wide: 0.14, tall: -0.05 },
+            nearTail: { turn: 2.8 },
+            farTail: { turn: 0.5 },
+          },
+        },
+      ],
     },
     strike: {
+      // Its head shoots forward, and its legs fly up after it.
       pose: {
-        head: { y: 9, wide: 0.05, tall: -0.08 },
-        outerHair: { wide: -1, tall: -1 },
-        innerHair: { wide: -1, tall: -1 },
-        nearLeaf: { turn: -0.6 },
-        farLeaf: { turn: 0.6 },
-        beard: { wide: -0.1, y: 3 },
+        ...cheeks(-0.8),
+        lastHair: { wide: -0.2, tall: -0.2 },
+        ...top({ x: 11, y: 14, turn: 0.34 }),
+        ...arms(2.9, -0.3, -0.5, 0.3),
+        ...legs(0.9, 0.6, 0.05, 0.9),
+        ...brows(4, 0.4),
+        ...waxed(0.45, -3, 0.15),
+        mouth: { wide: 0.3, tall: 0.15 },
+        skull: { wide: 0.1, tall: -0.1 },
+        nearTail: { turn: 2.9 },
+        farTail: { turn: 2.3 },
       },
-      steps: 6,
-      ease: overshoot,
+      steps: 4,
+      ease: easeOut,
+      next: [
+        {
+          after: 7,
+          steps: 9,
+          ease: easeIn,
+          pose: {
+            ...cheeks(-0.8),
+            ...top({ x: 8, y: 16, turn: 0.2 }),
+            ...arms(2, -0.3, 1, 0.3),
+            ...legs(-0.4, -0.7, 0, 0.3),
+            ...brows(0, 0),
+            ...waxed(0),
+            mouth: { wide: 0.2, tall: 0.3 },
+            nearTail: { turn: 1.5 },
+            farTail: { turn: 1.1 },
+          },
+        },
+      ],
     },
     rest: {
+      // It hangs there like a wet glove.
       pose: {
-        head: { y: 6, turn: 0.1 },
-        outerHair: { wide: -1, tall: -1 },
-        innerHair: { wide: -1, tall: -1 },
-        nearLeaf: { turn: -0.4 },
-        farLeaf: { turn: 0.4 },
+        ...cheeks(-0.7),
+        ...top({ x: 10, y: 30, turn: 0.42 }),
+        ...arms(1.55, 0.25, 1.7, 0.1),
+        ...legs(-0.25, -0.5, -0.1, 0.4),
+        ...brows(4, -0.45),
+        ...waxed(-0.75, 1),
+        mouth: { wide: 0, tall: 0.1 },
+        skull: { tall: -0.04 },
+        nearTail: { turn: 1.65 },
+        farTail: { turn: 1.45 },
       },
-      steps: 10,
-      ease: easeOut,
+      steps: 16,
+      ease: overshoot,
+      next: [
+        {
+          // It notices, feels for its hair, and finds one.
+          after: 34,
+          steps: 14,
+          ease: swingOver,
+          pose: {
+            ...cheeks(-0.6),
+            ...top({ x: 2, y: 20, turn: 0.05 }),
+            ...arms(3.88, 0.95, -1.0, -1.1),
+            ...legs(0.1, -0.3, -0.05, 0.2),
+            ...brows(-5, -0.45),
+            ...waxed(-0.4, 1),
+            mouth: { wide: -0.3, tall: -0.2 },
+            nearTail: { turn: 1.8 },
+            farTail: { turn: 1.3 },
+          },
+        },
+        {
+          // There it comes again, thank heavens.
+          after: 56,
+          steps: 20,
+          ease: swingOver,
+          pose: {
+            ...shut,
+            ...haired,
+            ...cheeks(-0.3),
+            ...top({ x: 0, y: 4, turn: -0.08 }),
+            ...arms(2.5, -1.2, 0.3, -0.9),
+            ...legs(0.1, -0.12),
+            ...brows(-3, -0.1),
+            ...waxed(0.1),
+            nearTail: { turn: 1.9 },
+            farTail: { turn: 1.25 },
+          },
+        },
+      ],
     },
-    "idle blown": {
-      pose: {
-        head: { x: 3, turn: 0.2 },
-        outerHair: { wide: -1, tall: -1 },
-        innerHair: { wide: -1, tall: -1 },
-      },
-      steps: 3,
-    },
+    ...Object.fromEntries(
+      ["idle blown", "windup blown", "strike blown"].map((name) => [
+        name,
+        {
+          pose: {
+            ...cheeks(-0.7),
+            ...top({ x: -8, y: -4, turn: -0.3 }),
+            ...arms(2.9, 0.2, -0.3, 0.2),
+            ...legs(0.5, -0.6, 0, -0.3),
+            ...brows(-11, -0.35),
+            ...waxed(0.6, -2),
+            mouth: { wide: 0.1, tall: 0.2 },
+            nearTail: { turn: 2.4 },
+            farTail: { turn: 0.8 },
+          },
+          steps: 3,
+        },
+      ]),
+    ),
     // Both hands over its head, where there is nothing any more.
     "rest blown": {
       pose: {
-        head: { y: 10, tall: -0.05 },
-        outerHair: { wide: -1, tall: -1 },
-        innerHair: { wide: -1, tall: -1 },
-        nearLeaf: { y: -36, turn: 1.05, x: -11 },
-        farLeaf: { y: -36, turn: -1.05, x: 11 },
+        ...cheeks(-0.7),
+        ...top({ x: 0, y: 24, turn: 0 }),
+        ...arms(3.83, 1.0, -0.75, -1.4),
+        ...legs(0.25, -0.35, -0.2, -0.3),
+        ...brows(-9, -0.5),
+        ...waxed(-0.5, 2),
+        lastHair: {},
+        mouth: { wide: 0.1, tall: 0.2 },
+        nearTail: { turn: 1.9 },
+        farTail: { turn: 1.2 },
       },
       steps: 9,
-      ease: easeOut,
+      ease: overshoot,
+      next: [
+        {
+          after: 84,
+          steps: 20,
+          ease: swingOver,
+          pose: {
+            ...shut,
+            ...haired,
+            ...cheeks(-0.3),
+            ...top({ y: 2, turn: -0.08 }),
+            ...arms(2.5, -1.2, 0.3, -0.9),
+            ...legs(0.1, -0.12),
+            ...brows(-3, -0.1),
+            ...waxed(0.1),
+            nearTail: { turn: 1.9 },
+            farTail: { turn: 1.25 },
+          },
+        },
+      ],
     },
   },
-  stirs({ foe: { mood, moodSteps, attack }, time }) {
-    const isPreening = mood === "idle" && attack === "preen"
-    // It strokes its hair, a few times, and then has a rest from that.
-    const comb = isPreening ? Math.sin(time * 0.16) : 0
-    const isBald = mood === "rest" && attack === "blown"
-    const sway = Math.sin(time * 0.055)
-    const shiver =
-      mood === "windup" && moodSteps > 26 ? Math.sin(time * 2.1) * 1.6 : 0
-    return {
-      // It hangs from its own hair, and swings as what hangs from a parachute does.
-      all: { turn: mood === "windup" ? 0 : sway * 0.09 },
-      head: {
-        x: shiver + (isBald ? Math.sin(time * 0.9) * 1.4 : 0),
-        turn: sway * 0.05,
-      },
-      outerHair: { turn: sway * 0.12 },
-      innerHair: { turn: -sway * 0.16 },
-      nearLeaf: {
-        turn: isPreening ? comb * 0.28 : mood === "idle" ? sway * 0.25 : 0,
-      },
-      farLeaf: { turn: mood === "idle" ? -sway * 0.25 : 0 },
-      beard: { turn: Math.sin(time * 0.13) * 0.05 },
-    }
-  },
+  stirs: stirDandelord,
   glow: { color: "#8a9af0", floor: "#cfe0ff" },
   splinters: [SILK, SILK_LIGHT, LEAF, LEAF_LIGHT, GOLD],
 }

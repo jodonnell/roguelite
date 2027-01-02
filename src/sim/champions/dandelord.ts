@@ -9,7 +9,7 @@ import { dazeLord, softWhenDazed } from "./daze"
 
 const NOTICES = 18 * CELL
 /** So high over the hero no sword gets, not even with a jump. */
-const ABOVE = 5.6 * CELL
+const ABOVE = 6.1 * CELL
 const ASIDE = 2.5 * CELL
 const DRIFT_SPEED = 4.4
 const IDLE_STEPS = 58

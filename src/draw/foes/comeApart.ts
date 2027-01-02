@@ -256,7 +256,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   dandelord: {
     most: "bursts",
     but: {
-      sails: ["nearLeaf", "farLeaf", "nearRoot", "farRoot", "ruff", "bow"],
+      sails: ["nearHand", "farHand", "nearTail", "farTail", "ruff", "bow"],
       springs: ["skull"],
     },
   },

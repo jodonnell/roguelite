@@ -1,7 +1,8 @@
 import { line, round, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
-import { overshoot } from "../pose"
+import { easeOut, overshoot } from "../pose"
+import type { FoeGlass } from "../foes/figure"
 import { foeGlasses } from "../foes/index"
 import { coronet, dress, GOLD } from "./dress"
 
@@ -64,14 +65,51 @@ const order: Glass = [
 ]
 
 const kind = foeGlasses.dandelord
-/** With each blow some of his hair is gone. */
-const HAIR_LEFT = [0, -0.2, -0.42, -1]
+const HIDDEN = { wide: -1, tall: -1 }
+/** With each row that he sows two more tufts are gone, those at the sides first. */
+const TUFTS_LEFT = [7, 5, 3, 0]
+const LOST_FIRST = [0, 6, 1, 5, 2, 4, 3]
+const SOWS_EVERY = 7
+
+type Pose = FoeGlass["poses"][string]["pose"]
+/** What he does while he has hair, and stands on nothing. */
+const stands: Pose = kind.poses.idle.pose
+/** He takes his time for none of what his kind does to fold its hair and hold its breath. */
+const plainly: FoeGlass = {
+  ...kind,
+  poses: {
+    idle: kind.poses.idle,
+    windup: { pose: stands },
+    strike: { pose: stands },
+    rest: { pose: stands },
+  },
+}
+
+/** Both hands at his crown, where there is nothing else any more. */
+const bald: Pose = {
+  lastHair: {},
+  head: { x: 4, y: 24, turn: 0.1 },
+  hair: { x: 4, y: 24 },
+  crown: { y: 22, turn: 0.35, x: 6 },
+  nearArm: { turn: 3.83 },
+  nearHand: { turn: 1 },
+  farArm: { turn: 0.5 },
+  browNear: { y: -7, turn: -0.5 },
+  browFar: { y: -7, turn: 0.5 },
+  moustacheNear: { turn: -0.6 },
+  moustacheFar: { turn: 0.6 },
+  mouth: { wide: 0, tall: -0.1 },
+  nearLeg: { turn: 0.3, tall: -0.2 },
+  farLeg: { turn: -0.4, tall: -0.2 },
+}
 
 /** His hair has gone gold with age, and stands up all the higher for it. */
 export const dandelord = dress("dandelord", {
+  from: plainly,
   crown: "crown",
   colors: {
     "#dfe8ff": SILK,
+    "#98a4f0": "#e8a86a",
     "#fffdec": "#ffffff",
     "#7070d8": "#d87a4a",
     "#5a58c0": "#b05a5a",
@@ -85,84 +123,114 @@ export const dandelord = dress("dandelord", {
   parts: {
     crown: {
       on: "head",
-      at: [2, -44],
+      at: [2, -50],
       late: 0.14,
       hops: 0.4,
       glass: coronet(50, 23, 4, "#7ae0ff"),
     },
-    order: { on: "stem", at: [-9, 8], late: 0.2, glass: order },
-    basket: { on: "farLeaf", at: [30, 16], late: 0.3, glass: basket },
+    order: { on: "chest", at: [-6, 12], late: 0.2, glass: order },
+    basket: { on: "farHand", at: [30, 16], late: 0.3, glass: basket },
   },
   poses: {
-    // He takes a good handful.
+    // He digs about in his basket, and then his hand goes up with a good handful.
     windup: {
       pose: {
-        lastHair: { wide: -1, tall: -1 },
-        head: { y: -5, turn: -0.12 },
-        outerHair: { wide: 0.08, tall: 0.08 },
-        nearLeaf: { turn: -1.1, x: 24, y: -8 },
-        farLeaf: { turn: -0.3 },
+        head: { x: 9, y: 9, turn: 0.26 },
+        hair: { x: 9, y: 9 },
+        nearArm: { turn: 0.55 },
+        nearHand: { turn: 0.35 },
+        farArm: { turn: 0.25 },
+        farHand: { turn: -0.35 },
+        browNear: { y: -5 },
+        browFar: { y: -5 },
       },
-      steps: 26,
-      ease: overshoot,
+      steps: 9,
+      ease: easeOut,
+      next: [
+        {
+          after: 19,
+          steps: 14,
+          ease: overshoot,
+          pose: {
+            ...stands,
+            head: { x: -10, y: -7, turn: -0.26 },
+            hair: { x: -10, y: -7 },
+            nearArm: { turn: -2.1 },
+            nearHand: { turn: -0.5 },
+            farArm: { turn: 0.7 },
+            farHand: { turn: -0.8 },
+            nearLeg: { turn: 0.7 },
+            farLeg: { turn: 0.2 },
+            browNear: { y: 2, turn: 0.35 },
+            browFar: { y: 2, turn: -0.35 },
+            moustacheNear: { turn: 0.3 },
+            moustacheFar: { turn: -0.3 },
+          },
+        },
+      ],
     },
     strike: {
       pose: {
-        lastHair: { wide: -1, tall: -1 },
-        head: { y: 3, turn: 0.1 },
-        outerHair: { wide: 0, tall: 0 },
-        innerHair: { wide: 0, tall: 0 },
-        nearLeaf: { turn: 1, x: 6 },
-        farLeaf: { turn: 0.2 },
+        head: { x: 9, y: 3, turn: 0.16 },
+        hair: { x: 9, y: 3 },
+        nearArm: { turn: -0.55 },
+        nearHand: { turn: 0.1 },
+        farArm: { turn: 0.5 },
+        farHand: { turn: -0.6 },
+        nearLeg: { turn: -0.4 },
+        farLeg: { turn: -0.6 },
+        browNear: { y: 2, turn: 0.3 },
+        browFar: { y: 2, turn: -0.3 },
       },
-      steps: 6,
-      ease: overshoot,
+      steps: 5,
+      ease: easeOut,
     },
-    rest: {
-      pose: {
-        lastHair: { wide: -1, tall: -1 },
-        outerHair: { wide: 0, tall: 0 },
-        innerHair: { wide: 0, tall: 0 },
-        nearLeaf: { turn: 0.2 },
-        farLeaf: { turn: 0 },
-      },
-      steps: 10,
-    },
+    rest: { pose: {}, steps: 14 },
     ...Object.fromEntries(
       ["rest bald", "rest dazed"].map((name) => [
         name,
-        {
-          pose: {
-            lastHair: { wide: 0, tall: 0 },
-            head: { y: 10, tall: -0.05 },
-            crown: { y: 22, turn: 0.35, x: 6 },
-            outerHair: { wide: 0, tall: 0 },
-            innerHair: { wide: 0, tall: 0 },
-            nearLeaf: { y: -30, turn: 1.05, x: -8 },
-            farLeaf: { y: -8, turn: 0.6 },
-          },
-          steps: 9,
-          ease: overshoot,
-        },
+        { pose: bald, steps: 9, ease: overshoot },
       ]),
     ),
   },
   stirs(scene) {
-    const { reign, dazedSteps } = scene.foe
-    const plain = kind.stirs?.(scene) ?? {}
+    const { foe } = scene
+    const { reign, dazedSteps, mood, moodSteps } = foe
+    const calm = { ...foe, mood: "idle", attack: "" } as const
+    const plain = kind.stirs?.({ ...scene, foe: calm }) ?? {}
     // It is all back before he takes off again.
-    const hair =
-      dazedSteps > 0
-        ? Math.max(-1, dazedSteps / -16)
-        : HAIR_LEFT[reign?.beat ?? 0]
-    const size = { wide: hair, tall: hair }
+    const back = dazedSteps > 0 ? Math.max(0, 1 - dazedSteps / 16) : null
+    const left = TUFTS_LEFT[reign?.beat ?? 0]
+    const sizeOf = (order: number) =>
+      back ?? (order >= LOST_FIRST.length - left ? 1 : 0)
+    const tufts = Object.fromEntries(
+      LOST_FIRST.map((i, order) => {
+        const name = `tuft${i}`
+        const size = sizeOf(order)
+        const { turn, wide = 0, tall = 0 } = plain[name] ?? {}
+        return [
+          name,
+          { turn, wide: (1 + wide) * size - 1, tall: (1 + tall) * size - 1 },
+        ]
+      }),
+    )
+    // His hand goes out with each pip, and back for the next.
+    const throws =
+      mood === "strike"
+        ? Math.cos(((moodSteps - 1) / SOWS_EVERY) * Math.PI * 2)
+        : 0
     return {
       ...plain,
-      outerHair: { ...plain.outerHair, ...size },
-      innerHair: { ...plain.innerHair, ...size },
+      ...tufts,
+      ...((back ?? left) === 0 && { down: HIDDEN }),
+      nearArm: { turn: (plain.nearArm?.turn ?? 0) + throws * 0.5 },
+      nearHand: { turn: (plain.nearHand?.turn ?? 0) + throws * 0.35 },
+      // He needs his other hand for the basket.
+      farArm: { turn: 0 },
+      farHand: { turn: 0 },
     }
   },
-  fits: 0.97,
+  fits: 0.94,
   glow: { color: "#c8904a", floor: "#ffe0a0" },
   splinters: [SILK, PLUM, GOLD, "#ffffff", WICKER],
 })
