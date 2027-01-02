@@ -705,6 +705,9 @@ export const leaflet: FoeGlass = {
     const tugs = isStuck ? swell(moodSteps % 11, 3, 11) : 0
     const pants =
       mood === "rest" && isBird ? Math.sin(moodSteps * 0.9) * 0.12 : 0
+    // It is off the floor with fright, and its feet still run.
+    const jumps =
+      mood === "windup" && !isTrick(foe) ? swell(moodSteps, 0, 9) : 0
     const opens = isOpen(foe) ? Math.sin(time * 0.9) * 0.05 : 0
     return {
       all: { x: dance * 3 },
@@ -716,7 +719,7 @@ export const leaflet: FoeGlass = {
       }),
       page: {
         turn: pitch + hums + wags + (isHopping ? down * 0.022 : 0),
-        y: isHushed ? Math.sin(time * 0.5) * 0.8 : -tugs * 7,
+        y: isHushed ? Math.sin(time * 0.5) * 0.8 : -tugs * 7 - jumps * 30,
         wide: tugs * 0.14 - reaches * 0.6,
         tall: reaches,
       },
@@ -725,8 +728,18 @@ export const leaflet: FoeGlass = {
       jaw: { ...head, turn: head.turn + Math.max(0, pants) * 3 },
       eyes: head,
       corner: { turn: curls * 1.1 + opens * 3 },
-      leftFoot: { turn: kicks + (isHopping ? 0.3 - down * 0.08 : 0) },
-      rightFoot: { turn: -kicks + (isHopping ? 0.1 - down * 0.08 : 0) },
+      leftFoot: {
+        turn:
+          kicks +
+          jumps * Math.sin(time * 1.5) +
+          (isHopping ? 0.3 - down * 0.08 : 0),
+      },
+      rightFoot: {
+        turn:
+          -kicks -
+          jumps * Math.sin(time * 1.5) +
+          (isHopping ? 0.1 - down * 0.08 : 0),
+      },
       tail: { turn: flap * 1.4 },
       left: { turn: flap + opens + pants + dance * 0.3 - preens * 0.45 },
       right: { turn: -flap - opens - pants - dance * 0.3 },
