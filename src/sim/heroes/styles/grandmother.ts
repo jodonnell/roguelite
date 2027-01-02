@@ -40,8 +40,6 @@ const TIP_RECOIL = 9
 /** From this step of hers on she can lunge out of it, and for so long after it. */
 const RIPOSTE_FROM = 5
 const RIPOSTE_STEPS = 16
-/** In these steps of it blows go past her. */
-const EVADE_STEPS = 7
 
 /** In `hero.chain`: she may answer now, or does. */
 const MAY_ANSWER = 1
@@ -76,8 +74,7 @@ export const isRiposte = ({ move, chain }: Hero) =>
 export const isElusive = (hero: Hero, stats: Stats): boolean => {
   if (stats.ownDash !== "grandmother") return false
   // What has missed her doesn't get her after all before she could answer it.
-  if (canAnswer(hero)) return true
-  if (hero.move === "dash") return hero.moveSteps <= EVADE_STEPS
+  if (canAnswer(hero) || hero.move === "dash") return true
   const phase = swingPhase(hero, stats)
   return isRiposte(hero) && (phase === "windup" || phase === "active")
 }

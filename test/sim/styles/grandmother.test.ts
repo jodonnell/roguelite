@@ -162,7 +162,7 @@ describe("the fencer's step", () => {
     expect(step(alone("grandmother"), { left: true })).toBeLessThan(-CELL)
   })
 
-  it("takes her out of a blow, but only as it begins", () => {
+  it("takes her out of every blow for as long as it lasts, and no longer", () => {
     const hurtAfter = (steps: number) => {
       const { run } = facing(reach)
       run.hero.safeSteps = 0
@@ -171,8 +171,11 @@ describe("the fencer's step", () => {
       hurtHero(run, 5, run.hero.x + 10)
       return run.stats.health - run.hero.health
     }
-    expect(hurtAfter(1)).toBe(0)
-    expect(hurtAfter(30)).toBeGreaterThan(0)
+    const { dashSteps } = heroes.grandmother.stats
+    for (let steps = 0; steps < dashSteps - 1; steps += 1) {
+      expect(hurtAfter(steps), `${steps}`).toBe(0)
+    }
+    expect(hurtAfter(3 * dashSteps)).toBeGreaterThan(0)
   })
 
   it("keeps her out of a blow that has missed her, for all of the step", () => {
