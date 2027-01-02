@@ -82,6 +82,7 @@ const pushOff = (now: Moving) => {
   knack.kicked = 0
   knack.runUp = HEAD_START
   knack.bolting = BOLTS_FOR
+  knack.boltFrom = Number(hero.held.right) - Number(hero.held.left)
   startMove(hero, "free")
   hero.facing = hero.facing > 0 ? -1 : 1
   hero.vx = hero.facing * stats.speed * OFF_SPEED

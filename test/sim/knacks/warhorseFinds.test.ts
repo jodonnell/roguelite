@@ -125,7 +125,6 @@ describe("a ticket for the carousel", () => {
 
   it("keeps the row, so that full tilt lasts", () => {
     const run = runWith("#..............@...............#", ["carouselTicket"])
-    playUntil(run, gallops, RIGHT)
     play(run, { ...RIGHT, spell: true }, 2)
     playUntil(run, ({ hero }) => hero.vx < 0, RIGHT)
     play(run, RIGHT, 5)

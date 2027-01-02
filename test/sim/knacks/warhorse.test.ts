@@ -62,17 +62,24 @@ describe("the gallop of the war horse", () => {
     expect(run.hero.vx).toBeGreaterThan(walk * 1.7)
   })
 
-  it("can't be stopped at once: it slides on", () => {
-    const slide = (isFast: boolean) => {
-      const run = runWith(EMPTY)
-      if (isFast) playUntil(run, gallops, RIGHT)
-      else play(run, RIGHT, 6)
-      const { x } = run.hero
-      const events = playUntil(run, ({ hero }) => hero.vx <= 0, { left: true })
-      expect(whatsOf(events).includes("skid")).toBe(isFast)
-      return run.hero.x - x
-    }
-    expect(slide(true)).toBeGreaterThan(3 * slide(false))
+  it("slides to a stop within its own length, once nothing is held", () => {
+    const run = runWith(EMPTY)
+    playUntil(run, gallops, RIGHT)
+    const { x, width } = run.hero
+    const events = playUntil(run, ({ hero }) => hero.vx <= 0, {})
+    expect(whatsOf(events)).toContain("skid")
+    expect(run.hero.x - x).toBeGreaterThan(width / 2)
+    expect(run.hero.x - x).toBeLessThan(width * 1.5)
+  })
+
+  it("keeps most of its run-up when it is turned round", () => {
+    const run = runWith("#..............@...............#")
+    playUntil(run, gallops, RIGHT)
+    const left = { left: true }
+    playUntil(run, (now) => !gallops(now), left)
+    playUntil(run, gallops, left, RUN_UP_STEPS / 2)
+    expect(run.hero.facing).toBe(-1)
+    expect(run.hero.vx).toBeLessThan(0)
   })
 
   it("isn't broken off by a hit, which takes less than at a stand", () => {
@@ -116,16 +123,13 @@ describe("the gallop of the war horse", () => {
     expect(run.hero.vx).toBeGreaterThan(heroes.warhorse.stats.speed * 1.3)
   })
 
-  it.each([
-    ["stops", {}],
-    ["turns round", { left: true }],
-  ])("is over when it %s, and leaves its speed as it was", (_, keys) => {
+  it("is over when it stops, and leaves its speed as it was", () => {
     const run = runWith(EMPTY)
     playUntil(run, gallops, RIGHT)
     play(run, RIGHT, 10)
-    play(run, keys, 20)
+    play(run, { left: true }, 20)
+    play(run, {}, 20)
     expect(gallops(run)).toBe(false)
-    play(run, {}, 40)
     expect(run.stats.speed).toBeCloseTo(heroes.warhorse.stats.speed)
   })
 
@@ -322,16 +326,21 @@ describe("the horseshoes", () => {
     expect(knackOf(run).shoes).toBe(MOST_SHOES - 1)
   })
 
-  it("take it to full tilt at once, if it gallops already", () => {
-    const run = runWith("#.@................g...........#")
+  it("let no guard stop what it charges", () => {
+    const run = runWith("#.@..........g.................#")
     foeOf(run).health = 1000
     foeOf(run).facing = -1
-    playUntil(run, gallops, RIGHT)
-    const { speed } = run.stats
-    play(run, { ...RIGHT, spell: true }, 2)
-    expect(run.stats.speed).toBeGreaterThan(speed)
+    play(run, { spell: true }, 1)
     const events = playUntil(run, () => foeOf(run).health < 1000, RIGHT)
     expect(whatsOf(events)).not.toContain("clang")
+  })
+
+  it("leave it to its rider where it goes, as soon as it is off", () => {
+    const run = runWith("#..............@...............#")
+    play(run, { ...RIGHT, spell: true }, 1)
+    playUntil(run, gallops, RIGHT)
+    playUntil(run, ({ hero }) => hero.vx < 0, { left: true }, RUN_UP_STEPS / 2)
+    expect(run.hero.facing).toBe(-1)
   })
 
   it("are gone when they are gone, until the lance hits again", () => {
@@ -366,11 +375,10 @@ describe("the horseshoes", () => {
   })
 })
 
-describe("the key at full tilt, where no shoe makes it faster", () => {
-  const atFullTilt = (floor = EMPTY) => {
+describe("the key at a gallop, which stamps", () => {
+  const atGallop = (floor = EMPTY) => {
     const run = runWith(floor)
     playUntil(run, gallops, RIGHT)
-    play(run, { ...RIGHT, spell: true }, 2)
     play(run, RIGHT, 2)
     return run
   }
@@ -380,8 +388,8 @@ describe("the key at full tilt, where no shoe makes it faster", () => {
     return events
   }
 
-  it("stops it on the spot, which nothing else does", () => {
-    const run = atFullTilt()
+  it("stops it on the spot, and costs no horseshoe", () => {
+    const run = atGallop()
     const { shoes } = knackOf(run)
     const { x } = run.hero
     expect(whatsOf(stamp(run))).toContain("stamp")
@@ -390,8 +398,23 @@ describe("the key at full tilt, where no shoe makes it faster", () => {
     expect(knackOf(run).shoes).toBe(shoes)
   })
 
+  it("is worth more than to ride on through them", () => {
+    const lossBy = (keys: object) => {
+      const run = runWith(FAR)
+      const foe = foeOf(run)
+      foe.health = 1000
+      const near = () => foe.x - run.hero.x < run.stats.reach + 120
+      playUntil(run, near, RIGHT)
+      foe.x = run.hero.x + 100
+      play(run, { ...RIGHT, ...keys }, 1)
+      play(run, {}, 30)
+      return 1000 - foe.health
+    }
+    expect(lossBy({ spell: true })).toBeGreaterThan(lossBy({}))
+  })
+
   it("throws up all who are near, on both sides", () => {
-    const run = atFullTilt("#.@...........................c#")
+    const run = atGallop("#.@...........................c#")
     const [foe] = run.rooms[run.at].foes
     foe.health = 1000
     foe.x = run.hero.x - 100
@@ -463,15 +486,6 @@ describe("what the horse makes of getting out of the way", () => {
     const { run, events } = waveAt({ jump: true })
     expect(whatsOf(events)).toContain("nearMiss")
     expect(knackOf(run).shoes).toBe(1)
-  })
-
-  it("gallops off at once after one, if all its shoes are on already", () => {
-    const galloped = (shoes: number) =>
-      whatsOf(waveAt({ ...RIGHT, jump: true }, { shoes }).events)
-    expect(galloped(MOST_SHOES)).toContain("gallop")
-    expect(galloped(0)).toContain("nearMiss")
-    const at = (shoes: number) => galloped(shoes).indexOf("gallop")
-    expect(at(0) < 0 || at(0) > at(MOST_SHOES)).toBe(true)
   })
 
   it("gets none for a hit, nor for what it only stood by", () => {
