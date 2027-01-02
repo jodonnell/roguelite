@@ -33,33 +33,53 @@ const twice = (hero: HeroName) => {
         figure.draw(run, 1)
       }
     },
-    spots: () => figures.map((figure) => figure.spots()),
+    /** It comes running and turns round, so that all of it is on the move. */
+    comeRunning() {
+      for (let i = 0; i < 30; i += 1) this.step({ right: true })
+      for (let i = 0; i < 4; i += 1) this.step({ left: true })
+    },
+    expectSamePlaces() {
+      const [alive, plain] = figures.map((figure) => figure.spots())
+      for (const spot of ["tip", "hand", "back"] as const) {
+        expect(alive[spot].x).toBeCloseTo(plain[spot].x)
+        expect(alive[spot].y).toBeCloseTo(plain[spot].y)
+      }
+    },
   }
 }
 
-/** The beekeeper only points, and her bees do the rest. */
+/** The beekeeper only points, and her bees do the rest: she has a test of her own. */
 const heroes = Object.keys(heroLooks).filter((name) => name !== "beekeeper")
 
 describe.each(heroes as HeroName[])("the life of the %s", (hero) => {
   it.each(Object.keys(BLOWS) as (keyof typeof BLOWS)[])(
     "leaves body and weapon where they are in each blow %s, also out of a run",
     (way) => {
-      const { run, step, spots } = twice(hero)
+      const figures = twice(hero)
+      const { run, step } = figures
       const phase = () => swingPhase(run.hero, run.stats)
-      // It comes running and turns round, so that all of it is on the move.
-      for (let i = 0; i < 30; i += 1) step({ right: true })
-      for (let i = 0; i < 4; i += 1) step({ left: true })
+      figures.comeRunning()
       for (let blow = 0; blow < 3; blow += 1) {
         while (phase() !== "active") step({ ...BLOWS[way], right: true })
         while (phase() === "active") {
-          const [alive, plain] = spots()
-          for (const spot of ["tip", "hand", "back"] as const) {
-            expect(alive[spot].x).toBeCloseTo(plain[spot].x)
-            expect(alive[spot].y).toBeCloseTo(plain[spot].y)
-          }
+          figures.expectSamePlaces()
           step()
         }
       }
     },
   )
 })
+
+it.each([{}, { up: true }])(
+  "leaves the beekeeper where she points, as soon as the key is pressed (%o)",
+  (way) => {
+    const figures = twice("beekeeper")
+    figures.comeRunning()
+    figures.step({ ...way, attack: true, right: true })
+    expect(figures.run.hero.knack).toHaveProperty(
+      "aim.way",
+      way.up ? "up" : "ahead",
+    )
+    figures.expectSamePlaces()
+  },
+)
