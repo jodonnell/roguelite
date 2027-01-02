@@ -51,7 +51,7 @@ type Phase = Readonly<{
   rows: readonly (readonly string[])[]
 }>
 
-const HEALTH = 1350
+const HEALTH = 1280
 export const PHASES: readonly Phase[] = [
   // He wants to get past the hero, to the door.
   {
