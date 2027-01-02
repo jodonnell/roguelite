@@ -66,8 +66,10 @@ describe("the dingle", () => {
       if (!one || one.moodSteps < WINDUP_STEPS / 2) continue
       // Who has just come off the floor needs a moment to get out of its way.
       const others = foes.filter(
-        ({ mood, moodSteps }) =>
-          mood === "idle" && moodSteps > 2 * WINDUP_STEPS,
+        ({ mood, moodSteps, y }) =>
+          mood === "idle" &&
+          moodSteps > 2 * WINDUP_STEPS &&
+          y < one.y + 2 * CELL,
       )
       for (const { x } of others) {
         expect(Math.abs(x - one.x)).toBeGreaterThan(one.width / 2)

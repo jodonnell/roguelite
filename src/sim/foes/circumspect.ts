@@ -173,7 +173,6 @@ export const circumspect: FoeKind = {
   weight: 1.3,
   touch: 12,
   gold: 15,
-  yields: 0,
   // Those that come to the hero drive it to where the pencil comes down.
   goesWith: ["alphabite", "omnibus", "slipsmith"],
   softness: ({ mood, moodSteps }) =>

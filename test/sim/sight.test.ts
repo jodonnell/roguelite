@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
 import type { FoeName } from "@/src/sim/foes"
 import { SCREEN_COLUMNS, SCREEN_ROWS, SCREEN_WIDTH } from "@/src/sim/grid"
-import { isInSight, LOOKS_STEPS } from "@/src/sim/sight"
+import {
+  isFoeInSight,
+  isInSight,
+  LOOKS_STEPS,
+  USUAL_NEAR,
+} from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { foeOf, foesOf } from "./look"
@@ -82,6 +87,31 @@ describe.each(KINDS)("a %s", (kind) => {
     expect(foe.mood).toBe("idle")
     expect(foe.strikes).toBe(strikes)
     expect(run.shots).toEqual([])
+  })
+})
+
+describe("a large foe", () => {
+  /** Whether it is, so much lower than the hero. */
+  const seenAt = (kind: FoeName, high: number) => {
+    const run = runIn(
+      HALL.replace(
+        /\n/,
+        `\n${`#${".".repeat(WIDE - 2)}#\n`.repeat(SCREEN_ROWS)}`,
+      ),
+    )
+    run.near = USUAL_NEAR
+    const foe = createFoe(kind, 1, run.hero.x, run.hero.y + high)
+    return isFoeInSight(foe, run)
+  }
+
+  it("isn't in sight in the air while only its feet are", () => {
+    const { height } = createFoe("dandelord", 1, 0, 0)
+    const heights = Array.from({ length: 60 }, (_, i) => -i * 10)
+    const highest = (kind: FoeName) =>
+      Math.min(...heights.filter((high) => seenAt(kind, high)))
+    expect(highest("dandelord")).toBeGreaterThan(
+      highest("rodomontade") + height / 3,
+    )
   })
 })
 

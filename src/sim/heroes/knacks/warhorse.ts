@@ -139,7 +139,7 @@ const RIDE_UP = 13
 const LANCE_TOP = 118
 const LANCE_BOTTOM = 14
 /** For so long after a gallop, those that it rode down still do it no harm. */
-const RIDDEN_STEPS = 24
+export const RIDDEN_STEPS = 24
 
 /** How deep under it its hooves get in a leap, and how far to each side. */
 const LEAP_DEEP = 100
@@ -204,7 +204,9 @@ const setPace = (state: WarhorseKnack, { stats }: Run, pace: number) => {
 const wayOf = ({ held }: Hero) => Number(held.right) - Number(held.left)
 
 const calmDown = (state: WarhorseKnack, run: Run) => {
-  setPhase(state, "calm")
+  // Calm already, it goes on counting: else each kick would begin `RIDDEN_STEPS` anew,
+  // and whom it has once ridden down could never hurt it again.
+  if (state.phase !== "calm") setPhase(state, "calm")
   setPace(state, run, 1)
   state.runUp = 0
   state.row = 0

@@ -51,6 +51,11 @@ export type Mood = Readonly<{
   weather: Weather
   /** How bright the world outside is in a fight, and once it is won, if not as elsewhere. */
   outsideLight?: Readonly<{ fight: number; won: number }>
+  /**
+   * What a room that is out in it sinks into in a fight, from 0 to 1. If it says nothing,
+   * that is the color of all of its sky, which a large moon turns to gray.
+   */
+  haze?: readonly [red: number, green: number, blue: number]
   /** What is seen outside, on a sheet of `FAR`: first the sky, then the land. */
   sky: (cut: Cutter) => void
   land: (cut: Cutter) => void

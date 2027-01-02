@@ -59,8 +59,12 @@ const DRAWS_BACK = 80
  */
 export const isFoeInSight = (foe: Foe, run: Run): boolean => {
   if (nearOf(run) === 0) return isInSight(foe, run)
-  const { homeX: x, homeY: y } = foe
-  const at = kindOf(foe.kind).hangs ? { x, y } : foe
+  const { homeX, homeY, x, height } = foe
+  const { hangs, flies } = kindOf(foe.kind)
+  // What is high up in the air is above all the larger the farther its head is over its feet.
+  const at = hangs
+    ? { x: homeX, y: homeY }
+    : { x, y: flies ? foe.y - height / 2 : foe.y }
   return isInSight(at, run, foe.mood === "windup" ? DRAWS_BACK : 0)
 }
 

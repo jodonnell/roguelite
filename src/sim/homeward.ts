@@ -57,6 +57,8 @@ const NEEDS = [
   { aside: 1, over: 5 },
   { aside: 1, over: 4 },
 ]
+/** So far from it nobody waits, or as far as can be: one has to stay in it. */
+const QUIET = 5 * CELL
 /** Few parts have two halls that are good for one. */
 const MOST = 2
 
@@ -90,19 +92,27 @@ export const placeHomeward = (run: Run) => {
   ]
   for (const room of all) {
     if (ways.length === MOST) break
-    const spots = NEEDS.map((need) => spotsIn(run, room, need)).find(
-      ({ length }) => length > 0,
-    )
+    const fromFoes = ({ x, y }: { x: number; y: number }) =>
+      Math.min(
+        QUIET,
+        ...run.rooms[room].foes.map(({ homeX, homeY }) =>
+          Math.hypot(homeX - x, homeY - y),
+        ),
+      )
+    const found = NEEDS.map((need) => spotsIn(run, room, need))
+    const spots =
+      found.find((some) => some.some((one) => fromFoes(one) === QUIET)) ??
+      found.findLast(({ length }) => length > 0)
     if (!spots) continue
     // The first one is on the floor, where nobody walks past below it.
     const floor = Math.max(...spots.map(({ y }) => y))
     const good = isFirstOfAll(run)
       ? spots.filter(({ y }) => y === floor)
       : spots
-    ways.push({
-      room,
-      piece: put({ run }, room, "washBasket", pick(keeper, good)),
-    })
+    const most = Math.max(...good.map(fromFoes))
+    const quiet = good.filter((place) => fromFoes(place) === most)
+    const place = pick(keeper, quiet)
+    ways.push({ room, piece: put({ run }, room, "washBasket", place) })
   }
   run.homeward = { ways, ride: null }
 }

@@ -89,6 +89,8 @@ const CLEAR_OF_DOORS = 2 * CELL
 /** A second group comes no farther from the hero than this, if there is a place. */
 const NEAR = 10 * CELL
 const APART = 1.5 * CELL
+/** Between the sides of two who arrive there is this much room, so that one can count them. */
+const ELBOW_ROOM = CELL / 2
 /** So high over a floor is what flies. */
 const FLIES_AT = 2 * CELL
 const HOARD_FROM = 3 * CELL
@@ -511,6 +513,17 @@ const withAir = (foe: Foe): Box => {
   return kindOf(foe.kind).flies ? { ...box, top: box.top - CELL } : box
 }
 
+const isBeside = (one: Foe, other: Foe) => {
+  const { left, right, top, bottom } = boxOf(one)
+  const about = {
+    left: left - ELBOW_ROOM,
+    right: right + ELBOW_ROOM,
+    top,
+    bottom,
+  }
+  return between(one, other) > APART && !overlaps(about, boxOf(other))
+}
+
 /** Those of a second group that are neither too near nor too far, if there are any. */
 const nearOf = (guests: readonly Foe[], hero: Place) => {
   const farOf = (foe: Foe) => between(foe, hero)
@@ -518,14 +531,6 @@ const nearOf = (guests: readonly Foe[], hero: Place) => {
   const good = near.filter((foe) => farOf(foe) > NOT_NEAR)
   if (good.length > 0) return good
   return guests.filter((foe) => farOf(foe) > SECOND_NOT_NEAR)
-}
-
-/** Those places where it isn't in another, if there are any. */
-const besideOthers = (guests: readonly Foe[], others: readonly Foe[]) => {
-  const beside = guests.filter((foe) =>
-    others.every((other) => !overlaps(boxOf(foe), boxOf(other))),
-  )
-  return beside.length > 0 ? beside : guests
 }
 
 /** Finds a place for each of the next wave, away from the hero. */
@@ -543,7 +548,9 @@ const announce = (run: Run, room: Room, siege: Siege) => {
       .filter(({ x, y }) => fitsAt(kind, room.grid, x, y))
       .map(({ x, y }) => createFoe(kind, nextIdIn(room) + i, x, y - high))
       .filter((foe) => isFree(room, withAir(foe)))
-      .filter((foe) => siege.coming.every((o) => between(o, foe) > APART))
+      .filter((foe) =>
+        [...room.foes, ...siege.coming].every((other) => isBeside(foe, other)),
+      )
       .toSorted((a, b) => between(b, hero) - between(a, hero))
     const lords =
       isLed && i === 0
@@ -560,8 +567,7 @@ const announce = (run: Run, room: Room, siege: Siege) => {
     // Those who come without gates are all seen, or fewer of them come.
     const isNeeded = siege.coming.length === 0 && i === wave.length - 1
     const others = isSecond && !isNeeded ? [] : unseen
-    const all = seen.length > 0 ? seen : others.filter(isClear)
-    const good = besideOthers(all, [...room.foes, ...siege.coming])
+    const good = seen.length > 0 ? seen : others.filter(isClear)
     // Where there is no room for one more, it stays away.
     if (good.length === 0) {
       room.lostFoes -= 1

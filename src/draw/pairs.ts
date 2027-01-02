@@ -6,7 +6,9 @@ import { marksOf } from "@/src/sim/pairs/fitting"
 import { floorUnder } from "@/src/sim/finds/harm"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
+import type { Direction } from "@/src/sim/body"
 import { placeOf } from "./between"
+import { drawDust, drawScraps, drawShadow } from "./danger/tells"
 import { NO_LEAD } from "./foes/pieces"
 import { createHalo } from "./glass/halo"
 import type { Glass } from "./glass/paintPart"
@@ -19,7 +21,7 @@ type PairsView = Readonly<{
   draw: (run: Run, alpha: number) => void
 }>
 
-const DANGER = "#ff3a1e"
+const DOWN = "#ffe9a0"
 const GOLD = "#ffcf4a"
 
 /** What burns on the pages of a book. */
@@ -50,43 +52,34 @@ const drawStrap = (g: Graphics, from: Place, to: Place) => {
   g.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ color: GOLD, width: 6 })
 }
 
-/** Panes of red glass on the floor, where a pot is going to come down. */
-const drawTarget = (g: Graphics, at: Place, wide: number, isSure: boolean) => {
-  const panes = 6
-  for (let i = 0; i < panes; i += 1) {
-    const [from, to] = [i / panes - 0.5, (i + 1) / panes - 0.5]
-    const pane = [
-      at.x + from * wide,
-      at.y - 3,
-      at.x + to * wide,
-      at.y - 3,
-      at.x + to * wide * 0.8,
-      at.y - 26,
-      at.x + from * wide * 0.8,
-      at.y - 26,
-    ]
-    g.poly(pane)
-      .fill({ color: DANGER, alpha: isSure ? 1 : 0.8 })
-      .stroke({ color: INK, width: 4, join: "round" })
-  }
-}
+/** The shadow of a pot, where it is going to come down. */
+const drawTarget = (g: Graphics, at: Place, wide: number, isSure: boolean) =>
+  drawShadow(
+    g,
+    { left: at.x - wide / 2, right: at.x + wide / 2, bottom: at.y },
+    isSure ? 1 : 0.6,
+  )
 
-/** Red arrows along the floor, that run ahead of who is about to charge. */
-const drawArrows = (
+const DUSTY = 24
+/** Dust that flies ahead of who is about to charge, as far as that. */
+const drawAhead = (
   g: Graphics,
   from: Place,
-  way: number,
+  way: Direction,
   to: number,
   steps: number,
 ) => {
-  const count = Math.max(1, Math.floor((Math.abs(to - from.x) - 70) / 46))
-  for (let i = 0; i < count; i += 1) {
-    const x = from.x + way * (74 + i * 46)
-    const isLit = Math.floor(steps / 5) % 4 === i % 4
-    g.poly([x, from.y - 44, x + way * 32, from.y - 24, x, from.y - 4])
-      .fill({ color: DANGER, alpha: isLit ? 1 : 0.55 })
-      .stroke({ color: INK, width: 4, join: "round" })
-  }
+  const long = Math.abs(to - from.x) - 40
+  if (long <= 0) return
+  const part = Math.min(1, 0.3 + steps / DUSTY)
+  for (const wait of [0, 9])
+    drawDust(
+      g,
+      { x: from.x + way * 40, y: from.y, long },
+      way,
+      part,
+      steps + wait,
+    )
 }
 
 /** Stars that go round over a head. Those at the back are smaller. */
@@ -107,19 +100,6 @@ export const hungOf = (foe: Foe) => {
   if (!isHung(foe)) return 1
   const isOver = foe.mood === "strike" || (foe.aimY > 0 && foe.moodSteps > 0)
   return isOver ? -1 : 1 - 2 * Math.min(1, foe.moodSteps / TURNS_STEPS)
-}
-
-/** Panes along the way that a chick is going to come by, so that one sees how high. */
-const drawWay = (g: Graphics, from: Place, to: number, steps: number) => {
-  const count = Math.floor(Math.abs(to - from.x) / 58)
-  const way = Math.sign(to - from.x)
-  for (let i = 1; i < count; i += 1) {
-    const x = from.x + way * i * 58
-    const isLit = Math.floor(steps / 4) % count === i
-    g.poly([x - 9, from.y, x, from.y - 6, x + 9, from.y, x, from.y + 6])
-      .fill({ color: DANGER, alpha: isLit ? 1 : 0.6 })
-      .stroke({ color: INK, width: 3, join: "round" })
-  }
 }
 
 /** What two foes have between them while they do something together. */
@@ -181,7 +161,8 @@ export const createPairsView = (): PairsView => {
         const [from, to] = pass % 2 === 0 ? [a, b] : [b, a]
         if (pass < PASSES) {
           const y = chickHeight(pass, lead.aimY)
-          drawWay(lines, { x: from.x, y }, to.x, time)
+          // Down flies there first, as high as the chick is going to.
+          drawScraps(lines, { x: from.x, y }, to.x - from.x, time, DOWN)
         }
       }
       if (pair === "fitting" && beat > 0) {
@@ -193,20 +174,20 @@ export const createPairsView = (): PairsView => {
       }
       if (pair === "pincers" && beat < 2 && lead.mood === "windup") {
         const middle = (a.x + b.x) / 2
-        drawArrows(lines, a, lead.facing, middle, lead.moodSteps)
-        drawArrows(lines, b, mate.facing, middle, lead.moodSteps)
+        drawAhead(lines, a, lead.facing, middle, lead.moodSteps)
+        drawAhead(lines, b, mate.facing, middle, lead.moodSteps)
       }
       // Where she is going to sweep: through the light, or up to the flames.
       if (pair === "lightsOut" && beat > 0 && mate.mood === "windup") {
-        drawArrows(lines, b, mate.facing, 2 * a.x - b.x, mate.moodSteps)
+        drawAhead(lines, b, mate.facing, 2 * a.x - b.x, mate.moodSteps)
       }
       if (pair === "shownOut" && beat > 0 && mate.mood === "windup") {
-        drawArrows(lines, b, mate.facing, a.x, mate.moodSteps)
+        drawAhead(lines, b, mate.facing, a.x, mate.moodSteps)
       }
       if (pair === "skittles" && beat === 1) {
         // All along the floor that the pot is about to roll over.
         const end = b.x + mate.facing * 7 * CELL
-        drawArrows(lines, b, mate.facing, end, lead.moodSteps)
+        drawAhead(lines, b, mate.facing, end, lead.moodSteps)
       }
       if (pair === "borrowedHead" && beat > 0 && beat < 2) {
         // It has a crown of sparks on, so that it is the highest here.
@@ -222,7 +203,7 @@ export const createPairsView = (): PairsView => {
         const way = lead.facing
         // Where the first wave is going to fly: low, over the floor of the hero.
         const low = { x: mouth.x + way * 60, y: run.hero.y }
-        drawArrows(lines, low, way, run.hero.x, lead.moodSteps)
+        drawAhead(lines, low, way, run.hero.x, lead.moodSteps)
       }
       if (pair === "torch" && beat > 0) {
         const flicker = Math.sin(time * 0.6) * 0.12

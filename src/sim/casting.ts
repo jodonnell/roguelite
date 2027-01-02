@@ -2,6 +2,7 @@ import type { Almanac } from "./almanac"
 import type { Castle } from "./castle"
 import { foes, type FoeName } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
+import { hasPlace } from "./company"
 import { CELL, cellAt } from "./grid"
 import { atHomeOf, inPlaceOf, thinOut, under } from "./newcomers"
 import { type Keeper, pick } from "./random"
@@ -82,12 +83,14 @@ const standInFor = (
   const inTurn = cast.toSorted(
     (a, b) => Number(isLike(b)) - Number(isLike(a)) || countOf(a) - countOf(b),
   )
-  return inTurn.flatMap(
-    (name) =>
-      (flies(foe.kind) && !flies(name)
-        ? underIt(room, foe, name)
-        : inPlaceOf(room, foe, name)) ?? [],
-  )[0]
+  return inTurn
+    .flatMap(
+      (name) =>
+        (flies(foe.kind) && !flies(name)
+          ? underIt(room, foe, name)
+          : inPlaceOf(room, foe, name)) ?? [],
+    )
+    .find((other) => hasPlace(room, other, foe))
 }
 
 /** Gives the places of those that aren't in the cast to those that are. */

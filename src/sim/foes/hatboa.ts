@@ -1,6 +1,6 @@
 import { clamp } from "@/src/sim/between"
 import { type Box, isLedgeAhead } from "@/src/sim/body"
-import { CELL } from "@/src/sim/grid"
+import { CELL, ceilingAbove } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { hasClearWay } from "./clearWay"
 import { type Foe, type FoeKind, type Part, setMood, turnToHero } from "./foe"
@@ -39,6 +39,8 @@ const RUFFLED = 136
 /** It is made of so many pieces, for what it hits and where it can be hit. */
 const PIECES = 9
 const BUTT = 16
+/** So much air it needs over its feet: reared up, it would be in a lower ceiling. */
+const REARS_UP_TO = 9 * CELL
 
 /** A skylight holds it up, lid down: see `pairs/hungHat.ts`. */
 export const isHung = ({ bond, mood }: Foe) =>
@@ -184,6 +186,7 @@ export const hatboa: FoeKind = {
   // It makes one jump along the floor, just where this one strikes.
   goesWith: ["tapewyrm", "fortywink", "skylurk"],
   bestWith: ["tapewyrm"],
+  fits: (grid, x, y) => ceilingAbove(grid, x, y - HEIGHT) <= y - REARS_UP_TO,
   parts: partsOf,
   softness: (foe) => (isDown(foe) ? 1.5 : 1),
   onHit: stayDown,

@@ -5,7 +5,7 @@ import { LAST_SIGN, WINDUP_STEPS } from "@/src/sim/foes/hatboaSpine"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { boxesOf, createFoe } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe, fitsAt } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const { mark } = foes.hatboa
@@ -57,6 +57,21 @@ const provoked = (picture = ROOM) => {
 }
 
 describe("the hatboa", () => {
+  it("lives only where it can rear up without its lid being in the ceiling", () => {
+    const run = provoked()
+    const boa = boaIn(run)
+    let highest = boa.y
+    while (mood(run) === "windup") {
+      highest = Math.min(highest, ...boxesOf(boa).map(({ top }) => top))
+      play(run, {}, 1)
+    }
+    const { grid } = run.rooms[run.at]
+    const fitsUnder = (ceiling: number) =>
+      fitsAt("hatboa", grid, boa.x, CELL + ceiling)
+    expect(fitsUnder(boa.y - highest - CELL)).toBe(false)
+    expect(fitsUnder(boa.y - highest + CELL)).toBe(true)
+  })
+
   it("springs out over the heads of all who keep their feet on the floor", () => {
     const run = settled()
     const moods = new Set<string>()

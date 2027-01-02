@@ -125,6 +125,7 @@ export const sockdolager: FoeKind = {
   shies: 6,
   gold: 12,
   // Those that it blows at a hero, and one that minds who is up in the air.
+  oneAtATime: true,
   goesWith: ["dingle", "rodomontade", "dandelord"],
   bestWith: ["rodomontade"],
   // What is over its box can be hit too, and hurts nobody.

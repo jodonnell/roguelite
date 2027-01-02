@@ -274,12 +274,12 @@ export const washBasket: FurnitureLook = {
     let rings = 0
     let swing = 0
     let isIn = false
-    const behind = new Container({
-      children: [shaft, glow, light, rope, hung, near],
+    const view = new Container({
+      children: [shaft, glow, light, rope, hung, near, mouth],
     })
-    const before = new Container({ children: [mouth] })
+    const before = new Container()
     return {
-      view: behind,
+      view,
       front: before,
       told({ what }) {
         if (what === "takes") {
@@ -311,13 +311,12 @@ export const washBasket: FurnitureLook = {
         const time = now.step + alpha
         const isGoing = now.ending === "home"
         const { hero } = now
+        // Only who sits in it is behind its rim: it would hide a foe that winds up.
+        const at = isIn || isGoing ? before : view
+        if (near.parent !== at) at.addChild(near, mouth)
         const y = isGoing ? mix(hero.wasY, hero.y, alpha) : piece.y + dip.now()
         const turn =
           sway.now() + Math.sin(time / 70) * (isIn && !isGoing ? 0.004 : 0.012)
-        // It hides nobody's feet, unless they are in it.
-        const place = isIn || isGoing ? before : behind
-        if (near.parent !== place)
-          place.addChildAt(near, place === before ? 0 : 5)
         for (const one of [hung, near]) {
           // It hangs from its knot, so that is where it turns.
           one.pivot.y = -KNOT

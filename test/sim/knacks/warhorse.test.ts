@@ -6,6 +6,7 @@ import { heroes } from "@/src/sim/heroes"
 import {
   isGalloping,
   MOST_SHOES,
+  RIDDEN_STEPS,
   RUN_UP_STEPS,
   type WarhorseKnack,
 } from "@/src/sim/heroes/knacks/warhorse"
@@ -162,6 +163,22 @@ describe("the gallop of the war horse", () => {
     expect(1000 - foe.health).toBeGreaterThan(run.stats.damage * 2)
     expect(run.hero.health).toBe(health)
     expect(gallops(run)).toBe(true)
+  })
+
+  it("is hurt again by whom it rode down, however often it kicks after that", () => {
+    const run = runWith(FAR)
+    const foe = foeOf(run)
+    foe.health = 10_000
+    playUntil(run, ({ events }) => whatsOf(events).includes("ride"), RIGHT)
+    // It stays near enough to be kicked again and again.
+    for (let step = 0; step < 4 * RIDDEN_STEPS; step += 1) {
+      Object.assign(foe, { x: run.hero.x + run.hero.facing * CELL, vx: 0 })
+      play(run, { attack: step % 2 === 0 }, 1)
+    }
+    expect(gallops(run)).toBe(false)
+    run.hero.safeSteps = 0
+    hurtHero(run, 20, foe.x, { foe })
+    expect(run.hero.health).toBeLessThan(run.stats.health)
   })
 
   it("breaks the jars in its way", () => {

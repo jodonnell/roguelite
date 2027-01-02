@@ -3,6 +3,7 @@ import { BAR, sprungPart } from "@/src/sim/furniture/mouseTrap"
 import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
 import { box, oval, slices } from "../things/shapes"
+import { drawCrumbs } from "../danger/tells"
 import type { FurnitureLook } from "./figure"
 
 const WIRE = ["#c8ced8", "#aab2c2", "#d8dee6"]
@@ -43,16 +44,14 @@ const bait: Glass = [
     cut: slices(2),
   },
 ]
-const POINTS = 26
-
 export const mouseTrap: FurnitureLook = {
   glasses: [bar, spring, bait],
   create(piece) {
-    const danger = new Graphics()
+    const crumbs = new Graphics()
     const rod = createPart(bar).view
     const coil = createPart(spring).view
     const tongue = createPart(bait).view
-    const view = new Container({ children: [danger, tongue] })
+    const view = new Container({ children: [crumbs, tongue] })
     const front = new Container({ children: [rod, coil] })
     tongue.position.set(piece.x, piece.y)
     coil.position.set(piece.x, piece.y)
@@ -66,26 +65,26 @@ export const mouseTrap: FurnitureLook = {
         const part = sprungPart({ ...piece, steps })
         // It strains against its catch, more and more.
         const strain = isCreaking
-          ? Math.sin(steps * 1.9) * 0.006 * (1 + steps / 14) + steps * 0.0011
+          ? Math.sin(steps * 1.9) * 0.006 * (1 + steps / 14) +
+            Math.min(0.2, steps * 0.006)
           : 0
         rod.rotation = part * Math.PI + strain
         coil.scale.x = 1 + (isCreaking ? Math.sin(steps * 1.9) * 0.04 : 0)
-        danger.clear()
-        if (!isCreaking && piece.state !== "snaps") return
-        // All that the bar will go through, in the red of a warning.
-        const pulse = 0.5 + 0.5 * Math.sin(steps * 0.32)
-        const arc = Array.from({ length: POINTS + 1 }, (__, i) => {
-          const way = Math.PI + (i / POINTS) * Math.PI
-          return [
-            piece.x + Math.cos(way) * BAR,
-            piece.y - 6 + Math.sin(way) * BAR,
-          ]
-        }).flat()
-        danger
-          .poly(arc)
-          .fill({ color: "#ff3b4e", alpha: 0.08 + pulse * 0.09 })
-          .poly(arc)
-          .stroke({ color: "#ff3b4e", width: 6, alpha: 0.45 + pulse * 0.4 })
+        crumbs.clear()
+        if (!isCreaking) return
+        // Rust falls from it along its whole length.
+        drawCrumbs(
+          crumbs,
+          {
+            left: piece.x - BAR,
+            right: piece.x,
+            top: piece.y - 30 - Math.sin(strain) * BAR,
+            bottom: piece.y,
+          },
+          Math.min(1, steps / 40),
+          steps,
+          ["#c8ced8", "#c89030"],
+        )
       },
       lights: () =>
         piece.state === "creaks"
@@ -94,7 +93,7 @@ export const mouseTrap: FurnitureLook = {
                 x: piece.x,
                 y: piece.y - 120,
                 reach: 520,
-                color: [1, 0.2, 0.25],
+                color: [1, 0.72, 0.4],
                 strength: 0.8,
               },
             ]

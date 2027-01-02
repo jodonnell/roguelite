@@ -58,7 +58,7 @@ const parcelWith = (
 /** Within 65 of 0, 0. */
 export const parcel = parcelWith("#c88a54", "#ffe0a4", "#e8f0ff", 1.15)
 /** It is about to burst, and that hurts. */
-export const hotParcel = parcelWith("#ff4a38", "#ffd890", "#fff4c8", 1.5)
+export const hotParcel = parcelWith("#ffc23a", "#ffd890", "#fff4c8", 1.5)
 
 /**
  * A crest of the wave that runs to the right along the floor. Its foot is at 0, 0, and

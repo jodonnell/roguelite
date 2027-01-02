@@ -85,8 +85,12 @@ const carriers = ({ bees }: BeekeeperKnack) =>
   bees.filter(({ task }) => task === "carry")
 
 export const letGo = (state: BeekeeperKnack) => {
+  const isHers = state.lift?.foe === null
   state.lift = null
-  for (const bee of carriers(state)) setTask(bee, "home")
+  for (const bee of carriers(state)) {
+    if (isHers) bee.task = "home"
+    else setTask(bee, "home")
+  }
 }
 
 /** The foe that most of them are on, if that is too heavy for them. */
@@ -156,7 +160,9 @@ export const tryFly = (state: BeekeeperKnack, run: Run) => {
   if (home.length === 0) return
   for (const bee of home) {
     bee.foe = -1
-    setTask(bee, "carry")
+    // Who had settled with her still is.
+    if (bee.task === "home") bee.task = "carry"
+    else setTask(bee, "carry")
   }
   const until = FLY_STEPS + FLY_STEPS_PER_BEE * home.length
   state.lift = { foe: null, steps: 0, until }

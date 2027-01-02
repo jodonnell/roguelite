@@ -4,19 +4,19 @@ import {
   DRAWS_BACK,
   farthest,
   RAM_HALF as W,
-  RAM_HIGH as H,
   SCRAPE_STEPS,
   wayOf,
 } from "@/src/sim/furniture/toyRam"
 import { walkTo } from "@/src/sim/slopes"
-import { mix } from "../between"
+import { clamp01, mix } from "../between"
 import { fan, shards, strips } from "../glass/cuts"
 import { createPart } from "../glass/part"
 import { box, ellipse, limb } from "../glass/shapes"
 import { cutGlass } from "./cutGlass"
 import { dimmed } from "./dimmed"
 import type { FurnitureLook } from "./figure"
-import { createHop, drawDanger, dullOf, lightOf } from "./ready"
+import { drawDust } from "../danger/tells"
+import { createHop, dullOf, lightOf } from "./ready"
 
 const WOOL = ["#f4ead4", "#e6dac4", "#fff6e2", "#dccdb8"]
 const WOOD = ["#8a6aa8", "#7a5a98", "#9a7ab8"]
@@ -28,7 +28,7 @@ const DARK = ["#2a1a3c"]
 const WHEEL = 14
 /** The shapes are so much smaller than it is. */
 const SCALE = 1.36
-const STRIP = 30
+const STRIP = 130
 
 /** Its body, looking to the right. It stands on 0. */
 const body = cutGlass((cut) => {
@@ -111,7 +111,7 @@ const wheel = cutGlass((cut) => {
 export const toyRam: FurnitureLook = dimmed({
   glasses: [body, head, key, wheel],
   create(piece, run) {
-    const danger = new Graphics()
+    const dust = new Graphics()
     const wheels = [-32, 24].map((x) => {
       const one = createPart(wheel).view
       one.position.set(x, -WHEEL)
@@ -127,7 +127,7 @@ export const toyRam: FurnitureLook = dimmed({
     let wound = 0
     let lowered = 0
     return {
-      view: new Container({ children: [danger, figure] }),
+      view: new Container({ children: [dust, figure] }),
       step() {
         hop.step(piece.state)
         const isLow = piece.state === "warns" || piece.state === "acts"
@@ -163,26 +163,18 @@ export const toyRam: FurnitureLook = dimmed({
         winder.scale.y = Math.cos(wound)
         for (const one of wheels) one.rotation = rolled
         figure.tint = dullOf(piece)
-        danger.clear()
-        if (!isWarning && piece.state !== "acts") return
+        dust.clear()
+        if (!isWarning) return
         const { grid } = run.rooms[run.at]
-        const far = farthest(piece, grid, way)
-        const end = piece.homeX + way * (far + W)
-        const from = x + way * W * 0.5
-        const left = Math.min(from, end)
-        const right = Math.max(from, end)
         const home = { x: piece.homeX, y: piece.homeY }
-        // It lies along the ground, up a slope too.
-        for (let at = left; at < right; at += STRIP) {
-          const until = Math.min(right, at + STRIP)
-          const floor = walkTo(grid, home, (at + until) / 2) ?? piece.homeY
-          const strip = {
-            left: at,
-            right: until,
-            top: floor - H,
-            bottom: floor,
-          }
-          drawDanger(danger, strip, isWarning ? part : 1, steps)
+        const long = farthest(piece, grid, way) + W
+        // It scrapes, and the dust flies out ahead of it, up a slope too.
+        for (let at = W; at < long; at += STRIP) {
+          const comes = clamp01(part * 1.6 - at / long)
+          const ahead = piece.homeX + way * at
+          const floor = walkTo(grid, home, ahead) ?? piece.homeY
+          const place = { x: ahead, y: floor, long: STRIP }
+          if (comes > 0) drawDust(dust, place, way, comes, steps + at)
         }
       },
       lights: () => lightOf(piece, piece.x, piece.y - 70, readyPart(piece) < 1),

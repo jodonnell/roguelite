@@ -226,8 +226,13 @@ const seesHero = (foe: Foe, { hero, rooms, at }: Run) =>
   )
 
 const flyOn = (foe: Foe, run: Run) => {
-  const { to, mayTurn, hunger } = huntOf(foe)
+  const { to, mayTurn, hunger, notices } = huntOf(foe)
   const { hero, rooms, at } = run
+  if (notices) {
+    slowDown(foe, 0.5)
+    turnToHero(foe, run)
+    return
+  }
   const { grid } = rooms[at]
   const here = middleOf(foe)
   const goal = to ?? { x: hero.x, y: hero.y - hero.height / 2 }

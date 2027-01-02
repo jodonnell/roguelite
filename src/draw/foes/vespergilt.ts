@@ -94,6 +94,9 @@ const memoryOf = (foe: Foe): Memory => {
 }
 const faceOf = (part: keyof Face) => (foe: Foe) => memoryOf(foe).face[part]
 
+/** It has just seen the hero, or the hero it. */
+const isStaring = (foe: Foe) => hasShapeOfBat(foe) && !!foe.hunt?.notices
+
 /** How it is as it lets go of the hero: out of breath, and in no hurry at all. */
 const isTired = (foe: Foe) =>
   hasShapeOfBat(foe) && foe.mood === "idle" && foe.hunt?.goes === "lost"
@@ -103,7 +106,8 @@ const actOf = (foe: Foe): readonly [string, Act] => {
   const acts = { windup: WINDUPS, strike: STRIKES, rest: RESTS }[mood as string]
   const act = acts?.[attack]
   if (act) return [`${mood} ${attack}`, act]
-  const name = hasShapeOfBat(foe) ? (isTired(foe) ? "tired" : "") : "stands"
+  const flown = isStaring(foe) ? "notices" : isTired(foe) ? "tired" : ""
+  const name = hasShapeOfBat(foe) ? flown : "stands"
   return [name, IDLES[name]]
 }
 
@@ -125,7 +129,9 @@ const flies = (
   const part = (time / 58) % 1
   const phase = isWeary ? Math.min(1, part * 2) * Math.PI * 4 : time * BEAT
   const beat = Math.sin(phase + 0.5 * Math.sin(phase))
-  const strong = isWeary ? (part < 0.5 ? 0.55 : 0.1) : 0.62
+  // While it stares its wings only tremble.
+  const calm = isStaring(foe) ? 0.16 : 0.62
+  const strong = isWeary ? (part < 0.5 ? 0.55 : 0.1) : calm
   s.nearUp += beat * strong + 0.1
   s.farUp += beat * strong + 0.1
   const folds = Math.max(0, Math.cos(phase)) * 0.75 * strong

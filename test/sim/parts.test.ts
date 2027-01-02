@@ -157,18 +157,29 @@ describe.each(numbers)("part %i", (part) => {
 
 describe.each(numbers)("the lords at the end of part %i", (part) => {
   const [first] = lordsOf(part)
-  const lordIn = (seed: number, beaten = {}) => {
-    const { castle } = newRun({ seed, part, beaten })
+  const halls = lordsOf(part)
+  const lordIn = (seed: number, met: readonly RoomName[], beaten = {}) => {
+    const { castle } = newRun({ seed, part, met, beaten })
     return castle.rooms[castle.boss].template
   }
 
-  it("begin with the first, until the family has beaten that one", () => {
-    for (const seed of SEEDS.slice(0, 12)) expect(lordIn(seed)).toBe(first)
+  it("begin with the first, whom a family meets twice", () => {
+    for (const seed of SEEDS.slice(0, 6)) {
+      expect(lordIn(seed, [])).toBe(first)
+      expect(lordIn(seed, [first])).toBe(first)
+    }
   })
 
-  it("are all met after that, and the seed says which", () => {
-    const met = SEEDS.map((seed) => lordIn(seed, { [first]: 1 }))
-    expect(new Set(met)).toEqual(new Set(lordsOf(part)))
-    expect(lordIn(7, { [first]: 1 })).toBe(met[7])
+  it("take turns from the third time on, whoever wins", () => {
+    const met = [first, first]
+    for (let i = 0; i < 2 * halls.length; i += 1) met.push(lordIn(i, met))
+    for (let i = 2; i + halls.length <= met.length; i += 1)
+      expect(new Set(met.slice(i, i + halls.length))).toEqual(new Set(halls))
+    expect(met.slice(1, 1 + halls.length)).toEqual(halls)
+  })
+
+  it("take turns as soon as the first one is beaten", () => {
+    const next = halls[1] ?? first
+    expect(lordIn(1, [first], { [first]: 1 })).toBe(next)
   })
 })

@@ -26,6 +26,7 @@ import {
 } from "./conjure"
 import { moveCraft, stepCraft } from "./craft"
 import { goThroughDoors, stayUnderSky } from "./doors"
+import { makeRoom } from "./elbowRoom"
 import {
   clearThreshold,
   hangDoors,
@@ -133,6 +134,7 @@ import { stepTrial } from "./trial"
 import { stepTricks } from "./tricks"
 import { beginTricks, hearBought, stepBought } from "./tricks/bought"
 import type { Levels } from "./upgrades"
+import { inviteOne } from "./visitor"
 import { stepPassing, stepWay } from "./way"
 import type { WeaponName } from "./weapons"
 
@@ -165,7 +167,7 @@ type RunOptions = Readonly<{
   weapon?: WeaponName | null
   /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
   gone?: number
-  /** The halls of lords that the family has been in. */
+  /** The halls of lords that the family has been in, one for each time. */
   met?: readonly RoomName[]
   /** And how often it has beaten them: see `ideas.ts`. */
   beaten?: Beaten
@@ -265,7 +267,7 @@ export const startRun = ({
     : buildCastle(keeper, almanac, {
         hasLodger,
         part,
-        lord: lord ?? lordFor(random, part, beaten),
+        lord: lord ?? lordFor(part, met, beaten),
         // Further in, the entrance of the part is the place for that.
         isTrial: isNew && part === 0,
         hasTraps: holds.includes("traps"),
@@ -345,6 +347,12 @@ export const startRun = ({
     { part, gone },
     inOneGo,
   )
+  // From numbers of its own, so that the rest is as it would be without a visitor.
+  inviteOne({ random: seedRandom(random + 2) }, castle, inside, plans, {
+    part,
+    gone,
+    isNew: (name) => almanac.isNew("foe", name),
+  })
   const first = inside[castle.start]
   const [door] = first.doors
   // One comes in by the front door, or further in at the side across from the way on. But
@@ -540,6 +548,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepTraps(run)
   stepPairs(run)
   stepFoes(run)
+  makeRoom(run)
   trampleFoes(run)
   stepGale(run)
   stepConjured(run)

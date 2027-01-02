@@ -19,7 +19,7 @@ export const traps = {
       glow(event, 520, GOLD[0], 30)
       shakeBy(8)
     } else if (act === "woke") {
-      glow(event, 240, "#ff3a1e")
+      glow(event, 240, "#ffe9b0")
       shakeBy(16)
     } else if (act === "lands") {
       ring(event, 210, PAPER)

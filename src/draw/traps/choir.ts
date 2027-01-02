@@ -1,20 +1,15 @@
 import { Container, Graphics } from "pixi.js"
 import { BELLS, farOf, type Trap } from "@/src/sim/traps/trap"
 import { bellAt, SCREAM } from "@/src/sim/traps/choir"
-import { clamp01 } from "../between"
+import { clamp01, smooth } from "../between"
 import { disc, eyes, NIGHT } from "../foes/pieces"
 import { createHalo } from "../glass/halo"
 import { box as rect, ellipse } from "../glass/shapes"
 import type { Glass, Shape } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
-import {
-  drawDanger,
-  drawRope,
-  redHalo,
-  type TrapLook,
-  warningOf,
-} from "./figure"
+import { drawRope, redHalo, type TrapLook, warningOf } from "./figure"
+import { EDGE, EMBER } from "../danger/hot"
 
 /** Each bell has a sign, by its shape as well as by its color. */
 const SIGNS: readonly ((x: number, y: number, r: number) => Shape)[] = [
@@ -244,7 +239,7 @@ export const choir: TrapLook = {
   ],
   splinters: ["#ffe08a", "#ffcf4a", "#fff4c0"],
   create(trap, ceiling) {
-    const danger = new Graphics()
+    const sound = new Graphics()
     const ropes = new Graphics()
     const singers = bells.map((looks, i) => {
       const { x, y } = bellAt(trap, i)
@@ -293,7 +288,7 @@ export const choir: TrapLook = {
     let before = 0
     return {
       view: new Container({
-        children: [sign, danger, ropes, ...singers.map(({ view }) => view)],
+        children: [sign, sound, ropes, ...singers.map(({ view }) => view)],
       }),
       sign,
       draw(now, at, time) {
@@ -313,11 +308,14 @@ export const choir: TrapLook = {
           one.view.rotation =
             Math.sin(time / 7 + i) * 0.3 * one.swing +
             Math.sin(time / 47 + i * 2) * 0.03
-          const shake = isLoud ? Math.sin(time * 2.6) * 3 * warned : 0
+          const shake = isLoud ? Math.sin(time * 2.6) * 5 * warned : 0
           const place = bellAt(now, i)
           one.view.x = place.x + shake
           one.halo.alpha = isLoud ? Math.max(warned, 0.4) : 0
           one.gold.alpha = isLit ? 0.5 + 0.2 * Math.sin(time / 12 + i) : 0
+          // It takes a deep breath.
+          const full = isLoud && warned > 0 ? smooth(warned * 1.3) : 0
+          one.view.scale.set(1 + full * 0.5, 1 + full * 0.38)
           const look = isLoud ? "screaming" : isLit ? "singing" : "asleep"
           for (const { mood: of, view } of one.pictures)
             view.visible = of === look
@@ -345,35 +343,27 @@ export const choir: TrapLook = {
             .fill("#fff8e0")
             .stroke({ color: INK, width: 3 })
         })
-        danger.clear()
+        sound.clear()
         if (goal < 0) return
         const place = bellAt(now, goal)
         const reach = SCREAM
-        const ring = Array.from({ length: 25 }, (_, i) => {
-          const turn = (i / 24) * Math.PI * 2
-          return [
-            place.x + Math.cos(turn) * reach,
-            place.y + Math.sin(turn) * reach,
-          ]
-        })
         if (warned > 0) {
-          const panes = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [
-            place.x,
-            place.y,
-            ...ring.slice(i * 3, i * 3 + 4).flat(),
-          ])
-          drawDanger(danger, panes, warned, ring.flat())
+          // What it hums goes as far as it is going to scream.
+          const hum = (time / 26) % 1
+          sound.circle(place.x, place.y, reach * hum).stroke({
+            color: "#ffe9b0",
+            width: 5,
+            alpha: 0.8 * warned * (1 - hum),
+          })
         }
         if (mood !== "strike") return
         for (const back of [0, 0.25, 0.5]) {
           const far = clamp01(at + 0.4 - back) * reach
           if (far <= 0) continue
-          danger
+          sound
             .circle(place.x, place.y, far)
-            .stroke({ color: "#ff3a1e", width: 15 - back * 14 })
-          danger
-            .circle(place.x, place.y, far)
-            .stroke({ color: "#ffd0a0", width: 4 })
+            .stroke({ color: EMBER, width: 15 - back * 14 })
+          sound.circle(place.x, place.y, far).stroke({ color: EDGE, width: 4 })
         }
       },
     }

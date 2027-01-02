@@ -25,7 +25,6 @@ import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
 import { hasLooked, isInSight, isSeen, lookAtHero } from "./sight"
 import type { Run } from "./state"
-import { makeRoom } from "./elbowRoom"
 import { actInTurn } from "./turns"
 
 const MAX_FALL_SPEED = 20
@@ -51,6 +50,12 @@ export const boxesOf = (foe: Foe): Box[] => {
   const soft = parts.filter(({ isHard }) => !isHard)
   const body = kindOf(foe.kind).isHollow ? [] : [boxOf(foe)]
   return [...body, ...soft.map(({ box }) => box)]
+}
+
+/** Whether two foes stand in each other. Some are far higher than their feet are wide. */
+export const standsIn = (one: Foe, other: Foe) => {
+  const [own, its] = [one, other].map((foe) => [boxOf(foe), ...boxesOf(foe)])
+  return own.some((a) => its.some((b) => overlaps(a, b)))
 }
 
 /** Where nobody is. The body comes first, also if it does no harm. */
@@ -181,7 +186,7 @@ export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
  * Keeps a foe off the edge of its room. Doors are for heroes, also those that lead
  * to where a part of the room isn't there.
  */
-const keepInside = (foe: Foe, grid: Grid, doors: readonly Door[]) => {
+export const keepInside = (foe: Foe, grid: Grid, doors: readonly Door[]) => {
   const { left, right, top, bottom } = boxOf(foe)
   const width = (grid[0].length - 1) * CELL
   const height = (grid.length - 1) * CELL
@@ -370,10 +375,7 @@ const stepFoe = (run: Run, foe: Foe) => {
     foe.moodSteps += 1
     foe.moodSteps += hurryOf(foe, run)
     // Two that do something together are led by `stepPairs`.
-    if (!foe.bond) {
-      actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
-      makeRoom(foe, run)
-    }
+    if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
     claimShots(run, [foe])
   }
   const own = foe.vx
