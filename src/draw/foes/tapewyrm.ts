@@ -239,7 +239,7 @@ export const tapewyrm: FoeGlass = {
         },
       ],
     },
-    head: { on: "body", at: [18, -4], late: 0.08 },
+    head: { on: "body", at: [18, -4], late: 0.08, nods: 0.25 },
     jaw: {
       on: "head",
       at: [2, 10],
@@ -432,15 +432,29 @@ export const tapewyrm: FoeGlass = {
     )
     const isClimbing = mood === "idle" && Math.abs(down) > 0.5
     const step = isClimbing ? Math.sin(time * 0.5) : 0
+    const isCalm = mood === "idle"
+    const breath = isCalm ? Math.sin(time * 0.06) : 0
+    /** It tastes the air, and its jaw claps. */
+    const claps = isCalm
+      ? Math.max(0, Math.sin(time * 0.033)) ** 8 *
+        Math.max(0, Math.sin(time * 0.35))
+      : 0
     const pant = mood === "rest" ? Math.sin(moodSteps * 0.2) : 0
     return {
       ...pieces,
       upperFoot: { y: step * 7 },
       lowerFoot: { y: -step * 7 },
-      spool: { turn: mood === "strike" && attack ? -moodSteps * 0.5 : 0 },
-      jaw: { turn: pant * 0.06 },
-      tail: { turn: Math.sin(time * 0.09) * 0.2 },
-      body: { turn: step * 0.05 },
+      spool: {
+        turn:
+          mood === "strike" && attack
+            ? -moodSteps * 0.5
+            : down * 2 + breath * 0.5,
+      },
+      jaw: { turn: pant * 0.06 + claps * 0.3 },
+      head: { x: breath * 3, turn: breath * 0.05 - claps * 0.06 },
+      tail: { turn: Math.sin(time * 0.09) * 0.32 },
+      pins: { turn: Math.sin(time * 0.06 - 0.8) * (isCalm ? 0.07 : 0) },
+      body: { turn: step * 0.08, wide: breath * 0.02, tall: breath * 0.03 },
     }
   },
   glow: { color: "#8a3ab0", floor: "#e08aff" },

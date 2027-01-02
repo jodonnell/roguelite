@@ -294,11 +294,12 @@ export const moonbob: FoeGlass = {
     // It starts up, wide awake.
     windup: {
       pose: {
-        bob: { wide: 0.07, tall: 0.07 },
-        moon: { turn: -0.2 },
+        bob: { wide: 0.09, tall: 0.05, y: 6 },
+        moon: { turn: -0.38, y: 2 },
         // It slips down over its brow.
-        cap: { y: 5, turn: 0.04 },
-        eyes: { y: -3 },
+        cap: { y: 6, turn: -0.12 },
+        eyes: { y: -3, wide: 0.15, tall: 0.15 },
+        weight: { tall: 0.3 },
       },
       steps: 12,
       ease: overshoot,
@@ -317,9 +318,18 @@ export const moonbob: FoeGlass = {
     return {
       moon: {
         turn:
-          (mood === "idle" ? breath * 0.06 : 0) +
+          (mood === "idle" ? breath * 0.15 : 0) +
           reel * 0.3 -
           (mood === "strike" ? ahead * 0.02 : 0),
+      },
+      // All of it breathes, and its cap goes up and down with that.
+      bob: {
+        tall: mood === "idle" ? breath * 0.022 : 0,
+        wide: mood === "idle" ? -breath * 0.012 : 0,
+      },
+      cap: {
+        turn: mood === "idle" ? Math.sin(time * 0.05 - 0.8) * 0.09 : 0,
+        y: mood === "idle" ? -breath * 2.5 : 0,
       },
       mouth: {
         tall: mood === "idle" ? breath * 0.35 : 0,

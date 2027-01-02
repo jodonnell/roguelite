@@ -239,14 +239,14 @@ export const eavesdropper: FoeGlass = {
   poses: {
     // The narrow end is in its ear.
     idle: { pose: { trumpet: { turn: -0.5 }, farPaw: { turn: -1.2 } } },
-    // It takes the other end to its mouth, and folds its ears away.
+    // It takes the other end to its mouth, and lays its ears back.
     windup: {
       pose: {
-        body: { turn: -0.16, wide: 0.06, tall: 0.04, x: -4 },
-        trumpet: { x: 2, y: 50, turn: 0 },
+        body: { turn: -0.25, wide: 0.1, tall: 0.05, x: -5, y: 2 },
+        trumpet: { x: 2, y: 50, turn: -0.1, wide: 0.04, tall: 0.06 },
         farPaw: { turn: -0.2 },
-        farEar: { turn: 0.55, wide: -0.3 },
-        nearEar: { turn: -0.55, wide: -0.3 },
+        farEar: { turn: -0.75, tall: -0.05 },
+        nearEar: { turn: -1.05, tall: -0.05 },
       },
       steps: 26,
       ease: creep,
@@ -291,15 +291,27 @@ export const eavesdropper: FoeGlass = {
     const listens = mood === "idle" || (mood === "rest" && !isStartled)
     /** One ear and then the other pricks up at something. */
     const prick = (at: number) =>
-      listens ? Math.max(0, Math.sin(time * 0.07 + at)) ** 6 * 0.22 : 0
+      listens ? Math.max(0, Math.sin(time * 0.07 + at)) ** 6 * 0.34 : 0
     const ringing = isStartled ? Math.sin(moodSteps * 1.3) * 0.05 : 0
     const breath = mood === "windup" ? Math.min(1, moodSteps / 40) * 0.05 : 0
     return {
-      body: { turn: listens ? sway * 0.05 : ringing, wide: breath },
+      body: {
+        turn: listens ? sway * 0.11 : ringing,
+        // Nothing holds it up but its ears, and it bobs on them.
+        y: listens ? Math.sin(time * 0.09) * 3.5 : 0,
+        tall: listens ? Math.sin(time * 0.09 + 1) * 0.02 : 0,
+        wide: breath,
+      },
+      farPaw: { turn: listens ? Math.sin(time * 0.05 + 0.8) * 0.1 : 0 },
       farEar: { turn: -prick(0) + ringing },
       nearEar: { turn: prick(2.4) - ringing },
       trumpet: {
-        turn: mood === "strike" ? Math.sin(moodSteps * 2.2) * 0.05 : 0,
+        turn:
+          mood === "strike"
+            ? Math.sin(moodSteps * 2.2) * 0.05
+            : listens
+              ? Math.sin(time * 0.05 + 0.8) * 0.12
+              : 0,
       },
     }
   },
