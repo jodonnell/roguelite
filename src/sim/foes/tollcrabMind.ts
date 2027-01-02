@@ -1,6 +1,7 @@
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Foe, setMood } from "./foe"
+import { type Pose, placesOf } from "./tollcrabClaws"
 import type { Idea } from "./tollcrabIdeas"
 
 /** What brings the Tollcrab down. It is "bell" if it clapped at nobody, and so at itself. */
@@ -22,6 +23,10 @@ export type Mind = {
   /** The health of the hero a step ago, and for how long nothing could hurt it then. */
   saw: number
   safe: number
+  /** Where its claws were as its mood changed: they go on from there. */
+  held?: Pose
+  /** What has last brought it down. */
+  by?: Bonk
   /** It was hit just before, and so nothing hurts it yet. */
   isDazed: boolean
   /** Whether this attack has hit the hero. */
@@ -77,10 +82,11 @@ export const mindOf = (foe: Foe): Mind => {
 /** It reels, and is open to more than a plain blow for a while. */
 export const bonk = (run: Run, foe: Foe, what: Bonk) => {
   const mind = mindOf(foe)
+  const held = placesOf(foe)
   foe.attack = "stars"
   foe.vx = 0
   setMood(foe, "rest")
-  Object.assign(mind, { ring: 0, row: [] })
+  Object.assign(mind, { ring: 0, row: [], held, by: what })
   const y = foe.y - foe.height / 2
   run.events.push({ type: "grief", x: foe.x, y, what })
   const damage = Math.max(0, Math.min(HURTS[what], foe.health - 1))

@@ -1,244 +1,333 @@
-import { EYES, openEyes } from "@/src/sim/foes/fortywink"
+import { EYES, openEyes, REST_STEPS, WINDUP } from "@/src/sim/foes/fortywink"
 import type { Foe } from "@/src/sim/foes/foe"
-import { between, line, round, wash } from "../glass/brush"
-import type { Glass } from "../glass/paintPart"
-import { creep, easeOut } from "../pose"
+import { creep, easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
-import { lamps } from "./lamps"
-import { disc, mouthAt } from "./pieces"
+import {
+  CAP,
+  CAP_LIGHT,
+  cap,
+  DOWN,
+  ear,
+  eyeLooks,
+  feather,
+  flat,
+  full,
+  LINEN,
+  LINEN_LIGHT,
+  mouths,
+  plump,
+  sock,
+  streak,
+  tongue,
+  tuft,
+} from "./fortywinkGlass"
+import { DOZES, stirFortywink } from "./fortywinkStirs"
+import { disc } from "./pieces"
 
-const LINEN = "#f2dfc0"
-const LINEN_LIGHT = "#fffdf0"
-const LINEN_DEEP = "#8a5a90"
-const LID = "#d9a890"
-const CAP = "#3a62d8"
-const CAP_LIGHT = "#a0dcff"
-const CAP_DEEP = "#20146a"
-const DOWN = "#fff0d0"
-const SEAM = { paint: CAP, width: [3.4], strength: 0.55 } as const
 /** Its middle over its feet. */
-const MIDDLE = -34
-/** How far it goes while it turns by 1. */
-const RADIUS = 32
+const MIDDLE = -40
 
-/** How far each is turned as it tumbles. It rocks back to where its face is up. */
-const turned = new WeakMap<Foe, number>()
-const SETTLES = 0.8
-const rollOf = (foe: Foe, walked: number) => {
-  const was = turned.get(foe) ?? 0
-  const now =
-    foe.mood === "strike"
-      ? (walked / RADIUS) % (Math.PI * 2)
-      : Math.sin(was / 2) * 2 * SETTLES
-  turned.set(foe, now)
-  return now
+const on = (part: string, x: number, y: number) =>
+  ({ on: part, at: [x, y] }) as const
+
+/** By when it has so much air in it that its case is round. */
+const ROUND = 22
+const caseOf = ({ mood, moodSteps }: Foe) => {
+  if (mood === "windup" && moodSteps >= ROUND) return "full"
+  return mood === "rest" && moodSteps < DOZES ? "flat" : "plump"
 }
 
-const EYE = { color: "#b8f04a", high: "#fbffd0" } as const
-const SIZE = 11
-const PLACES = [
-  [14, -6],
-  [-12, -6],
-] as const
-const one = { ...EYE, at: [[0, 0]], size: SIZE } as const
+const eyeOf = (order: number) => (foe: Foe) => {
+  const { mood, moodSteps } = foe
+  switch (mood) {
+    case "idle": {
+      const open = openEyes(foe)
+      if (open >= EYES) return "glares"
+      return open > order ? "wide" : "shut"
+    }
+    case "windup":
+      if (moodSteps < WINDUP.yawns) return "wide"
+      return moodSteps < WINDUP.holds ? "squeezed" : "glares"
+    case "strike":
+      return "glares"
+    case "rest":
+      if (moodSteps < DOZES) return "dazed"
+      return moodSteps < REST_STEPS - 12 ? "drowsy" : "shut"
+  }
+}
 
-/** Shut: one thick line, with its lashes down. */
-const shut: Glass = [
-  {
-    points: round(0, 0, SIZE, SIZE * 0.9),
-    colors: [LID],
-    light: 1.05,
-    outer: 0,
-    painted: {
-      high: LINEN,
-      deep: LINEN_DEEP,
-      round: 8,
-      strokes: [line([-SIZE, 0, 0, SIZE * 0.66, SIZE, 0], 5, { strength: 1 })],
-    },
-  },
-]
+const mouthOf = (foe: Foe): keyof typeof mouths => {
+  const { mood, moodSteps } = foe
+  switch (mood) {
+    case "idle":
+      return openEyes(foe) > 0 ? "grumbles" : "snores"
+    case "windup":
+      if (moodSteps < WINDUP.yawns) return "snores"
+      return moodSteps < WINDUP.holds ? "yawns" : "holds"
+    case "strike":
+      return "shouts"
+    case "rest":
+      return moodSteps < DOZES ? "pants" : "snores"
+  }
+}
 
-const eyeParts = Object.fromEntries(
-  PLACES.map((at, i) => {
-    // One look for each number of eyes that are open.
-    const looks = Array.from({ length: EYES + 1 }, (_, count) => [
-      count > 0 ? `idle ${count}` : "idle",
-      count > i ? lamps(one, "wide") : shut,
-    ])
-    return [
-      `eye${i}`,
-      {
-        on: "body",
-        at,
-        looks: {
-          ...Object.fromEntries(looks),
-          windup: lamps(one, "angry", true),
-          strike: lamps(one, "wide", true),
-          rest: lamps(one, i % 2 ? "dazed" : "tired"),
-        },
-      },
-    ]
-  }),
-)
-
-const mouth = mouthAt(2, 13)
+/** Gone, until a pose brings it. */
+const HIDDEN = { wide: -1, tall: -1 }
+/** What most of its poses are without. */
+const BARE = {
+  smear: HIDDEN,
+  tongue: HIDDEN,
+  feather0: HIDDEN,
+  feather1: HIDDEN,
+  feather2: HIDDEN,
+}
+/** The end of its cap: how it leaves the cap, and how it goes on from there. */
+const tail = (top: number, end: number) => ({
+  tailTop: { turn: top },
+  tailEnd: { turn: end },
+})
 
 /** A pillow that is fast asleep, and wants to stay so. */
 export const fortywink: FoeGlass = {
-  scale: 0.62,
+  scale: 1,
+  tells: true,
   parts: {
+    smear: {
+      at: [0, MIDDLE - 4],
+      light: CAP_LIGHT,
+      shine: 0.3,
+      glass: [
+        streak(74, 40, -1.7, 2.1, CAP_LIGHT),
+        streak(66, 34, 1.35, 1.9, LINEN_LIGHT),
+      ],
+    },
     body: {
       at: [0, MIDDLE],
-      glass: [
-        {
-          // Plump, with an ear at each corner.
-          points: [
-            -47, -34, -34, -31, 0, -33, 34, -31, 47, -34, 39, -18, 41, 0, 39,
-            18, 47, 33, 32, 30, 0, 34, -32, 30, -47, 33, -39, 18, -41, 0, -39,
-            -18,
-          ],
-          colors: [LINEN],
-          light: 1.2,
-          outer: 6,
-          painted: {
-            deep: LINEN_DEEP,
-            high: LINEN_LIGHT,
-            round: 26,
-            strokes: [
-              // The seam, and the folds at its corners.
-              line([-33, -23, -30, 0, -33, 22], 3.4, SEAM),
-              line([33, -23, 31, 0, 33, 22], 3.4, SEAM),
-              wash([-32, 24, 0, 27, 32, 24], 10, 0.4, LINEN_DEEP),
-            ],
-          },
-        },
-      ],
+      looks: { idle: plump, plump, full, flat },
+      wears: caseOf,
     },
-    ...eyeParts,
+    armBack: { ...on("body", -35, -24), isBehind: true, glass: ear(-2.5) },
+    armFront: { ...on("body", 35, -24), isBehind: true, glass: ear(-0.64) },
+    footBack: { ...on("body", -33, 25), isBehind: true, glass: ear(2.66) },
+    footFront: { ...on("body", 33, 25), isBehind: true, glass: ear(0.48) },
     mouth: {
-      on: "body",
-      looks: {
-        idle: mouth(4, 3),
-        windup: mouth(9, 4),
-        strike: mouth(8, 8),
-        rest: mouth(6, 5),
-      },
+      ...on("body", 7, 16),
+      looks: { idle: mouths.snores, ...mouths },
+      wears: mouthOf,
     },
-    cap: {
-      on: "body",
-      at: [-8, -28],
-      late: 0.12,
-      glass: [
-        {
-          points: [-25, 2, -20, -14, -6, -24, 12, -20, 24, 2],
-          colors: [CAP],
-          light: 1.15,
-          outer: 5,
-          painted: {
-            deep: CAP_DEEP,
-            high: CAP_LIGHT,
-            round: 12,
-            strokes: between([-12, 0, -8, -22], [12, 0, 4, -22], 2, (points) =>
-              line(points, 6, { paint: CAP_LIGHT, width: [6], strength: 0.7 }),
-            ),
-          },
-        },
-      ],
+    tongue: { ...on("mouth", 2, 6), late: 0.4, hangs: true, glass: tongue },
+    eyeBack: {
+      ...on("body", -8, -4),
+      gazes: 3,
+      looks: { idle: eyeLooks(1).shut, ...eyeLooks(1) },
+      wears: eyeOf(1),
     },
-    tip: {
-      on: "cap",
-      at: [-10, -16],
-      late: 0.6,
-      points: 2.4,
+    eyeFront: {
+      ...on("body", 22, -4),
+      gazes: 3,
+      looks: { idle: eyeLooks(-1).shut, ...eyeLooks(-1) },
+      wears: eyeOf(0),
+    },
+    cap: { ...on("body", -3, -29), late: 0.1, glass: cap },
+    tailTop: {
+      ...on("cap", -3, -18),
+      late: 0.3,
+      points: 0,
       isBehind: true,
-      glass: [
-        {
-          points: [14, -8, -6, -10, -26, 2, -34, 20, -25, 22, -14, 10, 4, 10],
-          colors: [CAP],
-          light: 1.1,
-          outer: 5,
-          painted: { deep: CAP_DEEP, high: CAP_LIGHT, round: 8 },
-        },
-        {
-          points: round(-30, 23, 9),
-          colors: [DOWN],
-          light: 1.25,
-          outer: 4,
-          painted: { deep: "#a07aa0", high: "#fffbe4", round: 6 },
-        },
-      ],
+      glass: sock(25, 14, 11),
+    },
+    tailEnd: {
+      ...on("tailTop", 25, 0),
+      late: 0.45,
+      points: 0,
+      isBehind: true,
+      glass: tuft,
     },
     // It snores. Awake, `stirs` leaves nothing of it.
     bubble: {
-      on: "body",
-      at: [20, 12],
+      ...on("body", 24, 12),
       light: "#bfe8ff",
+      shine: 0.15,
       glass: [
-        disc(12, 0, 13, 13, "#bfe8ff", { light: 1.3, outer: 1.6 }),
-        disc(8, -5, 3, 4, "#ffffff", { light: 1.8, outer: 0 }),
+        disc(11, 0, 12, 12, "#bfe8ff", { light: 1.3, outer: 1.6 }),
+        disc(7, -5, 3, 4, "#ffffff", { light: 1.8, outer: 0 }),
       ],
     },
+    ...Object.fromEntries(
+      [0, 1, 2].map((i) => [
+        `feather${i}`,
+        {
+          at: [(i - 1) * 24, -34],
+          light: DOWN,
+          shine: 0.15,
+          isLost: true,
+          glass: feather,
+        } as const,
+      ]),
+    ),
   },
   poses: {
-    // It has sunk into itself.
-    idle: { pose: { body: { y: 5, tall: -0.16, wide: 0.1 } } },
-    // It sits up, stretches, and leans back to throw itself over.
-    windup: {
+    // It has sunk into itself, and the end of its cap hangs into its face.
+    idle: {
       pose: {
-        body: { y: -2, wide: -0.06, tall: 0.1, turn: -0.4 },
-        cap: { y: 4, tall: -0.2 },
+        ...BARE,
+        body: { y: 8, tall: -0.14, wide: 0.07 },
+        footBack: { x: 7, turn: 0.1 },
+        footFront: { x: -7, turn: -0.1 },
+        armBack: { x: 7, turn: -0.1 },
+        armFront: { x: -7, turn: 0.1 },
+        ...tail(0.15, 0.95),
       },
-      steps: 40,
-      ease: creep,
+      steps: 18,
+    },
+    windup: {
+      // It starts up, with all that it has in the air.
+      pose: {
+        ...BARE,
+        body: { y: -4, tall: 0.16, wide: -0.08, turn: 0.04 },
+        armBack: { turn: 0.75 },
+        armFront: { turn: -0.75 },
+        cap: { y: -6 },
+        ...tail(-1.9, 0.5),
+        eyeBack: { y: -2 },
+        eyeFront: { y: -2 },
+      },
+      steps: 4,
+      next: [
+        {
+          // It yawns. Its arms go out, it leans back, and all the air goes in.
+          after: WINDUP.yawns,
+          steps: 25,
+          ease: creep,
+          pose: {
+            ...BARE,
+            body: { x: -8, tall: 0.42, wide: 0.28, turn: -0.3 },
+            mouth: { y: 0, wide: 0.15, tall: 0.3 },
+            eyeBack: { x: -3, y: -12 },
+            eyeFront: { x: 3, y: -12 },
+            armBack: { turn: 0.4, wide: 0.5 },
+            armFront: { turn: -0.55, wide: 0.55 },
+            footBack: { turn: -0.35, tall: -0.1 },
+            footFront: { turn: -0.2 },
+            cap: { x: -5, y: -6, turn: -0.2, tall: -0.25, wide: -0.15 },
+            ...tail(-2.5, 0.6),
+          },
+        },
+        {
+          // It shuts its mouth on it, and stands back on one foot, to throw itself over.
+          after: WINDUP.holds,
+          steps: 9,
+          ease: overshoot,
+          pose: {
+            ...BARE,
+            body: { x: -7, tall: 0.32, wide: 0.37, turn: -0.5 },
+            mouth: { y: 4 },
+            eyeBack: { x: -2, y: -7, wide: -0.15, tall: -0.2 },
+            eyeFront: { x: 1, y: -7, wide: -0.15, tall: -0.2 },
+            armBack: { turn: -0.9, x: 4 },
+            armFront: { turn: 1.1, x: -4 },
+            footBack: { turn: -0.75 },
+            footFront: { turn: -0.65, wide: 0.15 },
+            cap: { x: -4, y: -5, tall: -0.25, wide: -0.15 },
+            ...tail(-1.95, 0.9),
+          },
+        },
+        {
+          // It nods its cap down over its eyes: the last sign.
+          after: WINDUP.nods,
+          steps: 8,
+          ease: overshoot,
+          pose: {
+            ...BARE,
+            body: { x: -10, tall: 0.24, wide: 0.42, turn: -0.62 },
+            mouth: { y: 3 },
+            eyeBack: { x: -1, y: -2, wide: -0.15, tall: -0.1 },
+            eyeFront: { x: 1, y: -2, wide: -0.15, tall: -0.1 },
+            armBack: { x: 2, turn: 0.15, wide: 0.36 },
+            armFront: { y: 2, turn: -0.7, wide: 0.36 },
+            footBack: { turn: -0.4 },
+            footFront: { turn: -0.9, wide: 0.25 },
+            cap: { x: 9, y: 17, turn: 0.16, tall: -0.25, wide: 0.05 },
+            ...tail(0.5, 0.1),
+          },
+        },
+      ],
     },
     strike: {
       pose: {
-        body: { y: 0, wide: -0.04, tall: -0.04 },
-        cap: { y: 11, tall: -0.7, wide: -0.1 },
-        tip: { x: 6, wide: -0.6, tall: -0.5 },
+        ...BARE,
+        smear: {},
+        body: { y: -4 },
+        mouth: { y: 2 },
+        eyeBack: { y: -3, wide: -0.2, tall: -0.2 },
+        eyeFront: { y: -3, wide: -0.2, tall: -0.2 },
+        // They trail after it as it goes round.
+        armBack: { x: 2, y: 2, turn: -0.45 },
+        armFront: { x: -2, y: 2, turn: -0.45 },
+        footBack: { x: 2, y: -2, turn: -0.45 },
+        footFront: { x: -2, y: -2, turn: -0.45 },
+        cap: { x: 2, y: 5, tall: -0.2 },
+        tailTop: { turn: -2.9, wide: -0.2 },
+        tailEnd: { turn: -0.1, wide: -0.15 },
       },
       steps: 4,
     },
     rest: {
+      // All air is out of it at once.
       pose: {
-        body: { y: 9, tall: -0.28, wide: 0.16 },
-        cap: { y: 10, tall: -0.5, turn: 0.06 },
-        tip: { x: 4, wide: -0.3, tall: -0.2 },
+        ...BARE,
+        feather0: {},
+        feather1: {},
+        feather2: {},
+        body: { y: 26, tall: -0.6, wide: 0.26 },
+        armBack: { turn: -0.9, wide: 0.2 },
+        armFront: { turn: 0.9, wide: 0.2 },
+        footBack: { turn: 0.5, wide: 0.1 },
+        footFront: { turn: -0.5, wide: 0.1 },
+        cap: { y: 2, tall: 0.1 },
+        ...tail(-1.4, 0.2),
       },
-      steps: 12,
-      ease: easeOut,
+      steps: 3,
+      next: [
+        {
+          after: 6,
+          steps: 8,
+          ease: easeOut,
+          pose: {
+            ...BARE,
+            feather0: {},
+            feather1: {},
+            feather2: {},
+            tongue: {},
+            body: { y: 16, tall: -0.28, wide: 0.12 },
+            armBack: { turn: -1.2 },
+            armFront: { turn: 1.2 },
+            footBack: { turn: 0.4 },
+            footFront: { turn: -0.4 },
+            cap: { x: -14, y: 4, turn: -0.45 },
+            ...tail(2.9, -0.7),
+          },
+        },
+        {
+          // It tugs its cap straight, and is gone again.
+          after: DOZES,
+          steps: 20,
+          ease: swingOver,
+          pose: {
+            ...BARE,
+            body: { y: 10, tall: -0.1, wide: 0.05, turn: 0.05 },
+            armBack: { turn: 0.6 },
+            armFront: { turn: -0.9 },
+            footBack: { turn: 0.25 },
+            footFront: { turn: -0.25 },
+            cap: { y: 2, turn: 0.06 },
+            ...tail(-0.5, 1),
+          },
+        },
+      ],
     },
   },
-  stirs({ foe, time, walked }) {
-    const { mood, moodSteps } = foe
-    const breath = Math.sin(time * 0.045)
-    const open = openEyes(foe)
-    const isAsleep = mood === "idle" && open === 0
-    const sway = mood === "rest" ? Math.sin(moodSteps * 0.16) * 0.12 : 0
-    /** With each eye that opens it starts, and it trembles before it goes. */
-    const start = mood === "idle" && open > 0 && moodSteps < 14
-    const tremble = start ? Math.sin(moodSteps * 1.3) * (14 - moodSteps) : 0
-    const blow = isAsleep ? breath * 0.45 - 0.2 : -1
-    const drowse = Math.sin(time * 0.045 + 0.9)
-    return {
-      body: {
-        y: mood === "idle" ? -breath * 1.5 : 0,
-        tall: mood === "idle" ? breath * 0.09 : 0,
-        wide: mood === "idle" ? -breath * 0.03 : 0,
-        // It nods off a little further with each breath.
-        turn:
-          rollOf(foe, walked) +
-          sway +
-          tremble * 0.014 +
-          (isAsleep ? drowse * 0.05 : 0),
-      },
-      tip: { turn: isAsleep ? breath * 0.3 : 0 },
-      mouth: {
-        tall: isAsleep ? breath * 0.35 : 0,
-      },
-      bubble: { wide: blow, tall: blow },
-    }
-  },
+  stirs: stirFortywink,
   glow: { color: "#a88a6a", floor: "#ffe8b0" },
   splinters: [LINEN, LINEN_LIGHT, CAP, CAP_LIGHT, DOWN],
 }

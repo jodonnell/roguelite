@@ -222,7 +222,10 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   alphabite: { most: "springs", but: { sinks: ["letter"] } },
   battledore: {
     most: "springs",
-    but: { sails: ["farWing", "nearWing", "tassel"], clatters: ["racket"] },
+    but: {
+      sails: ["farWing", "nearWing", "tail"],
+      clatters: ["grip", "shaft"],
+    },
   },
   biter: {
     most: "sails",
@@ -270,7 +273,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   fortywink: {
     most: "bursts",
-    but: { sails: ["cap", "tip"], rises: ["bubble"] },
+    but: { sails: ["cap", "tailTop", "tailEnd"], rises: ["bubble"] },
   },
   gavelkind: {
     most: "topples",
@@ -299,7 +302,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   // The hand is out of it: it was only ever a glove.
   hushpuppet: {
     most: "sails",
-    but: { springs: ["button", "fingertip"], sinks: ["cuff"] },
+    but: { springs: ["button", "fingertip"], sinks: ["hem", "sleeve"] },
     apart: 3,
   },
   leaflet: {
