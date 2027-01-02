@@ -26,7 +26,7 @@ import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { NO_LEAD } from "./pieces"
 import type { FoeGlass } from "./figure"
-import { type Flinch, flinchOf, isWincing, toss } from "./flinch"
+import { type Flinch, flinchOf, SPRINGY, toss, winceOf } from "./flinch"
 
 type Stirs = NonNullable<FoeGlass["stirs"]>
 type Pose = ReturnType<Stirs>
@@ -654,6 +654,8 @@ const TURNS = [
   [346, 394],
 ] as const
 const PEEKS_UP = 24
+/** Its lid flies up even as it strikes. */
+const FLINCHES = { ...SPRINGY, inAttack: { windup: 1, strike: 1 } }
 /** So long after a blow it is still up there, looking who that was. */
 const STARTLED = 24
 /** Its lid never quite shuts: one has to see out. */
@@ -1140,7 +1142,7 @@ export const hatboa: FoeGlass = {
         if (isDown(foe))
           return REST_STEPS - restedFor(foe) < REEL_STEPS ? "tired" : "dazed"
         if (foe.mood === "strike") return "glare"
-        if (isWincing(foe)) return "wide"
+        if (winceOf(foe)) return "wide"
         if (foe.mood !== "windup") return "idle"
         if (foe.moodSteps <= UP_BY) return "wide"
         return foe.moodSteps > WINDUP_STEPS - LAST_SIGN ? "glare" : "idle"
@@ -1200,7 +1202,7 @@ export const hatboa: FoeGlass = {
         body.feels[name].speed -= 0.05
     }
     stepNeck(body, foe, spine)
-    const flinch = flinchOf(foe)
+    const flinch = flinchOf(foe, time, FLINCHES)
     const act = { ...moment, flinch }
     if (flinch?.age === 1 && foe.mood !== "strike") knockOut(body, flinch, foe)
     const feels = feelsOf(act)

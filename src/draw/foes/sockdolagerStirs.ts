@@ -9,7 +9,8 @@ import {
 } from "@/src/sim/foes/sockdolager"
 import { clamp01, smoothFrom } from "../between"
 import type { FoeGlass } from "./figure"
-import { feel, onTop, recoil } from "./reel"
+import { flinchOf, STIFF } from "./flinch"
+import { together } from "./together"
 
 type Stirs = NonNullable<FoeGlass["stirs"]>
 
@@ -241,27 +242,26 @@ const sleeps: Stirs = ({ time }) => {
 const STIRS = { idle: swims, windup: gathers, strike: blows, rest: pants }
 
 /** Its mouth is pushed in, and the dent runs all the way down to its end. */
-const isHurt = (foe: Foe): ReturnType<Stirs> => {
-  const hurt = feel(foe)
-  const back = recoil(foe, hurt)
-  const calm = foe.mood === "windup" || foe.mood === "strike" ? 0.3 : 1
-  const dent = hurt.hard * calm
+const isHurt = ({ foe, time }: Parameters<Stirs>[0]): ReturnType<Stirs> => {
+  const flinch = flinchOf(foe, time, STIFF)
+  if (!flinch) return {}
+  const { age, hard, much } = flinch
   return {
     ...ringsBy((i) => {
-      const at = hurt.since - 2 - i * 3
-      return (hump(at - 4, 3) * 0.26 - hump(at, 2.6) * 0.34) * dent
+      const at = age - 3 - i * 3
+      return (hump(at - 4, 3) * 0.26 - hump(at, 2.6) * 0.34) * hard
     }),
-    body: { x: -back * 9, turn: -back * 0.1 },
-    cuff: { wide: -back * 0.26, tall: back * 0.16 },
-    hoop: { wide: back * 0.3, tall: -back * 0.1 },
-    cheek: { wide: back * 0.5, tall: back * 0.3 },
-    browNear: { y: -back * 9 },
-    browFar: { y: -back * 12 },
+    body: { x: -much * 9, turn: -much * 0.1 },
+    cuff: { wide: -much * 0.26, tall: much * 0.16 },
+    hoop: { wide: much * 0.3, tall: -much * 0.1 },
+    cheek: { wide: much * 0.5, tall: much * 0.3 },
+    browNear: { y: -much * 9 },
+    browFar: { y: -much * 12 },
   }
 }
 
 /** What a Sockdolager does all the time. */
 export const stirSock: Stirs = (moment) => {
   const { isAsleep, mood } = moment.foe
-  return onTop((isAsleep ? sleeps : STIRS[mood])(moment), isHurt(moment.foe))
+  return together((isAsleep ? sleeps : STIRS[mood])(moment), isHurt(moment))
 }

@@ -18,7 +18,7 @@ import {
 } from "@/src/sim/foes/hushpuppet"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { FoeGlass } from "./figure"
-import { HURT, isReeling } from "./reeling"
+import { HURT, isReeling } from "./flinch"
 import { ARM, stirHushpuppet, stretch } from "./hushpuppetStirs"
 import { lamps } from "./lamps"
 import { mouthAt, NIGHT, NO_LEAD } from "./pieces"

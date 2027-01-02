@@ -22,7 +22,7 @@ import type { Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { creep, easeIn, easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
-import { hurtOf, winceOf } from "./hurt"
+import { flinchOf, SLACK, winceOf } from "./flinch"
 import { lamps } from "./lamps"
 import { mouthAt, NIGHT, NO_LEAD } from "./pieces"
 
@@ -238,6 +238,10 @@ const faceOf = (foe: Foe): Face => {
   )
   return isTugging ? "tugs" : "dazed"
 }
+
+/** It sways for longer than its eyeglass is in the air. */
+const FLINCHES = { ...SLACK, lasts: 53 }
+const FLIES = 26
 
 /** How its legs were shown last. One that is stopped lets its leg fall, and not at once. */
 const shown = new WeakMap<Foe, Legs>()
@@ -616,8 +620,10 @@ export const circumspect: FoeGlass = {
     const wide = clamp01((stand - Math.min(stand, leg)) / 1.9)
 
     // A blow knocks the eyeglass off its face: it goes over in the air, and comes back down.
-    const { jolt, left } = hurtOf(foe, time)
-    const [struck, after] = [jolt(), jolt(3)]
+    const flinch = flinchOf(foe, time, FLINCHES)
+    const struck = flinch?.much ?? 0
+    const after = flinch?.muchLater(3) ?? 0
+    const left = flinch ? flinch.hard * Math.max(0, 1 - flinch.age / FLIES) : 0
     const flies =
       left > 0 ? Math.sin(Math.PI * Math.min(1, (1 - left) * 1.15)) : 0
     const flips = left > 0 ? Math.min(1, (1 - left) * 1.15) : 0

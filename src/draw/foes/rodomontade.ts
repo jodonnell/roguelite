@@ -32,7 +32,8 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { flipped, limb, type Points, soften } from "../glass/shapes"
 import { creep, easeIn, easeOut, overshoot, thump } from "../pose"
 import type { FoeGlass } from "./figure"
-import { feel, rattle, recoil, winces } from "./reel"
+import { flinchOf, rattle, STIFF, winceOf } from "./flinch"
+import { together } from "./together"
 import { lamps } from "./lamps"
 import { NO_LEAD } from "./pieces"
 
@@ -454,7 +455,7 @@ const actOf = ({ mood, attack, moodSteps }: Foe): Act => {
 }
 /** The face that it has as a blow hurts it. */
 const wincesAs = (foe: Foe): Act | undefined => {
-  const winced = winces(foe)
+  const winced = winceOf(foe)
   return winced && (winced === "shut" ? "tugs" : "peeks")
 }
 const by =
@@ -721,22 +722,23 @@ const shudders = ({ attack, moodSteps }: Foe): Pose => {
 }
 
 /** Each blow knocks a bit of its neck in, and that springs up again, too far. */
-const isHurt = (foe: Foe): Pose => {
-  const hurt = feel(foe)
-  const back = recoil(foe, hurt)
-  const rings = rattle(foe, hurt, 1.7)
+const isHurt = (foe: Foe, time: number): Pose => {
+  const flinch = flinchOf(foe, time, STIFF)
+  if (!flinch) return {}
+  const { much } = flinch
+  const rings = rattle(flinch, 1.7)
   // Little of it is left to be knocked in while it lies there, or is stuck.
   const isShort = foe.mood !== "idle"
-  const shuts = isShort ? back * 0.15 : back
+  const shuts = isShort ? much * 0.15 : much
   return {
-    gown: { wide: back * 0.06, tall: -back * 0.05 },
-    neckA: { turn: -back * 0.05 + rings * 0.03 },
+    gown: { wide: much * 0.06, tall: -much * 0.05 },
+    neckA: { turn: -much * 0.05 + rings * 0.03 },
     neckB: { y: shuts * 24, turn: -rings * 0.05 },
     neckC: { y: shuts * 34, turn: rings * 0.08 },
-    head: { turn: -back * 0.2 },
+    head: { turn: -much * 0.2 },
     spike: { turn: rings * 0.6 },
-    nearCurl: { turn: -back * 1.1 },
-    farCurl: { turn: back * 1.1 },
+    nearCurl: { turn: -much * 1.1 },
+    farCurl: { turn: much * 1.1 },
     nearArm: { turn: shuts * 0.55 },
     farArm: { turn: -shuts * 0.55 },
   }
@@ -753,19 +755,6 @@ const moves = (foe: Foe, time: number, walked: number): Pose[] => {
     case "rest":
       return [rests(foe, time)]
   }
-}
-
-const sum = (poses: readonly Pose[]): Pose => {
-  const all: Record<string, Record<string, number>> = {}
-  for (const pose of poses) {
-    for (const [name, place] of Object.entries(pose)) {
-      const own = (all[name] ??= {})
-      for (const [key, value] of Object.entries(place)) {
-        own[key] = (own[key] ?? 0) + value
-      }
-    }
-  }
-  return all
 }
 
 const ARM = { late: 0.12, points: Math.PI / 2 }
@@ -1132,16 +1121,12 @@ const figure: FoeGlass = {
   },
   stirs({ foe, time, walked }) {
     const turning = turningOf(foe, time)
-    return sum([
-      ...moves(foe, time, walked),
-      isHurt(foe),
-      {
-        all: { wide: -0.4 * turning ** 2 },
-        neckB: { turn: -0.1 * turning },
-        neckC: { turn: -0.16 * turning },
-        head: { turn: 0.24 * turning },
-      },
-    ])
+    return together(...moves(foe, time, walked), isHurt(foe, time), {
+      all: { wide: -0.4 * turning ** 2 },
+      neckB: { turn: -0.1 * turning },
+      neckC: { turn: -0.16 * turning },
+      head: { turn: 0.24 * turning },
+    })
   },
   glow: { color: "#2a8a8a", floor: "#8ae8c0" },
   splinters: [GREEN, BRASS, BRASS_HIGH, GREEN_HIGH],

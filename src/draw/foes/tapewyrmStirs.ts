@@ -23,7 +23,7 @@ import {
   swingOver,
 } from "../pose"
 import type { FoeGlass } from "./figure"
-import { type Flinch, flinchOf, recoil, toss } from "./flinch"
+import { type Flinch, flinchOf, SPRINGY, toss } from "./flinch"
 
 /*
  * How a Tapewyrm holds itself. Its rolls lie along a line from its hind feet to its front
@@ -717,9 +717,12 @@ const swellOf = (foe: Foe, i: number, time: number): number => {
   return 0
 }
 
+/** What sits on it rattles even as it strikes. */
+const FLINCHES = { ...SPRINGY, inAttack: { windup: 1, strike: 1 } }
+
 /** All of it is pushed together, as a concertina is, and its head flies up. */
 const flinches = (flinch: Flinch): Partial<Record<Name, number>> => {
-  const thrown = recoil(flinch)
+  const thrown = flinch.much
   const drawn = toss(flinch, 15)
   return {
     hump: drawn * 34,
@@ -734,13 +737,17 @@ const flinches = (flinch: Flinch): Partial<Record<Name, number>> => {
   }
 }
 
+/** What sits on it loosely swings faster than it does, and for longer. */
+const swings = ({ age, hard }: Flinch, pace: number) =>
+  hard * Math.cos((age - 1) * pace) * Math.exp(-(age - 1) / 11)
+
 /** What sits on it loosely goes up, and comes down as it likes. */
 const rattled = (flinch: Flinch): Pose => ({
-  thimble: { y: -toss(flinch, 17) * 16, turn: -recoil(flinch, 0.3, 11) * 0.9 },
+  thimble: { y: -toss(flinch, 17) * 16, turn: -swings(flinch, 0.3) * 0.9 },
   ...Object.fromEntries(
     [1, 2, 3, 4, 5].map((i) => [
       `pin${i}`,
-      { turn: recoil(flinch, 0.5 + i * 0.05, 11) * (i % 2 ? 1.1 : -0.9) },
+      { turn: swings(flinch, 0.5 + i * 0.05) * (i % 2 ? 1.1 : -0.9) },
     ]),
   ),
   browNear: { y: -toss(flinch, 20) * 6 },
@@ -808,7 +815,7 @@ export const stirTapewyrm: Stirs = ({ foe, time, ahead }) => {
   const { shakes = 0, ...habits } = habitsOf(foe, time, body.crawls)
   const hold: Record<Name, number> = { ...posed }
   for (const [key, by] of Object.entries(habits)) hold[key as Name] += by
-  const flinch = flinchOf(foe)
+  const flinch = flinchOf(foe, time, FLINCHES)
   if (flinch && mood !== "strike")
     for (const [key, by] of Object.entries(flinches(flinch)))
       hold[key as Name] += by

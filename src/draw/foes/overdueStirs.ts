@@ -2,7 +2,7 @@ import { clamp } from "@/src/sim/between"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isSpent, WINDUP } from "@/src/sim/foes/overdue"
 import type { FoeGlass } from "./figure"
-import { isReeling } from "./reeling"
+import { isReeling } from "./flinch"
 
 /*
  * All of an Overdue that moves by itself: the wave that goes through its train, how it

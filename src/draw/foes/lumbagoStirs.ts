@@ -2,7 +2,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { WINDUP } from "@/src/sim/foes/lumbago"
 import type { FoeGlass } from "./figure"
 import { BONES } from "./lumbagoPoses"
-import { HURT, isReeling } from "./reeling"
+import { HURT, isReeling } from "./flinch"
 
 /*
  * All of a Lumbago that moves by itself: how it shuffles and turns round, its little

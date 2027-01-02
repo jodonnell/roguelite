@@ -21,7 +21,8 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { creep, type Ease, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
-import { feel, onTop, rattle, recoil, winces } from "./reel"
+import { flinchOf, rattle, STIFF, winceOf } from "./flinch"
+import { together } from "./together"
 import { lamps } from "./lamps"
 
 const STONE = "#8ea4dc"
@@ -443,7 +444,7 @@ const heaves: Ease = (part) =>
 type Face = "idle" | "starts" | "strains" | "ducks" | "lets" | "dazed" | "spent"
 const faceOf = (foe: Foe): Face => {
   const { mood, moodSteps } = foe
-  const winced = winces(foe)
+  const winced = winceOf(foe)
   if (winced) return winced === "shut" ? "ducks" : "starts"
   if (mood === "windup") {
     const when = whenOf(foe)
@@ -681,23 +682,24 @@ const STIRS: Readonly<Record<Foe["mood"], Stirs>> = {
 }
 
 /** Stone doesn't give way, but its head does: back it goes, and it can't believe it. */
-const isHurt = (foe: Foe): ReturnType<Stirs> => {
-  const hurt = feel(foe)
+const isHurt = ({ foe, time }: Parameters<Stirs>[0]): ReturnType<Stirs> => {
+  const flinch = flinchOf(foe, time, STIFF)
+  if (!flinch) return {}
   const isStuck = foe.mood === "rest" && foe.moodSteps < FREE
-  const back = recoil(foe, hurt)
-  const rattles = rattle(foe, hurt, 1.5)
+  const { much } = flinch
+  const rattles = rattle(flinch, 1.5)
   // With its horns in the roof only the rest of it can jump.
-  const head = isStuck ? back * 0.12 : back
+  const head = isStuck ? much * 0.12 : much
   return {
-    all: { x: -back * 5, turn: isStuck ? 0 : -back * 0.035 },
+    all: { x: -much * 5, turn: isStuck ? 0 : -much * 0.035 },
     body: { tall: rattles * 0.03 },
     neck: { turn: -head * 0.3 },
     head: { turn: -head * 0.36 },
-    jaw: { turn: Math.max(0, back) * 0.25 + rattles * 0.2 },
-    brow: { y: -back * 7 },
-    nearEar: { turn: back * 1.1 },
-    farEar: { turn: -back * 0.9 },
-    tail: { turn: back * 0.9 },
+    jaw: { turn: Math.max(0, much) * 0.25 + rattles * 0.2 },
+    brow: { y: -much * 7 },
+    nearEar: { turn: much * 1.1 },
+    farEar: { turn: -much * 0.9 },
+    tail: { turn: much * 0.9 },
   }
 }
 
@@ -1198,6 +1200,6 @@ export const buttress: FoeGlass = {
     },
   },
   acts: (foe) => (isAgain(foe) ? "again" : foe.attack),
-  stirs: (moment) => onTop(STIRS[moment.foe.mood](moment), isHurt(moment.foe)),
+  stirs: (moment) => together(STIRS[moment.foe.mood](moment), isHurt(moment)),
   splinters: [STONE, STONE_HIGH, HORN, MOSS, JOINT],
 }

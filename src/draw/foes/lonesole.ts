@@ -13,7 +13,7 @@ import { creep, easeOut, overshoot } from "../pose"
 import type { Foe } from "@/src/sim/foes/foe"
 import { REST, WINDUP } from "@/src/sim/foes/lonesole"
 import type { FoeGlass } from "./figure"
-import { isWincing } from "./flinch"
+import { winceOf } from "./flinch"
 import { lamps } from "./lamps"
 import { stirLonesole } from "./lonesoleStirs"
 
@@ -249,7 +249,7 @@ const shut = {
 const faceOf = (foe: Foe): string => {
   const { mood, moodSteps, attack, isAsleep } = foe
   if (isAsleep) return "rest"
-  if (isWincing(foe) && mood !== "strike") return "hurt"
+  if (winceOf(foe)) return "hurt"
   if (attack === "dropped") return mood === "idle" ? "startled" : "dazed"
   return mood === "windup" && !attack && moodSteps < WINDUP.rocks + 9
     ? "startled"

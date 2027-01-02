@@ -23,7 +23,7 @@ import {
 } from "./alphabiteGlass"
 import { isTugging, stirAlphabite } from "./alphabiteStirs"
 import type { FoeGlass } from "./figure"
-import { winceOf } from "./hurt"
+import { winceOf } from "./flinch"
 
 type Pose = ReturnType<NonNullable<FoeGlass["stirs"]>>
 

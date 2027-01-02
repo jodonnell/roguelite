@@ -15,7 +15,7 @@ import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 import { stirOverdue } from "./overdueStirs"
 import { NO_LEAD } from "./pieces"
-import { HURT, isReeling } from "./reeling"
+import { HURT, isReeling } from "./flinch"
 
 const GOWN = "#4c2eae"
 /** Further from her there is less and less of it. */

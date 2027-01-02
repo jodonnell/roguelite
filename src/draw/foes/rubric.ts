@@ -5,7 +5,8 @@ import type { Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { easeIn, easeOut, overshoot, thump } from "../pose"
 import type { FoeGlass } from "./figure"
-import { hurtOf, together, winceOf } from "./hurt"
+import { flinchOf, SLACK, winceOf } from "./flinch"
+import { together } from "./together"
 import { lamps } from "./lamps"
 import { disc, NIGHT, NO_LEAD } from "./pieces"
 
@@ -427,24 +428,25 @@ type Moment = Parameters<Stirs>[0]
 
 /** It is rubber: a blow runs through it from one end to the other, and back. */
 const isStruck = ({ foe, time }: Moment): ReturnType<Stirs> => {
-  const { jolt, left } = hurtOf(foe, time)
-  if (left === 0 || faceOf(foe) === "blind") return {}
-  const [now, late, last] = [jolt(), jolt(3), jolt(6)]
+  const flinch = flinchOf(foe, time, SLACK)
+  if (!flinch || faceOf(foe) === "blind") return {}
+  const { much, muchLater, left } = flinch
+  const [late, last] = [3, 6].map(muchLater)
   const wobble = Math.sin(time * 0.75) * left
   return {
     slab: {
-      wide: -now * 0.17,
-      tall: now * 0.14,
+      wide: -much * 0.17,
+      tall: much * 0.14,
       turn: -late * 0.32,
       bend: late * 0.55 + wobble * 0.22,
       curl: -last * 0.5 - wobble * 0.3,
     },
-    face: { x: -now * 12, y: -late * 4, wide: -now * 0.12 },
+    face: { x: -much * 12, y: -late * 4, wide: -much * 0.12 },
     brow: { y: -Math.max(0, late) * 20, turn: last * 0.16 },
-    front: { x: -now * 12, y: -Math.max(0, late) * 20, turn: -late * 0.7 },
-    frontFar: { x: -now * 12, y: -Math.max(0, last) * 24, turn: -last * 0.9 },
-    back: { x: now * 6, turn: now * 0.25 },
-    backFar: { x: now * 4, turn: last * 0.25 },
+    front: { x: -much * 12, y: -Math.max(0, late) * 20, turn: -late * 0.7 },
+    frontFar: { x: -much * 12, y: -Math.max(0, last) * 24, turn: -last * 0.9 },
+    back: { x: much * 6, turn: much * 0.25 },
+    backFar: { x: much * 4, turn: last * 0.25 },
   }
 }
 

@@ -16,7 +16,7 @@ import { isDown } from "@/src/sim/foes/liesOn"
 import { isWinded } from "@/src/sim/foes/outOfBreath"
 import { easeIn, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { type Flinch, flinchOf, isWincing, recoil, toss } from "./flinch"
+import { type Flinch, flinchOf, HURT, SPRINGY, toss, winceOf } from "./flinch"
 import { disc, NO_LEAD } from "./pieces"
 import { together } from "./together"
 
@@ -291,8 +291,6 @@ const holeIn = (way: 1 | -1) =>
 
 /** It is hit while it rests, which it will go on with. */
 const DOWN = "down"
-/** It is hit as it goes along. */
-const HURT = "hurt"
 /** It has been chased until it fell down, and lies there for longer than it else rests. */
 const SPENT = "spent"
 const MENDS = "mends"
@@ -627,9 +625,12 @@ const stirring = ({ foe, time, ahead }: Moment): Stirred => {
   }
 }
 
+/** As it gathers itself for a blow, nothing is seen of the last one. */
+const FLINCHES = { ...SPRINGY, inAttack: { windup: 0, strike: 0 } }
+
 /** Its shutters fly open and clatter, and it swings on its cords. */
 const flinches = (flinch: Flinch): Stirred => {
-  const thrown = recoil(flinch)
+  const thrown = flinch.much
   const open = toss(flinch, 24) * (0.6 + 0.4 * Math.cos(flinch.age * 0.9))
   return {
     frame: { turn: thrown * flinch.away * 0.16 },
@@ -790,7 +791,7 @@ export const skylurk: FoeGlass = {
       return isMending(foe) ? MENDS : SPENT
     if (foe.mood !== "idle" || foe.attack === "poked") return foe.attack
     if (isDown(foe)) return DOWN
-    return isWincing(foe) ? HURT : foe.attack
+    return winceOf(foe) ? HURT : foe.attack
   },
   poses: {
     idle: { pose: { ...SHUT, ...feelers(0) } },
@@ -951,9 +952,8 @@ export const skylurk: FoeGlass = {
     },
   },
   stirs(moment) {
-    const flinch = flinchOf(moment.foe)
-    const { mood } = moment.foe
-    return flinch && (mood === "idle" || mood === "rest")
+    const flinch = flinchOf(moment.foe, moment.time, FLINCHES)
+    return flinch
       ? together(stirring(moment), flinches(flinch))
       : stirring(moment)
   },

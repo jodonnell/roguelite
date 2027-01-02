@@ -9,7 +9,8 @@ import {
 import type { Foe } from "@/src/sim/foes/foe"
 import { easeIn, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { feel, recoil } from "./reel"
+import { flinchOf, STIFF } from "./flinch"
+import { together } from "./together"
 
 /*
  * All of a Dandelord that moves by itself: above all its hair, which folds like an
@@ -108,18 +109,6 @@ const sinceTurnOf = (foe: Foe): number => {
   const since = last.facing === foe.facing ? last.since + 1 : 0
   seen.set(foe, { facing: foe.facing, since })
   return since
-}
-
-const merge = (...poses: readonly Pose[]): Pose => {
-  const sum: Record<string, Record<string, number>> = {}
-  for (const pose of poses) {
-    for (const [part, place] of Object.entries(pose)) {
-      const own = (sum[part] ??= {})
-      for (const [name, value] of Object.entries(place))
-        own[name] = (own[name] ?? 0) + value
-    }
-  }
-  return sum
 }
 
 /** From 0 up to 1 and down again, between two steps of something that comes round. */
@@ -322,28 +311,30 @@ const hairOf = (foe: Foe, time: number): Pose => {
 }
 
 /** It is nearly nothing but a stalk: its head is knocked back, and its legs fly up. */
-const isHurt = (foe: Foe): Pose => {
-  const back = recoil(foe, feel(foe))
+const isHurt = (foe: Foe, time: number): Pose => {
+  const flinch = flinchOf(foe, time, STIFF)
+  if (!flinch) return {}
+  const { much } = flinch
   return {
-    head: { x: -back * 9, turn: -back * 0.34 },
-    hair: { x: -back * 9 },
-    face: { x: -back * 5 },
-    browNear: { y: -back * 6 },
-    browFar: { y: -back * 6 },
-    moustacheNear: { turn: back * 0.6 },
-    moustacheFar: { turn: -back * 0.6 },
-    chest: { turn: back * 0.25 },
-    nearLeg: { turn: -back * 0.7 },
-    farLeg: { turn: -back * 0.45 },
-    nearArm: { turn: back * 0.5 },
-    farArm: { turn: -back * 0.5 },
+    head: { x: -much * 9, turn: -much * 0.34 },
+    hair: { x: -much * 9 },
+    face: { x: -much * 5 },
+    browNear: { y: -much * 6 },
+    browFar: { y: -much * 6 },
+    moustacheNear: { turn: much * 0.6 },
+    moustacheFar: { turn: -much * 0.6 },
+    chest: { turn: much * 0.25 },
+    nearLeg: { turn: -much * 0.7 },
+    farLeg: { turn: -much * 0.45 },
+    nearArm: { turn: much * 0.5 },
+    farArm: { turn: -much * 0.5 },
   }
 }
 
 export const stirDandelord: Stirs = ({ foe, time }) =>
-  merge(
+  together(
     turns(sinceTurnOf(foe)),
     hairOf(foe, time),
     acting(foe, time),
-    isHurt(foe),
+    isHurt(foe, time),
   )

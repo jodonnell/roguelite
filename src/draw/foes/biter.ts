@@ -9,7 +9,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { BITER_SCALE, faceOf, type Opens, stirBiter } from "./biterStirs"
 import type { FoeGlass } from "./figure"
 import { disc, NO_LEAD } from "./pieces"
-import { HURT, isReeling } from "./reeling"
+import { HURT, isReeling } from "./flinch"
 
 const WINE = "#74203a"
 const WINE_HIGH = "#e89058"
