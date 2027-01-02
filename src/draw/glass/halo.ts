@@ -1,5 +1,6 @@
 import {
   BufferImageSource,
+  Container,
   Rectangle,
   type Renderer,
   Sprite,
@@ -12,6 +13,7 @@ import { curveThrough, type Glass, type Pieces } from "./paintPart"
 import { createPreloader, type Work } from "./preloader"
 import { isShown } from "./shown"
 import { createThread } from "./thread"
+import { createBandMesh, type Spine } from "../foes/band"
 
 /** How far the glow reaches if nothing else is said. */
 const REACH = 28
@@ -94,4 +96,26 @@ export const createHalo = (glass: Glass, reach?: number): Sprite => {
     () => isShown(sprite),
   )
   return sprite
+}
+
+/** The same around a body that bends: see `foes/band.ts`. It is laid along the same line. */
+export const createBandHalo = (glass: Glass, spine: Spine) => {
+  const view = new Container()
+  const meshes: ReturnType<typeof createBandMesh>[] = []
+  preloader.want(
+    glass,
+    ({ texture }) => {
+      if (view.destroyed) return
+      const length = spine.long * (spine.xs.length - 1)
+      const mesh = createBandMesh(
+        texture,
+        spine,
+        (texture.orig.width - length) / 2,
+      )
+      mesh.lay()
+      meshes.push(view.addChild(mesh))
+    },
+    () => isShown(view),
+  )
+  return { view, lay: () => meshes.forEach((mesh) => mesh.lay()) }
 }
