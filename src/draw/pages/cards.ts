@@ -254,7 +254,7 @@ export const createCardsPage = (hands: Hands): Page => {
   cake.scale.set(0.9)
   cake.y = INSTEAD.y + 16
   const purse = createPurse(1764, 52, 46)
-  const hints = createHints(MIDDLE, 1046)
+  const hints = createHints(MIDDLE, 1042)
   const content = new Container({
     children: [title, stand, instead, cake, purse.view, hints.view],
   })

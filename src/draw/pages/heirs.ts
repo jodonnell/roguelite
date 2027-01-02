@@ -216,7 +216,7 @@ export const createHeirsPage = (hands: Hands): Page => {
   const surface = createSurface("heirs")
   const stand = new Container()
   const purse = createPurse(1764, 58, 46)
-  const hints = createHints(MIDDLE, 1050)
+  const hints = createHints(MIDDLE, 1042)
   /** Who has gold of theirs, if somebody does. */
   const owes = say("", MIDDLE, 104, { size: 28, color: GOLD })
   const content = new Container({
