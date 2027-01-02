@@ -1,3 +1,4 @@
+import { atan2Of, cosOf, sinOf } from "@/src/sim/angles"
 import { clamp } from "@/src/sim/between"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL, ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
@@ -32,7 +33,7 @@ const FINGER = 184
 /** As it ducks, what it wears spreads out over the floor. */
 const FLAT = [92, HEIGHT + 20, HEIGHT / 2] as const
 /** Once it has ducked it points at whoever is the highest, from here, with an arm so long. */
-export const SHOULDER = { x: 35, y: 64 } as const
+const SHOULDER = { x: 35, y: 64 } as const
 const ARM = 122
 const HAND = 44
 const HOBBLE_SPEED = 0.9
@@ -116,7 +117,7 @@ export const pointsAt = ({
   // Never into the floor or over its own head.
   const ahead = Math.max(20, aside * facing)
   const up = Math.max(0, y - SHOULDER.y - bolt.to)
-  return Math.atan2(-up, ahead * facing)
+  return atan2Of(-up, ahead * facing)
 }
 
 /** Its arm, as far as it is stretched out: it is hit there too. */
@@ -124,8 +125,8 @@ const armOf = (foe: Foe): Part[] => {
   const way = pointsAt(foe)
   if (way === null) return []
   return [0.55, 1].map((part) => {
-    const x = foe.x + SHOULDER.x * foe.facing + Math.cos(way) * ARM * part
-    const y = foe.y - SHOULDER.y + Math.sin(way) * ARM * part
+    const x = foe.x + SHOULDER.x * foe.facing + cosOf(way) * ARM * part
+    const y = foe.y - SHOULDER.y + sinOf(way) * ARM * part
     const half = HAND / 2
     const box = {
       left: x - half,

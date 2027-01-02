@@ -170,7 +170,16 @@ const gown: Glass = [
 
 const PLEATS = 9
 const RUFF = [
-  ...[-31, -4, -20, -9, 0, -11, 20, -9, 31, -4],
+  -31,
+  -4,
+  -20,
+  -9,
+  0,
+  -11,
+  20,
+  -9,
+  31,
+  -4,
   ...Array.from({ length: PLEATS * 2 + 1 }, (_, i) => {
     const x = 1 - i / PLEATS
     const drop = Math.sqrt(Math.max(0, 1 - x * x)) * 9
