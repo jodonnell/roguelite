@@ -21,7 +21,10 @@ const fight = (
       run.heir = { ...run.heir, quirk: "storyteller" }
       run.hero.safeSteps = 9999
       for (const one of away)
-        put(run, "inglecrook", { away: one, health: 99 }).isAsleep = isAsleep
+        Object.assign(put(run, "inglecrook", { away: one, health: 99 }), {
+          isAsleep,
+          stunSteps: 0,
+        })
     },
     press,
     steps,
@@ -49,7 +52,7 @@ export const inglecrookFilms: Readonly<Record<string, () => Scene>> = {
       { steps: 290 },
     ),
   /** It comes nearer, from as far as it notices anybody. */
-  "inglecrook-walks": () => fight([9.7], () => ({}), { steps: 130 }),
+  "inglecrook-walks": () => fight([9.7], () => ({}), { steps: 290 }),
   "inglecrook-crowd": () =>
     fight([-8, -5, 5, 8, 11], () => ({}), { steps: 200 }),
   "inglecrook-dozes": () =>

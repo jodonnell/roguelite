@@ -50,6 +50,8 @@ const STRETCHED = { up: 156, back: 48 }
 /** It spreads a little, however it winds up. */
 const SPREADS = 20
 const COMES_DOWN = 9
+/** What it draws in fills it, until it is higher by this part of that. */
+const FILLS = 0.22
 
 /** Its mouth, before its body. */
 const MOUTH = { reach: 46, from: 12, to: 142 }
@@ -114,7 +116,9 @@ const lure = (foe: Foe, shot: Shot) => {
 const stretchOf = ({ mood, moodSteps }: Foe): number => {
   if (mood === "windup")
     return Math.min(1, Math.max(0, moodSteps - STRETCHES) / 5)
-  return mood === "strike" ? Math.max(0, 1 - moodSteps / COMES_DOWN) : 0
+  if (mood !== "strike") return 0
+  const filled = FILLS * Math.min(1, moodSteps / DRAW_STEPS)
+  return Math.max(filled, 1 - moodSteps / COMES_DOWN)
 }
 
 /** It can be hit up there too. */

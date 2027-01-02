@@ -262,7 +262,7 @@ const pipeStrokes = (wide: number, from: number, to: number) => [
 const streak = (far: number, wide: number, color: string): Shape => {
   const parts = Array.from({ length: 9 }, (_, i) => i / 8)
   const at = (away: number, part: number) => {
-    const turn = -1.25 - part * 0.8
+    const turn = -1.5 - part * 0.85
     return [Math.cos(turn) * away, Math.sin(turn) * away]
   }
   return {
@@ -424,8 +424,8 @@ const swallowsAll: Stirs = ({ foe }) => {
       tall: -after * 0.02 * draws,
       turn: shake * 0.006,
     },
-    top: { y: -full * 6 - after * 4 * draws, turn: after * 0.02 },
-    folds: { tall: full * 0.2 + after * 0.04 * draws },
+    top: { y: -full * 25 - after * 4 * draws, turn: after * 0.02 },
+    folds: { tall: full * 0.25 + after * 0.04 * draws },
     maw: { wide: gulp * 0.05 * draws, tall: gulp * 0.06 * draws },
     neck: { tall: after * 0.12 * draws },
     door: { turn: Math.sin(moodSteps * 0.9) * 0.13 * draws },
@@ -451,7 +451,7 @@ const pants: Stirs = ({ foe }) => {
     top: { y: beat * 4 + cough * 12, turn: later * 0.02 },
     maw: { tall: later * 0.05 },
     door: { turn: later * 0.08 - cough * 0.5 },
-    tongue: { tall: beat * 0.14, turn: later * 0.14 },
+    tongue: { tall: beat * 0.07, turn: later * 0.14 },
     lid: { y: -cough * 20, turn: cough * 0.3 },
     cap: { y: -cough * 15 },
     pipe: { tall: cough * 0.2 },
@@ -485,7 +485,9 @@ export const inglecrook: FoeGlass = {
   parts: {
     smear: {
       isLost: true,
-      looks: { idle: [streak(212, 30, ENAMEL), streak(150, 18, BRASS)] },
+      light: ENAMEL_LIGHT,
+      shine: 0.35,
+      looks: { idle: [streak(214, 40, ENAMEL), streak(150, 26, BRASS)] },
       wears: ({ mood, moodSteps }) =>
         mood === "strike" && moodSteps > 1 && moodSteps < 7
           ? "idle"
@@ -674,7 +676,7 @@ export const inglecrook: FoeGlass = {
       ],
     },
     eyes: {
-      ...on("top", 17, -23),
+      ...on("top", 17, -26),
       blinks: true,
       gazes: 6,
       looks: {
@@ -909,7 +911,7 @@ export const inglecrook: FoeGlass = {
         body: { tall: -0.15, wide: 0.08, turn: 0.03 },
         maw: { x: 15, y: 6, turn: 0.14 },
         door: { turn: -2.35, wide: -0.25, tall: -0.3, x: 4 },
-        tongue: { tall: 0.1 },
+        tongue: { tall: -0.05 },
         pipe: { turn: -0.15, tall: -0.1 },
         elbow: { turn: 0.75 },
         smoke: { wide: -0.1, tall: -0.1 },
