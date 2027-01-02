@@ -4,7 +4,13 @@ import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { isTooSoon } from "@/src/sim/turns"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
-import { type Foe, type FoeKind, wayToHero } from "./foe"
+import {
+  type Foe,
+  type FoeKind,
+  type Part,
+  turnToHero,
+  wayToHero,
+} from "./foe"
 import { leapAtHero } from "./leap"
 
 /** It burns for so long at most, and hardly waits any more. */
@@ -127,6 +133,18 @@ const isHushed = (foe: Foe, run: Run) =>
     )
   })
 
+/** Lies flat, and begins nothing, until the one that takes aim is off. */
+const ducks = (foe: Foe, run: Run): boolean => {
+  if (foe.reign) return false
+  foe.attack = ""
+  const isFree = foe.mood === "idle" && foe.isGrounded && foe.alight === 0
+  if (!isFree || !isHushed(foe, run)) return false
+  foe.attack = HUSHED
+  foe.vx = 0
+  turnToHero(foe, run)
+  return true
+}
+
 /** It gives its last sign only once it is its turn, so that nothing comes between. */
 const holdsItsSign = (foe: Foe, run: Run) =>
   isTooSoon(foe, run) ||
@@ -140,6 +158,18 @@ const aim = (foe: Foe, run: Run) => {
   if (foe.mood !== "windup" || foe.moodSteps !== SIGN_AT) return
   if (holdsItsSign(foe, run)) foe.moodSteps = SIGN_AT - 1
   else tell(foe, run, "sign")
+}
+
+/** Unfolded, or stuck on its head, it is larger than a bird, and can be hit there too. */
+const unfolded = ({ mood, x, y, width, height }: Foe): readonly Part[] => {
+  if (mood !== "windup" && mood !== "rest") return []
+  const box = {
+    left: x - width * 1.1,
+    right: x + width * 1.1,
+    top: y - height * 1.6,
+    bottom: y,
+  }
+  return [{ box, hurts: false }]
 }
 
 /**
@@ -157,17 +187,16 @@ export const leaflet: FoeKind = {
   touch: 9,
   gold: 1,
   swarm: 5,
+  parts: unfolded,
   goesWith: ["biter", "lumbago", "hushpuppet", "fortywink", "puddlewick"],
   bestWith: ["puddlewick"],
   act(foe, run) {
     if (burn(foe, run)) return
     const { mood } = foe
+    if (ducks(foe, run)) return
     leap(foe, run)
     aim(foe, run)
-    if (!foe.reign) foe.attack = ""
-    if (foe.mood === "idle" && !foe.reign && isHushed(foe, run))
-      foe.attack = HUSHED
-    else skip(foe, run)
+    skip(foe, run)
     if (foe.alight === 0 || mood !== "strike" || foe.mood !== "rest") return
     launch(run, { ...FLARE, gravity: 0, x: foe.x, y: foe.y, vx: 0, vy: 0 })
     burnUp(foe, run)

@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import { REST_STEPS, SIGN_AT } from "@/src/sim/foes/leaflet"
 import type { Foe } from "@/src/sim/foes/foe"
 import { line, type Stroke, wash } from "../glass/brush"
@@ -37,14 +38,14 @@ const flame = (high: number, wide: number): Glass => [
       wide,
       2,
     ],
-    colors: ["#ff9a1e"],
-    light: 1.75,
+    colors: ["#ff8a1a"],
+    light: 1.3,
     outer: NO_LEAD,
     painted: {
       deep: "#ff6a0a",
       high: "#ffe04a",
       relief: 0.6,
-      strokes: [wash([0, 0, 0, -high * 0.45], wide, 0.9, "#fff0a0")],
+      strokes: [wash([0, 0, 0, -high * 0.35], wide * 0.8, 0.7, "#fff0a0")],
     },
   },
 ]
@@ -191,7 +192,10 @@ const pleats: Glass = [
 ]
 
 const foot: Glass = [
-  sharp([-7, -9, 8, -9, 19, 13, 3, 11, -7, 16], AMBER, amber),
+  {
+    ...sharp([-8, -10, 9, -10, 22, 14, 4, 12, -9, 18], AMBER, amber, [], 1.35),
+    outer: 4.6,
+  },
 ]
 
 /** When it folds itself, and when it is a dart: from here on it only takes aim. */
@@ -201,6 +205,9 @@ const AIMS_AT = 29
 /** It is stuck until so long before it gets up, and then pops open. */
 const POPS_AT = REST_STEPS - 18
 const SMEARS = 5
+
+/** It points up and down by this much at most, as it flies. */
+const PITCH = 0.66
 
 const isTrick = ({ attack }: Foe) => attack === "trick"
 const isDart = (foe: Foe) => {
@@ -249,9 +256,17 @@ const asDart = {
   eyes: { x: -12, y: -14, wide: -0.12, tall: -0.12 },
   tail: { x: 10, wide: -0.7, tall: -0.5 },
   tip: { tall: -1, wide: -1 },
-  leftFoot: { x: -42, y: -22, turn: 0.5 },
-  rightFoot: { x: -46, y: -26, turn: 0.2 },
 }
+/** Its feet stand under it as those of a runner, one before the other. */
+const braced = {
+  leftFoot: { x: -24, y: 10, turn: 0.35, tall: 0.5, wide: 0.2 },
+  rightFoot: { x: -10, y: -2, turn: -0.25, tall: 0.7, wide: 0.2 },
+}
+/** Or they are up in the air, over all the rest. */
+const kicking = (x: number, turn: number) => ({
+  leftFoot: { x: x - 34, y: -44, turn: turn - 0.5, tall: 0.5, wide: 0.15 },
+  rightFoot: { x: x - 78, y: -6, turn: turn + 0.4, tall: 0.5, wide: 0.15 },
+})
 
 /** From 0 to 1 and back, while `at` goes from one to the other. */
 const swell = (at: number, from: number, to: number) =>
@@ -276,22 +291,28 @@ export const leaflet: FoeGlass = {
       shine: 0.35,
       ...seenIf(
         [
+          // The page is smeared along its way, with all that is written on it.
           {
-            points: [30, -12, -70, -34, -170, -40, -60, -14],
-            colors: [AMBER],
-            light: 1.4,
-            outer: NO_LEAD,
-            painted: amber,
-          },
-          {
-            points: [30, 10, -80, -6, -210, 4, -80, 16],
+            points: [
+              70, 0, -20, -46, -130, -36, -230, -12, -150, -8, -220, 12, -120,
+              12, -170, 30, -40, 30,
+            ],
             colors: [CREAM],
-            light: 1.5,
+            light: 1.35,
             outer: NO_LEAD,
-            painted: cream,
+            painted: {
+              ...cream,
+              round: 20,
+              strokes: [
+                line([0, -28, -90, -24, -180, -14], 5, { paint: AMBER }),
+                line([-10, 2, -90, 0, -170, 6], 3, { paint: INK }),
+                line([-10, 14, -100, 16], 4, { paint: AMBER }),
+              ],
+            },
           },
         ],
-        ({ mood, moodSteps }) => mood === "strike" && moodSteps <= SMEARS,
+        (foe) =>
+          foe.mood === "strike" && !isTrick(foe) && foe.moodSteps <= SMEARS,
       ),
     },
     tail: {
@@ -357,6 +378,30 @@ export const leaflet: FoeGlass = {
       on: "right",
       at: [46, -22],
       ...seenIf(upper(1, CREAM, cream), isOpen),
+    },
+    leftFlame: {
+      on: "page",
+      at: [-46, -10],
+      late: 0.4,
+      hangs: true,
+      light: "#ff9a2e",
+      ...seenIf(flame(64, 19), isAlight),
+    },
+    middleFlame: {
+      on: "page",
+      at: [0, -18],
+      late: 0.4,
+      hangs: true,
+      light: "#ff9a2e",
+      ...seenIf(flame(84, 23), isAlight),
+    },
+    rightFlame: {
+      on: "page",
+      at: [44, -10],
+      late: 0.4,
+      hangs: true,
+      light: "#ff9a2e",
+      ...seenIf(flame(56, 17), isAlight),
     },
     // Where it is folded there is a beak, and behind that all of its wits.
     jaw: {
@@ -437,31 +482,10 @@ export const leaflet: FoeGlass = {
         isAlight,
       ),
     },
-    leftFlame: {
-      on: "page",
-      at: [-46, -10],
-      late: 0.4,
-      light: "#ff9a2e",
-      ...seenIf(flame(64, 19), isAlight),
-    },
-    middleFlame: {
-      on: "page",
-      at: [0, -18],
-      late: 0.4,
-      light: "#ff9a2e",
-      ...seenIf(flame(84, 23), isAlight),
-    },
-    rightFlame: {
-      on: "page",
-      at: [44, -10],
-      late: 0.4,
-      light: "#ff9a2e",
-      ...seenIf(flame(56, 17), isAlight),
-    },
   },
   poses: {
     // Like a bird on a sill, with its wings half open.
-    idle: { pose: wings(0.72), steps: 9, ease: overshoot },
+    idle: { pose: wings(0.72), steps: 11 },
     // Another takes aim: it lies flat on the floor, and looks up from there.
     "idle hush": {
       pose: {
@@ -496,7 +520,7 @@ export const leaflet: FoeGlass = {
             ...wings(0.06),
             leftTop: {},
             rightTop: {},
-            page: { x: -6, y: 4, turn: -0.1 },
+            page: { x: -6, y: -2, turn: -0.06, wide: 0.17, tall: 0.24 },
             jaw: { turn: 0.75 },
             tail: { turn: -0.5 },
           },
@@ -515,32 +539,39 @@ export const leaflet: FoeGlass = {
           },
         },
         {
-          // A dart, reared up on its end.
+          // A dart, on both of its feet.
           after: AIMS_AT,
-          steps: 9,
+          steps: 7,
           ease: swingOver,
-          pose: { ...asDart, page: { x: -12, y: 2, turn: -0.62 }, dart: {} },
-        },
-        {
-          // All of its light runs to its point.
-          after: AIMS_AT + 9,
-          steps: 14,
-          ease: creep,
           pose: {
             ...asDart,
-            page: { x: -18, y: 6, turn: -0.72, wide: -0.06, tall: 0.06 },
+            ...braced,
+            page: { x: -2, y: 0, turn: -0.3, wide: 0.2, tall: 0.14 },
             dart: {},
-            tip: { wide: -0.4, tall: -0.4 },
           },
         },
         {
-          // The last sign: it is pulled back, as if by a hand.
+          // It rears up, further and further, and its light runs to its point.
+          after: AIMS_AT + 7,
+          steps: SIGN_AT - AIMS_AT - 7,
+          ease: creep,
+          pose: {
+            ...asDart,
+            ...braced,
+            page: { x: -22, y: -14, turn: -0.94, wide: 0.38, tall: 0.34 },
+            dart: {},
+            tip: { wide: -0.35, tall: -0.35 },
+          },
+        },
+        {
+          // The last sign: it is pulled back and down, as if by a hand.
           after: SIGN_AT,
           steps: 5,
           ease: easeOut,
           pose: {
             ...asDart,
-            page: { x: -34, y: 16, turn: -0.5, wide: -0.24, tall: 0.24 },
+            ...braced,
+            page: { x: -32, y: 20, turn: -0.5, wide: -0.22, tall: 0.42 },
             dart: {},
             tip: { wide: 0.25, tall: 0.3 },
             eyes: { x: -16, y: -14, wide: -0.1, tall: -0.3 },
@@ -554,10 +585,27 @@ export const leaflet: FoeGlass = {
         page: { wide: 0.1, tall: -0.2 },
         dart: {},
         tip: {},
-        leftFoot: { x: -62, y: -36, turn: 1.3 },
-        rightFoot: { x: -62, y: -24, turn: 1.1 },
+        leftFoot: { x: -48, y: -34, turn: 1.3 },
+        rightFoot: { x: -62, y: -22, turn: 1.1 },
       },
       steps: 2,
+      next: [
+        {
+          // It catches up with its own smear.
+          after: 2,
+          steps: 4,
+          ease: easeIn,
+          pose: {
+            ...asDart,
+            page: { wide: 0.06, tall: -0.12 },
+            smear: { wide: -0.75, tall: -0.5 },
+            dart: {},
+            tip: {},
+            leftFoot: { x: -48, y: -34, turn: 1.3 },
+            rightFoot: { x: -62, y: -22, turn: 1.1 },
+          },
+        },
+      ],
     },
     rest: {
       // Into the floor with its point: all of it is pushed together.
@@ -565,8 +613,7 @@ export const leaflet: FoeGlass = {
         ...asDart,
         dart: {},
         page: { x: 10, y: 8, turn: 1.05, wide: -0.5, tall: 0.35 },
-        leftFoot: { x: -50, y: -34, turn: 1.8 },
-        rightFoot: { x: -70, y: -30, turn: 1.4 },
+        ...kicking(4, 1.6),
       },
       steps: 2,
       next: [
@@ -579,8 +626,7 @@ export const leaflet: FoeGlass = {
             ...asDart,
             dart: {},
             page: { x: 6, y: -4, turn: 0.95, wide: -0.2 },
-            leftFoot: { x: -62, y: -40, turn: 2.2 },
-            rightFoot: { x: -88, y: -34, turn: 1.9 },
+            ...kicking(0, 2.1),
           },
         },
         {
@@ -591,9 +637,9 @@ export const leaflet: FoeGlass = {
           pose: {
             ...asDart,
             dart: {},
-            page: { x: -4, y: -12, turn: 0.75, wide: 0.02, tall: -0.12 },
-            leftFoot: { x: -50, y: -20, turn: 1 },
-            rightFoot: { x: -70, y: -18, turn: 0.8 },
+            page: { x: -16, y: -10, turn: 0.6, wide: 0.04, tall: -0.14 },
+            leftFoot: { x: 0, y: 4, turn: -1.1, tall: 0.5 },
+            rightFoot: { x: -40, y: 2, turn: -0.9, tall: 0.5 },
           },
         },
         {
@@ -624,12 +670,12 @@ export const leaflet: FoeGlass = {
     const flap = isGrounded
       ? Math.sin(time * 0.16) * (isCalm ? 0.07 : 0.03)
       : isIdle
-        ? Math.sin(time * 1.1) * 0.5
+        ? Math.sin(time * 1.1) * 0.3
         : 0
     /** Less and less is left of it. */
     const burnt = alight > 0 ? 1.25 - alight / 400 : 0
     const lick = (from: number) => ({
-      turn: isBird ? 0 : -pitch,
+      turn: mood === "strike" ? -0.5 : 0,
       tall: Math.sin(time * 0.5 + from) * 0.22,
     })
     const dance = alight > 0 && isIdle ? Math.sin(time * 0.6) : 0
@@ -647,7 +693,9 @@ export const leaflet: FoeGlass = {
     // It points where it flies.
     const pitch =
       mood === "strike" && !isTrick(foe)
-        ? Math.max(-0.95, Math.min(0.95, Math.atan2(down, Math.abs(ahead) + 3)))
+        ? moodSteps < 1
+          ? -PITCH
+          : clamp(Math.atan2(down, Math.abs(ahead) + 3), -PITCH, PITCH)
         : 0
     // Still, but not dead: paper that is held too tight.
     const isHeld = mood === "windup" && !isBird
@@ -655,9 +703,11 @@ export const leaflet: FoeGlass = {
     const hums = Math.sin(time * 2.3) * strains * 0.022
     const isStuck = mood === "rest" && !isBird && moodSteps > 4
     const kicks = isStuck ? Math.sin(time * 0.62) * 0.75 : 0
+    // It sways as an arrow does, and tugs at its point again and again.
     const wags = isStuck
-      ? Math.sin(moodSteps * 0.5) * 0.16 * Math.exp(-moodSteps / 14)
+      ? Math.sin(moodSteps * 0.5) * 0.3 * Math.exp(-moodSteps / 14)
       : 0
+    const tugs = isStuck ? swell(moodSteps % 11, 3, 11) : 0
     const pants =
       mood === "rest" && isBird ? Math.sin(moodSteps * 0.9) * 0.12 : 0
     const opens = isOpen(foe) ? Math.sin(time * 0.9) * 0.05 : 0
@@ -670,8 +720,10 @@ export const leaflet: FoeGlass = {
       rightFlame: lick(4),
       page: {
         turn: pitch + hums + wags - (isIdle && !isGrounded ? down * 0.018 : 0),
-        y: isHushed ? Math.sin(time * 0.5) * 0.8 : 0,
+        y: isHushed ? Math.sin(time * 0.5) * 0.8 : -tugs * 7,
+        wide: tugs * 0.14,
       },
+      pleats: { wide: tugs * 0.5 },
       blot: head,
       jaw: { ...head, turn: head.turn + Math.max(0, pants) * 3 },
       eyes: head,
