@@ -41,6 +41,7 @@ import { wonLevelOf } from "./glass/reward"
 import type { RoomPlan } from "./glass/room"
 import { createFarSource, createScene } from "./glass/scene"
 import { createStore } from "./glass/store"
+import { createWave } from "./glass/wave"
 import { createWeather } from "./glass/weather"
 import { createHangings } from "./hangings"
 import { type MoodName, moods } from "./moods"
@@ -153,6 +154,9 @@ const CALM_SPEED = 0.02
 /** How bright dust is in a beam. */
 const DUST = 5
 const NOTE_STEPS = 90
+
+/** The part of the castle whose light a room has, counted from 1. What is hidden has none. */
+const areaOf = (shown: Shown | null) => (shown?.plan.home ?? -1) + 1
 
 /** What can be stood on, until the glass is there. */
 const drawGround = (g: Graphics, grid: Grid, mood: Mood) => {
@@ -303,6 +307,7 @@ export const createRoomView = (): RoomView => {
   let dread = 1
   const arrival = createArrival()
   const burst = createBurst()
+  const wave = createWave()
   const bossLight = createBossLight()
   const camera = createCamera()
   let seen: Camera = camera.at(1)
@@ -313,6 +318,8 @@ export const createRoomView = (): RoomView => {
   let lookSteps = 0
   /** How far there is a fight, that the room holds back for. */
   let fight = 0
+  /** How far it did so as the last foe fell. */
+  let dusk = 0
   /** How still the room is: 1 when nothing is left to fight. */
   let calm = 1
 
@@ -561,6 +568,7 @@ export const createRoomView = (): RoomView => {
       part: 0,
     }
     burst.stop()
+    wave.begin(isClear)
     bossLight.forget()
     empty.clear()
     scene.showRoom(here.size, scatter(run.at, seed + 3) < 0.5)
@@ -683,10 +691,15 @@ export const createRoomView = (): RoomView => {
     }
     if (now.isClear || color < 1) return
     now.isClear = true
+    dusk = fight * holdsBack()
     const { x, y } = fallen.at(-1) ?? run.hero
     alight.spread(x, y, Infinity)
-    if (lostFoes === 0) return
+    if (lostFoes === 0) {
+      wave.start(x, y, 0)
+      return
+    }
     // Lights fly there from the last foe: it is lit as they arrive.
+    wave.hold()
     now.toWindow = WINDOW_AFTER + (run.ending === "won" ? BOSS_STANDS : 0)
   }
 
@@ -700,6 +713,7 @@ export const createRoomView = (): RoomView => {
     alight.spread(window.x, window.y, Infinity)
     const size = Math.min(1, 0.5 + lostFoes * 0.1)
     const isWon = run.ending === "won"
+    wave.start(window.x, window.y, size)
     burst.start(
       size,
       scatter(run.at, seed) < 0.5 ? -1 : 1,
@@ -713,7 +727,7 @@ export const createRoomView = (): RoomView => {
     const scale =
       (back.toGlobal({ x: STAGE_WIDTH, y: 0 }).x - corner.x) / STAGE_WIDTH
     const fitting = Math.min(resolution, MOST_WIDTH / (STAGE_WIDTH * scale))
-    scene.setQuality(quality.quality())
+    scene.setQuality(quality.quality(), quality.hasWonLight())
     enlarge.resolution = fitting
     const isEnlarged = fitting < resolution
     if (isEnlarged !== !!back.filters?.length) {
@@ -825,7 +839,10 @@ export const createRoomView = (): RoomView => {
         scene.showAlight(shown.alight, shown.frame.airColumns)
       }
       const held = fight * holdsBack()
-      scene.hold(held)
+      // Where the light of a won room has not been yet, it is as dark as it was.
+      scene.hold(held, wave.at(), wave.keepsDusk() ? dusk : null)
+      const settled = wave.isOver() ? 1 - fight : 0
+      scene.setArea(areaOf(shown), settled, wave.keepsDusk())
       hush.draw(run)
       hangings.view.tint = heldTint(held)
       // At the end the whole room is seen from afar, and a blow shakes it.
@@ -871,6 +888,7 @@ export const createRoomView = (): RoomView => {
       spread(run, shown, alight, frame.window)
       light(run, shown, alight, frame.window)
       burst.step()
+      wave.step()
       alight.turn(burst.aside())
       if (alight.step()) shown.hasNewLight = true
       if (shown.isClear) {
@@ -888,7 +906,7 @@ export const createRoomView = (): RoomView => {
       const far = moods[beyond].outsideLight ?? OUTSIDE
       scene.setMood(
         time / 60,
-        shown.level * breath * (0.45 + 0.55 * dread),
+        shown.level * breath * wave.dip() * (0.45 + 0.55 * dread),
         shown.part,
         burst.gain() * breath * dread,
         (far.fight + (far.won - far.fight) * won) * castleLight(run),
