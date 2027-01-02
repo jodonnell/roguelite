@@ -125,6 +125,7 @@ export const organLoft: Character = {
   },
   stone: ["#111a48", "#141f52", "#0f1740"],
   hasNave: false,
+  hasLamps: false,
   back(cut) {
     // Only beside the great window
     for (const [left, right] of [
