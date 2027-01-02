@@ -16,11 +16,11 @@ export const PAUSE_ASIDE = -282
 /** The panel lies on the run, with its frame. Around it there is nothing. */
 export const PAUSE_OUTLINE = growBy(PANEL, 25)
 /** The round window that the hero stands in. */
-export const PAUSE_ROUND = { x: 560, y: 336, radius: 134 }
+export const PAUSE_ROUND = { x: 560, y: 296, radius: 118 }
 
 const PANE = { width: 44, gap: 9 }
-const FIRST = { x: 912, y: 798 }
-const ROW_HEIGHT = 84
+const FIRST = { x: 912, y: 806 }
+const ROW_HEIGHT = 70
 
 /** Where a pane of the volume is: the louder, the taller. */
 export const placeOfLevel = (row: number, level: number) => ({
@@ -52,7 +52,7 @@ export const pause: Plate = {
       cut: fan(x, y, 12, [58]),
       lead: 6,
     })
-    on("frame")(box(420, 700, 1080, 10), {
+    on("frame")(box(420, 726, 1080, 10), {
       colors: ["#c89a3c", "#e0b04a", "#b08434"],
       light: 0.8,
       unlit: 0.55,

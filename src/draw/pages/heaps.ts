@@ -4,7 +4,7 @@ import type { Ancestor } from "@/src/sim/legacy"
 import type { Luck } from "@/src/sim/lucky/luck"
 import { clamp01, mix, smooth } from "@/src/draw/between"
 import { drawHouse } from "@/src/draw/hud/house"
-import { HUNTS, takenLine } from "@/src/draw/hunter/telling"
+import { takenLine } from "@/src/draw/hunter/telling"
 import { accountOf } from "./account"
 import { coinsIn } from "./coins"
 import { createFeller, createLuckyFeller } from "./feller"
@@ -35,9 +35,8 @@ const FACE_AT = -44
 /** The heap lies at the feet of whoever has it. */
 const FEET = 33
 const COIN = 10
-/** The lines under it, and the one over all of them. */
-const SAYS_AT = 55
-const MORE_AT = 78
+/** The line under it, and the one over all of them. */
+const SAYS_AT = 60
 const OVER_AT = -54
 /** A line under a heap is at most so wide, or so wide if that is the only one. */
 const WIDE = 156
@@ -47,8 +46,6 @@ type Heap = Readonly<{
   face: Container
   gold: number
   says: string
-  /** What else there is to know about it, in a small line of its own. */
-  more?: string
   color: string
 }>
 
@@ -90,7 +87,6 @@ const heapsIn = (fallen: Ancestor, luck: Luck): Heap[] => {
       face: createLuckyFeller(luck.kind, luck.hats, FACE),
       gold: lucky,
       says: lucky > 0 ? plainName(luck.kind) : "took your hat",
-      more: lucky > 0 ? "and your hat" : undefined,
       color: CREAM,
     })
   }
@@ -99,7 +95,6 @@ const heapsIn = (fallen: Ancestor, luck: Luck): Heap[] => {
       face: hunterFace(),
       gold: hunter,
       says: plainName("vespergilt"),
-      more: HUNTS,
       color: CREAM,
     })
   }
@@ -121,7 +116,7 @@ const pileOf = (count: number) => {
 }
 
 const createHeap = (heap: Heap, all: number, x: number, isAlone: boolean) => {
-  const { face, gold, says, more, color } = heap
+  const { face, gold, says, color } = heap
   face.position.set(FACE_AT, 0)
   const amount = say("0", 0, 0, { size: 38, color: GOLD, isBare: true })
   amount.anchor.set(0, 0.5)
@@ -133,15 +128,10 @@ const createHeap = (heap: Heap, all: number, x: number, isAlone: boolean) => {
   })
   if (gold === 0) face.x = 0
   const wide = isAlone ? ALONE : WIDE
-  const line = say(says, 0, SAYS_AT, { size: 25, color, isBare: true })
-  const under = say(more ?? "", 0, MORE_AT, {
-    size: 20,
-    color: PALE,
-    isBare: true,
-  })
+  const line = say(says, 0, SAYS_AT, { size: 29, color, isBare: true })
   const view = new Container({
     x,
-    children: [top, fitTo(line, wide), fitTo(under, wide)],
+    children: [top, fitTo(line, wide)],
   })
   let shown = 0
   return {
@@ -151,7 +141,7 @@ const createHeap = (heap: Heap, all: number, x: number, isAlone: boolean) => {
       view.visible = since > 0
       const part = clamp01(since / 0.35)
       top.scale.set(smooth(part * 1.5) * (1 + 0.3 * Math.sin(part * Math.PI)))
-      line.alpha = under.alpha = clamp01(since * 3)
+      line.alpha = clamp01(since * 3)
       const now = Math.round(gold * smooth(since / 0.5))
       if (now === shown) return
       shown = now
@@ -169,7 +159,7 @@ export const createHeaps = (fallen: Ancestor, luck: Luck) => {
   const isHunters = found.length === 1 && shared?.hunter === lost && lost > 0
   const heaps = found.map((heap, i) =>
     createHeap(
-      isHunters ? { ...heap, says: takenLine(lost), more: undefined } : heap,
+      isHunters ? { ...heap, says: takenLine(lost) } : heap,
       lost,
       (i - (found.length - 1) / 2) * APART,
       found.length === 1,
@@ -189,7 +179,7 @@ export const createHeaps = (fallen: Ancestor, luck: Luck) => {
     isShared ? `Where your ${sum(lost)} gold is now` : "",
     0,
     OVER_AT,
-    { size: 24, color: GOLD, isBare: true },
+    { size: 28, color: GOLD, isBare: true },
   )
   const view = new Container({
     children: [

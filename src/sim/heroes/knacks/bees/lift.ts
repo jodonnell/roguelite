@@ -1,7 +1,7 @@
 import { type Box, boxOf, middleOf, overlaps } from "@/src/sim/body"
 import { daze } from "@/src/sim/champions/bearing"
 import { FOE_GRAVITY, type Foe, foeWith } from "@/src/sim/foes/foe"
-import { type Hero, startMove } from "@/src/sim/hero"
+import { type Hero, lateWay, startMove } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -160,6 +160,7 @@ export const tryFly = (state: BeekeeperKnack, run: Run) => {
   }
   const until = FLY_STEPS + FLY_STEPS_PER_BEE * home.length
   state.lift = { foe: null, steps: 0, until }
+  hero.facing = lateWay(hero) || hero.facing
   startMove(hero, "knack")
   hero.vx = hero.held.up ? hero.vx : hero.facing * TAKE_OFF.vx
   hero.vy = TAKE_OFF.vy
@@ -266,6 +267,8 @@ export const flyKeeper = (state: BeekeeperKnack, run: Run) => {
   if (aside !== 0) hero.facing = aside > 0 ? 1 : -1
   hero.isGrounded = false
   hero.isJumping = false
+  const late = lateWay(hero)
+  if (late !== 0) hero.vx = late * Math.abs(hero.vx)
   // The first pull at her collar takes her where she looked.
   const isPulled = aside === 0 && lift.steps <= LEAST_FLIGHT
   if (!isPulled) hero.vx += (aside * FLY_SPEED - hero.vx) * FLY_TURN

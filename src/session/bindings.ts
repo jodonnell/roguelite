@@ -48,11 +48,19 @@ const FIRST: Readonly<Record<Action, Bound>> = {
   louder: { keys: ["Equal", "NumpadAdd"], pad: [] },
   quieter: { keys: ["Minus", "NumpadSubtract"], pad: [] },
 }
-/** What lies under the hands of somebody who holds a mouse, the best of it first. */
-const BESIDE_MOUSE: Slots = (
-  "Mouse0 Mouse2 ShiftLeft Mouse1 Mouse3 Mouse4 " +
-  "KeyW KeyA KeyS KeyD Space KeyE KeyQ KeyF KeyR"
-).split(" ")
+/** What the right hand does while the left one is at W, A, S and D. */
+export type RightHand = "mouse" | "letters"
+/** What lies under the two hands then, the best of it first. */
+const UNDER_HANDS: Readonly<Record<RightHand, Slots>> = {
+  mouse: (
+    "Mouse0 Mouse2 ShiftLeft Mouse1 Mouse3 Mouse4 " +
+    "KeyW KeyA KeyS KeyD Space KeyE KeyQ KeyF KeyR"
+  ).split(" "),
+  letters:
+    "KeyW KeyA KeyS KeyD Space KeyJ KeyL KeyI KeyO KeyK KeyE KeyQ KeyF".split(
+      " ",
+    ),
+}
 export const ACTIONS = Object.keys(FIRST) as readonly Action[]
 
 /** The game can be played without these, or they have a key that is always theirs. */
@@ -87,8 +95,8 @@ type Outcome =
 export type Bindings = Readonly<{
   /** The keys or buttons for an action, the first of which is shown. */
   of: (action: Action, kind: Kind) => Slots
-  /** The key for an action that is to be named to somebody who holds a mouse. */
-  besideMouse: (action: Action) => string | undefined
+  /** The key for an action that is to be named to somebody who plays with these hands. */
+  underHands: (action: Action, right: RightHand) => string | undefined
   actionOf: (code: string) => Action | undefined
   /** Whether all is as it was at the start. */
   readonly isFirst: boolean
@@ -153,9 +161,9 @@ export const createBindings = (storage: SaveStorage): Bindings => {
 
   return {
     of: (action, kind) => all[action][kind],
-    besideMouse(action) {
+    underHands(action, right) {
       const { keys } = all[action]
-      return BESIDE_MOUSE.find((code) => keys.includes(code)) ?? keys[0]
+      return UNDER_HANDS[right].find((code) => keys.includes(code)) ?? keys[0]
     },
     actionOf,
     get isFirst() {

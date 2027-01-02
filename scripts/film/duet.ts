@@ -76,6 +76,27 @@ const notes = () => {
   }))
 }
 
+/** One attack of his, or of both, at a hero that only stands there and can't be hurt. */
+const acted =
+  (attack: string, steps: number, away = 6 * CELL) =>
+  () => {
+    const run = inFight()
+    const isShared = ["chord", "skylark", "rope", "umbrella"].includes(attack)
+    if (isShared) {
+      makeUp(run)
+      for (const kind of ["huffkin", "treble"] as const)
+        Object.assign(get(run, kind), {
+          mood: "idle",
+          attack: `to ${attack}`,
+          moodSteps: 0,
+          x: MIDDLE + (kind === "treble" ? 5 * CELL : 0),
+        })
+    } else begin(run, "huffkin", attack, MIDDLE + away)
+    placeHero(run, MIDDLE - (isShared ? 5 * CELL : 0))
+    Object.assign(run.hero, { facing: 1, safeSteps: 100_000 })
+    return scene(run, steps)
+  }
+
 /** What the fight with Huffkin and Dame Treble is made of. */
 export const duetFilms: Readonly<Record<string, () => Scene>> = {
   "duet-brawl": brawl,
@@ -84,4 +105,11 @@ export const duetFilms: Readonly<Record<string, () => Scene>> = {
   "duet-flop": flop(true),
   "duet-flop-hit": flop(false),
   "duet-notes": notes,
+  "huffkin-barge": acted("barge", 170),
+  "huffkin-puffs": acted("puffs", 220),
+  "huffkin-flop": acted("flop", 190),
+  "huffkin-chord": acted("chord", 420),
+  "huffkin-skylark": acted("skylark", 260),
+  "huffkin-rope": acted("rope", 420),
+  "huffkin-umbrella": acted("umbrella", 340),
 }

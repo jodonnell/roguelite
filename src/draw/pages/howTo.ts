@@ -44,10 +44,11 @@ export const ownWaysOf = ({
 export const COMMON_WAYS: readonly (readonly [Deed, string])[] = [
   ["move", "Move"],
   ["jump", "Jump"],
-  ["strikeUp", "Hit upwards"],
-  ["plunge", "Plunge, in the air"],
-  ["drop", "Drop through a floor"],
+  ["strikeUp", "Hit up"],
+  ["plunge", "Plunge"],
+  ["drop", "Drop down"],
   ["take", "Take or open"],
+  ["map", "Map"],
 ]
 
 type SetAtWork = Readonly<{ set: SetName; name: string; does: string }>
