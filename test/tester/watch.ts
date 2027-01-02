@@ -463,9 +463,7 @@ export const watch = (run: Run) => {
       const isWaiting =
         (shot.look === "chick" || shot.look === "plate") && shot.isDown
       // Some wait for as long as somebody has silenced them.
-      // China that is laid on a table says itself how long it lies there.
-      const longest = Math.max(LONGEST_SHOT, shot.lasts ?? 0)
-      const isOld = shot.age - (shot.waits ?? 0) > longest
+      const isOld = shot.age - (shot.waits ?? 0) > LONGEST_SHOT
       // The Hundredwight has these in his hall for as long as he likes.
       const isHis = shot.look === "plumb" || shot.look === "hoop"
       if (isOld && !isWaiting && !isHis) tell(`${shot.look} never ends`)
