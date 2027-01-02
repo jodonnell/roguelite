@@ -23,11 +23,11 @@ A player: "the monsters should be way more distinct. they feel so little you can
 - **Every wind-up is at least 0.7 s**, the boot's 1 s. Only the return of a chick that you hit back is quicker, as it was.
 - All others have left this area's list and its own rooms' pictures, which have as many foes as before. The pillows come on top.
 
-The `player` bot went through the area from the same 54 seeds, before and now (one of the runs now didn't end in time):
+The `player` bot went through the area from the same 54 seeds, before and now:
 
 | health lost for each cleared room | reaches the lord | rooms cleared in a run |
 | --- | --- | --- |
-| 47%, now 32% | 9%, now 30% | 2.5, now 3.6 |
+| 47%, now 32% | 9%, now 31% | 2.5, now 3.5 |
 
 Moving one of them takes at most 0.04 ms of a frame, as before. The speed script gave no numbers on this machine for the whole game.
 
