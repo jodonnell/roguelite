@@ -70,6 +70,9 @@ const casting = (): Plan[] =>
       plan({ way: -way, after: way, turnAt: 16, attackAt: 17 }),
       plan({ way: -way, after: way, turnAt: 30, attackAt: 31 }),
       plan({ way, up: true, attackAt: 0, attackFor: 3 }),
+      // Over an edge, at whoever is below.
+      plan({ way, down: true, attackAt: 0, attackFor: 3 }),
+      plan({ way, down: true, attackAt: 0, gathers: true }),
       plan({ way, after: 0, turnAt: 2, attackAt: 0, gathers: true }),
       plan({ way, attackAt: 0, gathers: true }),
       plan({ way: -way, after: way, attackAt: 0, gathers: true }),

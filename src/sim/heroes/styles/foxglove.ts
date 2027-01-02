@@ -1,5 +1,5 @@
 import type { Body } from "@/src/sim/body"
-import { CELL, cellAt, type Grid, isThin } from "@/src/sim/grid"
+import { CELL, cellAt, type Grid, isStoneAt, isThin } from "@/src/sim/grid"
 import {
   goesDown,
   type Hero,
@@ -29,7 +29,7 @@ import type { Moving, Style } from "./style"
 /** So many times as long as she winds up, she gathers for a large light. */
 const GATHERS = 11
 /** What a push takes, as a part of the damage, and how hard it throws. */
-const PUSH_PART = 0.5
+const PUSH_PART = 0.8
 const FULL_PUSH_PART = 1.25
 const PUSH = 1.8
 const FULL_PUSH = 2.6
@@ -39,7 +39,7 @@ const ROW_STEPS = 34
 const BREATH = 2
 const FULL_RECOVERY = 1.8
 /** How fast she walks while she gathers, as a part of how fast others swing. */
-const WADING = 1.6
+const WADING = 2.2
 /** In the air, whoever holds down for so long comes down herself. */
 const DROP_AFTER = 7
 
@@ -50,17 +50,34 @@ export const gatherSteps = ({ windup, chargeSteps }: Stats) =>
 export const isGathered = ({ charge }: Hero, stats: Stats) =>
   charge >= gatherSteps(stats)
 
-/** Whether there is anything but stone under her. */
-const canAimDown = (hero: Body & { isGrounded: boolean }, grid: Grid) =>
+/** So far over an edge she looks whether the floor ends there. */
+const OVER_EDGE = [1, 1.5, 2].map((cells) => cells * CELL)
+
+/** Whether a light that slants down this way gets past the edge that she stands at. */
+const isAtEdge = (hero: Body, grid: Grid, across: number) => {
+  const { x, y } = heartOf(hero)
+  return (
+    across !== 0 &&
+    OVER_EDGE.every((far) => !isStoneAt(grid, x + across * far, y + far))
+  )
+}
+
+/** Whether a light that she throws down gets anywhere. */
+const canAimDown = (
+  hero: Body & { isGrounded: boolean },
+  grid: Grid,
+  across: number,
+) =>
   !hero.isGrounded ||
-  isThin(cellAt(grid, Math.floor(hero.x / CELL), Math.floor(hero.y / CELL)))
+  isThin(cellAt(grid, Math.floor(hero.x / CELL), Math.floor(hero.y / CELL))) ||
+  isAtEdge(hero, grid, across)
 
 /** Which way a light would fly now. */
 export const wayOfLight = (hero: Hero, grid: Grid): Place => {
   const { held, facing, aim } = hero
   const way = Number(held.right) - Number(held.left)
   const across = way && (aim || way)
-  const down = Number(held.down && canAimDown(hero, grid))
+  const down = Number(held.down && canAimDown(hero, grid, across))
   const along = down - Number(held.up)
   if (along === 0) return { x: across || facing, y: 0 }
   const far = Math.hypot(across, along)

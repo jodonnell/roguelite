@@ -45,7 +45,7 @@ export type Bolt = {
 export type Blaze = { isBlazing: boolean }
 
 const LOOKS = {
-  small: { size: 34, speed: 21, far: 5.8 },
+  small: { size: 40, speed: 21, far: 5.8 },
   full: { size: 74, speed: 18, far: 7.5 },
 }
 type Kind = (typeof LOOKS)["small"]
@@ -63,10 +63,10 @@ const FREEZE = 3
 const FULL_FREEZE = 7
 /** How far apart a flower sends the parts of a light, and what each of them takes. */
 const APART = 0.27
-const SPLIT_PART = 0.7
+const SPLIT_PART = 0.85
 /** What it gains by each flower that doesn't split it. */
 const GROWS = 1.25
-const DAMAGE_GROWS = 1.35
+const DAMAGE_GROWS = 1.6
 /** From so near it finds another foe, if it wants more. */
 const MORE_WITHIN = 560
 
@@ -218,7 +218,8 @@ const strike = (run: Run, bolt: Bolt, reach: number, blaze: Blaze): boolean => {
   if (!hasHit) return true
   const events = run.events.slice(before)
   const has = (type: string) => events.some((event) => event.type === type)
-  if (!has("foeFell")) {
+  const hasFelled = has("foeFell")
+  if (!hasFelled) {
     const felt = bolt.isFull ? FULL_FREEZE : FREEZE
     run.freeze = Math.max(freeze, felt)
   }
@@ -229,7 +230,10 @@ const strike = (run: Run, bolt: Bolt, reach: number, blaze: Blaze): boolean => {
   }
   // What guards itself stops a large one, too.
   if (bolt.isFull) return !has("clang")
-  return goOn(run, bolt, reach)
+  if (goOn(run, bolt, reach)) return true
+  // Whoever falls to it doesn't stop it, and lights it anew.
+  if (hasFelled) bolt.left = bolt.lit
+  return hasFelled
 }
 
 type Told = (

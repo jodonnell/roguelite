@@ -9,7 +9,7 @@ import { type Bolt, createBolt } from "./bolts"
 import { heartOf, type Place } from "./flower"
 
 /** How hard a light hits, as a part of her damage. */
-const POWER = { small: 2, most: 3.5, full: 6.3 }
+const POWER = { small: 2, most: 3.5, full: 5.6 }
 /** How far from her a light begins. */
 export const LIGHT_AHEAD = 52
 /** How much a light throws her back or up. */
