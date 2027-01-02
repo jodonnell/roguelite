@@ -7,6 +7,8 @@ export type Picture = Readonly<{
   /** A rose is as high as it is wide. */
   width: number
   height: number
+  /** As wide as its hall, it stands on the floor: a sill would look like a ledge. */
+  isOnFloor?: true
   /**
    * Cuts it from the back to the front. The middle of the sill is at 0, 0, and
    * the top at minus its height. What is outside the window isn't seen.
