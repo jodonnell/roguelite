@@ -16,7 +16,7 @@ import { isDown, lieOn, restedFor, stayDown } from "./liesOn"
 
 const NOTICES = 16 * CELL
 /** It hangs so high over whoever it judges. */
-const HANGS = 4.2 * CELL
+const HANGS = 3.75 * CELL
 const FLY_SPEED = 4.4
 const TURNING = 0.07
 const IDLE_STEPS = 50
@@ -38,7 +38,7 @@ export const WINDUP = {
 const LEAST_FALL = 1.6 * CELL
 const ASIDE = 1.5 * CELL
 /** It strains up by this much more while it holds its head up. */
-const STRAINS_UP = 12
+const STRAINS_UP = 6
 /** It has whirled over, and is this fast already. */
 const FALLS_FROM = 16
 const FALLS_BY = 2.2
@@ -92,6 +92,18 @@ const turnOf = ({ mood, moodSteps }: Foe): number => {
   return was + (will - was) * swing((moodSteps - from) / (to - from))
 }
 
+/** It swells as it holds its breath, by so much, and once more for the last sign. */
+const SWELLS = 0.12
+const GASPS = 0.1
+const swollen = ({ mood, moodSteps: at }: Foe): number => {
+  if (mood !== "windup") return 1
+  const { aimed, cocks, goes, ends } = WINDUP
+  const part = (from: number, to: number) =>
+    swing(clamp((at - from) / (to - from), 0, 1))
+  const most = SWELLS * part(aimed, cocks) + GASPS * part(cocks, cocks + 7)
+  return 1 + most * (1 - part(goes, ends - 1))
+}
+
 /** What is turned takes up so much from its middle on. */
 const around = (
   x: number,
@@ -107,6 +119,8 @@ const around = (
 
 type Lean = Readonly<{
   turn: number
+  /** How many times as large as usual it is. */
+  size: number
   /** Where the middle of its head is, beside its place, the way that it faces. */
   aside: number
   head: Box
@@ -116,25 +130,35 @@ type Lean = Readonly<{
 /** How it holds itself now. Whatever of it is lowest is where its place is. */
 export const leanOf = (foe: Foe): Lean => {
   const turn = turnOf(foe)
+  const size = swollen(foe)
+
   const [cos, sin] = [cosOf(turn), sinOf(turn)]
   const aside = -SWINGS * sin
   const x = foe.x + aside * foe.facing
-  const up = Math.max(
-    (Math.abs(cos) * HEAD.height + Math.abs(sin) * HEAD.width) / 2,
-    -cos * TO_KNOB + (Math.abs(sin) * HANDLE.width) / 2,
-  )
+  const up =
+    size *
+    Math.max(
+      (Math.abs(cos) * HEAD.height + Math.abs(sin) * HEAD.width) / 2,
+      -cos * TO_KNOB + (Math.abs(sin) * HANDLE.width) / 2,
+    )
   const y = foe.y - up
-  const handleX = x + sin * TO_HANDLE * foe.facing
+  const far = TO_HANDLE * size
+  const handleX = x + sin * far * foe.facing
+  const sized = ({ width, height }: typeof HEAD) => ({
+    width: width * size,
+    height: height * size,
+  })
   return {
     turn,
+    size,
     aside,
-    head: around(x, y, HEAD, turn),
-    handle: around(handleX, y - cos * TO_HANDLE, HANDLE, turn),
+    head: around(x, y, sized(HEAD), turn),
+    handle: around(handleX, y - cos * far, sized(HANDLE), turn),
   }
 }
 
 /** So much room it takes up over its place while it holds its head up. */
-const STANDS = TO_KNOB + 1.85 * (HEAD.height / 2)
+const STANDS = (1 + SWELLS) * (TO_KNOB + 1.85 * (HEAD.height / 2))
 /** It doesn't come closer than this to the floor for that, which is over any hero. */
 const LEAST_ROOM = 2.2 * CELL
 const SINKS = 5

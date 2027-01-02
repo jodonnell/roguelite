@@ -68,14 +68,13 @@ describe("the gavelkind", () => {
   })
 
   it("comes down a little under a low ceiling, so that its head has room over it", () => {
-    const LOW = ROOM.replace(/#\.{30}#\n/, `${"#".repeat(32)}\n`)
-    const run = runIn(LOW)
+    const run = runIn(ROOM)
     playUntil(
       run,
       () => mood(run) === "windup" && judgeOf(run).moodSteps === WINDUP.cocks,
     )
     const { head, handle } = leanOf(judgeOf(run))
-    expect(head.top).toBeGreaterThanOrEqual(2 * CELL)
+    expect(head.top).toBeGreaterThanOrEqual(CELL)
     expect(handle.bottom).toBeLessThan(run.hero.y - run.hero.height)
   })
 

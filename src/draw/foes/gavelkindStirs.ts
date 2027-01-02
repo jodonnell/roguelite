@@ -145,7 +145,8 @@ const hangs = (time: number, ahead: number): Act => {
 }
 
 /** It sees somebody, hauls up its head, holds its breath, draws one more, and lets go. */
-const windsUp = ({ moodSteps: at }: Foe): Act => {
+const windsUp = (foe: Foe): Act => {
+  const { moodSteps: at } = foe
   const { dips, heaves, aimed, cocks, goes, ends } = WINDUP
   const starts = ramp(at, 0, 4) * (1 - ramp(at, dips, heaves))
   const dipped = ramp(at, dips, heaves) * (1 - ramp(at, heaves, heaves + 9))
@@ -178,7 +179,8 @@ const windsUp = ({ moodSteps: at }: Foe): Act => {
       },
       hammer: {
         y: -starts * 5 + dipped * 10,
-        tall: strain * 0.03 + cocked * 0.05 - whirls * 0.05,
+        tall: leanOf(foe).size - 1,
+        wide: leanOf(foe).size - 1,
       },
       handle: { tall: starts * 0.03 + held * 0.04, turn: shakes * 0.02 },
       grip: { turn: shakes * 0.03 },
