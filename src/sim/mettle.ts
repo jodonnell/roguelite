@@ -14,9 +14,9 @@ type Mettle = Readonly<{
 
 /**
  * In the first part, and so much more in each one behind it. Bold foes hurt more as
- * well, see `help.ts`, and they get bolder from part to part.
+ * well, see `help.ts`, and they get bolder from part to part. They warn for long, and so
+ * they have to stand for long enough that it is seen.
  */
-/** They warn for half as long again as they once did, so they stand longer too: else nobody sees it. */
 const FOES = { harm: 1, toughness: 1.3 }
 const FOES_EACH = { harm: 0.21, toughness: 0.45 }
 /** The first lord is one that a young family can beat. The last asks for all it has. */
