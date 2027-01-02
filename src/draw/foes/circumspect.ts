@@ -22,6 +22,7 @@ import type { Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { creep, easeIn, easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
+import { hurtOf, winceOf } from "./hurt"
 import { lamps } from "./lamps"
 import { mouthAt, NIGHT, NO_LEAD } from "./pieces"
 
@@ -220,8 +221,11 @@ type Face =
   | "lets"
   | "dazed"
   | "tugs"
-const faceOf = ({ mood, moodSteps, isAsleep }: Foe): Face => {
+const faceOf = (foe: Foe): Face => {
+  const { mood, moodSteps, isAsleep } = foe
   if (isAsleep) return "tugs"
+  const wince = winceOf(foe)
+  if (wince) return wince === "shut" ? "tugs" : "starts"
   if (mood === "windup") {
     if (moodSteps < STARTS + 4) return "starts"
     if (moodSteps < LIFTS + 4) return "measures"
@@ -436,6 +440,7 @@ export const circumspect: FoeGlass = {
         tugs: lips([-7, 25, 21, 25, 19, 32, -5, 32]),
       },
       wears: faceOf,
+      falls: "last",
     },
     eyes: {
       on: "head",
@@ -451,6 +456,7 @@ export const circumspect: FoeGlass = {
         tugs: squeezed,
       },
       wears: faceOf,
+      falls: "last",
     },
     // An eyeglass, for the one that measures, on a chain, for the one that is careful.
     eyeglass: {
@@ -608,6 +614,24 @@ export const circumspect: FoeGlass = {
     const last = mood === "windup" ? smoothFrom(COCKS, COCKS + 5, moodSteps) : 0
     const grown = gleams * 0.55 + last * 0.6 - 1 + shakes * 0.1
     const wide = clamp01((stand - Math.min(stand, leg)) / 1.9)
+
+    // A blow knocks the eyeglass off its face: it goes over in the air, and comes back down.
+    const { jolt, left } = hurtOf(foe, time)
+    const [struck, after] = [jolt(), jolt(3)]
+    const flies =
+      left > 0 ? Math.sin(Math.PI * Math.min(1, (1 - left) * 1.15)) : 0
+    const flips = left > 0 ? Math.min(1, (1 - left) * 1.15) : 0
+    // Now and then it takes an angle with its own head, click by click, and nods to it.
+    const clicks = isCalm && stride === null && left === 0 ? since - 150 : -1
+    const angle =
+      clicks > 0 && clicks < 96
+        ? (Math.min(5, Math.floor(clicks / 9)) +
+            Math.min(1, (clicks % 9) / 3) * (clicks < 45 ? 1 : 0)) /
+          6
+        : 0
+    const took = angle * (1 - smoothFrom(64, 76, clicks))
+    const nod = clicks > 76 ? Math.sin(((clicks - 76) / 20) * Math.PI) : 0
+    const nods = clicks > 76 && clicks < 96 ? nod : 0
     return {
       all: { wide: turned(foe) - 1 },
       stand: {
@@ -615,15 +639,15 @@ export const circumspect: FoeGlass = {
         y: -lift / SCALE,
         turn: stand,
       },
-      farLeg: { x: shakes * 0.8 },
+      farLeg: { x: shakes * 0.8, turn: -struck * 0.07 },
       nearLeg: near,
       swing: { ...held, wide: isSwinging ? -0.1 : 0 },
       smear: { ...held, wide: held.tall },
       gleam: { wide: grown, tall: grown },
-      hinge: { turn: upright, x: shakes },
+      hinge: { turn: upright - struck * 0.1, x: shakes - struck * 7 },
       bow: {
-        wide: wide * 0.5 - 0.12,
-        turn: stand * 0.5,
+        wide: wide * 0.5 - 0.12 + after * 0.2,
+        turn: stand * 0.5 + after * 0.2,
         y: pull * 4,
       },
       head: {
@@ -633,17 +657,30 @@ export const circumspect: FoeGlass = {
           peers * 0.3 +
           giddy * 0.3 * (1 - pull) -
           pull * 0.55 +
-          shakes * 0.02,
-        x: sway * 10 + peers * 10 + giddy * 9 * (1 - pull) - pull * 16,
-        y: peers * 7 - pull * 8,
+          shakes * 0.02 -
+          struck * 0.62 -
+          took * 0.42 +
+          nods * 0.2,
+        x:
+          sway * 10 +
+          peers * 10 +
+          giddy * 9 * (1 - pull) -
+          pull * 16 -
+          struck * 26 -
+          took * 12,
+        y: peers * 7 - pull * 8 + Math.abs(struck) * 9 + nods * 8,
       },
       knob: {
         turn: gleams * Math.sin(moodSteps * 0.8) * 0.2,
-        y: -gleams * 5 - last * 8,
+        y: -gleams * 5 - last * 8 - Math.max(0, after) * 17,
       },
       eyeglass: {
-        x: wipes * Math.cos(since * 0.35) * 5,
-        y: wipes * Math.sin(since * 0.35) * 5,
+        x: wipes * Math.cos(since * 0.35) * 5 + flies * 13,
+        y: wipes * Math.sin(since * 0.35) * 5 - flies * 44 + nods * 4,
+        turn: Math.sin(flips * Math.PI * 2) * 1.5,
+        // It looks through it at what it has found out.
+        wide: took * 0.15,
+        tall: took * 0.15,
       },
     }
   },

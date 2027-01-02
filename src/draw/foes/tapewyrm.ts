@@ -5,6 +5,7 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { easeIn, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { isWincing } from "./flinch"
 import { lamps } from "./lamps"
 import { NO_LEAD } from "./pieces"
 import {
@@ -231,7 +232,7 @@ const whole = { rag: HIDDEN, loops: HIDDEN }
 /** Its face acts: it is startled, takes aim, and is startled by what comes up. */
 const looksNow = (foe: Foe): string => {
   const { mood, moodSteps, attack } = foe
-  if (foe.isAsleep) return "asleep"
+  if (foe.isAsleep || (isWincing(foe) && mood !== "strike")) return "asleep"
   if (mood === "windup") {
     const { gathers, tells } =
       attack === "reel"
@@ -251,6 +252,7 @@ const looksNow = (foe: Foe): string => {
 export const tapewyrm: FoeGlass = {
   scale: TAPEWYRM_SCALE,
   tells: true,
+  grimaces: true,
   // All of its tape would be squashed with it.
   gives: 0,
   parts: {

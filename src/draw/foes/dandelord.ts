@@ -35,6 +35,7 @@ import {
 } from "./dandelordGlass"
 import { stirDandelord } from "./dandelordStirs"
 import type { FoeGlass } from "./figure"
+import { winces } from "./reel"
 
 const HIDDEN = { wide: -1, tall: -1 }
 /** Where its head is, which all else hangs from. */
@@ -46,8 +47,11 @@ const looksOf = (eye: (look: Look) => Glass) => ({
   ...Object.fromEntries(LOOKS.map((look) => [look, eye(look)])),
 })
 /** What its eyes say now: they start, take aim, and are shut before it lets go. */
-const stares = ({ mood, moodSteps, attack, isAsleep }: Foe): string => {
+const stares = (foe: Foe): string => {
+  const { mood, moodSteps, attack, isAsleep } = foe
   if (isAsleep) return "shut"
+  const winced = winces(foe)
+  if (winced) return winced
   // Its hair is back. Where were we?
   const back = attack === "blown" ? BLOWN_STEPS : SHED_STEPS
   if (mood === "rest" && moodSteps > back - 16) return "sly"
@@ -280,8 +284,10 @@ export const dandelord: FoeGlass = {
       pose: {
         ...haired,
         ...cheeks(-0.45),
-        ...top({ x: -3, y: -7, turn: -0.1 }),
-        ...arms(2.9, 0.5, -0.4, -0.5),
+        ...top({ x: -3.9, y: -3, turn: -0.18 }),
+        // Its monocle jumps out of its eye.
+        monocle: { x: 13, y: -6, turn: 0.5 },
+        ...arms(2.9, 0.5, -0.5, -0.5),
         ...legs(0.3, -0.4, 0, -0.4),
         ...brows(-9, -0.2),
         ...waxed(0.4, -2),
@@ -357,9 +363,9 @@ export const dandelord: FoeGlass = {
         ...cheeks(-0.8),
         lastHair: { wide: -0.2, tall: -0.2 },
         monocle: { x: 16, y: 6, turn: 0.6 },
-        ...top({ x: 11, y: 14, turn: 0.34 }),
-        ...arms(2.9, -0.3, -0.5, 0.3),
-        ...legs(0.9, 0.6, 0.05, 0.9),
+        ...top({ x: 13, y: 26, turn: 0.42 }),
+        ...arms(3.3, -0.5, -0.9, 0.5),
+        ...legs(1.55, 1.1, 0.12, 0.9),
         ...brows(4, 0.4),
         ...waxed(0.45, -3, 0.15),
         mouth: { wide: 0.3, tall: 0.15 },

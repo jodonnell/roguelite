@@ -241,10 +241,16 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: { clatters: ["horn", "farHorn"], sails: ["moss"] },
     apart: 2,
   },
+  // Its horn and its legs hop away, and the cake stays where it is.
   candleback: {
     most: "sinks",
-    but: { clatters: ["shell"], topples: ["head"] },
-    apart: 3,
+    but: {
+      clatters: ["shell", "farShell"],
+      topples: ["head"],
+      springs: ["horn", "leg0", "leg1", "leg2", "leg3", "leg5"],
+      sails: ["wing", "farWing"],
+    },
+    apart: 1,
   },
   // Its legs go their own ways at last.
   circumspect: {
@@ -360,9 +366,13 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   puddlewick: {
     most: "sinks",
-    but: { rises: ["flame"] },
-    apart: 3,
-    isFromBelow: true,
+    // Its head goes splat, its sleeves too, and its feet make off.
+    but: {
+      rises: ["flame", "smoke"],
+      drips: ["head", "crust", "nearSleeve", "farSleeve"],
+      springs: ["nearFoot", "farFoot", "nose"],
+    },
+    apart: 1,
   },
   // Rubber bounces, and what it had on its feet doesn't.
   rubric: {
@@ -381,9 +391,16 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: { topples: ["gown"], clatters: ["head", "nearArm", "farArm"] },
     apart: 3,
   },
+  // Its pipe goes off joint after joint, from the tip down, and its collar rolls away.
   slipsmith: {
     most: "clatters",
-    but: { sinks: ["drop"], sails: ["apron", "rag"] },
+    but: {
+      springs: ["tip", "nose3", "nose2", "nose", "eyes"],
+      rolls: ["collar"],
+      sinks: ["drop"],
+      sails: ["apron", "rag"],
+    },
+    apart: 2,
   },
   sloshpot: {
     most: "sinks",

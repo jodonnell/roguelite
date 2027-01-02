@@ -33,7 +33,7 @@ import {
  */
 
 const PLUMB_SIZE = { width: 92, height: 120 }
-const PLUMB_DAMAGE = 44
+const PLUMB_DAMAGE = 35
 /** It is let down on the side of the door, clear of the name that is written there. */
 const ASIDE = 9.5 * CELL
 /** Its tip is so high while it hangs there. */

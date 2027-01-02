@@ -660,6 +660,7 @@ export const crumbailiff: FoeGlass = {
         watches: mouth(8, 6),
         struck: mouth(13, 9),
         pants: panting,
+        hurt: roar,
         asleep: mouth(6, 4),
         lost: roar,
       },
@@ -675,6 +676,7 @@ export const crumbailiff: FoeGlass = {
         grits: lamps(EYES, "angry"),
         watches: lamps(EYES, "wide"),
         struck: lamps(EYES, "shut"),
+        hurt: lamps(EYES, "shut"),
         pants: lamps(EYES, "tired"),
         asleep: lamps(EYES, "tired"),
         lost: lamps(EYES, "wide"),
@@ -817,6 +819,21 @@ export const crumbailiff: FoeGlass = {
       steps: 5,
     },
   },
+  // The blow goes through its crust, and comes out at the top: lid, hat and egg.
+  winces: ({ much, away }) => ({
+    pie: { turn: away * much * 0.16, tall: -much * 0.12, wide: much * 0.1 },
+    lid: { turn: -much * 0.5, y: -much * 7 },
+    hat: { y: -much * 34, x: away * much * 8, turn: away * much * 0.5 },
+    filling: { y: -much * 13 },
+    nearWhisker: { turn: away * much * 0.9 },
+    farWhisker: { turn: away * much * 0.9 },
+    nearBrow: { y: -much * 8, turn: -much * 0.5 },
+    farBrow: { y: -much * 8, turn: much * 0.5 },
+    farArm: { turn: -much * 1.9 },
+    farHand: { turn: -much * 1.2 },
+    nearArm: { turn: much * 0.35 },
+    nearFoot: { y: -much * 9, x: much * 6, turn: -much * 0.45 },
+  }),
   stirs(moment) {
     const { foe, time, walked, ahead } = moment
     const { mood, attack, moodSteps } = foe

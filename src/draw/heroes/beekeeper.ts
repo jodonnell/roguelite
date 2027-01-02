@@ -6,6 +6,11 @@ import { alongLines, between, line, round, spot, wash } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { easeOut, overshoot } from "../pose"
+import {
+  beekeeperFaces,
+  beekeeperLife,
+  looseOnBeekeeper,
+} from "./beekeeperLife"
 import { oval } from "./faces"
 import type { HeroGlass } from "./figure"
 import {
@@ -386,7 +391,7 @@ const moves: Partial<Moves> = {
       bodyY: 2,
       helmTurn: 0.08 * near - lick * 0.07,
       helmX: 3 * near + lick * 2,
-      ...hold(62 + 46 * near, -58 + 34 * near, -1.2 - 0.98 * near),
+      ...hold(62 + 64 * near, -58 + 45 * near, -1.2 - 0.98 * near),
       farHandX: -42,
       farHandY: -58,
     }
@@ -492,7 +497,7 @@ const sprig: Glass = [
   }
 })
 
-const helm: Glass = [
+const veil: Glass = [
   {
     // One great veil from the brim to her elbows, and the light is in it.
     points: [
@@ -542,6 +547,8 @@ const helm: Glass = [
       ],
     },
   },
+]
+const helm: Glass = [
   {
     // It is put aside for her face, which is as round as a bun.
     points: [
@@ -605,38 +612,8 @@ const wail: Shape = {
   },
 }
 
-const body: Glass = [
-  {
-    // The hive, wound like a rope, and one sees each turn of it.
-    points: [
-      -30, 4, -56, 2, -71, -3, -76, -12, -85, -20, -83, -34, -88, -45, -83, -57,
-      -82, -69, -71, -78, -63, -89, -44, -92, -26, -82, -12, -40,
-    ],
-    colors: [HIVE.color],
-    light: 1.1,
-    outer: 5,
-    painted: {
-      ...HIVE,
-      round: 30,
-      strokes: [
-        ...between(
-          [-84, -16, -50, -9, -20, -8],
-          [-74, -75, -48, -71, -22, -73],
-          4,
-          (points) => line(points, 3, { strength: 0.8 }),
-        ),
-        wash([-80, -62, -72, -74, -52, -84], 7, 0.35, "light"),
-      ],
-    },
-  },
-  {
-    // It is warm in there.
-    points: round(-67, -34, 9, 11),
-    colors: ["#ffe27a"],
-    light: 1.7,
-    outer: 4,
-    painted: { deep: "#ff9a2a", high: "#fffbd8" },
-  },
+/** Her dress, with the strap and the jar: all that hangs from her shoulders. */
+const dress: Glass = [
   {
     points: [
       -24, -64, 0, -60, 26, -64, 36, -36, 50, 0, 44, 14, 22, 10, 4, 17, -16, 11,
@@ -693,6 +670,39 @@ const body: Glass = [
         wash([29, -8, 30, 1], 4, 0.6, "#fffbd8"),
       ],
     },
+  },
+]
+const hive: Glass = [
+  {
+    // The hive, wound like a rope, and one sees each turn of it.
+    points: [
+      -30, 4, -56, 2, -71, -3, -76, -12, -85, -20, -83, -34, -88, -45, -83, -57,
+      -82, -69, -71, -78, -63, -89, -44, -92, -26, -82, -12, -40,
+    ],
+    colors: [HIVE.color],
+    light: 1.1,
+    outer: 5,
+    painted: {
+      ...HIVE,
+      round: 30,
+      strokes: [
+        ...between(
+          [-84, -16, -50, -9, -20, -8],
+          [-74, -75, -48, -71, -22, -73],
+          4,
+          (points) => line(points, 3, { strength: 0.8 }),
+        ),
+        wash([-80, -62, -72, -74, -52, -84], 7, 0.35, "light"),
+      ],
+    },
+  },
+  {
+    // It is warm in there.
+    points: round(-67, -34, 9, 11),
+    colors: ["#ffe27a"],
+    light: 1.7,
+    outer: 4,
+    painted: { deep: "#ff9a2a", high: "#fffbd8" },
   },
 ]
 
@@ -792,6 +802,9 @@ export const beekeeper: HeroGlass = {
   },
   helm,
   hat,
+  life: beekeeperLife,
+  loose: looseOnBeekeeper({ veil, dress }),
+  faces: beekeeperFaces,
   tip: { glass: sprig, x: -30, y: -14 },
   cape: train,
   eyes: {
@@ -800,7 +813,7 @@ export const beekeeper: HeroGlass = {
     fierce: eyesIn("angry"),
     hurt: [...eyesIn("shut"), wail],
   },
-  body,
+  body: hive,
   nearArm: sleeve(LAVENDER, "#f2dcae"),
   farArm: sleeve("#6a40b8", "#c8ae8c"),
   nearLeg: bootOf("#a8643a", "#d8c094"),

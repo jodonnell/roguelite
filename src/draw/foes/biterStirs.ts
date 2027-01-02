@@ -5,6 +5,7 @@ import { OPENS } from "@/src/sim/foes/biter"
 import type { Foe } from "@/src/sim/foes/foe"
 import { mix, smoothFrom } from "../between"
 import type { FoeGlass } from "./figure"
+import { HURT, isReeling } from "./reeling"
 
 /*
  * All of a Biter that moves by itself: how it flies with a whole book to carry, licks its
@@ -272,6 +273,21 @@ const tastes = (at: number): Pose => {
   )
 }
 
+/** Its covers clatter on, and its wings beat the air for a hold. */
+const rattles = ({ stunSteps }: Foe): Pose => {
+  const much = Math.min(1, stunSteps / 12)
+  const beat = Math.sin(stunSteps * 1.25) * much
+  return merge(
+    {
+      body: { turn: beat * 0.05 },
+      nearWing: { turn: beat * 0.4 },
+      farWing: { turn: -beat * 0.4 },
+      tongue: { turn: beat * 0.3 },
+    },
+    jaws(beat * 0.05, beat * 0.05),
+  )
+}
+
 const sleeps = (time: number): Pose => {
   const breath = Math.sin(time * 0.05)
   return merge(
@@ -284,6 +300,7 @@ const acting = (foe: Foe, time: number, ahead: number, down: number): Pose => {
   if (foe.isAsleep) return sleeps(time)
   switch (foe.mood) {
     case "idle":
+      if (isReeling(foe)) return rattles(foe)
       if (foe.attack === HAIL) return tastes(hailedFor(foe))
       return flies(time, ahead, down)
     case "windup":
@@ -298,7 +315,7 @@ const acting = (foe: Foe, time: number, ahead: number, down: number): Pose => {
 /** What its eye says. */
 export const faceOf = (foe: Foe): string => {
   const { mood, moodSteps } = foe
-  if (foe.isAsleep) return "shut"
+  if (foe.isAsleep || foe.attack === HURT) return "shut"
   switch (mood) {
     case "idle":
       return "idle"

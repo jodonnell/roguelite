@@ -887,7 +887,7 @@ const isGleaming = ({ mood, moodSteps, attack }: Foe): boolean =>
     (mood === "rest" && moodSteps < 10))
 
 /** How its body is held, while it stands on all of its feet. */
-const STARTS = { x: -5, y: 9, turn: 0.03 }
+const STARTS = { x: -2, y: 7, turn: -0.03 }
 const STAMPS = { x: -18, y: -16, turn: 0.34 }
 const CHARGES = { y: -3, turn: 0.06 }
 const BRAKES = { x: 2, y: -6, turn: 0.15 }
@@ -1041,6 +1041,7 @@ export const candleback: FoeGlass = {
         windup: lamps(EYES, "angry"),
         strike: lamps(EYES, "angry"),
         rest: lamps(EYES, "tired"),
+        hurt: lamps(EYES, "shut"),
         crash: lamps(EYES, "dazed"),
         asleep: lamps(EYES, "shut"),
       },
@@ -1065,11 +1066,15 @@ export const candleback: FoeGlass = {
       steps: 14,
     },
     windup: {
-      // It starts: its light shrinks, its head comes up, and its feelers stand on end.
+      // It starts: its light shrinks, its head comes up, its back all but flies open, and
+      // its feelers stand on end.
       pose: {
         ...planted(STARTS),
         belly: STARTS,
-        head: { x: -12, y: -5, turn: -0.2 },
+        head: { x: -13, y: 4, turn: -0.12 },
+        jaw: { turn: 0.3 },
+        shell: { turn: 0.07 },
+        farShell: { turn: 0.12 },
         feelerNear: { turn: 0.35 },
         feelerFar: { turn: 0.15 },
         ...FOLDED,
@@ -1267,6 +1272,23 @@ export const candleback: FoeGlass = {
       ease: easeOut,
     },
   },
+  // It pulls in its head, its back jumps open, and its candles are all but blown out.
+  winces: ({ much, away }) => ({
+    belly: { x: away * much * 6, y: much * 5, turn: away * much * 0.08 },
+    shell: { turn: much * 0.42 },
+    farShell: { turn: much * 0.66 },
+    head: { x: -much * 20, y: -much * 4, turn: away * much * 0.34 },
+    jaw: { turn: much * 0.5 },
+    horn: { turn: -much * 0.16 },
+    feelerNear: { turn: -much * 0.9 },
+    feelerFar: { turn: -much * 0.9 },
+    leg2: { turn: -much * 0.5 },
+    leg5: { turn: -much * 0.35 },
+    ...allFlames((i) => ({
+      turn: away * much * (1 + i * 0.07),
+      tall: -much * 0.4,
+    })),
+  }),
   stirs({ foe, time, walked, ahead }) {
     const { mood, moodSteps, isAsleep, attack } = foe
     const isTrick = attack !== "" && attack !== CRASH

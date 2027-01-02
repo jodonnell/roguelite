@@ -429,6 +429,7 @@ export const gavelkind: FoeGlass = {
       on: "face",
       gazes: 5,
       wears: eyesOf,
+      falls: "wide",
       looks: {
         idle: lamps(EYES, "sly"),
         angry: lamps(EYES, "angry"),
@@ -443,6 +444,7 @@ export const gavelkind: FoeGlass = {
       on: "face",
       at: [0, 26],
       wears: mouthOf,
+      falls: "gasp",
       looks: { ...mouths, idle: mouths.line },
     },
     browBack: { on: "face", at: [-27, -30], glass: brow(-1) },

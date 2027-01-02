@@ -16,6 +16,7 @@ import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { type Ease, easeIn, easeOut, overshoot, thump } from "../pose"
 import type { FoeGlass } from "./figure"
+import { hurtOf, winceOf } from "./hurt"
 import { NO_LEAD } from "./pieces"
 
 const LEAF = "#44b04c"
@@ -368,13 +369,19 @@ const faceOf = (foe: Foe): Face => {
       if (moodSteps < 46) return "dazed"
       return moodSteps < PULLS_AT ? "tired" : "shut"
     case "idle":
+      if (winceOf(foe)) return winceOf(foe) === "shut" ? "shut" : "starts"
       return habit(foe, "leafs", LEAFS_FOR) > 0.5 ? "reads" : "idle"
   }
 }
 
 /** Only the one that it licks is shut. */
 const nearFaceOf = (foe: Foe): Face =>
-  habit(foe, "licks", LICKS_FOR) > 0.6 ? "shut" : faceOf(foe)
+  // The eye that was hit opens last.
+  foe.mood === "idle" && winceOf(foe)
+    ? "shut"
+    : habit(foe, "licks", LICKS_FOR) > 0.6
+      ? "shut"
+      : faceOf(foe)
 
 /** Whether its strap is open. Then all that it has in it can get out. */
 const isUndone = ({ mood, moodSteps, attack }: Foe) =>
@@ -584,6 +591,10 @@ type Stirs = NonNullable<FoeGlass["stirs"]>
 /** It thinks nothing of anybody yet: it breathes like an accordion, and has habits. */
 const lives: Stirs = ({ foe, time, walked, ahead }) => {
   const isWalking = Math.abs(ahead) > 0.1
+  const { jolt, left } = hurtOf(foe, time)
+  /** A blow goes up through it, book after book, and then they fall into place again. */
+  const blow = [jolt(), jolt(2), jolt(4), jolt(7)]
+  const claps = left > 0 ? Math.max(0, -jolt(5)) : 0
   const at = walked / 21
   const sway = (after: number) => (isWalking ? Math.sin(at - after) : 0)
   const lift = (way: number) =>
@@ -610,7 +621,7 @@ const lives: Stirs = ({ foe, time, walked, ahead }) => {
     all: {
       turn: sway(0) * 0.05,
       y: -drop * 4,
-      x: sway(0.3) * 3,
+      x: sway(0.3) * 3 - blow[0] * 3,
     },
     farBoot: {
       turn: -lift(1) * 0.34 + hop * 0.2,
@@ -625,29 +636,45 @@ const lives: Stirs = ({ foe, time, walked, ahead }) => {
     low: {
       turn: sway(0.5) * 0.03,
       y: 0.5 - breath(0) * 2,
-      tall: -hop * 0.1,
-      wide: -turns * 0.12,
+      tall: -hop * 0.1 - claps * 0.16,
+      wide: -turns * 0.12 + claps * 0.05,
+      x: -blow[0] * 5,
     },
     middle: {
-      x: -sway(0.9) * 7 + slump * 20 + breath(0.4) * 3 - minds * 7 + turns * 12,
+      x:
+        -sway(0.9) * 7 +
+        slump * 20 +
+        breath(0.4) * 3 -
+        minds * 7 +
+        turns * 12 -
+        blow[1] * 24,
       wide: -turns * 0.26,
-      y: -1 - breath(0.7) * 4.5 - hop * 2,
-      turn: slump * 0.05 + breath(0.8) * 0.012,
+      y: -1 - breath(0.7) * 4.5 - hop * 2 - Math.max(0, blow[1]) * 5,
+      turn: slump * 0.05 + breath(0.8) * 0.012 - blow[1] * 0.07,
     },
     top: {
       x:
-        -sway(1.4) * 9 - slump * 34 - breath(0.9) * 4 - minds * 11 + turns * 25,
+        -sway(1.4) * 9 -
+        slump * 34 -
+        breath(0.9) * 4 -
+        minds * 11 +
+        turns * 25 -
+        blow[2] * 30,
       wide: -turns * 0.42,
-      y: -0.5 - breath(1.4) * 4.5 + leafs * 3 - hop,
+      y: -0.5 - breath(1.4) * 4.5 + leafs * 3 - hop - Math.max(0, blow[2]) * 11,
       turn:
         -leafs * 0.13 -
         licks * 0.06 +
         sway(1.6) * 0.03 -
         slump * 0.09 -
         minds * 0.09 -
+        blow[2] * 0.15 -
         turns * 0.05,
     },
-    strap: { tall: 0.04 + breath(1.2) * 0.04, turn: slump * 0.07 },
+    strap: {
+      tall: 0.04 + breath(1.2) * 0.04 + Math.max(0, blow[2]) * 0.1,
+      turn: slump * 0.07 - blow[1] * 0.14,
+    },
     // Page after page runs past, and it follows each of them.
     ...Object.fromEntries(
       pageNames.map((name, i) => [
@@ -655,25 +682,33 @@ const lives: Stirs = ({ foe, time, walked, ahead }) => {
         {
           turn:
             leafs *
-            (0.15 + 0.17 * Math.max(0, Math.sin(time * 0.2 - i * 1.05))),
+              (0.15 + 0.17 * Math.max(0, Math.sin(time * 0.2 - i * 1.05))) -
+            // They are shaken out behind it.
+            Math.max(0, blow[3]) * 0.16 * i,
         },
       ]),
     ),
     lampFar: { x: leafs * Math.sin(time * 0.1) * 5, y: leafs * 3 },
     lampNear: { x: leafs * Math.sin(time * 0.1) * 5, y: leafs * 3 },
-    eyeFar: { x: -minds * 18 - turns * 16, y: -minds * 3 },
+    eyeFar: {
+      x: -minds * 18 - turns * 16 - blow[3] * 6,
+      y: -minds * 3 - Math.max(0, blow[3]) * 9,
+      tall: blow[3] * 0.16,
+    },
     eyeNear: {
-      x: -minds * 20 - turns * 12,
+      x: -minds * 20 - turns * 12 - blow[2] * 9,
       y: -minds * 5,
-      tall: -licks * 0.3,
+      tall: -licks * 0.3 - Math.max(0, blow[1]) * 0.25,
     },
     // It cleans its own eye, as a gecko does.
     tongue: {
-      turn: -licks * (2.25 + Math.sin(time * 0.35) * 0.16),
-      wide: licks * 0.25 - leafs * 0.3,
+      turn: -licks * (2.25 + Math.sin(time * 0.35) * 0.16) - blow[3] * 0.9,
+      wide: licks * 0.25 - leafs * 0.3 + Math.max(0, blow[2]) * 0.3,
       x: -licks * 24,
     },
-    bookmark: { turn: wag + sway(2) * 0.3 - minds * 0.3 - turns * 0.5 },
+    bookmark: {
+      turn: wag + sway(2) * 0.3 - minds * 0.3 - turns * 0.5 + blow[2],
+    },
   }
 }
 
@@ -892,6 +927,7 @@ export const omnibus: FoeGlass = {
       gazes: 4,
       looks: eye(-1),
       wears: faceOf,
+      falls: "starts",
     },
     eyeNear: { on: "top", at: [53, -41], glass: bulge },
     lampNear: {
@@ -902,6 +938,7 @@ export const omnibus: FoeGlass = {
       gazes: 4,
       looks: eye(1),
       wears: nearFaceOf,
+      falls: "starts",
     },
     // It tastes everything that it has read.
     tongue: {
