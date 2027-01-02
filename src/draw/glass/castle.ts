@@ -20,6 +20,7 @@ import { looksOf } from "@/src/draw/parts"
 import { isSlant } from "./cells"
 import { homeOf, isOpenAir } from "./homes"
 import { scatter } from "./noise"
+import { placeOf } from "./places"
 import type { RoomPlan } from "./room"
 import { type WindowName, windows } from "./windows"
 
@@ -237,6 +238,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   const willShut = room !== run.at && isShut
   const plan = planned(rooms[template])
   const { ledges, greats, slopes } = plan
+  const home = isOfThePart(run, room) ? run.part : undefined
   return {
     grid: lasting(willShut ? gridWith(plan, []) : grid, run.rooms[room]),
     leaves: findLeaves(plan.grid).map(({ column, row, length }) => ({
@@ -253,12 +255,12 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
     })),
     looks: { ledges, greats, slopes },
     mood: moodOf(run, seed, room),
-    ...(isOfThePart(run, room) && {
-      home: run.part,
+    ...(home !== undefined && {
+      home,
       // In the weighhouse the moon has sunk into its window.
-      outside:
-        template === "weighHouse" ? "moonless" : homeOf(run.part).outside,
+      outside: template === "weighHouse" ? "moonless" : homeOf(home).outside,
     }),
+    isPaper: !!placeOf(home, template)?.isPaper,
     seed: seed + room * 17,
     name: template,
     window: BOSS_WINDOWS[template] ?? names[windowAt(run, room, names.length)],

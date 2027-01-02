@@ -218,7 +218,7 @@ const kettle = (
 
 /** An oven in every other vault, and a kettle in the next. */
 const cutKitchen = ({ cells, seed, sheets, isTaken, cutPlain }: Wall) => {
-  cutPlain()
+  cutPlain(sheets.wall.cut)
   const over = highOver(cells)
   const { cut } = sheets.wall
   const at = (x: number, y: number) => toLayer("wall", cells, x, y)

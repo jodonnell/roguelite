@@ -17,6 +17,7 @@ import { type Alight, createAlight } from "./glass/alight"
 import { createArrival } from "./glass/arrival"
 import { createBurst } from "./glass/burst"
 import { isSlant, lineIn } from "./glass/cells"
+import { combNow, standOnPaper } from "./glass/edges"
 import { castleSeed, planOf, roomsAround } from "./glass/castle"
 import { type Light, sourceOf } from "./glass/filter"
 import { createHush } from "./glass/hush"
@@ -155,12 +156,17 @@ const CALM_SPEED = 0.02
 /** How bright dust is in a beam. */
 const DUST = 5
 const NOTE_STEPS = 90
+/** How much of the dusk of a fight light paper gets: with all of it, it would be no paper. */
+const PAPER_HELD = 0.45
 
 /** The part of the castle whose light a room has, counted from 1. What is hidden has none. */
 const areaOf = (shown: Shown | null) => (shown?.plan.home ?? -1) + 1
 
 /** What can be stood on, until the glass is there. */
-const drawGround = (g: Graphics, grid: Grid, mood: Mood) => {
+const drawGround = (g: Graphics, grid: Grid, mood: Mood, isPaper: boolean) => {
+  const stone = isPaper
+    ? { color: "#1a1826" }
+    : { color: mood.stone[0], alpha: 0.5 }
   g.clear()
   grid.forEach((cells, row) =>
     cells.forEach((cell, column) => {
@@ -171,20 +177,17 @@ const drawGround = (g: Graphics, grid: Grid, mood: Mood) => {
         const { left, right, isRoof } = line
         const end = isRoof ? y : y + CELL
         g.poly([x, y + left, x + CELL, y + right, x + CELL, end, x, end])
-        g.fill({ color: mood.stone[0], alpha: 0.5 })
+        g.fill(stone)
         if (isRoof) return
         g.moveTo(x, y + left + 9).lineTo(x + CELL, y + right + 9)
         g.stroke({ color: "#c99a35", width: 15 })
       } else if (cell === "solid") {
-        g.rect(x, y, CELL + 0.5, CELL + 0.5).fill({
-          color: mood.stone[0],
-          alpha: 0.5,
-        })
+        g.rect(x, y, CELL + 0.5, CELL + 0.5).fill(stone)
         const above = grid[row - 1]?.[column]
         const isTop = above && above !== "solid" && !isSlant(above)
         if (isTop) g.rect(x, y + 2, CELL + 0.5, 15).fill("#c99a35")
       } else if (cell === "platform") {
-        g.rect(x, y + 2, CELL + 0.5, 8).fill("#9fc0d4")
+        g.rect(x, y + 2, CELL + 0.5, 8).fill(isPaper ? combNow() : "#9fc0d4")
       }
     }),
   )
@@ -577,7 +580,8 @@ export const createRoomView = (): RoomView => {
     empty.clear()
     scene.showRoom(here.size, scatter(run.at, seed + 3) < 0.5)
     const mood: Mood = moods[here.plan.mood]
-    drawGround(ground, here.plan.grid, mood)
+    standOnPaper(!!here.plan.isPaper)
+    drawGround(ground, here.plan.grid, mood, !!here.plan.isPaper)
     ground.visible = true
     hangings.view.visible = false
     weather.show(moods[here.plan.outside ?? here.plan.mood].weather)
@@ -610,7 +614,8 @@ export const createRoomView = (): RoomView => {
       const alight = createAlight(frame, startColor)
       now.frame = frame
       now.alight = alight
-      now.wonLevel = wonLevelOf(frame)
+      // Paper is as bright as it gets: more of it would glare.
+      now.wonLevel = now.plan.isPaper ? 1 : wonLevelOf(frame)
       if (now.isClear) now.level = now.wonLevel
       // What came alight before the hero was here is so at once.
       if (now.isClear) alight.settle(0, 0, Infinity)
@@ -697,7 +702,7 @@ export const createRoomView = (): RoomView => {
     }
     if (now.isClear || color < 1) return
     now.isClear = true
-    dusk = fight * holdsBack()
+    dusk = fight * holdsBack() * (now.plan.isPaper ? PAPER_HELD : 1)
     const { x, y } = fallen.at(-1) ?? run.hero
     alight.spread(x, y, Infinity)
     if (lostFoes === 0) {
@@ -847,8 +852,9 @@ export const createRoomView = (): RoomView => {
         scene.showAlight(shown.alight, shown.frame.airColumns)
       }
       const held = fight * holdsBack()
+      const dim = held * (shown?.plan.isPaper ? PAPER_HELD : 1)
       // Where the light of a won room has not been yet, it is as dark as it was.
-      scene.hold(held, wave.at(), wave.keepsDusk() ? dusk : null)
+      scene.hold(dim, wave.at(), wave.keepsDusk() ? dusk : null)
       const settled = wave.isOver() ? 1 - fight : 0
       scene.setArea(areaOf(shown), settled, wave.keepsDusk())
       hush.draw(run)

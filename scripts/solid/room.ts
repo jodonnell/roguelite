@@ -163,11 +163,22 @@ type Finding = Readonly<{
 const LEAST_MOCK = 1.4
 /** So much brighter than what is over it an edge has to be to look like a floor. */
 const LEAST_STEP = 13
+/** On paper, which is so much brighter, the eye sees less of the same step. */
+const LEAST_STEP_ON_PAPER = 26
 
-const compare = ({ width, height, pixels }: Picture, grid: Grid) => {
+const compare = (
+  { width, height, pixels }: Picture,
+  grid: Grid,
+  /** On paper what is dark stands out, and not what is bright: see `paper.ts`. */
+  isPaper: boolean,
+) => {
   const found: Finding[] = []
+  const leastStep = isPaper ? LEAST_STEP_ON_PAPER : LEAST_STEP
   const bright = new Float32Array(width * height)
-  for (let i = 0; i < bright.length; i += 1) bright[i] = brightOf(pixels, i * 3)
+  for (let i = 0; i < bright.length; i += 1) {
+    const own = brightOf(pixels, i * 3)
+    bright[i] = isPaper ? 255 - own : own
+  }
   /** The mean of a small field, its ends left out. */
   const mean = (left: number, right: number, top: number, bottom: number) => {
     let [sum, count] = [0, 0]
@@ -214,7 +225,7 @@ const compare = ({ width, height, pixels }: Picture, grid: Grid) => {
     let sum = 0
     for (let x = 0; x <= width; x += 1) {
       const i = y * width + x
-      const isIn = x < width && step[i] >= LEAST_STEP && !taken[i]
+      const isIn = x < width && step[i] >= leastStep && !taken[i]
       if (isIn) {
         if (from < 0) [from, sum] = [x, 0]
         sum += step[i]
@@ -249,15 +260,19 @@ const compare = ({ width, height, pixels }: Picture, grid: Grid) => {
         const at = (from: number, to: number) =>
           mean(left + 10, left + 20, Math.round(y + from), Math.round(y + to))
         const over = at(-12, -4)
-        let lip = 0
+        const isGold = !isThin(grid[row][column])
+        let lip = over
+        let most = 0
         let where = 0
         for (let d = -8; d < 14; d += 1) {
           const one = at(d, d + 4)
-          if (one > lip) [lip, where] = [one, d]
+          most = Math.max(most, Math.abs(one - over))
+          // Gold stands out by its light on paper too.
+          if (isPaper && isGold ? one < lip : one > lip) [lip, where] = [one, d]
         }
         const place = { x: column, y: y / C, length: 1 }
-        if (lip - over < 55)
-          found.push({ kind: "dim", ...place, worth: 55 - lip + over })
+        const step = isPaper ? most : lip - over
+        if (step < 55) found.push({ kind: "dim", ...place, worth: 55 - step })
         else if (Math.abs(where) > 5)
           found.push({ kind: "off", ...place, worth: Math.abs(where) })
         if (isThin(grid[row][column]) && !isThin(grid[row + 1]?.[column])) {
@@ -326,7 +341,7 @@ export const look = (
   const plan = planOf(run, castleSeed(run), 0)
   let findings: Finding[] = []
   const picture = paint(plan, isLit, (ground) => {
-    if (isMeasured) findings = compare(ground, plan.grid)
+    if (isMeasured) findings = compare(ground, plan.grid, !!plan.isPaper)
   })
   if (isMarked) mark(picture, findings)
   return { part: run.part, findings, ...picture }
