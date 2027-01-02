@@ -7,8 +7,7 @@ Strips: [before](../shots/anim-butlerfly/before.jpg), [now](../shots/anim-butler
 1. He struts: knees high, chest out, nose up, and his tower sways after him. His feet stay where he sets them.
 2. In between he sets his bow right, strokes his moustache or looks down his nose, and he turns round with his wings after him.
 3. Each attack begins with a start: eyes wide, brows up, feelers back. Then he scowls.
-4. Each has an outline of its own: a sprinter in his blocks with the dome, a pitcher with a long flag of linen, a discus
-   thrower with his tray, heels in the floor at the cloth, as tall as he gets with the dome over you.
+4. Each has an outline of its own: a sprinter with the dome, a pitcher with his napkin, a discus thrower with his tray.
 5. Before he soars he folds his wings around himself and coils up into a chrysalis, which springs open.
 6. The last sign is always 14 steps before a blow: both feelers up, their lamps lit, wings wide, and a small service bell.
 7. He lets go at once, with a smear of linen or silver for 4 steps, goes too far, and finds his feet again.
