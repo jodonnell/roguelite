@@ -2,7 +2,7 @@ import { clamp } from "@/src/sim/between"
 import type { Foe } from "@/src/sim/foes/foe"
 import { FALLS_FOR, PICKED_UP, WINDUP } from "@/src/sim/foes/hushpuppet"
 import type { FoeGlass } from "./figure"
-import { isReeling } from "./reeling"
+import { isReeling } from "./flinch"
 
 /*
  * All of a Hushpuppet that moves by itself: how it drags itself along, turns round, and

@@ -11,7 +11,8 @@ import { between, line, ring, round, spot, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import { easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
-import { feel, onTop, rattle, recoil, winces } from "./reel"
+import { flinchOf, rattle, STIFF, winceOf } from "./flinch"
+import { together } from "./together"
 import { lamps } from "./lamps"
 import { NO_LEAD } from "./pieces"
 
@@ -324,7 +325,7 @@ const peeps = (foe: Foe) => foe.moodSteps < DROWSY || sleptFor(foe) >= SNORTS_AT
 
 const eyesOf = (foe: Foe): keyof typeof EYES => {
   const { mood, moodSteps, isAsleep } = foe
-  const winced = winces(foe)
+  const winced = winceOf(foe)
   if (winced) return winced === "shut" ? "tight" : "wide"
   if (isAsleep) return "idle"
   switch (mood) {
@@ -459,16 +460,17 @@ const LIES_OVER = 0.65
 const SMEARS = 5
 
 /** Struck in its sleep: its head goes back, its jaw rattles, and its cap is off for a moment. */
-const isHurt = (foe: Foe): Pose => {
-  const hurt = feel(foe)
-  const back = recoil(foe, hurt)
-  const rattles = rattle(foe, hurt, 1.5)
+const isHurt = ({ foe, time }: Parameters<Stirs>[0]): ReturnType<Stirs> => {
+  const flinch = flinchOf(foe, time, STIFF)
+  if (!flinch) return {}
+  const { much } = flinch
+  const rattles = rattle(flinch, 1.5)
   return {
-    bob: { x: -back * 7, wide: -back * 0.09, tall: back * 0.07 },
-    moon: { turn: -back * 0.34 },
-    jaw: { turn: Math.max(0, back) * 0.35 + rattles * 0.3 },
-    cap: { y: -Math.max(0, back) * 17, turn: -back * 0.2 },
-    eyes: { x: -back * 3 },
+    bob: { x: -much * 7, wide: -much * 0.09, tall: much * 0.07 },
+    moon: { turn: -much * 0.34 },
+    jaw: { turn: Math.max(0, much) * 0.35 + rattles * 0.3 },
+    cap: { y: -Math.max(0, much) * 17, turn: -much * 0.2 },
+    eyes: { x: -much * 3 },
   }
 }
 
@@ -592,7 +594,6 @@ const swings = ({ foe, time, ahead, down }: Moment): Pose => {
 /** The moon, as large as a barn door, asleep on its rod. Full, it hurts. */
 export const moonbob: FoeGlass = {
   scale: 1.25,
-  tells: true,
   trick: ["cap"],
   hovers: () => true,
   // So large a thing hardly gives.
@@ -844,7 +845,7 @@ export const moonbob: FoeGlass = {
       ease: easeOut,
     },
   },
-  stirs: (moment) => onTop(swings(moment), isHurt(moment.foe)),
+  stirs: (moment) => together(swings(moment), isHurt(moment)),
   glow: { color: "#b08a4a", floor: "#ffe8a0" },
   splinters: [WOOL, CAP, MOON, MOON_HIGH, BLUSH],
 }

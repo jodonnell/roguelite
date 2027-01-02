@@ -10,6 +10,7 @@ import {
 import { clamp01, mix, smoothFrom } from "../between"
 import { type Ease, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
+import { flinchOf, type TakesNoticed } from "./flinch"
 
 /*
  * All of an Eavesdropper that moves by itself: how it listens, laughs to itself, pulls
@@ -40,19 +41,14 @@ const wideOf = (foe: Foe) => {
   return wide / (NARROWED[since] ?? 1) - 1
 }
 
-/** So long it feels a blow. */
-const STINGS = 16
-type Felt = { health: number; left: number }
-const felt = new WeakMap<Foe, Felt>()
-const feels = (foe: Foe) => {
-  const last = felt.get(foe) ?? { health: foe.health, left: 0 }
-  const left = foe.health < last.health ? STINGS : Math.max(0, last.left - 1)
-  felt.set(foe, { health: foe.health, left })
-  // It goes on with an attack that it has begun, and one sees nothing else.
-  return foe.mood === "windup" || foe.mood === "strike" ? 0 : left / STINGS
+/** It feels the smallest sting, and shows nothing of it in an attack. */
+const STUNG: TakesNoticed = {
+  hardness: (lost) => (lost > 0 ? 1 : 0),
+  returns: (steps) => (1 - steps / 16) ** 2,
+  lasts: 17,
+  face: [17, 17],
+  inAttack: { windup: 0, strike: 0 },
 }
-/** A blow has just wiped the smile off its face. */
-export const isStung = (foe: Foe) => (felt.get(foe)?.left ?? 0) > 0
 
 /** From 0 up to 1, and down again. */
 const during = (at: number, from: number, to: number, fades = 14) =>
@@ -256,9 +252,9 @@ const added = (
 }
 
 export const eavesdropperStirs: Stirs = (moment) => {
-  const { foe } = moment
+  const { foe, time } = moment
   const pose = stirsIn(foe)(moment)
-  const sting = feels(foe) ** 2
+  const sting = flinchOf(foe, time, STUNG)?.much ?? 0
   return {
     ...pose,
     all: { wide: wideOf(foe) },

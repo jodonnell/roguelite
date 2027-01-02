@@ -273,7 +273,6 @@ const clapped = {
 /** A large old bell, and a ghost for all that: what Madam Carillon wears. */
 export const carillon: FoeGlass = {
   scale: 0.304,
-  tells: true,
   trick: ["clapper"],
   parts: {
     // It hangs from up here, and swings to and fro.

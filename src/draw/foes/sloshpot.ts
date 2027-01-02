@@ -371,7 +371,6 @@ const stirsIn = ({ mood, isAsleep }: Foe): Stirs => {
 /** A full pot of jam that is easily upset, and flies on its own two lids. */
 export const sloshpot: FoeGlass = {
   scale: 0.95,
-  tells: true,
   trick: ["ink", "blob", "ball", "smear"],
   parts: {
     pot: { at: [0, -6], hops: 0.3 },

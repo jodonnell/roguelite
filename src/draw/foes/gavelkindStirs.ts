@@ -9,7 +9,8 @@ import {
 } from "@/src/sim/foes/gavelkind"
 import { createSpring } from "../spring"
 import type { FoeGlass } from "./figure"
-import { countOf, hurtOf, together, winceOf } from "./hurt"
+import { blowsInARow, flinchOf, SLACK, winceOf } from "./flinch"
+import { together } from "./together"
 
 /*
  * All of a Gavelkind that moves by itself: how it swings along as if somebody carried it,
@@ -309,19 +310,20 @@ const OUTRAGED = 3
 
 /** Somebody has struck a judge: its face is knocked round the barrel, and its caps jump out. */
 const isStruck = (foe: Foe, time: number): Pose => {
-  const { jolt, left } = hurtOf(foe, time)
-  if (left === 0) return {}
-  const [now, late, last] = [jolt(), jolt(2), jolt(5)]
-  const isOutraged = countOf(foe) >= OUTRAGED
+  const flinch = flinchOf(foe, time, SLACK)
+  if (!flinch) return {}
+  const { much, muchLater, left } = flinch
+  const [late, last] = [2, 5].map(muchLater)
+  const isOutraged = blowsInARow(foe) >= OUTRAGED
   const rattles = Math.sin(time * 1.6) * left * left
   const up = isOutraged ? -7 : 17
   /** Boards hold it, if it is stuck. */
   const loose = stuckFor(foe) === null ? 1 : 0.35
   return {
-    hammer: { x: -now * 12 * loose, y: -now * 7, turn: -now * 0.17 * loose },
+    hammer: { x: -much * 12 * loose, y: -much * 7, turn: -much * 0.17 * loose },
     handle: { turn: late * 0.34 },
     grip: { turn: last * 0.5 },
-    face: { x: -now * 20, y: -late * 6, turn: -late * 0.2 },
+    face: { x: -much * 20, y: -late * 6, turn: -late * 0.2 },
     eyes: { x: -late * 5 },
     browBack: {
       x: -late * 4,
@@ -388,7 +390,7 @@ export const stirGavelkind: Stirs = ({ foe, time, ahead }) => {
   turnOn(self, foe, act.lean)
   const struck = isStruck(foe, time)
   const wince = stuckFor(foe) === null ? winceOf(foe) : undefined
-  const isOutraged = countOf(foe) >= OUTRAGED
+  const isOutraged = blowsInARow(foe) >= OUTRAGED
   self.eyes = wince === "wide" && isOutraged ? "angry" : (wince ?? act.eyes)
   self.mouth = wince ? (isOutraged ? "grit" : "gasp") : act.mouth
 

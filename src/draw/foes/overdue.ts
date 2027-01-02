@@ -15,7 +15,7 @@ import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 import { stirOverdue } from "./overdueStirs"
 import { NO_LEAD } from "./pieces"
-import { HURT, isReeling } from "./reeling"
+import { HURT, isReeling } from "./flinch"
 
 const GOWN = "#4c2eae"
 /** Further from her there is less and less of it. */
@@ -324,7 +324,6 @@ const eyesOf = (foe: Foe): string => {
 export const overdue: FoeGlass = {
   scale: 0.9,
   gives: 0.6,
-  tells: true,
   trick: ["bill"],
   acts: (foe) =>
     isReeling(foe) && foe.purse === 0

@@ -116,7 +116,6 @@ const on = (x: number, y: number) => ({ on: "egg", at: [x, y] }) as const
 export const yolkel: FoeGlass = {
   scale: 0.7,
   gives: 0.5,
-  tells: true,
   parts: {
     smear: {
       at: [0, -42],

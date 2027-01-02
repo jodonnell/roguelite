@@ -10,6 +10,7 @@ import {
 import { clamp01, smooth } from "../between"
 import type { Glass } from "../glass/paintPart"
 import type { FoeGlass } from "./figure"
+import { LORDLY } from "./flinch"
 import * as glass from "./trebleGlass"
 import { isEnding } from "./lastBreath"
 import { LAST_NOTE, OPENS, poses, SHUTS } from "./treblePoses"
@@ -256,7 +257,8 @@ const SHOULDER = { x: 41, y: -76 }
 /** A tall tin organ pipe, with a tiara, and her nose in the air. */
 export const treble: FoeGlass = {
   /** Tin rings: she quivers from her hem to her tiara, and both hands fly up. */
-  flinches: (flung) => ({
+  takes: LORDLY,
+  winces: ({ flung }) => ({
     hips: { x: flung() * 10 },
     body: { turn: flung() * 0.16 },
     head: { turn: flung(2) * 0.3, y: -Math.abs(flung(1)) * 7 },
@@ -269,7 +271,6 @@ export const treble: FoeGlass = {
   scale: SCALE,
   scatters: 2,
   gives: 0.7,
-  tells: true,
   trick: ["lip"],
   guards: ["body", "skirt"],
   parts: {

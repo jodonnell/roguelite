@@ -43,7 +43,6 @@ const whiskers = (y: number, curls: number) => ({
 })
 
 export const tallboyar: FoeGlass = {
-  tells: true,
   scale: 0.42,
   gives: 0.5,
   splinters: ["#d29554", "#8a5ab0", "#ffc83e", "#24967c", "#f4e8d0"],

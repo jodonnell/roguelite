@@ -230,33 +230,17 @@ export type Part = Readonly<{
   /** Shows it in its own colors, or glaring. */
   flash: (isFlashing: boolean) => void
 }>
-export type WarmPart = Part &
-  Readonly<{
-    /** How far it glows warm red from within, from 0 to 1. Its leads stay dark. */
-    warm: (part: number) => void
-  }>
-
-/** The light behind the glass of whoever is about to strike. */
-const WARMTH = "#ff3212"
+/** Its name from when foes glowed red, which `heroes/life/loose.ts` still uses. */
+export type WarmPart = Part
 
 /** Its glass is shown by itself as soon as it is painted. */
 const createGlassView = (
   glass: Glass,
   show: (textures: Textures) => Sprite | MeshRope | Mesh,
-): WarmPart => {
+): Part => {
   const view = new Container()
   let isGlaring = false
   let turnTo: Part["flash"] = () => {}
-  let warmth = 0
-  let light: Sprite | MeshRope | Mesh | null = null
-  let addLight: (() => Sprite | MeshRope | Mesh) | null = null
-  /** Most glass is never warm, so its light is only made when it is needed. */
-  const warmUp = () => {
-    if (warmth > 0) light ??= addLight?.() ?? null
-    if (!light) return
-    light.visible = warmth > 0 && !isGlaring
-    light.alpha = warmth
-  }
   const onDone = (textures: Textures) => {
     if (view.destroyed) return
     const picture = show(textures)
@@ -265,13 +249,6 @@ const createGlassView = (
     }
     turnTo(isGlaring)
     view.addChildAt(picture, 0)
-    addLight = () => {
-      const added = show(textures)
-      added.texture = textures.flash
-      added.tint = WARMTH
-      return view.addChildAt(added, 1)
-    }
-    warmUp()
   }
   preloader.want(glass, onDone, () => isShown(view))
   return {
@@ -280,18 +257,12 @@ const createGlassView = (
       if (isGlaring === isFlashing) return
       isGlaring = isFlashing
       turnTo(isFlashing)
-      warmUp()
-    },
-    warm(part) {
-      if (warmth === part) return
-      warmth = part
-      warmUp()
     },
   }
 }
 
 /** Until it is painted, its shapes are seen in plain colors. */
-export const createPart = (glass: Glass): WarmPart => {
+export const createPart = (glass: Glass): Part => {
   let sketch: Container | null = null
   const part = createGlassView(glass, ({ normal, left, top }) => {
     sketch?.destroy()
@@ -311,7 +282,7 @@ export const createPart = (glass: Glass): WarmPart => {
 export const createRibbon = (
   glass: Glass,
   points: PointData[],
-): WarmPart & Readonly<{ length: number }> => ({
+): Part & Readonly<{ length: number }> => ({
   length: sizeOf(glass).width,
   ...createGlassView(
     glass,
@@ -327,7 +298,7 @@ export const createRibbon = (
 export const createBand = (
   glass: Glass,
   spine: Spine,
-): WarmPart & Readonly<{ lay: () => void }> => {
+): Part & Readonly<{ lay: () => void }> => {
   const meshes: ReturnType<typeof createBandMesh>[] = []
   const part = createGlassView(glass, ({ normal }) => {
     const mesh = createBandMesh(normal, spine)

@@ -274,7 +274,6 @@ export const cousin: FoeGlass = {
       ],
     },
   },
-  tells: true,
   poses: {
     idle: { pose: { net: { turn: -1.66 } } },
     // The net goes back over his shoulder, and he leans after it.

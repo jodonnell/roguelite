@@ -5,7 +5,7 @@ import { OPENS } from "@/src/sim/foes/biter"
 import type { Foe } from "@/src/sim/foes/foe"
 import { mix, smoothFrom } from "../between"
 import type { FoeGlass } from "./figure"
-import { HURT, isReeling } from "./reeling"
+import { HURT, isReeling } from "./flinch"
 
 /*
  * All of a Biter that moves by itself: how it flies with a whole book to carry, licks its

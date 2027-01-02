@@ -2,7 +2,7 @@ import { clamp } from "@/src/sim/between"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CLOMP, clompOf, REST, WINDUP } from "@/src/sim/foes/lonesole"
 import type { FoeGlass } from "./figure"
-import { type Flinch, flinchOf, recoil, toss } from "./flinch"
+import { type Flinch, flinchOf, SPRINGY, toss } from "./flinch"
 import { together } from "./together"
 
 /*
@@ -249,7 +249,7 @@ const sinceTongue = (foe: Foe): number => {
 
 /** It folds like a bellows, its tongue flies out of it, and its toe goes up. */
 const flinches = (flinch: Flinch, since: number): Pose => {
-  const thrown = recoil(flinch)
+  const thrown = flinch.much
   const up = toss(flinch, 18)
   // Only as much as isn't out already.
   const tongue = Math.min(0.75, up * 1.2, since / HOLDS_TONGUE)
@@ -290,11 +290,11 @@ const acting = (foe: Foe, time: number, down: number, slant: number): Pose => {
 
 export const stirLonesole: Stirs = ({ foe, time, ahead, down }) => {
   const { since, slant } = lookAt(foe, ahead, down)
-  const flinch = flinchOf(foe)
+  const flinch = flinchOf(foe, time, SPRINGY)
   const inAgain = sinceTongue(foe)
   return together(
     turns(since),
     acting(foe, time, down, slant),
-    flinch && foe.mood !== "strike" ? flinches(flinch, inAgain) : {},
+    flinch ? flinches(flinch, inAgain) : {},
   )
 }

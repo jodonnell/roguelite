@@ -278,7 +278,6 @@ const mirrored = (glass: Glass): Glass =>
 export const gavelkind: FoeGlass = {
   scale: 1,
   gives: 0.6,
-  tells: true,
   parts: {
     trail: {
       isLost: true,

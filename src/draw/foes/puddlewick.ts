@@ -543,7 +543,6 @@ const ON_IT = { light: PALE, shine: 0 } as const
 /** An old candle, bent and run down into a skirt, with sleeves too long for it. */
 export const puddlewick: FoeGlass = {
   scale: 1,
-  tells: true,
   trick: ["flame"],
   parts: {
     farFoot: { at: [-26, 0], glass: foot },

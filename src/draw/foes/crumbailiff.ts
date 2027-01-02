@@ -602,7 +602,6 @@ const NO_PUFF = { wide: -1, tall: -1 }
 
 /** A pork pie in the hat of an office that nobody gave it. */
 export const crumbailiff: FoeGlass = {
-  tells: true,
   scale: 1.08,
   parts: {
     smear: {

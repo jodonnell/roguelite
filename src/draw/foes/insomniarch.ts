@@ -31,6 +31,7 @@ import {
   WHOLE,
 } from "./insomniarchGlass"
 import type { FoeGlass } from "./figure"
+import { LORDLY } from "./flinch"
 
 const DOWN = Math.PI / 2
 const NO = { wide: -1, tall: -1 }
@@ -56,7 +57,6 @@ const still = { pose: {} }
  * snuffer and the crook is in `src/draw/snuffer.ts`, and lies over him.
  */
 export const insomniarch: FoeGlass = {
-  tells: true,
   scale: SIZE,
   scatters: 2,
   gives: 0.35,
@@ -155,6 +155,7 @@ export const insomniarch: FoeGlass = {
     const pose = bodyOf(foe).step(foe, time, flung)
     return foe.cracks > 0 ? { ...pose, crown: NO } : pose
   },
-  flinches: true,
+  takes: LORDLY,
+  winces: true,
   splinters: [GOWN, BRASS, CAP, BEARD, "#ffd878"],
 }

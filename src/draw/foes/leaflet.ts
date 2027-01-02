@@ -6,7 +6,7 @@ import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { creep, easeIn, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
-import { isReeling } from "./reeling"
+import { isReeling } from "./flinch"
 import { NO_LEAD } from "./pieces"
 
 const CREAM = "#f6d890"
@@ -280,7 +280,6 @@ const HABITS = 560
 /** A page folded like a bird, no larger than a hand. There is never only one. */
 export const leaflet: FoeGlass = {
   scale: 0.48,
-  tells: true,
   trick: ["corner"],
   parts: {
     page: { at: [0, -44] },

@@ -23,7 +23,7 @@ import {
 } from "./alphabiteGlass"
 import { isTugging, stirAlphabite } from "./alphabiteStirs"
 import type { FoeGlass } from "./figure"
-import { winceOf } from "./hurt"
+import { winceOf } from "./flinch"
 
 type Pose = ReturnType<NonNullable<FoeGlass["stirs"]>>
 
@@ -75,7 +75,6 @@ const GONE = { wide: -1, tall: -1 }
 /** A letter that ran away from its word. */
 export const alphabite: FoeGlass = {
   scale: 0.74,
-  tells: true,
   parts: {
     smear: {
       isSeldom: true,

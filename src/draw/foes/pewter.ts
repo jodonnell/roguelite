@@ -336,7 +336,6 @@ const on = (part: string, x: number, y: number) =>
 export const pewter: FoeGlass = {
   scale: PEWTER_SCALE,
   gives: 0.25,
-  tells: true,
   parts: {
     // It falls round its front end, which is where this is fixed.
     smear: {

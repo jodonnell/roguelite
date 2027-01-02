@@ -327,7 +327,6 @@ const stirs: Stirs = (moment) => {
 export const vespergilt: FoeGlass = {
   scale: SCALE,
   gives: 0.6,
-  tells: true,
   guards: ["farWing", "nearWing"],
   parts: {
     streak: { isSeldom: true, isLost: true, light: "#ffc62e", glass: glass.streak }, // prettier-ignore

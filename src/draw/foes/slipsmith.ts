@@ -16,7 +16,8 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { easeIn, easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
-import { hurtOf, together, winceOf } from "./hurt"
+import { flinchOf, SLACK, winceOf } from "./flinch"
+import { together } from "./together"
 import { lamps } from "./lamps"
 import { disc, NIGHT, NO_LEAD } from "./pieces"
 
@@ -535,12 +536,12 @@ const HIDDEN = { wide: -1, tall: -1 }
 /** What its face says now, for its eyes and for its mouth. */
 type Face = "idle" | "starts" | "strains" | "holds" | "lets" | "spent"
 const faceOf = (foe: Foe): Face => {
-  const { mood, moodSteps, attack } = foe
+  const { mood, moodSteps, attack, isAsleep } = foe
   if (mood === "windup") {
     if (moodSteps < STARTS) return "starts"
     return moodSteps < PUMPED ? "strains" : "holds"
   }
-  if (mood === "strike" || winceOf(foe)) return "lets"
+  if (mood === "strike" || (!isAsleep && winceOf(foe))) return "lets"
   if (mood !== "rest") return "idle"
   return attack === "skid" ? "lets" : "spent"
 }
@@ -756,14 +757,15 @@ const waits: Stirs = ({ time, walked, ahead }) => {
 
 /** It is a can: a blow goes up through its spout, joint after joint, and out at the end. */
 const isStruck = ({ foe, time }: Parameters<Stirs>[0]): ReturnType<Stirs> => {
-  const { jolt, left } = hurtOf(foe, time)
-  if (left === 0) return {}
-  const [now, one, two, three, tip] = [0, 1, 3, 5, 7].map(jolt)
+  const flinch = flinchOf(foe, time, SLACK)
+  if (!flinch) return {}
+  const { much } = flinch
+  const [one, two, three, tip] = [1, 3, 5, 7].map(flinch.muchLater)
   return {
     can: {
-      turn: -now * 0.16,
-      x: -now * 6,
-      wide: -now * 0.13,
+      turn: -much * 0.16,
+      x: -much * 6,
+      wide: -much * 0.13,
       tall: one * 0.12,
     },
     nose: { turn: -one * 0.5 },
@@ -811,7 +813,6 @@ const acts: Stirs = (moment) => {
 /** An oilcan with an apron, always in a hurry on behalf of others. */
 export const slipsmith: FoeGlass = {
   scale: 0.9,
-  tells: true,
   parts: {
     farFoot: { at: [-32, 0], glass: foot },
     nearFoot: { at: [16, 0], glass: foot },

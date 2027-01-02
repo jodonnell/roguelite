@@ -11,7 +11,8 @@ import type { Glass } from "../glass/paintPart"
 import { flipped } from "../glass/shapes"
 import { easeIn, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { feel, onTop, rattle, recoil, winces } from "./reel"
+import { flinchOf, rattle, STIFF, winceOf } from "./flinch"
+import { together } from "./together"
 import { lamps } from "./lamps"
 import { NO_LEAD } from "./pieces"
 
@@ -321,7 +322,7 @@ const faceOf = (foe: Foe) => {
   const { mood, moodSteps, isAsleep } = foe
   if (isAsleep) return "asleep"
   if (isLent(foe)) return "startled"
-  const winced = winces(foe)
+  const winced = winceOf(foe)
   if (winced) return winced === "shut" ? "rings" : "startled"
   switch (mood) {
     case "idle": {
@@ -361,20 +362,21 @@ const CLOSED = { tall: -0.62 }
 type Stirs = NonNullable<FoeGlass["stirs"]>
 
 /** It is a bell: whoever strikes it makes it ring, from rim to rim, and its tongue flies about. */
-const isHurt = (foe: Foe): ReturnType<Stirs> => {
-  const hurt = feel(foe)
-  const back = recoil(foe, hurt)
-  const rings = rattle(foe, hurt, 2)
+const isHurt = ({ foe, time }: Parameters<Stirs>[0]): ReturnType<Stirs> => {
+  const flinch = flinchOf(foe, time, STIFF)
+  if (!flinch) return {}
+  const { much } = flinch
+  const rings = rattle(flinch, 2)
   return {
     bell: {
-      turn: -back * 0.5,
-      wide: rings * 0.26 + back * 0.05,
+      turn: -much * 0.5,
+      wide: rings * 0.26 + much * 0.05,
       tall: -rings * 0.22,
     },
-    mouth: { tall: Math.max(0, back) * 0.5 },
-    clapper: { turn: back * 1.1 },
-    leftWing: { turn: back * 0.9 },
-    rightWing: { turn: -back * 0.9 },
+    mouth: { tall: Math.max(0, much) * 0.5 },
+    clapper: { turn: much * 1.1 },
+    leftWing: { turn: much * 0.9 },
+    rightWing: { turn: -much * 0.9 },
   }
 }
 
@@ -496,7 +498,6 @@ const NO_GLOW = { light: CREAM, shine: 0 } as const
 
 /** A little bell with a mouth of its own, off its rope. One of many. */
 export const dingle: FoeGlass = {
-  tells: true,
   scale: 0.8,
   trick: ["clapper"],
   // So small a thing is flat after a blow.
@@ -755,6 +756,6 @@ export const dingle: FoeGlass = {
     },
   },
   acts: (foe) => (isLent(foe) ? "lent" : foe.attack),
-  stirs: (moment) => onTop(hovers(moment), isHurt(moment.foe)),
+  stirs: (moment) => together(hovers(moment), isHurt(moment)),
   splinters: [GOLD, GOLD_HIGH, TONGUE, CREAM],
 }

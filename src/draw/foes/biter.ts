@@ -9,7 +9,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { BITER_SCALE, faceOf, type Opens, stirBiter } from "./biterStirs"
 import type { FoeGlass } from "./figure"
 import { disc, NO_LEAD } from "./pieces"
-import { HURT, isReeling } from "./reeling"
+import { HURT, isReeling } from "./flinch"
 
 const WINE = "#74203a"
 const WINE_HIGH = "#e89058"
@@ -398,7 +398,6 @@ const opening = ({
 /** A heavy book that has grown teeth, and flies with its own pages. */
 export const biter: FoeGlass = {
   scale: BITER_SCALE,
-  tells: true,
   gives: 0.6,
   trick: ["tongue"],
   // Its later lunges, if it has a crown, are quicker.

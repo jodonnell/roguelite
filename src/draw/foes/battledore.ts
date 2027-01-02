@@ -17,7 +17,7 @@ import { ellipse, limb } from "../glass/shapes"
 import { creep, type Ease, easeIn, easeOut, overshoot } from "../pose"
 import { chick } from "./chick"
 import type { FoeGlass } from "./figure"
-import { type Flinch, flinchOf, isWincing, recoil, toss } from "./flinch"
+import { type Flinch, flinchOf, HURT, SPRINGY, toss, winceOf } from "./flinch"
 import { together } from "./together"
 
 const LACQUER = "#e2702a"
@@ -322,9 +322,6 @@ const sized = (glass: Glass, by: number): Glass =>
  * What it is up to.
  */
 
-/** What it does, by name, while it still feels a blow and has nothing else to do. */
-const HURT = "hurt"
-
 /** Of two that play with each other, one serves, and the other one waits for that. */
 const isServing = ({ attack, bond }: Foe) =>
   bond ? bond.isLead && bond.beat < 2 : !attack || attack === HURT
@@ -426,7 +423,7 @@ const faceOf = (foe: Foe): Face => {
 /** Two of them play with each other: see `pairs/doubles.ts`. */
 const playing = (foe: Foe) => {
   const { bond, mood, attack } = foe
-  if (!bond && !attack && mood === "idle" && isWincing(foe)) return HURT
+  if (!bond && !attack && mood === "idle" && winceOf(foe)) return HURT
   if (!bond || mood === "rest" || mood === "idle") return attack
   if (isServing(foe)) return ""
   // The other one waits while the first one serves.
@@ -597,7 +594,7 @@ const sleeps: Stirs = ({ time }) => {
 
 /** Its strings ring, and its head goes round its handle and back. */
 const flinches = (flinch: Flinch): Pose => {
-  const thrown = recoil(flinch) * flinch.away
+  const thrown = flinch.much * flinch.away
   const hum = hums(flinch.age) * flinch.hard
   const flung = toss(flinch, 22)
   return {
@@ -631,7 +628,6 @@ const draws: Ease = (part) =>
 /** A racket that hits with its own face, and has never got used to it. */
 export const battledore: FoeGlass = {
   scale: SCALE,
-  tells: true,
   grimaces: true,
   acts: playing,
   parts: {
@@ -1028,11 +1024,8 @@ export const battledore: FoeGlass = {
   },
   stirs(moment) {
     const { foe, time } = moment
-    const flinch = flinchOf(foe)
-    const pose = together(
-      stirsIn(foe)(moment),
-      flinch && foe.mood !== "strike" ? flinches(flinch) : {},
-    )
+    const flinch = flinchOf(foe, time, SPRINGY)
+    const pose = together(stirsIn(foe)(moment), flinch ? flinches(flinch) : {})
     if (!hasChick(foe)) return pose
     const chick = chickPlace(foe, time)
     // It is nearly lost, and holds on to a feather.

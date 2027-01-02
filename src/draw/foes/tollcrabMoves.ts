@@ -13,7 +13,7 @@ import { clamp01, mix, smooth } from "../between"
 import { createPoser } from "../pose"
 import { createSpring } from "../spring"
 import { isEnding, selfOf } from "./lastBreath"
-import type { Flung } from "./flung"
+import type { Flung } from "./flinch"
 import { aimOf, CALM, LAST_BELL, type Stance } from "./tollcrabActs"
 
 /*

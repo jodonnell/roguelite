@@ -3,7 +3,8 @@ import { letterOf, REST, WINDUP } from "@/src/sim/foes/alphabite"
 import type { Foe } from "@/src/sim/foes/foe"
 import { LOOKS_STEPS } from "@/src/sim/sight"
 import type { FoeGlass } from "./figure"
-import { hurtOf, together } from "./hurt"
+import { flinchOf, SLACK } from "./flinch"
+import { together } from "./together"
 
 /*
  * All of an Alphabite that moves by itself: how it waddles, turns round, chews, and tugs at
@@ -259,27 +260,28 @@ const isStuck = ({ foe: { moodSteps }, time }: Moment): Pose => {
 
 /** A blow throws its mouth open, and its flourish straightens out like a spring. */
 const isStruck = ({ foe, time }: Moment): Pose => {
-  const { jolt, left } = hurtOf(foe, time)
-  if (left === 0) return {}
-  const [now, late, last] = [jolt(), jolt(3), jolt(6)]
+  const flinch = flinchOf(foe, time, SLACK)
+  if (!flinch) return {}
+  const { much, muchLater, left } = flinch
+  const [late, last] = [3, 6].map(muchLater)
   const open = Math.max(0, late)
   const rings = Math.sin(time * 1.1) * left
   return {
     letter: {
-      turn: -now * 0.34,
-      y: -Math.max(0, now) * 12,
-      tall: now * 0.12,
-      wide: -now * 0.08,
+      turn: -much * 0.34,
+      y: -Math.max(0, much) * 12,
+      tall: much * 0.12,
+      wide: -much * 0.08,
     },
     upper: { turn: -open * 0.75 },
     lower: { turn: open * 0.12 },
     maw: { wide: open, tall: open * 0.75, turn: -open * 0.3 },
     tongue: { wide: open * 0.9, tall: open * 0.9, turn: -last * 0.5 },
-    flourish: { turn: now * 0.8 + rings * 0.12, wide: now * 0.2 },
+    flourish: { turn: much * 0.8 + rings * 0.12, wide: much * 0.2 },
     curl: { turn: late * 1.3 + rings * 0.35 },
     dot: { x: -late * 12, y: -open * 26 },
-    farFoot: { turn: -now * 0.9, y: -Math.max(0, now) * 7, x: -now * 5 },
-    nearFoot: { turn: -late * 1.1, y: -open * 11, x: now * 7 },
+    farFoot: { turn: -much * 0.9, y: -Math.max(0, much) * 7, x: -much * 5 },
+    nearFoot: { turn: -late * 1.1, y: -open * 11, x: much * 7 },
   }
 }
 

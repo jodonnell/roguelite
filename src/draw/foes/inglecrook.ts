@@ -564,7 +564,6 @@ export const inglecrook: FoeGlass = {
   // So heavy that a blow hardly shakes it.
   gives: 0.35,
   scale: 1.36,
-  tells: true,
   parts: {
     smear: {
       isLost: true,
