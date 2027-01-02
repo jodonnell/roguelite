@@ -339,6 +339,19 @@ const createView = (sparks: Sparks): KnackView => {
         })
         break
       }
+      // The same light as from a pie.
+      case "mend":
+        sparks.glow(event, 150, "#a5f08a", 24)
+        sparks.burst(event, {
+          count: 7,
+          colors: ["#c8ffb0", "#a5f08a", "#f4ffe8"],
+          vy: -5,
+          speed: 4,
+          size: 18,
+          gravity: -0.12,
+          life: 34,
+        })
+        break
       case "call":
         sparks.ring(event, 70, YARN_LIGHT)
         break

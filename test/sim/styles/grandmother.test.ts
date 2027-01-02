@@ -146,6 +146,20 @@ describe("the fencer's lunge", () => {
   })
 })
 
+describe("the fencer from above", () => {
+  it("comes down with her tip first, and it pings", () => {
+    const run = alone("grandmother")
+    const foe = still(run, 0)
+    foe.x = run.hero.x
+    Object.assign(run.hero, { y: run.hero.y - 4 * CELL, isGrounded: false })
+    const { health } = foe
+    const events = play(run, { down: true, attack: true }, 1)
+    events.push(...playUntil(run, () => foe.health < health, { down: true }))
+    expect(health - foe.health).toBeGreaterThan(0.7 * lostAt(reach * 0.9))
+    expect(whatOf(events)).toContain("tip")
+  })
+})
+
 describe("the fencer on guard", () => {
   it("walks back without turning her back on a foe", () => {
     const { run, foe } = facing(reach * 0.8)
@@ -269,6 +283,31 @@ describe("a riposte", () => {
       return health - foe.health
     })
     expect(lost[1]).toBeCloseTo(lost[0])
+  })
+
+  it("heals her a little, once for each, and never beyond all her health", () => {
+    const healedFrom = (health: number) => {
+      const { run, foe } = facing(reach * 0.8)
+      still(run, reach * 0.6)
+      stepOut(run, foe)
+      run.hero.health = health
+      const { events } = strike(run)
+      expect(whatOf(events)).toContain("riposte")
+      return { by: run.hero.health - health, told: whatOf(events) }
+    }
+    const { health } = heroes.grandmother.stats
+    const wounded = healedFrom(health / 2)
+    expect(wounded.by).toBeGreaterThan(0)
+    expect(wounded.by).toBeLessThan(health / 10)
+    expect(wounded.told.filter((what) => what === "mend")).toHaveLength(1)
+    const whole = healedFrom(health)
+    expect(whole.by).toBe(0)
+    expect(whole.told).not.toContain("mend")
+
+    const { run } = facing(reach * 0.8)
+    run.hero.health = health / 2
+    strike(run)
+    expect(run.hero.health).toBe(health / 2)
   })
 
   it("has to be earned: after a step back from nothing it is a plain lunge", () => {

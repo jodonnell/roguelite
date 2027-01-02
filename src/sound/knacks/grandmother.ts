@@ -43,6 +43,11 @@ export const grandmother: KnackSounds = {
     bell(synth, { pitch: 880, length: 0.9, loud: 0.24 })
     bell(synth, { pitch: 1318, after: 0.05, length: 1, loud: 0.16 })
   },
+  /** A spoon in a cup of tea: that did her good. */
+  mend(synth) {
+    bell(synth, { pitch: 784, after: 0.14, length: 0.22, loud: 0.13 })
+    bell(synth, { pitch: 1046, after: 0.22, length: 0.35, loud: 0.13 })
+  },
   /** The needle whistles, and the yarn runs off its ball. */
   throw(synth) {
     tone(synth, { from: 880, to: 1480, attack: 0.02, length: 0.17, loud: 0.13 })

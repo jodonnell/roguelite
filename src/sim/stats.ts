@@ -147,8 +147,6 @@ export type Stats = {
   answerFar: number
   /** How much harder a firefly stings each next foe. */
   helpingGrows: number
-  /** Nothing guards a foe from a blow after it has stood still. */
-  isMeant: boolean
   /** How fast it falls at most while jump is held, if that slows it at all. */
   floatSpeed: number | null
   /** It holds on to walls, slides down them slowly, and hops off them. */
@@ -274,7 +272,6 @@ export const PLAIN_STATS = {
   shellDamage: 0,
   answerFar: 0,
   helpingGrows: 1,
-  isMeant: false,
   floatSpeed: null,
   clings: false,
   wallRun: 0,

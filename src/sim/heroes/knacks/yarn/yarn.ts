@@ -100,6 +100,7 @@ export type YarnDeed =
   | "hang"
   | "evade"
   | "riposte"
+  | "mend"
   | "call"
   | "wind"
 
@@ -118,6 +119,7 @@ const FORCES: Readonly<Record<YarnDeed, number>> = {
   hang: 0.1,
   evade: 0.1,
   riposte: 0.4,
+  mend: 0,
   call: 0,
   wind: 0,
 }

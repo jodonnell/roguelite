@@ -1,4 +1,4 @@
-import { boxOf } from "@/src/sim/body"
+import { boxOf, middleOf } from "@/src/sim/body"
 import {
   hasAnswered,
   leapOff,
@@ -9,6 +9,7 @@ import {
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import { blowStats } from "@/src/sim/hero"
+import { feed } from "@/src/sim/tricks/honey"
 import type { Run } from "@/src/sim/state"
 import type { BlowKind, Knack } from "./knack"
 import { guardOf, isAtTip, shoveFor } from "./yarn/fencing"
@@ -41,6 +42,11 @@ const HEM_STUN = 22
 /** As in `hurt.ts`: what a blow throws back at. */
 const THROW_BACK = 13
 
+/** What an answer gives her back of all her health, however many it hits. */
+export const MENDS = 0.06
+/** From this level of the long look on, all on her thread feel all of an answer. */
+const SHARED_FROM = 3
+
 /** The weapon itself sews, whichever it is and however it gets there. */
 const SEWS: ReadonlySet<BlowKind> = new Set(["swing", "plunge", "throw"])
 
@@ -60,6 +66,14 @@ const evade = (run: Run, yarn: Yarn, { x, y }: Stood) => {
   yarn.stood = null
   mayAnswer(run.hero)
   tell(run, "evade", { x, y: y - run.hero.height / 2 })
+}
+
+/** A blow that she has answered does her good. */
+const mend = (run: Run) => {
+  const { hero, stats } = run
+  const { health } = hero
+  feed(run, Math.round(stats.health * MENDS))
+  if (hero.health > health) tell(run, "mend", middleOf(hero))
 }
 
 /** What the button does: she throws, tugs, or calls her yarn home. */
@@ -162,6 +176,7 @@ export const grandmother: Knack<GrandmotherKnack> = {
     const isLunge = kind === "swing" && stats.ownAttack === "grandmother"
     const isShove = isLunge && !isRiposte(hero) && !isAtTip(hero, stats, foe)
     if (kind === "swing" && isRiposte(hero)) {
+      if (hero.struck.length === 1) mend(run)
       hasAnswered(hero, isHeavy(foe))
       if (!isHeavy(foe)) daze(foe)
     } else if (isLunge) {
@@ -170,8 +185,13 @@ export const grandmother: Knack<GrandmotherKnack> = {
       if (isShove && isHeavy(foe)) leapOff(hero)
       tell(run, isShove ? "shove" : "tip", at)
     }
-    shareBlow(run, yarn, foe, damage)
-    if (kind === "plunge") yarn.hemSteps = HEM_STEPS
+    const isFeltByAll =
+      isRiposte(hero) && (run.levels.longLook ?? 0) >= SHARED_FROM
+    shareBlow(run, yarn, foe, damage, isFeltByAll ? 1 : undefined)
+    if (kind === "plunge") {
+      yarn.hemSteps = HEM_STEPS
+      if (!run.weapon) tell(run, "tip", { x: foe.x, y: foe.y - foe.height })
+    }
     if (!SEWS.has(kind) || isLight || foe.health <= 0) return
     if (isSewn(yarn, foe)) {
       if (kind === "swing") sewToWall(run, yarn)

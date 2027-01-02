@@ -2,6 +2,7 @@ import { shows } from "@/src/draw/shows"
 import { candleback } from "@/src/sim/foes/candleback"
 import { freshSpell } from "@/src/sim/conjure"
 import { CELL } from "@/src/sim/grid"
+import { mayAnswer } from "@/src/sim/heroes/styles/grandmother"
 import { hurtHero } from "@/src/sim/hurt"
 import { scatterGold } from "@/src/sim/loot"
 import { launch } from "@/src/sim/shots"
@@ -308,8 +309,9 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
     health: 60,
   },
   longLook: {
-    floor: "..@..c.....",
-    beats: [[90], [1, "attack"], [70]],
+    floor: "....@.c....",
+    beats: [[STANDS], [1, "dash"], [14], [1, "attack"], [70]],
+    happens: { [STANDS + 4]: ({ hero }) => mayAnswer(hero) },
     health: 200,
   },
   sixthBee: {
