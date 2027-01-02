@@ -8,6 +8,7 @@ import { ATTACKS as STENOTAPH } from "@/src/sim/foes/stenotaphAttacks"
 import { ATTACKS as TOLLCRAB } from "@/src/sim/foes/tollcrabAttacks"
 import { ATTACKS as TALLBOYAR } from "@/src/sim/foes/tallboyarAttacks"
 import { PULLS } from "@/src/sim/foes/tapewyrm"
+import { DON_STEPS } from "@/src/sim/foes/vespergilt"
 import type { LordName } from "@/src/sim/lords"
 
 /*
@@ -89,5 +90,5 @@ export const WINDUP_STEPS: Readonly<Record<string, number>> = {
   "treble yodel": 56,
   "treble rope": 48,
   "treble umbrella": 50,
-  "vespergilt dons": 54,
+  "vespergilt dons": DON_STEPS,
 }
