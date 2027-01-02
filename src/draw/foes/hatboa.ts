@@ -342,8 +342,9 @@ const brow = (size: number): Glass => [
 /** What its head leaves behind in the air: barbs of its own down, torn out long. */
 const wake = (color: string, high: string, by: number): Shape => ({
   points: [
-    [0, -46],
-    [-70, -43],
+    [0, -14],
+    [-36, -34],
+    [-80, -40],
     [-130, -36],
     [-74, -30],
     [-176, -18],
@@ -353,8 +354,9 @@ const wake = (color: string, high: string, by: number): Shape => ({
     [-168, 22],
     [-72, 30],
     [-122, 38],
-    [-66, 43],
-    [0, 46],
+    [-76, 38],
+    [-36, 30],
+    [0, 14],
   ].flatMap(([x, y]) => [x * by, y * by]),
   colors: [color],
   light: 1.25,
@@ -602,13 +604,20 @@ const leaning = (by: number) => ({
   leanHigh: by * 0.36,
 })
 
+/** Slowly up from a moment on, trembling, and down again all at once. */
+const heave = (steps: number, from: number) => {
+  const up = at(steps, from, from + 15)
+  const falls = at(steps, from + 15, from + 19)
+  return up === 0 ? 0 : (up + Math.sin(steps * 2) * 0.06) * (1 - falls ** 2)
+}
+
 /** Its little ways while it waits, in steps: a look around, and then its bow. */
 const HABITS = 400
 const PEEKS = [30, 150] as const
 const PRIMPS = [215, 325] as const
 const PEEKS_UP = 9
 /** Its lid never quite shuts: one has to see out. */
-const AJAR = 12
+const AJAR = 23
 
 type Act = Readonly<{ foe: Foe; time: number; walked: number; ahead: number }>
 
@@ -621,19 +630,29 @@ const feelsOf = ({ foe, time, walked, ahead }: Act): Feels => {
     const rested = restedFor(foe)
     const left = REST_STEPS - rested
     const pant = Math.sin(rested * 0.24)
+    const strains = heave(rested, 38) + heave(rested, 66)
     const isHome = left < REEL_STEPS
     return {
       ...CALM,
       hood: isHome ? 0.7 : 0.84 + pant * 0.05,
-      jaw: isHome ? 0.1 : 0.42 + pant * 0.16,
+      jaw: isHome ? 0.1 : 0.5 + pant * 0.24 - strains * 0.4,
       tongue: isHome ? 0 : 0.72,
       lick: 0.34 + pant * 0.08,
       brow: isHome ? 2 : 7 + pant * 1.5,
       frown: -0.32,
-      nod: isHome ? -0.35 : rested < DOWN_STEPS ? 0.55 : -0.03 + pant * 0.03,
+      nod: isHome
+        ? -0.35
+        : rested < DOWN_STEPS
+          ? 0.55
+          : -0.03 + pant * 0.04 - strains * 0.16,
       crush: isHome ? -0.05 : 0.035 + pant * 0.014,
       // It is being pulled over by its own head, and holds against it.
-      ...leaning(isHome ? -0.05 * Math.sin(left * 0.7) : 0.07 + pant * 0.006),
+      ...leaning(
+        isHome
+          ? -0.05 * Math.sin(left * 0.7)
+          : 0.07 + pant * 0.006 - strains * 0.03,
+      ),
+      worn: left < 9 ? 0 : 1,
       hatX: isHome ? 0 : -19,
       hatY: isHome ? -34 : -33 + pant * 2,
       hatTurn: isHome ? 0 : -0.3 + pant * 0.03,
@@ -697,7 +716,7 @@ const feelsOf = ({ foe, time, walked, ahead }: Act): Feels => {
       jaw: steps < 9 ? 1.15 : 0.9 - swell(steps, 9, 15) * 0.7,
       tongue: 0.8,
       lick: 0.1,
-      glow: 1,
+      glow: 0.75,
       brow: -2,
       frown: 0.5,
       nod: way,
@@ -814,8 +833,9 @@ const stepNeck = (
     }
     // Its head leads, and the rest of it comes after.
     const lag = 1 - i / (TUFTS - 1)
-    const stiff = isLoose ? 0.16 : 0.42 - lag * 0.16
-    const damp = isLoose ? 0.76 : 0.6 + lag * 0.08
+    const isReeled = isLoose && rested > REST_STEPS - REEL_STEPS
+    const stiff = isLoose && !isReeled ? 0.16 : 0.42 - lag * 0.16
+    const damp = isLoose && !isReeled ? 0.76 : 0.6 + lag * 0.08
     follow(across, toX, stiff, damp)
     follow(down, toY, stiff, damp)
   })
@@ -866,9 +886,14 @@ const poseOf = (body: Body, act: Act): Pose => {
     }
   })
   const [lastX, lastY] = neck[TUFTS - 1]
+  // It tries to get up, twice, and its head is too heavy.
+  const rested = isDown(foe) ? restedFor(foe) : 0
+  const tries = (by: number, i = TUFTS) =>
+    heave(rested, by) * 21 * Math.max(0, i / TUFTS - 0.45) * 1.8
+  const lifts = tries(38) + tries(66)
   const glance = Math.sin((time % HABITS) * 0.052) * 9 * peek
   const x = lastX + glance
-  const y = lastY - home * (21 + 7 * peek)
+  const y = lastY - home * (16 + 7 * peek) - lifts
   const nod = now("nod") + home * lean
   const jaw = Math.max(0, now("jaw"))
   const hood = now("hood")
@@ -876,7 +901,11 @@ const poseOf = (body: Body, act: Act): Pose => {
   // From the rim of its box onto its head, and back again.
   const onHead = turned(now("hatX"), now("hatY") * (1 + swells), nod)
   const hatX = (x + onHead[0]) * (1 - home) + rimX * home
-  const hatY = (y + onHead[1]) * (1 - home) + (rimY - AJAR - now("lift")) * home
+  // Whatever it does, it has its head under that lid.
+  const hatY = Math.min(
+    (y + onHead[1]) * (1 - home) + (rimY - AJAR - now("lift")) * home,
+    y - 24 + (1 - home) * 20,
+  )
   const worn = -0.14 * (1 - home) + swells * 0.5
   const glow = now("glow")
   const [, headDown] = body.neck[TUFTS - 1]

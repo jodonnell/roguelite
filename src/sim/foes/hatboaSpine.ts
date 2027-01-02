@@ -161,7 +161,7 @@ const bendOf = ({ mood, steps, aim, floor, isHung }: Moment): Bend => {
       const worn = wornOut(floor)
       const left = REST_STEPS - steps
       if (left < REEL_STEPS) {
-        const part = smooth(since(REEL_STEPS - left, 0, REEL_STEPS))
+        const part = smooth(since(REEL_STEPS - left, 0, REEL_STEPS - 6))
         // Up, and in over the rim again.
         const over = 4 * part * (1 - part) * 120
         return between(worn, INSIDE, part).map(([x, y], i) => [
