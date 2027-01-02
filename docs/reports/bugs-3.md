@@ -16,7 +16,7 @@ choosy: halls of any kind, the way home or a side hall may be missing, and last 
 ## Mended, each with a test that failed first
 
 1. **A champion began inside a ceiling:** 5 castles of 11,817, always the Overdue in `inkDrip`. It stays an ordinary one there
-   now: `docs/shots/bugs-3/overdue-before-now.jpg`. 10,341 castles later: none. Sieges had the same fault with an Omnibus.
+   now: `docs/shots/bugs-3/overdue-before-now.jpg`. 17,869 castles later: none. Sieges had the same fault with an Omnibus.
 2. **The second Lonesole boot could come in inside a wall.** Only in places I made up: no floor of the 77 halls does it.
 3. **An error of the graphics card in every picture** in `twinTowers`, from a glow that had shrunk to nothing. Nothing wrong
    was to be seen, but the card was asked to draw far too much. Gone in the browser.
@@ -24,12 +24,12 @@ choosy: halls of any kind, the way home or a side hall may be missing, and last 
 
 ## Played without finding more
 
-- Every lord with every hero (90 pairs), the bot with four times the damage: all beaten within 2 minutes. Another 1,023 fights
+- Every lord with every hero (90 pairs), the bot with four times the damage: all beaten within 2 minutes. Another 1,190 fights
   with mixed weapons, gear, finds, spells and ideas.
-- 1,487 runs with mishaps, 632 with big monsters in low rooms, at doors and in swarms of up to 14, some before the mending.
+- 1,648 runs with mishaps, 689 with big monsters in low rooms, at doors and in swarms of up to 14, some before the mending.
 - 113 sessions through all pages, with closing, leaving and going on. One session of 3 hours on end (35 heirs): no trouble,
   and neither the save, the memory nor the time for a step keeps growing.
-- 9 pages in a real browser, 85 to 130 s each: after mend 3, no errors.
+- 9 pages in a real browser, 85 to 130 s each: after mend 3, no errors. Last, 385 of these runs and 7,528 castles with the newest main.
 
 ## For other jobs, not touched
 
