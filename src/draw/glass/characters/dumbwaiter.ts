@@ -94,9 +94,9 @@ export const dumbwaiter: Character = {
           x(8.6),
           1.1,
           x(9.2),
-          14.9,
+          13.9,
           x(7.2),
-          14.9,
+          13.9,
           x(7.4),
           9.6,
           x(6),
@@ -119,19 +119,19 @@ export const dumbwaiter: Character = {
     }
     // What came up has its door open.
     for (const x of [11.8, 15.2])
-      beam(cut, [x, 1, x, 11], 4, { colors: CANE, lead: 3 })
-    slab(cut, [11.2, 10.9, 15.8, 15.9], {
+      beam(cut, [x, 1, x, 10], 4, { colors: CANE, lead: 3 })
+    slab(cut, [11.2, 9.9, 15.8, 14.9], {
       colors: PINE,
       light: 0.5,
       cut: upright(70),
       lead: 7,
     })
-    slab(cut, [11.8, 11.6, 15.2, 15.4], { colors: ["#4a2c38"], light: 0.34 })
-    hamper(cut, 3, 16, 3.2)
-    hamper(cut, 6.2, 16, 2.6)
+    slab(cut, [11.8, 10.6, 15.2, 14.4], { colors: ["#4a2c38"], light: 0.34 })
+    hamper(cut, 3, 15, 3.2)
+    hamper(cut, 6.2, 15, 2.6)
     // Both beams hang from the roof, by what it was once raised with.
     for (const [left, right, row, foot] of [
-      [14, 25, 7, 1],
+      [14, 27, 7, 1],
       [18, 26, 4, 1],
     ])
       for (const x of range(left + 0.5, right - 0.5, right - left - 1))
