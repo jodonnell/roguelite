@@ -12,7 +12,7 @@ import type { Glass } from "../glass/paintPart"
 import type { FoeGlass } from "./figure"
 import * as glass from "./trebleGlass"
 import { isEnding } from "./lastBreath"
-import { LAST_NOTE, poses, SHUTS } from "./treblePoses"
+import { LAST_NOTE, OPENS, poses, SHUTS } from "./treblePoses"
 
 const SCALE = 0.8
 /** Half of her height, and of her width, in the rules. */
@@ -137,6 +137,8 @@ const eyesOf = (foe: Foe): keyof typeof glass.eyes => {
   if (attack === "grief")
     return moodSteps < 16 ? "wide" : moodSteps < 78 ? "shut" : "sly"
   if (isSinging(foe)) return "shut"
+  if (attack === "entrance" && moodSteps < OPENS[2] + 13)
+    return moodSteps < OPENS[0] ? "shut" : "wide"
   return attack.startsWith("to ") ? "sly" : "idle"
 }
 const mouthOf = (foe: Foe): keyof typeof glass.mouths | undefined => {
@@ -443,7 +445,10 @@ export const treble: FoeGlass = {
       attack === "umbrella" && mood === "strike"
         ? Math.sin(moodSteps * 0.5) * 0.3
         : 0
-    const isWaiting = attack === "entrance" && moodSteps < ENTRANCE.waits
+    const isWaiting =
+      attack === "entrance" &&
+      moodSteps > OPENS[2] + 13 &&
+      moodSteps < ENTRANCE.waits
     const taps = isWaiting ? Math.max(0, Math.sin(time * 0.35)) : 0
     const sobs =
       attack === "grief" && moodSteps > 16 && moodSteps < 74
