@@ -1,12 +1,16 @@
 import type { Graphics } from "pixi.js"
-import { clamp } from "@/src/sim/between"
-import { mix, placeOf } from "../../between"
+import { TREADS } from "@/src/sim/champions/lonesole"
+import type { Foe } from "@/src/sim/foes/foe"
+import { placeOf } from "../../between"
 import { INK } from "../../look"
 import type { Realm } from "./realm"
 
 const LACE = "#f2dcae"
+/** The light of a sole, where it falls. */
+const LIGHT = "#ffd98a"
+const SHADOW = "#05031a"
 /** The laces are tied so far over the higher boot. */
-const KNOT = 96
+const KNOT = 64
 
 type Place = Readonly<{ x: number; y: number }>
 
@@ -56,29 +60,41 @@ const drawBow = (g: Graphics, { x, y }: Place, time: number) => {
   g.circle(x, y, 8).fill(LACE).stroke({ color: INK, width: 4 })
 }
 
-const DARK = "#07041a"
-/** From this far up, a thing casts its faintest shadow. */
-const HIGHEST = 620
-
-/** What hangs in the air darkens the floor under it, and more so the nearer it comes. */
-const castShadow = (
-  paint: Graphics,
-  { x, width }: Readonly<{ x: number; width: number }>,
-  floor: number,
-  up: number,
+/**
+ * The shadow of a boot that is up there, as large as the boot. It grows darker, and then the
+ * light of its sole falls into it.
+ */
+const drawUnder = (
+  g: Graphics,
+  { mood, moodSteps, aimY, x, y, width }: Foe,
 ) => {
-  const near = 1 - clamp(up / HIGHEST, 0, 1)
-  for (const [wide, alpha] of [
-    [1.25, 0.35],
-    [1, 0.55],
-  ] as const) {
-    const half = (width / 2) * wide * mix(0.75, 1, near)
-    const color = { color: DARK, alpha: alpha * mix(0.7, 1, near) }
-    paint.ellipse(x, floor, half, 11 * wide).fill(color)
-  }
+  if (mood !== "windup" && mood !== "strike") return
+  const isFalling = mood === "strike"
+  const comes = isFalling ? 1 : Math.min(1, moodSteps / 20)
+  const since = moodSteps - TREADS.claps
+  const lights = isFalling ? 1 : Math.max(0, Math.min(1, since / 6))
+  const near = Math.max(0, Math.min(1, 1 - (aimY - y) / 220))
+  const half = (width / 2) * (0.8 + comes * 0.15 + near * 0.1)
+  for (const [part, alpha] of [
+    [1.12, 0.3],
+    [1, 0.45],
+  ])
+    g.ellipse(x, aimY + 1, half * part, 13 * part).fill({
+      color: SHADOW,
+      alpha: alpha * comes,
+    })
+  for (const [part, alpha] of [
+    [0.95, 0.16],
+    [0.72, 0.24],
+    [0.45, 0.34],
+  ])
+    g.ellipse(x, aimY, half * part, 11 * part).fill({
+      color: LIGHT,
+      alpha: alpha * lights,
+    })
 }
 
-/** The laces between the two, and the shadow of the boot that is up. */
+/** The laces between the two, and the shadow of the one that is about to come down. */
 export const lonesole = (): Realm => {
   let knot: Place | null = null
   return {
@@ -87,10 +103,7 @@ export const lonesole = (): Realm => {
         const { x, y } = placeOf(foe, alpha)
         return { x, y: y - foe.height * 0.92 }
       })
-      for (const { mood, aimY, x, y, width } of lords) {
-        if (mood !== "windup" && mood !== "strike") continue
-        castShadow(paint, { x, width }, aimY, aimY - y)
-      }
+      for (const foe of lords) drawUnder(paint, foe)
       if (tops.length < 2) {
         knot = null
         return

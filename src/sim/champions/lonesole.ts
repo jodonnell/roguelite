@@ -15,7 +15,13 @@ const LONGEST_LIFT = 90
 const LIFT_SPEED = 13
 /** Every other time it treads where the hero is about to be. */
 const LEAD_STEPS = 22
-const WINDUP_STEPS = 48
+/**
+ * In which step of its wind-up up there it does what: it opens its mouth, claps it shut
+ * and is pulled up once more, always as long before, and is let go.
+ */
+export const TREADS = { claps: 36, falls: 50 } as const
+/** With such a heave. */
+const HEAVES = { steps: 6, speed: 4 } as const
 const FALL_SPEED = 26
 /** So long both stand before the next stride. */
 const STANDS_STEPS = 12
@@ -24,7 +30,7 @@ const LEAP_EVERY = 5
 /** So far aside of the hero each of them lands then. */
 const APART = 3 * CELL
 /** One alone is quicker, but out of breath after a few hops. */
-const ALONE = { lift: 18, windup: 32, hops: 3, rest: 80 } as const
+const ALONE = { lift: 18, hops: 3, rest: 80 } as const
 /** It has to be so far up for that. */
 const TRIPS_FROM = 1.6 * CELL
 const TRIPS_AFTER = 2
@@ -34,6 +40,17 @@ const otherOf = (foe: Foe, run: Run): Foe | undefined =>
   run.rooms[run.at].foes.find(
     (one) => one !== foe && one.reign && one.kind === foe.kind,
   )
+
+/** Its stocking and its crown can be hit too, wherever they fly to, and hurt nobody. */
+const stockingBox = ({ x, y, width, height, mood }: Foe) => {
+  const [aside, over] = mood === "rest" ? [112, 24] : [64, 124]
+  return {
+    left: x - width / 2 - aside,
+    right: x + width / 2 + aside,
+    top: y - height - over,
+    bottom: y - height * 0.4,
+  }
+}
 
 const isAloft = ({ mood, attack }: Foe) =>
   mood === "windup" || mood === "strike" || attack === "lifted"
@@ -147,7 +164,7 @@ const tangle = (foe: Foe, run: Run) => {
 /**
  * The two boots of a giant that nobody can see, tied together by their laces. It walks
  * after the hero, one foot up and one foot down, and now and then it leaps.
- * Mind the shadow on the floor, hit the one that stands, or dare to hit the one that is
+ * Mind the light under its sole, hit the one that stands, or dare to hit the one that is
  * up: twice, and they trip over each other.
  */
 export const lonesole: Champion = {
@@ -162,6 +179,7 @@ export const lonesole: Champion = {
   traits: {
     flies: true,
     softness: softWhenDazed,
+    parts: (foe) => [{ box: stockingBox(foe), hurts: false }],
     // It is only cut down by what happens in `feels`.
     onHit() {},
     feels(foe, run) {
@@ -177,7 +195,7 @@ export const lonesole: Champion = {
     },
   },
   trick: {
-    windupSteps: WINDUP_STEPS,
+    windupSteps: TREADS.falls,
     acts(foe, run) {
       switch (foe.mood) {
         case "idle": {
@@ -195,12 +213,11 @@ export const lonesole: Champion = {
           break
         }
         case "windup": {
-          const isAlone = !otherOf(foe, run)
+          const since = foe.moodSteps - TREADS.claps
+          const isHeaving = since >= 0 && since < HEAVES.steps
           foe.vx = 0
-          foe.vy = foe.moodSteps < 12 ? -1 : 0
-          if (foe.moodSteps >= (isAlone ? ALONE.windup : WINDUP_STEPS)) {
-            setMood(foe, "strike")
-          }
+          foe.vy = isHeaving ? -HEAVES.speed : foe.moodSteps < 12 ? -1 : 0
+          if (foe.moodSteps >= TREADS.falls) setMood(foe, "strike")
           break
         }
         case "strike": {

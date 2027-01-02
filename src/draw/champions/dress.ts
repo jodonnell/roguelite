@@ -29,6 +29,8 @@ type Dress = Readonly<{
   crown: string
   /** How large it is drawn, if not quite as much larger as it is. */
   fits?: number
+  /** What it is seen to do, if that isn't the name of its attack. */
+  acts?: FoeGlass["acts"]
   /** What moves all the time, if not as with its kind. */
   stirs?: FoeGlass["stirs"]
   /** The light that it throws, if not that of its kind. */
@@ -86,13 +88,15 @@ const mergePoses = (plain: Poses, more: Poses): Poses =>
           ...from,
           ...extra,
           pose: { ...from.pose, ...extra?.pose },
-          // What it holds otherwise stays so until the end of the mood.
-          ...(from.next && {
-            next: from.next.map((one) => ({
-              ...one,
-              pose: { ...one.pose, ...extra?.pose },
-            })),
-          }),
+          // What it holds otherwise stays so until the end of the mood, unless it has
+          // somewhere else to go from there.
+          ...(from.next &&
+            !extra?.next && {
+              next: from.next.map((one) => ({
+                ...one,
+                pose: { ...one.pose, ...extra?.pose },
+              })),
+            }),
         },
       ]
     }),
@@ -107,6 +111,7 @@ const dressUp = (
     poses = {},
     crown,
     fits = 1,
+    acts,
     stirs,
     glow,
     splinters,
@@ -137,6 +142,7 @@ const dressUp = (
     scale: (plain.scale ?? 0.7) * (champions[kind]?.size ?? 1) * fits,
     parts: { ...recolored, ...parts },
     poses: mergePoses(plain.poses, { ...hailing(crown), ...poses }),
+    acts: acts ?? plain.acts,
     stirs: stirs ?? plain.stirs,
     glow: glow ?? plain.glow,
     splinters,

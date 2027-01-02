@@ -1,5 +1,5 @@
 import type { FoeName } from "@/src/sim/foes"
-import { GOLD, WHITE } from "./look"
+import { GOLD } from "./look"
 import type { Shows, Tools } from "./show"
 
 /** Dough and flour. */
@@ -13,13 +13,11 @@ type Feats = Readonly<Record<string, (at: At, tools: Tools) => void>>
 /** What every champion does in the same way. */
 const COMMON: Feats = {
   /** It has been hit often enough. */
-  braces(at, { say, ring }) {
-    ring(at, 110, [...GOLD, WHITE], 14)
-    const over = { x: at.x, y: at.y - 60 }
-    say("Enough!", over, { color: "#ffcf4a", size: 0.8 })
+  braces(at, { glow, burst }) {
+    glow(at, 150, GOLD[0], 12)
+    burst(at, { count: 6, colors: GOLD, vy: -6, speed: 8, size: 20, life: 26 })
   },
-  dazed(at, { ring, glow, burst, shakeBy }) {
-    ring(at, 150, [...GOLD, WHITE], 18)
+  dazed(at, { glow, burst, shakeBy }) {
     glow(at, 170, GOLD[0], 14)
     burst(at, { count: 10, colors: GOLD, vy: -7, speed: 9, size: 22, life: 34 })
     shakeBy(16)
@@ -29,11 +27,10 @@ const COMMON: Feats = {
 /** What only one of them does, by the word that it has for it. */
 const FEATS: Partial<Record<FoeName, Feats>> = {
   lonesole: {
-    trips(at, { say, ring, glow, shakeBy }) {
-      ring(at, 130, GOLD, 14)
+    trips(at, { glow, burst, shakeBy }) {
       glow(at, 150, GOLD[0], 12)
-      const over = { x: at.x, y: at.y - 190 }
-      say("whoops!", over, { color: "#ecb4ff", size: 0.9 })
+      const colors = ["#f2dcae", "#ecb4ff"]
+      burst(at, { count: 9, colors, vy: -6, speed: 9, size: 22, life: 30 })
       shakeBy(14)
     },
   },
@@ -73,8 +70,7 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
     },
   },
   tapewyrm: {
-    snaps(at, { ring, shakeBy, burst }) {
-      ring(at, 150, TAPE, 16)
+    snaps(at, { shakeBy, burst }) {
       burst(at, {
         count: 12,
         colors: TAPE,
