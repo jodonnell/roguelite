@@ -575,11 +575,16 @@ export const RESTS: Readonly<Record<string, Act>> = {
 
 export const IDLES: Readonly<Record<string, Act>> = {
   "": [{ at: 0, steps: 12, to: {} }],
-  /** He has dozed off standing, as butlers do, and is up with a start. */
+  /**
+   * He sleeps in his wings, as in a chrysalis. Something stirs in there, he ducks, and out
+   * he comes as large as he gets. And then he bows, as this is still a dinner.
+   */
   wake: [
-    { at: 0, steps: 1, to: { head: 0.42, headY: 6, lean: 0.06, hipY: 5, near: 0.3, nearFar: 0.92, whisker: -0.4, feeler: -0.5, open: 0 } }, // prettier-ignore
-    { ...NOTICES, at: 44, to: { ...NOTICES.to, feeler: 0.5, near: 1.4, nearFar: 0.7, open: 0.5, lean: -0.1 } }, // prettier-ignore
-    { at: 56, steps: 12, to: { ...CALM, whisker: 0, feeler: 0, head: -0.05, headY: 0, lean: 0, hipY: 0, near: 1.2, nearFar: 0.36, open: 0.06 } }, // prettier-ignore
+    { at: 0, steps: 1, to: { head: 0.42, headY: 6, lean: 0.06, hipY: 14, near: 0.3, nearFar: 0.92, whisker: -0.4, feeler: -0.5, open: 0, cloak: 1 } }, // prettier-ignore
+    { at: 22, steps: 12, to: { hipY: 40, lean: 0.2, head: 0.6, headY: 10, nearX: -22, farX: 24, wide: 0.08, tall: -0.1 } }, // prettier-ignore
+    { at: 36, steps: 5, isAtOnce: true, ease: overshoot, to: { cloak: 0, hipY: -10, hipX: 0, lean: -0.3, head: -0.34, headY: -6, open: 1.2, lift: 0.9, near: -2.1, nearFar: 1, brow: 1.2, whisker: 1, feeler: 0.9, mouth: 0.8, wide: -0.05, tall: 0.1, nearToe: 0.6, farToe: 0.6 } }, // prettier-ignore
+    { at: 50, steps: 9, to: { hipX: -8, hipY: 16, lean: 0.62, head: 0.42, headY: 0, open: 0.95, lift: 0.5, near: 1.25, nearFar: 0.45, nearX: -28, nearToe: 0.2, farToe: 0, brow: 0.2, whisker: 0.3, feeler: 0.2, mouth: 0, wide: 0, tall: 0 } }, // prettier-ignore
+    { at: 62, steps: 9, ease: overshoot, to: { ...CALM, whisker: 0, feeler: 0, head: -0.1, headY: 0, lean: 0, hipX: 0, hipY: 0, near: 1.2, nearFar: 0.36, open: 0.3, lift: 0, nearX: -9, farX: 13 } }, // prettier-ignore
   ],
   /** A seam gives, and there they are. Nobody is more astonished than he is. */
   opens: [

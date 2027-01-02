@@ -171,10 +171,14 @@ const live = (s: Stance, moment: Moment, memory: Memory) => {
     s.brow += sniffs * 0.8 + strokes * 0.5
     s.lookX += 0.5
   }
-  if (attack === "wake" && moodSteps < 40) {
+  if (attack === "wake" && moodSteps < 36) {
     const nods = Math.sin(moodSteps * 0.12)
     s.head += nods * 0.07
     s.hipY += nods * 2
+    // It wants out.
+    const stirs = clamp((moodSteps - 14) / 20, 0, 1)
+    s.hipX += Math.sin(moodSteps * 1.3) * stirs * 7
+    s.lean += Math.sin(moodSteps * 1.3 - 0.7) * stirs * 0.06
   }
   if (attack === "breath" && moodSteps < 134) {
     const pants = Math.sin(moodSteps * 0.21)
@@ -391,7 +395,7 @@ const eyesOf = ({ mood, attack, moodSteps }: Foe) => {
   if (mood === "windup") return moodSteps < 9 ? "wide" : "angry"
   if (mood === "strike") return "angry"
   if (mood === "idle") {
-    if (attack === "wake") return moodSteps > 43 ? "wide" : "shut"
+    if (attack === "wake") return moodSteps > 60 ? "idle" : moodSteps > 34 ? "wide" : "shut"
     return attack === "crack" ? "wide" : "idle"
   }
   if (attack === "breath") return moodSteps > 138 ? "calm" : "idle"
