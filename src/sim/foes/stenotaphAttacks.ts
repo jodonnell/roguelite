@@ -13,15 +13,18 @@ export type Attack = Readonly<{
   restSteps: number
   /** What he does in each step of the wind-up, and how many of them are left. */
   aim?: (foe: Foe, run: Run, stepsLeft: number) => void
-  /** Its wind-up is never shorter than this, whatever the page. */
-  isSteady?: boolean
   /** Tells whether it is over. */
   strike: (foe: Foe, run: Run) => boolean
 }>
 
+/** So long before each of his blows his spectacles fall back onto his nose. */
+export const LAST_SIGN = 12
+/** And so long before it he lets go: his arm is there as the blow counts. */
+export const LETS_GO = 4
+
 /* The stamp: he comes down where the hero was. */
 export const FLIGHT_STEPS = 44
-const STAMP_WINDUP = 52
+const STAMP_WINDUP = 62
 const FLIES_HIGH = 330
 const LEAST_HIGH = 120
 /** Whoever is by as he lands is shaken off their feet: so far to each side. */
@@ -44,12 +47,12 @@ const RULE_HEIGHT = 40
 const RULED_AT = { low: 62, high: 196 } as const
 
 /* He falls flat on his face, and on whoever stays at his feet. */
-const LEANS_BACK = 56
+const LEANS_BACK = 70
 const FALLS_IN = 5
 const FLOP_STEPS = 12
 const FLOP_DAMAGE = 24
 /** So far before him he lies then, and so high he is. */
-export const LIES = { far: 245, high: 185 } as const
+export const LIES = { far: 290, high: 218 } as const
 /** With nobody to land on, he lies there for so long. */
 export const FLAT_STEPS = 130
 
@@ -57,7 +60,7 @@ export const FLAT_STEPS = 130
 /** For so long he takes down all that the hero does. */
 export const WRITES_STEPS = 90
 /** So long he clears his throat before it, while it gets up out of the book. */
-const AHEM_STEPS = 45
+const AHEM_STEPS = 54
 
 const widthOf = ({ rooms, at }: Run) => rooms[at].grid[0].length * CELL
 const gridOf = ({ rooms, at }: Run) => rooms[at].grid
@@ -151,7 +154,6 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   // What he reads is what hurts, and that is done by the great record.
   reads: {
     windupSteps: AHEM_STEPS,
-    isSteady: true,
     restSteps: 0,
     aim(foe, run) {
       const at = { x: foe.x, y: foe.y - foe.height }
@@ -161,7 +163,6 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   flop: {
     windupSteps: LEANS_BACK,
-    isSteady: true,
     restSteps: 40,
     strike(foe, run) {
       if (foe.moodSteps === FALLS_IN) {
@@ -175,7 +176,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
   },
   cross: {
-    windupSteps: 60,
+    windupSteps: 72,
     restSteps: 44,
     aim: penOn,
     strike(foe, run) {
@@ -186,7 +187,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
   },
   rule: {
-    windupSteps: 54,
+    windupSteps: 66,
     restSteps: 40,
     aim(foe) {
       if (foe.moodSteps === 1) setClerk(foe, { lines: clerkOf(foe).lines + 1 })
@@ -208,7 +209,7 @@ const ON_HIS_HEELS = 10
 export const READ_AFTER = WRITES_STEPS + AHEM_STEPS
 export const HOPS_AFTER = WRITES_STEPS + STAMP_WINDUP + FLIGHT_STEPS + 4
 /** From one leap of his to the next, with something else in between. */
-export const LEAPS_APART = 255
+export const LEAPS_APART = 282
 export const MEMOIR_AFTER = LEAPS_APART + ON_HIS_HEELS
 
 /** He lies on his face. */
@@ -231,11 +232,90 @@ export const isDangerous = (foe: Foe) =>
   foe.mood === "strike" &&
   (foe.attack !== "stamp" || foe.moodSteps > FLIGHT_STEPS / 2)
 
+/** From behind his feet to ahead of them, and from so low to so high. */
+type Reach = readonly [from: number, to: number, low: number, high: number]
+
+/**
+ * How far what he holds out reaches in all that he does. It is him, so a blow at it
+ * counts, and it hurts nobody: what does is his blow alone.
+ */
+const REACHES: Readonly<Record<string, readonly Reach[]>> = {
+  "idle wake": [[-120, 170, 0, 300]],
+  "idle notes": [[-120, 170, 0, 300]],
+  "idle ready": [[-230, 245, 0, 350]],
+  "idle crack": [[-315, 315, 0, 405]],
+  "windup stamp": [[-240, 240, 0, 340]],
+  "strike stamp": [[-300, 300, 0, 610]],
+  "windup flop": [[-335, 240, 0, 445]],
+  "strike flop": [[-240, 455, 0, 455]],
+  "windup cross": [
+    [-320, 240, 100, 340],
+    [-190, 130, 340, 700],
+  ],
+  "strike cross": [[-205, 500, 0, 390]],
+  "windup rule low": [[-525, 240, 0, 340]],
+  "strike rule low": [[-235, 550, 0, 330]],
+  "windup rule high": [[-235, 260, 100, 480]],
+  "strike rule high": [[-235, 510, 60, 540]],
+  "windup reads": [[-250, 245, 0, 420]],
+  "strike reads": [[-205, 245, 0, 425]],
+  "windup stop": [
+    [-245, 250, 100, 480],
+    [20, 190, 480, 745],
+  ],
+  "strike stop": [[-225, 365, 0, 460]],
+  "windup stays": [[-305, 645, 120, 355]],
+  "strike stays": [[-280, 525, 0, 330]],
+  "rest caught": [[-300, 190, 0, 365]],
+  "rest stamp": [[-165, 255, 0, 385]],
+  "rest cross": [[-185, 400, 0, 350]],
+  "rest stop": [[-205, 350, 0, 300]],
+  "rest stays": [[-220, 415, 0, 300]],
+  "rest rule low": [[-230, 475, 0, 310]],
+  "rest rule high": [[-230, 445, 0, 310]],
+  rest: [[-230, 285, 0, 330]],
+}
+/** So soon after a blow his arm hangs down again. */
+const DROPS_IN = 12
+/** The arm that lies before him on the floor. */
+const LYING_ARM: Reach = [LIES.far, 410, 0, 130]
+
+const hasLetGo = ({ attack, moodSteps }: Foe) =>
+  moodSteps >= (ATTACKS[attack]?.windupSteps ?? Infinity) - LETS_GO - 1
+
+const reachesOf = (foe: Foe): readonly Reach[] => {
+  const { mood, attack, moodSteps } = foe
+  if (isLying(foe)) return [LYING_ARM]
+  const isCaught = attack === "caught"
+  if (mood === "rest" && !isCaught && moodSteps >= DROPS_IN) return REACHES.rest
+  const line = attack === "rule" ? ` ${ruleOf(foe)}` : ""
+  const reach = REACHES[`${mood} ${attack}${line}`] ?? REACHES[mood] ?? []
+  if (mood !== "windup" || !hasLetGo(foe)) return reach
+  return [...reach, ...(REACHES[`strike ${attack}${line}`] ?? [])]
+}
+
+const partOf = ({ x, y, facing }: Foe, reach: Reach): Part => {
+  const [from, to, low, high] = reach
+  const sides = [x + from * facing, x + to * facing]
+  const box = {
+    left: Math.min(...sides),
+    right: Math.max(...sides),
+    top: y - high,
+    bottom: y - low,
+  }
+  return { box, hurts: false }
+}
+
 const hard = (box: Box): Part => ({ box, hurts: true, isHard: true })
 
 /** What hurts beside his body, or instead of it. */
 export const partsOf = (foe: Foe): readonly Part[] => {
-  if (isLying(foe)) return [{ box: lyingBox(foe), hurts: false, isHard: true }]
+  const held = reachesOf(foe).map((reach) => partOf(foe, reach))
+  if (!isLying(foe)) return [...held, ...strokesIn(foe)]
+  return [{ box: lyingBox(foe), hurts: false, isHard: true }, ...held]
+}
+
+const strokesIn = (foe: Foe): readonly Part[] => {
   if (foe.mood !== "strike") return []
   if (foe.attack === "cross") return crossAt(foe.aimX, foe.aimY).map(hard)
   if (foe.attack === "rule") return [hard(ruledBox(foe))]
