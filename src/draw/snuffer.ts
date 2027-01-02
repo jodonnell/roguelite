@@ -159,10 +159,6 @@ const within = (held: Held | null, { rooms, at }: Run): Held | null => {
 
 const JOINTS = 8
 const GHOSTS = [0.5, 0.32, 0.16]
-/** So far the light of the snuffer falls at most. */
-const FALLS = 620
-const SLICES = 4
-const SIDES = [1, 0.8, 0.54]
 
 /** From its hands to the curl, as an arrow that has a length and a way. */
 const armOf = ({ near, far, curl }: Held) => {
@@ -342,36 +338,6 @@ export const createSnufferView = () => {
         grip.position.set(at.x, at.y)
         grip.rotation = way
         grip.scale.set(SIZE, SIZE * now.facing)
-      }
-
-      // A candle has burnt under it for so long that it has some light left. It falls out of
-      // it onto whoever is below.
-      if (light > 0.02 && him.attack === "snuff") {
-        const rim = { x: ring.x, y: ring.y + (high + 6) * now.cone.tall }
-        const far = Math.min(FALLS, him.y - rim.y)
-        if (far > 4) {
-          // Brightest right below it, and soft at its sides.
-          for (let down = 0; down < SLICES; down += 1) {
-            const [a, b] = [down / SLICES, (down + 1) / SLICES]
-            for (const wide of SIDES) {
-              const [top, foot] = [a, b].map(
-                (part) => half * wide * (0.82 + part * 0.24),
-              )
-              shine
-                .poly([
-                  rim.x - top,
-                  rim.y - 8 + a * far,
-                  rim.x + top,
-                  rim.y - 8 + a * far,
-                  rim.x + foot,
-                  rim.y - 8 + b * far,
-                  rim.x - foot,
-                  rim.y - 8 + b * far,
-                ])
-                .fill({ color: LIGHT, alpha: 0.1 * light * (1 - a * 0.75) })
-            }
-          }
-        }
       }
     },
   }
