@@ -12,7 +12,6 @@ import type { Finds } from "./finds/find"
 import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
 import type { Company } from "./folk/folk"
-import type { Fun } from "./fun/fun"
 import type { Piece } from "./furniture/piece"
 import type { Gear } from "./gear/bag"
 import type { Cell, Grid } from "./grid"
@@ -216,8 +215,6 @@ export type Run = {
   felledWith: ShotLook | "attack" | "touch" | null
   /** Nothing fells the hero: see `debug.ts`. The plain game has none of that. */
   cannotFall?: boolean
-  /** An idea that is only tried out: see `fun/`. The plain game has none. */
-  fun?: Fun
   /** What happened in the last step. */
   events: GameEvent[]
 }

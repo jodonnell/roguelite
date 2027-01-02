@@ -49,8 +49,6 @@ import {
 import { meetAgain, useKeepsakes } from "./folk/keepsakes"
 import { stepFolk } from "./folk/stepFolk"
 import { stepTalk } from "./folk/talk"
-import { createFun, stepFun } from "./fun"
-import type { FunName } from "./fun/fun"
 import { stepGale } from "./gale"
 import { createGear, type GearOptions } from "./gear/bag"
 import { placePieces } from "./gear/ground"
@@ -186,8 +184,6 @@ type RunOptions = Readonly<{
   hoard?: Hoard
   /** Who has the hat and half of the gold of the heir before. */
   luck?: Luck
-  /** An idea that is only tried out. */
-  fun?: FunName
 }>
 
 /** The lessons, and the front hall before them. */
@@ -237,7 +233,6 @@ export const startRun = ({
   holds: wanted,
   hoard,
   luck = NO_LUCK,
-  fun,
 }: RunOptions): Run => {
   const keeper = { random }
   // Some of them change while it is on its way.
@@ -406,7 +401,6 @@ export const startRun = ({
     felledWith: null,
     events: [],
     ...(cannotFall && { cannotFall }),
-    ...(fun && { fun: createFun(fun) }),
   }
   run.hero.facing = place.x < door.box.left ? 1 : -1
   // It walks in, and then it is for the player to say where to.
@@ -557,5 +551,4 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepSleepers(run)
   stepTrial(run)
   stepRevenge(run)
-  stepFun(run)
 }

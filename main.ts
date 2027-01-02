@@ -20,7 +20,6 @@ import {
 import { dayOf } from "./src/session/day"
 import { createDebugDesk } from "./src/session/debug"
 import { createFullScreen } from "./src/session/fullScreen"
-import { funStorage, heroAsked } from "./src/session/fun"
 import { createGame } from "./src/session/game"
 import { askForNames, createKeyNames } from "./src/session/keyNames"
 import { createLoop } from "./src/session/loop"
@@ -38,7 +37,6 @@ import { openReplayStore } from "./src/session/replay/store"
 import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
-import { isFunName } from "./src/sim/fun/fun"
 import { goToHall } from "./src/sim/hidden/lay"
 import { createSound } from "./src/sound/sound"
 
@@ -61,22 +59,15 @@ const startGame = async () => {
   })
   const today = () => dayOf(new Date())
   const seed = Number(query.get("seed") ?? Date.now())
-  const wanted = query.has("debug") ? query.get("fun") : null
-  const fun = isFunName(wanted) ? wanted : null
   const oomph = oomphIn(query)
   chooseOomph(oomph)
   const stopLonger = oomph && query.has("stop") ? createLongStop() : null
-  const storageOfIdea = () => {
-    if (fun) return funStorage(storage, fun, seed)
-    return oomph ? oomphStorage(storage, seed) : storage
-  }
   const game = createGame({
-    storage: storageOfIdea(),
+    storage: oomph ? oomphStorage(storage, seed) : storage,
     seed,
     today,
     // What is only tried out isn't written down.
-    recorder: fun || oomph ? undefined : recorder,
-    ...(fun && { fun: { name: fun, hero: heroAsked(query.get("hero")) } }),
+    recorder: oomph ? undefined : recorder,
     // Written there by vite.config.ts.
     version:
       document.querySelector<HTMLMetaElement>("meta[name=rules]")?.content,

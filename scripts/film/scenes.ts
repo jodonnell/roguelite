@@ -72,7 +72,6 @@ import { underRoofFilms } from "./underRoof"
 import { warhorseFilms } from "./warhorse"
 import { warningFilms } from "./warnings"
 import { wayBackFilms } from "./wayBack"
-import { wildFights } from "./wildFight"
 
 /** What is in them is told where they are made. */
 export type { Scene }
@@ -154,6 +153,5 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...warhorseFilms,
   ...warningFilms,
   ...wayBackFilms,
-  ...wildFights,
   ...witchScenes,
 }

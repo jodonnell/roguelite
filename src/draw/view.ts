@@ -48,7 +48,6 @@ import { createLeavesView } from "./leaves"
 import { createLordDoorsView } from "./lordDoors"
 import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
-import { createFunView } from "./fun"
 import { createFriendView } from "./friend"
 import { createIris } from "./iris"
 import { createDoorEyesView } from "./hunter/doorEyes"
@@ -161,7 +160,6 @@ export const createView = (
   const oomph = createOomph({ comfort, flashes, room, hero })
   const haste = createHasteView()
   const sweep = createSweepView(hero.view)
-  const fun = createFunView()
   const plate = createPlate()
   const greeting = createGreetingView()
   const lucky = createLuckyView()
@@ -233,7 +231,6 @@ export const createView = (
     createTableclothView(),
     createKettlesView(),
     createRunawaysView(),
-    { view: fun.back },
     createBedtimeView(),
     createLastSupperView(),
     foes,
@@ -329,7 +326,6 @@ export const createView = (
     { view: folk.words },
     homeward,
     createBellWords(hands),
-    { view: fun.front, step: fun.step, draw: fun.draw },
   ]
   /**
    * What is as bright and as large as a foe, and is nobody to fight: each goes back into
