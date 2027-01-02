@@ -86,6 +86,14 @@ describe("a string under a bow", () => {
     }
   })
 
+  it("never howls, as high and as near the bridge as it is ever bowed", () => {
+    const person = { ...PERSON, wanders: 5, sways: 0.16 }
+    const usual = loudnessOf(between(play([note(1244.5, 0.5)]), 0.7, 1.4))
+    const heard = play([note(1244.5, 1.2)], person)
+    const most = heard.reduce((top, one) => Math.max(top, Math.abs(one)), 0)
+    expect(most).toBeLessThan(usual * 15)
+  })
+
   it("is brighter the louder it is", () => {
     const [soft, loud] = [0.1, 0.9].map((how) => {
       const heard = between(play([note(440, how)]), 0.7, 1.4)

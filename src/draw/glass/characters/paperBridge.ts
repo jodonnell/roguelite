@@ -327,13 +327,12 @@ export const paperBridge: Character = {
       lead: 8,
     })
     // Sails first, then what they hang from
-    sail(cut, 1880, 640, 380, 300)
-    sail(cut, 1500, 820, 330, 300)
-    sail(cut, 2800, 640, 460, 300)
-    sail(cut, 2400, 820, 350, 300)
+    sail(cut, 1680, 1000, 660, 250)
+    sail(cut, 2610, 640, 720, 300)
+    sail(cut, 2640, 1000, 780, 250)
     sail(cut, 2920, 272, 360, 300)
     for (const [x, top] of [
-      [1680, 470],
+      [1680, 760],
       [2580, 130],
     ]) {
       cut(limb([x, DECK, x, top], [23, 13]), {
@@ -352,10 +351,10 @@ export const paperBridge: Character = {
     }
     // Shrouds, from the mastheads to the deck
     for (const [x, y, to] of [
-      [1680, 500, 1180],
+      [1680, 790, 1180],
       [2580, 170, 1960],
       [2580, 170, 3480],
-      [1680, 500, 2080],
+      [1680, 790, 2080],
     ]) {
       cut(limb([x, y, to, DECK], [4, 4]), {
         colors: MAST,
@@ -378,15 +377,13 @@ export const paperBridge: Character = {
     }
     for (const [row, from, to] of [
       [19, 37, 43],
-      [16, 43, 51],
-      [13, 37, 43],
-      [10, 43, 51],
+      [16, 37, 51],
+      [13, 43, 50],
+      [10, 37, 50],
       [7, 39, 45],
       [4, 43, 53],
       [19, 23, 28],
-      [16, 28, 34],
-      [13, 22, 28],
-      [10, 28, 34],
+      [16, 22, 34],
     ]) {
       const y = row * 60
       cut(box(from * 60, y + 16, (to - from) * 60, 14), {

@@ -2,6 +2,7 @@ import type { Cue } from "@/src/sound/cues"
 import { rankOf } from "@/src/sound/first"
 import { createConductor } from "@/src/sound/music/conductor"
 import type { Hunted } from "@/src/sound/music/hunted"
+import { type LordPiece, lordPieces } from "@/src/sound/music/lords"
 import type { Score } from "@/src/sound/music/score"
 import { createOutput, synthAt, turnTo } from "@/src/sound/output"
 import { playCue } from "@/src/sound/play"
@@ -89,12 +90,46 @@ const tells = (what: Extract<Cue, { type: "revenge" }>["what"]): Cue => ({
   side: 0,
 })
 
+/** A whole fight to one of the two pieces: so long in each part, and then it is won. */
+const PARTS = [44, 38, 52]
+const WON_SECONDS = 17
+const fightTo = (piece: LordPiece): Tale => ({
+  seconds: PARTS.reduce((sum, one) => sum + one, WON_SECONDS),
+  skips: 0,
+  scoreAt(second) {
+    const ends = PARTS.map((_, i) =>
+      PARTS.slice(0, i + 1).reduce((sum, one) => sum + one),
+    )
+    const part = ends.findIndex((end) => second < end)
+    const own = { weight: 0, color: 1 }
+    if (part >= 0) return { ...own, piece, part }
+    return { ...own, piece: "castle", part: 0, closes: true, isStill: true }
+  },
+  cues: [],
+})
+const EACH_SECONDS = 15
+const allLords = Object.keys(lordPieces) as LordPiece[]
+
 const TALES = {
+  undertow: fightTo("bridegone"),
+  pendulum: fightTo("tollcrab"),
+  /** The first seconds of the fight with each lord, one after the other. */
+  colors: {
+    seconds: EACH_SECONDS * allLords.length,
+    skips: 0,
+    scoreAt: (second) => ({
+      piece: allLords[Math.max(0, Math.floor(second / EACH_SECONDS))],
+      part: 0,
+      weight: 0,
+      color: 1,
+    }),
+    cues: [],
+  },
   /** A lord is there: somebody is avenged, and later somebody is hit again. */
   revenge: {
     seconds: 24,
     skips: 12,
-    scoreAt: told("boss", [[0, NOTHING, 0.65]]),
+    scoreAt: told("tollcrab", [[0, NOTHING, 0.65]]),
     cues: [
       [8, tells("avenged")],
       [16, tells("pleased")],
