@@ -199,13 +199,9 @@ export const enterBoss = (run: Run, template: RoomName) => {
   enterRoom(run, castle.boss, by)
 }
 
-/**
- * A run in which the hero has just walked in on the boss of this room. Unless told
- * otherwise it is one that was beaten before, as the first is easier until then.
- */
+/** A run in which the hero has just walked in on the boss of this room. */
 export const atBoss = (template: RoomName, options?: Options): Run => {
   const run = newRun(options)
-  run.beaten = { [template]: 1, ...run.beaten }
   enterBoss(run, template)
   return run
 }

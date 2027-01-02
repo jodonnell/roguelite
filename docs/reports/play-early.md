@@ -13,7 +13,7 @@ One goes on because of "what can I buy now" and a new hero. One stops because th
 | killed by the Vespergilt | 34 | 29 |
 | minutes a run | 3.4 | 4.6 |
 
-- **The first boss takes half as many blows until it has been beaten once** (`mettle.ts`). The Bellguard needed about 300. In the first runs
+- **The Tollcrab has 1600 health instead of 2200, for everybody** (`tollcrab.ts`; measured below with half, until it was beaten once). The Bellguard needed about 300. In the first runs
   the Tollcrab still had 82 to 98 % left. Heroes who bought nothing win 44 % of these fights (`judge`), and won 15 %.
 - **The Vespergilt lets whoever has under 300 gold go by**, and says so in large letters. ![First try, and now](../shots/play-early/hunter.jpg)
 - **Each of the first ten castles has a kitchen that nobody has seen.** From the 6th on there often was none (`almanac.ts`).
