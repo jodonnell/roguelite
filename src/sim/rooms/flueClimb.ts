@@ -8,7 +8,7 @@ export const flueClimb: RoomTemplate = {
   tale: "The cook left without saying good night. It hasn't breathed out since.",
   furniture: { 1: "bellows", 2: "dinnerGong" },
   picture: String.raw`
-##############TTTT##############
+########TTTT####################
 ######........................##
 ######........................##
 ######o.$..Y..................##

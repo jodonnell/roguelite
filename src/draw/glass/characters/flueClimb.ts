@@ -9,7 +9,7 @@ const IRON = ["#3c4668", "#465078", "#343e5c"]
 const COPPER = ["#a8623e", "#b87246", "#965238", "#c4824e"]
 /** Warm where the fire is, and colder the higher it gets. */
 const fromFire = glow(FIRE.x, FIRE.y, 17, 0.32, 0.6)
-const fromMoon = glow(16, 0, 13, 0, 0.26)
+const fromMoon = glow(10, 0, 13, 0, 0.26)
 const inFlue = (x: number, y: number) => fromFire(x, y) + fromMoon(x, y)
 
 /** An iron grate from wall to wall, let into the brick. */
@@ -150,12 +150,12 @@ export const flueClimb: Character = {
       })
     }
     // The moon looks down it.
-    cut(cells(13.4, 0, 18.6, 0, 20.6, 15, 11.4, 15), {
+    cut(cells(7.4, 0, 12.6, 0, 14.6, 15, 5.4, 15), {
       colors: ["#5c6a9c", "#5466a0", "#6670a0"],
-      light: glow(16, 0, 12, 0.3, 0.7),
+      light: glow(10, 0, 12, 0.3, 0.7),
       unlit: 0.4,
       shines: true,
-      cut: fan(at(16), at(-14), 90, [at(17), at(22), at(26)]),
+      cut: fan(at(10), at(-14), 90, [at(17), at(22), at(26)]),
       lead: 3,
       inner: 2,
     })
