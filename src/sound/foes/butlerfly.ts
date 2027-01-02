@@ -54,6 +54,14 @@ const WINDUPS: Sounds = {
     const scrape = { after: 0.16, attack: 0.2, length: 0.16, loud: 0.34, q: 5 }
     noise(synth, { from: 700, to: 1500, ...scrape })
   },
+  /** Up it goes, and the china on his other hand begins to slide. */
+  lid(synth) {
+    silver(synth, 392, 0, 0.34)
+    silver(synth, 523, 0.22, 0.32)
+    for (const [i, after] of [0.4, 0.5, 0.58, 0.64].entries()) {
+      clink(synth, 1174 + i * 120, after, 0.18 + i * 0.03)
+    }
+  },
   /** Linen is wound up tight. */
   napkin(synth) {
     for (const [i, after] of [0, 0.13, 0.25, 0.36].entries()) {
@@ -123,6 +131,12 @@ const STRIKES: Sounds = {
     silver(synth, 440, 0, 0.3)
     const roll = { attack: 0.05, length: 0.4, loud: 0.26, q: 3 }
     noise(synth, { from: 900, to: 420, ...roll })
+  },
+  /** A lid on a dish, and what a lid. */
+  lid(synth) {
+    thump(synth, 96, 0.6, 0.2)
+    silver(synth, 330, 0, 0.44)
+    noise(synth, { from: 2200, to: 700, length: 0.1, loud: 0.4, q: 0.8 })
   },
   /** It cracks like a whip. */
   napkin(synth) {
@@ -197,6 +211,7 @@ const ANTICS: Sounds = {
 const LONGER: Readonly<Record<string, number>> = {
   china: 1.35,
   cloche: 1.2,
+  lid: 1.15,
   napkin: 1.55,
   above: 1.35,
   soup: 1.25,
