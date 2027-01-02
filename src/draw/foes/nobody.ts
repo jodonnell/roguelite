@@ -711,14 +711,15 @@ export const nobody: FoeGlass = {
       glass: sleeve,
     },
     cape: { isLost: true, on: "frame", glass: cape },
-    head: { isLost: true, on: "frame", at: [0, -34] },
+    // Shy as he is, he can't keep his eyes off whoever has come.
+    head: { isLost: true, on: "frame", at: [0, -34], nods: 0.14 },
     hollow: { isLost: true, on: "head", glass: hollow },
     eyes: {
       isLost: true,
       on: "head",
       at: [4, 0],
       blinks: true,
-      gazes: 0,
+      gazes: 5,
       looks: EYES,
       wears: eyesFor,
     },
