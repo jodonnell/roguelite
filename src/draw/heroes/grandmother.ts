@@ -12,11 +12,13 @@ import {
 } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
-import { NIGHT, oval } from "./faces"
+import { gladEye, NIGHT, oval } from "./faces"
 import type { HeroGlass } from "./figure"
+import { type Life, through } from "./life"
 import { YARN, YARN_DEEP, YARN_HIGH } from "./knacks/yarn/glass"
 import {
   aim,
+  blend,
   type Change,
   type Clock,
   fallenWith,
@@ -49,20 +51,23 @@ const running = (stride: number): Change => {
   const swing = Math.sin(stride)
   const lift = Math.cos(stride)
   return {
-    lean: 0.09,
-    bodyY: 3 - Math.abs(lift) * 7,
+    lean: 0.12,
+    tall: 0.97 + Math.abs(lift) * 0.05,
+    bodyY: 5 - Math.abs(lift) * 11,
     // Her head stays level, whatever goes on below.
-    helmY: Math.abs(lift) * 3,
-    bodyTurn: swing * 0.03,
+    helmY: Math.abs(lift) * 6 - 1,
+    bodyTurn: swing * 0.07,
+    helmTurn: -0.06 - swing * 0.06,
     // Upright before her, as if on parade.
-    ...hold(66, -72 + Math.abs(lift) * 3, -1.36 + swing * 0.05),
-    ...handOnBack,
-    nearLegX: 10 + swing * 13,
-    nearLegY: -Math.max(0, lift) * 9,
-    nearLegTurn: -swing * 0.5,
-    farLegX: -8 - swing * 13,
-    farLegY: -Math.max(0, -lift) * 9,
-    farLegTurn: swing * 0.5,
+    ...hold(66, -74 + Math.abs(lift) * 5, -1.3 + Math.sin(stride - 0.8) * 0.1),
+    farHandX: -46,
+    farHandY: -46 - Math.abs(swing) * 5,
+    nearLegX: 10 + swing * 17,
+    nearLegY: -Math.max(0, lift) * 15,
+    nearLegTurn: -swing * 0.72,
+    farLegX: -8 - swing * 17,
+    farLegY: -Math.max(0, -lift) * 15,
+    farLegTurn: swing * 0.72,
   }
 }
 
@@ -98,6 +103,24 @@ const thrust = (turn: number, tall = 0.9): Change => ({
   farLegX: 4,
   farLegY: -2,
   farLegTurn: 0.95,
+})
+
+/** Her heel holds her back, and the point springs up from what it has hit. */
+const drawnBack = (turn: number): Change => ({
+  lean: 0.02,
+  tall: 0.95,
+  bodyX: 22,
+  bodyY: 6,
+  bodyTurn: 0.08,
+  helmTurn: 0.1,
+  ...hold(66, -90, turn),
+  farHandX: -62,
+  farHandY: -126,
+  nearLegX: 56,
+  nearLegY: -5,
+  nearLegTurn: -0.65,
+  farLegX: -2,
+  farLegTurn: 0.6,
 })
 
 const wide: Change = {
@@ -297,11 +320,23 @@ const knack = (run: Run, clock: Clock) => {
   return fence(run, clock)
 }
 
+/** As she stands, with nothing to do. */
+const STANDS: Change = {
+  ...hold(62, -66, -0.98),
+  ...handOnBack,
+  nearLegX: 15,
+  farLegX: -13,
+}
+
 const moves: Partial<Moves> = {
   idle: (time) => {
     const breath = Math.sin(time * 0.05)
     return {
-      bodyY: breath * 1.2,
+      // Her back is as straight as a needle: only her shoulders breathe.
+      tall: 1 + breath * 0.01,
+      bodyY: breath * 1.8,
+      helmY: Math.sin(time * 0.05 - 0.9) * 1.4,
+      helmTurn: Math.sin(time * 0.021) * 0.035,
       nearLegX: 15,
       farLegX: -13,
       ...hold(62, -66 + breath, -0.98 + Math.sin(time * 0.05 - 0.6) * 0.02),
@@ -311,20 +346,85 @@ const moves: Partial<Moves> = {
   running,
   stride: 92,
   rising: {
-    tall: 1.04,
-    ...hold(64, -76, -1.05),
-    ...handOnBack,
-    nearLegX: 12,
-    nearLegY: -8,
-    nearLegTurn: -0.15,
-    farLegX: -10,
-    farLegY: -4,
-    farLegTurn: 0.25,
+    lean: 0.07,
+    tall: 1.1,
+    bodyTurn: 0.03,
+    helmTurn: -0.14,
+    ...hold(62, -104, -1.3),
+    farHandX: -52,
+    farHandY: -38,
+    nearLegX: 15,
+    nearLegY: -18,
+    nearLegTurn: -0.7,
+    farLegX: -12,
+    farLegY: 3,
+    farLegTurn: 0.75,
+  },
+  // Up there she crosses her ankles, as if somebody had taken a picture.
+  top: {
+    lean: -0.04,
+    tall: 1.03,
+    bodyY: -4,
+    helmTurn: 0.1,
+    ...hold(70, -92, -0.7),
+    farHandX: -58,
+    farHandY: -108,
+    nearLegX: 4,
+    nearLegY: -14,
+    nearLegTurn: 0.35,
+    farLegX: 4,
+    farLegY: -12,
+    farLegTurn: -0.3,
+  },
+  // One heel, and she stands. Only her bun and her scarf didn't know.
+  stopping: {
+    lean: -0.13,
+    tall: 1.02,
+    bodyY: 3,
+    helmTurn: 0.12,
+    ...hold(68, -70, -1.3),
+    nearLegX: 32,
+    nearLegY: -3,
+    nearLegTurn: -0.65,
+    farLegX: -8,
+    farLegTurn: 0.1,
+  },
+  turning: {
+    lean: 0.18,
+    tall: 0.96,
+    bodyTurn: 0.08,
+    helmTurn: 0.08,
+    farHandX: -64,
+    farHandY: -72,
+    nearLegX: 20,
+    nearLegY: -3,
+    nearLegTurn: -0.45,
+    farLegX: -28,
+    farLegY: 0,
+    farLegTurn: 0.7,
+  },
+  // A curtsy, very low, with the point well out of the way.
+  landedHard: {
+    lean: 0.05,
+    tall: 0.86,
+    bodyY: 20,
+    bodyTurn: 0.12,
+    helmY: 8,
+    helmTurn: 0.14,
+    ...hold(78, -78, -0.2),
+    farHandX: -72,
+    farHandY: -74,
+    nearLegX: 34,
+    nearLegTurn: -0.4,
+    farLegX: -40,
+    farLegTurn: 0.7,
   },
   // She holds on to her hair.
   falling: (time) => ({
-    lean: -0.04,
-    ...hold(66, -84, -1.2),
+    lean: -0.06 + Math.sin(time * 0.22) * 0.04,
+    tall: 1.04,
+    helmTurn: 0.08,
+    ...hold(68, -98, -1.05 + Math.sin(time * 0.3) * 0.07),
     farHandX: -34,
     farHandY: -144,
     nearLegX: 13,
@@ -336,23 +436,41 @@ const moves: Partial<Moves> = {
   }),
   // She glides, and her feet hardly move.
   dashing: {
-    lean: 0.2,
-    tall: 0.97,
-    ...hold(28, -104, -2.85),
-    farHandX: -58,
-    farHandY: -56,
-    nearLegX: 30,
-    nearLegY: -2,
-    nearLegTurn: -0.45,
-    farLegX: -32,
+    lean: 0.42,
+    tall: 0.93,
+    bodyX: 10,
+    bodyTurn: 0.06,
+    helmTurn: -0.3,
+    ...hold(6, -96, -2.95),
+    farHandX: -66,
+    farHandY: -76,
+    nearLegX: 40,
+    nearLegY: -4,
+    nearLegTurn: -0.7,
+    farLegX: -38,
     farLegY: -4,
-    farLegTurn: 0.75,
+    farLegTurn: 1.05,
   },
   // She never cuts: she draws her hand back and thrusts, level, high and low.
   swings: [
-    { windup: enGarde(-0.04), cuts: [thrust(-0.05)], ease: lunge },
-    { windup: enGarde(0.1), cuts: [thrust(-0.3, 1.02)], ease: lunge },
-    { windup: enGarde(-0.24), cuts: [thrust(0.14, 0.84)], ease: lunge },
+    {
+      windup: enGarde(-0.04),
+      cuts: [thrust(-0.05)],
+      ease: lunge,
+      rest: drawnBack(-0.36),
+    },
+    {
+      windup: enGarde(0.1),
+      cuts: [thrust(-0.3, 1.02)],
+      ease: lunge,
+      rest: drawnBack(-0.66),
+    },
+    {
+      windup: enGarde(-0.24),
+      cuts: [thrust(0.14, 0.84)],
+      ease: lunge,
+      rest: drawnBack(-0.1),
+    },
   ],
   // As at a spider on the ceiling: a curtsy, and then up on her toes.
   highSwing: {
@@ -385,27 +503,71 @@ const moves: Partial<Moves> = {
       },
     ],
     ease: lunge,
+    // Got it? She stays on her toes, and looks.
+    rest: {
+      tall: 1.07,
+      lean: -0.06,
+      helmTurn: -0.34,
+      ...hold(24, -138, -1.4),
+      farHandX: -62,
+      farHandY: -92,
+      nearLegX: 12,
+      nearLegTurn: -0.1,
+      farLegX: -18,
+      farLegY: -10,
+      farLegTurn: 0.8,
+    },
   },
   knack,
   // How dare they! Her back stays straight, and a hand goes to her hair.
   hurt: {
-    lean: -0.26,
-    tall: 1.03,
-    bodyX: -10,
-    helmX: -5,
-    helmTurn: -0.08,
-    ...hold(70, -64, -0.5),
-    farHandX: -38,
-    farHandY: -136,
-    nearLegX: 30,
-    nearLegY: -6,
-    nearLegTurn: -0.6,
+    lean: -0.34,
+    tall: 0.96,
+    bodyX: -14,
+    bodyTurn: 0.12,
+    helmX: -7,
+    helmTurn: -0.28,
+    ...hold(80, -92, -0.95),
+    farHandX: -68,
+    farHandY: -118,
+    nearLegX: 34,
+    nearLegY: -14,
+    nearLegTurn: -0.95,
     farLegX: -10,
     farLegTurn: 0.1,
   },
+  reeling: (steps) =>
+    steps < 7
+      ? {}
+      : {
+          lean: -0.16,
+          tall: 1.05,
+          bodyTurn: -0.04,
+          helmX: 0,
+          helmTurn: 0.12,
+          ...hold(72, -66, -0.5),
+          farHandX: -36,
+          farHandY: -138,
+          nearLegY: -3,
+          nearLegTurn: -0.45,
+        },
+  // She is light: she bounces higher, and her shoes click together.
+  settling: (steps) => {
+    const hop = once((steps - 11) / 12)
+    const kick = once((steps - 2) / 17)
+    return {
+      y: -52 - hop * 22,
+      nearLegTurn: 0.5 - kick * 1.1,
+      farLegTurn: 0.35 - kick * 0.8,
+    }
+  },
   slammed: {
-    lean: 0.06,
-    bodyY: 6,
+    lean: 0.08,
+    tall: 0.93,
+    bodyY: 13,
+    bodyTurn: 0.06,
+    helmY: 5,
+    helmTurn: 0.12,
     nearLegX: 26,
     nearLegTurn: -0.2,
     farLegX: -20,
@@ -417,7 +579,15 @@ const moves: Partial<Moves> = {
   // A salute, as at the end of a lesson: up before her nose, and away with it.
   proud: (time) => {
     if (time < 30) {
-      return { tall: 1.05, bodyX: -3, ...hold(58, -86, -1.5), ...handOnBack }
+      const up = Math.min(1, time / 12)
+      return {
+        tall: 1.07,
+        bodyX: -3,
+        bodyTurn: -0.06 * up,
+        helmTurn: -0.12 * up,
+        ...hold(52, -100, -1.54),
+        ...handOnBack,
+      }
     }
     const nod = once((time - 34) / 40)
     return {
@@ -431,17 +601,47 @@ const moves: Partial<Moves> = {
       nearLegTurn: -0.2,
     }
   },
-  // She tries the rapier in the air: up, across, and back.
+  // She looks along the rapier with one eye, flicks it straight, and sees to her hair.
   bored: (time) => {
-    const cut = Math.sin(time * 0.16)
+    const sights: Change = {
+      ...STANDS,
+      bodyTurn: 0.05,
+      helmX: 7,
+      helmTurn: 0.17,
+      ...hold(56, -112, -0.04),
+      farHandX: 84,
+      farHandY: -118,
+    }
+    const tucks: Change = {
+      ...STANDS,
+      bodyTurn: -0.05,
+      helmTurn: 0.14,
+      helmY: 3,
+      ...hold(64, -60, -0.72),
+      farHandX: -38,
+      farHandY: -150,
+    }
+    const pose = through(time, blend, [
+      [0, STANDS],
+      [16, sights, 12],
+      [58, sights],
+      [64, { ...sights, helmTurn: -0.08, helmX: -3, farHandX: 104 }, 5],
+      [84, { ...STANDS, ...hold(70, -84, -1.4), helmTurn: -0.1 }],
+      [102, tucks, 12],
+      [136, tucks],
+      [150, STANDS, 12],
+    ])
+    // The blade sings for a while after the flick.
+    const since = time - 60
+    const sings = since > 0 && since < 24 ? Math.sin(since * 1.7) : 0
+    const pats = time > 100 && time < 136 ? Math.sin((time - 100) * 0.52) : 0
     return {
-      bodyY: 2,
-      helmTurn: cut * 0.05,
-      ...hold(62 + cut * 6, -80 - cut * 14, -0.72 - cut * 0.42),
-      ...handOnBack,
+      ...pose,
+      weaponTurn: (pose.weaponTurn ?? 0) + sings * 0.05 * (1 - since / 24),
+      farHandY: (pose.farHandY ?? 0) + pats * 7,
     }
   },
-  boredSteps: 118,
+  boredSteps: 152,
 }
 
 /** One stitch of her knitting, which is shaped like a heart. */
@@ -928,6 +1128,27 @@ const rapier: Glass = [
   },
 ]
 
+/** What her mouth does, over the thin line that it is painted as. */
+const mouth = (points: number[], strokes: Stroke[] = []): Shape => ({
+  points,
+  colors: ["#4a1440"],
+  light: 0.6,
+  outer: 2.2,
+  painted: { deep: NIGHT, high: "#a04668", strokes },
+})
+/** She is not one to laugh, but she won. */
+const smile = mouth(
+  [-4, 24, 3, 27, 10, 26.5, 18, 21, 15, 31, 7, 35, -1, 31],
+  [line([0, 28.5, 7, 30, 14, 26.5], 3, { paint: "#fff6e6", width: [3] })],
+)
+const gasp = mouth(oval(8, 30, 5, 6))
+const gritted = mouth(
+  [-3, 25, 7, 24, 17, 26, 16, 33, 7, 34, -2, 33],
+  [line([0, 29, 7, 29, 14, 29.5], 4.4, { paint: "#fff6e6", width: [4.4] })],
+)
+
+const life: Life = { hung: [], head: 0.7, hand: 0.9, weapon: 0.8 }
+
 /** Straight and severe, with needles in her hair and a long rapier. */
 export const grandmother: HeroGlass = {
   moves,
@@ -947,8 +1168,15 @@ export const grandmother: HeroGlass = {
     calm: eyesIn("sly"),
     tired: eyesIn("tired"),
     fierce: eyesIn("angry"),
-    hurt: eyesIn("shut"),
+    hurt: [...eyesIn("shut"), gritted],
+    wide: [...eyesIn("wide"), gasp],
+    glad: [
+      gladEye(-15, 1, 7.6, "#58c8ff", "#d8fbff"),
+      gladEye(13, 1, 6.8, "#58c8ff", "#d8fbff"),
+      smile,
+    ],
   },
+  life,
   body,
   collar: scarf,
   nearArm: sleeve(COAT),

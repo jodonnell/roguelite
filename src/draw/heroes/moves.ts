@@ -180,6 +180,8 @@ export type Swing = Readonly<{
   cuts: readonly Change[]
   /** The weapon is to be in front from the first step on that cuts. */
   ease: Ease
+  /** Where the blow carries it after the last cut, before it gets up again. */
+  rest?: Change
 }>
 
 /** Nearly there at once. */
@@ -477,6 +479,16 @@ export type Moves = Readonly<{
   boredSteps: number
   /** What it does by its knack, if that is anything of its own just now. */
   knack: (run: Run, clock: Clock) => Aim<HeroNumber> | null
+  /** For a moment at the top of a jump, where it weighs nothing. */
+  top?: Change
+  /** As it stops, as it turns round on the run, and as it lands from high up. */
+  stopping?: Change
+  turning?: Change
+  landedHard?: Change
+  /** What it does in so many steps of being hurt, and of its last fall, over `hurt`. */
+  reeling?: (steps: number) => Change
+  /** And how it comes to lie, over `fallen`. */
+  settling?: (steps: number) => Change
 }>
 
 /** How a hero moves that does not say otherwise: as the bellguard does. */
@@ -534,6 +546,11 @@ export type Clock = Readonly<{
   sinceWon: number
   /** Steps for which it has stood still, with nothing to do. */
   still: number
+  /** Steps since it ran, and since it turned round. */
+  sinceRun?: number
+  sinceTurn?: number
+  /** How hard it landed, from 0 to 1. */
+  hard?: number
 }>
 /** As if nothing had happened for a long time. */
 export const LONG_AGO: Clock = {
@@ -547,6 +564,12 @@ export const LONG_AGO: Clock = {
 
 const SLAM_STEPS = 14
 const LAND_STEPS = 6
+/** One that lands hard needs so much longer to get up, if it stands still. */
+const HARD_STEPS = 12
+const STOP_STEPS = 11
+const TURN_STEPS = 7
+/** For this part of its rest it goes on where the blow took it. */
+const SETTLES = 0.45
 /** How long it is proud of a room that it has won, if it stands still. */
 const PROUD_STEPS = 80
 /** What it does out of boredom comes after so long, and then again. */
@@ -631,7 +654,7 @@ const swingAim = (
   const number = hero.swings
   const swingAt = (at: number) =>
     hero.isHigh ? highSwing : swings[(number - 1 + at) % swings.length]
-  const { windup, cuts, ease } = swingOf?.(run) ?? swingAt(0)
+  const { windup, cuts, ease, rest } = swingOf?.(run) ?? swingAt(0)
   const cutting = cutOf(run)
   if (cutting) {
     const { cut, at, steps } = cutting
@@ -644,6 +667,11 @@ const swingAim = (
       at: at + CUT_AHEAD,
       isLong: true,
     }
+  }
+  const rested = hero.moveSteps - stats.windup - stats.active
+  if (rest && phase === "recovery" && rested < stats.recovery * SETTLES) {
+    const changes = isSteady ? [legs, rest] : [rest, legs]
+    return aim(`rest ${number}`, 5, overshoot, ...changes)
   }
   return phase === "windup"
     ? aim(
@@ -669,10 +697,15 @@ export const aimOf = (
   const { time, stride, sinceSlam, sinceLand, sinceWon, still } = clock
   const { idle, running, rising, falling } = moves
   if (ending === "fallen") {
-    if (endingSteps < FLUNG_STEPS) return aim("flung", 5, overshoot, moves.hurt)
+    if (endingSteps < FLUNG_STEPS)
+      return aim("flung", 5, overshoot, moves.hurt, {
+        ...moves.reeling?.(endingSteps),
+      })
     // One that is swept up afterwards goes on glowing, as it is quite well.
     if (endingSteps < LYING_STEPS || run.gone === 0)
-      return aim("lying", 24, thump, moves.fallen)
+      return aim("lying", 24, thump, moves.fallen, {
+        ...moves.settling?.(endingSteps - FLUNG_STEPS),
+      })
     return aim("dark", DARK_STEPS, (part) => part, moves.fallen, {
       light: 0.32,
     })
@@ -681,7 +714,10 @@ export const aimOf = (
   if (isGlad && hero.isGrounded && hero.move === "free") {
     return aim("cheering", 10, overshoot, moves.cheering(time))
   }
-  if (hero.move === "hurt") return aim("hurt", 5, overshoot, moves.hurt)
+  if (hero.move === "hurt")
+    return aim("hurt", 5, overshoot, moves.hurt, {
+      ...moves.reeling?.(hero.moveSteps),
+    })
   const byKnack = moves.knack(run, clock)
   if (byKnack) return byKnack
   if (hero.move === "dash")
@@ -693,7 +729,15 @@ export const aimOf = (
   }
 
   const ways = running(stride)
-  const air = blend(rising, falling(time), smoothFrom(-7, 9, hero.vy))
+  const { top } = moves
+  const air =
+    top && hero.vy < 2
+      ? blend(rising, top, smoothFrom(-13, -1, hero.vy))
+      : blend(
+          top ?? rising,
+          falling(time),
+          top ? smoothFrom(2, 11, hero.vy) : smoothFrom(-7, 9, hero.vy),
+        )
   const legsOf = (change: Change): Change => ({
     nearLegX: change.nearLegX,
     nearLegY: change.nearLegY,
@@ -720,10 +764,25 @@ export const aimOf = (
   if (sinceSlam < (isRunning(hero) ? 4 : SLAM_STEPS)) {
     return aim("slam", 4, overshoot, moves.slammed)
   }
-  if (isRunning(hero)) return aim("run", 9, swingOver, ways)
+  const { sinceRun = 1000, sinceTurn = 1000, hard = 0 } = clock
+  if (isRunning(hero)) {
+    const { turning } = moves
+    const turns = turning && sinceTurn < TURN_STEPS
+    return turns
+      ? aim("turn", 3, easeOut, ways, turning)
+      : aim("run", 9, swingOver, ways)
+  }
+  const { landedHard, stopping } = moves
+  if (landedHard && sinceLand < LAND_STEPS + HARD_STEPS * hard) {
+    const soft = landed(idle(time))
+    const low = blend({ ...idle(time), ...soft }, landedHard, hard)
+    return aim("land", 3, easeOut, idle(time), low)
+  }
   if (sinceLand < LAND_STEPS) {
     return aim("land", 3, easeOut, idle(time), landed(idle(time)))
   }
+  if (stopping && sinceRun < STOP_STEPS)
+    return aim("stop", 4, easeOut, idle(time), stopping)
   if (sinceWon < PROUD_STEPS) {
     return aim("proud", 9, overshoot, idle(time), moves.proud(sinceWon))
   }

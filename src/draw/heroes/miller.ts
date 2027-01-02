@@ -18,8 +18,9 @@ import {
 } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
-import { oval } from "./faces"
+import { gladEye, oval } from "./faces"
 import type { HeroGlass } from "./figure"
+import type { Life } from "./life"
 import { sneezeNow } from "./sneeze"
 import type { Run } from "@/src/sim/state"
 import { heftOf, stoneAt, type Turning } from "@/src/sim/stone"
@@ -37,6 +38,7 @@ import {
   UPRIGHT,
   uppercut,
   type Moves,
+  once,
 } from "./moves"
 
 const SKIN = "#e89a6c"
@@ -80,12 +82,13 @@ const running = (stride: number): Change => {
   const drop = 1 - Math.abs(lift)
   const late = 1 - Math.abs(Math.cos(stride - 0.7))
   return {
-    lean: 0.12 + lift * 0.09,
-    tall: 1.04 - drop * 0.1,
-    bodyY: drop * 12,
-    bodyTurn: swing * 0.12,
-    helmTurn: -swing * 0.1,
-    ...hold(58, -86 + late * 9, -2.52 - late * 0.13),
+    lean: 0.13 + lift * 0.11,
+    tall: 1.06 - drop * 0.14,
+    bodyY: drop * 15,
+    bodyTurn: swing * 0.13,
+    helmY: late * 7 - 2,
+    helmTurn: 0.04 - Math.sin(stride - 0.7) * 0.15,
+    ...hold(58, -90 + late * 17, -2.46 - late * 0.24),
     farHandX: -58 + swing * 20,
     farHandY: -56 - Math.abs(swing) * 8,
     nearLegX: 16 + swing * 24,
@@ -294,6 +297,7 @@ const letGo: Record<Stage, Change> = {
     ...holdBoth(6, -58, -0.12),
   },
   heave: {
+    helmTurn: -0.08,
     lean: 0.18,
     tall: 0.86,
     bodyX: 8,
@@ -323,6 +327,41 @@ const letGoUp: Record<Stage, Change> = {
   heave: hoisted,
   quake: { ...hoisted, y: -12, tall: 1.16, helmTurn: -0.24 },
 }
+/** The stone jumps up once from what it hit, and his heels with it. */
+const rebound: Partial<Record<Stage, Change>> = {
+  shove: {
+    lean: 0.1,
+    bodyX: 14,
+    bodyTurn: 0.1,
+    helmTurn: 0.14,
+    ...holdBoth(22, -62, -0.24),
+  },
+  heave: {
+    lean: 0.24,
+    tall: 0.97,
+    bodyX: 14,
+    bodyTurn: 0.16,
+    helmTurn: 0.16,
+    ...holdBoth(52, -82, -0.44),
+    nearLegX: 40,
+    nearLegTurn: -0.25,
+    farLegX: -32,
+    farLegY: -14,
+    farLegTurn: 0.85,
+  },
+}
+/** And so, with his arms still up, if it went up. */
+const reboundUp: Change = {
+  ...hoisted,
+  lean: -0.16,
+  tall: 1.03,
+  bodyY: 6,
+  helmTurn: -0.28,
+  ...holdBoth(8, -126, -1.72),
+}
+/** For this part of his rest it does. */
+const REBOUNDS = 0.42
+
 /** For this part of the rest after a quake he only leans on the stick. */
 const SUNK = 0.55
 
@@ -356,6 +395,12 @@ const striking = (run: Run, stage: Stage, { stride, time }: Clock) => {
   if (stage === "quake" && !hero.isHigh && rested < stats.recovery * SUNK) {
     return aim(`sunk ${hero.swings}`, 5, overshoot, sunk)
   }
+  const isUp = hero.isHigh && stage !== "shove"
+  const back = isUp ? reboundUp : rebound[stage]
+  if (back && hero.isGrounded && rested < stats.recovery * REBOUNDS) {
+    const isWalking = Math.abs(hero.vx) > 1
+    return aim(`back ${key}`, 5, overshoot, legs, back, isWalking ? legs : {})
+  }
   return aim(`rest ${key}`, stats.recovery, followThrough, idle(0), legs)
 }
 
@@ -377,14 +422,15 @@ const rolling = ({ hero }: Run, { time }: Clock): Change => {
     tall: 0.9,
     bodyY: 6,
     bodyTurn: 0.1 + wobble,
-    helmTurn: -0.1 - wobble,
+    helmY: Math.abs(paddle) * 5,
+    helmTurn: -0.14 - Math.sin(time * 0.55 - 0.8) * 0.14,
     ...holdBoth(x, y, turn),
-    nearLegX: 34 + paddle * 12,
-    nearLegY: 10 - isUp * 14,
-    nearLegTurn: -0.5 - paddle * 0.5,
-    farLegX: -34 - paddle * 12,
-    farLegY: 8 - isUp * 12,
-    farLegTurn: 0.7 - paddle * 0.5,
+    nearLegX: 34 + paddle * 18,
+    nearLegY: 6 - isUp * 14 - Math.max(0, Math.cos(time * 0.8)) * 12,
+    nearLegTurn: -0.5 - paddle * 0.7,
+    farLegX: -34 - paddle * 18,
+    farLegY: 4 - isUp * 12 - Math.max(0, -Math.cos(time * 0.8)) * 12,
+    farLegTurn: 0.7 - paddle * 0.7,
   }
 }
 
@@ -419,7 +465,12 @@ const byKnack = (run: Run, clock: Clock) => {
 const idle = (time: number): Change => {
   const breath = Math.sin(time * 0.045)
   return {
-    bodyY: 2 + breath * 2.5,
+    // All of him goes up with a breath, and his belly after it.
+    tall: 1 + breath * 0.018,
+    bodyY: 2 + breath * 3,
+    bodyTurn: Math.sin(time * 0.0225) * 0.02,
+    helmY: Math.sin(time * 0.045 - 0.9) * 2.4,
+    helmTurn: Math.sin(time * 0.045 - 0.9) * 0.03,
     nearLegX: 26,
     farLegX: -26,
     ...hold(84, -58 + breath * 2, -1.34 + breath * 0.02),
@@ -429,8 +480,12 @@ const idle = (time: number): Change => {
 }
 /** The stone sinks into the ground, and he leans on the stick. */
 const sunk: Change = {
-  bodyY: 14,
+  tall: 0.94,
+  bodyY: 20,
   lean: -0.04,
+  bodyTurn: 0.1,
+  helmY: 6,
+  helmTurn: 0.14,
   nearLegX: 36,
   nearLegTurn: -0.5,
   farLegX: -34,
@@ -490,22 +545,86 @@ const moves: Partial<Moves> = {
   stride: 140,
   // The stone pulls it back on the way up, and lifts it on the way down.
   rising: {
-    lean: -0.08,
-    bodyTurn: -0.1,
-    ...holdBoth(-8, -66, -3.45),
-    nearLegX: 28,
-    nearLegY: -12,
-    nearLegTurn: -0.6,
-    farLegX: -20,
-    farLegTurn: 0.4,
+    lean: -0.06,
+    tall: 1.08,
+    bodyTurn: -0.14,
+    helmTurn: -0.16,
+    ...holdBoth(-10, -60, -3.55),
+    nearLegX: 32,
+    nearLegY: -18,
+    nearLegTurn: -0.85,
+    farLegX: -24,
+    farLegY: 2,
+    farLegTurn: 0.75,
+  },
+  // All that weight hangs there, and is as surprised as he is.
+  top: {
+    lean: 0.02,
+    tall: 1.02,
+    bodyY: -6,
+    helmTurn: 0.12,
+    ...holdBoth(8, -126, -2.3),
+    farHandX: -62,
+    farHandY: -92,
+    nearLegX: 32,
+    nearLegY: -16,
+    nearLegTurn: -0.9,
+    farLegX: -28,
+    farLegY: -14,
+    farLegTurn: 0.6,
+  },
+  // He has stopped, and his belly hasn't.
+  stopping: {
+    lean: -0.14,
+    tall: 0.93,
+    bodyX: 9,
+    bodyY: 9,
+    bodyTurn: 0.14,
+    helmTurn: 0.16,
+    ...hold(74, -64, -1.72),
+    farHandX: -72,
+    farHandY: -82,
+    nearLegX: 46,
+    nearLegTurn: -0.5,
+    farLegX: -18,
+    farLegTurn: -0.15,
+  },
+  turning: {
+    lean: 0.24,
+    tall: 0.9,
+    bodyY: 12,
+    bodyTurn: 0.1,
+    helmTurn: 0.12,
+    nearLegX: 38,
+    nearLegY: 0,
+    nearLegTurn: -0.5,
+    farLegX: -40,
+    farLegY: 0,
+    farLegTurn: 0.55,
+  },
+  landedHard: {
+    tall: 0.82,
+    bodyY: 26,
+    bodyTurn: 0.14,
+    helmY: 12,
+    helmTurn: 0.2,
+    ...hold(80, -40, -0.9),
+    farHandX: -78,
+    farHandY: -70,
+    nearLegX: 46,
+    nearLegTurn: -0.5,
+    farLegX: -46,
+    farLegTurn: 0.5,
   },
   falling: (time) => ({
-    lean: 0.06,
+    lean: 0.04 + Math.sin(time * 0.25) * 0.05,
+    tall: 1.04,
     bodyTurn: 0.04,
+    helmTurn: -0.14,
     // Beside him, so that one sees what he thinks of it.
-    ...hold(80, -116, -1.62),
-    farHandX: -66,
-    farHandY: -98 + Math.sin(time * 0.5) * 8,
+    ...hold(80, -122, -1.62 + Math.sin(time * 0.25 - 0.7) * 0.1),
+    farHandX: -70,
+    farHandY: -112 + Math.sin(time * 0.5) * 16,
     nearLegX: 30,
     nearLegY: -8,
     nearLegTurn: -0.4 + Math.sin(time * 0.5) * 0.4,
@@ -607,13 +726,16 @@ const moves: Partial<Moves> = {
   // Up with the stone, like a cup that he has won.
   proud: (time) => {
     const up = Math.abs(Math.sin(time * 0.12))
+    const late = Math.abs(Math.sin(time * 0.12 - 0.5))
     return {
-      tall: 1 + up * 0.05,
-      bodyY: 6 - up * 8,
-      helmTurn: -0.08,
-      ...hold(82, -110 - up * 16, -1.42),
+      tall: 0.95 + up * 0.12,
+      bodyY: 10 - up * 14,
+      bodyTurn: Math.sin(time * 0.12) * 0.05,
+      helmTurn: 0.04 - late * 0.2,
+      ...hold(82, -104 - late * 30, -1.5 + late * 0.14),
       farHandX: -62,
-      farHandY: -112 - up * 12,
+      farHandY: -96 - late * 34,
+      nearLegY: 0,
     }
   },
   // All of him goes up, and comes down, and one feels it.
@@ -635,20 +757,46 @@ const moves: Partial<Moves> = {
   },
   // He is too heavy to be thrown. His belly takes it, and his head comes after.
   hurt: {
-    lean: -0.17,
-    tall: 0.88,
-    bodyX: -14,
-    bodyY: 8,
-    bodyTurn: 0.14,
-    helmX: 8,
-    helmTurn: 0.24,
-    ...hold(88, -62, -0.9),
-    farHandX: -70,
-    farHandY: -96,
-    nearLegX: 46,
-    nearLegTurn: -0.5,
-    farLegX: -24,
+    lean: -0.22,
+    tall: 0.84,
+    bodyX: -20,
+    bodyY: 10,
+    bodyTurn: 0.24,
+    helmX: 12,
+    helmY: 4,
+    helmTurn: 0.3,
+    ...hold(92, -66, -0.8),
+    farHandX: -88,
+    farHandY: -112,
+    nearLegX: 50,
+    nearLegY: -10,
+    nearLegTurn: -0.8,
+    farLegX: -28,
     farLegTurn: 0.2,
+  },
+  reeling: (steps) =>
+    steps < 7
+      ? {}
+      : {
+          lean: -0.1,
+          tall: 1.02,
+          bodyX: -6,
+          bodyTurn: -0.1,
+          helmX: -4,
+          helmTurn: -0.24,
+          farHandY: -84,
+          nearLegY: 0,
+          nearLegTurn: -0.45,
+        },
+  // So much of him bounces for longer than others do.
+  settling: (steps) => {
+    const hop = once((steps - 11) / 10) + once((steps - 21) / 8) * 0.35
+    return {
+      y: -52 - hop * 18,
+      tall: 1 - hop * 0.05,
+      nearLegTurn: 0.5 - hop * 0.8 - once((steps - 1) / 15) * 0.9,
+      farLegTurn: 0.35 - hop * 0.6 - once((steps - 4) / 15) * 0.7,
+    }
   },
   bored: leaningOn,
   boredSteps: 170,
@@ -741,58 +889,92 @@ const helm: Glass = [
       ],
     },
   },
-  beard,
-  ...mouse,
-  // His moustache hides what he thinks of it all.
-  ...[
-    [
-      24, -28, 12, -30, -6, -22, -20, -10, -26, -14, -22, -2, -8, -1, 8, -6, 22,
-      -16,
-    ],
-    [
-      24, -28, 34, -31, 46, -24, 56, -12, 62, -15, 58, -3, 46, -4, 34, -8, 24,
-      -16,
-    ],
-  ].map((points, i): Shape => ({
-    points,
-    colors: [i ? "#ff9e3e" : "#f08a30"],
-    light: 1.05,
-    outer: 4,
-    painted: {
-      deep: BEARD_DEEP,
-      high: BEARD_HIGH,
-      strokes: i
-        ? between(
-            [28, -26, 40, -20, 56, -9],
-            [28, -16, 38, -11, 52, -5],
-            3,
-            (at) => line(at, 1.7, { strength: 0.6 }),
-          )
-        : between(
-            [20, -25, 4, -22, -18, -7],
-            [20, -17, 6, -10, -12, -3],
-            3,
-            (at) => line(at, 1.7, { strength: 0.6 }),
-          ),
-    },
-  })),
-  {
-    points: oval(31, -30, 11.5, 9.5),
-    colors: ["#f59a72"],
-    outer: 4,
-    painted: {
-      deep: SKIN_DEEP,
-      high: "#ffe2c0",
-      strokes: [
-        spot(round(35, -34, 4.4, 3), "#fff6e2", {
-          strength: 0.75,
-          soft: 2,
-        }),
-        line([25, -25, 30, -22.5, 36, -24], 1.4, { strength: 0.5 }),
-      ],
-    },
-  },
 ]
+
+// His moustache hides what he thinks of it all, but not very well.
+const moustache = [
+  [
+    24, -28, 12, -30, -6, -22, -20, -10, -26, -14, -22, -2, -8, -1, 8, -6, 22,
+    -16,
+  ],
+  [
+    24, -28, 34, -31, 46, -24, 56, -12, 62, -15, 58, -3, 46, -4, 34, -8, 24,
+    -16,
+  ],
+].map((points, i): Shape => ({
+  points,
+  colors: [i ? "#ff9e3e" : "#f08a30"],
+  light: 1.05,
+  outer: 4,
+  painted: {
+    deep: BEARD_DEEP,
+    high: BEARD_HIGH,
+    strokes: i
+      ? between(
+          [28, -26, 40, -20, 56, -9],
+          [28, -16, 38, -11, 52, -5],
+          3,
+          (at) => line(at, 1.7, { strength: 0.6 }),
+        )
+      : between(
+          [20, -25, 4, -22, -18, -7],
+          [20, -17, 6, -10, -12, -3],
+          3,
+          (at) => line(at, 1.7, { strength: 0.6 }),
+        ),
+  },
+}))
+
+const nose: Shape = {
+  points: oval(31, -30, 11.5, 9.5),
+  colors: ["#f59a72"],
+  outer: 4,
+  painted: {
+    deep: SKIN_DEEP,
+    high: "#ffe2c0",
+    strokes: [
+      spot(round(35, -34, 4.4, 3), "#fff6e2", {
+        strength: 0.75,
+        soft: 2,
+      }),
+      line([25, -25, 30, -22.5, 36, -24], 1.4, { strength: 0.5 }),
+    ],
+  },
+}
+
+/** All that hair swings after his head, and somebody in it holds on. */
+const life: Life = {
+  hung: [
+    {
+      glass: lit([beard, ...mouse]),
+      x: 4,
+      y: -34,
+      way: Math.PI / 2,
+      gives: 0.5,
+      faces: { glad: -0.05, tired: 0.05, hurt: 0.1 },
+    },
+    {
+      glass: lit([moustache[0]]),
+      x: 18,
+      y: -22,
+      way: Math.PI,
+      gives: 0.6,
+      faces: { glad: 0.34, tired: -0.14, hurt: 0.3, wide: 0.2 },
+    },
+    {
+      glass: lit([moustache[1]]),
+      x: 30,
+      y: -22,
+      way: 0,
+      gives: 0.7,
+      faces: { glad: -0.42, tired: 0.2, hurt: -0.45, wide: -0.26 },
+    },
+    { glass: lit([nose]), x: 26, y: -32, way: 0, gives: 0.14 },
+  ],
+  head: 0.85,
+  hand: 1,
+  weapon: 1,
+}
 
 /** An ear of wheat, that grew out of his cap or was forgotten there. */
 const ear: Glass = [
@@ -861,26 +1043,34 @@ const hat: Glass = [
   },
 ]
 
-const eyesIn = (look: Look): Glass => [
+const eyesIn = (look: Look | "glad"): Glass => [
   ...[-11, 13].flatMap((x, i) =>
-    lampEye(
-      {
-        x,
-        y: 0,
-        size: i ? 6 : 6.4,
-        color: "#ffa82a",
-        high: "#ffe890",
-        inward: i ? -1 : 1,
-        dark: "#3a1838",
-      },
-      look,
-    ),
+    look === "glad"
+      ? [gladEye(x, 0, 6.6, "#ffa82a", "#ffe890")]
+      : lampEye(
+          {
+            x,
+            y: 0,
+            size: i ? 6 : 6.4,
+            color: "#ffa82a",
+            high: "#ffe890",
+            inward: i ? -1 : 1,
+            dark: "#3a1838",
+          },
+          look,
+        ),
   ),
   // Brows as white as his trade.
   ...[-12, 14].map((x, i): Shape => {
     const out = i ? 1 : -1
     const [outer, inner] =
-      look === "angry" ? [-4, 5] : look === "tired" ? [5, -4] : [3, -2]
+      look === "angry"
+        ? [-4, 5]
+        : look === "tired"
+          ? [5, -4]
+          : look === "wide" || look === "glad"
+            ? [-4, -9]
+            : [3, -2]
     return {
       points: [
         x + out * 11,
@@ -1178,7 +1368,10 @@ export const miller: HeroGlass = {
     tired: eyesIn("tired"),
     fierce: eyesIn("angry"),
     hurt: eyesIn("shut"),
+    wide: eyesIn("wide"),
+    glad: eyesIn("glad"),
   },
+  life,
   body: lit(body),
   nearArm: lit(sleeve(CAP)),
   farArm: lit(sleeve("#4f8234")),
