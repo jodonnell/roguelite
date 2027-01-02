@@ -2,18 +2,17 @@
 
 ## Before and now
 
-| At GitHub                                  | Before                   | Now                     |
-| ------------------------------------------ | ------------------------ | ----------------------- |
-| Full run on `claude/joined`                | 180 to 310 s, newest 259 | about 150 s, see below  |
-| Longest job with unit tests                | 255 s                    | 146 s                   |
-| Longest job with browser tests             | 120 s                    | 118 s, with lint, types |
-| Longest single test, which may take 60 s   | 63 s, and failed by it   | 30 s                    |
-| Longest plain test, which may take 5 s     | over 5 s, four failed    | 2.8 s                   |
-| `goOn` in a browser, which may take 75 s   | 42 s, at most 58         | 6 to 10 s               |
+| At GitHub                                | Before                   | Now                     |
+| ---------------------------------------- | ------------------------ | ----------------------- |
+| Full run on `claude/joined`              | 180 to 310 s, newest 259 | about 150 s, see below  |
+| Longest job with unit tests              | 255 s                    | 146 s                   |
+| Longest job with browser tests           | 120 s                    | 118 s, with lint, types |
+| Longest single test, which may take 60 s | 63 s                     | 30 s                    |
+| Longest plain test, which may take 5 s   | over 5 s, four failed    | 2.8 s                   |
+| `goOn` in a browser, which may take 75 s | 42 s, at most 58         | 6 to 10 s               |
 
-A full run on a working branch takes longer than on `claude/joined`: the last two parts wait for the first two there, so
-that it never has more than five machines. Machines at GitHub differ by up to twice in speed: a slow one may still
-take more than three minutes.
+On a working branch it takes longer, as two parts wait there for two others: it never has more than five machines.
+Machines at GitHub differ by up to twice in speed, so a slow one may still take more than three minutes.
 
 ## What was done
 
@@ -31,14 +30,10 @@ take more than three minutes.
 
 I broke the rules on purpose in 27 places, and ran the old and the new tests that I had changed on each:
 
-- 22 were caught by the same files before and now.
-- One makes loot lose its number, and hangs the tests, before and now.
+- 22 were caught by the same files before and now. One more hangs the tests, before and now.
 - Three were caught by neither, but by tests that I left alone: `body`, `writeDown` and `goOn` of the session.
-- One was caught by neither, and I looked no further: a lord's opening that never says how much of it is left.
+- One was caught by neither: a lord's opening of which always as much is left. `opening.test.ts` catches it now.
+  I left out `me`, which plays the same seeds and asks the same as before.
 
-`me` is left out of this: it plays the same seeds and asks the same as before.
-
-## Left alone
-
-- One castle of the quirks (a warhorse, with `hearsWaltz`) gets stuck at the first try and is won at the second.
-- `stenotaphBot1` and `stenotaphBot2` are the longest files now, with 90 to 100 s: split them first if the run gets slow again.
+Left alone: one castle of the quirks (a warhorse, with `hearsWaltz`) gets stuck at the first try and is won at the second.
+The longest files are now `stenotaphBot1` and `2`, with 90 to 100 s: split them first if the run gets slow again.
