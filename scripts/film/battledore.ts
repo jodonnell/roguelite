@@ -48,12 +48,27 @@ export const battledoreFilms: Readonly<Record<string, () => Scene>> = {
       put(run, "battledore", { away: 6, up: 1, health: 99 })
     }, hitsBack),
   "battledore-idles": () =>
+    inRoom({
+      ...LOFT,
+      stage(run) {
+        alone(run)
+        put(run, "battledore", { away: 5, up: 1 })
+      },
+      // It never gets so far as to serve.
+      after: (at, run) => {
+        const [foe] = run.rooms[run.at].foes
+        Object.assign(foe, { mood: "idle", attack: "", moodSteps: at })
+        Object.assign(run.hero, { safeSteps: 9 })
+      },
+    }),
+  "battledore-dozes": () =>
     fight((run) => {
-      run.hero.x -= 18 * 60
-      const foe = put(run, "battledore", { away: 5, up: 1 })
-      run.hero.x += 18 * 60
-      foe.x = foe.homeX = foe.wasX = run.hero.x + 300
-      foe.looks = 9999
+      put(run, "battledore", { away: 5, up: 1 }).isAsleep = true
+    }),
+  "battledore-doubles": () =>
+    fight((run) => {
+      put(run, "battledore", { away: -5, up: 1, health: 99 })
+      put(run, "battledore", { away: 5, up: 1, health: 99 })
     }),
   "battledore-crowd": () =>
     fight((run) => {
