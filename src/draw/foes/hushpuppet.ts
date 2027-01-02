@@ -1,7 +1,8 @@
 import { between, line, ring, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
-import { creep, easeOut, overshoot } from "../pose"
+import { easeIn, easeOut, overshoot } from "../pose"
+import { PICKED_UP } from "@/src/sim/foes/hushpuppet"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 import { mouthAt } from "./pieces"
@@ -44,9 +45,19 @@ const EYES = {
 
 const mouth = mouthAt(12, -10, 2.4)
 
-/** A white glove that somebody once put on for a puppet play, and never took off. */
+/** All of it on the floor, as long as it is. */
+const FLAT = {
+  cuff: { wide: 0.2, tall: -0.45 },
+  palm: { turn: 1.25, x: 2, y: 8 },
+  hand: { tall: -0.06 },
+  finger: { turn: 0.5, x: 4, tall: -0.22 },
+  fingertip: { turn: -0.06, tall: -0.1 },
+  thumb: { turn: -1.5 },
+} as const
+
+/** A white glove as large as a door, from the play of a giant, that was never taken off. */
 export const hushpuppet: FoeGlass = {
-  scale: 0.6,
+  scale: 1.12,
   parts: {
     // It glides on its own cuff.
     cuff: {
@@ -124,35 +135,35 @@ export const hushpuppet: FoeGlass = {
         },
       ],
     },
-    palm: { on: "trim", at: [0, -4], nods: 0.15 },
+    palm: { on: "trim", at: [0, -4], nods: 0.06 },
     // The finger that has everything to say.
     finger: {
       on: "palm",
       at: [12, -64],
-      glass: fingerPart(50, 14.5, {
+      glass: fingerPart(84, 20, {
         strokes: [
-          line([-9, -20, 0, -17, 9, -20], 2.2, { strength: 0.6 }),
-          line([-8, -26, 0, -24, 8, -26], 1.6, { strength: 0.4 }),
+          line([-13, -40, 0, -36, 13, -40], 2.6, { strength: 0.6 }),
+          line([-12, -48, 0, -45, 12, -48], 2, { strength: 0.4 }),
         ],
       }),
     },
     fingertip: {
       on: "finger",
-      at: [0, -42],
+      at: [0, -76],
       glass: [
         {
-          points: limb([0, 8, 0, -14, 0, -32, 0, -43], [13.5, 13.5, 12.5, 7]),
+          points: limb([0, 10, 0, -26, 0, -62, 0, -80], [19, 19, 18, 10]),
           colors: [INKY, LINEN],
           light: 1.15,
           outer: 5,
-          cut: (x, y) => (y + x * 0.2 < -17 ? 0 : 1),
+          cut: (x, y) => (y + x * 0.2 < -38 ? 0 : 1),
           painted: {
             ...linen,
             round: 12,
             strokes: [
               // It has turned many a page that wasn't dry.
-              wash([-8, -30, 0, -26, 8, -30], 14, 0.5, "#241a90"),
-              line([5, -38, 7, -30, 6, -24], 2.6, {
+              wash([-11, -56, 0, -50, 11, -56], 20, 0.5, "#241a90"),
+              line([7, -70, 10, -58, 9, -46], 3.4, {
                 paint: "#d8ecff",
                 strength: 0.8,
               }),
@@ -231,7 +242,6 @@ export const hushpuppet: FoeGlass = {
         windup: lamps(EYES, "angry", true),
         strike: lamps(EYES, "wide", true),
         rest: lamps(EYES, "tired"),
-        "rest nods": lamps(EYES, "shut"),
       },
     },
     mouth: {
@@ -241,92 +251,74 @@ export const hushpuppet: FoeGlass = {
         windup: mouth(9, 3),
         strike: mouth(4.5, 5.5),
         rest: mouth(8, 3),
-        "rest nods": mouth(5, 6.5),
       },
     },
   },
   poses: {
-    // Its finger is curled up, and waits for a reason.
+    // Its finger is hooked over its forehead, and waits for a reason.
     idle: {
       pose: {
-        finger: { turn: 0.62, tall: -0.3 },
-        fingertip: { turn: 1.75 },
+        finger: { turn: 1.0, tall: -0.5 },
+        fingertip: { turn: 2.05, tall: -0.25 },
         thumb: { turn: -0.75 },
       },
-      steps: 14,
+      steps: 18,
     },
-    // It breathes in, leans back, and up it goes.
+    // Up it goes, as high as it gets, and all of it leans back.
     windup: {
       pose: {
-        cuff: { wide: 0.15, tall: -0.1 },
-        hand: { turn: -0.34, tall: 0.07, x: 0, y: 3 },
-        finger: { turn: -0.55, tall: 0.02, x: -12, y: 4 },
-        fingertip: { turn: -0.35 },
-        thumb: { turn: -1.35 },
+        cuff: { wide: 0.07, tall: -0.05 },
+        palm: { turn: -0.12 },
+        finger: { turn: 0, tall: -0.18, x: -6 },
+        fingertip: { turn: 0.06 },
+        thumb: { turn: -1.1 },
       },
-      steps: 46,
-      ease: creep,
-    },
-    strike: {
-      pose: {
-        cuff: { tall: 0.05, wide: -0.06 },
-        hand: { turn: 0.07 },
-        finger: { turn: -0.05, tall: 0.06, x: 2, y: -2 },
-        fingertip: { turn: 0 },
-        thumb: { turn: -0.35 },
-      },
-      steps: 8,
+      steps: 26,
       ease: overshoot,
     },
-    rest: {
+    // And comes down like a tree, with the whole hand after it.
+    strike: { pose: FLAT, steps: 6, ease: easeIn },
+    rest: { pose: FLAT, steps: 1 },
+    "rest up": {
       pose: {
-        hand: { turn: 0.12, tall: -0.05 },
-        finger: { turn: 0.8, tall: -0.2 },
-        fingertip: { turn: 1.1 },
+        palm: { turn: 0.16 },
+        finger: { turn: 1.05, tall: -0.42 },
+        fingertip: { turn: 1.9, tall: -0.25 },
         thumb: { turn: -0.9 },
       },
-      steps: 14,
-      ease: easeOut,
-    },
-    // So much peace: it hangs its head, and its finger with it.
-    "rest nods": {
-      pose: {
-        cuff: { tall: -0.12, wide: 0.12 },
-        hand: { turn: 0.42, tall: -0.06, x: 8, y: 6 },
-        finger: { turn: 1.1, tall: -0.15 },
-        fingertip: { turn: 0.9 },
-        thumb: { turn: -2.1 },
-      },
-      steps: 18,
+      steps: 15,
       ease: easeOut,
     },
   },
+  acts: ({ mood, moodSteps, attack }) =>
+    mood === "rest" && moodSteps > PICKED_UP ? "up" : attack,
   stirs({
-    foe: { mood, attack, moodSteps },
+    foe: { mood, moodSteps },
     time,
+    ahead,
   }): ReturnType<NonNullable<FoeGlass["stirs"]>> {
-    const sway = Math.sin(time * 0.06)
-    const isCalm = mood === "idle"
-    const isNodding = mood === "rest" && attack === "nods"
-    if (isNodding) {
-      const breath = Math.sin(time * 0.055)
-      return { hand: { turn: breath * 0.07 }, cuff: { tall: breath * 0.03 } }
+    const sway = Math.sin(time * 0.04)
+    if (mood === "windup") {
+      // So much weight up there trembles more and more.
+      const strain = Math.min(1, moodSteps / 60) * 0.03
+      return { palm: { turn: Math.sin(moodSteps * 1.1) * strain } }
     }
-    if (mood === "strike") {
-      // Its finger trembles, as that is all it can do not to shout itself.
-      const tremble = Math.sin(moodSteps * 1.3) * 0.025
-      return { finger: { turn: tremble }, hand: { turn: sway * 0.02 } }
+    if (mood === "strike" || (mood === "rest" && moodSteps <= PICKED_UP)) {
+      // It bounces once, and then it lies there and breathes.
+      const jolt = mood === "strike" ? Math.max(0, 1 - moodSteps / 18) : 0
+      const breath = Math.sin(moodSteps * 0.11)
+      return {
+        finger: { turn: jolt * Math.sin(moodSteps * 0.9) * 0.05 },
+        cuff: { wide: jolt * 0.1 + breath * 0.02, tall: breath * 0.03 },
+      }
     }
+    // It drags itself along on its cuff: first the hem, and then the rest.
+    const drags = ahead > 0.1 ? Math.sin(time * 0.1) : 0
     return {
-      hand: {
-        turn: sway * (isCalm ? 0.11 : 0.03),
-        x: isCalm ? sway * 2 : 0,
-        tall: isCalm ? Math.sin(time * 0.085) * 0.03 : 0,
-      },
-      cuff: { wide: Math.sin(time * 0.17) * 0.035, turn: -sway * 0.03 },
-      thumb: { turn: isCalm ? Math.sin(time * 0.06 - 1) * 0.16 : 0 },
+      palm: { turn: sway * 0.04 + drags * 0.05 },
+      cuff: { wide: drags * 0.07, tall: -drags * 0.04 },
       // It drums on its own forehead.
-      fingertip: { turn: Math.max(0, Math.sin(time * 0.21)) * 0.22 },
+      fingertip: { turn: Math.max(0, Math.sin(time * 0.16)) * 0.2 },
     }
   },
   glow: { color: "#5ab890", floor: "#c8ffd8" },
