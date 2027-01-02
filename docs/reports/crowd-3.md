@@ -33,7 +33,7 @@ Before and now: [one lump](../shots/crowd-3/one-lump.jpg), [a wave arrives](../s
 
 So it is easier than on 7c88690fe, as it already was before this work; 17.4 and 19.8 are the same within the noise. Single rooms have too few fights to judge. `hangingLamps` looked harder, so I played 30 fights there: 12.9% ±3.3 then, 15.2% ±3.2 now.
 Outlines, light and sizes are of one world. I only read the sounds and didn't listen: each wind-up has its own material and last sign. Left:
-- Both rules work in every area. Health lost there, before and now: area 1 4.7 and 5.6%, area 2 20.2 and 22.7%, area 4 34.5 and 40.0%, area 5 55.7 and 52.7%. Each is within the noise (±0.8, 1.8, 3.6, 4.7), but 2 and 4 may be a little harder. I filmed only this area.
+- **Joined with crowd-1, 2 and 5**, whose rule for area 5 is now in this one. Against `claude/anim-in` as it was with theirs, health lost: area 1 7.2 → 5.8% (±0.7, 70 fights), area 3 18.6 → 20.0% (±2.4, 165), area 5 42.7 → 39.0% (±2.8, 180): none is clearly harder. Large ones who wind up in another large one: area 3 167 → 78 of 1,250, area 5 45 → 49 of 950, which is level. Areas 2 and 4 I measured only before joining, against main: 20.2 → 22.7% (±1.8) and 34.5 → 40.0% (±3.6), so they may be a little harder. The pictures and the table above are from before joining.
 - The Skylurk hangs so high on purpose: no jump gets there without its light. Lowering it breaks that, and its test.
 - Monsters in the small left loft of `threeLofts` are never found by the bot: 2 of 13 fights there ran out of time.
 - The map in the corner and "Go home with gold" still cover monsters for a moment. A monster that has hit still gets a red outline.
