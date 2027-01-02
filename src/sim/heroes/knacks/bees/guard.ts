@@ -25,7 +25,7 @@ import {
 /** So many make a wall. With fewer that have settled she has to look out for herself. */
 export const BEES_TO_GUARD = 3
 /** Who has just come home still buzzes about, so whoever never rests goes without them. */
-export const SETTLE_STEPS = 30
+export const SETTLE_STEPS = 60
 const SAFE_STEPS = 40
 const GUARD_FREEZE = 6
 const DOWN_STEPS = 270

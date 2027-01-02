@@ -20,7 +20,6 @@ export const DANGER = "#ff9a2e"
 export const EDGE = "#fff3c4"
 export const EMBER = "#ffab2e"
 export const RING = "#12041a"
-export const CORE = "#fffdf2"
 
 /** How far the hot edge and the dark ring go out from the shape. */
 const EMBER_OUT = 15

@@ -224,6 +224,36 @@ describe("the Bridegone", () => {
     expect(run.hero.health).toBeLessThan(health)
   })
 
+  it("bows at once to whom he has just hit, if they stay at his feet", () => {
+    const after = (isHit: boolean) => {
+      const run = chased()
+      const foe = has(run, "bow", "windup")
+      const does: string[] = []
+      for (let i = 0; i < 400 && does.length < 2; i += 1) {
+        const x = foe.x - 100
+        Object.assign(run.hero, { x, y: roofIn(run, x), vx: 0, vy: 0 })
+        run.hero.health = Math.max(run.hero.health, run.stats.health / 2)
+        run.hero.safeSteps = isHit ? 0 : 2
+        const { mood, attack } = foe
+        step(run)
+        const now = `${foe.mood} ${foe.attack}`
+        if (mood === "rest" && now !== `${mood} ${attack}`) does.push(now)
+      }
+      return does[0]
+    }
+    expect(after(true)).toBe("windup bow")
+    expect(after(false)).toBe("rest pant")
+  })
+
+  it("ends what he has begun before he cracks", () => {
+    const run = chased()
+    const foe = has(run, "boots", "windup")
+    foe.health = PHASES[1].from * kindOf("bridegone").health - 1
+    until(run, () => foe.mood === "strike")
+    expect(foe.attack).toBe("boots")
+    until(run, () => foe.attack === "crack")
+  })
+
   it("lets whoever steps back go unbowed to", () => {
     const run = chased()
     const foe = him(run)

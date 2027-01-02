@@ -7,13 +7,9 @@ import { between, line, round, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { createKite, kiteGlasses } from "./kite"
-import {
-  drawDanger,
-  panesIn,
-  redHalo,
-  type TrapLook,
-  warningOf,
-} from "./figure"
+import { redHalo, type TrapLook, warningOf } from "./figure"
+import { smooth } from "../between"
+import { drawDust } from "../danger/tells"
 
 const SKIN = "#9ab8dc"
 const DEEP = "#45458f"
@@ -299,7 +295,7 @@ export const snore: TrapLook = {
     })
     him.position.set(nose.x, nose.y)
     him.scale.x = way
-    const danger = new Graphics()
+    const dust = new Graphics()
     const slates = slatesOf(trap).map(() => {
       const halo = redHalo(slate)
       const view = new Container({ children: [halo, createPart(slate).view] })
@@ -355,7 +351,7 @@ export const snore: TrapLook = {
 
     return {
       view: new Container({
-        children: [him, danger, ...slates.map(({ view }) => view), kite.view],
+        children: [him, dust, ...slates.map(({ view }) => view), kite.view],
       }),
       front: air,
       draw(now, at, time) {
@@ -385,32 +381,28 @@ export const snore: TrapLook = {
         bob.position.set(-206 - 274, -178 + 22 + full * 14)
         bob.rotation = swing + shake * 0.03
 
-        danger.clear()
+        dust.clear()
         slatesOf(now).forEach(({ x, y, isFlying, isBroken, end }, i) => {
           const { view, halo } = slates[i]
           const isLoose = warned > 0
           const rattle = isLoose ? Math.sin(time * 1.5 + i) * warned : 0
           view.visible = !isBroken
           view.position.set(
-            x + rattle * 2,
-            y - warned * 8 - Math.abs(rattle) * 2,
+            x + rattle * 4 - Math.sign(end - x) * smooth(warned) * 14,
+            y - smooth(warned) * 12 - Math.abs(rattle) * 5,
           )
           view.rotation = isFlying
             ? Math.sin(time * 0.8 + i) * 0.07
-            : rattle * 0.06
+            : rattle * 0.16
           view.alpha = now.mood === "rest" ? Math.min(1, now.moodSteps / 20) : 1
           halo.alpha = isFlying ? 1 : warned
           if (!isLoose) return
-          drawDanger(
-            danger,
-            panesIn(
-              Math.min(x, end),
-              y - 8 - SLATE.high,
-              Math.max(x, end),
-              y - 8 + SLATE.high,
-              90,
-            ),
-            warned * 0.6,
+          drawDust(
+            dust,
+            { x, y: y + SLATE.high / 2, long: Math.abs(end - x) },
+            end > x ? 1 : -1,
+            warned,
+            time + i * 9,
           )
         })
         const pull = isBlowing ? Math.min(1, now.moodSteps / 8) : -warned * 0.6

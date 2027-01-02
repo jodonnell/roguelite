@@ -1,13 +1,14 @@
 import { Container, Graphics } from "pixi.js"
 import { farOf } from "@/src/sim/traps/trap"
-import { clamp01 } from "../between"
+import { clamp01, smooth } from "../between"
 import { disc } from "../foes/pieces"
 import { box as rect, ellipse } from "../glass/shapes"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { scatter } from "../glass/noise"
 import { INK } from "../look"
-import { drawDanger, panesIn, RED, type TrapLook, warningOf } from "./figure"
+import { type TrapLook, warningOf, WARM } from "./figure"
+import { drawSteam } from "../danger/tells"
 
 /** What swims in the soup. */
 const carrot: Glass = [
@@ -140,7 +141,7 @@ export const overboil: TrapLook = {
         warned = warningOf(now)
         level = at
         // Some of it always stands in the bottom, and simmers.
-        const deep = Math.max(9 + warned * 16, at)
+        const deep = Math.max(9 + smooth(warned) * 30, at)
         const top = box.bottom - deep
         const wild = 0.5 + warned + (now.mood === "strike" ? 0.8 : 0)
         const count = Math.round(wide / WAVE)
@@ -193,14 +194,14 @@ export const overboil: TrapLook = {
           .poly(surface.map(([x, y]) => [x, y - 1.5]).flat(), false)
           .stroke({ color: "#fff0b0", width: 2 })
         // Bubbles come up all over, and more of them before it boils over.
-        const bubbles = Math.round((wide / 90) * (1 + warned * 1.6))
+        const bubbles = Math.round((wide / 90) * (1 + warned * 3))
         for (let i = 0; i < bubbles; i += 1) {
           const life = 34 + scatter(i, 3) * 50
           const part = ((time + scatter(i, 9) * life) % life) / life
           const x =
             box.left +
             scatter(i, Math.floor(time / life + scatter(i, 9))) * wide
-          const big = 4 + scatter(i, 4) * (7 + warned * 6)
+          const big = 4 + scatter(i, 4) * (7 + warned * 13)
           const y =
             Math.min(box.bottom, top + (1 - part) * Math.min(deep, 90)) - 2
           soup.circle(x, y, big * (0.4 + part * 0.6))
@@ -223,29 +224,30 @@ export const overboil: TrapLook = {
           !isOff && (warned > 0 || now.way > 0) && now.mood !== "idle"
         tap.scale.set(1 + (calls ? 0.08 + 0.08 * Math.sin(time / 5) : 0))
         back.clear()
-        const isComing =
-          now.mood === "strike" && now.way > 0 && at < box.bottom - box.top
-        if (warned === 0 && !isComing) return
-        // The line that it will reach.
-        const panes = panesIn(
-          box.left,
-          box.top,
-          box.right,
-          box.bottom - deep,
-          110,
-        )
-        const part = isComing ? 0.5 : warned * 0.7
-        // The soup itself warns once it rises, and all that is left is the line.
-        drawDanger(back, isComing ? [] : panes, clamp01(part), [
-          box.left,
-          box.top,
-          box.right,
-          box.top,
-          box.right,
-          box.top + 8,
-          box.left,
-          box.top + 8,
-        ])
+        // It has boiled over before, and left its rim where it gets to.
+        back
+          .rect(box.left, box.top, wide, 9)
+          .fill({ color: "#8a5a52", alpha: 0.4 })
+        for (let i = 0; i < wide / 90; i += 1)
+          back
+            .rect(
+              box.left + scatter(i, 21) * (wide - 9),
+              box.top + 9,
+              9,
+              8 + 26 * scatter(i, 22),
+            )
+            .fill({ color: "#8a5a52", alpha: 0.3 })
+        for (let i = 0; warned > 0 && i < wide / 190; i += 1)
+          drawSteam(
+            back,
+            {
+              x: box.left + (i + 0.5) * 190,
+              top: box.top,
+              bottom: box.bottom - deep,
+            },
+            warned,
+            time + i * 17,
+          )
       },
       lights: () => {
         const strength = clamp01(Math.max(warned, level / 120)) * 0.9
@@ -254,7 +256,7 @@ export const overboil: TrapLook = {
               x: box.left + part * wide,
               y: box.bottom - level,
               reach: 320,
-              color: RED,
+              color: WARM,
               strength,
             }))
           : []

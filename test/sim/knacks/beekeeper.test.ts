@@ -457,6 +457,23 @@ describe("bees", () => {
       expect(run.hero.health).toBeLessThan(health)
     })
 
+    it("are no wall yet for the next blow, if she picks them up at once", () => {
+      const run = facing(undefined, { bees: 5 })
+      play(run, {}, SETTLE_STEPS + 1)
+      expect(hit(run)).toContain("guard")
+      run.freeze = 0
+      play(run, {}, 20)
+      for (const bee of beesOf(run))
+        Object.assign(bee, { x: run.hero.x, y: run.hero.y })
+      play(run, {}, 2)
+      expect(areDown(run)).toBe(0)
+      // So soon a lord strikes again.
+      play(run, {}, STEPS_PER_SECOND / 2 + 5)
+      const { health } = run.hero
+      hit(run)
+      expect(run.hero.health).toBeLessThan(health)
+    })
+
     it("stay settled whenever she calls, as they are there", () => {
       const run = facing("#..@.............#", { bees: 5 })
       for (let i = 0; i < SETTLE_STEPS; i += 1) {
@@ -539,7 +556,8 @@ describe("bees", () => {
 
     it("guard her in the air as well, and drop her for it", () => {
       const run = facing("#..@.............#")
-      play(run, { dash: true, up: true }, SETTLE_STEPS + 1)
+      play(run, {}, SETTLE_STEPS + 1)
+      play(run, { dash: true, up: true }, 20)
       expect(run.hero.move).toBe("knack")
       expect(hit(run)).toContain("guard")
       expect(areDown(run)).toBe(3)

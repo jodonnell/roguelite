@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
-import { HIGH, LONG, mouthOf, sleepersIn } from "@/src/sim/traps/yawn"
+import { LONG, mouthOf, sleepersIn } from "@/src/sim/traps/yawn"
 import { farOf } from "@/src/sim/traps/trap"
 import { along, line, round, spot, wash } from "../glass/brush"
 import { lampEye } from "../glass/gaze"
@@ -8,7 +8,8 @@ import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box as rect } from "../glass/shapes"
 import { disc, NIGHT } from "../foes/pieces"
-import { drawDanger, drawRope, panesIn, redHalo, type TrapLook } from "./figure"
+import { drawRope, redHalo, type TrapLook } from "./figure"
+import { smooth } from "../between"
 
 const WIDE = LONG * CELL
 const HALF = WIDE / 2 - 3
@@ -155,7 +156,6 @@ export const yawn: TrapLook = {
   splinters: ["#cdc0c8", "#f0e8dc", STONE],
   create(trap, ceiling) {
     const { box, plan } = trap
-    const danger = new Graphics()
     const holes = new Graphics()
     const row = Array.from({ length: sleepersIn(trap) }, (_, i) => {
       const body = createPart(sleepers[i % 2]).view
@@ -192,7 +192,6 @@ export const yawn: TrapLook = {
           clock,
           ...row.map(({ body }) => body),
           holes,
-          danger,
           above,
           mouths,
         ],
@@ -201,13 +200,12 @@ export const yawn: TrapLook = {
         const rings = now.mood === "windup" || now.mood === "strike"
         clock.position.set(at.x + (rings ? Math.sin(time * 3) * 3 : 0), at.y)
         clock.rotation = rings ? Math.sin(time * 2.3) * 0.12 : 0
-        danger.clear()
         holes.clear()
         row.forEach(({ x, body, jaws, halves }, i) => {
           const { open, snapped } = mouthOf(now, i)
           // They breathe, each in its own time.
           body.y = box.bottom + Math.max(0, Math.sin(time / 40 + i * 1.7)) * 1.6
-          jaws.visible = snapped !== null
+          jaws.visible = snapped !== null || open > 0
           if (open > 0) {
             const wide = 18 + 62 * Math.sqrt(open)
             const y = box.bottom + 5
@@ -215,9 +213,13 @@ export const yawn: TrapLook = {
             holes
               .ellipse(x, y, wide, 3 + 10 * open)
               .stroke({ color: "#e8d8d0", width: 4.5 })
-            const [top, bottom] = [box.bottom - HIGH, box.bottom - 2]
-            const panes = panesIn(x - 82, top, x + 82, bottom, 55)
-            drawDanger(danger, panes, open)
+            // Its teeth come up, wide open, and tremble before they shut.
+            jaws.y = box.bottom + (1 - smooth(open * 1.3)) * 70
+            for (const { view, halo, side } of halves) {
+              view.rotation =
+                -side * (1.02 + Math.sin(time * 1.9) * 0.05 * open)
+              halo.alpha = open
+            }
           }
           if (snapped === null) return
           const shut = Math.min(1, (snapped + 1) / 4)

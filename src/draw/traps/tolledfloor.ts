@@ -9,13 +9,8 @@ import { box as rect, ellipse } from "../glass/shapes"
 import type { Glass, Shape } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
-import {
-  drawDanger,
-  drawRope,
-  redHalo,
-  type TrapLook,
-  warningOf,
-} from "./figure"
+import { drawRope, redHalo, type TrapLook, warningOf } from "./figure"
+import { drawCrumbs } from "../danger/tells"
 
 /** How long a pane is, and how thick. */
 const PANE = CELLS * CELL
@@ -106,12 +101,14 @@ const clapper: Glass = [
   },
 ]
 
+const CRUMBS = ["#d8ecff", "#8fb0e8"]
+
 export const tolledfloor: TrapLook = {
   glasses: [...panes, bell, ...thought, clapper],
   splinters: ["#d8ecff", "#ffe27a", "#5a9cff"],
   create(trap, ceiling) {
     const { box } = trap
-    const danger = new Graphics()
+    const crumbs = new Graphics()
     const floor = Array.from(
       { length: Math.round((box.right - box.left) / PANE) },
       (_, i) => {
@@ -163,7 +160,7 @@ export const tolledfloor: TrapLook = {
     return {
       view: new Container({
         children: [
-          danger,
+          crumbs,
           rail,
           ...floor.map(({ view }) => view),
           hinges,
@@ -188,7 +185,7 @@ export const tolledfloor: TrapLook = {
           const isGoing = kind === at
           let open = 0
           if (isGoing && warned > 0) {
-            open = 0.012 + (0.02 + Math.sin(time * 2.4 + i) * 0.014) * warned
+            open = 0.03 + (0.11 + Math.sin(time * 2.4 + i) * 0.03) * warned
           }
           if (isGoing && mood === "strike") {
             // It falls open, and swings on its hinge until it comes to rest.
@@ -203,19 +200,23 @@ export const tolledfloor: TrapLook = {
           view.alpha = 1 - 0.45 * clamp01(open * 1.5 - 0.3)
           halo.alpha = isGoing ? warned : 0
         })
-        danger.clear()
+        crumbs.clear()
         if (warned === 0) return
-        // What opens is seen below each pane that goes.
-        const holes = floor
-          .filter(({ kind }) => kind === at)
-          .flatMap(({ x }) => {
-            const [left, right] = [x - PANE / 2 + 6, x + PANE / 2 - 6]
-            const [top, bottom] = [box.top + THICK + 8, box.top + THICK + 46]
-            return [
-              [left, top, right, top, right - 24, bottom, left + 24, bottom],
-            ]
-          })
-        drawDanger(danger, holes, warned)
+        // Crumbs fall out from under each pane that goes.
+        for (const { kind, x } of floor)
+          if (kind === at)
+            drawCrumbs(
+              crumbs,
+              {
+                left: x - PANE / 2 + 6,
+                right: x + PANE / 2 - 6,
+                top: box.top + THICK,
+                bottom: box.top + THICK + 170,
+              },
+              warned,
+              time + x,
+              CRUMBS,
+            )
       },
     }
   },

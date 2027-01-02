@@ -94,10 +94,9 @@ export const foes = {
   wary({ x, y }, { say }) {
     say("not again!", { x, y: y - 40 }, { color: "#fff8e4" })
   },
-  fedUp({ x, y }, { say, ring, dust, shakeBy }) {
+  fedUp({ x, y }, { ring, dust, shakeBy }) {
     ring({ x, y }, 130, ["#8fd0ff", WHITE])
     dust({ x, y }, { count: 8, speed: 9, size: 24 })
-    say("enough!", { x, y: y - 90 }, { color: "#bfe4ff" })
     shakeBy(6)
   },
   guardBroke({ x, y }, { burst, ring, say, shakeBy }) {
@@ -110,9 +109,9 @@ export const foes = {
     dust({ x, y: y + 20 }, { count: 9, speed: 5, size: 26 })
     say("phew!", { x, y: y - 60 }, { color: "#bfe4ff", size: 1.1 })
   },
-  shakenOff({ x, y }, { say, dust }) {
+  shakenOff({ x, y }, { ring, dust }) {
     dust({ x, y }, { count: 7, speed: 8, size: 22 })
-    say("off!", { x, y: y - 60 }, { color: "#bfe4ff", size: 0.8 })
+    ring({ x, y }, 80, ["#8fd0ff", WHITE])
   },
   flat(event, { burst, ring, say, shakeBy }) {
     const { x, y } = event

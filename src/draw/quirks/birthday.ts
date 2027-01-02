@@ -4,6 +4,7 @@ import { BANG_REACH, type Present, TICKS_FOR } from "@/src/sim/quirks/birthday"
 import { isDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "../between"
+import { EMBER } from "../danger/hot"
 import { disc } from "../foes/pieces"
 import { line } from "../glass/brush"
 import { createHalo } from "../glass/halo"
@@ -13,7 +14,6 @@ import { createSquash } from "../squash"
 import { box } from "../things/shapes"
 import type { QuirkLook } from "./look"
 
-const DANGER = "#ff4a2e"
 type Wrap = Readonly<{ paper: string; deep: string; high: string; bow: string }>
 /** Nothing red, and nothing that looks like gold to be picked up. */
 const WRAPS: readonly Wrap[] = [
@@ -121,7 +121,7 @@ const SLIPS_BY = 0.2
 const createPacket = (id: number) => {
   const kind = id % WRAPS.length
   const halo = createHalo(packets[kind])
-  halo.tint = DANGER
+  halo.tint = EMBER
   halo.alpha = 0
   const lid = createPart(lids[kind]).view
   const view = new Container({
@@ -209,7 +209,7 @@ export const birthday: QuirkLook = ({ burst, shout, glow, ring }) => {
           isBang ? "#ff9a4a" : "#ffe9a8",
         )
         if (!isBang) continue
-        ring(event, BANG_REACH, ["#ff6a3a", "#ffe28a"])
+        ring(event, BANG_REACH, ["#ffab2e", "#ffe28a"])
         shout("SURPRISE!", { x: event.x, y: event.y - 60 }, { size: 54 })
       }
       wrap(run)
@@ -223,7 +223,7 @@ export const birthday: QuirkLook = ({ burst, shout, glow, ring }) => {
           { x: one.x + 4, y: one.y - 62 },
           {
             count: 2,
-            colors: ["#ff6a3a", "#ffe28a"],
+            colors: ["#ffab2e", "#ffe28a"],
             vy: -3,
             speed: 3,
             size: 12,
@@ -273,8 +273,7 @@ export const birthday: QuirkLook = ({ burst, shout, glow, ring }) => {
         if (danger === 0) continue
         reach
           .circle(x, y - 23, BANG_REACH)
-          .fill({ color: DANGER, alpha: 0.04 + danger * 0.1 })
-          .stroke({ color: DANGER, width: 4, alpha: 0.35 + danger * 0.6 })
+          .fill({ color: EMBER, alpha: 0.05 + danger * 0.16 })
       }
     },
   }
