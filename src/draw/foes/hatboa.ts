@@ -26,6 +26,7 @@ import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { NO_LEAD } from "./pieces"
 import type { FoeGlass } from "./figure"
+import { type Flinch, flinchOf, isWincing, toss } from "./flinch"
 
 type Stirs = NonNullable<FoeGlass["stirs"]>
 type Pose = ReturnType<Stirs>
@@ -645,15 +646,28 @@ const heave = (steps: number, from: number) => {
 
 /** Its little ways while it waits, in steps: a look around, and then its bow. */
 const HABITS = 400
-const PEEKS = [30, 150] as const
-const PRIMPS = [215, 325] as const
-const PEEKS_UP = 9
+const PEEKS = [20, 140] as const
+const PRIMPS = [225, 335] as const
+/** There isn't much room in there: it turns over, and all of its boxes feel that. */
+const TURNS = [
+  [152, 212],
+  [346, 394],
+] as const
+const PEEKS_UP = 24
+/** So long after a blow it is still up there, looking who that was. */
+const STARTLED = 24
 /** Its lid never quite shuts: one has to see out. */
 const AJAR = 23
 
-type Act = Readonly<{ foe: Foe; time: number; walked: number; ahead: number }>
+type Act = Readonly<{
+  foe: Foe
+  time: number
+  walked: number
+  ahead: number
+  flinch: Flinch | null
+}>
 
-const feelsOf = ({ foe, time, walked, ahead }: Act): Feels => {
+const feelsOf = ({ foe, time, walked, ahead, flinch }: Act): Feels => {
   const { mood, moodSteps: steps } = foe
   const up = Math.abs(foe.aimY)
   const out = foe.aimX * foe.facing
@@ -766,31 +780,60 @@ const feelsOf = ({ foe, time, walked, ahead }: Act): Feels => {
   const habit = time % HABITS
   const peek = isWalking ? 0 : Math.min(1, swell(habit, ...PEEKS) * 1.8)
   const primp = isWalking ? 0 : swell(habit, ...PRIMPS)
+  const turns = isWalking
+    ? 0
+    : Math.max(...TURNS.map(([from, to]) => swell(habit, from, to)))
+  const bumps = Math.sin(habit * 0.27) * turns
+  if (flinch && flinch.age < STARTLED) {
+    // Its lid flies up, and there it is, with round eyes.
+    const up = toss(flinch, STARTLED)
+    return {
+      ...CALM,
+      brow: -9,
+      frown: -0.2,
+      // Its boxes are pressed down by that.
+      crush: up * 0.13,
+      worn: 0,
+      lift: up * 40,
+      hatTurn: up * 0.3,
+      bristle: 1.5,
+    }
+  }
   return {
     ...CALM,
     brow: 6 - peek * 6,
     frown: 0.16,
-    crush: isWalking ? Math.abs(waddle) * -0.035 + 0.02 : -peek * 0.012,
+    crush: isWalking ? Math.abs(waddle) * -0.035 + 0.02 : peek * 0.1,
     ...(isWalking
       ? {
           leanLow: waddle * 0.07,
           leanMiddle: -waddle * 0.045,
           leanHigh: -waddle * 0.06,
         }
-      : leaning(Math.sin(time * 0.031) * 0.03)),
+      : {
+          leanLow: Math.sin(time * 0.031) * 0.016 + bumps * 0.025,
+          leanMiddle: Math.sin(time * 0.031 - 0.7) * 0.02 - bumps * 0.075,
+          leanHigh: Math.sin(time * 0.031 - 1.4) * 0.022 + bumps * 0.07,
+        }),
     worn: 0,
-    lift: peek * PEEKS_UP + (isWalking ? Math.abs(waddle) * 9 : 0),
-    hatTurn: peek * -0.05 * Math.sign(Math.sin(habit * 0.052)) + primp * 0.03,
+    lift:
+      peek * PEEKS_UP +
+      Math.abs(bumps) * 7 +
+      (isWalking ? Math.abs(waddle) * 9 : 0),
+    hatTurn:
+      peek * -0.1 * Math.sign(Math.sin(habit * 0.052)) +
+      primp * 0.03 -
+      bumps * 0.05,
   }
 }
 
 /** Where each link of the end of it points that there was no room for. */
-const tailOf = ({ foe, time, ahead }: Act, i: number): number => {
+const tailOf = ({ foe, time, ahead, flinch }: Act, i: number): number => {
   const hangs =
     1.9 - i * 0.16 + Math.sin(time * 0.05 - i * 0.7) * (0.07 + i * 0.05)
   if (isDown(foe)) return 1.75 - i * 0.05
   // It stands on end, as that of a cat does.
-  if (foe.mood === "windup" && foe.moodSteps > 4)
+  if ((foe.mood === "windup" && foe.moodSteps > 4) || flinch)
     return 3.3 + i * 0.24 + Math.sin(time * 1.7 + i) * 0.05
   if (foe.mood === "strike") return 2.9 - i * 0.05
   const primp = ahead === 0 ? swell(time % HABITS, ...PRIMPS) : 0
@@ -873,6 +916,17 @@ const stepNeck = (
   })
 }
 
+/** Every second box of its tower goes the other way, and each comes back by itself. */
+const knockOut = (body: Body, { away, hard }: Flinch, foe: Foe) => {
+  const { leanLow, leanMiddle, leanHigh, nod, jaw } = body.feels
+  leanLow.speed += away * hard * 0.07
+  leanMiddle.speed -= away * hard * 0.17
+  leanHigh.speed += away * hard * 0.16
+  if (!isDown(foe)) return
+  nod.speed -= hard * 0.35
+  jaw.speed -= hard * 0.4
+}
+
 const poseOf = (body: Body, act: Act): Pose => {
   const { foe, time } = act
   const { mood, moodSteps: steps } = foe
@@ -921,9 +975,9 @@ const poseOf = (body: Body, act: Act): Pose => {
   // It tries to get up, twice, and its head is too heavy.
   const rested = isDown(foe) ? restedFor(foe) : 0
   const lifts = (heave(rested, 38) + heave(rested, 66)) * 21
-  const glance = Math.sin((time % HABITS) * 0.052) * 9 * peek
+  const glance = Math.sin((time % HABITS) * 0.052) * 11 * peek
   const x = lastX + glance
-  const y = lastY - home * (16 + 7 * peek) - lifts
+  const y = lastY - home * (16 + 20 * peek) - lifts
   const nod = now("nod") + home * lean
   const jaw = Math.max(0, now("jaw"))
   const hood = now("hood")
@@ -1024,6 +1078,7 @@ export const hatboa: FoeGlass = {
   scale: SCALE,
   gives: 0.3,
   tells: true,
+  winces: true,
   parts: {
     inside: { at: [0, RIM], glass: inside },
     smear: {
@@ -1083,6 +1138,7 @@ export const hatboa: FoeGlass = {
         if (isDown(foe))
           return REST_STEPS - restedFor(foe) < REEL_STEPS ? "tired" : "dazed"
         if (foe.mood === "strike") return "glare"
+        if (isWincing(foe)) return "wide"
         if (foe.mood !== "windup") return "idle"
         if (foe.moodSteps <= UP_BY) return "wide"
         return foe.moodSteps > WINDUP_STEPS - LAST_SIGN ? "glare" : "idle"
@@ -1142,7 +1198,10 @@ export const hatboa: FoeGlass = {
         body.feels[name].speed -= 0.05
     }
     stepNeck(body, foe, spine)
-    const feels = feelsOf(moment)
+    const flinch = flinchOf(foe)
+    const act = { ...moment, flinch }
+    if (flinch?.age === 1 && foe.mood !== "strike") knockOut(body, flinch, foe)
+    const feels = feelsOf(act)
     const all = springs(foe)
     for (const name of FEELS) {
       const [stiff, damp] =
@@ -1150,9 +1209,9 @@ export const hatboa: FoeGlass = {
       follow(body.feels[name], feels[name], stiff, damp)
     }
     body.tail.forEach((link, i) =>
-      follow(link, tailOf(moment, i), 0.24 - i * 0.03, 0.76),
+      follow(link, tailOf(act, i), 0.24 - i * 0.03, 0.76),
     )
-    body.pose = poseOf(body, moment)
+    body.pose = poseOf(body, act)
     return body.pose
   },
   splinters: [DOWN, PLUM, CREAM, RIBBON, DOWN_LIGHT],
