@@ -40,8 +40,8 @@ const band = (
   bows = 5,
 ): Glass => {
   const upper = [
-    [10, 0.84],
-    [1, 0.97],
+    [9, 0.55],
+    [-3, 0.9],
   ].flatMap(([x = 0, part = 0]) => [x, -front * part])
   const top = [
     ...upper,
@@ -272,11 +272,9 @@ const pursed: Glass = [
     painted: {
       ...cloth,
       round: 16,
-      strokes: [
-        ...[-32, -19, -7, 7, 20, 33].map((y) =>
-          line([-14, y, 2, y * 0.55, 16, y * 0.2], 3, { strength: 0.75 }),
-        ),
-      ],
+      strokes: [-32, -19, -7, 7, 20, 33].map((y) =>
+        line([-14, y, 2, y * 0.55, 16, y * 0.2], 3, { strength: 0.75 }),
+      ),
     },
   },
   {
@@ -388,12 +386,9 @@ const curl = (a: number, b: number, c: number, d: number, e: number) => ({
   seam3: { turn: d },
   toe: { turn: e },
 })
-/** Its rings are so much taller, and closer together. */
-const rings = (tall: readonly number[], closer = 0) => ({
-  ...Object.fromEntries(
-    tall.map((by, i) => [`ring${i}`, { tall: by, wide: -closer * 0.4 }]),
-  ),
-})
+/** Its rings are so much taller. */
+const rings = (...tall: readonly number[]) =>
+  Object.fromEntries(tall.map((by, i) => [`ring${i}`, { tall: by }]))
 /** Its brows go up by so much, and frown by so much. */
 const brows = (up: number, frown: number) => ({
   browNear: { y: -up, turn: frown },
@@ -454,7 +449,13 @@ export const sockdolager: FoeGlass = {
       glass: fray,
     },
     cuff: { on: "body", nods: 0.16, glass: cuff },
-    cheek: { on: "cuff", at: [15, 20], late: 0.1, glass: cheek },
+    cheek: {
+      on: "cuff",
+      isInside: true,
+      at: [15, 20],
+      late: 0.1,
+      glass: cheek,
+    },
     tongue: {
       on: "cuff",
       at: [72, 26],
@@ -476,6 +477,7 @@ export const sockdolager: FoeGlass = {
     },
     eyes: {
       on: "cuff",
+      isInside: true,
       blinks: true,
       wears: faceOf,
       looks: {
@@ -490,8 +492,8 @@ export const sockdolager: FoeGlass = {
         asleep: eyes("shut"),
       },
     },
-    browNear: { on: "cuff", at: [4, -33], glass: brow(-1) },
-    browFar: { on: "cuff", at: [38, -33], glass: brow(1) },
+    browNear: { on: "cuff", isInside: true, at: [4, -33], glass: brow(-1) },
+    browFar: { on: "cuff", isInside: true, at: [38, -33], glass: brow(1) },
   },
   poses: {
     idle: { pose: { ...brows(-3, -0.14) }, steps: 20 },
@@ -500,7 +502,7 @@ export const sockdolager: FoeGlass = {
       pose: {
         ...brows(12, -0.2),
         ...curl(-0.05, 0, 0, 0, 0),
-        ...rings([0.1, 0.1, 0.1, 0.1]),
+        ...rings(0.1, 0.1, 0.1, 0.1),
         cuff: { turn: -0.12, tall: 0.12, wide: -0.06 },
         body: { x: -18, y: -14 },
       },
@@ -577,7 +579,7 @@ export const sockdolager: FoeGlass = {
           pose: {
             ...brows(-7, 0.5),
             ...curl(0, -0.02, -0.06, -0.1, -0.2),
-            ...rings([-0.1, -0.24, -0.36, -0.4]),
+            ...rings(-0.1, -0.24, -0.36, -0.4),
             body: { x: -4, y: 0 },
             cuff: { turn: 0.08, tall: 0 },
             cheek: { wide: -0.1, tall: -0.1 },
@@ -592,7 +594,7 @@ export const sockdolager: FoeGlass = {
       pose: {
         ...brows(4, -0.4),
         ...curl(-0.5, -0.55, -0.42, -0.2, 0),
-        ...rings([-0.18, -0.24, -0.26, -0.24]),
+        ...rings(-0.18, -0.24, -0.26, -0.24),
         body: { x: -22, y: -38 },
         cuff: { turn: 0.34, tall: -0.12 },
         cheek: { wide: -0.3, tall: -0.35 },
@@ -605,7 +607,7 @@ export const sockdolager: FoeGlass = {
       pose: {
         ...brows(8, -0.4),
         ...curl(0.1, -0.1, 0.1, -0.1, 0),
-        ...rings([-0.34, -0.42, -0.45, -0.4]),
+        ...rings(-0.34, -0.42, -0.45, -0.4),
         cuff: { tall: -0.24, wide: 0.05 },
         cheek: { wide: -0.35, tall: -0.45 },
         hoop: { tall: -0.2, wide: -0.1 },
@@ -618,7 +620,7 @@ export const sockdolager: FoeGlass = {
           pose: {
             ...brows(4, -0.45),
             ...curl(-0.6, -0.6, -0.4, -0.2, 0.1),
-            ...rings([-0.3, -0.36, -0.36, -0.3]),
+            ...rings(-0.3, -0.36, -0.36, -0.3),
             body: { x: -22, y: -38 },
             cuff: { turn: 0.44, tall: -0.2 },
             cheek: { wide: -0.35, tall: -0.45 },
@@ -633,7 +635,7 @@ export const sockdolager: FoeGlass = {
       pose: {
         ...brows(-6, -0.2),
         ...curl(-0.2, -0.2, 0.1, 0.2, 0.2),
-        ...rings([-0.15, -0.2, -0.2, -0.2]),
+        ...rings(-0.15, -0.2, -0.2, -0.2),
         cuff: { turn: 0.14, tall: -0.08 },
       },
       steps: 24,

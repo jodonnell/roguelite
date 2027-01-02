@@ -15,6 +15,22 @@ const fight = (press?: Press) => () =>
 
 export const sockFilms: Readonly<Record<string, () => Scene>> = {
   "sock-blows": fight(),
+  /** Three of them, to see how long a frame takes. */
+  "sock-three": () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        for (const [away, up] of [
+          [6, 1],
+          [-6, 1],
+          [1, 5],
+        ]) {
+          const sock = put(run, "sockdolager", { away, up, health: 32 })
+          Object.assign(sock, { stunSteps: 0, moodSteps: 60 })
+        }
+      },
+      steps: 200,
+    }),
   /** It is poked while it is full, and off it goes. */
   "sock-bursts": fight((at) => ({
     right: at > 56 && at < 86,
