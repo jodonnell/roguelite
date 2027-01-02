@@ -50,9 +50,17 @@ const tell = (foe: Foe, run: Run, what: string) => {
   run.events.push({ type: "feat", kind, what, x, y: y - height * 0.7 })
 }
 
+/** The way to the hero, as if it stood on the floor: no jump drives him out of sight. */
+const wayDown = (foe: Foe, run: Run) => {
+  const { x, y, distance } = wayToHero(foe, run)
+  const { hero } = run
+  const floor = floorUnder(run.rooms[run.at].grid, hero.x, hero.y - 1) ?? hero.y
+  return { x, y: y + floor - hero.y, distance }
+}
+
 const drift = (foe: Foe, run: Run) => {
   const { grid } = run.rooms[run.at]
-  const { x, y, distance } = wayToHero(foe, run)
+  const { x, y, distance } = wayDown(foe, run)
   turnToHero(foe, run)
   const isNear = distance < noticesFrom(foe, NOTICES)
   const right = isNear ? x - Math.sign(x || 1) * ASIDE : 0
@@ -93,7 +101,7 @@ const float = (foe: Foe, run: Run) => {
   const isNear = drift(foe, run)
   foe.attack = ""
   // First it goes where nobody gets.
-  const isHigh = wayToHero(foe, run).y < ABOVE + CELL
+  const isHigh = wayDown(foe, run).y < ABOVE + CELL
   const waits = foe.reign?.beat ? NEXT_STEPS : IDLE_STEPS
   if (!isNear || foe.moodSteps < waits) return
   if (!isHigh && foe.moodSteps < 2 * IDLE_STEPS) return
