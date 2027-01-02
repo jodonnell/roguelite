@@ -20,9 +20,31 @@ type Way = (typeof WAYS)[number]
 const USUAL: Way = "lit"
 
 /** The color of the edge that every foe has, and nothing else. */
-export const FOE_EDGE = "#f0b4ff"
+const FOE_EDGE = "#f0b4ff"
 /** And around the hero, and whatever stands in for it. */
 export const HERO_EDGE = "#fff3cf"
+
+/**
+ * Inside of a book the ground is light, so there the same edges are dark: that of a foe
+ * deep violet and that of the hero brown. And it is bare paper that lies behind them.
+ */
+const ON_PAPER = {
+  foe: "#3a1466",
+  hero: "#2c1a0c",
+  hush: "#ffe9b8",
+  comb: "#2546a8",
+}
+const IN_THE_DARK = {
+  foe: FOE_EDGE,
+  hero: HERO_EDGE,
+  hush: "#0a0820",
+  comb: "#e2f6ff",
+}
+let ground = IN_THE_DARK
+export const standOnPaper = (isSo: boolean) => {
+  ground = isSo ? ON_PAPER : IN_THE_DARK
+}
+export const edgesNow = () => ground
 
 let way: Way = USUAL
 /** For whoever has chosen to see danger more clearly, the room holds back further. */

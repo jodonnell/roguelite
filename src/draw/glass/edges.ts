@@ -25,6 +25,7 @@ const SLIM = 9
 const DROP = { apart: 40, wide: 15, long: 14 }
 /** The ice on what isn't. */
 export const ICE = ["#c9ecff", "#e2f6ff", "#b4e0fb"]
+const BLUE_INK = ["#2546a8", "#2b50b8", "#203c98"]
 
 /** The slim edge from one x to another, with its fringe, all of one piece. */
 export const slimEdge = (left: number, right: number, y: number): Points => {
@@ -48,10 +49,12 @@ export const cutSlimEdge = (
   left: number,
   right: number,
   y: number,
+  /** On light paper the same comb is of blue ink. */
+  isPaper = false,
 ) =>
   cut(slimEdge(left, right, y + LIP_TOP), {
-    colors: ICE,
-    light: 1,
+    colors: isPaper ? BLUE_INK : ICE,
+    light: isPaper ? 0.62 : 1,
     unlit: 1,
     inner: 2.4,
     lead: 4,

@@ -1,4 +1,4 @@
-import { HERO_EDGE } from "../clear"
+import { edgesNow } from "../clear"
 import { isGoingIn } from "@/src/sim/lordDoors"
 import { clamp } from "@/src/sim/between"
 import { isWon } from "@/src/sim/room"
@@ -327,7 +327,6 @@ const joinParts = (glass: HeroGlass) => {
   ] as const) {
     if (!picture) continue
     const light = createHalo(picture, EDGE_REACH)
-    light.tint = HERO_EDGE
     light.visible = false
     part.view.addChild(light)
     edge.attach(light)
@@ -502,6 +501,7 @@ const joinParts = (glass: HeroGlass) => {
       for (const light of edges) {
         light.visible = much > 0
         light.alpha = much
+        light.tint = edgesNow().hero
       }
     },
     glow(much: number) {

@@ -7,7 +7,6 @@ import { type Footing, HOLD_INSET } from "./footing"
 import { ledges } from "./ledges"
 import { scatter } from "./noise"
 import { post, rib } from "./ribs"
-import { receding } from "./recede"
 import { box, ellipse, limb } from "./shapes"
 import type { Cutter } from "./sheet"
 import { OVERHANG } from "./stone"
@@ -413,14 +412,17 @@ const HOLDS: Record<
 }
 
 /** Cuts a platform and all that holds it, but ropes that swing. */
-export const cutDeck = (options: DeckOptions) => {
-  const { cut, footing, seed, cells, mood, word, isOnGreat, hasSlabs } = options
+/** `behind` cuts what nobody can stand on. */
+export const cutDeck = (
+  options: DeckOptions & Readonly<{ behind: Cutter }>,
+) => {
+  const { behind, footing, seed, cells, mood, word, isOnGreat, hasSlabs } =
+    options
   const { from, to, row, hold, key } = footing
   const left = from * CELL
   const right = to * CELL
   const y = row * CELL
   const place = { left, right, y, chance: scatter(key, seed + 77) }
-  const behind = receding(cut)
   const held: DeckOptions = { ...options, cut: behind }
   if (isOnGreat) cutSpan(held, place)
   else if (hasSlabs) HOLDS[hold](held, place)
@@ -438,7 +440,11 @@ export const cutDeck = (options: DeckOptions) => {
 }
 
 /** The edge that one stands on, over all that a room is trimmed with. */
-export const cutDeckEdge = (cut: Cutter, { from, to, row, hold }: Footing) => {
+export const cutDeckEdge = (
+  cut: Cutter,
+  { from, to, row, hold }: Footing,
+  isPaper: boolean,
+) => {
   const over = hold === "span" ? 0 : OVERHANG
-  cutSlimEdge(cut, from * CELL - over, to * CELL + over, row * CELL)
+  cutSlimEdge(cut, from * CELL - over, to * CELL + over, row * CELL, isPaper)
 }

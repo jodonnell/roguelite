@@ -6,7 +6,7 @@
  *
  * After `--`, `--list` tells each place, `--marked` marks them in the pictures, `--lit`
  * paints rooms as they are once they are won, `--json=file` keeps all that was found,
- * and `--only-pictures` measures nothing.
+ * `--part=5` shows them as they are in that part, and `--only-pictures` measures nothing.
  *
  *   mock   looks like a floor, and holds nobody: a long, level, bright upper edge
  *   dim    a floor or a ledge that is hardly brighter than what is over it
@@ -91,6 +91,9 @@ if (!isMainThread) {
     isLit: has("lit"),
     isMarked: has("marked"),
     isMeasured: !has("only-pictures"),
+    part: Number(
+      words.find((word) => word.startsWith("--part="))?.slice(7) ?? 0,
+    ),
   }
   const work = () =>
     new Promise((done, fail) => {

@@ -207,6 +207,11 @@ const greatOf = ({ lordDoors }: Run, room: number, { left, bottom }: Box) => {
 const isOfThePart = (run: Run, room: number) =>
   room !== run.castle.boss && templateOf(run, room).kind !== "hidden"
 
+/** The last part is the inside of a book, with the halls of its lords. */
+const BOOK = 4
+const isInBook = (run: Run, room: number) =>
+  run.part === BOOK && templateOf(run, room).kind !== "hidden"
+
 /** Between two roofs there is no ground, so none is painted under what one falls through. */
 const withoutFoot = (grid: Grid): Grid =>
   grid.map((cells, row) =>
@@ -255,6 +260,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
       home: run.part,
       outside: homeOf(run.part).outside,
     }),
+    ...(isInBook(run, room) && { isPaper: true }),
     seed: seed + room * 17,
     name: template,
     window: BOSS_WINDOWS[template] ?? names[windowAt(run, room, names.length)],
