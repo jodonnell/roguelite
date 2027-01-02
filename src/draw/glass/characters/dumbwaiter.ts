@@ -6,7 +6,7 @@ import { at, beam, cells, range, slab, upright } from "./tools"
 
 const PINE = ["#8a5c44", "#98684c", "#7c523e"]
 const CANE = ["#b88a58", "#c69664", "#a87c4e"]
-const SUN = { x: 15.6, y: 8 }
+const SUN = { x: 18.4, y: 8.4 }
 
 /** The evening sun, in the largest window of the house. One comes up into the light. */
 const window = (cut: Cutter) => {
@@ -118,23 +118,21 @@ export const dumbwaiter: Character = {
       })
     }
     // What came up has its door open.
-    for (const x of [22.8, 26.2])
+    for (const x of [11.8, 15.2])
       beam(cut, [x, 1, x, 11], 4, { colors: CANE, lead: 3 })
-    slab(cut, [22.2, 10.9, 26.8, 15.7], {
+    slab(cut, [11.2, 10.9, 15.8, 15.9], {
       colors: PINE,
       light: 0.5,
       cut: upright(70),
       lead: 7,
     })
-    slab(cut, [22.8, 11.6, 26.2, 15.2], { colors: ["#4a2c38"], light: 0.34 })
+    slab(cut, [11.8, 11.6, 15.2, 15.4], { colors: ["#4a2c38"], light: 0.34 })
     hamper(cut, 3, 16, 3.2)
-    hamper(cut, 10, 16, 2.8)
+    hamper(cut, 6.2, 16, 2.6)
+    // Both beams hang from the roof, by what it was once raised with.
     for (const [left, right, row, foot] of [
-      [2, 7, 10, 16],
-      [8, 17, 7, 1],
-      [17, 27, 4, 1],
-      [22, 27, 10, 16],
-      [7, 12, 13, 16],
+      [14, 25, 7, 1],
+      [18, 26, 4, 1],
     ])
       for (const x of range(left + 0.5, right - 0.5, right - left - 1))
         beam(cut, [x, row + 0.3, x, foot], 5, { colors: CANE, light: 0.4 })
