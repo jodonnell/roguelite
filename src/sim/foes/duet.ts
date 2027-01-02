@@ -42,11 +42,11 @@ type Player = Readonly<{
 export const HEALTH = 900
 const ENTRANCE_STEPS = 150
 const GRIEF_STEPS = 120
-const QUARREL_STEPS = 48
+const QUARREL_STEPS = 100
 /** For so long one that was stopped in what it did has lost the tune. */
-const FLAT_STEPS = 52
+const FLAT_STEPS = 90
 /** Whoever is struck while it is out of breath stays so for this much longer at least. */
-const GASP_STEPS = 32
+const GASP_STEPS = 50
 /** Then it has had enough of that, and gets up all the same. */
 const MOST_GASPS = 4
 /** They fly at each other for so long, if a thread is tugged. */
@@ -61,8 +61,8 @@ const BREATH_STEPS = 10
 const HASTY_BELOW = 0.8
 const HASTY_BREATH_STEPS = 5
 /** While one is out of breath for so long, the other begins, and covers it. */
-const OVERLAP_STEPS = 4
-const HASTY_OVERLAP_STEPS = 2
+const OVERLAP_STEPS = 44
+const HASTY_OVERLAP_STEPS = 30
 /** Weakened, he joins in once her notes have hung there for so long. */
 const SCALE_ALONE = 30
 /** What their times are for one that is alone, and for one that is nearly done. */
@@ -108,10 +108,10 @@ const TOGETHER = 122
 const GATHER_SPEED = 9
 const GATHER_WITHIN = 3
 
-const WAVE_SPEED = 11
+const WAVE_SPEED = 8.5
 const VOICE_SIZE = 56
 const VOICE_DAMAGE = 18
-const SWELLS = 16
+export const SWELLS = 24
 
 const LEFTMOST = 3 * CELL
 const RIGHTMOST = (SCREEN_COLUMNS - 3) * CELL
@@ -297,8 +297,16 @@ export const paceOf = ({ isAlone, health }: Foe) =>
 /** One that has lost the other hits so many times as hard. */
 export const furyOf = ({ isAlone }: Foe) => (isAlone ? 1.5 : 1)
 
-/** In these she only stands there and sings, and what she sings is what hurts. */
-const STANDING = ["scale", "yodel", "rope", "tangle", "umbrella"]
+/** In these they only stand there, and what they play is what hurts. */
+const STANDING = [
+  "scale",
+  "yodel",
+  "chord",
+  "puffs",
+  "rope",
+  "tangle",
+  "umbrella",
+]
 /** Only one that comes at the hero hurts who touches it. */
 export const isHarmless = ({ mood, attack }: Foe) =>
   mood !== "strike" || STANDING.includes(attack)
@@ -310,6 +318,8 @@ const MUFFLED = 0.12
  */
 const HANDS_FULL = 0.45
 const OPEN: Partial<Record<string, number>> = { knot: 1.7, umbrella: 1.5 }
+/** They have hurt each other, or were stopped: that was well done, and pays. */
+const WELL_DONE: Partial<Record<string, number>> = { quarrel: 1.5, flat: 1.5 }
 /**
  * A blow always does something, so that nobody has to wait. But it only counts in full
  * once one of them is out of breath, and the good answers get them there. What finds
@@ -320,7 +330,8 @@ export const yields = ({ kind: who, mood, attack }: Foe, kind: BlowKind) => {
   const isFull = who === "huffkin" && attack === "umbrella"
   if (isFull && mood === "strike" && kind !== "find") return HANDS_FULL
   if (mood !== "rest") return kind === "find" ? 1 : MUFFLED
-  return (who === "huffkin" || attack === "knot" ? OPEN[attack] : null) ?? 1
+  const isOfIdea = who === "huffkin" || attack === "knot"
+  return WELL_DONE[attack] ?? (isOfIdea ? OPEN[attack] : null) ?? 1
 }
 
 /** Has nothing to do just now. */
