@@ -755,6 +755,8 @@ export const puddlewick: FoeGlass = {
       hangs: true,
       light: FLAME,
       wears: (foe) => (isOut(foe) ? undefined : "idle"),
+      // It is out at once, and smokes.
+      isLost: true,
       looks: { idle: flame("#ff9a1e", 1.7) },
     },
     smoke: {
