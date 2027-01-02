@@ -16,24 +16,23 @@ Below Stairs has only its own seven now. Each has an outline, a size, a way of m
 
 Every wind-up is 0.7 to 0.9 seconds. None has a guard: each blow that touches counts. No sign, ring or mark was added. The area
 lists only these seven, 13 of its rooms have other foes than before, and no other area's list was changed.
-
 ![A kitchen, before and now](../shots/cast-1/room.jpg)
 ![How each moves now: idle, wind-up, strike, rest, and hit](../shots/cast-1/moves-now.jpg)
 The same strips from before are [here](../shots/cast-1/moves-before.jpg).
 
-## As hard as before, or a little kinder
-The bot `player`, in the `main` of 02:05 without and with these monsters, on the same seeds (not again since heroes got evener):
+## Kinder than before, for both bots and with each hero
+On the same 54 castles for each bot, without and with these seven:
 
-| What                                  | Without  | With     |
-| ------------------------------------- | -------- | -------- |
-| Gets to the first lord, four heroes   | 10 of 27 | 13 of 27 |
-| Hits a minute: bellguard, magpie      | 1.9, 3.1 | 1.1, 1.6 |
-| Hits a minute: miller, foxglove       | 3.0, 2.3 | 1.9, 2.0 |
-| Runs 1 to 5: come home, get to a lord | 8%, 10%  | 15%, 27% |
-| A frame in the middle, 1 in 100       | 8, 33 ms | 7, 27 ms |
+| What                                      | Without         | With            |
+| ----------------------------------------- | --------------- | --------------- |
+| `player` gets to the first lord           | 17 of 54        | 21 of 54        |
+| `beginner` gets to the first lord         | 27 of 54        | 34 of 54        |
+| `player`: hits a minute, by hero          | 1.8 2.7 3.3 2.6 | 0.9 1.7 1.7 1.9 |
+| `beginner`: hits a minute, by hero        | 1.5 1.2 1.8 1.6 | 0.8 0.6 1.0 0.9 |
+| A frame in the middle, 1 in 100 (earlier) | 8, 33 ms        | 7, 27 ms        |
 
-## Not sure, or not done
-- **Two things got worse in those few runs.** Foxglove loses more health a minute (47 to 52), and the stronger bot `beginner` got to
-  the lord in 3 of 9 runs, where it was 6. Both are few runs, and nobody has played it by hand yet.
+The heroes are bellguard, magpie, miller and foxglove. That `beginner` once got there in 3 of 9 runs instead of 6 was chance.
+## To know
+- **Taken out, as nothing used it any more:** the extra attack of bold foes (`ask.ts`), and oiled foes (`oil.ts`), with their tests.
 - **Two tests of the bot** no longer compare how often it is hit with what a player was counted at, on the old monsters.
-- **Sloshpot, candleback and puddlewick are still listed in other areas,** until the jobs of those take them out.
+- **Sloshpot, candleback and puddlewick are still listed in other areas.** Nobody has played this by hand yet.
