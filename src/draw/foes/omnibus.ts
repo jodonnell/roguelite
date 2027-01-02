@@ -569,7 +569,15 @@ const looseEnd: Glass = [
 ]
 
 /** What is not seen of it takes no room either, or it would be held up by that. */
-const FOLDED = { bellows: { wide: -1 }, loose: { wide: -1 } } as const
+const AWAY = { wide: -1 } as const
+const FOLDED = { bellows: AWAY, loose: AWAY, light: AWAY } as const
+/** And all of it, once it is shut. */
+const PUT_AWAY = {
+  ...FOLDED,
+  maw: AWAY,
+  lowTeeth: AWAY,
+  topTeeth: AWAY,
+} as const
 
 type Stirs = NonNullable<FoeGlass["stirs"]>
 
@@ -592,8 +600,13 @@ const lives: Stirs = ({ foe, time, walked, ahead }) => {
     (1 - smoothFrom(HABITS.squares + 8, HABITS.squares + 12, since))
   const hop = habit(foe, "squares", 30)
   const wag = Math.sin(time * 0.09) * 0.16
+  // Somebody is behind it. Its eyes know that first, and then it goes round, from its top
+  // to its feet.
+  const { behindSteps } = foe
+  const turns = heave(clamp01((behindSteps - TURNS_AFTER + 14) / 14))
+  const minds = smoothFrom(4, 16, behindSteps) * (1 - turns)
   return {
-    ...FOLDED,
+    ...(foe.moodSteps < CLOSES ? FOLDED : PUT_AWAY),
     all: {
       turn: sway(0) * 0.05,
       y: -drop * 4,
@@ -602,23 +615,37 @@ const lives: Stirs = ({ foe, time, walked, ahead }) => {
     farBoot: {
       turn: -lift(1) * 0.34 + hop * 0.2,
       y: -lift(1) * 15,
-      x: isWalking ? Math.sin(at) * 13 : 0,
+      x: (isWalking ? Math.sin(at) * 13 : 0) + turns * 16,
     },
     nearBoot: {
       turn: -lift(-1) * 0.34 - hop * 0.2,
       y: -lift(-1) * 15,
-      x: isWalking ? -Math.sin(at) * 13 : 0,
+      x: (isWalking ? -Math.sin(at) * 13 : 0) - turns * 12,
     },
-    low: { turn: sway(0.5) * 0.03, y: 0.5 - breath(0) * 2, tall: -hop * 0.1 },
+    low: {
+      turn: sway(0.5) * 0.03,
+      y: 0.5 - breath(0) * 2,
+      tall: -hop * 0.1,
+      wide: -turns * 0.12,
+    },
     middle: {
-      x: -sway(0.9) * 7 + slump * 20 + breath(0.4) * 3,
+      x: -sway(0.9) * 7 + slump * 20 + breath(0.4) * 3 - minds * 7 + turns * 12,
+      wide: -turns * 0.26,
       y: -1 - breath(0.7) * 4.5 - hop * 2,
       turn: slump * 0.05 + breath(0.8) * 0.012,
     },
     top: {
-      x: -sway(1.4) * 9 - slump * 34 - breath(0.9) * 4,
+      x:
+        -sway(1.4) * 9 - slump * 34 - breath(0.9) * 4 - minds * 11 + turns * 25,
+      wide: -turns * 0.42,
       y: -0.5 - breath(1.4) * 4.5 + leafs * 3 - hop,
-      turn: -leafs * 0.13 - licks * 0.06 + sway(1.6) * 0.03 - slump * 0.09,
+      turn:
+        -leafs * 0.13 -
+        licks * 0.06 +
+        sway(1.6) * 0.03 -
+        slump * 0.09 -
+        minds * 0.09 -
+        turns * 0.05,
     },
     strap: { tall: 0.04 + breath(1.2) * 0.04, turn: slump * 0.07 },
     // Page after page runs past, and it follows each of them.
@@ -634,14 +661,19 @@ const lives: Stirs = ({ foe, time, walked, ahead }) => {
     ),
     lampFar: { x: leafs * Math.sin(time * 0.1) * 5, y: leafs * 3 },
     lampNear: { x: leafs * Math.sin(time * 0.1) * 5, y: leafs * 3 },
-    eyeNear: { tall: -licks * 0.3 },
+    eyeFar: { x: -minds * 18 - turns * 16, y: -minds * 3 },
+    eyeNear: {
+      x: -minds * 20 - turns * 12,
+      y: -minds * 5,
+      tall: -licks * 0.3,
+    },
     // It cleans its own eye, as a gecko does.
     tongue: {
       turn: -licks * (2.25 + Math.sin(time * 0.35) * 0.16),
       wide: licks * 0.25 - leafs * 0.3,
       x: -licks * 24,
     },
-    bookmark: { turn: wag + sway(2) * 0.3 },
+    bookmark: { turn: wag + sway(2) * 0.3 - minds * 0.3 - turns * 0.5 },
   }
 }
 
@@ -723,6 +755,7 @@ export const omnibus: FoeGlass = {
     },
     loose: {
       on: "low",
+      isSeldom: true,
       at: [-34, -36],
       isBehind: true,
       late: 0.5,
@@ -732,6 +765,8 @@ export const omnibus: FoeGlass = {
     },
     lowTeeth: {
       on: "low",
+      isInner: true,
+      isSeldom: true,
       at: [0, -42],
       isBehind: true,
       ...inside(teeth(-16, 4, -1)),
@@ -739,6 +774,7 @@ export const omnibus: FoeGlass = {
     // What holds its books together, when they go for somebody.
     bellows: {
       on: "low",
+      isSeldom: true,
       at: [-46, -46],
       late: 0.12,
       bends: [-0.5, -0.3, 0, 0.3, 0.55, 0.7],
@@ -753,6 +789,8 @@ export const omnibus: FoeGlass = {
     },
     maw: {
       on: "middle",
+      isInner: true,
+      isSeldom: true,
       at: [4, -34],
       isBehind: true,
       ...inside([
@@ -779,6 +817,7 @@ export const omnibus: FoeGlass = {
     },
     light: {
       on: "middle",
+      isSeldom: true,
       at: [46, -52],
       isBehind: true,
       light: "#ffd84a",
@@ -839,12 +878,15 @@ export const omnibus: FoeGlass = {
     },
     topTeeth: {
       on: "top",
+      isInner: true,
+      isSeldom: true,
       isBehind: true,
       ...inside(teeth(38, 5, 1)),
     },
     eyeFar: { on: "top", at: [102, -41], glass: bulge },
     lampFar: {
       on: "eyeFar",
+      isInner: true,
       at: [LAMP_AT.x, LAMP_AT.y],
       blinks: true,
       gazes: 4,
@@ -854,6 +896,7 @@ export const omnibus: FoeGlass = {
     eyeNear: { on: "top", at: [53, -41], glass: bulge },
     lampNear: {
       on: "eyeNear",
+      isInner: true,
       at: [LAMP_AT.x, LAMP_AT.y],
       blinks: true,
       gazes: 4,
@@ -929,12 +972,6 @@ export const omnibus: FoeGlass = {
       },
     },
   },
-  acts: ({ attack, mood, behindSteps }) =>
-    attack || mood !== "idle" || behindSteps < 8
-      ? attack
-      : behindSteps < TURNS_AFTER - 14
-        ? "minds"
-        : "turns",
   poses: {
     idle: {
       pose: {
@@ -947,34 +984,6 @@ export const omnibus: FoeGlass = {
       },
       steps: 14,
       ease: overshoot,
-    },
-    // Somebody is behind it. Its eyes know that first.
-    "idle minds": {
-      pose: {
-        ...SHUT,
-        top: { x: -16, turn: -0.07 },
-        middle: { x: -3 },
-        eyeFar: { x: -18, y: -3 },
-        eyeNear: { x: -20, y: -5 },
-        bookmark: { turn: -0.3 },
-      },
-      steps: 12,
-    },
-    // Then it goes round, from its top to its feet.
-    "idle turns": {
-      pose: {
-        ...SHUT,
-        top: { x: 20, wide: -0.42, turn: -0.03 },
-        middle: { x: 16, wide: -0.26 },
-        low: { wide: -0.12 },
-        farBoot: { x: 16, y: -4 },
-        nearBoot: { x: -12 },
-        eyeFar: { x: -16 },
-        eyeNear: { x: -12 },
-        bookmark: { turn: -0.5 },
-      },
-      steps: 14,
-      ease: heave,
     },
     windup: {
       // All of it jumps, and its strap bursts open.
@@ -1062,8 +1071,8 @@ export const omnibus: FoeGlass = {
         farBoot: { x: -12, turn: 0.3 },
         nearBoot: { x: 22 },
         low: { turn: 0.04, x: 4 },
-        middle: { x: -4, y: 6, turn: 0.05, wide: 0.06 },
-        top: { turn: -0.62, x: 0, wide: 0.06 },
+        middle: { x: -4, y: 6, turn: 0.05 },
+        top: { turn: -0.62, x: 0 },
         eyeFar: { turn: 0.3, y: 2 },
         eyeNear: { turn: 0.3, y: 2 },
         ...fanned(-2.2, -2.8),
@@ -1083,8 +1092,8 @@ export const omnibus: FoeGlass = {
             farBoot: { x: -16, y: -10, turn: 0.55 },
             nearBoot: { x: 18 },
             low: { turn: 0.06, x: 12 },
-            middle: { y: 52, turn: 0.02, wide: 0.05, tall: -0.1 },
-            top: { turn: 0.03, tall: -0.12, wide: 0.03 },
+            middle: { y: 52, turn: 0.02, tall: -0.1 },
+            top: { turn: 0.03, tall: -0.12 },
             eyeFar: { tall: -0.3 },
             eyeNear: { tall: -0.3 },
             ...fanned(-1.1, -1.8),
