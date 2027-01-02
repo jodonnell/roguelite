@@ -1,6 +1,4 @@
 import { clamp } from "@/src/sim/between"
-import type { Run } from "@/src/sim/state"
-import { ASK, windupOf } from "./ask"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
 type Leap = Readonly<{
@@ -13,8 +11,6 @@ type Leap = Readonly<{
   across: number
   /** For how many steps it is in the air when it lands as high as it began. */
   flightSteps: number
-  /** What it does as it comes down, where foes are bold. */
-  slams?: (foe: Foe, run: Run) => void
 }>
 
 /** For foes that squat, then leap to where the hero was as they left the floor. */
@@ -36,8 +32,7 @@ export const leapAtHero =
         break
       case "windup":
         turnToHero(foe, run)
-        if (foe.moodSteps >= windupOf(foe, run, leap.windupSteps, !!leap.slams))
-          setMood(foe, "strike")
+        if (foe.moodSteps >= leap.windupSteps) setMood(foe, "strike")
         break
       case "strike":
         if (foe.moodSteps === 1) {
@@ -46,7 +41,6 @@ export const leapAtHero =
           foe.vy = -leap.up
         } else if (foe.isGrounded) {
           foe.vx = 0
-          if (foe.attack === ASK) leap.slams?.(foe, run)
           setMood(foe, "rest")
           // A wall has stopped it, but it may get over the top of that yet.
         } else foe.vx = foe.aimX
