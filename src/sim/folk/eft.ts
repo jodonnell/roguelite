@@ -99,7 +99,7 @@ export const eft: Folk = {
   ],
   keepsake: {
     name: "The Lucky Moth",
-    does: "It takes the first hit in every castle for you, from now on.",
+    does: "It takes the first hit in every run for you, from now on.",
     wards: 1,
   },
   remembers: {
@@ -111,7 +111,7 @@ export const eft: Folk = {
   fell: "#last fell. I had money on it. Not much. I am not a monster.",
   cameHome:
     "#last went home by the basket. Nobody bets on that. I would have lost.",
-  won: "#last beat the lord! I had bet my hat. Notice the hat that I don't have.",
+  won: "#last beat the boss! I had bet my hat. Notice the hat that I don't have.",
   small: [
     "One bet for each castle. I have a problem, but it has rules.",
     "Go on. I will wait here. I bet that I will.",
@@ -129,15 +129,15 @@ export const eft: Folk = {
       id,
       word,
       does: isShut
-        ? `It takes ${STAKE} gold. You have ${run.gold}.`
+        ? `A bet is ${STAKE} gold. You have ${run.gold}.`
         : `Pay ${STAKE}. Get ${PAYS[id]} back if ${how}.`,
       isShut,
     })
     return {
-      lines: ["So. The next room with foes in it. What will it be?"],
+      lines: ["So. The next room with enemies in it. What will it be?"],
       choices: [
         choice("unhurt", "Not a scratch", "nothing hurts you in it"),
-        choice("quick", "Quick", "it is won before the sand is out"),
+        choice("quick", "Quick", "you clear it before the sand runs out"),
       ],
     }
   },

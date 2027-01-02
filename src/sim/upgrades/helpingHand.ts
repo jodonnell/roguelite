@@ -2,8 +2,8 @@ import type { Upgrade } from "./upgrade"
 
 export const helpingHand: Upgrade = {
   name: "The Helping Hand",
-  does: "Hit with your knack: a giant’s hand follows.",
-  joke: "It means well. It has always meant well.",
+  does: "Hit with your special: a giant’s hand follows.",
+  joke: "It means well.",
   brings: [
     "It sweeps through the room, then rests for 10 seconds.",
     "It hits harder, and rests for only 8 seconds.",

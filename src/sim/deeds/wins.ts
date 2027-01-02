@@ -18,7 +18,7 @@ export const wins = Object.fromEntries(
     `${hero}Won`,
     {
       name: LINES[hero] ?? `A ${heroes[hero].name} in Glass`,
-      how: `Win the castle back as the ${heroes[hero].name}.`,
+      how: `Win as the ${heroes[hero].name}.`,
       reward: health(5, hero),
       inRun: (run) => hasWon(run) && run.heir.hero === hero,
     },

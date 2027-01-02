@@ -208,49 +208,49 @@ const AS_FIRST = [
  */
 const AFTER = {
   won: [
-    "wants a window too, like #",
-    "is tired of hearing about #",
-    "has seen the light that # let in",
+    "wants to win, like #",
+    "is tired of hearing that # won",
+    "wants to win again, after #",
   ],
   deep: [
-    "asks daily about “@”",
-    "will write # from “@”",
-    "has #'s slippers from “@”",
+    "heard that # got to “@”",
+    "wants to get farther than #",
+    "wants to get past “@”",
   ],
   early: [
-    "means to get past #'s first door",
-    "has asked # for no advice",
-    "thinks # forgot to duck",
+    "wants to do better than #",
+    "heard that # died early",
+    "thinks that # forgot to duck",
   ],
   late: [
-    "will finish what # began",
-    "has #'s map with a hole in it",
-    "knows how far # got",
+    "will get farther than #",
+    "heard that # died",
+    "wants to beat what killed #",
   ],
   rich: [
-    "is grateful for #'s purse",
-    "has spent #'s gold on boots",
-    "toasts # with better tea",
+    "is glad of #'s gold",
+    "bought boots with #'s gold",
+    "wants as much gold as #",
   ],
   home: [
-    "keeps the basket of # in mind",
-    "was told by # when to stop",
-    "has heard # call it a tactic",
+    "will come home, like #",
+    "was glad to see # come home",
+    "heard that # went home early",
   ],
   greedy: [
-    "would have gone home when # didn't",
-    "is looking for the purse of #",
-    "has #'s motto: one more room",
+    "won't be as greedy as #",
+    "heard that # lost a lot of gold",
+    "would have gone home sooner than #",
   ],
   poor: [
-    "found # had left a button",
-    "has read all four words of #'s report",
-    "forgives # the bill",
+    "wants to find more gold than #",
+    "heard that # found no gold",
+    "will bring more home than #",
   ],
 } as const
 const LIKE = {
-  hero: ["has the old things of #", "wears what # wore", "was taught by #"],
-  quirk: ["picked it up from #", "blames #", "is as bad as # was"],
+  hero: ["fights like #", "learned it all from #", "was taught by #"],
+  quirk: ["got that from #", "blames #", "is as bad as #"],
 } as const
 
 /** With so much gold it was worth it. With so few rooms it wasn't. */

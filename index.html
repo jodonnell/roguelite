@@ -15,123 +15,118 @@
     />
     <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
     <title>The Glass Belfry</title>
+    <script>
+      // A script that doesn't come says so to nobody else
+      const tellFailed = ({ target }) => {
+        if (target.tagName !== "SCRIPT") return
+        document.documentElement.dataset.failed = ""
+      }
+      addEventListener("error", tellFailed, true)
+    </script>
     <style>
+      /* As large as the picture of the game, and at the same place */
       .dawn {
         position: fixed;
         inset: 0;
+        margin: auto;
+        width: min(100vw, 177.78vh);
+        aspect-ratio: 16 / 9;
+        pointer-events: none;
+        transition:
+          opacity 0.25s,
+          visibility 0s 0.25s;
+      }
+      .dawn img {
         width: 100%;
         height: 100%;
-        background: #120e24;
-        pointer-events: none;
-        transition: opacity 0.5s;
       }
-      .dawn .frame {
-        fill: #594524;
-        stroke: #0d0a18;
-        stroke-width: 8;
+      /* Four windows, one for each part of the way: this page, the game, the graphics card and the letters */
+      .dawn p {
+        position: absolute;
+        inset: auto 0 4.7%;
+        height: 4.6%;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        gap: 1%;
       }
-      .dawn .sky circle {
-        fill: none;
+      .dawn i {
+        width: 1.7%;
+        border-radius: 50% 50% 6% 6% / 36% 36% 3% 3%;
+        background: #2b2450;
+        box-shadow: 0 0 0 2px #0d0a18;
+        overflow: hidden;
       }
-      .dawn .sky > circle {
-        stroke: #0d0a18;
+      .dawn i::before {
+        content: "";
+        display: block;
+        height: 100%;
+        /* A cross of lead before the light */
+        background:
+          linear-gradient(90deg, #0000 45%, #1b1533 45% 55%, #0000 55%),
+          linear-gradient(#0000 46%, #1b1533 46% 52%, #0000 52%),
+          radial-gradient(circle at 50% 75%, #fff0b8, #ffc25a 45%, #e08a3c);
+        opacity: 0;
+        transition: opacity 0.2s;
       }
-      .dawn .sky g {
-        opacity: 0.12;
-        animation: dawn 2.5s var(--after) ease-in-out forwards;
+      .dawn i:first-child::before,
+      [data-loaded] .dawn i:nth-child(2)::before,
+      [data-loaded="2"] .dawn i:nth-child(3)::before,
+      [data-loaded="3"] .dawn i::before {
+        opacity: 1;
       }
-      .dawn .land path {
-        stroke: #0d0a18;
-        stroke-width: 7;
+      /* The one that comes next glimmers: it is all that moves, and the graphics card does it alone */
+      html:not([data-loaded]) .dawn i:nth-child(2)::before,
+      [data-loaded="1"] .dawn i:nth-child(3)::before,
+      [data-loaded="2"] .dawn i:nth-child(4)::before {
+        animation: glimmer 0.9s ease-in-out infinite alternate;
       }
-      @keyframes dawn {
+      @keyframes glimmer {
+        from {
+          opacity: 0.1;
+        }
         to {
-          opacity: var(--light);
+          opacity: 0.55;
         }
       }
-      /* The title is there, or what is said where there is no WebGL */
-      [data-started] .dawn {
+      [data-shown] .dawn {
         opacity: 0;
+        visibility: hidden;
       }
-      body:has(main) .dawn {
+      /* What is said where there is no WebGL, or if it can't be loaded */
+      body:has(main) .dawn,
+      .dawn b,
+      [data-failed] .dawn i {
         display: none;
+      }
+      [data-failed] .dawn b {
+        display: block;
+        font: 600 3vmin Grenze, serif;
+        color: #ffe9b0;
       }
     </style>
   </head>
   <body>
-    <!-- The sky of the title, seen while the game loads: day breaks from the sun outwards -->
-    <svg class="dawn" viewBox="0 0 1920 1080" aria-hidden="true">
-      <clipPath id="arch">
-        <path d="M170 1020V846a790 790 0 0 1 1580 0v174Z" />
-      </clipPath>
-      <path class="frame" d="M140 1050V846a820 820 0 0 1 1640 0v204Z" />
-      <g clip-path="url(#arch)">
-        <path d="M0 0H1920V1080H0Z" />
-        <g class="sky" transform="translate(960 660) scale(-1 .94)">
-          <g style="--light: 0.7; --after: 0s" stroke-width="62">
-            <circle r="31" stroke="#fff0b8" />
-            <circle r="31" stroke="#fff0b8" stroke-dasharray="194.8 389.6" />
-          </g>
-          <circle r="62" stroke-width="7" />
-          <g style="--light: 0.62; --after: 0.2s" stroke-width="88">
-            <circle r="106" stroke="#fff0b8" />
-            <circle r="106" stroke="#ffe9a0" stroke-dasharray="55.5 111" />
-          </g>
-          <circle r="106" stroke-width="88" stroke-dasharray="6 49.5" />
-          <circle r="150" stroke-width="7" />
-          <g style="--light: 0.58; --after: 0.7s" stroke-width="75">
-            <circle r="187.5" stroke="#ffc25a" />
-            <circle r="187.5" stroke="#ffd070" stroke-dasharray="84.1 168.3" />
-          </g>
-          <circle r="187.5" stroke-width="75" stroke-dasharray="6 78.1" />
-          <circle r="225" stroke-width="7" />
-          <g style="--light: 0.54; --after: 1.6s" stroke-width="105">
-            <circle r="277.5" stroke="#f0865a" />
-            <circle r="277.5" stroke="#f59a56" stroke-dasharray="102.6 205.1" />
-          </g>
-          <circle r="277.5" stroke-width="105" stroke-dasharray="6 96.6" />
-          <circle r="330" stroke-width="7" />
-          <g style="--light: 0.52; --after: 2.7s" stroke-width="110">
-            <circle r="385" stroke="#c4587e" />
-            <circle r="385" stroke="#d46a72" stroke-dasharray="121 241.9" />
-          </g>
-          <circle r="385" stroke-width="110" stroke-dasharray="6 115" />
-          <circle r="440" stroke-width="7" />
-          <g style="--light: 0.52; --after: 4s" stroke-width="120">
-            <circle r="500" stroke="#7a4a9e" />
-            <circle r="500" stroke="#64509e" stroke-dasharray="136.6 273.2" />
-          </g>
-          <circle r="500" stroke-width="120" stroke-dasharray="6 130.6" />
-          <circle r="560" stroke-width="7" />
-          <g style="--light: 0.5; --after: 5.4s" stroke-width="160">
-            <circle r="640" stroke="#3d3f9e" />
-            <circle r="640" stroke="#345a9e" stroke-dasharray="154.7 309.3" />
-          </g>
-          <circle r="640" stroke-width="160" stroke-dasharray="6 148.7" />
-          <circle r="720" stroke-width="7" />
-          <g style="--light: 0.46; --after: 7s" stroke-width="280">
-            <circle r="860" stroke="#22307e" />
-            <circle r="860" stroke="#1f3f86" stroke-dasharray="415.7 831.3" />
-          </g>
-          <circle r="860" stroke-width="280" stroke-dasharray="6 409.7" />
-          <circle r="1000" stroke-width="7" />
-        </g>
-        <g class="land">
-          <path
-            fill="#173b4a"
-            d="M100 1040V800L330 772 560 806 760 846 960 838 1180 822 1390 806 1600 762 1820 800V1040Z"
-          />
-          <path
-            fill="#1b4830"
-            d="M100 1040V910L340 886 620 884 960 868 1300 884 1580 888 1820 912V1040Z"
-          />
-          <path
-            fill="#8d7748"
-            d="M820 1050Q880 960 985 935 1000 910 940 895 950 860 989 780L1003 780Q1010 850 985 880 1060 905 1032 965 960 1000 945 1050Z"
-          />
-        </g>
-      </g>
-    </svg>
+    <!-- The title before its light comes, seen while the game loads. `npm run dawn` makes the
+      pictures. vite.config.ts puts the first one into this page, so that it is there at once. -->
+    <div class="dawn">
+      <img data-title="title" src="/assets/loading/title.webp" alt="" />
+      <p><i></i><i></i><i></i><i></i><b>It can't be loaded. Try again?</b></p>
+    </div>
+    <!-- Those of the titles on trial, as src/draw/pages/titles/asked.ts numbers them -->
+    <template id="trial">
+      <img data-title="titleBell" src="/assets/loading/titleBell.webp" alt="" />
+      <img data-title="titleClimb" src="/assets/loading/titleClimb.webp" alt="" />
+      <img data-title="titleGrin" src="/assets/loading/titleGrin.webp" alt="" />
+    </template>
+    <script>
+      {
+        const asked = new URLSearchParams(location.search)
+        const number = asked.has("debug") ? asked.get("title") - 1 : -1
+        const other = trial.content.children[number]
+        if (other) document.querySelector(".dawn img").replaceWith(other)
+      }
+    </script>
     <script type="module" src="/main.ts"></script>
   </body>
 </html>

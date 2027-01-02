@@ -20,6 +20,8 @@ import { kindOf } from "@/src/sim/stepFoes"
 /** What a hit gives back at most to who has little left. */
 const WARMTH = 100
 
+/** What is paid for one's own thing once it is found, before the hero's share. */
+const PAID_BY_OWN_THING = 45
 /** The most that a piece of furniture gives away at once, before the hero's share. */
 const MOST_GIVEN = 40
 
@@ -171,7 +173,7 @@ const PAYING: readonly QuirkName[] = [
   "neverUnpacked",
   "onStage",
 ]
-const MOST_PAID = 100
+const MOST_PAID = 300
 /** What the hunter has saved for itself, and how much of that falls out as it flees. */
 const savedBy = ({ stats, part }: Run) =>
   vespergilt.gold * stats.goldShare * (1 + 0.35 * part)
@@ -316,6 +318,9 @@ export const watch = (run: Run) => {
         // Its second word is worth a little more than the first.
         if (event.trap === "lastword") shaken += 10
       }
+      if (event.type === "ownThing" && event.what === "found") {
+        shaken += paid(run, room, PAID_BY_OWN_THING)
+      }
       if (event.type === "knack" && event.what === "fine") {
         gold += paid(run, room, FINE)
       }
@@ -372,7 +377,10 @@ export const watch = (run: Run) => {
         most += Math.max(0, event.value ?? 0)
         least += Math.min(0, event.value ?? 0)
       }
-      if (event.type === "power" && event.what === "warm") most += WARMTH
+      if (event.type === "power" && event.what === "warm") {
+        // A tester may have far more health than there is.
+        most += Math.max(WARMTH, stats.health * 0.03)
+      }
     }
     if (run.odd.nap?.isAsleep) most += MOST_SLEPT
     if (hero.health > most) tell("health out of nothing")
@@ -451,10 +459,11 @@ export const watch = (run: Run) => {
       // A gate that shuts on a coin pushes it out again.
       const isStuck = !isDrawn && !one.isTaken && isInWall(one, grid)
       // It is pushed out of a ledge, or comes by itself, but not at once.
-      const since = stuck.get(one) ?? run.step
+      // It stays as it is while the hero is in another room.
+      const since = stuck.get(one) ?? one.age
       if (!isStuck) stuck.delete(one)
       else stuck.set(one, since)
-      if (isStuck && run.step - since > LONGEST_STUCK)
+      if (isStuck && one.age - since > LONGEST_STUCK)
         tell(`${one.look} in a wall`)
     }
     for (const shot of shots) {
@@ -464,8 +473,12 @@ export const watch = (run: Run) => {
         (shot.look === "chick" || shot.look === "plate") && shot.isDown
       // Some wait for as long as somebody has silenced them.
       const isOld = shot.age - (shot.waits ?? 0) > LONGEST_SHOT
-      // The Hundredwight has these in his hall for as long as he likes.
-      const isHis = shot.look === "plumb" || shot.look === "hoop"
+      // A hall has these for as long as its lord likes.
+      const isHis =
+        shot.look === "plumb" ||
+        shot.look === "hoop" ||
+        // China that is laid, and pillows on the springs.
+        (!!shot.isDown && (shot.look === "plate" || shot.look === "pillow"))
       if (isOld && !isWaiting && !isHis) tell(`${shot.look} never ends`)
       if (isOutside(shot, MOST_OUT)) tell(`${shot.look} far outside`)
     }

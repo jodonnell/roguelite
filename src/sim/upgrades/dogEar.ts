@@ -6,9 +6,9 @@ export const dogEar: Upgrade = {
   does: "A spell waits for you at the start.",
   joke: "The dog hasn’t noticed yet.",
   brings: [
-    "Another one each time. Take it along.",
-    "And you can cast each found spell twice.",
-    "And you can cast each three times.",
+    "A different one each run.",
+    "You can also cast every spell twice.",
+    "You can cast every spell three times.",
   ],
   branch: "finds",
   place: 0,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { enterRoom } from "@/src/sim/doors"
 import { WHOLE } from "@/src/sim/gear"
 import { BALL_REACH, FLIES_WITHIN } from "@/src/sim/gear/powers/skittleAlley"
 import { hurtHero } from "@/src/sim/hurt"
@@ -43,6 +44,21 @@ describe("the Skittle Alley", () => {
     for (const other of others) expect(lossOf(other)).toBeGreaterThan(0)
     expect(told(events, "clack")).toBe(1)
     expect(told(events, "strike")).toBe(1)
+  })
+
+  it("lets nobody in the next room fly on for who was hit in this one", () => {
+    const run = inAlley(SOME)
+    const ids = [NEXT, NEXT + FLIES_WITHIN].map((far) => putFoe(run, far).id)
+    play(run, { attack: true }, 1)
+    playUntil(run, () => run.gear.powers.flights.length > 0)
+    enterRoom(run, run.at, run.hero)
+    // The foes of each room are counted from the first on.
+    run.rooms[run.at].foes = []
+    const [foe, other] = [1, 1.5].map((far) => putFoe(run, FLIES_WITHIN * far))
+    Object.assign(foe, { id: ids[0] })
+    Object.assign(other, { id: ids[1] })
+    play(run, {}, FLIGHT)
+    expect(lossOf(other)).toBe(0)
   })
 
   it("has whoever falls hit the next as well", () => {

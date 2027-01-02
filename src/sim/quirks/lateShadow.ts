@@ -40,8 +40,7 @@ const seenBlow = (run: Run): ShadowBlow => {
 
 export const lateShadow: Quirk = {
   name: "Late Shadow",
-  blurb:
-    "Your shadow repeats every attack, half as hard. It is late for all else. 15% less health.",
+  blurb: "Your shadow repeats every attack, half as hard. 15% less health.",
   change(stats) {
     stats.health = Math.round(stats.health * 0.85)
   },

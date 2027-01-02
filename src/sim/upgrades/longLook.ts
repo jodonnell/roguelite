@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const longLook: Upgrade = {
   name: "Grandmother’s Long Look",
   does: "Stand still first: your next hit is harder.",
-  joke: "One doesn’t hurry a sentence like that.",
+  joke: "She never had to say a word.",
   brings: [
     "Stand for a moment, and do more than twice the damage.",
     "Three times the damage.",

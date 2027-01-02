@@ -11,11 +11,11 @@ type Pair = Readonly<{
 export const pairs: readonly Pair[] = [
   {
     both: ["quarrelsomeKettle", "sockThunder"],
-    line: "Steam is a thundercloud. It strikes by itself, twice as hard.",
+    line: "Steam calls down lightning by itself, twice as hard.",
   },
   {
     both: ["cometOnALeash", "quarrelsomeKettle"],
-    line: "The comet drags the steam along when it runs.",
+    line: "When the comet shoots ahead, it takes the steam along.",
   },
   {
     both: ["threeLeggedMetronome", "sockThunder"],
@@ -23,7 +23,7 @@ export const pairs: readonly Pair[] = [
   },
   {
     both: ["eggshellCrown", "lateClock"],
-    line: "A healed wound mends the crown.",
+    line: "Undo a hit, and the crown is whole again.",
   },
   {
     both: ["eggshellCrown", "sockThunder"],
@@ -31,27 +31,27 @@ export const pairs: readonly Pair[] = [
   },
   {
     both: ["tableForOne", "lastCandleEnd"],
-    line: "A giant below half health deals four times the damage.",
+    line: "As a giant below half health, you do four times the damage.",
   },
   {
     both: ["duchessCushion", "lateClock"],
-    line: "Needles that kill heal the wound at once.",
+    line: "A kill by the needles undoes the hit.",
   },
   {
     both: ["tableForOne", "dragonsLeftovers"],
-    line: "While you are large, your fire reaches farther.",
+    line: "As a giant, you breathe fire farther.",
   },
   {
     both: ["bottledSunset", "pottersApology"],
-    line: "One that burns down explodes, and lights the next.",
+    line: "Enemies that burn to death explode, and set others on fire.",
   },
   {
     both: ["movingGhost", "moonInABucket"],
-    line: "Whoever is hit by a chair floats up as well.",
+    line: "Enemies hit by a chair float up, too.",
   },
   {
     both: ["pottersApology", "pickledBees"],
-    line: "Every explosion lets out three more bees.",
+    line: "Every explosion lets out three bees.",
   },
   {
     both: ["guestBook", "pottersApology"],
@@ -71,19 +71,19 @@ export const pairs: readonly Pair[] = [
   },
   {
     both: ["greedyWishbone", "jamJarEcho"],
-    line: "Every kill loads the next blast.",
+    line: "Every kill gives you another spell and blast.",
   },
   {
     both: ["greedyWishbone", "jestersApplause"],
-    line: "Keep killing and casting, and every hit does double damage.",
+    line: "Every kill recharges the spell that doubles your damage.",
   },
   {
     both: ["upturnedPocket", "otherEnd"],
-    line: "One throw, and you are behind each of them in turn.",
+    line: "One throw, and you land behind one enemy after the other.",
   },
   {
     both: ["borrowedFace", "upturnedPocket"],
-    line: "Rob the whole room in peace, then throw it all back.",
+    line: "Steal from the whole room in peace, then throw it all back.",
   },
   {
     both: ["welcomeMat", "sockThunder"],
@@ -107,11 +107,11 @@ export const pairs: readonly Pair[] = [
   },
   {
     both: ["answeringMirror", "moonInABucket"],
-    line: "Whoever gets an attack back floats up, and takes double damage.",
+    line: "Enemies hit by their own attack float, and take double damage.",
   },
   {
     both: ["skyNail", "moonInABucket"],
-    line: "They float up, and you stay up there with them.",
+    line: "Enemies float up, and you can stay up there with them.",
   },
   {
     both: ["skyNail", "sockThunder"],
@@ -119,47 +119,47 @@ export const pairs: readonly Pair[] = [
   },
   {
     both: ["oneSkittle", "dragonsLeftovers"],
-    line: "Burning enemies light whoever they fly into.",
+    line: "Burning enemies set fire to those they fly into.",
   },
   {
     both: ["oneSkittle", "pottersApology"],
-    line: "Kills fly on, and the one they hit may explode too.",
+    line: "Dead enemies fly into others, and then explode.",
   },
   {
     both: ["tuningFork", "eggshellCrown"],
-    line: "The ring of a crit hurts twice as much, too.",
+    line: "The ring also does double damage.",
   },
   {
     both: ["tuningFork", "tableForOne"],
-    line: "A giant's ring hurts twice as much.",
+    line: "As a giant, your ring does double damage.",
   },
   {
     both: ["darningNeedle", "dragonsLeftovers"],
-    line: "One burns, and all that are sewn burn.",
+    line: "If one sewn enemy burns, they all do.",
   },
   {
     both: ["darningNeedle", "sockThunder"],
-    line: "Lightning runs along the thread to all of them.",
+    line: "Lightning hits all enemies that are sewn together.",
   },
   {
     both: ["prizePumpkin", "pickledBees"],
-    line: "Every pumpkin that bursts lets out three more bees.",
+    line: "Every pumpkin that bursts lets out three bees.",
   },
   {
     both: ["prizePumpkin", "jamJarEcho"],
-    line: "Your blast bursts every ripe pumpkin near you.",
+    line: "Your blast bursts every glowing pumpkin near you.",
   },
   {
     both: ["tickingParcel", "tableForOne"],
-    line: "Stay on the ground: the parcel makes you a giant.",
+    line: "Let the parcel hit you: you grow giant.",
   },
   {
     both: ["tickingParcel", "duchessCushion"],
-    line: "If the parcel hits you, needles fly as well.",
+    line: "If the parcel hits you, needles fly, too.",
   },
   {
     both: ["shopkeepersThumb", "eggshellCrown"],
-    line: "As long as the crown is whole, hits cost nothing.",
+    line: "Hits cost no gold while the crown is whole.",
   },
 ]
 

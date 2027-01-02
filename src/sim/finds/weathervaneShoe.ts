@@ -4,7 +4,7 @@ import { tell } from "./harm"
 /** How it stays up there is in the knack of the war horse. */
 export const weathervaneShoe: Find = {
   name: "The Weathervane's Lost Shoe",
-  line: "It blew off years ago. It hasn't come down since.",
+  line: "It hasn't come down for years.",
   does: "Hold jump to gallop on air.",
   more: "Until you land, all hits do double damage.",
   theme: "crits",
