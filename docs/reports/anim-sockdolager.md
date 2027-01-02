@@ -2,7 +2,6 @@
 ![Before](../shots/anim-sockdolager/before.jpg)
 ![Now](../shots/anim-sockdolager/now.jpg)
 From above: it floats, winds up, blows, and is worn out. To film it: `npm run film sock-`.
-
 ## What it does now
 1. **It swims** in the air like an eel. Its body is a chain of cloth rings that follow each other.
 2. **Three habits:** it sniffs where the wind is from, it puffs up one cheek and swallows that, and it sags and shakes itself full again.
@@ -34,7 +33,7 @@ Health, damage, the gale and its slates are as before.
 - `figure.ts` has one new word: a part with `isInside` has no edge of light, as it never leaves the outline. Its wide orange light
   is gone too. Without these two a frame took 11% longer.
 - Its glass takes about twice as long to paint as before (1.1 s and not 0.5 s on this VM), as each ring has a full and an empty one.
-  In the films, where it is put in by hand, a ring is flat for a moment the first time. I haven't seen whether that happens in the game.
+  The game paints it ahead as a castle begins; only in the films, where it is put in by hand, is a ring flat for a moment.
 - It has no champion, so no crown had to fit. The place of a hat on it is moved (`lucky/pose.ts`).
 - Seen outside of this job, and left: in the films `roofs-sock-…` it stands behind a slope, sees nobody and never attacks.
 - Nobody has played this by hand or heard its sounds, and the browser tests weren't run.
