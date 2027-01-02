@@ -186,15 +186,33 @@ describe("the Butlerfly", () => {
     expect(him(run).attack).toBe("breath")
   })
 
-  it("makes the floor hot with soup for a while, but not the table", () => {
+  it("splashes soup up where it lands, lower than the table, and it is gone", () => {
     const run = dinner()
     begins(run, "soup", { cracks: 1 })
-    const pools = () => run.shots.filter(({ look }) => look === "puddle")
-    playUntil(run, () => pools().length > 3)
+    const splashes = () => run.shots.filter(({ look }) => look === "splash")
+    playUntil(run, () => splashes().length > 3)
     const table = tableIn(run.rooms[run.at].grid)!
-    expect(pools().every((shot) => boxOf(shot).top > table.y)).toBe(true)
+    expect(splashes().every((shot) => boxOf(shot).top > table.y)).toBe(true)
     begins(run, "napkin", { cracks: 1 })
-    playUntil(run, () => pools().length === 0)
+    playUntil(run, () => splashes().length === 0, {}, STEPS_PER_SECOND)
+  })
+
+  it("leaves room between the splashes of his soup", () => {
+    const standsAt = (far: number) =>
+      hurts("soup", () => {}, { cracks: 1, far }) &&
+      hurts("soup", (run) => (run.hero.x = 960 + far + 130), { cracks: 1, far })
+    expect(standsAt(400)).toBe(false)
+  })
+
+  it("has flames run out to both sides of a pudding that nobody has struck", () => {
+    const run = dinner()
+    begins(run, "pudding", { cracks: 2, far: 500 })
+    run.hero.safeSteps = 1e5
+    const flames = () => run.shots.filter(({ look }) => look === "puddle")
+    playUntil(run, () => flames().length > 0)
+    const ways = flames().map(({ vx }) => Math.sign(vx))
+    expect(ways).toEqual([-1, 1])
+    playUntil(run, () => flames().length === 0, {}, STEPS_PER_SECOND)
   })
 
   it("pulls the cloth from under whoever is on the table, once, before he flies", () => {
@@ -214,29 +232,13 @@ describe("the Butlerfly", () => {
     expect(PHASES[1].rows.flat()).not.toContain("cloth")
   })
 
-  it("sets fire to both ends of the hall for dessert, and it goes out with him", () => {
-    const run = dinner()
-    const foe = him(run)
-    Object.assign(foe, { cracks: 1, health: PHASES[2].from * WHOLE - 1 })
-    playUntil(run, () => foe.cracks === 2)
-    play(run, {}, 90)
-    const burns = (isLeft: boolean) =>
-      run.shots.some(({ look, x }) => look === "puddle" && x < 900 === isLeft)
-    expect(burns(true) && burns(false)).toBe(true)
-    run.rooms[run.at].foes = []
-    play(run, {}, 2 * STEPS_PER_SECOND)
-    expect(burns(true) || burns(false)).toBe(false)
-  })
-
-  it("leaves room behind him for whoever he has driven to the fire", () => {
+  it("drives nobody right into a corner", () => {
     const run = dinner()
     const foe = begins(run, "cloche", { cracks: 2, far: 700 })
     playUntil(run, () => foe.attack !== "cloche")
     play(run, {}, 40)
     const wide = run.rooms[run.at].grid[0].length * CELL
-    const fire = Math.min(...run.shots.filter(({ look, x }) => look === "puddle" && x > foe.x).map(({ x }) => x)) // prettier-ignore
-    expect(fire).toBeLessThan(wide)
-    expect(fire - foe.x).toBeGreaterThan(2 * run.hero.width)
+    expect(wide - CELL - foe.x).toBeGreaterThan(run.hero.width)
   })
 
   it("winds up for each of his attacks", () => {

@@ -16,7 +16,8 @@ import {
 } from "@/src/sim/heroes/knacks/door/keep"
 import { kindOfDoor } from "@/src/sim/heroes/knacks/door/kind"
 import { PULL_REACH } from "@/src/sim/heroes/knacks/door/revolving"
-import type { Door } from "@/src/sim/heroes/knacks/door/door"
+import type { Door, Place } from "@/src/sim/heroes/knacks/door/door"
+import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
 import { line } from "../../glass/brush"
@@ -39,11 +40,12 @@ const RETURNED = { colors: COLORS, speed: 8 }
 
 /** A lamp over the door for each turn of the key. */
 const lamp: Glass = [
-  { points: oval(0, 0, 11), colors: ["#fff2b8"], light: 1.9, outer: 4 },
+  { points: oval(0, 0, 14), colors: ["#fff2b8"], light: 1.9, outer: 4 },
 ]
 /** Along the arch, from the middle of the door at the height of its spring. */
-const LAMPS_AT = { y: -134, across: 54, up: 54 }
-const SCALE = 0.7
+const LAMPS_AT = { y: -134, across: 60, up: 64 }
+/** Where it stands it is larger than in his hands, so that one finds it among monsters. */
+const SCALE = 0.82
 const POP_STEPS = 8
 /** What is left of him where he was, for so long: a way out that closes. */
 const GONE_STEPS = 13
@@ -67,14 +69,14 @@ const HINGE = 34
 const LONG = SLAM_REACH - HINGE
 const leaf: Glass = [
   {
-    points: [0, 0, 0, -84, 24, -108, 62, -124, LONG, -130, LONG, 0],
+    points: [0, 0, 0, -92, 24, -120, 62, -140, LONG, -148, LONG, 0],
     colors: ["#6a4a9c"],
     isSharp: true,
     outer: 5,
     painted: { deep: "#241050", high: "#c8a8ff", round: 10 },
   },
   {
-    points: [9, -7, 9, -80, 30, -100, 64, -114, LONG - 9, -119, LONG - 9, -7],
+    points: [9, -7, 9, -88, 30, -112, 64, -130, LONG - 9, -137, LONG - 9, -7],
     colors: ["#2c9c8c"],
     isSharp: true,
     light: 1.15,
@@ -83,22 +85,40 @@ const leaf: Glass = [
     cut: (x) => Math.floor(x / 38),
     painted: { deep: "#1c2468", high: "#a8f4c0", round: 16 },
   },
-  ...[-30, -78].map((y) => ({
-    points: [0, y - 6, 74, y - 4, 86, y, 74, y + 4, 0, y + 6],
+  ...[-32, -88].map((y) => ({
+    points: [0, y - 7, 78, y - 5, 92, y, 78, y + 5, 0, y + 7],
     colors: ["#e8b84a"],
     isSharp: true,
     outer: 3.2,
     painted: { deep: "#7a3a30", high: "#fff2a8" },
   })),
 ]
-/** What is behind it, that wants out. */
+const archway = (size: number, foot = 0) =>
+  [-34, 0, -34, -96, -24, -126, 0, -138, 24, -126, 34, -96, 34, 0].map(
+    (at, i) => at * size + (i % 2 ? foot : 0),
+  )
+/** What is behind it, that wants out: one lit hall after the other. */
 const beyond: Glass = [
   {
-    points: [-34, 0, -34, -84, -24, -112, 0, -124, 24, -112, 34, -84, 34, 0],
-    colors: ["#ffe9a0"],
-    light: 1.8,
+    points: archway(1),
+    colors: ["#f08a2c"],
+    light: 1.25,
     outer: 5,
-    painted: { deep: "#ffae4a", high: "#fffbe0", round: 20 },
+    painted: { deep: "#a8386a", high: "#ffc45a", round: 12 },
+  },
+  {
+    points: archway(0.74, -6),
+    colors: ["#ffc04a"],
+    light: 1.45,
+    outer: 3,
+    painted: { deep: "#f0803a", high: "#ffe890", round: 9 },
+  },
+  {
+    points: archway(0.44, -14),
+    colors: ["#fff0b0"],
+    light: 1.8,
+    outer: 2.4,
+    painted: { deep: "#ffc45a", high: "#fffbe0", round: 8 },
   },
 ]
 
@@ -109,9 +129,14 @@ const openAt = (steps: number) => {
     return -1 + part * 0.5 + Math.sin(steps * 2.4) * 0.05 * part
   }
   const since = steps - CREAK_STEPS
-  if (since < BANG_STEPS) return Math.min(1, 0.85 + since * 0.1)
-  return 1 - 2 * Math.min(1, (since - BANG_STEPS) / 12) ** 1.6
+  if (since < STAYS) return Math.min(1, 0.85 + since * 0.1)
+  // Shut again, and once more a little, as doors do that were slammed.
+  const shuts = (since - STAYS) / 8
+  if (shuts < 1) return 1 - 2 * shuts ** 1.8
+  return -1 + Math.max(0, Math.sin((shuts - 1) * Math.PI * 1.7)) * 0.16
 }
+/** For so long the leaves stay where they hit, so that one sees how far that was. */
+const STAYS = BANG_STEPS + 3
 
 /** On its way to him they flap, as if it had wings. */
 const flapAt = (steps: number) => {
@@ -177,10 +202,40 @@ const lampAt = (i: number, kind: ReturnType<typeof kindOfDoor>) => {
   return [Math.cos(turn) * across, y - Math.sin(turn) * up] as const
 }
 
-/** From here on it is out of sight, to a side and up or down. */
-const FAR = { aside: 960, up: 500 }
 /** So far from his middle its lamp then shows him the way to it. */
 const POINTS_FROM = 104
+
+/** For so many steps the door that he burst out of is still seen. */
+const FLUNG_STEPS = 16
+
+/** As he bursts out, the leaves fly open as far as they throw whoever is there. */
+const createFlung = () => {
+  const leaves = createLeaves()
+  leaves.view.visible = false
+  let age = FLUNG_STEPS
+  return {
+    view: leaves.view,
+    begin({ x, y }: Place, reach: number) {
+      age = 0
+      leaves.view.position.set(x, y)
+      const wide = reach / SLAM_REACH
+      leaves.view.scale.set(wide, 1 + (wide - 1) * 0.5)
+    },
+    end() {
+      age = FLUNG_STEPS
+    },
+    step() {
+      age += 1
+    },
+    draw(alpha: number) {
+      const part = (age + alpha) / FLUNG_STEPS
+      leaves.view.visible = part < 1
+      if (part >= 1) return
+      leaves.draw(Math.min(1, 0.7 + part * 1.6))
+      leaves.view.alpha = Math.min(1, 2 * (1 - part))
+    },
+  }
+}
 
 /** Tells him where his door is, if he can't see it: he slams it from anywhere. */
 const createPointer = () => {
@@ -191,7 +246,7 @@ const createPointer = () => {
       const door = doorOf(run)
       const { x, y } = placeOf(run.hero, alpha)
       const [aside, up] = door ? [door.x - x, door.y - y] : [0, 0]
-      view.visible = Math.abs(aside) > FAR.aside || Math.abs(up) > FAR.up
+      view.visible = door !== null && !isInSight(door, run)
       if (!view.visible) return
       const way = Math.atan2(up, aside)
       const bob = POINTS_FROM + Math.sin((run.step + alpha) * 0.12) * 6
@@ -286,8 +341,16 @@ const createDoor = () => {
       // A hatch is too low to hide anybody.
       const isThin = kind !== "hatch" && isBefore(run, door)
       const pop = Math.max(0, 1 - (door.age + alpha) / POP_STEPS)
-      view.scale.set(SCALE * (1 + pop * 0.22), SCALE * (1 - pop * 0.2))
+      // It draws itself up before it bangs, and is wide then.
+      const bangs = slam && hasLeaves ? steps - CREAK_STEPS : -CREAK_STEPS
+      const rears = bangs < 0 ? Math.max(0, 1 + bangs / 9) ** 2 : 0
+      const jolts = bangs < 0 ? 0 : Math.max(0, 1 - bangs / 9)
+      view.scale.set(
+        SCALE * (1 + pop * 0.22 - rears * 0.16),
+        SCALE * (1 - pop * 0.2 + rears * 0.14 - jolts * 0.08),
+      )
       view.alpha = mix(view.alpha, isThin ? THIN : 1, 0.25)
+      halo.tint = turns === MOST_TURNS ? "#ffd45a" : "#8affdc"
       halo.alpha =
         0.3 + wound * 0.45 + Math.sin(time * 0.11) * 0.1 + flare * 0.5
       lamps.forEach((one, i) => {
@@ -302,7 +365,7 @@ const createDoor = () => {
   }
 }
 
-/** Five lamps for five turns. They are faint while he has the door himself. */
+/** A lamp for each turn. They are faint while he has the door himself. */
 const createGauge = () => {
   const view = new Container()
   const lamps = Array.from({ length: MOST_TURNS }, (_, i) => {
@@ -360,6 +423,7 @@ export const doorward: KnackLook = {
   ],
   create(sparks) {
     const door = createDoor()
+    const flung = createFlung()
     const gauge = createGauge()
     const way = createPart(doorway).view
     way.visible = false
@@ -398,7 +462,10 @@ export const doorward: KnackLook = {
           for (const side of [-1, 1]) {
             const end = { x: x + side * SLAM_REACH, y }
             const gust = { vx: side * 9, vy: -3, speed: 5, headStart: 3 }
-            sparks.dust(end, { count: 6, size: 20, speed: 7 })
+            sparks.dust(end, { count: 9, size: 24, speed: 8 })
+            // Where the edge of each leaf hits, the air cracks from top to bottom.
+            const edge = { x: end.x, y: y - 70 }
+            sparks.crack(edge, { reach: 95, colors: LIGHT })
             sparks.burst(
               { x: end.x - side * 20, y: y - 70 },
               { count: 7, size: 22, colors: LIGHT, ...gust },
@@ -512,6 +579,9 @@ export const doorward: KnackLook = {
           return
       }
       const reach = reachOf(turns)
+      flung.begin({ x, y }, reach)
+      sparks.dust({ x: x - reach, y }, { count: 3 + turns * 2, size: 22 })
+      sparks.dust({ x: x + reach, y }, { count: 3 + turns * 2, size: 22 })
       sparks.ring(middle, reach, COLORS)
       sparks.glow(middle, reach * 0.8, "#8affdc")
       for (const vx of [-14, 14]) {
@@ -528,7 +598,7 @@ export const doorward: KnackLook = {
     }
 
     return {
-      behind: new Container({ children: [way, door.view] }),
+      behind: new Container({ children: [way, flung.view, door.view] }),
       before: new Container({ children: [runner, pointer.view] }),
       gauge: gauge.view,
       step(run) {
@@ -536,10 +606,12 @@ export const doorward: KnackLook = {
           if (event.type === "knack") show(event)
           if (event.type !== "room") continue
           gone = null
+          flung.end()
         }
         isStill = run.freeze > 0
         if (isStill) return
         door.step(run)
+        flung.step()
         const coming = doorOf(run)
         if (coming?.comes) {
           const way = Math.sign(run.hero.x - coming.x)
@@ -571,6 +643,7 @@ export const doorward: KnackLook = {
       draw(run, alpha) {
         const part = isStill ? 0 : alpha
         door.draw(run, part, flare)
+        flung.draw(part)
         pointer.draw(run, part)
         const { hero } = run
         runner.visible = isRiding(run)
