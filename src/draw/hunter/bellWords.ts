@@ -6,7 +6,7 @@ import { turns } from "../turns"
 
 /** What the bell of the hunter does is said at it, before anybody rings it. */
 const RINGS = "Ring for the Vespergilt"
-const WARNS = "It comes at once, and stays until one of you falls."
+const WARNS = "It comes at once, and stays until one of you dies."
 /** From the foot of its crook up to the words. */
 const OVER = 262
 

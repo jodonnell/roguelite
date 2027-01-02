@@ -1,11 +1,17 @@
+import { type Ahead, ahead as ofAll } from "./ahead"
 import { type Job, nameOf, type Result } from "./jobs"
 import type { RoomPlan } from "./room"
 import { createRest, type Thread } from "./thread"
 import PaintWorker from "./worker?worker&inline"
 
 type Painters = Readonly<{
-  /** Says what is wanted now, the most urgent first. The rest is dropped. */
-  want: (jobs: readonly Job[]) => void
+  /**
+   * Says what is wanted now, the most urgent first. The rest is dropped. Only so many of
+   * them are `urgent`: the others are painted ahead, while nothing else is.
+   */
+  want: (jobs: readonly Job[], urgent?: number) => void
+  /** Goes on with what is painted ahead. Called once in each frame. */
+  goOn: () => void
   /** Whether it is painted, and still there to be taken. */
   has: (job: Job) => boolean
   /** Takes what is painted. It is gone then: whoever takes it keeps it. */
@@ -66,9 +72,12 @@ const describe = ({
 export const createPainters = (
   createWorker: () => Thread = () => new PaintWorker(),
   atOnce = MOST_WORKERS,
+  ahead: Ahead = ofAll,
 ): Painters => {
   const painted = new Map<string, Result>()
   let waiting: Job[] = []
+  /** What of it can wait until nothing else is painted. */
+  let canWait = new Set<Job>()
   const busy = new Map<Thread, string>()
   const idle: Thread[] = []
   const rest = createRest(() => {
@@ -85,16 +94,20 @@ export const createPainters = (
   const start = () => {
     if (waiting.length > 0) rest.begin()
     else if (busy.size === 0) rest.rest()
+    ahead.wait("room", waiting.length > 0 && canWait.has(waiting[0]))
     while (waiting.length > 0) {
+      if (canWait.has(waiting[0]) && !ahead.mayBegin("room")) return
       const worker = idle.pop() ?? (busy.size < atOnce ? createWorker() : null)
       if (!worker) return
       const [job] = waiting.splice(0, 1)
       const name = nameOf(job)
       const from = castle
+      const end = ahead.begin("room")
       busy.set(worker, name)
       worker.onmessage = ({ data }: MessageEvent<Result>) => {
         if (from === castle) painted.set(name, data)
         busy.delete(worker)
+        end()
         idle.push(worker)
         start()
       }
@@ -102,6 +115,7 @@ export const createPainters = (
         // It may be broken, so another one takes its place.
         worker.terminate()
         busy.delete(worker)
+        end()
         if (from === castle) {
           const count = (failures.get(name) ?? 0) + 1
           failures.set(name, count)
@@ -114,7 +128,9 @@ export const createPainters = (
   }
 
   return {
-    want(jobs) {
+    goOn: start,
+    want(jobs, urgent = jobs.length) {
+      canWait = new Set(jobs.slice(urgent))
       const doing = new Set(busy.values())
       const wanted = new Set(jobs.map(nameOf))
       for (const name of painted.keys()) {

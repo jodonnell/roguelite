@@ -88,7 +88,8 @@ const watch = (
     Object.assign(run.hero, { ...heroAt, vx: 0, vy: 0, safeSteps: 99 })
     // One of them only does something if there is a noise.
     play(run, provoke(foe, i), 1)
-    figure.step(foe, run.freeze > 0)
+    const seen = kindOf(kind).isBoss ? undefined : run.hero
+    figure.step(foe, run.freeze > 0, seen)
     figure.draw(foe, 1)
     const { left, right, top, bottom } = figure.edges(false)
     const boxes = boxesOf(foe)

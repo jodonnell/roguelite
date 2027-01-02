@@ -3,6 +3,10 @@
  *
  *   npm run speed            all of it that isn't long, in about five minutes
  *   npm run speed load       size, and the time until it is seen and can be played
+ *   npm run speed start      the same while nobody presses anything, until the computer is
+ *                            calm again: when what is there, and how busy it is. With
+ *                            `--json=file` all of it is written down, and
+ *                            `--only=new` or `--only=old` leaves one of the two out
  *   npm run speed frames     the slowest frames of each kind, and what they do
  *   npm run speed scenes     the same in each part, in the hall of each lord, in a
  *                            siege and with the hunter. With `--why`, what the
@@ -22,19 +26,35 @@
  * the script of each frame says something, not the time between frames. With
  * `--candles`, all ten candles burn.
  */
-import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs"
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
 import { chromium } from "@playwright/test"
 import { build, preview, runnerImport } from "vite"
+import { rowOfVisit, rowsOfWork, visitTitle } from "./speed/start.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const words = process.argv.slice(2)
 const option = (name, usual) =>
   words.find((word) => word.startsWith(`--${name}=`))?.split("=")[1] ?? usual
-const parts = ["load", "frames", "scenes", "laptop", "pages", "heirs", "hour"]
+const parts = [
+  "load",
+  "start",
+  "frames",
+  "scenes",
+  "laptop",
+  "pages",
+  "heirs",
+  "hour",
+]
 /** These are only run if they are asked for. */
-const LONG = ["scenes", "laptop", "pages", "hour"]
+const LONG = ["start", "scenes", "laptop", "pages", "hour"]
 const wanted = parts.filter((part) => words.includes(part))
 const isWanted = (part) =>
   wanted.length > 0 ? wanted.includes(part) : !LONG.includes(part)
@@ -115,7 +135,7 @@ const browser = await chromium.launch({
   ],
 })
 
-const open = async (context) => {
+const open = async (context, family = oldFamily) => {
   const page = await context.newPage()
   page.on("pageerror", (error) => console.log(`Error: ${error.message}`))
   const client = await context.newCDPSession(page)
@@ -132,8 +152,9 @@ const open = async (context) => {
     )
   }
   await page.addInitScript((saved) => {
-    if (!localStorage.getItem("legacy")) localStorage.setItem("legacy", saved)
-  }, oldFamily)
+    if (saved && !localStorage.getItem("legacy"))
+      localStorage.setItem("legacy", saved)
+  }, family)
   return { page, client }
 }
 const start = async (context, query = "?debug&seed=5") => {
@@ -270,6 +291,43 @@ if (isWanted("load")) {
       "first room, if hurried": ms(visit, "played"),
     })),
   )
+}
+
+if (isWanted("start")) {
+  const visits = {}
+  for (const [who, family] of [
+    ["new player", null],
+    ["old save", oldFamily],
+  ]) {
+    if (!who.includes(option("only", ""))) continue
+    const context = await newContext()
+    // The second visit has what the browser kept of the first.
+    for (const visit of ["first", "second"]) {
+      const opened = await open(context, family)
+      await opened.page.addInitScript({
+        path: `${root}scripts/speed/jobs.js`,
+      })
+      const title = option("title", 0)
+      visits[`${who}, ${visit} visit`] = await visitTitle(
+        { browser, ...opened },
+        `${url}?debug&seed=5&title=${title}`,
+        Number(option("seconds", 120)),
+      )
+      await opened.page.close()
+      if (words.includes("--once")) break
+    }
+    await context.close()
+  }
+  const all = Object.entries(visits)
+  print(
+    `Until the computer is calm${slow > 1 ? `, ${slow} times slower` : ""}`,
+    all.map(([who, visit]) => rowOfVisit(who, visit)),
+  )
+  for (const [who, visit] of all) {
+    print(`What other threads did: ${who}`, rowsOfWork(visit))
+  }
+  const file = option("json", null)
+  if (file) writeFileSync(file, JSON.stringify(visits))
 }
 
 const botScript = (name = "player") =>

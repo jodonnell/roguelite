@@ -17,7 +17,7 @@ const SHADOW_LASTS = 60
 const BLOW = 1.4
 export const leftBehindShadow: Find = {
   name: "The Left-Behind Shadow",
-  line: "It was always a step slow. Now it makes the best of that.",
+  line: "It was always a step slow.",
   does: "Your dash leaves a ghost that strikes.",
   more: "Enemies attack it instead of you.",
   theme: "helpers",

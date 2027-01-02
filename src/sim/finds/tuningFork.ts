@@ -18,7 +18,7 @@ const MOST_NOTES = 12
 
 export const tuningFork: Find = {
   name: "The Rude Tuning Fork",
-  line: "It knows one note, and thinks that all of you are out of tune.",
+  line: "It thinks that everybody is out of tune.",
   does: "Each hit rings out and hurts other enemies.",
   more: "The ring goes through walls.",
   theme: "crowds",

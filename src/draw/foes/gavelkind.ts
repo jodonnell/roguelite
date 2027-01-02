@@ -136,6 +136,7 @@ export const gavelkind: FoeGlass = {
     head: {
       on: "neck",
       at: [0, -30],
+      nods: 0.18,
       glass: [
         {
           // A barrel on its side.
@@ -248,10 +249,11 @@ export const gavelkind: FoeGlass = {
     // It draws itself up to its full height, and leans back.
     windup: {
       pose: {
-        robe: { tall: 0.06, turn: -0.08 },
-        neck: { tall: 0.1, turn: -0.22 },
-        head: { turn: -0.16 },
-        nearFoot: { x: 6 },
+        robe: { tall: 0.05, turn: -0.12, wide: -0.05 },
+        neck: { tall: 0.1, turn: -0.32 },
+        head: { turn: -0.24 },
+        wig: { turn: -0.08, y: -3 },
+        nearFoot: { x: 10, turn: -0.3, y: -3 },
         farFoot: { x: -6 },
       },
       steps: 50,
@@ -282,17 +284,32 @@ export const gavelkind: FoeGlass = {
       ease: easeOut,
     },
   },
-  stirs({ foe: { mood, moodSteps }, time }) {
+  stirs({ foe: { mood, moodSteps }, time, walked }) {
     const sway = Math.sin(time * 0.05)
     const isCalm = mood === "idle"
+    /** It is a judge, and never hurries. */
+    const step = isCalm ? Math.sin(walked / 8) : 0
+    const tuts = isCalm
+      ? Math.max(0, Math.sin(time * 0.034)) ** 6 * Math.sin(time * 0.38)
+      : 0
     /** It pulls and pulls, but its head doesn't come out. */
     const tug = mood === "rest" ? Math.sin(moodSteps * 0.34) : 0
     return {
-      robe: { turn: (isCalm ? sway * 0.03 : 0) - Math.max(0, tug) * 0.06 },
-      neck: { turn: isCalm ? sway * 0.03 : 0, tall: Math.max(0, tug) * 0.1 },
+      robe: {
+        turn:
+          (isCalm ? sway * 0.04 + step * 0.06 : 0) - Math.max(0, tug) * 0.06,
+        wide: isCalm ? Math.sin(time * 0.075) * 0.025 : 0,
+      },
+      neck: {
+        turn: isCalm ? sway * 0.05 - step * 0.05 : 0,
+        tall: Math.max(0, tug) * 0.1 - Math.abs(step) * 0.05,
+      },
       // It has always heard enough already.
-      head: { turn: isCalm ? Math.sin(time * 0.05 + 1.2) * 0.07 : 0 },
-      nearFoot: { turn: tug * 0.3 },
+      head: {
+        turn: isCalm ? Math.sin(time * 0.05 + 1.2) * 0.09 + tuts * 0.1 : 0,
+      },
+      nearFoot: { turn: tug * 0.3 + step * 0.25, y: -Math.max(0, step) * 6 },
+      farFoot: { turn: -step * 0.25, y: -Math.max(0, -step) * 6 },
     }
   },
   glow: { color: "#7a4ac0", floor: "#ffa85a" },
