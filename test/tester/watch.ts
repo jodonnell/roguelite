@@ -222,7 +222,9 @@ export const watch = (run: Run) => {
       tell("held back for too long")
     }
     const isSwinging = hero.move === "swing" && !hero.held.attack
-    if (!isSwinging || run.step > lookedAt + 1) swungFor = 0
+    // The next swing may begin in the step in which the last one ends.
+    const isNew = hero.moveSteps === 0
+    if (!isSwinging || isNew || run.step > lookedAt + 1) swungFor = 0
     else if (run.step > lookedAt) swungFor += 1
     const { windup, active, recovery } = blowStats(hero, stats)
     if (swungFor > windup + active + recovery + SWING_MORE)

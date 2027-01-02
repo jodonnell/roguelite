@@ -80,6 +80,9 @@ const startOf = (foe: Foe, air: Air) =>
 const thud = (foe: Foe, run: Run) =>
   run.events.push({ type: "thud", x: foe.x, y: foe.y })
 
+/** Just before she lets go she bristles, always so long ahead, whatever she is about to do. */
+export const LAST_SIGN = 13
+
 /** So near over the hero that a jump reaches her, and so that both are seen. */
 const TUCK_FROM = 320
 const TUCK_FOLLOWS = 26
@@ -90,7 +93,7 @@ const FLOP_FROM = 260
 const PILLOWS = 3
 /** Each hangs under her for so long before it falls, and harms nobody until then. */
 const PILLOW_WAITS = 20
-const PILLOW_STEPS = 40
+export const PILLOW_STEPS = 40
 const PILLOWS_FROM = 250
 const PILLOW_ASIDE = 70
 const PILLOW_FOLLOWS = 6.5
@@ -152,7 +155,7 @@ const drop: Attack["strike"] = (foe, run) => {
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** Dives at the hero and slides on along the floor. Jump over her. */
   swoop: {
-    windupSteps: 62,
+    windupSteps: 72,
     settledSteps: 30,
     restSteps: 62,
     choose(foe, run, air) {
@@ -175,7 +178,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Her elastic pulls her back, tail first. Jump over her again, or cut it before. */
   recoil: {
-    windupSteps: 50,
+    windupSteps: 60,
     settledSteps: 0,
     restSteps: 40,
     choose() {},
@@ -192,7 +195,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Spreads out over the hero, and drops flat. Run out from under her. */
   tuck: {
-    windupSteps: 76,
+    windupSteps: 80,
     settledSteps: 46,
     restSteps: 76,
     gather: hangOver(TUCK_FROM),
@@ -201,7 +204,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** The floor throws the empty quilt up again, and it comes down where the hero is now. */
   flop: {
-    windupSteps: 52,
+    windupSteps: 60,
     settledSteps: 24,
     restSteps: 60,
     choose() {},
@@ -211,7 +214,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Drops pillows on the hero as she follows it. Keep going. */
   pillows: {
-    windupSteps: 52,
+    windupSteps: 66,
     settledSteps: 16,
     restSteps: 56,
     gather(foe, run, { floor }, left) {
@@ -247,7 +250,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Runs at the hero with her beak along the floor. Get past that, and it is stuck there. */
   peck: {
-    windupSteps: 58,
+    windupSteps: 70,
     settledSteps: 26,
     restSteps: 84,
     choose(foe, { hero }, air) {
@@ -275,10 +278,14 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Honks along the floor, low or high, and waddles after whoever backs away. Jump the low ones, not the high, or strike one back. */
   honk: {
-    windupSteps: 54,
+    windupSteps: 68,
     settledSteps: 24,
     restSteps: 62,
-    choose: fromFarSide,
+    choose(foe, run, air) {
+      fromFarSide(foe, run, air)
+      // One is high and one is low, and `aimY` says which comes first: so she is seen to aim.
+      foe.aimY = draw(run, 2) ? 1 : -1
+    },
     gather(foe, { hero }, { left: wall, right, floor }, left) {
       const off = PLUMP.width / 2 + 8
       const x = hero.x - foe.facing * HONKS_AWAY
@@ -292,9 +299,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         foe.moodSteps % HONK_STEPS === 1 &&
         foe.moodSteps < HONKS * HONK_STEPS
       ) {
-        // One is high and one is low, and `aimY` says which.
-        const isFirst = foe.moodSteps === 1
-        foe.aimY = isFirst ? (draw(run, 2) ? 1 : -1) : -foe.aimY
+        if (foe.moodSteps > 1) foe.aimY = -foe.aimY
         const x = foe.x + foe.facing * 90
         const y = floor - (foe.aimY > 0 ? HIGH_HONK : 0)
         launch(run, {
@@ -315,7 +320,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Bursts, and goes off like a balloon. Stand off the thread. */
   leak: {
-    windupSteps: 62,
+    windupSteps: 76,
     settledSteps: 36,
     restSteps: 24,
     choose: fromFarSide,

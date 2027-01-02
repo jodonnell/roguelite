@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell } = require("electron")
+const { app, BrowserWindow, Menu, shell } = require("electron")
 const path = require("path")
 
 const isMac = process.platform === "darwin"
@@ -22,6 +22,9 @@ const createWindow = () => {
     win.loadFile(indexHtml)
   }
 
+  // Alt would bring it up, and take the keys away from the game.
+  win.setMenuBarVisibility(false)
+
   win.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url)
     return { action: "deny" }
@@ -29,6 +32,11 @@ const createWindow = () => {
 }
 
 app.whenReady().then(() => {
+  // The usual menu closes the window with Ctrl+W, and W is the key to go up.
+  if (!isMac && !process.env.ELECTRON_START_URL) {
+    const view = { label: "View", submenu: [{ role: "togglefullscreen" }] }
+    Menu.setApplicationMenu(Menu.buildFromTemplate([view]))
+  }
   createWindow()
 
   app.on("activate", () => {
