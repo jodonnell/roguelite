@@ -40,17 +40,35 @@ type Show = Readonly<{
 
 const RESTS = [2, 10, 24, 50, 74]
 const SHOWS: readonly Show[] = [
-  { attack: "timber", strikes: [2, 4, 6, 8, 10, 12], rests: [4, 30, 84, 92, 98] },
+  {
+    attack: "timber",
+    strikes: [2, 4, 6, 8, 10, 12],
+    rests: [4, 30, 84, 92, 98],
+  },
   { attack: "scale", strikes: [1, 4, 30, 60, 90], rests: RESTS },
   { attack: "chord", strikes: [1, 4, 10, 30, 42, 60], isAsOne: true },
   { attack: "skylark", strikes: [1, 3, 5, 8, 12], isAsOne: true },
   { attack: "dive", strikes: [1, 4, 8, 12, 16, 18], rests: RESTS },
-  { attack: "yodel", strikes: [2, 12, 24, 52, 60, 74, 100, 112], rests: RESTS, isAlone: true },
+  {
+    attack: "yodel",
+    strikes: [2, 12, 24, 52, 60, 74, 100, 112],
+    rests: RESTS,
+    isAlone: true,
+  },
   { attack: "rope", strikes: [1, 20, 40], isAsOne: true },
   { attack: "umbrella", strikes: [1, 20, 60], isAsOne: true },
-  { attack: "walks", idles: [60, 66, 72, 78, 84, 90, 96, 102, 108, 114, 120, 126] },
-  { attack: "stands", idles: [20, 50, 80, 110, 140, 170, 200, 230, 260, 290, 320, 350] },
-  { attack: "entrance", idles: [4, 20, 40, 60, 80, 96, 104, 112, 120, 128, 140, 148] },
+  {
+    attack: "walks",
+    idles: [60, 66, 72, 78, 84, 90, 96, 102, 108, 114, 120, 126],
+  },
+  {
+    attack: "stands",
+    idles: [20, 50, 80, 110, 140, 170, 200, 230, 260, 290, 320, 350],
+  },
+  {
+    attack: "entrance",
+    idles: [4, 20, 40, 60, 80, 96, 104, 112, 120, 128, 140, 148],
+  },
   { attack: "grief", idles: [2, 6, 12, 20, 40, 70, 90, 100, 110, 118] },
   { attack: "quarrel", rests: [2, 6, 12, 18, 22, 26, 30, 34, 50, 60, 70, 100] },
   { attack: "flat", rests: [2, 6, 10, 14, 30, 60, 84, 90, 96, 100] },
@@ -102,8 +120,11 @@ export const layDame = async (
     const floor = new Graphics().rect(0, 0, WIDE, 4).fill("#e0b040")
     const roof = new Graphics().rect(0, -60, WIDE, 60).fill("#201830")
     const box = new Graphics()
-    const set = new Container({ children: [back, floor, roof, box, figure.view] })
-    const shots: { shot: HTMLCanvasElement; name: string; dark: ImageData }[] = []
+    const set = new Container({
+      children: [back, floor, roof, box, figure.view],
+    })
+    const shots: { shot: HTMLCanvasElement; name: string; dark: ImageData }[] =
+      []
     const shootAt = (name: string) => {
       const x = Math.round(her.x - WIDE / 2)
       const isHigh = her.y < 600
@@ -161,7 +182,12 @@ export const layDame = async (
     // Before all else, how she stands.
     const before = { mood: her.mood, attack: her.attack }
     const wasY = her.y
-    Object.assign(her, { mood: "idle", attack: "stands", y: FLOOR, wasY: FLOOR })
+    Object.assign(her, {
+      mood: "idle",
+      attack: "stands",
+      y: FLOOR,
+      wasY: FLOOR,
+    })
     for (let i = 0; i < 40; i += 1) figure.step(her, false, run.hero)
     if (strikes.length > 0) shootAt("stands")
     Object.assign(her, { ...before, y: wasY, wasY })
@@ -169,10 +195,19 @@ export const layDame = async (
       const { mood } = her
       run.hero.safeSteps = 100
       if (attack !== "walks") run.hero.x = her.x + 300
-      if (attack === "stands") Object.assign(him, { mood: "windup", attack: "chord", moodSteps: 0 })
-      if (attack === "stands") Object.assign(her, { mood: "idle", moodSteps: step, attack })
+      if (attack === "stands")
+        Object.assign(him, { mood: "windup", attack: "chord", moodSteps: 0 })
+      if (attack === "stands")
+        Object.assign(her, { mood: "idle", moodSteps: step, attack })
       if (attack === "walks")
-        Object.assign(her, { mood: "idle", moodSteps: -99, attack: "ready", wasX: her.x, x: her.x + 4.4, facing: 1 })
+        Object.assign(her, {
+          mood: "idle",
+          moodSteps: -99,
+          attack: "ready",
+          wasX: her.x,
+          x: her.x + 4.4,
+          facing: 1,
+        })
       else stepRun(run, NO_INPUT)
       run.freeze = 0
       figure.edge(0.95, 1)

@@ -11,6 +11,7 @@ import { disc } from "./foes/pieces"
 import { limb } from "./glass/shapes"
 import { easeOut } from "./pose"
 import { FLOP_AIMS, huffkin } from "@/src/sim/foes/huffkin"
+import { treble } from "@/src/sim/foes/treble"
 import { createFoe } from "@/src/sim/stepFoes"
 import { INK } from "./look"
 
@@ -27,7 +28,6 @@ type DuetView = Readonly<{
 
 const DANGER = "#ff3a1e"
 const FLOOR = 16 * CELL
-const PANE = 72
 const COMING_STEPS = 14
 
 /** What each of them says to the other, over and over: a gust, and a note. */
@@ -71,20 +71,15 @@ const singing: Glass = [
   },
 ]
 
-/** All of the way that she will take, as red glass. */
-const drawWay = (width: number) => {
-  const g = new Graphics()
-  for (let y = CELL, i = 0; y < FLOOR; y += PANE, i += 1) {
-    const height = Math.min(PANE, FLOOR - y)
-    g.rect(-width / 2, y, width, height)
-      .fill({ color: DANGER, alpha: i % 2 ? 0.2 : 0.3 })
-      .stroke({ color: INK, width: 5, alpha: 0.7 })
-  }
-  for (const x of [-width / 2, width / 2]) {
-    g.moveTo(x, CELL).lineTo(x, FLOOR).stroke({ color: DANGER, width: 6 })
-    g.moveTo(x, CELL).lineTo(x, FLOOR).stroke({ color: "#ffd0a0", width: 1.8 })
-  }
-  return g
+/** Her own shadow on the floor, as wide as she is, with the gold of her rings at its edge. */
+const SHADE = { color: "#1a0a3c", rim: "#ffc640", high: 17 }
+const drawShade = (width: number, from = -width / 2) => {
+  const { color, rim, high } = SHADE
+  const middle = from + width / 2
+  return new Graphics()
+    .ellipse(middle, 2, width / 2, high)
+    .fill({ color, alpha: 0.78 })
+    .stroke({ color: rim, width: 3, alpha: 0.75 })
 }
 
 /** A note of light, that is in tune. */
@@ -173,19 +168,8 @@ const createEncore = () => {
   }
 }
 
-/** How long she is, and so how far from her foot it hurts when she topples. */
-const TOPPLES = { reach: 230, height: 14, from: 16, panes: 5 }
-/** Where she is about to fall, along the floor to the right of 0, 0. */
-const drawLanding = () => {
-  const { reach, height, panes } = TOPPLES
-  const g = new Graphics()
-  for (let i = 0; i < panes; i += 1) {
-    g.rect((i * reach) / panes, -height, reach / panes, height)
-      .fill({ color: DANGER, alpha: i % 2 ? 0.55 : 0.75 })
-      .stroke({ color: INK, width: 4, alpha: 0.8 })
-  }
-  return g
-}
+/** From this step of her swoon on, it lies where she will lie. */
+const TOPPLES = { height: 14, from: 16, grows: 44 }
 
 /** And where he is about to come down, as wide as he is. */
 const drawFlop = () => {
@@ -244,7 +228,7 @@ export const createDuetView = (): DuetView => {
   const bubbles = new Container({ children: [his, hers] })
   let way: Graphics | null = null
   let encore: ReturnType<typeof createEncore> | null = null
-  const landing = drawLanding()
+  const landing = drawShade(treble.height, 0)
   const flop = drawFlop()
   const [hisBreath, herBreath] = [createGasps(), createGasps()]
   const view = new Container({
@@ -284,13 +268,21 @@ export const createDuetView = (): DuetView => {
       herBreath.draw(bubbles.visible ? undefined : her, alpha)
       landing.visible =
         her?.attack === "timber" &&
-        her.mood === "windup" &&
-        her.moodSteps >= TOPPLES.from
+        (her.mood === "windup"
+          ? her.moodSteps >= TOPPLES.from
+          : her.mood === "strike")
       if (her && landing.visible) {
         const { x, y } = placeOf(her, alpha)
-        landing.position.set(x + (her.facing * her.width) / 2, y)
+        const isFalling = her.mood === "strike"
+        // As she topples, her middle moves along with her, and her foot stays.
+        const foot = x - (isFalling ? her.aimX : 0)
+        landing.position.set(foot + (her.facing * treble.width) / 2, y)
         const since = her.moodSteps + alpha - TOPPLES.from
-        landing.scale.x = her.facing * Math.min(1, since / 8)
+        const grown = isFalling
+          ? 1
+          : easeOut(Math.min(1, since / TOPPLES.grows))
+        landing.scale.x = her.facing * grown
+        landing.alpha = isFalling ? 1 - Math.min(1, her.moodSteps / 10) : 1
       }
       flop.visible =
         him?.attack === "flop" &&
@@ -318,15 +310,19 @@ export const createDuetView = (): DuetView => {
         her?.attack === "dive" &&
         (her.mood === "windup" || her.mood === "strike")
       if (her && isComing && !way) {
-        way = drawWay(her.width)
+        way = drawShade(her.width * 1.15)
         view.addChildAt(way, 0)
       }
       if (!way) return
       way.visible = !!isComing
       if (!her || !isComing) return
-      way.x = placeOf(her, alpha).x
+      const { x, y } = placeOf(her, alpha)
+      way.position.set(x, FLOOR)
+      // It gets larger the nearer she is.
+      const near = Math.min(1, Math.max(0, y / FLOOR - 0.3) / 0.6)
+      way.scale.set(0.8 + near * 0.35)
       way.alpha =
-        her.mood === "windup" ? Math.min(1, her.moodSteps / COMING_STEPS) : 0.5
+        her.mood === "windup" ? Math.min(1, her.moodSteps / COMING_STEPS) : 1
     },
   }
 }

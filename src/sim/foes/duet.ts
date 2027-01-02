@@ -145,7 +145,7 @@ const ideaOf = ({ idea, at, castle }: Run) => (at === castle.boss ? idea : null)
 const TO = "to "
 
 /** How far apart they stand when they play together. */
-const TOGETHER = 122
+export const TOGETHER = 136
 const GATHER_SPEED = 9
 const GATHER_WITHIN = 3
 
