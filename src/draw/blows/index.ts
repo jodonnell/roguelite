@@ -1,7 +1,9 @@
 import type { Comfort } from "@/src/session/comfort"
 import { createBlows } from "@/src/session/blows"
 import type { Flashes } from "../flashes"
+import { mix } from "../between"
 import { createBody, type Pressed } from "./body"
+import { givesOf } from "./gives"
 import { createKick } from "./kick"
 import type { Foe } from "@/src/sim/foes/foe"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -55,6 +57,8 @@ const WAVE_STEPS = 30
 const LAST_STEPS = 64
 /** A heavy foe hardly gives way, and a lord even less. */
 const HEFTY = 4
+/** What is so heavy moves half as far after a blow as what weighs nothing. */
+const LIGHT = 2.5
 const LORD_GIVES = 0.35
 /** So much of the kick of a large blow is left for a plain one. */
 const PLAIN_KICK = 0.55
@@ -92,10 +96,14 @@ export const createBlowsView = ({
         const foe = here.foes.find((one) => one.id === id)
         if (!foe) continue
         const { weight: heft, isBoss } = kindOf(foe.kind)
-        const gives = isBoss ? LORD_GIVES : Math.min(1, HEFTY / (heft + 2))
+        const part = isBoss ? LORD_GIVES : Math.min(1, HEFTY / (heft + 2))
+        const gives = isBoss ? null : givesOf(foe.kind)
         const rings = isGong ? GONG * comfort.shake : 0
-        const much = PRESS * weight * gives
-        bodies.set(id, createBody({ much, direction, isDown, rings }))
+        const much = PRESS * weight * part
+        // A first, light blow is to be seen in it too.
+        const light = (LIGHT / (LIGHT + heft)) * mix(0.5, 1, weight)
+        const how = { much, direction, isDown, rings, gives, light }
+        bodies.set(id, createBody(how))
       }
 
       hero.blaze(weight)

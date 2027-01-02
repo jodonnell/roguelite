@@ -2,7 +2,7 @@ import { clamp } from "@/src/sim/between"
 import { type FoeName, foes } from "@/src/sim/foes"
 import { madeOf, type Matter } from "@/src/sim/foes/madeOf"
 import { tinkle } from "./glass"
-import { beats, flap, flick, gulp, knock } from "./materials"
+import { beats, boing, flap, flick, gulp, knock } from "./materials"
 import { bar, bell, noise, softer, type Synth, tone, vary } from "./synth"
 
 /*
@@ -65,6 +65,27 @@ const BODIES: Readonly<Record<Matter, Body>> = {
     noise(synth, { from: vary(1900, 0.1), to: 1000, ...slap, loud: 0.42 })
     for (const after of beats(2 + Math.round(heft * 2), 0.11)) {
       flick(synth, { pitch: 2500, after: after + 0.045, loud: 0.2 })
+    }
+  },
+  /** A carpet on a line: it cracks like a sail, and there is nothing in it. */
+  rag(synth, heft) {
+    const length = 0.07 + heft * 0.06
+    flap(synth, { pitch: 1150, length, loud: 0.85 })
+    flap(synth, { pitch: 620, after: 0.07 + heft * 0.02, length, loud: 0.5 })
+  },
+  /** It gives way with a smack, and comes back. */
+  rubber(synth, heft) {
+    const smack = { filter: "lowpass", from: 1300, to: 420 } as const
+    noise(synth, { ...smack, attack: 0.001, length: 0.05, loud: 0.7 })
+    const back = { after: 0.03, length: 0.12 + heft * 0.12, loud: 0.3 }
+    boing(synth, { from: 190, to: 130, rate: 23, ...back })
+  },
+  /** A spoon on a breakfast egg: a dry, small crack, and bits of it. */
+  shell(synth, heft) {
+    knock(synth, { pitch: 760, loud: 0.34, length: 0.035 })
+    for (const after of beats(3 + Math.round(heft * 3), 0.09)) {
+      const bit = { from: vary(3100, 0.2), q: 2.4, attack: 0.001 }
+      noise(synth, { ...bit, after: after + 0.012, length: 0.014, loud: 0.5 })
     }
   },
   /** It grinds, and crumbs fall. */

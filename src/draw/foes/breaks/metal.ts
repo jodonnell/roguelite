@@ -1,7 +1,10 @@
 import type { Break } from "./break"
 import { ring } from "./scraps"
 
-/** Metal doesn't break. It comes undone, and what is round rolls away. */
+/** Metal doesn't break. Its plates come undone, and what is round rolls away. */
 export const metal: Break = {
-  scraps: [{ glass: ring, manner: "rolls", count: 5, size: 1 }],
+  cut: [2, 2],
+  isAlwaysSo: true,
+  body: "clatters",
+  scraps: [{ glass: ring, manner: "rolls", count: 4, size: 1 }],
 }

@@ -2,7 +2,16 @@ import type { FoeName } from "@/src/sim/foes"
 import { madeOf, type Matter } from "@/src/sim/foes/madeOf"
 import { tinkle } from "./glass"
 import { sized } from "./hits"
-import { beats, breath, creak, flap, flick, gulp, knock } from "./materials"
+import {
+  beats,
+  boing,
+  breath,
+  creak,
+  flap,
+  flick,
+  gulp,
+  knock,
+} from "./materials"
 import {
   bar,
   bell,
@@ -75,6 +84,31 @@ const BREAKS: Readonly<Record<Matter, (synth: Synth) => void>> = {
       const pitch = 2300 - after * 900
       flick(synth, { pitch, after: 0.1 + after, loud: 0.2 - after * 0.17 })
     }
+  },
+  rag(synth) {
+    // It rips, and comes down in a heap.
+    for (const after of beats(5, 0.13)) {
+      const rip = { from: 1300 + after * 7000, q: 1.8, length: 0.03 }
+      noise(synth, { ...rip, after, loud: 0.22 })
+    }
+    flap(synth, { pitch: 520, after: 0.18, length: 0.12, loud: 0.3 })
+    flap(synth, { pitch: 340, after: 0.4, length: 0.14, loud: 0.2 })
+  },
+  rubber(synth) {
+    // Off it goes, each hop lower and sooner than the last.
+    for (const [i, after] of [0, 0.24, 0.41, 0.52].entries()) {
+      const loud = 0.26 - i * 0.055
+      boing(synth, { from: 200 - i * 14, to: 150, after, length: 0.12, loud })
+    }
+  },
+  shell(synth) {
+    knock(synth, { pitch: 620, loud: 0.3, length: 0.04 })
+    for (const after of beats(7, 0.2, 0.7)) {
+      const bit = { from: vary(2700, 0.25), q: 2, attack: 0.001 }
+      noise(synth, { ...bit, after, length: 0.02, loud: 0.3 - after * 0.7 })
+    }
+    // And what was in it.
+    gulp(synth, { from: 330, to: 120, after: 0.14, length: 0.12, loud: 0.3 })
   },
   stone(synth) {
     noise(synth, {

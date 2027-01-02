@@ -514,7 +514,13 @@ export type FoeFigure = Readonly<{
   view: Container
   /** A blow has hit it, that goes this way. */
   /** One of many small hits lights it up for a shorter time. */
-  hit: (direction: number, isSmall?: boolean, isFlashing?: boolean) => void
+  hit: (
+    direction: number,
+    isSmall?: boolean,
+    isFlashing?: boolean,
+    /** How soft it is: at 0 it is a rock, and nothing of it gives way. */
+    soft?: number,
+  ) => void
   /** A blow that did little or nothing: only what guards it lights up. */
   fend: (direction: number, isFlashing: boolean) => void
   /** It looks at the hero, if it is told where that is. */
@@ -792,12 +798,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
 
   return {
     view,
-    hit(direction, isSmall = false, isFlashing = true) {
+    hit(direction, isSmall = false, isFlashing = true, soft = 1) {
       if (isFlashing) flashSteps = isSmall ? SMALL_FLASH_STEPS : FLASH_STEPS
       flinchSteps = FLINCH_STEPS
-      squash.hit(isSmall ? -0.08 : -0.22)
+      squash.hit((isSmall ? -0.08 : -0.22) * soft)
       const away = direction * (facing || 1)
-      tilt.kick(away * 0.09)
+      tilt.kick(away * 0.09 * soft)
       for (const joint of joints) joint.kick(-away * 0.12)
     },
     fend(direction, isFlashing) {
@@ -844,10 +850,13 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         mix(was.wide, now.wide, alpha) * scale * foe.facing,
         mix(was.tall, now.tall, alpha) * scale,
       )
+      root.skew.x = 0
       if (pressed) {
         root.x += pressed.aside * foe.width
         root.scale.x *= pressed.wide
         root.scale.y *= pressed.tall
+        root.rotation += pressed.turn
+        root.skew.x = -pressed.lean
       }
       const least = foe.isAsleep ? SLEEPING_LIGHT : tiredLight()
       const light = mix(1, least, dimmed * (1 - opened))
