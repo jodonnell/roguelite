@@ -262,7 +262,12 @@ export const readInput = (hero: Hero, input: Input) => {
   if (input.up) hero.waitsForHigh = true
   if (isPressed("spell")) hero.spellWait = SPELL_WAIT_STEPS
   if (isPressed("conjure")) hero.conjureWait = CONJURE_WAIT_STEPS
-  if (isPressed("up")) hero.takeWait = UP_WAIT_STEPS
+  // Whoever hammers on the key is heard as soon as whoever presses it once.
+  if (isPressed("up")) {
+    const isHeard = hero.takeWait > 0
+    const least = UP_WAIT_STEPS - (isHeard ? UP_HEARS_STEPS : 0)
+    hero.takeWait = Math.max(hero.takeWait, least)
+  }
   if (!input.up) hero.isUpSpent = false
   else if (input.attack || input.spell || input.conjure) spendUp(hero)
   hero.lookSteps = input.up && !hero.isUpSpent ? hero.lookSteps + 1 : 0

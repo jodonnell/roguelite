@@ -130,6 +130,19 @@ describe.each(Object.entries(things))("up before %s", (_, thing) => {
     expect(does(thing, thing.before(), [up, thing.held ?? 1])).toBe(true)
   })
 
+  it("hears who hammers on the key", () => {
+    if (thing.held) return
+    const taps = Array.from(
+      { length: 10 },
+      () =>
+        [
+          [up, 1],
+          [{}, 1],
+        ] as const,
+    ).flat()
+    expect(does(thing, thing.before(), ...taps)).toBe(true)
+  })
+
   it("does nothing else when it is pressed with a blow, however long it is held", () => {
     for (const key of ["attack", "spell", "conjure"] as const) {
       expect(does(thing, thing.before(), [upAnd(key), 3])).toBe(false)
