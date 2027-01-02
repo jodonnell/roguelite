@@ -1,11 +1,11 @@
 import { clamp } from "@/src/sim/between"
 import { windupOf } from "@/src/sim/foes/butlerfly"
-import { RINGS_BEFORE } from "@/src/sim/foes/butlerflyAttacks"
+import { isRally, RINGS_BEFORE } from "@/src/sim/foes/butlerflyAttacks"
 import { type DishName, leanOf, trayOf } from "@/src/sim/foes/butlerflyTray"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { mix } from "../between"
-import { type Act, createActor, GONE, lay, sized, type Stance, STANDS } from "./butlerflyRig" // prettier-ignore
+import { type Act, createActor, GONE, lay, sized, type Stance } from "./butlerflyRig" // prettier-ignore
 import { IDLES, RESTS, STRIKES, WINDUPS } from "./butlerflyActs"
 import * as glass from "./butlerflyGlass"
 import type { FoeGlass } from "./figure"
@@ -227,8 +227,8 @@ const live = (s: Stance, moment: Moment, memory: Memory) => {
 }
 
 /** His tower is a part of him, and goes where his hand goes. */
-const DISHES = 4
-const dishOf = (i: number) => (foe: Foe) => trayOf(foe).dishes[i] ?? "none"
+const { saucer, cloche, pudding } = glass.dishes
+const firstDish = (foe: Foe) => (isBurning(foe) ? "pudding" : "idle")
 const isLifted = ({ attack, mood, moodSteps }: Foe) =>
   attack === "pudding" && mood === "windup" && moodSteps > 9
 const isBurning = (foe: Foe) => trayOf(foe).dishes[0] === "pudding"
@@ -245,23 +245,24 @@ const towerPose = (foe: Foe, time: number, memory: Memory) => {
     memory.struts * 0.045
   const isTold = foe.mood === "windup" && foe.attack !== "pudding"
   const tells = isTold ? clamp(foe.moodSteps / 60 - 0.3, 0, 1) * 0.014 : 0
-  const jumps = (i: number) => ({
-    turn:
-      sways + Math.sin(time * 1.3 + i * 2) * (memory.rattles * 0.09 + tells),
-    y: -memory.rattles * (3 + i * 3) * Math.abs(Math.sin(time * 0.7 + i)),
-  })
+  const isEmpty =
+    isGone || isBare || isLifted(foe) || (foe.cracks >= 2 && !dishes.length)
+  const dish = (i: number) =>
+    isEmpty || i >= dishes.length
+      ? GONE
+      : {
+          turn:
+            sways +
+            Math.sin(time * 1.3 + i * 2) * (memory.rattles * 0.09 + tells),
+          y: -memory.rattles * (3 + i * 3) * Math.abs(Math.sin(time * 0.7 + i)),
+        }
   return {
-    salver:
-      isGone || isBare || (foe.cracks >= 2 && (!dishes.length || isLifted(foe)))
-        ? GONE
-        : { turn: sways * 0.6, y: -memory.rattles * 2 },
-    ...Object.fromEntries(
-      Array.from({ length: DISHES }, (_, i) => [
-        `dish${i}`,
-        i >= dishes.length || isLifted(foe) ? GONE : jumps(i),
-      ]),
-    ),
-    fire: isBurning(foe) && !isLifted(foe) ? flicker(time, 1) : GONE,
+    salver: isEmpty ? GONE : { turn: sways * 0.6, y: -memory.rattles * 2 },
+    dish0: dish(0),
+    dish1: dish(1),
+    dish2: dish(2),
+    dish3: dish(3),
+    fire: isBurning(foe) && !isEmpty ? flicker(time, 1) : GONE,
   }
 }
 const flicker = (time: number, size: number) => ({
@@ -292,7 +293,7 @@ const stirs: Stirs = (moment) => {
 
   const [name, act] = actOf(foe)
   const length = mood === "windup" ? windupOf(foe) : 0
-  const s = { ...STANDS, ...memory.act(name, act, moodSteps, length) }
+  const s = memory.act(name, act, moodSteps, length)
   // With nothing left to carry, his other arm comes down as well.
   const isEmpty = (isBare || (foe.cracks >= 2 && !dishes.length)) && s.far > 2.5
   memory.empties = mix(memory.empties, isEmpty ? 1 : 0, 0.12)
@@ -318,29 +319,25 @@ const stirs: Stirs = (moment) => {
         ? Math.max(1, s.prop)
         : has("pudding")
   const thrown = isStriking ? Math.floor(moodSteps / 36) + (moodSteps % 36 > 0 ? 1 : 0) : 0 // prettier-ignore
-  const plates = Object.fromEntries(
-    [0, 1, 2].map((i) => {
-      // The last one is thrown last, and the one in the middle is there the longest.
-      const isLeft = attack === "china" && mood !== "rest" && [2, 0, 1][i] >= thrown // prettier-ignore
-      return [
-        `card${i}`,
-        isLeft && s.prop > 0.05
-          ? { ...sized(s.prop), turn: (i - 1) * 0.62 * s.fans }
-          : GONE,
-      ]
-    }),
-  )
-  return {
-    ...pose,
-    ...towerPose(foe, time, memory),
-    ...plates,
+  /** The last one is thrown last, and the one in the middle is there the longest. */
+  const plate = (i: number, order: number) =>
+    attack !== "china" || mood === "rest" || order < thrown || s.prop < 0.05
+      ? GONE
+      : { ...sized(s.prop), turn: (i - 1) * 0.62 * s.fans }
+  return Object.assign(pose, towerPose(foe, time, memory), {
     all: {
       ...pose.all,
       wide: (1 + (pose.all.wide ?? 0)) * (1 + turned) - 1,
     },
     disc: { ...sized(has("tray")), turn: s.propTurn },
     tureen: has("soup") < 0.05 ? GONE : { ...sized(has("soup")), turn: s.propTurn }, // prettier-ignore
-    steam: { turn: Math.sin(time * 0.11) * 0.2, tall: Math.sin(time * 0.17) * 0.2 }, // prettier-ignore
+    steam:
+      has("soup") < 0.05
+        ? GONE
+        : {
+            turn: Math.sin(time * 0.11) * 0.2,
+            tall: Math.sin(time * 0.17) * 0.2,
+          },
     treat: passed < 0.05 ? GONE : { ...sized(passed), turn: s.propTurn }, // prettier-ignore
     treatFire:
       passed < 0.05
@@ -360,17 +357,18 @@ const stirs: Stirs = (moment) => {
     },
     lidSmear: smear("lid"),
     traySmear: smear("tray"),
-  }
+    card0: plate(0, 2),
+    card1: plate(1, 0),
+    card2: plate(2, 1),
+  })
 }
 
-const handOf = ({ attack, mood, cracks }: Foe) => {
+const handOf = ({ attack, mood }: Foe) => {
   if (attack === "down" || attack === "breath" || attack === "crack")
     return "open"
-  if (mood === "windup" || (mood === "strike" && attack === "napkin"))
-    return "grip"
-  if (mood === "strike" || attack === "tray" || attack === "pudding")
-    return "open"
-  return cracks < 0 ? "open" : "grip"
+  if (mood === "windup") return "idle"
+  const throws = mood === "strike" && attack !== "napkin"
+  return throws || isRally(attack) ? "open" : "idle"
 }
 const leg = (side: "near" | "far", x: number) =>
   ({
@@ -393,13 +391,18 @@ const wing = (
   picture: glass.Picture,
   late: number,
 ) => ({ on: "back", at, late, points: DOWN, glass: picture }) as const
-const LOOKS = new Set([
-  "idle crack",
-  "idle wake",
-  ...["breath", "tray", "pudding", "down", "lid", "supper"].map(
-    (attack) => `rest ${attack}`,
-  ),
-])
+const eyesOf = ({ mood, attack, moodSteps }: Foe) => {
+  if (mood === "windup") return moodSteps < 9 ? "wide" : "angry"
+  if (mood === "strike") return "angry"
+  if (mood === "idle") {
+    if (attack === "wake") return moodSteps > 43 ? "wide" : "shut"
+    return attack === "crack" ? "wide" : "idle"
+  }
+  if (attack === "breath") return moodSteps > 138 ? "calm" : "idle"
+  if (attack === "down") return "dazed"
+  if (attack === "supper") return "shut"
+  return ["tray", "pudding", "lid"].includes(attack) ? "wide" : "calm"
+}
 /** So high the foot of each dish of his tower is over the one below. */
 const HIGHER = [0, 15, 15, 46]
 
@@ -436,6 +439,7 @@ export const butlerfly: FoeGlass = {
       glass: glass.hands.open,
     },
     salver: {
+      isSeldom: true,
       on: "farHand",
       at: [0, 16],
       hangs: true,
@@ -449,20 +453,34 @@ export const butlerfly: FoeGlass = {
           on: i === 0 ? "salver" : `dish${i - 1}`,
           at: [[1, 4, -5, 2][i], i === 0 ? -9 : -high],
           late: 0.2,
-          looks: { idle: glass.dishes.plate, ...glass.dishes },
-          wears: dishOf(i),
+          isSeldom: true,
+          ...(i > 0
+            ? { glass: [saucer, saucer, cloche, saucer][i] }
+            : { looks: { idle: saucer, pudding }, wears: firstDish }),
         } as const,
       ]),
     ),
-    fire: { on: "dish0", at: [0, -62], isBehind: true, light: "#ff9a3a", glass: glass.flames }, // prettier-ignore
+    fire: { isSeldom: true, on: "dish0", at: [0, -62], isBehind: true, light: "#ff9a3a", glass: glass.flames }, // prettier-ignore
     body: { at: [0, -104] },
     chest: { on: "body", glass: glass.chest },
     bow: { on: "body", at: [7, -66], hops: 0.15, glass: glass.bow },
-    cloak: { isLost: true, on: "body", at: [0, -6], glass: glass.cloak },
+    cloak: {
+      isSeldom: true,
+      isLost: true,
+      on: "body",
+      at: [0, -6],
+      glass: glass.cloak,
+    },
     head: { on: "body", at: [3, -77], late: 0.06, glass: glass.face },
     farFeeler: { on: "head", at: [14, -54], isBehind: true, late: 0.3, glass: glass.feeler }, // prettier-ignore
     farBulb: { on: "farFeeler", at: [-33, -25], glass: glass.bulb },
-    mouth: { on: "head", at: [17, -1], points: DOWN, glass: glass.mouth },
+    mouth: {
+      isSeldom: true,
+      on: "head",
+      at: [17, -1],
+      points: DOWN,
+      glass: glass.mouth,
+    },
     nearWhisker: { on: "head", at: [20, -6], late: 0.14, glass: glass.whiskers.near }, // prettier-ignore
     farWhisker: { on: "head", at: [22, -6], late: 0.14, glass: glass.whiskers.far }, // prettier-ignore
     eyes: {
@@ -471,42 +489,41 @@ export const butlerfly: FoeGlass = {
       blinks: true,
       looks: {
         idle: glass.eyes("tired"),
-        "idle crack": glass.eyes("wide", true),
-        "idle wake": glass.eyes("shut"),
-        windup: glass.eyes("angry", true),
-        strike: glass.eyes("angry", true),
-        rest: glass.eyes("calm"),
-        "rest breath": glass.eyes("tired"),
-        "rest tray": glass.eyes("wide"),
-        "rest pudding": glass.eyes("wide"),
-        "rest down": glass.eyes("dazed"),
-        "rest lid": glass.eyes("wide"),
-        "rest supper": glass.eyes("shut"),
-        notices: glass.eyes("wide", true),
+        wide: glass.eyes("wide", true),
+        angry: glass.eyes("angry", true),
+        calm: glass.eyes("calm"),
+        shut: glass.eyes("shut"),
+        dazed: glass.eyes("dazed"),
       },
-      wears: (foe) => {
-        const { mood, attack, moodSteps } = foe
-        if (mood === "windup") return moodSteps < 9 ? "notices" : "windup"
-        if (attack === "wake" && moodSteps > 43) return "notices"
-        if (attack === "breath" && moodSteps > 138) return "rest"
-        const looks = `${mood} ${attack}`
-        return LOOKS.has(looks) ? looks : mood
-      },
+      wears: eyesOf,
     },
     nearBrow: { on: "head", at: [-5, -40], glass: glass.brow },
     farBrow: { on: "head", at: [23, -40], glass: glass.brow },
     nearFeeler: { on: "head", at: [-10, -55], late: 0.35, glass: glass.feeler },
     nearBulb: { on: "nearFeeler", at: [-33, -25], glass: glass.bulb },
-    hat: { isLost: true, on: "head", at: [-2, -58], glass: glass.dishes.plate },
-    dome: { isLost: true, glass: glass.dome },
+    hat: {
+      isSeldom: true,
+      isLost: true,
+      on: "head",
+      at: [-2, -58],
+      glass: saucer,
+    },
+    dome: { isSeldom: true, isLost: true, glass: glass.dome },
     lash: {
+      isSeldom: true,
       isLost: true,
       bends: [0, 0, 0, 0, 0, 0],
       late: 0.16,
       points: 0,
       glass: glass.lash,
     },
-    flag: { late: 0.25, points: 0, isLost: true, glass: glass.flag },
+    flag: {
+      isSeldom: true,
+      late: 0.25,
+      points: 0,
+      isLost: true,
+      glass: glass.flag,
+    },
     nearSleeve: {
       on: "body",
       at: [-14, -60],
@@ -520,6 +537,7 @@ export const butlerfly: FoeGlass = {
       glass: glass.cuff,
     },
     napkin: {
+      isSeldom: true,
       on: "nearCuff",
       at: [0, 8],
       late: 0.6,
@@ -532,33 +550,41 @@ export const butlerfly: FoeGlass = {
         `card${i}`,
         {
           on: "nearCuff",
+          isSeldom: true,
           at: [0, 31],
           points: DOWN,
           glass: glass.card,
         } as const,
       ]),
     ),
-    disc: { isLost: true, on: "nearCuff", at: [0, 84], glass: glass.disc },
-    tureen: { isLost: true, on: "nearCuff", at: [0, 46], hangs: true, late: 0.2, glass: glass.tureen }, // prettier-ignore
+    disc: {
+      isSeldom: true,
+      isLost: true,
+      on: "nearCuff",
+      at: [0, 84],
+      glass: glass.disc,
+    },
+    tureen: { isSeldom: true, isLost: true, on: "nearCuff", at: [0, 46], hangs: true, late: 0.2, glass: glass.tureen }, // prettier-ignore
     steam: {
+      isSeldom: true,
       isLost: true,
       on: "tureen",
       at: [0, 0],
       light: "#ffb060",
       glass: glass.steam,
     },
-    treat: { isLost: true, on: "nearCuff", at: [0, 42], hangs: true, late: 0.1, glass: glass.treat }, // prettier-ignore
-    treatFire: { isLost: true, on: "treat", at: [0, -68], isBehind: true, light: "#ff9a3a", glass: glass.flames }, // prettier-ignore
+    treat: { isSeldom: true, isLost: true, on: "nearCuff", at: [0, 42], hangs: true, late: 0.1, glass: glass.treat }, // prettier-ignore
+    treatFire: { isSeldom: true, isLost: true, on: "treat", at: [0, -68], isBehind: true, light: "#ff9a3a", glass: glass.flames }, // prettier-ignore
     nearHand: {
       on: "nearCuff",
       at: [0, 31],
       points: DOWN,
-      looks: { idle: glass.hands.grip, grip: glass.hands.grip, open: glass.hands.open }, // prettier-ignore
+      looks: { idle: glass.hands.grip, open: glass.hands.open }, // prettier-ignore
       wears: handOf,
     },
-    napkinSmear: { isLost: true, glass: glass.smears.napkin },
-    lidSmear: { isLost: true, glass: glass.smears.lid },
-    traySmear: { isLost: true, glass: glass.smears.tray },
+    napkinSmear: { isSeldom: true, isLost: true, glass: glass.smears.napkin },
+    lidSmear: { isSeldom: true, isLost: true, glass: glass.smears.lid },
+    traySmear: { isSeldom: true, isLost: true, glass: glass.smears.tray },
   },
   poses: {
     idle: { pose: {} },

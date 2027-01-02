@@ -782,8 +782,8 @@ const saucer: Glass = [
   },
 ]
 /** What is in his tower. */
-export const dishes: Readonly<Record<string, Glass>> = {
-  plate: saucer,
+export const dishes = {
+  saucer,
   cloche: sized(cloche, 0.66),
   pudding: sized(pudding, 0.72),
 }

@@ -67,7 +67,7 @@ const GROUPS = {
 type Group = keyof typeof GROUPS
 type Names = { [One in Group]: keyof (typeof GROUPS)[One] }[Group]
 export type Stance = Record<Names, number>
-export const STANDS = Object.assign({}, ...Object.values(GROUPS)) as Stance
+const STANDS = Object.assign({}, ...Object.values(GROUPS)) as Stance
 
 /** So many steps each of them comes after his eyes, while he isn't in a hurry. */
 const LATE: Readonly<Record<Group, number>> = {
@@ -93,45 +93,56 @@ export type Act = readonly Key[]
 
 type Poser = ReturnType<typeof createPoser<string>>
 
-/** Puts the keys of an act together, so that each says where all of him is. */
-const known = new WeakMap<Act, readonly Stance[]>()
-const stancesOf = (act: Act): readonly Stance[] => {
+const groups = Object.entries(GROUPS) as [Group, Partial<Stance>][]
+/** Puts the keys of an act together, so that each says where all of a group is. */
+const known = new WeakMap<Act, readonly Record<Group, Numbers<string>>[]>()
+const stancesOf = (act: Act) => {
   const found = known.get(act)
   if (found) return found
   let last = STANDS
-  const all = act.map(({ to }) => (last = { ...last, ...to }))
+  const all = act.map(({ to }) => {
+    const now = { ...last, ...to }
+    last = now
+    return Object.fromEntries(
+      groups.map(([group, names]) => [
+        group,
+        Object.fromEntries(
+          Object.keys(names).map((one) => [one, now[one as Names]]),
+        ),
+      ]),
+    ) as Record<Group, Numbers<string>>
+  })
   known.set(act, all)
   return all
 }
+/** Which key of an act goes on now, for what comes so much later than his eyes. */
+const keyAt = (act: Act, step: number, length: number, late: number) =>
+  act.findLastIndex(({ at, isAtOnce }, i) => {
+    const from = at < 0 ? length + at : at
+    return i === 0 || step >= from + (isAtOnce ? 0 : late)
+  })
 
 export const createActor = () => {
   const posers = Object.fromEntries(
-    Object.entries(GROUPS).map(([group, start]) => [
+    groups.map(([group, start]) => [
       group,
-      createPoser<string>(start, group === "arms" ? ARMS : []),
+      createPoser<string>(
+        start as Numbers<string>,
+        group === "arms" ? ARMS : [],
+      ),
     ]),
   ) as Record<Group, Poser>
+  /** Written anew in each step, as all of this goes on all the time. */
+  const now = { ...STANDS }
   return (name: string, act: Act, step: number, length: number): Stance => {
     const stances = stancesOf(act)
-    const now = {} as Record<string, number>
-    for (const [group, names] of Object.entries(GROUPS)) {
-      const late = LATE[group as Group]
-      let i = 0
-      act.forEach((key, k) => {
-        const from = key.at < 0 ? length + key.at : key.at
-        if (step >= from + (key.isAtOnce || k === 0 ? 0 : late)) i = k
-      })
+    for (const [group] of groups) {
+      const i = keyAt(act, step, length, LATE[group])
       const { steps, ease = easeOut, isAtOnce = false } = act[i]
-      const pose = Object.fromEntries(
-        Object.keys(names).map((one) => [one, stances[i][one as Names]]),
-      ) as Numbers<string>
-      const key = `${name} ${i}`
-      Object.assign(
-        now,
-        posers[group as Group]({ key, pose, steps, ease, isLong: isAtOnce }),
-      )
+      const aim = { key: `${name} ${i}`, pose: stances[i][group], steps, ease }
+      Object.assign(now, posers[group]({ ...aim, isLong: isAtOnce }))
     }
-    return now as Stance
+    return now
   }
 }
 

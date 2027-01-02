@@ -244,15 +244,15 @@ export const WINDUPS: Readonly<Record<string, Act>> = {
       steps: 36,
       ease: creep,
       to: {
-        hipY: 62,
-        lean: 0.2,
-        headY: 25,
-        wide: 0.07,
-        tall: -0.07,
+        hipY: 78,
+        lean: 0.24,
+        headY: 30,
+        wide: 0.16,
+        tall: -0.14,
         lookY: -1,
       },
     },
-    rings({ hipY: 70, wide: 0.13, tall: -0.12, lookY: -1 }),
+    rings({ hipY: 90, wide: 0.3, tall: -0.24, headY: 34, lookY: -1 }),
   ],
   /** His heels against the floor, and all that he weighs at the end of the cloth. */
   cloth: [
