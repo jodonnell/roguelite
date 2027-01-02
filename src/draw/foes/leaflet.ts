@@ -20,7 +20,7 @@ const cream = { deep: CREAM_DEEP, high: CREAM_HIGH }
 const amber = { deep: AMBER_DEEP, high: AMBER_HIGH }
 
 /** A tongue of fire that stands on 0, 0. */
-const flame = (high: number, wide: number): Glass => [
+const flame = (high: number, wide: number, at = 0): Glass => [
   {
     points: [
       -wide,
@@ -37,7 +37,7 @@ const flame = (high: number, wide: number): Glass => [
       -high * 0.28,
       wide,
       2,
-    ],
+    ].map((one, i) => (i % 2 ? one : one + at)),
     colors: ["#ff8a1a"],
     light: 1.3,
     outer: NO_LEAD,
@@ -45,7 +45,7 @@ const flame = (high: number, wide: number): Glass => [
       deep: "#ff6a0a",
       high: "#ffe04a",
       relief: 0.6,
-      strokes: [wash([0, 0, 0, -high * 0.35], wide * 0.8, 0.7, "#fff0a0")],
+      strokes: [wash([at, 0, at, -high * 0.35], wide * 0.8, 0.7, "#fff0a0")],
     },
   },
 ]
@@ -243,29 +243,29 @@ const wings = (up: number, other = up) => ({
   right: { turn: -other },
   leftTop: FOLDED,
   rightTop: FOLDED,
-  dart: { tall: -0.9, wide: -0.3 },
-  tip: { tall: -1, wide: -1 },
+  dart: { tall: -0.9 },
+  tip: { tall: -1 },
 })
 /** It is a dart, and nothing of the bird is seen but its eyes and its feet. */
 const asDart = {
-  left: { turn: 1.4, wide: -0.96, tall: -0.6 },
-  right: { turn: -1.4, wide: -0.96, tall: -0.6 },
+  left: { turn: 1.4, wide: -0.96 },
+  right: { turn: -1.4, wide: -0.96 },
   leftTop: FOLDED,
   rightTop: FOLDED,
-  blot: { x: -8, wide: -0.6, tall: -0.72 },
+  blot: { wide: -0.7, tall: -0.72 },
   eyes: { x: -12, y: -14, wide: -0.12, tall: -0.12 },
-  tail: { x: 10, wide: -0.7, tall: -0.5 },
-  tip: { tall: -1, wide: -1 },
+  tail: { wide: -0.8 },
+  tip: { tall: -1 },
 }
 /** Its feet stand under it as those of a runner, one before the other. */
 const braced = {
-  leftFoot: { x: -24, y: 10, turn: 0.35, tall: 0.5, wide: 0.2 },
-  rightFoot: { x: -10, y: -2, turn: -0.25, tall: 0.7, wide: 0.2 },
+  leftFoot: { x: -24, y: 10, turn: 0.35, tall: 0.5 },
+  rightFoot: { x: -10, y: -2, turn: -0.25, tall: 0.7 },
 }
 /** Or they are up in the air, over all the rest. */
 const kicking = (x: number, turn: number) => ({
-  leftFoot: { x: x - 34, y: -44, turn: turn - 0.5, tall: 0.5, wide: 0.15 },
-  rightFoot: { x: x - 78, y: -6, turn: turn + 0.4, tall: 0.5, wide: 0.15 },
+  leftFoot: { x: x - 34, y: -44, turn: turn - 0.5, tall: 0.5 },
+  rightFoot: { x: x - 78, y: -6, turn: turn + 0.4, tall: 0.5 },
 })
 
 /** From 0 to 1 and back, while `at` goes from one to the other. */
@@ -379,13 +379,13 @@ export const leaflet: FoeGlass = {
       at: [42, -22],
       ...seenIf(upper(1, CREAM, cream), isOpen),
     },
-    leftFlame: {
+    sideFlames: {
       on: "page",
-      at: [-46, -10],
+      at: [0, -10],
       late: 0.4,
       hangs: true,
       light: "#ff9a2e",
-      ...seenIf(flame(64, 19), isAlight),
+      ...seenIf([...flame(64, 19, -46), ...flame(56, 17, 44)], isAlight),
     },
     middleFlame: {
       on: "page",
@@ -394,14 +394,6 @@ export const leaflet: FoeGlass = {
       hangs: true,
       light: "#ff9a2e",
       ...seenIf(flame(84, 23), isAlight),
-    },
-    rightFlame: {
-      on: "page",
-      at: [44, -10],
-      late: 0.4,
-      hangs: true,
-      light: "#ff9a2e",
-      ...seenIf(flame(56, 17), isAlight),
     },
     // Where it is folded there is a beak, and behind that all of its wits.
     jaw: {
@@ -532,8 +524,8 @@ export const leaflet: FoeGlass = {
           ease: easeIn,
           pose: {
             ...wings(1.5, 1.45),
-            left: { turn: 1.5, tall: -0.3 },
-            right: { turn: -1.45, tall: -0.3 },
+            left: { turn: 1.5 },
+            right: { turn: -1.45 },
             page: { x: -8, y: 6, turn: -0.3, wide: -0.15 },
             dart: { tall: -0.9 },
           },
@@ -560,7 +552,7 @@ export const leaflet: FoeGlass = {
             ...braced,
             page: { x: -22, y: -14, turn: -0.94, wide: 0.38, tall: 0.34 },
             dart: {},
-            tip: { wide: -0.35, tall: -0.35 },
+            tip: { tall: -0.35 },
           },
         },
         {
@@ -573,7 +565,7 @@ export const leaflet: FoeGlass = {
             ...braced,
             page: { x: -68, y: 0, turn: -0.72, wide: 0.5, tall: 0.4 },
             dart: {},
-            tip: { wide: 0.25, tall: 0.3 },
+            tip: { tall: 0.3 },
             eyes: { x: -14, y: -14, wide: -0.02, tall: -0.34 },
           },
         },
@@ -598,7 +590,7 @@ export const leaflet: FoeGlass = {
           pose: {
             ...asDart,
             page: { wide: 0.06, tall: -0.12 },
-            smear: { wide: -0.75, tall: -0.5 },
+            smear: { wide: -0.75 },
             dart: {},
             tip: {},
             leftFoot: { x: -48, y: -34, turn: 1.3 },
@@ -675,7 +667,7 @@ export const leaflet: FoeGlass = {
         : 0
     const reaches = isHopping ? clamp(-down * 0.02, -0.06, 0.1) : 0
     /** Less and less is left of it. */
-    const burnt = alight > 0 ? 1.25 - alight / 400 : 0
+    const burnt = 1.25 - alight / 400
     const lick = (from: number) => ({
       turn: mood === "strike" ? -0.5 : 0,
       tall: Math.sin(time * 0.5 + from) * 0.22,
@@ -697,7 +689,7 @@ export const leaflet: FoeGlass = {
       mood === "strike" && !isTrick(foe)
         ? moodSteps < 1
           ? // It is still laid back as it was when it took aim.
-            -PITCH / 3
+            -PITCH * 0.6
           : clamp(Math.atan2(down, Math.abs(ahead) + 3), -PITCH, PITCH)
         : 0
     // Still, but not dead: paper that is held too tight.
@@ -716,18 +708,19 @@ export const leaflet: FoeGlass = {
     const opens = isOpen(foe) ? Math.sin(time * 0.9) * 0.05 : 0
     return {
       all: { x: dance * 3 },
-      leftChar: { tall: burnt - 0.4 },
-      rightChar: { tall: burnt - 0.4 },
-      leftFlame: lick(0),
-      middleFlame: lick(2),
-      rightFlame: lick(4),
+      ...(alight > 0 && {
+        leftChar: { tall: burnt - 0.4 },
+        rightChar: { tall: burnt - 0.4 },
+        sideFlames: lick(0),
+        middleFlame: lick(2),
+      }),
       page: {
         turn: pitch + hums + wags + (isHopping ? down * 0.022 : 0),
         y: isHushed ? Math.sin(time * 0.5) * 0.8 : -tugs * 7,
         wide: tugs * 0.14 - reaches * 0.6,
         tall: reaches,
       },
-      pleats: { wide: tugs * 0.5 },
+      ...(isStuck && { pleats: { wide: tugs * 0.5 } }),
       blot: head,
       jaw: { ...head, turn: head.turn + Math.max(0, pants) * 3 },
       eyes: head,
