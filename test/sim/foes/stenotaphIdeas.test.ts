@@ -1,3 +1,4 @@
+import type { GameEvent } from "@/src/sim/events"
 import { describe, expect, it } from "vitest"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { setMood } from "@/src/sim/foes/foe"
@@ -156,6 +157,9 @@ describe("what is written stays", () => {
     }
   })
 
+  const isPiece = (by: unknown) =>
+    typeof by === "object" && by !== null && "type" in by && by.type === "piece"
+
   it.each(NAMES)("can be reached by a %s that had run away from it", (hero) => {
     for (const cracks of [0, 2]) {
       const run = crossedOut(hero, 60)
@@ -163,12 +167,15 @@ describe("what is written stays", () => {
       him(run).health *= 1 - cracks * 0.24
       // It runs on for a while before it knows what to do.
       play(run, { right: true }, 16)
-      const { health } = run.hero
+      const events: GameEvent[] = []
       for (let i = 0; i < 99 && him(run).mood !== "rest"; i += 1) {
         const away = him(run).aimX - run.hero.x
-        play(run, { left: away < -20, right: away > 20 }, 1)
+        const keys = { left: away < -20, right: away > 20 }
+        events.push(...play(run, keys, 1))
       }
-      expect(run.hero.health).toBe(health)
+      // The great record may come by while it waits there.
+      const hits = events.filter((event) => event.type === "heroHurt")
+      expect(hits.filter(({ by }) => !isPiece(by))).toEqual([])
     }
   })
 

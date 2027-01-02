@@ -53,10 +53,15 @@ describe("the air of an area", () => {
 const small = areas.flatMap(({ happenings }, part) =>
   happenings.map(({ play }, i) => ({ name: `${part + 1}.${i + 1}`, play })),
 )
-it.each(small)("is never quite the same: $name", ({ play }) => {
-  const [once, again] = [listenIn(), listenIn()]
-  play(once.synth)
-  play(again.synth)
-  expect(once.ends.length).toBeGreaterThan(0)
-  expect(once.pitches).not.toEqual(again.pitches)
+/** Two alone may be the same by chance, as when one far bell rings. */
+const TIMES = 12
+it.each(small)("isn't always the same: $name", ({ play }) => {
+  const heard = Array.from({ length: TIMES }, () => {
+    const ears = listenIn()
+    play(ears.synth)
+    return ears
+  })
+  for (const { ends } of heard) expect(ends.length).toBeGreaterThan(0)
+  const different = new Set(heard.map(({ pitches }) => pitches.join()))
+  expect(different.size).toBeGreaterThan(1)
 })

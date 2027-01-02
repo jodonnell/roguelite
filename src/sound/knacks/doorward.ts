@@ -8,17 +8,23 @@ const wood = (synth: Synth, from: number, loud: number, length: number) => {
   noise(synth, { from: 700, length: length * 0.6, loud: loud * 0.6 })
 }
 
-/** A door that is thrown open: each turn makes it deeper. */
-const burst = (turns: number) => (synth: Synth) => {
-  wood(synth, 124 - turns * 8, 0.5 + turns * 0.04, 0.3)
-  const boards = { length: 0.1, loud: 0.25, cutoff: 1300 }
-  tone(synth, { type: "square", from: 260, to: 120, ...boards })
-  tinkle(later(synth, 0.05), 2 + turns, 0.05)
+/** What is felt in the floor more than heard. */
+const boom = (synth: Synth, loud: number) => {
+  tone(synth, { from: 74, to: 36, attack: 0.008, length: 0.36, loud })
 }
 
-/** A click of the lock, each higher than the last. With the fifth it is ready. */
+/** A door that is thrown open: each turn makes it deeper. */
+const burst = (turns: number) => (synth: Synth) => {
+  wood(synth, 124 - turns * 14, 0.5 + turns * 0.07, 0.3)
+  boom(synth, 0.16 * turns)
+  const boards = { length: 0.1, loud: 0.25, cutoff: 1300 }
+  tone(synth, { type: "square", from: 260, to: 120, ...boards })
+  tinkle(later(synth, 0.05), 2 + turns * 2, 0.05)
+}
+
+/** A click of the lock, each higher than the last. With the last it is ready. */
 const turn = (turns: number) => (synth: Synth) => {
-  const from = 420 * 1.15 ** turns
+  const from = 400 * 1.28 ** turns
   const click = { length: 0.05, loud: 0.13, cutoff: 2400 }
   tone(synth, { type: "square", from, to: from * 1.2, ...click })
 }
@@ -81,7 +87,11 @@ export const doorward: KnackSounds = {
     tone(synth, { ...hinge, from: 300, to: 620, ...more })
   },
   slam(synth) {
-    wood(synth, vary(96), 0.6, 0.2)
+    wood(synth, vary(96), 0.62, 0.22)
+    boom(synth, 0.5)
+    // The iron of the bands rings on after the boards.
+    const iron = { type: "triangle", length: 0.34, cutoff: 2600 } as const
+    tone(synth, { ...iron, from: vary(612), to: 596, loud: 0.1 })
     noise(synth, { from: 1800, to: 300, length: 0.16, loud: 0.3 })
     const rattle = { after: 0.07, length: 0.05, loud: 0.12, cutoff: 2000 }
     tone(synth, { type: "square", from: 480, to: 360, ...rattle })
