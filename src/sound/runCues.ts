@@ -221,7 +221,7 @@ export const createRunListener = () => {
       }
       case "land": {
         const fall = clamp(before.falls / run.stats.fallSpeed, 0, 1)
-        return { type: "land", side, hero: heir.hero, fall }
+        return { type: "land", side, hero: heir.hero, fall, part: run.part }
       }
       case "dash":
         return { type: "dash", side, hero: heir.hero }
@@ -410,8 +410,10 @@ export const createRunListener = () => {
       cues.splice(Math.max(0, at), 0, { type: "heavyBlow", side, what })
     }
     const foot = stepNow(run)
-    if (foot)
-      cues.push({ type: "footstep", side, hero: run.heir.hero, ...foot })
+    if (foot) {
+      const { heir, part } = run
+      cues.push({ type: "footstep", side, hero: heir.hero, part, ...foot })
+    }
     const ready = readyNow(run)
     if (ready) cues.push({ type: "knackReady", side, hero: ready })
     cues.push(...ofLetGo(run))

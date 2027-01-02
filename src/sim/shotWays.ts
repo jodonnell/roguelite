@@ -14,7 +14,6 @@ import {
 import { isOver, panY, scalesIn, sideOf } from "./foes/hundredwightHeft"
 import { SPILLS } from "./foes/butlerflyTray"
 import { knockHoop } from "./foes/hundredwightRing"
-import { hop } from "./foes/mothball"
 import { lordShotOf } from "./lords/shots"
 import { tell } from "./furniture/piece"
 import { payBack, sendHeirloomBack } from "./hunter/coins"
@@ -154,7 +153,6 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
   if (shot.look === "wave") turnAtWall(run, shot)
   if (shot.look === "pip") return !takeRoot(run, shot)
   if (shot.look === "ounce") lieInPan(run, shot)
-  if (shot.look === "mothball") hop(run, shot)
   if (!["gust", "crown", "pin"].includes(shot.look)) return true
   // It keeps to the ground, up and down slopes, and ends where that does.
   const floor = walkTo(gridOf(run), { x: shot.wasX, y: shot.y }, shot.x)
@@ -226,9 +224,12 @@ export const sendBack = (
   if (shot.look === "chick") return hitBack(run, shot)
   if (shot.look === "clapper") return sendHome(run, shot)
   if (shot.look === "heirloom") return sendHeirloomBack(run, shot)
+  // On its way back already, it can't be turned any more.
+  if (shot.look === "hoot" && shot.isEcho) return false
   const part = lordShotOf(shot.look)?.batted
   if (part) bat(run, shot, part)
   else if (shot.look === "hoop") knockHoop(run, shot)
+  else if (shot.look === "hoot") shot.isFriendly = true
   else if (shot.look === "ball") {
     Object.assign(shot, {
       isFriendly: true,

@@ -49,7 +49,7 @@ export const seenOfMatron = ({ mood, moodSteps, attack }: Foe): number =>
 export const overdue: Champion = {
   name: "Matron Hush",
   greeting: "Shh. You are three years late.",
-  size: 1.35,
+  size: 1.15,
   crown: 18,
   health: 5.6,
   chances: 2,

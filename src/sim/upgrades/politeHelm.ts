@@ -6,7 +6,7 @@ export const politeHelm: Upgrade = {
   does: "Hits on your bell hurt nearby enemies.",
   joke: "Ask it first.",
   brings: [
-    "Duck in time. If the hit hurts you, it does half.",
+    "Duck in time. If you get hurt, it is half as strong.",
     "50% more damage.",
     "Twice the damage, and it reaches farther.",
   ],

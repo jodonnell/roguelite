@@ -20,7 +20,7 @@ const copy = (foe: Foe, run: Run, way: Direction) => {
 export const leaflet: Champion = {
   name: "Page One",
   greeting: "Everybody quotes me.",
-  size: 1.6,
+  size: 2.2,
   crown: 28,
   health: 14,
   chances: 3,
