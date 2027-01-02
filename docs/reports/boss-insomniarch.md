@@ -1,6 +1,4 @@
-# The Insomniarch, fought anew
-
-## The fight, as a player lives through it
+# The Insomniarch, fought anew: as a player lives through it
 
 1. He shuffles up in his nightshirt with a mask over his eyes, and brings his candle snuffer down on me. I step aside and hit him.
 2. He hooks along the floor with his crook. I jump it. Then he yawns, leaning there, and three or four blows are mine.
@@ -34,7 +32,6 @@ by the fight alone. **Nothing stays on the floor that hurts:** a clock used to t
 
 - **Foxglove is done in 24 s** (33 before), and the Bellguard needs over 90. More health would push the Bellguard over 100.
 - **Hands that only strike win more than they did,** all as the angler (5 of 12) and the doorward (3 of 12). The shared test passes.
-- It is a little easier than before. The bot is run down by a sheep about twice a fight.
 - In the shared bot I took out what it knew of his ear (`test/bot/hush.ts`), and told it that sheep and clocks can be struck back.
 - The two boards that creak in his hall do nothing in the fight now, and `docs/design/lord-2.md` still tells of the old fight. I left both.
 - Only bots have played this: I saw stills and heard no sounds. No browser test was run.
