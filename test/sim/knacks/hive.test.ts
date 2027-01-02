@@ -89,8 +89,8 @@ describe("a bee on its foe", () => {
     return whatOf(play(run, {}, 20)).includes("lost")
   }
 
-  it("holds on where there is honey, however far off its keeper is", () => {
-    expect(isBack(true)).toBe(false)
+  it("comes home from too far off its keeper, honey or not", () => {
+    expect(isBack(true)).toBe(true)
     expect(isBack(false)).toBe(true)
   })
 })

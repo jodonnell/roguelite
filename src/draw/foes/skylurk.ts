@@ -205,7 +205,7 @@ const eyelet = (x: number): Shape =>
 
 /** The window of an attic that hangs about elsewhere, and has brought its own sky. */
 export const skylurk: FoeGlass = {
-  scale: 0.6,
+  scale: 0.79,
   gives: 0.6,
   parts: {
     frame: {

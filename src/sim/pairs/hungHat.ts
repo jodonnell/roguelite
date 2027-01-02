@@ -11,7 +11,7 @@ const FETCH_STEPS = 110
 const CARRY_SPEED = 5.4
 const CARRY_STEPS = 150
 /** So much air is between the box and the head of the hero, at least, and at most. */
-const LEAST_OVER = 1.2 * CELL
+const LEAST_OVER = 0.7 * CELL
 const OVER = 2.2 * CELL
 const NEAR = 18
 /** Then it hangs still, and looks where the hero is for the last time. */

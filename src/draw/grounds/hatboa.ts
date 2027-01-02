@@ -1,3 +1,4 @@
+import { RIM } from "@/src/sim/foes/hatboa"
 import { placeOf } from "../between"
 import type { Ground } from "./ground"
 
@@ -12,7 +13,7 @@ export const hatboa = (): Ground => ({
     if (foe.mood !== "windup" || foe.moodSteps < 2) return
     const { x, y } = placeOf(foe, alpha)
     const { aimX: a, aimY: b } = foe
-    const rim = y - 56
+    const rim = y - RIM
     const at = (along: number, aside: number) =>
       [x + a * along - b * aside, rim + b * along + a * aside] as const
     const shown = Math.min(CHEVRONS, foe.moodSteps / 3)

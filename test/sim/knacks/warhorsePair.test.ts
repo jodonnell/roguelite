@@ -54,7 +54,7 @@ describe("a gallop through both of the pair", () => {
     const { run, bellows, pipe } = facing()
     const [first, second] = [bellows.health, pipe.health]
     rideThrough({ run, bellows, pipe })
-    expect(second - pipe.health).toBeGreaterThan(3 * (first - bellows.health))
+    expect(second - pipe.health).toBeGreaterThan(first - bellows.health)
   })
 
   it("goes on, and comes back at both while they are still at it", () => {

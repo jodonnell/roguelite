@@ -295,7 +295,7 @@ const SENT_BACK: readonly ShotLook[] = [
   "slipper",
   "spoon",
   "plate",
-  "cloche",
+  "tray",
   "pudding",
   "ounce",
 ]

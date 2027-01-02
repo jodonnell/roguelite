@@ -63,6 +63,10 @@ export const begin = (
   }
   return get(run, kind)
 }
+/** They have brawled over whose fault it is, and made up: from now on they play as one. */
+export const makeUp = (run: Run) => {
+  for (const foe of pairOf(run)) foe.cracks = 1
+}
 export const placeHero = (run: Run, x: number) =>
   Object.assign(run.hero, { x, y: FLOOR, vx: 0, vy: 0, safeSteps: 0 })
 export const isUnhurt = ({ hero, stats }: Run) => hero.health === stats.health

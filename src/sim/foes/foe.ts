@@ -116,8 +116,8 @@ export type Foe = Body & {
   hasRisen: boolean
   /** What it has fallen for last, and is on its guard against now. */
   wary: string
-  /** How often a blow has kept it out of breath, since it is: see `duet.ts`. */
-  gasps?: number
+  /** What blows have taken from it lately, and its health by then: see `duet.ts`. */
+  felt?: Readonly<{ lost: number; was: number }>
   /** What a Tollcrab keeps in mind of what it does. */
   mind?: Mind
   /** What the Hundredwight does. It is never changed in place. */
@@ -247,6 +247,8 @@ export type FoeKind = Readonly<{
    * first to come along.
    */
   bestWith?: readonly FoeName[]
+  /** It is tiny, and so many of them lie together: see `swarms.ts`. */
+  swarm?: number
   /** It strikes from afar, so it rather comes along on a ledge over the others. */
   perches?: boolean
   /** Whether it can be fought where its feet are here. Everywhere, if nothing is said. */
