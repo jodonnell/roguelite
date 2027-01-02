@@ -438,10 +438,13 @@ const isOpen = (foe: Foe) =>
   foe.moodSteps > NOTICES_FOR &&
   foe.moodSteps < slamsAt(foe) + 3
 
+/** Once round: so the pin goes back over its head, and not through the floor. */
+const ROUND = Math.PI * 2
+
 const AT_EASE = {
   nearArm: { turn: 2.5 },
   nearHand: { turn: -2.45 },
-  pin: { turn: -1.62 },
+  pin: { turn: ROUND - 1.62 },
   farArm: { turn: 0.5 },
   farHand: { turn: 1.9 },
 }
@@ -453,7 +456,7 @@ const SITS = {
   hat: { turn: 0.2, x: 12, y: 3 },
   nearArm: { turn: 1.42 },
   nearHand: { turn: -1.1 },
-  pin: { turn: -0.3, x: 2, y: 9 },
+  pin: { turn: ROUND - 0.3, x: 2, y: 9 },
   farArm: { turn: 1.25 },
   farHand: { turn: 1.65 },
   farFoot: { x: 56, y: -15, turn: -0.95 },
@@ -526,7 +529,7 @@ const winding = (steps: number): FoeGlass["poses"][string] => {
           hat: { y: 4, turn: 0.1 },
           nearArm: { turn: 1.9 },
           nearHand: { turn: -1.2 },
-          pin: { turn: -1 },
+          pin: { turn: ROUND - 1 },
           farArm: { turn: -0.7 },
           farHand: { turn: 4.3 },
           nearBrow: { turn: 0.4, y: 4 },
@@ -555,13 +558,13 @@ const winding = (steps: number): FoeGlass["poses"][string] => {
         ease: (part) => part,
       },
       {
-        // Clap. Now.
+        // Clap. Now. It throws the hat into the air.
         after: slams,
         pose: {
           ...back,
           pie: { turn: -0.13, x: -20, y: 14, tall: -0.23, wide: 0.17 },
           lid: { turn: 0.03 },
-          hat: { turn: 0.06, y: -2 },
+          hat: { turn: -0.22, x: -6, y: -52 },
           filling: {},
           nearArm: { turn: 3.85 },
           nearHand: { turn: 0.4 },
@@ -720,7 +723,7 @@ export const crumbailiff: FoeGlass = {
         hat: { turn: 0.05 },
         nearArm: { turn: 0.6 },
         nearHand: { turn: -0.15 },
-        pin: { turn: -1 },
+        pin: { turn: ROUND - 1 },
         farArm: { turn: -1.6 },
         farHand: { turn: 5.9 },
         farFoot: { x: -58, y: -12, turn: 0.95 },
@@ -741,7 +744,7 @@ export const crumbailiff: FoeGlass = {
             hat: { turn: 0.06 },
             nearArm: { turn: 1.9 },
             nearHand: { turn: -1.3 },
-            pin: { turn: -1 },
+            pin: { turn: ROUND - 1 },
             farArm: { turn: -0.85 },
             farHand: { turn: 4.75 },
             farFoot: { x: -14 },
@@ -764,7 +767,7 @@ export const crumbailiff: FoeGlass = {
         hat: { turn: -0.1, y: -7 },
         nearArm: { turn: 1.1 },
         nearHand: { turn: -0.9 },
-        pin: { turn: -0.2, x: 4 },
+        pin: { turn: ROUND - 0.2, x: 4 },
         farArm: { turn: 1.2 },
         farHand: { turn: 1.4 },
         farFoot: { x: -8 },
