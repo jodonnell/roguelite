@@ -1,13 +1,11 @@
 # All that is thrown, shot and dropped
 
-**The idea: glass straight out of the furnace.** Each thing keeps its own painted glass, so a hat is a hat and a clock tells the
+**Glass straight out of the furnace.** Each thing keeps its own painted glass, so a hat is a hat and a clock tells the
 time. Around it goes a thick dark ring, and around that an edge of white heat with an amber glow. The edge leans to where the
 thing flies. There is no red edge, no red ring on the floor and no white blob over the picture any more.
 
 ![All shots before](../shots/shots-2/sheet-before.jpg)
 ![All shots now](../shots/shots-2/sheet-now.jpg)
-
-**What else is new**
 
 - **Trail:** four splinters of its own colors, along the way that it really flew.
 - **Motion:** it is drawn out as it is let go of, and pressed flat where it bounces. Heavy things don't give.
@@ -24,7 +22,7 @@ inside without an edge. The heart sank into the room. The leaning edge won, as i
 ![The busiest room of each part, before on the left and now on the right](../shots/shots-2/rooms.jpg)
 ![The same in gray, and as small as from far away: before above, now below](../shots/shots-2/gray.jpg)
 
-**Measured** with `npm run why`: the same 45 hits in real fights, with the old and the new look.
+`npm run why` measured the same 45 hits in real fights, with the old and the new look:
 
 |                                                            | Before | Now |
 | ---------------------------------------------------------- | ------ | --- |
@@ -32,7 +30,7 @@ inside without an edge. The heart sank into the room. The leaning edge won, as i
 | How clear a shot is from its surroundings (1 is the limit) | 2.8    | 2.5 |
 | Spikes lost, of 4                                          | 2      | 2   |
 
-So it isn't easier to see than red was, only as easy, and 8 hits by shots are few. The spikes first got the white edge too, and were
+So by this measure a shot is a little less clear than in red, though far over the limit, and 8 hits are few. The spikes first got the white edge too, and were
 worse for it (4 of 4 lost, and like a comb that one can stand on): they have their ember red back.
 
 **The throwers:** I looked at 21 of them as they let go, and all leave the body at the right moment. Only the sheep of the
