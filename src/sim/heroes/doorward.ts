@@ -13,7 +13,7 @@ export const doorward: HeroKind = {
     leisure: 1.35,
     health: 108,
     // He is broad, and used to doors.
-    tender: 0.78,
+    tender: 0.86,
     speed: 7,
     dashRest: 40,
     weight: 1.7,

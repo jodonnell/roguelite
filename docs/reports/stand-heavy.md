@@ -28,7 +28,7 @@ Wins of 12 before → now. All heroes and lords that aren't here won nothing, be
 
 ## Whoever moves
 
-The `player` bot, same fights before → now: all heroes in the Drying Loft, Long Roofs and Organ Loft **115 → 114 of 135**. War Horse 46 → 47 of 66, Doorward 47 → 47 of 56, Beekeeper 34 → 33 of 36, Angler 54 → 51 of 54. That is within chance, but the Angler was hardly ever hurt and now loses more health in a fight (0.18 → 0.42 of a life). To make up for it, the Angler takes a quarter less from each hit, and the Doorward 0.78 of it, not 0.88. The Bellguard and his numbers are untouched.
+The `player` bot, same fights before → now: all heroes in the Drying Loft, Long Roofs and Organ Loft **115 → 114 of 135**. War Horse 46 → 47 of 66, Beekeeper 34 → 33 of 36, Angler 54 → 51 of 54. That is within chance, but the Angler was hardly ever hurt and now loses more health in a fight (0.18 → 0.42 of a life). To make up for it, the Angler takes a quarter less from each hit, and the Doorward a hair less (0.86 of it, not 0.88). The Doorward is the one to watch: **99 → 91 of 112** in eight halls, mostly lost in the Weigh House. That may still be chance (about 1 in 9). The Bellguard and his numbers are untouched.
 
 ## The test, and what is left
 
