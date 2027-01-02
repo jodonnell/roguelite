@@ -129,6 +129,8 @@ const SQUEEZED = 0.8
 /** The part of the way to its place that it goes in one step. */
 const PULL = 0.3
 const FASTEST_PULL = 44
+/** After so many steps it has landed there. */
+export const LANDS_AFTER = 12
 /** Each lags behind a little more than the one under it. */
 const SWAY = 1.3
 /** From this far away, something keeps it from coming along. */
@@ -742,7 +744,9 @@ export const staysOn = ({ look, isSpent }: Load, hit: "shot" | "blow") =>
 /** What is on top is knocked off, and the angler is none the worse for it. */
 const shield = (state: AnglerKnack, run: Run, harm: Harm): boolean => {
   const top = state.boat.at(-1)
-  if (!top) return false
+  // What is still on its way up there is in nobody's way: else whoever only swings the oar
+  // would have a new shield with each blow.
+  if (!top || top.steps < LANDS_AFTER) return false
   const { hero } = run
   hero.safeSteps = SHIELDED_STEPS
   run.freeze = Math.max(run.freeze, SHIELD_FREEZE)

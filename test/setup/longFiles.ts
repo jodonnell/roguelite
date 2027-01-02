@@ -52,7 +52,7 @@ const FULL_FILES: Readonly<Record<string, number>> = {
   "test/sim/finds/absurd.test.ts": 26,
   "test/sim/knacks/siege.test.ts": 13,
   "test/sim/secrets/lay.test.ts": 8,
-  "test/sim/foes/standing.test.ts": 9,
+  "test/sim/foes/standing.test.ts": 15,
   "test/sim/secrets/high.test.ts": 11,
   "test/sim/foes/foes.test.ts": 10,
   "test/sim/foes/everyBlow.test.ts": 9,

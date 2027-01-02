@@ -145,14 +145,16 @@ export const letShotsIn = (state: DoorwardKnack, run: Run) => {
   }
 }
 
-/** The door on his back stops whatever comes from there. */
+/** The door on his back stops whatever comes from there, but not while he swings it. */
 export const guardBack = (
-  { door }: DoorwardKnack,
+  state: DoorwardKnack,
   run: Run,
   { by, fromX }: Harm,
 ): boolean => {
   const { hero } = run
-  if (door || typeof by === "string" || isAhead(run, fromX)) return false
+  const isSwung = hero.move === "swing" && isDoorInHand(run, state)
+  if (state.door || isSwung) return false
+  if (typeof by === "string" || isAhead(run, fromX)) return false
   hero.safeSteps = BACK_SAFE_STEPS
   hero.vx = hero.facing * Math.max(BACK_PUSH, hero.vx * hero.facing)
   run.freeze = Math.max(run.freeze, BACK_FREEZE)

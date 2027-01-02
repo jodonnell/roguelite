@@ -615,6 +615,13 @@ describe("a door that is carried along", () => {
       expect(hitFrom(facing("#......@.........#"), 50)).toBeGreaterThan(0)
     })
 
+    it("doesn't keep his back while he swings it", () => {
+      const run = facing("#......@.........#")
+      play(run, { attack: true }, run.stats.windup)
+      expect(run.hero.move).toBe("swing")
+      expect(hitFrom(run, -50)).toBeGreaterThan(0)
+    })
+
     it("doesn't keep it any more once it is set down", () => {
       const run = facing("#......@.........#")
       press(run)
