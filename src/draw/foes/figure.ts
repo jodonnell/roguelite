@@ -84,6 +84,11 @@ type FoePart = Readonly<{
   light?: string
   /** How bright the glow around that is, from 0 to 1. */
   shine?: number
+  /**
+   * It lies on a larger part, as what is in a face does: so it has no edge of its own
+   * around it, which nobody would see, and which takes time to draw.
+   */
+  isInner?: boolean
 }>
 
 /** What a foe does right now, for all that goes on by itself. */
@@ -251,7 +256,9 @@ const picturesIn = (parts: readonly FoePart[]): Glass[] =>
 
 /** All that glows with danger, and so needs a glow of its own. */
 export const glowingOf = ({ parts }: FoeGlass): Glass[] =>
-  picturesIn(Object.values(parts).filter(({ bends }) => !bends))
+  picturesIn(
+    Object.values(parts).filter(({ bends, isInner }) => !bends && !isInner),
+  )
 
 /** All that has to be painted before a foe is seen. */
 export const picturesOf = ({ parts }: FoeGlass): Glass[] =>
@@ -314,13 +321,17 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
   const faces: Record<string, Container> = {}
   const halos: Container[] = []
   const show = (one: Glass, face?: string) => {
-    let picture: WarmPart
     if (bends) {
       const made = createRibbon(one, ribbon)
       length = made.length
-      picture = made
+      shown.push(made)
+      pictures.addChild(made.view)
     } else {
-      picture = createPart(one)
+      const picture = createPart(one)
+      shown.push(picture)
+      pictures.addChild(picture.view)
+      if (face) picture.view.label = face
+      if (part.isInner) return
       const halo = createHalo(one)
       const place = new Container({ children: [halo] })
       if (part.light) {
@@ -333,9 +344,6 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
       if (face) faces[face] = place
       view.addChildAt(place, 0)
     }
-    shown.push(picture)
-    pictures.addChild(picture.view)
-    if (face) picture.view.label = face
   }
   if (glass) show(glass)
   for (const [face, one] of Object.entries(looks)) show(one, face)
