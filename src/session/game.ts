@@ -24,8 +24,6 @@ import {
 import { FIRST_HEIR, FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
-import { kinPlanFor, withLiving } from "@/src/sim/kin/family"
-import type { KinName } from "@/src/sim/kin/kin"
 import {
   affordable,
   buy,
@@ -209,8 +207,6 @@ type GameOptions = Readonly<{
   recorder?: Recorder
   /** The version of the rules, as a run that was kept goes on only by its own. */
   version?: string
-  /** An idea that is only tried out: see `src/sim/kin/`. */
-  kin?: KinName
   /** An idea that is only tried out: see `src/sim/fun/`. */
   fun?: Trying
 }>
@@ -277,7 +273,6 @@ export const createGame = ({
   today = () => "2031-04-09",
   recorder,
   version = "",
-  kin,
   fun,
 }: GameOptions): Game => {
   const keeper = createKeeper(storage, version)
@@ -341,10 +336,8 @@ export const createGame = ({
     reload()
     return false
   }
-  const heirsOf = (from: Legacy) => {
-    const heirs = drawHeirs(from, from.family.length, from.deeds)
-    return kin ? withLiving(heirs, from, kin) : heirs
-  }
+  const heirsOf = (from: Legacy) =>
+    drawHeirs(from, from.family.length, from.deeds)
   /** The three heirs, one of whom is sent next. */
   const showHeirs = () => {
     const drawn = heirsOf(legacy)
@@ -402,7 +395,6 @@ export const createGame = ({
       known: from.family.length > 0 ? from.folk : undefined,
       lore: from.lore,
       isBySmallDoor,
-      ...(kin && { kin: kinPlanFor(from, heir, kin) }),
       ...(fun && { fun: fun.name }),
       ...more,
     })

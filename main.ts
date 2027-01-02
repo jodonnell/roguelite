@@ -23,7 +23,6 @@ import { createFullScreen } from "./src/session/fullScreen"
 import { funStorage, heroAsked } from "./src/session/fun"
 import { createGame } from "./src/session/game"
 import { askForNames, createKeyNames } from "./src/session/keyNames"
-import { kinFrom, kinStorage } from "./src/session/kin"
 import { createLoop } from "./src/session/loop"
 import { createMenu } from "./src/session/menu"
 import { createQuit } from "./src/session/quit"
@@ -64,22 +63,19 @@ const startGame = async () => {
   const seed = Number(query.get("seed") ?? Date.now())
   const wanted = query.has("debug") ? query.get("fun") : null
   const fun = isFunName(wanted) ? wanted : null
-  const kin = kinFrom(query)
   const oomph = oomphIn(query)
   chooseOomph(oomph)
   const stopLonger = oomph && query.has("stop") ? createLongStop() : null
   const storageOfIdea = () => {
     if (fun) return funStorage(storage, fun, seed)
-    if (kin) return kinStorage(storage, kin, seed)
     return oomph ? oomphStorage(storage, seed) : storage
   }
   const game = createGame({
     storage: storageOfIdea(),
     seed,
-    kin,
     today,
     // What is only tried out isn't written down.
-    recorder: fun || kin || oomph ? undefined : recorder,
+    recorder: fun || oomph ? undefined : recorder,
     ...(fun && { fun: { name: fun, hero: heroAsked(query.get("hero")) } }),
     // Written there by vite.config.ts.
     version:

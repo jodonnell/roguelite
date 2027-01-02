@@ -13,7 +13,6 @@ import type { BlowKind } from "./heroes/knacks/knack"
 import type { FurnitureName } from "./furniture"
 import type { SetName } from "./gear"
 import type { Print } from "./gear/arms"
-import type { KinEvent } from "./kin/kin"
 import type { PropName } from "./props"
 import type { RoomName } from "./rooms"
 import type { OddmentName, SecretName } from "./secrets/names"
@@ -323,7 +322,5 @@ export type GameEvent = Readonly<
     /** What an idea does that is only tried out, and to which foe. */
     | { type: "fun"; what: FunWhat; force: number; foe: number | undefined }
     | QuirkEvent
-    /** Only where an idea is tried out: see `kin/`. */
-    | KinEvent
   )
 >
