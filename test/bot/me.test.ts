@@ -18,7 +18,8 @@ it("fights a lord that it doesn't know like the player", () => {
 })
 
 const best: ReturnType<typeof playItsWay>[] = []
-it.each(SEEDS.slice(0, 3))("plays its best run, %i", (seed) => {
+// Three runs said more about luck than about the bot.
+it.each(SEEDS)("plays its best run, %i", (seed) => {
   best.push(playItsWay("bellguard", seed, "player"))
 })
 
