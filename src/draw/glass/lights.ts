@@ -94,7 +94,7 @@ export const createLights = () => {
           y: y - height / 2,
           reach: 230,
           color: WARM,
-          strength: 0.9,
+          strength: 1.6,
         }))
       // The gold in its wings shines from far away.
       const hunter = run.rooms[run.at].foes.filter(isHunter).map((foe) => ({
