@@ -222,23 +222,38 @@ const falls = ({ moodSteps }: Foe): Pose => {
   }
 }
 
-/** It pants, and tries twice to lift its finger, which falls down again. */
+/** So late after its finger has fallen down again, its hand hops from the thud. */
+const thud = (at: number) =>
+  at <= 0 || at > 10 ? 0 : Math.sin((Math.PI * at) / 10)
+
+/**
+ * It hops from its own blow, and pants. Twice it tries to lift its finger: the tip goes
+ * first, the hand comes after, it trembles up there, and all of it flops down again.
+ */
 const lies = ({ moodSteps }: Foe): Pose => {
   if (moodSteps > PICKED_UP) return {}
   const pants = Math.sin(moodSteps * 0.3)
-  const tries = during(moodSteps, 26, 44) + during(moodSteps, 54, 74)
+  const tries = during(moodSteps, 20, 42) + during(moodSteps, 50, 74) * 1.2
+  const tips = during(moodSteps, 16, 41) + during(moodSteps, 46, 73) * 1.2
+  const shivers = Math.sin(moodSteps * 1.9) * tries * 0.03
+  const hops = thud(moodSteps - 2) + thud(moodSteps - 42) + thud(moodSteps - 74)
+  const twitch = (after: number) =>
+    Math.max(0, Math.sin(moodSteps * 0.3 - after)) * 0.14
   return {
-    wrist: { turn: -tries * 0.07 },
-    hand: { wide: pants * 0.07 },
-    face: { y: pants * 1.5 },
-    cheeks: {},
-    mouth: { tall: pants * 0.18, wide: pants * 0.08 },
-    finger: { turn: -tries * 0.1 },
-    fingerMid: { turn: -tries * 0.2 },
-    fingertip: { turn: -tries * 0.35 },
-    thumb: { turn: pants * 0.07 + tries * 0.3 },
-    thumbtip: { turn: -tries * 0.4 },
-    sleeve: { wide: -pants * 0.05 },
+    wrist: { turn: -tries * 0.1 - hops * 0.05 },
+    hand: { wide: pants * 0.1 - hops * 0.06, tall: -pants * 0.05 + hops * 0.1 },
+    face: { y: pants * 2.5 - tries * 3 },
+    cheeks: { wide: Math.max(0, pants) * 0.3, tall: Math.max(0, pants) * 0.3 },
+    mouth: { tall: pants * 0.3, wide: pants * 0.14 },
+    finger: { turn: -tries * 0.14 + shivers },
+    fingerMid: { turn: -tries * 0.3 + shivers - hops * 0.06 },
+    fingertip: { turn: -tips * 0.55 + shivers * 2 - hops * 0.12 },
+    knuckleMiddle: { turn: -twitch(0) },
+    knuckleRing: { turn: -twitch(0.9) },
+    knuckleLittle: { turn: -twitch(1.8) },
+    thumb: { turn: pants * 0.12 + tries * 0.45 },
+    thumbtip: { turn: -tries * 0.5 },
+    sleeve: { wide: -pants * 0.08 + hops * 0.06 },
   }
 }
 
