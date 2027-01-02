@@ -13,7 +13,7 @@ import {
   wayToHero,
 } from "./foe"
 
-const GLIDE_SPEED = 4.4
+const GLIDE_SPEED = 3.2
 const NOTICES = 12 * CELL
 const WIDTH = 202
 const HEIGHT = 270
