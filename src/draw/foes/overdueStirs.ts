@@ -2,6 +2,7 @@ import { clamp } from "@/src/sim/between"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isSpent, WINDUP } from "@/src/sim/foes/overdue"
 import type { FoeGlass } from "./figure"
+import { isReeling } from "./reeling"
 
 /*
  * All of an Overdue that moves by itself: the wave that goes through its train, how it
@@ -57,7 +58,9 @@ const swims = (time: number, pace: number, much: number): Pose => ({
   gown: { turn: Math.sin(time * pace + 1) * 0.035 * much },
   head: { turn: -Math.sin(time * pace + 0.6) * 0.05 * much },
   ...tiers((i) => ({
-    turn: Math.sin(time * pace - 0.4 - i * 0.85) * (0.06 + i * 0.035) * much,
+    turn: Math.sin(time * pace - 0.4 - i * 0.95) * (0.07 + i * 0.055) * much,
+    // Air goes through it, and each hem opens and closes after the one before.
+    tall: Math.sin(time * pace * 1.6 - i * 1.15) * 0.07,
   })),
 })
 
@@ -117,6 +120,13 @@ const pants = (steps: number): Pose => {
   }
 }
 
+/** A blow goes through its gown as through a carpet that is beaten. */
+const quakes = ({ stunSteps }: Foe): Pose =>
+  tiers((i) => ({
+    turn: Math.sin(stunSteps * 0.9 + i * 1.2) * stunSteps * 0.012,
+    tall: Math.sin(stunSteps * 0.9 + i) * stunSteps * 0.008,
+  }))
+
 const merge = (...poses: readonly Pose[]): Pose => {
   const sum: Record<string, Record<string, number>> = {}
   for (const pose of poses) {
@@ -133,15 +143,16 @@ const merge = (...poses: readonly Pose[]): Pose => {
 const acting = (foe: Foe, time: number, ahead: number): Pose => {
   switch (foe.mood) {
     case "idle":
+      if (isReeling(foe)) return quakes(foe)
       if (isSpent(foe)) return pants(foe.moodSteps)
-      if (foe.purse > 0) return swims(time, 0.16, 1.7)
-      return merge(swims(time, 0.055, 1), waits(time, ahead))
+      if (foe.purse > 0) return swims(time, 0.16, 1.3)
+      return merge(swims(time, 0.065, 1), waits(time, ahead))
     case "windup":
       return holds(foe)
     case "strike":
       // All of it ripples, like a flag in a storm.
       return tiers((i) => ({
-        turn: Math.sin(foe.moodSteps * 0.75 - i) * (0.02 + i * 0.022),
+        turn: Math.sin(foe.moodSteps * 0.75 - i * 1.1) * (0.03 + i * 0.035),
       }))
     case "rest":
       return pants(foe.moodSteps)

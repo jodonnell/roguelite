@@ -285,7 +285,7 @@ export const hundredwight: FoeKind = {
   health: HEALTH,
   fury: ({ cracks }) => PHASES[cracks].fury,
   weight: 100,
-  touch: 28,
+  touch: 20,
   gold: 240,
   isBoss: true,
   flies: true,

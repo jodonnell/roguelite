@@ -6,7 +6,7 @@ import { easeIn, easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 import { disc, NIGHT, NO_LEAD } from "./pieces"
-import { stirYolkel, timesOf } from "./yolkelStirs"
+import { stirYolkel, timesOf, winceYolkel } from "./yolkelStirs"
 
 const SHELL = "#f6e2bc"
 const SHELL_LIGHT = "#fffbe4"
@@ -237,6 +237,7 @@ export const yolkel: FoeGlass = {
         shuts: eyesIn("shut"),
         strike: eyesIn("angry"),
         rest: eyesIn("dazed"),
+        hurt: eyesIn("shut"),
         asleep: eyesIn("shut"),
       },
       wears: (foe) => {
@@ -257,6 +258,7 @@ export const yolkel: FoeGlass = {
         windup: mouth(12, 9),
         strike: mouth(10, 9),
         rest: mouth(6, 7),
+        hurt: mouth(11, 10),
       },
     },
     // And the upper half.
@@ -303,15 +305,15 @@ export const yolkel: FoeGlass = {
       Array.from({ length: ROW }, (_, id) => [`windup ${id}`, windsUp(id)]),
     ),
     strike: {
-      // It shoots up, as long as it gets.
+      // It shoots up, as long as it gets, and its feet can hardly let go of the floor.
       pose: {
         smear: HIDDEN,
         shine: HIDDEN,
-        ...rises(0.12),
-        egg: { y: 4, tall: 0.11, wide: -0.11 },
-        cap: { y: 2 },
-        ...wings(0.1),
-        ...stands(-5, -0.15, 0.35),
+        ...rises(0.13),
+        egg: { y: 2, tall: 0.1, wide: -0.17 },
+        cap: { y: 0 },
+        ...wings(-0.25),
+        ...stands(-5, -0.55, 0.3),
       },
       steps: 2,
       next: [
@@ -324,10 +326,10 @@ export const yolkel: FoeGlass = {
             smear: HIDDEN,
             shine: HIDDEN,
             ...rises(0.05),
-            egg: { y: -6, tall: -0.05, wide: 0.05 },
-            cap: { y: -5 },
-            ...wings(1.9),
-            ...stands(2, 0.35, 0.5),
+            egg: { y: -4, tall: -0.1, wide: 0.1 },
+            cap: { y: -3, turn: 0.1 },
+            ...wings(1.95),
+            ...stands(2, 0.45, 0.6),
           },
         },
       ],
@@ -337,12 +339,12 @@ export const yolkel: FoeGlass = {
       pose: {
         smear: HIDDEN,
         shine: HIDDEN,
-        ...rises(0.25),
-        egg: { y: 0, tall: 0.06, wide: -0.06 },
-        cap: { y: -9, turn: -0.1 },
-        ...wings(2.5),
-        farLeg: { x: -2, tall: 0.3, wide: 0.4 },
-        nearLeg: { x: 0, tall: 0.3, wide: 0.4 },
+        ...rises(0.24),
+        egg: { y: 1, tall: 0.05, wide: -0.1 },
+        cap: { y: -5, turn: -0.18 },
+        ...wings(2.75),
+        farLeg: { x: -2, tall: 0.35, wide: 0.5, turn: -0.25 },
+        nearLeg: { x: 0, tall: 0.35, wide: 0.5, turn: -0.25 },
       },
       steps: 7,
       ease: easeOut,
@@ -423,6 +425,7 @@ export const yolkel: FoeGlass = {
     },
   },
   stirs: stirYolkel,
+  winces: winceYolkel,
   glow: { color: "#c8a050", floor: "#ffd88a" },
   splinters: [SHELL, SHELL_LIGHT, YOLK, "#ffffff", YOLK_DEEP],
 }
@@ -431,18 +434,19 @@ export const yolkel: FoeGlass = {
 function windsUp(id: number): FoeGlass["poses"][string] {
   const { gathers, opens, snaps } = timesOf({ id })
   return {
-    // It starts, and its helmet jumps.
+    // It starts right off its feet, and its helmet goes higher still.
     pose: {
       smear: HIDDEN,
       shine: HIDDEN,
-      ...rises(0.16),
-      egg: { y: -4, tall: 0.06, wide: -0.05, turn: -0.06 },
-      cap: { y: -9, turn: -0.14 },
-      ...wings(0.5),
-      ...stands(-1, -0.08),
+      ...rises(0.25),
+      egg: { y: -8, tall: 0.05, wide: -0.09, turn: -0.14 },
+      cap: { y: -13, x: -4, turn: -0.34 },
+      ...wings(1.5),
+      farLeg: { y: -11, x: 3, turn: -0.55 },
+      nearLeg: { y: -11, x: -3, turn: 0.3 },
     },
-    steps: 4,
-    ease: overshoot,
+    steps: 5,
+    ease: easeOut,
     next: [
       {
         // It sinks back into its shell, away from where it will go.
