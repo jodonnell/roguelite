@@ -187,7 +187,7 @@ export const soundsOfFoes: Sounds = {
   },
   floored(synth, { how }) {
     // What it was is heard first, and then all of her at once.
-    if (how === "snapped" || how === "unstrung") {
+    if (how === "unstrung") {
       boing(synth, { from: 988, to: 262, length: 0.24, loud: 0.42, rate: 26 })
     } else if (how === "stuffed") {
       gulp(synth, { from: 160, to: 440, length: 0.15, loud: 0.5 })

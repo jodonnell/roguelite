@@ -1,3 +1,7 @@
+import { clamp } from "@/src/sim/between"
+import type { Foe } from "@/src/sim/foes/foe"
+import { pensOf } from "@/src/sim/foes/notarantulaPens"
+import { willOf } from "@/src/sim/foes/notarantulaWill"
 import { line, ring, spot, type Stroke, wash } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
@@ -191,6 +195,28 @@ const head: Glass = [
         line([-4, 9, 5, 9], 2.4, { strength: 0.6 }),
       ],
     },
+  },
+]
+
+/** The front of that wig. It slips with each blow, and then she sees nothing any more. */
+const curls: Glass = [
+  {
+    points: soften([
+      -47, -52, -40, -84, -17, -102, 17, -102, 40, -84, 47, -52, 28, -66, 0,
+      -76, -28, -66,
+    ]),
+    colors: [VELLUM],
+    light: 1.3,
+    outer: 5,
+    painted: vellum(
+      ([-1, 1] as const).flatMap((side) => [
+        line([side * 5, -98, side * 8, -86, side * 9, -77], 3),
+        line([side * 18, -96, side * 28, -82, side * 30, -69], 3, {
+          strength: 0.6,
+        }),
+      ]),
+      10,
+    ),
   },
   ...([-1, 1] as const).flatMap((side) => [
     rollOf(side * 45, -49, 11),
@@ -455,6 +481,26 @@ const hands = (
   farFore: { turn: -farFore },
 })
 
+/** The legs that she has ahead of her: two of them she stabs with. */
+const AHEAD: readonly string[] = ["farC", "nearC"]
+/** How far a leg is lifted from its hip, and how far it is stretched, by what she does. */
+const legsNow = (foe: Foe, name: string) => {
+  const { attack, mood, moodSteps, y, homeY } = foe
+  const isUp = clamp((homeY - y) / 120, 0, 1)
+  // On her thread she draws them all in.
+  if (isUp > 0) return { hip: 0.55 * isUp, pen: 0.5 * isUp }
+  const isStab = attack === "stab" || attack === "sign"
+  if (!isStab || !AHEAD.includes(name)) return { hip: 0, pen: 0 }
+  if (mood === "windup") {
+    const part = clamp(moodSteps / 26, 0, 1)
+    return { hip: 0.5 * part, pen: 1.25 * part }
+  }
+  if (mood !== "strike") return { hip: 0, pen: 0 }
+  // As she signs, they go up again between two strokes.
+  const isHigh = attack === "sign" && !pensOf(foe).length
+  return isHigh ? { hip: 0.35, pen: 1 } : { hip: -0.35, pen: 0.5 }
+}
+
 /**
  * The notary of the family, a spider whose legs are pens. What she hands out and what she
  * was left is in `src/draw/furniture/testament.ts`.
@@ -493,7 +539,6 @@ export const notarantula: FoeGlass = {
       points: Math.PI / 2,
       glass: bands,
     },
-    knot: { isLost: true, on: "head", at: [1, -98], hops: 0.12, glass: knot },
     eyes: {
       isLost: true,
       on: "head",
@@ -503,16 +548,16 @@ export const notarantula: FoeGlass = {
         idle: LOOKS.calm,
         "idle wake": LOOKS.asleep,
         "idle crack": LOOKS.dazed,
-        "idle write": LOOKS.sly,
         windup: LOOKS.reads,
-        "windup tea": LOOKS.calm,
         strike: LOOKS.reads,
-        "strike tea": LOOKS.calm,
         rest: LOOKS.sly,
-        "rest round": LOOKS.tired,
+        "rest tired": LOOKS.tired,
+        "rest reels": LOOKS.dazed,
         "rest touched": LOOKS.wide,
       },
     },
+    curls: { isLost: true, on: "head", at: [1, 0], late: 0.14, glass: curls },
+    knot: { isLost: true, on: "curls", at: [0, -98], hops: 0.05, glass: knot },
     nearArm: {
       isLost: true,
       at: [34, -116],
@@ -546,10 +591,6 @@ export const notarantula: FoeGlass = {
         ...hands(0.35, 0.2, 0.9),
       },
     },
-    "idle write": {
-      pose: { ...hands(1, 0.7, 1.1, 0.9), chest: { y: 8 } },
-      steps: 9,
-    },
     "idle crack": {
       pose: {
         ...hands(2.5, 2.2, 0.5),
@@ -568,9 +609,38 @@ export const notarantula: FoeGlass = {
       steps: 20,
       ease: creep,
     },
-    "windup tea": {
-      pose: { ...hands(1.3, 1.1, 1.1), head: { turn: 0.06 } },
-      steps: 14,
+    // Up on her hind legs, with both pens over her head.
+    "windup stab": {
+      pose: {
+        ...hands(1.95, 1.7, 0.1, 0.3),
+        all: { x: -16 },
+        chest: { turn: -0.34, y: -18 },
+        head: { turn: 0.16 },
+        belly: { y: 10, turn: -0.2 },
+      },
+      steps: 26,
+      ease: creep,
+    },
+    "windup sign": {
+      pose: {
+        ...hands(1.95, 1.5, 0.1, 1),
+        all: { x: -16 },
+        chest: { turn: -0.34, y: -18 },
+        head: { turn: 0.16 },
+        belly: { y: 10, turn: -0.2 },
+      },
+      steps: 26,
+      ease: creep,
+    },
+    // She crouches, and then it is the seal that looks down.
+    "windup stamp": {
+      pose: {
+        ...hands(2.3, 2.3, 0.3),
+        chest: { turn: 0.1, y: 6 },
+        belly: { x: 30, y: 22, wide: 0.12, tall: 0.12 },
+        head: { turn: 0.24 },
+      },
+      steps: 22,
       ease: easeOut,
     },
     // That is how it is to be.
@@ -586,13 +656,81 @@ export const notarantula: FoeGlass = {
       pose: { ...hands(0.5, 0.3, 0.8), head: { turn: 0.05 } },
       steps: 10,
     },
-    "rest round": {
+    "strike stab": {
       pose: {
-        ...hands(1.5, 0.3, 1.5, 0.8),
-        head: { turn: 0.16, y: 5 },
-        chest: { y: 8 },
+        ...hands(1, 0.85, 0.1),
+        all: { x: 30 },
+        chest: { turn: 0.5, y: 22 },
+        head: { turn: -0.1 },
+      },
+      steps: 3,
+    },
+    "strike sign": {
+      pose: {
+        ...hands(1, 0.85, 0.1),
+        all: { x: 24 },
+        chest: { turn: 0.5, y: 22 },
+        head: { turn: -0.1 },
+      },
+      steps: 3,
+    },
+    "strike stamp": {
+      pose: {
+        ...hands(2.3, 2.3, 0.3),
+        chest: { y: 16 },
+        belly: { x: 40, y: 32, wide: 0.24, tall: 0.1 },
+      },
+      steps: 4,
+    },
+    // That stuck. She is a ball of wax, after all.
+    "rest stamp": {
+      pose: {
+        ...hands(1.2, 1, 0.6),
+        chest: { y: 26 },
+        belly: { x: 30, y: 40, wide: 0.26, tall: -0.18 },
+        head: { turn: 0.1 },
+      },
+      steps: 8,
+      ease: easeOut,
+    },
+    // Her pens stick in the floor for a moment.
+    "rest stab": {
+      pose: {
+        ...hands(0.6, 0.45, 0.4),
+        chest: { turn: 0.22, y: 16 },
+        head: { turn: 0.05, y: 4 },
       },
       steps: 9,
+      ease: easeOut,
+    },
+    "rest sign": {
+      pose: {
+        ...hands(0.6, 0.45, 0.4),
+        chest: { turn: 0.22, y: 16 },
+        head: { turn: 0.05, y: 4 },
+      },
+      steps: 9,
+      ease: easeOut,
+    },
+    "rest tired": {
+      pose: {
+        ...hands(0.3, 0.15, 0.5, 0.3),
+        head: { turn: 0.3, y: 8 },
+        chest: { turn: 0.2, y: 24 },
+        belly: { y: 20 },
+      },
+      steps: 12,
+      ease: easeOut,
+    },
+    // Both hands feel for a wig that is over her eyes.
+    "rest reels": {
+      pose: {
+        ...hands(1.7, 1.5, 0.9),
+        chest: { turn: -0.12, y: 20 },
+        belly: { y: 16 },
+        head: { turn: -0.12 },
+      },
+      steps: 6,
       ease: easeOut,
     },
     // With both arms around it. Nobody had told her what one does with a present.
@@ -616,26 +754,34 @@ export const notarantula: FoeGlass = {
         const lifts = isWalking ? Math.max(0, Math.sin(phase)) * 0.3 : 0
         const way = knee[0] < hip[0] ? 1 : -1
         const swings = isWalking ? Math.cos(phase) * 0.14 : 0
+        const own = legsNow(foe, name)
         return [
-          [`${name}Hip`, { turn: way * lifts }],
-          [`${name}Pen`, { turn: swings - way * lifts }],
+          [`${name}Hip`, { turn: way * lifts + own.hip * way }],
+          [`${name}Pen`, { turn: swings - way * lifts + own.pen * way }],
         ]
       }),
     )
-    const isWriting = attack === "write" && mood === "idle"
     const isHeld = attack === "touched"
+    const isReeling = attack === "reels"
+    const { slipped } = willOf(foe)
+    // Her wig slips by what she has felt, and shakes at the next blow.
+    const wig = isReeling ? 50 : slipped * 20
     const breathes = Math.sin(time / (attack === "wake" ? 34 : 22))
-    const rocks = isHeld ? Math.sin(time / 13) * 0.07 : 0
+    const rocks = isHeld
+      ? Math.sin(time / 13) * 0.07
+      : isReeling
+        ? Math.sin(time / 9) * 0.12
+        : 0
+    const pants = attack === "tired" ? Math.sin(time / 7) * 3 : 0
     const isShaken = attack === "crack" ? Math.sin(time * 2) * 3 : 0
     const reads = mood === "windup" ? Math.sin(time / 4) * 0.03 : 0
     return {
       ...legs,
-      all: { x: isShaken },
+      all: { x: isShaken, y: pants },
+      curls: { y: wig, turn: slipped * 0.14 + (isReeling ? 0.1 : 0) },
       belly: { tall: breathes * 0.025, wide: -breathes * 0.015, turn: rocks },
       chest: { turn: rocks },
       head: { turn: reads - rocks * 0.5, y: breathes * 1.5 },
-      nearFore: { turn: isWriting ? Math.sin(time / 2.4) * 0.3 : 0 },
-      nearArm: { turn: isWriting ? Math.sin(time / 7) * 0.12 : 0 },
       quill: isHeld ? gone : {},
     }
   },

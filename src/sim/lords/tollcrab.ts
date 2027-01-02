@@ -45,8 +45,7 @@ export const tollcrab = {
   byPieces: { ownHouse: "pull", thrownBell: "guest" },
   shots: {
     bell: { isUncut: true, trinket: "bell" },
-    chip: { trinket: "bell" },
+    chip: { trinket: "bell", batted: 0.8 },
     clapper: {},
-    shard: {},
   },
 } as const satisfies Lord

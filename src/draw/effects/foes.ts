@@ -24,7 +24,6 @@ const SAYS: Readonly<Record<Bonk, string>> = {
   house: "home again!",
   outside: "eyes shut!",
   robbed: "hey!",
-  shard: "whoops!",
   wall: "stuck!",
 }
 
@@ -170,8 +169,13 @@ export const foes = {
       gravity: 0.08,
       life: 60,
     })
-    const word = { tangled: "flump!", stuffed: "gulp!", unstrung: "twang!" }
-    const said = how === "snapped" || how === "batted" ? "" : word[how]
+    const word = {
+      tangled: "flump!",
+      stuffed: "gulp!",
+      unstrung: "twang!",
+      beaten: "poof!",
+    }
+    const said = how === "batted" ? "" : word[how]
     if (said) {
       const busy = mustBeSeen(run)
       say(said, { x, y: y - 170 }, { color: WHITE, busy })

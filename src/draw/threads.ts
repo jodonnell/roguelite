@@ -27,19 +27,19 @@ const drawNeedle = () =>
     .fill(INK)
 
 /**
- * The way that the eiderdowager is going to take: a needle sews it into the room, as
- * wide as she is, and she unpicks it as she goes.
+ * The way that the eiderdowager bounces through the hall, as no pose can tell that: a
+ * needle sews it into the room, and she unpicks it as she goes. All else she does is
+ * seen by her own body.
  */
 export const createThreadsView = (): ThreadsView => {
-  const band = new Graphics()
   const thread = new Graphics()
   const needle = drawNeedle()
-  const view = new Container({ children: [band, thread, needle] })
+  const view = new Container({ children: [thread, needle] })
 
   const drawWay = (foe: Foe, run: Run) => {
     const course = courseOf(foe, airOf(run.rooms[run.at].grid))
     if (!course) return
-    const { width, height } = SIZES[foe.attack]?.striking ?? foe
+    const { height } = SIZES[foe.attack]?.striking ?? foe
     const { mood, moodSteps: steps } = foe
     const isSewing = mood === "windup"
     const from = isSewing ? 0 : Math.min(course.length, steps * course.speed)
@@ -53,68 +53,9 @@ export const createThreadsView = (): ThreadsView => {
     points.push(course.at(to))
     const middle = points.map(({ x, y }) => ({ x, y: y - height / 2 }))
 
-    if (course.speed === 0) {
-      // She comes straight down, and covers all of this.
-      const [top, bottom] = [points[0].y, points.at(-1)?.y ?? 0]
-      band
-        .rect(foe.x - width / 2, top, width, bottom - top)
-        .fill({ color: DANGER, alpha: 0.13 })
-      for (const side of [-1, 1]) {
-        const x = foe.x + (side * width) / 2
-        sew([
-          { x, y: top },
-          { x, y: bottom },
-        ])
-      }
-      const last = { x: foe.x + width / 2, y: bottom }
-      pointNeedle(last, { x: last.x, y: bottom - 1 }, isSewing && sewn < 1)
-      sew([
-        { x: foe.x - width / 2, y: bottom - 5 },
-        { x: foe.x + width / 2, y: bottom - 5 },
-      ])
-      return
-    }
-    band.moveTo(middle[0].x, middle[0].y)
-    for (const { x, y } of middle.slice(1)) band.lineTo(x, y)
-    band.stroke({
-      color: DANGER,
-      width: height * 0.92,
-      alpha: 0.13,
-      cap: "butt",
-      join: "round",
-    })
     sew(middle)
     const [before, last] = middle.slice(-2)
     pointNeedle(last, before, isSewing && sewn < 1)
-  }
-
-  /** What her buttons are on. It shows the way they go once it is pulled. */
-  const drawButtonThread = (foe: Foe, { shots }: Run) => {
-    const hers = shots.filter(
-      ({ look, isFriendly }) => look === "button" && !isFriendly,
-    )
-    if (hers.length === 0) return
-    const placeOf = ({ x, y, height }: Pick<Foe, "x" | "y" | "height">) => ({
-      x,
-      y: y - height / 2,
-    })
-    const her = placeOf(foe)
-    if (hers.some(({ vx, vy }) => vx || vy)) {
-      for (const shot of hers) sew([placeOf(shot), her])
-      return
-    }
-    for (const { color, width } of [
-      { color: INK, width: 9 },
-      { color: "#fff0d0", width: 4.5 },
-    ]) {
-      const first = placeOf(hers[0])
-      thread.moveTo(first.x, first.y)
-      for (const shot of hers.slice(1)) {
-        const { x, y } = placeOf(shot)
-        thread.lineTo(x, y)
-      }
-      thread.lineTo(her.x, her.y).stroke({ color, width, join: "round" })
-    }
   }
 
   type Place = Readonly<{ x: number; y: number }>
@@ -166,14 +107,11 @@ export const createThreadsView = (): ThreadsView => {
   return {
     view,
     draw(run) {
-      band.clear()
       thread.clear()
       needle.visible = false
       for (const foe of run.rooms[run.at].foes) {
-        const isGoing = foe.mood === "windup" || foe.mood === "strike"
-        if (foe.kind !== "eiderdowager") continue
-        if (isGoing) drawWay(foe, run)
-        drawButtonThread(foe, run)
+        if (foe.kind !== "eiderdowager" || foe.attack !== "leak") continue
+        if (foe.mood === "windup" || foe.mood === "strike") drawWay(foe, run)
       }
     },
   }
