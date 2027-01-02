@@ -6,7 +6,13 @@ import type { Run } from "@/src/sim/state"
 import { burst } from "@/src/sim/stepShots"
 import type { Foe } from "./foe"
 import type { Attack } from "./hundredwightAttacks"
-import { antic, hurtHimself, sit, throwUp } from "./hundredwightFlights"
+import {
+  antic,
+  hurtHimself,
+  LEAST_THROW,
+  sit,
+  throwUp,
+} from "./hundredwightFlights"
 import { heftOf, himIn, scalesIn, setHeft } from "./hundredwightHeft"
 
 /*
@@ -20,9 +26,8 @@ const HOOP_DAMAGE = 40
 const HOOP_SPEED = 8.5
 /** Struck, it goes home so fast. */
 const BACK_SPEED = 19
-/** What it does to him then, and how high it lifts him off his feet. */
+/** What it does to him then, besides having him over. */
 const BACK_HURTS = 24
-const TRIPS_HEIGHT = 110
 const LETS_GO_STEPS = 12
 /** It never rolls for longer than this, whatever he is up to. */
 const LONGEST = 900
@@ -88,7 +93,7 @@ export const stepHoop = (run: Run, shot: Shot) => {
     takeAway(run, shot)
     hurtHimself(him, run, BACK_HURTS)
     if (himIn(run) && him.safeSteps === 0)
-      throwUp(him, run, TRIPS_HEIGHT, "trips")
+      throwUp(him, run, LEAST_THROW, "trips")
     return
   }
   if (overlaps(boxOf(run.hero), boxOf(shot))) {

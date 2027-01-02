@@ -8,6 +8,7 @@ import {
   panY,
   WAKE_STEPS,
 } from "@/src/sim/foes/hundredwightHeft"
+import { ATTACKS } from "@/src/sim/foes/hundredwightAttacks"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { isPlumbUp } from "@/src/sim/foes/hundredwightPlumb"
 import { cutShots } from "@/src/sim/stepShots"
@@ -55,6 +56,34 @@ describe("the Hundredwight who has thought about it", () => {
     },
   )
 })
+
+it.each([null, "bowls", "plumb"] as const)(
+  "always finds something to do, whatever he did last and has no things for: %s",
+  (idea) => {
+    for (const cracks of [0, 1, 2])
+      for (const solo of Object.keys(ATTACKS))
+        for (const turns of [0, 1, 2, 3, 4, 5]) {
+          const run = facingHim(cracks, undefined, idea)
+          run.hero.safeSteps = 1e6
+          const foe = him(run)
+          if (idea === "bowls") {
+            begin(run, "bowl")
+            playUntil(run, () => !!hoopIn(run))
+          }
+          // Plumb isn't back under the roof yet.
+          if (idea === "plumb") {
+            begin(run, "plumb")
+            playUntil(run, () => plumbIn(run)?.isDown === false)
+          }
+          Object.assign(foe, { attack: "ready", mood: "idle", moodSteps: 0 })
+          Object.assign(foe, { solo, turns })
+          foe.heft = { ...heftOf(foe), row: [], last: -1 }
+          playUntil(run, () => foe.mood === "windup", {}, 60)
+          expect(Object.keys(ATTACKS)).toContain(foe.attack)
+          expect(foe.attack).not.toBe(solo)
+        }
+  },
+)
 
 describe("his ring, when he bowls", () => {
   const bowled = (cracks = 0, hero?: HeroName) => {

@@ -122,13 +122,13 @@ describe("the horse in the scales of the weigh house", () => {
     run.hero.safeSteps = 1000
     playUntil(run, () => him(run).attack === "ready")
     wait(run)
-    begin(run, "heave")
+    begin(run, "ounces")
     const side = freeSide(run)
     const scales = scalesOf(run)
-    // It comes over the edge of the pan, as high as it jumps.
+    // It only just comes over the edge of the pan.
     const { hero } = run
     hero.x = panX(scales, side)
-    hero.y = panY(scales, side) - 2.5 * CELL
+    hero.y = panY(scales, side) - CELL
     Object.assign(hero, { vx: 0, vy: 0, isGrounded: false, coyote: 0 })
     him(run).heft = { ...heftOf(him(run)), top: hero.y }
     const knack = hero.knack as WarhorseKnack
@@ -142,7 +142,7 @@ describe("the horse in the scales of the weigh house", () => {
     expect(leapInto("gallop")).toContain("thrown")
   })
 
-  it("does less to him by a mere hop", () => {
+  it("does nothing to him by only stepping in", () => {
     expect(leapInto("calm")).not.toContain("thrown")
   })
 })

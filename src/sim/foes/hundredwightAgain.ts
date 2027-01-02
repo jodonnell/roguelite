@@ -11,12 +11,13 @@ import { hoopIn, noteRing } from "./hundredwightRing"
  * roof. All that he knew before he still does.
  */
 
-type Turns = Readonly<{ fresh: readonly string[]; attacks: readonly string[] }>
+/** What he does in a row, before he is out of breath. */
+export type Rows = readonly (readonly string[])[]
 /** What comes in place of his usual attacks, by how often he has cracked. */
 type Plan = Readonly<{
   /** What is new. */
   attack: string
-  turns: readonly [Turns, Turns, Turns]
+  rows: readonly [Rows, Rows, Rows]
 }>
 
 export type Idea = IdeaOf<"weighHouse">
@@ -24,37 +25,37 @@ export type Idea = IdeaOf<"weighHouse">
 export const ideas = {
   bowls: {
     attack: "bowl",
-    turns: [
-      {
-        fresh: ["bowl", "heave", "whirl", "ounces"],
-        attacks: ["bowl", "heave", "ounces"],
-      },
-      {
-        fresh: ["leap", "bowl", "leap", "heave"],
-        attacks: ["leap", "bowl", "heave", "leap"],
-      },
-      {
-        fresh: ["leap", "bowl", "hang", "leap"],
-        attacks: ["leap", "bowl", "leap", "hang"],
-      },
+    rows: [
+      [
+        ["bowl", "heave", "ounces"],
+        ["whirl", "bowl", "heave"],
+      ],
+      [
+        ["bowl", "leap", "ounces"],
+        ["leap", "bowl", "leap"],
+      ],
+      [
+        ["hang", "bowl", "leap"],
+        ["bowl", "hang", "ounces"],
+      ],
     ],
   },
   plumb: {
     attack: "plumb",
-    turns: [
-      {
-        fresh: ["plumb", "heave", "ounces", "whirl"],
-        attacks: ["plumb", "heave", "ounces"],
-      },
-      {
-        fresh: ["leap", "plumb", "ounces", "leap"],
-        attacks: ["leap", "plumb", "heave", "leap"],
-      },
+    rows: [
+      [
+        ["plumb", "heave", "ounces"],
+        ["whirl", "plumb", "heave"],
+      ],
+      [
+        ["plumb", "leap", "ounces"],
+        ["leap", "plumb", "leap"],
+      ],
       // Plumb hangs where the hook was.
-      {
-        fresh: ["leap", "plumb", "leap", "plumb"],
-        attacks: ["leap", "plumb", "leap"],
-      },
+      [
+        ["leap", "plumb", "whirl"],
+        ["plumb", "leap", "ounces"],
+      ],
     ],
   },
 } as const satisfies Record<Idea, Plan>
@@ -72,14 +73,15 @@ export const keepIdea = (foe: Foe, run: Run) => {
   if (idea === "bowls") noteRing(foe, run)
 }
 
-/** What he does now by turns, if that isn't as always. */
-export const turnsOf = (foe: Foe): Turns | undefined => {
+/** What he does now, row by row, if that isn't as always. */
+export const rowsOf = (foe: Foe): Rows | undefined => {
   const { idea } = heftOf(foe)
-  return idea && ideas[idea].turns[foe.cracks]
+  return idea && ideas[idea].rows[foe.cracks]
 }
 
-/** Whether he can't do this now, as what he needs for it isn't back yet. */
-export const isLacking = (attack: string, run: Run) =>
-  attack === "plumb"
-    ? !isPlumbUp(run)
-    : (attack === "bowl" || attack === "whirl") && !!hoopIn(run)
+/** Whether he can't do this now, as what he needs for it isn't there. */
+export const isLacking = (attack: string, run: Run) => {
+  if (attack === "plumb") return !isPlumbUp(run)
+  if (attack === "hang") return !!plumbIn(run)
+  return (attack === "bowl" || attack === "whirl") && !!hoopIn(run)
+}
