@@ -5,6 +5,7 @@ import type { Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { easeIn, easeOut, overshoot, thump } from "../pose"
 import type { FoeGlass } from "./figure"
+import { hurtOf, together, winceOf } from "./hurt"
 import { lamps } from "./lamps"
 import { disc, NIGHT, NO_LEAD } from "./pieces"
 
@@ -344,8 +345,12 @@ const BLINDED = 3
 const POPS = 56
 
 /** What its face says now. */
-const faceOf = ({ mood, attack, moodSteps, isAsleep }: Foe) => {
+const faceOf = (foe: Foe) => {
+  const { mood, attack, moodSteps, isAsleep } = foe
   if (isAsleep) return "asleep"
+  const isIn = mood === "rest" && attack === "" && moodSteps < POPS
+  const wince = isIn ? undefined : winceOf(foe)
+  if (wince) return wince === "shut" ? "blows" : "aghast"
   switch (mood) {
     case "idle":
       if (attack === "hop") return "startled"
@@ -416,6 +421,205 @@ const BENT = {
   frontFar: { x: -18 },
 }
 
+type Stirs = NonNullable<FoeGlass["stirs"]>
+type Moment = Parameters<Stirs>[0]
+
+/** It is rubber: a blow runs through it from one end to the other, and back. */
+const isStruck = ({ foe, time }: Moment): ReturnType<Stirs> => {
+  const { jolt, left } = hurtOf(foe, time)
+  if (left === 0 || faceOf(foe) === "blind") return {}
+  const [now, late, last] = [jolt(), jolt(3), jolt(6)]
+  const wobble = Math.sin(time * 0.75) * left
+  return {
+    slab: {
+      wide: -now * 0.17,
+      tall: now * 0.14,
+      turn: -late * 0.32,
+      bend: late * 0.55 + wobble * 0.22,
+      curl: -last * 0.5 - wobble * 0.3,
+    },
+    face: { x: -now * 12, y: -late * 4, wide: -now * 0.12 },
+    brow: { y: -Math.max(0, late) * 20, turn: last * 0.16 },
+    front: { x: -now * 12, y: -Math.max(0, late) * 20, turn: -late * 0.7 },
+    frontFar: { x: -now * 12, y: -Math.max(0, last) * 24, turn: -last * 0.9 },
+    back: { x: now * 6, turn: now * 0.25 },
+    backFar: { x: now * 4, turn: last * 0.25 },
+  }
+}
+
+/** A rub to and fro takes it so many steps. */
+const TO_AND_FRO = 13
+/** It rubs as a hand does that means it: shoved out long, and bunched up again behind. */
+const scrubs = ({ foe }: Moment): ReturnType<Stirs> => {
+  const { mood, moodSteps } = foe
+  if (mood !== "strike" || moodSteps < 6) return {}
+  const at = ((moodSteps - 6) / TO_AND_FRO) * Math.PI * 2
+  const begins = Math.min(1, (moodSteps - 6) / 5)
+  const out = Math.cos(at) * begins
+  const after = Math.cos(at - 0.8) * begins
+  const last = Math.cos(at - 1.7) * begins
+  const bunched = Math.max(0, -after)
+  return {
+    slab: {
+      x: out * 4 - 2,
+      wide: out * 0.08 - 0.03,
+      tall: -0.05 - out * 0.04 - bunched * 0.1,
+      turn: -bunched * 0.2 + Math.max(0, out) * 0.05,
+      y: bunched * 4,
+      bend: bunched * 0.44,
+      curl: -bunched * 0.2,
+    },
+    face: { x: last * 6, y: Math.max(0, out) * 4, wide: out * 0.08 },
+    brow: { y: last * 2 + bunched * 6 },
+    back: { x: out * -5 + bunched * 22, y: -bunched * 9, turn: -after * 0.5 },
+    backFar: {
+      x: last * -5 + bunched * 18,
+      y: -Math.max(0, last) * 9,
+      turn: -last * 0.5,
+    },
+    front: { x: out * 5, turn: last * 0.35 },
+    frontFar: { x: after * 5, turn: out * 0.35 },
+  }
+}
+
+/** What it does at each moment, beside its poses. */
+const acts: Stirs = ({ foe, time, walked, ahead }) => {
+  const { mood, moodSteps, attack, isAsleep } = foe
+  const isCalm = mood === "idle" && attack !== "hop" && !isAsleep
+  const going = isCalm ? Math.min(1, Math.abs(ahead) / 1.2) : 0
+  const still = isCalm ? 1 - going : 0
+
+  // It goes as a caterpillar does: its back end comes up, and then its front goes on.
+  const pace = (walked / 64) * Math.PI
+  const arch = Math.sin(pace) ** 2 * going
+  const lag = Math.sin(pace * 2) * going
+
+  const { scrubs, blows, taps, stretches } = habitOf(isCalm ? moodSteps : 0)
+  const speck = scrubs * still
+  const scrub = Math.sin(moodSteps * 0.62) * speck
+  const puff = blows * still
+  /** It waits, and a foot of it can't. */
+  const tap = Math.max(0, Math.sin(moodSteps * 0.5)) * taps * still
+  const yawn = stretches * still
+  const grumbles = Math.sin(time * 0.06) * still
+  const chews = Math.max(0, Math.sin(time * 0.045)) ** 4 * still
+
+  const isBent = mood === "windup" && moodSteps > 30
+  const strain = isBent ? Math.min(1, (moodSteps - 30) / 30) : 0
+  const shivers = Math.sin(moodSteps * 1.9) * strain
+
+  const isRubbing = mood === "strike"
+
+  const isBlind =
+    mood === "rest" && attack === "" && moodSteps > 14 && moodSteps < POPS
+  /** It pulls, and waits, and pulls. */
+  const pulls = isBlind ? Math.max(0, Math.sin((moodSteps - 14) * 0.45)) : 0
+  const jerk = isBlind ? Math.sin(moodSteps * 1.4) * pulls : 0
+  const isSpent = mood === "rest" && attack === "" && moodSteps >= POPS
+  const pant = isSpent ? Math.sin(moodSteps * 0.42) : 0
+
+  const isFlat = mood === "rest" && attack === "flat"
+  const rocks = isFlat
+    ? Math.sin(moodSteps * 0.17) * Math.max(0.25, 1 - moodSteps / 130)
+    : 0
+  const kick = isFlat ? Math.sin(time * 0.34) : 0
+
+  const turning = isCalm ? turnLeft(foe, time) : 0
+  const step = (phase: number) =>
+    Math.max(0, Math.sin(pace * 2 + phase)) * going
+
+  const crumbs = isRubbing || speck > 0.5
+  const flies = (i: number) => {
+    const every = isRubbing ? 13 : 20
+    const at = ((time + i * every * 0.5) % every) / every
+    const far = isRubbing ? 130 : 40
+    const aside = isRubbing ? -1 : i % 2 ? 1 : -1
+    const size = crumbs ? Math.sin(at * Math.PI) ** 0.5 : 0
+    return {
+      x: aside * at * far * (0.7 + i * 0.3),
+      y: -Math.sin(at * Math.PI) * (isRubbing ? 50 : 24) * (0.6 + i * 0.5) - 4,
+      turn: at * 5 * aside + i,
+      wide: size - 1,
+      tall: size - 1,
+    }
+  }
+
+  return {
+    all: {
+      turn: rocks * 0.34,
+    },
+    smear: {},
+    slab: {
+      x: scrub * 7 + shivers * 1.2 + jerk * 3 - pulls * 8 + turning * -4,
+      y: -arch * 2 + speck * 10 - turning * 3,
+      turn:
+        -arch * 0.26 +
+        lag * 0.05 +
+        grumbles * 0.02 +
+        speck * -0.2 -
+        puff * 0.03 +
+        yawn * 0.14 -
+        turning * 0.26 +
+        pulls * -0.24 +
+        shivers * 0.012,
+      bend:
+        arch * 0.45 +
+        speck * 0.12 +
+        scrub * 0.16 -
+        yawn * 0.3 +
+        turning * 0.44 +
+        pulls * 0.144 +
+        shivers * 0.03,
+      curl:
+        arch * 0.08 +
+        speck * 0.45 -
+        scrub * 0.12 -
+        puff * 0.14 -
+        yawn * 0.2 +
+        turning * 0.08 +
+        pulls * 0.3 +
+        jerk * 0.12 -
+        Math.max(0, pant) * 0.1 +
+        grumbles * 0.05,
+      wide: yawn * 0.05 - turning ** 2 * 0.25 - pulls * 0.05,
+      tall: pant * 0.05 + grumbles * 0.012,
+    },
+    face: { y: speck * 4, x: speck * 3, turn: speck * 0.1 },
+    brow: {
+      y:
+        chews * Math.sin(time * 0.4) * 3 -
+        puff * 5 +
+        speck * 5 -
+        yawn * 4 -
+        taps * still * 5,
+      turn: grumbles * 0.07 - taps * still * 0.12,
+    },
+    mouth: { x: chews * Math.sin(time * 0.4) * 3, tall: pant * 0.25 },
+    back: {
+      x: step(0) * 12 + lag * 10,
+      y: -step(0) * 12 - turning * 8 + kick * 3,
+      turn: step(0) * 0.3 + kick * 0.6 - jerk * 0.3,
+    },
+    backFar: {
+      x: step(0.7) * 12 + lag * 10,
+      y: -step(0.7) * 12 - turning * 10 - kick * 3,
+      turn: step(0.7) * 0.3 - kick * 0.6 + jerk * 0.3,
+    },
+    front: {
+      x: -step(Math.PI) * 6 - lag * 8,
+      y: -step(Math.PI) * 14 - turning * 8 - kick * 3 - yawn * 4,
+      turn: -step(Math.PI) * 0.4 - tap * 0.5 - kick * 0.6 + jerk * 0.3,
+    },
+    frontFar: {
+      x: -step(Math.PI + 0.7) * 6 - lag * 8,
+      y: -step(Math.PI + 0.7) * 14 - turning * 10 + kick * 3,
+      turn: -step(Math.PI + 0.7) * 0.4 + kick * 0.6 - jerk * 0.3,
+    },
+    crumb0: flies(0),
+    crumb1: flies(1),
+  }
+}
+
 /** An eraser, worn down at one corner, that has never made a mistake itself. */
 export const rubric: FoeGlass = {
   tells: true,
@@ -479,12 +683,15 @@ export const rubric: FoeGlass = {
         asleep: eyes("tired"),
       },
       wears: faceOf,
+      falls: "aghast",
+      clings: true,
     },
     brow: {
       on: "face",
       at: [1, -18],
       late: 0.1,
       hops: 0.3,
+      clings: true,
       looks: { idle: brow },
       wears: (foe) => (faceOf(foe) === "blind" ? undefined : "idle"),
     },
@@ -508,6 +715,8 @@ export const rubric: FoeGlass = {
         const face = faceOf(foe)
         return face === "blind" ? undefined : face
       },
+      falls: "aghast",
+      clings: true,
     },
   },
   poses: {
@@ -747,149 +956,7 @@ export const rubric: FoeGlass = {
       ease: easeOut,
     },
   },
-  stirs({ foe, time, walked, ahead }) {
-    const { mood, moodSteps, attack, isAsleep } = foe
-    const isCalm = mood === "idle" && attack !== "hop" && !isAsleep
-    const going = isCalm ? Math.min(1, Math.abs(ahead) / 1.2) : 0
-    const still = isCalm ? 1 - going : 0
-
-    // It goes as a caterpillar does: its back end comes up, and then its front goes on.
-    const pace = (walked / 64) * Math.PI
-    const arch = Math.sin(pace) ** 2 * going
-    const lag = Math.sin(pace * 2) * going
-
-    const { scrubs, blows, taps, stretches } = habitOf(isCalm ? moodSteps : 0)
-    const speck = scrubs * still
-    const scrub = Math.sin(moodSteps * 0.62) * speck
-    const puff = blows * still
-    /** It waits, and a foot of it can't. */
-    const tap = Math.max(0, Math.sin(moodSteps * 0.5)) * taps * still
-    const yawn = stretches * still
-    const grumbles = Math.sin(time * 0.06) * still
-    const chews = Math.max(0, Math.sin(time * 0.045)) ** 4 * still
-
-    const isBent = mood === "windup" && moodSteps > 30
-    const strain = isBent ? Math.min(1, (moodSteps - 30) / 30) : 0
-    const shivers = Math.sin(moodSteps * 1.9) * strain
-
-    const isRubbing = mood === "strike"
-    // A wave goes along it, as fast as a hand that is in a hurry.
-    const rub = isRubbing ? Math.sin(moodSteps * 0.8) : 0
-    const rubNext = isRubbing ? Math.sin(moodSteps * 0.8 - 1.4) : 0
-
-    const isBlind =
-      mood === "rest" && attack === "" && moodSteps > 14 && moodSteps < POPS
-    /** It pulls, and waits, and pulls. */
-    const pulls = isBlind ? Math.max(0, Math.sin((moodSteps - 14) * 0.45)) : 0
-    const jerk = isBlind ? Math.sin(moodSteps * 1.4) * pulls : 0
-    const isSpent = mood === "rest" && attack === "" && moodSteps >= POPS
-    const pant = isSpent ? Math.sin(moodSteps * 0.42) : 0
-
-    const isFlat = mood === "rest" && attack === "flat"
-    const rocks = isFlat
-      ? Math.sin(moodSteps * 0.17) * Math.max(0.25, 1 - moodSteps / 130)
-      : 0
-    const kick = isFlat ? Math.sin(time * 0.34) : 0
-
-    const turning = isCalm ? turnLeft(foe, time) : 0
-    const step = (phase: number) =>
-      Math.max(0, Math.sin(pace * 2 + phase)) * going
-
-    const crumbs = isRubbing || speck > 0.5
-    const flies = (i: number) => {
-      const every = isRubbing ? 13 : 20
-      const at = ((time + i * every * 0.5) % every) / every
-      const far = isRubbing ? 130 : 40
-      const aside = isRubbing ? -1 : i % 2 ? 1 : -1
-      const size = crumbs ? Math.sin(at * Math.PI) ** 0.5 : 0
-      return {
-        x: aside * at * far * (0.7 + i * 0.3),
-        y:
-          -Math.sin(at * Math.PI) * (isRubbing ? 50 : 24) * (0.6 + i * 0.5) - 4,
-        turn: at * 5 * aside + i,
-        wide: size - 1,
-        tall: size - 1,
-      }
-    }
-
-    return {
-      all: {
-        turn: rocks * 0.34,
-      },
-      smear: {},
-      slab: {
-        x: scrub * 7 + shivers * 1.2 + jerk * 3 - pulls * 8 + turning * -4,
-        y: -arch * 2 + speck * 10 - turning * 3,
-        turn:
-          -arch * 0.26 +
-          lag * 0.05 +
-          grumbles * 0.02 +
-          speck * -0.2 -
-          puff * 0.03 +
-          yawn * 0.14 -
-          turning * 0.26 +
-          rub * 0.14 +
-          pulls * -0.24 +
-          shivers * 0.012,
-        bend:
-          arch * 0.45 +
-          speck * 0.12 +
-          scrub * 0.16 -
-          yawn * 0.3 +
-          turning * 0.44 -
-          rub * 0.25 +
-          pulls * 0.144 +
-          shivers * 0.03,
-        curl:
-          arch * 0.08 +
-          speck * 0.45 -
-          scrub * 0.12 -
-          puff * 0.14 -
-          yawn * 0.2 +
-          turning * 0.08 +
-          rubNext * 0.25 +
-          pulls * 0.3 +
-          jerk * 0.12 -
-          Math.max(0, pant) * 0.1 +
-          grumbles * 0.05,
-        wide: yawn * 0.05 - turning ** 2 * 0.25 - pulls * 0.05,
-        tall: pant * 0.05 + grumbles * 0.012,
-      },
-      face: { y: speck * 4, x: speck * 3, turn: speck * 0.1 },
-      brow: {
-        y:
-          chews * Math.sin(time * 0.4) * 3 -
-          puff * 5 +
-          speck * 5 -
-          yawn * 4 -
-          taps * still * 5,
-        turn: grumbles * 0.07 - taps * still * 0.12,
-      },
-      mouth: { x: chews * Math.sin(time * 0.4) * 3, tall: pant * 0.25 },
-      back: {
-        x: step(0) * 12 + lag * 10,
-        y: -step(0) * 12 - turning * 8 + kick * 3,
-        turn: step(0) * 0.3 + kick * 0.6 - jerk * 0.3,
-      },
-      backFar: {
-        x: step(0.7) * 12 + lag * 10,
-        y: -step(0.7) * 12 - turning * 10 - kick * 3,
-        turn: step(0.7) * 0.3 - kick * 0.6 + jerk * 0.3,
-      },
-      front: {
-        x: -step(Math.PI) * 6 - lag * 8,
-        y: -step(Math.PI) * 14 - turning * 8 - kick * 3 - yawn * 4,
-        turn: -step(Math.PI) * 0.4 - tap * 0.5 - kick * 0.6 + jerk * 0.3,
-      },
-      frontFar: {
-        x: -step(Math.PI + 0.7) * 6 - lag * 8,
-        y: -step(Math.PI + 0.7) * 14 - turning * 10 + kick * 3,
-        turn: -step(Math.PI + 0.7) * 0.4 + kick * 0.6 - jerk * 0.3,
-      },
-      crumb0: flies(0),
-      crumb1: flies(1),
-    }
-  },
+  stirs: (moment) => together(acts(moment), isStruck(moment), scrubs(moment)),
   glow: { color: "#ff9a6a", floor: "#ffc48a" },
   splinters: [RUBBER, RUBBER_HIGH, SLEEVE, CARD],
 }
