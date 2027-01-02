@@ -300,7 +300,7 @@ const createTale = (run: Run, legacy: Legacy) => {
         : []),
     ],
     isFallen
-      ? { top: 24, bottom: 186, gap: 2 }
+      ? { top: 20, bottom: 172, gap: 2 }
       : { top: 20, bottom: 250, gap: 4 },
   )
   return {

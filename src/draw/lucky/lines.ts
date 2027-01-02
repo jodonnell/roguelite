@@ -154,7 +154,7 @@ export const rumor = ({ kind, hats, isClaim }: Luck): string => {
     return `That ${who} has killed ${hats.length} of you. Kill it, and get the gold back.`
   if (isClaim)
     return `${withA(who)} found ${name}'s hat and gold. Kill it to get them back.`
-  return `${withA(who)} killed ${name}, and took hat and gold. Kill it to get them back.`
+  return `${withA(who)} killed ${name}, and took the hat and gold. Kill it to get them back.`
 }
 
 /** On the page of whoever got a hat back. */
