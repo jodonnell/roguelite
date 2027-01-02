@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
-import { HASTE_FROM } from "@/src/sim/haste"
+import { HASTE_FROM, hasteOf } from "@/src/sim/haste"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { statsOf } from "@/src/sim/heirs"
 import { GALLOP_PACE, RUN_UP_STEPS } from "@/src/sim/heroes/knacks/warhorse"
@@ -80,20 +80,87 @@ describe("a room that is won", () => {
     expect(pace(run)).toBeLessThan(walk * GALLOP_PACE * 1.3)
   })
 
-  it.each(["jump", "dash"] as const)(
-    "changes nothing about a %s out of a run",
-    (key) => {
-      const paths = [inRoom(), fight(inRoom())].map((run) => {
-        play(run, SOON, { right: true })
-        const { x, y } = run.hero
-        return Array.from({ length: key === "jump" ? 30 : 8 }, () => {
-          play(run, 1, { right: true, [key]: true })
-          return [run.hero.x - x, run.hero.y - y].map(Math.round)
+  /** Where it is in each step of a jump or dash out of a run, from where that began. */
+  const pathOf = (run: Run, held: Partial<Input>, steps: number) => {
+    const { x, y } = run.hero
+    return Array.from({ length: steps }, (_, step) => {
+      // It turns round in the air, too, and lets go of the jump.
+      const isLate = step > steps / 2
+      play(run, 1, isLate && held.jump ? { left: true } : held)
+      return [run.hero.x - x, run.hero.y - y].map(Math.round)
+    })
+  }
+  it.each(Object.keys(heroes) as HeroName[])(
+    "changes nothing about a jump or a dash of the %s, step for step",
+    (name) => {
+      for (const [key, steps] of [
+        ["jump", 30],
+        ["dash", 8],
+      ] as const) {
+        const paths = [inRoom(name), fight(inRoom(name))].map((run) => {
+          play(run, SOON, { right: true })
+          return pathOf(run, { right: true, [key]: true }, steps)
         })
-      })
-      expect(paths[0]).toEqual(paths[1])
+        expect(paths[0]).toEqual(paths[1])
+      }
     },
   )
+
+  it("is as fast as it was at once, as it lands and runs on", () => {
+    const run = inRoom()
+    play(run, SOON, { right: true })
+    const before = pace(run)
+    play(run, 2, { right: true, jump: true })
+    while (!run.hero.isGrounded) play(run, 1, { right: true })
+    expect(pace(run)).toBeCloseTo(before)
+  })
+})
+
+describe("steps that it can jump", () => {
+  /** A floor that is so many cells higher up to its end, and then goes on. */
+  const stepped = (high: number, isDown = true) => {
+    const rows = LONG.split("\n").map((row) => [...row])
+    for (let up = 0; up < high; up += 1) {
+      for (let column = 1; column < 63; column += 1) {
+        if (column < ENDS === isDown) rows[16 - up][column] = "#"
+      }
+    }
+    rows[16][3] = isDown ? "#" : "."
+    rows[16 - (isDown ? high : 0)][3] = "@"
+    return inRoom("bellguard", rows.map((row) => row.join("")).join("\n"))
+  }
+  /** How fast it is just before the step. */
+  const paceAtStep = (run: Run) => {
+    while (run.hero.x < (ENDS - 1.5) * CELL) play(run, 1, { right: true })
+    return pace(run)
+  }
+
+  it.each([1, 2, 3])("don't slow it on its way %i cells down", (high) => {
+    const run = stepped(high)
+    expect(paceAtStep(run)).toBeGreaterThan(1.2 * run.stats.speed)
+  })
+
+  it.each([1, 2, 3])("nor %i cells up", (high) => {
+    const run = stepped(high, false)
+    expect(paceAtStep(run)).toBeGreaterThan(1.2 * run.stats.speed)
+  })
+
+  it("and it falls off one as from a plain run", () => {
+    const falls = [stepped(3), fight(stepped(3))].map((run) => {
+      while (run.hero.isGrounded) play(run, 1, { right: true })
+      const { x, y } = run.hero
+      return Array.from({ length: 10 }, () => {
+        play(run, 1, { right: true })
+        return [run.hero.x - x, run.hero.y - y].map(Math.round)
+      })
+    })
+    expect(falls[0]).toEqual(falls[1])
+  })
+
+  it("but a drop does that it couldn't jump back up", () => {
+    const run = stepped(5)
+    expect(paceAtStep(run)).toBeLessThanOrEqual(run.stats.speed)
+  })
 })
 
 describe("nobody is hasty", () => {
@@ -107,6 +174,24 @@ describe("nobody is hasty", () => {
     run.rooms[run.at].color = 0.5
     run.rooms[run.at].lostFoes = 1
     expect(isHasty(run)).toBe(false)
+  })
+
+  it("in a fight, whatever it does on the ground and in the air", () => {
+    const run = fight(inRoom())
+    for (let i = 0; i < 300; i += 1) {
+      const isBack = i % 150 > 75
+      play(run, 1, { right: !isBack, left: isBack, jump: i % 50 > 20 })
+      expect(hasteOf(run.hero)).toBe(1)
+    }
+  })
+
+  it("in the air", () => {
+    const run = inRoom()
+    play(run, SOON, { right: true })
+    for (let i = 0; i < 20; i += 1) {
+      play(run, 1, { right: true, jump: true })
+      expect(hasteOf(run.hero)).toBe(1)
+    }
   })
 
   it("while the hunter is there, and stops at once as it comes", () => {

@@ -1,4 +1,4 @@
-import { along, line, ring, round, spot, wash } from "../glass/brush"
+import { along, between, line, ring, round, spot, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, starOf } from "../glass/shapes"
 import { easeOut, overshoot } from "../pose"
@@ -14,6 +14,8 @@ const SKY_HIGH = "#6aa8ff"
 const SKY_DEEP = "#160c50"
 const MOON = "#f8dc98"
 const NIGHT = "#1c0e40"
+const CAP = "#b8407e"
+const WOOL = "#f4e4c0"
 
 const brass = { deep: BRASS_DEEP, high: BRASS_HIGH }
 
@@ -42,8 +44,8 @@ const moon = (color: string, light: number): Glass => [
     light,
     outer: 5,
     painted: {
-      deep: "#a85a6a",
-      high: "#fffbe0",
+      deep: "#9a4a7a",
+      high: "#fff6c8",
       round: 26,
       relief: 0.8,
       hatch: 0.14,
@@ -51,8 +53,6 @@ const moon = (color: string, light: number): Glass => [
       strokes: [
         // Its cheek, and the old holes of a moon.
         spot(round(40, 20, 11), "#ff9a7a"),
-        spot(round(22, -44, 6, 4.5), "#d89a6a"),
-        spot(round(38, -34, 3.6, 3), "#d89a6a"),
         spot(round(20, 48, 5, 3.4), "#d89a6a"),
         line([-28, 12, -20, 15, -14, 12], 3, { paint: "#a85a6a" }),
       ],
@@ -70,6 +70,58 @@ const EYES = {
   high: "#fff8c0",
   dark: NIGHT,
 } as const
+
+/** A nightcap that hangs out of the clock. Someone has to keep warm up there. */
+const cap: Glass = [
+  {
+    points: [
+      -26, -38, -18, -60, 4, -77, 34, -82, 62, -74, 80, -56, 82, -42, 72, -42,
+      66, -56, 54, -62, 58, -46, 56, -32, 16, -44,
+    ],
+    colors: [CAP],
+    light: 0.98,
+    outer: 5,
+    painted: {
+      deep: "#3a1060",
+      high: "#ffa0c8",
+      round: 20,
+      hatch: 0.1,
+      strokes: [
+        ...between(
+          [-16, -58, 14, -66, 54, -60],
+          [22, -82, 48, -76, 76, -60],
+          3,
+          (points) =>
+            line(points, 6, { paint: "#ffe0b0", width: [6], strength: 0.85 }),
+        ),
+        wash([52, -60, 58, -44], 8, 0.6),
+      ],
+    },
+  },
+  {
+    points: [
+      -32, -36, -22, -46, 16, -53, 54, -42, 62, -30, 50, -27, 14, -38, -24, -30,
+    ],
+    colors: [WOOL],
+    light: 1.05,
+    outer: 4,
+    painted: {
+      deep: "#9a6a9a",
+      high: "#fffbe4",
+      round: 7,
+      strokes: between([-24, -44, -22, -33], [52, -40, 48, -29], 10, (points) =>
+        line(points, 2, { strength: 0.45 }),
+      ),
+    },
+  },
+  {
+    points: round(77, -38, 9),
+    colors: [WOOL],
+    light: 1.05,
+    outer: 4,
+    painted: { deep: "#9a6a9a", high: "#fffbe4", round: 7 },
+  },
+]
 
 /** Its lids, while it sleeps. */
 const ASLEEP: Glass = [0, 33].map((x) => ({
@@ -96,9 +148,9 @@ const ASLEEP: Glass = [0, 33].map((x) => ({
     -9,
   ],
   colors: [NIGHT],
-  light: 0.6,
-  outer: NO_LEAD,
-  painted: {},
+  light: 0.3,
+  outer: 2,
+  painted: { deep: NIGHT, high: NIGHT },
 }))
 
 const gape = (a: number, b: number): Shape =>
@@ -154,7 +206,7 @@ export const moonbob: FoeGlass = {
         {
           points: ellipse(0, 0, 59, 59, 28),
           colors: [SKY],
-          light: 0.9,
+          light: 0.8,
           outer: 5,
           painted: {
             deep: SKY_DEEP,
@@ -203,6 +255,7 @@ export const moonbob: FoeGlass = {
         rest: moon("#c8b0b8", 0.8),
       },
     },
+    cap: { on: "moon", late: 0.1, glass: cap },
     eyes: {
       on: "moon",
       looks: {
@@ -243,7 +296,9 @@ export const moonbob: FoeGlass = {
       pose: {
         bob: { wide: 0.07, tall: 0.07 },
         moon: { turn: -0.2 },
-        eyes: { y: -4 },
+        // It slips down over its brow.
+        cap: { y: 5, turn: 0.04 },
+        eyes: { y: -3 },
       },
       steps: 12,
       ease: overshoot,

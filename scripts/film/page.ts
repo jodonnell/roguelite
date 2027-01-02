@@ -1,4 +1,5 @@
 import { film } from "./camera"
+import { hear } from "./heard"
 import { scenes } from "./scenes"
 
 /* `scripts/film.mjs` opens this page, and films the scenes by their names. */
@@ -10,5 +11,6 @@ Object.assign(globalThis, {
     now = await film(scenes[name](), isCalm)
     return now.steps
   },
+  hear: (name: string) => hear(scenes[name]()),
   next: (count: number) => now?.next(count),
 })

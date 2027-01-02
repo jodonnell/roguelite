@@ -4,13 +4,13 @@ import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { at, cells } from "./joinery"
 
-const WAX = ["#5c4048", "#64464c", "#543a44"]
+const WAX = ["#a05a34", "#ac643a", "#94502e"]
 /** Old, cold wax. Gold is left to ledges, honey and coins: so one sees where to walk. */
-const COLD = ["#46325e", "#523a68", "#3c2c54", "#5c426c"]
+const COLD = ["#3c2c7c", "#463488", "#342670", "#503c94"]
 /** The far wall: dark and flat, and without gold, so that nobody takes it for the hive itself. */
-const COMB = ["#5a3a44", "#5f3e48", "#563740"]
+const COMB = ["#5c2a80", "#662e8a", "#522474"]
 /** Old honey is brown. What shines like gold is the floor, and the plug that can be struck. */
-const HONEY = ["#74462c", "#7e4e30", "#683e2a"]
+const HONEY = ["#c4601c", "#d06c24", "#b45418"]
 const QUEEN = { x: at(16), y: at(18) }
 
 /** Cells of a comb, `size` pixels from the middle of one to its edge. */
@@ -32,6 +32,10 @@ const comb =
     }
     return found
   }
+
+/** The queen's cell shines on the comb around it. */
+const fromQueen = (x: number, y: number) =>
+  0.34 + 0.26 * Math.exp(-((Math.hypot(x - QUEEN.x, y - QUEEN.y) / at(8)) ** 2))
 
 /** Six corners round a middle, flat at the top, as the rooms of the hive are. */
 const hexagon = (x: number, y: number, size: number): Points =>
@@ -120,32 +124,32 @@ const bees = (cut: Cutter) => {
     const s = at(size)
     const [px, py] = [at(x), at(y)]
     cut(ellipse(px, py, s * 1.45, s * 1.7, 30), {
-      colors: ["#54404e", "#5c4654"],
+      colors: ["#2c8c98", "#3498a4"],
       light: 0.46,
       cut: fan(px, py, 14),
       lead: 6,
     })
     cut(ellipse(px, py, s * 1.15, s * 1.4, 30), {
-      colors: ["#4c3a6c", "#564274"],
+      colors: ["#2c2c8c", "#343498"],
       light: 0.42,
       cut: bricks(60, 50, 3),
       lead: 5,
     })
     for (const way of [-1, 1]) {
       cut(ellipse(px + way * s * 0.62, py + s * 0.52, s * 0.42, s * 0.6, 18), {
-        colors: ["#8a9ac0", "#7c8cb4"],
+        colors: ["#8cd0ff", "#7cc0f8"],
         light: 0.5,
         lead: 4,
       })
     }
     cut(ellipse(px, py + s * 0.72, s * 0.46, s * 0.62, 20), {
-      colors: ["#7c6066", "#4a3040"],
+      colors: ["#f09838", "#54285c"],
       light: 0.52,
       cut: strips(Math.PI / 2, 17),
       lead: 4,
     })
     cut(ellipse(px, py - s * 0.12, s * 0.5, s * 0.46, 20), {
-      colors: ["#886a6c"],
+      colors: ["#f0a048"],
       light: 0.56,
       lead: 4,
     })
@@ -175,17 +179,17 @@ const bees = (cut: Cutter) => {
         px + 28,
         top + 4,
       ],
-      { colors: ["#98808a"], light: 0.6, lead: 4 },
+      { colors: ["#e4d4ff"], light: 0.6, lead: 4 },
     )
   }
 }
 
 export const honeyCellar: Character = {
   hues: {
-    wall: ["#4c3040", "#563644", "#442c3e", "#5e3c42"],
-    column: ["#6a4a4c"],
-    niche: ["#5a3c4c"],
-    deep: ["#2c1c30", "#342236"],
+    wall: ["#5c2a80", "#662e8a", "#522474", "#70348c"],
+    column: ["#8a4a8c"],
+    niche: ["#743c88"],
+    deep: ["#2c1448", "#341850"],
   },
   stone: COLD,
   stoneCut: comb(47),
@@ -200,7 +204,7 @@ export const honeyCellar: Character = {
   back(cut) {
     cut(box(0, 0, at(32), at(36)), {
       colors: COMB,
-      light: 0.36,
+      light: (px, py) => fromQueen(px, py) - 0.06,
       unlit: 0.36,
       cut: comb(94),
       inner: 2,
@@ -208,8 +212,8 @@ export const honeyCellar: Character = {
     for (const [x, y] of ROOMS) {
       // Where each of the six is, hardly lighter than the wall around it
       cut(hexagon(x, y, 4.6), {
-        colors: ["#6a4648", "#6f4a4b"],
-        light: 0.42,
+        colors: ["#8a3c94", "#96449c"],
+        light: fromQueen,
         unlit: 0.36,
         cut: comb(94),
         lead: 5,
@@ -244,7 +248,7 @@ export const honeyCellar: Character = {
     })
     // The queen's cell shines through its wax to all sides.
     cut(hexagon(16, 18, 5.2), {
-      colors: ["#d0804c", "#dc9058", "#c47244", "#e4a06a"],
+      colors: ["#f08834", "#fc9c40", "#e0742c", "#ffb458"],
       light: (x, y) =>
         0.84 - 0.3 * (Math.hypot(x - QUEEN.x, y - QUEEN.y) / at(5)),
       unlit: 0.5,
@@ -259,7 +263,7 @@ export const honeyCellar: Character = {
       17.4, 18.4,
     ])
     cut(crown, {
-      colors: ["#6a4a78", "#5e426e"],
+      colors: ["#7c34a8", "#6c2c98"],
       light: 0.6,
       cut: strips(0, 40),
       lead: 6,

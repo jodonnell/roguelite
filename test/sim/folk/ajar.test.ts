@@ -47,8 +47,8 @@ describe("Ajar", () => {
     expect(new Set(homes).size).toBeGreaterThan(5)
   })
 
-  it("doesn't have its wall where the seller sits", () => {
-    for (let seed = 0; seed < 150; seed += 1) {
+  it.each([0, 50, 100])("isn't at home at the seller's, from %i on", (from) => {
+    for (let seed = from; seed < from + 50; seed += 1) {
       const run = newRun({ seed })
       const { seller } = run.finds
       const guest = createGuest(run, "ajar", { room: run.at, x: 0, y: 0 })

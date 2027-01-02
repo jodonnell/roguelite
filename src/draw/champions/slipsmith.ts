@@ -77,7 +77,7 @@ export const slipsmith = dress("slipsmith", {
   crown: "crown",
   colors: {
     "#d8683a": BUTTER,
-    "#ffd08a": "#fffbd0",
+    "#ffc47a": "#fffbd0",
     "#6a1a54": "#b0562c",
     "#1f8aa0": VIOLET,
     "#142a6a": "#241070",
@@ -105,7 +105,7 @@ export const slipsmith = dress("slipsmith", {
       hops: 0.6,
       glass: coronet(40, 27, 3, "#7ae0ff"),
     },
-    mustache: { on: "can", at: [16, -22], late: 0.3, glass: mustache },
+    mustache: { on: "can", at: [15, -28], late: 0.3, glass: mustache },
     farGlove: { at: [-18, -36], isBehind: true, late: 0.12, glass: glove },
     nearGlove: { at: [20, -28], late: 0.12, glass: glove },
   },

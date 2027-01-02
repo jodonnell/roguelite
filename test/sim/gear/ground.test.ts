@@ -53,24 +53,25 @@ describe("a blueprint in the castle", () => {
   const hasOne = ({ gear: { lying, due } }: Run) =>
     lying.length > 0 || due !== null
 
-  it("is there in only some castles, once one as fine has come home", () => {
-    for (const part of partNumbers) {
+  const places = new Set<string>()
+
+  // Part by part, so that the same castles are drawn only once for all of these.
+  describe.each(partNumbers)("in part %i", (part) => {
+    it("is there in only some castles, once one as fine has come home", () => {
       const all = SEEDS.map((seed) => hasOne(castleOf(seed, part, part)))
       expect(new Set(all)).toEqual(new Set([true, false]))
-    }
-  })
+    })
 
-  it("is there for sure where a finer one is than the family knows", () => {
-    for (const part of partNumbers.slice(1)) {
-      for (const seed of SEEDS) {
-        expect(hasOne(castleOf(seed, part, part - 1))).toBe(true)
-      }
-    }
-  })
+    it.runIf(part > 0)(
+      "is there for sure where it is finer than what the family knows",
+      () => {
+        for (const seed of SEEDS) {
+          expect(hasOne(castleOf(seed, part, part - 1))).toBe(true)
+        }
+      },
+    )
 
-  it("is there once in each part until then, where one has to dare for it", () => {
-    const places = new Set<string>()
-    for (const part of partNumbers) {
+    it("is there once until then, where one has to dare for it", () => {
       for (const seed of SEEDS) {
         const run = newRun({ seed, part })
         const { lying, due } = run.gear
@@ -83,7 +84,10 @@ describe("a blueprint in the castle", () => {
           expect(siege !== null || foes.some(({ reign }) => reign)).toBe(true)
         places.add(due === null ? "treasure" : siege ? "siege" : "champion")
       }
-    }
+    })
+  })
+
+  it("is now here and now there", () => {
     expect(places.size).toBe(3)
   })
 

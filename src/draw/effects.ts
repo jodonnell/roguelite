@@ -1,5 +1,7 @@
 import type { Container } from "pixi.js"
 import type { Comfort } from "@/src/session/comfort"
+import { oomph } from "@/src/session/oomph"
+import type { GameEvent } from "@/src/sim/events"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isPlunging } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
@@ -113,6 +115,11 @@ export const createEffects = (
     },
   }
 
+  /** With more weight in blows the picture is shoved by them, and doesn't shiver. */
+  const steady: Tools = { ...tools, shakeBy: () => {} }
+  const isShoved = ({ type }: GameEvent) =>
+    oomph() > 0 && (type === "foeHit" || type === "foeFell")
+
   /** For as long as the next swing is a harder one, slivers of light rise around her. */
   const showCalm = ({ step, hero }: Run) => {
     if (hero.calmSteps <= CALM_STEPS || step % 5 > 0) return
@@ -187,7 +194,8 @@ export const createEffects = (
     step(run, seen) {
       corner = seen
       marks.step()
-      for (const event of run.events) showEvent(event, tools, run)
+      for (const event of run.events)
+        showEvent(event, isShoved(event) ? steady : tools, run)
       showTurns(run, tools)
       const { foes, props, grid } = run.rooms[run.at]
       before.foes = foes
