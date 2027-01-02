@@ -55,8 +55,7 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
     },
   },
   dandelord: {
-    sheds(at, { burst, ring }) {
-      ring(at, 90, FLUFF, 10)
+    tears(at, { burst }) {
       burst(at, {
         count: 14,
         colors: FLUFF,
@@ -66,8 +65,7 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
         life: 46,
       })
     },
-    bald(at, { say, burst, ring }) {
-      ring(at, 130, FLUFF, 14)
+    bald(at, { burst }) {
       burst(at, {
         count: 26,
         colors: FLUFF,
@@ -76,8 +74,6 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
         size: 24,
         life: 56,
       })
-      const over = { x: at.x, y: at.y - 90 }
-      say("my hair!", over, { color: FLUFF[1], size: 0.9 })
     },
   },
   tapewyrm: {

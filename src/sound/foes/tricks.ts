@@ -1,4 +1,6 @@
+import { THROW } from "@/src/sim/champions/dandelord"
 import type { FoeName } from "@/src/sim/foes"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import {
   beats,
   breath,
@@ -20,6 +22,8 @@ export type TrickVoice = Readonly<{
   windup: (synth: Synth) => void
   strike?: (synth: Synth) => void
 }>
+
+const seconds = (steps: number) => steps / STEPS_PER_SECOND
 
 /** Each is the foe's own voice, but grander, and with another beat to it. */
 export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
@@ -60,6 +64,19 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
         loud: 0.42,
       })
     },
+  },
+  dandelord: {
+    windup(synth) {
+      // He creaks as he bends, draws a long breath, and squeaks as he lets go.
+      const bends = { after: seconds(THROW.reaches), length: 0.28 }
+      creak(synth, { from: 150, to: 260, loud: 0.34, ...bends })
+      const swings = { after: seconds(THROW.swings), attack: 0.26 }
+      breath(synth, { from: 300, to: 1300, length: 0.08, loud: 0.5, ...swings })
+      const shuts = { after: seconds(THROW.shuts), attack: 0.03 }
+      squeak(synth, { from: 660, to: 990, length: 0.15, loud: 0.34, ...shuts })
+    },
+    strike: (synth) =>
+      flap(synth, { pitch: 900, after: 0, length: 0.08, loud: 0.42 }),
   },
   dingle: {
     windup(synth) {
