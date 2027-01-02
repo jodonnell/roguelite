@@ -82,7 +82,7 @@ const COMES_FOR = 26
 const GRABS_PAST = 620
 
 /** The wall that a sleeve of this side comes out of. */
-export const edgeOf = (side: 1 | -1) => WALLS[side > 0 ? 1 : 0]
+const edgeOf = (side: 1 | -1) => WALLS[side > 0 ? 1 : 0]
 
 const inHall = (x: number) =>
   clamp(x, WALLS[0] + CUFF.width / 2, WALLS[1] - CUFF.width / 2)
@@ -122,7 +122,7 @@ const feelsFor = (
 }
 
 /** One hand, right through where somebody stands. */
-export const grabs: Attack = {
+const grabs: Attack = {
   windupSteps: 72,
   restSteps: 30,
   choose: (_, run) => ({
