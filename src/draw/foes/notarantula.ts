@@ -35,12 +35,12 @@ const vellum = (strokes: readonly Stroke[] = [], round = 7) => ({
 const disc = (x: number, y: number, a: number, b = a) =>
   ring(x, y, a, b).slice(0, 24)
 
-/** Four pairs of spectacles, one over the other: from her good eyes to her worst. */
+/** Her eyes from below: the two that she reads with, and six that look out for clients. */
 const PAIRS = [
-  { y: -19, aside: 20, size: 13 },
-  { y: -43, aside: 17, size: 9.4 },
-  { y: -61, aside: 13.5, size: 7 },
-  { y: -75, aside: 10, size: 5 },
+  { y: -25, aside: 17, size: 14.5 },
+  { y: -47, aside: 30, size: 6.6 },
+  { y: -52, aside: 11, size: 7.8 },
+  { y: -66, aside: 21, size: 5 },
 ]
 
 /**
@@ -50,41 +50,48 @@ const PAIRS = [
 const belly: Glass = [
   {
     points: soften([
-      -4, -66, 34, -60, 60, -32, 66, 4, 54, 38, 30, 56, 22, 74, 12, 60, -8, 64,
-      -18, 82, -30, 58, -52, 42, -66, 8, -62, -30, -38, -58,
+      -8, -78, 34, -72, 64, -44, 74, -4, 64, 34, 42, 54, 34, 78, 23, 60, 4, 66,
+      -8, 88, -20, 64, -48, 52, -70, 20, -74, -22, -50, -62,
     ]),
     colors: [WAX],
-    light: 1.16,
-    outer: 6,
+    light: 1.25,
+    outer: 7,
     painted: wax(
       [
-        line([-44, -34, -26, -50, -4, -56], 6, { paint: "light" }),
-        line([-52, -14, -50, -24], 5, { paint: "light" }),
-        wash([-40, 40, 0, 52, 40, 36], 13, 0.4),
+        line([-56, -34, -36, -58, -6, -66], 9, { paint: "light" }),
+        line([-64, -8, -62, -20], 6, { paint: "light" }),
+        line([-8, 70, -8, 80], 4, { paint: "light" }),
+        wash([-50, 42, 0, 56, 48, 40], 13, 0.4),
       ],
-      30,
+      34,
     ),
   },
+  // The seal, and her own face in it, with all that looks out of it
   {
-    points: disc(-2, 0, 41, 39),
+    points: disc(-20, -4, 43, 42),
     colors: [WAX_LIT],
-    light: 1.16,
-    outer: 4,
+    light: 1.35,
+    outer: 4.5,
     painted: wax(
-      [
-        line(ring(-2, 0, 33, 31), 2.6, { strength: 0.55, width: [2.6] }),
-        // Four pairs of eyes, and a mouth that doesn't expect anything.
-        ...[14, 2, -8, -16].flatMap((y, i) =>
-          [-1, 1].map((side) =>
-            spot(disc(-2 + side * (11 - i * 2), y - 2, 5.6 - i * 1.1), "ink", {
-              strength: 0.75,
-            }),
-          ),
-        ),
-        line([-10, 24, -2, 21, 6, 24], 3),
-      ],
-      8,
+      [line(ring(-20, -4, 34, 33), 3, { strength: 0.6, width: [3] })],
+      9,
     ),
+  },
+  ...PAIRS.flatMap(({ y, aside, size }) =>
+    ([-1, 1] as const).map((side): Shape => ({
+      points: disc(-20 + side * aside * 0.62, y * 0.6 + 19, size * 0.5),
+      colors: [WAX_DEEP],
+      light: 0.9,
+      outer: 0,
+      painted: {},
+    })),
+  ),
+  {
+    points: limb([-29, 17, -20, 14, -11, 17], [1.4, 2.6, 1.4]),
+    colors: [WAX_DEEP],
+    light: 0.9,
+    outer: 0,
+    painted: {},
   },
 ]
 
@@ -125,31 +132,71 @@ const bands: Glass = [
   })),
 ]
 
-/** Hair as high as a heap of files, for all of her spectacles to lean on. */
+/** One roll of her wig, seen from its end. */
+const rollOf = (x: number, y: number, size: number): Shape => ({
+  points: disc(x, y, size * 1.25, size),
+  colors: [VELLUM],
+  light: 1.3,
+  outer: 4,
+  painted: vellum(
+    [
+      line(
+        Array.from({ length: 11 }, (_, i) => i * 0.8).flatMap((turn) => [
+          x + Math.cos(turn) * size * (0.12 + turn * 0.08) * 1.2,
+          y + Math.sin(turn) * size * (0.12 + turn * 0.08),
+        ]),
+        2.6,
+        { strength: 0.7 },
+      ),
+    ],
+    7,
+  ),
+})
+
+/** A wig such as the law wears, and under it a small face that has read everything. */
 const head: Glass = [
   {
     points: soften([
-      -40, 2, -46, -26, -36, -52, -27, -80, -10, -97, 12, -97, 28, -80, 37, -52,
-      46, -26, 40, 2, 18, 13, -18, 13,
+      -46, 8, -56, -22, -50, -54, -38, -82, -16, -99, 16, -99, 38, -82, 50, -54,
+      56, -22, 46, 8, 20, 14, -20, 14,
     ]),
     colors: [VELLUM],
-    light: 1.16,
+    light: 1.25,
     outer: 6,
     painted: vellum(
-      [
-        // Her hair goes up at both sides.
-        ...([-1, 1] as const).flatMap((side) => [
-          line([side * 40, -12, side * 36, -46, side * 21, -84], 3.4),
-          line([side * 44, -24, side * 37, -56, side * 26, -76], 2.4, {
-            strength: 0.6,
-          }),
-        ]),
-        line([-9, 3, 0, 0, 9, 3], 3.6),
-        line([-3, 8, 4, 8], 2, { strength: 0.6 }),
-      ],
-      16,
+      ([-1, 1] as const).flatMap((side) => [
+        line([side * 6, -97, side * 14, -88, side * 30, -72], 3),
+        line([side * 20, -95, side * 36, -74, side * 42, -56], 3, {
+          strength: 0.6,
+        }),
+      ]),
+      14,
     ),
   },
+  {
+    points: soften([
+      -38, -30, -36, -58, -20, -76, 0, -68, 20, -76, 36, -58, 38, -30, 28, -2,
+      12, 15, -12, 15, -28, -2,
+    ]),
+    colors: ["#e6a8dc"],
+    light: 1.2,
+    outer: 5,
+    painted: {
+      deep: "#6a2c9c",
+      high: "#ffe6f4",
+      round: 12,
+      strokes: [
+        // She has never said yes at once.
+        line([-9, 4, 0, 0, 9, 4], 4),
+        line([-4, 9, 5, 9], 2.4, { strength: 0.6 }),
+      ],
+    },
+  },
+  ...([-1, 1] as const).flatMap((side) => [
+    rollOf(side * 45, -49, 11),
+    rollOf(side * 51, -25, 13),
+    rollOf(side * 48, 1, 14),
+  ]),
 ]
 
 /** A knot, with the pens in it that she can't find. */
@@ -181,25 +228,27 @@ const knot: Glass = [
   },
 ]
 
-const eyesIn = (looks: readonly Look[], isHot = false): Glass =>
-  PAIRS.flatMap(({ y, aside, size }, i) => [
-    {
-      points: limb([-aside, y - 2, 0, y - 5, aside, y - 2], [2, 2.4, 2]),
-      colors: [BRASS],
-      light: 1.2,
-      outer: 2,
-      painted: { deep: BRASS_DEEP, high: BRASS_HIGH, round: 2 },
-    },
-    ...([-1, 1] as const).flatMap((side): Shape[] => [
+const eyesIn = (looks: readonly Look[], isHot = false): Glass => [
+  {
+    points: limb([-8, -27, 0, -31, 8, -27], [2.6, 3, 2.6]),
+    colors: [BRASS],
+    light: 1.3,
+    outer: 2.6,
+    painted: { deep: BRASS_DEEP, high: BRASS_HIGH, round: 2 },
+  },
+  ...PAIRS.flatMap(({ y, aside, size }, i) =>
+    ([-1, 1] as const).flatMap((side): Shape[] => [
+      // Only the two that she reads with have spectacles.
       {
-        points: disc(side * aside, y, size * 1.42),
-        colors: [BRASS],
-        light: 1.25,
-        outer: 3,
-        painted: { deep: BRASS_DEEP, high: BRASS_HIGH, round: 3 },
+        points: disc(side * aside, y, size * (i === 0 ? 1.34 : 1.3)),
+        colors: [i === 0 ? BRASS : NIGHT],
+        light: i === 0 ? 1.35 : 0.6,
+        outer: i === 0 ? 3 : 0,
+        painted:
+          i === 0 ? { deep: BRASS_DEEP, high: BRASS_HIGH, round: 3 } : {},
       },
       {
-        points: disc(side * aside, y, size * 1.14),
+        points: disc(side * aside, y, size * 1.1),
         colors: [NIGHT],
         light: 0.6,
         outer: 0,
@@ -209,7 +258,7 @@ const eyesIn = (looks: readonly Look[], isHot = false): Glass =>
         {
           x: side * aside,
           y,
-          size: size * 0.9,
+          size: size * 0.92,
           color: isHot ? "#ff4a24" : "#8fe070",
           high: isHot ? "#ffc070" : "#f6ffd0",
           inward: side < 0 ? 1 : -1,
@@ -217,7 +266,8 @@ const eyesIn = (looks: readonly Look[], isHot = false): Glass =>
         looks[i % looks.length],
       ),
     ]),
-  ])
+  ),
+]
 
 const LOOKS = {
   calm: eyesIn(["calm"]),
@@ -229,37 +279,53 @@ const LOOKS = {
   dazed: eyesIn(["dazed", "wide"]),
 }
 
-/** From her hip to her knee: the holder of a pen. */
+/** From her hip to her knee: wax, as thick as it runs, with a ball of brass at its end. */
 const thighOf = (long: number, isNear: boolean): Glass => [
   {
-    points: limb([-2, 0, long * 0.5, 0, long, 0], [10, 9, 7]),
+    points: limb(
+      [-3, 0, long * 0.3, -2, long * 0.7, -1, long, 0],
+      [9, 13, 9, 6],
+    ),
     colors: isNear ? [WAX_LIT] : [WAX],
-    light: isNear ? 1.2 : 0.86,
+    light: isNear ? 1.3 : 0.9,
     outer: 5,
     painted: wax(
-      [line([long * 0.2, -3, long * 0.8, -2], 2.6, { paint: "light" })],
-      7,
+      [line([long * 0.12, -5, long * 0.75, -4], 3.6, { paint: "light" })],
+      8,
     ),
   },
 ]
 /** From her knee to the floor: the pen itself, and its nib, which is never dry. */
 const penOf = (long: number, isNear: boolean): Glass => [
   {
-    points: limb([-3, 0, long * 0.4, 0, long - 30, 0], [8, 7.4, 6]),
-    colors: isNear ? [VELLUM] : ["#cfaec8"],
-    light: isNear ? 1.24 : 0.84,
-    outer: 5,
-    painted: vellum(
-      [line([8, -2, long * 0.6, -2], 2.4, { paint: "light" })],
-      6,
+    points: limb(
+      [-4, 0, long * 0.2, 0, long * 0.5, 0, long - 36, 0],
+      [7, 10.5, 8.5, 6],
     ),
+    colors: isNear ? [INK] : ["#3c3ca0"],
+    light: isNear ? 1.4 : 0.95,
+    outer: 5,
+    painted: {
+      deep: "#1a1470",
+      high: "#dce6ff",
+      round: 7,
+      strokes: [line([4, -3, long * 0.55, -2], 3.4, { paint: "light" })],
+    },
+  },
+  {
+    points: disc(0, 0, 9.5),
+    colors: [BRASS],
+    light: isNear ? 1.35 : 0.95,
+    outer: 4.4,
+    painted: { deep: BRASS_DEEP, high: BRASS_HIGH, round: 6 },
   },
   {
     points: [
-      long - 34, -8, long - 22, -8.5, long - 1, 0, long - 22, 8.5, long - 34, 8,
+      long - 40, -8, long - 35, -8, long - 24, -9.5, long - 1, 0, long - 24,
+      9.5, long - 35, 8, long - 40, 8,
     ], // prettier-ignore
     colors: [BRASS],
-    light: isNear ? 1.25 : 0.9,
+    light: isNear ? 1.4 : 0.95,
     outer: 4.4,
     isSharp: true,
     painted: {
@@ -267,8 +333,9 @@ const penOf = (long: number, isNear: boolean): Glass => [
       high: BRASS_HIGH,
       round: 5,
       strokes: [
-        line([long - 25, 0, long - 3, 0], 2.2),
-        spot([long - 11, -4, long - 1, 0, long - 11, 4], INK),
+        line([long - 35, -8, long - 35, 8], 2.4, { width: [2.4] }),
+        line([long - 23, 0, long - 3, 0], 2.2),
+        spot(disc(long - 24, 0, 2.6), "ink"),
       ],
     },
   },
@@ -415,7 +482,7 @@ export const notarantula: FoeGlass = {
       points: Math.PI / 2,
       glass: foreArm,
     },
-    belly: { isLost: true, at: [-42, -92], late: 0.12, glass: belly },
+    belly: { isLost: true, at: [-46, -98], late: 0.12, glass: belly },
     ...legsIn(true),
     chest: { isLost: true, at: [16, -100], glass: chest },
     head: { isLost: true, on: "chest", at: [6, -32], late: 0.1, glass: head },
@@ -431,7 +498,7 @@ export const notarantula: FoeGlass = {
     eyes: {
       isLost: true,
       on: "head",
-      at: [5, 0],
+      at: [1, 0],
       blinks: true,
       looks: {
         idle: LOOKS.calm,
