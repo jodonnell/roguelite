@@ -6,7 +6,6 @@ import {
   bookIn,
   ECHO_STEPS,
   foldOf,
-  heardIn,
   type Line,
   recordIn,
 } from "@/src/sim/record"
@@ -26,7 +25,7 @@ type Idea = IdeaOf<"recordHall">
 export const ideas = {
   /** All that hangs in the air is said at once: strike him, and be gone. */
   stop: { line: "You go on and on. Full stop." },
-  /** The cross turned round: the echo is the only place that isn't struck out. */
+  /** The cross turned round: where one has just been is all that isn't struck out. */
   stays: { line: "Today, only what is written stays." },
 } as const satisfies Record<Idea, unknown>
 
@@ -37,16 +36,13 @@ export const remember = (foe: Foe, run: Run) => {
   antic(foe, run, "has an idea", { x: foe.x, y: foe.y - foe.height })
 }
 
-/** He is proud of it: it comes at least so often, and for every cross. */
-const EVERY = 4
-
 /** What he does instead of what he always did. */
-export const ownWay = (foe: Foe, run: Run, attack: string): string => {
+export const ownWay = (foe: Foe, attack: string): string => {
   const { idea } = clerkOf(foe)
-  const isDue = attack === "cross" || foe.turns % EVERY === EVERY - 1
-  if (!idea || !isDue) return attack
-  // On that page the echo is far away, on the other side.
-  return idea === "stays" && bookIn(run)?.isMirrored ? attack : idea
+  if (!idea) return attack
+  // All that he has in his book comes at once with a full stop, so he needn't read it out.
+  const isIt = attack === "cross" || (idea === "stop" && attack === "reads")
+  return isIt ? idea : attack
 }
 
 /* The full stop. */
@@ -67,13 +63,16 @@ const sayAll = (book: Book): Book => {
   if (!last) return book
   // The first line that is kept was read in this step, or is out of the book.
   const missing = Array.from(
-    { length: Math.max(0, ECHO_STEPS - book.lines.length) },
+    { length: Math.max(0, book.after - book.lines.length) },
     (): Line => ({ ...last, blows: [], his: null, isSaid: true }),
   )
   const all = [...missing, ...book.lines]
   const lines = all.map((line, i): Line => {
     const from = 1 + (i - 1) * AT_ONCE
-    const said = i === 0 ? [] : all.slice(from, from + AT_ONCE)
+    const said =
+      i === 0
+        ? []
+        : all.slice(from, from + AT_ONCE).filter(({ isTold }) => isTold)
     const { his } = line
     const end = said.at(-1)
     if (!end) return { ...line, blows: [], his, isSaid: true }
@@ -82,6 +81,7 @@ const sayAll = (book: Book): Book => {
       blows: said.flatMap(({ blows }) => blows),
       weight: Math.max(...said.map(({ weight }) => weight)),
       his,
+      isTold: true,
       isSaid: said.every(({ isSaid }) => isSaid),
     }
   })
@@ -115,6 +115,8 @@ export const CLEAN = 112
 /** So long that even a horse in full gallop can turn round and be back. */
 export const STAYS_WINDUP = 82
 const STAYS_STEPS = 14
+/** It is where the hero was so many steps before he began. */
+const STAYS_BEFORE = 9
 
 const stays: Attack = {
   windupSteps: STAYS_WINDUP,
@@ -123,9 +125,7 @@ const stays: Attack = {
   aim(foe, run) {
     if (foe.moodSteps > 1) return
     const book = bookIn(run)
-    const steps = STAYS_WINDUP - foe.moodSteps + 1
-    const line = book && heardIn(book, steps, foldOf(run))
-    const { x } = line?.hero ?? run.hero
+    const { x } = book?.lines.at(-STAYS_BEFORE)?.hero ?? run.hero
     const edge = CELL + CLEAN
     foe.aimX = Math.max(edge, Math.min(2 * foldOf(run) - edge, x))
   },
@@ -136,9 +136,6 @@ const stays: Attack = {
 }
 
 export const newIdeas: Readonly<Record<Idea, Attack>> = { stop, stays }
-
-/** All of that page isn't one word, and would be heard wherever he is. */
-export const isNotTakenDown = ({ attack }: Foe) => attack === "stays"
 
 /** A round blot, as it is hit: three boxes are nearly one. */
 const stopAt = (x: number, y: number): Box[] =>

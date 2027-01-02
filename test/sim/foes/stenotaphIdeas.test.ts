@@ -5,7 +5,13 @@ import { setMood } from "@/src/sim/foes/foe"
 import { ideas } from "@/src/sim/foes/stenotaphIdeas"
 import type { IdeaOf } from "@/src/sim/ideas"
 import { type HeroName, heroes } from "@/src/sim/heroes"
-import { bookIn, ECHO_STEPS, foldOf, turnPage } from "@/src/sim/record"
+import {
+  bookIn,
+  ECHO_STEPS,
+  foldOf,
+  hasBlows,
+  turnPage,
+} from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { harmsOf } from "@/src/sim/stepFoes"
 import { atBoss, play, playUntil, withIdea } from "../play"
@@ -16,6 +22,7 @@ import {
   him,
   standBy,
   strikeAndGo,
+  takesNotes,
   told,
   wait,
 } from "./taking"
@@ -64,16 +71,15 @@ it.each(IDEAS)("has him do it again and again: %s", (idea) => {
   const seen: string[] = []
   foe.attack = "ready"
   setMood(foe, "idle")
-  let { turns } = foe
-  for (let i = 0; i < 4000 && seen.length < 12; i += 1) {
+  let was = ""
+  for (let i = 0; i < 4000; i += 1) {
     run.hero.safeSteps = 99
     play(run, {}, 1)
-    if (foe.turns !== turns) seen.push(foe.attack)
-    turns = foe.turns
+    const now = `${foe.mood} ${foe.attack}`
+    if (foe.mood === "windup" && now !== was) seen.push(foe.attack)
+    was = now
   }
-  for (let i = 0; i + 4 <= seen.length; i += 1) {
-    expect(seen.slice(i, i + 4)).toContain(idea)
-  }
+  expect(seen.filter((one) => one === idea).length).toBeGreaterThan(2)
   expect(new Set(seen).size).toBeGreaterThan(2)
 })
 
@@ -81,11 +87,16 @@ describe("his full stop", () => {
   it.each(NAMES)("says at once what a %s has just written", (hero) => {
     const run = thinking("stop", hero)
     const { step } = run
-    begin(run, "stop")
     strikeAndGo(run, -NEAR)
+    const isWritten = (now: Run) => {
+      const book = bookIn(now)
+      return !!book && hasBlows(book)
+    }
+    playUntil(run, isWritten, {}, 60)
+    begin(run, "stop")
     const { health } = him(run)
     playUntil(run, () => him(run).attack === "caught", {}, ECHO_STEPS)
-    // Sooner than an echo would come of the first blow that is possible.
+    // Sooner than he would have read it out.
     expect(run.step - step).toBeLessThan(ECHO_STEPS)
     expect(health - him(run).health).toBeGreaterThan(20)
   })
@@ -93,11 +104,13 @@ describe("his full stop", () => {
   it("strikes whoever still stands in its own words", () => {
     const run = thinking("stop")
     standBy(run, -500)
+    takesNotes(run)
     play(run, { attack: true }, 1)
     play(run, {}, 25)
     begin(run, "stop")
     const { hero } = run
     // Where it has just struck, and out of the way of the stop.
+    hero.safeSteps = 1000
     playUntil(run, isIn("stop", "strike"))
     Object.assign(hero, { x: hero.x + 60, safeSteps: 0 })
     him(run).aimX = 200
@@ -127,7 +140,7 @@ describe("his full stop", () => {
 
   it("can be said with nothing written", () => {
     const run = thinking("stop")
-    turnPage(run, { isMirrored: false, hasHis: false })
+    turnPage(run, ECHO_STEPS)
     begin(run, "stop")
     playUntil(run, isIn("stop", "rest"))
   })
@@ -144,15 +157,14 @@ describe("what is written stays", () => {
     return run
   }
 
-  it("spares only the place of the echo", () => {
+  it("spares only the place where the hero was as he began", () => {
     const run = crossedOut("bellguard", 40)
+    const { x } = run.hero
     playUntil(run, isIn("stays", "strike"))
-    const { read } = bookIn(run) ?? {}
-    if (!read) throw new Error("There is no echo")
-    run.hero.x = read.hero.x
+    run.hero.x = x
     expect(isClear(run)).toBe(true)
     for (const far of [-300, 300]) {
-      run.hero.x = read.hero.x + far
+      run.hero.x = x + far
       expect(isClear(run)).toBe(false)
     }
   })
@@ -164,7 +176,7 @@ describe("what is written stays", () => {
     for (const cracks of [0, 2]) {
       const run = crossedOut(hero, 60)
       him(run).cracks = cracks
-      him(run).health *= 1 - cracks * 0.24
+      him(run).health *= 1 - cracks * 0.33
       // It runs on for a while before it knows what to do.
       play(run, { right: true }, 16)
       const events: GameEvent[] = []
@@ -189,32 +201,5 @@ describe("what is written stays", () => {
       playUntil(run, isIn("stays", "rest"))
       expect(run.hero.health).toBe(health)
     }
-  })
-
-  it("isn't taken down as a word of his own", () => {
-    const run = thinking("stays")
-    turnPage(run, { isMirrored: false, hasHis: true })
-    begin(run, "stays")
-    run.hero.safeSteps = 1e4
-    playUntil(run, isIn("stays", "rest"))
-    wait(run)
-    expect(told(play(run, {}, ECHO_STEPS + 20))).not.toContain("own word")
-  })
-
-  it("leaves the cross where the echo is on the other side", () => {
-    const run = thinking("stays")
-    him(run).cracks = 1
-    turnPage(run, { isMirrored: true, hasHis: false })
-    him(run).health *= 0.7
-    run.hero.safeSteps = 1e6
-    const seen = new Set<string>()
-    him(run).attack = "ready"
-    setMood(him(run), "idle")
-    play(run, {}, 3000, () => {
-      seen.add(him(run).attack)
-      return seen.has("cross")
-    })
-    expect(seen).toContain("cross")
-    expect(seen).not.toContain("stays")
   })
 })

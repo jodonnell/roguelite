@@ -65,7 +65,7 @@ import { holdOnLedges } from "@/src/sim/stepFurniture"
 import { boatIn, horseIn, mindOf, statsIn, swarmIn, thinkOn } from "./mind"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { ShotLook } from "@/src/sim/shots"
-import { recordFor, strikeAt } from "./record"
+import { recordFor } from "./record"
 import { nobodyIn } from "@/src/sim/foes/nobodyMind"
 import { lampToStrike, STRIKES_LAMP } from "./lamp"
 import { isInFreePan, landingOn, slamInPan, spotsOverPan } from "./scales"
@@ -756,8 +756,6 @@ export const createBot = (
         const seen = sight.foes.find((foe) => foe.id === id)
         if (!seen) return []
         if (!isWise) return boxesOf(seen)
-        const instead = strikeAt(run, seen)
-        if (instead) return [instead]
         return pageInstead(seen) ?? boxesInstead(run, seen) ?? boxesOf(seen)
       })
       // From some places it just gets there, or the foe comes nearer.
