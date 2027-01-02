@@ -60,6 +60,17 @@ describe("the biter", () => {
   })
 })
 
+describe("a biter that has missed", () => {
+  it("is stuck in the floor by its teeth", () => {
+    const run = runIn(ROOM)
+    playUntil(run, () => mood(run) === "strike")
+    run.hero.x += 6 * CELL * (run.hero.x < 15 * CELL ? 1 : -1)
+    playUntil(run, () => mood(run) === "rest")
+    expect(biterOf(run).attack).toBe("stuck")
+    expect(biterOf(run).y).toBe(8 * CELL)
+  })
+})
+
 describe("a biter that hits a wall", () => {
   const strikeAtWall = () => {
     const run = runIn(ROOM)

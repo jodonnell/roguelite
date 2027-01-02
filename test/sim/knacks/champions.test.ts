@@ -42,7 +42,7 @@ describe("a champion that isn't at its trick", () => {
   const stopped = (deed: string, isLord: boolean) => {
     const [hero, act] = DEEDS[deed]
     const run = alone(hero)
-    const foe = (isLord ? putLord : put)(run, "leaflet", 2.5)
+    const foe = (isLord ? putLord : put)(run, "biter", 2.5)
     // It would have to think of something first.
     foe.moodSteps = -10_000
     const { x } = foe
