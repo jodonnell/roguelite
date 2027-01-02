@@ -81,10 +81,13 @@ const besideOf = (
   const nearer = swarm.filter(
     (one) => one !== swinging && one.mood === "idle" && isNearer(one),
   )
-  const aside = way * (1 + nearer.length) * APART
-  // Where there is a wall, it goes round to the other side.
-  const isShut = isStoneAt(grid, swinging.x + aside + way * foe.width, foe.y)
-  return swinging.x + (isShut ? -aside : aside)
+  const isOpen = (aside: number) =>
+    !isStoneAt(grid, swinging.x + aside + Math.sign(aside) * foe.width, foe.y)
+  const next = way * APART
+  // Right at a wall it goes round to the other side.
+  if (!isOpen(next)) return swinging.x - next
+  const aside = next * (1 + nearer.length)
+  return swinging.x + (isOpen(aside) ? aside : next)
 }
 
 /**
@@ -103,6 +106,7 @@ export const dingle: FoeKind = {
   flies: true,
   swarm: 4,
   gold: 4,
+  oneAtATime: true,
   goesWith: ["buttress", "rodomontade", "dandelord", "omnibus", "candleback"],
   parts: spreadOf,
   act(foe, run) {
