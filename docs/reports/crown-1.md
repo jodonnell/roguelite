@@ -28,9 +28,10 @@ Films: `npm run film champion-puddlewick`, and so on.
 | Duke Butterhands                 | 59 of 60    | 58 of 60   | 23.5 → 21.5 | 14.0 → 13.8 |
 | Old Cornerstone                  | 43 of 44    | 43 of 44   | 18.4 → 18.4 | 12.7 → 12.7 |
 
-- About as hard as before: the differences are within chance. The Chancellor's rules are the same as before, but for harmless boxes at his arms; without those the bot wins no more often. Wind-ups are longer: Nanny Drip 62 steps (was 54), Many Returns 60 (was 50), the Duke 62 (was 50). Nanny Drip's drops do 8 harm, not 12.
-- Two jobs beside this one, crown-2 and crown-3, have moved the greeting off the face, and taken out "Enough!" and the red under loose stones. I left those to them; all three join without a clash today. Until they are in, the greeting still covers the Count's face.
+- About as hard as before: the differences are within chance. The Chancellor's rules are the same as before, but for harmless boxes at his arms; without those the bot wins no more often. Wind-ups are longer: Nanny Drip 62 steps (was 54), Many Returns 60 (was 50), the Duke 62 (was 50). Nanny Drip's drops do 8 harm, not 12. After the fights were counted, the far sparks of Many Returns became a little slower.
+- Two jobs beside this one, crown-2 and crown-3, have moved the greeting off the face, and taken out "Enough!" and the red under loose stones. I left those to them, and each joins with mine without a clash today (they clash with each other in `greeting.ts`). Until they are in, the greeting still covers the Count's face.
 - Shared lines: `dress.ts` (`own` and `prize`, at its end), `figure.ts` (`crown`), `falls.ts`, `crowns.ts`, `feats.ts`, sounds in `lords.ts` and `tricks.ts`, and exports in the files of four kinds.
 - Seen elsewhere, and left: red rings on the floor under falling shots, and red edges on them (shots-2). As Nanny Drip melts, an arm sinks through the floor (`comeApart.ts`). A hit whitens all of a monster, which hides its wind-up from whoever hits fast.
 - The Duke's slide uphill is a close thing: at 60 or 64 steps of wind-up the test bot can't jump it, at 62 it can.
+- This branch has the work of anim-slipsmith and anim-buttress in it.
 - Nobody has played them by hand or heard their sounds.
