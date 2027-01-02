@@ -328,6 +328,7 @@ export const tallboy: FurnitureLook = {
       ...momentAt(run, HEAD_AT),
       plight,
       hand: now.sleeve,
+      ends: piece.state === "ends" ? piece.steps : -1,
     })
 
     return {
