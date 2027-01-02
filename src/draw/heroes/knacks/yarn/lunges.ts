@@ -5,12 +5,13 @@ import { INK } from "../../../look"
 type Lunge = Readonly<{
   from: PointData
   to: PointData
-  wide: number
   colors: readonly string[]
-}> & { age: number }
+}> & { age: number; wide: number }
 
 const LIFE = 11
 const PANES = 6
+/** Of several at once only the last is wide. The others get this slim, or they hide whoever they hit. */
+const SLIM = 8
 
 const drawLunge = (g: Graphics, lunge: Lunge, alpha: number) => {
   const { from, to, colors } = lunge
@@ -23,6 +24,7 @@ const drawLunge = (g: Graphics, lunge: Lunge, alpha: number) => {
   const widthAt = (part: number) =>
     part < 0.72 ? wide * (part / 0.72) ** 0.8 : wide * ((1 - part) / 0.28)
   const gone = age ** 1.6
+  const lead = Math.min(3, lunge.wide / 5)
   const place = (part: number, side: number) => [
     from.x + along.x * far * part - along.y * widthAt(part) * side,
     from.y + along.y * far * part + along.x * widthAt(part) * side,
@@ -49,7 +51,11 @@ const drawLunge = (g: Graphics, lunge: Lunge, alpha: number) => {
     if (start >= end) continue
     g.poly(outline(start, end)).fill(colors[i % colors.length])
     g.poly(outline(start, end, 0.4)).fill({ color: "#ffffff", alpha: 0.5 })
-    g.poly(outline(start, end)).stroke({ color: INK, width: 3, join: "round" })
+    g.poly(outline(start, end)).stroke({
+      color: INK,
+      width: lead,
+      join: "round",
+    })
   }
 }
 
@@ -57,6 +63,7 @@ export const createLunges = () => {
   let lunges: Lunge[] = []
   return {
     add(lunge: Omit<Lunge, "age">) {
+      for (const older of lunges) older.wide = Math.min(older.wide, SLIM)
       lunges.push({ ...lunge, age: 0 })
     },
     step() {
