@@ -116,6 +116,8 @@ export const beginFight = (job: Judged) => {
     part,
     last: part,
     lord: at < 0 ? undefined : boss,
+    // Whoever is as poor as `spent` says may be the first to get there.
+    beaten: spent ? {} : { [boss]: 1 },
   })
   const [{ door }] = run.castle.rooms[run.castle.boss].exits
   if (at < 0) enterBoss(run, boss)

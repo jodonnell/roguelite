@@ -1,6 +1,6 @@
 import type { Foe, GivesUp } from "@/src/sim/foes/foe"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
-import { isLuckyOne } from "@/src/sim/lucky/lucky"
+import { isAfterLucky, isLuckyOne } from "@/src/sim/lucky/lucky"
 import type { Room, Run } from "@/src/sim/state"
 
 /*
@@ -70,9 +70,25 @@ export const patienceFor = (gold: number): number => {
   return slow * (quick / slow) ** hungerFor(gold) * STEPS_PER_MINUTE
 }
 
+/**
+ * With less gold than this, nobody is worth its while: it neither comes, nor minds who walks
+ * in on it. It is what one would go home with.
+ */
+export const WORTH_IT = 300
+export const isWorthIt = ({ gold }: Pick<Run, "gold">): boolean =>
+  gold >= WORTH_IT
+
 /** The hunter, if it is in the castle and nobody has beaten it. */
 export const hunterOf = ({ hunter }: Pick<Run, "hunter">): Hunter | null =>
   hunter && !hunter.isBeaten ? hunter : null
+
+/** Why it wants nothing of the hero now. */
+export const whyItGoes = (
+  run: Pick<Run, "hunter" | "lucky" | "gold">,
+): GivesUp => {
+  if (isAfterLucky(run)) return "lucky"
+  return run.hunter?.gaveUp ?? (isWorthIt(run) ? "lost" : "poor")
+}
 
 /** Whether it is in the room of the hero. */
 export const isHere = (run: Pick<Run, "hunter" | "at">): boolean =>

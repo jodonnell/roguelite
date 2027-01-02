@@ -1,5 +1,5 @@
 import { Graphics } from "pixi.js"
-import { hunterOf, sightOf } from "@/src/sim/hunter/hunter"
+import { hunterOf, isWorthIt, sightOf } from "@/src/sim/hunter/hunter"
 import type { Run } from "@/src/sim/state"
 import { INK } from "../look"
 
@@ -8,10 +8,12 @@ const WIDE = 14
 const HIGH = 8
 /** Below this it is fast asleep, and only a line. */
 const ASLEEP = 0.08
+/** As soon as there is enough in the purse, it is at least as open as this. */
+const AWAKE = 0.35
 
 /**
  * The coin at the purse has an eye, which opens as the hunter gets hungry. So one sees how
- * soon it comes. It is red once it is on its way.
+ * soon it comes. It sleeps until there is enough in the purse, and is red once it is on its way.
  */
 export const createPurseEye = () => {
   const view = new Graphics()
@@ -28,7 +30,9 @@ export const createPurseEye = () => {
       // It closes as the hunter loses the trail.
       const wanted = isHunting
         ? 0.2 + 0.95 * sightOf(run)
-        : hunter.appetite * 0.9
+        : isWorthIt(run)
+          ? Math.max(AWAKE, hunter.appetite * 0.9)
+          : 0
       open += (wanted - open) * (1 - Math.exp(-seconds * 5))
       // It blinks now and then, more often as it wakes.
       const blink = Math.sin(time * (0.7 + open)) > 0.992 ? 0.1 : 1

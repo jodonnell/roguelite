@@ -1,5 +1,6 @@
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../stage"
 import type { Run } from "@/src/sim/state"
+import { whyItGoes } from "@/src/sim/hunter/hunter"
 import { goesLine } from "../hunter/telling"
 import type { Shows } from "./show"
 
@@ -24,7 +25,8 @@ export const hunter: Pick<Shows, "hunter"> = {
     const { after, send, say } = tools
     const at = { x, y }
     const sayWhy = () => {
-      const why = farewell(run)
+      // That it wants nothing of the poor is said large, in `hunter/arrival.ts`.
+      const why = whyItGoes(run) === "poor" ? null : farewell(run)
       if (why) say(why.text, why.at, { color: "#ffd98a" })
     }
     switch (what) {
