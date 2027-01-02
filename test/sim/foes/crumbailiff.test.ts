@@ -3,7 +3,7 @@ import { boxOf, overlaps } from "@/src/sim/body"
 import { matOf } from "@/src/sim/foes/crumbailiff"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { boxesOf } from "@/src/sim/stepFoes"
+import { boxesOf, harmsOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const ROOM = `
@@ -80,6 +80,16 @@ describe("the crumbailiff", () => {
     expect(pins[farthest]).toBeLessThan(left + CELL)
     expect(pins[farthest]).toBeGreaterThanOrEqual(left)
     expect(pins.at(-1)).toBeGreaterThan(left + 1.5 * CELL)
+  })
+
+  it("is far larger as it winds up, and harmless until it lets go", () => {
+    const run = runIn(ROOM)
+    const { left } = matIn(run)
+    const highest = () => Math.min(...boxesOf(bailiffOf(run)).map((b) => b.top))
+    const before = highest()
+    waitAt(run, left + CELL, () => mood(run) === "windup")
+    expect(FLOOR - highest()).toBeGreaterThan(1.4 * (FLOOR - before))
+    expect(harmsOf(bailiffOf(run))).toHaveLength(1)
   })
 
   it("hurts with its pin who doesn't jump it", () => {

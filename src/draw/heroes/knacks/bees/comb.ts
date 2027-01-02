@@ -1,9 +1,11 @@
 import type { Graphics } from "pixi.js"
 import { INK } from "@/src/draw/look"
 import { hasHoney } from "@/src/sim/heroes/knacks/bees/bee"
+import { BEES_TO_GUARD, settledIn } from "@/src/sim/heroes/knacks/bees/guard"
 import type { Run } from "@/src/sim/state"
 
 const SIDES = 6
+const SIDES_PER_BEE = SIDES / BEES_TO_GUARD
 const HALF = { wide: 62, high: 70 }
 const STING = { long: 17, wide: 7 }
 
@@ -30,7 +32,7 @@ const drawStings = (
 }
 
 /**
- * A cell of a comb around her, two of its sides for each bee at home. Once it is shut,
+ * A cell of a comb around her, two of its sides for each bee that has settled. Once it is shut,
  * they would take the next blow for her: so one sees it, and what one more bee costs.
  * With honey on somebody it grows stings, as then they would strike back as well.
  */
@@ -40,11 +42,7 @@ export const drawComb = (comb: Graphics, run: Run, x: number, y: number) => {
   const { knack } = hero
   if (knack?.of !== "beekeeper" || run.ending) return
   if (rooms[at].foes.length === 0 || run.finds.tallies.teacupStorm) return
-  const isFlown = knack.lift?.foe === null
-  const home = knack.bees.filter(
-    ({ task }) => task === "home" || (isFlown && task === "carry"),
-  ).length
-  const sides = Math.min(SIDES, home * 2)
+  const sides = Math.min(SIDES, settledIn(knack).length * SIDES_PER_BEE)
   const isShut = sides === SIDES
   const middle = y - hero.height * 0.62
   const corner = (i: number) => {

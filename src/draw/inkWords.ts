@@ -7,6 +7,7 @@ import {
   ruledBox,
   SHOCK_REACH,
 } from "@/src/sim/foes/stenotaphAttacks"
+import { stepsToStrike } from "@/src/sim/foes/stenotaph"
 import { type Book, heardIn } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { clamp01, mix } from "./between"
@@ -158,12 +159,18 @@ const slash = (
   ]).fill(paint)
 }
 
+/** So long he only notices, and writes nothing. */
+const NOTICES = 7
+/** So many steps before he strikes, what he has written begins to swell. */
+const SWELLS = 38
+
+/** How full of ink it is, from 0 to 1. */
+const fullOf = (foe: Foe, alpha: number) =>
+  clamp01(1 - (stepsToStrike(foe) - alpha) / SWELLS) ** 1.6
+
 /** Both strokes of the cross, the second after the first. */
-const paintCross = (
-  g: Graphics,
-  { aimX, aimY, mood, moodSteps }: Foe,
-  alpha: number,
-) => {
+const paintCross = (g: Graphics, foe: Foe, alpha: number) => {
+  const { aimX, aimY, mood, moodSteps } = foe
   const r = CROSS_REACH - 12
   const lines = [
     [aimX - r, aimY - r, aimX + r, aimY + r],
@@ -171,16 +178,16 @@ const paintCross = (
   ] as const
   const now = moodSteps + alpha
   if (mood === "windup") {
-    const part = clamp01(now / 26)
-    // It is only ink, until his pen has settled.
-    const isHot = clamp01((now - 30) / 14)
+    const part = clamp01((now - NOTICES) / 22)
+    // It is a thin line, and then it fills with ink, until it can't hold any more.
+    const full = fullOf(foe, alpha)
     lines.forEach(([x1, y1, x2, y2], i) => {
       const drawn = clamp01(part * 2 - i)
       if (drawn === 0) return
       const to = [mix(x1, x2, drawn), mix(y1, y2, drawn)] as const
-      slash(g, [x1, y1, ...to], 20, { color: DEEP, alpha: 0.7 })
-      slash(g, [x1, y1, ...to], 11, { color: INK, alpha: 0.95 })
-      slash(g, [x1, y1, ...to], 11, { color: DANGER, alpha: isHot })
+      slash(g, [x1, y1, ...to], 16 + 24 * full, { color: DEEP, alpha: 0.75 })
+      slash(g, [x1, y1, ...to], 8 + 18 * full, { color: INK, alpha: 0.95 })
+      slash(g, [x1, y1, ...to], 12 * full, { color: PALE, alpha: full })
     })
     return
   }
@@ -203,14 +210,15 @@ const paintRule = (g: Graphics, foe: Foe, alpha: number) => {
   const now = foe.moodSteps + alpha
   if (foe.mood === "windup") {
     // It is drawn from him to both sides, and then only waits.
-    const part = clamp01(now / 20)
+    const part = clamp01((now - NOTICES) / 20)
+    if (part === 0) return
     const from = mix(foe.x, left, part)
     const to = mix(foe.x, right, part)
-    const isHot = clamp01((now - 24) / 14)
+    const full = fullOf(foe, alpha)
     for (const [high, color, much] of [
-      [16, DEEP, 0.7],
-      [8, INK, 0.95],
-      [8, DANGER, isHot],
+      [13 + 17 * full, DEEP, 0.75],
+      [6 + 14 * full, INK, 0.95],
+      [9 * full, PALE, full],
     ] as const) {
       g.roundRect(from, middle - high / 2, to - from, high, high / 2).fill({
         color,
@@ -244,13 +252,9 @@ const paintRule = (g: Graphics, foe: Foe, alpha: number) => {
 /** His shadow, where he comes down: it is as wide as it shakes there. */
 const paintLanding = (g: Graphics, x: number, y: number, part: number) => {
   const wide = SHOCK_REACH * mix(0.45, 1, part)
-  g.ellipse(x, y - 3, wide + 10, 19 * mix(0.6, 1, part)).fill({
-    color: DANGER,
-    alpha: 0.75 * part,
-  })
-  g.ellipse(x, y - 3, wide, 13 * mix(0.6, 1, part)).fill({
+  g.ellipse(x, y - 3, wide, 16 * mix(0.6, 1, part)).fill({
     color: DEEP,
-    alpha: 0.5 + 0.4 * part,
+    alpha: 0.45 + 0.5 * part,
   })
 }
 
