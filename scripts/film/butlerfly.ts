@@ -9,6 +9,7 @@ import { PHASES } from "@/src/sim/foes/butlerfly"
 import { sendBack } from "@/src/sim/shotWays"
 import { createBot, LEVELS, type LevelName } from "../../test/bot/bot"
 import { outfitFor } from "../../test/bot/measure"
+import { createOneThing } from "../../test/bot/oneThing"
 import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
 
@@ -75,6 +76,15 @@ const does =
     return { game, steps: isHitBack ? 330 : 190, step }
   }
 
+/** Somebody walks up to him and only swings, with the health of a player who did so. */
+const stoodAt = (): Scene => {
+  const { game, run } = dinner("bellguard", { steps: 0 })
+  run.stats.health = 146
+  run.hero.health = 146
+  const hands = createOneThing(run, "strikes")
+  return { game, steps: 1100, step: () => stepRun(run, hands.input()) }
+}
+
 /** The Butlerfly, from when somebody comes to dinner until he sits down himself. */
 export const butlerflyFilms: Readonly<Record<string, () => Scene>> = {
   "butlerfly-does-cloche": does("cloche"),
@@ -87,6 +97,7 @@ export const butlerflyFilms: Readonly<Record<string, () => Scene>> = {
   "butlerfly-does-cloth": does("cloth", 1),
   "butlerfly-does-tray": does("tray", 1, true),
   "butlerfly-does-pudding": does("pudding", 2, true),
+  "butlerfly-stood-at": stoodAt,
   "butlerfly-meets": () => dinner("bellguard", {}),
   "butlerfly-above": () => dinner("foxglove", { skips: 1 }),
   // As one who is like a real player sees him.
