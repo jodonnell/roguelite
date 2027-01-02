@@ -5,20 +5,20 @@ import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, patrol, setMood, turnToHero } from "./foe"
 
-const WIDTH = 66
-/** With its rod pulled in it is lower than any hero, and with that out it is higher. */
-const HEIGHT = 92
-const ROD = 98
+const WIDTH = 74
+/** With its neck pulled in it is lower than any hero, and with that out twice as high. */
+const HEIGHT = 94
+const ROD = 176
 /** It slides into itself within so many steps. */
 const DUCK_STEPS = 9
-const ROD_WIDTH = 26
+const ROD_WIDTH = 72
 const HOBBLE_SPEED = 0.9
 const NOTICES = 11 * CELL
 const NOTICES_ABOVE = 8 * CELL
 const IDLE_STEPS = 80
 const WINDUP_STEPS = 78
 /** So long before it comes, the lightning has chosen its place. */
-const SET_STEPS = 22
+const SET_STEPS = 28
 /** One that is startled is struck so soon: just time enough to get away from it. */
 const STARTLED_STEPS = 42
 const STRIKE_STEPS = 14
@@ -105,9 +105,9 @@ export const strikeFoes = (foe: Foe, bolt: Bolt, run: Run) => {
 }
 
 /**
- * A lightning rod that has never met anybody higher than itself, and says so. When
- * thunder comes it ducks. Lightning strikes whoever has the highest head: be lower than
- * the others, or make it jump.
+ * A lightning rod as tall as a house, with its nose in the air. When thunder comes it
+ * pulls its neck in. Lightning strikes whoever has the highest head: step aside, or hit
+ * it, and its own head shoots up.
  */
 export const rodomontade: FoeKind = {
   name: "Rodomontade",
@@ -120,7 +120,7 @@ export const rodomontade: FoeKind = {
   touch: 17,
   gold: 13,
   // Those that fly are higher than a hero, and one makes heroes jump.
-  goesWith: ["dandelord", "dingle", "sloshpot"],
+  goesWith: ["dandelord", "dingle", "buttress"],
   fits,
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === "struck" ? 1.6 : 1,
