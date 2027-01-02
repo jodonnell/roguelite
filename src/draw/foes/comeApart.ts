@@ -259,7 +259,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   dandelord: {
     most: "bursts",
     but: {
-      sails: ["nearLeaf", "farLeaf", "nearRoot", "farRoot", "ruff", "bow"],
+      sails: ["nearHand", "farHand", "nearTail", "farTail", "ruff", "bow"],
       springs: ["skull"],
     },
   },
@@ -269,13 +269,20 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   eavesdropper: {
     most: "springs",
-    but: { sails: ["bonnet", "nearEar", "farEar"], clatters: ["trumpet"] },
+    but: {
+      sails: ["bonnet", "nearEar", "farEar"],
+      clatters: ["horn", "tube", "bell"],
+    },
   },
   fortywink: {
     most: "bursts",
     but: { sails: ["cap", "tailTop", "tailEnd"], rises: ["bubble"] },
   },
-  gavelkind: { most: "topples", but: { springs: ["head"] }, apart: 3 },
+  gavelkind: {
+    most: "topples",
+    but: { springs: ["head", "capBack", "capFront"], sails: ["strap"] },
+    apart: 3,
+  },
   glimmer: { most: "rises" },
   tureen: {
     most: "clatters",
@@ -287,7 +294,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: {
       springs: ["lid"],
       topples: ["base", "middle", "box"],
-      sinks: ["gap"],
+      sinks: ["inside"],
     },
   },
   inglecrook: {
@@ -307,13 +314,16 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   lonesole: {
     most: "springs",
-    but: { sails: ["bow", "tongue"], topples: ["boot"] },
+    but: {
+      sails: ["tongue", "loopBack", "loopFront"],
+      topples: ["foot", "shaft"],
+    },
   },
   lumbago: {
     most: "topples",
     but: {
       sails: ["shade", "fringe", "shawl"],
-      springs: ["bulb", "cord"],
+      springs: ["bulb", "eyes", "cord"],
       clatters: ["cane"],
     },
     apart: 3,
@@ -321,7 +331,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   moonbob: {
     most: "topples",
-    but: { sails: ["cap"], clatters: ["bobble"] },
+    but: { sails: ["cap", "tail"], clatters: ["bobble"] },
     apart: 2,
   },
   omnibus: {
@@ -349,8 +359,11 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     apart: 3,
     isFromBelow: true,
   },
-  // Its sleeve sails off, and what was in it bounces.
-  rubric: { most: "springs", but: { sails: ["sleeve"] } },
+  // Rubber bounces, and what it had on its feet doesn't.
+  rubric: {
+    most: "springs",
+    but: { clatters: ["back", "backFar", "front", "frontFar"] },
+  },
   // Its eye goes back to where it came from.
   skylurk: {
     most: "clatters",
@@ -373,11 +386,18 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   // All air, to the last.
   sockdolager: { most: "sails", but: { clatters: ["hoop"], bursts: ["cuff"] } },
-  tapewyrm: { most: "springs", but: { clatters: ["pins"] }, apart: 4 },
+  tapewyrm: {
+    most: "springs",
+    but: { clatters: ["pin1", "pin2", "pin3", "pin4", "pin5"] },
+    apart: 4,
+  },
   // It ends as most eggs do: fried.
   yolkel: {
     most: "clatters",
-    but: { sinks: ["eyes", "mouth"], springs: ["farLeg", "nearLeg"] },
+    but: {
+      sinks: ["yolk", "eyes", "mouth"],
+      springs: ["farLeg", "nearLeg", "farWing", "nearWing"],
+    },
   },
   vespergilt: {
     most: "sails",

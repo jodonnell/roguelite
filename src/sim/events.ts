@@ -100,6 +100,8 @@ export type GameEvent = Readonly<
           | "toll"
           /** The floor flies up here, as a gavel said so. */
           | "verdict"
+          /** The point of a pencil is stuck in the floor. */
+          | "pricked"
           /** Something heavy rolls into a wall. */
           | "bonk"
           /** What was thrown is in the hand again. */

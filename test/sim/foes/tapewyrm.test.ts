@@ -3,7 +3,8 @@ import { foes } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { boxesOf } from "@/src/sim/stepFoes"
+import { AIMS, tapePartsOf } from "@/src/sim/foes/tapewyrm"
+import { boxesOf, harmsOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const wyrmOf = (run: Run) => {
@@ -73,9 +74,28 @@ describe("the tapewyrm", () => {
     run.hero.safeSteps = 1e6
     playUntil(run, is("strike", "reel"))
     playUntil(run, () => wyrmOf(run).mood === "rest", {}, 90)
-    expect(wyrmOf(run).x).toBeLessThan(3 * CELL)
+    expect(wyrmOf(run).x).toBeLessThan(1.1 * CELL + tapewyrm.width / 2)
     playUntil(run, is("windup", ""))
     expect(wyrmOf(run).facing).toBe(1)
+  })
+
+  it("can be hit in the hoop that it makes of itself", () => {
+    const run = runIn(ROOM)
+    playUntil(run, is("windup", ""))
+    const wyrm = wyrmOf(run)
+    const topOf = () => Math.min(...boxesOf(wyrm).map(({ top }) => top))
+    const before = topOf()
+    play(run, {}, AIMS.arched)
+    expect(topOf()).toBeLessThan(before)
+    expect(harmsOf(wyrm)).toHaveLength(1)
+  })
+
+  it("flies so low along its tape that a jump is enough", () => {
+    const run = runIn(ROOM)
+    run.hero.safeSteps = 1e6
+    playUntil(run, is("strike", "reel"))
+    const tops = harmsOf(wyrmOf(run)).map(({ top }) => top)
+    expect(Math.max(...tops)).toBeGreaterThan(FLOOR - tapewyrm.height)
   })
 
   it("hurts nobody with a tape that is only taut", () => {
@@ -107,7 +127,7 @@ describe("the tapewyrm", () => {
     playUntil(run, is("rest", "snapped"), {}, 40)
     play(run, {}, 40)
     expect(wyrmOf(run).y).toBeCloseTo(FLOOR)
-    expect(boxesOf(wyrmOf(run))).toHaveLength(1)
+    expect(tapePartsOf(wyrmOf(run))).toHaveLength(0)
     expect(tapewyrm.softness?.(wyrmOf(run))).toBeGreaterThan(1)
     run.hero.x = wyrmOf(run).x
     run.hero.y = FLOOR
@@ -124,7 +144,8 @@ describe("the tapewyrm", () => {
     const run = runIn(wide)
     run.hero.safeSteps = 1e6
     playUntil(run, is("strike", ""))
+    const { x } = wyrmOf(run)
     playUntil(run, is("rest", ""), {}, 60)
-    expect(wyrmOf(run).x).toBeGreaterThan(37 * CELL)
+    expect(wyrmOf(run).x).toBe(x)
   })
 })

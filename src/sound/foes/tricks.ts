@@ -26,7 +26,7 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
   ...lordVoices,
   biter: {
     windup(quick) {
-      const synth = slower(quick, 1.2)
+      const synth = slower(quick, 1.45)
       // It counts: its covers clap three times, as it will.
       for (const [i, after] of [0, 0.23, 0.46].entries()) {
         const clap = { after, length: 0.09 }
