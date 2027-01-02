@@ -14,8 +14,8 @@ const ROOM = `
 #.@.......l.....a..#
 ####################
 `
-const swarmed = () => {
-  const run = runIn(ROOM)
+const swarmed = (picture = ROOM) => {
+  const run = runIn(picture)
   const room = run.rooms[run.at]
   return { room }
 }
@@ -37,6 +37,13 @@ describe("a swarm", () => {
         if (other !== one)
           expect(overlaps(boxOf(one), boxOf(other))).toBe(false)
     }
+  })
+
+  it("is the only one of its kind on a screen", () => {
+    const { room } = swarmed(ROOM.replace("@...", "@.l."))
+    expect(count(room.foes, "leaflet")).toBe(2)
+    swarm(room)
+    expect(count(room.foes, "leaflet")).toBe(kindOf("leaflet").swarm)
   })
 
   it("doesn't gather around one with a crown", () => {

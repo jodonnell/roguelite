@@ -1,7 +1,7 @@
 import { boxOf, createBody, isClear, overlaps } from "./body"
 import { type FoeName, foes } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
-import { CELL, cellAt } from "./grid"
+import { CELL, cellAt, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { nextIdIn } from "./room"
 import type { Room } from "./state"
 import { createFoe } from "./stepFoes"
@@ -38,13 +38,30 @@ const gather = (room: Room, { kind, homeX, homeY }: Foe, count: number) => {
   }
 }
 
-/** Small ones never come alone: wherever one is, there are as many as its kind says. */
+/** Whether both would be seen at once. */
+const isOnScreenOf = (one: Foe, other: Foe) =>
+  Math.abs(one.homeX - other.homeX) < SCREEN_WIDTH &&
+  Math.abs(one.homeY - other.homeY) < SCREEN_HEIGHT
+
+/**
+ * Small ones never come alone: wherever one is, there are as many as its kind says. One
+ * screen has no more than one swarm of a kind: who was drawn there too belongs to it.
+ */
 export const swarm = (room: Room) => {
-  const drawn = room.foes.filter(({ reign }) => !reign)
-  const most = drawn.length < room.foes.length ? COURT : Infinity
-  for (const foe of drawn) {
+  const leaders: Foe[] = []
+  room.foes = room.foes.filter((foe) => {
     const { swarm: many = 1 }: FoeKind = foes[foe.kind]
-    gather(room, foe, Math.min(many - 1, most - room.foes.length))
+    if (foe.reign || many === 1) return true
+    const isIn = leaders.some(
+      (one) => one.kind === foe.kind && isOnScreenOf(one, foe),
+    )
+    if (!isIn) leaders.push(foe)
+    return !isIn
+  })
+  const most = room.foes.some(({ reign }) => reign) ? COURT : Infinity
+  for (const leader of leaders) {
+    const { swarm: many = 1 }: FoeKind = foes[leader.kind]
+    gather(room, leader, Math.min(many - 1, most - room.foes.length))
   }
   room.lostFoes = room.foes.length
 }
