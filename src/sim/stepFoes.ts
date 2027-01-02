@@ -18,6 +18,7 @@ import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { standsFree } from "./foes/apart"
+import { closeIn } from "./foes/closeIn"
 import { isWinded, loseBreath } from "./foes/outOfBreath"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isHunter } from "./hunter/hunter"
@@ -384,6 +385,7 @@ const stepFoe = (run: Run, foe: Foe) => {
     // Two that do something together are led by `stepPairs`.
     if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
     claimShots(run, [foe])
+    closeIn(foe, run)
   }
   const own = foe.vx
   if (isTurn && foe.stunSteps === 0) foe.vx += besideItsOwn(foe, run)
