@@ -22,7 +22,7 @@ const all = (Object.keys(foes) as FoeName[]).filter(
 const HOLDS: readonly Cell[] = ["solid", "platform"]
 
 /** A foe of this kind at the home of another, if there is room for it. */
-const atHomeOf = (
+export const atHomeOf = (
   room: Room,
   { id, homeX, homeY }: Pick<Foe, "id" | "homeX" | "homeY">,
   name: FoeName,
@@ -37,14 +37,14 @@ const isRoomFor = ({ grid }: Room, foe: Foe) =>
   isClear(foe, grid) && fitsAt(foe.kind, grid, foe.homeX, foe.homeY)
 
 /** Another foe where this one is. */
-const inPlaceOf = (room: Room, foe: Foe, name: FoeName): Foe | null =>
+export const inPlaceOf = (room: Room, foe: Foe, name: FoeName): Foe | null =>
   // What flies can be over a floor too, but not the other way round.
   kindOf(foe.kind).flies && !kindOf(name).flies
     ? null
     : atHomeOf(room, foe, name)
 
 /** Where who can't fly would stand, if it were under this foe. */
-const under = ({ grid }: Room, { id, homeX, homeY }: Foe) => {
+export const under = ({ grid }: Room, { id, homeX, homeY }: Foe) => {
   const column = Math.floor(homeX / CELL)
   let row = Math.round(homeY / CELL)
   while (row < grid.length && !HOLDS.includes(cellAt(grid, column, row))) {
