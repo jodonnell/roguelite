@@ -16,8 +16,8 @@ export const tollcrab: LordSound<"tollcrab"> = {
     pounce: 2.95,
     pounceAgain: 2.82,
     pull: 2.08,
-    rebound: 1.4,
     scuttle: 0.61,
+    swing: 1.3,
     toll: 1.66,
   },
   door: {

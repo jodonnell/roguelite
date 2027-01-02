@@ -64,7 +64,7 @@ describe("a lord that lies open", () => {
     expect(least).toBeLessThan(0.5)
   })
 
-  it("tells of a blow that does little, so that one sees it", () => {
+  it("tells of no blow at a tollcrab that it did little", () => {
     const blowIn = (mood: Foe["mood"]) => {
       const run = walkIn("tollcrab", "bellguard", 3)
       const foe = lordIn(run, "tollcrab")
@@ -73,15 +73,17 @@ describe("a lord that lies open", () => {
       hurtFoe(run, foe, 10, 1, { kind: "swing" })
       return run.events.find(({ type }) => type === "foeHit")
     }
-    expect(blowIn("windup")).toMatchObject({ isDull: true })
-    expect(blowIn("rest")).not.toHaveProperty("isDull")
+    for (const mood of ["idle", "windup", "strike", "rest"] as const) {
+      expect(blowIn(mood)).toBeDefined()
+      expect(blowIn(mood)).not.toHaveProperty("isDull")
+    }
   })
 
   it("isn't open to somebody whose blows it can't feel", () => {
     const run = walkIn("tollcrab", "bellguard", 3)
     const foe = lordIn(run, "tollcrab")
     Object.assign(foe, {
-      attack: "toll",
+      attack: "stars",
       mood: "rest",
       moodSteps: 0,
       safeSteps: 0,

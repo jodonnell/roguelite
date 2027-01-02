@@ -19,13 +19,13 @@ export const interrupt = (run: Run, foe: Foe) => {
   const { attack, mood } = foe
   if (mood !== "windup" || isWellIntoTrick(foe)) return
   for (const one of run.rooms[run.at].foes) {
-    const { isBoss, guards, yields }: FoeKind = kindOf(one.kind)
+    const { isBoss, guards, yields, opening }: FoeKind = kindOf(one.kind)
     const isWithIt =
       !!isBoss &&
       one.attack === attack &&
       (one.mood === "windup" || one.mood === "strike")
     if (one !== foe && !isWithIt) continue
-    setMood(one, isBoss && (guards || yields) ? "rest" : "idle")
+    setMood(one, isBoss && (guards || yields || opening) ? "rest" : "idle")
   }
 }
 

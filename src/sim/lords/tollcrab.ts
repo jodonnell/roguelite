@@ -6,7 +6,7 @@ export const tollcrab = {
   madeOf: "bell",
   pocket: "bell",
   gossip: {
-    fear: "The Tollcrab? Being jumped on. It bears that three times, and then it shouts.",
+    fear: "The Tollcrab? Its own bell. Hit that often enough, and it sees stars.",
     worth:
       "The Tollcrab keeps the tolls in its bell. That is why it sounds so full.",
     aim: "The Tollcrab runs at people. Jump, and be where it has already been.",
@@ -18,13 +18,13 @@ export const tollcrab = {
       "clapper",
       "peal",
       "hang",
+      "swing",
       "nip",
       "pounce",
       "pull",
       "guest",
     ],
     as: {
-      rebound: "scuttle",
       clapperAgain: "clapper",
       drop: "hang",
       nipAgain: "nip",
