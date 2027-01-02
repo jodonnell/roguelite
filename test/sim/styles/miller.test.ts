@@ -10,7 +10,9 @@ import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { alone, foesOf, knackIn, put } from "../knacks/arena"
-import "@/test/sim/foes/shielded"
+import { shieldTheButtress } from "@/test/sim/foes/shielded"
+
+shieldTheButtress()
 
 const { stats } = heroes.miller
 

@@ -12,7 +12,9 @@ import type { Levels } from "@/src/sim/upgrades"
 import { alone, foesOf, knackIn, put } from "../knacks/arena"
 import { plantAt, whatOf } from "../knacks/deeds"
 import { play, playUntil } from "../play"
-import "@/test/sim/foes/shielded"
+import { shieldTheButtress } from "@/test/sim/foes/shielded"
+
+shieldTheButtress()
 
 /*
  * The witch fights from afar. A tap throws a small light, and holding the key

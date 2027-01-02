@@ -14,7 +14,9 @@ import { weaponsOf } from "@/src/sim/weapons/rack"
 import { play, playUntil, runIn } from "../play"
 import { wield } from "../weapons/wield"
 import { foeOf, knacksIn } from "../look"
-import "@/test/sim/foes/shielded"
+import { shieldTheButtress } from "@/test/sim/foes/shielded"
+
+shieldTheButtress()
 
 const HALL = `
 ##############################

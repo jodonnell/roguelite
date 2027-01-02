@@ -13,7 +13,9 @@ import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "@/test/sim/play"
 import { foeOf } from "../look"
-import "@/test/sim/foes/shielded"
+import { shieldTheButtress } from "@/test/sim/foes/shielded"
+
+shieldTheButtress()
 
 const HALL = (floor: string) => `
 ################################

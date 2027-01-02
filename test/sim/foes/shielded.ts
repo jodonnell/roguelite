@@ -1,11 +1,6 @@
 import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 
-/*
- * Hardly any foe has a guard that one can simply stand before. Tests of what a guard
- * does import this: in them, the buttress is small, and bears each blow on its brow.
- */
-
 const brow: Partial<FoeKind> = {
   width: 92,
   height: 84,
@@ -13,4 +8,18 @@ const brow: Partial<FoeKind> = {
   guards: ({ mood, facing }, _, direction) =>
     mood !== "rest" && direction !== facing,
 }
-Object.assign(foes.buttress, brow)
+
+/**
+ * Hardly any foe has a guard that one can simply stand before. Tests of what a guard does
+ * call this: in them, the buttress is small, and bears each blow on its brow.
+ */
+export const shieldTheButtress = () => {
+  const goat: Partial<FoeKind> = foes.buttress
+  const { width, height, weight } = goat
+  beforeAll(() => {
+    Object.assign(goat, brow)
+  })
+  afterAll(() => {
+    Object.assign(goat, { width, height, weight, guards: undefined })
+  })
+}
