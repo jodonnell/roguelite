@@ -6,7 +6,7 @@ Pictures: Doorward [before](../shots/look-heroes-3/doorward-before.jpg) and [now
 Miller [before](../shots/look-heroes-3/miller-before.jpg) and [now](../shots/look-heroes-3/miller-now.jpg),
 Grandmother [before](../shots/look-heroes-3/grandmother-before.jpg) and [now](../shots/look-heroes-3/grandmother-now.jpg).
 
-**What is new for all three** (`src/draw/heroes/life.ts`, and a few optional poses in `moves.ts`)
+**What is new for all three** (since joined into `src/draw/heroes/life/`: see [heroes-joined](heroes-joined.md))
 
 - Head, free hand and what they carry come after the body and swing past it. Never the weapon in a blow: it is where it hits.
 - New poses: stopping, turning round, the top of a jump, a hard landing (only from higher than a jump of their own), the

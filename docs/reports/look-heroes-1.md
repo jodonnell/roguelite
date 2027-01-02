@@ -32,6 +32,5 @@ and pass. Each strip below is filmed by the real rules with `npm run sheets stri
   A whole frame on this VM has no graphics card and varies by more than 3%, so that I could not measure.
 - Seen in the real game too, at the normal camera, and with each of their six found weapons.
 
-**For whoever merges:** look-heroes-2 and 3 clash with this in `src/draw/heroes/figure.ts` alone. All three add a layer over
-the pose. Mine is called `weight`, so keep both sides of each clash.
+**For whoever merges:** look-heroes-2 and 3 are joined with this since: see [heroes-joined](heroes-joined.md).
 **Seen, and left:** the first turn of a figure is never animated (`hasLooked` in `figure.ts`).
