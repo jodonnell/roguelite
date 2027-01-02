@@ -1,785 +1,541 @@
-import { leanOf, trayOf } from "@/src/sim/foes/butlerflyTray"
+import { clamp } from "@/src/sim/between"
+import { windupOf } from "@/src/sim/foes/butlerfly"
+import { RINGS_BEFORE } from "@/src/sim/foes/butlerflyAttacks"
+import { type DishName, leanOf, trayOf } from "@/src/sim/foes/butlerflyTray"
 import type { Foe } from "@/src/sim/foes/foe"
-import {
-  along,
-  alongLines,
-  line,
-  ring,
-  round,
-  spot,
-  type Stroke,
-} from "../glass/brush"
-import { lampEye, type Look } from "../glass/gaze"
-import type { Glass } from "../glass/paintPart"
-import { limb, soften } from "../glass/shapes"
 import { CELL } from "@/src/sim/grid"
-import { creep, easeOut, overshoot } from "../pose"
-import { broth, cloche, plate, pudding, trayGlass } from "../shots/dishes"
+import { mix } from "../between"
+import { type Act, createActor, GONE, lay, sized, type Stance, STANDS } from "./butlerflyRig" // prettier-ignore
+import { IDLES, RESTS, STRIKES, WINDUPS } from "./butlerflyActs"
+import * as glass from "./butlerflyGlass"
 import type { FoeGlass } from "./figure"
 
-/** His tails are those of a swallowtail: pale, with a dark hem, and a plate on each. */
-const WING = "#f0d23c"
-const WING_LIGHT = "#ffe884"
-const HEM = "#5a3ca8"
-const PLUM = "#6a48b4"
-const PLUM_DEEP = "#241058"
-const PLUM_HIGH = "#d8c4ff"
-const LINEN = "#fff6e4"
-const BOW = "#f08a78"
-const FACE = "#ffe0c4"
-const NIGHT = "#1a0a2c"
-const LEAD = { outer: 6 }
-const SCALE = 0.84
+const DOWN = Math.PI / 2
+type Stirs = NonNullable<FoeGlass["stirs"]>
+type Moment = Parameters<Stirs>[0]
 
-const wing = {
-  deep: "#b0662c",
-  high: "#fff6b8",
-  round: 12,
-  hatch: 0.08,
+/** What is remembered of each from step to step. */
+type Memory = {
+  act: ReturnType<typeof createActor>
+  facing: number
+  sinceTurn: number
+  /** From on his feet to in the air. */
+  floats: number
+  /** How much he walks now, and how far he has come with it. */
+  walks: number
+  walked: number
+  /** How hard each dish jumps: when it is new, or he was hit. */
+  rattles: number
+  dishes: readonly DishName[]
+  health: number
 }
-const plum = (strokes: readonly Stroke[] = [], round = 8) => ({
-  deep: PLUM_DEEP,
-  high: PLUM_HIGH,
-  round,
-  strokes,
+const memories = new WeakMap<Foe, Memory>()
+const memoryOf = (foe: Foe): Memory => {
+  const found = memories.get(foe)
+  if (found) return found
+  const made: Memory = {
+    act: createActor(),
+    facing: foe.facing,
+    sinceTurn: 99,
+    floats: 0,
+    walks: 0,
+    walked: 0,
+    rattles: 0,
+    dishes: [],
+    health: foe.health,
+  }
+  memories.set(foe, made)
+  return made
+}
+
+const actOf = (foe: Foe): readonly [string, Act] => {
+  const { mood, attack, cracks } = foe
+  if (mood === "windup") return [attack, WINDUPS[attack] ?? IDLES[""]]
+  if (mood === "strike") {
+    const { rally } = trayOf(foe)
+    const name = rally > 0 ? "returns" : attack
+    return [`${name}!${rally}`, STRIKES[name] ?? IDLES[""]]
+  }
+  if (mood === "rest") return [`${attack}.`, RESTS[attack] ?? RESTS[""]]
+  const name = attack === "crack" ? (cracks < 2 ? "opens" : "lights") : attack
+  return [`${name}?`, IDLES[name] ?? IDLES[""]]
+}
+
+/** From 0 up to 1 and down again, between two times of something that comes round. */
+const during = (at: number, from: number, to: number) =>
+  at <= from || at >= to
+    ? 0
+    : Math.min(1, 4 * Math.sin((Math.PI * (at - from)) / (to - from)) ** 2)
+
+/** So wide are his steps: small ones, and many. Over them nothing of him ever moves. */
+const STRIDE = 52
+/** Where a foot is in its step, and how high: on the floor it stays where it is. */
+const footAt = (phase: number, stride: number) => {
+  const part = phase - Math.floor(phase)
+  if (part < 0.5) return { x: stride * (0.5 - part * 2), y: 0, toe: 0 }
+  const up = (part - 0.5) * 2
+  return {
+    x: stride * (up * up * (3 - 2 * up) - 0.5),
+    y: Math.sin(up * Math.PI) * 17,
+    toe: 0.55 * Math.cos(up * Math.PI),
+  }
+}
+
+/** For so many steps he turns round, and his wings come after him. */
+const TURNS = 9
+/** A figure is made narrow in the first steps after a turn. He does that himself. */
+const NARROWED = [0.5, 0.85]
+const widthIn = (sinceTurn: number) => {
+  if (sinceTurn >= TURNS) return 0
+  const way = -Math.cos((Math.PI * (sinceTurn + 1)) / (TURNS + 1))
+  const wide = Math.sign(way) * Math.max(0.34, Math.abs(way))
+  return wide / (NARROWED[sinceTurn] ?? 1) - 1
+}
+
+/** What goes on by itself, whatever he does. */
+const live = (s: Stance, moment: Moment, memory: Memory) => {
+  const { foe, time, ahead } = moment
+  const { attack, mood, moodSteps } = foe
+  const isIdle = mood === "idle" && attack === ""
+  const { floats, walks, walked } = memory
+  const isSliding = attack === "cloche" && mood === "strike"
+
+  // On his feet
+  const stride = isSliding ? 130 : STRIDE
+  const pace = walked / (stride * 2)
+  const near = footAt(pace, stride)
+  const far = footAt(pace + 0.5, stride)
+  const goes = isSliding ? 0.8 : walks
+  s.nearX = mix(s.nearX, near.x + (isSliding ? -40 : 0), goes)
+  s.nearY = mix(s.nearY, near.y, goes)
+  s.nearToe = mix(s.nearToe, near.toe, goes)
+  s.farX = mix(s.farX, far.x + (isSliding ? -34 : 4), goes)
+  s.farY = mix(s.farY, far.y, goes)
+  s.farToe = mix(s.farToe, far.toe, goes)
+  s.hipY += walks * 5
+  s.lean += walks * 0.1 * Math.sign(ahead || 1)
+
+  // In the air his feet hang, one behind the other, and come after him.
+  const beat = time * 0.3
+  const drags = clamp(ahead * 2.4, -26, 26)
+  const hangs = 1 - floats
+  s.nearX = s.nearX * hangs + (s.hipX - 20 - drags + Math.sin(time * 0.07) * 3) * floats // prettier-ignore
+  s.farX = s.farX * hangs + (s.hipX + 4 - drags * 0.8) * floats
+  s.nearY = s.nearY * hangs + (16 - s.hipY * 0.8) * floats
+  s.farY = s.farY * hangs + (4 - s.hipY * 0.8) * floats
+  s.nearToe = s.nearToe * hangs + 0.85 * floats
+  s.farToe = s.farToe * hangs + 0.6 * floats
+  if (floats > 0 && s.cloak < 0.5) {
+    s.hipY += Math.cos(beat) * 5 * floats
+    // He holds his wings still, too, before he lets go.
+    const isHeld = mood === "windup"
+    if (!isHeld) s.open = Math.max(s.open, 0.72 * floats)
+    s.lift += Math.sin(beat) * (isHeld ? 0.12 : 0.34) * floats
+  }
+
+  // He breathes with his wings.
+  const breath = Math.sin(time * 0.06)
+  s.open += breath * 0.02
+  s.chest += breath * 0.015
+  s.feeler += Math.sin(time * 0.045) * 0.12
+  s.whisker += Math.sin(time * 0.05 + 1) * 0.06
+
+  if (isIdle) {
+    // He sets his bow right, strokes half of his moustache, or looks down his nose.
+    const at = time % 420
+    const bows = during(at, 20, 84)
+    const strokes = during(at, 160, 230)
+    const sniffs = during(at, 290, 350)
+    const busy = Math.max(bows, strokes)
+    s.near = mix(s.near, bows > strokes ? 1.75 : 2.1, busy)
+    s.nearFar = mix(s.nearFar, bows > strokes ? 0.3 : 0.52, busy)
+    s.nearFar += busy * Math.sin(time * 0.5) * 0.035
+    s.head += -sniffs * 0.26 - strokes * 0.1 + bows * 0.08
+    s.whisker += strokes * (0.7 + 0.3 * Math.sin(time * 0.5))
+    s.brow += sniffs * 0.8 + strokes * 0.5
+    s.lookX += 0.5
+  }
+  if (attack === "wake" && moodSteps < 40) {
+    const nods = Math.sin(moodSteps * 0.12)
+    s.head += nods * 0.07
+    s.hipY += nods * 2
+  }
+  if (attack === "breath" && moodSteps < 134) {
+    const pants = Math.sin(moodSteps * 0.21)
+    s.hipY += pants * 5
+    s.lean += pants * 0.07
+    s.head += Math.sin(moodSteps * 0.21 - 0.8) * 0.12
+    s.chest += pants * 0.09
+    s.mouth *= 0.82 + pants * 0.18
+    s.open += 0.05 + pants * 0.05
+    s.far += Math.sin(moodSteps * 0.09) * 0.14
+  }
+  if (attack === "down" && moodSteps < 170) {
+    s.head += Math.sin(time * 0.11) * 0.16
+    s.lean += Math.sin(time * 0.11 - 0.8) * 0.05
+    s.feeler += Math.sin(time * 0.2) * 0.3
+  }
+  // From the plate to his mouth, and no faster than is proper.
+  if (attack === "supper") {
+    const spoons = Math.max(0, Math.sin(time / 15))
+    s.near += spoons * 1.1
+    s.nearFar -= spoons * 0.22
+    s.mouth = Math.max(0, spoons - 0.6) * 1.6
+    s.head += spoons * 0.06
+  }
+  if ((attack === "tray" || attack === "pudding") && mood === "rest") {
+    // From one foot to the other
+    const hops = Math.sin(moodSteps * 0.24)
+    s.hipX += hops * 8
+    s.hipY += Math.abs(hops) * 6
+    s.nearY += Math.max(0, hops) * 9
+    s.farY += Math.max(0, -hops) * 9
+  }
+  if (mood === "windup") {
+    // What he holds back is felt in all of him, more and more, until he rings. Then he is still.
+    const left = windupOf(foe) - moodSteps
+    const strains = left < RINGS_BEFORE ? 0 : clamp(moodSteps / 50 - 0.4, 0, 1)
+    const shakes = Math.sin(time * 1.5) * strains
+    s.near += shakes * 0.025
+    s.lean += shakes * 0.008
+    s.open += Math.sin(time * 0.9) * strains * 0.035
+    s.domeTurn += Math.sin(time * 0.7) * strains * 0.03
+    s.lashTurn += Math.sin(time * 0.3) * 0.16
+    // A shoe that scrapes the floor, twice, as a bull would
+    if (attack === "cloche" && moodSteps > 30 && left > RINGS_BEFORE) {
+      const scrapes = Math.sin((moodSteps - 30) * 0.42)
+      s.nearX += scrapes * 17
+      s.nearY += Math.max(0, Math.cos((moodSteps - 30) * 0.42)) * 13
+    }
+  }
+}
+
+/** His tower is a part of him, and goes where his hand goes. */
+const DISHES = 4
+const dishOf = (i: number) => (foe: Foe) => trayOf(foe).dishes[i] ?? "none"
+const isLifted = ({ attack, mood, moodSteps }: Foe) =>
+  attack === "pudding" && mood === "windup" && moodSteps > 14
+const isBurning = (foe: Foe) => trayOf(foe).dishes[0] === "pudding"
+const hasLost = ({ attack }: Foe) => attack === "down" || attack === "supper"
+/** What is seen for so many steps of what goes too fast. */
+const SMEARED = 4
+
+const towerPose = (foe: Foe, time: number, memory: Memory) => {
+  const { isBare, dishes } = trayOf(foe)
+  const isGone = hasLost(foe)
+  const lean = leanOf(foe)
+  const sways = Math.sin(time / (24 - 15 * lean)) * (0.012 + 0.06 * lean)
+  const isTold = foe.mood === "windup" && foe.attack !== "pudding"
+  const tells = isTold ? clamp(foe.moodSteps / 60 - 0.3, 0, 1) * 0.014 : 0
+  const jumps = (i: number) => ({
+    turn:
+      sways + Math.sin(time * 1.3 + i * 2) * (memory.rattles * 0.09 + tells),
+    y: -memory.rattles * (3 + i * 3) * Math.abs(Math.sin(time * 0.7 + i)),
+  })
+  return {
+    salver:
+      isGone || isBare || foe.cracks >= 2
+        ? GONE
+        : { turn: sways * 0.6, y: -memory.rattles * 2 },
+    ...Object.fromEntries(
+      Array.from({ length: DISHES }, (_, i) => [
+        `dish${i}`,
+        i >= dishes.length || isLifted(foe) ? GONE : jumps(i),
+      ]),
+    ),
+    fire: isBurning(foe) && !isLifted(foe) ? flicker(time, 1) : GONE,
+  }
+}
+const flicker = (time: number, size: number) => ({
+  wide: size * (1 + Math.sin(time * 0.5) * 0.1) - 1,
+  tall:
+    size * (1 + Math.sin(time * 0.37) * 0.16 + Math.sin(time * 0.9) * 0.07) - 1,
+  turn: Math.sin(time * 0.23) * 0.07,
 })
-const linen = (strokes: readonly Stroke[] = [], round = 7) => ({
-  deep: "#8a6ac0",
-  high: "#ffffff",
-  round,
-  strokes,
-})
 
-/**
- * One of his two tails: a whole wing, that he wears folded. It hangs from his shoulder, and
- * ends in a long tip.
- */
-const tail = (isNear: boolean): Glass => [
-  // The hem, as dark as evening, with a row of small lights in it, like candles
-  {
-    points: soften([
-      -10, -12, 14, -14, 38, 12, 54, 46, 59, 76, 50, 97, 39, 95, 32, 112, 22,
-      111, 19, 130, 15, 152, 8, 167, 0, 165, 0, 136, -8, 113, -19, 115, -27,
-      101, -37, 99, -43, 75, -35, 42, -20, 10,
-    ]),
-    colors: [isNear ? HEM : "#4a3494"],
-    light: isNear ? 1.4 : 1.1,
-    ...LEAD,
-    painted: {
-      ...plum([], 7),
-      strokes: [
-        ...along([-36, 86, -16, 99, 10, 103, 34, 98, 51, 84], 6, (x, y) =>
-          spot(round(x, y, 4.2), WING_LIGHT),
-        ),
-        line([9, 118, 8, 154], 5, { paint: "light" }),
-      ],
-    },
-  },
-  // Four panes, with the lead for veins
-  {
-    points: soften([
-      -6, -6, 12, -8, 30, 16, 44, 48, 47, 74, 31, 86, 8, 90, -17, 87, -33, 73,
-      -26, 42, -13, 12,
-    ]),
-    colors: isNear
-      ? ["#ffdf62", WING, "#f2a62c", "#ffe884"]
-      : ["#d4b23c", "#c8a438"],
-    light: isNear ? 1.25 : 0.95,
-    cut: alongLines(
-      [-1, -14, -8, 34, -17, 94],
-      [2, -14, 7, 34, 7, 94],
-      [5, -14, 23, 34, 33, 94],
-    ),
-    inner: 3.2,
-    outer: 3.6,
-    painted: wing,
-  },
-  // The plate that is painted on it, and looks like an eye.
-  ...(
-    [
-      [18, "#fffdf0"],
-      [12.5, "#3a7af0"],
-      [5.5, "#241058"],
-    ] as const
-  ).map(([size, color], i) => ({
-    points: round(6, 61, size),
-    colors: [color],
-    light: isNear ? 1.35 : 1,
-    outer: i === 0 ? 3.6 : 0,
-    painted: { round: 5 },
-  })),
-]
+const stirs: Stirs = (moment) => {
+  const { foe, time, ahead } = moment
+  const { attack, mood, moodSteps, facing } = foe
+  const memory = memoryOf(foe)
+  memory.sinceTurn = memory.facing === facing ? memory.sinceTurn + 1 : 0
+  memory.facing = facing
+  const isUp = foe.homeY - foe.y > 14
+  memory.floats = mix(memory.floats, isUp ? 1 : 0, 0.18)
+  memory.walked += ahead
+  const isStill = mood === "strike" || (mood === "rest" && Math.abs(ahead) < 1)
+  const isWalking = Math.abs(ahead) > 1 && !isUp && !isStill
+  memory.walks = mix(memory.walks, isWalking ? 1 : 0, 0.3)
+  const { dishes } = trayOf(foe)
+  if (dishes.length > memory.dishes.length || foe.health < memory.health)
+    memory.rattles = 1
+  memory.health = foe.health
+  memory.rattles *= 0.88
+  memory.dishes = dishes
 
-const leg: Glass = [
-  {
-    points: limb([0, -4, 1, 42, 0, 90], [11, 9, 7]),
-    colors: [PLUM],
-    light: 1.25,
-    ...LEAD,
-    painted: plum([line([3, 2, 4, 44, 2, 84], 3, { paint: "light" })], 7),
-  },
-  {
-    points: soften([-8, 84, 6, 83, 20, 90, 30, 91, 32, 100, -8, 100]),
-    colors: ["#3a2a80"],
-    light: 1.3,
-    outer: 5,
-    painted: plum([line([8, 90, 24, 94], 3, { paint: "light" })], 5),
-  },
-]
+  const [name, act] = actOf(foe)
+  const length = mood === "windup" ? windupOf(foe) : 0
+  const s = { ...STANDS, ...memory.act(name, act, moodSteps, length) }
+  live(s, moment, memory)
+  const pose = lay(s, foe)
 
-/** A chest like a pigeon's, and a shirtfront on it as stiff as a board. */
-const body: Glass = [
-  {
-    points: soften([
-      -17, 11, -22, -14, -27, -42, -23, -66, -4, -77, 18, -74, 32, -56, 32, -34,
-      22, -10, 16, 11,
-    ]),
-    colors: [PLUM],
-    light: 1.3,
-    ...LEAD,
-    painted: plum(
-      [line([-19, -56, -20, -28, -13, 2], 5, { paint: "light" })],
-      12,
-    ),
-  },
-  {
-    points: [
-      -9, -73, 20, -72, 31, -52, 29, -34, 18, -12, 7, 3, 0, -20, -9, -48,
-    ],
-    colors: [LINEN],
-    light: 1.4,
-    outer: 4.5,
-    painted: linen(
-      [-44, -30, -16].map((y) => spot(round(11, y, 3.2), "#d88a2a")),
-      9,
-    ),
-  },
-]
-const bow: Glass = [
-  ...[-1, 1].map((side) => ({
-    points: soften([0, -3, side * 15, -11, side * 17, 9, 0, 4]),
-    colors: [BOW],
-    light: 1.3,
-    outer: 4,
-    painted: { deep: "#8a2f6a", high: "#ffe8c8", round: 6 },
-  })),
-  {
-    points: ring(0, 0, 5).slice(0, 24),
-    colors: [BOW],
-    light: 1.4,
-    outer: 3.4,
-    painted: { deep: "#8a2f6a", high: "#ffe8c8", round: 4 },
-  },
-]
-
-const sleeve: Glass = [
-  {
-    points: limb([0, -2, 1, 20, 0, 40], [11, 9, 8]),
-    colors: [PLUM],
-    light: 1.35,
-    ...LEAD,
-    painted: plum([line([3, 2, 4, 20, 3, 36], 3, { paint: "light" })], 7),
-  },
-]
-/** A cuff, and a white glove. */
-const fore: Glass = [
-  {
-    points: [-7, -4, 7, -4, 8, 22, -8, 23],
-    colors: [PLUM],
-    light: 1.35,
-    ...LEAD,
-    painted: plum([], 6),
-  },
-  {
-    points: soften([-10, 19, 10, 18, 9, 29, 13, 38, 9, 48, 0, 52, -8, 47, -9, 30]), // prettier-ignore
-    colors: [LINEN],
-    light: 1.4,
-    outer: 5,
-    painted: linen([
-      line([-9, 27, 9, 26], 2.6),
-      line([-1, 50, 0, 40], 2.4),
-      line([5, 49, 5, 40], 2.4),
-    ]),
-  },
-]
-/** The napkin over his arm. */
-const napkin: Glass = [
-  {
-    points: soften([-12, -4, 12, -5, 15, 20, 11, 44, 3, 36, -5, 46, -14, 38]),
-    colors: [LINEN],
-    light: 1.35,
-    outer: 4.5,
-    painted: linen([
-      line([-5, 0, -6, 40], 2.6, { strength: 0.6 }),
-      line([5, 0, 6, 34], 2.6, { strength: 0.6 }),
-    ]),
-  },
-]
-/** The same, as it cracks. It points ahead. */
-const whip: Glass = [
-  {
-    points: soften([
-      18, -140, 92, -138, 162, -104, 204, -44, 210, 4, 186, 56, 130, 90, 44, 98,
-      104, 62, 140, 14, 134, -40, 92, -94,
-    ]), // prettier-ignore
-    colors: ["#ffd8c0", LINEN],
-    light: 1.45,
-    outer: 6,
-    painted: {
-      ...linen([], 12),
-      strokes: [
-        line([60, -128, 130, -100, 172, -40, 172, 20, 120, 78], 4, { strength: 0.6 }),
-        line([150, -108, 196, -44, 200, 4, 176, 52], 8, { paint: "#ff3a1e" }),
-      ], // prettier-ignore
-    },
-  },
-]
-
-/** Pale, with his nose held high, and nothing in it ever moves. */
-const head: Glass = [
-  {
-    points: soften([
-      -24, -32, -16, -54, 6, -59, 25, -48, 29, -31, 41, -27, 44, -18, 31, -13,
-      27, 0, 15, 11, -4, 10, -20, -6,
-    ]),
-    colors: [FACE],
-    light: 1.35,
-    ...LEAD,
-    painted: {
-      deep: "#b47a9c",
-      high: "#fffdf0",
-      round: 11,
-      depth: 0.4,
-      strokes: [
-        line([4, 4, 11, 5, 17, 2], 2.8),
-        line([30, -16, 36, -18, 40, -17], 2.6),
-      ],
-    },
-  },
-  // Hair that was parted with a ruler.
-  {
-    points: soften([
-      -28, -10, -32, -42, -18, -63, 2, -67, 9, -61, 18, -64, 32, -54, 31, -42,
-      22, -50, 9, -56, -5, -50, -14, -38, -18, -12, -23, -4,
-    ]),
-    colors: [HEM],
-    light: 1.35,
-    outer: 5,
-    painted: plum(
-      [
-        line([9, -60, 8, -55], 3.4),
-        line([-23, -38, -14, -56, 0, -64], 4, { paint: "light" }),
-      ],
-      8,
-    ),
-  },
-]
-/** The long tongue of a butterfly. He wears it rolled up, as a moustache. */
-const curl: Glass = [-1, 1].map((side) => ({
-  points: limb(
-    [
-      0, 0, side * 10, 5, side * 21, 2, side * 26, -7, side * 19, -13, side * 14,
-      -7,
-    ], // prettier-ignore
-    [4, 5, 4.2, 3.4, 2.6, 1.6],
-  ),
-  colors: ["#a886f0"],
-  light: 1.45,
-  outer: 3,
-  painted: plum([], 4),
-}))
-
-const feeler: Glass = [
-  {
-    points: limb([0, 0, -3, -11, -12, -18, -27, -19], [4, 3.6, 3.2, 3]),
-    colors: [HEM],
-    light: 1.25,
-    outer: 3.6,
-    painted: plum([], 3),
-  },
-  {
-    points: round(-32, -18, 9, 7.5),
-    colors: ["#ffc85a"],
-    light: 1.45,
-    outer: 3.6,
-    painted: { deep: "#b0602a", high: "#fff6c0", round: 5 },
-  },
-]
-
-const eyesIn = (gaze: Look, isHot = false): Glass =>
-  ([-1, 1] as const).flatMap((side) =>
-    lampEye(
-      {
-        x: side * 12 + 7,
-        y: -2,
-        size: side < 0 ? 9.6 : 8.8,
-        color: isHot ? "#ff4a24" : "#ffc23a",
-        high: isHot ? "#ffc070" : "#fff8c0",
-        inward: side < 0 ? 1 : -1,
-        dark: NIGHT,
-      },
-      gaze,
-    ),
+  const isStriking = mood === "strike"
+  const isFresh = isStriking && moodSteps < SMEARED
+  const part = moodSteps / SMEARED
+  const smear = (one: string) =>
+    isFresh && attack === one && trayOf(foe).rally === 0
+      ? { wide: 0.04 * part, tall: -0.1 * part }
+      : GONE
+  const turned = widthIn(memory.sinceTurn)
+  const has = (one: string) => (attack === one ? s.prop : 0)
+  const thrown = isStriking ? Math.floor(moodSteps / 36) + (moodSteps % 36 > 0 ? 1 : 0) : 0 // prettier-ignore
+  const plates = Object.fromEntries(
+    [0, 1, 2].map((i) => {
+      // The last one is thrown last, and the one in the middle is there the longest.
+      const isLeft = attack === "china" && mood !== "rest" && [2, 0, 1][i] >= thrown // prettier-ignore
+      return [
+        `card${i}`,
+        isLeft && s.prop > 0.05
+          ? { ...sized(s.prop), turn: (i - 1) * 0.62 * s.fans }
+          : GONE,
+      ]
+    }),
   )
-
-/** Three plates in his hand, spread like cards. */
-const fan: Glass = [-1, 0, 1].flatMap((i) =>
-  plate.map((shape) => ({
-    ...shape,
-    points: shape.points.map((value, at) =>
-      at % 2 ? value * 0.62 + 20 + Math.abs(i) * -3 : value * 0.62 + i * 25,
-    ),
-    painted: { ...shape.painted, strokes: [] },
-  })),
-)
-const smaller = (glass: Glass, size: number, down: number): Glass =>
-  glass.map((shape) => ({
-    ...shape,
-    points: shape.points.map((value, at) =>
-      at % 2 ? value * size + down : value * size,
-    ),
-    painted: { ...shape.painted, strokes: [] },
-  }))
-
-const LEGS = (near: number, far: number) => ({
-  nearLeg: { turn: -near },
-  farLeg: { turn: -far },
-})
-const NEAR = (arm: number, hand = 0) => ({
-  nearArm: { turn: -arm },
-  nearFore: { turn: -hand },
-})
-const WINGS = (turn: number, wide = 0, tall = 0) => ({
-  nearTail: { turn, wide, tall },
-  farTail: { turn: turn < 0.9 ? turn * 0.45 : -turn, wide, tall },
-})
-/** Whoever waits for what comes back to him. */
-const READY = {
-  all: { turn: 0.06, y: 8 },
-  ...NEAR(-1.2, 0.6),
-  ...WINGS(0.7, 0.1),
-  ...LEGS(0.5, -0.5),
+  return {
+    ...pose,
+    ...towerPose(foe, time, memory),
+    ...plates,
+    all: {
+      ...pose.all,
+      wide: (1 + (pose.all.wide ?? 0)) * (1 + turned) - 1,
+    },
+    disc: { ...sized(has("tray")), turn: s.propTurn },
+    tureen: has("soup") < 0.05 ? GONE : { ...sized(has("soup")), turn: s.propTurn }, // prettier-ignore
+    steam: { turn: Math.sin(time * 0.11) * 0.2, tall: Math.sin(time * 0.17) * 0.2 }, // prettier-ignore
+    treat: has("pudding") < 0.05 ? GONE : { ...sized(has("pudding")), turn: s.propTurn }, // prettier-ignore
+    treatFire:
+      has("pudding") < 0.05
+        ? GONE
+        : flicker(time, 1 + s.lamp * 0.5 + clamp(moodSteps / 90, 0, 0.5)),
+    napkin: s.lash > 0.05 || attack === "cloth" ? GONE : {},
+    hat: attack === "down" ? { turn: Math.sin(time * 0.16) * 0.12 - 0.16 } : GONE, // prettier-ignore
+    // It goes after his hand until he strikes, and then it is as stiff as a board.
+    lash: mood === "windup" ? pose.lash : GONE,
+    flag:
+      mood !== "windup" && s.lash > 0.3
+        ? { ...pose.flag, ...sized(s.lash) }
+        : GONE,
+    napkinSmear: {
+      ...smear("napkin"),
+      ...(trayOf(foe).isUpward && { y: -CELL }),
+    },
+    lidSmear: smear("lid"),
+    traySmear: smear("tray"),
+  }
 }
-/** Spread, for everybody to see. */
-const OPEN = WINGS(1.75, 0.3)
 
-const isUp = (foe: Foe) => trayOf(foe).dishes.length > 0
-const hides = { wide: -1, tall: -1 }
+const handOf = ({ attack, mood, cracks }: Foe) => {
+  if (attack === "down" || attack === "breath" || attack === "crack")
+    return "open"
+  if (mood === "windup" || (mood === "strike" && attack === "napkin"))
+    return "grip"
+  if (mood === "strike" || attack === "tray" || attack === "pudding")
+    return "open"
+  return cracks < 0 ? "open" : "grip"
+}
+const leg = (side: "near" | "far", x: number) =>
+  ({
+    [`${side}Thigh`]: { at: [x, -104], points: DOWN, glass: glass.thigh },
+    [`${side}Shin`]: {
+      on: `${side}Thigh`,
+      at: [0, 54],
+      points: DOWN,
+      glass: glass.shin,
+    },
+    [`${side}Shoe`]: {
+      on: `${side}Shin`,
+      at: [0, 42],
+      points: 0,
+      glass: glass.shoe,
+    },
+  }) as const
+const wing = (
+  at: readonly [number, number],
+  picture: glass.Picture,
+  late: number,
+) => ({ on: "back", at, late, points: DOWN, glass: picture }) as const
+const LOOKS = new Set([
+  "idle crack",
+  "idle wake",
+  ...["breath", "tray", "pudding", "down", "lid", "supper"].map(
+    (attack) => `rest ${attack}`,
+  ),
+])
+/** So high the foot of each dish of his tower is over the one below. */
+const HIGHER = [0, 15, 15, 46]
 
 /**
- * A butler with the tails of a butterfly. His tray, and all that is on it, is in
- * `src/draw/tray.ts`, as the rules say how high that is.
+ * A butler with the wings of a butterfly, which he wears as the tails of his coat. All that
+ * he does is in `butlerflyActs.ts`, and how he is joined together in `butlerflyRig.ts`.
  */
 export const butlerfly: FoeGlass = {
-  scale: SCALE,
+  scale: 1,
   scatters: 2,
   gives: 0.7,
+  tells: true,
   glow: { color: "#fff0b8", floor: "#ffe890" },
   acts: (foe) => foe.attack,
   parts: {
-    farTail: {
-      at: [6, -158],
-      late: 0.35,
-      points: Math.PI / 2,
-      glass: tail(false),
+    back: { at: [0, -104] },
+    farFore: wing([6, -60], glass.wings.farFore, 0.3),
+    farHind: wing([6, -56], glass.wings.farHind, 0.38),
+    ...leg("far", 7),
+    ...leg("near", -6),
+    nearFore: wing([-10, -60], glass.wings.nearFore, 0.3),
+    nearHind: wing([-12, -56], glass.wings.nearHind, 0.4),
+    farSleeve: { on: "back", at: [13, -61], points: DOWN, glass: glass.sleeve },
+    farCuff: {
+      on: "farSleeve",
+      at: [0, 40],
+      points: DOWN,
+      glass: glass.cuff,
     },
-    farLeg: { at: [6, -100], points: Math.PI / 2, glass: leg },
-    nearLeg: { at: [-5, -100], points: Math.PI / 2, glass: leg },
-    nearTail: {
-      at: [-8, -158],
-      late: 0.4,
-      points: Math.PI / 2,
-      glass: tail(true),
+    farHand: {
+      on: "farCuff",
+      at: [0, 31],
+      points: DOWN,
+      glass: glass.hands.open,
     },
-    farArm: { at: [12, -158], points: Math.PI / 2, glass: sleeve },
-    farFore: {
-      on: "farArm",
-      at: [0, 38],
-      points: Math.PI / 2,
-      glass: fore,
+    salver: {
+      on: "farHand",
+      at: [0, 16],
+      hangs: true,
+      late: 0.12,
+      glass: glass.salver,
     },
-    body: { at: [0, -98], glass: body },
-    farFeeler: { at: [5, -200], late: 0.3, glass: feeler },
-    head: { at: [2, -178], late: 0.06, glass: head },
-    nearFeeler: { on: "head", at: [-12, -35], late: 0.35, glass: feeler },
-    curl: { on: "head", at: [12, -6], late: 0.1, glass: curl },
+    ...Object.fromEntries(
+      HIGHER.map((high, i) => [
+        `dish${i}`,
+        {
+          on: i === 0 ? "salver" : `dish${i - 1}`,
+          at: [[1, 4, -5, 2][i], i === 0 ? -9 : -high],
+          late: 0.2,
+          looks: { idle: glass.dishes.plate, ...glass.dishes },
+          wears: dishOf(i),
+        } as const,
+      ]),
+    ),
+    fire: { on: "dish0", at: [0, -62], isBehind: true, light: "#ff9a3a", glass: glass.flames }, // prettier-ignore
+    body: { at: [0, -104] },
+    chest: { on: "body", glass: glass.chest },
+    bow: { on: "body", at: [7, -66], hops: 0.15, glass: glass.bow },
+    cloak: { isLost: true, on: "body", at: [0, -6], glass: glass.cloak },
+    head: { on: "body", at: [3, -77], late: 0.06, glass: glass.face },
+    farFeeler: { on: "head", at: [14, -54], isBehind: true, late: 0.3, glass: glass.feeler }, // prettier-ignore
+    farBulb: { on: "farFeeler", at: [-33, -25], glass: glass.bulb },
+    mouth: { on: "head", at: [17, -1], points: DOWN, glass: glass.mouth },
+    nearWhisker: { on: "head", at: [20, -6], late: 0.14, glass: glass.whiskers.near }, // prettier-ignore
+    farWhisker: { on: "head", at: [22, -6], late: 0.14, glass: glass.whiskers.far }, // prettier-ignore
     eyes: {
       on: "head",
       at: [2, -24],
       blinks: true,
       looks: {
-        idle: eyesIn("tired"),
-        "idle crack": eyesIn("wide"),
-        "idle wake": eyesIn("shut"),
-        windup: eyesIn("angry", true),
-        strike: eyesIn("angry", true),
-        rest: eyesIn("calm"),
-        "rest breath": eyesIn("tired"),
-        "rest tray": eyesIn("wide"),
-        "rest pudding": eyesIn("wide"),
-        "rest down": eyesIn("dazed"),
-        "rest cloth": eyesIn("sly"),
-        "rest lid": eyesIn("sly"),
-        "rest supper": eyesIn("shut"),
+        idle: glass.eyes("tired"),
+        "idle crack": glass.eyes("wide", true),
+        "idle wake": glass.eyes("shut"),
+        windup: glass.eyes("angry", true),
+        strike: glass.eyes("angry", true),
+        rest: glass.eyes("calm"),
+        "rest breath": glass.eyes("tired"),
+        "rest tray": glass.eyes("wide"),
+        "rest pudding": glass.eyes("wide"),
+        "rest down": glass.eyes("dazed"),
+        "rest lid": glass.eyes("wide"),
+        "rest supper": glass.eyes("shut"),
+        notices: glass.eyes("wide", true),
+      },
+      wears: (foe) => {
+        const { mood, attack, moodSteps } = foe
+        if (mood === "windup") return moodSteps < 9 ? "notices" : "windup"
+        if (attack === "wake" && moodSteps > 43) return "notices"
+        if (attack === "breath" && moodSteps > 138) return "rest"
+        const looks = `${mood} ${attack}`
+        return LOOKS.has(looks) ? looks : mood
       },
     },
-    bow: { on: "body", at: [6, -62], hops: 0.15, glass: bow },
-    nearArm: { at: [-12, -158], points: Math.PI / 2, glass: sleeve },
-    nearFore: {
-      on: "nearArm",
-      at: [0, 38],
-      points: Math.PI / 2,
-      glass: fore,
+    nearBrow: { on: "head", at: [-5, -40], glass: glass.brow },
+    farBrow: { on: "head", at: [23, -40], glass: glass.brow },
+    nearFeeler: { on: "head", at: [-10, -55], late: 0.35, glass: glass.feeler },
+    nearBulb: { on: "nearFeeler", at: [-33, -25], glass: glass.bulb },
+    hat: { isLost: true, on: "head", at: [-2, -58], glass: glass.dishes.plate },
+    dome: { isLost: true, glass: glass.dome },
+    lash: {
+      isLost: true,
+      bends: [0, 0, 0, 0, 0, 0],
+      late: 0.16,
+      points: 0,
+      glass: glass.lash,
+    },
+    flag: { late: 0.25, points: 0, isLost: true, glass: glass.flag },
+    nearSleeve: {
+      on: "body",
+      at: [-14, -60],
+      points: DOWN,
+      glass: glass.sleeve,
+    },
+    nearCuff: {
+      on: "nearSleeve",
+      at: [0, 40],
+      points: DOWN,
+      glass: glass.cuff,
     },
     napkin: {
-      on: "nearFore",
-      at: [0, 6],
+      on: "nearCuff",
+      at: [0, 8],
       late: 0.6,
       hangs: true,
-      points: Math.PI / 2,
-      glass: napkin,
+      points: DOWN,
+      glass: glass.napkin,
     },
-    fan: { on: "nearFore", at: [0, 48], glass: fan },
-    dome: { at: [88, 0], glass: smaller(cloche, 1.15, 0) },
-    disc: { on: "nearFore", at: [0, 56], glass: smaller(trayGlass, 0.8, 0) },
-    bowl: { on: "nearFore", at: [0, 50], glass: smaller(broth, 1.1, 0) },
-    treat: { on: "nearFore", at: [0, 46], glass: smaller(pudding, 0.72, 10) },
-    whip: { at: [20, -132], points: 0, glass: whip },
+    ...Object.fromEntries(
+      [0, 1, 2].map((i) => [
+        `card${i}`,
+        {
+          on: "nearCuff",
+          at: [0, 31],
+          points: DOWN,
+          glass: glass.card,
+        } as const,
+      ]),
+    ),
+    disc: { isLost: true, on: "nearCuff", at: [0, 84], glass: glass.disc },
+    tureen: { isLost: true, on: "nearCuff", at: [0, 46], hangs: true, late: 0.2, glass: glass.tureen }, // prettier-ignore
+    steam: {
+      isLost: true,
+      on: "tureen",
+      at: [0, 0],
+      light: "#ffb060",
+      glass: glass.steam,
+    },
+    treat: { isLost: true, on: "nearCuff", at: [0, 42], hangs: true, late: 0.1, glass: glass.treat }, // prettier-ignore
+    treatFire: { isLost: true, on: "treat", at: [0, -68], isBehind: true, light: "#ff9a3a", glass: glass.flames }, // prettier-ignore
+    nearHand: {
+      on: "nearCuff",
+      at: [0, 31],
+      points: DOWN,
+      looks: { idle: glass.hands.grip, grip: glass.hands.grip, open: glass.hands.open }, // prettier-ignore
+      wears: handOf,
+    },
+    napkinSmear: { isLost: true, glass: glass.smears.napkin },
+    lidSmear: { isLost: true, glass: glass.smears.lid },
+    traySmear: { isLost: true, glass: glass.smears.tray },
   },
   poses: {
-    idle: { pose: { ...NEAR(0.5, 1.15), ...WINGS(0.22) }, steps: 12 },
-    // He has dozed off standing, as butlers do.
-    "idle wake": {
-      pose: {
-        ...NEAR(0.35, 1.3),
-        ...WINGS(0.1),
-        head: { turn: 0.28, y: 4 },
-      },
-    },
-    // A seam gives, and there they are. Nobody is more astonished than he is.
-    "idle crack": {
-      pose: {
-        ...NEAR(-0.9, 0.3),
-        ...OPEN,
-        ...LEGS(0.15, -0.15),
-        head: { turn: -0.22 },
-      },
-      steps: 9,
-      ease: overshoot,
-    },
-    "windup china": {
-      pose: {
-        all: { turn: 0 },
-        ...NEAR(-2.1, -0.3),
-        ...WINGS(0.45),
-        ...LEGS(0.35, -0.15),
-        head: { turn: -0.08 },
-      },
-      steps: 20,
-      ease: creep,
-    },
-    "strike china": {
-      pose: {
-        all: { turn: 0.08 },
-        ...NEAR(1.6, 0.1),
-        ...WINGS(0.55),
-        ...LEGS(0.4, -0.3),
-      },
-      steps: 4,
-    },
-    "windup cloche": {
-      pose: {
-        body: { turn: 0.5 },
-        nearArm: { x: 26, y: 18, turn: -0.15 },
-        farArm: { x: 26, y: 14 },
-        head: { x: 36, y: 22, turn: 0.2 },
-        farFeeler: { x: 36, y: 22 },
-        nearFore: { turn: 0.1 },
-        ...WINGS(0.45),
-        ...LEGS(0.5, -0.35),
-        all: { y: 8, x: -12 },
-      },
-      steps: 18,
-      ease: creep,
-    },
-    // He puts all of himself behind it, and his tails fly.
-    "strike cloche": {
-      pose: {
-        body: { turn: 0.62 },
-        nearArm: { x: 32, y: 20, turn: -0.75 },
-        farArm: { x: 30, y: 16 },
-        head: { x: 44, y: 26, turn: 0.1 },
-        farFeeler: { x: 44, y: 26 },
-        ...WINGS(1.1, 0.1),
-        ...LEGS(0.9, -0.6),
-        all: { y: 8 },
-      },
-      steps: 4,
-    },
-    // High over his head with both hands, until it comes down on somebody.
-    "windup lid": {
-      pose: {
-        all: { turn: -0.1, y: -4 },
-        ...NEAR(2.75, 0.1),
-        head: { turn: 0.16, y: 2 },
-        ...WINGS(0.95, 0.15),
-        ...LEGS(0.35, -0.3),
-        dome: { x: -58, y: -262, turn: -0.12, wide: 0.5, tall: 0.5 },
-      },
-      steps: 24,
-      ease: creep,
-    },
-    "strike lid": {
-      pose: {
-        body: { turn: 0.72 },
-        nearArm: { x: 38, y: 24, turn: -0.5 },
-        farArm: { x: 36, y: 20 },
-        head: { x: 50, y: 34, turn: 0.35 },
-        farFeeler: { x: 50, y: 34 },
-        ...WINGS(1.5, 0.25),
-        ...LEGS(0.6, -0.5),
-        all: { y: 10 },
-        dome: { x: 6, wide: 0.9, tall: 1.1 },
-      },
-      steps: 3,
-    },
-    // And what has he got there?
-    "rest lid": {
-      pose: {
-        body: { turn: 0.6 },
-        nearArm: { x: 32, y: 22, turn: -0.6 },
-        farArm: { x: 30, y: 18 },
-        head: { x: 44, y: 40, turn: 0.75 },
-        farFeeler: { x: 44, y: 40 },
-        ...WINGS(0.5),
-        ...LEGS(0.5, -0.4),
-        all: { y: 10 },
-        dome: { x: 6, y: -40, turn: -0.3, wide: 0.9, tall: 1.1 },
-      },
-      steps: 9,
-    },
-    // As far back as it goes, like one who serves at tennis.
-    "windup tray": {
-      pose: {
-        all: { turn: -0.2 },
-        ...NEAR(-2.5, -0.5),
-        ...WINGS(0.5),
-        ...LEGS(0.55, -0.2),
-        head: { turn: 0.12 },
-      },
-      steps: 22,
-      ease: creep,
-    },
-    "strike tray": {
-      pose: {
-        all: { turn: 0.2 },
-        ...NEAR(1.7, 0.1),
-        ...WINGS(0.9),
-        ...LEGS(0.65, -0.45),
-      },
-      steps: 3,
-    },
-    // On his toes, until it comes back.
-    "rest tray": { pose: READY, steps: 10 },
-    "rest pudding": { pose: READY, steps: 10 },
-    "windup soup": {
-      pose: {
-        bowl: { turn: 1.85 },
-        all: { turn: -0.1, y: 6 },
-        ...NEAR(1.35, 0.5),
-        ...WINGS(0.9, 0.15),
-        ...LEGS(0.3, -0.3),
-        head: { turn: 0.2 },
-      },
-      steps: 20,
-      ease: creep,
-    },
-    "strike soup": {
-      pose: {
-        all: { turn: -0.16 },
-        ...NEAR(2.7, 0.1),
-        ...WINGS(1.3, 0.2),
-        ...LEGS(0.3, -0.2),
-        head: { turn: -0.25 },
-      },
-      steps: 4,
-    },
-    "windup napkin": {
-      pose: {
-        all: { turn: -0.14 },
-        ...NEAR(-2.2, 0.4),
-        ...WINGS(0.3),
-        ...LEGS(0.4, -0.1),
-      },
-      steps: 14,
-      ease: creep,
-    },
-    "strike napkin": {
-      pose: {
-        all: { turn: 0.12 },
-        ...NEAR(1.55, 0),
-        ...WINGS(0.6),
-        ...LEGS(0.55, -0.35),
-      },
-      steps: 3,
-    },
-    "windup above": {
-      pose: {
-        ...NEAR(0.4, 1.2),
-        ...OPEN,
-        ...LEGS(0.3, 0.15),
-        all: { y: 10 },
-        head: { turn: -0.2 },
-      },
-      steps: 22,
-      ease: creep,
-    },
-    "strike above": {
-      pose: {
-        ...NEAR(0.9, 0.5),
-        ...OPEN,
-        ...LEGS(-0.25, -0.45),
-        head: { turn: 0.15 },
-      },
-      steps: 6,
-    },
-    "windup cloth": {
-      pose: {
-        all: { turn: -0.2 },
-        ...NEAR(1.45, 0),
-        ...WINGS(0.35),
-        ...LEGS(0.55, -0.05),
-      },
-      steps: 20,
-      ease: creep,
-    },
-    "strike cloth": {
-      pose: {
-        all: { turn: -0.34 },
-        ...NEAR(-1.6, -0.2),
-        ...WINGS(0.8),
-        ...LEGS(0.7, 0.05),
-      },
-      steps: 3,
-    },
-    // It worked. He bows, a little.
-    "rest cloth": {
-      pose: { ...NEAR(0.3, 1.9), ...WINGS(0.5), head: { turn: 0.2, y: 3 } },
-      steps: 9,
-    },
-    "windup pudding": {
-      pose: {
-        treat: { turn: 1.6, y: -6 },
-        all: { turn: -0.06 },
-        ...NEAR(1.25, 0.35),
-        ...WINGS(0.6, 0.1),
-        ...LEGS(0.25, -0.2),
-      },
-      steps: 24,
-      ease: creep,
-    },
-    "strike pudding": {
-      pose: {
-        all: { turn: 0.16 },
-        ...NEAR(1.3, 0),
-        ...WINGS(0.8, 0.1),
-        ...LEGS(0.6, -0.4),
-      },
-      steps: 4,
-    },
-    rest: { pose: { ...NEAR(0.45, 1.3), ...WINGS(0.2) }, steps: 12 },
-    // Bent over, with a hand on his knee.
-    "rest breath": {
-      pose: {
-        body: { turn: 0.6 },
-        nearArm: { x: 32, y: 22, turn: 0.15 },
-        farArm: { x: 30, y: 18 },
-        nearFore: { turn: 0.1 },
-        head: { x: 44, y: 34, turn: 0.62 },
-        farFeeler: { x: 44, y: 34 },
-        ...WINGS(0.04),
-        ...LEGS(0.5, -0.3),
-        all: { y: 14, x: -10 },
-      },
-      steps: 9,
-      ease: easeOut,
-    },
-    // He sits in what is left of it.
-    "rest down": {
-      pose: {
-        all: { y: 84, turn: -0.06 },
-        ...LEGS(1.5, 1.32),
-        ...NEAR(0.25, 0.2),
-        ...WINGS(1.15, 0.2),
-        head: { turn: 0.3, y: 4 },
-        curl: { turn: 0.3 },
-      },
-      steps: 7,
-      ease: easeOut,
-    },
-    // His own supper, at last.
-    "rest supper": {
-      pose: {
-        all: { y: 84, turn: 0.04 },
-        ...LEGS(1.5, 1.32),
-        ...NEAR(1.1, 0.9),
-        ...WINGS(1.0, 0.2),
-        head: { turn: 0.12 },
-      },
-      steps: 20,
-    },
+    idle: { pose: {} },
+    windup: { pose: {} },
+    strike: { pose: {} },
+    rest: { pose: {} },
   },
-  stirs({ foe, time, walked, ahead }) {
-    const { attack, mood, cracks } = foe
-    const isSupper = attack === "supper"
-    const isDown = attack === "down" || isSupper
-    const isPanting = attack === "breath"
-    // In the second part of the fight his feet are off the floor, until he is out of breath.
-    const isFlying =
-      (attack === "above" && mood === "strike") ||
-      (cracks === 1 && !isDown && !isPanting && attack !== "cloche" && attack !== "cloth") // prettier-ignore
-    const isWalking = Math.abs(ahead) > 1 && !isFlying
-    const stride = walked / 34
-    const swing = isWalking ? Math.sin(stride) * 0.42 : 0
-    const beats = isFlying
-      ? Math.sin(time * 0.42) * 0.32
-      : Math.sin(time / 26) * 0.05
-    /** From the plate to his mouth, and no faster than is proper. */
-    const spoons = isSupper ? Math.max(0, Math.sin(time / 15)) * 0.9 : 0
-    const lean = leanOf(foe)
-    // One hand holds up the tower, if there is one.
-    const holds = isUp(foe) ? 2.95 : isDown ? 0.1 : 0.75
-    const sways = Math.sin(time / (24 - 15 * lean)) * 0.16 * lean
-    const pants = isPanting ? Math.sin(time / 6) * 0.07 : 0
-    const isPart = (name: string, also = false) =>
-      attack === name && (mood === "windup" || also) ? {} : hides
-    const isFlicking = attack === "napkin" && mood === "strike"
-    return {
-      all: {
-        y: isWalking ? -Math.abs(Math.sin(stride)) * 5 : 0,
-        turn: sways,
-      },
-      body: { turn: pants },
-      nearLeg: { turn: swing + (isFlying ? 0.25 : 0) },
-      farLeg: { turn: -swing + (isFlying ? 0.5 : 0) },
-      nearTail: { turn: beats, ...(isFlying && { wide: 0.25 }) },
-      farTail: { turn: isFlying ? -beats : beats * 0.6 },
-      farArm: { turn: -holds - sways },
-      farFore: { turn: isUp(foe) ? -0.1 : -1.1 },
-      head: { turn: isDown ? Math.sin(time / 9) * 0.08 : pants },
-      nearFore: { turn: -spoons },
-      curl: { turn: Math.sin(time / 31) * 0.05 },
-      napkin: isFlicking ? hides : {},
-      whip: isFlicking
-        ? { y: trayOf(foe).isUpward ? -CELL / SCALE : 0 }
-        : hides,
-      fan: isPart("china"),
-      dome: attack === "lid" ? {} : isPart("cloche", mood === "strike"),
-      disc: isPart("tray"),
-      bowl: isPart("soup"),
-      treat: isPart("pudding"),
-      eyes: { tall: lean * 0.12 },
-    }
-  },
-  splinters: [WING, PLUM, LINEN, BOW, "#c8d4f8"],
+  stirs,
+  splinters: [glass.WINGS, glass.PLUM, glass.LINEN, glass.BOW, "#c8d4f8"],
 }
