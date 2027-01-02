@@ -119,8 +119,8 @@ const tidyHalf = (cut: Cutter) => {
       })
     }
   }
-  for (let i = 0; i < 6; i += 1) {
-    jar(cut, [8.1 + i * 0.95, 13], 0.66 + i * 0.07, JAMS[1 + (i % 2) * 2])
+  for (let i = 0; i < 2; i += 1) {
+    jar(cut, [6.3 + i * 0.95, 13], 0.66 + i * 0.07, JAMS[1 + (i % 2) * 2])
   }
   // A plate rail, and the plates of it, under the hatch
   board(cut, [6, 4, 5, 0.4], { ...NEAT, light: 0.52 })
@@ -137,16 +137,16 @@ const tidyHalf = (cut: Cutter) => {
     beam(cut, [6.8 + i * 1.25, 4.2, 6.8 + i * 1.25, 4.7], 0.08, NEAT)
   }
   // The counter, down to the floor
-  board(cut, [3, 13.3, 8, 2.7], { colors: ["#1c5c84"], light: 0.4 })
-  for (let i = 0; i < 4; i += 1) {
-    board(cut, [3.2 + i * 1.95, 13.7, 1.75, 2.1], { ...NEAT, light: 0.42 })
-    cut(ellipse(at(4.65 + i * 1.95), at(14.6), 7, 7, 10), {
+  board(cut, [3, 13.3, 5, 2.7], { colors: ["#1c5c84"], light: 0.4 })
+  for (let i = 0; i < 2; i += 1) {
+    board(cut, [3.2 + i * 2.35, 13.7, 2.2, 2.1], { ...NEAT, light: 0.42 })
+    cut(ellipse(at(5.05 + i * 2.35), at(14.6), 7, 7, 10), {
       colors: ["#c8a04c"],
       light: 0.56,
       lead: 3,
     })
   }
-  board(cut, [2.8, 13, 8.4, 0.42], { ...NEAT, light: 0.54 })
+  board(cut, [2.8, 13, 5.4, 0.42], { ...NEAT, light: 0.54 })
 }
 
 const looseHalf = (cut: Cutter) => {
