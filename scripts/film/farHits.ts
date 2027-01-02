@@ -95,6 +95,8 @@ const watch = (name: string) => {
   const heights: number[] = []
   /** For how many steps before the hero landed there was ground in the picture. */
   const landed: number[] = []
+  /** For each step in which a lord attacks, whether all of it was in the picture. */
+  const lords: boolean[] = []
   let knowsGround = 0
   let fell = 0
   /** In which steps what did each hit was in the picture. */
@@ -137,6 +139,12 @@ const watch = (name: string) => {
       const list = foesSeen.get(foe.id) ?? []
       foesSeen.set(foe.id, list)
       list[step] = isSeen(middleOf(foe))
+      const { x, y, width } = foe
+      if (kindOf(foe.kind).isBoss && ["windup", "strike"].includes(foe.mood))
+        lords.push(
+          isSeen({ x: x - width / 2, y: y - foe.height }) &&
+            isSeen({ x: x + width / 2, y }),
+        )
       if (list[step]) heights.push(foe.height * scale)
       const { kind, id, mood } = foe
       const isNew = moods.get(id) !== mood
@@ -174,6 +182,7 @@ const watch = (name: string) => {
     scales,
     heights,
     landed,
+    lords,
     begun,
     hits: coming.map((hit, which) => {
       const { culprit, step, kind } = hit
