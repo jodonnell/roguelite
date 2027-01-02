@@ -1,4 +1,5 @@
 import { createStage } from "@/src/draw/stage"
+import { layDame } from "./dame"
 import { layFoes, layFolk, layHeroes } from "./figures"
 import { layGlass } from "./glass"
 import { layHunter } from "./hunter"
@@ -21,6 +22,7 @@ const layers = {
   foes: layFoes,
   motion: layMotion,
   hunter: layHunter,
+  dame: layDame,
   folk: layFolk,
   things: layGlass,
   pages: layPages,

@@ -2,8 +2,9 @@ import { boxOf, isLedgeAhead, overlaps } from "@/src/sim/body"
 import { stingFoe } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { isTooSoon } from "@/src/sim/turns"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
-import { type Foe, type FoeKind, wayToHero } from "./foe"
+import { type Foe, type FoeKind, type Part, turnToHero, wayToHero } from "./foe"
 import { leapAtHero } from "./leap"
 
 /** It burns for so long at most, and hardly waits any more. */
@@ -66,11 +67,19 @@ const burn = (foe: Foe, run: Run): boolean => {
   return foe.alight <= 0 && burnUp(foe, run)
 }
 
+/** It opens up to a whole page, folds itself to a dart, and takes aim. */
+const WINDUP_STEPS = 62
+/** Its last sign comes always so long before it is off. */
+const SIGN = 10
+export const SIGN_AT = WINDUP_STEPS - SIGN
+/** Its nose is stuck in the floor for most of this. */
+export const REST_STEPS = 58
+
 const leap = leapAtHero({
   noticesWithin: 480,
   idleSteps: 24,
-  windupSteps: 44,
-  restSteps: 32,
+  windupSteps: WINDUP_STEPS,
+  restSteps: REST_STEPS,
   up: 13,
   across: 8,
   flightSteps: 22,
@@ -96,6 +105,72 @@ const skip = (foe: Foe, run: Run) => {
     foe.vx = ahead * SKIP.across
 }
 
+/** The others duck from where it is done unfolding, the nearest first. */
+const HUSHES_AT = 16
+const HUSH_SPREADS = 14
+const HUSHED_WITHIN = 420
+const HUSHED = "hush"
+
+const pagesBeside = (foe: Foe, run: Run) =>
+  run.rooms[run.at].foes.filter(
+    (other) => other !== foe && other.kind === "leaflet",
+  )
+
+/** Whether one beside it takes aim: then all others duck, and it alone stands out. */
+const isHushed = (foe: Foe, run: Run) =>
+  pagesBeside(foe, run).some(({ mood, moodSteps, x, y }) => {
+    const far = Math.hypot(x - foe.x, y - foe.y)
+    return (
+      mood === "windup" &&
+      far < HUSHED_WITHIN &&
+      moodSteps > HUSHES_AT + far / HUSH_SPREADS
+    )
+  })
+
+/** Lies flat, and begins nothing, until the one that takes aim is off. */
+const ducks = (foe: Foe, run: Run): boolean => {
+  if (foe.reign) return false
+  foe.attack = ""
+  const isFree = foe.mood === "idle" && foe.isGrounded && foe.alight === 0
+  if (!isFree || !isHushed(foe, run)) return false
+  foe.attack = HUSHED
+  foe.vx = 0
+  turnToHero(foe, run)
+  return true
+}
+
+/** It gives its last sign only once it is its turn, so that nothing comes between. */
+const holdsItsSign = (foe: Foe, run: Run) =>
+  isTooSoon(foe, run) ||
+  pagesBeside(foe, run).some(
+    ({ mood, moodSteps }) =>
+      mood === "strike" || (mood === "windup" && moodSteps >= foe.moodSteps),
+  )
+
+/** Takes aim for as long as it has to, and tells when it is about to let go. */
+const aim = (foe: Foe, run: Run) => {
+  if (foe.mood !== "windup" || foe.moodSteps !== SIGN_AT) return
+  if (holdsItsSign(foe, run)) foe.moodSteps = SIGN_AT - 1
+  else tell(foe, run, "sign")
+}
+
+/** Unfolded, or stuck on its head, it is larger than a bird, and can be hit there too. */
+const unfolded = (foe: Foe): readonly Part[] => {
+  const { mood, moodSteps, facing, x, y, width, height } = foe
+  if (mood !== "windup" && mood !== "rest") return []
+  // At its last sign it is drawn back, as far as it goes.
+  const behind =
+    mood === "windup" && moodSteps >= SIGN_AT ? width * 1.55 : width * 1.2
+  const ahead = width * 1.2
+  const box = {
+    left: x - (facing > 0 ? behind : ahead),
+    right: x + (facing > 0 ? ahead : behind),
+    top: y - height * 1.7,
+    bottom: y,
+  }
+  return [{ box, hurts: false }]
+}
+
 /**
  * Loose pages, each no larger than a hand, that come in heaps and skip about. One blow
  * is enough for as many as it meets. Fire sets them alight: then each leaps once more,
@@ -104,19 +179,22 @@ const skip = (foe: Foe, run: Run) => {
 export const leaflet: FoeKind = {
   name: "Leaflet",
   mark: "l",
-  width: 36,
-  height: 36,
+  width: 48,
+  height: 48,
   health: 5,
   weight: 0.5,
   touch: 9,
   gold: 1,
   swarm: 5,
+  parts: unfolded,
   goesWith: ["biter", "lumbago", "hushpuppet", "fortywink", "puddlewick"],
   bestWith: ["puddlewick"],
   act(foe, run) {
     if (burn(foe, run)) return
     const { mood } = foe
+    if (ducks(foe, run)) return
     leap(foe, run)
+    aim(foe, run)
     skip(foe, run)
     if (foe.alight === 0 || mood !== "strike" || foe.mood !== "rest") return
     launch(run, { ...FLARE, gravity: 0, x: foe.x, y: foe.y, vx: 0, vy: 0 })

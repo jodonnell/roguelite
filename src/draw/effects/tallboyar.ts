@@ -3,8 +3,8 @@ import type { Shows } from "./show"
 
 const BRASS = ["#ffc83e", "#ffe08a", "#c8742e"]
 const WOOD = ["#b8683c", "#d48a50", "#7c58a4"]
-const CLOTH = ["#8a68d0", "#b08af0", "#5a3a8c"]
-const WOOL = ["#f0d8a0", "#7cc4b8", "#fff6c8"]
+const CLOTH = ["#2fb8a0", "#7ce0c8", "#8a68d0"]
+const WOOL = ["#f4aa44", "#ea8cb0", "#fff0d0"]
 const LINEN = ["#f4ead8", "#8ad0e8", "#f0c8d8", "#8a68d0", "#ffe0a0"]
 
 /** What happens to the Tallboyar. All else of him is seen in his own drawers. */
