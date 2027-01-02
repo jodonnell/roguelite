@@ -3,7 +3,7 @@ import { later } from "../synth"
 import type { LordSound } from "./sound"
 
 export const tallboyar: LordSound<"tallboyar"> = {
-  piece: "stairs",
+  piece: "tallboyar",
   warnings: {
     leans: 1.3,
     shuts: 0.73,

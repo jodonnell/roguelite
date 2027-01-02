@@ -103,6 +103,8 @@ export type HeroGlass = Readonly<{
   farArm?: Glass
   /** Whether the near arm is seen before the head, as it would be behind a beard. */
   isArmInFront?: boolean
+  /** Whether its weapon stands on the ground after a plunge, and doesn't go into it. */
+  isBlunt?: boolean
   /** Whether the far arm is seen before a weapon as broad as a door. */
   isWeaponAtBack?: boolean
   /** Whether it brings the weapon to its face when it is bored. */
@@ -790,7 +792,8 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
 
   /** Whether a weapon goes into the ground now, instead of stopping at it. */
   const isStuck = ({ hero }: Run) =>
-    hero.move === "plunge" || (hero.isGrounded && sinceSlam < STUCK_STEPS)
+    !glass.isBlunt &&
+    (hero.move === "plunge" || (hero.isGrounded && sinceSlam < STUCK_STEPS))
   const isStopped = (run: Run) => run.hero.isGrounded && !isStuck(run)
 
   const showAbove = (run: Run) => {
@@ -892,6 +895,8 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
         break
       case "knack":
         if (event.force === 0) break
+        // What the angler throws comes down far from its own feet.
+        if (event.hero === "angler" && event.what === "crash") break
         sinceKnack = 0
         // It springs up by as much as it is felt, and what sits loose hops.
         squash.hit(event.force * 0.5)

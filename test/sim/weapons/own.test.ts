@@ -41,12 +41,12 @@ const FELT = {
     bounce: -20,
   },
   magpie: {
-    hits: [3, 2, 7, 2],
+    hits: [3, 1.7, 7, 1.7],
     steps: 15,
     frozen: 4,
     thrown: 0,
     reach: 184,
-    plunge: 14.399999999999636,
+    plunge: 12.239999999999782,
     bounce: -19,
   },
   // The key is only tapped here, which is his shove. The blow of 20 is in

@@ -19,7 +19,7 @@ type Flight = Readonly<{
   pierces?: boolean
   /** Neither a guard nor a ward stops it. */
   breaks?: boolean
-  /** So often it jumps on, off a foe or the floor. */
+  /** So often it jumps on at most, off a foe or the floor: once for each thing under it. */
   hops?: number
   /** It eats what flies at the angler. */
   eats?: boolean
@@ -29,7 +29,7 @@ type Flight = Readonly<{
 
 /** How a foe flies that is thrown, or one of the things out of the moat. */
 export const FLIGHTS: Readonly<Record<"foe" | MoatName, Flight>> = {
-  foe: { vx: 25, vy: -6, gravity: 1.1, damage: 3.6, around: 60 },
+  foe: { vx: 25, vy: -6, gravity: 1.1, damage: 5.2, around: 60 },
   // Straight ahead, through all of them, and it eats what they have thrown.
   pike: {
     vx: 30,
@@ -42,7 +42,7 @@ export const FLIGHTS: Readonly<Record<"foe" | MoatName, Flight>> = {
     holds: "shot",
   },
   // It kicks one, and then the next. One who is broad gets all three kicks.
-  boot: { vx: 19, vy: -7, gravity: 1, damage: 2.2, around: 30, hops: 2 },
+  boot: { vx: 19, vy: -7, gravity: 1, damage: 2.6, around: 30, hops: 2 },
   // It is full of mud, and no guard stops it.
   helmet: {
     vx: 17,
@@ -86,6 +86,8 @@ export type Toss = Load & {
   struck: number[]
   /** For how long it had been on the boat. */
   aboard: number
+  /** How much was on the boat with it, itself as well. Without that it wasn't thrown. */
+  heft?: number
   /** It was hit on the boat, and flies at who did that. */
   isAnswer?: boolean
   /** It is on its way back since so many steps, from there. */

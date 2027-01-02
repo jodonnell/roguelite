@@ -80,7 +80,18 @@ const mergePoses = (plain: Poses, more: Poses): Poses =>
       const extra = more[name] ?? more[mood]
       return [
         name,
-        { ...from, ...extra, pose: { ...from.pose, ...extra?.pose } },
+        {
+          ...from,
+          ...extra,
+          pose: { ...from.pose, ...extra?.pose },
+          // What it holds otherwise stays so until the end of the mood.
+          ...(from.next && {
+            next: from.next.map((one) => ({
+              ...one,
+              pose: { ...one.pose, ...extra?.pose },
+            })),
+          }),
+        },
       ]
     }),
   )
