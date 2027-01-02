@@ -9,7 +9,7 @@ import { kindOf } from "./kinds"
  */
 
 /** What is left of such a hit in the first part. */
-const LEFT = 0.9
+const LEFT = 0.7
 
 /** The part of its harm that a hit of a common foe still does in this part of the castle. */
 export const lightnessIn = (part: number): number => (part === 0 ? LEFT : 1)
