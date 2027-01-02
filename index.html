@@ -15,6 +15,14 @@
     />
     <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
     <title>The Glass Belfry</title>
+    <script>
+      // A script that doesn't come says so to nobody else
+      const tellFailed = ({ target }) => {
+        if (target.tagName !== "SCRIPT") return
+        document.documentElement.dataset.failed = ""
+      }
+      addEventListener("error", tellFailed, true)
+    </script>
     <style>
       /* As large as the picture of the game, and at the same place */
       .dawn {
@@ -119,10 +127,6 @@
         if (other) document.querySelector(".dawn img").replaceWith(other)
       }
     </script>
-    <script
-      type="module"
-      src="/main.ts"
-      onerror="document.documentElement.dataset.failed = ''"
-    ></script>
+    <script type="module" src="/main.ts"></script>
   </body>
 </html>

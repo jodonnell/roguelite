@@ -5,6 +5,12 @@
 ;(() => {
   const clock = performance.now.bind(performance)
   const jobs = []
+  // The game says so once it can be used.
+  new MutationObserver((_, watching) => {
+    if (!document.documentElement?.dataset.started) return
+    performance.mark("game started")
+    watching.disconnect()
+  }).observe(document, { attributes: true, subtree: true })
   window.threadJobs = jobs
   const nameOf = (job) => {
     if (typeof job === "string") return `page ${job}`
