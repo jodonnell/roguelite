@@ -17,21 +17,88 @@ export const cutWall = (
     inner: 2.4,
   })
 
-const GOLD = ["#8a6a2e", "#a07a34", "#6f5a3a"]
+const GOLD = ["#b8863a", "#c4923e", "#a87a38"]
+/** It turns a corner where it changes its way by more than this. */
+const CORNER = 0.5
+/** So far to each side of a corner lies a stone of its own, and it is brighter. */
+const CORNER_STONE = 26
+
+/**
+ * Pieces that follow an outline, each cut straight across it, with a stone at each corner.
+ * Tells which one a point is in, and whether that is such a stone.
+ */
+const around = (points: Points, piece: number) => {
+  const count = points.length / 2
+  const at = (i: number) => {
+    const from = ((i + count) % count) * 2
+    return { x: points[from], y: points[from + 1] }
+  }
+  const wayAt = (i: number) =>
+    Math.atan2(at(i + 1).y - at(i).y, at(i + 1).x - at(i).x)
+  const isCorner = (i: number) => {
+    const turn = wayAt(i) - wayAt(i - 1)
+    return Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) > CORNER
+  }
+  // From corner to corner, or all around where there is none
+  const corners = Array.from({ length: count }, (_, i) => i).filter(isCorner)
+  const starts = corners.length > 0 ? corners : [0]
+  const sides = starts.map((start, n) => {
+    const next = starts[n + 1] ?? starts[0] + count
+    const edges: {
+      x: number
+      y: number
+      dx: number
+      dy: number
+      far: number
+    }[] = []
+    let long = 0
+    for (let i = start; i < next; i += 1) {
+      const { x, y } = at(i)
+      const [dx, dy] = [at(i + 1).x - x, at(i + 1).y - y]
+      edges.push({ x, y, dx, dy, far: long })
+      long += Math.hypot(dx, dy)
+    }
+    const stone = corners.length > 0 ? CORNER_STONE : 0
+    const pieces = Math.max(1, Math.round((long - 2 * stone) / piece))
+    return { edges, long, stone, pieces }
+  })
+  return (px: number, py: number) => {
+    let best = Infinity
+    let found = { side: 0, far: 0 }
+    sides.forEach(({ edges }, side) => {
+      for (const { x, y, dx, dy, far } of edges) {
+        const long = dx * dx + dy * dy
+        if (long === 0) continue
+        const part = Math.max(
+          0,
+          Math.min(1, ((px - x) * dx + (py - y) * dy) / long),
+        )
+        const off = (px - x - dx * part) ** 2 + (py - y - dy * part) ** 2
+        if (off >= best) continue
+        best = off
+        found = { side, far: far + part * Math.sqrt(long) }
+      }
+    })
+    const { long, stone, pieces } = sides[found.side]
+    // The stone at a corner belongs to both of its sides.
+    if (found.far < stone) return { piece: found.side, isStone: true }
+    if (found.far > long - stone) {
+      return { piece: (found.side + 1) % sides.length, isStone: true }
+    }
+    const part = (found.far - stone) / (long - 2 * stone)
+    const piece = Math.min(pieces - 1, Math.floor(part * pieces))
+    return { piece: 1000 + found.side * 200 + piece, isStone: false }
+  }
+}
 
 /** Around a window. It is lit with it. */
 export const cutFrame = (on: On, group: string, points: Points, piece = 90) => {
-  const { top, bottom } = spansOf(points)
-  const across = points.filter((_, i) => i % 2 === 0)
-  const x = (Math.min(...across) + Math.max(...across)) / 2
-  const y = (top + bottom) / 2
-  const round = Math.round(((bottom - top) * 3) / piece)
+  const find = around(points, piece)
   on(group)(points, {
     colors: GOLD,
-    light: 0.66,
-    unlit: 0.55,
-    cut: (px, py) =>
-      Math.floor((Math.atan2(py - y, px - x) / (Math.PI * 2) + 1) * round),
+    light: (x, y) => (find(x, y).isStone ? 1 : 0.76),
+    unlit: 0.5,
+    cut: (x, y) => find(x, y).piece,
     inner: 3,
     lead: 7,
   })
@@ -44,13 +111,13 @@ export const within = (on: On, points: Points): On => {
     on(group, { ...place, clip })
 }
 
-/** Dark, even glass that words can be read on. */
+/** Dark, even glass that words can be read on: few panes, and hardly a line between them. */
 export const PANEL_GLASS: Glass = {
-  colors: ["#1f2360", "#24286a", "#282460"],
-  light: 0.46,
+  colors: ["#1e2258", "#20255c", "#232258"],
+  light: 0.44,
   unlit: 0.7,
-  cut: bricks(148, 118, 9),
-  inner: 1.8,
+  cut: bricks(760, 380, 9),
+  inner: 1,
   even: 1,
 }
 
@@ -73,11 +140,21 @@ export const growBy = (points: Points, by: number): Points => {
   }).flat()
 }
 
-/** A panel of it, in a frame. */
+/** How wide the band of small panes is that runs along the frame of a panel. */
+const BAND = 16
+
+/** A panel of it, in a frame, with a band of colored glass between the two. */
 export const cutPanel = (on: On, group: string, points: Points) => {
-  const grown = growBy(points, 21)
-  cutFrame(on, group, grown, 84)
-  on(group)(points, PANEL_GLASS)
+  cutFrame(on, group, growBy(points, 21), 84)
+  const find = around(points, 42)
+  on(group)(points, {
+    colors: ["#2f6f9c", "#5a4aa4", "#2f7f8c", "#4a4c9c"],
+    light: 0.5,
+    unlit: 0.6,
+    cut: (x, y) => find(x, y).piece,
+    inner: 2.4,
+  })
+  on(group)(growBy(points, -BAND), PANEL_GLASS)
 }
 
 /** A star in the night behind a window: four long points, the first straight up. */
