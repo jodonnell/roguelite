@@ -16,7 +16,15 @@ export const STROKE_STEPS = 11
 const SWEEPS = 1.5
 /** From the middle of her, as parts of her height. */
 const MIDDLE = 0.52
-const PIECES = 14
+const PIECES = 10
+const PANES = [
+  { to: 0.34, color: "#c8641c" },
+  { to: 0.62, color: "#f0921e" },
+  { to: 0.84, color: "#ffb52a" },
+  { to: 1, color: "#ffd860" },
+]
+
+const pairOf = ({ x, y }: PointData) => [x, y] as const
 
 const shapeOf = ({ way, isBack }: Stroke, reach: number, height: number) => {
   const far = reach + height * 0.44
@@ -54,20 +62,31 @@ export const drawStroke = (
   }
   const head = sweep
   const tail = gone * head
-  const trace = (more: number, wide: number, alpha: number, color: string) => {
+  const partAt = (along: number) => tail + (head - tail) * along
+  const thickAt = (along: number, wide: number) =>
+    wide * along ** 0.8 * (1 - gone * 0.6)
+  const trace = (from: number, to: number, more: number, wide: number) => {
     const outer: PointData[] = []
     const inner: PointData[] = []
     for (let i = 0; i <= PIECES; i += 1) {
-      const along = i / PIECES
-      const part = tail + (head - tail) * along
-      const thick = wide * along ** 0.8 * (1 - gone * 0.6)
-      outer.push(at(part, 1 + more / across))
-      inner.unshift(at(part, 1 - thick - more / across))
+      const along = from + ((to - from) * i) / PIECES
+      outer.push(at(partAt(along), 1 + more / across))
+      inner.unshift(at(partAt(along), 1 - thickAt(along, wide) - more / across))
     }
-    ribbon.poly([...outer, ...inner]).fill({ color, alpha })
+    return ribbon.poly([...outer, ...inner])
   }
-  const fade = 1 - gone * 0.5
-  trace(4, 0.3, 0.85 * fade, INK)
-  trace(0, 0.27, fade, "#ffb52a")
-  trace(-3, 0.1, fade, "#fff2b8")
+  const alpha = 1 - gone * 0.5
+  trace(0, 1, 4.5, 0.28).fill({ color: INK, alpha: 0.9 * alpha })
+  // A few panes of it, from dark honey to the light in the last drop.
+  PANES.forEach(({ to, color }, i) => {
+    const from = PANES[i - 1]?.to ?? 0
+    trace(from, to, 0, 0.27).fill({ color, alpha })
+  })
+  trace(0.1, 1, -3, 0.07).fill({ color: "#fff2b8", alpha })
+  for (const { to } of PANES.slice(0, -1)) {
+    const inner = 1 - thickAt(to, 0.27)
+    ribbon.moveTo(...pairOf(at(partAt(to), 1)))
+    ribbon.lineTo(...pairOf(at(partAt(to + 0.03), inner)))
+    ribbon.stroke({ color: INK, width: 3, alpha })
+  }
 }
