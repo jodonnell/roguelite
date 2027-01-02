@@ -166,12 +166,19 @@ const drawGuests = (
 ) => {
   const all = guestsOf(room, almanac)
   const guests = part === 0 ? all : pairOf(keeper, all)
-  return Array.from({ length: count }, () => pick(keeper, guests)).flatMap(
-    (kind) => {
-      const { strikesTogether, swarm = 1 } = kindOf(kind)
-      return Array.from({ length: strikesTogether ? swarm : 1 }, () => kind)
-    },
-  )
+  const drawn: FoeName[] = []
+  const isOpen = (kind: FoeName) =>
+    drawn.filter((one) => one === kind).length <
+    (kindOf(kind).enough ?? Infinity)
+  while (drawn.length < count) {
+    const open = [guests, all].find((some) => some.some(isOpen))
+    if (!open) break
+    drawn.push(pick(keeper, open.filter(isOpen)))
+  }
+  return drawn.flatMap((kind) => {
+    const { strikesTogether, swarm = 1 } = kindOf(kind)
+    return Array.from({ length: strikesTogether ? swarm : 1 }, () => kind)
+  })
 }
 
 const gatesOf = (plan: Plan, exits: InCastle["exits"]) =>
