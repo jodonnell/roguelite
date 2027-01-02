@@ -18,6 +18,7 @@ import {
   isAway,
   nextUp,
   HEFTS,
+  hopsOf,
   SPLASH,
   staysOn,
   MOST_ON_BOAT,
@@ -237,7 +238,8 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
   const isHit = there.some(({ mood }) => mood !== "rest")
   const worthOfNext = () => {
     const look = nextUp(state)
-    const { damage: part, hops = 0, holds } = FLIGHTS[look]
+    const { damage: part, holds } = FLIGHTS[look]
+    const hops = hopsOf(look, state.boat.length + 1)
     const kicks = isBroad ? 1 + hops * HOPS_BACK : 1
     const isMeant = holds === "shot" ? isShotAt : holds === "blow" && isHit
     return part * kicks + (isMeant ? MEANT_WORTH : 0)
@@ -247,14 +249,18 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
     foes: readonly Foe[],
     heft: number,
   ) => {
-    const { vx, damage: part, pierces, breaks, hops = 0 } = FLIGHTS[look]
+    const { vx, damage: part, pierces, breaks } = FLIGHTS[look]
+    const hops = hopsOf(look, heft)
     const isThere = (one: Foe) =>
       !isAway(state, one) && aheadOf(one) > 0 && aheadOf(one) < AIMS_WITHIN
     const row = foes.filter(isThere).toSorted((a, b) => aheadOf(a) - aheadOf(b))
     return row.slice(0, pierces ? 3 : 1).map((foe) => ({
       box: boxOf(foe),
       damage:
-        damage * heft * part * (foe.width > BROAD ? 1 + hops * HOPS_BACK : 1),
+        damage *
+        HEFTS[heft - 1] *
+        part *
+        (foe.width > BROAD ? 1 + hops * HOPS_BACK : 1),
       struck: [],
       after: Math.ceil(aheadOf(foe) / vx),
       isMighty: breaks,
@@ -280,7 +286,7 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
       if (state.sinceThrow > 0) return []
       return state.tosses
         .filter(({ heft, steps }) => heft && steps <= 1)
-        .flatMap(({ look, heft = 1 }) => flight(look, foes, HEFTS[heft - 1]))
+        .flatMap(({ look, heft = 1 }) => flight(look, foes, heft))
     },
     flips: () => (state.boat.length === 0 ? damage * FLIP_WORTH : 0),
     isUnder: () => state.phase === "dive",

@@ -19,7 +19,7 @@ type Flight = Readonly<{
   pierces?: boolean
   /** Neither a guard nor a ward stops it. */
   breaks?: boolean
-  /** So often it jumps on, off a foe or the floor. */
+  /** So often it jumps on at most, off a foe or the floor: once for each thing under it. */
   hops?: number
   /** It eats what flies at the angler. */
   eats?: boolean
@@ -42,7 +42,7 @@ export const FLIGHTS: Readonly<Record<"foe" | MoatName, Flight>> = {
     holds: "shot",
   },
   // It kicks one, and then the next. One who is broad gets all three kicks.
-  boot: { vx: 19, vy: -7, gravity: 1, damage: 2.2, around: 30, hops: 2 },
+  boot: { vx: 19, vy: -7, gravity: 1, damage: 2.6, around: 30, hops: 2 },
   // It is full of mud, and no guard stops it.
   helmet: {
     vx: 17,

@@ -165,7 +165,7 @@ const HEAVE_STEPS = 3
 const HEAVES_BACK = 26
 const HEAVES_DOWN = 20
 /** What a throw does, by how much was on the boat: one thing, two, or all three. */
-export const HEFTS = [0.5, 0.9, 1.3] as const
+export const HEFTS = [0.5, 0.8, 1.2] as const
 /** So much more than its body it hits, as it is drawn larger too. */
 const GRAZES = [10, 18, 28] as const
 const HEAVY_FREEZE = 9
@@ -530,6 +530,10 @@ const apart = (
   vy: vy - FANS.up * i,
 })
 
+/** From a full boat it hops as often as it can, and by itself not at all. */
+export const hopsOf = (look: Load["look"], heft: number) =>
+  Math.min(FLIGHTS[look].hops ?? 0, heft - 1)
+
 /** Throws one thing off the boat, which is the `i`th that is thrown now. */
 const throwOff = (
   state: AnglerKnack,
@@ -550,7 +554,7 @@ const throwOff = (
     heft,
     vx: run.hero.facing * vx,
     vy,
-    hops: FLIGHTS[load.look].hops ?? 0,
+    hops: hopsOf(load.look, heft),
     struck: load.look === "foe" ? [load.foe] : [],
   })
   tell(run, "throw", forceOf(heft), body)

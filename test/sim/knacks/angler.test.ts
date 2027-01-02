@@ -730,13 +730,17 @@ describe("what each of them is good for", () => {
     expect(eaten("boot")).toBe(false)
   })
 
-  it("has the boot kick one who is broad more than once", () => {
-    const run = withOne("boot")
-    const foe = still(run, "tollcrab", 6)
-    const events = toss(run)
-    const hits = events.filter(({ type }) => type === "foeHit")
-    expect(hits.length).toBeGreaterThan(1)
-    expect(foe.health).toBeLessThan(10_000)
+  it("has the boot kick one who is broad once more for each thing under it", () => {
+    const kicks = [1, 2, 3].map((count) => {
+      const run = start()
+      knackOf(run).fished = MOAT.indexOf("boot") + MOAT.length - count + 1
+      fish(run, count)
+      still(run, "tollcrab", 6)
+      const hits = toss(run).filter(({ type }) => type === "foeHit")
+      return hits.length
+    })
+    expect(kicks).toEqual(kicks.toSorted((a, b) => a - b))
+    expect(new Set(kicks).size).toBe(3)
   })
 
   it("has the helmet stop one of the two singers in the middle of a tune", () => {
