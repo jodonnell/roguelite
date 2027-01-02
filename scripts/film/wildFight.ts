@@ -3,7 +3,6 @@ import { createFoe } from "@/src/sim/stepFoes"
 import type { FoeName } from "@/src/sim/foes"
 import { createFun } from "@/src/sim/fun"
 import type { FunName } from "@/src/sim/fun/fun"
-import { shouts } from "@/src/sim/fun/boo"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { CELL } from "@/src/sim/grid"
 import { stepRun } from "@/src/sim/run"
@@ -14,7 +13,7 @@ import { runInRoom } from "../sheets/runs"
 import type { Scene } from "./stage"
 
 /*
- * The two ideas of docs/reports/wild-fight.md, for `npm run film wild-`. A bot fights as
+ * The idea of docs/reports/wild-fight.md, for `npm run film wild-`. A bot fights as
  * ever, and only the key that is new is pressed for it.
  */
 
@@ -27,26 +26,14 @@ const thoughtOf = (run: Run, bot: ReturnType<typeof createBot>) => {
   return input
 }
 
-/** Dashes once there is enough to break, and shouts when somebody is about to strike. */
+/** Dashes once there is enough to break. */
 const pressFor = (run: Run): Partial<Input> => {
   const { fun, hero } = run
   const isNow = run.step % 2 === 0
-  if (fun?.name === "crack") {
-    const net = fun.cracks.find(({ size, age }) => size >= 5 && age > 20)
-    if (!net || hero.move === "dash") return {}
-    const way = net.x < hero.x
-    return { dash: isNow, left: way, right: !way, attack: false }
-  }
-  if (fun?.name !== "boo" || fun.rest > 0) return {}
-  const { ahead } = shouts[run.heir.hero]
-  const isReady = run.rooms[run.at].foes.some(
-    ({ mood, moodSteps, x, y }) =>
-      mood === "windup" &&
-      moodSteps > 14 &&
-      (x - hero.x) * hero.facing > 0 &&
-      Math.hypot(x - hero.x, (y - hero.y) * 0.8) < ahead * 0.9,
-  )
-  return isReady ? { down: isNow, jump: false, attack: false } : {}
+  const net = fun?.cracks.find(({ size, age }) => size >= 5 && age > 20)
+  if (!net || hero.move === "dash") return {}
+  const way = net.x < hero.x
+  return { dash: isNow, left: way, right: !way, attack: false }
 }
 
 const CAST: readonly (readonly [kind: FoeName, away: number, up?: number])[] = [
@@ -103,7 +90,5 @@ const fight = (fun: FunName, hero: HeroName, steps: number) => (): Scene => {
 
 const names = Object.keys(heroes) as HeroName[]
 export const wildFights: Record<string, () => Scene> = Object.fromEntries(
-  (["crack", "boo"] as const).flatMap((fun) =>
-    names.map((hero) => [`wild-${fun}-${hero}`, fight(fun, hero, 300)]),
-  ),
+  names.map((hero) => [`wild-crack-${hero}`, fight("crack", hero, 300)]),
 )

@@ -15,7 +15,6 @@ import { isHurried } from "./candles/soreLoser"
 import { weaken } from "./candles/stubbornStub"
 import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
-import { wrongWayOf } from "./fun/boo"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { glide, stepOil } from "./foes/oil"
 import { isWinded, loseBreath } from "./foes/outOfBreath"
@@ -225,8 +224,7 @@ const actOf = ({ kind, reign }: Foe): FoeKind["act"] => {
 const ifFooled =
   (act: FoeKind["act"]): FoeKind["act"] =>
   (foe, run) => {
-    const { hero } = run
-    const lure = wrongWayOf(run, foe) ?? run.lure
+    const { hero, lure } = run
     if (lure) run.hero = { ...hero, ...lure }
     act(foe, run)
     run.hero = hero

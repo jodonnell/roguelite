@@ -49,21 +49,6 @@ describe("the plain game", () => {
     expect("fun" in screen.run).toBe(false)
   })
 
-  // What is there only to be tried changes no rule by being there: each step is the same.
-  it.each(Object.keys(heroes) as HeroName[])(
-    "goes on step by step as it does where nobody tries anything: %s",
-    (hero) => {
-      const [plain, tried] = [begin(hero), begin(hero, "boo")]
-      for (let i = 0; i < MINUTE / 3; i += 1) {
-        for (const run of [plain, tried])
-          stepRun(run, keysAt(i, { dash: i % 70 < 3 }))
-      }
-      const { fun, ...rest } = tried
-      expect(fun).toBeDefined()
-      expect(rest).toEqual(plain)
-    },
-  )
-
   it("goes on as ever until one dashes through a crack", () => {
     const [plain, tried] = [begin("bellguard"), begin("bellguard", "crack")]
     for (let i = 0; i < MINUTE / 3; i += 1) {
@@ -76,7 +61,7 @@ describe("the plain game", () => {
 
   it("has a save that nothing else writes to", () => {
     const storage = fakeStorage({ legacy: "mine" })
-    const own = funStorage(storage, "boo", 5)
+    const own = funStorage(storage, "crack", 5)
     own.setItem("legacy", "tried")
     expect(storage.getItem("legacy")).toBe("mine")
   })

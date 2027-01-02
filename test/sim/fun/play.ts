@@ -1,6 +1,5 @@
 import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
-import type { Boo } from "@/src/sim/fun/boo"
 import type { Cracks } from "@/src/sim/fun/cracks"
 import { createFun } from "@/src/sim/fun"
 import type { FunName } from "@/src/sim/fun/fun"
@@ -47,9 +46,5 @@ export const foesIn = (run: Run): Foe[] => run.rooms[run.at].foes
 
 export const cracksOf = ({ fun }: Run): Cracks => {
   if (fun?.name !== "crack") throw new Error("Nothing cracks here")
-  return fun
-}
-export const booOf = ({ fun }: Run): Boo => {
-  if (fun?.name !== "boo") throw new Error("Nobody shouts here")
   return fun
 }

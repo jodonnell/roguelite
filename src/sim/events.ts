@@ -319,8 +319,8 @@ export type GameEvent = Readonly<
         /** What it takes from who has fallen, or gives back of the family's. */
         gold?: number
       }
-    /** What an idea does that is only tried out, and to which foe. */
-    | { type: "fun"; what: FunWhat; force: number; foe: number | undefined }
+    /** What an idea does that is only tried out: see `fun/`. */
+    | { type: "fun"; what: FunWhat; force: number }
     | QuirkEvent
   )
 >

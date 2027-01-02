@@ -1,15 +1,14 @@
 import type { Run } from "@/src/sim/state"
-import type { Boo } from "./boo"
 import type { Cracks } from "./cracks"
 
 /*
- * Ideas that are only tried out: see docs/reports/wild-fight.md. Each is there only with
- * its name in the address, as in /?debug&fun=crack, and the plain game knows none of them.
+ * An idea that is only tried out: see docs/reports/wild-fight.md. It is there only with its
+ * name in the address, as in /?debug&fun=crack, and the plain game doesn't know it.
  */
 
-const funNames = ["crack", "boo"] as const
+const funNames = ["crack"] as const
 export type FunName = (typeof funNames)[number]
-export type Fun = Cracks | Boo
+export type Fun = Cracks
 
 export const isFunName = (name: string | null): name is FunName =>
   (funNames as readonly (string | null)[]).includes(name)
@@ -20,14 +19,6 @@ export type FunWhat =
   /** A dash has met a crack, and one piece after the other breaks. */
   | "lit"
   | "breaks"
-  | "shouts"
-  /** Nobody was about to strike. */
-  | "fizzles"
-  | "frightened"
-  /** It is a lord, or wears a crown. */
-  | "unmoved"
-  /** It has hit one of its own. */
-  | "oops"
 
 /** What is seen and heard of it. Its `force` is from 0 to 1. */
 export const tell = (
@@ -35,5 +26,4 @@ export const tell = (
   what: FunWhat,
   { x, y }: Readonly<{ x: number; y: number }>,
   force = 0,
-  foe?: number,
-) => run.events.push({ type: "fun", what, x, y, force, foe })
+) => run.events.push({ type: "fun", what, x, y, force })
