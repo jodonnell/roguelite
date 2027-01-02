@@ -100,6 +100,17 @@ export const nobodyFilms: Readonly<Record<string, () => Scene>> = {
       him(run).moodSteps = -9000
     },
   }),
+  // Whoever runs past him has him walk, turn and pant.
+  "hollow-walks": moment({
+    attack: "clap",
+    cracks: 2,
+    steps: 420,
+    at: 700,
+    keys: (run) => ({
+      right: run.step % 240 < 110,
+      left: run.step % 240 > 150,
+    }),
+  }),
   "hollow-caught": moment({
     attack: "",
     steps: 190,
