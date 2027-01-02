@@ -548,9 +548,15 @@ const stirring = ({ foe, time, ahead }: Moment): Stirred => {
     // It chews on what it has caught, or on nothing.
     const chews = moodSteps < 4 ? 0 : Math.abs(Math.sin((moodSteps - 4) * 0.8))
     return {
-      frame: { tall: chews * 0.05, wide: -chews * 0.03 },
-      left: { wide: -chews * 0.16 },
-      right: { wide: -chews * 0.16 },
+      // From one cheek into the other, as a cow does.
+      frame: {
+        x: moodSteps < 4 ? 0 : Math.sin((moodSteps - 4) * 0.8) * 7,
+        tall: chews * 0.11,
+        wide: -chews * 0.07,
+      },
+      left: { wide: -chews * 0.3 },
+      right: { wide: -chews * 0.3 },
+      latch: { y: chews * 9 },
     }
   }
   if (mood === "rest") {
@@ -862,7 +868,7 @@ export const skylurk: FoeGlass = {
     },
     strike: {
       pose: {
-        frame: { y: 10, wide: -0.1, tall: 0.02 },
+        frame: { y: 10, wide: -0.2, tall: 0.08 },
         ...both(0.06),
         ...lids(0.3),
         ...feelers(-0.5),
