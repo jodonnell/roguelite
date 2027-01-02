@@ -86,7 +86,7 @@ The numbers are brightness from 0 to 255, as `npm run sheets` measures it. It wr
 | What                             | How bright | Why                                                              |
 | -------------------------------- | ---------- | ---------------------------------------------------------------- |
 | Heroes, foes and folk            | 100 to 115 | With their lead. About four times what is behind them in a fight |
-| A room while there are foes      | 20 to 35   | Nobody looks for a foe. Only the ribbons still have 40           |
+| A room while there are foes      | 35 to 50   | Nobody looks for a foe, and one knows where one is. Paper has 75 |
 | The hall of a boss, near its end | up to 55   | Its window lights up with each third of health that is gone      |
 | A room that is won               | 45 to 75   | Light is the reward: nearly twice as much, and often more        |
 | Eyes, blades, coins, what hurts  | over 200   | Small, and only these                                            |
@@ -129,7 +129,8 @@ Reading comes first. One has to tell at a glance, in this order: what hurts, who
 | A foe                                  | A pale violet edge, light of its own. Red in a wind-up, and a "!"  | by itself: `figure.ts`, `lit.ts`          |
 | The hero                               | A cream edge                                                       | by itself                                 |
 | What holds                             | The lip of gold, the comb of ice, at full light                    | `LIP`, `ledge`; `combs.ts` for furniture  |
-| The room                               | Deep color, little light: its dark glass comes up, its bright down | by itself: `held` in `glass/scene.ts`     |
+| The room                               | A haze of its own color, which quiets panes and lead               | by itself: `held` in `glass/scene.ts`     |
+| What lies right behind a figure        | Dark and soft, in the deepest color of that room                   | by itself: `glass/hush.ts`                |
 | Furniture, jars, gates, lamps, friends | Half of their light or less, until the room is won                 | `hold(part)` with `heldTint` (`clear.ts`) |
 
 **The order of loudness.** Each line is quieter than the one above it, and never lies over it for longer than a blow takes:
@@ -143,8 +144,9 @@ Reading comes first. One has to tell at a glance, in this order: what hurts, who
 `npm run loud` measures all but the last line in the fullest fights of all nine heroes, and says what breaks it. Put new things of a
 hero into a layer with one of its names (`own spell` and the like in `view.ts`), or it doesn't see them.
 
-- **Dark is not gray.** Paint a room in its own colors, as if it were won. The fight takes light from it, and never color. Don't make
-  it dark yourself, or it goes black.
+- **A fight takes detail from a room, and never its color.** One knows at a glance which part of the castle it is. The haze is the mean
+  color of the room's far wall, or of its sky if it has none (`findHaze` in `paint.ts`): so give a wall one color, and not its
+  opposite too, or the haze is gray. Paint a room as if it were won.
 - **Each of these signs says one thing, and nothing else may look like it.** No violet or cream edge round a thing, no red that
   doesn't hurt, and no ring for a hit, a fall or a find. A ring is for danger, for the reach of a knack, and for the end of a fight.
 - **Say it once.** A gate that slams needs no words, and a foe that bursts needs no ring.

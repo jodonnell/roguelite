@@ -9,8 +9,10 @@ import type { Color } from "./paint"
 const SIZE = 100
 /** How much wider than who stands there it is. */
 const ROOM = 1.5
-/** So much wider still in a fight: the room is light there, and this keeps it off. */
-const IN_FIGHT = 1.25
+/** And so much farther it reaches, in pixels: small ones need that the most. */
+const MARGIN = 34
+/** The room is light in a fight, so that has to be kept farther off then. */
+const IN_FIGHT = { wider: 1.25, margin: 46 }
 const LIT_ROOM_PART = 0.42
 /** It gets the color of the room: see `setColor`. */
 const DARK = "#ffffff"
@@ -58,7 +60,9 @@ export const createHush = () => {
           i > 0 ? hushOfFoes() : isPeace ? LIT_ROOM_PART : hushOfHero()
         shade.position.set(x, y - height / 2)
         const half = Math.hypot(width, height) / 2
-        const size = (half * ROOM + 34) * (isPeace ? 1 : IN_FIGHT)
+        const size = isPeace
+          ? half * ROOM + MARGIN
+          : (half * ROOM + IN_FIGHT.margin) * IN_FIGHT.wider
         shade.scale.set(size / SIZE)
       })
     },
