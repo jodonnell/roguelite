@@ -27,7 +27,7 @@ const WALL = "#3a4470"
 const WARNS_AT = [0.1, 0.22, 0.4, 0.62, 0.8, 0.9, 1]
 const STRIKES_AT = [1, 4, 8]
 const RESTS_AT = [2, 8, 20, 45]
-const ATTACKS = ["rush", "turns", "purse", "bites", "drop", "throw", "rain"]
+const ATTACKS = ["rush", "turns", "purse", "bites", "drop", "throw", "rain", "baits"]
 const LONGEST = 400
 
 const begin = (attack: string) => {
