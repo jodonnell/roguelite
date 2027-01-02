@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest"
 import { launch, type ShotLook } from "@/src/sim/shots"
 import { play } from "../play"
-import { calm, collarOf, foeOf, give, knackOf, magpieIn, pressKnack } from "./magpie"
+import {
+  calm,
+  collarOf,
+  foeOf,
+  give,
+  knackOf,
+  magpieIn,
+  pressKnack,
+} from "./magpie"
 
 const throwAt = (run: ReturnType<typeof magpieIn>, look: ShotLook) => {
   const { x, y } = run.hero

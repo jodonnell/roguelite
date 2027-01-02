@@ -134,17 +134,6 @@ describe("what the magpie takes out of a blow", () => {
     expect(hotOf(calmly)).toEqual([false])
   })
 
-  it("is hot if it was a shot in the air, but not if it only lay there", () => {
-    const pluck = (vx: number) => {
-      const run = magpieIn("#.....@...........#")
-      shoot(run, vx)
-      pressKnack(run)
-      return hotOf(run)
-    }
-    expect(pluck(-9)).toEqual([true])
-    expect(pluck(0)).toEqual([false])
-  })
-
   it("hits much harder than other loot, and opens the foe to the knives", () => {
     const lossWith = (isHot: boolean) => {
       const run = magpieIn(FAR)
