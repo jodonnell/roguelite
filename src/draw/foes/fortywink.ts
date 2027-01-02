@@ -291,9 +291,10 @@ export const fortywink: FoeGlass = {
     // It pulls in its feet, and swells with rage.
     windup: {
       pose: {
-        body: { y: 4, wide: 0.02, tall: 0.06, turn: -0.42 },
-        nearFoot: { tall: -0.4 },
-        farFoot: { tall: -0.4 },
+        body: { y: 2, wide: 0.08, tall: 0.09, turn: -0.46 },
+        cap: { y: 1, turn: -0.1 },
+        nearFoot: { tall: -0.3, x: 10, turn: -0.35 },
+        farFoot: { tall: -0.5, x: -8 },
       },
       steps: 50,
       ease: creep,
@@ -328,12 +329,23 @@ export const fortywink: FoeGlass = {
     /** With each eye that opens it starts, and it trembles before it goes. */
     const start = mood === "idle" && open > 0 && moodSteps < 14
     const tremble = start ? Math.sin(moodSteps * 1.3) * (14 - moodSteps) : 0
+    const drowse = Math.sin(time * 0.045 + 0.9)
+    const twitch = Math.max(0, Math.sin(time * 0.021)) ** 30
     const roll = rollOf(foe, walked)
     const blow = isAsleep ? breath * 0.45 - 0.2 : -1
     return {
       body: {
-        tall: mood === "idle" ? breath * 0.035 : 0,
-        turn: roll + sway + tremble * 0.007,
+        tall: mood === "idle" ? breath * 0.085 : 0,
+        wide: mood === "idle" ? -breath * 0.035 : 0,
+        // It nods off a little further with each breath.
+        turn: roll + sway + tremble * 0.007 + (isAsleep ? drowse * 0.07 : 0),
+      },
+      cap: { turn: isAsleep ? -drowse * 0.07 : 0 },
+      tip: { turn: isAsleep ? breath * 0.3 : 0 },
+      nearFoot: { turn: isAsleep ? -twitch * 0.35 : 0 },
+      mouth: { tall: isAsleep ? breath * 0.35 : 0 },
+      sprout: {
+        turn: isAsleep ? Math.sin(time * 0.045 - 1) * 0.25 : 0,
       },
       bubble: { wide: blow, tall: blow },
     }

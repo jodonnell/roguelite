@@ -157,7 +157,7 @@ export const rubric: FoeGlass = {
         },
       ],
     },
-    face: { on: "slab", at: [33, -62] },
+    face: { on: "slab", at: [33, -62], nods: 0.12 },
     eyes: {
       on: "face",
       blinks: true,
@@ -193,11 +193,11 @@ export const rubric: FoeGlass = {
     // It rears up on its back edge, and rubs its hands, if it had any.
     windup: {
       pose: {
-        slab: { turn: -0.19, x: -5 },
-        face: { x: 3, y: -4 },
+        slab: { turn: -0.24, x: -9, tall: -0.04 },
+        face: { x: 5, y: -5 },
         brow: { y: 6, tall: 0.15 },
-        farFoot: { x: -6 },
-        nearFoot: { x: 10, turn: -0.35, y: -3 },
+        farFoot: { x: -2 },
+        nearFoot: { x: 16, turn: -0.6, y: -12 },
       },
       steps: 40,
       ease: creep,
@@ -244,6 +244,10 @@ export const rubric: FoeGlass = {
     const shuffle = mood === "idle" ? Math.sin(walked * 0.12) : 0
     // Harder and harder on the spot, before it goes.
     const rears = mood === "windup" ? Math.min(1, moodSteps / 30) : 0
+    /** It gets heavier on one foot, then on the other, and never stops grumbling. */
+    const isCalm = mood === "idle"
+    const grumbles = isCalm ? Math.sin(time * 0.06) : 0
+    const chews = isCalm ? Math.max(0, Math.sin(time * 0.045)) ** 4 : 0
     const scrub = isRubbing ? Math.sin(moodSteps * 1.05) : 0
     // With its feet in the air it would like to walk away.
     const isFlat = attack === "flat" && mood === "rest"
@@ -252,12 +256,26 @@ export const rubric: FoeGlass = {
       all: { turn: isFlat ? Math.sin(moodSteps * 0.16) * 0.05 : 0 },
       slab: {
         x: scrub * 6 + Math.sin(time * 1.1) * rears * 3,
-        turn: shuffle * 0.05 + scrub * 0.03,
-        tall: mood === "idle" ? Math.sin(time * 0.05) * 0.012 : 0,
+        turn: shuffle * 0.09 + scrub * 0.03 + grumbles * 0.025,
+        y: -Math.abs(shuffle) * 4,
+        tall: grumbles * 0.035,
       },
-      sleeve: { x: scrub * -5 },
-      farFoot: { turn: shuffle * 0.4 + kick, x: scrub * 5 },
-      nearFoot: { turn: shuffle * -0.4 - kick, x: scrub * 5 },
+      sleeve: {
+        x: scrub * -5 + grumbles * 1.5,
+        y: isCalm ? -1 - grumbles * 2 : 0,
+      },
+      brow: { y: chews * Math.sin(time * 0.4) * 3, turn: grumbles * 0.05 },
+      mouth: { x: chews * Math.sin(time * 0.4) * 3 },
+      farFoot: {
+        turn: shuffle * 0.5 + kick,
+        x: scrub * 5,
+        y: -Math.max(0, shuffle) * 6,
+      },
+      nearFoot: {
+        turn: shuffle * -0.5 - kick,
+        x: scrub * 5,
+        y: -Math.max(0, -shuffle) * 6,
+      },
     }
   },
   glow: { color: "#ff9a6a", floor: "#ffc48a" },
