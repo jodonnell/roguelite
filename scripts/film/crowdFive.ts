@@ -16,8 +16,6 @@ const PART = 4
 const SPENT = 17_000
 const GONE = 15
 const STEPS = 180
-/** All who are there are painted by then. */
-const PAINTS = 6000
 
 const moment = (seed: number, room: number, from: number) => (): Scene => {
   const names = Object.keys(heroes) as HeroName[]
@@ -50,27 +48,26 @@ const moment = (seed: number, room: number, from: number) => (): Scene => {
       step = run.step
     },
     steps: STEPS,
-    paints: PAINTS,
   }
 }
 
 export const crowdFiveFilms: Readonly<Record<string, () => Scene>> = {
-  "five-crowd-pendulumLoft-14": moment(14, 2, 1560),
-  "five-crowd-pendulumLoft-11": moment(11, 3, 90),
-  "five-crowd-pageWell-5": moment(5, 2, 450),
-  "five-crowd-pageWell-19": moment(19, 2, 240),
-  "five-crowd-paperBridge-2": moment(2, 2, 960),
-  "five-crowd-paperBridge-15": moment(15, 4, 1920),
-  "five-crowd-redPen-15": moment(15, 5, 360),
+  "five-crowd-pendulumLoft-19": moment(19, 4, 750),
+  "five-crowd-pendulumLoft-1": moment(1, 1, 360),
+  "five-crowd-pageWell-0": moment(0, 2, 390),
+  "five-crowd-pageWell-16": moment(16, 2, 2730),
+  "five-crowd-paperBridge-15": moment(15, 4, 2460),
+  "five-crowd-paperBridge-2": moment(2, 2, 2790),
+  "five-crowd-redPen-15": moment(15, 5, 510),
   "five-crowd-redPen-12": moment(12, 5, 0),
-  "five-crowd-guardedHoard-14": moment(14, 7, 60),
-  "five-crowd-guardedHoard-5": moment(5, 5, 1440),
-  "five-crowd-countingRoom-1": moment(1, 2, 270),
-  "five-crowd-countingRoom-9": moment(9, 4, 2460),
-  "five-crowd-writingMachine-7": moment(7, 3, 60),
-  "five-crowd-writingMachine-15": moment(15, 3, 60),
-  "five-crowd-tornDays-13": moment(13, 1, 240),
-  "five-crowd-tornDays-3": moment(3, 4, 2220),
-  "five-crowd-cuckooStair-7": moment(7, 5, 810),
-  "five-crowd-cuckooStair-14": moment(14, 5, 1650),
+  "five-crowd-guardedHoard-5": moment(5, 5, 690),
+  "five-crowd-guardedHoard-3": moment(3, 6, 360),
+  "five-crowd-countingRoom-16": moment(16, 3, 1650),
+  "five-crowd-countingRoom-19": moment(19, 1, 1470),
+  "five-crowd-writingMachine-15": moment(15, 3, 90),
+  "five-crowd-writingMachine-5": moment(5, 3, 180),
+  "five-crowd-tornDays-14": moment(14, 3, 750),
+  "five-crowd-tornDays-13": moment(13, 1, 2040),
+  "five-crowd-cuckooStair-19": moment(19, 5, 930),
+  "five-crowd-cuckooStair-14": moment(14, 5, 1410),
 }
