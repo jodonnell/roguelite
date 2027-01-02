@@ -2,7 +2,15 @@ import { hasServed } from "@/src/sim/foes/butlerfly"
 import { NAPKIN } from "@/src/sim/foes/butlerflyAttacks"
 import { isFull, loadOf, trayOf } from "@/src/sim/foes/butlerflyTray"
 import type { Foe } from "@/src/sim/foes/foe"
-import { alongLines, line, ring, spot, type Stroke, wash } from "../glass/brush"
+import {
+  along,
+  alongLines,
+  line,
+  ring,
+  round,
+  spot,
+  type Stroke,
+} from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { limb, soften } from "../glass/shapes"
@@ -43,57 +51,64 @@ const linen = (strokes: readonly Stroke[] = [], round = 7) => ({
   strokes,
 })
 
-/** One of his two tails. It hangs from his shoulder, and ends in a long tip. */
+/**
+ * One of his two tails: a whole wing, that he wears folded. It hangs from his shoulder, and
+ * ends in a long tip.
+ */
 const tail = (isNear: boolean): Glass => [
-  // The hem, as dark as evening, and its long tip
+  // The hem, as dark as evening, with a row of small lights in it, like candles
   {
     points: soften([
-      -33, 72, 0, 84, 48, 74, 46, 92, 36, 112, 23, 110, 19, 128, 14, 152, 8,
-      166, 1, 164, 1, 134, -7, 112, -24, 108, -34, 90,
-    ]), // prettier-ignore
-    colors: [isNear ? HEM : "#46308a"],
-    light: isNear ? 1.35 : 1.1,
+      -10, -12, 14, -14, 38, 12, 54, 46, 59, 76, 50, 97, 39, 95, 32, 112, 22,
+      111, 19, 130, 15, 152, 8, 167, 0, 165, 0, 136, -8, 113, -19, 115, -27,
+      101, -37, 99, -43, 75, -35, 42, -20, 10,
+    ]),
+    colors: [isNear ? HEM : "#4a3494"],
+    light: isNear ? 1.4 : 1.1,
     ...LEAD,
     painted: {
-      ...plum([], 9),
+      ...plum([], 7),
       strokes: [
-        // A row of small lights in it, like candles
-        ...(
-          [
-            [-20, 95],
-            [-3, 101],
-            [22, 100],
-            [37, 90],
-          ] as const
-        ).map(([x, y]) => spot(ring(x, y, 4.4).slice(0, 24), WING_LIGHT)),
-        line([10, 118, 8, 154], 4, { paint: "light" }),
+        ...along([-36, 86, -16, 99, 10, 103, 34, 98, 51, 84], 6, (x, y) =>
+          spot(round(x, y, 4.2), WING_LIGHT),
+        ),
+        line([9, 118, 8, 154], 5, { paint: "light" }),
       ],
     },
   },
+  // Four panes, with the lead for veins
   {
     points: soften([
-      -8, -10, 12, -12, 32, 14, 45, 50, 48, 78, 28, 88, 4, 87, -18, 86, -33, 76,
-      -26, 42, -16, 10,
-    ]), // prettier-ignore
-    colors: isNear ? [WING, WING_LIGHT] : ["#c8b858", "#d4c66a"],
-    light: isNear ? 1.12 : 0.95,
-    cut: alongLines([-30, 40, 8, 48, 50, 34]),
-    inner: 3.4,
-    ...LEAD,
-    painted: {
-      ...wing,
-      strokes: [
-        // Veins, as of leaves, from where it is hung up.
-        line([2, -6, -12, 34, -20, 76], 3, { paint: HEM }),
-        line([3, -6, 4, 40, 4, 48], 3, { paint: HEM }),
-        line([4, -6, 24, 34, 36, 78], 3, { paint: HEM }),
-        // The plate that is painted on it, and looks like an eye.
-        spot(ring(8, 66, 15).slice(0, 48), "#fffdf0"),
-        line(ring(8, 66, 11), 3.4, { paint: "#3a62e0" }),
-        spot(ring(8, 66, 6).slice(0, 48), BOW),
-      ],
-    },
+      -6, -6, 12, -8, 30, 16, 44, 48, 47, 74, 31, 86, 8, 90, -17, 87, -33, 73,
+      -26, 42, -13, 12,
+    ]),
+    colors: isNear
+      ? ["#ffdf62", WING, "#f2a62c", "#ffe884"]
+      : ["#d4b23c", "#c8a438"],
+    light: isNear ? 1.25 : 0.95,
+    cut: alongLines(
+      [-1, -14, -8, 34, -17, 94],
+      [2, -14, 7, 34, 7, 94],
+      [5, -14, 23, 34, 33, 94],
+    ),
+    inner: 3.2,
+    outer: 3.6,
+    painted: wing,
   },
+  // The plate that is painted on it, and looks like an eye.
+  ...(
+    [
+      [18, "#fffdf0"],
+      [12.5, "#3a7af0"],
+      [5.5, "#241058"],
+    ] as const
+  ).map(([size, color], i) => ({
+    points: round(6, 61, size),
+    colors: [color],
+    light: isNear ? 1.35 : 1,
+    outer: i === 0 ? 3.6 : 0,
+    painted: { round: 5 },
+  })),
 ]
 
 const leg: Glass = [
@@ -113,28 +128,32 @@ const leg: Glass = [
   },
 ]
 
-/** A shirtfront as stiff as a board, between two halves of a waistcoat. */
+/** A chest like a pigeon's, and a shirtfront on it as stiff as a board. */
 const body: Glass = [
   {
     points: soften([
-      -19, 8, -22, -18, -24, -46, -17, -70, 0, -76, 17, -70, 25, -46, 21, -16,
-      17, 8,
-    ]), // prettier-ignore
+      -17, 11, -22, -14, -27, -42, -23, -66, -4, -77, 18, -74, 32, -56, 32, -34,
+      22, -10, 16, 11,
+    ]),
     colors: [PLUM],
-    light: 1.25,
+    light: 1.3,
     ...LEAD,
-    painted: plum([line([-17, -56, -18, -24, -15, 2], 4, { paint: "light" })], 12), // prettier-ignore
+    painted: plum(
+      [line([-19, -56, -20, -28, -13, 2], 5, { paint: "light" })],
+      12,
+    ),
   },
   {
-    points: [-9, -72, 20, -71, 23, -46, 14, -18, 5, -2, -3, -22, -10, -48],
+    points: [
+      -9, -73, 20, -72, 31, -52, 29, -34, 18, -12, 7, 3, 0, -20, -9, -48,
+    ],
     colors: [LINEN],
-    light: 1.3,
+    light: 1.4,
     outer: 4.5,
-    painted: linen([
-      spot(ring(6, -44, 3).slice(0, 24), "#d88a2a"),
-      spot(ring(6, -31, 3).slice(0, 24), "#d88a2a"),
-      spot(ring(6, -18, 3).slice(0, 24), "#d88a2a"),
-    ]),
+    painted: linen(
+      [-44, -30, -16].map((y) => spot(round(11, y, 3.2), "#d88a2a")),
+      9,
+    ),
   },
 ]
 const bow: Glass = [
@@ -216,41 +235,42 @@ const whip: Glass = [
   },
 ]
 
-/** Pale, long in the chin, and nothing in it ever moves. */
+/** Pale, with his nose held high, and nothing in it ever moves. */
 const head: Glass = [
   {
     points: soften([
-      -20, -30, -14, -46, 6, -50, 22, -40, 25, -20, 20, -2, 8, 8, -6, 6, -18,
-      -8,
-    ]), // prettier-ignore
+      -24, -32, -16, -54, 6, -59, 25, -48, 29, -31, 41, -27, 44, -18, 31, -13,
+      27, 0, 15, 11, -4, 10, -20, -6,
+    ]),
     colors: [FACE],
-    light: 1.3,
+    light: 1.35,
     ...LEAD,
     painted: {
-      deep: "#8a5cc0",
+      deep: "#b47a9c",
       high: "#fffdf0",
-      round: 14,
+      round: 11,
+      depth: 0.4,
       strokes: [
-        line([0, 0, 7, 1, 13, -2], 2.6),
-        wash([-16, -4, -2, 6, 12, 4], 7, 0.4),
+        line([4, 4, 11, 5, 17, 2], 2.8),
+        line([30, -16, 36, -18, 40, -17], 2.6),
       ],
     },
   },
   // Hair that was parted with a ruler.
   {
     points: soften([
-      -25, -16, -26, -42, -11, -60, 10, -59, 27, -46, 26, -39, 10, -46, -6,
-      -44, -15, -34, -18, -16,
-    ]), // prettier-ignore
+      -28, -10, -32, -42, -18, -63, 2, -67, 9, -61, 18, -64, 32, -54, 31, -42,
+      22, -50, 9, -56, -5, -50, -14, -38, -18, -12, -23, -4,
+    ]),
     colors: [HEM],
-    light: 1.2,
+    light: 1.35,
     outer: 5,
     painted: plum(
       [
-        line([6, -56, 4, -47], 3, { paint: "light" }),
-        line([-20, -36, -8, -50, 2, -52], 3, { paint: "light" }),
+        line([9, -60, 8, -55], 3.4),
+        line([-23, -38, -14, -56, 0, -64], 4, { paint: "light" }),
       ],
-      7,
+      8,
     ),
   },
 ]
@@ -258,27 +278,27 @@ const head: Glass = [
 const curl: Glass = [-1, 1].map((side) => ({
   points: limb(
     [
-      0, 0, side * 8, 4, side * 16, 1, side * 19, -6, side * 13, -9, side * 11,
-      -4,
+      0, 0, side * 10, 5, side * 21, 2, side * 26, -7, side * 19, -13, side * 14,
+      -7,
     ], // prettier-ignore
-    [3, 3.4, 2.8, 2.4, 2, 1.2],
+    [4, 5, 4.2, 3.4, 2.6, 1.6],
   ),
   colors: ["#a886f0"],
-  light: 1.3,
-  outer: 2.4,
+  light: 1.45,
+  outer: 3,
   painted: plum([], 4),
 }))
 
 const feeler: Glass = [
   {
-    points: limb([0, 0, -4, -11, -14, -18, -28, -18], [3.6, 3, 2.8, 2.4]),
+    points: limb([0, 0, -3, -11, -12, -18, -27, -19], [4, 3.6, 3.2, 3]),
     colors: [HEM],
     light: 1.25,
     outer: 3.6,
     painted: plum([], 3),
   },
   {
-    points: soften([-26, -25, -36, -25, -40, -18, -33, -12, -25, -14]),
+    points: round(-32, -18, 9, 7.5),
     colors: ["#ffc85a"],
     light: 1.45,
     outer: 3.6,
@@ -290,9 +310,9 @@ const eyesIn = (gaze: Look, isHot = false): Glass =>
   ([-1, 1] as const).flatMap((side) =>
     lampEye(
       {
-        x: side * 10 + 5,
-        y: 0,
-        size: side < 0 ? 7.8 : 7.2,
+        x: side * 12 + 7,
+        y: -2,
+        size: side < 0 ? 9.6 : 8.8,
         color: isHot ? "#ff4a24" : "#ffc23a",
         high: isHot ? "#ffc070" : "#fff8c0",
         inward: side < 0 ? 1 : -1,
@@ -373,10 +393,10 @@ export const butlerfly: FoeGlass = {
       glass: fore,
     },
     body: { at: [0, -98], glass: body },
-    farFeeler: { at: [10, -206], late: 0.3, glass: feeler },
-    head: { at: [2, -182], late: 0.06, glass: head },
-    nearFeeler: { on: "head", at: [-4, -40], late: 0.35, glass: feeler },
-    curl: { on: "head", at: [8, -7], late: 0.1, glass: curl },
+    farFeeler: { at: [5, -200], late: 0.3, glass: feeler },
+    head: { at: [2, -178], late: 0.06, glass: head },
+    nearFeeler: { on: "head", at: [-12, -35], late: 0.35, glass: feeler },
+    curl: { on: "head", at: [12, -6], late: 0.1, glass: curl },
     eyes: {
       on: "head",
       at: [2, -24],
