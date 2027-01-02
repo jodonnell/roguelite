@@ -179,7 +179,11 @@ const sendHome = (run: Run, shot: Shot): boolean => {
 /** Straight along, or up at who has flung it, if that is still there. */
 const wayBack = (run: Run, shot: Shot, way: Direction) => {
   const foe = foeWith(run, shot.by)
-  if (!foe) return { vx: way * Math.abs(shot.vx) * BACK_SPEED, vy: 0 }
+  if (!foe) {
+    // One that came straight down would hang in the air otherwise.
+    const speed = Math.max(BATTED_SPEED, Math.abs(shot.vx) * BACK_SPEED)
+    return { vx: way * speed, vy: 0 }
+  }
   const right = foe.x - shot.x
   const down = foe.y - foe.height / 2 - (shot.y - shot.height / 2)
   const far = Math.hypot(right, down) || 1
