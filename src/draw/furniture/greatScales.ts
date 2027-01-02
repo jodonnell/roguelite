@@ -37,7 +37,7 @@ const LOWERED = 32
 const BRASS = "#d8922c"
 const BRASS_DEEP = "#7a2a50"
 const BRASS_HIGH = "#ffe89a"
-const IRON = "#3d4488"
+const IRON = "#2d6a4f"
 const MOON = "#fff2b4"
 const GOLD = "#ffcf5a"
 /** How dark all of it is but the pans, while he is there: nothing may outshine him. */
@@ -168,8 +168,8 @@ const beam: Glass = [
     colors: [IRON],
     outer: 5,
     painted: {
-      deep: "#1e1458",
-      high: "#b8d0ff",
+      deep: "#0d2c28",
+      high: "#c4ecc4",
       strokes: [spot(round(side * PAN_ASIDE, 5, 4), "ink")],
     },
   })),
@@ -193,14 +193,14 @@ const dial: Glass = [
       ...ring(0, 0, 92, 92, Math.PI - 0.42, 0.42),
     ],
     isSharp: true,
-    colors: ["#2f4a9a", "#3a5cb0", "#2f4a9a"],
+    colors: ["#2a6e4e", "#36805c", "#2a6e4e"],
     light: 0.56,
     outer: 5,
     inner: 2.4,
     cut: (x) => Math.floor((x + 400) / 62),
     painted: {
-      deep: "#1c1450",
-      high: "#8ac0ff",
+      deep: "#0d2c28",
+      high: "#a8e6b0",
       round: 8,
       strokes: along(
         ring(0, 0, 122, 122, 0.5, Math.PI - 0.5),
@@ -256,14 +256,14 @@ const pillar: Glass = [
       -17,
       300,
     ],
-    colors: [IRON, "#3c4a90"],
+    colors: [IRON, "#347458"],
     light: 0.46,
     outer: 6,
     inner: 3,
     cut: (_, y) => Math.floor(y / 124),
     painted: {
-      deep: "#1c1450",
-      high: "#9ab8ff",
+      deep: "#0d2c28",
+      high: "#a8e0b4",
       round: 11,
       strokes: [line([-7, 20, -8, 280, -13, 470], 3, { paint: "light" })],
     },
@@ -276,7 +276,7 @@ const foot: Glass = [
     colors: [IRON],
     light: 0.42,
     outer: 6,
-    painted: { deep: "#1c1450", high: "#9ab8ff", round: 13 },
+    painted: { deep: "#0d2c28", high: "#a8e0b4", round: 13 },
   },
 ]
 

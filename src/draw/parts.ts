@@ -32,11 +32,11 @@ const LOOKS: readonly [Look, ...Look[]] = [
     glass: ["#a0587c", "#ae6a8a", "#8c4c74"],
     light: ["#ffd0ea", "#f2e4ff", "#ffe6c0"],
   },
-  // Slate and starlight, with nothing over it any more
+  // Old copper and moonlight, with nothing over it any more
   {
     moods: ["tiles"],
-    glass: ["#1c7674", "#2a8480", "#1c6472"],
-    light: ["#d8ecff", "#fff2c0", "#c0dcf4"],
+    glass: ["#1f6b45", "#2c7c50", "#1b5c42"],
+    light: ["#bdf2a4", "#fff2c0", "#a4e0a0"],
   },
   // Ivory and ink, by a green lamp
   {

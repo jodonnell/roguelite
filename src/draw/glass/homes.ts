@@ -151,10 +151,10 @@ const HOMES: readonly [Home, ...Home[]] = [
     outside: "linen",
     window: round,
   },
-  // A night as bright as snow, and roofs that are dark against it
+  // A green night under a large moon, and roofs of old copper that are dark against it
   {
-    night: "#33449a",
-    frame: ["#7f90d0", "#8b9cd8"],
+    night: "#237a4c",
+    frame: ["#93bf9c", "#9ecaa6"],
     outside: "tiles",
     window: null,
   },

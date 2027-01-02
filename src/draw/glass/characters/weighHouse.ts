@@ -2,7 +2,7 @@ import { bricks } from "../cuts"
 import type { Character } from "./character"
 import { slab } from "./tools"
 
-const SLATE = ["#2c5a7e", "#336488", "#275274"]
+const SLATE = ["#24634a", "#2b6d52", "#1f5841"]
 
 /**
  * The belfry where all that the castle has was weighed, over all other roofs. It is open to
