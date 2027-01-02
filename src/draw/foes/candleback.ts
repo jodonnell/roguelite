@@ -1270,6 +1270,8 @@ export const candleback: FoeGlass = {
     // It comes down heavily on three feet at a time, and sways over them.
     const dip = Math.cos(step * TAU * 2) * isWalking
     const sway = Math.sin(step * TAU) * isWalking
+    // Its back clatters after each step.
+    const late = Math.cos(step * TAU * 2 - 1.2) * isWalking
     const sum: Record<string, Record<string, number>> = {
       all: {},
       belly: {},
@@ -1302,17 +1304,19 @@ export const candleback: FoeGlass = {
         tall: 0.03 * turning,
       },
       belly: {
-        y: (dip - 1) * 2.6 * isWalking,
-        turn: sway * 0.022 + turning * 0.03,
+        y: dip * 3.4 + 2.4 * isWalking,
+        turn: sway * 0.05 + turning * 0.03,
       },
       head: {
-        y: -dip * 2,
-        x: sway * 2.4 + turning * 6,
-        turn: Math.sin(time * 0.07) * 0.04 - sway * 0.05,
+        y: dip * 3,
+        x: sway * 3.4 - 6 * isWalking + turning * 6,
+        turn: Math.sin(time * 0.07) * 0.04 - sway * 0.11,
       },
       // Its back comes round after the rest of it.
-      shell: { turn: Math.max(0, -dip) * 0.03 + swell(turning, 0, 1) * 0.06 },
-      farShell: { turn: swell(turning, 0, 1) * 0.1 },
+      shell: { turn: Math.max(0, -late) * 0.05 + swell(turning, 0, 1) * 0.06 },
+      farShell: {
+        turn: Math.max(0, -late) * 0.07 + swell(turning, 0, 1) * 0.1,
+      },
       feelerNear: { turn: Math.sin(time * 0.11) * 0.12 },
       feelerFar: { turn: Math.sin(time * 0.13 + 2) * 0.12 },
     })
