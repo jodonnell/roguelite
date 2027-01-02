@@ -1,3 +1,4 @@
+import { CELL } from "@/src/sim/grid"
 import type { Foe, Part } from "./foe"
 
 /** From the middle of its feet: how far ahead the middle of a claw is, and up. */
@@ -28,6 +29,9 @@ const both = (ahead: number, up: number): Pose => [
   { ahead: -ahead, up },
 ]
 
+/** So far out it beats the floor on both sides of whoever stands at its bell. */
+export const CLAPS_AT = 190
+
 const CALM = both(150, 50)
 const ON_ROPE = both(45, 225)
 const SPREAD = both(185, HEIGHT / 2)
@@ -43,7 +47,8 @@ const THROWING: Moves = {
     { ahead: -150, up: 50 },
   ],
   strike: STRETCHED,
-  rest: SPREAD,
+  // It waits to catch it.
+  rest: STRETCHED,
   hurtsFor: 0,
 }
 
@@ -66,12 +71,20 @@ const LEAPING: Moves = {
   windup: SPREAD,
   strike: both(130, 195),
   rest: SPREAD,
+  // It is what it sits down with that hurts.
+  hurtsFor: 0,
 }
 
 const MOVES: Readonly<Record<string, Moves>> = {
   /** They heave the bell up, and beat the floor along with it. */
   toll: { windup: both(130, 205), strike: SPREAD, rest: SPREAD, hurtsFor: 5 },
-  /** One stays stuck in the wall. */
+  /** They open as wide as they can, and beat the floor on both sides of who is there. */
+  clap: {
+    windup: both(CLAPS_AT, 150),
+    strike: both(70, 235),
+    rest: both(70, 235),
+    hurtsFor: 0,
+  },
   scuttle: RUNNING,
   /** They throw the bell, and then run after it. */
   guest: {
@@ -81,7 +94,6 @@ const MOVES: Readonly<Record<string, Moves>> = {
     hurtsFor: 0,
   },
   fetch: { windup: COVERED, strike: COVERED, rest: SPREAD, hurtsFor: 0 },
-  rebound: { ...RUNNING, from: STRETCHED, rest: SPREAD },
   /** They toss the chips up, and sink down. */
   peal: {
     windup: both(150, 60),
@@ -91,7 +103,11 @@ const MOVES: Readonly<Record<string, Moves>> = {
   },
   clapper: THROWING,
   clapperAgain: THROWING,
-  hang: { windup: ON_ROPE, strike: ON_ROPE, rest: SPREAD, hurtsFor: 0 },
+  hang: { windup: ON_ROPE, strike: ON_ROPE, rest: ON_ROPE, hurtsFor: 0 },
+  /** It holds on to its rope. */
+  swing: { windup: ON_ROPE, strike: ON_ROPE, rest: ON_ROPE, hurtsFor: 0 },
+  /** They lie on the floor, as it pants. */
+  tired: { windup: CALM, strike: SPREAD, rest: both(165, HEIGHT / 2) },
   /** It lands with them flat on the floor. */
   drop: { from: ON_ROPE, windup: SPREAD, strike: SPREAD, rest: SPREAD },
   nip: RUNNING,
@@ -139,6 +155,38 @@ const mix = ([a, b]: Pose, [c, d]: Pose, part: number): Pose => {
 /** How far ahead of its middle the claw gets that it runs with. */
 export const CLAW_REACH = STRETCHED[0].ahead + WIDTH / 2
 
+/** The middle of it is so far over its feet: it turns about that. */
+export const MIDDLE = 95
+const TILT_STEPS = 24
+/** It is heavy, so it leans no further than this part of what its rope does. */
+const HEAVY = 0.45
+
+/** How far it leans as it swings on its rope: the sine and the cosine of that. */
+export const leanOf = ({ attack, mood, moodSteps, x, y, mind }: Foe) => {
+  const isOnRope = mood === "windup" || mood === "strike"
+  if (attack !== "swing" || !isOnRope || mind?.hook === undefined) return null
+  const tilted = mood === "windup" ? Math.min(1, moodSteps / TILT_STEPS) : 1
+  const aside = (x - mind.hook) * tilted * HEAVY
+  const down = y - MIDDLE - CELL
+  const long = Math.hypot(aside, down) || 1
+  return { sin: aside / long, cos: down / long }
+}
+
+/** Its claws before it leans, which is how it holds them. */
+export const placesOf = (foe: Foe): Pose => poseOf(foe)
+
+/** They lean with all of it. */
+const leaning = (foe: Foe, { ahead, up }: Place): Place => {
+  const lean = leanOf(foe)
+  if (!lean) return { ahead, up }
+  const over = up - MIDDLE
+  const sin = -lean.sin * foe.facing
+  return {
+    ahead: ahead * lean.cos + over * sin,
+    up: MIDDLE + over * lean.cos - ahead * sin,
+  }
+}
+
 /**
  * Where its claws are now, the one before it first. The rules hit them there and
  * hurt with them there, so whoever draws them puts them in the same boxes.
@@ -147,7 +195,8 @@ export const clawsOf = (foe: Foe): Part[] => {
   const moves = MOVES[foe.attack]
   const hurts =
     foe.mood === "strike" && foe.moodSteps <= (moves?.hurtsFor ?? Infinity)
-  return poseOf(foe).map(({ ahead, up }) => {
+  return poseOf(foe).map((place) => {
+    const { ahead, up } = leaning(foe, place)
     const x = foe.x + ahead * foe.facing
     const y = foe.y - up
     return {

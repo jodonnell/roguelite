@@ -3,35 +3,50 @@ import type { Run } from "@/src/sim/state"
 import { type Foe, setMood } from "./foe"
 import type { Idea } from "./tollcrabIdeas"
 
-/** What the Tollcrab has turned against itself. */
+/** What brings the Tollcrab down. It is "bell" if that were simply blows enough. */
 export type Bonk =
   "bell" | "clapper" | "wall" | "shard" | "house" | "outside" | "robbed"
 
 /** What it keeps in mind of what it does now. */
 export type Mind = {
-  /** Its health a step ago, and when it lay down open. */
+  /** Its health a step ago. */
   health: number
-  opened: number
-  /** The blows that it has taken since it began. */
-  blows: number
-  /** Where it runs to. */
+  /**
+   * How much its bell rings from blows in a row, from 0 to 1. At 1 it staggers. It is
+   * seen in how far the bell swings, and heard in how high it rings.
+   */
+  ring: number
+  /** So many steps ago it was last hit, and from where. */
+  since: number
+  way: number
+  /** So many blows in a row came from one spot, and where that is. */
+  stays: number
+  spot: number
+  /** What it still does before it has to catch its breath. */
+  row: readonly string[]
+  /** What it did last. */
+  did: string
+  /** Where it runs to, or which end of its swing it begins at. */
   goal: number
-  /** It has run into a wall just now, and is still on its feet. */
-  isDizzy: boolean
+  /** Where its rope is tied, once it has swung from that. */
+  hook?: number
   /** What it has thought of this time, once it has thought: see `tollcrabIdeas.ts`. */
   idea?: Idea | null
   /** It has thrown its bell, and has nothing on until it has that back. */
   isOut?: boolean
 }
 
+/** What it is seen to do while it reels: on its feet, or on its back. */
+export const STAGGERS: readonly string[] = ["stars", "trip", "crack"]
+
 /** It hurts itself by so much, but never fells itself. */
 const HURTS: Readonly<Record<Bonk, number>> = {
-  bell: 30,
+  bell: 0,
   clapper: 60,
-  wall: 40,
+  wall: 30,
   shard: 30,
   house: 60,
-  outside: 30,
+  outside: 0,
   robbed: 0,
 }
 
@@ -41,33 +56,36 @@ const FAR = 1e5
 export const mindOf = (foe: Foe): Mind => {
   const { health } = foe
   foe.mind ??= {
-    isDizzy: false,
     health,
-    opened: health,
-    blows: 0,
+    ring: 0,
+    since: 1000,
+    way: 1,
+    stays: 0,
+    spot: 0,
+    row: [],
+    did: "",
     goal: foe.x + foe.facing * FAR,
   }
   return foe.mind
 }
 
-/**
- * It has come to grief by its own doing, and lies there open. `attack` is what it is
- * seen to lie there after.
- */
+/** It reels, and is open to more than a plain blow for a while. */
 export const bonk = (
   run: Run,
   foe: Foe,
   what: Bonk,
-  attack: string = foe.attack,
+  attack: "stars" | "trip" = "stars",
 ) => {
+  const mind = mindOf(foe)
   foe.attack = attack
   foe.vx = 0
   setMood(foe, "rest")
+  Object.assign(mind, { ring: 0, row: [] })
   const y = foe.y - foe.height / 2
   run.events.push({ type: "grief", x: foe.x, y, what })
   const damage = Math.max(0, Math.min(HURTS[what], foe.health - 1))
   foe.health -= damage
-  mindOf(foe).opened = foe.health
+  mind.health = foe.health
   if (damage === 0) return
   const direction = foe.facing
   run.events.push({

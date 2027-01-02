@@ -1,5 +1,14 @@
 import type { Bonk } from "@/src/sim/foes/tollcrabMind"
-import { bar, bell, later, noise, type Synth, tone, vary } from "../synth"
+import {
+  bar,
+  bell,
+  later,
+  noise,
+  slower,
+  type Synth,
+  tone,
+  vary,
+} from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** The creak of a rope that something heavy hangs from. */
@@ -30,6 +39,13 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       const from = 620 + i * 90
       noise(synth, { from, after, attack: 0.05, length: 0.1, loud: 0.3, q: 14 })
     }
+  },
+  /** Its joints creak as it opens its arms, wider and higher in two goes. */
+  clap(synth) {
+    creak(synth, 0, 300, 520)
+    creak(synth, 0.3, 420, 820)
+    const open = { attack: 0.55, length: 0.16, loud: 0.26, cutoff: 1300 }
+    tone(synth, { type: "sawtooth", from: 110, to: 330, ...open })
   },
   /** Its claws tap the floor, faster and faster. */
   scuttle(synth) {
@@ -96,11 +112,13 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
     noise(synth, { from: 700, to: 1900, attack: 0.09, length: 0.05, loud: 0.3 })
     taps(synth, [0.18, 0.25, 0.31, 0.36])
   },
-  /** It scrapes round on its heels, and taps twice. */
-  rebound(synth) {
-    const scrape = { attack: 0.08, length: 0.18, loud: 0.34, q: 2 }
-    noise(synth, { from: 900, to: 380, ...scrape })
-    taps(synth, [0.24, 0.35])
+  /** It takes a run up its rope: heaves that come faster, and a bell that hums along. */
+  swing(synth) {
+    ;[0, 0.3, 0.54, 0.74].forEach((after, i) =>
+      creak(synth, after, 340 + i * 120, 560 + i * 170),
+    )
+    const hum = { attack: 0.8, length: 0.24, loud: 0.26 }
+    tone(synth, { type: "triangle", from: 98, to: 220, ...hum })
   },
   /** Out of its house there is no more bell to it: only claws. */
   nip(synth) {
@@ -129,6 +147,20 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
     const hum = { attack: 0.7, length: 0.2, loud: 0.2 }
     tone(synth, { from: 147, to: 196, ...hum })
   },
+}
+
+/** Its wind-ups take their time, and these sounds were made for shorter ones. */
+const SLOWER: Readonly<Record<string, number>> = {
+  clapper: 1.2,
+  clapperAgain: 1.22,
+  drop: 1.24,
+  nip: 1.55,
+  nipAgain: 1.7,
+  peal: 1.15,
+  pounce: 1.36,
+  pounceAgain: 1.6,
+  pull: 1.12,
+  scuttle: 1.3,
 }
 
 /** What it says to those who have beaten it before. */
@@ -182,6 +214,24 @@ const leap = (synth: Synth) => {
 const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
   toll: (synth) =>
     bell(synth, { pitch: 147, length: 2.6, loud: 0.62, bent: 0.018 }),
+  /** Two hard claws meet over the bell, and that hums with it. */
+  clap(synth) {
+    noise(synth, { from: 1800, to: 700, length: 0.09, loud: 0.5, q: 0.7 })
+    tone(synth, {
+      type: "square",
+      from: 420,
+      to: 130,
+      length: 0.09,
+      loud: 0.34,
+    })
+    bell(synth, {
+      pitch: 196,
+      after: 0.03,
+      length: 1.1,
+      loud: 0.34,
+      bent: 0.02,
+    })
+  },
   scuttle: run,
   peal(synth) {
     bell(synth, { pitch: 392, length: 1.2, loud: 0.4, bent: 0.03 })
@@ -203,7 +253,15 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
   },
   clapper: fling,
   clapperAgain: fling,
-  rebound: run,
+  /** The great bell tolls at each end of its swing. */
+  swing(synth) {
+    for (const [i, after] of [0.05, 1.9].entries()) {
+      const rush = { after, attack: 0.5, hold: 0.3, length: 0.6, loud: 0.34 }
+      noise(synth, { from: 260, to: 800, q: 1.1, ...rush })
+      const pitch = i ? 131 : 147
+      bell(synth, { pitch, after: after + 0.7, length: 1.6, loud: 0.4 })
+    }
+  },
   /** Up it goes, with a rush of air. */
   guest(synth) {
     const rush = { attack: 0.05, hold: 0.2, length: 0.5, loud: 0.32 }
@@ -223,21 +281,30 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
   },
 }
 
-/** What keeps it where it is, which is when to hit it. */
 const RESTS: Readonly<Record<string, (synth: Synth) => void>> = {
-  /** Its claw is stuck in the wall, and it tugs at it. */
-  scuttle(synth) {
-    for (const [i, after] of [0.3, 0.55, 0.95, 1.12].entries()) {
-      const tug = { after, attack: 0.03, length: 0.07, loud: 0.26, q: 6 }
-      noise(synth, { from: 900 + (i % 2) * 260, to: 1300, ...tug })
+  /** It pants, in and out, and a little less each time. */
+  tired(synth) {
+    for (const [i, after] of [0.05, 0.38, 0.71].entries()) {
+      const breath = { attack: 0.05, loud: 0.3 - i * 0.05, q: 2.5 }
+      noise(synth, { from: 500, to: 950, after, length: 0.07, ...breath })
+      const out = { after: after + 0.13, length: 0.1, ...breath }
+      noise(synth, { from: 850, to: 380, ...out })
     }
   },
+  hang(synth) {
+    creak(synth, 0.3, 540, 420)
+    creak(synth, 0.75, 420, 540)
+  },
 }
+
+/** The scale that blows in a row ring on its bell, up to the top, where it staggers. */
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
+const LOWEST = 262
 
 /** The boss: a cracked bell, with a crab in it. */
 export const tollcrab: Partial<FoeVoice> = {
   windup(synth, attack) {
-    WINDUPS[attack]?.(synth)
+    WINDUPS[attack]?.(slower(synth, SLOWER[attack] ?? 1))
   },
   strike(synth, attack) {
     STRIKES[attack]?.(synth)
@@ -246,17 +313,13 @@ export const tollcrab: Partial<FoeVoice> = {
   rest(synth, { attack }) {
     RESTS[attack]?.(synth)
   },
-  hit(synth) {
+  hit(synth, { ring }) {
     // The claw first, and the bell that shakes with it.
     const claw = { length: 0.06, loud: 0.3, cutoff: 2200 }
     tone(synth, { type: "square", from: vary(620, 0.08), to: 340, ...claw })
-    const pitch = vary(440, 0.03)
-    bell(synth, { pitch, length: 0.5, loud: 0.26, bent: 0.03 })
-  },
-  clang(synth) {
-    // It is pulled down to the floor, and can't ring.
-    bar(synth, { pitch: vary(165, 0.03), length: 0.2, loud: 0.4 })
-    noise(synth, { from: 1200, q: 0.8, length: 0.03, loud: 0.22 })
+    const note = SCALE[Math.round(ring * (SCALE.length - 1))]
+    const pitch = LOWEST * 2 ** (note / 12)
+    bell(synth, { pitch, length: 0.7, loud: 0.3 + ring * 0.16, bent: 0.012 })
   },
 }
 

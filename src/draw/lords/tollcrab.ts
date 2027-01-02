@@ -7,8 +7,10 @@ export const tollcrab: LordLook<"tollcrab"> = {
   deeds: {
     scuttle: ["Run over", "claws-first gallop"],
     toll: ["Rung out", "bell slam"],
+    clap: ["Applauded", "clap of two claws"],
     clapper: ["Knocked flat", "boomerang clapper"],
     peal: ["Chipped away", "bell-chip shower"],
+    swing: ["Swept away", "great bell swing"],
     hang: ["Squashed", "ceiling drop"],
     nip: ["Pinched", "bare-bottomed pinch"],
     pounce: ["Sat on", "bare-bottomed leap"],

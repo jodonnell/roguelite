@@ -23,7 +23,7 @@ const aimed = (hero: HeroName = "bellguard", cells = 8, cracks = 0) => {
 }
 
 describe("a tollcrab that throws its bell", () => {
-  it("does so first of all, and tolls no more", () => {
+  it("does so first of all", () => {
     const run = afterItsLine("guest")
     expect(crabIn(run).attack).toBe("guest")
     const seen = new Set<string>()
@@ -34,7 +34,6 @@ describe("a tollcrab that throws its bell", () => {
       seen.add(crabIn(run).attack)
     }
     expect(seen).toContain("fetch")
-    expect(seen).not.toContain("toll")
   })
 
   it("shows where it will come down before it throws", () => {
@@ -83,35 +82,27 @@ describe("a tollcrab that throws its bell", () => {
     playUntil(run, () => !isOut(run))
     expect(Math.abs(crab.x - (bell?.x ?? 0))).toBeLessThan(CELL)
     expect(thrownIn(run)).toBeUndefined()
-    playUntil(run, () => crab.mood === "idle")
-    expect(loses()).toBe(false)
   })
 
   it("lies on its back if it is hit often enough before it is home", () => {
     const { run, crab } = aimed()
     run.hero.safeSteps = 10_000
     playUntil(run, isOut)
-    for (let i = 0; i < 5; i += 1) {
-      hurtFoe(run, crab, 1, 1)
-      play(run, {}, 10)
+    for (let i = 0; i < 20 && crab.attack !== "stars"; i += 1) {
+      hurtFoe(run, crab, 40, 1)
+      play(run, {}, 8)
     }
-    expect(crab.mood).toBe("rest")
-    // Then it goes home after all, and isn't laid down again on the way.
+    expect(crab.attack).toBe("stars")
+    // Then it goes home after all.
     playUntil(run, () => crab.attack === "fetch")
-    for (let i = 0; i < 5; i += 1) {
-      hurtFoe(run, crab, 1, 1)
-      play(run, {}, 2)
-      expect(crab.attack).toBe("fetch")
-    }
     playUntil(run, () => !isOut(run))
   })
 
   it("drops the bell on its own head if it is hit under it in time", () => {
     const { run, crab } = aimed()
-    for (let i = 0; i < 3; i += 1) {
-      play(run, {}, 5)
-      hurtFoe(run, crab, 1, 1)
-      play(run, {}, 10)
+    for (let i = 0; i < 20 && crab.mood === "windup"; i += 1) {
+      hurtFoe(run, crab, 40, 1)
+      play(run, {}, 8)
     }
     expect(crab.mood).toBe("rest")
     expect(thrownIn(run)).toBeUndefined()

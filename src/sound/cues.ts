@@ -75,6 +75,8 @@ export type Cue = Readonly<
         isDull?: true
         /** The foe goes on as if nothing had been. */
         isBorne?: true
+        /** How near blows in a row have brought it to a fall, from 0 to 1. */
+        ring?: number
         streak: number
         /** Whose own weapon it was, or null if something else has hit. */
         hero: HeroName | null
