@@ -129,6 +129,14 @@ export const doorPassed = (
   })
 }
 
+/** Under open sky nobody flies out of the picture, where there is no door up there. */
+export const stayUnderSky = ({ hero, rooms, at }: Run) => {
+  if (hero.y >= hero.height) return
+  if (rooms[at].doors.some(({ side }) => side === "top")) return
+  hero.y = hero.height
+  hero.vy = Math.max(0, hero.vy)
+}
+
 /** Takes the hero to the next room when it has gone out of this one. */
 export const goThroughDoors = (run: Run) => {
   // The doors of a room are its exits, in the same order.

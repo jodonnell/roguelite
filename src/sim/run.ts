@@ -23,7 +23,7 @@ import {
   watchSpells,
 } from "./conjure"
 import { moveCraft, stepCraft } from "./craft"
-import { goThroughDoors } from "./doors"
+import { goThroughDoors, stayUnderSky } from "./doors"
 import {
   clearThreshold,
   hangDoors,
@@ -546,6 +546,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepGear(run)
   stepHidden(run)
   stepFriend(run)
+  stayUnderSky(run)
   goThroughDoors(run)
   stepLordDoors(run)
   stepHunter(run)
