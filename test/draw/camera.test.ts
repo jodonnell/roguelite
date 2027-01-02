@@ -72,8 +72,13 @@ const lead = (run: Run, places: readonly Place[], speed: number) => {
       expect(seesOnly(screens, box), `${x}, ${y}`).toBe(true)
       expect(hero.x - x).toBeGreaterThan(0)
       expect(hero.x - x).toBeLessThan(width)
-      expect(hero.y - hero.height - y).toBeGreaterThanOrEqual(0)
-      expect(hero.y - y).toBeLessThanOrEqual(height)
+      expect(
+        hero.y - hero.height - y,
+        `near ${run.near} speed ${speed}`,
+      ).toBeGreaterThanOrEqual(0)
+      expect(hero.y - y, `near ${run.near} speed ${speed}`).toBeLessThanOrEqual(
+        height,
+      )
       if (part === 1) break
     }
   }
@@ -81,6 +86,8 @@ const lead = (run: Run, places: readonly Place[], speed: number) => {
 }
 
 const FASTEST = 27
+/** As it is, and nearer. */
+const NEARS = [0, 1, 2, 3] as const
 
 beforeEach(() => zoomIn(1.2))
 
@@ -171,8 +178,13 @@ test.each([
 ] as [string, string[], Place[]][])(
   "in %s, the hero is seen, and nothing outside",
   (_, picture, places) => {
-    for (const speed of [3, 10, FASTEST]) {
-      const seen = lead(runIn(picture), places, speed)
+    for (const [speed, near] of [3, 10, FASTEST].flatMap((one) =>
+      // Very near is only on trial, and nobody flies up as fast as that.
+      NEARS.filter((how) => how < 3 || one < FASTEST).map(
+        (how) => [one, how] as const,
+      ),
+    )) {
+      const seen = lead({ ...runIn(picture), near }, places, speed)
       const moves = seen
         .slice(1)
         .map(({ x, y }, i) => ({ x: x - seen[i].x, y: y - seen[i].y }))
@@ -334,26 +346,34 @@ const heldRuns = (foesAt: readonly Place[]) =>
     }),
   )
 
-test("all who the rules say are seen are in the picture", () => {
-  const foesAt: Place[] = [
-    [-770, -460],
-    [770, 320],
-    [-770, 320],
-    [770, -460],
-    [-1200, 0],
-    [300, -1200],
-  ]
-  for (const some of [foesAt, [0, 2, 4, 5].map((i) => foesAt[i])]) {
-    for (const { run, foes } of heldRuns(some)) {
-      run.rooms[run.at].foes = foes
-      const camera = createCamera()
-      for (let i = 0; i < 200; i += 1) camera.step(run)
-      for (const foe of foes.filter((one) => isInFullSight(one, run))) {
-        expect(isShown(foe, camera.at(1)), `${foe.x}, ${foe.y}`).toBe(true)
+test.each(NEARS)(
+  "near %i: all who the rules say are seen are in the picture",
+  (near) => {
+    const foesAt: Place[] = [
+      [-770, -460],
+      [770, 320],
+      [-770, 320],
+      [770, -460],
+      [-580, -280],
+      [580, 230],
+      [-450, 170],
+      [450, -280],
+      [-1200, 0],
+      [300, -1200],
+    ]
+    for (const some of [foesAt, [0, 2, 5, 6, 8].map((i) => foesAt[i])]) {
+      for (const { run, foes } of heldRuns(some)) {
+        run.near = near
+        run.rooms[run.at].foes = foes
+        const camera = createCamera()
+        for (let i = 0; i < 200; i += 1) camera.step(run)
+        for (const foe of foes.filter((one) => isInFullSight(one, run))) {
+          expect(isShown(foe, camera.at(1)), `${foe.x}, ${foe.y}`).toBe(true)
+        }
       }
     }
-  }
-})
+  },
+)
 
 test("a wave is in the picture before it arrives", () => {
   for (const place of [
@@ -385,3 +405,50 @@ test("a wave is in the picture before it arrives", () => {
     }
   }
 })
+
+test("a nearer picture shows the same foe larger, and doesn't go in and out as it comes and goes", () => {
+  const run = runIn(["OO"])
+  const { hero } = run
+  Object.assign(hero, { x: SCREEN_WIDTH, y: 0.9 * SCREEN_HEIGHT })
+  const foe = createFoe("candleback", 1, hero.x + 500, hero.y)
+  const scales = NEARS.map((near) => {
+    run.near = near
+    const camera = createCamera()
+    for (let i = 0; i < 300; i += 1) {
+      run.rooms[run.at].foes = i % 60 < 30 ? [foe] : []
+      camera.step(run)
+    }
+    const before = camera.at(1).scale
+    for (let i = 0; i < 120 && near > 0; i += 1) {
+      run.rooms[run.at].foes = i % 60 < 30 ? [foe] : []
+      camera.step(run)
+      expect(camera.at(1).scale).toBeCloseTo(before, 2)
+    }
+    return before
+  })
+  expect(scales).toEqual(scales.toSorted((a, b) => a - b))
+  expect(new Set(scales).size).toBe(NEARS.length)
+})
+
+test.each([1, 2, 3] as const)(
+  "near %i: all of a lord is in the picture, wherever both are in the hall",
+  (near) => {
+    for (const [at, lordAt] of [
+      [0.1, 0.9],
+      [0.9, 0.3],
+      [0.5, 0.6],
+    ]) {
+      const run = newRun()
+      run.near = near
+      run.at = run.castle.boss
+      const room = run.rooms[run.at]
+      const [lord] = room.foes
+      Object.assign(run.hero, { x: at * SCREEN_WIDTH, y: 900 })
+      Object.assign(lord, { x: lordAt * SCREEN_WIDTH, y: 900 })
+      room.foes = [lord]
+      const camera = createCamera()
+      for (let i = 0; i < 300; i += 1) camera.step(run)
+      expect(isShown(lord, camera.at(1)), `${at}, ${lordAt}`).toBe(true)
+    }
+  },
+)
