@@ -137,7 +137,8 @@ export const hurtHero = (
   by: Harm["by"] = "other",
 ): boolean => {
   const { hero, stats } = run
-  if (run.ending) return false
+  // Whoever is through to the next part can't fall any more in this one.
+  if (run.ending || run.passing !== null) return false
   const harm: Harm = { damage, fromX, by }
   if (run.finds.has.some((name) => findOf(name).takes?.(run, harm)))
     return false

@@ -6,11 +6,21 @@ import { chime, chimes, thump } from "../materials"
 import { goldRecord } from "../moments"
 import { rising } from "../scale"
 import { soundOfTrap } from "../traps"
-import { bell, later, noise, tone, vary } from "../synth"
+import { bell, later, noise, softer, tone, vary } from "../synth"
 import type { Sounds } from "./sounds"
 
-/** From here on, coins in a row get no higher. */
+/** From here on, coins in a row get no higher, but run down and up again. */
 const HIGHEST_COIN = 9
+const RUNS_DOWN = 4
+/** Of a long row, each is softer, until they are this loud. */
+const LONG_ROW = 0.55
+
+/** How high a coin is in its row. */
+const stepOfCoin = (row: number) => {
+  if (row <= HIGHEST_COIN) return row
+  const on = (row - HIGHEST_COIN) % (RUNS_DOWN * 2)
+  return HIGHEST_COIN - Math.min(on, RUNS_DOWN * 2 - on)
+}
 
 /** What is in a room, and what comes out of it. */
 export const soundsOfThings: Sounds = {
@@ -32,9 +42,10 @@ export const soundsOfThings: Sounds = {
   },
   coin(synth, { row }) {
     // Those that come at once are heard one after the other.
-    const at = later(synth, (row % 3) * 0.03)
+    const loud = Math.max(LONG_ROW, 1 - row * 0.03)
+    const at = later(softer(synth, loud), (row % 3) * 0.03)
     // It is in tune, but coins are not all of one weight.
-    const pitch = vary(rising(Math.min(row, HIGHEST_COIN)), 0.004)
+    const pitch = vary(rising(stepOfCoin(row)), 0.004)
     tone(at, { type: "triangle", from: pitch, length: 0.05, loud: 0.13 })
     const ring = { after: vary(0.045, 0.2), length: vary(0.2, 0.2), loud: 0.13 }
     tone(at, { type: "triangle", from: pitch * 1.5, ...ring })

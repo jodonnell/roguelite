@@ -98,6 +98,16 @@ describe("the gallop of the war horse", () => {
     expect(run.ending).toBe("fallen")
   })
 
+  it("isn't ended by a trap that fells nobody", () => {
+    const run = runWith(EMPTY)
+    playUntil(run, gallops, RIGHT)
+    run.hero.health = 1
+    const by = { trap: "blot", isMerciful: true } as const
+    hurtHero(run, 50, run.hero.x + 10, by)
+    expect(run.hero.health).toBe(1)
+    expect(run.ending).toBe(null)
+  })
+
   it("comes from running on, and is faster than its run", () => {
     const run = runWith(EMPTY)
     const events = playUntil(run, gallops, RIGHT)

@@ -54,7 +54,7 @@ export const createStory = (): Story => {
     heard = run
     const { lucky, past } = run
     if (!lucky || past) return ""
-    return rumor({ ...lucky, kind: lucky.foe.kind }, lucky.random)
+    return rumor({ ...lucky, kind: lucky.foe.kind })
   }
   return {
     view,

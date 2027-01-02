@@ -24,7 +24,7 @@ export const follies = {
   },
   soClose: {
     name: "Nearly",
-    how: "Die when the boss was almost dead.",
+    how: "Die when the boss is almost dead.",
     reward: health(4),
     inRun: (run, { lordLeft }) => hasFallen(run) && lordLeft < NEARLY,
   },
@@ -36,7 +36,7 @@ export const follies = {
   },
   whatWasIt: {
     name: "What Did I Come In For?",
-    how: `Go to and fro through a door, ${TO_AND_FRO} times in a row.`,
+    how: `Go back and forth through a door, ${TO_AND_FRO} times in a row.`,
     reward: gold(40),
     inRun: (_, { toAndFro }) => toAndFro >= TO_AND_FRO,
   },

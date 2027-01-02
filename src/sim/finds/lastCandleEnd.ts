@@ -12,7 +12,7 @@ export const isLit = (run: Run): boolean =>
 /** Its tally is 1 while it burns. */
 export const lastCandleEnd: Find = {
   name: "The Last Candle-End",
-  line: "It has seen brighter evenings, and finer ones, and longer ones.",
+  line: "It has seen brighter evenings.",
   does: "Below half health, you deal double damage.",
   theme: "thorns",
   step(run) {

@@ -6,7 +6,7 @@ const STEPS = [0.13, 0.12, 0.08] as const
 export const luckyPenny: Upgrade = {
   name: "The Lucky Penny",
   does: "Some hits do double damage.",
-  joke: "Heads, you win. It has two of them.",
+  joke: "Heads, you win. It has two heads.",
   shows: "lucky",
   branch: "strike",
   place: 1,

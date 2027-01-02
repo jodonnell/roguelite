@@ -133,7 +133,8 @@ export const lessons: readonly Lesson[] = [
   },
   {
     room: "bandRoom",
-    x: 18.6,
+    // Its keys are clear of the map on the wall.
+    x: 20.2,
     y: 10.4,
     keys: ["jump", "down", "+", "attack"],
     picture: hall("..11....."),

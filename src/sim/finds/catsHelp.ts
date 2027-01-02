@@ -54,7 +54,7 @@ const sink = (run: Run, foe: Foe) => {
 
 export const catsHelp: Find = {
   name: "The Cat's Idea of Help",
-  line: "It has been at your yarn all morning, and is very proud.",
+  line: "It is very proud.",
   does: "Enemies you tug are rolled into a ball.",
   more: "Hit the ball: it bowls over everybody else.",
   theme: "helpers",

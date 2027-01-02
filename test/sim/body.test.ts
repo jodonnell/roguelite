@@ -52,6 +52,19 @@ describe("a moving body", () => {
     }
   })
 
+  it("stops at a ceiling and a floor however fast it is flung at them", () => {
+    const rows = ["######", "......", "######", "......", "......", "......"]
+    const thin = gridOf(...rows, "######", "......", "......", "######")
+    for (const speed of [0.5, 1.2, 2, 3.5]) {
+      const up = { ...bodyIn(2, 5), vy: -speed * CELL }
+      moveFor(6, up, thin)
+      expect(up.y - up.height).toBe(3 * CELL)
+      const down = { ...bodyIn(2, 3), vy: speed * CELL }
+      moveFor(6, down, thin)
+      expect(down.y).toBe(6 * CELL)
+    }
+  })
+
   it("isn't put through what it is stuck in when it goes the other way", () => {
     const body = { ...bodyIn(4, 3), vx: -1 }
     // Its right side is in the wall.

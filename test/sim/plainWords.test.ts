@@ -31,7 +31,9 @@ describe("the first words about a thing", () => {
   })
 
   it.each(told)("are those that a player uses: %s", (_, words) => {
-    expect(words).not.toMatch(/\b(foes?|blows?|fell|felled|lord|storey)\b/i)
+    expect(words).not.toMatch(
+      /\b(foes?|blows?|fell|felled|lord|storey|knacks?)\b/i,
+    )
   })
 })
 

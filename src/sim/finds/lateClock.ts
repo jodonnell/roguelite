@@ -17,7 +17,7 @@ const forget = (run: Run) => {
 /** Its tally is what the last wound took. */
 export const lateClock: Find = {
   name: "The Clock That Runs Late",
-  line: "It is very sorry. Your wound was meant for somebody else.",
+  line: "It is very sorry that it is late.",
   does: "Hurt? Kill within 6 seconds to undo it.",
   theme: "thorns",
   on: {
