@@ -24,8 +24,7 @@ type At = Readonly<{ x: number; y: number }>
 /** A room that is won shows its doors after the last blow was seen. */
 const DOORS_AFTER = 40
 
-/** After a champion fell, for the second ring, and for the words. */
-const CROWN_AFTER = 7
+/** After a champion fell, for the words. */
 const TOLD_AFTER = 22
 /** Over the cards of all that it leaves, and off the title of the room. */
 const TOLD_ABOVE = 530
@@ -135,13 +134,12 @@ export const falls = {
     })
   },
   crownFell(event, tools, run) {
-    const { burst, ring, glow, beams, say, shakeBy, after } = tools
+    const { burst, glow, beams, say, shakeBy, after } = tools
     const { corner, crowns } = tools
     const { x, y } = event
     const { name, isTwo } = champions[event.kind] ?? {}
     const colors = championGlasses[event.kind]?.splinters ?? GOLD
     crowns.throwUp(event, run.hero.x < x ? 1 : -1)
-    after(CROWN_AFTER, () => ring(event, 460, [...colors, ...GOLD], 34))
     glow(event, 460, GOLD[0], 28)
     beams(event, 430, GOLD, 44)
     burst(event, {
