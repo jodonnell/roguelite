@@ -158,10 +158,10 @@ export const hurtHimself = (foe: Foe, run: Run, damage: number) =>
   hurtFoe(run, foe, damage, foe.facing, { push: 0 })
 
 /** He is on his back, and nothing that he was about comes to anything. */
-export const turnOver = (foe: Foe, run: Run) => {
+const turnOver = (foe: Foe, run: Run) => {
   foe.attack = "over"
   setMood(foe, "rest")
-  setHeft(foe, { row: [], rocks: 0, left: 0 })
+  setHeft(foe, { row: [], left: 0 })
   antic(foe, run, "over")
 }
 

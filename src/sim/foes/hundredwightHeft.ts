@@ -50,11 +50,8 @@ export type Heft = Readonly<{
   row: readonly string[]
   /** The row that he did last, by its number, or -1. */
   last: number
-  /** How far he rocks from blows in a row, from 0 to 1. At 1 he tips over. */
-  rocks: number
-  /** His health as he last looked, and for how long no blow has come. */
-  had: number
-  quiet: number
+  /** For how long somebody has stayed at his feet. */
+  near: number
   /** Where he is on the floor or over it, if that is beside the scales. */
   beside: number | null
   /** The highest place that the hero has been at since it last went up. */
@@ -129,9 +126,7 @@ export const heftOf = (foe: Foe): Heft =>
     left: 0,
     row: [],
     last: -1,
-    rocks: 0,
-    had: foe.health,
-    quiet: 0,
+    near: 0,
     beside: null,
     top: foe.y,
     came: 0,

@@ -1,4 +1,4 @@
-import { draw, pick } from "@/src/sim/random"
+import { pick } from "@/src/sim/random"
 import { opened } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, keepSafe, setMood, turnToHero } from "./foe"
@@ -19,15 +19,7 @@ import {
   isWhirling,
   partsOf,
 } from "./hundredwightAttacks"
-import {
-  antic,
-  fly,
-  footOf,
-  hug,
-  sit,
-  shake,
-  turnOver,
-} from "./hundredwightFlights"
+import { antic, fly, footOf, hug, sit, shake } from "./hundredwightFlights"
 import {
   DISTRACTED,
   flip,
@@ -62,15 +54,8 @@ const SKIPS_FROM = 24
 const CRACK_STEPS = 56
 /** While he lies open a blow does so much more. */
 const OPEN_SOFT = 1.7
-/** Now and then, whoever stands near him gets the ring. */
-const KEEPS_AWAY = 30
-/** So much of his health, lost to blows in a row, tips him over. */
-const TIPS_AT = 0.085
-/** But no single blow does more than this part of it. */
-const MOST = 0.5
-/** Blows are in a row if no more than this is between them. Then he comes to rest. */
-const IN_A_ROW = 110
-const STEADIES = 0.01
+/** Whoever stays at his feet for so long, while he isn't open, gets his ring next. */
+const STAYS = 50
 
 const PHASES: readonly Phase[] = [
   // He sits in his pan, and one comes to him.
@@ -147,7 +132,7 @@ const wake = (foe: Foe, run: Run) => {
 const crack = (foe: Foe, run: Run) => {
   foe.cracks += 1
   foe.turns = 0
-  setHeft(foe, { row: [], last: -1, rocks: 0 })
+  setHeft(foe, { row: [], last: -1 })
   foe.attack = "crack"
   setMood(foe, "idle")
   // Plumb stays, as nobody else could lift it.
@@ -180,9 +165,8 @@ const nextAttack = (foe: Foe, run: Run): string => {
   const { row } = heftOf(foe)
   const at = row.findIndex(mayBe)
   setHeft(foe, { row: row.slice(at + 1) })
-  const isTooNear = foe.cracks < 2 && !isStart && isInRing(foe, run)
-  const isShooed = isTooNear && draw(run, 100) < KEEPS_AWAY
-  return isShooed && mayBe("whirl") ? "whirl" : row[at]
+  const isCrowded = !isStart && heftOf(foe).near >= STAYS
+  return isCrowded && mayBe("whirl") ? "whirl" : row[at]
 }
 
 const begin = (foe: Foe, run: Run, attack: string) => {
@@ -221,30 +205,11 @@ const goOn = (foe: Foe, run: Run) => {
   setHeft(foe, { row: [comes, ...heftOf(foe).row] })
 }
 
-/** What struck him in a row has him rock, until he comes to rest. */
-const steady = (foe: Foe) => {
-  const { rocks, quiet } = heftOf(foe)
-  const isOver = quiet >= IN_A_ROW
-  setHeft(foe, {
-    quiet: quiet + 1,
-    rocks: isOver ? Math.max(0, rocks - STEADIES) : rocks,
-  })
-}
-
-/**
- * Each blow has him rock further, unless it is a little one that comes home. His ring he
- * swings to the end, whoever strikes him.
- */
-const rock = (foe: Foe, run: Run, isHome: boolean) => {
-  const { had, rocks, isUp } = heftOf(foe)
-  const lost = Math.max(0, had - foe.health) / HEALTH
-  setHeft(foe, { had: foe.health, quiet: 0 })
-  if (isHome || isUp || isOnBack(foe) || foe.safeSteps > 0) return
-  const now = Math.min(1, rocks + Math.min(MOST, lost / TIPS_AT))
-  setHeft(foe, { rocks: now })
-  if (now < 1 || foe.attack === "whirl") return
-  setHeft(foe, { height: 0 })
-  turnOver(foe, run)
+/** For how long somebody has stayed at his feet. It counts only while he isn't open. */
+const watchFeet = (foe: Foe, run: Run) => {
+  const { near } = heftOf(foe)
+  if (!isInRing(foe, run)) setHeft(foe, { near: 0 })
+  else if (!isOpen(foe)) setHeft(foe, { near: near + 1 })
 }
 
 const act = (foe: Foe, run: Run) => {
@@ -305,8 +270,7 @@ const act = (foe: Foe, run: Run) => {
  * A boss: the counterweight of the moon, which fell from its hook long ago. He sits in
  * the scales of the weigh house, too heavy for all that was ever put in the other pan.
  * Whoever jumps into that while his hands aren't at the chains throws him up, and nothing
- * hurts him like his own weight. Every blow counts, and enough of them in a row tip him
- * over. In the end he hangs over people, and where there is no pan he goes through the floor.
+ * hurts him like his own weight. Every blow counts, and who stays at his feet gets his ring. In the end he hangs over people, and where there is no pan he goes through the floor.
  * And if somebody sends one of his little ones home to him, he has no thought for anything else.
  */
 export const hundredwight: FoeKind = {
@@ -333,14 +297,12 @@ export const hundredwight: FoeKind = {
     return opensFor(steps - foe.moodSteps, steps)
   },
   feels(foe, run, { look }) {
-    const isHome = look === "ounce"
-    rock(foe, run, isHome)
-    if (isHome) hug(foe, run)
+    if (look === "ounce") hug(foe, run)
   },
   act(foe, run) {
     const { isUp: wasUp, vx, vy } = heftOf(foe)
     if (wasUp) Object.assign(foe, { vx, vy })
-    steady(foe)
+    watchFeet(foe, run)
     act(foe, run)
     keepIdea(foe, run)
     shake(foe, run)

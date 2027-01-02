@@ -330,16 +330,11 @@ const LIES = 13
 /** So deep he goes into the floor. */
 const SINKS = 64
 
-/** So long he takes to tip over, slowly at first. */
-const TIPS_STEPS = 16
-
 /** How far he has turned over: 0 on his feet, and 1 on his head. */
 const overNow = (foe: Foe): number => {
   if (foe.attack === "over") {
     const left = (OVER_STEPS - foe.moodSteps) / 9
-    // Blows tip him over where he is. From a throw he comes down on his back.
-    const gone = heftOf(foe).height > 0 ? 1 : (foe.moodSteps / TIPS_STEPS) ** 2
-    return Math.max(0, Math.min(1, left, gone))
+    return Math.max(0, Math.min(1, left))
   }
   if (foe.attack !== "thrown") return 0
   const { height } = heftOf(foe)
@@ -765,7 +760,7 @@ export const hundredwight: FoeGlass = {
     const isWhirling = attack === "whirl" && mood === "strike"
     const round = moodSteps * 0.42
     const isLaden = cracks === 1
-    const { isBare, idea, rocks } = heftOf(foe)
+    const { isBare, idea } = heftOf(foe)
     const isTwirling = attack === "wake" && idea === "bowls"
     const grown = isTwirling
       ? GROWN
@@ -781,11 +776,11 @@ export const hundredwight: FoeGlass = {
     const isStuck = attack === "stuck"
     const pant = isSpent ? Math.sin(time / 7) : 0
     const flail = isStuck ? Math.sin(time / 4) * 0.35 : 0
-    // The nearer he is to tipping over, the further he rocks on his feet.
-    const rocking = isOver ? 0 : Math.sin(time / 7) * 0.17 * rocks ** 1.5
     const sway = isHugging
       ? Math.sin(time / 9) * 0.05
-      : rocking + (isStuck ? Math.sin(time / 8) * 0.05 : 0)
+      : isStuck
+        ? Math.sin(time / 8) * 0.05
+        : 0
     return {
       all: {
         ...all,

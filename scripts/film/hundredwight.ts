@@ -88,25 +88,9 @@ const fallsThrough = (hero: HeroName): Scene => {
   }
 }
 
-/** Blows in a row have him rock, until he tips over. */
-const tips = (hero: HeroName): Scene => {
-  const run = facingHim(0, hero)
-  const foe = him(run)
-  foe.attack = "spent"
-  foe.moodSteps = -400
-  const way = Math.sign(CELL * 16 - foe.x)
-  Object.assign(run.hero, { x: foe.x + way * 130, facing: -way })
-  return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
-    steps: 260,
-    step: (_, at) => stepRun(run, { ...NO_INPUT, attack: at % 14 < 3 }),
-  }
-}
-
 /** The Hundredwight on his back, and who comes to see him there. */
 export const hundredwightFilms: Readonly<Record<string, () => Scene>> = {
   "hundredwight-over": () => crosses("bellguard"),
   "hundredwight-hugs": () => sendsHome("magpie"),
-  "hundredwight-tips": () => tips("bellguard"),
   "hundredwight-falls": () => fallsThrough("bellguard"),
 }

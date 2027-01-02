@@ -175,18 +175,31 @@ describe("the Hundredwight", () => {
     expect(next).toEqual(["leap", "leap", "hang"])
   })
 
-  it("is tipped over by enough blows in a row, and by none that come slowly", () => {
-    const blows = (apart: number) => {
-      const run = facingHim()
-      for (let i = 0; i < 10; i += 1) {
-        hurtFoe(run, him(run), hundredwight.health * 0.02, 1, { kind: "swing" })
-        play(run, {}, apart)
-        if (isOver(run)) return true
-      }
-      return false
+  it("isn't put off by blows alone, however many come in a row", () => {
+    const run = facingHim()
+    for (let i = 0; i < 20; i += 1) {
+      hurtFoe(run, him(run), hundredwight.health * 0.01, 1, { kind: "swing" })
+      play(run, {}, 10)
     }
-    expect(blows(20)).toBe(true)
-    expect(blows(150)).toBe(false)
+    expect(isOver(run)).toBe(false)
+  })
+
+  it("swings his ring at whoever stays at his feet, in every part", () => {
+    for (const cracks of [0, 1, 2]) {
+      const run = facingHim(cracks)
+      const foe = him(run)
+      run.hero.safeSteps = 1e6
+      Object.assign(foe, { attack: "ready", mood: "idle", moodSteps: 0 })
+      foe.turns = 1
+      const did: string[] = []
+      for (let i = 0; i < 600; i += 1) {
+        Object.assign(run.hero, { x: foe.x - 130, y: scalesOf(run).homeY })
+        play(run, {}, 1)
+        const isNew = foe.mood === "windup" && foe.moodSteps === 1
+        if (isNew) did.push(foe.attack)
+      }
+      expect(did.slice(0, 3)).toContain("whirl")
+    }
   })
 
   it("is out of breath or stuck after a few attacks, and never does one twice running", () => {
