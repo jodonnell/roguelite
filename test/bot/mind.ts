@@ -33,7 +33,7 @@ import {
   LEAP_DAMAGE,
   LEAP_SAFE_STEPS,
   lanceOf,
-  RIDE_DAMAGE,
+  rideDamage,
   STAMP_AT,
   STAMP_DAMAGE,
   stampOf,
@@ -137,7 +137,7 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
       isRiding() && Math.abs(hero.vx) > run.stats.speed / state.pace
         ? {
             box: lanceOf(hero, reach),
-            damage: ownStats(run).damage * RIDE_DAMAGE,
+            damage: rideDamage(state, run),
             struck: state.ridden,
             isMighty: isAtFullTilt(state),
           }
