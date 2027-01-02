@@ -249,7 +249,7 @@ describe("the next part", () => {
   it("leaves what flew from the weapon behind", () => {
     const run = runAt(0)
     run.stats.way = "windupKey"
-    craftIn(run.hero, "windupKey").whirs.push(...[{ foe: 1 } as never])
+    craftIn(run.hero, "windupKey").whirs.push({ foe: 1 } as never)
     const { hero } = goDeeper(run)
     expect(craftIn(hero, "windupKey").whirs).toEqual([])
   })
