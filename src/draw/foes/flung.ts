@@ -10,12 +10,14 @@
 export type Flung = (late?: number) => number
 
 const RISES = 2
-const CALMS = 7
+const CALMS = 9
+/** It has to be seen beside a flash and a star. */
+const STRENGTH = 1.7
 const SWINGS = 0.34
 const OVER = 45
 
-/** Who is about to strike, or does, takes it far more calmly: its warning comes first. */
-const BUSY = 0.4
+/** Who is about to strike, or does, takes it more calmly: its warning comes first. */
+const BUSY = 0.7
 
 export const createFlung = () => {
   let since = OVER
@@ -27,7 +29,7 @@ export const createFlung = () => {
     const past = steps - RISES
     return Math.cos(past * SWINGS) * Math.exp(-past / CALMS)
   }
-  const now: Flung = (late = 0) => by * busy * at(since - late)
+  const now: Flung = (late = 0) => by * STRENGTH * busy * at(since - late)
   return {
     hit(away: number) {
       since = 0
