@@ -69,7 +69,7 @@ const cutMass = ({
   sheet.lay(stoneOf(cells, hasStairs), {
     colors: mood.stone,
     light: (x, y) => (isSewn ? SEWN_MASS : MASS)[depthAt(x, y)],
-    unlit: isSewn ? 0.4 : 0.66,
+    unlit: isSewn ? 0.85 : 0.66,
     cut: isSewn ? quilted : stoneCut,
     inner: 3.4,
     lead: 7,

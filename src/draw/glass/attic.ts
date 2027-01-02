@@ -132,7 +132,7 @@ export const cutSwags = (cut: Cutter, area: Area, seed: number) => {
         mixed(color, "#5c2c48", 0.14),
       ],
       light: 0.46,
-      unlit: 0.31,
+      unlit: 0.27,
       cut: folds,
       lead: 6,
       inner: 2,
