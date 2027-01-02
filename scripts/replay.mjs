@@ -7,7 +7,8 @@
  *   npm run replay <file> [run] film <from step> <to step>
  *   npm run replay <file> habits [<level> ...]
  *                                           how somebody plays in all of them, beside bots
- *                                           from the same starts, and the knobs that fit
+ *                                           from the same starts, and the knobs that fit.
+ *                                           Debug runs are left out, unless it says `debug` too
  *   npm run replay <file> [run] picture <step> [<step> ...]
  *
  * A file is one that the game wrote into replays/, or one that was saved in its settings.
@@ -93,7 +94,13 @@ if (rest[0] === "habits") {
       git("diff", "--quiet", commit, "--", "src/sim").status === 0
     )
   }
-  await compareHabits(root, runs, rest.slice(1), isSame)
+  const isAll = rest.includes("debug")
+  const real = isAll ? runs : runs.filter(({ debug }) => !debug)
+  const left = runs.length - real.length
+  if (left > 0) console.log(`Without ${left} debug runs.`)
+  if (real.length === 0) stop("There are no other runs in it.")
+  const levels = rest.slice(1).filter((word) => word !== "debug")
+  await compareHabits(root, real, levels, isSame)
   process.exit()
 }
 

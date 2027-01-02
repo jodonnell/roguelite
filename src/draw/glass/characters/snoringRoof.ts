@@ -1,12 +1,18 @@
 import { bricks, strips } from "../cuts"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { chimney, cutSky, roof } from "./openSky"
+import { chimney, cutSky, gable, litWindow, roof } from "./openSky"
 import { at, beam, cells, range, slab, UNDER_LIP, upright } from "./tools"
 
 const COPPER = ["#4c988e", "#5aa89c", "#3f867e"]
 const BRICK = ["#5a5468", "#645c70", "#504a60"]
 const WOOD = ["#7c6a5a", "#887464", "#6e5e50"]
+
+/** Nobody in this house has slept since he came. */
+const AWAKE = 34.6
+/** They have tried it with curtains. */
+const LILAC = ["#b89cf0", "#a88ae6", "#c8b0f6"]
+const ROSY = ["#f6a4b4", "#f08c9e", "#fabcc0"]
 
 /** One that stands on this roof, and is a shelter: its left side, and its top. */
 const shelter = (cut: Cutter, x: number, top: number) => {
@@ -39,12 +45,20 @@ export const snoringRoof: Character = {
   hasLamps: false,
   hasSlabs: false,
   hasRoses: false,
-  shine: { x: at(45), y: at(4) },
+  shine: { x: at(AWAKE), y: at(8) },
   back(cut) {
     cutSky(cut, 64, 18)
     roof(cut, [15, 31, 12.4, 17], 0.28)
     roof(cut, [40, 62, 11.8, 17], 0.28)
-    chimney(cut, 33.6, 11.4, 15)
+    chimney(cut, AWAKE - 2.4, 5, 10)
+    gable(cut, [AWAKE, 4.2, 4, 15])
+    litWindow(cut, [AWAKE, 9.8, 2.6, 3])
+    litWindow(cut, [AWAKE - 2, 13.2, 1.5, 2.2], LILAC)
+    litWindow(cut, [AWAKE + 2, 13.2, 1.5, 2.2], ROSY)
+    gable(cut, [26.2, 2.4, 8, 15])
+    litWindow(cut, [26.2, 12.6, 1.4, 2], LILAC)
+    gable(cut, [54, 2.7, 7.4, 15])
+    litWindow(cut, [54, 12.4, 1.7, 2.3], ROSY)
     chimney(cut, 60, 9.6, 13)
     // What he lies on: his own bolster, over the next ridge. It sags under him.
     cut(

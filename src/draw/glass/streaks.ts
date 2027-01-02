@@ -26,6 +26,8 @@ type Streaks = Readonly<{
   begin: (look: StreakLook) => void
   /** The streak goes on to here. */
   add: (edge: Edge) => void
+  /** The newest one blazes up where it has got to now: that is where the blade has hit. */
+  blaze: (much: number) => void
   step: () => void
   /** What came in the last step is seen as far as it has got by now. */
   draw: (alpha: number) => void
@@ -40,7 +42,13 @@ type Streak = {
   /** Steps since the last edge came. */
   age: number
   mesh: Ribbon
+  /** Where it blazes, by the number of an edge, and how much. */
+  blaze: Readonly<{ at: number; much: number }> | null
 }
+
+/** So many edges to both sides of a blaze are a part of it, and so far it sticks out. */
+const BLAZE_EDGES = 3.2
+const BLAZE_OUT = 0.5
 
 /** A pane goes from one edge to the next but one. */
 const EDGES_PER_PANE = 2
@@ -148,7 +156,7 @@ export const createStreaks = (): Streaks => {
   }
 
   const drawStreak = (
-    { look, edges, fresh, age, mesh }: Streak,
+    { look, edges, fresh, age, mesh, blaze }: Streak,
     alpha: number,
   ) => {
     const { positions, geometry } = mesh
@@ -168,6 +176,11 @@ export const createStreaks = (): Streaks => {
       const more = (wide * MARGIN) / (1 - 2 * MARGIN)
       const a = between(outer, inner, from - more)
       const b = between(outer, inner, from + wide + more)
+      if (blaze && blaze.much > 0) {
+        const near = Math.exp(-(((at - blaze.at) / BLAZE_EDGES) ** 2))
+        const out = -near * blaze.much * BLAZE_OUT * (1 - leaving)
+        Object.assign(a, between(outer, inner, from - more + out))
+      }
       const to = i * 4
       positions[to] = a.x
       positions[to + 1] = a.y
@@ -186,7 +199,12 @@ export const createStreaks = (): Streaks => {
         mesh = oldest?.mesh ?? createRibbon()
       }
       mesh.view.tint = look.colors[0]
-      streaks.push({ look, edges: [], fresh: 0, age: 0, mesh })
+      streaks.push({ look, edges: [], fresh: 0, age: 0, mesh, blaze: null })
+    },
+    blaze(much) {
+      const streak = streaks.at(-1)
+      if (!streak || streak.age > 0) return
+      streak.blaze = { at: streak.edges.length - 1, much }
     },
     add(edge) {
       const streak = streaks.at(-1)

@@ -1,4 +1,4 @@
-import { bricks, fan } from "../cuts"
+import { fan } from "../cuts"
 import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
@@ -16,11 +16,11 @@ import {
 
 const TILES = ["#5c3e4c", "#664654", "#523746", "#6e4c56"]
 /** Tiles that no light has ever fallen on. */
-const COOL = ["#6a6490", "#74709c", "#625c86"]
-const IRON = ["#34566c", "#3c6078", "#2e4c62"]
+const COOL = ["#5c58b4", "#6864c0", "#524ea8"]
+const IRON = ["#246890", "#2c749c", "#1e5c82"]
 const BRASS = ["#b88a48", "#c49654"]
 const WOOD = ["#7a5c4c", "#866654", "#6e5244"]
-const COPPER = ["#a8623e", "#b87246", "#965238"]
+const COPPER = ["#d8803c", "#e89048", "#c87034"]
 /** Where the light comes from, and the blocks that it falls on. */
 const MOUTH = { x: 52.8, y: 7.5 }
 const BLOCKS = [7, 16, 25, 34]
@@ -97,6 +97,53 @@ const cook = (cut: Cutter, x: number) => {
     ),
     { ...pale, isSoft: true },
   )
+}
+
+/** Whatever stood there as the door was open: each left a shade that is still cool. */
+const shade = (cut: Cutter, x: number, points: readonly number[]) =>
+  cut(cells(...points.map((value, i) => (i % 2 ? FLOOR - value : x + value))), {
+    colors: COOL,
+    light: 0.5,
+    unlit: 0.8,
+    isSoft: true,
+    lead: 5,
+  })
+
+/** A cat, which didn't see why it should move. */
+const CAT = [
+  -0.7, 0, -0.85, 0.7, -0.5, 1.4, -0.25, 1.75, -0.35, 2.35, -0.2, 2.75, 0, 2.42,
+  0.25, 2.42, 0.45, 2.75, 0.58, 2.3, 0.5, 1.8, 0.45, 1.1, 0.75, 0.3, 0.72, 0,
+]
+/** A goose that did. */
+const GOOSE = [
+  -0.2, 0, -0.1, 0.55, -0.85, 0.75, -1.5, 1.3, -0.8, 1.45, 0.1, 1.4, 0.35, 2.1,
+  0.3, 2.75, 0.65, 3, 0.95, 2.75, 1.4, 2.6, 0.95, 2.5, 0.75, 1.6, 0.65, 0.85,
+  0.25, 0.55, 0.3, 0,
+]
+
+/** The heat goes out from the door in rings, and each is less baked than the last. */
+const HEAT = [
+  { to: 54, colors: ["#4a3474", "#543c80", "#42306a"], light: 0.44 },
+  { to: 37, colors: ["#6a3a7c", "#764288", "#603470"], light: 0.48 },
+  { to: 27, colors: ["#8c4274", "#9a4c7c", "#7e3a6c"], light: 0.52 },
+  { to: 18.5, colors: ["#b05a58", "#be6660", "#a25054"], light: 0.56 },
+  { to: 11.5, colors: ["#dc6c3c", "#e87c44", "#ce6038"], light: 0.6 },
+  { to: 5.6, colors: ["#f08438", "#f89444", "#e47630"], light: 0.72 },
+]
+const heat = (cut: Cutter) => {
+  const [x, y] = [at(MOUTH.x), at(MOUTH.y)]
+  HEAT.forEach(({ to, colors, light }, i) => {
+    const inner = HEAT[i + 1]?.to ?? 0
+    cut(ellipse(x, y, at(to), at(to), 72), {
+      colors,
+      light,
+      unlit: 0.62,
+      // Each ring is two courses deep, and its joints point at the door.
+      cut: fan(x, y, 46 - i * 6, [1, at((to + inner) / 2)]),
+      lead: 5,
+      inner: 2.6,
+    })
+  })
 }
 
 const pan = (cut: Cutter, x: number, size: number) => {
@@ -203,15 +250,11 @@ export const ovenDoor: Character = {
   hasRoses: false,
   hasLamps: false,
   back(cut) {
-    slab(cut, [4, 1, 53, 16], {
-      colors: TILES,
-      light: glow(MOUTH.x, MOUTH.y, 26, 0.36, 0.66),
-      unlit: 0.62,
-      cut: bricks(92, 60, 3),
-      inner: 2.2,
-    })
+    heat(cut)
     for (const left of BLOCKS) coolShade(cut, left)
     cook(cut, 38.6)
+    shade(cut, 21.6, CAT)
+    shade(cut, 30.4, GOOSE)
     // Pans on a long rail
     slab(cut, [6, 1.9, 48, 2.14], { colors: IRON, light: 0.4 })
     ;[8, 10.2, 12, 24.6, 26.8, 29.4, 36, 38, 40.6, 42.4].forEach((x, i) =>

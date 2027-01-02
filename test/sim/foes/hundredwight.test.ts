@@ -164,6 +164,8 @@ describe("the Hundredwight", () => {
     playUntil(run, isDown)
     expect(him(run).attack).toBe("reels")
     expect(lostTo(run, 20)).toBeGreaterThanOrEqual(20)
+    // Else the hero comes down in the pan again, and turns him over.
+    run.hero.x = 16 * CELL
     playUntil(run, () => him(run).attack !== "reels")
     expect(lostTo(run, 20)).toBeLessThan(10)
   })
@@ -196,18 +198,18 @@ describe("the Hundredwight", () => {
     playUntil(run, () => foe.attack !== "hugs")
   })
 
-  it.each(["leap", "hang"])(
-    "reels in the end whenever he has come down from his %s",
+  it.each(["heave", "leap", "hang"])(
+    "reels whenever he has come down from his %s, and can be struck then",
     (attack) => {
       const after = (cracks: number) => {
         const run = facingHim(cracks)
         begin(run, attack)
         playUntil(run, () => isUp(run))
         playUntil(run, () => isDown(run))
+        expect(lostTo(run, 20)).toBeGreaterThanOrEqual(20)
         return him(run).attack
       }
-      expect(after(2)).toBe("reels")
-      if (attack === "leap") expect(after(1)).toBe("leap")
+      for (const cracks of [0, 1, 2]) expect(after(cracks)).toBe("reels")
     },
   )
 
@@ -277,8 +279,8 @@ describe("the Hundredwight", () => {
     expect(hit).toBe(plain)
   })
 
-  it("throws up who stands in the other pan as he comes down, unharmed", () => {
-    const run = facingHim()
+  it.each(NAMES)("throws up a %s in the other pan unharmed", (hero) => {
+    const run = facingHim(0, hero)
     const side = freeSide(run)
     begin(run, "heave")
     holdOver(run, side, 10)

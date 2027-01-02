@@ -15,10 +15,10 @@ import {
 } from "./tools"
 
 const WOOD = ["#7a5a3c", "#866444", "#6c5036"]
-const COPPER = ["#a8623e", "#b87246", "#965238", "#c4824e"]
-const IRON = ["#3c4668", "#465078", "#343e5c"]
+const COPPER = ["#d87434", "#e88640", "#c8642e", "#f0984c"]
+const IRON = ["#40549c", "#4a60ac", "#36488c"]
 const MOON = { x: 24.6, y: 6.9 }
-const byMoon = glow(MOON.x, MOON.y, 12, 0.24, 0.56)
+const byMoon = glow(MOON.x, MOON.y, 13, 0.36, 0.66)
 
 /** A wooden spoon, let into the side of the pot, that one can stand on. */
 const spoon = (cut: Cutter, wall: number, end: number, row: number) => {
@@ -48,7 +48,7 @@ const dresser = (
   shelves: readonly number[],
 ) => {
   slab(cut, [left, top, right, 16], {
-    colors: ["#2c3448", "#323c50"],
+    colors: ["#26305e", "#2c386a"],
     light: 0.36,
     cut: upright(66),
     inner: 2.2,
@@ -65,9 +65,9 @@ const dresser = (
   shelves.concat(15.6).forEach((row, i) =>
     range(left + 1.2, right - 1.2, 1.5).forEach((x, n) => {
       const colors = [
-        ["#5f8ea4", "#6c9aac"],
-        ["#8a7a9c", "#9686a6"],
-        ["#6c9474", "#78a080"],
+        ["#2e9cc4", "#3cacd0"],
+        ["#d070b0", "#dc7ebc"],
+        ["#44b070", "#50bc7c"],
       ][(i + n) % 3]
       cut(ellipse(at(x), at(row - 0.62), 36), {
         colors,
@@ -80,13 +80,102 @@ const dresser = (
   )
 }
 
+const placed = (x: number, y: number, size: number, form: readonly number[]) =>
+  cells(...form.map((value, i) => (i % 2 ? y : x) + value * size))
+
+/** What the soup was made of, each time. It has dried on where it was last stirred. */
+const LEFT_OVER: readonly ((cut: Cutter) => void)[] = [
+  // A carrot
+  (cut) => {
+    for (const lean of [-0.16, 0.02, 0.2])
+      cut(
+        placed(20.9, 18.3, 1, [
+          0,
+          0.3,
+          lean * 3 - 0.14,
+          -0.3,
+          lean * 4.6,
+          -0.86,
+          lean * 3 + 0.16,
+          -0.3,
+        ]),
+        { colors: ["#4aa84c"], light: 0.6, isSoft: true, lead: 4 },
+      )
+    cut(
+      placed(
+        20.9,
+        18.3,
+        1,
+        [-0.5, 0.3, 0, 0.14, 0.5, 0.3, 0.34, 1.5, -0.1, 2.9, -0.36, 1.5],
+      ),
+      {
+        colors: ["#ffa03c", "#ffb04c"],
+        light: 0.66,
+        cut: level(40),
+        isSoft: true,
+        lead: 5,
+      },
+    )
+  },
+  // An onion, cut in two
+  (cut) => {
+    for (const [size, light] of [
+      [1.25, 0.56],
+      [0.86, 0.66],
+      [0.45, 0.76],
+    ])
+      cut(ellipse(at(10.6), at(21.6), at(size), at(size * 0.9)), {
+        colors: ["#e8c8e4", "#dcb4d8"],
+        light,
+        cut: fan(at(10.6), at(21.6), 9),
+        lead: 4,
+      })
+  },
+  // A fish, as far as there is one left
+  (cut) => {
+    const bone = { colors: ["#f0dcc8"], light: 0.62, lead: 4 }
+    beam(cut, [19.4, 25.6, 23.2, 25], [5, 4], bone)
+    for (const i of range(0, 4))
+      beam(
+        cut,
+        [20.2 + i * 0.56, 24.8 + i * 0.04, 20 + i * 0.56, 26.1 - i * 0.14],
+        [3, 5, 3],
+        bone,
+      )
+    cut(placed(19, 25.6, 1, [0.5, -0.62, -0.5, 0.1, -0.2, 0.4, 0.5, 0.6]), {
+      ...bone,
+      isSoft: true,
+    })
+    cut(placed(23.3, 25, 1, [-0.2, 0, 0.55, -0.66, 0.4, 0, 0.66, 0.5]), bone)
+    cut(ellipse(at(19.1), at(25.5), 7), { colors: IRON, light: 0.3, lead: 3 })
+  },
+  // Peas that never left home
+  (cut) => {
+    cut(
+      placed(
+        10.6,
+        27.5,
+        1.5,
+        [-1.2, -0.2, -0.5, 0.36, 0.5, 0.36, 1.2, -0.3, 0.5, -0.2, -0.5, -0.24],
+      ),
+      { colors: ["#3c9a48"], light: 0.56, isSoft: true, lead: 5 },
+    )
+    for (const i of range(-1, 1))
+      cut(ellipse(at(10.6 + i * 0.74), at(27.6), at(0.36)), {
+        colors: ["#8cd858"],
+        light: 0.66,
+        lead: 4,
+      })
+  },
+]
+
 /** Soup of the Day: a kitchen under a dome, whose floor is a pot. */
 export const soupWell: Character = {
   hues: {
-    wall: ["#2c4050", "#33485a", "#293a4c", "#3a4e5c"],
-    column: ["#4c6070", "#566a78"],
-    niche: ["#36505e", "#3e5866"],
-    deep: ["#1e2c3a", "#233242"],
+    wall: ["#5c2c84", "#683490", "#522678", "#74409c"],
+    column: ["#8a58b4", "#9662c0"],
+    niche: ["#6a3c94", "#7444a0"],
+    deep: ["#341a50", "#3c205a"],
   },
   stone: ["#2f4048", "#374a50", "#2a3840", "#41524e"],
   window: null,
@@ -97,7 +186,7 @@ export const soupWell: Character = {
   hasRoses: false,
   back(cut) {
     slab(cut, [0, 0, 32, 17], {
-      colors: ["#33505e", "#3b5a66", "#2e4858", "#46626a"],
+      colors: ["#6c34a0", "#783cac", "#602c92", "#8648b8"],
       light: byMoon,
       unlit: 0.62,
       cut: bricks(74, 74, 3),
@@ -111,7 +200,7 @@ export const soupWell: Character = {
       lead: 6,
     })
     cut(ellipse(at(MOON.x), at(MOON.y), at(2.1)), {
-      colors: ["#4f7ab0", "#5e8abc", "#7298c4"],
+      colors: ["#2f86e0", "#3e96ec", "#58a8f4"],
       light: 0.8,
       unlit: 0.42,
       shines: true,
@@ -149,11 +238,12 @@ export const soupWell: Character = {
 
     // The pot, from inside, with rings where the soup once stood
     slab(cut, [6, 16.4, 26, 34.4], {
-      colors: ["#6a4438", "#74503e", "#5e3c36", "#805a42"],
+      colors: ["#c8582c", "#d86a34", "#b84c2c", "#e47c3c"],
+      // It is hottest at the bottom, and shines in the middle as copper does.
       light: (x, y) =>
-        0.26 +
-        0.2 * Math.abs(Math.cos(x / 330)) +
-        0.1 * Math.max(0, y / 1080 - 1),
+        0.2 +
+        0.16 * Math.exp(-((x - at(16)) ** 2) / at(6) ** 2) +
+        0.34 * Math.max(0, (y / 1080 - 0.95) * 1.1),
       unlit: 0.62,
       cut: (x, y) =>
         Math.floor(y / 178) * 40 +
@@ -161,6 +251,7 @@ export const soupWell: Character = {
         9,
       inner: 3,
     })
+    for (const paint of LEFT_OVER) paint(cut)
     for (const row of [20.8, 26.7, 32.5]) {
       slab(cut, [6, row, 26, row + 0.3], {
         colors: COPPER,

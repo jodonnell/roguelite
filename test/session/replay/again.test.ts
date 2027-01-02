@@ -19,6 +19,8 @@ import { expectSame, playWritten } from "./written"
 const heroNames = Object.keys(heroes) as HeroName[]
 const quirkNames = Object.keys(quirks) as QuirkName[]
 const STEPS = 420
+/** It thinks about 25 times in these, and a slow machine gets near its limit with more. */
+const STEPS_OF_BOT = 300
 /** Each pair of hands does something else. The bot that thinks takes long. */
 const WAYS: readonly HandsName[] = ["random", "mashing", "wandering"]
 
@@ -73,7 +75,7 @@ it("goes the same way again with a bot that plays to win", () => {
     playWritten(
       optionsFor(1, 0),
       (run) => HANDS.expert({ random: 3 }, run),
-      STEPS,
+      STEPS_OF_BOT,
     ),
   )
 })

@@ -68,6 +68,22 @@ export const soundsOfFoes: Sounds = {
       tinkle(synth, 1 + Math.round(Math.random()), 0.04)
     }
   },
+  // Under the hit itself: what is felt more than it is heard, or the ring of a gong.
+  heavyBlow(synth, { what }) {
+    if (what === "gong") {
+      bell(synth, {
+        pitch: pitchOf("D3"),
+        length: 1.6,
+        loud: 0.34,
+        bent: 0.006,
+      })
+      thump(synth, 46, 0.5, 0.3, 0.2)
+      return
+    }
+    thump(synth, 44, what === "last" ? 0.8 : 0.6, 0.34, 0.25)
+    const glass = what === "last" ? 5 : 2
+    tinkle(later(synth, 0.05), glass, 0.045)
+  },
   stubborn: (synth) => boilOver(synth),
   foeFell(synth, { kind }) {
     thump(synth, 58, 0.6, 0.3)

@@ -15,10 +15,10 @@ import {
 } from "./tools"
 
 const FACE = { x: 32, y: 7.2 }
-const OAK = ["#665044", "#70584a", "#5a463e"]
-const YES = ["#d8a94e", "#e4ba62", "#ca9844"]
-const NO = ["#6f7fc4", "#7f8ed0", "#6070b4"]
-const byFace = glow(FACE.x, FACE.y, 13, 0.22, 0.56)
+const OAK = ["#9c5438", "#a85e40", "#8e4a30"]
+const YES = ["#ffb83c", "#ffc850", "#f8a62e"]
+const NO = ["#4c68f8", "#5e7aff", "#3c56ec"]
+const byFace = glow(FACE.x, FACE.y, 16, 0.3, 0.58)
 
 /** One face of two minds: the left half is for it, and the right is against. */
 const face = (cut: Cutter) => {
@@ -113,12 +113,12 @@ const tall = (
 /** The Floor of Two Minds: a court, and one is always on the wrong side of it. */
 export const twoMinds: Character = {
   hues: {
-    wall: ["#363a5a", "#3e4264", "#303452", "#484a6a"],
-    column: ["#585c7a", "#626684"],
-    niche: ["#404668", "#4a5072"],
-    deep: ["#20233a", "#262942"],
+    wall: ["#3840a0", "#4048ac", "#303892", "#4c54b8"],
+    column: ["#6c50b8", "#785cc4"],
+    niche: ["#3c3c98", "#4646a4"],
+    deep: ["#1c1c58", "#222264"],
   },
-  stone: ["#373350", "#3f3b5a", "#302c48", "#494260"],
+  stone: ["#40307c", "#4a3888", "#36286e", "#564494"],
   window: null,
   shine: { x: at(FACE.x), y: at(FACE.y) },
   sun: { x: at(FACE.x), y: -300 },
@@ -127,8 +127,8 @@ export const twoMinds: Character = {
   hasRoses: false,
   back(cut) {
     for (const [from, to, colors] of [
-      [0, 32, ["#4a4254", "#54495a", "#433b4e", "#5e5160"]],
-      [32, 64, ["#353e66", "#3d4770", "#30385e", "#48507a"]],
+      [0, 32, ["#a85a30", "#b46638", "#9a4e2a", "#c07444"]],
+      [32, 64, ["#2c44b0", "#3850bc", "#2438a0", "#445ccc"]],
     ] as const) {
       slab(cut, [from, 0, to, 16], {
         colors,
@@ -144,7 +144,7 @@ export const twoMinds: Character = {
     // Pillars for the vault, down to where the floor isn't
     for (const x of [15.4, 26.4, 37.6, 48.6]) {
       slab(cut, [x - 0.5, 3, x + 0.5, 16], {
-        colors: ["#50527a", "#5a5c84", "#484a70"],
+        colors: ["#7c48b0", "#8854bc", "#703ca2"],
         light: 0.44,
         unlit: 0.62,
         cut: level(130),

@@ -23,35 +23,35 @@ import {
 export const LEFT: Readonly<
   Record<ThingName, Readonly<{ reads: number; costs: number; holds: number }>>
 > = {
-  bath: { reads: 62, costs: 62, holds: 104 },
-  carpet: { reads: 52, costs: 48, holds: 86 },
-  silver: { reads: 46, costs: 44, holds: 78 },
-  cat: { reads: 50, costs: 24, holds: 156 },
-  tea: { reads: 48, costs: 0, holds: 0 },
+  bath: { reads: 68, costs: 62, holds: 120 },
+  carpet: { reads: 58, costs: 48, holds: 100 },
+  silver: { reads: 50, costs: 44, holds: 90 },
+  cat: { reads: 56, costs: 24, holds: 176 },
+  tea: { reads: 50, costs: 0, holds: 0 },
 }
 /** What is sent back does this much to her, and has her hold her head for so long. */
-const BACK = { costs: 30, holds: 34 }
+const BACK = { costs: 30, holds: 44 }
 
 export const BATH = { width: 196, height: 128 }
 /** It follows somebody until so long before it falls. */
-const STOPS = 21
-const FALLS = 15
+const STOPS = 25
+const FALLS = 17
 const SPLASH = { steps: 9, half: 150, high: 48 }
 const LIES = 96
 const SLIDES = 19
 
 export const CARPET = { size: 112 }
-const ROLLS = 15.5
+const ROLLS = 13.5
 const ROLLS_BACK = 22
 const PAST = 3.5 * CELL
 
-const SPOON = { size: 40, damage: 30, gravity: 0.5, flies: 42 }
+const SPOON = { size: 40, damage: 30, gravity: 0.36, flies: 50 }
 const SPOONS = [-330, -165, 0, 165, 330]
 const SPOONS_APART = 3
 
 export const CAT = { width: 104, height: 84 }
-const CROUCHES = 30
-const LEAPS = 24
+const CROUCHES = 34
+const LEAPS = 28
 const LEAPS_HIGH = 210
 /** So far from the hero it comes in. */
 const CAT_FAR = 460
@@ -239,7 +239,7 @@ const leap: Goes = (thing, foe, run) => {
   if (part <= 0) {
     const toX = targetOf(foe, run, heir)
     // It makes up its mind before it leaps.
-    const isSet = steps > waits - 9
+    const isSet = steps > waits - 12
     const way: Direction = toX < thing.x ? -1 : 1
     return isSet ? thing : { ...thing, toX, way, fromX: thing.x }
   }

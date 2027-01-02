@@ -1,6 +1,6 @@
 import { heapsOf } from "@/src/sim/heaps"
 import { candleNames } from "@/src/sim/candles"
-import { expect, it } from "vitest"
+import { describe, expect, it } from "vitest"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import { HEN_DOORS } from "@/src/session/doors"
 import { createGame } from "@/src/session/game"
@@ -48,9 +48,9 @@ const families: Record<string, (seed: number) => Legacy> = {
   }),
 }
 
-it.each(Object.keys(families))("%s gets through all pages", (name) => {
+describe.each(Object.keys(families))("%s", (name) => {
   const seen = new Set<string>()
-  for (const seed of SEEDS) {
+  it.each(SEEDS)("gets through the pages that it meets: %i", (seed) => {
     const keeper = { random: seedRandom(seed) }
     const storage = fakeStorage({
       legacy: JSON.stringify(families[name](seed)),
@@ -128,9 +128,12 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
         game = createGame({ storage, seed })
       }
     }
-  }
-  const all =
-    "belfry chronicle daily ending gate heirs run summary title upgrades"
-  for (const page of [...all.split(" "), "wardrobe"])
-    expect(seen).toContain(page)
+  })
+
+  it("has met all pages", () => {
+    const all =
+      "belfry chronicle daily ending gate heirs run summary title upgrades"
+    for (const page of [...all.split(" "), "wardrobe"])
+      expect(seen).toContain(page)
+  })
 })

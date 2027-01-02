@@ -31,8 +31,8 @@ const leaf = (
     ),
     {
       colors: PAPER,
-      light: 0.46,
-      unlit: 0.5,
+      light: 0.34,
+      unlit: 0.56,
       cut: (px, py) => (py < at(y - h + 1) + (px - at(x)) * lean ? 0 : 1),
       lead: 5.5,
     },
@@ -47,7 +47,7 @@ const leaf = (
   const thin = 12 + (day % 5) * 9
   cut(ellipse(mx + 50 - thin, my, thin, 46, 18), {
     colors: GOLD,
-    light: 0.72,
+    light: 0.54,
     lead: 3,
   })
   for (const i of range(0, 2 + (day % 3))) {
@@ -58,23 +58,90 @@ const leaf = (
     beam(cut, [...turned(-1.4, 1.8), ...turned(1.4, -1)], 4, INK)
 }
 
+/** Today: it is larger than all other days, and hasn't been torn off yet. */
+const TODAY = { x: 16, y: 14.6, r: 4.3 }
+const MOONLIT = ["#9cc4f4", "#b8d8fa", "#86b0ea"]
+const SUNLIT = ["#ffc45a", "#ffd680", "#f8b048"]
+
+/** Its leaf, with a light behind it that is half day and half night. */
+const today = (cut: Cutter) => {
+  const { x, y, r } = TODAY
+  cut(
+    cells(
+      x - 6,
+      y - 7,
+      x + 6.1,
+      y - 6.8,
+      x + 5.8,
+      y + 4.6,
+      x + 3.6,
+      y + 6.6,
+      x - 6.2,
+      y + 6.3,
+    ),
+    {
+      colors: PAPER,
+      light: glow(x, y, 8, 0.34, 0.5),
+      unlit: 0.5,
+      cut: shards(150, 9),
+      inner: 1.8,
+      lead: 7,
+    },
+  )
+  // Its corner has come loose already.
+  cut(cells(x + 5.8, y + 4.6, x + 3.6, y + 6.6, x + 3.9, y + 4.9), {
+    colors: BRASS,
+    light: 0.5,
+    lead: 5,
+  })
+  const [u, v] = [at(x), at(y)]
+  cut(ellipse(u, v, at(r + 0.5), at(r + 0.5), 48), {
+    colors: BRASS,
+    light: 0.5,
+    cut: fan(u, v, 24),
+    lead: 6,
+  })
+  cut(ellipse(u, v, at(r), at(r), 48), {
+    colors: SUNLIT,
+    light: 0.86,
+    unlit: 0.38,
+    shines: true,
+    cut: fan(u, v, 16, [at(1.6), at(3)]),
+    lead: 5,
+    inner: 2.8,
+  })
+  const turns = range(0, 20).map((i) => Math.PI / 2 + (i / 20) * Math.PI)
+  cut(
+    cells(
+      ...turns.flatMap((way) => [x + Math.cos(way) * r, y + Math.sin(way) * r]),
+      ...turns
+        .toReversed()
+        .flatMap((way) => [
+          x - Math.cos(way) * r * 0.32,
+          y + Math.sin(way) * r,
+        ]),
+    ),
+    {
+      colors: MOONLIT,
+      light: 0.78,
+      unlit: 0.38,
+      shines: true,
+      cut: fan(at(x - 2.4), v, 11, [at(1.5)]),
+      lead: 6,
+      inner: 2.8,
+    },
+  )
+}
+
 const LEAVES = [
   [4.4, 3.6],
   [27.6, 3.6],
-  [9.4, 9.9],
-  [22.6, 9.9],
-  [16, 9.9],
-  [5, 14],
-  [27, 14],
-  [13.2, 15.6],
-  [19, 15.6],
-  [4.4, 20],
-  [27.6, 20],
-  [10.2, 22.6],
-  [22, 22.8],
-  [16, 22.4],
-  [6, 27.4],
-  [26, 27.6],
+  [5, 11.6],
+  [27, 12.4],
+  [4.6, 20],
+  [27.4, 20.6],
+  [7, 27.4],
+  [25.4, 27.6],
 ] as const
 
 export const tornDays: Character = {
@@ -86,11 +153,8 @@ export const tornDays: Character = {
   },
   stone: ["#384432", "#404e3a", "#303c2c", "#485642"],
   window: null,
-  windowsAt: [
-    { x: 16, y: 5.8 },
-    { x: 16, y: 27.2 },
-  ],
-  shine: { x: at(16), y: at(5) },
+  windowsAt: [{ x: 16, y: 27.2 }],
+  shine: { x: at(TODAY.x), y: at(TODAY.y) },
   hasNave: false,
   hasSlabs: false,
   hasRoses: false,
@@ -123,6 +187,7 @@ export const tornDays: Character = {
         lead: 3.5,
       })
     }
+    today(cut)
     for (const [i, place] of LEAVES.entries())
       leaf(cut, place, i * 3 + 1, (((i * 7) % 5) - 2) * 0.05)
     // Yesterday, and all the days before that, in a heap

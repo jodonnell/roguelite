@@ -3,6 +3,7 @@ import { chooseClearWay } from "./src/draw/clear"
 import { zoomIn } from "./src/draw/camera"
 import { hasWebGL, showNeedsWebGL } from "./src/draw/needsWebGL"
 import { startPainting } from "./src/draw/pages/painter"
+import { titleIn } from "./src/draw/pages/titles/asked"
 import { createLostPad } from "./src/draw/lostPad"
 import { createStage } from "./src/draw/stage"
 import { createView } from "./src/draw/view"
@@ -28,6 +29,12 @@ import { createMenu } from "./src/session/menu"
 import { createQuit } from "./src/session/quit"
 import { download, sendToFolder } from "./src/session/replay/handOver"
 import { createRecorder } from "./src/session/replay/recorder"
+import {
+  chooseOomph,
+  createLongStop,
+  oomphIn,
+  oomphStorage,
+} from "./src/session/oomph"
 import { openReplayStore } from "./src/session/replay/store"
 import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
@@ -60,10 +67,14 @@ const startGame = async () => {
   const fun = isFunName(wanted) ? wanted : null
   const wild = wildIn(query)
   const kin = kinFrom(query)
+  const oomph = oomphIn(query)
+  chooseOomph(oomph)
+  const stopLonger = oomph && query.has("stop") ? createLongStop() : null
   const storageOfIdea = () => {
     if (fun) return funStorage(storage, fun, seed)
     if (wild) return wildStorage(storage, wild, seed)
-    return kin ? kinStorage(storage, kin, seed) : storage
+    if (kin) return kinStorage(storage, kin, seed)
+    return oomph ? oomphStorage(storage, seed) : storage
   }
   const game = createGame({
     storage: storageOfIdea(),
@@ -72,7 +83,7 @@ const startGame = async () => {
     kin,
     today,
     // What is only tried out isn't written down.
-    recorder: fun || wild || kin ? undefined : recorder,
+    recorder: fun || wild || kin || oomph ? undefined : recorder,
     ...(fun && { fun: { name: fun, hero: heroAsked(query.get("hero")) } }),
     // Written there by vite.config.ts.
     version:
@@ -134,6 +145,7 @@ const startGame = async () => {
       fullScreen,
     },
     game.legacy.family.length > 0,
+    titleIn(query),
   )
   const lostPad = createLostPad(buttonReader.device)
   stage.root.addChild(volumeView.view, lostPad.view)
@@ -170,6 +182,7 @@ const startGame = async () => {
         const aim = buttonReader.aim()
         const isAiming = aim && screen.name === "run"
         game.step(buttons, isAiming ? view.sideOf(aim, screen.run) : 0)
+        if (game.screen.name === "run") stopLonger?.(game.screen.run)
         view.step(game.screen)
         rumble.step(game)
         counting.step(game, buttons)

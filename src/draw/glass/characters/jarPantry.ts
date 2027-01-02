@@ -36,6 +36,125 @@ const oldJars = (cut: Cutter, from: number, to: number, y: number) => {
   }
 }
 
+/** What was put up in a jar: how its glass is colored, and what is in there. */
+type Preserve = Readonly<{
+  glass: readonly string[]
+  /** Around the middle of the jar, where it is 1 wide to each side. */
+  paint: (
+    disc: (x: number, y: number, a: number, b: number, glass: Shown) => void,
+    form: (points: readonly number[], glass: Shown) => void,
+  ) => void
+}>
+type Shown = Readonly<{ colors: readonly string[]; light: number }>
+
+const PRESERVES = {
+  /** The summer, with all of its field */
+  summer: {
+    glass: ["#3aa0dc", "#4cb0e8"],
+    paint(disc, form) {
+      disc(0.2, -0.3, 0.34, 0.34, { colors: ["#ffcc4a"], light: 1.15 })
+      form([-0.8, 0.34, -0.1, 0.14, 0.8, 0.44, 0.8, 1, -0.8, 1], {
+        colors: ["#58b848"],
+        light: 0.9,
+      })
+    },
+  },
+  /** A good laugh, which is all mouth */
+  laugh: {
+    glass: ["#d8609c", "#e470a8"],
+    paint(_, form) {
+      form([-0.62, -0.1, 0.62, -0.1, 0.5, 0.38, 0, 0.66, -0.5, 0.38], {
+        colors: ["#4a1454"],
+        light: 0.5,
+      })
+      form([-0.5, -0.08, 0.5, -0.08, 0.42, 0.14, -0.42, 0.14], {
+        colors: ["#ffe8d0"],
+        light: 0.95,
+      })
+    },
+  },
+  /** One night, with most of its moon */
+  night: {
+    glass: ["#5a48c8", "#6654d4"],
+    paint(disc) {
+      disc(-0.06, 0, 0.42, 0.42, { colors: ["#ffe6a8"], light: 1.05 })
+      disc(0.16, -0.12, 0.34, 0.34, { colors: ["#5a48c8"], light: 0.7 })
+    },
+  },
+  /** Somebody who likes it in there */
+  fish: {
+    glass: ["#1ea098", "#2cb0a6"],
+    paint(disc, form) {
+      form([0.2, 0.2, 0.68, -0.1, 0.58, 0.2, 0.68, 0.52], {
+        colors: ["#f08a34"],
+        light: 0.95,
+      })
+      disc(-0.12, 0.2, 0.42, 0.26, { colors: ["#ff9c40"], light: 1 })
+      disc(-0.34, 0.14, 0.06, 0.06, { colors: ["#1c1440"], light: 0.2 })
+    },
+  },
+} satisfies Record<string, Preserve>
+
+/** One that is worth a look: so high in cells, with its foot on a shelf. */
+const jar = (
+  cut: Cutter,
+  name: keyof typeof PRESERVES,
+  x: number,
+  foot: number,
+  high: number,
+) => {
+  const { glass, paint }: Preserve = PRESERVES[name]
+  const half = high * 0.37
+  const place = (points: readonly number[]) =>
+    cells(
+      points.map((value, i) =>
+        i % 2 ? foot - high * 0.44 + value * half : x + value * half,
+      ),
+    )
+  cut(
+    place([
+      -0.88, 1.18, -1, 0.9, -1, -0.66, -0.7, -1, 0.7, -1, 1, -0.66, 1, 0.9,
+      0.88, 1.18,
+    ]),
+    {
+      colors: glass,
+      light: 0.72,
+      unlit: 0.5,
+      cut: (px) => (px > at(x + half * 0.62) ? 1 : 0),
+      lead: 6,
+    },
+  )
+  const inside = { unlit: 0.5, shines: true, lead: 4, inner: 2.4 }
+  paint(
+    (cx, cy, a, b, shown) =>
+      cut(
+        ellipse(
+          at(x + cx * half),
+          at(foot - high * 0.44 + cy * half),
+          at(a * half),
+          at(b * half),
+        ),
+        { ...inside, ...shown },
+      ),
+    (points, shown) => cut(place(points), { ...inside, ...shown }),
+  )
+  // A cap of cloth, tied on, and no letter on any of them
+  cut(
+    place([
+      -0.98, -0.86, -0.72, -1.14, -0.66, -1.4, 0, -1.5, 0.66, -1.4, 0.72, -1.14,
+      0.98, -0.86, 0.5, -0.94, 0, -0.84, -0.5, -0.94,
+    ]),
+    {
+      colors: ["#c89060", "#d49c6a"],
+      light: 0.58,
+      unlit: 0.6,
+      cut: (px) => Math.floor((px - at(x)) / 26 + 0.5),
+      isSoft: true,
+      lead: 5,
+    },
+  )
+}
+
 /** What the shelves are built into: posts from the floor to the stairs. */
 const post = (cut: Cutter, x: number) => {
   const top = ceilingAt(Math.floor(x))
@@ -44,10 +163,10 @@ const post = (cut: Cutter, x: number) => {
 
 export const jarPantry: Character = {
   hues: {
-    wall: ["#28344e", "#2c3a56", "#243048", "#303c50"],
-    column: ["#4a4a66", "#54506c"],
-    niche: ["#34466a", "#3a4c66"],
-    deep: ["#1c2440", "#202846"],
+    wall: ["#1c5c68", "#226874", "#18525e", "#2a7280"],
+    column: ["#3a7c88", "#448692"],
+    niche: ["#266a78", "#2e7482"],
+    deep: ["#103840", "#14424a"],
   },
   stone: ["#5c3c4c", "#664450", "#523648", "#6e4a50"],
   stoneCut: bricks(180, 60, 9),
@@ -61,9 +180,9 @@ export const jarPantry: Character = {
   back(cut) {
     // Whitewash up to the height of a hand, and tiles over that
     cut(box(0, 0, at(32), at(16)), {
-      colors: ["#2a3a58", "#304262", "#263450", "#344460"],
+      colors: ["#168090", "#1e8c9c", "#107484", "#2898a8"],
       light: (x, y) =>
-        0.25 +
+        0.34 +
         0.26 *
           Math.exp(-((x - JAR) ** 2 / 200000 + (y - at(11)) ** 2 / 160000)),
       unlit: 0.62,
@@ -72,7 +191,7 @@ export const jarPantry: Character = {
     })
     // A glow round the storm
     cut(ellipse(JAR, at(12), at(5.6), at(4.9), 40), {
-      colors: ["#4a5c9c", "#5468a8", "#42548e", "#6070b0"],
+      colors: ["#6a5cd0", "#7868dc", "#5c50c4", "#8a78e4"],
       light: 0.62,
       unlit: 0.7,
       shines: true,
@@ -86,8 +205,12 @@ export const jarPantry: Character = {
     ]) {
       shelf(cut, from, to, y, WOOD)
     }
-    oldJars(cut, 2.2, 9.6, 15.98)
-    oldJars(cut, 6.3, 9.8, 12.98)
+    jar(cut, "summer", 3.9, 15.98, 2.5)
+    jar(cut, "night", 7.9, 15.98, 2.1)
+    oldJars(cut, 2.3, 5, 12.98)
+    jar(cut, "fish", 8, 12.98, 2.3)
+    jar(cut, "laugh", 8.7, 9.98, 2.5)
+    oldJars(cut, 11.4, 13.6, 9.98)
     for (const [from, y] of [
       [25, 13],
       [26, 10],
@@ -96,7 +219,13 @@ export const jarPantry: Character = {
     ]) {
       shelf(cut, from, 31, y, WOOD)
     }
-    oldJars(cut, 25.3, 30.6, 15.98)
+    jar(cut, "laugh", 27.2, 15.98, 2.2)
+    jar(cut, "fish", 29.9, 15.98, 1.9)
+    oldJars(cut, 25.3, 27.2, 12.98)
+    jar(cut, "night", 29, 12.98, 2.3)
+    jar(cut, "summer", 27.7, 9.98, 2.3)
+    oldJars(cut, 27.6, 30.4, 6.98)
+    jar(cut, "fish", 29, 3.98, 2.2)
     // The board that the great jar stands on, and garlic from the stairs
     board(cut, [16.4, 15.7, 6.2, 0.3], { ...WOOD, light: 0.5 })
     for (const [x, long] of [

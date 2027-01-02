@@ -5,7 +5,7 @@ import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 
 const at = (cells: number) => cells * CELL
-const BRASS = ["#8a6430", "#9a7238", "#7c5a34"]
+const BRASS = ["#c07c34", "#cc883c", "#b06c30"]
 const GLOW = { x: at(16), y: at(13.4) }
 
 /** A rod of brass that holds something, so that nothing hangs by itself. */
@@ -21,13 +21,52 @@ const rod = (cut: Cutter, points: readonly number[], wide = 8) =>
 /** Light along the edge of a bulb, as on any glass that is round. */
 const gleam = (cut: Cutter, points: readonly number[], wide: number) =>
   cut(limb(points.map(at), [2, wide, wide, 2]), {
-    colors: ["#a8e0d8", "#c0ece0"],
+    colors: ["#9cf4f4", "#b8fcf4"],
     light: 0.56,
     unlit: 0.66,
     isSoft: true,
     cut: strips(Math.PI / 2, 64),
     lead: 4,
   })
+
+const SAND = ["#f0946c", "#fca47c", "#e4845c"]
+
+/** What has run through: a thread out of the neck, and a hill behind the egg. */
+const sand = (cut: Cutter) => {
+  cut(
+    limb(
+      [GLOW.x, 0, GLOW.x - 3, at(4), GLOW.x + 3, at(8), GLOW.x, at(11)],
+      [7, 6, 7, 9],
+    ),
+    {
+      colors: SAND,
+      light: 0.62,
+      unlit: 0.6,
+      cut: strips(Math.PI / 2, 54),
+      lead: 4,
+    },
+  )
+  cut(
+    [
+      5, 16, 6.6, 15, 9.4, 14.1, 12.2, 12.5, 14.4, 10.6, 16, 9.9, 17.6, 10.6,
+      19.8, 12.5, 22.6, 14.1, 25.4, 15, 27, 16,
+    ].map(at),
+    {
+      colors: SAND,
+      light: (x, y) =>
+        0.34 + 0.3 * Math.exp(-Math.hypot(x - GLOW.x, y - GLOW.y) / 260),
+      unlit: 0.6,
+      isSoft: true,
+      cut: (x, y) => {
+        // It lies as it fell, one slide over the other.
+        const down = y - Math.abs(x - GLOW.x) * 0.5
+        return Math.floor(down / 46) * 9 + (x < GLOW.x ? 0 : 1)
+      },
+      lead: 6,
+      inner: 3,
+    },
+  )
+}
 
 /** The egg waits in its cup, as big as a hut, seen through the glass. */
 const egg = (cut: Cutter) => {
@@ -49,7 +88,7 @@ const egg = (cut: Cutter) => {
       foot - 24,
     ],
     {
-      colors: ["#3f6a94", "#4a78a0", "#365e88"],
+      colors: ["#3054d0", "#3c62dc", "#2848bc"],
       light: 0.5,
       unlit: 0.6,
       cut: strips(0, 40),
@@ -80,7 +119,7 @@ const egg = (cut: Cutter) => {
       at(13.8),
     ],
     {
-      colors: ["#f0d8b0", "#e8c89c", "#f6e4c4"],
+      colors: ["#ffe0b4", "#ffd09c", "#ffecd0"],
       light: 0.62,
       unlit: 0.42,
       shines: true,
@@ -105,7 +144,7 @@ const egg = (cut: Cutter) => {
       at(14.1),
     ],
     {
-      colors: ["#4f86ac", "#5a94b8", "#457a9e"],
+      colors: ["#3c6cec", "#4a7cf8", "#305cd8"],
       light: 0.52,
       unlit: 0.6,
       cut: strips(0, 38),
@@ -137,12 +176,12 @@ const egg = (cut: Cutter) => {
 
 export const eggTimer: Character = {
   hues: {
-    wall: ["#1f5058", "#245a5e", "#1c4854", "#2a6260"],
-    column: ["#3c7a74", "#4a867c"],
-    niche: ["#2f6c6c", "#387874"],
-    deep: ["#16383f", "#1a4044"],
+    wall: ["#128098", "#168ca0", "#107088", "#1c98a8"],
+    column: ["#38acb4", "#44b8bc"],
+    niche: ["#1c6c88", "#207890"],
+    deep: ["#0e4058", "#124860"],
   },
-  stone: ["#4a2f38", "#54363c", "#422a38", "#5c3e40"],
+  stone: ["#5c2c5c", "#683464", "#502650", "#743c6c"],
   window: null,
   shine: GLOW,
   sun: { x: at(27), y: -420 },
@@ -153,21 +192,24 @@ export const eggTimer: Character = {
   back(cut) {
     // Panes of the two bulbs, bent around their middles
     cut(box(at(2), 0, at(28), at(8)), {
-      colors: ["#2a6a70", "#317678", "#246068", "#3a8280"],
+      colors: ["#1490a8", "#189cb0", "#107e98", "#20a8b8"],
       light: (x, y) =>
-        0.3 + 0.16 * Math.exp(-((x - at(16)) ** 2 + (y - at(3)) ** 2) / 200000),
+        0.34 +
+        0.16 * Math.exp(-((x - at(16)) ** 2 + (y - at(3)) ** 2) / 200000),
       unlit: 0.62,
       cut: fan(at(16), at(9), 26, [at(3), at(6), at(9)]),
       inner: 2.6,
     })
     cut(box(at(4), at(8), at(24), at(8)), {
-      colors: ["#2f7074", "#387e7c", "#28646c", "#40887e"],
+      colors: ["#1898ac", "#1ca4b4", "#14869c", "#24b0bc"],
       light: (x, y) =>
-        0.3 + 0.2 * Math.exp(-((x - GLOW.x) ** 2 + (y - GLOW.y) ** 2) / 130000),
+        0.34 +
+        0.24 * Math.exp(-((x - GLOW.x) ** 2 + (y - GLOW.y) ** 2) / 130000),
       unlit: 0.62,
       cut: fan(at(16), at(8), 26, [at(3), at(5.4), at(7.6)]),
       inner: 2.6,
     })
+    sand(cut)
     egg(cut)
     gleam(cut, [6.1, 14.9, 5.7, 13.6, 6, 12, 7.3, 10.7], 11)
     gleam(cut, [25.9, 14.9, 26.3, 13.6, 26, 12, 24.7, 10.7], 11)

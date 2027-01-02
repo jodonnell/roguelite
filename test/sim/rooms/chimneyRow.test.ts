@@ -1,8 +1,8 @@
 import { expect, it } from "vitest"
 import { runInRoom } from "@/scripts/sheets/runs"
-import { CELL } from "@/src/sim/grid"
+import { CELL, cellAt } from "@/src/sim/grid"
 import { strikeFurniture } from "@/src/sim/stepFurniture"
-import { playUntil } from "../play"
+import { play, playUntil } from "../play"
 
 const PART = 3
 
@@ -33,4 +33,27 @@ it("lifts a hero on a chimney pot up to where the jackdaw has built", () => {
   })
   playUntil(run, () => nest.state === "empty", { attack: true })
   expect(room.loot.length).toBeGreaterThan(0)
+})
+
+it("has its moon wake for whoever stands on the roof beside it, in reach of a jump", () => {
+  const run = runInRoom("chimneyRow", "bellguard", 3, PART)
+  const room = run.rooms[run.at]
+  room.foes = room.foes.filter(({ kind }) => kind === "moonbob")
+  const [moon] = room.foes
+  const { hero } = run
+  const isRoof = (column: number, row: number) =>
+    cellAt(room.grid, column, row) === "solid"
+  const rows = room.grid.map((_, row) => row)
+  const under = (column: number) =>
+    rows.find((row) => row > 0 && isRoof(column, row)) ?? 0
+  const middle = Math.floor(moon.homeX / CELL)
+  const beside = [2, 3, 4, 5].map((aside) => middle + aside)
+  const edge = beside.reduce((a, b) => (under(b) < under(a) ? b : a))
+  Object.assign(hero, { x: (edge + 0.5) * CELL, y: under(edge) * CELL - 1 })
+  playUntil(run, () => moon.mood === "rest")
+  const had = moon.health
+  for (let step = 0; step < 60 && moon.health === had; step += 1) {
+    play(run, { left: true, jump: step < 20, attack: step % 8 < 4 }, 1)
+  }
+  expect(moon.health).toBeLessThan(had)
 })

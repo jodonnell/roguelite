@@ -6,11 +6,11 @@ import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 import { disc, NO_LEAD } from "./pieces"
 
-const COPPER = "#e88a48"
-const COPPER_HIGH = "#ffe6a8"
-const COPPER_DEEP = "#7a2c54"
+const COPPER = "#e27a38"
+const COPPER_HIGH = "#ffd08a"
+const COPPER_DEEP = "#6e2254"
 const GLASS = "#4cc0c8"
-const GLASS_HIGH = "#e2fff0"
+const GLASS_HIGH = "#c8ffe8"
 const GLASS_DEEP = "#1c3a86"
 const SOOTY = "#8a78b8"
 const NIGHT = "#150c30"
@@ -27,7 +27,7 @@ const piece = (half: number, end: number): Glass => [
     points: [-half, 4, -half, -PIECE, half, -PIECE, half, 4],
     colors: [COPPER],
     isSharp: true,
-    light: 1.25,
+    light: 0.98,
     outer: 4.5,
     painted: {
       ...copper,
@@ -41,7 +41,7 @@ const piece = (half: number, end: number): Glass => [
   {
     points: ellipse(0, -PIECE, end, 5, 14),
     colors: [COPPER],
-    light: 1.35,
+    light: 1.15,
     outer: 4,
     painted: { ...copper, round: 5 },
   },
@@ -67,7 +67,7 @@ const skirt: Glass = [
       53, 0, 27, -6, 0, 0, -27, -6,
     ],
     colors: [COPPER],
-    light: 1.15,
+    light: 0.95,
     outer: 6,
     painted: {
       ...copper,
@@ -82,7 +82,7 @@ const skirt: Glass = [
           (points) => line(points, 4, { strength: 0.75 }),
         ),
         // What the rain has made of it.
-        wash([-46, -8, -20, -12, 0, -6, 22, -12, 46, -8], 11, 0.5, GLASS),
+        wash([-46, -8, -20, -12, 0, -6, 22, -12, 46, -8], 13, 0.75, GLASS),
         wash([-28, -62, 0, -54, 28, -62], 12, 0.5),
       ],
     },
@@ -93,7 +93,7 @@ const ball = (color: string, deep: string, high: string): Glass => [
   {
     points: ellipse(0, 0, 41, 39, 28),
     colors: [color],
-    light: 1.25,
+    light: 1.02,
     outer: 6,
     painted: {
       deep,
@@ -143,7 +143,7 @@ const arm: Glass = [
   {
     points: limb([0, 0, 25, 13, 4, 33], [7, 6.5, 8]),
     colors: [COPPER],
-    light: 1.25,
+    light: 1,
     outer: 4.5,
     painted: { ...copper, round: 6 },
   },

@@ -40,6 +40,7 @@ const LEFT = 36
 const TOP = 32
 const HEALTH = { width: 30, height: 34, most: 20 }
 const HEALTH_COLORS = ["#e42038", "#f03044", "#d41a34"]
+const HEALTH_GLOW = { deep: "#6a1040", high: "#ff5a5a" }
 /** With less than this part of its health, a hero is in danger. */
 const LOW = 0.3
 const BOSS = { width: 54, height: 26, most: 16 }
@@ -48,6 +49,7 @@ const PAIR = { width: 41, height: 26, most: 10 }
 const PAIR_GAP = 64
 const BOSS_Y = 1020
 const BOSS_COLORS = ["#f08a2e", "#ffa03e", "#e07a28"]
+const BOSS_GLOW = { deep: "#8a2e2a", high: "#ffb84e" }
 const FIREFLY = {
   reach: 19,
   dark: "#2c3a34",
@@ -120,7 +122,7 @@ const USUAL_LOSS = 0.1
 const LEAST_OPEN = 0.15
 
 const createLordBar = (look: typeof BOSS, x: number) => {
-  const bar = createBar({ ...look, colors: BOSS_COLORS })
+  const bar = createBar({ ...look, colors: BOSS_COLORS, glow: BOSS_GLOW })
   bar.view.position.set(x - (look.width * look.most) / 2, BOSS_Y)
   const title = say("", x, BOSS_Y - 34, { size: 32 })
   // Ledges may lie behind it.
@@ -159,7 +161,11 @@ const createLordBar = (look: typeof BOSS, x: number) => {
 /** `gauge` shows how it stands with the knack of the hero. */
 export const createHud = (hands: Hands, gauge: Container): Hud => {
   const danger = createDanger()
-  const bar = createBar({ ...HEALTH, colors: HEALTH_COLORS })
+  const bar = createBar({
+    ...HEALTH,
+    colors: HEALTH_COLORS,
+    glow: HEALTH_GLOW,
+  })
   bar.view.position.set(LEFT, TOP)
   const own = new Container({ scale: OWN_SCALE })
   // How it stands with the hero is still to be read in a fight.
@@ -205,17 +211,19 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     const now = [left, right, top, bottom].join()
     if (now === grounded) return
     grounded = now
-    mapGround
-      .clear()
-      .roundRect(
+    const lay = () =>
+      mapGround.roundRect(
         left - MAP_AROUND,
         top - MAP_AROUND,
         right - left + MAP_AROUND * 2,
         bottom - top + MAP_AROUND * 2,
         16,
       )
-      .fill({ color: LEAD, alpha: 0.62 })
-      .stroke({ color: "#6a5a9c", width: 3, alpha: 0.7 })
+    mapGround.clear()
+    lay().fill({ color: LEAD, alpha: 0.62 })
+    // The frame that the large map has, but as quiet as a corner is
+    lay().stroke({ color: LEAD, width: 12 })
+    lay().stroke({ color: "#8a6428", width: 5 })
   }
   const wholeMap = createWholeMap()
   /** Without a map there is nothing to unroll. */

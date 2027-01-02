@@ -122,7 +122,10 @@ export const createSurface = (name: PlateName): Surface => {
         sketch.alpha = shown
         return
       }
-      appeared = Math.min(1, appeared + seconds / APPEAR_SECONDS)
+      // If its pixels can't be had again, the sketch stays, and can be read.
+      if (glass.visible) {
+        appeared = Math.min(1, appeared + seconds / APPEAR_SECONDS)
+      }
       if (glow.step(seconds)) filter.showAlight(glow)
       if (sketch.visible) {
         sketch.alpha = shown

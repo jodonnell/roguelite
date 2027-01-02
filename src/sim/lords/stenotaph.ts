@@ -6,7 +6,7 @@ export const stenotaph = {
   madeOf: "stone",
   pocket: "ink",
   gossip: {
-    fear: "The Stenotaph? His own notes. Strike twice, step aside, and let him read it back.",
+    fear: "The Stenotaph? His own notes. Strike, step aside, and let him read it back.",
     worth:
       "The Stenotaph was paid by the word. He has never spent any of it on himself.",
     aim: "The Stenotaph jumps at where you are. By then it should be where you were.",

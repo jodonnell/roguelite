@@ -74,14 +74,6 @@ export const stenotaph: Antics = {
     say("That was me!", { x: at.x, y: at.y - LIFTED }, { ...SAYS, size: 1.1 })
     shakeBy(20)
   },
-  // A second word of the same sentence pushes him right over.
-  leans(at, { ring, burst, glow, say, shakeBy }) {
-    glow({ x: at.x, y: at.y + 120 }, 280, "#ffe27a", 16)
-    ring({ x: at.x, y: at.y + 120 }, 230, [WHITE, ...GOLD], 18)
-    burst(at, { count: 14, colors: STONY, speed: 11, size: 24, life: 36 })
-    say("Whoa!", { x: at.x, y: at.y - LIFTED }, { ...SAYS, size: 1 })
-    shakeBy(13)
-  },
   // The sheets fly up, and nothing on them comes back.
   "loses his page"(at, { burst }) {
     const sheet = { colors: PAPER, vy: -9, speed: 9, size: 34, life: 60 }
