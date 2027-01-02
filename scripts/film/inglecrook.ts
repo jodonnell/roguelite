@@ -1,5 +1,6 @@
 import type { RoomName } from "@/src/sim/rooms"
 import { CELL } from "@/src/sim/grid"
+import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { alone, inRoom, type Press, put, type Scene } from "./stage"
 
@@ -51,6 +52,23 @@ export const inglecrookFilms: Readonly<Record<string, () => Scene>> = {
       }),
       { steps: 290 },
     ),
+  /** Somebody throws what it chokes on. */
+  "inglecrook-choked": () =>
+    fight([6], (_, run) => {
+      const [foe] = run.rooms[run.at].foes
+      if (foe.mood === "strike" && foe.moodSteps === 30)
+        launch(run, {
+          look: "blot",
+          size: 30,
+          damage: 5,
+          gravity: 0.1,
+          x: foe.x + foe.facing * 5 * CELL,
+          y: foe.y - 1.3 * CELL,
+          vx: -foe.facing,
+          vy: 0,
+        })
+      return {}
+    }),
   /** It comes nearer, from as far as it notices anybody. */
   "inglecrook-walks": () => fight([8.5], () => ({}), { steps: 150, skips: 0 }),
   "inglecrook-crowd": () =>

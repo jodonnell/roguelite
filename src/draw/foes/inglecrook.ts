@@ -296,22 +296,38 @@ const brows = (up: number, frown: number) => ({
 const PUFF = { wide: -0.55, tall: -0.55 }
 
 /** What is known of each from one step to the next. */
-type Memory = { facing: number; sinceTurn: number; gait: number }
+type Memory = {
+  facing: number
+  sinceTurn: number
+  gait: number
+  health: number
+  sinceHurt: number
+}
 const memories = new WeakMap<Foe, Memory>()
 const remember = (foe: Foe, ahead: number): Memory => {
   const known = memories.get(foe) ?? {
     facing: foe.facing,
     sinceTurn: 99,
     gait: 0,
+    health: foe.health,
+    sinceHurt: 99,
   }
   memories.set(foe, known)
   known.sinceTurn = known.facing === foe.facing ? known.sinceTurn + 1 : 0
   known.facing = foe.facing
+  known.sinceHurt = foe.health < known.health ? 0 : known.sinceHurt + 1
+  known.health = foe.health
   known.gait += ((ahead > 0.2 ? 1 : 0) - known.gait) * 0.12
   return known
 }
 
 type Stirs = NonNullable<FoeGlass["stirs"]>
+
+/** It squeezes its eyes shut for so many steps as it is hit. */
+const WINCES = 11
+/** 1 as it is hit, and soon 0 again. */
+const winceOf = (foe: Foe) =>
+  Math.exp(-(memories.get(foe)?.sinceHurt ?? 99) / 5)
 
 /** 0, then 1 from one time on until another, and softly so. */
 const during = (from: number, to: number, now: number, soft = 10) =>
@@ -351,6 +367,7 @@ const stands: Stirs = ({ foe, time, walked, ahead }) => {
   const simmers = during(345, 450, at, 40) * calm
   const rattle = Math.sin(time * 0.95) * simmers
   const breath = Math.sin(time * 0.05)
+  const wince = winceOf(foe)
   return {
     body: {
       turn: -front * 0.14 + behind * 0.07 - swings * 0.1,
@@ -360,7 +377,13 @@ const stands: Stirs = ({ foe, time, walked, ahead }) => {
     },
     top: {
       x: Math.sin(time * 0.031) * 3 * calm,
-      y: breath * 4 + bite * 4 + swallows * 9 + sighs * 9 - simmers * 5,
+      y:
+        breath * 4 +
+        bite * 4 +
+        swallows * 9 +
+        sighs * 9 -
+        simmers * 5 +
+        wince * 12,
       turn: rock * 0.05 + bite * 0.03 + Math.sin(time * 0.031) * 0.035 * calm,
     },
     maw: { wide: bite * 0.05, tall: -bite * 0.06, x: bite * 2 },
@@ -448,7 +471,7 @@ const pants: Stirs = ({ foe }) => {
       : Math.max(0, Math.sin(moodSteps * 0.25)) ** 4
   return {
     body: { tall: beat * 0.028 - cough * 0.07, turn: cough * 0.07 },
-    top: { y: beat * 4 + cough * 12, turn: later * 0.02 },
+    top: { y: beat * 4 + cough * 12 + winceOf(foe) * 10, turn: later * 0.02 },
     maw: { tall: later * 0.05 },
     door: { turn: later * 0.08 - cough * 0.5 },
     tongue: { tall: beat * 0.07, turn: later * 0.14 },
@@ -697,8 +720,12 @@ export const inglecrook: FoeGlass = {
         rest: eyesIn("tired"),
         slammed: eyesIn("dazed"),
       },
-      wears({ mood, moodSteps, attack, isAsleep }) {
+      wears(foe) {
+        const { mood, moodSteps, attack, isAsleep } = foe
         if (isAsleep) return "shut"
+        const sinceHurt = memories.get(foe)?.sinceHurt ?? WINCES
+        if (sinceHurt < WINCES && (mood === "idle" || mood === "rest"))
+          return "shut"
         if (mood === "windup") {
           if (moodSteps < FLATTENS || moodSteps >= UNLATCHES) return "wide"
           return moodSteps < STRETCHES ? "shut" : "angry"
@@ -979,12 +1006,12 @@ export const inglecrook: FoeGlass = {
           steps: 16,
           ease: overshoot,
           pose: {
-            top: { y: 15, x: 8, turn: 0.13 },
+            top: { y: 3, x: 6, turn: 0.11 },
             folds: { tall: -0.5 },
-            ...brows(5, -0.3),
+            ...brows(7, -0.3),
             neck: { wide: -0.9 },
             body: { tall: -0.1, wide: 0.07, turn: 0.02 },
-            maw: { wide: -0.06, y: 4 },
+            maw: { wide: -0.06, y: 12 },
             pipe: { turn: -0.3 },
             elbow: { turn: 0.6 },
             lid: { turn: 0.25, x: 6 },
@@ -1016,9 +1043,10 @@ export const inglecrook: FoeGlass = {
           steps: 16,
           ease: easeOut,
           pose: {
-            top: { y: 15, x: 8, turn: 0.12 },
+            top: { y: 3, x: 6, turn: 0.1 },
             folds: { tall: -0.5 },
-            ...brows(4, -0.25),
+            ...brows(6, -0.25),
+            maw: { y: 11 },
             neck: { wide: -0.9 },
             body: { tall: -0.1, wide: 0.07 },
             elbow: { turn: 0.5 },
@@ -1028,9 +1056,11 @@ export const inglecrook: FoeGlass = {
     },
     asleep: {
       pose: {
-        top: { y: 21 },
+        top: { y: 6, turn: -0.03 },
         folds: { tall: -0.6 },
-        ...brows(-4, -0.15),
+        ...brows(4, -0.2),
+        // Its jaw has dropped, and the door with it.
+        maw: { y: 9, turn: 0.1 },
         neck: { wide: -0.9 },
         body: { tall: -0.08, wide: 0.04 },
         elbow: { turn: 0.4 },
