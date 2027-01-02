@@ -6,11 +6,11 @@ import type { Run } from "@/src/sim/state"
 
 /** To each side of its middle. */
 const POOL_REACH = 130
-const LASTS = 330
+const LASTS = 210
 /** One foe called home from by five bees makes one pool of it, not five. */
 const RESTS = 40
 /** What is left of each step in it. */
-const STICKS = 0.25
+const STICKS = 0.12
 const DEEP = 24
 
 const spill = (run: Run, { x, y }: Place) => {
