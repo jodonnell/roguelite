@@ -7,7 +7,6 @@ import type { RoomTemplate } from "./template"
 export const vaneRoof: RoomTemplate = {
   kind: "hall",
   isHigh: true,
-  hasNoWayHome: true,
   name: "The Wind of a Hundred Years",
   tale: "The cock has rusted fast. Give him a knock, and hold on to your hat.",
   furniture: { 1: "oldVane", 2: "jackdawNest" },

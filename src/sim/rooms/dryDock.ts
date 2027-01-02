@@ -7,6 +7,7 @@ import type { RoomTemplate } from "./template"
 export const dryDock: RoomTemplate = {
   kind: "hall",
   isHigh: true,
+  hasNoWayHome: true,
   name: "The Dock Without a Sea",
   tale: "The sea moved out long ago. Nobody has had the heart to tell the ferry.",
   ledges: { "=": "beam" },
