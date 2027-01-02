@@ -10,6 +10,7 @@ import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { comeInto, play, playUntil, runIn } from "../play"
 import { foesOf, knacksIn, isFree } from "../look"
+import { standIn } from "@/test/sim/standIn"
 
 const hall = (floor: string, above = "#................#") => `
 ##################
@@ -32,7 +33,7 @@ const start = (floor: string, above?: string): Run => {
   run.hero.safeSteps = 10_000
   // They do nothing by themselves.
   for (const foe of foesOf(run)) {
-    foe.mood = "rest"
+    standIn(foe).mood = "rest"
     foe.moodSteps = -10_000
     foe.health = 1000
   }

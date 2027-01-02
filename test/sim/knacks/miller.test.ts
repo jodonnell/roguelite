@@ -20,6 +20,7 @@ import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { comeInto, play, playUntil, runIn } from "@/test/sim/play"
 import { foesOf } from "../look"
+import { standIn } from "@/test/sim/standIn"
 
 const hall = (floor: string) => `
 ########################
@@ -498,7 +499,7 @@ describe("the turning stone", () => {
     const hitAfter = (steps: number) => {
       // By a hit that is more than he can bear.
       const run = start("#.....@.....c..........#", { poise: 0 })
-      const [foe] = foesOf(run)
+      const foe = standIn(foesOf(run)[0])
       calm(foe)
       begin(run, steps)
       foe.health = 1000

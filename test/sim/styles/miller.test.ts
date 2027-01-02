@@ -10,6 +10,7 @@ import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { alone, foesOf, knackIn, put } from "../knacks/arena"
+import { standIn } from "@/test/sim/standIn"
 
 const { stats } = heroes.miller
 
@@ -19,7 +20,7 @@ const still = (foe: Foe): Foe =>
 const miller = () => alone("miller")
 const facing = (kind: FoeName = "candleback", aside = 1.5) => {
   const run = miller()
-  return { run, foe: still(put(run, kind, aside)) }
+  return { run, foe: standIn(still(put(run, kind, aside))) }
 }
 const whatOf = (events: Run["events"]) =>
   events.flatMap((event) => (event.type === "knack" ? [event.what] : []))

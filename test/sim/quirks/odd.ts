@@ -3,6 +3,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { QuirkName } from "@/src/sim/quirks"
 import type { Run } from "@/src/sim/state"
 import { runIn } from "../play"
+import { standIn } from "@/test/sim/standIn"
 
 /** A wide room with a foe far off, and nothing else. */
 export const HALL = `
@@ -38,7 +39,7 @@ export const runWith = (
 
 /** One of the foes, which stands there and does nothing. */
 export const calmFoe = (run: Run, number = 0): Foe => {
-  const foe = run.rooms[run.at].foes[number]
+  const foe = standIn(run.rooms[run.at].foes[number])
   foe.mood = "rest"
   foe.moodSteps = -100_000
   return foe

@@ -13,6 +13,7 @@ import { draw, type Keeper, seedRandom } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
 import { foesOf, knacksIn } from "../look"
+import { standIn } from "@/test/sim/standIn"
 
 const HEALTH = 1000
 const stateOf = (run: Run) => run.hero.knack as DoorwardKnack
@@ -49,7 +50,7 @@ const burst = (run: Run) => {
   return play(run, { spell: true }, 1)
 }
 const putBeside = (run: Run, aside: number) => {
-  const [foe] = foesOf(run)
+  const foe = standIn(foesOf(run)[0])
   foe.x = doorOf(run)!.x + aside
   return foe
 }
