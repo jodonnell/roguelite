@@ -25,6 +25,13 @@ const SLIM = 9
 const DROP = { apart: 40, wide: 15, long: 14 }
 /** The ice on what isn't. */
 export const ICE = ["#c9ecff", "#e2f6ff", "#b4e0fb"]
+const BLUE_INK = ["#1a3cb0", "#2044be", "#1635a0"]
+/** Whether the room that one is in is light paper, for what is painted while one plays. */
+let onPaper = false
+export const standOnPaper = (isSo: boolean) => {
+  onPaper = isSo
+}
+export const combNow = () => (onPaper ? BLUE_INK[0] : ICE[1])
 
 /** The slim edge from one x to another, with its fringe, all of one piece. */
 export const slimEdge = (left: number, right: number, y: number): Points => {
@@ -48,13 +55,15 @@ export const cutSlimEdge = (
   left: number,
   right: number,
   y: number,
+  /** On light paper the same comb is of blue ink. */
+  isPaper = false,
 ) =>
   cut(slimEdge(left, right, y + LIP_TOP), {
-    colors: ICE,
-    light: 1,
+    colors: isPaper ? BLUE_INK : ICE,
+    light: isPaper ? 0.46 : 1,
     unlit: 1,
-    inner: 2.4,
-    lead: 4,
+    inner: isPaper ? 0.8 : 2.4,
+    lead: isPaper ? 6 : 4,
     even: 0.4,
     cut: strips(0, DROP.apart * 3),
   })

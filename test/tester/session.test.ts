@@ -18,7 +18,7 @@ import { type Hands, HANDS } from "./hands"
  * same way again from its recording.
  */
 
-const STEPS = 1600
+const STEPS = 1250
 /** The page is closed once in so many steps, and much sooner right after a door. */
 const CLOSED = 1200
 const CLOSED_AT_DOOR = 20

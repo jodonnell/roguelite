@@ -34,3 +34,11 @@ it("leaves all others alone", () => {
   const { foes: all } = inRoom(`#..@........${foes.candleback.mark}..........#`)
   expect(all).toHaveLength(1)
 })
+
+it("lets those who fly hang in the air, and doesn't fill a room with them", () => {
+  const { foes: all, lostFoes } = inRoom("#@...d...d...d...d...d...#")
+  const few = inRoom("#@.......d.......#")
+  expect(few.foes).toHaveLength(foes.dingle.swarm ?? 0)
+  expect(all.length).toBeLessThanOrEqual(2 * (foes.dingle.swarm ?? 0))
+  expect(lostFoes).toBe(all.length)
+})

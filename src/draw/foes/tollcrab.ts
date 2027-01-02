@@ -14,7 +14,8 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { creep, easeOut } from "../pose"
 import type { Foe } from "@/src/sim/foes/foe"
-import { clawsOf } from "@/src/sim/foes/tollcrabClaws"
+import { leanOf, MIDDLE, placesOf } from "@/src/sim/foes/tollcrabClaws"
+import { STAGGERS } from "@/src/sim/foes/tollcrabMind"
 import { CELL } from "@/src/sim/grid"
 import type { FoeGlass } from "./figure"
 import { disc, NIGHT, NO_LEAD } from "./pieces"
@@ -393,26 +394,22 @@ const eye = (which: 0 | 1) => {
     idle: look("calm"),
     windup: look("angry", rage),
     "windup toll": look("wide", rage),
+    "windup clap": look("sly", rage),
     "windup hang": look("wide", rage),
+    "windup swing": look("wide", rage),
+    "strike swing": look("wide", rage),
     "windup drop": look("wide", rage),
     "windup guest": look("sly", rage),
-    "strike guest": look("wide"),
     "windup fetch": look("wide"),
     "strike fetch": look("wide"),
-    "rest guest": look("dazed"),
     "strike drop": look("wide", rage),
-    "strike clapper": look("wide"),
-    "strike clapperAgain": look("wide"),
     strike: look("angry", rage),
     rest: look("tired"),
-    "rest scuttle": look("dazed"),
-    "rest drop": look("dazed"),
+    "rest clapper": look("wide"),
+    "rest clapperAgain": look("wide"),
+    "rest guest": look("wide"),
+    "rest hang": look("sly"),
     "rest crack": look("dazed"),
-    "rest rebound": look("dazed"),
-    "rest toll": look("dazed"),
-    "rest hang": look("dazed"),
-    "rest clapper": look("dazed"),
-    "rest clapperAgain": look("dazed"),
     "rest trip": look("dazed"),
     "rest stars": look("dazed"),
   }
@@ -453,13 +450,7 @@ const SCALE = 0.57
 export const TOLLCRAB_SCALE = SCALE
 /** Where the window is in its bell, if it has made that ready for a guest. */
 export const WINDOW_AT = { x: -70, y: -14, size: 1.35 }
-const RUNS: readonly string[] = [
-  "scuttle",
-  "rebound",
-  "nip",
-  "nipAgain",
-  "fetch",
-]
+const RUNS: readonly string[] = ["scuttle", "nip", "nipAgain", "fetch"]
 /** Its claws fill the boxes that the rules have for them. */
 const CLAW_SIZE = 1.3
 /** Where an arm begins on each side, from the middle of its feet. */
@@ -469,11 +460,10 @@ const IN_PALM = 26
 
 /** Puts a claw where the rules have it, with an arm that gets there. */
 const reachOut = (foe: Foe, which: 0 | 1) => {
-  const { box } = clawsOf(foe)[which]
+  const { ahead, up } = placesOf(foe)[which]
   const way = which ? -1 : 1
-  const ahead = ((box.left + box.right) / 2 - foe.x) * foe.facing
   const x = ahead / SCALE
-  const y = ((box.top + box.bottom) / 2 - foe.y) / SCALE
+  const y = -up / SCALE
   const [far, down] = [x * way - SHOULDER.x, y - SHOULDER.y]
   const turn = Math.atan2(down, far)
   const length = Math.max(40, Math.hypot(far, down) - IN_PALM)
@@ -547,11 +537,39 @@ const LOOKING_AFTER = {
   steps: 5,
 } as const
 
+/** It crouches, looks up, and takes hold of its rope. */
+const TAKING_HOLD = {
+  pose: {
+    frontClaw: { turn: -0.45 },
+    backClaw: { turn: 0.45 },
+    body: { y: -10 },
+    bell: { y: 4, tall: -0.1 },
+    farStalk: { turn: -0.15 },
+    nearStalk: { turn: 0.1 },
+    ...allLegs((_, way) => ({ turn: way * -0.25, y: 2 })),
+  },
+  steps: 44,
+  ease: creep,
+}
+/** It hangs by it, and its legs dangle. */
+const DANGLING = {
+  pose: {
+    frontClaw: { turn: -0.2 },
+    backClaw: { turn: 0.2 },
+    body: { y: -40 },
+    bell: { y: -4, tall: -0.06 },
+    farStalk: { turn: 0.5 },
+    nearStalk: { turn: 0.9 },
+    ...allLegs((i, way) => ({ turn: way * (0.3 - i * 0.12), y: -50 })),
+  },
+  steps: 12,
+}
+
 /** It has come to grief, and doesn't know which way is up. */
-const DIZZY = {
+const REELING = {
   pose: {
     body: { y: 18, turn: 0.07 },
-    bell: { y: -50, x: -22, turn: -0.3, tall: -0.05 },
+    bell: { y: -34, x: -14, turn: -0.16, tall: -0.05 },
     curl: { tall: 0.16 },
     farStalk: { turn: -0.75 },
     nearStalk: { turn: 1.05 },
@@ -869,33 +887,10 @@ export const tollcrab: FoeGlass = {
     },
   },
   poses: {
-    // It crouches, looks up, and takes hold of its rope.
-    "windup hang": {
-      pose: {
-        frontClaw: { turn: -0.45 },
-        backClaw: { turn: 0.45 },
-        body: { y: 18 },
-        bell: { y: 4, tall: -0.1 },
-        farStalk: { turn: -0.15 },
-        nearStalk: { turn: 0.1 },
-        ...allLegs((_, way) => ({ turn: way * -0.25, y: 2 })),
-      },
-      steps: 44,
-      ease: creep,
-    },
-    // It hangs by it, and its legs dangle.
-    "strike hang": {
-      pose: {
-        frontClaw: { turn: -0.45 },
-        backClaw: { turn: 0.45 },
-        body: { y: -6 },
-        bell: { y: -4, tall: -0.06 },
-        farStalk: { turn: 0.5 },
-        nearStalk: { turn: 0.9 },
-        ...allLegs((i, way) => ({ turn: way * (0.3 - i * 0.12), y: -20 })),
-      },
-      steps: 12,
-    },
+    "windup hang": TAKING_HOLD,
+    "windup swing": { ...DANGLING, steps: 20 },
+    "rest hang": DANGLING,
+    "strike swing": DANGLING,
     // It pulls its legs in, and looks down at whoever is there.
     "windup drop": {
       pose: {
@@ -920,28 +915,9 @@ export const tollcrab: FoeGlass = {
       },
       steps: 4,
     },
-    // The bell came down over all of it, and is stuck.
-    "rest drop": {
-      pose: {
-        body: { y: 16, tall: -0.1 },
-        bell: { y: 26, turn: -0.07 },
-        farStalk: { turn: -0.7 },
-        nearStalk: { turn: 0.8 },
-        ...allLegs((_, way) => ({ turn: way * -0.5, y: 14 })),
-      },
-      steps: 7,
-      ease: easeOut,
-    },
     "windup clapper": LEANING_BACK,
     // It has caught it, and takes aim again.
     "windup clapperAgain": { ...LEANING_BACK, steps: 22 },
-    "strike clapper": LOOKING_AFTER,
-    "strike clapperAgain": LOOKING_AFTER,
-    "rest clapper": DIZZY,
-    "rest clapperAgain": DIZZY,
-    "rest toll": DIZZY,
-    "rest hang": DIZZY,
-    "rest rebound": DIZZY,
     // Over it goes, with its legs in the air, and its soft pink back for all to see.
     "rest trip": {
       pose: {
@@ -957,16 +933,20 @@ export const tollcrab: FoeGlass = {
       steps: 6,
       ease: easeOut,
     },
-    "rest stars": {
+    "rest clapper": LOOKING_AFTER,
+    "rest clapperAgain": LOOKING_AFTER,
+    "rest stars": REELING,
+    // All of it sinks down, and its tongue hangs out.
+    "rest tired": {
       pose: {
-        body: { y: 16, tall: -0.14, wide: 0.06 },
-        farStalk: { turn: -0.8 },
-        nearStalk: { turn: 0.9 },
-        frontPincer: { turn: -0.8 },
-        backPincer: { turn: 0.8 },
-        ...allLegs((_, way) => ({ turn: way * -0.5, y: 14 })),
+        body: { y: 20, tall: -0.1, wide: 0.04 },
+        bell: { y: 10, turn: 0.06 },
+        farStalk: { turn: -0.6 },
+        nearStalk: { turn: 0.55 },
+        ...allLegs((_, way) => ({ turn: way * -0.35, y: 12 })),
       },
-      steps: 4,
+      steps: 12,
+      ease: easeOut,
     },
     "windup nip": COCKED,
     "windup nipAgain": COCKED,
@@ -1044,28 +1024,38 @@ export const tollcrab: FoeGlass = {
       },
       steps: 2,
     },
-    "windup guest": THROWING,
-    "strike guest": THROWN,
-    "windup fetch": THROWN,
-    "strike fetch": FETCHING,
-    "rest guest": DIZZY,
-    "windup scuttle": COCKED,
-    "windup rebound": COCKED,
-    "strike scuttle": RUNNING,
-    "strike rebound": RUNNING,
-    // It ran into a wall, and its house came down over its ears.
-    "rest scuttle": {
+    // It opens its arms wide, as if to hug whoever won't go away.
+    "windup clap": {
       pose: {
-        body: { y: 14 },
-        bell: { y: 22, turn: 0.09, x: 4 },
-        farStalk: { turn: -0.55 },
-        nearStalk: { turn: 0.75 },
-        frontPincer: { turn: -0.3 },
-        ...allLegs((_, way) => ({ turn: way * -0.42, y: 12 })),
+        body: { y: -8, tall: 0.05 },
+        bell: { y: -8 },
+        farStalk: { turn: 0.3 },
+        nearStalk: { turn: 0.5 },
+        frontClaw: { turn: -0.7 },
+        backClaw: { turn: 0.7 },
+        frontPincer: { turn: -0.7 },
+        backPincer: { turn: 0.7 },
+        ...allLegs((_, way) => ({ turn: way * -0.15, y: 2 })),
       },
-      steps: 9,
+      steps: 20,
       ease: easeOut,
     },
+    "strike clap": {
+      pose: {
+        body: { y: 12, tall: -0.08 },
+        bell: { y: 6, wide: 0.05, tall: -0.06 },
+        farStalk: { turn: -0.5 },
+        nearStalk: { turn: 0.4 },
+        ...allLegs((_, way) => ({ turn: way * -0.25, y: 6 })),
+      },
+      steps: 2,
+    },
+    "windup guest": THROWING,
+    "rest guest": THROWN,
+    "windup fetch": THROWN,
+    "strike fetch": FETCHING,
+    "windup scuttle": COCKED,
+    "strike scuttle": RUNNING,
     // Both claws go up over the bell, open, to break bits off it.
     "windup peal": {
       pose: {
@@ -1108,28 +1098,51 @@ export const tollcrab: FoeGlass = {
       isRunning || (mood === "windup" && RUNS.includes(attack))
         ? Math.abs(Math.sin(moodSteps * 0.4)) * 0.5
         : 0
-    /** The bell still rings for a while after a blow on it. */
-    const ringing =
-      mood === "strike" || mood === "rest"
-        ? Math.sin(moodSteps * 0.85) * 0.05 * Math.exp(-moodSteps / 16)
-        : 0
+    const { ring = 0, since = 1000, way: from = 1 } = foe.mind ?? {}
+    /** Each blow has the bell swing, and more so the more of them there were. */
+    const swung =
+      Math.sin(since * 0.4) * (0.1 + ring * 0.28) * Math.exp(-since / 15)
+    /** It rocks until it has settled over the ears of the crab. */
+    const isReeling = mood === "rest" && STAGGERS.includes(attack)
+    const rocking = isReeling
+      ? Math.sin(moodSteps * 0.28) * 0.34 * Math.exp(-moodSteps / 34)
+      : 0
+    const ringing = rocking - swung * from * foe.facing
     const strain = mood === "windup" ? Math.sin(time * 1.3) * 0.012 : 0
     const reel = mood === "rest" ? Math.sin(time * 0.12) * 0.14 : 0
-    const isUp = attack === "hang" || (attack === "drop" && mood === "windup")
+    /** How far it and its rope are from hanging straight down. */
+    const lean = leanOf(foe)
+    const aslant = lean ? -Math.asin(lean.sin) * foe.facing : 0
+    const isUp =
+      !!lean || attack === "hang" || (attack === "drop" && mood === "windup")
+    /** Its rope leans further than it does. */
+    const { hook } = foe.mind ?? {}
+    const taut =
+      lean && hook !== undefined
+        ? Math.atan((foe.x - hook) / (foe.y - MIDDLE - CELL)) * -foe.facing
+        : 0
     /** Its rope is thrown up in the wind-up, and goes to the ceiling from then on. */
     const thrown =
-      mood === "windup" && attack === "hang" ? Math.min(1, moodSteps / 26) : 1
-    const toCeiling = Math.max(0, foe.y - BELL_TOP - CELL) / SCALE / HAUL_LENGTH
-    const isHauling = isUp && mood !== "rest" && mood !== "idle"
+      mood === "windup" && attack !== "drop" ? Math.min(1, moodSteps / 26) : 1
+    const long = MIDDLE + (foe.y - MIDDLE - CELL) / Math.cos(taut)
+    const toCeiling = Math.max(0, long - BELL_TOP) / SCALE / HAUL_LENGTH
+    const isHauling = isUp && mood !== "idle"
     /** A crack is not to be seen before it is there. */
     const crackedBy = (count: number) => (opened >= count ? 0 : -1)
-    const dangle = isHauling && mood === "strike" ? Math.sin(time * 0.16) : 0
+    const dangle = isHauling && mood !== "windup" ? Math.sin(time * 0.16) : 0
     return {
+      // It leans about its middle, as that is where it can be hit.
+      all: {
+        turn: aslant,
+        x: (-Math.sin(aslant) * MIDDLE) / SCALE,
+        y: ((Math.cos(aslant) - 1) * MIDDLE) / SCALE,
+      },
       body: {
         y: isCalm ? -Math.abs(Math.sin(pace)) * 5 + breath * 2 : breath * 2,
         turn: isRunning ? Math.sin(pace * 2) * 0.025 : 0,
       },
       haul: {
+        turn: taut - aslant,
         wide: isHauling ? 0 : -1,
         tall: isHauling ? toCeiling * thrown - 1 : -1,
       },

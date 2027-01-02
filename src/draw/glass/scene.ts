@@ -25,7 +25,7 @@ import {
   sourceOf,
   VERSION,
 } from "./filter"
-import { hazeOf } from "./haze"
+import { hazeOf, HELD } from "./haze"
 import { LAYER_NAMES, type LayerName, LAYERS, tilesOf } from "./layers"
 import { type Color, type FarPart, FAR_SIZE } from "./paint"
 import type { Quality } from "./quality"
@@ -52,15 +52,6 @@ const FALL = 4
 const MOST_FALL = 0.95
 /** How much of that it takes away again, from all colors alike. */
 const TAKEN = 0.6
-
-/**
- * How a room sinks into a haze of its own color in a fight. `deeper` is how much more color
- * its glass has then, `sunk` how far all of it goes toward the haze, and `darker` how much
- * of its light goes for each part that it holds back further than is usual.
- */
-const HELD = { deeper: "1.3", sunk: "0.45", darker: "1.6" }
-/** So much of that goes for what is solid, which has to be seen. Lips keep all. */
-const SOLID_HELD = "0.4"
 
 /** The wave of a won room clears the air from so far before its edge to so far behind it. */
 const WAVE = { before: 120, behind: 260 }
@@ -111,12 +102,12 @@ uniform vec4 uArea;
 // While there is a fight the room sinks into a haze of its own color. So one knows at a
 // glance where one is, but all that could be taken for somebody is quiet: what is bright
 // comes down, what is dark comes up, and the lead between the panes fades.
-// What fights throws light of its own on it.
-vec3 held(vec3 color, float part) {
+// Solid things stay darker than that. What fights throws light of its own on it.
+vec3 held(vec3 color, float part, float solid) {
   float gray = dot(color, vec3(.3, .55, .15));
   // What is brighter than something else stays so, or a moon would be darker than its sky.
   vec3 deep = max(vec3(0.), mix(vec3(gray), color, ${HELD.deeper})) * sqrt(uHaze.a / max(gray, .01));
-  vec3 sunk = mix(deep, uHaze.rgb, ${HELD.sunk});
+  vec3 sunk = mix(deep, uHaze.rgb, ${HELD.sunk}) * (1. - ${HELD.stone} * solid);
   return mix(color, sunk, min(part, 1.)) * (1. - ${HELD.darker} * max(0., part - ${DUSK}));
 }
 
@@ -259,10 +250,11 @@ void main() {
   ${
     isFront
       ? ""
-      : `// The lips of floors and ledges are needed, and stay as they are.
+      : `// The lips of floors and ledges are needed, and don't sink.
   float solid = smoothstep(.76, .84, pane.b);
   float lip = smoothstep(.94, .98, pane.b);
-  float keeps = uHeld * (1. - uSpan.w * mix(solid * (1. - ${SOLID_HELD}), 1., lip));
+  float keeps = uHeld * (1. - uSpan.w * lip);
+  float body = uSpan.w * solid;
   ${
     way === "lit"
       ? `float gone = passed(vAt);
@@ -270,9 +262,10 @@ void main() {
   float here = max(gone, uArea.y) * (1. - max(solid * uSpan.w, onStone));
   vec3 own = areaLight(uArea.x, vAir, uMood.x, uSun.zw) * here * uMood.w;
   color += own * (.2 + tint * .2 + glass.rgb * .7) * glass.a;
-  color = held(color, keeps * (1. - gone));
+  color = held(color, keeps * (1. - gone), body);
+  color *= 1. + ${HELD.lips} * uSpan.w * lip * min(1., uHeld * (1. - gone));
   color += waveEdge(vAt) * (tint * .34 + glass.rgb * .9) * glass.a * (1. - .5 * uSpan.w);`
-      : "color = held(color, keeps);"
+      : "color = held(color, keeps, body) * (1. + ${HELD.lips} * uSpan.w * lip * min(1., uHeld));"
   }`
   }
 
@@ -310,13 +303,13 @@ void main() {
   ${
     way === "lit"
       ? `float gone = passed(vAt);
-  color = held(color, uHeld * (1. - gone));
+  color = held(color, uHeld * (1. - gone), 0.);
   color += waveEdge(vAt) * glass.rgb * .5;
   // Northern light is in the sky itself.
   if (uArea.x > 3.5 && uArea.x < 4.5) {
-    color += northAt(vAt, uMood.x, uSun.zw) * max(gone, uArea.y) * uMood.w * (.16 + glass.rgb * .7);
+    color += northAt(vAt, uMood.x, uSun.zw) * max(gone, uArea.y) * uMood.w * (.12 + glass.rgb * .35);
   }`
-      : "color = held(color, uHeld);"
+      : "color = held(color, uHeld, 0.);"
   }
   float far = distance(vAt, uDoor.xy) - uDoor.z;
   if (far > -${EDGE}.) color *= mix(.28, 1., smoothstep(0., -${EDGE}., far));

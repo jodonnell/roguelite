@@ -1,7 +1,7 @@
 import { bricks, strips } from "../cuts"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { chimney, cutSky, gable, litWindow, roof } from "./openSky"
+import { chimney, gable, litWindow, roof } from "./openSky"
 import { at, beam, cells, range, slab, UNDER_LIP, upright } from "./tools"
 
 const COPPER = ["#4c988e", "#5aa89c", "#3f867e"]
@@ -33,21 +33,9 @@ const prop = (cut: Cutter, x: number, from: number, to: number) =>
   beam(cut, [x, from + 0.2, x, to], 7, { colors: WOOD, light: 0.44 })
 
 export const snoringRoof: Character = {
-  hues: {
-    wall: ["#234c5e", "#2a5668", "#1e4252"],
-    column: ["#4c8490", "#588e96"],
-    niche: ["#34687a", "#3c7282"],
-    deep: ["#16323e", "#1b3a46"],
-  },
-  stone: ["#2a5058", "#325a60", "#24464e", "#3a6468"],
-  window: null,
-  hasNave: false,
-  hasLamps: false,
-  hasSlabs: false,
-  hasRoses: false,
+  isOpenAir: true,
   shine: { x: at(AWAKE), y: at(8) },
   back(cut) {
-    cutSky(cut, 64, 18)
     roof(cut, [15, 31, 12.4, 17], 0.28)
     roof(cut, [40, 62, 11.8, 17], 0.28)
     chimney(cut, AWAKE - 2.4, 5, 10)

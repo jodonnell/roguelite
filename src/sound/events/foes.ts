@@ -28,13 +28,14 @@ export const soundsOfFoes: Sounds = {
   foeStrike: (synth, told) => strikeOut(synth, told),
   foeRest: (synth, { foe, ...state }) => voiceOf(foe).rest?.(synth, state),
   foeHit(synth, cue) {
-    const { foe, heft, isCrit, isDull, isBorne, weapon, streak, hero } = cue
+    const { foe, heft, isCrit, isDull, isBorne, ring = 0 } = cue
+    const { weapon, streak, hero } = cue
     if (isDull) {
       strikeDull(synth, foe)
       return
     }
     strikeBody(synth, foe, heft)
-    voiceOf(foe).hit(softer(synth, vary(0.28, LOUD_VARIES)))
+    voiceOf(foe).hit(softer(synth, vary(0.28, LOUD_VARIES)), { ring })
     if (isCrit) playCrit(synth)
     if (isBorne) standsFast(synth)
     const loud = vary(0.3 + heft * 0.2, LOUD_VARIES)

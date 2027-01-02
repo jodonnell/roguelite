@@ -32,6 +32,10 @@ const atHomeOf = (
   return isClear(other, room.grid) && isFree(room, boxOf(other)) ? other : null
 }
 
+/** Whether a foe that is in a picture isn't too large for its place there. */
+const isRoomFor = ({ grid }: Room, foe: Foe) =>
+  isClear(foe, grid) && fitsAt(foe.kind, grid, foe.homeX, foe.homeY)
+
 /** Another foe where this one is. */
 const inPlaceOf = (room: Room, foe: Foe, name: FoeName): Foe | null =>
   // What flies can be over a floor too, but not the other way round.
@@ -54,14 +58,14 @@ const put = (room: Room, foe: Foe) => {
 }
 
 /**
- * Puts foes that are open in the places of those that aren't. Where nobody flies, those
+ * Puts foes that are open in the places of those that aren't, or are too large. Where nobody flies, those
  * who do are left out, unless nobody would be there then: others stand under them.
  */
 export const replaceClosed = (keeper: Keeper, room: Room, { has }: Almanac) => {
   const open = all.filter((name) => has("foe", name))
   const drawn = room.foes
   for (const foe of room.foes) {
-    if (has("foe", foe.kind)) continue
+    if (has("foe", foe.kind) && isRoomFor(room, foe)) continue
     const isSame = (name: FoeName) =>
       !!kindOf(name).flies === !!kindOf(foe.kind).flies
     const others = open

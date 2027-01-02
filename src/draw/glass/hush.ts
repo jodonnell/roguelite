@@ -1,4 +1,4 @@
-import { Container, FillGradient, Graphics } from "pixi.js"
+import { Container, FillGradient, Graphics, GraphicsContext } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import { isWon } from "@/src/sim/room"
 import { hushOfFoes, hushOfHero } from "../clear"
@@ -17,28 +17,26 @@ const LIT_ROOM_PART = 0.42
 /** It gets the color of the room: see `setColor`. */
 const DARK = "#ffffff"
 
-const createShade = () => {
-  const gradient = new FillGradient({
-    type: "radial",
-    center: { x: 0.5, y: 0.5 },
-    innerRadius: 0,
-    outerCenter: { x: 0.5, y: 0.5 },
-    outerRadius: 0.5,
-    colorStops: [
-      { offset: 0, color: `${DARK}e4` },
-      { offset: 0.55, color: `${DARK}ab` },
-      { offset: 1, color: `${DARK}00` },
-    ],
-  })
-  return new Graphics().circle(0, 0, SIZE).fill(gradient)
-}
-
 /**
  * The glass is quieter behind the hero and foes, so that they are clear to see
  * before a lit window too.
  */
 export const createHush = () => {
-  const view = new Container()
+  const view = new Container<Graphics>()
+  const shade = new GraphicsContext().circle(0, 0, SIZE).fill(
+    new FillGradient({
+      type: "radial",
+      center: { x: 0.5, y: 0.5 },
+      innerRadius: 0,
+      outerCenter: { x: 0.5, y: 0.5 },
+      outerRadius: 0.5,
+      colorStops: [
+        { offset: 0, color: `${DARK}e4` },
+        { offset: 0.55, color: `${DARK}ab` },
+        { offset: 1, color: `${DARK}00` },
+      ],
+    }),
+  )
   return {
     view,
     /** It is as dark as it gets in a room of this color. */
@@ -49,21 +47,22 @@ export const createHush = () => {
       view.alpha = castleLight(run)
       const isPeace = isWon(run.rooms[run.at])
       const bodies = [run.hero, ...run.rooms[run.at].foes]
-      while (view.children.length < bodies.length) view.addChild(createShade())
-      view.children.forEach((shade, i) => {
+      while (view.children.length < bodies.length)
+        view.addChild(new Graphics(shade))
+      view.children.forEach((one, i) => {
         const body = bodies[i]
-        shade.visible = !!body
+        one.visible = !!body
         if (!body) return
         const { x, y, width, height } = body
         // In a room that is won nobody has to look for the hero.
-        shade.alpha =
+        one.alpha =
           i > 0 ? hushOfFoes() : isPeace ? LIT_ROOM_PART : hushOfHero()
-        shade.position.set(x, y - height / 2)
+        one.position.set(x, y - height / 2)
         const half = Math.hypot(width, height) / 2
         const size = isPeace
           ? half * ROOM + MARGIN
           : (half * ROOM + IN_FIGHT.margin) * IN_FIGHT.wider
-        shade.scale.set(size / SIZE)
+        one.scale.set(size / SIZE)
       })
     },
   }

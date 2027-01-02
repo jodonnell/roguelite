@@ -37,8 +37,8 @@ const isOneFloor = (a: Foe, b: Foe, grid: Grid) => {
  */
 export const pincers: Pair = {
   name: "Pincers",
-  leads: ["candleback", "buttress"],
-  mates: ["candleback", "buttress"],
+  leads: ["candleback"],
+  mates: ["candleback"],
   fits({ lead, mate }, { hero, rooms, at }) {
     if (!lead.isGrounded || !mate.isGrounded) return false
     const [a, b] = [lead.x - hero.x, mate.x - hero.x]

@@ -9,7 +9,6 @@ const CLOTH = "#e8742e"
 const CLOTH_HIGH = "#ffd070"
 const CLOTH_DEEP = "#7a1f62"
 const CREAM = "#fbe8c4"
-const TOE = "#2fa8a8"
 const BRASS = "#eaa632"
 const NIGHT = "#170b30"
 
@@ -17,7 +16,7 @@ const cloth = { deep: CLOTH_DEEP, high: CLOTH_HIGH }
 const wool = { deep: "#8a5aa0", high: "#fffae0" }
 
 /** How far it is from its middle to its edge, at each place of its tail. */
-const halfAt = (x: number) => 36 - x * 0.17
+const halfAt = (x: number) => 39 - x * 0.145
 /** One ring of cloth, from here to there. It bulges a little, as wind is in it. */
 const band = (from: number, to: number, color: string): Shape => {
   const middle = (from + to) / 2
@@ -63,27 +62,18 @@ const tail: Glass = [
   {
     // It was whole once. It has seen much weather.
     points: [
-      84, -21, 96, -20, 109, -23, 103, -11, 114, -4, 104, 3, 112, 13, 101, 13,
-      104, 23, 93, 20, 84, 21,
+      140, -19, 156, -19, 172, -25, 163, -9, 178, -2, 165, 5, 174, 18, 156, 15,
+      140, 19,
     ],
-    colors: [TOE],
-    light: 0.95,
-    outer: 5,
-    painted: {
-      deep: "#1c2a7a",
-      high: "#8af0d0",
-      round: 12,
-      strokes: [
-        line([87, -12, 98, -13, 105, -18], 2.4, { strength: 0.6 }),
-        line([87, 0, 99, -3, 109, -4], 2.4, { strength: 0.6 }),
-        line([87, 12, 95, 12, 101, 17], 2.4, { strength: 0.6 }),
-      ],
-    },
+    colors: [CLOTH],
+    light: 1,
+    outer: 6,
+    painted: { ...cloth, round: 12 },
   },
-  band(64, 87, CLOTH),
-  band(42, 66, CREAM),
-  band(19, 44, CLOTH),
-  band(-6, 21, CREAM),
+  band(106, 143, CREAM),
+  band(71, 109, CLOTH),
+  band(34, 74, CREAM),
+  band(-6, 37, CLOTH),
 ]
 
 /** The part with the face, whose left end the tail is sewn to. */
@@ -172,15 +162,16 @@ const LEFT = Math.PI
 
 /** A windsock that has come off its pole, and has never looked back. */
 export const sockdolager: FoeGlass = {
-  scale: 0.62,
+  scale: 0.88,
   trick: ["hoop"],
+  gives: 0.35,
   parts: {
-    body: { at: [35, -54] },
+    body: { at: [72, -44] },
     tail: {
       on: "body",
       at: [4, 0],
-      late: 0.6,
-      bends: [LEFT + 0.02, LEFT - 0.1, LEFT - 0.24, LEFT - 0.36],
+      late: 0.3,
+      bends: [-0.1, -0.16, -0.06, 0.06, 0.2, 0.34].map((by) => LEFT + by),
       glass: tail,
     },
     cuff: { on: "body", glass: cuff },
@@ -203,11 +194,11 @@ export const sockdolager: FoeGlass = {
     // Cheeks full, and more goes in.
     windup: {
       pose: {
-        body: { turn: -0.1, x: -4, y: 4 },
-        cuff: { tall: 0.12, wide: -0.04 },
+        body: { turn: -0.05 },
+        cuff: { tall: 0.17, wide: -0.04 },
         hoop: { wide: 0.25, tall: 0.02 },
-        tail: { tall: 0.24, turn: 0.22 },
-        cheek: { wide: 0.7, tall: 0.75, y: 2 },
+        tail: { tall: 0.16, turn: 0.1 },
+        cheek: { wide: 0.5, tall: 0.6, y: 2 },
         eyes: { y: -3 },
       },
       steps: 46,
@@ -215,11 +206,11 @@ export const sockdolager: FoeGlass = {
     },
     strike: {
       pose: {
-        body: { turn: 0.03, x: 3 },
+        body: { turn: 0.03 },
         cuff: { tall: 0.04, wide: 0.05 },
-        hoop: { wide: 0.5, tall: 0.1 },
+        hoop: { wide: 0.36, tall: 0.04 },
         cheek: { wide: 0.15, tall: -0.1, x: 5 },
-        tail: { tall: 0.12, turn: 0.16 },
+        tail: { tall: 0.06, turn: 0.02 },
       },
       steps: 6,
       ease: overshoot,
@@ -227,22 +218,22 @@ export const sockdolager: FoeGlass = {
     // Nothing in it any more. It hangs from its own hoop.
     rest: {
       pose: {
-        body: { turn: 0.16 },
+        body: { turn: 0.1 },
         cuff: { tall: -0.2 },
         hoop: { tall: -0.06, wide: -0.1 },
         cheek: { wide: -0.25, tall: -0.3 },
-        tail: { tall: -0.45, turn: -0.5 },
+        tail: { tall: -0.45, turn: -0.16, wide: -0.14 },
       },
       steps: 18,
       ease: easeOut,
     },
     "rest empty": {
       pose: {
-        body: { turn: 0.1 },
+        body: { turn: 0.06 },
         cuff: { tall: -0.34, wide: 0.03 },
         hoop: { tall: -0.2, wide: -0.2 },
         cheek: { wide: -0.35, tall: -0.45 },
-        tail: { tall: -0.55, turn: -0.4 },
+        tail: { tall: -0.6, turn: -0.14, wide: -0.42 },
       },
       steps: 26,
       ease: easeOut,
@@ -250,37 +241,26 @@ export const sockdolager: FoeGlass = {
   },
   stirs({ foe: { mood, moodSteps, attack }, time }) {
     const isLetGo = mood === "rest" && attack === "empty" && moodSteps < 48
+    // It swims in the wind: what goes through it begins at its head.
     const flutter =
       mood === "strike"
-        ? Math.sin(moodSteps * 0.9) * 0.16
+        ? Math.sin(moodSteps * 0.9) * 0.1
         : isLetGo
-          ? Math.sin(moodSteps * 1.4) * 0.3
-          : Math.sin(time * 0.06) * 0.12
-    /** It is made of air, and has to breathe it in and out. */
-    const sips = Math.sin(time * 0.1)
-    // Round and round, until there is nothing left in it.
-    const spin = isLetGo ? -(moodSteps / 48) * Math.PI * 2 : 0
+          ? Math.sin(moodSteps * 1.3) * 0.22
+          : Math.sin(time * 0.1) * (mood === "idle" ? 0.09 : 0.04)
+    const idle = mood === "idle" ? Math.sin(time * 0.1 + 0.9) : 0
     return {
       body: {
-        turn: spin + (mood === "idle" ? Math.sin(time * 0.045) * 0.07 : 0),
-        y: mood === "idle" ? Math.sin(time * 0.07) * 1.5 : 0,
-      },
-      cheek: {
-        wide: mood === "idle" ? sips * 0.14 : 0,
-        tall: mood === "idle" ? sips * 0.14 : 0,
+        turn: idle * 0.04 + (isLetGo ? Math.sin(moodSteps * 0.8) * 0.1 : 0),
+        y: idle * 2,
       },
       tail: { turn: flutter },
       cuff: {
-        tall:
-          mood === "strike"
-            ? Math.sin(moodSteps * 0.8) * 0.035
-            : mood === "idle"
-              ? sips * 0.045
-              : 0,
+        tall: mood === "strike" ? Math.sin(moodSteps * 0.8) * 0.035 : 0,
       },
       hoop: { tall: isLetGo ? Math.sin(moodSteps * 1.9) * 0.14 : 0 },
     }
   },
   glow: { color: "#e8a060", floor: "#ffd0a0" },
-  splinters: [CLOTH, CREAM, TOE, BRASS],
+  splinters: [CLOTH, CREAM, BRASS],
 }

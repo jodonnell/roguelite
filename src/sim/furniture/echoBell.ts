@@ -1,6 +1,6 @@
 import type { Box } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import { bonk } from "@/src/sim/foes/tollcrabMind"
+import { bonk, STAGGERS } from "@/src/sim/foes/tollcrabMind"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { FurnitureKind, Piece } from "./piece"
@@ -35,7 +35,7 @@ const crabIn = ({ rooms, at }: Run): Foe | undefined =>
 /** Whether the crab holds its bell up, over itself. */
 const isLifted = ({ mood, attack }: Foe) =>
   attack === "hang"
-    ? mood === "windup" || mood === "strike"
+    ? mood !== "idle"
     : mood === "windup" && LIFTS.includes(attack)
 
 /** A blow at it does something now. */
@@ -70,7 +70,7 @@ const listen = (piece: Piece, run: Run, crab: Foe) => {
   } else if (piece.state === "hums" || piece.state === "waits") {
     // The great bell is on its way down, or was brought down.
     if (crab.mood === "strike") piece.state = "waits"
-    else if (crab.mood === "rest") setState(piece, "hangs")
+    else if (STAGGERS.includes(crab.attack)) setState(piece, "hangs")
     else {
       setState(piece, "warns")
       tell(run, piece, "warns", { x: piece.x, y: piece.y - OVER_FLOOR })

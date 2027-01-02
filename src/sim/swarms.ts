@@ -2,6 +2,7 @@ import { boxOf, createBody, isClear, overlaps } from "./body"
 import { CELL, cellAt } from "./grid"
 import { nextIdIn } from "./room"
 import type { Room } from "./state"
+import type { Foe } from "./foes/foe"
 import { createFoe, kindOf } from "./stepFoes"
 import { isOnThreshold } from "./threshold"
 
@@ -16,27 +17,32 @@ const isHeld = ({ grid }: Room, x: number, y: number) => {
   return under === "solid" || under === "platform"
 }
 
+/** Puts the others of its swarm beside one of the tiniest foes. Tells who they are. */
+export const joinSwarm = (room: Room, first: Foe): Foe[] => {
+  const { kind, homeX, homeY, width, height } = first
+  const { swarm = 1, flies } = kindOf(kind)
+  const others: Foe[] = []
+  // A champion is enough to look at.
+  if (room.foes.some(({ reign }) => reign)) return others
+  for (let i = 0; others.length + 1 < swarm; i += 1) {
+    const aside = (width + APART) * (1 + (i >> 1)) * (i % 2 ? -1 : 1)
+    if (Math.abs(aside) > FARTHEST) break
+    if (room.foes.filter((foe) => foe.kind === kind).length >= MOST) break
+    const x = homeX + aside
+    const body = createBody(x, homeY, width, height)
+    const isTaken = room.foes.some((foe) => overlaps(boxOf(body), boxOf(foe)))
+    if (isTaken || isOnThreshold(room, { x, y: homeY })) continue
+    if (!flies && !isHeld(room, x, homeY)) continue
+    if (!isClear(body, room.grid)) continue
+    const other = createFoe(kind, nextIdIn(room), x, homeY)
+    room.foes.push(other)
+    others.push(other)
+  }
+  return others
+}
+
 /** Where the tiniest foes are, there is a whole heap of them, side by side. */
 export const gatherSwarms = (room: Room) => {
-  // A champion is enough to look at.
-  if (room.foes.some(({ reign }) => reign)) return
-  const drawn = room.foes.slice()
-  for (const first of drawn) {
-    const { kind, homeX, homeY, width, height } = first
-    const { swarm = 1 } = kindOf(kind)
-    let count = 1
-    for (let i = 0; count < swarm; i += 1) {
-      const aside = (width + APART) * (1 + (i >> 1)) * (i % 2 ? -1 : 1)
-      if (Math.abs(aside) > FARTHEST) break
-      if (room.foes.filter((foe) => foe.kind === kind).length >= MOST) break
-      const x = homeX + aside
-      const body = createBody(x, homeY, width, height)
-      const isTaken = room.foes.some((foe) => overlaps(boxOf(body), boxOf(foe)))
-      if (isTaken || isOnThreshold(room, { x, y: homeY })) continue
-      if (!isHeld(room, x, homeY) || !isClear(body, room.grid)) continue
-      room.foes.push(createFoe(kind, nextIdIn(room), x, homeY))
-      count += 1
-    }
-  }
+  for (const first of room.foes.slice()) joinSwarm(room, first)
   room.lostFoes = room.foes.length
 }

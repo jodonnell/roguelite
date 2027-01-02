@@ -120,18 +120,18 @@ describe("the moonbob", () => {
     stayOnIt("idle")
   })
 
-  it("is open to blows only while it is dizzy", () => {
+  it("feels each blow, and none of them stops it", () => {
     const run = runIn(ROOM)
     const { health } = foes.moonbob
     run.hero.safeSteps = 100_000
     wake(run, 1)
     hurtFoe(run, bobOf(run), 5, 1)
-    expect(run.events.map(({ type }) => type)).toContain("clang")
-    expect(bobOf(run).health).toBe(health)
-    playUntil(run, () => mood(run) === "rest")
-    hurtFoe(run, bobOf(run), 5, 1)
     expect(bobOf(run).health).toBeLessThan(health)
-    expect(mood(run)).toBe("rest")
+    playUntil(run, () => mood(run) === "strike")
+    const { health: left } = bobOf(run)
+    hurtFoe(run, bobOf(run), 5, 1)
+    expect(bobOf(run).health).toBeLessThan(left)
+    expect(mood(run)).toBe("strike")
   })
 })
 

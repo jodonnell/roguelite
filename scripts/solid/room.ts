@@ -1,7 +1,13 @@
+import { clamp01 } from "@/src/draw/between"
 import { castleSeed, planOf } from "@/src/draw/glass/castle"
+import { hazeOf, HELD } from "@/src/draw/glass/haze"
 import { layerArea, LAYERS, toLayer } from "@/src/draw/glass/layers"
+import { FAR_SIZE, paintFar, paintFrame } from "@/src/draw/glass/paint"
 import { cutRoom } from "@/src/draw/glass/room"
 import { shade } from "@/src/draw/glass/shade"
+import { moods } from "@/src/draw/moods"
+import { FAR, type Mood } from "@/src/draw/moods/mood"
+import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { CELL, type Grid, isSlope, isThin, SLOPES } from "@/src/sim/grid"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { runInRoom } from "../sheets/runs"
@@ -15,6 +21,8 @@ import { runInRoom } from "../sheets/runs"
 const DENSITY = 0.5
 const C = CELL * DENSITY
 const FINE = 2
+/** How bright it is outside, for moods that don't say: as in `src/draw/room.ts`. */
+const OUTSIDE = { fight: 0.33, won: 0.92 }
 
 type Picture = Readonly<{
   width: number
@@ -25,6 +33,62 @@ type Picture = Readonly<{
 
 const brightOf = (pixels: Uint8Array, i: number) =>
   pixels[i] * 0.3 + pixels[i + 1] * 0.55 + pixels[i + 2] * 0.15
+
+/** All but lips sinks into the haze in a fight, as the shader of the glass has it. */
+const heldBack = (
+  color: readonly number[],
+  haze: readonly number[],
+  solid = 0,
+  lip = 0,
+) => {
+  const [r, g, b] = color.map((one) => one / 255)
+  const gray = r * 0.3 + g * 0.55 + b * 0.15
+  const light = Math.sqrt(haze[3] / Math.max(gray, 0.01))
+  return [r, g, b].map((one, i) => {
+    const deep = Math.max(0, gray + (one - gray) * HELD.deeper) * light
+    const sunk =
+      (deep + (haze[i] - deep) * HELD.sunk) * (1 - HELD.stone * solid)
+    return Math.min(
+      255,
+      (one + (sunk - one) * (1 - lip)) * (1 + HELD.lips * lip) * 255,
+    )
+  })
+}
+
+/** What is seen where a room is open, with the middle of it in the middle of the screen. */
+const paintOutside = (
+  plan: ReturnType<typeof planOf>,
+  isLit: boolean,
+  haze: readonly number[],
+  { width, height, pixels }: Picture,
+) => {
+  const name = plan.outside ?? plan.mood
+  const light = (moods[name] as Mood).outsideLight ?? OUTSIDE
+  const bright = isLit ? light.won : light.fight
+  for (const far of ["sky", "land"] as const) {
+    const map = paintFar(name, far)
+    // It goes along with the camera, so each screen of a large room has it anew.
+    const placeIn = (at: number, size: number, screen: number, all: number) => {
+      const screens = Math.max(1, Math.round(size / DENSITY / screen))
+      const own = (at / DENSITY) % (size / DENSITY / screens)
+      return Math.floor(((all - screen) / 2 + own) / 2)
+    }
+    for (let y = 0; y < height; y += 1) {
+      const row = placeIn(y, height, STAGE_HEIGHT, FAR.height)
+      for (let x = 0; x < width; x += 1) {
+        const column = placeIn(x, width, STAGE_WIDTH, FAR.width)
+        const from = (row * FAR_SIZE.width + column) * 4
+        const there = Math.min(1, (map[from + 3] / 255) * 2.02)
+        const to = (y * width + x) * 3
+        const own = [0, 1, 2].map((part) => map[from + part] * bright)
+        const color = isLit ? own : heldBack(own, haze)
+        for (let part = 0; part < 3; part += 1)
+          pixels[to + part] =
+            pixels[to + part] * (1 - there) + Math.min(255, color[part]) * there
+      }
+    }
+  }
+}
 
 /** What is seen of a room, from right before each place. */
 const paint = (
@@ -40,8 +104,9 @@ const paint = (
   }
   const width = size.width * DENSITY
   const height = size.height * DENSITY
-  // The night outside
-  const pixels = new Uint8Array(width * height * 3).fill(26)
+  const pixels = new Uint8Array(width * height * 3)
+  const haze = hazeOf(paintFrame(plan).haze)
+  paintOutside(plan, isLit, haze, { width, height, pixels })
   for (const name of ["wall", "hall", "ground", "front"] as const) {
     if (name === "front") onGround({ width, height, pixels })
     const own = layerArea(name, size)
@@ -66,11 +131,19 @@ const paint = (
         const pane = cut.list[detail[from + 2] + detail[from + 3] * 256]
         const bright = 1 + ((isLit ? 1.08 : pane.unlit) - 1) * clear
         const to = (y * width + x) * 3
-        for (let part = 0; part < 3; part += 1) {
+        const own = [0, 1, 2].map((part) => glass[from + part] * bright)
+        // What holds one says so by its unlit light: see the shader.
+        const isSolid = clamp01((pane.unlit - 0.76) / 0.08)
+        const isLip = clamp01((pane.unlit - 0.94) / 0.04)
+        const isHeld = !isLit && name !== "front"
+        const color = isHeld
+          ? name === "ground"
+            ? heldBack(own, haze, isSolid, isLip)
+            : heldBack(own, haze)
+          : own
+        for (let part = 0; part < 3; part += 1)
           pixels[to + part] =
-            pixels[to + part] * (1 - there) +
-            Math.min(255, glass[from + part] * bright) * there
-        }
+            pixels[to + part] * (1 - there) + Math.min(255, color[part]) * there
       }
     }
   }
@@ -105,11 +178,22 @@ type Finding = Readonly<{
 const LEAST_MOCK = 1.4
 /** So much brighter than what is over it an edge has to be to look like a floor. */
 const LEAST_STEP = 13
+/** On paper, which is so much brighter, the eye sees less of the same step. */
+const LEAST_STEP_ON_PAPER = 26
 
-const compare = ({ width, height, pixels }: Picture, grid: Grid) => {
+const compare = (
+  { width, height, pixels }: Picture,
+  grid: Grid,
+  /** On paper what is dark stands out, and not what is bright: see `paper.ts`. */
+  isPaper: boolean,
+) => {
   const found: Finding[] = []
+  const leastStep = isPaper ? LEAST_STEP_ON_PAPER : LEAST_STEP
   const bright = new Float32Array(width * height)
-  for (let i = 0; i < bright.length; i += 1) bright[i] = brightOf(pixels, i * 3)
+  for (let i = 0; i < bright.length; i += 1) {
+    const own = brightOf(pixels, i * 3)
+    bright[i] = isPaper ? 255 - own : own
+  }
   /** The mean of a small field, its ends left out. */
   const mean = (left: number, right: number, top: number, bottom: number) => {
     let [sum, count] = [0, 0]
@@ -156,7 +240,7 @@ const compare = ({ width, height, pixels }: Picture, grid: Grid) => {
     let sum = 0
     for (let x = 0; x <= width; x += 1) {
       const i = y * width + x
-      const isIn = x < width && step[i] >= LEAST_STEP && !taken[i]
+      const isIn = x < width && step[i] >= leastStep && !taken[i]
       if (isIn) {
         if (from < 0) [from, sum] = [x, 0]
         sum += step[i]
@@ -191,15 +275,19 @@ const compare = ({ width, height, pixels }: Picture, grid: Grid) => {
         const at = (from: number, to: number) =>
           mean(left + 10, left + 20, Math.round(y + from), Math.round(y + to))
         const over = at(-12, -4)
-        let lip = 0
+        const isGold = !isThin(grid[row][column])
+        let lip = over
+        let most = 0
         let where = 0
         for (let d = -8; d < 14; d += 1) {
           const one = at(d, d + 4)
-          if (one > lip) [lip, where] = [one, d]
+          most = Math.max(most, Math.abs(one - over))
+          // Gold stands out by its light on paper too.
+          if (isPaper && isGold ? one < lip : one > lip) [lip, where] = [one, d]
         }
         const place = { x: column, y: y / C, length: 1 }
-        if (lip - over < 55)
-          found.push({ kind: "dim", ...place, worth: 55 - lip + over })
+        const step = isPaper ? most : lip - over
+        if (step < 55) found.push({ kind: "dim", ...place, worth: 55 - step })
         else if (Math.abs(where) > 5)
           found.push({ kind: "off", ...place, worth: Math.abs(where) })
         if (isThin(grid[row][column]) && !isThin(grid[row + 1]?.[column])) {
@@ -268,7 +356,7 @@ export const look = (
   const plan = planOf(run, castleSeed(run), 0)
   let findings: Finding[] = []
   const picture = paint(plan, isLit, (ground) => {
-    if (isMeasured) findings = compare(ground, plan.grid)
+    if (isMeasured) findings = compare(ground, plan.grid, !!plan.isPaper)
   })
   if (isMarked) mark(picture, findings)
   return { part: run.part, findings, ...picture }

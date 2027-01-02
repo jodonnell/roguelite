@@ -100,6 +100,37 @@ export const heightsFilms = {
     press: (at) => ({ left: at > 96 && at < 116 }),
     steps: 220,
   }),
+  // All six foes of the roofs: three at a time, as each needs room.
+  "heights-cast-a": onRoofs({
+    room: "vaneRoof",
+    at: [31, 11],
+    foes: [
+      ["buttress", 36, 11],
+      ["sockdolager", 27, 6],
+      ["dandelord", 39, 6],
+    ],
+    press: (at) => ({ left: at > 60 && at < 84 }),
+    steps: 220,
+  }),
+  "heights-cast-b": onRoofs({
+    room: "vaneRoof",
+    at: [31, 11],
+    foes: [
+      ["rodomontade", 36, 11],
+      ["dingle", 28, 6],
+      ["dingle", 29, 5],
+      ["dingle", 30, 6],
+      ["dingle", 31, 5],
+    ],
+    press: (at) => ({ left: at > 120 && at < 136 }),
+    steps: 220,
+  }),
+  "heights-cast-c": onRoofs({
+    room: "vaneRoof",
+    at: [19, 9],
+    foes: [["moonbob", 16, 7]],
+    steps: 260,
+  }),
   "heights-fall": onRoofs({
     room: "vaneRoof",
     at: [13, 13],

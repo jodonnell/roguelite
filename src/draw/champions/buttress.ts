@@ -8,18 +8,21 @@ const STONE = "#c8bce0"
 
 const bright = { deep: "#a04a34", high: "#fff4b0" }
 
-/** So old that its copper is green. It wears the top of a tower. */
+/** So old that its copper is green. A tower has been built on its back. */
 export const buttress = dress("buttress", {
   crown: "crown",
   colors: {
-    "#d87a36": GREEN,
-    "#7c2648": GREEN_DEEP,
-    "#ffc67c": GREEN_HIGH,
-    "#5a1c48": "#143a5c",
-    "#5a72b8": "#8a5ac0",
-    "#28206c": "#34126c",
-    "#b8dcff": "#f0c8ff",
-    "#d4ecff": GOLD,
+    "#8ea4dc": GREEN,
+    "#3a2c82": GREEN_DEEP,
+    "#e2f0ff": GREEN_HIGH,
+    "#3c3484": "#143a5c",
+    // Its horns have been gilded.
+    "#c8cce8": GOLD,
+    "#5a4a96": "#a04a34",
+    "#ffffff": "#fff4b0",
+    "#7cc05a": "#8a5ac0",
+    "#1e5a62": "#34126c",
+    "#e4f88a": "#f0c8ff",
   },
   parts: {
     beard: {
@@ -30,7 +33,7 @@ export const buttress = dress("buttress", {
       isBehind: true,
       glass: [
         {
-          points: [-18, -10, 20, -10, 18, 12, 8, 34, 0, 56, -10, 36, -18, 14],
+          points: [-15, -8, 17, -8, 14, 12, 7, 26, 0, 38, -8, 26, -14, 12],
           colors: ["#f4e6cc"],
           light: 1.1,
           outer: 6,
@@ -38,15 +41,15 @@ export const buttress = dress("buttress", {
             deep: "#8a5a90",
             high: "#fffdec",
             strokes: between(
-              [-12, -6, -12, 20, -2, 50],
-              [14, -6, 12, 20, 1, 50],
+              [-10, -6, -9, 14, -2, 32],
+              [12, -6, 9, 14, 1, 32],
               4,
               (points) => line(points, 2.8, { paint: "#8a5a90" }),
             ),
           },
         },
         {
-          points: [-15, 21, 0, 25, 16, 21, 13, 32, 0, 36, -12, 32],
+          points: [-13, 12, 0, 15, 14, 12, 11, 21, 0, 24, -10, 21],
           colors: [GOLD],
           light: 1.3,
           outer: 4,
@@ -55,16 +58,16 @@ export const buttress = dress("buttress", {
       ],
     },
     crown: {
-      on: "head",
-      at: [12, -34],
+      on: "body",
+      at: [14, -46],
       late: 0.06,
       hops: 0.15,
       glass: [
         {
           points: [
-            -25, 0, -23, -26, -31, -31, -31, -50, -17, -50, -17, -40, -7, -40,
-            -7, -50, 7, -50, 7, -40, 17, -40, 17, -50, 31, -50, 31, -31, 23,
-            -26, 25, 0,
+            -25, 4, -23, -20, -31, -25, -31, -42, -17, -42, -17, -33, -7, -33,
+            -7, -42, 7, -42, 7, -33, 17, -33, 17, -42, 31, -42, 31, -25, 23,
+            -20, 25, 4,
           ],
           colors: [STONE],
           isSharp: true,
@@ -105,7 +108,8 @@ export const buttress = dress("buttress", {
     },
   },
   poses: {
-    rest: { pose: { crown: { turn: 0.25, x: 5 } } },
+    windup: { pose: { trunk: { turn: -0.5, x: 20 } } },
+    rest: { pose: { crown: { turn: 0.16 } } },
   },
   fits: 0.94,
   glow: { color: "#2a7a6a", floor: "#7ae0b0" },

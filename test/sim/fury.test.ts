@@ -21,7 +21,7 @@ const costWith = (
 }
 
 describe("the fury of a boss", () => {
-  it.each(["tollcrab", "eiderdowager", "hundredwight"] as const)(
+  it.each(["eiderdowager", "hundredwight"] as const)(
     "makes all that a %s does hurt more each time that it breaks",
     (kind) => {
       const [first, second, last] = [0, 1, 2].map((cracks) =>

@@ -65,7 +65,7 @@ describe("a tollcrab that has brought an echo", () => {
       expect(askedOf(echoOf(run), run)).toHaveLength(1)
       strikeIt(run)
       expect(crab.mood).toBe("rest")
-      expect(crab.health).toBeLessThan(tollcrab.health)
+      expect(crab.attack).toBe("stars")
       // Nor does anything answer then.
       playUntil(run, () => crab.mood === "idle")
       expect(run.shots).toEqual([])
@@ -85,10 +85,9 @@ describe("a tollcrab that has brought an echo", () => {
 
   it("says nothing if the crab has come to grief by itself", () => {
     const { run, crab } = begun("toll")
-    for (let i = 0; i < 3; i += 1) {
-      play(run, {}, 5)
-      hurtFoe(run, crab, 1, 1)
-      play(run, {}, 10)
+    for (let i = 0; i < 20 && crab.mood === "windup"; i += 1) {
+      hurtFoe(run, crab, 40, 1)
+      play(run, {}, 8)
     }
     expect(crab.mood).toBe("rest")
     playUntil(run, () => crab.mood === "idle")

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { tollcrab } from "@/src/sim/foes/tollcrab"
+import { ATTACKS } from "@/src/sim/foes/tollcrabAttacks"
+import { STAGGERS } from "@/src/sim/foes/tollcrabMind"
 import { clawsOf } from "@/src/sim/foes/tollcrabClaws"
 import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { blowStats } from "@/src/sim/hero"
@@ -12,7 +14,8 @@ import type { Input } from "@/src/sim/input"
 import { launch } from "@/src/sim/shots"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
+import { createFoe, isRed } from "@/src/sim/stepFoes"
+import { dodges } from "../dodger"
 import { knackIn } from "../knacks/arena"
 import { atBoss as atBossOf, play, playUntil } from "../play"
 
@@ -57,10 +60,8 @@ describe("the tollcrab", () => {
     expect(thuds(10)).toEqual([])
     expect(boss.y).toBeGreaterThan(top)
     expect(boss.isGrounded).toBe(false)
-    const x = boss.x
     expect(thuds(1000)).toHaveLength(1)
     expect(boss.isGrounded).toBe(true)
-    expect(boss.x).toBe(x)
     expect(boss.mood).toBe("windup")
   })
 
@@ -77,8 +78,6 @@ describe("the tollcrab", () => {
     expect(run.ending).toBeNull()
     expect(boss.health).toBe(tollcrab.health)
     play(run, {}, 1)
-    // Its bell is open only while it stands.
-    boss.mood = "rest"
     hurtFoe(run, boss, 1, 1)
     expect(boss.health).toBeLessThan(tollcrab.health)
   })
@@ -99,6 +98,9 @@ describe("the tollcrab", () => {
     return boss.mood === "rest"
   }
   const LEFT_WALL = CELL
+  /** It reels, and lies open. */
+  const isReeling = ({ mood, attack }: Foe) =>
+    mood === "rest" && STAGGERS.includes(attack)
   const isHurt = ({ hero, stats }: Run) => hero.health < stats.health
 
   /** All that it begins in so many steps, in turn, if nothing wears it down. */
@@ -115,81 +117,153 @@ describe("the tollcrab", () => {
     return attacks
   }
 
-  it("keeps its bell shut, but looks out in each wind-up, and rests open", () => {
-    const run = atLandedBoss()
-    const boss = bossOf(run)
-    const isHurtIn = (what: Partial<Foe>) => {
-      Object.assign(boss, { health: tollcrab.health, ...what })
-      hurtFoe(run, boss, 1, 1)
-      return boss.health < tollcrab.health
-    }
-    expect(isHurtIn({ mood: "idle" })).toBe(false)
-    expect(isHurtIn({ mood: "windup", attack: "scuttle" })).toBe(true)
-    expect(isHurtIn({ mood: "strike", attack: "scuttle" })).toBe(false)
-    expect(isHurtIn({ mood: "strike", attack: "toll" })).toBe(false)
-    expect(isHurtIn({ mood: "rest", attack: "scuttle" })).toBe(true)
-    expect(isHurtIn({ mood: "windup", attack: "toll" })).toBe(true)
-    expect(isHurtIn({ mood: "strike", attack: "hang" })).toBe(true)
-  })
+  const MOODS = ["idle", "windup", "strike", "rest"] as const
+  const PARTS = [1, 0.6, 0.3]
 
-  it("is only half open as it peeps out to take aim", () => {
+  it("feels every blow in full, whatever it does, and from every side", () => {
     const run = atLandedBoss()
     const boss = bossOf(run)
-    const lossIn = (what: Partial<Foe>) => {
+    const lossIn = (what: Partial<Foe>, over = false) => {
+      boss.mind = undefined
       Object.assign(boss, { health: tollcrab.health, ...what })
+      const { top } = boxOf(boss)
+      Object.assign(run.hero, { x: boss.x - 10, y: over ? top : boss.y })
       hurtFoe(run, boss, 10, 1)
       return tollcrab.health - boss.health
     }
-    const whole = lossIn({ mood: "rest", attack: "scuttle" })
-    expect(lossIn({ mood: "windup", attack: "scuttle" })).toBeLessThan(whole)
-    expect(lossIn({ mood: "windup", attack: "toll" })).toBe(whole)
+    const whole = lossIn({ mood: "idle" })
+    expect(whole).toBeGreaterThan(0)
+    for (const cracks of [0, 1, 2]) {
+      for (const attack of Object.keys(ATTACKS)) {
+        for (const mood of MOODS) {
+          expect(lossIn({ mood, attack, cracks })).toBe(whole)
+          expect(lossIn({ mood, attack, cracks }, true)).toBe(whole)
+        }
+      }
+      expect(lossIn({ mood: "rest", attack: "stars", cracks })).toBeGreaterThan(
+        whole,
+      )
+    }
   })
 
-  it("has bronze over it as it takes aim, whoever bounces up there", () => {
-    const run = atLandedBoss()
+  /** Blows of this strength, one every few steps, until it reels. How many there were. */
+  const hammer = (run: Run, damage: number, pause: number) => {
     const boss = bossOf(run)
-    const isHurtFromAbove = (what: Partial<Foe>) => {
-      Object.assign(boss, { health: tollcrab.health, ...what })
-      Object.assign(run.hero, { x: boss.x, y: boxOf(boss).top })
-      hurtFoe(run, boss, 1, 1)
-      return boss.health < tollcrab.health
+    let blows = 0
+    while (!isReeling(boss) && blows < 60) {
+      hurtFoe(run, boss, damage, 1)
+      blows += 1
+      watch(run, pause, () => {})
     }
-    expect(isHurtFromAbove({ mood: "windup", attack: "scuttle" })).toBe(false)
-    expect(isHurtFromAbove({ mood: "windup", attack: "toll" })).toBe(false)
-    expect(isHurtFromAbove({ mood: "rest", attack: "toll" })).toBe(true)
-    const bare = { mood: "windup", attack: "nip", cracks: 2 } as const
-    expect(isHurtFromAbove(bare)).toBe(true)
+    return blows
+  }
+
+  it("reels from enough blows in a row, and no longer does what it did", () => {
+    for (const attack of ["toll", "scuttle", "clapper", "swing"]) {
+      const run = atLandedBoss()
+      beginIn(run, attack)
+      const blows = hammer(run, 20, 6)
+      expect(blows).toBeGreaterThan(3)
+      expect(blows).toBeLessThan(15)
+      // It falls off its rope as well.
+      watch(run, 40, () => {})
+      expect(bossOf(run).isGrounded).toBe(true)
+    }
   })
 
-  it("holds its claws before it once it is bare, until it lies open", () => {
+  it("reels sooner from stronger blows, and never from a few far apart", () => {
+    const light = hammer(atLandedBoss(), 10, 6)
+    expect(hammer(atLandedBoss(), 30, 6)).toBeLessThan(light)
     const run = atLandedBoss()
-    const boss = bossOf(run)
-    const lostAs = (what: Partial<Foe>) => {
-      const health = 100
-      Object.assign(boss, { cracks: 2, health, safeSteps: 0, ...what })
-      hurtFoe(run, boss, 10, 1)
-      return health - boss.health
+    for (let i = 0; i < 6; i += 1) {
+      hurtFoe(run, bossOf(run), 20, 1)
+      // It would run into a wall by itself.
+      for (let wait = 0; wait < 5 * STEPS_PER_SECOND; wait += 1) {
+        setMood(bossOf(run), "idle")
+        watch(run, 1, () => {})
+      }
     }
-    const behindClaws = lostAs({ mood: "windup", attack: "pounce" })
-    expect(behindClaws).toBeGreaterThan(0)
-    expect(lostAs({ mood: "rest", attack: "stars" })).toBeGreaterThan(
-      behindClaws,
+    expect(bossOf(run).mind?.ring).toBeLessThan(0.5)
+  })
+
+  describe("the clap of its claws", () => {
+    const CLOSE = 1.5 * CELL
+    /** Strikes again and again from beside it, and sees what it begins next. */
+    const striking = (aside: (blow: number) => number) => {
+      const run = atLandedBoss()
+      const boss = bossOf(run)
+      Object.assign(boss, { x: 16 * CELL, attack: "toll" })
+      setMood(boss, "rest")
+      for (let blow = 0; blow < 8; blow += 1) {
+        run.hero.x = boss.x + aside(blow)
+        boss.moodSteps = 0
+        hurtFoe(run, boss, 1, 1)
+        watch(run, 6, () => {})
+      }
+      boss.moodSteps = 1000
+      playUntil(run, () => boss.mood === "windup")
+      return { run, boss }
+    }
+
+    it("is for who strikes again and again from one spot", () => {
+      expect(striking(() => CLOSE).boss.attack).toBe("clap")
+    })
+
+    it("isn't for who strikes as often, but moves about", () => {
+      const { boss } = striking((blow) => (blow % 3 ? CLOSE : -2 * CLOSE))
+      expect(boss.attack).not.toBe("clap")
+    })
+
+    it.each([0, 150])(
+      "catches who stays there, also %i over the floor",
+      (over) => {
+        const { run, boss } = striking(() => CLOSE)
+        while (boss.mood !== "rest" && !isHurt(run)) {
+          const y = boss.y - over
+          Object.assign(run.hero, { x: boss.x + CLOSE, y, vy: 0, safeSteps: 0 })
+          play(run, {}, 1)
+        }
+        expect(isHurt(run)).toBe(true)
+      },
     )
+
+    it("isn't stopped by blows, and the crab reels right after it", () => {
+      const { run, boss } = striking(() => CLOSE)
+      const seen: string[] = []
+      // Each blow holds the time still for a moment.
+      for (let i = 0; i < 300 && !isReeling(boss); i += 1) {
+        if (i % 12 === 0) hurtFoe(run, boss, 60, 1)
+        watch(run, 1, () => seen.push(boss.mood))
+      }
+      expect(seen).toContain("strike")
+      expect(isReeling(boss)).toBe(true)
+    })
   })
 
-  it("is never shut for much longer than a second", () => {
+  it("rings higher with each blow, and then falls silent", () => {
+    const run = atLandedBoss()
+    const rings = Array.from({ length: 4 }, () => {
+      hurtFoe(run, bossOf(run), 10, 1)
+      watch(run, 6, () => {})
+      return bossOf(run).mind?.ring ?? 0
+    })
+    expect(rings).toEqual(rings.toSorted((a, b) => a - b))
+    expect(new Set(rings).size).toBe(rings.length)
+  })
+
+  it("catches its breath again and again, and comes at the hero in between", () => {
     const run = atLandedBoss()
     const boss = bossOf(run)
     playUntil(run, () => boss.mood === "windup")
-    let shut = 0
+    let busy = 0
+    let still = 0
     watch(run, 6000, () => {
       boss.health = tollcrab.health
-      // Its clapper can be hit back while it flies.
-      const canHarm =
-        !tollcrab.guards?.(boss, run, 1) ||
-        run.shots.some(({ look }) => look === "clapper")
-      shut = canHarm ? 0 : shut + 1
-      expect(shut).toBeLessThanOrEqual(1.5 * STEPS_PER_SECOND)
+      const isBreath = boss.mood === "rest"
+      busy = isBreath ? 0 : busy + 1
+      expect(busy).toBeLessThan(10 * STEPS_PER_SECOND)
+      still = boss.mood === "idle" && boss.vx === 0 ? still + 1 : 0
+      expect(still).toBeLessThan(STEPS_PER_SECOND)
     })
   })
 
@@ -209,31 +283,12 @@ describe("the tollcrab", () => {
     expect(touch("strike", "scuttle")).toBe(true)
   })
 
-  it("is no longer open once it has lost enough in one go", () => {
-    const run = atLandedBoss()
-    const boss = letRest(bossOf(run))
-    let blows = 0
-    while (boss.mood === "rest" && blows < 100) {
-      hurtFoe(run, boss, 10, 1)
-      blows += 1
-      play(run, {}, 8)
-    }
-    expect(blows).toBeGreaterThan(3)
-    expect(boss.health).toBeGreaterThan(tollcrab.health * 0.7)
-  })
-
-  it("shows each attack alone before it mixes them", () => {
-    const attacks = attacksOf(atLandedBoss(), 6000)
+  it("shows each attack before it mixes them, and begins none twice in a row", () => {
+    const attacks = attacksOf(atLandedBoss(), 9000)
     const all = new Set(attacks)
     expect(all).toEqual(new Set(["clapper", "scuttle", "toll", "peal"]))
     expect(new Set(attacks.slice(0, all.size)).size).toBe(all.size)
     attacks.forEach((attack, i) => expect(attack).not.toBe(attacks[i - 1]))
-  })
-
-  it("runs into its shards sooner or later, as it always runs after a peal", () => {
-    const attacks = attacksOf(atLandedBoss(), 6000)
-    const after = attacks.filter((_, i) => attacks[i - 1] === "peal")
-    expect(new Set(after)).toEqual(new Set(["scuttle"]))
   })
 
   it("cracks twice as it loses its health, and lets the hero breathe", () => {
@@ -250,10 +305,7 @@ describe("the tollcrab", () => {
         expect(boss.cracks).toBe(before + 1)
         expect(boss.mood).toBe("rest")
         expect(run.shots.filter((shot) => !shot.isFriendly)).toEqual([])
-        // It can't be hurt meanwhile.
-        const { health } = boss
-        hurtFoe(run, boss, 1, 1)
-        expect(boss.health).toBe(health)
+        expect(isReeling(boss)).toBe(true)
       })
     }
     expect(cracked).toHaveLength(2)
@@ -265,11 +317,13 @@ describe("the tollcrab", () => {
     const known = [0, 1, 2].map((cracks) => {
       const run = atLandedBoss()
       Object.assign(bossOf(run), { cracks, attack: "crack", turns: 0 })
-      bossOf(run).health = tollcrab.health * [1, 0.6, 0.3][cracks]
-      return new Set(attacksOf(run, 6000))
+      bossOf(run).health = tollcrab.health * PARTS[cracks]
+      run.hero.x = 12 * CELL
+      return new Set(attacksOf(run, 9000))
     })
+    expect(known[0]).not.toContain("swing")
+    expect(known[1]).toContain("swing")
     expect(known[1]).toContain("hang")
-    expect(known[1]).toContain("rebound")
     expect(known[2]).toEqual(
       new Set(["nip", "nipAgain", "pounce", "pounceAgain", "pull"]),
     )
@@ -290,60 +344,61 @@ describe("the tollcrab", () => {
       return { run, boss }
     }
 
-    it("ends in a wall if the hero has lured it there, and it is open", () => {
-      const { run, boss } = lureTo(LEFT_WALL + 2 * CELL)
-      expect(seeThrough(run)).toBe(true)
-      const [claw] = clawsOf(boss)
-      expect(claw.box.left).toBeLessThanOrEqual(LEFT_WALL)
-      expect(claw.box.right).toBeGreaterThan(LEFT_WALL)
-      // There is room to hit it from that side too.
-      expect(boxOf(boss).left - LEFT_WALL).toBeGreaterThan(run.hero.width)
-    })
+    it.each([0, 1])(
+      "ends in a wall if it was lured there, crack %i",
+      (cracks) => {
+        const { run, boss } = lureTo(LEFT_WALL + 2 * CELL, cracks)
+        seeThrough(run)
+        expect(isReeling(boss)).toBe(true)
+        const [claw] = clawsOf({
+          ...boss,
+          mood: "strike",
+          attack: "scuttle",
+          moodSteps: 10,
+        })
+        expect(claw.box.left).toBeLessThanOrEqual(LEFT_WALL)
+        expect(claw.box.right).toBeGreaterThan(LEFT_WALL)
+        // There is room to hit it from that side too.
+        expect(boxOf(boss).left - LEFT_WALL).toBeGreaterThan(run.hero.width)
+      },
+    )
 
-    it("only goes a little past a hero in the middle, and stays shut", () => {
+    it("only goes a little past a hero in the middle", () => {
       const { run, boss } = lureTo(10 * CELL)
-      expect(seeThrough(run)).toBe(false)
+      seeThrough(run)
+      expect(isReeling(boss)).toBe(false)
       expect(boss.x).toBeLessThan(run.hero.x)
       expect(boss.x).toBeGreaterThan(6 * CELL)
     })
 
-    it("comes back from the wall once it has cracked, and is dizzy then", () => {
-      const { run, boss } = lureTo(LEFT_WALL + 2 * CELL, 1)
-      playUntil(run, () => boss.attack === "rebound")
-      expect(boss.mood).toBe("windup")
-      const { x } = boss
-      expect(seeThrough(run)).toBe(true)
-      expect(boss.x).toBeGreaterThan(x)
-    })
-
-    it("turns round for another run once it has cracked, but isn't dizzy", () => {
-      const { run, boss } = lureTo(10 * CELL, 1)
-      playUntil(run, () => boss.attack === "rebound")
-      expect(seeThrough(run)).toBe(false)
-    })
-
-    it("can be jumped over, claws and all, by each hero", () => {
-      for (const { stats } of Object.values(heroes)) {
-        const before = atLandedBoss()
-        Object.assign(before, { stats })
-        const boss = beginIn(before, "scuttle")
-        Object.assign(before.hero, { x: 5 * CELL, health: stats.health })
-        playUntil(before, () => boss.mood === "strike")
-        const isCleared = () => {
-          const run = structuredClone(before)
-          play(run, { jump: true, right: true }, 60)
-          const crab = run.rooms[run.at].foes.find(({ id }) => id === boss.id)
-          return run.hero.health === stats.health && run.hero.x > crab!.x
+    it.each([
+      ["scuttle", 0],
+      ["nip", 2],
+    ])(
+      "can be jumped over, claws and all, by each hero: %s",
+      (attack, cracks) => {
+        for (const { stats } of Object.values(heroes)) {
+          const before = atLandedBoss()
+          Object.assign(before, { stats })
+          const boss = beginIn(before, attack, cracks)
+          Object.assign(before.hero, { x: 5 * CELL, health: stats.health })
+          playUntil(before, () => boss.mood === "strike")
+          const isCleared = () => {
+            const run = structuredClone(before)
+            play(run, { jump: true, right: true }, 60)
+            const crab = run.rooms[run.at].foes.find(({ id }) => id === boss.id)
+            return run.hero.health === stats.health && run.hero.x > crab!.x
+          }
+          // There is more than one right moment.
+          let right = 0
+          for (let waited = 0; waited < 50 && right <= 3; waited += 1) {
+            if (isCleared()) right += 1
+            play(before, {}, 1)
+          }
+          expect(right).toBeGreaterThan(3)
         }
-        // There is more than one right moment.
-        let right = 0
-        for (let waited = 0; waited < 50 && right <= 3; waited += 1) {
-          if (isCleared()) right += 1
-          play(before, {}, 1)
-        }
-        expect(right).toBeGreaterThan(3)
-      }
-    })
+      },
+    )
 
     it("trips over a shard of its own bell, which costs it health", () => {
       const run = atLandedBoss()
@@ -385,20 +440,7 @@ describe("the tollcrab", () => {
   })
 
   describe("its lifted bell", () => {
-    it("falls on its own head after a few blows at what is under it", () => {
-      const run = atLandedBoss()
-      const boss = beginIn(run, "toll")
-      for (let i = 0; i < 3; i += 1) {
-        expect(boss.mood).toBe("windup")
-        play(run, {}, 5)
-        hurtFoe(run, boss, 1, 1)
-        play(run, {}, 10)
-      }
-      expect(boss.mood).toBe("rest")
-      expect(run.shots).toEqual([])
-    })
-
-    it("tolls a wave each way if nobody dares, and is shut again", () => {
+    it("tolls a wave each way, and then catches its breath", () => {
       const run = atLandedBoss()
       const boss = beginIn(run, "toll")
       run.hero.safeSteps = 1000
@@ -406,7 +448,7 @@ describe("the tollcrab", () => {
       const ways = run.shots.map(({ vx }) => Math.sign(vx))
       expect(ways.sort()).toEqual([-1, 1])
       playUntil(run, () => boss.mood !== "strike")
-      expect(boss.mood).toBe("idle")
+      expect([boss.mood, boss.attack]).toEqual(["rest", "tired"])
     })
   })
 
@@ -420,27 +462,6 @@ describe("the tollcrab", () => {
     playUntil(run, isClose)
     playUntil(run, ({ shots }) => shots.length === 0, { jump: true })
     expect(isHurt(run)).toBe(false)
-  })
-
-  it("has the walls send its waves back once, after it has cracked", () => {
-    const turnsOf = (cracks: number) => {
-      const run = atLandedBoss()
-      const boss = beginIn(run, "toll", cracks)
-      run.hero.safeSteps = 10_000
-      playUntil(run, ({ shots }) => shots.length > 0)
-      letRest(boss)
-      const [wave] = run.shots
-      let turns = 0
-      let { vx } = wave
-      while (run.shots.includes(wave)) {
-        play(run, {}, 1)
-        if (wave.vx !== vx) turns += 1
-        vx = wave.vx
-      }
-      return turns
-    }
-    expect(turnsOf(0)).toBe(0)
-    expect(turnsOf(1)).toBe(1)
   })
 
   describe("its clapper", () => {
@@ -461,7 +482,16 @@ describe("the tollcrab", () => {
       })
     }
 
-    it("flies past the hero and comes back, and nothing is won by that", () => {
+    /** Goes on until it reels, or is through with its throw. Tells whether it reels. */
+    const waitFor = (run: Run) => {
+      const boss = bossOf(run)
+      const isThrough = () =>
+        isReeling(boss) || (boss.mood === "rest" && boss.attack === "tired")
+      playUntil(run, isThrough)
+      return isReeling(boss)
+    }
+
+    it("is thrown without a red crab behind it, and comes back to that", () => {
       const { run, boss } = throwAt(0)
       const [thrown] = run.shots
       run.hero.safeSteps = 1000
@@ -471,13 +501,14 @@ describe("the tollcrab", () => {
         farthest = Math.min(farthest, thrown.x)
       }
       expect(farthest).toBeLessThan(run.hero.x)
-      expect(seeThrough(run)).toBe(false)
+      expect(isRed(boss)).toBe(false)
+      expect(waitFor(run)).toBe(false)
     })
 
     it("rings the bell with the crab in it if the hero hits it back", () => {
       const { run, boss } = throwAt(0)
       hitBack(run)
-      expect(seeThrough(run)).toBe(true)
+      expect(waitFor(run)).toBe(true)
       expect(boss.health).toBeLessThan(tollcrab.health)
       expect(isHurt(run)).toBe(false)
     })
@@ -485,7 +516,7 @@ describe("the tollcrab", () => {
     it("leaves the crab open and puzzled if somebody takes it", () => {
       const { run, boss } = throwAt(0)
       run.shots = []
-      expect(seeThrough(run)).toBe(true)
+      expect(waitFor(run)).toBe(true)
       expect(boss.health).toBe(tollcrab.health)
     })
 
@@ -503,7 +534,7 @@ describe("the tollcrab", () => {
         shots.some(({ x }) => Math.abs(x - run.hero.x) < near),
       )
       play(run, { spell: true }, 1)
-      return { run, isOpen: seeThrough(run) }
+      return { run, isOpen: waitFor(run) }
     }
 
     it("is rung back by the bellguard", () => {
@@ -543,7 +574,7 @@ describe("the tollcrab", () => {
         holdY: 0,
       })
       playUntil(run, ({ shots }) => shots.length > 0)
-      expect(seeThrough(run)).toBe(true)
+      expect(waitFor(run)).toBe(true)
       expect(isHurt(run)).toBe(false)
     })
 
@@ -574,14 +605,13 @@ describe("the tollcrab", () => {
             play(run, { attack: reached && !run.hero.held.attack }, 1)
           }
           const seen = new Set<string>()
-          for (let i = 0; i < 300 && boss.mood !== "rest"; i++) {
+          for (let i = 0; i < 400 && !isReeling(boss); i++) {
             swing()
             seen.add(`${boss.mood} ${boss.attack}`)
           }
           // It warns before it throws again.
           expect([...seen]).toContain("windup clapperAgain")
-          expect(boss.attack).toBe("clapperAgain")
-          expect(boss.mood).toBe("rest")
+          expect(isReeling(boss)).toBe(true)
           expect(isHurt(run)).toBe(false)
         })
       },
@@ -610,7 +640,8 @@ describe("the tollcrab", () => {
       })
       expect(boss.x).toBe(x)
       expect(isHurt(run)).toBe(false)
-      expect(seeThrough(run)).toBe(false)
+      seeThrough(run)
+      expect(isReeling(boss)).toBe(false)
     })
 
     it("lands on its back if there is a shard under it", () => {
@@ -619,18 +650,6 @@ describe("the tollcrab", () => {
       launch(run, { ...SHARD, x: boss.x, y: floor })
       expect(seeThrough(run)).toBe(true)
       expect(boss.attack).toBe("trip")
-    })
-
-    it("falls down after a few blows from under it", () => {
-      const { run, boss, floor } = hangOver(8 * CELL)
-      for (let i = 0; i < 4; i += 1) {
-        hurtFoe(run, boss, 1, 1)
-        play(run, {}, 6)
-      }
-      expect(boss.mood).toBe("rest")
-      playUntil(run, () => boss.isGrounded)
-      expect(boss.y).toBe(floor)
-      expect(isHurt(run)).toBe(false)
     })
 
     it("falls down if it cracks up there", () => {
@@ -654,16 +673,6 @@ describe("the tollcrab", () => {
       run.hero.safeSteps = 0
       return { run, boss, house: run.rooms[run.at].pieces[0] }
     }
-
-    it("has nothing to hide in, and can be hurt at any time", () => {
-      const { run, boss } = outside()
-      for (const mood of ["idle", "windup", "strike", "rest"] as const) {
-        Object.assign(boss, { mood, attack: "nip" })
-        const { health } = boss
-        hurtFoe(run, boss, 1, 1)
-        expect(boss.health).toBeLessThan(health)
-      }
-    })
 
     it("leaves it hanging in the middle of the room, where it hurts nobody", () => {
       const { run, boss, house } = outside()
@@ -689,26 +698,63 @@ describe("the tollcrab", () => {
       expect(house.state).toBe("hangs")
     })
 
-    it("is hit by its own house if the hero sends that its way", () => {
-      const { run, boss, house } = outside()
-      const { hero } = run
-      letRest(boss)
-      boss.x = house.x + 8 * CELL
-      const { health } = boss
-      Object.assign(run.hero, { x: house.x - 130, y: boss.y, facing: 1 })
-      // As it hangs there it is too heavy to send off.
-      play(run, { attack: true }, 12)
-      expect(house.state).toBe("hangs")
-      play(run, {}, 40)
-      hero.safeSteps = 1000
-      Object.assign(house, { state: "swings", turn: 0, spin: 0.02 })
-      Object.assign(run.hero, { x: house.x - 200, y: boss.y, facing: 1 })
-      play(run, { attack: true }, 12)
-      expect(house.state).toBe("sent")
-      playUntil(run, () => boss.health < health)
-      expect(boss.mood).toBe("rest")
-      expect(isHurt(run)).toBe(false)
-    })
+    it.each([false, true])(
+      "is hit by its own house if that is struck, also as it swings: %s",
+      (isDrawn) => {
+        const { run, boss, house } = outside()
+        const { hero } = run
+        letRest(boss)
+        boss.x = house.x + 8 * CELL
+        const { health } = boss
+        Object.assign(run.hero, { x: house.x - 130, y: boss.y, facing: 1 })
+        hero.safeSteps = 1000
+        if (isDrawn)
+          Object.assign(house, { state: "swings", turn: 0, spin: 0.02 })
+        if (isDrawn) hero.x = house.x - 200
+        play(run, { attack: true }, 12)
+        expect(house.state).toBe("sent")
+        playUntil(run, () => boss.health < health)
+        expect(isReeling(boss)).toBe(true)
+        expect(isHurt(run)).toBe(false)
+      },
+    )
+  })
+
+  describe.each(Object.keys(heroes) as HeroName[])("before the %s", (hero) => {
+    it.each([
+      ["clap", 0],
+      ["toll", 0],
+      ["peal", 0],
+      ["clapper", 0],
+      ["swing", 1],
+      ["hang", 1],
+      ["pounce", 2],
+      ["pull", 2],
+    ])(
+      "does nothing that legs alone don't get away from: %s",
+      (attack, cracks) => {
+        for (const cells of attack === "clap" ? [1.5, -1.5] : [4, -9]) {
+          const run = atBossOf("bellChamber", {
+            heir: { name: "Wren", hero, quirk: "storyteller" },
+            stats: heroes[hero].stats,
+          })
+          run.hero.safeSteps = 10_000
+          playUntil(run, () => bossOf(run).mood === "windup")
+          const boss = bossOf(run)
+          if (cracks === 2) {
+            boss.cracks = 1
+            boss.health = tollcrab.health * 0.3
+            playUntil(run, () => boss.mood === "idle")
+          }
+          beginIn(run, attack, cracks)
+          boss.y = boss.homeY
+          Object.assign(run.hero, { x: boss.x - cells * CELL, safeSteps: 0 })
+          run.hero.health = run.stats.health
+          const isThrough = () => boss.attack === "tired" || isReeling(boss)
+          expect(dodges(run, isThrough), `from ${cells} cells`).toBe(true)
+        }
+      },
+    )
   })
 
   it("isn't thrown about or stopped by blows", () => {

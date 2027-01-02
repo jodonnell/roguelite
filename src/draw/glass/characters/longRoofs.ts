@@ -2,7 +2,7 @@ import { bricks, strips } from "../cuts"
 import { arch, box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { chimney, cutSky, roof } from "./openSky"
+import { chimney, roof } from "./openSky"
 import { at, beam } from "./tools"
 
 const COPPER = ["#4c988e", "#5aa89c", "#3f867e"]
@@ -101,21 +101,9 @@ const clockTower = (cut: Cutter, x: number) => {
 
 /** Houses side by side, at night. Out of two of their windows hang knotted sheets. */
 export const longRoofs: Character = {
-  hues: {
-    wall: ["#24405e", "#2a4a6a", "#1e3650"],
-    column: ["#4c7090", "#587e9e"],
-    niche: ["#345a7a", "#3c6484"],
-    deep: ["#16263e", "#1b2e4a"],
-  },
-  stone: ["#2a4a5c", "#325466", "#243f50", "#3a6074"],
-  window: null,
-  hasNave: false,
-  hasLamps: false,
-  hasSlabs: false,
-  hasRoses: false,
+  isOpenAir: true,
   shine: { x: at(48), y: at(6) },
   back(cut) {
-    cutSky(cut, WIDE, 18)
     for (const side of [0, 1]) {
       const from = (x: number) => (side ? WIDE - x : x)
       const span = (a: number, b: number): [number, number] =>

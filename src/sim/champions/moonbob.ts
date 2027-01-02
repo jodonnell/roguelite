@@ -15,8 +15,8 @@ const GRAVITY = 0.19
 export const moonbob: Champion = {
   name: "Mother Gibbous",
   greeting: "Stay up late, did we?",
-  size: 1.25,
-  health: 3.6,
+  size: 1.1,
+  health: 2.8,
   chances: 12,
   gold: 55,
   trick: {

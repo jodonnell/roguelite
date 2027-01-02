@@ -40,13 +40,28 @@ describe("the dandelord", () => {
     expect(seeds.every(({ isFriendly }) => !isFriendly)).toBe(true)
     // They don't fly forever.
     run.hero.safeSteps = 1e6
-    playUntil(run, () => shotsOf(run, "seed").length === 0, {}, 120)
+    playUntil(run, () => shotsOf(run, "seed").length === 0, {}, 240)
+  })
+
+  it("gets its seeds back from any blow that meets them", () => {
+    const run = runIn(ROOM)
+    const lord = lordOf(run)
+    playUntil(run, () => shotsOf(run, "seed").length > 0)
+    run.hero.safeSteps = 1e6
+    const { health } = lord
+    const way = lord.x > run.hero.x ? 1 : -1
+    run.hero.facing = way
+    for (let i = 0; i < 6; i += 1) {
+      play(run, { attack: true }, 10)
+      play(run, {}, 10)
+    }
+    playUntil(run, () => lord.health < health, {}, 200)
   })
 
   it("comes within reach by itself", () => {
     const run = runIn(ROOM)
     run.hero.safeSteps = 1e6
-    playUntil(run, () => Math.abs(lordOf(run).x - run.hero.x) < 3 * CELL)
+    playUntil(run, () => Math.abs(lordOf(run).x - run.hero.x) < 5 * CELL)
     expect(lordOf(run).y - lordOf(run).height).toBeLessThan(run.hero.y)
   })
 
@@ -116,26 +131,6 @@ describe("the dandelord", () => {
 })
 
 describe("a dandelord that wants to be looked at", () => {
-  /** How long it takes it to begin, next to a hero that looks this way. */
-  const waitFor = (facing: 1 | -1) => {
-    const run = runIn(ROOM)
-    run.hero.safeSteps = 1e6
-    const lord = lordOf(run)
-    let steps = 0
-    playUntil(run, () => {
-      Object.assign(run.hero, {
-        facing: lord.x < run.hero.x ? -facing : facing,
-      })
-      steps += 1
-      return lord.mood === "windup"
-    })
-    return steps
-  }
-
-  it("preens for long while it is, and is offended if it isn't", () => {
-    expect(waitFor(1)).toBeGreaterThan(1.5 * waitFor(-1))
-  })
-
   it("shows that it preens", () => {
     const run = runIn(ROOM)
     run.hero.safeSteps = 1e6

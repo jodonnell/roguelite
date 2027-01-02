@@ -2,6 +2,7 @@ import { crowned } from "@/src/sim/champions/court"
 import { enterRoom } from "@/src/sim/doors"
 import type { FoeName } from "@/src/sim/foes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { gatherSwarms } from "@/src/sim/swarms"
 import { hasFoe, parts } from "@/src/sim/parts"
 import { draw, pick, seedRandom } from "@/src/sim/random"
 import { createRoom, isWon } from "@/src/sim/room"
@@ -74,7 +75,7 @@ export const fightAlone = ({ setting, foe, isCrowned }: Alone) => {
   const lord = isCrowned ? crowned(plain, room, doors) : plain
   if (!lord) return null
   room.foes = [lord]
-  room.lostFoes = 1
+  gatherSwarms(room)
   run.rooms[at] = room
   const castleRooms = run.castle.rooms.map((one, i) =>
     i === at ? { ...one, template: name, exits: [] } : one,
