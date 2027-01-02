@@ -157,6 +157,25 @@ describe("the Insomniarch", () => {
     expect(isHurtUntil(run, () => foe.mood !== "rest")).toBe(false)
   })
 
+  it("strikes at who stays on one spot and hits him as he yawns", () => {
+    const yawnsFor = (isMoving: boolean) => {
+      const run = awake()
+      const foe = begin(run, "crook")
+      until(run, () => foe.attack === "tired")
+      let steps = 0
+      until(run, () => {
+        place(run, foe.x + (isMoving && steps % 24 < 12 ? 2 : -2) * CELL)
+        if (steps % 12 === 0)
+          hurtFoe(run, foe, 1, 1, { kind: "swing", isLight: true })
+        steps += 1
+        return foe.attack !== "tired"
+      })
+      return { steps, next: foe.mood }
+    }
+    expect(yawnsFor(false).next).toBe("windup")
+    expect(yawnsFor(false).steps).toBeLessThan(yawnsFor(true).steps)
+  })
+
   it("sees stars after enough blows in a row, but not after one", () => {
     const run = awake()
     const foe = him(run)

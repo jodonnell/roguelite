@@ -46,7 +46,7 @@ export const insomniarch: Antics = {
     glow(at, 190, "#cfdcff", 26)
     const wool = { colors: WOOLLY, gravity: -0.03, life: 60 }
     burst(at, { count: 10, vy: -3, speed: 4, size: 22, ...wool })
-    say("Three... z z z", over(at, 10), { color: "#cfe0ff", size: 1 })
+    say("Three... z z z", over(at, 130), { color: "#cfe0ff", size: 1 })
   },
   cracks(at, { ring, burst, crack, shakeBy }) {
     ring(at, 170, NIGHTLY, 18)
