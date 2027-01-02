@@ -59,6 +59,8 @@ const ODD = { top: 604, middle: 636, gap: 6 }
  * panel says goes over other feathers.
  */
 const POINTING_SECONDS = 0.09
+/** For so long the number that was bought pops out. */
+const POP_SECONDS = 0.45
 /** Its shock goes through the other feathers so many pixels in a second. */
 const SHOCK = { speed: 1500, reach: 560 }
 /** Splinters fall through the page without landing. */
@@ -194,6 +196,12 @@ export const createUpgradesPage = (hands: Hands): Page => {
   let glowColor = ""
   /** The feather that was chosen last. */
   let last: UpgradeName | null = null
+  /** What was just bought, until it has been shown off. */
+  let bought: { name: UpgradeName; level: number; isFresh: boolean } | null =
+    null
+  /** The number that it has come to, which pops out as it does. */
+  let popped: Container | null = null
+  let popAge = POP_SECONDS
   let flare: {
     name: UpgradeName
     x: number
@@ -288,6 +296,8 @@ export const createUpgradesPage = (hands: Hands): Page => {
     })
     tail.feathers.get(name)?.light()
     fresh = Math.min(fresh, 0.5)
+    bought = { name, level: levelOf(name), isFresh: true }
+    popAge = 0
   }
 
   /** A feather springs out of the hen, or what was dark opens: both with splinters. */
@@ -310,7 +320,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
       flash: isOpening ? 0.5 : 0.35,
     })
     kick()
-    if (isOpening) fresh = 0
+    if (isOpening && name === screen?.chosen) fresh = 0
   }
 
   const tell = (game: Game, choice: Choice) => {
@@ -320,9 +330,12 @@ export const createUpgradesPage = (hands: Hands): Page => {
     const cost =
       choice === "go" || isHenDoor(choice) ? null : costOf(legacy, choice)
     const canPay = cost !== null && cost <= legacy.gold
+    if (bought && !bought.isFresh && !demo.isShowingOff()) bought = null
+    if (bought && bought.name !== choice) bought = null
     const key = JSON.stringify([
       heir,
       choice,
+      bought?.level ?? null,
       cost,
       canPay,
       legacy.gold,
@@ -336,15 +349,16 @@ export const createUpgradesPage = (hands: Hands): Page => {
     for (const child of panel.removeChildren())
       child.destroy({ children: true })
     shown = { key, portrait: null }
+    popped = null
     const { x, width } = PANEL
     const bare = { isBare: true }
     if (isHenDoor(choice)) {
-      demo.show(null)
+      demo.show(null, 0, { heir, levels })
       tellDoor(panel, legacy, choice, PANEL)
       return
     }
     if (choice === "go") {
-      demo.show(null)
+      demo.show(null, 0, { heir, levels })
       const portrait = createPortrait(heir.hero, {
         width: 330,
         height: 230,
@@ -401,8 +415,16 @@ export const createUpgradesPage = (hands: Hands): Page => {
       ? heroes[onlyFor].name
       : PLUMES[branchOf(choice) as Plume]
     const [, , branchColor] = BRANCH_COLORS[branchOf(choice)]
-    const next = Math.min(level + 1, most)
-    const isShown = demo.show(isClosed ? null : choice, next)
+    // What was just bought is shown first, and only then the step after it.
+    const from = bought ? level - 1 : level
+    const next = Math.min(from + 1, most)
+    const isShown = demo.show(
+      isClosed ? null : choice,
+      next,
+      { heir, levels: legacy.levels },
+      bought?.isFresh,
+    )
+    if (bought) bought.isFresh = false
     if (!isShown) {
       panel.addChild(
         say(branch, x, 176, { ...bare, size: 27, color: branchColor }),
@@ -451,21 +473,29 @@ export const createUpgradesPage = (hands: Hands): Page => {
           shows,
           statsOf(heir, { ...legacy.levels, [choice]: one }, { deeds }),
         )
-      panel.addChild(
-        ...numbersOf(NUMBERS[shows].word, at(level), cost ? at(next) : null),
+      const hasNext = bought || cost !== null
+      const numbers = numbersOf(
+        NUMBERS[shows].word,
+        at(from),
+        hasNext ? at(next) : null,
       )
+      panel.addChild(...numbers)
+      if (bought) popped = numbers.at(-1) ?? null
     } else if (brings) {
-      panel.addChild(
-        say(brings[next - 1], x, 602, {
-          ...bare,
-          size: 25,
-          color: cost === null ? PALE : GOLD,
-          wrap: width - 16,
-        }),
-      )
+      const line = say(brings[next - 1], x, 602, {
+        ...bare,
+        size: 25,
+        color: cost === null && !bought ? PALE : GOLD,
+        wrap: width - 16,
+      })
+      panel.addChild(line)
+      if (bought) popped = line
     }
+    const aside = { ...bare, size: 21, color: PALE, wrap: width }
     panel.addChild(
-      say(joke, x, 658, { ...bare, size: 21, color: PALE, wrap: width }),
+      bought
+        ? say("It is yours!", x, 658, { ...bare, size: 30, color: SEA })
+        : say(joke, x, 658, aside),
     )
     if (cost === null) {
       panel.addChild(
@@ -575,6 +605,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
       camera.reset()
       shards.clear()
       flare = null
+      bought = null
       rose.draw(TAIL, ROSE_SECONDS, 1, BRANCH_COLORS.gold)
       surface.glow()?.darken()
     },
@@ -678,6 +709,9 @@ export const createUpgradesPage = (hands: Hands): Page => {
       demo.draw(steps)
       demo.view.alpha = fresh
       panel.alpha = fresh
+      popAge += seconds
+      const pop = Math.max(0, 1 - popAge / POP_SECONDS)
+      popped?.scale.set(1 + 0.5 * pop ** 2)
       panel.y = (1 - fresh) * 14
       shown?.portrait?.fit()
       const [first] = heir.name.split(" ")

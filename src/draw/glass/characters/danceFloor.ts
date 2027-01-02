@@ -20,24 +20,115 @@ const VELVET = ["#5a3a74", "#643f7c", "#50346c"]
 const inHall = glow(32, 12, 22, 0.28, 0.5)
 const PIT = ["#26344e", "#2c3a56", "#222e48", "#32405a"]
 
-/** A window to the floor, with the moon behind it, and curtains that are half drawn. */
-const tallWindow = (cut: Cutter, x: number) => {
-  cut(arch(at(x), at(23.4), at(5), at(17)), {
+/** Where the foot of a window is, and where the couple in it stands. */
+const SILL = 23.2
+const ROSE = ["#c86a94", "#b85c90", "#d47c98"]
+const COAT = ["#222250", "#2a2858"]
+
+type Step = Readonly<{
+  /** The middle of the window. */
+  x: number
+  /** How high the moon is by then. */
+  moon: number
+  /** Which way the couple looks, and how far it leans. */
+  facing: 1 | -1
+  lean: number
+  foot: number
+}>
+
+/** One waltz, from window to window. The moon goes up and down with it. */
+const WALTZ: readonly Step[] = [
+  { x: 19.4, moon: 13.6, facing: 1, lean: -0.02, foot: 23 },
+  { x: 26, moon: 10.4, facing: -1, lean: 0.2, foot: 20.9 },
+  { x: 38, moon: 10.4, facing: 1, lean: -0.2, foot: 23 },
+  { x: 44.6, moon: 13.6, facing: -1, lean: 0.1, foot: 23 },
+]
+
+/** Two who dance, as shadows on the glass. Only her gown still has its color. */
+const couple = (cut: Cutter, { x, facing, lean, foot }: Step) => {
+  const put = (points: readonly number[]) =>
+    points.flatMap((_, i) => {
+      if (i % 2) return []
+      const [px, py] = [points[i] * facing, points[i + 1]]
+      return [x + px - py * lean, foot + py + px * lean * 0.4]
+    })
+  const coat = { colors: COAT, light: 0.4, unlit: 0.8, shines: true, lead: 4 }
+  const line = (points: readonly number[], wide: number) =>
+    beam(cut, put(points), wide, coat)
+  // His legs and his tails
+  line([-0.9, -2.6, -1.2, -0.1, -0.8, 0], 9)
+  line([-0.6, -2.6, -0.4, -0.1, 0, 0], 9)
+  cut(
+    cells(
+      ...put([
+        -1.2, -5, -0.3, -5.1, -0.1, -3.4, -0.4, -2.3, -1.1, -2.2, -1.8, -1.1,
+        -1.5, -3,
+      ]),
+    ),
+    { ...coat, isSoft: true },
+  )
+  // Her gown swings out the other way.
+  cut(
+    cells(
+      ...put([
+        0.1, -5, 0.7, -5, 0.5, -3.7, 1.1, -2.2, 2.1, -0.3, 1, 0, -0.3, -0.1, 0,
+        -2.2, 0.1, -3.7,
+      ]),
+    ),
+    {
+      colors: ROSE,
+      light: 0.44,
+      unlit: 0.6,
+      shines: true,
+      isSoft: true,
+      cut: fan(at(x + 0.3 * facing), at(foot - 5.4), 34),
+      lead: 5,
+    },
+  )
+  line([-0.9, -4.7, -0.1, -4.3, 0.5, -4.2], 7)
+  line([0.3, -4.7, 1.1, -4.9, 1.7, -5.7], 5)
+  for (const [px, py, size] of [
+    [-0.55, -5.65, 0.46],
+    [0.42, -5.45, 0.42],
+    [0.84, -5.8, 0.24],
+  ]) {
+    const [hx, hy] = put([px, py])
+    cut(ellipse(at(hx), at(hy), at(size)), coat)
+  }
+}
+
+/** A window to the floor, with the evening behind it, and curtains that are half drawn. */
+const tallWindow = (cut: Cutter, step: Step) => {
+  const { x, moon } = step
+  cut(arch(at(x), at(SILL + 0.2), at(5), at(17)), {
     colors: GILT,
     light: 0.42,
     lead: 7,
   })
-  cut(arch(at(x), at(23.2), at(4.3), at(16.4)), {
-    colors: ["#5a78a8", "#6684b0", "#4e6c9e", "#7490b6"],
-    light: 0.56,
-    unlit: 0.56,
-    shines: true,
-    cut: (px, py) =>
-      Math.floor((px - at(x - 2.15)) / at(1.08)) * 40 +
-      Math.floor(py / at(1.7)),
-    lead: 5,
-    inner: 4,
+  const sky = { light: 0.46, unlit: 0.62, shines: true, lead: 3.4, inner: 3 }
+  const rays = fan(at(x), at(moon), 14)
+  cut(arch(at(x), at(SILL), at(4.3), at(16.4)), {
+    ...sky,
+    colors: ["#3c549e", "#4660a8", "#364c94"],
+    cut: rays,
   })
+  // It is still light over the garden.
+  for (const [top, colors] of [
+    [15.4, ["#6a5ca8", "#745eaa"]],
+    [18.4, ["#a06a9e", "#a8709a"]],
+    [20.8, ["#d89a86", "#e0a888"]],
+  ] as const) {
+    slab(cut, [x - 2.15, top, x + 2.15, SILL], { ...sky, colors, cut: rays })
+  }
+  cut(ellipse(at(x), at(moon), at(1.5)), {
+    colors: ["#f4e0a8", "#ecd498"],
+    light: 0.86,
+    unlit: 0.3,
+    shines: true,
+    cut: fan(at(x - 0.5), at(moon + 0.4), 7, [at(0.9)]),
+    lead: 6,
+  })
+  couple(cut, step)
   for (const side of [-1, 1]) {
     cut(
       cells(
@@ -216,6 +307,11 @@ export const danceFloor: Character = {
   },
   stone: ["#2e2a50", "#363058", "#2a284c", "#3e345a"],
   window: null,
+  windowsAt: [
+    { x: 32, y: 4.6 },
+    { x: 3.2, y: 21 },
+    { x: 60.8, y: 21 },
+  ],
   shine: { x: at(32), y: at(12) },
   sun: { x: at(20), y: -460 },
   hasNave: false,
@@ -233,7 +329,7 @@ export const danceFloor: Character = {
         Math.floor((y + (Math.floor(x / 150) % 2) * 75) / 150),
       inner: 2.4,
     })
-    for (const x of [19.4, 26, 38, 44.6]) tallWindow(cut, x)
+    for (const step of WALTZ) tallWindow(cut, step)
     // A mirror between them, gone blind
     cut(ellipse(at(32), at(12.4), at(2.1), at(3.4)), {
       colors: GILT,

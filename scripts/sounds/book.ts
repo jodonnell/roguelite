@@ -435,6 +435,8 @@ export const readBook = (): Book => ({
     entry("chest", { type: "propHit", prop: "chest", isBroken: true }),
     ...[
       ["luckyPenny", "lucky"],
+      ["quiltedVest", "softens"],
+      ["ironPetticoat", "softens"],
       ["nimbleWrists", "round"],
       ["cloudBoots", "kick"],
       ["heavyHeels", "heave"],

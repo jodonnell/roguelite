@@ -49,6 +49,15 @@ describe("the fixed-step clock", () => {
     expect(steps()).toBe(6)
   })
 
+  it("keeps time on a computer that is slow in every frame", () => {
+    const { clock, steps } = setup()
+    clock.reset(0)
+
+    for (let now = 400; now <= 40_000; now += 400) clock.advance(now)
+    // Only the first may have been a stall.
+    expect(steps()).toBeGreaterThanOrEqual(40_000 / 50 - 3)
+  })
+
   it("runs more steps in the same time while it is sped up", () => {
     let speed = 1
     const { clock, steps } = setup(() => speed)

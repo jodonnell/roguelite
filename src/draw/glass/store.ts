@@ -1,5 +1,6 @@
 import type { Renderer, TextureSource } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
+import type { Cover } from "./cover"
 import { type Job, nameOf } from "./jobs"
 import { LAYERS, tilesOf } from "./layers"
 import type { createPainters } from "./painters"
@@ -17,9 +18,10 @@ const MOST_BYTES = 165e6
 const PIXEL_BYTES = 8
 
 type TileJob = Job<"tile">
+type Painted = Readonly<{ sources: TileSources; cover: Cover }>
 type Kept = Readonly<{
   /** Null if there is nothing in this piece. */
-  sources: TileSources | null
+  painted: Painted | null
   bytes: number
   waiting: Set<TextureSource>
 }>
@@ -51,7 +53,8 @@ export const createStore = (painters: ReturnType<typeof createPainters>) => {
 
   const forget = (name: string) => {
     const tile = kept.get(name)
-    for (const source of Object.values(tile?.sources ?? {})) source.destroy()
+    for (const source of Object.values(tile?.painted?.sources ?? {}))
+      source.destroy()
     kept.delete(name)
   }
 
@@ -89,7 +92,7 @@ export const createStore = (painters: ReturnType<typeof createPainters>) => {
         const { width, height } = pixelsOf(job)
         const sources = maps ? createTileSources(maps, width, height) : null
         kept.set(nameOf(job), {
-          sources,
+          painted: maps && sources ? { sources, cover: maps.cover } : null,
           bytes: maps ? width * height * PIXEL_BYTES : 0,
           waiting: new Set(Object.values(sources ?? {})),
         })
@@ -110,9 +113,9 @@ export const createStore = (painters: ReturnType<typeof createPainters>) => {
       return false
     },
     /** The piece, if it can be shown: undefined if it is still to come. */
-    get(name: string): TileSources | null | undefined {
+    get(name: string): Painted | null | undefined {
       const tile = kept.get(name)
-      return tile && tile.waiting.size === 0 ? tile.sources : undefined
+      return tile && tile.waiting.size === 0 ? tile.painted : undefined
     },
     bytes: () => [...kept.values()].reduce((sum, one) => sum + one.bytes, 0),
   }
