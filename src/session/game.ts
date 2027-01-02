@@ -42,6 +42,7 @@ import {
 } from "@/src/sim/legacy"
 import { lookAt, newsAt } from "@/src/sim/news"
 import { draw } from "@/src/sim/random"
+import { debugFamily, debugPlaces } from "@/src/sim/debug"
 import { onward } from "@/src/sim/descent"
 import { startRun, stepRun } from "@/src/sim/run"
 import { readBack, writeDown } from "@/src/sim/writeDown"
@@ -51,6 +52,7 @@ import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { WildName } from "@/src/sim/wild/wild"
 import { type Buttons, NO_BUTTONS } from "./buttons"
 import { hurryOn, type Tale, taleOf } from "./belfry"
+import type { DebugChoice } from "./debug"
 import { type HenDoor, isHenDoor, nextDoor, openDoors } from "./doors"
 import { nextFeather, nextPlace } from "./feathers"
 import { payableFor } from "./lead"
@@ -86,6 +88,8 @@ export type Screen =
       kept: Run | null
       /** Somebody wants to begin, and is asked what is to become of that run. */
       isAsking: boolean
+      /** The debug run that has just ended. One is back at the page of those. */
+      tried?: Run
     }
   /**
    * What happened to the castle, and for how many steps it was told. The run that
@@ -123,6 +127,8 @@ export type Screen =
       isMapOpen?: boolean
       /** The day, if it is the castle of a day. */
       day?: string
+      /** What was chosen, if it is a debug run. The save knows nothing of those. */
+      debug?: DebugChoice
       /** Whoever closes the game now can go on from the last door. */
       isKept?: boolean
       /** What was paid for since the last run. */
@@ -189,6 +195,8 @@ export type Game = Readonly<{
   open: (page: TitlePage) => void
   /** Leaves a run for good, and all that is carried in it. */
   leave: () => void
+  /** Begins a debug run at once, or with null ends it. */
+  tryOut: (choice: DebugChoice | null) => void
   /** Chooses what a mouse points at, if it is on the page and that has settled. */
   choose: (what: Choice) => void
 }>
@@ -282,8 +290,9 @@ export const createGame = ({
   const { legacy } = loaded
   /** The run that the title offers to go on with. */
   let kept = loaded.run
-  const titleNow = (): Screen => ({
+  const titleNow = (tried?: Run): Screen => ({
     name: "title",
+    ...(tried && { tried }),
     kept,
     isAsking: false,
     choices: [
@@ -357,6 +366,7 @@ export const createGame = ({
     heir: Heir,
     part = 0,
     start: typeof startRun = startRun,
+    more: Partial<Parameters<typeof startRun>[0]> = {},
   ) => {
     const worn = outfitOf(from.gear)
     const weapon = weaponFor(from.arms, heir.hero)
@@ -399,6 +409,7 @@ export const createGame = ({
       ...(wild && { wild }),
       ...(kin && { kin: kinPlanFor(from, heir, kin) }),
       ...(fun && { fun: fun.name }),
+      ...more,
     })
   }
   const nextRun = (heir: Heir, part = 0) => {
@@ -568,6 +579,34 @@ export const createGame = ({
     end(run)
   }
 
+  const leave = () => {
+    // What is found in the castle of the day only counts at its end.
+    if (screen.name !== "run" || screen.day || screen.debug) return
+    if (!screen.run.ending) save(screen.run)
+  }
+  /** How many debug runs there were: each has a castle of its own. */
+  let tries = 0
+  const beginDebug = (choice: DebugChoice) => {
+    // A real run is left as if the game were closed.
+    if (screen.name === "run" && !screen.debug) {
+      leave()
+      reload()
+    }
+    const { strength, hero, cannotFall } = choice
+    const place = debugPlaces.flat().find(({ id }) => id === choice.place)
+    if (!place) return
+    const { part, lord, beginsAt } = place
+    const family = debugFamily({ part, strength, hero }, seed + tries)
+    tries += 1
+    isBySmallDoor = false
+    const heir = { ...drawHeirs(family)[0], hero }
+    const more = { lord, beginsAt, cannotFall }
+    const run = beginRun(family, heir, part, startOwn, more)
+    run.hero.held = held
+    show({ name: "run", run, isPaused: false, bought: [], debug: choice })
+  }
+  const isDebug = () => screen.name === "run" && !!screen.debug
+
   const stepScreen = (
     buttons: Buttons,
     isPressed: (key: keyof Buttons) => boolean,
@@ -696,7 +735,8 @@ export const createGame = ({
         break
       }
       case "run": {
-        const { run, day } = screen
+        const { run, day, debug } = screen
+        const isOwn = !day && !debug
         if (isPressed("pause")) screen.isPaused = !screen.isPaused
         screen.isMapOpen = buttons.map && !screen.isPaused
         if (screen.isPaused) break
@@ -718,7 +758,7 @@ export const createGame = ({
             type === "lordDoor" ||
             type === "wayOpened",
         )
-        if (!day) {
+        if (isOwn) {
           if (run.ending) {
             if (settled !== run) settle(run)
           } else {
@@ -735,7 +775,7 @@ export const createGame = ({
         const next = onward(run)
         if (next !== run) {
           screen.run = next
-          if (!day) screen.isKept = keep(next)
+          if (isOwn) screen.isKept = keep(next)
           break
         }
         const lastSteps = LAST_STEPS[run.ending ?? "fallen"]
@@ -747,7 +787,8 @@ export const createGame = ({
         if (run.endingSteps < lastSteps && !isHurried) break
         // Nobody has to wait until the first has been swept out.
         if (isSwept(run) && run.endingSteps < SWEEP.ends && !isConfirmed) break
-        if (day) endVisit(run, day)
+        if (debug) show(titleNow(run))
+        else if (day) endVisit(run, day)
         else end(run)
         break
       }
@@ -824,7 +865,8 @@ export const createGame = ({
       const before = held
       held = buttons
       // Somebody has begun in another window: that one goes on with the save.
-      if (screen.name !== "title" && keeper.isLost()) reload()
+      const isOfSave = screen.name !== "title" && !isDebug()
+      if (isOfSave && keeper.isLost()) reload()
       shownSteps += 1
       const takesPresses = isSettled()
       stepScreen(
@@ -854,10 +896,12 @@ export const createGame = ({
     goAway() {
       if (screen.name === "run") screen.isPaused = true
     },
-    leave() {
-      // What is found in the castle of the day only counts at its end.
-      if (screen.name !== "run" || screen.day || screen.run.ending) return
-      save(screen.run)
+    leave,
+    tryOut(choice) {
+      if (choice) beginDebug(choice)
+      else if (screen.name === "run" && screen.debug) show(titleNow(screen.run))
+      // It is written down from its first step on.
+      recorder?.sees(screen, legacy)
     },
     choose(what) {
       if (!isSettled()) return
