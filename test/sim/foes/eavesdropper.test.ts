@@ -84,6 +84,23 @@ describe("the eavesdropper", () => {
     expect(run.hero.health).toBe(run.stats.health)
   })
 
+  it("is hurt and falls down if its shout is hit back at it", () => {
+    const run = shouting()
+    const { health } = gossipOf(run)
+    const isClose = () => {
+      const hoot = hootOf(run)
+      return (
+        !!hoot && Math.hypot(hoot.x - run.hero.x, hoot.y - run.hero.y) < 130
+      )
+    }
+    playUntil(run, isClose, {}, 90)
+    run.hero.facing = gossipOf(run).x < run.hero.x ? -1 : 1
+    playUntil(run, () => hootOf(run)?.isEcho === true, { attack: true }, 20)
+    playUntil(run, () => gossipOf(run).attack === "startled", {}, 120)
+    expect(gossipOf(run).health).toBeLessThan(health)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
   it("hurts whoever is in the way of the echo, foes too", () => {
     const run = shouting()
     run.hero.safeSteps = 1e6
