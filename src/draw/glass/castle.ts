@@ -201,11 +201,12 @@ const greatOf = ({ lordDoors }: Run, room: number, { left, bottom }: Box) => {
 
 /**
  * Whether a room leans to the colors of its part, and has its windows. The lords have a
- * storm of their own. What nobody knows of is under a floor, in a clock or behind the
+ * storm of their own, but below stairs they live in the kitchens. What nobody knows of is under a floor, in a clock or behind the
  * pictures: no window can be there, and it is as colorful as it is by itself.
  */
 const isOfThePart = (run: Run, room: number) =>
-  room !== run.castle.boss && templateOf(run, room).kind !== "hidden"
+  (room !== run.castle.boss || run.part === 0) &&
+  templateOf(run, room).kind !== "hidden"
 
 /** Between two roofs there is no ground, so none is painted under what one falls through. */
 const withoutFoot = (grid: Grid): Grid =>

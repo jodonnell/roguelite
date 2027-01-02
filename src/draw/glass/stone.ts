@@ -32,7 +32,11 @@ type StoneOptions = Readonly<{
   hasNiches: boolean
   /** How it is cut, if it isn't laid in courses. */
   stoneCut?: Cut
+  /** How much color its pale edge loses, as gold is only what one stands on. */
+  duller?: number
 }>
+
+const DULLER = 0.6
 
 /** How light stone is, by how many cells it is to the open. The wall is lighter. */
 const MASS = [0, 0.28, 0.2, 0.15, 0.12]
@@ -265,10 +269,9 @@ const cutSide = (
 }
 
 const cutEdges = (options: StoneOptions) => {
-  const { sheet, cells, mood, seed } = options
+  const { sheet, cells, mood, seed, duller = DULLER } = options
   const { isSolid, isStone, rows, columns } = cells
-  // Without its color, as gold is only what one stands on.
-  const colors = mood.rim.map((color) => dull(color, 0.6))
+  const colors = mood.rim.map((color) => dull(color, duller))
   const glass = { colors, light: 0.66, unlit: 0.84 }
   const edge: Edge = { cut: sheet.cut, mood, seed, glass }
   // Nobody stands on a ceiling: its trimming is duller than the gold of a floor.
@@ -375,7 +378,7 @@ const MOST_NICHE = 2.6
 const LEAST_NICHE = 1.3
 
 /** Finds places in thick stone, in cells, the largest first. */
-const findNiches = ({ isSolid, rows, columns }: Cells) => {
+export const findNiches = ({ isSolid, rows, columns }: Cells) => {
   const isThick = (x: number, y: number, reach: number) => {
     const far = reach + 0.8
     for (let row = Math.floor(y - far); row < y + far; row += 1) {
@@ -526,7 +529,13 @@ const cutCracks = ({ sheet, cells, seed }: StoneOptions) => {
 }
 
 /** The gold on all that is solid, over whatever a room is trimmed with. */
-export const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
+export const cutLips = ({
+  sheet,
+  cells,
+  mood,
+  hasStairs,
+  duller = DULLER,
+}: StoneOptions) => {
   const { isStone, at } = cells
   const tops = cells.stretches(
     (column, row) =>
@@ -571,7 +580,7 @@ export const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
       inner: 2.4,
     })
   }
-  const colors = mood.rim.map((color) => dull(color, 0.6))
+  const colors = mood.rim.map((color) => dull(color, duller))
   const rim = { colors, light: 0.34, unlit: 0.66, lead: 4 }
   cutSlants(sheet, cells, {
     lip: LIP,

@@ -26,6 +26,8 @@ export type Character = Readonly<{
   shine?: Place
   /** Whether arches and columns stand along the far wall. They do, if it says nothing. */
   hasNave?: boolean
+  /** Whether its own walls stay, where a part of the castle has walls of its own. */
+  keepsWalls?: boolean
   /**
    * Whether each platform is a slab on chains. If not, only its slim edge is cut, and
    * `back` or `front` shows what it is and what holds it.

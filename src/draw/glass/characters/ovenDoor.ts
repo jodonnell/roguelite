@@ -246,6 +246,7 @@ export const ovenDoor: Character = {
   shine: { x: at(WINDOW.x), y: at(WINDOW.y) },
   sun: { x: at(MOUTH.x), y: at(MOUTH.y) },
   hasNave: false,
+  keepsWalls: true,
   hasSlabs: false,
   hasRoses: false,
   hasLamps: false,
