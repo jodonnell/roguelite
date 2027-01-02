@@ -46,6 +46,31 @@ const lampGlass: Glass = [
     isSharp: true,
   },
 ]
+/** As wide as a desk, for whoever reads under it. */
+const greenGlass: Glass = [
+  {
+    points: [-17, 4, 17, 4, 11, 15, -11, 15],
+    colors: ["#fff2c4"],
+    light: 1.1,
+    outer: 3.4,
+  },
+  {
+    points: [-46, 6, -42, -10, -22, -40, 22, -40, 42, -10, 46, 6],
+    colors: ["#2fbf78", "#42cf8a", "#28ae6c"],
+    light: 1,
+    outer: 4.5,
+    inner: 2.6,
+    isSharp: true,
+    cut: (x) => Math.floor(x / 18 + 0.5),
+  },
+  {
+    points: [-10, -53, 10, -53, 10, -39, -10, -39],
+    colors: ["#e0b04a"],
+    light: 0.75,
+    outer: 3.4,
+    isSharp: true,
+  },
+]
 const LAMP_TOP = 56
 const LAMP_IN_FIGHT = 0.5
 const LAMP_TURNS_UP = 0.05
@@ -85,7 +110,7 @@ type Mover = Readonly<{
 }>
 
 export const createHangings = () => {
-  preloadGlass([linkGlass, lampGlass])
+  preloadGlass([linkGlass, lampGlass, greenGlass])
   const chainsView = new Container()
   const lampsView = new Container()
   const view = new Container({ children: [chainsView, lampsView] })
@@ -150,7 +175,7 @@ export const createHangings = () => {
           link.position.set(0, y - top - LAMP_TOP - (i + 0.4) * LINK)
           hanging.addChild(link)
         }
-        const body = createPart(lampGlass).view
+        const body = createPart(lamp.isGreen ? greenGlass : lampGlass).view
         body.position.set(0, y - top)
         hanging.addChild(body)
         lampsView.addChild(hanging)
@@ -194,7 +219,8 @@ export const createHangings = () => {
     },
     /** Where the lights of the lamps are now. */
     lights: () =>
-      lamps.map(({ x, y, top, view: lamp }) => ({
+      lamps.map(({ x, y, top, isGreen, view: lamp }) => ({
+        isGreen,
         x: x - Math.sin(lamp.rotation) * (y - top),
         y: top + Math.cos(lamp.rotation) * (y - top),
       })),

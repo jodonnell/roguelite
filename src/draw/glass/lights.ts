@@ -9,6 +9,7 @@ import { castleLight, heroLight } from "./nightfall"
 type Color = Light["color"]
 const WARM: Color = [1, 0.72, 0.4]
 const LAMP: Color = [1, 0.55, 0.2]
+const GREEN_LAMP: Color = [0.3, 0.95, 0.6]
 const DANGER: Color = [1, 0.26, 0.14]
 const SPELL: Color = [0.8, 1, 0.45]
 const GILT: Color = [1, 0.72, 0.26]
@@ -72,7 +73,7 @@ export const createLights = () => {
     },
     all(
       run: Run,
-      lamps: readonly { x: number; y: number }[],
+      lamps: readonly { x: number; y: number; isGreen?: boolean }[],
       lanterns: readonly Lantern[],
       time: number,
       /** What shines from the furniture. */
@@ -148,11 +149,11 @@ export const createLights = () => {
             color: partsOf(color),
             strength: 0.42 * dread,
           })),
-        ...nearLamps.map(({ x, y }, i) => ({
+        ...nearLamps.map(({ x, y, isGreen }, i) => ({
           x,
           y,
           reach: 300,
-          color: LAMP,
+          color: isGreen ? GREEN_LAMP : LAMP,
           strength: 0.95 * flicker(i) * dread,
         })),
       ]
