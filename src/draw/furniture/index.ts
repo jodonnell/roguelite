@@ -1,3 +1,4 @@
+import { onChimney } from "../secrets/chimney"
 import type { FurnitureName } from "@/src/sim/furniture"
 import { aunt } from "./aunt"
 import { bedsheet } from "./bedsheet"
@@ -181,13 +182,13 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   supperHatch,
   tallboy,
   tornBook,
-  dizzyAunt,
+  dizzyAunt: onChimney(dizzyAunt),
   frontRow,
   fullCup,
-  guestClock,
+  guestClock: onChimney(guestClock),
   hatTree,
   heightMarks,
-  porthole,
+  porthole: onChimney(porthole),
   saucer,
   shadowJar,
   shyPot,
@@ -215,7 +216,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   warmBed,
   eyePortrait,
   creaker,
-  crookedPicture,
+  crookedPicture: onChimney(crookedPicture, 1.14),
   oldCarp,
   deepBasin,
   coldHearth,
@@ -283,7 +284,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   rose,
   sand,
   sealedDoor,
-  shyShutters,
+  shyShutters: onChimney(shyShutters),
   sleepyDrum,
   saw,
   spool,
@@ -292,7 +293,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   strayKey,
   stuckDrawer,
   suds,
-  tellingWindow,
+  tellingWindow: onChimney(tellingWindow, 1.36),
   testament,
   thinWall,
   supperBell,
