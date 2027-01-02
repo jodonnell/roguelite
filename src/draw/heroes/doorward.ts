@@ -15,6 +15,15 @@ import {
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { NIGHT } from "./faces"
+import {
+  AT_DOOR,
+  bowsToYou,
+  doorwardLife,
+  knocksAtHome,
+  looksForIt,
+} from "./life/doorward"
+import { gladEyes } from "./life/faces"
+import { hairOn } from "./life/loose"
 import type { HeroGlass } from "./figure"
 import { overshoot } from "../pose"
 import {
@@ -26,7 +35,6 @@ import {
   UPRIGHT,
   uppercut,
   type Moves,
-  once,
 } from "./moves"
 
 const COAT = { color: "#d8682c", deep: "#5a143e", high: "#ffc06a" } as const
@@ -164,24 +172,26 @@ const running = (stride: number): Change => {
   const swing = Math.sin(stride)
   const lift = Math.cos(stride)
   const bob = Math.abs(lift)
+  // It comes down a little after he does, and rocks from one shoulder to the other.
+  const late = Math.abs(Math.cos(stride - 0.9))
   return {
-    lean: 0.16,
-    tall: 0.97,
-    bodyY: 7 - bob * 8,
-    bodyTurn: 0.07 + swing * 0.03,
-    helmTurn: -0.12,
-    // It comes down a little after he does.
-    ...hold(-24, -80 + Math.abs(Math.cos(stride - 0.8)) * 6, -2 + swing * 0.03),
-    nearHandX: 8,
+    lean: 0.17 + (1 - bob) * 0.05,
+    tall: 0.93 + bob * 0.08,
+    bodyY: 11 - bob * 15,
+    bodyTurn: 0.08 + swing * 0.06,
+    helmY: (1 - late) * 4,
+    helmTurn: -0.14 - swing * 0.07,
+    ...hold(-25, -74 - late * 13, -2.02 + Math.sin(stride - 0.9) * 0.09),
+    nearHandX: 10 + swing * 5,
     nearHandY: -96,
-    farHandX: -40,
-    farHandY: -64,
-    nearLegX: 10 + swing * 16,
-    nearLegY: -Math.max(0, lift) * 13,
-    nearLegTurn: -swing * 0.85,
-    farLegX: -8 - swing * 16,
-    farLegY: -Math.max(0, -lift) * 13,
-    farLegTurn: swing * 0.85,
+    farHandX: -44 + swing * 16,
+    farHandY: -60 - bob * 8,
+    nearLegX: 12 + swing * 21,
+    nearLegY: -Math.max(0, lift) * 19,
+    nearLegTurn: -swing * 0.95,
+    farLegX: -10 - swing * 21,
+    farLegY: -Math.max(0, -lift) * 19,
+    farLegTurn: swing * 0.95,
   }
 }
 
@@ -190,15 +200,17 @@ const slam = (part: number) => 1 - (1 - part) ** 6
 
 /** He sits on it as on a sledge, and points with the key: that way! */
 const sledging = (time: number, isAir: boolean): Change => {
-  const jolt = isAir ? 0 : Math.sin(time * 1.3) * 1.6
+  const jolt = isAir ? 0 : Math.sin(time * 1.3) * 2.4
+  const sway = Math.sin(time * 0.31)
   return {
-    lean: isAir ? -0.24 : -0.12,
+    lean: (isAir ? -0.3 : -0.16) + sway * 0.05,
     y: -6 + jolt,
-    bodyY: 14,
-    helmTurn: 0.08,
-    ...hold(66, -84, -0.16 + Math.sin(time * 0.5) * 0.06),
-    farHandX: 6,
-    farHandY: -150 + jolt * 2,
+    bodyY: 14 - jolt,
+    bodyTurn: -sway * 0.07,
+    helmTurn: 0.08 + sway * 0.06,
+    ...hold(68, -88 - jolt, -0.2 + Math.sin(time * 0.5) * 0.1),
+    farHandX: -42 + sway * 12,
+    farHandY: -138 + jolt * 3,
     nearLegX: 26,
     nearLegY: -8,
     nearLegTurn: -1.1 + Math.sin(time * 0.6) * 0.1,
@@ -208,10 +220,59 @@ const sledging = (time: number, isAir: boolean): Change => {
   }
 }
 
-const byKnack: Moves["knack"] = ({ hero }, { time }) =>
-  hero.move === "knack" && hero.knack?.of === "doorward" && hero.knack.ride
-    ? aim("sledging", 5, overshoot, sledging(time, !hero.isGrounded))
-    : null
+/** Off he goes, arms first: it is his door that doesn't want to. */
+const RISING: Change = {
+  lean: 0.1,
+  tall: 1.07,
+  bodyTurn: -0.08,
+  helmTurn: -0.16,
+  ...hold(-28, -76, -2.02),
+  nearHandX: 70,
+  nearHandY: -66,
+  farHandX: -34,
+  farHandY: -70,
+  nearLegX: 24,
+  nearLegY: -16,
+  nearLegTurn: -0.75,
+  farLegX: -20,
+  farLegY: 2,
+  farLegTurn: 0.85,
+}
+/** He holds it over his head, and it carries him, or so he believes. */
+const falling = (time: number): Change => ({
+  lean: Math.sin(time * 0.19) * 0.12,
+  tall: 1.04,
+  helmTurn: -0.2,
+  bodyTurn: -Math.sin(time * 0.19) * 0.06,
+  ...holdBoth(-6, -196, -0.12 + Math.sin(time * 0.19 - 0.6) * 0.14),
+  farHandX: -26,
+  farHandY: -128,
+  nearHandX: 40,
+  nearHandY: -128,
+  nearLegX: 16,
+  nearLegY: -4,
+  nearLegTurn: -0.2 + Math.sin(time * 0.42) * 0.45,
+  farLegX: -16,
+  farLegY: -6,
+  farLegTurn: 0.2 + Math.sin(time * 0.42) * 0.45,
+})
+
+/** With so much of his rest left after he burst out he takes the door back onto his back. */
+const PUTS_AWAY = 34
+
+const byKnack: Moves["knack"] = ({ hero }, { time, stride }) => {
+  if (hero.knack?.of !== "doorward") return null
+  if (hero.move === "knack" && hero.knack.ride)
+    return aim("sledging", 5, overshoot, sledging(time, !hero.isGrounded))
+  const { move, spellRest, isGrounded, vx, vy } = hero
+  const isOut = move === "free" && !hero.knack.door && spellRest > 0
+  if (!isOut || spellRest > PUTS_AWAY) return null
+  if (!isGrounded)
+    return aim("air", 9, overshoot, vy < 0 ? RISING : falling(time))
+  return Math.abs(vx) > 1
+    ? aim("run", 9, overshoot, running(stride))
+    : aim("put away", 11, overshoot, AT_DOOR)
+}
 
 const moves: Partial<Moves> = {
   knack: byKnack,
@@ -219,61 +280,119 @@ const moves: Partial<Moves> = {
   idle: (time) => {
     const breath = Math.sin(time * 0.05)
     return {
-      bodyY: breath * 1.6,
+      // His chest fills, his shoulders rise, and his chin comes after.
+      bodyY: 1 + breath * 2.4,
+      tall: 1 + breath * 0.012,
+      helmY: Math.sin(time * 0.05 - 0.9) * 1.8,
+      helmTurn: -0.04 + Math.sin(time * 0.05 - 0.9) * 0.025,
       nearLegX: 14,
       farLegX: -14,
       ...hold(-36, -60, -Math.PI / 2 - 0.02),
-      nearHandX: 30,
-      nearHandY: -42 + breath,
+      nearHandX: 32,
+      nearHandY: -44 + breath * 2,
       farHandX: -44,
       farHandY: -60 + breath,
     }
   },
   running,
   stride: 136,
-  rising: {
-    lean: 0.03,
-    tall: 1.03,
-    ...holdBoth(-26, -84, -1.95),
-    nearLegX: 20,
-    nearLegY: -10,
+  // His heels skid, the door goes on without him, and he holds on to it.
+  stopping: {
+    lean: -0.16,
+    tall: 0.93,
+    bodyY: 8,
+    bodyTurn: 0.1,
+    helmTurn: 0.16,
+    nearHandX: 46,
+    nearHandY: -74,
+    nearLegX: 38,
     nearLegTurn: -0.5,
-    farLegX: -16,
-    farLegTurn: 0.6,
+    farLegX: -8,
+    farLegTurn: -0.2,
   },
-  // He holds it over his head, and it carries him, or so he believes.
-  falling: (time) => ({
-    lean: Math.sin(time * 0.19) * 0.07,
-    ...holdBoth(-6, -196, -0.12 + Math.sin(time * 0.19) * 0.1),
-    farHandX: -26,
-    farHandY: -128,
-    nearHandX: 40,
-    nearHandY: -128,
-    nearLegX: 16,
-    nearLegY: -4,
-    nearLegTurn: -0.2 + Math.sin(time * 0.42) * 0.45,
-    farLegX: -16,
-    farLegY: -6,
-    farLegTurn: 0.2 + Math.sin(time * 0.42) * 0.45,
-  }),
+  turning: {
+    lean: 0.2,
+    tall: 0.9,
+    bodyY: 9,
+    bodyTurn: 0.04,
+    helmTurn: 0.02,
+    nearLegX: 26,
+    nearLegTurn: -0.55,
+    nearLegY: 0,
+    farLegX: -36,
+    farLegTurn: 0.6,
+    farLegY: 0,
+  },
+  // Down on his hams under it, whiskers on his knees.
+  landedHard: {
+    tall: 0.91,
+    lean: 0.02,
+    bodyY: 18,
+    bodyTurn: 0.08,
+    helmY: 7,
+    helmTurn: 0.14,
+    ...hold(-34, -58, -1.84),
+    nearHandX: 52,
+    nearHandY: -34,
+    farHandX: -62,
+    farHandY: -74,
+    nearLegX: 36,
+    nearLegTurn: -0.45,
+    farLegX: -36,
+    farLegTurn: 0.45,
+  },
+  rising: RISING,
+  // For a moment neither he nor the door weighs anything.
+  top: {
+    lean: -0.02,
+    tall: 1.02,
+    bodyY: -4,
+    helmTurn: 0.1,
+    ...holdBoth(-22, -138, -1.3),
+    nearHandX: 68,
+    nearHandY: -74,
+    nearLegX: 22,
+    nearLegY: -18,
+    nearLegTurn: -0.95,
+    farLegX: -18,
+    farLegY: -14,
+    farLegTurn: 0.5,
+  },
+  falling,
   // At his back there is always the door. He sits down against it, and his whiskers fly up.
   hurt: {
-    lean: -0.2,
-    tall: 0.94,
-    bodyX: -8,
-    bodyY: 8,
-    helmTurn: -0.34,
-    ...hold(-34, -66, -1.76),
-    nearHandX: 52,
-    nearHandY: -106,
-    farHandX: -46,
-    farHandY: -74,
-    nearLegX: 34,
-    nearLegY: -8,
-    nearLegTurn: -0.8,
-    farLegX: 0,
-    farLegTurn: -0.3,
+    lean: -0.26,
+    tall: 0.9,
+    bodyX: -10,
+    bodyY: 10,
+    bodyTurn: 0.16,
+    helmX: -5,
+    helmTurn: -0.42,
+    ...hold(-38, -66, -1.9),
+    nearHandX: 72,
+    nearHandY: -118,
+    farHandX: -72,
+    farHandY: -104,
+    nearLegX: 38,
+    nearLegY: -14,
+    nearLegTurn: -1,
+    farLegX: 2,
+    farLegTurn: -0.35,
   },
+  // First his head flies back, then his chin comes down, and he feels for the floor.
+  reeling: (steps) =>
+    steps < 8
+      ? {}
+      : {
+          lean: -0.12,
+          bodyTurn: 0.14,
+          helmX: 2,
+          helmTurn: 0.14,
+          nearHandX: 54,
+          nearHandY: -66,
+          nearLegY: -3,
+          nearLegTurn: -0.5,
+        },
   // Shoulder to it, and through.
   dashing: {
     lean: 0.24,
@@ -294,10 +413,11 @@ const moves: Partial<Moves> = {
         lean: -0.2,
         tall: 1.06,
         bodyTurn: -0.14,
-        ...holdBoth(-12, -128, -2.6),
-        nearLegX: 34,
-        nearLegY: -10,
-        nearLegTurn: -0.5,
+        helmTurn: 0.14,
+        ...holdBoth(-14, -130, -2.72),
+        nearLegX: 36,
+        nearLegY: -16,
+        nearLegTurn: -0.75,
       },
       // Flat down on them, like a swatter.
       cuts: [
@@ -312,9 +432,25 @@ const moves: Partial<Moves> = {
           nearLegTurn: -0.4,
           farLegX: -36,
           farLegTurn: 0.5,
+          helmTurn: -0.1,
         },
       ],
       ease: slam,
+      // It jumps up from the floor once, and his heels with it.
+      rest: {
+        lean: 0.24,
+        tall: 0.94,
+        bodyX: 12,
+        bodyY: 2,
+        bodyTurn: 0.14,
+        helmTurn: 0.1,
+        ...holdBoth(66, -84, -0.3),
+        nearLegX: 42,
+        nearLegTurn: -0.35,
+        farLegX: -34,
+        farLegY: -12,
+        farLegTurn: 0.85,
+      },
     },
     {
       windup: {
@@ -339,9 +475,24 @@ const moves: Partial<Moves> = {
           farLegX: -38,
           farLegY: -4,
           farLegTurn: 0.6,
+          helmTurn: -0.08,
         },
       ],
       ease: slam,
+      // It wants to go on round, and pulls him up on his toes.
+      rest: {
+        lean: -0.04,
+        tall: 1.08,
+        bodyX: 12,
+        bodyTurn: -0.14,
+        helmTurn: 0.12,
+        ...holdBoth(56, -110, -0.86 - Math.PI * 2),
+        nearLegX: 36,
+        nearLegTurn: -0.2,
+        farLegX: -32,
+        farLegY: -10,
+        farLegTurn: 0.8,
+      },
     },
   ],
   // As a hatch that somebody has sat down on: from his knees, and up with it.
@@ -372,6 +523,18 @@ const moves: Partial<Moves> = {
       },
     ],
     ease: uppercut,
+    // He holds it up there for a moment, and looks out from under it.
+    rest: {
+      lean: -0.1,
+      tall: 1.04,
+      bodyY: 4,
+      helmTurn: -0.3,
+      ...holdBoth(2, -148, UPRIGHT - 0.14),
+      nearLegX: 30,
+      nearLegTurn: -0.25,
+      farLegX: -32,
+      farLegTurn: 0.3,
+    },
   },
   plunging: {
     tall: 1.06,
@@ -384,7 +547,11 @@ const moves: Partial<Moves> = {
     ...holdBoth(4, -88, Math.PI / 2),
   },
   slammed: {
-    bodyY: 10,
+    bodyY: 17,
+    tall: 0.94,
+    bodyTurn: 0.1,
+    helmY: 5,
+    helmTurn: 0.1,
     nearLegX: 34,
     nearLegTurn: -0.45,
     farLegX: -32,
@@ -406,36 +573,9 @@ const moves: Partial<Moves> = {
     farLegTurn: 0.6,
   },
   fallen: fallenWith([64, -55, 0], undefined, 0.1),
-  // He bows, as to a guest.
-  proud: (time) => {
-    const bow = once((time - 14) / 56)
-    return {
-      bodyTurn: 0.34 * bow,
-      helmTurn: 0.2 * bow,
-      ...hold(-36 + 14 * bow, -60 - 10 * bow, -1.6 - 0.34 * bow),
-      nearHandX: 40,
-      nearHandY: -74 + 24 * bow,
-      farHandX: -48,
-      farHandY: -58,
-    }
-  },
-  // He knocks at his own door, and waits to be let in.
-  bored: (time) => {
-    const isKnocking = time > 16 && time < 58
-    const knock = isKnocking ? Math.abs(Math.sin(time * 0.3)) : 0
-    const listens = once((time - 60) / 70)
-    return {
-      bodyX: -4,
-      bodyTurn: -0.04 - listens * 0.08,
-      helmTurn: -0.14 - listens * 0.16,
-      ...hold(-36, -60, -Math.PI / 2 - 0.02),
-      nearHandX: 22,
-      nearHandY: -44,
-      farHandX: -66 + knock * 14,
-      farHandY: -104 - knock * 8,
-    }
-  },
-  boredSteps: 134,
+  proud: bowsToYou,
+  bored: knocksAtHome,
+  boredSteps: 158,
 }
 
 /** As near as this he can lean on it, but not while he stands before it. */
@@ -529,8 +669,10 @@ const keyMoves = {
   idle: (time: number) => {
     const breath = Math.sin(time * 0.09)
     return {
-      bodyY: 3 + breath * 2,
-      lean: 0.03,
+      // Ready to be off: he rocks on the balls of his feet.
+      bodyY: 4 + breath * 3.2,
+      lean: 0.04 + Math.sin(time * 0.045) * 0.025,
+      helmY: Math.sin(time * 0.09 - 0.9) * 2,
       nearLegX: 22,
       farLegX: -20,
       ...hold(62, -66 + breath * 2, -0.75 + breath * 0.04),
@@ -543,41 +685,67 @@ const keyMoves = {
     const lift = Math.cos(stride)
     const bob = Math.abs(lift)
     return {
-      lean: 0.2,
-      bodyY: 2 - bob * 10,
-      ...hold(48 - swing * 8, -70 - bob * 4, -2.3 + swing * 0.1),
-      farHandX: -44 + swing * 20,
-      farHandY: -72 - bob * 8,
-      nearLegX: 8 + swing * 18,
-      nearLegY: -Math.max(0, lift) * 16,
-      nearLegTurn: -swing,
-      farLegX: -6 - swing * 18,
-      farLegY: -Math.max(0, -lift) * 16,
-      farLegTurn: swing,
+      lean: 0.24,
+      tall: 0.94 + bob * 0.1,
+      bodyY: 7 - bob * 18,
+      bodyTurn: swing * 0.09,
+      helmTurn: -0.16 - swing * 0.08,
+      ...hold(46 - swing * 20, -72 - bob * 8, -2.3 - swing * 0.24),
+      farHandX: -34 + swing * 34,
+      farHandY: -70 - Math.max(0, swing) * 16,
+      nearLegX: 8 + swing * 24,
+      nearLegY: -Math.max(0, lift) * 22,
+      nearLegTurn: -swing * 1.1,
+      farLegX: -6 - swing * 24,
+      farLegY: -Math.max(0, -lift) * 22,
+      farLegTurn: swing * 1.1,
     }
   },
   stride: 160,
   hurt: {
     ...moves.hurt,
-    ...hold(62, -96, -0.9),
-    farHandX: -56,
-    farHandY: -110,
+    ...hold(70, -108, -0.9),
   },
+  reeling: (steps: number) =>
+    steps < 8 ? {} : { lean: -0.12, helmX: 2, helmTurn: 0.14, nearLegY: -3 },
   rising: {
-    lean: 0.08,
-    ...hold(54, -100, -1.9),
-    farHandX: -52,
-    farHandY: -64,
-    nearLegX: 20,
-    nearLegY: -12,
-    nearLegTurn: -0.6,
-    farLegX: -14,
-    farLegTurn: 0.7,
+    lean: 0.16,
+    tall: 1.08,
+    helmTurn: -0.16,
+    ...hold(56, -118, -1.7),
+    farHandX: -56,
+    farHandY: -52,
+    nearLegX: 24,
+    nearLegY: -20,
+    nearLegTurn: -0.9,
+    farLegX: -18,
+    farLegY: 2,
+    farLegTurn: 1,
+  },
+  top: {
+    lean: 0.04,
+    bodyY: -5,
+    helmTurn: 0.1,
+    ...hold(66, -98, -1),
+    farHandX: -62,
+    farHandY: -96,
+    nearLegX: 24,
+    nearLegY: -20,
+    nearLegTurn: -1,
+    farLegX: -20,
+    farLegY: -16,
+    farLegTurn: 0.6,
+  },
+  landedHard: {
+    ...moves.landedHard,
+    ...hold(68, -46, 0.3),
   },
   falling: (time: number) => ({
-    ...hold(62, -92, -1.1),
-    farHandX: -56,
-    farHandY: -104 + Math.sin(time * 0.4) * 10,
+    lean: -0.05 + Math.sin(time * 0.2) * 0.05,
+    helmTurn: 0.14,
+    ...hold(62, -108, -1.4 + Math.sin(time * 0.4) * 0.12),
+    farHandX: -60,
+    farHandY: -120 + Math.sin(time * 0.4) * 14,
     nearLegX: 18,
     nearLegY: -6,
     nearLegTurn: -0.3 + Math.sin(time * 0.42) * 0.4,
@@ -603,20 +771,14 @@ const keyMoves = {
   casting: { lean: 0.1, ...hold(66, -84, -0.2) },
   // He spins it round a finger.
   proud: (time: number) => ({
-    tall: 1.03,
-    helmTurn: -0.1,
-    ...hold(60, -98, -1.2 + time * 0.31),
-    farHandX: -48,
-    farHandY: -54,
+    tall: 1.03 + Math.sin(time * 0.31) * 0.02,
+    bodyTurn: -0.05,
+    helmTurn: -0.12 + Math.sin(time * 0.31) * 0.05,
+    ...hold(60, -98 + Math.sin(time * 0.31) * 5, -1.2 + time * 0.31),
+    farHandX: -50,
+    farHandY: -50,
   }),
-  bored: (time: number) => ({
-    // Where did he leave it?
-    helmTurn: Math.sin(time * 0.09) * 0.16,
-    bodyY: 3,
-    ...hold(58, -58, -0.9),
-    farHandX: 6,
-    farHandY: -128 + Math.sin(time * 0.4) * 4,
-  }),
+  bored: looksForIt,
 } satisfies Partial<Moves>
 
 const helm: Glass = [
@@ -662,46 +824,89 @@ const helm: Glass = [
       strokes: [line([-12, -40, -18, -36, -14, -30], 1.8)],
     },
   },
+]
+
+/** One wing of whiskers that could sweep a floor. */
+const whiskers = (
+  points: readonly number[],
+  strokes: readonly Stroke[],
+): Shape => ({
+  points,
+  colors: [WHISKER.color],
+  light: 1.12,
+  outer: 5,
+  painted: { ...WHISKER, round: 15, strokes },
+})
+const hair = (points: number[]): Stroke =>
+  line(points, 2, { paint: "#5a5a9c", strength: 0.75 })
+
+/** They go up when he is glad, droop when he is tired, and are blown about. */
+const beard = hairOn([
   {
-    // Whiskers that could sweep a floor, in two great wings.
-    points: [
-      36, -28, 52, -30, 66, -24, 82, -34, 78, -14, 62, 2, 46, 4, 33, -6, 20, 5,
-      0, 14, -24, 14, -44, 6, -56, -10, -54, -30, -40, -18, -22, -14, 0, -20,
-      18, -28,
+    glass: [
+      whiskers(
+        [
+          40, -26, 42, -10, 33, -6, 20, 5, 0, 14, -24, 14, -44, 6, -56, -10,
+          -54, -30, -40, -18, -22, -14, 0, -20, 18, -28,
+        ],
+        [
+          ...between(
+            [30, -24, 4, -16, -22, -9, -51, -24],
+            [30, -10, 8, 6, -22, 10, -48, -6],
+            6,
+            hair,
+          ),
+          wash([26, -23, 4, -17, -16, -12], 5, 0.6, "light"),
+        ],
+      ),
     ],
-    colors: [WHISKER.color],
-    light: 1.12,
-    outer: 5,
-    inner: 2.4,
-    cut: alongLines([35, -34, 33, 10]),
-    painted: {
-      ...WHISKER,
-      round: 15,
-      strokes: [
-        ...between(
-          [30, -24, 4, -16, -22, -9, -51, -24],
-          [30, -10, 8, 6, -22, 10, -48, -6],
-          6,
-          (points) => line(points, 2, { paint: "#5a5a9c", strength: 0.75 }),
-        ),
-        ...between(
+    x: 30,
+    y: -16,
+    way: Math.PI,
+    gives: 0.62,
+    faces: { glad: 0.24, tired: -0.16, hurt: 0.3, wide: 0.16, fierce: 0.05 },
+  },
+  {
+    glass: [
+      whiskers(
+        [30, -27, 52, -30, 66, -24, 82, -34, 78, -14, 62, 2, 46, 4, 31, -5],
+        between(
           [40, -25, 54, -25, 66, -20, 78, -29],
           [40, -8, 50, -1, 62, -3, 76, -20],
           4,
-          (points) => line(points, 2, { paint: "#5a5a9c", strength: 0.75 }),
+          hair,
         ),
-        wash([26, -23, 4, -17, -16, -12], 5, 0.6, "light"),
-      ],
+      ),
+    ],
+    x: 36,
+    y: -15,
+    way: 0,
+    gives: 0.9,
+    faces: {
+      glad: -0.3,
+      tired: 0.3,
+      hurt: -0.5,
+      wide: -0.24,
+      fierce: -0.06,
     },
   },
   {
-    points: [26, -36, 34, -43, 44, -40, 49, -31, 44, -23, 32, -22, 25, -28],
-    colors: ["#d87850"],
-    light: 1.1,
-    outer: 4,
-    painted: { deep: "#7a2450", high: "#ffc8a0", round: 9 },
+    // His nose sits on all of that.
+    glass: [
+      {
+        points: [26, -36, 34, -43, 44, -40, 49, -31, 44, -23, 32, -22, 25, -28],
+        colors: ["#d87850"],
+        light: 1.1,
+        outer: 4,
+        painted: { deep: "#7a2450", high: "#ffc8a0", round: 9 },
+      },
+    ],
+    x: 30,
+    y: -34,
+    way: 0,
+    gives: 0.16,
   },
-]
+])
 
 /** They hang over his eyes, and go up when he wonders. */
 const browsAt = (up: number, frown: number): Glass =>
@@ -867,7 +1072,20 @@ const man = {
     tired: eyesIn("tired", -3, -3),
     fierce: eyesIn("angry", -2, 4),
     hurt: eyesIn("shut", 3, -3),
+    wide: eyesIn("wide", 9, -4),
+    glad: [
+      ...gladEyes({
+        apart: 11,
+        y: 1,
+        size: 8,
+        color: "#ffd45a",
+        high: "#fffbd8",
+      }),
+      ...browsAt(6, -3),
+    ],
   },
+  life: doorwardLife,
+  loose: beard,
   body: [
     {
       // One long coat, buttoned up to where the whiskers begin.

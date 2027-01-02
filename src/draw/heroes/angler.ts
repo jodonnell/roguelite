@@ -20,7 +20,7 @@ import { type Look, lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import type { HeroGlass } from "./figure"
 import { easeOut, overshoot, swingOver } from "../pose"
-import { anglerFaces, anglerLife, looseOnAngler } from "./anglerLife"
+import { anglerFaces, anglerLife, looseOnAngler } from "./life/angler"
 import {
   aim,
   type Change,
@@ -902,9 +902,9 @@ export const angler: HeroGlass = {
   hat: boat,
   life: anglerLife,
   loose: looseOnAngler(beard),
-  faces: anglerFaces,
   tip: { glass: lantern, ...BOW },
   eyes: {
+    ...anglerFaces,
     calm: eyesIn("calm"),
     tired: eyesIn("tired"),
     fierce: eyesIn("angry"),

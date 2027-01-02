@@ -111,12 +111,21 @@ const holding = (
   const thick = Math.max(
     ...glass.flatMap(({ points }) => points.filter((_, i) => i % 2 === 1)),
   )
+  /** What it does with its body only: the weapon stays where it is as it stands. */
+  const asStanding = (change: Change): Change => {
+    const { weaponX, weaponY, weaponTurn, nearHandX, nearHandY } = own.idle(0)
+    const held = { weaponX, weaponY, weaponTurn, nearHandX, nearHandY }
+    return { ...change, ...held, ...carried?.standing }
+  }
   const movesWith = (long: number): Moves => ({
     ...own,
     idle: (time) => ({ ...own.idle(time), ...carried?.standing }),
     running: (stride) => ({ ...own.running(stride), ...carried?.moving }),
     rising: { ...own.rising, ...carried?.moving },
     dashing: { ...own.dashing, ...carried?.moving },
+    top: own.top && { ...own.top, ...carried?.moving },
+    stopping: own.stopping && asStanding(own.stopping),
+    landedHard: own.landedHard && asStanding(own.landedHard),
     ...(swings && { swings }),
     highSwing: highSwing ?? own.highSwing,
     swingOf: guardsAs ? guarding : swingOf,
@@ -140,6 +149,8 @@ const holding = (
       })),
     },
     weapon: glass,
+    weaponBare: undefined,
+    loose: hero.loose?.filter(({ on }) => on !== "weapon"),
     // The lamp hung on its own.
     ...(hero.glow && { glow: { ...hero.glow, lamp: undefined } }),
     weaponLength: length,
