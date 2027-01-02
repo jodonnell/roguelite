@@ -664,7 +664,8 @@ export const warhorse: Knack<WarhorseKnack> = {
     const last = events.pop()
     if (last?.type !== "heroHurt") return
     const damage = Math.ceil(last.damage * HARDENED)
-    hero.health = Math.max(0, state.health - damage)
+    // What was left to it, as by a trap that fells nobody, is left to it here too.
+    hero.health = Math.max(hero.health, state.health - damage)
     events.push({ ...last, damage })
     if (hero.health === 0) return
     startMove(hero, "free")
