@@ -11,6 +11,9 @@ export type Matter =
   | "ink"
   | "metal"
   | "paper"
+  | "rag"
+  | "rubber"
+  | "shell"
   | "stone"
   | "wax"
   | "wood"
@@ -22,29 +25,34 @@ const MATTER: Readonly<Partial<Record<FoeName, Matter>>> = {
   biter: "paper",
   buttress: "stone",
   candleback: "wax",
+  circumspect: "metal",
   cousin: "ghost",
   crumbailiff: "crust",
   dandelord: "cloth",
   dingle: "bell",
-  eavesdropper: "cloth",
+  eavesdropper: "rag",
   fortywink: "cloth",
   gavelkind: "wood",
   glimmer: "ghost",
   hatboa: "cloth",
   inglecrook: "metal",
-  hushpuppet: "cloth",
+  hushpuppet: "rag",
   leaflet: "paper",
-  lonesole: "cloth",
+  lonesole: "rubber",
   lumbago: "metal",
   moonbob: "metal",
   omnibus: "paper",
   overdue: "ghost",
   pewter: "metal",
   puddlewick: "wax",
+  rodomontade: "metal",
+  rubric: "rubber",
   slipsmith: "metal",
   sloshpot: "ink",
-  tapewyrm: "cloth",
+  sockdolager: "rag",
+  tapewyrm: "rag",
   tureen: "glass",
+  yolkel: "shell",
 }
 
 export const madeOf = (kind: FoeName): Matter =>

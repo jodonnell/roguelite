@@ -12,12 +12,22 @@ const CLOSE = 0.5
 /** So many have to have gone before, for the farthest to be worth a word. */
 const FEW = 3
 
+/** How near a fallen hero came to beating the lord, if that was near. */
+export const closeLine = ({ rooms, at, castle }: Run): string | null => {
+  const lords = rooms[at].foes.filter(({ kind }) => kindOf(kind).isBoss)
+  if (at !== castle.boss || lords.length === 0) return null
+  const left = lords.reduce((sum, { health }) => sum + health, 0)
+  const all = lords.reduce((sum, { kind }) => sum + foes[kind].health, 0)
+  const part = Math.max(1, Math.round((left / all) * 100))
+  return part <= CLOSE * 100 ? `So close: the boss had ${part}% left` : null
+}
+
 /**
  * What was near, or better than ever, in a run that is over: a reason to go again.
  * The family has this heir already, as the last. If there is nothing, it is null.
  */
 export const featOf = (run: Run, family: Legacy["family"]): string | null => {
-  const { rooms, at, ending, castle, part, seenBefore } = run
+  const { ending, part, seenBefore } = run
   const { hunter, hoard, heir } = run
   if (hunter?.isBeaten) {
     const last = hoard.returned.at(-1)
@@ -26,13 +36,8 @@ export const featOf = (run: Run, family: Legacy["family"]): string | null => {
   const back = family.at(-1)?.hatBack
   if (back) return backLine(back.name, back.from)
   if (ending === "won") return null
-  const lords = rooms[at].foes.filter(({ kind }) => kindOf(kind).isBoss)
-  if (at === castle.boss && lords.length > 0) {
-    const left = lords.reduce((sum, { health }) => sum + health, 0)
-    const all = lords.reduce((sum, { kind }) => sum + foes[kind].health, 0)
-    const part = Math.max(1, Math.round((left / all) * 100))
-    if (part <= CLOSE * 100) return `So close: the boss had ${part}% left`
-  }
+  const close = closeLine(run)
+  if (close) return close
   const before = family.slice(0, -1)
   if (part > 0 && before.every((one) => (one.part ?? 0) < part)) {
     return `Your first time in ${parts[part].name}`

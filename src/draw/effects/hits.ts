@@ -9,6 +9,7 @@ import { boastOf } from "../quirks/boasts"
 import { mustBeSeen } from "../sparks/place"
 import { markColors, markOf, throws } from "../marks"
 import { chance } from "../between"
+import { chipsOf, roomForChips } from "./chips"
 import { PAPER, bladeLightOf, wayTo } from "./look"
 import type { Shows } from "./show"
 
@@ -39,6 +40,10 @@ const DEEPEST = 95
 /** Of a mark that one of many quick blows leaves, and of the blow that fells. */
 const SMALL = 0.8
 const FELLED = 1.3
+
+/** What is knocked out of a foe flies up by so much more, and is so much larger. */
+const RISES = 4
+const LARGER = 1.35
 
 /** How many blows were boasted of, as no two are told alike. */
 let told = 0
@@ -142,8 +147,13 @@ export const hits = {
     )
     // What goes through a foe throws its glass out at the back.
     const out = isThrough ? { x: x + direction * width * 0.4, y } : at
+    const chips = chipsOf(foe.kind, splinters)
     const flies = {
-      colors: splinters,
+      bit: chips.bit,
+      colors: chips.colors,
+      gravity: chips.gravity,
+      drag: chips.drag,
+      life: chips.life,
       vx: direction * along,
       vy: -up,
       headStart: 2,
@@ -153,13 +163,20 @@ export const hits = {
       return
     }
     glow({ x, y }, 170 * much, bladeLight, 12)
-    burst(out, {
-      ...flies,
-      count: Math.round((3 + 7 * much) * few),
-      speed: apart,
-      size: (20 + 12 * share) * size,
-      inFront: 3,
-    })
+    const others = foes.filter((other) => other.id !== id)
+    const free = roomForChips(foe, others)
+    // Out of its upper half, or all of them would be behind the foe itself.
+    burst(
+      { x: out.x, y: isDown ? out.y : out.y - height * 0.2 },
+      {
+        ...flies,
+        vy: -up - RISES,
+        count: Math.ceil((3 + 7 * much) * few * chips.many * free),
+        speed: apart,
+        size: (20 + 12 * share) * size * chips.size * LARGER,
+        inFront: free < 1 ? 2 : 6,
+      },
+    )
   },
   /** The small harm that finds do. It goes to the number of the blows, if there is one. */
   nip(event, { burst, numbers, before }, run) {

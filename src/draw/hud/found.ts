@@ -38,7 +38,7 @@ const tellsOf = (print: Print) => {
   ]
 }
 
-const createPlate = (run: Run, item: Print) => {
+const createPlate = (item: Print) => {
   const { width, height } = SIZE
   const ground = new Graphics()
     .roundRect(0, 0, width, height, 18)
@@ -63,7 +63,7 @@ const createPlate = (run: Run, item: Print) => {
       ground,
       picture,
       line(nameOfPrint(item), 44, 42, BLUES[1]),
-      line(tellPrint(run, item), 88, 30, SEA),
+      line(tellPrint(item), 88, 30, SEA),
       line(brings, 126, 26, CREAM),
       line(loses, 158, 26, GOLD),
     ],
@@ -96,7 +96,7 @@ export const createFoundPlate = () => {
       }
       const [next] = waiting
       if (!plate && next) {
-        plate = createPlate(run, next)
+        plate = createPlate(next)
         plate.visible = false
         view.addChild(plate)
         text = textIn(plate)

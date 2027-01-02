@@ -112,7 +112,7 @@ const watch = (
         ahead: isRight ? toRight : toLeft,
         behind: isRight ? toLeft : toRight,
         above: Math.min(...boxes.map((box) => box.top)) - top,
-        below: bottom - foe.y,
+        below: bottom - Math.max(foe.y, ...boxes.map((box) => box.bottom)),
       },
       bottom,
       hurtsTo - front,

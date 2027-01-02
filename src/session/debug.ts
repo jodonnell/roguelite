@@ -1,5 +1,6 @@
 import { debugPlaces, STRENGTHS, type Strength } from "@/src/sim/debug"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { createMeetingDesk, type Meeting, type MeetingDesk } from "./meeting"
 import type { SaveStorage } from "./save"
 
 /*
@@ -13,7 +14,12 @@ export type DebugChoice = Readonly<{
   strength: Strength
   hero: HeroName
   cannotFall: boolean
+  /** Whom one meets there, in a room of its own: see `meeting.ts`. */
+  monster?: Meeting
 }>
+
+/** In the last row of places: it leads to the page of all monsters. */
+export const MONSTERS = "monsters"
 
 /** Rows of things to choose from. The first ones are places, and lead there. */
 type Row = Readonly<{
@@ -21,9 +27,12 @@ type Row = Readonly<{
   values: readonly DebugChoice[keyof DebugChoice][]
 }>
 export const DEBUG_ROWS: readonly Row[] = [
-  ...debugPlaces.map((places): Row => ({
+  ...debugPlaces.map((places, i): Row => ({
     sets: "place",
-    values: places.map(({ id }) => id),
+    values: [
+      ...places.map(({ id }) => id),
+      ...(i === debugPlaces.length - 1 ? [MONSTERS] : []),
+    ],
   })),
   { sets: "strength", values: STRENGTHS },
   { sets: "hero", values: Object.keys(heroes) as HeroName[] },
@@ -63,6 +72,8 @@ export type DebugDesk = Readonly<{
   pointAt: (row: number, column: number) => void
   /** Takes what the keys are at. */
   take: () => void
+  /** The page of all monsters. */
+  meeting: MeetingDesk
 }>
 
 export const createDebugDesk = (storage: SaveStorage): DebugDesk => {
@@ -85,6 +96,7 @@ export const createDebugDesk = (storage: SaveStorage): DebugDesk => {
     }
   }
   return {
+    meeting: createMeetingDesk(),
     get choice() {
       return choice
     },
@@ -116,3 +128,15 @@ export const createDebugDesk = (storage: SaveStorage): DebugDesk => {
     take,
   }
 }
+
+/** A debug run in which one meets a monster, as strong as is right for its part. */
+export const meetingWith = (
+  monster: Meeting,
+  { hero }: Pick<DebugChoice, "hero">,
+): DebugChoice => ({
+  place: debugPlaces[monster.part][0].id,
+  strength: "right",
+  hero,
+  cannotFall: false,
+  monster,
+})

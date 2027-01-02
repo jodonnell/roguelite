@@ -22,8 +22,10 @@ import {
   type Hunter,
   hunterOf,
   hungerFor,
+  isWorthIt,
   LOSES_AFTER,
   patienceFor,
+  whyItGoes,
 } from "./hunter"
 import { doorsFrom, isBeforeLord, isOpenTo } from "./roads"
 
@@ -330,7 +332,7 @@ const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
     }
   }
   const door = doorNow(run, hunter, doorsFrom(run, run.at))
-  const goes = isAfterLucky(run) ? "lucky" : (hunter.gaveUp ?? "lost")
+  const goes = whyItGoes(run)
   if (door === null) return { to: middle, mayTurn: false, hunger, goes }
   if (isBat(foe) && isAt(hunter, doors[door])) {
     tell(run, "leaves", middle)
@@ -344,7 +346,8 @@ const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
 const meet = (run: Run, hunter: Hunter) => {
   const { hero, rooms, at } = run
   comeIn(run, hunter)
-  const isTempted = hunter.appetite >= RECOVERED && !isAfterLucky(run)
+  const isTempted =
+    hunter.appetite >= RECOVERED && isWorthIt(run) && !isAfterLucky(run)
   if (hunter.mood === "prowls" && isTempted) {
     setMood(hunter, "hunts")
     hunter.hunts += 1
@@ -375,7 +378,7 @@ export const stepHunter = (run: Run) => {
   if (isOutOfIt && hunter.mood === "hunts") loseTrail(run, hunter, "lord")
   if (hunter.mood === "prowls" && !isOutOfIt && !isAfterLucky(run)) {
     hunter.appetite = Math.min(1, hunter.appetite + 1 / patienceFor(run.gold))
-    if (hunter.appetite === 1 && canCome(run, hunter)) {
+    if (hunter.appetite === 1 && isWorthIt(run) && canCome(run, hunter)) {
       setMood(hunter, "hunts")
       hunter.hunts += 1
       tell(run, "calls")

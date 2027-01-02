@@ -175,6 +175,8 @@ export type FoeGlass = Readonly<{
   scatters?: number
   /** It falls apart into these colors. */
   splinters: readonly string[]
+  /** What a champion has on its head, and is thrown up as it falls. */
+  crown?: Glass
 }>
 
 const SCALE = 0.7
@@ -597,6 +599,11 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
         : bends || part.light || part.looks
           ? undefined
           : glass,
+    /** The same, of one that has a look for each mood: the one that it has now. */
+    brittleLook(): Glass | undefined {
+      if (bends || part.light || glass) return this.brittle()
+      return looks[shown.find(({ view: one }) => one.visible)?.view.label ?? ""]
+    },
   }
 }
 
@@ -639,7 +646,13 @@ export type FoeFigure = Readonly<{
   view: Container
   /** A blow has hit it, that goes this way. */
   /** One of many small hits lights it up for a shorter time. */
-  hit: (direction: number, isSmall?: boolean, isFlashing?: boolean) => void
+  hit: (
+    direction: number,
+    isSmall?: boolean,
+    isFlashing?: boolean,
+    /** How soft it is: at 0 it is a rock, and nothing of it gives way. */
+    soft?: number,
+  ) => void
   /** A blow that did little or nothing: only what guards it lights up. */
   fend: (direction: number, isFlashing: boolean) => void
   /** It looks at the hero, if it is told where that is. */
@@ -931,12 +944,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
 
   return {
     view,
-    hit(direction, isSmall = false, isFlashing = true) {
+    hit(direction, isSmall = false, isFlashing = true, soft = 1) {
       if (isFlashing) flashSteps = isSmall ? SMALL_FLASH_STEPS : FLASH_STEPS
       flinchSteps = FLINCH_STEPS
-      squash.hit(isSmall ? -0.08 : -0.22)
+      squash.hit((isSmall ? -0.08 : -0.22) * soft)
       const away = direction * (facing || 1)
-      tilt.kick(away * 0.09)
+      tilt.kick(away * 0.09 * soft)
       for (const joint of joints) joint.kick(-away * 0.12)
     },
     fend(direction, isFlashing) {
@@ -983,10 +996,13 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         mix(was.wide, now.wide, alpha) * scale * foe.facing,
         mix(was.tall, now.tall, alpha) * scale,
       )
+      root.skew.x = 0
       if (pressed) {
         root.x += pressed.aside * foe.width
         root.scale.x *= pressed.wide
         root.scale.y *= pressed.tall
+        root.rotation += pressed.turn
+        root.skew.x = -pressed.lean
       }
       const least = foe.isAsleep ? SLEEPING_LIGHT : tiredLight()
       const light = mix(1, least, dimmed * (1 - opened))
@@ -1088,7 +1104,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
           view.reparentChild(joint.view)
           joint.flash(isFlashing)
           const { name, view: own } = joint
-          return { name, view: own, glass: joint.brittle() }
+          const isCommon = kind && !kindOf(kind).isBoss
+          const broken = isCommon ? joint.brittleLook() : joint.brittle()
+          return { name, view: own, glass: broken }
         })
         .toReversed()
       const { scatters, splinters: colors } = glass

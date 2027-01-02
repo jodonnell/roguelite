@@ -88,6 +88,12 @@ export const soundsOfFoes: Sounds = {
     const fizz = { attack: 0.012, length: 0.17, loud: 0.1, q: 0.8 }
     noise(synth, { from: vary(2300, 0.1), to: 1300, ...fizz })
   },
+  whistle(synth) {
+    const from = vary(1480, 0.08)
+    const shape = { attack: 0.06, length: 0.42, loud: 0.055 }
+    tone(synth, { from, to: from * 0.5, ...shape })
+    noise(synth, { from: from * 1.5, to: from * 0.7, q: 5, ...shape })
+  },
   crack: (synth, { cracks }) => crackOpen(synth, cracks),
   grief: (synth, { what }) => comeToGrief(synth, what),
   thud(synth) {

@@ -1,16 +1,27 @@
+import { clamp } from "@/src/sim/between"
+import {
+  AGAIN_STEPS,
+  HUMS_FOR,
+  STILL_STEPS,
+  SWELL_STEPS,
+} from "@/src/sim/champions/dingle"
+import { LAST_SIGN, LIES_FOR, WINDUP_STEPS } from "@/src/sim/foes/dingle"
+import type { Foe } from "@/src/sim/foes/foe"
 import {
   along,
   alongLines,
   between,
   line,
+  ring,
   round,
   spot,
   wash,
 } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
-import { creep, overshoot } from "../pose"
+import { easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "../foes/figure"
+import { NO_LEAD } from "../foes/pieces"
 
 const MOON = "#28a8ae"
 const MOON_DEEP = "#1c3a96"
@@ -25,6 +36,8 @@ const GOLD = "#f0b030"
 const GOLD_DEEP = "#a04a34"
 const GOLD_HIGH = "#fff2a0"
 const HOLLOW = "#141048"
+/** So long before the end of her greeting she opens her mouth. */
+const SINGS = 24
 
 /** Two lamps in the dark of a bell, where a clapper should be. */
 export const dingleEyes = (
@@ -125,13 +138,154 @@ const tail = (long: number): Glass => [
   },
 ]
 
+/** What is in a bell, seen from below: it is there only while she stands on her head. */
+const inside: Glass = [
+  {
+    points: ring(0, 0, 57, 17).slice(0, 48),
+    colors: [HOLLOW],
+    light: 0.8,
+    outer: 5,
+    painted: {
+      high: "#7a48d0",
+      round: 12,
+      strokes: [
+        wash([-34, 3, 0, 9, 34, 3], 13, 0.75, "#b04ad0"),
+        wash([-16, 4, 0, 6, 16, 4], 8, 0.8, "#ffb04a"),
+      ],
+    },
+  },
+]
+
+/** Her own glass, smeared along the way that she came. It goes up from 0, 0. */
+const smear: Glass = [
+  [-50, 128, 13, LIP],
+  [-22, 190, 15, MOON],
+  [6, 236, 13, MOON_HIGH],
+  [30, 176, 14, MOON],
+  [52, 118, 12, LIP],
+].map(([x, high, wide, color]) => ({
+  points: [
+    Number(x) - Number(wide),
+    0,
+    Number(x) - Number(wide) * 0.5,
+    Number(high) * -0.55,
+    Number(x),
+    -Number(high),
+    Number(x) + Number(wide) * 0.5,
+    Number(high) * -0.55,
+    Number(x) + Number(wide),
+    0,
+  ],
+  colors: [String(color)],
+  light: 1.25,
+  outer: NO_LEAD,
+  painted: { deep: MOON_DEEP, high: MOON_HIGH, relief: 0.4 },
+}))
+
+const HIDDEN = { wide: -1, tall: -1 }
+/** Her face stays the right way up, however she is turned. */
+const overturned = {
+  bell: { turn: Math.PI, y: 50 },
+  eyes: { turn: -Math.PI, x: 14, y: 106 },
+  mouth: { turn: -Math.PI, x: 18, y: 106 },
+  inside: {},
+  smear: HIDDEN,
+  clapper: { turn: Math.PI, y: 32 },
+  leftTail: HIDDEN,
+  rightTail: HIDDEN,
+}
+const upright = { inside: HIDDEN, smear: HIDDEN }
+
+/** For how long she swings in her common wind-up. */
+const SWINGS = { back: 6, over: 18, stands: 32 }
+/** How she gets off the floor again: three pulls, each longer than the last. */
+const TUGS = 3
+const TUG_STEPS = 20
+const sign = WINDUP_STEPS - LAST_SIGN
+
+const isAgain = ({ attack, reign }: Foe) =>
+  attack === "again" || (attack === "trick" && !!reign && reign.beat > 0)
+/** From when on she hangs still, and it is settled where she falls. */
+const stillAt = (foe: Foe) => {
+  if (isAgain(foe)) return AGAIN_STEPS - STILL_STEPS
+  return foe.attack === "trick" ? SWELL_STEPS - STILL_STEPS : sign
+}
+const lyingFor = ({ attack }: Foe) => (attack === "trick" ? HUMS_FOR : LIES_FOR)
+/** In which pull she is, from 0 to 1, each stronger than the last. */
+const tugOf = (foe: Foe): number => {
+  const at = foe.moodSteps - (lyingFor(foe) - TUGS * TUG_STEPS)
+  if (at < 0) return 0
+  const which = Math.min(TUGS - 1, Math.floor(at / TUG_STEPS))
+  const part = (at - which * TUG_STEPS) / TUG_STEPS
+  return Math.sin(Math.min(1, part) * Math.PI) * (0.5 + which * 0.25)
+}
+
+const looks = (foe: Foe): string => {
+  const { mood, moodSteps, attack, reign } = foe
+  if (attack === "hail") return (reign?.hails ?? 0) > SINGS ? "hush" : "sings"
+  if (mood === "windup") {
+    if (moodSteps < 6) return isAgain(foe) ? "rest" : "strike"
+    return moodSteps < stillAt(foe) ? "windup" : "sign"
+  }
+  if (mood === "rest" && tugOf(foe) > 0.25) return "sign"
+  return mood
+}
+
+/** All in one breath: as wide as she gets, with both hands at her hem. */
+const swollen = {
+  ...upright,
+  bell: { tall: 0.13, wide: 0.5, y: 4, turn: -0.2 },
+  cap: { y: -4, turn: -0.12 },
+  eyes: { wide: -0.16, y: -3 },
+  mouth: { wide: -0.3 },
+  hem: { y: -5 },
+  clapper: { y: -44 },
+  leftHand: { turn: 1.15, y: -10, wide: 0.2, tall: 0.35 },
+  rightHand: { turn: -1.15, y: -10, wide: 0.2, tall: 0.35 },
+}
+/** And all of it held in: thin, high, and both hands over her ears. */
+const drawnUp = {
+  ...upright,
+  bell: { tall: 0.34, wide: -0.3, y: -38 },
+  cap: { y: -9, tall: 0.05 },
+  band: { y: -2 },
+  eyes: { wide: 0.3, tall: -0.1 },
+  mouth: { wide: 0.2, tall: -0.3 },
+  clapper: { y: -52 },
+  leftHand: { turn: -2.75, x: -6, y: -6, wide: 0.4, tall: 0.1 },
+  rightHand: { turn: 2.75, x: 6, y: -6, wide: 0.4, tall: 0.1 },
+  leftTail: { wide: -0.3 },
+  rightTail: { wide: -0.3 },
+}
+/** Flat on the floor, for as long as all of it is still on its way down. */
+const clapped = {
+  ...upright,
+  bell: { tall: -0.38, wide: 0.34, y: 46 },
+  leftTail: HIDDEN,
+  rightTail: HIDDEN,
+  cap: { y: 14, tall: -0.1 },
+  band: { y: 12 },
+  clapper: { y: -44 },
+  leftHand: { turn: 1.75, y: 20 },
+  rightHand: { turn: -1.75, y: 20 },
+}
+
 /** A large old bell, and a ghost for all that: what Madam Carillon wears. */
 export const carillon: FoeGlass = {
   scale: 0.304,
+  tells: true,
   trick: ["clapper"],
   parts: {
     // It hangs from up here, and swings to and fro.
-    bell: { at: [0, -110], late: 0.1, points: Math.PI / 2 },
+    bell: { at: [0, -110] },
+    smear: {
+      on: "bell",
+      at: [0, 84],
+      light: MOON_HIGH,
+      shine: 0.25,
+      isSeldom: true,
+      glass: smear,
+    },
     leftTail: {
       on: "bell",
       at: [-32, 72],
@@ -208,8 +362,6 @@ export const carillon: FoeGlass = {
     hem: {
       on: "bell",
       at: [0, 92],
-      late: 0.2,
-      points: Math.PI / 2,
       glass: [
         {
           points: [
@@ -230,6 +382,7 @@ export const carillon: FoeGlass = {
         },
       ],
     },
+    inside: { on: "bell", at: [0, 92], isSeldom: true, glass: inside },
     leftHand: {
       on: "bell",
       at: [-41, 52],
@@ -249,19 +402,27 @@ export const carillon: FoeGlass = {
       blinks: true,
       looks: {
         idle: dingleEyes("sly"),
-        windup: dingleEyes("angry", "#e81c10"),
-        strike: dingleEyes("wide", "#e81c10"),
+        hush: dingleEyes("sly"),
+        sings: dingleEyes("shut"),
+        windup: dingleEyes("angry"),
+        sign: dingleEyes("shut"),
+        strike: dingleEyes("wide"),
         rest: dingleEyes("dazed"),
       },
+      wears: looks,
     },
     mouth: {
       on: "bell",
       looks: {
         idle: mouth(5, 3.4),
-        windup: mouth(6, 7),
+        hush: mouth(4, 4),
+        sings: mouth(15, 14),
+        windup: mouth(7, 3),
+        sign: mouth(5, 3),
         strike: mouth(15, 13),
         rest: mouth(8, 6),
       },
+      wears: looks,
     },
     // It nods off, and its nightcap goes with it.
     cap: {
@@ -339,66 +500,242 @@ export const carillon: FoeGlass = {
     },
   },
   poses: {
-    idle: { pose: {} },
-    // It holds on to nothing with both hands, and makes itself heavy.
-    windup: {
+    idle: { pose: upright, steps: 16, ease: overshoot },
+    // One hand at her mouth: hush, all of you.
+    "idle hail": {
       pose: {
-        bell: { tall: -0.12, wide: 0.12, y: 4 },
-        cap: { y: 5, tall: -0.1 },
-        clapper: { y: 14 },
-        leftHand: { turn: 2.6, y: -8 },
-        rightHand: { turn: -2.6, y: -8 },
+        ...upright,
+        bell: { turn: 0.16, tall: -0.06, wide: 0.05 },
+        cap: { y: 3, turn: 0.08 },
+        rightHand: { turn: 1.25, x: -4, y: 12, wide: 0.15, tall: 0.15 },
+        leftHand: { turn: 0.5 },
       },
-      steps: 30,
-      ease: creep,
-    },
-    // Straight down, mouth first, with its cap flying after it.
-    strike: {
-      pose: {
-        bell: { tall: 0.04, wide: -0.1, y: 6 },
-        cap: { y: -3, tall: 0.04 },
-        band: { y: -1 },
-        clapper: { y: 16 },
-        leftHand: { turn: 2.7 },
-        rightHand: { turn: -2.7 },
-      },
-      steps: 5,
-    },
-    // It rings with it from top to bottom.
-    rest: {
-      pose: {
-        bell: { tall: -0.14, wide: 0.1, y: 26 },
-        leftTail: { y: -24, wide: -0.6 },
-        rightTail: { y: -24, wide: -0.6 },
-        cap: { y: 9, turn: 0.14, tall: -0.04 },
-        band: { y: 10, turn: 0.12 },
-        clapper: { y: -14 },
-        leftHand: { turn: 0.75, y: 14 },
-        rightHand: { turn: -0.75, y: 14 },
-      },
-      steps: 6,
+      steps: 9,
       ease: overshoot,
     },
+    // And then it is her turn.
+    "idle sings": {
+      pose: {
+        ...upright,
+        bell: { turn: -0.22, tall: 0.16, y: -6 },
+        cap: { y: -16, turn: -0.2 },
+        clapper: { y: 12 },
+        leftHand: { turn: 1.6, wide: 0.2, tall: 0.3 },
+        rightHand: { turn: -1.9, wide: 0.2, tall: 0.3 },
+      },
+      steps: 7,
+      ease: overshoot,
+    },
+    // She swings herself over as her kind does, until she stands on her head.
+    windup: {
+      pose: {
+        ...upright,
+        bell: { tall: 0.16, wide: -0.1, y: -10 },
+        cap: { y: -12 },
+        leftHand: { turn: 1.5 },
+        rightHand: { turn: -1.5 },
+      },
+      steps: 5,
+      ease: easeOut,
+      next: [
+        {
+          after: SWINGS.back,
+          steps: 10,
+          ease: easeOut,
+          pose: {
+            ...upright,
+            bell: { turn: -0.85, x: -14, y: -6, tall: -0.06, wide: 0.06 },
+            leftHand: { turn: 1.9 },
+            rightHand: { turn: -0.4 },
+          },
+        },
+        {
+          after: SWINGS.over,
+          steps: SWINGS.stands - SWINGS.over,
+          ease: (part) => overshoot(part ** 1.6),
+          pose: {
+            ...overturned,
+            leftHand: { turn: 1.7, tall: 0.3 },
+            rightHand: { turn: -1.7, tall: 0.3 },
+          },
+        },
+        {
+          // She fills up with what she is going to say.
+          after: SWINGS.stands,
+          steps: sign - SWINGS.stands,
+          ease: (part) => part,
+          pose: {
+            ...overturned,
+            bell: { turn: Math.PI, y: 42, tall: 0.14, wide: 0.1 },
+            hem: { wide: 0.16 },
+            inside: { wide: 0.18, tall: 0.5 },
+            clapper: { turn: Math.PI, y: 44 },
+            leftHand: { turn: 1.45, wide: 0.1, tall: 0.5 },
+            rightHand: { turn: -1.45, wide: 0.1, tall: 0.5 },
+          },
+        },
+        {
+          // All of it in, and up as high as she gets.
+          after: sign,
+          steps: LAST_SIGN - 2,
+          ease: easeOut,
+          pose: {
+            ...overturned,
+            bell: { turn: Math.PI, y: 16, tall: -0.1, wide: -0.14 },
+            inside: { tall: -0.4 },
+            clapper: { turn: Math.PI, y: 8 },
+            leftHand: { turn: 0.2, x: 5 },
+            rightHand: { turn: -0.2, x: -5 },
+          },
+        },
+      ],
+    },
+    // She draws the deepest breath that a bell has ever drawn.
+    "windup trick": {
+      pose: {
+        ...upright,
+        bell: { tall: -0.14, wide: 0.06, y: 8, turn: 0.1 },
+        cap: { y: 5 },
+        leftHand: { turn: 0.3 },
+        rightHand: { turn: -0.3 },
+      },
+      steps: 7,
+      ease: easeOut,
+      next: [
+        { after: 8, steps: 34, ease: swingOver, pose: swollen },
+        {
+          after: SWELL_STEPS - STILL_STEPS,
+          steps: 9,
+          ease: overshoot,
+          pose: drawnUp,
+        },
+      ],
+    },
+    "windup again": {
+      pose: clapped,
+      steps: 2,
+      next: [
+        { after: 7, steps: 22, ease: swingOver, pose: swollen },
+        {
+          after: AGAIN_STEPS - STILL_STEPS,
+          steps: 9,
+          ease: overshoot,
+          pose: drawnUp,
+        },
+      ],
+    },
+    // Straight down, mouth first, with her cap flying after her.
+    strike: {
+      pose: {
+        inside: HIDDEN,
+        smear: {},
+        bell: { tall: 0.22, wide: -0.1, y: 2 },
+        cap: { y: -12, tall: 0.06 },
+        band: { y: -2 },
+        clapper: { y: 18 },
+        leftHand: { turn: 2.7, wide: 0.1, tall: 0.5 },
+        rightHand: { turn: -2.7, wide: 0.1, tall: 0.5 },
+      },
+      steps: 4,
+    },
+    // She rings with it from top to bottom.
+    rest: {
+      pose: clapped,
+      steps: 2,
+      next: [
+        {
+          after: 6,
+          steps: 14,
+          ease: overshoot,
+          pose: {
+            ...upright,
+            bell: { tall: -0.14, wide: 0.1, y: 24 },
+            leftTail: HIDDEN,
+            rightTail: HIDDEN,
+            cap: { y: 15, turn: 0.2, x: 5, tall: -0.04 },
+            band: { y: 11, turn: 0.12 },
+            clapper: { y: -34 },
+            leftHand: { turn: 0.95, y: 14 },
+            rightHand: { turn: -0.95, y: 14 },
+          },
+        },
+      ],
+    },
   },
-  stirs({
-    foe: { mood, moodSteps },
-    time,
-  }): ReturnType<FoeGlass["stirs"] & {}> {
-    if (mood !== "idle") {
-      const rung = mood === "rest" ? Math.exp(-moodSteps / 26) : 0
-      const strain = mood === "windup" ? moodSteps / 40 : 0
+  acts: (foe) => {
+    if (foe.attack === "hail" && (foe.reign?.hails ?? 0) <= SINGS)
+      return "sings"
+    return foe.mood === "windup" && isAgain(foe) ? "again" : foe.attack
+  },
+  stirs({ foe, time, ahead }): ReturnType<FoeGlass["stirs"] & {}> {
+    const { mood, moodSteps, attack } = foe
+    if (mood === "strike") {
+      return { smear: { tall: Math.sin(time * 2) * 0.08 } }
+    }
+    if (mood === "rest") {
+      const rung = Math.exp(-moodSteps / 18)
+      const shakes = Math.sin(moodSteps * 1.3) * rung
+      const tug = tugOf(foe)
+      const woozy = Math.sin(moodSteps * 0.1) * Math.min(1, moodSteps / 24)
+      const trembles = Math.sin(moodSteps * 2.1) * tug
       return {
         bell: {
-          turn:
-            Math.sin(moodSteps * 0.8) * (rung * 0.14 + strain * 0.05) +
-            (mood === "rest" ? Math.sin(time * 0.1) * 0.03 : 0),
+          turn: shakes * 0.09 + woozy * 0.06 + trembles * 0.025,
+          y: -tug * 20,
+          tall: shakes * 0.1 + tug * 0.36,
+          wide: -shakes * 0.1 - tug * 0.15,
         },
+        cap: { y: -tug * 8, turn: woozy * 0.06 },
+        leftHand: { turn: -tug * 0.7 + woozy * 0.2, tall: tug * 0.5 },
+        rightHand: { turn: tug * 0.7 + woozy * 0.2, tall: tug * 0.5 },
+        clapper: { turn: shakes * 0.8 },
       }
     }
+    if (mood === "windup") {
+      const still = stillAt(foe)
+      const held = moodSteps < still ? (moodSteps / still) ** 2 : 0
+      const hums = Math.sin(moodSteps * 2.2) * held
+      const isOver = attack !== "trick" && moodSteps > SWINGS.stands
+      // As on a rope: she tips, and her hands keep her there.
+      const tips =
+        isOver && moodSteps < still
+          ? Math.sin((moodSteps - SWINGS.stands) * 0.3)
+          : 0
+      // She leans after whoever she hangs over.
+      const leans = attack === "trick" ? clamp(ahead * 0.02, -0.2, 0.2) : 0
+      return {
+        bell: {
+          turn: hums * 0.022 + tips * 0.08 - leans,
+          // She takes in a little more, and a little more.
+          wide: hums * 0.018 + (attack === "trick" ? held * 0.12 : 0),
+        },
+        eyes: { turn: -tips * 0.08 },
+        leftHand: { turn: hums * 0.1 + tips * 0.3 },
+        rightHand: { turn: -hums * 0.1 + tips * 0.3 },
+        inside: { tall: hums * 0.1 },
+      }
+    }
+    if (attack === "hail") {
+      const isLoud = (foe.reign?.hails ?? 0) <= SINGS
+      const swing = isLoud ? Math.sin(time * 0.75) : 0
+      return {
+        bell: { turn: swing * 0.13 },
+        clapper: { turn: -swing * 0.7 },
+        mouth: { tall: Math.sin(time * 1.5) * (isLoud ? 0.14 : 0) },
+      }
+    }
+    // She sways as she goes, and her skirt comes after her.
+    const sway = Math.sin(time * 0.07)
     return {
-      bell: { turn: Math.sin(time * 0.07) * 0.08 },
-      leftHand: { turn: Math.sin(time * 0.06) * 0.25 },
-      rightHand: { turn: -Math.sin(time * 0.06 + 0.8) * 0.25 },
+      bell: {
+        turn: sway * 0.09 + clamp(ahead * 0.03, -0.25, 0.25),
+        y: Math.sin(time * 0.14) * 4,
+        tall: Math.sin(time * 0.14 + 0.6) * 0.025,
+      },
+      hem: { turn: Math.sin(time * 0.07 - 0.8) * 0.05 },
+      clapper: { turn: -sway * 0.3 },
+      leftHand: { turn: Math.sin(time * 0.06) * 0.3 },
+      rightHand: { turn: -Math.sin(time * 0.06 + 0.8) * 0.3 },
     }
   },
   glow: { color: "#2a8aa0", floor: "#5ae0d0" },

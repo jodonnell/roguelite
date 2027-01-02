@@ -7,6 +7,7 @@ import { lamplighter } from "./lamplighter"
 import { lastFair } from "./lastFair"
 import { latePost } from "./latePost"
 import { nightPorter } from "./nightPorter"
+import { hearPieces, stepPieces } from "./pieces"
 import type { Power } from "./power"
 import { skittleAlley } from "./skittleAlley"
 import { sundayBell } from "./sundayBell"
@@ -33,6 +34,7 @@ const awake = ({ gear }: Run) =>
 
 export const stepPowers = (run: Run) => {
   if (run.ending) return
+  stepPieces(run)
   for (const { power, count } of awake(run)) power.step?.(run, count)
 }
 
@@ -51,5 +53,6 @@ export const takesHit = (run: Run): boolean =>
 
 export const hearPowers = (run: Run) => {
   for (const { power, count } of awake(run)) power.hear?.(run, count)
+  hearPieces(run)
   run.gear.powers.hasStruck = false
 }

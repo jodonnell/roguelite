@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
+import { goesLine } from "@/src/draw/hunter/telling"
 import { enterRoom } from "@/src/sim/doors"
 import { isBat, REACH, vespergilt } from "@/src/sim/foes/vespergilt"
 import { farthestFrom } from "@/src/sim/hunter/flight"
-import { holdersOf, isHere, sightOf } from "@/src/sim/hunter/hunter"
+import { holdersOf, isHere, sightOf, WORTH_IT } from "@/src/sim/hunter/hunter"
 import { hurtFoe } from "@/src/sim/hurt"
 import { onward } from "@/src/sim/descent"
 import { createLegacy, endRun } from "@/src/sim/legacy"
@@ -167,10 +168,24 @@ describe("the hunter in the room of the hero", () => {
     expect(whats(events)).not.toContain("comes")
   })
 
-  it("is after whoever walks in on it, however little gold they have", () => {
+  it("lets whoever has too little gold go by, and says why", () => {
+    const run = emptyCastle()
+    expect(apart(run, 1)).toBe(true)
+    run.gold = WORTH_IT - 1
+    const hunter = huntOf(run)
+    hunter.appetite = 1
+    const [{ door }] = run.castle.rooms[hunter.room].exits
+    enterRoom(run, hunter.room, door)
+    const events = playUntil(run, () => !isHere(run), {}, 3000)
+    expect(whats(events)).toContain("leaves")
+    expect(hunter.hunts).toBe(0)
+    expect(goesLine(run)).toContain(`${WORTH_IT}`)
+  })
+
+  it("is after whoever walks in on it with enough", () => {
     const run = emptyCastle()
     expect(apart(run, 2)).toBe(true)
-    run.gold = 0
+    run.gold = WORTH_IT
     const hunter = huntOf(run)
     expect(hunter.mood).toBe("prowls")
     const [{ door }] = run.castle.rooms[hunter.room].exits

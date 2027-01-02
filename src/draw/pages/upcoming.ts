@@ -17,6 +17,7 @@ export type PageName =
   | "options"
   | "bindings"
   | "debug"
+  | "monsters"
 
 /**
  * What each page can lead to, the likeliest first. All others needn't be on the graphics
@@ -40,7 +41,8 @@ export const NEXT: Readonly<
   pause: ["options"],
   options: ["bindings", "debug"],
   bindings: ["options"],
-  debug: ["options"],
+  debug: ["options", "monsters"],
+  monsters: ["debug"],
   cards: [],
   passage: [],
   "ending run": ["summary", "belfry", "homecoming", "daily"],
@@ -69,10 +71,11 @@ export const createUpcoming = (
   title: TitleName,
   now: () => number = () => performance.now(),
 ) => {
-  /** The debug page has no glass of its own, and nobody hears the opening twice. */
+  /** The debug pages have no glass of their own, and nobody hears the opening twice. */
   const platesOf = (names: readonly PageName[]): readonly PlateName[] =>
     names.flatMap((name) => {
-      if (name === "debug" || (name === "opening" && hasFamily)) return []
+      if (name === "debug" || name === "monsters") return []
+      if (name === "opening" && hasFamily) return []
       return name === "title" ? title : name
     })
   const onTheWay = hasFamily

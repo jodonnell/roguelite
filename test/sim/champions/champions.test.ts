@@ -64,7 +64,7 @@ describe.each(names)("the champion of the kind %s", (name) => {
     const { run, foe } = meet(name)
     untilTrick(run, foe)
     // Past the moment in which some of them can't be touched.
-    playUntil(run, () => foe.moodSteps > 32)
+    playUntil(run, () => foe.moodSteps > 32 && foe.safeSteps === 0)
     if (kindOf(name).guards?.(foe, run, 1)) return
     const { health, vx } = foe
     hurtFoe(run, foe, 5, 1)
