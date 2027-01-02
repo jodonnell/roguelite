@@ -28,7 +28,7 @@ const HIGH = 3.4 * CELL
 /** This far over its place, or aside of the hero, its ball would be out of the picture. */
 const TOO_HIGH = 1.2 * CELL
 const SETTLES = 0.45
-const FARTHEST = 8.5 * CELL
+const FARTHEST = 12 * CELL
 /** Empty, it sinks until it is as high as this. */
 const LOW = 0.5 * CELL
 const TOP_SPEED = 3.6
