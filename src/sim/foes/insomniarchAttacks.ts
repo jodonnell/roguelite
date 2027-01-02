@@ -5,6 +5,7 @@ import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { Foe, Part } from "./foe"
 import { loudestIn, setVigil, sideOf, vigilOf } from "./insomniarchEars"
+import { FORM_STEPS, FORMS } from "./insomniarchForms"
 import { sendSheep, snuffClocks, throwAlarm } from "./insomniarchNight"
 
 type Attack = Readonly<{
@@ -23,13 +24,13 @@ export const antic = (foe: Foe, run: Run, what: string, x = foe.x) => {
 
 /** The snuffer is a brass cone as large as a hero. */
 export const CONE = { half: 66, high: 150 }
-const HANGS = 470
+const HANGS = 520
 const FALLS = 9
 const SNUFF_STRIKE = 13
 /** From then on it goes where it goes, whatever he hears. */
 const IS_SET = 0.52
 /** It hangs on a pole, so he stands between so near and so far of it. */
-const POLE = { near: 1.9 * CELL, far: 3.3 * CELL }
+const POLE = { near: 2.1 * CELL, far: 3.3 * CELL }
 const STRIDE = 12
 
 /** The long crook goes along the floor on one side of him. */
@@ -70,7 +71,7 @@ const standBy = (foe: Foe, run: Run, near: number, far: number) => {
 }
 
 const snuff: Attack = {
-  windupSteps: 68,
+  windupSteps: 74,
   warn(foe, run, part) {
     const { cone, isHoppedOn } = vigilOf(foe)
     if (isHoppedOn) {
@@ -100,7 +101,7 @@ const snuff: Attack = {
 }
 
 const crook: Attack = {
-  windupSteps: 62,
+  windupSteps: 70,
   warn(foe, run, part) {
     followNoise(foe, run, part)
     standBy(foe, run, 1.6 * CELL, 3 * CELL)
@@ -122,7 +123,7 @@ const sendOne = (foe: Foe, run: Run) => {
 }
 
 const sheep: Attack = {
-  windupSteps: 54,
+  windupSteps: 62,
   warn(foe) {
     foe.vx = 0
   },
@@ -142,7 +143,7 @@ const sheep: Attack = {
 /** One comes down on the hero, and one where many would run to. */
 const ASIDE = [0, 3.2 * CELL]
 const clocks: Attack = {
-  windupSteps: 62,
+  windupSteps: 70,
   warn(foe) {
     foe.vx = 0
   },
@@ -165,7 +166,7 @@ const clocks: Attack = {
 const SWAYS_FROM = 0.3
 const TOPPLES = 15
 /** So long he is, from his feet to his cap. */
-export const LENGTH = 360
+const LENGTH = 420
 /** Where along him it hurts to be under him, and half as thick as he is. */
 const ALONG = [0.2, 0.44, 0.72, 1]
 const THICK = 72
@@ -178,7 +179,7 @@ const IS_COMING = 0.35
 
 /** He is so tired that he falls over, with all his length. */
 const topple: Attack = {
-  windupSteps: 78,
+  windupSteps: 84,
   warn(foe, run, part) {
     foe.vx = 0
     if (part < SWAYS_FROM) foe.facing = sideOf(foe, loudestIn(run))
@@ -233,6 +234,8 @@ const lengthOf = (foe: Foe): readonly Part[] => {
   })
 }
 
+/** So many steps before the blow comes his last sign, which is always the same. */
+export const LAST_SIGN = 11
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   snuff,
   crook,
@@ -248,40 +251,33 @@ export const crookAt = ({ x, facing, attack, mood, moodSteps }: Foe) => {
   return x + facing * (CROOK.from + (CROOK.to - CROOK.from) * part)
 }
 
-/** So far ahead of his feet his head is, as he bows or leans back. */
-const BOWS: Readonly<Record<string, number>> = {
-  "windup snuff": -50,
-  "strike snuff": 80,
-  "rest snuff": 110,
-  "windup topple": -130,
-  "windup crook": -80,
-  "strike crook": 10,
-  "rest crook": 100,
-  "rest deaf": -80,
-  "rest crack": -45,
-  "rest doze": 120,
-  "rest tired": 44,
-}
-const HEAD = { half: 142, high: 186, up: 290 }
+/** And where it comes to rest. */
+export const crookEndsAt = ({ x, facing }: Foe) => x + facing * CROOK.to
 
-/** His head, with an ear on either side of it. */
-const headOf = (foe: Foe): Box => {
-  const bow = BOWS[`${foe.mood} ${foe.attack}`] ?? 0
-  const x = foe.x + foe.facing * bow
-  const bottom = foe.y - HEAD.up
+/** What of him is above this can be hit wherever he bends, leans or stretches it. */
+const ABOVE = 170
+const formOf = (foe: Foe): Box => {
+  const { x, y, facing, mood, attack, moodSteps } = foe
+  const forms = FORMS[`${mood} ${attack}`] ?? FORMS.idle
+  const at = clamp(moodSteps / FORM_STEPS, 0, forms.length - 1)
+  const [from, to] = [forms[Math.floor(at)], forms[Math.ceil(at)]]
+  const [behind, ahead, above] = from.map(
+    (value, i) => value + (to[i] - value) * (at % 1),
+  )
   return {
-    left: x - HEAD.half,
-    right: x + HEAD.half,
-    top: bottom - HEAD.high,
-    bottom,
+    left: x - (facing > 0 ? behind : ahead),
+    right: x + (facing > 0 ? ahead : behind),
+    top: y - above,
+    bottom: y - Math.min(ABOVE, above / 2),
   }
 }
 
 /** What he has beside his body: his head, the snuffer as it falls, or the crook. */
 export const partsOf = (foe: Foe): readonly Part[] => {
   const { attack, mood } = foe
-  if (attack === "topple" && mood !== "windup") return lengthOf(foe)
-  const parts: Part[] = [{ box: headOf(foe), hurts: false }]
+  const parts: Part[] = [{ box: formOf(foe), hurts: false }]
+  if (attack === "topple" && mood !== "windup")
+    return [...lengthOf(foe), ...parts]
   const { cone } = vigilOf(foe)
   if (foe.attack === "snuff" && foe.mood === "strike" && cone) {
     const { x, y } = cone
