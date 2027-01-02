@@ -131,7 +131,7 @@ export const doorPassed = (
 
 /** Under open sky nobody flies out of the picture, where there is no door up there. */
 export const stayUnderSky = ({ hero, rooms, at }: Run) => {
-  if (hero.y >= hero.height) return
+  if (hero.isGrounded || hero.y >= hero.height) return
   if (rooms[at].doors.some(({ side }) => side === "top")) return
   hero.y = hero.height
   hero.vy = Math.max(0, hero.vy)
