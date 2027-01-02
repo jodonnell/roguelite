@@ -78,7 +78,7 @@ describe("the skylurk", () => {
     const shut = wide()
     playUntil(run, () => (beamOf(lurkIn(run))?.lift ?? 0) > 0)
     expect(wide()).toBeGreaterThan(shut * 1.5)
-    playUntil(run, () => mood(run) === "strike")
+    playUntil(run, () => mood(run) === "rest")
     expect(wide()).toBe(shut)
   })
 

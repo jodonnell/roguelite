@@ -56,8 +56,10 @@ const DANGLES = 46
 const TOO_HEAVY = 4
 const BITE = 26
 
+/** For so long they are still on their way as it strikes. */
+const SHUTS_IN = 3
 /** Its open shutters stand out like wings, this far from its middle. */
-const WING = { from: 90, to: 204, top: 300, bottom: 14 }
+const WING = { from: 90, to: 228, top: 300, bottom: 14 }
 
 /** Over a door in the floor there is a row of platforms, so many rows from the end. */
 const HATCH = 2
@@ -88,7 +90,8 @@ export const beamOf = ({
 }
 
 const wingsOf = (foe: Foe): Part[] => {
-  if (!beamOf(foe)?.open) return []
+  const isShutting = foe.mood === "strike" && foe.moodSteps < SHUTS_IN
+  if (!beamOf(foe)?.open && !isShutting) return []
   const { x, y } = foe
   const { from, to, top, bottom } = WING
   return [
