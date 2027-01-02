@@ -16,6 +16,7 @@ const LORDS: readonly FoeName[] = [
   "insomniarch",
   "notarantula",
   "stenotaph",
+  "tallboyar",
 ]
 const STEPS = 3600
 const MOST_IN_A_ROW = 2

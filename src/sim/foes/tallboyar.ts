@@ -3,7 +3,7 @@ import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { CELL } from "@/src/sim/grid"
 import { startMove } from "@/src/sim/hero"
-import { draw } from "@/src/sim/random"
+import { draw, pick } from "@/src/sim/random"
 import { openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, type Part, setMood } from "./foe"
@@ -19,7 +19,6 @@ import {
   ASLEEP,
   cuffBox,
   isGaping,
-  isOpenLock,
   frontOf,
   stoodOn,
   LIP,
@@ -33,7 +32,7 @@ import {
   tallOf,
 } from "./tallboyarBody"
 
-const HEALTH = 740
+const HEALTH = 1780
 
 /** He opens his eyes, one pair after the other, from the floor to his hat. */
 export const WAKE_STEPS = 110
@@ -42,21 +41,21 @@ export const BURST_STEPS = 46
 /** So long he gasps once somebody has answered him, and all blows do more. */
 const GASP_STEPS = 130
 const GASP_SOFT = 1.6
-/** As he leans over, the lids of his locks swing wide open. */
+/** As he leans over, they do even more. */
 const LEAN_SOFT = 2
 
 const IDLE_STEPS = [34, 24, 16] as const
 
 /** What he does first in each storey, one at a time. Then it is as he likes. */
 const FRESH: Readonly<Record<number, readonly AttackName[]>> = {
-  0: ["shuts", "grabs", "drops"],
-  1: ["leans", "shuts", "grabs"],
-  2: ["shuts", "leans", "grabs"],
+  0: ["shuts", "grabs", "leans", "drops"],
+  1: ["leans", "drops", "shuts", "grabs"],
+  2: ["shuts", "leans", "drops", "grabs"],
 }
 const KNOWN: Readonly<Record<number, readonly AttackName[]>> = {
-  0: ["shuts", "grabs"],
-  1: ["shuts", "grabs", "leans", "leans"],
-  2: ["shuts", "shuts", "grabs", "leans", "leans"],
+  0: ["shuts", "grabs", "drops", "leans"],
+  1: ["shuts", "grabs", "drops", "leans"],
+  2: ["shuts", "grabs", "drops", "leans"],
 }
 
 /** A lock that would hold by less than this gives way: nobody has to come back for it. */
@@ -67,20 +66,15 @@ const NONE = 1e-6
 const LEFT_AT_END = 1 / 6
 
 const choose = (foe: Foe, run: Run, tall: Tall): AttackName => {
-  const suits = (name: AttackName) => ATTACKS[name].suits?.(tall, run) ?? true
+  const suits = (name: AttackName) =>
+    name !== foe.solo && (ATTACKS[name].suits?.(tall, run) ?? true)
   const recalled = openingOf(foe, run)
   if (recalled && isAttack(recalled) && suits(recalled)) return recalled
   // Whoever stands on a drawer of his for long is soon to be rid of.
-  if (foe.turns > 2 && foe.solo !== "shuts" && suits("shuts") && draw(run, 2))
-    return "shuts"
+  if (foe.turns > 2 && suits("shuts") && draw(run, 3) === 0) return "shuts"
   const fresh = FRESH[tall.storey][foe.turns]
   if (fresh && suits(fresh)) return fresh
-  const all = KNOWN[tall.storey].filter(
-    (name) => suits(name) && name !== foe.solo,
-  )
-  if (all.length > 0) return all[draw(run, all.length)]
-  // Who stands on nothing of his has little to fear from a drawer, but all from mothballs.
-  return "drops"
+  return pick(run, KNOWN[tall.storey].filter(suits))
 }
 
 /** His breath is gone, and he does nothing for a while. */
@@ -251,39 +245,40 @@ const coverLock = (foe: Foe, run: Run, lock: number) => {
   run.events.push({ type: "tall", what: "covers", x, y })
 }
 
+/** Whether all locks of this storey have had enough, and there is another one. */
+const isStoreyWon = ({ left, storey }: Tall) =>
+  storey < 2 && LOCKS.every((one, i) => one.storey !== storey || left[i] === 0)
+
 /**
- * Takes what he has lost since the last step from the lock that it was struck at. None
- * gives more than it has, so there is always another one to get to.
+ * Takes what he has lost since the last step from the lock that it was struck at. What is
+ * more than that one still holds goes on to the next, so that no blow is wasted.
  */
 const settleLocks = (foe: Foe, run: Run) => {
   const tall = tallOf(foe)
   const whole = tall.left.reduce((sum, left) => sum + left, 0) - LEFT_AT_END
   const lost = whole - foe.health / HEALTH
   if (lost < NONE) return
-  const { at, storey } = tall
+  const { at } = tall
+  const left = [...tall.left]
+  const next = LOCKS.map((_, i) => i).filter((i) => i !== at)
+  let more = lost
+  for (const i of [at, ...next]) {
+    const taken = Math.min(left[i], more)
+    left[i] -= taken
+    more -= taken
+  }
   // The crumb that is all of him that is left holds, or he would fight on without health.
   const isLast = whole - tall.left[at] < NONE
-  const crumb = isLast ? 0 : CRUMB
-  const left = tall.left.map((one, i) =>
-    i === at ? (one - lost < crumb ? 0 : one - lost) : one,
-  )
+  if (!isLast && left[at] < CRUMB) left[at] = 0
   foe.tall = { ...tall, left }
   foe.health = HEALTH * (left.reduce((sum, one) => sum + one, 0) - LEFT_AT_END)
   if (left[at] > 0) return
-  const isWon = LOCKS.every((one, i) => one.storey !== storey || left[i] === 0)
-  if (isWon) burst(foe, run)
-  else coverLock(foe, run, at)
+  if (!isStoreyWon(tallOf(foe))) coverLock(foe, run, at)
+  while (isStoreyWon(tallOf(foe))) burst(foe, run)
 }
 
 /** He hits so many times as hard, the higher one has come. */
-const FURY = [1, 1.25, 1.5]
-
-/** As he bursts or wakes his lids are shut, and else where nobody stands, unless he gapes. */
-const isShut = (foe: Foe) => {
-  const tall = tallOf(foe)
-  const isBusy = foe.attack === "wake" || foe.attack === "burst"
-  return isBusy || !isOpenLock(tall, tall.at)
-}
+const FURY = [1, 1.1, 1.2]
 
 const partsOf = (foe: Foe): Part[] => {
   const tall = tallOf(foe)
@@ -345,21 +340,18 @@ export const tallboyar: FoeKind = {
   health: HEALTH,
   weight: 1000,
   fury: ({ cracks }) => FURY[cracks],
-  touch: 34,
+  touch: 24,
   gold: 220,
   isBoss: true,
   flies: true,
   isHollow: true,
-  isStone: true,
   isBodyHarmless: () => true,
   parts: partsOf,
-  guards: isShut,
-  isOutOfReach: isShut,
-  yields: (foe) => (isShut(foe) ? 0.02 : 1),
   softness(foe) {
     const { gasps } = tallOf(foe)
     if (gasps > 0) return GASP_SOFT
-    return foe.attack === "leans" && foe.mood === "windup" ? LEAN_SOFT : 1
+    const isLeaning = foe.attack === "leans" && foe.mood === "windup"
+    return isLeaning && isGaping(tallOf(foe)) ? LEAN_SOFT : 1
   },
   opening(foe) {
     const { attack, mood, moodSteps } = foe
@@ -391,6 +383,7 @@ export const tallboyar: FoeKind = {
       foe.attack = "wake"
       foe.tall = ASLEEP
     }
+    if (foe.attack === "wake") foe.safeSteps = 2
     live(foe, run)
     settleLocks(foe, run)
     throwUp(foe, run)
