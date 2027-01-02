@@ -1,7 +1,6 @@
 # The Butlerfly, as the star of a film
 
-Strips: [before](../shots/anim-butlerfly/before.jpg) and [now](../shots/anim-butlerfly/now.jpg). To film all nine attacks in a
-row: `npm run film butlerfly-does-all`.
+Strips: [before](../shots/anim-butlerfly/before.jpg), [now](../shots/anim-butlerfly/now.jpg). `npm run film butlerfly-does-all`.
 
 **What he does now**
 
@@ -25,9 +24,8 @@ row: `npm run film butlerfly-does-all`.
   fight, was 1.5) and from above (1.0, was 1.3).
 - Motion: alive 66% (was 6%). Told 66% in the mean of his nine attacks (was 38%): **not quite double**, and least before he
   soars, 47% (was 56%), as he makes himself small there instead of wide.
-- **Frame time is over the limit of 5% with several of him.** Four in one room: 8.0 ms, was 6.7 (+18%), without a graphics
-  card. There is only ever one, and that is within what I can measure: 9.1, 8.3 and 6.3 ms before, 8.6, 8.4 and 6.9 now.
-  His scripts were trimmed after that, and not timed again in the whole game.
+- **Frame time is over the limit of 5% with several of him.** Four in one room: 8.3 ms, was 7.3 (+13%), without a graphics
+  card. With one, and there is only ever one, no difference can be measured: 5.9 ms, was 6.0.
 - Looked at in about eleven rounds: strips of all he does, 12 scenes filmed in his room, and as small as on a far TV.
 
 **Also changed**
@@ -39,4 +37,4 @@ row: `npm run film butlerfly-does-all`.
 **Seen outside of this job, and left**
 
 - What he throws still has the red edge and the red rings on the floor that all shots have (`danger/warnings.ts`).
-- The task named `boss-butlerfly.md`, which isn't on any branch. I read `butler-fight.md` and `stand-butler.md` instead.
+- `boss-butlerfly.md`, which the task names, is on no branch. I read `butler-fight.md` and `stand-butler.md`.
