@@ -47,7 +47,7 @@ const PLUNGES = 1.7
 const CROSS_DAMAGE = 6
 const CROSS_PUSH = 0.6
 /** In a chord each only stings once, and stays as long as it takes to call for a lift. */
-const CHORD_DAMAGE = 2
+const CHORD_DAMAGE = 1.4
 const CHORD_STAYS = 14
 
 /** They are there nearly with the dab, as one blow. */
