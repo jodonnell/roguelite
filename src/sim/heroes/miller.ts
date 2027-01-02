@@ -11,8 +11,8 @@ export const miller: HeroKind = {
     ...PLAIN_STATS,
     leisure: 1.3,
     health: 200,
-    // So much flour is soft.
-    tender: 0.75,
+    // He rolls into the thick of it, and so much flour is soft.
+    tender: 0.9,
     speed: 6.8,
     weight: 2.4,
     poise: 12,
