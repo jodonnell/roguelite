@@ -20,7 +20,7 @@ export const candleback: Champion = {
   greeting: "It is my birthday. Again.",
   size: 1.25,
   crown: 30,
-  health: 10,
+  health: 7.5,
   gold: 45,
   trick: {
     windupSteps: 50,
