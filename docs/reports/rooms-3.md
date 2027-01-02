@@ -26,11 +26,13 @@ monsters. The whale went from 57 to 38 health lost, and from 33 to 78 % cleared.
 
 | Room        | Health lost | Cleared    |     | Room           | Health lost | Cleared   |
 | ----------- | ----------- | ---------- | --- | -------------- | ----------- | --------- |
-| Pincushion  | 26 → 21     | 78 → 83 %  |     | doubleBed      | 46 → 38     | 61 → 72 % |
+| Pincushion  | 26 → 18     | 78 → 89 %  |     | doubleBed      | 46 → 38     | 61 → 72 % |
 | nurseryLine | 20 → 4      | 89 → 100 % |     | hangingLamps\* | 25 → 28     | 82 → 84 % |
-| mendingRoom | 27 → 31     | 83 → 83 %  |     | dollsHouse\*   | 43 → 42     | 56 → 53 % |
+| mendingRoom | 27 → 24     | 83 → 89 %  |     | dollsHouse\*   | 43 → 42     | 56 → 53 % |
 | dormitory\* | 23 → 24     | 93 → 87 %  |     | ironingDay     | 24 → 9      | 83 → 94 % |
 
 Differences of a few points are chance. Shared files: a line in `trial.ts` (words hang where the first room has space), and
 `wayBack.ts`, which took no landing on a slope for a sure one. Found and left: since the camera came nearer, `npm run sheets
 rooms` leaves black patches in large rooms, probably as `MOST_HOLES` in `scripts/sheets/rooms.ts` is too few. I saw none in the films.
+Worth knowing: `buildAnew` in `castle.ts` goes on forever if no castle fits. It did while the Pincushion had no wall high enough
+for a great door. Now 400 castles of this area take as long as before, and a test holds it.
