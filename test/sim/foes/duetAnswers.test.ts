@@ -25,6 +25,12 @@ import {
  * are the ways to earn a better one: they hit each other, or are stopped in time.
  */
 
+/** Whether the hero stands right at its feet. */
+const crowded = (isBeside: boolean): Foe["crowd"] => ({
+  ...{ near: 0, was: 0, hasCaught: false, hasCome: false },
+  ...{ isBeside, isUnder: false },
+})
+
 const stateOf = ({ mood, attack }: Foe) => `${mood} ${attack}`
 const isQuarrel = (run: Run) =>
   pairOf(run).every((foe) => stateOf(foe) === "rest quarrel")
@@ -439,10 +445,20 @@ describe("each hero's knack has its moment with the pair", () => {
     expect(stateOf(bellows)).toBe("idle ready")
   })
 
+  it("but not from right at its feet", () => {
+    const run = inFight()
+    const [bellows] = pairOf(run)
+    Object.assign(bellows, { mood: "windup", attack: "barge", moodSteps: 0 })
+    bellows.crowd = crowded(true)
+    hurtFoe(run, bellows, 10, 1, { kind: "knack", isMighty: true })
+    expect(stateOf(bellows)).toBe("windup barge")
+  })
+
   it("and does so again only once that one has got to an attack", () => {
     const run = inFight()
     const [bellows] = pairOf(run)
     const isFelledAgain = () => {
+      bellows.crowd = crowded(false)
       Object.assign(bellows, { mood: "windup", attack: "barge", moodSteps: 0 })
       hurtFoe(run, bellows, 10, 1, { kind: "knack", isMighty: true })
       return bellows.attack === "flat"
