@@ -56,30 +56,34 @@ import { isHeavy } from "./yarn/heavy"
  * The moat angler wears a boat, and all that it fights with is on top of it. The oar
  * flips a foe up there, or splashes something out of the moat if that is too heavy, and
  * the next press of the attack throws the top one. The button takes more foes on, or
- * fishes for as long as it is held.
+ * fishes for as long as it is held. The fuller the boat, the harder it throws: so whoever
+ * throws each thing as it comes does little, and whoever loads up first does a lot.
  * What isn't thrown takes a hit each, in place of the angler. What came out of the moat
  * then flies at whoever did that, and does there what it does when it is thrown: so it
- * matters what is on top. A tap of the button turns the load, or changes what bites next. Instead of a dash it
- * dives into the moat, and comes up under a foe.
+ * matters what is on top. A tap of the button turns the load. Instead of a dash it dives
+ * into the moat, and comes up under a foe.
  */
 
 export type AnglerKnack = {
   of: "angler"
   /**
    * In a "drop" it comes down head first, to "dive" where it lands. In a "hook" its
-   * line flies at a foe, and in a "reel" that pulls it over.
+   * line flies at a foe, and in a "reel" that pulls it over. In a "heave" it leans back
+   * with all that is on the boat, to throw.
    */
-  phase: "calm" | "scoop" | "fish" | "hook" | "reel" | "drop" | "dive"
+  phase: "calm" | "scoop" | "fish" | "hook" | "reel" | "heave" | "drop" | "dive"
   steps: number
   /** What is on the boat, from the bottom to the top. */
   boat: Load[]
   tosses: Toss[]
   /** Steps of fishing until something bites. It is the same fish after a pause. */
   bite: number
-  /** How many things it has fished up, or let go by: that says what is next. */
+  /** How many things it has fished up: that says what is next. */
   fished: number
   /** What is at the end of its line, while that flies or pulls. */
   hook: Hook | null
+  /** Where it throws: what was held as it began to. */
+  aim: "ahead" | "up" | "down"
   /** Steps since the last throw, and since it last came up out of the moat. */
   sinceThrow: number
   sinceSurfaced: number
@@ -152,6 +156,18 @@ const LOB = { vx: 5, vy: -25 }
 export const AIMS_WITHIN = 900
 const SOONEST_THERE = 6
 const HARDEST = 24
+/** Up there it looks so far aside, and throws harder, as it has to. */
+const ASIDE_WITHIN = 560
+const HARDEST_UP = 34
+const CLIMBS = 17
+/** It leans back for so long, and one step longer for each thing on the boat. */
+const HEAVE_STEPS = 3
+const HEAVES_BACK = 26
+/** What a throw does, by how much was on the boat: one thing, two, or all three. */
+export const HEFTS = [0.5, 0.9, 1.3] as const
+/** So much more than its body it hits, as it is drawn larger too. */
+const GRAZES = [8, 14, 22] as const
+const HEAVY_FREEZE = 9
 const TOSS_STEPS = 80
 const HOP = -11
 const DAZED_STEPS = 40
@@ -294,16 +310,6 @@ const turnLoad = (state: AnglerKnack, run: Run) => {
 /** What comes up out of the moat next. */
 export const nextUp = ({ fished }: AnglerKnack) => MOAT[fished % MOAT.length]
 
-/** With one thing at most on the boat there is nothing to turn but the moat. */
-const turnOver = (state: AnglerKnack, run: Run) => {
-  if (state.boat.length > 1) {
-    turnLoad(state, run)
-    return
-  }
-  state.fished += 1
-  tell(run, "turn", 0, run.hero)
-}
-
 const useBoat = (state: AnglerKnack, run: Run) => {
   const { hero } = run
   if (state.boat.length >= MOST_ON_BOAT) {
@@ -413,7 +419,7 @@ const fish = (state: AnglerKnack, run: Run) => {
   const wantsAway = hero.jumpWait > 0 || hero.dashWait > 0
   if (!hero.held.spell || !hero.isGrounded || wantsAway) {
     const isTap = !hero.held.spell && !wantsAway && state.steps <= TAP_STEPS
-    if (isTap) turnOver(state, run)
+    if (isTap && state.boat.length > 1) turnLoad(state, run)
     letGo(state, hero)
     return
   }
@@ -455,22 +461,57 @@ const wayTo = (
   body: Body,
   way: Direction,
   { vx, gravity }: Readonly<{ vx: number; gravity: number }>,
+  hardest = HARDEST,
 ) => {
   const far = Math.max(0, (foe.x - body.x) * way)
-  const steps = Math.max(SOONEST_THERE, far / vx)
   const down = foe.y - foe.height / 2 - (body.y - body.height / 2)
+  const climbs = hardest > HARDEST ? -down / CLIMBS : 0
+  const steps = Math.max(SOONEST_THERE, far / vx, climbs)
   const rise = down / steps - (gravity * steps) / 2
-  return { vx: far / steps, vy: Math.max(-HARDEST, Math.min(HARDEST, rise)) }
+  return { vx: far / steps, vy: Math.max(-hardest, Math.min(hardest, rise)) }
 }
 
-/** The way from something on the boat to the nearest foe ahead, as it flies. */
-const aimAt = (state: AnglerKnack, run: Run, load: Load, body: Body) => {
+/** Whoever is over or under the angler, the nearest first. */
+const upOrDown = (state: AnglerKnack, run: Run): Foe[] => {
   const { hero } = run
-  const { vx, vy } = FLIGHTS[load.look]
-  const foe = aheadIn(state, run).find(
-    ({ id }) => !(load.look === "foe" && load.foe === id),
-  )
-  return foe ? wayTo(foe, body, hero.facing, FLIGHTS[load.look]) : { vx, vy }
+  const isUp = state.aim === "up"
+  const aheadOf = ({ x }: Foe) => (x - hero.x) * hero.facing
+  const middle = ({ y, height }: Foe) => y - height / 2
+  const far = (foe: Foe) => Math.hypot(foe.x - hero.x, middle(foe) - hero.y)
+  return run.rooms[run.at].foes
+    .filter(
+      (foe) =>
+        !isAway(state, foe) &&
+        aheadOf(foe) > -foe.width / 2 &&
+        aheadOf(foe) < ASIDE_WITHIN &&
+        (isUp ? foe.y < hero.y - BOAT_HEIGHT : middle(foe) > hero.y) &&
+        !isWallBetween(run, foe),
+    )
+    .toSorted((a, b) => far(a) - far(b))
+}
+
+/** How one thing leaves the boat, as the `i`th that is thrown now. */
+const startOf = (
+  state: AnglerKnack,
+  run: Run,
+  load: Load,
+  body: Body,
+  i: number,
+) => {
+  const { hero } = run
+  const flight = FLIGHTS[load.look]
+  const isOther = ({ id }: Foe) => !(load.look === "foe" && load.foe === id)
+  if (state.aim === "ahead") {
+    const foe = aheadIn(state, run).find(isOther)
+    return apart(foe ? wayTo(foe, body, hero.facing, flight) : flight, i)
+  }
+  const foe = upOrDown(state, run).find(isOther)
+  if (state.aim === "up") {
+    return foe ? wayTo(foe, body, hero.facing, flight, HARDEST_UP) : LOB
+  }
+  return foe && !hero.isGrounded
+    ? apart(wayTo(foe, body, hero.facing, flight), i)
+    : { vx: TIP.vx + TIP.apart * i, vy: TIP.vy }
 }
 
 /** What is thrown along with others goes a little higher, and not as far. */
@@ -484,40 +525,50 @@ const apart = (
 })
 
 /** Throws one thing off the boat, which is the `i`th that is thrown now. */
-const throwOff = (state: AnglerKnack, run: Run, load: Load, i: number) => {
-  const { hero } = run
-  const { held, facing } = hero
+const throwOff = (
+  state: AnglerKnack,
+  run: Run,
+  load: Load,
+  i: number,
+  heft: number,
+) => {
   const body = bodyOf(run, load)
   if (!body) return
-  const { vx, vy } = held.down
-    ? { vx: TIP.vx + TIP.apart * i, vy: TIP.vy }
-    : held.up
-      ? LOB
-      : apart(aimAt(state, run, load, body), i)
+  const { vx, vy } = startOf(state, run, load, body, i)
   body.isGrounded = false
   state.tosses.push({
     ...load,
     snap: undefined,
     steps: 0,
     aboard: load.steps,
-    vx: facing * vx,
+    heft,
+    vx: run.hero.facing * vx,
     vy,
     hops: FLIGHTS[load.look].hops ?? 0,
     struck: load.look === "foe" ? [load.foe] : [],
   })
-  tell(run, "throw", 0.15, body)
+  tell(run, "throw", forceOf(heft), body)
+}
+
+/** It leans back with the load, which is seen, and throws from there. */
+const startHeave = (state: AnglerKnack, { hero }: Run) => {
+  hero.attackWait = 0
+  turn(hero)
+  state.aim = hero.held.down ? "down" : hero.held.up ? "up" : "ahead"
+  startMove(hero, "knack")
+  setPhase(state, "heave")
 }
 
 const throwLoad = (state: AnglerKnack, run: Run) => {
-  const { hero } = run
-  hero.attackWait = 0
   state.sinceThrow = 0
-  turn(hero)
-  const isAll = hero.held.down || isNet(run)
-  const count = isAll ? state.boat.length : 1
+  const isAll = state.aim === "down" || isNet(run)
+  const had = state.boat.length
+  const count = isAll ? had : Math.min(1, had)
   if (isNet(run)) tellSlung(run, count)
-  const thrown = state.boat.splice(state.boat.length - count).toReversed()
-  for (const [i, load] of thrown.entries()) throwOff(state, run, load, i)
+  const thrown = state.boat.splice(had - count).toReversed()
+  for (const [i, load] of thrown.entries()) {
+    throwOff(state, run, load, i, had - i)
+  }
 }
 
 /** A foe jumps off the boat, behind the angler. */
@@ -581,6 +632,8 @@ const carry = (state: AnglerKnack, run: Run) => {
   let high = state.phase === "dive" ? BOAT_AFLOAT : BOAT_HEIGHT
   let place = 0
   const stays = isCrew(state, run)
+  // It is swung back first, the top the farthest.
+  const back = state.phase === "heave" ? -hero.facing * HEAVES_BACK : 0
   const rocks = isRocking(state, hero) ? rockAt(state) * ROCKS_FAR : 0
   state.boat = state.boat.filter((load) => {
     const body = bodyOf(run, load)
@@ -588,7 +641,7 @@ const carry = (state: AnglerKnack, run: Run) => {
     load.steps += 1
     if (stays) load.steps = Math.min(load.steps, CREW_STEPS)
     place += 1
-    const aside = kick(run, load, body)
+    const aside = kick(run, load, body) + back * place
     const snap = lunge(load)
     const x =
       hero.x + aside + rocks + snap.x + hero.vx * (1 - SWAY * place) - body.x
@@ -681,17 +734,26 @@ const shield = (state: AnglerKnack, run: Run, harm: Harm): boolean => {
   return true
 }
 
+/** How strongly it is felt, by how full the boat was. */
+const forceOf = (heft: number) => 0.15 + (heft - 1) * 0.2
+
+/** The fuller the boat was, the harder it hits. */
+const strengthOf = ({ heft, isAnswer }: Toss) =>
+  isAnswer ? ANSWER_PART : heft ? HEFTS[heft - 1] : 1
+
 /** Hits all around something that flies. Tells whether it met anything. */
 const bowlOver = (
   state: AnglerKnack,
   run: Run,
   toss: Toss,
-  around: number,
+  spread: number,
   part = 1,
 ): boolean => {
   const body = bodyOf(run, toss)
   if (!body) return false
   const { left, right, top, bottom } = boxOf(body)
+  const { heft } = toss
+  const around = spread + (heft ? GRAZES[heft - 1] : 0)
   const box: Box = {
     left: left - around,
     right: right + around,
@@ -700,14 +762,16 @@ const bowlOver = (
   }
   const { foes } = run.rooms[run.at]
   const before = foes.map((foe) => ({ foe, health: foe.health }))
-  const strength = part * (toss.isAnswer ? ANSWER_PART : 1)
+  const strength = part * strengthOf(toss)
   const damage = ownStats(run).damage * FLIGHTS[toss.look].damage * strength
   const way: Direction = toss.vx < 0 ? -1 : 1
   const { struck } = toss
   const wayTo = () => way
   if (FLIGHTS[toss.look].eats) cutShots(run, box)
   state.breaks = FLIGHTS[toss.look].breaks ?? false
-  const how = { kind: "knack", flies: true, struck, wayTo } as const
+  const push = ownStats(run).push * (heft ? HEFTS[heft - 1] : 1)
+  const pushTo = () => push
+  const how = { kind: "knack", flies: true, struck, wayTo, pushTo } as const
   const hasMet = hitIn(run, box, () => damage, how)
   state.breaks = false
   for (const { foe, health } of before) {
@@ -772,14 +836,17 @@ const fly = (state: AnglerKnack, run: Run, toss: Toss): boolean => {
   if (hasHitWall) toss.vx *= -0.3
   const isStopped = toss.look === "foe" ? isDown : isDown || hasHitWall
   if (!isStopped && (!hasMet || pierces || toss.look === "foe")) return true
-  tell(run, "crash", 0.35, body)
+  tell(run, "crash", 0.2 + forceOf(toss.heft ?? 1), body)
+  if (hasMet && toss.heft === MOST_ON_BOAT) {
+    run.freeze = Math.max(run.freeze, HEAVY_FREEZE)
+  }
   const foe = toss.look === "foe" ? foeWith(run, toss.foe) : undefined
   bowlOver(state, run, toss, around)
   if (!foe) {
     return toss.look !== "foe" && !toss.isAnswer && turnBack(run, toss, body)
   }
   const way: Direction = toss.vx < 0 ? -1 : 1
-  const own = ownStats(run).damage * damage
+  const own = ownStats(run).damage * damage * strengthOf(toss)
   hurtFoe(run, foe, own, way, { kind: "knack" })
   dazeIfLight(foe, DAZED_STEPS)
   return foe.health > 0 && turnBack(run, toss, body)
@@ -795,6 +862,7 @@ export const angler: Knack<AnglerKnack> = {
     bite: BITE_STEPS,
     fished: 0,
     hook: null,
+    aim: "ahead",
     sinceThrow: 1000,
     sinceSurfaced: 1000,
     isSurfacing: false,
@@ -815,8 +883,7 @@ export const angler: Knack<AnglerKnack> = {
     const isAble = hero.move === "free" || isOver
     const throws = state.boat.length > 0 && !isReachingUp(run)
     if (isAble && hero.attackWait > 0 && throws) {
-      startMove(hero, "free")
-      throwLoad(state, run)
+      startHeave(state, run)
     }
     if (hero.move === "free" && hero.spellWait > 0) useBoat(state, run)
     for (const toss of state.tosses) {
@@ -837,6 +904,12 @@ export const angler: Knack<AnglerKnack> = {
     const { hero } = run
     if (state.phase === "fish") {
       fish(state, run)
+      return
+    }
+    if (state.phase === "heave") {
+      if (state.steps < HEAVE_STEPS + state.boat.length) return
+      letGo(state, hero)
+      throwLoad(state, run)
       return
     }
     if (state.phase === "hook" || state.phase === "reel") {

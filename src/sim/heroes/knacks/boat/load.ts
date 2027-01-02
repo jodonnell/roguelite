@@ -29,7 +29,7 @@ type Flight = Readonly<{
 
 /** How a foe flies that is thrown, or one of the things out of the moat. */
 export const FLIGHTS: Readonly<Record<"foe" | MoatName, Flight>> = {
-  foe: { vx: 25, vy: -6, gravity: 1.1, damage: 3.6, around: 60 },
+  foe: { vx: 25, vy: -6, gravity: 1.1, damage: 5.2, around: 60 },
   // Straight ahead, through all of them, and it eats what they have thrown.
   pike: {
     vx: 30,
@@ -86,6 +86,8 @@ export type Toss = Load & {
   struck: number[]
   /** For how long it had been on the boat. */
   aboard: number
+  /** How much was on the boat with it, itself as well. Without that it wasn't thrown. */
+  heft?: number
   /** It was hit on the boat, and flies at who did that. */
   isAnswer?: boolean
   /** It is on its way back since so many steps, from there. */

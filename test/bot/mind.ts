@@ -17,6 +17,7 @@ import {
   type AnglerKnack,
   isAway,
   nextUp,
+  HEFTS,
   SPLASH,
   staysOn,
   MOST_ON_BOAT,
@@ -200,6 +201,8 @@ const HELD_COST = 2
 const LANDS = 0.7
 /** What one more thing on the boat is worth, and the one that stops a lord, in blows. */
 const LOAD_WORTH = 0.9
+/** And for each, so much of what it adds to all the throws. */
+const FULL_WORTH = 0.6
 /** A boot that hops off one who is broad comes down on them again. */
 const HOPS_BACK = 0.8
 /** What it is worth that the next one can take what is coming, and a part of its throw. */
@@ -239,14 +242,19 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
     const isMeant = holds === "shot" ? isShotAt : holds === "blow" && isHit
     return part * kicks + (isMeant ? MEANT_WORTH : 0)
   }
-  const flight = (look: keyof typeof FLIGHTS, foes: readonly Foe[]) => {
+  const flight = (
+    look: keyof typeof FLIGHTS,
+    foes: readonly Foe[],
+    heft: number,
+  ) => {
     const { vx, damage: part, pierces, breaks, hops = 0 } = FLIGHTS[look]
     const isThere = (one: Foe) =>
       !isAway(state, one) && aheadOf(one) > 0 && aheadOf(one) < AIMS_WITHIN
     const row = foes.filter(isThere).toSorted((a, b) => aheadOf(a) - aheadOf(b))
     return row.slice(0, pierces ? 3 : 1).map((foe) => ({
       box: boxOf(foe),
-      damage: damage * part * (foe.width > BROAD ? 1 + hops * HOPS_BACK : 1),
+      damage:
+        damage * heft * part * (foe.width > BROAD ? 1 + hops * HOPS_BACK : 1),
       struck: [],
       after: Math.ceil(aheadOf(foe) / vx),
       isMighty: breaks,
@@ -269,8 +277,10 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
         }
         return [{ box: splash, damage, struck: [], after: 0 }]
       }
-      const [toss] = state.tosses
-      return state.sinceThrow === 0 && toss ? flight(toss.look, foes) : []
+      if (state.sinceThrow > 0) return []
+      return state.tosses
+        .filter(({ heft, steps }) => heft && steps <= 1)
+        .flatMap(({ look, heft = 1 }) => flight(look, foes, HEFTS[heft - 1]))
     },
     flips: () => (state.boat.length === 0 ? damage * FLIP_WORTH : 0),
     isUnder: () => state.phase === "dive",
@@ -287,7 +297,12 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
       return LOST_COST - answer * FLIGHTS[top.look].damage * LANDS
     },
     promise: () =>
-      damage * (state.boat.length * LOAD_WORTH + worthOfNext() * NEXT_WORTH),
+      damage *
+      (state.boat.reduce(
+        (sum, _, i) => sum + LOAD_WORTH * (1 + (HEFTS[i] - 1) * FULL_WORTH),
+        0,
+      ) +
+        worthOfNext() * NEXT_WORTH),
   }
 }
 

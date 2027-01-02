@@ -56,8 +56,14 @@ const fish = (run: Run, count = 1) => {
   events.push(...play(run, {}, 2))
   return events
 }
-const toss = (run: Run, keys = {}) => {
+/** Presses the attack, and waits until the boat is heaved and the top of it flies. */
+const heave = (run: Run, keys = {}) => {
   const events = play(run, { ...keys, attack: true }, 1)
+  events.push(...playUntil(run, () => knackOf(run).tosses.length > 0))
+  return events
+}
+const toss = (run: Run, keys = {}) => {
+  const events = heave(run, keys)
   events.push(...playUntil(run, () => knackOf(run).tosses.length === 0))
   return events
 }
@@ -179,8 +185,7 @@ describe("the oar", () => {
     play(run, { attack: true }, 1)
     playUntil(run, () => boatOf(run).length > 0)
     play(run, {}, 1)
-    play(run, { attack: true }, 1)
-    expect(whatOf(playUntil(run, isFree))).toContain("throw")
+    expect(whatOf(heave(run))).toContain("throw")
     expect(boatOf(run)).toEqual([])
     expect(run.hero.swings).toBe(1)
   })
@@ -499,8 +504,9 @@ describe("throwing", () => {
   it("comes before the oar, and the oar swings again after it", () => {
     const run = start()
     fish(run)
-    play(run, { attack: true }, 1)
+    heave(run)
     expect(run.hero.move).toBe("free")
+    expect(run.hero.swings).toBe(0)
     play(run, {}, 10)
     play(run, { attack: true }, 1)
     expect(run.hero.move).toBe("swing")
@@ -540,7 +546,7 @@ describe("a full boat", () => {
         play(run, { spell: true }, 1)
         play(run, {}, 1)
       }
-      play(run, { attack: true }, 1)
+      heave(run)
       const [thrown] = knackOf(run).tosses
       expect(thrown.look).toBe(wanted)
     }
@@ -581,28 +587,15 @@ describe("a boat with two things on it", () => {
 })
 
 describe("a tap with little on the boat", () => {
-  it("has something else bite next, and brings nothing up", () => {
+  it("changes nothing", () => {
     for (const count of [0, 1]) {
       const run = start()
       if (count > 0) fish(run, count)
-      const before = nextUp(knackOf(run))
-      const events = scoop(run)
-      expect(whatOf(events)).toContain("turn")
-      expect(boatOf(run)).toHaveLength(count)
-      expect(nextUp(knackOf(run))).not.toBe(before)
-    }
-  })
-
-  it("so gets whatever one wants with the next blow of the oar", () => {
-    for (const wanted of MOAT) {
-      const run = start()
-      for (let i = 0; nextUp(knackOf(run)) !== wanted && i < 9; i += 1) {
-        scoop(run)
-      }
-      still(run, "tollcrab", 2)
-      play(run, { attack: true }, 1)
-      playUntil(run, () => boatOf(run).length > 0, {}, 60)
-      expect(boatOf(run)).toEqual([wanted])
+      const had = boatOf(run)
+      const next = nextUp(knackOf(run))
+      expect(whatOf(scoop(run))).not.toContain("turn")
+      expect(boatOf(run)).toEqual(had)
+      expect(nextUp(knackOf(run))).toBe(next)
     }
   })
 
@@ -614,13 +607,91 @@ describe("a tap with little on the boat", () => {
     play(run, { right: true }, 1)
     expect(run.hero.vx).toBeGreaterThan(pace * 0.8)
   })
+})
 
-  it("isn't what one does who holds the button, or lets go later", () => {
+describe("the fuller the boat", () => {
+  /** What a throw of this does, from the top of so many. */
+  const takenBy = (look: (typeof MOAT)[number], count: number) => {
     const run = start()
-    const before = nextUp(knackOf(run))
-    play(run, { spell: true }, BITE_STEPS - 5)
+    knackOf(run).fished = MOAT.indexOf(look) + MOAT.length * count - (count - 1)
+    fish(run, count)
+    expect(boatOf(run).at(-1)).toBe(look)
+    const foe = still(run, "tollcrab", 6)
+    const events = toss(run)
+    const crash = events.find(
+      (event) => event.type === "knack" && event.what === "crash",
+    )
+    return { taken: 10_000 - foe.health, crash }
+  }
+
+  it.each(MOAT)("the harder it throws the %s, which is felt", (look) => {
+    const all = [1, 2, 3].map((count) => takenBy(look, count))
+    const [one, two, three] = all.map(({ taken }) => taken)
+    expect(two).toBeGreaterThan(one * 1.3)
+    expect(three).toBeGreaterThan(two * 1.3)
+    const forces = all.map(({ crash }) => (crash as { force: number }).force)
+    expect(forces).toEqual(forces.toSorted((a, b) => a - b))
+    expect(new Set(forces).size).toBe(3)
+  })
+
+  it("the more it pays to fill it, and not to throw each thing at once", () => {
+    const after = (empties: readonly number[]) => {
+      const run = start()
+      const foe = still(run, "tollcrab", 6)
+      for (const count of empties) {
+        fish(run, count)
+        for (let i = 0; i < count; i += 1) toss(run)
+      }
+      return 10_000 - foe.health
+    }
+    expect(after([3])).toBeGreaterThan(after([1, 1, 1]) * 1.4)
+  })
+})
+
+describe("a throw", () => {
+  it("is seen to begin: the load goes back before it flies", () => {
+    const run = start()
+    fish(run, 2)
+    play(run, {}, 20)
+    play(run, { attack: true }, 1)
     play(run, {}, 3)
-    expect(nextUp(knackOf(run))).toBe(before)
+    expect(knackOf(run).phase).toBe("heave")
+    const load = knackOf(run).boat.at(-1)
+    const body = load && load.look !== "foe" ? load.body : undefined
+    expect(body?.x).toBeLessThan(run.hero.x)
+  })
+
+  it("comes to nothing if it is hit off the boat just then", () => {
+    const run = start()
+    fish(run)
+    play(run, { attack: true }, 1)
+    run.hero.safeSteps = 0
+    hurtHero(run, 20, run.hero.x + 10)
+    playUntil(run, isFree)
+    expect(knackOf(run).tosses).toEqual([])
+    expect(run.hero.move).toBe("free")
+  })
+
+  it.each([
+    [0.2, 7],
+    [4, 6],
+    [8, 5],
+  ])("meets a flier %s cells ahead and %s up, with up", (aside, above) => {
+    const run = start()
+    const foe = still(run, "biter", aside, above)
+    fish(run)
+    toss(run, { up: true })
+    expect(foe.health).toBeLessThan(10_000)
+  })
+
+  it.each([0, 3])("with down in the air meets who is under it", (aside) => {
+    const run = start()
+    fish(run)
+    play(run, { jump: true }, 14)
+    const foe = still(run, "candleback", aside)
+    foe.y = run.hero.y + 5 * CELL
+    toss(run, { down: true })
+    expect(foe.health).toBeLessThan(10_000)
   })
 })
 
@@ -697,7 +768,7 @@ describe("what is hit on the boat", () => {
       playUntil(run, () => knackOf(run).tosses.length === 0)
       return 10_000 - foe.health
     }
-    const thrown = taken((run) => play(run, { attack: true }, 1))
+    const thrown = taken((run) => heave(run))
     const answered = taken(struckBy)
     expect(answered).toBeLessThan(thrown)
   })
