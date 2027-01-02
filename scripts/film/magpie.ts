@@ -61,6 +61,35 @@ const against =
     }
   }
 
+/** A bot goes through an area with her, and has seen some of it already. */
+const roams =
+  (part: number, { seed = 1000, skips = 500, steps = 700 } = {}) =>
+  (): Scene => {
+    const heir = { name: "Wren", hero: "magpie", quirk: "storyteller" } as const
+    const levels = outfitFor(2000 * part, seed)
+    const stats = statsOf(heir, levels, { worn: {} })
+    const last = part
+    const run = startRun({
+      color: 0,
+      random: seed,
+      heir,
+      levels,
+      stats,
+      part,
+      last,
+    })
+    const bot = createBot(run, LEVELS.player, { random: seedRandom(seed + 7) })
+    return {
+      game: gameOf(run),
+      step(buttons) {
+        run.hero.health = run.stats.health
+        stepRun(run, run.ending ? buttons : { ...buttons, ...bot.input() })
+      },
+      skips,
+      steps,
+    }
+  }
+
 /** Her stabs, a dash through a blow, and what she took out of it thrown back. */
 const snatching = () => {
   let at = { x: 0, y: 0 }
@@ -125,6 +154,9 @@ const stabbing = () =>
 export const magpieFilms: Readonly<Record<string, () => Scene>> = {
   "magpie-snatch": snatching,
   "magpie-stabs": stabbing,
+  ...Object.fromEntries(
+    [0, 1, 2, 3, 4].map((part) => [`magpie-roams-${part + 1}`, roams(part)]),
+  ),
   "magpie-crab": against("bellChamber", { spent: 2000 }),
   "magpie-duet": against("organLoft", { spent: 3500 }),
   "magpie-goose": against("dryingLoft", { spent: 5000 }),
