@@ -21,6 +21,7 @@ import type { Tray } from "./butlerflyTray"
 import type { Tall } from "./tallboyarBody"
 import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
+import type { Span } from "./circumspectLegs"
 import type { Opening } from "./opening"
 
 /**
@@ -140,6 +141,8 @@ export type Foe = Body & {
   vigil?: Vigil
   /** What the Butlerfly holds. It is never changed in place. */
   tray?: Tray
+  /** What a Circumspect has measured. It is never changed in place. */
+  span?: Span
   /** What the hunter is up to. It is never changed in place. */
   hunt?: Hunt
   /** And what it holds of the family's. It is never changed in place either. */

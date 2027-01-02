@@ -79,6 +79,22 @@ export const partFoeFilms: Readonly<Record<string, () => Scene>> = {
       }),
       steps: 330,
     }),
+  /** Compasses, from their first stride on, with a hero who goes in to their foot. */
+  "circumspect-swing": () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        put(run, "circumspect", { away: 8, health: 90 }).facing = -1
+        run.heir = { ...run.heir, quirk: "storyteller" }
+        run.hero.safeSteps = 9999
+      },
+      press: (_, { rooms, at, hero }) => {
+        const [foe] = rooms[at].foes
+        const isFar = foe.x - hero.x > 1.6 * CELL
+        return { right: foe.mood === "windup" && foe.moodSteps > 40 && isFar }
+      },
+      steps: 330,
+    }),
   /** The foes that only the last part has: one goes in to it, and one stays where it is. */
   "circumspect-in": () =>
     circle((at) => ({
