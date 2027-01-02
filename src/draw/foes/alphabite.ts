@@ -117,6 +117,7 @@ export const alphabite: FoeGlass = {
     },
     lowEye: {
       on: "lower",
+      clings: true,
       isInner: true,
       blinks: true,
       looks: eyes(["low b"]),
@@ -132,6 +133,7 @@ export const alphabite: FoeGlass = {
     },
     eyes: {
       on: "upper",
+      clings: true,
       isInner: true,
       blinks: true,
       looks: eyes(["a", "b"]),
@@ -151,6 +153,7 @@ export const alphabite: FoeGlass = {
     },
     dotEye: {
       on: "dot",
+      clings: true,
       isInner: true,
       blinks: true,
       looks: eyes(["i"]),
