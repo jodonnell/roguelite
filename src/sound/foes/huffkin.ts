@@ -11,7 +11,7 @@ import {
   squeak,
   thump,
 } from "../materials"
-import { bar, later, noise, type Synth, tone, vary } from "../synth"
+import { bar, later, noise, slower, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 const cough = (synth: Synth, pitch: number, after: number, loud: number) => {
@@ -181,9 +181,15 @@ const ANTICS: FoeVoice["antics"] = {
   },
 }
 
+/** He warns for longer before these than they were written for. */
+const LONGER = ["barge", "puffs", "chord", "pogo"]
+
 /** A fat old bellows: leather, boards and wind. */
 export const huffkin: Partial<FoeVoice> = {
-  windup: (synth, attack) => (WINDUPS[attack] ?? WINDUPS.barge)(synth),
+  windup: (synth, attack) =>
+    (WINDUPS[attack] ?? WINDUPS.barge)(
+      LONGER.includes(attack) ? slower(synth, 1.28) : synth,
+    ),
   strike(synth, attack) {
     if (attack === "puffs") {
       ;[0, 0.22, 0.44].forEach((after, i) =>

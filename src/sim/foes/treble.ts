@@ -44,7 +44,7 @@ const TIMBER_FROM = 170
 const TIMBER_SPEED = 7.5
 /** She doesn't run after a hero for longer than this. */
 const TIMBER_PATIENCE = 110
-const TIMBER_REST = 50
+const TIMBER_REST = 84
 const FALL_STEPS = 10
 const RISE_STEPS = 16
 
@@ -162,7 +162,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
   umbrella: umbrella.treble,
   /** Falls flat on her face, on whoever is there. Get behind her, or away. */
   timber: {
-    windupSteps: 44,
+    windupSteps: 58,
     restSteps: TIMBER_REST,
     approach(foe, run) {
       settle(foe)
@@ -198,7 +198,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
    */
   scale: {
     windupSteps: 46,
-    restSteps: 54,
+    restSteps: 84,
     strike(foe, run) {
       settle(foe)
       foe.vx = 0
@@ -218,7 +218,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
   },
   /** Has him pump her. He says when it is over, or is kept from it. */
   chord: {
-    windupSteps: 48,
+    windupSteps: 60,
     restSteps: 0,
     approach: gather,
     strike(foe, run) {
@@ -261,8 +261,8 @@ const TURNS: Readonly<Record<string, Turn>> = {
   },
   /** Comes loose, and down. Be elsewhere, and jump the waves that she makes. */
   dive: {
-    windupSteps: 46,
-    restSteps: 50,
+    windupSteps: 56,
+    restSteps: 80,
     windup(foe, run) {
       foe.vy = 0
       const isLooking = foe.moodSteps < TRACK_STEPS
@@ -285,8 +285,8 @@ const TURNS: Readonly<Record<string, Turn>> = {
   },
   /** Has only her own breath, and her voice breaks: jump it, or stay down. */
   yodel: {
-    windupSteps: 46,
-    restSteps: 50,
+    windupSteps: 56,
+    restSteps: 80,
     strike(foe, run) {
       settle(foe)
       foe.vx = 0

@@ -1,6 +1,6 @@
 import { beats, breath, thump } from "../materials"
 import { pitchOf } from "../scale"
-import { bar, later, noise, type Synth, tone, vary } from "../synth"
+import { bar, later, noise, slower, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 type Pipe = Readonly<{
@@ -130,9 +130,15 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
   },
 }
 
+/** She warns for longer before these than they were written for. */
+const LONGER = ["timber", "chord", "dive", "yodel"]
+
 /** Dame Treble: whatever she does, she does it in tune. She thinks. */
 export const treble: Partial<FoeVoice> = {
-  windup: (synth, attack) => (WINDUPS[attack] ?? WINDUPS.scale)(synth),
+  windup: (synth, attack) =>
+    (WINDUPS[attack] ?? WINDUPS.scale)(
+      LONGER.includes(attack) ? slower(synth, 1.28) : synth,
+    ),
   strike(synth, attack) {
     if (attack === "timber") {
       noise(synth, { from: 400, to: 1300, attack: 0.1, length: 0.1, loud: 0.3 })

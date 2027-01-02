@@ -5,6 +5,7 @@ import { createMouse } from "@/src/session/mouse"
 import { createCardsPage } from "./pages/cards"
 import { createChroniclePage } from "./pages/chronicle"
 import { createDailyPage } from "./pages/daily"
+import { createDebugPage } from "./pages/debug"
 import { createEndingPage } from "./pages/ending"
 import { createGatePage } from "./pages/gate"
 import { createHeirsPage } from "./pages/heirs"
@@ -70,8 +71,15 @@ type PageName =
   | "cards"
   | "options"
   | "bindings"
+  | "debug"
 /** What is behind these is still seen. */
-const PANELS: readonly PageName[] = ["pause", "cards", "options", "bindings"]
+const PANELS: readonly PageName[] = [
+  "pause",
+  "cards",
+  "options",
+  "bindings",
+  "debug",
+]
 
 /** There is nothing to choose on these: a click anywhere goes on. */
 const TURNED: readonly PageName[] = [
@@ -98,8 +106,9 @@ const NEXT: Readonly<Record<PageName | "ending run", readonly PageName[]>> = {
   homecoming: ["ending", "summary"],
   ending: ["summary"],
   pause: ["options"],
-  options: ["bindings"],
+  options: ["bindings", "debug"],
   bindings: ["options"],
+  debug: ["options"],
   cards: [],
   passage: [],
   "ending run": ["summary", "belfry", "homecoming", "daily"],
@@ -153,6 +162,7 @@ export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
     cards: createCardsPage(hands),
     options: createOptionsPage(hands),
     bindings: createBindingsPage(hands),
+    debug: createDebugPage(hands),
   }
   /** How much of each page is seen, from 0 to 1. */
   const shown = new Map<Page, number>([[pages.title, 1]])
