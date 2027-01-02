@@ -2,7 +2,7 @@
 
 Tallboyar, Hundredwight, Bridegone, Stenotaph and Notarantula. No health, harm or price was changed, no attack is new, and each boss is easier than it was.
 
-**How it was measured.** `npm run judge player heroes attacks` now has a bot that plays as slowly as a player we watched, and meets that boss for the first time.
+**How it was measured.** With `npm run judge player heroes attacks`, by a bot that plays as slowly as a player we watched, and met that boss for the first time.
 Six fights for each of the nine heroes, and as many by a beginner. "Lives" is how often the hero would have fallen before the boss did, so less is easier. I also looked at films.
 
 | boss | seconds, slow player | lives | longest wait with little done | seconds, beginner | lives | beginner wins |
