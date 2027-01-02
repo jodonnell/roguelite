@@ -39,6 +39,10 @@ const LIES_STEPS = 46
 const GOES_STEPS = 12
 const OFF = Math.PI * 2
 
+/** How low the lowest of it is: that is what it stands on. */
+const footOf = (glass: Glass) =>
+  Math.max(...glass.flatMap(({ points }) => points.filter((_, i) => i % 2)))
+
 export const createCrowns = () => {
   preloadGlass([crownGlass])
   const view = new Container()
@@ -103,7 +107,7 @@ export const createCrowns = () => {
     ) {
       const crown = new Container({ children: [createPart(own).view] })
       const [part] = crown.children
-      part.y = LOW
+      part.y = LOW - footOf(own)
       crown.position.set(x, y - 40)
       view.addChild(crown)
       // It has turned around once by the time it is highest.
