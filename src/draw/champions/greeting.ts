@@ -53,10 +53,9 @@ const createPlate = (foe: Foe) => {
   const half = text.width / 2 + PAD.x
   text.y = -high / 2
   const pane = new Graphics()
-  const body = [
-    ...[-half, -high + 6, -half + 10, -high, half - 8, -high + 3],
-    ...[half, -8, half - 12, 0, -half + 8, 0],
-  ]
+  // Each corner is a little off, as all glass here is.
+  const top = [-half, -high + 6, -half + 10, -high, half - 8, -high + 3]
+  const body = [...top, half, -8, half - 12, 0, -half + 8, 0]
   const view = new Container({ children: [pane, text] })
   /** Cuts its pane anew, with its tail on this side. */
   const pointTo = (side: Side) => {
