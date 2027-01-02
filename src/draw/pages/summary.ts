@@ -283,7 +283,7 @@ const createTale = (run: Run, legacy: Legacy) => {
       createEnd(hasWon || isSafe ? null : felledBy, plainly ?? says, !!plainly),
       // The joke comes second, and not at all where there is more to tell.
       ...(plainly && !more
-        ? [fitTo(say(says, 0, 0, { ...bare, size: 24, color: PALE }), WIDE)]
+        ? [say(says, 0, 0, { ...bare, size: 24, color: PALE, wrap: WIDE - 40 })]
         : []),
       fitTo(say(went, 0, 0, { ...bare, size: 26, color: CREAM }), WIDE),
       ...(more
