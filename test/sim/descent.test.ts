@@ -199,6 +199,20 @@ describe("the next part", () => {
     expect(next.passing).toBe(null)
   })
 
+  it("is reached by whoever a candle strikes on the way out", () => {
+    const run = runAt(0, { candles: ["backtalker"] })
+    beatLord(run)
+    walkOn(run)
+    const { hero, candles } = run
+    Object.assign(hero, { health: 1, safeSteps: 0 })
+    expect(candles.at).toBe(run.at)
+    // Its light comes last in a step, after the one that led out of the hall.
+    hurtHero(run, 50, hero.x, { candle: "backtalker" })
+    playUntil(run, () => onward(run) !== run)
+    expect(run.ending).toBe(null)
+    expect(goDeeper(run).hero.health).toBeGreaterThan(0)
+  })
+
   it("leads on to the last one, and that to the end", () => {
     let run = runAt(0)
     for (let part = 1; part <= LAST_PART; part += 1) {
