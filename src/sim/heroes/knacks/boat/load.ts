@@ -29,26 +29,26 @@ type Flight = Readonly<{
 
 /** How a foe flies that is thrown, or one of the things out of the moat. */
 export const FLIGHTS: Readonly<Record<"foe" | MoatName, Flight>> = {
-  foe: { vx: 25, vy: -6, gravity: 1.1, damage: 4.7, around: 60 },
+  foe: { vx: 25, vy: -6, gravity: 1.1, damage: 3.6, around: 60 },
   // Straight ahead, through all of them, and it eats what they have thrown.
   pike: {
     vx: 30,
     vy: -2,
     gravity: 0.3,
-    damage: 4.5,
+    damage: 3.5,
     around: 20,
     pierces: true,
     eats: true,
     holds: "shot",
   },
   // It kicks one, and then the next. One who is broad gets all three kicks.
-  boot: { vx: 19, vy: -7, gravity: 1, damage: 2.9, around: 30, hops: 2 },
+  boot: { vx: 19, vy: -7, gravity: 1, damage: 2.2, around: 30, hops: 2 },
   // It is full of mud, and no guard stops it.
   helmet: {
     vx: 17,
     vy: -10,
     gravity: 1.2,
-    damage: 5,
+    damage: 3.9,
     around: 95,
     breaks: true,
     holds: "blow",
