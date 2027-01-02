@@ -163,6 +163,7 @@ export const slipsmith: FoeGlass = {
       at: [8, -76],
       late: 0.16,
       points: -0.6,
+      nods: 0.12,
       glass: [
         {
           points: limb(
@@ -256,9 +257,9 @@ export const slipsmith: FoeGlass = {
     windup: {
       pose: {
         dent: FLAT,
-        can: { wide: 0.14, tall: -0.16, turn: -0.13 },
-        nose: { turn: -0.5, x: -8 },
-        lever: { x: -2, turn: -0.5 },
+        can: { wide: 0.2, tall: -0.26, turn: -0.2, x: -4 },
+        nose: { turn: -0.85, x: -10 },
+        lever: { x: -4, turn: -0.75 },
         rag: { turn: 0.2, x: 6 },
         drop: { tall: 0.8, wide: 0.5 },
       },
@@ -322,6 +323,10 @@ export const slipsmith: FoeGlass = {
     const step = Math.sin(walked / 7)
     const sway = Math.sin(time * 0.09)
     const isCalm = mood === "idle"
+    /** Its nose is a dog of its own, and sniffs at whatever there is. */
+    const sniffs = isCalm
+      ? Math.max(0, Math.sin(time * 0.04)) ** 3 * Math.sin(time * 0.42)
+      : 0
     const pump = mood === "windup" ? Math.sin(moodSteps * 0.45) : 0
     const isSliding = mood === "rest" && attack === "skid"
     const kick = isSliding ? Math.sin(time * 0.7) : 0
@@ -333,9 +338,10 @@ export const slipsmith: FoeGlass = {
       can: {
         turn: (isCalm ? step * 0.08 : 0) + kick * 0.05 + daze * 0.05,
         y: isCalm ? Math.abs(step) * -3 : 0,
-        tall: sway * 0.015 + pump * 0.04,
+        tall: sway * 0.02 + pump * 0.04,
+        wide: isCalm ? -sway * 0.02 : 0,
       },
-      nose: { turn: isCalm ? sway * 0.05 : 0 },
+      nose: { turn: isCalm ? sway * 0.1 + sniffs * 0.12 : 0 },
       lever: { turn: pump * 0.3 + (isCalm ? step * 0.12 : 0) },
       drop: { tall: isCalm ? ((time % 90) / 90) * 0.7 - 0.4 : 0 },
     }

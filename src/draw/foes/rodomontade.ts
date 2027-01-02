@@ -170,6 +170,7 @@ export const rodomontade: FoeGlass = {
   parts: {
     head: {
       at: [0, -103],
+      nods: 0.12,
       looks: {
         idle: ball(GLASS, GLASS_DEEP, GLASS_HIGH),
         "strike struck": ball("#fff0a8", GLASS, "#ffffff"),
@@ -281,20 +282,31 @@ export const rodomontade: FoeGlass = {
     const isStruck = attack === "struck"
     const isProud = mood === "idle" || (mood === "rest" && !isStruck)
     const sway = Math.sin(time * 0.045)
+    const swells = Math.sin(time * 0.08)
     const hobble = mood === "idle" ? Math.sin(walked * 0.13) : 0
     const fright = mood === "windup" || mood === "strike" ? 1 : 0
     const jolt = mood === "strike" && isStruck ? Math.sin(moodSteps * 2.4) : 0
     return {
       head: {
         x: fright * Math.sin(time * 1.5) * 1.6 + jolt * 4,
-        turn: isProud ? sway * 0.05 : 0,
+        turn: isProud ? sway * 0.06 : 0,
+        y: isProud ? -swells * 2.5 - Math.abs(hobble) * 3 : 0,
       },
-      skirt: { turn: hobble * 0.03 },
+      rodA: { turn: isProud ? -sway * 0.05 : 0 },
+      skirt: {
+        turn: hobble * 0.05,
+        wide: isProud ? swells * 0.045 : 0,
+        tall: isProud ? swells * 0.03 : 0,
+      },
       rodB: { turn: jolt * 0.35 },
       rodC: { turn: jolt * -0.6 },
       // It swells with every word.
-      nearArm: { turn: isProud ? sway * 0.12 : fright * jolt * 0.2 },
-      farArm: { turn: isProud ? -sway * 0.12 : fright * jolt * 0.2 },
+      nearArm: {
+        turn: isProud ? sway * 0.12 + swells * 0.14 : fright * jolt * 0.2,
+      },
+      farArm: {
+        turn: isProud ? -sway * 0.12 - swells * 0.14 : fright * jolt * 0.2,
+      },
     }
   },
   glow: { color: "#3aa8c0", floor: "#ffb070" },

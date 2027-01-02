@@ -24,6 +24,8 @@ const brass = { deep: "#a04848", high: "#fff6b8" }
 /** From the hinge down. Each leg stands on its end when it is turned by this. */
 const LEG = 158
 const SPREAD = 0.28
+/** How far its legs are apart before it turns. */
+const WIDE = 0.52
 
 /** The upper half of a leg, which both of them have. */
 const shank: Shape = {
@@ -170,6 +172,7 @@ export const circumspect: FoeGlass = {
     head: {
       at: [0, -150],
       hops: 0.3,
+      nods: 0.25,
       glass: [
         {
           // The knob by which others used to turn it.
@@ -248,11 +251,11 @@ export const circumspect: FoeGlass = {
     // Its legs go apart as far as the hero is off, and it looks along them.
     windup: {
       pose: {
-        all: { y: 11 },
-        farLeg: { turn: 0.44 },
-        nearLeg: { turn: -0.44 },
-        bow: { wide: 0.5, y: 8 },
-        head: { turn: 0.16, x: 5, y: 3 },
+        all: { y: LEG * (Math.cos(SPREAD) - Math.cos(WIDE)) },
+        farLeg: { turn: WIDE },
+        nearLeg: { turn: -WIDE },
+        bow: { wide: 0.85, y: 6 },
+        head: { turn: 0.3, x: 11, y: 7 },
       },
       steps: 26,
       ease: overshoot,
@@ -286,19 +289,31 @@ export const circumspect: FoeGlass = {
     const isGiddy = mood === "strike" && !isTurning
     const giddy = isGiddy ? Math.sin(moodSteps * 0.13) : 0
     // It walks as compasses are walked over a map: from point to point.
-    const stride = mood === "idle" ? Math.sin(walked * 0.05) * 0.16 : 0
-    const sway = mood === "idle" ? Math.sin(time * 0.045) * 0.08 : 0
+    const isCalm = mood === "idle"
+    const stride = isCalm ? Math.sin(walked * 0.05) * 0.18 : 0
+    const sway = isCalm ? Math.sin(time * 0.045) * 0.13 : 0
+    /** While it thinks, its pencil taps on the floor, twice. */
+    const taps = isCalm
+      ? Math.max(0, Math.sin(time * 0.3)) * Math.max(0, Math.sin(time * 0.05))
+      : 0
+    const leans = isCalm ? Math.sin(time * 0.04) * 0.035 : 0
     // Around on its point: seen from the side, it gets thin and wide again.
     const around = isTurning
       ? Math.cos((moodSteps / SWEEP_STEPS) * 4 * Math.PI)
       : 1
     return {
-      all: { wide: around - 1, turn: giddy * 0.07 },
-      farLeg: { turn: stride },
+      all: { wide: around - 1, turn: giddy * 0.07 + leans + stride * 0.15 },
+      farLeg: { turn: stride - leans },
       nearLeg: {
-        turn: isGiddy ? Math.sin(moodSteps * 0.17) * 0.1 : -stride,
+        turn: isGiddy
+          ? Math.sin(moodSteps * 0.17) * 0.1
+          : -stride - taps * 0.14 - leans,
       },
-      head: { turn: sway - giddy * 0.34, x: giddy * 5 },
+      head: {
+        turn: sway - giddy * 0.34,
+        x: giddy * 5 + sway * 14,
+        y: -Math.abs(stride) * 20 + taps * 4,
+      },
     }
   },
   glow: { color: "#8a6af0", floor: "#ffc06a" },

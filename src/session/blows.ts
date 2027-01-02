@@ -4,32 +4,11 @@ import { blowStats } from "@/src/sim/hero"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
-import type { SaveStorage } from "./save"
-import { wildStorage } from "./wild"
 
 /*
- * More weight in blows, for the eye and the ear alone, on trial: `/?debug&oomph=2`. 1 is a
- * little of it, 2 is as it is meant, and 3 is too much. Without it there is none at all.
+ * How heavy the blows of the hero are, for the eye and the ear alone: `src/draw/blows/`
+ * shows it, and `src/sound/` lets it be heard. The rules know nothing of it.
  */
-
-const LEVELS = [0, 1, 2, 3] as const
-export type OomphLevel = (typeof LEVELS)[number]
-
-let level: OomphLevel = 0
-/** How much of it there is now. */
-export const oomph = () => level
-export const chooseOomph = (to: OomphLevel) => {
-  level = to
-}
-/** How much of it the address asks for. */
-export const oomphIn = (query: URLSearchParams): OomphLevel =>
-  (query.has("debug") &&
-    LEVELS.find((one) => String(one) === query.get("oomph"))) ||
-  0
-
-/** It is tried out with a family of its own, so that the real save is left alone. */
-export const oomphStorage = (storage: SaveStorage, seed: number) =>
-  wildStorage(storage, "oomph", seed)
 
 /** A blow that follows another within so many steps is in a row with it. */
 const ROW_STEPS = 50
@@ -107,10 +86,12 @@ export const createBlows = () => {
       run.stats.repeats ||
       blowStats(run.hero, run.stats).hitFreeze < PECK_FREEZE ||
       hits.every((hit) => hit.isLight)
-    const isStrong = hits.some(
-      ({ damage, isCrit }) =>
-        isCrit || (!isPeck && damage >= run.stats.damage * LARGE_FROM),
-    )
+    const isStrong =
+      !isPeck &&
+      hits.some(
+        ({ damage, isCrit }) =>
+          isCrit || damage >= run.stats.damage * LARGE_FROM,
+      )
     if (!isPeck) {
       row = run.step - last <= ROW_STEPS ? (row % LARGE_IN_ROW) + 1 : 1
       row = ownRow(run, hits[0].by) ?? row
@@ -137,16 +118,5 @@ export const createBlows = () => {
       isGong: hits.some(({ foe }) => wasOpen.has(foe)),
       foes: hits.map(({ foe }) => foe),
     }
-  }
-}
-
-/** So much longer a large blow stops the game, if that is tried out: `&stop`. */
-const STOPS_LONGER = 5
-
-/** It changes the rules, and so it is a switch of its own beside all that is only seen. */
-export const createLongStop = () => {
-  const blowIn = createBlows()
-  return (run: Run) => {
-    if (blowIn(run)?.isLarge && !run.ending) run.freeze += STOPS_LONGER
   }
 }

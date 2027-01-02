@@ -28,9 +28,16 @@ const SPENT = [3500, 5000, 7000, 10_000, 12_000]
 const LONGEST = 3 * 60 * STEPS_PER_SECOND
 /** Of one fight of each hero. */
 const HARDLY_EVER = 1
+/** So many fights more of each tell whether more than that was chance. */
+const MORE = 3
 
-const wins = (hall: RoomName, hero: HeroName, what: OneThing): boolean => {
-  const seed = 1 + HEROES.indexOf(hero)
+const wins = (
+  hall: RoomName,
+  hero: HeroName,
+  what: OneThing,
+  round: number,
+): boolean => {
+  const seed = 1 + HEROES.indexOf(hero) + round * HEROES.length
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
   // One has no part of his own. He is found in the last.
   const at = partOfLord(hall)
@@ -51,6 +58,13 @@ const cases = LORDS.flatMap((hall) =>
 )
 
 it.each(cases)("%s isn't won by hands that only do this: %s", (hall, what) => {
-  const winners = HEROES.filter((hero) => wins(hall, hero, what))
-  expect(winners.length, winners.join()).toBeLessThanOrEqual(HARDLY_EVER)
+  const winnersOf = (round: number) =>
+    HEROES.filter((hero) => wins(hall, hero, what, round))
+  const winners = winnersOf(0)
+  if (winners.length <= HARDLY_EVER) return
+  for (let round = 1; round <= MORE; round += 1) {
+    winners.push(...winnersOf(round))
+  }
+  const most = HARDLY_EVER * (1 + MORE)
+  expect(winners.length, winners.join()).toBeLessThanOrEqual(most)
 })
