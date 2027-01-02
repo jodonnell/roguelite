@@ -157,7 +157,7 @@ export const createActor = () => {
       group,
       createPoser<string>(
         start as Numbers<string>,
-        group === "body" ? ["spin"] : [],
+        ["spin", "near", "far"].filter((one) => one in start),
       ),
     ]),
   ) as Record<Group, ReturnType<typeof createPoser<string>>>
@@ -314,6 +314,6 @@ export const lay = (
     peeps: sized(s.peeps > 0.1 ? 1 : 0, s.peeps),
     streak: { y: 46, ...sized(s.streak > 0.05 ? 1 : 0, s.streak) },
     clap: sized(s.clap),
-    arc: { ...onBody(SHOULDER.x, SHOULDER.y), ...sized(s.arc) },
+    arc: { ...onBody(-SHOULDER.x, SHOULDER.y), ...sized(s.arc) },
   }
 }

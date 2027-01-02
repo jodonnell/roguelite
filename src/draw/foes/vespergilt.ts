@@ -35,7 +35,7 @@ const isThrown = ({ attack, mood }: Foe) =>
 const onHead = keptFrom(0)
 const held: FoeGlass["parts"][string] = {
   ...onHead,
-  on: "farHand",
+  on: "nearHand",
   at: [0, 34],
   wears: (foe) =>
     isThrown(foe) && foe.mood === "windup" ? onHead.wears(foe) : undefined,
@@ -228,9 +228,9 @@ const strains = (s: Stance, { foe, time }: Moment) => {
       // Something in the purse is much too large for it.
       const kicks =
         Math.sin(moodSteps * 1.1) * clamp((moodSteps - 19) / 14, 0, 1)
-      s.spin += kicks * 0.16
-      s.wide += Math.sin(moodSteps * 0.8) * 0.09
-      s.tall -= Math.sin(moodSteps * 0.8) * 0.09
+      s.spin += kicks * 0.26
+      s.wide += Math.sin(moodSteps * 0.8) * 0.13
+      s.tall -= Math.sin(moodSteps * 0.8) * 0.13
     }
     if (attack === "baits") {
       // It whistles, and a foot beats the time.
@@ -350,10 +350,10 @@ export const vespergilt: FoeGlass = {
     farSleeve: { on: "body", at: [27, -62], points: DOWN, glass: glass.sleeve },
     farCuff: { on: "farSleeve", at: [0, 42], points: DOWN, glass: glass.cuff },
     farHand: { on: "farCuff", at: [0, 42], points: DOWN, late: 0.1, looks: { idle: glass.hands.grip, ...glass.hands }, wears: faceOf("farHand") }, // prettier-ignore
-    held,
     nearSleeve: { on: "body", at: [-27, -62], points: DOWN, glass: glass.sleeve }, // prettier-ignore
     nearCuff: { on: "nearSleeve", at: [0, 42], points: DOWN, glass: glass.cuff }, // prettier-ignore
     nearHand: { on: "nearCuff", at: [0, 42], points: DOWN, late: 0.1, looks: { idle: glass.hands.grip, ...glass.hands }, wears: faceOf("nearHand") }, // prettier-ignore
+    held,
     ruff: { on: "body", at: [0, -64], late: 0.06, glass: glass.ruff },
     head: { on: "body", at: [0, -127], late: 0.06 },
     farEar: { on: "head", at: [36, -22], isBehind: true, late: 0.16, glass: glass.ear(1) }, // prettier-ignore

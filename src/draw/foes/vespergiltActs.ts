@@ -48,8 +48,8 @@ const LEANS: Partial<Stance> = {
 } // prettier-ignore
 /** All of that snaps back, as the string of a bow does. */
 const COILS: Partial<Stance> = {
-  hipX: -92, hipY: 58, lean: 1.22, headX: -6, headY: 16, nearUp: -0.5, farUp: 2.5,
-  nearFold: 0.25, farFold: -0.25, size: 1.35, near: 1.5, far: 1.9, nearFar: 0.7, farFar: 0.8,
+  hipX: -92, hipY: 58, lean: 1.22, headX: -6, headY: 16, nearUp: -0.02, farUp: 1.92,
+  nearFold: 0.1, farFold: -0.1, size: 1.4, near: 1.5, far: 1.9, nearFar: 0.7, farFar: 0.8,
 } // prettier-ignore
 const HISSES = { eyes: "angry", mouth: "hiss", nearHand: "open", farHand: "open" } // prettier-ignore
 
@@ -108,20 +108,20 @@ export const WINDUPS: Readonly<Record<string, Act>> = {
       isAtOnce: true,
       isBat: true,
       ease: overshoot,
-      to: { shut: 0.72, spin: 0, free: 1 },
+      to: { shut: 1, spin: 0, free: 1 },
     },
     {
       at: 20,
       steps: 12,
       isAtOnce: true,
       ease: overshoot,
-      to: { shut: 1, peeps: 1 },
+      to: { shut: 1.3, peeps: 1 },
     },
     {
       at: 30,
       steps: 6,
       isAtOnce: true,
-      to: { shut: 1.36, peeps: 1, y: -10 },
+      to: { shut: 1.75, peeps: 1, y: -10 },
     },
     // All of it at once, and as large as it ever is.
     {
@@ -311,15 +311,15 @@ export const WINDUPS: Readonly<Record<string, Act>> = {
 
   /** Off comes the hat. A foot goes up, an arm far back, as one who throws a ball. */
   throw: [
-    notices({ far: 2.6, farFar: 0.9, farHand: 0 }),
+    notices({ near: -2.6, nearFar: 0.9, nearHand: 0 }),
     {
       at: 7,
       steps: 9,
       to: {
-        hipY: 18, hipX: -6, lean: -0.06, headY: 4, far: 2, farFar: 0.95, near: 1.3,
-        nearFar: 0.9, ears: 0.4, nearUp: -0.5, farUp: -0.2, nearFold: 1, farFold: 1, size: 1,
+        hipY: 18, hipX: -6, lean: -0.06, headY: 4, near: -2, nearFar: 0.95, far: 1.3,
+        farFar: 0.9, ears: 0.4, nearUp: -0.5, farUp: -0.2, nearFold: 1, farFold: 1, size: 1,
       },
-      face: { eyes: "sly", mouth: "smirk", farHand: "grip" },
+      face: { eyes: "sly", mouth: "smirk", nearHand: "grip" },
     }, // prettier-ignore
     {
       at: 16,
@@ -327,18 +327,18 @@ export const WINDUPS: Readonly<Record<string, Act>> = {
       ease: overshoot,
       to: {
         hipX: -26, hipY: 12, lean: -0.5, head: -0.02, headX: 6, nearX: -30, farX: 40, farY: 84,
-        farToe: -0.5, near: 1.15, nearFar: 1, nearHand: 0.2, far: 3.45, farFar: 1, nearUp: -0.3,
-        farUp: 0.3, nearFold: 0, farFold: 0, size: 1.4, nearLift: 0.5, farLift: 0.3, ears: 0.7,
+        farToe: -0.5, far: 1.15, farFar: 1, farHand: 0.2, near: -2.3, nearFar: 1, nearUp: -1.2,
+        farUp: 0.72, nearFold: 1.9, farFold: -0.1, size: 1.4, nearLift: 0.5, farLift: 0.3, ears: 0.7,
       },
-      face: { eyes: "angry", mouth: "hiss", nearHand: "open" },
+      face: { eyes: "angry", mouth: "hiss", farHand: "open" },
     }, // prettier-ignore
     {
       at: 31,
       steps: 20,
       ease: creep,
-      to: { hipX: -34, lean: -0.6, far: 3.65, farY: 94, size: 1.5 },
+      to: { hipX: -34, lean: -0.6, near: -2.42, farY: 94, size: 1.5 },
     },
-    rings({ far: 3.9, lean: -0.66, farY: 100, farUp: 0.45 }),
+    rings({ near: -2.6, lean: -0.66, farY: 100, farUp: 0.95 }),
   ],
 }
 
@@ -403,7 +403,7 @@ export const STRIKES: Readonly<Record<string, Act>> = {
       isAtOnce: true,
       to: {
         ...NO_GLINT, hipX: 26, hipY: 30, lean: 0.62, head: 0.1, headX: 4, nearX: -38, nearToe: 0.6,
-        farX: 74, farY: 0, farToe: 0, near: -1.4, nearFar: 1, far: 1.5, farFar: 1, arc: 1,
+        farX: 74, farY: 0, farToe: 0, far: -1.4, farFar: 1, near: -4.16, nearFar: 1, arc: 1,
         nearUp: 0.5, farUp: 0.4, nearFold: 0.3, farFold: 0.6, size: 1.2, ears: -1,
       },
       face: { ...BITING },
@@ -412,7 +412,7 @@ export const STRIKES: Readonly<Record<string, Act>> = {
       at: 4,
       steps: 7,
       isAtOnce: true,
-      to: { arc: 0, far: 0.5, lean: 0.8, hipY: 38, nearUp: 0.1, farUp: 0 },
+      to: { arc: 0, near: -5.4, lean: 0.8, hipY: 38, nearUp: 0.1, farUp: 0 },
     },
     // What it has thrown comes back to it, and until then it waits for that.
     {
@@ -422,7 +422,7 @@ export const STRIKES: Readonly<Record<string, Act>> = {
         lean: 0.1,
         hipX: 10,
         hipY: 6,
-        far: 2,
+        near: -4.3,
         head: 0,
         ears: 0.3,
         size: 0.9,
@@ -599,13 +599,13 @@ export const RESTS: Readonly<Record<string, Act>> = {
       steps: 6,
       isAtOnce: true,
       ease: overshoot,
-      to: { shut: 1.1, peeps: 1, free: 1, hipY: 0, headY: 0 },
+      to: { shut: 1.4, peeps: 1, free: 1, hipY: 0, headY: 0 },
     },
     {
       at: 20,
       steps: 7,
       isAtOnce: true,
-      to: { shut: 0.66, peeps: 0, nearUp: -1, farUp: -1, size: 1 },
+      to: { shut: 0.8, peeps: 0, nearUp: -1, farUp: -1, size: 1 },
     },
     {
       at: FLIES_AT,
