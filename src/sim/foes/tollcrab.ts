@@ -8,7 +8,8 @@ import { harmsOf } from "@/src/sim/stepFoes"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 import { opensFor } from "./opening"
 import { ATTACKS, thud } from "./tollcrabAttacks"
-import { clawsOf } from "./tollcrabClaws"
+import { PACES } from "./tollcrabBeats"
+import { partsOf, placesOf, statureOf } from "./tollcrabClaws"
 import { goHome } from "./tollcrabGuest"
 import { announce, remember, takeBack, thrownIn } from "./tollcrabIdeas"
 import { bonk, mindOf } from "./tollcrabMind"
@@ -50,9 +51,6 @@ const REELS: Readonly<Record<string, number>> = {
 }
 /** The last crack leaves it with nothing to hide in. */
 const BARE = 2
-/** It is that much lower then. */
-const BARE_HEIGHT = 150
-
 /** It comes as near as this, and only then begins. */
 const NEAR = 4.5 * CELL
 /** Sooner or later it begins from where it is. */
@@ -64,7 +62,7 @@ const STROLL = 1.6
 const PHASES: readonly Phase[] = [
   {
     from: 1,
-    pace: 1,
+    pace: PACES[0],
     shows: [["toll"], ["scuttle"], ["clapper"], ["peal", "toll"]],
     rows: [
       ["scuttle", "toll"],
@@ -77,7 +75,7 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.67,
-    pace: 0.9,
+    pace: PACES[1],
     shows: [["swing"], ["hang"], ["scuttle", "toll"]],
     rows: [
       ["swing"],
@@ -91,7 +89,7 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.34,
-    pace: 0.85,
+    pace: PACES[2],
     shows: [["nip"], ["pull", "nip"], ["pounce"]],
     rows: [
       ["nip", "pounce"],
@@ -123,7 +121,6 @@ const loseHouse = (foe: Foe, run: Run) => {
   Object.assign(house, { x, y, wasX: x, wasY: y, state: "rises" })
   // A new list, as whoever draws them looks for that.
   room.pieces = [...room.pieces, house]
-  foe.height = BARE_HEIGHT
 }
 
 /** It cracks further, and reels from that, whatever it was about to do. */
@@ -276,8 +273,8 @@ const feel = (foe: Foe, run: Run) => {
 export const tollcrab: FoeKind = {
   name: "Tollcrab",
   mark: "X",
-  width: 230,
-  height: 190,
+  width: 270,
+  height: 240,
   health: HEALTH,
   weight: 40,
   touch: 10,
@@ -285,7 +282,7 @@ export const tollcrab: FoeKind = {
   isBoss: true,
   fallsIn: 11 * CELL,
   pace: ({ cracks }) => PHASES[cracks].pace,
-  parts: clawsOf,
+  parts: partsOf,
   isHarmless: ({ mood, attack }) =>
     mood !== "strike" || !!ATTACKS[attack]?.isHarmless,
   softness: (foe) => (isSpent(foe) ? SPENT : 1),
@@ -296,6 +293,7 @@ export const tollcrab: FoeKind = {
   },
   act(foe, run) {
     const mind = mindOf(foe)
+    const was = { does: `${foe.mood} ${foe.attack}`, held: placesOf(foe) }
     if (mind.idea === undefined) remember(foe, run)
     seeHit(foe, run)
     feel(foe, run)
@@ -345,5 +343,8 @@ export const tollcrab: FoeKind = {
         } else if (foe.moodSteps >= restOf(foe)) setMood(foe, "idle")
         break
     }
+    // Its claws go on from where they are, whatever it does next.
+    if (`${foe.mood} ${foe.attack}` !== was.does) mind.held = was.held
+    foe.height = statureOf(foe)
   },
 }
