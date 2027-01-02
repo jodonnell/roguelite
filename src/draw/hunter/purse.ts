@@ -82,12 +82,6 @@ export const bellyOf = (foe: Foe): keyof typeof BELLIES | undefined => {
   return full < 0.35 ? "little" : full < 0.68 ? "some" : "much"
 }
 
-/** How far apart its hands have to be, to hold that. */
-export const handsApart = (foe: Foe): number => {
-  const gap = bellyOf(foe)
-  return gap ? GAPS[gap][0] * 0.9 : 0
-}
-
 /** The cord across its seam, which was never meant for so much. */
 const lace = ([wide, tall]: readonly [number, number]): Glass =>
   [0.3].map((part, i) => {

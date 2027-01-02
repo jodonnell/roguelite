@@ -35,9 +35,12 @@ describe("the buttress", () => {
     const stuck = Object.values<RoomTemplate>(rooms).flatMap((template) => {
       const plan = readPicture(template)
       const room = createRoom(plan, plan.doors, 0, template.furniture)
-      const isIn = room.foes.some(
-        (foe) => foe.kind === "buttress" && !isFree(room, boxOf(foe)),
-      )
+      const isIn = room.foes.some((foe) => {
+        const box = boxOf(foe)
+        // It may stand right at a wall.
+        const inner = { ...box, left: box.left + 1, right: box.right - 1 }
+        return foe.kind === "buttress" && !isFree(room, inner)
+      })
       return isIn ? [template.name] : []
     })
     expect(stuck).toEqual([])

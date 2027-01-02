@@ -136,8 +136,7 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
     },
   },
   lonesole: {
-    treads(at, { ring, dust, burst, shakeBy }) {
-      ring(at, 120, GOLD, 16)
+    treads(at, { dust, burst, shakeBy }) {
       dust(at, { count: 12, speed: 11, size: 32, vy: -1 })
       burst(at, { count: 7, colors: GOLD, vy: -7, speed: 7, size: 20 })
       shakeBy(13)

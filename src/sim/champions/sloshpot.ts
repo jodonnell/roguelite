@@ -1,12 +1,31 @@
-import { turnToHero } from "@/src/sim/foes/foe"
+import { type Foe, type Part, turnToHero } from "@/src/sim/foes/foe"
 import { spitBall } from "@/src/sim/foes/inkBall"
-import type { Champion } from "./champion"
+import { sloshpot as pot } from "@/src/sim/foes/sloshpot"
+import { type Champion, TRICK } from "./champion"
 
 /** For so long it blows itself up, before it spits. */
-export const TRICK_WINDUP = 56
+export const TRICK_WINDUP = 62
 const BALL = { damage: 16, bounces: 5 }
 const STRIKE_STEPS = 20
 const SINKS = 6
+/** What it spits throws it back: so fast at first. */
+const RECOIL = 7
+/** At its trick it is so much larger, and can be hit there. */
+const SWOLLEN = { wide: 1.25, over: 0.5 }
+/** He draws so far back before he spits. */
+const BACK = 32
+
+const swollen = ({ x, y, width, height, facing }: Foe): Part => ({
+  box: {
+    left: x - (width * SWOLLEN.wide) / 2 - (facing > 0 ? BACK : 0),
+    right: x + (width * SWOLLEN.wide) / 2 + (facing < 0 ? BACK : 0),
+    top: y - height * (1 + SWOLLEN.over),
+    bottom: y,
+  },
+  hurts: false,
+})
+const isSwollen = ({ mood, attack }: Foe) =>
+  attack === TRICK && (mood === "windup" || mood === "strike")
 
 /** It spits out a great ball of ink that bounces along. Hit it, and it goes back. */
 export const sloshpot: Champion = {
@@ -16,6 +35,12 @@ export const sloshpot: Champion = {
   crown: 38,
   health: 10.5,
   gold: 45,
+  traits: {
+    parts: (foe) => [
+      ...(pot.parts?.(foe) ?? []),
+      ...(isSwollen(foe) ? [swollen(foe)] : []),
+    ],
+  },
   trick: {
     windupSteps: TRICK_WINDUP,
     restSteps: 96,
@@ -27,9 +52,11 @@ export const sloshpot: Champion = {
       turnToHero(foe, run)
     },
     strike(foe, run) {
-      foe.vx = 0
+      if (foe.moodSteps === 1) {
+        spitBall(foe, run, BALL)
+        foe.vx = -foe.facing * RECOIL
+      } else foe.vx *= 0.88
       foe.vy = 0
-      if (foe.moodSteps === 1) spitBall(foe, run, BALL)
       return foe.moodSteps < STRIKE_STEPS ? "on" : "done"
     },
   },

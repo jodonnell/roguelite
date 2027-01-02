@@ -14,6 +14,7 @@ import { type Corner, createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
 import { createFindsRow } from "./hud/finds"
 import { createLordBars } from "./hud/lords"
+import { createMeetingSign } from "./hud/meeting"
 import { createMap } from "./hud/map"
 import { mapColors } from "./hud/mapColors"
 import { createWholeMap } from "./hud/wholeMap"
@@ -289,6 +290,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   })
   debugSign.anchor.set(0, 0.5)
 
+  const meeting = createMeetingSign()
+
   let drawnFor: Run | null = null
   /** Every boss that was in this fight, also when it has fallen. */
   const lordBars = createLordBars()
@@ -368,6 +371,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         arrival.view,
         plate.view,
         debugSign,
+        meeting.view,
       ],
     }),
     step(run, seen) {
@@ -384,7 +388,9 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       const { screen } = game
       if (screen.name !== "run") return
       const { run } = screen
-      debugSign.visible = !!screen.debug
+      const monster = screen.debug?.monster
+      debugSign.visible = !!screen.debug && !monster
+      meeting.draw(monster, hands.device())
       time += seconds
       if (drawnFor !== run) begin(run)
       const { hero, stats } = run

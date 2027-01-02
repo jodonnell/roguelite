@@ -40,6 +40,17 @@ const LETTER_LEAD = 13
 /** How much bolder than the font its glass is. */
 const BOLD = 2.6
 
+/** What can fly off. Splinters are of glass, and have many shapes. */
+export type BitName =
+  | "splinter"
+  | "feather"
+  | "page"
+  | "drop"
+  | "crumb"
+  | "snip"
+  | "sliver"
+  | "spark"
+
 export type LetterPart = "whole" | "upper" | "lower"
 
 export type Sheet = Readonly<{
@@ -47,6 +58,8 @@ export type Sheet = Readonly<{
   /** How far the next letter is from this one. */
   step: (letter: string) => number
   heart: Readonly<Record<"left" | "right", Piece>>
+  /** What foes are made of, as a blow knocks it out of them. */
+  bits: Readonly<Record<Exclude<BitName, "splinter">, Piece>>
   petal: Piece
   coin: Piece
   /** Pieces of broken glass, and the same ones when they catch the light. */
@@ -219,6 +232,44 @@ const paintSplinter =
     context.lineWidth = 3
     context.stroke()
   }
+
+const BIT_BOX = { left: -25, top: -16, right: 25, bottom: 16 }
+const paintBit =
+  (points: readonly number[], veins: readonly number[][]): Paint =>
+  (context) => {
+    outline(context, points)
+    context.fillStyle = light(context, { top: -13, bottom: 13 })
+    context.fill()
+    context.lineJoin = context.lineCap = "round"
+    context.strokeStyle = LEAD
+    context.lineWidth = 3
+    context.stroke()
+    context.lineWidth = 1.6
+    context.strokeStyle = "#8d829c"
+    for (const [fromX, fromY, toX, toY] of veins) {
+      context.beginPath()
+      context.moveTo(fromX, fromY)
+      context.lineTo(toX, toY)
+      context.stroke()
+    }
+  }
+
+const FEATHER = [-21, 5, -13, -4, 0, -10, 13, -10, 21, -5, 14, 3, 1, 8, -12, 8]
+const PAGE = [-16, -11, 3, -13, 17, -9, 15, 11, -2, 9, -17, 12]
+const DROP = [-19, 0, -7, -6, 5, -10, 14, -7, 18, 0, 14, 7, 5, 10, -7, 6]
+const CRUMB = [-14, 2, -9, -9, 3, -12, 14, -5, 12, 7, 1, 12, -10, 10]
+/** Torn along one side, and cut with pinking shears on the other. */
+const SNIP = [
+  -18, -8, -6, -11, 7, -7, 19, -10, 15, -2, 18, 5, 10, 9, 4, 5, -3, 11, -9, 6,
+  -18, 10, -14, 1,
+]
+
+/** Hot, and with no lead around it. */
+const paintSpark: Paint = (context) => {
+  outline(context, [-22, 0, 6, -3, 20, 0, 6, 3])
+  context.fillStyle = "#ffffff"
+  context.fill()
+}
 
 const paintSliver: Paint = (context) => {
   outline(context, [-34, 0, -8, -4, 34, 0, -8, 4])
@@ -407,6 +458,29 @@ const paintSheet = (font: string): Sheet => {
     glares: SPLINTERS.map((points) =>
       cut(SPLINTER_BOX, paintSplinter(points, true)),
     ),
+    bits: {
+      feather: cut(
+        BIT_BOX,
+        paintBit(FEATHER, [
+          [-20, 5, 15, -5],
+          [-4, 0, 2, -7],
+          [4, -2, 10, -8],
+        ]),
+      ),
+      page: cut(
+        BIT_BOX,
+        paintBit(PAGE, [
+          [-10, -5, 10, -6],
+          [-10, 1, 10, 0],
+          [-10, 7, 2, 5],
+        ]),
+      ),
+      drop: cut(BIT_BOX, paintBit(DROP, [])),
+      crumb: cut(BIT_BOX, paintBit(CRUMB, [[-5, 3, 5, 5]])),
+      snip: cut(BIT_BOX, paintBit(SNIP, [[-10, -3, 11, -3]])),
+      sliver: cut(BIT_BOX, paintBit([-23, 1, -6, -5, 23, -1, 4, 6], [])),
+      spark: cut(BIT_BOX, paintSpark),
+    },
     sliver: cut({ left: -38, top: -7, right: 38, bottom: 7 }, paintSliver),
     pane: cut({ left: -31, top: -13, right: 31, bottom: 12 }, paintPane),
     crumb: cut({ left: -12, top: -12, right: 12, bottom: 12 }, paintCrumb),
