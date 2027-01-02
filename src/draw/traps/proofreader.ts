@@ -1,16 +1,18 @@
 import { Container, Graphics } from "pixi.js"
 import type { Trap } from "@/src/sim/traps/trap"
-import { clamp01 } from "../between"
+import { clamp01, smooth } from "../between"
 import { eyes, NIGHT } from "../foes/pieces"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse } from "../glass/shapes"
 import { INK } from "../look"
-import { drawDanger, redHalo, type TrapLook, warningOf } from "./figure"
+import { redHalo, type TrapLook, warningOf } from "./figure"
+import { EDGE, EMBER, RING } from "../danger/hot"
 
 /** Half of it as it flies. It is drawn so, with the nib to the right. */
 const HALF = 78
-const DANGER = "#ff3a1e"
+/** What it has written, once it is dry and hurts nobody. */
+const DRY_INK = "#6a5ab0"
 const EYES = {
   at: [
     [4, -9],
@@ -50,7 +52,7 @@ const quill = (mood: "calm" | "angry" | "dazed"): Glass => [
   },
   {
     points: [60, -5, 80, 1, 60, 5],
-    colors: ["#ff3a1e"],
+    colors: ["#ffab2e"],
     isSharp: true,
     light: 1.4,
     outer: 2.6,
@@ -109,7 +111,7 @@ export const proofreader: TrapLook = {
         const wanted = Math.PI / 2 - lies * (Math.PI / 2) + spin
         turn += (wanted - turn) * (1 - 0.72 ** passed)
         const bob = lies < 1 ? Math.sin(time / 15) * 7 : 0
-        const back = warned ** 2 * 16 + Math.sin(time * 2) * warned * 2
+        const back = smooth(warned * 1.4) * 34 + Math.sin(time * 2) * warned * 2
         const y = trap.goal || (box.top + box.bottom) / 2
         pen.position.set(x - way * back, y + bob + (isDazed ? 14 : 0))
         pen.scale.set(way, 1)
@@ -121,32 +123,24 @@ export const proofreader: TrapLook = {
         }
         line.clear()
         if (warned > 0) {
-          // It underlines whoever it has found, with a wavy line that grows across.
+          // It rules one thin line first, with a nib that glows.
           const from = way > 0 ? box.left + 2 * HALF : box.right - 2 * HALF
           const end = way > 0 ? box.right : box.left
-          const long = Math.abs(end - from)
-          const grown = clamp01(warned * 1.8)
-          const dashes = Math.floor(long / 62)
-          const panes = Array.from({ length: dashes }, (_, i) => {
-            const a = from + way * i * 62
-            const b = a + way * 54
-            return [
-              a,
-              y - 20,
-              b,
-              y - 20,
-              b - way * 6,
-              y + 20,
-              a - way * 6,
-              y + 20,
-            ]
-          })
-          drawDanger(line, panes.slice(0, Math.ceil(dashes * grown)), warned)
+          const to = from + (end - from) * clamp01(warned * 1.8)
+          for (const [color, width] of [
+            [RING, 9],
+            [EMBER, 5],
+            [EDGE, 2.5],
+          ] as const)
+            line
+              .moveTo(from, y)
+              .lineTo(to, y)
+              .stroke({ color, width, alpha: 0.4 + 0.6 * warned })
         }
         if (isStriking) {
           const from = placeOf(trap, 0)
           dries = { y, from, to: x, wet: 1 }
-        } else dries.wet = Math.max(0, dries.wet - passed / 46)
+        } else dries.wet = Math.max(0, dries.wet - passed / 20)
         if (dries.wet > 0) {
           const { from, to } = dries
           const thick = 9 * dries.wet
@@ -160,9 +154,11 @@ export const proofreader: TrapLook = {
           line
             .poly(points, false)
             .stroke({ color: INK, width: thick + 7, alpha: dries.wet })
-          line
-            .poly(points, false)
-            .stroke({ color: DANGER, width: thick, alpha: dries.wet })
+          line.poly(points, false).stroke({
+            color: isStriking ? EDGE : DRY_INK,
+            width: thick,
+            alpha: dries.wet,
+          })
         }
       },
     }

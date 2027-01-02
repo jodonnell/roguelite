@@ -12,7 +12,9 @@ import {
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import { drawDanger, panesIn, redHalo, RED, type TrapLook } from "./figure"
+import { redHalo, type TrapLook, WARM } from "./figure"
+import { smooth } from "../between"
+import { EDGE, EMBER } from "../danger/hot"
 
 const NIGHT = "#1a0a2c"
 const SILVER = "#b8c4e8"
@@ -120,7 +122,6 @@ export const mirror: TrapLook = {
   splinters: [SILVER, "#fdf6e0", "#ffe08a"],
   create(trap) {
     const { x, y } = heartOf(trap)
-    const danger = new Graphics()
     const blows = new Graphics()
     const halo = redHalo(frame)
     const heads = Object.entries(faces).map(([mood, glass]) => ({
@@ -134,8 +135,32 @@ export const mirror: TrapLook = {
       y,
     })
     let glare = 0
+    /** A blow as a sickle that is swung upwards, as large as `much` of it. */
+    const drawBlow = (
+      x_: number,
+      middle: number,
+      half: number,
+      much: number,
+      { alpha, back }: Readonly<{ alpha: number; back: number }>,
+    ) => {
+      const sickle = (inner: number) =>
+        Array.from({ length: 11 }, (_, i) => {
+          const turn = Math.PI * (0.05 + (0.9 * i) / 10)
+          return [
+            x_ - Math.cos(turn) * half,
+            middle - 55 + Math.sin(turn) * 118 * inner + back * 30,
+          ]
+        })
+      const shape = [...sickle(1), ...sickle(1 - 0.55 * much).reverse()].flat()
+      blows.poly(shape).fill({ color: "#fdf6e0", alpha })
+      blows
+        .poly(shape)
+        .stroke({ color: EMBER, width: 6, alpha, join: "round" })
+        .poly(shape)
+        .stroke({ color: EDGE, width: 2.5, alpha, join: "round" })
+    }
     return {
-      view: new Container({ children: [glass, danger] }),
+      view: new Container({ children: [glass] }),
       front: blows,
       draw(now, _, time) {
         const echoes = echoesOf(now)
@@ -144,51 +169,29 @@ export const mirror: TrapLook = {
         const mood =
           now.mood === "strike" ? "strike" : glare > 0 ? "windup" : "idle"
         for (const head of heads) head.view.visible = head.mood === mood
-        halo.alpha = mood === "strike" ? 0.7 : 0
+        halo.alpha = mood === "strike" ? 0.7 : glare
         inside.scale.set(1 - 0.04 * glare)
         glass.rotation =
-          Math.sin(time / 50) * 0.02 + Math.sin(time * 1.4) * glare * 0.015
-        danger.clear()
+          Math.sin(time / 50) * 0.02 + Math.sin(time * 1.4) * glare * 0.05
         blows.clear()
         for (const { x: at, y: middle, half, steps } of echoes) {
-          const [left, right] = [
-            Math.max(now.box.left, at - half),
-            Math.min(now.box.right, at + half),
-          ]
-          const [top, bottom] = [middle - 70, middle + 70]
           if (steps < DELAY) {
             const part = Math.max(0.02, steps / DELAY)
-            drawDanger(danger, panesIn(left, top, right, bottom, 62), part)
-            // A thread of light leads there from the glass.
-            const [toX, toY] = [x + (at - x) * part, y + (middle - y) * part]
-            danger
-              .moveTo(x, y)
-              .lineTo(toX, toY)
-              .stroke({ color: "#ffd0a0", width: 3, alpha: 0.5 * (1 - part) })
-            danger.circle(toX, toY, 9).fill({ color: "#ffd0a0", alpha: 0.9 })
+            // It shows there already, thin and low, and is swung back.
+            drawBlow(at, middle, half, 0.25 + 0.3 * smooth(part), {
+              alpha: 0.25 + 0.5 * part,
+              back: smooth(part) * 0.5,
+            })
             continue
           }
           // The blow itself, as a sickle that is swung upwards
           const part = (steps - DELAY + 1) / 9
-          const sickle = (inner: number) =>
-            Array.from({ length: 11 }, (__, i) => {
-              const turn = Math.PI * (0.05 + (0.9 * i) / 10)
-              return [
-                at - Math.cos(turn) * half,
-                middle - 55 + Math.sin(turn) * 118 * inner,
-              ]
-            })
-          const shape = [...sickle(1), ...sickle(0.45).reverse()].flat()
-          const alpha = 1 - part * 0.7
-          blows.poly(shape).fill({ color: "#fdf6e0", alpha })
-          blows
-            .poly(shape)
-            .stroke({ color: "#ff3a1e", width: 6, alpha, join: "round" })
+          drawBlow(at, middle, half, 1, { alpha: 1 - part * 0.7, back: 0 })
         }
       },
       lights: () =>
         glare > 0
-          ? [{ x, y, reach: 220, color: RED, strength: glare * 0.6 }]
+          ? [{ x, y, reach: 220, color: WARM, strength: glare * 0.6 }]
           : [],
     }
   },

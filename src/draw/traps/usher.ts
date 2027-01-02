@@ -5,14 +5,8 @@ import { along, line, round, spot, type Stroke } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box as rect } from "../glass/shapes"
-import {
-  drawDanger,
-  drawRope,
-  panesIn,
-  redHalo,
-  type TrapLook,
-  warningOf,
-} from "./figure"
+import { drawRope, redHalo, type TrapLook, warningOf } from "./figure"
+import { drawShadow, drawCrumbs } from "../danger/tells"
 
 const LINEN = "#f3ecdc"
 const LINEN_DEEP = "#6a5a9a"
@@ -172,13 +166,15 @@ const tassel: Glass = [
   },
 ]
 
+const CRUMBS = [LINEN, "#b8b0c8"]
+
 export const usher: TrapLook = {
   glasses: [glove, tassel],
   splinters: [LINEN, COAT_LIGHT, "#ffd060"],
   create(trap, ceiling) {
     const { box, plan } = trap
     const x = middleOf(box)
-    const danger = new Graphics()
+    const shadow = new Graphics()
     const arm = createPart(sleeve(box.bottom - box.top)).view
     arm.y = -GLOVE_HIGH + 22
     const halo = redHalo(glove)
@@ -200,17 +196,17 @@ export const usher: TrapLook = {
       pull.position.set(at.x, at.y)
     }
     return {
-      view: new Container({ children: [pull, danger, seen, reaching] }),
+      view: new Container({ children: [pull, shadow, seen, reaching] }),
       draw(now, at, time) {
         const warned = warningOf(now)
         const isDown = now.mood === "strike" || now.mood === "rest"
         const isFlat = warned > 0 || isDown
         // It lifts itself a little before it comes down, and then drums.
         const lift = isFlat ? 0 : Math.sin(time / 26) * 5
-        const drum = Math.sin(time * 1.3) * warned * 3
+        const drum = Math.sin(time * 1.3) * warned * 6
         hand.position.set(
           x + drum,
-          tipsOf(now, at) + lift - Math.sin(warned * Math.PI) * 20,
+          tipsOf(now, at) + lift - Math.sin(warned * Math.PI) * 30,
         )
         halo.alpha = now.mood === "strike" ? 1 : warned
         // Whoever dawdles is waved on first.
@@ -218,17 +214,22 @@ export const usher: TrapLook = {
         hand.rotation = Math.sin(time / (now.count > 0 ? 4 : 30)) * waves
         pull.rotation =
           Math.sin(time / 9) * (now.mood === "windup" ? 0.14 : 0.03)
-        danger.clear()
-        if (warned === 0) return
-        const { left, right, bottom } = box
-        const top = tipsOf(now, 0) + 10
-        const outline = [left + 8, top, right - 8, top, right - 8, bottom - 3]
-        drawDanger(
-          danger,
-          panesIn(left + 8, top, right - 8, bottom - 3, 56),
-          warned,
-          [...outline, left + 8, bottom - 3],
+        shadow.clear()
+        // Its shadow is there as soon as it thinks of it, and grows as it makes up its mind.
+        const thinks = isFlat ? 0 : Math.min(1, now.count / 20) * 0.2
+        drawShadow(
+          shadow,
+          { left: box.left + 8, right: box.right - 8, bottom: box.bottom },
+          now.mood === "strike" ? 1 : Math.max(thinks, warned),
         )
+        if (warned > 0)
+          drawCrumbs(
+            shadow,
+            { ...box, top: box.top + 30 },
+            warned,
+            time,
+            CRUMBS,
+          )
       },
     }
   },

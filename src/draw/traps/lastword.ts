@@ -17,14 +17,9 @@ import { line, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box as rect } from "../glass/shapes"
-import {
-  drawDanger,
-  drawRope,
-  RED,
-  type TrapLook,
-  WARM,
-  warningOf,
-} from "./figure"
+import { drawRope, type TrapLook, WARM, warningOf } from "./figure"
+import { EMBER } from "../danger/hot"
+import { drawShadow, drawCrumbs } from "../danger/tells"
 
 const INK_BLUE = "#4a5cb4"
 const BRASS = "#d8a444"
@@ -179,28 +174,17 @@ const foot: Glass = [
   },
 ]
 
-/** What lies under each letter as it comes down: all but the openings of the H. */
-const sweptBy = (i: number, left: number, top: number, floor: number) => {
+/** Where a letter stands on the floor. */
+const feetUnder = (i: number, left: number) => {
   const x = left + letterAt(i) * CELL
   const isOpen = WORD[i] === WORD[0]
-  const [far, from, to] = [6, 1.6, 4.4].map((cells) => x + cells * CELL)
-  const outside = [x, floor, x, top, far, top, far, floor]
-  if (!isOpen) return outside
-  const roof = floor - 2.9 * CELL
-  return outside.concat([to, floor, to, roof, from, roof, from, floor])
-}
-/** Leads across what is swept, so that it is glass too. */
-const panesUnder = (i: number, left: number, top: number, floor: number) => {
-  const x = left + letterAt(i) * CELL
-  const isOpen = WORD[i] === WORD[0]
-  return [
-    [0, 1.6, floor],
-    [1.6, 4.4, isOpen ? floor - 2.9 * CELL : floor],
-    [4.4, 6, floor],
-  ].map(([from, to, end]) => {
-    const [a, b] = [x + from * CELL, x + to * CELL]
-    return [a, top, b, top, b, end, a, end]
-  })
+  const all = isOpen
+    ? [
+        [0, 1.6],
+        [4.4, 6],
+      ]
+    : [[0, 6]]
+  return all.map(([from, to]) => [x + from * CELL, x + to * CELL] as const)
 }
 
 /**
@@ -235,7 +219,7 @@ export const lastword: TrapLook = {
   create(trap, ceiling) {
     const { box, plan } = trap
     const printed = new Graphics()
-    const danger = new Graphics()
+    const shadow = new Graphics()
     // Only its edge glows, as inside of an H it is safe.
     const halo = new Graphics()
     for (const [i, outline] of OUTLINES.entries()) {
@@ -245,7 +229,7 @@ export const lastword: TrapLook = {
         [30, 0.3],
         [20, 0.8],
       ]) {
-        halo.poly(points).stroke({ color: "#ff3a1e", width, alpha })
+        halo.poly(points).stroke({ color: EMBER, width, alpha })
       }
     }
     const letters = LETTERS.map((glass, i) => {
@@ -305,7 +289,7 @@ export const lastword: TrapLook = {
     let wasDown = false
     let warned = 0
     return {
-      view: new Container({ children: [printed, danger, press, lever] }),
+      view: new Container({ children: [printed, shadow, press, lever] }),
       draw(now, at, time) {
         warned = warningOf(now)
         const isDown = now.mood === "strike" && at === 1
@@ -335,8 +319,8 @@ export const lastword: TrapLook = {
           }
         }
         // It draws itself up before it speaks, and trembles with what it has to say.
-        const lift = Math.sin(Math.min(1, warned * 1.5) * Math.PI * 0.5) * 22
-        const shiver = warned > 0.55 ? Math.sin(time * 1.9) * warned * 3 : 0
+        const lift = Math.sin(Math.min(1, warned * 1.5) * Math.PI * 0.5) * 34
+        const shiver = warned > 0.55 ? Math.sin(time * 1.9) * warned * 5 : 0
         const left = leftOf(now)
         const feet = feetOf(now, at)
         word.position.set(left + shiver, feet - (warned > 0 ? lift : 0))
@@ -352,21 +336,34 @@ export const lastword: TrapLook = {
         const isPulled = now.mood !== "idle"
         pulled += ((isPulled ? 0.6 : -0.5) - pulled) * 0.3
         handle.rotation = pulled
-        danger.clear()
+        shadow.clear()
         if (warned === 0) return
         const from = feet - lift
         for (const i of WORD.keys()) {
-          drawDanger(
-            danger,
-            panesUnder(i, left, from, box.bottom - 2),
+          // Each of its feet casts a shadow, and none falls in the ways in.
+          for (const [a, b] of feetUnder(i, left))
+            drawShadow(
+              shadow,
+              { left: a, right: b, bottom: box.bottom },
+              warned,
+            )
+          drawCrumbs(
+            shadow,
+            {
+              left: left + letterAt(i) * CELL,
+              right: left + (letterAt(i) + 5) * CELL,
+              top: from,
+              bottom: box.bottom,
+            },
             warned,
-            sweptBy(i, left, from, box.bottom - 2),
+            time + i * 11,
+            [INK_BLUE, "#8fa0e8"],
           )
         }
         // The way in: a small arch of light, on the floor of each opening.
         for (const gap of gapsOf(now)) {
           const middle = (gap.left + gap.right) / 2
-          danger
+          shadow
             .ellipse(middle, gap.bottom - 4, 58 + 6 * Math.sin(time / 6), 7)
             .fill({ color: "#fff0b8", alpha: 0.4 + 0.4 * warned })
         }
@@ -377,7 +374,7 @@ export const lastword: TrapLook = {
               x: box.left + part * (box.right - box.left),
               y: box.bottom - 200,
               reach: 380,
-              color: RED,
+              color: WARM,
               strength: warned * 0.7,
             }))
           : []),

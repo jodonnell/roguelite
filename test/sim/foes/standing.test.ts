@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest"
+import { debugFamily } from "@/src/sim/debug"
+import { outfitOf } from "@/src/sim/gear/wardrobe"
 import { statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -6,42 +8,53 @@ import { partOfLord, parts } from "@/src/sim/parts"
 import type { RoomName } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
 import { kindOf } from "@/src/sim/stepFoes"
-import { outfitFor } from "@/test/bot/measure"
+import type { Stats } from "@/src/sim/stats"
 import { createOneThing, lordsHalls } from "@/test/bot/oneThing"
 import { once } from "@/test/once"
 import { atBoss } from "../play"
 
 /*
- * Nobody beats a lord by walking up to it and striking, also not with as much health as
- * a player had who did just that, and was bored. `oneThing.test.ts` does more things than
- * this, but with the health of a family that bought a little of all.
+ * No hero beats a lord by walking up to it and striking, whatever else it can do. Each is
+ * judged by itself: nine of them together would hide the one that always wins.
+ * `oneThing.test.ts` does more things than this, but with less strength.
  */
 
-const SPENT = [3500, 5000, 7000, 10_000, 12_000]
-/** So much more health than that family, and a little more strength. */
-const HEALTH = 1.7
-const DAMAGE = 1.1
 const LONGEST = 2 * 60 * STEPS_PER_SECOND
 const HEROES = Object.keys(heroes) as HeroName[]
 const SEEDS = [1, 2]
-/** Of two fights of each hero. */
-const BY_CHANCE = 3
-/** More of them than that may have been luck, and these tell. */
-const MORE_SEEDS = [3, 4, 5, 6]
-/** Of six fights of each. The Bell Chamber is won so in 21 of 108. */
-const BY_MORE_CHANCE = 16
+/** Whoever has won one of those may have been lucky. These tell. */
+const MORE_SEEDS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+/** Of all those fights so many may be won by chance. */
+const BY_CHANCE = 1 / 4
 
-const wins = (hall: RoomName, hero: HeroName, seed: number): boolean => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+const heirOf = (hero: HeroName) =>
+  ({ name: "Wren", hero, quirk: "storyteller" }) as const
+
+type Strength = (hero: HeroName, part: number, seed: number) => Stats
+const STRENGTHS: Readonly<Record<string, Strength>> = {
+  "as the Debug page has them": (hero, part, seed) => {
+    const family = debugFamily({ part, strength: "right", hero }, seed)
+    const worn = outfitOf(family.gear)
+    return statsOf(heirOf(hero), family.levels, { worn })
+  },
+  // A player who did just that, and was bored, had bought so much health and strength.
+  "as a player had them": (hero) => {
+    const plain = heroes[hero].stats
+    const health = Math.round(plain.health * 1.17)
+    return { ...plain, health, damage: plain.damage * 1.26 }
+  },
+}
+
+const wins = (
+  hall: RoomName,
+  strength: string,
+  hero: HeroName,
+  seed: number,
+): boolean => {
   const at = partOfLord(hall)
   const part = at < 0 ? parts.length - 1 : at
-  const plain = statsOf(heir, outfitFor(SPENT[part], seed), { worn: {} })
-  const stats = {
-    ...plain,
-    health: Math.round(plain.health * HEALTH),
-    damage: plain.damage * DAMAGE,
-  }
-  const run = atBoss(hall, { heir, seed, stats, part })
+  const stats = STRENGTHS[strength](hero, part, seed)
+  const run = atBoss(hall, { heir: heirOf(hero), seed, stats, part })
   const hands = createOneThing(run, "strikes")
   const lordsLeft = () =>
     run.rooms[run.castle.boss].foes.some(({ kind }) => kindOf(kind).isBoss)
@@ -50,26 +63,25 @@ const wins = (hall: RoomName, hero: HeroName, seed: number): boolean => {
   return run.ending !== "fallen" && !lordsLeft()
 }
 
-const winnersOf = once((hall: RoomName, seed: number) =>
-  HEROES.filter((hero) => wins(hall, hero, seed)),
+const winnersOf = once((hall: RoomName, strength: string, seed: number) =>
+  HEROES.filter((hero) => wins(hall, strength, hero, seed)),
 )
-const isByChance = (hall: RoomName) =>
-  SEEDS.flatMap((seed) => winnersOf(hall, seed)).length <= BY_CHANCE
+const suspectsIn = (hall: RoomName, strength: string) =>
+  new Set(SEEDS.flatMap((seed) => winnersOf(hall, strength, seed)))
 
 describe.each(lordsHalls())("%s", (hall) => {
-  it.each(SEEDS)("is fought by all who only stand there and strike, %i", (at) =>
-    expect(winnersOf(hall, at).length).toBeLessThan(HEROES.length),
-  )
+  describe.each(Object.keys(STRENGTHS))("with heroes %s", (strength) => {
+    it.each(SEEDS)("isn't won by all who only strike, %i", (seed) => {
+      const winners = winnersOf(hall, strength, seed)
+      expect(winners.length).toBeLessThan(HEROES.length)
+    })
 
-  it.each(MORE_SEEDS)("is fought again if many of them won, %i", (at) => {
-    if (isByChance(hall)) return
-    expect(winnersOf(hall, at).length).toBeLessThan(HEROES.length)
-  })
-
-  it("isn't won by standing there and striking", () => {
-    if (isByChance(hall)) return
-    const all = [...SEEDS, ...MORE_SEEDS]
-    const winners = all.flatMap((seed) => winnersOf(hall, seed))
-    expect(winners.length, winners.join()).toBeLessThanOrEqual(BY_MORE_CHANCE)
+    it("is won by no hero who only stands there and strikes", () => {
+      for (const hero of suspectsIn(hall, strength)) {
+        const all = [...SEEDS, ...MORE_SEEDS]
+        const won = all.filter((seed) => wins(hall, strength, hero, seed))
+        expect(won.length, hero).toBeLessThanOrEqual(all.length * BY_CHANCE)
+      }
+    })
   })
 })

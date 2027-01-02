@@ -8,11 +8,11 @@ import { lampEye, type Look } from "../glass/gaze"
 import { scatter } from "../glass/noise"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import { drawRope, RED, redHalo, type TrapLook, warningOf } from "./figure"
+import { drawRope, redHalo, type TrapLook, warningOf, WARM } from "./figure"
+import { EMBER } from "../danger/hot"
 
 const LEAD = "#0a0418"
 const DEEP = "#100726"
-const DANGER = "#ff3a1e"
 const HOT = "#ffd0a0"
 const PALE = "#b9b4ff"
 /** The panes of the wave: those at its front are the lightest. */
@@ -181,7 +181,7 @@ export const blot: TrapLook = {
         below.poly(edge, false).stroke({ color: LEAD, width: 11 })
         below
           .poly(edge, false)
-          .stroke({ color: isHot ? DANGER : PALE, width: 5 })
+          .stroke({ color: isHot ? EMBER : PALE, width: 5 })
         if (isHot) below.poly(edge, false).stroke({ color: HOT, width: 1.6 })
       }
     }
@@ -332,12 +332,12 @@ export const blot: TrapLook = {
         if (isHot) {
           wave
             .poly(swells, false)
-            .stroke({ color: DANGER, width: 7, join: "round" })
+            .stroke({ color: EMBER, width: 7, join: "round" })
         }
       }
       if (!isHot) return
       wave.poly(rim, false).stroke({ color: LEAD, width: 14, join: "round" })
-      wave.poly(rim, false).stroke({ color: DANGER, width: 7, join: "round" })
+      wave.poly(rim, false).stroke({ color: EMBER, width: 7, join: "round" })
       wave.poly(rim, false).stroke({ color: HOT, width: 2, join: "round" })
     }
 
@@ -371,7 +371,7 @@ export const blot: TrapLook = {
         .poly(body)
         .fill({ color: PANES[0][0] })
         .stroke({ color: LEAD, width: 9, join: "round" })
-      stream.poly(body).stroke({ color: DANGER, width: 4, join: "round" })
+      stream.poly(body).stroke({ color: EMBER, width: 4, join: "round" })
       const spread = clamp01((warned - 0.6) / 0.4)
       if (spread <= 0) return
       const swell = 90 * spread
@@ -391,7 +391,7 @@ export const blot: TrapLook = {
         .poly(puddle)
         .fill({ color: PANES[1][0] })
         .stroke({ color: LEAD, width: 10, join: "round" })
-      stream.poly(puddle).stroke({ color: DANGER, width: 5, join: "round" })
+      stream.poly(puddle).stroke({ color: EMBER, width: 5, join: "round" })
     }
     /** The ground under a place, by where it is no longer free. */
     const floorAt = (x: number) => {
@@ -448,7 +448,7 @@ export const blot: TrapLook = {
       },
       lights: () =>
         glare > 0
-          ? [{ ...light, reach: 430, color: RED, strength: 0.75 * glare }]
+          ? [{ ...light, reach: 430, color: WARM, strength: 0.75 * glare }]
           : [],
     }
   },

@@ -116,11 +116,18 @@ const LAGS_PACE = 0.7
 const LONG_EVERY = 60
 const BACK_FROM = 20
 /** Whoever has stayed so near for so long is bowed to. */
-const AT_HIS_FEET = 3 * CELL
+const AT_HIS_FEET = 3.4 * CELL
+const KNEES = 100
 const STAYS_FOR = 40
+/** So long he takes to stand up straight for the next bow, if the last one has hit. */
+const STRAIGHTENS = 16
 /** A blow does him much more as he lies there. */
 const DOWN_SOFT = 1.6
 const TIED_SOFT = 2
+
+/** Above him nobody is at his feet: his hat goes by under who is up there. */
+const isNear = (foe: Foe, { hero }: Run) =>
+  Math.abs(foe.x - hero.x) < AT_HIS_FEET && hero.y > foe.y - KNEES
 
 const speedOf = (foe: Foe, { stats, hero }: Run) => {
   if (!flightOf(foe).isLong) return SPEED
@@ -239,11 +246,12 @@ const arrive = (foe: Foe, run: Run) => {
   }
 }
 
+const isAtHisFeet = (foe: Foe, run: Run) =>
+  isNear(foe, run) && flightOf(foe).close > STAYS_FOR
+
 /** He is himself again. He bows to whoever stayed there, and gets away from all others. */
 const collect = (foe: Foe, run: Run) => {
-  const isNear = Math.abs(foe.x - run.hero.x) < AT_HIS_FEET
-  if (isNear && flightOf(foe).close > STAYS_FOR && foe.solo !== "bow")
-    windUp(foe, run, "bow")
+  if (isAtHisFeet(foe, run) && foe.solo !== "bow") windUp(foe, run, "bow")
   else runOff(foe, run, besideHero(foe, run))
 }
 
@@ -282,6 +290,8 @@ const takePlace = (foe: Foe, run: Run) => {
     falls: 0,
     rope: ROPE,
     close: 0,
+    had: 0,
+    hasHit: false,
     rush: 0,
     breath: 0,
   }
@@ -304,11 +314,15 @@ const crack = (foe: Foe, run: Run) => {
 /** Whether something keeps him from cracking just now. */
 const isBusy = (foe: Foe) => {
   const { leap, isLong } = flightOf(foe)
-  return foe.mood === "strike" || leap !== null || isLong || isDown(foe)
+  const isAtIt = foe.mood === "strike" || foe.mood === "windup"
+  return isAtIt || leap !== null || isLong || isDown(foe)
 }
 
 const attack = (foe: Foe, run: Run) => {
   const { windupSteps, strike, restSteps } = ATTACKS[foe.attack]
+  if (foe.mood !== "windup" && run.hero.health < flightOf(foe).had)
+    setFlight(foe, { hasHit: true })
+  setFlight(foe, { had: run.hero.health })
   if (foe.mood === "strike") {
     // Whoever he runs over doesn't get his kettles: he snatches them up as he goes by.
     const isHit = foe.attack === "feet" && run.hero.move === "hurt"
@@ -324,7 +338,14 @@ const attack = (foe: Foe, run: Run) => {
   if (foe.mood === "windup") {
     if (foe.moodSteps === windupSteps - HAT_JUMPS) antic(foe, run, "ready")
     if (foe.attack === "string") haul(foe, run)
-    if (foe.moodSteps >= windupSteps) setMood(foe, "strike")
+    if (foe.moodSteps >= windupSteps) {
+      setFlight(foe, { hasHit: false })
+      setMood(foe, "strike")
+    }
+  }
+  // Whoever he has hit, and who stays there all the same, he bows to at once.
+  else if (flightOf(foe).hasHit && isAtHisFeet(foe, run)) {
+    if (foe.moodSteps >= STRAIGHTENS) windUp(foe, run, "bow")
   } else if (foe.moodSteps < restSteps) return
   else if (flightOf(foe).row.length > 0) goOn(foe, run)
   else pant(foe, run)
@@ -381,8 +402,9 @@ const act = (foe: Foe, run: Run) => {
     return
   }
   const { close, on } = flightOf(foe)
-  const isClose = Math.abs(foe.x - run.hero.x) < AT_HIS_FEET
-  setFlight(foe, { close: isClose ? close + 1 : Math.max(0, close - 2) })
+  setFlight(foe, {
+    close: isNear(foe, run) ? close + 1 : Math.max(0, close - 2),
+  })
   const next = PHASES.at(foe.cracks + 1)
   const isToCrack = !!next && foe.health <= next.from * HEALTH
   if (isSlack(run, on)) fallFlat(foe, run, "dropped")
@@ -438,7 +460,7 @@ const feels = (foe: Foe, run: Run, { kind, look }: Felt) => {
  * the roofs ever since. The kettles that were tied to him for luck still come after him.
  * The way out is behind the hero, so he runs at them, and past: whoever jumps over him and
  * strikes the kettles that follow has him fall flat on his face. To whoever stays at his
- * feet he bows, and his hat and his tails sweep the roof. Twice he runs on to the
+ * feet he bows, and his hat and his tails sweep the roof, again and again. Twice he runs on to the
  * next house. After the last there is no more roof, and he whirls the kettles about him.
  */
 export const bridegone: FoeKind = {
