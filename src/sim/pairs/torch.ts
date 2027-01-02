@@ -12,7 +12,7 @@ const ASIDE = 5.5 * CELL
 const ABOVE = 5 * CELL
 const THERE_STEPS = 90
 const THERE_SPEED = 9
-const HOLD_STEPS = 22
+const HOLD_STEPS = 30
 const FLIGHT_SPEED = 8
 const FLIGHT_STEPS = 88
 /** Between two embers there is room to stand. */
@@ -86,7 +86,7 @@ export const torch: Pair = {
             look: "ember",
             size: 30,
             damage: 11,
-            gravity: 0.34,
+            gravity: 0.24,
             x: book.x,
             y: book.y,
             vx: 0,

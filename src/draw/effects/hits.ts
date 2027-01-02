@@ -19,8 +19,6 @@ const CRIT = ["#fff6c0", "#ffc928", "#b98aff"]
 
 /** Of a blow that does little or nothing. */
 const DULL = ["#8b8a9c", "#b4b3c2", "#6e6d80"]
-/** What flies back from a foe that no blow stops. */
-const BORNE = ["#f2f7ff", "#c8d4ee"]
 const DULL_SPARKS = {
   count: 4,
   colors: DULL,
@@ -60,7 +58,6 @@ export const hits = {
       isDull = isMuffled,
       isLight = false,
       isCrit = false,
-      isBorne = false,
       by,
     },
     { burst, ring, glow, glint, marks, numbers, say, before, comfort },
@@ -99,12 +96,6 @@ export const hits = {
       burst(edge, { ...DULL_SPARKS, vx: -direction * 7 })
       return
     }
-    // It counts, but the foe goes on as if nothing had been.
-    if (isBorne)
-      burst(
-        { x, y: y - height / 3 },
-        { ...DULL_SPARKS, colors: BORNE, vx: -direction * 8 },
-      )
     if (isCrit) {
       // A star that no other blow has.
       ring({ x, y }, Math.max(width, height) * 0.9, CRIT)

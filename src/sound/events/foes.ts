@@ -1,4 +1,4 @@
-import { boilOver, standsFast } from "../foes/alarm"
+import { standsFast } from "../foes/alarm"
 import { strikeOut, voiceOf, windUp } from "../foes"
 import { verdictFalls } from "../foes/gavelkind"
 import { goose } from "../foes/eiderdowager"
@@ -58,7 +58,6 @@ export const soundsOfFoes: Sounds = {
     const glass = what === "last" ? 5 : 2
     tinkle(later(synth, 0.05), glass, 0.045)
   },
-  stubborn: (synth) => boilOver(synth),
   foeFell(synth, { kind }) {
     thump(synth, 58, 0.6, 0.3)
     // It comes apart into scraps, and into small panes.

@@ -1,10 +1,11 @@
 import { beats } from "../materials"
-import { noise, tone, vary } from "../synth"
+import { noise, slower, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** A beetle: its flame hisses up while its wings hum. */
 export const candleback: Partial<FoeVoice> = {
-  windup(synth) {
+  windup(quick) {
+    const synth = slower(quick, 1.44)
     const hiss = { attack: 0.42, length: 0.12, q: 0.8 }
     noise(synth, { from: 900, to: 1900, ...hiss, loud: 0.06 })
     // Each beat of its wings is heard by itself, and each is a little higher.

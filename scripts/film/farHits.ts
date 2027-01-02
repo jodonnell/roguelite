@@ -1,11 +1,6 @@
 import { parentPort, workerData } from "node:worker_threads"
 import { createCamera } from "@/src/draw/camera"
-import {
-  comingFrom,
-  fallingIn,
-  flyingIn,
-  throwerAt,
-} from "@/src/draw/danger/edges"
+import { comingFrom } from "@/src/draw/danger/edges"
 import { type Box, middleOf } from "@/src/sim/body"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -71,18 +66,8 @@ const watch = (name: string) => {
       y: y - STAGE_HEIGHT / 2 / scale,
       scale,
     }
-    const { foes, pieces, grid } = run.rooms[run.at]
+    const { grid } = run.rooms[run.at]
     const { hero } = run
-    if (culprit.type === "foe") {
-      const foe = foes.find(({ id }) => id === culprit.id)
-      return (
-        !!foe && !!(throwerAt(foe, corner, hero) ?? flyingIn(foe, corner, hero))
-      )
-    }
-    if (culprit.type === "piece") {
-      const piece = pieces.find(({ id }) => id === culprit.id)
-      return !!piece && !!fallingIn(piece, corner, hero)
-    }
     if (culprit.type !== "shot") return false
     const shot = [...shots.born].find(
       ([, { number }]) => number === culprit.born,

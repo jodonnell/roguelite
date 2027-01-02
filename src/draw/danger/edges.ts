@@ -1,12 +1,8 @@
 import { Container, Graphics, GraphicsContext } from "pixi.js"
 import { clamp } from "@/src/sim/between"
-import { FOE_GRAVITY, type Foe } from "@/src/sim/foes/foe"
-import type { FurnitureName } from "@/src/sim/furniture"
-import type { Piece } from "@/src/sim/furniture/piece"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { hurtsByTouch, kindOf, natureOf } from "@/src/sim/stepFoes"
 import type { Corner } from "../hud/clear"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../size"
 import { CORE, EDGE, RING } from "./hot"
@@ -60,13 +56,9 @@ const edgeAt = (
 
 type Coming = Readonly<{ x: number; y: number; angle: number; steps: number }>
 
-/** Whatever goes on by itself as it does now. */
-type Flying = Pick<Shot, "x" | "y" | "height" | "vx" | "vy" | "gravity"> &
-  Partial<Pick<Shot, "drift" | "waits" | "age" | "lasts" | "bounces">>
-
 /** Where and when something comes into the picture, if it does soon and nothing stops it. */
 export const comingFrom = (
-  shot: Flying,
+  shot: Shot,
   { x, y, scale }: Corner,
   hero: Readonly<{ x: number; y: number }>,
   grid?: Grid,
@@ -108,72 +100,7 @@ export const comingFrom = (
   return null
 }
 
-/** Who strikes from out of the picture, and comes into it with that. */
-export const flyingIn = (
-  foe: Foe,
-  seen: Corner,
-  hero: Readonly<{ x: number; y: number }>,
-): Coming | null => {
-  if (kindOf(foe.kind).isBoss || !hurtsByTouch(foe)) return null
-  const isHeld = foe.isGrounded || !!natureOf(foe).flies
-  const { x, y, height, vx, vy } = foe
-  const gravity = isHeld ? 0 : FOE_GRAVITY
-  return comingFrom({ x, y, height, vx, vy, gravity }, seen, hero)
-}
-
-/** What of the room itself falls or rolls over whoever is there, and while it does what. */
-const FALLING: Partial<Record<FurnitureName, readonly string[]>> = {
-  chandelier: ["falls"],
-  cheese: ["rolls", "falls"],
-  flatIron: ["acts"],
-  inkNib: ["falls"],
-  toyRam: ["acts"],
-}
-
-/** The same for these. */
-export const fallingIn = (
-  { kind, state, x, y, wasX, wasY }: Piece,
-  seen: Corner,
-  hero: Readonly<{ x: number; y: number }>,
-): Coming | null => {
-  const [vx, vy] = [x - wasX, y - wasY]
-  if (!FALLING[kind]?.includes(state) || (vx === 0 && vy === 0)) return null
-  return comingFrom({ x, y, height: 0, vx, vy, gravity: 0 }, seen, hero)
-}
-
-/** Those who throw from afar, and so may do it from out of the picture. */
-const THROWERS: readonly string[] = [
-  "battledore",
-  "eavesdropper",
-  "leaflet",
-  "mothball",
-  "sloshpot",
-  "stenotaph",
-  "treble",
-]
-const WITHIN = 1100
-/** As long as the shortest warning that is fair. */
-const WINDS_UP = 42
-
-/** Who winds up for a throw out of sight: where that is, seen from the hero. */
-export const throwerAt = (
-  { kind, mood, moodSteps, x: footX, y: footY, height }: Foe,
-  { x, y, scale }: Corner,
-  hero: Readonly<{ x: number; y: number }>,
-): Coming | null => {
-  if (mood !== "windup" || !THROWERS.includes(kind)) return null
-  const [right, bottom] = [x + STAGE_WIDTH / scale, y + STAGE_HEIGHT / scale]
-  const at = { x: footX, y: footY - height / 2 }
-  if (at.x > x && at.x < right && at.y > y && at.y < bottom) return null
-  if (Math.hypot(at.x - hero.x, at.y - hero.y) > WITHIN) return null
-  return {
-    ...edgeAt(at, { x, y, scale }),
-    angle: Math.atan2(hero.y - at.y, hero.x - at.x),
-    steps: Math.max(0, WINDS_UP - moodSteps),
-  }
-}
-
-/** Marks at the edge of the picture, for what is about to fly in from outside. */
+/** Marks at the edge of the picture, for a shot that is about to fly in, and for nothing else. */
 export const createEdgeMarks = () => {
   const view = new Container()
   return {
@@ -183,15 +110,10 @@ export const createEdgeMarks = () => {
       { hero, step, rooms, at: here }: Run,
       seen: Corner,
     ) {
-      const { grid, foes, pieces } = rooms[here]
-      const coming = [
-        ...shots.flatMap((shot) => comingFrom(shot, seen, hero, grid) ?? []),
-        ...foes.flatMap(
-          (foe) =>
-            throwerAt(foe, seen, hero) ?? flyingIn(foe, seen, hero) ?? [],
-        ),
-        ...pieces.flatMap((piece) => fallingIn(piece, seen, hero) ?? []),
-      ]
+      const { grid } = rooms[here]
+      const coming = shots.flatMap(
+        (shot) => comingFrom(shot, seen, hero, grid) ?? [],
+      )
       while (view.children.length < coming.length)
         view.addChild(new Graphics(mark()))
       view.children.forEach((one, i) => {

@@ -1,10 +1,11 @@
 import { beats, flick } from "../materials"
-import { noise, tone, vary } from "../synth"
+import { noise, slower, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** A fat book: its binding creaks twice as it squats, the second time higher. */
 export const omnibus: Partial<FoeVoice> = {
-  windup(synth, attack) {
+  windup(quick, attack) {
+    const synth = slower(quick, attack === "snap" ? 1.21 : 1.39)
     if (attack === "snap") {
       // Its cover opens on one long hinge, and it draws in air.
       const hinge = { attack: 0.36, length: 0.24, q: 12 }

@@ -1,5 +1,5 @@
 import { beats, boing, breath, flap, knock, pop, squeak } from "../materials"
-import { noise, tone } from "../synth"
+import { noise, slower, tone } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** A boa in a hatbox: cardboard, a hiss, and more of a spring than one would think. */
@@ -9,7 +9,8 @@ export const hatboa: Partial<FoeVoice> = {
     knock(synth, { pitch: 180, loud: 0.09 })
     knock(synth, { pitch: 210, loud: 0.07, after: 0.12 })
   },
-  windup(synth) {
+  windup(quick) {
+    const synth = slower(quick, 1.57)
     pop(synth, { pitch: 300, loud: 0.3 })
     // It draws itself together, and a hiss comes out under the lid.
     breath(synth, {
