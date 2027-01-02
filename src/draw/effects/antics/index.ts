@@ -21,7 +21,6 @@ const ECHO = SHOT_COLORS.hoot
 const HAIR = SHOT_COLORS.seed.slice(0, 2)
 const STONY = ["#a9c6bd", "#e6fff0", "#7f96ff"]
 const ASH = ["#4a3440", "#8a6a70", "#ffb04a"]
-const SHUSH = ["#fff0cc", "#a9b4ff"]
 const CRUMBS = ["#ffb288", "#fff2c8", "#e88a78"]
 const TAPE = ["#ffe04a", "#fff3b8"]
 
@@ -153,12 +152,11 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
     },
   },
   lumbago: {
-    dark(at, { ring, burst, say, shakeBy }) {
-      ring(at, 170, SHUSH, 16)
+    dark(at, { burst, say, shakeBy }) {
       burst(at, { count: 8, colors: GOLD, vy: -7, speed: 6, size: 16 })
       say(
         "my back!",
-        { x: at.x, y: at.y - 96 },
+        { x: at.x, y: at.y - 170 },
         { color: "#ffe08a", size: 0.8 },
       )
       shakeBy(11)
