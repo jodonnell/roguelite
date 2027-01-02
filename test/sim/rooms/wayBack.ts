@@ -141,7 +141,9 @@ export const waysBack = (run: Run, only?: number): Map<number, Leg[]> => {
       const { keys } = legs.leg
       const moved = { ...from, x: from.x + aside }
       const end = go(moved, (step) => keys[step] ?? keys.at(-1))
-      return end.door === door && (door >= 0 || end.hero.y === hero.y)
+      // On a slope an inch aside is also up to an inch higher.
+      const isLevel = Math.abs(end.hero.y - hero.y) <= INCH
+      return end.door === door && (door >= 0 || isLevel)
     })
   const found = new Map<number, Leg[]>()
   const seen = new Set<string>()
