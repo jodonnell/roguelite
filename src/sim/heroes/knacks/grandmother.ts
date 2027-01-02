@@ -49,7 +49,7 @@ const HEM_STUN = 22
 const THROW_BACK = 13
 
 /** What an answer gives her back of all her health, however many it hits. */
-export const MENDS = 0.04
+export const MENDS = 0.03
 /** From this level of the long look on, all on her thread feel all of an answer. */
 const SHARED_FROM = 3
 
