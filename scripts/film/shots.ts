@@ -246,6 +246,10 @@ const burstHere = () =>
     },
   })
 
+/** The thorns of a rose, which hurt and never move. */
+const spikes = () =>
+  inRoom({ room: "spikeWell", column: 17, floor: 26, steps: 12, stage: alone })
+
 const numbered = (
   count: number,
   name: string,
@@ -258,6 +262,7 @@ export const shotFilms: Readonly<Record<string, () => Scene>> =
     ...numbered(PAGES, "shots-sheet", sheet),
     ...numbered(THROWN.length, "shots-room", roomOf),
     ["shots-burst", burstHere],
+    ["shots-spikes", spikes],
     ...Object.entries({
       sloshpot: thrower("sloshpot", { up: 3.4 }),
       dandelord: thrower("dandelord", { up: 2 }),
