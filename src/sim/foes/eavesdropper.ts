@@ -190,6 +190,7 @@ export const eavesdropper: FoeKind = {
   weight: 1.4,
   touch: 12,
   flies: true,
+  stays: true,
   gold: 12,
   // Its echo hits them too.
   goesWith: ["hushpuppet", "leaflet"],

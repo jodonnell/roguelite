@@ -564,9 +564,10 @@ const announce = (run: Run, room: Room, siege: Siege) => {
     const guests = lords.length > 0 ? lords : made
     const far = guests.filter((foe) => between(foe, hero) > NOT_NEAR)
     const inSight = guests.filter((foe) => isInFullSight(foe, run))
-    const seen = isSecond
-      ? nearOf(inSight, hero)
-      : inSight.filter((foe) => far.includes(foe))
+    const farSeen = inSight.filter((foe) => far.includes(foe))
+    // Rather nearer than out of sight, as then somebody would have to search for it.
+    const seen =
+      isSecond || farSeen.length === 0 ? nearOf(inSight, hero) : farSeen
     const nearest = isSecond ? guests.slice(0, 1) : []
     const unseen = far.length > 0 ? far.slice(-1) : nearest
     // Those who come without gates are all seen, or fewer of them come.

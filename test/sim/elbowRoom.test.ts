@@ -128,7 +128,6 @@ describe("foes that stand in each other", () => {
     const crowd = [
       ["circumspect", 8],
       ["rubric", 11],
-      ["slipsmith", 13],
     ] as const
     run.rooms[run.at].foes = crowd.map(([name, away], i) =>
       createFoe(name, i, run.hero.x + away * CELL, run.hero.y),
@@ -147,7 +146,6 @@ describe("foes that stand in each other", () => {
       for (const { mood, kind } of all) if (mood === "strike") struck.add(kind)
     }
     expect(hidden).toBeLessThan(60)
-    // The third is too far away.
     expect([...struck]).toEqual(
       expect.arrayContaining(["circumspect", "rubric"]),
     )

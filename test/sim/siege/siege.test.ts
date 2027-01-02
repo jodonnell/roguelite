@@ -8,6 +8,7 @@ import { boxOfProp, PROPS } from "@/src/sim/props"
 import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
 import type { Siege } from "@/src/sim/siege"
+import { isFoeInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { newRun, play, playUntil } from "../play"
@@ -196,6 +197,17 @@ describe("the waves", () => {
       const shown = room.foes.slice(0, places.length)
       expect(shown.map(({ homeX: x, homeY: y }) => ({ x, y }))).toEqual(places)
     }
+  })
+
+  it("have somebody in sight as soon as they arrive", () => {
+    const unseen = SOME.filter((held) => {
+      const { run, room, siege } = besieged(held)
+      fellAll(run)
+      untilNext(run, siege)
+      return !room.foes.some((foe) => isFoeInSight(foe, run))
+    })
+    // In one of these the hero is high up in a shaft, with no floor in sight.
+    expect(unseen.length).toBeLessThanOrEqual(1)
   })
 
   it("arrive in the open, away from the hero, and wait a moment", () => {

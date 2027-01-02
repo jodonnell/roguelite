@@ -24,6 +24,7 @@ import { isHunter } from "./hunter/hunter"
 import { isLuckyOne, isOnTheRun } from "./lucky/lucky"
 import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
+import { countUnseen, isSeeking, seek } from "./seek"
 import { hasLooked, isInSight, isSeen, lookAtHero } from "./sight"
 import type { Run } from "./state"
 import { actInTurn } from "./turns"
@@ -169,8 +170,9 @@ export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
   foesHere
     .filter((foe) => !isHunter(foe) && !isLuckyOne(foe))
     .map((left) => {
-      const { kind, id, homeX, homeY, purse, isCopy, reign } = left
-      const foe = createFoe(kind, id, homeX, homeY)
+      const { kind, id, homeX, homeY, purse, isCopy, reign, belongs } = left
+      const home = belongs ?? { x: homeX, y: homeY }
+      const foe = createFoe(kind, id, home.x, home.y)
       const { isSore, rises, hasRisen } = left
       Object.assign(foe, { purse, isCopy, isSore, rises })
       if (hasRisen) return weaken(foe)
@@ -347,7 +349,7 @@ const stepFoe = (run: Run, foe: Foe) => {
   const isHeld = flies || foe.isGrounded
   const isLord = kindOf(foe.kind).isBoss
   const isResting = foe.mood === "idle" && isHeld && !isHunter(foe) && !isLord
-  if (isResting && isFarAway(foe, run)) {
+  if (isResting && isFarAway(foe, run) && !isSeeking(foe, run)) {
     holdStill(foe)
     return
   }
@@ -382,7 +384,8 @@ const stepFoe = (run: Run, foe: Foe) => {
     foe.moodSteps += 1
     foe.moodSteps += hurryOf(foe, run)
     // Two that do something together are led by `stepPairs`.
-    if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
+    if (isSeeking(foe, run)) seek(foe, run)
+    else if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
     claimShots(run, [foe])
   }
   const own = foe.vx
@@ -415,6 +418,7 @@ const stepsAtOnce = (foe: Foe, run: Run): number => {
 export const stepFoes = (run: Run) => {
   for (const foe of run.rooms[run.at].foes) {
     lookAtHero(foe, run)
+    countUnseen(foe, run)
     stepFoe(run, foe)
     // It goes several steps at once, and is drawn so.
     const { wasX, wasY } = foe

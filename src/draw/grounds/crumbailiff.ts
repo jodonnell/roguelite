@@ -47,6 +47,8 @@ export const pin: Glass = [
   }),
 ]
 const MIDDLE = PIN_SIZE / 2
+/** In so many steps its mat lies there. */
+const UNROLLS = 22
 
 const crumb: Glass = [
   {
@@ -83,12 +85,30 @@ const drawMat = (foe: Foe, grid: Grid) => {
 export const crumbailiff = (): Ground => {
   preloadGlass([pin, crumb])
   preloadHalos([pin])
-  const mats = createBelongings((foe, grid) => {
-    const { view: relic } = createPart(crumb)
-    relic.scale.set(SCALE)
-    relic.position.set(foe.homeX, matAt(foe, grid, foe.homeX) - 10)
-    return { view: new Container({ children: [drawMat(foe, grid), relic] }) }
-  })
+  const mats = createBelongings(() => ({
+    view: new Container(),
+    /** Where it lies, and how much of it is unrolled, from 0 to 1. */
+    at: { x: NaN, out: 1 },
+  }))
+  /** It takes its mat along when it comes to a hero, and unrolls it there. */
+  const layMat = (foe: Foe, grid: Grid) => {
+    const { view, at } = mats.of(foe, grid)
+    view.visible = !foe.seeks
+    if (at.x !== foe.homeX) {
+      for (const old of view.removeChildren()) old.destroy({ children: true })
+      const { view: relic } = createPart(crumb)
+      relic.scale.set(SCALE)
+      relic.position.set(foe.homeX, matAt(foe, grid, foe.homeX) - 10)
+      view.addChild(drawMat(foe, grid), relic)
+      view.pivot.x = foe.homeX
+      view.position.x = foe.homeX
+      at.out = foe.belongs ? 0 : 1
+      at.x = foe.homeX
+    }
+    if (at.out >= 1) return
+    at.out = foe.mood === "idle" ? Math.min(1, foe.moodSteps / UNROLLS) : 1
+    view.scale.x = at.out
+  }
   const pins = createBelongings(() => createDanger(pin))
   type Pin = Readonly<{ step: number; x: number; from: number }>
   const lastPins = new WeakMap<Foe, Pin>()
@@ -102,7 +122,7 @@ export const crumbailiff = (): Ground => {
       // The one with a crown has a whole room, and no mat.
       if (foe.reign) return
       const { grid, alpha } = scene
-      mats.of(foe, grid)
+      layMat(foe, grid)
       const { mood, attack, moodSteps } = foe
       const { view: rolling, glow, halo } = pins.of(foe, grid)
       const isRolling = mood === "strike" && attack === "roll"
