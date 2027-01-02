@@ -8,6 +8,7 @@ import { LAST_PART, parts } from "@/src/sim/parts"
 import { rooms as templates } from "@/src/sim/rooms"
 import { createFoe } from "@/src/sim/stepFoes"
 import { landsApart, turnsIn } from "@/src/sim/turns"
+import { crowdOf } from "./crowd"
 import { newRun, play, runIn } from "./play"
 
 const RUNS = Array.from({ length: 60 }, (_, seed) =>
@@ -96,17 +97,25 @@ describe("the way to the boss", () => {
   })
 
   it("has more foes in its last rooms than in its first", () => {
-    const meanOf = (isIt: (boldness: number) => boolean) => {
+    const meanOf = (isIt: (away: number, far: number) => boolean) => {
       const all = RUNS.flatMap(({ rooms, castle }) =>
-        rooms.filter(
-          (room, i) =>
-            i !== castle.boss && room.lostFoes > 0 && isIt(room.boldness),
-        ),
+        rooms.filter((room, i) => {
+          const { away } = castle.rooms[i]
+          const far = castle.rooms[castle.boss].away
+          return i !== castle.boss && room.lostFoes > 0 && isIt(away, far)
+        }),
       )
-      return all.reduce((sum, room) => sum + room.lostFoes, 0) / all.length
+      const crowds = all.map(({ foes, siege }) =>
+        crowdOf([
+          ...foes.map(({ kind }) => kind),
+          ...(siege?.waves.flat() ?? []),
+        ]),
+      )
+      return crowds.reduce((sum, one) => sum + one, 0) / crowds.length
     }
-    expect(meanOf((b) => b > 0.8)).toBeGreaterThan(
-      1.25 * meanOf((b) => b < 0.2),
+    // Over 300 castles it is 1.3 times as many, and in any 60 of them at least 1.16.
+    expect(meanOf((away, far) => away >= far - 1)).toBeGreaterThan(
+      1.1 * meanOf((away) => away === 1),
     )
   })
 })

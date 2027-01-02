@@ -139,6 +139,7 @@ export const dandelord: FoeKind = {
   flies: true,
   gold: 11,
   // Somebody to stand behind it.
+  oneAtATime: true,
   goesWith: ["dingle", "rodomontade", "sockdolager"],
   // So much hair is easy to hit.
   parts(foe) {
