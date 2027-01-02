@@ -1,3 +1,4 @@
+import { BUMP_EVERY } from "@/src/sim/foes/duet"
 import { isHighNow, leanOf } from "@/src/sim/foes/treble"
 import { line, type Painted, spot, type Stroke, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
@@ -243,6 +244,17 @@ const weight: Glass = [
 ]
 
 const ENTRANCE = { waits: 96, sings: 112 }
+
+/** She draws back from him, and brings all of her down on his head. */
+const swats = (steps: number) => {
+  const since = steps % BUMP_EVERY
+  const before = BUMP_EVERY - 12
+  return since < 6
+    ? 0.3
+    : since < before
+      ? -0.12
+      : -0.12 + (since - before) * 0.035
+}
 
 /** A tall tin organ pipe, with a tiara, and her nose in the air. */
 export const treble: FoeGlass = {
@@ -518,7 +530,7 @@ export const treble: FoeGlass = {
     const bend = mood === "rest" ? Math.sin(time * 0.09) * 0.02 : 0
     return {
       all: {
-        turn: lean + sway + hum,
+        turn: lean + sway + hum + (isShouting ? swats(moodSteps) : 0),
         x: (-HALF_HEIGHT * Math.sin(lean)) / SCALE,
         y: (-HALF_WIDTH * Math.sin(lean)) / SCALE,
         tall: flying ? 0.05 : look === "strike timber" ? -0.03 : crouch,

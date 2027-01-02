@@ -116,8 +116,8 @@ export type Foe = Body & {
   hasRisen: boolean
   /** What it has fallen for last, and is on its guard against now. */
   wary: string
-  /** How often a blow has kept it out of breath, since it is: see `duet.ts`. */
-  gasps?: number
+  /** What blows have taken from it lately, and its health by then: see `duet.ts`. */
+  felt?: Readonly<{ lost: number; was: number }>
   /** What a Tollcrab keeps in mind of what it does. */
   mind?: Mind
   /** What the Hundredwight does. It is never changed in place. */
