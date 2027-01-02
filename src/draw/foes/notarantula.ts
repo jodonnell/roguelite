@@ -2,6 +2,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { stepsToStrike } from "@/src/sim/foes/notarantula"
 import { LAST_SIGN } from "@/src/sim/foes/notarantulaPens"
 import type { FoeGlass } from "./figure"
+import { isEnding } from "./lastBreath"
 import { isStartled } from "./notarantulaActs"
 import {
   ARM,
@@ -22,6 +23,7 @@ import {
   quill,
   spare,
   streaks,
+  thread,
   upperArm,
   VELLUM,
   WAX,
@@ -42,6 +44,10 @@ const eyesOf = (foe: Foe): keyof typeof eyes => {
     return stepsToStrike(foe) <= LAST_SIGN ? "lit" : "cross"
   }
   if (mood === "strike") return isBlow(foe) ? "lit" : "sly"
+  if (isEnding(foe)) {
+    if (moodSteps < 10) return "wide"
+    return moodSteps < 20 ? "dazed" : moodSteps < 40 ? "cross" : "asleep"
+  }
   if (mood === "rest") {
     if (attack === "touched") return moodSteps % 64 < 40 ? "wide" : "glad"
     if (attack === "reels" || attack === "stamp") return "dazed"
@@ -62,6 +68,7 @@ const mouthOf = (foe: Foe): keyof typeof mouths => {
     return attack === "stab" ? "roars" : "idle"
   }
   if (mood === "strike") return isBlow(foe) ? "roars" : "glad"
+  if (isEnding(foe)) return moodSteps < 18 ? "round" : "glad"
   if (mood === "rest") {
     if (attack === "touched") return "glad"
     return attack === "reels" ? "round" : "pants"
@@ -90,6 +97,7 @@ export const notarantula: FoeGlass = {
   glow: { color: "#ffd0f0", floor: "#e8a0e0" },
   parts: {
     streaks: { ...LOST, light: "#ff9ade", at: [0, -190], glass: streaks },
+    thread: { ...LOST, isSeldom: true, at: [0, -330], glass: thread },
     body: { ...LOST, at: [0, -MIDDLE] },
     ...legsIn(false),
     farArm: {
@@ -155,5 +163,6 @@ export const notarantula: FoeGlass = {
   },
   poses: { idle: ACTED, windup: ACTED, strike: ACTED, rest: ACTED },
   stirs,
+  flinches: true,
   splinters: [WAX, VELLUM, BRASS, INK],
 }

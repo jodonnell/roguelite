@@ -5,6 +5,7 @@ import {
 } from "@/src/sim/foes/eiderdowagerAttacks"
 import { creep, type Ease, easeOut, overshoot } from "../pose"
 import { act } from "./eiderdowagerActs"
+import { BURSTS, LIES } from "./eiderdowagerLife"
 import type { FoeGlass } from "./figure"
 
 /*
@@ -63,6 +64,22 @@ const FALLING = act({
   legs: [1.9, -1.9, 30],
   brows: -0.6,
 })
+
+/** So full she is by one gulp more, and so high that takes her. */
+const gulped = (by: number, y: number) =>
+  act({
+    trunk: { y },
+    quilt: { wide: by, tall: by * 0.94 },
+    from: [-60 - by * 70, -50],
+    neck: [0.05, 0, 0, 0],
+    reach: -8 - by * 40,
+    face: -0.1 - by * 0.5,
+    near: [0.3 + by * 0.6, 0.4 + by, -0.22],
+    far: [2.85 - by * 0.6, 0.4 + by, -0.15],
+    legs: [0.35 + by, -0.35 - by, -24 - by * 30],
+    tail: { y: 24 + by * 10 },
+    brows: 1.2 + by * 1.6,
+  })
 
 const notices = (more: Partial<Parameters<typeof act>[0]> = {}) =>
   act({
@@ -824,6 +841,53 @@ export const poses: Poses = {
         steps: 18,
         ease: sway,
       },
+    ],
+  },
+  // Three gulps, and there is more goose in her than any seam can hold. What comes down
+  // after that is a quilt, and takes its time.
+  "rest ends": {
+    pose: act({
+      trunk: { turn: -0.34, x: -20, y: -16 },
+      neck: [-0.5, -0.4, -0.1, 0.1],
+      face: -0.4,
+      gape: 1,
+      near: [0.9, 0.4],
+      far: [1.5, 0.4],
+      legs: [-0.5, -0.9],
+      brows: 1.8,
+    }),
+    steps: 5,
+    ease: overshoot,
+    next: [
+      { after: 8, pose: gulped(0.1, -14), steps: 7, ease: overshoot },
+      { after: 17, pose: gulped(0.3, -40), steps: 7, ease: overshoot },
+      { after: 26, pose: gulped(0.56, -84), steps: 7, ease: overshoot },
+      {
+        after: BURSTS,
+        pose: flat({
+          trunk: { x: -58, y: 20 },
+          neck: [0.4, 0.9, 1.5, 1.7],
+          near: [0.7, 0.3],
+          far: [2.4, 0.3],
+          legs: [0.5, -0.5, -10],
+          brows: 1.4,
+        }),
+        steps: 4,
+      },
+      {
+        after: BURSTS + 12,
+        pose: flat({
+          trunk: { x: -58, y: 50 },
+          neck: [1, 1.9, 2.4, 2.4],
+          face: 0.8,
+          near: [0.3, 0.2],
+          far: [2.8, 0.2],
+          legs: [0.3, -0.3, -10],
+        }),
+        steps: 20,
+        ease: sway,
+      },
+      { after: LIES, pose: flat({ face: 0.2, brows: 0 }), steps: 7 },
     ],
   },
   // Nothing but the cover is left, until she has gathered herself up.

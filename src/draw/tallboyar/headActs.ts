@@ -7,8 +7,9 @@ import {
   SHOULDERS,
   type Tall,
 } from "@/src/sim/foes/tallboyarBody"
-import { mix } from "../between"
+import { clamp01, mix, smooth } from "../between"
 import { createPart } from "../glass/part"
+import { SNEEZES } from "../lords/tallboyar"
 import { createSpring } from "../spring"
 import type { Beat, Plight } from "./beat"
 import { HALF_SIZE, MIDDLE } from "./chest"
@@ -31,6 +32,8 @@ export type HeadMoment = Readonly<{
   /** The hand that he looks at before he looks at somebody. */
   hand: At | null
   time: number
+  /** So many steps after the last blow, or -1 before it. */
+  ends: number
 }>
 
 /** Each of these swings to where it should be. */
@@ -167,8 +170,68 @@ const winds = (moment: HeadMoment): Mien => {
   return { ...CALM, cross: 0.34, leftLid: -4, rightLid: -4 }
 }
 
+/** Ah. Ah! And then out with it, and never in his life has he felt so light. */
+const ending = (steps: number, time: number): Mien => {
+  if (steps < SNEEZES) {
+    // It comes, it goes away again, and it comes for good.
+    const first = clamp01(steps / 12) - clamp01((steps - 14) / 6) * 0.7
+    const tickles = Math.max(first, smooth(clamp01((steps - 20) / 16)))
+    const shakes = Math.sin(time * 1.9) * tickles
+    return {
+      ...CALM,
+      leftLid: mix(-30, 30, tickles) + shakes * 3,
+      rightLid: mix(-30, 22, tickles) - shakes * 3,
+      leftBrow: -30 * tickles,
+      rightBrow: -36 * tickles,
+      cross: -0.4 * tickles,
+      pupils: 0.5,
+      lifts: 26 * tickles + shakes * 5,
+      curls: 0.35 * tickles,
+      nose: -0.16 * tickles + shakes * 0.05,
+      sniffs: -26 * tickles,
+      hop: -12 * tickles,
+      mouth: 0.75 * tickles,
+    }
+  }
+  const since = steps - SNEEZES
+  if (since < 16) {
+    return {
+      ...CALM,
+      leftLid: SHUT,
+      rightLid: SHUT,
+      leftBrow: 24,
+      rightBrow: 24,
+      cross: 0.6,
+      lifts: -14,
+      curls: -0.9,
+      nose: 0.5,
+      sniffs: 14,
+      hop: -44,
+      mouth: 1,
+      teeth: 1,
+      tongue: 1,
+    }
+  }
+  // He looks after his socks for a while, and then he sleeps, with a smile.
+  const sleeps = smooth(clamp01((since - 90) / 50))
+  const breathes = Math.sin(time * 0.05)
+  return {
+    ...CALM,
+    leftLid: mix(4, SHUT, sleeps),
+    rightLid: mix(-4, SHUT, sleeps),
+    leftBrow: -16,
+    rightBrow: -16,
+    cross: -0.3,
+    pupils: 1.25,
+    lifts: 12 + breathes * 4,
+    curls: 0.42,
+    tilt: 0.06,
+  }
+}
+
 const mienOf = (moment: HeadMoment): Mien => {
-  const { beat, feels, plight, time, tall } = moment
+  const { beat, feels, plight, time, tall, ends } = moment
+  if (ends >= 0) return ending(ends, time)
   if (feels === "asleep" || feels === "gone") {
     const isGone = feels === "gone"
     const snore = isGone ? 0 : Math.sin(time * 0.05)
@@ -391,13 +454,38 @@ export const createHead = () => {
     ],
     /** In front of it. */
     front: [licks, knobs.view],
+    /** A poke at one of his eyes, or at his nose, which is worse. */
+    poke(at: number) {
+      const isNose = at === 6
+      const isLeft = at === 4
+      const [own, other] = isLeft
+        ? ([springs.leftBrow, springs.rightBrow] as const)
+        : ([springs.rightBrow, springs.leftBrow] as const)
+      springs.hop.kick(isNose ? -24 : -17)
+      springs.tilt.kick(isNose ? 0 : isLeft ? 0.045 : -0.045)
+      springs.curls.kick(isNose ? 0.2 : 0.11)
+      springs.lifts.kick(9)
+      // The poked eye is screwed up, and the other can't believe it.
+      own.kick(isNose ? -16 : 15)
+      other.kick(-20)
+      if (isNose) {
+        springs.nose.kick(0.2)
+        springs.tongue.kick(0.3)
+      } else springs[isLeft ? "leftLid" : "rightLid"].set(SHUT)
+      springs.pupils.set(0.45)
+    },
     step(moment: HeadMoment) {
-      const { beat, plight, tall } = moment
+      const { beat, plight, tall, ends } = moment
       const mien = mienOf(moment)
       was = now
       for (const name of NAMES) {
         springs[name].step(mien[name])
         if (beat.mood === "strike") springs[name].step(mien[name])
+      }
+      if (ends === SNEEZES) {
+        springs.hop.kick(-30)
+        springs.curls.kick(-0.25)
+        springs.nose.kick(0.3)
       }
       const nowKey = `${beat.attack} ${beat.mood} ${plight}`
       if (nowKey !== key) {

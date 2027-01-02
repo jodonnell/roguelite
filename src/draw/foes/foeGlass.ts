@@ -3,6 +3,7 @@ import type { Glass } from "../glass/paintPart"
 import type { Glow } from "../glass/spill"
 import type { Ease } from "../pose"
 import type { Flinch } from "./flinch"
+import type { Flung } from "./flung"
 
 /*
  * What a foe is cut from, and how that moves: all that a monster says of itself.
@@ -101,6 +102,8 @@ export type Moment = Readonly<{
   /** Its speed. */
   ahead: number
   down: number
+  /** Where the last blow throws it. */
+  flung: Flung
 }>
 
 type KeyPose = Readonly<{
@@ -144,6 +147,11 @@ export type FoeGlass = Readonly<{
   poses: Readonly<Record<string, FoePose>>
   /** What moves all the time: added to the pose. */
   stirs?: (moment: Moment) => Pose
+  /**
+   * The same for a lord, who swings to and fro after a blow, and what hangs on him later.
+   * It is `true` if what stirs him does that already. He wears his "hurt" looks as well.
+   */
+  flinches?: true | ((flung: Flung) => Pose)
   /**
    * What it does for a moment as a blow hits it: added to the pose, and there at once,
    * while the blow still stops the game. Whatever of it has a look named "hurt" wears that

@@ -39,6 +39,18 @@ export const huffkin: LordLook<"huffkin"> = {
     "He had huffed. It had not been enough.",
   ],
   glimmers: DRAFT,
+  // Too much wind, and nobody has tied him.
+  lasts: {
+    steps: 94,
+    shows(at, _, { after, dust, shakeBy }) {
+      const floor = { x: at.x, y: at.y + 60 }
+      after(36, () => dust(floor, { count: 14, vy: 2, speed: 13, spread: 60 }))
+      after(75, () => {
+        dust(floor, { count: 12, vy: -2, speed: 10, spread: 130 })
+        shakeBy(14)
+      })
+    },
+  },
   parting: { most: "clatters", but: { springs: ["lid"] }, apart: 1 },
   /** The top of a pair of bellows, with its folds. */
   hat: ([a, b, c, d]) => [

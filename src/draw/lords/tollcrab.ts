@@ -33,6 +33,19 @@ export const tollcrab: LordLook<"tollcrab"> = {
   ],
   glimmers: CRACK,
   parting: { most: "clatters", but: { topples: ["bell", "dome"] }, apart: 1 },
+  // One more bell comes down, and it has to live in that. Not for long.
+  lasts: {
+    steps: 80,
+    shows(at, _, { after, dust, ring, burst, shakeBy }) {
+      after(30, () => {
+        const floor = { x: at.x, y: at.y + 70 }
+        dust(floor, { count: 14, vy: -2, speed: 11, spread: 150 })
+        ring(at, 300, GOLD, 22)
+        burst(at, { count: 9, colors: GOLD, vy: -7, speed: 13, size: 24 })
+        shakeBy(20)
+      })
+    },
+  },
   /** What is left of a crown. */
   hat: ([a, gold]) => [
     {

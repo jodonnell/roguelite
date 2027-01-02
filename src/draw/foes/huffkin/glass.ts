@@ -305,6 +305,7 @@ export type EyeLook = keyof typeof eyeLooks
 export const eyeLooks = {
   idle: eyes(EYES, "calm"),
   shut,
+  hurt: shut,
   wide: eyes(HARMLESS, "wide"),
   // In the color of a lamp, until he comes.
   cross: eyes(HARMLESS, "angry"),

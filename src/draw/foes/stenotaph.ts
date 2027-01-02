@@ -174,6 +174,19 @@ const DOWN = Math.PI / 2
  * stood about with an empty plate, and began to write down what others said.
  */
 export const stenotaph: FoeGlass = {
+  /** A stone that is knocked against: it rocks on its base, and what lies on it jumps. */
+  flinches: (flung) => ({
+    slab: { turn: flung() * 0.09 },
+    plate: { turn: flung(3) * 0.35 },
+    hood: { turn: flung(1) * 0.14 },
+    specs: { y: -Math.abs(flung(2)) * 17, turn: flung(3) * 0.3 },
+    moss: { y: -Math.abs(flung(2)) * 9 },
+    daisy: { turn: flung(4) * 0.9 },
+    nearBrow: { y: -Math.abs(flung(1)) * 9 },
+    farBrow: { y: -Math.abs(flung(1)) * 9 },
+    nearArm: { turn: -flung(2) * 0.3 },
+    farArm: { turn: flung(3) * 0.4 },
+  }),
   scale: 1.18,
   scatters: 2.4,
   gives: 0.6,

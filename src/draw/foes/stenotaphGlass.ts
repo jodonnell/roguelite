@@ -597,6 +597,7 @@ export const eyes = {
   wide: eyesIn("wide", true),
   hot: eyesIn("angry", true),
   shut: eyesIn("shut"),
+  hurt: eyesIn("shut"),
   dazed: eyesIn("dazed"),
 }
 

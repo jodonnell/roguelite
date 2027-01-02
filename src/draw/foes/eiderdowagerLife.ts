@@ -9,6 +9,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { smoothFrom } from "../between"
 import { addTo, fade, fan, type Shifts, swell } from "./eiderdowagerActs"
 import type { FoeGlass } from "./figure"
+import { isEnding } from "./lastBreath"
 
 /*
  * What goes on by itself about the Eiderdowager, over her poses: her breath, her wings, how
@@ -42,8 +43,15 @@ const filledAt = (attack: string) =>
 const isFilled = (attack: string, steps: number) =>
   attack !== "leak" && steps >= filledAt(attack)
 
+/** In the end she bursts at one step, and lies there at the other. */
+export const BURSTS = 38
+export const LIES = 84
+
 /** Which shape her quilt has. */
-export const quiltOf = ({ mood, attack, moodSteps: steps }: Foe): string => {
+export const quiltOf = (foe: Foe): string => {
+  const { mood, attack, moodSteps: steps } = foe
+  if (isEnding(foe))
+    return steps < 9 ? "idle" : steps < BURSTS ? "ball" : "empty"
   if (attack === "wake") return steps < FILLS[0] ? "empty" : "idle"
   if (attack === "stuffed") return "ball"
   if (mood === "windup") {
@@ -72,7 +80,12 @@ const RESTING_EYES: Readonly<Record<string, string>> = {
   tangled: "shut",
 }
 
-export const eyesOf = ({ mood, attack, moodSteps: steps, turns }: Foe) => {
+export const eyesOf = (foe: Foe) => {
+  const { mood, attack, moodSteps: steps, turns } = foe
+  if (isEnding(foe)) {
+    if (steps < BURSTS + 14) return "wide"
+    return steps < LIES + 4 ? "tired" : "shut"
+  }
   if (mood === "windup") {
     if (steps < 9) return "wide"
     if (attack === "leak" || attack === "recoil") return "wide"
@@ -443,7 +456,49 @@ const addEmpty = (all: Shifts, { foe, time }: Moment) => {
   if (isGrounded) addDown(all, steps, 210)
 }
 
+/** She is too full, and then she is a cover that sinks as a leaf does. */
+const addEnd = (all: Shifts, { foe: { moodSteps: steps }, time }: Moment) => {
+  if (steps < BURSTS) {
+    const tight = smoothFrom(14, BURSTS, steps)
+    const jerk = Math.sin(time * 2.1) * tight
+    const gulp = [8, 17, 26].reduce(
+      (sum, at) => sum + swell(steps, at, at + 9),
+      0,
+    )
+    addTo(all, {
+      quilt: { turn: jerk * 0.03, wide: gulp * 0.07, tall: gulp * 0.1 },
+      head: { y: gulp * 10 },
+      lowerBeak: { turn: gulp * 0.4 },
+      nearArm: { turn: jerk * 0.2 },
+      farArm: { turn: jerk * -0.2 },
+      nearLeg: { turn: jerk * 0.3 },
+      farLeg: { turn: jerk * -0.3 },
+    })
+    return
+  }
+  const since = steps - BURSTS
+  const down = Math.min(1, since / (LIES - BURSTS))
+  const up = (1 - smoothFrom(0, 1, down)) * (1 - 0.5 * fade(since, 0, 4))
+  const sways = Math.sin(since * 0.21) * Math.sqrt(Math.max(0, 1 - down))
+  const ripple = Math.sin(since * 0.33) * (1 - down)
+  addDown(all, since, 300, 1.9, 190)
+  addTo(all, {
+    all: {
+      x: sways * 130,
+      y: -330 * up - Math.abs(sways) * 26,
+      turn: Math.cos(since * 0.21) * 0.26 * (1 - down),
+    },
+    quilt: { tall: ripple * 0.3, turn: ripple * 0.06 },
+    nearArm: { turn: ripple * 0.5 },
+    farArm: { turn: -ripple * 0.5 },
+    nearLeg: { turn: sways * 0.5 },
+    farLeg: { turn: sways * 0.4 },
+    head: { turn: sways * 0.24 },
+  })
+}
+
 const RESTS: Readonly<Record<string, (all: Shifts, moment: Moment) => void>> = {
+  ends: addEnd,
   swoop(all, { foe: { moodSteps }, time }) {
     addDown(all, moodSteps, 150)
     const reel =

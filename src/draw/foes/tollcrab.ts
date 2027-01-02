@@ -464,11 +464,12 @@ const eye = (which: 0 | 1) => {
     tired: look("tired"),
     dazed: look("dazed"),
     shut: look("shut"),
+    hurt: look("shut"),
     wide: look("wide"),
     // It means it: the lamps in there burn higher.
     angry: look("angry", true),
     glares: look("wide", true),
-  } satisfies Record<Face | "idle", Glass>
+  } satisfies Record<Face | "idle" | "hurt", Glass>
 }
 
 const stalk: Glass = [
@@ -925,6 +926,7 @@ export const tollcrab: FoeGlass = {
   },
   poses,
   stirs: moveCrab,
+  flinches: true,
   glow: { color: "#b8702a", floor: "#ffb04a" },
   splinters: [BRONZE, GOLD, CORAL, VERDIGRIS, BRONZE_LIGHT, PLUM],
 }

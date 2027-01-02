@@ -324,6 +324,9 @@ const RESTS: Readonly<Record<string, (synth: Synth) => void>> = {
   },
 }
 
+/** So many seconds after the blow, which holds everything for a moment. */
+const LAST_BELL_AFTER = 0.68
+
 /** The scale that blows in a row ring on its bell, up to the top, where it claps. */
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 const LOWEST = 262
@@ -345,6 +348,19 @@ export const tollcrab: Partial<FoeVoice> = {
     const note = SCALE[Math.round(ring * (SCALE.length - 1))]
     const pitch = LOWEST * 2 ** (note / 12)
     bell(synth, { pitch, length: 0.7, loud: 0.3 + ring * 0.16, bent: 0.012 })
+  },
+  /** The last bell comes down on it, with a whistle, and cracks in the end. */
+  fell(synth) {
+    const whistle = { attack: 0.16, length: 0.08, loud: 0.13 }
+    tone(synth, { from: 1500, to: 620, after: 0.45, ...whistle })
+    const lands = later(synth, LAST_BELL_AFTER)
+    tone(lands, { from: 190, to: 48, length: 0.3, loud: 0.5 })
+    bell(lands, { pitch: 131, length: 1.9, loud: 0.6, bent: 0.03 })
+    bar(later(synth, LAST_BELL_AFTER + 0.8), {
+      pitch: 196,
+      length: 0.3,
+      loud: 0.3,
+    })
   },
 }
 

@@ -227,5 +227,18 @@ export const eiderdowager: FoeGlass = {
   poses,
   acts: actsOf,
   stirs: stirsOf,
+  /** A blow goes into her as into a pillow, and comes out at her head, her cap and her crown. */
+  flinches: (flung) => ({
+    trunk: { x: flung() * 14, turn: flung() * 0.07 },
+    quilt: { wide: -Math.abs(flung()) * 0.12, tall: Math.abs(flung()) * 0.09 },
+    pad0: { turn: flung(2) * 0.14 },
+    pad2: { turn: flung(3) * 0.16 },
+    head: { turn: flung(4) * 0.24 },
+    cap: { y: -Math.abs(flung(4)) * 9 },
+    crown: { y: -Math.abs(flung(5)) * 20, turn: flung(5) * 0.3 },
+    tail: { turn: flung(3) * 0.5 },
+    nearBrow: { y: -Math.abs(flung(1)) * 9 },
+    farBrow: { y: -Math.abs(flung(2)) * 9 },
+  }),
   splinters: ["#f2589a", "#ffdca0", "#2fc4b4", "#9560e6", "#fff0d6", "#ff9468"],
 }

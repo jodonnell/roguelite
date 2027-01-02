@@ -254,21 +254,21 @@ export const treble: Partial<FoeVoice> = {
     noise(synth, { from: 1100, length: 0.05, loud: 0.17 })
   },
   fell(synth) {
-    // Her note, all the way down, and tin on stone.
+    // Her last note, and then her tubes shut into each other, one after the other.
     pipe(synth, {
       from: 587,
       to: 98,
-      after: 0.08,
-      hold: 0.2,
-      length: 1,
+      after: 0.3,
+      hold: 0.3,
+      length: 0.28,
       loud: 0.22,
     })
-    for (const [i, after] of [1.15, 1.32, 1.42].entries()) {
+    for (const [i, after] of [0.77, 0.9, 1.04].entries()) {
       bar(synth, {
-        pitch: 262 + i * 30,
+        pitch: 392 - i * 66,
         after,
         length: 0.4 - i * 0.1,
-        loud: 0.3 - i * 0.07,
+        loud: 0.3 + i * 0.05,
       })
     }
   },

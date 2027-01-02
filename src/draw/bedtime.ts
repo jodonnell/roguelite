@@ -1,3 +1,4 @@
+import { createElsewhere } from "./elsewhere"
 import { Container, type Text } from "pixi.js"
 import { clamp } from "@/src/sim/between"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -38,6 +39,8 @@ export const createBedtimeView = () => {
   let scene: Scene | null = null
   let age = 0
 
+  const isElsewhere = createElsewhere()
+
   const clear = () => {
     scene?.him.destroy()
     for (const child of view.removeChildren()) child.destroy({ children: true })
@@ -63,8 +66,8 @@ export const createBedtimeView = () => {
   return {
     view,
     step(run: Run) {
+      if (isElsewhere(run)) clear()
       for (const event of run.events) {
-        if (event.type === "room") clear()
         if (event.type === "foeFell" && event.kind === "insomniarch")
           begin(event.x, run.rooms[run.at].grid.length * CELL - 2 * CELL)
       }

@@ -49,7 +49,7 @@ import { createHangings } from "./hangings"
 import { type MoodName, moods } from "./moods"
 import { lordLookOf } from "./lords"
 import type { Answer } from "./blows"
-import { BOSS_STANDS } from "./moments/bossEnd"
+import { standsFor } from "./moments/bossEnd"
 import { hasEntered, isEntering } from "./moments/entrance"
 import type { Mood } from "./moods/mood"
 import { looksOf } from "./parts"
@@ -711,7 +711,10 @@ export const createRoomView = (): RoomView => {
     }
     // Lights fly there from the last foe: it is lit as they arrive.
     wave.hold()
-    now.toWindow = WINDOW_AFTER + (run.ending === "won" ? BOSS_STANDS : 0)
+    const last = run.events.find(({ type }) => type === "foeFell")
+    const isEnd = run.ending === "won" && last?.type === "foeFell"
+    const stands = isEnd ? standsFor(last.kind) : 0
+    now.toWindow = WINDOW_AFTER + stands
   }
 
   /** Light bursts in through the window. */

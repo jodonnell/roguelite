@@ -7,6 +7,7 @@ import { championGlasses } from "../champions"
 import { mustBeSeen } from "../sparks/place"
 import { openDoors } from "../sparks/doors"
 import {
+  actsItsEnd,
   burstBoss,
   isAsleep,
   isUnbroken,
@@ -63,7 +64,7 @@ export const falls = {
     const colors = foeGlasses[kind].splinters
     const at = { x, y }
     if (kindOf(kind).isBoss) {
-      const how = { colors, direction }
+      const how = { kind, colors, direction }
       if (isAsleep(kind)) {
         glow(at, 420, colors[0], 40)
         ring(at, 260, [...colors, WHITE], 34)
@@ -71,8 +72,8 @@ export const falls = {
         return
       }
       // One of a pair is out of the way of the other at once.
-      if (isWon(run.rooms[run.at]) && !isUnbroken(kind) && !runsOn(kind))
-        showBossEnd(at, how, tools)
+      const isActed = actsItsEnd(kind) || (!isUnbroken(kind) && !runsOn(kind))
+      if (isWon(run.rooms[run.at]) && isActed) showBossEnd(at, how, tools)
       else burstBoss(at, how, tools)
       return
     }

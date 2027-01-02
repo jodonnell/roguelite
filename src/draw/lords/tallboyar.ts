@@ -3,6 +3,9 @@ import { disc } from "../foes/pieces"
 import { half } from "../quirks/brim"
 import type { LordLook } from "./look"
 
+/** He has to sneeze, and it takes him so long. Then out it all comes. */
+export const SNEEZES = 44
+
 export const tallboyar: LordLook<"tallboyar"> = {
   deeds: {
     grabs: ["Brushed off", "sleeve with no hand in it"],
@@ -35,6 +38,7 @@ export const tallboyar: LordLook<"tallboyar"> = {
     apart: 2,
   },
   ends: "stays whole",
+  lasts: { steps: SNEEZES },
   /** Another fur hat, for on top of a hat, and a small drawer in it. */
   hat: ([wood, fur, gold]) => [
     {

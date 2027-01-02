@@ -11,6 +11,7 @@ import {
 } from "@/src/sim/foes/tallboyarBody"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { hurtFoe } from "@/src/sim/hurt"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
@@ -141,6 +142,29 @@ export const tallboyarFilms: Readonly<Record<string, () => Scene>> = {
     on: LIP,
     keys: jumps(5),
   }),
+  "tallboyar-ends": () => {
+    const { game, steps, step } = moment({
+      hero: "bellguard",
+      attack: "slaps",
+      storey: 2,
+      on: LIP,
+      keys: () => ({}),
+    })()
+    return {
+      game,
+      steps: steps + 200,
+      step(all, at) {
+        step(all, at)
+        const run = game.screen.name === "run" ? game.screen.run : null
+        if (at === 5 && run) {
+          // His nose has had enough, and so has all of him.
+          const [lord] = run.rooms[run.at].foes
+          lord.safeSteps = 0
+          hurtFoe(run, lord, 999, 1)
+        }
+      },
+    }
+  },
   "tallboyar-wakes": () => {
     const run = atBoss("topDrawer")
     return {

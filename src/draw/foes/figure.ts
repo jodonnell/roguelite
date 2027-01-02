@@ -16,6 +16,7 @@ import {
   type Place,
   type Pose,
 } from "./foeGlass"
+import { createFlung } from "./flung"
 import { type Fall, fallApart } from "./fallApart"
 import { joinParts, lookOf } from "./joints"
 import { createLight } from "./light"
@@ -127,13 +128,14 @@ const SLANTING = 0.16
 /** `seed` is any number, and makes it move at other times than others do. */
 export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const { root, glow, joints, known } = joinParts(glass)
-  const { scale = SCALE, gives = 1, stirs, poses, acts } = glass
+  const { scale = SCALE, gives = 1, stirs, flinches, poses, acts } = glass
   const acting = (foe: Foe) => (acts ? { ...foe, attack: acts(foe) } : foe)
   const view = new Container({ children: [glow, root] })
   const light = createLight(glass, view, root, joints)
   const targets = flatten(glass)
   const poser = createPoser<string>(targets.idle)
   const squash = createSquash()
+  const flung = createFlung()
   const tilt = createSpring(0, { stiffness: 0.2, damping: 0.74 })
   const time0 = (seed * 67) % BLINK_EVERY
   let time = time0
@@ -190,13 +192,15 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         }
       }
     }
-    if (stirs) add(stirs({ foe, time, walked, ahead, down }))
+    const moment = { foe, time, walked, ahead, down, flung: flung.now }
+    if (stirs) add(stirs(moment))
+    if (flinches && flinches !== true) add(flinches(flung.now))
     const flinch = glass.winces && flinchFrom(LIMP, blow, time, foe.mood)
     if (flinch) add(glass.winces(flinch))
     return pose
   }
   const hasHurtFace = ({ mood }: Foe) =>
-    !!glass.winces && !!faceFrom(LIMP, blow, time, mood)
+    !!(glass.winces ?? flinches) && !!faceFrom(LIMP, blow, time, mood)
 
   /** Its eyes jump to the hero now and then, and never leave who it is about to hit. */
   const look = (foe: Foe, hero?: Seen) => {
@@ -259,6 +263,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     }
     isStruck = false
     time += 1
+    flung.step(foe.mood === "windup" || foe.mood === "strike")
     sinceTurn += 1
     flashSteps = Math.max(0, flashSteps - 1)
     fendSteps = Math.max(0, fendSteps - 1)
@@ -374,6 +379,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       take(away, isSmall ? SMALL_BLOW : 1)
       squash.hit((isSmall ? -0.08 : -0.22) * soft)
       tilt.kick(away * 0.09 * soft)
+      flung.hit(isSmall ? away * 0.4 : away)
       for (const joint of joints) joint.kick(-away * 0.12)
     },
     fend(direction, isFlashing) {
@@ -462,8 +468,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       glow.detachAll()
       light.putOut()
       // It hasn't been painted in that pose, and so Pixi doesn't know its places yet.
-      const flung = glass.winces && placesFrom(placeOfView(root))
-      fall = fallApart(glass, view, joints, how, flung)
+      const placed = glass.winces && placesFrom(placeOfView(root))
+      fall = fallApart(glass, view, joints, how, placed)
     },
     scatter: (grid) => !!fall?.step(grid),
     destroy() {
