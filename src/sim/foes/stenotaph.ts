@@ -236,8 +236,7 @@ export const stenotaph: FoeKind = {
   isHarmless: (foe) => !isDangerous(foe),
   isBodyHarmless: ({ attack }) => attack !== "stamp",
   isStone: true,
-  softness: (foe) =>
-    isCaught(foe) && !clerkOf(foe).isTold ? CAUGHT_SOFT : 1,
+  softness: (foe) => (isCaught(foe) && !clerkOf(foe).isTold ? CAUGHT_SOFT : 1),
   yields(foe) {
     const isOpen = clerkOf(foe).isTold || isCaught(foe)
     return isOpen ? 1 : PHASES[foe.cracks].yields
