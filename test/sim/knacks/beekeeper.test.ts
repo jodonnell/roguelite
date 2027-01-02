@@ -5,7 +5,9 @@ import {
   type Bee,
   type BeekeeperKnack,
   HONEY_STEPS,
+  setTask,
 } from "@/src/sim/heroes/knacks/bees/bee"
+import { SETTLE_STEPS } from "@/src/sim/heroes/knacks/bees/guard"
 import { CELL } from "@/src/sim/grid"
 import type { Input } from "@/src/sim/input"
 import { heroes } from "@/src/sim/heroes"
@@ -429,7 +431,7 @@ describe("bees", () => {
 
     it("take a blow for their keeper, which three of them pay for", () => {
       const run = facing(undefined, { bees: 5 })
-      play(run, {}, 1)
+      play(run, {}, SETTLE_STEPS + 1)
       const { health } = run.hero
       expect(hit(run)).toContain("guard")
       expect(run.hero.health).toBe(health)
@@ -439,8 +441,29 @@ describe("bees", () => {
       expect(run.hero.health).toBeLessThan(health)
     })
 
+    it("can't before they have settled with her", () => {
+      const run = facing(undefined, { bees: 5 })
+      play(run, {}, SETTLE_STEPS + 1)
+      withBeeOn(run)
+      // Most of them are with her, and have been all along.
+      expect(hit(run)).toContain("guard")
+      for (const bee of beesOf(run)) setTask(bee, "home")
+      const { health } = run.hero
+      hit(run)
+      expect(run.hero.health).toBeLessThan(health)
+    })
+
+    it("stay settled whenever she calls, as they are there", () => {
+      const run = facing("#..@.............#", { bees: 5 })
+      for (let i = 0; i < SETTLE_STEPS; i += 1) {
+        play(run, { spell: i % 2 === 0 }, 2)
+      }
+      expect(hit(run)).toContain("guard")
+    })
+
     it("can't when fewer than three are left", () => {
       const run = facing(undefined, { bees: 3 })
+      play(run, {}, SETTLE_STEPS + 1)
       withBeeOn(run)
       const { health } = run.hero
       hit(run)
@@ -459,7 +482,7 @@ describe("bees", () => {
 
     it("lie on the floor until their keeper picks them up", () => {
       const run = facing("#......@.........#")
-      play(run, {}, 1)
+      play(run, {}, SETTLE_STEPS + 1)
       hit(run)
       run.freeze = 0
       play(run, {}, 40)
@@ -475,9 +498,10 @@ describe("bees", () => {
 
     it("get up by themselves in the end", () => {
       const run = facing("#......@.........#")
-      play(run, {}, 1)
+      play(run, {}, SETTLE_STEPS + 1)
       hit(run)
       run.freeze = 0
+      expect(areDown(run)).toBeGreaterThan(0)
       play(run, {}, 5)
       run.hero.x += 6 * CELL
       playUntil(run, () => areDown(run) === 0, {}, 900)
@@ -511,7 +535,7 @@ describe("bees", () => {
 
     it("guard her in the air as well, and drop her for it", () => {
       const run = facing("#..@.............#")
-      play(run, { dash: true, up: true }, 20)
+      play(run, { dash: true, up: true }, SETTLE_STEPS + 1)
       expect(run.hero.move).toBe("knack")
       expect(hit(run)).toContain("guard")
       expect(areDown(run)).toBe(3)
@@ -561,7 +585,7 @@ describe("bees", () => {
       expect(hit(run)).not.toContain("guard")
       expect(run.hero.health).toBe(health)
       expect(areDown(run)).toBe(0)
-      play(run, { dash: true }, 15)
+      play(run, { dash: true }, SETTLE_STEPS)
       hit(run)
       expect(areDown(run)).toBeGreaterThan(0)
     })
@@ -639,6 +663,14 @@ describe("bees", () => {
     it("are home again with that", () => {
       const { run } = calledBy(3)
       expect(outOf(run)).toHaveLength(0)
+    })
+
+    it("guard her as soon as they are", () => {
+      const { run } = calledBy(3)
+      const { health } = run.hero
+      run.hero.safeSteps = 0
+      hurtHero(run, 9, run.hero.x + 1)
+      expect(run.hero.health).toBe(health)
     })
   })
 

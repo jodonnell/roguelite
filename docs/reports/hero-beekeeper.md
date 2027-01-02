@@ -19,18 +19,18 @@ Where there is honey her bees sting, and where there is none they don't go. That
 - **Up, down, in the air:** each hits where it points, until it is over. A plunge hits as hard as a dab: 6, before 3.6.
 - **Her key:** small enemies are thrown as before. On a heavy one all bees rise, strike as one, and are home to guard her.
 - **Dash:** if no bee is with her, the nearest one comes to carry her. Bees knocked down get up after 4.5 s, not 7.
-- **Sounds and words:** a wet slap for the dab, a deep blow for the swarm. What each key does is said anew.
-- **Upgrades and finds:** two of her demos had the enemy out of her reach. Her finds work with the new blow. At the
-  first three bosses her dipper takes 39 s (before 40), the smoker 30 (32) and the tuning fork 27 (30).
+- **Guard, mended after joining:** only bees that have settled on her block a hit: half a second with her, or back from her key.
+  Her comb shuts once it is so. A single sting does 1.6, not 1.8, and the strike of all at once half as much again.
 
 | The `player` bot | before | now |
 | --- | --- | --- |
-| eleven bosses, 66 fights: seconds, lives lost, won | 70, 0.78, 70% | 70, 0.50, 86% |
-| Tollcrab, 30 fights: seconds, lives lost, won | 66, 1.3, 30% | 64, 1.1, 40% |
-| 60 rooms: seconds, lives lost, cleared | 23.3, 0.27, 98% | 24.6, 0.18, 95% |
+| eleven bosses, 66 fights: seconds, lives lost, won | 70, 0.78, 70% | 59, 0.57, 83% (of 99) |
+| Tollcrab, 30 fights: seconds, lives lost, won | 66, 1.3, 30% | 57, 1.1, 60% |
+| 60 rooms: seconds, lives lost, cleared | 23.3, 0.27, 98% | 21.4, 0.20, 93% |
 
-She is as quick as before and falls less often. Wins at the Tollcrab swing by 9 points, so it is likely better, not surely. Hands
-that only stay away still win none of 24 fights, at four bosses.
+Hands that only mash never rest, and three bees at home blocked hit after hit for them. Now they win, of 30 (before the mending):
+Hundredwight 0 (6), Stenotaph 2 (26), Notarantula 0 (25), Eiderdowager 0 (28), Tallboyar 0 (0). Of 120: 0, 8, 1, 0, 0.
+Who only stands at the far wall beat the Eiderdowager in 76 of 120, and now in 39. Hands that stay away win 15% at the Huffkin.
 
 **What is weak, or for a person to judge**
 - Only bots have played it, and nobody has heard it: does the slap tire, and does one find the key at a boss?
