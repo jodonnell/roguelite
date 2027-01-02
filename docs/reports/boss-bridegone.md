@@ -17,16 +17,15 @@
 
 ## Before and now
 
-![before](../shots/boss-bridegone/before.jpg)
-![now](../shots/boss-bridegone/now.jpg)
-First before, then now: tripped; on a chimney; the leap. Struck off it; the whirl; tied up. The bow, and its sweep.
+![before](../shots/boss-bridegone/before.jpg) ![now](../shots/boss-bridegone/now.jpg)
+Before, then now: tripped; on a chimney; the leap. Struck off it; the whirl; tied up. The bow, and its sweep.
 
 | `player` bot, 27 fights                             | before                    | now                     |
 | --------------------------------------------------- | ------------------------- | ----------------------- |
-| seconds / lives lost / won                          | 65 / 1.0 / 44%            | 69 / 0.9 / 70%          |
+| seconds / lives lost / won                          | 65 / 1.0 / 44%            | 65 / 0.9 / 70%          |
 | longest time in which blows do nothing              | 1.1 s                     | none                    |
-| quickest and slowest hero                           | warhorse 54, bellguard 93 | magpie 38, bellguard 97 |
-| wins of hands that only strike / bounce / stay away | 44 / 15 / 4%              | 15 / 4 / 0%             |
+| quickest and slowest hero                           | warhorse 54, bellguard 93 | magpie 38, bellguard 87 |
+| wins of hands that only strike / bounce / stay away | 44 / 15 / 4%              | 15 / 0 / 0%             |
 
 - **Thrown out:** hiding in chimneys, reeling on one boot, hopping down, the startled flight and the fourth part.
 - **Many blows in a row don't fell him**, though the job asked for it: standing and swinging beat the rebuilt bosses, as
@@ -34,6 +33,7 @@ First before, then now: tripped; on a chimney; the leap. Struck off it; the whir
 
 ## Not as good as it should be
 
-- Three fights for each hero are few. Doorward, grandmother and warhorse won only one of them.
-- Hands that only strike still win two of three with the angler and the beekeeper, and none with the others.
-- Only bots have played it, nobody has heard its new sounds, and no browser test was run here.
+- With three fights each, bellguard, grandmother and warhorse won only one. Hands that only strike still win two of
+  three with the angler and the beekeeper, and none with the others.
+- Only bots have played it, nobody has heard its sounds, and no browser test was run. Not mine:
+  `areas.test.ts` (4.1) can fail by chance, as it compares two random draws.
