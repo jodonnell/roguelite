@@ -514,7 +514,7 @@ const pageParts = Object.fromEntries(
   ]),
 )
 /** How they stand: the first is turned so far, and the last. */
-const fanned = (from: number, to: number) =>
+export const fanned = (from: number, to: number) =>
   Object.fromEntries(
     pageNames.map((name, i) => [
       name,
@@ -523,13 +523,13 @@ const fanned = (from: number, to: number) =>
   )
 
 /** Whatever is only seen when it opens its mouth. */
-const SHUT = {
+export const SHUT = {
   lowTeeth: { y: 14 },
   topTeeth: { y: -20 },
   maw: { tall: -1 },
 } as const
 /** And when it has opened it. */
-const OPEN = { ...SHUT, topTeeth: {}, maw: {} } as const
+export const OPEN = { ...SHUT, topTeeth: {}, maw: {} } as const
 
 /** How far out its jaws are in a snap, which is as far as it hurts. */
 const SNAPS_BY = 114
@@ -570,7 +570,7 @@ const looseEnd: Glass = [
 
 /** What is not seen of it takes no room either, or it would be held up by that. */
 const AWAY = { wide: -1 } as const
-const FOLDED = { bellows: AWAY, loose: AWAY, light: AWAY } as const
+export const FOLDED = { bellows: AWAY, loose: AWAY, light: AWAY } as const
 /** And all of it, once it is shut. */
 const PUT_AWAY = {
   ...FOLDED,
@@ -1141,69 +1141,6 @@ export const omnibus: FoeGlass = {
           },
         },
       ],
-    },
-    // What its champion can besides. For its leap it presses itself flat.
-    "windup trick": {
-      pose: {
-        ...SHUT,
-        bookmark: { wide: -0.35 },
-        farBoot: { x: -18, y: 14, tall: -0.38 },
-        nearBoot: { x: 18, y: 14, tall: -0.38 },
-        tongue: { wide: -0.2 },
-        low: { y: 14, wide: 0.1, tall: -0.2 },
-        middle: { tall: -0.26, x: 7 },
-        top: { tall: -0.26, x: -9 },
-        eyeFar: { tall: -0.2 },
-        eyeNear: { tall: -0.2 },
-        strap: { tall: -0.24, wide: 0.45 },
-      },
-      steps: 24,
-    },
-    // In the air it comes apart as far as the strap lets it.
-    "strike trick": {
-      pose: {
-        ...SHUT,
-        bookmark: { wide: -0.35 },
-        all: { turn: 0.04 },
-        farBoot: { turn: 0.55, y: -20, tall: -0.2 },
-        nearBoot: { turn: -0.3, y: -20, tall: -0.2 },
-        low: { y: 22, turn: 0.04 },
-        middle: { y: -14, turn: -0.06 },
-        top: { turn: -0.06 },
-        strap: { tall: 0.12, wide: -0.2 },
-        lowTeeth: {},
-      },
-      steps: 6,
-    },
-    "rest trick": {
-      pose: {
-        ...SHUT,
-        bookmark: { wide: -0.35 },
-        farBoot: { x: -16, turn: 0.7, y: 4 },
-        nearBoot: { x: 16, turn: -0.7, y: 4 },
-        low: { y: 20, tall: -0.05 },
-        middle: { x: 10, turn: 0.03 },
-        top: { x: -16, turn: -0.06, tall: -0.05 },
-        strap: { tall: -0.02, turn: -0.03 },
-        tongue: { turn: 0.5 },
-      },
-      steps: 10,
-      ease: easeOut,
-    },
-    // Blown wide open, at the wrong page.
-    "rest dazed": {
-      pose: {
-        ...OPEN,
-        bookmark: { wide: -0.35 },
-        top: { turn: -0.28, x: -6 },
-        middle: { turn: 0.05 },
-        eyeFar: { turn: 0.4 },
-        eyeNear: { turn: 0.4 },
-        ...fanned(-0.12, -0.5),
-        strap: { tall: 0.1 },
-      },
-      steps: 10,
-      ease: overshoot,
     },
   },
   stirs(moment) {

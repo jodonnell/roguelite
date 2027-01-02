@@ -67,7 +67,10 @@ export const crownedFilms: Readonly<Record<string, () => Scene>> =
       [`crowned-${kind}-comes`, scene(kind, { steps: 90 })],
       [
         `crowned-${kind}-tricks`,
-        scene(kind, { isOn: true, steps: kind === "moonbob" ? 440 : 280 }),
+        scene(kind, {
+          isOn: true,
+          steps: kind === "moonbob" || kind === "omnibus" ? 440 : 280,
+        }),
       ],
       [
         `crowned-${kind}-falls`,
