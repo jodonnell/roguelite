@@ -132,6 +132,7 @@ import { stepTrial } from "./trial"
 import { stepTricks } from "./tricks"
 import { beginTricks, hearBought, stepBought } from "./tricks/bought"
 import type { Levels } from "./upgrades"
+import { inviteOne } from "./visitor"
 import { stepPassing, stepWay } from "./way"
 import type { WeaponName } from "./weapons"
 
@@ -334,6 +335,12 @@ export const startRun = ({
     { part, gone },
     inOneGo,
   )
+  // From numbers of its own, so that the rest is as it would be without a visitor.
+  inviteOne({ random: seedRandom(random + 2) }, castle, inside, plans, {
+    part,
+    gone,
+    isNew: (name) => almanac.isNew("foe", name),
+  })
   const first = inside[castle.start]
   const [door] = first.doors
   // One comes in by the front door, or further in at the side across from the way on. But
