@@ -282,7 +282,7 @@ export const cutRooftops = (options: Options) => {
     even: 0.3,
   })
   // A pale line down each side that one may run into
-  const rim = { colors: EDGE, light: 0.5, unlit: 0.8, lead: 4.5 }
+  const rim = { colors: EDGE, light: 0.78, unlit: 0.8, lead: 4.5 }
   for (const side of [-1, 1] as const) {
     for (let column = 0; column < columns; column += 1) {
       const isEdge = (row: number) =>
@@ -297,7 +297,7 @@ export const cutRooftops = (options: Options) => {
         while (isEdge(to)) to += 1
         const x = (side < 0 ? column : column + 1) * CELL
         sheet.cut(
-          box(side < 0 ? x - 2 : x - 9, row * CELL, 11, (to - row) * CELL),
+          box(side < 0 ? x - 2 : x - 12, row * CELL, 14, (to - row) * CELL),
           { ...rim, cut: strips(Math.PI / 2, 240) },
         )
       }
