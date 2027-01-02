@@ -93,19 +93,21 @@ const PAGES: readonly Page[] = [
   },
   {
     quirk: ["goodNapper", "lateShadow", "giantSteps"],
-    foe: ["buttress", "inglecrook"],
+    foe: ["buttress"],
+    room: ["cellarBend"],
     upgrade: ["dogEar"],
     custom: ["champions"],
   },
   {
     quirk: ["hiccups", "greenFingers", "magnetic"],
-    foe: ["dingle"],
+    foe: ["dingle", "inglecrook"],
+    room: ["honeyCellar"],
     custom: ["folk"],
   },
   {
     quirk: ["knocksFirst", "jarTalker", "birthday"],
     foe: ["omnibus"],
-    room: ["weighHouse", "longRoofs"],
+    room: ["weighHouse", "longRoofs", "eggTimer"],
     custom: ["siege"],
   },
   {
@@ -121,6 +123,7 @@ const PAGES: readonly Page[] = [
   },
   {
     quirk: ["mightySneeze", "wellMannered"],
+    room: ["jarPantry"],
     custom: ["seller"],
   },
 ]
