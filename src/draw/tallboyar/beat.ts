@@ -1,6 +1,8 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import {
   AIMED_STEPS,
+  HEAVES,
+  HEAVE_STEPS,
   ATTACKS,
   type AttackName,
   isAttack,
@@ -29,6 +31,8 @@ export type Beat = Readonly<{
   holds: number
   /** From 0 to 1 within the last sign. */
   sign: number
+  /** As he leans he heaves, and each heave begins with a jerk: that goes from 1 to 0. */
+  heaves: number
 }>
 
 const STILL: Beat = {
@@ -39,6 +43,7 @@ const STILL: Beat = {
   gathers: 0,
   holds: 0,
   sign: 0,
+  heaves: 0,
 }
 
 /** From when on he gathers, in steps of each wind-up. What his hands do is aimed first. */
@@ -64,6 +69,10 @@ export const beatOf = (lord: Foe | undefined): Beat => {
     gathers: smoothFrom(from, from + 24, steps),
     holds: smoothFrom(from + 16, windupSteps, steps),
     sign: left < SIGN_STEPS ? 1 - left / SIGN_STEPS : 0,
+    heaves:
+      attack === "leans" && steps < HEAVES * HEAVE_STEPS
+        ? 1 - (steps % HEAVE_STEPS) / HEAVE_STEPS
+        : 0,
   }
 }
 

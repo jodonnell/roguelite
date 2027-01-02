@@ -91,7 +91,7 @@ const FOLLOWS: Readonly<Record<keyof Mien, readonly [number, number]>> = {
   tilt: [0.05, 0.86],
   hop: [0.13, 0.78],
   mouth: [0.22, 0.66],
-  teeth: [0.3, 0.6],
+  teeth: [0.6, 0.3],
   tongue: [0.16, 0.74],
 }
 
@@ -139,9 +139,9 @@ const winds = (moment: HeadMoment): Mien => {
       rightBrow: -34 * gathers + 26 * holds,
       cross: 0.5 * holds,
       pupils: 1 - 0.35 * gathers,
-      lifts: 54 * gathers + 8 * holds,
+      lifts: 86 * gathers + 10 * holds,
       curls: 0.5 * gathers,
-      sniffs: -24 * gathers,
+      sniffs: -38 * gathers,
       nose: -0.14 * gathers,
       hop: -16 * gathers,
       mouth: 0.84 * gathers + 0.16 * holds,
@@ -151,10 +151,11 @@ const winds = (moment: HeadMoment): Mien => {
   if (attack === "leans") {
     return {
       ...CALM,
-      leftLid: isBlind ? SHUT : -34,
-      rightLid: isBlind ? SHUT : -34,
-      leftBrow: -26 * gathers + 34 * holds,
-      rightBrow: -26 * gathers + 34 * holds,
+      leftLid: isBlind ? SHUT : mix(-34, SHUT, beat.heaves),
+      rightLid: isBlind ? SHUT : mix(-34, SHUT, beat.heaves),
+      leftBrow: -26 * gathers + 34 * holds + 30 * beat.heaves,
+      rightBrow: -26 * gathers + 34 * holds + 30 * beat.heaves,
+      hop: -10 * beat.heaves,
       cross: -0.24 * gathers + 0.6 * holds,
       pupils: 1 - 0.25 * gathers,
       lifts: 6 * holds,
@@ -302,7 +303,7 @@ const createEye = (i: number, side: 1 | -1) => {
 
 const BRIM = -226
 /** How tall his mouth is at most, in pixels of the hall. */
-const MOUTH_TALL = 142
+const MOUTH_TALL = 158
 const LIP_Y = DRAWERS[LIP].y
 
 export const createHead = () => {
@@ -351,8 +352,8 @@ export const createHead = () => {
       hatView,
       ...eyes.map(({ view }) => view),
       inside,
-      teeth,
       ...whiskers,
+      teeth,
     ],
     /** In front of it. */
     front: [licks, knobs.view],
@@ -410,7 +411,7 @@ export const createHead = () => {
       inside.scale.set(HALF_SIZE, (MOUTH_TALL / 92) * mouth)
       teeth.visible = mien.teeth > 0.1
       // They come down as his mouth shuts.
-      teeth.y = LIP_Y - 30 - Math.max(0, MOUTH_TALL - 44) * mouth
+      teeth.y = LIP_Y - 30 - Math.max(0, MOUTH_TALL - 30) * mouth
       teeth.alpha = Math.min(1, mien.teeth * 1.5)
       const out = Math.max(0, mien.tongue)
       licks.visible = out > 0.04

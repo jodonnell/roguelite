@@ -99,6 +99,7 @@ const CALM: Face = {
   light: 0,
 }
 const NAMES = Object.keys(CALM) as (keyof Face)[]
+const HICCUPS_EVERY = 370
 
 /** It is about to shut: it starts, gapes wider and wider, gulps, and snaps. */
 const gapes = ({ mood, steps, gathers, holds, sign }: Beat): Face => {
@@ -129,7 +130,7 @@ const gapes = ({ mood, steps, gathers, holds, sign }: Beat): Face => {
 }
 
 /** He leans over, and whatever is open holds on by its teeth. */
-const gritsTeeth = ({ mood, gathers, holds, sign }: Beat): Face => {
+const gritsTeeth = ({ mood, gathers, holds, sign, heaves }: Beat): Face => {
   if (mood === "strike") {
     return {
       ...CALM,
@@ -143,12 +144,14 @@ const gritsTeeth = ({ mood, gathers, holds, sign }: Beat): Face => {
   }
   return {
     ...CALM,
-    near: 0.05 * gathers,
-    gape: 0.3 * gathers + 0.22 * holds,
-    tall: 1 - 0.08 * gathers,
+    // With each heave all of them squeeze, and then look about what came of it.
+    near: 0.05 * gathers + 0.07 * heaves,
+    gape: 0.3 * gathers + 0.22 * holds - 0.2 * heaves,
+    tall: 1 - 0.08 * gathers - 0.1 * heaves,
+    jump: 0.7 * heaves,
     brow: 0.8 * gathers - 0.8 * holds,
-    cross: -0.9 * gathers + 1.3 * holds + (sign > 0 ? 0.7 : 0),
-    eyes: sign > 0 ? 0.3 : 1 + 0.4 * gathers,
+    cross: -0.9 * gathers + 1.3 * holds + (sign > 0 ? 0.7 : 0) + heaves,
+    eyes: sign > 0 ? 0.3 : 1 + 0.4 * gathers - heaves,
     light: 0.3 * holds + (sign > 0 ? 0.3 : 0),
   }
 }
@@ -297,13 +300,17 @@ export const createDrawer = (i: number) => {
     const isWild = feels === "wild"
     // It breathes, and the breath goes through him from below to the top.
     const breath = Math.sin(time * 0.045 - y * 0.004) * 0.016
+    // And now and then a hiccup goes the same way.
+    const hiccup = (time - i * 31 + y * 0.03) % HICCUPS_EVERY
+    const hics = !isWild && hiccup > 0 && hiccup < 9
     return {
       ...CALM,
-      near: isOut ? breath : 0,
+      near: isOut ? breath + (hics ? 0.07 : 0) : 0,
       cross: isWild ? 1 : 0,
+      jump: hics ? 0.9 : 0,
       // Now and then one of them wonders.
-      brow: !isWild && (time + i * 90) % 560 < 50 ? 1 : 0,
-      eyes: tall.on === i ? 1.2 : 1,
+      brow: hics || (!isWild && (time + i * 90) % 560 < 50) ? 1 : 0,
+      eyes: hics ? 1.5 : tall.on === i ? 1.2 : 1,
     }
   }
 
@@ -399,7 +406,7 @@ export const createDrawer = (i: number) => {
       }
       const light = clamp01(face.light)
       halo.visible = light > 0.03
-      halo.alpha = light
+      halo.alpha = isLip ? light * 0.4 : light
       for (const one of knobs) {
         one.view.tint = isBright ? OPEN_TINT : 0xb4a8d0
         one.view.y = KNOBS.down * high

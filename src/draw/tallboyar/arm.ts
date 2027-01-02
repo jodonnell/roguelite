@@ -117,7 +117,7 @@ const windsUp = (beat: Beat, time: number): Hand => {
       thumb: -0.45,
       ...ready,
       x: 50,
-      y: 18,
+      y: 40,
     })
   }
   if (attack === "claps") {
@@ -204,8 +204,8 @@ const rests = (
     return isOver
       ? pose({
           turn: 0.5 + pull * 0.12,
-          fingers: -0.95,
-          tip: -0.3,
+          fingers: -1.1,
+          tip: -0.5,
           thumb: 0.3,
           wide: 1 + pull * 0.1,
           x: 14,

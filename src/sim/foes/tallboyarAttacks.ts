@@ -79,8 +79,8 @@ const SMARTS_FOR = 26
  * His hand comes so near beforehand that it is in the picture. Then it draws back against
  * the way of the blow: soon so far, and a little further all the time until it lets go.
  */
-const FEELS_TO = 330
-const DRAWS_BACK = { grabs: 180, claps: 210, slaps: 120 }
+const FEELS_TO = 285
+const DRAWS_BACK = { grabs: 180, claps: 210, slaps: 104 }
 const DRAWN_AFTER = 20
 const STRAINS = 0.12
 const drawnBack = (by: number, aimed: number) =>
@@ -196,7 +196,7 @@ const claps: Attack = {
 }
 
 /** So high over somebody his hand hangs before it comes down. */
-const SLAPS_FROM = 270
+const SLAPS_FROM = 205
 const SLAPS_FOR = 9
 
 /** His hand comes down flat on whoever stands on him, as if on a fly. */
@@ -248,8 +248,8 @@ export const ownGoal = (foe: Foe, { hero }: Run): "knots" | "slaps" | null => {
 }
 
 /** He tips over in so many heaves, and each takes so long. */
-const HEAVES = 4
-const HEAVE_STEPS = 13
+export const HEAVES = 4
+export const HEAVE_STEPS = 13
 /** He goes so far past the middle as he snaps back. */
 const PAST = -0.3
 const SNAP_STEPS = 9
