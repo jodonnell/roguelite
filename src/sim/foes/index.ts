@@ -13,12 +13,14 @@ import { crumbailiff } from "./crumbailiff"
 import type { FoeKind } from "./foe"
 import { dandelord } from "./dandelord"
 import { dingle } from "./dingle"
+import { dustpanic } from "./dustpanic"
 import { eavesdropper } from "./eavesdropper"
 import { eiderdowager } from "./eiderdowager"
 import { glimmer } from "./glimmer"
 import { fortywink } from "./fortywink"
 import { gavelkind } from "./gavelkind"
 import { hatboa } from "./hatboa"
+import { highstrung } from "./highstrung"
 import { huffkin } from "./huffkin"
 import { hundredwight } from "./hundredwight"
 import { inglecrook } from "./inglecrook"
@@ -65,12 +67,14 @@ export const foes = {
   dandelord,
   crumbailiff,
   dingle,
+  dustpanic,
   eavesdropper,
   eiderdowager,
   glimmer,
   fortywink,
   gavelkind,
   hatboa,
+  highstrung,
   huffkin,
   hundredwight,
   inglecrook,

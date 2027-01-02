@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { foes } from "@/src/sim/foes"
 import { OPENS } from "@/src/sim/foes/biter"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -20,6 +21,12 @@ const ROOM = `
 ##############################
 `
 
+const HIGH_ROOM = `
+########################################
+${`#${".".repeat(38)}#\n`.repeat(10)}#.......@.......${foes.biter.mark}......................#
+########################################
+`
+
 describe("the biter", () => {
   it("stays in the air, and leaves alone who is far away", () => {
     const run = runIn(ROOM.replace("b.................", ".................b"))
@@ -36,6 +43,26 @@ describe("the biter", () => {
     expect(run.hero.health).toBe(run.stats.health)
     playUntil(run, () => mood(run) === "strike")
     playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 60)
+  })
+
+  it("lunges from where no sword gets to it", () => {
+    const run = runIn(HIGH_ROOM)
+    playUntil(run, () => mood(run) === "strike")
+    const { x, y } = biterOf(run)
+    expect(Math.abs(x - run.hero.x)).toBeGreaterThan(4 * CELL)
+    expect(run.hero.y - y).toBeGreaterThan(2 * CELL)
+  })
+
+  it("is thrown out of reach by a blow up there", () => {
+    const run = runIn(HIGH_ROOM)
+    const biter = biterOf(run)
+    play(run, {}, 5)
+    biter.y = run.hero.y - 3 * CELL
+    biter.health = 1e5
+    hurtFoe(run, biter, 5, 1, { kind: "swing" })
+    const { y } = biter
+    play(run, {}, 24)
+    expect(y - biter.y).toBeGreaterThan(CELL)
   })
 
   it("misses a hero that has moved away since it took aim", () => {

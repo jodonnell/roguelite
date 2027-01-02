@@ -95,6 +95,7 @@ export const blunderbust: FoeKind = {
   // It only leaves its place if nobody else is left.
   comesLast: true,
   // Those that one would rather not jump into.
+  apartFrom: ["highstrung"],
   goesWith: ["fortywink", "lonesole", "buttress", "omnibus", "slipsmith"],
   parts: partsOf,
   act(foe, run) {

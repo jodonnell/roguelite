@@ -19,15 +19,15 @@ const HOVER_SPEED = 5.8
 /** It gets out of another faster than that. */
 const PARTS_SPEED = 7.5
 const ACCELERATION = 0.16
-const HOVER_ASIDE = 365
+const HOVER_ASIDE = 430
 /** While another of them has its turn, or others are on both sides, it waits so far up. */
 const WAITS_ABOVE = 270
 const NOTICES = 900
 /** From here its face is in the picture, and not behind the edge of it. */
-const SWEEPS_FROM = 480
+const SWEEPS_FROM = 540
 /** It sweeps only at a hero that is about as high as it is. */
 const LEVEL = 100
-const IDLE_STEPS = 16
+const IDLE_STEPS = 8
 /**
  * In which step of its wind-up it does what. It starts, rears up and rolls its train up
  * over its head, points at where it will go, and is about to let go.
@@ -187,6 +187,8 @@ export const overdue: FoeKind = {
         hover(foe, run)
         break
       case "windup":
+        // Until she has had her turn nobody can say that she runs away.
+        if (foe.strikes === 0) foe.panted = 0
         // Once it points there, it goes there, and nowhere else.
         if (foe.moodSteps < WINDUP.points) turnToHero(foe, run)
         foe.vx = -foe.facing

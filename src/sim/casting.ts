@@ -55,8 +55,10 @@ const groupsOf = (
       )
 
 const isCompany = (group: readonly FoeName[]) =>
-  group.every((one) =>
-    group.some((other) => other !== one && areFriends(one, other)),
+  group.every(
+    (one) =>
+      group.some((other) => other !== one && areFriends(one, other)) &&
+      !group.some((other) => kindOf(one).apartFrom?.includes(other)),
   )
 
 /** Another on the floor under one that flies, if that is near and harms nobody. */
@@ -90,7 +92,11 @@ const standInFor = (
           ? underIt(room, foe, name)
           : inPlaceOf(room, foe, name)) ?? [],
     )
-    .find((other) => hasPlace(room, other, foe))
+    .find(
+      (other) =>
+        countOf(other.kind) < (kindOf(other.kind).enough ?? Infinity) &&
+        hasPlace(room, other, foe),
+    )
 }
 
 /** Gives the places of those that aren't in the cast to those that are. */

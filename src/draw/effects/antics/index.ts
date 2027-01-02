@@ -25,6 +25,8 @@ const CRUMBS = ["#ffb288", "#fff2c8", "#e88a78"]
 const TAPE = ["#ffe04a", "#fff3b8"]
 
 const BOLT = ["#fff6c8", "#ffd45a", "#bff4ff"]
+const FLUFF = ["#cdb6f0", "#f0e4ff", "#9a7ad0"]
+const SILKS = ["#ff9a6a", "#f6dca0", "#4ad0e0"]
 const AIRY = ["#dff6ff", "#fff3d8", "#ffb27a"]
 
 /** What foes do beside their moods. Lords have much to say, so each has a file of its own. */
@@ -85,6 +87,16 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
       )
     },
   },
+  dustpanic: {
+    // As with a gong, and all that it ever swept up is out.
+    downed(at, { ring, burst, crack, glow, shakeBy }) {
+      glow(at, 190, "#d9ff7a", 14)
+      ring(at, 150, ["#d9ff7a", WHITE], 15)
+      crack(at, { way: 0, reach: 110, colors: GOLD, count: 7 })
+      burst(at, { count: 12, colors: FLUFF, speed: 9, size: 24, life: 40 })
+      shakeBy(11)
+    },
+  },
   eavesdropper: {
     echoes(at, { ring }) {
       ring(at, 80, ECHO, 16)
@@ -95,6 +107,16 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
       burst(at, { count: 8, colors: ECHO, speed: 9, size: 18, life: 28 })
       say("WHAT?!", { x: at.x, y: at.y - 74 }, { color: ECHO[0], size: 0.9 })
       shakeBy(7)
+    },
+  },
+  highstrung: {
+    // Its bows fly, and a gust of its own wind.
+    downed(at, { ring, burst, crack, glow, shakeBy }) {
+      glow(at, 190, "#9af4ff", 14)
+      ring(at, 150, ["#9af4ff", WHITE], 15)
+      crack(at, { way: 0, reach: 120, colors: AIRY, count: 7 })
+      burst(at, { count: 12, colors: SILKS, speed: 11, size: 20, life: 40 })
+      shakeBy(11)
     },
   },
   inglecrook: {
