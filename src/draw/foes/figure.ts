@@ -7,15 +7,21 @@ import { isBentOnIt } from "@/src/sim/foes/stubborn"
 import { isRed, kindOf } from "@/src/sim/stepFoes"
 import { mix, mixColors, placeOf } from "../between"
 import { FOE_EDGE, tiredLight } from "../clear"
-import { createHalo } from "../glass/halo"
+import { createBandHalo, createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
-import { createPart, createRibbon, type WarmPart } from "../glass/part"
+import {
+  createBand,
+  createPart,
+  createRibbon,
+  type WarmPart,
+} from "../glass/part"
 import { createSpill, type Glow } from "../glass/spill"
 import { OPEN_LIGHT } from "../open/sign"
 import type { Pressed } from "../blows/body"
 import { createPoser, type Ease, easeOut } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
+import { bendAt, createSpine, includeBand, layBand, seatOn } from "./band"
 import { breakUp } from "./breaks/breakUp"
 import { comeApart } from "./comeApart"
 import {
@@ -33,6 +39,9 @@ type Place = Readonly<{
   turn: number
   wide: number
   tall: number
+  /** How far the back of a part that `curls` is bent, and then its neck. */
+  bend: number
+  curl: number
 }>
 /** How far each part is off its place. What isn't named is where it belongs. */
 type Pose = Readonly<Record<string, Partial<Place>>>
@@ -66,6 +75,13 @@ type FoePart = Readonly<{
    * the x axis, from 0.
    */
   bends?: readonly number[]
+  /**
+   * It is one thick body, with so many joints, and its poses bend it: see `band.ts`. Its
+   * shapes lie along the x axis, and it stands on its 0, 0.
+   */
+  curls?: number
+  /** Where on a body that curls this is fastened: from 0, its back end, to 1. */
+  along?: number
   /** Its eyes close at their middle, or else "down", to its 0, 0, if they stand on that. */
   blinks?: boolean | "down"
   /**
@@ -208,7 +224,7 @@ const DREAMING = 0.05
 /** How bright the glow is around what is only light. */
 const SHINING = 0.6
 
-const places = ["x", "y", "turn", "wide", "tall"] as const
+const places = ["x", "y", "turn", "wide", "tall", "bend", "curl"] as const
 /** The name by which a pose moves all of a foe. */
 export const ALL = "all"
 
@@ -295,7 +311,8 @@ type Joint = ReturnType<typeof createJoint>
 
 /** A part, and all by which it moves. */
 const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
-  const { glass, looks = {}, at = [0, 0], bends, late = 0, points = UP } = part
+  const { glass, looks = {}, at = [0, 0], curls, late = 0, points = UP } = part
+  const bends = curls ? Array.from({ length: curls }, () => 0) : part.bends
   const view = new Container()
   view.position.set(at[0], at[1])
   const under = new Container()
@@ -310,12 +327,27 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
   const ribbon = [0, ...(bends ?? [])].map((_, i) => ({ x: i, y: 0 }))
   let length = 0
   const width = bends && glass ? sizeOf(glass).height : 0
+  const thick = curls ? sizeOf(picturesIn([part])[0]) : { width: 0, height: 0 }
+  const half = thick.height / 2
+  const spine = createSpine(curls ?? 0, thick.width)
   const shown: WarmPart[] = []
   const faces: Record<string, Container> = {}
   const halos: Container[] = []
+  /** All that is laid along its spine, and what shows whether it is seen now. */
+  const laid: Readonly<{ on: Container; lay: () => void }>[] = []
   const show = (one: Glass, face?: string) => {
     let picture: WarmPart
-    if (bends) {
+    if (curls) {
+      const made = createBand(one, spine)
+      picture = made
+      const halo = createBandHalo(one, spine)
+      const place = new Container({ children: [halo.view] })
+      laid.push({ on: made.view, lay: made.lay }, { on: place, lay: halo.lay })
+      halos.push(place)
+      layer.attach(halo.view)
+      if (face) faces[face] = place
+      view.addChildAt(place, 0)
+    } else if (bends) {
       const made = createRibbon(one, ribbon)
       length = made.length
       picture = made
@@ -346,15 +378,20 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
   const hop = createSpring(0, { stiffness: 0.26, damping: 0.76 })
   const joints = (bends ?? []).map((_, i) =>
     createSpring(0, {
-      stiffness: Math.max(0.06, stiffness - i * 0.05),
+      stiffness: curls ? stiffness : Math.max(0.06, stiffness - i * 0.05),
       damping,
     }),
   )
-  const read = (place: Place) => ({
+  const read = (place: Omit<Place, "bend" | "curl">) => ({
     ...place,
     bent: joints.map((joint, i) => (bends?.[i] ?? 0) + joint.now()),
   })
   const rest = read({ x: 0, y: 0, turn: 0, wide: 1, tall: 1 })
+  const curlAt = (was: typeof rest, now: typeof rest, alpha: number) => {
+    const wayOf = (i: number) => mix(was.bent[i], now.bent[i], alpha)
+    layBand(spine, wayOf, joints.length, half)
+    for (const { on, lay } of laid) if (on.visible) lay()
+  }
 
   return {
     name,
@@ -369,11 +406,12 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     world: 0,
     /** Goes on by a step from the pose that it should have. */
     step(
-      { x = 0, y = 0, turn = 0, wide = 0, tall = 0 }: Partial<Place>,
+      place: Partial<Place>,
       { ahead, down }: Pick<Moment, "ahead" | "down">,
       jolt: number,
       onWorld: number,
     ) {
+      const { x = 0, y = 0, turn = 0, wide = 0, tall = 0 } = place
       this.was = this.now
       const held = onWorld + turn
       const blow = (way: number) =>
@@ -383,7 +421,10 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
           MOST_WIND,
         )
       let turned = turn
-      if (bends) {
+      if (curls) {
+        joints.forEach((joint, i) => joint.step(held + bendAt(i, curls, place)))
+        turned = 0
+      } else if (bends) {
         let before = held
         joints.forEach((joint, i) => {
           const target = before + blow(bends[i] + before) * (1 + i * 0.3)
@@ -413,28 +454,57 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     hold() {
       this.was = this.now
     },
+    /** The way that it goes where something is fastened to it. */
+    worldAt(along?: number) {
+      if (!curls || along === undefined) return this.world
+      const i = Math.min(curls - 1, Math.floor(along * curls))
+      return joints[i].now()
+    },
     mirror() {
+      // It goes on as it is bent, the other way round.
+      if (curls) return
       swing.set(-swing.now())
       joints.forEach((joint) => joint.set(-joint.now()))
     },
     kick(by: number) {
       swing.kick(by * late)
-      joints.forEach((joint) => joint.kick(by * late))
+      joints.forEach((joint, i) =>
+        // A thick body is bent by a blow, and doesn't swing as a whole.
+        joint.kick(by * late * (curls ? 1 - (2 * i) / curls : 1)),
+      )
       hop.kick(-Math.abs(by) * 14 * (part.hops ?? 0))
     },
-    draw(alpha: number, onWorld: number, blink: number) {
+    /** Where something is that is fastened to it there. */
+    seat: (along: number) => seatOn(spine, along),
+    /** Straight again, as it is broken up: its glass is then where it was. */
+    straighten() {
+      if (!curls) return
+      const { x, y } = seatOn(spine, 0.5)
+      view.position.x += x - thick.width / 2
+      view.position.y += y
+    },
+    draw(
+      alpha: number,
+      onWorld: number,
+      blink: number,
+      seat?: Readonly<{ x: number; y: number; turn: number }>,
+    ) {
       const { was, now } = this
+      const x0 = at[0] + mix(was.x, now.x, alpha)
+      const y0 = at[1] + mix(was.y, now.y, alpha)
+      const [cos, sin] = [Math.cos(seat?.turn ?? 0), Math.sin(seat?.turn ?? 0)]
       view.position.set(
-        at[0] + mix(was.x, now.x, alpha),
-        at[1] + mix(was.y, now.y, alpha),
+        (seat?.x ?? 0) + x0 * cos - y0 * sin,
+        (seat?.y ?? 0) + x0 * sin + y0 * cos,
       )
       if (part.blinks) lid(blink)
-      view.rotation = mix(was.turn, now.turn, alpha)
+      view.rotation = (seat?.turn ?? 0) + mix(was.turn, now.turn, alpha)
       view.scale.set(
         mix(was.wide, now.wide, alpha),
         mix(was.tall, now.tall, alpha),
       )
       if (!bends) return
+      if (curls) return curlAt(was, now, alpha)
       let x = 0
       let y = 0
       now.bent.forEach((angle, i) => {
@@ -458,6 +528,10 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     },
     /** Moves the edges out to what is seen of it. `at` is where it is. */
     reach(edges: Edges, at: Matrix) {
+      if (curls) {
+        includeBand(edges, spine, half, at)
+        return
+      }
       if (bends) {
         includeRibbon(edges, ribbon, width / 2, at)
         return
@@ -476,7 +550,11 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     },
     /** The one glass that it is, if it can be broken. */
     brittle: (): Glass | undefined =>
-      bends || part.light || part.looks ? undefined : glass,
+      curls
+        ? looks[shown.find(({ view: one }) => one.visible)?.view.label ?? ""]
+        : bends || part.light || part.looks
+          ? undefined
+          : glass,
   }
 }
 
@@ -756,7 +834,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     const speed = { ahead, down }
     for (const joint of joints) {
       const { on } = joint.part
-      const onWorld = on ? known[on].world : now.turn
+      const onWorld = on ? known[on].worldAt(joint.part.along) : now.turn
       const place = gazing(pose[joint.name] ?? {}, joint.part)
       joint.step(place, speed, down - wasDown, onWorld)
       joint.face(acting(foe))
@@ -873,11 +951,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
             sinceBlink < BLINKS_AGAIN + BLINK_STEPS))
       const lids = flinchSteps > 0 ? SQUINT : 1
       for (const joint of joints) {
-        const { on } = joint.part
+        const { on, along } = joint.part
         joint.draw(
           alpha,
-          on ? known[on].world : now.turn,
+          on ? known[on].worldAt(along) : now.turn,
           isBlinking ? 0.12 : lids,
+          on && along !== undefined ? known[on].seat(along) : undefined,
         )
         const isFending = fendSteps > 0 && glass.guards?.includes(joint.name)
         joint.flash(flashSteps > 0 || !!isFending)
@@ -938,6 +1017,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         .map((joint) => {
           // With its eyes open, if it has just blinked.
           joint.lid(1)
+          joint.straighten()
           view.reparentChild(joint.view)
           joint.flash(isFlashing)
           const { name, view: own } = joint
