@@ -15,9 +15,9 @@ import { chick } from "./chick"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 
-const LACQUER = "#1b93a8"
-const LACQUER_LIGHT = "#8cf4e0"
-const LACQUER_DEEP = "#141c6a"
+const LACQUER = "#e2702a"
+const LACQUER_LIGHT = "#ffd070"
+const LACQUER_DEEP = "#6a1e44"
 const WOOD = "#d8742a"
 const WOOD_LIGHT = "#ffd070"
 const WOOD_DEEP = "#6a1e44"
@@ -42,8 +42,8 @@ const EYES = {
 } as const
 
 const feathers = (from: number, to: number, long: number): Glass =>
-  [0, 1, 2].map((i) => {
-    const way = from + ((to - from) * i) / 2
+  [0, 1, 2, 3].map((i) => {
+    const way = from + ((to - from) * i) / 3
     const far = long * (1 - 0.13 * i)
     const at = (part: number) => [
       Math.cos(way) * far * part,
@@ -52,7 +52,7 @@ const feathers = (from: number, to: number, long: number): Glass =>
     return {
       points: limb(
         [...at(0), ...at(0.5), ...at(0.86), ...at(1)],
-        [5, 12, 12, 6],
+        [6, 14, 15, 8],
       ),
       colors: [TEAL],
       light: 1.2,
@@ -105,22 +105,22 @@ const wince: Glass = [
 
 /** A racket that hits with its own face, and has never got used to it. */
 export const battledore: FoeGlass = {
-  scale: 0.57,
+  scale: 0.76,
   parts: {
     racket: { at: [0, -8], late: 0.04 },
     farWing: {
       on: "racket",
-      at: [8, -62],
+      at: [16, -68],
       late: 0.4,
       points: -0.5,
-      glass: feathers(-0.75, 0.15, 58),
+      glass: feathers(-0.95, 0.35, 52),
     },
     nearWing: {
       on: "racket",
-      at: [-8, -62],
+      at: [-16, -68],
       late: 0.4,
       points: Math.PI + 0.5,
-      glass: feathers(Math.PI + 0.75, Math.PI - 0.15, 62),
+      glass: feathers(Math.PI + 0.95, Math.PI - 0.35, 52),
     },
     handle: {
       on: "racket",
@@ -243,7 +243,7 @@ export const battledore: FoeGlass = {
     // It is held by the scruff, and is not looking forward to this.
     chick: {
       on: "racket",
-      at: [48, -56],
+      at: [41, -56],
       late: 0.2,
       glass: chick("calm"),
       isLost: true,
@@ -255,7 +255,7 @@ export const battledore: FoeGlass = {
       pose: {
         racket: { turn: -0.27, x: -6, y: 0 },
         head: { wide: 0.06, tall: 0.04 },
-        chick: { x: 14, y: -8, turn: -0.4 },
+        chick: { x: 3, y: -8, turn: -0.4 },
       },
       steps: 42,
       ease: creep,

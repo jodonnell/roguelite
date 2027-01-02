@@ -1,24 +1,12 @@
-import { LONGEST, tapeOf } from "@/src/sim/foes/tapewyrm"
-import {
-  along,
-  between,
-  line,
-  ring,
-  round,
-  spot,
-  type Stroke,
-  wash,
-} from "../glass/brush"
+import { inchOf, LONGEST, tapeOf } from "@/src/sim/foes/tapewyrm"
+import { along, line, round, spot, type Stroke, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
-import { creep, easeOut, overshoot } from "../pose"
+import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 
-const SCALE = 0.6
-const ORCHID = "#8a2090"
-const ORCHID_LIGHT = "#ff8ac0"
-const ORCHID_DEEP = "#2c0c5c"
+const SCALE = 0.9
 const JADE = "#128a62"
 const JADE_LIGHT = "#b4f878"
 const JADE_DEEP = "#0c2c68"
@@ -33,7 +21,7 @@ const NIGHT = "#150a2c"
 const PIECE = 60
 const PIECES = Math.ceil(LONGEST / PIECE)
 /** Its mouth, from the middle of its feet. */
-const MOUTH = [0, -62] as const
+const MOUTH = [0, -40] as const
 
 const mark = (x: number, tall: number): Stroke =>
   line([x, -14, x, -14 + tall], 4.6, { width: [4.6], strength: 0.95 })
@@ -88,29 +76,56 @@ const EYES = {
 const jade = { deep: JADE_DEEP, high: JADE_LIGHT }
 const brass = { deep: BRASS_DEEP, high: "#fff2a4" }
 
-const foot: Glass = [
+const foot: Glass = [-9, 9].map((x) => ({
+  points: [x - 9, -16, x + 7, -16, x + 13, -3, x + 12, 1, x - 10, 1],
+  colors: [JADE],
+  light: 1.2,
+  outer: 5,
+  painted: { ...jade, round: 7 },
+}))
+
+/** Its body is its own tape, in so many rolls one behind the other. */
+const ROLLS = 5
+const ROLL = { wide: 25, tall: 29 }
+const MIDDLE = -31
+const placeOfRoll = (i: number) => (i - (ROLLS - 1) / 2) * 37 - 22
+
+const roll: Glass = [
   {
-    points: limb([18, 0, -8, 3, -34, 0], [9, 7, 6]),
-    colors: [JADE],
-    light: 1.2,
-    outer: 4.6,
-    painted: { ...jade, round: 7 },
-  },
-  // A pad that sticks to walls, and to anything else that it touches.
-  {
-    points: ellipse(-38, 0, 7, 13, 12),
-    colors: [JADE],
-    light: 1.3,
-    outer: 4.4,
+    points: ellipse(0, 0, ROLL.wide, ROLL.tall, 20),
+    colors: [TAPE],
+    light: 1.25,
+    outer: 6,
     painted: {
-      ...jade,
-      round: 7,
-      strokes: between([-43, -6, -34, -6], [-43, 6, -34, 6], 3, (points) =>
-        line(points, 2.2, { width: [2.2], strength: 0.6 }),
-      ),
+      deep: TAPE_DEEP,
+      high: TAPE_LIGHT,
+      round: 20,
+      // It is marked along its back.
+      strokes: [
+        line([-12, -27, -11, -13], 5, { width: [5], strength: 0.9 }),
+        line([2, -30, 2, -8], 5, { width: [5], strength: 0.9 }),
+        line([15, -27, 14, -13], 5, { width: [5], strength: 0.9 }),
+        wash([-16, 18, 0, 24, 16, 18], 9, 0.4, TAPE_DEEP),
+      ],
     },
   },
 ]
+
+const rolls = Object.fromEntries(
+  Array.from({ length: ROLLS }, (_, i) => [
+    `roll${i}`,
+    { on: "body", at: [placeOfRoll(i), 0] as const, glass: roll },
+  ]),
+)
+
+/** An inchworm: it draws up its back, and stretches again. From 0, flat, to 1. */
+const humped = (high: number, drawn: number) =>
+  Object.fromEntries(
+    Array.from({ length: ROLLS }, (_, i) => {
+      const up = Math.sin((Math.PI * i) / (ROLLS - 1))
+      return [`roll${i}`, { x: -placeOfRoll(i) * drawn, y: -up * high }]
+    }),
+  )
 
 const pin = (x: number, y: number, way: number): Shape[] => {
   const [a, b] = [Math.cos(way), Math.sin(way)]
@@ -132,114 +147,44 @@ const pin = (x: number, y: number, way: number): Shape[] => {
   ]
 }
 
-/** A tailor's tape that has read about dragons. */
+/** A tailor's tape that has read about dragons, and walks as an inchworm does. */
 export const tapewyrm: FoeGlass = {
   scale: SCALE,
   // All of its tape would be squashed with it.
   gives: 0,
   parts: {
     ...tape,
-    body: { at: [0, -60] },
+    body: { at: [0, MIDDLE] },
     tail: {
       on: "body",
-      at: [-30, 30],
+      at: [-110, 8],
       late: 0.5,
-      points: Math.PI * 0.8,
+      points: Math.PI,
       isBehind: true,
       glass: [
         {
-          points: limb([0, 0, -18, 14, -8, 26, 8, 18], [11, 10, 8, 5]),
+          points: limb([12, 0, -8, 4, -18, -8, -14, -24], [12, 11, 9, 5]),
           colors: [JADE],
           light: 1.2,
           outer: 5,
-          painted: {
-            ...jade,
-            round: 8,
-            strokes: along([-4, 4, -16, 14, -8, 24], 4, (x, y, way) =>
-              line(
-                [
-                  x - Math.sin(way) * 8,
-                  y + Math.cos(way) * 8,
-                  x + Math.sin(way) * 8,
-                  y - Math.cos(way) * 8,
-                ],
-                2.2,
-                { width: [2.2], strength: 0.6 },
-              ),
-            ),
-          },
+          painted: { ...jade, round: 8 },
         },
       ],
     },
-    upperFoot: { on: "body", at: [-20, -24], glass: foot },
-    lowerFoot: { on: "body", at: [-20, 24], glass: foot },
+    lowerFoot: { on: "body", at: [placeOfRoll(0), -MIDDLE], glass: foot },
+    upperFoot: {
+      on: "body",
+      at: [placeOfRoll(ROLLS - 1), -MIDDLE],
+      glass: foot,
+    },
     pins: {
       on: "body",
+      at: [placeOfRoll(2), -12],
       late: 0.15,
-      glass: [
-        ...pin(-24, -30, -2.2),
-        ...pin(-6, -38, -1.8),
-        ...pin(12, -38, -1.4),
-      ],
+      glass: [...pin(-10, 0, -1.9), ...pin(2, -4, -1.5), ...pin(13, 0, -1.1)],
     },
-    drum: {
-      on: "body",
-      glass: [
-        {
-          points: ellipse(-6, 0, 43, 45, 22),
-          colors: [ORCHID],
-          light: 1.1,
-          outer: 6,
-          painted: {
-            deep: ORCHID_DEEP,
-            high: ORCHID_LIGHT,
-            round: 26,
-            hatch: 0.12,
-            strokes: [
-              line(ring(-6, 0, 37, 39), 2.4, {
-                width: [2.4],
-                paint: TAPE,
-                strength: 0.8,
-              }),
-              // Its head throws its shadow on it.
-              wash([22, -26, 26, 0, 20, 22], 13, 0.5),
-            ],
-          },
-        },
-      ],
-    },
-    spool: {
-      on: "body",
-      at: [-10, 4],
-      glass: [
-        {
-          points: ellipse(0, 0, 23, 23, 16),
-          colors: [BRASS],
-          light: 1.25,
-          outer: 4.4,
-          painted: {
-            ...brass,
-            round: 9,
-            strokes: Array.from({ length: 5 }, (_, i) => {
-              const way = (i / 5) * Math.PI * 2 + 0.4
-              return spot(
-                round(Math.cos(way) * 14, Math.sin(way) * 14, 3.8),
-                "ink",
-                { strength: 0.85 },
-              )
-            }),
-          },
-        },
-        {
-          points: ellipse(0, 0, 6.5, 6.5, 12),
-          colors: [BRASS],
-          light: 1.4,
-          outer: 3,
-          painted: { ...brass, round: 6 },
-        },
-      ],
-    },
-    head: { on: "body", at: [18, -4], late: 0.08 },
+    ...rolls,
+    head: { on: "body", at: [70, -12], late: 0.08 },
     jaw: {
       on: "head",
       at: [2, 10],
@@ -294,9 +239,9 @@ export const tapewyrm: FoeGlass = {
     // A thimble, worn as a crown.
     thimble: {
       on: "head",
-      at: [2, -32],
+      at: [2, -27],
       late: 0.12,
-      hops: 0.5,
+      hops: 0.15,
       glass: [
         {
           points: [-16, 2, -12, -20, -5, -26, 7, -26, 13, -20, 17, 2],
@@ -349,56 +294,60 @@ export const tapewyrm: FoeGlass = {
   },
   poses: {
     idle: { pose: { rag: { wide: -1, tall: -1 } } },
-    // It takes a deep breath, and aims along its nose.
+    // It draws up its back, takes a deep breath, and aims along its nose.
     windup: {
       pose: {
         rag: { wide: -1, tall: -1 },
-        body: { x: -8, wide: 0.05, tall: 0.05 },
-        head: { x: -14 },
+        ...humped(16, 0.2),
+        pins: { y: -16 },
+        lowerFoot: { x: 18 },
+        tail: { x: 20 },
+        head: { x: -12, y: 2 },
         jaw: { turn: 0.32, y: 5 },
         thimble: { turn: -0.2 },
-        spool: { turn: -2.4 },
       },
       steps: 36,
       ease: creep,
     },
+    // And all of it goes out through its mouth.
     strike: {
       pose: {
         rag: { wide: -1, tall: -1 },
-        body: { x: 4, wide: 0.05, tall: -0.05 },
-        head: { x: 5 },
+        body: { x: 4, tall: -0.06 },
+        head: { x: 7 },
         jaw: { turn: 0.36, y: 7 },
-        spool: { turn: 9 },
       },
       steps: 5,
     },
     "windup reel": {
       pose: {
         rag: { wide: -1, tall: -1 },
-        body: { x: -6, wide: 0.12, tall: -0.08 },
+        ...humped(17, 0.14),
+        pins: { y: -17 },
+        body: { x: -12 },
+        lowerFoot: { x: 12 },
+        tail: { x: 14 },
         head: { x: 6 },
         jaw: { turn: 0.22, y: 5 },
-        upperFoot: { x: -2, wide: 0.1 },
-        lowerFoot: { x: -2, wide: 0.1 },
       },
-      steps: 14,
-      ease: overshoot,
+      steps: 30,
+      ease: creep,
     },
     "strike reel": {
       pose: {
         rag: { wide: -1, tall: -1 },
-        body: { x: 2, wide: 0.1, tall: -0.1 },
+        body: { x: 4, tall: -0.1, wide: 0.05 },
         head: { x: 5 },
         jaw: { turn: 0.22, y: 5 },
-        upperFoot: { turn: 0.5, x: 6 },
-        lowerFoot: { turn: -0.5, x: 6 },
+        upperFoot: { turn: 0.5, y: -6 },
+        lowerFoot: { turn: 0.5, y: -6 },
       },
       steps: 4,
     },
     rest: {
       pose: {
         rag: { wide: -1, tall: -1 },
-        body: { tall: -0.06, wide: 0.03, y: 2 },
+        body: { tall: -0.14, wide: 0.02 },
         head: { y: 6 },
         jaw: { turn: 0.15, y: 3 },
       },
@@ -407,18 +356,16 @@ export const tapewyrm: FoeGlass = {
     },
     "rest snapped": {
       pose: {
-        body: { turn: 0.25, tall: -0.12, wide: 0.05, y: 12 },
-        head: { y: 8, turn: 0.15 },
-        jaw: { turn: 0.3, y: 5 },
+        body: { tall: -0.24, wide: 0.03 },
+        head: { y: 8, turn: 0.12 },
+        jaw: { turn: 0.2 },
         thimble: { x: -12, turn: -0.7, y: 4 },
-        upperFoot: { turn: -0.4 },
-        lowerFoot: { turn: 0.3, y: -6 },
       },
       steps: 9,
       ease: easeOut,
     },
   },
-  stirs({ foe, time, down }) {
+  stirs({ foe, time, ahead }) {
     const { mood, moodSteps, attack } = foe
     const out = tapeOf(foe)
     const pieces = Object.fromEntries(
@@ -432,19 +379,21 @@ export const tapewyrm: FoeGlass = {
         return [`tape${i}`, { wide: part - 1, tall: part ? 0 : -1, y: hum }]
       }),
     )
-    const isClimbing = mood === "idle" && Math.abs(down) > 0.5
-    const step = isClimbing ? Math.sin(time * 0.5) : 0
+    const isCrawling = mood === "idle" && Math.abs(ahead) > 0.05
+    const drawn = isCrawling ? inchOf(foe) : 0
     const pant = mood === "rest" ? Math.sin(moodSteps * 0.2) : 0
+    const breath = mood === "idle" ? Math.sin(time * 0.06) * 2 : 0
+    const all = humped(drawn * 16 + breath, drawn * 0.24)
     return {
       ...pieces,
-      upperFoot: { y: step * 7 },
-      lowerFoot: { y: -step * 7 },
-      spool: { turn: mood === "strike" && attack ? -moodSteps * 0.5 : 0 },
+      ...all,
+      pins: { y: -drawn * 16 - breath },
+      lowerFoot: { x: drawn * 22, y: isCrawling ? -drawn * 4 : 0 },
+      tail: { x: drawn * 24, turn: Math.sin(time * 0.09) * 0.2 },
+      head: { x: -drawn * 14, y: pant * 2 - drawn * 2 },
       jaw: { turn: pant * 0.06 },
-      tail: { turn: Math.sin(time * 0.09) * 0.2 },
-      body: { turn: step * 0.05 },
     }
   },
-  glow: { color: "#8a3ab0", floor: "#e08aff" },
-  splinters: [ORCHID, JADE, TAPE, BRASS, JADE_LIGHT],
+  glow: { color: "#b8902a", floor: "#ffe07a" },
+  splinters: [TAPE, TAPE_LIGHT, JADE, BRASS, JADE_LIGHT],
 }

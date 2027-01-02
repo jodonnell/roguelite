@@ -16,7 +16,7 @@ const WIDTH = 226
 const HEIGHT = 72
 const CRAWL_SPEED = 3.2
 /** It draws its tail up and stretches again, once in so many steps. */
-export const INCH_STEPS = 44
+const INCH_STEPS = 44
 /** It measures who is this near, and on the same floor. */
 const NOTICES = 16 * CELL
 const SAME_HEIGHT = 50

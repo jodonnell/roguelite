@@ -83,8 +83,8 @@ const tumble = (foe: Foe, run: Run) => {
 export const fortywink: FoeKind = {
   name: "Fortywink",
   mark: "f",
-  width: 50,
-  height: 46,
+  width: 54,
+  height: 50,
   health: HEALTH,
   weight: 0.7,
   touch: 8,
