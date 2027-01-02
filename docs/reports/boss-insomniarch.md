@@ -19,14 +19,14 @@ The `player` bot, 54 fights each, 6 with each hero. 10% up or down may be chance
 | | Before | Now |
 | --- | --- | --- |
 | Seconds; the shortest and the longest hero | 62; 33 and 82 | 54; 22 and 95 |
-| Lives lost, fights won | 0.9, 61% | 0.7, 74% |
+| Lives lost, fights won | 0.9, 61% | 0.7, 78% |
 | Longest time without doing him harm | 8.8 s | 7.2 s |
-| Hands that only strike win | 2 of 108 | 1 of 108 |
+| Hands that only strike win | 2 of 108 | 0 of 108 |
 | Hands that only bounce on him win | 1 of 108 | 0 of 108 |
 
 ![before](../shots/insomniarch-fight/before.jpg) ![now](../shots/insomniarch-fight/now.jpg)
 
-**Thrown out:** listening, "what?!", "nobody", holding still for the sheep, and the blow into his ear. **The war horse** galloped into that ear: it needs 35 s now, as it did with the judge before, by the fight alone. **Nothing stays on the floor that hurts:** a clock used to tick there for over a second, and now goes off as it lands. Health is 1400, his touch takes 20.
+**Thrown out:** listening, "what?!", "nobody", holding still for the sheep, and the blow into his ear. **The war horse** galloped into that ear: it needs 32 s now, and 35 before it was changed itself, by the fight alone. **Nothing stays on the floor that hurts:** a clock used to tick there for over a second, and now goes off as it lands. Health is 1400, his touch takes 20.
 
 ## Still weak
 
