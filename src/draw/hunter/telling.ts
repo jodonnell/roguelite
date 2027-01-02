@@ -21,11 +21,8 @@ export const barLine = ({ hoard }: Pick<Run, "hoard">): string =>
 /** On the page after a fall, below what it took. */
 export const takenLine = (gold: number): string =>
   gold > 0
-    ? `It has your ${sum(gold)} gold now. Beat it to get it back.`
+    ? "Beat it to get your gold back"
     : "You had no gold, so it took your hat."
-
-/** What it does, for whoever has never met it. */
-export const HUNTS = "hunts for gold"
 
 /**
  * What is said before a run, for as long as it holds something. Whoever hasn't met it

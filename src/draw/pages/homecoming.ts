@@ -107,9 +107,9 @@ export const createHomecomingPage = (hands: Hands): Page => {
   scene.mask = above
   const words = createLines(
     HOME_WORDS.x,
-    (HOME_WORDS.top + STAGE_HEIGHT) / 2 + 2,
+    (HOME_WORDS.top + STAGE_HEIGHT) / 2 - 3,
   )
-  const hints = createHints(STAGE_WIDTH - 130, STAGE_HEIGHT - 36, 24)
+  const hints = createHints(STAGE_WIDTH - 130, STAGE_HEIGHT - 46, 24)
   const content = new Container({
     children: [above, scene, words.view, hints.view],
   })

@@ -1,195 +1,365 @@
-import { letterOf } from "@/src/sim/foes/alphabite"
-import { line, round, wash } from "../glass/brush"
-import type { Look } from "../glass/gaze"
-import type { Glass } from "../glass/paintPart"
-import { creep, easeOut, overshoot } from "../pose"
+import { letterOf, REST, WINDUP } from "@/src/sim/foes/alphabite"
+import type { Foe } from "@/src/sim/foes/foe"
+import { easeIn, easeOut, overshoot, swingOver } from "../pose"
+import {
+  curl,
+  dot,
+  eyes,
+  eyesIn,
+  flourish,
+  foot,
+  HINGE,
+  INK,
+  INK_DEEP,
+  INK_HIGH,
+  LOOKS,
+  LOWER,
+  maw,
+  PAPER,
+  smear,
+  swallowed,
+  tongue,
+  UPPER,
+} from "./alphabiteGlass"
+import { isTugging, stirAlphabite } from "./alphabiteStirs"
 import type { FoeGlass } from "./figure"
-import { lamps } from "./lamps"
-import { mouthAt } from "./pieces"
 
-const INK = "#3c4cc0"
-const INK_HIGH = "#b8d4ff"
-const INK_DEEP = "#1a1260"
-const PAPER = "#ffeec0"
+type Pose = ReturnType<NonNullable<FoeGlass["stirs"]>>
 
-/** One fat stroke of a pen. */
-const inked = (points: readonly number[]): Glass => [
-  {
-    points: [...points],
-    colors: [INK],
-    isSharp: true,
-    light: 1,
-    outer: 6,
-    painted: {
-      deep: INK_DEEP,
-      high: INK_HIGH,
-      round: 12,
-      strokes: [wash([-20, -4, 0, -2, 20, -4], 9, 0.5)],
+/** What its face says now: eyes lead, and the rest of it comes after. */
+const lookOf = (foe: Foe): (typeof LOOKS)[number] => {
+  const { mood, moodSteps, attack, isAsleep, looks } = foe
+  if (isAsleep) return "shut"
+  switch (mood) {
+    case "idle":
+      if (attack === "ducks") return "shut"
+      return attack === "leans" || looks > 0 ? "wide" : "calm"
+    case "windup":
+      return moodSteps < WINDUP.gathers + 4 ? "wide" : "angry"
+    case "strike":
+      return "angry"
+    case "rest":
+      if (moodSteps >= REST.pops) return "calm"
+      // It squeezes them shut as it tugs.
+      return isTugging(moodSteps) ? "shut" : "dazed"
+  }
+}
+
+/** Its halves stand so far apart, each from where they meet. */
+const gape = (up: number, down = 0, more: Pose = {}): Pose => {
+  const wide = up + down
+  return {
+    ...more,
+    upper: { turn: -up, ...more.upper },
+    lower: { turn: down, ...more.lower },
+    maw: {
+      wide: Math.min(0, wide / 0.15 - 1),
+      tall: Math.min(0.15, wide / 1.15 - 1),
+      turn: (down - up) / 2 + 0.1,
+      ...more.maw,
     },
-  },
-]
-
-// prettier-ignore
-const LETTERS = {
-  a: inked([
-    -37, 0, -33, -9, -12, -62, 12, -62, 33, -9, 37, 0, 14, 0, 11, -10, -11, -10,
-    -14, 0,
-  ]),
-  b: inked([
-    -30, 0, -26, -8, -26, -54, -30, -62, 10, -62, 25, -53, 25, -39, 16, -32,
-    31, -22, 31, -9, 16, 0,
-  ]),
-  i: inked([-23, 0, -13, -8, -13, -28, -20, -37, 13, -37, 13, -8, 23, 0]),
+    // It lies in there, and lolls out as soon as there is room.
+    tongue: {
+      wide: Math.min(0, wide / 0.9 - 1),
+      tall: Math.min(0, wide / 0.4 - 1),
+      ...more.tongue,
+    },
+  }
 }
-
-const EYES = {
-  a: [[0, -32, 10.5]],
-  b: [
-    [-1, -46, 8.5],
-    [3, -17, 9.5],
-  ],
-  i: [[0, 0, 11]],
-} as const
-const LOOKS = {
-  idle: "wide",
-  windup: "angry",
-  strike: "angry",
-  rest: "dazed",
-} as const satisfies Record<string, Look>
-type Letter = keyof typeof LETTERS
-type Mood = keyof typeof LOOKS
-
-const eyesOf = (letter: Letter, mood: Mood): Glass =>
-  EYES[letter].flatMap(([x, y, size]) =>
-    lamps(
-      { at: [[x, y]], size, color: "#ffc83a", high: "#fffbd0" },
-      LOOKS[mood],
-      mood === "windup" || mood === "strike",
-    ),
-  )
-/** Each letter has eyes of its own, in the holes that letters have. */
-const eyes = (letters: readonly Letter[]) => {
-  const moods = Object.keys(LOOKS) as Mood[]
-  return Object.fromEntries([
-    ["idle", eyesOf(letters[0], "idle")],
-    ...letters.flatMap((letter) =>
-      moods.map((mood) => [`${letter} ${mood}`, eyesOf(letter, mood)] as const),
-    ),
-  ]) as Record<string, Glass>
-}
-
-const leg: Glass = [
-  {
-    points: [-5, -5, 5, -5, 5, 5, 14, 7, 14, 13, -6, 13],
-    colors: [INK_DEEP],
-    outer: 4,
-    painted: { deep: INK_DEEP, high: INK_HIGH },
-  },
-]
-const mouth = mouthAt(3, -5)
+const SHUT = gape(0)
+const GONE = { wide: -1, tall: -1 }
 
 /** A letter that ran away from its word. */
 export const alphabite: FoeGlass = {
-  scale: 0.56,
+  scale: 0.73,
+  tells: true,
   parts: {
-    farLeg: { at: [-16, -13], glass: leg },
-    nearLeg: { at: [12, -13], glass: leg },
-    letter: {
-      at: [0, -12],
-      late: 0.12,
-      looks: { idle: LETTERS.a, ...LETTERS },
+    smear: {
+      isSeldom: true,
+      at: [-14, -46],
+      light: INK,
+      shine: 0.3,
+      glass: smear,
+    },
+    flourish: { at: [-27, -28], late: 0.22, points: 3.6, glass: flourish },
+    curl: {
+      on: "flourish",
+      at: [-35, -11],
+      late: 0.34,
+      points: 4.6,
+      glass: curl,
+    },
+    farFoot: { at: [-17, -14], isInner: true, glass: foot },
+    letter: { at: [0, -14], late: 0.1 },
+    maw: { on: "letter", at: [HINGE[0], HINGE[1]], isInner: true, glass: maw },
+    swallowed: {
+      on: "maw",
+      isSeldom: true,
+      light: "#7a8cff",
+      shine: 0.5,
+      glass: swallowed,
+    },
+    lower: {
+      on: "letter",
+      at: [HINGE[0], HINGE[1]],
+      looks: { idle: LOWER.a, ...LOWER },
+      wears: letterOf,
+    },
+    tongue: {
+      on: "lower",
+      at: [2, 2],
+      isInner: true,
+      late: 0.35,
+      glass: tongue,
+    },
+    lowEye: {
+      on: "lower",
+      isInner: true,
+      blinks: true,
+      looks: eyes(["low b"]),
+      wears: (foe) =>
+        letterOf(foe) === "b" ? eyesIn("low b", lookOf(foe)) : undefined,
+    },
+    upper: {
+      on: "letter",
+      at: [HINGE[0], HINGE[1]],
+      late: 0.06,
+      looks: { idle: UPPER.a, ...UPPER },
       wears: letterOf,
     },
     eyes: {
-      on: "letter",
+      on: "upper",
+      isInner: true,
       blinks: true,
       looks: eyes(["a", "b"]),
-      wears: (foe) =>
-        letterOf(foe) === "i" ? undefined : `${letterOf(foe)} ${foe.mood}`,
+      wears: (foe) => {
+        const letter = letterOf(foe)
+        return letter === "i" ? undefined : eyesIn(letter, lookOf(foe))
+      },
     },
     // The dot of an i is its head, and has never been fastened to it.
     dot: {
-      on: "letter",
-      at: [0, -55],
+      on: "upper",
+      at: [16, -35],
       late: 0.3,
       hops: 0.9,
-      looks: {
-        idle: [
-          {
-            points: round(0, 0, 16),
-            colors: [INK],
-            outer: 6,
-            painted: {
-              deep: INK_DEEP,
-              high: INK_HIGH,
-              round: 9,
-              strokes: [line([6, -11, 12, -4], 3, { paint: "light" })],
-            },
-          },
-        ],
-      },
+      looks: { idle: dot },
       wears: (foe) => (letterOf(foe) === "i" ? "idle" : undefined),
     },
     dotEye: {
       on: "dot",
+      isInner: true,
       blinks: true,
       looks: eyes(["i"]),
-      wears: (foe) => (letterOf(foe) === "i" ? `i ${foe.mood}` : undefined),
+      wears: (foe) =>
+        letterOf(foe) === "i" ? eyesIn("i", lookOf(foe)) : undefined,
     },
-    mouth: {
-      on: "letter",
-      looks: {
-        idle: mouth(4, 2),
-        windup: mouth(7, 3),
-        strike: mouth(11, 7),
-        rest: mouth(5, 3),
-      },
-    },
+    nearFoot: { at: [14, -14], glass: foot },
   },
   poses: {
-    idle: { pose: {} },
-    // It gets as flat as if it were being printed.
-    windup: {
+    idle: {
       pose: {
-        letter: { tall: -0.34, wide: 0.2, y: 4, turn: -0.12 },
-        farLeg: { x: -6, tall: -0.3, y: 4 },
-        nearLeg: { x: 6, tall: -0.3, y: 4 },
+        ...SHUT,
+        swallowed: GONE,
+        smear: GONE,
+        flourish: { turn: -0.45 },
       },
-      steps: 34,
-      ease: creep,
+      steps: 14,
+      ease: swingOver,
     },
-    strike: {
+    asleep: {
       pose: {
-        letter: { tall: 0.12, wide: -0.1, turn: 0.3 },
-        farLeg: { turn: 0.9 },
-        nearLeg: { turn: 0.7 },
+        ...gape(0.08, 0),
+        swallowed: GONE,
+        smear: GONE,
+        letter: { tall: -0.16, wide: 0.1, y: 8, turn: 0.1 },
+        flourish: { turn: -0.7 },
+        farFoot: { x: -8, tall: -0.4, y: 4 },
+        nearFoot: { x: 8, tall: -0.4, y: 4 },
       },
-      steps: 4,
-      ease: overshoot,
+      steps: 20,
     },
-    // It has landed on its nose.
-    rest: {
+    // All lean away with the one that opens its mouth, and duck before it leaps.
+    "idle leans": {
       pose: {
-        letter: { turn: 0.5, x: 2, y: 2, tall: -0.1 },
-        farLeg: { turn: 0.8, x: -4 },
-        nearLeg: { turn: -0.8, x: 4 },
+        ...SHUT,
+        swallowed: GONE,
+        smear: GONE,
+        letter: { turn: -0.3, tall: 0.1, x: -5 },
+        flourish: { turn: 0.5 },
+        nearFoot: { turn: -0.45, x: 4 },
       },
-      steps: 7,
+      steps: 16,
+      ease: swingOver,
+    },
+    "idle ducks": {
+      pose: {
+        ...SHUT,
+        swallowed: GONE,
+        smear: GONE,
+        letter: { tall: -0.38, wide: 0.2, y: 9 },
+        flourish: { turn: -0.6 },
+        farFoot: { x: -7, tall: -0.4, y: 4 },
+        nearFoot: { x: 7, tall: -0.4, y: 4 },
+      },
+      steps: 6,
       ease: easeOut,
     },
+    windup: {
+      // It starts: on its toes, with its flourish on end.
+      pose: {
+        ...gape(0.1),
+        swallowed: GONE,
+        smear: GONE,
+        letter: { tall: 0.2, wide: -0.12, y: -6, turn: 0.08 },
+        flourish: { turn: 0.5 },
+        curl: { turn: -1.5 },
+        dot: { y: -10 },
+      },
+      steps: 6,
+      ease: overshoot,
+      next: [
+        {
+          // It throws its mouth open, and leans away from where it will go.
+          after: WINDUP.gathers,
+          pose: {
+            ...gape(0.72, 0.1, {
+              upper: { wide: 0.12, tall: 0.1 },
+              lower: { wide: 0.15, tall: 0.05 },
+              maw: { wide: 0.15 },
+            }),
+            swallowed: { wide: -0.45, tall: -0.45 },
+            smear: GONE,
+            letter: { turn: -0.14, x: -4, y: -3 },
+            flourish: { turn: -0.35, wide: 0.15, tall: 0.1 },
+            curl: { turn: -0.9 },
+            farFoot: { x: -12, turn: 0.15 },
+            nearFoot: { x: 8, turn: -0.3 },
+          },
+          steps: 15,
+          ease: swingOver,
+        },
+        {
+          // It holds it open, and wider and wider.
+          after: WINDUP.holds,
+          pose: {
+            ...gape(1.12, 0.24, {
+              upper: { wide: 0.6, tall: 0.6 },
+              lower: { wide: 0.45, tall: 0.18 },
+              maw: { wide: 0.45 },
+            }),
+            swallowed: { wide: -0.05, tall: -0.05 },
+            smear: GONE,
+            letter: { turn: -0.2, x: -8, y: -6 },
+            flourish: { turn: -0.5, wide: 0.25, tall: 0.15 },
+            curl: { turn: -1.2 },
+            farFoot: { x: -14, turn: 0.2 },
+            nearFoot: { x: 10, turn: -0.5 },
+          },
+          steps: WINDUP.rings - WINDUP.holds,
+          ease: swingOver,
+        },
+        {
+          // It rings: down it goes, like a key, with its flourish straight up.
+          after: WINDUP.rings,
+          pose: {
+            ...gape(1.1, 0.05, {
+              upper: { wide: 0.3, tall: 0.1 },
+              lower: { wide: 0.3, tall: -0.25 },
+              maw: { wide: 0.25 },
+            }),
+            swallowed: { wide: 0.12, tall: 0.15 },
+            smear: GONE,
+            letter: { turn: 0.03, x: -22, y: 9, tall: -0.24, wide: 0.12 },
+            flourish: { turn: 1.1, wide: 0.3, tall: 0.1 },
+            curl: { turn: -1.25, wide: 0.1, tall: 0.15 },
+            farFoot: { x: -30, tall: -0.4, y: 4 },
+            nearFoot: { x: 10, tall: -0.4, y: 4 },
+          },
+          steps: 7,
+          ease: overshoot,
+        },
+      ],
+    },
+    strike: {
+      // All of it is one long line, mouth first.
+      pose: {
+        ...gape(0.75, 0.35, { upper: { wide: 0.15 }, lower: { wide: 0.1 } }),
+        swallowed: { wide: -0.1, tall: -0.1 },
+        smear: {},
+        letter: { turn: -0.15, wide: 0.14, tall: -0.06 },
+        flourish: { turn: -0.3, wide: 0.2, tall: -0.1 },
+        curl: { turn: -1.2 },
+        farFoot: { turn: 1.2, x: -10 },
+        nearFoot: { turn: 1, x: -6 },
+      },
+      steps: 3,
+      ease: easeOut,
+      next: [
+        {
+          after: 4,
+          pose: {
+            ...gape(0.95, 0.4, { upper: { wide: 0.1, tall: 0.1 } }),
+            swallowed: { wide: 0.1, tall: 0.1 },
+            smear: GONE,
+            letter: { turn: 0.25 },
+            flourish: { turn: -0.1, wide: 0.15 },
+            farFoot: { turn: 1.3, x: -6 },
+            nearFoot: { turn: 0.9 },
+          },
+          steps: 6,
+        },
+        {
+          // Down on it, with all of its teeth.
+          after: 11,
+          pose: {
+            ...gape(0.75, 0.45),
+            swallowed: { wide: -0.3, tall: -0.3 },
+            smear: GONE,
+            letter: { turn: 0.85, y: -8 },
+            flourish: { turn: 0.5, wide: 0.1 },
+            farFoot: { turn: 1.5, y: -10, x: -6 },
+            nearFoot: { turn: 1.3, y: -8 },
+          },
+          steps: 7,
+          ease: easeIn,
+        },
+      ],
+    },
+    rest: {
+      // Its teeth are in the floor, and the rest of it goes on.
+      pose: {
+        ...gape(0.34, 0.1),
+        swallowed: GONE,
+        smear: GONE,
+        letter: { turn: 1.5, y: -14, x: -10 },
+        flourish: { turn: 1.3, x: 16, y: -28 },
+        curl: { turn: -0.3 },
+        farFoot: { turn: 1.9, x: 2, y: -32 },
+        nearFoot: { turn: 1.5, x: -30, y: -3 },
+      },
+      steps: 6,
+      ease: overshoot,
+      next: [
+        {
+          // It pops off, and comes down on its feet.
+          after: REST.pops,
+          pose: {
+            ...gape(0.2, 0),
+            swallowed: GONE,
+            smear: GONE,
+            letter: { turn: -0.2, tall: 0.12, y: -14 },
+            flourish: { turn: 0.5 },
+            farFoot: { turn: -0.4, y: -6 },
+            nearFoot: { turn: -0.6, y: -6 },
+          },
+          steps: 6,
+          ease: easeOut,
+        },
+      ],
+    },
   },
-  stirs({ foe: { mood }, time, walked }) {
-    const isCalm = mood === "idle"
-    // Far too many steps for so little way.
-    const step = isCalm ? Math.sin(walked / 4) : 0
-    const fidget = isCalm ? Math.sin(time * 0.16) * 0.05 : 0
-    const daze = mood === "rest" ? Math.sin(time * 0.2) * 0.08 : 0
-    return {
-      letter: { y: -Math.abs(step) * 9, turn: step * 0.16 + fidget + daze },
-      farLeg: { turn: step },
-      nearLeg: { turn: -step },
-    }
-  },
+  stirs: stirAlphabite,
   glow: { color: "#5a7af0", floor: "#a8c8ff" },
   splinters: [INK, INK_HIGH, INK_DEEP, PAPER],
 }

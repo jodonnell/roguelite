@@ -25,6 +25,7 @@
     "warned": "node scripts/warned.mjs",
     "far": "node scripts/far.mjs",
     "words": "node scripts/words.mjs",
+    "read": "node scripts/read.mjs",
     "glance": "node scripts/glance.mjs",
     "replay": "node scripts/replay.mjs",
     "preview": "vite preview",
