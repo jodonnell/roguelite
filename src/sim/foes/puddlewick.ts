@@ -1,96 +1,102 @@
+import { sinOf } from "@/src/sim/angles"
 import type { Box, Direction } from "@/src/sim/body"
-import type { Grid } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
-import {
-  type Foe,
-  type FoeKind,
-  type Mood,
-  patrol,
-  seesHeroAhead,
-  setMood,
-} from "./foe"
+import { type Foe, type FoeKind, patrol, seesHeroAhead, setMood } from "./foe"
 
-const WADDLE_SPEED = 1.1
+/** It leans over its foot first, and then drags that after it, so far each time. */
+export const HEAVE_STEPS = 46
+const HEAVE = 46
+/** For this part of a heave only its body goes ahead, and its foot stays. */
+export const LEANS_FOR = 0.55
 const SIGHT = 560
 const IDLE_STEPS = 40
-const WINDUP_STEPS = 50
-const REST_STEPS = 80
+/** It melts, heaves all that up on its head, and holds it there. */
+export const WINDUP_STEPS = 74
+/** In so many steps before it lets go, its flame draws in: always the same. */
+export const LAST_SIGN = 11
+export const REST_STEPS = 100
+/** For so long its head is stuck in its own wax. Then it gets up, and has to melt no more. */
+export const STUCK_STEPS = 46
 
 /** So many steps after it has gone over, its wax is on the floor, and runs out. */
 export const POURS_AT = 5
-const STRIKE_STEPS = 40
+const STRIKE_STEPS = 24
 /** One wave of it, as fast as this, which a jump clears, and then it has set. */
 export const WAX_SIZE = 44
 const WAX_SPEED = 8.5
-const WAX_STEPS = 42
-/** Where it will run is told in panes this far apart. */
-const PANE = 58
-const PANES = 7
+const WAX_STEPS = 41
 
 const startOfWax = (foe: Foe, way: Direction) =>
   foe.x + way * (foe.width / 2 + WAX_SIZE / 2)
 
-/** Wax runs along the floor: it doesn't get past where one place has none. */
-const waxAt = (grid: Grid, foe: Foe, count: number, way: Direction) => {
-  const x = startOfWax(foe, way) + way * count * PANE
-  const y = walkTo(grid, foe, x)
-  return y === null ? null : { x, y }
-}
-
-/** The places that its wax will run over. */
-export const willBurn = (foe: Foe, grid: Grid) => {
-  return Array.from({ length: PANES }, (_, i) =>
-    waxAt(grid, foe, i, foe.facing),
-  ).filter((place) => place !== null)
-}
-
 /** Has the wave of its wax run out before it. */
 export const spill = (foe: Foe, run: Run, way: Direction) => {
-  const place = waxAt(run.rooms[run.at].grid, foe, 0, way)
-  if (!place) return
+  const x = startOfWax(foe, way)
+  // It doesn't get past where one place has no floor.
+  const y = walkTo(run.rooms[run.at].grid, foe, x)
+  if (y === null) return
   launch(run, {
     look: "puddle",
     size: WAX_SIZE,
     damage: 16,
     gravity: 0,
-    ...place,
+    x,
+    y,
     vx: way * WAX_SPEED,
     vy: 0,
     lasts: WAX_STEPS,
   })
 }
 
-/** So far its upper half and its arms get out over its foot, behind it and ahead. */
-const LEANS: Readonly<Record<Mood, readonly [number, number]>> = {
-  idle: [18, 20],
-  windup: [58, 44],
-  strike: [44, 92],
-  rest: [40, 88],
+/** How far its upper half gets out over its foot, behind it and ahead, and over its height. */
+type Lean = readonly [back: number, ahead: number, over: number]
+const UPRIGHT: Lean = [44, 70, 10]
+/** So long it takes until both of its arms are up. */
+const ARMS_UP = 38
+const HEAVING: Lean = [92, 94, 64]
+const HEAVED: Lean = [182, 24, 64]
+const BOWED: Lean = [76, 148, 0]
+const SLUMPED: Lean = [56, 72, 0]
+
+const leanOf = ({ mood, moodSteps, attack }: Foe): Lean => {
+  if (mood === "windup") return moodSteps < ARMS_UP || attack ? HEAVING : HEAVED
+  if (mood === "strike") return moodSteps < POURS_AT ? [150, 150, 64] : BOWED
+  if (mood === "rest") return moodSteps < STUCK_STEPS + 10 ? BOWED : SLUMPED
+  return UPRIGHT
 }
 
 /** Where its upper half is, which can be hit too while it leans out over its foot. */
-const headOf = ({ x, y, width, height, facing, mood }: Foe): Box => {
-  const [back, ahead] = LEANS[mood]
+const headOf = (foe: Foe): Box => {
+  const { x, y, width, height, facing } = foe
+  const [back, ahead, over] = leanOf(foe)
   const [left, right] = facing > 0 ? [back, ahead] : [ahead, back]
   return {
     left: x - width / 2 - left,
     right: x + width / 2 + right,
-    top: y - height,
+    top: y - height - over,
     bottom: y - height * 0.3,
   }
 }
 
+/** How fast its foot goes in this step of a heave. */
+const heaveSpeed = (moodSteps: number) => {
+  const part = (moodSteps % HEAVE_STEPS) / HEAVE_STEPS
+  if (part < LEANS_FOR) return 0
+  const pull = sinOf(((part - LEANS_FOR) / (1 - LEANS_FOR)) * Math.PI)
+  return (HEAVE * pull * Math.PI) / (2 * HEAVE_STEPS * (1 - LEANS_FOR))
+}
+
 /**
- * A candle as tall as a door. It bows, and one wave of hot wax runs out before it, and is
- * over. Jump that, or get behind it.
+ * A candle taller than a door. It melts, heaves all of that up on its head, and bows: one
+ * wave of hot wax runs out before it, and is over. Jump that, or get behind it.
  */
 export const puddlewick: FoeKind = {
   name: "Puddlewick",
   mark: "w",
-  width: 64,
-  height: 176,
+  width: 84,
+  height: 232,
   health: 30,
   weight: 1.6,
   touch: 16,
@@ -102,7 +108,7 @@ export const puddlewick: FoeKind = {
     const { grid } = run.rooms[run.at]
     switch (foe.mood) {
       case "idle":
-        patrol(foe, grid, WADDLE_SPEED)
+        patrol(foe, grid, heaveSpeed(foe.moodSteps))
         if (foe.moodSteps > IDLE_STEPS && seesHeroAhead(foe, run, SIGHT))
           setMood(foe, "windup")
         break

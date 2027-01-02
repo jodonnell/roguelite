@@ -90,16 +90,15 @@ const paintStop = (g: Graphics, foe: Foe, alpha: number) => {
   if (mood === "windup") {
     const left = Math.max(0, (stepsToStop(foe) ?? 0) - alpha)
     const part = clamp01(now / (now + left))
-    const pulse = 0.85 + 0.15 * Math.sin(now * 0.5)
-    g.circle(x, y, STOP_REACH).fill({
-      color: DANGER,
-      alpha: 0.12 + 0.14 * part,
-    })
-    g.circle(x, y, STOP_REACH - 4).stroke({
-      color: DANGER,
-      width: 9,
-      alpha: pulse,
-    })
+    // The paper there is damp already, as large as the blot is going to be.
+    for (const [reach, alpha] of [
+      [1, 0.14],
+      [0.9, 0.12],
+      [0.78, 0.1],
+    ]) {
+      const soaked = { color: INK, alpha: alpha * (1 + 1.4 * part) }
+      g.circle(x, y, STOP_REACH * reach).fill(soaked)
+    }
     // It gathers overhead, as large as it is going to be, and then lets go.
     const fell = clamp01(1 - left / DROPS_FOR) ** 2
     const grown = STOP_REACH * 0.8 * smooth(clamp01((part - 0.1) / 0.6))
@@ -166,24 +165,6 @@ const paintClean = (g: Graphics, { aimX }: Foe, part: number) => {
   g.rect(left, FLOOR - 13, right - left, 13).fill(PAPER)
 }
 
-/** Pale arrows on the floor, from the hero to where it is safe. */
-const pointThere = (g: Graphics, foe: Foe, { hero, step }: Run) => {
-  const away = foe.aimX - hero.x
-  const far = Math.abs(away) - CLEAN
-  if (far < 0) return
-  const way = Math.sign(away)
-  for (let i = 0; i < 4; i += 1) {
-    const x = hero.x + way * (70 + i * 44)
-    if ((foe.aimX - x) * way < CLEAN) return
-    const alpha = 0.45 + 0.55 * clamp01(Math.sin(step * 0.3 - i * 0.9))
-    const y = hero.y - 26
-    g.moveTo(x - way * 9, y - 17)
-      .lineTo(x + way * 9, y)
-      .lineTo(x - way * 9, y + 17)
-      .stroke({ color: PAPER, width: 8, alpha, cap: "round", join: "round" })
-  }
-}
-
 const paintStruckOut = (
   g: Graphics,
   foe: Foe,
@@ -196,7 +177,7 @@ const paintStruckOut = (
   const fades = isNow ? 1 - clamp01((now - 8) / 7) : 1
   for (const { left, right, top, bottom } of struckOut(foe)) {
     g.rect(left, top, right - left, bottom - top).fill({
-      color: DANGER,
+      color: isNow ? DANGER : INK,
       alpha: (isNow ? 0.34 : 0.04 + 0.12 * part) * fades,
     })
     ROWS.forEach(({ y, leans, thick }, i) => {
@@ -206,8 +187,8 @@ const paintStruckOut = (
       if (drawn === 0) return
       const row = { from, to: mix(from, to, drawn), y, leans }
       if (!isNow) {
-        const paint = { color: DANGER, alpha: 0.8 }
-        strikeRow(g, { ...row, high: 5 * thick }, paint)
+        const paint = { color: INK, alpha: 0.8 }
+        strikeRow(g, { ...row, high: (4 + 5 * part) * thick }, paint)
         return
       }
       const lands = mix(0.35, 1, fades) * thick
@@ -223,14 +204,14 @@ const paintStruckOut = (
   }
 }
 
-/** All that a full stop is about to say, redder and redder. */
+/** All that a full stop is about to say, in ink that gets brighter and brighter. */
 const paintDue = (g: Graphics, waiting: readonly Word[], foe: Foe) => {
   const left = stepsToStop(foe)
   if (left === null) return
-  const red = clamp01(1 - left / 46)
+  const bright = clamp01(1 - left / 46)
   for (const { box, way } of waiting) {
-    stroke(g, box, way, 0.34, { color: DANGER, alpha: 0.5 * red })
-    stroke(g, box, way, 0.16, { color: DANGER, alpha: red })
+    stroke(g, box, way, 0.34, { color: INK, alpha: 0.5 * bright })
+    stroke(g, box, way, 0.16, { color: PALE, alpha: bright })
   }
 }
 
@@ -312,7 +293,6 @@ export const createIdeas = (
       const opens = clamp01((him.moodSteps + alpha) / 12)
       paintStruckOut(behind, him, STAYS_WINDUP - 8, alpha)
       paintClean(behind, him, isNow ? 1 : opens)
-      if (!isNow) pointThere(g, him, run)
     },
   }
 }
