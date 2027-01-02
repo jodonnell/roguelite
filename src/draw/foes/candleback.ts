@@ -66,6 +66,28 @@ const hung = ([x, y]: Place, glass: Glass): Glass => {
   }))
 }
 
+/** The same, turned round its 0, 0. */
+const turnedBy = (glass: Glass, turn: number): Glass => {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)]
+  const all = (points: readonly number[]) =>
+    points.map((value, i) =>
+      i % 2
+        ? points[i - 1] * sin + value * cos
+        : value * cos - points[i + 1] * sin,
+    )
+  return glass.map(({ painted, ...shape }) => ({
+    ...shape,
+    points: all(shape.points),
+    painted: {
+      ...painted,
+      strokes: painted?.strokes?.map((stroke) => ({
+        ...stroke,
+        points: all(stroke.points),
+      })),
+    },
+  }))
+}
+
 /** Its legs have a knee. So long are the parts above and below that. */
 const THIGH = 27
 const SHIN = 36
@@ -116,7 +138,10 @@ const shin = (color: string): Glass => [
   },
 ]
 
-/** From back to front: the three that are near, and then the three behind them. */
+/**
+ * From back to front: the three that are near, and then the three behind them. Nobody
+ * sees the fifth between the others, so it isn't drawn.
+ */
 const LEGS = [
   { at: [-78, -44], foot: -12, knee: -1, beat: 0 },
   { at: [-22, -42], foot: -4, knee: -1, beat: 0.5 },
@@ -130,28 +155,10 @@ const LEGS = [
   knee: number
   beat: number
 }[]
+const isDrawn = (i: number) => i !== 4
 /** Only the hindmost stay where they are when it rears up. */
 const isHind = (i: number) => i % 3 === 0
 const isFar = (i: number) => i > 2
-
-const legs = Object.fromEntries(
-  // Those behind are painted first.
-  [3, 4, 5, 0, 1, 2].flatMap((i) => {
-    const color = isFar(i) ? "#3c1c66" : "#5c2a86"
-    const { at } = LEGS[i]
-    const place = isHind(i)
-      ? { at }
-      : { on: "belly", at: onBody(at), isBehind: isFar(i) }
-    return [
-      [`leg${i}`, { ...place, glass: thigh(color) }],
-      [`foot${i}`, { on: `leg${i}`, at: [0, THIGH], glass: shin(color) }],
-    ] as const
-  }),
-)
-const legsOf = (isThis: (i: number) => boolean) =>
-  Object.fromEntries(
-    Object.entries(legs).filter(([name]) => isThis(Number(name.at(-1)))),
-  )
 
 /** How a leg is bent for its foot to be there, seen from its hip. */
 const bendTo = (x: number, y: number, knee: number) => {
@@ -163,23 +170,76 @@ const bendTo = (x: number, y: number, knee: number) => {
   const fold = Math.PI - Math.acos(clamp(inner, -1, 1))
   return { upper: upper - Math.PI / 2, lower: knee * fold }
 }
+/** Where a foot stands, seen from its hip, while it only stands. */
+const usualOf = (i: number) => {
+  const { at, foot, knee } = LEGS[i]
+  return { x: foot, y: -at[1] - SOLE, knee }
+}
+/** How a leg is held. One that is far is stiff, as it is hardly seen: it is turned whole. */
+const holdLeg = (i: number, x: number, y: number) => {
+  const usual = usualOf(i)
+  if (!isFar(i)) {
+    const { upper, lower } = bendTo(x, y, usual.knee)
+    return [
+      [`leg${i}`, { turn: upper }],
+      [`foot${i}`, { turn: lower }],
+    ] as const
+  }
+  const long = clamp(Math.hypot(x, y), 12, THIGH + SHIN)
+  const turn = Math.atan2(y, x) - Math.atan2(usual.y, usual.x)
+  const tall = long / Math.hypot(usual.x, usual.y) - 1
+  return [[`leg${i}`, { turn, tall }]] as const
+}
+const stiff = (i: number, color: string): Glass => {
+  const { x, y, knee } = usualOf(i)
+  const { upper, lower } = bendTo(x, y, knee)
+  const foot = [-THIGH * Math.sin(upper), THIGH * Math.cos(upper)] as const
+  return [
+    ...turnedBy(thigh(color), upper),
+    ...hung([-foot[0], -foot[1]], turnedBy(shin(color), upper + lower)),
+  ]
+}
+
+type LegPart = Readonly<{
+  at: Place
+  on?: string
+  isBehind?: boolean
+  glass: Glass
+}>
+const legs = Object.fromEntries(
+  // Those behind are painted first.
+  [3, 5, 0, 1, 2].flatMap((i): (readonly [string, LegPart])[] => {
+    const color = isFar(i) ? "#3c1c66" : "#5c2a86"
+    const { at } = LEGS[i]
+    const place = isHind(i)
+      ? { at }
+      : { on: "belly", at: onBody(at), isBehind: isFar(i) }
+    if (isFar(i)) return [[`leg${i}`, { ...place, glass: stiff(i, color) }]]
+    return [
+      [`leg${i}`, { ...place, glass: thigh(color) }],
+      [`foot${i}`, { on: `leg${i}`, at: [0, THIGH], glass: shin(color) }],
+    ] as const
+  }),
+)
+const legsOf = (isThis: (i: number) => boolean) =>
+  Object.fromEntries(
+    Object.entries(legs).filter(([name]) => isThis(Number(name.at(-1)))),
+  )
+
 /** Each foot so far from where it stands, and so high. */
 const stepTo = (of: (i: number) => Readonly<{ x: number; up: number }>) =>
   Object.fromEntries(
-    LEGS.flatMap(({ at, foot, knee }, i) => {
+    LEGS.flatMap(({ at, foot }, i) => {
+      if (!isDrawn(i)) return []
       const { x, up } = of(i)
-      const { upper, lower } = bendTo(foot + x, -at[1] - up - SOLE, knee)
-      return [
-        [`leg${i}`, { turn: upper }],
-        [`foot${i}`, { turn: lower }],
-      ]
+      return holdLeg(i, foot + x, -at[1] - up - SOLE)
     }),
   )
 /** Added to how a leg stands: its thigh, and its shin. */
-const legPose = (i: number, turn: number, shinTurn = 0) => ({
-  [`leg${i}`]: { turn },
-  [`foot${i}`]: { turn: shinTurn },
-})
+const legPose = (i: number, turn: number, shinTurn = 0) =>
+  isFar(i)
+    ? { [`leg${i}`]: { turn: turn + shinTurn * 0.55 } }
+    : { [`leg${i}`]: { turn }, [`foot${i}`]: { turn: shinTurn } }
 /**
  * Its feet are on the floor, however its body is held over them, or so far from where
  * they stand: those at the back, in the middle and at the front.
@@ -189,18 +249,27 @@ const planted = (
   off: readonly [number, number, number] = [0, 0, 0],
 ) =>
   Object.fromEntries(
-    LEGS.flatMap(({ at, foot, knee }, i) => {
+    LEGS.flatMap(({ at, foot }, i) => {
+      if (!isDrawn(i)) return []
       const isHeld = !isHind(i)
       const held = isHeld ? turn : 0
       const [right, down] = onBody(at)
       const [cos, sin] = [Math.cos(held), Math.sin(held)]
       const hipX = isHeld ? HIPS[0] + x + right * cos - down * sin : at[0]
       const hipY = isHeld ? HIPS[1] + y + right * sin + down * cos : at[1]
-      const to = bendTo(at[0] + foot + off[i % 3] - hipX, -hipY - SOLE, knee)
-      const usual = bendTo(foot, -at[1] - SOLE, knee)
-      return Object.entries(
-        legPose(i, to.upper - held - usual.upper, to.lower - usual.lower),
-      )
+      const aim = [at[0] + foot + off[i % 3] - hipX, -hipY - SOLE] as const
+      const usual = holdLeg(i, foot, -at[1] - SOLE)
+      return holdLeg(i, ...aim).map(([name, to], part) => {
+        const was: { turn: number; tall?: number } = usual[part][1]
+        const turned = part === 0 ? held : 0
+        return [
+          name,
+          {
+            turn: to.turn - turned - was.turn,
+            ...("tall" in to && { tall: to.tall }),
+          },
+        ]
+      })
     }),
   )
 
@@ -208,11 +277,7 @@ const planted = (
 const lifted = (i: number, thigh: number, shin: number) => {
   const { at, foot, knee } = LEGS[i]
   const usual = bendTo(foot, -at[1] - SOLE, knee)
-  return {
-    // It reaches out from under its chin, and is longer than one thought.
-    [`leg${i}`]: { turn: thigh - usual.upper, x: -26, tall: 0.3, wide: 0.12 },
-    [`foot${i}`]: { turn: shin - usual.lower },
-  }
+  return legPose(i, thigh - usual.upper, shin - usual.lower)
 }
 
 const flame: Glass = [
@@ -797,6 +862,21 @@ const habitOf = (foe: Foe) => {
   return { at, which: at > 0 ? last % HABITS.length : -1 }
 }
 
+/** What can't be seen of it costs nothing: its wings are mostly under their cases. */
+const hasWingsOut = (foe: Foe): boolean => {
+  const { mood, moodSteps, attack } = foe
+  const { which, at } = habitOf(foe)
+  if (mood === "idle") return which === 1 && at < 70
+  if (attack && attack !== CRASH) return false
+  if (mood === "windup") return moodSteps >= REARS_AT
+  return moodSteps < (mood === "strike" ? 8 : 34)
+}
+const isGleaming = ({ mood, moodSteps, attack }: Foe): boolean =>
+  (!attack || attack === CRASH) &&
+  (mood === "strike" ||
+    (mood === "windup" && moodSteps >= REARS_AT) ||
+    (mood === "rest" && moodSteps < 10))
+
 /** How its body is held, while it stands on all of its feet. */
 const STARTS = { x: -5, y: 9, turn: 0.03 }
 const STAMPS = { x: -18, y: -16, turn: 0.34 }
@@ -831,7 +911,7 @@ const relit = [0, 1, 2, 3, 4].map((last) => ({
     ...(last < 3 ? SPENT : { ...planted(RISES), belly: RISES, head: { y: 2 } }),
     jaw: { turn: last < 3 ? 0.2 : 0 },
     ...allFlames((i) =>
-      i > last ? { tall: -0.78, wide: -0.5 } : { tall: i === last ? 0.5 : 0 },
+      i > last ? { tall: -0.78 } : { tall: i === last ? 0.5 : 0 },
     ),
   },
   steps: 7,
@@ -860,16 +940,15 @@ export const candleback: FoeGlass = {
           : undefined,
     },
     ...legsOf((i) => i === 3),
-    belly: { at: HIPS, glass: hung(HIPS, belly) },
-    ...legsOf((i) => i === 4 || i === 5),
+    belly: { at: HIPS, glass: hung(HIPS, [...belly, ...collar]) },
+    ...legsOf((i) => i === 5),
     farShell: {
       on: "belly",
       at: onBody([HINGE[0] + 4, HINGE[1] - 4]),
       isBehind: true,
       hops: 0.3,
-      glass: hung(HINGE, [wingCase(false)]),
+      glass: [...candlesOn(1), ...hung(HINGE, [wingCase(false)])],
     },
-    farCandles: { on: "farShell", isBehind: true, glass: candlesOn(1) },
     farWing: {
       on: "belly",
       at: onBody(HINGE),
@@ -877,7 +956,8 @@ export const candleback: FoeGlass = {
       light: FLAME,
       shine: 0.5,
       isLost: true,
-      glass: hung(HINGE, wing),
+      looks: { idle: hung(HINGE, wing) },
+      wears: (foe) => (hasWingsOut(foe) ? "idle" : undefined),
     },
     wing: {
       on: "belly",
@@ -886,30 +966,28 @@ export const candleback: FoeGlass = {
       light: FLAME,
       shine: 0.5,
       isLost: true,
-      glass: hung(HINGE, wing),
+      looks: { idle: hung(HINGE, wing) },
+      wears: (foe) => (hasWingsOut(foe) ? "idle" : undefined),
     },
     ...legsOf((i) => i < 3),
     shell: {
       on: "belly",
       at: onBody(HINGE),
       hops: 0.4,
-      glass: hung(HINGE, [wingCase(true), wax]),
-    },
-    // What burns in it shines out over its shell.
-    roses: {
-      on: "shell",
-      at: onCase(-26, -72),
-      light: FLAME,
-      shine: 0.2,
       glass: [
-        ...roseWindow(-48, 8, 17),
-        ...roseWindow(44, 2, 14),
-        ...roseWindow(0, -2, 25),
+        ...candlesOn(0),
+        ...hung(HINGE, [wingCase(true), wax]),
+        ...hung(
+          [26 + HINGE[0], 72 + HINGE[1]],
+          [
+            ...roseWindow(-48, 8, 17),
+            ...roseWindow(44, 2, 14),
+            ...roseWindow(0, -2, 25),
+          ],
+        ),
       ],
     },
-    candles: { on: "shell", isBehind: true, glass: candlesOn(0) },
     ...flames,
-    collar: { on: "belly", at: onBody(NECK), glass: hung(NECK, collar) },
     head: {
       on: "belly",
       at: onBody(NECK),
@@ -934,15 +1012,17 @@ export const candleback: FoeGlass = {
       bends: [-1.95, -2.6],
       glass: feeler,
     },
+    horn: { on: "head", at: [50, -28], glass: horn },
     gleam: {
-      on: "head",
-      at: [66, -74],
+      on: "horn",
+      at: [22, -46],
+      isBehind: true,
       light: FLAME,
       shine: 0.9,
       isLost: true,
-      glass: gleam,
+      looks: { idle: turnedBy(gleam, 0.42) },
+      wears: (foe) => (isGleaming(foe) ? "idle" : undefined),
     },
-    horn: { on: "head", at: [50, -28], glass: horn },
     eyes: {
       on: "head",
       blinks: true,
@@ -972,7 +1052,7 @@ export const candleback: FoeGlass = {
   },
   poses: {
     idle: {
-      pose: { gleam: { wide: -1, tall: -1 }, ...FOLDED },
+      pose: { gleam: { tall: -1 }, ...FOLDED },
       steps: 14,
     },
     windup: {
@@ -983,9 +1063,8 @@ export const candleback: FoeGlass = {
         head: { x: -12, y: -5, turn: -0.2 },
         feelerNear: { turn: 0.35 },
         feelerFar: { turn: 0.15 },
-        gleam: { wide: -1, tall: -1 },
         ...FOLDED,
-        ...allFlames(() => ({ tall: -0.6, wide: -0.3 })),
+        ...allFlames(() => ({ tall: -0.6 })),
       },
       steps: 5,
       next: [
@@ -1001,15 +1080,13 @@ export const candleback: FoeGlass = {
             head: { turn: -0.12, x: 4, y: -4 },
             jaw: { turn: 0.5 },
             horn: { turn: -0.12 },
-            gleam: { wide: -0.6, tall: -0.6 },
+            gleam: { tall: -0.6 },
             feelerNear: { turn: -0.3 },
             ...legPose(0, -0.1, -0.4),
-            ...legPose(3, -0.1, -0.4),
             ...legPose(1, -0.6, -0.4),
             ...lifted(2, -0.15, -0.5),
-            ...legPose(4, -0.4, -0.5),
             ...lifted(5, -0.5, -0.6),
-            ...allFlames(() => ({ tall: 0.75, wide: 0.25 })),
+            ...allFlames(() => ({ tall: 0.75 })),
           },
           steps: 20,
           ease: swingOver,
@@ -1026,15 +1103,13 @@ export const candleback: FoeGlass = {
             head: { turn: -0.24, x: 2, y: -6 },
             jaw: { turn: 0.62 },
             horn: { turn: -0.16 },
-            gleam: { wide: 0, tall: 0 },
+            gleam: { tall: 0 },
             feelerNear: { turn: -0.4 },
             ...legPose(0, -0.1, -0.5),
-            ...legPose(3, -0.1, -0.5),
             ...legPose(1, -0.7, -0.5),
             ...lifted(2, -0.25, -0.8),
-            ...legPose(4, -0.45, -0.6),
             ...lifted(5, -0.6, -0.9),
-            ...allFlames(() => ({ tall: 1.15, wide: 0.45 })),
+            ...allFlames(() => ({ tall: 1.15 })),
           },
           steps: DROPS_AT - REARS_AT - 20,
           ease: creep,
@@ -1052,12 +1127,12 @@ export const candleback: FoeGlass = {
             farWing: { turn: 1.1, wide: 0.5, tall: 0.5 },
             head: { turn: -0.02, x: -8, y: -12 },
             horn: { turn: 0.52, x: -8 },
-            gleam: { wide: 0.3, tall: 0.35, x: 8, y: 26, turn: 1 },
+            gleam: { tall: 0.35 },
             jaw: { turn: -0.16 },
             feelerNear: { turn: -0.7 },
             feelerFar: { turn: -0.7 },
 
-            ...allFlames(() => ({ tall: 1, wide: 0.5 })),
+            ...allFlames(() => ({ tall: 1 })),
           },
           steps: 6,
           ease: easeIn,
@@ -1075,8 +1150,8 @@ export const candleback: FoeGlass = {
         ...FOLDED,
         head: { turn: 0.24, x: -12, y: -1 },
         horn: { turn: 0.6, x: -8 },
-        gleam: { wide: 0.3, tall: 0.5, x: 8, y: 26, turn: 1 },
-        ...allFlames(() => ({ tall: 1, wide: 0.1 })),
+        gleam: { tall: 0.5 },
+        ...allFlames(() => ({ tall: 1 })),
       },
       steps: 4,
     },
@@ -1091,9 +1166,8 @@ export const candleback: FoeGlass = {
         farWing: { turn: 0.8 },
         head: { turn: 0.06, y: -12 },
         jaw: { turn: 0.3 },
-        gleam: { wide: -1, tall: -1 },
 
-        ...allFlames(() => ({ tall: 0.2, wide: -0.1 })),
+        ...allFlames(() => ({ tall: 0.2 })),
       },
       steps: 7,
       next: [
@@ -1102,9 +1176,8 @@ export const candleback: FoeGlass = {
           after: 11,
           pose: {
             ...SPENT,
-            gleam: { wide: -1, tall: -1 },
             ...FOLDED,
-            ...allFlames(() => ({ tall: -0.78, wide: -0.5 })),
+            ...allFlames(() => ({ tall: -0.78 })),
           },
           steps: 13,
           ease: thump,
@@ -1113,7 +1186,6 @@ export const candleback: FoeGlass = {
           ...one,
           pose: {
             ...pose,
-            gleam: { wide: -1, tall: -1 },
             ...FOLDED,
           },
         })),
@@ -1131,8 +1203,7 @@ export const candleback: FoeGlass = {
         head: { x: -20, turn: -0.3 },
         jaw: { turn: 0.5 },
         horn: { turn: -0.3 },
-        gleam: { wide: -1, tall: -1 },
-        ...allFlames(() => ({ tall: -0.3, wide: 0.4 })),
+        ...allFlames(() => ({ tall: -0.3 })),
       },
       steps: 3,
       next: [
@@ -1145,11 +1216,10 @@ export const candleback: FoeGlass = {
             farShell: { turn: 0.7 },
             head: { turn: -0.1, x: -4 },
             jaw: { turn: 0.4 },
-            gleam: { wide: -1, tall: -1 },
             ...FOLDED,
             ...legPose(2, -0.9, 0.6),
             ...legPose(5, -0.7, 0.4),
-            ...allFlames(() => ({ tall: -0.85, wide: -0.6 })),
+            ...allFlames(() => ({ tall: -0.85 })),
           },
           steps: 10,
           ease: overshoot,
@@ -1158,9 +1228,8 @@ export const candleback: FoeGlass = {
           after: 27,
           pose: {
             ...SPENT,
-            gleam: { wide: -1, tall: -1 },
             ...FOLDED,
-            ...allFlames(() => ({ tall: -0.85, wide: -0.6 })),
+            ...allFlames(() => ({ tall: -0.85 })),
           },
           steps: 12,
           ease: thump,
@@ -1169,7 +1238,6 @@ export const candleback: FoeGlass = {
           ...one,
           pose: {
             ...pose,
-            gleam: { wide: -1, tall: -1 },
             ...FOLDED,
           },
         })),
@@ -1183,9 +1251,8 @@ export const candleback: FoeGlass = {
         belly: SLEEPS,
         head: { x: -14, y: -14, turn: 0.22 },
         jaw: { turn: -0.1 },
-        gleam: { wide: -1, tall: -1 },
         ...FOLDED,
-        ...allFlames(() => ({ tall: -0.94, wide: -0.8 })),
+        ...allFlames(() => ({ tall: -0.94 })),
       },
       steps: 20,
       ease: easeOut,
@@ -1198,7 +1265,6 @@ export const candleback: FoeGlass = {
     const isCharging = mood === "strike" && !isTrick
     const { at: stands, which } = habitOf(foe)
     const isWalking = isIdle ? clamp(Math.abs(ahead) / 2, 0, 1) : 0
-    const glimmer = (Math.sin(time * 0.17) + Math.sin(time * 0.41)) * 0.012
     const turning = turnLeft(foe, time)
     const step = walked / ROUND
     // It comes down heavily on three feet at a time, and sways over them.
@@ -1247,7 +1313,6 @@ export const candleback: FoeGlass = {
       // Its back comes round after the rest of it.
       shell: { turn: Math.max(0, -dip) * 0.03 + swell(turning, 0, 1) * 0.06 },
       farShell: { turn: swell(turning, 0, 1) * 0.1 },
-      roses: { wide: glimmer, tall: glimmer },
       feelerNear: { turn: Math.sin(time * 0.11) * 0.12 },
       feelerFar: { turn: Math.sin(time * 0.13 + 2) * 0.12 },
     })
@@ -1267,11 +1332,10 @@ export const candleback: FoeGlass = {
           farWing: { turn: Math.sin(moodSteps * 2.2 + 2) * 0.07 * open },
           farShell: { turn: Math.sin(moodSteps * 1.1) * 0.02 * tense },
           belly: { turn: Math.sin(moodSteps * 0.25) * 0.02 * open },
-          leg2: { turn: paws * 0.45 },
+          // They reach out from under its chin, and are longer than one thought.
+          leg2: { turn: paws * 0.45, x: -26 * open, tall: 0.3 * open },
           foot2: { turn: paws * 0.4 },
-          leg5: { turn: -paws * 0.45 },
-          foot5: { turn: -paws * 0.4 },
-          roses: { wide: 0.16 * tense, tall: 0.16 * tense },
+          leg5: { turn: -paws * 0.45, x: -26 * open, tall: 0.3 * open },
         })
       } else if (moodSteps >= DROPS_AT) {
         // It bounces on its feet once, and draws itself back like a spring.
@@ -1281,7 +1345,6 @@ export const candleback: FoeGlass = {
           all: { x: -20 * coil, wide: -0.06 * coil },
           belly: { y: 7 * swell(since, 4, 11) },
           leg0: { turn: Math.sin(since * 0.9) * 0.3 },
-          roses: { wide: 0.16, tall: 0.16 },
         })
       }
     }
@@ -1319,7 +1382,6 @@ export const candleback: FoeGlass = {
       allFlames((i) => ({
         turn: -0.085 * ahead + Math.sin(time * 0.19 + i) * 0.05,
         tall: Math.sin(time * 0.31 + i * 2.1) * 0.13 * burns,
-        wide: Math.sin(time * 0.23 + i * 1.3) * 0.08 * burns,
       })),
     )
     return sum
