@@ -23,6 +23,7 @@ import {
   swingOver,
 } from "../pose"
 import type { FoeGlass } from "./figure"
+import { type Flinch, flinchOf, recoil, toss } from "./flinch"
 
 /*
  * How a Tapewyrm holds itself. Its rolls lie along a line from its hind feet to its front
@@ -87,6 +88,13 @@ type Key = Readonly<{
   hold: Partial<Numbers<Name>>
 }>
 
+/** In three pulls, and a rest after each: it is heavy work. */
+const PULLED = 3
+const pulls: Ease = (part) => {
+  const at = Math.min(part, 0.999) * PULLED
+  return (Math.floor(at) + easeOut(Math.min(1, (at % 1) * 1.7))) / PULLED
+}
+
 /** It holds its mouth where its tape comes out, low over the floor. */
 const AIMING = { neck: 0, up: 14, nod: 0.02 }
 
@@ -109,17 +117,18 @@ const KEYS: Readonly<Record<string, readonly Key[]>> = {
     },
     {
       after: AIMS.arched,
+      // It backs away from where it is going to go, as far as it can.
       steps: AIMS.tells - AIMS.arched,
-      ease: easeIn,
+      ease: pulls,
       hold: {
         ...AIMING,
-        rear: -44,
-        front: 30,
+        rear: -72,
+        front: 2,
         hump: 79,
-        ahead: 22,
-        nod: 0.1,
-        jaw: 0.28,
-        out: 10,
+        ahead: 16,
+        up: 18,
+        nod: 0.2,
+        jaw: 0.16,
       },
     },
     {
@@ -129,14 +138,14 @@ const KEYS: Readonly<Record<string, readonly Key[]>> = {
       ease: easeOut,
       hold: {
         ...AIMING,
-        rear: -38,
-        front: 24,
-        hump: 83,
-        neck: 10,
-        ahead: 0,
-        up: 30,
-        nod: -0.4,
-        jaw: 1,
+        rear: -72,
+        front: -8,
+        hump: 84,
+        neck: 16,
+        ahead: -10,
+        up: 42,
+        nod: -0.62,
+        jaw: 1.1,
       },
     },
   ],
@@ -148,13 +157,13 @@ const KEYS: Readonly<Record<string, readonly Key[]>> = {
       ease: easeOut,
       hold: {
         ...AIMING,
-        rear: -97,
+        rear: -99,
         front: 54,
         hump: -3,
         ahead: 32,
-        nod: 0.04,
-        jaw: 0.8,
-        flat: 0.16,
+        nod: 0.08,
+        jaw: 0.9,
+        flat: 0.24,
       },
     },
     {
@@ -520,6 +529,17 @@ const during = (at: number, from: number, to: number) =>
     ? 0
     : Math.min(1, 3 * Math.sin((Math.PI * (at - from)) / (to - from)) ** 2)
 
+/** In which step of its round it is, as it has nothing to do. */
+const ROUND = 430
+/** An itch goes up its back in this many steps, twice, and its thimble jumps for it. */
+const ITCH = { from: 284, steps: 46, high: 15 }
+const itchOf = (time: number): number | null => {
+  const since = (time % ROUND) - ITCH.from
+  return since < 0 || since > ITCH.steps * 2
+    ? null
+    : (since % ITCH.steps) / ITCH.steps
+}
+
 const SAMPLES = 24
 type Place = Readonly<{ x: number; y: number }>
 
@@ -564,24 +584,33 @@ const habitsOf = (
   if (foe.isAsleep) return { hump: Math.sin(time * 0.05) * 3 }
   if (mood === "idle") {
     const inch = inchOf(foe) * crawls
-    const still = 1 - crawls
-    const at = time % 520
-    const measures = during(at, 50, 130) * still
-    const looks = during(at, 200, 300) * still
-    const shakes = during(at, 380, 450) * still
+    const still = attack === HAIL ? 0 : 1 - crawls
+    const at = time % ROUND
+    const measures = during(at, 30, 110) * still
+    const rears = during(at, 130, 275) * still
+    const shakes = during(at, 320, 390) * still
     // Out with its tape, and back with a snap.
-    const tongue = at > 74 && at < 116 ? Math.min(1, (at - 74) / 6) : 0
+    const tongue = at > 54 && at < 96 ? Math.min(1, (at - 54) / 6) : 0
+    // Up on its hind feet, and it feels about for the next leaf, as they all do.
+    const feels = Math.sin((at - 130) * 0.13) * rears
     return {
       hump: inch * 34 + Math.sin(time * 0.055) * 1.6 + shakes * 5,
       neck:
         Math.sin(time * 0.055 - 0.8) * 1.5 +
-        looks * 5 -
+        rears * 27 +
+        feels * 4 -
         measures * 12 -
         inch * 6,
-      nod: measures * 0.14 - looks * 0.16 + Math.sin(time * 0.055 - 1.4) * 0.02,
-      ahead: -inch * 4 + looks * 3,
+      nod:
+        measures * 0.14 -
+        rears * 0.1 +
+        Math.cos((at - 130) * 0.13) * rears * 0.26 +
+        Math.sin(time * 0.055 - 1.4) * 0.02,
+      ahead: -inch * 4 - rears * 6 + feels * 9,
+      front: -rears * 16 + feels * 6,
+      rear: rears * 10,
       jaw: tongue * still * 0.34,
-      out: tongue * still * 15,
+      out: tongue * still * 26,
       shakes,
     }
   }
@@ -590,23 +619,80 @@ const habitsOf = (
     const from = isReel ? PULLS.heaved : AIMS.arched
     const held = clamp((moodSteps - from) / 20, 0, 1)
     const sways = Math.sin(moodSteps * 0.36) * held
+    // It sinks before each of its three pulls.
+    const { arched, tells } = AIMS
+    const pulled = ((moodSteps - arched) / (tells - arched)) * PULLED
+    const isPulling = !isReel && pulled >= 0 && pulled < PULLED
+    const heaves = isPulling ? Math.sin(Math.PI * (pulled % 1)) ** 4 : 0
     return {
-      hump: isReel ? 0 : Math.sin(moodSteps * 1.5) * held * 1.2,
+      hump: isReel ? 0 : Math.sin(moodSteps * 1.5) * held * 2 - heaves * 9,
       lift: isReel ? sways * 4 : 0,
       rear: isReel ? sways * 2 : sways * 4,
       front: isReel ? 0 : sways * 4,
       shakes: held,
     }
   }
+  if (mood === "strike" && attack === "") {
+    // Its tape pulls it along, and it is jerked back and forth on its feet by that.
+    const jerks = Math.cos(moodSteps * 0.62) * Math.exp(-moodSteps / 13)
+    return {
+      hump: moodSteps > 4 ? (1 - jerks) * 9 : 0,
+      front: moodSteps > 4 ? jerks * 9 : 0,
+      nod: Math.sin(moodSteps * 1.3) * 0.05,
+      shakes: 1,
+    }
+  }
   if (mood === "rest") {
+    if (isSlurping(foe)) {
+      // It has to eat all of that again, and nods with each bite.
+      const bites = Math.max(0, Math.sin((moodSteps / GULPS_EVERY) * Math.PI))
+      return {
+        neck: bites * 10,
+        nod: -bites * 0.3,
+        up: bites * 3,
+        hump: bites * 5,
+      }
+    }
     const pants = Math.sin(moodSteps * 0.24)
-    return { neck: pants * 2.5, jaw: pants * 0.14, nod: -pants * 0.05 }
+    const hics = hiccupOf(foe)
+    // It has run into the wall, and its head goes round and round.
+    const reels = attack === "reel" ? clamp((58 - moodSteps) / 30, 0, 1) : 0
+    const round = moodSteps * 0.27
+    return {
+      ahead: Math.cos(round) * reels * 8,
+      up: Math.sin(round) * reels * 6,
+      neck: pants * 4 + hics * 10,
+      jaw: pants * 0.22 + hics * 0.5,
+      nod: -pants * 0.05 - hics * 0.35 + Math.sin(round - 0.8) * reels * 0.16,
+      hump: pants * 3 + hics * 20,
+      front: -hics * 12,
+      out: hics * 20,
+    }
   }
   return {}
 }
 
+/** So many steps it takes for a bite of its tape. */
+const GULPS_EVERY = 13
+/** Its tape comes back to it, and it has to swallow all of it. */
+const isSlurping = (foe: Foe) =>
+  foe.mood === "rest" && foe.attack === "" && tapeOf(foe) > 1
+/** When it was too much at once. Each is over in so many steps. */
+const HICCUPS = [56, 69] as const
+const HICCUP_STEPS = 9
+const hiccupOf = ({ mood, moodSteps, attack }: Foe) =>
+  mood === "rest" && attack === ""
+    ? Math.max(
+        ...HICCUPS.map((from) => {
+          const part = (moodSteps - from) / HICCUP_STEPS
+          return part < 0 || part > 1 ? 0 : Math.sin(Math.PI * part ** 0.6)
+        }),
+      )
+    : 0
+
 /** How much its rolls swell now, one after the other: its tape goes through them. */
-const swellOf = ({ mood, moodSteps, attack }: Foe, i: number): number => {
+const swellOf = (foe: Foe, i: number, time: number): number => {
+  const { mood, moodSteps, attack } = foe
   const lump = (at: number) => Math.exp(-(((i - at) / 0.75) ** 2))
   if (mood === "windup" && attack !== "reel") {
     // Twice, and the second time it ends in its cheeks as its head goes back.
@@ -615,11 +701,51 @@ const swellOf = ({ mood, moodSteps, attack }: Foe, i: number): number => {
     const second = ((moodSteps - tells + 14) / 15) * (ROLLS + 1) - 1
     return 0.24 * lump(first) + 0.26 * lump(second)
   }
-  if (mood === "rest") return Math.sin(moodSteps * 0.24 - (6 - i) * 0.55) * 0.07
+  if (mood === "idle") return Math.sin(time * 0.06 + i * 0.75) * 0.05
+  if (isSlurping(foe) || (mood === "rest" && attack === "" && moodSteps < 54)) {
+    // Each bite goes down all of it, to its very end.
+    const down = (step: number) => ROLLS - (step / GULPS_EVERY) * 3.2
+    const step = moodSteps % GULPS_EVERY
+    return 0.5 * (lump(down(step)) + lump(down(step + GULPS_EVERY)))
+  }
+  if (mood === "rest") return Math.sin(moodSteps * 0.24 - (6 - i) * 0.55) * 0.13
+  // All that tape comes from somewhere: it runs up through it, lump after lump.
+  if (mood === "strike" && attack === "")
+    return Math.sin(moodSteps * 1.15 - i * 1.25) * 0.2
   if (mood === "strike" && attack === "reel")
     return Math.sin(moodSteps * 0.9 + i * 1.1) * 0.08
   return 0
 }
+
+/** All of it is pushed together, as a concertina is, and its head flies up. */
+const flinches = (flinch: Flinch): Partial<Record<Name, number>> => {
+  const thrown = recoil(flinch)
+  const drawn = toss(flinch, 15)
+  return {
+    hump: drawn * 34,
+    rear: drawn * 22 + thrown * flinch.away * 6,
+    front: thrown * flinch.away * 14 - drawn * 10,
+    neck: thrown * 7,
+    ahead: -Math.abs(thrown) * 12,
+    nod: -thrown * 0.6,
+    jaw: Math.abs(thrown) * 0.7,
+    // What it had in its mouth looks out.
+    out: toss(flinch, 10) * 24,
+  }
+}
+
+/** What sits on it loosely goes up, and comes down as it likes. */
+const rattled = (flinch: Flinch): Pose => ({
+  thimble: { y: -toss(flinch, 17) * 16, turn: -recoil(flinch, 0.3, 11) * 0.9 },
+  ...Object.fromEntries(
+    [1, 2, 3, 4, 5].map((i) => [
+      `pin${i}`,
+      { turn: recoil(flinch, 0.5 + i * 0.05, 11) * (i % 2 ? 1.1 : -0.9) },
+    ]),
+  ),
+  browNear: { y: -toss(flinch, 20) * 6 },
+  browFar: { y: -toss(flinch, 20) * 6 },
+})
 
 /** How wide it is as it turns round, as all of it goes through the middle. */
 const wideOf = (since: number, isAtOnce: boolean): number => {
@@ -682,6 +808,10 @@ export const stirTapewyrm: Stirs = ({ foe, time, ahead }) => {
   const { shakes = 0, ...habits } = habitsOf(foe, time, body.crawls)
   const hold: Record<Name, number> = { ...posed }
   for (const [key, by] of Object.entries(habits)) hold[key as Name] += by
+  const flinch = flinchOf(foe)
+  if (flinch && mood !== "strike")
+    for (const [key, by] of Object.entries(flinches(flinch)))
+      hold[key as Name] += by
   const folds = body.sinceTurn < TURNS ? during(body.sinceTurn, 0, TURNS) : 0
   hold.rear += folds * 30
   hold.front -= folds * 16
@@ -695,8 +825,14 @@ export const stirTapewyrm: Stirs = ({ foe, time, ahead }) => {
   const line = lineOf(hold)
   const isFast = mood === "strike"
   const pose: Pose = {}
+  const itch = mood === "idle" && !flinch ? itchOf(time) : null
+  const itches = attack === HAIL ? 0 : 1 - body.crawls
+  const itchAt = (itch ?? -1) * (ROLLS + 3) - 1.5
+  const itchOn = (i: number) =>
+    itch === null ? 0 : Math.exp(-(((i - itchAt) / 0.95) ** 2)) * itches
   body.rolls.forEach((roll, i) => {
-    const { x, y } = line[i]
+    const { x } = line[i]
+    const y = line[i].y - itchOn(i) * ITCH.high
     const late = ROLLS - 1 - i
     const pull = isFast ? 0.6 - late * 0.045 : 0.34 - late * 0.02
     const keeps = isFast ? 0.45 : 0.56
@@ -705,13 +841,20 @@ export const stirTapewyrm: Stirs = ({ foe, time, ahead }) => {
     roll.x += roll.vx
     roll.y += roll.vy
   })
+  // The blow runs through it, from one roll to the next.
+  if (flinch && flinch.age % 2 === 1 && flinch.age < ROLLS * 2) {
+    const i = (flinch.age - 1) / 2
+    const roll = body.rolls[flinch.away < 0 ? ROLLS - 1 - i : i]
+    roll.vy -= 19 * flinch.hard
+    roll.vx += flinch.away * 7 * flinch.hard
+  }
   body.rolls.forEach((roll, i) => {
     const before = body.rolls[Math.max(0, i - 1)]
     const after = body.rolls[Math.min(ROLLS - 1, i + 1)]
     const across = after.x - before.x
     const down = after.y - before.y
     const gap = Math.hypot(across, down) / (i % (ROLLS - 1) ? 2 : 1)
-    const swell = swellOf(foe, i)
+    const swell = swellOf(foe, i, time)
     // Its end rolls are smaller.
     const size = [0.8, 0.94, 1.03, 1.06, 1.04, 1, 0.94][i]
     const off = hold.mess * (i % 2 ? 1 : -1)
@@ -742,7 +885,7 @@ export const stirTapewyrm: Stirs = ({ foe, time, ahead }) => {
   const all = tapeOf(foe) * units
   const level = -TAPE_UP * units
   const mouth = inHead(-8, 9 + open * 7)
-  const isOut = all > mouth.x
+  const isOut = all > Math.max(0, mouth.x)
   const tip = isOut ? all : mouth.x + 56 + hold.out
   const y = isOut ? level : mouth.y
   const isShown = isOut || hold.out > 1
@@ -783,9 +926,19 @@ export const stirTapewyrm: Stirs = ({ foe, time, ahead }) => {
   const rattle = shakes * Math.sin(time * 1.3) * 0.5
   const glows = mood === "windup" && !isTaut ? swing(open) : 0
 
+  const hics = hiccupOf(foe)
   return {
     ...pose,
     ...feet,
+    ...(itch === null
+      ? {}
+      : { thimble: { y: -itchOn(ROLLS) * 13, turn: itchOn(ROLLS) * 0.35 } }),
+    // Its thimble jumps as it starts.
+    ...(mood === "windup" && attack === "" && moodSteps < 11
+      ? { thimble: { y: -Math.sin((moodSteps / 11) * Math.PI) * 9 } }
+      : {}),
+    ...(hics > 0 ? { thimble: { y: -hics * 5, turn: -hics * 0.45 } } : {}),
+    ...(flinch ? rattled(flinch) : {}),
     all: {
       // With its tape out it can't go round: that would swing it about.
       wide: wideOf(body.sinceTurn, mood !== "idle") - 1,

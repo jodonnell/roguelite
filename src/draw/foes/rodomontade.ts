@@ -32,6 +32,7 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { flipped, limb, type Points, soften } from "../glass/shapes"
 import { creep, easeIn, easeOut, overshoot, thump } from "../pose"
 import type { FoeGlass } from "./figure"
+import { feel, rattle, recoil, winces } from "./reel"
 import { lamps } from "./lamps"
 import { NO_LEAD } from "./pieces"
 
@@ -451,10 +452,15 @@ const actOf = ({ mood, attack, moodSteps }: Foe): Act => {
       return moodSteps < COMES_LOOSE_AT ? "tugs" : "proud"
   }
 }
+/** The face that it has as a blow hurts it. */
+const wincesAs = (foe: Foe): Act | undefined => {
+  const winced = winces(foe)
+  return winced && (winced === "shut" ? "tugs" : "peeks")
+}
 const by =
   (looks: Partial<Record<Act, string>>) =>
   (foe: Foe): string =>
-    looks[actOf(foe)] ?? "idle"
+    looks[wincesAs(foe) ?? actOf(foe)] ?? "idle"
 
 type Pose = FoeGlass["poses"][string]["pose"]
 
@@ -551,15 +557,34 @@ const preens = (time: number): Pose => {
   const talks = boasts * (0.5 + 0.5 * Math.sin(at * 0.55))
   // And it could be higher still.
   const grows = during(at, 270, 350, 16)
+  // So long a neck is never quite still: each piece of it comes after the one below.
+  const sways = (late: number) => Math.sin(time * 0.05 - late)
+  // It takes a breath before it says how high, and stretches with its hand.
+  const dips = during(at, 46, 64, 8) + during(at, 256, 276, 9)
+  const stretch = boasts * 0.004 + higher * 0.006 + grows * 0.004 - dips * 0.07
   return {
     farArm: { turn: boasts * (-1.35 - higher * 0.45) },
     farHand: { turn: boasts * (-1.75 - 0.2 * Math.sin(at * 0.3)) },
     mouth: { tall: talks * 0.7, wide: -talks * 0.15 },
-    head: { turn: -boasts * 0.08 - grows * 0.2, y: -grows * 3 },
-    neckC: { y: -grows * 4 },
-    neckB: { y: -grows * 3 },
-    gown: { wide: -grows * 0.06, tall: grows * 0.05 },
-    ruff: { y: -grows * 3 },
+    head: {
+      turn:
+        -boasts * 0.1 -
+        higher * 0.1 -
+        grows * 0.24 +
+        sways(3.2) * 0.07 +
+        dips * 0.16,
+      y: -grows * 3,
+      // Only its neck gets longer.
+      tall: 1 / (1 + stretch) ** 3 - 1,
+    },
+    neckA: { turn: sways(0) * 0.022, tall: stretch },
+    neckB: { turn: sways(0.9) * 0.04, y: -grows * 3, tall: stretch },
+    neckC: { turn: sways(1.8) * 0.06, y: -grows * 4, tall: stretch },
+    gown: {
+      wide: -grows * 0.06 + dips * 0.07,
+      tall: grows * 0.05 - dips * 0.07,
+    },
+    ruff: { y: -grows * 3 + dips * 5 },
     nearCurl: { turn: grows * 0.3 },
     farCurl: { turn: -grows * 0.3 },
   }
@@ -692,6 +717,28 @@ const shudders = ({ attack, moodSteps }: Foe): Pose => {
     head: { turn: -way * 0.4 },
     nearArm: { turn: way * 0.3 },
     farArm: { turn: way * 0.3 },
+  }
+}
+
+/** Each blow knocks a bit of its neck in, and that springs up again, too far. */
+const isHurt = (foe: Foe): Pose => {
+  const hurt = feel(foe)
+  const back = recoil(foe, hurt)
+  const rings = rattle(foe, hurt, 1.7)
+  // Little of it is left to be knocked in while it lies there, or is stuck.
+  const isShort = foe.mood !== "idle"
+  const shuts = isShort ? back * 0.15 : back
+  return {
+    gown: { wide: back * 0.06, tall: -back * 0.05 },
+    neckA: { turn: -back * 0.05 + rings * 0.03 },
+    neckB: { y: shuts * 24, turn: -rings * 0.05 },
+    neckC: { y: shuts * 34, turn: rings * 0.08 },
+    head: { turn: -back * 0.2 },
+    spike: { turn: rings * 0.6 },
+    nearCurl: { turn: -back * 1.1 },
+    farCurl: { turn: back * 1.1 },
+    nearArm: { turn: shuts * 0.55 },
+    farArm: { turn: -shuts * 0.55 },
   }
 }
 
@@ -946,7 +993,7 @@ const figure: FoeGlass = {
         {
           after: 3,
           pose: join(SHUT, {
-            all: { y: -13 },
+            all: { y: -19, turn: 0.07 },
             nearFoot: { y: 9, turn: 0.5 },
             farFoot: { y: 6, turn: 0.7 },
             gown: { wide: 0.16, tall: -0.2 },
@@ -1087,6 +1134,7 @@ const figure: FoeGlass = {
     const turning = turningOf(foe, time)
     return sum([
       ...moves(foe, time, walked),
+      isHurt(foe),
       {
         all: { wide: -0.4 * turning ** 2 },
         neckB: { turn: -0.1 * turning },

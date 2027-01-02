@@ -10,8 +10,8 @@ import { NIGHT, NO_LEAD } from "./pieces"
  * book is: its teeth are where they meet.
  */
 
-export const INK = "#3c4cc0"
-export const INK_HIGH = "#b8d4ff"
+export const INK = "#4a66e0"
+export const INK_HIGH = "#a6ccff"
 export const INK_DEEP = "#1a1260"
 export const PAPER = "#ffeec0"
 const PAPER_DEEP = "#c08a58"
@@ -37,13 +37,13 @@ const inked = (
   points: fromHinge(points),
   colors: [INK],
   isSharp: true,
-  light: 1.3,
+  light: 1.36,
   outer: 5,
   painted: {
     deep: INK_DEEP,
     high: INK_HIGH,
     round: 11,
-    depth: 0.6,
+    depth: 0.5,
     hatch: 0.1,
     strokes: strokes.map((stroke) => ({
       ...stroke,
@@ -77,8 +77,8 @@ const teeth = (
       points: fromHinge(points),
       colors: [PAPER],
       isSharp: true,
-      light: 1.5,
-      outer: 3,
+      light: 1.7,
+      outer: 2.4,
       painted: { deep: PAPER_DEEP, high: "#fffbe8", round: 5, depth: 0.5 },
     }
   })
@@ -89,7 +89,7 @@ const quarter = Math.PI / 2
 /** The upper halves, with the teeth that are seen when it has its mouth shut. */
 export const UPPER: Halves = {
   a: [
-    ...teeth(-5, 30, 3, 21, 1),
+    ...teeth(-5, 30, 3, 25, 1),
     inked(
       // Somebody has had a bite of it, right at the top.
       [
@@ -125,7 +125,7 @@ export const UPPER: Halves = {
     ),
   ],
   b: [
-    ...teeth(-5, 30, 3, 21, 1),
+    ...teeth(-5, 30, 3, 25, 1),
     inked(
       [
         -30,
@@ -155,7 +155,7 @@ export const UPPER: Halves = {
     ),
   ],
   i: [
-    ...teeth(-7, 21, 2, 19, 1),
+    ...teeth(-9, 21, 2, 24, 1),
     inked(
       [-20, CUT, -20, -41, -30, -46, -30, -54, 19, -54, 20, CUT],
       [
@@ -423,10 +423,10 @@ type Face = (typeof LOOKS)[number]
 
 /** Letters have holes, and their eyes are in there: so a b has one in each half. */
 const EYES = {
-  a: [0 - HINGE[0], -48 - HINGE[1], 10.5],
-  b: [6 - HINGE[0], -52 - HINGE[1], 10],
+  a: [1 - HINGE[0], -50 - HINGE[1], 13],
+  b: [6 - HINGE[0], -52 - HINGE[1], 13],
   "low b": [8 - HINGE[0], -14 - HINGE[1], 8.5],
-  i: [2, 0, 9.5],
+  i: [2, 0, 12.5],
 } as const
 type Hole = keyof typeof EYES
 

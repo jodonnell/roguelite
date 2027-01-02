@@ -9,6 +9,7 @@ import {
 } from "@/src/sim/foes/gavelkind"
 import { createSpring } from "../spring"
 import type { FoeGlass } from "./figure"
+import { countOf, hurtOf, together, winceOf } from "./hurt"
 
 /*
  * All of a Gavelkind that moves by itself: how it swings along as if somebody carried it,
@@ -149,6 +150,8 @@ const windsUp = (foe: Foe): Act => {
   const { moodSteps: at } = foe
   const { dips, heaves, aimed, cocks, goes, ends } = WINDUP
   const starts = ramp(at, 0, 4) * (1 - ramp(at, dips, heaves))
+  // Its handle is whipped about by the start that it has had.
+  const springs = Math.sin(at * 0.75) * Math.exp(-at / 7)
   const dipped = ramp(at, dips, heaves) * (1 - ramp(at, heaves, heaves + 9))
   const isUp = ramp(at, heaves, aimed)
   const held = ramp(at, aimed, cocks)
@@ -160,7 +163,7 @@ const windsUp = (foe: Foe): Act => {
   const sways = Math.sin(at * 0.22) * isUp * (1 - whirls)
   const swells = isUp * 0.35 + held * 0.3 + cocked * 0.35
   const glare = { wide: swells - 1, tall: swells - 1 }
-  const out = starts * 0.7 + held * 0.25 * (1 - cocked) + cocked * 1.15
+  const out = starts * 1.25 + held * 0.25 * (1 - cocked) + cocked * 1.15
   const cap = CAPS_OUT * out * (1 - whirls)
   const smear = at > goes + 1 ? { tall: 0, wide: 0 } : GONE
   const frown = dipped * 0.3 + isUp * 0.42 * (1 - cocked) + whirls * 0.4
@@ -178,12 +181,15 @@ const windsUp = (foe: Foe): Act => {
         wide: dipped * 0.05 - cocked * 0.02,
       },
       hammer: {
-        y: -starts * 5 + dipped * 10,
+        y: -starts * 8 + dipped * 10,
         tall: leanOf(foe).size - 1,
         wide: leanOf(foe).size - 1,
       },
-      handle: { tall: starts * 0.03 + held * 0.04, turn: shakes * 0.02 },
-      grip: { turn: shakes * 0.03 },
+      handle: {
+        tall: starts * 0.06 + held * 0.04,
+        turn: shakes * 0.02 + springs * 0.16,
+      },
+      grip: { turn: shakes * 0.03 + springs * 0.3 },
       face: { y: -starts * 4 + dipped * 7 + shakes, x: dipped * 5 },
       mouth: { wide: shakes * 0.04 + strain * 0.12 },
       ...brows(starts * 11 - dipped * 5 - isUp * 4 + cocked * 17, frown),
@@ -204,7 +210,7 @@ const comesDown = ({ moodSteps: at, vy }: Foe): Act => {
     eyes: "angry",
     mouth: "roar",
     pose: {
-      all: { tall: 0.07 * fast, wide: -0.05 * fast },
+      all: { tall: 0.09 * fast, wide: -0.06 * fast },
       face: { y: 5 },
       ...brows(-6, 0.42),
       glareBack: {},
@@ -298,6 +304,41 @@ const actOf = (foe: Foe, time: number, ahead: number): Act => {
   }
 }
 
+/** From so many blows on, it takes them for contempt of court. */
+const OUTRAGED = 3
+
+/** Somebody has struck a judge: its face is knocked round the barrel, and its caps jump out. */
+const isStruck = (foe: Foe, time: number): Pose => {
+  const { jolt, left } = hurtOf(foe, time)
+  if (left === 0) return {}
+  const [now, late, last] = [jolt(), jolt(2), jolt(5)]
+  const isOutraged = countOf(foe) >= OUTRAGED
+  const rattles = Math.sin(time * 1.6) * left * left
+  const up = isOutraged ? -7 : 17
+  /** Boards hold it, if it is stuck. */
+  const loose = stuckFor(foe) === null ? 1 : 0.35
+  return {
+    hammer: { x: -now * 12 * loose, y: -now * 7, turn: -now * 0.17 * loose },
+    handle: { turn: late * 0.34 },
+    grip: { turn: last * 0.5 },
+    face: { x: -now * 20, y: -late * 6, turn: -late * 0.2 },
+    eyes: { x: -late * 5 },
+    browBack: {
+      x: -late * 4,
+      y: -late * up,
+      turn: isOutraged ? late * 0.3 : 0,
+    },
+    browFront: {
+      x: -last * 4,
+      y: -last * (up + 6),
+      turn: isOutraged ? -last * 0.3 : 0,
+    },
+    mouth: { x: -last * 6, tall: late * 0.25 },
+    capBack: { x: -late * 13 + rattles * 2, turn: -late * 0.1 },
+    capFront: { x: late * 9 - rattles * 2, turn: last * 0.12 },
+  }
+}
+
 /** Goes on by a step in the whirl, from wherever it is. */
 const turnOn = (self: Self, foe: Foe, lean: number) => {
   const mood = stuckFor(foe) === null ? foe.mood : "rest"
@@ -327,19 +368,6 @@ const turnOn = (self: Self, foe: Foe, lean: number) => {
   self.mood = mood
 }
 
-const add = (...poses: readonly Pose[]): Pose => {
-  const sum: Record<string, Record<string, number>> = {}
-  for (const pose of poses) {
-    for (const [part, place] of Object.entries(pose)) {
-      const own = (sum[part] ??= {})
-      for (const [name, value] of Object.entries(place)) {
-        own[name] = (own[name] ?? 0) + value
-      }
-    }
-  }
-  return sum
-}
-
 const HIDES = ["whirl", "trail", "boards", "glareBack", "glareFront"] as const
 
 export const stirGavelkind: Stirs = ({ foe, time, ahead }) => {
@@ -358,8 +386,11 @@ export const stirGavelkind: Stirs = ({ foe, time, ahead }) => {
   }
   const act = actOf(foe, time, ahead)
   turnOn(self, foe, act.lean)
-  self.eyes = act.eyes
-  self.mouth = act.mouth
+  const struck = isStruck(foe, time)
+  const wince = stuckFor(foe) === null ? winceOf(foe) : undefined
+  const isOutraged = countOf(foe) >= OUTRAGED
+  self.eyes = wince === "wide" && isOutraged ? "angry" : (wince ?? act.eyes)
+  self.mouth = wince ? (isOutraged ? "grit" : "gasp") : act.mouth
 
   const { spin, since } = self
   const flex = clamp(self.flex.now(), -0.5, 0.5)
@@ -373,7 +404,7 @@ export const stirGavelkind: Stirs = ({ foe, time, ahead }) => {
   const hidden = Object.fromEntries(
     HIDES.filter((name) => !act.pose[name]).map((name) => [name, GONE]),
   )
-  return add(act.pose, hidden, {
+  return together(act.pose, hidden, struck, {
     all: { wide: 1 / (NARROWED[since] ?? 1) - 1 },
     hammer: {
       turn: spin,

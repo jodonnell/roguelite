@@ -16,6 +16,7 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { easeIn, easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
+import { hurtOf, together, winceOf } from "./hurt"
 import { lamps } from "./lamps"
 import { disc, NIGHT, NO_LEAD } from "./pieces"
 
@@ -533,12 +534,13 @@ const HIDDEN = { wide: -1, tall: -1 }
 
 /** What its face says now, for its eyes and for its mouth. */
 type Face = "idle" | "starts" | "strains" | "holds" | "lets" | "spent"
-const faceOf = ({ mood, moodSteps, attack }: Foe): Face => {
+const faceOf = (foe: Foe): Face => {
+  const { mood, moodSteps, attack } = foe
   if (mood === "windup") {
     if (moodSteps < STARTS) return "starts"
     return moodSteps < PUMPED ? "strains" : "holds"
   }
-  if (mood === "strike") return "lets"
+  if (mood === "strike" || winceOf(foe)) return "lets"
   if (mood !== "rest") return "idle"
   return attack === "skid" ? "lets" : "spent"
 }
@@ -752,10 +754,58 @@ const waits: Stirs = ({ time, walked, ahead }) => {
   }
 }
 
+/** It is a can: a blow goes up through its spout, joint after joint, and out at the end. */
+const isStruck = ({ foe, time }: Parameters<Stirs>[0]): ReturnType<Stirs> => {
+  const { jolt, left } = hurtOf(foe, time)
+  if (left === 0) return {}
+  const [now, one, two, three, tip] = [0, 1, 3, 5, 7].map(jolt)
+  return {
+    can: {
+      turn: -now * 0.16,
+      x: -now * 6,
+      wide: -now * 0.13,
+      tall: one * 0.12,
+    },
+    nose: { turn: -one * 0.5 },
+    nose2: { turn: -two * 0.75 },
+    nose3: { turn: -three * 0.9 },
+    tip: { turn: -tip * 0.8 },
+    drop: { tall: Math.max(0, tip) * 1.2, wide: Math.max(0, tip) * 0.5 },
+    browNear: { y: -Math.max(0, two) * 9 },
+    browFar: { y: -Math.max(0, three) * 13 },
+    lever: { turn: -two * 0.5 },
+    arm: { turn: -two * 0.6 },
+  }
+}
+
 const IDLE = {
   ...plain,
   ...spout(0.14, 0.74, 1.24, 0.6),
   ...reaches(HANGS, 0, -22),
+}
+
+/** What it does at each moment, beside its poses. */
+const acts: Stirs = (moment) => {
+  const { foe } = moment
+  if (foe.isAsleep) {
+    const breath = Math.sin(moment.time * 0.05)
+    return {
+      nose: { turn: breath * 0.05 },
+      drop: { wide: breath * 0.4, tall: breath * 0.4 },
+    }
+  }
+  if (foe.mood === "windup") return isSpitting(foe) ? windsUp(moment) : {}
+  if (foe.mood === "rest")
+    return foe.attack === "skid" ? kicks(moment) : pants(moment)
+  if (foe.mood === "idle") return waits(moment)
+  // What it draws after it goes over with it, and thins out.
+  const gone = foe.moodSteps - LETS_GO
+  return {
+    drop: HIDDEN,
+    ball: { y: -BALL },
+    shine: { y: -BALL },
+    smear: { turn: gone * 0.22, tall: gone * 0.06 },
+  }
 }
 
 /** An oilcan with an apron, always in a hurry on behalf of others. */
@@ -874,16 +924,23 @@ export const slipsmith: FoeGlass = {
       },
       wears(foe) {
         const face = faceOf(foe)
-        if (foe.isAsleep) return "last"
+        if (foe.isAsleep || winceOf(foe) === "shut") return "last"
         if (face === "holds") return foe.moodSteps < LAST ? "holds" : "last"
         if (face === "lets") return "starts"
         if (face !== "spent") return face
         return foe.attack === "" && foe.moodSteps > 20 ? "tired" : "dazed"
       },
+      falls: "starts",
     },
     browNear: { on: "face", at: [-6, -24], glass: brow(-1) },
     browFar: { on: "face", at: [34, -24], glass: brow(1) },
-    mouth: { on: "face", at: [13, 27], looks: MOUTHS, wears: faceOf },
+    mouth: {
+      on: "face",
+      at: [13, 27],
+      looks: MOUTHS,
+      wears: faceOf,
+      falls: "starts",
+    },
     // What a wall does to it.
     dent: {
       on: "can",
@@ -1154,28 +1211,7 @@ export const slipsmith: FoeGlass = {
       steps: 20,
     },
   },
-  stirs(moment) {
-    const { foe } = moment
-    if (foe.isAsleep) {
-      const breath = Math.sin(moment.time * 0.05)
-      return {
-        nose: { turn: breath * 0.05 },
-        drop: { wide: breath * 0.4, tall: breath * 0.4 },
-      }
-    }
-    if (foe.mood === "windup") return isSpitting(foe) ? windsUp(moment) : {}
-    if (foe.mood === "rest")
-      return foe.attack === "skid" ? kicks(moment) : pants(moment)
-    if (foe.mood === "idle") return waits(moment)
-    // What it draws after it goes over with it, and thins out.
-    const gone = foe.moodSteps - LETS_GO
-    return {
-      drop: HIDDEN,
-      ball: { y: -BALL },
-      shine: { y: -BALL },
-      smear: { turn: gone * 0.22, tall: gone * 0.06 },
-    }
-  },
+  stirs: (moment) => together(acts(moment), isStruck(moment)),
   glow: { color: "#7a4ae0", floor: "#c8a0ff" },
   splinters: [COPPER, TIN, APRON, OIL, GOLD],
 }
