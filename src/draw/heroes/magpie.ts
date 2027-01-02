@@ -27,8 +27,8 @@ import {
   type Moves,
 } from "./moves"
 
-const BLUE = "#1f55a8"
-const BLUE_LIGHT = "#5ad0f0"
+const BLUE = "#1c4496"
+const BLUE_LIGHT = "#4cc0ee"
 const BLUE_DEEP = "#160c4e"
 const WHITE = "#dfe8f4"
 const WHITE_DEEP = "#5a68a8"
@@ -654,7 +654,7 @@ const rays = (
     )
     .map((points) => line(points, 1.7, { strength: 0.6 }))
 
-/** One of seven in its collar, dark with a white tip. They hang like a fan. */
+/** One of seven in its collar, white with a dark tip. They hang like a fan. */
 const feather = (at: number): Shape[] => {
   const turn = at * 0.31
   const place = (aside: number, along: number) =>
@@ -674,14 +674,14 @@ const feather = (at: number): Shape[] => {
         ...place(-11, long - 10),
         ...place(-14, long - 26),
       ],
-      colors: [at % 2 ? TEAL : BLUE],
+      colors: [WHITE],
       outer: 4,
       painted: {
-        deep: BLUE_DEEP,
-        high: at % 2 ? "#6af0c8" : BLUE_LIGHT,
+        deep: WHITE_DEEP,
+        high: "#fffdf0",
         strokes: [
           ...rays(place, 34, long - 30, 11, 4),
-          // Its tip is white, as if it had been dipped.
+          // Its tip is dark, as if it had been dipped.
           spot(
             [
               ...place(-20, long - 20),
@@ -692,7 +692,7 @@ const feather = (at: number): Shape[] => {
               ...place(12, long + 6),
               ...place(-12, long + 6),
             ],
-            "#ffffff",
+            at % 2 ? TEAL : BLUE,
             { strength: 0.96 },
           ),
           line([...place(0, 26), ...place(0, long - 3)], 2.2, {
@@ -700,7 +700,7 @@ const feather = (at: number): Shape[] => {
           }),
           ...(rays(place, long - 18, long - 6, 8, 2).map((stroke) => ({
             ...stroke,
-            paint: WHITE_DEEP,
+            paint: "light",
           })) as Stroke[]),
         ],
       },
@@ -968,36 +968,34 @@ export const magpie: HeroGlass = {
   farArm: sleeve("#1a5a78"),
   nearLeg: boot("#9a5a34"),
   farLeg: boot("#6e3c30"),
-  // The long feathers of its tail.
+  // The long feathers of its tail. By these one knows a magpie from afar.
   cape: [
     {
       points: [
-        0, -9, 30, -14, 64, -17, 96, -22, 108, -15, 96, -4, 109, 9, 98, 16, 64,
-        15, 30, 13, 0, 9,
+        0, -9, 42, -14, 92, -18, 138, -23, 158, -15, 142, -4, 160, 9, 140, 17,
+        92, 16, 42, 13, 0, 9,
       ],
       colors: [TEAL, "#2a6ac0"],
-      outer: 4.5,
+      outer: 5,
       inner: 2.6,
-      cut: alongLines([-5, 0, 40, -1, 80, -3, 120, -4]),
+      cut: alongLines([-5, 0, 56, -1, 114, -3, 172, -4]),
       painted: {
         deep: "#1c0c5a",
         high: "#6af0c8",
         round: 9,
         strokes: [
-          wash([70, -14, 86, -14], 12, 0.5, "#7a3ad0"),
-          wash([70, 8, 86, 8], 12, 0.5, "#1ec8a0"),
+          wash([98, -15, 124, -15], 13, 0.5, "#7a3ad0"),
+          wash([98, 9, 124, 9], 13, 0.5, "#1ec8a0"),
           ...[-8, 7].flatMap((y) => [
-            line([4, y * 0.5, 40, y * 0.9, 74, y, 102, y * 1.4], 2.2, {
+            line([4, y * 0.5, 56, y * 0.9, 106, y, 150, y * 1.4], 2.2, {
               strength: 0.75,
             }),
-            ...[14, 26, 38, 50, 62, 74, 86].flatMap((x) =>
+            ...[20, 40, 60, 80, 100, 120].flatMap((x) =>
               [-1, 1].map((side) =>
                 line(
-                  [x, y * 0.9, x + 6, y + side * 4, x + 12, y + side * 8],
-                  1.5,
-                  {
-                    strength: 0.55,
-                  },
+                  [x, y * 0.9, x + 8, y + side * 4, x + 16, y + side * 8],
+                  1.6,
+                  { strength: 0.55 },
                 ),
               ),
             ),
