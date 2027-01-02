@@ -12,7 +12,13 @@ Six fights for each of the nine heroes, and as many by a beginner. "Lives" is ho
 | Bridegone | 111, now **101** | 8.8, now **5.2** | 19.3, now **13.8** | 52, now **48** | 2.9, now **1.9** | 13%, now **30%** |
 | Stenotaph | 160, now **123** | 8.2, now **4.9** | 16.6, now **16.8** | 105, now **68** | 3.9, now **1.6** | 2%, now **26%** |
 | Notarantula | 108, now **101** | 5.6, now **4.5** | 12.5, now **11.9** | 56, now **56** | 2.1, now **1.4** | 19%, now **39%** |
-| Tollcrab, Butlerfly, Huffkin & Treble, Insomniarch, Eiderdowager, Nobody | not mine, and not measured here: see `kinder` and `bosses-fair` | | | | | |
+| Butlerfly | 82, now 75 | 4.3, now 2.3 | | | | 26%, now 30% |
+| Huffkin & Treble | 160, now 116 | 8.0, now 4.1 | | | | 7%, now 37% |
+| Insomniarch | 63, now 60 | 3.1, now 1.9 | | | | 22%, now 41% |
+| Eiderdowager | 121, now 103 | 8.1, now 5.0 | | | | 4%, now 15% |
+| Tollcrab, Nobody | not measured: the Tollcrab is `kinder`'s, and Nobody is in no list | | | | | |
+
+The four without waits are from `bosses-fair.md`, whose bot had met each boss once, so compare them with care. Its bot is the one that is in the judge now.
 
 **What changed, in one sentence each**
 
