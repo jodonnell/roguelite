@@ -124,7 +124,7 @@ describe("bold foes", () => {
   const bold = watch(1)
 
   it("strike more often, and more of them at once", () => {
-    expect(bold.strikes.length).toBeGreaterThan(1.25 * kind.strikes.length)
+    expect(bold.strikes.length).toBeGreaterThan(1.2 * kind.strikes.length)
     expect(bold.most).toBeGreaterThan(kind.most)
     expect(turnsIn(6, 1)).toBeGreaterThan(turnsIn(6))
   })

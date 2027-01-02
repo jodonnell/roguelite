@@ -3,7 +3,6 @@ import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { FoeName } from "@/src/sim/foes"
 import type { Grid } from "@/src/sim/grid"
-import { isBentOnIt } from "@/src/sim/foes/stubborn"
 import { isRed, kindOf } from "@/src/sim/stepFoes"
 import { mix, mixColors, placeOf } from "../between"
 import { FOE_EDGE, tiredLight } from "../clear"
@@ -231,8 +230,6 @@ const DUCKS = 0.15
 const REDDENS = 2.5
 /** So much of the light within it is red then. The rest tells who it is. */
 const GLOWS = 0.66
-/** And so much on one that no blow stops any more, before it winds up again. */
-const SMOULDERS = 0.4
 /** How much a foe swells with every breath while it rests. */
 const PANTING = 0.035
 /** And while it sleeps. */
@@ -1020,14 +1017,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
       const sinceBlink = time % BLINK_EVERY
       const isAgain = time % (2 * BLINK_EVERY) < BLINK_EVERY
-      // Who is hit again and again, and stays red, can't be stopped any more.
-      const isBent =
-        !glass.tells &&
-        !kindOf(foe.kind).isBoss &&
-        !foe.reign &&
-        isBentOnIt(foe)
       const reds = glass.tells ? 0 : heat
-      const warmth = Math.max(reds * GLOWS, isBent ? SMOULDERS : 0)
+      const warmth = reds * GLOWS
       const isBlinking =
         foe.mood === "idle" &&
         !foe.isAsleep &&

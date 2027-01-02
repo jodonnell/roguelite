@@ -57,6 +57,7 @@ const shoot = (run: Run, look: ShotLook = "blot", from = 1) => {
 const blow = (run: Run) => {
   const foe = foeOf(run)
   Object.assign(foe, { x: run.hero.x + 90, y: run.hero.y, vx: 0 })
+  Object.assign(foe, { mood: "rest", moodSteps: -10_000 })
   const { health } = foe
   const { step } = run
   const { chain } = run.hero

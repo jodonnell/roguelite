@@ -19,6 +19,7 @@ it("stays where it was planted, and flings the first foe that comes high up", ()
   const foe = foeOf(run)
   const floor = foe.y
   foe.x = cabbage.x + foe.width / 2
+  Object.assign(foe, { mood: "rest", moodSteps: -1000 })
   let highest = floor
   const events = play(run, {}, 90, () => {
     highest = Math.min(highest, foe.y)

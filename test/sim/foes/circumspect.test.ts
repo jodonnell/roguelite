@@ -133,11 +133,12 @@ describe("the circumspect", () => {
     expect(legsOf(compassOf(run)).long).toBeGreaterThan(0.9)
   })
 
-  it("is stopped by a blow before it strikes", () => {
+  it("isn't stopped by a blow", () => {
     const run = runIn(ROOM)
     playUntil(run, () => hasTapped(run))
     hurtFoe(run, compassOf(run), 1, 1)
-    expect(mood(run)).toBe("idle")
+    playUntil(run, () => mood(run) !== "windup")
+    expect(mood(run)).toBe("strike")
   })
 
   it("walks up to the hero, stride by stride", () => {

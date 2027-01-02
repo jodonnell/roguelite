@@ -25,7 +25,7 @@ import { fellHunter } from "./hunter/beaten"
 import { isHunter } from "./hunter/hunter"
 import { fellLucky } from "./lucky/beaten"
 import { windednessOf } from "./foes/outOfBreath"
-import { isBentOnIt, STUN_STEPS } from "./foes/stubborn"
+import { isBentOnIt, STUN_STEPS } from "./foes/steadfast"
 import { bearClang, isBrokenOpen, opennessOf, opensFrom } from "./foes/giveWay"
 import { healthAfter, isLuckyOne } from "./lucky/lucky"
 import { blowStats, startMove } from "./hero"
@@ -410,9 +410,13 @@ const land = (run: Run, blow: Blow, usualPush: number, isHigh: boolean) => {
   const dealt = blow.damage * run.odd.blow * force * soft * crit
   foe.health = healthAfter(foe, lossOf(run, dealt))
   foe.isNicked = true
+  const isBent = kind !== "knack" && !isMighty && isBentOnIt(foe)
+  const isKept = isAtTrick(foe) || isBent
   if (!isAtTrick(foe) && !isLight) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
-    foe.vx = (direction * FOE_THROW_BACK * push) / heft
+    const shove = (direction * FOE_THROW_BACK * push) / heft
+    if (isBent && weight < STEADY_WEIGHT) foe.shoved = shove
+    else foe.vx = shove
     // From below it is thrown up, but not again until it has come down.
     const isUp = !foe.isGrounded && !natureOf(foe).flies
     if (!isHigh || weight >= STEADY_WEIGHT) foe.vy = -FOE_THROW_UP / heft
@@ -420,7 +424,7 @@ const land = (run: Run, blow: Blow, usualPush: number, isHigh: boolean) => {
   }
   run.freeze = Math.max(run.freeze, blowStats(run.hero, run.stats).hitFreeze)
   const canReel = weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight
-  const isBorne = canReel && isBentOnIt(foe)
+  const isBorne = canReel && isBent
   run.events.push({
     type: "foeHit",
     x,
@@ -439,14 +443,13 @@ const land = (run: Run, blow: Blow, usualPush: number, isHigh: boolean) => {
     show(run, "luckyPenny", "lucky", middleOf(foe), reach)
   }
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
-  const isKept = isAtTrick(foe) || isBentOnIt(foe)
   if (weight < STEADY_WEIGHT && !isKept && !isLight) {
     // One that is stunned for longer already stays so.
     if (foe.reign) flinch(foe, run)
     else {
-      foe.reeled += Math.max(0, STUN_STEPS - foe.stunSteps)
       foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
-      setMood(foe, "idle")
+      // One that is about to begin only does so later.
+      if (foe.mood !== "idle") setMood(foe, "idle")
     }
   }
   tellHit(run, blow)
