@@ -13,6 +13,8 @@ const FLIGHT_STEPS = 45
 const GUST = { look: "gust", size: 52, damage: 13, gravity: 0 } as const
 const SPEED = 8.5
 const DRAWN = 0.09
+/** One that is hardly moving, as it turns round, is only air. */
+const SLACK = 1.4
 /** It is back after so long, and a little more on the way up a hill. */
 const LASTS = Math.ceil((2 * SPEED) / DRAWN) + 12
 /** For so long it lies open once one has come home. */
@@ -44,13 +46,17 @@ export const omnibus: Champion = {
   name: "The Complete Works",
   greeting: "In eleven volumes. Sit down.",
   size: 1.12,
-  crown: 30,
+  crown: 50,
   health: 3.8,
   chances: 3,
   gold: 50,
   // It is bound in cloth, and lighter than others of its kind.
   traits: { weight: 2.2, softness: softWhenDazed },
   minds(foe, run) {
+    for (const shot of run.shots) {
+      if (shot.by !== foe.id || shot.look !== GUST.look) continue
+      shot.damage = Math.abs(shot.vx) < SLACK ? 0 : GUST.damage
+    }
     const home = run.shots.filter(isHome(foe))
     if (home.length === 0) return
     run.shots = run.shots.filter((shot) => !home.includes(shot))
