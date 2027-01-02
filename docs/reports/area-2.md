@@ -36,5 +36,4 @@ of 228 (20, not 19), and a frame was timed once in each of two fights. No bots w
 ## For a person to judge
 
 - Whether a fight is too dark now. It is about as bright as before, but there are fewer colors in it.
-- `main` had a broken script for sheets of rooms, mended here. Area 3 is joined here.
-  Areas 1, 4 and 5 change the same places in `room.ts` or `stone.ts`, and will clash.
+- Areas 1, 4 and 5 change the same places in `room.ts` or `stone.ts` and will clash. Area 3 is joined here already.
