@@ -19,8 +19,9 @@ import {
   nextUp,
   SPLASH,
   staysOn,
+  MOST_ON_BOAT,
 } from "@/src/sim/heroes/knacks/angler"
-import { FLIGHTS } from "@/src/sim/heroes/knacks/boat/load"
+import { fishUp, FLIGHTS } from "@/src/sim/heroes/knacks/boat/load"
 import {
   HARDENED,
   isAtFullTilt,
@@ -258,6 +259,14 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
         const { aside, high } = SPLASH
         const box = { left: x - aside, right: x + aside, top: y - high }
         const splash = { ...box, bottom: y }
+        // Under anybody it gets something onto the boat, if there is room.
+        const isMet = foes.some((foe) =>
+          boxesOf(foe).some((one) => overlaps(splash, one)),
+        )
+        if (isMet && state.boat.length < MOST_ON_BOAT) {
+          state.boat.push(fishUp(nextUp(state), x, y))
+          state.fished += 1
+        }
         return [{ box: splash, damage, struck: [], after: 0 }]
       }
       const [toss] = state.tosses

@@ -262,6 +262,22 @@ describe("diving", () => {
     expect(boatOf(run)).toEqual(["foe"])
   })
 
+  it("brings something up out of the moat under one who is too heavy", () => {
+    const run = start()
+    const foe = still(run, "tollcrab", 4)
+    dive(run, { right: true })
+    playUntil(run, () => run.hero.x > foe.x, { right: true, dash: true })
+    playUntil(run, isFree)
+    expect(boatOf(run)).toEqual([MOAT[0]])
+  })
+
+  it("brings nothing up where nobody is", () => {
+    const run = start()
+    dive(run)
+    playUntil(run, isFree)
+    expect(boatOf(run)).toEqual([])
+  })
+
   it("hurts those it passes under, with what makes a dash do that", () => {
     const run = start()
     run.stats.dashDamage = 1

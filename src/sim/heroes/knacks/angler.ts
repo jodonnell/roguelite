@@ -352,7 +352,7 @@ const useDash = (state: AnglerKnack, run: Run) => {
   tell(run, state.phase, 0.2, hero)
 }
 
-/** Throws up what stands there. The first that is light comes down on the boat. */
+/** Throws up what stands there. The first comes down on the boat, or else a bit of moat. */
 const surface = (state: AnglerKnack, run: Run) => {
   const { hero } = run
   const { aside, high, damage, push } = SPLASH
@@ -858,7 +858,12 @@ export const angler: Knack<AnglerKnack> = {
       if (isNet(run)) tellCaught(run, foe)
       return
     }
-    if (isHeavy(foe) || foe.health <= 0) return
+    if (isHeavy(foe)) {
+      state.isSurfacing = false
+      bringUp(state, run, foe.x)
+      return
+    }
+    if (foe.health <= 0) return
     board(state, run, foe)
     if (isBlow && isNet(run)) tellCaught(run, foe)
     if (state.isSurfacing) state.isSurfacing = false
