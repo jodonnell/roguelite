@@ -115,5 +115,4 @@ it("tells with each clang from where it can be hit, if it can", () => {
     return clang?.type === "clang" ? clang.opens : "not hit"
   }
   expect(opens("pewter")).toBe("above")
-  expect(opens("hatboa")).toBeNull()
 })

@@ -2,7 +2,7 @@ import { beats, creak, pop } from "../materials"
 import { noise, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
-/** An old potato: it snores, with a whistle in it. Awake, it is a rolling rock. */
+/** A pillow: it snores, with a whistle in it. Awake, it goes head over heels. */
 export const fortywink: Partial<FoeVoice> = {
   idle(synth, { beat }) {
     if (beat % 4 !== 1) return

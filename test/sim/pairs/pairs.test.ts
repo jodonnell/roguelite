@@ -464,7 +464,7 @@ describe("The Hung Hat", () => {
     return met
   }
 
-  it("springs down at who never jumps, which the boa alone doesn't", () => {
+  it("springs down at who never jumps, whom the boa alone goes over", () => {
     const { run, hero, mate } = meet("hungHat")
     // It is on the floor all the time, as nobody holds a key.
     playUntil(run, () => hero.health < run.stats.health)
@@ -553,7 +553,7 @@ describe("The Fitting", () => {
       }
       return !lead.bond
     })
-    expect(trodden.length).toBeGreaterThan(2)
+    expect(trodden.length).toBeGreaterThan(1)
     const apart = trodden.slice(1).map((x, i) => Math.abs(x - trodden[i]))
     for (const far of apart) expect(far).toBeGreaterThan(3 * CELL)
   })

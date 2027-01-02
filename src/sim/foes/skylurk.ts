@@ -13,8 +13,8 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { type Foe, type FoeKind, setMood } from "./foe"
 import { isDown, lieOn, stayDown } from "./liesOn"
 
-const WIDTH = 136
-const HEIGHT = 124
+const WIDTH = 190
+const HEIGHT = 174
 /** So high it hangs over the floor of the hero: no jump gets there without its light. */
 const HOVER = 5.4 * CELL
 /** Its cords are never shorter than this. */
@@ -22,7 +22,7 @@ const LEAST_CORD = 14
 const NOTICES = 12 * CELL
 const LEASH = 10 * CELL
 /** Slower than a walk. */
-const CREEP_SPEED = 3
+const CREEP_SPEED = 2.6
 const HAUL_SPEED = 4
 const ACCELERATION = 0.1
 /** It opens when it is so exactly over the hero. */
@@ -41,12 +41,12 @@ const REST_STEPS = 96
 /** With a finger in its eye. */
 const POKED_STEPS = 140
 
-const BEAM_HALF = 74
+const BEAM_HALF = 96
 /** It lets go of who is out of its light by so much. */
 const LIFT = 2.4
 const LIFT_SPEED = 9
 /** What is all the way up has its middle so little over its lower rim, and is seen. */
-const DANGLES = 22
+const DANGLES = 32
 /** From this weight on, the moon is no use. */
 const TOO_HEAVY = 4
 const BITE = 26
@@ -134,7 +134,8 @@ const creep = (foe: Foe, run: Run) => {
   foe.vx += (speed - foe.vx) * ACCELERATION
   foe.vy = clamp((y - foe.y) / 8, -HAUL_SPEED, HAUL_SPEED)
   if (Math.abs(hero.x - foe.x) > OVER) foe.facing = hero.x < foe.x ? -1 : 1
-  const isOver = Math.abs(hero.x - foe.x) < OVER && hero.y - hero.height > foe.y
+  const isOver =
+    Math.abs(hero.x - foe.x) < OVER && hero.y - hero.height / 2 > foe.y
   const isSet = Math.abs(y - foe.y) < CELL / 2
   const isLit = hero.y <= floorUnderIt(grid, foe) + 2
   if (isNear && isOver && isSet && isLit && foe.moodSteps > IDLE_STEPS) {
@@ -158,7 +159,7 @@ export const skylurk: FoeKind = {
   flies: true,
   gold: 13,
   // Whom it can lift, and so whom one can have it bite.
-  goesWith: ["candleback", "sloshpot", "hatboa"],
+  goesWith: ["fortywink", "hatboa", "tapewyrm"],
   bestWith: ["hatboa"],
   // Only its shutters bite.
   softness: (foe) =>
@@ -167,8 +168,11 @@ export const skylurk: FoeKind = {
       : isDown(foe) || foe.mood === "windup"
         ? 1.3
         : 1,
+  // With a friend it only holds on to that.
   tramples: (foe) =>
-    foe.mood === "strike" ? { box: boxOf(foe), damage: BITE } : null,
+    foe.mood === "strike" && !foe.bond
+      ? { box: boxOf(foe), damage: BITE }
+      : null,
   onHit(foe, run) {
     stayDown(foe)
     if (foe.mood !== "windup") return

@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { willBurn, PUDDLE_SIZE } from "@/src/sim/foes/puddlewick"
-import { CELL, cellAt, type Grid, isStoneAt, isThin } from "@/src/sim/grid"
+import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { drawDanger } from "../traps/figure"
@@ -42,17 +42,6 @@ export const landingOf = (
     vy += shot.gravity
     x += vx
     middle += vy
-    // China stays on a table: see `layPlate` of the Butlerfly.
-    const foot = middle + shot.height / 2
-    const row = Math.floor(foot / CELL)
-    const isOver = foot - vy <= row * CELL
-    if (
-      shot.look === "plate" &&
-      vy > 0 &&
-      isOver &&
-      isThin(cellAt(grid, Math.floor(x / CELL), row))
-    )
-      return { x, y: row * CELL, steps }
     if (!isStoneAt(grid, x, middle)) continue
     if (vy <= 0 || isStoneAt(grid, x, before)) return null
     return { x, y: Math.floor(middle / CELL) * CELL, steps }

@@ -13,6 +13,7 @@ import {
   get,
   inFight,
   isUnhurt,
+  makeUp,
   MIDDLE,
   pairOf,
   placeHero,
@@ -101,7 +102,7 @@ describe("the skipping rope", () => {
   it.each(HEROES)("can be skipped to its end by the %s", (hero) => {
     for (const roused of [false, true]) {
       const { run, bellows } = beginIdea("rope", { hero })
-      if (roused) for (const foe of pairOf(run)) foe.health *= 0.6
+      if (roused) makeUp(run)
       placeHero(run, 10 * CELL)
       skip(run, bellows, () => isKnot(run))
       expect(isUnhurt(run)).toBe(true)

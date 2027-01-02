@@ -285,7 +285,11 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   hatboa: {
     most: "sails",
-    but: { springs: ["lid"], topples: ["box"], sinks: ["gap"] },
+    but: {
+      springs: ["lid"],
+      topples: ["base", "middle", "box"],
+      sinks: ["gap"],
+    },
   },
   inglecrook: {
     most: "topples",

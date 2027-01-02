@@ -2,10 +2,10 @@ import { beats, creak, flap, thump } from "../materials"
 import { noise, slower, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
-/** An old boot on a lace, which is wound up with a creak at each turn. */
+/** An old boot, whose leather creaks as its toe goes up. */
 export const lonesole: Partial<FoeVoice> = {
   windup(quick) {
-    const synth = slower(quick, 1.41)
+    const synth = slower(quick, 1.7)
     beats(4, 0.5, 1.3).forEach((after, i) => {
       const from = 230 + i * 75
       const turn = { after, attack: 0.05, length: 0.055 }
@@ -23,8 +23,7 @@ export const lonesole: Partial<FoeVoice> = {
       loud: 0.16,
     })
   },
-  rest(synth, { attack }) {
-    if (attack === "climbs") return
+  rest(synth) {
     // The sole claps: flat, and with all of the leather in it.
     noise(synth, { from: 900, q: 0.6, attack: 0.002, length: 0.06, loud: 0.5 })
     thump(synth, 82, 0.4, 0.12, 0.2)

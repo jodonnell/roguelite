@@ -8,10 +8,10 @@ import { colorRoom } from "./color"
 import { giveFirst } from "./finds/offers"
 import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
-import { joinSwarm } from "./foes/swarm"
 import { holdersOf, isHere } from "./hunter/hunter"
 import { CELL, type Cell, cellAt, type Grid, isSlope } from "./grid"
 import { PROPS } from "./props"
+import { joinSwarm } from "./swarms"
 import { isGoingIn } from "./lordDoors"
 import { LAST_PART } from "./parts"
 import { type Keeper, pick } from "./random"
@@ -551,8 +551,9 @@ const arrive = (run: Run, room: Room, siege: Siege) => {
     const y = foe.y - foe.height / 2
     run.events.push({ type: "arrived", x: foe.x, y })
   }
-  // Only now, as those who came had their numbers before.
+  // Only now, as those who came had their numbers before. Who walks in comes alone.
   for (const foe of siege.coming) {
+    if (!kindOf(foe.kind).flies) continue
     const others = joinSwarm(room, foe)
     for (const other of others) other.stunSteps = DAZED_STEPS
     expectMore(

@@ -67,6 +67,11 @@ describe("the fencer's lunge", () => {
     expect(lostAt(reach * 0.9)).toBeCloseTo(3 * lostAt(reach * 0.45))
   })
 
+  it("has its tip from the middle of the rapier on, where that gets to them", () => {
+    // The lunge takes her a little nearer before it gets there.
+    expect(lostAt(reach * 0.6)).toBeCloseTo(lostAt(reach * 0.9))
+  })
+
   it("hardly scratches who is too close, and doesn't stop them", () => {
     expect(lostAt(10)).toBeGreaterThan(0)
     expect(lostAt(10)).toBeLessThan(lostAt(reach * 0.9) / 8)

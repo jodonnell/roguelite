@@ -95,7 +95,6 @@ const window = (cut: Cutter) => {
     },
   )
   beam(cut, [x, y - 4.2, x, y + 4.2], 5, { colors: PINE, light: 0.5 })
-  beam(cut, [x - 4.2, y, x + 4.2, y], 5, { colors: PINE, light: 0.5 })
 }
 
 /** The bed that it all goes to. An arm hangs out, and is not to be woken. */
@@ -195,6 +194,7 @@ export const nurseryLine: Character = {
   },
   stone: ["#483e50", "#504658", "#403646", "#5a5062"],
   window: null,
+  windowsAt: [],
   shine: { x: at(WINDOW.x), y: at(WINDOW.y) },
   sun: { x: at(WINDOW.x), y: -320 },
   hasNave: false,
