@@ -59,6 +59,8 @@ const MOST_NODES = 6000
 const HASTE = 3
 /** Whoever has not landed after so many steps came in some other way. */
 const LANDING = 120
+/** A try that ends in the air goes on until it lands: a deep fall takes longer than a jump. */
+const MOST_FALL = 120
 
 /** A copy that can be played on. What never changes is shared. */
 const copy = (run: Run): Run => {
@@ -199,7 +201,12 @@ const search = (
       const held: Input[] = []
       let isFine = true
       let isOut = false
-      for (let step = 0; step < what.steps; step += 1) {
+      const isFalling = () => !run.hero.isGrounded
+      for (
+        let step = 0;
+        step < what.steps || (isFalling() && step < what.steps + MOST_FALL);
+        step += 1
+      ) {
         const way = step < what.turnAt ? what.way : what.after
         const input: Input = {
           ...NO_INPUT,

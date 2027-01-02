@@ -5,12 +5,13 @@ import {
   type Direction,
   isClear,
   isLedgeAhead,
+  overlaps,
 } from "./body"
 import type { Foe } from "./foes/foe"
-import { CELL, type Grid } from "./grid"
+import { CELL } from "./grid"
 import { isHunter } from "./hunter/hunter"
 import { isOnTheRun } from "./lucky/lucky"
-import type { Run } from "./state"
+import type { Room, Run } from "./state"
 import { kindOf } from "./stepFoes"
 
 /*
@@ -23,7 +24,7 @@ import { kindOf } from "./stepFoes"
 /** They may be in each other by so much, as nobody fills all of its box. */
 const TOUCHES = 12
 /** From this size on a foe hides another. */
-const LARGE = 7.5 * CELL * CELL
+const LARGE = 7 * CELL * CELL
 /** So fast they make room at most: who flies is a little faster than it hovers. */
 const FASTEST = { flies: 4.5, walks: 1.6 } as const
 /** The part of what is too close that is gone after a step. */
@@ -49,13 +50,15 @@ const isApart = (foe: Foe) => {
 const isLarge = ({ kind }: Foe) =>
   kindOf(kind).width * kindOf(kind).height >= LARGE
 
-/** Whether it can go aside now. The tiniest sleep where they are, and lie down elsewhere. */
+/**
+ * Whether it can go aside now. The tiniest sleep where they are, and lie down elsewhere. Who
+ * stands on the points of its legs can't slide.
+ */
 const canYield = (foe: Foe) => {
-  const { mood, stunSteps, dazedSteps, isAsleep, isGrounded } = foe
-  if (stunSteps > 0 || dazedSteps > 0 || isAsleep) return false
+  const { mood, stunSteps, dazedSteps, isAsleep, isGrounded, span } = foe
+  if (stunSteps > 0 || dazedSteps > 0 || isAsleep || span) return false
   const isTiny = !!kindOf(foe.kind).swarm
-  if (fliesNow(foe)) return mood === "idle" || mood === "rest"
-  return isGrounded && mood === (isTiny ? "rest" : "idle")
+  return (isGrounded || fliesNow(foe)) && mood === (isTiny ? "rest" : "idle")
 }
 
 /** How deep they are in each other, each way. */
@@ -65,16 +68,17 @@ const depthOf = (a: Box, b: Box) => ({
 })
 
 /** Whether they are in each other, and one hides the other. */
-export const isInside = (one: Foe, other: Foe): boolean => {
+const isInside = (one: Foe, other: Foe): boolean => {
   if (isApart(one) || isApart(other)) return false
   if (!isLarge(one) && !isLarge(other)) return false
   const { x, y } = depthOf(boxOf(one), boxOf(other))
   return x > 0 && y > 0
 }
 
-const goBy = (foe: Foe, grid: Grid, x: number, y: number): boolean => {
+const goBy = (foe: Foe, { grid, doors }: Room, x: number, y: number) => {
   const there: Body = { ...foe, x: foe.x + x, y: foe.y + y }
   if (!isClear(there, grid)) return false
+  if (doors.some(({ box }) => overlaps(boxOf(there), box))) return false
   if (
     !fliesNow(foe) &&
     (foe.tilt !== 0 || isLedgeAhead(there, grid, x > 0 ? 1 : -1))
@@ -85,18 +89,33 @@ const goBy = (foe: Foe, grid: Grid, x: number, y: number): boolean => {
   return true
 }
 
+/** To the nearest place where it is in nobody: out of one of them may be into the next. */
+const wayOut = (foe: Foe, other: Foe, all: readonly Foe[]): Direction => {
+  const others = all.filter((one) => one !== foe)
+  const places = others
+    .filter((one) => isInside(foe, one))
+    .flatMap(({ x, width }) => {
+      const beside = (foe.width + width) / 2
+      return [x - beside, x + beside]
+    })
+    .filter((x) => !others.some((one) => isInside({ ...foe, x }, one)))
+    .toSorted((a, b) => Math.abs(a - foe.x) - Math.abs(b - foe.x))
+  const isLeft = foe.x < other.x || (foe.x === other.x && foe.id < other.id)
+  if (places.length === 0) return isLeft ? -1 : 1
+  return places[0] < foe.x ? -1 : 1
+}
+
 /** One goes a little out of the other. Tells whether there was room for that. */
-const yieldTo = (foe: Foe, other: Foe, grid: Grid): boolean => {
+const yieldTo = (foe: Foe, other: Foe, room: Room, all: readonly Foe[]) => {
   const { x: deep, y: high } = depthOf(boxOf(foe), boxOf(other))
   const isFlying = fliesNow(foe)
   const most = isFlying ? FASTEST.flies : FASTEST.walks
-  const isLeft = foe.x < other.x || (foe.x === other.x && foe.id < other.id)
-  const aside = (isLeft ? -1 : 1) * Math.min(most, deep * EASES)
-  if (!isFlying) return goBy(foe, grid, aside, 0)
+  const aside = wayOut(foe, other, all) * Math.min(most, deep * EASES)
+  if (!isFlying) return goBy(foe, room, aside, 0)
   const up = (foe.y > other.y ? 1 : -1) * Math.min(most, high * EASES)
   return high < deep
-    ? goBy(foe, grid, 0, up) || goBy(foe, grid, aside, 0)
-    : goBy(foe, grid, aside, 0) || goBy(foe, grid, 0, up)
+    ? goBy(foe, room, 0, up) || goBy(foe, room, aside, 0)
+    : goBy(foe, room, aside, 0) || goBy(foe, room, 0, up)
 }
 
 /** Who walks to and fro turns round at another, as at a wall. */
@@ -111,10 +130,21 @@ const yieldsFirst = (one: Foe, other: Foe) => {
   return a === b ? one.id > other.id : a < b
 }
 
+/** Whether one who is busy stands within so much that way: whoever strides would be in it. */
+export const isBusyAhead = (foe: Foe, run: Run, far: number): boolean =>
+  run.rooms[run.at].foes.some((other) => {
+    if (other === foe || other.mood === "idle") return false
+    const ahead = (other.x - foe.x) * foe.facing
+    const there = Math.min(Math.max(ahead, 0), far)
+    return (
+      ahead > 0 && isInside({ ...foe, x: foe.x + foe.facing * there }, other)
+    )
+  })
+
 /** To be called in every step, after all foes have moved. */
 export const makeRoom = (run: Run) => {
-  const { foes, grid } = run.rooms[run.at]
-  const all = foes.filter((foe) => !isApart(foe))
+  const room = run.rooms[run.at]
+  const all = room.foes.filter((foe) => !isApart(foe))
   all.forEach((one, i) => {
     for (const other of all.slice(i + 1)) {
       if (!isInside(one, other)) continue
@@ -122,8 +152,8 @@ export const makeRoom = (run: Run) => {
       turnAt(other, one)
       const both = yieldsFirst(one, other) ? [one, other] : [other, one]
       const [first, second] = both
-      if (canYield(first) && yieldTo(first, second, grid)) continue
-      if (canYield(second)) yieldTo(second, first, grid)
+      if (canYield(first) && yieldTo(first, second, room, all)) continue
+      if (canYield(second)) yieldTo(second, first, room, all)
     }
   })
 }

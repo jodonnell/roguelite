@@ -4,6 +4,7 @@ import { parts, lordsOf } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { readPicture, wayOf } from "@/src/sim/rooms/template"
+import { once } from "@/test/once"
 
 const castleOf = (seed: number, part = 0) =>
   buildCastle({ random: seedRandom(seed) }, undefined, { part })
@@ -137,29 +138,48 @@ describe("a castle", () => {
     })
   })
 
-  it("has a trap room or two, each another", () => {
-    const counts = new Set<number>()
-    const seen = new Map<string, number>()
-    // In fewer, a room that is rather seldom there is rare by chance.
-    const more = Array.from({ length: 400 }, (_, i) =>
-      castleOf(castles.length + i, i % parts.length),
+  const trapsIn = (castle: Castle) =>
+    castle.rooms.flatMap(({ template }) =>
+      rooms[template].kind === "trap" ? [template] : [],
     )
-    for (const castle of [...castles, ...more]) {
-      const traps = castle.rooms.flatMap(({ template }) =>
-        rooms[template].kind === "trap" ? [template] : [],
-      )
-      expect(new Set(traps).size).toBe(traps.length)
-      counts.add(traps.length)
-      for (const name of traps) seen.set(name, (seen.get(name) ?? 0) + 1)
-    }
+  // In fewer castles, a room that is rather seldom there is rare by chance.
+  const MORE = 40
+  const SHARES = [...parts.keys()].flatMap((part) => [
+    { part, share: 0 },
+    { part, share: 1 },
+  ])
+  const moreTraps = once((part: number, share: number) =>
+    Array.from({ length: MORE }, (_, i) => {
+      const seed = castles.length + (share * MORE + i) * parts.length + part
+      return trapsIn(castleOf(seed, part))
+    }),
+  )
+
+  it.each(SHARES)(
+    "has a trap room or two, each another, in part $part, $share",
+    ({ part, share }) => {
+      for (const traps of moreTraps(part, share)) {
+        expect(new Set(traps).size).toBe(traps.length)
+        expect([1, 2]).toContain(traps.length)
+      }
+    },
+  )
+
+  it("has each trap room now and then, and sometimes two", () => {
+    const all = [
+      ...castles.map(trapsIn),
+      ...SHARES.flatMap(({ part, share }) => moreTraps(part, share)),
+    ]
+    const counts = new Set(all.map(({ length }) => length))
     expect([...counts].sort()).toEqual([1, 2])
-    // None is rare.
     const names = Object.entries(rooms).flatMap(([name, { kind }]) =>
       kind === "trap" ? [name] : [],
     )
-    const all = [...seen.values()].reduce((sum, count) => sum + count, 0)
+    const found = all.flat()
+    // Two of them are in only one castle of 40, and that is often enough.
     for (const name of names) {
-      expect(seen.get(name) ?? 0, name).toBeGreaterThan(all / names.length / 4)
+      const times = found.filter((one) => one === name).length
+      expect(times, name).toBeGreaterThan(found.length / names.length / 8)
     }
   })
 

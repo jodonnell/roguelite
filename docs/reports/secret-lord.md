@@ -21,6 +21,8 @@ and then he is on his guard for a while.
 Bots from his door on, last part, 15,000 gold spent, 3 fights with each hero, so chance is large. Decent won 12 of 27, in 43 to 97
 seconds, each hero but the magpie at least once. Against the Stenotaph it won 0 of 18. Mashing, on an earlier, tougher him: 0 of 36.
 
+How he acts since then, and what bots do against him now, is in `anim-secret.md`.
+
 ## What is weak
 
 - The magpie's bot never beat him, and no human has. The foxglove's found it hard too.

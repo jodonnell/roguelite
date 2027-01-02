@@ -534,7 +534,9 @@ const announce = (run: Run, room: Room, siege: Siege) => {
       .filter(({ x, y }) => fitsAt(kind, room.grid, x, y))
       .map(({ x, y }) => createFoe(kind, nextIdIn(room) + i, x, y - high))
       .filter((foe) => isFree(room, withAir(foe)))
-      .filter((foe) => siege.coming.every((other) => isBeside(foe, other)))
+      .filter((foe) =>
+        [...room.foes, ...siege.coming].every((other) => isBeside(foe, other)),
+      )
       .toSorted((a, b) => between(b, hero) - between(a, hero))
     const lords =
       isLed && i === 0
@@ -549,7 +551,8 @@ const announce = (run: Run, room: Room, siege: Siege) => {
     const nearest = isSecond ? guests.slice(0, 1) : []
     const unseen = far.length > 0 ? far.slice(-1) : nearest
     // Those who come without gates are all seen, or fewer of them come.
-    const others = isSecond && siege.coming.length > 0 ? [] : unseen
+    const isNeeded = siege.coming.length === 0 && i === wave.length - 1
+    const others = isSecond && !isNeeded ? [] : unseen
     const good = seen.length > 0 ? seen : others.filter(isClear)
     // Where there is no room for one more, it stays away.
     if (good.length === 0) {

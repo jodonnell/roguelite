@@ -17,7 +17,11 @@ const goOut = (
   part: number,
   ending: "won" | "fallen",
 ) => {
-  const run = newRun({ part, beaten: legacy.beaten })
+  const run = newRun({
+    part,
+    lord: parts[part].boss,
+    beaten: legacy.beaten,
+  })
   run.ending = ending
   endRun(legacy, run)
 }
@@ -28,7 +32,10 @@ const fallen = (run: Run) =>
 describe.each(LORDS)("the lord of $boss", ({ boss, part }) => {
   /** What it comes with in many castles. */
   const thoughts = (times: number) =>
-    SEEDS.map((seed) => newRun({ seed, part, beaten: { [boss]: times } }).idea)
+    SEEDS.map(
+      (seed) =>
+        newRun({ seed, part, lord: boss, beaten: { [boss]: times } }).idea,
+    )
   const ideas = (times: number) => new Set(thoughts(times).filter(Boolean))
 
   it("has two ideas", () => expect(new Set(ideasOf(boss)).size).toBe(2))
@@ -101,8 +108,9 @@ describe("the family counts how often it has beaten a lord", () => {
     const beaten: Partial<Record<RoomName, number>> = {}
     for (const lord of LORDS) beaten[lord.boss] = 2
     const met = new Map(LORDS.map((lord) => [lord.boss, new Set<IdeaName>()]))
+    const isMissing = () => [...met.values()].some(({ size }) => size === 0)
     // A lord that isn't in every castle has its idea in about one of ten.
-    for (let seed = 1; seed <= 40; seed += 1) {
+    for (let seed = 1; seed <= 200 && (seed < 10 || isMissing()); seed += 1) {
       let run = newRun({ seed, part, last: LORDS.at(-1)?.part, beaten })
       // Each part may have another lord than its first.
       const { castle } = run

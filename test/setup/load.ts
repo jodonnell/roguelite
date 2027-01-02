@@ -9,6 +9,19 @@ import { fileURLToPath } from "node:url"
  * path, as Node can't make use of them, and what `import.meta.glob` does.
  */
 
+/**
+ * With `CHANCE=1`, or any other number, all random numbers are others than usual. What then
+ * fails hangs on chance: on what some other monster happened to draw before.
+ */
+const { CHANCE } = process.env
+const RANDOM = new URL("../../src/sim/random.ts", import.meta.url).href
+const otherSeeds = (code: string) => {
+  const other = `(seed + ${Number(CHANCE) * 7919}) >>> 0`
+  const source = code.replace("=> seed >>> 0", `=> ${other}`)
+  if (!source.includes(other)) throw new Error("No seed is there to change")
+  return source
+}
+
 const ROOT = new URL("../../", import.meta.url).href
 const OWN = /^(@\/|\.\.?\/)/
 const USES_GLOB = /\bimport\.meta\.glob[<(]/
@@ -31,6 +44,10 @@ registerHooks({
     return next(whole ?? url, context)
   },
   load(url, context, next) {
+    if (CHANCE && url === RANDOM) {
+      const loaded = next(url, context)
+      return { ...loaded, source: otherSeeds(String(loaded.source)) }
+    }
     if (!ASSET.test(url)) {
       const loaded = next(url, context)
       const code = String(loaded.source ?? "")

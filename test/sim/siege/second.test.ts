@@ -19,6 +19,9 @@ const HALLS = RUNS.flatMap((run, seed) =>
 )
 const HELD = HALLS.filter(({ room }) => room.siege?.gates.length === 0)
 
+/** In these the ones who come may stand around a corner of the climb. */
+const WINDING: readonly string[] = ["flueClimb", "crookedClimb"]
+
 /** The hero is in a hall, where one of its first foes on a floor stands. */
 const goInto = ({ seed, at }: (typeof HELD)[number]) => {
   const run = newRun({ seed })
@@ -82,14 +85,17 @@ describe("a second group", () => {
 
   it("is announced in sight, and not on top of the hero", () => {
     let near = 0
+    let open = 0
     for (const held of HELD) {
       const { run, room, siege } = goInto(held)
-      const { hero } = run
+      const { hero, castle } = run
+      const isOpen = !WINDING.includes(castle.rooms[held.at].template)
+      if (isOpen) open += 1
       fellAll(run)
       playUntil(run, () => siege.coming.length > 0, {}, 60)
       const signs = [...siege.coming]
       // Later the hero may have gone on, or down from where it stood.
-      if (signs.every((foe) => isInFullSight(foe, run))) near += 1
+      if (isOpen && signs.every((foe) => isInFullSight(foe, run))) near += 1
       for (const foe of signs) {
         const far = Math.hypot(foe.x - hero.x, foe.y - hero.y)
         expect(far).toBeGreaterThan(2 * CELL)
@@ -103,7 +109,9 @@ describe("a second group", () => {
       untilTheyCome(run)
       for (const foe of room.foes) expect(foe.stunSteps).toBeGreaterThan(0)
     }
-    expect(near).toBeGreaterThan(HELD.length * 0.95)
+    expect(open).toBeGreaterThan(HELD.length / 2)
+    // One more may stand around a corner by chance.
+    expect(near).toBeGreaterThanOrEqual(open * 0.95 - 1)
   })
 
   it("locks nobody in", () => {

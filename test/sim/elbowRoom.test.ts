@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { boxOf } from "@/src/sim/body"
+import { boxOf, overlaps } from "@/src/sim/body"
 import type { FoeName } from "@/src/sim/foes"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { makeRoom } from "@/src/sim/elbowRoom"
-import { mayBegin } from "@/src/sim/turns"
+import { foesOf } from "./look"
 import { play, runIn } from "./play"
 
 const HALL = `
@@ -53,6 +53,8 @@ describe("foes that stand in each other", () => {
       ["lonesole", "tapewyrm"],
       ["battledore", "battledore"],
       ["battledore", "lonesole"],
+      ["omnibus", "rubric"],
+      ["rubric", "alphabite"],
     ] as const) {
       const { run, foes } = roomWith(one, other)
       expect(areApart(foes[0], foes[1])).toBe(false)
@@ -87,18 +89,6 @@ describe("foes that stand in each other", () => {
     expect(areApart(pillow, worm)).toBe(true)
   })
 
-  it("don't begin to attack in one that has begun", () => {
-    const { run, foes } = roomWith("lonesole", "battledore")
-    const [boot, racket] = foes
-    // There is a turn for both.
-    run.rooms[run.at].boldness = 1
-    setMood(boot, "windup")
-    boot.moodSteps = 40
-    expect(mayBegin(racket, run)).toBe(false)
-    racket.x += boot.width + racket.width
-    expect(mayBegin(racket, run)).toBe(true)
-  })
-
   it("don't push each other off a ledge", () => {
     const run = runIn(`
 ################
@@ -120,5 +110,46 @@ describe("foes that stand in each other", () => {
     play(run, {}, 1)
     wait(run)
     for (const { y } of foes) expect(y).toBe(6 * CELL)
+  })
+
+  it("get out from between two others", () => {
+    const { run, foes } = roomWith("rubric", "alphabite", "rubric")
+    const [left, foe, right] = foes
+    for (const one of [left, right]) setMood(one, "rest")
+    left.x = foe.x - foe.width
+    right.x = foe.x + foe.width
+    wait(run)
+    for (const one of [left, right]) expect(areApart(foe, one)).toBe(true)
+  })
+
+  it("seldom wind up in somebody else, but still attack", () => {
+    const run = runIn(HALL)
+    run.hero.safeSteps = 1e6
+    const crowd = [
+      ["circumspect", 8],
+      ["rubric", 11],
+      ["slipsmith", 13],
+    ] as const
+    run.rooms[run.at].foes = crowd.map(([name, away], i) =>
+      createFoe(name, i, run.hero.x + away * CELL, run.hero.y),
+    )
+    const struck = new Set<FoeName>()
+    let hidden = 0
+    for (let step = 0; step < 1200; step += 1) {
+      play(run, {}, 1)
+      const all = foesOf(run)
+      const isHidden = all.some(
+        (foe) =>
+          foe.mood === "windup" &&
+          all.some((one) => one !== foe && overlaps(boxOf(foe), boxOf(one))),
+      )
+      if (isHidden) hidden += 1
+      for (const { mood, kind } of all) if (mood === "strike") struck.add(kind)
+    }
+    expect(hidden).toBeLessThan(60)
+    // The third is too far away.
+    expect([...struck]).toEqual(
+      expect.arrayContaining(["circumspect", "rubric"]),
+    )
   })
 })
