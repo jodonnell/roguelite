@@ -1,3 +1,4 @@
+import { kindOf } from "./foes/kinds"
 import {
   type Box,
   boxOf,
@@ -32,7 +33,7 @@ const MAX_FALL_SPEED = 20
 const STUN_BRAKING = 0.86
 const DAZED_BRAKING = 0.9
 
-export const kindOf = (name: FoeName): FoeKind => foes[name]
+export { kindOf }
 
 const crowned = new Map<FoeName, FoeKind>()
 /** What a foe is like: as its kind, but a champion may be of its own. */

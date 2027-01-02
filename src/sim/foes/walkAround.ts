@@ -1,5 +1,5 @@
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { kindOf } from "./kinds"
 import type { Foe } from "./foe"
 
 /** On floors that are this much apart two don't meet. */

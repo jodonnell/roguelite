@@ -2,7 +2,7 @@ import { boxOf, type Direction, isLedgeAhead } from "./body"
 import type { Foe } from "./foes/foe"
 import { CELL, isStoneAt } from "./grid"
 import type { Run } from "./state"
-import { kindOf } from "./stepFoes"
+import { kindOf } from "./foes/kinds"
 
 /*
  * Large foes on one floor don't stand in each other: then nobody sees who of them is about to

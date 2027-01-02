@@ -7,7 +7,7 @@ import {
 } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { kindOf } from "./kinds"
 import type { Foe } from "./foe"
 
 /*
