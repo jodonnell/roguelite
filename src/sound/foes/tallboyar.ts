@@ -68,12 +68,22 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
     const pull = { after: 0.95, attack: 0.2, length: 0.08, loud: 0.5 }
     breath(synth, { from: 300, to: 900, ...pull })
   },
-  drops(synth) {
-    // He itches, far up, and something rolls about in his hat.
-    beats(7, 0.6, 0.9).forEach((after, i) =>
-      bar(synth, { pitch: vary(520 - i * 30), after, length: 0.05, loud: 0.3 }),
-    )
-    breath(synth, { from: 500, to: 1300, attack: 0.6, length: 0.1, loud: 0.3 })
+  claps(synth) {
+    // Cloth from both walls at once, and then both of them breathe in.
+    for (const after of [0, 0.06, 0.34, 0.4, 0.66, 0.72]) {
+      flap(synth, { pitch: 380 + after * 420, after, length: 0.14, loud: 0.5 })
+    }
+    for (const from of [260, 390]) {
+      const pull = { after: 0.86, attack: 0.34, length: 0.1, loud: 0.34 }
+      breath(synth, { from, to: from * 3, ...pull })
+    }
+  },
+  slaps(synth) {
+    // His hand goes up, and up, and there it stays.
+    creak(synth, { from: 110, to: 240, length: 0.6, loud: 0.5 })
+    flap(synth, { pitch: 520, after: 0.3, length: 0.16, loud: 0.4 })
+    const pull = { after: 0.66, attack: 0.42, length: 0.08, loud: 0.44 }
+    breath(synth, { from: 420, to: 1500, ...pull })
   },
   leans(synth) {
     for (const [i, after] of [0, 0.34, 0.66, 0.95].entries()) {
@@ -105,7 +115,12 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
       q: 0.8,
     })
   },
-  drops: (synth) => flap(synth, { pitch: 560, length: 0.12, loud: 0.5 }),
+  claps(synth) {
+    noise(synth, { from: 500, to: 1500, attack: 0.24, length: 0.1, loud: 0.5 })
+  },
+  slaps(synth) {
+    noise(synth, { from: 1700, to: 500, attack: 0.1, length: 0.08, loud: 0.5 })
+  },
   leans(synth) {
     thump(synth, 44, 0.9, 0.4, 0.05)
     rattle(later(synth, 0.06), 10, 0.3, 240)
@@ -129,6 +144,25 @@ export const fallsOpen = {
   gasps(synth: Synth) {
     knock(synth, { pitch: 150, loud: 0.7 })
     breath(synth, { from: 900, to: 300, attack: 0.05, length: 0.5, loud: 0.4 })
+  },
+  /** Two woolen hands that meet, and a third sound, as they can't let go. */
+  knots(synth: Synth) {
+    thump(synth, 92, 0.3, 0.6)
+    flap(synth, { pitch: 300, length: 0.14, loud: 0.8 })
+    squeak(synth, { from: 260, to: 620, after: 0.16, length: 0.24, loud: 0.2 })
+  },
+  slaps(synth: Synth) {
+    flap(synth, { pitch: 760, length: 0.1, loud: 0.9 })
+    knock(synth, { pitch: 140, loud: 0.8 })
+    grumble(synth, 190, 70, { after: 0.12, length: 0.7, loud: 0.36 })
+    bell(later(synth, 0.06), { pitch: 880, length: 0.5, loud: 0.16 })
+  },
+  reels(synth: Synth) {
+    rattle(synth, 9, 0.6, 210)
+    creak(synth, { from: 70, to: 130, length: 0.5, loud: 0.6 })
+  },
+  worn(synth: Synth) {
+    breath(synth, { from: 800, to: 260, attack: 0.1, length: 0.7, loud: 0.4 })
   },
   /** A long piece of cloth that is pulled out of somebody's hand, or with it. */
   pulls(synth: Synth) {
