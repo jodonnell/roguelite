@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { crown } from "@/src/sim/champions/crown"
 import { CELL } from "@/src/sim/grid"
+import { leaflet as kind, SIGN_AT } from "@/src/sim/foes/leaflet"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { launch } from "@/src/sim/shots"
 import { createFoe } from "@/src/sim/stepFoes"
@@ -48,6 +49,72 @@ describe("the leaflet", () => {
       playUntil(run, () => leaflet.y <= 4 * CELL && leaflet.isGrounded)
     }
   })
+})
+
+describe("a heap of leaflets", () => {
+  const HALL = `
+################################
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#......@.......................#
+################################
+`
+  const heap = (count: number) => {
+    const run = runIn(HALL)
+    run.hero.safeSteps = 1e6
+    const { x, y } = run.hero
+    run.rooms[run.at].foes = Array.from({ length: count }, (_, i) =>
+      createFoe("leaflet", i + 1, x + (4 + i) * CELL, y),
+    )
+    return { run, pages: run.rooms[run.at].foes }
+  }
+
+  it("ducks while one of it takes aim, and skips on after that", () => {
+    const { run, pages } = heap(2)
+    const ducked = () => pages.find(({ attack }) => attack === "hush")
+    playUntil(run, () => !!ducked())
+    const [one] = pages.filter((page) => page !== ducked())
+    const other = ducked()
+    expect(one.mood).toBe("windup")
+    playUntil(run, () => one.mood === "strike")
+    playUntil(run, () => other?.attack === "")
+  })
+
+  it("has each give its last sign always as long before it is off", () => {
+    const { run, pages } = heap(5)
+    const signs: Record<number, number> = {}
+    const waits: number[] = []
+    for (let i = 0; i < 20 * STEPS_PER_SECOND; i += 1) {
+      const before = pages.map(({ mood }) => mood)
+      run.events = []
+      play(run, {}, 1)
+      pages.forEach((page, at) => {
+        if (page.mood === "windup" && page.moodSteps === SIGN_AT)
+          signs[at] = run.step
+        if (before[at] === "windup" && page.mood === "strike")
+          waits.push(run.step - signs[at])
+      })
+    }
+    expect(waits.length).toBeGreaterThan(5)
+    expect(new Set(waits).size).toBe(1)
+  })
+})
+
+describe("a leaflet that takes aim", () => {
+  it.each([-1, 1] as const)(
+    "can be hit where it leans back to, facing %i",
+    (facing) => {
+      const leaflet = createFoe("leaflet", 1, 10 * CELL, 5 * CELL)
+      Object.assign(leaflet, { facing, mood: "windup" })
+      const behind = (moodSteps: number) => {
+        const [{ box }] = kind.parts?.({ ...leaflet, moodSteps }) ?? []
+        return facing > 0 ? leaflet.x - box.left : box.right - leaflet.x
+      }
+      expect(behind(SIGN_AT)).toBeGreaterThan(behind(SIGN_AT - 1))
+    },
+  )
 })
 
 describe("a leaflet and fire", () => {

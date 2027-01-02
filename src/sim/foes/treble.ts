@@ -34,10 +34,10 @@ import {
 import { ROPE_TURNS } from "./duetRope"
 import { umbrella } from "./duetUmbrella"
 import type { Run } from "@/src/sim/state"
-import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
+import { type Foe, type FoeKind, type Part, setMood, turnToHero } from "./foe"
 
-const WIDTH = 70
-const HEIGHT = 230
+const WIDTH = 84
+const HEIGHT = 276
 
 const HOP_SPEED = 4.4
 /** She keeps him between the hero and herself, so far away from him. */
@@ -46,7 +46,7 @@ const BEHIND_HIM = 180
 const ACROSS = 400
 const ALONE_AWAY = 230
 
-const TIMBER_FROM = 170
+const TIMBER_FROM = 200
 const TIMBER_SPEED = 7.5
 /** She doesn't run after a hero for longer than this. */
 const TIMBER_PATIENCE = 110
@@ -86,6 +86,70 @@ const YODELS = [
 ]
 
 const HALF_CIRCLE = Math.PI / 2
+
+/**
+ * How far she reaches out of her body: with her arms before and behind her, and above it
+ * with her head or a hand, which is over this part of the floor.
+ */
+type Reach = Readonly<{
+  ahead: number
+  behind: number
+  above: number
+  over?: readonly [from: number, to: number]
+}>
+const REACHES: Readonly<Record<string, Reach>> = {
+  "windup timber": { ahead: 105, behind: 130, above: 75, over: [-215, 0] },
+  "windup scale": { ahead: 85, behind: 100, above: 150, over: [-60, 90] },
+  "strike scale": { ahead: 120, behind: 30, above: 175, over: [-90, 110] },
+  "windup yodel": { ahead: 75, behind: 195, above: 30 },
+  "strike yodel": { ahead: 110, behind: 135, above: 75, over: [-90, 60] },
+  "windup umbrella": { ahead: 75, behind: 75, above: 100, over: [-90, 90] },
+  "strike umbrella": { ahead: 75, behind: 75, above: 110, over: [-90, 90] },
+  "windup rope": { ahead: 70, behind: 70, above: 30 },
+  "strike rope": { ahead: 60, behind: 20, above: 0 },
+  "windup dive": { ahead: 75, behind: 45, above: 0 },
+  "rest dive": { ahead: 75, behind: 75, above: 0 },
+  "idle entrance": { ahead: 85, behind: 85, above: 75, over: [-60, 42] },
+  "idle grief": { ahead: 85, behind: 85, above: 75 },
+  "rest scale": { ahead: 65, behind: 65, above: 0 },
+  "rest yodel": { ahead: 65, behind: 65, above: 0 },
+  "rest umbrella": { ahead: 65, behind: 65, above: 0 },
+  "rest timber": { ahead: 20, behind: 60, above: 75 },
+  "rest flat": { ahead: 20, behind: 60, above: 75 },
+}
+/** Her arms are never quite still, and take a while to get where they belong. */
+const AT_EASE: Reach = { ahead: 12, behind: 26, above: 8 }
+const SETTLING: Reach = { ahead: 110, behind: 110, above: 80 }
+const SETTLES_IN = 14
+/** There he is beside her, and whoever strikes at him isn't to hit her arms instead. */
+const BESIDE_HIM = ["chord", "skylark", "quarrel", "knot"]
+
+/** Her arms and her head can be hit wherever they are, and hurt nobody. */
+const partsOf = (foe: Foe): Part[] => {
+  const { x, y, width, height, facing, mood, attack, moodSteps } = foe
+  if (BESIDE_HIM.includes(attack)) return []
+  const held = REACHES[`${mood} ${attack}`] ?? AT_EASE
+  const isSettling = moodSteps >= 0 && moodSteps < SETTLES_IN
+  const more = isSettling ? SETTLING : held
+  const half = width / 2
+  const { over = [-half, half] } = held
+  const boxFrom = (from: number, to: number, top: number, bottom: number) => ({
+    hurts: false,
+    box: {
+      left: x + (facing > 0 ? from : -to),
+      right: x + (facing > 0 ? to : -from),
+      top: y - top,
+      bottom: y - bottom,
+    },
+  })
+  const ahead = Math.max(held.ahead, more.ahead)
+  const behind = Math.max(held.behind, more.behind)
+  const above = Math.max(held.above, more.above)
+  return [
+    boxFrom(-half - behind, half + ahead, height * 0.9, height * 0.4),
+    boxFrom(over[0], over[1], height + above, height * 0.9),
+  ]
+}
 
 const SINGS = ["scale", "yodel", "umbrella"]
 /** In the air any blow from beside her stops her. While she sings, one from above does. */
@@ -194,7 +258,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
    * there, or has hit him.
    */
   timber: {
-    windupSteps: 68,
+    windupSteps: 76,
     restSteps: TIMBER_REST,
     approach(foe, run) {
       settle(foe)
@@ -230,7 +294,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
    * knock those that stick in the floor back at the two.
    */
   scale: {
-    windupSteps: 46,
+    windupSteps: 62,
     restSteps: 84,
     strike(foe, run) {
       settle(foe)
@@ -238,9 +302,13 @@ const TURNS: Readonly<Record<string, Turn>> = {
       if (foe.moodSteps === 1) {
         const middle = (SCREEN_COLUMNS * CELL - (NOTES - 1) * NOTES_APART) / 2
         const from = middle - CELL / 2 + draw(run, CELL)
-        hangNotes(run, { from, count: NOTES, isUp: draw(run, 2) === 0 })
+        const isUp = draw(run, 2) === 0
+        hangNotes(run, { from, count: NOTES, isUp })
+        foe.aimY = isUp ? 1 : -1
       }
-      return foe.moodSteps > SUNG_STEPS
+      if (foe.moodSteps <= SUNG_STEPS) return false
+      foe.aimY = 0
+      return true
     },
   },
   /** Has him pump her. He says when it is over, or is kept from it. */
@@ -288,7 +356,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
   },
   /** Comes loose, and down. Be elsewhere, and jump the waves that she makes. */
   dive: {
-    windupSteps: 56,
+    windupSteps: 62,
     restSteps: 80,
     windup(foe, run) {
       foe.vy = 0
@@ -313,7 +381,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
   },
   /** Has only her own breath, and her voice breaks: jump it, or stay down. */
   yodel: {
-    windupSteps: 56,
+    windupSteps: 66,
     restSteps: 80,
     strike(foe, run) {
       settle(foe)
@@ -336,6 +404,20 @@ const TURNS: Readonly<Record<string, Turn>> = {
   },
 }
 
+/** Her last sign comes so long before she lets go, whatever she is about to do. */
+export const LAST_SIGN = 14
+/** How many steps she winds up for, as long as she doesn't hurry. */
+export const windupOf = (attack: string): number =>
+  TURNS[attack]?.windupSteps ?? 0
+/** How many steps are left of her wind-up. */
+export const stepsToStrike = (foe: Foe): number =>
+  windupOf(foe.attack) * paceOf(foe) - foe.moodSteps
+/** How far she has come in her scale, from 0 to 1, and which way it goes. */
+export const sungOf = ({ moodSteps, aimY }: Foe) => {
+  const part = (moodSteps - NOTE_WAITS) / (NOTES * NOTE_AFTER)
+  return { part: Math.max(0, Math.min(1, part)), way: aimY }
+}
+
 /** A tall tin organ pipe. She has the voice, and so she says that she is. */
 export const treble: FoeKind = {
   name: "Dame Treble",
@@ -350,6 +432,7 @@ export const treble: FoeKind = {
   flies: true,
   pace: paceOf,
   fury: furyOf,
+  parts: partsOf,
   isHarmless,
   softness,
   opening: (foe) => openingIn(foe, TURNS),

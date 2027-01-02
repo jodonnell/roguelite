@@ -1,6 +1,8 @@
 import { beats, breath, thump } from "../materials"
+import { LAST_SIGN, windupOf } from "@/src/sim/foes/treble"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { pitchOf } from "../scale"
-import { bar, later, noise, slower, type Synth, tone, vary } from "../synth"
+import { bar, later, noise, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 type Pipe = Readonly<{
@@ -38,70 +40,129 @@ const pipe = (
   noise(synth, { from: from * 2, to: to * 2, q: 6, loud: loud * 0.3, ...shape })
 }
 
+/** What she has seen takes her breath away. All that she does begins with this. */
+const gasp = (synth: Synth) =>
+  breath(synth, { from: 620, to: 1500, attack: 0.09, length: 0.04, loud: 0.3 })
+
+/**
+ * The stone in her tiara flashes, and it is heard as a tuning fork: always as long before
+ * she lets go, also when she hurries.
+ */
+const fork = (synth: Synth, attack: string) => {
+  const ahead = LAST_SIGN / (synth.pace ?? 1)
+  const after = (windupOf(attack) - ahead) / STEPS_PER_SECOND
+  bar(synth, { pitch: pitchOf("A6"), after, length: 0.24, loud: 0.3 })
+  bar(synth, { pitch: pitchOf("E6"), after, length: 0.2, loud: 0.13 })
+}
+
+/** A ring of hers that is pulled out, or pushed in again: tin on tin. */
+const slides = (synth: Synth, after: number, isOut: boolean, loud = 0.17) => {
+  const [from, to] = isOut ? [700, 1700] : [1500, 560]
+  noise(synth, { from, to, q: 3, after, attack: 0.05, length: 0.07, loud })
+}
+
+/** Her part of each wind-up between its start and its last sign. */
 const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
-  /** She leans, and her note leans with her. */
-  timber: (synth) =>
+  /** She sighs, leans back, and her note hangs there and trembles. */
+  timber(synth) {
+    slides(synth, 0.12, true)
     pipe(synth, {
-      from: 587,
-      to: 196,
-      attack: 0.1,
-      hold: 0.42,
-      length: 0.17,
-      loud: 0.3,
-    }),
+      from: 330,
+      to: 698,
+      after: 0.14,
+      attack: 0.16,
+      hold: 0.14,
+      length: 0.1,
+      loud: 0.24,
+    })
+    pipe(synth, {
+      from: 698,
+      to: 622,
+      after: 0.58,
+      attack: 0.06,
+      hold: 0.3,
+      length: 0.14,
+      loud: 0.28,
+    })
+  },
+  /** In with all of it, and then out with one ring for each note. */
   scale(synth) {
-    for (const [i, note] of ["D4", "F4", "A4", "D5", "F5"].entries()) {
+    slides(synth, 0.14, false)
+    breath(synth, {
+      from: 420,
+      to: 1050,
+      after: 0.16,
+      attack: 0.18,
+      length: 0.06,
+      loud: 0.34,
+    })
+    for (const [i, note] of ["D4", "F4", "A4", "D5"].entries()) {
+      const after = 0.43 + i * 0.105
+      slides(synth, after, true, 0.11)
       pipe(synth, {
         from: pitchOf(note),
-        after: i * 0.13,
-        length: 0.13,
+        after,
+        length: i === 3 ? 0.24 : 0.12,
         loud: 0.26,
       })
     }
   },
-  /** Her half of it: three times, and each time she is further off. */
+  /** Three strokes of his, and each time there is more in her. */
   chord(synth) {
-    for (const [i, bent] of [1, 1.03, 1.07].entries()) {
-      const at = { after: i * 0.26, attack: 0.07, length: 0.13, loud: 0.17 }
+    for (const [i, bent] of [1, 1.05, 1.12].entries()) {
+      const at = {
+        after: 0.14 + i * 0.22,
+        attack: 0.07,
+        length: 0.13,
+        loud: 0.15 + i * 0.03,
+      }
       pipe(synth, { from: pitchOf("A4") * bent, ...at })
       pipe(synth, { from: pitchOf("F4") / bent, ...at })
     }
   },
-  /** Up on his back, step by step. */
+  /** Up on his back, and then down into herself, as a spring. */
   skylark(synth) {
-    for (const [i, note] of ["A4", "D5", "A5"].entries()) {
-      pipe(synth, {
-        from: pitchOf(note),
-        after: i * 0.29,
-        attack: 0.12,
-        length: 0.14,
-        loud: 0.17,
-      })
+    pipe(synth, { from: 392, to: 784, attack: 0.16, length: 0.1, loud: 0.2 })
+    for (const [i, from] of [622, 466, 349].entries()) {
+      const after = 0.28 + i * 0.13
+      slides(synth, after, false)
+      pipe(synth, { from, to: from * 0.9, after, length: 0.1, loud: 0.18 })
     }
   },
-  /** She is stuck in the ceiling, and works herself loose. */
+  /** She pulls herself up at the ceiling, and it creaks. */
   dive(synth) {
-    for (const [i, after] of [0, 0.14, 0.27, 0.38, 0.48, 0.57].entries()) {
-      bar(synth, { pitch: i % 2 ? 622 : 523, after, length: 0.12, loud: 0.3 })
+    for (const [i, after] of [0.1, 0.26, 0.42, 0.58].entries()) {
+      const from = 330 * 1.19 ** i
+      pipe(synth, { from, to: from * 1.1, after, length: 0.12, loud: 0.2 })
       noise(synth, { from: 900, after, length: 0.05, loud: 0.17 })
+      slides(synth, after + 0.03, false, 0.1)
     }
   },
-  /** She only has her own breath now, and draws it. */
+  /** She only has her own breath now, and draws it, twice. */
   yodel(synth) {
     breath(synth, {
-      from: 480,
-      to: 1150,
-      attack: 0.28,
+      from: 380,
+      to: 900,
+      after: 0.14,
+      attack: 0.26,
       length: 0.06,
-      loud: 0.42,
+      loud: 0.4,
+    })
+    breath(synth, {
+      from: 600,
+      to: 1400,
+      after: 0.5,
+      attack: 0.3,
+      length: 0.06,
+      loud: 0.46,
     })
     pipe(synth, {
-      from: 294,
-      to: 440,
-      after: 0.34,
-      attack: 0.18,
-      length: 0.12,
-      loud: 0.3,
+      from: 220,
+      to: 370,
+      after: 0.5,
+      attack: 0.3,
+      length: 0.1,
+      loud: 0.2,
     })
   },
   /** She counts them in. */
@@ -109,20 +170,20 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
     for (const [i, note] of ["D4", "D4", "A4"].entries()) {
       pipe(synth, {
         from: pitchOf(note),
-        after: i * 0.26,
-        attack: 0.02,
-        length: 0.2,
+        after: 0.1 + i * 0.19,
+        length: 0.14,
         loud: 0.2,
       })
     }
   },
   /** The first drops, one by one and then all together. */
   umbrella(synth) {
-    const notes = ["A5", "F5", "C5", "D5", "A5", "F5", "D5", "A5", "C5"]
-    for (const [i, after] of beats(notes.length, 0.72, 1.7).entries()) {
+    slides(synth, 0.3, true)
+    const notes = ["A5", "F5", "C5", "D5", "A5", "F5", "D5"]
+    for (const [i, after] of beats(notes.length, 0.5, 1.7).entries()) {
       bar(synth, {
         pitch: pitchOf(notes[i]),
-        after,
+        after: after + 0.12,
         length: 0.15,
         loud: 0.14 + i * 0.022,
       })
@@ -130,18 +191,13 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
   },
 }
 
-/** She warns for longer before these than they were written for. */
-const LONGER = ["timber", "chord", "dive", "yodel"]
-const MUCH_LONGER = 1.34
-
 /** Dame Treble: whatever she does, she does it in tune. She thinks. */
 export const treble: Partial<FoeVoice> = {
-  windup: (synth, attack) =>
-    (WINDUPS[attack] ?? WINDUPS.scale)(
-      LONGER.includes(attack)
-        ? slower(synth, attack === "timber" ? MUCH_LONGER : 1.28)
-        : synth,
-    ),
+  windup(synth, attack) {
+    gasp(synth)
+    WINDUPS[attack]?.(synth)
+    fork(synth, attack)
+  },
   strike(synth, attack) {
     if (attack === "timber") {
       noise(synth, { from: 400, to: 1300, attack: 0.1, length: 0.1, loud: 0.3 })

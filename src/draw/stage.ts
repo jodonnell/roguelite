@@ -1,5 +1,12 @@
-import { Application, Assets, Container, Graphics } from "pixi.js"
+import {
+  Application,
+  Assets,
+  Container,
+  Graphics,
+  type WebGLRenderer,
+} from "pixi.js"
 import fontUrl from "@/assets/fonts/Grenze-SemiBold.woff2"
+import { leaveOutEmpty } from "./emptyShapes"
 import { quality } from "./glass/quality"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./size"
 import { writeAnew } from "./words"
@@ -38,6 +45,9 @@ export const createStage = async (onCard = () => {}): Promise<Stage> => {
     resolution: quality.resolution(innerWidth, devicePixelRatio),
     autoDensity: true,
   })
+  // There is none of it where a browser has no WebGL.
+  const { geometry } = app.renderer as Partial<WebGLRenderer>
+  if (geometry) leaveOutEmpty(geometry)
   document.body.appendChild(app.canvas)
   onCard()
   await Promise.race([written, late])

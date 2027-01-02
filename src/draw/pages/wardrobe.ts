@@ -563,7 +563,7 @@ export const createWardrobePage = (hands: Hands): Page => {
         size: 27,
         color: isBetter ? CREAM : PALE,
       })
-      panel.addChild(fitTo(line, wide + 10))
+      panel.addChild(fitTo(line, wide - 10))
       y += 34
     }
     if (felt.length > 0) y += 6
