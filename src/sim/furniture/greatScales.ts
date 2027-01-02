@@ -16,6 +16,7 @@ import {
   SLAM_SPEED,
 } from "@/src/sim/foes/hundredwightHeft"
 import { pressed } from "@/src/sim/foes/hundredwightFlights"
+import { CELL } from "@/src/sim/grid"
 import { type Hero, PLUNGE_SPEED } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { type FurnitureKind, type Ledge, type Piece, tell } from "./piece"
@@ -23,10 +24,10 @@ import { type FurnitureKind, type Ledge, type Piece, tell } from "./piece"
 const SIDES = [-1, 1] as const
 
 /** How strongly it comes down with the weapon first, and how much of a mere fall counts. */
-export const PLUNGE_FALL = 60
+const PLUNGE_FALL = 60
 const FALL_PART = 0.45
-/** Below this a pan only dips. */
-const LEAST_FORCE = 70
+/** Whoever jumps in comes down from so high. From lower a pan only dips. */
+export const LEAST_FALL = 1.2 * CELL
 /** What each little weight in the pan adds, and each thing that is brought along. */
 const OUNCE_FORCE = 50
 /** A door in it counts as much as two of them. */
@@ -95,7 +96,8 @@ const isStoodOn = ({ hero }: Run, scales: Piece, side: Direction) =>
 /** Where the scales come to rest by themselves. */
 const restOf = (run: Run, scales: Piece): number => {
   const him = himIn(run)
-  if (him && !heftOf(him).isUp) return heftOf(him).side
+  const his = him && SIDES.find((side) => isIn(him, side))
+  if (his) return his
   const onSide = (side: Direction) =>
     (isStoodOn(run, scales, side) ? LEANS : 0) +
     (hasDoor(run, scales, side) ? LEANS / 2 : 0) +
@@ -121,7 +123,7 @@ export const forceOf = (
 }
 
 /**
- * The scales of the weigh house. Whoever comes down hard in one pan throws up what is
+ * The scales of the weigh house. Whoever jumps into one pan throws up what is
  * in the other. `turn` is how they hang, and `vx` the side that has come down last.
  */
 export const greatScales: FurnitureKind = {
@@ -137,8 +139,9 @@ export const greatScales: FurnitureKind = {
   /** It is worth coming down in the pan that he isn't in. */
   asks(scales, run) {
     const him = himIn(run)
-    if (!him || heftOf(him).isUp || him.safeSteps > 0) return []
+    if (!him || him.safeSteps > 0) return []
     const side = flip(heftOf(him).side)
+    if (!isIn(him, flip(side))) return []
     const [x, y] = [panX(scales, side), panY(scales, side)]
     return [{ left: x - PAN_HALF, right: x + PAN_HALF, top: y - 8, bottom: y }]
   },
@@ -172,7 +175,7 @@ export const greatScales: FurnitureKind = {
     const fall = Math.max(0, panY(scales, side) - heftOf(him).top)
     const force = forceOf(run, scales, side, { fall, isPlunge })
     const at = { x: run.hero.x, y: panY(scales, side) }
-    if (isIn(him, side) || force < LEAST_FORCE) {
+    if (isIn(him, side) || !(isPlunge || fall >= LEAST_FALL)) {
       tell(run, scales, "dips", at)
       return
     }

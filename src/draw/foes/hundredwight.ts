@@ -1,5 +1,5 @@
 import { heftOf, OVER_STEPS } from "@/src/sim/foes/hundredwightHeft"
-import { OVER_FROM, speedUp } from "@/src/sim/foes/hundredwightFlights"
+import { speedUp } from "@/src/sim/foes/hundredwightFlights"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
   along,
@@ -291,6 +291,21 @@ const sweep: Glass = [
   },
 ]
 
+/** The boards that he has gone through, before his belly. */
+const HOLE = [-122, -104, -66, -40, 4, 44, 72, 108, 124]
+const splinters: Glass = HOLE.slice(1).map((right, i) => {
+  const left = HOLE[i]
+  const [high, lean] = [[38, 30, 46, 24, 40, 28, 48, 34][i], i < 4 ? -12 : 12]
+  return {
+    points: [left, 6, left + 4 + lean, -high * 0.6, (left + right) / 2 + lean, -high, right, 6], // prettier-ignore
+    colors: [i % 2 ? "#7a4a8a" : "#94609c"],
+    light: 0.95,
+    outer: 5,
+    isSharp: true,
+    painted: { deep: "#34184e", high: "#d8a8d0", round: 6 },
+  }
+})
+
 const arms = (near: number, far = near, nearFore = 0, farFore = nearFore) => ({
   nearArm: { turn: -near },
   farArm: { turn: far },
@@ -312,16 +327,22 @@ const turned = (turn: number) => ({
 })
 /** On his head he is a little lower, as his ring lies down beside it. */
 const LIES = 13
+/** So deep he goes into the floor. */
+const SINKS = 50
+
+/** So long he takes to tip over, slowly at first. */
+const TIPS_STEPS = 16
 
 /** How far he has turned over: 0 on his feet, and 1 on his head. */
 const overNow = (foe: Foe): number => {
   if (foe.attack === "over") {
     const left = (OVER_STEPS - foe.moodSteps) / 9
-    return Math.max(0, Math.min(1, left))
+    // Blows tip him over where he is. From a throw he comes down on his back.
+    const gone = heftOf(foe).height > 0 ? 1 : (foe.moodSteps / TIPS_STEPS) ** 2
+    return Math.max(0, Math.min(1, left, gone))
   }
   if (foe.attack !== "thrown") return 0
   const { height } = heftOf(foe)
-  if (height < OVER_FROM) return 0
   const speed = speedUp(height)
   const part = Math.max(0, Math.min(1, (foe.vy + speed) / (2 * speed)))
   return part * part * (3 - 2 * part)
@@ -407,7 +428,8 @@ export const hundredwight: FoeGlass = {
         "strike hang": mouth(mouths.glad),
         rest: mouth(mouths.sad),
         "rest thrown": mouth(mouths.round),
-        "rest reels": mouth(mouths.round),
+        "rest spent": mouth(mouths.round),
+        "rest stuck": mouth(mouths.round),
         "rest hugs": mouth(mouths.glad),
       },
     },
@@ -430,7 +452,8 @@ export const hundredwight: FoeGlass = {
         rest: eyesIn("tired"),
         "rest thrown": eyesIn("wide"),
         "rest over": eyesIn("dazed"),
-        "rest reels": eyesIn("dazed"),
+        "rest spent": eyesIn("tired"),
+        "rest stuck": eyesIn("wide"),
         "rest hugs": eyesIn("shut"),
       },
     },
@@ -484,6 +507,7 @@ export const hundredwight: FoeGlass = {
       shine: 0.5,
       glass: sweep,
     },
+    hole: { isLost: true, glass: splinters },
   },
   // Nothing of him flies about: `moonrise.ts` shows where he goes.
   poses: {
@@ -697,14 +721,26 @@ export const hundredwight: FoeGlass = {
       steps: 9,
       ease: easeOut,
     },
-    // On one leg, with both arms out, as on a wall that is too narrow.
-    "rest reels": {
+    // Bent over, with both hands on his knees.
+    "rest spent": {
       pose: {
-        ...arms(1.1, 1.1, -0.6),
-        brow: { y: -7 },
-        nearLeg: { turn: -0.55 },
+        ...arms(0.42, 0.42, -0.75),
+        all: { tall: -0.13, wide: 0.05, turn: 0.07 },
+        brow: { y: 7 },
+        mouth: { tall: 0.25 },
       },
-      steps: 6,
+      steps: 16,
+      ease: easeOut,
+    },
+    // In the floor up to his belly, and his arms look for something to hold on to.
+    "rest stuck": {
+      pose: {
+        ...arms(1.95, 1.95, 0.7),
+        brow: { y: -8 },
+        nearLeg: { wide: -1, tall: -1 },
+        farLeg: { wide: -1, tall: -1 },
+      },
+      steps: 4,
     },
     "rest over": {
       pose: {
@@ -729,7 +765,7 @@ export const hundredwight: FoeGlass = {
     const isWhirling = attack === "whirl" && mood === "strike"
     const round = moodSteps * 0.42
     const isLaden = cracks === 1
-    const { isBare, idea } = heftOf(foe)
+    const { isBare, idea, rocks } = heftOf(foe)
     const isTwirling = attack === "wake" && idea === "bowls"
     const grown = isTwirling
       ? GROWN
@@ -741,17 +777,22 @@ export const hundredwight: FoeGlass = {
     const all = turned(Math.PI * part)
     const isHugging = attack === "hugs"
     /** He rocks the little one, or sways because he can't help it. */
+    const isSpent = attack === "spent"
+    const isStuck = attack === "stuck"
+    const pant = isSpent ? Math.sin(time / 7) : 0
+    const flail = isStuck ? Math.sin(time / 4) * 0.35 : 0
+    // The nearer he is to tipping over, the further he rocks on his feet.
+    const rocking = isOver ? 0 : Math.sin(time / 7) * 0.17 * rocks ** 1.5
     const sway = isHugging
       ? Math.sin(time / 9) * 0.05
-      : attack === "reels"
-        ? Math.sin(moodSteps / 5) * 0.2
-        : 0
+      : rocking + (isStuck ? Math.sin(time / 8) * 0.05 : 0)
     return {
       all: {
         ...all,
         x: all.x + shiver,
-        y: all.y + LIES * part,
+        y: all.y + LIES * part + (isStuck ? SINKS : 0),
         turn: all.turn + sway,
+        tall: pant * 0.035,
       },
       hugged: { wide: isHugging ? 0.35 : -1, tall: isHugging ? 0.35 : 0 },
       body: { tall: breath * 0.008 },
@@ -767,6 +808,9 @@ export const hundredwight: FoeGlass = {
       sweep: isWhirling
         ? { wide: Math.min(0, moodSteps / 5 - 1) }
         : { wide: -1 },
+      hole: isStuck ? { y: -SINKS / SCALE } : { wide: -1, tall: -1 },
+      nearArm: { turn: -flail },
+      farArm: { turn: -flail },
       nearLeg: { turn: kick },
       farLeg: { turn: -Math.sin(time / 3.1 + 1.4) * 0.42 * part },
       firstCrack: { wide: cracks > 0 ? 0 : -1 },

@@ -20,10 +20,11 @@ export const WAKE_STEPS = 190
 export const OVER_STEPS = 100
 
 /**
- * What leaves him open for a while, besides lying on his back: coming down on his feet,
- * from a jump of his own or from a hop that was too small to turn him over, and a little one that somebody has sent home to him.
+ * What leaves him open for a while, besides lying on his back: he is out of breath after
+ * a row of attacks, somebody has sent a little one home to him, or he has come down
+ * beside the scales, and stands in the floor up to his belly.
  */
-export const DISTRACTED = { reels: 70, hugs: 84 } as const
+export const DISTRACTED = { spent: 80, hugs: 84, stuck: 110 } as const
 export const isDistraction = (
   attack: string,
 ): attack is keyof typeof DISTRACTED => attack in DISTRACTED
@@ -41,10 +42,21 @@ export type Heft = Readonly<{
   vy: number
   /** The highest place that he has been at since he left his pan. */
   from: number
-  /** How high the scales have thrown him, or 0 if he went up by himself. */
+  /** How high the scales have thrown him, or 0 if he wasn't thrown. */
   height: number
   /** How often he still does again what he does now. */
   left: number
+  /** What he does next, until he is out of breath. */
+  row: readonly string[]
+  /** The row that he did last, by its number, or -1. */
+  last: number
+  /** How far he rocks from blows in a row, from 0 to 1. At 1 he tips over. */
+  rocks: number
+  /** His health as he last looked, and for how long no blow has come. */
+  had: number
+  quiet: number
+  /** Where he is on the floor or over it, if that is beside the scales. */
+  beside: number | null
   /** The highest place that the hero has been at since it last went up. */
   top: number
   /** Where the hero came in. */
@@ -67,8 +79,6 @@ export const SLAM_SPEED = 0.3
  * who comes down in it.
  */
 const HOLD_STEPS = 26
-/** He is only met by it if it was so strong: no little hop throws up what weighs a hundred. */
-export const MEET_FORCE = 170
 
 const MIDDLE = SCREEN_WIDTH / 2
 
@@ -79,6 +89,19 @@ export const scalesIn = ({ rooms, at }: Run): Piece | undefined =>
 
 export const himIn = ({ rooms, at }: Run): Foe | undefined =>
   rooms[at].foes.find(({ kind }) => kind === "hundredwight")
+
+/** Whoever stands further from the middle than this is beside the scales. */
+const SCALES_END = PAN_ASIDE + PAN_HALF + CELL / 2
+/** There he comes down so far from the middle, as neither the wall nor the pan is there. */
+const BESIDE = { least: 9.7 * CELL, most: 12 * CELL } as const
+
+/** Where beside the scales he would come down on somebody there, or null if it is in a pan. */
+export const besideAt = (x: number): number | null => {
+  const aside = Math.abs(x - MIDDLE)
+  if (aside < SCALES_END) return null
+  const far = Math.max(BESIDE.least, Math.min(BESIDE.most, aside))
+  return MIDDLE + sideOf(x) * far
+}
 
 /** The middle of a pan. Without any scales he stays where he belongs. */
 export const panX = (scales: Piece | undefined, side: Direction, foe?: Foe) =>
@@ -104,6 +127,12 @@ export const heftOf = (foe: Foe): Heft =>
     from: foe.y,
     height: 0,
     left: 0,
+    row: [],
+    last: -1,
+    rocks: 0,
+    had: foe.health,
+    quiet: 0,
+    beside: null,
     top: foe.y,
     came: 0,
   }
@@ -114,8 +143,23 @@ export const setHeft = (foe: Foe, change: Partial<Heft>) => {
 
 /** He sits, stands or lies in his pan. */
 export const isIn = (foe: Foe, side: Direction) => {
-  const { side: his, isUp } = heftOf(foe)
-  return !isUp && his === side
+  const { side: his, isUp, beside } = heftOf(foe)
+  return !isUp && beside === null && his === side
+}
+
+/** He holds on to the chains until he jumps. For anything else he needs his hands. */
+const JUMPS: readonly string[] = ["heave", "leap", "hang"]
+/** Whether both of his hands are at the chains. Else the other pan throws him up. */
+export const isHoldingOn = (foe: Foe) =>
+  !heftOf(foe).isUp && (foe.mood === "idle" || JUMPS.includes(foe.attack))
+
+/** Whether somebody who comes down in this pan now throws him up, or has him met. */
+export const isWorthIt = (foe: Foe, side: Direction) => {
+  if (foe.safeSteps > 0 || foe.attack === "over" || foe.attack === "thrown")
+    return false
+  const { isUp, side: his, beside } = heftOf(foe)
+  if (beside !== null || his === side) return false
+  return isUp || !isHoldingOn(foe)
 }
 
 /**
@@ -130,9 +174,9 @@ export const isHeld = (scales: Piece, him: Foe | undefined) => {
 
 /** Whether his pan is on its way up, or waits for him up there, as he is in the air. */
 export const isMeeting = ({ vx, vy }: Piece, him: Foe) => {
-  const { isUp, side } = heftOf(him)
-  const isAway = isUp && him.attack !== "thrown"
-  return isAway && vx === flip(side) && vy >= MEET_FORCE
+  const { isUp, side, beside } = heftOf(him)
+  const isAway = isUp && beside === null && him.attack !== "thrown"
+  return isAway && vx === flip(side) && vy > 0
 }
 
 /** The little weights that lie in a pan. */

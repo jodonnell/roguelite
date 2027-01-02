@@ -4,13 +4,14 @@ import {
   flip,
   heftOf,
   himIn,
-  MEET_FORCE,
   PAN_ASIDE,
   PAN_HALF,
   panY,
   TRAVEL,
+  sideOf,
+  isWorthIt,
 } from "@/src/sim/foes/hundredwightHeft"
-import { PLUNGE_FALL } from "@/src/sim/furniture/greatScales"
+import { LEAST_FALL } from "@/src/sim/furniture/greatScales"
 import { SCREEN_WIDTH } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { mix } from "../between"
@@ -352,12 +353,11 @@ const TRYING = [
 const promiseOf = (run: Run, side: Direction, y: number): number => {
   const { hero } = run
   const him = himIn(run)
-  if (!him || hero.isGrounded || heftOf(him).isUp) return 0
-  if (heftOf(him).side === side || him.safeSteps > 0) return 0
+  if (!him || hero.isGrounded || !isWorthIt(him, side)) return 0
   const aside = Math.abs(hero.x - MIDDLE - side * PAN_ASIDE)
   if (aside > PAN_HALF || hero.y > y) return 0
   const fall = y - Math.min(heftOf(him).top, hero.y)
-  return Math.min(1, (fall + PLUNGE_FALL) / MEET_FORCE)
+  return Math.min(1, fall / LEAST_FALL)
 }
 
 /** So much of its light a thing keeps: of its blue a little more, as in the dark. */
@@ -370,9 +370,10 @@ const shadeOf = (part: number) => {
 const threatenedBy = (run: Run): Direction | null => {
   const him = himIn(run)
   if (!him || him.safeSteps > 0) return null
-  const { side, isUp } = heftOf(him)
-  if (him.attack === "leap" && him.mood === "windup") return flip(side)
-  if (him.mood !== "strike" || !isUp) return null
+  const { side, isUp, beside } = heftOf(him)
+  if (him.attack === "leap" && him.mood === "windup")
+    return beside === null ? flip(side) : sideOf(run.hero.x)
+  if (him.mood !== "strike" || !isUp || beside !== null) return null
   return ["leap", "hang", "heave"].includes(him.attack) ? side : null
 }
 
@@ -405,9 +406,9 @@ export const greatScales: FurnitureLook = {
       one.position.set(MIDDLE, PIVOT)
     }
     const rail = new Graphics()
-      .rect(MIDDLE - 470, RAIL - 6, 940, 12)
+      .rect(MIDDLE - 730, RAIL - 6, 1460, 12)
       .fill(INK)
-      .rect(MIDDLE - 466, RAIL - 3, 932, 6)
+      .rect(MIDDLE - 726, RAIL - 3, 1452, 6)
       .fill("#b87a2a")
     const hook = new Graphics()
     const plumbLine = createPlumbLine()
