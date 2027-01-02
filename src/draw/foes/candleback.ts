@@ -774,12 +774,12 @@ const HABITS: readonly ((at: number) => Habit)[] = [
     const out = at < SNEEZES_AT ? 0 : clamp((62 - at) / 26, 0, 1) ** 2
     return {
       head: {
-        turn: -0.2 * breath - 0.06 * catches + 0.34 * out,
+        turn: -0.16 * breath - 0.06 * catches + 0.34 * out,
         x: -16 * breath - 58 * out,
-        y: 8 * breath - 10 * out,
+        y: 11 * breath,
       },
       jaw: { turn: 0.34 * breath + 0.2 * out },
-      belly: { turn: -0.05 * breath + 0.03 * out, y: 5 * breath },
+      belly: { turn: -0.05 * breath + 0.03 * out, y: 5 * breath + 5 * out },
       shell: { turn: 0.05 * breath + 0.05 * out },
       farShell: { turn: 0.07 * breath + 0.08 * out },
       ...allFlames((i) => ({
