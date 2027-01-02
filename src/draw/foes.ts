@@ -49,7 +49,7 @@ import {
 } from "./moments/bossEnd"
 import { createHollowFigure } from "./hollow"
 import { type Lean, leanOf } from "./lucky/pose"
-import type { Pressed } from "./oomph/body"
+import type { Pressed } from "./blows/body"
 import { createPairsView, hungOf } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
@@ -139,7 +139,7 @@ const createFoeView = (foe: Foe) => {
       }
       fedFor = isFedUp(foe) ? fedFor + 1 : 0
       if (fedFor === 1) fedWay = -foe.facing
-      figure.step(foe, isFrozen)
+      figure.step(foe, isFrozen, isLord ? undefined : run.hero)
     },
     draw(foe: Foe, alpha: number) {
       // Lords have a hall of their own, where nobody loses them.

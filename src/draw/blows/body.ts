@@ -25,8 +25,8 @@ type Kind = Readonly<{
 }>
 
 /**
- * What a blow does to the body of a foe. It is flattest while the blow stops the game: it
- * used to stand there as if nothing had been, in the one moment in which all look at it.
+ * What a blow does to the body of a foe. It is flattest while the blow stops the game, as
+ * that is the one moment in which all look at it.
  */
 export const createBody = (how: Kind) => {
   const { much, direction, isDown, rings } = how
