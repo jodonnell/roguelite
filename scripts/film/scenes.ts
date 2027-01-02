@@ -8,6 +8,7 @@ import { blueprintScenes } from "./blueprints"
 import { bridegoneFilms } from "./bridegone"
 import { butlerflyFilms } from "./butlerfly"
 import { candleFilms } from "./candles"
+import { championFilms } from "./champions"
 import { clearedFilms } from "./clearing"
 import { crowdFilms } from "./crowds"
 import { dangerFilms } from "./dangers"
@@ -93,6 +94,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...bridegoneFilms,
   ...butlerflyFilms,
   ...candleFilms,
+  ...championFilms,
   ...clearedFilms,
   ...crowdFilms,
   ...dangerFilms,
