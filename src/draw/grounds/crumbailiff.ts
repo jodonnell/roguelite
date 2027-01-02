@@ -3,8 +3,8 @@ import { matAt, matOf, PIN_SIZE } from "@/src/sim/foes/crumbailiff"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Grid } from "@/src/sim/grid"
 import { mix } from "../between"
-import { WARNING } from "../foes/figure"
 import { disc } from "../foes/pieces"
+import { line, ring, wash } from "../glass/brush"
 import { preloadHalos } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart, preloadGlass } from "../glass/part"
@@ -15,17 +15,36 @@ import {
   type Ground,
   layStrip,
   SCALE,
-  warn,
 } from "./ground"
 
-/** The pin, seen from its end as it rolls. */
+const OVEN = "#ffb030"
+
+/** The pin, seen from its end as it rolls: its handle sticks out to who looks. */
 export const pin: Glass = [
-  disc(0, 0, 36, 36, "#d8a468", {
-    light: 1.1,
-    cut: (x, y) => Math.floor(((Math.atan2(y, x) + Math.PI) / Math.PI) * 3),
+  disc(0, 0, 40, 40, "#c87a42", {
+    light: 1.2,
+    outer: 6,
+    painted: {
+      high: "#ffdfa6",
+      deep: "#5a2040",
+      round: 10,
+      strokes: [
+        // Rings of a tree, and flour that has stuck to it.
+        line(ring(0, 0, 29), 2.4, { width: [2.4], strength: 0.45 }),
+        wash(ring(0, 0, 33, 33, 0.3, 1.7), 9, 0.9, "#fff6dc"),
+        wash(ring(0, 0, 33, 33, 3.3, 4.3), 8, 0.8, "#fff6dc"),
+      ],
+    },
   }),
-  disc(0, 0, 21, 21, "#f0c48a", { outer: 3, light: 1.15 }),
-  disc(0, 0, 9, 9, "#8a4a30", { outer: 3 }),
+  disc(0, 0, 19, 19, "#ffd884", {
+    outer: 4,
+    light: 1.35,
+    painted: { high: "#fffbe0", deep: "#a0501a", round: 7 },
+  }),
+  disc(5, 0, 8, 8, "#7a3a3a", {
+    outer: 3,
+    painted: { high: "#e09a62", round: 4 },
+  }),
 ]
 const MIDDLE = PIN_SIZE / 2
 
@@ -84,18 +103,14 @@ export const crumbailiff = (): Ground => {
       if (foe.reign) return
       const { grid, alpha } = scene
       mats.of(foe, grid)
-      const { mood, attack, moodSteps, facing } = foe
+      const { mood, attack, moodSteps } = foe
       const { view: rolling, glow, halo } = pins.of(foe, grid)
       const isRolling = mood === "strike" && attack === "roll"
       rolling.visible = isRolling
-      if (mood === "windup") {
-        const { left, right } = matOf(foe, grid)
-        const floor: At = (x) => matAt(foe, grid, x)
-        warn(scene, [foe.x, facing > 0 ? right : left], floor, moodSteps / 30)
-      }
       if (!isRolling) return
-      glow.alpha = 0.9
-      halo.tint = WARNING
+      // It is as hot as the oven that it was thrown from.
+      glow.alpha = 1
+      halo.tint = OVEN
       // It turns as far as it goes, and is drawn between its places.
       const was = lastPins.get(foe) ?? { step: -1, x: foe.aimX, from: foe.aimX }
       if (was.step !== moodSteps) {

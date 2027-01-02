@@ -16,7 +16,7 @@ import { usualDamage } from "./stats"
  */
 
 /** So many steps after it was done, all is done again, if nothing else is said. */
-export const ECHO_STEPS = 135
+export const ECHO_STEPS = 144
 /** What a blow of the echo takes from him, before all that makes blows harder. */
 const WORD = 56
 /** His own word takes so much more from him. */
