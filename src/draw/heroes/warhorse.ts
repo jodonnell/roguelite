@@ -23,6 +23,7 @@ import {
   HOOF,
   EYE,
 } from "./warhorseColors"
+import { horseFaces, looseOnHorse, warhorseLife } from "./warhorseLife"
 import { onFour } from "./warhorseOnFour"
 import { aim, type Change, fallenWith, hold, type Moves, once } from "./moves"
 
@@ -131,12 +132,12 @@ const kickedOut: Change = {
   ...hold(62, -34, -0.86),
   farHandX: 66,
   farHandY: -20,
-  nearLegX: -78,
-  nearLegY: -44,
-  nearLegTurn: 1.35,
-  farLegX: -88,
-  farLegY: -16,
-  farLegTurn: 1.15,
+  nearLegX: -106,
+  nearLegY: -52,
+  nearLegTurn: 1.5,
+  farLegX: -100,
+  farLegY: -18,
+  farLegTurn: 1.28,
 }
 
 const KNEELS_FROM = 140
@@ -303,9 +304,11 @@ const moves: Partial<Moves> = {
       {
         lean: -0.2,
         tall: 1.16,
-        bodyX: 20,
-        helmTurn: 0.06,
-        ...hold(14, -132, -1.4),
+        bodyX: 8,
+        helmX: -12,
+        helmTurn: -0.16,
+        // Before its nose, so that its face stays free.
+        ...hold(64, -118, -1.53),
         farHandX: 58,
         farHandY: -112,
         nearLegX: 10,
@@ -520,8 +523,7 @@ const MANE = [
   [-6, -90, -18, -80, -28, -62, -34, -36, -38, -12, -44, 12],
 ] as const
 
-/** The head of a chess piece, that has had enough of being moved. */
-const head: Glass = [
+const farEar: Glass = [
   {
     // The far ear.
     points: [14, -90, 22, -114, 34, -126, 42, -108, 42, -86],
@@ -529,40 +531,9 @@ const head: Glass = [
     outer: 4.5,
     painted: { deep: COAT_DEEP, high: COAT_LIGHT },
   },
-  {
-    // One arch, from the breast up over the poll and down to the nose.
-    points: [
-      -36, 12, -44, -28, -36, -70, -14, -97, 18, -100, 44, -82, 66, -58, 84,
-      -40, 91, -20, 82, -4, 62, 1, 44, -6, 34, -10, 30, 4, 10, 17, -14, 18,
-    ],
-    colors: [COAT],
-    light: 1.08,
-    outer: 5.5,
-    painted: {
-      deep: COAT_DEEP,
-      high: COAT_LIGHT,
-      round: 34,
-      hatch: 0.12,
-      grain: 1.1,
-      strokes: [
-        // The jaw is round, and the neck goes in under it.
-        wash([34, -8, 22, -12, 10, -22, 6, -38], 7, 0.3),
-        line([33, -9, 20, -14, 9, -26, 7, -40], 2.6, { strength: 0.75 }),
-        ...between(
-          [-32, -40, -26, -10, -12, 12],
-          [-12, -46, -6, -14, 12, 8],
-          3,
-          (points) => line(points, 2, { strength: 0.35 }),
-        ),
-        wash([-2, -8, 8, 0, 14, 8], 9, 0.35, "light"),
-        // A pale nose, soft enough to be patted, though nobody dares.
-        wash([64, -38, 78, -26, 80, -14], 24, 0.85, CREAM),
-        line([90, -14, 76, -9, 62, -10, 54, -14], 2.8, { strength: 0.9 }),
-        line([54, -14, 51, -18], 2, { strength: 0.7 }),
-        spot(round(80, -28, 3.6, 5), "#4a1a40", { strength: 0.9 }),
-      ],
-    },
-  },
+]
+/** It blows back at a gallop, and up in a fall. */
+const mane: Glass = [
   {
     // The mane is one great wave.
     points: [
@@ -600,6 +571,57 @@ const head: Glass = [
       ],
     },
   },
+]
+const nearEar: Glass = [
+  {
+    // The near ear, which is never still.
+    points: [-24, -84, -30, -108, -26, -124, -10, -112, 2, -92, -6, -84],
+    colors: [COAT],
+    outer: 4.5,
+    painted: {
+      deep: COAT_DEEP,
+      high: COAT_LIGHT,
+      strokes: [wash([-22, -112, -16, -98, -12, -90], 7, 0.6)],
+    },
+  },
+]
+
+/** The head of a chess piece, that has had enough of being moved. */
+const head: Glass = [
+  {
+    // One arch, from the breast up over the poll and down to the nose.
+    points: [
+      -36, 12, -44, -28, -36, -70, -14, -97, 18, -100, 44, -82, 66, -58, 84,
+      -40, 91, -20, 82, -4, 62, 1, 44, -6, 34, -10, 30, 4, 10, 17, -14, 18,
+    ],
+    colors: [COAT],
+    light: 1.08,
+    outer: 5.5,
+    painted: {
+      deep: COAT_DEEP,
+      high: COAT_LIGHT,
+      round: 34,
+      hatch: 0.12,
+      grain: 1.1,
+      strokes: [
+        // The jaw is round, and the neck goes in under it.
+        wash([34, -8, 22, -12, 10, -22, 6, -38], 7, 0.3),
+        line([33, -9, 20, -14, 9, -26, 7, -40], 2.6, { strength: 0.75 }),
+        ...between(
+          [-32, -40, -26, -10, -12, 12],
+          [-12, -46, -6, -14, 12, 8],
+          3,
+          (points) => line(points, 2, { strength: 0.35 }),
+        ),
+        wash([-2, -8, 8, 0, 14, 8], 9, 0.35, "light"),
+        // A pale nose, soft enough to be patted, though nobody dares.
+        wash([64, -38, 78, -26, 80, -14], 24, 0.85, CREAM),
+        line([90, -14, 76, -9, 62, -10, 54, -14], 2.8, { strength: 0.9 }),
+        line([54, -14, 51, -18], 2, { strength: 0.7 }),
+        spot(round(80, -28, 3.6, 5), "#4a1a40", { strength: 0.9 }),
+      ],
+    },
+  },
   {
     // The plate from its brow to its nose. It was made for a smaller horse.
     points: [
@@ -630,17 +652,6 @@ const head: Glass = [
     outer: 3.4,
     painted: { high: "#4a4aa8" },
   },
-  {
-    // The near ear, which is never still.
-    points: [-24, -84, -30, -108, -26, -124, -10, -112, 2, -92, -6, -84],
-    colors: [COAT],
-    outer: 4.5,
-    painted: {
-      deep: COAT_DEEP,
-      high: COAT_LIGHT,
-      strokes: [wash([-22, -112, -16, -98, -12, -90], 7, 0.6)],
-    },
-  },
 ]
 
 /** A knight's horse on its hind legs, with all that the knight left behind. */
@@ -658,6 +669,9 @@ const upright: HeroGlass = {
     hanging: [1.25, 0.8, 0.45, 0.2, 0.05].map((by) => Math.PI / 2 + by),
   },
   helm: head,
+  life: warhorseLife,
+  loose: looseOnHorse({ farEar, mane, nearEar }),
+  faces: horseFaces,
   // The plume of a knight who liked to be seen, though not by the enemy.
   hat: [
     {

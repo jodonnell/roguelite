@@ -6,6 +6,7 @@ import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { creep, easeIn, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
+import { isReeling } from "./reeling"
 import { NO_LEAD } from "./pieces"
 
 const CREAM = "#f6d890"
@@ -229,7 +230,7 @@ const isAlight = ({ alight }: Foe) => alight > 0
 
 const faceOf = (foe: Foe): string => {
   const { mood, moodSteps, attack } = foe
-  if (foe.isAsleep) return "shut"
+  if (foe.isAsleep || isReeling(foe)) return "shut"
   if (mood === "windup") return isDart(foe) ? "angry" : "wide"
   if (mood === "strike") return "angry"
   if (mood === "rest") return moodSteps < POPS_AT ? "dazed" : "tired"
@@ -476,8 +477,11 @@ export const leaflet: FoeGlass = {
     },
   },
   poses: {
-    // Like a bird on a sill, with its wings half open.
-    idle: { pose: wings(0.68), steps: 15 },
+    // Like an open book with feet: both of its pages are out, and it flaps them as it hops.
+    idle: {
+      pose: { ...wings(0.48), page: { wide: -0.03 } },
+      steps: 9,
+    },
     // Another takes aim: it lies flat on the floor, and looks up from there.
     "idle hush": {
       pose: {
@@ -663,7 +667,7 @@ export const leaflet: FoeGlass = {
     const flap = isGrounded
       ? Math.sin(time * 0.16) * (isCalm ? 0.07 : 0.03)
       : isHopping
-        ? clamp(down * 0.08, -0.3, 0.08) + Math.sin(time * 1.3) * 0.05
+        ? clamp(down * 0.11, -0.42, 0.26) + Math.sin(time * 1.3) * 0.05
         : 0
     const reaches = isHopping ? clamp(-down * 0.02, -0.06, 0.1) : 0
     /** Less and less is left of it. */
@@ -705,6 +709,9 @@ export const leaflet: FoeGlass = {
     const tugs = isStuck ? swell(moodSteps % 11, 3, 11) : 0
     const pants =
       mood === "rest" && isBird ? Math.sin(moodSteps * 0.9) * 0.12 : 0
+    // It is off the floor with fright, and its feet still run.
+    const jumps =
+      mood === "windup" && !isTrick(foe) ? swell(moodSteps, 0, 9) : 0
     const opens = isOpen(foe) ? Math.sin(time * 0.9) * 0.05 : 0
     return {
       all: { x: dance * 3 },
@@ -716,7 +723,7 @@ export const leaflet: FoeGlass = {
       }),
       page: {
         turn: pitch + hums + wags + (isHopping ? down * 0.022 : 0),
-        y: isHushed ? Math.sin(time * 0.5) * 0.8 : -tugs * 7,
+        y: isHushed ? Math.sin(time * 0.5) * 0.8 : -tugs * 7 - jumps * 30,
         wide: tugs * 0.14 - reaches * 0.6,
         tall: reaches,
       },
@@ -725,9 +732,19 @@ export const leaflet: FoeGlass = {
       jaw: { ...head, turn: head.turn + Math.max(0, pants) * 3 },
       eyes: head,
       corner: { turn: curls * 1.1 + opens * 3 },
-      leftFoot: { turn: kicks + (isHopping ? 0.3 - down * 0.08 : 0) },
-      rightFoot: { turn: -kicks + (isHopping ? 0.1 - down * 0.08 : 0) },
-      tail: { turn: flap * 1.4 },
+      leftFoot: {
+        turn:
+          kicks +
+          jumps * Math.sin(time * 1.5) +
+          (isHopping ? 0.3 - down * 0.08 : 0),
+      },
+      rightFoot: {
+        turn:
+          -kicks -
+          jumps * Math.sin(time * 1.5) +
+          (isHopping ? 0.1 - down * 0.08 : 0),
+      },
+      tail: { turn: flap * 0.6 },
       left: { turn: flap + opens + pants + dance * 0.3 - preens * 0.45 },
       right: { turn: -flap - opens - pants - dance * 0.3 },
     }

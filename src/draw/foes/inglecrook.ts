@@ -300,8 +300,6 @@ type Memory = {
   facing: number
   sinceTurn: number
   gait: number
-  health: number
-  sinceHurt: number
 }
 const memories = new WeakMap<Foe, Memory>()
 const remember = (foe: Foe, ahead: number): Memory => {
@@ -309,25 +307,31 @@ const remember = (foe: Foe, ahead: number): Memory => {
     facing: foe.facing,
     sinceTurn: 99,
     gait: 0,
-    health: foe.health,
-    sinceHurt: 99,
   }
   memories.set(foe, known)
   known.sinceTurn = known.facing === foe.facing ? known.sinceTurn + 1 : 0
   known.facing = foe.facing
-  known.sinceHurt = foe.health < known.health ? 0 : known.sinceHurt + 1
-  known.health = foe.health
   known.gait += ((ahead > 0.2 ? 1 : 0) - known.gait) * 0.12
   return known
 }
 
 type Stirs = NonNullable<FoeGlass["stirs"]>
 
-/** It squeezes its eyes shut for so many steps as it is hit. */
-const WINCES = 11
-/** 1 as it is hit, and soon 0 again. */
-const winceOf = (foe: Foe) =>
-  Math.exp(-(memories.get(foe)?.sinceHurt ?? 99) / 5)
+/** Clang: it hardly moves, but nothing that is loose on it stays where it was. */
+const winces: NonNullable<FoeGlass["winces"]> = ({ much, away }) => ({
+  body: { turn: away * much * 0.07, tall: -much * 0.04 },
+  top: { x: away * much * 15, y: much * 15, turn: away * much * 0.14 },
+  lid: { y: -much * 46, x: away * much * 12, turn: away * much * 0.75 },
+  pipe: { turn: away * much * 0.5, tall: -much * 0.15 },
+  elbow: { turn: away * much * 0.7 },
+  cap: { y: -much * 22 },
+  door: { turn: -much * 0.75 },
+  browNear: { y: -much * 7, turn: -much * 0.5 },
+  browFar: { y: -much * 7, turn: much * 0.5 },
+  smoke: { y: -much * 12, wide: much * 0.9, tall: much * 0.9 },
+  frontNear: { y: -much * 10, turn: -much * 0.3 },
+  backNear: { x: -much * 6 },
+})
 
 /** 0, then 1 from one time on until another, and softly so. */
 const during = (from: number, to: number, now: number, soft = 10) =>
@@ -367,36 +371,59 @@ const stands: Stirs = ({ foe, time, walked, ahead }) => {
   const simmers = during(345, 450, at, 40) * calm
   const rattle = Math.sin(time * 0.95) * simmers
   const breath = Math.sin(time * 0.05)
-  const wince = winceOf(foe)
+  /** It stands on one side, and after a while on the other. */
+  const leans = Math.sin(time * 0.031) * calm
   return {
     body: {
-      turn: -front * 0.14 + behind * 0.07 - swings * 0.1,
+      turn: -front * 0.14 + behind * 0.07 - swings * 0.1 + leans * 0.018,
       y: -Math.abs(rock) * 6,
-      tall: breath * 0.018 - sighs * 0.05 - swallows * 0.05,
-      wide: -breath * 0.012 + sighs * 0.035 + swallows * 0.03 - swings * 0.2,
+      tall:
+        breath * 0.02 -
+        sighs * 0.1 -
+        swallows * 0.09 +
+        simmers * 0.02 +
+        bite * 0.025,
+      wide:
+        -breath * 0.02 +
+        sighs * 0.035 +
+        swallows * 0.03 -
+        simmers * 0.03 -
+        bite * 0.015 -
+        swings * 0.2,
     },
     top: {
-      x: Math.sin(time * 0.031) * 3 * calm,
-      y:
-        breath * 4 +
-        bite * 4 +
-        swallows * 9 +
-        sighs * 9 -
-        simmers * 5 +
-        wince * 12,
-      turn: rock * 0.05 + bite * 0.03 + Math.sin(time * 0.031) * 0.035 * calm,
+      // Its upper half goes round as it chews, as the jaw of a cow does.
+      x: leans * 2 + Math.cos(at * 0.26) * chews * 4,
+      y: breath * 4 + bite * 6 + swallows * 13 + sighs * 12 - simmers * 2,
+      turn: rock * 0.05 + bite * 0.045 + leans * 0.03 + sighs * 0.03,
     },
-    maw: { wide: bite * 0.05, tall: -bite * 0.06, x: bite * 2 },
-    door: { turn: -Math.max(0, bite) * 0.1 - clatter * 0.05 },
+    maw: {
+      wide: bite * 0.08,
+      tall: -bite * 0.1,
+      x: bite * 3,
+      y: sighs * 7,
+    },
+    door: {
+      turn: -Math.max(0, bite) * 0.16 - clatter * 0.05 - simmers * 0.06,
+    },
     lid: {
-      y: -Math.abs(rattle) * 7 - Math.abs(clatter) * 8,
-      turn: rattle * 0.1 + clatter * 0.12,
+      y: -Math.abs(rattle) * 7 - Math.abs(clatter) * 8 - simmers * 4,
+      turn: rattle * 0.17 + clatter * 0.12,
     },
-    browNear: { y: sighs * 4 - simmers * 4, turn: bite * 0.08 },
-    browFar: { y: sighs * 4 - simmers * 4, turn: -bite * 0.08 },
-    pipe: { turn: breath * 0.06 - rock * 0.1, tall: breath * 0.04 },
-    elbow: { turn: Math.sin(time * 0.05 - 0.9) * 0.1 + sighs * 0.35 },
-    cap: { y: -Math.abs(rattle) * 5 },
+    browNear: {
+      y: sighs * 4 - simmers * 7 - swallows * 6,
+      turn: bite * 0.12 - sighs * 0.25,
+    },
+    browFar: {
+      y: sighs * 4 - simmers * 7 - swallows * 6,
+      turn: -bite * 0.12 + sighs * 0.25,
+    },
+    pipe: {
+      turn: breath * 0.07 - rock * 0.1 - leans * 0.1 - bite * 0.05,
+      tall: breath * 0.03 - sighs * 0.16,
+    },
+    elbow: { turn: Math.sin(time * 0.05 - 0.9) * 0.14 + sighs * 0.5 },
+    cap: { y: -Math.abs(rattle) * 6 },
     smoke: {
       y: breath * 3 - (sighs + simmers) * 9,
       wide: breath * 0.15 + (sighs + simmers) * 0.5,
@@ -459,26 +486,52 @@ const swallowsAll: Stirs = ({ foe }) => {
   }
 }
 
+/** In which step of its rest it burps. */
+const BURPS = 25
 /** It pants with its tongue out, or coughs, and its lid jumps each time. */
 const pants: Stirs = ({ foe }) => {
   remember(foe, 0)
   const { moodSteps, attack } = foe
   const beat = Math.sin(moodSteps * 0.24)
   const later = Math.sin(moodSteps * 0.24 - 1)
+  // Halfway through that, something comes up again.
+  const isFull = attack === "" && moodSteps < HANGS
+  const queasy = isFull ? during(13, BURPS, moodSteps, 7) : 0
+  const burp = isFull ? during(BURPS, BURPS + 11, moodSteps, 3) : 0
   const cough =
     attack === "" || moodSteps < 14
       ? 0
       : Math.max(0, Math.sin(moodSteps * 0.25)) ** 4
   return {
-    body: { tall: beat * 0.028 - cough * 0.07, turn: cough * 0.07 },
-    top: { y: beat * 4 + cough * 12 + winceOf(foe) * 10, turn: later * 0.02 },
-    maw: { tall: later * 0.05 },
-    door: { turn: later * 0.08 - cough * 0.5 },
-    tongue: { tall: beat * 0.07, turn: later * 0.14 },
-    lid: { y: -cough * 20, turn: cough * 0.3 },
-    cap: { y: -cough * 15 },
-    pipe: { tall: cough * 0.2 },
-    smoke: { y: -cough * 14, wide: cough * 0.7, tall: cough * 0.7 },
+    body: {
+      tall: beat * 0.055 - cough * 0.07 + queasy * 0.1 - burp * 0.12,
+      wide: -beat * 0.008 - queasy * 0.05,
+      turn: cough * 0.07 - queasy * 0.01 + burp * 0.03,
+    },
+    top: {
+      y: beat * 9 + cough * 12 - queasy * 10 + burp * 10,
+      turn: later * 0.02 - queasy * 0.03,
+    },
+    maw: { tall: later * 0.1 - queasy * 0.14 + burp * 0.12, x: burp * 3 },
+    door: { turn: later * 0.12 - cough * 0.5 - burp * 0.35 },
+    tongue: {
+      tall: beat * 0.12 - queasy * 0.4 + burp * 0.45,
+      turn: later * 0.2,
+    },
+    browNear: { y: -queasy * 8 },
+    browFar: { y: -queasy * 8 },
+    lid: {
+      y: -cough * 20 - burp * 22 - Math.max(0, beat) * 4,
+      turn: cough * 0.3 + burp * 0.4,
+    },
+    cap: { y: -cough * 15 - burp * 14 },
+    pipe: { tall: cough * 0.2 + burp * 0.3 - queasy * 0.1, turn: later * 0.08 },
+    elbow: { turn: later * 0.12 - burp * 0.15 },
+    smoke: {
+      y: -cough * 14 - burp * 12,
+      wide: cough * 0.7 + burp * 0.9 - queasy * 0.3,
+      tall: cough * 0.7 + burp * 0.9 - queasy * 0.3,
+    },
   }
 }
 
@@ -716,6 +769,7 @@ export const inglecrook: FoeGlass = {
         idle: eyesIn("sly"),
         wide: eyesIn("wide"),
         shut: eyesIn("shut"),
+        hurt: eyesIn("shut"),
         angry: eyesIn("angry"),
         rest: eyesIn("tired"),
         slammed: eyesIn("dazed"),
@@ -723,9 +777,6 @@ export const inglecrook: FoeGlass = {
       wears(foe) {
         const { mood, moodSteps, attack, isAsleep } = foe
         if (isAsleep) return "shut"
-        const sinceHurt = memories.get(foe)?.sinceHurt ?? WINCES
-        if (sinceHurt < WINCES && (mood === "idle" || mood === "rest"))
-          return "shut"
         if (mood === "windup") {
           if (moodSteps < FLATTENS || moodSteps >= UNLATCHES) return "wide"
           return moodSteps < STRETCHES ? "shut" : "angry"
@@ -795,6 +846,7 @@ export const inglecrook: FoeGlass = {
       points: Math.PI / 2,
       looks: {
         idle: door("idle"),
+        hurt: door("windup"),
         windup: door("windup"),
         rest: door("rest"),
       },
@@ -820,18 +872,23 @@ export const inglecrook: FoeGlass = {
       steps: 18,
       ease: overshoot,
     },
-    // It starts: something is there that one could eat.
+    // It starts, rears up and toots as a kettle does: there is something to eat.
     windup: {
       pose: {
-        ...lifted(7),
-        ...brows(10, -0.12),
+        ...lifted(9, { x: -5, turn: -0.06 }),
+        ...brows(12, -0.3),
         neck: { wide: -0.9 },
-        elbow: { turn: -0.2 },
-        cap: { y: -4 },
-        lid: { y: -16, turn: 0.2 },
-        smoke: HIDDEN,
+        eyes: { wide: 0.25, tall: 0.45, y: -4 },
+        body: { x: 5, turn: -0.17, wide: -0.06 },
+        frontNear: { y: -20, x: 6, turn: -0.75 },
+        frontFar: { y: -12, x: 8, turn: -0.45 },
+        pipe: { tall: -0.2, turn: -0.15 },
+        elbow: { turn: 0.5 },
+        lid: { y: -18, x: -4, turn: 0.5 },
+        smoke: { y: -22, tall: 0.9, wide: 0.9 },
       },
       steps: 5,
+      ease: easeOut,
       next: [
         {
           // All that is in it goes out through its pipe, until it is flat.
@@ -1071,6 +1128,7 @@ export const inglecrook: FoeGlass = {
     },
   },
   stirs: (moment) => stirsIn(moment.foe)(moment),
+  winces,
   glow: { color: "#2c8a5a", floor: "#ffb04a" },
   splinters: [ENAMEL, ENAMEL_LIGHT, BRASS, IRON, EMBER],
 }

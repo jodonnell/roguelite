@@ -703,6 +703,7 @@ export const puddlewick: FoeGlass = {
         shut: lamps(EYES, "shut"),
         dazed: lamps(EYES, "dazed"),
         tired: lamps(EYES, "tired"),
+        hurt: lamps(EYES, "shut"),
       },
     },
     farBrow: { ...ON_IT, on: "face", at: [26, -25], gazes: 3, glass: brow(13) },
@@ -735,6 +736,7 @@ export const puddlewick: FoeGlass = {
         windup: mouth(8, 11, true),
         strike: mouth(13, 11, true),
         rest: mouth(6, 8),
+        hurt: mouth(9, 12, true),
       },
     },
     pool: {
@@ -1022,6 +1024,19 @@ export const puddlewick: FoeGlass = {
       ],
     },
   },
+  // Soft as it is, it bends about the blow, and its head comes after: up go its sleeves.
+  winces: ({ much, away }) => ({
+    skirt: { turn: -away * much * 0.05, wide: much * 0.1, tall: -much * 0.08 },
+    trunk: { turn: away * much * 0.3, tall: -much * 0.1, wide: much * 0.05 },
+    neck: { turn: -away * much * 0.6, tall: much * 0.1 },
+    head: { turn: away * much * 0.55, y: -much * 5 },
+    nearBrow: { y: -much * 8, turn: -much * 0.4 },
+    farBrow: { y: -much * 8, turn: much * 0.4 },
+    nose: { tall: much * 0.7, turn: away * much * 0.9 },
+    nearSleeve: { turn: much * 1.5 },
+    farSleeve: { turn: -much * 1.7 },
+    flame: { turn: away * much * 1.1, tall: -much * 0.45 },
+  }),
   stirs({ foe, time }): Record<string, Shift> {
     const { mood, moodSteps, attack } = foe
     const flicker = {

@@ -36,7 +36,7 @@ const OUNCES_APART = 13
 const OUNCE_SIZE = 44
 const OUNCE_FLIGHT = 64
 const OUNCE_PULL = 0.34
-const OUNCE_DAMAGE = 22
+const OUNCE_DAMAGE = 18
 /** They jump out of him, and not off the top of him. */
 const OPENS_AT = 150
 

@@ -49,7 +49,7 @@ const FLINGS_HIGHEST = 770
 
 const WAVE_SIZE = 56
 const WAVE_SPEED = 10.5
-const WAVE_DAMAGE = 38
+const WAVE_DAMAGE = 30
 
 export const antic = (foe: Foe, run: Run, what: string, y = foe.y) =>
   run.events.push({ type: "antic", foe: foe.kind, what, x: foe.x, y })
