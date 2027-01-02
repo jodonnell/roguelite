@@ -116,19 +116,18 @@ const fightsFrom = (part: number, hero: HeroName, steps: number): Scene => {
 const standsBy = (hero: HeroName, steps: number): Scene => {
   const run = walkIn("tollcrab", hero, 3)
   const hands = createOneThing(run, "strikes")
-  return {
-    game: gameOf(run),
-    steps,
-    step: () => {
-      run.hero.health = run.stats.health
-      stepRun(run, hands.input())
-    },
+  const [crab] = run.rooms[run.at].foes
+  const step = () => {
+    run.hero.health = run.stats.health
+    stepRun(run, hands.input())
   }
+  while (crab.attack !== "clap") step()
+  return { game: gameOf(run), steps, step }
 }
 
 /** The Tollcrab, before a family that has beaten it twice. */
 export const tollcrabFilms: Readonly<Record<string, () => Scene>> = {
-  "tollcrab-claps": () => standsBy("bellguard", 600),
+  "tollcrab-claps": () => standsBy("magpie", 110),
   "tollcrab-swings": () => fightsFrom(0.66, "bellguard", 840),
   "tollcrab-bare": () => fightsFrom(0.33, "warhorse", 1300),
   "tollcrab-guest": () => meets("guest", "bellguard", guest, 480),
