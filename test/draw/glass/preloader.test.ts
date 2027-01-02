@@ -62,7 +62,7 @@ describe("the preloader", () => {
       () => 0,
       ahead,
     )
-    const end = ahead.begin()
+    const end = ahead.begin("room")
     preloader.want("helm")
     preloader.want("sword")
     preloader.work({ ms: 1 })

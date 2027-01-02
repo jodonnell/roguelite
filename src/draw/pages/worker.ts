@@ -12,7 +12,10 @@ const send = (painted: PaintedPlate) => {
   postMessage(painted, { transfer: buffers })
 }
 
-/** Paints the page whose name it is sent, if it wasn't before, and sends it back. */
+/**
+ * Paints the page whose name it is sent, if it wasn't before, and sends it back. It sends
+ * null once it is ready for the next one.
+ */
 addEventListener("message", ({ data: name }: MessageEvent<PlateName>) => {
   const answer = async () => {
     const found = await kept.find(name)
@@ -21,6 +24,7 @@ addEventListener("message", ({ data: name }: MessageEvent<PlateName>) => {
     const written = found ? null : writePlate(painted)
     send(painted)
     if (written) await kept.keep(name, written)
+    postMessage(null)
   }
   answer().catch((error: unknown) => {
     // Only what is thrown outside of a promise is heard where the page is waited for.

@@ -118,7 +118,7 @@ export const createPreloader = <Key, Result>(
       let one = next()
       while (one && now() - from < one.most && sent < mostSent) {
         const { job } = one
-        job.end ??= ahead?.begin() ?? (() => {})
+        job.end ??= ahead?.begin("picture") ?? (() => {})
         const { done, value } = job.pieces.next()
         if (!done) {
           if (typeof value === "number") sent += value

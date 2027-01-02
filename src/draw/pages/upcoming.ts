@@ -28,7 +28,7 @@ export const NEXT: Readonly<
   title: ["heirs", "opening", "options", "daily", "chronicle"],
   opening: [],
   heirs: ["title", "upgrades"],
-  upgrades: ["wardrobe", "gate"],
+  upgrades: ["gate", "wardrobe"],
   wardrobe: ["upgrades"],
   gate: ["upgrades"],
   summary: ["heirs"],
@@ -80,15 +80,17 @@ export const createUpcoming = (
 
   return {
     /**
-     * Has the page painted that is `wanted`, then what may come `next`, and then the rest.
-     * Whoever looks at the title may do so for long, so that only one is urgent there.
+     * Has the page painted that is `wanted`, then what it leads to, what else may come
+     * `next`, and then the rest. Whoever looks at the title may do so for long, so that
+     * only one is urgent there.
      */
     paint(next: readonly PageName[], wanted: PageName | null) {
       if (isAllBegun) return
       const first = hasFamily ? "heirs" : "opening"
-      const near = wanted === "title" ? ([first] as const) : next
+      const leadsTo = wanted ? NEXT[wanted] : next
+      const near = wanted === "title" ? ([first] as const) : leadsTo
       const urgent: readonly PageName[] = wanted ? [wanted, ...near] : near
-      const names = platesOf(inOrder([...urgent, ...next]))
+      const names = platesOf(inOrder([...urgent, ...leadsTo, ...next]))
       isAllBegun = !painter.want(names, platesOf(urgent))
     },
     /** Whether the page that is seen stays for now. The title itself is never waited for. */

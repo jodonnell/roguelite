@@ -3,7 +3,7 @@ import { createAhead } from "@/src/draw/glass/ahead"
 test("what isn't needed yet is painted one thing at a time", () => {
   const ahead = createAhead()
   expect(ahead.mayBegin("page")).toBe(true)
-  const end = ahead.begin()
+  const end = ahead.begin("page")
   expect(ahead.mayBegin("page")).toBe(false)
   end()
   expect(ahead.mayBegin("page")).toBe(true)
@@ -11,11 +11,18 @@ test("what isn't needed yet is painted one thing at a time", () => {
 
 test("who ends twice frees only its own place", () => {
   const ahead = createAhead()
-  const end = ahead.begin()
-  ahead.begin()
+  const end = ahead.begin("page")
+  ahead.begin("page")
   end()
   end()
   expect(ahead.mayBegin("page")).toBe(false)
+})
+
+test("a page doesn't wait for pictures, which are small", () => {
+  const ahead = createAhead()
+  ahead.begin("picture")
+  expect(ahead.mayBegin("page")).toBe(true)
+  expect(ahead.mayBegin("picture")).toBe(false)
 })
 
 test("pictures wait for rooms, and rooms for pages", () => {

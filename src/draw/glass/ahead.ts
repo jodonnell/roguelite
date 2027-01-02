@@ -7,7 +7,7 @@ type Who = (typeof WHO)[number]
 
 export type Ahead = Readonly<{
   /** Called as anything is begun on another thread, and what it gives once that is done. */
-  begin: () => () => void
+  begin: (who: Who) => () => void
   /** Says whether there is something that this one would paint ahead. */
   wait: (who: Who, isWaiting: boolean) => void
   /** Whether this one may begin something that isn't needed yet. */
@@ -15,18 +15,19 @@ export type Ahead = Readonly<{
 }>
 
 /**
- * Has what isn't needed yet painted one thing at a time, over all threads, and only while
- * nothing is painted that is: whoever looks at the title needs the computer for that.
+ * Has what isn't needed yet painted one thing at a time, over all threads, and not before
+ * what is: whoever looks at the title needs the computer for that. Pictures are small and
+ * many, so a page or a room doesn't wait for them, and they wait for all else.
  */
 export const createAhead = (): Ahead => {
-  let busy = 0
+  const busy = { page: 0, room: 0, picture: 0 }
   const waiting = new Set<Who>()
   return {
-    begin() {
-      busy += 1
+    begin(who) {
+      busy[who] += 1
       let isDone = false
       return () => {
-        if (!isDone) busy -= 1
+        if (!isDone) busy[who] -= 1
         isDone = true
       }
     },
@@ -35,7 +36,8 @@ export const createAhead = (): Ahead => {
       else waiting.delete(who)
     },
     mayBegin: (who) =>
-      busy === 0 &&
+      busy.page + busy.room === 0 &&
+      (who !== "picture" || busy.picture === 0) &&
       !WHO.slice(0, WHO.indexOf(who)).some((other) => waiting.has(other)),
   }
 }

@@ -31,8 +31,10 @@ const createVisit = (hasFamily: boolean, takes = PAINTING) => {
         const look = () => {
           if (time < until) return
           working.delete(look)
-          const event = { data: {} } as MessageEvent<PaintedPlate>
-          worker.onmessage?.call(worker as Worker, event)
+          for (const data of [{} as PaintedPlate, null]) {
+            const event = { data } as MessageEvent<PaintedPlate | null>
+            worker.onmessage?.call(worker as Worker, event)
+          }
         }
         working.add(look)
         most = Math.max(most, working.size)

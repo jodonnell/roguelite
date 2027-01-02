@@ -102,7 +102,7 @@ export const createPainters = (
       const [job] = waiting.splice(0, 1)
       const name = nameOf(job)
       const from = castle
-      const end = ahead.begin()
+      const end = ahead.begin("room")
       busy.set(worker, name)
       worker.onmessage = ({ data }: MessageEvent<Result>) => {
         if (from === castle) painted.set(name, data)

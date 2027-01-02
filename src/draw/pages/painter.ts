@@ -51,24 +51,30 @@ export const createPagePainter = (
   const begin = (name: PlateName) => {
     rest.begin()
     const worker = idle.pop() ?? create()
-    const end = ahead.begin()
+    const end = ahead.begin("page")
     begun.add(name)
     busy += 1
-    const finish = (painted: PaintedPlate | null) => {
-      busy -= 1
-      end()
+    const show = (painted: PaintedPlate | null) => {
+      if (done.has(name)) return
       done.add(name)
       onDone(name, painted)
+    }
+    const finish = () => {
+      busy -= 1
+      end()
       if (busy === 0) rest.rest()
     }
-    worker.onmessage = ({ data }: MessageEvent<PaintedPlate>) => {
+    worker.onmessage = ({ data }: MessageEvent<PaintedPlate | null>) => {
+      if (data) return show(data)
+      // It has put the page away for the next visit too.
       idle.push(worker)
-      finish(data)
+      finish()
     }
     // The page stays plain, but can still be read and used.
     worker.onerror = () => {
       worker.terminate()
-      finish(null)
+      show(null)
+      finish()
     }
     worker.postMessage(name)
   }
