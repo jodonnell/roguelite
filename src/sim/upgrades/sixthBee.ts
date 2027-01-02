@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const sixthBee: Upgrade = {
   name: "The Sixth Bee, and a Friend",
   does: "Two more bees fight for you.",
-  joke: "They all have names. The new ones are all Edgar.",
+  joke: "The new ones are all called Edgar.",
   brings: ["You have seven bees.", "You have nine bees."],
   branch: "beekeeper",
   place: 1,

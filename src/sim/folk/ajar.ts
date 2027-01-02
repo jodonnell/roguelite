@@ -181,7 +181,7 @@ export const ajar: Folk = {
   ],
   keepsake: {
     name: "Supper, Kept Warm",
-    does: "Each room gives you 4 health when you first step into it, from now on.",
+    does: "Each new room gives you 4 health, from now on.",
     warmth: 4,
   },
   remembers: {

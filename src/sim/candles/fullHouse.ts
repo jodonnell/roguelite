@@ -9,7 +9,7 @@ export const CHAMPIONS = 3
  */
 export const fullHouse: Candle = {
   name: "The Full House",
-  rule: "More enemies attack at once. Three champions are there, too.",
+  rule: "More enemies attack at once. There are also three champions.",
   riches: 0.05,
   flame: "#ffd45a",
 }

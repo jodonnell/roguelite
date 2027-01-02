@@ -48,9 +48,9 @@ export const tellPrints = (
   }
   const what = isOne ? nameOfPrint(first) : `${prints.length} blueprints home`
   const least = Math.min(...prints.map(({ tier }) => PRICES[tier]))
-  const one = isOne ? "it is made" : "one is made"
+  const one = isOne ? "make it for" : "make one for"
   return least <= gold
-    ? `${what}: ${least} gold, and ${one}`
+    ? `${what}: ${one} ${least} gold`
     : `${what}: ${least - gold} gold short`
 }
 

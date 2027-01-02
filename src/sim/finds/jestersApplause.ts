@@ -7,7 +7,7 @@ export const CLAP_STEPS = 300
 /** Its tally is for how many steps they still clap. */
 export const jestersApplause: Find = {
   name: "Applause for a Jester",
-  line: "Kept in a tin since his last joke, which was not his best.",
+  line: "Kept in a tin since his last joke.",
   does: "Spells double your damage for 5 seconds.",
   more: "A hit that does double damage is a crit.",
   theme: "spells",

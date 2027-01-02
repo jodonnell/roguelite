@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const partingWord: Upgrade = {
   name: "The Parting Word",
   does: "Your swings fly on as blades of light.",
-  joke: "It always has to have the last one.",
+  joke: "It has to have the last one.",
   brings: [
     "Each swing flies a short way.",
     "They fly farther, and hit harder.",

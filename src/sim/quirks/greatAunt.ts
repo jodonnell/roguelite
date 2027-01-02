@@ -7,8 +7,7 @@ const THROWN_UP = 9
 
 export const greatAunt: Quirk = {
   name: "Chairwoman Comes Along",
-  blurb:
-    "Come back to life once. The late chairwoman takes 20% of all gold, needed or not.",
+  blurb: "Die, and get up again once. Her ghost takes 20% of all gold.",
   change(stats) {
     stats.goldShare *= 0.8
   },

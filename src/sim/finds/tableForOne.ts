@@ -32,7 +32,7 @@ const quake = (run: Run) => {
 
 export const tableForOne: Find = {
   name: "A Table for One",
-  line: "It has never served anybody who could still use the chair.",
+  line: "The chair is no longer needed.",
   does: "Get hurt: grow giant, with double damage.",
   more: "It lasts 10 seconds. Your landings shake the floor.",
   theme: "thorns",
