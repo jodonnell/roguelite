@@ -13,8 +13,16 @@ import { cutWays, lanternsOf, type Way } from "./doors"
 import { type Footing, planFootings } from "./footing"
 import { cutFront } from "./front"
 import { greats } from "./greats"
+import { overRoofs } from "./roofs"
 import { cutHall } from "./hall"
-import { atNight, createTally, cutHomeWindows, frontOf, nightly } from "./homes"
+import {
+  atNight,
+  createTally,
+  cutHomeWindows,
+  frontOf,
+  isOpenAir,
+  nightly,
+} from "./homes"
 import { layerArea, type LayerName, toLayer, toRoom } from "./layers"
 import { scatter } from "./noise"
 import {
@@ -27,6 +35,7 @@ import {
   spansOf,
 } from "./shapes"
 import { lifting, receding } from "./recede"
+import { cutMasts, cutRooftops } from "./rooftops"
 import { createSheet, type Glass, type Cutter, type Sheet } from "./sheet"
 import { cutLips, cutStone } from "./stone"
 import { type Bay, cutWall } from "./wall"
@@ -352,8 +361,19 @@ const moodAt = (mood: Mood, home: number | undefined): Mood => {
   }
 }
 
+/** Out of doors there is none of what a wall or a ceiling would have to hold. */
+const OPEN_AIR: Character = {
+  window: null,
+  hasNave: false,
+  hasSlabs: false,
+  hasLamps: false,
+  hasRoses: false,
+  boards: null,
+}
+
 /** What takes up so much of a room is its far wall, or the sky. */
 const FAR_PART = 0.25
+const WALL_PART = 0.13
 
 /**
  * The great fields that a room cuts for itself go on the sheet of the far wall, so that
@@ -365,6 +385,8 @@ const farBehind =
     far: Cutter,
     cells: Cells,
     note: (points: Points, glass: Glass, isFar: boolean) => void,
+    /** Out of doors there is no wall, whatever the room is like elsewhere. */
+    hasNoWall: boolean,
   ): Cutter =>
   (points, glass) => {
     const reach = (at: 0 | 1) => {
@@ -372,6 +394,7 @@ const farBehind =
       return Math.max(...along) - Math.min(...along)
     }
     const part = (reach(0) * reach(1)) / (cells.width * cells.height)
+    if (hasNoWall && part >= WALL_PART && !glass.shines) return
     note(points, glass, part >= FAR_PART)
     if (part < FAR_PART) return near(points, glass)
     const { cut, light } = glass
@@ -436,7 +459,12 @@ export const cutRoom = ({
   home,
 }: RoomPlan): RoomGlass => {
   const cells = createCells(grid)
-  const character: Character = (name && characters[name]) ?? {}
+  const isOpen = isOpenAir(home)
+  const own = name && ((isOpen && overRoofs[name]) || characters[name])
+  const character: Character = {
+    ...own,
+    ...(isOpen && { ...OPEN_AIR, ...(own?.isOpenAir && own) }),
+  }
   const { hues, hasNave = true, hasSlabs = true, hasLamps = true } = character
   /** Its walls and its stone may be its own. All else is as around it. */
   const mood = moodAt(
@@ -491,13 +519,14 @@ export const cutRoom = ({
     0.16 *
       Math.exp(-((x - onWall.x) ** 2 / 420000 + (y - onWall.y) ** 2 / 200000))
   const { x, y, width, height } = layerArea("wall", cells)
-  wall.cut(box(x, y, width, height), {
-    colors: mood.wall,
-    light: wallLight,
-    unlit: 0.62,
-    cut: shards(118, seed),
-    inner: 2,
-  })
+  if (!isOpen)
+    wall.cut(box(x, y, width, height), {
+      colors: mood.wall,
+      light: wallLight,
+      unlit: 0.62,
+      cut: shards(118, seed),
+      inner: 2,
+    })
   const behind = receding(wall.cut)
   if (hasNave) {
     const bays = findBays(cells, isAtWindow).map((bay) => {
@@ -559,8 +588,17 @@ export const cutRoom = ({
     looks?.ledges.find(
       (one) => one.row === row && one.column >= from && one.column < to,
     )?.word
+  if (isOpen) cutMasts(receding(ground.cut), cells, footings)
   const tally = createTally(cells)
-  const back = receding(farBehind(ground.cut, wall.cut, cells, tally.note))
+  const back = receding(
+    farBehind(
+      ground.cut,
+      wall.cut,
+      cells,
+      tally.note,
+      isOpen && !character.isOpenAir,
+    ),
+  )
   character.back?.(home === undefined ? back : nightly(back, home), seed)
   // With a nave there are windows enough.
   if (home !== undefined && !hasNave && !hasWindow) {
@@ -605,8 +643,10 @@ export const cutRoom = ({
     hasStairs: looks?.slopes === "stairs",
     hasNiches: character.hasRoses ?? true,
     stoneCut: character.stoneCut,
+    isOpen,
   }
-  cutStone(stone)
+  if (isOpen) cutRooftops(stone)
+  else cutStone(stone)
   character.front?.(
     honest(cells, lifting(ground.cut), receding(ground.cut)),
     seed,

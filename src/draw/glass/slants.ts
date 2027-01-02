@@ -119,11 +119,14 @@ type Trims = Readonly<{
   lipTop: number
   lipHeight: number
   hasStairs: boolean
+  /** Out of doors what slants overhead is cloud, and has no trimming. */
+  isOpen: boolean
 }>
 
 export const cutSlants = (sheet: Sheet, cells: Cells, trims: Trims) => {
-  const { lip, rim, lipTop, lipHeight, hasStairs } = trims
+  const { lip, rim, lipTop, lipHeight, hasStairs, isOpen } = trims
   for (const { points, isRoof } of runsIn(cells)) {
+    if (isRoof && isOpen) continue
     if (isRoof) {
       // Two courses follow it: a dark one, and a pale one at its edge.
       sheet.cut(bandAlong(points, -52, -20), {

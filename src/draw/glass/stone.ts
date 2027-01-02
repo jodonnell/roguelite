@@ -32,6 +32,8 @@ type StoneOptions = Readonly<{
   hasNiches: boolean
   /** How it is cut, if it isn't laid in courses. */
   stoneCut?: Cut
+  /** Whether it is out of doors: see `rooftops.ts`. */
+  isOpen: boolean
 }>
 
 /** How light stone is, by how many cells it is to the open. The wall is lighter. */
@@ -526,7 +528,13 @@ const cutCracks = ({ sheet, cells, seed }: StoneOptions) => {
 }
 
 /** The gold on all that is solid, over whatever a room is trimmed with. */
-export const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
+export const cutLips = ({
+  sheet,
+  cells,
+  mood,
+  hasStairs,
+  isOpen,
+}: StoneOptions) => {
   const { isStone, at } = cells
   const tops = cells.stretches(
     (column, row) =>
@@ -579,6 +587,7 @@ export const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
     lipTop: LIP_TOP,
     lipHeight: LIP_HEIGHT,
     hasStairs,
+    isOpen,
   })
 }
 
