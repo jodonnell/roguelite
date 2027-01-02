@@ -2,6 +2,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { WINDUP } from "@/src/sim/foes/lumbago"
 import type { FoeGlass } from "./figure"
 import { BONES } from "./lumbagoPoses"
+import { HURT, isReeling } from "./reeling"
 
 /*
  * All of a Lumbago that moves by itself: how it shuffles and turns round, its little
@@ -71,8 +72,9 @@ export const lightLook = ({ mood, moodSteps, isAsleep }: Foe): string => {
 }
 
 /** What its eyes say. */
-export const eyesLook = ({ mood, moodSteps, isAsleep }: Foe): string => {
-  if (isAsleep) return "shut"
+export const eyesLook = (foe: Foe): string => {
+  const { mood, moodSteps, isAsleep, attack } = foe
+  if (isAsleep || attack === HURT) return "shut"
   if (mood === "idle") return "idle"
   if (mood === "strike") return "shut"
   if (mood === "rest") return moodSteps < 84 ? "dazed" : "idle"
@@ -87,7 +89,9 @@ export const handLook = ({ mood, moodSteps }: Foe): string =>
     ? "idle"
     : mood
 
-export const mouthLook = ({ mood, moodSteps, isAsleep }: Foe): string => {
+export const mouthLook = (foe: Foe): string => {
+  const { mood, moodSteps, isAsleep, attack } = foe
+  if (attack === HURT) return "ow"
   if (isAsleep || mood === "idle") return "idle"
   if (mood === "strike") return "ow"
   if (mood === "rest") return moodSteps < 84 ? "ow" : "idle"
@@ -152,6 +156,18 @@ const looksUp: Habit = (pose, at) => {
 }
 /** It does one of them each time that it stops. */
 const HABITS = [rubs, nodsOff, looksUp]
+
+/** And if it stands there for long, the next one after so many steps. */
+const HABIT_EVERY = 190
+
+/** The blow rattles up through it, from bone to bone. */
+const jolts = (pose: Pose, { stunSteps }: Foe) => {
+  const much = Math.min(1, stunSteps / 12)
+  BONES.forEach((name, i) => {
+    pose[name] = { x: Math.sin(stunSteps * 1.3 + i * 1.5) * 4.5 * much }
+  })
+  pose.shade = { turn: Math.sin(stunSteps * 0.8) * 0.16 * much }
+}
 
 /** How much further back each of these is turned as it still looks the other way. */
 const MIRRORED: Readonly<Record<string, number>> = {
@@ -222,9 +238,14 @@ export const stirs: Stirs = ({ foe, time, walked }) => {
   const last = lookAt(foe, time)
   if (mood === "windup") windsUp(pose, moodSteps)
   else if (mood === "rest") rests(pose, moodSteps)
+  else if (isReeling(foe)) jolts(pose, foe)
   else if (mood === "idle" && !foe.isAsleep) {
     if (foe.vx !== 0) walks(pose, walked)
-    else HABITS[last.stops % HABITS.length](pose, time - last.stoodAt, time)
+    else {
+      const since = time - last.stoodAt
+      const which = last.stops + Math.floor(since / HABIT_EVERY)
+      HABITS[which % HABITS.length](pose, since % HABIT_EVERY, time)
+    }
     turnsRound(pose, turnLeft(last, time))
   }
   const sway = Math.sin(time * 0.045)
