@@ -428,8 +428,13 @@ export const mortarboard: FoeGlass = {
     glasses: { y: -much * 5, turn: away * much * 0.2 },
     tassel: { turn: away * much * 1.2 },
   }),
-  stirs({ foe: { mood, moodSteps, isAsleep }, time }): Pose {
+  stirs({ foe: { mood, moodSteps, isAsleep, vx }, time }): Pose {
     if (isAsleep) return {}
+    // It has no feet, and goes from one edge to the other.
+    if (mood === "idle" && Math.abs(vx) > 1) {
+      const step = Math.sin(time * 0.3)
+      return { all: { turn: step * 0.13, y: -Math.abs(step) * 9 } }
+    }
     if (mood === "idle") {
       // Round and round it goes, while it thinks.
       const round = Math.sin(time * 0.09)

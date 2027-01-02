@@ -511,8 +511,13 @@ export const blunderbust: FoeGlass = {
     nearBrow: { y: -much * 7 },
     farBrow: { y: -much * 7 },
   }),
-  stirs({ foe: { mood, moodSteps, isAsleep }, time }): Pose {
+  stirs({ foe: { mood, moodSteps, isAsleep, vx }, time }): Pose {
     if (isAsleep) return {}
+    // It has no feet, and goes from one edge to the other.
+    if (mood === "idle" && Math.abs(vx) > 1) {
+      const step = Math.sin(time * 0.3)
+      return { all: { turn: step * 0.13, y: -Math.abs(step) * 9 } }
+    }
     if (mood === "idle") {
       // He turns his better side to everybody.
       return {

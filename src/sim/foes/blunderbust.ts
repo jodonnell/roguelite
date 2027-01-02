@@ -86,12 +86,14 @@ export const blunderbust: FoeKind = {
   height: HEIGHT,
   health: 30,
   // It is of stone, and stands where it was put.
-  weight: 3,
+  weight: 5,
   touch: 9,
   gold: 12,
   // Two at once from both sides would leave no step that is right.
   oneAtATime: true,
   enough: 1,
+  // It only leaves its place if nobody else is left.
+  comesLast: true,
   // Those that one would rather not jump into.
   goesWith: ["fortywink", "lonesole", "buttress", "omnibus", "slipsmith"],
   parts: partsOf,

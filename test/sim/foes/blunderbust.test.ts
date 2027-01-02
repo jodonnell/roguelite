@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
 import { SHUTS_EYES_AT, WINDUP_STEPS } from "@/src/sim/foes/blunderbust"
 import { CELL } from "@/src/sim/grid"
+import { hurtFoe } from "@/src/sim/hurt"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
@@ -102,6 +103,17 @@ describe("the blunderbust", () => {
     play(run, {}, STEPS_PER_SECOND)
     expect(bust.mood).toBe("rest")
     expect(bust.x).toBe(x)
+  })
+
+  it("stands so firmly that no blow stops or moves it as it winds up", () => {
+    const run = runIn(ROOM)
+    const one = bustOf(run)
+    playUntil(run, () => one.mood === "windup")
+    const { x } = one
+    hurtFoe(run, one, 1, 1, { isMighty: true })
+    play(run, {}, 5)
+    expect(one.mood).toBe("windup")
+    expect(one.x).toBeCloseTo(x, -1)
   })
 
   it("is no harder to fell than others of its size", () => {

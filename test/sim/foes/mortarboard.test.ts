@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
 import { NEAREST, WINDUP_STEPS } from "@/src/sim/foes/mortarboard"
 import { CELL } from "@/src/sim/grid"
+import { hurtFoe } from "@/src/sim/hurt"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const ROOM = `
@@ -95,6 +97,36 @@ describe("the mortarboard", () => {
     expect(mortarOf(run).strikes).toBe(0)
   })
 
+  it("throws it out of a niche that is hardly higher than itself", () => {
+    const run = thrown(`
+####################
+#..................#
+#.........##########
+#..................#
+#..................#
+#..@..........µ....#
+####################
+`)
+    playUntil(run, ({ hero, stats }) => hero.health < stats.health)
+  })
+
+  it("keeps its place out of sight, and comes only once nobody else is left", () => {
+    const rows = ROOM.trim().split("\n")
+    const wide = rows.map(
+      (row) => row.slice(0, 9) + row[9].repeat(40) + row.slice(9),
+    )
+    const run = runIn(wide.join("\n"))
+    const mortar = mortarOf(run)
+    const { x } = mortar
+    const other = createFoe("candleback", 7, x + 2 * CELL, mortar.y)
+    other.stunSteps = 1e6
+    run.rooms[run.at].foes.push(other)
+    play(run, {}, 5 * STEPS_PER_SECOND)
+    expect(mortar.x).toBe(x)
+    run.rooms[run.at].foes = [mortar]
+    playUntil(run, () => mortar.x < x - 3 * CELL, {}, 10 * STEPS_PER_SECOND)
+  })
+
   it("can do nothing to whoever is right at it, and stays where it is", () => {
     const run = runIn(ROOM)
     const mortar = mortarOf(run)
@@ -110,6 +142,17 @@ describe("the mortarboard", () => {
     run.hero.safeSteps = 1e5
     playUntil(run, (now) => !isFlying(now))
     expect(run.shots).toEqual([])
+  })
+
+  it("stands so firmly that no blow stops or moves it as it winds up", () => {
+    const run = runIn(ROOM)
+    const one = mortarOf(run)
+    playUntil(run, () => one.mood === "windup")
+    const { x } = one
+    hurtFoe(run, one, 1, 1, { isMighty: true })
+    play(run, {}, 5)
+    expect(one.mood).toBe("windup")
+    expect(one.x).toBeCloseTo(x, -1)
   })
 
   it("is no harder to fell than others of its size", () => {
