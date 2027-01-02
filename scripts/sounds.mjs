@@ -14,6 +14,7 @@
  *   npm run sounds pieces castle     only this one of them
  *   npm run sounds areas             each area while nobody fights: its air, steps and music
  *   npm run sounds areas air         only its air
+ *   npm run sounds areas page        writes docs/sounds/area-sounds/index.html, to listen to them
  *   npm run sounds played            a bot fights lords and walks through the castle, as one hears it
  *   npm run sounds played walk-quiet-floor   only this one of them
  *
@@ -29,11 +30,20 @@ import { createServer } from "vite"
 import { SCENES } from "./sounds/scenes.mjs"
 import { encodeEqually } from "./sounds/equally.mjs"
 import { pageOf } from "./sounds/listen.mjs"
+import { writeLivePage } from "./sounds/live.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const out = process.env.OUT ?? `${root}node_modules/.cache/sounds`
 const words = process.argv.slice(2)
 const isWithPages = words.includes("pages")
+
+if (words.includes("areas") && words.includes("page")) {
+  const folder = `${root}docs/sounds/area-sounds`
+  await mkdir(folder, { recursive: true })
+  await writeLivePage(root, `${folder}/index.html`)
+  console.log(`${folder}/index.html`)
+  process.exit()
+}
 
 const server = await createServer({
   root,

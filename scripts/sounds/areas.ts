@@ -11,13 +11,17 @@ import type { Told } from "./playing"
 
 type Heard = "air" | "music" | "steps"
 
-const PIECES: readonly PieceName[] = [
+export const PIECES: readonly PieceName[] = [
   "castle",
   "quietFloor",
   "underRoof",
   "overRoofs",
   "whereWritten",
 ]
+/** How it is turned up when the game is played for the first time. */
+export const FIRST_VOLUME = { all: 8, music: 8, sounds: 10 }
+/** In seconds: so many feet come down, and then it jumps, lands, and stands still. */
+export const WALK = { feet: 13, apart: 0.28, falls: 0.5, rests: 1.9 } as const
 /** A foot comes down every so many steps. */
 const STRIDE = 17
 /** It walks for so long out of so many steps, and jumps at the end. */
