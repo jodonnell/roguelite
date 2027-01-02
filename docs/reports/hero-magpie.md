@@ -31,8 +31,9 @@ That is the one sentence she is played by now. No new key and no new gauge. Ever
 | 60 full halls: cleared, lives lost in each | 90%, 0.27 | 97%, 0.23 |
 
 **To know**
-- Six fights with one lord are few: Huffkin and Dame Treble may as well be at half. The goose of the drying loft stays her worst, with 5 of 16 (2 before).
+- After the newest `main`, with its new fights, she wins 38 of 66. Six fights with one lord are few: Huffkin and Dame Treble may as well be at half. The goose of the drying loft stays her worst, with 5 of 16 (2 before).
 - I have only measured the sounds, and heard none. What the key plucks out of the air without a dash is plain loot. When it was a stolen attack too, hammering on the key beat the Hundredwight.
 - `meWhenNew.test.ts` no longer holds how often the bot is hit while it swings: her dash takes those blows away now.
 - Shared lines changed: a stat `throwsBack` in `stats.ts`, a condition in `test/bot/bot.ts`, her demo in `plays.ts`, and `isBehind` left the demos, as nothing used it.
 - Outside my job: the mark of a hit lies flat also when a hero strikes upwards, for all heroes (`src/draw/effects/hits.ts`).
+- Outside my job too: `test/sound/areas.test.ts` fails now and then. The rooftop bell (4.1) picks one of a few towers and 1 to 3 strokes, and two rolls can match.
