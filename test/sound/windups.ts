@@ -7,6 +7,7 @@ import { ATTACKS as NOBODYS } from "@/src/sim/foes/nobodyAttacks"
 import { ATTACKS as STENOTAPH } from "@/src/sim/foes/stenotaphAttacks"
 import { ATTACKS as TOLLCRAB } from "@/src/sim/foes/tollcrabAttacks"
 import { ATTACKS as TALLBOYAR } from "@/src/sim/foes/tallboyarAttacks"
+import { PULLS } from "@/src/sim/foes/tapewyrm"
 import type { LordName } from "@/src/sim/lords"
 
 /*
@@ -71,7 +72,7 @@ export const WINDUP_STEPS: Readonly<Record<string, number>> = {
   // From where the cloth is in his hand
   "butlerfly cloth": 46,
   "battledore return": 14,
-  "tapewyrm reel": 44,
+  "tapewyrm reel": PULLS.ends,
   "huffkin barge": 68,
   "huffkin puffs": 54,
   "huffkin chord": 60,

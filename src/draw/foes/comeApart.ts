@@ -376,7 +376,11 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   // All air, to the last.
   sockdolager: { most: "sails", but: { clatters: ["hoop"], bursts: ["cuff"] } },
-  tapewyrm: { most: "springs", but: { clatters: ["pins"] }, apart: 4 },
+  tapewyrm: {
+    most: "springs",
+    but: { clatters: ["pin1", "pin2", "pin3", "pin4", "pin5"] },
+    apart: 4,
+  },
   // It ends as most eggs do: fried.
   yolkel: {
     most: "clatters",
