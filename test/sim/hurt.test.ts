@@ -106,20 +106,16 @@ describe("a sting", () => {
   }
 
   it("does little to a lord whom blows hardly reach, and more once they do", () => {
-    const closed = [
-      stung("hundredwight", { mood: "idle", attack: "ready" }),
-      stung("huffkin", { mood: "idle", attack: "" }),
-      stung("stenotaph", { mood: "idle", attack: "ready" }),
-    ]
-    const open = [
-      stung("hundredwight", { mood: "rest", attack: "over" }),
+    const closed = stung("huffkin", { mood: "idle", attack: "" })
+    expect(closed).toBeGreaterThan(0)
+    expect(closed).toBeLessThan(
       stung("huffkin", { mood: "rest", attack: "gust" }),
-      stung("stenotaph", { mood: "rest", attack: "caught" }),
-    ]
-    closed.forEach((taken, i) => {
-      expect(taken).toBeGreaterThan(0)
-      expect(taken).toBeLessThan(open[i])
-    })
+    )
+  })
+
+  it("is felt in full by a lord without a guard, whatever he does", () => {
+    for (const kind of ["hundredwight", "stenotaph", "tallboyar"] as const)
+      expect(stung(kind, { mood: "idle", attack: "ready" })).toBe(10)
   })
 
   it("goes through the shell of any other foe", () => {

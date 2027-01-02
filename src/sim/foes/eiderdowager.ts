@@ -70,7 +70,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.67,
     pace: 0.9,
-    fury: 1,
+    fury: 1.05,
     idleSteps: 12,
     fresh: ["hem", "honk"],
     attacks: ["hem", "honk", "quills", "tuck", "pillows"],
@@ -88,7 +88,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.34,
     pace: 0.82,
-    fury: 1.05,
+    fury: 1.13,
     idleSteps: 10,
     fresh: ["leak", "moult"],
     attacks: ["leak", "moult", "honk", "hem", "tuck"],
@@ -208,7 +208,7 @@ export const eiderdowager: FoeKind = {
   ...PLUMP,
   health: HEALTH,
   weight: 40,
-  touch: 31,
+  touch: 29,
   gold: 220,
   isBoss: true,
   flies: true,

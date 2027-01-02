@@ -68,7 +68,7 @@ const PHASES: readonly Phase[] = [
     idleSteps: 7,
     fresh: ["leap", "ounces", "leap", "heave"],
     attacks: ["leap", "ounces", "heave", "whirl"],
-    fury: 1,
+    fury: 1.05,
   },
   {
     from: 0.34,
