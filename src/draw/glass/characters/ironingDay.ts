@@ -100,7 +100,7 @@ export const ironingDay: Character = {
   back(cut) {
     slab(cut, [1, 0, 31, 17], {
       colors: ["#744a6c", "#805472", "#684264", "#8a5c74"],
-      light: glow(16, 9, 11, 0.26, 0.58),
+      light: glow(16, 9, 11, 0.26, 0.5),
       unlit: 0.62,
       cut: strips(0, 96),
       inner: 2.4,
