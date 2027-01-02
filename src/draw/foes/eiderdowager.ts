@@ -97,7 +97,6 @@ const feathers = (
 export const eiderdowager: FoeGlass = {
   scale: 0.7,
   scatters: 2.6,
-  tells: true,
   trick: ["cap"],
   parts: {
     farLeg: {

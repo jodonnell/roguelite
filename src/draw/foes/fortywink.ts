@@ -94,7 +94,6 @@ const tail = (top: number, end: number) => ({
 /** A pillow that is fast asleep, and wants to stay so. */
 export const fortywink: FoeGlass = {
   scale: 1,
-  tells: true,
   parts: {
     smear: {
       at: [0, MIDDLE - 4],

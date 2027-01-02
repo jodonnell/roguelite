@@ -251,7 +251,6 @@ const looksNow = (foe: Foe): string => {
 /** A tailor's tape that has read about dragons, and walks as an inchworm does. */
 export const tapewyrm: FoeGlass = {
   scale: TAPEWYRM_SCALE,
-  tells: true,
   grimaces: true,
   // All of its tape would be squashed with it.
   gives: 0,

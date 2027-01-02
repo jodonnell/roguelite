@@ -397,7 +397,6 @@ const brows = (up: number, frown: number) => ({
 /** A windsock that has come off its pole, and has never looked back. */
 export const sockdolager: FoeGlass = {
   scale: 1.2,
-  tells: true,
   trick: ["hoop"],
   gives: 0.35,
   parts: {

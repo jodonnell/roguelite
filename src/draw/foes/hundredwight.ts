@@ -1420,7 +1420,6 @@ const habits = (foe: Foe, time: number): Pose => {
  */
 export const hundredwight: FoeGlass = {
   scale: 1,
-  tells: true,
   scatters: 2.4,
   gives: 0.7,
   glow: { color: MOON, floor: "#ffd890" },

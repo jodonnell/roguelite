@@ -3,19 +3,13 @@ import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { FoeName } from "@/src/sim/foes"
 import type { Grid } from "@/src/sim/grid"
-import { isBentOnIt } from "@/src/sim/foes/stubborn"
-import { isRed, kindOf } from "@/src/sim/stepFoes"
-import { mix, mixColors, placeOf } from "../between"
+import { kindOf } from "@/src/sim/stepFoes"
+import { mix, placeOf } from "../between"
 import { FOE_EDGE, tiredLight } from "../clear"
 import { EMBER } from "../danger/hot"
 import { createBandHalo, createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
-import {
-  createBand,
-  createPart,
-  createRibbon,
-  type WarmPart,
-} from "../glass/part"
+import { createBand, createPart, createRibbon, type Part } from "../glass/part"
 import { createSpill, type Glow } from "../glass/spill"
 import { OPEN_LIGHT } from "../open/sign"
 import type { Pressed } from "../blows/body"
@@ -156,11 +150,6 @@ export type FoeGlass = Readonly<{
   trick?: readonly string[]
   /** The parts that keep blows off: these light up as one does nothing. */
   guards?: readonly string[]
-  /**
-   * Its body tells by itself what it is about to do, large enough to be seen from afar.
-   * So it isn't flooded with red, and doesn't tremble by itself as it winds up.
-   */
-  tells?: boolean
   /** It pulls a face of its own as it is hit, so its eyes are left as that has them. */
   grimaces?: boolean
   /** Whether it hangs in the air now: then what reaches down from it doesn't lift it. */
@@ -237,18 +226,8 @@ const FOUND: Glow = { color: "#a070e0", floor: "#e0b0ff" }
 const ARRIVES = 32
 /** How dark it is while it sleeps. */
 const SLEEPING_LIGHT = 0.74
-/** The red of who winds up, and of who strikes: that hurts by touch, and nothing else. */
-export const WARNING = "#ff2f14"
-export const STRIKING = "#ff1c0a"
-const WARMING_STEPS = 9
 /** Whoever begins to wind up ducks by so much first: the eye goes to what moves. */
 const DUCKS = 0.15
-/** The edge of a foe is red so much sooner than it is as bright as it gets. */
-const REDDENS = 2.5
-/** So much of the light within it is red then. The rest tells who it is. */
-const GLOWS = 0.66
-/** And so much on one that no blow stops any more, before it winds up again. */
-const SMOULDERS = 0.4
 /** How much a foe swells with every breath while it rests. */
 const PANTING = 0.035
 /** And while it sleeps. */
@@ -297,7 +276,7 @@ const picturesIn = (parts: readonly FoePart[]): Glass[] =>
     ...Object.values(looks),
   ])
 
-/** All that glows with danger, and so needs a glow of its own. */
+/** All that has a glow of its own around it. */
 export const glowingOf = ({ parts }: FoeGlass): Glass[] =>
   picturesIn(
     Object.values(parts).filter(({ bends, isInner }) => !bends && !isInner),
@@ -365,7 +344,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
   const thick = curls ? sizeOf(picturesIn([part])[0]) : { width: 0, height: 0 }
   const half = thick.height / 2
   const spine = createSpine(curls ?? 0, thick.width)
-  const shown: WarmPart[] = []
+  const shown: Part[] = []
   const faces: Record<string, Container> = {}
   const halos: Container[] = []
   /** All that is laid along its spine, and what shows whether it is seen now. */
@@ -616,9 +595,6 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     flash(isFlashing: boolean) {
       for (const picture of shown) picture.flash(isFlashing)
     },
-    warm(part: number) {
-      for (const picture of shown) picture.warm(part)
-    },
     /** The one glass that it is, if it can be broken. */
     brittle: (): Glass | undefined =>
       curls
@@ -671,8 +647,7 @@ type Fall = Readonly<{
 
 export type FoeFigure = Readonly<{
   view: Container
-  /** A blow has hit it, that goes this way. */
-  /** One of many small hits lights it up for a shorter time. */
+  /** A blow has hit it, that goes this way. One of many small ones lights it up for less long. */
   hit: (
     direction: number,
     isSmall?: boolean,
@@ -688,9 +663,9 @@ export type FoeFigure = Readonly<{
   bear: (isFlashing: boolean) => void
   /** A blow presses it out of its shape, for as long as this is told. */
   press: (how: Pressed | null) => void
-  /** How bright the edge is by which one finds a foe, from 0 to 1. */
-  /** It has just hit the hero: it has all of its light, and its edge is red. */
+  /** It has just hit the hero: it has all of its light, and its edge is hot. */
   blame: (isSo: boolean) => void
+  /** How bright the edge is by which one finds a foe, from 0 to 1, and the light below it. */
   edge: (part: number, pool: number) => void
   /** How far it lies open, from 0 to 1: then it stands in a warm light. */
   open: (part: number) => void
@@ -699,9 +674,9 @@ export type FoeFigure = Readonly<{
   draw: (foe: Foe, alpha: number) => void
   /** How far it reaches in the room, as it is drawn, with its light or without. */
   edges: (hasLight: boolean) => Edges
-  /** It has fallen: from now on its parts fly about, each by itself. */
-  /** It can do no more harm, so nothing of it is red from now on. */
+  /** It can do no more harm, so it has no edge from now on. */
   cool: () => void
+  /** It has fallen: from now on its parts fly about, each by itself. */
   shatter: (fall: Fall) => void
   /** One step of falling apart. Tells whether there is anything left of it. */
   scatter: (grid: Grid) => boolean
@@ -747,7 +722,6 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let ahead = 0
   let down = 0
   let mood = ""
-  let heat = 0
   /** How far its light has gone down, from 0 to 1. */
   let dimmed = 0
   let isStill = false
@@ -861,9 +835,6 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     isStill = isFrozen
     seen = foe
     const isWarning = foe.mood === "windup"
-    const isDangerous = isRed(foe)
-    // Red is danger: it is gone in the step in which a blow breaks an attack off.
-    if (!isDangerous) heat = 0
     if (isFrozen) {
       // A blow is felt at once: all stands where it is.
       was = now
@@ -966,10 +937,6 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       now.wide *= 1 - breath * 0.6
     }
     stepJoints(foe, pose, down - wasDown, hasHurtFace(foe))
-    if (isDangerous) {
-      // A strike is all red from its first step on.
-      heat = isWarning ? Math.min(1, heat + 1 / WARMING_STEPS) : 1
-    }
     const isDim = foe.mood === "rest" || foe.isAsleep
     dimmed = mix(dimmed, isDim ? 1 : 0, 0.16)
   }
@@ -998,12 +965,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     return all
   }
 
-  /** It can do no more harm, so nothing of it is red. */
   const cool = () => {
-    for (const joint of joints) {
-      joint.warm(0)
-      for (const place of joint.halos) place.visible = false
-    }
+    for (const { halos } of joints)
+      for (const place of halos) place.visible = false
   }
 
   return {
@@ -1044,11 +1008,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       if (!facing) step(foe, false)
       const alpha = isStill ? 1 : given
       const { x, y } = placeOf(foe, given)
-      const isWarning = foe.mood === "windup"
-      // It strains more and more until it lets go.
-      const strain =
-        isWarning && !glass.tells ? Math.min(3, 1 + foe.moodSteps * 0.05) : 0
-      view.position.set(x + Math.sin(time * 1.9) * strain, y)
+      view.position.set(x, y)
       root.position.set(
         mix(was.x, now.x, alpha) * scale * foe.facing,
         mix(was.y, now.y, alpha) * scale,
@@ -1079,14 +1039,6 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
       const sinceBlink = time % BLINK_EVERY
       const isAgain = time % (2 * BLINK_EVERY) < BLINK_EVERY
-      // Who is hit again and again, and stays red, can't be stopped any more.
-      const isBent =
-        !glass.tells &&
-        !kindOf(foe.kind).isBoss &&
-        !foe.reign &&
-        isBentOnIt(foe)
-      const reds = glass.tells ? 0 : heat
-      const warmth = Math.max(reds * GLOWS, isBent ? SMOULDERS : 0)
       const isBlinking =
         foe.mood === "idle" &&
         !foe.isAsleep &&
@@ -1108,7 +1060,6 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         if (joint.isGone()) continue
         const isFending = fendSteps > 0 && glass.guards?.includes(joint.name)
         joint.flash(flashSteps > 0 || !!isFending)
-        joint.warm(warmth)
         joint.view.tint = isFending && flashSteps === 0 ? FENDING : 0xffffff
       }
       // It stands on its feet, or on whatever else is lowest.
@@ -1116,21 +1067,11 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const shade = Math.round(255 * (isBlamed ? 1 : light))
       root.tint =
         (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.7))
-      // The same edge turns red as it winds up.
       const edge = foe.isAsleep ? edged * light : edged
-      const isStriking = foe.mood === "strike"
-      const redness = isBlamed ? 1 : Math.min(1, reds * REDDENS)
-      const ownShine = edge > 0 ? edge : reds
-      const shine = isBlamed ? 1 : Math.max(ownShine, opened)
-      // Who has hit the hero is as hot as the shots, and as the frame around the blow.
-      const hot = isBlamed ? EMBER : isStriking ? STRIKING : WARNING
-      // What it has just done matters less than that one can strike it now.
-      const isLit = opened > 0
-      const tint = isLit
-        ? OPEN_LIGHT
-        : edge > 0 && redness < 1
-          ? mixColors(FOE_EDGE, hot, redness)
-          : hot
+      const shine = isBlamed ? 1 : Math.max(edge, opened)
+      // That one can strike it now matters most. Who has hit the hero is as hot as the shots,
+      // and as the frame around the blow.
+      const tint = opened > 0 ? OPEN_LIGHT : isBlamed ? EMBER : FOE_EDGE
       for (const { halos, isGone } of joints) {
         if (isGone()) continue
         for (const place of halos) {

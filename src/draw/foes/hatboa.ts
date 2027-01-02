@@ -1081,7 +1081,6 @@ const whenOpen = (foe: Foe) =>
 export const hatboa: FoeGlass = {
   scale: SCALE,
   gives: 0.3,
-  tells: true,
   grimaces: true,
   parts: {
     inside: { at: [0, RIM], glass: inside },

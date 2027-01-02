@@ -731,7 +731,6 @@ const stirs: FoeGlass["stirs"] = ({ foe, time }) => {
 const gloveOf = (wool: Wool): FoeGlass => ({
   scale: 1.12,
   gives: 0.7,
-  tells: true,
   hovers: () => true,
   parts: {
     smear: {

@@ -630,7 +630,6 @@ const acts: Stirs = ({ foe, time, walked, ahead }) => {
 
 /** An eraser, worn down at one corner, that has never made a mistake itself. */
 export const rubric: FoeGlass = {
-  tells: true,
   scale: 0.78,
   gives: 0.7,
   spills: 0.66,

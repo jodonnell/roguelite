@@ -260,7 +260,6 @@ const faceOf = (foe: Foe): string => {
 export const lonesole: FoeGlass = {
   scale: 1.41,
   gives: 0.5,
-  tells: true,
   grimaces: true,
   parts: {
     // Where it was as it leaps, and where it was as it comes down.

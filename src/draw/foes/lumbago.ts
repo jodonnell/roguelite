@@ -320,7 +320,6 @@ const silkShade = (light: number, within: string, strength: number): Glass => [
 /** A standard lamp that has bent over other people's books for too long. */
 export const lumbago: FoeGlass = {
   scale: 1,
-  tells: true,
   acts: (foe) => (isReeling(foe) ? HURT : foe.attack),
   parts: {
     // Its shade is still up there as well, for a moment: all of the silk in between.

@@ -783,7 +783,6 @@ export const omnibus: FoeGlass = {
   scale: 1.38,
   // It hardly notices most of what hits it.
   gives: 0.45,
-  tells: true,
   trick: ["strap"],
   parts: {
     farBoot: { at: [-36, -38], glass: boot },

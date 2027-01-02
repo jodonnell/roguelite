@@ -56,7 +56,6 @@ const still = { pose: {} }
  * snuffer and the crook is in `src/draw/snuffer.ts`, and lies over him.
  */
 export const insomniarch: FoeGlass = {
-  tells: true,
   scale: SIZE,
   scatters: 2,
   gives: 0.35,

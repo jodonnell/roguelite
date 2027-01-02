@@ -398,7 +398,6 @@ const opening = ({
 /** A heavy book that has grown teeth, and flies with its own pages. */
 export const biter: FoeGlass = {
   scale: BITER_SCALE,
-  tells: true,
   gives: 0.6,
   trick: ["tongue"],
   // Its later lunges, if it has a crown, are quicker.

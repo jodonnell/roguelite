@@ -498,7 +498,6 @@ const NO_GLOW = { light: CREAM, shine: 0 } as const
 
 /** A little bell with a mouth of its own, off its rope. One of many. */
 export const dingle: FoeGlass = {
-  tells: true,
   scale: 0.8,
   trick: ["clapper"],
   // So small a thing is flat after a blow.

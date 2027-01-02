@@ -586,7 +586,6 @@ const SHOUTS = {
 /** It says it is only here for the view. Its horn is for listening, and for telling. */
 export const eavesdropper: FoeGlass = {
   scale: 0.83,
-  tells: true,
   // Only who has fallen down stands on the floor, and who has just got up from it.
   hovers: ({ mood, moodSteps, attack }) =>
     attack !== "startled" && (mood !== "idle" || moodSteps > 40),

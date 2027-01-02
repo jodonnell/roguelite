@@ -155,7 +155,6 @@ export const tureen: FoeGlass = {
     lid: { at: [0, -72], late: 0.15, glass: lid },
     nearWing: { at: [-50, -46], glass: wing },
   },
-  tells: true,
   poses: {
     idle: { pose: { pour: { wide: -1, tall: -1 }, farWing: { wide: -2 } } },
     // The lid goes up, and it tips further and further.

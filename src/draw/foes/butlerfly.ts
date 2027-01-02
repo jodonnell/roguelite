@@ -410,7 +410,6 @@ export const butlerfly: FoeGlass = {
   scale: 1,
   scatters: 2,
   gives: 0.7,
-  tells: true,
   glow: { color: "#fff0b8", floor: "#ffe890" },
   acts: (foe) => foe.attack,
   parts: {

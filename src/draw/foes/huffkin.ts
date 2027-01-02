@@ -97,7 +97,6 @@ const habitOf = (foe: Foe, isStill: boolean) => {
 export const huffkin: FoeGlass = {
   scale: SCALE,
   scatters: 2,
-  tells: true,
   trick: ["nozzle"],
   guards: [...FOLD_NAMES],
   acts: momentOf,

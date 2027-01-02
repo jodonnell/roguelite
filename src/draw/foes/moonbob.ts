@@ -594,7 +594,6 @@ const swings = ({ foe, time, ahead, down }: Moment): Pose => {
 /** The moon, as large as a barn door, asleep on its rod. Full, it hurts. */
 export const moonbob: FoeGlass = {
   scale: 1.25,
-  tells: true,
   trick: ["cap"],
   hovers: () => true,
   // So large a thing hardly gives.

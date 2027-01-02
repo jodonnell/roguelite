@@ -116,7 +116,6 @@ const haired = { lastHair: HIDDEN }
 
 /** A dandelion that has never yet been seen without its hair, as far as it knows. */
 export const dandelord: FoeGlass = {
-  tells: true,
   scale: 1.15,
   gives: 0.7,
   parts: {

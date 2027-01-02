@@ -765,7 +765,6 @@ const hands = {
 /** A lightning rod: all neck, with its nose up where the weather is. */
 const figure: FoeGlass = {
   scale: SCALE,
-  tells: true,
   trick: ["neckC"],
   // Of metal, from top to toe.
   gives: 0.35,

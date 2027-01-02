@@ -238,7 +238,6 @@ export const treble: FoeGlass = {
   scale: SCALE,
   scatters: 2,
   gives: 0.7,
-  tells: true,
   trick: ["lip"],
   guards: ["body", "skirt"],
   parts: {

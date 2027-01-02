@@ -286,7 +286,6 @@ const pullOf = ({ mood, moodSteps }: Foe) => {
 /** Compasses that would rather not come too near. */
 export const circumspect: FoeGlass = {
   scale: SCALE,
-  tells: true,
   // It is made of steel.
   gives: 0.45,
   parts: {

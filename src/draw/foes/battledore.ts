@@ -628,7 +628,6 @@ const draws: Ease = (part) =>
 /** A racket that hits with its own face, and has never got used to it. */
 export const battledore: FoeGlass = {
   scale: SCALE,
-  tells: true,
   grimaces: true,
   acts: playing,
   parts: {

@@ -1115,7 +1115,6 @@ export const bridegone: FoeGlass = {
   scale: SCALE,
   scatters: 2,
   gives: 0.8,
-  tells: true,
   glow: { color: "#ffe2b0", floor: "#ffd890" },
   acts: actOf,
   parts: {

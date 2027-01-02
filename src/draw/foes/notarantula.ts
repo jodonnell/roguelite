@@ -87,7 +87,6 @@ export const notarantula: FoeGlass = {
   scale: SIZE,
   scatters: 2,
   gives: 0.6,
-  tells: true,
   glow: { color: "#ffd0f0", floor: "#e8a0e0" },
   parts: {
     streaks: { ...LOST, light: "#ff9ade", at: [0, -190], glass: streaks },

@@ -650,7 +650,6 @@ const flinches = (flinch: Flinch): Stirred => {
 export const skylurk: FoeGlass = {
   scale: 1.06,
   gives: 0.6,
-  tells: true,
   parts: {
     frame: {
       at: [0, HANG],

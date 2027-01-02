@@ -634,7 +634,6 @@ const SPENT: Pose = {
 export const nobody: FoeGlass = {
   scale: SCALE,
   gives: 0.6,
-  tells: true,
   scatters: 2,
   hovers: () => true,
   acts: ({ attack, mood, cracks, facing, hollow: own }) => {

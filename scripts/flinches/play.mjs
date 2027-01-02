@@ -136,6 +136,10 @@ const fight = ({ kind, isChampion, glass }) => {
       else if (hit) figure.hit(direction, isLight)
     }
     figure.step(foe, run.freeze > 0, hero)
+    // Now and then it has just hit the hero, or lies open, or both.
+    figure.edge(0.6, 0.4)
+    figure.blame(i % 90 < 30)
+    figure.open(i % 130 < 40 ? 0.7 : 0)
     figure.draw(foe, 1)
     look(figure)
   }

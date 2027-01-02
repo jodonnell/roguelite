@@ -280,7 +280,6 @@ const HABITS = 560
 /** A page folded like a bird, no larger than a hand. There is never only one. */
 export const leaflet: FoeGlass = {
   scale: 0.48,
-  tells: true,
   trick: ["corner"],
   parts: {
     page: { at: [0, -44] },

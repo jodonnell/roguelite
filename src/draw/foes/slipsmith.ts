@@ -813,7 +813,6 @@ const acts: Stirs = (moment) => {
 /** An oilcan with an apron, always in a hurry on behalf of others. */
 export const slipsmith: FoeGlass = {
   scale: 0.9,
-  tells: true,
   parts: {
     farFoot: { at: [-32, 0], glass: foot },
     nearFoot: { at: [16, 0], glass: foot },

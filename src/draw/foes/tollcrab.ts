@@ -672,7 +672,6 @@ export const tollcrab: FoeGlass = {
   // It is too heavy to be squashed much, and its claws are where they hit.
   gives: 0.2,
   // Its whole body tells what it is about to do.
-  tells: true,
   parts: {
     bellSmear: { glass: streak([BRONZE_LIGHT, GOLD, BRONZE], 84), light: GOLD },
     ...legParts("back", mirrored),

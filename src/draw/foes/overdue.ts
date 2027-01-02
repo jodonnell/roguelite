@@ -324,7 +324,6 @@ const eyesOf = (foe: Foe): string => {
 export const overdue: FoeGlass = {
   scale: 0.9,
   gives: 0.6,
-  tells: true,
   trick: ["bill"],
   acts: (foe) =>
     isReeling(foe) && foe.purse === 0

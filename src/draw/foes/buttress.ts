@@ -720,7 +720,6 @@ const isBreaking = ({ mood, moodSteps }: Foe) =>
 /** A goat of the same stone as the wall that it held up. */
 export const buttress: FoeGlass = {
   scale: SCALE,
-  tells: true,
   trick: ["beard"],
   // It is of stone.
   gives: 0.3,

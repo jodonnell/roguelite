@@ -309,7 +309,6 @@ const mouthOf = (foe: Foe): string => {
 export const hushpuppet: FoeGlass = {
   scale: 1.1,
   gives: 0.5,
-  tells: true,
   acts: (foe) => (isReeling(foe) ? HURT : foe.attack),
   parts: {
     smear: {
