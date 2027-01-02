@@ -40,6 +40,7 @@ describe("the clapper", () => {
     give(run, "bell")
     pressKnack(run)
     playUntil(run, () => boss.mood !== "windup")
-    expect(boss.mood).toBe("rest")
+    // It is no longer about to, and has not done it either.
+    expect(boss.mood).toBe("idle")
   })
 })

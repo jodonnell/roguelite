@@ -26,7 +26,7 @@ export type Attack = Readonly<{
 
 const WAVE_SIZE = 62
 const WAVE_SPEED = 11
-const WAVE_HARM = 13
+const WAVE_HARM = 11
 /** So long they last that a leap makes. */
 const SPLASH_STEPS = 32
 /** They swell for so long where it has come down, before they run. */

@@ -29,11 +29,11 @@ type Phase = Readonly<{
   speed: number
 }>
 
-const HEALTH = 2000
+const HEALTH = 2200
 /** After it has come down it stays still for so long. */
 const ENTRANCE_STEPS = 64
 /** So much of its health, lost to blows in a row, makes it stagger. */
-const STAGGERS_AT = 0.12
+const STAGGERS_AT = 0.11
 /** Its bell rings on for so long after a blow, and then that dies away. */
 const RINGS_ON = 150
 const DIES_AWAY = 1 / 90
@@ -41,9 +41,9 @@ const DIES_AWAY = 1 / 90
 const REELING = 1.5
 /** For so long it reels, by what it is seen to do. */
 const REELS: Readonly<Record<string, number>> = {
-  stars: 100,
+  stars: 90,
   trip: 110,
-  crack: 120,
+  crack: 110,
 }
 /** The last crack leaves it with nothing to hide in. */
 const BARE = 2
@@ -240,7 +240,7 @@ export const tollcrab: FoeKind = {
   height: 190,
   health: HEALTH,
   weight: 40,
-  touch: 15,
+  touch: 13,
   gold: 220,
   isBoss: true,
   fallsIn: 11 * CELL,
