@@ -65,7 +65,7 @@ export const beekeeper: KnackSounds = {
     const loud = 0.34 + force * 0.4
     tone(synth, { from: 190 - force * 60, to: 46, length: 0.3, loud })
     knock(synth, { pitch: 130, loud: loud * 0.8, length: 0.14 })
-    noise(synth, { from: 2400, to: 420, length: 0.14, loud: loud * 0.7 })
+    noise(synth, { from: 1500, to: 300, length: 0.16, loud: loud * 0.5 })
     swarm(later(synth, 0.06), 620, 260, 0.3)
   },
   picked(synth) {
