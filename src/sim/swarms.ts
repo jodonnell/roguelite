@@ -1,67 +1,42 @@
 import { boxOf, createBody, isClear, overlaps } from "./body"
-import { type FoeName, foes } from "./foes"
-import type { Foe, FoeKind } from "./foes/foe"
-import { CELL, cellAt, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
+import { CELL, cellAt } from "./grid"
 import { nextIdIn } from "./room"
 import type { Room } from "./state"
-import { createFoe } from "./stepFoes"
+import { createFoe, kindOf } from "./stepFoes"
 import { isOnThreshold } from "./threshold"
 
-/** They look for a place as far from the first one as this. */
-const FARTHEST = 5 * CELL
-/** A champion wants to be looked at: there are no more than this about it. */
-const COURT = 7
+/** However many swarms of a kind there are in a room, it holds no more than so many. */
+const MOST = 8
+/** They lie so close together, and no farther from the first than this. */
+const APART = 6
+const FARTHEST = 3 * CELL
 
-const isFree = (room: Room, kind: FoeName, x: number, y: number): boolean => {
-  const { width, height } = foes[kind]
-  const body = createBody(x, y, width, height)
-  const under = cellAt(room.grid, Math.floor(x / CELL), Math.floor(y / CELL))
-  return (
-    isClear(body, room.grid) &&
-    !isOnThreshold(room, { x, y }) &&
-    (under === "solid" || under === "platform") &&
-    !room.foes.some((foe) => overlaps(boxOf(foe), boxOf(body)))
-  )
+const isHeld = ({ grid }: Room, x: number, y: number) => {
+  const under = cellAt(grid, Math.floor(x / CELL), Math.round(y / CELL))
+  return under === "solid" || under === "platform"
 }
 
-/** Puts the others of its swarm beside this one, on the same floor. */
-const gather = (room: Room, { kind, homeX, homeY }: Foe, count: number) => {
-  const step = foes[kind].width * 1.3
-  let left = count
-  for (let away = step; away < FARTHEST; away += step) {
-    for (const x of [homeX + away, homeX - away]) {
-      if (left <= 0) return
-      if (!isFree(room, kind, x, homeY)) continue
+/** Where the tiniest foes are, there is a whole heap of them, side by side. */
+export const gatherSwarms = (room: Room) => {
+  // A champion is enough to look at.
+  if (room.foes.some(({ reign }) => reign)) return
+  const drawn = room.foes.slice()
+  for (const first of drawn) {
+    const { kind, homeX, homeY, width, height } = first
+    const { swarm = 1 } = kindOf(kind)
+    let count = 1
+    for (let i = 0; count < swarm; i += 1) {
+      const aside = (width + APART) * (1 + (i >> 1)) * (i % 2 ? -1 : 1)
+      if (Math.abs(aside) > FARTHEST) break
+      if (room.foes.filter((foe) => foe.kind === kind).length >= MOST) break
+      const x = homeX + aside
+      const body = createBody(x, homeY, width, height)
+      const isTaken = room.foes.some((foe) => overlaps(boxOf(body), boxOf(foe)))
+      if (isTaken || isOnThreshold(room, { x, y: homeY })) continue
+      if (!isHeld(room, x, homeY) || !isClear(body, room.grid)) continue
       room.foes.push(createFoe(kind, nextIdIn(room), x, homeY))
-      left -= 1
+      count += 1
     }
-  }
-}
-
-/** Whether both would be seen at once. */
-const isOnScreenOf = (one: Foe, other: Foe) =>
-  Math.abs(one.homeX - other.homeX) < SCREEN_WIDTH &&
-  Math.abs(one.homeY - other.homeY) < SCREEN_HEIGHT
-
-/**
- * Small ones never come alone: wherever one is, there are as many as its kind says. One
- * screen has no more than one swarm of a kind: who was drawn there too belongs to it.
- */
-export const swarm = (room: Room) => {
-  const leaders: Foe[] = []
-  room.foes = room.foes.filter((foe) => {
-    const { swarm: many = 1 }: FoeKind = foes[foe.kind]
-    if (foe.reign || many === 1) return true
-    const isIn = leaders.some(
-      (one) => one.kind === foe.kind && isOnScreenOf(one, foe),
-    )
-    if (!isIn) leaders.push(foe)
-    return !isIn
-  })
-  const most = room.foes.some(({ reign }) => reign) ? COURT : Infinity
-  for (const leader of leaders) {
-    const { swarm: many = 1 }: FoeKind = foes[leader.kind]
-    gather(room, leader, Math.min(many - 1, most - room.foes.length))
   }
   room.lostFoes = room.foes.length
 }

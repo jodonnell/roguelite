@@ -55,9 +55,7 @@ export const WINDUPS: Readonly<Partial<Record<FoeName, readonly string[]>>> = {
   battledore: ["", "return"],
   crumbailiff: ["roll"],
   dingle: ["", "drop"],
-  omnibus: ["", "snap"],
   puddlewick: ["", "round"],
-  slipsmith: ["oil", "squirt"],
   sloshpot: ["", "lead"],
   tapewyrm: ["", "reel"],
   vespergilt: ["dons", "rush", "purse", "drop", "throw", "rain"],
@@ -68,7 +66,7 @@ export const WINDUP_STEPS: Readonly<Record<string, number>> = {
   // From where the cloth is in his hand
   "butlerfly cloth": 46,
   "battledore return": 14,
-  "tapewyrm reel": 30,
+  "tapewyrm reel": 44,
   "huffkin barge": 58,
   "huffkin puffs": 54,
   "huffkin chord": 60,

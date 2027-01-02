@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { swingPhase } from "@/src/sim/hero"
+import { blowStats, swingPhase } from "@/src/sim/hero"
 import { HANDFULS } from "@/src/sim/flour"
 import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -90,6 +90,21 @@ describe("the miller's blow", () => {
     expect(run.step - step).toBeLessThan(stats.windup / 2)
     play(run, {}, 40)
     expect(foe.x - x).toBeGreaterThan(CELL)
+  })
+
+  it("leaves him no more tired in full than a push does", () => {
+    const restAfter = (stage: ReturnType<typeof stageOf>) => {
+      const run = miller()
+      windUp(run, stage)
+      const inRest = (now: Run) =>
+        swingPhase(now.hero, blowStats(now.hero, now.stats)) === "recovery"
+      playUntil(run, inRest)
+      const { step } = run
+      playUntil(run, isFree)
+      return run.step - step
+    }
+    expect(restAfter("quake")).toBe(restAfter("shove"))
+    expect(restAfter("heave")).toBeGreaterThan(restAfter("quake"))
   })
 
   it("turns with him while he waits", () => {

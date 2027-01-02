@@ -1,55 +1,36 @@
-import { describe, expect, it } from "vitest"
+import { expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
-import { crown } from "@/src/sim/champions/crown"
-import type { FoeName } from "@/src/sim/foes"
-import { swarm } from "@/src/sim/swarms"
-import { kindOf } from "@/src/sim/stepFoes"
+import { foes } from "@/src/sim/foes"
+import { gatherSwarms } from "@/src/sim/swarms"
 import { runIn } from "./play"
 
-const ROOM = `
-####################
-#..................#
-#..................#
-#..................#
-#.@.......l.....a..#
-####################
-`
-const swarmed = (picture = ROOM) => {
-  const run = runIn(picture)
+const inRoom = (row: string) => {
+  const wall = "#".repeat(row.length)
+  const air = `#${".".repeat(row.length - 2)}#`
+  const run = runIn([wall, air, air, row, wall].join("\n"))
   const room = run.rooms[run.at]
-  return { room }
+  gatherSwarms(room)
+  return room
 }
-const count = (foes: readonly { kind: FoeName }[], name: FoeName) =>
-  foes.filter(({ kind }) => kind === name).length
 
-describe("a swarm", () => {
-  it("is as many as its kind says, on one floor and beside each other", () => {
-    const { room } = swarmed()
-    swarm(room)
-    expect(count(room.foes, "leaflet")).toBe(kindOf("leaflet").swarm)
-    expect(count(room.foes, "lumbago")).toBe(1)
-    expect(room.lostFoes).toBe(room.foes.length)
-    const heap = room.foes.filter(({ kind }) => kind === "leaflet")
-    expect(new Set(heap.map(({ id }) => id)).size).toBe(heap.length)
-    for (const one of heap) {
-      expect(one.y).toBe(heap[0].y)
-      for (const other of heap)
-        if (other !== one)
-          expect(overlaps(boxOf(one), boxOf(other))).toBe(false)
-    }
-  })
+it("makes a whole swarm of the tiniest foes, side by side", () => {
+  const { foes: all } = inRoom("#..@........f..........#")
+  expect(all).toHaveLength(foes.fortywink.swarm ?? 0)
+  expect(new Set(all.map(({ id }) => id)).size).toBe(all.length)
+  for (const one of all) {
+    const others = all.filter((other) => other !== one)
+    expect(others.some((other) => overlaps(boxOf(one), boxOf(other)))).toBe(
+      false,
+    )
+  }
+})
 
-  it("is the only one of its kind on a screen", () => {
-    const { room } = swarmed(ROOM.replace("@...", "@.l."))
-    expect(count(room.foes, "leaflet")).toBe(2)
-    swarm(room)
-    expect(count(room.foes, "leaflet")).toBe(kindOf("leaflet").swarm)
-  })
+it("puts none of them in a wall, and has fewer where there is no room", () => {
+  const { foes: all } = inRoom("#@##f.####")
+  expect(all.length).toBeLessThan(foes.fortywink.swarm ?? 0)
+})
 
-  it("doesn't gather around one with a crown", () => {
-    const { room } = swarmed()
-    for (const foe of room.foes) if (foe.kind === "leaflet") crown(foe)
-    swarm(room)
-    expect(count(room.foes, "leaflet")).toBe(1)
-  })
+it("leaves all others alone", () => {
+  const { foes: all } = inRoom(`#..@........${foes.candleback.mark}..........#`)
+  expect(all).toHaveLength(1)
 })

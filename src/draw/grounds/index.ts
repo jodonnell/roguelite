@@ -14,7 +14,6 @@ import { pewter } from "./pewter"
 import { rubric } from "./rubric"
 import { skylurk } from "./skylurk"
 import { rodomontade } from "./rodomontade"
-import { slipsmith } from "./slipsmith"
 import { yolkel } from "./yolkel"
 import { sockdolager } from "./sockdolager"
 
@@ -31,7 +30,6 @@ const grounds: Partial<Record<FoeName, () => Ground>> = {
   rubric,
   skylurk,
   rodomontade,
-  slipsmith,
   yolkel,
   sockdolager,
 }

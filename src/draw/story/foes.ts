@@ -4,6 +4,11 @@ import { ofLords } from "../lords"
 /** What is only true of one kind of foe, as it falls. Lords bring their own: see `lords/`. */
 export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
   ...ofLords("falls"),
+  alphabite: [
+    "The Alphabite was struck out.",
+    "% read it once, and never again.",
+    "It had been looking for its word. It was a short one.",
+  ],
   battledore: [
     "Game, set, and splinters.",
     "The Battledore was beaten at its own game.",
@@ -56,8 +61,8 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
   ],
   fortywink: [
     "The Fortywink had one wink left. It took it.",
-    "It had five eyes, and didn't see that coming.",
-    "Let sleeping potatoes lie, somebody had told %.",
+    "It had only just got to sleep.",
+    "Let sleeping pillows lie, somebody had told %.",
   ],
   circumspect: [
     "The Circumspect had come full circle.",

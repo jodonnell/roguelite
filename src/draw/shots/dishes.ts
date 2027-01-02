@@ -6,8 +6,8 @@ import { hotGlass } from "../danger/hot"
 import { shotGlass, type ShotView, withHalo } from "./shotView"
 
 /*
- * What the Butlerfly serves: china that can be sent back to him, a cloche, the wedding
- * pudding, and soup, which can't be. The china is pale and blue, and the soup is red.
+ * What the Butlerfly serves: china, his tray and the wedding pudding, which can be sent
+ * back to him, and soup, which can't be. The china is pale and blue, and the soup is red.
  */
 
 const oval = (x: number, y: number, a: number, b = a) =>
@@ -34,7 +34,28 @@ export const plate: Glass = [
   },
 ]
 
-/** From the side, as it lies there: with its foot on 0, 0. */
+/** The tray of silver, from above: as he winds up to throw it, and as it flies. */
+export const trayGlass: Glass = [
+  {
+    points: ring(0, 0, 58, 58).slice(0, 48),
+    colors: ["#c8d4f8", "#a8b8ec"],
+    light: 1.3,
+    outer: 6,
+    cut: (x, y) => (Math.hypot(x, y) > 42 ? 1 : 0),
+    inner: 3.4,
+    painted: {
+      deep: "#4a4aa0",
+      high: "#ffffff",
+      round: 14,
+      strokes: [
+        line(ring(0, 0, 50), 3, { paint: "#ffcf6a" }),
+        line([12, -32, 30, -14, 34, 8], 8, { paint: "light" }),
+        line([-32, 4, -22, 24, -4, 34], 4, { strength: 0.5 }),
+      ],
+    },
+  },
+]
+/** From the side, as it stands in his tower: with its foot on 0, 0. */
 const plateFlat: Glass = [
   {
     points: soften([-38, -13, 38, -13, 24, -3, 14, 0, -14, 0, -24, -3]),
@@ -147,7 +168,7 @@ const flame = (high: number): Glass => [
 const FLAMES = [flame(46), flame(60), flame(42)]
 
 /** Soup, in a bowl that is far too full, and far too hot. */
-const broth: Glass = [
+export const broth: Glass = [
   {
     points: limb([-10, -20, -18, -34, -6, -44, -12, -60], [3, 5, 4, 1.5]),
     colors: ["#ff8a5a"],
@@ -191,10 +212,18 @@ const broth: Glass = [
   },
 ]
 
-export const dishGlass = [plate, plateFlat, cloche, pudding, broth, ...FLAMES]
+export const dishGlass = [
+  plate,
+  trayGlass,
+  plateFlat,
+  cloche,
+  pudding,
+  broth,
+  ...FLAMES,
+]
 
 /** How large they are drawn: about as large as the rules have them. */
-const SIZE = { plate: 0.84, cloche: 0.9, pudding: 1.1, broth: 0.86 }
+const SIZE = { plate: 0.84, pudding: 0.78, broth: 0.86, tray: 0.72 }
 
 const burning = () =>
   FLAMES.map((glass, i) => {
@@ -224,37 +253,26 @@ export const createDish = (name: "plate" | "cloche" | "pudding") => {
 
 export const dishShots = {
   plate(glow) {
-    const flying = shotGlass(plate, glow)
-    const lying = withHalo(plateFlat, "#9ab8ff")
-    flying.scale.set(SIZE.plate)
-    const view = new Container({ children: [flying, lying] })
+    const view = new Container({ children: [shotGlass(plate, glow)] })
+    view.scale.set(SIZE.plate)
     return {
       view,
       draw(shot, age) {
-        flying.visible = !shot.isDown
-        lying.visible = !!shot.isDown
-        flying.rotation = age * 0.17 * (Math.sign(shot.vx) || 1)
-        // What lies there hangs from the middle of it, as all shots do.
-        const left = (shot.lasts ?? 1e4) - age
-        const isGoing = left < 70 && left % 14 < 6
-        lying.alpha = isGoing ? 0.45 : 1
-        lying.y = shot.height / 2
-        lying.scale.set(1, 1 + Math.max(0, Math.sin(age * 0.11)) * 0.06)
+        view.rotation = age * 0.17 * (Math.sign(shot.vx) || 1)
       },
     }
   },
-  cloche(glow) {
-    const inner = shotGlass(cloche, glow)
-    const view = new Container({ children: [inner] })
+  /** It wheels through the air, and flashes as it turns. */
+  tray(glow) {
+    const view = new Container({ children: [shotGlass(trayGlass, glow)] })
     return {
       view,
       draw(shot, age) {
-        inner.y = shot.height / 2
-        inner.scale.set(SIZE.cloche)
-        // It rattles over the slabs, and tumbles once it was hit.
-        view.rotation = shot.isFriendly
-          ? age * 0.3 * (Math.sign(shot.vx) || 1)
-          : Math.sin(age * 1.1) * 0.05
+        view.rotation = age * 0.2 * (Math.sign(shot.vx) || 1)
+        view.scale.set(
+          SIZE.tray,
+          SIZE.tray * (0.8 + 0.2 * Math.cos(age * 0.35)),
+        )
       },
     }
   },
