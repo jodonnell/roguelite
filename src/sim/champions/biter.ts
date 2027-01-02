@@ -29,8 +29,8 @@ export const biter: Champion = {
   health: 10,
   gold: 45,
   trick: {
-    windupSteps: 40,
-    againSteps: 27,
+    windupSteps: 48,
+    againSteps: 32,
     restSteps: 48,
     prepare(foe, run, left) {
       if (left >= AIMED_STEPS) {

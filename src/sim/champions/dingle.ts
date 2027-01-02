@@ -24,7 +24,7 @@ export const dingle: Champion = {
   },
   trick: {
     windupSteps: 54,
-    againSteps: 26,
+    againSteps: 30,
     restSteps: 100,
     prepare(foe) {
       foe.vx *= 0.85
