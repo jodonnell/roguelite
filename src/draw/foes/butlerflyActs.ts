@@ -545,6 +545,18 @@ export const RESTS: Readonly<Record<string, Act>> = {
       ease: overshoot,
       to: { hipY: 82, lean: -0.04, nearY: 0, farY: 2, near: -0.35, nearFar: 0.98, far: 0.5, farFar: 0.95, open: 0.42, head: 0.22, mouth: 0.5, whisker: -0.9, frown: -0.8, brow: 0.6 }, // prettier-ignore
     },
+    // Something is on his head. He feels what it is, and it is a plate.
+    {
+      at: 66,
+      steps: 20,
+      to: { near: -2.75, nearFar: 0.92, head: -0.04, lean: 0.02, whisker: -0.4, mouth: 0.2, brow: 1 }, // prettier-ignore
+    },
+    {
+      at: 108,
+      steps: 8,
+      ease: overshoot,
+      to: { near: -0.35, nearFar: 0.98, head: 0.34, lean: 0.08, whisker: -1.1, mouth: 0.8, brow: 0.2, frown: -1 }, // prettier-ignore
+    },
     {
       at: 172,
       steps: 22,

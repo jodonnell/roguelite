@@ -188,12 +188,13 @@ const CORNERS = {
   hind: [9, 156, 38, 114, 58, 98, 67, 76],
   fore: [-42, 164, 10, 148, 56, 120, 70, 104],
 } as const
-/** His wings don't go through the floor: they lie on it. */
+/** His wings don't go through the floor: they lie on it, each on its side of him. */
 const drape = (
   turn: number,
   pivot: number,
   size: number,
   corners: readonly number[],
+  side: number,
 ) => {
   const isLow = (way: number) =>
     corners.some(
@@ -203,8 +204,9 @@ const drape = (
           -5,
     )
   let way = Math.abs(turn)
+  if (!isLow(way)) return turn
   while (way < 2.2 && isLow(way)) way += 0.05
-  return turn < 0 ? -way : way
+  return way * side
 }
 
 /** Where all of his parts are, if he stands like that. */
@@ -272,12 +274,15 @@ export const lay = (s: Stance, foe: Foe): Pose => {
     turn: number,
     wide: number,
     corners: readonly number[] = CORNERS.hind,
+    side = 1,
   ) => ({
-    turn: drape(turn, floor, size, corners) - s.lean,
+    turn: drape(turn, floor, size, corners, side) - s.lean,
     tall: size - 1,
     wide: wide + size - 1,
   })
   const shut = 1 - sweeps
+  /** The far ones are folded behind him, and open before him. */
+  const farSide = open > 0.2 ? -1 : 1
   const hidden = s.cloak > 0.6 ? GONE : {}
   return {
     all: { wide: s.wide, tall: s.tall },
@@ -286,8 +291,8 @@ export const lay = (s: Stance, foe: Foe): Pose => {
     chest: { wide: s.chest, tall: s.chest * 0.4 },
     nearHind: { ...wing(0.1 + 1.2 * open + lift * 0.7 + swept, -0.12 * shut), ...hidden }, // prettier-ignore
     nearFore: { ...wing(0.06 + 2.25 * open + lift + swept, -0.34 * shut, CORNERS.fore), ...hidden }, // prettier-ignore
-    farHind: { ...wing(mix(0.3, -1.2 * open, sweeps) - lift * 0.7 - swept, -0.12 * shut), ...hidden }, // prettier-ignore
-    farFore: { ...wing(mix(0.22, -2.2 * open, sweeps) - lift - swept, -0.34 * shut, CORNERS.fore), ...hidden }, // prettier-ignore
+    farHind: { ...wing(mix(0.3, -1.2 * open, sweeps) - lift * 0.7 - swept, -0.12 * shut, CORNERS.hind, farSide), ...hidden }, // prettier-ignore
+    farFore: { ...wing(mix(0.22, -2.2 * open, sweeps) - lift - swept, -0.34 * shut, CORNERS.fore, farSide), ...hidden }, // prettier-ignore
     cloak: s.cloak < 0.03 ? GONE : { wide: s.cloak - 1, tall: 0.1 * (s.cloak - 1) }, // prettier-ignore
     nearThigh: { x: hipX, y: s.hipY, turn: near[0] },
     nearShin: { turn: near[1] },

@@ -96,7 +96,7 @@ const doesAll = (): Scene => {
   const step = () => {
     run.hero.health = run.stats.health
     const isOver = foe.mood === "idle" || foe.attack === "breath"
-    if (isOver && foe.moodSteps > 20 && next < ALL_OF_IT.length) {
+    if (isOver && foe.moodSteps > 2 && next < ALL_OF_IT.length) {
       const [attack, cracks] = ALL_OF_IT[next]
       next += 1
       const now = { cracks, attack, mood: "windup", moodSteps: 0, x: 760, facing: 1 } // prettier-ignore
