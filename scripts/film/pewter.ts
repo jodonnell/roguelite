@@ -1,7 +1,7 @@
 import { CELL } from "@/src/sim/grid"
 import { inRoom, put, type Scene } from "./stage"
 
-/** A Pewter, from its plodding to how it gets up again, with a hero who steps back. */
+/** A Pewter, from its start to how it gets up again, with a hero who steps back. */
 export const pewterFilms: Readonly<Record<string, () => Scene>> = {
   "pewter-falls": () =>
     inRoom({
@@ -20,7 +20,7 @@ export const pewterFilms: Readonly<Record<string, () => Scene>> = {
         const isNear = pew.x - run.hero.x < 8.4 * CELL
         return { left: pew.mood === "windup" && pew.moodSteps > 34 && isNear }
       },
-      steps: 290,
-      skips: 20,
+      steps: 255,
+      skips: 55,
     }),
 }
