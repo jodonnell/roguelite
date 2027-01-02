@@ -71,7 +71,7 @@ const GONE = { wide: -1, tall: -1 }
 
 /** A letter that ran away from its word. */
 export const alphabite: FoeGlass = {
-  scale: 0.76,
+  scale: 0.73,
   tells: true,
   parts: {
     smear: { at: [-14, -46], light: INK, shine: 0.3, glass: smear },

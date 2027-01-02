@@ -139,8 +139,8 @@ const fringeOf = (foe: Foe): readonly Part[] => {
 export const alphabite: FoeKind = {
   name: "Alphabite",
   mark: "P",
-  width: 62,
-  height: 66,
+  width: 60,
+  height: 62,
   health: 4,
   weight: 0.5,
   touch: 8,
