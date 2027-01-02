@@ -26,6 +26,7 @@ import { createMenu } from "./src/session/menu"
 import { createQuit } from "./src/session/quit"
 import { download, sendToFolder } from "./src/session/replay/handOver"
 import { createRecorder } from "./src/session/replay/recorder"
+import { nearIn } from "./src/session/near"
 import {
   chooseOomph,
   createLongStop,
@@ -37,6 +38,7 @@ import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
 import { goToHall } from "./src/sim/hidden/lay"
+import { USUAL_NEAR } from "./src/sim/sight"
 import { createSound } from "./src/sound/sound"
 
 const startGame = async () => {
@@ -60,13 +62,14 @@ const startGame = async () => {
   const seed = Number(query.get("seed") ?? Date.now())
   const oomph = oomphIn(query)
   chooseOomph(oomph)
+  const near = nearIn(query)
   const stopLonger = oomph && query.has("stop") ? createLongStop() : null
   const game = createGame({
     storage: oomph ? oomphStorage(storage, seed) : storage,
     seed,
     today,
     // What is only tried out isn't written down.
-    recorder: oomph ? undefined : recorder,
+    recorder: oomph || near !== USUAL_NEAR ? undefined : recorder,
     // Written there by vite.config.ts.
     version:
       document.querySelector<HTMLMetaElement>("meta[name=rules]")?.content,
@@ -153,7 +156,10 @@ const startGame = async () => {
       if (buttonReader.isPadLost()) game.goAway()
       volume.step(pressed, isPaused && !menu.page)
       const buttons = menu.step(pressed, screen)
-      if (screen.name === "run") screen.run.help = comfort.help
+      if (screen.name === "run") {
+        screen.run.help = comfort.help
+        screen.run.near = near
+      }
       if (screen.name !== "run") isToGo = query.has("debug") && query.has("bed")
       else if (isToGo && !view.isWaiting(screen)) {
         isToGo = false

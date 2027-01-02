@@ -40,6 +40,7 @@ import type { Secrets } from "./secrets/secret"
 import type { Panes } from "./secrets/window"
 import type { Siege } from "./siege"
 import type { Shot, ShotLook } from "./shots"
+import type { Near } from "./sight"
 import type { SpellName } from "./spells"
 import type { Conjured, HeldSpell } from "./spells/spell"
 import type { Stats } from "./stats"
@@ -145,6 +146,8 @@ export type Run = {
   /** What the tricks of upgrades keep: see `tricks/bought/`. */
   tricks: Partial<Record<UpgradeName, object>>
   help: Help
+  /** How near the picture is, if not as usual. */
+  near?: Near
   /** This part of the castle, as is all below that speaks of one. */
   castle: Castle
   /** What there is to it besides its rooms and foes: see `attractions.ts`. */
