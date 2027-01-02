@@ -1,5 +1,4 @@
 # The Hundredwight, animated
-
 He is a set of weights that stand in each other now: belly, drum and lid, with moonlight between them. His whole body acts.
 No part of him turns red, and the red air and the red pans are gone too: his own shadow on the pan says where he comes down.
 ![before](../shots/anim-hundredwight/before.jpg) ![now](../shots/anim-hundredwight/now.jpg)
@@ -37,5 +36,4 @@ Weak:
 - Some marks are still on him in the fight, from files that all foes share: the red edge of shots, "Now!" and the stars.
 - Found on the way, and left alone: now and then `colorCastle` fails as he is beaten, in my script of bot fights, on main too:
   "Cannot set properties of undefined (setting 'color')". I didn't find out why.
-
 `npm run film hundredwight-does-heave` (or ounces, whirl, leap, hang, bowl, plumb), `hundredwight-wakes` and `hundredwight-ends` show him.
