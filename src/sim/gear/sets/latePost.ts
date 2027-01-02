@@ -10,7 +10,7 @@ export const latePost = {
   pieces: {
     envelopeHat: {
       name: "Envelope Hat",
-      does: "Dash one more time in a row.",
+      does: "Dash more often in a row.",
       slot: "head",
       change(stats, might) {
         stats.health += Math.round(5 * might)

@@ -41,7 +41,7 @@ export const kiteWeather = {
     },
     spoolOfString: {
       name: "Spool of String",
-      does: "Jump one more time in the air.",
+      does: "Jump more often in the air.",
       slot: "keepsake",
       change(stats, might) {
         stats.health += Math.round(3 * might)
