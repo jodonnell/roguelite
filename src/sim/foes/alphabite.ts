@@ -39,7 +39,7 @@ export const alphabite: FoeKind = {
   height: 46,
   health: 4,
   weight: 0.5,
-  touch: 6,
+  touch: 8,
   gold: 2,
   goesWith: ["alphabite", "slipsmith", "rubric"],
   bestWith: ["alphabite"],

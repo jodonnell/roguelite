@@ -16,7 +16,7 @@ const NOTICES = 16 * CELL
 const HANGS = 4.6 * CELL
 const FLY_SPEED = 4.4
 const TURNING = 0.07
-const IDLE_STEPS = 60
+const IDLE_STEPS = 50
 const WINDUP_STEPS = 62
 /** From here on in the wind-up its verdict stands: there is time to step aside. */
 export const AIMED_STEPS = 30
@@ -30,7 +30,7 @@ const MOST_SPEED = 26
 /** It can't fall for longer than this. */
 const LONGEST_FALL = 70
 /** Its head is stuck in the floor for so long. */
-const REST_STEPS = 92
+const REST_STEPS = 80
 const TRAMPLES = 16
 
 /** Its handle sticks up out of its head, and is hit too. */

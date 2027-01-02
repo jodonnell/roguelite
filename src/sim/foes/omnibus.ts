@@ -7,7 +7,7 @@ const NOTICES = 14 * CELL
 const IDLE_STEPS = 60
 const WINDUP_STEPS = 60
 const STRIKE_STEPS = 16
-const REST_STEPS = 96
+const REST_STEPS = 84
 /** It is so heavy that it takes this long until it has turned round. */
 const TURNS_AFTER = 40
 /** Its upper half shoots out so far, in so many steps, and is drawn in at the end. */
