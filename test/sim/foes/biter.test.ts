@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { OPENS } from "@/src/sim/foes/biter"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -44,6 +45,17 @@ describe("the biter", () => {
     playUntil(run, () => mood(run) === "rest")
     expect(run.hero.health).toBe(run.stats.health)
     playUntil(run, () => mood(run) === "idle")
+  })
+
+  it("goes where the hero was as it snapped open all the way", () => {
+    const run = runIn(ROOM)
+    playUntil(run, () => mood(run) === "windup")
+    const { hero } = run
+    play(run, {}, OPENS.snaps + 1)
+    const { aimX, aimY } = biterOf(run)
+    hero.x += 6 * CELL
+    playUntil(run, () => mood(run) === "strike")
+    expect(biterOf(run)).toMatchObject({ aimX, aimY })
   })
 
   it("isn't lost when it winds up just where the hero is", () => {

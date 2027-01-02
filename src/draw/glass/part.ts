@@ -1,6 +1,7 @@
 import {
   BufferImageSource,
   Container,
+  type Mesh,
   MeshRope,
   type PointData,
   Rectangle,
@@ -17,6 +18,7 @@ import {
   type Painting,
   type Pieces,
 } from "./paintPart"
+import { createBandMesh, type Spine } from "../foes/band"
 import { ahead } from "./ahead"
 import PartWorker from "./partWorker?worker&inline"
 import { createThread } from "./thread"
@@ -240,14 +242,14 @@ const WARMTH = "#ff3212"
 /** Its glass is shown by itself as soon as it is painted. */
 const createGlassView = (
   glass: Glass,
-  show: (textures: Textures) => Sprite | MeshRope,
+  show: (textures: Textures) => Sprite | MeshRope | Mesh,
 ): WarmPart => {
   const view = new Container()
   let isGlaring = false
   let turnTo: Part["flash"] = () => {}
   let warmth = 0
-  let light: Sprite | MeshRope | null = null
-  let addLight: (() => Sprite | MeshRope) | null = null
+  let light: Sprite | MeshRope | Mesh | null = null
+  let addLight: (() => Sprite | MeshRope | Mesh) | null = null
   /** Most glass is never warm, so its light is only made when it is needed. */
   const warmUp = () => {
     if (warmth > 0) light ??= addLight?.() ?? null
@@ -320,3 +322,18 @@ export const createRibbon = (
       }),
   ),
 })
+
+/** Glass of one thick piece that bends: see `foes/band.ts`. It is laid again after each change. */
+export const createBand = (
+  glass: Glass,
+  spine: Spine,
+): WarmPart & Readonly<{ lay: () => void }> => {
+  const meshes: ReturnType<typeof createBandMesh>[] = []
+  const part = createGlassView(glass, ({ normal }) => {
+    const mesh = createBandMesh(normal, spine)
+    mesh.lay()
+    meshes.push(mesh)
+    return mesh
+  })
+  return { ...part, lay: () => meshes.forEach((mesh) => mesh.lay()) }
+}

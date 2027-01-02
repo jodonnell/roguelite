@@ -43,7 +43,7 @@ describe("The Wrong Way Up", () => {
   })
 
   it("has whoever flies fall to the floor", () => {
-    const { run, foe, from } = turnedOver("moonbob", 4)
+    const { run, foe, from } = turnedOver("moonbob", 2)
     // One as heavy as that isn't moved.
     expect(foe.y).toBeCloseTo(from, -1)
     const other = turnedOver("overdue", 4)

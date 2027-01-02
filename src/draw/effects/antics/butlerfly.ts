@@ -47,9 +47,6 @@ export const butlerfly: Antics = {
     say("Time for dessert!", overHead(at), { color: CREAM, size: 1 })
     shakeBy(8)
   },
-  grips(at, { ring }) {
-    ring({ x: at.x, y: at.y - 60 }, 70, ["#ff8a5a", CREAM], 16)
-  },
   pulls(at, { dust, say }) {
     dust(footOf(at), { count: 7, speed: 9, size: 24, vy: -2 })
     say("Ta-da!", overHead(at), { color: CREAM, size: 0.9 })

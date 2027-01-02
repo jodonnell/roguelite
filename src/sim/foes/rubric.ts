@@ -12,21 +12,34 @@ import {
   wayToHero,
 } from "./foe"
 
+const HEIGHT = 110
+const FLATTENED = 74
+/** How high its back goes, and how wide it is when it is bent as far as that goes. */
+const ARCH = { width: 150, height: 182 }
+const BENT_FROM = 22
+/** For so long it is still on its way down after it was bent, and after it has stopped. */
+const SNAPS_FOR = 8
+const TIPS_FOR = 13
+/** And for so long it pulls itself together, before it does anything else. */
+const GETS_UP_FOR = 24
+
 const SHUFFLE_SPEED = 2.4
 const NOTICES = 13 * CELL
 const RUBS_FROM = 9 * CELL
 const IDLE_STEPS = 56
 /** It has just come up to a ledge, and needs no more time than this. */
 const LANDED_STEPS = 30
-const WINDUP_STEPS = 46
+/** It starts, is bent between two fingers that nobody sees, and can't wait. */
+export const WINDUP_STEPS = 74
 /** From here on in the wind-up it is clear which way it will rub. */
 const AIMED_STEPS = 18
-const RUB_SPEED = 8
+/** Rubber that was bent goes off at once, and is pressed flat while it rubs. */
+const RUB_SPEED = 11
 /** It goes on past the hero for so long, if the ledge does. */
 const FARTHEST = 11 * CELL
-const REST_STEPS = 62
+const REST_STEPS = 84
 /** For so long it hangs there, before it looks down. */
-const AGHAST_STEPS = 34
+export const AGHAST_STEPS = 44
 const FLAT_STEPS = 120
 const FLAT_SOFTNESS = 1.7
 /** How high it hops at most, how far over that, and how fast across. */
@@ -186,8 +199,8 @@ const rest = (foe: Foe, run: Run) => {
 export const rubric: FoeKind = {
   name: "Rubric",
   mark: "e",
-  width: 152,
-  height: 66,
+  width: 230,
+  height: HEIGHT,
   health: 38,
   weight: 1.6,
   touch: 13,
@@ -196,6 +209,23 @@ export const rubric: FoeKind = {
   goesWith: ["alphabite", "gavelkind", "circumspect"],
   softness: ({ mood, attack }) =>
     mood === "rest" && attack !== "" ? FLAT_SOFTNESS : 1,
+  parts({ mood, moodSteps, attack, x, y, width }) {
+    const isUp =
+      mood === "windup" ||
+      (mood === "idle" && moodSteps < GETS_UP_FOR) ||
+      (mood === "strike" && moodSteps < SNAPS_FOR) ||
+      (mood === "rest" && attack === "" && moodSteps < TIPS_FOR)
+    if (!isUp) return []
+    const isBent = mood === "windup" && moodSteps >= BENT_FROM
+    const half = (isBent ? ARCH.width : width) / 2
+    const top = y - ARCH.height
+    return [
+      {
+        box: { left: x - half, right: x + half, top, bottom: y },
+        hurts: false,
+      },
+    ]
+  },
   act(foe, run) {
     switch (foe.mood) {
       case "idle":
@@ -220,5 +250,6 @@ export const rubric: FoeKind = {
         rest(foe, run)
         break
     }
+    foe.height = foe.mood === "strike" ? FLATTENED : HEIGHT
   },
 }
