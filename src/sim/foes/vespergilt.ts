@@ -76,7 +76,7 @@ const BACKS_OFF = 2.4
  * It strikes several times in a go, and only then it has to catch its breath. That is
  * one time more once it has lost half of its health, and then its rush comes back too.
  */
-const BEATS = 3
+const BEATS = 2
 const DESPERATE = 0.5
 /** Only who stays about so near gets the rest of a go. */
 const GOES_ON_WITHIN = 400
