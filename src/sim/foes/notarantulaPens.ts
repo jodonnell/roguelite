@@ -11,12 +11,20 @@ import { antic, setWill } from "./notarantulaWill"
 
 /** In steps and pixels. She looks where the hero is until so long before it comes. */
 const SETS = 16
+/** So long before each blow comes the last sign, which is always the same one. */
+export const LAST_SIGN = 14
 const STAB = { steps: 16, hurtsUntil: 9, lunges: 11 }
 /** From the middle of her to so far ahead, and that high. */
 const REACH = { from: -10, to: 236, high: 150 }
 /** She signs three times, each a stride further on. */
-const SIGN = { times: 3, each: 34, hurtsUntil: 9, strides: 16, speed: 10 }
-const STAMP = { crouches: 20, high: 320, rises: 11, follows: 9, sets: 22 }
+export const SIGN = {
+  times: 3,
+  each: 34,
+  hurtsUntil: 9,
+  strides: 16,
+  speed: 10,
+}
+const STAMP = { crouches: 26, high: 196, rises: 11, follows: 9, sets: 22 }
 const SEAL = { half: 104, high: 118 }
 const LANDED_FOR = 6
 
@@ -46,7 +54,7 @@ const strokeOf = ({ moodSteps }: Foe) => (moodSteps - 1) % SIGN.each
 export const PENS: Readonly<Record<string, Attack>> = {
   /** Rears up, and brings both pens down before her. Step back, or get behind her. */
   stab: {
-    windupSteps: 54,
+    windupSteps: 66,
     restSteps: 26,
     windup: takeAim,
     strike(foe) {
@@ -58,7 +66,7 @@ export const PENS: Readonly<Record<string, Attack>> = {
   },
   /** The same three times, and she strides along: so stepping back is no good now. */
   sign: {
-    windupSteps: 58,
+    windupSteps: 72,
     restSteps: 44,
     windup: takeAim,
     strike(foe) {
@@ -70,7 +78,7 @@ export const PENS: Readonly<Record<string, Attack>> = {
   },
   /** Pulls herself up on her thread, and comes down on her seal. Get out from under it. */
   stamp: {
-    windupSteps: 84,
+    windupSteps: 94,
     restSteps: 54,
     windup(foe, run, left) {
       if (foe.moodSteps < STAMP.crouches) {

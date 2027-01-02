@@ -35,9 +35,7 @@ describe("what is said of the hunter", () => {
   })
 
   it("tells whoever fell to it where the gold is", () => {
-    expect(takenLine(412)).toBe(
-      "It has your 412 gold now. Beat it to get it back.",
-    )
+    expect(takenLine(412)).toBe("Beat it to get your gold back")
     expect(takenLine(0)).not.toContain("0")
   })
 
