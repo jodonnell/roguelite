@@ -10,9 +10,11 @@ import { createFoe, foeByMark } from "./stepFoes"
 import { createTraps } from "./stepTraps"
 import type { TrapPlan } from "./traps/trap"
 
-/** A number that nothing in a room has yet. */
-export const nextIdIn = ({ foes, props, pieces }: Room) =>
-  Math.max(-1, ...[...foes, ...props, ...pieces].map(({ id }) => id)) + 1
+/** A number that nothing in a room has yet, nor anybody who is about to come there. */
+export const nextIdIn = ({ foes, props, pieces, siege }: Room) => {
+  const all = [...foes, ...props, ...pieces, ...(siege?.coming ?? [])]
+  return Math.max(-1, ...all.map(({ id }) => id)) + 1
+}
 
 /** The furniture of a room. Marks of a kind that touch are one piece, in their middle. */
 const findPieces = (

@@ -60,6 +60,18 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
   },
   slate: (synth) =>
     bar(synth, { pitch: vary(740, 0.08), length: 0.06, loud: 0.3 }),
+  /** Glass on stone: it cracks, and what was in it rolls away. */
+  marble(synth) {
+    bell(synth, { pitch: vary(1760, 0.06), length: 0.16, loud: 0.13 })
+    knock(synth, { pitch: 620, loud: 0.3 })
+    tinkle(synth, 3, 0.06)
+  },
+  /** A nut that is cracked by its own weight. */
+  nutmeg(synth) {
+    knock(synth, { pitch: 210, loud: 0.42, length: 0.12 })
+    flick(synth, { pitch: 1900, loud: 0.3, after: 0.02 })
+    knock(synth, { pitch: 430, loud: 0.16, after: 0.07 })
+  },
   drop(synth) {
     noise(synth, { from: 1500, to: 420, length: 0.2, loud: 0.2, q: 0.9 })
     gulp(synth, { from: 175, to: 420, after: 0.03, loud: 0.26 })

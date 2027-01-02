@@ -93,7 +93,7 @@ const PAGES: readonly Page[] = [
   },
   {
     quirk: ["goodNapper", "lateShadow", "giantSteps"],
-    foe: ["buttress"],
+    foe: ["buttress", "mortarboard"],
     room: ["cellarBend"],
     upgrade: ["dogEar"],
     custom: ["champions"],

@@ -1,6 +1,7 @@
 import type { Almanac } from "./almanac"
 import type { Attraction } from "./attractions"
 import { type Box, boxOf, holdStill, overlaps } from "./body"
+import { champions } from "./champions"
 import { crowned, isFree } from "./champions/court"
 import { expectLess, expectMore } from "./clearing"
 import { byBoldness } from "./climb"
@@ -166,12 +167,19 @@ const drawGuests = (
 ) => {
   const all = guestsOf(room, almanac)
   const guests = part === 0 ? all : pairOf(keeper, all)
-  return Array.from({ length: count }, () => pick(keeper, guests)).flatMap(
-    (kind) => {
-      const { strikesTogether, swarm = 1 } = kindOf(kind)
-      return Array.from({ length: strikesTogether ? swarm : 1 }, () => kind)
-    },
-  )
+  const drawn: FoeName[] = []
+  const isOpen = (kind: FoeName) =>
+    drawn.filter((one) => one === kind).length <
+    (kindOf(kind).enough ?? Infinity)
+  while (drawn.length < count) {
+    const open = [guests, all].find((some) => some.some(isOpen))
+    if (!open) break
+    drawn.push(pick(keeper, open.filter(isOpen)))
+  }
+  return drawn.flatMap((kind) => {
+    const { strikesTogether, swarm = 1 } = kindOf(kind)
+    return Array.from({ length: strikesTogether ? swarm : 1 }, () => kind)
+  })
 }
 
 const gatesOf = (plan: Plan, exits: InCastle["exits"]) =>
@@ -194,6 +202,10 @@ const besiege = (
     // The last of three has a champion instead.
     drawGuests(keeper, room, isLed && i > 0 ? many - 1 : many, almanac, part),
   )
+  // The first of them wears the crown, and not every kind has one.
+  const orderOf = (kind: FoeName) => (champions[kind] ? 0 : 1)
+  if (isLed)
+    waves.push(waves.pop()!.toSorted((a, b) => orderOf(a) - orderOf(b)))
   prepare(room, plan, { gates: gatesOf(plan, exits), waves, hasLord: isLed })
 }
 
@@ -551,7 +563,7 @@ const announce = (run: Run, room: Room, siege: Siege) => {
     const high = kindOf(kind).flies ? FLIES_AT : 0
     const made = floors
       .filter(({ x, y }) => fitsAt(kind, room.grid, x, y))
-      .map(({ x, y }) => createFoe(kind, nextIdIn(room) + i, x, y - high))
+      .map(({ x, y }) => createFoe(kind, nextIdIn(room), x, y - high))
       .filter((foe) => isFree(room, withAir(foe)))
       .filter((foe) =>
         [...room.foes, ...siege.coming].every((other) => isBeside(foe, other)),

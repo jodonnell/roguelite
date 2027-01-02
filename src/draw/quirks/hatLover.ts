@@ -63,6 +63,16 @@ const SHAPES: Readonly<Record<FoeName, HatOf>> = {
     brim(b, 24),
     disc(30, -11, 5.5, 5.5, gold, { outer: 3, light: 1.3 }),
   ],
+  /** A wreath of gold leaves. */
+  blunderbust: ([, , , leaf]) => [
+    brim(leaf, 25),
+    ...[-18, -6, 6, 18].map((x) => ({
+      points: [x, -3, x - 6, -13, x * 1.25, -25, x + 6, -13],
+      colors: [leaf],
+      outer: 3.4,
+      light: 1.25,
+    })),
+  ],
   /** The top of a tower. */
   buttress: ([a, , , , b]) => [
     {
@@ -399,6 +409,23 @@ const SHAPES: Readonly<Record<FoeName, HatOf>> = {
     disc(1, -17, 6.5, 6.5, moon, { outer: 3, light: 1.4 }),
   ],
   /** A mortarboard: it has read a lot. */
+  /** The cap of a scholar, with its tassel. */
+  mortarboard: ([, , cloth, , gold]) => [
+    { points: [-17, 1, -18, -12, 18, -12, 17, 1], colors: [cloth], outer: 4 },
+    {
+      points: [-37, -14, 0, -25, 37, -14, 0, -4],
+      colors: [cloth],
+      isSharp: true,
+      outer: 4,
+      light: 1.25,
+    },
+    {
+      points: [-32, -14, -28, -14, -26, 6, -34, 6],
+      colors: [gold],
+      outer: 3,
+      light: 1.3,
+    },
+  ],
   omnibus: ([a, b, c]) => [
     {
       points: [-16, 3, -16, -14, 16, -14, 16, 3],

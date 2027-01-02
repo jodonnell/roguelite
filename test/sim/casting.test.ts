@@ -72,9 +72,10 @@ describe("behind the first part", () => {
 
   it("someone in nearly every hall stands on a floor, where the others can come to", () => {
     const halls = ALL.flatMap(({ castle, rooms: built }) =>
-      built.filter(({ foes }, i) => {
+      built.filter(({ foes, visitor }, i) => {
         const { kind } = rooms[castle.rooms[i].template]
-        return kind === "hall" && foes.length > 0
+        // Who is on a visit is alone there.
+        return kind === "hall" && foes.length > 0 && !visitor
       }),
     )
     const stood = halls.filter(({ foes }) =>
