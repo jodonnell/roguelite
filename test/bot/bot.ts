@@ -601,7 +601,9 @@ export const createBot = (
       if (box.top > y + 20) return
       // A swing gets a little over the head as well, and one upwards farther.
       const isUnder = aside < run.hero.width / 2 && swingsUp(run)
-      const over = run.hero.height / 2 + highReach(run.stats)
+      // The miller's quickest gets less far than one that he holds.
+      const over =
+        run.hero.height / 2 + highReach({ ...run.stats, reach: 0 }) - 30
       const above = y - (isUnder ? Math.max(160, over) : 160) - box.bottom
       if (above > rise + slack) return
       const steps = (above > 0 ? 14 : 0) + aside / 20
