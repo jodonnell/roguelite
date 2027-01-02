@@ -166,4 +166,9 @@ export const warhorseFilms: Readonly<Record<string, () => Scene>> = {
   ...blowFilms,
   "horse-pair": against("warhorse", "organLoft", 1),
   "horse-crab": against("warhorse", "bellChamber", 0),
+  /** One lord of each part, for a few seconds. */
+  "horse-lord-2": against("warhorse", "wakingRoom", 1, { steps: 420 }),
+  "horse-lord-3": against("warhorse", "topDrawer", 2, { steps: 420 }),
+  "horse-lord-4": against("warhorse", "longRoofs", 3, { steps: 420 }),
+  "horse-lord-5": against("warhorse", "recordHall", 4, { steps: 420 }),
 }
