@@ -24,6 +24,12 @@ import {
 import { isTugging, stirAlphabite } from "./alphabiteStirs"
 import type { FoeGlass } from "./figure"
 
+/**
+ * What lies within its letter or behind it has no glow around it: hardly any of that
+ * would be seen, and it takes longer to draw than the glass does.
+ */
+const WITHIN = { light: PAPER, shine: 0 } as const
+
 type Pose = ReturnType<NonNullable<FoeGlass["stirs"]>>
 
 /** What its face says now: eyes lead, and the rest of it comes after. */
@@ -83,9 +89,9 @@ export const alphabite: FoeGlass = {
       points: 4.6,
       glass: curl,
     },
-    farFoot: { at: [-17, -14], glass: foot },
+    farFoot: { at: [-17, -14], ...WITHIN, glass: foot },
     letter: { at: [0, -14], late: 0.1 },
-    maw: { on: "letter", at: [HINGE[0], HINGE[1]], glass: maw },
+    maw: { on: "letter", at: [HINGE[0], HINGE[1]], ...WITHIN, glass: maw },
     swallowed: {
       on: "maw",
       light: "#7a8cff",
@@ -98,9 +104,10 @@ export const alphabite: FoeGlass = {
       looks: { idle: LOWER.a, ...LOWER },
       wears: letterOf,
     },
-    tongue: { on: "lower", at: [2, 2], late: 0.35, glass: tongue },
+    tongue: { on: "lower", at: [2, 2], ...WITHIN, late: 0.35, glass: tongue },
     lowEye: {
       on: "lower",
+      ...WITHIN,
       blinks: true,
       looks: eyes(["low b"]),
       wears: (foe) =>
@@ -115,6 +122,7 @@ export const alphabite: FoeGlass = {
     },
     eyes: {
       on: "upper",
+      ...WITHIN,
       blinks: true,
       looks: eyes(["a", "b"]),
       wears: (foe) => {
@@ -133,6 +141,7 @@ export const alphabite: FoeGlass = {
     },
     dotEye: {
       on: "dot",
+      ...WITHIN,
       blinks: true,
       looks: eyes(["i"]),
       wears: (foe) =>
