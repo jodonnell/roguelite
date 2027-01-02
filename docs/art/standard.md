@@ -122,16 +122,16 @@ it is won. All else is calm: two or three colors for the far wall that are close
 
 Reading comes first. One has to tell at a glance, in this order: what hurts, who is a foe, where the hero is, what holds.
 
-| What                                   | How it looks                                                       | Made by                                   |
-| -------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------- |
-| What hurts, now or in a moment         | Red edge, dark ring, white core, a hot tail. Over all else         | `shotGlass`, `createHot`                  |
-| Where it will land                     | A red ring on the ground                                           | `src/draw/danger/`                        |
-| A foe                                  | A pale violet edge, light of its own. Red in a wind-up, and a "!"  | by itself: `figure.ts`, `lit.ts`          |
-| The hero                               | A cream edge                                                       | by itself                                 |
-| What holds                             | The lip of gold, the comb of ice, at full light                    | `LIP`, `ledge`; `combs.ts` for furniture  |
-| The room                               | A haze of its own color, which quiets panes and lead               | by itself: `held` in `glass/scene.ts`     |
-| What lies right behind a figure        | Dark and soft, in the deepest color of that room                   | by itself: `glass/hush.ts`                |
-| Furniture, jars, gates, lamps, friends | Half of their light or less, until the room is won                 | `hold(part)` with `heldTint` (`clear.ts`) |
+| What                                   | How it looks                                                      | Made by                                   |
+| -------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------- |
+| What hurts, now or in a moment         | Red edge, dark ring, white core, a hot tail. Over all else        | `shotGlass`, `createHot`                  |
+| Where it will land                     | A red ring on the ground                                          | `src/draw/danger/`                        |
+| A foe                                  | A pale violet edge, light of its own. Red in a wind-up, and a "!" | by itself: `figure.ts`, `lit.ts`          |
+| The hero                               | A cream edge                                                      | by itself                                 |
+| What holds                             | The lip of gold, the comb of ice, at full light                   | `LIP`, `ledge`; `combs.ts` for furniture  |
+| The room                               | A haze of its own color, which quiets panes and lead              | by itself: `held` in `glass/scene.ts`     |
+| What lies right behind a figure        | Dark and soft, in the deepest color of that room                  | by itself: `glass/hush.ts`                |
+| Furniture, jars, gates, lamps, friends | Half of their light or less, until the room is won                | `hold(part)` with `heldTint` (`clear.ts`) |
 
 **The order of loudness.** Each line is quieter than the one above it, and never lies over it for longer than a blow takes:
 

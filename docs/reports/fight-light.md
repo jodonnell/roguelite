@@ -34,4 +34,5 @@ black, so nobody saw where they were. All numbers are from bots and pictures: no
 - Areas 1 and 2 lose 2 looks of 687 and 4 of 764 more, in area 2 by hairs: fewer are far below the limit (60 → 57).
 - 1, 3 and 5 were measured just before the dark got a little wider, for area 2. 4 is four fights: main's map crashes another.
 - `npm run solid`, 18 rooms: false floors 519 → 354, dim floors 12292 → 7842, **unclear sides of walls 766 → 1589**, most in area 4.
+- A frame takes as long as before: 108 ms → 111 ms in the slow browser of this VM, within its noise, and 86 draws in both.
 - **Still weak:** those sides, and the wall of the twin towers in area 4, which is no brighter when won than in the fight.
