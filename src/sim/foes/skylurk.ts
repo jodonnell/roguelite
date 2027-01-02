@@ -46,7 +46,7 @@ const REST_STEPS = 96
 /** With a finger in its eye. */
 const POKED_STEPS = 140
 
-const BEAM_HALF = 96
+export const BEAM_HALF = 96
 /** It lets go of who is out of its light by so much. */
 const LIFT = 2.4
 const LIFT_SPEED = 9
@@ -57,7 +57,7 @@ const TOO_HEAVY = 4
 const BITE = 26
 
 /** Its open shutters stand out like wings, this far from its middle. */
-const WING = { from: 90, to: 204, top: 222, bottom: 14 }
+const WING = { from: 90, to: 204, top: 258, bottom: 14 }
 
 /** Over a door in the floor there is a row of platforms, so many rows from the end. */
 const HATCH = 2
@@ -80,11 +80,11 @@ export const floorUnderIt = (grid: Grid, { x, y }: Foe): number => {
 export const beamOf = ({
   mood,
   moodSteps,
-}: Foe): Readonly<{ open: number; lift: number; half: number }> | null => {
+}: Foe): Readonly<{ open: number; lift: number }> | null => {
   if (mood !== "windup") return null
   const open = clamp((moodSteps - FLINGS_AT) / (OPEN_AT - FLINGS_AT), 0, 1)
   const lift = clamp((moodSteps - OPEN_AT) / LIFTING_STEPS, 0, 1)
-  return { open, lift, half: BEAM_HALF * open }
+  return { open, lift }
 }
 
 const wingsOf = (foe: Foe): Part[] => {

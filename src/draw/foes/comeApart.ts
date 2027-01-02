@@ -347,7 +347,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   // Its eye goes back to where it came from.
   skylurk: {
     most: "clatters",
-    but: { rises: ["eye"], topples: ["frame"] },
+    but: { rises: ["eye", "pupil"], topples: ["frame"] },
     apart: 2,
   },
   // It shuts up like a telescope, and then doesn't.

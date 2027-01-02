@@ -3,19 +3,26 @@ import {
   between,
   line,
   ring,
+  round,
   spot,
   type Stroke,
   wash,
 } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
-import { beamOf } from "@/src/sim/foes/skylurk"
-import { overshoot } from "../pose"
+import { clamp } from "@/src/sim/between"
+import type { Foe } from "@/src/sim/foes/foe"
+import { FLINGS_AT, OPEN_AT, TELLS_AT } from "@/src/sim/foes/skylurk"
+import { creep, easeIn, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc } from "./pieces"
+import { disc, NO_LEAD } from "./pieces"
 
 const PAINT = "#2f52b4"
 const PAINT_LIGHT = "#a4e0ff"
 const PAINT_DEEP = "#1c1058"
+/** What its shutters are like on their inner side, which the moon shines on. */
+const LINING = "#6c7cf0"
+const LINING_LIGHT = "#e8f6ff"
+const LINING_DEEP = "#3a1c98"
 const COPPER = "#d9803a"
 const COPPER_LIGHT = "#ffd98a"
 const COPPER_DEEP = "#6a2446"
@@ -23,54 +30,101 @@ const SKY = "#24409c"
 const MOON = "#bfe8ff"
 const MOON_LIGHT = "#ffffff"
 const NIGHT = "#130d30"
-const RAGE = "#e81c10"
+const CLOUD = "#3c4cb8"
+const GOLD = "#ffcf4a"
+const ROPE = "#e8d09c"
 
-/** The middle of the window, and how far out its frame goes. */
-const MIDDLE = -104
+/** It swings from here, as from its two eyelets, and its middle is so far below. */
+const HANG = -202
+const MIDDLE = 86
 const RIM = 102
 const INSIDE = 84
-
-type Gaze = "peers" | "stares" | "bites" | "spent" | "poked"
-
-const pupil: Readonly<Record<Gaze, (y: number) => Glass>> = {
-  peers: (y) => [disc(0, y + 8, 17, 21, NIGHT, { light: 0.4, outer: 2 })],
-  stares: (y) => [
-    disc(0, y + 14, 15, 24, RAGE, { light: 1.5, outer: 4 }),
-    disc(0, y + 14, 5, 15, NIGHT, { light: 0.4, outer: 0 }),
-  ],
-  bites: (y) => [disc(0, y, 9, 28, RAGE, { light: 1.5, outer: 4 })],
-  spent: (y) => [disc(4, y + 20, 13, 13, NIGHT, { light: 0.4, outer: 2 })],
-  poked: () => [],
-}
+const MOON_SIZE = 60
+/** As long as one of its cords takes to reach for its next hold, on its way. */
+export const STRIDE = 96
 
 /** Somebody has had a finger in it. */
 const winced: readonly Stroke[] = [
   line([-46, -22, -8, -2, 40, 2], 10),
   line([-46, 26, -8, 6, 40, 2], 10),
   line([-52, -34, -24, -26, 0, -28], 5, { strength: 0.6 }),
-].map((stroke) => ({
-  ...stroke,
-  points: stroke.points.map((at, i) => (i % 2 ? at + MIDDLE : at)),
-}))
+]
+/** Most of it lies in the dark, as it does when it is on the wane. */
+const waned: readonly Stroke[] = [
+  spot(
+    [
+      -20, -58, 6, -40, 18, -14, 18, 14, 6, 40, -20, 58, -44, 42, -60, 12, -60,
+      -12, -44, -42,
+    ],
+    "#4a58b8",
+    { strength: 0.62, soft: 9 },
+  ),
+]
 
 /** It has the moon for an eye. */
-const moon = (gaze: Gaze): Glass => [
-  disc(0, MIDDLE, 60, 60, MOON, {
-    light: gaze === "spent" ? 1.05 : 1.45,
+const moon = (light: number, strokes: readonly Stroke[] = []): Glass => [
+  disc(0, 0, MOON_SIZE, MOON_SIZE, MOON, {
+    light,
     outer: 5,
     painted: {
       deep: "#5a7ad8",
       high: MOON_LIGHT,
       round: 26,
       strokes: [
-        spot(ring(-30, MIDDLE - 22, 10, 8), "shade", { strength: 0.35 }),
-        spot(ring(31, MIDDLE + 26, 8, 7), "shade", { strength: 0.35 }),
-        spot(ring(34, MIDDLE - 16, 5, 5), "shade", { strength: 0.3 }),
-        ...(gaze === "poked" ? winced : []),
+        spot(ring(-30, -22, 10, 8), "shade", { strength: 0.35 }),
+        line(ring(-30, -22, 10, 8, 0.4, 2.8), 2, { strength: 0.3 }),
+        spot(ring(31, 26, 8, 7), "shade", { strength: 0.35 }),
+        spot(ring(34, -16, 5, 5), "shade", { strength: 0.3 }),
+        spot(ring(-14, 40, 6, 4), "shade", { strength: 0.3 }),
+        ...strokes,
       ],
     },
   }),
-  ...pupil[gaze](MIDDLE),
+]
+
+/** A hole in the moon, with the night behind it, and one star far in there. */
+const pupil: Glass = [
+  disc(0, 0, 21, 24, "#4468d0", { light: 1.1, outer: 2.5, painted: {} }),
+  disc(0, 0, 15, 18, NIGHT, {
+    light: 0.4,
+    outer: 0,
+    painted: { strokes: [spot(ring(5, -7, 3.6), MOON_LIGHT)] },
+  }),
+]
+
+/** A bank of clouds that comes down over the moon, or up, from its edge at 0, 0. */
+const lid = (way: 1 | -1): Glass => [
+  {
+    points: [
+      -64, 20, -58, 4, -30, -3, 0, -5, 30, -3, 58, 4, 64, 20, 66, 62, 56, 92,
+      36, 98, 24, 112, 2, 122, -18, 110, -34, 112, -50, 96, -66, 84, -68, 50,
+    ].map((value, i) => (i % 2 ? value * way : value)),
+    colors: [CLOUD],
+    light: 1,
+    outer: 4.5,
+    painted: {
+      deep: PAINT_DEEP,
+      high: "#8aa8ff",
+      round: 18,
+      strokes: [
+        line(
+          [-58, 78, -44, 88, -32, 84].map((v, i) => (i % 2 ? v * way : v)),
+          4,
+          { paint: "light", strength: 0.5 },
+        ),
+        line(
+          [-10, 104, 6, 112, 22, 102].map((v, i) => (i % 2 ? v * way : v)),
+          4,
+          { paint: "light", strength: 0.5 },
+        ),
+        line(
+          [30, 86, 46, 88, 56, 74].map((v, i) => (i % 2 ? v * way : v)),
+          4,
+          { paint: "light", strength: 0.5 },
+        ),
+      ],
+    },
+  },
 ]
 
 const star = (x: number, y: number, size: number): Shape => ({
@@ -97,84 +151,156 @@ const curveOf = (from: number, to: number, count: number, r: number) =>
     const turn = from + ((to - from) * i) / count
     return [REACH - Math.cos(turn) * r, Math.sin(turn) * r]
   })
-
-/**
- * The left one. Its free edge is what is left of its slats, and that bites. The hole in
- * it is a moon, as in any shutter, and somebody looks out of that.
- */
-const shutter = (way: 1 | -1, isBiting = false): Glass => {
-  const outer = curveOf(-Math.PI / 2, Math.PI / 2, 14, 87)
-  const teeth = [58, 36, 14, -8, -30, -52].flatMap((y) => [
-    [REACH + way * 12, y + 11],
-    [REACH - way * 12, y],
+const flat = (way: 1 | -1, points: readonly (readonly number[])[]) =>
+  points.flatMap(([x, y]) => [x * way, y])
+const FANGS = [62, 40, 18, -4, -26, -48]
+const edgeOf = (way: 1 | -1, back: number, long = 12) =>
+  FANGS.flatMap((y) => [
+    [REACH + way * long - back, y + 11],
+    [REACH - way * long - back, y],
   ])
-  const flat = (points: readonly number[][]) =>
-    points.flatMap(([x, y]) => [x * way, y])
-  const slat = (y: number, i: number) => {
-    const half = Math.sqrt(Math.max(0, 80 ** 2 - y ** 2))
-    const from = REACH - half
-    return line([from * way, y, (REACH - 6) * way, y], i % 2 ? 2.4 : 3.2, {
-      strength: 0.6,
-    })
-  }
-  const crescent = [
-    [58, -36],
-    [42, -30],
-    [33, -14],
-    [35, 4],
-    [47, 18],
-    [62, 20],
-    [51, 8],
-    [47, -8],
-    [50, -24],
-  ]
+
+/** The left one, or the right one. The hole in it is a part of its own. */
+const shutter = (way: 1 | -1, isLining: boolean): Glass => {
+  const outer = curveOf(-Math.PI / 2, Math.PI / 2, 14, 87)
+  const halfAt = (y: number) => Math.sqrt(Math.max(0, 80 ** 2 - y ** 2))
+  const slats = [-62, -50, 32, 44, 56, 68].map((y, i) =>
+    line(
+      [(REACH - halfAt(y)) * way, y, (REACH - 14) * way, y],
+      i % 2 ? 2.4 : 3.2,
+      { strength: 0.6 },
+    ),
+  )
+  // Ribs, as in the wing of a moth.
+  const ribs = [-74, -50, -25, 25, 50, 74].map((y, i) =>
+    line([10 * way, y * 0.1, 44 * way, y * 0.62, 78 * way, y], 4, {
+      strength: i % 2 ? 0.45 : 0.6,
+    }),
+  )
+  const glows = [-62, -37, 0, 37, 62].map((y) =>
+    line([34 * way, y * 0.5, 72 * way, y * 0.98], 7, {
+      paint: "light",
+      strength: 0.4,
+      soft: 4,
+    }),
+  )
   return [
     {
-      points: flat([...outer, ...teeth]),
-      colors: [PAINT],
+      points: flat(way, [...outer, ...edgeOf(way, 0)]),
+      colors: [isLining ? LINING : PAINT],
       isSharp: true,
-      light: 1.1,
+      light: isLining ? 1.25 : 1.1,
       outer: 5.5,
       inner: 3,
-      cut: alongLines([way > 0 ? -5 : -100, -42, way > 0 ? 100 : 5, -42]),
+      cut: isLining
+        ? undefined
+        : alongLines([way > 0 ? -5 : -110, -42, way > 0 ? 110 : 5, -42]),
       painted: {
-        deep: PAINT_DEEP,
-        high: PAINT_LIGHT,
+        deep: isLining ? LINING_DEEP : PAINT_DEEP,
+        high: isLining ? LINING_LIGHT : PAINT_LIGHT,
         round: 20,
         relief: 0.8,
-        hatch: 0.1,
+        hatch: isLining ? 0 : 0.1,
         grain: 0,
         strokes: [
-          ...[-62, -50, 32, 44, 56, 68].map(slat),
+          ...(isLining ? [...glows, ...ribs] : slats),
           // Where its paint has come off.
-          wash(flat([[20, -20]].concat([[24, 24]])), 9, 0.35),
+          ...(isLining ? [] : [wash([20 * way, -20, 24 * way, 24], 9, 0.35)]),
           // Somebody once painted stars on it.
           ...[
-            [70, -60],
+            [68, -62],
             [26, 42],
-            [66, 50],
+            [64, 52],
           ].map(([x, y]) =>
-            spot(ring(x * way, y, 3.4), "#ffe08a", { strength: 0.95 }),
+            spot(ring(x * way, y, 3.6), "#ffe08a", { strength: 0.95 }),
           ),
         ],
-      },
-    },
-    {
-      points: flat(crescent),
-      colors: [isBiting ? "#ff4a24" : "#ffcf4a"],
-      light: 1.55,
-      outer: 4,
-      painted: {
-        deep: isBiting ? "#c01c30" : "#d8702a",
-        high: isBiting ? "#ffc070" : "#fff8c0",
-        round: 6,
-        relief: 0.5,
       },
     },
   ]
 }
 
-/** The latch between them, which would be a nose. */
+/** What its shutters bite with: brass along their free edges. */
+const fangs = (way: 1 | -1, gleams: boolean): Glass => [
+  {
+    points: flat(way, [
+      [REACH - 13, -74],
+      ...[...edgeOf(way, 13, 9)].toReversed(),
+      [REACH - 13, 78],
+      ...edgeOf(way, -1, 13),
+    ]),
+    colors: [gleams ? "#fff0b0" : "#f0a848"],
+    isSharp: true,
+    light: gleams ? 1.7 : 1.25,
+    outer: 3.5,
+    painted: {
+      deep: gleams ? "#ffc050" : "#9a4a3a",
+      high: "#fff6c8",
+      round: 6,
+    },
+  },
+]
+
+type Hole = "calm" | "round" | "tight" | "tired"
+/** The hole in a shutter is a moon, and somebody looks out of that. */
+const holes: Readonly<Record<Hole, readonly number[]>> = {
+  calm: [
+    11, -28, -5, -22, -14, -6, -12, 12, 0, 26, 15, 28, 4, 16, 0, 0, 3, -16,
+  ],
+  round: [0, -23, 15, -17, 21, 0, 15, 18, 0, 25, -15, 18, -21, 0, -15, -17],
+  tight: [-19, 8, -11, -5, 0, -10, 11, -5, 19, 8, 9, 4, 0, 1, -9, 4],
+  tired: [-21, -5, -10, -2, 0, -1, 10, -2, 21, -5, 15, 9, 0, 15, -15, 9],
+}
+const hole = (way: 1 | -1, look: Hole): Glass => [
+  {
+    points: holes[look].map((value, i) => (i % 2 ? value : value * way)),
+    colors: [GOLD],
+    light: look === "tired" ? 1.2 : 1.55,
+    outer: 4,
+    painted: {
+      deep: "#d8702a",
+      high: "#fff8c0",
+      round: 6,
+      relief: 0.5,
+      strokes:
+        look === "round" ? [spot(round(4 * way, 4, 6.5, 8), "ink")] : undefined,
+    },
+  },
+]
+const holeIn = (way: 1 | -1) =>
+  ({
+    at: [47 * way, -8],
+    looks: {
+      idle: hole(way, "calm"),
+      round: hole(way, "round"),
+      tight: hole(way, "tight"),
+      tired: hole(way, "tired"),
+    },
+    wears: (foe: Foe) => lookOut(foe),
+  }) as const
+
+/** It starts, and then it presses them shut. */
+const STARTS = 9
+const lookOut = ({ mood, moodSteps, attack }: Foe): string => {
+  if (attack === "poked") return "tight"
+  if (mood === "rest") return moodSteps < 78 ? "tired" : "idle"
+  if (mood === "strike") return "tight"
+  if (mood !== "windup" || moodSteps >= FLINGS_AT) return "idle"
+  return moodSteps < STARTS ? "round" : "tight"
+}
+/** Past half of its way a shutter shows its other side. */
+const TURNS_OVER = 3
+const sideOf = ({ mood, moodSteps, attack }: Foe): string => {
+  const isOpen = mood === "windup" && moodSteps > FLINGS_AT + TURNS_OVER
+  return isOpen && attack !== "poked" ? "lining" : "idle"
+}
+const gleamOf = ({ mood, moodSteps, attack }: Foe): string => {
+  const isAboutTo = mood === "windup" && moodSteps >= TELLS_AT
+  const gleams = attack !== "poked" && (isAboutTo || mood === "strike")
+  return gleams ? "gleams" : "idle"
+}
+
+/** The latch between them, which would be a nose, and is a tongue when they are open. */
 const latch: Glass = [
   {
     points: [-9, -8, 9, -8, 11, 14, 5, 34, -5, 34, -11, 14],
@@ -192,23 +318,102 @@ const latch: Glass = [
 
 /** An eyelet that a cord goes through. */
 const eyelet = (x: number): Shape =>
-  disc(x, -188, 11, 13, COPPER, {
+  disc(x, 2, 12, 14, COPPER, {
     outer: 4.5,
     light: 1.15,
     painted: {
       deep: COPPER_DEEP,
       high: COPPER_LIGHT,
       round: 5,
-      strokes: [spot(ring(x, -190, 4, 5), "ink")],
+      strokes: [spot(ring(x, 0, 4.5, 5.5), "ink")],
     },
   })
 
+/** The loose end of a cord, which has come undone: it has two, as a moth has feelers. */
+const feeler: Glass = [
+  {
+    points: [
+      0, -4, 24, -4, 30, -11, 44, -13, 38, -4, 50, 0, 38, 4, 44, 13, 30, 11, 24,
+      4, 0, 4,
+    ],
+    colors: [ROPE],
+    isSharp: true,
+    light: 1.15,
+    outer: 4,
+    painted: {
+      deep: "#a87848",
+      high: "#fff4d0",
+      round: 5,
+      strokes: between([4, -4, 9, 4], [22, -4, 27, 4], 4, (points) =>
+        line(points, 2.4, { strength: 0.6 }),
+      ),
+    },
+  },
+]
+
+/** What its fangs leave behind them as they clap shut, from out there to the middle. */
+const smear = (from: number, to: number, wide: number): Glass =>
+  [-1, 1].flatMap((way) =>
+    [-58, -30, 0, 30, 58].map((y, i): Shape => {
+      const [far, near] = [from - Math.abs(y) * 0.5, to]
+      const drop = y * 0.82
+      return {
+        points: [
+          far * way,
+          drop - 8,
+          ((far + near) / 2) * way,
+          (drop + y) / 2 - wide * 0.9,
+          near * way,
+          y - wide,
+          near * way,
+          y + wide,
+          ((far + near) / 2) * way,
+          (drop + y) / 2 + wide * 0.5,
+        ],
+        colors: [i % 2 ? "#8ab4ff" : "#fff0b0"],
+        light: 1.5,
+        outer: NO_LEAD,
+      }
+    }),
+  )
+
+/** How far its clouds are down over the moon, and up. */
+const lids = (top: number, low = 0) => ({
+  lidTop: { tall: top - 1 },
+  lidLow: { tall: low - 1 },
+})
+/** Both shutters alike. At -1 one sees their edges, and at -2 they are wide open. */
+const both = (wide: number, turn = 0, y = 0) => ({
+  left: { wide, turn, y },
+  right: { wide, turn: -turn, y },
+})
+const grown = (by: number) => ({ wide: by, tall: by })
+/** Its feelers go up by so much from where they droop. */
+const feelers = (up: number) => ({
+  feelerLeft: { turn: up },
+  feelerRight: { turn: -up },
+})
+
+const SHUT = { ...both(-0.02), ...lids(0.3) }
+
+/** So far a habit has gone, from 0 to 1 and back again, within these steps of its round. */
+const during = (time: number, from: number, to: number) => {
+  const part = (time - from) / (to - from)
+  return part <= 0 || part >= 1
+    ? 0
+    : Math.min(1, Math.sin(part * Math.PI) * 1.6)
+}
+const ROUND = 460
+type Stirred = ReturnType<NonNullable<FoeGlass["stirs"]>>
+
 /** The window of an attic that hangs about elsewhere, and has brought its own sky. */
 export const skylurk: FoeGlass = {
-  scale: 0.79,
+  scale: 1.06,
   gives: 0.6,
+  tells: true,
   parts: {
     frame: {
+      at: [0, HANG],
       glass: [
         eyelet(-58),
         eyelet(58),
@@ -248,35 +453,68 @@ export const skylurk: FoeGlass = {
             ],
           },
         }),
-        star(-62, MIDDLE - 40, 11),
-        star(64, MIDDLE - 36, 8),
+        star(-60, MIDDLE - 42, 11),
+        star(62, MIDDLE - 38, 8),
         star(-58, MIDDLE + 46, 8),
         star(56, MIDDLE + 50, 10),
       ],
     },
+    feelerLeft: {
+      on: "frame",
+      at: [-66, MIDDLE - 76],
+      isBehind: true,
+      late: 0.6,
+      bends: [-2.75, -3.1, -3.5],
+      glass: feeler,
+    },
+    feelerRight: {
+      on: "frame",
+      at: [66, MIDDLE - 76],
+      isBehind: true,
+      late: 0.6,
+      bends: [-0.39, -0.04, 0.36],
+      glass: feeler,
+    },
     eye: {
       on: "frame",
-      gazes: 11,
+      at: [0, MIDDLE],
+      gazes: 9,
       looks: {
-        idle: moon("peers"),
-        windup: moon("stares"),
-        strike: moon("bites"),
-        rest: moon("spent"),
-        "rest poked": moon("poked"),
-        "windup poked": moon("poked"),
-        "idle poked": moon("poked"),
+        idle: moon(1.4),
+        windup: moon(1.5),
+        rest: moon(1.05, waned),
+        "rest poked": moon(1.2, winced),
+        "windup poked": moon(1.2, winced),
+        "idle poked": moon(1.2, winced),
       },
     },
+    pupil: { on: "eye", at: [0, 0], gazes: 15, glass: pupil },
+    lidTop: { on: "eye", at: [0, -62], isLost: true, glass: lid(1) },
+    lidLow: { on: "eye", at: [0, 62], isLost: true, glass: lid(-1) },
     left: {
       on: "frame",
       at: [-REACH, MIDDLE],
-      looks: { idle: shutter(1), strike: shutter(1, true) },
+      looks: { idle: shutter(1, false), lining: shutter(1, true) },
+      wears: sideOf,
     },
+    fangsLeft: {
+      on: "left",
+      looks: { idle: fangs(1, false), gleams: fangs(1, true) },
+      wears: gleamOf,
+    },
+    holeLeft: { on: "left", ...holeIn(1) },
     right: {
       on: "frame",
       at: [REACH, MIDDLE],
-      looks: { idle: shutter(-1), strike: shutter(-1, true) },
+      looks: { idle: shutter(-1, false), lining: shutter(-1, true) },
+      wears: sideOf,
     },
+    fangsRight: {
+      on: "right",
+      looks: { idle: fangs(-1, false), gleams: fangs(-1, true) },
+      wears: gleamOf,
+    },
+    holeRight: { on: "right", ...holeIn(-1) },
     latch: {
       on: "frame",
       at: [0, MIDDLE - 4],
@@ -284,73 +522,281 @@ export const skylurk: FoeGlass = {
       hangs: true,
       glass: latch,
     },
+    smear: {
+      on: "frame",
+      at: [0, MIDDLE],
+      isLost: true,
+      light: MOON,
+      shine: 0.4,
+      looks: { idle: smear(96, 8, 5), wide: smear(196, 40, 11) },
+      wears: ({ mood, moodSteps }) =>
+        mood !== "strike" || moodSteps > 4
+          ? undefined
+          : moodSteps < 3
+            ? "wide"
+            : "idle",
+    },
   },
   poses: {
-    idle: { pose: { left: { wide: -0.02 }, right: { wide: -0.02 } } },
-    // Wide open. They stand out like two ears.
+    idle: { pose: { ...SHUT, ...feelers(0) } },
     windup: {
+      // Somebody is down there! It starts, and all of it is up.
       pose: {
-        frame: { tall: 0.03, turn: -0.03 },
-        left: { wide: -1.33 },
-        right: { wide: -1.33 },
-        latch: { y: 96, tall: -0.2 },
-        eye: { y: 4 },
+        frame: { y: -8, tall: 0.07, wide: -0.04 },
+        ...both(-0.2),
+        ...lids(0),
+        ...feelers(0.9),
+        pupil: grown(-0.3),
+        latch: { y: -22 },
       },
-      steps: 24,
-      ease: overshoot,
+      steps: 5,
+      next: [
+        // It presses them shut, with all that it has, like a mouth and two eyes.
+        {
+          after: STARTS,
+          pose: {
+            frame: { y: 6, wide: -0.24, tall: -0.1 },
+            ...both(0.05),
+            ...lids(0),
+            ...feelers(-0.6),
+            latch: { y: 6, tall: -0.35, wide: 0.3 },
+          },
+          steps: FLINGS_AT - STARTS - 3,
+          ease: easeOut,
+        },
+        // Wide open: two wings, and a moon that swells.
+        {
+          after: FLINGS_AT,
+          pose: {
+            frame: { y: -4, wide: 0.05, tall: 0.03 },
+            ...both(-1.96, 0.05),
+            ...lids(0),
+            ...feelers(0.5),
+            eye: grown(0.2),
+            pupil: grown(0.35),
+            latch: { y: 78, tall: -0.15 },
+          },
+          steps: 12,
+          ease: overshoot,
+        },
+        // It draws, and its wings rise and rise.
+        {
+          after: OPEN_AT,
+          pose: {
+            frame: { y: -8, wide: 0.05, tall: 0.04 },
+            ...both(-2.06, 0.15),
+            ...lids(0),
+            ...feelers(0.9),
+            eye: grown(0.3),
+            pupil: grown(0.5),
+            latch: { y: 78, tall: -0.15 },
+          },
+          steps: TELLS_AT - OPEN_AT,
+          ease: creep,
+        },
+        // It cocks them back, and its eye is a slit. Now!
+        {
+          after: TELLS_AT,
+          pose: {
+            frame: { y: -18, wide: -0.06, tall: 0.1 },
+            ...both(-2.24, 0.24),
+            ...lids(0.2, 0.16),
+            ...feelers(1.5),
+            eye: grown(0.08),
+            pupil: { wide: -0.68, tall: 0.5 },
+            latch: { y: 66, tall: 0.1 },
+          },
+          steps: 6,
+          ease: overshoot,
+        },
+      ],
     },
     strike: {
       pose: {
-        left: { wide: 0.04 },
-        right: { wide: 0.04 },
-        latch: { y: 4 },
+        frame: { y: 10, wide: -0.1, tall: 0.02 },
+        ...both(0.06),
+        ...lids(0.3),
+        ...feelers(-0.5),
+        latch: { y: 2 },
       },
       steps: 3,
+      ease: easeIn,
+      next: [
+        {
+          after: 5,
+          pose: {
+            frame: { y: 4, wide: 0.1, tall: -0.09 },
+            ...both(-0.14),
+            ...lids(0.3),
+            latch: { y: -12 },
+          },
+          steps: 4,
+        },
+      ],
     },
     // One of them has come off its upper hinge.
     rest: {
       pose: {
-        frame: { turn: 0.07 },
+        frame: { turn: 0.1 },
         left: { wide: -0.3, turn: 0.06 },
-        right: { wide: -0.42, turn: -0.3, y: 12 },
-        latch: { y: 84, x: -10 },
+        right: { wide: -0.42, turn: -0.3, y: 6 },
+        ...lids(0.36, 0),
+        ...feelers(-0.9),
+        pupil: grown(0.1),
+        latch: { y: 76, x: -8 },
       },
-      steps: 14,
+      steps: 12,
       ease: overshoot,
+      next: [
+        {
+          after: 34,
+          pose: {
+            frame: { turn: 0.05, tall: 0.03 },
+            left: { wide: -0.4, turn: 0.04 },
+            right: { wide: -0.5, turn: -0.34, y: 8 },
+            ...lids(0.6, 0.08),
+            ...feelers(-1),
+            pupil: { ...grown(-0.1), y: 14 },
+            latch: { y: 78, x: -6 },
+          },
+          steps: 26,
+        },
+        // It heaves the loose one back onto its hinge.
+        {
+          after: 78,
+          pose: {
+            frame: { turn: -0.05, y: -6 },
+            ...both(-0.08),
+            ...lids(0.2),
+            ...feelers(0.3),
+            latch: { y: -4 },
+          },
+          steps: 12,
+          ease: overshoot,
+        },
+      ],
     },
     "rest poked": {
       pose: {
-        frame: { turn: -0.12 },
-        left: { wide: -0.62, turn: 0.16 },
-        right: { wide: -0.7, turn: -0.34, y: 14 },
-        latch: { y: 92, x: 14 },
+        frame: { turn: -0.16, wide: -0.08, y: -6 },
+        ...both(0.03),
+        ...lids(0.7, 0.4),
+        ...feelers(1.3),
+        pupil: grown(-1),
+        latch: { y: 0 },
       },
-      steps: 7,
-      ease: overshoot,
+      steps: 5,
+      next: [
+        {
+          after: 14,
+          pose: {
+            frame: { turn: -0.06 },
+            left: { wide: -0.6, turn: 0.1 },
+            right: { wide: -0.66, turn: -0.3, y: 6 },
+            ...lids(0.34, 0.2),
+            ...feelers(-0.9),
+            pupil: grown(-1),
+            latch: { y: 76, x: 10 },
+          },
+          steps: 16,
+          ease: overshoot,
+        },
+        {
+          after: 120,
+          pose: { ...SHUT, frame: { turn: 0.04, y: -6 }, pupil: grown(-1) },
+          steps: 14,
+          ease: overshoot,
+        },
+      ],
     },
     "idle poked": {
       pose: {
         frame: { turn: -0.16 },
-        left: { wide: -0.4 },
-        right: { wide: -0.4 },
-        latch: { y: 90 },
+        ...both(0.03),
+        ...lids(0.7, 0.4),
+        pupil: grown(-1),
       },
       steps: 4,
     },
   },
-  stirs({ foe, time, ahead }) {
-    const isIdle = foe.mood === "idle"
-    const sway = Math.sin(time * 0.045) * (isIdle ? 0.06 : 0.015)
-    /** They can hardly wait to shut. */
-    const late = Math.max(0, (beamOf(foe)?.lift ?? 0) - 0.68)
-    const rattle = Math.sin(time * 1.7) * late * 0.5
-    // Now and then it peeps out.
-    const peeps = isIdle ? Math.max(0, Math.sin(time * 0.05) - 0.3) : 0
+  stirs({ foe, time, ahead }): Stirred {
+    const { mood, moodSteps, attack } = foe
+    const sway = Math.sin(time * 0.045)
+    if (mood === "windup") {
+      if (moodSteps < STARTS) return {}
+      if (moodSteps < FLINGS_AT) {
+        // It can hardly keep them shut.
+        const strains = (moodSteps - STARTS) / (FLINGS_AT - STARTS)
+        const shakes = Math.sin(time * 2.1) * strains
+        return {
+          frame: { turn: shakes * 0.03 },
+          left: { wide: -Math.abs(shakes) * 0.07 },
+          right: { wide: -Math.abs(shakes) * 0.07 },
+        }
+      }
+      if (moodSteps < TELLS_AT) {
+        // They beat slowly, as those of a moth at a lamp.
+        const beat = Math.sin((moodSteps - FLINGS_AT) * 0.19)
+        return {
+          frame: { turn: sway * 0.02, y: -beat * 3 },
+          left: { turn: beat * 0.06, wide: beat * 0.1 },
+          right: { turn: -beat * 0.06, wide: beat * 0.1 },
+          eye: grown(Math.sin(moodSteps * 0.3) * 0.015),
+        }
+      }
+      const shakes = Math.sin(time * 2.4)
+      return {
+        frame: { x: shakes * 2 },
+        left: { turn: shakes * 0.02 },
+        right: { turn: shakes * 0.02 },
+      }
+    }
+    if (mood === "strike") return {}
+    if (mood === "rest") {
+      // It swings out, and everything in there goes round.
+      const left = Math.exp(-moodSteps / 42)
+      const swings = Math.sin(moodSteps * 0.12) * left
+      const pants = Math.sin(moodSteps * 0.2)
+      const isPoked = attack === "poked"
+      // It rubs its eye with both of them.
+      const rubs =
+        isPoked && moodSteps > 14
+          ? Math.max(0, Math.sin(moodSteps * 0.42)) * left * 0.9
+          : 0
+      const dizzy = isPoked ? 0 : 16 * Math.exp(-moodSteps / 26)
+      return {
+        frame: { turn: swings * (isPoked ? 0.14 : 0.2) },
+        left: { wide: rubs + pants * 0.04 },
+        right: { wide: rubs + pants * 0.04, turn: swings * 0.2 },
+        pupil: {
+          x: Math.cos(moodSteps * 0.3) * dizzy,
+          y: Math.sin(moodSteps * 0.3) * dizzy,
+        },
+        latch: { tall: moodSteps < 78 ? pants * 0.1 : 0 },
+      }
+    }
+    // It pulls itself along, hand over hand: a heave to one side, and one to the other.
+    const walks = clamp(Math.abs(ahead) / 1.6, 0, 1)
+    const pull = Math.sin((foe.x / STRIDE) * Math.PI * 2)
+    const heave = Math.abs(pull) * walks
+    // And when it has nothing to do, it peeps out, wiggles its nose, and stretches.
+    const at = time % ROUND
+    const peeps = during(at, 40, 130)
+    const other = during(at, 170, 250)
+    const sniffs = during(at, 290, 330) * Math.sin(at * 0.9)
+    const stretches = during(at, 360, 420)
     return {
-      frame: { turn: sway + ahead * 0.02 },
-      left: { wide: rattle + late * 0.9 - peeps * 0.5 },
-      right: { wide: late * 0.9 - rattle - peeps * 0.5 },
-      latch: { turn: isIdle ? sway * 2 : 0 },
+      frame: {
+        turn: sway * 0.05 * (1 - walks) + pull * 0.1 * walks * foe.facing,
+        y: -heave * 9 - stretches * 4,
+        tall: heave * 0.03 + stretches * 0.05,
+      },
+      left: { wide: -peeps * 0.62 - other * 0.06 - heave * 0.06 },
+      right: { wide: -other * 0.62 - peeps * 0.06 - heave * 0.06 },
+      pupil: { x: (other - peeps) * 22 },
+      feelerLeft: { turn: peeps * 0.8 + stretches * 0.9 },
+      feelerRight: { turn: -other * 0.8 - stretches * 0.9 },
+      latch: { turn: sway * 0.1, y: sniffs * 5, x: (peeps - other) * 5 },
     }
   },
   glow: { color: "#5a86d8", floor: "#a8d0ff" },
