@@ -187,13 +187,15 @@ export const placeSecrets = (run: Run) => {
     if (i < PANED) hidePaned()
     if (i < smallOnes) hideSmall(free(all))
   }
-  // Some that had no place in an empty room have one beside another.
-  small.splice(
-    0,
-    small.length,
-    ...order.filter((name) => laid.every(({ kind }) => kind !== name)),
-  )
-  while (laid.length < FEWEST && small.length > 0) {
-    hideSmall(free(all, ({ kind }) => isOddment(kind)))
+  // Some that had no place in an empty room have one beside another. In the smallest castles
+  // even two small ones have to share.
+  const besideLarge = () => free(all, ({ kind }) => isOddment(kind))
+  for (const among of [besideLarge, () => all]) {
+    small.splice(
+      0,
+      small.length,
+      ...order.filter((name) => laid.every(({ kind }) => kind !== name)),
+    )
+    while (laid.length < FEWEST && small.length > 0) hideSmall(among())
   }
 }
