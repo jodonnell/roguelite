@@ -13,6 +13,7 @@ import { creep, easeOut, overshoot } from "../pose"
 import type { Foe } from "@/src/sim/foes/foe"
 import { REST, WINDUP } from "@/src/sim/foes/lonesole"
 import type { FoeGlass } from "./figure"
+import { isWincing } from "./flinch"
 import { lamps } from "./lamps"
 import { stirLonesole } from "./lonesoleStirs"
 
@@ -245,8 +246,10 @@ const shut = {
 } as const
 
 /** First it is startled, and then it means it. */
-const faceOf = ({ mood, moodSteps, attack, isAsleep }: Foe): string => {
+const faceOf = (foe: Foe): string => {
+  const { mood, moodSteps, attack, isAsleep } = foe
   if (isAsleep) return "rest"
+  if (isWincing(foe) && mood !== "strike") return "hurt"
   if (attack === "dropped") return mood === "idle" ? "startled" : "dazed"
   return mood === "windup" && !attack && moodSteps < WINDUP.rocks + 9
     ? "startled"
@@ -258,6 +261,7 @@ export const lonesole: FoeGlass = {
   scale: 1.41,
   gives: 0.5,
   tells: true,
+  winces: true,
   parts: {
     // Where it was as it leaps, and where it was as it comes down.
     trail: {
@@ -500,6 +504,7 @@ export const lonesole: FoeGlass = {
         strike: lamps(EYES, "angry"),
         rest: lamps(EYES, "tired"),
         dazed: lamps(EYES, "dazed"),
+        hurt: lamps(EYES, "shut"),
       },
     },
     lidBack: { on: "foot", at: [56, -73], glass: lid(21) },

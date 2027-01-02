@@ -2,6 +2,8 @@ import { clamp } from "@/src/sim/between"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CLOMP, clompOf, REST, WINDUP } from "@/src/sim/foes/lonesole"
 import type { FoeGlass } from "./figure"
+import { type Flinch, flinchOf, recoil, toss } from "./flinch"
+import { together } from "./together"
 
 /*
  * All of a Lonesole that moves by itself: how it waits for the other one, trudges, turns on
@@ -147,17 +149,17 @@ const gapes = ({ moodSteps }: Foe): Pose => {
   const ducks = rising(moodSteps, claps + 3, ends)
   const shakes = Math.sin(moodSteps * 2.2) * ducks
   return {
-    boot: { turn: sway * 0.035 },
+    boot: { turn: sway * 0.06 },
     foot: { turn: strains * 0.014 },
     sole: { turn: -strains * 0.02 },
     shaft: {
-      turn: -sway * 0.07 - ducks * 0.05 + shakes * 0.03,
+      turn: -sway * 0.13 - ducks * 0.05 + shakes * 0.03,
       tall: -ducks * 0.14,
     },
     all: { tall: -ducks * 0.06, x: shakes * 1.2 - ducks * 4 },
     loopBack: { turn: -ducks * 0.35 },
     loopFront: { turn: ducks * 0.35 },
-    strap: { turn: sway * 0.3 },
+    strap: { turn: sway * 0.5 },
     blaze: lit(0.5 * isUp + rising(moodSteps, claps, ends)),
   }
 }
@@ -174,11 +176,11 @@ const flies = ({ moodSteps }: Foe, down: number, slant: number): Pose => {
   const late = Math.sin(moodSteps * 0.5)
   return {
     all: { tall: falls * 0.07, wide: -falls * 0.04 },
-    boot: { turn: -rises * 0.2 + bows * 0.26 - falls * 0.03 },
+    boot: { turn: -rises * 0.3 + bows * 0.32 - falls * 0.03 },
     foot: { turn: -bows * 0.34 },
     gullet: { tall: bows * 0.75, turn: -bows * 0.18 },
     shaft: {
-      turn: rises * 0.24 + bows * 0.1 - falls * 0.05,
+      turn: rises * 0.34 + bows * 0.16 - falls * 0.05,
       tall: rises * 0.02 - bows * 0.26 + falls * 0.1,
       wide: bows * 0.06 - falls * 0.03,
     },
@@ -230,17 +232,28 @@ const sticks = ({ moodSteps }: Foe, slant: number): Pose => {
   }
 }
 
-const merge = (...poses: readonly Pose[]): Pose => {
-  const sum: Record<string, Record<string, number>> = {}
-  for (const pose of poses) {
-    for (const [part, place] of Object.entries(pose)) {
-      const own = (sum[part] ??= {})
-      for (const [name, value] of Object.entries(place)) {
-        own[name] = (own[name] ?? 0) + value
-      }
-    }
+/** It folds like a bellows, its tongue flies out of it, and its toe goes up. */
+const flinches = (flinch: Flinch, hasTongue: boolean): Pose => {
+  const thrown = recoil(flinch)
+  const up = toss(flinch, 18)
+  const tongue = hasTongue ? 0 : Math.min(1, up * 1.5)
+  return {
+    boot: { turn: flinch.away * Math.max(0, thrown) * 0.16 },
+    foot: { turn: -Math.max(0, thrown) * 0.18 },
+    gullet: { tall: Math.max(0, thrown) * 0.5 },
+    shaft: {
+      tall: -thrown * 0.4,
+      wide: thrown * 0.12,
+      turn: -flinch.away * thrown * 0.3,
+    },
+    cuff: { tall: thrown * 0.25, turn: thrown * 0.14 },
+    tongue: { wide: tongue, tall: tongue, turn: -thrown * 0.5 },
+    loopBack: { turn: up * 1.1 - thrown * 0.4 },
+    loopFront: { turn: -up * 1.1 + thrown * 0.4 },
+    lidBack: { y: up * 5, turn: up * 0.4 },
+    lidFront: { y: up * 5, turn: -up * 0.3 },
+    strap: { turn: thrown * 0.6 },
   }
-  return sum
 }
 
 const acting = (foe: Foe, time: number, down: number, slant: number): Pose => {
@@ -261,5 +274,12 @@ const acting = (foe: Foe, time: number, down: number, slant: number): Pose => {
 
 export const stirLonesole: Stirs = ({ foe, time, ahead, down }) => {
   const { since, slant } = lookAt(foe, ahead, down)
-  return merge(turns(since), acting(foe, time, down, slant))
+  const flinch = flinchOf(foe)
+  return together(
+    turns(since),
+    acting(foe, time, down, slant),
+    flinch && foe.mood !== "strike"
+      ? flinches(flinch, foe.mood === "rest")
+      : {},
+  )
 }
