@@ -164,7 +164,7 @@ type RunOptions = Readonly<{
   weapon?: WeaponName | null
   /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
   gone?: number
-  /** The halls of lords that the family has been in. */
+  /** The halls of lords that the family has been in, one for each time. */
   met?: readonly RoomName[]
   /** And how often it has beaten them: see `ideas.ts`. */
   beaten?: Beaten
@@ -263,7 +263,7 @@ export const startRun = ({
     : buildCastle(keeper, almanac, {
         hasLodger,
         part,
-        lord: lord ?? lordFor(random, part, beaten),
+        lord: lord ?? lordFor(part, met, beaten),
         // Further in, the entrance of the part is the place for that.
         isTrial: isNew && part === 0,
         hasTraps: holds.includes("traps"),

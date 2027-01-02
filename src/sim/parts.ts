@@ -2,15 +2,14 @@ import type { FoeName } from "./foes"
 import type { Beaten } from "./ideas"
 import { lordNames, lords } from "./lords"
 import type { Lord } from "./lords/lord"
-import { pick, seedRandom } from "./random"
 import type { RoomName } from "./rooms"
 
 /*
  * The castle has several parts, one behind the other, and each ends in the hall of a
  * lord of its own. To add one, add a line for its lord: what it doesn't say, such as
  * which rooms it is made of, is then as good as anywhere. A part may have more than one
- * lord: the others say so themselves in `lords/`. They come once the first has been beaten,
- * and never two of them at once.
+ * lord: the others say so themselves in `lords/`. They take turns, never two of them at
+ * once: see `lordFor`.
  */
 
 export type Part = Readonly<{
@@ -208,18 +207,25 @@ export const lordsOf = (part: number): readonly RoomName[] => {
 export const partOfLord = (hall: RoomName): number =>
   parts.findIndex((_, part) => lordsOf(part).includes(hall))
 
-/** From numbers of its own, so that nothing else depends on it. */
-const OWN_NUMBERS = 59
+/** So often a family meets the first lord of a part, before the others come too. */
+const FIRST_MEETINGS = 2
 
-/** Which lord is at the end of this part, in the castle of this seed. */
+/**
+ * Which lord is at the end of this part, for a family that has met these, each as often as
+ * it is named and the last of them last. From the third meeting on they take turns, or as
+ * soon as the first is beaten.
+ */
 export const lordFor = (
-  random: number,
   part: number,
+  met: readonly RoomName[],
   beaten: Beaten,
 ): RoomName => {
-  const [first, ...others] = lordsOf(part)
-  if (others.length === 0 || !beaten[first]) return first
-  return pick({ random: seedRandom(random + OWN_NUMBERS) }, [first, ...others])
+  const halls = lordsOf(part)
+  const [first] = halls
+  const meetings = met.filter((hall) => halls.includes(hall)).length
+  if (meetings < FIRST_MEETINGS && !beaten[first]) return first
+  // Who hasn't been met for the longest time is next.
+  return halls.toSorted((a, b) => met.lastIndexOf(a) - met.lastIndexOf(b))[0]
 }
 
 /** Whether a room is to be found in this part, as far as that goes. */
