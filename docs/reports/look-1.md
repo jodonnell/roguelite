@@ -1,7 +1,7 @@
 # The seven of Below Stairs, beside each other
 
 Filmed with the `player` bot in four real rooms (20 seconds each, usual camera), and as strips, before and after.
-Measured against Fortywink, Omnibus and Hatboa. Marks from 1 to 10, mine, before → now where they changed:
+Held against strips of Fortywink, Omnibus, Skylurk, Buttress and Hatboa. Marks from 1 to 10, mine, before → now where they changed:
 
 | | small | idle | start | wind-up | blow | worn out | hit | end | paint |
 | - | - | - | - | - | - | - | - | - | - |
@@ -17,11 +17,11 @@ Measured against Fortywink, Omnibus and Hatboa. Marks from 1 to 10, mine, before
 five went on smiling or staring as they broke. Candleback and Puddlewick just melted where they stood. Yolkel hardly
 changed its outline, and Inglecrook, the largest, was nearly still.
 
-**The hit** (`docs/shots/look-1/hit.jpg`, before on the left, and `fight.jpg`, before above). Each now takes a blow with its
+**The hit** ([strips](../shots/look-1/hit.jpg), before on the left, and [a fight](../shots/look-1/fight.jpg), before above). Each now takes a blow with its
 whole body, away from it, already in the moment in which the game stops, and with a face that hurts: Crumbailiff loses hat
 and crust, Sloshpot claps its lids together, Puddlewick bends double, Candleback's back jumps open, Pewter's ears fly,
 Yolkel jumps in its shell, Inglecrook's lid and door fly open. In an attack it shows only a third, so a warning stays clear.
-**The end** starts from that pose and that face. Horn, legs, nose and sleeves fly, while the wax runs (`start-and-end.jpg`).
+**The end** starts from that pose and that face. Horn, legs, nose and sleeves fly, while the wax runs ([pictures](../shots/look-1/start-and-end.jpg)).
 **The start.** Pewter arches its back as a cat does, Yolkel leaps with its arms out, Inglecrook rears up and toots.
 **Between fights.** Yolkel bobs. Inglecrook chews, swallows, sighs and simmers, and burps when it is worn out.
 
@@ -34,5 +34,5 @@ frames vary too much from run to run on this computer (49 and 64 ms, one frame e
 Inglecrook between fights is better, but still the calmest.
 
 **Seen outside this job, and left alone.**
-- Omnibus and Hatboa hardly react to a hit either. A foe gets this by `winces` in its glass and a look named "hurt".
+- Omnibus, Skylurk, Buttress and Hatboa hardly react to a hit either. A foe gets this by `winces` in its glass and a look named "hurt".
 - `npm run sheets motion` lays eight pictures on paper for six, and cuts off tall foes.
