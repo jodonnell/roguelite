@@ -140,37 +140,38 @@ const fidgeting = (by: number): Legs => {
   return onFeet([-FOOT, 0], [FOOT + out * 84, up])
 }
 
-/** Its leg goes up behind it, and steeper if a wall is there. */
+/** Its leg goes up behind it, and is cocked: steeper by a wall, and flatter under a roof. */
 const RAISES = 1.9
 const COCKED_BACK = 2.56
-const steepFor = (back: number, least: number) => {
+const YANKS = 0.3
+const raisedIn = ({ roof, back }: Span): readonly [number, number] => {
   const aside = clamp((back + LEG * 0.1) / LEG, 0.1, 1)
   const steep = atan2Of(aside, -Math.sqrt(1 - aside * aside))
-  return Math.max(least, steep)
+  if (steep > RAISES) return [steep, Math.max(steep, COCKED_BACK)]
+  const over = clamp((roof - LEG) / LEG, 0, 1)
+  const highest = atan2Of(Math.sqrt(1 - over * over), -over)
+  const cocked = Math.min(COCKED_BACK, highest)
+  return [Math.min(RAISES, cocked - YANKS), cocked]
 }
 
 /** It taps right before the toes of whoever stands there, and not on them. */
 const SHORT = 44
 
 /** Where its leg is as it takes aim, and how it stands by then. */
-const windingUp = (
-  at: number,
-  { far, back }: Span,
-): readonly [number, number] => {
+const windingUp = (at: number, span: Span): readonly [number, number] => {
   if (at <= STARTS) {
     const by = over(part(0, STARTS - 2, at))
     return [mix(STANCE, 0.05, by), mix(-STANCE, -0.05, by)]
   }
   if (at <= LIFTS) {
     const by = over(part(STARTS + 3, TAPS - 8, at))
-    const wide = mix(0.05, spreadOf(far - SHORT), by)
+    const wide = mix(0.05, spreadOf(span.far - SHORT), by)
     // It makes sure of the place, with one tap.
     return [wide, -wide - hop(part(TAPS - 9, TAPS, at)) * 0.17]
   }
-  const raised = steepFor(back, RAISES)
-  const cocked = steepFor(back, COCKED_BACK)
+  const [raised, cocked] = raisedIn(span)
   const up = softly(LIFTS, RAISED, at)
-  const wide = spreadOf(far - SHORT)
+  const wide = spreadOf(span.far - SHORT)
   const strains = part(RAISED, COCKS, at)
   const cocks = over(part(COCKS, COCKS + 8, at))
   return [
@@ -187,16 +188,10 @@ const LEANS = 0.16 - 0.04 - 0.28
 /** It lets go slowly for a moment, and then all at once. */
 const swung = (at: number) => part(0, SWING_STEPS, at) ** 1.8
 
-const swinging = (
-  at: number,
-  { far, back }: Span,
-): readonly [number, number] => {
-  const wide = spreadOf(far)
+const swinging = (at: number, span: Span): readonly [number, number] => {
+  const wide = spreadOf(span.far)
   const by = swung(at)
-  return [
-    mix(LEANS, wide, by),
-    mix(steepFor(back, COCKED_BACK), 2 * Math.PI - wide, by),
-  ]
+  return [mix(LEANS, wide, by), mix(raisedIn(span)[1], 2 * Math.PI - wide, by)]
 }
 
 /** It lands too hard, and its legs slide apart. Then it pulls, three times. */

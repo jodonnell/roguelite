@@ -65,7 +65,7 @@ const shank: Shape = {
         strength: 0.75,
       }),
       // Cold below, where the light doesn't get, and a fold at the knee.
-      wash([-14, 20, -12, 60, -8, 100, -11, 150], 11, 0.75),
+      wash([-14, 20, -12, 60, -8, 100, -11, 150], 9, 0.4),
       wash([-12, 96, 0, 102, 12, 96], 8, 0.45),
       line([-7, 24, -6, 60, -4, 92], 2.2, { strength: 0.45 }),
       wash([-12, 8, 0, 14, 12, 8], 10, 0.5),
@@ -471,7 +471,7 @@ export const circumspect: FoeGlass = {
     chain: {
       on: "eyeglass",
       at: [13, 20],
-      late: 0.25,
+      late: 0.12,
       bends: [1.35, 1.6, 1.75],
       glass: range(5).map((i) => ({
         points: round(5 + i * 9, 0, 5.6, i % 2 ? 3 : 4.4),
@@ -495,19 +495,19 @@ export const circumspect: FoeGlass = {
       next: [
         // It bends down to look along its leg.
         {
-          after: STARTS + 3,
+          after: STARTS + 6,
           pose: {
             head: { x: 17, y: 12, turn: 0.42 },
             eyeglass: { x: 4, wide: 0.3, tall: 0.3 },
           },
-          steps: TAPS - STARTS - 2,
+          steps: TAPS - STARTS - 8,
           ease: swingOver,
         },
         // It looks up to where its leg goes.
         {
           after: LIFTS,
           pose: {
-            head: { x: 2, y: -2, turn: -0.42 },
+            head: { x: -6, y: -2, turn: -0.36 },
             eyeglass: { y: -3, x: -3 },
           },
           steps: RAISED - LIFTS - 4,
@@ -517,7 +517,7 @@ export const circumspect: FoeGlass = {
         {
           after: RAISED - 4,
           pose: {
-            head: { x: 24, y: 21, turn: 0.3, tall: -0.1, wide: 0.08 },
+            head: { x: 15, y: 21, turn: 0.3, tall: -0.1, wide: 0.08 },
             eyeglass: { wide: 0.12, tall: 0.12 },
           },
           steps: COCKS - RAISED,
@@ -620,7 +620,7 @@ export const circumspect: FoeGlass = {
       farLeg: { x: shakes * 0.8 },
       nearLeg: near,
       swing: { ...held, wide: isSwinging ? -0.1 : 0 },
-      smear: { ...held, wide: 0 },
+      smear: { ...held, wide: held.tall },
       gleam: { wide: grown, tall: grown },
       hinge: { turn: upright, x: shakes },
       bow: {

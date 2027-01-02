@@ -123,6 +123,16 @@ describe("the circumspect", () => {
     })
   })
 
+  it("shows its whole leg before the blow under a low ceiling too", () => {
+    const run = runIn(LOW)
+    playUntil(
+      run,
+      () =>
+        mood(run) === "windup" && compassOf(run).moodSteps === WINDUP_STEPS - 1,
+    )
+    expect(legsOf(compassOf(run)).long).toBeGreaterThan(0.9)
+  })
+
   it("is stopped by a blow before it strikes", () => {
     const run = runIn(ROOM)
     playUntil(run, () => hasTapped(run))
