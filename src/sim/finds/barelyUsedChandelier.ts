@@ -6,7 +6,7 @@ import { tell } from "./harm"
  */
 export const barelyUsedChandelier: Find = {
   name: "Barely Used Chandelier",
-  line: "Four owners, and a firm grip on every one of them.",
+  line: "Four owners. It dropped none of them.",
   does: "Lifted enemies stay hanging. Press again: they drop.",
   more: "Shots stop at them, and your bees come home.",
   theme: "crits",

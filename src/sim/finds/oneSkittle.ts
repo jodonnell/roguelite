@@ -74,7 +74,7 @@ const rollOn = (run: Run, pin: Thing) => {
 
 export const oneSkittle: Find = {
   name: "The One Skittle",
-  line: "The other eight won't say how it got away.",
+  line: "The other eight won't talk about it.",
   does: "Enemies you hit fly into each other.",
   more: "Walls hurt them, too. Heavy enemies don't fly.",
   theme: "crowds",

@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const cloudBoots: Upgrade = {
   name: "Cloud Boots",
   does: "Jump again in the air.",
-  joke: "From nothing at all. Don’t look down, it is rude.",
+  joke: "Don’t look down.",
   brings: [
     "One more jump in the air.",
     "Two more, and each kicks who is below.",

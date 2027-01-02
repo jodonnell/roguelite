@@ -23,10 +23,10 @@ const RINGS_BELOW = 6
 const teaches = ({ stats, gear: { prints } }: Run) => {
   const share = percent(stats.homeShare)
   return prints.length > 0
-    ? `All of it gets home this way. If you die, ${share} of the gold does, and no blueprint.`
-    : `All of it gets home this way. If you die, only ${share}.`
+    ? `Go home now, and you keep it all. If you die, you keep ${share} of the gold, and no blueprint.`
+    : `Go home now, and you keep it all. If you die, you keep only ${share}.`
 }
-const STAYS = "Stay in it until the fourth ring. A hit would end it."
+const STAYS = "Stay in it for four rings. A hit stops it."
 
 /** What the hero would take home, in few words. */
 const offerOf = ({ gold, gear: { prints } }: Run) => {

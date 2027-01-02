@@ -51,7 +51,7 @@ const hang = (run: Run, foe: Foe) => {
 
 export const moonInABucket: Find = {
   name: "A Moon in a Bucket",
-  line: "It was in the well. The well is much too heavy now.",
+  line: "It was in the well.",
   does: "Enemies you hit float, and take double damage.",
   more: "Heavy enemies and bosses don't float.",
   theme: "crits",

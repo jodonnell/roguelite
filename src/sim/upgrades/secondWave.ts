@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const secondWave: Upgrade = {
   name: "The Second Wave",
   does: "Leave the moat, and a wave follows.",
-  joke: "The first one was only looking for the bathroom.",
+  joke: "The first one went to look for the bathroom.",
   brings: [
     "It rolls to both sides.",
     "The waves hit harder.",

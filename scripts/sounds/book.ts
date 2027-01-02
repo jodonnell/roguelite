@@ -4,6 +4,7 @@ import { champions } from "@/src/sim/champions"
 import { findNames } from "@/src/sim/finds"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import { madeOf } from "@/src/sim/foes/madeOf"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type PairName, pairs } from "@/src/sim/pairs"
 import { lordsOf, parts } from "@/src/sim/parts"
@@ -91,6 +92,17 @@ const tricks = (type: string): Entry[] => [
   ...["torch 1", "torch 2", "torch 3"].map((told) => pairOf(type, told)),
 ]
 
+/** A peck, a plain blow, and the last of a row. */
+const HEFTS = {
+  light: { damage: 4, heft: 0.25 },
+  middling: { damage: 10, heft: 0.5 },
+  heavy: { damage: 22, heft: 1 },
+} as const
+/** One foe of each matter, or one that nothing is told of, which is glass. */
+const ofMatter = new Map(
+  foeNames.filter((foe) => !isLord(foe)).map((foe) => [madeOf(foe), foe]),
+)
+
 const foeSounds = (names: readonly FoeName[]): Entry[] =>
   names.flatMap((foe) => {
     const of = (attack: string) =>
@@ -117,10 +129,15 @@ const foeSounds = (names: readonly FoeName[]): Entry[] =>
       entry(`${foe} fell`, { type: "foeFell", kind: foe, direction: 1 }),
     ]
   })
-const hitOf = (foe: FoeName, weapon: string | null = null) => ({
+const hitOf = (
+  foe: FoeName,
+  weapon: string | null = null,
+  { damage, heft }: Readonly<{ damage: number; heft: number }> = HEFTS.middling,
+) => ({
   type: "foeHit",
   foe,
-  damage: 10,
+  damage,
+  heft,
   weapon,
   streak: 0,
   hero: null as HeroName | null,
@@ -141,7 +158,6 @@ export const readBook = (): Book => ({
     ...alone([
       "jump",
       "airJump",
-      "land",
       "plunge",
       "slam",
       "bounce",
@@ -163,6 +179,9 @@ export const readBook = (): Book => ({
       }),
       entry(`${hero} hits`, { ...hitOf("biter"), hero }),
       entry(`${hero} dashes`, { type: "dash", hero, direction: 1 }),
+      entry(`${hero} steps`, { type: "footstep", hero, isLeft: true }),
+      entry(`${hero} hops down`, { type: "land", hero, fall: 0.3 }),
+      entry(`${hero} lands`, { type: "land", hero, fall: 1 }),
       entry(`${hero} is hurt`, { type: "heroHurt", hero, damage: 10 }),
       entry(`${hero} can again`, { type: "knackReady", hero }),
     ]),
@@ -204,6 +223,12 @@ export const readBook = (): Book => ({
     ),
   ],
   foes: foeSounds(foeNames.filter((foe) => !isLord(foe))),
+  hits: [...ofMatter].flatMap(([matter, foe]) => [
+    ...keysOf(HEFTS).map((how) =>
+      entry(`${matter} ${how}`, hitOf(foe, null, HEFTS[how])),
+    ),
+    entry(`${matter} dull`, { ...hitOf(foe), isDull: true }),
+  ]),
   lords: [
     ...foeSounds(foeNames.filter(isLord)),
     ...["tangled", "stuffed", "snapped", "batted"].map((how) =>
@@ -430,6 +455,7 @@ export const readBook = (): Book => ({
     ...alone(["nip", "bundle", "cards", "browse", "gained", "umbrella"]),
     entry("coin", { type: "coin", row: 0 }),
     entry("coin 5", { type: "coin", row: 5 }),
+    entry("coin 30", { type: "coin", row: 30 }),
     entry("cake", { type: "cake" }),
     entry("jar", { type: "propHit", prop: "jar", isBroken: true }),
     entry("chest", { type: "propHit", prop: "chest", isBroken: true }),

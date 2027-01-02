@@ -60,7 +60,7 @@ const startGame = async () => {
     seed,
     today,
     // What is only tried out isn't written down.
-    recorder: near !== USUAL_NEAR ? undefined : recorder,
+    recorder: near === USUAL_NEAR ? recorder : undefined,
     // Written there by vite.config.ts.
     version:
       document.querySelector<HTMLMetaElement>("meta[name=rules]")?.content,

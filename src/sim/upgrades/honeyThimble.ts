@@ -6,7 +6,7 @@ const STEPS = [2, 2] as const
 export const honeyThimble: Upgrade = {
   name: "Honey Thimble",
   does: "Every enemy you kill heals you.",
-  joke: "It is a small thimble. They are small enemies.",
+  joke: "It is a small thimble.",
   shows: "mending",
   branch: "life",
   place: 1,
