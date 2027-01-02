@@ -8,15 +8,23 @@ type Level = Readonly<{
   pixels: number
   widest: number
   light: Quality
+  /** Whether won rooms have a wave of light, and the light of their area. */
+  hasWonLight: boolean
   /** How many of all the splinters fly that only adorn. */
   sparks: number
 }>
 
 /** From all there is down to the least. Only what nobody needs to play is left out. */
 const LEVELS: readonly Level[] = [
-  { pixels: 1, widest: Infinity, light: "full", sparks: 1 },
-  { pixels: 0.8, widest: 1440, light: "full", sparks: 1 },
-  { pixels: 0.8, widest: 1440, light: "simple", sparks: 0.5 },
+  { pixels: 1, widest: Infinity, light: "full", hasWonLight: true, sparks: 1 },
+  { pixels: 0.8, widest: 1440, light: "full", hasWonLight: false, sparks: 1 },
+  {
+    pixels: 0.8,
+    widest: 1440,
+    light: "simple",
+    hasWonLight: false,
+    sparks: 0.5,
+  },
 ]
 const LEAST = LEVELS.length - 1
 
@@ -111,6 +119,7 @@ export const createQuality = (
 
   return {
     quality: (): Quality => now().light,
+    hasWonLight: () => now().hasWonLight,
     sparks: () => now().sparks,
     /** How many pixels to draw for each of a window that is so wide, and has so many. */
     resolution(width: number, own: number): number {

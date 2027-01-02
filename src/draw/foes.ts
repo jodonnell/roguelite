@@ -17,7 +17,6 @@ import { mix, placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
 import { edgeOfFoes, poolOfFoes } from "./clear"
 import { uprightOf } from "./spells/wrongWayUp"
-import { frightLean } from "./fun"
 import type { Flashes } from "./flashes"
 import { SHOWN_STEPS } from "./danger/blame"
 import { createDuetView } from "./duet"
@@ -192,14 +191,6 @@ const createFoeView = (foe: Foe) => {
       view.position.set(x, y)
       view.rotation = turn
       view.scale.set(wide, tall)
-    },
-    /** Takes all of that back, once it is over. */
-    stand() {
-      if (view.rotation === 0 && view.pivot.y === 0) return
-      view.pivot.set(0, 0)
-      view.position.set(0, 0)
-      view.rotation = 0
-      view.scale.set(1)
     },
     /** At 0 it is glass without light, that isn't really there yet. */
     light(part: number) {
@@ -474,9 +465,6 @@ export const createFoesView = (
         if (run.lucky?.foe === foe)
           foeView.lean(foe, alpha, leanOf(run.lucky, alpha))
         else foeView.turnOver(foe, alpha, upright)
-        const fright = frightLean(run, foe, alpha)
-        if (fright) foeView.lean(foe, alpha, fright)
-        else if (run.fun) foeView.stand()
         foeView.drawSign(foe, alpha, upright, lesson.isShown())
         foeView.light(1)
         foeView.view.visible = !isKept(run, foe)
