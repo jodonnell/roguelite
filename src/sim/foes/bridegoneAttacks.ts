@@ -46,6 +46,8 @@ const SPRING = { speed: 11, over: 190, leads: 12, most: 11 * CELL }
 const PERCH_WITHIN = 10 * CELL
 /** So long he is down there, before he comes up again. */
 const BOWS_FOR = 12
+/** So long it takes him to come up again, as he begins to pant. */
+const RISES_IN = 8
 /** The kettles go over his head from one side to the other in so many steps. */
 const WHIRL_STEPS = 32
 /** The first time over is slower, so that one sees how it goes. */
@@ -221,7 +223,7 @@ const limbsOf = (foe: Foe): Part => {
   const isLow = isDown(foe) && !flightOf(foe).leap
   const { half, top, foot } = isLow
     ? LYING
-    : isBowing(foe)
+    : isBowing(foe) || isBent(foe)
       ? BOWED
       : isRushing(foe)
         ? BENT
@@ -245,6 +247,11 @@ const isRushing = ({ attack, mood }: Foe) =>
   attack === "feet" && mood === "strike"
 const isBowing = ({ attack, mood }: Foe) =>
   attack === "bow" && mood === "strike"
+/** He stays down there for a while, and does nobody any harm. */
+const isBent = ({ attack, solo, mood, moodSteps }: Foe) =>
+  solo === "bow" &&
+  mood === "rest" &&
+  (attack === "bow" || (attack === "pant" && moodSteps < RISES_IN))
 /** He only hurts as he comes down. */
 const isSpringing = ({ attack, mood, vy }: Foe) =>
   attack === "spring" && mood === "strike" && vy > 0

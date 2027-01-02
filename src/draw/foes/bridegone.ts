@@ -675,7 +675,7 @@ export const bridegone: FoeGlass = {
         ...LEGS(0.5, -0.25, 0.1),
         ...TAILS(0.1),
         head: { turn: -0.2 },
-        hat: { y: -46, x: 22, turn: 0.35 },
+        hat: { y: -37, x: 22, turn: 0.35 },
       },
       steps: 30,
       ease: creep,
@@ -688,9 +688,9 @@ export const bridegone: FoeGlass = {
         farArm: { x: 60, y: 62, turn: 1.2 },
         ...LEGS(0.5, -0.5, 0.1),
         ...TAILS(1.7),
-        hat: { y: -30, turn: 0.3 },
+        hat: { y: -24, turn: 0.3 },
       },
-      steps: 4,
+      steps: 3,
     },
     "rest bow": {
       pose: {
