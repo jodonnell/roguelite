@@ -23,10 +23,14 @@ const SIDE = [
   [430, -164],
   [470, -116],
 ] as const
-const half = (way: 1 | -1) => SIDE.flatMap(([x, y]) => [x * way, y] as const)
 const outlineOfBell = [
-  ...half(1),
-  ...[240, -84, 0, -74, -240, -84],
+  ...SIDE.flat(),
+  240,
+  -84,
+  0,
+  -74,
+  -240,
+  -84,
   ...SIDE.toReversed().flatMap(([x, y]) => [-x, y]),
 ]
 
