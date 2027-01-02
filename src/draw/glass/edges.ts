@@ -26,6 +26,12 @@ const DROP = { apart: 40, wide: 15, long: 14 }
 /** The ice on what isn't. */
 export const ICE = ["#c9ecff", "#e2f6ff", "#b4e0fb"]
 const BLUE_INK = ["#2546a8", "#2b50b8", "#203c98"]
+let comb = ICE[1]
+/** For combs that are painted while one plays: they fit the room that one is in. */
+export const combNow = () => comb
+export const standOnPaper = (isSo: boolean) => {
+  comb = isSo ? BLUE_INK[0] : ICE[1]
+}
 
 /** The slim edge from one x to another, with its fringe, all of one piece. */
 export const slimEdge = (left: number, right: number, y: number): Points => {

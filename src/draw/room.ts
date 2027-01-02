@@ -12,11 +12,12 @@ import type { Run } from "@/src/sim/state"
 import { type Camera, createCamera, sizeOfRoom } from "./camera"
 import { isSwept } from "@/src/sim/sweep"
 import { createCastleView } from "./castle"
-import { heldTint, holdsBack, isFought, standOnPaper } from "./clear"
+import { heldTint, holdsBack, isFought } from "./clear"
 import { type Alight, createAlight } from "./glass/alight"
 import { createArrival } from "./glass/arrival"
 import { createBurst } from "./glass/burst"
 import { isSlant, lineIn } from "./glass/cells"
+import { combNow, standOnPaper } from "./glass/edges"
 import { castleSeed, planOf, roomsAround } from "./glass/castle"
 import { type Light, sourceOf } from "./glass/filter"
 import { createHush } from "./glass/hush"
@@ -179,7 +180,7 @@ const drawGround = (g: Graphics, grid: Grid, mood: Mood, isPaper: boolean) => {
         const isTop = above && above !== "solid" && !isSlant(above)
         if (isTop) g.rect(x, y + 2, CELL + 0.5, 15).fill("#c99a35")
       } else if (cell === "platform") {
-        g.rect(x, y + 2, CELL + 0.5, 8).fill(isPaper ? "#2546a8" : "#9fc0d4")
+        g.rect(x, y + 2, CELL + 0.5, 8).fill(isPaper ? combNow() : "#9fc0d4")
       }
     }),
   )

@@ -17,7 +17,7 @@ import { stoneOf } from "./slants"
  */
 
 /** How much of its light paper has in a fight. */
-const DIM = 0.72
+const DIM = 0.26
 const CREAM = "#fbe0a6"
 const SEPIA = "#7a5a3c"
 /** Darker than anything that hurts, and never alight. */

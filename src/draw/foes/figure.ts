@@ -6,7 +6,7 @@ import type { Grid } from "@/src/sim/grid"
 import { isBentOnIt } from "@/src/sim/foes/stubborn"
 import { isRed, kindOf } from "@/src/sim/stepFoes"
 import { mix, mixColors, placeOf } from "../between"
-import { edgesNow, tiredLight } from "../clear"
+import { FOE_EDGE, tiredLight } from "../clear"
 import { createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
 import { createPart, createRibbon, type WarmPart } from "../glass/part"
@@ -748,7 +748,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const tint = isLit
         ? OPEN_LIGHT
         : edge > 0 && redness < 1
-          ? mixColors(edgesNow().foe, hot, redness)
+          ? mixColors(FOE_EDGE, hot, redness)
           : hot
       for (const { halos } of joints) {
         for (const place of halos) {
