@@ -12,7 +12,7 @@ export const bellguard: HeroKind = {
     leisure: 1.2,
     health: 125,
     // The bell takes a part of each hit.
-    tender: 0.6,
+    tender: 0.5,
     damage: 10,
     reach: 165,
     windup: 5,
