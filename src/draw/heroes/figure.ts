@@ -25,7 +25,7 @@ import { createPart, createRibbon, type Part } from "../glass/part"
 import { createLamp, createSpill, type Glow } from "../glass/spill"
 import { createStreaks, type StreakLook } from "../glass/streaks"
 import type { HeroFigure, Spot } from "../look"
-import type { Face, Hanging, Life, Lively } from "./life/life"
+import type { Hanging, Life, Lively } from "./life/life"
 import { createPoser, mixPose, unwindPose } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
@@ -45,6 +45,8 @@ import {
   weaponLengthOf,
 } from "./moves"
 import { type Head, isShut, oddAimOf, oddHead } from "./oddMoves"
+import { createLife, type Extra, type Life as Lifelike, NO_EXTRA } from "./life"
+import { createLoose, type Loose } from "./loose"
 
 /** The edge that a hero has in a heap: of a warm light. */
 const EDGE_REACH = 20
@@ -121,9 +123,12 @@ export type HeroGlass = Readonly<{
   /** The end of that hat, drawn in its place, which bobs after it around x, y. */
   tip?: Readonly<{ glass: Glass; x: number; y: number }>
   eyes?: Readonly<Record<Mood, Glass>>
-  /** Faces that it has beside those, and its weight and its ways: see `life/`. */
-  faces?: Readonly<Record<Face, Glass>>
+  /** Other faces that it makes. They go where its eyes are. */
+  faces?: Readonly<Record<string, Glass>>
+  /** Its weight and its ways: see `life/`, or `life.ts` with what hangs on it loose. */
   weight?: Life
+  life?: Lifelike
+  loose?: readonly Loose[]
   /** Whether its eyes are covered now, so that nothing is seen of them. */
   isBlind?: (run: Run) => boolean
   /** A shine in its eye when gold is near, which it also looks at. */
@@ -187,7 +192,9 @@ const nodded = (pose: HeroPose, head: Head): HeroPose => ({
 })
 
 /** The pose, and how wide it is while it turns round. */
-type Frame = Readonly<Record<HeroNumber | "wide", number>>
+type Frame = Readonly<Record<HeroNumber | "wide" | keyof Extra, number>>
+/** So much broader a weapon is as it is a smear. */
+const SMEARED = 0.5
 /** Nearer to the shoulder than this a hand pulls its arm down. */
 const HANGING = 34
 /** So far the end of a hat bobs. */
@@ -206,6 +213,7 @@ export const tipOf = ({ weaponLength, weaponScale = 1 }: HeroGlass) =>
 const movesOf = ({ moves }: HeroGlass): Moves => ({ ...MOVES, ...moves })
 const restOf = (glass: HeroGlass): Frame => ({
   ...standingAs(movesOf(glass)),
+  ...NO_EXTRA,
   wide: 1,
 })
 
@@ -318,9 +326,23 @@ const joinParts = (glass: HeroGlass) => {
     tired: partOf(glass.eyes?.tired),
     fierce: partOf(glass.eyes?.fierce),
     hurt: partOf(glass.eyes?.hurt),
-    glad: partOf(glass.faces?.glad),
-    wide: partOf(glass.faces?.wide),
   }
+  const faces: Record<string, Part> = {
+    ...eyes,
+    ...Object.fromEntries(
+      Object.entries(glass.faces ?? {}).map(([name, one]) => [
+        name,
+        createPart(one),
+      ]),
+    ),
+  }
+  const loose = createLoose(glass.loose ?? [])
+  loose.hangOn({
+    helm: helm.view,
+    body: body.view,
+    nearLeg: nearLeg.view,
+    farLeg: farLeg.view,
+  })
   const gleam = partOf(glass.gleam)
   const capePoints = [0, ...hanging].map((_, i) => ({ x: i, y: 0 }))
   const cape = glass.cape
@@ -340,6 +362,9 @@ const joinParts = (glass: HeroGlass) => {
     [helm, glass.helm],
     [hat, glass.hat],
     [tip, glass.tip?.glass],
+    ...loose.parts
+      .filter(({ on }) => on === "helm" || on === "body")
+      .map(({ part, glass: one }) => [part, one] as const),
   ] as const) {
     if (!picture) continue
     const light = createHalo(picture, EDGE_REACH)
@@ -371,16 +396,12 @@ const joinParts = (glass: HeroGlass) => {
     hung,
     farWeapon,
     cape,
+    ...loose.parts.map(({ part }) => part),
     ...worn.parts,
   ]
 
   helm.view.addChild(
-    eyes.calm.view,
-    eyes.tired.view,
-    eyes.fierce.view,
-    eyes.hurt.view,
-    eyes.glad.view,
-    eyes.wide.view,
+    ...Object.values(faces).map(({ view: eye }) => eye),
     gleam.view,
     hat.view,
   )
@@ -451,7 +472,11 @@ const joinParts = (glass: HeroGlass) => {
       new Matrix()
         .scale(
           long * weaponScale,
-          side * weaponScale * broad * frame.weaponWide,
+          side *
+            weaponScale *
+            broad *
+            frame.weaponWide *
+            (1 + frame.smear * SMEARED),
         )
         .rotate(stiffTurnOf(frame))
         .scale(tall, 1 / tall)
@@ -475,17 +500,17 @@ const joinParts = (glass: HeroGlass) => {
     })
   }
 
-  const face = (mood: Mood | Face | null, isBlinking: boolean) => {
-    for (const [name, part] of Object.entries(eyes)) {
+  const face = (mood: string | null, isBlinking: boolean) => {
+    for (const [name, part] of Object.entries(faces)) {
       part.view.visible = name === mood
     }
-    for (const { view: open } of [eyes.calm, eyes.tired, eyes.wide]) {
+    for (const { view: open } of [eyes.calm, eyes.tired]) {
       open.scale.y = isBlinking ? 0.12 : 1
     }
   }
   /** Its eyes go a little to where it looks, and its head turns after them. */
   const look = ({ x, y }: PointData) => {
-    for (const { view: eye } of Object.values(eyes)) {
+    for (const { view: eye } of Object.values(faces)) {
       eye.position.set(anatomy.eyes.x + x * 7, anatomy.eyes.y + y * 5)
     }
     helm.view.rotation += y * 0.2
@@ -513,6 +538,7 @@ const joinParts = (glass: HeroGlass) => {
     layer,
     face,
     look,
+    loose,
     shine,
     stage(number: number, length: number) {
       staged?.show(number)
@@ -579,11 +605,11 @@ const joinParts = (glass: HeroGlass) => {
       collar.view.scale.set(1 - lift * 0.012, 1 - lift * 0.03)
       helm.view.position.set(neck.x + frame.helmX, neck.y + frame.helmY)
       helm.view.rotation = neck.turn + frame.helmTurn
-      const loose = glass.hat ? hat.view : helm.view
-      if (glass.hat) loose.position.copyFrom(anatomy.hat)
-      loose.y += lift
+      const top = glass.hat ? hat.view : helm.view
+      if (glass.hat) top.position.copyFrom(anatomy.hat)
+      top.y += lift + frame.hatY
       worn.swing(turn * 1.6)
-      loose.rotation = turn + (glass.hat ? 0 : loose.rotation)
+      top.rotation = turn + frame.hatTurn + (glass.hat ? 0 : top.rotation)
       // It comes after the hat, as the end of the cape does after its root.
       const late = (bends.at(-1) ?? 0) - (hanging.at(-1) ?? 0)
       tip.view.rotation = clamp(turn * 1.5 + late * 0.3, -MOST_BOB, MOST_BOB)
@@ -626,6 +652,7 @@ export const picturesOf = (glass: HeroGlass): Glass[] => {
     ...Object.values(eyes ?? {}),
     ...Object.values(faces ?? {}),
     ...(hangs ? [hangs.bare, hangs.glass] : []),
+    ...(glass.loose ?? []).map((one) => one.glass),
     ...Object.values(glass.gear ?? {}),
   ].filter((part) => part !== undefined)
 }
@@ -678,6 +705,13 @@ const watched = ({ hero, rooms, at }: Run) =>
     rooms[at].foes
       .filter(({ mood }) => mood === "windup")
       .map(({ x, y, height }) => ({ x, y: y - height / 2 })),
+    WATCHED_WITHIN,
+  )
+/** Which way the nearest foe is, for a hero with a life of its own. */
+const foeNear = ({ hero, rooms, at }: Run) =>
+  wayToNearest(
+    hero,
+    rooms[at].foes.map(({ x, y, height }) => ({ x, y: y - height / 2 })),
     WATCHED_WITHIN,
   )
 const goldNear = ({ hero, rooms, at }: Run) =>
@@ -777,6 +811,9 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
   const bladeLook: StreakLook = { colors: bladeLight, taper: 0, width: 1 }
   const thrustLook: StreakLook = { colors: bladeLight, taper: 0.5, width: 1 }
 
+  const life = glass.life && createLife(glass.life)
+  /** The face that it makes, if not the one of its mood. */
+  let ownFace: string | null = null
   const atRest = restOf(glass)
   const poser = createPoser<HeroNumber>(standingAs(moves), TURNING)
   const drag = createDrag(hanging)
@@ -900,6 +937,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
   }
 
   const feel = (run: Run, event: GameEvent) => {
+    life?.feel(run, event)
     switch (event.type) {
       case "jump":
       case "airJump":
@@ -993,17 +1031,28 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       aimOf(run, { time, stride, sinceSlam, sinceLand, sinceWon, still }, moves)
     const held = HOLDING.includes(usual.key) ? glass.heldAs?.(run) : null
     const aim = held ? { ...usual, pose: { ...usual.pose, ...held } } : usual
-    const usualPose: HeroPose = nodded(poser(aim), oddHead(run, time))
+    const plain = poser(aim)
+    const alive = life?.step(run, aim, plain, { time, stride, still })
+    if (alive) parts.loose.step(alive.moment, alive.pose)
+    ownFace = alive?.face ?? null
+    const usualPose = {
+      ...NO_EXTRA,
+      ...alive?.pose,
+      ...nodded(alive?.pose ?? plain, oddHead(run, time)),
+    }
     doing = aim.key
     const since = { sinceTurn, sinceHurt, sinceWon }
     acted =
       weigh?.({ run, pose: usualPose, doing, still, time, ...since }) ?? null
-    const pose = acted?.pose ?? usualPose
+    const pose = { ...usualPose, ...acted?.pose }
     still = STANDING.includes(doing) ? still + 1 : 0
     const foe = watched(run)
     const gold = glass.gleam ? goldNear(run) : null
     sinceGold = gold ? sinceGold + 1 : 0
-    const at = foe ?? gold ?? acted?.gaze ?? { x: 0, y: 0 }
+    const at = foe ??
+      gold ??
+      acted?.gaze ??
+      (life && foeNear(run)) ?? { x: 0, y: 0 }
     gaze = {
       x: mix(gaze.x, at.x * hero.facing, 0.3),
       y: mix(gaze.y, at.y, 0.3),
@@ -1049,6 +1098,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
         was = now
         wasSlant = slantNow
         drag.hold()
+        parts.loose.hold()
       }
       lastStep = run.step
     },
@@ -1059,6 +1109,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       const slant = mix(wasSlant, slantNow, alpha)
       frame.lean += slant * hero.facing * LEANING
       parts.pose(frame, drag.at(alpha), facing, isStopped(run), slant)
+      parts.loose.draw(alpha)
       parts.cover.visible = glass.cover?.isShown(run) ?? false
       parts.view.position.set(x, y + frame.y * scale)
       showAbove(run)
@@ -1075,7 +1126,8 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       parts.shine(
         Math.min(1, sinceGold / 6) * (0.8 + Math.sin(time * 0.3) * 0.3),
       )
-      const mood = glass.isBlind?.(run) ? null : (acted?.face ?? moodOf(run))
+      const ownMood = acted?.face ?? ownFace ?? moodOf(run)
+      const mood = glass.isBlind?.(run) ? null : ownMood
       parts.face(mood, isShut(run) || time % BLINK_EVERY < BLINK_STEPS)
       parts.flash(sinceHurt < FLASH_STEPS)
       const glow = glass.weaponGlow?.much(run) ?? 0
