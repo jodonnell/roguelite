@@ -27,6 +27,8 @@ type Dress = Readonly<{
   crown: string
   /** How large it is drawn, if not quite as much larger as it is. */
   fits?: number
+  /** What it is seen to do, if that isn't the name of its attack. */
+  acts?: FoeGlass["acts"]
   /** What moves all the time, if not as with its kind. */
   stirs?: FoeGlass["stirs"]
   /** The light that it throws, if not that of its kind. */
@@ -107,6 +109,7 @@ export const dress = (
     poses = {},
     crown,
     fits = 1,
+    acts,
     stirs,
     glow,
     splinters,
@@ -137,6 +140,7 @@ export const dress = (
     scale: (plain.scale ?? 0.7) * (champions[kind]?.size ?? 1) * fits,
     parts: { ...recolored, ...parts },
     poses: mergePoses(plain.poses, { ...hailing(crown), ...poses }),
+    acts: acts ?? plain.acts,
     stirs: stirs ?? plain.stirs,
     glow: glow ?? plain.glow,
     splinters,

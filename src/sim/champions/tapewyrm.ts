@@ -3,7 +3,7 @@ import { type Foe, turnToHero } from "@/src/sim/foes/foe"
 import { bitsOf, LONGEST, partsOf, tapePartsOf } from "@/src/sim/foes/tapewyrm"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { type Champion, TRICK } from "./champion"
+import { type Champion, HAIL, TRICK } from "./champion"
 import { dazeLord, softWhenDazed } from "./daze"
 
 /** So fast that one jump is enough for all of it. */
@@ -18,6 +18,8 @@ const THERE = 8
 /** With less floor than this to both sides together it doesn't begin. */
 const LEAST = 9 * CELL
 const SNAPPED_STEPS = 125
+/** In which steps both its ends go back once more and it lets go, and the same at each tug. */
+export const MEASURES = { tells: 42, lets: 54, tugs: 34, hauls: 46 } as const
 
 const middleOf = ({ y, height }: Foe) => y - height / 2
 
@@ -61,13 +63,26 @@ const tapeBox = (foe: Foe): Box => {
   }
 }
 
-/** The shears on its back, which go up with that as it takes aim. */
-const shearsBox = (foe: Foe): Box => ({
-  left: foe.x - 70,
-  right: foe.x + 70,
-  top: foe.y - (foe.mood === "windup" ? 260 : 208),
-  bottom: foe.y,
-})
+/** How high the shears on its back go, and its head and its tail as it rears up. */
+const highest = ({ mood, attack, reign }: Foe) => {
+  const isFirst = attack === TRICK && reign?.beat === 0
+  if (isFirst && mood !== "rest") return 392
+  if (mood === "windup" || attack === HAIL) return 340
+  return 265
+}
+
+/** All of that can be hit, and hurts nobody. So does the tape by which it greets. */
+const shearsBox = (foe: Foe): Box => {
+  const { x, y, facing, attack } = foe
+  const ahead = attack === HAIL ? 345 : attack === TRICK ? 200 : 175
+  const behind = attack === TRICK ? 225 : 185
+  return {
+    left: x - (facing < 0 ? ahead : behind),
+    right: x + (facing > 0 ? ahead : behind),
+    top: y - highest(foe),
+    bottom: y,
+  }
+}
 
 /** All of its tape is out, and stays so for a moment. */
 const isAllOut = (foe: Foe) => {
@@ -128,8 +143,8 @@ export const tapewyrm: Champion = {
     return sides[0] + sides[1] < LEAST ? false : null
   },
   trick: {
-    windupSteps: 54,
-    againSteps: 46,
+    windupSteps: MEASURES.lets,
+    againSteps: MEASURES.hauls,
     restSteps: 100,
     prepare(foe, run, left) {
       foe.vx = 0
@@ -139,7 +154,8 @@ export const tapewyrm: Champion = {
         turnToHero(foe, run)
         foe.aimX = foe.x - floorBeside(foe, grid, -1)
         foe.aimY = foe.x + floorBeside(foe, grid, 1)
-      } else if (beat === 2 && left === 44) foe.facing = foe.facing > 0 ? -1 : 1
+      } else if (beat === 2 && left === MEASURES.hauls - 2)
+        foe.facing = foe.facing > 0 ? -1 : 1
     },
     strike(foe) {
       const beat = foe.reign?.beat ?? 0
