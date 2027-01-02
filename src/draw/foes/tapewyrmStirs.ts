@@ -632,6 +632,16 @@ const habitsOf = (
       shakes: held,
     }
   }
+  if (mood === "strike" && attack === "") {
+    // Its tape pulls it along, and it is jerked back and forth on its feet by that.
+    const jerks = Math.cos(moodSteps * 0.62) * Math.exp(-moodSteps / 13)
+    return {
+      hump: moodSteps > 4 ? (1 - jerks) * 9 : 0,
+      front: moodSteps > 4 ? jerks * 9 : 0,
+      nod: Math.sin(moodSteps * 1.3) * 0.05,
+      shakes: 1,
+    }
+  }
   if (mood === "rest") {
     if (isSlurping(foe)) {
       // It has to eat all of that again, and nods with each bite.
@@ -699,6 +709,9 @@ const swellOf = (foe: Foe, i: number, time: number): number => {
     return 0.5 * (lump(down(step)) + lump(down(step + GULPS_EVERY)))
   }
   if (mood === "rest") return Math.sin(moodSteps * 0.24 - (6 - i) * 0.55) * 0.13
+  // All that tape comes from somewhere: it runs up through it, lump after lump.
+  if (mood === "strike" && attack === "")
+    return Math.sin(moodSteps * 1.15 - i * 1.25) * 0.2
   if (mood === "strike" && attack === "reel")
     return Math.sin(moodSteps * 0.9 + i * 1.1) * 0.08
   return 0
@@ -920,6 +933,10 @@ export const stirTapewyrm: Stirs = ({ foe, time, ahead }) => {
     ...(itch === null
       ? {}
       : { thimble: { y: -itchOn(ROLLS) * 13, turn: itchOn(ROLLS) * 0.35 } }),
+    // Its thimble jumps as it starts.
+    ...(mood === "windup" && attack === "" && moodSteps < 11
+      ? { thimble: { y: -Math.sin((moodSteps / 11) * Math.PI) * 9 } }
+      : {}),
     ...(hics > 0 ? { thimble: { y: -hics * 5, turn: -hics * 0.45 } } : {}),
     ...(flinch ? rattled(flinch) : {}),
     all: {
