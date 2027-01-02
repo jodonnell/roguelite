@@ -334,7 +334,7 @@ export const notarantula: FoeKind = {
   height: 296,
   health: HEALTH,
   weight: 100,
-  touch: 22,
+  touch: 20,
   gold: 240,
   isBoss: true,
   flies: true,
