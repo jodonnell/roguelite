@@ -937,9 +937,6 @@ export const createBot = (
           fencer?.edgeOn(foe) ??
           bell?.edgeOn(foe, t) ??
           1
-        // Whoever has heard iron once knows that it is in vain.
-        const isIron = foe.kind === "hundredwight" && through < 0.3
-        if (isIron) continue
         const dealt = Math.min(health, damage * edge * soft * through)
         left.set(foe.id, health - dealt)
         // Whoever runs doesn't stop for a blow.
