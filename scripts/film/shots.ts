@@ -223,6 +223,29 @@ const thrower = (kind: FoeName, { up = 0, isCrowned = false } = {}) =>
   )
 const CROWNED = { isCrowned: true }
 
+/** Some come down all around, and burst on the floor. */
+const burstHere = () =>
+  inRoom({
+    steps: 60,
+    stage: alone,
+    after(at, run) {
+      run.hero.safeSteps = 99
+      if (at > 0 || run.shots.length > 0) return
+      const looks = ["ball", "boot", "plate", "slate", "pillow"] as const
+      for (const [i, look] of looks.entries())
+        launch(run, {
+          look,
+          size: 46,
+          damage: 1,
+          gravity: 0.3,
+          x: run.hero.x + (i - 1.5) * 2.6 * CELL,
+          y: run.hero.y - 4 * CELL,
+          vx: 2,
+          vy: -3,
+        })
+    },
+  })
+
 const numbered = (
   count: number,
   name: string,
@@ -234,6 +257,7 @@ export const shotFilms: Readonly<Record<string, () => Scene>> =
   Object.fromEntries([
     ...numbered(PAGES, "shots-sheet", sheet),
     ...numbered(THROWN.length, "shots-room", roomOf),
+    ["shots-burst", burstHere],
     ...Object.entries({
       sloshpot: thrower("sloshpot", { up: 3.4 }),
       dandelord: thrower("dandelord", { up: 2 }),
