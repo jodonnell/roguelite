@@ -23,7 +23,7 @@ export const anglerLife: Life = () => ({
     nods: 0.6,
     head: 1,
     hand: 1,
-    grip: { stiffness: 0.34, damping: 0.68 },
+    grip: { stiffness: 0.4, damping: 0.62 },
     swings: 0.5,
     brakes: 13,
     turns: "on its heels",

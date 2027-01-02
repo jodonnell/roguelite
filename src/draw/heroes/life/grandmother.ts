@@ -10,7 +10,7 @@ export const grandmotherLife: Life = () => ({
     nods: 0.3,
     head: 0.7,
     hand: 0.9,
-    grip: { stiffness: 0.42, damping: 0.64 },
+    grip: { stiffness: 0.52, damping: 0.54 },
     swings: 0.8,
     rocks: 0,
     thrown: 1,

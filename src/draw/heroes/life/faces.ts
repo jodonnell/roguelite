@@ -47,8 +47,8 @@ export const foeNear = ({ hero, rooms, at }: Run): Foe | null => {
 
 /** From this near, one that is about to strike startles it. */
 const STARTLED_WITHIN = 5.5 * CELL
-/** It has been falling for so long that it begins to wonder. */
-const LONG_FALL = 34
+/** It fell farther than it could jump, and begins to wonder. */
+const LONG_FALL = 5 * CELL
 const GLAD_STEPS = 96
 const SORE_STEPS = 46
 /** Its eyes stay shut for the first of them. */
@@ -56,11 +56,11 @@ const SHUT_STEPS = 22
 
 /** What happens to it, in its face, or null if that is nothing. */
 const felt = (moment: Before): Face | Seldom | null => {
-  const { run, hero, foe, fall, aired, sinceHurt, sinceWon } = moment
+  const { run, hero, foe, fall, fallen, sinceHurt, sinceWon } = moment
   if (hero.move === "hurt" || run.ending === "fallen") return "cries"
   if (run.ending) return "glad"
   if (hero.move !== "free") return null
-  const isFallingFar = fall === 1 && aired > LONG_FALL
+  const isFallingFar = fall === 1 && fallen > LONG_FALL
   if (isFallingFar || (foe?.isDangerous && foe.far < STARTLED_WITHIN))
     return "wide"
   if (sinceHurt < SORE_STEPS) return "sore"

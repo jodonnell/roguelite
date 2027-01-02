@@ -79,7 +79,7 @@ const bowing = acting(aside, [
   // And up with it, a little too far.
   [
     65,
-    { tall: 1.08, helmY: -30, helmTurn: -0.24, nearHandX: 54, nearHandY: -112 },
+    { tall: 1.06, helmY: -14, helmTurn: -0.24, nearHandX: 54, nearHandY: -112 },
   ],
   [80, { tall: 1, helmY: 0, helmTurn: 0, nearHandX: 54, nearHandY: -80 }],
 ])

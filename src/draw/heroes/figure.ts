@@ -1018,7 +1018,12 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     const aim = held ? { ...usual, pose: { ...usual.pose, ...held } } : usual
     const plain = nodded(poser(aim), oddHead(run, time))
     doing = aim.key
-    const alive = life?.(run, plain, { key: doing, clock, sinceHurt })
+    const alive = life?.(run, plain, {
+      key: doing,
+      clock,
+      sinceHurt,
+      fallen: hero.isGrounded ? 0 : hero.y - Math.min(highest, hero.y),
+    })
     const pose = alive?.pose ?? plain
     if (alive) parts.loose.step(alive.moment, pose)
     shown = alive?.moment.face ?? moodOf(run)

@@ -9,12 +9,12 @@ import type { Life } from "./life"
 
 export const doorwardLife: Life = () => ({
   weight: {
-    knees: 5,
+    knees: 3,
     nods: 0.4,
     head: 1,
     hand: 1,
-    grip: { stiffness: 0.34, damping: 0.66 },
-    swings: 0.8,
+    grip: { stiffness: 0.6, damping: 0.5 },
+    swings: 0.6,
     rocks: 0.3,
     thrown: 1,
     lastWord: { nearHandY: -26, nearHandX: 6 },

@@ -45,8 +45,9 @@ export type Before = Clock &
     rise: number
     top: number
     fall: number
-    /** For how long it has been in the air. */
+    /** For how long it has been in the air, and how far down it is by now. */
     aired: number
+    fallen: number
     /** The one that it minds most, if any is near. */
     foe: Foe | null
   }>
@@ -65,7 +66,12 @@ type Character = Readonly<{
 export type Life = () => Character
 
 /** What the figure knows, and this doesn't find out by itself. */
-type Seen = Readonly<{ key: string; clock: Clock; sinceHurt: number }>
+type Seen = Readonly<{
+  key: string
+  clock: Clock
+  sinceHurt: number
+  fallen: number
+}>
 
 /** What of a pose is free while a blow cuts: all that is neither body nor weapon. */
 const FREE = new Set(
@@ -128,6 +134,7 @@ export const createLife = (life: Life, eyes: Faces) => {
       top: inAir * Math.max(0, 1 - (Math.abs(hero.vy) * 2) / FAST),
       fall: inAir * clamp(hero.vy / FAST, 0, 1),
       aired,
+      fallen: seen.fallen,
       foe: foeNear(run),
     }
     const face = faceOf(before, eyes, character.face)

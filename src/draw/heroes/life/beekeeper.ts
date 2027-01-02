@@ -103,6 +103,7 @@ export const beekeeperLife: Life = () => ({
       const swings = at < 2 ? 0 : ring(at - 2, 11, 0.75)
       const eases = hop(at, 4, 16)
       add(pose, {
+        weaponWide: 0.5 * fade(at, 3),
         ...arm(-9 * eases, 3 * swings, 0.13 * swings),
         bodyTurn: -0.05 * eases,
         lean: -0.05 * eases,
@@ -114,6 +115,7 @@ export const beekeeperLife: Life = () => ({
     if (key === "flinging" || key === "down") {
       const swings = ring(at - 2, 12, 0.6)
       add(pose, {
+        weaponWide: 0.5 * fade(at, 3),
         ...arm(0, 5 * swings, 0.16 * swings),
         helmTurn: 0.12 * swings,
         hatTurn: 0.16 * ring(at, 12, 0.5),
