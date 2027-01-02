@@ -16,15 +16,15 @@ import { INK } from "../look"
 
 /*
  * What Plumb hangs on: the line that the Hundredwight holds, a rail that goes farther
- * than the old one, and red air below for as long as it is about to come down.
+ * than the old one, and silver air below for as long as it is about to come down.
  */
 
 /** Where the line of the moon runs along under the roof. */
 export const RAIL = 78
-const DANGER = "#ff3a1e"
+const SILVER = "#b8acf0"
 const BANDS = 14
 /** Where his fist is, from his feet, with his arm up. */
-const FIST = { x: 88, y: 212 }
+const FIST = { x: 110, y: 254 }
 
 export const createPlumbLine = () => {
   const rail = new Graphics()
@@ -84,14 +84,14 @@ export const createPlumbLine = () => {
       const half = plumb.width / 2
       for (let i = 0; i < BANDS; i += 1) {
         const part = ((i + 1) / BANDS) ** 1.5
-        const fade = (0.1 + 0.36 * part) * strong * beat
+        const fade = (0.06 + 0.24 * part) * strong * beat
         air
           .rect(x - half, top + i * high, half * 2, high + 0.5)
-          .fill({ color: DANGER, alpha: fade })
+          .fill({ color: SILVER, alpha: fade })
       }
       air
         .rect(x - half - 6, floor - 5, half * 2 + 12, 8)
-        .fill({ color: DANGER, alpha: strong * beat })
+        .fill({ color: SILVER, alpha: strong * beat })
     },
   }
 }

@@ -2,9 +2,19 @@ import { fan, shards, strips } from "../cuts"
 import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, cells, glow, level, range, slab, upright } from "./tools"
+import {
+  at,
+  beam,
+  cells,
+  glow,
+  level,
+  range,
+  slab,
+  UNDER_LIP,
+  upright,
+} from "./tools"
 
-const WINDOW = { x: 38, y: 7.2 }
+const WINDOW = { x: 32, y: 6.8 }
 const PINE = ["#7c6450", "#886e58", "#705a48"]
 const byWindow = glow(WINDOW.x, WINDOW.y, 14, 0.26, 0.58)
 /** Paints that children like. Red was used up first. */
@@ -184,6 +194,28 @@ const bed = (cut: Cutter) => {
   })
 }
 
+/** The top of the bridge, which has a hump for the train to go through under it. */
+const bridgeAt = (x: number) =>
+  Math.max(8, 10 - Math.max(0, Math.min(x - 20, 44 - x)) / 2)
+
+/** The bridge is of blocks, two cells wide each. */
+const bridge = (cut: Cutter) => {
+  for (const [i, x] of range(18, 44, 2).entries()) {
+    const [left, right] = [bridgeAt(x), bridgeAt(x + 2)]
+    cut(
+      cells(x, left + UNDER_LIP, x + 2, right + UNDER_LIP, x + 2, 11, x, 11),
+      {
+        colors: TOYS[(i * 2) % TOYS.length],
+        light: 0.5,
+        unlit: 0.86,
+        cut: level(62),
+        lead: 7,
+        inner: 2.4,
+      },
+    )
+  }
+}
+
 /** The Nine-Fifteen to Under the Bed: a nursery, and nobody has put anything away. */
 export const nurseryLine: Character = {
   hues: {
@@ -201,6 +233,7 @@ export const nurseryLine: Character = {
   hasSlabs: false,
   hasRoses: false,
   boards: PINE,
+  front: bridge,
   back(cut) {
     slab(cut, [0, 2, 64, 15], {
       colors: ["#3c4a6c", "#445478", "#354262"],
@@ -243,11 +276,10 @@ export const nurseryLine: Character = {
     bed(cut)
     // Towers of blocks, under all that one can stand on
     for (const [left, right, row, foot] of [
-      [16, 21, 12, 15],
-      [26, 31, 12, 15],
-      [36, 41, 12, 15],
-      [21, 26, 9, 15],
-      [31, 36, 9, 15],
+      [12, 18, 12, 15],
+      [46, 52, 12, 15],
+      [18, 21, 10, 15],
+      [43, 46, 10, 15],
     ]) {
       const wide = right - left
       const size = foot - row > 4 ? 2.8 : 2.3
@@ -258,13 +290,7 @@ export const nurseryLine: Character = {
       block(cut, [left + 0.2, row + 0.45, 1.5], left + 1)
       block(cut, [right - 1.7, row + 0.45, 1.5], left + 2)
     }
-    for (const [left, right, row] of [
-      [15, 19, 7],
-      [26, 31, 6],
-      [41, 46, 9],
-      [45, 49, 12],
-      [46, 50, 7],
-    ]) {
+    for (const [left, right, row] of [[28, 36, 5]]) {
       for (const [from, way] of [
         [left + 0.4, 1],
         [right - 0.4, -1],

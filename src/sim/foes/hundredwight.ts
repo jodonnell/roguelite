@@ -17,6 +17,7 @@ import {
   isHanging,
   isInRing,
   isWhirling,
+  leapsTo,
   partsOf,
 } from "./hundredwightAttacks"
 import { antic, fly, footOf, hug, sit, shake } from "./hundredwightFlights"
@@ -38,7 +39,7 @@ import {
 type Phase = Readonly<{
   /** With so much of his health left, this begins. */
   from: number
-  /** His wind-ups are this much of what they are at first. */
+  /** His rests are this much of what they are at first. */
   pace: number
   idleSteps: number
   /** What he does, a row at a time. He goes through them once, and then chooses. */
@@ -47,7 +48,8 @@ type Phase = Readonly<{
   fury: number
 }>
 
-const HEALTH = 1450
+/** As large as he is, hardly a blow misses him. */
+const HEALTH = 1650
 /** Whoever goes this far has seen enough. */
 const SKIPS_AFTER = 110
 const SKIPS_FROM = 24
@@ -174,7 +176,9 @@ const begin = (foe: Foe, run: Run, attack: string) => {
   foe.solo = attack
   setMood(foe, "windup")
   setHeft(foe, { left: ATTACKS[attack].times?.[foe.cracks] ?? 1 })
-  turnToHero(foe, run)
+  // He leans the way that he will go, wherever somebody is.
+  if (attack === "leap") foe.facing = leapsTo(foe, run)
+  else turnToHero(foe, run)
 }
 
 /** Something may have stopped him between two attacks: he has nothing to rest from. */
@@ -246,7 +250,7 @@ const act = (foe: Foe, run: Run) => {
       break
     case "windup":
       sit(foe, run)
-      if (foe.moodSteps < ATTACKS[foe.attack].windupSteps * phase.pace) break
+      if (foe.moodSteps < ATTACKS[foe.attack].windupSteps) break
       setMood(foe, "strike")
       break
     case "strike":
@@ -276,8 +280,8 @@ const act = (foe: Foe, run: Run) => {
 export const hundredwight: FoeKind = {
   name: "Hundredwight",
   mark: "W",
-  width: 180,
-  height: 190,
+  width: 210,
+  height: 232,
   health: HEALTH,
   fury: ({ cracks }) => PHASES[cracks].fury,
   weight: 100,

@@ -20,11 +20,12 @@ import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hitIn } from "@/src/sim/hits"
 import { hurtFoe } from "@/src/sim/hurt"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { bookIn, ECHO_STEPS, foldOf } from "@/src/sim/record"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { usualDamage } from "@/src/sim/stats"
-import { harmsOf } from "@/src/sim/stepFoes"
+import { boxesOf, harmsOf } from "@/src/sim/stepFoes"
 import { play, playUntil } from "../play"
 import {
   atHim,
@@ -303,6 +304,20 @@ describe("the Stenotaph", () => {
     expect(strokes.some((box) => overlaps(box, boxOf(run.hero)))).toBe(true)
   })
 
+  it("is hit at the pen that he holds up, which harms nobody", () => {
+    const run = facingHim()
+    standBy(run, -420)
+    begin(run, "cross")
+    playUntil(run, () => him(run).moodSteps > 50)
+    const body = boxOf(him(run))
+    const pen = boxesOf(him(run)).find(({ bottom }) => bottom < body.top)
+    if (!pen) throw new Error("He holds nothing up")
+    const { health } = him(run)
+    hitIn(run, pen, () => 20, { kind: "knack", struck: [] })
+    expect(him(run).health).toBeLessThan(health)
+    expect(harmsOf(him(run)).some((box) => overlaps(box, pen))).toBe(false)
+  })
+
   it("harms nobody by standing there as he writes", () => {
     const run = facingHim()
     begin(run, "cross")
@@ -429,6 +444,22 @@ describe("each thing that the Stenotaph does", () => {
     begin(run, attack)
     playUntil(run, isIn(attack, "rest"), {}, 200)
     playUntil(run, () => him(run).attack === "ready", {}, 200)
+  })
+
+  it("is told for long enough, and for as long on his last page", () => {
+    for (const attack of Object.keys(ATTACKS)) {
+      const [first, last] = [facingHim(), onPage(2)].map((run) => {
+        begin(run, attack)
+        let steps = 0
+        while (him(run).mood === "windup") {
+          play(run, {}, 1)
+          steps += 1
+        }
+        return steps
+      })
+      expect(first).toBeGreaterThan(0.8 * STEPS_PER_SECOND)
+      expect(last).toBe(first)
+    }
   })
 
   it("leaves the hero whole if it goes where nothing is", () => {
