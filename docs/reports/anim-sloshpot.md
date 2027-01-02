@@ -1,5 +1,4 @@
 # The Sloshpot throws its jam, and one sees it coming
-
 ![Before](../shots/anim-sloshpot/before.jpg)
 ![Now](../shots/anim-sloshpot/now.jpg)
 
@@ -31,7 +30,7 @@ Its health and the damage of its ball are as before, so the longer wind-up makes
 - Its lids and the ball that it holds up can be hit too, and that hurts nobody who touches them.
 - Under a low ceiling it throws flat. At its new size, the ball burst on the stone above it at first.
 - Several no longer hover in one place: each keeps 3.5 cells further out than the last.
-- `npm run film sloshpot` has five scenes of it. It is heard as it is seen: lids, three gulps, a strain, and a squeak as the ball opens its eyes.
+- It is heard as it is seen: lids, three gulps, a strain, and a squeak as the ball opens its eyes.
 - It stands one mark further right in `cellarBend`, and the window that teaches in `pantryDrop` hangs 12 pixels aside.
 
 ## To know
