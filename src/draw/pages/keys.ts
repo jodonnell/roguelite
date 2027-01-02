@@ -115,7 +115,7 @@ export const createHints = (
         label.x = keys.long * big + 12
         const hint = new Container({ x: long, children: [keys, label] })
         const width = label.x + label.width
-        if (onTap) {
+        if (onTap && !(deed in ARROWS)) {
           hint.eventMode = "static"
           hint.cursor = "pointer"
           hint.hitArea = new Rectangle(-GAP / 2, -32, width + GAP, 64)

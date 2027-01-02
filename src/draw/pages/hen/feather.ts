@@ -18,7 +18,7 @@ export const EYE_REACH = 68
 const RING = 60
 const TAG_DOWN = 82
 /** Prices stay clear of the next feather, and one that is too high is the quieter. */
-const TAG = { canPay: 0.84, tooHigh: 0.68 }
+const TAG = { canPay: 0.96, tooHigh: 0.84 }
 /** The feathers of a chick are shorter, as there is less room. */
 const SHORT = 0.78
 /** What isn't bought yet is unlit, and what is still closed is only a shape. */
