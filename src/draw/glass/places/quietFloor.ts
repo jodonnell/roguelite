@@ -92,7 +92,8 @@ const shelf = (
     const book = (to - x) / count
     if (scatter(set, seed + 3) > 0.6)
       for (let i = 0; i < count; i += 2)
-        gilt.push(box(x + i * book + 5, top + 36, book - 10, 34))
+        for (const down of [34, 60])
+          gilt.push(box(x + i * book + 4, top + down, book - 8, 11))
     x = to
   }
   const bookAt: Cut = (px) => {
