@@ -11,6 +11,8 @@ export const angler: HeroKind = {
     ...PLAIN_STATS,
     leisure: 1.15,
     health: 72,
+    // The boat catches a part of each hit.
+    tender: 0.75,
     speed: 9.8,
     weight: 0.6,
     damage: 7,
