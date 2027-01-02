@@ -301,6 +301,7 @@ const createView = (sparks: Sparks): KnackView => {
       // No gold, and no long light: who was too near is only pushed away.
       case "shove":
         lunges.clear()
+        swings = hero.swings
         sparks.burst(event, {
           count: 5,
           colors: STEEL,
