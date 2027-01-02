@@ -45,6 +45,7 @@ const AIR = CELL / 2
 /** So high over where it lands a hop goes, and so fast aside. */
 const HOPS_OVER = 84
 const HOP_SPEED = 9
+const STUMBLE = 24
 
 const isHeld = (foe: Foe) => !!kindOf(foe.kind).flies || foe.isGrounded
 
@@ -110,6 +111,10 @@ const goOnFeet = (foe: Foe, run: Run, stop: Stop, isNew: boolean) => {
     const high = Math.max(0, foe.y - stop.y) + HOPS_OVER
     foe.vy = -Math.sqrt(2 * FOE_GRAVITY * high)
   }
+  // Caught on foot, as on the top of a slope, it hops over that.
+  const isCaught = !isNew && foe.isGrounded && foe.x === foe.wasX
+  if (isCaught && stop.how === "walk")
+    foe.vy = -Math.sqrt(2 * FOE_GRAVITY * STUMBLE)
   const isOver = foe.y < stop.y - CELL / 2
   if (stop.how === "drop" && isOver) dropThrough(foe, run.rooms[run.at].grid)
   const speed = isFoeInSight(foe, run) ? SPEED.seen : SPEED.unseen

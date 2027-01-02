@@ -3,6 +3,7 @@ import { type FoeName, foes } from "@/src/sim/foes"
 import { CELL, SCREEN_COLUMNS, SCREEN_ROWS } from "@/src/sim/grid"
 import { SEEKS_AFTER } from "@/src/sim/seek"
 import { isFoeInSight } from "@/src/sim/sight"
+import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { createFoe, kindOf, sendHome } from "@/src/sim/stepFoes"
 import { foeOf, foesOf } from "./look"
@@ -148,6 +149,26 @@ describe("who is out of sight", () => {
     expect(climbs("candleback")).toBeLessThan(20 * 60)
     expect(climbs("buttress")).toBe(Infinity)
   })
+
+  /** The wide ones are easily caught on what slants. */
+  it.each([
+    ["candleback", "sunkenKitchen", [13, 18], [37, 34]],
+    ["rubric", "pendulumLoft", [9, 25], [26, 34]],
+  ] as const)(
+    "finds its way over slopes: a %s in %s",
+    (kind, name, from, to) => {
+      const run = begin([rooms[name].picture])
+      foesOf(run).length = 0
+      run.rooms[run.at].siege = null
+      const at = { x: (to[0] + 0.5) * CELL, y: to[1] * CELL }
+      run.hero.safeSteps = 1e6
+      Object.assign(run.hero, at)
+      const foe = put(run, kind, (from[0] + 0.5) * CELL, from[1] * CELL)
+      for (let step = 0; step < 15 * 60 && !isFoeInSight(foe, run); step += 1)
+        play(run, {}, 1)
+      expect(isFoeInSight(foe, run)).toBe(true)
+    },
+  )
 
   it("stays if it can't get there", () => {
     const run = begin(lofts(STONE))

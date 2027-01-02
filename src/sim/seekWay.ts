@@ -8,6 +8,7 @@ import {
   type Grid,
   isSlope,
   isThin,
+  roofIn,
   slantsIn,
 } from "./grid"
 
@@ -63,6 +64,23 @@ const sizeUp = (grid: Grid, { kind, width, height }: Body) => {
     x: ((key % wide) + 0.5) * CELL + (SHIFTS[known[key] - 1] ?? 0),
     y: (Math.floor(key / wide) + 1) * CELL,
   })
+  const isOpen = (column: number, row: number) => {
+    const cell = cellAt(grid, column, row)
+    return cell !== "solid" && !isSlope(cell)
+  }
+  /** Whether a roof comes down on it somewhere. The ground that rises beside it is none. */
+  const isUnderRoof = ({ x, y }: Spot): boolean => {
+    const top = Math.floor((y - height) / CELL)
+    for (let row = top; (row + 1) * CELL < y; row += 1) {
+      for (let at = x - width / 2; at < x + width / 2 + CELL; at += CELL) {
+        const column = Math.floor(Math.min(at, x + width / 2 - 1) / CELL)
+        const cell = cellAt(grid, column, row)
+        const isRoof = cell === "solid" || roofIn(cell) !== undefined
+        if (isRoof && isOpen(column, row + 1)) return true
+      }
+    }
+    return false
+  }
   const fits = (column: number, row: number): boolean => {
     if (column < 1 || column >= wide - 1 || row < 1 || row >= grid.length - 1)
       return false
@@ -78,6 +96,8 @@ const sizeUp = (grid: Grid, { kind, width, height }: Body) => {
       )
       known[key] = shift < 0 ? -1 : shift + 1
     }
+    if (isSlanting && known[key] > 0 && isUnderRoof(spotOf(key)))
+      known[key] = -1
     return known[key] > 0
   }
   const columnsAt = (key: number): number[] => {
@@ -90,7 +110,11 @@ const sizeUp = (grid: Grid, { kind, width, height }: Body) => {
   const under = (column: number, row: number): Cell[] =>
     isSlanting && isSlope(cellAt(grid, column, row))
       ? [cellAt(grid, column, row)]
-      : columnsAt(row * wide + column).map((at) => cellAt(grid, at, row + 1))
+      : columnsAt(row * wide + column).map((at) => {
+          const cell = cellAt(grid, at, row + 1)
+          // It sinks into a slope at its side.
+          return isSlope(cell) && at !== column ? "empty" : cell
+        })
   const stands = (column: number, row: number) =>
     under(column, row).some(holdsUp)
   /** Where it lands from here, if it lands. */
