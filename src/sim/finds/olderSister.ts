@@ -97,8 +97,8 @@ const catchShots = (run: Run, box: Box): boolean => {
 
 export const olderSister: Find = {
   name: "The Bell's Older Sister",
-  line: "She says the same as he does, only louder, and she stays.",
-  does: "Your knack leaves a bell. Hit it!",
+  line: "She says the same, only louder.",
+  does: "Your special leaves a bell. Hit it!",
   more: "Its ring hurts all around it. It rings with you.",
   theme: "helpers",
   hero: "bellguard",

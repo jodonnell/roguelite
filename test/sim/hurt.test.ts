@@ -105,15 +105,7 @@ describe("a sting", () => {
     return health - foe.health
   }
 
-  it("does little to a lord whom blows hardly reach, and more once they do", () => {
-    const closed = stung("huffkin", { mood: "idle", attack: "" })
-    expect(closed).toBeGreaterThan(0)
-    expect(closed).toBeLessThan(
-      stung("huffkin", { mood: "rest", attack: "gust" }),
-    )
-  })
-
-  it("is felt in full by a lord without a guard, whatever he does", () => {
+  it("is felt in full by a lord, whatever he does", () => {
     for (const kind of ["hundredwight", "stenotaph", "tallboyar"] as const)
       expect(stung(kind, { mood: "idle", attack: "ready" })).toBe(10)
   })

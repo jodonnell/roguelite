@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const henWings: Upgrade = {
   name: "A Pair of Wings",
   does: "Hold jump, and fly.",
-  joke: "Hens can’t fly. Nobody has told these two.",
+  joke: "Nobody told them that hens can’t fly.",
   brings: ["Fly for a moment, then glide. Land to fly again."],
   branch: "plunge",
   place: 4,

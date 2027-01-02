@@ -61,11 +61,11 @@ export const createDailyPage = (hands: Hands): Page => {
   const tellBest = ({ days }: Legacy, day: string) => {
     const best = days.find((one) => one.day === day)
     if (!best)
-      return "Nobody has been there yet. It pays the first who comes home."
+      return "Not tried yet. You keep the gold of your first win or way home."
     const { hasWon, steps, rooms, of, tries } = best
     const what = hasWon
       ? `Won in ${timeOf(steps)}`
-      : `${rooms} of ${of} rooms full of light`
+      : `${rooms} of ${of} rooms cleared`
     return `Best of ${tries === 1 ? "one try" : `${tries} tries`}: ${what}`
   }
 
@@ -91,13 +91,14 @@ export const createDailyPage = (hands: Hands): Page => {
     const ending =
       run &&
       (run.ending === "won"
-        ? `Won back in ${timeOf(run.step)}`
+        ? `Won in ${timeOf(run.step)}`
         : run.ending === "home"
           ? `Came home, with ${run.gold} gold`
-          : "Not today. Or not yet.")
+          : "You died. Try again!")
     words.addChild(
       say(
-        ending ?? `${parts[part].name} today, the same for everybody`,
+        ending ??
+          `Today: ${parts[part].name}. All players get the same castle.`,
         x,
         top + 58,
         { ...bare, size: ending ? 44 : 32, color: ending ? GOLD : CREAM },

@@ -73,7 +73,7 @@ const isQuestion = (id: string): id is Question => id in RUMOR
 export const husband: Folk = {
   name: "Somebody's Husband",
   endsAs: "Ottoline's Husband",
-  trade: "gossips about the lord at the end",
+  trade: "tells you about the boss",
   home: "galleryOfOne",
   tale: [
     {
@@ -114,7 +114,7 @@ export const husband: Folk = {
   ],
   keepsake: {
     name: "A Stiff Letter",
-    does: "He writes ahead: every boss has 10% less health, from now on.",
+    does: "Every boss has 10% less health, from now on.",
     lords: 0.9,
   },
   remembers: {
@@ -124,7 +124,7 @@ export const husband: Folk = {
   fell: "#last went in with my advice, and did not come out. It was good advice.",
   cameHome:
     "#last went home by the washing. I advised it. I advise it to everyone.",
-  won: "#last beat the lord! I told everyone. That is, I told the wall.",
+  won: "#last beat the boss! I told everyone. That is, I told the wall.",
   small: [
     "One question for each castle. I am a gentleman, not a newspaper.",
     "I would see you out, but I have no legs. They were extra.",
@@ -138,24 +138,22 @@ export const husband: Folk = {
       return lines && { lines }
     }
     return {
-      lines: [
-        "You want to hear about the lord at the end. One question, then.",
-      ],
+      lines: ["You want to hear about the boss. One question, then."],
       choices: [
         {
           id: "fear",
           word: "What does it fear?",
-          does: "It hears of you, and sleeps badly: an eighth less health.",
+          does: "The boss has 12% less health.",
         },
         {
           id: "worth",
           word: "What does it own?",
-          does: `${PURSE} more gold falls out of it.`,
+          does: `${PURSE} more gold from the boss.`,
         },
         {
           id: "aim",
           word: "Where does it aim?",
-          does: "Its first blow won't hurt you.",
+          does: "Its first hit won't hurt you.",
         },
       ],
     }

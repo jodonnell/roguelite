@@ -94,6 +94,8 @@ export const enterRoom = (run: Run, room: number, by: number | Place) => {
   run.shots = []
   resetTraps(run.rooms[room])
   leaveSpells(run)
+  // The foes of each room are counted anew.
+  Object.assign(run.gear.powers, { flights: [], rolled: [] })
   run.pairRest = Math.max(run.pairRest, PAIRS_WAIT_STEPS)
   run.hero.thrown = null
   run.rooms[room].isVisited = true
@@ -125,6 +127,14 @@ export const doorPassed = (
       return middle < box.top && isSameScreen(at, { column, row: row - 1 })
     return middle > box.bottom && isSameScreen(at, { column, row: row + 1 })
   })
+}
+
+/** Under open sky nobody flies out of the picture, where there is no door up there. */
+export const stayUnderSky = ({ hero, rooms, at }: Run) => {
+  if (hero.isGrounded || hero.y >= hero.height) return
+  if (rooms[at].doors.some(({ side }) => side === "top")) return
+  hero.y = hero.height
+  hero.vy = Math.max(0, hero.vy)
 }
 
 /** Takes the hero to the next room when it has gone out of this one. */

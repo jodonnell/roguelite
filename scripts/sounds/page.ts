@@ -90,6 +90,8 @@ Math.random = () => {
 const book = readBook()
 const LONGEST = 4
 const SHORT = 1.6
+/** Hits are over sooner than all else, and differ in how they begin. */
+const HIT_SLICE_SECONDS = 0.025
 
 /** One sound by itself, up to its end. */
 const alone = async (cue: Cue) => {
@@ -139,6 +141,7 @@ const api = {
   async measureGroup(group: string, times: number, share: number, of: number) {
     const heard: (Heard & { name: string; print: number[]; spread: number })[] =
       []
+    const slices = group === "hits" ? HIT_SLICE_SECONDS : undefined
     for (const { name, cue } of book[group].filter(
       (_, i) => i % of === share,
     )) {
@@ -147,7 +150,7 @@ const api = {
       for (let i = 0; i < times; i += 1) {
         const { samples, ...one } = await alone(cue)
         all.push(one)
-        if (i === 0) print = soundPrint(samples[0], RATE, LEAD)
+        if (i === 0) print = soundPrint(samples[0], RATE, LEAD, slices)
       }
       const louds = all.map(({ loud }) => loud).sort((a, b) => a - b)
       const middle =

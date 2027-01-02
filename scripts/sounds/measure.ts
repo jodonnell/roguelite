@@ -128,12 +128,14 @@ export const soundPrint = (
   samples: Float32Array,
   rate: number,
   lead: number,
+  /** How finely it is cut in time. */
+  sliceSeconds = SLICE_SECONDS,
 ): number[] => {
   const print: number[] = []
   for (let slice = 0; slice < SLICES; slice += 1) {
     const bands = Array.from({ length: BANDS }, () => 0)
     for (let part = 0; part < 3; part += 1) {
-      const at = lead + (slice + part / 3) * SLICE_SECONDS
+      const at = lead + (slice + part / 3) * sliceSeconds
       energiesAt(samples, Math.floor(at * rate)).forEach((energy, i) => {
         const hertz = (i * rate) / WINDOW
         // Three of them to an octave, from 100 Hz on.

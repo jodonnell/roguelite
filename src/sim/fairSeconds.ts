@@ -22,7 +22,7 @@ export const FAIR_SECONDS: Partial<Record<FoeName, Fair>> = {
   dandelord: { alone: 4.5, crowned: 17.5 },
   dingle: { alone: 3, crowned: 15 },
   eavesdropper: { alone: 3 },
-  fortywink: { alone: 3 },
+  fortywink: { alone: 1 },
   gavelkind: { alone: 3 },
   hatboa: { alone: 2.5 },
   hushpuppet: { alone: 2 },

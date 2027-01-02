@@ -39,6 +39,9 @@ const PLACES = [
 /** How long the sun takes to rise over all of the window, in seconds. */
 const DAWN = 5.5
 
+/** If its glass never comes, the name is there without it after so many seconds. */
+const LONGEST_WAIT = 6
+
 /** From the color of the night to its own. */
 const tintAt = (light: number) =>
   (Math.round(mix(28, 255, light)) << 16) |
@@ -143,6 +146,8 @@ export const createTitlePage = (hands: Hands): Page => {
     ],
   })
   let time = 0
+  /** For how long the glass has been waited for, in seconds. */
+  let waited = 0
   let isRising = false
   let choices: readonly TitleChoice[] = ["begin"]
   let asking = 0
@@ -202,7 +207,8 @@ export const createTitlePage = (hands: Hands): Page => {
       }
       shade.alpha = question.alpha = asking
       const glow = surface.glow()
-      if (glow) time += seconds
+      waited += seconds
+      if (glow || waited > LONGEST_WAIT) time += seconds
       if (glow && !isRising) {
         isRising = true
         glow.turn("wall", 0.3)

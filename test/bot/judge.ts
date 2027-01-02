@@ -211,7 +211,10 @@ export const judgeFight = (job: Judged) => {
       }
     }
     if (!isOver()) run.hero.health = run.stats.health
-    if (began < 0 && !lords.some(({ mood }) => mood === "windup")) continue
+    // It begins with the first wind-up, or the first blow: one that only listens is hit before.
+    const hasBegun =
+      healthOf(run) < whole || lords.some(({ mood }) => mood === "windup")
+    if (began < 0 && !hasBegun) continue
     if (began < 0) {
       began = run.step
       markedAt = run.step
