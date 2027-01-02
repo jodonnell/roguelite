@@ -57,7 +57,9 @@ const isAttacking = (foe: Foe) =>
   foe.mood === "windup" ||
   (foe.mood === "strike" && foe.moodSteps < STRIKES_FOR)
 
-/** With more of their bodies in each other than this, one sees only one of them. */
+/** Nearer to each other than this they rear up into each other. */
+const BESIDE = 30
+/** What flies over another is seen, unless more of it than this is in that one. */
 const SHARES = 0.25
 
 /** Whether it stands in another who attacks: nobody would see its wind-up. So it waits. */
@@ -68,10 +70,7 @@ const standsInOne = (foe: Foe, attacking: readonly Foe[]) => {
     const two = boxOf(other)
     const wide = Math.min(one.right, two.right) - Math.max(one.left, two.left)
     const high = Math.min(one.bottom, two.bottom) - Math.max(one.top, two.top)
-    return (
-      wide > SHARES * Math.min(foe.width, other.width) &&
-      high > SHARES * Math.min(foe.height, other.height)
-    )
+    return wide > -BESIDE && high > SHARES * Math.min(foe.height, other.height)
   })
 }
 

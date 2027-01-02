@@ -103,18 +103,6 @@ const AIR = 4.8 * CELL
 const fits = (grid: Grid, x: number, y: number) =>
   y - ceilingAbove(grid, x, y - CELL) >= AIR
 
-/** Where two hold one mat, the second stands so far behind the first. */
-const BEHIND = 3.2 * CELL
-const isSecond = (foe: Foe, { rooms, at }: Run, { left, right }: Mat) =>
-  rooms[at].foes.some(
-    ({ kind, id, x, y }) =>
-      kind === foe.kind &&
-      id < foe.id &&
-      x > left - CELL &&
-      x < right + CELL &&
-      Math.abs(y - foe.y) < CELL,
-  )
-
 /**
  * A pork pie, as round as it is high, that guards a crumb. It cares for nobody but who
  * stands on its mat, and rolls its pin at them: to the edge, and back again. Jump that, and
@@ -129,6 +117,8 @@ export const crumbailiff: FoeKind = {
   weight: 1.1,
   touch: 15,
   gold: 12,
+  // Two would stand in each other on one mat.
+  enough: 1,
   // They make heroes go where they shouldn't.
   goesWith: ["sloshpot", "candleback"],
   // It bowls with that one: see `pairs/skittles.ts`.
@@ -169,8 +159,7 @@ export const crumbailiff: FoeKind = {
         const isNear = Math.abs(x - foe.x) < NOTICES
         if (isNear) turnToHero(foe, run)
         const isOnMat = isTrespassing(foe, run, mat)
-        const away =
-          (isOnMat ? NEAR : FAR) + (isSecond(foe, run, mat) ? BEHIND : 0)
+        const away = isOnMat ? NEAR : FAR
         paceTo(foe, isNear ? x - foe.facing * away : foe.homeX, mat)
         if (foe.moodSteps > IDLE_STEPS && isOnMat) {
           foe.attack = "roll"

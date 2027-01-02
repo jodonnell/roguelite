@@ -105,6 +105,20 @@ describe("the rooms further from the start", () => {
     }
   })
 
+  it("have no more of a kind come along than are enough", () => {
+    for (const { run, at } of far) {
+      const { foes } = run.rooms[at]
+      const { template } = run.castle.rooms[at]
+      const drawn = foes.slice(0, drawnIn(template))
+      for (const kind of ["sloshpot", "crumbailiff"] as const) {
+        const of = (some: readonly Foe[]) =>
+          some.filter((foe) => foe.kind === kind).length
+        const enough = kindOf(kind).enough ?? 0
+        expect(of(foes)).toBeLessThanOrEqual(Math.max(enough, of(drawn)))
+      }
+    }
+  })
+
   it("give all in a room a number of their own", () => {
     for (const { run, at } of far) {
       const { foes, props, lostFoes, siege } = run.rooms[at]

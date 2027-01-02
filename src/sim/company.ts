@@ -157,7 +157,10 @@ export const addCompany = (
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
     const { goesWith = [], bestWith = [] } = kindOf(friend.kind)
-    const names = goesWith.filter((name) => has("foe", name))
+    const isEnough = (name: FoeName) =>
+      room.foes.filter(({ kind }) => kind === name).length >=
+      ((foes[name] as FoeKind).enough ?? Infinity)
+    const names = goesWith.filter((name) => has("foe", name) && !isEnough(name))
     if (names.length === 0) continue
     const first = draw(keeper, names.length)
     const inTurn = names.map((_, n) => names[(first + n) % names.length])

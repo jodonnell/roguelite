@@ -27,6 +27,7 @@ const APART = 3.5 * CELL
 const HIGH = 3.4 * CELL
 /** This far over its place, or aside of the hero, its ball would be out of the picture. */
 const TOO_HIGH = 1.2 * CELL
+const SETTLES = 0.45
 const FARTHEST = 8.5 * CELL
 /** Empty, it sinks until it is as high as this. */
 const LOW = 0.5 * CELL
@@ -93,6 +94,10 @@ const flapTo = (foe: Foe, run: Run, high: number, acceleration: number) => {
   flyBy(foe, x - foe.x, y - foe.y, TOP_SPEED, acceleration)
 }
 
+/** Whether its ball would be out of the picture up here. */
+const isTooHigh = (foe: Foe, run: Run) =>
+  heightFor(foe, run, HIGH) - foe.y > TOO_HIGH
+
 /**
  * It only flings from up there, unless something has kept it down for long. All of it has
  * to be in the picture, with the ball that it holds up.
@@ -101,7 +106,7 @@ const isInPlace = (foe: Foe, run: Run) => {
   if (Math.abs(foe.x - run.hero.x) > FARTHEST) return false
   const over = heightFor(foe, run, HIGH) - foe.y
   const isLow = over < -HIGH * 0.25 && foe.moodSteps <= 3 * IDLE_STEPS
-  return over < TOO_HIGH && !isLow && hasClearWay(foe, run)
+  return !isTooHigh(foe, run) && !isLow && hasClearWay(foe, run)
 }
 
 const fling = (foe: Foe, run: Run) => {
@@ -143,6 +148,8 @@ export const sloshpot: FoeKind = {
   touch: 12,
   gold: 10,
   flies: true,
+  // Three would share one place in the air, and one corner of the picture.
+  enough: 2,
   // Somebody to stand behind.
   goesWith: ["candleback", "crumbailiff", "puddlewick", "buttress"],
   parts: (foe) => [
@@ -166,6 +173,8 @@ export const sloshpot: FoeKind = {
       case "windup":
         turnToHero(foe, run)
         foe.vx *= 0.9
+        // The hero has dropped to a lower floor, and it comes after.
+        if (isTooHigh(foe, run)) foe.vy += SETTLES
         foe.vy *= 0.9
         if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
         break
