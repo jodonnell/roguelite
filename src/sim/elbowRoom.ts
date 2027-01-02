@@ -1,0 +1,122 @@
+import {
+  type Body,
+  type Box,
+  boxOf,
+  type Direction,
+  isClear,
+  isLedgeAhead,
+} from "./body"
+import type { Foe } from "./foes/foe"
+import type { Grid } from "./grid"
+import { isHunter } from "./hunter/hunter"
+import { isOnTheRun } from "./lucky/lucky"
+import type { Run } from "./state"
+import { kindOf } from "./stepFoes"
+
+/*
+ * Foes don't stand in each other: one could neither count them nor see who of them winds
+ * up. Whoever only waits makes room, and the lighter one before the heavier one. Nobody is
+ * moved out of an attack. Nothing in the file of a foe has to know of this.
+ */
+
+/** They may be in each other by so much, as nobody fills all of its box. */
+const TOUCHES = 12
+/** So fast they make room at most: who flies is a little faster than it hovers. */
+const FASTEST = { flies: 4.5, walks: 1.6 } as const
+/** The part of what is too close that is gone after a step. */
+const EASES = 0.25
+
+const fliesNow = ({ kind }: Foe) => !!kindOf(kind).flies
+
+/** Whether it has nothing to do with the others: lords, pairs, and who isn't all there. */
+const isApart = (foe: Foe) => {
+  const { isBoss, isHollow, hangs } = kindOf(foe.kind)
+  return (
+    !!isBoss ||
+    !!isHollow ||
+    !!hangs ||
+    !!foe.bond ||
+    foe.rises !== null ||
+    foe.heldSteps > 0 ||
+    isHunter(foe) ||
+    isOnTheRun(foe)
+  )
+}
+
+/** Whether it can go aside now. The tiniest sleep where they are, and lie down elsewhere. */
+const canYield = (foe: Foe) => {
+  const { mood, stunSteps, dazedSteps, isAsleep, isGrounded } = foe
+  if (stunSteps > 0 || dazedSteps > 0 || isAsleep) return false
+  const isTiny = !!kindOf(foe.kind).swarm
+  if (fliesNow(foe)) return mood === "idle" || mood === "rest"
+  return isGrounded && mood === (isTiny ? "rest" : "idle")
+}
+
+/** How deep they are in each other, each way. */
+const depthOf = (a: Box, b: Box) => ({
+  x: Math.min(a.right, b.right) - Math.max(a.left, b.left) - TOUCHES,
+  y: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) - TOUCHES,
+})
+
+/** Whether they are in each other, and one hides the other. */
+export const isInside = (one: Foe, other: Foe): boolean => {
+  if (isApart(one) || isApart(other)) return false
+  const { x, y } = depthOf(boxOf(one), boxOf(other))
+  return x > 0 && y > 0
+}
+
+const goBy = (foe: Foe, grid: Grid, x: number, y: number): boolean => {
+  const there: Body = { ...foe, x: foe.x + x, y: foe.y + y }
+  if (!isClear(there, grid)) return false
+  if (
+    !fliesNow(foe) &&
+    (foe.tilt !== 0 || isLedgeAhead(there, grid, x > 0 ? 1 : -1))
+  )
+    return false
+  foe.x = there.x
+  foe.y = there.y
+  return true
+}
+
+/** One goes a little out of the other. Tells whether there was room for that. */
+const yieldTo = (foe: Foe, other: Foe, grid: Grid): boolean => {
+  const { x: deep, y: high } = depthOf(boxOf(foe), boxOf(other))
+  const isFlying = fliesNow(foe)
+  const most = isFlying ? FASTEST.flies : FASTEST.walks
+  const isLeft = foe.x < other.x || (foe.x === other.x && foe.id < other.id)
+  const aside = (isLeft ? -1 : 1) * Math.min(most, deep * EASES)
+  if (!isFlying) return goBy(foe, grid, aside, 0)
+  const up = (foe.y > other.y ? 1 : -1) * Math.min(most, high * EASES)
+  return high < deep
+    ? goBy(foe, grid, 0, up) || goBy(foe, grid, aside, 0)
+    : goBy(foe, grid, aside, 0) || goBy(foe, grid, 0, up)
+}
+
+/** Who walks to and fro turns round at another, as at a wall. */
+const turnAt = (foe: Foe, other: Foe) => {
+  if (fliesNow(foe) || fliesNow(other) || foe.mood !== "idle") return
+  const way: Direction = other.x > foe.x ? 1 : -1
+  if (foe.vx * way > 0) foe.hitWall = true
+}
+
+const yieldsFirst = (one: Foe, other: Foe) => {
+  const [a, b] = [kindOf(one.kind).weight, kindOf(other.kind).weight]
+  return a === b ? one.id > other.id : a < b
+}
+
+/** To be called in every step, after all foes have moved. */
+export const makeRoom = (run: Run) => {
+  const { foes, grid } = run.rooms[run.at]
+  const all = foes.filter((foe) => !isApart(foe))
+  all.forEach((one, i) => {
+    for (const other of all.slice(i + 1)) {
+      if (!isInside(one, other)) continue
+      turnAt(one, other)
+      turnAt(other, one)
+      const both = yieldsFirst(one, other) ? [one, other] : [other, one]
+      const [first, second] = both
+      if (canYield(first) && yieldTo(first, second, grid)) continue
+      if (canYield(second)) yieldTo(second, first, grid)
+    }
+  })
+}

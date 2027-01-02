@@ -25,6 +25,7 @@ import {
 } from "./conjure"
 import { moveCraft, stepCraft } from "./craft"
 import { goThroughDoors, stayUnderSky } from "./doors"
+import { makeRoom } from "./elbowRoom"
 import {
   clearThreshold,
   hangDoors,
@@ -529,6 +530,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepTraps(run)
   stepPairs(run)
   stepFoes(run)
+  makeRoom(run)
   trampleFoes(run)
   stepGale(run)
   stepConjured(run)

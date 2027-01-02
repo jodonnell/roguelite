@@ -1,5 +1,6 @@
 import { isLit } from "./candles/candles"
 import { byBoldness } from "./climb"
+import { isInside } from "./elbowRoom"
 import type { Foe, FoeKind } from "./foes/foe"
 import { isBat } from "./foes/vespergilt"
 import { isHere, isHunter } from "./hunter/hunter"
@@ -21,8 +22,11 @@ import { kindOf } from "./stepFoes"
 /** For so many foes there is one turn more at the same time. */
 const FOES_PER_TURN = [2.5, 1.25] as const
 const MOST_TURNS = [3, 6] as const
-/** From one wind-up to the next, so that each is seen to begin. */
-const BEGINS_APART = [12, 6] as const
+/**
+ * From one wind-up to the next, so that each is seen to begin. Most of them take about as
+ * long, so this is also what lies between two blows.
+ */
+const BEGINS_APART = [24, 18] as const
 /** From one strike to the next: time to be done with the first. */
 const LANDS_APART = [16, 9] as const
 /** After this much of a strike another may begin: some go on for long. */
@@ -88,6 +92,9 @@ export const mayBegin = (foe: Foe, run: Run): boolean => {
       ({ mood, moodSteps }) => mood === "windup" && moodSteps < apart,
     )
   )
+    return false
+  // Nobody would see which of them it is.
+  if (others.some((other) => isAttacking(other) && isInside(foe, other)))
     return false
   // Whoever has waited longest is next, unless something has stopped it.
   return !others.some(
