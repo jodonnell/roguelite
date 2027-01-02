@@ -4,13 +4,13 @@ import type { Run } from "./state"
 import { kindOf } from "./stepFoes"
 
 /**
- * How near the picture is to the hero: 0 is as it always was, and 1 to 3 are on trial, a
- * little nearer, as it is meant, and very near. Nobody attacks from where it isn't seen, so
+ * How near the picture is to the hero: 2 is the usual way. The others are there to compare:
+ * 0 is as it was at first, 1 a little nearer, and 3 very near. Nobody attacks from where it isn't seen, so
  * the rules have to know of it.
  */
 export type Near = 0 | 1 | 2 | 3
 /** How near it is, if nobody asks for anything else. */
-export const USUAL_NEAR: Near = 0
+export const USUAL_NEAR: Near = 2
 export const nearOf = ({ near }: Pick<Run, "near">): Near => near ?? USUAL_NEAR
 
 /**
