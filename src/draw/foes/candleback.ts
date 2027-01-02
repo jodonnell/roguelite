@@ -1309,7 +1309,7 @@ export const candleback: FoeGlass = {
       },
       head: {
         y: dip * 3,
-        x: sway * 3.4 - 6 * isWalking + turning * 6,
+        x: sway * 3.4 - (isIdle ? 5 : 0) + turning * 2,
         turn: Math.sin(time * 0.07) * 0.04 - sway * 0.11,
       },
       // Its back comes round after the rest of it.
