@@ -1,6 +1,9 @@
 # Wild run: two runs that are unlike the last, by choice
+
+**Turned down after a player tried them. Their code, clips and pictures are gone: see [trials-out](trials-out.md).**
+
 Only bots have played this: **nobody has felt any of it**, and nobody has heard its sounds. Without the address nothing
-changes: `test/sim/wild/wild.test.ts` holds that. Each has a save of its own, so yours is safe. Clips: `docs/shots/wild-run/`.
+changes: `test/sim/wild/wild.test.ts` holds that. Each has a save of its own, so yours is safe.
 ## Eight ideas
 1. **The last foe of a room gives up, and you can tie it to you.** Built.
 2. **Your shadow learns four seconds of you, and does them again in each fight.** Built.
