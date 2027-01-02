@@ -230,7 +230,7 @@ export type Part = Readonly<{
   /** Shows it in its own colors, or glaring. */
   flash: (isFlashing: boolean) => void
 }>
-/** Its name from when foes glowed red, which `heroes/loose.ts` still uses. */
+/** Its name from when foes glowed red, which `heroes/life/loose.ts` still uses. */
 export type WarmPart = Part
 
 /** Its glass is shown by itself as soon as it is painted. */
