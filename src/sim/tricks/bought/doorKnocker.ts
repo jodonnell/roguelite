@@ -7,9 +7,9 @@ const PARTS = [1.2, 1.9, 1.9]
 const COUNTS = [1, 1, 2]
 export const KNOCKS_AFTER = 22
 /** What each turn of the key adds to it, and to how far it is felt. */
-const PER_TURN = 0.35
+const PER_TURN = 0.6
 const REACH = 190
-const REACH_PER_TURN = 20
+const REACH_PER_TURN = 33
 
 export const knocksOf = memoryOf("doorKnocker", () => ({
   knocks: [] as { x: number; y: number; turns: number; left: number }[],

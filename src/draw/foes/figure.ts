@@ -98,12 +98,21 @@ type Moment = Readonly<{
   down: number
 }>
 
-type FoePose = Readonly<{
+type KeyPose = Readonly<{
   pose: Pose
   /** How many steps it takes to get there. */
   steps?: number
   ease?: Ease
 }>
+
+type FoePose = KeyPose &
+  Readonly<{
+    /**
+     * Where it goes from there, one after the other, each from so many steps of the mood
+     * on: as in a wind-up that gathers, holds its breath, and is about to let go.
+     */
+    next?: readonly (KeyPose & Readonly<{ after: number }>)[]
+  }>
 
 /**
  * A foe cut from glass. It faces right, with the middle of its feet at 0, 0.
@@ -115,6 +124,11 @@ export type FoeGlass = Readonly<{
   trick?: readonly string[]
   /** The parts that keep blows off: these light up as one does nothing. */
   guards?: readonly string[]
+  /**
+   * Its body tells by itself what it is about to do, large enough to be seen from afar.
+   * So it isn't flooded with red, and doesn't tremble by itself as it winds up.
+   */
+  tells?: boolean
   /** How far it is squashed by blows and falls. Most foes do that by 1. */
   gives?: number
   /** Its parts are drawn larger than they are in a room. */
@@ -243,10 +257,18 @@ export const glowingOf = ({ parts }: FoeGlass): Glass[] =>
 export const picturesOf = ({ parts }: FoeGlass): Glass[] =>
   picturesIn(Object.values(parts))
 
+/** The one that a pose leads on to, after so many others. */
+const nameOfKey = (look: string, i: number) => (i > 0 ? `${look} > ${i}` : look)
+
 /** The numbers of every pose, all with the same names. */
 const flatten = (glass: FoeGlass) => {
+  const all = Object.entries(glass.poses).flatMap(([look, one]) =>
+    [one, ...(one.next ?? [])].map(
+      ({ pose }, i) => [nameOfKey(look, i), pose] as const,
+    ),
+  )
   const names = new Set<string>()
-  for (const { pose } of Object.values(glass.poses)) {
+  for (const [, pose] of all) {
     for (const [part, place] of Object.entries(pose)) {
       for (const name of Object.keys(place)) names.add(`${part}.${name}`)
     }
@@ -258,9 +280,7 @@ const flatten = (glass: FoeGlass) => {
         return [name, pose[part]?.[place] ?? 0]
       }),
     )
-  return Object.fromEntries(
-    Object.entries(glass.poses).map(([name, { pose }]) => [name, flat(pose)]),
-  )
+  return Object.fromEntries(all.map(([name, pose]) => [name, flat(pose)]))
 }
 
 /** How high the middle of its eyes is: they close there, and not at its 0, 0. */
@@ -574,12 +594,19 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
 
   const poseOf = (foe: Foe): Record<string, Partial<Place>> => {
     const look = lookOf(acting(foe), poses)
-    const { steps = 12, ease = easeOut } = poses[look]
-    const flat = poser({ key: look, pose: targets[look], steps, ease })
+    const { next = [] } = poses[look]
+    const i = next.filter(({ after }) => foe.moodSteps >= after).length
+    const {
+      steps = 12,
+      ease = easeOut,
+      after = 0,
+    } = i > 0 ? next[i - 1] : { ...poses[look], after: 0 }
+    const key = nameOfKey(look, i)
+    const flat = poser({ key, pose: targets[key], steps, ease })
     const pose: Record<string, Partial<Record<keyof Place, number>>> = {}
     const further =
       isCommon(foe) && foe.mood === "windup"
-        ? drawnOn(foe.moodSteps - steps)
+        ? drawnOn(foe.moodSteps - after - steps)
         : 1
     for (const [name, value] of Object.entries(flat)) {
       const [part, place] = name.split(".") as [string, keyof Place]
@@ -803,7 +830,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const { x, y } = placeOf(foe, given)
       const isWarning = foe.mood === "windup"
       // It strains more and more until it lets go.
-      const strain = isWarning ? Math.min(3, 1 + foe.moodSteps * 0.05) : 0
+      const strain =
+        isWarning && !glass.tells ? Math.min(3, 1 + foe.moodSteps * 0.05) : 0
       view.position.set(x + Math.sin(time * 1.9) * strain, y)
       root.position.set(
         mix(was.x, now.x, alpha) * scale * foe.facing,
@@ -834,7 +862,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const isAgain = time % (2 * BLINK_EVERY) < BLINK_EVERY
       // Who is hit again and again, and stays red, can't be stopped any more.
       const isBent = !kindOf(foe.kind).isBoss && !foe.reign && isBentOnIt(foe)
-      const warmth = Math.max(heat * GLOWS, isBent ? SMOULDERS : 0)
+      const reds = glass.tells ? 0 : heat
+      const warmth = Math.max(reds * GLOWS, isBent ? SMOULDERS : 0)
       const isBlinking =
         foe.mood === "idle" &&
         !foe.isAsleep &&
@@ -863,8 +892,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       // The same edge turns red as it winds up.
       const edge = foe.isAsleep ? edged * light : edged
       const isStriking = foe.mood === "strike"
-      const redness = isBlamed ? 1 : Math.min(1, heat * REDDENS)
-      const ownShine = edge > 0 ? edge : heat
+      const redness = isBlamed ? 1 : Math.min(1, reds * REDDENS)
+      const ownShine = edge > 0 ? edge : reds
       const shine = isBlamed ? 1 : Math.max(ownShine, opened)
       const hot = isStriking && !isBlamed ? STRIKING : WARNING
       // What it has just done matters less than that one can strike it now.

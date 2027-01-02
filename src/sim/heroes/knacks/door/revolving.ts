@@ -18,7 +18,7 @@ const PULL_SPEED = 8
 /** Nobody is drawn farther in than this. */
 const PULLED = 26
 /** What each turn does, as a part of what the door does. */
-const SPIN_DAMAGE = 0.5
+const SPIN_DAMAGE = 0.8
 
 export const spinDamage = (run: Run) =>
   SPIN_DAMAGE * (1 + gainOf(run, "helpers"))

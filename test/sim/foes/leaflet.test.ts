@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { boxOf, overlaps } from "@/src/sim/body"
 import { crown } from "@/src/sim/champions/crown"
 import { CELL } from "@/src/sim/grid"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { launch } from "@/src/sim/shots"
 import { createFoe } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
@@ -86,19 +86,40 @@ describe("a leaflet and fire", () => {
     expect(leaflet.alight).toBeGreaterThan(0)
   })
 
-  it("leaves fire where it leapt off, so that it is still seen, and burns up", () => {
+  it("leaps once more, and goes up where it comes down", () => {
     const { run, leaflet } = burning()
     playUntil(run, ({ shots }) => shots.length === 0)
-    let from = leaflet.x
-    playUntil(run, ({ shots }) => {
-      if (leaflet.mood === "windup") from = leaflet.x
-      return shots.some(({ look }) => look === "puddle")
-    })
-    expect(run.shots[0].x).toBeCloseTo(from)
-    playUntil(run, () => leaflet.mood === "rest")
-    expect(overlaps(boxOf(leaflet), boxOf(run.shots[0]))).toBe(false)
-    playUntil(run, () => !run.rooms[run.at].foes.includes(leaflet), {}, 600)
+    playUntil(run, ({ shots }) => shots.length > 0)
+    const [flare] = run.shots
+    expect(flare.x).toBeCloseTo(leaflet.x)
+    expect(run.rooms[run.at].foes).not.toContain(leaflet)
+    playUntil(run, ({ shots }) => shots.length === 0, {}, STEPS_PER_SECOND / 2)
     expect(run.rooms[run.at].color).toBe(1)
+  })
+
+  it("lights the next one as it goes up", () => {
+    const { run, leaflet } = burning()
+    playUntil(run, ({ shots }) => shots.length === 0)
+    const other = createFoe("leaflet", 9, 17 * CELL, leaflet.y)
+    run.rooms[run.at].foes.push(other)
+    playUntil(run, ({ shots }) => shots.length > 0)
+    expect(other.alight).toBe(0)
+    other.x = run.shots[0].x
+    playUntil(run, () => other.alight > 0, {}, STEPS_PER_SECOND / 2)
+  })
+
+  it("is ashes in the end if it gets at nobody", () => {
+    const { run, leaflet } = burning()
+    playUntil(
+      run,
+      () => {
+        // It never gets near enough to leap.
+        leaflet.x = 17 * CELL
+        return !run.rooms[run.at].foes.includes(leaflet)
+      },
+      {},
+      600,
+    )
   })
 
   it("sets others of its kind alight, but no page with a crown", () => {
