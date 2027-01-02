@@ -74,6 +74,7 @@ const signY = ({ candles }: Run) =>
  */
 const WHEEL_OFF = 74
 const WHEEL_AFTER = 56
+const WHEEL_HALF = 33
 const MAP_SCALE = 1.4
 /** The arrows out of its rooms still lie on its ground. */
 const MAP_AROUND = 28
@@ -438,7 +439,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       clearOwn(run, ownBox(run), seconds, seen)
       clearCoach(run, coach.box(), seconds, seen)
       clearLord(run, LORD_BOX, seconds, seen)
-      coach.draw(game, hands.device(), seconds, seen)
+      const tip = OWN_SCALE * (wheel.view.x + WHEEL_HALF)
+      coach.draw(game, hands.device(), seconds, seen, tip)
 
       const { here, names: lords, alpha } = lordBars.draw(run, seconds)
       lord.alpha = alpha

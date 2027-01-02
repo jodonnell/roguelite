@@ -25,8 +25,17 @@ type Coach = Readonly<{
   view: Container
   /** Finds out what was done, and what is of use now. */
   step: (run: Run) => void
-  /** `seen` is the corner of the part of the room that is seen. */
-  draw: (game: Game, device: Device, seconds: number, seen: Corner) => void
+  /**
+   * `seen` is the corner of the part of the room that is seen, and `health` is how far the
+   * bar of the hero and what follows it come in from the left.
+   */
+  draw: (
+    game: Game,
+    device: Device,
+    seconds: number,
+    seen: Corner,
+    health: number,
+  ) => void
   /** Nobody has to be told of what was done. */
   learn: (what: string) => void
   /** What it covers of the stage. */
@@ -56,6 +65,9 @@ const PLACES = [
   { x: STAGE_WIDTH * 0.76, y: LOW },
 ]
 const REACH = { width: 820, height: 96 }
+/** Who has a great deal of health has such a long bar that the keys go below it. */
+const BELOW_HEALTH = 88
+const FROM_HEALTH = 12
 
 /** Whether the hero is over a way down, on the platforms or in it. */
 const isAtWayDown = ({ hero }: Run, ways: readonly OpenWay[]) =>
@@ -82,6 +94,7 @@ export const createCoach = (): Coach => {
   let now: Hint | null = null
   let shown = ""
   let place = PLACES[0]
+  let lower = 0
   /** A room was entered, and the best place is looked for again. */
   let isAnew = true
   let isDown = false
@@ -169,8 +182,8 @@ export const createCoach = (): Coach => {
       )
       now = [...useful, now].find((one) => one?.what === next) ?? null
     },
-    box: () => boxAt(place, REACH),
-    draw({ screen }, device, seconds, seen) {
+    box: () => boxAt({ x: place.x, y: place.y + lower }, REACH),
+    draw({ screen }, device, seconds, seen, health) {
       if (screen.name !== "run") return
       const wanted = now && JSON.stringify([now, device])
       const ways = openWays(screen.run)
@@ -187,9 +200,12 @@ export const createCoach = (): Coach => {
       if (isSame || view.alpha > 0 || !now) return
       shown = wanted ?? ""
       place = next
-      view.position.copyFrom(place)
       hints.draw([[now.deed, now.words]], device)
       const { width } = hints.view
+      const left = place.x - width / 2 - 26
+      const isOnHealth = place === PLACES[0] && left < health + FROM_HEALTH
+      lower = isOnHealth ? BELOW_HEALTH : 0
+      view.position.set(place.x, place.y + lower)
       strip.clear().roundRect(-width / 2 - 26, -35, width + 52, 70, 16)
       strip.fill({ color: INK, alpha: 0.72 })
     },
