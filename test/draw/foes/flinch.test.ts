@@ -1,30 +1,47 @@
 import { expect, test } from "vitest"
-import { feel, recoil, winces } from "@/src/draw/foes/reel"
+import {
+  flinchOf,
+  SLACK,
+  SPRINGY,
+  STIFF,
+  winceOf,
+} from "@/src/draw/foes/flinch"
 import { createFoe } from "@/src/sim/stepFoes"
 
-const struck = (mood: "idle" | "windup", part: number) => {
+const NOW = 100
+const noticing = Object.entries({ SPRINGY, STIFF, SLACK })
+
+const struck = (
+  takes = STIFF,
+  part = 0.2,
+  mood: "idle" | "windup" = "idle",
+) => {
   const foe = createFoe("moonbob", 1, 0, 0)
   foe.mood = mood
-  feel(foe)
+  flinchOf(foe, NOW - 1, takes)
   foe.health -= foe.health * part
-  return { foe, hurt: feel(foe) }
+  return { foe, flinch: flinchOf(foe, NOW, takes) }
 }
 
-test("who is struck winces, is thrown back, and is itself again after that", () => {
-  const { foe, hurt } = struck("idle", 0.2)
-  expect(winces(foe)).toBe("shut")
-  expect(recoil(foe, hurt)).toBeGreaterThan(0)
-  for (let step = 0; step < 60; step += 1) feel(foe)
-  expect(winces(foe)).toBeUndefined()
-  expect(recoil(foe, feel(foe))).toBe(0)
-})
+test.each(noticing)(
+  "who is %s and struck winces, is thrown back, and is itself again",
+  (_, takes) => {
+    const { foe, flinch } = struck(takes)
+    expect(winceOf(foe)).toBe("shut")
+    expect(flinch?.much).toBeGreaterThan(0)
+    expect(flinchOf(foe, NOW + takes.lasts, takes)).toBeNull()
+    expect(winceOf(foe)).toBeUndefined()
+  },
+)
 
 test("a tickle is nothing to it", () => {
-  const { foe, hurt } = struck("idle", 0.01)
-  expect(winces(foe)).toBeUndefined()
-  expect(recoil(foe, hurt)).toBe(0)
+  const { foe, flinch } = struck(STIFF, 0.01)
+  expect(winceOf(foe)).toBeUndefined()
+  expect(flinch).toBeNull()
 })
 
-test("the face of an attack stays as it is", () => {
-  expect(winces(struck("windup", 0.2).foe)).toBeUndefined()
+test("less is seen of it in an attack, and the face of that stays as it is", () => {
+  const { foe, flinch } = struck(STIFF, 0.2, "windup")
+  expect(winceOf(foe)).toBeUndefined()
+  expect(flinch?.much).toBeLessThan(struck().flinch?.much ?? 0)
 })

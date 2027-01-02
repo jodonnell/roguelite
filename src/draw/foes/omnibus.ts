@@ -16,7 +16,7 @@ import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { type Ease, easeIn, easeOut, overshoot, thump } from "../pose"
 import type { FoeGlass } from "./figure"
-import { hurtOf, winceOf } from "./hurt"
+import { flinchOf, SLACK, winceOf } from "./flinch"
 import { NO_LEAD } from "./pieces"
 
 const LEAF = "#44b04c"
@@ -588,13 +588,18 @@ const PUT_AWAY = {
 
 type Stirs = NonNullable<FoeGlass["stirs"]>
 
+/** Its books fall into place for long, and clap until this step after a blow. */
+const FLINCHES = { ...SLACK, lasts: 53 }
+const CLAPS = 26
+
 /** It thinks nothing of anybody yet: it breathes like an accordion, and has habits. */
 const lives: Stirs = ({ foe, time, walked, ahead }) => {
   const isWalking = Math.abs(ahead) > 0.1
-  const { jolt, left } = hurtOf(foe, time)
+  const flinch = flinchOf(foe, time, FLINCHES)
   /** A blow goes up through it, book after book, and then they fall into place again. */
-  const blow = [jolt(), jolt(2), jolt(4), jolt(7)]
-  const claps = left > 0 ? Math.max(0, -jolt(5)) : 0
+  const blow = [0, 2, 4, 7].map((late) => flinch?.muchLater(late) ?? 0)
+  const claps =
+    flinch && flinch.age < CLAPS ? Math.max(0, -flinch.muchLater(5)) : 0
   const at = walked / 21
   const sway = (after: number) => (isWalking ? Math.sin(at - after) : 0)
   const lift = (way: number) =>
@@ -778,7 +783,6 @@ export const omnibus: FoeGlass = {
   scale: 1.38,
   // It hardly notices most of what hits it.
   gives: 0.45,
-  tells: true,
   trick: ["strap"],
   parts: {
     farBoot: { at: [-36, -38], glass: boot },

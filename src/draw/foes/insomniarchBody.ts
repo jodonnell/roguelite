@@ -5,7 +5,7 @@ import { clamp } from "@/src/sim/between"
 import { mix } from "../between"
 import { createPoser } from "../pose"
 import { createSpring } from "../spring"
-import type { Flung } from "./flung"
+import type { Flung } from "./flinch"
 import { ACTS, actOf } from "./insomniarchActs"
 
 /*

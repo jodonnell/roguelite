@@ -9,6 +9,7 @@ import { CAUGHT_STEPS, isCaught } from "@/src/sim/foes/stenotaphMind"
 import { clamp01, smooth } from "../between"
 import { easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
+import { LORDLY } from "./flinch"
 import {
   arm,
   base,
@@ -175,7 +176,8 @@ const DOWN = Math.PI / 2
  */
 export const stenotaph: FoeGlass = {
   /** A stone that is knocked against: it rocks on its base, and what lies on it jumps. */
-  flinches: (flung) => ({
+  takes: LORDLY,
+  winces: ({ flung }) => ({
     slab: { turn: flung() * 0.09 },
     plate: { turn: flung(3) * 0.35 },
     hood: { turn: flung(1) * 0.14 },
@@ -190,7 +192,6 @@ export const stenotaph: FoeGlass = {
   scale: 1.18,
   scatters: 2.4,
   gives: 0.6,
-  tells: true,
   parts: {
     streaks: { ...ON_LIGHT, light: "#e6fff4", at: [0, -250], glass: streaks },
     swipe: { ...ON_LIGHT, at: [60, -150], glass: swipe },

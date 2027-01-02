@@ -12,7 +12,7 @@ import type { Glass } from "../glass/paintPart"
 import { ellipse } from "../glass/shapes"
 import { creep, easeIn, easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
-import { winces } from "./reel"
+import { winceOf } from "./flinch"
 import { lamps } from "./lamps"
 import { isTaut, SLACK, stirSock, TAUT } from "./sockdolagerStirs"
 
@@ -360,7 +360,7 @@ const smear: Glass = [
 type Face = "idle" | "starts" | "gulps" | "holds" | "pops" | "blows" | "spent"
 const faceOf = (foe: Foe): Face | "empty" | "asleep" => {
   const { mood, moodSteps, attack, isAsleep } = foe
-  const winced = winces(foe)
+  const winced = winceOf(foe)
   if (winced) return winced === "shut" ? "holds" : "starts"
   if (isAsleep) return "asleep"
   if (mood === "windup") {
@@ -397,7 +397,6 @@ const brows = (up: number, frown: number) => ({
 /** A windsock that has come off its pole, and has never looked back. */
 export const sockdolager: FoeGlass = {
   scale: 1.2,
-  tells: true,
   trick: ["hoop"],
   gives: 0.35,
   parts: {

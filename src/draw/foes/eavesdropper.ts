@@ -13,7 +13,8 @@ import type { Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { creep, easeIn, easeOut, overshoot } from "../pose"
-import { eavesdropperStirs, gulps, isStung } from "./eavesdropperStirs"
+import { winceOf } from "./flinch"
+import { eavesdropperStirs, gulps } from "./eavesdropperStirs"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 import { disc, NO_LEAD } from "./pieces"
@@ -519,7 +520,7 @@ const faceOf = (foe: Foe): Face => {
     return moodSteps < SHUTS_EARS_AT ? "gathers" : "shut"
   }
   if (mood === "strike") return "shouts"
-  if (isStung(foe)) return "stung"
+  if (winceOf(foe)) return "stung"
   if (mood === "idle") return "idle"
   if (attack !== "startled") return moodSteps < LISTENS_AT ? "spent" : "listens"
   if (moodSteps < LANDS) return "starts"
@@ -585,7 +586,6 @@ const SHOUTS = {
 /** It says it is only here for the view. Its horn is for listening, and for telling. */
 export const eavesdropper: FoeGlass = {
   scale: 0.83,
-  tells: true,
   // Only who has fallen down stands on the floor, and who has just got up from it.
   hovers: ({ mood, moodSteps, attack }) =>
     attack !== "startled" && (mood !== "idle" || moodSteps > 40),

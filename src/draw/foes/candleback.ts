@@ -933,7 +933,6 @@ const relit = [0, 1, 2, 3, 4].map((last) => ({
  */
 export const candleback: FoeGlass = {
   scale: SCALE,
-  tells: true,
   gives: 0.7,
   trick: CANDLES.map((_, i) => `flame${i}`),
   parts: {

@@ -2,6 +2,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { stepsToStrike } from "@/src/sim/foes/notarantula"
 import { LAST_SIGN } from "@/src/sim/foes/notarantulaPens"
 import type { FoeGlass } from "./figure"
+import { LORDLY } from "./flinch"
 import { isEnding } from "./lastBreath"
 import { isStartled } from "./notarantulaActs"
 import {
@@ -94,7 +95,6 @@ export const notarantula: FoeGlass = {
   scale: SIZE,
   scatters: 2,
   gives: 0.6,
-  tells: true,
   glow: { color: "#ffd0f0", floor: "#e8a0e0" },
   parts: {
     streaks: { ...LOST, light: "#ff9ade", at: [0, -190], glass: streaks },
@@ -164,6 +164,7 @@ export const notarantula: FoeGlass = {
   },
   poses: { idle: ACTED, windup: ACTED, strike: ACTED, rest: ACTED },
   stirs,
-  flinches: true,
+  takes: LORDLY,
+  winces: true,
   splinters: [WAX, VELLUM, BRASS, INK],
 }

@@ -9,7 +9,7 @@ import {
   WINDUP,
 } from "@/src/sim/foes/fortywink"
 import type { FoeGlass } from "./figure"
-import { type Flinch, flinchOf, recoil, toss } from "./flinch"
+import { type Flinch, flinchOf, SPRINGY, toss } from "./flinch"
 import { together } from "./together"
 
 /*
@@ -233,7 +233,7 @@ const wheezes = ({ moodSteps }: Foe, roll: number): Pose => {
 
 /** What hit it runs out into its corners, and its cap nearly leaves it. */
 const flinches = (flinch: Flinch): Pose => {
-  const thrown = recoil(flinch)
+  const thrown = flinch.much
   const out = toss(flinch, 20)
   return {
     body: { turn: thrown * flinch.away * 0.2, y: -out * 3 },
@@ -273,8 +273,8 @@ const acts = (foe: Foe, time: number): Pose => {
 }
 
 export const stirFortywink: Stirs = ({ foe, time }) => {
-  const flinch = flinchOf(foe)
+  const flinch = flinchOf(foe, time, SPRINGY)
   const pose = acts(foe, time)
-  if (!flinch || foe.mood === "strike") return pose
+  if (!flinch) return pose
   return { ...together(pose, flinches(flinch)), bubble: NO_BUBBLE }
 }

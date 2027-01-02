@@ -11,6 +11,7 @@ import type { Look } from "../glass/gaze"
 import { ounce } from "../ounces"
 import { creep, easeIn, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { LORDLY } from "./flinch"
 import {
   ARM,
   arcs,
@@ -1420,7 +1421,8 @@ const habits = (foe: Foe, time: number): Pose => {
  */
 export const hundredwight: FoeGlass = {
   /** He is iron and gives no ground, but he rings like a bell, and his head sits loose. */
-  flinches: (flung) => ({
+  takes: LORDLY,
+  winces: ({ flung }) => ({
     head: { y: -Math.abs(flung(1)) * 17, turn: flung(1) * 0.13 },
     handle: { turn: flung(3) * 0.35 },
     belly: { x: flung() * 5, turn: flung() * 0.04 },
@@ -1431,7 +1433,6 @@ export const hundredwight: FoeGlass = {
     rightBrow: { y: -Math.abs(flung(2)) * 12 },
   }),
   scale: 1,
-  tells: true,
   scatters: 2.4,
   gives: 0.7,
   glow: { color: MOON, floor: "#ffd890" },

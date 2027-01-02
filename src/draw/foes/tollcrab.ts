@@ -14,6 +14,7 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { WARNS } from "@/src/sim/foes/tollcrabBeats"
 import type { FoeGlass } from "./figure"
+import { LORDLY } from "./flinch"
 import { disc, NIGHT, NO_LEAD } from "./pieces"
 import {
   type Face,
@@ -673,7 +674,6 @@ export const tollcrab: FoeGlass = {
   // It is too heavy to be squashed much, and its claws are where they hit.
   gives: 0.2,
   // Its whole body tells what it is about to do.
-  tells: true,
   parts: {
     bellSmear: { glass: streak([BRONZE_LIGHT, GOLD, BRONZE], 84), light: GOLD },
     ...legParts("back", mirrored),
@@ -927,7 +927,8 @@ export const tollcrab: FoeGlass = {
   },
   poses,
   stirs: moveCrab,
-  flinches: true,
+  takes: LORDLY,
+  winces: true,
   glow: { color: "#b8702a", floor: "#ffb04a" },
   splinters: [BRONZE, GOLD, CORAL, VERDIGRIS, BRONZE_LIGHT, PLUM],
 }

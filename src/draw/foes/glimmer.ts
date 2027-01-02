@@ -60,7 +60,6 @@ export const glimmer: FoeGlass = {
       ],
     },
   },
-  tells: true,
   poses: {
     idle: { pose: { flame: { wide: -0.16, tall: -0.22 } } },
     windup: {

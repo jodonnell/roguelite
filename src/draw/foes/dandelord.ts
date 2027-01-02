@@ -35,7 +35,7 @@ import {
 } from "./dandelordGlass"
 import { stirDandelord } from "./dandelordStirs"
 import type { FoeGlass } from "./figure"
-import { winces } from "./reel"
+import { winceOf } from "./flinch"
 
 const HIDDEN = { wide: -1, tall: -1 }
 /** Where its head is, which all else hangs from. */
@@ -50,7 +50,7 @@ const looksOf = (eye: (look: Look) => Glass) => ({
 const stares = (foe: Foe): string => {
   const { mood, moodSteps, attack, isAsleep } = foe
   if (isAsleep) return "shut"
-  const winced = winces(foe)
+  const winced = winceOf(foe)
   if (winced) return winced
   // Its hair is back. Where were we?
   const back = attack === "blown" ? BLOWN_STEPS : SHED_STEPS
@@ -116,7 +116,6 @@ const haired = { lastHair: HIDDEN }
 
 /** A dandelion that has never yet been seen without its hair, as far as it knows. */
 export const dandelord: FoeGlass = {
-  tells: true,
   scale: 1.15,
   gives: 0.7,
   parts: {
