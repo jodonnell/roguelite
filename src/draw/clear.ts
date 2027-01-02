@@ -7,8 +7,9 @@ import type { Run } from "@/src/sim/state"
  *
  * And the room holds back its light and color until it is won.
  *
- * In the usual way, "lit", the room goes down to dusk, and each foe is a lantern in it: the
- * light that it throws on the floor tells where it stands, and it flashes as it comes in.
+ * In the usual way, "lit", the room sinks into a haze of its own color, by which one still
+ * knows where one is, and each foe is a lantern in it: the light that it throws on the
+ * floor tells where it stands, and it flashes as it comes in.
  *
  * `npm run clear` and `npm run film` can still show others, to measure it against them: `a`
  * has only the room, `b` only the edge, `both` is what there was before the lanterns, and
@@ -48,7 +49,8 @@ export const edgeOfHero = () => (has("b") ? 1 : 0)
 export const edgeOfFoes = () => (has("b") ? 0.95 : 0)
 /** And how bright the light is that it throws on the floor below it. */
 export const poolOfFoes = () => (way === "lit" ? 1 : 0)
-const DUSK = 1.4
+/** How far a room holds back in the usual way. Further than that it only gets darker. */
+export const DUSK = 1.4
 const MORE = 1.3
 /** How much of the light that fights throw on the walls is left in a fight. */
 export const onWalls = () => (way === "lit" ? 0.5 : 1)

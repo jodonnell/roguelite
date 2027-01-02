@@ -6,7 +6,6 @@ import {
   flip,
   heftOf,
   himIn,
-  MEET_FORCE,
   ouncesIn,
   panX,
   panY,
@@ -138,45 +137,125 @@ describe("the Hundredwight", () => {
     expect(isOver(run)).toBe(true)
   })
 
-  // The witch has to hold down for a while before she comes down with her staff.
-  const quick = NAMES.filter((name) => name !== "foxglove")
-  it.each(quick)("turns over if a %s takes him by surprise", (hero) => {
-    for (const cracks of [1, 2]) {
-      const run = facingHim(cracks, hero)
-      begin(run, "ounces")
-      plungeInto(run, freeSide(run), HIGH - CELL)
-      expect(him(run).attack).toBe("thrown")
-      playUntil(run, isDown)
-      expect(isOver(run)).toBe(true)
-    }
+  it.each(NAMES)(
+    "is thrown over by a %s who just jumps into the pan",
+    (hero) => {
+      for (const attack of ["ounces", "whirl", "spent"]) {
+        const run = facingHim(0, hero)
+        const foe = begin(run, attack)
+        if (attack === "spent") foe.mood = "rest"
+        const side = freeSide(run)
+        // From the floor of the perch in the middle, as anybody would.
+        Object.assign(run.hero, {
+          x: 16 * CELL,
+          y: 13 * CELL,
+          isGrounded: true,
+        })
+        play(run, {}, 2)
+        const pan = panX(scalesOf(run), side)
+        const keys = { jump: true, left: side < 0, right: side > 0 }
+        const isThere = () => Math.abs(run.hero.x - pan) < 2 * CELL
+        play(run, keys, 40, isThere)
+        play(run, {}, 40, () => foe.attack === "thrown")
+        expect([attack, foe.attack]).toEqual([attack, "thrown"])
+        playUntil(run, () => isOver(run))
+      }
+    },
+  )
+
+  it("comes over to the other pan after that, or for the hook in the end", () => {
+    const next = [0, 1, 2].map((cracks) => {
+      const run = facingHim(cracks)
+      plungeInto(run, freeSide(run), HIGH)
+      run.hero.safeSteps = 1e4
+      playUntil(run, () => isOver(run))
+      playUntil(run, () => him(run).mood === "windup")
+      return him(run).attack
+    })
+    expect(next).toEqual(["leap", "leap", "hang"])
   })
 
-  it("only hops if a small blow finds him at rest", () => {
-    const run = facingHim(1)
-    plungeInto(run, freeSide(run), 2 * CELL)
-    playUntil(run, isDown)
+  it("isn't put off by blows alone, however many come in a row", () => {
+    const run = facingHim()
+    for (let i = 0; i < 20; i += 1) {
+      hurtFoe(run, him(run), hundredwight.health * 0.01, 1, { kind: "swing" })
+      play(run, {}, 10)
+    }
     expect(isOver(run)).toBe(false)
   })
 
-  it("reels after a small hop", () => {
-    const run = facingHim(1)
-    plungeInto(run, freeSide(run), 2 * CELL)
-    playUntil(run, isDown)
-    expect(him(run).attack).toBe("reels")
-    // Else the hero comes down in the pan again, and turns him over.
-    run.hero.x = 16 * CELL
-    playUntil(run, () => him(run).attack !== "reels")
+  it("swings his ring at whoever stays at his feet, in every part", () => {
+    for (const cracks of [0, 1, 2]) {
+      const run = facingHim(cracks)
+      const foe = him(run)
+      run.hero.safeSteps = 1e6
+      Object.assign(foe, { attack: "ready", mood: "idle", moodSteps: 0 })
+      foe.turns = 1
+      const did: string[] = []
+      for (let i = 0; i < 600; i += 1) {
+        Object.assign(run.hero, { x: foe.x - 130, y: scalesOf(run).homeY })
+        play(run, {}, 1)
+        const isNew = foe.mood === "windup" && foe.moodSteps === 1
+        if (isNew) did.push(foe.attack)
+      }
+      expect(did.slice(0, 3)).toContain("whirl")
+    }
   })
 
-  it("goes over, however small the second blow is that finds him reeling", () => {
-    const run = facingHim(1)
-    plungeInto(run, freeSide(run), 2 * CELL)
-    playUntil(run, isDown)
-    // The hero has to get up first, and the pans have to come to rest.
-    play(run, {}, 15)
-    plungeInto(run, freeSide(run), 2 * CELL)
-    playUntil(run, isDown)
-    expect(isOver(run)).toBe(true)
+  it("is out of breath or stuck after a few attacks, and never does one twice running", () => {
+    for (const cracks of [0, 1, 2]) {
+      const run = facingHim(cracks)
+      const foe = him(run)
+      run.hero.safeSteps = 1e6
+      // Out of the way of his ring.
+      run.hero.x = 2 * CELL
+      Object.assign(foe, { attack: "ready", mood: "idle", moodSteps: 0 })
+      const did: string[] = []
+      let wasWindup = false
+      playUntil(
+        run,
+        () => {
+          const isWindup = foe.mood === "windup"
+          if (isWindup && !wasWindup) did.push(foe.attack)
+          wasWindup = isWindup
+          return foe.attack === "spent" || foe.attack === "stuck"
+        },
+        {},
+        1500,
+      )
+      expect(did.length).toBeGreaterThan(0)
+      expect(did.length).toBeLessThanOrEqual(4)
+      did.forEach((one, i) => expect(one).not.toBe(did[i + 1]))
+    }
+  })
+
+  it("leaves nothing on the floor that hurts", () => {
+    for (const attack of ["heave", "ounces", "whirl", "leap", "hang"]) {
+      const run = facingHim(2)
+      begin(run, attack, 3)
+      run.hero.safeSteps = 1e6
+      const lies: string[] = []
+      play(run, {}, 300, () => {
+        for (const { look, vx, vy, isDown, isFriendly } of run.shots)
+          if (!isDown && !isFriendly && vx === 0 && vy === 0) lies.push(look)
+        return him(run).mood === "idle"
+      })
+      // Little ones may lie in a pan. There they hurt nobody.
+      expect([attack, ...lies]).toEqual([attack])
+    }
+  })
+
+  it("goes through the floor beside the scales, and lies open there", () => {
+    const run = facingHim(2)
+    const foe = begin(run, "hang")
+    run.hero.safeSteps = 1e6
+    run.hero.x = 3 * CELL
+    playUntil(run, () => foe.attack === "stuck")
+    play(run, {}, 30, () => foe.y === scalesOf(run).homeY)
+    expect(foe.y).toBe(scalesOf(run).homeY)
+    expect(run.shots).toEqual([])
+    expect(lostTo(run, 20)).toBeGreaterThan(20)
+    playUntil(run, () => foe.mood === "windup")
   })
 
   it.each(NAMES)("hugs a little one that a %s sends home", (hero) => {
@@ -195,21 +274,6 @@ describe("the Hundredwight", () => {
     expect(foe.attack).toBe("hugs")
     playUntil(run, () => foe.attack !== "hugs")
   })
-
-  it.each(["heave", "leap", "hang"])(
-    "reels whenever he has come down from his %s, and can be struck then",
-    (attack) => {
-      const after = (cracks: number) => {
-        const run = facingHim(cracks)
-        begin(run, attack)
-        playUntil(run, () => isUp(run))
-        playUntil(run, () => isDown(run))
-        expect(lostTo(run, 20)).toBeGreaterThanOrEqual(20)
-        return him(run).attack
-      }
-      for (const cracks of [0, 1, 2]) expect(after(cracks)).toBe("reels")
-    },
-  )
 
   it("only hugs one at a time, and none in the air", () => {
     const run = facingHim(1)
@@ -236,24 +300,19 @@ describe("the Hundredwight", () => {
     expect(him(run).health).toBeLessThan(health)
   })
 
-  it.each(Object.keys(ATTACKS))("can be kept from his %s", (attack) => {
-    const run = facingHim(2)
-    begin(run, attack)
-    const events = plungeInto(run, freeSide(run), HIGH)
-    expect(him(run).attack).toBe("thrown")
-    expect(told(events)).toContain("thrown")
-  })
-
-  it("holds on to the chains while he isn't up to anything", () => {
-    const run = facingHim()
-    him(run).attack = "ready"
-    him(run).mood = "idle"
-    him(run).moodSteps = -10_000
-    const events = plungeInto(run, freeSide(run), HIGH)
-    expect(told(events)).toContain("holds on")
-    playUntil(run, isDown)
-    expect(isOver(run)).toBe(false)
-  })
+  const hands = ["ounces", "whirl", "bowl", "plumb"]
+  it.each(Object.keys(ATTACKS))(
+    "is thrown out of his %s only if he needs his hands for it",
+    (attack) => {
+      const run = facingHim(2)
+      const foe = begin(run, attack)
+      const events = plungeInto(run, freeSide(run), HIGH)
+      const isThrown = hands.includes(attack)
+      expect(told(events).includes("thrown")).toBe(isThrown)
+      expect(told(events).includes("holds on")).toBe(!isThrown)
+      expect(foe.attack).toBe(isThrown ? "thrown" : attack)
+    },
+  )
 
   it("doesn't get up any sooner if the hero comes down in the other pan", () => {
     const run = facingHim()
@@ -313,7 +372,7 @@ describe("the Hundredwight", () => {
     const run = facingHim(1)
     begin(run, "heave")
     playUntil(run, () => isUp(run) && him(run).vy > -16)
-    slam(scalesOf(run), freeSide(run), MEET_FORCE)
+    slam(scalesOf(run), freeSide(run), CELL)
     const met = told(play(run, {}, 40, isDown))
     expect(met).toContain("met")
   })
@@ -325,26 +384,10 @@ describe("the Hundredwight", () => {
       begin(run, attack)
       playUntil(run, () => isUp(run))
       play(run, {}, 3)
-      slam(scalesOf(run), freeSide(run), MEET_FORCE)
+      slam(scalesOf(run), freeSide(run), CELL)
       expect(told(play(run, {}, 200, isDown))).toContain("met")
     },
   )
-
-  it("isn't met by a pan that was only touched", () => {
-    const run = facingHim(2)
-    begin(run, "leap")
-    playUntil(run, () => isUp(run))
-    slam(scalesOf(run), freeSide(run), MEET_FORCE - 1)
-    expect(told(play(run, {}, 200, isDown))).not.toContain("met")
-  })
-
-  it("gets up with a heave, so that nobody stays for too long", () => {
-    const run = facingHim()
-    plungeInto(run, freeSide(run), HIGH)
-    playUntil(run, () => isOver(run))
-    playUntil(run, () => !isOver(run))
-    expect(him(run)).toMatchObject({ attack: "heave", mood: "windup" })
-  })
 
   it("sends a wave each way, which can be jumped", () => {
     const run = facingHim()

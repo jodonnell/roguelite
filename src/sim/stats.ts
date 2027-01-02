@@ -147,8 +147,6 @@ export type Stats = {
   answerFar: number
   /** How much harder a firefly stings each next foe. */
   helpingGrows: number
-  /** Nothing guards a foe from a blow after it has stood still. */
-  isMeant: boolean
   /** How fast it falls at most while jump is held, if that slows it at all. */
   floatSpeed: number | null
   /** It holds on to walls, slides down them slowly, and hops off them. */
@@ -196,6 +194,8 @@ export type Stats = {
   patience: number
   /** How much harder it hits a foe from behind, which then spills some gold. */
   backstab: number
+  /** How many more fly along when the magpie throws back a stolen attack. */
+  throwsBack: number
 }
 
 /** What a weapon does that is swung as a sword is. */
@@ -274,7 +274,6 @@ export const PLAIN_STATS = {
   shellDamage: 0,
   answerFar: 0,
   helpingGrows: 1,
-  isMeant: false,
   floatSpeed: null,
   clings: false,
   wallRun: 0,
@@ -298,6 +297,7 @@ export const PLAIN_STATS = {
   helpings: 0,
   patience: 0,
   backstab: 0,
+  throwsBack: 0,
 } satisfies Partial<Stats>
 
 /** What a blow takes in the middle, whether the foe is open to it or not. */

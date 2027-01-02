@@ -17,7 +17,6 @@ const THROWN: Partial<Record<ShotLook, string>> = {
   blot: "a blob of ink",
   candle: "a falling candle",
   chick: "a flying chick",
-  crown: "a rolling coin",
   drop: "a drop of hot wax",
   ember: "a flying ember",
   florin: "a falling coin",
@@ -32,7 +31,6 @@ const THROWN: Partial<Record<ShotLook, string>> = {
   puddle: "fire on the floor",
   seed: "a flying seed",
   slate: "a flying slate",
-  sprout: "a thistle on the floor",
   star: "a falling star",
   wave: "a wave along the floor",
 }

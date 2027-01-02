@@ -16,8 +16,9 @@ import type { Moving, Style } from "./style"
 
 /*
  * The fencer: she fights by how far away she is and when. One lunge at a time carries
- * her forward, and only its tip is worth much. She steps back out of a blow, and a
- * lunge right after that is a riposte. After a step back from nobody it is a lunge.
+ * her forward. Its tip hits hard, and whoever is nearer is shoved out to where that is.
+ * She steps back out of a blow, and a lunge right after that is a riposte. After a step
+ * back from nobody it is a lunge.
  */
 
 const TIP_DAMAGE = 3
@@ -25,11 +26,13 @@ const TIP_DAMAGE = 3
 const USUAL_DAMAGE = 1.5
 /** The front half of her rapier is the tip, which is what hits hard. */
 export const TIP_FROM = 0.5
+/** So long she leaps back off whoever is as heavy as a lord, as they don't give way. */
+const LEAP_STEPS = 9
 /** How fast a lunge and a riposte carry her, and for how many times as long that hits. */
 const LUNGE_SPEED = 17
 const RIPOSTE_SPEED = 26
 const RIPOSTE_LONGER = 1.6
-const RIPOSTE_DAMAGE = 3.4
+const RIPOSTE_DAMAGE = 2.2
 /** What is left of her speed as she plants her foot. */
 const PLANTED_SPEED = 4
 /** A miss leaves her stretched out for so many times as long as a hit. */
@@ -64,6 +67,10 @@ export const hasAnswered = (hero: Hero, isHeavy: boolean) => {
   hero.dashRest = 0
   hero.dashesInRow = 0
   if (isHeavy) hero.safeSteps = Math.max(hero.safeSteps, PAST_HER_STEPS)
+}
+/** Who was too near for her tip doesn't give way, so she does. */
+export const leapOff = (hero: Hero) => {
+  if (hero.isGrounded) hero.hopSteps = LEAP_STEPS
 }
 /** Whether her next lunge is a riposte. */
 export const canAnswer = ({ chain }: Hero) => chain === MAY_ANSWER
@@ -130,6 +137,12 @@ const press = (now: Moving) => {
 
 /** The lunge takes her along until it meets somebody, but not over an edge. */
 const carry = ({ hero, stats, grid }: Moving) => {
+  const isLeaping =
+    hero.move === "swing" && hero.hopSteps > 0 && hero.isGrounded
+  if (isLeaping && isLedgeAhead(hero, grid, hero.facing > 0 ? -1 : 1)) {
+    hero.hopSteps = 0
+    hero.vx = 0
+  }
   if (hero.move !== "swing" || hero.struck.length > 0 || hero.isHigh) return
   const isAnswer = isRiposte(hero)
   if (!hero.isGrounded && !isAnswer) return

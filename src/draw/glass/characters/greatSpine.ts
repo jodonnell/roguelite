@@ -132,11 +132,7 @@ const PAPERS = [
 ]
 const PLASTER = { colors: ["#a87c84", "#b2868a", "#9e747e"], light: 0.46 }
 /** The floors of the house, and where the walls stand on each. */
-const FLOORS = [
-  { y: 17, walls: [42, 49, 56, 62.6] },
-  { y: 14, walls: [42, 52, 62.6] },
-  { y: 11, walls: [42, 48, 55, 62.6] },
-] as const
+const FLOORS = [{ y: 14, walls: [42, 52, 62.6] }] as const
 
 const dollsBed = (cut: Cutter, x: number, y: number, color: string) => {
   board(cut, [x, y - 0.9, 3.4, 0.5], { colors: [color], light: 0.54 })
@@ -196,7 +192,7 @@ const house = (cut: Cutter) => {
   for (const { y, walls } of FLOORS) {
     for (let i = 0; i + 1 < walls.length; i += 1) {
       const [from, to] = [walls[i], walls[i + 1]]
-      cut(cells([from, y - 3, to, y - 3, to, y, from, y]), {
+      cut(cells([from, y - 6, to, y - 6, to, y, from, y]), {
         colors: PAPERS[paper % PAPERS.length],
         light: 0.4,
         unlit: 0.62,
@@ -211,50 +207,44 @@ const house = (cut: Cutter) => {
       cut(
         cells([
           x - 0.75,
-          y - 2.5,
+          y - 4.6,
           x + 0.75,
-          y - 2.5,
+          y - 4.6,
           x + 0.75,
-          y - 1,
+          y - 1.8,
           x - 0.75,
-          y - 1,
+          y - 1.8,
         ]),
         {
           colors: ["#e8b45c", "#f0c470"],
           light: 0.82,
           unlit: 0.5,
           shines: true,
-          cut: (px, py) => (px < at(x) ? 0 : 1) + (py < at(y - 1.75) ? 0 : 2),
+          cut: (px, py) => (px < at(x) ? 0 : 1) + (py < at(y - 3.2) ? 0 : 2),
           lead: 6,
         },
       )
     }
-    for (const x of walls) board(cut, [x - 0.15, y - 3, 0.3, 3], PLASTER)
+    for (const x of walls) board(cut, [x - 0.15, y - 6, 0.3, 6], PLASTER)
   }
-  dollsBed(cut, 57.6, 11, "#7a4a6a")
-  dollsBed(cut, 43.6, 14, "#4a6a8a")
-  teaTable(cut, 45.4, 17)
+  dollsBed(cut, 42.4, 14, "#4a6a8a")
   teaTable(cut, 58.4, 14)
-  // A stair, for dolls: nobody else would call it one.
-  for (let i = 0; i < 6; i += 1) {
-    board(cut, [49.6 + i * 0.5, 16.5 - i * 0.5, 0.56, 0.5 + i * 0.5], {
-      ...WOOD,
-      light: 0.46,
-    })
-  }
-  board(cut, [49, 4, 6, 1], { colors: ["#4a6a7c", "#547486"], light: 0.46 })
+  // The canopy of the bed is a step, and so is the chest before the window.
+  for (const x of [42.2, 45.7]) board(cut, [x - 0.1, 11, 0.24, 3], WOOD)
+  board(cut, [56.4, 6.2, 4.2, 1.8], { colors: ["#4a6a7c", "#547486"] })
+  board(cut, [49, 4, 6, 0.4], { colors: ["#4a6a7c", "#547486"], light: 0.46 })
 }
 
 /** What the house stands on, and how one gets up there from the book. */
 const table = (cut: Cutter) => {
-  board(cut, [39.6, 17.42, 24, 0.7], { ...WOOD, light: 0.46 })
-  for (const x of [41, 61.2]) {
+  board(cut, [40.6, 14.42, 23, 0.7], { ...WOOD, light: 0.46 })
+  for (const x of [41.4, 61.2]) {
     cut(
       cells([
         x,
-        18.1,
+        15.1,
         x + 1,
-        18.1,
+        15.1,
         x + 0.85,
         24,
         x + 1.1,
@@ -277,31 +267,25 @@ const table = (cut: Cutter) => {
       },
     )
   }
-  // A drawer that is open, and a basket under it
-  board(cut, [56, 18.12, 6, 0.9], { ...WOOD, light: 0.4 })
-  for (const x of [50.6, 57.4]) beam(cut, [x, 18.1, x, 22], 0.1, WOOD)
-  cut(cells([50, 22, 58, 22, 57.4, 23.5, 50.6, 23.5]), {
-    colors: ["#8a6a48", "#94744e", "#7e6042"],
-    light: 0.46,
-    unlit: 0.7,
-    cut: bricks(46, 26, 3),
-    lead: 6,
-  })
-  // A bookmark, and a ribbon that got caught on the corner of the table
-  for (const [x, top, long, color] of [
-    [32.2, 18, 5, "#7c3e5a"],
-    [34.6, 18, 5, "#3e6a7c"],
-    [36.4, 17.6, 2.4, "#7c6a3e"],
-    [39.2, 17.6, 2.4, "#7c3e5a"],
-  ] as const) {
-    board(cut, [x, top, 0.42, long], { colors: [color], light: 0.46 })
-  }
-  for (const x of [31.6, 33, 34.4]) {
-    cut(cells([x, 23.4, x + 0.9, 23.4, x + 0.45, 24.4]), {
-      colors: ["#7c3e5a", "#7c6a3e"],
-      light: 0.5,
-      lead: 4,
+  // Two baskets that hang from it, and under them a plank across the pages
+  for (const [left, right, y] of [
+    [55, 61, 17],
+    [49, 55, 20],
+  ]) {
+    for (const x of [left + 0.5, right - 0.5]) {
+      beam(cut, [x, 15.1, x, y], 0.1, WOOD)
+    }
+    cut(cells([left, y, right, y, right - 0.6, y + 1.5, left + 0.6, y + 1.5]), {
+      colors: ["#8a6a48", "#94744e", "#7e6042"],
+      light: 0.46,
+      unlit: 0.7,
+      cut: bricks(46, 26, 3),
+      lead: 6,
     })
+  }
+  board(cut, [31, 23.05, 18, 0.5], { ...WOOD, light: 0.46 })
+  for (const x of [33, 37.6, 46]) {
+    beam(cut, [x, x < 36 ? 19 : 15.1, x, 23], 0.1, WOOD)
   }
 }
 
@@ -309,16 +293,14 @@ const FLOORBOARD = ["#c89a98", "#d4a6a2", "#ba8c8c"]
 const TIMBER = ["#a87a80", "#b4868a", "#9c6e76"]
 /** All that one can stand on, from one column to another at a row. */
 const HOLDING = [
-  [40, 63, 17, FLOORBOARD],
-  [42, 63, 14, FLOORBOARD],
-  [42, 63, 11, FLOORBOARD],
-  [42, 63, 8, FLOORBOARD],
-  [45, 60, 5, TIMBER],
+  [41, 63, 14, FLOORBOARD],
+  [45, 63, 8, FLOORBOARD],
+  [42, 46, 11, TIMBER],
+  [56, 61, 6, TIMBER],
   [49, 55, 4, ["#6a98ac", "#78a4b6"]],
-  [56, 62, 19, TIMBER],
-  [50, 58, 22, ["#c09a68", "#cca674"]],
-  [36, 40, 20, ["#b89c5c", "#c4a868"]],
-  [31, 36, 23, ["#a8608a", "#b46c94"]],
+  [55, 61, 17, ["#c09a68", "#cca674"]],
+  [49, 55, 20, ["#c09a68", "#cca674"]],
+  [31, 49, 23, TIMBER],
 ] as const
 
 export const greatSpine: Character = {

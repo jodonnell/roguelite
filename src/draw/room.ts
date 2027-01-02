@@ -156,8 +156,6 @@ const CALM_SPEED = 0.02
 /** How bright dust is in a beam. */
 const DUST = 5
 const NOTE_STEPS = 90
-/** How much of the dusk of a fight light paper gets: with all of it, it would be no paper. */
-const PAPER_HELD = 0.45
 
 /** The part of the castle whose light a room has, counted from 1. What is hidden has none. */
 const areaOf = (shown: Shown | null) => (shown?.plan.home ?? -1) + 1
@@ -625,6 +623,8 @@ export const createRoomView = (): RoomView => {
         }
       }
       scene.showAlight(alight, frame.airColumns)
+      scene.setHaze(frame.haze)
+      hush.setHaze(frame.haze)
       hangings.show(frame)
       hangings.view.visible = true
     }
@@ -702,7 +702,7 @@ export const createRoomView = (): RoomView => {
     }
     if (now.isClear || color < 1) return
     now.isClear = true
-    dusk = fight * holdsBack() * (now.plan.isPaper ? PAPER_HELD : 1)
+    dusk = fight * holdsBack()
     const { x, y } = fallen.at(-1) ?? run.hero
     alight.spread(x, y, Infinity)
     if (lostFoes === 0) {
@@ -852,9 +852,8 @@ export const createRoomView = (): RoomView => {
         scene.showAlight(shown.alight, shown.frame.airColumns)
       }
       const held = fight * holdsBack()
-      const dim = held * (shown?.plan.isPaper ? PAPER_HELD : 1)
       // Where the light of a won room has not been yet, it is as dark as it was.
-      scene.hold(dim, wave.at(), wave.keepsDusk() ? dusk : null)
+      scene.hold(held, wave.at(), wave.keepsDusk() ? dusk : null)
       const settled = wave.isOver() ? 1 - fight : 0
       scene.setArea(areaOf(shown), settled, wave.keepsDusk())
       hush.draw(run)

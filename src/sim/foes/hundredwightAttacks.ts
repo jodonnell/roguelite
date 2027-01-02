@@ -5,6 +5,7 @@ import type { Run } from "@/src/sim/state"
 import { type Foe, type Part, turnToHero } from "./foe"
 import { antic, fly, goUp, PULL, sit, speedUp } from "./hundredwightFlights"
 import {
+  besideAt,
   flip,
   heftOf,
   panX,
@@ -41,11 +42,11 @@ const WHIRL_TOP = 96
 const WHIRL_BOTTOM = 26
 
 /** The hook hangs so high over the floor: his feet are there while he holds on to it. */
-const HOOK = 600
-export const HANG_STEPS = 58
-const HANG_SPEED = 7
+const HOOK = 520
+export const HANG_STEPS = 68
+const HANG_SPEED = 24
 /** For the last of it he no longer follows the hero: it is seen where he will fall. */
-const SLIPS_AT = HANG_STEPS - 22
+const SLIPS_AT = HANG_STEPS - 26
 
 const throwOunce = (foe: Foe, run: Run, i: number) => {
   const { hero } = run
@@ -102,7 +103,10 @@ export const isFalling = (foe: Foe) =>
 export const isHanging = (foe: Foe) =>
   foe.mood === "strike" && foe.attack === "hang" && !isFalling(foe)
 
-/** All that he does. Whoever comes down in the other pan can break off any of it. */
+/**
+ * All that he does. Whoever comes down in the other pan throws him out of it, unless he
+ * holds on to the chains: see `isHoldingOn`. In the air his own pan comes up to meet him.
+ */
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** Goes up a little, and comes down with all he has: jump what runs along the floor. */
   heave: {
@@ -147,8 +151,10 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     strike(foe, run) {
       const heft = heftOf(foe)
       if (!heft.isUp) {
-        const side = flip(heft.side)
-        setHeft(foe, { side })
+        // From beside the scales he goes back to where somebody is.
+        const isBeside = heft.beside !== null
+        const side = isBeside ? sideOf(run.hero.x) : flip(heft.side)
+        setHeft(foe, { side, beside: null })
         // Up, and then down to where the scales hang when nobody is in them.
         const up = speedUp(LEAPS) / PULL
         const down = Math.sqrt((2 * (LEAPS - TRAVEL)) / PULL)
@@ -168,14 +174,19 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       return fly(foe, run)
     },
   },
-  /** Gets hold of the hook that he once hung from. It doesn't hold him. */
+  /**
+   * Gets hold of the hook that he once hung from, and rolls along with it until he is
+   * over the hero. It doesn't hold him. In a pan he shakes the floor, and beside the
+   * scales the floor doesn't hold him either.
+   */
   hang: {
     windupSteps: 46,
-    restSteps: 40,
+    restSteps: 24,
     strike(foe, run) {
       const top = (scalesIn(run)?.homeY ?? foe.homeY) - HOOK
       if (!heftOf(foe).isUp) {
         goUp(foe, run, foe.y - top)
+        setHeft(foe, { beside: null })
         foe.moodSteps = 1
         return false
       }
@@ -188,14 +199,17 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       }
       if (foe.moodSteps < HANG_STEPS) {
         foe.vy = top - foe.y
-        if (foe.moodSteps < SLIPS_AT) setHeft(foe, { side: sideOf(run.hero.x) })
-        const to = panX(scalesIn(run), heftOf(foe).side, foe)
-        foe.vx = Math.max(-HANG_SPEED * 2, Math.min(HANG_SPEED * 2, to - foe.x))
+        const { x } = run.hero
+        if (foe.moodSteps < SLIPS_AT)
+          setHeft(foe, { side: sideOf(x), beside: besideAt(x) })
+        const { side, beside } = heftOf(foe)
+        const to = beside ?? panX(scalesIn(run), side, foe)
+        foe.vx = Math.max(-HANG_SPEED, Math.min(HANG_SPEED, to - foe.x))
         turnToHero(foe, run)
         return false
       }
       if (foe.moodSteps === HANG_STEPS) {
-        foe.vx = panX(scalesIn(run), heftOf(foe).side, foe) - foe.x
+        foe.vx = 0
         foe.vy = 0
         antic(foe, run, "slips")
       } else foe.vx = 0

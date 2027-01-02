@@ -19,7 +19,7 @@ Pictures in `docs/shots/hoard/`: `things.jpg` (one, three and six heirs), `bar.j
 ## How to see it
 
 `npm run film hoard-six`, `hoard-burst`, `hoard-takes`, `hoard-bell`, `hoard-throws`, `hoard-struck-back`, `hoard-rains`,
-`hoard-rolls`: the Bellguard in seed 5, for the bell seed 3. In the game: fall to the hunter, then look for the bell.
+`hoard-drops-twice`: the Bellguard in seed 5, for the bell seed 3. In the game: fall to the hunter, then look for the bell.
 
 ## Measured with bots
 

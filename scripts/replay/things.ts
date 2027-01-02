@@ -65,7 +65,7 @@ const lineOf = (event: GameEvent): string | null => {
     case "quick":
       return `was paid ${event.gold} gold more for being quick`
     case "hunter":
-      return ["comes", "flees", "beaten", "takes", "leaves"].includes(
+      return ["comes", "bursts", "beaten", "takes", "leaves"].includes(
         event.what,
       )
         ? `the hunter ${event.what}${event.gold ? `, with ${event.gold} gold` : ""}`

@@ -4,17 +4,16 @@ import { type Heir } from "@/src/sim/heirs"
 import { statsOf } from "@/test/sim/grown"
 import type { HeroName } from "@/src/sim/heroes"
 import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
+import type { MagpieKnack } from "@/src/sim/heroes/knacks/magpie"
 import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
-import { sew, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
 import { createCloud } from "@/src/sim/flour"
 import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { heftOf } from "@/src/sim/stone"
-import { CALM_STEPS } from "@/src/sim/tricks"
 import type { UpgradeName } from "@/src/sim/upgrades"
 import { play, playUntil, runIn } from "../play"
-import { foesOf, isReady } from "../look"
+import { foesOf } from "../look"
 
 /*
  * What an upgrade that only one hero can have does together with its knack.
@@ -120,41 +119,40 @@ describe("second helpings", () => {
   })
 })
 
-describe("grandmother's long look", () => {
-  /** What a thrust at one foe takes from another that is on the same thread. */
-  const shared = (stillFor: number) => {
-    const run = wearing("longLook", "grandmother", 1, "#..@..c.....c...#")
-    for (const { x, y, height, id } of foesOf(run)) {
-      sew(run, run.hero.knack as Yarn, { x, y: y - height / 2 }, id)
-    }
-    const other = foesOf(run)[1]
-    const { health } = other
-    play(run, {}, stillFor)
-    play(run, { attack: true }, 1)
-    playUntil(run, isReady)
-    return health - other.health
+describe("somebody else's pocket", () => {
+  const thrownBack = (level: number, isHot = true) => {
+    const run = wearing("backPocket", "magpie", level, "#..@.......c....#")
+    const [foe] = foesOf(run)
+    Object.assign(foe, { health: 10_000, mood: "rest", moodSteps: -10_000 })
+    const knack = run.hero.knack as MagpieKnack
+    knack.collar = [{ trinket: "ink", thrown: 0, isHot }]
+    play(run, { spell: true }, 1)
+    const { length } = knack.thrown
+    // Nothing else happens while all stands still for a hit.
+    const told = new Set<unknown>()
+    playUntil(run, () => {
+      for (const one of run.events) {
+        if (one.type === "knack" && one.what === "paid back") told.add(one)
+      }
+      return knack.thrown.length === 0
+    })
+    return { length, told: told.size, lost: 10_000 - foe.health }
   }
 
-  it("goes along the thread, to all that is sewn on it", () => {
-    expect(shared(1)).toBeGreaterThan(0)
-    expect(shared(CALM_STEPS + 1)).toBeGreaterThan(2 * shared(1))
-  })
-})
-
-describe("somebody else's pocket", () => {
-  it("is open after a theft, as that ends behind the foe", () => {
-    const stab = (level: number) => {
-      const run = wearing("backPocket", "magpie", level, "#....@..c.......#")
-      const [foe] = foesOf(run)
-      foe.facing = -1
-      play(run, { spell: true }, 1)
-      playUntil(run, isReady)
-      const { health } = foe
-      play(run, { attack: true }, 1)
-      playUntil(run, isReady)
-      return health - foe.health
+  it("has one more fly along with a stolen attack for each step of it", () => {
+    for (const level of [0, 1, 2, 3]) {
+      expect(thrownBack(level).length).toBe(1 + level)
     }
-    expect(stab(1)).toBeGreaterThan(stab(0))
+    expect(thrownBack(1).lost).toBeGreaterThan(thrownBack(0).lost)
+    expect(thrownBack(3).lost).toBeGreaterThan(thrownBack(1).lost)
+  })
+
+  it("is one blow all the same, and told once", () => {
+    expect(thrownBack(3).told).toBe(1)
+  })
+
+  it("does nothing for loot of other kinds", () => {
+    expect(thrownBack(3, false).length).toBe(1)
   })
 })
 

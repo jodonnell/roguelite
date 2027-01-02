@@ -74,7 +74,7 @@ describe("the great scales", () => {
       return run
     }
     const run = set()
-    Object.assign(him(run), { attack: "heave", mood: "windup", moodSteps: 0 })
+    Object.assign(him(run), { attack: "ounces", mood: "windup", moodSteps: 0 })
     const events = play(run, { attack: true }, CREAK_STEPS + 3)
     expect(whatIsTold(events)).toContain("slams")
     expect(him(run).attack).toBe("thrown")

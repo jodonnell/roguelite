@@ -1,69 +1,17 @@
-import { fan, strips } from "../cuts"
 import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { block } from "./holding"
-import { at, beam, board, books, cells } from "./joinery"
+import { at, beam, board, cells } from "./joinery"
+import { bookcase, greatLadder } from "./library"
 
 const WOOD = { colors: ["#5c4058", "#664660", "#523a52", "#704e60"] }
 const BRASS = { colors: ["#9c763a", "#aa8444", "#8e6a34"], light: 0.52 }
-const SPINES = [
-  "#46608c",
-  "#6c4a80",
-  "#8a4e5c",
-  "#437870",
-  "#8e6c46",
-  "#5c5a8e",
-  "#7c5a4a",
-]
 const FLOOR = 15
 
 /** How high the vaults are at this place, as the picture of the room has it. */
 const vaultAt = (x: number) =>
   1.2 + ((((x % 32) + 32) % 32) / 16 - 1) ** 2 * 4.5
-
-type Case = Readonly<{
-  from: number
-  to: number
-  /** Where its shelves are. All of them can be stood on. */
-  shelves: readonly number[]
-  foot: number
-}>
-
-/** A bookcase from the floor up, with books on every shelf of it. */
-const bookcase = (cut: Cutter, { from, to, shelves, foot }: Case) => {
-  const top = Math.min(...shelves)
-  board(cut, [from, top, to - from, foot - top], {
-    colors: ["#2c2444", "#32284a"],
-    light: 0.3,
-  })
-  for (const [i, y] of [...shelves, foot].entries()) {
-    if (y === top) continue
-    const over = [...shelves, foot].filter((one) => one < y)
-    const room = y - Math.max(...over)
-    // Some have been lent, and one shelf in a few is half empty.
-    const gap = (i * 5 + from) % 3 === 0 ? 1.4 : 0.3
-    books(
-      cut,
-      [from + 0.4, to - gap, y],
-      Math.min(1.9, room - 0.6),
-      SPINES,
-      0.38,
-    )
-  }
-  for (const x of [from, to - 0.36]) {
-    board(cut, [x, top, 0.36, foot - top], { ...WOOD, light: 0.44 })
-  }
-}
-
-const CASES: readonly Case[] = [
-  { from: 12, to: 21, shelves: [8, 11], foot: FLOOR },
-  { from: 24, to: 29, shelves: [9, 12], foot: FLOOR },
-  { from: 67, to: 72, shelves: [9, 12], foot: FLOOR },
-  { from: 75, to: 84, shelves: [8, 11], foot: FLOOR },
-  { from: 35, to: 41, shelves: [25, 28, 31], foot: 34 },
-  { from: 55, to: 61, shelves: [25, 28, 31], foot: 34 },
-]
 
 const lamp = (cut: Cutter, x: number, top: number, long: number) => {
   beam(cut, [x, top, x, top + long], 0.09, BRASS)
@@ -96,73 +44,21 @@ const lamp = (cut: Cutter, x: number, top: number, long: number) => {
   })
 }
 
-/** The rails go over a hole on a tower of beams, and its boards are the way down. */
-const trestle = (cut: Cutter) => {
-  for (const way of [-1, 1]) {
-    const x = (v: number) => 48 + way * v
-    // Two posts to a side, from the floor of the stacks to the rails
-    for (const v of [5, 2]) {
-      beam(cut, [x(v), 34, x(v), 15.5], 0.42, { ...WOOD, light: 0.46 })
-    }
-    for (const y of [17, 25, 30]) {
-      beam(cut, [x(5), y + 4, x(2), y], 0.24, { ...WOOD, light: 0.36 })
-    }
-    beam(cut, [x(5), 24.4, x(7.6), 22.3], 0.28, { ...WOOD, light: 0.42 })
-    beam(cut, [x(2.4), 33.6, x(4.6), 30.4], 0.24, { ...WOOD, light: 0.36 })
-  }
-}
-
-/** A gallery round the top of the wall, with a box on it to reach the hatch from. */
-const gallery = (cut: Cutter, middle: number) => {
-  for (const x of [middle - 5.4, middle + 5.4]) {
-    const way = x < middle ? 1 : -1
-    cut(cells([x - way * 0.6, 5.3, x + way * 1.4, 5.3, x - way * 0.6, 7.4]), {
-      ...BRASS,
-      light: 0.42,
-      cut: fan(at(x - way * 0.6), at(5.3), 20),
-      lead: 5,
-    })
-  }
-  for (let x = middle - 5.6; x < middle + 5.8; x += 0.8) {
-    if (Math.abs(x - middle) < 2.3) continue
-    board(cut, [x, 3.9, 0.14, 1.1], { ...BRASS, light: 0.44 })
-  }
-  board(cut, [middle - 6, 3.75, 3.6, 0.2], BRASS)
-  board(cut, [middle + 2.4, 3.75, 3.6, 0.2], BRASS)
-}
-
+/** Where the returns wait: cases to the ceiling, and a heap that nobody has sorted. */
 const stacks = (cut: Cutter) => {
-  // Shelves that nobody gets to: the wall behind is all books.
-  for (const [i, y] of [22.4, 24.9, 27.4, 29.9, 32.4].entries()) {
-    board(cut, [42.4, y, 11.2, 0.24], { ...WOOD, light: 0.34 })
-    const wide = 5.2 - (i % 2) * 0.8
-    books(cut, [42.6, 42.6 + wide, y], 1.7, SPINES, 0.32)
-    books(cut, [53.4 - wide, 53.3, y], 1.7, SPINES, 0.32)
-  }
-  // The returns that never got back: a heap, with a note on it
-  let i = 0
-  for (const [y, count] of [
-    [34, 5],
-    [33.45, 4],
-    [32.9, 3],
-    [32.35, 2],
-  ]) {
-    for (let n = 0; n < count; n += 1) {
-      i += 1
-      const x = 48 + (n - count / 2) * 1.5 + ((i * 3) % 5) * 0.06
-      board(cut, [x, y - 0.52, 1.44, 0.48], {
-        colors: [SPINES[i % SPINES.length]],
-        light: 0.5,
-      })
-    }
-  }
-  cut(cells([47.5, 31.8, 47.7, 30.9, 48.6, 31, 48.5, 31.85]), {
-    colors: ["#c8bc9c"],
-    light: 0.56,
-    lead: 4,
-  })
-  lamp(cut, 38, 20, 1.6)
-  lamp(cut, 58, 20, 1.6)
+  for (const [left, right, seed] of [
+    [33, 42, 3],
+    [54, 63, 8],
+  ])
+    bookcase(cut, [left, 20.4, right, 25], [], seed)
+  for (const [left, right, seed] of [
+    [34, 41, 5],
+    [55, 62, 2],
+  ])
+    bookcase(cut, [left, 30.6, right, 34], [], seed)
+  greatLadder(cut, [46, 15.4, 50, 34])
+  lamp(cut, 38, 19, 0.5)
+  lamp(cut, 58, 19, 0.5)
 }
 
 export const longShelves: Character = {
@@ -183,23 +79,19 @@ export const longShelves: Character = {
   hasRoses: false,
   back(cut) {
     stacks(cut)
-    trestle(cut)
     // Columns, on which the vaults come down
     for (const x of [32, 64]) {
       board(cut, [x - 0.55, 5, 1.1, 10], { ...WOOD, light: 0.42 })
       board(cut, [x - 0.8, 14.3, 1.6, 0.7], { ...BRASS, light: 0.46 })
     }
-    for (const one of CASES) bookcase(cut, one)
-    for (const middle of [16, 80]) gallery(cut, middle)
-    for (const x of [6, 36, 60, 89]) lamp(cut, x, vaultAt(x), 2)
-  },
-  holds(cut) {
-    for (const middle of [16, 80]) {
-      block(cut, [middle - 2, 4, 4, 1], {
-        colors: ["#4c8296", "#568ca0"],
-        cut: strips(0, 60),
-      })
-    }
+    for (const [left, right, seed] of [
+      [6, 30, 21],
+      [66, 90, 34],
+    ])
+      bookcase(cut, [left, 9, right, FLOOR], [], seed)
+    for (const middle of [16, 80])
+      greatLadder(cut, [middle - 2, 0, middle + 2, FLOOR])
+    for (const x of [36, 60]) lamp(cut, x, vaultAt(x), 2)
   },
   front(cut) {
     // Ribs of the vaults, and the columns that they come down on

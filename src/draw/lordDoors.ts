@@ -49,7 +49,7 @@ const SHADE_SIZE = 1.42
 const PEERS_AFTER = 32
 const LIGHT_REACH = 760
 /** So far before it, it begins to get darker. */
-const DUSK = 15 * CELL
+const DUSK = 20 * CELL
 /** Where something lies that others have left. */
 const SIGN_AT = -372
 /** Their candles stand around both feet of the arch, as each found a place. */
@@ -162,13 +162,13 @@ const duskOf = (rows: number) => {
     outerCenter: { x: 0.5, y: 0.5 },
     outerRadius: 0.5,
     colorStops: [
-      { offset: 0, color: "#0c0824c0" },
-      { offset: 0.4, color: "#0c082490" },
+      { offset: 0, color: "#0c0824d8" },
+      { offset: 0.55, color: "#0c0824b0" },
       { offset: 1, color: "#0c082400" },
     ],
   })
-  // It ends at the ground and at the wall, and fades out before the ceiling.
-  const high = rows * CELL * 1.15
+  // It ends at the ground and at the wall, and stands over the whole door as a dome.
+  const high = rows * CELL * 2.3
   const dark = new Graphics().ellipse(0, 0, DUSK, high).fill(fill)
   const mask = new Graphics().rect(-DUSK, -high, DUSK, high).fill("#ffffff")
   dark.mask = mask

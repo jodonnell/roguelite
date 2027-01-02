@@ -7,7 +7,11 @@ import {
   HONEY_STEPS,
   HONEYED,
 } from "@/src/sim/heroes/knacks/bees/bee"
-import { inDipperReach, pointedAt } from "@/src/sim/heroes/knacks/bees/order"
+import {
+  aimOf,
+  inDipperReach,
+  pointedAt,
+} from "@/src/sim/heroes/knacks/bees/order"
 import { isWhirled } from "@/src/sim/heroes/knacks/bees/lift"
 import type { Hero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
@@ -17,6 +21,8 @@ import {
   type AnglerKnack,
   isAway,
   nextUp,
+  HEFTS,
+  hopsOf,
   SPLASH,
   staysOn,
   MOST_ON_BOAT,
@@ -33,7 +39,7 @@ import {
   LEAP_DAMAGE,
   LEAP_SAFE_STEPS,
   lanceOf,
-  RIDE_DAMAGE,
+  rideDamage,
   STAMP_AT,
   STAMP_DAMAGE,
   stampOf,
@@ -137,7 +143,7 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
       isRiding() && Math.abs(hero.vx) > run.stats.speed / state.pace
         ? {
             box: lanceOf(hero, reach),
-            damage: ownStats(run).damage * RIDE_DAMAGE,
+            damage: rideDamage(state, run),
             struck: state.ridden,
             isMighty: isAtFullTilt(state),
           }
@@ -200,6 +206,8 @@ const HELD_COST = 2
 const LANDS = 0.7
 /** What one more thing on the boat is worth, and the one that stops a lord, in blows. */
 const LOAD_WORTH = 0.9
+/** And for each, so much of what it adds to all the throws. */
+const FULL_WORTH = 0.6
 /** A boot that hops off one who is broad comes down on them again. */
 const HOPS_BACK = 0.8
 /** What it is worth that the next one can take what is coming, and a part of its throw. */
@@ -234,19 +242,29 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
   const isHit = there.some(({ mood }) => mood !== "rest")
   const worthOfNext = () => {
     const look = nextUp(state)
-    const { damage: part, hops = 0, holds } = FLIGHTS[look]
+    const { damage: part, holds } = FLIGHTS[look]
+    const hops = hopsOf(look, state.boat.length + 1)
     const kicks = isBroad ? 1 + hops * HOPS_BACK : 1
     const isMeant = holds === "shot" ? isShotAt : holds === "blow" && isHit
     return part * kicks + (isMeant ? MEANT_WORTH : 0)
   }
-  const flight = (look: keyof typeof FLIGHTS, foes: readonly Foe[]) => {
-    const { vx, damage: part, pierces, breaks, hops = 0 } = FLIGHTS[look]
+  const flight = (
+    look: keyof typeof FLIGHTS,
+    foes: readonly Foe[],
+    heft: number,
+  ) => {
+    const { vx, damage: part, pierces, breaks } = FLIGHTS[look]
+    const hops = hopsOf(look, heft)
     const isThere = (one: Foe) =>
       !isAway(state, one) && aheadOf(one) > 0 && aheadOf(one) < AIMS_WITHIN
     const row = foes.filter(isThere).toSorted((a, b) => aheadOf(a) - aheadOf(b))
     return row.slice(0, pierces ? 3 : 1).map((foe) => ({
       box: boxOf(foe),
-      damage: damage * part * (foe.width > BROAD ? 1 + hops * HOPS_BACK : 1),
+      damage:
+        damage *
+        HEFTS[heft - 1] *
+        part *
+        (foe.width > BROAD ? 1 + hops * HOPS_BACK : 1),
       struck: [],
       after: Math.ceil(aheadOf(foe) / vx),
       isMighty: breaks,
@@ -269,8 +287,10 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
         }
         return [{ box: splash, damage, struck: [], after: 0 }]
       }
-      const [toss] = state.tosses
-      return state.sinceThrow === 0 && toss ? flight(toss.look, foes) : []
+      if (state.sinceThrow > 0) return []
+      return state.tosses
+        .filter(({ heft, steps }) => heft && steps <= 1)
+        .flatMap(({ look, heft = 1 }) => flight(look, foes, heft))
     },
     flips: () => (state.boat.length === 0 ? damage * FLIP_WORTH : 0),
     isUnder: () => state.phase === "dive",
@@ -287,15 +307,20 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
       return LOST_COST - answer * FLIGHTS[top.look].damage * LANDS
     },
     promise: () =>
-      damage * (state.boat.length * LOAD_WORTH + worthOfNext() * NEXT_WORTH),
+      damage *
+      (state.boat.reduce(
+        (sum, _, i) => sum + LOAD_WORTH * (1 + (HEFTS[i] - 1) * FULL_WORTH),
+        0,
+      ) +
+        worthOfNext() * NEXT_WORTH),
   }
 }
 
 const STINGS = 8
 /** A bee that is sent stings by itself, and yet not always to the end. */
 const SENT_PART = 0.5
-/** Where there is no honey it bites once, and then lies there. */
-const WASTED = 0.3
+/** What a dab takes by itself, in the damage of what she holds. */
+const DABS = 1.3
 /** That they go for whoever struck at her is worth more than it costs to fetch them. */
 const AVENGED_WORTH = 10
 const TO_GUARD = 3
@@ -352,29 +377,27 @@ export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
       const fetched = fetch()
       if (hero.swings === strokes) return fetched
       strokes = hero.swings
-      // Who hangs right over her isn't ahead, unless she holds up as she points.
-      const meant = pointedAt(hero, foes)
-      const heard = meant && Math.abs(meant.x - hero.x) < HEARS ? [meant] : []
-      const reach = inDipperReach(hero, run.stats)
+      const reach = inDipperReach(hero, run.stats, aimOf(hero))
       dabbed = reach
       const isNear = (foe: Foe) =>
         boxesOf(foe).some((box) => overlaps(box, reach))
-      const worth = run.stats.beeDamage * STINGS * SENT_PART
+      const worth = run.stats.beeDamage * STINGS * SENT_PART * HONEYED
       // Honey is worth more than a bee, for as long as there is little left.
       const near = foes.filter(isNear)
       const isLow = ({ id }: Foe) => !hasHoney(knack, mind.step + HONEY_LOW, id)
-      const honey = near.some(isLow) ? worth * HONEYED : 0
+      const honey = near.some(isLow) ? worth : 0
+      const dab = near.length * run.stats.damage * DABS
       for (const { id } of near) knack.honey[id] = mind.step + HONEY_STEPS
-      const next = bees.find(isThere)
-      if (heard.length === 0 || !next) return fetched + (honey || -0.5)
-      away(next)
-      return (
-        fetched +
-        honey +
-        (heard.some(({ id }) => hasHoney(knack, mind.step, id))
-          ? worth * HONEYED
-          : WASTED)
+      // They only go where there is honey, and she is near.
+      const sticky = foes.filter(
+        ({ id, x }) =>
+          hasHoney(knack, mind.step, id) && Math.abs(x - hero.x) < HEARS,
       )
+      const meant = pointedAt(hero, sticky)
+      const next = bees.find(isThere)
+      if (!meant || !next) return fetched + (honey + dab || -0.5)
+      away(next)
+      return fetched + honey + dab + worth
     },
     isUnder: () => isWhirled(knack),
     shields() {

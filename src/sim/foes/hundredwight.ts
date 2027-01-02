@@ -1,9 +1,15 @@
-import { draw, pick } from "@/src/sim/random"
+import { pick } from "@/src/sim/random"
 import { opened } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, keepSafe, setMood, turnToHero } from "./foe"
 import { opensFor } from "./opening"
-import { isLacking, keepIdea, remember, turnsOf } from "./hundredwightAgain"
+import {
+  isLacking,
+  keepIdea,
+  remember,
+  type Rows,
+  rowsOf,
+} from "./hundredwightAgain"
 import {
   HANG_STEPS,
   ATTACKS,
@@ -35,10 +41,8 @@ type Phase = Readonly<{
   /** His wind-ups are this much of what they are at first. */
   pace: number
   idleSteps: number
-  /** What comes first, one after the other. */
-  fresh: readonly string[]
-  /** Then come any of these. */
-  attacks: readonly string[]
+  /** What he does, a row at a time. He goes through them once, and then chooses. */
+  rows: Rows
   /** He hits so many times as hard. */
   fury: number
 }>
@@ -50,47 +54,54 @@ const SKIPS_FROM = 24
 const CRACK_STEPS = 56
 /** While he lies open a blow does so much more. */
 const OPEN_SOFT = 1.7
-/** Now and then, whoever stands near him gets the ring. */
-const KEEPS_AWAY = 30
+/** Whoever stays at his feet for so long, while he isn't open, gets his ring next. */
+const STAYS = 50
 
 const PHASES: readonly Phase[] = [
+  // He sits in his pan, and one comes to him.
   {
     from: 1,
     pace: 1,
     idleSteps: 10,
-    fresh: ["heave", "ounces", "whirl"],
-    attacks: ["heave", "ounces", "whirl"],
+    rows: [
+      ["heave", "ounces", "whirl"],
+      ["ounces", "heave", "whirl"],
+      ["whirl", "ounces", "heave"],
+    ],
     fury: 1,
   },
+  // He comes over to whoever is in the other one.
   {
     from: 0.67,
-    pace: 0.9,
+    pace: 1,
     idleSteps: 7,
-    fresh: ["leap", "ounces", "leap", "heave"],
-    attacks: ["leap", "ounces", "heave", "whirl"],
+    rows: [
+      ["leap", "ounces", "leap"],
+      ["whirl", "leap", "ounces"],
+      ["leap", "whirl", "leap"],
+    ],
     fury: 1.05,
   },
+  // He comes down on people from the hook, anywhere.
   {
     from: 0.34,
-    pace: 0.8,
+    pace: 0.95,
     idleSteps: 5,
-    fresh: ["leap", "hang", "whirl", "leap"],
-    attacks: ["leap", "hang", "ounces", "whirl"],
+    rows: [
+      ["hang", "leap", "whirl"],
+      ["ounces", "hang", "leap"],
+      ["hang", "whirl", "hang"],
+    ],
     fury: 1.1,
   },
 ]
 
-/** All that he comes down from by himself. He reels after each of these. */
-const COSTS_BALANCE: readonly string[] = ["heave", "leap", "hang"]
-
 /** So fast he comes over the pan again that he falls into. */
 const FALLS_ASIDE = 12
 
+const isOnBack = ({ attack }: Foe) => attack === "thrown" || attack === "over"
 const isOpen = (foe: Foe) =>
-  foe.attack === "thrown" ||
-  foe.attack === "over" ||
-  isDistracted(foe) ||
-  isHanging(foe)
+  isOnBack(foe) || isDistracted(foe) || isHanging(foe)
 
 /** He takes his place, in the pan that is farther from the door. */
 const takePlace = (foe: Foe, run: Run) => {
@@ -121,6 +132,7 @@ const wake = (foe: Foe, run: Run) => {
 const crack = (foe: Foe, run: Run) => {
   foe.cracks += 1
   foe.turns = 0
+  setHeft(foe, { row: [], last: -1 })
   foe.attack = "crack"
   setMood(foe, "idle")
   // Plumb stays, as nobody else could lift it.
@@ -130,17 +142,31 @@ const crack = (foe: Foe, run: Run) => {
   run.events.push({ type: "crack", x: foe.x, y: foe.y - foe.height / 2 })
 }
 
-const chooseAttack = (foe: Foe, run: Run, phase: Phase) => {
-  const { fresh, attacks } = turnsOf(foe) ?? phase
-  const mayBe = (one: string) => one !== foe.solo && !isLacking(one, run)
-  const first = opened(foe, run, fresh)[foe.turns]
-  const isFirst = first && mayBe(first)
-  const next = isFirst ? first : pick(run, attacks.filter(mayBe))
+const rowsNow = (foe: Foe) => rowsOf(foe) ?? PHASES[foe.cracks].rows
+
+/** Another row than the last one, once he has shown each of them. */
+const chooseRow = (foe: Foe, run: Run) => {
+  const rows = rowsNow(foe)
+  const others = rows.map((_, i) => i).filter((i) => i !== heftOf(foe).last)
+  const last = foe.turns < rows.length ? foe.turns : pick(run, others)
+  const row = foe.turns === 0 ? opened(foe, run, rows[0]) : rows[last]
   foe.turns += 1
-  const isTooNear =
-    foe.cracks < 2 && foe.turns > 1 && isInRing(foe, run) && !heftOf(foe).isUp
-  const isShooed = isTooNear && draw(run, 100) < KEEPS_AWAY
-  return isShooed && mayBe("whirl") ? "whirl" : next
+  setHeft(foe, { row, last })
+}
+
+/** What comes next. He does nothing twice running, and nothing that he has no things for. */
+const nextAttack = (foe: Foe, run: Run): string => {
+  const mayBe = (one: string) => one !== foe.solo && !isLacking(one, run)
+  const isStart = foe.turns === 0
+  if (!heftOf(foe).row.some(mayBe)) chooseRow(foe, run)
+  // All of that row may need his ring, or be what he has just done.
+  if (!heftOf(foe).row.some(mayBe))
+    setHeft(foe, { row: rowsNow(foe).flat().filter(mayBe).slice(0, 1) })
+  const { row } = heftOf(foe)
+  const at = row.findIndex(mayBe)
+  setHeft(foe, { row: row.slice(at + 1) })
+  const isCrowded = !isStart && heftOf(foe).near >= STAYS
+  return isCrowded && mayBe("whirl") ? "whirl" : row[at]
 }
 
 const begin = (foe: Foe, run: Run, attack: string) => {
@@ -159,6 +185,33 @@ const restOf = (attack: string, pace: number) => {
   return attack in ATTACKS ? ATTACKS[attack].restSteps * pace : 0
 }
 
+/** He is done with something that left him open, or with an attack. */
+const goOn = (foe: Foe, run: Run) => {
+  const isAttack = foe.attack in ATTACKS
+  if (isAttack && heftOf(foe).row.length === 0) {
+    foe.attack = "spent"
+    setMood(foe, "rest")
+    antic(foe, run, "spent")
+    return
+  }
+  const wasOver = foe.attack === "over"
+  foe.attack = "ready"
+  setMood(foe, "idle")
+  if (!wasOver) return
+  // He has had enough of that, and comes for whoever did it.
+  antic(foe, run, "rises")
+  chooseRow(foe, run)
+  const comes = foe.cracks < 2 || isLacking("hang", run) ? "leap" : "hang"
+  setHeft(foe, { row: [comes, ...heftOf(foe).row] })
+}
+
+/** For how long somebody has stayed at his feet. It counts only while he isn't open. */
+const watchFeet = (foe: Foe, run: Run) => {
+  const { near } = heftOf(foe)
+  if (!isInRing(foe, run)) setHeft(foe, { near: 0 })
+  else if (!isOpen(foe)) setHeft(foe, { near: near + 1 })
+}
+
 const act = (foe: Foe, run: Run) => {
   if (!foe.attack) takePlace(foe, run)
   if (foe.attack === "wake") {
@@ -166,7 +219,7 @@ const act = (foe: Foe, run: Run) => {
     return
   }
   const phase = PHASES[foe.cracks]
-  const { isUp, side } = heftOf(foe)
+  const { isUp, side, beside } = heftOf(foe)
   const next = PHASES.at(foe.cracks + 1)
   if (next && foe.health <= next.from * HEALTH && !isUp) crack(foe, run)
   if (foe.attack === "thrown") {
@@ -176,7 +229,7 @@ const act = (foe: Foe, run: Run) => {
   }
   if (isUp && foe.mood !== "strike") {
     // Something has stopped him up there, and now he falls.
-    const far = panX(scalesIn(run), side, foe) - foe.x
+    const far = (beside ?? panX(scalesIn(run), side, foe)) - foe.x
     foe.vx = Math.max(-FALLS_ASIDE, Math.min(FALLS_ASIDE, far))
     fly(foe, run)
     return
@@ -189,7 +242,7 @@ const act = (foe: Foe, run: Run) => {
         keepSafe(foe)
         if (foe.moodSteps < CRACK_STEPS) break
       } else if (foe.moodSteps < phase.idleSteps) break
-      begin(foe, run, chooseAttack(foe, run, phase))
+      begin(foe, run, nextAttack(foe, run))
       break
     case "windup":
       sit(foe, run)
@@ -201,33 +254,24 @@ const act = (foe: Foe, run: Run) => {
       // Something may have been the end of it, or of him.
       if (foe.attack === "thrown") break
       setMood(foe, "rest")
-      if (COSTS_BALANCE.includes(foe.attack)) {
-        foe.attack = "reels"
-        antic(foe, run, "reels")
+      if (heftOf(foe).beside !== null && foe.attack === "hang") {
+        foe.attack = "stuck"
+        antic(foe, run, "stuck")
       }
       break
-    case "rest": {
+    case "rest":
       sit(foe, run)
-      if (foe.moodSteps < restOf(foe.attack, phase.pace)) break
-      if (foe.attack === "over") {
-        // Who is still there had better go now.
-        antic(foe, run, "rises")
-        begin(foe, run, chooseAttack(foe, run, phase))
-        break
-      }
-      foe.attack = "ready"
-      setMood(foe, "idle")
+      if (foe.moodSteps >= restOf(foe.attack, phase.pace)) goOn(foe, run)
       break
-    }
   }
 }
 
 /**
  * A boss: the counterweight of the moon, which fell from its hook long ago. He sits in
  * the scales of the weigh house, too heavy for all that was ever put in the other pan.
- * Whoever comes down hard in that pan throws him up, and then nothing hurts him like his
- * own weight. Whenever he has come down he reels. And if somebody sends one of his little ones
- * home to him, he hugs it, and has no thought for anything else.
+ * Whoever jumps into that while his hands aren't at the chains throws him up, and nothing
+ * hurts him like his own weight. Every blow counts, and who stays at his feet gets his ring. In the end he hangs over people, and where there is no pan he goes through the floor.
+ * And if somebody sends one of his little ones home to him, he has no thought for anything else.
  */
 export const hundredwight: FoeKind = {
   name: "Hundredwight",
@@ -258,6 +302,7 @@ export const hundredwight: FoeKind = {
   act(foe, run) {
     const { isUp: wasUp, vx, vy } = heftOf(foe)
     if (wasUp) Object.assign(foe, { vx, vy })
+    watchFeet(foe, run)
     act(foe, run)
     keepIdea(foe, run)
     shake(foe, run)

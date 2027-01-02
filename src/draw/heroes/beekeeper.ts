@@ -1,4 +1,6 @@
 import type { Hero } from "@/src/sim/hero"
+import type { DipperAim } from "@/src/sim/heroes/knacks/bees/bee"
+import { RISE_STEPS } from "@/src/sim/heroes/knacks/bees/swoop"
 import type { Run } from "@/src/sim/state"
 import { alongLines, between, line, round, spot, wash } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
@@ -100,18 +102,43 @@ const dangling = ({ vx, facing }: Hero, time: number): Change => ({
   ...kicking(time),
 })
 
-/** There! And whoever has wings goes there. */
-const pointing = ({ held }: Hero): Change => {
-  const turn = held.up ? -1.3 : held.down ? 0.75 : -0.08
+/**
+ * There! And whoever has wings goes there. All of her goes after her dipper, with the hive
+ * on top: once down from over her head, and once up from below.
+ */
+const pointing = ({ swings }: Hero, { way }: DipperAim): Change => {
+  const isBack = swings % 2 === 0
+  if (way === "up") {
+    return {
+      bodyTurn: isBack ? 0.06 : -0.14,
+      bodyX: 4,
+      tall: 1.12,
+      helmTurn: -0.28,
+      ...hold(isBack ? 24 : 62, -132, isBack ? -2.2 : -0.95),
+      farHandX: -54,
+      farHandY: -66,
+    }
+  }
+  if (way === "down") {
+    return {
+      bodyTurn: 0.26,
+      bodyX: 10,
+      tall: 0.94,
+      helmTurn: 0.14,
+      ...hold(isBack ? 20 : 66, -50, isBack ? 2 : 1.1),
+      farHandX: -58,
+      farHandY: -126,
+    }
+  }
   return {
-    // All of her goes after her dipper, with the hive on top.
-    bodyTurn: held.up ? -0.12 : 0.17,
-    bodyX: held.up ? 4 : 13,
-    tall: held.up ? 1.08 : 0.98,
-    helmTurn: held.up ? -0.25 : 0.02,
-    ...hold(80, held.up ? -118 : -84, turn),
-    farHandX: -54,
-    farHandY: -104,
+    bodyTurn: isBack ? 0.05 : 0.13,
+    bodyX: 18,
+    lean: isBack ? 0.06 : 0.14,
+    tall: isBack ? 1.06 : 0.92,
+    helmTurn: isBack ? -0.12 : 0.08,
+    ...hold(88, isBack ? -104 : -76, isBack ? -0.55 : 0.1),
+    farHandX: -60,
+    farHandY: isBack ? -60 : -110,
   }
 }
 const POINTS_FOR = 11
@@ -125,6 +152,14 @@ const flinging: Change = {
   ...hold(88, -52, 0.25),
   farHandX: -56,
   farHandY: -100,
+}
+
+const calling: Change = {
+  lean: -0.16,
+  tall: 1.1,
+  bodyTurn: -0.1,
+  helmTurn: -0.22,
+  ...holdBoth(6, -142, -1.9),
 }
 
 /** She stirs all that weather with her dipper, over her head. */
@@ -148,11 +183,17 @@ const stirring = (time: number): Change => {
 const byKnack = (run: Run, clock: Clock) => {
   const { hero } = run
   if (hero.knack?.of !== "beekeeper") return null
-  const { lift, flung, rest } = hero.knack
+  const { lift, flung, rest, swoop } = hero.knack
   if (rest > run.stats.beeRest - POINTS_FOR) {
     const isFlown = hero.move === "knack"
     const under = isFlown ? dangling(hero, clock.time) : legsNow(hero, clock)
-    return aim(`pointing ${hero.swings}`, 3, overshoot, under, pointing(hero))
+    return aim(
+      `pointing ${hero.swings}`,
+      2,
+      overshoot,
+      under,
+      pointing(hero, hero.knack.aim),
+    )
   }
   if (hero.move === "knack") {
     return aim("dangling", 5, overshoot, dangling(hero, clock.time))
@@ -162,6 +203,11 @@ const byKnack = (run: Run, clock: Clock) => {
   if (run.finds.tallies.teacupStorm) {
     return aim("stirring", 5, overshoot, stirring(clock.time), legs)
   }
+  // Her dipper is up with them, and comes down as they do.
+  if (swoop && swoop.steps <= RISE_STEPS) {
+    return aim("calling", 6, easeOut, calling, legs)
+  }
+  if (swoop) return aim("down", 2, easeOut, flinging, legs)
   if (flung) return aim("flinging", 3, easeOut, flinging, legs)
   return lift
     ? aim("conducting", 5, overshoot, conducting(hero, clock.time), legs)

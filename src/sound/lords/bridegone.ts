@@ -4,10 +4,12 @@ import { bar, bell } from "../synth"
 import type { LordSound } from "./sound"
 
 export const bridegone: LordSound<"bridegone"> = {
-  piece: "heels",
+  piece: "bridegone",
   warnings: {
     boots: 1.14,
     feet: 1.53,
+    bow: 1.4,
+    spring: 1.4,
     string: 1.4,
   },
   door: {

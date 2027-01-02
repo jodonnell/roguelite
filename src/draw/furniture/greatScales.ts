@@ -4,13 +4,14 @@ import {
   flip,
   heftOf,
   himIn,
-  MEET_FORCE,
   PAN_ASIDE,
   PAN_HALF,
   panY,
   TRAVEL,
+  sideOf,
+  isWorthIt,
 } from "@/src/sim/foes/hundredwightHeft"
-import { PLUNGE_FALL } from "@/src/sim/furniture/greatScales"
+import { LEAST_FALL } from "@/src/sim/furniture/greatScales"
 import { SCREEN_WIDTH } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { mix } from "../between"
@@ -31,6 +32,8 @@ const PIVOT = 236
 /** So far it is turned when one pan is all the way down. */
 const MOST_TURN = Math.asin(TRAVEL / PAN_ASIDE)
 const HOOK_AT = 168
+/** It comes so far down to whoever wants to hang from it. */
+const LOWERED = 56
 const BRASS = "#d8922c"
 const BRASS_DEEP = "#7a2a50"
 const BRASS_HIGH = "#ffe89a"
@@ -325,17 +328,18 @@ const drawThreat = () => {
 }
 
 /** The end of the line on which the moon hangs, with nobody on it. */
-const drawHook = (g: Graphics, from: number, x: number) => {
-  g.moveTo(from, RAIL).lineTo(x, HOOK_AT - 22)
+const drawHook = (g: Graphics, from: number, x: number, low: number) => {
+  const at = HOOK_AT + low
+  g.moveTo(from, RAIL).lineTo(x, at - 22)
   g.stroke({ color: INK, width: 9 })
-  g.moveTo(from, RAIL).lineTo(x, HOOK_AT - 22)
+  g.moveTo(from, RAIL).lineTo(x, at - 22)
   g.stroke({ color: "#ffe9b8", width: 4 })
   g.circle(from, RAIL, 13).fill(INK).circle(from, RAIL, 8).fill("#e8a838")
   for (const [color, width] of [
     [INK, 14],
     ["#ffc94a", 7],
   ] as const) {
-    g.moveTo(x, HOOK_AT - 22).arc(x, HOOK_AT - 6, 16, -Math.PI / 2, 2.6)
+    g.moveTo(x, at - 22).arc(x, at - 6, 16, -Math.PI / 2, 2.6)
     g.stroke({ color, width, cap: "round" })
   }
 }
@@ -352,12 +356,11 @@ const TRYING = [
 const promiseOf = (run: Run, side: Direction, y: number): number => {
   const { hero } = run
   const him = himIn(run)
-  if (!him || hero.isGrounded || heftOf(him).isUp) return 0
-  if (heftOf(him).side === side || him.safeSteps > 0) return 0
+  if (!him || hero.isGrounded || !isWorthIt(him, side)) return 0
   const aside = Math.abs(hero.x - MIDDLE - side * PAN_ASIDE)
   if (aside > PAN_HALF || hero.y > y) return 0
   const fall = y - Math.min(heftOf(him).top, hero.y)
-  return Math.min(1, (fall + PLUNGE_FALL) / MEET_FORCE)
+  return Math.min(1, fall / LEAST_FALL)
 }
 
 /** So much of its light a thing keeps: of its blue a little more, as in the dark. */
@@ -370,9 +373,10 @@ const shadeOf = (part: number) => {
 const threatenedBy = (run: Run): Direction | null => {
   const him = himIn(run)
   if (!him || him.safeSteps > 0) return null
-  const { side, isUp } = heftOf(him)
-  if (him.attack === "leap" && him.mood === "windup") return flip(side)
-  if (him.mood !== "strike" || !isUp) return null
+  const { side, isUp, beside } = heftOf(him)
+  if (him.attack === "leap" && him.mood === "windup")
+    return beside === null ? flip(side) : sideOf(run.hero.x)
+  if (him.mood !== "strike" || !isUp || beside !== null) return null
   return ["leap", "hang", "heave"].includes(him.attack) ? side : null
 }
 
@@ -405,14 +409,16 @@ export const greatScales: FurnitureLook = {
       one.position.set(MIDDLE, PIVOT)
     }
     const rail = new Graphics()
-      .rect(MIDDLE - 470, RAIL - 6, 940, 12)
+      .rect(MIDDLE - 730, RAIL - 6, 1460, 12)
       .fill(INK)
-      .rect(MIDDLE - 466, RAIL - 3, 932, 6)
+      .rect(MIDDLE - 726, RAIL - 3, 1452, 6)
       .fill("#b87a2a")
     const hook = new Graphics()
     const plumbLine = createPlumbLine()
     let hookX = MIDDLE
     let wasHookX = MIDDLE
+    /** From 0 to 1, as the hook comes down to his hands. */
+    let low = 0
     const crowd = TRYING.map(() => {
       const one = createPart(ounce("wide")).view
       one.scale.set(0.9)
@@ -460,6 +466,7 @@ export const greatScales: FurnitureLook = {
         const isHanging = him?.attack === "hang" && him.mood !== "rest"
         // It rolls to where he wants it, and back over the middle.
         const wanted = isHanging ? him.x : MIDDLE
+        low = mix(low, isHanging ? 1 : 0, 0.12)
         hookX += (wanted - hookX) * (isHanging ? 0.3 : 0.05)
         SIDES.forEach((side, i) => {
           const wanted = promiseOf(run, side, panY(piece, side))
@@ -488,7 +495,7 @@ export const greatScales: FurnitureLook = {
         hook.clear()
         const x = mix(wasHookX, hookX, alpha)
         const sway = Math.sin((time + alpha) / 23) * 5
-        drawHook(hook, x, x + sway)
+        drawHook(hook, x, x + sway, low * LOWERED)
         const threatened = threatenedBy(run)
         SIDES.forEach((side, i) => {
           const y = panY(piece, side)

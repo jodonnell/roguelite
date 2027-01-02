@@ -2,6 +2,7 @@ import { shows } from "@/src/draw/shows"
 import { candleback } from "@/src/sim/foes/candleback"
 import { freshSpell } from "@/src/sim/conjure"
 import { CELL } from "@/src/sim/grid"
+import { mayAnswer } from "@/src/sim/heroes/styles/grandmother"
 import { hurtHero } from "@/src/sim/hurt"
 import { scatterGold } from "@/src/sim/loot"
 import { launch } from "@/src/sim/shots"
@@ -301,20 +302,22 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
     beats: [[STANDS], [60, "attack"], [100]],
     health: 200,
   },
+  // It takes the shot out of the air, and throws it back with more.
   backPocket: {
-    floor: "...@.c.....",
-    beats: [[STANDS], [1, "attack"], [34], [1, "attack"], [60]],
-    isBehind: true,
-    health: 60,
+    floor: ".@........c",
+    beats: [[46], [1, "dash", "right"], [26], [1, "spell"], [90]],
+    health: 300,
+    happens: { 10: (run) => throwAt(run) },
   },
   longLook: {
-    floor: "..@..c.....",
-    beats: [[90], [1, "attack"], [70]],
+    floor: "....@.c....",
+    beats: [[STANDS], [1, "dash"], [14], [1, "attack"], [70]],
+    happens: { [STANDS + 4]: ({ hero }) => mayAnswer(hero) },
     health: 200,
   },
   sixthBee: {
-    floor: "..@....c...",
-    beats: [[STANDS], [1, "attack"], [40], [1, "attack"], [120]],
+    floor: "..@.c......",
+    beats: [[STANDS], [110, "attack"], [90]],
     health: 200,
   },
   doorKnocker: {
@@ -337,7 +340,7 @@ const ARRIVAL_HEALTH = 400
 /** These two would run out of this window, which stays where it is. */
 const STAYING: Partial<Record<HeroName, Pick<Demo, "floor" | "beats">>> = {
   beekeeper: {
-    floor: "..@....c...",
+    floor: "..@.c......",
     beats: [[20], [40, "attack"], [60]],
   },
   warhorse: {

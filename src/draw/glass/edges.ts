@@ -31,7 +31,6 @@ let onPaper = false
 export const standOnPaper = (isSo: boolean) => {
   onPaper = isSo
 }
-export const isOnPaper = () => onPaper
 export const combNow = () => (onPaper ? BLUE_INK[0] : ICE[1])
 
 /** The slim edge from one x to another, with its fringe, all of one piece. */

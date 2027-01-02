@@ -6,6 +6,7 @@ import { helpingHand } from "./helpingHand"
 import { henWings } from "./henWings"
 import { leakySack } from "./leakySack"
 import { longGoodbye } from "./longGoodbye"
+import { longLook } from "./longLook"
 import { longSecond } from "./longSecond"
 import { packedTrunk } from "./packedTrunk"
 import { secondWave } from "./secondWave"
@@ -28,6 +29,7 @@ const allTricks = (): Partial<Record<UpgradeName, Trick>> => ({
   henWings,
   leakySack,
   longGoodbye,
+  longLook,
   longSecond,
   packedTrunk,
   secondWave,

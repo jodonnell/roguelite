@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest"
-import type { Direction } from "@/src/sim/body"
+import { type Direction, middleOf } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { sew, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
+import { mayAnswer } from "@/src/sim/heroes/styles/grandmother"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { CALM_STEPS } from "@/src/sim/tricks"
 import { upgrades } from "@/src/sim/upgrades"
 import type { Input } from "@/src/sim/input"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
@@ -332,47 +333,36 @@ describe("the witch's second helpings", () => {
 })
 
 describe("grandmother's long look", () => {
-  const FLOOR = "#..@..c........#"
-  const thrust = (level: number, stillFor: number, keys = {}) => {
+  /** What she takes from a foe, and from another on the same thread. */
+  const taken = (level: number, isAnswer: boolean) => {
     const run = wearing("longLook", {
       hero: "grandmother",
       level,
-      floor: FLOOR,
+      floor: "#..@..c.....c...#",
     })
-    const waited = play(run, keys, stillFor)
-    const events = play(run, { attack: true }, 1)
-    events.push(...playUntil(run, isFree))
-    const [hit] = events.flatMap((event) =>
-      event.type === "foeHit" ? [event] : [],
-    )
-    return { run, waited, damage: hit?.damage }
+    const foes = foesOf(run)
+    for (const foe of foes) {
+      foe.health = 1000
+      sew(run, run.hero.knack as Yarn, middleOf(foe), foe.id)
+    }
+    if (isAnswer) mayAnswer(run.hero)
+    play(run, { attack: true }, 1)
+    playUntil(run, isFree)
+    return foes.map(({ health }) => 1000 - health)
   }
 
-  it("makes the thrust after a moment of standing still much harder", () => {
-    const { waited, damage } = thrust(1, CALM_STEPS + 1)
-    const plain = thrust(1, 1).damage
-    expect(damage).toBeGreaterThan(2 * plain)
-    // It is told once, so that one knows when.
-    expect(typesOf(waited).filter((type) => type === "calm")).toHaveLength(1)
-    expect(thrust(2, CALM_STEPS + 1).damage).toBeGreaterThan(damage)
-    expect(thrust(0, CALM_STEPS + 1).damage).toBe(plain)
+  it("makes her strike back harder with each level, and no other thrust", () => {
+    const [none, one, two] = [0, 1, 2].map((level) => taken(level, true)[0])
+    expect(one).toBeGreaterThan(1.3 * none)
+    expect(two).toBeGreaterThan(1.3 * one)
+    expect(taken(2, false)).toEqual(taken(0, false))
   })
 
-  it("is over after that thrust, and whenever she walks", () => {
-    const { run, damage } = thrust(1, CALM_STEPS + 1)
-    const [foe] = foesOf(run)
-    foe.x = run.hero.x + 2 * CELL
-    const again = play(run, { attack: true }, 1)
-    again.push(...playUntil(run, isFree))
-    const [hit] = again.flatMap((event) =>
-      event.type === "foeHit" ? [event] : [],
-    )
-    expect(hit.damage).toBeLessThan(damage)
-
-    const walking = wearing("longLook", { hero: "grandmother", floor: FLOOR })
-    play(walking, {}, CALM_STEPS - 1)
-    play(walking, { left: true }, 5)
-    expect(typesOf(play(walking, {}, 5))).not.toContain("calm")
+  it("has all on her thread feel all of it in the end", () => {
+    const [, before] = taken(2, true)
+    const [struck, last] = taken(3, true)
+    expect(last).toBeGreaterThan(2 * before)
+    expect(last).toBeCloseTo(struck)
   })
 })
 
@@ -381,9 +371,9 @@ describe("the magpie's hand in somebody else's pocket", () => {
   const stab = (facing: Direction, level = 1) => {
     const run = wearing("backPocket", {
       hero: "magpie",
-      level,
       floor: "#......@.c.....#",
     })
+    run.stats = { ...run.stats, backstab: level }
     const [foe] = foesOf(run)
     foe.facing = facing
     const { health } = foe
