@@ -75,11 +75,21 @@ export const wayOut = (run: Run, door: Door): Place => {
   return { x: hero.x, y: hero.y }
 }
 
+/** How far down a hatch falls from here: onto a floor where he has room to come out. */
+export const hatchFloor = (run: Run, { x, y }: Place): number => {
+  const { grid } = run.rooms[run.at]
+  const middle = floorUnder(grid, x, y - 1)
+  if (middle === null) return y
+  const { left, right } = boxOf({ ...run.hero, x, y })
+  const sides = [left + 1, right - 1].map(
+    (aside) => floorUnder(grid, aside, y - 1) ?? middle,
+  )
+  return Math.min(middle, ...sides)
+}
+
 const stop = (run: Run, door: Door) => {
   door.comes = null
-  const { grid } = run.rooms[run.at]
-  if (kindOfDoor(run) === "hatch")
-    door.y = floorUnder(grid, door.x, door.y - 1) ?? door.y
+  if (kindOfDoor(run) === "hatch") door.y = hatchFloor(run, door)
   tell(run, "stand", 0, door)
 }
 
