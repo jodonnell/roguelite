@@ -51,10 +51,10 @@ export const soundsOfFoes: Sounds = {
         loud: 0.34,
         bent: 0.006,
       })
-      thump(synth, 46, 0.5, 0.3, 0.2)
+      thump(synth, 46, 0.26, 0.3, 0.2)
       return
     }
-    thump(synth, 44, what === "last" ? 0.8 : 0.6, 0.34, 0.25)
+    thump(synth, 44, what === "last" ? 0.45 : 0.28, 0.34, 0.25)
     const glass = what === "last" ? 5 : 2
     tinkle(later(synth, 0.05), glass, 0.045)
   },
@@ -62,11 +62,11 @@ export const soundsOfFoes: Sounds = {
   foeFell(synth, { kind }) {
     thump(synth, 58, 0.6, 0.3)
     // It comes apart into scraps, and into small panes.
-    const burst = { attack: 0.01, length: 0.38, loud: 0.24, q: 0.6 }
+    const burst = { attack: 0.01, length: 0.24, loud: 0.13, q: 0.6 }
     noise(synth, { from: 1700, to: 500, ...burst })
-    const pop = { after: 0.03, length: 0.2, loud: 0.24 }
-    tone(synth, { type: "triangle", from: 520, to: 1250, ...pop })
-    tinkle(later(synth, 0.05), 3, 0.05)
+    const pop = { after: 0.03, length: 0.16, loud: 0.13 }
+    tone(synth, { type: "triangle", from: 520, to: 1050, ...pop })
+    tinkle(later(synth, 0.05), 2, 0.05)
     const { fell } = voiceOf(kind)
     breakDown(synth, kind, !!fell)
     fell?.(synth)

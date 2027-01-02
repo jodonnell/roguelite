@@ -114,7 +114,8 @@ const BREAKS: Readonly<Record<Matter, (synth: Synth) => void>> = {
 }
 
 /** A foe that has a last word of its own is heard over this. */
-const UNDER_ITS_OWN = 0.6
+const UNDER_ITS_OWN = 1.4
+const LOUD = 2.4
 
 export const breakDown = (synth: Synth, kind: FoeName, hasOwn: boolean) =>
-  BREAKS[madeOf(kind)](softer(synth, hasOwn ? UNDER_ITS_OWN : 1))
+  BREAKS[madeOf(kind)](softer(synth, hasOwn ? UNDER_ITS_OWN : LOUD))
