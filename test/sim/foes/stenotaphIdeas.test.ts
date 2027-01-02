@@ -4,7 +4,13 @@ import { setMood } from "@/src/sim/foes/foe"
 import { ideas } from "@/src/sim/foes/stenotaphIdeas"
 import type { IdeaOf } from "@/src/sim/ideas"
 import { type HeroName, heroes } from "@/src/sim/heroes"
-import { bookIn, ECHO_STEPS, foldOf, hasBlows, turnPage } from "@/src/sim/record"
+import {
+  bookIn,
+  ECHO_STEPS,
+  foldOf,
+  hasBlows,
+  turnPage,
+} from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { harmsOf } from "@/src/sim/stepFoes"
 import { atBoss, play, playUntil, withIdea } from "../play"

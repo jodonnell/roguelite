@@ -335,7 +335,7 @@ export const stenotaph: FoeKind = {
   height: 262,
   health: HEALTH,
   weight: 100,
-  touch: 11,
+  touch: 10,
   gold: 240,
   isBoss: true,
   flies: true,
