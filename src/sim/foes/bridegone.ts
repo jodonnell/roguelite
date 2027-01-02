@@ -448,7 +448,7 @@ export const bridegone: FoeKind = {
   height: 244,
   health: HEALTH,
   weight: 100,
-  touch: 30,
+  touch: 26,
   gold: 240,
   isBoss: true,
   flies: true,

@@ -28,7 +28,7 @@ type Attack = Readonly<{
   restSteps: number
 }>
 
-const BOOT = { size: 46, damage: 22, gravity: 0.3, flies: 46, apart: 16 }
+const BOOT = { size: 46, damage: 20, gravity: 0.26, flies: 52, apart: 16 }
 /** In this part he has one boot more. */
 const LAST = 2
 /** The last that he throws is his good slipper: it takes longer, and fells him. */
@@ -42,7 +42,7 @@ export const HAT_JUMPS = 14
 const ASIDE = [0, 0, 130]
 const LEADS = 0.8
 /** He runs at somebody so fast, and so far past them: the kettles come to lie beside them. */
-const RUSHES = 14
+const RUSHES = 13
 const RUSHES_PAST = 3.6 * CELL
 /** From up there he comes down so fast, and from so much higher. He leads a little. */
 const SPRING = { speed: 11, over: 190, leads: 12, most: 11 * CELL }
@@ -267,7 +267,7 @@ const OUTLINES: Readonly<Record<string, Outline>> = {
 }
 /** And this much of it hurts, which is a little less than what is seen. */
 const HURTS: Readonly<Record<string, Outline>> = {
-  feet: [78, 56, 140],
+  feet: [74, 50, 126],
   spring: [74, 74, 208],
   bow: [165, 165, 100],
 }
