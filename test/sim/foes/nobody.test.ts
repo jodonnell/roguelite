@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { setMood } from "@/src/sim/foes/foe"
 import { nobody } from "@/src/sim/foes/nobody"
-import { ATTACKS } from "@/src/sim/foes/nobodyAttacks"
+import { ATTACKS, LAST_SIGN } from "@/src/sim/foes/nobodyAttacks"
 import {
   boxOfCoat,
   boxOfHand,
@@ -373,7 +373,67 @@ describe("Nobody", () => {
         return !isWarning
       })
       expect(harm, attack).toBe(false)
-      expect(ATTACKS[attack].windupSteps * 0.84, attack).toBeGreaterThan(24)
+      expect(ATTACKS[attack].windupSteps, attack).toBeGreaterThan(24)
+    }
+  })
+
+  it("takes as long to tell what he is about to do on each of his pages", () => {
+    for (const attack of ["slap", "sweep"]) {
+      const lasts = [0, 1, 2].map((page) => {
+        const run = facingHim(page)
+        begin(run, attack)
+        let steps = 0
+        playUntil(run, () => {
+          steps += 1
+          return him(run).mood === "strike"
+        })
+        return steps
+      })
+      expect(new Set(lasts).size, attack).toBe(1)
+      expect(lasts[0], attack).toBeGreaterThanOrEqual(0.8 * 60)
+    }
+  })
+
+  it("no longer sees where the hero goes once his hat is down", () => {
+    const run = facingHim(2)
+    standBy(run, 800, 0)
+    begin(run, "slap")
+    const { windupSteps } = ATTACKS.slap
+    const isBlind = () => him(run).moodSteps > windupSteps - LAST_SIGN
+    playUntil(run, isBlind)
+    const { aim } = hollowOf(him(run))
+    playUntil(run, () => him(run).mood === "strike", { right: true })
+    expect(run.hero.x).toBeGreaterThan(800)
+    expect(hollowOf(him(run)).aim).toEqual(aim)
+  })
+
+  it("lifts his glove against the way of the blow before it falls", () => {
+    const run = facingHim(2)
+    standBy(run, 800, 0)
+    begin(run, "slap")
+    const highest: number[] = []
+    playUntil(run, () => {
+      highest.push(hollowOf(him(run)).hands[1].y)
+      return him(run).mood === "strike"
+    })
+    // And it is at its highest when it lets go.
+    expect(highest.at(-2)).toBe(Math.min(...highest.slice(0, -1)))
+  })
+
+  it("stands beside the hero once he shines, so that both are seen", () => {
+    for (const at of [200, 700, SCREEN_WIDTH - 200]) {
+      const run = facingHim(2)
+      const foe = him(run)
+      standBy(run, at, 0)
+      playUntil(run, () => {
+        Object.assign(run.hero, { x: at, safeSteps: 9 })
+        Object.assign(foe, { mood: "idle", attack: "ready", moodSteps: -9 })
+        return run.step > 600
+      })
+      const far = Math.abs(foe.x - at)
+      expect(far).toBeGreaterThan(foe.width / 2)
+      // He is still near enough to be struck.
+      expect(far).toBeLessThan(foe.width * 1.5)
     }
   })
 

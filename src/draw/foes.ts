@@ -11,7 +11,7 @@ import { nearingOf } from "@/src/sim/hunter/nearing"
 import { openStorage } from "@/src/session/storage"
 import { isWon } from "@/src/sim/room"
 import type { Room, Run } from "@/src/sim/state"
-import { isRed, kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, isRed, kindOf } from "@/src/sim/stepFoes"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { mix, placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
@@ -49,12 +49,14 @@ import {
   sitsDown,
 } from "./moments/bossEnd"
 import { createHollowFigure } from "./hollow"
+import type { Corner } from "./hud/clear"
 import { type Lean, leanOf } from "./lucky/pose"
 import type { Pressed } from "./blows/body"
 import { createPairsView, hungOf } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
 import { createRubbedView } from "./rubbed"
+import { STAGE_HEIGHT, STAGE_WIDTH } from "./size"
 import { createThreadsView } from "./threads"
 
 type FoesView = Readonly<{
@@ -114,7 +116,10 @@ const createFoeView = (foe: Foe) => {
   const sign = kindOf(kind).opening ? createOpenSign() : null
   // It is less bright than the one within, who still has to be looked out for.
   ward.alpha = WARD_SEEN
-  const view = new Container({ children: [ward, figure.view, fedUp] })
+  const view = new Container({
+    label: "foe",
+    children: [ward, figure.view, fedUp],
+  })
   if (sign) view.addChildAt(sign.behind, 0)
   let time = 0
   /** How high it has been drawn while its sign is there. */
@@ -142,11 +147,12 @@ const createFoeView = (foe: Foe) => {
       }
       fedFor = isFedUp(foe) ? fedFor + 1 : 0
       if (fedFor === 1) fedWay = -foe.facing
-      figure.step(foe, isFrozen, isLord ? undefined : run.hero)
+      const isProud = isLord && foe.kind !== "nobody"
+      figure.step(foe, isFrozen, isProud ? undefined : run.hero)
     },
-    draw(foe: Foe, alpha: number) {
+    draw(foe: Foe, alpha: number, pool = 1) {
       // Lords have a hall of their own, where nobody loses them.
-      figure.edge(isLord ? 0 : edgeOfFoes(), isLord ? 0 : poolOfFoes())
+      figure.edge(isLord ? 0 : edgeOfFoes(), isLord ? 0 : poolOfFoes() * pool)
       figure.open(sign?.part() ?? 0)
       figure.draw(foe, alpha)
       // One that is as large as his hall is drawn with what stands in it.
@@ -231,8 +237,39 @@ const createFoeView = (foe: Foe) => {
   }
 }
 
-/** A light that only waits to get up hurts nobody. */
-const isDangerous = (foe: Foe) => !foe.rises && isRed(foe)
+/** The light on the floor below it reaches so many times as far as it is wide. */
+const POOL_REACH = 1.25
+
+/** How much of its light on the floor is left: those of many side by side blinded one. */
+const shareOfPool = (foe: Foe, all: readonly Foe[]) => {
+  let near = 1
+  for (const other of all) {
+    if (other === foe || Math.abs(other.y - foe.y) > other.height) continue
+    const reach = ((foe.width + other.width) / 2) * POOL_REACH
+    near += Math.max(0, 1 - Math.abs(other.x - foe.x) / reach)
+  }
+  return 1 / near
+}
+
+/** Who winds up is seen before all others. A light that only waits to get up hurts nobody. */
+const isDangerous = (foe: Foe) =>
+  !foe.rises && (isRed(foe) || foe.mood === "windup")
+
+/** So far past its box is anything of a foe seen, and its light goes by how wide it is. */
+const REACHES = 300
+
+/** Whether a foe may be seen from here. A lord is always drawn, as large as some of them get. */
+const isInView = (foe: Foe, { x, y, scale }: Corner): boolean => {
+  if (kindOf(foe.kind).isBoss) return true
+  const around = REACHES + foe.width
+  return boxesOf(foe).some(
+    ({ left, right, top, bottom }) =>
+      right + around > x &&
+      left - around < x + STAGE_WIDTH / scale &&
+      bottom + around > y &&
+      top - around < y + STAGE_HEIGHT / scale,
+  )
+}
 
 /** Those of the next wave, whose places are shown. */
 const comingTo = ({ rooms, at }: Run): readonly Foe[] =>
@@ -266,10 +303,14 @@ type Fallen = {
   stands: number
 }
 
-/** `bodyOf` tells how a blow presses a foe out of its shape, if it does. */
+/**
+ * `bodyOf` tells how a blow presses a foe out of its shape, if it does, and `seen` which
+ * part of the room is seen now.
+ */
 export const createFoesView = (
   flashes: Flashes,
   bodyOf: (foe: Foe) => Pressed | null = () => null,
+  seen: () => Corner | null = () => null,
 ): FoesView => {
   preloadOpenSign()
   preloadGlass([wardGlass, noBootsGlass, ...scrapPictures])
@@ -457,13 +498,23 @@ export const createFoesView = (
       ideas.draw(run, alpha)
       threads.draw(run)
       pairs.draw(run, alpha)
+      // From the end on, the whole room comes to be seen.
+      const from = run.ending ? null : seen()
+      /** Most foes of a large room are elsewhere in it, and take as long to draw. */
+      const isAway = (foe: Foe, foeView: FoeView) => {
+        const isOut = !!from && !isInView(foe, from)
+        if (isOut) foeView.view.visible = false
+        if (isOut && foeView.sign) foeView.sign.visible = false
+        return isOut
+      }
       for (const foe of run.rooms[run.at].foes) {
         const foeView = viewOf(foe)
+        if (isAway(foe, foeView)) continue
         foeView.strip(isRobbed(run, foe))
         foeView.press(bodyOf(foe))
         foeView.blame(guilty?.foe === foe.id)
         const upright = uprightOf(run, foe) * hungOf(foe)
-        foeView.draw(foe, alpha)
+        foeView.draw(foe, alpha, shareOfPool(foe, run.rooms[run.at].foes))
         if (run.lucky?.foe === foe)
           foeView.lean(foe, alpha, leanOf(run.lucky, alpha))
         else foeView.turnOver(foe, alpha, upright)
@@ -476,6 +527,8 @@ export const createFoesView = (
       }
       for (const foe of comingTo(run)) {
         const foeView = viewOf(foe)
+        if (isAway(foe, foeView)) continue
+        foeView.view.visible = true
         foeView.draw(foe, 1)
         foeView.light(0)
       }

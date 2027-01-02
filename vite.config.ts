@@ -67,6 +67,7 @@ export default defineConfig({
     // At GitHub nobody else needs the computer. Elsewhere somebody works at it.
     maxWorkers: process.env.CI ? "100%" : HALF_OR_LESS,
     sequence: { sequencer: LongestFirst },
+    globalSetup: "test/setup/ways.ts",
     setupFiles: ["test/setup/limit.ts", "test/sim/wholeGame.ts"],
     // Node loads the tests and the game itself, which runs them faster: see that file.
     experimental: { viteModuleRunner: false },
