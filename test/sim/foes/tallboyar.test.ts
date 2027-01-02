@@ -13,9 +13,11 @@ import {
   ATTACKS,
   type AttackName,
   isAttack,
+  partsOfAttack,
 } from "@/src/sim/foes/tallboyarAttacks"
 import {
   bridgeLedge,
+  CUFF,
   cuffBox,
   DRAWERS,
   drawerBelow,
@@ -516,7 +518,7 @@ describe("what the Tallboyar does to who climbs him", () => {
     const hurtIf = (isUp: boolean) => {
       const { run, lord } = attack("leans", 9, 1)
       const { health } = run.hero
-      playUntil(run, () => lord.moodSteps > 80)
+      playUntil(run, () => lord.moodSteps > ATTACKS.leans.windupSteps - 2)
       if (isUp) Object.assign(run.hero, { y: run.hero.y - 140, vy: -4 })
       if (isUp) run.hero.isGrounded = false
       playUntil(run, () => lord.mood === "rest")
@@ -616,6 +618,46 @@ describe("what the Tallboyar does to who climbs him", () => {
       expect(tallIn(run).meets).toBe(meets)
     },
   )
+
+  it.each(["grabs", "claps", "slaps"] as const)(
+    "%s only after a big move against the way of the blow",
+    (name) => {
+      const storey = name === "slaps" ? 2 : 1
+      const { run, lord } = attack(name, storey === 2 ? LIP : 9, storey)
+      const farFrom = () => {
+        const { sleeve } = tallIn(run)
+        if (!sleeve) throw new Error("He has no hand")
+        const { x, y } = run.hero
+        return name === "slaps" ? y - sleeve.y : Math.abs(sleeve.x - x)
+      }
+      const aimedAt = ATTACKS[name].windupSteps - AIMED_STEPS
+      playUntil(run, () => lord.moodSteps >= aimedAt)
+      const near = farFrom()
+      let was = near
+      playUntil(run, () => {
+        if (lord.mood !== "windup") return true
+        // It never comes nearer before it strikes.
+        expect(farFrom()).toBeGreaterThanOrEqual(was - 0.01)
+        was = farFrom()
+        return false
+      })
+      expect(was - near).toBeGreaterThan(CUFF.height)
+    },
+  )
+
+  it("claps with his hands upright, and grabs with a flat one", () => {
+    const boxOfHand = (name: AttackName) => {
+      const { run, lord } = attack(name, 9, 1)
+      playUntil(run, () => lord.mood === "strike")
+      const hand = partsOfAttack(lord).find(({ hurts }) => hurts)
+      if (!hand) throw new Error("He has no hand")
+      const { left, right, top, bottom } = hand.box
+      return { wide: right - left, high: bottom - top }
+    }
+    const [flat, upright] = [boxOfHand("grabs"), boxOfHand("claps")]
+    expect(flat.wide).toBeGreaterThan(flat.high)
+    expect(upright.high).toBeGreaterThan(upright.wide)
+  })
 
   it("is worn out after a few attacks, if nobody has answered one", () => {
     const { run, lord } = awake(-1)
