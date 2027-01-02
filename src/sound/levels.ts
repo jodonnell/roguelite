@@ -47,7 +47,7 @@ const LEVELS: Readonly<Record<string, number>> = {
   "leaflet trick": 1.0,
   "lightsOut 0": 1.36,
   "lightsOut 1": 0.77,
-  lonesole: 1.38,
+  lonesole: 0.94,
   "lonesole trick": 1.34,
   lumbago: 1.33,
   moonbob: 1.71,
