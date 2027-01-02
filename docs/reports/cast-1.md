@@ -22,7 +22,7 @@ lists only these seven, 13 of its rooms have other foes than before, and no othe
 The same strips from before are [here](../shots/cast-1/moves-before.jpg).
 
 ## As hard as before, or a little kinder
-The bot `player`, in today's `main` without and with these monsters, on the same seeds:
+The bot `player`, in the `main` of 02:05 without and with these monsters, on the same seeds (not again since heroes got evener):
 
 | What                                  | Without  | With     |
 | ------------------------------------- | -------- | -------- |
