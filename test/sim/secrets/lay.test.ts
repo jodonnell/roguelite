@@ -98,6 +98,7 @@ describe("the secrets of a castle", () => {
         const isEnd = [castle.start, castle.boss, castle.lodger].includes(room)
         const isLived =
           finds.seller?.room === room ||
+          run.rooms[room].visitor ||
           run.folk.guests.some((guest) => guest.room === room)
         if (isEnd || isLived || rooms[template].kind !== "hall") continue
         const count = seen.get(template) ?? { all: 0, empty: 0 }

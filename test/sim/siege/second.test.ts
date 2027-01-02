@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -8,7 +9,7 @@ import { isInFullSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "../play"
 
-const RUNS = Array.from({ length: 100 }, (_, seed) => newRun({ seed }))
+const RUNS = Array.from({ length: 160 }, (_, seed) => newRun({ seed }))
 const HALLS = RUNS.flatMap((run, seed) =>
   run.rooms.flatMap((room, at) =>
     rooms[run.castle.rooms[at].template].kind === "hall"
@@ -54,8 +55,9 @@ const untilTheyCome = (run: Run) =>
 describe("a second group", () => {
   it("comes in most halls of two screens or more, and in no small one", () => {
     const large = HALLS.filter(
-      ({ room: { screens, foes, siege, boldness } }) =>
+      ({ room: { screens, foes, siege, boldness, visitor } }) =>
         boldness > 0 &&
+        !visitor &&
         screens.length > 1 &&
         !siege?.gates.length &&
         !foes.some(({ reign }) => reign),
@@ -98,6 +100,10 @@ describe("a second group", () => {
       for (const foe of signs) {
         const far = Math.hypot(foe.x - hero.x, foe.y - hero.y)
         expect(far).toBeGreaterThan(2 * CELL)
+        const others = signs.filter((other) => other !== foe)
+        for (const other of others) {
+          expect(overlaps(boxOf(foe), boxOf(other))).toBe(false)
+        }
       }
       play(run, {}, 45)
       expect(room.foes).toEqual([])

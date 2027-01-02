@@ -18,6 +18,7 @@ import { clearFloorFilms } from "./clearFloor"
 import { clearedFilms } from "./clearing"
 import { crownedFilms } from "./crowned"
 import { crowdFilms } from "./crowds"
+import { crowdUnderRoofFilms } from "./crowdUnderRoof"
 import { dandelordFilms } from "./dandelord"
 import { crumbailiffFilms } from "./crumbailiff"
 import { dangerFilms } from "./dangers"
@@ -111,6 +112,7 @@ import { treeFilms } from "./tree"
 import { answerFilms } from "./twoAnswers"
 import { tapewyrmFilms } from "./tapewyrm"
 import { underRoofFilms } from "./underRoof"
+import { visitorFilms } from "./visitors"
 import { warhorseFilms } from "./warhorse"
 import { warningFilms } from "./warnings"
 import { wayBackFilms } from "./wayBack"
@@ -143,6 +145,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...clearedFilms,
   ...crownedFilms,
   ...crowdFilms,
+  ...crowdUnderRoofFilms,
   ...dandelordFilms,
   ...dangerFilms,
   ...dingleFilms,
@@ -235,6 +238,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...trapRoomFilms,
   ...trebleFilms,
   ...treeFilms,
+  ...visitorFilms,
   ...warhorseFilms,
   ...warningFilms,
   ...wayBackFilms,

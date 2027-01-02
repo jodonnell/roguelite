@@ -87,6 +87,22 @@ export const hunterFilms: Readonly<Record<string, () => Scene>> = {
         return at < 30 ? { right: isLeft, left: !isLeft } : {}
       },
     }),
+  /** The hero walks into the room in which it waits. */
+  "hunter-notices": () =>
+    hunted({
+      seed: 10,
+      steps: 110,
+      stage(run) {
+        const hunter = huntOf(run)
+        const { room, foe } = hunter
+        const [{ door }] = run.castle.rooms[room].exits
+        enterRoom(run, room, door)
+        bringNear(run, 400)
+        // As if nobody had been here before.
+        Object.assign(hunter, { mood: "prowls", appetite: 0.9 })
+        foe.y -= 60
+      },
+    }),
   "hunter-fights": () =>
     hunted({ isIn: true, steps: 900, before: (run) => bringNear(run, 560) }),
   /** Each hit does it good, and it has a longer breath once it is hurt. */

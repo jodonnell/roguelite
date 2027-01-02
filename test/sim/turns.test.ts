@@ -136,7 +136,7 @@ describe("two foes that stand in each other", () => {
 
   it("don't wind up at the same time", () => {
     const { run, one, other } = nearEachOther()
-    Object.assign(one, { mood: "windup", moodSteps: 20 })
+    Object.assign(one, { mood: "windup", moodSteps: 30 })
     expect(mayBegin(other, run)).toBe(false)
     other.x += one.width
     expect(mayBegin(other, run)).toBe(true)
@@ -144,7 +144,7 @@ describe("two foes that stand in each other", () => {
 
   it("don't keep the others waiting meanwhile", () => {
     const { run, one, other } = nearEachOther()
-    Object.assign(one, { mood: "windup", moodSteps: 20 })
+    Object.assign(one, { mood: "windup", moodSteps: 30 })
     other.waited = 100
     expect(mayBegin(foesOf(run)[3], run)).toBe(true)
   })

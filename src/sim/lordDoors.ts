@@ -178,7 +178,7 @@ const open = (run: Run, door: LordDoor) => {
   const { hero } = run
   hero.facing = door.side === "left" ? -1 : 1
   if (!door.isKnown) hero.vx = 0
-  if (!run.met.includes(door.lord)) run.met = [...run.met, door.lord]
+  run.met = [...run.met, door.lord]
   const { left, right, top, bottom } = door.box
   run.events.push({
     type: "lordDoor",

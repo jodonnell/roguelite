@@ -166,6 +166,8 @@ export type Hunt = Readonly<{
   to: Readonly<{ x: number; y: number }> | null
   /** Whether it may take its own shape now. */
   mayTurn: boolean
+  /** It has just seen the hero, and only stares. */
+  notices?: boolean
   /** How strongly the gold draws it, from 0 to 1. */
   hunger: number
   /** Why it is off, if it is. It changes nothing, and is there to be seen. */
@@ -240,8 +242,6 @@ export type FoeKind = Readonly<{
   steals?: number
   /** It steals again and again. Others flee with what they have. */
   isGreedy?: boolean
-  /** How readily it steps aside for others on its floor, from 0 on: see `elbowRoom.ts`. */
-  yields?: number
   /** Its strike harms nobody, but helps the others: it needs no turn for it. */
   helps?: boolean
   /** Who comes along with it further from the start: see `company.ts`. */

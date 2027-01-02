@@ -13,6 +13,7 @@ const PROP_COLORS: Readonly<Record<PropName, readonly string[]>> = {
   chest: ["#c9743a", "#ffd45a", "#8a4a2c"],
   trove: ["#dfe8ff", "#aebfe8", "#ffd45a"],
   hoard: ["#a45cf0", "#ffd45a", "#6a3ac0"],
+  trunk: ["#f0559a", "#ffd45a", "#fbeecb"],
 }
 const CAKE = ["#ffd9a0", "#e8a860", "#fff0c4"]
 

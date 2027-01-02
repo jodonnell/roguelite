@@ -39,11 +39,11 @@ const all = (Object.keys(names) as Sort[]).flatMap((sort) =>
   (names[sort] ?? []).map((name) => ({ sort, name })),
 )
 
-/** All that one meets in a castle, or has to be told of when it isn't open. */
+/** All that one meets in a castle, or has to be told of when it isn't open, but for visitors. */
 const foesIn = ({ rooms: built }: Run) => [
   ...new Set(
-    built.flatMap(({ foes: here, siege }) => [
-      ...here.map(({ kind }) => kind),
+    built.flatMap(({ foes: here, siege, visitor }) => [
+      ...(visitor ? [] : here).map(({ kind }) => kind),
       ...(siege?.waves.flat() ?? []),
     ]),
   ),

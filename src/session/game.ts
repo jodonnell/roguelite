@@ -39,6 +39,7 @@ import {
   startColorOf,
 } from "@/src/sim/legacy"
 import { lookAt, newsAt } from "@/src/sim/news"
+import { parts } from "@/src/sim/parts"
 import { draw, seedRandom } from "@/src/sim/random"
 import { debugFamily, debugPlaces } from "@/src/sim/debug"
 import { onward } from "@/src/sim/descent"
@@ -476,6 +477,7 @@ export const createGame = ({
       stats: statsOf(heir, levels),
       color: 0,
       met: legacy.met,
+      lord: parts[part].boss,
       part,
       last: part,
       candles,
