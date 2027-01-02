@@ -11,6 +11,9 @@ import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { stepRun } from "@/src/sim/run"
 import { createFoe } from "@/src/sim/stepFoes"
 import { runIn } from "../play"
+import { shieldTheButtress } from "@/test/sim/standIn"
+
+shieldTheButtress()
 
 /*
  * No common foe can hold off for long whoever only stays near it and strikes: a guard

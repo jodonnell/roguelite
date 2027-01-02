@@ -15,6 +15,8 @@ import { overshoot } from "../pose"
 
 type Poses = FoeGlass["poses"]
 type Dress = Readonly<{
+  /** What it is cut like, if not like its kind. */
+  from?: FoeGlass
   /** What a color of its kind has become. */
   colors: Readonly<Record<string, string>>
   /** What it has besides, or instead of a part with the same name. */
@@ -85,9 +87,19 @@ const mergePoses = (plain: Poses, more: Poses): Poses =>
 
 export const dress = (
   kind: FoeName,
-  { colors, parts, poses = {}, crown, fits = 1, stirs, glow, splinters }: Dress,
+  {
+    from,
+    colors,
+    parts,
+    poses = {},
+    crown,
+    fits = 1,
+    stirs,
+    glow,
+    splinters,
+  }: Dress,
 ): FoeGlass => {
-  const plain = foeGlasses[kind]
+  const plain = from ?? foeGlasses[kind]
   const recolored = Object.fromEntries(
     Object.entries(plain.parts).map(([name, { glass, looks, ...part }]) => [
       name,

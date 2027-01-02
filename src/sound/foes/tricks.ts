@@ -229,21 +229,6 @@ export const pairVoices: Readonly<Record<string, PairVoice>> = {
       noise(synth, { from: 480, after, length: 0.05, loud: 0.26 })
     }
   },
-  bellwether(synth) {
-    // Hooves scrape, and at each scrape the bell around its neck knocks.
-    for (const [i, after] of [0, 0.27, 0.54].entries()) {
-      const scrape = { after, attack: 0.05, length: 0.12, loud: 0.44, q: 1.6 }
-      noise(synth, { from: 340, to: 760, ...scrape })
-      const pitch = pitchOf("E5") * (1 + i * 0.03)
-      bell(synth, {
-        pitch,
-        after: after + 0.06,
-        length: 0.2,
-        loud: 0.24,
-        bent: 0.03,
-      })
-    }
-  },
   lightsOut(synth, turn) {
     if (turn < 1) {
       // An old back creaks upwards, and a pen is licked beside it.

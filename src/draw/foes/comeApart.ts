@@ -228,7 +228,11 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "sails",
     but: { clatters: ["spine", "upper", "lower"], sinks: ["drips"] },
   },
-  buttress: { most: "topples", but: { clatters: ["horn"] }, apart: 2 },
+  buttress: {
+    most: "topples",
+    but: { clatters: ["horn"], sails: ["moss"] },
+    apart: 2,
+  },
   candleback: {
     most: "sinks",
     but: { clatters: ["shell"], topples: ["head"] },
@@ -258,7 +262,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   dingle: {
     most: "springs",
-    but: { sails: ["cap", "leftTail", "rightTail"], clatters: ["bell"] },
+    but: { sails: ["leftWing", "rightWing"], clatters: ["bell"] },
   },
   eavesdropper: {
     most: "springs",
@@ -313,8 +317,8 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     isFromBelow: true,
   },
   moonbob: {
-    most: "clatters",
-    but: { rises: ["starA", "starB", "starC"], topples: ["weight"] },
+    most: "topples",
+    but: { sails: ["cap"], clatters: ["bobble"] },
     apart: 2,
   },
   omnibus: {
@@ -346,7 +350,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   // It shuts up like a telescope, and then doesn't.
   rodomontade: {
     most: "springs",
-    but: { topples: ["skirt"], clatters: ["nearArm", "farArm"] },
+    but: { topples: ["gown"], clatters: ["head", "nearArm", "farArm"] },
     apart: 3,
   },
   slipsmith: {

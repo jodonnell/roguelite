@@ -9,7 +9,6 @@ export const OIL = ["#ff8ae0", "#ffd0f4", "#a03ad0"]
 const SMOKE = ["#d8b8e0", "#a88ab8", "#f0dcf4"]
 const HAIR = ["#ffffff", "#cfeaff"]
 const DOWN = ["#f58fae", "#ffe6d8", "#ffb0b8"]
-const MOON = ["#c4ffd8", "#48cabe", "#ffd84a"]
 
 /** What some leave behind as they fall, beside their splinters. */
 export const partings: Readonly<
@@ -18,12 +17,6 @@ export const partings: Readonly<
   dandelord(at, { burst }) {
     const hair = { colors: HAIR, inFront: 4, gravity: -0.03, life: 90 }
     burst(at, { count: 16, vy: -2, speed: 3, size: 18, spread: 34, ...hair })
-  },
-  // Its last note goes on for a while.
-  dingle(at, { ring, after }) {
-    for (const [i, reach] of [90, 150, 220].entries()) {
-      after(i * 9, () => ring(at, reach, MOON, 22))
-    }
   },
   // It lets out its last breath, in rings.
   inglecrook(at, { ring, dust, after }) {

@@ -84,12 +84,13 @@ type Head = Readonly<{ x: number; up: number; size: number }>
 
 /** Where the top of their body isn't where they have their head. */
 const HEADS: Partial<Record<FoeName, Partial<Head>>> = {
-  dandelord: { up: 66 },
-  dingle: { up: 60 },
+  buttress: { x: 44, up: 214 },
+  dandelord: { up: 122 },
   lonesole: { up: 84 },
   lumbago: { up: 92 },
   pewter: { x: 84, size: 0.7 },
-  sockdolager: { x: 30, up: 60, size: 0.8 },
+  rodomontade: { up: 236 },
+  sockdolager: { x: 92, up: 84 },
 }
 
 export const headOf = (kind: FoeName): Head => {

@@ -132,13 +132,4 @@ describe("a foe that waits for its turn", () => {
     expect(windups[0].foe).toBe(early)
     expect(early.waited).toBe(0)
   })
-
-  it("doesn't wait for a bell, which harms nobody", () => {
-    const run = fight(["dingle", "sloshpot"])
-    const [bell, pot] = foesOf(run)
-    bell.mood = "windup"
-    pot.moodSteps = 1000
-    play(run, {}, 1)
-    expect(pot.mood).toBe("windup")
-  })
 })

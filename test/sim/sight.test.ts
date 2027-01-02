@@ -97,15 +97,15 @@ describe("the foes of a room", () => {
 })
 
 describe("two that do something together", () => {
-  /** A buttress that is about to follow a bell. */
+  /** Two beetles that are about to run at each other. */
   const meetTwo = () => {
-    const run = meet("buttress", NEAR)
+    const run = meet("candleback", NEAR)
     const [lead] = foesOf(run)
-    const mate = createFoe("dingle", 2, lead.x + 100, lead.y - 200)
+    const mate = createFoe("candleback", 2, lead.x + 100, lead.y)
     foesOf(run).push(mate)
-    lead.bond = { pair: "bellwether", mate: 2, isLead: true, beat: 0 }
-    mate.bond = { pair: "bellwether", mate: 1, isLead: false, beat: 0 }
-    lead.attack = mate.attack = "bellwether"
+    lead.bond = { pair: "pincers", mate: 2, isLead: true, beat: 0 }
+    mate.bond = { pair: "pincers", mate: 1, isLead: false, beat: 0 }
+    lead.attack = mate.attack = "pincers"
     return run
   }
 

@@ -46,11 +46,6 @@ export const moonbob: Partial<FoeVoice> = {
       after += 0.25 + i * 0.09
     })
   },
-  clang(synth) {
-    // Stifled, as by a hand.
-    bar(synth, { pitch: vary(294, 0.03), length: 0.2, loud: 0.3 })
-    noise(synth, { filter: "lowpass", from: 600, length: 0.07, loud: 0.24 })
-  },
   hit(synth) {
     bar(synth, { pitch: vary(523, 0.04), length: 0.32, loud: 0.2 })
   },

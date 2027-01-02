@@ -69,7 +69,7 @@ describe("a frame around a champion", () => {
 
 describe("foes that do something together", () => {
   const paired = (spell: SpellName) => {
-    const [ram, wax] = [foe("buttress", 1, 5), foe("candleback", 2, -5)]
+    const [ram, wax] = [foe("candleback", 1, 5), foe("candleback", 2, -5)]
     const run = facing(spell, ram, wax)
     run.hero.safeSteps = LONG_HEALTH
     for (const one of [ram, wax]) one.moodSteps = 25
@@ -98,7 +98,7 @@ describe("foes that do something together", () => {
   })
 
   it("don't begin as long as one is held", () => {
-    const [ram, wax] = [foe("buttress", 1, 5), foe("candleback", 2, -5)]
+    const [ram, wax] = [foe("candleback", 1, 5), foe("candleback", 2, -5)]
     const run = facing("stillLife", ram, wax)
     for (const one of [ram, wax]) one.moodSteps = 25
     ram.heldSteps = 60

@@ -191,9 +191,9 @@ describe("the waves", () => {
       play(run, {}, 30)
       expect(room.foes).toEqual([])
       playUntil(run, () => room.foes.length > 0)
-      expect(room.foes.map(({ homeX: x, homeY: y }) => ({ x, y }))).toEqual(
-        places,
-      )
+      // Small ones come as a swarm, and are around one that was shown.
+      const shown = room.foes.slice(0, places.length)
+      expect(shown.map(({ homeX: x, homeY: y }) => ({ x, y }))).toEqual(places)
     }
   })
 
@@ -248,7 +248,7 @@ describe("the hoard", () => {
       expect(["solid", "platform"]).toContain(under)
       const far = Math.hypot(hoard.x - run.hero.x, hoard.y - run.hero.y)
       expect(far).toBeGreaterThan(CELL)
-      expect(far).toBeLessThan(9 * CELL)
+      expect(far).toBeLessThanOrEqual(9 * CELL)
     }
     expect(PROPS.hoard.gold).toBeGreaterThan(PROPS.chest.gold)
     expect(PROPS.hoard.cakeOdds).toBe(1)

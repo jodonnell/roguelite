@@ -92,9 +92,9 @@ const float = (foe: Foe, run: Run) => {
 export const dandelord: Champion = {
   name: "The Earl of Weeds",
   greeting: "Keep off my lawn!",
-  size: 1.4,
+  size: 1.1,
   crown: 14,
-  health: 11,
+  health: 9.4,
   chances: 12,
   gold: 60,
   traits: {
