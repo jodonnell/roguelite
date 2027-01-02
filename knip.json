@@ -7,6 +7,7 @@
     "scripts/sheets/page.ts",
     "scripts/film/page.ts",
     "scripts/film/clear.ts",
+    "scripts/film/loud.ts",
     "scripts/film/warned.ts",
     "scripts/film/why.ts",
     "scripts/film/hitsWorker.ts",

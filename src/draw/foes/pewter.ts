@@ -172,13 +172,13 @@ export const pewter: FoeGlass = {
             round: 20,
             hatch: 0.12,
             strokes: [-58, -5, 48].flatMap((x) => [
-                line([x - 20, -24, x, -12, x + 20, -24], 2.8, {
-                  strength: 0.5,
-                }),
-                line([x - 18, 0, x, -12, x + 18, 0], 2.8, { strength: 0.5 }),
-                wash([x, -12, x + 1, -12], 15, 0.5, VELVET_DEEP),
-                spot(round(x, -12, 5, 4), GOLD),
-              ]),
+              line([x - 20, -24, x, -12, x + 20, -24], 2.8, {
+                strength: 0.5,
+              }),
+              line([x - 18, 0, x, -12, x + 18, 0], 2.8, { strength: 0.5 }),
+              wash([x, -12, x + 1, -12], 15, 0.5, VELVET_DEEP),
+              spot(round(x, -12, 5, 4), GOLD),
+            ]),
           },
         },
       ],
