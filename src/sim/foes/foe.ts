@@ -166,6 +166,8 @@ export type Hunt = Readonly<{
   to: Readonly<{ x: number; y: number }> | null
   /** Whether it may take its own shape now. */
   mayTurn: boolean
+  /** It has just seen the hero, and only stares. */
+  notices?: boolean
   /** How strongly the gold draws it, from 0 to 1. */
   hunger: number
   /** Why it is off, if it is. It changes nothing, and is there to be seen. */

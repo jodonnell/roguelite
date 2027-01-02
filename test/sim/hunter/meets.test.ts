@@ -12,6 +12,7 @@ import { CELL } from "@/src/sim/grid"
 import { isOpenTo } from "@/src/sim/hunter/roads"
 import { isWon } from "@/src/sim/room"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { isInSight } from "@/src/sim/sight"
 import type { Room, Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "../play"
 import { apart, chased, emptyCastle, huntOf } from "./hunts"
@@ -84,6 +85,76 @@ describe("the hunter in the room of the hero", () => {
     playUntil(run, () => foe.attack === "dons")
   })
 
+  /** Looks at it for a full second, from the step in which it is first seen there. */
+  const seeItNotice = (run: Run) => {
+    const { foe } = huntOf(run)
+    playUntil(run, () => isInSight(foe, run), {}, 60 * STEPS_PER_SECOND)
+    play(run, {}, 1)
+    const { x, y } = foe
+    run.hero.safeSteps = 0
+    const { health } = run.hero
+    for (let i = 1; i < STEPS_PER_SECOND - 1; i += 1) {
+      play(run, { right: i % 20 < 10, left: i % 20 >= 10 }, 1)
+      expect(foe.hunt?.notices).toBe(true)
+      expect(isBat(foe)).toBe(true)
+      // A bat that is over the edge of a door is put right inside.
+      expect(Math.hypot(foe.x - x, foe.y - y)).toBeLessThan(CELL)
+      if (foe.x !== run.hero.x)
+        expect(foe.facing).toBe(run.hero.x < foe.x ? -1 : 1)
+    }
+    expect(run.hero.health).toBe(health)
+    playUntil(run, () => !foe.hunt?.notices, {}, 10)
+  }
+
+  it("stares for a full second as it is first seen in a room", () => {
+    for (const seed of SEEDS) {
+      const run = chased({ seed })
+      Object.assign(huntOf(run), { hasSeen: false })
+      playUntil(run, isHere, {}, 60 * STEPS_PER_SECOND)
+      seeItNotice(run)
+    }
+  })
+
+  it("does so each time that somebody comes in to it, also from up close", () => {
+    const run = chased()
+    const { room, foe } = huntOf(run)
+    const from = run.at
+    const [{ door, to, by }] = run.castle.rooms[room].exits
+    for (let time = 0; time < 2; time += 1) {
+      enterRoom(run, room, door)
+      Object.assign(huntOf(run), { room, mood: "hunts", lost: 0 })
+      Object.assign(foe, { x: run.hero.x + 100, y: run.hero.y - 60 })
+      play(run, {}, 1)
+      seeItNotice(run)
+      enterRoom(run, to, by)
+      play(run, {}, 1)
+    }
+    expect(from).not.toBe(room)
+  })
+
+  it("can't hurt anybody before it was seen to stare, wherever it waited", () => {
+    for (const seed of SEEDS) {
+      const run = emptyCastle({ seed })
+      if (!apart(run, 2)) continue
+      run.gold = 900
+      const hunter = huntOf(run)
+      const [{ door }] = run.castle.rooms[hunter.room].exits
+      enterRoom(run, hunter.room, door)
+      let stared = 0
+      playUntil(
+        run,
+        () => {
+          if (hunter.foe.hunt?.notices && isInSight(hunter.foe, run))
+            stared += 1
+          return hunter.foe.attack === "dons"
+        },
+        {},
+        60 * STEPS_PER_SECOND,
+      )
+      expect(stared).toBeGreaterThanOrEqual(STEPS_PER_SECOND - 1)
+    }
+  })
+
   it("gets out of the way of whoever comes in to it", () => {
     const run = chased()
     const hunter = huntOf(run)
@@ -91,7 +162,8 @@ describe("the hunter in the room of the hero", () => {
     const [{ door }] = run.castle.rooms[room].exits
     enterRoom(run, room, door)
     Object.assign(hunter.foe, { x: run.hero.x + 100, y: run.hero.y - 20 })
-    const events = play(run, {}, STEPS_PER_SECOND)
+    // It notices first, and then it goes.
+    const events = play(run, {}, 2 * STEPS_PER_SECOND)
     expect(whats(events)).toContain("shies")
     expect(isBat(hunter.foe)).toBe(true)
     const { foe } = hunter
