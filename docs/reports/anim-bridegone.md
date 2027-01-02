@@ -9,13 +9,9 @@
    own foot, which takes him longer, and then he hops about on the cold one.
 5. **Bow:** he stretches to nearly twice his height with his hat on top, and folds in half. Then his back is stuck.
 6. **Leap:** the line gives, he rows with his arms, coils up, and comes down with both soles first, hat over his eyes.
-7. **Kettles:** he hauls them past his feet until they lie behind him, and whirls them with a bow of gold glass after them.
-   He is dizzy from it.
+7. **Kettles:** he hauls them behind him, whirls them with a bow of gold glass after them, and is dizzy from it.
 8. His hat jumps 14 steps (0.23 s) before every blow, always, and a cork pops with it. That is the last sign.
-9. Out of breath, he has his hands on his knees, and looks over his shoulder once to see who comes.
-10. Tripped, he lies flat with one foot still running. Tied up, he lies on his back and kicks.
-
-## Before and now
+9. Out of breath, he looks over his shoulder once. Tripped, he lies flat with one foot still running.
 
 ![before](../shots/anim-bridegone/before.jpg)
 ![now](../shots/anim-bridegone/now.jpg)
@@ -31,13 +27,12 @@
 
 - **Not reached:** the change of his outline was to double. It grew by half for the boots and the kettles, by a quarter for
   the bow, and by a tenth for the rush and the leap, which were bent low before too.
-- His new timing made it harder for some heroes, so he rushes at 13 instead of 14, his boots
-  fly 52 steps instead of 46, and both hurt a tenth less. Without that the grandmother won 63% instead of 83%.
+- His new timing made it harder for the grandmother: over 30 fights she won 63% instead of 83%. So he rushes at 13 instead
+  of 14, his boots fly 52 steps instead of 46, his boots take 20 instead of 22, and his touch 26 instead of 30. Now 77%.
 - He is a quarter larger, and so is the body that is hit. All heroes still jump over his rush. He no longer turns red.
 - The pots of the chimneys hid his face, so they are behind him now, but for when he stands in one.
-- `npm run film bridegone-acts` shows four of his attacks in a row, `bridegone-washing` the leap.
 
 ## Seen, and left alone
 
 - The red ring where a boot comes down, and the red edge of whatever flies, belong to all shots (`src/draw/danger/`).
-- When he bows high up on a roof, the top of his hat may leave the picture.
+- High up on a roof the top of his hat may leave the picture as he bows.
