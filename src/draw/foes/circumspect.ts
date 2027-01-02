@@ -262,7 +262,9 @@ const heldBy = (foe: Foe): Legs => {
 const turned = ({ mood, moodSteps, span }: Foe) => {
   if (mood !== "idle" || !span || span.turns === null) return 1
   const by = (moodSteps - span.turns) / TURN_STEPS
-  return by < 1 ? -Math.cos(by * Math.PI) : 1
+  const wide = -Math.cos(by * Math.PI)
+  // Steel is never quite without a side.
+  return by < 1 ? Math.sign(wide || 1) * Math.max(0.2, Math.abs(wide)) : 1
 }
 
 /** Steps since one of its pulls began, or null. */
@@ -371,33 +373,7 @@ export const circumspect: FoeGlass = {
             ],
           },
         },
-      ],
-    },
-    // The knob by which others used to turn it. It turns by itself now.
-    knob: {
-      on: "head",
-      at: [0, -36],
-      isBehind: true,
-      late: 0.25,
-      glass: [
-        {
-          points: [-10, 4, -14, -20, -9, -29, 9, -29, 14, -20, 10, 4],
-          colors: [STEEL],
-          light: 1.1,
-          painted: {
-            ...steel,
-            round: 8,
-            strokes: [
-              line([-5, -22, -4, -4], 2.2, { strength: 0.6 }),
-              line([5, -22, 4, -4], 2.2, { strength: 0.6 }),
-            ],
-          },
-        },
-      ],
-    },
-    cap: {
-      on: "head",
-      glass: [
+
         {
           // All the degrees that there are, worn like a cap. It knows each of them.
           points: [
@@ -419,6 +395,28 @@ export const circumspect: FoeGlass = {
                 strength: 0.8,
               })
             }),
+          },
+        },
+      ],
+    },
+    // The knob by which others used to turn it. It turns by itself now.
+    knob: {
+      on: "head",
+      at: [0, -36],
+      isBehind: true,
+      late: 0.25,
+      glass: [
+        {
+          points: [-10, 4, -14, -20, -9, -29, 9, -29, 14, -20, 10, 4],
+          colors: [STEEL],
+          light: 1.1,
+          painted: {
+            ...steel,
+            round: 8,
+            strokes: [
+              line([-5, -22, -4, -4], 2.2, { strength: 0.6 }),
+              line([5, -22, 4, -4], 2.2, { strength: 0.6 }),
+            ],
           },
         },
       ],
