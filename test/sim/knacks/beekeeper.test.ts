@@ -1,3 +1,4 @@
+import { standIn } from "@/test/sim/standIn"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
@@ -133,7 +134,9 @@ describe("bees", () => {
 
   it("leave while their keeper runs on, who strikes nobody herself", () => {
     const run = facing("#......@.........#")
-    const foe = createFoe("candleback", 70, run.hero.x + 120, run.hero.y)
+    const foe = standIn(
+      createFoe("candleback", 70, run.hero.x + 120, run.hero.y),
+    )
     foe.health = 1000
     foesOf(run).push(foe)
     play(run, { right: true }, 10)

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
+import { CRASH } from "@/src/sim/foes/candleback"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
+import { boxesOf, harmsOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const beetleOf = (run: Run) => run.rooms[run.at].foes[0]
@@ -103,5 +105,37 @@ describe("the candleback beetle", () => {
     playUntil(run, () => mood(run) === "strike")
     playUntil(run, () => mood(run) === "rest")
     expect(beetleOf(run).y).toBe(4 * CELL)
+  })
+
+  it("stops now and then on its way", () => {
+    const run = runIn(ALONE)
+    playUntil(run, () => beetleOf(run).vx !== 0)
+    playUntil(run, () => beetleOf(run).vx === 0)
+    playUntil(run, () => beetleOf(run).vx !== 0)
+  })
+
+  it("can be hit at its wing cases as it rears up, and they hurt nobody", () => {
+    const run = runIn(TOGETHER)
+    const highest = () =>
+      Math.min(...boxesOf(beetleOf(run)).map(({ top }) => top))
+    const low = highest()
+    playUntil(run, () => highest() < low)
+    expect(mood(run)).toBe("windup")
+    expect(harmsOf(beetleOf(run))).toHaveLength(1)
+    playUntil(run, () => mood(run) === "strike")
+    playUntil(run, () => highest() === low, {}, 20)
+  })
+
+  it("bounces off a wall, and is itself again after that", () => {
+    const run = runIn(TOGETHER)
+    run.hero.safeSteps = 1000
+    playUntil(run, () => mood(run) === "rest")
+    const beetle = beetleOf(run)
+    const at = beetle.x
+    expect(beetle.attack).toBe(CRASH)
+    play(run, {}, 10)
+    expect((beetle.x - at) * beetle.facing).toBeLessThan(0)
+    playUntil(run, () => mood(run) === "idle")
+    expect(beetle.attack).toBe("")
   })
 })

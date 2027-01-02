@@ -5,7 +5,8 @@ const COCOA = "#b8683a"
 const MINT = "#8ff0c8"
 const ROSE = "#ff9ac0"
 
-const TOP = [2, -132] as const
+/** On its back, seen from the hinge of its wing cases. */
+const TOP = [-62, -32] as const
 
 /** All its birthdays at once: a cake of two tiers, and a crown of paper. */
 export const candleback = dress("candleback", {
@@ -91,37 +92,74 @@ export const candleback = dress("candleback", {
     },
   },
   poses: {
-    // It draws a very deep breath.
+    "idle hail": {
+      pose: {
+        all: { turn: 0.06, tall: -0.05, wide: 0.02 },
+        head: { x: -16 },
+        crown: { y: -25, turn: 0.3 },
+      },
+      steps: 14,
+    },
+    // It draws a very deep breath: its cases stay shut, and its flames lean to its mouth.
     "windup trick": {
       pose: {
-        all: { x: -4, turn: -0.05 },
-        shell: { wide: 0.05, tall: 0.1 },
-        head: { x: -14, y: -10, turn: -0.35, wide: 0.12, tall: 0.12 },
+        all: { x: -2, turn: 0 },
+        belly: { turn: -0.16, x: 4, y: -4 },
+        shell: { turn: 0.1, wide: 0.05, tall: 0.1 },
+        farShell: { turn: 0.12 },
+        wing: { tall: -0.5, wide: -0.2 },
+        head: { x: -8, y: -2, turn: -0.16, wide: 0.08, tall: 0.1 },
+        horn: { turn: 0 },
+        jaw: { turn: 0.7 },
+        gleam: { wide: -1, tall: -1 },
         ...Object.fromEntries(
-          [0, 1, 2, 3, 4].map((i) => [`flame${i}`, { tall: 1.3, wide: 0.5 }]),
+          [0, 1, 2, 3, 4, 5].flatMap((i) => [
+            [`leg${i}`, { turn: 0 }],
+            [`foot${i}`, { turn: 0 }],
+          ]),
+        ),
+        ...Object.fromEntries(
+          [0, 1, 2, 3, 4].map((i) => [
+            `flame${i}`,
+            { tall: 1.3, wide: 0.5, turn: 0.5 },
+          ]),
         ),
       },
       steps: 40,
     },
     "strike trick": {
       pose: {
-        all: { x: 4 },
-        shell: { wide: 0, tall: -0.06 },
-        head: { x: -4, y: 2, turn: 0.05, wide: 0.06 },
+        all: { x: -4, wide: 0, tall: 0 },
+        belly: { turn: 0.03, x: 0, y: 3 },
+        shell: { turn: 0.02, wide: 0, tall: -0.06 },
+        head: { x: -14, y: 4, turn: 0.05, wide: 0.06 },
+        horn: { turn: 0 },
+        jaw: { turn: 0.45 },
+        gleam: { wide: -1, tall: -1 },
         ...Object.fromEntries(
           [0, 1, 2, 3, 4].map((i) => [`flame${i}`, { tall: -0.8, wide: -0.5 }]),
         ),
       },
       steps: 8,
     },
+    // In the dark it lies on its belly, and is out of breath.
     "rest trick": {
-      pose: Object.fromEntries(
-        [0, 1, 2, 3, 4].map((i) => [`flame${i}`, { tall: -1, wide: -1 }]),
-      ),
-      steps: 6,
+      pose: {
+        belly: { y: 15, turn: 0.02 },
+        shell: { turn: 0 },
+        farShell: { turn: 0 },
+        wing: { tall: -0.5, wide: -0.2 },
+        head: { x: -18, y: 8, turn: 0.18 },
+        horn: { turn: -0.3 },
+        jaw: { turn: 0.34 },
+        ...Object.fromEntries(
+          [0, 1, 2, 3, 4].map((i) => [`flame${i}`, { tall: -1, wide: -1 }]),
+        ),
+      },
+      steps: 14,
     },
     rest: { pose: { crown: { turn: 0.3, y: 4 } } },
   },
-  fits: 0.92,
+  fits: 0.91,
   splinters: [COCOA, "#fff4f0", ROSE, MINT, GOLD],
 })
