@@ -29,6 +29,8 @@ const HIDDEN = 30
 const TIRED = 0.66
 const SHUT = 0.24
 const LEAST_OPEN = 0.3
+/** Shut, they are still to be seen well: that it has lost the trail is good news. */
+const SHUT_SIZE = 0.75
 
 type Aim = PointData & Readonly<{ near: number }>
 
@@ -53,7 +55,7 @@ const createEyes = () => {
   for (const part of [1, 0.8, 0.6, 0.42]) {
     dark
       .circle(0, 0, DARK.reach * part)
-      .fill({ color: DARK.color, alpha: 0.32 })
+      .fill({ color: DARK.color, alpha: 0.42 })
   }
   const looks = [
     createPart(eyesIn("angry", "#4a0610")).view,
@@ -73,7 +75,9 @@ const createEyes = () => {
       })
       eyes.position.set(way * 5, Math.sin(step / 34) * 5)
       const isBlinking = at === 0 && step % 210 < 7
-      eyes.scale.y = isBlinking ? 0.1 : LEAST_OPEN + (1 - LEAST_OPEN) * open
+      const opened = LEAST_OPEN + (1 - LEAST_OPEN) * open
+      if (isBlinking) eyes.scale.y = 0.1
+      else eyes.scale.y = at === 2 ? SHUT_SIZE : opened
     },
   }
 }
