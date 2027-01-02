@@ -1,3 +1,4 @@
+import { learnKinds } from "./kinds"
 import { alphabite } from "./alphabite"
 import { battledore } from "./battledore"
 import { biter } from "./biter"
@@ -97,5 +98,7 @@ export const foes = {
   tureen,
   vespergilt,
 } satisfies Record<string, FoeKind>
+
+learnKinds(foes)
 
 export type FoeName = keyof typeof foes

@@ -13,15 +13,21 @@ import {
   turnToHero,
   wayToHero,
 } from "./foe"
+import { freeSpot, standsFree } from "./apart"
 
-const HOVER_SPEED = 4.2
-const ACCELERATION = 0.12
+const HOVER_SPEED = 5.8
+/** It gets out of another faster than that. */
+const PARTS_SPEED = 7.5
+const ACCELERATION = 0.16
 const HOVER_ASIDE = 365
+/** While another of them has its turn, or others are on both sides, it waits so far up. */
+const WAITS_ABOVE = 270
 const NOTICES = 900
-const SWEEPS_FROM = 580
+/** From here its face is in the picture, and not behind the edge of it. */
+const SWEEPS_FROM = 480
 /** It sweeps only at a hero that is about as high as it is. */
 const LEVEL = 100
-const IDLE_STEPS = 30
+const IDLE_STEPS = 16
 /**
  * In which step of its wind-up it does what. It starts, rears up and rolls its train up
  * over its head, points at where it will go, and is about to let go.
@@ -78,6 +84,19 @@ const lineOf = ({ x, y, width, height }: Foe): Box => ({
 export const isSpent = ({ purse, moodSteps }: Foe): boolean =>
   purse > 0 && moodSteps % (FLEES_STEPS + PANTS_STEPS) >= FLEES_STEPS
 
+/** One at a time comes down, and first whoever has swept less: they would end up in each other. */
+const waitsForAnother = (foe: Foe, { rooms, at }: Run) =>
+  rooms[at].foes.some(
+    (one) =>
+      one !== foe &&
+      one.kind === foe.kind &&
+      one.purse === 0 &&
+      Math.abs(one.x - foe.x) < NOTICES &&
+      (one.mood !== "idle" ||
+        one.strikes < foe.strikes ||
+        (one.strikes === foe.strikes && one.id < foe.id)),
+  )
+
 const hover = (foe: Foe, run: Run) => {
   const way = wayToHero(foe, run)
   const bob = sinOf(foe.moodSteps / 18) * 24
@@ -87,10 +106,26 @@ const hover = (foe: Foe, run: Run) => {
   }
   turnToHero(foe, run)
   const aside = way.x > 0 ? -HOVER_ASIDE : HOVER_ASIDE
-  flyBy(foe, way.x + aside, way.y + bob, HOVER_SPEED, ACCELERATION)
+  const level = foe.y + way.y
+  const isWaiting = waitsForAnother(foe, run)
+  const isFree = standsFree(foe, run)
+  const { x, y } = freeSpot(foe, run, [
+    ...[aside, -aside].map((to) => ({
+      x: run.hero.x + to,
+      y: isWaiting ? level - WAITS_ABOVE : level,
+    })),
+    ...[aside, -aside].map((to) => ({
+      x: run.hero.x + to,
+      y: level - WAITS_ABOVE,
+    })),
+    // Where many wait, they do so one over the other.
+    { x: run.hero.x + aside, y: level - 1.6 * WAITS_ABOVE },
+  ])
+  const speed = isFree ? HOVER_SPEED : PARTS_SPEED
+  flyBy(foe, x - foe.x, y - foe.y + bob, speed, ACCELERATION)
   const isLevel = Math.abs(way.y) < LEVEL && way.distance < SWEEPS_FROM
   const isReady = isProvoked(foe) || (foe.moodSteps > IDLE_STEPS && isLevel)
-  if (isReady) setMood(foe, "windup")
+  if (isReady && isFree && !isWaiting) setMood(foe, "windup")
 }
 
 /** Makes off with the gold, and turns back over the hero's head at a wall. */
@@ -117,7 +152,7 @@ const flee = (foe: Foe, run: Run) => {
  * The ghost of a librarian, still out for fines, who lies in the air and trails a gown
  * as long as a corridor. Jump as she comes. Its touch takes gold, and then it
  * flees with it: fell it to get all of it back. The first blow brings on its first
- * sweep, and no other holds that up.
+ * sweep, unless another of them is on.
  */
 export const overdue: FoeKind = {
   name: "Overdue",

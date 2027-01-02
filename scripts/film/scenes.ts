@@ -71,10 +71,12 @@ import { mendFilms } from "./mends"
 import { millerScenes } from "./miller"
 import { moonbobFilms } from "./moonbob"
 import { moveFilms } from "./moves"
+import { nobodyFilms } from "./nobody"
 import { notarantulaFilms } from "./notarantula"
 import { omnibusFilms } from "./omnibus"
 import { openFilms } from "./open"
 import { paceFilms } from "./pace"
+import { crowdFiveFilms } from "./crowdFive"
 import { partFiveFilms } from "./partFive"
 import { partFoeFilms } from "./partFoes"
 import { partOneFilms } from "./partOne"
@@ -195,10 +197,12 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...millerScenes,
   ...moonbobFilms,
   ...moveFilms,
+  ...nobodyFilms,
   ...notarantulaFilms,
   ...omnibusFilms,
   ...openFilms,
   ...paceFilms,
+  ...crowdFiveFilms,
   ...partFiveFilms,
   ...partFoeFilms,
   ...partOneFilms,

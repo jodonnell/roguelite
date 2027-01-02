@@ -83,9 +83,9 @@ describe("the rooms further from the start", () => {
     for (const { run, at } of placesWith(() => true)) {
       const { foes, grid } = run.rooms[at]
       const { template } = run.castle.rooms[at]
-      // Who comes up through the floor stands over that door.
+      // Who comes in by a door in the floor leaps up out of it.
       const doors = readPicture(rooms[template]).doors.map(({ side, box }) =>
-        side === "bottom" ? { ...box, top: box.top - 2 * CELL } : box,
+        side === "bottom" ? { ...box, top: box.top - 5 * CELL } : box,
       )
       for (const foe of foes.slice(drawnIn(template))) {
         const box = boxOf(foe)

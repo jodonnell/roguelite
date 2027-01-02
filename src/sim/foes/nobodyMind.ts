@@ -11,6 +11,17 @@ import type { Foe, Part } from "./foe"
 export type Spot = Readonly<{ x: number; y: number }>
 export type Light = Spot & Readonly<{ reach: number }>
 
+/**
+ * How far his coat and his hat reach from where his feet would be, and how large the glove
+ * is that is up to something. He can be struck where he is seen, however he stretches.
+ */
+export type Shape = Readonly<{
+  ahead: number
+  behind: number
+  top: number
+  grown: number
+}>
+
 /** What he keeps in mind. It is never changed in place. */
 export type Hollow = Readonly<{
   light: Light | null
@@ -31,17 +42,25 @@ export type Hollow = Readonly<{
   waited: number
   /** Where the hero came in. */
   came: number
+  shape: Shape
 }>
 
-const HAND = { width: 118, height: 108 } as const
+const HAND = { width: 136, height: 112 } as const
 /** The middle of a glove that lies on the floor is so far over it. */
 export const HAND_LIES = HAND.height / 2 - 6
 /** How far the lamp shines, and how far from inside him. */
 export const LAMP_REACH = 290
-export const DIM_REACH = 215
+export const DIM_REACH = 240
 export const BRIGHT_REACH = 470
 /** So high over his feet it is once he has swallowed it. */
-export const CHEST = 178
+export const CHEST = 196
+
+export const AT_EASE: Shape = {
+  ahead: 190,
+  behind: 192,
+  top: 450,
+  grown: 1,
+}
 
 const NOTHING: Hollow = {
   light: null,
@@ -57,6 +76,7 @@ const NOTHING: Hollow = {
   wary: 0,
   waited: 0,
   came: 0,
+  shape: AT_EASE,
 }
 
 export const hollowOf = (foe: Foe): Hollow => foe.hollow ?? NOTHING
@@ -69,19 +89,25 @@ export const lampIn = ({ rooms, at }: Run): Piece | undefined =>
 export const nobodyIn = ({ rooms, at }: Run): Foe | undefined =>
   rooms[at].foes.find(({ kind }) => kind === "nobody")
 
-export const boxOfHand = ({ x, y }: Spot): Box => ({
-  left: x - HAND.width / 2,
-  right: x + HAND.width / 2,
-  top: y - HAND.height / 2,
-  bottom: y + HAND.height / 2,
+export const boxOfHand = ({ x, y }: Spot, grown = 1): Box => ({
+  left: x - (HAND.width / 2) * grown,
+  right: x + (HAND.width / 2) * grown,
+  top: y - (HAND.height / 2) * grown,
+  bottom: y + (HAND.height / 2) * grown,
 })
+/** His hem hangs so high over the floor. */
+const HEM = 18
 /** What there is in his coat and under his hat. */
-export const boxOfCoat = ({ x, y }: Spot): Box => ({
-  left: x - 98,
-  right: x + 98,
-  top: y - 386,
-  bottom: y - 40,
-})
+export const boxOfCoat = (foe: Foe): Box => {
+  const { x, y, facing } = foe
+  const { ahead, behind, top } = hollowOf(foe).shape
+  return {
+    left: x - (facing > 0 ? behind : ahead),
+    right: x + (facing > 0 ? ahead : behind),
+    top: y - top,
+    bottom: y - HEM,
+  }
+}
 
 /** So little of him in the light is nothing yet. */
 const SLIVER = 14
@@ -118,14 +144,14 @@ export const isSeen = (foe: Foe): boolean => {
 
 /** All of him that is there now. */
 export const partsOf = (foe: Foe): readonly Part[] => {
-  const { light, hands, hand } = hollowOf(foe)
+  const { light, hands, hand, shape } = hollowOf(foe)
   const parts: Part[] = []
   const coat = litPart(boxOfCoat(foe), light)
   if (coat) parts.push({ box: coat, hurts: false })
   for (const [i, spot] of hands.entries()) {
-    const box = litPart(boxOfHand(spot), light)
-    if (!box) continue
     const isIts = i === hand || foe.attack === "clap"
+    const box = litPart(boxOfHand(spot, isIts ? shape.grown : 1), light)
+    if (!box) continue
     parts.push({ box, hurts: isIts && foe.mood === "strike" })
   }
   return parts
