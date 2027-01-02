@@ -35,4 +35,5 @@
 - **Old Cornerstone loses a little more often for the bot**: 93% won, and 96% before, though it loses less health. He also fits in fewer places.
 - Commit 5d4099dff doesn't compile without the one after it: I cut those two apart wrongly. 8ce60e77f moved two foes in `twinTowers`, and the one after it undoes that.
 - `told` has just about doubled. It counts the light around a foe as its outline: without the lights it is 56% before and 77% now. The two strips show those numbers, in a larger frame and with more pictures than the tool draws.
+- Outside of my job: in `unhurt1.test.ts`, the Foxglove's way out of `mendingRoom` takes 46 s of processor time, also without my work. In a full run that can pass the limit of 60 s, as it did for me once. I left it.
 - Nobody has played this by hand or heard its sound.
