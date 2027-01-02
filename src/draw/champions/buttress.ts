@@ -1,4 +1,5 @@
 import { along, between, line, spot, wash } from "../glass/brush"
+import { overshoot } from "../pose"
 import { dress, GOLD } from "./dress"
 
 const GREEN = "#3a9c84"
@@ -11,6 +12,7 @@ const bright = { deep: "#a04a34", high: "#fff4b0" }
 /** So old that its copper is green. A tower has been built on its back. */
 export const buttress = dress("buttress", {
   crown: "crown",
+  fits: 0.96,
   colors: {
     "#8ea4dc": GREEN,
     "#3a2c82": GREEN_DEEP,
@@ -26,8 +28,8 @@ export const buttress = dress("buttress", {
   },
   parts: {
     beard: {
-      on: "head",
-      at: [18, 32],
+      on: "jaw",
+      at: [24, 24],
       late: 0.55,
       hangs: true,
       isBehind: true,
@@ -108,9 +110,18 @@ export const buttress = dress("buttress", {
     },
   },
   poses: {
-    windup: { pose: { trunk: { turn: -0.5, x: 20 } } },
+    "idle hail": {
+      pose: {
+        all: { turn: 0.03, tall: -0.04 },
+        neck: { x: -18, turn: 0.1 },
+        head: { x: -8, turn: 0.24 },
+        brow: { y: -5 },
+        crown: { y: -25, turn: 0.2 },
+      },
+      steps: 14,
+      ease: overshoot,
+    },
     rest: { pose: { crown: { turn: 0.16 } } },
   },
-  glow: { color: "#2a7a6a", floor: "#7ae0b0" },
   splinters: [GREEN, STONE, GREEN_HIGH, GOLD, "#8a5ac0"],
 })
