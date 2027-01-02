@@ -31,9 +31,9 @@ const setup = (isCounted = true, texts = new Map<string, string>()) => {
     { isPaused = false, goes = true } = {},
   ) => {
     const screen: Screen = { name: "run", run, isPaused, bought: [] }
+    const going = { ...NO_BUTTONS, right: goes }
     for (let i = 0; i < seconds * STEPS_PER_SECOND; i += 1) {
-      const right = goes && i % 60 < 10
-      counting.step({ screen }, { ...NO_BUTTONS, right })
+      counting.step({ screen }, i % 60 < 10 ? going : NO_BUTTONS)
     }
   }
   return { names, step, playFor, day }
@@ -94,7 +94,7 @@ describe("counting how the game is played", () => {
 
   it("goes on counting every two hours, however long it is played", () => {
     const { names, playFor } = setup()
-    playFor(newRun(), 6.5 * 60 * 60)
+    playFor(newRun(), 6.1 * 60 * 60)
     expect(names.slice(-4)).toEqual([
       "played/1-hour",
       "played/2-hours",

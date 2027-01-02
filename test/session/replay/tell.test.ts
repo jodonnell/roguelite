@@ -18,8 +18,10 @@ const SECOND = 60
 /** Nearly each run has all that is told of, but one may not, whenever castles change. */
 const SEEDS = [5, 6, 7]
 
-it("tells of each room in the order of time, and ends with what is worth a look", () => {
-  const told = SEEDS.map((random) => {
+const told: { rooms: number; hasMoments: boolean }[] = []
+it.each(SEEDS)(
+  "tells of each room in the order of time, in castle %i",
+  (random) => {
     const { replay } = playWritten(
       { ...OPTIONS, random },
       () => HANDS.wandering({ random: 3 }),
@@ -32,8 +34,12 @@ it("tells of each room in the order of time, and ends with what is worth a look"
     expect(steps).toEqual(steps.toSorted((a, b) => a - b))
     expect(text).not.toContain("ASTRAY")
     const [, moments = ""] = text.split("most worth a look")
-    return { rooms: steps.length, hasMoments: /^ 1\. step \d+/m.test(moments) }
-  })
+    const hasMoments = /^ 1\. step \d+/m.test(moments)
+    told.push({ rooms: steps.length, hasMoments })
+  },
+)
+
+it("goes through some rooms, and ends with what is worth a look", () => {
   expect(told.some(({ rooms }) => rooms > 1)).toBe(true)
   expect(told.some(({ hasMoments }) => hasMoments)).toBe(true)
 })
