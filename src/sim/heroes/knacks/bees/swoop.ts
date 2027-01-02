@@ -10,6 +10,7 @@ import {
   setTask,
   tell,
 } from "./bee"
+import { SETTLE_STEPS } from "./guard"
 
 /*
  * What is too heavy to be thrown takes all the stings at once: those that are on it rise
@@ -22,7 +23,7 @@ const DROP_STEPS = 4
 const RISES = 74
 const APART = 46
 /** What each has saved up for it, in stings on honey. */
-const SWOOP_DAMAGE = 1.7
+const SWOOP_DAMAGE = 3
 const SWOOP_PUSH = 0.4
 /** All stands still for a moment, the longer the more of them there are. */
 const FREEZE = { least: 4, perBee: 1, most: 10 }
@@ -35,6 +36,8 @@ const strike = (state: BeekeeperKnack, run: Run) => {
   const all = state.bees.filter(({ task }) => task === "called")
   for (const bee of all) {
     setTask(bee, "home")
+    // They come back as a wall, and not one by one.
+    bee.taskSteps = SETTLE_STEPS
     bee.vy = -16
   }
   if (!foe || !swoop) return

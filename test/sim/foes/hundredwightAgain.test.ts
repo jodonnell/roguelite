@@ -132,7 +132,7 @@ describe("his ring, when he bowls", () => {
     const x = panX(undefined, freeSide(run)) + freeSide(run) * 250
     Object.assign(hero, { x, y: scalesOf(run).homeY, vx: 0, vy: 0 })
     hero.safeSteps = 0
-    const near = Math.abs(hoop.vx) * 14
+    const near = Math.abs(hoop.vx) * 15
     play(run, {}, 200, () => Math.abs(hoop.x - x) < near)
     const passes = () => (hoop.x - x) * hoop.vx > hoop.width * Math.abs(hoop.vx)
     play(run, { jump: true }, 60, passes)
