@@ -93,6 +93,8 @@ type Tag = {
   age: number
   holds: number
   width: number
+  /** How much smaller all of it is in a nearer picture. */
+  shrink: number
   /** The greatest part of the foe's health that one of its blows took. */
   share: number
   /** One of its blows was a crit. */
@@ -142,6 +144,10 @@ const SCRATCH_SIZE = 0.68
 const RAYS = 9
 /** How far they reach to each side, so that they cover nothing either. */
 const RAYS_REACH = 84
+
+/** In a nearer picture they stay as large on the screen as they are at this scale. */
+const DRAWN_FOR = 1.2
+const shrinkAt = ({ scale }: Corner) => Math.min(1, DRAWN_FOR / scale)
 
 /** Large at once, then a little too small, and then as it stays. */
 const snapAt = (age: number, snap: number) => {
@@ -226,8 +232,9 @@ export const createNumbers = (
     tag: Pick<Tag, "from" | "to"> & Partial<Tag>,
     busy: readonly Box[] = [],
   ) => {
-    const size = (tag.size ?? 1) * larger()
-    const reach = parts.some(({ isRay }) => isRay) ? RAYS_REACH : 0
+    const shrink = shrinkAt(seen)
+    const size = (tag.size ?? 1) * larger() * shrink
+    const reach = parts.some(({ isRay }) => isRay) ? RAYS_REACH * shrink : 0
     const box = {
       width: Math.max(width * size + 8, reach * 2),
       height: Math.max(LETTER_HEIGHT * size + 8, reach * 1.5),
@@ -251,6 +258,7 @@ export const createNumbers = (
         seen,
       ),
       width,
+      shrink,
       parts,
     }
     tags.push(made)
@@ -360,7 +368,7 @@ export const createNumbers = (
   }
 
   const drawTag = (tag: Tag, alpha: number) => {
-    const { parts, size, snap, tilt, way, holds } = tag
+    const { parts, size, snap, tilt, way, holds, shrink } = tag
     const age = tag.age + alpha
     const at = placeOf(tag, alpha)
     const falling = Math.max(0, age - holds)
@@ -377,12 +385,13 @@ export const createNumbers = (
       const { particle, x, y } = part
       if (part.isRay) {
         const gone = clamp01(age / RAY_STEPS)
-        const out = 12 + 26 * (1 - (1 - gone) ** 3)
+        const out = (12 + 26 * (1 - (1 - gone) ** 3)) * shrink
         particle.x = at.x + Math.cos(part.turn) * out
         particle.y = at.y + Math.sin(part.turn) * out
         particle.rotation = part.turn
-        particle.scaleX = part.big * 1.35 * (0.5 + 0.5 * Math.min(1, age / 3))
-        particle.scaleY = part.big * 1.3 * (1 - gone) ** 0.7
+        particle.scaleX =
+          part.big * 1.35 * (0.5 + 0.5 * Math.min(1, age / 3)) * shrink
+        particle.scaleY = part.big * 1.3 * (1 - gone) ** 0.7 * shrink
         particle.alpha = gone < 1 && !tag.isOver ? 1 : 0
         continue
       }

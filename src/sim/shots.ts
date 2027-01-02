@@ -40,7 +40,6 @@ export type ShotLook =
   | "spark"
   | "sprout"
   | "star"
-  | "tome"
   | "tread"
   | "wave"
 

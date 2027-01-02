@@ -31,7 +31,6 @@ export const SHOT_COLORS: Readonly<Record<ShotLook, readonly string[]>> = {
   pip: ["#c87e3a", "#ffdc90", "#5ab83e"],
   sprout: ["#ffffff", "#e8ff8a", "#5ab83e"],
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
-  tome: ["#fff2cc", "#3a5ad0", "#ffc84a"],
   tread: GOLD,
   china: ["#f4f8ff", "#7aa8f0", WHITE],
   spark: ["#fff2b8", "#ffd45a", WHITE],
