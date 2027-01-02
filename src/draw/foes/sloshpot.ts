@@ -214,6 +214,16 @@ const eyes = (look: Look) => lamps(EYES, look)
 
 const dark = (points: readonly number[]): Glass => [hole(points)]
 
+/** Shut in peace: two lashes that hang. */
+const lids: Glass = EYES.at.map(([x, y]) =>
+  hole(
+    [-13, -2, -6, 4, 5, 5, 13, -2, 9, 8, 0, 12, -9, 8].map((by, i) =>
+      i % 2 ? y + by : x + by,
+    ),
+    1.6,
+  ),
+)
+
 /** Full of air, on both sides of its mouth. */
 const cheeks = (size: number): Glass =>
   [-24, 24].map((x) =>
@@ -541,7 +551,7 @@ export const sloshpot: FoeGlass = {
         ducks: eyes("shut"),
         lets: eyes("wide"),
         spent: eyes("tired"),
-        asleep: eyes("shut"),
+        asleep: lids,
       },
     },
   },
