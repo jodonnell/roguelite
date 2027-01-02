@@ -70,31 +70,36 @@ const createWords = (name: FindName, has: readonly FindName[]) => {
   const { name: title, line, does, more } = findOf(name)
   const small = { isBare: true, wrap: WIDTH }
   const parts = [
-    { text: say(does, 0, 0, { ...small, size: 38, color: CREAM }), after: 8 },
+    { text: say(does, 0, 0, { ...small, size: 42, color: CREAM }), after: 8 },
   ]
   if (more) {
     parts.push({
-      text: say(more, 0, 0, { ...small, size: 25, color: CREAM }),
+      text: say(more, 0, 0, { ...small, size: 29, color: CREAM }),
       after: 8,
     })
   }
   parts[parts.length - 1].after = 14
   for (const together of goesWith(name, has)) {
     parts.push({
-      text: say(together, 0, 0, { ...small, size: 25, color: SEA }),
+      text: say(together, 0, 0, { ...small, size: 29, color: SEA }),
       after: 14,
     })
   }
-  parts.push(
-    {
-      text: fitTo(
-        say(title, 0, 0, { size: 26, color: GOLD, isBare: true }),
-        WIDTH,
-      ),
-      after: 3,
-    },
-    { text: say(line, 0, 0, { ...small, size: 21, color: PALE }), after: 0 },
-  )
+  // The joke isn't told where there is more to know.
+  const isAll = parts.length === 1
+  parts.push({
+    text: fitTo(
+      say(title, 0, 0, { size: 28, color: GOLD, isBare: true }),
+      WIDTH,
+    ),
+    after: 3,
+  })
+  if (isAll) {
+    parts.push({
+      text: say(line, 0, 0, { ...small, size: 24, color: PALE }),
+      after: 0,
+    })
+  }
   const high = parts.reduce(
     (sum, { text, after }) => sum + text.height + after,
     0,
@@ -202,7 +207,7 @@ const createCard = (
       const blue = Math.round(mix(186, 255, near))
       picture.tint = (light << 16) | (light << 8) | blue
       show.tint = picture.tint
-      words.alpha = mix(0.66, 1, near)
+      words.alpha = mix(0.82, 1, near)
       stage.draw(1)
       if (tag && price !== null)
         tag.style.fill = gold < price ? ROSE : "#ffe9a8"
