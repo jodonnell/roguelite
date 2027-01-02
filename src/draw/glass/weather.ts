@@ -32,7 +32,7 @@ type Kind = Readonly<{
 /** A long cloud of a few panes, drawn out by the wind. */
 const cloud = (g: GraphicsContext) => {
   const lead = {
-    color: "#4a5aa6",
+    color: "#3a7a58",
     width: 5,
     join: "round",
     cap: "round",
@@ -45,7 +45,7 @@ const cloud = (g: GraphicsContext) => {
     .bezierCurveTo(300, -28, 360, 0, 430, 34)
     .bezierCurveTo(260, 62, 120, 30, -20, 52)
     .bezierCurveTo(-150, 72, -280, 50, -400, 30)
-    .fill("#d6e0fb")
+    .fill("#dcf2cc")
     .stroke(lead)
     .moveTo(-220, -30)
     .bezierCurveTo(-150, -26, -90, 0, -20, 52)
