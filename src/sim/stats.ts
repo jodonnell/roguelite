@@ -55,8 +55,6 @@ export type Stats = {
   nearPush: number
   /** How long it rests after a hit with its tip, or null for as long as ever. */
   tipRecovery: number | null
-  /** While up is held it is thrust up, or thrown high. */
-  goesHigh: boolean
   /** For how many steps a swing can be held back, and how much harder it gets. */
   chargeSteps: number
   chargeDamage: number
@@ -213,7 +211,6 @@ const PLAIN_WEAPON = {
   nearDamage: 1,
   nearPush: 1,
   tipRecovery: null as number | null,
-  goesHigh: false,
   chargeSteps: 0,
   chargeDamage: 1,
   hitFreeze: 5,

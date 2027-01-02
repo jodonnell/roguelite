@@ -1,4 +1,5 @@
 import { goIn } from "@/src/sim/hidden/goIn"
+import { looksUp } from "@/src/sim/hero"
 import { isPeaceful } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
 import { type FurnitureKind, type Piece, tell, turnBy } from "./piece"
@@ -22,7 +23,7 @@ export const coldHearth: FurnitureKind = {
     const isLooking =
       isPeaceful(run) &&
       isIn(piece, run) &&
-      hero.held.up &&
+      looksUp(hero) &&
       hero.move === "free" &&
       Math.abs(hero.vx) < 1
     if (run.hidden.going) return

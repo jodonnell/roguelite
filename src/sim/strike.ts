@@ -4,7 +4,7 @@ import { type Box, boxOf, type Direction } from "./body"
 import { cutWithCraft } from "./craft"
 import { bearBounce, isFedUp, shakeOff } from "./foes/fedUp"
 import type { Foe } from "./foes/foe"
-import { hasSpikes } from "./grid"
+import { CELL, hasSpikes } from "./grid"
 import {
   attackOf,
   blowStats,
@@ -29,8 +29,12 @@ import { heave } from "./tricks/heels"
 const SWING_BEHIND = 20
 /** Jars and chests as near as this are hit too, as a swing carries the hero ahead. */
 const SWING_AROUND = 24
-/** What goes up hits what is this near to the line it goes along. */
-const HIGH_ASIDE = 46
+/** What goes up hits what is so far behind the line it goes along, and ahead of it. */
+const HIGH_BEHIND = 46
+const HIGH_AHEAD = 80
+/** Everybody gets whoever stands on the next ledge, and that is 3 cells up. */
+const LEAST_HIGH = 2.25 * CELL
+const AIMED_HIGH = 1.5 * CELL
 /** A plunge hits what is this near to the feet. */
 const PLUNGE_UNDER = 36
 const PLUNGE_ASIDE = 18
@@ -39,8 +43,17 @@ const SLAM_PART = 0.6
 const SLAM_HEIGHT = 70
 /** At this part of its reach a bell clapper has its ball. */
 const TOLL_AT = 0.75
+/** What goes up throws a foe up, and hardly away. */
+const HIGH_PUSH = 0.3
 /** A hit holds the hero up in the air. */
 const AIR_LIFT = 3
+
+/** How far over the middle of the hero a blow gets that goes up. */
+export const highReach = (stats: Stats) =>
+  // Where a light is thrown, whoever is on the next ledge is for that.
+  attackOf(stats)?.aims
+    ? Math.min(stats.reach, AIMED_HIGH)
+    : Math.max(stats.reach, LEAST_HIGH)
 
 /** Where the weapon hits now, if it does. */
 export const swingBox = (hero: Hero, usual: Stats): Box | null => {
@@ -50,10 +63,12 @@ export const swingBox = (hero: Hero, usual: Stats): Box | null => {
   if (swingPhase(hero, stats) !== "active") return null
   if (hero.isHigh) {
     const middle = hero.y - hero.height / 2
+    const front = hero.x + hero.facing * HIGH_AHEAD
+    const back = hero.x - hero.facing * HIGH_BEHIND
     return {
-      left: hero.x - HIGH_ASIDE,
-      right: hero.x + HIGH_ASIDE,
-      top: middle - stats.reach,
+      left: Math.min(front, back),
+      right: Math.max(front, back),
+      top: middle - highReach(stats),
       bottom: middle,
     }
   }
@@ -133,9 +148,9 @@ const slam = (run: Run) => {
 /** Whether a swing meets a foe with the tip of the weapon. */
 const isAtTip = ({ hero, stats: usual }: Run, foe: Foe): boolean => {
   const stats = blowStats(hero, usual)
-  const gap = hero.isHigh
-    ? hero.y - hero.height / 2 - foe.y
-    : Math.abs(foe.x - hero.x) - foe.width / 2
+  // Nobody can step back from who is overhead, so all of that is for the tip.
+  if (hero.isHigh) return foe.y <= hero.y - hero.height
+  const gap = Math.abs(foe.x - hero.x) - foe.width / 2
   return gap >= stats.reach * stats.tipFrom
 }
 
@@ -170,8 +185,11 @@ export const strike = (run: Run) => {
     cutWithCraft(run)
     if (isCharged(hero, stats)) {
       // Where the ball comes down.
-      const x = hero.x + hero.facing * stats.reach * TOLL_AT
-      run.events.push({ type: "toll", x, y: hero.y })
+      const far = stats.reach * TOLL_AT
+      const at = hero.isHigh
+        ? { x: hero.x, y: middleOf(hero).y - far }
+        : { x: hero.x + hero.facing * far, y: hero.y }
+      run.events.push({ type: "toll", ...at })
     }
   }
   if (hasPointed(run)) serveSoup(run)
@@ -181,11 +199,13 @@ export const strike = (run: Run) => {
   cutShots(run, box)
   cutTapes(run, box)
   const damageTo = (foe: Foe) => swingDamage(run, foe)
-  const isAround = stats.allRound || isCharged(hero, stats)
+  const { isHigh } = hero
+  const isAround = isHigh || stats.allRound || isCharged(hero, stats)
   const wayTo = isAround ? awayFrom(hero) : undefined
   const pushTo = (foe: Foe) => {
     if (isAtTip(run, foe)) hero.isQuick = true
-    return stats.push * (isAtTip(run, foe) ? 1 : stats.nearPush)
+    const push = stats.push * (isAtTip(run, foe) ? 1 : stats.nearPush)
+    return isHigh ? push * HIGH_PUSH : push
   }
   // Whoever stands in a chest means to hit it, whichever part of it is behind.
   const body = boxOf(hero)
@@ -194,9 +214,18 @@ export const strike = (run: Run) => {
     left: body.left - SWING_AROUND,
     right: body.right + SWING_AROUND,
   }
-  const how = { kind: "swing", wayTo, pushTo, propsIn } as const
+  // But what goes up means nothing that stands on the floor.
+  const how = {
+    kind: "swing",
+    wayTo,
+    pushTo,
+    propsIn: isHigh ? box : propsIn,
+    isHigh,
+  } as const
   if (!hitIn(run, box, damageTo, how)) return
   fillLadle(run, 1)
+  // Nor does it throw the hero back, or hold it up.
+  if (isHigh) return
   if (hero.isGrounded) hero.vx = -hero.facing * stats.recoil
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)
 }

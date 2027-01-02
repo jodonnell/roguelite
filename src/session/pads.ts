@@ -42,8 +42,8 @@ const PAD_WAYS: Readonly<Record<Way, string>> = {
 const STICK_ON = 0.5
 const STICK_OFF = 0.36
 /** How far it has to lean to a side, as a part of how far it is out. */
-const LEAN_ON = { across: 0.4, along: 0.5 }
-const LEAN_OFF = { across: 0.3, along: 0.4 }
+const LEAN_ON = { across: 0.4, down: 0.5, up: 0.64 }
+const LEAN_OFF = { across: 0.3, down: 0.4, up: 0.54 }
 
 type Stick = Readonly<{ read: (x: number, y: number) => ReadonlySet<Way> }>
 
@@ -54,15 +54,16 @@ export const createStick = (): Stick => {
       const far = Math.hypot(x, y)
       const isOut = far >= (ways.size > 0 ? STICK_OFF : STICK_ON)
       const now = new Set<Way>()
-      const lean = (way: Way, part: number, side: "across" | "along") => {
+      const lean = (way: Way, part: number, side: keyof typeof LEAN_ON) => {
         const least = (ways.has(way) ? LEAN_OFF : LEAN_ON)[side]
         if (isOut && part / far >= least) now.add(way)
       }
       lean("left", -x, "across")
       lean("right", x, "across")
-      // Up and down need more, so that who only runs doesn't look down.
-      lean("up", -y, "along")
-      lean("down", y, "along")
+      // Up and down need more, so that who only runs doesn't look down. And up needs the
+      // most, as it turns blows and opens things.
+      lean("up", -y, "up")
+      lean("down", y, "down")
       ways = now
       return now
     },
