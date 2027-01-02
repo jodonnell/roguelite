@@ -13,7 +13,7 @@ import { isWon } from "@/src/sim/room"
 import type { Room, Run } from "@/src/sim/state"
 import { isRed, kindOf } from "@/src/sim/stepFoes"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
-import { mix, placeOf } from "./between"
+import { placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
 import { edgeOfFoes, poolOfFoes } from "./clear"
 import { uprightOf } from "./spells/wrongWayUp"
@@ -28,13 +28,9 @@ import { givesOf } from "./blows/gives"
 import { scrapPictures } from "./foes/breaks/breakUp"
 import { lastBlow } from "./foes/breaks/lastBlow"
 import { foeGlasses } from "./foes/index"
-import {
-  noBoots as noBootsGlass,
-  ward as wardGlass,
-  WARD_REACH,
-} from "./foes/signs"
+import { ward as wardGlass, WARD_REACH } from "./foes/signs"
 import { roomsAround } from "./glass/castle"
-import { createHalo, preloadHalos } from "./glass/halo"
+import { preloadHalos } from "./glass/halo"
 import { lightUp } from "./glass/lit"
 import { championGlasses } from "./champions"
 import { foes as foeKinds } from "@/src/sim/foes"
@@ -77,12 +73,10 @@ for (const glasses of [foeGlasses, championGlasses]) {
   }
 }
 
-/** A sign is never higher than this on the screen. */
-const SIGN_FROM = 104
-/** So far over all that is drawn of the foe. */
-const SIGN_GAP = 9
-/** So far beside it the sign stands that it lets nobody bounce on it. */
-const FED_UP_ASIDE = 44
+/** One that lets nobody bounce on it shakes itself like a wet dog, and again so often. */
+const SHAKES_AGAIN = 55
+const SHAKES_FOR = 24
+const SHAKES_FAR = 9
 /** So much is seen of the ring around a foe that is kept from harm. */
 const WARD_SEEN = 0.5
 /** How often a boss trembles from side to side before it falls apart. */
@@ -108,20 +102,14 @@ const createFoeView = (foe: Foe) => {
       createPart(wardGlass).view,
     ],
   })
-  const fedUp = new Container({
-    children: [createHalo(noBootsGlass, 9), createPart(noBootsGlass).view],
-  })
   const sign = kindOf(kind).opening ? createOpenSign() : null
   // It is less bright than the one within, who still has to be looked out for.
   ward.alpha = WARD_SEEN
-  const view = new Container({ children: [ward, figure.view, fedUp] })
+  const view = new Container({ children: [ward, figure.view] })
   if (sign) view.addChildAt(sign.behind, 0)
   let time = 0
-  /** How high it has been drawn while its sign is there. */
-  let high = 0
   /** For how many steps it has let nobody bounce on it. */
   let fedFor = 0
-  let fedWay = 1
 
   return {
     view,
@@ -141,7 +129,6 @@ const createFoeView = (foe: Foe) => {
         sign?.step(openingOf(foe, run))
       }
       fedFor = isFedUp(foe) ? fedFor + 1 : 0
-      if (fedFor === 1) fedWay = -foe.facing
       figure.step(foe, isFrozen, isLord ? undefined : run.hero)
     },
     draw(foe: Foe, alpha: number) {
@@ -158,19 +145,9 @@ const createFoeView = (foe: Foe) => {
       ward.position.set(x, y - height / 2)
       ward.rotation = time * 0.03
       ward.scale.set((reach + Math.sin(time * 0.1) * 3) / WARD_REACH)
-      fedUp.visible = fedFor > 0 && !isHall
-      if (!fedUp.visible) {
-        high = 0
-        return
-      }
-      high = Math.max(high, y - figure.edges(true).top)
-      const over = y - high - SIGN_GAP
-      // Beside it, as the hero is over it, and always on the side that it began on.
-      const beside = fedWay * (width / 2 + FED_UP_ASIDE)
-      fedUp.position.set(x + beside, Math.max(over, SIGN_FROM) + 30)
-      fedUp.rotation =
-        Math.sin(fedFor * 0.7) * 0.3 * Math.max(0.15, 1 - fedFor / 40)
-      fedUp.scale.set(mix(0.4, 1.1, Math.min(1, fedFor / 5)))
+      const since = fedFor % SHAKES_AGAIN
+      const shaken = fedFor > 0 ? Math.max(0, 1 - since / SHAKES_FOR) : 0
+      figure.view.x += Math.sin(since * 1.7) * SHAKES_FAR * shaken
     },
     /** The sign that it lies open. One that hangs head down has its feet on top. */
     drawSign(foe: Foe, alpha: number, upright: number, isTaught: boolean) {
@@ -206,7 +183,6 @@ const createFoeView = (foe: Foe) => {
       force: number,
       crowd: number,
     ) {
-      fedUp.visible = false
       ward.visible = false
       // Those who still stand are seen before what is left of it.
       view.x = 0
@@ -217,7 +193,6 @@ const createFoeView = (foe: Foe) => {
     falter(part: number) {
       figure.cool()
       if (sign) sign.behind.visible = sign.over.visible = false
-      fedUp.visible = false
       ward.visible = false
       const far = 2 + part * 6
       view.x = Math.round(part * STANDS_SHAKES) % 2 ? far : -far
@@ -272,7 +247,7 @@ export const createFoesView = (
   bodyOf: (foe: Foe) => Pressed | null = () => null,
 ): FoesView => {
   preloadOpenSign()
-  preloadGlass([wardGlass, noBootsGlass, ...scrapPictures])
+  preloadGlass([wardGlass, ...scrapPictures])
   const view = new Container()
   const rubbed = createRubbedView()
   const grounds = createGroundsView()
