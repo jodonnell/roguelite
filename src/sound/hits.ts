@@ -1,4 +1,5 @@
-import type { FoeName } from "@/src/sim/foes"
+import { clamp } from "@/src/sim/between"
+import { type FoeName, foes } from "@/src/sim/foes"
 import { madeOf, type Matter } from "@/src/sim/foes/madeOf"
 import { tinkle } from "./glass"
 import { beats, flap, flick, gulp, knock } from "./materials"
@@ -91,6 +92,15 @@ const BODIES: Readonly<Record<Matter, Body>> = {
   },
 }
 
+/** A foe this wide is neither high nor low. */
+const MIDDLING_WIDTH = 80
+
+/** The larger a foe, the lower is all that is heard of its body. */
+export const sized = (synth: Synth, foe: FoeName): Synth => {
+  const high = clamp(Math.sqrt(MIDDLING_WIDTH / foes[foe].width), 0.72, 1.3)
+  return { ...synth, tune: (synth.tune ?? 1) * high }
+}
+
 /** Those that are far louder or softer than others by themselves, as measured. */
 const EVENED: Partial<Record<Matter, number>> = {
   bell: 0.68,
@@ -108,7 +118,8 @@ const LIGHTEST = 0.5
 export const strikeBody = (synth: Synth, foe: FoeName, heft: number) => {
   const matter = madeOf(foe)
   const loud = LIGHTEST + (1 - LIGHTEST) * heft
-  BODIES[matter](softer(synth, loud * (EVENED[matter] ?? 1)), heft)
+  const own = softer(sized(synth, foe), loud * (EVENED[matter] ?? 1))
+  BODIES[matter](own, heft)
   // What is felt more than it is heard: it is under all of them, but only with a weight.
   const from = vary(230 - heft * 90, 0.08)
   const low = { attack: 0.003, length: 0.07 + heft * 0.15 }
