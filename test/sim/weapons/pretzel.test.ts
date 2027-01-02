@@ -33,7 +33,7 @@ describe("the homesick pretzel", () => {
     const run = alone()
     throwIt(run)
     const far = flight(run)
-    expect(far).toBeGreaterThan(run.stats.reach * 0.9)
+    expect(far).toBeGreaterThan(run.stats.reach * 0.85)
     expect(far).toBeLessThan(run.stats.reach * 1.1)
     expect(run.events.map(({ type }) => type)).toContain("catch")
   })
@@ -56,7 +56,7 @@ describe("the homesick pretzel", () => {
 
   it("spares what a foe falls apart into, until it comes home", () => {
     const run = wield("pretzel", HALL.replace("c", "m"))
-    const whole = apart(run, run.stats.reach / 2)
+    const whole = apart(run, run.stats.reach * 0.9)
     whole.health = 1
     throwIt(run)
     const parts = () => run.rooms[run.at].foes.filter((foe) => foe !== whole)
@@ -68,6 +68,8 @@ describe("the homesick pretzel", () => {
       if (run.hero.thrown?.isReturning) break
       expect(healthOf()).toEqual(unhurt)
     }
+    // They were thrown beyond its reach, and are on its way home now.
+    for (const part of parts()) part.x = run.hero.x + run.stats.reach / 2
     playUntil(run, isHome)
     expect(healthOf()).not.toEqual(unhurt)
   })

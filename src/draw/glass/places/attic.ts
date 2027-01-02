@@ -1,29 +1,24 @@
 import type { Mood } from "@/src/draw/moods/mood"
 import { CELL } from "@/src/sim/grid"
-import type { Cells } from "./cells"
-import { type Cut, fan, strips } from "./cuts"
-import { mixed } from "./doors"
-import { dull } from "./recede"
-import { scatter } from "./noise"
-import { ellipse, limb, type Points, type Spans } from "./shapes"
-import type { Cutter, Glass, Sheet } from "./sheet"
-import type { Picture } from "./windows/picture"
-import { stoneOf } from "./slants"
+import type { Cells } from "../cells"
+import { type Cut, fan, strips } from "../cuts"
+import { mixed } from "../doors"
+import { dull, receding } from "../recede"
+import { scatter } from "../noise"
+import { ellipse, limb, type Points, type Spans } from "../shapes"
+import type { Cutter, Glass } from "../sheet"
+import type { Corner, StoneOptions } from "../stone"
+import { shareOf } from "../far"
+import { toLayer } from "../layers"
+import type { Place } from "./place"
+import type { Picture } from "../windows/picture"
+import { stoneOf } from "../slants"
 
 /*
  * Under the Roof, as it is in every one of its rooms: nothing of it is of stone. The far
  * wall is cloth that hangs in swags from the ridge, and the evening sun is behind it.
  * What holds is quilted, dark and teal against that light, and sewn instead of leaded.
  */
-
-/** Which part of the castle that is. */
-const ATTIC = 2
-/** The halls of its lords have no part to lean to, but are up here all the same. */
-const HALLS: readonly string[] = ["dryingLoft", "topDrawer"]
-export const isAttic = (
-  home: number | undefined,
-  name: string | undefined,
-): boolean => home === ATTIC || (name !== undefined && HALLS.includes(name))
 
 type Hue = readonly [hue: number, strength: number, light: number]
 const hueOf = (color: string): Hue => {
@@ -71,12 +66,11 @@ const duskOf = (colors: readonly string[]) => colors.map(atDusk)
 
 const QUILT = ["#2c5a60", "#376a6c", "#254c56", "#6a3c4c", "#3f5a5a"]
 /** The tape along the sides of a quilt, pale enough to be seen against the cloth. */
-export const HEM = ["#cfa584", "#d9b08e", "#c49a7c"]
+const HEM = ["#cfa584", "#d9b08e", "#c49a7c"]
 const OAK = ["#a8714e", "#b67d56", "#986445"]
 
 /** Its moods differ in what is outside, and in nothing that it is made of. */
-export const atticMood = (mood: Mood): Mood => ({
-  ...mood,
+const COLORS: Partial<Mood> = {
   wall: ["#b4586a", "#c2646e", "#a64e66"],
   column: ["#8a5548", "#97604e", "#7c4b42"],
   niche: ["#c8766c", "#d2826e", "#ba6a68"],
@@ -87,7 +81,7 @@ export const atticMood = (mood: Mood): Mood => ({
   prop: ["#704a40", "#7c5446", "#64423c"],
   trinket: ["#4f9294", "#e4c8a8", "#d08078", "#68a8a4"],
   edge: "eaves",
-})
+}
 
 /**
  * From the ridge down to the floor, as the evening sky is. It goes from rose to amber by a
@@ -106,7 +100,7 @@ type Area = Readonly<{ x: number; y: number; width: number; height: number }>
 const SWAG = { high: 250, wide: 900, sag: 150 }
 
 /** Cloth over cloth, each pinned up where the one below it sags. */
-export const cutSwags = (cut: Cutter, area: Area, seed: number) => {
+const cutSwags = (cut: Cutter, area: Area, seed: number) => {
   const count = Math.max(4, Math.round(area.height / SWAG.high))
   const high = area.height / count
   for (let i = count - 1; i >= 0; i -= 1) {
@@ -148,7 +142,7 @@ export const cutSwags = (cut: Cutter, area: Area, seed: number) => {
 /** Slanting patches, and so many pixels from one seam to the next. */
 const PATCH = 168
 const HALF = Math.SQRT1_2
-export const quilted: Cut = (x, y) =>
+const quilted: Cut = (x, y) =>
   Math.floor(((x + y) * HALF) / PATCH) * 211 +
   Math.floor(((x - y) * HALF) / PATCH) +
   40_000
@@ -156,7 +150,7 @@ export const quilted: Cut = (x, y) =>
 const STITCH = { long: 20, apart: 36, wide: 5, inside: 13 }
 
 /** Two rows of stitches along each seam, as far as stone is near the open. */
-export const cutStitches = (sheet: Sheet, cells: Cells, hasStairs: boolean) => {
+const cutStitches = ({ sheet, cells, hasStairs }: StoneOptions) => {
   const whole = stoneOf(cells, hasStairs)
   const isNear = (x: number, y: number) => {
     const [column, row] = [Math.floor(x / CELL), Math.floor(y / CELL)]
@@ -208,13 +202,13 @@ export const cutStitches = (sheet: Sheet, cells: Cells, hasStairs: boolean) => {
 }
 
 /** What a room cuts for itself, in the colors of the evening. */
-export const inDusk =
+const inDusk =
   (cut: Cutter): Cutter =>
   (points, glass) =>
     cut(points, { ...glass, colors: duskOf(glass.colors) })
 
 /** The same window, with the evening behind it. */
-export const eveningOf = (picture: Picture): Picture => ({
+const eveningOf = (picture: Picture): Picture => ({
   ...picture,
   draw: (cut, outline) => picture.draw(inDusk(cut), outline),
 })
@@ -222,33 +216,12 @@ export const eveningOf = (picture: Picture): Picture => ({
 /** What a room says is the wall is so large a part of it. */
 const WALL_PART = 0.13
 
-/**
- * What a room cuts for itself, in the colors of the evening. Its own wall is left out, as
- * the cloth hangs there.
- */
-export const atTwilight =
-  (cut: Cutter, cells: Cells): Cutter =>
-  (points: Points, glass: Glass) => {
-    const reach = (at: 0 | 1) => {
-      const along = points.filter((_, i) => i % 2 === at)
-      return Math.max(...along) - Math.min(...along)
-    }
-    const part = (reach(0) * reach(1)) / (cells.width * cells.height)
-    // Walls are boxes. Drapes and frames aren't, however large they are.
-    if (part > WALL_PART && points.length === 8 && !glass.shines) return
-    cut(points, { ...glass, colors: duskOf(glass.colors) })
-  }
+/** Walls are boxes. Drapes and frames aren't, however large they are. */
+const isWall = (points: Points, { shines }: Glass, cells: Cells) =>
+  !shines && points.length === 8 && shareOf(points, cells) > WALL_PART
 
 /** A straight brace in a corner under a ceiling, and the cloth that is nailed to it. */
-export const cutBrace = (
-  cut: Cutter,
-  {
-    x,
-    y,
-    way,
-    reach,
-  }: Readonly<{ x: number; y: number; way: 1 | -1; reach: number }>,
-) => {
+const cutBrace = (cut: Cutter, { x, y, way, reach }: Corner) => {
   cut([x, y, x + way * reach * 0.94, y, x, y + reach * 0.94], {
     colors: ["#7a3f54", "#864858"],
     light: 0.3,
@@ -284,13 +257,13 @@ export const cutSun = (cut: Cutter, size: number) => {
 }
 
 /** So far aside of its usual place is the sun, which makes its rays low ones. */
-export const LOW_SUN = 2.4
+const LOW_SUN = 2.4
 
 /** A pair of them comes down from each ridge, one to so many cells. */
 const RAFTER = { across: 32, down: 18, foot: 13 }
 
 /** The great timbers between the cloth and the room, each pair like a tent. */
-export const cutRafters = (
+const cutRafters = (
   cut: Cutter,
   place: (x: number, y: number) => Readonly<{ x: number; y: number }>,
   cells: Cells,
@@ -315,4 +288,34 @@ export const cutRafters = (
       }
     }
   }
+}
+
+export const attic: Place = {
+  // The halls of its lords have no part to lean to, but are up here all the same.
+  halls: ["dryingLoft", "topDrawer"],
+  colors: COLORS,
+  wall({ sheets, cells, seed, ...area }) {
+    cutSwags(sheets.wall.cut, area, seed)
+    cutRafters(
+      receding(sheets.wall.cut),
+      (x, y) => toLayer("wall", cells, x, y),
+      cells,
+    )
+  },
+  isWall,
+  window: eveningOf,
+  tint: inDusk,
+  stone: {
+    cut: quilted,
+    // Patches are larger than stones, and are to be known in the dark too.
+    mass: [0, 0.4, 0.36, 0.3, 0.24],
+    unlit: 0.85,
+    duller: 0.25,
+    hem: { colors: HEM, light: 0.84 },
+    corner: cutBrace,
+    hasNiches: false,
+    hasCracks: false,
+    inside: cutStitches,
+  },
+  sunAside: LOW_SUN,
 }

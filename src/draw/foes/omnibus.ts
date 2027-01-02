@@ -1,9 +1,8 @@
-import { ASK } from "@/src/sim/foes/ask"
 import { snapOf } from "@/src/sim/foes/omnibus"
 import { between, line, round, spot, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
-import { creep, easeOut, overshoot } from "../pose"
+import { creep, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 
 const LEAF = "#44b04c"
@@ -256,7 +255,7 @@ const eyesIn = (look: Look, height: number, pupil?: string): Glass => [
 /** How far out its jaws are in a snap, which is as far as it hurts. */
 const SNAPS_BY = 164
 /** Whatever is only seen when it opens its mouth. */
-const SHUT = {
+export const SHUT = {
   teeth: { y: -10 },
   lowTeeth: { y: 10 },
   topTeeth: { y: -12 },
@@ -267,7 +266,9 @@ const SHUT = {
 
 /** Three old books bound up in one strap, that go everywhere together. */
 export const omnibus: FoeGlass = {
-  scale: 0.59,
+  scale: 1.04,
+  // It hardly notices most of what hits it.
+  gives: 0.45,
   trick: ["strap"],
   parts: {
     farBoot: { at: [-34, -38], glass: boot },
@@ -445,59 +446,14 @@ export const omnibus: FoeGlass = {
         top: { x: -7, turn: 0.07 },
       },
     },
-    // It presses itself together like a spring, and the strap bulges.
-    windup: {
-      pose: {
-        ...SHUT,
-        farBoot: { x: -14, y: 14, tall: -0.38 },
-        nearBoot: { x: 14, y: 14, tall: -0.38 },
-        low: { y: 14, wide: 0.12, tall: -0.12 },
-        middle: { tall: -0.16, x: 7 },
-        top: { tall: -0.18, x: -9, turn: 0.05 },
-        strap: { tall: -0.12, wide: 0.35 },
-        tongue: { wide: -0.2 },
-      },
-      steps: 36,
-      ease: creep,
-    },
-    // In the air it comes apart as far as the strap lets it.
-    strike: {
-      pose: {
-        ...SHUT,
-        all: { turn: 0.04 },
-        farBoot: { turn: 0.55, y: -20, tall: -0.2 },
-        nearBoot: { turn: -0.3, y: -20, tall: -0.2 },
-        low: { y: 22, turn: 0.04 },
-        middle: { y: -14, turn: -0.09 },
-        top: { y: 0, turn: -0.05 },
-        strap: { tall: 0.12, wide: -0.2 },
-        teeth: {},
-        lowTeeth: {},
-      },
-      steps: 6,
-    },
-    rest: {
-      pose: {
-        ...SHUT,
-        farBoot: { x: -16, turn: 0.7, y: 4 },
-        nearBoot: { x: 16, turn: -0.7, y: 4 },
-        low: { y: 20, tall: -0.05 },
-        middle: { x: 10, turn: 0.05 },
-        top: { x: -16, turn: -0.09, tall: -0.05 },
-        strap: { tall: -0.02, turn: -0.03 },
-        tongue: { turn: 0.5 },
-      },
-      steps: 10,
-      ease: easeOut,
-    },
     // It opens at the top like a chest, and draws back what is going to bite.
-    "windup snap": {
+    windup: {
       pose: {
         ...SHUT,
         farBoot: { x: -10, turn: 0.1 },
         nearBoot: { x: 10, turn: -0.12 },
         low: { turn: -0.05 },
-        middle: { x: -16, turn: -0.03 },
+        middle: { x: -10, turn: -0.03 },
         top: { x: -9, turn: -0.265 },
         topTeeth: {},
         jawTeeth: {},
@@ -509,7 +465,7 @@ export const omnibus: FoeGlass = {
       ease: creep,
     },
     // Out it goes, and shuts at the end of its way.
-    "strike snap": {
+    strike: {
       pose: {
         ...SHUT,
         farBoot: { x: -18, turn: 0.3 },
@@ -527,7 +483,7 @@ export const omnibus: FoeGlass = {
       steps: 4,
     },
     // There it lies, with its tongue hanging out.
-    "rest snap": {
+    rest: {
       pose: {
         ...SHUT,
         farBoot: { x: -8, turn: 0.2 },
@@ -545,44 +501,28 @@ export const omnibus: FoeGlass = {
     },
   },
   stirs({ foe, time, walked }) {
-    const { mood, moodSteps, attack } = foe
-    const step = Math.sin(walked / 9) * 0.45
-    const breath = Math.sin(time * 0.08)
-    const isCalm = mood === "idle"
-    const pant = mood === "rest" ? Math.sin(time * 0.18) * 0.03 : 0
-    /** In the air its covers flap, and its boots kick. */
-    const flap =
-      mood === "strike" && attack !== "snap" ? Math.sin(moodSteps * 0.42) : 0
-    // Before it slams down, all of it shakes, more and more, and its covers gape.
-    const isSlam = attack === ASK && mood === "windup"
-    const rage = isSlam ? Math.min(1, moodSteps / 40) : 0
-    const shake = Math.sin(moodSteps * 1.3) * rage
+    const isCalm = foe.mood === "idle"
+    // From one boot to the other, and the floor feels each.
+    const step = Math.sin(walked / 17)
+    const breath = Math.sin(time * 0.05)
+    const pant = foe.mood === "rest" ? Math.sin(time * 0.14) * 0.03 : 0
     const out = snapOf(foe)
     // It licks its lips now and then.
-    const lick = isCalm ? Math.max(0, Math.sin(time * 0.05)) ** 8 : 0
+    const lick = isCalm ? Math.max(0, Math.sin(time * 0.04)) ** 8 : 0
     return {
-      all: { x: shake * 7, turn: shake * 0.04 },
-      farBoot: { turn: step + flap * 0.35 },
-      nearBoot: { turn: -step - flap * 0.35 },
-      low: {
-        y: isCalm ? Math.abs(step) * -10 : 0,
-        turn: isCalm ? step * 0.08 : 0,
-      },
+      all: { turn: isCalm ? step * 0.045 : 0 },
+      farBoot: { turn: step * 0.3, y: isCalm ? Math.min(0, step) * 9 : 0 },
+      nearBoot: { turn: -step * 0.3, y: isCalm ? Math.min(0, -step) * 9 : 0 },
       // It mutters: the books shift against each other.
       middle: {
-        x: (isCalm ? breath * 5 : 0) + out * SNAPS_BY,
-        y: isCalm ? -2 - breath * 2 : flap * 5,
-        turn: flap * 0.05 + (isCalm ? step * 0.12 : 0),
+        x: (isCalm ? breath * 3 - step * 4 : 0) + out * SNAPS_BY,
+        y: isCalm ? -1 - breath : 0,
       },
       top: {
-        x: isCalm ? -breath * 6 : 0,
+        x: isCalm ? -breath * 4 - step * 5 : 0,
         tall: pant,
-        turn:
-          breath * (isCalm ? 0.035 : 0.015) -
-          flap * 0.07 +
-          rage * 0.1 -
-          lick * 0.09,
-        y: -rage * 16 - lick * 3,
+        turn: breath * 0.015 - lick * 0.09,
+        y: lick * -3,
       },
       bellows: { wide: out * 1.1 },
       tongue: { wide: lick * 0.25 },

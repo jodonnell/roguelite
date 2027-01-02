@@ -22,6 +22,15 @@ import type { QuirkLook } from "./look"
 /** Lords bring their own: see `lords/`. */
 const SHAPES: Readonly<Record<FoeName, HatOf>> = {
   ...ofLords("hat"),
+  /** The dot of an i. */
+  alphabite: ([ink]) => [
+    {
+      points: [-23, -2, -25, -14, -14, -27, 0, -31, 14, -27, 25, -14, 23, -2],
+      colors: [ink],
+      outer: 4,
+      light: 1.2,
+    },
+  ],
   /** The hoop of a racket, with its strings. */
   battledore: ([wood, light, string, grip]) => [
     {

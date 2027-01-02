@@ -1,5 +1,6 @@
+import { SHUT } from "../foes/omnibus"
 import { line } from "../glass/brush"
-import { overshoot } from "../pose"
+import { easeOut, overshoot } from "../pose"
 import { dress, GOLD } from "./dress"
 
 const NAVY = "#4a72ec"
@@ -56,12 +57,46 @@ export const omnibus = dress("omnibus", {
     // For its leap it presses itself even flatter.
     "windup trick": {
       pose: {
+        ...SHUT,
+        farBoot: { x: -14, y: 14, tall: -0.38 },
+        nearBoot: { x: 14, y: 14, tall: -0.38 },
+        tongue: { wide: -0.2 },
         low: { y: 14, wide: 0.08, tall: -0.18 },
         middle: { tall: -0.24, x: 7 },
         top: { tall: -0.24, x: -9, turn: 0 },
         strap: { tall: -0.2, wide: 0.45 },
       },
       steps: 24,
+    },
+    // In the air it comes apart as far as the strap lets it.
+    "strike trick": {
+      pose: {
+        ...SHUT,
+        all: { turn: 0.04 },
+        farBoot: { turn: 0.55, y: -20, tall: -0.2 },
+        nearBoot: { turn: -0.3, y: -20, tall: -0.2 },
+        low: { y: 22, turn: 0.04 },
+        middle: { y: -14, turn: -0.09 },
+        top: { y: 0, turn: -0.05 },
+        strap: { tall: 0.12, wide: -0.2 },
+        teeth: { y: 0 },
+        lowTeeth: { y: 0 },
+      },
+      steps: 6,
+    },
+    "rest trick": {
+      pose: {
+        ...SHUT,
+        farBoot: { x: -16, turn: 0.7, y: 4 },
+        nearBoot: { x: 16, turn: -0.7, y: 4 },
+        low: { y: 20, tall: -0.05 },
+        middle: { x: 10, turn: 0.05 },
+        top: { x: -16, turn: -0.09, tall: -0.05 },
+        strap: { tall: -0.02, turn: -0.03 },
+        tongue: { turn: 0.5 },
+      },
+      steps: 10,
+      ease: easeOut,
     },
     // Blown wide open, at the wrong page.
     "rest dazed": {
@@ -76,7 +111,7 @@ export const omnibus = dress("omnibus", {
     },
     rest: { pose: { laurels: { turn: 0.22, y: 8 } } },
   },
-  fits: 0.91,
+  fits: 0.93,
   glow: { color: "#4a6ad0", floor: "#ffd06a" },
   splinters: [NAVY, IVORY, "#a8e4ff", "#fff0c4", GOLD],
 })

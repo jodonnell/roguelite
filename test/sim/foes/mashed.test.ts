@@ -57,7 +57,7 @@ describe("a foe that is hit without end", () => {
 
   it("still reels from the first blows", () => {
     const run = runIn(ROOM)
-    const foe = createFoe("omnibus", 1, run.hero.x + 110, run.hero.y)
+    const foe = createFoe("sloshpot", 1, run.hero.x + 110, run.hero.y)
     run.rooms[run.at].foes = [foe]
     foe.health = 1e6
     let reeled = 0

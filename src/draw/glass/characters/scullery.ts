@@ -168,75 +168,6 @@ const pan = (cut: Cutter, x: number, y: number, size: number) => {
   })
 }
 
-/** Small pictures in blue on white, of what giants wash up after. */
-const PICTURES: readonly ((cut: Cutter, x: number, y: number) => void)[] = [
-  // A fish
-  (cut, x, y) => {
-    cut(ellipse(x - 8, y, 26, 14, 14), paint)
-    cut([x + 14, y, x + 36, y - 16, x + 30, y, x + 36, y + 16], paint)
-  },
-  // A tulip
-  (cut, x, y) => {
-    cut([x - 3, y, x + 3, y, x + 3, y + 36, x - 3, y + 36], paint)
-    cut(
-      [
-        x - 18,
-        y - 30,
-        x - 8,
-        y - 16,
-        x,
-        y - 32,
-        x + 8,
-        y - 16,
-        x + 18,
-        y - 30,
-        x + 16,
-        y + 2,
-        x,
-        y + 10,
-        x - 16,
-        y + 2,
-      ],
-      paint,
-    )
-    cut([x + 4, y + 30, x + 24, y + 4, x + 20, y + 26], paint)
-  },
-  // A ship
-  (cut, x, y) => {
-    cut([x - 32, y + 12, x + 34, y + 12, x + 20, y + 30, x - 22, y + 30], paint)
-    cut([x - 2, y - 34, x - 2, y + 6, x - 28, y + 6], paint)
-    cut([x + 4, y - 26, x + 28, y + 6, x + 4, y + 6], paint)
-  },
-]
-/** Where a tile has a picture, in tiles */
-const PAINTED_TILES = [
-  [2, 3],
-  [10, 3],
-  [12, 5],
-  [3, 10],
-
-  [13, 9],
-  [9, 12],
-  [3, 8],
-  [12, 14],
-  [14, 11],
-  [9, 15],
-  [15, 14],
-  [28, 13],
-  [27, 15],
-  [29, 16],
-  [14, 16],
-  [12, 2],
-  [2, 13],
-
-  [5, 11],
-] as const
-
-const tile = (cut: Cutter, x: number, y: number, which: number) => {
-  cut(box(x + 7, y + 7, 106, 106), { ...glaze, light: 0.42, lead: 4 })
-  PICTURES[which](cut, x + 60, y + 60)
-}
-
 /** It fell asleep over the washing up. */
 const moon = (cut: Cutter) => {
   const { x, y } = MOON
@@ -285,19 +216,6 @@ export const scullery: Character = {
   shine: { x: 2310, y: 1500 },
   sun: { x: 1650, y: 300 },
   back(cut) {
-    // Tiles, and here and there one with a picture on it
-    cut(box(60, 60, 3720, 1980), {
-      colors: TILES,
-      // The moon shines in, and the farther up the tower, the darker it is.
-      light: (x, y) =>
-        0.3 +
-        0.26 * Math.exp(-((x - MOON.x) ** 2 + (y - MOON.y) ** 2) / 1100 ** 2),
-      unlit: 0.62,
-      cut: (x, y) => Math.floor(y / 120) * 97 + Math.floor(x / 120),
-      inner: 2.2,
-    })
-    for (const [i, [x, y]] of PAINTED_TILES.entries())
-      tile(cut, x * 120, y * 120, i % PICTURES.length)
     // The window over the sink, with the moon in it
     cut(arch(2310, 1800, 720, 580), {
       colors: WOOD,
@@ -365,7 +283,7 @@ export const scullery: Character = {
         {
           colors,
           light: 0.56,
-          unlit: 0.6,
+          unlit: 0.36,
           cut: (px, py) =>
             Math.floor((px - x) / 37) * 12 + Math.floor((py - 660) / 37),
         },

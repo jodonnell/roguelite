@@ -1,10 +1,14 @@
+import { CELL } from "@/src/sim/grid"
 import { type Cut, fan } from "../cuts"
 import { mixed } from "../doors"
+import { toRoom } from "../layers"
 import { scatter } from "../noise"
 import { box, ellipse, limb, type Points } from "../shapes"
+import { FAR_PART, shareOf } from "../far"
 import type { Cutter, Glass } from "../sheet"
+import { type Corner } from "../stone"
 import type { Picture } from "../windows/picture"
-import type { Place, WallOptions } from "./place"
+import type { Place, Wall } from "./place"
 
 /*
  * The library at midnight. Everything in it is tall, straight and blue: cases of books go
@@ -113,10 +117,11 @@ const shelf = (
 }
 
 const bookcase = (
-  { cut, y, height, seed }: WallOptions,
+  { sheets, y, height, seed }: Wall,
   left: number,
   right: number,
 ) => {
+  const { cut } = sheets.wall
   cut(box(left, y, right - left, height), { ...GAP, colors: SHADE })
   for (let foot = y + height - 80; foot > y; foot -= SHELF) {
     shelf(cut, left, right, foot, seed + Math.round(foot + left))
@@ -125,11 +130,8 @@ const bookcase = (
 }
 
 /** Between two cases one sees far: case behind case, and moonlight at the end of it. */
-const aisle = (
-  { cut, y, height }: WallOptions,
-  left: number,
-  right: number,
-) => {
+const aisle = ({ sheets, y, height }: Wall, left: number, right: number) => {
+  const { cut } = sheets.wall
   const bottom = y + height
   const middle = (left + right) / 2
   cut(box(left, y, right - left, height), {
@@ -170,8 +172,14 @@ const aisle = (
     cut(limb([railAt(side, 0), foot, railAt(side, 1), top], [6]), wood)
 }
 
-const wall = (options: WallOptions) => {
-  const { cut, x, y, width, height, seed, isOpen } = options
+const wall = (options: Wall) => {
+  const { sheets, cells, x, y, width, height, seed } = options
+  const { cut } = sheets.wall
+  const isOpen = (px: number, py: number) => {
+    const spot = toRoom("wall", cells, px, py)
+    const cell = [Math.floor(spot.x / CELL), Math.floor(spot.y / CELL)] as const
+    return cells.at(...cell) === "empty"
+  }
   const count = Math.max(1, Math.round(width / BAY))
   const bay = width / count
   const first = Math.floor(scatter(seed, 5) * AISLE_IN)
@@ -254,7 +262,7 @@ const kindOf = (colors: readonly string[], shines: boolean) => {
   const isGreen = green > blue * 1.02 && green > red * 1.15
   return isGreen && strong > (shines ? 70 : 20) ? LAMPLIGHT : null
 }
-const tint = (glass: Glass): Glass => {
+const tinted = (glass: Glass): Glass => {
   const { colors, shines = false } = glass
   const kind = kindOf(colors, shines)
   return {
@@ -266,6 +274,23 @@ const tint = (glass: Glass): Glass => {
       const own = light > 120 ? like(PALE, light * 0.8) : like(MIDNIGHT, light)
       return mixed(own, color, KEEPS)
     }),
+  }
+}
+
+/** So many steps, each as wide as it is high, lead from a wall to its ceiling. */
+const CORNICE = { steps: 3, size: 26 }
+
+const cutCornice = (cut: Cutter, { x, y, way, mood }: Corner) => {
+  const { steps, size } = CORNICE
+  for (let step = 1; step <= steps; step += 1) {
+    const wide = size * step
+    const high = size * (steps + 1 - step) * 1.5
+    cut(box(way > 0 ? x : x - wide, y, wide, high), {
+      colors: mood.prop,
+      light: 0.34 + step * 0.04,
+      unlit: 0.7,
+      lead: 5,
+    })
   }
 }
 
@@ -282,12 +307,16 @@ export const quietFloor: Place = {
     trinket: ["#2fa870", "#c89a40", "#4a68c0"],
     edge: "eaves",
   },
-  // The sides of cases: long boards, and nothing across them.
-  stoneCut: (x, y) => Math.floor(x / 90) * 40 + Math.floor((y + 5000) / 720),
-  isStraight: true,
+  wall,
+  isWall: (points, _, cells) => shareOf(points, cells) >= FAR_PART,
+  window: () => window,
+  whereNone: "window",
+  tint: (cut) => (points, glass) => cut(points, tinted(glass)),
+  stone: {
+    // The sides of cases: long boards, and nothing across them.
+    cut: (x, y) => Math.floor(x / 90) * 40 + Math.floor((y + 5000) / 720),
+    corner: cutCornice,
+  },
   boards: ["#4a64ac", "#546eb6"],
   hasGreenLamps: true,
-  wall,
-  window,
-  tint,
 }

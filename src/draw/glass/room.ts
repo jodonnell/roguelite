@@ -3,16 +3,6 @@ import type { Mood } from "@/src/draw/moods/mood"
 import { CELL, type Grid } from "@/src/sim/grid"
 import type { RoomName } from "@/src/sim/rooms"
 import type { Plan } from "@/src/sim/rooms/template"
-import {
-  atTwilight,
-  atticMood,
-  cutRafters,
-  cutSwags,
-  eveningOf,
-  inDusk,
-  isAttic,
-  LOW_SUN,
-} from "./attic"
 import { type Cells, createCells, isSlant } from "./cells"
 import { characters } from "./characters"
 import type { Character } from "./characters/character"
@@ -21,11 +11,12 @@ import { shards } from "./cuts"
 import { cutDeck, cutDeckEdge } from "./decks"
 import { cutWays, lanternsOf, type Way } from "./doors"
 import { type Footing, planFootings } from "./footing"
+import { farBehind } from "./far"
 import { cutFront } from "./front"
 import { greats } from "./greats"
 import { cutHall } from "./hall"
 import { atNight, createTally, cutHomeWindows, frontOf, nightly } from "./homes"
-import { layerArea, type LayerName, toLayer, toRoom } from "./layers"
+import { layerArea, type LayerName, toLayer } from "./layers"
 import { scatter } from "./noise"
 import {
   arch,
@@ -36,9 +27,8 @@ import {
   type Points,
   spansOf,
 } from "./shapes"
-import { places } from "./places"
+import { placeOf } from "./places"
 import { lifting, receding } from "./recede"
-import type { Place } from "./places/place"
 import { createSheet, type Glass, type Cutter, type Sheet } from "./sheet"
 import { cutLips, cutStone } from "./stone"
 import { type Bay, cutWall } from "./wall"
@@ -219,10 +209,12 @@ const cutWindow = (
   picture: Picture,
   mood: Mood,
   place: Spot & Readonly<{ scale: number }>,
+  /** What the part of the castle does to the colors of all that is cut. */
+  glaze: (cut: Cutter) => Cutter,
 ) => {
   const { x, y, scale } = place
   const { width, height } = picture
-  const cutFrame = receding(sheet.cutterAt({ x, y, scale }))
+  const cutFrame = receding(glaze(sheet.cutterAt({ x, y, scale })))
   cutFrame(outlineOf(picture, 26), {
     colors: mood.column,
     light: 0.6,
@@ -238,7 +230,7 @@ const cutWindow = (
   const clip = spansOf(
     outline.map((value, i) => value * scale + (i % 2 ? y : x)),
   )
-  const cutPicture = receding(sheet.cutterAt({ x, y, scale, clip }))
+  const cutPicture = receding(glaze(sheet.cutterAt({ x, y, scale, clip })))
   picture.draw(
     (points, glass) =>
       cutPicture(points, {
@@ -364,53 +356,6 @@ const moodAt = (mood: Mood, home: number | undefined): Mood => {
   }
 }
 
-/** What takes up so much of a room is its far wall, or the sky. */
-const FAR_PART = 0.25
-
-/**
- * The great fields that a room cuts for itself go on the sheet of the far wall, so that
- * they are farther away than what stands before them. All is cut in pixels of the room.
- */
-const farBehind =
-  (
-    near: Cutter,
-    far: Cutter,
-    cells: Cells,
-    note: (points: Points, glass: Glass, isFar: boolean) => void,
-  ): Cutter =>
-  (points, glass) => {
-    const reach = (at: 0 | 1) => {
-      const along = points.filter((_, i) => i % 2 === at)
-      return Math.max(...along) - Math.min(...along)
-    }
-    const part = (reach(0) * reach(1)) / (cells.width * cells.height)
-    note(points, glass, part >= FAR_PART)
-    if (part < FAR_PART) return near(points, glass)
-    const { cut, light } = glass
-    const moved: number[] = []
-    for (let i = 0; i < points.length; i += 2) {
-      const { x, y } = toLayer("wall", cells, points[i], points[i + 1])
-      moved.push(x, y)
-    }
-    /** Asks for a place of the room what is asked for a place on the sheet. */
-    const fromWall =
-      <Value>(ask: (x: number, y: number) => Value) =>
-      (px: number, py: number) => {
-        const { x, y } = toRoom("wall", cells, px, py)
-        return ask(x, y)
-      }
-    far(moved, {
-      ...glass,
-      ...(cut && { cut: fromWall(cut) }),
-      ...(typeof light === "function" && { light: fromWall(light) }),
-    })
-  }
-
-const tinted =
-  (cut: Cutter, { tint }: Place): Cutter =>
-  (points, glass) =>
-    cut(points, tint(glass))
-
 /** In parts of its full size. Smaller than the last, the window of a part isn't there. */
 const FREE_SIZES = [1, 0.85, 0.7, 0.55, 0.45]
 /** So much of its worth it loses with each thing before it. */
@@ -513,13 +458,12 @@ export const cutRoom = ({
     stone: character.stone ?? moods[moodName].stone,
   }
   /** What its part is built of, if that is the same in all of its rooms. */
-  const built = home === undefined ? undefined : places[home]
-  const isSewn = isAttic(home, name)
-  const moodOf = (): Mood => {
-    if (built) return { ...painted, ...built.colors }
-    return isSewn ? atticMood(moods[moodName]) : moodAt(painted, home)
-  }
-  const mood = moodOf()
+  const built = placeOf(home, name)
+  const mood: Mood = built
+    ? { ...painted, ...built.colors }
+    : moodAt(painted, home)
+  const same = (cut: Cutter) => cut
+  const { tint = same, glaze = same } = built ?? {}
   const hasWindow = character.window !== null
   const sheetOf = (layer: LayerName) => {
     const { width, height } = layerArea(layer, cells)
@@ -531,7 +475,8 @@ export const cutRoom = ({
     ground: sheetOf("ground"),
     front: sheetOf("front"),
   }
-  const picture: Picture = built?.window ?? windows[character.window ?? window]
+  const usual: Picture = windows[character.window ?? window]
+  const picture = built?.window?.(usual) ?? usual
   const great = (looks?.greats ?? []).filter(({ word }) => greats[word])
   const isAtGreat = (px: number, py: number) =>
     great.some(
@@ -564,20 +509,7 @@ export const cutRoom = ({
     0.16 *
       Math.exp(-((x - onWall.x) ** 2 / 420000 + (y - onWall.y) ** 2 / 200000))
   const { x, y, width, height } = layerArea("wall", cells)
-  const isOpen = (px: number, py: number) => {
-    const spot = toRoom("wall", cells, px, py)
-    const cell = [Math.floor(spot.x / CELL), Math.floor(spot.y / CELL)] as const
-    return cells.at(...cell) === "empty"
-  }
-  if (built) built.wall({ cut: wall.cut, x, y, width, height, seed, isOpen })
-  else if (isSewn) {
-    cutSwags(wall.cut, { x, y, width, height }, seed)
-    cutRafters(
-      receding(wall.cut),
-      (px, py) => toLayer("wall", cells, px, py),
-      cells,
-    )
-  } else
+  const cutPlain = () =>
     wall.cut(box(x, y, width, height), {
       colors: mood.wall,
       light: wallLight,
@@ -585,8 +517,12 @@ export const cutRoom = ({
       cut: shards(118, seed),
       inner: 2,
     })
+  if (built) {
+    const area = { x, y, width, height }
+    built.wall({ ...area, cells, seed, sheets, isTaken: isAtWindow, cutPlain })
+  } else cutPlain()
   const behind = receding(wall.cut)
-  if (hasNave && !built && !isSewn) {
+  if (hasNave && !built) {
     const bays = findBays(cells, isAtWindow).map((bay) => {
       const from = toLayer("wall", cells, bay.x - bay.width / 2, bay.ceiling)
       const to = toLayer("wall", cells, bay.x + bay.width / 2, bay.floor)
@@ -606,11 +542,8 @@ export const cutRoom = ({
     })
   }
   if (hasWindow) {
-    cutWindow(wall, isSewn ? eveningOf(picture) : picture, mood, {
-      ...place,
-      x: onWall.x,
-      y: onWall.y + half.y,
-    })
+    const at = { ...place, x: onWall.x, y: onWall.y + half.y }
+    cutWindow(wall, picture, mood, at, glaze)
   }
 
   const inHall = receding(sheets.hall.cut)
@@ -650,8 +583,6 @@ export const cutRoom = ({
       (one) => one.row === row && one.column >= from && one.column < to,
     )?.word
   const tally = createTally(cells)
-  /** What a room has for a far wall is left out where its part has one. */
-  const far: Cutter = built ? () => {} : wall.cut
   let hasOwnLight = false
   const note: typeof tally.note = (points, glass, isFar) => {
     tally.note(points, glass, isFar)
@@ -661,18 +592,22 @@ export const cutRoom = ({
     const size = (wide * (bottom - top)) / CELL ** 2
     if (glass.shines && size > LARGE_SHINE) hasOwnLight = true
   }
-  const back = receding(farBehind(ground.cut, far, cells, note))
+  const back = receding(glaze(farBehind(ground.cut, wall.cut, cells, note)))
   const leaning = (cut: Cutter) =>
-    home === undefined ? cut : nightly(cut, home)
-  const ofPart = () => {
-    if (built) return tinted(back, built)
-    return isSewn ? atTwilight(back, cells) : leaning(back)
-  }
-  character.back?.(ofPart(), seed)
+    home === undefined || built ? tint(cut) : nightly(cut, home)
+  /** What a room has for a far wall is left out where its part has one. */
+  const isLeftOut = (points: Points, glass: Glass) =>
+    !character.keepsWalls && built?.isWall(points, glass, cells)
+  character.back?.((points, glass) => {
+    if (!isLeftOut(points, glass)) leaning(back)(points, glass)
+    else note(points, glass, true)
+  }, seed)
   const { windowsAt } = character
   /** The middle of what shines, and where that light comes from. */
   let light: Spot & { sun?: Spot } = { ...middle, sun: character.sun }
-  if (built && !hasWindow && !hasOwnLight && windowsAt?.length !== 0) {
+  const hasFreeWindow =
+    built?.whereNone === "window" && !hasWindow && !hasOwnLight
+  if (hasFreeWindow && windowsAt?.length !== 0) {
     const thingsAt = (column: number, row: number) =>
       isAtGreat((column + 0.5) * CELL, (row + 0.5) * CELL)
         ? 60
@@ -682,11 +617,11 @@ export const cutRoom = ({
       const onFarWall = toLayer("wall", cells, spot.x, spot.y)
       const up = (picture.height * spot.scale) / 2
       light = { x: spot.x, y: spot.y - up }
-      cutWindow(wall, picture, mood, { ...spot, ...onFarWall })
+      cutWindow(wall, picture, mood, { ...spot, ...onFarWall }, glaze)
     }
   }
   // With a nave there are windows enough.
-  if (home !== undefined && !built && !hasNave && !hasWindow) {
+  if (home !== undefined && !built?.whereNone && !hasNave && !hasWindow) {
     const thingsAt = (column: number, row: number) =>
       isAtGreat((column + 0.5) * CELL, (row + 0.5) * CELL)
         ? 60
@@ -707,11 +642,8 @@ export const cutRoom = ({
           colors: built?.boards ?? boards,
         })
   }
-  const own = (cut: Cutter) => {
-    if (built) return tinted(cut, built)
-    return isSewn ? inDusk(cut) : cut
-  }
-  character.holds?.(own(honest(cells, ground.cut, receding(ground.cut))), seed)
+  const solid = glaze(ground.cut)
+  character.holds?.(tint(honest(cells, solid, receding(solid))), seed)
   // Those farther up lie in front of what holds those below.
   for (const footing of footings.toReversed()) {
     const { from, to, row } = footing
@@ -733,15 +665,11 @@ export const cutRoom = ({
     seed,
     hasStairs: looks?.slopes === "stairs",
     hasNiches: character.hasRoses ?? true,
-    stoneCut: built?.stoneCut ?? character.stoneCut,
-    isStraight: built?.isStraight,
-    isSewn,
+    stoneCut: character.stoneCut,
+    look: built?.stone,
   }
   cutStone(stone)
-  character.front?.(
-    own(honest(cells, lifting(ground.cut), receding(ground.cut))),
-    seed,
-  )
+  character.front?.(tint(honest(cells, lifting(solid), receding(solid))), seed)
   cutLips(stone)
   for (const footing of footings) cutDeckEdge(ground.cut, footing)
   cutWays(ground.cut, mood, ways)
@@ -765,7 +693,7 @@ export const cutRoom = ({
 
   // From one side, so that the beams cross the wall beside the window.
   const side = scatter(seed, 3) < 0.5 ? -1 : 1
-  const aside = side * (480 + scatter(seed, 4) * 320) * (isSewn ? LOW_SUN : 1)
+  const aside = side * (480 + scatter(seed, 4) * 320) * (built?.sunAside ?? 1)
   return {
     sheets,
     sun: light.sun ?? {

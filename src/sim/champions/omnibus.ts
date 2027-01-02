@@ -43,12 +43,13 @@ const isHome = (foe: Foe) => (shot: Run["shots"][number]) =>
 export const omnibus: Champion = {
   name: "The Complete Works",
   greeting: "In eleven volumes. Sit down.",
-  size: 1.4,
+  size: 1.12,
   crown: 30,
-  health: 5.4,
+  health: 3.8,
   chances: 3,
   gold: 50,
-  traits: { softness: softWhenDazed },
+  // It is bound in cloth, and lighter than others of its kind.
+  traits: { weight: 2.2, softness: softWhenDazed },
   minds(foe, run) {
     const home = run.shots.filter(isHome(foe))
     if (home.length === 0) return
