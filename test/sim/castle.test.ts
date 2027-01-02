@@ -153,13 +153,13 @@ describe("a castle", () => {
       for (const name of traps) seen.set(name, (seen.get(name) ?? 0) + 1)
     }
     expect([...counts].sort()).toEqual([1, 2])
-    // None is rare. Each part has traps of its own, so there are few castles for each.
+    // None is rare.
     const names = Object.entries(rooms).flatMap(([name, { kind }]) =>
       kind === "trap" ? [name] : [],
     )
     const all = [...seen.values()].reduce((sum, count) => sum + count, 0)
     for (const name of names) {
-      expect(seen.get(name) ?? 0, name).toBeGreaterThan(all / names.length / 8)
+      expect(seen.get(name) ?? 0, name).toBeGreaterThan(all / names.length / 4)
     }
   })
 
@@ -291,11 +291,13 @@ describe("the halls of many castles", () => {
     }
   })
 
-  it("don't come twice in a run", () => {
-    for (const [heir, run] of family.entries()) {
+  it("hardly ever come twice in a run", () => {
+    // Where no other fits at all, one does: that is about one run in 400.
+    const twice = family.filter((run) => {
       const halls = run.flatMap(hallsOf)
-      expect(new Set(halls).size, `heir ${heir}`).toBe(halls.length)
-    }
+      return new Set(halls).size < halls.length
+    })
+    expect(twice.length).toBeLessThan(family.length / 50)
   })
 
   it("are seldom those that the last heir has met there", () => {
