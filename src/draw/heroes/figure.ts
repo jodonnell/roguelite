@@ -25,6 +25,7 @@ import { createPart, createRibbon, type Part } from "../glass/part"
 import { createLamp, createSpill, type Glow } from "../glass/spill"
 import { createStreaks, type StreakLook } from "../glass/streaks"
 import type { HeroFigure, Spot } from "../look"
+import type { Face, Hanging, Life, Lively } from "./life/life"
 import { createPoser, mixPose, unwindPose } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
@@ -120,6 +121,9 @@ export type HeroGlass = Readonly<{
   /** The end of that hat, drawn in its place, which bobs after it around x, y. */
   tip?: Readonly<{ glass: Glass; x: number; y: number }>
   eyes?: Readonly<Record<Mood, Glass>>
+  /** Faces that it has beside those, and its weight and its ways: see `life/`. */
+  faces?: Readonly<Record<Face, Glass>>
+  life?: Life
   /** Whether its eyes are covered now, so that nothing is seen of them. */
   isBlind?: (run: Run) => boolean
   /** A shine in its eye when gold is near, which it also looks at. */
@@ -127,6 +131,8 @@ export type HeroGlass = Readonly<{
   /** Held at 0, 0 and pointing right, and how far away its tip is. */
   weapon: Glass
   weaponLength: number
+  /** What of it swings by itself. */
+  hangs?: Hanging
   /** A light around the weapon, from 0 to 1, when a knack is in it. */
   weaponGlow?: Readonly<{ color: string; much: (run: Run) => number }>
   /** What lies on the weapon, whenever this is so. */
@@ -283,10 +289,16 @@ const joinParts = (glass: HeroGlass) => {
   }
   const staged = glass.weaponStages && createStaged(glass.weaponStages.all)
   staged?.show(0)
-  const weapon = staged ?? partOf(glass.weapon)
+  const weapon = staged ?? partOf(glass.hangs?.bare ?? glass.weapon)
+  const hung = partOf(glass.hangs?.glass)
+  if (glass.hangs) {
+    hung.view.pivot.copyFrom(glass.hangs)
+    hung.view.position.copyFrom(glass.hangs)
+    weapon.view.addChild(hung.view)
+  }
   let weaponLength = glass.weaponLength
   const cover = partOf(glass.cover?.glass)
-  weapon.view.addChild(cover.view)
+  ;(glass.hangs ? hung : weapon).view.addChild(cover.view)
   const farWeapon = partOf(glass.farWeapon)
   const weaponGlow = glass.weaponGlow && createHalo(glass.weapon)
   if (glass.weaponGlow && weaponGlow) {
@@ -306,6 +318,8 @@ const joinParts = (glass: HeroGlass) => {
     tired: partOf(glass.eyes?.tired),
     fierce: partOf(glass.eyes?.fierce),
     hurt: partOf(glass.eyes?.hurt),
+    glad: partOf(glass.faces?.glad),
+    wide: partOf(glass.faces?.wide),
   }
   const gleam = partOf(glass.gleam)
   const capePoints = [0, ...hanging].map((_, i) => ({ x: i, y: 0 }))
@@ -354,6 +368,7 @@ const joinParts = (glass: HeroGlass) => {
     hat,
     tip,
     weapon,
+    hung,
     farWeapon,
     cape,
     ...worn.parts,
@@ -364,6 +379,8 @@ const joinParts = (glass: HeroGlass) => {
     eyes.tired.view,
     eyes.fierce.view,
     eyes.hurt.view,
+    eyes.glad.view,
+    eyes.wide.view,
     gleam.view,
     hat.view,
   )
@@ -432,7 +449,10 @@ const joinParts = (glass: HeroGlass) => {
     const long = isStopped ? weaponLengthOf(frame, length, hip) : 1
     held.setFromMatrix(
       new Matrix()
-        .scale(long * weaponScale, side * weaponScale * broad)
+        .scale(
+          long * weaponScale,
+          side * weaponScale * broad * frame.weaponWide,
+        )
         .rotate(stiffTurnOf(frame))
         .scale(tall, 1 / tall)
         .rotate(-bodyTurn)
@@ -440,25 +460,26 @@ const joinParts = (glass: HeroGlass) => {
     )
   }
 
-  const bendCape = (bends: readonly number[]) => {
+  const bendCape = (bends: readonly number[], thrown: number) => {
     let { x, y } = anatomy.cape
     capePoints[0].x = x
     capePoints[0].y = y
     bends.forEach((angle, i) => {
       const length = cape.length / bends.length
-      x += Math.cos(angle) * length
+      const turn = angle + (thrown * (i + 1)) / bends.length
+      x += Math.cos(turn) * length
       // It lies down on the ground rather than going through it.
-      y = Math.min(-6, y + Math.sin(angle) * length)
+      y = Math.min(-6, y + Math.sin(turn) * length)
       capePoints[i + 1].x = x
       capePoints[i + 1].y = y
     })
   }
 
-  const face = (mood: Mood | null, isBlinking: boolean) => {
+  const face = (mood: Mood | Face | null, isBlinking: boolean) => {
     for (const [name, part] of Object.entries(eyes)) {
       part.view.visible = name === mood
     }
-    for (const { view: open } of [eyes.calm, eyes.tired]) {
+    for (const { view: open } of [eyes.calm, eyes.tired, eyes.wide]) {
       open.scale.y = isBlinking ? 0.12 : 1
     }
   }
@@ -484,6 +505,7 @@ const joinParts = (glass: HeroGlass) => {
     view,
     anatomy,
     weapon: weapon.view,
+    hung: glass.hangs ? hung.view : weapon.view,
     farWeapon: glass.farWeapon ? farWeapon.view : weapon.view,
     crown,
     back: behind,
@@ -566,6 +588,7 @@ const joinParts = (glass: HeroGlass) => {
       const late = (bends.at(-1) ?? 0) - (hanging.at(-1) ?? 0)
       tip.view.rotation = clamp(turn * 1.5 + late * 0.3, -MOST_BOB, MOST_BOB)
       holdStiff(weapon.view, frame, isStopped, 1)
+      hung.view.rotation = frame.hangTurn
       // It is the other way up in the other hand.
       holdStiff(farWeapon.view, farHandOf(frame), isStopped, -1)
       reach(
@@ -575,7 +598,7 @@ const joinParts = (glass: HeroGlass) => {
         frame.nearHandY,
       )
       reach(farArm.view, anatomy.farShoulder, frame.farHandX, frame.farHandY)
-      bendCape(bends)
+      bendCape(bends, frame.capeTurn)
     },
   }
 }
@@ -583,7 +606,7 @@ const joinParts = (glass: HeroGlass) => {
 /** All that has to be painted before a hero is seen. */
 export const picturesOf = (glass: HeroGlass): Glass[] => {
   const { cape, body, collar, helm, hat, tip, eyes, gleam } = glass
-  const { weapon, farWeapon, cover, weaponLoad } = glass
+  const { weapon, farWeapon, cover, weaponLoad, faces, hangs } = glass
   const { nearLeg, farLeg, nearArm, farArm } = glass
   const limbs = [nearLeg, farLeg, nearArm, farArm]
   return [
@@ -601,6 +624,8 @@ export const picturesOf = (glass: HeroGlass): Glass[] => {
     cape,
     ...limbs,
     ...Object.values(eyes ?? {}),
+    ...Object.values(faces ?? {}),
+    ...(hangs ? [hangs.bare, hangs.glass] : []),
     ...Object.values(glass.gear ?? {}),
   ].filter((part) => part !== undefined)
 }
@@ -731,7 +756,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     ? createSpill(glass.glow, SPILL_WIDTH, SPILL_HEIGHT)
     : null
   const lamp = glass.glow?.lamp ? createLamp(glass.glow.lamp) : null
-  if (lamp) parts.weapon.addChild(lamp)
+  if (lamp) parts.hung.addChild(lamp)
   const view = new Container({
     children: [
       streaks.view,
@@ -756,6 +781,8 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
   const poser = createPoser<HeroNumber>(standingAs(moves), TURNING)
   const drag = createDrag(hanging)
   const squash = createSquash()
+  const life = glass.life?.()
+  let acted: Lively | null = null
   let was = atRest
   let now = atRest
   let lastStep = -1
@@ -966,13 +993,17 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       aimOf(run, { time, stride, sinceSlam, sinceLand, sinceWon, still }, moves)
     const held = HOLDING.includes(usual.key) ? glass.heldAs?.(run) : null
     const aim = held ? { ...usual, pose: { ...usual.pose, ...held } } : usual
-    const pose: HeroPose = nodded(poser(aim), oddHead(run, time))
+    const usualPose: HeroPose = nodded(poser(aim), oddHead(run, time))
     doing = aim.key
+    const since = { sinceTurn, sinceHurt, sinceWon }
+    acted =
+      life?.({ run, pose: usualPose, doing, still, time, ...since }) ?? null
+    const pose = acted?.pose ?? usualPose
     still = STANDING.includes(doing) ? still + 1 : 0
     const foe = watched(run)
     const gold = glass.gleam ? goldNear(run) : null
     sinceGold = gold ? sinceGold + 1 : 0
-    const at = foe ?? gold ?? { x: 0, y: 0 }
+    const at = foe ?? gold ?? acted?.gaze ?? { x: 0, y: 0 }
     gaze = {
       x: mix(gaze.x, at.x * hero.facing, 0.3),
       y: mix(gaze.y, at.y, 0.3),
@@ -1044,7 +1075,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       parts.shine(
         Math.min(1, sinceGold / 6) * (0.8 + Math.sin(time * 0.3) * 0.3),
       )
-      const mood = glass.isBlind?.(run) ? null : moodOf(run)
+      const mood = glass.isBlind?.(run) ? null : (acted?.face ?? moodOf(run))
       parts.face(mood, isShut(run) || time % BLINK_EVERY < BLINK_STEPS)
       parts.flash(sinceHurt < FLASH_STEPS)
       const glow = glass.weaponGlow?.much(run) ?? 0

@@ -140,6 +140,7 @@ const holding = (
       })),
     },
     weapon: glass,
+    hangs: undefined,
     // The lamp hung on its own.
     ...(hero.glow && { glow: { ...hero.glow, lamp: undefined } }),
     weaponLength: length,

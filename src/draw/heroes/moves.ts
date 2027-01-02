@@ -53,6 +53,11 @@ const STAND = {
   farLegTurn: 0,
   /** 1 while light comes through it. */
   light: 1,
+  /** How broad the weapon is, as it is smeared by its own speed. */
+  weaponWide: 1,
+  /** How far a cape or a tail is thrown up, and what hangs at the weapon is turned. */
+  capeTurn: 0,
+  hangTurn: 0,
 }
 export type HeroNumber = keyof typeof STAND
 export type HeroPose = Numbers<HeroNumber>
