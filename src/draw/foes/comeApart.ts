@@ -251,7 +251,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   crumbailiff: {
     most: "bursts",
-    but: { springs: ["hat"], clatters: ["pin"] },
+    but: { springs: ["hat", "lid"], clatters: ["pin"] },
   },
   dandelord: {
     most: "bursts",

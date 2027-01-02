@@ -9,6 +9,7 @@ import {
   standBy,
   takesNotes,
 } from "../../test/sim/foes/taking"
+import { createBot, LEVELS } from "../../test/bot/bot"
 import type { Scene } from "./scenes"
 import { gameOf } from "./stage"
 
@@ -112,23 +113,59 @@ const bothLeap = () => {
 }
 
 /** One attack, from its first step. */
-const shows = (attack: string) => () => {
+const shows =
+  (attack: string, idea: "stop" | "stays" | null = null) =>
+  () => {
+    const run = facingHim("bellguard", idea)
+    standBy(run, -300)
+    begin(run, attack)
+    return {
+      game: gameOf(run),
+      steps: 130,
+      step: () => stepRun(run, NO_INPUT),
+    } satisfies Scene
+  }
+
+/** A whole fight, as a player has it, who was given more blood than is fair. */
+const fights = () => {
   const run = facingHim("bellguard")
-  standBy(run, -300)
-  begin(run, attack)
+  standBy(run, -420)
+  him(run).attack = "ready"
+  him(run).mood = "idle"
+  him(run).moodSteps = 0
+  const bot = createBot(run, LEVELS.player, { random: 5 })
   return {
     game: gameOf(run),
-    steps: 130,
-    step: () => stepRun(run, NO_INPUT),
+    steps: 2400,
+    step() {
+      run.hero.health = Math.max(run.hero.health, run.stats.health / 2)
+      stepRun(run, bot.input())
+    },
+  } satisfies Scene
+}
+
+/** The last blow, and what becomes of him. */
+const ends = () => {
+  const run = facingHim("bellguard")
+  standBy(run, -118)
+  him(run).health = 1
+  return {
+    game: gameOf(run),
+    steps: 260,
+    step: (_, at) => stepRun(run, { ...NO_INPUT, attack: at === 10 }),
   } satisfies Scene
 }
 
 /** What is written is done again: to him. */
 export const stenotaphFilms: Readonly<Record<string, () => Scene>> = {
+  "stenotaph-fight": fights,
+  "stenotaph-ends": ends,
   "stenotaph-quotes": quotes,
   "stenotaph-back": drawsBack,
   "stenotaph-both": bothLeap,
   "stenotaph-cross": shows("cross"),
   "stenotaph-rule": shows("rule"),
   "stenotaph-flop": shows("flop"),
+  "stenotaph-stop": shows("stop", "stop"),
+  "stenotaph-stays": shows("stays", "stays"),
 }
