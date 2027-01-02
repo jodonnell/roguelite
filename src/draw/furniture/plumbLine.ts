@@ -24,7 +24,7 @@ export const RAIL = 78
 const DANGER = "#ff3a1e"
 const BANDS = 14
 /** Where his fist is, from his feet, with his arm up. */
-const FIST = { x: 88, y: 212 }
+const FIST = { x: 110, y: 254 }
 
 export const createPlumbLine = () => {
   const rail = new Graphics()

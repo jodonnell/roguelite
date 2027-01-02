@@ -33,7 +33,7 @@ const PIVOT = 236
 const MOST_TURN = Math.asin(TRAVEL / PAN_ASIDE)
 const HOOK_AT = 168
 /** It comes so far down to whoever wants to hang from it. */
-const LOWERED = 56
+const LOWERED = 32
 const BRASS = "#d8922c"
 const BRASS_DEEP = "#7a2a50"
 const BRASS_HIGH = "#ffe89a"

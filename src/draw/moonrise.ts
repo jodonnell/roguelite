@@ -25,7 +25,7 @@ import { STAGE_WIDTH } from "./stage"
 const UP_STEPS = 26
 const DOWN_STEPS = 66
 /** From his feet to where he is held. */
-const TALL = 196
+const TALL = 258
 /** Over the left pan, as in the window the hook is that he fell from. */
 const SIDE = -1
 const HOME = STAGE_WIDTH / 2 + SIDE * PAN_ASIDE
