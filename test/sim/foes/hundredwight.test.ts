@@ -18,6 +18,7 @@ import {
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { rooms } from "@/src/sim/rooms"
 import { sendBack } from "@/src/sim/shotWays"
 import type { Run } from "@/src/sim/state"
@@ -435,6 +436,30 @@ describe("the Hundredwight", () => {
     })
     expect(withThem).toBeLessThan(without)
   })
+
+  it("leans the way that he will leap, wherever the hero is", () => {
+    for (const x of [3, 29].map((column) => column * CELL)) {
+      const run = facingHim(1)
+      const foe = him(run)
+      run.hero.safeSteps = 1e6
+      Object.assign(foe, { attack: "ready", mood: "idle", moodSteps: 0 })
+      foe.heft = { ...heftOf(foe), row: ["leap"] }
+      playUntil(run, () => {
+        run.hero.x = x
+        return foe.mood === "windup"
+      })
+      expect(foe.attack).toBe("leap")
+      expect(foe.facing).toBe(freeSide(run))
+    }
+  })
+
+  it.each(Object.entries(ATTACKS))(
+    "takes his time to wind up for his %s",
+    (_, { windupSteps }) => {
+      expect(windupSteps / STEPS_PER_SECOND).toBeGreaterThan(0.8)
+      expect(windupSteps / STEPS_PER_SECOND).toBeLessThan(1.3)
+    },
+  )
 
   it("leaps over into the other pan, and throws up the one that he leaves", () => {
     const run = facingHim(1)

@@ -10,16 +10,18 @@ const IRON = { colors: ["#5a4c70", "#64547c"], light: 0.44 }
 const BRASS = { colors: ["#8a6a3c", "#987444", "#7c5e38"], light: 0.44 }
 const ROSE = { x: at(16), y: at(5) }
 
-/** Where each flight begins, which way it goes up, and in how many steps of 3 cells. */
+/** Each step is so wide, and so much higher than the last, in cells. */
+const STEP = { wide: 6, high: 2 }
+/** Where each flight begins, which way it goes up, and in how many steps. */
 const FLIGHTS = [
-  { x: 28, y: 50, way: -1, count: 7 },
-  { x: 4, y: 41, way: 1, count: 4 },
-  { x: 4, y: 23, way: 1, count: 7 },
-  { x: 28, y: 14, way: -1, count: 4 },
+  { x: 28, y: 50, way: -1, count: 3 },
+  { x: 7, y: 41, way: 1, count: 3 },
+  { x: 9, y: 23, way: 1, count: 3 },
+  { x: 25, y: 14, way: -1, count: 2 },
 ] as const
 const LANDINGS = [
-  [1, 7, 43],
-  [1, 5, 36],
+  [1, 10, 44],
+  [1, 6, 36],
   [23, 31, 34],
   [26, 31, 27],
   [1, 9, 25],
@@ -38,34 +40,39 @@ const flight = (
   cut: Cutter,
   { x, y, way, count }: (typeof FLIGHTS)[number],
 ) => {
-  const step = way * 3
+  const { wide, high } = STEP
+  const step = way * wide
   const to = x + step * count
+  const topOf = (i: number) => y - i * high
   const treads = Array.from({ length: count }, (_, i) => {
     const from = x + step * i
-    return [from, y - i, from + step, y - i]
+    return [from, topOf(i), from + step, topOf(i)]
   }).flat()
-  cut(cells([...treads, to, y + 0.9 - count + 1, x, y + 1.9]), {
+  const under = (far: number) => topOf(far / wide) + high + 0.9
+  cut(cells([...treads, to, under(count * wide), x, under(0)]), {
     colors: STAIR.colors,
     light: 0.42,
     unlit: 0.72,
     cut: (px, py) =>
-      Math.floor(px / 90) + (py / 60 > y + 1 - (px / 60 - x) / step ? 99 : 0),
+      Math.floor(px / 90) +
+      (py / 60 > under(Math.abs(px / 60 - x)) - 0.9 ? 99 : 0),
     lead: 7,
   })
   // A carpet's worth of trim along its string
-  beam(cut, [x, y + 1.75, to, y + 1.75 - count], 0.34, BRASS)
+  beam(cut, [x, under(0) - 0.15, to, under(count * wide) - 0.15], 0.34, BRASS)
+  /** Its rail, for whoever came down here with a ladder on the shoulder */
+  const rail = (far: number) => topOf(far / wide) - 1
   for (let i = 0; i < count; i += 1) {
     const from = x + step * i
     const left = Math.min(from, from + step)
-    board(cut, [left, y - i, 3, 0.34], { ...STAIR, light: 0.58 })
-    // Its rail, for whoever came down here with a ladder on the shoulder
-    for (const part of [0.75, 2.25]) {
+    board(cut, [left, topOf(i), wide, 0.34], { ...STAIR, light: 0.58 })
+    for (const part of [1, 3, 5]) {
       const post = from + way * part
-      const high = 1.5 + part / 3 - 0.5
-      beam(cut, [post, y - i, post, y - i - high], 0.1, IRON)
+      beam(cut, [post, topOf(i), post, rail(i * wide + part)], 0.1, IRON)
     }
   }
-  beam(cut, [x + way * 0.7, y - 1.23, to - way * 0.7, y - 0.77 - count], 0.17, {
+  const end = count * wide - 0.7
+  beam(cut, [x + way * 0.7, rail(0.7), x + way * end, rail(end)], 0.17, {
     ...BRASS,
     light: 0.46,
   })
@@ -73,8 +80,8 @@ const flight = (
 
 /** What the lamplighter put up where the stair fell: poles on the steps below, and boards. */
 const SCAFFOLD = [
-  { from: 17, to: 21, boards: [36, 31], feet: [47.4, 48.6] },
-  { from: 11, to: 15, boards: [28], feet: [39.2, 38.2] },
+  { from: 15, to: 21, boards: [31], feet: [39, 37] },
+  { from: 9, to: 15, boards: [28], feet: [41, 39] },
 ] as const
 const WOOD = { colors: ["#8a6648", "#96704e", "#7c5a42"], light: 0.44 }
 
@@ -105,13 +112,6 @@ const scaffold = (
 
 /** Where the stair broke off: stumps of its steps, and the shape of it on the wall. */
 const broken = (cut: Cutter) => {
-  cut(cells([16, 38.4, 17.1, 37.9, 16.6, 38.8, 17.5, 39.4, 16, 39.9]), {
-    colors: STAIR.colors,
-    light: 0.42,
-    unlit: 0.72,
-    cut: bricks(40, 30, 2),
-    lead: 5,
-  })
   for (const [x, y, way] of [
     [24.8, 33.9, -1],
     [9, 25.3, 1],
@@ -247,20 +247,17 @@ export const hangingLamps: Character = {
       })
     }
     // The last steps are of iron: one stair, on rods from the dome.
-    beam(cut, [15.6, 11, 28, 4.8], 0.3, { ...IRON, light: 0.5 })
-    beam(cut, [13.4, 10.7, 16, 10.7], 0.3, { ...IRON, light: 0.5 })
+    beam(cut, [16, 11, 28, 5.4], 0.3, { ...IRON, light: 0.5 })
     for (const [x, y] of [
-      [16, 10],
-      [20, 8],
-      [24, 6],
+      [22, 10],
+      [27.6, 7],
     ]) {
-      beam(cut, [x + 0.2, y, x + 0.2, y - 1.8], 0.2, IRON)
-      beam(cut, [x + 2.2, y - 1.7, x + 2.2, y - 0.3], 0.14, IRON)
+      beam(cut, [x, y, x, y - 3], 0.2, IRON)
     }
     for (const [from, to, y] of [
-      [9, 16, 10],
-      [16, 20, 8],
-      [20, 24, 6],
+      [9, 13, 12],
+      [16, 22, 10],
+      [22, 28, 7],
       [24, 28, 4],
     ]) {
       for (const x of [from + 0.4, to - 0.4]) {
@@ -275,7 +272,7 @@ export const hangingLamps: Character = {
       beam(cut, [wall, y - 1.2, x + way, y - 2.35], 0.12, BRASS)
       beam(cut, [x, y - 2.35, x, y - 1.7], 0.08, BRASS)
     }
-    beam(cut, [12.5, 1.2, 12.5, 6.3], 0.1, IRON)
+    beam(cut, [12.5, 1.2, 12.5, 8.3], 0.1, IRON)
     // The ladder and the can of oil, just as they were put down
     for (const x of [22.6, 24]) {
       beam(cut, [x, 52, x + 1.3, 46.4], 0.17, {
@@ -292,9 +289,8 @@ export const hangingLamps: Character = {
   holds(cut) {
     // The scaffold is of wood, and all else of stone.
     for (const [from, to, row] of [
-      [11, 15, 28],
-      [17, 22, 31],
-      [17, 21, 36],
+      [9, 15, 28],
+      [15, 21, 31],
     ] as const) {
       ledge(cut, [from, to, row], { colors: ["#b08258", "#bc8e64", "#a2764e"] })
     }
