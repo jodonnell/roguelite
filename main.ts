@@ -29,6 +29,7 @@ import { createMenu } from "./src/session/menu"
 import { createQuit } from "./src/session/quit"
 import { download, sendToFolder } from "./src/session/replay/handOver"
 import { createRecorder } from "./src/session/replay/recorder"
+import { nearIn } from "./src/session/near"
 import {
   chooseOomph,
   createLongStop,
@@ -42,6 +43,7 @@ import { createVolume } from "./src/session/volume"
 import { wildIn, wildStorage } from "./src/session/wild"
 import { isFunName } from "./src/sim/fun/fun"
 import { goToHall } from "./src/sim/hidden/lay"
+import { USUAL_NEAR } from "./src/sim/sight"
 import { createSound } from "./src/sound/sound"
 
 const startGame = async () => {
@@ -69,6 +71,7 @@ const startGame = async () => {
   const kin = kinFrom(query)
   const oomph = oomphIn(query)
   chooseOomph(oomph)
+  const near = nearIn(query)
   const stopLonger = oomph && query.has("stop") ? createLongStop() : null
   const storageOfIdea = () => {
     if (fun) return funStorage(storage, fun, seed)
@@ -83,7 +86,8 @@ const startGame = async () => {
     kin,
     today,
     // What is only tried out isn't written down.
-    recorder: fun || wild || kin || oomph ? undefined : recorder,
+    recorder:
+      fun || wild || kin || oomph || near !== USUAL_NEAR ? undefined : recorder,
     ...(fun && { fun: { name: fun, hero: heroAsked(query.get("hero")) } }),
     // Written there by vite.config.ts.
     version:
@@ -172,7 +176,10 @@ const startGame = async () => {
       if (buttonReader.isPadLost()) game.goAway()
       volume.step(pressed, isPaused && !menu.page)
       const buttons = menu.step(pressed, screen)
-      if (screen.name === "run") screen.run.help = comfort.help
+      if (screen.name === "run") {
+        screen.run.help = comfort.help
+        screen.run.near = near
+      }
       if (screen.name !== "run") isToGo = query.has("debug") && query.has("bed")
       else if (isToGo && !view.isWaiting(screen)) {
         isToGo = false
