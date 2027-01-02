@@ -14,10 +14,10 @@ import {
   upright,
 } from "./tools"
 
-const WOOD = ["#7c5e44", "#88684c", "#6e523c"]
-const LINEN = ["#9a94a4", "#a49eac", "#8e889a", "#aca4b0"]
+const WOOD = ["#b8643c", "#c46e44", "#a85834"]
+const LINEN = ["#d4ccf4", "#e0d8fc", "#c6bce8", "#ece4ff"]
 const EGG = { x: 32, y: 8.2 }
-const byEgg = glow(EGG.x, EGG.y, 14, 0.24, 0.6)
+const byEgg = glow(EGG.x, EGG.y, 18, 0.28, 0.6)
 
 /** Sunrise, sunny side up. */
 const window = (cut: Cutter) => {
@@ -99,7 +99,7 @@ const window = (cut: Cutter) => {
       12.9,
     ),
     {
-      colors: ["#7a9a54", "#88a85e", "#6c8c54"],
+      colors: ["#6cc43c", "#7cd048", "#5cb43c"],
       light: 0.8,
       unlit: 0.42,
       shines: true,
@@ -126,7 +126,7 @@ const sideboard = (cut: Cutter, left: number, right: number) => {
       cut,
       [middle + side * 1.15 - 0.9, 14, middle + side * 1.15 + 0.9, 15.6],
       {
-        colors: ["#5e7a86", "#688490"],
+        colors: ["#7ccce8", "#8cd8f0"],
         light: 0.46,
         cut: strips(Math.PI / 4, 34),
         inner: 2,
@@ -143,12 +143,12 @@ const sideboard = (cut: Cutter, left: number, right: number) => {
 /** Breakfast for the Brave: a table for a giant, who has overslept. */
 export const lateBreakfast: Character = {
   hues: {
-    wall: ["#3c4460", "#444c6a", "#363e58", "#4e5470"],
-    column: ["#5c607c", "#666a86"],
-    niche: ["#46506e", "#505a78"],
-    deep: ["#252b42", "#2b314a"],
+    wall: ["#2878a8", "#3084b4", "#206c9c", "#3c90bc"],
+    column: ["#4c98c0", "#58a4cc"],
+    niche: ["#246494", "#2c70a0"],
+    deep: ["#143c60", "#1a446c"],
   },
-  stone: ["#43384c", "#4b3f54", "#3b3246", "#554658"],
+  stone: ["#5c3474", "#683e80", "#502c68", "#744a8c"],
   window: null,
   shine: { x: at(EGG.x), y: at(EGG.y) },
   sun: { x: at(EGG.x), y: -260 },
@@ -157,7 +157,7 @@ export const lateBreakfast: Character = {
   hasRoses: false,
   back(cut) {
     slab(cut, [0, 0, 64, 16], {
-      colors: ["#3e4a6a", "#465274", "#384362", "#525a78"],
+      colors: ["#2480b4", "#2c8cc0", "#1c74a4", "#3c98c8"],
       light: byEgg,
       unlit: 0.62,
       cut: (x, y) =>
@@ -166,7 +166,7 @@ export const lateBreakfast: Character = {
     })
     // Panels that keep the porridge off the wall
     slab(cut, [0, 12.2, 64, 16], {
-      colors: ["#4c4258", "#544a60", "#463c52"],
+      colors: ["#a8447c", "#b44e88", "#9a3a70"],
       light: byEgg,
       unlit: 0.62,
       cut: upright(96),
@@ -192,7 +192,7 @@ export const lateBreakfast: Character = {
       [58.4, 9.4, 0.9],
     ]) {
       cut(ellipse(at(x), at(y), at(size)), {
-        colors: ["#7c8cb4", "#8898bc", "#7080a8"],
+        colors: ["#fff0d4", "#ffe4c0", "#f8d8e8"],
         light: 0.5,
         cut: fan(at(x), at(y), 10, [at(size * 0.34), at(size * 0.66)]),
         inner: 2.2,
@@ -219,7 +219,7 @@ export const lateBreakfast: Character = {
         lead: 4,
       })
       cut(ellipse(at(27.5 + i), at(15.4), 10), {
-        colors: ["#5f86b0", "#d8a850"],
+        colors: ["#3c80f4", "#f8a83c"],
         light: 0.56,
         lead: 3,
       })
@@ -235,7 +235,7 @@ export const lateBreakfast: Character = {
       })
     }
     beam(cut, [27, 14.7, 37, 14.7], 4, {
-      colors: ["#5f86b0"],
+      colors: ["#3c80f4"],
       light: 0.54,
       lead: 2.6,
       cut: level(9),

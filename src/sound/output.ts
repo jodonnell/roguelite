@@ -158,13 +158,24 @@ export const makeWay = ({ ranks }: Output, at: number) => {
 
 /** What is left of the rest as a warning begins: that is what comes first then. */
 const LEFT_TO_WARN = 0.5
-const WARNS_SECONDS = 0.35
+export const WARNS_SECONDS = 0.35
 
 /** The rest is turned down a little, for a warning to be made out. */
 export const makeWayToWarn = ({ rest: { gain } }: Output, at: number) => {
   gain.cancelScheduledValues(at)
   gain.setTargetAtTime(LEFT_TO_WARN, at, 0.02)
   gain.setTargetAtTime(1, at + WARNS_SECONDS, 0.1)
+}
+
+/** For so long it is silent before a heavy blow is heard. It is seen at once. */
+export const BREATH_SECONDS = 0.05
+const LEFT_OF_BREATH = 0.06
+
+/** All but warnings, a hurt hero and the music falls silent for an instant. */
+export const holdBreath = ({ rest: { gain } }: Output, at: number) => {
+  gain.cancelScheduledValues(at)
+  gain.setTargetAtTime(LEFT_OF_BREATH, at, 0.004)
+  gain.setTargetAtTime(1, at + BREATH_SECONDS - 0.006, 0.002)
 }
 
 /**

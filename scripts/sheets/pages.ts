@@ -41,6 +41,7 @@ export const layPages = async (
     false,
   )
   root.addChild(screens.view)
+  screens.paintOthers()
 
   const legacy = createLegacy(7)
   const names = Object.keys(upgrades) as UpgradeName[]

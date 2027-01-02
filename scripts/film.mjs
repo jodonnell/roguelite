@@ -7,6 +7,8 @@
  *
  * After `--`, `--calm` films them without shaking and with fewer flashes, `--size=1280x720`
  * sets how large, `--foes=off` chooses how foes stand out (see `src/draw/clear.ts`),
+ * `--sound` gives the clips what is heard in them,
+ * `--oomph=2` gives blows more weight (see `src/session/oomph.ts`),
  * `--zoom=1.25` films from so much nearer, `--every=2` takes only each second step, and `--root=../other` films
  * another copy of the game, to compare them.
  * They land in node_modules/.cache/film, or in the folder that OUT names: a clip of each,
@@ -27,13 +29,14 @@ const only = words.filter((word) => !word.startsWith("--"))
 const every = Number(option("every", 1))
 /** Each paints with all it can get, so more of them are no faster. */
 const PAGES = 2
+const isHeard = words.includes("--sound")
 const isCalm = words.includes("--calm")
 const [width, height] = option("size", "960x540").split("x").map(Number)
 
 const studio = await openStudio({
   root,
   out,
-  page: `scripts/film/index.html?foes=${option("foes", "")}&zoom=${option("zoom", "1.2")}`,
+  page: `scripts/film/index.html?foes=${option("foes", "")}&zoom=${option("zoom", "1.2")}&oomph=${option("oomph", "0")}`,
   size: { width, height },
 })
 
@@ -53,6 +56,10 @@ try {
       )
       const folder = `${out}/${name}${isCalm ? "-calm" : ""}`
       await studio.shoot({ page, folder, steps, every })
+      if (isHeard) {
+        const sides = await page.evaluate((one) => globalThis.hear(one), name)
+        await studio.sing({ folder, sides })
+      }
       console.log(folder, `${Math.round((Date.now() - began) / 1000)} s`)
     }
     await page.context().browser().close()

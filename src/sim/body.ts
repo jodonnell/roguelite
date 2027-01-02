@@ -4,6 +4,7 @@ import {
   cellAt,
   type Grid,
   isSlope,
+  isStoneAt,
   isThin,
   roofIn,
   slantsIn,
@@ -136,6 +137,8 @@ const hasSolid = (
 /** Whether a body is in no stone, where it is now. */
 export const isClear = (body: Body, grid: Grid): boolean => {
   const box = boxOf(body)
+  // From the foot of a slope, the ground before it is found under a body that is in it.
+  if (isStoneAt(grid, body.x, body.y - 2 * TINY)) return false
   return !hasSolid(grid, box, groundUnder(grid, box, body.y))
 }
 

@@ -28,7 +28,7 @@ import {
   screenAt,
 } from "@/src/sim/rooms/template"
 import { floorsIn } from "@/src/sim/siege"
-import { foeByMark, kindOf } from "@/src/sim/stepFoes"
+import { fitsAt, foeByMark, kindOf } from "@/src/sim/stepFoes"
 import { createTraps, trapKind } from "@/src/sim/stepTraps"
 import { stepFurniture, strikeFurniture } from "@/src/sim/stepFurniture"
 import { placesIn } from "@/src/sim/stands"
@@ -431,6 +431,14 @@ export const testRooms = (file: number) => {
         const y = (top + bottom) / 2
         const isIn = [left, right].some((x) => isStoneAt(grid, x, y))
         expect(isIn, `${foe.kind} at ${foe.x / CELL}`).toBe(false)
+      }
+    })
+
+    it("has room for what each of its foes does", () => {
+      const { grid } = openPlan(template)
+      for (const { mark, x, y } of plan.marks) {
+        const kind = foeByMark(mark)
+        if (kind) expect(fitsAt(kind, grid, x, y), kind).toBe(true)
       }
     })
 

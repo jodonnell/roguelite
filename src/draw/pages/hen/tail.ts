@@ -34,9 +34,15 @@ type Chick = Readonly<{
 }> & { waits: number; isNew: boolean }
 
 /** The hen with her tail and her chicks, as large as the family has made them. */
-export const createTail = (shards: ReturnType<typeof createShards>) => {
+export const createTail = (
+  shards: ReturnType<typeof createShards>,
+  /** Lies over the feathers, and behind her. */
+  light: Container,
+) => {
   const ground = createPart(hill).view
   ground.scale.set(HILL_SCALE)
+  // It is evening on the hill, so that her chicks and their feathers are brighter than it.
+  ground.tint = "#a3a6c8"
   ground.position.set(TAIL.x, TAIL.y + FEET - 30)
   const quills = new Graphics()
   const vanes = new Container()
@@ -62,7 +68,7 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
     }),
   )
   const back = new Container({
-    children: [ground, quills, vanes, hen, ...eggs.values(), brood],
+    children: [ground, quills, vanes, light, hen, ...eggs.values(), brood],
   })
 
   const feathers = new Map<UpgradeName, Feather>()
