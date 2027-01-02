@@ -5,7 +5,7 @@ import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { at, beam, cells, glow, range, slab, upright } from "./tools"
 
-const HOLE = { x: 31.5, y: 11.5 }
+const HOLE = { x: 29, y: 8.4 }
 const WICKER = ["#6a5144", "#755b4c", "#5f483c", "#80654f"]
 const HORN = ["#a08a5c", "#ac9668", "#947e52"]
 const byHole = glow(HOLE.x, HOLE.y, 17, 0.26, 0.56)
@@ -120,6 +120,7 @@ export const mendingRoom: Character = {
   },
   stone: ["#54424c", "#5c4a54", "#4a3a44", "#665460"],
   window: null,
+  windowsAt: [],
   shine: { x: at(HOLE.x), y: at(HOLE.y) },
   sun: { x: at(HOLE.x), y: -300 },
   hasNave: false,
@@ -140,41 +141,20 @@ export const mendingRoom: Character = {
       inner: 2.6,
     })
     hole(cut)
-    ball(cut, [6.4, 7.6, 3.9], ["#3f6a78", "#477684", "#375e6c"])
-    ball(cut, [45, 27.4, 4.6], ["#5a7a52", "#66865c", "#4e6e48"])
+    ball(cut, [8.4, 9.1, 3.9], ["#3f6a78", "#477684", "#375e6c"])
+    ball(cut, [33.6, 29, 4], ["#5a7a52", "#66865c", "#4e6e48"])
     ball(cut, [5, 22, 3], ["#8a6a3c", "#967646", "#7e6034"])
     ball(cut, [49, 5.4, 3], ["#6a5290", "#745c9a", "#604884"])
-    ball(cut, [35.6, 30.6, 2.4], ["#8a5a78", "#966484", "#7e506c"])
-    button(cut, 13.5, 28.4, 1.7, "#4e7a80")
-    button(cut, 53.4, 29.6, 1.5, "#a08048")
-    button(cut, 32, 22, 1.4, "#7a5a94")
+    ball(cut, [12, 30.6, 2.4], ["#8a5a78", "#966484", "#7e506c"])
+    button(cut, 13.5, 24, 1.7, "#4e7a80")
+    button(cut, 51.4, 17, 1.5, "#a08048")
+    button(cut, 22, 28.5, 1.4, "#7a5a94")
     button(cut, 15.6, 4.6, 1.4, "#a08048")
     // Stitches that hold up the ledges, from one button to the next
     for (const [left, right, row] of [
-      [10, 15, 30],
-      [9, 14, 27],
-      [10, 15, 24],
-      [9, 15, 20],
-      [30, 35, 30],
-      [32, 37, 27],
-      [30, 35, 24],
-      [39, 43, 30],
-      [45, 50, 30],
-      [51, 55, 27],
-      [52, 56, 24],
-      [30, 35, 18],
-      [32, 36, 15],
-      [51, 55, 21],
-      [52, 56, 18],
-      [51, 55, 15],
-      [52, 56, 12],
-      [23, 27, 16],
-      [9, 15, 17],
-      [25, 30, 13],
-      [24, 29, 10],
-      [31, 35, 9],
-      [37, 42, 8],
-      [45, 50, 9],
+      [48, 55, 22],
+      [42, 49, 19],
+      [42, 53, 13],
     ]) {
       const middle = (left + right) / 2
       cut(
@@ -244,10 +224,15 @@ export const mendingRoom: Character = {
       ["#94784c", "#9e8256"],
       ["#5c5488", "#665e92"],
     ]
-    cloth([17, 20.3, 29, 30], LINENS)
-    cloth([37, 21.3, 51, 24], LINENS.slice(1))
-    cloth([37, 12.3, 51, 15], LINENS.slice(2))
-    range(0, 30).forEach((i) => {
+    cloth([18, 17.1, 42, 25], LINENS)
+    cut(cells(18.1, 16.27, 40, 16.27, 41.7, 17.1, 18.1, 17.1), {
+      colors: LINENS[3],
+      light: 0.5,
+      unlit: 0.7,
+      cut: strips(0.12, 160),
+      lead: 5.4,
+    })
+    range(0, 17).forEach((i) => {
       const x = 1 + i * 2.1
       beam(cut, [x, 33.7, x + 1.2, 33.7], 4, {
         colors: ["#d0b8d8"],
@@ -255,6 +240,6 @@ export const mendingRoom: Character = {
         lead: 3,
       })
     })
-    slab(cut, [9.1, 8.3, 22.9, 9.9], { colors: WICKER, cut: upright(60) })
+    slab(cut, [1.1, 13.3, 13.9, 14.9], { colors: WICKER, cut: upright(60) })
   },
 }

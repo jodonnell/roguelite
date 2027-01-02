@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { RoomName } from "@/src/sim/rooms"
 import { comeIn, goBack, waysBack } from "./wayBack"
 
-/** Long shelves, a tower of ledges, steps, slopes, beams, and a hall on even ground. */
+/** Long shelves, a tower of ledges, a long ramp, slopes, beams, and a hall on even ground. */
 const ROOMS: readonly RoomName[] = [
   "longShelves",
   "tornDays",
