@@ -24,6 +24,7 @@ import { createDuetIdeasView } from "./duetIdeas"
 import { createLesson } from "./open/lesson"
 import { createOpenSign, preloadOpenSign } from "./open/sign"
 import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
+import { givesOf } from "./blows/gives"
 import { scrapPictures } from "./foes/breaks/breakUp"
 import { lastBlow } from "./foes/breaks/lastBlow"
 import { foeGlasses } from "./foes/index"
@@ -98,6 +99,7 @@ const createFoeView = (foe: Foe) => {
   const isHall = kind === "tallboyar"
   const reach = Math.max(width, height) * 0.72
   const isLord = !!kindOf(kind).isBoss
+  const soft = isLord ? 1 : Math.min(1, givesOf(kind).flat)
   const ward = new Container({
     children: [
       new Graphics()
@@ -126,7 +128,8 @@ const createFoeView = (foe: Foe) => {
     /** What lies over all else while it is open. */
     sign: sign?.over,
     isOpen: () => !!sign && sign.part() > 0,
-    hit: figure.hit,
+    hit: (direction: number, isSmall: boolean, isFlashing: boolean) =>
+      figure.hit(direction, isSmall, isFlashing, soft),
     press: figure.press,
     fend: figure.fend,
     bear: figure.bear,

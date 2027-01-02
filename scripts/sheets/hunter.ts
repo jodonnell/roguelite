@@ -24,10 +24,28 @@ const SCALE = 0.62
 const COLUMNS = 7
 const WALL = "#3a4470"
 /** What of each mood is shown, at so many steps, or in such parts of the wind-up. */
-const WARNS_AT = [0.1, 0.22, 0.4, 0.62, 0.8, 0.9, 1]
-const STRIKES_AT = [1, 4, 8]
-const RESTS_AT = [2, 8, 20, 45]
-const ATTACKS = ["rush", "turns", "purse", "bites", "drop", "throw", "rain", "baits"]
+const WARNS_AT = [0.08, 0.2, 0.34, 0.5, 0.7, 0.9, 1]
+const STRIKES_AT = [1, 2, 4, 8]
+const RESTS_AT = [2, 9, 18, 26, 36, 46, 56]
+const ATTACKS = [
+  "rush",
+  "turns",
+  "purse",
+  "bites",
+  "drop",
+  "throw",
+  "rain",
+  "baits",
+]
+/** What it does besides, and at which steps of that it is shown. */
+const ACTS: Readonly<Record<string, readonly number[]>> = {
+  dons: [3, 9, 14, 24, 33, 37, 40, 46, 52, 57, 64],
+  sheds: [3, 7, 11, 17, 24, 30, 33, 38, 41],
+  stung: [3, 8, 14, 24, 28, 32, 36],
+  bat: [0, 4, 8, 12, 16, 20, 24, 28],
+  tired: [0, 8, 16, 24, 32, 40, 48],
+  stands: [4, 20, 60, 90, 130, 180, 260],
+}
 const LONGEST = 400
 
 const begin = (attack: string) => {
@@ -37,6 +55,7 @@ const begin = (attack: string) => {
   const kept = [{ hero: "miller", name: "Wren", gold: 50 } as const]
   Object.assign(foe, { hoard: { gold: 400, kept, cunning: 0 } })
   run.rooms[run.at].foes = [foe]
+  if (attack === "dons") return { run, foe }
   for (let i = 0; i < 300 && foe.attack !== "stands"; i += 1) stepOnce(run)
   Object.assign(foe, { attack, solo: attack, mood: "windup", moodSteps: 0 })
   // So it has nothing left to do in this go, and is seen to rest.
@@ -62,6 +81,27 @@ const warningOf = (attack: string): number => {
   return steps - 1
 }
 
+/** It does nothing but that, for as long as it is looked at. */
+const play = (run: Run, foe: Foe, act: string, step: number) => {
+  if (act === "dons") {
+    stepOnce(run)
+    return
+  }
+  const isFlying = act === "bat" || act === "tired"
+  if (step === 0) {
+    const mood = act === "sheds" || act === "stung" ? "rest" : "idle"
+    Object.assign(foe, { mood, attack: isFlying ? "" : act })
+    if (isFlying) Object.assign(foe, { width: 54, height: 54 })
+    if (act === "tired") foe.hunt = { ...HUNTS, goes: "lost" }
+    if (act === "stung") Object.assign(foe, { y: HALL_FLOOR })
+  }
+  Object.assign(foe, { moodSteps: step, wasX: foe.x, wasY: foe.y })
+  if (act === "bat") foe.x += 4
+}
+const HUNTS = { to: null, mayTurn: false, hunger: 0.5 }
+const isIn = (foe: Foe, act: string) =>
+  act !== "dons" || (foe.attack === "dons" && foe.mood === "windup")
+
 export const layHunter = async (
   stage: Stage,
   paper: Paper,
@@ -69,9 +109,10 @@ export const layHunter = async (
 ) => {
   const glass = foeGlasses.vespergilt
   await paintAll(stage, picturesOf(glass))
-  for (const [order, attack] of ATTACKS.entries()) {
+  const all = [...ATTACKS, ...Object.keys(ACTS)]
+  for (const [order, attack] of all.entries()) {
     if (!isMine(order) || !isWanted(attack)) continue
-    const lasts = warningOf(attack)
+    const lasts = ACTS[attack] ? 0 : warningOf(attack)
     const at: Partial<Record<Foe["mood"], readonly number[]>> = {
       windup: WARNS_AT.map((part) => Math.round(part * lasts)),
       strike: STRIKES_AT,
@@ -83,14 +124,20 @@ export const layHunter = async (
     const floor = new Graphics().rect(0, HIGH - UNDER, WIDE, 4).fill("#e0b040")
     const set = new Container({ children: [wall, floor, figure.view] })
     const shots: { shot: HTMLCanvasElement; name: string }[] = []
-    const count = WARNS_AT.length + STRIKES_AT.length + RESTS_AT.length
+    const acts = ACTS[attack]
+    const count =
+      acts?.length ?? WARNS_AT.length + STRIKES_AT.length + RESTS_AT.length
     for (let step = 0; step < LONGEST && shots.length < count; step += 1) {
       const { mood } = foe
-      stepOnce(run)
+      if (acts) play(run, foe, attack, step)
+      else stepOnce(run)
       figure.edge(0.95, 1)
       figure.step(foe, false, run.hero)
-      if (foe.mood !== mood && mood === "rest") break
-      if (!at[foe.mood]?.includes(foe.moodSteps)) continue
+      if (acts ? !isIn(foe, attack) : foe.mood !== mood && mood === "rest") {
+        if (acts && shots.length === 0) continue
+        break
+      }
+      if (!(acts ?? at[foe.mood])?.includes(foe.moodSteps)) continue
       const x = Math.round(foe.x - WIDE / 2)
       const y = HALL_FLOOR - HIGH + UNDER
       wall.position.set(x, y)
@@ -121,6 +168,10 @@ export const layHunter = async (
       context.drawImage(shot, left, top, WIDE * SCALE, HIGH * SCALE)
       context.fillText(name, left + 6, top + 16)
     }
-    paper.add(order, `${attack}, which warns for ${lasts} steps`, sheet)
+    paper.add(
+      order,
+      lasts ? `${attack}, which warns for ${lasts} steps` : attack,
+      sheet,
+    )
   }
 }

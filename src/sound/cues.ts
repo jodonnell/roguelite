@@ -114,6 +114,8 @@ export type Cue = Readonly<
     | { type: "crack"; cracks: number }
     /** Burning wax spreads to one more place. */
     | { type: "wax" }
+    /** Something that was thrown, or hung there, begins to come down. */
+    | { type: "whistle" }
     /** The hunter is a room or two away: from 0, as far as it is heard, to 1. */
     | { type: "hunterNears"; near: number }
     /** A foot of the lucky one comes down: 1 is a large one. */

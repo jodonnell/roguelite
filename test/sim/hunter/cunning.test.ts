@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
-import { isOpen, vespergilt } from "@/src/sim/foes/vespergilt"
+import {
+  isOpen,
+  RINGS_BEFORE,
+  vespergilt,
+  WARNS,
+} from "@/src/sim/foes/vespergilt"
 import { CELL } from "@/src/sim/grid"
 import { NO_HOARD } from "@/src/sim/hunter/hoard"
 import type { Input } from "@/src/sim/input"
@@ -117,7 +122,7 @@ describe("the rush that comes back", () => {
     expect(harm(() => ({}))).toBeGreaterThan(0)
     expect(
       harm(({ mood, moodSteps }) => ({
-        jump: mood === "strike" || moodSteps > 24,
+        jump: mood === "strike" || moodSteps > WARNS.turns - RINGS_BEFORE,
       })),
     ).toBe(0)
   })

@@ -32,7 +32,7 @@ type Chosen = Exclude<OptionRow, "all" | "music" | "sounds">
 const PANES: Readonly<Record<Chosen, readonly string[]>> = {
   shake: ["Full", "Less", "None"],
   flashes: ["Full", "Fewer"],
-  danger: ["Red", "Red with thorns"],
+  danger: ["Glow", "Glow with thorns"],
   words: ["Usual", "Larger"],
   numbers: ["Shown", "Hidden"],
   screen: ["Window", "Whole screen"],
@@ -52,7 +52,10 @@ const ROWS: Readonly<Record<OptionRow, readonly [string, string]>> = {
   sounds: ["Sounds", "Hits, steps, and the warnings of enemies."],
   shake: ["Shaking", "How much the picture shakes at hard hits."],
   flashes: ["Flashes", "How bright hits flash."],
-  danger: ["Danger", "What can hurt you is red. Thorns make it easier to see."],
+  danger: [
+    "Danger",
+    "Shots and traps glow hot. Thorns show all that can hurt you.",
+  ],
   words: ["Words", "The size of small words and numbers."],
   numbers: ["Numbers", "Shows the damage of each hit."],
   screen: ["Screen", "Play in a window, or on the whole screen."],

@@ -1,3 +1,4 @@
+import { WORTH_IT } from "@/src/sim/hunter/hunter"
 import { describe, expect, it } from "vitest"
 import { goDeeper } from "@/src/sim/descent"
 import { enterRoom } from "@/src/sim/doors"
@@ -83,6 +84,7 @@ describe("the lucky one", () => {
     while (luckyOf(run).mood === "struts") chaseIt(run)
     // All that the hunter needs is there.
     Object.assign(hunter, { mood: "prowls", appetite: 1 })
+    run.gold += WORTH_IT
     while (luckyOf(run).mood !== "fights") {
       chaseIt(run)
       expect(hunter.mood).toBe("prowls")

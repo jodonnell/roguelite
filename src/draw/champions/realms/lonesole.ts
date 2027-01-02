@@ -1,13 +1,16 @@
 import type { Graphics } from "pixi.js"
+import { TREADS } from "@/src/sim/champions/lonesole"
+import type { Foe } from "@/src/sim/foes/foe"
 import { placeOf } from "../../between"
-import { layStrip } from "../../grounds/ground"
 import { INK } from "../../look"
 import type { Realm } from "./realm"
 
 const LACE = "#f2dcae"
-const DANGER = "#ff3a1e"
+/** The light of a sole, where it falls. */
+const LIGHT = "#ffd98a"
+const SHADOW = "#05031a"
 /** The laces are tied so far over the higher boot. */
-const KNOT = 96
+const KNOT = 64
 
 type Place = Readonly<{ x: number; y: number }>
 
@@ -57,7 +60,41 @@ const drawBow = (g: Graphics, { x, y }: Place, time: number) => {
   g.circle(x, y, 8).fill(LACE).stroke({ color: INK, width: 4 })
 }
 
-/** The laces between the two, and red where the next boot comes down. */
+/**
+ * The shadow of a boot that is up there, as large as the boot. It grows darker, and then the
+ * light of its sole falls into it.
+ */
+const drawUnder = (
+  g: Graphics,
+  { mood, moodSteps, aimY, x, y, width }: Foe,
+) => {
+  if (mood !== "windup" && mood !== "strike") return
+  const isFalling = mood === "strike"
+  const comes = isFalling ? 1 : Math.min(1, moodSteps / 20)
+  const since = moodSteps - TREADS.claps
+  const lights = isFalling ? 1 : Math.max(0, Math.min(1, since / 6))
+  const near = Math.max(0, Math.min(1, 1 - (aimY - y) / 220))
+  const half = (width / 2) * (0.8 + comes * 0.15 + near * 0.1)
+  for (const [part, alpha] of [
+    [1.12, 0.3],
+    [1, 0.45],
+  ])
+    g.ellipse(x, aimY + 1, half * part, 13 * part).fill({
+      color: SHADOW,
+      alpha: alpha * comes,
+    })
+  for (const [part, alpha] of [
+    [0.95, 0.16],
+    [0.72, 0.24],
+    [0.45, 0.34],
+  ])
+    g.ellipse(x, aimY, half * part, 11 * part).fill({
+      color: LIGHT,
+      alpha: alpha * lights,
+    })
+}
+
+/** The laces between the two, and the shadow of the one that is about to come down. */
 export const lonesole = (): Realm => {
   let knot: Place | null = null
   return {
@@ -66,20 +103,7 @@ export const lonesole = (): Realm => {
         const { x, y } = placeOf(foe, alpha)
         return { x, y: y - foe.height * 0.92 }
       })
-      for (const { mood, moodSteps, aimY, x, width } of lords) {
-        if (mood !== "windup" && mood !== "strike") continue
-        const pulse = 0.65 + 0.25 * Math.sin(moodSteps * 0.45)
-        const red = { color: DANGER, alpha: mood === "strike" ? 1 : pulse }
-        const ends = [x - width / 2, x + width / 2] as const
-        layStrip(
-          paint,
-          ends,
-          () => aimY,
-          24,
-          14,
-          () => red,
-        )
-      }
+      for (const foe of lords) drawUnder(paint, foe)
       if (tops.length < 2) {
         knot = null
         return
