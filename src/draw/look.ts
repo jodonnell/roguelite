@@ -23,6 +23,8 @@ export type HeroFigure = Readonly<{
   draw: (run: Run, alpha: number) => void
   /** Puts a light edge around it, from 0 to 1, so that it is found in a heap. */
   rim: (much: number) => void
+  /** The light of its blade blazes up where that is now, if it leaves any. */
+  blaze: (much: number) => void
   /** Where these are in the picture that was drawn last. */
   spots: () => Spots
 }>

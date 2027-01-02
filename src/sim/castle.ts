@@ -573,8 +573,13 @@ const layOut = (
     }
   }
   for (let i = 0; i < TREASURES; i += 1) {
+    // None is there twice, unless there is no other.
+    const others = of("treasure").filter(
+      ({ name }) => !places.some(({ template }) => template.name === name),
+    )
+    const choice = others.length > 0 ? others : of("treasure")
     const fitsAt = (from: readonly number[]) =>
-      fitsIn(of("treasure"), places, nearGapsOf(places, from, 1))
+      fitsIn(choice, places, nearGapsOf(places, from, 1))
     // The first is what one braves a trap room for, where it fits behind one. Others
     // go where there would be nothing, and no end is the first thing that one finds.
     const wanted = i === 0 ? [trapRooms] : []

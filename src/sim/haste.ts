@@ -1,5 +1,5 @@
 import type { Body, Direction } from "./body"
-import { CELL, type Grid, hasSpikes } from "./grid"
+import { CELL, cellAt, type Grid, hasSpikes, isStoneAt } from "./grid"
 import type { Hero } from "./hero"
 import { isHere } from "./hunter/hunter"
 import { luckyHere } from "./lucky/lucky"
@@ -25,8 +25,10 @@ const COMES_IN = 14
 const GOES_IN = 5
 /** On the washing it gets there sooner. */
 const SPRINGS_IN = 6
-/** So far before a ledge, spikes or a wall it is as slow as ever. */
+/** So far before spikes or a deep drop it is as slow as ever. */
 const SEES = 4.5 * CELL
+/** As many cells as every hero can jump: a step down like that is none to fear. */
+const STEP_DOWN = 3
 
 /** The washing of the Bridegone springs under whoever runs on it, also while he is there. */
 const isOnWashing = ({ hero, rooms, at }: Run): boolean =>
@@ -52,13 +54,34 @@ const isQuiet = (run: Run): boolean => {
   )
 }
 
-/** Whether the floor goes on ahead, with nothing on it that hurts. */
-const isFloorAhead = (body: Body, grid: Grid, way: Direction): boolean => {
-  const to = body.x + way * SEES
-  const floor = walkTo(grid, body, to)
-  if (floor === null) return false
-  const [left, right] = way > 0 ? [body.x, to] : [to, body.x]
-  return !hasSpikes(grid, left, right, body.y - 1)
+/** How high the floor is that one comes down on at a place, if that is only a step down. */
+const stepDownAt = (grid: Grid, x: number, y: number): number | null => {
+  const column = Math.floor(x / CELL)
+  const from = Math.ceil(y / CELL)
+  for (let row = from; row <= from + STEP_DOWN; row += 1) {
+    if (!["empty", "spikes"].includes(cellAt(grid, column, row)))
+      return row * CELL
+  }
+  return null
+}
+
+/** Whether nothing ahead hurts, and it couldn't fall further than it can jump. */
+const isSafeAhead = (body: Body, grid: Grid, way: Direction): boolean => {
+  const end = body.x + way * SEES
+  let { x, y } = body
+  while (x !== end) {
+    const next = way > 0 ? Math.min(end, x + CELL) : Math.max(end, x - CELL)
+    const floor = walkTo(grid, { x, y }, next)
+    // A wall only stops it.
+    if (floor === null && isStoneAt(grid, next, y - 1)) return true
+    const down = floor ?? stepDownAt(grid, next, y)
+    if (down === null) return false
+    if (hasSpikes(grid, Math.min(x, next), Math.max(x, next), down - 1))
+      return false
+    x = next
+    y = down
+  }
+  return true
 }
 
 const isRunning = (hero: Hero, speed: number) => {
@@ -89,7 +112,7 @@ export const makeHaste = (run: Run) => {
   }
   hero.ranFor += 1
   const { grid } = run.rooms[run.at]
-  const isFree = isFloorAhead(hero, grid, hero.vx < 0 ? -1 : 1)
+  const isFree = isSafeAhead(hero, grid, hero.vx < 0 ? -1 : 1)
   const change = isFree ? 1 / COMES_IN : -1 / GOES_IN
   if (hero.ranFor < HASTE_FROM) return
   hero.haste = Math.max(0, Math.min(1, hero.haste + change))

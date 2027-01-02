@@ -4,6 +4,7 @@ import { isFree } from "./champions/court"
 import { type FoeName, foes } from "./foes"
 import type { Foe } from "./foes/foe"
 import { isHunter } from "./hunter/hunter"
+import { CELL, type Cell, cellAt } from "./grid"
 import { type Keeper, pick } from "./random"
 import type { Room } from "./state"
 import { createFoe, fitsAt, kindOf } from "./stepFoes"
@@ -18,24 +19,47 @@ const all = (Object.keys(foes) as FoeName[]).filter(
     !kindOf(name).isBoss && !kindOf(name).byCandle && !isHunter({ kind: name }),
 )
 
-/** Another foe where this one is, if there is room for that. */
-const inPlaceOf = (room: Room, foe: Foe, name: FoeName): Foe | null => {
-  const { flies } = kindOf(name)
-  // What flies can be over a floor too, but not the other way round.
-  if (kindOf(foe.kind).flies && !flies) return null
-  const { id, homeX, homeY } = foe
+const HOLDS: readonly Cell[] = ["solid", "platform"]
+
+/** A foe of this kind at the home of another, if there is room for it. */
+const atHomeOf = (
+  room: Room,
+  { id, homeX, homeY }: Pick<Foe, "id" | "homeX" | "homeY">,
+  name: FoeName,
+): Foe | null => {
   if (!fitsAt(name, room.grid, homeX, homeY)) return null
   const other = createFoe(name, id, homeX, homeY)
   return isClear(other, room.grid) && isFree(room, boxOf(other)) ? other : null
+}
+
+/** Another foe where this one is. */
+const inPlaceOf = (room: Room, foe: Foe, name: FoeName): Foe | null =>
+  // What flies can be over a floor too, but not the other way round.
+  kindOf(foe.kind).flies && !kindOf(name).flies
+    ? null
+    : atHomeOf(room, foe, name)
+
+/** Where who can't fly would stand, if it were under this foe. */
+const under = ({ grid }: Room, { id, homeX, homeY }: Foe) => {
+  const column = Math.floor(homeX / CELL)
+  let row = Math.round(homeY / CELL)
+  while (row < grid.length && !HOLDS.includes(cellAt(grid, column, row))) {
+    row += 1
+  }
+  return { id, homeX, homeY: row * CELL }
 }
 
 const put = (room: Room, foe: Foe) => {
   room.foes = room.foes.map((one) => (one.id === foe.id ? foe : one))
 }
 
-/** Puts foes that are open in the places of those that aren't. */
+/**
+ * Puts foes that are open in the places of those that aren't. Where nobody flies, those
+ * who do are left out, unless nobody would be there then: others stand under them.
+ */
 export const replaceClosed = (keeper: Keeper, room: Room, { has }: Almanac) => {
   const open = all.filter((name) => has("foe", name))
+  const drawn = room.foes
   for (const foe of room.foes) {
     if (has("foe", foe.kind)) continue
     const isSame = (name: FoeName) =>
@@ -45,6 +69,15 @@ export const replaceClosed = (keeper: Keeper, room: Room, { has }: Almanac) => {
       .flatMap((name) => inPlaceOf(room, foe, name) ?? [])
     if (others.length > 0) put(room, pick(keeper, others))
     else room.foes = room.foes.filter((other) => other !== foe)
+  }
+  if (room.foes.length === 0) {
+    for (const foe of drawn) {
+      const place = under(room, foe)
+      const walkers = open
+        .filter((name) => !kindOf(name).flies)
+        .flatMap((name) => atHomeOf(room, place, name) ?? [])
+      if (walkers.length > 0) room.foes.push(pick(keeper, walkers))
+    }
   }
   room.lostFoes = room.foes.length
 }

@@ -34,6 +34,7 @@ export const createFlying = (): Omit<HeroFigure, "spots" | "rim"> => {
 
   return {
     view,
+    blaze: streaks.blaze,
     step(run) {
       const { thrown, swings } = run.hero
       if (run.events.some(({ type }) => type === "room")) streaks.clear()
