@@ -378,13 +378,15 @@ export const createRoomView = (): RoomView => {
 
   /**
    * Has painted what is near, and lets go of what is far from here. Tells which
-   * pieces of this room aren't shown yet.
+   * pieces of this room aren't shown yet. Before a run, only what is seen of its first
+   * room is urgent.
    */
   const lookAhead = (
     run: Run,
     now: Known,
     from: Middle,
     toShow: readonly TileJob[] = [],
+    isBefore = false,
   ): TileJob[] => {
     const wanted: Job[] = []
     const frameOf = ({ plan, key }: Known) => {
@@ -420,6 +422,7 @@ export const createRoomView = (): RoomView => {
     const urgent = new Set(here.slice(0, inView))
     const isUrgent = (job: TileJob) => urgent.has(job)
     wanted.push(...missing.filter(isUrgent))
+    const first = wanted.length
     for (const { one } of behind) {
       frameOf(one)
       outsideOf(one)
@@ -434,7 +437,7 @@ export const createRoomView = (): RoomView => {
       }
     }
     others = wanted.filter(({ kind }) => kind !== "tile")
-    painters.want(wanted)
+    painters.want(wanted, isBefore ? first : undefined)
     // Pieces that were let go of have to be shown again when they are back.
     const waiting = new Set(toShow.map(nameOf))
     const back = here.filter((job) => {
@@ -533,7 +536,7 @@ export const createRoomView = (): RoomView => {
     const first = createCamera()
     first.step(next)
     foreseen = { run: next, at: next.at, view: first.at(1) }
-    lookAhead(next, knownOf(next, next.at), foreseen.view)
+    lookAhead(next, knownOf(next, next.at), foreseen.view, [], true)
     return foreseen
   }
 
@@ -772,6 +775,8 @@ export const createRoomView = (): RoomView => {
       lookSteps = LOOK_STEPS
     },
     load(renderer, isAwaited) {
+      painters.goOn()
+      if (!shown) scene.tellNext(renderer)
       if (foreseen) collect(foreseen.run)
       const urgent = foreseen
         ? tilesAround(knownOf(foreseen.run, foreseen.run.at), foreseen.view, 0)

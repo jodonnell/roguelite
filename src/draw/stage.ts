@@ -12,7 +12,7 @@ export const FONT = "Grenze"
  * The game begins without its font if that takes longer than this, or never comes. It is
  * seen as soon as it is there.
  */
-const LONGEST_FONT_MS = 4000
+const LONGEST_FONT_MS = 2000
 
 export type Stage = Readonly<{
   app: Application
@@ -23,7 +23,12 @@ export type Stage = Readonly<{
 /** What is around the picture, and behind it. */
 const AROUND = "#120e24"
 
-export const createStage = async (): Promise<Stage> => {
+/** `onCard` is called once there is a graphics card to draw with. */
+export const createStage = async (onCard = () => {}): Promise<Stage> => {
+  // Named here, as the name of the built file has a hash in it.
+  const loading = Assets.load({ src: fontUrl, data: { family: FONT } })
+  const written = loading.then(writeAnew, reportError)
+  const late = new Promise((resolve) => setTimeout(resolve, LONGEST_FONT_MS))
   const app = new Application()
   await app.init({
     preference: "webgl",
@@ -34,10 +39,8 @@ export const createStage = async (): Promise<Stage> => {
     autoDensity: true,
   })
   document.body.appendChild(app.canvas)
-  // Named here, as the name of the built file has a hash in it.
-  const loading = Assets.load({ src: fontUrl, data: { family: FONT } })
-  const late = new Promise((resolve) => setTimeout(resolve, LONGEST_FONT_MS))
-  await Promise.race([loading.then(writeAnew, reportError), late])
+  onCard()
+  await Promise.race([written, late])
 
   const root = new Container()
   // Two bars hide what is beside the picture. A mask would be painted over all of it,
