@@ -10,7 +10,7 @@ import { startRun } from "@/src/sim/run"
 import type { Levels, UpgradeName } from "@/src/sim/upgrades"
 import { IN_TIME } from "@/src/sim/tricks/bought/firmHandshake"
 import { sizeOfChick, youngestOf } from "@/src/sim/tricks/bought/youngest"
-import { play, playUntil } from "@/test/sim/play"
+import { play, pressUp, playUntil } from "@/test/sim/play"
 import { doneBy, foesOf, wearing } from "@/test/sim/tricks/wearing"
 
 /** What the feathers at the ends of the tail do. */
@@ -336,7 +336,7 @@ describe("the packed trunk", () => {
       expect(Math.abs(bundle.x - run.hero.x)).toBeLessThan(4 * CELL)
       run.hero.x = bundle.x
       play(run, {}, 40)
-      play(run, { up: true }, 1)
+      pressUp(run)
       expect(run.finds.offer?.cards).toHaveLength(3)
     }
     expect(bundlesOf(setOut(0))).toEqual([])

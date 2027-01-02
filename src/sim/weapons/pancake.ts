@@ -11,7 +11,6 @@ export const pancake: Weapon = {
     reach: Math.round(reach * 0.8),
     windup: windup - 3,
     recovery: recovery - 4,
-    goesHigh: true,
     way: "pancake",
   }),
 }

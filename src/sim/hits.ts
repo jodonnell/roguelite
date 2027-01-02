@@ -45,6 +45,8 @@ type HitOptions = Readonly<{
   flies?: boolean
   /** It neither moves a foe nor stops what it is doing. */
   isLight?: boolean
+  /** It comes from below, and throws a foe up. */
+  isHigh?: boolean
 }>
 
 /**
@@ -64,6 +66,7 @@ export const hitIn = (
     kind,
     flies = kind === "shot",
     isLight,
+    isHigh,
     sparesFoes = false,
   }: HitOptions,
 ): boolean => {
@@ -94,7 +97,7 @@ export const hitIn = (
     const damage = blowOn(run, foe, damageTo(foe), way)
     const push = pushTo?.(foe)
     const at = flies ? box : undefined
-    hurtFoe(run, foe, damage, way, { kind, push, isLight, at })
+    hurtFoe(run, foe, damage, way, { kind, push, isLight, isHigh, at })
   }
   for (const prop of propsMet) {
     struck.push(prop.id)

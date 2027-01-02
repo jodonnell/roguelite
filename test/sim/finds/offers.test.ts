@@ -3,16 +3,16 @@ import { rooms } from "@/src/sim/rooms"
 import { findNames, findOf } from "@/src/sim/finds"
 import { stepOffers } from "@/src/sim/finds/offers"
 import { hurtFoe } from "@/src/sim/hurt"
-import type { Input } from "@/src/sim/input"
+import { type Input, UP_HEARS_STEPS } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import { atBoss, play, playUntil, runIn } from "../play"
+import { atBoss, play, playUntil, pressUp, runIn } from "../play"
 
 /** Lets the page settle, and presses a key once. */
 const press = (run: Run, key: keyof Input) => {
   play(run, {}, 40)
   play(run, { [key]: true }, 1)
-  play(run, {}, 1)
+  play(run, {}, UP_HEARS_STEPS)
 }
 
 /** A hero in a treasure room, beside a chest that takes one more blow. */
@@ -131,7 +131,7 @@ describe("three cards", () => {
     breakChest(run)
     play(run, {}, 60)
     run.hero.x = run.finds.bundles[0].x
-    play(run, { up: true }, 1)
+    pressUp(run)
     for (let i = 0; i < 4; i += 1) {
       play(run, { attack: true }, 1)
       play(run, {}, 1)
