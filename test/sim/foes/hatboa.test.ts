@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
 import type { FoeName } from "@/src/sim/foes"
+import { LAST_SIGN, WINDUP_STEPS } from "@/src/sim/foes/hatboaSpine"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -67,13 +68,50 @@ describe("the hatboa", () => {
     expect(run.hero.health).toBe(run.stats.health)
   })
 
-  it("springs at who goes on jumping near it", () => {
-    const run = provoked()
-    // Each jump begins as the last one ends.
-    playUntil(run, ({ hero, stats }) => {
-      play(run, { jump: !hero.isGrounded }, 1)
-      play(run, { jump: true }, 1)
-      return hero.health < stats.health
+  it("draws its head back from where it is going to spring, and then goes there", () => {
+    const run = settled()
+    const boa = boaIn(run)
+    playUntil(run, () => mood(run) === "windup")
+    /** How far its head is on the side of the hero, and how far over its boxes. */
+    const head = () => {
+      const { left, right, top } = boxesOf(boa).at(-2) ?? boxesOf(boa)[0]
+      return {
+        ahead: ((left + right) / 2 - boa.x) * boa.facing,
+        over: boa.y - boa.height - top,
+      }
+    }
+    let back = 0
+    let highest = 0
+    playUntil(run, () => {
+      if (mood(run) !== "windup") return true
+      back = Math.min(back, head().ahead)
+      highest = Math.max(highest, head().over)
+      return false
+    })
+    expect(back).toBeLessThan(-boa.width / 2)
+    expect(highest).toBeGreaterThan(boa.height / 3)
+    play(run, {}, 10)
+    expect(head().ahead).toBeGreaterThan(boa.width)
+  })
+
+  it("hurts nobody before it springs", () => {
+    const run = settled()
+    playUntil(run, () => mood(run) === "windup")
+    const parts = new Set<boolean>()
+    playUntil(run, () => {
+      const isOver = mood(run) !== "windup"
+      for (const { hurts } of foes.hatboa.parts?.(boaIn(run)) ?? [])
+        if (!isOver) parts.add(hurts)
+      return isOver
+    })
+    expect([...parts]).toEqual([false])
+  })
+
+  it("springs at who jumps as it lets go", () => {
+    const run = settled()
+    playUntil(run, () => boaIn(run).moodSteps > WINDUP_STEPS - LAST_SIGN)
+    playUntil(run, ({ hero, stats }) => hero.health < stats.health, {
+      jump: true,
     })
     expect(mood(run)).toBe("strike")
   })
@@ -163,7 +201,12 @@ describe("the hatboa", () => {
     const bell = createFoe(flier, 7, 6 * CELL, FLOOR - 3 * CELL)
     run.rooms[run.at].foes.push(bell)
     const hold = () => {
-      Object.assign(bell, { x: 6.5 * CELL, y: FLOOR - 2 * CELL, vx: 0, vy: 0 })
+      Object.assign(bell, {
+        x: 6.5 * CELL,
+        y: FLOOR - 3.5 * CELL,
+        vx: 0,
+        vy: 0,
+      })
       bell.stunSteps = 0
       bell.heldSteps = 2
       return bell.health < foes[flier].health

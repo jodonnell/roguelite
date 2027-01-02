@@ -64,7 +64,7 @@ export const leanOf = ({ attack, mood, moodSteps }: Foe) => {
 }
 
 /** So high each of them is in the tower. */
-export const HIGH: Readonly<Record<DishName, number>> = {
+const HIGH: Readonly<Record<DishName, number>> = {
   plate: 15,
   cloche: 46,
   pudding: 72,
