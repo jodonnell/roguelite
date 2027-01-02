@@ -36,3 +36,4 @@ In the room `splitPantry` it stands four marks further left, as a wall was in it
 - The champion in its own realm still has a red strip on the floor and a red glow around its pin.
 - Any foe that is hit again and again still turns reddish, and the edge after it has hurt the hero is red: both are in `figure.ts`.
 - The sheet of `npm run sheets motion` cuts off its last two columns, so the end of each wind-up isn't on it.
+- `ideas.test.ts` and `replay/tell.test.ts` hung on what one castle happened to have, so they look at more castles now.
