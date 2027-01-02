@@ -151,7 +151,7 @@ export const layRooms = async (
   const { app, root } = stage
   const view = createView(stage, createHands(), true)
   // What is shown at the edge of the screen has nothing to do with the room.
-  const [, ofRun, pages] = root.children
+  const [ofRun, pages] = root.children
   for (const one of [...ofRun.children.slice(1), pages]) one.renderable = false
   /** In which room each thing to play with is shown: in the first that has it. */
   const shownIn = new Map<string, RoomName>()
