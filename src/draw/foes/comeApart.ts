@@ -247,7 +247,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: {
       clatters: ["shell", "farShell"],
       topples: ["head"],
-      springs: ["horn", "leg0", "leg1", "leg2", "leg3", "leg4", "leg5"],
+      springs: ["horn", "leg0", "leg1", "leg2", "leg3", "leg5"],
       sails: ["wing", "farWing"],
     },
     apart: 1,
