@@ -50,6 +50,7 @@ import { inglecrookFilms } from "./inglecrook"
 import { insomniarchFilms } from "./insomniarch"
 import { belowStairs } from "./kitchen"
 import { leadFilms } from "./lead"
+import { leafletFilms } from "./leaflet"
 import { lightFilms } from "./light"
 import { lonesoleFilms } from "./lonesole"
 import { looseEnds } from "./looseEnds"
@@ -165,6 +166,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...hushpuppetFilms,
   ...insomniarchFilms,
   ...leadFilms,
+  ...leafletFilms,
   ...lightFilms,
   ...lonesoleFilms,
   ...looseEnds,

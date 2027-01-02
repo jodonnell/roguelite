@@ -43,7 +43,7 @@ const LEVELS: Readonly<Record<string, number>> = {
   "hungHat 2": 0.88,
   hushpuppet: 0.61,
   inglecrook: 0.82,
-  leaflet: 1.68,
+  leaflet: 0.97,
   "leaflet trick": 1.0,
   "lightsOut 0": 1.36,
   "lightsOut 1": 0.77,
