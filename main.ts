@@ -1,5 +1,5 @@
 import "./style.css"
-import { zoomIn } from "./src/draw/camera"
+import { scaleFor, zoomIn } from "./src/draw/camera"
 import { hasWebGL, showNeedsWebGL } from "./src/draw/needsWebGL"
 import { startPainting } from "./src/draw/pages/painter"
 import { titleIn } from "./src/draw/pages/titles/asked"
@@ -191,7 +191,9 @@ const startGame = async () => {
       view.draw(game, loop.alpha())
       growWords(comfort.words)
       const { resolution } = app.renderer
-      sharpenWords(resolution * Math.max(1, stage.root.scale.x))
+      sharpenWords(
+        resolution * Math.max(1, stage.root.scale.x) * scaleFor(near),
+      )
       volumeView.draw(volume, game.screen)
       volumeView.view.visible &&= !menu.page
       const seconds = Math.min(0.1, app.ticker.elapsedMS / 1000)

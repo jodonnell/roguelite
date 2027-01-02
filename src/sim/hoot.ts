@@ -76,6 +76,14 @@ export const stepHoot = (run: Run, shot: Shot) => {
       hurtFoe(run, foe, ECHO_DAMAGE, shot.vx < 0 ? -1 : 1)
       continue
     }
+    // Somebody has hit it back: then it is more than a fright.
+    if (shot.isFriendly) {
+      hurtFoe(run, foe, run.stats.damage, shot.vx < 0 ? -1 : 1)
+      if (!foesHere.includes(foe)) {
+        takeAway(run, shot)
+        return
+      }
+    }
     foe.attack = "startled"
     foe.mood = "rest"
     foe.moodSteps = 0

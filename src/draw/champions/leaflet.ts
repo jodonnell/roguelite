@@ -18,7 +18,7 @@ export const leaflet = dress("leaflet", {
   parts: {
     letter: {
       on: "left",
-      at: [-28, -24],
+      at: [-46, -2],
       glass: [
         {
           points: [-17, -18, 16, -19, 17, 17, -16, 18],
@@ -52,7 +52,7 @@ export const leaflet = dress("leaflet", {
     },
     hat: {
       on: "page",
-      at: [16, -56],
+      at: [6, -22],
       late: 0.2,
       hops: 0.35,
       // Folded like a boat: a peak, with a brim turned up around it.
@@ -89,18 +89,16 @@ export const leaflet = dress("leaflet", {
     // It opens up as wide as it can, to be read, and copied.
     "windup trick": {
       pose: {
-        page: { y: -4, tall: 0.12, wide: 0.05 },
-        left: { turn: -0.1, wide: -0.08 },
-        right: { turn: 0.1, wide: -0.06 },
-        blot: { x: 0, y: -2 },
-        mouth: { x: 0, y: 0 },
+        page: { y: -4, tall: 0.2, wide: 0.1 },
+        left: { turn: 0.1 },
+        right: { turn: -0.1 },
         hat: { y: -7, x: 0 },
       },
       steps: 26,
     },
-    rest: { pose: { hat: { y: 12, turn: 0.3 } } },
+    rest: { pose: { hat: { y: 8, turn: 0.3 } } },
   },
-  fits: 0.79,
+  fits: 0.76,
   glow: { color: "#7a5ad8", floor: "#ffe0a0" },
   splinters: ["#fff2d0", LILAC, GOLD, VIOLET],
 })
