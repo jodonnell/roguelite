@@ -43,7 +43,7 @@ type Row = readonly string[]
 type Phase = Readonly<{
   /** With so much of his health left, this begins. */
   from: number
-  /** His wind-ups and rests are this much of what they are at first. */
+  /** His rests are this much of what they are at first. */
   pace: number
   /** What comes first, one after the other. */
   shows: readonly Row[]
@@ -75,7 +75,7 @@ const LINK_STEPS = 6
 const STAYS_FOR = 4
 /** At his feet is who is as near as this. */
 const AT_HIS_FEET = 250
-const HEIGHT = 262
+const HEIGHT = 308
 
 const PHASES: readonly Phase[] = [
   {
@@ -260,11 +260,12 @@ const feel = (foe: Foe, run: Run) => {
   setClerk(foe, { was: foe.health, stays: now })
 }
 
-/** The whole of a wind-up, as long as it is on this page. */
-const windupOf = ({ attack, cracks }: Foe) => {
-  const { windupSteps, isSteady } = ATTACKS[attack]
-  return windupSteps * (isSteady ? 1 : PHASES[cracks].pace)
-}
+/** The whole of a wind-up, which is the same on each page: one learns it once. */
+const windupOf = ({ attack }: Foe) => ATTACKS[attack]?.windupSteps ?? 0
+
+/** In how many steps he lets go of what he winds up for. */
+export const stepsToStrike = (foe: Foe): number =>
+  foe.mood === "windup" ? Math.max(0, windupOf(foe) - foe.moodSteps) : Infinity
 
 /** In how many steps he makes his full stop, if he has begun to. */
 export const stepsToStop = (foe: Foe): number | null =>
@@ -352,7 +353,7 @@ const act = (foe: Foe, run: Run) => {
 export const stenotaph: FoeKind = {
   name: "Stenotaph",
   mark: "S",
-  width: 208,
+  width: 244,
   height: HEIGHT,
   health: HEALTH,
   weight: 100,

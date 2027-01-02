@@ -4,7 +4,7 @@ import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { at, beam, cells, glow, range, slab, upright } from "./tools"
 
-const MOON = { x: 47.5, y: 6.2 }
+const MOON = { x: 47.5, y: 5.2 }
 const OAK = ["#5a4658", "#645064", "#503e50"]
 const LINEN = ["#8088b0", "#8a92ba", "#767ea6"]
 const byMoon = glow(MOON.x, MOON.y, 22, 0.24, 0.56)
@@ -12,13 +12,13 @@ const byMoon = glow(MOON.x, MOON.y, 22, 0.24, 0.56)
 /** The moon itself is asleep, and nobody dares to breathe. */
 const moon = (cut: Cutter) => {
   const { x, y } = MOON
-  cut(arch(at(x), at(12), at(15), at(10.8)), {
+  cut(arch(at(x), at(11), at(15), at(10.3)), {
     colors: OAK,
     light: 0.46,
     cut: fan(at(x), at(9), 22),
     lead: 7,
   })
-  cut(arch(at(x), at(11.7), at(13.8), at(10)), {
+  cut(arch(at(x), at(10.7), at(13.8), at(9.5)), {
     colors: ["#33508a", "#3a5a96", "#2d467c", "#4668a4"],
     light: glow(x, y, 6, 0.5, 0.82),
     unlit: 0.42,
@@ -190,21 +190,15 @@ export const dormitory: Character = {
       cut: strips(0, 150),
       inner: 2.4,
     })
-    for (const x of [5, 12.5, 20.5, 29.5, 64.5, 73, 80.5, 89]) pane(cut, x)
+    for (const x of [31.5, 64.5]) pane(cut, x)
     moon(cut)
-    bed(cut, 15, 15, 6)
-    bed(cut, 23.5, 15, 6)
-    bed(cut, 69.5, 15, 6)
-    bed(cut, 78, 15, 6)
+    // On top of the bunks, where nobody treads on anybody
+    for (const x of [16.5, 23.5, 72, 79]) bed(cut, x, 11, 5.4)
     for (const [left, right, row, foot] of [
-      [12, 17, 12, 15],
-      [18, 24, 9, 15],
-      [26, 31, 8, 13],
-      [37, 42, 9, 12],
-      [52, 57, 9, 12],
-      [67, 72, 12, 15],
-      [73, 79, 9, 15],
-      [80, 85, 12, 15],
+      [7, 11, 13, 15],
+      [13, 28, 11, 15],
+      [68, 83, 11, 15],
+      [85, 89, 13, 15],
     ]) {
       for (const x of [left + 0.35, right - 0.35]) {
         beam(cut, [x, row + 0.4, x, foot], [7, 10], {
@@ -217,8 +211,9 @@ export const dormitory: Character = {
     // Stars on strings, for those who are afraid of the dark
     range(4, 92, 5.5).forEach((x, i) => {
       if (Math.abs(x - MOON.x) < 9) return
-      const y = 3.2 + (i % 3) * 0.7
-      beam(cut, [x, 2, x, y], 1.6, { colors: OAK, lead: 2 })
+      const roof = Math.min(6, Math.max(1, (Math.abs(x - 47.5) - 12) / 2))
+      const y = roof + 1.2 + (i % 3) * 0.7
+      beam(cut, [x, roof, x, y], 1.6, { colors: OAK, lead: 2 })
       cut(cells(x, y - 0.4, x + 0.3, y, x, y + 0.4, x - 0.3, y), {
         colors: ["#e8d090"],
         light: 0.8,
