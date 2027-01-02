@@ -372,6 +372,16 @@ const heightNow = (foe: Foe): number => {
 export const stepsLeft = (foe: Foe): number =>
   stepsOf(foe, TURNS) - foe.moodSteps
 
+/** Whether his hat jumps now. Each of his blows comes just as long after it. */
+const isHiccup = (foe: Foe): boolean => {
+  const { mood, attack, moodSteps } = foe
+  if (mood === "windup") return Math.ceil(stepsLeft(foe)) === HICCUP_STEPS
+  const isPumping = mood === "strike" && attack === "chord"
+  const toNext = PUMPS_APART - (moodSteps % PUMPS_APART)
+  const isLast = moodSteps > (PUMPS - 1) * PUMPS_APART
+  return isPumping && !isLast && toNext === HICCUP_STEPS
+}
+
 /** His arms and his hat are a part of him too: whoever hits them hits him. */
 const ABOUT_HIM = { aside: 52, above: 56 }
 /** He is never where his arms are for who touches him. */
@@ -424,8 +434,7 @@ export const huffkin: FoeKind = {
       },
     })
     foe.height = heightNow(foe)
-    const isLast = Math.ceil(stepsLeft(foe)) === HICCUP_STEPS
-    if (foe.mood === "windup" && isLast) {
+    if (isHiccup(foe)) {
       const { x, y, height } = foe
       const at = { x, y: y - height }
       run.events.push({ type: "antic", foe: "huffkin", what: "hics", ...at })
