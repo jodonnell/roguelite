@@ -99,7 +99,7 @@ const pool = (count: number, lasts: number) =>
     aside: (i - (count - 1) / 2) * WIDE,
     look: "puddle",
     size: WIDE,
-    damage: 12,
+    damage: 9,
     lasts,
     waits: 10,
   } as const)) // prettier-ignore
@@ -107,7 +107,7 @@ const pool = (count: number, lasts: number) =>
 export const SPILLS = { broth: pool(3, 270), pudding: pool(5, 200) }
 
 const SIZES = { plate: 54, broth: 60, tray: 74, pudding: 84 } as const
-const HURTS = { plate: 16, broth: 20, tray: 18, pudding: 22 } as const
+const HURTS = { plate: 11, broth: 14, tray: 13, pudding: 16 } as const
 const GRAVITY = 0.3
 
 /** Sends one of them in a bow, so that it is there in so many steps. */
