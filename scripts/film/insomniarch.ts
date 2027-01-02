@@ -97,6 +97,27 @@ const hops = (hero: HeroName): Scene => {
   return { game, steps: 600, step }
 }
 
+const PARTS = ["snuff", "crook", "sheep", "clocks", "topple"]
+/** All that he does, one after the other, with a hero who only looks on. */
+const recital = (hero: HeroName, { cracks = 0, away = 2 } = {}): Scene => {
+  const { run, game } = night(hero, { skips: 0 })
+  const him = run.rooms[run.at].foes[0]
+  const program = [...PARTS]
+  let wasMood = ""
+  const x = (run.rooms[run.at].grid[0].length / 2 + away) * CELL
+  const step = () => {
+    Object.assign(run.hero, { health: run.stats.health, safeSteps: 99, vx: 0 })
+    run.hero.x = x
+    stepRun(run, NO_INPUT)
+    // Whatever he would do next, he does what is on the program.
+    const isNew = him.mood === "windup" && wasMood !== "windup"
+    if (isNew) him.attack = program.shift() ?? "snuff"
+    if (isNew) him.cracks = cracks
+    wasMood = him.mood
+  }
+  return { game, steps: 1500, step }
+}
+
 /** The hero stands before his door, and then goes in. */
 const atHisDoor = (): Scene => {
   const { run, game } = night("foxglove", {})
@@ -133,5 +154,7 @@ export const insomniarchFilms: Readonly<Record<string, () => Scene>> = {
   "insomniarch-topple": () => hush("bellguard", { health: 0.37, steps: 700 }),
   "insomniarch-hops": () => hops("bellguard"),
   "insomniarch-door": atHisDoor,
+  "insomniarch-recital": () => recital("foxglove"),
+  "insomniarch-tatters": () => recital("bellguard", { cracks: 2, away: -2 }),
   "insomniarch-miller": () => night("miller", { seed: 1003 }),
 }
