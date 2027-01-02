@@ -19,7 +19,7 @@ const WAKING_STEPS = 16
 export const goodNapper: Quirk = {
   name: "Gifted Napper",
   blurb:
-    "Stand still for 2 seconds to nap. It heals up to 25% in each room. Slow to wake up.",
+    "Stand still for 2 seconds to nap. It heals up to 25% in each room. You are slow to wake up.",
   step({ odd, hero, stats, at, events }) {
     odd.nap ??= { isAsleep: false, stillSteps: 0, slept: {} }
     const { nap } = odd

@@ -210,6 +210,7 @@ export const pewter: FoeGlass = {
     // The end of it, with the face that everyone in church knew was there.
     face: {
       at: [102, -46],
+      nods: 0.2,
       glass: [
         {
           points: [
@@ -298,11 +299,17 @@ export const pewter: FoeGlass = {
     strike: { pose: { brow: { y: -7 }, cushion: { tall: 0.2 } }, steps: 5 },
     rest: { pose: { brow: { y: -8 }, cushion: { tall: -0.3 } }, steps: 5 },
   },
-  stirs({ foe, time }) {
+  stirs({ foe, time, walked }) {
     const turn = turnOf(foe)
     const { aside } = leanOf(foe, turn)
     const { mood, moodSteps } = foe
-    const breath = Math.sin(time * 0.045)
+    const breath = Math.sin(time * 0.06)
+    const isCalm = mood === "idle"
+    const pace = walked / 10
+    /** An old dog: it plods, and sighs, and its tail end comes after the rest. */
+    const plods = (i: number) =>
+      isCalm ? Math.sin(pace + (i % 2) * Math.PI + (i > 1 ? 0.7 : 0)) : 0
+    const sniffs = isCalm ? Math.max(0, Math.sin(time * 0.037)) ** 6 : 0
     const isUp = turn > 0.05
     /** On its back it kicks, and in the air its paws spread. */
     const kick = (i: number) =>
@@ -318,9 +325,23 @@ export const pewter: FoeGlass = {
         x: aside / SCALE,
         y: isRighting ? -Math.sin(turn) * 26 : 0,
       },
-      cushion: { tall: breath * 0.05 },
-      face: { y: isUp ? 0 : breath },
-      ...Object.fromEntries(PAWS.map((_, i) => [`paw${i}`, { turn: kick(i) }])),
+      seat: { tall: isCalm ? breath * 0.025 : 0 },
+      cushion: {
+        tall: breath * 0.09,
+        y: isCalm ? -Math.abs(Math.sin(pace)) * 3 : 0,
+        turn: isCalm ? Math.sin(pace) * 0.025 : 0,
+      },
+      face: {
+        x: sniffs * 4,
+        y: isUp ? 0 : breath * 2.5 + Math.sin(pace * 2) * 2 + sniffs * 5,
+        turn: isCalm ? breath * 0.04 + sniffs * 0.14 : 0,
+      },
+      ...Object.fromEntries(
+        PAWS.map((_, i) => [
+          `paw${i}`,
+          { turn: kick(i) + plods(i) * 0.34, y: -Math.max(0, plods(i)) * 5 },
+        ]),
+      ),
     }
   },
   glow: { color: "#3a3a8a", floor: "#5a78c0" },

@@ -14,7 +14,7 @@ const FOLLOWS = 0.4
 /** The sails of the mill are on his back, and the turning stone drives them. */
 export const runawaySails: Find = {
   name: "Runaway Sails",
-  line: "The mill has given notice. It left these behind.",
+  line: "The mill left without them.",
   does: "Your turning stone lifts you into the air.",
   more: "Hold up to climb, and down to land.",
   theme: "thorns",

@@ -49,7 +49,7 @@ const runOff = (run: Run, comet: Thing, since: number) => {
 
 export const cometOnALeash: Find = {
   name: "A Comet on a Leash",
-  line: "It has seen a lamp-post, and would like to see it again.",
+  line: "It pulls towards every lamp-post.",
   does: "A comet circles you and burns enemies.",
   more: "Dash, and it shoots ahead.",
   theme: "fire",

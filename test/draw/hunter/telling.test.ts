@@ -24,28 +24,26 @@ const hoard: Hoard = {
 
 describe("what is said of the hunter", () => {
   it("tells how much it holds, and nothing once that is nothing", () => {
-    expect(barLine({ hoard })).toBe(
-      "The Vespergilt, 1,340 of the ringers' gold",
-    )
+    expect(barLine({ hoard })).toBe("The Vespergilt, with 1,340 of your gold")
     expect(reminder(hoard, true)).toContain("1,340")
     expect(barLine({ hoard: NO_HOARD })).toBe("The Vespergilt")
     expect(reminder(NO_HOARD, false)).toBe("")
   })
 
-  it("says what it is to whoever has never met it", () => {
-    expect(reminder(hoard, false)).toContain("1,340")
-    expect(reminder(hoard, false)).toContain("hunts for gold")
-    expect(reminder(hoard, true)).not.toContain("hunts for gold")
+  it("isn't spoken of before a run to whoever has never met it", () => {
+    expect(reminder(hoard, false)).toBe("")
   })
 
   it("tells whoever fell to it where the gold is", () => {
-    expect(takenLine(412)).toBe("It has your 412 gold now. Take it back.")
+    expect(takenLine(412)).toBe(
+      "It has your 412 gold now. Beat it to get it back.",
+    )
     expect(takenLine(0)).not.toContain("0")
   })
 
   it("counts what it took, and who took it back", () => {
     expect(countLine(NO_HOARD)).toBe("")
-    expect(countLine({ ...hoard, returned: [] })).toContain("has it still")
+    expect(countLine({ ...hoard, returned: [] })).toContain("still has it")
     expect(countLine(hoard)).toContain("Clement took 900 back")
     const returned = ["Ada", "Bo", "Cy"].map((name) => ({ name, gold: 100 }))
     expect(countLine({ ...hoard, returned })).toContain(

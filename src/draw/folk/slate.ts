@@ -70,7 +70,7 @@ export const createSlate = () => {
           ? standing.bet === "unhurt"
             ? "This is the room."
             : ""
-          : "The next room with foes"
+          : "The next room with enemies"
         drawSand(standing, isOn && isThere)
       } else if (last) {
         last = null

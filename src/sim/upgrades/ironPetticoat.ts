@@ -6,7 +6,7 @@ const STEPS = [0.1, 0.09, 0.08] as const
 export const ironPetticoat: Upgrade = {
   name: "The Iron Petticoat",
   does: "Hits hurt you much less.",
-  joke: "One hears it coming. That is part of it.",
+  joke: "Everybody hears you coming.",
   shows: "harm",
   branch: "hide",
   place: 1,

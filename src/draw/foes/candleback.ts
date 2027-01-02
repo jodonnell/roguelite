@@ -310,6 +310,7 @@ export const candleback: FoeGlass = {
     ...flames,
     head: {
       at: [32, -58],
+      nods: 0.03,
       late: 0.12,
       glass: [
         {
@@ -391,7 +392,7 @@ export const candleback: FoeGlass = {
     strike: {
       pose: {
         all: { turn: 0.05, x: -5, wide: 0.05, tall: -0.04 },
-        head: { x: -6, y: 12, turn: 0.36 },
+        head: { x: -12, y: 12, turn: 0.36 },
         ...allFlames(() => ({ tall: 0.68, wide: 0.1 })),
       },
       steps: 5,
@@ -400,9 +401,9 @@ export const candleback: FoeGlass = {
     rest: {
       pose: {
         shell: { y: 20 },
-        head: { x: -21, y: 18, turn: 0.2 },
+        head: { x: -24, y: 18, turn: 0.2 },
         ...allFlames(() => ({ tall: -0.62, wide: -0.35 })),
-        ...allLegs((i) => ({ turn: i < 2 ? 0.95 : -0.95, x: i < 2 ? -8 : 8 })),
+        ...allLegs((i) => ({ turn: i < 2 ? 0.95 : -0.85, x: i < 2 ? -8 : 2 })),
       },
       steps: 12,
       ease: easeOut,
@@ -434,8 +435,8 @@ export const candleback: FoeGlass = {
         turn: isCharging ? Math.cos(pace * 2) * 0.05 : 0,
         y: isCharging ? -Math.abs(Math.sin(pace)) * 14 : 0,
       },
-      shell: { tall: breath * (mood === "rest" ? 0.035 : 0.015) },
-      head: { turn: breath * 0.04, y: isCalm ? Math.sin(pace) * 2 : 0 },
+      shell: { tall: breath * (mood === "rest" ? 0.035 : 0.018) },
+      head: { turn: breath * 0.05, y: isCalm ? Math.sin(pace) * 2 : 0 },
       ...allLegs((i) => ({
         turn:
           mood === "rest"

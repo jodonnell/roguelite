@@ -38,8 +38,8 @@ const takeOff = (run: Run) => {
 export const borrowedFace: Find = {
   name: "The Borrowed Face",
   line: "It was hardly worn. The ears are still warm.",
-  does: "After a theft, nobody attacks until you strike.",
-  more: "They all run to where you did it.",
+  does: "Steal: nobody attacks you until you attack.",
+  more: "They all run to where you stole.",
   theme: "thorns",
   hero: "magpie",
   on: {

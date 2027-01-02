@@ -16,39 +16,38 @@ const sum = (gold: number) => gold.toLocaleString("en-US")
 
 /** Its name over its health, with what there is to win. */
 export const barLine = ({ hoard }: Pick<Run, "hoard">): string =>
-  hoard.gold > 0 ? `${NAME}, ${sum(hoard.gold)} of the ringers' gold` : NAME
+  hoard.gold > 0 ? `${NAME}, with ${sum(hoard.gold)} of your gold` : NAME
 
 /** On the page after a fall, below what it took. */
 export const takenLine = (gold: number): string =>
   gold > 0
-    ? `It has your ${sum(gold)} gold now. Take it back.`
-    : "You had no gold on you. It took your hat."
+    ? `It has your ${sum(gold)} gold now. Beat it to get it back.`
+    : "You had no gold, so it took your hat."
 
 /** What it does, for whoever has never met it. */
 export const HUNTS = "hunts for gold"
 
-/** What is said before a run, for as long as it holds something. */
-export const reminder = ({ gold }: Hoard, hasMet: boolean): string => {
-  if (gold === 0) return ""
-  return hasMet
-    ? `${NAME} still has ${sum(gold)} of your gold`
-    : `${sum(gold)} of your gold is with ${NAME.replace("The", "the")}, a beast in the castle that ${HUNTS}`
-}
+/**
+ * What is said before a run, for as long as it holds something. Whoever hasn't met it
+ * is told by the page of the fall, and by itself.
+ */
+export const reminder = ({ gold }: Hoard, hasMet: boolean): string =>
+  gold > 0 && hasMet ? `${NAME} still has ${sum(gold)} of your gold` : ""
 
 /** On the page of whoever has beaten it. */
 export const wonBackLine = (gold: number): string =>
   gold > 0
-    ? `Took ${sum(gold)} back from ${NAME}`
-    : `Beat ${NAME}, and kept the change`
+    ? `You took ${sum(gold)} gold back from ${NAME.replace("The", "the")}`
+    : `You beat ${NAME.replace("The", "the")}`
 
 const firstOf = (name: string) => name.split(" ")[0]
 
 /** What the chronicle counts. */
 export const countLine = ({ taken, returned }: Hoard): string => {
   if (taken === 0) return ""
-  const took = `${NAME} took ${sum(taken)}`
+  const took = `${NAME} took ${sum(taken)} gold`
   const last = returned.at(-1)
-  if (!last) return `${took}, and has it still`
+  if (!last) return `${took}, and still has it`
   const names = new Set(returned.map(({ name }) => firstOf(name)))
   const back = returned.reduce((all, { gold }) => all + gold, 0)
   const who =
@@ -77,15 +76,15 @@ export const goesLine = ({
   return GOES[why][(hunter?.steps ?? 0) > 1 ? 1 : 0]
 }
 
-/** Of one whose things it wears. Most of them never come up in the same family. */
+/** Of one that it has killed. Each says what it did, or what it will do. */
 const ABOUT: readonly ((name: string) => string)[] = [
-  (name) => `${name} ran faster.`,
-  (name) => `${name} tipped better.`,
-  (name) => `${name} says hello. From in here.`,
-  (name) => `You have ${name}'s eyes. I have the rest.`,
-  (name) => `${name} also thought it was a bat.`,
-  (name) => `${name} still owes me a button.`,
-  (name) => `Does this suit me? ${name} didn't say.`,
+  (name) => `${name} ran faster than you.`,
+  (name) => `${name} fought harder.`,
+  (name) => `I got ${name}. You are next.`,
+  (name) => `I have ${name}'s gold. Now yours.`,
+  (name) => `${name} ran, too. I was faster.`,
+  (name) => `${name} paid. Now you pay.`,
+  (name) => `I took ${name}'s things. I want yours.`,
 ]
 const CALLED = "You rang?"
 /** One meeting in so many has it say something. */

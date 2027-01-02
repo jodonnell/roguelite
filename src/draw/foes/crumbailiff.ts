@@ -262,11 +262,13 @@ export const crumbailiff: FoeGlass = {
     // It bends down with the pin behind it, like somebody at a skittle alley.
     windup: {
       pose: {
-        pie: { turn: -0.2, x: -8, tall: -0.08, wide: 0.06 },
-        hat: { turn: 0.1, y: 3 },
-        pin: { x: -44, y: 22, turn: 0.24 },
-        nearArm: { turn: 0.7 },
+        pie: { turn: -0.27, x: -4, tall: -0.13, wide: 0.09 },
+        hat: { turn: 0.2, y: 5 },
+        pin: { x: -43, y: 16, turn: 0.3 },
+        nearArm: { turn: 1.1, x: -6 },
         farArm: { x: -30, y: 10 },
+        farFoot: { x: -8 },
+        nearFoot: { x: 14, turn: -0.25 },
       },
       steps: 38,
       ease: creep,
@@ -310,17 +312,26 @@ export const crumbailiff: FoeGlass = {
     const step = Math.sin(walked / (isLost ? 12 : 13))
     const sway = Math.sin(time * 0.06)
     const isCalm = mood === "idle"
+    /** It huffs into its moustache. */
+    const huff = Math.max(0, Math.sin(time * 0.037)) ** 6
     const wail = isLost ? Math.sin(moodSteps * 0.5) : 0
     return {
       all: { y: isLost ? -Math.abs(step) * 7 : 0 },
       farFoot: { turn: step * 0.5 },
       nearFoot: { turn: -step * 0.5 },
-      pie: { turn: (isCalm ? sway * 0.025 : 0) + wail * 0.07 },
+      pie: {
+        turn: (isCalm ? sway * 0.05 + step * 0.04 : 0) + wail * 0.07,
+        tall: isCalm ? Math.sin(time * 0.085) * 0.03 : 0,
+        y: isCalm ? -Math.abs(step) * 3 : 0,
+      },
+      hat: { y: isCalm ? -Math.sin(time * 0.085 - 0.6) * 2 : 0 },
       // It taps with the pin, as one does who waits for somebody to try.
       pin: { turn: isCalm ? Math.max(0, Math.sin(time * 0.12)) * 0.12 : 0 },
       nearArm: { turn: wail * 0.4 },
       farArm: { turn: -wail * 0.4 },
-      moustache: { turn: isCalm ? sway * 0.05 : 0 },
+      moustache: {
+        turn: isCalm ? sway * 0.08 + huff * Math.sin(time * 0.5) * 0.12 : 0,
+      },
     }
   },
   glow: { color: "#c8801e", floor: "#ffb84a" },

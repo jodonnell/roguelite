@@ -5,7 +5,6 @@ import { createStage } from "@/src/draw/stage"
 import { createView } from "@/src/draw/view"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import { nearIn } from "@/src/session/near"
-import { chooseOomph, oomphIn } from "@/src/session/oomph"
 import { createHands } from "../sheets/hands"
 import type { Scene } from "./stage"
 
@@ -33,7 +32,6 @@ const throwTheSame = () => {
 localStorage.setItem("glass", "full")
 const query = new URLSearchParams(location.search)
 chooseClearWay(query.get("foes"))
-chooseOomph(oomphIn(new URLSearchParams(`debug&${query}`)))
 zoomIn(Number(query.get("zoom") ?? 1.2))
 const near = nearIn(new URLSearchParams(`debug&${query}`))
 const rulesNear = nearIn(

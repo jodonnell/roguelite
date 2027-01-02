@@ -296,9 +296,11 @@ export const inglecrook: FoeGlass = {
     // It leans back, lifts its door, and holds its breath.
     windup: {
       pose: {
-        body: { x: -3, turn: -0.06, wide: 0.03, tall: 0.02 },
-        pipe: { turn: -0.1 },
-        cap: { y: 3 },
+        body: { x: -3, turn: -0.07, wide: 0.03, tall: 0.03 },
+        pipe: { turn: -0.14 },
+        farPaw: { x: -5 },
+        nearPaw: { x: 4, turn: -0.15, y: -2 },
+        cap: { y: -2 },
         door: { turn: -1.25, x: 4, tall: -0.2 },
         smoke: { wide: -1, tall: -1 },
       },
@@ -308,7 +310,7 @@ export const inglecrook: FoeGlass = {
     strike: {
       pose: {
         body: { x: 9, turn: 0.07, wide: 0.03, tall: -0.03 },
-        maw: { x: 12, y: 1, wide: 0.12, tall: 0.12 },
+        maw: { x: 12, y: 1, wide: 0.08, tall: 0.08 },
         eyes: { x: -13, y: 1 },
         pipe: { turn: 0.2, tall: -0.1 },
         cap: { y: 4 },
@@ -355,6 +357,8 @@ export const inglecrook: FoeGlass = {
     const breath = Math.sin(time * 0.05)
     const simmer = Math.sin(time * 0.9)
     const step = Math.sin(walked / 15)
+    /** What it ate last is still not quite gone. */
+    const chews = Math.sin(time * 0.24) * Math.max(0, Math.sin(time * 0.04))
     if (mood === "windup") {
       const rattle = Math.min(1, moodSteps / 40)
       return {
@@ -381,9 +385,18 @@ export const inglecrook: FoeGlass = {
       }
     }
     return {
-      body: { turn: step * 0.045, tall: breath * 0.012 },
-      nearPaw: { y: -Math.max(0, step) * 5 },
-      farPaw: { y: -Math.max(0, -step) * 5 },
+      body: {
+        turn: step * 0.06,
+        y: -Math.abs(step) * 3,
+        tall: breath * 0.03,
+        wide: -breath * 0.02,
+      },
+      maw: { wide: chews * 0.04, tall: -chews * 0.05 },
+      door: { turn: -Math.max(0, chews) * 0.08 },
+      pipe: { turn: breath * 0.07, tall: breath * 0.05 },
+      elbow: { turn: Math.sin(time * 0.05 - 0.9) * 0.1 },
+      nearPaw: { y: -Math.max(0, step) * 7, turn: step * 0.2 },
+      farPaw: { y: -Math.max(0, -step) * 7, turn: -step * 0.2 },
       cap: { y: -Math.max(0, Math.sin(time * 0.21)) * 2 },
       smoke: { y: breath * 3, wide: breath * 0.15, tall: breath * 0.15 },
     }
