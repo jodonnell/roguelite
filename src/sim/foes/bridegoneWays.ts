@@ -49,8 +49,6 @@ export type Flight = Readonly<{
   wasKettles: Spot
   /** So long is the string between them now: it pays out as he bolts, and snaps tight. */
   rope: number
-  /** Whether the hero is so near that a blow is one in passing, and not one from afar. */
-  isNear: boolean
   /** The health that he had when he stopped here. */
   had: number
   /** Where he runs when he runs at somebody. */
@@ -182,7 +180,8 @@ export const runTo = (foe: Foe, run: Run, goal: Stop, speed: number) => {
   if (Math.abs(far) > 1) foe.facing = way
   const isLevel = on === goal.on
   const x = Math.abs(far) <= speed ? goal.x : foe.x + way * speed
-  const ahead = foe.x + way * AHEAD
+  // He looks no farther than to where he stops, or he would leap past it again and again.
+  const ahead = Math.abs(far) < AHEAD ? goal.x : foe.x + way * AHEAD
   const isGap = on === null && x !== goal.x && roofAt(grid, ahead) === null
   const isOverGap = isGap && hasRoof(grid, ahead, way)
   if (!isLevel && Math.abs(far) < LEAPS_FROM) leapTo(foe, goal, speed)

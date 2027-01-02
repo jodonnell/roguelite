@@ -68,43 +68,43 @@ type Phase = Readonly<{
   fury: number
 }>
 
-const HEALTH = 900
+const HEALTH = 1250
 export const PHASES: readonly Phase[] = [
   {
     from: 1,
     pace: 1,
     place: [3, 31],
     climbs: "flue",
-    fresh: ["pant", "boots", "feet"],
-    attacks: ["boots", "feet"],
-    fury: 1.1,
+    fresh: ["pant", "boots", "feet", "pots"],
+    attacks: ["boots", "feet", "pots"],
+    fury: 1,
   },
   {
     from: 0.72,
     pace: 0.95,
     place: [37, 59],
     climbs: "washLine",
-    fresh: ["pant", "boots", "boots", "feet"],
-    attacks: ["boots", "feet", "boots"],
-    fury: 1.2,
+    fresh: ["pant", "boots", "string", "feet"],
+    attacks: ["boots", "feet", "string"],
+    fury: 1.1,
   },
   {
     from: 0.44,
     pace: 0.9,
     place: [64, 88],
     climbs: "flue",
-    fresh: ["boots", "pots", "boots"],
-    attacks: ["pots", "boots", "feet"],
-    fury: 1.3,
+    fresh: ["boots", "pots", "string"],
+    attacks: ["pots", "boots", "feet", "string"],
+    fury: 1.15,
   },
   {
     from: 0.25,
     pace: 0.9,
     place: [82, 91],
     climbs: null,
-    fresh: ["string", "boots", "string", "feet"],
-    attacks: ["string", "boots", "string", "feet"],
-    fury: 1.4,
+    fresh: ["string", "boots", "feet", "string"],
+    attacks: ["string", "boots", "feet"],
+    fury: 1.2,
   },
 ]
 
@@ -125,15 +125,15 @@ const THERE = 3.2 * CELL
 const STARTLED = 0.11
 const LEAST_PANT = 34
 /** He runs so much faster than this hero does, whoever it is, and the kettles slow him. */
-const PACE = 1.22
-const LEAST_SPEED = 8.4
+const PACE = 1.12
+const LEAST_SPEED = 7.8
 /** He likes to get so far away from the hero, and never gets farther than he can be seen. */
-const LIKES = 6.5 * CELL
+const LIKES = 5 * CELL
 const FARTHEST = 11 * CELL
 /** He never runs farther at a time, unless he has to change houses. */
 const STRETCH = 7 * CELL
 /** As he cracks he runs to the next house: for so long, and so much faster than the hero. */
-const LONG_STEPS = 150
+const LONG_STEPS = 125
 /** Until then he carries the kettles. Then they slip out from under his arm. */
 const SLIPS_AFTER = 66
 const LONG_PACE = 1.06
@@ -152,18 +152,12 @@ const TOO_NEAR = 2.5 * CELL
 /** What he minds of having to pass the hero, in pixels of his way. */
 const PASSING = 90
 /** He is in the flue for about as long as it takes to get to where he comes out. */
-const HIDES = { least: 54, most: 130, before: 30 }
-/** What is thrown at him from afar as he runs does him less. */
-const AFAR_YIELDS = 0.64
-const NEAR = 5 * CELL
+const HIDES = { least: 54, most: 84, before: 24 }
 /** Once he has fallen, he keeps the kettles under his arm for so many bolts. */
 const HUGS = 2
 const BACK_FROM = 20
-/** A blow does him little as long as he is on his feet, and much as he lies there. */
-const UP_SOFT = 0.65
+/** A blow does him much more as he lies there. */
 const DOWN_SOFT = 1.8
-/** At the last gable he is at the end of his strength, and seldom falls. */
-const CORNERED_SOFT = 1.1
 /** And that is nearly the end of him. */
 const TIED_SOFT = 2.2
 
@@ -209,9 +203,10 @@ const stopsFor = (foe: Foe, run: Run): Stop[] => {
         on: id,
       })),
     )
-  // On the washing he stays there, as long as it holds.
-  const { isHugged } = flightOf(foe)
-  if (climbs === "washLine" && lines.length > 0 && !isHugged) return lines
+  // From the roof he goes up on the washing, as long as it holds, and then down again.
+  const { isHugged, on: isOn } = flightOf(foe)
+  const isToClimb = !isHugged && isOn === null
+  if (climbs === "washLine" && lines.length > 0 && isToClimb) return lines
   // He keeps to the roof at first, where his kettles are seen and he has room to run.
   const isFirst = foe.cracks === 0 && foe.turns === 0
   const high =
@@ -327,8 +322,20 @@ const dive = (foe: Foe, run: Run) => {
   foe.attack = "pots"
   setMood(foe, "windup")
   const far = Math.abs(to.x - run.hero.x) / run.stats.speed
+  foe.solo = "pots"
   const hides = Math.min(HIDES.most, Math.max(HIDES.least, far + HIDES.before))
   setFlight(foe, { on: to.on, goal: to, rush: hides, isDiving: false })
+}
+
+/** Whether he can do it where he stands, and hasn't done it last. */
+const canDo = (foe: Foe, run: Run, attack: string) => {
+  const { on } = flightOf(foe)
+  if (attack === foe.solo) return false
+  if (attack === "boots" || attack === "pots") return true
+  // Up on a chimney he has no room to run, and on his way to another house he only goes on.
+  const isOnPot = piecesOf(run, "flue").some(({ id }) => id === on)
+  if (attack === "string") return on === null
+  return isIn(foe, foe) && !isOnPot
 }
 
 const begin = (foe: Foe, run: Run, attack: string) => {
@@ -339,14 +346,21 @@ const begin = (foe: Foe, run: Run, attack: string) => {
     else bolt(foe, run, true)
     return
   }
-  // Up on a chimney he has no room to run, and on his way to another house he only goes on.
-  const isOnPot = piecesOf(run, "flue").some(({ id }) => id === on)
-  foe.attack =
-    attack === "feet" && (isOnPot || !isIn(foe, foe)) ? "boots" : attack
+  foe.attack = attack
+  foe.solo = attack
   if (attack === "string") setFlight(foe, { isHugged: false })
   setMood(foe, "windup")
   turnToHero(foe, run)
-  if (foe.attack === "feet") aimRush(foe, run)
+  if (attack === "feet") aimRush(foe, run)
+}
+
+/** This if he can, and else another. If there is nothing that he can do, he gets his breath back, and runs on. */
+const doSome = (foe: Foe, run: Run, wanted?: string) => {
+  const able = phaseOf(foe).attacks.filter((name) => canDo(foe, run, name))
+  if (wanted && canDo(foe, run, wanted)) begin(foe, run, wanted)
+  else if (able.length > 0) begin(foe, run, pick(run, able))
+  else if (foe.attack === "pant") bolt(foe, run)
+  else pant(foe)
 }
 
 const isFarOff = (foe: Foe, run: Run) =>
@@ -354,7 +368,7 @@ const isFarOff = (foe: Foe, run: Run) =>
 
 /** What he does where he has got to. */
 const arrive = (foe: Foe, run: Run) => {
-  const { fresh, attacks } = phaseOf(foe)
+  const { fresh } = phaseOf(foe)
   const { isHugged, hugs, isDiving } = flightOf(foe)
   setFlight(foe, { isLong: false })
   if (isDiving) {
@@ -363,20 +377,15 @@ const arrive = (foe: Foe, run: Run) => {
   }
   if (isHugged && foe.cracks < LAST) {
     setFlight(foe, { isHugged: hugs > 1, hugs: hugs - 1 })
-    // With them under his arm he has the boots in his hand.
-    if (hugs === HUGS) {
-      begin(foe, run, "boots")
-      return
-    }
   }
   const isCaught = Math.abs(foe.x - run.hero.x) < THERE
   const next =
     (foe.cracks === LAST ? fresh : opened(foe, run, fresh))[foe.turns] ??
-    (isCaught ? "feet" : pick(run, attacks))
+    (isCaught ? "feet" : undefined)
   foe.turns += 1
   // He only throws at those whom he sees, and waits for the others.
   if (next === "pant" || isFarOff(foe, run)) pant(foe)
-  else begin(foe, run, next)
+  else doSome(foe, run, next)
 }
 
 const wake = (foe: Foe, run: Run) => {
@@ -416,7 +425,6 @@ const takePlace = (foe: Foe, run: Run) => {
     wasKettles: kettles,
     falls: 0,
     rope: ROPE,
-    isNear: false,
     had: foe.health,
     rush: HIDES.least,
   }
@@ -490,9 +498,8 @@ const attack = (foe: Foe, run: Run) => {
 /** From his second part on, he may run back at who comes after him, or turn round again. */
 const isToGoOn = (foe: Foe, run: Run) =>
   foe.cracks > 0 &&
-  foe.attack !== "string" &&
-  flightOf(foe).on === null &&
-  isIn(foe, foe) &&
+  foe.attack === "boots" &&
+  canDo(foe, run, "feet") &&
   !flightOf(foe).isAgain &&
   draw(run, 5) > 0
 
@@ -521,7 +528,7 @@ const catchBreath = (foe: Foe, run: Run) => {
     // Nobody runs from somebody who isn't there: he comes back to look.
     bolt(foe, run, false, FARTHEST)
   } else {
-    begin(foe, run, pick(run, phaseOf(foe).attacks))
+    doSome(foe, run)
   }
 }
 
@@ -550,7 +557,6 @@ const throwBack = (foe: Foe, run: Run) => {
 
 const act = (foe: Foe, run: Run) => {
   if (!foe.flight) takePlace(foe, run)
-  setFlight(foe, { isNear: Math.abs(foe.x - run.hero.x) < NEAR })
   if (foe.attack === "wake") {
     wake(foe, run)
     return
@@ -599,8 +605,7 @@ const hasMetKettles = (foe: Foe, run: Run): boolean => {
 
 const softness = (foe: Foe): number => {
   if (foe.attack === "tied") return TIED_SOFT
-  if (isDown(foe)) return DOWN_SOFT
-  return foe.cracks === LAST ? CORNERED_SOFT : UP_SOFT
+  return isDown(foe) ? DOWN_SOFT : 1
 }
 
 /** With the kettles under his arm nothing does, and at the last gable only his string. */
@@ -658,7 +663,7 @@ export const bridegone: FoeKind = {
   health: HEALTH,
   fury: ({ cracks }) => PHASES[cracks].fury,
   weight: 100,
-  touch: 42,
+  touch: 34,
   gold: 240,
   isBoss: true,
   flies: true,
@@ -666,8 +671,6 @@ export const bridegone: FoeKind = {
   isHarmless: (foe) => !isHarmful(foe),
   isBodyHarmless: (foe) => !isRushing(foe),
   softness,
-  yields: (foe) =>
-    isDown(foe) || foe.mood === "rest" || foe.flight?.isNear ? 1 : AFAR_YIELDS,
   // At the last gable he seldom falls, and is open whenever he stops for breath.
   opening(foe) {
     const { attack, moodSteps } = foe

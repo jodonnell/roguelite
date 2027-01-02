@@ -11,6 +11,7 @@ import { walkIn } from "@/test/bot/unhurt"
  * full, and for more only while the lord lies open. None does the same thing again and again.
  */
 const LORDS: readonly FoeName[] = [
+  "bridegone",
   "hundredwight",
   "insomniarch",
   "notarantula",
