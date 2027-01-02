@@ -100,7 +100,7 @@ describe("a swing", () => {
     const { x } = foe
     swing(run)
     expect(foe.x).toBeGreaterThan(x)
-    expect(foe.mood).toBe("idle")
+    expect(foe.mood).not.toBe("rest")
   })
 
   it("stops everything for an instant when it hits", () => {

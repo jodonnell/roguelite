@@ -347,6 +347,7 @@ describe("whoever is close to her", () => {
     const light = lost(foe)
     settle(run)
     foe.x = run.hero.x + 1.4 * CELL
+    Object.assign(foe, { mood: "rest", moodSteps: -10_000 })
     foe.health = 10_000
     const gathering = gatherSteps(run.stats) + run.stats.windup + 2
     playUntil(
