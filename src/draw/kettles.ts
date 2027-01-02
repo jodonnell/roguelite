@@ -1,8 +1,9 @@
 import { Container, Graphics } from "pixi.js"
-import { KETTLES } from "@/src/sim/foes/bridegoneFalls"
+import { KETTLES, KNOT } from "@/src/sim/foes/bridegoneFalls"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { mix } from "./between"
+import { handOnString } from "./foes/bridegone"
 import { line, ring, round, spot, wash } from "./glass/brush"
 import { createHalo } from "./glass/halo"
 import type { Glass } from "./glass/paintPart"
@@ -10,7 +11,8 @@ import { createPart, preloadGlass } from "./glass/part"
 import { limb, soften } from "./glass/shapes"
 import { INK } from "./look"
 
-const DANGER = "#ff3a1e"
+/** They are white-hot with their own light as they fly about him. */
+const FLYING = "#fff0b0"
 const COPPER = {
   deep: "#8a2f5c",
   high: "#fff2b0",
@@ -140,7 +142,7 @@ export const createKettlesView = () => {
       const him = himIn(run)
       if (!him?.flight) return
       const { kettles, wasKettles, rope } = him.flight
-      const knot = { x: him.x, y: him.y - 84 }
+      const knot = { x: him.x, y: him.y - KNOT }
       const far = Math.hypot(kettles.x - knot.x, kettles.y - knot.y)
       const isTight = far > rope - 8
       if (isTight && !wasTight) twang = 1
@@ -169,18 +171,27 @@ export const createKettlesView = () => {
         one.rotation = isWhirling
           ? Math.sin(turned + i) * 0.7
           : beat * 0.22 * rattles
-        halo.tint = isWhirling ? DANGER : "#ffcf6a"
+        halo.tint = isWhirling ? FLYING : "#ffcf6a"
         halo.alpha = isWhirling ? 1 : isHugged ? 0 : 0.35
       })
       string.clear()
       if (isHugged) return
-      const from = {
-        x: mix(him.wasX, him.x, alpha) - him.facing * 12,
-        y: mix(him.wasY, him.y, alpha) - 84,
+      const at = {
+        x: mix(him.wasX, him.x, alpha),
+        y: mix(him.wasY, him.y, alpha),
       }
+      const waist = { x: at.x - him.facing * 12, y: at.y - KNOT }
+      // He takes it into his hand to whirl them.
+      const hand = handOnString(him)
+      const from = hand
+        ? {
+            x: mix(waist.x, hand.x + at.x - him.x, hand.part),
+            y: mix(waist.y, hand.y + at.y - him.y, hand.part),
+          }
+        : waist
       const to = { x, y: y - KETTLES.height / 2 }
       const far = Math.hypot(to.x - from.x, to.y - from.y)
-      const slack = Math.max(0, him.flight.rope - far)
+      const slack = hand ? 0 : Math.max(0, him.flight.rope - far)
       const bow = Math.min(90, slack * 0.55)
       const shakes = Math.sin(time * 2.2) * twang * 16
       const middle = {
@@ -190,7 +201,7 @@ export const createKettlesView = () => {
       }
       for (const [color, width] of [
         [INK, 11],
-        [isWhirling ? "#ff7a3a" : twang > 0.3 ? "#fffbe0" : "#ffb02e", 5],
+        [isWhirling ? "#fff0b0" : twang > 0.3 ? "#fffbe0" : "#ffb02e", 5],
       ] as const) {
         string.moveTo(from.x, from.y)
         string.quadraticCurveTo(middle.x, middle.y, to.x, to.y)

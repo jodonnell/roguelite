@@ -5,7 +5,7 @@ import { type Antics, type At, CREAM, footOf } from "./antic"
 
 const TIN = ["#f0a040", "#fff2b0", "#a8c4f0"]
 /** Over the Bridegone's hat, and at his feet. */
-const overHim = ({ x, y }: At) => ({ x, y: y - 168 })
+const overHim = ({ x, y }: At) => ({ x, y: y - 176 })
 const fallsFlat = (at: At, { crack, burst, dust, shakeBy }: Tools) => {
   crack(at, { way: 0, reach: 120, colors: [WHITE, ...TIN], count: 8 })
   burst(at, { count: 12, colors: TIN, vy: -8, speed: 10, size: 24, life: 34 })
@@ -20,6 +20,10 @@ export const bridegone: Antics = {
   },
   bolts(at, { dust }) {
     dust(footOf(at), { count: 4, speed: 5, size: 20, vy: -1 })
+  },
+  /** His hat jumps, and then he does it. */
+  ready({ x, y }, { dust }) {
+    dust({ x, y: y + 112 }, { count: 2, speed: 3, size: 16, vy: -1 })
   },
   snaps({ x, y }, { ring, burst }) {
     ring({ x, y: y + 14 }, 54, ["#fffbe0", "#ffb02e"], 10)
