@@ -289,7 +289,10 @@ export const createDuetView = (): DuetView => {
         encore.view.destroy({ children: true })
         encore = null
       }
-      const isComing = her?.attack === "dive" && her.mood !== "rest"
+      // Once she has come down, that is over, though she still bears its name.
+      const isComing =
+        her?.attack === "dive" &&
+        (her.mood === "windup" || her.mood === "strike")
       if (her && isComing && !way) {
         way = drawWay(her.width)
         view.addChildAt(way, 0)
