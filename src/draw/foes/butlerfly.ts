@@ -311,13 +311,9 @@ const stirs: Stirs = (moment) => {
       : GONE
   const turned = widthIn(memory.sinceTurn)
   const has = (one: string) => (attack === one ? s.prop : 0)
+  const isHeld = mood === "windup"
   // It goes from one hand to the other, and is never in both.
-  const passed =
-    !isLifted(foe) && mood === "windup"
-      ? 0
-      : has("pudding") > 0.05 && mood === "windup"
-        ? Math.max(1, s.prop)
-        : has("pudding")
+  const passed = isLifted(foe) ? Math.max(1, s.prop) : 0
   const thrown = isStriking ? Math.floor(moodSteps / 36) + (moodSteps % 36 > 0 ? 1 : 0) : 0 // prettier-ignore
   /** The last one is thrown last, and the one in the middle is there the longest. */
   const plate = (i: number, order: number) =>
@@ -329,7 +325,7 @@ const stirs: Stirs = (moment) => {
       ...pose.all,
       wide: (1 + (pose.all.wide ?? 0)) * (1 + turned) - 1,
     },
-    disc: { ...sized(has("tray")), turn: s.propTurn },
+    disc: isHeld ? { ...sized(has("tray")), turn: s.propTurn } : GONE,
     tureen: has("soup") < 0.05 ? GONE : { ...sized(has("soup")), turn: s.propTurn }, // prettier-ignore
     steam:
       has("soup") < 0.05
