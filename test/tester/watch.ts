@@ -374,7 +374,10 @@ export const watch = (run: Run) => {
         most += Math.max(0, event.value ?? 0)
         least += Math.min(0, event.value ?? 0)
       }
-      if (event.type === "power" && event.what === "warm") most += WARMTH
+      if (event.type === "power" && event.what === "warm") {
+        // A tester may have far more health than there is.
+        most += Math.max(WARMTH, stats.health * 0.03)
+      }
     }
     if (run.odd.nap?.isAsleep) most += MOST_SLEPT
     if (hero.health > most) tell("health out of nothing")
