@@ -17,6 +17,7 @@ type Moment = Readonly<{
   at?: number
   lamp?: number
   steps?: number
+  hand?: 0 | 1
   stage?: (run: Run) => void
   keys?: (run: Run) => Partial<Input>
 }>
@@ -31,6 +32,7 @@ const moment =
     at = 800,
     lamp = 980,
     steps = 170,
+    hand = x > at ? 0 : 1,
     stage,
     keys = () => ({}),
   }: Moment) =>
@@ -57,7 +59,7 @@ const moment =
       steps,
       step(_, now) {
         if (now === 20 && attack) {
-          begin(run, attack, x > at ? 0 : 1)
+          begin(run, attack, hand)
           if (cracks === 1 && attack !== "fetch")
             setHollow(him(run), { hand: 1 })
           if (attack === "slap") setHollow(him(run), { left: 1 })
@@ -73,10 +75,16 @@ export const nobodyFilms: Readonly<Record<string, () => Scene>> = {
   "hollow-slap": moment({ attack: "slap" }),
   "hollow-slap-held": moment({ attack: "slap", cracks: 1 }),
   "hollow-slap-bright": moment({ attack: "slap", cracks: 2 }),
-  "hollow-sweep": moment({ attack: "sweep" }),
-  "hollow-sweep-bright": moment({ attack: "sweep", cracks: 2 }),
+  "hollow-sweep": moment({ attack: "sweep", hand: 1 }),
+  "hollow-sweep-bright": moment({ attack: "sweep", cracks: 2, hand: 1 }),
   "hollow-clap": moment({ attack: "clap", cracks: 2, x: 960 }),
-  "hollow-shove": moment({ attack: "shove", at: 480, lamp: 1000 }),
+  "hollow-shove": moment({
+    attack: "shove",
+    x: 1420,
+    at: 640,
+    lamp: 1130,
+    hand: 1,
+  }),
   "hollow-fetch": moment({
     attack: "fetch",
     cracks: 1,
