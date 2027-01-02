@@ -13,7 +13,7 @@ import { opened, openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, keepSafe, setMood, turnToHero } from "./foe"
 import { opensFor } from "./opening"
-import { ATTACKS, isKind, moveHand } from "./nobodyAttacks"
+import { ATTACKS, isKind, LAST_SIGN, moveHand, STARTS } from "./nobodyAttacks"
 import {
   antic,
   boxOfCoat,
@@ -25,13 +25,12 @@ import {
   partsOf,
   setHollow,
 } from "./nobodyMind"
+import { reshape } from "./nobodyShape"
 
 /** How he is after each time that he has cracked. */
 type Phase = Readonly<{
   /** With so much of his health left, this begins. */
   from: number
-  /** His wind-ups are this much of what they are at first. */
-  pace: number
   idleSteps: number
   /** What comes first, one after the other. */
   fresh: readonly string[]
@@ -47,13 +46,19 @@ export const WAKE_STEPS = 190
 const SKIPS_AFTER = 260
 /** As far as any room goes. */
 const EVERYWHERE = 9000
-const CRACK_STEPS = 84
+/** So high over his feet his hat begins. */
+const HEAD = 376
+const CRACK_STEPS = 96
+/** So far into the last of them the lamp is gone, and that takes him a moment. */
+export const GULPS_AT = 72
 /** What he has been in the dark for, before light on his face takes him by surprise. */
 const DARK_STEPS = 45
 const CAUGHT_STEPS = 82
 /** It is as long again until whoever sent the lamp is there, but no longer than this. */
 const WAITS_WITHIN = 330
 const WAITS_MOST = 130
+/** Before his eyes, as he cowers. */
+const FACE = { aside: 44, over: 252 }
 /** So long after that he looks out for the lamp. */
 const WARY_STEPS = 110
 /** The lamp in his face: this many blows of the hero at once. */
@@ -70,7 +75,6 @@ const BEFORE = 120
 const PHASES: readonly Phase[] = [
   {
     from: 1,
-    pace: 1,
     idleSteps: 26,
     fresh: ["slap", "sweep", "slap"],
     attacks: ["slap", "sweep", "slap"],
@@ -79,7 +83,6 @@ const PHASES: readonly Phase[] = [
   // He takes it off its rail, and goes to look for whoever has done that.
   {
     from: 0.72,
-    pace: 0.88,
     idleSteps: 14,
     fresh: ["slap", "slap", "sweep"],
     attacks: ["slap", "sweep", "slap"],
@@ -88,7 +91,6 @@ const PHASES: readonly Phase[] = [
   // He swallows it, and there he is.
   {
     from: 0.36,
-    pace: 0.84,
     idleSteps: 24,
     fresh: ["clap", "slap", "sweep", "clap"],
     attacks: ["clap", "slap", "sweep", "clap", "slap"],
@@ -96,19 +98,24 @@ const PHASES: readonly Phase[] = [
   },
 ]
 
-const EDGE = 270
+const EDGE = 290
+/** With the lamp in his glove he keeps so far from the hero, */
+const FAR = 560
+/** and with the lamp in him so far that neither hides the other. */
+const ASIDE = 230
 /** Where he would like to be: far from the light, or before the hero once he has it. */
 const placeFor = (foe: Foe, run: Run): number => {
   const { hero } = run
   const lamp = lampIn(run)
   const clamped = (x: number) =>
     Math.max(EDGE, Math.min(SCREEN_WIDTH - EDGE, x))
-  if (foe.cracks === 2) return clamped(hero.x)
-  if (foe.cracks === 1) {
+  const beside = (far: number) => {
     const side = foe.x < hero.x ? -1 : 1
-    const x = hero.x + side * 560
-    return x === clamped(x) ? x : clamped(hero.x - side * 560)
+    const x = hero.x + side * far
+    return x === clamped(x) ? x : clamped(hero.x - side * far)
   }
+  if (foe.cracks === 2) return beside(ASIDE)
+  if (foe.cracks === 1) return beside(FAR)
   const at = lamp?.x ?? SCREEN_WIDTH / 2
   const isLeft = Math.abs(foe.x - at) > 420 ? foe.x < at : at > SCREEN_WIDTH / 2
   return isLeft ? EDGE + 40 : SCREEN_WIDTH - EDGE - 40
@@ -125,9 +132,20 @@ const glide = (foe: Foe, run: Run) => {
 /** A glove that has slapped lies there for so long, and can be struck. */
 const GLOVE_LIES = 26
 const HANGS = [
-  { x: -150, y: -205 },
-  { x: 150, y: -205 },
+  { x: -172, y: -214 },
+  { x: 172, y: -214 },
 ] as const
+/** He holds on to his hat as he leans far back, and then goes along with the blow. */
+const HAT = { back: 92, along: 62, over: 400, down: 352 }
+const hatOf = (foe: Foe) => {
+  const { way } = hollowOf(foe)
+  const isOn = foe.mood === "strike"
+  const left = ATTACKS.sweep.windupSteps - foe.moodSteps
+  return {
+    x: foe.x + way * (isOn ? HAT.along : -HAT.back),
+    y: foe.y - (isOn || left < LAST_SIGN ? HAT.down : HAT.over),
+  }
+}
 /** Gloves that have nothing to do float beside him. One may have the lamp. */
 const restHands = (foe: Foe, run: Run) => {
   const lamp = lampIn(run)
@@ -140,6 +158,12 @@ const restHands = (foe: Foe, run: Run) => {
       (i === hand || foe.attack === "clap" || foe.attack === "fetch")
     )
       continue
+    // Once he has started, as it goes past his eyes.
+    const isSwinging = foe.mood === "strike" || foe.moodSteps > STARTS
+    if (isBusy && foe.attack === "sweep" && isSwinging) {
+      moveHand(foe, i, hatOf(foe), 30)
+      continue
+    }
     // What has just struck lies there for a moment.
     const lies = foe.attack === "slap" ? GLOVE_LIES : 12
     if (foe.mood === "rest" && foe.moodSteps < lies && foe.attack !== "caught")
@@ -174,6 +198,7 @@ const lightIn = (foe: Foe, run: Run): Light | null => {
 }
 
 const lookAround = (foe: Foe, run: Run) => {
+  reshape(foe)
   setHollow(foe, {
     light: lightIn(foe, run),
     unseen: isSeen(foe) ? 0 : hollowOf(foe).unseen + 1,
@@ -190,7 +215,7 @@ const wake = (foe: Foe, run: Run) => {
   if ((isNear || lampIn(run)?.vx) && foe.moodSteps < WAKE_STEPS)
     foe.moodSteps = WAKE_STEPS
   if (foe.moodSteps < WAKE_STEPS) return
-  antic(foe, run, "wakes", { x: foe.x, y: foe.y - 330 })
+  antic(foe, run, "wakes", { x: foe.x, y: foe.y - HEAD })
   foe.attack = "ready"
   setMood(foe, "idle")
 }
@@ -202,7 +227,7 @@ const crack = (foe: Foe, run: Run) => {
   setMood(foe, "idle")
   setHollow(foe, { left: 0 })
   run.events.push({ type: "crack", x: foe.x, y: foe.y - foe.height / 2 })
-  antic(foe, run, `page ${foe.cracks}`, { x: foe.x, y: foe.y - 330 })
+  antic(foe, run, `page ${foe.cracks}`, { x: foe.x, y: foe.y - HEAD })
 }
 
 /** Between two pages he goes for the lamp, and nobody can keep him from it. */
@@ -211,19 +236,22 @@ const stepCrack = (foe: Foe, run: Run) => {
   foe.vx *= 0.9
   const lamp = lampIn(run)
   if (!lamp || lamp.state === "inside") return
-  if (foe.moodSteps < CRACK_STEPS / 2) {
+  const half = CRACK_STEPS / 2
+  if (foe.moodSteps < half) {
     if (lamp.state !== "held")
       moveHand(foe, 0, { x: lamp.x, y: lamp.y - 88 }, 60)
-    if (foe.moodSteps > CRACK_STEPS / 2 - 2) setState(lamp, "held")
+    if (foe.moodSteps > half - 2) setState(lamp, "held")
   } else {
     setState(lamp, "held")
+    // Over his open collar first, and then into it.
+    const isIn = foe.moodSteps >= GULPS_AT - 10
     const to =
       foe.cracks === 2
-        ? { x: foe.x, y: foe.y - 320 }
-        : { x: foe.x + (foe.x < run.hero.x ? ARM : -ARM), y: foe.y - 330 }
+        ? { x: foe.x, y: foe.y - (isIn ? 420 : 530) }
+        : { x: foe.x + (foe.x < run.hero.x ? ARM : -ARM), y: foe.y - HEAD }
     moveHand(foe, 0, to, 40)
   }
-  if (foe.cracks === 2 && foe.moodSteps >= CRACK_STEPS - 12) {
+  if (foe.cracks === 2 && foe.moodSteps >= GULPS_AT) {
     setState(lamp, "inside")
     antic(foe, run, "swallows", { x: foe.x, y: foe.y - CHEST })
   }
@@ -237,7 +265,7 @@ const catchIn = (foe: Foe, run: Run, isStruck: boolean) => {
   if (isStruck) setHollow(foe, { wary: CAUGHT_STEPS + WARY_STEPS })
   antic(foe, run, isStruck ? "in his face" : "caught", {
     x: foe.x,
-    y: foe.y - 330,
+    y: foe.y - HEAD,
   })
 }
 
@@ -282,15 +310,23 @@ const chooseAttack = (foe: Foe, run: Run, { fresh, attacks, slaps }: Phase) => {
   return next
 }
 
+/** Which glove does it: the one that hasn't the lamp, or else the one that is nearer. */
+const handFor = (foe: Foe, run: Run, attack: string): 0 | 1 => {
+  if (attack === "fetch") return 0
+  if (foe.cracks === 1) return 1
+  const { hero } = run
+  // To wipe it has to go to the far wall, and to send the lamp off behind that.
+  if (attack === "sweep") return hero.x < SCREEN_WIDTH / 2 ? 1 : 0
+  if (attack === "shove") return hero.x < (lampIn(run)?.x ?? foe.x) ? 1 : 0
+  const [left, right] = hollowOf(foe).hands
+  return Math.abs(left.x - hero.x) < Math.abs(right.x - hero.x) ? 0 : 1
+}
+
 const begin = (foe: Foe, run: Run, attack: string) => {
   foe.attack = attack
   setMood(foe, "windup")
   turnToHero(foe, run)
-  // The glove that is nearer does it, unless it has the lamp.
-  const [left, right] = hollowOf(foe).hands
-  const isLeft = Math.abs(left.x - run.hero.x) < Math.abs(right.x - run.hero.x)
-  const hand = foe.cracks === 1 && attack !== "fetch" ? 1 : isLeft ? 0 : 1
-  setHollow(foe, { hand: attack === "fetch" ? 0 : hand })
+  setHollow(foe, { hand: handFor(foe, run, attack) })
 }
 
 /** What comes right after that, if anything does. */
@@ -323,12 +359,12 @@ const snatch = (foe: Foe, run: Run) => {
 
 const act = (foe: Foe, run: Run) => {
   if (!foe.attack) {
-    const y = foe.y - 205
+    const y = foe.y + HANGS[0].y
     setHollow(foe, {
       came: run.hero.x,
       hands: [
-        { x: foe.x - 150, y },
-        { x: foe.x + 150, y },
+        { x: foe.x + HANGS[0].x, y },
+        { x: foe.x + HANGS[1].x, y },
       ],
     })
     foe.attack = "wake"
@@ -359,7 +395,7 @@ const act = (foe: Foe, run: Run) => {
       break
     case "windup": {
       glide(foe, run)
-      const left = attack.windupSteps * phase.pace - foe.moodSteps
+      const left = attack.windupSteps - foe.moodSteps
       attack.aim(foe, run, left)
       if (left <= 0) setMood(foe, "strike")
       break
@@ -373,8 +409,8 @@ const act = (foe: Foe, run: Run) => {
       if (foe.attack === "caught") {
         // He can't bear to be looked at, so his back is there to be struck.
         foe.facing = run.hero.x < foe.x ? 1 : -1
-        moveHand(foe, 0, { x: foe.x - 46, y: foe.y - 262 }, 50)
-        moveHand(foe, 1, { x: foe.x + 46, y: foe.y - 262 }, 50)
+        moveHand(foe, 0, { x: foe.x - FACE.aside, y: foe.y - FACE.over }, 50)
+        moveHand(foe, 1, { x: foe.x + FACE.aside, y: foe.y - FACE.over }, 50)
         const isComing = Math.abs(run.hero.x - foe.x) > WAITS_WITHIN
         const { waited, wary } = hollowOf(foe)
         if (isComing && waited < WAITS_MOST && foe.moodSteps > 0) {
@@ -409,8 +445,8 @@ const act = (foe: Foe, run: Run) => {
 export const nobody: FoeKind = {
   name: "Nobody",
   mark: "N",
-  width: 176,
-  height: 330,
+  width: 200,
+  height: 376,
   health: HEALTH,
   weight: 100,
   touch: 19,

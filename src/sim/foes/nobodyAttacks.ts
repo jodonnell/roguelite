@@ -22,14 +22,28 @@ type Attack = Readonly<{
   strike: (foe: Foe, run: Run) => boolean
 }>
 
-/** For so long before he strikes, his glove no longer follows the hero. */
-const LOCKS = 13
-const SLAP_OVER = 250
-const SLAP_SPEED = 50
+/**
+ * So long before each blow his hat falls down over his eyes, as he can't look. So his
+ * glove no longer follows the hero from then on.
+ */
+export const LAST_SIGN = 15
+/** He starts, before he does anything else. */
+export const STARTS = 9
+const SLAP_OVER = 318
+/** It dips first, as whoever wants to go far up does. */
+const DIPS_UNTIL = 21
+const DIP = { aside: 196, over: 130 }
+/** And it draws up so much more as his hat is down. */
+const SLAP_MORE = 64
+const SLAP_SPEED = 64
 const SWEEP_SPEED = 23
 const WALL = 130
-const CLAP_ASIDE = 320
-const CLAP_SPEED = 29
+const CLAP_ASIDE = 330
+const CLAP_SPEED = 33
+/** So far it backs off from the floor that it is about to wipe. */
+const SWEEP_BACK = 34
+/** As fast as a glove walks on two fingers. */
+const WALKS = 40
 /** Both gloves are so far from the middle when they meet. */
 const CLAP_MEETS = 52
 const FOLLOWS = 26
@@ -46,6 +60,10 @@ const nearer = (from: Spot, to: Spot, speed: number): Spot => {
   return { x: from.x + x * part, y: from.y + y * part }
 }
 
+/** So many steps he has been at it, with so many left. */
+const since = ({ attack }: Foe, left: number) =>
+  ATTACKS[attack].windupSteps - left
+
 const put = (foe: Foe, hand: 0 | 1, spot: Spot) => {
   const [left, right] = hollowOf(foe).hands
   const hands: Hollow["hands"] = hand === 0 ? [spot, right] : [left, spot]
@@ -60,14 +78,14 @@ const inside = (x: number) => Math.max(WALL, Math.min(SCREEN_WIDTH - WALL, x))
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** Sends the light to the hero. Nothing of him could touch it otherwise. */
   shove: {
-    windupSteps: 34,
-    restSteps: 10,
+    windupSteps: 48,
+    restSteps: 12,
     aim(foe, run, left) {
       const lamp = lampIn(run)
       if (!lamp) return
       const way = run.hero.x < lamp.x ? -1 : 1
       setHollow(foe, { way })
-      const back = left < LOCKS ? 175 : 120
+      const back = left < LAST_SIGN ? 176 : 126
       moveHand(
         foe,
         hollowOf(foe).hand,
@@ -92,20 +110,25 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Comes down flat where the hero stood: be gone by then. */
   slap: {
-    windupSteps: 40,
-    restSteps: 30,
+    windupSteps: 62,
+    restSteps: 32,
     aim(foe, run, left) {
       const { hand, aim } = hollowOf(foe)
-      if (left > LOCKS)
+      if (left > LAST_SIGN)
         setHollow(foe, { aim: { x: inside(run.hero.x), y: foe.y } })
-      // It draws up once more right before it falls.
-      const up = left > LOCKS ? SLAP_OVER : SLAP_OVER + 60
-      moveHand(
-        foe,
-        hand,
-        { x: left > LOCKS ? inside(run.hero.x) : aim.x, y: foe.y - up },
-        44,
-      )
+      const gone = since(foe, left)
+      if (gone < STARTS) return
+      if (gone < DIPS_UNTIL) {
+        const aside = hand === 0 ? -DIP.aside : DIP.aside
+        moveHand(foe, hand, { x: foe.x + aside, y: foe.y - DIP.over }, 30)
+        return
+      }
+      const isBlind = left <= LAST_SIGN
+      const to = {
+        x: isBlind ? aim.x : inside(run.hero.x),
+        y: foe.y - SLAP_OVER - (isBlind ? SLAP_MORE : 0),
+      }
+      moveHand(foe, hand, to, 46)
     },
     strike(foe, run) {
       const { hand, hands, aim } = hollowOf(foe)
@@ -124,32 +147,38 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Wipes the whole floor, from one wall to the other: jump it. */
   sweep: {
-    windupSteps: 42,
-    restSteps: 20,
+    windupSteps: 64,
+    restSteps: 24,
     aim(foe, run, left) {
-      if (left > LOCKS)
+      if (left > LAST_SIGN)
         setHollow(foe, { way: run.hero.x < SCREEN_WIDTH / 2 ? -1 : 1 })
       const { hand, way } = hollowOf(foe)
       const from = way > 0 ? WALL : SCREEN_WIDTH - WALL
-      moveHand(foe, hand, { x: from, y: foe.y - HAND_LIES }, 60)
+      if (since(foe, left) < STARTS) return
+      // It walks there, and backs off a little before it runs.
+      const back = left <= LAST_SIGN ? SWEEP_BACK : 0
+      const to = { x: from - way * back, y: foe.y - HAND_LIES }
+      moveHand(foe, hand, to, WALKS)
     },
     strike(foe, run) {
       const { hand, hands, way } = hollowOf(foe)
       const { x, y } = hands[hand]
       if (foe.moodSteps === 1) antic(foe, run, "sweeps", hands[hand])
-      put(foe, hand, { x: x + way * SWEEP_SPEED, y })
-      return x + way * SWEEP_SPEED !== inside(x + way * SWEEP_SPEED)
+      const next = x + way * SWEEP_SPEED
+      put(foe, hand, { x: next, y })
+      return (next - (way > 0 ? SCREEN_WIDTH - WALL : WALL)) * way > 0
     },
   },
   /** Both gloves close on the hero: up and over, or out by a dash. */
   clap: {
-    windupSteps: 42,
-    restSteps: 30,
+    windupSteps: 64,
+    restSteps: 34,
     aim(foe, run, left) {
-      if (left > LOCKS)
+      if (left > LAST_SIGN)
         setHollow(foe, { aim: { x: run.hero.x, y: foe.y - HAND_LIES - 14 } })
       const { aim } = hollowOf(foe)
-      const aside = left > LOCKS ? CLAP_ASIDE - 40 : CLAP_ASIDE
+      if (since(foe, left) < STARTS) return
+      const aside = left > LAST_SIGN ? CLAP_ASIDE - 60 : CLAP_ASIDE
       moveHand(foe, 0, { x: aim.x - aside, y: aim.y }, 44)
       moveHand(foe, 1, { x: aim.x + aside, y: aim.y }, 44)
     },
@@ -166,7 +195,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Goes to get his lamp back. That hand is all that there is of him then. */
   fetch: {
-    windupSteps: 34,
+    windupSteps: 42,
     restSteps: 4,
     aim(foe, run) {
       const lamp = lampIn(run)

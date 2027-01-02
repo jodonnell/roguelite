@@ -142,7 +142,8 @@ const createFoeView = (foe: Foe) => {
       }
       fedFor = isFedUp(foe) ? fedFor + 1 : 0
       if (fedFor === 1) fedWay = -foe.facing
-      figure.step(foe, isFrozen, isLord ? undefined : run.hero)
+      const isProud = isLord && foe.kind !== "nobody"
+      figure.step(foe, isFrozen, isProud ? undefined : run.hero)
     },
     draw(foe: Foe, alpha: number) {
       // Lords have a hall of their own, where nobody loses them.
