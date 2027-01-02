@@ -24,12 +24,6 @@ import {
 import { isTugging, stirAlphabite } from "./alphabiteStirs"
 import type { FoeGlass } from "./figure"
 
-/**
- * What lies within its letter or behind it has no glow around it: hardly any of that
- * would be seen, and it takes longer to draw than the glass does.
- */
-const WITHIN = { light: PAPER, shine: 0 } as const
-
 type Pose = ReturnType<NonNullable<FoeGlass["stirs"]>>
 
 /** What its face says now: eyes lead, and the rest of it comes after. */
@@ -80,7 +74,13 @@ export const alphabite: FoeGlass = {
   scale: 0.73,
   tells: true,
   parts: {
-    smear: { at: [-14, -46], light: INK, shine: 0.3, glass: smear },
+    smear: {
+      isSeldom: true,
+      at: [-14, -46],
+      light: INK,
+      shine: 0.3,
+      glass: smear,
+    },
     flourish: { at: [-27, -28], late: 0.22, points: 3.6, glass: flourish },
     curl: {
       on: "flourish",
@@ -89,11 +89,12 @@ export const alphabite: FoeGlass = {
       points: 4.6,
       glass: curl,
     },
-    farFoot: { at: [-17, -14], ...WITHIN, glass: foot },
+    farFoot: { at: [-17, -14], isInner: true, glass: foot },
     letter: { at: [0, -14], late: 0.1 },
-    maw: { on: "letter", at: [HINGE[0], HINGE[1]], ...WITHIN, glass: maw },
+    maw: { on: "letter", at: [HINGE[0], HINGE[1]], isInner: true, glass: maw },
     swallowed: {
       on: "maw",
+      isSeldom: true,
       light: "#7a8cff",
       shine: 0.5,
       glass: swallowed,
@@ -104,10 +105,16 @@ export const alphabite: FoeGlass = {
       looks: { idle: LOWER.a, ...LOWER },
       wears: letterOf,
     },
-    tongue: { on: "lower", at: [2, 2], ...WITHIN, late: 0.35, glass: tongue },
+    tongue: {
+      on: "lower",
+      at: [2, 2],
+      isInner: true,
+      late: 0.35,
+      glass: tongue,
+    },
     lowEye: {
       on: "lower",
-      ...WITHIN,
+      isInner: true,
       blinks: true,
       looks: eyes(["low b"]),
       wears: (foe) =>
@@ -122,7 +129,7 @@ export const alphabite: FoeGlass = {
     },
     eyes: {
       on: "upper",
-      ...WITHIN,
+      isInner: true,
       blinks: true,
       looks: eyes(["a", "b"]),
       wears: (foe) => {
@@ -141,7 +148,7 @@ export const alphabite: FoeGlass = {
     },
     dotEye: {
       on: "dot",
-      ...WITHIN,
+      isInner: true,
       blinks: true,
       looks: eyes(["i"]),
       wears: (foe) =>
