@@ -66,15 +66,20 @@ const LEAST_AWAY = 2
 const LEAST_FOES = 2
 const SECOND_LEAST_SCREENS = 2
 /** So many come, as in a wave, and one more to a hall that is larger. */
-const SECOND = [2, 4] as const
+const SECOND = [3, 6] as const
 /** In the first part, no second group is larger than this for heir 2, and one more for every third heir. */
 const SECOND_AT_FIRST = 2
 /** From here on there are three waves, and a champion comes with the last. */
 const FAR = 0.5
 /** So many come in a wave, where they are kind and where they are bold. */
-const WAVE = [3, 4] as const
+const WAVE = [4, 6] as const
 /** The hero is this far away from all doors when the gates come down. */
 const CLEAR = CELL
+/**
+ * From the second part on, the next ones come while so many of those before still stand.
+ * In the first part, one has felled all of them by then.
+ */
+const STILL_STANDING = 2
 const PEACE_STEPS = 40
 /** Without gates it is shorter, or the hero would be off. */
 const SECOND_PEACE_STEPS = 12
@@ -680,7 +685,9 @@ export const stepSiege = (run: Run) => {
     if (siege.steps >= COMING_STEPS) arrive(run, room, siege)
     return
   }
-  if (holdersOf(room).length > 0) {
+  const isLast = siege.waves.length === 0
+  const standing = isLast || run.part === 0 ? 0 : STILL_STANDING
+  if (holdersOf(room).length > standing) {
     siege.steps = 0
     return
   }

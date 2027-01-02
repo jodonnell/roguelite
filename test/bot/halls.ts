@@ -1,4 +1,5 @@
 import { enterRoom } from "@/src/sim/doors"
+import type { Feller } from "@/src/sim/feller"
 import type { FoeName } from "@/src/sim/foes"
 import { statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
@@ -10,6 +11,7 @@ import { rooms } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
+import type { Levels, UpgradeName } from "@/src/sim/upgrades"
 import { createBot, type LevelName, LEVELS } from "./bot"
 import { acquainted, beginRun } from "./learning"
 import { outfitFor } from "./measure"
@@ -24,7 +26,51 @@ export type Halls = Readonly<{
   hero: HeroName
   seed: number
   level?: LevelName
+  /** What its family has bought, if not what one has by then. */
+  family?: keyof typeof FAMILIES
 }>
+
+/** Two families that the halls are fought by, to see whether they are too easy or too hard. */
+const FAMILIES = {
+  /** What a player had after two days, who was almost never hit any more. */
+  strong: () =>
+    ({
+      porridge: 5,
+      quiltedVest: 4,
+      whetstone: 3,
+      cloudBoots: 1,
+      deepPurse: 2,
+      honeyThimble: 2,
+      swallowRibbon: 1,
+      luckyPenny: 2,
+      warmPie: 1,
+      dogEar: 2,
+      politeHelm: 1,
+      brambleGarters: 2,
+      nimbleWrists: 1,
+      secondBreakfast: 1,
+      secondWind: 1,
+      fireflyJar: 1,
+      ironPetticoat: 1,
+    }) satisfies Levels,
+  /** From none to six levels, as one has in the first runs. */
+  young: (seed: number): Levels => {
+    const first = [
+      "whetstone",
+      "porridge",
+      "quiltedVest",
+      "porridge",
+      "whetstone",
+      "porridge",
+    ] as const
+    const levels: Partial<Record<UpgradeName, number>> = {}
+    for (const name of first.slice(0, seed % 7))
+      levels[name] = (levels[name] ?? 0) + 1
+    return levels
+  },
+}
+/** So many heirs have gone by then. */
+const GONE_OF = { strong: 12, young: 3 }
 
 /** How one foe has fared. */
 type Fared = {
@@ -53,11 +99,11 @@ const LEAST_FOES = 2
 const SEEN = 60
 /** It is watched for a moment after the last has fallen, for what that lets go of. */
 const ENDS_AFTER = STEPS_PER_SECOND
-/** Of each castle, the halls with the most foes. */
+/** Of each castle, the halls with the most foes, and as many of the usual ones. */
 const HALLS = 3
 
-const fullestOf = ({ rooms: inside, castle }: Run): readonly number[] =>
-  inside
+const hallsOf = ({ rooms: inside, castle }: Run): readonly number[] => {
+  const all = inside
     .map(({ foes }, room) => ({ room, count: foes.length }))
     .filter(
       ({ room, count }) =>
@@ -67,8 +113,10 @@ const fullestOf = ({ rooms: inside, castle }: Run): readonly number[] =>
         rooms[castle.rooms[room].template].kind !== "boss",
     )
     .toSorted((a, b) => b.count - a.count || a.room - b.room)
-    .slice(0, HALLS)
     .map(({ room }) => room)
+  const middle = Math.max(HALLS, Math.floor((all.length - HALLS) / 2))
+  return [...all.slice(0, HALLS), ...all.slice(middle, middle + HALLS)]
+}
 
 /** By then whoever wanted to cut it has done so. */
 const LET_GO_AT = 24
@@ -81,21 +129,28 @@ const letGoBy = ({ shots }: Run) =>
       : [],
   )
 
-const fight = ({ part, hero, seed, level = "decent" }: Halls, turn: number) => {
+/** Neither a lord, a champion nor the hunter, nor anything of the castle. */
+const isCommon = (by: Feller | null | undefined) =>
+  by?.type === "foe" && !by.isChampion && !isHunter(by)
+
+const fight = (
+  { part, hero, seed, level = "decent", family }: Halls,
+  turn: number,
+) => {
   const heir = { name: "Bot", hero, quirk: "storyteller" } as const
-  const levels = outfitFor(SPENT[part], seed)
+  const levels = family ? FAMILIES[family](seed) : outfitFor(SPENT[part], seed)
   const run = startRun({
     random: seed,
     heir,
     levels,
     stats: statsOf(heir, levels, { worn: {} }),
     color: 0,
-    gone: GONE,
+    gone: family ? GONE_OF[family] : GONE,
     part,
     holds: [],
   })
   run.hunter = null
-  const room = fullestOf(run)[turn]
+  const room = hallsOf(run)[turn]
   if (room === undefined) return null
   enterRoom(run, room, run.castle.rooms[room].exits[0].door)
   // Who learns as it plays knows the foes of each part up to here.
@@ -114,6 +169,9 @@ const fight = ({ part, hero, seed, level = "decent" }: Halls, turn: number) => {
   const all = new Map<number, Fared & { mood: string }>()
   const began = run.step
   let lost = 0
+  /** How often somebody common has hit, and what that took. */
+  let hits = 0
+  let byCommon = 0
   const { health } = run.stats
   const harms: Record<string, number> = {}
   let left = ENDS_AFTER
@@ -123,6 +181,10 @@ const fight = ({ part, hero, seed, level = "decent" }: Halls, turn: number) => {
       if (event.type === "heroHurt") {
         lost += event.damage
         const { by: who } = event
+        if (isCommon(who)) {
+          hits += 1
+          byCommon += event.damage / health
+        }
         const by = who ? ("kind" in who ? who.kind : who.type) : "nobody"
         harms[by] = (harms[by] ?? 0) + event.damage / health
       }
@@ -175,6 +237,9 @@ const fight = ({ part, hero, seed, level = "decent" }: Halls, turn: number) => {
     part,
     seconds: (run.step - began - (ENDS_AFTER - left)) / STEPS_PER_SECOND,
     lives: lost / health,
+    hits,
+    byCommon,
+    isFullest: turn < HALLS,
     harms,
     isCleared: isWon(run.rooms[room]),
     foes: [...all.values()],
@@ -182,6 +247,6 @@ const fight = ({ part, hero, seed, level = "decent" }: Halls, turn: number) => {
 }
 
 export const fightHalls = (job: Halls) =>
-  Array.from({ length: HALLS }, (_, turn) => fight(job, turn)).filter(
-    (one) => one !== null,
-  )
+  Array.from({ length: job.family ? 2 * HALLS : HALLS }, (_, turn) =>
+    fight(job, turn),
+  ).filter((one) => one !== null)
