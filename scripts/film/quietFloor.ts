@@ -23,6 +23,21 @@ const stageOf =
   }
 
 export const quietFloorFilms: Readonly<Record<string, () => Scene>> = {
+  /** All six of them at once, as they never are, to tell them apart. */
+  "quiet-six": () =>
+    inRoom({
+      column: COLUMN,
+      stage: stageOf(
+        ...[2, 2.8, 3.6, 4.4, 5.2].map((away) => ["leaflet", away, 0] as const),
+        ["hushpuppet", 8, 0],
+        ["lumbago", -5, 0],
+        ["biter", 3, 5],
+        ["overdue", -7, 3],
+        ["eavesdropper", -2, 4],
+      ),
+      press: () => ({}),
+      steps: 240,
+    }),
   /** One runs into the light, and jumps over who sweeps through it. */
   "quiet-lights-out": () =>
     inRoom({
