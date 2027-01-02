@@ -30,7 +30,8 @@ does. Films: `npm run film stenotaph` (`-fight` is a whole fight that a bot has 
 - His body no longer turns red. What he is going to write swells in thin blue ink; red rings and arrows are gone.
 - What he holds out can be hit and hurts nobody. So his own echoes find him a little more easily too.
 - His pen comes down 4 steps before the blow counts. So it is there when the game stands still for a hit.
-- He is kinder than before, by 16 fights in 100. That is mostly the longer wind-ups. I didn't give him more health for it.
+- He is kinder than before, by 16 fights in 100. I didn't measure how much of it is the longer wind-ups and how much the
+  larger body, and gave him no more health for it.
 - "Stays" winds up for 1.37 s, as before: one has to walk to the clean strip in that time.
-- Two things cost nothing but a look: his soft light is gone, which paid for his size, and close to a wall his head goes into it
-  as he falls on his face, as it did before.
+- His soft light is gone: that paid for his size. Without it he still stands out in his dark hall.
+- Left as it was: close to a wall, his head goes into it as he falls on his face.
