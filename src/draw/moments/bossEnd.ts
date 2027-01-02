@@ -9,14 +9,17 @@ import { lordLookOf } from "../lords"
  * of it at more and more places, and only then falls apart.
  */
 
-/** So long it stands there after the blow. */
-export const BOSS_STANDS = 20
+/** So long it stands there after the blow, if it does nothing of its own then. */
+const BOSS_STANDS = 20
 /** How a lord ends that doesn't fall apart. */
 const endOf = (kind: FoeName) => lordLookOf(kind)?.ends
+export const standsFor = (kind: FoeName) =>
+  lordLookOf(kind)?.lasts?.steps ?? BOSS_STANDS
+export const actsItsEnd = (kind: FoeName) => !!lordLookOf(kind)?.lasts
 export const isUnbroken = (kind: FoeName) => endOf(kind) === "stays whole"
 /** The finale goes on bursting for so long after that. */
 const FINALE_STEPS = 54
-/** Light gets out at these steps, faster and faster. */
+/** Light gets out at these steps of the last ones that it stands, faster and faster. */
 const LEAKS = [1, 8, 13, 17]
 /** He doesn't fall apart, and sits down: see `lastSupper.ts`. */
 export const sitsDown = (kind: FoeName) => endOf(kind) === "sits down"
@@ -26,12 +29,16 @@ export const isAsleep = (kind: FoeName) => endOf(kind) === "goes to bed"
 export const runsOn = (kind: FoeName) =>
   endOf(kind) === "runs on" || sitsDown(kind) || isAsleep(kind)
 
-type How = Readonly<{ colors: readonly string[]; direction: number }>
+type How = Readonly<{
+  kind: FoeName
+  colors: readonly string[]
+  direction: number
+}>
 
 /** All of it flies, and what is left bursts again and again. */
 export const burstBoss = (
   at: PointData,
-  { colors, direction }: How,
+  { colors, direction }: Omit<How, "kind">,
   { ring, glow, beams, burst, celebrate }: Tools,
 ) => {
   ring(at, 420, [...colors, WHITE], 30)
@@ -55,7 +62,9 @@ export const burstBoss = (
 
 export const showBossEnd = (at: PointData, how: How, tools: Tools) => {
   const { crack, ring, glow, beams, after, burst } = tools
-  const { colors, direction } = how
+  const { kind, colors, direction } = how
+  const stands = standsFor(kind)
+  lordLookOf(kind)?.lasts?.shows?.(at, direction, tools)
   const way = wayTo(direction)
   crack(at, {
     way,
@@ -66,14 +75,14 @@ export const showBossEnd = (at: PointData, how: How, tools: Tools) => {
   })
   glow(at, 300, colors[0], 20)
   for (const [i, wait] of LEAKS.entries()) {
-    after(wait, () => {
+    after(stands - BOSS_STANDS + wait, () => {
       const from = { x: at.x + (i % 2 ? 46 : -46), y: at.y + (i - 1.5) * 26 }
       beams(from, 240 + i * 130, GOLD, 24)
       ring(from, 70 + i * 34, [...GOLD, WHITE], 12)
       burst(from, { count: 5, colors, vy: -4, speed: 9, size: 24, inFront: 3 })
     })
   }
-  after(BOSS_STANDS, () => {
+  after(stands, () => {
     burstBoss(at, how, tools)
     after(9, () => ring(at, 700, [...GOLD, WHITE], 40))
   })

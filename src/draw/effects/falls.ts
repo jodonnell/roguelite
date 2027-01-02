@@ -63,7 +63,7 @@ export const falls = {
     const colors = foeGlasses[kind].splinters
     const at = { x, y }
     if (kindOf(kind).isBoss) {
-      const how = { colors, direction }
+      const how = { kind, colors, direction }
       if (isAsleep(kind)) {
         glow(at, 420, colors[0], 40)
         ring(at, 260, [...colors, WHITE], 34)

@@ -3,6 +3,7 @@ import type { IdeaName } from "@/src/sim/ideas"
 import type { LordName } from "@/src/sim/lords"
 import type { ShotOf } from "@/src/sim/lords/shots"
 import type { AttackOf } from "@/src/sim/revenge/attacks"
+import type { Tools } from "../effects/show"
 import type { Parting } from "../foes/comeApart"
 import type { Glass } from "../glass/paintPart"
 
@@ -56,6 +57,12 @@ export type LordLook<L extends LordName> = Readonly<{
   /** What lights up of the window behind it. */
   glimmers?: readonly PointData[]
   parting: Parting
+  /** It has a last moment of its own before it falls apart: see `lastBreath.ts`. */
+  lasts?: Readonly<{
+    steps: number
+    /** What is seen around it then. `way` is where the blow went: 1 or -1. */
+    shows?: (at: PointData, way: number, tools: Tools) => void
+  }>
   /** It doesn't fall apart. */
   ends?: "stays whole" | "sits down" | "goes to bed" | "runs on"
   /** What the page after a run calls each thing that only it throws, or null for nothing. */
