@@ -18,9 +18,10 @@ declare const probe: {
  */
 /**
  * All that is loaded at the start, not packed. It was 0.93 MB. With nine heroes, five
- * parts and forty finds it is 4 MB, or 1.2 packed: all of it is glass and rules.
+ * parts and forty finds it is 4 MB, or 1.2 packed: all of it is glass and rules. With
+ * walls of its own for each part (`src/draw/glass/places/`) it is 5.5 MB.
  */
-const MOST_LOADED = 5.5e6
+const MOST_LOADED = 5.8e6
 /**
  * What a frame draws in a room where nothing happens. It was 18, and 65 once. About 35
  * are left: the sheets of glass of the room, and the bar of the health with its masks.

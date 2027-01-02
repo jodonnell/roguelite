@@ -10,7 +10,7 @@ import { dazeLord, softWhenDazed } from "./daze"
 const RAMS = 3
 const RAM_SPEED = 14
 /** It gives up after so long, on a floor without an end. */
-const RAM_STEPS = 62
+const RAM_STEPS = 80
 const TURNED_AT = 14
 
 /** A stone hangs loose for so long before it falls. */
@@ -62,9 +62,9 @@ const trip = (foe: Foe, run: Run): boolean => {
 export const buttress: Champion = {
   name: "Old Cornerstone",
   greeting: "I carry this castle. Alone. Every day.",
-  size: 1.4,
+  size: 1.08,
   crown: 24,
-  health: 2.5,
+  health: 1.65,
   chances: 2,
   gold: 50,
   traits: { softness: softWhenDazed },

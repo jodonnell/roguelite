@@ -12,25 +12,24 @@ import {
   wayToHero,
 } from "./foe"
 
-const DRIFT_SPEED = 3.8
+const DRIFT_SPEED = 2.6
 const ACCELERATION = 0.05
 /** It comes so near to the hero, and no nearer: it has its dignity. */
-const ASIDE = 120
+const ASIDE = 230
 const NOTICES = 900
-const PUFFS_FROM = 420
-const IDLE_STEPS = 44
-/** While the hero looks at it, it preens for so long before it does anything. */
-const PREEN_STEPS = 130
+const PUFFS_FROM = 480
+const IDLE_STEPS = 90
 const PREEN = "preen"
-const WINDUP_STEPS = 50
+const WINDUP_STEPS = 54
 const STRIKE_STEPS = 14
 /** Its hair grows again within this. */
 const SHED_STEPS = 84
 const BLOWN_STEPS = 118
-const SEEDS = 8
-const SEED_SPEED = 5
+const SEEDS = 7
+const SEED_SPEED = 3.6
+const SEED_SIZE = 36
 const SEED_DAMAGE = 11
-const SEED_STEPS = 100
+const SEED_STEPS = 150
 /** What a blow sends off flies in a fan. */
 const FLUFF = 6
 const FLUFF_FAN = 0.9
@@ -41,7 +40,7 @@ const FLUFF_STEPS = 46
 /** What each does, as a part of a blow. */
 const FLUFF_DAMAGE = 0.55
 
-/** It can't bear not to be looked at. */
+/** It has somebody to preen for. */
 const isAdmired = ({ x }: Foe, { hero }: Run) => (x - hero.x) * hero.facing > 0
 
 const middleOf = ({ y, height }: Foe) => y - height * 0.66
@@ -63,11 +62,11 @@ const puff = (foe: Foe, run: Run) => {
     const way = first + (i / SEEDS) * Math.PI * 2
     launch(run, {
       look: "seed",
-      size: 24,
+      size: SEED_SIZE,
       damage: SEED_DAMAGE,
       gravity: 0,
       x: foe.x + cosOf(way) * 26,
-      y: middleOf(foe) + 12 + sinOf(way) * 26,
+      y: middleOf(foe) + SEED_SIZE / 2 + sinOf(way) * 26,
       vx: cosOf(way) * SEED_SPEED,
       vy: sinOf(way) * SEED_SPEED,
       lasts: SEED_STEPS,
@@ -98,23 +97,22 @@ export const loseHair = (foe: Foe, run: Run, direction: Direction) => {
 }
 
 /**
- * A dandelion that is vain about its hair. It floats up to the hero to be looked at,
- * and preens as long as somebody does. Turn your back on it, and it is offended: then
- * it blows its seeds all around. Hit it first, and they all fly the way of the blow,
- * into whoever is behind it.
+ * A dandelion clock that is vain about its hair, and floats wherever the wind has it. It
+ * lets its seeds go all around, each on a slow parachute. They fly the way of any blow:
+ * hit them back, or hit them while they are still on its head.
  */
 export const dandelord: FoeKind = {
   name: "Dandelord",
   mark: "z",
-  width: 70,
-  height: 92,
-  health: 24,
+  width: 136,
+  height: 188,
+  health: 28,
   weight: 0.9,
   touch: 9,
   flies: true,
   gold: 11,
   // Somebody to stand behind it.
-  goesWith: ["biter", "sloshpot", "omnibus"],
+  goesWith: ["dingle", "rodomontade", "sockdolager"],
   softness: ({ attack }) => (attack === "blown" ? 2 : 1),
   onHit(foe, run, direction) {
     if (foe.attack !== "" && foe.attack !== PREEN) return
@@ -137,8 +135,7 @@ export const dandelord: FoeKind = {
         flyBy(foe, way.x + aside, way.y + bob, DRIFT_SPEED, ACCELERATION)
         if (way.distance >= PUFFS_FROM) break
         const isVain = isAdmired(foe, run)
-        if (foe.moodSteps > (isVain ? PREEN_STEPS : IDLE_STEPS))
-          setMood(foe, "windup")
+        if (foe.moodSteps > IDLE_STEPS) setMood(foe, "windup")
         else if (isVain) foe.attack = PREEN
         break
       }

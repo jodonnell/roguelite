@@ -4,16 +4,13 @@ import type { Run } from "@/src/sim/state"
 import { type Foe, setMood, turnToHero } from "./foe"
 import type { Attack } from "./tollcrabAttacks"
 import { putInto, takeBack, thrownIn } from "./tollcrabIdeas"
-import { bonk, mindOf } from "./tollcrabMind"
+import { mindOf } from "./tollcrabMind"
 
 /*
  * Its toll, turned round: the bell isn't for the crab this time. It throws that over the
  * hero, and has to run and get it back with nothing on.
  */
 
-/** So many blows lay it on its back before it is home, and one more for each crack. */
-const BEARS = 3
-const ENOUGH = -1e6
 const RUN_SPEED = 13
 /** Its bell comes down no nearer to a wall. */
 const FROM_WALL = 6 * CELL
@@ -28,15 +25,6 @@ type Tools = Readonly<{
   ) => void
   begin: (foe: Foe, attack: string) => void
 }>
-
-/** It has been hit too often to go on. It is asked only once for each throw. */
-const isLaidDown = (foe: Foe, run: Run): boolean => {
-  const mind = mindOf(foe)
-  if (mind.blows < BEARS + foe.cracks) return false
-  mind.blows = ENOUGH
-  bonk(run, foe, "outside", "trip")
-  return true
-}
 
 /** Its shadow is on the floor where it will come down. */
 const aimAt = (foe: Foe, run: Run) => {
@@ -54,39 +42,34 @@ export const guestAttacks = ({ sendWaves, begin }: Tools) =>
     /**
      * Heaves its bell up, and throws it over the hero. Get out from under it, and jump
      * the wave. It has nothing on until it is back in there: run under the bell as it
-     * flies, and hit it. Or go under it before it throws, as in a toll.
+     * flies, and hit it.
      */
     guest: {
       windupSteps: 62,
-      restSteps: 46,
-      bears: BEARS,
       isHarmless: true,
       windup: aimAt,
       strike(foe, run) {
         const bell = thrownIn(run)
-        const mind = mindOf(foe)
-        if (foe.moodSteps === 1 && bell) {
-          mind.isOut = true
-          mind.blows = 0
-          throwBell(bell, run, foe.x, foe.y - LIFTED)
-          return false
-        }
+        mindOf(foe).isOut = true
+        if (bell) throwBell(bell, run, foe.x, foe.y - LIFTED)
+        setMood(foe, "rest")
+        return false
+      },
+      waits(foe, run) {
+        const bell = thrownIn(run)
         turnToHero(foe, run)
-        if (isLaidDown(foe, run)) return false
         if (bell && bell.state !== "lies") return false
         if (bell) sendWaves({ x: bell.x, y: foe.homeY, width: 0 }, run, {})
         begin(foe, "fetch")
         return false
       },
     },
-    /** Runs home with its claws held before it, and is as soft as it will ever be. Jump, and hit it. */
+    /** Runs home with its claws held before it. Jump, and hit it. */
     fetch: {
-      windupSteps: 24,
-      restSteps: 58,
+      windupSteps: 30,
       windup(foe, run) {
         const bell = thrownIn(run)
         if (bell) foe.facing = bell.x < foe.x ? -1 : 1
-        isLaidDown(foe, run)
       },
       strike(foe, run) {
         const bell = thrownIn(run)
@@ -96,7 +79,7 @@ export const guestAttacks = ({ sendWaves, begin }: Tools) =>
           takeBack(foe, run)
           return true
         }
-        if (!isLaidDown(foe, run)) foe.vx = foe.facing * RUN_SPEED
+        foe.vx = foe.facing * RUN_SPEED
         return false
       },
     },

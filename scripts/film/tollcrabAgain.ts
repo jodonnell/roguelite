@@ -1,9 +1,12 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { echoIn, type Idea, thrownIn } from "@/src/sim/foes/tollcrabIdeas"
 import type { HeroName } from "@/src/sim/heroes"
+import { tollcrab } from "@/src/sim/foes/tollcrab"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
+import { beginFight } from "../../test/bot/judge"
+import { createOneThing } from "../../test/bot/oneThing"
 import { walkIn } from "../../test/bot/unhurt"
 import { withIdea } from "../../test/sim/play"
 import type { Scene } from "./scenes"
@@ -84,8 +87,49 @@ const meets = (
   }
 }
 
+/** One who is like a real player fights it from where it has so much health left. */
+const fightsFrom = (part: number, hero: HeroName, steps: number): Scene => {
+  const { run, bot } = beginFight({
+    boss: "bellChamber",
+    hero,
+    seed: 1000,
+    spent: 2000,
+    way: "player",
+  })
+  const [crab] = run.rooms[run.at].foes
+  while (crab.attack === "") stepRun(run, NO_INPUT)
+  crab.health = tollcrab.health * part
+  // Each crack is there before the next, and the last one is filmed.
+  while (part < 0.5 && crab.cracks < 1) stepRun(run, NO_INPUT)
+  return {
+    game: gameOf(run),
+    steps,
+    isFirst: true,
+    step: () => {
+      run.hero.health = run.stats.health
+      stepRun(run, bot.input())
+    },
+  }
+}
+
+/** One who only stands there and strikes meets its clap. */
+const standsBy = (hero: HeroName, steps: number): Scene => {
+  const run = walkIn("tollcrab", hero, 3)
+  const hands = createOneThing(run, "strikes")
+  const [crab] = run.rooms[run.at].foes
+  const step = () => {
+    run.hero.health = run.stats.health
+    stepRun(run, hands.input())
+  }
+  while (crab.attack !== "clap") step()
+  return { game: gameOf(run), steps, step }
+}
+
 /** The Tollcrab, before a family that has beaten it twice. */
 export const tollcrabFilms: Readonly<Record<string, () => Scene>> = {
+  "tollcrab-claps": () => standsBy("magpie", 110),
+  "tollcrab-swings": () => fightsFrom(0.66, "bellguard", 840),
+  "tollcrab-bare": () => fightsFrom(0.33, "warhorse", 1300),
   "tollcrab-guest": () => meets("guest", "bellguard", guest, 480),
   "tollcrab-echo": () => meets("echo", "miller", echo, 980),
 }

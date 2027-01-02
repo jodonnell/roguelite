@@ -64,7 +64,7 @@ describe("a trap", () => {
   })
 
   it.each([0, 1])("parts two that are at something, whichever it hits", (n) => {
-    const { run, x, foes } = overToaster(["candleback", "buttress"])
+    const { run, x, foes } = overToaster(["candleback", "candleback"])
     const [lead, mate] = foes
     // It hits the other one if the two have changed places.
     if (n === 1) [lead.x, mate.x] = [x + 5 * CELL, x]

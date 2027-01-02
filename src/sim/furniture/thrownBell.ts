@@ -9,7 +9,7 @@ const WIDTH = 170
 const HEIGHT = 112
 const FLIGHT_STEPS = 50
 const GRAVITY = 0.9
-const DAMAGE = 20
+const DAMAGE = 12
 
 const boxOfBell = ({ x, y }: Piece): Box => ({
   left: x - WIDTH / 2,

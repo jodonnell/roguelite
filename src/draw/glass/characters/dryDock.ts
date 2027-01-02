@@ -2,10 +2,10 @@ import { strips } from "../cuts"
 import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { abyss, chimney, cutSky, litWindow, roof } from "./openSky"
+import { abyss, chimney, litWindow, roof } from "./openSky"
 import { at, beam, cells, range, slab, upright } from "./tools"
 
-const IRON = ["#4a6474", "#54707e", "#40586a"]
+const IRON = ["#34478c", "#3c5096", "#2e4080"]
 const WOOD = ["#7c6a5a", "#887464", "#6e5e50"]
 const SAIL = ["#7a86a8", "#8a96b4", "#6c789c"]
 
@@ -135,21 +135,9 @@ const stern = (cut: Cutter) => {
 const SEA = ["#4ac0c8", "#6ad4d0", "#3aa8c0"]
 
 export const dryDock: Character = {
-  hues: {
-    wall: ["#234c5e", "#2a5668", "#1e4252"],
-    column: ["#4c8490", "#588e96"],
-    niche: ["#34687a", "#3c7282"],
-    deep: ["#16323e", "#1b3a46"],
-  },
-  stone: ["#35566c", "#3e6076", "#2d4c62", "#476a80"],
-  window: null,
-  hasNave: false,
-  hasLamps: false,
-  hasSlabs: false,
-  hasRoses: false,
+  isOpenAir: true,
   shine: { x: at(SHIP), y: at(8) },
   back(cut) {
-    cutSky(cut, 64, 18)
     roof(cut, [1, 18, 9.6, 12.5], 0.3)
     roof(cut, [45, 63, 9.2, 12.5], 0.3)
     chimney(cut, 3.4, 8, 12)

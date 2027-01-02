@@ -15,8 +15,11 @@ export type FoeVoice = Readonly<{
   strike: (synth: Synth, attack: string) => void
   /** What it does beside its attacks, in the words of its rules. */
   antics?: Readonly<Record<string, (synth: Synth) => void>>
-  /** What it is made of. It is heard along with the thump of any blow. */
-  hit: (synth: Synth) => void
+  /**
+   * What it is made of. It is heard along with the thump of any blow. `ring` is how far
+   * blows in a row have brought it to a fall, from 0 to 1, if it can be brought to one.
+   */
+  hit: (synth: Synth, state: Readonly<{ ring: number }>) => void
   /** What is heard when it falls, besides what is heard of all. */
   fell?: (synth: Synth) => void
   /** A blow that did nothing, if it can guard itself. */

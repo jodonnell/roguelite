@@ -179,6 +179,8 @@ export const createRunListener = () => {
         return swingOf(run, windupOf(run))
       case "foeHit": {
         const foe = before.kinds.get(event.foe) ?? "biter"
+        const ring = run.rooms[run.at].foes.find(({ id }) => id === event.foe)
+          ?.mind?.ring
         const byItself = run.events.some(
           (other) => other.type === "burst" && isSent(other.shot),
         )
@@ -194,6 +196,7 @@ export const createRunListener = () => {
           ...(event.isCrit && { isCrit: true }),
           ...(event.isBorne && { isBorne: true }),
           ...(event.isDull && { isDull: true }),
+          ...(ring !== undefined && { ring }),
           weapon,
           streak,
           hero: isOwn ? heir.hero : null,

@@ -15,6 +15,9 @@ import {
   pressKnack,
 } from "./magpie"
 import { isFree } from "../look"
+import { shieldTheButtress } from "@/test/sim/standIn"
+
+shieldTheButtress()
 
 const NEAR = "#...@.c...........#"
 

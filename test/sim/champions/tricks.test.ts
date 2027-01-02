@@ -101,6 +101,8 @@ describe("Old Cornerstone", () => {
     const ways: number[] = []
     while (foe.mood !== "rest") {
       if (isAt(foe, "strike")() && foe.moodSteps === 2) ways.push(foe.facing)
+      // No stone lies in its way.
+      run.shots = []
       play(run, {}, 1)
     }
     expect(ways).toEqual([-1, 1, -1])

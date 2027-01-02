@@ -20,30 +20,19 @@ export const trill = (
   }
 }
 
-/** A little bell: it swings to and fro, tick and tock, before it rings. */
+/** One little bell of many: it pulls itself up, and whistles as it drops. */
 export const dingle: Partial<FoeVoice> = {
-  windup(quick, attack) {
-    const synth = slower(quick, attack === "drop" ? 1.2 : 1)
-    if (attack === "drop") {
-      // It pulls itself up, note by note, and holds on.
-      ;[523, 587, 659, 784, 880].forEach((from, i) => {
-        const pull = { after: i * 0.11, length: 0.11, loud: 0.15 + i * 0.02 }
-        tone(synth, { type: "triangle", from, ...pull })
-        noise(synth, { from: 900 + i * 260, q: 7, ...pull, loud: 0.2 })
-      })
-      return
-    }
-    ;[0, 0.19, 0.36, 0.51, 0.64, 0.75, 0.85].forEach((after, i) => {
-      const from = i % 2 ? 784 : 1047
-      const loud = 0.19 + i * 0.02
-      tone(synth, { type: "triangle", from, after, length: 0.055, loud })
-      noise(synth, { from: 3400, after, length: 0.03, loud: loud * 0.35, q: 3 })
+  windup(quick) {
+    const synth = slower(quick, 1.35)
+    // Note by note, and then it holds on.
+    ;[1047, 1175, 1319, 1568, 1760].forEach((from, i) => {
+      const pull = { after: i * 0.11, length: 0.1, loud: 0.12 + i * 0.015 }
+      tone(synth, { type: "triangle", from, ...pull })
+      noise(synth, { from: 1800 + i * 300, q: 7, ...pull, loud: 0.12 })
     })
   },
-  /** Its strike is the ring itself, which has a sound of its own. */
-  strike(synth, attack) {
-    if (attack !== "drop") return
-    tone(synth, { from: 1320, to: 330, length: 0.28, loud: 0.24 })
+  strike(synth) {
+    tone(synth, { from: 2093, to: 784, length: 0.24, loud: 0.18 })
   },
   hit(synth) {
     const from = vary(1175, 0.04)

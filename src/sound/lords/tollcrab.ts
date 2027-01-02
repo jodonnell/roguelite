@@ -6,6 +6,7 @@ import type { LordSound } from "./sound"
 
 export const tollcrab: LordSound<"tollcrab"> = {
   warnings: {
+    clap: 1.2,
     clapper: 1.52,
     clapperAgain: 1.32,
     drop: 0.89,
@@ -16,8 +17,8 @@ export const tollcrab: LordSound<"tollcrab"> = {
     pounce: 2.95,
     pounceAgain: 2.82,
     pull: 2.08,
-    rebound: 1.4,
     scuttle: 0.61,
+    swing: 1.95,
     toll: 1.66,
   },
   door: {

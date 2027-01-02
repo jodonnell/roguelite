@@ -1,10 +1,10 @@
 import { bar, noise, slower, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
-/** A brass goat: it scrapes the floor three times with a hoof, and snorts. */
+/** A goat of stone: it scrapes the roof with its hooves as it rears, and snorts. */
 export const buttress: Partial<FoeVoice> = {
   windup(quick) {
-    const synth = slower(quick, 1.32)
+    const synth = slower(quick, 1.5)
     for (const after of [0, 0.19, 0.38]) {
       const scrape = { after, attack: 0.04, length: 0.09, loud: 0.44, q: 1.8 }
       noise(synth, { from: 360, to: 820, ...scrape })
@@ -16,18 +16,12 @@ export const buttress: Partial<FoeVoice> = {
     tone(synth, { type: "sawtooth", from: 85, to: 150, wobble, ...snort })
   },
   strike(synth) {
-    const rush = { attack: 0.06, hold: 0.15, length: 0.24, loud: 0.3 }
-    noise(synth, { filter: "lowpass", from: 420, to: 800, ...rush })
-    for (let i = 0; i < 6; i += 1) {
-      const from = vary(i % 2 ? 230 : 290, 0.05)
-      const hoof = { after: i * 0.075, length: 0.045, loud: 0.2 }
-      tone(synth, { type: "square", from, to: 120, cutoff: 900, ...hoof })
-    }
-  },
-  clang(synth) {
-    // As dull as it can be: this was the wrong side.
-    bar(synth, { pitch: vary(415, 0.03), length: 0.26, loud: 0.34 })
-    noise(synth, { from: 1500, q: 0.8, length: 0.03, loud: 0.24 })
+    // All of it comes down at once.
+    const rush = { attack: 0.05, hold: 0.05, length: 0.16, loud: 0.34 }
+    noise(synth, { filter: "lowpass", from: 900, to: 260, ...rush })
+    const crash = { after: 0.14, length: 0.34, loud: 0.42 }
+    noise(synth, { filter: "lowpass", from: 620, to: 120, ...crash })
+    tone(synth, { from: 105, to: 38, ...crash })
   },
   rest(synth, { hasRammed }) {
     if (hasRammed) {

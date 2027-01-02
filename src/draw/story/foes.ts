@@ -22,7 +22,7 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
   buttress: [
     "The Buttress no longer holds anything up.",
     "It had stood for centuries. It didn't stand for this.",
-    "The front was very well defended.",
+    "It fell as goats do: horns first.",
   ],
   candleback: [
     "The Candleback went out for the evening.",
@@ -45,7 +45,7 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "% stepped on the mat, and wiped the floor.",
   ],
   dingle: [
-    "The last thing the Dingle rang was wrong.",
+    "One Dingle less. It is hard to hear the difference.",
     "Nobody will answer that bell again.",
     "Ding, said the Dingle, and left out the dong.",
   ],
