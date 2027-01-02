@@ -1,9 +1,10 @@
-import { Container, Graphics } from "pixi.js"
+import { Container } from "pixi.js"
 import { middleOf } from "@/src/sim/traps/trap"
 import { disc } from "../foes/pieces"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import { drawDanger, redHalo, type TrapLook, warningOf } from "./figure"
+import { redHalo, type TrapLook, warningOf } from "./figure"
+import { smooth } from "../between"
 
 /** Half of the book, lying to the right of its spine with the pages up. */
 const REACH = 118
@@ -56,7 +57,6 @@ export const snapfolio: TrapLook = {
   glasses: [right, left, ribbon, spine],
   splinters: ["#fff4d8", "#ffcf4a", "#9a5ae6"],
   create({ box }) {
-    const danger = new Graphics()
     const halves = [left, right].map((glass) => {
       const halo = redHalo(glass)
       const view = new Container({
@@ -73,16 +73,19 @@ export const snapfolio: TrapLook = {
       y: box.bottom,
     })
     book.addChild(createPart(spine).view)
-    const reach = (box.right - box.left) / 2
     return {
-      view: new Container({ children: [danger, book] }),
+      view: new Container({ children: [book] }),
       draw(trap, at, time) {
         const warned = warningOf(trap)
-        const shiver = warned * Math.sin(time * 1.9) * 0.035
+        const shiver = warned * Math.sin(time * 1.9) * 0.07
         // It breathes while it waits, and gapes before it snaps.
         const breath =
           trap.mood === "idle" ? 0.035 + 0.03 * Math.sin(time / 26) : 0
-        const angle = at * (Math.PI / 2 - 0.09) + breath + warned * 0.3 + shiver
+        const angle =
+          at * (Math.PI / 2 - 0.09) +
+          breath +
+          smooth(warned * 1.6) * 0.5 +
+          shiver
         halves[0].view.rotation = angle
         halves[1].view.rotation = -angle
         for (const { halo } of halves) {
@@ -90,20 +93,6 @@ export const snapfolio: TrapLook = {
         }
         tongue.scale.y = 1 + 0.12 * Math.sin(time / 11) + warned * 0.5
         tongue.rotation = Math.sin(time / 17) * 0.15
-        danger.clear()
-        if (warned === 0) return
-        const x = middleOf(box)
-        const ring = Array.from({ length: 13 }, (_, i) => {
-          const turn = Math.PI + (i / 12) * Math.PI
-          return [
-            x + Math.cos(turn) * reach,
-            box.bottom + Math.sin(turn) * reach,
-          ]
-        })
-        const panes = ring
-          .slice(1)
-          .map((point, i) => [x, box.bottom, ...ring[i], ...point])
-        drawDanger(danger, panes, warned, ring.flat())
       },
     }
   },

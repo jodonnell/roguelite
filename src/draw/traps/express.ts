@@ -14,7 +14,9 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box as rect } from "../glass/shapes"
 import { INK } from "../look"
-import { RED, redHalo, type TrapLook, WARM, warningOf } from "./figure"
+import { redHalo, type TrapLook, WARM, warningOf } from "./figure"
+import { smooth } from "../between"
+import { EDGE, EMBER } from "../danger/hot"
 
 const NIGHT = "#1a0a2c"
 const TEAL = "#2f8a94"
@@ -243,9 +245,11 @@ export const express: TrapLook = {
         const goes = now.mood === "strike"
         const face = goes ? "strike" : warned > 0 ? "windup" : "idle"
         for (const { mood, view } of front) view.visible = mood === face
+        // It rolls back a little, to get going.
+        const back = smooth(warned * 1.4) * 22
         cars.forEach(({ view, halo }, i) => {
-          const pose = poseOf(now, farOfCar(now, at, i))
-          const shake = Math.sin(time * 1.9 + i) * (goes ? 1.2 : warned * 2)
+          const pose = poseOf(now, farOfCar(now, at, i) - now.way * back)
+          const shake = Math.sin(time * 1.9 + i) * (goes ? 1.2 : warned * 3.4)
           view.position.set(pose.x, pose.y + shake)
           view.rotation = pose.turn
           halo.alpha = goes ? 0.9 : warned
@@ -254,11 +258,13 @@ export const express: TrapLook = {
         glare = goes ? 1 : warned
         signal.clear()
         if (glare === 0) return
-        // The line is red before its front, as far as it soon gets.
+        // The rails sing before its front: a glint runs along them, as far as it soon gets.
         const lead = now.way > 0 ? 0 : CARS - 1
         const from = farOfCar(now, at, lead)
-        const reach = goes ? 900 : 900 * warned
-        for (let far = CAR / 2; far < reach; far += 36) {
+        const reach = goes ? 420 : 900 * warned
+        for (let i = 0; i < 4; i += 1) {
+          const run = (time / 24 + i / 4) % 1
+          const far = CAR / 2 + reach * run
           const spotAt = (more: number) => {
             const place = spotOn(now, from + now.way * (far + more))
             return [
@@ -266,18 +272,22 @@ export const express: TrapLook = {
               place.y - place.right * RAIL,
             ] as const
           }
-          const alpha = (1 - far / 960) * (0.4 + 0.6 * glare)
-          signal
-            .moveTo(...spotAt(0))
-            .lineTo(...spotAt(30))
-            .stroke({ color: "#ff3a1e", width: 11, alpha, cap: "round" })
+          const alpha = (1 - run) * (0.4 + 0.6 * glare)
+          for (const [color, width] of [
+            [EMBER, 8],
+            [EDGE, 4],
+          ] as const)
+            signal
+              .moveTo(...spotAt(0))
+              .lineTo(...spotAt(34))
+              .stroke({ color, width, alpha, cap: "round" })
         }
       },
       lights: () => [
         {
           ...head,
           reach: 150 + 90 * glare,
-          color: glare > 0.5 ? RED : WARM,
+          color: WARM,
           strength: 0.35 + 0.5 * glare,
         },
       ],

@@ -6,6 +6,7 @@ import { CELL, isStoneAt } from "@/src/sim/grid"
 import {
   type AnglerKnack,
   BITE_STEPS,
+  LANDS_AFTER,
   CARRY_STEPS,
   MOST_ON_BOAT,
   nextUp,
@@ -45,7 +46,7 @@ const scoop = (run: Run, keys = {}) => {
   events.push(...playUntil(run, isFree))
   return events
 }
-/** Holds the button until so many things have been fished up. */
+/** Holds the button until so many things have been fished up, and have landed. */
 const fish = (run: Run, count = 1) => {
   const events = playUntil(
     run,
@@ -53,7 +54,7 @@ const fish = (run: Run, count = 1) => {
     { spell: true },
     600,
   )
-  events.push(...play(run, {}, 2))
+  events.push(...play(run, {}, LANDS_AFTER))
   return events
 }
 /** Presses the attack, and waits until the boat is heaved and the top of it flies. */
@@ -793,6 +794,14 @@ describe("what is hit on the boat", () => {
       playUntil(run, () => knackOf(run).tosses.length === 0)
       expect(foe.health).toBeLessThan(10_000)
     }
+  })
+
+  it("isn't hit before it has landed there", () => {
+    const run = start()
+    playUntil(run, () => knackOf(run).boat.length > 0, { spell: true }, 600)
+    const { health } = run.hero
+    struckBy(run, still(run, "tollcrab", 4))
+    expect(run.hero.health).toBeLessThan(health)
   })
 
   it("does less than one that is thrown", () => {

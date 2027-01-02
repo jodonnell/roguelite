@@ -46,6 +46,9 @@ export type Flight = Readonly<{
   rope: number
   /** For how many steps the hero has stayed at his feet lately. */
   close: number
+  /** What the hero had a step ago, and whether what he does now has hit them. */
+  had: number
+  hasHit: boolean
   /** Where he runs when he runs at somebody. */
   rush: number
   /** For how many steps he has panted with the hero beside him. */

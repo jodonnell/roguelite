@@ -156,7 +156,7 @@ export const createBargains = () => {
       for (const far of [74, 50]) {
         under
           .circle(at.x, at.y, far * (0.7 + 0.5 * warns))
-          .fill({ color: "#ff3b30", alpha: 0.16 + 0.12 * beat })
+          .fill({ color: "#ffab2e", alpha: 0.16 + 0.12 * beat })
       }
     }
     small.put(warns > 0 && beat > 0.35 ? hotParcel : parcel, {

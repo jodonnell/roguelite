@@ -11,7 +11,10 @@ import { isKeptOut } from "@/src/sim/heroes/knacks/door/keepOut"
 import { MOST_TURNS } from "@/src/sim/heroes/knacks/door/wind"
 import { COME_DAMAGE, comeBox } from "@/src/sim/heroes/knacks/door/come"
 import { bowlBox } from "@/src/sim/heroes/knacks/door/ride"
-import type { DoorwardKnack } from "@/src/sim/heroes/knacks/door/door"
+import {
+  type DoorwardKnack,
+  isDoorInHand,
+} from "@/src/sim/heroes/knacks/door/door"
 import { burstBox, burstDamage } from "@/src/sim/heroes/knacks/doorward"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -34,7 +37,7 @@ type HitsWith = (hit: Hit) => boolean
 export type Ward = Readonly<{
   /** After each step, before the knack has had its last word in it. */
   step: (hits: HitsWith, slammed: (door: Place) => void) => void
-  /** His back is a door. */
+  /** His back is a door, unless he swings it. */
   isCovered: (x: number) => boolean
   /** Whether the door stops this, or lets it in to fly on behind him. */
   parries: (shot: Shot) => boolean
@@ -88,7 +91,10 @@ export const wardIn = (run: Run, mind: Run | null): Ward | null => {
       slammed(door)
       if (hits({ box: slamBox(door), ...how })) wind()
     },
-    isCovered: (x) => !state.door && (x - hero.x) * hero.facing < 0,
+    isCovered(x) {
+      const isSwung = hero.move === "swing" && isDoorInHand(run, state)
+      return !state.door && !isSwung && (x - hero.x) * hero.facing < 0
+    },
     parries(shot) {
       const { door } = state
       if (door) return isKeptOut(run, door, shot)

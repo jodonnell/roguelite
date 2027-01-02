@@ -80,7 +80,7 @@ const eyesWith = (color: string, high: string, look: "calm" | "wide"): Glass =>
 const LOOKS = {
   hangs: eyesWith("#ffb04a", "#fff0a0", "calm"),
   hums: eyesWith("#ffe27a", "#fffbe0", "wide"),
-  warns: eyesWith("#ff3a24", "#ffc0a0", "wide"),
+  warns: eyesWith("#fff3c4", "#fffdf2", "wide"),
 } as const
 
 /** The little bell that answers the great one. */
@@ -117,7 +117,7 @@ export const echoBell: FurnitureLook = {
         /** It hums along, and shivers more and more before it answers. */
         const shiver =
           state === "warns"
-            ? Math.sin(time * 1.7) * (0.04 + time * 0.005)
+            ? Math.sin(time * 1.7) * (0.07 + time * 0.009)
             : state === "hums"
               ? Math.sin(time * 0.9) * 0.025
               : 0
@@ -131,7 +131,7 @@ export const echoBell: FurnitureLook = {
         for (const eye of eyes) eye.view.visible = eye.state === state
         glow.clear()
         if (state !== "hangs") {
-          const color = state === "warns" ? "#ff4a2c" : "#ffd02a"
+          const color = state === "warns" ? "#ffab2e" : "#ffd02a"
           for (const [reach, part] of [
             [96, 0.18],
             [74, 0.3],
@@ -155,7 +155,7 @@ export const echoBell: FurnitureLook = {
           x: piece.x,
           y: piece.y - 90,
           reach: 200,
-          color: piece.state === "warns" ? [1, 0.25, 0.15] : [0.45, 0.95, 0.8],
+          color: piece.state === "warns" ? [1, 0.72, 0.4] : [0.45, 0.95, 0.8],
           strength: stateOf() === "hangs" ? 0.35 : 0.8,
         },
       ],
