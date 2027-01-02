@@ -89,8 +89,9 @@ const atDoor = (): Scene => {
 export const notarantulaFilms: Readonly<Record<string, () => Scene>> = {
   "notarantula-door": atDoor,
   "notarantula-meets": () => hear("bellguard", {}),
-  "notarantula-tea": () => hear("magpie", { skips: 1 }),
-  "notarantula-tied": () => hear("foxglove", { skips: 2 }),
+  "notarantula-stamps": () => hear("magpie", { skips: 1 }),
+  "notarantula-signs": () => hear("bellguard", { skips: 2, steps: 420 }),
+  "notarantula-all": () => hear("foxglove", { skips: 2 }),
   /** Twenty seconds of it. */
   "notarantula-plays": () =>
     hear("magpie", { skips: 1, steps: 1200, seed: 1006 }),

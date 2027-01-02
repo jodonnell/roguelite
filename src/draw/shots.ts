@@ -42,7 +42,6 @@ const BIGGER: Partial<Readonly<Record<ShotLook, number>>> = {
   pip: 1.55,
   quaver: 1.15,
   seed: 1.55,
-  shard: 1.15,
 }
 
 const SOUP_GLOW = "#ffd45a"

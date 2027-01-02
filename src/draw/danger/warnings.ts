@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js"
-import { willBurn, PUDDLE_SIZE } from "@/src/sim/foes/puddlewick"
+import { POURS_AT, WAX_SIZE, willBurn } from "@/src/sim/foes/puddlewick"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -8,8 +8,7 @@ import { CORE, EDGE, RING } from "./hot"
 
 /*
  * What is about to hurt, on the floor where it will: a ring where a thrown thing comes
- * down, for as long as it flies, and red glass where wax will burn, for as long as the
- * candle tips over. Whoever runs sees what comes from behind in front of their feet.
+ * down, for as long as it flies, and red glass where wax will run, until it has. Whoever runs sees what comes from behind in front of their feet.
  */
 
 /** It isn't followed for longer than this. */
@@ -91,11 +90,17 @@ export const createWarnings = () => {
       for (const foe of foes) {
         if (foe.kind !== "puddlewick" || foe.reign) continue
         const isTipping = foe.mood === "strike"
-        // It is chosen in the first step what will burn.
+        // It is chosen in the first step where it will run.
         if (!isTipping && (foe.mood !== "windup" || foe.moodSteps < 1)) continue
-        const half = PUDDLE_SIZE / 2 + 4
+        const isPoured = isTipping && foe.moodSteps >= POURS_AT
+        const wave = dangers.find(
+          ({ look, vx, y }) =>
+            look === "puddle" && vx * foe.facing > 0 && y === foe.y,
+        )
+        if (isPoured && !wave) continue
+        const half = WAX_SIZE / 2 + 4
         const panes = willBurn(foe, grid)
-          .filter(({ x }) => !dangers.some((shot) => shot.x === x))
+          .filter(({ x }) => !wave || (x - wave.x) * foe.facing > half)
           .map(({ x, y }) => [
             x - half,
             y - HIGH,

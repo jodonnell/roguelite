@@ -28,8 +28,11 @@ export const miller: KnackSounds = {
       noise(synth, { from: 620, to: 260, after, length: 0.1, loud: 0.34 })
     }
   },
+  /** The stone meets the floor, and then the floor goes on for a while by itself. */
   quake(synth) {
-    tone(synth, { from: 95, to: 32, length: 0.7, loud: 0.8 })
+    knock(synth, { pitch: 138, loud: 0.62, length: 0.16 })
+    thump(synth, 62, 0.7, 0.3, 0.24)
+    tone(synth, { from: 95, to: 32, after: 0.02, length: 0.7, loud: 0.8 })
     const rubble = { filter: "lowpass", from: 900, to: 120 } as const
     noise(synth, { ...rubble, length: 0.6, loud: 0.5 })
     noise(synth, { ...rubble, after: 0.16, length: 0.5, loud: 0.24 })
