@@ -51,8 +51,8 @@ const shank: Shape = {
     -13, -8, 13, -8, 19, 22, 17, 60, 12, 100, 14, 156, -14, 156, -12, 100, -17,
     60, -19, 22,
   ],
-  colors: [STEEL],
-  light: 1.14,
+  colors: ["#a6bcf0", "#98b0ec"],
+  light: 1.08,
   cut: alongLines([-24, 88, 24, 80]),
   painted: {
     ...steel,
@@ -64,7 +64,10 @@ const shank: Shape = {
         paint: "light",
         strength: 0.75,
       }),
-      line([-8, 24, -7, 60, -5, 96], 2.2, { strength: 0.4 }),
+      // Cold below, where the light doesn't get, and a fold at the knee.
+      wash([-14, 20, -12, 60, -8, 100, -11, 150], 11, 0.75),
+      wash([-12, 96, 0, 102, 12, 96], 8, 0.45),
+      line([-7, 24, -6, 60, -4, 92], 2.2, { strength: 0.45 }),
       wash([-12, 8, 0, 14, 12, 8], 10, 0.5),
     ],
   },
@@ -303,10 +306,10 @@ export const circumspect: FoeGlass = {
         idle: [
           {
             points: round(0, 0, 13, 20),
-            colors: [STEEL_HIGH],
-            light: 1.9,
+            colors: [GLEAM],
+            light: 1.8,
             outer: NO_LEAD,
-            painted: {},
+            painted: { deep: "#ffb040", high: "#fff6c8", round: 9 },
           },
         ],
       },
@@ -500,23 +503,25 @@ export const circumspect: FoeGlass = {
           steps: TAPS - STARTS - 2,
           ease: swingOver,
         },
-        // Against its leg, which goes up behind it.
+        // It looks up to where its leg goes.
         {
           after: LIFTS,
           pose: {
-            head: { x: 20, y: 16, turn: 0.2, tall: -0.06, wide: 0.05 },
-            eyeglass: { wide: 0.12, tall: 0.12 },
+            head: { x: 2, y: -2, turn: -0.42 },
+            eyeglass: { y: -3, x: -3 },
           },
-          steps: RAISED - LIFTS,
+          steps: RAISED - LIFTS - 4,
           ease: creep,
         },
+        // And at the hero again, with its chin down.
         {
-          after: RAISED,
+          after: RAISED - 4,
           pose: {
             head: { x: 24, y: 21, turn: 0.3, tall: -0.1, wide: 0.08 },
             eyeglass: { wide: 0.12, tall: 0.12 },
           },
           steps: COCKS - RAISED,
+          ease: overshoot,
         },
         // And the last sign.
         {
@@ -594,7 +599,7 @@ export const circumspect: FoeGlass = {
     const shakes =
       mood === "windup" && moodSteps > RAISED
         ? Math.sin(moodSteps * 1.7) *
-          0.5 *
+          1.1 *
           (1 + (moodSteps - RAISED) / (WINDUP_STEPS - RAISED))
         : 0
     const isDown = mood === "rest" && moodSteps <= STUCK_STEPS

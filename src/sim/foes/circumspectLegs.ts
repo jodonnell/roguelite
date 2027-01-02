@@ -34,9 +34,9 @@ export const TURN_STEPS = 14
 
 /** In the wind-up it starts, takes measure, lifts its leg up behind it, and cocks it. */
 export const STARTS = 9
-export const TAPS = 25
-export const LIFTS = 32
-export const RAISED = 53
+export const TAPS = 33
+export const LIFTS = 39
+export const RAISED = 57
 export const WINDUP_STEPS = 78
 /** So long before it lets go, always, it pulls its leg back a last time. */
 export const LAST_SIGN = 12
@@ -46,10 +46,10 @@ export const COCKS = WINDUP_STEPS - LAST_SIGN
 export const SWING_STEPS = 11
 export const STRIKE_STEPS = SWING_STEPS + 3
 /** So long it is stuck, and so long it takes to pull itself together. */
-export const STUCK_STEPS = 78
+export const STUCK_STEPS = 68
 export const REST_STEPS = STUCK_STEPS + 34
 /** When it pulls at its leg. */
-export const TUGS = [28, 44, 60] as const
+export const TUGS = [24, 38, 52] as const
 
 const part = (from: number, to: number, at: number) =>
   clamp((at - from) / (to - from), 0, 1)
@@ -58,6 +58,9 @@ const softly = (from: number, to: number, at: number) =>
 const mix = (from: number, to: number, by: number) => from + (to - from) * by
 /** A little too far, and back. */
 const over = (by: number) => 1 + 2.7 * (by - 1) ** 3 + 1.7 * (by - 1) ** 2
+
+/** Up and down again. */
+const hop = (by: number) => 4 * by * (1 - by)
 
 /** How it stands on its needle, and how its pencil hangs. */
 export type Legs = Readonly<{
@@ -105,8 +108,6 @@ const onFeet = (
     long: 1,
   }
 }
-
-const hop = (by: number) => 4 * by * (1 - by)
 
 /** How far its body has got in a stride, from 0 to 1. */
 export const stridden = (by: number) => softly(0.24, 0.94, by)
@@ -161,9 +162,10 @@ const windingUp = (
     return [mix(STANCE, 0.05, by), mix(-STANCE, -0.05, by)]
   }
   if (at <= LIFTS) {
-    const by = over(part(STARTS + 3, TAPS, at))
+    const by = over(part(STARTS + 3, TAPS - 8, at))
     const wide = mix(0.05, spreadOf(far - SHORT), by)
-    return [wide, -wide]
+    // It makes sure of the place, with one tap.
+    return [wide, -wide - hop(part(TAPS - 9, TAPS, at)) * 0.17]
   }
   const raised = steepFor(back, RAISES)
   const cocked = steepFor(back, COCKED_BACK)
@@ -237,6 +239,9 @@ const longIn = ({ roof, back, ahead }: Span, stand: number, leg: number) => {
   )
 }
 
+/** It is flung so hard that it gets longer. */
+const FLINGS = 0.09
+
 /** How it holds its legs, or held them in another step of its mood. */
 export const legsOf = (foe: Foe, at = foe.moodSteps): Legs => {
   const { mood, span } = foe
@@ -255,7 +260,10 @@ export const legsOf = (foe: Foe, at = foe.moodSteps): Legs => {
   }
   const [stand, leg] =
     mood === "windup" ? windingUp(at, span) : swinging(at, span)
-  return { foot: -FOOT, lift: 0, stand, leg, long: longIn(span, stand, leg) }
+  const flung =
+    mood === "strike" ? 1 + FLINGS * hop(part(3, SWING_STEPS, at)) : 1
+  const long = longIn(span, stand, leg) * flung
+  return { foot: -FOOT, lift: 0, stand, leg, long }
 }
 
 /** A place on a leg that is held so, in the room: 0 is the hinge, and 1 the point. */

@@ -33,7 +33,7 @@ import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 const NOTICES = 12 * CELL
 /** It would rather stand as far off as it likes its circles wide. */
 const LIKES = 5 * CELL
-const IDLE_STEPS = 56
+const IDLE_STEPS = 44
 /** Between these the point of its pencil comes down, from its needle on. */
 const LEAST = 3.4 * CELL
 const MOST = 7 * CELL
@@ -46,7 +46,7 @@ const STUCK_SOFTNESS = 1.6
 const CUTS = 14
 /** From here to its end a leg is pencil, and that is what hurts. */
 const PENCIL = 0.68
-const HALF = 20
+const HALF = 24
 const HEAD = { aside: 66, above: 104, below: 54 }
 
 const around = ({ x, y }: { x: number; y: number }, half: number): Box => ({

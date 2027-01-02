@@ -3,22 +3,18 @@ import { alone, inRoom, type Press, put, type Scene } from "./stage"
 
 /* Foes that only one part of the castle has: the Quiet Floor, and the last one. */
 
-/** A circle is drawn in the hall of the pages. */
-const circle = (press: Press, hasFriend = false) =>
+/** Compasses swing their leg at a hero, and maybe at a friend of theirs. */
+const circle = (press: Press, { health = 34, hasFriend = false } = {}) =>
   inRoom({
-    room: "tornDays",
-    part: 4,
-    column: 8,
-    floor: 34,
     stage(run) {
       alone(run)
-      put(run, "circumspect", { away: 6, health: 34 })
-      if (!hasFriend) return
-      put(run, "candleback", { away: 13, health: 40 })
-      run.hero.x += 2 * CELL
+      put(run, "circumspect", { away: 7, health }).facing = -1
+      run.heir = { ...run.heir, quirk: "storyteller" }
+      run.hero.safeSteps = 9999
+      if (hasFriend) put(run, "candleback", { away: 1, health: 40 })
     },
     press,
-    steps: 290,
+    steps: 310,
   })
 
 /** A ledge that isn't to be there for long. */
@@ -81,27 +77,27 @@ export const partFoeFilms: Readonly<Record<string, () => Scene>> = {
     }),
   /** Compasses, from their first stride on, with a hero who goes in to their foot. */
   "circumspect-swing": () =>
-    inRoom({
-      stage(run) {
-        alone(run)
-        put(run, "circumspect", { away: 8, health: 90 }).facing = -1
-        run.heir = { ...run.heir, quirk: "storyteller" }
-        run.hero.safeSteps = 9999
-      },
-      press: (_, { rooms, at, hero }) => {
+    circle(
+      (_, { rooms, at, hero }) => {
         const [foe] = rooms[at].foes
         const isFar = foe.x - hero.x > 1.6 * CELL
-        return { right: foe.mood === "windup" && foe.moodSteps > 40 && isFar }
+        return { right: foe.mood === "windup" && foe.moodSteps > 46 && isFar }
       },
-      steps: 330,
-    }),
+      { health: 90 },
+    ),
   /** The foes that only the last part has: one goes in to it, and one stays where it is. */
   "circumspect-in": () =>
-    circle((at) => ({
-      right: at > 78 && at < 98,
-      attack: at > 176 && at % 24 < 3,
-    })),
-  "circumspect-friend": () => circle(() => ({}), true),
+    circle((at, { rooms, at: here, hero }) => {
+      const [foe] = rooms[here].foes
+      const isRaised = foe?.mood === "windup" && foe.moodSteps > 50
+      const isNear = !!foe && foe.x - hero.x < 2.2 * CELL
+      const isOpen = foe?.mood === "rest" || (isRaised && at < 130)
+      return {
+        right: !!foe && foe.mood !== "idle" && !isNear && at > 70,
+        attack: isNear && isOpen && at % 24 < 3,
+      }
+    }),
+  "circumspect-friend": () => circle(() => ({}), { hasFriend: true }),
   /** It comes up to the ledge, and rubs it out: the hero runs off it, or jumps over. */
   "rubric-drop": () => ledge(() => ({})),
   "rubric-over": () =>
