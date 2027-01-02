@@ -178,18 +178,26 @@ const bendOf = ({ mood, steps, aim, floor, isHung }: Moment): Bend => {
 /** So many places along it, all the way from the rim to the middle of its head. */
 export const spineAt = (moment: Moment, count: number): Spot[] => {
   const bend = bendOf(moment)
-  const at = (i: number) => bend[clamp(i, 0, 4)]
-  return Array.from({ length: count }, (_, i) => {
+  const spots: Spot[] = []
+  for (let i = 0; i < count; i += 1) {
     const way = (i / (count - 1)) * 4
     const from = Math.min(3, Math.floor(way))
     const t = way - from
-    const [a, b, c, d] = [-1, 0, 1, 2].map((by) => at(from + by))
-    const on = (axis: 0 | 1) =>
-      0.5 *
-      (2 * b[axis] +
-        (c[axis] - a[axis]) * t +
-        (2 * a[axis] - 5 * b[axis] + 4 * c[axis] - d[axis]) * t * t +
-        (3 * b[axis] - a[axis] - 3 * c[axis] + d[axis]) * t * t * t)
-    return [on(0), on(1)]
-  })
+    const [a, b, c, d] = [
+      bend[Math.max(0, from - 1)],
+      bend[from],
+      bend[from + 1],
+      bend[Math.min(4, from + 2)],
+    ]
+    // How much each of the four counts here: a curve through the two in the middle.
+    const ofA = (-t + 2 * t * t - t * t * t) / 2
+    const ofB = (2 - 5 * t * t + 3 * t * t * t) / 2
+    const ofC = (t + 4 * t * t - 3 * t * t * t) / 2
+    const ofD = (t * t * t - t * t) / 2
+    spots.push([
+      a[0] * ofA + b[0] * ofB + c[0] * ofC + d[0] * ofD,
+      a[1] * ofA + b[1] * ofB + c[1] * ofC + d[1] * ofD,
+    ])
+  }
+  return spots
 }

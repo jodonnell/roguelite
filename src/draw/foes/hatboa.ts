@@ -51,9 +51,9 @@ const RIM = -RIM_UP / SCALE
 const MIDDLE_AT = -84
 const BOX_AT = -82
 /** How many tufts its neck is made of. */
-const TUFTS = 11
+const TUFTS = 8
 /** How far apart they are painted. They are stretched as the neck is. */
-const APART = 32
+const APART = 46
 
 const TURN = Math.PI * 2
 
@@ -96,25 +96,29 @@ const quills = (
     )
   })
 
-/** A tuft of its neck, which goes to the right: wider than long, and combed back. */
+/** A piece of its neck, which goes to the right: two rows of feathers, combed back. */
 const tuft = (half: number, isHot = false): Glass => {
   const long = APART * 0.86
   const tips = [
-    [0.35, -1.02],
-    [-0.5, -1.2],
-    [-0.9, -0.72],
-    [-1.2, -0.3],
-    [-0.95, 0.02],
-    [-1.2, 0.36],
-    [-0.9, 0.74],
-    [-0.5, 1.2],
-    [0.35, 1.02],
+    [0.66, -1],
+    [0.06, -1.2],
+    [-0.34, -1.04],
+    [-0.72, -1.2],
+    [-0.94, -0.7],
+    [-1.14, -0.3],
+    [-0.96, 0.02],
+    [-1.14, 0.36],
+    [-0.94, 0.74],
+    [-0.72, 1.2],
+    [-0.34, 1.04],
+    [0.06, 1.2],
+    [0.66, 1],
   ]
   const points = tips.flatMap(([x, y], i) => {
     const [nx, ny] = tips[Math.min(i + 1, tips.length - 1)]
     const tip = [x * long, y * half]
     if (i === tips.length - 1) return tip
-    return [...tip, ((x + nx) / 2 + 0.36) * long, ((y + ny) / 2) * half * 0.86]
+    return [...tip, ((x + nx) / 2 + 0.24) * long, ((y + ny) / 2) * half * 0.86]
   })
   return [
     {
@@ -136,17 +140,32 @@ const tuft = (half: number, isHot = false): Glass => {
         round: half * 0.75,
         hatch: 0.08,
         strokes: [
-          wash([long * 0.8, -half, long * 0.95, 0, long * 0.8, half], 9, 0.5),
-          ...between(
-            [long * 0.6, -half * 0.3, 0, -half * 0.62, -long * 0.5, -half],
-            [long * 0.6, half * 0.3, 0, half * 0.62, -long * 0.5, half],
-            5,
-            (at, i) =>
-              line(
-                at,
-                3,
-                i % 2 ? { strength: 0.5 } : { paint: "light", strength: 0.65 },
+          // Where each row comes out from under the one before.
+          ...[0.9, 0].map((x) =>
+            wash(
+              [long * (x - 0.1), -half, long * x, 0, long * (x - 0.1), half],
+              8,
+              0.5,
+            ),
+          ),
+          ...[0.72, -0.16].flatMap((x) =>
+            between(
+              [x, -0.28, x - 0.36, -0.6, x - 0.66, -1].map((value, i) =>
+                i % 2 ? value * half : value * long,
               ),
+              [x, 0.28, x - 0.36, 0.6, x - 0.66, 1].map((value, i) =>
+                i % 2 ? value * half : value * long,
+              ),
+              5,
+              (at, i) =>
+                line(
+                  at,
+                  3,
+                  i % 2
+                    ? { strength: 0.5 }
+                    : { paint: "light", strength: 0.65 },
+                ),
+            ),
           ),
         ],
       },
@@ -506,17 +525,30 @@ const inside: Glass = [
   },
 ]
 
+/** Made once, as they are asked for in every step. */
+const LABELS = new Map<string, string[]>()
+const labelsOf = (name: string, count: number) => {
+  const known = LABELS.get(name)
+  if (known) return known
+  const made = Array.from({ length: count }, (_, i) => `${name}${i}`)
+  LABELS.set(name, made)
+  return made
+}
+
 const names = <Value>(
   count: number,
   name: string,
   make: (i: number) => Value,
-) =>
-  Object.fromEntries(
-    Array.from({ length: count }, (_, i) => [`${name}${i}`, make(i)]),
-  )
+) => {
+  const all: Record<string, Value> = {}
+  labelsOf(name, count).forEach((label, i) => {
+    all[label] = make(i)
+  })
+  return all
+}
 
-const TAIL = 5
-const TAIL_LINK = 17
+const TAIL = 4
+const TAIL_LINK = 21
 const neckTufts = { idle: tuft(31), strike: tuft(31, true) }
 const tailTuft = tuft(15)
 const LOOKS = {
@@ -845,7 +877,7 @@ const poseOf = (body: Body, act: Act): Pose => {
   const { foe, time } = act
   const { mood, moodSteps: steps } = foe
   const now = (name: keyof Feels) => body.feels[name].at
-  const isIn = mood === "idle" && !isDown(foe)
+  const isIn = isInside(foe)
   const tall = 1 - now("crush")
   const [low, middle, high] = [
     now("leanLow"),
@@ -865,7 +897,7 @@ const poseOf = (body: Body, act: Act): Pose => {
   const peek = home * clamp(now("lift") / PEEKS_UP, 0, 1)
 
   const neck = body.neck.map(([x, y], i) => {
-    const held = isIn ? 1 : Math.max(0, 1 - i / 5)
+    const held = isIn ? 1 : Math.max(0, 1 - (i / TUFTS) * 2.2)
     return [x.at + rimX * held, y.at + rimY * held]
   })
   const tufts = names(TUFTS - 1, "neck", (i) => {
@@ -876,7 +908,7 @@ const poseOf = (body: Body, act: Act): Pose => {
     // What is stretched gets thin, and what is pressed together is fluffy.
     const thick = clamp(1.16 - (wide - 0.8) * 0.3, 0.8, 1.2)
     const pumps =
-      1 + Math.sin(steps * 0.35 - i * 0.8) * (mood === "windup" ? 0.1 : 0.04)
+      1 + Math.sin(steps * 0.35 - i * 1.1) * (mood === "windup" ? 0.1 : 0.04)
     return {
       x: (x + nextX) / 2,
       y: (y + nextY) / 2,
@@ -888,9 +920,7 @@ const poseOf = (body: Body, act: Act): Pose => {
   const [lastX, lastY] = neck[TUFTS - 1]
   // It tries to get up, twice, and its head is too heavy.
   const rested = isDown(foe) ? restedFor(foe) : 0
-  const tries = (by: number, i = TUFTS) =>
-    heave(rested, by) * 21 * Math.max(0, i / TUFTS - 0.45) * 1.8
-  const lifts = tries(38) + tries(66)
+  const lifts = (heave(rested, 38) + heave(rested, 66)) * 21
   const glance = Math.sin((time % HABITS) * 0.052) * 9 * peek
   const x = lastX + glance
   const y = lastY - home * (16 + 7 * peek) - lifts
@@ -979,6 +1009,16 @@ const poseOf = (body: Body, act: Act): Pose => {
   }
 }
 
+/*
+ * What can't be seen isn't drawn: its neck while all of it is in its box, and what is in
+ * its mouth while that is shut.
+ */
+const isInside = (foe: Foe) => foe.mood === "idle" && !isDown(foe)
+const whenOpen = (foe: Foe) =>
+  isInside(foe) || (foe.mood === "windup" && foe.moodSteps <= UP_BY)
+    ? undefined
+    : "idle"
+
 /** A boa that has moved into the top of a tower of hatboxes, to be taller than anybody. */
 export const hatboa: FoeGlass = {
   scale: SCALE,
@@ -991,11 +1031,16 @@ export const hatboa: FoeGlass = {
       light: DOWN,
       shine: 0.3,
       isLost: true,
-      glass: [wake(DOWN, PLUM_LIGHT, 1.25), wake("#f0609c", DOWN_LIGHT, 0.85)],
+      looks: {
+        idle: [wake(DOWN, PLUM_LIGHT, 1.25), wake("#f0609c", DOWN_LIGHT, 0.85)],
+      },
+      wears: ({ mood }) => (mood === "strike" ? "idle" : undefined),
     },
     ...names(TUFTS - 1, "neck", () => ({
       at: [0, RIM] as const,
       looks: neckTufts,
+      wears: (foe) =>
+        isInside(foe) ? undefined : foe.mood === "strike" ? "strike" : "idle",
     })),
     head: { at: [0, RIM], glass: skull },
     ruff: {
@@ -1009,7 +1054,14 @@ export const hatboa: FoeGlass = {
           ? "strike"
           : "idle",
     },
-    maw: { on: "head", at: [-6, 16], isBehind: true, isLost: true, glass: maw },
+    maw: {
+      on: "head",
+      at: [-6, 16],
+      isBehind: true,
+      isLost: true,
+      looks: { idle: maw },
+      wears: whenOpen,
+    },
     ember: {
       on: "head",
       at: [0, 14],
@@ -1017,7 +1069,8 @@ export const hatboa: FoeGlass = {
       light: "#ffb0c0",
       shine: 0.45,
       isLost: true,
-      glass: ember,
+      looks: { idle: ember },
+      wears: whenOpen,
     },
     tongue: { on: "head", at: [22, 22], isBehind: true, glass: tongue },
     jaw: { on: "head", at: [-8, 17], isBehind: true, glass: jaw },
@@ -1102,6 +1155,5 @@ export const hatboa: FoeGlass = {
     body.pose = poseOf(body, moment)
     return body.pose
   },
-  glow: { color: "#b8568a", floor: "#ffb0a8" },
   splinters: [DOWN, PLUM, CREAM, RIBBON, DOWN_LIGHT],
 }
