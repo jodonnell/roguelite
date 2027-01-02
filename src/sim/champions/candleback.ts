@@ -34,7 +34,7 @@ const isRisen = ({ mood, moodSteps, attack }: Foe) =>
     (mood === "rest" && moodSteps < SINKS_STEPS))
 /** They all go as high, and the farther one goes, the longer it flies. */
 const FLIGHT_STEPS = 80
-const LONGER = 6
+const LONGER = 8
 const HIGH = 200
 /** Where the first comes down, and how far apart they are. */
 const FROM = 220
