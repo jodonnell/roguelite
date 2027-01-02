@@ -9,6 +9,7 @@
     "big-files": "node scripts/big-files.mjs",
     "clashes": "node scripts/clashes.mjs",
     "same": "node scripts/same.mjs",
+    "flinches": "node scripts/flinches.mjs",
     "prettier": "prettier --experimental-cli -w \"{src,test,e2e}/**/*.ts\" \"*.ts\"",
     "lint": "oxlint",
     "dev": "vite",
