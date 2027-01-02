@@ -1,4 +1,4 @@
-import { expect, it } from "vitest"
+import { describe, expect, it } from "vitest"
 import { statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -13,6 +13,7 @@ import {
   type OneThing,
   oneThings,
 } from "@/test/bot/oneThing"
+import { once } from "@/test/once"
 import { atBoss } from "../play"
 
 /*
@@ -30,6 +31,7 @@ const LONGEST = 3 * 60 * STEPS_PER_SECOND
 const HARDLY_EVER = 1
 /** So many fights more of each tell whether more than that was chance. */
 const MORE = 3
+const ROUNDS = Array.from({ length: MORE }, (_, i) => i + 1)
 /** And so many of them are still chance. The Organ Loft is won so 12 times in 108. */
 const BY_CHANCE = 2
 
@@ -59,14 +61,25 @@ const cases = LORDS.flatMap((hall) =>
   oneThings.map((what) => [hall, what] as const),
 )
 
-it.each(cases)("%s isn't won by hands that only do this: %s", (hall, what) => {
-  const winnersOf = (round: number) =>
-    HEROES.filter((hero) => wins(hall, hero, what, round))
-  const winners = winnersOf(0)
-  if (winners.length <= HARDLY_EVER) return
-  for (let round = 1; round <= MORE; round += 1) {
-    winners.push(...winnersOf(round))
-  }
-  const most = HARDLY_EVER * (1 + MORE) + BY_CHANCE
-  expect(winners.length, winners.join()).toBeLessThanOrEqual(most)
+const winnersOf = once((hall: RoomName, what: OneThing, round: number) =>
+  HEROES.filter((hero) => wins(hall, hero, what, round)),
+)
+const isHardlyEver = (hall: RoomName, what: OneThing) =>
+  winnersOf(hall, what, 0).length <= HARDLY_EVER
+
+describe.each(cases)("%s by hands that only do this: %s", (hall, what) => {
+  it.each([0, ...ROUNDS])(
+    "is fought, and more often if several won, %i",
+    (round) => {
+      if (round > 0 && isHardlyEver(hall, what)) return
+      expect(winnersOf(hall, what, round).length).toBeLessThan(HEROES.length)
+    },
+  )
+
+  it("isn't won", () => {
+    if (isHardlyEver(hall, what)) return
+    const winners = [0, ...ROUNDS].flatMap((i) => winnersOf(hall, what, i))
+    const most = HARDLY_EVER * (1 + MORE) + BY_CHANCE
+    expect(winners.length, winners.join()).toBeLessThanOrEqual(most)
+  })
 })
