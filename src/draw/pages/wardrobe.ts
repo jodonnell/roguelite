@@ -113,6 +113,8 @@ const doesOf = ({ tier, isReady, isWorn }: ReturnType<typeof lookOf>) => {
 const MOST_FELT = 1
 /** How many lines there is room for, with those. */
 const MOST_ROWS = 3
+/** What a piece does goes into one line up to so many letters. It takes the room of a row else. */
+const ONE_LINE = 30
 /** So long the blueprint is turned over, until the piece itself is there. */
 const TURN_SECONDS = 0.5
 
@@ -553,7 +555,8 @@ export const createWardrobePage = (hands: Hands): Page => {
     whenSized(told, () => {
       told.y = 404 + told.height / 2
     })
-    let y = 492
+    const lines = deed.length > ONE_LINE ? 2 : 1
+    let y = 430 + lines * 34
     for (const { words, isBetter } of felt.slice(0, MOST_FELT)) {
       const line = say(words, x, y, {
         ...bare,
@@ -569,7 +572,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       next,
     )
     const rows = new Container({ x: left - 14, y })
-    const count = MOST_ROWS - Math.min(MOST_FELT, felt.length)
+    const count = MOST_ROWS + 1 - lines - Math.min(MOST_FELT, felt.length)
     changes.slice(0, count).forEach((change, i) => {
       rows.addChild(...changeRow(change, i * 34, wide + 20))
     })
