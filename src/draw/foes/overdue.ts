@@ -1,6 +1,5 @@
 import {
   alongLines,
-  type Stroke,
   between,
   line,
   ring,
@@ -16,6 +15,7 @@ import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 import { stirOverdue } from "./overdueStirs"
 import { NO_LEAD } from "./pieces"
+import { HURT, isReeling } from "./reeling"
 
 const GOWN = "#4c2eae"
 /** Further from her there is less and less of it. */
@@ -170,63 +170,91 @@ const sleeve = (color: string, light: number): Glass => [
   },
 ]
 
+/** The edge of a hem that is cut in waves, from its upper corner to its lower one. */
+const scallops = (x: number, high: number, count: number): number[] =>
+  Array.from({ length: count }, (_, i) => {
+    const y = (part: number) => -high + (2 * high * part) / count
+    // The middle of it billows out further than its corners do.
+    const out = (at: number) => 9 * (1 - (at / high) ** 2)
+    const lobe = y(i + 0.5)
+    const end = i < count - 1 ? [x + 1 - out(y(i + 1)), y(i + 1)] : []
+    return [x - 6 - out(lobe), lobe, ...end]
+  }).flat()
+
 /**
- * A flounce of its train, with its hem to the left. It begins round, so that the next
- * can turn under it as far as it likes.
+ * A flounce of its train, with its hem to the left. It begins narrow and round under the
+ * one before, and falls out wide, as a skirt does: so the hems stick out at the back.
  */
 const flounce = (
   color: string,
   long: number,
   high: number,
   light: number,
-  trim: readonly Stroke[] = [],
+  trim: `#${string}` = GOWN_HIGH,
 ): Glass => [
   {
     points: [
-      high * 0.5,
-      -high * 0.76,
-      high * 0.8,
+      high * 0.42,
+      -high * 0.66,
+      high * 0.62,
       0,
-      high * 0.5,
-      high * 0.76,
-      -long * 0.4,
-      high,
-      -long - 1,
-      high * 1.01,
-      -long - 9,
-      high * 0.5,
-      -long - 4,
-      0,
-      -long - 9,
-      -high * 0.5,
-      -long - 1,
-      -high * 1.01,
-      -long * 0.4,
-      -high,
+      high * 0.42,
+      high * 0.66,
+      -long * 0.5,
+      high * 0.84,
+      -long - 3,
+      high * 1.06,
+      ...scallops(-long, high, 3)
+        .reduce<number[][]>((all, _, i, from) => {
+          if (i % 2 === 0) all.unshift([from[i], from[i + 1]])
+          return all
+        }, [])
+        .flat(),
+      -long - 3,
+      -high * 1.06,
+      -long * 0.5,
+      -high * 0.84,
     ],
     colors: [color],
     light,
-    outer: 3.4,
+    outer: 3,
     painted: {
       ...gown,
-      round: 22,
+      round: 18,
       hatch: 0.08,
       strokes: [
         // The one before it throws its shadow on it.
-        wash([-4, -high, -8, 0, -4, high], 12, 0.55, GOWN_DEEP),
-        ...between(
-          [-long * 0.45, -high * 0.4, -long - 4, -high * 0.5],
-          [-long * 0.45, high * 0.4, -long - 4, high * 0.5],
-          2,
-          (points) => line(points, 2.6, { paint: GOWN_DEEP, strength: 0.6 }),
+        wash([-2, -high, -7, 0, -2, high], 15, 0.7, GOWN_DEEP),
+        // Folds run out to where the hem dips in.
+        ...[-0.36, 0.36].map((at) =>
+          line(
+            [-long * 0.3, at * high * 0.6, -long + 2, at * high * 1.02],
+            3.4,
+            { paint: GOWN_DEEP, strength: 0.75 },
+          ),
         ),
-        ...trim,
+        line(
+          [
+            -long + 6,
+            -high * 0.94,
+            -long - 2,
+            -high * 0.45,
+            -long - 3,
+            0,
+            -long - 2,
+            high * 0.45,
+            -long + 6,
+            high * 0.94,
+          ],
+          3.6,
+          { width: [3.6], paint: trim, strength: 0.85 },
+        ),
       ],
     },
   },
 ]
 /** How long each flounce is, and where the next one begins under it. */
-const LONG = 36
+const LONG = 34
 const NEXT = [-LONG + 6, 0] as const
 
 /** Its own light, that it leaves behind where it shoots off: from up there, down and along. */
@@ -276,12 +304,14 @@ const brows = (up: number, anger: number) => ({
 const handOf = (foe: Foe): string => {
   const { mood, moodSteps } = foe
   if (mood === "windup") return moodSteps < WINDUP.coils ? "idle" : "strike"
+  if (foe.attack === HURT) return "strike"
   return isSpent(foe) ? "rest" : mood
 }
 /** First it is surprised, and then it isn't pleased. */
 const eyesOf = (foe: Foe): string => {
-  const { mood, moodSteps, purse, isAsleep } = foe
+  const { mood, moodSteps, purse, isAsleep, attack } = foe
   if (isAsleep) return "idle spent"
+  if (attack === HURT) return "idle hurt"
   if (mood === "windup") return moodSteps < WINDUP.rears + 6 ? mood : "strike"
   if (mood !== "idle" || !purse) return mood
   return isSpent(foe) ? "idle spent" : "idle laden"
@@ -296,7 +326,12 @@ export const overdue: FoeGlass = {
   gives: 0.6,
   tells: true,
   trick: ["bill"],
-  acts: (foe) => (isSpent(foe) ? "spent" : foe.attack),
+  acts: (foe) =>
+    isReeling(foe) && foe.purse === 0
+      ? HURT
+      : isSpent(foe)
+        ? "spent"
+        : foe.attack,
   parts: {
     smear: {
       at: [-40, -44],
@@ -391,40 +426,28 @@ export const overdue: FoeGlass = {
       at: [-20, 0],
       isBehind: true,
       late: 0.08,
-      glass: flounce(GOWN, LONG, 29, 1.18),
+      glass: flounce(GOWN, LONG, 31, 1.2),
     },
     train2: {
       on: "train1",
       at: NEXT,
       isBehind: true,
       late: 0.14,
-      glass: flounce(GOWN, LONG, 27.5, 1.14, [
-        line([-LONG + 2, -26, -LONG - 1, 0, -LONG + 2, 26], 3.4, {
-          width: [3.4],
-          paint: GOLD,
-          strength: 0.9,
-        }),
-      ]),
+      glass: flounce(GOWN, LONG, 34, 1.16, GOLD),
     },
     train3: {
       on: "train2",
       at: NEXT,
       isBehind: true,
       late: 0.2,
-      glass: flounce(GOWN_PALE, LONG, 25, 1.12),
+      glass: flounce(GOWN_PALE, LONG, 37, 1.18),
     },
     train4: {
       on: "train3",
       at: NEXT,
       isBehind: true,
       late: 0.28,
-      glass: flounce(GOWN_PALER, LONG, 21, 1.1, [
-        line([-LONG + 2, -18, -LONG - 1, 0, -LONG + 2, 18], 3.4, {
-          width: [3.4],
-          paint: GOLD,
-          strength: 0.9,
-        }),
-      ]),
+      glass: flounce(GOWN_PALER, LONG, 39, 1.22, GOLD),
     },
     // It ends in nothing, and one can see the night through it.
     wisp: {
@@ -438,8 +461,8 @@ export const overdue: FoeGlass = {
       glass: [
         {
           points: [
-            12, -15, 15, 0, 12, 15, -10, 17, -30, 12, -52, 15, -40, 6, -72, 2,
-            -46, -4, -56, -12, -32, -11, -10, -17,
+            12, -16, 16, 0, 12, 16, -14, 24, -46, 33, -36, 20, -68, 15, -46, 5,
+            -68, -3, -44, -9, -55, -18, -32, -20, -14, -25,
           ],
           colors: [GOWN_PALER],
           light: 1.35,
@@ -621,6 +644,7 @@ export const overdue: FoeGlass = {
         rest: lamps(EYES, "dazed"),
         "idle laden": lamps(EYES, "calm"),
         "idle spent": lamps(EYES, "tired"),
+        "idle hurt": lamps(EYES, "shut"),
       },
     },
     mouth: { on: "head", at: [16, -4], glass: MAW },
@@ -644,7 +668,10 @@ export const overdue: FoeGlass = {
     idle: {
       pose: {
         all: { x: 2, y: 22 },
-        gown: { turn: 0.04 },
+        gown: { turn: -0.07 },
+        head: { turn: 0.1 },
+        ...train(0.2, 0.08, -0.16, -0.2),
+        train1: { turn: 0.2, wide: -0.04 },
         arm: { turn: 0.85, wide: -0.15 },
         hand: { turn: -0.5 },
         farArm: { turn: 0.16, y: -8, wide: -0.18 },
@@ -655,6 +682,28 @@ export const overdue: FoeGlass = {
         sack: LAID_DOWN,
       },
       steps: 18,
+    },
+    // How dare you! Its glasses fly up, its hands fly out, and its gown goes on without it.
+    "idle hurt": {
+      pose: {
+        all: { x: -12, y: 12 },
+        gown: { turn: -0.34, wide: -0.12, tall: 0.1, y: 8 },
+        head: { turn: -0.34, x: -12, y: -2, tall: 0.05 },
+        arm: { turn: 1.25, wide: -0.1 },
+        hand: { turn: -0.5, wide: 0.2, tall: 0.2 },
+        farArm: { turn: -0.75, x: -6, y: -12, wide: -0.05 },
+        farHand: { turn: -0.5, wide: 0.15, tall: 0.15 },
+        bill: { wide: -0.5, tall: -0.3, turn: -1.2 },
+        glasses: { y: -34, x: 6, turn: -0.45 },
+        bun: { turn: -0.5, y: -4 },
+        ...brows(12, -0.45),
+        mouth: { tall: 0.2, wide: -0.1, y: -2 },
+        ...train(0.72, 0.5, 0.3, 0.2),
+        smear: GONE,
+        sack: LAID_DOWN,
+      },
+      steps: 4,
+      ease: overshoot,
     },
     // It has caught you: its head goes up, and its glasses hop.
     windup: {
@@ -691,7 +740,7 @@ export const overdue: FoeGlass = {
             ...brows(-3, 0.35),
             mouth: { tall: -0.75, wide: -0.1 },
             ...train(0.95, 0.42, 0.62, 0.8),
-            train1: { turn: 0.95, wide: 0.72, tall: 0.5 },
+            train1: { turn: 0.95, wide: 0.54, tall: 0.24 },
             smear: GONE,
             sack: LAID_DOWN,
           },
@@ -713,7 +762,7 @@ export const overdue: FoeGlass = {
             ...brows(-5, 0.45),
             mouth: { tall: -0.7, wide: 0.1 },
             ...train(0.98, 0.44, 0.7, 0.86),
-            train1: { turn: 0.98, wide: 0.85, tall: 0.58 },
+            train1: { turn: 0.98, wide: 0.6, tall: 0.28 },
             smear: GONE,
             sack: LAID_DOWN,
           },
@@ -736,7 +785,7 @@ export const overdue: FoeGlass = {
             ...brows(3, 0.55),
             mouth: { tall: 0.45, wide: 0.3, y: -4 },
             ...train(1.05, 0.5, 0.78, 0.92),
-            train1: { turn: 1.05, wide: 0.98, tall: 0.66 },
+            train1: { turn: 1.05, wide: 0.66, tall: 0.32 },
             smear: GONE,
             sack: LAID_DOWN,
           },
@@ -747,7 +796,8 @@ export const overdue: FoeGlass = {
     strike: {
       pose: {
         all: { x: -2, y: 18 },
-        gown: { turn: 0.03, tall: -0.14 },
+        gown: { turn: 0.03, tall: -0.2 },
+        train1: { wide: -0.05, tall: -0.12 },
         head: { turn: -0.05, x: -16, y: -2, tall: -0.1, wide: 0.06 },
         arm: { turn: 0.08, wide: -0.1, y: 8 },
         hand: { turn: -0.12, wide: 0.3, tall: 0.3 },
@@ -778,7 +828,28 @@ export const overdue: FoeGlass = {
             glasses: { y: -3 },
             ...brows(-3, 0.45),
             mouth: { tall: 0.2, wide: 0.2, y: -3 },
-
+            smear: { tall: -1, wide: -0.3 },
+            sack: LAID_DOWN,
+          },
+        },
+        {
+          // It sees that it has missed, and brakes with both hands: all its hems open.
+          after: 36,
+          steps: 8,
+          pose: {
+            all: { x: -8, y: 18, wide: -0.06 },
+            gown: { turn: -0.1, tall: -0.04 },
+            train1: { turn: 0.05, wide: -0.14, tall: 0.1 },
+            train2: { turn: 0.1, tall: 0.05 },
+            head: { turn: -0.12, x: -22, y: -6 },
+            arm: { turn: 0.5, wide: 0, y: 8 },
+            hand: { turn: -0.9, wide: 0.25, tall: 0.25 },
+            farArm: { turn: 0.05, x: 6, y: -6, wide: 0.05 },
+            farHand: { turn: -0.7, wide: 0.25, tall: 0.25 },
+            bill: GONE,
+            glasses: { y: -8, turn: -0.1 },
+            ...brows(5, 0.1),
+            mouth: { tall: -0.3, wide: -0.2 },
             smear: { tall: -1, wide: -0.3 },
             sack: LAID_DOWN,
           },

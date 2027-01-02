@@ -199,6 +199,22 @@ const SLIPPED: Hold = {
   },
 }
 
+/** A blow: its back goes the wrong way, its stick is up in the air, and its hat flies. */
+const STRUCK: Hold = {
+  pole: 0.1,
+  hip: -0.14,
+  bones: [-0.3, -0.05, -0.42, 0.34, 0.62],
+  head: -0.3,
+  near: [-1.5, -2.2, -1.1],
+  far: [0.9, 1.7, 1.6],
+  apart: 4,
+  more: {
+    shade: { y: -24, turn: 0.3 },
+    browNear: { y: -9, turn: -0.35 },
+    browFar: { y: -9, turn: 0.35 },
+  },
+}
+
 /** All of its bones lie criss-cross, and its shade puts the light out. */
 const FOLDED: Hold = {
   pole: -0.1,
@@ -219,6 +235,7 @@ const FOLDED: Hold = {
 
 export const poses: FoeGlass["poses"] = {
   idle: { pose: held(BENT), steps: 30, ease: easeOut },
+  "idle hurt": { pose: held(STRUCK), steps: 4, ease: overshoot },
   windup: {
     // It has heard somebody: its head comes up, before anything else.
     pose: held({
