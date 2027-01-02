@@ -3,6 +3,7 @@ import {
   breath,
   creak,
   flap,
+  gulp,
   jingle,
   knock,
   mumble,
@@ -82,10 +83,17 @@ const WINDUPS: Sounds = {
     const low = { after: 0.18, attack: 0.3, length: 0.3, loud: 0.3 }
     tone(synth, { type: "sawtooth", from: 82, to: 123, cutoff: 600, ...low })
   },
-  /** All that he carries is rattled at once. */
-  round(synth) {
-    for (const [i, after] of beats(7, 0.5).entries()) {
-      clink(synth, [1046, 1318, 880, 1568][i % 4], after, 0.26)
+  /** His tray sings higher and higher as he draws it back. */
+  tray(synth) {
+    silver(synth, 659, 0, 0.3)
+    silver(synth, 784, 0.2, 0.3)
+    silver(synth, 988, 0.4, 0.34)
+    noise(synth, { from: 300, to: 1100, attack: 0.5, length: 0.2, loud: 0.3 })
+  },
+  /** It slops about in far too full a bowl. */
+  soup(synth) {
+    for (const [i, after] of [0, 0.2, 0.38, 0.54].entries()) {
+      gulp(synth, { from: 130 + i * 40, to: 300 + i * 50, after, length: 0.12, loud: 0.34 }) // prettier-ignore
     }
   },
 }
@@ -104,7 +112,13 @@ const STRIKES: Sounds = {
   cloth(synth) {
     noise(synth, { from: 420, to: 1900, attack: 0.02, length: 0.1, loud: 0.3 })
   },
-  round: (synth) => hums(synth, 294),
+  tray(synth) {
+    noise(synth, { from: 500, to: 2200, attack: 0.03, length: 0.2, loud: 0.4 })
+    silver(synth, 1174, 0, 0.26)
+  },
+  soup(synth) {
+    noise(synth, { from: 900, to: 300, attack: 0.03, length: 0.3, loud: 0.34 })
+  },
   cloche(synth) {
     silver(synth, 440, 0, 0.3)
     const roll = { attack: 0.05, length: 0.4, loud: 0.26, q: 3 }
@@ -143,25 +157,11 @@ const ANTICS: Sounds = {
     silver(synth, 880, 0.34, 0.22)
   },
   serves,
-  lays: (synth) => clink(synth, 988, 0, 0.16),
-  /** Caught. And the next one is a note higher, so that one hears how full he is. */
-  catches(synth) {
-    clink(synth, 1174, 0, 0.34)
-    clink(synth, 1568, 0.05, 0.2)
-    squeak(synth, { from: 330, to: 494, after: 0.06, length: 0.1, loud: 0.2 })
-  },
-  heaves(synth) {
-    thump(synth, 130, 0.4)
-    silver(synth, 659, 0.02, 0.34)
-    mumble(synth, { pitch: 165, syllables: 1, loud: 0.3, cutoff: 900 })
-  },
-  clears: (synth) => clink(synth, 784, 0, 0.14),
-  /** Now he can't: this is the time to strike. */
-  totters(synth) {
-    squeak(synth, { from: 440, to: 1046, length: 0.3, loud: 0.34 })
-    for (const [i, after] of beats(12, 1.5).entries()) {
-      clink(synth, i % 2 ? 1318 : 1174, 0.1 + after, 0.2)
-    }
+  /** Like a racket, if rackets were silver. */
+  returns(synth) {
+    thump(synth, 170, 0.5, 0.1)
+    silver(synth, 1318, 0, 0.4)
+    noise(synth, { from: 700, to: 2400, attack: 0.02, length: 0.14, loud: 0.4 })
   },
   crashes: crash,
   rises(synth) {
@@ -193,19 +193,26 @@ const ANTICS: Sounds = {
   },
 }
 
-/** He warns for longer before these than they were written for. */
-const LONGER = ["china", "cloche", "napkin", "above"]
+/** He warns for so much longer before these than they were written for. */
+const LONGER: Readonly<Record<string, number>> = {
+  china: 1.35,
+  cloche: 1.2,
+  napkin: 1.55,
+  above: 1.35,
+  soup: 1.25,
+}
 
 /** The boss: a butler who has kept dinner warm for a hundred years. */
 export const butlerfly: Partial<FoeVoice> = {
   windup: (synth, attack) =>
-    WINDUPS[attack]?.(LONGER.includes(attack) ? slower(synth, 1.35) : synth),
+    WINDUPS[attack]?.(slower(synth, LONGER[attack] ?? 1)),
   strike: (synth, attack) => STRIKES[attack]?.(synth),
   antics: ANTICS,
-  /** Most blows only ring on his tray. */
+  /** Each blow goes home: cloth and bones, and the china rattles on his hand. */
   hit(synth) {
-    silver(synth, vary(880, 0.05), 0, 0.2)
-    thump(synth, 190, 0.2, 0.08)
+    thump(synth, 150, 0.42, 0.12)
+    noise(synth, { from: 900, to: 300, length: 0.07, loud: 0.34, q: 0.8 })
+    clink(synth, 1318, 0.03, 0.12)
   },
   /** One spoon, at last, against one plate. */
   fell(synth) {
