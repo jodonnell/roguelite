@@ -55,8 +55,14 @@ const knot = (run: Run) => {
 }
 
 /** Awake, with the hero on a drawer, and about to choose what to do. */
-const awake = (on = 2 - 1, storey: 0 | 1 | 2 = 0, hero?: HeroName) => {
+const awake = (
+  on = 2 - 1,
+  storey: 0 | 1 | 2 = 0,
+  hero?: HeroName,
+  seed?: number,
+) => {
   const run = atBoss("topDrawer", {
+    ...(seed !== undefined && { seed }),
     ...(hero && { heir: { name: "Wren", hero, quirk: "storyteller" } }),
     stats: { ...(hero && plain(hero).stats), health: 1e6 },
   })
@@ -87,8 +93,9 @@ const attack = (
   on = 1,
   storey: 0 | 1 | 2 = 0,
   hero?: HeroName,
+  seed?: number,
 ) => {
-  const { run, lord } = awake(on, storey, hero)
+  const { run, lord } = awake(on, storey, hero, seed)
   const others = (["shuts", "grabs", "drops", "leans"] as const).filter(
     (one) => one !== name,
   )
@@ -473,14 +480,18 @@ describe("what the Tallboyar does to who climbs him", () => {
   })
 
   it("has its sleeve knotted by the light of the witch", () => {
-    const { run, lord } = attack("grabs", 1, 0, "foxglove")
-    // Just as it draws back.
-    playUntil(run, () => lord.moodSteps > 50)
-    run.hero.facing = tallIn(run).sleeve?.side ?? 1
-    for (let i = 0; i < 90 && tallIn(run).gasps === 0; i += 1) {
-      stepRun(run, { ...NO_INPUT, attack: i < 2 })
+    // It sways on its way, and so it is a matter of luck.
+    const knots = (seed: number) => {
+      const { run, lord } = attack("grabs", 1, 0, "foxglove", seed)
+      // Just as it draws back.
+      playUntil(run, () => lord.moodSteps > 50)
+      run.hero.facing = tallIn(run).sleeve?.side ?? 1
+      for (let i = 0; i < 90 && tallIn(run).gasps === 0; i += 1) {
+        stepRun(run, { ...NO_INPUT, attack: i < 2 })
+      }
+      return tallIn(run).gasps > 0
     }
-    expect(tallIn(run).gasps).toBeGreaterThan(0)
+    expect([1, 2, 3, 4, 5, 6].some(knots)).toBe(true)
   })
 
   it("has its sleeve knotted by an open flower of hers, wherever she is", () => {

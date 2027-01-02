@@ -6,7 +6,7 @@ import { hasQuirk, type QuirkName } from "@/src/sim/quirks"
 import { type Body, boxOf } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
 import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
-import { goldInProp } from "@/src/sim/loot"
+import { goldInProp, goldOnFoe } from "@/src/sim/loot"
 import { PROPS } from "@/src/sim/props"
 import type { TrapName } from "@/src/sim/traps"
 import type { TrapAct } from "@/src/sim/traps/trap"
@@ -279,7 +279,8 @@ export const watch = (run: Run) => {
       if (event.type === "foeHit") struck = event.foe
       if (event.type === "foeFell" && copies.includes(struck)) continue
       if (event.type === "foeFell" && event.rank !== "copy") {
-        const { gold: worth } = kindOf(event.kind)
+        const { gold: its, isBoss } = kindOf(event.kind)
+        const worth = isBoss ? its : goldOnFoe(run, its)
         // A lord that has thought of something pays more.
         const more = payOfIdea({ ...run, at: room })
         gold += paid(run, room, (isSore(event) ? worth * 2 : worth) * more)
@@ -323,7 +324,10 @@ export const watch = (run: Run) => {
     const pays = PAYING.some((name) => hasQuirk(run.heir, name))
     const felled = run.events.reduce(
       (sum, event) =>
-        sum + (event.type === "foeFell" ? kindOf(event.kind).gold : 0),
+        sum +
+        (event.type === "foeFell"
+          ? goldOnFoe(run, kindOf(event.kind).gold)
+          : 0),
       0,
     )
     const extra =
