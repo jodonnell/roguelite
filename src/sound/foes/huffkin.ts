@@ -11,7 +11,7 @@ import {
   squeak,
   thump,
 } from "../materials"
-import { bar, later, noise, slower, type Synth, tone, vary } from "../synth"
+import { bar, later, noise, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 const cough = (synth: Synth, pitch: number, after: number, loud: number) => {
@@ -20,92 +20,105 @@ const cough = (synth: Synth, pitch: number, after: number, loud: number) => {
   tone(synth, { from: pitch * 1.6, to: pitch, loud: loud * 0.9, ...shape })
 }
 
+/** All that he draws in before a blow, and how he then only just keeps it in. */
+const held = (synth: Synth, after: number, pitch: number, length = 0.2) => {
+  const strain = { after, attack: 0.05, length, loud: 0.16 }
+  squeak(synth, { from: pitch, to: pitch * 1.12, ...strain })
+}
+
 const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
   barge(synth) {
-    // Snorts, each shorter than the last, and his feet on the boards.
-    beats(5, 0.68, 1.5).forEach((after, i) => {
-      const from = 130 + i * 14
-      const snort = { after, attack: 0.03, length: 0.07 }
-      const wobble = { rate: 34, depth: 20 }
+    // All of his leather goes back, groaning, and his foot scrapes the boards.
+    gulp(synth, { from: 210, to: 420, loud: 0.3 })
+    creak(synth, {
+      from: 90,
+      to: 250,
+      after: 0.14,
+      attack: 0.55,
+      length: 0.2,
+      loud: 0.46,
+    })
+    for (const [i, after] of [0.36, 0.6, 0.85].entries()) {
+      const snort = { after, attack: 0.03, length: 0.09 }
+      noise(synth, { from: 620 + i * 90, q: 1.2, loud: 0.4, ...snort })
       tone(synth, {
         type: "sawtooth",
-        from,
-        to: from * 0.8,
+        from: 130 + i * 16,
+        to: 104 + i * 13,
         cutoff: 800,
-        wobble,
+        wobble: { rate: 34, depth: 20 },
         loud: 0.34,
         ...snort,
       })
-      noise(synth, { from: 640 + i * 70, q: 1.2, loud: 0.34, ...snort })
-    })
+    }
+    held(synth, 0.92, 330)
   },
   puffs(synth) {
-    // One long breath in through leather, that creaks at the end.
-    breath(synth, { from: 210, to: 760, attack: 0.5, length: 0.08, loud: 0.72 })
-    creak(synth, {
-      from: 140,
-      to: 300,
-      after: 0.3,
-      attack: 0.25,
-      length: 0.09,
-      loud: 0.3,
-    })
+    // All out, and then three breaths in, each higher, until the leather sings.
+    breath(synth, { from: 560, to: 260, attack: 0.04, length: 0.14, loud: 0.4 })
+    for (const [i, after] of [0.2, 0.4, 0.6].entries()) {
+      const into = { after, attack: 0.1, length: 0.07 }
+      const from = 230 + i * 130
+      breath(synth, { from, to: from * 1.9, loud: 0.62 + i * 0.08, ...into })
+      creak(synth, {
+        from: 130 + i * 50,
+        to: 180 + i * 70,
+        loud: 0.24,
+        ...into,
+      })
+    }
+    held(synth, 0.78, 470, 0.34)
   },
   chord(synth) {
-    // His half of the pumping: three times, down and up.
-    for (const after of [0, 0.26, 0.52]) {
-      const down = { after, attack: 0.09, length: 0.1 }
+    // He pulls himself up by the hat, twice, and hangs there.
+    creak(synth, { from: 190, to: 110, attack: 0.05, loud: 0.34 })
+    for (const [i, after] of [0.23, 0.45].entries()) {
+      const up = { after, attack: 0.12, length: 0.08 }
+      creak(synth, { from: 130 + i * 70, to: 250 + i * 110, loud: 0.38, ...up })
+      breath(synth, { from: 260, to: 620 + i * 160, loud: 0.4, ...up })
+    }
+    held(synth, 0.66, 400)
+  },
+  flop(synth) {
+    // Down, up a little, and down for good: each has less air to let go.
+    gulp(synth, { from: 260, to: 620, loud: 0.3 })
+    for (const [after, loud] of [
+      [0.2, 0.46],
+      [0.52, 0.52],
+    ] as const) {
+      const down = { after, attack: 0.08, length: 0.2 }
+      creak(synth, { from: 250, to: 90, loud, ...down })
       noise(synth, {
         filter: "lowpass",
-        from: 700,
-        to: 260,
+        from: 800,
+        to: 220,
         loud: 0.42,
         ...down,
       })
-      creak(synth, { from: 170, to: 120, loud: 0.24, ...down })
     }
-  },
-  flop(synth) {
-    // Down goes the leather, groaning, and then he holds all that is in him.
-    creak(synth, { from: 230, to: 90, attack: 0.3, length: 0.3, loud: 0.42 })
-    noise(synth, {
-      filter: "lowpass",
-      from: 800,
-      to: 220,
-      attack: 0.34,
-      length: 0.2,
-      loud: 0.4,
-    })
-    squeak(synth, {
-      from: 140,
-      to: 420,
-      after: 0.56,
-      attack: 0.16,
-      length: 0.1,
-      loud: 0.4,
-    })
+    held(synth, 0.78, 150, 0.16)
   },
   skylark(synth) {
     // He is squeezed, and doesn't like it.
     squeak(synth, {
       from: 165,
-      to: 660,
-      attack: 0.66,
-      length: 0.12,
+      to: 560,
+      attack: 0.5,
+      length: 0.24,
       loud: 0.36,
     })
     noise(synth, {
       filter: "lowpass",
       from: 300,
       to: 900,
-      attack: 0.62,
-      length: 0.14,
+      attack: 0.5,
+      length: 0.24,
       loud: 0.22,
     })
   },
   pogo(synth) {
     // Tin on stone, once and twice, as he tries it out.
-    for (const [i, after] of [0, 0.3, 0.54].entries()) {
+    for (const [i, after] of [0, 0.26, 0.52].entries()) {
       bar(synth, { pitch: 392 + i * 74, after, length: 0.16, loud: 0.3 })
       gulp(synth, {
         from: 130,
@@ -116,6 +129,7 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
         loud: 0.34,
       })
     }
+    held(synth, 0.7, 300, 0.18)
   },
   rope(synth) {
     // He pays it out, hand over hand, and pulls it tight.
@@ -153,6 +167,18 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
 
 /** What he does while they try out what they have thought of. */
 const ANTICS: FoeVoice["antics"] = {
+  // The last thing before each blow is always this, and his hat jumps with it.
+  hics(synth) {
+    gulp(synth, { from: 340, to: 1180, attack: 0.008, length: 0.06, loud: 0.6 })
+    squeak(synth, {
+      from: 620,
+      to: 1300,
+      attack: 0.01,
+      length: 0.05,
+      loud: 0.3,
+    })
+    bar(synth, { pitch: 740, after: 0.13, length: 0.1, loud: 0.2 })
+  },
   // His belly against her tin.
   bumps(synth) {
     thump(synth, 78, 0.5, 0.12, 0.4)
@@ -204,18 +230,9 @@ const ANTICS: FoeVoice["antics"] = {
   },
 }
 
-/** He warns for longer before these than they were written for. */
-const LONGER = ["barge", "puffs", "chord", "pogo"]
-const MUCH_LONGER = 1.34
-
 /** A fat old bellows: leather, boards and wind. */
 export const huffkin: Partial<FoeVoice> = {
-  windup: (synth, attack) =>
-    (WINDUPS[attack] ?? WINDUPS.barge)(
-      LONGER.includes(attack)
-        ? slower(synth, attack === "barge" ? MUCH_LONGER : 1.28)
-        : synth,
-    ),
+  windup: (synth, attack) => (WINDUPS[attack] ?? WINDUPS.barge)(synth),
   strike(synth, attack) {
     if (attack === "puffs") {
       ;[0, 0.22, 0.44].forEach((after, i) =>

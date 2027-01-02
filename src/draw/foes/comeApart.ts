@@ -310,7 +310,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   leaflet: {
     most: "sails",
-    but: { rises: ["leftFlame", "middleFlame", "rightFlame"] },
+    but: { rises: ["sideFlames", "middleFlame"] },
   },
   lonesole: {
     most: "springs",

@@ -27,7 +27,7 @@ const PAGES = [
   "src/draw/hud/coach.ts",
   "src/draw/hud/found.ts",
   "src/draw/hud/purse.ts",
-  "src/draw/hud/wholeMap.ts",
+  "src/draw/hud/mapSigns.ts",
   "src/draw/effects/candles.ts",
   "src/draw/effects/lowSecrets.ts",
   "src/draw/hunter/telling.ts",

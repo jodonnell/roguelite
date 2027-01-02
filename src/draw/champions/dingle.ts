@@ -128,7 +128,7 @@ export const dingle = dress("dingle", {
       glass: chime(18),
     },
   },
-  fits: 0.91,
+  fits: 1.45,
   glow: { color: "#8a4ac0", floor: "#ffb04a" },
   splinters: [VIOLET, HIGH, BRONZE, GOLD, "#38c0b0"],
 })
