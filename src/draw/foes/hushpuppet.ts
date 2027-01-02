@@ -805,21 +805,40 @@ export const hushpuppet: FoeGlass = {
       steps: 6,
       next: [
         {
-          // First its sleeve comes up, then the hand, and the finger drags behind.
+          // It gets up on the tip of its finger first, like a caterpillar.
           after: PICKED_UP,
-          steps: 13,
+          steps: 11,
+          ease: easeOut,
+          pose: {
+            ...FLAT,
+            ...brows(-4, 0.25),
+            arm: { turn: 0.84, x: -8, y: 4 },
+            wrist: { turn: 0.3, y: -6 },
+            hand: { wide: -0.14 },
+            face: { x: -3, wide: -0.1 },
+            sleeve: { x: -16, wide: -0.18, tall: 0.08 },
+            finger: { x: -16, y: 4, turn: 0.1, ...size(-0.08) },
+            fingerMid: { turn: 0.5 },
+            fingertip: { turn: 0.6 },
+            thumb: { turn: -1.1 },
+          },
+        },
+        {
+          // Then all of it swings up, and the finger comes last.
+          after: PICKED_UP + 11,
+          steps: 14,
           ease: swingOver,
           pose: {
             ...TUCKED,
             ...brows(4, -0.25),
             ...stretch(-0.14),
             sleeve: { tall: -0.14 },
-            arm: { turn: 0.12 },
-            wrist: { ...stretch(-0.14).wrist, turn: 0.14 },
+            arm: { turn: 0.06 },
+            wrist: { ...stretch(-0.14).wrist, turn: 0.1 },
             face: { y: 4 },
-            finger: { turn: 1.05, x: -33, y: 9, ...size(-0.13) },
-            fingerMid: { turn: 1.6 },
-            fingertip: { turn: 0.7 },
+            finger: { turn: 0.95, x: -33, y: 2, ...size(-0.13) },
+            fingerMid: { turn: 1.4 },
+            fingertip: { turn: 0.95 },
             thumb: { turn: -0.6 },
           },
         },

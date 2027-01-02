@@ -171,7 +171,8 @@ const lies = ({ moodSteps }: Foe): Pose => {
   const pants = Math.sin(moodSteps * 0.3)
   const tries = during(moodSteps, 26, 44) + during(moodSteps, 54, 74)
   return {
-    hand: { wide: pants * 0.05 },
+    wrist: { turn: -tries * 0.07 },
+    hand: { wide: pants * 0.07 },
     face: { y: pants * 1.5 },
     cheeks: {},
     mouth: { tall: pants * 0.18, wide: pants * 0.08 },
@@ -180,7 +181,7 @@ const lies = ({ moodSteps }: Foe): Pose => {
     fingertip: { turn: -tries * 0.35 },
     thumb: { turn: pants * 0.07 + tries * 0.3 },
     thumbtip: { turn: -tries * 0.4 },
-    sleeve: { wide: pants * 0.03 },
+    sleeve: { wide: -pants * 0.05 },
   }
 }
 

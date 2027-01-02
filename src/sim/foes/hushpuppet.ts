@@ -34,9 +34,9 @@ const WINDUP_STEPS = 78
 export const FALLS_FOR = 9
 const STRIKE_STEPS = 21
 /** And longer to be picked up again. */
-const REST_STEPS = 106
+const REST_STEPS = 110
 export const PICKED_UP = 80
-export const CURLED_UP = PICKED_UP + 14
+export const CURLED_UP = PICKED_UP + 18
 /** So high its finger is over it. */
 const OVER = 160
 /** And so far to each side of it, as it unrolls. */
