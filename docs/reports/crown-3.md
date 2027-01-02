@@ -29,9 +29,9 @@ Chancellor Shortcrust are gone; the boot that is up casts a shadow instead. One 
 
 | `player` bot, 72 fights | won before | now | hits before | now | health lost before | now |
 | --- | --- | --- | --- | --- | --- | --- |
-| The Earl of Weeds | 29 of 40 | 33 of 40 | 2.48 | 2.40 | 54% | 50% |
-| Madam Carillon | 61 of 66 | 63 of 66 | 1.76 | 1.70 | 33% | 29% |
-| Page One | 70 of 72 | 70 of 72 | 0.49 | 0.39 | 7% | 6% |
+| The Earl of Weeds | 29 of 40 | 31 of 40 | 2.48 | 2.42 | 54% | 49% |
+| Madam Carillon | 61 of 66 | 61 of 66 | 1.76 | 1.73 | 33% | 31% |
+| Page One | 70 of 72 | 71 of 72 | 0.49 | 0.42 | 7% | 6% |
 
 Some of the 72 rooms have no place for the larger two. Nothing that they do stays on the floor.
 **Seen, and left alone:** everything thrown in an arc gets a red ring where it lands (`danger/warnings.ts`), so the Earl's seeds and
