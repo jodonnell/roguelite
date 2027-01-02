@@ -409,10 +409,10 @@ const moves: Partial<Moves> = {
   // A curtsy, very low, with the point well out of the way.
   landedHard: {
     lean: 0.05,
-    tall: 0.86,
-    bodyY: 20,
+    tall: 0.91,
+    bodyY: 16,
     bodyTurn: 0.12,
-    helmY: 8,
+    helmY: 4,
     helmTurn: 0.14,
     ...hold(78, -78, -0.2),
     farHandX: -72,

@@ -1,7 +1,9 @@
 import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
+import { statsOf } from "@/src/sim/heirs"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
+import { weaponsOf } from "@/src/sim/weapons/rack"
 import {
   alone,
   type Beat,
@@ -153,6 +155,19 @@ const filmsOf = (hero: HeroName): Record<string, () => Scene> => ({
           },
         ),
     }),
+  // With what it has found in its hand, it does all that with its body only.
+  found: () =>
+    played(
+      hero,
+      [[8], [20, "right"], [16], [16, "jump"], [34], [2, "attack"], [34]],
+      {
+        stage(run) {
+          const [weapon] = weaponsOf(hero)
+          run.weapon = weapon
+          run.stats = statsOf(run.heir, run.levels, { weapon, worn: {} })
+        },
+      },
+    ),
   tired: () =>
     played(hero, [[60], [30, "right"], [30]], {
       stage: (run) => void (run.hero.health = 9),
