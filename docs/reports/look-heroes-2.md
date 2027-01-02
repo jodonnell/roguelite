@@ -25,8 +25,8 @@ Marks by my own eye, from 1 to 10, before → now:
   arm no longer covers its eyes as it strikes up.
 - **Angler:** the boat slips over its eyes, and is shoved up again. **Beekeeper:** veil and skirt swing, and she follows a
   bee with her eyes, hums and taps a foot, and sets her hat right.
-- **How:** `src/draw/heroes/life.ts` lays this over the poses, and `loose.ts` hangs things on a hero. Each has a file of its
-  own, such as `anglerLife.ts`. The other six heroes have none, and are drawn as before. They could get one the same way.
+- **How:** since joined with the other six heroes into `src/draw/heroes/life/`, where each has a file of its own: see
+  [heroes-joined](heroes-joined.md).
 - **While a blow cuts,** body and weapon aren't touched. `test/draw/life.test.ts` checks that for the horse and the angler.
 - **Time:** 0.002 to 0.02 ms more for each frame (medians of three rounds each, on a VM without a graphics card). A whole frame
   of a siege has 10 to 15 ms of script there, so that is about 0.2%. Not measured on a real computer.

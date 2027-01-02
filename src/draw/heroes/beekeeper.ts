@@ -10,7 +10,7 @@ import {
   beekeeperFaces,
   beekeeperLife,
   looseOnBeekeeper,
-} from "./beekeeperLife"
+} from "./life/beekeeper"
 import { oval } from "./faces"
 import type { HeroGlass } from "./figure"
 import {
@@ -804,10 +804,10 @@ export const beekeeper: HeroGlass = {
   hat,
   life: beekeeperLife,
   loose: looseOnBeekeeper({ veil, dress }),
-  faces: beekeeperFaces,
   tip: { glass: sprig, x: -30, y: -14 },
   cape: train,
   eyes: {
+    ...beekeeperFaces,
     calm: eyesIn("calm"),
     tired: eyesIn("tired"),
     fierce: eyesIn("angry"),
