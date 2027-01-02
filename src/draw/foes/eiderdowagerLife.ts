@@ -37,9 +37,10 @@ const windupOf = (attack: string) =>
 
 const EMPTIED = ["tuck", "flop", "leak", "beaten", "batted", "unstrung"]
 /** When she has pulled herself together again after that. */
+const filledAt = (attack: string) =>
+  attack === "tuck" ? 54 : (ATTACKS[attack]?.restSteps ?? 0) - 16
 const isFilled = (attack: string, steps: number) =>
-  attack !== "leak" &&
-  steps >= (attack === "tuck" ? 54 : (ATTACKS[attack]?.restSteps ?? 0) - 10)
+  attack !== "leak" && steps >= filledAt(attack)
 
 /** Which shape her quilt has. */
 export const quiltOf = ({ mood, attack, moodSteps: steps }: Foe): string => {
@@ -428,9 +429,13 @@ const addEmpty = (all: Shifts, { foe, time }: Moment) => {
   const { attack, moodSteps: steps, isGrounded } = foe
   const wave = fade(steps, 0, 34) * Math.sin(steps * 0.5)
   const heave = Math.sin(time * 0.1)
-  const fills = Math.max(0, steps - (ATTACKS[attack].restSteps - 30)) / 20
+  const since = steps - filledAt(attack)
+  // One deep breath, and she is round again.
+  const fills = isFilled(attack, steps)
+    ? -0.58 * (1 - smoothFrom(0, 13, since)) + swell(since, 8, 20) * 0.14
+    : Math.max(0, since + 16) / 32
   addTo(all, {
-    quilt: { tall: wave * 0.3 + heave * 0.05 + Math.min(1, fills) * 0.5 },
+    quilt: { tall: wave * 0.3 + heave * 0.05 + fills },
     nearArm: { turn: wave * 0.14 },
     farArm: { turn: -wave * 0.14 },
     head: { turn: Math.sin(time * 0.13) * 0.06, y: heave * 2 },

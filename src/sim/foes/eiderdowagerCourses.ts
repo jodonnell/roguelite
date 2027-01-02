@@ -89,7 +89,7 @@ const HELD: Readonly<Record<string, Held>> = {
   "rest recoil": { head: [185, -60, 260, 120] },
   "windup tuck": { head: [275, -155, 225, 20], wings: [215, 258, 255, 70] },
   "strike tuck": { head: [226, -116, 150, 20], wings: [250, 240, 230, 15] },
-  "windup pillows": { head: [230, -100, 345, 165], wings: [200, 170, 160, 30] },
+  "windup pillows": { head: [242, -110, 345, 165], wings: [225, 185, 170, 20] },
   "strike pillows": { head: [200, -90, 270, 150], wings: [225, 165, 300, 10] },
   "rest pillows": { head: [230, -105, 245, 65], wings: [90, 145, 260, 100] },
   "windup peck": { head: [115, 5, 285, 130], wings: [230, 170, 220, 40] },

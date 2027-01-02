@@ -521,7 +521,7 @@ export const poses: Poses = {
         after: 9,
         pose: act({
           trunk: { y: -64 },
-          quilt: { wide: -0.02, tall: 0.42 },
+          quilt: { wide: 0.14, tall: 0.42 },
           from: [-44, -56],
           neck: [0.5, 1.1, 1.8, 2.2],
           face: 1.05,
@@ -538,8 +538,8 @@ export const poses: Poses = {
       {
         after: signOf("pillows"),
         pose: act({
-          trunk: { y: -84 },
-          quilt: { wide: 0.16, tall: 0.56 },
+          trunk: { y: -78 },
+          quilt: { wide: 0.4, tall: 0.5 },
           from: [-50, -52],
           neck: [0.1, 0.5, 1.3, 1.9],
           face: 1,
@@ -840,7 +840,7 @@ export const poses: Poses = {
   },
   // Knocked flat, with all her feet in the air.
   "rest batted": {
-    pose: flat({ legs: [2.9, 3.4, 10], neck: [1.9, 1.5, 1.3, 1], face: -0.7 }),
+    pose: flat({ legs: [2.9, 3.4, 46], neck: [1.9, 1.5, 1.3, 1], face: -0.7 }),
     steps: 6,
     ease: overshoot,
   },
