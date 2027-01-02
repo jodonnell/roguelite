@@ -12,7 +12,7 @@ type Stirs = NonNullable<FoeGlass["stirs"]>
 type Pose = ReturnType<Stirs>
 
 /** Its train, from its hips to its last flounce. */
-export const TIERS = ["train1", "train2", "train3", "train4"] as const
+const TIERS = ["train1", "train2", "train3", "train4"] as const
 
 /** For so many steps it turns round. */
 const TURNS = 18
