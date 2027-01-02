@@ -7,7 +7,7 @@ import { takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { canCut } from "@/src/sim/stepShots"
 import { isHeavy } from "./heavy"
-import { tellCraft, type Way } from "./way"
+import { tellCraft, tipOf, type Way } from "./way"
 
 /*
  * The offended gong is held before the hero while it strikes, and takes whatever hits it
@@ -40,10 +40,7 @@ const STUN_STEPS = 34
 /** A little behind the middle of the hero still counts as before it. */
 const BEHIND = 12
 
-const gongAt = ({ hero, stats }: Run) => ({
-  x: hero.x + hero.facing * stats.reach * 0.6,
-  y: middleOf(hero).y,
-})
+const gongAt = ({ hero, stats }: Run) => tipOf(hero, stats.reach * 0.6)
 
 /** So far a sound of this strength is heard. */
 const heardFrom = (hum: number) => HEARD.least + HEARD.each * hum

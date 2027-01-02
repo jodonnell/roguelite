@@ -17,11 +17,14 @@ import { tellCraft, type Way } from "./way"
 /*
  * A blow that was held back lets the rolling pin go, along the floor and over all who
  * stand there, until a wall breaks it. The longer it was held, the larger the one that
- * goes. The axle stays in his hands, and hits as well.
+ * goes. The axle stays in his hands, and hits as well. A blow upwards tosses it up first,
+ * and it rolls on from where it comes down.
  */
 
 type Pin = Body & {
   way: Direction
+  /** It was tossed up, and hasn't come down yet. */
+  isTossed: boolean
   age: number
   isFull: boolean
   struck: number[]
@@ -36,6 +39,8 @@ const LASTS = { full: 75, half: 26 }
 const DAMAGE = { full: 1.1, half: 0.5 }
 const PUSH = { full: 1.5, half: 0.9 }
 const GRAVITY = 1.4
+/** How fast it goes up, and how slowly ahead until it is down. */
+const TOSS = { up: 27, ahead: 2 }
 
 /** Where it rolls just now. */
 export const pinBox = ({ craft }: Run["hero"]): Box | null =>
@@ -45,8 +50,10 @@ const sizeOf = ({ isFull }: Pin) => (isFull ? "full" : "half")
 
 const roll = (run: Run, pin: Pin): boolean => {
   const size = sizeOf(pin)
-  pin.age += 1
-  pin.vx = pin.way * SPEED[size]
+  if (pin.isGrounded) pin.isTossed = false
+  // It rolls as far as any other once it is down.
+  if (!pin.isTossed) pin.age += 1
+  pin.vx = pin.way * (pin.isTossed ? TOSS.ahead : SPEED[size])
   pin.vy += GRAVITY
   const { hitWall } = moveBody(pin, run.rooms[run.at].grid)
   const box = boxOf(pin)
@@ -72,10 +79,12 @@ export const rollingPin: Way<RollingPinCraft> = {
     if (stage !== "heave" && stage !== "quake") return
     const isFull = stage === "quake"
     const size = isFull ? SIZE.full : SIZE.half
-    const { x, y, facing } = run.hero
+    const { x, y, height, facing, isHigh } = run.hero
     // It comes out from between his feet, so that no wall is in it.
     const pin: Pin = {
-      ...createBody(x, y, size, size),
+      ...createBody(x, isHigh ? y - height + size : y, size, size),
+      vy: isHigh ? -TOSS.up : 0,
+      isTossed: isHigh,
       way: facing,
       age: 0,
       isFull,

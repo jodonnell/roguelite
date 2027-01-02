@@ -23,7 +23,7 @@ const SIZE = 66
 /** For so many steps it flies away, slower and slower. */
 const OUT_STEPS = 27
 /** How much of its speed goes up when it is thrown high. */
-const HIGH = 0.62
+const HIGH = 0.98
 const HOME_ACCELERATION = 1.7
 const HOME_SPEED = 32
 const HOME_WITHIN = 46
