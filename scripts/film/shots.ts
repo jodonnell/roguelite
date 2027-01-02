@@ -10,7 +10,7 @@ import { hundredwightFilms } from "./hundredwight"
 import { tollcrabFilms } from "./tollcrabAgain"
 import { duetFilms } from "./duet"
 import { bridegoneFilms } from "./bridegone"
-import { insomniarchFilms } from "./insomniarch"
+import { moonbobFilms } from "./moonbob"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import { crown } from "@/src/sim/champions/crown"
 import type { FoeName } from "@/src/sim/foes"
@@ -271,7 +271,7 @@ export const shotFilms: Readonly<Record<string, () => Scene>> =
       puddlewick: thrower("puddlewick"),
       candleback: thrower("candleback", CROWNED),
       wicks: thrower("puddlewick", CROWNED),
-      moonbob: thrower("moonbob", { ...CROWNED, up: 3 }),
+      moonbob: lettingGo(moonbobFilms["moonbob-crowned"]),
       omnibus: thrower("omnibus", CROWNED),
       earl: thrower("dandelord", { ...CROWNED, up: 2 }),
       china: lettingGo(butlerflyFilms["butlerfly-does-china"]),
@@ -284,6 +284,5 @@ export const shotFilms: Readonly<Record<string, () => Scene>> =
       crab: lettingGo(tollcrabFilms["tollcrab-claps"]),
       notes: lettingGo(duetFilms["duet-notes"]),
       boots: lettingGo(bridegoneFilms["bridegone-acts"]),
-      sheep: lettingGo(insomniarchFilms["insomniarch-sheep"]),
     }).map(([name, film]) => [`shots-from-${name}`, film] as const),
   ])
