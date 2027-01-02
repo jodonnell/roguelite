@@ -4,6 +4,7 @@ import { bargainScenes } from "./bargains"
 import { beekeeperFilms } from "./beekeeper"
 import { belfryFilms } from "./belfry"
 import { bellFilms } from "./bellguard"
+import { biterFilms } from "./biter"
 import { blueprintScenes } from "./blueprints"
 import { bridegoneFilms } from "./bridegone"
 import { butlerflyFilms } from "./butlerfly"
@@ -151,6 +152,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...partFiveFilms,
   ...partFoeFilms,
   ...partOneFilms,
+  ...biterFilms,
   ...pewterFilms,
   ...quietFloorFilms,
   ...quirkScenes,

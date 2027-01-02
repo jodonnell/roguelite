@@ -13,18 +13,21 @@ import {
   wayToHero,
 } from "./foe"
 
-const WIDTH = 130
+const WIDTH = 184
 const HOVER_SPEED = 4.4
 const HOVER_ACCELERATION = 0.14
 /** Where it likes to be: high over the hero, and this far beside it. */
-const HOVER_ASIDE = 150
-const HOVER_ABOVE = 250
+const HOVER_ASIDE = 170
+const HOVER_ABOVE = 260
 const NOTICES = 800
 const LUNGES_FROM = 500
 const IDLE_STEPS = 40
-const WINDUP_STEPS = 54
-/** From here on in the wind-up it aims no more: there is time to step aside. */
-const AIMED_STEPS = 40
+/**
+ * In which steps of its wind-up it has clapped shut, rears back, and throws its covers
+ * open. Then it is seen to snap them open still further, and from there on it aims no
+ * more: there is time to step aside.
+ */
+export const OPENS = { rears: 8, opens: 27, snaps: 62, lunges: 80 } as const
 const LUNGE_SPEED = 19
 const LUNGE_STEPS = 40
 const REST_STEPS = 36
@@ -32,6 +35,9 @@ const REST_STEPS = 36
 /** In a wall or a floor its teeth hold it for so long, and a blow then counts so many times. */
 const STUCK_STEPS = 84
 const STUCK_SOFTNESS = 1.6
+
+/** After a dive it takes so long to be level again. */
+const RIGHTS_STEPS = 24
 
 /** It flies to an inkpot that is so near, before every other lunge. */
 const DIPS_WITHIN = 10 * CELL
@@ -77,37 +83,56 @@ const dip = (foe: Foe, run: Run, pot: Foe) => {
   })
 }
 
+/** Away from where it will go: with a heave, then hardly at all, and with a last jerk. */
+const drawBack = (foe: Foe) => {
+  const { rears, opens, snaps } = OPENS
+  const at = foe.moodSteps
+  const isHeaving = at > rears && at < opens + 8
+  const speed = isHeaving ? 2.6 : at > snaps && at < snaps + 8 ? 2.2 : 0.3
+  foe.vx += (-foe.aimX * speed - foe.vx) * 0.3
+  foe.vy += (-foe.aimY * speed - foe.vy) * 0.3
+}
+
 /** Whether it has come down on stone: what flies is stopped by that alone. */
 const hasLanded = ({ vy, aimY }: Foe) => vy === 0 && aimY > 0
 
-/** As it dives it stands on its head: it can be hit wherever it is seen. */
-const TALL = 150
-const upright = ({ mood, aimX, aimY, x, y }: Foe): Part[] => {
-  if (mood === "idle" || Math.abs(aimY) < Math.abs(aimX) * 0.25) return []
-  const half = WIDTH / 2 + 12
-  return [
-    {
-      box: { left: x - half, right: x + half, top: y - TALL, bottom: y },
-      hurts: false,
-    },
+/** It can be hit wherever it is seen: its wings too, and as it stands on its head. */
+const WINGS = 200
+const TALL = 222
+/** With its covers wide apart it reaches so far over its middle, and under it. */
+const SPREAD = { over: 176, under: 140 }
+const seenAt = ({ mood, moodSteps, attack, ...foe }: Foe): Part[] => {
+  const { aimX, aimY, x, y, width, height } = foe
+  const larger = width / WIDTH
+  const half = width / 2 + 20
+  const from = (top: number, bottom: number) => [
+    { box: { left: x - half, right: x + half, top, bottom }, hurts: false },
   ]
+  const isOpening = attack !== "" || moodSteps >= OPENS.rears
+  if (mood === "windup" && !foe.bond && isOpening) {
+    const middle = y - height / 2
+    return from(middle - SPREAD.over * larger, middle + SPREAD.under * larger)
+  }
+  const isSteep = Math.abs(aimY) > Math.abs(aimX) * 0.25
+  const isDown = isSteep && (mood !== "idle" || moodSteps < RIGHTS_STEPS)
+  return from(y - (isDown ? TALL : WINGS) * larger, y)
 }
 
 /**
- * A heavy book that hangs in the air over one's head, and dives with open jaws. Step
- * aside, and its teeth hold it in the floor. With ink from a pot in its jaws it strews
+ * A heavy book that hangs in the air over one's head, opens as wide as it can, and dives.
+ * Step aside as it snaps open all the way, and its teeth hold it in the floor. With ink from a pot in its jaws it strews
  * drops as it lunges: don't stand under its way.
  */
 export const biter: FoeKind = {
   name: "Biter",
   mark: "b",
   width: WIDTH,
-  height: 96,
+  height: 132,
   health: 34,
   weight: 1.2,
   touch: 23,
   flies: true,
-  parts: upright,
+  parts: seenAt,
   gold: 7,
   // One at the feet and one overhead.
   goesWith: ["leaflet", "lumbago", "candleback", "sloshpot"],
@@ -141,14 +166,13 @@ export const biter: FoeKind = {
         break
       }
       case "windup":
-        if (foe.moodSteps <= AIMED_STEPS) {
+        if (foe.moodSteps <= OPENS.snaps) {
           turnToHero(foe, run)
           foe.aimX = way.x / way.distance
           foe.aimY = way.y / way.distance
         }
-        foe.vx = -foe.aimX * 1.6
-        foe.vy = -foe.aimY * 1.6
-        if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
+        drawBack(foe)
+        if (foe.moodSteps >= OPENS.lunges) setMood(foe, "strike")
         break
       case "strike": {
         // Before it goes on: a stone has taken its speed.
