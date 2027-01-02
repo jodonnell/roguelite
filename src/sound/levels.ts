@@ -57,7 +57,7 @@ const LEVELS: Readonly<Record<string, number>> = {
   "overdue trick": 0.5,
   pewter: 1.23,
   "pincers 1": 1.55,
-  puddlewick: 1.47,
+  puddlewick: 1.28,
   rubric: 1.16,
   "saw cracks": 1.29,
   "seedTime 1": 0.76,
