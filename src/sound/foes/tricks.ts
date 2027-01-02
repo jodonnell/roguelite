@@ -1,4 +1,5 @@
 import { THROW } from "@/src/sim/champions/dandelord"
+import { STILL_STEPS, SWELL_STEPS } from "@/src/sim/champions/dingle"
 import type { FoeName } from "@/src/sim/foes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import {
@@ -81,7 +82,7 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
   dingle: {
     windup(synth) {
       // One note, shaken until all of the room hums with it.
-      for (const [i, after] of beats(18, 0.9).entries()) {
+      for (const [i, after] of beats(15, 0.76).entries()) {
         const from = pitchOf("G4") * (i % 2 ? 1.5 : 1)
         const shape = { after, attack: 0.004, length: 0.06 }
         tone(synth, {
@@ -91,6 +92,9 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
           ...shape,
         })
       }
+      // And then she holds all of it in.
+      const still = { after: seconds(SWELL_STEPS - STILL_STEPS), attack: 0.03 }
+      squeak(synth, { from: 520, to: 880, length: 0.16, loud: 0.3, ...still })
     },
     strike: (synth) =>
       bell(synth, { pitch: pitchOf("G5"), length: 0.9, loud: 0.24 }),
