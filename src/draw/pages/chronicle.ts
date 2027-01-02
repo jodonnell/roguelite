@@ -117,7 +117,7 @@ export const createChroniclePage = (hands: Hands): Page => {
   }
   const shards = createShards()
   const panel = new Container()
-  const hints = createHints(TITLE_X, 1040, 27)
+  const hints = createHints(TITLE_X, 1040, 27, () => hands.press("back"))
   const content = new Container({
     children: [
       title,

@@ -41,7 +41,9 @@ export const createDailyPage = (hands: Hands): Page => {
   })
   const words = new Container()
   const week = new Container()
-  const hints = createHints(STAGE_WIDTH / 2, 1050)
+  const hints = createHints(STAGE_WIDTH / 2, 1050, 28, (deed) =>
+    hands.press(deed === "back" ? "back" : "confirm"),
+  )
   const content = new Container({
     children: [title, stand, words, week, hints.view],
   })

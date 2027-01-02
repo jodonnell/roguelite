@@ -96,7 +96,9 @@ export const createGatePage = (hands: Hands): Page => {
   /** Where it is just now. */
   const tip = { x: CASTLE.x, y: 0 }
   const goHint = createHints(CASTLE.x, 994, 30)
-  const hints = createHints(GATE_WORDS.x, 1050, 26)
+  const hints = createHints(GATE_WORDS.x, 1050, 26, (deed) =>
+    hands.press(deed === "back" ? "back" : "confirm"),
+  )
   const content = new Container({
     children: [
       title,
