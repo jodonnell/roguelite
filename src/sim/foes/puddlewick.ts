@@ -55,14 +55,14 @@ type Lean = readonly [back: number, ahead: number, over: number]
 const UPRIGHT: Lean = [44, 70, 10]
 /** So long it takes until both of its arms are up. */
 const ARMS_UP = 38
-const HEAVING: Lean = [92, 94, 62]
-const HEAVED: Lean = [142, 24, 62]
-const BOWED: Lean = [76, 146, 0]
+const HEAVING: Lean = [92, 94, 64]
+const HEAVED: Lean = [176, 24, 64]
+const BOWED: Lean = [76, 148, 0]
 const SLUMPED: Lean = [56, 72, 0]
 
 const leanOf = ({ mood, moodSteps, attack }: Foe): Lean => {
   if (mood === "windup") return moodSteps < ARMS_UP || attack ? HEAVING : HEAVED
-  if (mood === "strike") return moodSteps < POURS_AT ? [132, 150, 62] : BOWED
+  if (mood === "strike") return moodSteps < POURS_AT ? [150, 150, 64] : BOWED
   if (mood === "rest") return moodSteps < STUCK_STEPS + 10 ? BOWED : SLUMPED
   return UPRIGHT
 }

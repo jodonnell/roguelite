@@ -9,7 +9,7 @@ import {
   WINDUP_STEPS,
 } from "@/src/sim/foes/puddlewick"
 import { alongLines, between, line, round, spot, wash } from "../glass/brush"
-import type { Glass } from "../glass/paintPart"
+import type { Glass, Shape } from "../glass/paintPart"
 import { creep, type Ease, easeIn, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
@@ -40,6 +40,8 @@ const HEAVES = 27
 const HOLDS = 47
 const LAST = WINDUP_STEPS - LAST_SIGN
 /** It is upright again, and is lit again so long before it can go on. */
+/** When the wax around its head has gone hard. */
+const SETS = 15
 const SLUMPS = STUCK_STEPS + 10
 const RISES = REST_STEPS - 20
 const LIT_AT = REST_STEPS - 13
@@ -105,13 +107,14 @@ const EYES = {
 
 /** So is its mouth. */
 const mouth = (a: number, b: number, glows = false): Glass => [
-  disc(12, 14, a, b, NIGHT, { light: 0.5, outer: 0, painted: {} }),
+  // Hardly any light comes through it: it is nearly all lead.
+  disc(12, 14, a, b, NIGHT, { light: 0.3, outer: Math.min(a, b) * 1.3 }),
   ...(glows
     ? [
-        disc(12, 14 + b * 0.25, a * 0.7, b * 0.62, "#ff8a1e", {
-          light: 1.6,
-          outer: 0,
-          painted: { deep: "#c8501a", high: "#fff0a0", depth: 0.7 },
+        disc(12, 14 + b * 0.45, a * 0.6, b * 0.36, "#ff8a1e", {
+          light: 1.5,
+          outer: NO_LEAD,
+          painted: { deep: "#c8501a", high: "#ffc04a", depth: 0.7 },
         }),
       ]
     : []),
@@ -119,11 +122,20 @@ const mouth = (a: number, b: number, glows = false): Glass => [
 /** Lips pressed together, and not quite straight. */
 const pressed: Glass = [
   {
-    points: [-3, 15, 5, 10, 13, 13, 21, 9, 28, 13, 21, 17, 13, 18, 5, 17],
+    points: [-4, 15, 5, 11, 13, 13, 21, 10, 29, 14, 21, 16, 13, 17, 5, 15],
     colors: [NIGHT],
-    light: 0.5,
-    outer: 0,
-    painted: {},
+    light: 0.35,
+    outer: 4,
+  },
+]
+
+/** The corners hang, one lower than the other. */
+const droops: Glass = [
+  {
+    points: [1, 19, 5, 12, 12, 9, 19, 11, 24, 17, 18, 15, 12, 13, 6, 15],
+    colors: [NIGHT],
+    light: 0.35,
+    outer: 3.6,
   },
 ]
 
@@ -143,43 +155,55 @@ const pool = (color: string, light: number, tall: number): Glass => [
 const load: Glass = [
   {
     points: [
-      -32, 6, -52, -6, -64, -26, -58, -48, -40, -58, -26, -70, -4, -68, 14, -76,
-      38, -68, 50, -50, 64, -38, 62, -14, 46, -2, 24, 8,
+      -32, 6, -54, -4, -67, -24, -60, -48, -42, -56, -30, -72, -6, -70, 12, -80,
+      38, -72, 50, -52, 66, -40, 64, -14, 47, -1, 24, 8,
     ],
-    colors: [MELT],
-    light: 1.22,
-    outer: 5,
+    colors: ["#ff7448"],
+    light: 1.3,
+    outer: 5.5,
     painted: {
-      deep: MELT_DEEP,
-      high: MELT_HIGH,
-      round: 24,
+      deep: "#a01a50",
+      high: "#ffe6a0",
+      round: 30,
+      relief: 1.25,
       strokes: [
-        wash([-34, -10, 0, -2, 36, -10], 20, 0.85, "#ffb83a"),
-        line([-50, -26, -42, -42, -26, -48, -14, -58], 6, {
-          paint: "#c8405a",
-          strength: 0.5,
+        // It is hottest where it lies on its wick.
+        wash([-26, -8, 0, 0, 28, -8], 30, 0.9, "#ffd23a"),
+        wash([-10, -22, 4, -26, 18, -20], 16, 0.8, "#fff0a0"),
+        line([-58, -22, -50, -40, -34, -44, -24, -60], 7, {
+          paint: "#c02a4a",
+          strength: 0.7,
         }),
-        line([2, -54, 20, -60, 34, -50, 50, -40], 5, {
-          paint: "#c8405a",
-          strength: 0.45,
+        line([-36, -18, -28, -36, -6, -46, 16, -42, 28, -56], 6, {
+          paint: "#c02a4a",
+          strength: 0.6,
         }),
-        line([-24, -30, -6, -38, 16, -34], 4, {
-          paint: "#c8405a",
-          strength: 0.35,
+        line([30, -14, 44, -24, 42, -40, 54, -42], 6, {
+          paint: "#c02a4a",
+          strength: 0.6,
         }),
-        spot([16, -69, 30, -64, 40, -52, 36, -51, 26, -59, 15, -63], "#fffbe0"),
-        spot(round(51, -32, 3, 5), "#fffbe0"),
+        spot([14, -72, 30, -67, 41, -54, 37, -52, 27, -61, 14, -66], "#fffbe0"),
+        spot(round(53, -32, 3.2, 5.5), "#fffbe0"),
+        spot(round(-22, -62, 5, 2.6), "#fff0c8"),
       ],
     },
   },
 ]
 
+/** What is thrown off it. */
+const drip = ([x, y]: readonly [number, number], size: number): Shape =>
+  disc(x, y, size, size * 0.8, MELT, {
+    light: 1.3,
+    outer: NO_LEAD,
+    painted: { deep: MELT_DEEP, high: MELT_HIGH },
+  })
+
 /** It flies over as one great sheet, from behind it to the floor before it. */
 const sheet = (points: readonly number[], streaks: readonly number[][]) => [
   {
     points,
-    colors: [MELT],
-    light: 1.25,
+    colors: ["#ff8a5a"],
+    light: 1.35,
     outer: NO_LEAD,
     painted: {
       deep: MELT_DEEP,
@@ -194,27 +218,38 @@ const sheet = (points: readonly number[], streaks: readonly number[][]) => [
     },
   },
 ]
-const rising: Glass = sheet(
-  [
-    -84, -214, -72, -254, -36, -286, 14, -292, 62, -276, 92, -240, 96, -206, 62,
-    -204, 42, -228, 10, -246, -28, -244, -62, -226,
-  ],
-  [
-    [-66, -236, -20, -268, 40, -262, 78, -222],
-    [-52, -240, -12, -256, 30, -250, 62, -218],
-  ],
-)
-const falling: Glass = sheet(
-  [
-    12, -282, 64, -270, 108, -226, 134, -166, 142, -96, 138, -30, 104, 0, 66,
-    -14, 70, -70, 82, -128, 72, -190, 50, -242,
-  ],
-  [
-    [40, -268, 96, -206, 118, -120, 112, -20],
-    [66, -232, 98, -160, 100, -86, 88, -20],
-    [84, -236, 124, -150, 126, -60],
-  ],
-)
+const rising: Glass = [
+  ...sheet(
+    [
+      -92, -206, -100, -236, -70, -240, -84, -270, -44, -268, -40, -296, 10,
+      -290, 62, -278, 96, -244, 102, -204, 70, -196, 46, -222, 12, -238, -22,
+      -228, -44, -234, -62, -214,
+    ],
+    [
+      [-70, -226, -20, -264, 40, -258, 80, -216],
+      [-52, -244, -12, -252, 30, -246, 66, -212],
+    ],
+  ),
+  drip([-112, -196], 9),
+  drip([-66, -288], 6),
+]
+const falling: Glass = [
+  ...sheet(
+    [
+      -6, -286, 26, -268, 40, -280, 72, -250, 92, -256, 116, -212, 138, -160,
+      152, -96, 150, -34, 128, 0, 84, 2, 50, -18, 52, -66, 70, -112, 66, -160,
+      44, -196, 50, -212, 28, -238, 30, -250,
+    ],
+    [
+      [44, -262, 100, -204, 122, -116, 112, -18],
+      [62, -214, 92, -156, 92, -84, 78, -16],
+      [96, -236, 134, -144, 136, -50],
+    ],
+  ),
+  drip([-22, -268], 7),
+  drip([22, -214], 9),
+  drip([40, -172], 6),
+]
 /** And there it lies, and leaps up around its head. */
 const slap: Glass = [
   {
@@ -230,6 +265,32 @@ const slap: Glass = [
       high: MELT_HIGH,
       round: 14,
       strokes: [wash([60, -6, 100, -12, 140, -6], 14, 0.7, "#ffb83a")],
+    },
+  },
+]
+
+/** It has gone hard around its head, and up its brow as well. */
+const crust: Glass = [
+  {
+    points: [
+      34, 2, 44, -14, 62, -18, 72, -36, 82, -38, 88, -20, 104, -18, 116, -46,
+      126, -48, 130, -22, 146, -16, 160, 2, 128, 5, 96, 3, 62, 5,
+    ],
+    colors: [PALE],
+    light: 1,
+    outer: 5,
+    painted: {
+      deep: PALE_DEEP,
+      high: PALE_HIGH,
+      round: 12,
+      strokes: [
+        spot(round(121, -34, 2.2, 6), "#fff6e0"),
+        spot(round(77, -27, 2, 5), "#fff6e0"),
+        line([48, -4, 74, -10, 100, -6, 142, -5], 3, {
+          paint: FOLD,
+          strength: 0.4,
+        }),
+      ],
     },
   },
 ]
@@ -309,7 +370,11 @@ const brow = (long: number): Glass => [
 ]
 
 /** One storey of the candle, with the hem of old drips that hangs over the next. */
-const storey = (wide: number, tall: number): Glass => [
+const storey = (
+  wide: number,
+  tall: number,
+  runs: readonly Shape[] = [],
+): Glass => [
   {
     points: [
       -wide,
@@ -359,7 +424,38 @@ const storey = (wide: number, tall: number): Glass => [
       ],
     },
   },
+  ...runs,
 ]
+
+/** A run of wax that has set on its side years ago, from here down. */
+const setRun = (x: number, y: number, long: number, wide: number): Shape => ({
+  points: [
+    x - wide,
+    y,
+    x,
+    y - wide,
+    x + wide,
+    y,
+    x + wide * 0.7,
+    y + long * 0.5,
+    x + wide * 1.15,
+    y + long * 0.86,
+    x,
+    y + long,
+    x - wide * 1.15,
+    y + long * 0.86,
+    x - wide * 0.7,
+    y + long * 0.5,
+  ],
+  colors: [PALE],
+  light: 1,
+  outer: 2.6,
+  painted: {
+    ...paleWax,
+    round: 5,
+    strokes: [spot(round(x + wide * 0.3, y + long * 0.8, 1.8, 3.4), "#fff6e0")],
+  },
+})
 
 /*
  * What it does to pass the time, by the steps that it has had nothing to do. Its nose
@@ -425,12 +521,12 @@ const mouthOf = (foe: Foe) => {
 
 const isHeaving = ({ mood, moodSteps, attack }: Foe) =>
   !attack &&
-  ((mood === "windup" && moodSteps >= SINKS) ||
+  ((mood === "windup" && moodSteps >= HEAVES - 5) ||
     (mood === "strike" && moodSteps < 3))
 
 const isOut = ({ mood, moodSteps, attack }: Foe) =>
   !attack &&
-  ((mood === "strike" && moodSteps >= POURS_AT) ||
+  ((mood === "strike" && moodSteps >= 2) ||
     (mood === "rest" && moodSteps < LIT_AT))
 
 /** An old candle, bent and run down into a skirt, with sleeves too long for it. */
@@ -481,7 +577,11 @@ export const puddlewick: FoeGlass = {
       on: "skirt",
       at: [0, -32],
       late: 0.06,
-      glass: storey(36, 84),
+      glass: storey(36, 84, [
+        setRun(19, -62, 40, 5),
+        setRun(7, -58, 24, 4),
+        setRun(-20, -34, 30, 4.5),
+      ]),
     },
     farSleeve: {
       on: "trunk",
@@ -495,7 +595,7 @@ export const puddlewick: FoeGlass = {
       on: "trunk",
       at: [0, -80],
       late: 0.06,
-      glass: storey(32, 66),
+      glass: storey(32, 66, [setRun(-20, -18, 22, 4)]),
     },
     head: {
       on: "neck",
@@ -626,7 +726,7 @@ export const puddlewick: FoeGlass = {
       at: [0, 12],
       wears: mouthOf,
       looks: {
-        idle: mouth(6, 4),
+        idle: droops,
         gasp: mouth(7, 9, true),
         pressed,
         windup: mouth(8, 11, true),
@@ -687,6 +787,15 @@ export const puddlewick: FoeGlass = {
       bends: ARM,
       glass: sleeve,
     },
+    crust: {
+      wears: ({ mood, moodSteps, attack }) =>
+        !attack &&
+        ((mood === "strike" && moodSteps >= SETS) ||
+          (mood === "rest" && moodSteps < STUCK_STEPS))
+          ? "idle"
+          : undefined,
+      looks: { idle: crust },
+    },
     // The way that it all goes, for as long as it takes to blink.
     sweep: {
       light: FLAME,
@@ -696,7 +805,7 @@ export const puddlewick: FoeGlass = {
         if (mood !== "strike" || attack) return undefined
         if (moodSteps < 2) return "idle"
         if (moodSteps < 5) return "falling"
-        return moodSteps < 15 ? "slap" : undefined
+        return moodSteps < SETS ? "slap" : undefined
       },
       looks: { idle: rising, falling, slap },
     },
@@ -762,15 +871,15 @@ export const puddlewick: FoeGlass = {
           after: HOLDS,
           pose: {
             skirt: { turn: -0.07, wide: -0.06, tall: 0.05 },
-            trunk: { turn: -0.25, tall: 0.04 },
-            neck: { turn: -0.28 },
-            head: { turn: -0.08 },
+            trunk: { turn: -0.33, tall: 0.05 },
+            neck: { turn: -0.38 },
+            head: { turn: -0.1 },
             farBrow: { turn: 0.45, y: 2 },
             nearBrow: { turn: -0.45, y: 2 },
             nearSleeve: { turn: 2.75 },
             farSleeve: { turn: -2.7 },
-            flame: { tall: 0.25, wide: 0.3, y: -80 },
-            load: { tall: 0.14, wide: 0.2 },
+            flame: { tall: 0.35, wide: 0.4, y: -86 },
+            load: { tall: 0.3, wide: 0.3 },
             runs: { tall: 0.3 },
           },
           steps: LAST - HOLDS,
@@ -780,16 +889,16 @@ export const puddlewick: FoeGlass = {
           // The last sign: it shuts its eyes, and its flame draws in to a needle.
           after: LAST,
           pose: {
-            skirt: { turn: -0.1, wide: 0, tall: 0 },
-            trunk: { turn: -0.37, tall: 0 },
-            neck: { turn: -0.44 },
-            head: { turn: -0.16, y: 3 },
+            skirt: { turn: -0.1, x: 8 },
+            trunk: { turn: -0.47, tall: 0.03 },
+            neck: { turn: -0.54 },
+            head: { turn: -0.18, y: 3 },
             farBrow: { turn: 0.5, y: 7 },
             nearBrow: { turn: -0.5, y: 7 },
             nearSleeve: { turn: 2.9 },
             farSleeve: { turn: -2.6 },
-            flame: { tall: 0.15, wide: -0.72, y: -80 },
-            load: { tall: 0.06, wide: 0.3 },
+            flame: { tall: 0.35, wide: -0.7, y: -86 },
+            load: { tall: 0.3, wide: 0.36 },
             runs: { tall: 0.5 },
           },
           steps: 8,
@@ -806,7 +915,7 @@ export const puddlewick: FoeGlass = {
         farBrow: { turn: 0.3, y: 4 },
         nearBrow: { turn: -0.3, y: 4 },
         nearSleeve: { turn: -1.35, tall: -0.5 },
-        farSleeve: { turn: -1.6, tall: -0.6, wide: -0.2 },
+        farSleeve: { turn: -1.85, tall: -0.6, wide: -0.3 },
         load: { tall: 0.1, wide: -0.25, y: 14 },
         flame: { y: -40 },
         drip: { tall: -0.6 },
@@ -843,7 +952,7 @@ export const puddlewick: FoeGlass = {
             neck: { turn: 1.04 },
             head: { turn: 0.12 },
             nearSleeve: { turn: -1.35, tall: -0.5 },
-            farSleeve: { turn: -1.6, tall: -0.6, wide: -0.2 },
+            farSleeve: { turn: -1.85, tall: -0.6, wide: -0.3 },
             drip: { tall: -0.6 },
             shortDrip: { tall: -0.5 },
             nose: { tall: -0.3 },
@@ -863,7 +972,7 @@ export const puddlewick: FoeGlass = {
         farBrow: { turn: -0.25, y: -2 },
         nearBrow: { turn: 0.25, y: -2 },
         nearSleeve: { turn: -1.35, tall: -0.5 },
-        farSleeve: { turn: -1.6, tall: -0.6, wide: -0.2 },
+        farSleeve: { turn: -1.85, tall: -0.6, wide: -0.3 },
         drip: { tall: -0.6 },
         shortDrip: { tall: -0.5 },
         nose: { tall: -0.3 },
@@ -961,6 +1070,7 @@ export const puddlewick: FoeGlass = {
           neck: { tall: pull * 0.16, turn: pull * 0.42 },
           nearSleeve: { turn: pull * 0.35, tall: pull * 0.2 },
           farSleeve: { turn: pull * 0.3 },
+          crust: { tall: pull * 0.5, wide: -pull * 0.06 },
         }
       }
       const pant = Math.sin(moodSteps * 0.34)
