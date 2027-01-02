@@ -183,7 +183,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
         launch(run, {
           look: "puff",
           size: 52,
-          damage: 15,
+          damage: 12,
           gravity: 0,
           x: foe.x + facing * (WIDTH / 2),
           y: foe.y - HEIGHT / 2 + 26,
@@ -261,7 +261,7 @@ export const huffkin: FoeKind = {
   height: HEIGHT,
   health: HEALTH,
   weight: 40,
-  touch: 21,
+  touch: 16,
   gold: 110,
   isBoss: true,
   // He falls by himself, so that he can hop up through the balconies.

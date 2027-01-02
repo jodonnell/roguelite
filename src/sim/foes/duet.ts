@@ -55,7 +55,7 @@ const BUMP_SPEED = 17
 /** For so long one that has lost the tune lies there. */
 export const FLAT_STEPS = 120
 /** Blows that take so much from one in a row knock it over. What was long ago counts less. */
-const STAGGERS = HEALTH * 0.13
+const STAGGERS = HEALTH * 0.18
 const FORGETS = STAGGERS / (60 * 9)
 const STAGGER_FREEZE = 12
 /** After a few attacks both of them pant. */
@@ -131,7 +131,7 @@ const GATHER_WITHIN = 3
 
 const WAVE_SPEED = 8.5
 const VOICE_SIZE = 56
-const VOICE_DAMAGE = 18
+const VOICE_DAMAGE = 13
 export const SWELLS = 24
 
 const MIDDLE = (SCREEN_COLUMNS * CELL) / 2
@@ -458,7 +458,10 @@ const takeTurn = (
   // What they have thought of takes the place of what they did together before. They
   // can't wait to try it, once each has had a word.
   const isEager = !foe.hasTried && !other.hasTried && turns >= TRIED_AFTER
-  const next = idea && (isEager || planned === "chord") ? idea : planned
+  // Whoever still stands steps in for the one that lies there.
+  const isNeeded = other.mood === "rest" && other.attack === "flat"
+  const wished = idea && (isEager || planned === "chord") ? idea : planned
+  const next = isNeeded ? foe.kind : wished
   const isOtherFree = isFree(other) && other.moodSteps >= breath
   if (next === PANT || AS_ONE.includes(next)) {
     if (!isOtherFree) return

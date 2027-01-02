@@ -155,12 +155,25 @@ describe("enough blows in a row", () => {
   }
 
   it.each(["huffkin", "treble"] as const)("knock %s over", (kind) => {
-    expect(strike(kind, 7, 10)).toBe(true)
+    expect(strike(kind, 10, 10)).toBe(true)
     expect(strike(kind, 3, 10)).toBe(false)
   })
 
   it("aren't in a row if they are far apart", () => {
-    expect(strike("huffkin", 7, 200)).toBe(false)
+    expect(strike("huffkin", 10, 200)).toBe(false)
+  })
+
+  it("have the other one step in for who lies there", () => {
+    for (const planned of [0, 1, 2, 3]) {
+      const run = inFight()
+      const [bellows, pipe] = pairOf(run)
+      Object.assign(bellows, { turns: planned })
+      hurtFoe(run, bellows, 200, 1, { kind: "swing" })
+      playUntil(run, () => stateOf(bellows) === "rest flat")
+      const hasBegun = () => pipe.attack !== "ready"
+      playUntil(run, () => hasBegun() || bellows.mood !== "rest")
+      expect(hasBegun()).toBe(true)
+    }
   })
 
   it("have her lie there, and get up where she stood", () => {

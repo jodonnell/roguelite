@@ -154,7 +154,7 @@ const hangNotes = (run: Run, { from, count, isUp }: Scale) => {
     launch(run, {
       look: "quaver",
       size: NOTE_SIZE,
-      damage: 18,
+      damage: 13,
       gravity: 0.9,
       x: from + i * NOTES_APART,
       y: CELL * 1.2 + NOTE_SIZE,
@@ -336,7 +336,7 @@ export const treble: FoeKind = {
   height: HEIGHT,
   health: HEALTH,
   weight: 40,
-  touch: 21,
+  touch: 16,
   gold: 110,
   isBoss: true,
   flies: true,
