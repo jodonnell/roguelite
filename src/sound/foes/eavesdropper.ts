@@ -9,14 +9,14 @@ const hoot = (synth: Synth, pitch: number, loud: number, after = 0) => {
   noise(synth, { from: pitch * 2, q: 5, loud: loud * 0.5, ...shape })
 }
 
-/** A bat with an ear trumpet: a clink, and it fills its lungs. */
+/** All ears, and a trumpet: a clink, and it fills its lungs. */
 export const eavesdropper: Partial<FoeVoice> = {
   windup(synth) {
     bar(synth, { pitch: vary(1174, 0.01), length: 0.16, loud: 0.17 })
     bar(synth, { pitch: vary(880, 0.01), after: 0.1, length: 0.16, loud: 0.19 })
     // Through a trumpet, so it is all in the nose.
-    for (const [i, after] of [0.2, 0.42].entries()) {
-      const lungs = { after, attack: 0.14, length: 0.08 }
+    for (const [i, after] of [0.24, 0.55].entries()) {
+      const lungs = { after, attack: 0.2, length: 0.1 }
       const from = 420 + i * 160
       noise(synth, { from, to: from * 1.9, q: 7, loud: 0.95, ...lungs })
       tone(synth, { from: from / 2, to: from * 0.95, loud: 0.22, ...lungs })

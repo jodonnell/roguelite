@@ -95,8 +95,8 @@ export const overdue = dress("overdue", {
     "windup trick": {
       pose: {
         all: { x: 0, turn: 0 },
-        gown: { tall: 0.06, wide: -0.04 },
-        head: { turn: 0.02 },
+        gown: { tall: -0.04 },
+        head: { turn: 0.02, y: 4 },
         arm: { turn: -1.15, wide: -0.3, x: 8 },
         bill: { wide: -0.6, tall: -0.4 },
       },

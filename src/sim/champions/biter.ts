@@ -24,7 +24,7 @@ const isStuck = ({ hitWall, vy, aimX, aimY }: Foe) =>
 export const biter: Champion = {
   name: "Sir Hardback",
   greeting: "I have read the rules. Tasty.",
-  size: 1.45,
+  size: 1.2,
   crown: 10,
   health: 10,
   gold: 45,
