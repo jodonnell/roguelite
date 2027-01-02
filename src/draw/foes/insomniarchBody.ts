@@ -5,6 +5,7 @@ import { clamp } from "@/src/sim/between"
 import { mix } from "../between"
 import { createPoser } from "../pose"
 import { createSpring } from "../spring"
+import type { Flung } from "./flung"
 import { ACTS, actOf } from "./insomniarchActs"
 
 /*
@@ -126,7 +127,11 @@ const createBody = () => {
   let wasSpeed: Spot = { x: 0, y: 0 }
   let held: Held | null = null
 
-  const step = (foe: Foe, time: number): Record<string, Place> => {
+  const step = (
+    foe: Foe,
+    time: number,
+    flung: Flung,
+  ): Record<string, Place> => {
     const act = ACTS[actOf(foe)]
     const keys = act.keys
     const i = Math.max(
@@ -189,6 +194,15 @@ const createBody = () => {
       wide: goes * 0.1,
     })
     more("pole", { y: bob * 8, turn: goes * Math.sin(phase) * 0.07 })
+
+    // He holds on to his pole, and the rest of him is blown about it like a coat on a hook.
+    more("hips", { x: flung() * 12, y: Math.abs(flung()) * 9 })
+    more("torso", { turn: flung() * 0.2 })
+    more("head", { turn: flung(2) * 0.34 })
+    more("skirt", { turn: flung(3) * -0.2 })
+    more("moustache", { y: -Math.abs(flung(2)) * 7 })
+    more("nearBrow", { y: -Math.abs(flung(1)) * 10 })
+    more("farBrow", { y: -Math.abs(flung(1)) * 10 })
 
     const counted = foe.attack === "doze" ? 0 : vigilOf(foe).counted
     more("torso", { turn: counted * 0.06 })

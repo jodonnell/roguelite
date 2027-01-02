@@ -62,6 +62,8 @@ const bear = ({
   hips: { y: -toes },
   sleeve: { turn: bows * 0.5 },
   body: { y: -out, turn: bows, wide: full, x: bows * -6 },
+  // As short as she gets, it would stand on the floor, and she on it.
+  stole: { y: Math.min(0, out + 20) * 0.85 + Math.min(0, toes) * 0.25 },
   head: { turn: nods - opens, y: sinks - opens * 8, wide: full * 0.3 },
   frontArm: { turn: front[0], x: full * 40, y: reach * -40, tall: reach },
   frontFore: { turn: front[1] },
@@ -160,6 +162,25 @@ const V: Pick<Bearing, "front" | "back"> = {
   back: [2.45, 0.15, -0.1],
 }
 
+/** When her tubes shut in the end: her belly, her legs, and then her head. */
+export const SHUTS = [36, 44, 52] as const
+/** The last note, held for so long as there is any wind in her. */
+export const LAST_NOTE = { from: 9, until: SHUTS[0] } as const
+/** Her arms lie on the floor to both sides of what is left of her. */
+const LYING: Pick<Bearing, "front" | "back"> = {
+  front: [-1.15, -0.3, 0.2],
+  back: [1.15, 0.3, -0.2],
+}
+
+/** And when they open as she wakes. */
+export const OPENS = [34, 52, 66] as const
+const PUT_AWAY: Bearing = {
+  out: -84,
+  toes: -44,
+  front: [-0.5, 2.5, 0.2],
+  back: [0.6, -2.2, 0.2],
+}
+
 /** Each attack has a name for each part of its wind-up: see `acts` in `treble.ts`. */
 export const poses: FoeGlass["poses"] = {
   idle: to({}, 18),
@@ -197,6 +218,85 @@ export const poses: FoeGlass["poses"] = {
     8,
     overshoot,
   ),
+  // One more swoon, with a note to it. And then she shuts like the spyglass that she is.
+  "rest ends": {
+    ...to(
+      {
+        leans: -0.16,
+        toes: 8,
+        out: 30,
+        bows: -0.12,
+        nods: 0.2,
+        brows: 14,
+        front: [-1.9, -0.7, -0.5],
+        back: [1.3, 0.8, 0.5],
+      },
+      5,
+      overshoot,
+    ),
+    next: [
+      {
+        after: LAST_NOTE.from,
+        ...to({ ...SWOON, leans: -0.2, out: 84, opens: 0.42 }, 15, sways),
+      },
+      {
+        after: SHUTS[0],
+        ...to(
+          { out: 2, sinks: 6, brows: 14, full: 0.05, ...V, opens: 0.05 },
+          3,
+          easeIn,
+        ),
+      },
+      {
+        after: SHUTS[1],
+        ...to(
+          { out: -74, sinks: 8, brows: 16, full: 0.08, ...WIDE_OPEN },
+          3,
+          easeIn,
+        ),
+      },
+      {
+        after: SHUTS[2],
+        ...to(
+          { out: -84, toes: -44, sinks: 62, full: 0.12, brows: 4, ...LYING },
+          3,
+          easeIn,
+        ),
+      },
+      {
+        after: SHUTS[2] + 9,
+        ...to(
+          {
+            out: -64,
+            toes: -44,
+            sinks: 30,
+            full: 0.08,
+            nods: -0.12,
+            brows: 12,
+            ...LYING,
+          },
+          8,
+          overshoot,
+        ),
+      },
+      {
+        after: SHUTS[2] + 20,
+        ...to(
+          {
+            out: -88,
+            toes: -46,
+            sinks: 74,
+            full: 0.12,
+            nods: 0.16,
+            frowns: -0.2,
+            ...LYING,
+          },
+          9,
+          sways,
+        ),
+      },
+    ],
+  },
   "rest flat": to(
     { front: [-0.3, 2.5, 0], back: [1.95, 0.5, 0.8], feet: 0.15 },
     8,
@@ -489,7 +589,37 @@ export const poses: FoeGlass["poses"] = {
     overshoot,
   ),
 
-  "idle entrance": to({ nods: -0.06, front: [-0.5, 2.3, 0.2] }, 14),
+  // She is put away like a spyglass. He snores, and with each time that he does she is out
+  // further: her belly, her legs and her head. And then she looks who it was.
+  "idle entrance": {
+    ...to({ ...PUT_AWAY, sinks: 62, nods: 0.1 }, 1),
+    next: [
+      {
+        after: OPENS[0],
+        ...to({ out: 8, toes: -44, sinks: 58, ...WIDE_OPEN }, 7, overshoot),
+      },
+      {
+        after: OPENS[0] + 9,
+        ...to({ out: -2, toes: -42, sinks: 62, nods: 0.08 }, 8, sways),
+      },
+      {
+        after: OPENS[1],
+        ...to({ out: 6, toes: 14, sinks: 52, ...WIDE_OPEN }, 7, overshoot),
+      },
+      {
+        after: OPENS[1] + 8,
+        ...to({ out: -4, sinks: 60, nods: 0.08 }, 5, sways),
+      },
+      {
+        after: OPENS[2],
+        ...to({ ...START, toes: 20, out: 30, ...V }, 7, overshoot),
+      },
+      {
+        after: OPENS[2] + 13,
+        ...to({ nods: -0.06, front: [-0.5, 2.3, 0.2] }, 12),
+      },
+    ],
+  },
   "idle entrance sings": to(
     { ...WIDE_OPEN, out: 46, toes: 12, opens: 0.6, brows: 10 },
     12,

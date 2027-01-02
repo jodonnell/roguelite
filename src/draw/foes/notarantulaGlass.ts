@@ -305,6 +305,7 @@ const eyes = {
   glad: eyesIn(["shut", "wide", "shut"]),
   tired: eyesIn(["tired"]),
   dazed: eyesIn(["dazed", "wide"]),
+  hurt: eyesIn(["shut"]),
 }
 
 /** Her mouth, by its upper lip. She has nibs for teeth. */
@@ -596,3 +597,14 @@ export {
   VELLUM,
   WAX,
 }
+
+/** What she goes up on in the end. It is longer than any hall is high. */
+export const thread: Glass = [
+  {
+    points: [-2.5, -1100, 2.5, -1100, 2.5, 0, -2.5, 0],
+    isSharp: true,
+    colors: ["#e8dcff"],
+    outer: 0,
+    light: 1.2,
+  },
+]

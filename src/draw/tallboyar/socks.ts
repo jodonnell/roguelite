@@ -2,11 +2,12 @@ import { Container } from "pixi.js"
 import { SHOULDERS } from "@/src/sim/foes/tallboyarBody"
 import { clamp01, mix, smooth } from "../between"
 import { createPart } from "../glass/part"
+import { SNEEZES } from "../lords/tallboyar"
 import { hanging, MIDDLE } from "./chest"
 
 /*
- * As he lets go of all that was put away in him, three hundred years of lost socks fly out
- * and find each other.
+ * As he sneezes out all that was put away in him, three hundred years of lost socks fly
+ * out and find each other.
  */
 
 const COLORS = [
@@ -17,7 +18,7 @@ const COLORS = [
   "#d4ffdc",
   "#ffdcc8",
 ]
-const LATE = 16
+const LATE = 7
 const FLIES_FOR = 74
 const DANCES_FOR = 190
 const LEAVES_FOR = 40
@@ -40,7 +41,7 @@ const createPair = (i: number) => {
   return {
     view,
     draw(steps: number) {
-      const since = steps - i * LATE
+      const since = steps - SNEEZES - i * LATE
       const flown = clamp01(since / FLIES_FOR)
       const danced = since - FLIES_FOR
       const left = clamp01((danced - DANCES_FOR) / LEAVES_FOR)

@@ -30,6 +30,28 @@ export const eiderdowager: LordLook<"eiderdowager"> = {
   ],
   wakeSteps: WAKE_STEPS,
   glimmers: EMBERS,
+  // One gulp too many. Her down is gone at once, and the quilt comes after.
+  lasts: {
+    steps: 96,
+    shows(at, _, { after, ring, burst, shakeBy }) {
+      after(39, () => {
+        const from = { x: at.x, y: at.y - 110 }
+        ring(from, 330, ["#fff0d6", "#ffdca0"], 24)
+        burst(from, {
+          count: 34,
+          colors: ["#fff8e8", "#ffe6c8", "#e8dcff"],
+          vy: -4,
+          speed: 15,
+          size: 26,
+          gravity: 0.1,
+          drag: 0.93,
+          life: 90,
+          inFront: 9,
+        })
+        shakeBy(16)
+      })
+    },
+  },
   parting: {
     most: "sails",
     but: { springs: ["pearls", "cap"], clatters: ["lorgnette", "crown"] },

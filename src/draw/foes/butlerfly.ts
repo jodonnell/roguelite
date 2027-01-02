@@ -171,10 +171,14 @@ const live = (s: Stance, moment: Moment, memory: Memory) => {
     s.brow += sniffs * 0.8 + strokes * 0.5
     s.lookX += 0.5
   }
-  if (attack === "wake" && moodSteps < 40) {
+  if (attack === "wake" && moodSteps < 36) {
     const nods = Math.sin(moodSteps * 0.12)
     s.head += nods * 0.07
     s.hipY += nods * 2
+    // It wants out.
+    const stirs = clamp((moodSteps - 14) / 20, 0, 1)
+    s.hipX += Math.sin(moodSteps * 1.3) * stirs * 7
+    s.lean += Math.sin(moodSteps * 1.3 - 0.7) * stirs * 0.06
   }
   if (attack === "breath" && moodSteps < 134) {
     const pants = Math.sin(moodSteps * 0.21)
@@ -300,6 +304,15 @@ const stirs: Stirs = (moment) => {
   s.far = mix(s.far, 0.5, memory.empties)
   s.farFar = mix(s.farFar, 0.9, memory.empties)
   live(s, moment, memory)
+  // He bends like a reed, his wings fly open, and his moustache is the last to know.
+  const { flung } = moment
+  s.hipX += flung() * 9
+  s.lean += flung() * 0.2
+  s.head += flung(2) * 0.34
+  s.whisker += Math.abs(flung(3)) * 0.9
+  s.feeler += flung(4) * 0.9
+  s.brow += Math.abs(flung()) * 0.8
+  s.open += Math.abs(flung(1)) * (s.cloak > 0.5 ? 0 : 0.4)
   const pose = lay(s, foe)
 
   const isStriking = mood === "strike"
@@ -391,7 +404,8 @@ const eyesOf = ({ mood, attack, moodSteps }: Foe) => {
   if (mood === "windup") return moodSteps < 9 ? "wide" : "angry"
   if (mood === "strike") return "angry"
   if (mood === "idle") {
-    if (attack === "wake") return moodSteps > 43 ? "wide" : "shut"
+    if (attack === "wake")
+      return moodSteps > 60 ? "idle" : moodSteps > 34 ? "wide" : "shut"
     return attack === "crack" ? "wide" : "idle"
   }
   if (attack === "breath") return moodSteps > 138 ? "calm" : "idle"
@@ -489,6 +503,7 @@ export const butlerfly: FoeGlass = {
         angry: glass.eyes("angry", true),
         calm: glass.eyes("calm"),
         shut: glass.eyes("shut"),
+        hurt: glass.eyes("shut"),
         dazed: glass.eyes("dazed"),
       },
       wears: eyesOf,
@@ -589,5 +604,6 @@ export const butlerfly: FoeGlass = {
     rest: { pose: {} },
   },
   stirs,
+  flinches: true,
   splinters: [glass.WINGS, glass.PLUM, glass.LINEN, glass.BOW, "#c8d4f8"],
 }

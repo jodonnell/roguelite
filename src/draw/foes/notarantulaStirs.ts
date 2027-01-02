@@ -4,9 +4,11 @@ import { stepsToStrike } from "@/src/sim/foes/notarantula"
 import { LAST_SIGN } from "@/src/sim/foes/notarantulaPens"
 import { willOf } from "@/src/sim/foes/notarantulaWill"
 import { clamp01, smooth } from "../between"
+import { HER_PLACE } from "../lords/notarantula"
 import { createPoser, overshoot } from "../pose"
 import { createSpring } from "../spring"
 import type { FoeGlass } from "./figure"
+import { isEnding, selfOf } from "./lastBreath"
 import { type Act, actOf, type Part, strokeOf } from "./notarantulaActs"
 import {
   footOf,
@@ -50,7 +52,8 @@ const createBody = (foe: Foe) => {
   }
 }
 const bodies = new WeakMap<Foe, ReturnType<typeof createBody>>()
-const bodyOf = (foe: Foe) => {
+const bodyOf = (of: Foe) => {
+  const foe = selfOf(of)
   const body = bodies.get(foe) ?? createBody(foe)
   bodies.set(foe, body)
   return body
@@ -234,7 +237,30 @@ const liftsFeet = (act: Loose, was: Act, goal: Act) => {
 const EARS = 1.12
 const EARS_UP = 0.14
 
-export const stirs: Stirs = ({ foe, time, ahead }) => {
+/** In the web is a place for her, where she is a seal from then on: see `testament.ts`. */
+const GOES = { from: 46, until: 74, small: 0.5 }
+/** The middle of her is so high over her feet as she hangs there. */
+const HER_MIDDLE = 92
+/** Up on her thread, with a swing to it, to where there is a place for her. */
+const goesUp = (foe: Foe) => {
+  const { x, y, facing, moodSteps } = foe
+  const part = isEnding(foe)
+    ? clamp01((moodSteps - GOES.from) / (GOES.until - GOES.from))
+    : 0
+  if (part === 0) return null
+  const far = smooth(part)
+  const size = 1 + (GOES.small - 1) * far ** 2
+  const swing = Math.sin(part * Math.PI * 2) * (1 - part)
+  return {
+    x: (((HER_PLACE.x - x) * facing) / SIZE) * far + swing * 46,
+    y: ((HER_PLACE.y - y) / SIZE + HER_MIDDLE * size) * far,
+    turn: swing * -0.22,
+    wide: size - 1,
+    tall: size - 1,
+  }
+}
+
+export const stirs: Stirs = ({ foe, time, ahead, flung }) => {
   const { attack, mood, moodSteps } = foe
   const body = bodyOf(foe)
   if (body.facing !== foe.facing) {
@@ -261,6 +287,13 @@ export const stirs: Stirs = ({ foe, time, ahead }) => {
   else if (isIdle) waits(act, time * (1 - Math.round(body.goes)))
   if (mood === "idle") stepsOn(act, body.walked, body.goes)
   turnsRound(act, body.sinceTurn)
+  // Her pens stay where they are. The rest of her goes, and her wig jumps off her head.
+  act.bodyX += flung() * 20
+  act.bodyY += Math.abs(flung()) * 9
+  act.bodyTurn += flung() * 0.1
+  act.headTurn += flung(2) * 0.24
+  act.near -= flung(3) * 0.5
+  act.far += flung(4) * 0.5
 
   const breathes = Math.sin(time / (isAsleep ? 30 : 22))
   act.bellyTall += breathes * (isAsleep ? 0.06 : 0.028)
@@ -302,7 +335,9 @@ export const stirs: Stirs = ({ foe, time, ahead }) => {
     ? clamp01((moodSteps - 30) / 40) * 0.85 +
       (isSigned ? 0.2 : 0) +
       (mood === "strike" ? 0.85 : 0) * (1 - clamp01((moodSteps - 30) / 40))
-    : 0
+    : isEnding(foe)
+      ? clamp01((moodSteps - 50) / 16) * 0.9
+      : 0
 
   const stroke = attack === "sign" ? strokeOf(foe).at : moodSteps
   const isSwept =
@@ -322,7 +357,14 @@ export const stirs: Stirs = ({ foe, time, ahead }) => {
     ),
   )
   const isHeld = attack === "touched"
+  const ends = isEnding(foe)
+  const goes = goesUp(foe)
   return {
+    ...(goes ? { all: goes } : {}),
+    thread:
+      ends && moodSteps > 38
+        ? { tall: clamp01((moodSteps - 38) / 5) - 1 }
+        : gone,
     ...legs,
     body: torso,
     belly: {
@@ -338,7 +380,10 @@ export const stirs: Stirs = ({ foe, time, ahead }) => {
       y: act.headY + headY,
       turn: act.headTurn + (ahead > 1 ? 0.03 : 0),
     },
-    curls: { y: wig, turn: slipped * 0.14 + (isReeling ? 0.1 : 0) },
+    curls: {
+      y: wig - Math.abs(flung(2)) * 26,
+      turn: flung(3) * 0.2 + slipped * 0.14 + (isReeling ? 0.1 : 0),
+    },
     knot: { y: act.knot + headY * 0.5 },
     nearSpare: {
       y: act.knot + headY * 0.5,

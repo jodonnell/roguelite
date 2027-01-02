@@ -24,6 +24,7 @@ import { createSpring } from "../spring"
 import { createSquash } from "../squash"
 import { bendAt, createSpine, includeBand, layBand, seatOn } from "./band"
 import { breakUp } from "./breaks/breakUp"
+import { createFlung, type Flung } from "./flung"
 import { comeApart } from "./comeApart"
 import {
   createEdges,
@@ -127,6 +128,8 @@ type Moment = Readonly<{
   /** Its speed. */
   ahead: number
   down: number
+  /** Where the last blow throws it. */
+  flung: Flung
 }>
 
 /** A blow that it still feels. */
@@ -184,6 +187,11 @@ export type FoeGlass = Readonly<{
   poses: Readonly<Record<string, FoePose>>
   /** What moves all the time: added to the pose. */
   stirs?: (moment: Moment) => Pose
+  /**
+   * The same for a lord, who swings to and fro after a blow, and what hangs on him later.
+   * It is `true` if what stirs him does that already. He wears his "hurt" looks as well.
+   */
+  flinches?: true | ((flung: Flung) => Pose)
   /**
    * What it does for a moment as a blow hits it: added to the pose, and there at once,
    * while the blow still stops the game. Whatever of it has a look named "hurt" wears that
@@ -740,7 +748,7 @@ const splitName = (name: string) => {
 
 export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const { root, glow, joints, known } = joinParts(glass)
-  const { scale = SCALE, gives = 1, stirs, poses, acts } = glass
+  const { scale = SCALE, gives = 1, stirs, flinches, poses, acts } = glass
   const acting = (foe: Foe) => (acts ? { ...foe, attack: acts(foe) } : foe)
   let spill: ReturnType<typeof createSpill> | null = null
   let pool: ReturnType<typeof createSpill> | null = null
@@ -748,6 +756,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const targets = flatten(glass)
   const poser = createPoser<string>(targets.idle)
   const squash = createSquash()
+  const flung = createFlung()
   const tilt = createSpring(0, { stiffness: 0.2, damping: 0.74 })
   const time0 = (seed * 67) % BLINK_EVERY
   let time = time0
@@ -817,7 +826,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         }
       }
     }
-    if (stirs) add(stirs({ foe, time, walked, ahead, down }))
+    const moment = { foe, time, walked, ahead, down, flung: flung.now }
+    if (stirs) add(stirs(moment))
+    if (flinches && flinches !== true) add(flinches(flung.now))
     if (glass.winces && winceSteps > 0) {
       const left = (winceSteps / WINCE_STEPS) ** 1.5
       const much = winceBy * left * (isBusy(foe) ? WINCES_BUSY : 1)
@@ -827,7 +838,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   }
   const isBusy = ({ mood }: Foe) => mood === "windup" || mood === "strike"
   const isWincing = (foe: Foe) =>
-    !!glass.winces && flinchSteps > 0 && !isBusy(foe)
+    !!(glass.winces ?? glass.flinches) && flinchSteps > 0 && !isBusy(foe)
 
   /** Its eyes jump to the hero now and then, and never leave who it is about to hit. */
   const look = (foe: Foe, hero?: Seen) => {
@@ -894,6 +905,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     isStruck = false
     time += 1
     steps += 1
+    flung.step(foe.mood === "windup" || foe.mood === "strike")
     sinceTurn += 1
     flashSteps = Math.max(0, flashSteps - 1)
     fendSteps = Math.max(0, fendSteps - 1)
@@ -1039,6 +1051,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       squash.hit((isSmall ? -0.08 : -0.22) * soft)
       const away = direction * (facing || 1)
       tilt.kick(away * 0.09 * soft)
+      flung.hit(isSmall ? away * 0.4 : away)
       for (const joint of joints) joint.kick(-away * 0.12)
     },
     fend(direction, isFlashing) {

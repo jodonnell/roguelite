@@ -24,6 +24,19 @@ export const treble: LordLook<"treble"> = {
     "The fat pipes were spared. The tall one was not.",
     "Nobody asked for an encore.",
   ],
+  // She sings her last note, and then her tubes shut: clack, clack, clack.
+  lasts: {
+    steps: 84,
+    shows(at, _, { after, dust, shakeBy }) {
+      for (const [i, step] of [36, 44, 52].entries()) {
+        after(step + 2, () => {
+          const floor = { x: at.x, y: at.y + 130 }
+          dust(floor, { count: 5 + i * 4, vy: -1, speed: 7, spread: 60 })
+          shakeBy(5 + i * 4)
+        })
+      }
+    },
+  },
   parting: { most: "springs", but: { sails: ["skirt"] }, apart: 1 },
   /** Three pipes of an organ, on a band. */
   hat: ([a, b, c]) => [

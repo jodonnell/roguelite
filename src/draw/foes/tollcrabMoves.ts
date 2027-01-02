@@ -12,7 +12,9 @@ import { CELL } from "@/src/sim/grid"
 import { clamp01, mix, smooth } from "../between"
 import { createPoser } from "../pose"
 import { createSpring } from "../spring"
-import { aimOf, CALM, type Stance } from "./tollcrabActs"
+import { isEnding, selfOf } from "./lastBreath"
+import type { Flung } from "./flung"
+import { aimOf, CALM, LAST_BELL, type Stance } from "./tollcrabActs"
 
 /*
  * Puts the Tollcrab's body where it acts (`tollcrabActs.ts`), and all that hangs on that
@@ -75,7 +77,8 @@ type Body = {
   sinceLanding: number
 }
 const bodies = new WeakMap<Foe, Body>()
-const bodyOf = (foe: Foe): Body => {
+const bodyOf = (of: Foe): Body => {
+  const foe = selfOf(of)
   const known = bodies.get(foe)
   if (known) return known
   const body: Body = {
@@ -169,6 +172,7 @@ type Moment = Readonly<{
   walked: number
   ahead: number
   down: number
+  flung: Flung
 }>
 
 /** A streak from where something is to where it has just been. */
@@ -195,7 +199,58 @@ const HABIT_AFTER = 6
 const HABIT_STEPS = 32
 const HABIT_EACH = 42
 
-export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
+/** The last bell falls for so many steps, from so far up. */
+const BELL_FALLS = 9
+const FROM_ABOVE = 1700
+/** How high over it that is, or null while there is none. */
+const lastBellAt = (steps: number): number | null => {
+  const left = (LAST_BELL - steps) / BELL_FALLS
+  return left > 1 ? null : FROM_ABOVE * (1 - (1 - Math.max(0, left)) ** 2)
+}
+
+/** Where its claws are in the end, from the step on that stands first: in pixels. */
+const LAST_CLAWS = [
+  [0, 168, 236, 170, 226],
+  [9, 206, 120, 196, 150],
+  [16, 96, 262, 104, 250],
+  [24, 58, 250, 64, 246],
+  [LAST_BELL, 232, 40, 232, 34],
+  [LAST_BELL + 5, 214, 62, 214, 52],
+  [LAST_BELL + 12, 218, 26, 218, 26],
+] as const
+const CLAWS_MOVE = 6
+/** They fly up, are held out against what comes, and are flung to the floor by it. */
+const lastClawsOf = (foe: Foe) => {
+  const i = LAST_CLAWS.findLastIndex(([at]) => foe.moodSteps >= at)
+  const [at, ...to] = LAST_CLAWS[Math.max(0, i)]
+  const calm = placesOf({ ...foe, attack: "ends", moodSteps: 1000 })
+  const first = [calm[0].ahead, calm[0].up, -calm[1].ahead, calm[1].up]
+  const from = i > 0 ? LAST_CLAWS[i - 1].slice(1) : first
+  const steps = at === LAST_BELL ? 2 : CLAWS_MOVE
+  const part = smooth(clamp01((foe.moodSteps - at + 1) / steps))
+  const [a, b, c, d] = to.map((one, k) => mix(from[k], one, part))
+  return [
+    { ahead: a, up: b },
+    { ahead: -c, up: d },
+  ]
+}
+
+/** It ducks on its legs, its stalks whip after it, and its bell lifts off its back. */
+const takesIt = (pose: Stance, flung: Flung) => {
+  const [now, soon, late] = [flung(), flung(2), flung(4)]
+  pose.x += now * 20
+  pose.y += Math.abs(now) * 16
+  pose.turn += now * 0.12
+  pose.bellY -= Math.abs(soon) * 22
+  pose.curlTurn += late * 0.2
+  pose.far += soon * 0.9
+  pose.near += late * 1.1
+  pose.farLong -= Math.abs(now) * 0.4
+  pose.nearLong -= Math.abs(now) * 0.4
+}
+
+export const moveCrab = (moment: Moment) => {
+  const { foe, time, walked, ahead, down, flung } = moment
   const { mood, attack, moodSteps, cracks, mind, facing } = foe
   const body = bodyOf(foe)
   const aim = aimOf(foe)
@@ -207,12 +262,17 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
       ease: aim.ease ?? smooth,
     }),
   }
+  takesIt(pose, flung)
   const beat = mood === "windup" ? beatOf(foe) : null
   const isCalm = mood === "idle"
   const isRunning = mood === "strike" && RUNS.includes(attack)
-  const isBare = cracks > 1 || !!mind?.isOut
+  const ends = isEnding(foe)
+  const above = ends ? lastBellAt(moodSteps) : 0
+  const isBare = ends ? above === null : cracks > 1 || !!mind?.isOut
   const isPanting = mood === "rest" && attack === "tired" && moodSteps > 14
+  const isDazed = ends && moodSteps > LAST_BELL
   const isReeling = mood === "rest" && STAGGERS.includes(attack)
+  if (ends && moodSteps === LAST_BELL) body.bell.kick(0.05)
   const isStuck = isReeling && mind?.by === "wall" && moodSteps < STUCK_STEPS
 
   // It turns round with all of it, and its bell only comes after.
@@ -339,6 +399,7 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
     x: pose.bellX + rattles * 3,
     y:
       pose.bellY -
+      (above ?? 0) -
       hitches * 26 -
       sinks * 3 +
       strain * 3 -
@@ -360,7 +421,7 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
     tall: pose.bellTall,
   }
 
-  const claws = placesOf(foe)
+  const claws = ends ? lastClawsOf(foe) : placesOf(foe)
   const limb = (which: 0 | 1) => {
     const { ahead: off, up } = claws[which]
     const way = which ? -1 : 1
@@ -465,7 +526,7 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
   const peers = isCalm ? 1 : 0.25
   const roams = Math.sin(time * 0.045) * 0.14 * peers
   const roved = Math.sin(time * 0.051 + 1) * 0.14 * peers
-  const spins = isReeling ? 0.26 : 0
+  const spins = isReeling || isDazed ? 0.26 : 0
 
   /** Its rope leans further than it does, and is thrown up as it winds up. */
   const { hook } = mind ?? {}
@@ -492,7 +553,7 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
   const tugLong = (foe.y - CELL - claws[0].up) / SCALE / Math.cos(TUG_LEAN)
   const hasRope = isUp && mood !== "idle"
   /** A crack is not to be seen before it is there. */
-  const crackedBy = (count: number) => (cracks >= count ? {} : GONE)
+  const isCracked = ends ? moodSteps > LAST_BELL + 24 : cracks > 0
   const pulse = 1 + Math.sin(time * 0.5) * 0.06
   const ember = (glow: number) =>
     glow > 0.02 ? sized(Math.min(1.08, glow) * pulse) : GONE
@@ -554,8 +615,8 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
       wide: pose.curlWide - pant * 0.03 + landed * 0.08,
       tall: pose.curlTall + breath * 0.02 + pant * 0.07 - bounce * 0.14,
     },
-    leftCrack: crackedBy(1),
-    rightCrack: crackedBy(1),
+    leftCrack: isCracked ? {} : GONE,
+    rightCrack: isCracked ? {} : GONE,
     farStalk: {
       turn: pose.far + roams - spies * 0.5 + Math.sin(time * 0.17) * spins,
       tall:

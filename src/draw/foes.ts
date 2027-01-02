@@ -27,6 +27,7 @@ import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
 import { givesOf } from "./blows/gives"
 import { scrapPictures } from "./foes/breaks/breakUp"
 import { lastBlow } from "./foes/breaks/lastBlow"
+import { breatheLast } from "./foes/lastBreath"
 import { foeGlasses } from "./foes/index"
 import { ward as wardGlass, WARD_REACH } from "./foes/signs"
 import { roomsAround } from "./glass/castle"
@@ -38,11 +39,13 @@ import { createPart, preloadGlass, restGlass } from "./glass/part"
 import { createRealmsView } from "./champions/realms"
 import { createGroundsView } from "./grounds"
 import {
-  BOSS_STANDS,
+  actsItsEnd,
+  goesTo,
   isAsleep,
   isUnbroken,
   runsOn,
   sitsDown,
+  standsFor,
 } from "./moments/bossEnd"
 import { createHollowFigure } from "./hollow"
 import type { Corner } from "./hud/clear"
@@ -115,6 +118,7 @@ const createFoeView = (foe: Foe) => {
   let time = 0
   /** For how many steps it has let nobody bounce on it. */
   let fedFor = 0
+  let breath: ReturnType<typeof breatheLast> | null = null
 
   return {
     view,
@@ -203,6 +207,15 @@ const createFoeView = (foe: Foe) => {
       const far = 2 + part * 6
       view.x = Math.round(part * STANDS_SHAKES) % 2 ? far : -far
     },
+    /** The same, of a lord that has something to do then. It does a step of that. */
+    act(grid: Room["grid"], isFrozen: boolean) {
+      breath ??= breatheLast(foe)
+      if (!isFrozen) breath.step(grid)
+      figure.step(breath.last, isFrozen)
+    },
+    drawAct(alpha: number) {
+      if (breath) figure.draw(breath.last, alpha)
+    },
     scatter: figure.scatter,
     destroy() {
       sign?.over.destroy({ children: true })
@@ -276,6 +289,10 @@ type Fallen = {
   force: number
   /** In so many steps it falls apart. */
   stands: number
+  lasts: number
+  isActing: boolean
+  /** It isn't broken, as it is a part of the window then. */
+  isGoing: boolean
 }
 
 /**
@@ -400,10 +417,14 @@ export const createFoesView = (
             isBeaten ||
             (!!kindOf(foe.kind).isBoss &&
               isWon(run.rooms[run.at]) &&
-              !isUnbroken(foe.kind) &&
-              !runsOn(foe.kind))
-          const stands = isEnd ? BOSS_STANDS : 0
-          fallen.push({ foeView, direction, force, stands })
+              (actsItsEnd(foe.kind) ||
+                (!isUnbroken(foe.kind) && !runsOn(foe.kind))))
+          const lasts = standsFor(foe.kind)
+          const stands = isEnd ? lasts : 0
+          const isActing = isEnd && actsItsEnd(foe.kind)
+          const isGoing = isActing && !!goesTo(foe.kind)
+          const how = { direction, force, stands, lasts, isActing, isGoing }
+          fallen.push({ foeView, ...how })
           if (isEnd) foeView.falter(0)
           else foeView.shatter(direction, isFlashing(), force, crowd)
         } else foeView.destroy()
@@ -421,13 +442,16 @@ export const createFoesView = (
         }
       }
       if (run.events.some(({ type }) => type === "hunter")) prepareHunter(run)
+      for (const { foeView, isActing, stands } of fallen)
+        if (isActing && stands > 0) foeView.act(grid, run.freeze > 0)
       if (!isHere || run.freeze === 0) {
         fallen = fallen.filter((one) => {
           const { foeView, direction, force } = one
           if (isHere && one.stands > 0) {
             one.stands -= 1
-            foeView.falter(1 - one.stands / BOSS_STANDS)
-            if (one.stands === 0)
+            if (!one.isActing) foeView.falter(1 - one.stands / one.lasts)
+            if (one.stands === 0 && one.isGoing) foeView.view.visible = false
+            else if (one.stands === 0)
               foeView.shatter(direction, isFlashing(), force, 0)
             return true
           }
@@ -500,6 +524,8 @@ export const createFoesView = (
         const layer = isOver ? over : all
         if (foeView.view.parent !== layer) layer.addChild(foeView.view)
       }
+      for (const { foeView, isActing, stands } of fallen)
+        if (isActing && stands > 0) foeView.drawAct(alpha)
       for (const foe of comingTo(run)) {
         const foeView = viewOf(foe)
         if (isAway(foe, foeView)) continue
