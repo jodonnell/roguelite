@@ -129,6 +129,8 @@ export type FoeGlass = Readonly<{
    * So it isn't flooded with red, and doesn't tremble by itself as it winds up.
    */
   tells?: boolean
+  /** Whether it hangs in the air now: then what reaches down from it doesn't lift it. */
+  hovers?: (foe: Foe) => boolean
   /** How far it is squashed by blows and falls. Most foes do that by 1. */
   gives?: number
   /** Its parts are drawn larger than they are in a room. */
@@ -885,7 +887,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         joint.view.tint = isFending && flashSteps === 0 ? FENDING : 0xffffff
       }
       // It stands on its feet, or on whatever else is lowest.
-      root.y -= Math.max(0, edges(false).bottom - y)
+      if (!glass.hovers?.(foe))
+        root.y -= Math.max(0, edges(false).bottom - y)
       const shade = Math.round(255 * (isBlamed ? 1 : light))
       root.tint =
         (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.7))

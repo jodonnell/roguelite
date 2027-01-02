@@ -18,7 +18,12 @@ const BRASS = "#e39a35"
 const CHALK = "#ff5a3c"
 const WOOL = ["#3f6ab8", "#c8b89c", "#2c4a94"]
 /** So much of a bell rope hangs out under whoever holds it. */
-const ROPE_END = 34
+const ROPE_END = 22
+/** It is held so high over the feet of whoever hangs on it. */
+const HELD_AT = 182
+/** And the wool begins over the paw that holds it. */
+const WOOL_LONG = 290
+const WOOL_BANDS = 11
 const DASH = 44
 const CHALK_SPEED = 45
 
@@ -52,8 +57,12 @@ const drawBellRope = (g: Graphics, foe: Foe, grid: Grid, alpha: number) => {
   const low = isLeft ? foe.homeY : y + ROPE_END
   const swing = isLeft ? Math.sin(foe.moodSteps * 0.09) * 16 : 0
   const bottom = isLeft ? beam.x + swing : x
+  // It is held up there, and hangs straight down from that paw.
+  const held = isLeft
+    ? 1
+    : Math.max(0.1, (y - HELD_AT - beam.y) / (low - beam.y))
   const at = (part: number): Place => ({
-    x: beam.x + (bottom - beam.x) * part * part,
+    x: beam.x + (bottom - beam.x) * Math.min(1, part / held) ** 2,
     y: beam.y + (low - beam.y) * part,
   })
   const line = (first: number, last: number) => {
@@ -64,13 +73,29 @@ const drawBellRope = (g: Graphics, foe: Foe, grid: Grid, alpha: number) => {
   g.stroke({ color: INK, width: 14, cap: "round", join: "round" })
   line(0, 1)
   g.stroke({ color: LACE[1], width: 7, cap: "round" })
-  const wool = Math.min(1, 150 / (low - beam.y))
-  for (let i = 0; i < 6; i += 1) {
-    line(1 - wool + (wool * i) / 6, 1 - wool + (wool * (i + 1)) / 6)
+  const wool = Math.min(1, WOOL_LONG / (low - beam.y))
+  for (let i = 0; i < WOOL_BANDS; i += 1) {
+    line(
+      1 - wool + (wool * i) / WOOL_BANDS,
+      1 - wool + (wool * (i + 1)) / WOOL_BANDS,
+    )
     g.stroke({ color: INK, width: 21 })
-    line(1 - wool + (wool * i) / 6, 1 - wool + (wool * (i + 1)) / 6)
+    line(
+      1 - wool + (wool * i) / WOOL_BANDS,
+      1 - wool + (wool * (i + 1)) / WOOL_BANDS,
+    )
     g.stroke({ color: WOOL[i % 3], width: 13 })
   }
+  // Its end is a tassel.
+  const end = at(1)
+  g.circle(end.x, end.y, 9)
+    .moveTo(end.x - 5, end.y + 6)
+    .lineTo(end.x + 5, end.y + 6)
+    .lineTo(end.x + 10, end.y + 26)
+    .lineTo(end.x - 10, end.y + 26)
+    .closePath()
+    .fill(BRASS)
+    .stroke({ color: INK, width: 5, join: "round" })
   g.circle(beam.x, beam.y + 4, 13)
     .fill(BRASS)
     .stroke({ color: INK, width: 5 })

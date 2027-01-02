@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
+import { SHUTS_EARS_AT } from "@/src/sim/foes/eavesdropper"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -56,6 +57,43 @@ describe("the eavesdropper", () => {
     expect(gossipOf(run).y).toBeGreaterThan(run.hero.y - run.hero.height - CELL)
   })
 
+  it("swings back before it shouts, and ahead with it", () => {
+    const run = runIn(ROOM)
+    const { homeX } = gossipOf(run)
+    playUntil(run, () => gossipOf(run).moodSteps === SHUTS_EARS_AT)
+    const { facing, x } = gossipOf(run)
+    expect((x - homeX) * facing).toBeLessThan(0)
+    playUntil(run, () => gossipOf(run).mood === "rest", {}, 90)
+    expect((gossipOf(run).x - homeX) * facing).toBeGreaterThan(0)
+  })
+
+  it("shouts to where the hero was as it shut its ears", () => {
+    const run = runIn(ROOM)
+    const { hero } = run
+    playUntil(run, () => gossipOf(run).moodSteps === SHUTS_EARS_AT)
+    const { x, y } = hero
+    const wasLeft = x < gossipOf(run).x
+    hero.x = wasLeft ? 17 * CELL : 3 * CELL
+    playUntil(run, () => hootOf(run) !== undefined, {}, 30)
+    const hoot = hootOf(run)
+    expect(hoot && hoot.vx < 0).toBe(wasLeft)
+    playUntil(run, ({ shots }) => shots.every(({ isEcho }) => isEcho), {}, 120)
+    expect(Math.abs((hootOf(run)?.x ?? x) - x)).toBeLessThan(4 * CELL)
+    expect(hero.y).toBe(y)
+    expect(hero.health).toBe(run.stats.health)
+  })
+
+  it("hurts nobody with its body, only with its shout", () => {
+    const run = runIn(ROOM)
+    playUntil(run, () => hootOf(run) !== undefined)
+    run.shots = []
+    const { x, y } = gossipOf(run)
+    Object.assign(run.hero, { x, y })
+    play(run, {}, 1)
+    expect(gossipOf(run).mood).toBe("strike")
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
   it("shouts at the hero, and nothing comes back if that hits", () => {
     const run = shouting()
     playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 90)
@@ -90,12 +128,13 @@ describe("the eavesdropper", () => {
     const isClose = () => {
       const hoot = hootOf(run)
       return (
-        !!hoot && Math.hypot(hoot.x - run.hero.x, hoot.y - run.hero.y) < 130
+        !!hoot && Math.hypot(hoot.x - run.hero.x, hoot.y - run.hero.y) < 170
       )
     }
     playUntil(run, isClose, {}, 90)
     run.hero.facing = gossipOf(run).x < run.hero.x ? -1 : 1
-    playUntil(run, () => hootOf(run)?.isEcho === true, { attack: true }, 20)
+    const isBack = () => !hootOf(run) || hootOf(run)?.isEcho === true
+    playUntil(run, isBack, { attack: true }, 20)
     playUntil(run, () => gossipOf(run).attack === "startled", {}, 120)
     expect(gossipOf(run).health).toBeLessThan(health)
     expect(run.hero.health).toBe(run.stats.health)
