@@ -74,6 +74,13 @@ const WINDUPS: Sounds = {
     const spring = { after: 0.58, attack: 0.16, length: 0.06, loud: 0.2 }
     tone(synth, { from: 330, to: 660, ...spring })
   },
+  /** He is asleep on his feet: a long yawn that goes up, and boards that give way. */
+  topple(synth) {
+    const yawn = { attack: 0.42, length: 0.36, loud: 0.3, cutoff: 1000 }
+    tone(synth, { type: "sawtooth", from: 147, to: 294, ...yawn })
+    for (const after of [0.1, 0.34, 0.54])
+      creak(synth, { from: 150, to: 230, after, length: 0.14, loud: 0.26 })
+  },
 }
 
 const STRIKES: Sounds = {
@@ -92,6 +99,8 @@ const STRIKES: Sounds = {
     noise(synth, { from: 500, to: 1500, attack: 0.03, length: 0.16, loud: 0.3 })
     jingle(synth, 4, 0.14, 0.05)
   },
+  topple: (synth) =>
+    noise(synth, { from: 300, to: 900, attack: 0.16, length: 0.08, loud: 0.4 }),
 }
 
 const ANTICS: Sounds = {
@@ -101,17 +110,38 @@ const ANTICS: Sounds = {
     mumble(synth, { pitch: 196, syllables: 4, loud: 0.3, cutoff: 1100 })
     thump(later(synth, 0.3), 70, 0.5)
   },
-  /** It gets very quiet, and a shell has come to one's own ear: this is when to strike. */
-  listens(synth) {
-    breath(synth, { from: 300, to: 640, attack: 0.5, length: 0.5, loud: 0.3 })
-    bell(synth, { pitch: 784, length: 0.9, loud: 0.17, bent: 0.004 })
-    bell(synth, { pitch: 1175, after: 0.12, length: 0.9, loud: 0.12 })
+  /** Blows enough. All of his brass rings. */
+  dazed(synth) {
+    bell(synth, { pitch: 440, length: 1.3, loud: 0.3, bent: 0.03 })
+    jingle(synth, 6, 0.3, 0.07)
   },
-  wonders: (synth) =>
-    squeak(synth, { from: 392, to: 880, length: 0.14, loud: 0.34 }),
-  shrugs(synth) {
-    mumble(synth, { pitch: 131, syllables: 2, loud: 0.24, cutoff: 800 })
-    breath(synth, { from: 520, to: 240, after: 0.3, length: 0.3, loud: 0.2 })
+  yawns(synth) {
+    const yawn = { attack: 0.2, length: 0.4, loud: 0.2, cutoff: 800 }
+    tone(synth, { type: "sawtooth", from: 220, to: 110, ...yawn })
+    breath(synth, { from: 600, to: 260, after: 0.3, length: 0.4, loud: 0.2 })
+  },
+  /** He counts, and each is deeper than the one before. */
+  one(synth) {
+    bleat(synth, 466, 0, 0.16)
+    mumble(synth, { pitch: 165, syllables: 1, loud: 0.3, cutoff: 900 })
+    bell(synth, { pitch: 659, length: 0.9, loud: 0.2 })
+  },
+  two(synth) {
+    bleat(synth, 415, 0, 0.16)
+    mumble(synth, { pitch: 139, syllables: 1, loud: 0.3, cutoff: 800 })
+    bell(synth, { pitch: 587, length: 1.1, loud: 0.22 })
+  },
+  /** All of him, on the boards. */
+  falls(synth) {
+    thump(synth, 58, 0.8, 0.4)
+    knock(synth, { pitch: 110, after: 0.05, loud: 0.3 })
+    bell(synth, {
+      pitch: 196,
+      after: 0.08,
+      length: 0.8,
+      loud: 0.24,
+      bent: 0.03,
+    })
   },
   /** All of it goes in at the wide end. */
   deafened(synth) {
@@ -126,16 +156,11 @@ const ANTICS: Sounds = {
     breath(synth, { from: 620, to: 260, after: 0.66, length: 0.5, loud: 0.22 })
     bell(synth, { pitch: 523, after: 0.1, length: 1.4, loud: 0.12 })
   },
-  loses: (synth) =>
-    mumble(synth, { pitch: 220, syllables: 5, loud: 0.26, cutoff: 1200 }),
-  counts: (synth) =>
-    mumble(synth, { pitch: 147, syllables: 1, loud: 0.26, cutoff: 800 }),
   cracks(synth) {
     bell(synth, { pitch: 294, length: 0.8, loud: 0.3, bent: 0.05 })
     jingle(synth, 6, 0.2, 0.07)
     mumble(synth, { pitch: 247, syllables: 3, loud: 0.24, cutoff: 1300 })
   },
-  leaps: (synth) => bleat(synth, vary(523, 0.08), 0, 0.14),
   /** It goes off, and hears nobody else, and nobody else is heard. */
   rings(synth) {
     for (const after of beats(16, 1.3)) {

@@ -1,16 +1,11 @@
 import type { Box, Direction } from "@/src/sim/body"
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { clamp } from "@/src/sim/between"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { Foe, Part } from "./foe"
-import { earBox, setVigil, sideOf, vigilOf } from "./insomniarchEars"
-import {
-  isComing,
-  sendSheep,
-  sheepIn,
-  snuffClocks,
-  throwAlarm,
-} from "./insomniarchNight"
+import { loudestIn, setVigil, sideOf, vigilOf } from "./insomniarchEars"
+import { sendSheep, snuffClocks, throwAlarm } from "./insomniarchNight"
 
 type Attack = Readonly<{
   windupSteps: number
@@ -57,12 +52,9 @@ export const walkTo = (foe: Foe, run: Run, x: number, speed: number) => {
   foe.vy = 0
 }
 
-/** The newest that he has heard is where he goes, unless he has made up his mind. */
-const followNoise = (foe: Foe, part: number) => {
-  const { heard } = vigilOf(foe)
-  if (heard === null || part > IS_SET) return
-  foe.aimX = heard
-  setVigil(foe, { heard: null })
+/** He goes after what is loudest, until he has made up his mind. */
+const followNoise = (foe: Foe, run: Run, part: number) => {
+  if (part <= IS_SET) foe.aimX = loudestIn(run)
 }
 
 const standBy = (foe: Foe, run: Run, near: number, far: number) => {
@@ -80,7 +72,7 @@ const standBy = (foe: Foe, run: Run, near: number, far: number) => {
 const snuff: Attack = {
   windupSteps: 68,
   warn(foe, run, part) {
-    followNoise(foe, part)
+    followNoise(foe, run, part)
     standBy(foe, run, POLE.near, POLE.far)
     const { cone } = vigilOf(foe)
     const from = cone ?? { x: foe.x, y: foe.y - HANGS }
@@ -99,20 +91,20 @@ const snuff: Attack = {
     }
     return foe.moodSteps >= SNUFF_STRIKE
   },
-  restSteps: 64,
+  restSteps: 34,
 }
 
 const crook: Attack = {
   windupSteps: 62,
   warn(foe, run, part) {
-    followNoise(foe, part)
+    followNoise(foe, run, part)
     standBy(foe, run, 1.6 * CELL, 3 * CELL)
   },
   strike(foe) {
     foe.vx = 0
     return foe.moodSteps >= CROOK_STEPS
   },
-  restSteps: 60,
+  restSteps: 30,
 }
 
 /** They come from so far that one can see them, past him if the hero is right there. */
@@ -131,23 +123,19 @@ const sheep: Attack = {
   },
   strike(foe, run) {
     foe.vx = 0
-    const { sent, heard } = vigilOf(foe)
+    const { sent } = vigilOf(foe)
     const all = COUNT[foe.cracks]
-    if (heard !== null) return true
     if (foe.moodSteps % SHEEP_EVERY === 1 && sent < all) {
       sendOne(foe, run)
       setVigil(foe, { sent: sent + 1 })
-      antic(foe, run, "counts")
     }
-    return sent >= all && !sheepIn(run).some((one) => isComing(run, one))
+    return foe.moodSteps >= all * SHEEP_EVERY
   },
-  restSteps: 30,
+  restSteps: 20,
 }
 
-/** Where they come down beside the hero. */
-const ASIDE = [-1.3 * CELL, 3.4 * CELL]
-/** The first time he only throws one. */
-const CLOCKS = [1, 2, 2]
+/** One comes down on the hero, and one where many would run to. */
+const ASIDE = [0, 3.2 * CELL]
 const clocks: Attack = {
   windupSteps: 62,
   warn(foe) {
@@ -156,7 +144,7 @@ const clocks: Attack = {
   strike(foe, run) {
     foe.vx = 0
     const which = (foe.moodSteps - 1) / 9
-    if (which in ASIDE && which < CLOCKS[foe.cracks]) {
+    if (which in ASIDE) {
       const side = sideOf(foe, run.hero.x)
       const { left, right } = edgesOf(run)
       const x = clamp(run.hero.x + side * ASIDE[which], left, right)
@@ -168,11 +156,84 @@ const clocks: Attack = {
   restSteps: 26,
 }
 
+/** He has turned for the last time, and sways on the spot. */
+const SWAYS_FROM = 0.3
+const TOPPLES = 15
+/** So long he is, from his feet to his cap. */
+export const LENGTH = 360
+/** Where along him it hurts to be under him, and half as thick as he is. */
+const ALONG = [0.2, 0.44, 0.72, 1]
+const THICK = 72
+/** His middle is so high as he lies there. */
+const HIGH = 106
+/** He leans back so far before he comes down. */
+const LEANS = -0.32
+/** It hurts to be under him from here on, and never to be behind him. */
+const IS_COMING = 0.35
+
+/** He is so tired that he falls over, with all his length. */
+const topple: Attack = {
+  windupSteps: 78,
+  warn(foe, run, part) {
+    foe.vx = 0
+    if (part < SWAYS_FROM) foe.facing = sideOf(foe, loudestIn(run))
+  },
+  strike(foe, run) {
+    foe.vx = 0
+    if (foe.moodSteps < TOPPLES) return false
+    const x = foe.x + foe.facing * LENGTH * 0.6
+    run.events.push({
+      type: "antic",
+      foe: foe.kind,
+      what: "falls",
+      x,
+      y: foe.y,
+    })
+    return true
+  },
+  restSteps: 110,
+}
+/** And so long it takes him to get up again. */
+const GETS_UP = 16
+/** He lies on his face. */
+export const isFlat = ({ attack, mood, moodSteps }: Foe) =>
+  attack === "topple" &&
+  mood === "rest" &&
+  moodSteps < topple.restSteps - GETS_UP
+
+/** What of him comes down, or lies there. */
+const lengthOf = (foe: Foe): readonly Part[] => {
+  const { mood, moodSteps } = foe
+  const since =
+    mood === "strike"
+      ? moodSteps / TOPPLES
+      : (topple.restSteps - moodSteps) / GETS_UP
+  // He falls faster and faster, and is up again quickly.
+  const part = mood === "strike" ? since * (0.22 + 0.78 * since) : since ** 3
+  const down = clamp(part, 0, 1)
+  const turn =
+    mood === "strike"
+      ? LEANS + down * (Math.PI / 2 - LEANS)
+      : (down * Math.PI) / 2
+  return ALONG.map((along) => {
+    const x = foe.x + foe.facing * sinOf(turn) * LENGTH * along
+    const y = foe.y - HIGH - cosOf(turn) * LENGTH * along
+    const box = {
+      left: x - THICK,
+      right: x + THICK,
+      top: y - THICK,
+      bottom: y + THICK,
+    }
+    return { box, hurts: mood === "strike" && turn > IS_COMING }
+  })
+}
+
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   snuff,
   crook,
   sheep,
   clocks,
+  topple,
 }
 
 /** How far the crook has gone along the floor, if it does. */
@@ -187,21 +248,22 @@ const BOWS: Readonly<Record<string, number>> = {
   "windup snuff": -50,
   "strike snuff": 80,
   "rest snuff": 110,
+  "windup topple": -130,
   "windup crook": -80,
   "strike crook": 10,
   "rest crook": 100,
   "rest deaf": -80,
   "rest crack": -45,
   "rest doze": 120,
+  "rest tired": 44,
 }
-const HEAD = { half: 142, high: 186, up: 290, drops: 190, leans: 110 }
+const HEAD = { half: 142, high: 186, up: 290 }
 
 /** His head, with an ear on either side of it. */
 const headOf = (foe: Foe): Box => {
-  const { lean } = vigilOf(foe)
-  const bow = (BOWS[`${foe.mood} ${foe.attack}`] ?? 0) + lean * HEAD.leans
+  const bow = BOWS[`${foe.mood} ${foe.attack}`] ?? 0
   const x = foe.x + foe.facing * bow
-  const bottom = foe.y - HEAD.up + lean * HEAD.drops
+  const bottom = foe.y - HEAD.up
   return {
     left: x - HEAD.half,
     right: x + HEAD.half,
@@ -210,11 +272,11 @@ const headOf = (foe: Foe): Box => {
   }
 }
 
-/** What he has beside his body: his head, an ear, the snuffer as it falls, or the crook. */
+/** What he has beside his body: his head, the snuffer as it falls, or the crook. */
 export const partsOf = (foe: Foe): readonly Part[] => {
-  const ear = earBox(foe)
+  const { attack, mood } = foe
+  if (attack === "topple" && mood !== "windup") return lengthOf(foe)
   const parts: Part[] = [{ box: headOf(foe), hurts: false }]
-  if (ear) parts.push({ box: ear, hurts: false })
   const { cone } = vigilOf(foe)
   if (foe.attack === "snuff" && foe.mood === "strike" && cone) {
     const { x, y } = cone
