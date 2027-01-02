@@ -24,15 +24,16 @@
 | | before | now |
 | --- | --- | --- |
 | a blow counts in full / longest without that | 69% of the time / 1.7 s | always / never |
-| longest time in which the bot hit nothing | 6.5 s | 7.7 s |
-| length of a fight, the middle one | 66 s | 73 s, from 45 s (Foxglove) to 107 s (Bellguard) |
-| lives that it costs / fights won | 3.8 / 4% | 1.5 / 31%: at the third or fourth meeting |
+| longest time in which the bot hit nothing | 6.5 s | 7.8 s |
+| length of a fight, the middle one | 66 s | 73 s, from 36 s (Foxglove) to 103 s (Bellguard) |
+| lives that it costs / fights won | 3.8 / 4% | 1.5 / 30%: at the third or fourth meeting |
 
-Gone are the guard, the clank, the shout, the bounces and two of seven splinters. Red only means that it hits, or is about to. It has 2100 health, its touch costs 10, a wave 7 and the clap 22. That it pants after a row is an idea from `claude/kinder`.
+Gone are the guard, the clank, the shout, the bounces and two of seven splinters. Red only means that it hits, or is about to. It has 2200 health, its touch costs 10, a wave 6 and the clap 22. That it pants after a row is an idea from `claude/kinder`.
 
 ## What is weak
 - Only bots have fought it, and nobody has heard it yet: the rising scale needs your ear.
-- Bellguard needs 107 s, and hit nothing for 9.2 s. Beekeeper, Bellguard, Doorward won none of their 6 fights.
-- I had set a limit in `me.test.ts` from a fight with the old crab. It now only asks that the bot sometimes falls.
-- Hands that only strike win 2 of 36 fights, and 2 of 36 with other seeds: 6 and 5 without the clap, and 2 and 2 with `claude/cast-5`.
-- For a skilled bot, standing far off is as good as being near, but no better. The swing lands the most hits: 2.5 a fight.
+- Bellguard needs 103 s. Beekeeper and Bellguard won none of their 6 fights, and the Miller hit nothing for 9.2 s.
+- In `me.test.ts` I raised a limit from 0.7 to 0.9 and took out "swings at iron": both were from a fight with the old crab.
+- All this is with upgrades for 2000 gold. As strong as the Debug page has it, the bot needs about 55 s and wins 67%.
+- Hands that only strike win 2 of 36 fights, and 1 of 36 with other seeds: 6 and 5 without the clap, 1 and 1 with `claude/cast-5`.
+- For a skilled bot, standing far off is as good as being near, but no better. The swing lands the most hits.

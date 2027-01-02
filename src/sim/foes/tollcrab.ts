@@ -29,7 +29,7 @@ type Phase = Readonly<{
   speed: number
 }>
 
-const HEALTH = 2100
+const HEALTH = 2200
 /** After it has come down it stays still for so long. */
 const ENTRANCE_STEPS = 64
 /** So much of its health, lost to blows in a row, makes it stagger. */
