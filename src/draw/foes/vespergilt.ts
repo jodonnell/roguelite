@@ -23,8 +23,8 @@ import {
   LACES,
   lacesOf,
 } from "../hunter/purse"
-import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { againIn, POSES } from "./vespergiltPoses"
 
 const PLUM = "#4d2182"
 const PLUM_DEEP = "#140836"
@@ -426,9 +426,12 @@ const keptFrom = (before: number) => ({
   looks: KEEPSAKES,
   wears: ({ hoard }: Foe) => hoard?.kept.at(-1 - before)?.hero,
 })
-/** What it throws is in its hand first, and then not there until it is back. */
+/**
+ * What it throws is in its hand first, and then not there until it is back. Within a go
+ * the throw has poses of its own, and a longer name.
+ */
 const isThrown = ({ attack, mood }: Foe) =>
-  attack === "throw" && mood !== "rest"
+  !!attack?.startsWith("throw") && mood !== "rest"
 const onHead = keptFrom(0)
 const held: FoeGlass["parts"][string] = {
   ...onHead,
@@ -454,60 +457,6 @@ const trophy = (
 /** How much smaller those are than the one on its head. */
 const SMALLER = -0.36
 const SMALL = { wide: SMALLER, tall: SMALLER }
-
-const HIDDEN = { wide: -1, tall: -1 }
-/** Without what only its own shape has: the parts are there, and very small. */
-const AS_BAT = {
-  belly: { y: 10, wide: -0.52, tall: -0.62 },
-  laces: { y: 10, wide: -0.52, tall: -0.62 },
-  ruff: { y: 30, wide: -0.5, tall: -0.5 },
-  head: { y: 62, wide: -0.48, tall: -0.48 },
-  nearWing: { ...HIDDEN, y: 40 },
-  farWing: { ...HIDDEN, y: 40 },
-  waist: { y: 8, wide: -0.5, tall: -0.76 },
-  lining: HIDDEN,
-  nearCord: { y: 28, wide: -0.4, tall: -0.4 },
-  farCord: { y: 28, wide: -0.4, tall: -0.4 },
-  nearHand: HIDDEN,
-  farHand: HIDDEN,
-}
-const AS_ITSELF = {
-  nearSail: { wide: -1, tall: -1 },
-  farSail: { wide: -1, tall: -1 },
-  lining: { wide: -0.86, tall: -0.3 },
-}
-
-/** Its head before it, and all else behind. */
-const RUSHES = {
-  pose: {
-    ...AS_ITSELF,
-    all: { turn: 1.34, x: 6, tall: 0.02 },
-    head: { turn: -1.14, x: 2, y: 2 },
-    nearWing: { turn: -0.2, wide: -0.26 },
-    farWing: { turn: 0.2, wide: -0.26 },
-    nearEar: { turn: -1 },
-    farEar: { turn: -1.5, x: -8 },
-    nearHand: { y: -66, x: 10, turn: 1.3 },
-    farHand: { y: -70, x: -4, turn: -1.4 },
-  },
-  steps: 4,
-}
-
-/** All shut at once. */
-const SNAPS = {
-  pose: {
-    ...AS_ITSELF,
-    all: { wide: 0.06 },
-    lining: { wide: -0.3, tall: 0.05 },
-    nearWing: { turn: -0.24, x: 8 },
-    farWing: { turn: 0.24, x: -8 },
-    nearHand: { x: 6, y: -8 },
-    farHand: { x: -6, y: -8 },
-    head: { y: 10 },
-  },
-  steps: 9,
-  ease: creep,
-}
 
 /** A plaster on its brow, once it has lost half of its health. */
 const plaster: Glass = [
@@ -543,6 +492,10 @@ const goesAs = (foe: Foe): "tired" | null =>
 /** It is on all fours, and has hands and eyes for its coins alone. */
 const isGathering = ({ attack, mood }: Foe) =>
   attack === "stung" && mood === "rest"
+
+/** Head down over the hero it swings, as on a rope. */
+const hangsOver = ({ attack, mood }: Foe) =>
+  attack === "drop" && mood === "windup"
 
 /** Where its middle is over its feet, whichever shape it has. */
 const middleOf = ({ height }: Foe) => -height / 2 / SCALE
@@ -623,6 +576,7 @@ export const vespergilt: FoeGlass = {
         idle: smirk,
         windup: open(7),
         "windup baits": smirk,
+        rest: pants,
         strike: open(10),
         "rest stung": open(8),
         "idle tired": pants,
@@ -635,224 +589,9 @@ export const vespergilt: FoeGlass = {
     },
     ruff: { at: [0, -20], late: 0.06, glass: ruff },
   },
-  acts: (foe) => goesAs(foe) ?? foe.attack,
-  poses: {
-    idle: { pose: AS_BAT, steps: 16 },
-    // It hangs in the air like something wet.
-    "idle tired": {
-      pose: {
-        ...AS_BAT,
-        head: { ...AS_BAT.head, y: 74, turn: 0.1 },
-        nearEar: { turn: -0.9 },
-        farEar: { turn: 0.9 },
-        farSail: { turn: 0.34 },
-        nearSail: { turn: -0.34 },
-      },
-      steps: 24,
-    },
-    // Out of the bat it folds up, head first, and stands there in its cloak.
-    windup: { pose: AS_ITSELF, steps: 30, ease: creep },
-    "windup dons": {
-      pose: {
-        ...AS_ITSELF,
-        lining: { wide: -0.5, tall: -0.1 },
-        nearWing: { turn: 0.55 },
-        farWing: { turn: -0.55 },
-        nearHand: { x: -34, y: -24, turn: 0.6 },
-        farHand: { x: 34, y: -24, turn: -0.6 },
-      },
-      steps: 46,
-      ease: overshoot,
-    },
-    "idle stands": { pose: AS_ITSELF, steps: 12 },
-    // Low, with its head before it and the cloak drawn in behind.
-    "windup rush": {
-      pose: {
-        ...AS_ITSELF,
-        all: { turn: 1.02, x: -8 },
-        head: { turn: -0.86, x: 2, y: 4 },
-        nearWing: { turn: -0.12, wide: -0.12 },
-        farWing: { turn: 0.12, wide: -0.12 },
-        nearEar: { turn: -0.5 },
-        farEar: { turn: -0.5 },
-      },
-      steps: 24,
-      ease: creep,
-    },
-    // It digs its heels in, and its cloak flies on without it.
-    "windup turns": {
-      pose: {
-        ...AS_ITSELF,
-        all: { turn: -0.62, x: -10, tall: -0.06 },
-        head: { turn: 0.5, x: 6, y: 2 },
-        nearWing: { turn: 0.9, x: -6 },
-        farWing: { turn: 0.5, x: -4 },
-        nearHand: { x: -40, y: -34, turn: 0.7 },
-        farHand: { x: 30, y: -52, turn: -0.9 },
-        nearEar: { turn: 0.5 },
-        farEar: { turn: 0.5 },
-      },
-      steps: 9,
-      ease: overshoot,
-    },
-    "strike rush": RUSHES,
-    "strike turns": RUSHES,
-    "windup purse": {
-      pose: {
-        ...AS_ITSELF,
-        lining: {},
-        nearWing: { turn: 1.36, x: -20, y: 2, tall: -0.12 },
-        farWing: { turn: -1.36, x: 20, y: 2, tall: -0.12 },
-        nearHand: { x: -78, y: -42, turn: 0.5 },
-        farHand: { x: 78, y: -42, turn: -0.5 },
-        head: { y: 4, turn: 0.04 },
-        nearEar: { turn: -0.2 },
-        farEar: { turn: 0.2 },
-      },
-      steps: 26,
-      ease: easeOut,
-    },
-    // Its cloak is open, but both hands are before the gold.
-    "windup baits": {
-      pose: {
-        ...AS_ITSELF,
-        nearWing: { turn: 1.1, x: -16, y: 2, tall: -0.12 },
-        farWing: { turn: -1.1, x: 16, y: 2, tall: -0.12 },
-        nearHand: { x: 24, y: -4, turn: -0.5 },
-        farHand: { x: -24, y: -12, turn: 0.5 },
-        head: { y: 6, turn: 0.16 },
-      },
-      steps: 16,
-      ease: easeOut,
-    },
-    // Somebody has struck its hands, and it has them by the sleeve.
-    "windup bites": {
-      pose: {
-        ...AS_ITSELF,
-        all: { wide: 0.1, tall: -0.08 },
-        nearWing: { turn: 1.5, x: -22, y: -4 },
-        farWing: { turn: -1.5, x: 22, y: -4 },
-        nearHand: { x: -60, y: -70, turn: 0.9 },
-        farHand: { x: 60, y: -70, turn: -0.9 },
-        head: { y: -4 },
-        nearEar: { turn: -0.4 },
-        farEar: { turn: 0.4 },
-      },
-      steps: 8,
-      ease: easeOut,
-    },
-    "strike purse": SNAPS,
-    "strike bites": SNAPS,
-    // It hangs over whom it is after, as one does who has slept like that all day.
-    "windup drop": {
-      pose: {
-        ...AS_ITSELF,
-        all: { turn: Math.PI },
-        head: { turn: -0.1 },
-        nearWing: { turn: 0.04 },
-        farWing: { turn: -0.04 },
-      },
-      steps: 34,
-      ease: easeOut,
-    },
-    "strike drop": {
-      pose: {
-        ...AS_ITSELF,
-        all: { turn: Math.PI, wide: -0.1, tall: 0.04 },
-        nearWing: { turn: -0.1 },
-        farWing: { turn: 0.1 },
-        nearEar: { turn: -0.3 },
-        farEar: { turn: 0.3 },
-      },
-      steps: 3,
-    },
-    // It has taken something off itself, and swings it behind its head.
-    "windup throw": {
-      pose: {
-        ...AS_ITSELF,
-        all: { turn: -0.2, x: -6 },
-        head: { turn: 0.16 },
-        nearWing: { turn: 0.16 },
-        farWing: { turn: -1.9, x: 8, y: 6, wide: -0.1, tall: -0.1 },
-        farHand: { x: 84, y: -148, turn: -0.9 },
-        nearHand: { x: -8, y: -10 },
-      },
-      steps: 22,
-      ease: easeOut,
-    },
-    "strike throw": {
-      pose: {
-        ...AS_ITSELF,
-        all: { turn: 0.3, x: 8 },
-        head: { turn: -0.2, x: 4 },
-        nearWing: { turn: 0.3 },
-        farWing: { turn: -1.1, x: 8, y: 4, tall: -0.06 },
-        farHand: { x: 96, y: -34, turn: 0.1 },
-      },
-      steps: 4,
-      ease: overshoot,
-    },
-    // Upside down over whom it is after, with its seam wide open.
-    "windup rain": {
-      pose: {
-        ...AS_ITSELF,
-        all: { turn: Math.PI },
-        head: { turn: -0.1 },
-        lining: { wide: -0.45, tall: -0.1 },
-        nearWing: { turn: 0.5, x: -6 },
-        farWing: { turn: -0.5, x: 6 },
-      },
-      steps: 40,
-      ease: easeOut,
-    },
-    "strike rain": {
-      pose: {
-        ...AS_ITSELF,
-        all: { turn: Math.PI, tall: -0.05 },
-        lining: {},
-        nearWing: { turn: 1.1, x: -14, tall: -0.1 },
-        farWing: { turn: -1.1, x: 14, tall: -0.1 },
-        nearHand: { x: -50, y: -30, turn: 0.5 },
-        farHand: { x: 50, y: -30, turn: -0.5 },
-      },
-      steps: 8,
-      ease: overshoot,
-    },
-    strike: { pose: AS_ITSELF, steps: 4 },
-    rest: {
-      pose: {
-        ...AS_ITSELF,
-        all: { turn: 0.1 },
-        head: { turn: 0.2, y: 8, x: 4 },
-        nearWing: { turn: 0.14 },
-        farWing: { turn: -0.1 },
-        nearEar: { turn: -0.2 },
-        farEar: { turn: 0.22 },
-        nearHand: { y: 20, turn: -0.5 },
-        farHand: { y: 26, turn: 0.6 },
-      },
-      steps: 20,
-      ease: easeOut,
-    },
-    // Its seam is open, its cloak trails behind, and its nose is at the floor.
-    "rest stung": {
-      pose: {
-        ...AS_ITSELF,
-        all: { turn: 1.32, x: -6 },
-        lining: { wide: -0.66, tall: -0.3 },
-        head: { turn: -0.8, x: 10, y: 4 },
-        nearWing: { turn: 0.42, wide: -0.1 },
-        farWing: { turn: 0.16, wide: -0.1 },
-        nearEar: { turn: -0.5 },
-        farEar: { turn: -0.2 },
-        nearHand: { x: 52, y: -70, turn: 0.9 },
-        farHand: { x: 50, y: -112, turn: 0.1 },
-      },
-      steps: 9,
-      ease: overshoot,
-    },
-    "rest sheds": { pose: AS_BAT, steps: 28, ease: creep },
-  },
+  tells: true,
+  acts: (foe) => goesAs(foe) ?? againIn(foe) ?? foe.attack,
+  poses: POSES,
   stirs({ foe, time }): Record<string, Record<string, number>> {
     const middle = middleOf(foe)
     const worn = {
@@ -893,6 +632,10 @@ export const vespergilt: FoeGlass = {
       }
     }
     const sway = Math.sin(time * 0.05)
+    // It draws its breath in for as long as it winds up, and pants as it rests.
+    const swell =
+      foe.mood === "windup" ? 0.09 * Math.min(1, foe.moodSteps / 50) : 0
+    const heave = foe.mood === "rest" ? Math.sin(foe.moodSteps * 0.3) * 0.05 : 0
     const isCounting = foe.attack === "stands"
     const opens =
       foe.attack === "purse" && foe.mood === "windup"
@@ -905,7 +648,12 @@ export const vespergilt: FoeGlass = {
     const parted = { turn: 0.1 * breath, x: 14 * breath, wide: 0.3 * breath }
     return {
       ...worn,
-      all: { y: middle + sway * 3 },
+      all: {
+        y: middle + sway * 3 - heave * 60,
+        wide: swell - heave * 0.6,
+        tall: swell + heave,
+        turn: hangsOver(foe) ? Math.sin(foe.moodSteps * 0.17) * 0.16 : 0,
+      },
       nearWing: {
         x: -parted.x,
         turn: sway * 0.03 + opens + parted.turn,

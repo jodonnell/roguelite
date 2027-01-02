@@ -82,9 +82,24 @@ const DESPERATE = 0.5
 const GOES_ON_WITHIN = 400
 /** Between two of a go it only gathers itself, and warns for a little less long. */
 const GATHERS = 8
-const QUICKER = 0.84
+export const QUICKER = 0.84
+/**
+ * For so long each of them warns. Its body tells of it in several moves, which the
+ * drawing fits into that time.
+ */
+export const WARNS = {
+  rush: 50,
+  /** It has rushed by, and skids as it turns round. So long one can get at it. */
+  turns: 38,
+  purse: 60,
+  /** Whoever strikes its hands has so long to get away. */
+  bites: 42,
+  drop: 64,
+  throw: 50,
+  /** Head down over the hero, until it lets the gold of the family fall. */
+  rain: 66,
+} as const
 /** The rush: it draws back low, and goes right through where the hero was. */
-const RUSH_WINDUP = 50
 /** From here on it no longer follows with its eyes, so one can get out of its way. */
 const RUSH_AIMED = 0.6
 /** By then it is down low. */
@@ -97,7 +112,6 @@ const RUSH_SLOPE = 0.55
 
 /** The purse: its cloak opens, and draws all in. Then it snaps shut. */
 const PURSE_NEAR = 250
-const PURSE_WINDUP = 60
 const PURSE_OPENS = 8
 /** So much it draws the hero to itself in each step. The slowest gets away from that. */
 const PURSE_PULL = 3
@@ -119,7 +133,6 @@ const PICKS = { aside: 46, over: 30 }
 const SEES_COINS = 700
 
 /** The visit from above: it goes up over the hero, waits, and comes down. */
-const DROP_WINDUP = 64
 const DROP_AIMED = 0.72
 const DROP_HEIGHT = 270
 const DROP_LEAST = 130
@@ -145,14 +158,10 @@ const RAINS = 6
 
 /** The throw: it takes something of an heir off itself, and has it fly there and back. */
 const THROW_FROM = 210
-const THROW_WINDUP = 50
 const THROW_STEPS = 10
 /** The second one comes so long after the first. */
 const THROW_AGAIN = 24
 const THROW_REST = 60
-
-/** It has rushed by, and skids as it turns round. So long one can get at it. */
-const TURN_WINDUP = 38
 
 /** It opens its cloak, and holds its hands before the gold. Then it opens that too. */
 const BAIT_STEPS = 50
@@ -160,11 +169,8 @@ const BAIT_STEPS = 50
 const BAIT_SEEN = 16
 /** It likes that the more, the more it has learned: so many times in ten, and one more each. */
 const BAITS_IN_TEN = 1
-/** Whoever strikes its hands has so long to get away. */
-const BITE_WINDUP = 42
 
 /** The rain: head down over the hero, it lets the gold of the family fall. */
-const RAIN_WINDUP = 66
 const RAIN_HEIGHT = 340
 const RAIN_LEAST = 300
 const RAIN_EVERY = 54
@@ -385,7 +391,7 @@ const aimRush = (foe: Foe, run: Run): number => {
 const rush = (foe: Foe, run: Run) => {
   const { grid } = run.rooms[run.at]
   if (foe.mood === "windup") {
-    const lasts = warnsFor(foe, RUSH_WINDUP)
+    const lasts = warnsFor(foe, WARNS.rush)
     const part = foe.moodSteps / lasts
     if (part <= RUSH_AIMED) {
       const y = aimRush(foe, run)
@@ -426,8 +432,8 @@ const turnBack = (foe: Foe, run: Run) => {
     return
   }
   slowDown(foe, 0.86)
-  if (foe.moodSteps <= TURN_WINDUP * RUSH_AIMED) aimRush(foe, run)
-  if (foe.moodSteps < TURN_WINDUP) return
+  if (foe.moodSteps <= WARNS.turns * RUSH_AIMED) aimRush(foe, run)
+  if (foe.moodSteps < WARNS.turns) return
   foe.vx = foe.aimX * RUSH_SPEED
   foe.vy = foe.aimY * RUSH_SPEED
   setMood(foe, "strike")
@@ -470,12 +476,12 @@ const purse = (foe: Foe, run: Run) => {
     slowDown(foe)
     foe.vy += Math.max(-0.5, Math.min(0.5, y / 60))
     if (foe.attack === "bites") {
-      if (foe.moodSteps >= BITE_WINDUP) setMood(foe, "strike")
+      if (foe.moodSteps >= WARNS.bites) setMood(foe, "strike")
       return
     }
     if (foe.moodSteps < PURSE_OPENS) turnToHero(foe, run)
     else drawIn(foe, run)
-    if (foe.moodSteps >= warnsFor(foe, PURSE_WINDUP)) setMood(foe, "strike")
+    if (foe.moodSteps >= warnsFor(foe, WARNS.purse)) setMood(foe, "strike")
     return
   }
   if (foe.mood === "strike") {
@@ -563,7 +569,7 @@ const hurl = (foe: Foe, run: Run) => {
     slowDown(foe)
     const { y } = wayToHero(foe, run)
     foe.vy += Math.max(-0.5, Math.min(0.5, y / 60))
-    if (foe.moodSteps < warnsFor(foe, THROW_WINDUP)) return
+    if (foe.moodSteps < warnsFor(foe, WARNS.throw)) return
     throwKept(run, foe)
     setMood(foe, "strike")
     return
@@ -584,7 +590,7 @@ const hurl = (foe: Foe, run: Run) => {
 
 const rain = (foe: Foe, run: Run) => {
   if (foe.mood === "windup") {
-    const lasts = warnsFor(foe, RAIN_WINDUP)
+    const lasts = warnsFor(foe, WARNS.rain)
     riseOver(foe, run, RAIN_HEIGHT, lasts - foe.moodSteps)
     if (foe.moodSteps >= lasts) setMood(foe, "strike")
     return
@@ -611,7 +617,7 @@ const dropsAgain = (foe: Foe, run: Run) =>
 const drop = (foe: Foe, run: Run) => {
   const { hero } = run
   if (foe.mood === "windup") {
-    const lasts = warnsFor(foe, DROP_WINDUP)
+    const lasts = warnsFor(foe, WARNS.drop)
     const part = foe.moodSteps / lasts
     if (part <= DROP_AIMED) {
       foe.aimX = hero.x
