@@ -743,7 +743,7 @@ export const crumbailiff: FoeGlass = {
             nearHand: { turn: -1.3 },
             pin: { turn: -1 },
             farArm: { turn: -0.85 },
-            farHand: { turn: 4.2 },
+            farHand: { turn: 4.75 },
             farFoot: { x: -14 },
             nearFoot: { x: 16 },
             nearBrow: { y: -7, turn: -0.2 },
@@ -787,7 +787,7 @@ export const crumbailiff: FoeGlass = {
             lid: { turn: -0.05 },
             hat: { turn: -0.16, x: -2, y: -3 },
             farArm: { turn: -0.75 },
-            farHand: { turn: 4 },
+            farHand: { turn: 4.45 },
             nearBrow: { y: -3, turn: -0.3 },
             farBrow: { y: -3, turn: 0.3 },
           },
@@ -917,7 +917,7 @@ export const crumbailiff: FoeGlass = {
         turn:
           sets * -1.3 + roll * 0.25 - wail * 0.4 - reaches * 0.2 + waits * 0.1,
       },
-      farHand: { turn: sets * 2.35 + wiggles * 0.12 + reaches * 0.3 },
+      farHand: { turn: sets * 2.9 + wiggles * 0.12 + reaches * 0.3 },
       nearBrow: { y: sets * -3 - knocks * 3 },
       farBrow: { y: sets * -6 - knocks * 3 },
       nearWhisker: {
