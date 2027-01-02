@@ -25,26 +25,14 @@ export const notarantula: Antics = {
   "reads bath": (at, { say }) => say("one bath for you!", overHer(at), READS),
   "reads carpet": (at, { say }) =>
     say("the good carpet for you!", overHer(at), READS),
-  "reads silver": (at, { say }) =>
-    say("the silver for you!", overHer(at), READS),
   "reads cat": (at, { say }) => say("the cat for you!", overHer(at), READS),
-  "reads tea": (at, { say }) => say("you get my tea?!", overHer(at), READS),
-  "reads mine": (at, { say }) => say("for me?!", overHer(at), GLAD),
+  "reads all": (at, { say }) =>
+    say("everything for you!", overHer(at), { ...READS, size: 1.05 }),
   turns(at, { ring, glow, burst, shakeBy }) {
     ring(at, 120, ["#ffd25a", WHITE], 12)
     glow(at, 170, "#ffd25a", 12)
     burst(at, { count: 9, colors: PAPER, vy: -5, speed: 8, size: 22 })
     shakeBy(6)
-  },
-  // A page that was hers, and now is the hero's: that is seldom clever.
-  takes(at, { ring, burst, shakeBy }) {
-    ring(at, 110, WAXY, 12)
-    burst(at, { count: 7, colors: PAPER, vy: -5, speed: 7, size: 20 })
-    shakeBy(5)
-  },
-  dry({ x, y }, { burst, say }) {
-    burst({ x, y: y + 66 }, { count: 4, colors: WAXY, speed: 5, size: 12 })
-    say("the wax is dry!", { x, y: y - 140 }, { color: CREAM, size: 0.7 })
   },
   returned(at, { ring, crack, dust, shakeBy }) {
     ring(at, 110, ["#d9ff7a", WHITE], 12)
@@ -65,10 +53,6 @@ export const notarantula: Antics = {
     isGiven(at, tools)
     tools.say("So warm! For ME?", overHer(at), GLAD)
   },
-  "gets silver"(at, tools) {
-    isGiven(at, tools)
-    tools.say("Spoons! I have eight hands!", overHer(at), GLAD)
-  },
   "gets cat"(at, tools) {
     isGiven(at, tools)
     tools.say("it sat on ME!", overHer(at), GLAD)
@@ -82,12 +66,22 @@ export const notarantula: Antics = {
   pounces(at, { dust }) {
     dust(at, { count: 6, speed: 7, size: 22, vy: -1 })
   },
-  sips(at, { say }) {
-    say("ahh! now then!", overHer(at), READS)
+  stamps(at, { dust, burst, ring, shakeBy }) {
+    dust(at, { count: 12, speed: 12, size: 32, vy: -2 })
+    burst(at, { count: 9, colors: WAXY, vy: -9, speed: 9, size: 20 })
+    ring(at, 150, WAXY, 12)
+    shakeBy(14)
   },
-  serves(at, { glow, ring }) {
-    glow(at, 150, "#ffd25a", 14)
-    ring(at, 90, GOLD, 12)
+  reels(at, { say, burst, ring, shakeBy }) {
+    burst(at, { count: 10, colors: PAPER, vy: -7, speed: 8, size: 22 })
+    ring({ x: at.x, y: at.y + 60 }, 150, [CREAM, WHITE], 12)
+    say("Who put out the light?!", overHer(at), { color: CREAM, size: 0.95 })
+    shakeBy(9)
+  },
+  "ends it"(at, { say, burst, shakeBy }) {
+    burst(at, { count: 18, colors: WAXY, vy: -9, speed: 12, size: 26 })
+    say("And now the last page!", overHer(at), { color: CREAM, size: 1.05 })
+    shakeBy(11)
   },
   sighs(at, { say }) {
     say("back to you!", overHer(at), { color: CREAM, size: 0.8 })

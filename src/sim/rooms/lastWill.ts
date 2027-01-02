@@ -2,7 +2,7 @@ import type { RoomTemplate } from "./template"
 
 /**
  * Where the last will of everybody is read. The Notarantula hangs her pages in it, over
- * an even floor: see `SLOTS` in `notarantulaWill.ts`, which has to know how wide it is.
+ * an even floor.
  */
 export const lastWill: RoomTemplate = {
   kind: "boss",
