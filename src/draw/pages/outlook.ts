@@ -52,9 +52,12 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
     const over = `Your ${legacy.gold} gold buys ${name}`
     return [{ name: FIRST_UPGRADE, over, overColor: GOLD, under: does }]
   }
-  if (opened.length > 0) {
-    const [name] = opened
-    const more = opened.length > 1 ? `, and ${opened.length - 1} more` : ""
+  const goal = goalOf(legacy)
+  // What is new may be what comes next, which isn't told twice.
+  const fresh = opened.filter((name) => name !== goal?.name)
+  if (fresh.length > 0) {
+    const [name] = fresh
+    const more = fresh.length > 1 ? `, and ${fresh.length - 1} more` : ""
     const under = `${upgrades[name].name}${more}`
     items.push({ name, over: "New in the tail", overColor: SEA, under })
   } else if (dearest) {
@@ -63,7 +66,6 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
     const over = "You can buy now"
     items.push({ name: dearest, over, overColor: SEA, under })
   }
-  const goal = goalOf(legacy)
   if (goal) {
     const { name, missing } = goal
     const runs = runsLine(legacy, missing)
