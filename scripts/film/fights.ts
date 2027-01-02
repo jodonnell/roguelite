@@ -72,9 +72,8 @@ export const fullest = ({ rooms: inside, castle }: Run) =>
     .sort((a, b) => b.count - a.count || a.room - b.room)
     .slice(0, FROM_EACH)
 
-const fight = (part: number, turn: number, at: number) => (): Scene => {
-  const run = runIn(part, turn)
-  const { room } = fullest(run)[at]
+/** A bot fights in this room. */
+export const fightIn = (run: Run, room: number): Scene => {
   enterRoom(run, room, run.castle.rooms[room].exits[0].door)
   const bot = createBot(run, LEVELS.decent, { random: 5 })
   return {
@@ -96,10 +95,13 @@ const fight = (part: number, turn: number, at: number) => (): Scene => {
 const all = Array.from({ length: PARTS * FIGHTERS.length }, (_, i) => {
   const [part, turn] = [Math.floor(i / FIGHTERS.length), i % FIGHTERS.length]
   const run = runIn(part, turn)
-  return fullest(run).map(({ room }, at) => {
+  return fullest(run).map(({ room }) => {
     const { hero } = run.heir
     const name: RoomName = run.castle.rooms[room].template
-    return [`fight-${part + 1}-${name}-${hero}`, fight(part, turn, at)] as const
+    return [
+      `fight-${part + 1}-${name}-${hero}`,
+      () => fightIn(runIn(part, turn), room),
+    ] as const
   })
 }).flat()
 
