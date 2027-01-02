@@ -17,7 +17,7 @@ Above are six fights of the `player` bot before, and the six best pictures now, 
 9. **The Dock had all its large ones on one quay.** There are some on both now.
 10. **The knight's visor hid who was behind it.** It is seen through for a monster now, as for the hero.
 
-Also: a toy ram ran over whoever came into `bellRopes` by one door, and is a floor higher now. The Vane Roof can have a way home, and baskets hang farther from monsters, in all areas.
+Also: the wind of the old vane blew far monsters out of open doors, and no longer does. A toy ram ran over whoever came into `bellRopes` by one door, and is a floor higher now. The Vane Roof can have a way home, and baskets hang farther from monsters, in all areas.
 
 ## In numbers (`player` bot, 48 castles, about 200 fights each)
 
@@ -36,4 +36,4 @@ So the area is **about a fifth easier than it was, not the same**. That came wit
 - **Wind-ups partly out of the picture**: mostly the tip of the Rodomontade a floor higher. Socks and bells swell a little into low ceilings.
 - The red edge around who has just hurt the hero is as strong as an attack (`figure.ts`). The map lies over who flies at the top right.
 - `unhurt1.test.ts` takes 57 to 70 seconds of a processor on main too, and may take 60. It fails at times when the VM is busy.
-- Shared files: `turns.ts`, `stepFoes.ts`, `sight.ts`, `company.ts`, `newcomers.ts`, `homeward.ts`, `champions/court.ts`, `foes/foe.ts`.
+- Shared files: `turns.ts`, `stepFoes.ts`, `sight.ts`, `company.ts`, `newcomers.ts`, `homeward.ts`, `gale.ts`, `champions/court.ts`, `foes/foe.ts`.

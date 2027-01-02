@@ -188,7 +188,7 @@ export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
  * Keeps a foe off the edge of its room. Doors are for heroes, also those that lead
  * to where a part of the room isn't there.
  */
-const keepInside = (foe: Foe, grid: Grid, doors: readonly Door[]) => {
+export const keepInside = (foe: Foe, grid: Grid, doors: readonly Door[]) => {
   const { left, right, top, bottom } = boxOf(foe)
   const width = (grid[0].length - 1) * CELL
   const height = (grid.length - 1) * CELL
