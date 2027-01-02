@@ -35,19 +35,6 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
     },
   },
   crumbailiff: {
-    taken(synth) {
-      // A till: somebody has just made some money.
-      for (const [i, note] of (["A5", "E6"] as const).entries()) {
-        const ring = { after: 0.1 + i * 0.09, length: 0.7, loud: 0.16 }
-        bell(synth, { pitch: pitchOf(note), ...ring })
-      }
-      noise(synth, { from: 2400, to: 900, length: 0.12, loud: 0.2, q: 1 })
-    },
-    refused(synth) {
-      tone(synth, { from: 420, to: 200, length: 0.16, loud: 0.26 })
-      const lid = { pitch: pitchOf("D6"), after: 0.12 }
-      bell(synth, { ...lid, length: 0.25, loud: 0.12, bent: 0.03 })
-    },
     fumbles(synth) {
       tone(synth, { from: 300, to: 520, length: 0.09, loud: 0.26 })
       const more = { after: 0.11, length: 0.12, loud: 0.24 }

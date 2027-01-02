@@ -17,8 +17,6 @@ export type Reign = {
   hails: number
   /** It leaves a cake too. That is settled, and seen, before the fight. */
   hasCake: boolean
-  /** What has become of its bargain, if it offers one. */
-  pact: "" | "offered" | "taken" | "refused"
   /** How large what it rolls has become. */
   dough: number
   /** How many blows have stopped it since it struck last: see `scorn.ts`. */
@@ -64,8 +62,6 @@ export type Champion = Readonly<{
    * that are in few rooms.
    */
   chances?: number
-  /** It offers a bargain first, for the cake that it always has. */
-  offers?: boolean
   /** There are two of them, and the crown is won with the second. */
   isTwo?: boolean
   /** What it leaves behind besides. */

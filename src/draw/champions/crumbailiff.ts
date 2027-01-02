@@ -32,7 +32,7 @@ const toque: Glass = [
   ...coronet(76, 40, 4, "#7ae0ff"),
 ]
 
-/** What has been eaten on credit so far. It hangs down to the floor. */
+/** All that it is owed. It hangs down to the floor. */
 const bill: Glass = [
   {
     points: [
@@ -70,6 +70,7 @@ export const crumbailiff = dress("crumbailiff", {
       glass: bill,
     },
   },
+  fits: 0.94,
   poses: {
     // It has forgotten about the pin.
     "strike trick": {
