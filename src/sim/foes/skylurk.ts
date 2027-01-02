@@ -10,15 +10,15 @@ import {
 } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
-import { type Foe, type FoeKind, setMood } from "./foe"
+import { type Foe, type FoeKind, type Part, setMood } from "./foe"
 import { isDown, lieOn, stayDown } from "./liesOn"
 
-const WIDTH = 190
-const HEIGHT = 174
+const WIDTH = 232
+const HEIGHT = 236
 /** So high it hangs over the floor of the hero: no jump gets there without its light. */
 const HOVER = 5.4 * CELL
 /** Its cords are never shorter than this. */
-const LEAST_CORD = 14
+const LEAST_CORD = 6
 const NOTICES = 12 * CELL
 const LEASH = 10 * CELL
 /** Slower than a walk. */
@@ -32,10 +32,15 @@ const SAGS_TO = 3.2 * CELL
 const SAG_SPEED = 5
 const IDLE_STEPS = 56
 
-/** Its shutters swing open, and there is only a little light yet. */
-const OPENING_STEPS = 34
+/** It starts, and squeezes its shutters shut. Then it flings them open. */
+export const FLINGS_AT = 28
+/** From here on they stand open, and its light has come down. */
+export const OPEN_AT = 44
 /** Then it draws up all that is in its light, for so long. */
-const LIFTING_STEPS = 80
+const LIFTING_STEPS = 84
+export const SNAPS_AT = OPEN_AT + LIFTING_STEPS
+/** So long before they shut it cocks them back. */
+export const TELLS_AT = SNAPS_AT - 18
 const SNAP_STEPS = 10
 const REST_STEPS = 96
 /** With a finger in its eye. */
@@ -46,10 +51,13 @@ const BEAM_HALF = 96
 const LIFT = 2.4
 const LIFT_SPEED = 9
 /** What is all the way up has its middle so little over its lower rim, and is seen. */
-const DANGLES = 32
+const DANGLES = 46
 /** From this weight on, the moon is no use. */
 const TOO_HEAVY = 4
 const BITE = 26
+
+/** Its open shutters stand out like wings, this far from its middle. */
+const WING = { from: 90, to: 204, top: 222, bottom: 14 }
 
 /** Over a door in the floor there is a row of platforms, so many rows from the end. */
 const HATCH = 2
@@ -74,9 +82,22 @@ export const beamOf = ({
   moodSteps,
 }: Foe): Readonly<{ open: number; lift: number; half: number }> | null => {
   if (mood !== "windup") return null
-  const open = Math.min(1, moodSteps / OPENING_STEPS)
-  const lift = clamp((moodSteps - OPENING_STEPS) / LIFTING_STEPS, 0, 1)
+  const open = clamp((moodSteps - FLINGS_AT) / (OPEN_AT - FLINGS_AT), 0, 1)
+  const lift = clamp((moodSteps - OPEN_AT) / LIFTING_STEPS, 0, 1)
   return { open, lift, half: BEAM_HALF * open }
+}
+
+const wingsOf = (foe: Foe): Part[] => {
+  if (!beamOf(foe)?.open) return []
+  const { x, y } = foe
+  const { from, to, top, bottom } = WING
+  return [
+    { left: x - to, right: x - from },
+    { left: x + from, right: x + to },
+  ].map((sides) => ({
+    box: { ...sides, top: y - top, bottom: y - bottom },
+    hurts: false,
+  }))
 }
 
 const lightOf = (foe: Foe, grid: Grid): Box => ({
@@ -135,7 +156,7 @@ const creep = (foe: Foe, run: Run) => {
   foe.vy = clamp((y - foe.y) / 8, -HAUL_SPEED, HAUL_SPEED)
   if (Math.abs(hero.x - foe.x) > OVER) foe.facing = hero.x < foe.x ? -1 : 1
   const isOver =
-    Math.abs(hero.x - foe.x) < OVER && hero.y - hero.height / 2 > foe.y
+    Math.abs(hero.x - foe.x) < OVER && hero.y - hero.height / 4 > foe.y
   const isSet = Math.abs(y - foe.y) < CELL / 2
   const isLit = hero.y <= floorUnderIt(grid, foe) + 2
   if (isNear && isOver && isSet && isLit && foe.moodSteps > IDLE_STEPS) {
@@ -161,6 +182,7 @@ export const skylurk: FoeKind = {
   // Whom it can lift, and so whom one can have it bite.
   goesWith: ["fortywink", "hatboa", "tapewyrm"],
   bestWith: ["hatboa"],
+  parts: wingsOf,
   // Only its shutters bite.
   softness: (foe) =>
     foe.attack === "poked"
@@ -190,10 +212,8 @@ export const skylurk: FoeKind = {
       case "windup":
         foe.vx *= 0.7
         foe.vy = 0
-        if (foe.moodSteps >= OPENING_STEPS) drawUp(foe, run)
-        if (foe.moodSteps >= OPENING_STEPS + LIFTING_STEPS) {
-          setMood(foe, "strike")
-        }
+        if (foe.moodSteps >= OPEN_AT) drawUp(foe, run)
+        if (foe.moodSteps >= SNAPS_AT) setMood(foe, "strike")
         break
       case "strike":
         foe.vx = 0
