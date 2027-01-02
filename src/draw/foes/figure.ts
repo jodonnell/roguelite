@@ -66,7 +66,15 @@ type FoePart = Readonly<{
    * the x axis, from 0.
    */
   bends?: readonly number[]
-  blinks?: boolean
+  /** Its eyes close at their middle, or else "down", to its 0, 0, if they stand on that. */
+  blinks?: boolean | "down"
+  /**
+   * How far it moves towards the hero, whom it keeps an eye on. What blinks does that by
+   * itself.
+   */
+  gazes?: number
+  /** How far it turns up or down to the hero, as a part of the way there. */
+  nods?: number
   /** Nothing of it is left when the foe falls. */
   isLost?: boolean
   /**
@@ -137,6 +145,26 @@ const IMPATIENT_EVERY = 22
 const SMALL_FLASH_STEPS = 2
 const BLINK_EVERY = 170
 const BLINK_STEPS = 7
+/** Every other time it blinks twice. */
+const BLINKS_AGAIN = 13
+/** For so long it squints when it was hit, and so far. */
+const FLINCH_STEPS = 11
+const SQUINT = 0.5
+/** Eyes move so far to who they look at, in jumps, and stay there in between. */
+const GAZE = 5
+const GLANCE_EVERY = 26
+const GLANCES = 0.34
+/** It looks up and down by this much at most. */
+const MOST_NOD = 0.9
+/** How it breathes, and moves its weight from foot to foot, while it stands. */
+const BREATH = 0.014
+const SHIFTING = 0.022
+/** How much its body stays behind as it starts to walk, and goes on as it stops. */
+const LAGS = 0.03
+const MOST_LAG = 0.05
+/** A wind-up that lasts goes on a little further all the time, by so much at most. */
+const DRAWS_ON = 0.14
+const DRAWS_ON_STEPS = 50
 const UP = -Math.PI / 2
 /** How much a late part is bent by wind. */
 const WIND = 0.034
@@ -181,6 +209,26 @@ const lookOf = <Value>(
     (name) => name in from,
   ) ?? "idle"
 
+/** How much further a pose has turned that has been held for so many steps. */
+const drawnOn = (held: number) =>
+  1 + DRAWS_ON * (1 - Math.exp(-Math.max(0, held) / DRAWS_ON_STEPS))
+
+/** Where a foe looks: the way to the hero as it faces, one long, or straight ahead. */
+type Gaze = Readonly<{ x: number; y: number }>
+const AHEAD: Gaze = { x: 0, y: 0 }
+/** Where the hero is, from the middle of its feet. */
+type Seen = Readonly<{ x: number; y: number; height: number }>
+
+/** Lords carry themselves in ways of their own. */
+const isCommon = ({ kind }: Foe) => !kindOf(kind).isBoss
+
+const gazeAt = ({ x, y, height, facing }: Foe, hero: Seen): Gaze => {
+  const aside = (hero.x - x) * facing
+  const down = hero.y - hero.height / 2 - (y - height * 0.6)
+  const far = Math.hypot(aside, down) || 1
+  return { x: aside / far, y: down / far }
+}
+
 const picturesIn = (parts: readonly FoePart[]): Glass[] =>
   parts.flatMap(({ glass, looks = {} }) => [
     ...(glass ? [glass] : []),
@@ -215,6 +263,14 @@ const flatten = (glass: FoeGlass) => {
   )
 }
 
+/** How high the middle of its eyes is: they close there, and not at its 0, 0. */
+const middleOf = ({ blinks, glass, looks }: FoePart): number => {
+  const eyes = blinks === true ? (looks?.idle ?? glass) : undefined
+  if (!eyes) return 0
+  const heights = eyes.flatMap(({ points }) => points.filter((_, i) => i % 2))
+  return (Math.min(...heights) + Math.max(...heights)) / 2
+}
+
 type Joint = ReturnType<typeof createJoint>
 
 /** A part, and all by which it moves. */
@@ -225,6 +281,12 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
   const under = new Container()
   const pictures = new Container()
   view.addChild(under, pictures)
+  const middle = middleOf(part)
+  /** How far its eyes are open. */
+  const lid = (open: number) => {
+    pictures.position.y = middle * (1 - open)
+    pictures.scale.y = open
+  }
   const ribbon = [0, ...(bends ?? [])].map((_, i) => ({ x: i, y: 0 }))
   let length = 0
   const width = bends && glass ? sizeOf(glass).height : 0
@@ -279,6 +341,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     part,
     view,
     under,
+    lid,
     halos,
     was: rest,
     now: rest,
@@ -345,10 +408,11 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
         at[0] + mix(was.x, now.x, alpha),
         at[1] + mix(was.y, now.y, alpha),
       )
+      if (part.blinks) lid(blink)
       view.rotation = mix(was.turn, now.turn, alpha)
       view.scale.set(
         mix(was.wide, now.wide, alpha),
-        mix(was.tall, now.tall, alpha) * (part.blinks ? blink : 1),
+        mix(was.tall, now.tall, alpha),
       )
       if (!bends) return
       let x = 0
@@ -433,9 +497,10 @@ export type FoeFigure = Readonly<{
   hit: (direction: number, isSmall?: boolean, isFlashing?: boolean) => void
   /** A blow that did little or nothing: only what guards it lights up. */
   fend: (direction: number, isFlashing: boolean) => void
+  /** It looks at the hero, if it is told where that is. */
+  step: (foe: Foe, isFrozen: boolean, hero?: Seen) => void
   /** A blow that it takes without giving way: it lights up, and stays as it stands. */
   bear: (isFlashing: boolean) => void
-  step: (foe: Foe, isFrozen: boolean) => void
   /** A blow presses it out of its shape, for as long as this is told. */
   press: (how: Pressed | null) => void
   /** How bright the edge is by which one finds a foe, from 0 to 1. */
@@ -500,6 +565,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let pooled = 0
   let steps = 0
   let pressed: Pressed | null = null
+  let flinchSteps = 0
+  let aims = AHEAD
+  let gaze = AHEAD
   const atRest = { x: 0, y: 0, turn: 0, wide: 1, tall: 1 }
   let was = atRest
   let now = atRest
@@ -509,9 +577,13 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     const { steps = 12, ease = easeOut } = poses[look]
     const flat = poser({ key: look, pose: targets[look], steps, ease })
     const pose: Record<string, Partial<Record<keyof Place, number>>> = {}
+    const further =
+      isCommon(foe) && foe.mood === "windup"
+        ? drawnOn(foe.moodSteps - steps)
+        : 1
     for (const [name, value] of Object.entries(flat)) {
       const [part, place] = name.split(".") as [string, keyof Place]
-      ;(pose[part] ??= {})[place] = value
+      ;(pose[part] ??= {})[place] = place === "turn" ? value * further : value
     }
     if (!stirs) return pose
     const more = stirs({ foe, time, walked, ahead, down })
@@ -525,7 +597,32 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     return pose
   }
 
-  const step = (foe: Foe, isFrozen: boolean) => {
+  /** Its eyes jump to the hero now and then, and never leave who it is about to hit. */
+  const look = (foe: Foe, hero?: Seen) => {
+    const isWatching =
+      hero && !foe.isAsleep && (foe.mood === "idle" || foe.mood === "windup")
+    if (!isWatching) aims = AHEAD
+    else if (foe.mood === "windup" || time % GLANCE_EVERY === 0)
+      aims = gazeAt(foe, hero)
+    gaze = {
+      x: mix(gaze.x, aims.x, GLANCES),
+      y: mix(gaze.y, aims.y, GLANCES),
+    }
+  }
+
+  /** The same place, with a part that looks at the hero. */
+  const gazing = (place: Partial<Place>, part: FoePart): Partial<Place> => {
+    const { blinks, gazes = blinks ? GAZE : 0, nods = 0 } = part
+    if (!gazes && !nods) return place
+    return {
+      ...place,
+      x: (place.x ?? 0) + gaze.x * gazes,
+      y: (place.y ?? 0) + gaze.y * gazes,
+      turn: (place.turn ?? 0) + clamp(gaze.y, -MOST_NOD, MOST_NOD) * nods,
+    }
+  }
+
+  const step = (foe: Foe, isFrozen: boolean, hero?: Seen) => {
     isStill = isFrozen
     const isWarning = foe.mood === "windup"
     const isDangerous = isRed(foe)
@@ -542,6 +639,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     sinceTurn += 1
     flashSteps = Math.max(0, flashSteps - 1)
     fendSteps = Math.max(0, fendSteps - 1)
+    flinchSteps = Math.max(0, flinchSteps - 1)
     if (facing !== foe.facing) {
       if (facing) {
         sinceTurn = 0
@@ -550,7 +648,13 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       facing = foe.facing
     }
     const wasDown = down
+    const wasAhead = ahead
     ahead = (foe.x - foe.wasX) * foe.facing
+    if (isCommon(foe) && foe.isGrounded && sinceTurn > 0) {
+      const gained = clamp((ahead - wasAhead) * LAGS, -MOST_LAG, MOST_LAG)
+      tilt.kick(-gained)
+    }
+    look(foe, hero)
     // Walking down a slope is no fall.
     down = foe.tilt ? 0 : foe.y - foe.wasY
     wasSlant = slant
@@ -566,8 +670,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     }
     spill?.step(foe.isGrounded)
     pool.step(foe.isGrounded)
-    const look = `${foe.mood} ${foe.attack}`
-    if (mood !== look) {
+    const does = `${foe.mood} ${foe.attack}`
+    if (mood !== does) {
       // It pulls itself together after a rest, and shakes its head.
       if (mood.startsWith("rest") && foe.mood === "idle") {
         squash.hit(0.12)
@@ -575,11 +679,10 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
       // Each mood begins with a jolt, so that the change is seen.
       if (mood && foe.mood !== "idle") {
-        const isCommon = !kindOf(foe.kind).isBoss
-        const ducks = isWarning && isCommon ? DUCKS : 0.1
+        const ducks = isWarning && isCommon(foe) ? DUCKS : 0.1
         squash.hit(foe.mood === "strike" ? 0.1 : -ducks)
       }
-      mood = look
+      mood = does
     }
     // It can hardly wait for its turn.
     if (foe.waited > 0 && time % IMPATIENT_EVERY === 0) squash.hit(-0.09)
@@ -606,6 +709,17 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       now.tall *= 1 + breath
       now.wide *= 1 - breath * 0.6
     }
+    if (
+      isCommon(foe) &&
+      foe.mood === "idle" &&
+      foe.isGrounded &&
+      !foe.isAsleep
+    ) {
+      const breath = Math.sin(time * 0.075) * BREATH * gives
+      now.tall *= 1 + breath
+      now.wide *= 1 - breath * 0.6
+      if (ahead === 0) now.turn += Math.sin(time * 0.034) * SHIFTING * gives
+    }
     if (foe.isAsleep) {
       // Slow and deep, and its feet stay where they are.
       const breath = Math.sin(time * 0.05) * DREAMING * gives
@@ -615,8 +729,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     const speed = { ahead, down }
     for (const joint of joints) {
       const { on } = joint.part
-      const onWorld = on ? known[on].world : turn
-      joint.step(pose[joint.name] ?? {}, speed, down - wasDown, onWorld)
+      const onWorld = on ? known[on].world : now.turn
+      const place = gazing(pose[joint.name] ?? {}, joint.part)
+      joint.step(place, speed, down - wasDown, onWorld)
       joint.face(acting(foe))
     }
     if (isDangerous) {
@@ -652,6 +767,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     view,
     hit(direction, isSmall = false, isFlashing = true) {
       if (isFlashing) flashSteps = isSmall ? SMALL_FLASH_STEPS : FLASH_STEPS
+      flinchSteps = FLINCH_STEPS
       squash.hit(isSmall ? -0.08 : -0.22)
       const away = direction * (facing || 1)
       tilt.kick(away * 0.09)
@@ -714,17 +830,25 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         pool.view.visible = pooled > 0
         pool.draw(0, 0, pooled * (1 + since * 2.3), alpha)
       }
+      const sinceBlink = time % BLINK_EVERY
+      const isAgain = time % (2 * BLINK_EVERY) < BLINK_EVERY
       // Who is hit again and again, and stays red, can't be stopped any more.
       const isBent = !kindOf(foe.kind).isBoss && !foe.reign && isBentOnIt(foe)
       const warmth = Math.max(heat * GLOWS, isBent ? SMOULDERS : 0)
       const isBlinking =
-        foe.mood === "idle" && !foe.isAsleep && time % BLINK_EVERY < BLINK_STEPS
+        foe.mood === "idle" &&
+        !foe.isAsleep &&
+        (sinceBlink < BLINK_STEPS ||
+          (isAgain &&
+            sinceBlink >= BLINKS_AGAIN &&
+            sinceBlink < BLINKS_AGAIN + BLINK_STEPS))
+      const lids = flinchSteps > 0 ? SQUINT : 1
       for (const joint of joints) {
         const { on } = joint.part
         joint.draw(
           alpha,
           on ? known[on].world : now.turn,
-          isBlinking ? 0.12 : 1,
+          isBlinking ? 0.12 : lids,
         )
         const isFending = fendSteps > 0 && glass.guards?.includes(joint.name)
         joint.flash(flashSteps > 0 || !!isFending)
@@ -783,6 +907,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         })
         .filter(({ part }) => !part.isLost)
         .map((joint) => {
+          // With its eyes open, if it has just blinked.
+          joint.lid(1)
           view.reparentChild(joint.view)
           joint.flash(isFlashing)
           const { name, view: own } = joint

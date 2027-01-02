@@ -181,6 +181,7 @@ export const buttress: FoeGlass = {
     },
     head: {
       at: [26, -92],
+      nods: 0.05,
       late: 0.08,
       glass: [
         {
@@ -278,9 +279,9 @@ export const buttress: FoeGlass = {
     // It scrapes the floor with its head down.
     windup: {
       pose: {
-        all: { x: -6 },
-        body: { turn: 0.12, y: 8 },
-        head: { x: -10, y: 30, turn: 0.32 },
+        all: { x: -12 },
+        body: { turn: 0.17, y: 10 },
+        head: { x: -14, y: 36, turn: 0.46 },
         ...allLegs((i) => ({ turn: i < 2 ? -0.3 : 0.25 })),
       },
       steps: 38,
@@ -316,17 +317,27 @@ export const buttress: FoeGlass = {
         turn: sway * 0.04 + (isRamming ? Math.cos(pace * 2) * 0.05 : 0),
         y: isRamming ? -Math.abs(Math.sin(pace)) * 8 : 0,
       },
-      body: { tall: Math.sin(time * 0.06) * 0.012 },
+      body: {
+        tall: Math.sin(time * 0.06) * 0.015,
+        y: mood === "idle" ? -Math.abs(Math.sin(pace)) * 2 : 0,
+        turn: mood === "idle" ? Math.sin(pace) * 0.02 : 0,
+      },
       head: {
-        turn: Math.sin(time * 0.06 + 1) * 0.03 + sway * 0.16,
-        y: mood === "strike" ? Math.sin(pace * 2) * 3 : 0,
+        turn: Math.sin(time * 0.06 + 1) * 0.035 + sway * 0.16,
+        // It is the heaviest of it, and goes down with each step.
+        y:
+          mood === "strike"
+            ? Math.sin(pace * 2) * 3
+            : mood === "idle"
+              ? Math.sin(pace * 2 - 0.8) * 3
+              : 0,
       },
       ...allLegs((i) => ({
         turn:
           (isStanding
             ? 0
             : Math.sin(pace + (i % 2) * Math.PI) *
-              (mood === "strike" ? 0.7 : 0.32)) +
+              (mood === "strike" ? 0.7 : 0.4)) +
           // It paws with one hoof.
           (i === 3 ? scrape * 0.5 : 0),
       })),
