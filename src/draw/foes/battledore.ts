@@ -122,9 +122,9 @@ const net = (more: readonly Stroke[] = []): Glass => [
 
 /** What a chick leaves on a face: a round body, and three feathers. */
 const print: Stroke[] = [
-  spot(round(-4, -27, 9, 8), BLUSH, { strength: 0.85 }),
+  spot(round(4, -35, 9, 8), BLUSH, { strength: 0.85 }),
   ...[-0.5, 0, 0.5].map((turn) =>
-    line([-14, -27 + turn * 8, -20, -28 + turn * 16, -27, -29 + turn * 26], 5, {
+    line([-6, -35 + turn * 8, -12, -36 + turn * 12, -19, -36 + turn * 18], 5, {
       paint: BLUSH,
       strength: 0.85,
     }),
@@ -303,12 +303,14 @@ const sized = (glass: Glass, by: number): Glass =>
  * What it is up to.
  */
 
-const isServing = ({ attack }: Foe) => attack === ""
+/** Of two that play with each other, one serves, and the other one waits for that. */
+const isServing = ({ attack, bond }: Foe) =>
+  bond ? bond.isLead && bond.beat < 2 : attack === ""
 
 /** Whether it has its chick now, held out or thrown up. */
 const hasChick = (foe: Foe) => {
   const { mood, moodSteps, bond, isAsleep } = foe
-  if (isAsleep || !isServing(foe) || (bond && !bond.isLead)) return false
+  if (isAsleep || !isServing(foe)) return false
   return (
     mood === "idle" ||
     mood === "windup" ||
@@ -317,7 +319,7 @@ const hasChick = (foe: Foe) => {
 }
 
 /** What it does now and then, while there is nobody to hit: from when, and for how long. */
-const HABITS = { every: 330, practises: 90, strokes: 215, lasts: 80 }
+const HABITS = { every: 330, practises: 50, strokes: 185, lasts: 80 }
 /** How far it is in a habit, from 0 to 1, or 0 if it does something else. */
 const inHabit = (foe: Foe, from: number) => {
   if (!hasChick(foe)) return 0
@@ -339,8 +341,11 @@ type Face =
   | "sorry"
   | "asleep"
 
+/** So long after a hit it gets ready for the next, if it plays with another. */
+const PLAYED = 14
+
 const faceOf = (foe: Foe): Face => {
-  const { mood, moodSteps, attack, isAsleep } = foe
+  const { mood, moodSteps, attack, bond, isAsleep } = foe
   if (isAsleep) return "asleep"
   if (mood === "windup") {
     if (!isServing(foe)) return "alarmed"
@@ -348,7 +353,8 @@ const faceOf = (foe: Foe): Face => {
     if (moodSteps < IS_BENT) return "aims"
     return moodSteps < THROWS_AT ? "dreads" : "braces"
   }
-  if (mood === "strike") return "hits"
+  // Between two hits it only waits for the next.
+  if (mood === "strike") return bond && moodSteps > PLAYED ? "starts" : "hits"
   if (mood === "rest") {
     if (attack === "missed") return "dazed"
     return attack === "fetch" ? "sorry" : "spent"
@@ -358,17 +364,18 @@ const faceOf = (foe: Foe): Face => {
 }
 
 /** Two of them play with each other: see `pairs/doubles.ts`. */
-const playing = ({ bond, mood, attack }: Foe) => {
+const playing = (foe: Foe) => {
+  const { bond, mood, attack } = foe
   if (!bond || mood === "rest" || mood === "idle") return attack
+  if (isServing(foe)) return ""
   // The other one waits while the first one serves.
-  const isWaiting = !bond.isLead && bond.beat <= 2
-  return isWaiting ? "waits" : mood === "strike" ? "court" : attack
+  return !bond.isLead && bond.beat <= 2 ? "waits" : "court"
 }
 
 /** Where its chick is, from the middle of its feet: held, or thrown up. */
 const chickPlace = ({ mood, moodSteps }: Foe, time: number) => {
   const sways = { x: 54, y: -58 + Math.sin(time * 0.23) * 2.5, turn: 0 }
-  const held = { x: 84, y: -84, turn: -0.35 }
+  const held = { x: 96, y: -96, turn: -0.35 }
   const met = { x: ARM / SCALE + 6, y: -96, turn: 0 }
   if (mood === "idle") return sways
   const part = smoothFrom(STARTS, IS_BENT, moodSteps)
@@ -384,7 +391,7 @@ const chickPlace = ({ mood, moodSteps }: Foe, time: number) => {
   const flown = clamp01(since / (LAST_SIGN + MEETS))
   return {
     x: mix(held.x, met.x, flown),
-    y: mix(held.y, met.y, flown) - 4 * 92 * flown * (1 - flown),
+    y: mix(held.y, met.y, flown) - 4 * 84 * flown * (1 - flown),
     turn: held.turn - Math.sin(flown * Math.PI) * 1.1,
   }
 }
@@ -414,7 +421,7 @@ const hovers: Stirs = ({ foe, time, ahead, down }) => {
   const fond = inHabit(foe, HABITS.strokes)
   const bows = smoothFrom(0, 0.2, fond) * (1 - smoothFrom(0.8, 1, fond))
   const pats = Math.sin(fond * 32) * bows
-  const swing = over * 0.03 - back * 0.1
+  const swing = over * 0.03 - back * 0.14
   return {
     all: { y: -6 - hasty * 6 + falls * (1 - rights) * 6, turn: ahead * 0.02 },
     racket: { turn: tilt * calm + swing },
@@ -526,13 +533,14 @@ const sleeps: Stirs = ({ time }) => {
   }
 }
 
-const stirsIn = ({ mood, attack, isAsleep }: Foe): Stirs => {
+const stirsIn = (foe: Foe): Stirs => {
+  const { mood, attack, isAsleep } = foe
   if (isAsleep) return sleeps
   if (mood === "rest") {
     if (attack === "missed") return reels
     return attack === "fetch" ? fetches : dangles
   }
-  if (mood === "windup") return attack === "" ? winds : panics
+  if (mood === "windup") return isServing(foe) ? winds : panics
   return { idle: hovers, strike: hits }[mood]
 }
 
@@ -777,12 +785,12 @@ export const battledore: FoeGlass = {
         {
           after: STARTS,
           pose: {
-            all: { x: 36, y: -4 },
+            all: { x: 16, y: -14 },
             racket: { turn: -0.62 },
             shaft: { turn: -0.34 },
-            head: { turn: -0.34, wide: 0.05, tall: 0.03 },
-            nearWing: { turn: 1.75, wide: 0.3, tall: 0.3 },
-            farWing: { turn: 0.6, wide: 0.2, tall: 0.1 },
+            head: { turn: -0.34, wide: 0.08, tall: 0.06 },
+            nearWing: { turn: 1.9, wide: 0.4, tall: 0.4 },
+            farWing: { turn: 0.6, wide: 0.4, tall: 0.25 },
           },
           steps: IS_BENT - STARTS,
           ease: draws,
@@ -790,12 +798,12 @@ export const battledore: FoeGlass = {
         {
           after: IS_BENT,
           pose: {
-            all: { x: 42, y: -2 },
+            all: { x: 16, y: -18 },
             racket: { turn: -0.68 },
             shaft: { turn: -0.4 },
-            head: { turn: -0.42, wide: 0.08, tall: 0.06 },
-            nearWing: { turn: 1.95, wide: 0.45, tall: 0.45 },
-            farWing: { turn: 0.7, wide: 0.3, tall: 0.15 },
+            head: { turn: -0.42, wide: 0.15, tall: 0.13 },
+            nearWing: { turn: 2.15, wide: 0.65, tall: 0.6 },
+            farWing: { turn: 0.66, wide: 0.6, tall: 0.35 },
           },
           steps: THROWS_AT - IS_BENT,
           ease: creep,
@@ -804,12 +812,12 @@ export const battledore: FoeGlass = {
         {
           after: THROWS_AT,
           pose: {
-            all: { x: 50 },
+            all: { x: 20 },
             racket: { turn: -0.82, tall: -0.06 },
             shaft: { turn: -0.46 },
-            head: { turn: -0.5, wide: 0.12, tall: -0.04 },
-            nearWing: { turn: 1.5, wide: 0.55, tall: 0.5 },
-            farWing: { turn: -0.1, wide: 0.4, tall: 0.2 },
+            head: { turn: -0.5, wide: 0.24, tall: 0.02 },
+            nearWing: { turn: 2.2, wide: 0.8, tall: 0.7 },
+            farWing: { turn: -0.05, wide: 0.7, tall: 0.4 },
           },
           steps: 9,
         },
@@ -856,7 +864,7 @@ export const battledore: FoeGlass = {
       steps: 3,
       next: [
         {
-          after: 14,
+          after: PLAYED,
           pose: {
             racket: { turn: -0.4 },
             shaft: { turn: -0.2 },

@@ -16,6 +16,8 @@ const HOVER_SPEED = 4.2
 const ACCELERATION = 0.12
 const HOVER_ASIDE = 330
 const HOVER_ABOVE = 60
+/** So far further out is the next one on the same side, so that one sees each of them. */
+const APART = 170
 const NOTICES = 900
 const SERVES_FROM = 620
 const IDLE_STEPS = 38
@@ -57,14 +59,14 @@ const WIDTH = 156
 /** Its head, where that isn't over its handle: so far ahead of its middle, and up. */
 const HEADS = {
   starting: { ahead: 0, up: 168 },
-  serving: { ahead: -106, up: 112 },
+  serving: { ahead: -130, up: 108 },
   returning: { ahead: -96, up: 92 },
   over: { ahead: 90, up: 104 },
   fetching: { ahead: 52, up: 130 },
 } as const
 const HEAD = 140
 /** The chick that it holds out. */
-const HELD = { ahead: 142, up: 112 }
+const HELD = { ahead: 138, up: 122 }
 const THROWN = { ahead: 124, up: 228 }
 const CHICK = 70
 /** From this step of a wind-up on its head is back there. */
@@ -141,7 +143,12 @@ const hover = (foe: Foe, run: Run) => {
     return
   }
   turnToHero(foe, run)
-  const aside = way.x > 0 ? -HOVER_ASIDE : HOVER_ASIDE
+  const side = way.x > 0 ? -1 : 1
+  const before = run.rooms[run.at].foes.filter(
+    ({ kind, id, x }) =>
+      kind === foe.kind && id < foe.id && x < run.hero.x === side < 0,
+  )
+  const aside = side * (HOVER_ASIDE + before.length * APART)
   const above = way.y - HOVER_ABOVE + bob
   flyBy(foe, way.x + aside, above, HOVER_SPEED, ACCELERATION)
 }
