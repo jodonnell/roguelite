@@ -26,7 +26,7 @@ export type Attack = Readonly<{
 
 const WAVE_SIZE = 62
 const WAVE_SPEED = 11
-const WAVE_HARM = 11
+const WAVE_HARM = 9
 /** So long they last that a leap makes. */
 const SPLASH_STEPS = 32
 /** They swell for so long where it has come down, before they run. */
@@ -46,7 +46,7 @@ const FOLLOW_SPEED = 7
 /** How far it swings to each side on its rope, in radians, and how long it takes there and back. */
 const SWINGS = 0.8
 const SWING_STEPS = 220
-/** So much of that it swings: past the hero twice, and it lets go in the middle. */
+/** So much of that it swings: three times past the middle, where it lets go. */
 const SWING_TURNS = 1.25
 const SWING_HAUL = 26
 const SKIDS = 14
