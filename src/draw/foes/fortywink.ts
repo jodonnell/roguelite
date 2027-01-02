@@ -2,6 +2,7 @@ import { EYES, openEyes, REST_STEPS, WINDUP } from "@/src/sim/foes/fortywink"
 import type { Foe } from "@/src/sim/foes/foe"
 import { creep, easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
+import { isWincing } from "./flinch"
 import {
   CAP,
   CAP_LIGHT,
@@ -41,6 +42,7 @@ const eyeOf = (order: number) => (foe: Foe) => {
   const { mood, moodSteps } = foe
   switch (mood) {
     case "idle": {
+      if (isWincing(foe)) return "squeezed"
       const open = openEyes(foe)
       if (open >= EYES) return "glares"
       return open > order ? "wide" : "shut"
@@ -60,6 +62,7 @@ const mouthOf = (foe: Foe): keyof typeof mouths => {
   const { mood, moodSteps } = foe
   switch (mood) {
     case "idle":
+      if (isWincing(foe)) return "shouts"
       return openEyes(foe) > 0 ? "grumbles" : "snores"
     case "windup":
       if (moodSteps < WINDUP.yawns) return "snores"

@@ -9,6 +9,8 @@ import {
   WINDUP,
 } from "@/src/sim/foes/fortywink"
 import type { FoeGlass } from "./figure"
+import { type Flinch, flinchOf, recoil, toss } from "./flinch"
+import { together } from "./together"
 
 /*
  * All of a Fortywink that moves by itself: how it breathes, dreams and listens, goes head
@@ -211,7 +213,23 @@ const wheezes = ({ moodSteps }: Foe, roll: number): Pose => {
   }
 }
 
-export const stirFortywink: Stirs = ({ foe, time }) => {
+/** What hit it runs out into its corners, and its cap nearly leaves it. */
+const flinches = (flinch: Flinch): Pose => {
+  const thrown = recoil(flinch)
+  const out = toss(flinch, 20)
+  return {
+    body: { turn: thrown * flinch.away * 0.34, y: -out * 8 },
+    armBack: { turn: out * 1.1, wide: out * 0.4 },
+    armFront: { turn: -out * 1.1, wide: out * 0.4 },
+    footBack: { turn: -out * 0.9, wide: out * 0.3 },
+    footFront: { turn: out * 0.9, wide: out * 0.3 },
+    cap: { y: -out * 24, turn: -thrown * 0.3 },
+    tailTop: { turn: -out * 1.6 },
+    tailEnd: { turn: thrown * 0.9 },
+  }
+}
+
+const acts = (foe: Foe, time: number): Pose => {
   const roll = rollOf(foe)
   switch (foe.mood) {
     case "idle": {
@@ -234,4 +252,11 @@ export const stirFortywink: Stirs = ({ foe, time }) => {
     case "rest":
       return wheezes(foe, roll)
   }
+}
+
+export const stirFortywink: Stirs = ({ foe, time }) => {
+  const flinch = flinchOf(foe)
+  const pose = acts(foe, time)
+  if (!flinch || foe.mood === "strike") return pose
+  return { ...together(pose, flinches(flinch)), bubble: NO_BUBBLE }
 }
