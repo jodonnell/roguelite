@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
 import type { FoeName } from "@/src/sim/foes"
+import { setMood } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { createFoe } from "@/src/sim/stepFoes"
 import { foesOf } from "./look"
@@ -47,6 +48,17 @@ describe("those who make room for each other", () => {
     play(run, {}, 120)
     const [a, b, c] = foesOf(run).map(boxOf)
     expect(overlaps(a, b) || overlaps(a, c) || overlaps(b, c)).toBe(false)
+  })
+
+  it("get out from between two others", () => {
+    const run = fight(["alphabite", 7], ["alphabite", 7.6], ["alphabite", 8.2])
+    const [left, foe, right] = foesOf(run)
+    // Their teeth are stuck in the floor.
+    for (const one of [left, right]) setMood(one, "rest")
+    play(run, {}, 40)
+    expect([left.mood, right.mood]).toEqual(["rest", "rest"])
+    for (const one of [left, right])
+      expect(overlaps(boxOf(foe), boxOf(one))).toBe(false)
   })
 
   it("don't wind up in somebody else", () => {

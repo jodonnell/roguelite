@@ -63,16 +63,31 @@ export const isTakenAhead = (foe: Foe, run: Run, far: number): boolean =>
     return ahead > 0 && ahead < besideOf(foe, other) + far
   })
 
+/** To the nearest place beside them all: out of one of them may be into the next. */
+const wayOut = (foe: Foe, run: Run, first: readonly Foe[]): Direction => {
+  const places = first
+    .flatMap((other) => {
+      const beside = besideOf(foe, other)
+      return [other.x - beside, other.x + beside]
+    })
+    .filter((x) =>
+      first.every((other) => Math.abs(other.x - x) >= besideOf(foe, other) - 1),
+    )
+    .toSorted((a, b) => Math.abs(a - foe.x) - Math.abs(b - foe.x))
+  const ways = places.map((x): Direction => (x > foe.x ? 1 : -1))
+  return ways.find((way) => !isBlocked(foe, run, way)) ?? 1
+}
+
 /** Steps aside, or stops, after it has decided where it would go. */
 export const makeRoom = (foe: Foe, run: Run) => {
   const { yields } = kindOf(foe.kind)
   if (yields === undefined || foe.mood !== "idle" || !foe.isGrounded) return
   if (foe.reign) return
   const first = firstOnes(foe, run)
-  const nearest = first
-    .filter((other) => Math.abs(other.x - foe.x) < besideOf(foe, other) - GAP)
-    .toSorted((a, b) => Math.abs(a.x - foe.x) - Math.abs(b.x - foe.x))[0]
-  if (!nearest) {
+  const inIt = first.filter(
+    (other) => Math.abs(other.x - foe.x) < besideOf(foe, other) - GAP,
+  )
+  if (inIt.length === 0) {
     const way = Math.sign(foe.vx)
     const isStopped = first.some((other) => {
       const ahead = (other.x - foe.x) * way
@@ -82,11 +97,9 @@ export const makeRoom = (foe: Foe, run: Run) => {
     if (isStopped && yields > 0) foe.vx = 0
     return
   }
-  if (nearest.mood !== "idle")
+  if (inIt.some(({ mood }) => mood !== "idle"))
     foe.moodSteps = Math.min(foe.moodSteps, LEAST_READY)
   if (yields === 0) return
-  const from = foe.x - nearest.x || foe.x - run.hero.x || 1
-  const away: Direction = from > 0 ? 1 : -1
-  const way = isBlocked(foe, run, away) ? (-away as Direction) : away
+  const way = wayOut(foe, run, first)
   foe.vx = isBlocked(foe, run, way) ? 0 : way * ASIDE_SPEED
 }
