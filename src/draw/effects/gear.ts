@@ -119,8 +119,10 @@ export const gear = {
         ring(event, reach * 0.7, colors, 14)
         break
       case "gust":
-        ring({ x, y: y - 8 }, reach, colors, 12)
-        burst({ x, y: y - 6 }, { count: 10, colors, speed: 12, size: 24 })
+        glow({ x, y: y - 10 }, reach * 1.5, colors[0], 16)
+        ring({ x, y: y - 8 }, reach * 0.55, colors, 12)
+        ring({ x, y: y - 8 }, reach, colors, 16)
+        burst({ x, y: y - 6 }, { count: 16, colors, speed: 14, size: 32 })
         break
       case "burn":
         burst(event, { count: 5, colors: FIRE, vy: -6, speed: 4, size: 24 })
