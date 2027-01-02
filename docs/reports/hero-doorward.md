@@ -4,21 +4,19 @@
 ![Out of the door, before and now](../shots/hero-doorward/burst.jpg)
 ![Against the Tollcrab](../shots/hero-doorward/tollcrab.jpg)
 
-Above before, below now. All of it moves in [loop.mp4](../shots/hero-doorward/loop.mp4), without sound. Only bots and films have judged this:
-nobody has played it with their hands, and **I haven't heard the sounds**.
+Above before, below now, and moving in [loop.mp4](../shots/hero-doorward/loop.mp4). Only bots and films have judged this: nobody has played it, and **I haven't heard the sounds**.
 
 **What is a joy, and what was a drag**
 
 1. Joy: he is the bait, and a door far behind him does the fighting. No other hero has that.
 2. Joy: coming out of the door, in the middle of them.
 3. Drag: one had no reason to set it down. A slam took 13, a swing 18 and sooner. The `player` bot had its door out 5% of the time.
-4. Drag: whoever only swung won 74% of the fights with lords. Other heroes win 0 to 46% like that.
+4. Drag: whoever only swung won 74% of the fights with lords. Other heroes win 0 to 46% like that, in 24 fights each.
 5. Drag: five slams to wind it up, and one blow undid all of it. Nobody ever saw it wound up.
 
 **What is other now**
 
-- **The door hurts, not the swing.** A slam takes twice as much (26), a door that is called 19 instead of 13. A swing takes 13, and he shrugs off a quarter of a
-  hit meanwhile instead of half.
+- **The door hurts, not the swing.** A slam takes twice as much (26), a door that is called 19 instead of 13. A swing takes 13, and a quarter of a hit is shrugged off meanwhile, not half.
 - **Three slams wind it up,** not five, and a blow to him undoes one. Then he bursts out with 58 instead of 40, farther, and through any ward.
 - **The bang:** the key goes up and the door rears, he throws the key down and it bangs, the leaves stay where they hit, then clap shut. The floor is felt.
 - **Out of the door** he comes between leaves that fly open about as far as they throw. Before, only a ring was seen.
@@ -37,5 +35,5 @@ nobody has played it with their hands, and **I haven't heard the sounds**.
 | Only staying away | 2% | 0% |
 | `player` bot gets to the lord of an area, 50 runs in all five | 20 | 20 |
 
-**Left:** only striking still wins every fight at the record hall, as with four other heroes, so that is the lord's, and 63% at the top drawer, where it takes three
+**Left:** only striking still wins every fight at the record hall, as it does for three other heroes (3 fights each), so that is the lord's, and 63% at the top drawer, where it takes three
 minutes. The Eiderdowager stays his hardest (33%). His two found weapons swing weaker too, as they are a part of his swing: **not measured**.
