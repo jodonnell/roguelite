@@ -1,4 +1,5 @@
 import type { FoeName } from "@/src/sim/foes"
+import type { Foe } from "@/src/sim/foes/foe"
 import { madeOf, type Matter } from "@/src/sim/foes/madeOf"
 import type { BitName } from "../sparks/sheet"
 
@@ -83,3 +84,14 @@ export const chipsOf = (
   colors: splinters,
   ...CHIPS[madeOf(kind)],
 })
+
+/** So close by, what flies about makes another foe hard to see. */
+const CLOSE = 330
+const FEWER = 0.4
+
+/** As a part of the usual: how many chips may fly where others are close. */
+export const roomForChips = (
+  { x, y }: Readonly<{ x: number; y: number }>,
+  others: readonly Foe[],
+): number =>
+  others.some((foe) => Math.hypot(foe.x - x, foe.y - y) < CLOSE) ? FEWER : 1

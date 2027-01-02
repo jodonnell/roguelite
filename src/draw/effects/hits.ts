@@ -9,7 +9,7 @@ import { boastOf } from "../quirks/boasts"
 import { mustBeSeen } from "../sparks/place"
 import { markColors, markOf, throws } from "../marks"
 import { chance } from "../between"
-import { chipsOf } from "./chips"
+import { chipsOf, roomForChips } from "./chips"
 import { PAPER, bladeLightOf, wayTo } from "./look"
 import type { Shows } from "./show"
 
@@ -163,16 +163,18 @@ export const hits = {
       return
     }
     glow({ x, y }, 170 * much, bladeLight, 12)
+    const others = foes.filter((other) => other.id !== id)
+    const free = roomForChips(foe, others)
     // Out of its upper half, or all of them would be behind the foe itself.
     burst(
       { x: out.x, y: isDown ? out.y : out.y - height * 0.2 },
       {
         ...flies,
         vy: -up - RISES,
-        count: Math.round((3 + 7 * much) * few * chips.many),
+        count: Math.ceil((3 + 7 * much) * few * chips.many * free),
         speed: apart,
         size: (20 + 12 * share) * size * chips.size * LARGER,
-        inFront: 6,
+        inFront: free < 1 ? 2 : 6,
       },
     )
   },
