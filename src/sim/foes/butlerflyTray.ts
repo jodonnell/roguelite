@@ -127,7 +127,7 @@ export const layPlate = (run: Run, shot: Shot) => {
 
 const SIZES = { plate: 54, broth: 60 } as const
 const HURTS = { plate: 20, broth: 25 } as const
-export const GRAVITY = 0.42
+export const GRAVITY = 0.3
 
 /** Sends one of them in a bow, so that it is there in so many steps. */
 export const serve = (

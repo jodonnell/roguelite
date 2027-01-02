@@ -73,6 +73,12 @@ export const later = (synth: Synth, seconds: number): Synth => ({
   at: synth.at + seconds * (synth.pace ?? 1),
 })
 
+/** The same place, where all lasts so many times as long. */
+export const slower = (synth: Synth, times: number): Synth => ({
+  ...synth,
+  pace: (synth.pace ?? 1) * times,
+})
+
 /** The same place, where all sounds are this much of what they say. */
 export const softer = (synth: Synth, part: number): Synth => {
   const gain = synth.context.createGain()
