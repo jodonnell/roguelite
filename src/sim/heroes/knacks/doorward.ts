@@ -44,10 +44,10 @@ const SAFE_STEPS = 24
 const HOP = 9
 
 const BURST_REACH = 130
-const REACH_PER_TURN = 18
+const REACH_PER_TURN = 30
 /** What it does unwound, and what each turn adds, as parts of its damage. */
-const DAMAGE_UNWOUND = 0.5
-const DAMAGE_PER_TURN = 0.4
+const DAMAGE_UNWOUND = 0.6
+const DAMAGE_PER_TURN = 1
 const BURST_ABOVE = 60
 const BURST_BELOW = 30
 
@@ -242,13 +242,13 @@ export const doorward: Knack<DoorwardKnack> = {
 
   takes: guardBack,
 
-  // A blow to him, and the lock springs back.
+  // A blow to him, and the lock springs back by a turn.
   hurt(state, run) {
     const { door } = state
     if (door) breakOut(state, run, door)
     if (!door || door.turns === 0) return
-    tell(run, `unwind ${door.turns}`, 0, door)
-    door.turns = 0
+    door.turns -= 1
+    tell(run, "unwind 1", 0, door)
   },
 
   // It is a door: what is thrown at it stays outside.

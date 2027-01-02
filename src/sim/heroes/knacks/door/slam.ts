@@ -23,9 +23,9 @@ const SLAM_HEIGHT = 150
 /** So long it creaks, then it bangs, and then it has to swing to a stop. */
 export const CREAK_STEPS = 15
 export const BANG_STEPS = 5
-const SETTLE_STEPS = 20
+const SETTLE_STEPS = 16
 /** What it takes, as a part of what the door does. */
-export const SLAM_DAMAGE = 0.8
+export const SLAM_DAMAGE = 1.6
 const SLAM_PUSH = 1.3
 const SPIN_PUSH = 0.3
 export const slamBox = ({ x, y }: Pick<Door, "x" | "y">): Box => ({
