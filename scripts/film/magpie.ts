@@ -93,8 +93,38 @@ const snatching = () => {
   })
 }
 
+/** Her stabs each way, on the floor and off it, at a foe that stays where it is. */
+const stabbing = () =>
+  inRoom({
+    hero: "magpie",
+    stage(run) {
+      alone(run)
+      const foe = put(run, "candleback", { away: 2, health: 900 })
+      foe.mood = "rest"
+    },
+    press(step, run) {
+      const [foe] = run.rooms[run.at].foes
+      const { hero } = run
+      if (foe) Object.assign(foe, { mood: "rest", moodSteps: 0, vx: 0, vy: 0 })
+      const high = { x: hero.x, y: hero.y - 190 }
+      if (foe && step === 46) Object.assign(foe, high)
+      if (foe && step > 46 && step < 90) Object.assign(foe, { y: high.y })
+      if (foe && step === 90)
+        Object.assign(foe, { x: hero.x + 90, y: hero.y - 120 })
+      return {
+        attack: step > 10 && step % 14 < 3,
+        up: step > 46 && step < 90,
+        jump: step > 92 && step < 112,
+        right: step > 118 && step < 130,
+        down: step > 130,
+      }
+    },
+    steps: 190,
+  })
+
 export const magpieFilms: Readonly<Record<string, () => Scene>> = {
   "magpie-snatch": snatching,
+  "magpie-stabs": stabbing,
   "magpie-crab": against("bellChamber", { spent: 2000 }),
   "magpie-duet": against("organLoft", { spent: 3500 }),
   "magpie-goose": against("dryingLoft", { spent: 5000 }),

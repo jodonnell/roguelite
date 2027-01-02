@@ -45,7 +45,7 @@ const CARRIED_SIZE = 0.62
 /** Where the string is tied, seen from the feet, and how far apart they hang. */
 const TIED = { x: -20, y: -62 }
 /** A stolen attack isn't on the string: it is held up, ready to be thrown. */
-const HOT_HAND = { x: -72, y: -130 }
+const HOT_HAND = { x: -88, y: -136 }
 const HOT_SIZE = 1.12
 const BEAD_GAP = 29
 const BEAD_WEIGHT = 0.9
@@ -542,7 +542,8 @@ const create = (sparks: Sparks): KnackView => {
     stabOf = name
     const isNear = (hero.swings + cut.cut) % 2 === 0
     const { isHigh, isGrounded } = hero
-    const usual = isHigh ? -Math.PI / 2 : isGrounded ? 0 : 0.95
+    // In the air it goes down ahead, and no lower than it hits.
+    const usual = isHigh ? -Math.PI / 2 : isGrounded ? 0 : 0.72
     const turn = usual + (isNear ? -0.1 : 0.12)
     needles.push({
       x: hero.x,

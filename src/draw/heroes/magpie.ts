@@ -190,7 +190,7 @@ const loaded = (time: number): Change => {
     helmTurn: 0.14,
     ...hold(62, -62 + shiver, -0.34),
     // What it holds there is drawn by its knack: see `HOT_HAND`.
-    ...holdFar(-66, -132 + shiver * 2, 4.2),
+    ...holdFar(-78, -134 + shiver * 2, 4.2),
   }
 }
 
