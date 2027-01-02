@@ -24,7 +24,6 @@ const SAYS: Readonly<Record<Bonk, string>> = {
   house: "home again!",
   outside: "eyes shut!",
   robbed: "hey!",
-  shard: "whoops!",
   wall: "stuck!",
 }
 
