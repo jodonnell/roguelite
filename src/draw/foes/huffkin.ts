@@ -11,6 +11,8 @@ import {
   poses,
   pressedIn,
   SCALE,
+  flightOf,
+  hatAfter,
 } from "./huffkin/acts"
 import {
   board,
@@ -199,6 +201,8 @@ export const huffkin: FoeGlass = {
       if (look === "idle encore")
         return { tall: Math.sin(moodSteps * 0.1) * 0.16 }
       if (look === "rest knot") return { tall: Math.sin(moodSteps * 0.5) * 0.1 }
+      if (attack === "ends")
+        return { tall: Math.sin(time * 1.3) * (moodSteps < 74 ? 0.05 : 0.01) }
       if (mood === "rest" && !isShouting && attack !== "flat")
         // In fast, and out long
         return {
@@ -275,10 +279,15 @@ export const huffkin: FoeGlass = {
         : 0
     const stride = isRunning ? 30 : 12
     const shout = Math.sin(time * 0.7)
+    const flight = flightOf(foe)
     const kick = isDown(foe) ? Math.sin(time * 0.3) : 0
     return {
       ...folds,
-      all: { turn: shape.lean, x: shape.x, y: shape.y },
+      all: {
+        turn: shape.lean + flight.turn,
+        x: shape.x + flight.x,
+        y: shape.y + flight.y,
+      },
       smear: smears,
       lining: { ...middle, tall: long / 84 - 1, wide: wide - 0.04 },
       lid: {
@@ -291,7 +300,7 @@ export const huffkin: FoeGlass = {
       tiara: { ...hiddenUnless(isAlone), turn: 0.18 },
       weight: {
         x: (isAlone ? -26 : 0) - roll * (isWalking ? 5 : 0),
-        y: -hat - tips * 9,
+        y: -hat - tips * 9 - hatAfter(foe) * 190,
         turn: hatTurn + hat * 0.006 - tips * 0.3,
       },
       coil: hiddenUnless(foe.brings === "rope" && !isInUse(foe)),

@@ -292,8 +292,12 @@ export const huffkin: Partial<FoeVoice> = {
     squeak(synth, { from: 300, to: 240, length: 0.08, loud: 0.2 })
   },
   fell(synth) {
-    // All of the wind there ever was in him.
-    const last = { after: 0.1, attack: 0.1, length: 1.5 }
+    // Four hiccups, each higher, and then all of the wind there ever was in him.
+    for (let i = 0; i < 4; i += 1) {
+      const hic = { after: 0.26 + i * 0.117, length: 0.05, loud: 0.24 }
+      tone(synth, { from: 260 + i * 70, to: 470 + i * 110, ...hic })
+    }
+    const last = { after: 0.76, attack: 0.05, length: 0.62 }
     noise(synth, { from: 1100, to: 210, q: 1.2, loud: 0.34, ...last })
     tone(synth, {
       type: "sawtooth",
@@ -304,6 +308,7 @@ export const huffkin: Partial<FoeVoice> = {
       loud: 0.17,
       ...last,
     })
-    flap(synth, { pitch: 420, loud: 0.3, after: 1.5, length: 0.16 })
+    flap(synth, { pitch: 420, loud: 0.3, after: 1.42, length: 0.16 })
+    thump(synth, 62, 0.4, 0.2, 1.4)
   },
 }
