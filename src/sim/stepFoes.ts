@@ -15,6 +15,7 @@ import { claimShots } from "./feller"
 import { isHurried } from "./candles/soreLoser"
 import { weaken } from "./candles/stubbornStub"
 import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
+import { makeRoom } from "./elbowRoom"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { isWinded, loseBreath } from "./foes/outOfBreath"
@@ -50,6 +51,12 @@ export const boxesOf = (foe: Foe): Box[] => {
   const soft = parts.filter(({ isHard }) => !isHard)
   const body = kindOf(foe.kind).isHollow ? [] : [boxOf(foe)]
   return [...body, ...soft.map(({ box }) => box)]
+}
+
+/** Whether two foes stand in each other. Some are far higher than their feet are wide. */
+export const standsIn = (one: Foe, other: Foe) => {
+  const [own, its] = [one, other].map((foe) => [boxOf(foe), ...boxesOf(foe)])
+  return own.some((a) => its.some((b) => overlaps(a, b)))
 }
 
 /** Where nobody is. The body comes first, also if it does no harm. */
@@ -181,7 +188,7 @@ export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
  * Keeps a foe off the edge of its room. Doors are for heroes, also those that lead
  * to where a part of the room isn't there.
  */
-const keepInside = (foe: Foe, grid: Grid, doors: readonly Door[]) => {
+export const keepInside = (foe: Foe, grid: Grid, doors: readonly Door[]) => {
   const { left, right, top, bottom } = boxOf(foe)
   const width = (grid[0].length - 1) * CELL
   const height = (grid.length - 1) * CELL
