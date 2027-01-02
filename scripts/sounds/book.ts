@@ -312,6 +312,7 @@ export const readBook = (): Book => ({
     "quaver",
     "quill",
     "seed",
+    "splash",
     "slate",
     "boot",
     "slipper",

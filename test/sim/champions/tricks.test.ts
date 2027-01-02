@@ -3,6 +3,8 @@ import { CELL } from "@/src/sim/grid"
 import { dodges } from "../dodger"
 import type { Foe } from "@/src/sim/foes/foe"
 import { hurtFoe } from "@/src/sim/hurt"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { sendHome } from "@/src/sim/stepFoes"
 import { play, playUntil } from "../play"
@@ -291,14 +293,17 @@ describe("The Complete Works", () => {
 })
 
 describe("Nanny Drip", () => {
-  it("lets the floor burn where its drops come down, and then no more", () => {
+  it("has wax flare up where its drops come down, and then no more", () => {
     const { run, foe } = meet("puddlewick")
     untilTrick(run, foe)
     run.hero.safeSteps = 1e6
-    playUntil(run, () => looks(run).join() === "puddle,puddle,puddle")
-    for (const { y } of run.shots) expect(y).toBe(foe.y)
-    const burning = [...run.shots]
-    playUntil(run, () => !run.shots.some((shot) => burning.includes(shot)))
+    const flares = new Set<Shot>()
+    playUntil(run, () => {
+      for (const shot of run.shots) if (shot.look === "puddle") flares.add(shot)
+      return flares.size === 3
+    })
+    for (const { y } of flares) expect(y).toBe(foe.y)
+    playUntil(run, () => run.shots.length === 0, {}, STEPS_PER_SECOND)
   })
 
   it("burns nothing with a drop that is cut", () => {

@@ -249,6 +249,7 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   pudding: "butlerfly",
   tray: "butlerfly",
   puddle: "puddlewick",
+  splash: "butlerfly",
   puff: "huffkin",
   quaver: "treble",
   squeal: "treble",
