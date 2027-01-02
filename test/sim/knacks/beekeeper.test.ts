@@ -18,6 +18,7 @@ import type { Stats } from "@/src/sim/stats"
 import { putMightIn } from "@/src/sim/strength"
 import { upgrades } from "@/src/sim/upgrades"
 import { atBoss, play, playUntil, runIn } from "../play"
+import "@/test/sim/foes/shielded"
 
 const BEES = 3
 const foesOf = (run: Run) => run.rooms[run.at].foes

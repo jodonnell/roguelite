@@ -43,7 +43,7 @@ describe("two that charge together", () => {
     const run = alone("miller")
     const [lead, mate] = [
       put(run, "candleback", 6),
-      put(run, "buttress", -6),
+      put(run, "candleback", -6),
     ].map((foe, i) => Object.assign(foe, { facing: i ? 1 : -1, moodSteps: 25 }))
     run.pairRest = 0
     playUntil(run, () => lead.mood === "windup" && !!lead.bond)

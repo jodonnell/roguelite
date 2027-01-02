@@ -10,6 +10,7 @@ import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { alone, foesOf, knackIn, put } from "../knacks/arena"
 import { shoot, whatOf } from "../knacks/deeds"
+import "@/test/sim/foes/shielded"
 
 /** It does nothing by itself, and stands so far from her, from edge to middle. */
 const still = (run: Run, away: number): Foe => {

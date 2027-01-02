@@ -11,7 +11,7 @@ import { DEEDS, plantAt } from "./deeds"
 /** They have begun to wind up their charge from both sides. */
 const pincers = (run: Run) => {
   const lead = put(run, "candleback", 2.7)
-  const mate = put(run, "buttress", -6)
+  const mate = put(run, "candleback", -6)
   for (const foe of [lead, mate]) {
     foe.facing = foe.x < run.hero.x ? 1 : -1
     foe.moodSteps = 25
@@ -54,7 +54,7 @@ describe("two foes that charge together", () => {
   it("don't find each other while one of them is without its trick", () => {
     const run = alone("magpie")
     const lead = put(run, "candleback", 5)
-    const mate = put(run, "buttress", -5)
+    const mate = put(run, "candleback", -5)
     const lasts = 300
     knackIn(run, "magpie").robbed[lead.id] = { steps: 300, lasts, until: 300 }
     run.pairRest = 0

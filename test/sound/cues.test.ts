@@ -17,6 +17,7 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { createListener, type Cue, mergeCues } from "@/src/sound/cues"
 import { createOldFamily } from "@/test/sim/family"
 import { enterBoss } from "@/test/sim/play"
+import "@/test/sim/foes/shielded"
 
 let game: Game
 let listen: ReturnType<typeof createListener>

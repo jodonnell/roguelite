@@ -19,6 +19,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { play, playUntil } from "../play"
 import { alone, foesOf, knackIn, put, putLord } from "./arena"
 import { shoot, whatOf } from "./deeds"
+import "@/test/sim/foes/shielded"
 
 const start = (picture?: string) => alone("angler", picture)
 const knackOf = (run: Run): AnglerKnack => knackIn(run, "angler")

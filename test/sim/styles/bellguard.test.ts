@@ -12,6 +12,7 @@ import { hurtHero } from "@/src/sim/hurt"
 import { launch, type ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { atBoss, play, playUntil, runIn } from "../play"
+import "@/test/sim/foes/shielded"
 
 const HALL = `
 ##############################
