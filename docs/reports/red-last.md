@@ -24,16 +24,28 @@ All 22 traps end in the same last sign: the white-hot edge of the shots, on the 
 - **Springs, echo bell, pairs, ink words, parcel, giant steps, birthday, bargains:** the same means, or amber for red.
 - **Cousin, tureen, glimmer** turned red still. They tell it by larger wind-ups now.
 - **"enough!", "off!" and the struck-out boot** beside a boss are gone: it shakes itself like a wet dog instead.
+- Whoever has hit the hero glows like the shots for a moment, no longer red.
 - The light around a foe that winds up is warm, no longer red. The hunter's rain of coins was amber already.
 
 Kept: embers, spikes, soup, health bar, angry eyes, and the flash when a hero is hurt.
 
 ## Measured
 
-NUMBERS
+| | before | now |
+| - | - | - |
+| `player` bot, one room of each of the 22 traps, 2 times 30 s: times hit | 52 | 52 |
+| and harm taken | 889 | 889 |
+| `warned`, areas 3 and 4: wind-ups missed, of 40 | 38% | 33% |
+| `warned`, usual fights: wind-ups missed, of 10 | 2 | 3 |
+| `clear`, areas 1 and 3: how clear all foes are | 2.33 | 2.33 |
+| and those that wind up, of 157 looks (lost) | 2.74 (24%) | 2.62 (26%) |
+
+The bot doesn't see the picture, so its numbers only show that no rule has changed. Whether a player reads the
+new warnings as soon is for a player to tell. All numbers are from before I merged the newest `main`.
 
 ## Left, and seen on the way
 
-- Nobody, the secret lord, still glows red (`src/draw/foes/nobody.ts`, `hollow.ts`): that job is somebody else's.
+- No foe asks for the red body any more, so the code for it in `src/draw/foes/figure.ts` could go. I left it, as others
+  work in that file.
 - "open!", "phew!" and "flat!" still pop up. They tell of a chance, not of danger, so I left them.
 - New films: `npm run film trap-`, `piece-` and `pair-`. `pair-seedTime` finds no place where the two begin.
