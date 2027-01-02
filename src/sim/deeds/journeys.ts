@@ -5,13 +5,13 @@ import { type Deed, gold, hasWon, health } from "./deed"
 export const journeys = {
   asICame: {
     name: "As I Came",
-    how: "Win with what you set out with: no treasure found.",
+    how: "Win without taking any treasure.",
     reward: health(4),
     inRun: (run) => hasWon(run) && run.finds.has.length === 0,
   },
   everyPane: {
     name: "Every Last Pane",
-    how: "Win back every room in one part of the castle, the boss’s too.",
+    how: "Clear every room in one area, and beat its boss.",
     reward: gold(150),
     inRun: (run) => run.rooms.every(isWon),
   },

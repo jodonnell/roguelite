@@ -72,7 +72,7 @@ const fight = (run: Run, guest: Thing) => {
 
 export const guestBook: Find = {
   name: "The Late Guests' Book",
-  line: "Whoever signs it may stay a little longer. They all sign.",
+  line: "Whoever signs it may stay. They all sign.",
   does: "Killed enemies fight for you as ghosts.",
   more: "Up to 3 at once. They follow you through doors.",
   theme: "helpers",

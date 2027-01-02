@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const fireflyJar: Upgrade = {
   name: "Jar With a Loose Lid",
   does: "Fireflies fly out as you swing.",
-  joke: "They know the way, and they know everybody.",
+  joke: "They know everybody.",
   brings: [
     "One firefly at a time.",
     "Two fireflies at a time.",

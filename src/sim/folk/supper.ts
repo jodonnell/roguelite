@@ -12,7 +12,7 @@ export const AT_SUPPER = "supper"
 const TOAST: readonly Line[] = [
   "To #last, and to all of the others. And to you, #heir. That chair is yours.",
   {
-    text: "To your health. The next three blows won't touch it.",
+    text: "To your health. The next three hits won't hurt you.",
     mood: "gift",
   },
 ]

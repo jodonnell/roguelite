@@ -5,8 +5,8 @@ import { bringSpell } from "./spellbook"
 
 export const greedyWishbone: Find = {
   name: "The Greedy Wishbone",
-  line: "Why wish for one thing, it says, if you could wish for two?",
-  does: "Every kill readies your spell.",
+  line: "Why wish for one thing, if you could wish for two?",
+  does: "Every kill recharges your spell.",
   theme: "spells",
   found: bringSpell,
   on: {

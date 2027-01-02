@@ -8,7 +8,7 @@ const SEED = 18
 
 export const clingingSeed: Find = {
   name: "The Seed That Clings",
-  line: "It has been to six weddings, always on somebody's back.",
+  line: "It has been to six weddings, on somebody's back.",
   does: "Your seeds take root on enemies.",
   more: "A second one makes the flower grab them.",
   theme: "thorns",
