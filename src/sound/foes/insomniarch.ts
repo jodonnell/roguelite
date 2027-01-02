@@ -110,11 +110,6 @@ const ANTICS: Sounds = {
     mumble(synth, { pitch: 196, syllables: 4, loud: 0.3, cutoff: 1100 })
     thump(later(synth, 0.3), 70, 0.5)
   },
-  /** Blows enough. All of his brass rings. */
-  dazed(synth) {
-    bell(synth, { pitch: 440, length: 1.3, loud: 0.3, bent: 0.03 })
-    jingle(synth, 6, 0.3, 0.07)
-  },
   yawns(synth) {
     const yawn = { attack: 0.2, length: 0.4, loud: 0.2, cutoff: 800 }
     tone(synth, { type: "sawtooth", from: 220, to: 110, ...yawn })

@@ -73,17 +73,9 @@ const COMES_FOR = 60
 const LINK_STEPS = 14
 /** So many sheep, and he is asleep. */
 export const SHEEP_TO_SLEEP = 3
-/** Each blow counts in full, and for more as he sees stars, and for most as he sleeps. */
+/** Each blow counts in full, and for more as he sees stars, and most as he sleeps. */
 const OPEN_SOFT: Readonly<Record<string, number>> = { deaf: 1.3, doze: 2.2 }
-/** So much of his health, lost to blows in a row, makes him see stars. */
-const DAZED_AT = 0.18
-/** That goes on for so long after a blow, and then dies away. */
-const DAZED_FOR = 120
-const DIES_AWAY = 1 / 90
-/** After that his head is harder for a while: it takes so much more the next time. */
-const HARDENS = -0.6
-
-/** So many blows from one spot while he yawns, and he strikes at that. */
+/** So many blows from one spot, and that is where he strikes next, also out of a yawn. */
 const STAYS_FOR = 4
 const ONE_SPOT = 1.5 * CELL
 
@@ -103,7 +95,7 @@ const fallOpen = (foe: Foe, run: Run, how: "deaf" | "doze", what: string) => {
   foe.attack = how
   foe.vx = 0
   setMood(foe, "rest")
-  setVigil(foe, { cone: null, daze: HARDENS, row: [] })
+  setVigil(foe, { cone: null, row: [] })
   antic(foe, run, what)
 }
 
@@ -113,7 +105,10 @@ const isStoodBy = (foe: Foe, run: Run) =>
 
 const begin = (foe: Foe, run: Run) => {
   let { row } = vigilOf(foe)
-  if (row.length === 0) {
+  if (isStoodBy(foe, run)) {
+    row = [vigilOf(foe).did === "snuff" ? "crook" : "snuff"]
+    setVigil(foe, { stays: 0 })
+  } else if (row.length === 0) {
     row = choose(foe, run)
     foe.turns += 1
   }
@@ -201,27 +196,21 @@ const crack = (foe: Foe, run: Run) => {
   foe.attack = "crack"
   foe.vx = 0
   setMood(foe, "rest")
-  setVigil(foe, { cone: null, row: [], daze: 0 })
+  setVigil(foe, { cone: null, row: [] })
   run.events.push({ type: "crack", x: foe.x, y: foe.y - foe.height * 0.9 })
   antic(foe, run, "cracks")
 }
 
-/** Blows in a row add up, until he sees stars. */
+/** He notices blows that come again and again from one spot. */
 const feel = (foe: Foe, run: Run) => {
-  const { was, since, daze, spot, stays } = vigilOf(foe)
+  const { was, spot, stays } = vigilOf(foe)
   const { x } = run.hero
   const hasLeft = Math.abs(x - spot) > ONE_SPOT
-  const lost = Math.max(0, was - foe.health)
-  const isLate = lost === 0 && since > DAZED_FOR
-  const more = isOpen(foe) ? 0 : lost / (DAZED_AT * HEALTH)
   setVigil(foe, {
     was: foe.health,
     spot: hasLeft ? x : spot,
-    stays: (hasLeft ? 0 : stays) + (lost > 0 ? 1 : 0),
-    since: lost > 0 ? 0 : since + 1,
-    daze: isLate && daze > 0 ? Math.max(0, daze - DIES_AWAY) : daze + more,
+    stays: (hasLeft ? 0 : stays) + (foe.health < was ? 1 : 0),
   })
-  if (vigilOf(foe).daze >= 1) fallOpen(foe, run, "deaf", "dazed")
 }
 
 const act = (foe: Foe, run: Run) => {
@@ -242,11 +231,8 @@ const act = (foe: Foe, run: Run) => {
   else if (foe.attack in ATTACKS) attack(foe, run)
   else {
     foe.vx = 0
-    if (foe.attack === "tired" && isStoodBy(foe, run)) {
-      const isSame = vigilOf(foe).did === "snuff"
-      setVigil(foe, { row: [isSame ? "crook" : "snuff"], stays: 0 })
-      begin(foe, run)
-    } else if (foe.moodSteps >= (LASTS[foe.attack] ?? phaseOf(foe).yawns)) {
+    if (foe.attack === "tired" && isStoodBy(foe, run)) begin(foe, run)
+    else if (foe.moodSteps >= (LASTS[foe.attack] ?? phaseOf(foe).yawns)) {
       foe.attack = ""
       setMood(foe, "idle")
     }

@@ -18,9 +18,6 @@ export type Vigil = Readonly<{
   counted: number
   /** Where the snuffer stands or hangs, or null if he has it over his shoulder. */
   cone: Readonly<{ x: number; y: number }> | null
-  /** Blows in a row add up to stars, from 0 to 1. So many steps ago was the last. */
-  daze: number
-  since: number
   /** So many blows in a row came from one spot, and where that is. */
   stays: number
   spot: number
@@ -34,8 +31,6 @@ const AWAKE: Vigil = {
   sent: 0,
   counted: 0,
   cone: null,
-  daze: 0,
-  since: 0,
   stays: 0,
   spot: 0,
   was: Infinity,

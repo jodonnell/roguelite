@@ -176,17 +176,15 @@ describe("the Insomniarch", () => {
     expect(yawnsFor(false).steps).toBeLessThan(yawnsFor(true).steps)
   })
 
-  it("sees stars after enough blows in a row, but not after one", () => {
+  it("does not reel from blows alone, however many they are", () => {
     const run = awake()
     const foe = him(run)
-    let blows = 0
-    while (!isOpen(foe) && blows < 100) {
+    for (let i = 0; i < 100; i += 1) {
+      foe.health = kindOf("insomniarch").health
       hurtFoe(run, foe, 30, 1, { kind: "swing" })
-      for (let i = 0; i < 12; i += 1) step(run)
-      blows += 1
+      for (let j = 0; j < 12; j += 1) step(run)
+      expect(isOpen(foe)).toBe(false)
     }
-    expect(foe.attack).toBe("deaf")
-    expect(blows).toBeGreaterThan(3)
   })
 
   it("never does the same twice in a row", () => {

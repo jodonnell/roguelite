@@ -29,13 +29,6 @@ export const insomniarch: Antics = {
     say("My EAR!", over(at, 20), { color: "#ffe08a", size: 1.05 })
     shakeBy(11)
   },
-  dazed(at, { ring, burst, crack, shakeBy }) {
-    const head = over(at, -40)
-    ring(head, 170, NIGHTLY, 18)
-    crack(head, { way: 0, reach: 110, colors: GOLD, count: 8 })
-    burst(head, { count: 8, colors: NIGHTLY, vy: -5, speed: 9, size: 20 })
-    shakeBy(9)
-  },
   falls(at, { dust, ring, burst, shakeBy }) {
     dust(at, { count: 14, speed: 12, size: 32, vy: -2 })
     ring(at, 200, NIGHTLY, 16)
