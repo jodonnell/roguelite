@@ -2,6 +2,7 @@ import { along, between, line, ring, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import type { FoeGlass } from "./figure"
+import { HURT, isReeling } from "./reeling"
 import { lamps } from "./lamps"
 import { poses } from "./lumbagoPoses"
 import { eyesLook, handLook, lightLook, mouthLook, stirs } from "./lumbagoStirs"
@@ -320,6 +321,7 @@ const silkShade = (light: number, within: string, strength: number): Glass => [
 export const lumbago: FoeGlass = {
   scale: 1,
   tells: true,
+  acts: (foe) => (isReeling(foe) ? HURT : foe.attack),
   parts: {
     // Its shade is still up there as well, for a moment: all of the silk in between.
     smear: {
