@@ -63,8 +63,6 @@ export type Will = Readonly<{
   holds: number
   /** Where the hero was when she looked up. */
   came: number
-  /** For how long the hero has been too far off to be heard. */
-  apart: number
   /** Something is being handed to her right now, and nothing softens that. */
   isGiven: boolean
 }>
@@ -79,7 +77,6 @@ export const NOTHING: Will = {
   isBrisk: false,
   holds: 0,
   came: 0,
-  apart: 0,
   isGiven: false,
 }
 

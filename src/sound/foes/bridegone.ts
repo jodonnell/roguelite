@@ -26,10 +26,18 @@ const clatter = (synth: Synth, count: number, loud: number, seconds = 0.3) => {
   }
 }
 
+/** He gives fair warning: with these he takes so much longer than they say. */
+const SLOW = 1.35
+const slowly = (synth: Synth): Synth => ({
+  ...synth,
+  pace: SLOW * (synth.pace ?? 1),
+})
+
 /** Each of his attacks has a warning of its own, to be known by ear. */
 const WINDUPS: Sounds = {
   /** A boot comes out of a coat that is too narrow for it: cloth, and a leather squeak. */
-  boots(synth) {
+  boots(usual) {
+    const synth = slowly(usual)
     for (const [i, after] of [0, 0.15, 0.3].entries()) {
       const pull = { after, attack: 0.05, length: 0.1, loud: 0.3, q: 3 }
       noise(synth, { from: 500 + i * 240, to: 800 + i * 320, ...pull })
@@ -37,7 +45,8 @@ const WINDUPS: Sounds = {
     squeak(synth, { from: 420, to: 760, after: 0.36, length: 0.16, loud: 0.3 })
   },
   /** He scrapes with one foot, as bulls do, and lowers a drone. */
-  feet(synth) {
+  feet(usual) {
+    const synth = slowly(usual)
     for (const after of [0, 0.19, 0.38]) {
       const scrape = { after, attack: 0.03, length: 0.12, loud: 0.36, q: 4 }
       noise(synth, { from: 900, to: 380, ...scrape })

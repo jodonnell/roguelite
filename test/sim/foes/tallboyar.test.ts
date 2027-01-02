@@ -3,8 +3,9 @@ import { boxOf, isClear } from "@/src/sim/body"
 import { setMood } from "@/src/sim/foes/foe"
 import { kindOf } from "@/src/sim/stepFoes"
 import { MOTHBALL } from "@/src/sim/foes/mothball"
+import { isOpen } from "@/src/sim/foes/opening"
 import { BURST_STEPS, WAKE_STEPS } from "@/src/sim/foes/tallboyar"
-import type { AttackName } from "@/src/sim/foes/tallboyarAttacks"
+import { ATTACKS, type AttackName } from "@/src/sim/foes/tallboyarAttacks"
 import {
   bridgeLedge,
   cuffBox,
@@ -429,11 +430,21 @@ describe("what the Tallboyar does to who climbs him", () => {
     expect(tallIn(run).throws).toBeNull()
   })
 
-  it("shakes mothballs out as he leans, and asks which drawer is safe", () => {
-    const { run } = attack("leans", 9, 1)
-    run.hero.safeSteps = 1e6
-    playUntil(run, () => run.shots.length > 1)
-    expect(lordOf(run).attack).toBe("leans")
+  it("lies open as he leans, wherever one stands, and drops nothing", () => {
+    const { run, lord } = attack("leans", 9, 1)
+    playUntil(run, () => isOpen(lord, run))
+    putOn(run, 8)
+    play(run, {}, 2)
+    const { health } = lord
+    hurtFoe(run, lord, 10, 1, { kind: "swing" })
+    expect(lord.health).toBeLessThan(health)
+    playUntil(run, () => {
+      if (lord.mood !== "windup") return true
+      expect(run.shots).toHaveLength(0)
+      expect(isOpen(lord, run)).toBe(true)
+      return false
+    })
+    expect(lord.mood).toBe("strike")
   })
 
   it("loses the bottom of a drawer to what is thrown into it, too", () => {
@@ -484,7 +495,7 @@ describe("what the Tallboyar does to who climbs him", () => {
     const knots = (seed: number) => {
       const { run, lord } = attack("grabs", 1, 0, "foxglove", seed)
       // Just as it draws back.
-      playUntil(run, () => lord.moodSteps > 50)
+      playUntil(run, () => lord.moodSteps > ATTACKS.grabs.windupSteps - 12)
       run.hero.facing = tallIn(run).sleeve?.side ?? 1
       for (let i = 0; i < 90 && tallIn(run).gasps === 0; i += 1) {
         stepRun(run, { ...NO_INPUT, attack: i < 2 })

@@ -21,7 +21,7 @@ export type Attack = Readonly<{
 }>
 
 /* The stamp: he comes down where the hero was. */
-export const FLIGHT_STEPS = 34
+export const FLIGHT_STEPS = 44
 const FLIES_HIGH = 330
 const LEAST_HIGH = 120
 /** Whoever is by as he lands is shaken off their feet: so far to each side. */
@@ -35,7 +35,7 @@ const CROSS_STROKES = 5
 const STROKE = 64
 const CROSS_STEPS = 13
 /** He follows with his pen for all but the last of the wind-up. */
-const PEN_RESTS = 17
+const PEN_RESTS = 27
 
 /* The rule: a line right through the hall. */
 const RULE_STEPS = 12
@@ -44,8 +44,8 @@ const RULE_HEIGHT = 40
 const RULED_AT = { low: 62, high: 196 } as const
 
 const BLOTS = 5
-const BLOT = { look: "blot", size: 38, damage: 11, gravity: 0.55 } as const
-const BLOT_FLIES = 44
+const BLOT = { look: "blot", size: 38, damage: 11, gravity: 0.32 } as const
+const BLOT_FLIES = 58
 const BLOTS_APART = 205
 
 const widthOf = ({ rooms, at }: Run) => rooms[at].grid[0].length * CELL
@@ -156,9 +156,9 @@ export const ruledBox = (foe: Foe): Box => {
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   ...readings,
   ...newIdeas,
-  stamp: { windupSteps: 38, restSteps: 44, strike: flyOn },
+  stamp: { windupSteps: 52, restSteps: 44, strike: flyOn },
   cross: {
-    windupSteps: 44,
+    windupSteps: 60,
     restSteps: 44,
     aim: penOn,
     strike(foe, run) {
@@ -168,9 +168,9 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       return foe.moodSteps >= CROSS_STEPS
     },
   },
-  blots: { windupSteps: 36, restSteps: 46, strike: flingInk },
+  blots: { windupSteps: 50, restSteps: 46, strike: flingInk },
   rule: {
-    windupSteps: 40,
+    windupSteps: 54,
     restSteps: 40,
     strike(foe, run) {
       if (foe.moodSteps === 1) antic(foe, run, "rules")

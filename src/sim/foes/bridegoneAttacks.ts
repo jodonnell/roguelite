@@ -23,15 +23,17 @@ type Attack = Readonly<{
   restSteps: number
 }>
 
-const BOOT = { size: 46, damage: 31, gravity: 0.55, flies: 34, apart: 8 }
+const BOOT = { size: 46, damage: 31, gravity: 0.3, flies: 46, apart: 11 }
+/** In this part he climbs into chimneys, and has one boot more. */
+export const HIDES_IN = 2
 /** The last that he throws is his good slipper: it takes longer, and fells him. */
-const SLIPPER_FLIES = 50
+const SLIPPER_FLIES = 62
 const HAND = 140
 /** Where the boots come down beside the hero, one after the other. */
 const ASIDE = [0, 0, 130, -130, 0, 70]
 const LEADS = 0.8
 /** He runs at somebody so much faster, and so far past them. */
-const RUSHES = 20
+const RUSHES = 15
 const RUSHES_PAST = 4.5 * CELL
 const SOOT = { half: 84, high: 230, steps: 16 }
 /** The kettles go over his head from one side to the other in so many steps. */
@@ -114,10 +116,10 @@ const whirl = (foe: Foe, steps: number) => {
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** Old boots, which were for luck. */
   boots: {
-    windupSteps: 36,
+    windupSteps: 50,
     strike(foe, run) {
       stay(foe)
-      const count = 3 + Math.min(3, foe.cracks)
+      const count = foe.cracks < HIDES_IN ? 3 : 4
       const { moodSteps } = foe
       if (moodSteps % BOOT.apart === 1) {
         const which = Math.floor(moodSteps / BOOT.apart)
@@ -130,7 +132,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** He has cold feet, and runs the other way: at whoever is there. */
   feet: {
-    windupSteps: 36,
+    windupSteps: 52,
     strike(foe, run) {
       const { rush, on } = flightOf(foe)
       const { grid } = run.rooms[run.at]

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { setMood } from "@/src/sim/foes/foe"
 import { heftOf, panX, panY } from "@/src/sim/foes/hundredwightHeft"
 import { WAKE_STEPS } from "@/src/sim/foes/tallboyar"
+import { GRABS_SPEED } from "@/src/sim/foes/tallboyarAttacks"
 import { ledgesOn, tallOf } from "@/src/sim/foes/tallboyarBody"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
@@ -21,6 +22,8 @@ import {
 /** What a plunge answers, the horse answers by leaping over it. */
 
 const DRAWER = 1
+/** The cuff is this far off, in steps, as the horse comes down. */
+const CUFF_AWAY = 12
 /** It stands on a drawer of the Tallboyar, who is about to do this. */
 const onDrawer = (attack: string) => {
   const run = atBoss("topDrawer", {
@@ -57,7 +60,12 @@ describe("the hooves of the horse in a leap", () => {
     const { run, lord } = onDrawer("grabs")
     const { x, y } = run.hero
     setMood(lord, "strike")
-    const sleeve = { side: 1, x: x + 5 * CELL, y: y - 20, holds: 0 } as const
+    const sleeve = {
+      side: 1,
+      x: x + CUFF_AWAY * GRABS_SPEED,
+      y: y - 20,
+      holds: 0,
+    } as const
     lord.tall = { ...tallOf(lord), sleeve }
     Object.assign(run.hero, { y: y - 3 * CELL, vy: -4, isGrounded: false })
     const { health } = run.hero
