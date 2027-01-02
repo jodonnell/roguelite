@@ -157,6 +157,17 @@ export const anglerFilms = {
     beats: [[56, 4, "down", "attack"]],
     steps: 100,
   }),
+  /** The oar goes straight down, and then up, and both put somebody on the boat. */
+  "angler-plunges": angler({
+    foes: [[1.5], [5, "biter", 3]],
+    beats: [
+      [8, 12, "jump", "right"],
+      [22, 4, "down", "attack"],
+      [80, 16, "right"],
+      [100, 4, "up", "attack"],
+    ],
+    steps: 140,
+  }),
   "angler-idle": angler({ steps: 620 }),
   ...fightsOf("angler", "boat"),
 }
