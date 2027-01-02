@@ -1,11 +1,44 @@
 import { line } from "../glass/brush"
+import { foeGlasses } from "../foes/index"
 import { dress, gem, gilded, GOLD } from "./dress"
 
 const LILAC = "#d0a8ff"
 const VIOLET = "#7a4ad0"
 
+const { poses: plainPoses } = foeGlasses.leaflet
+/** To be copied it opens up, and never folds itself to a dart. */
+const OPEN = {
+  ...plainPoses.idle.pose,
+  page: { y: -4, tall: 0.16 },
+  left: { turn: 0.1 },
+  right: { turn: -0.1 },
+  hat: { y: -7, x: 0 },
+  tail: { turn: -0.4 },
+}
+const WORN_OUT = {
+  ...plainPoses.idle.pose,
+  page: { y: 12, tall: -0.12 },
+  left: { turn: -0.12 },
+  right: { turn: 0.12 },
+  jaw: { turn: 0.5 },
+  hat: { y: 8, turn: 0.3 },
+}
+
 /** The first page of all, with a painted letter, and a hat folded from another. */
 export const leaflet = dress("leaflet", {
+  from: {
+    ...foeGlasses.leaflet,
+    poses: {
+      ...plainPoses,
+      // It opens up as wide as it can, to be read, and copied.
+      "windup trick": {
+        pose: { ...OPEN, leftTop: {}, rightTop: {} },
+        steps: 26,
+      },
+      "strike trick": { pose: OPEN, steps: 4 },
+      "rest trick": { pose: WORN_OUT, steps: 12 },
+    },
+  },
   crown: "hat",
   colors: {
     "#f6d890": "#f4e6cc",
@@ -52,7 +85,7 @@ export const leaflet = dress("leaflet", {
     },
     hat: {
       on: "page",
-      at: [6, -22],
+      at: [6, -33],
       late: 0.2,
       hops: 0.35,
       // Folded like a boat: a peak, with a brim turned up around it.
@@ -86,19 +119,9 @@ export const leaflet = dress("leaflet", {
   },
   poses: {
     windup: { pose: { hat: { y: 6, x: -8 } } },
-    // It opens up as wide as it can, to be read, and copied.
-    "windup trick": {
-      pose: {
-        page: { y: -4, tall: 0.2, wide: 0.1 },
-        left: { turn: 0.1 },
-        right: { turn: -0.1 },
-        hat: { y: -7, x: 0 },
-      },
-      steps: 26,
-    },
     rest: { pose: { hat: { y: 8, turn: 0.3 } } },
   },
-  fits: 0.76,
+  fits: 0.66,
   glow: { color: "#7a5ad8", floor: "#ffe0a0" },
   splinters: ["#fff2d0", LILAC, GOLD, VIOLET],
 })

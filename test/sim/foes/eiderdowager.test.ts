@@ -125,14 +125,12 @@ describe("the eiderdowager", () => {
     expect(boss.y).toBeLessThan(hero.y - CELL)
   })
 
-  it("is seen for 0.7 seconds or more before each thing she does", () => {
-    const { boss } = awake(2)
-    const pace = eiderdowager.pace?.(boss) ?? 1
+  it("is seen for 0.8 seconds or more before each thing she does", () => {
     for (const [name, { windupSteps }] of Object.entries(ATTACKS)) {
       // She never begins these: they come over her.
       if (windupSteps === 0) continue
-      const seconds = (windupSteps * pace) / STEPS_PER_SECOND
-      expect(seconds, name).toBeGreaterThanOrEqual(0.7)
+      const seconds = windupSteps / STEPS_PER_SECOND
+      expect(seconds, name).toBeGreaterThanOrEqual(0.8)
     }
   })
 

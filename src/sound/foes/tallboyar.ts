@@ -1,4 +1,13 @@
 import {
+  AIMED_STEPS,
+  ATTACKS,
+  type AttackName,
+  HEAVES,
+  HEAVE_STEPS,
+  isAttack,
+} from "@/src/sim/foes/tallboyarAttacks"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import {
   beats,
   boing,
   breath,
@@ -48,7 +57,47 @@ const rattle = (synth: Synth, count: number, seconds: number, pitch: number) =>
     }),
   )
 
-const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
+/** The last sign, whatever he does: he gulps, and two of his teeth meet. */
+const GULP = 0.2
+const gulps = (synth: Synth, attack: AttackName) => {
+  const after = ATTACKS[attack].windupSteps / STEPS_PER_SECOND - GULP
+  tone(synth, { from: 150, to: 330, after, length: 0.1, loud: 0.5 })
+  knock(synth, { pitch: 520, after: after + 0.09, loud: 0.5 })
+  knock(synth, { pitch: 660, after: after + 0.15, loud: 0.5 })
+}
+
+/** A hand feels its way on soft fingers, stops with a start, and is drawn back. */
+const reaches = (
+  synth: Synth,
+  attack: AttackName,
+  { fingers, pitch }: Readonly<{ fingers: number; pitch: number }>,
+) => {
+  const { windupSteps } = ATTACKS[attack]
+  const aimed = (windupSteps - AIMED_STEPS) / STEPS_PER_SECOND
+  const stops = aimed - 0.17
+  beats(fingers, stops, 0.9).forEach((after, i) =>
+    flap(synth, {
+      pitch: pitch + (i % 2) * 120,
+      after,
+      length: 0.09,
+      loud: 0.36,
+    }),
+  )
+  squeak(synth, {
+    from: 420,
+    to: 700,
+    after: stops,
+    attack: 0.03,
+    length: 0.06,
+    loud: 0.14,
+  })
+  const pull = { after: aimed, attack: 0.34, length: 0.08 }
+  creak(synth, { from: 90, to: 210, ...pull, loud: 0.44 })
+  breath(synth, { from: pitch, to: pitch * 3, ...pull, loud: 0.5 })
+  return aimed
+}
+
+const WINDUPS = {
   wake(synth) {
     // One pair of knobs after the other, and then he clears his throat.
     beats(9, 1.1, 0.85).forEach((after, i) =>
@@ -57,49 +106,44 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
     grumble(synth, 74, 98, { after: 1.15, length: 0.6, loud: 0.4 })
   },
   shuts(synth) {
-    rattle(synth, 14, 0.92, 320)
-    squeak(synth, { from: 300, to: 520, attack: 0.74, length: 0.2, loud: 0.16 })
+    // A jaw that hasn't been opened for long, and all that rattles in it.
+    knock(synth, { pitch: 300, loud: 0.4 })
+    const opens = { after: 0.17, attack: 0.3, length: 0.16 }
+    creak(synth, { from: 84, to: 190, ...opens, loud: 0.6 })
+    breath(synth, { from: 260, to: 900, ...opens, loud: 0.36 })
+    rattle(later(synth, 0.56), 8, 0.48, 320)
+    gulps(synth, "shuts")
   },
   grabs(synth) {
-    // Cloth that is pulled out of a wall, hand over hand.
-    for (const after of [0, 0.32, 0.62, 0.88]) {
-      flap(synth, { pitch: 420 + after * 500, after, length: 0.16, loud: 0.5 })
-    }
-    const pull = { after: 0.95, attack: 0.2, length: 0.08, loud: 0.5 }
-    breath(synth, { from: 300, to: 900, ...pull })
+    reaches(synth, "grabs", { fingers: 5, pitch: 400 })
+    gulps(synth, "grabs")
   },
   claps(synth) {
-    // Cloth from both walls at once, and then both of them breathe in.
-    for (const after of [0, 0.06, 0.34, 0.4, 0.66, 0.72]) {
-      flap(synth, { pitch: 380 + after * 420, after, length: 0.14, loud: 0.5 })
-    }
-    for (const from of [260, 390]) {
-      const pull = { after: 0.86, attack: 0.34, length: 0.1, loud: 0.34 }
-      breath(synth, { from, to: from * 3, ...pull })
-    }
+    // One after the other, from both walls.
+    reaches(synth, "claps", { fingers: 8, pitch: 360 })
+    gulps(synth, "claps")
   },
   slaps(synth) {
-    // His hand goes up, and up, and there it stays.
-    creak(synth, { from: 110, to: 240, length: 0.6, loud: 0.5 })
-    flap(synth, { pitch: 520, after: 0.3, length: 0.16, loud: 0.4 })
-    const pull = { after: 0.66, attack: 0.42, length: 0.08, loud: 0.44 }
-    breath(synth, { from: 420, to: 1500, ...pull })
+    // His hand goes up, and there it stays.
+    const aimed = reaches(synth, "slaps", { fingers: 5, pitch: 460 })
+    flap(synth, { pitch: 620, after: aimed + 0.1, length: 0.16, loud: 0.4 })
+    gulps(synth, "slaps")
   },
   leans(synth) {
-    for (const [i, after] of [0, 0.34, 0.66, 0.95].entries()) {
-      creak(synth, {
-        from: 96 - i * 9,
-        to: 68 - i * 7,
-        after,
-        length: 0.34,
-        loud: 0.6,
-      })
+    // Heave, and heave, and each of them goes lower.
+    for (let i = 0; i < HEAVES; i += 1) {
+      const after = (i * HEAVE_STEPS) / STEPS_PER_SECOND
+      const low = { from: 104 - i * 10, to: 72 - i * 8 }
+      creak(synth, { ...low, after, attack: 0.05, length: 0.15, loud: 0.64 })
+      knock(synth, { pitch: 170 - i * 14, after, loud: 0.4 })
     }
-    grumble(synth, 58, 92, { after: 0.5, length: 0.8, loud: 0.34 })
+    const strains = { after: 0.84, length: 0.46, loud: 0.34 }
+    grumble(synth, 58, 92, strains)
+    gulps(synth, "leans")
   },
-}
+} satisfies Record<AttackName | "wake", (synth: Synth) => void>
 
-const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
+const STRIKES = {
   shuts(synth) {
     thump(synth, 62, 0.8, 0.22)
     knock(synth, { pitch: 190, loud: 0.8 })
@@ -125,7 +169,7 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
     thump(synth, 44, 0.9, 0.4, 0.05)
     rattle(later(synth, 0.06), 10, 0.3, 240)
   },
-}
+} satisfies Record<AttackName, (synth: Synth) => void>
 
 /** What happens to him, beside his attacks. */
 export const fallsOpen = {
@@ -179,8 +223,10 @@ export const tallboyar: Partial<FoeVoice> = {
   idle(synth, { beat, attack }) {
     if (attack === "wake" && beat === 1) WINDUPS.wake(synth)
   },
-  windup: (synth, attack) => (WINDUPS[attack] ?? WINDUPS.shuts)(synth),
-  strike: (synth, attack) => (STRIKES[attack] ?? STRIKES.shuts)(synth),
+  windup: (synth, attack) =>
+    WINDUPS[isAttack(attack) ? attack : "shuts"](synth),
+  strike: (synth, attack) =>
+    STRIKES[isAttack(attack) ? attack : "shuts"](synth),
   rest(synth, { attack }) {
     if (attack === "gasps") grumble(synth, 150, 60, { length: 0.9, loud: 0.34 })
   },

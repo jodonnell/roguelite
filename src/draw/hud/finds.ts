@@ -20,13 +20,13 @@ type FindsRow = Readonly<{
   draw: (run: Run, seconds: number, seen: Corner) => void
 }>
 
-const LEFT = 60
-const Y = STAGE_HEIGHT - 44
+const LEFT = 64
+const Y = STAGE_HEIGHT - 54
 /** How far apart they are. If there are many, they move together. */
-const APART = 72
-const WIDEST = 500
-const RADIUS = 30
-const SIZE = 0.27
+const APART = 88
+const WIDEST = 610
+const RADIUS = 38
+const SIZE = 0.34
 /** A new one is held up over the hero, and then flies to its place. */
 const HELD = { over: 212, size: 0.72, steps: 50, flies: 26, reach: 200 }
 /** Until then the page with the cards is still in front of it. */
@@ -61,7 +61,7 @@ export const createFindsRow = (): FindsRow => {
     back.circle(0, 0, RADIUS - 3).fill("#120e24")
     back.circle(0, 0, RADIUS - 5).fill("#2a2c70")
     const picture = createPart(findLooks[name].emblem).view
-    const count = say("", 23, 18, { size: 26, color: "#fff4d6" })
+    const count = say("", 29, 23, { size: 30, color: "#fff4d6" })
     const view = new Container({ children: [back, picture, count] })
     const rays = isNew ? createRays(findLooks[name].colors[0]) : null
     if (rays) view.addChildAt(rays.view, 1)
@@ -151,7 +151,7 @@ export const createFindsRow = (): FindsRow => {
       const box = {
         left: 0,
         right: LEFT + apart * items.length,
-        top: Y - 40,
+        top: Y - RADIUS - 10,
         bottom: STAGE_HEIGHT,
       }
       if (items.length > 0) clear(run, box, seconds, seen)
