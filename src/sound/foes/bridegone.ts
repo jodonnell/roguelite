@@ -63,6 +63,15 @@ const WINDUPS: Sounds = {
     const strain = { after: 0.1, attack: 0.3, length: 0.2, loud: 0.24 }
     tone(synth, { type: "triangle", from: 196, to: 440, ...strain })
   },
+  /** A long breath in, as one draws it before a speech, and a hat goes up with it. */
+  bow(usual) {
+    const synth = slowly(usual)
+    breath(synth, { from: 420, to: 1250, attack: 0.3, length: 0.3, loud: 0.34 })
+    for (const [i, after] of [0.06, 0.24, 0.42].entries()) {
+      const from = 330 + i * 110
+      squeak(synth, { from, to: from * 1.3, after, length: 0.1, loud: 0.24 })
+    }
+  },
   /** The kettles are lifted off the roof, and begin to hum. */
   string(synth) {
     clatter(synth, 4, 0.2, 0.3)
@@ -85,6 +94,13 @@ const STRIKES: Sounds = {
   feet(synth) {
     clatter(synth, 9, 0.24, 0.6)
     mumble(synth, { pitch: 262, syllables: 3, loud: 0.2, cutoff: 1500 })
+  },
+  /** All of that coat goes round at once. */
+  bow(synth) {
+    const sweep = { attack: 0.04, length: 0.24, loud: 0.42, q: 1.4 }
+    noise(synth, { from: 1400, to: 320, ...sweep })
+    flap(synth, { pitch: 420, after: 0.04, loud: 0.3 })
+    thump(synth, 120, 0.36)
   },
   /** It lets him go, and he wishes that it hadn't. */
   spring(synth) {
@@ -159,12 +175,6 @@ const ANTICS: Sounds = {
   booted(synth) {
     thump(synth, 140, 0.5)
     squeak(synth, { from: 620, to: 260, after: 0.06, length: 0.2, loud: 0.3 })
-  },
-  /** He sits down on a roof, and hears bells. */
-  floored(synth) {
-    thump(synth, 110, 0.55)
-    bell(synth, { pitch: 523, after: 0.05, length: 0.6, loud: 0.2, bent: 0.04 })
-    bell(synth, { pitch: 698, after: 0.2, length: 0.6, loud: 0.16, bent: 0.05 })
   },
   /** Round and round and round, and a knot. */
   tied(synth) {

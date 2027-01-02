@@ -44,11 +44,8 @@ export type Flight = Readonly<{
   wasKettles: Spot
   /** So long is the string between them now: it pays out as he bolts, and snaps tight. */
   rope: number
-  /** The health that he had at the last blow, and for how many steps there was none. */
-  had: number
-  quiet: number
-  /** What blows in a row have taken from him, as a part of all his health. */
-  shaken: number
+  /** For how many steps the hero has stayed at his feet lately. */
+  close: number
   /** Where he runs when he runs at somebody. */
   rush: number
   /** For how many steps he has panted with the hero beside him. */

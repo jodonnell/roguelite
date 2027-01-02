@@ -15,8 +15,8 @@ import { type Foe, setMood } from "./foe"
 
 /*
  * The kettles that the Bridegone drags behind him, and all that has him fall: he is
- * tripped by them, hit by his own slipper, dropped from a line, tied up in his own
- * string, or floored by enough blows in a row.
+ * tripped by them, hit by his own slipper, dropped from where he leaps down, or tied up in
+ * his own string. Each is an answer to something that he does.
  */
 
 /** For how many steps he lies there. */
@@ -24,7 +24,6 @@ export const FALLS = {
   tripped: 110,
   dropped: 110,
   booted: 80,
-  floored: 90,
   tied: 140,
 } as const
 export type FallName = keyof typeof FALLS
@@ -128,7 +127,7 @@ export const fallFlat = (foe: Foe, run: Run, how: FallName) => {
   const to = flatNear(grid, foe.x + foe.facing * SPRAWLS)
   leapTo(foe, { ...to, on: null }, FALL_SPEED, 16)
   const isOver = { goal: null, isHugged: false }
-  setFlight(foe, { ...isOver, had: foe.health, shaken: 0 })
+  setFlight(foe, { ...isOver, close: 0 })
 }
 
 const himIn = ({ rooms, at }: Run): Foe | undefined =>

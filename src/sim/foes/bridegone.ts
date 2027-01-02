@@ -51,7 +51,7 @@ type Phase = Readonly<{
   rows: readonly (readonly string[])[]
 }>
 
-const HEALTH = 1400
+const HEALTH = 1350
 export const PHASES: readonly Phase[] = [
   // He wants to get past the hero, to the door.
   {
@@ -113,10 +113,9 @@ const LAGS_PACE = 0.7
 /** At that time he throws one back so often, and for the first time so soon. */
 const LONG_EVERY = 60
 const BACK_FROM = 20
-/** So much of his health, lost to blows in a row, and he sits down. */
-const FLOORED_AT = 0.13
-/** Blows are in a row if no more than this is between them. */
-const IN_A_ROW = 110
+/** Whoever has stayed so near for so long is bowed to. */
+const AT_HIS_FEET = 3 * CELL
+const STAYS_FOR = 70
 /** A blow does him much more as he lies there. */
 const DOWN_SOFT = 1.6
 const TIED_SOFT = 2
@@ -235,6 +234,14 @@ const arrive = (foe: Foe, run: Run) => {
   }
 }
 
+/** He is himself again. He bows to whoever stayed there, and gets away from all others. */
+const collect = (foe: Foe, run: Run) => {
+  const isNear = Math.abs(foe.x - run.hero.x) < AT_HIS_FEET
+  if (isNear && flightOf(foe).close > STAYS_FOR && foe.solo !== "bow")
+    windUp(foe, run, "bow")
+  else runOff(foe, run, besideHero(foe, run))
+}
+
 const wake = (foe: Foe, run: Run) => {
   foe.safeSteps = 2
   stay(foe)
@@ -269,9 +276,7 @@ const takePlace = (foe: Foe, run: Run) => {
     wasKettles: kettles,
     falls: 0,
     rope: ROPE,
-    had: foe.health,
-    quiet: 0,
-    shaken: 0,
+    close: 0,
     rush: 0,
     breath: 0,
   }
@@ -283,7 +288,7 @@ const crack = (foe: Foe, run: Run) => {
   foe.turns = 0
   foe.attack = "crack"
   setMood(foe, "idle")
-  setFlight(foe, { goal: null, row: [], shaken: 0 })
+  setFlight(foe, { goal: null, row: [] })
   // Either end of the roofs will do for the last, and he takes the nearer one.
   const middle = (COLUMNS * CELL) / 2
   if (foe.cracks === LAST) setFlight(foe, { way: foe.x < middle ? -1 : 1 })
@@ -301,6 +306,12 @@ const attack = (foe: Foe, run: Run) => {
   const { windupSteps, strike, restSteps } = ATTACKS[foe.attack]
   const { pace } = phaseOf(foe)
   if (foe.mood === "strike") {
+    // Whoever he runs over doesn't get his kettles: he snatches them up as he goes by.
+    const isHit = foe.attack === "feet" && run.hero.move === "hurt"
+    if (isHit && !flightOf(foe).isHugged) {
+      antic(foe, run, "hugs")
+      setFlight(foe, { isHugged: true })
+    }
     if (strike(foe, run)) setMood(foe, "rest")
     return
   }
@@ -321,8 +332,7 @@ const catchBreath = (foe: Foe, run: Run) => {
   const isThere = breath > 0 || Math.abs(foe.x - run.hero.x) < THERE
   if (isThere) setFlight(foe, { breath: breath + 1 })
   const isOver = breath >= PANT_STEPS * phaseOf(foe).pace
-  if (isOver || (!isThere && foe.moodSteps >= ALONE_STEPS))
-    runOff(foe, run, besideHero(foe, run))
+  if (isOver || (!isThere && foe.moodSteps >= ALONE_STEPS)) collect(foe, run)
 }
 
 const lieThere = (foe: Foe, run: Run) => {
@@ -334,7 +344,7 @@ const lieThere = (foe: Foe, run: Run) => {
   const how = foe.attack
   if (foe.moodSteps < (isFallName(how) ? FALLS[how] : 0)) return
   if (flightOf(foe).isLong) runFar(foe, run)
-  else runOff(foe, run, besideHero(foe, run))
+  else collect(foe, run)
   if (how !== "tripped") return
   // Once bitten, he takes them under his arm.
   foe.wary = "kettles"
@@ -364,9 +374,9 @@ const act = (foe: Foe, run: Run) => {
     wake(foe, run)
     return
   }
-  const { quiet, on } = flightOf(foe)
-  const isOver = quiet >= IN_A_ROW
-  setFlight(foe, { quiet: quiet + 1, ...(isOver && { shaken: 0 }) })
+  const { close, on } = flightOf(foe)
+  const isClose = Math.abs(foe.x - run.hero.x) < AT_HIS_FEET
+  setFlight(foe, { close: isClose ? close + 1 : Math.max(0, close - 2) })
   const next = PHASES.at(foe.cracks + 1)
   const isToCrack = !!next && foe.health <= next.from * HEALTH
   if (isSlack(run, on)) fallFlat(foe, run, "dropped")
@@ -398,12 +408,9 @@ const softness = (foe: Foe): number => {
   return isDown(foe) ? DOWN_SOFT : 1
 }
 
-/** What a blow does to him besides: his own things fell him, and so do many in a row. */
+/** What a blow does to him besides: only his own things fell him, and never many blows. */
 const feels = (foe: Foe, run: Run, { kind, look }: Felt) => {
   if (!foe.flight || isDown(foe) || foe.attack === "wake") return
-  const { had, shaken } = foe.flight
-  const lost = Math.max(0, had - foe.health) / HEALTH
-  setFlight(foe, { had: foe.health, quiet: 0, shaken: shaken + lost })
   const isHard =
     kind === "swing" ||
     kind === "plunge" ||
@@ -418,14 +425,14 @@ const feels = (foe: Foe, run: Run, { kind, look }: Felt) => {
     fallFlat(foe, run, "tied")
   else if (isHard && isTaut(foe) && hasMetKettles(foe, run))
     fallFlat(foe, run, "tripped")
-  else if (shaken + lost >= FLOORED_AT) fallFlat(foe, run, "floored")
 }
 
 /**
  * A boss: a bridegroom who climbed out of a window on his wedding day, and has run over
  * the roofs ever since. The kettles that were tied to him for luck still come after him.
  * The way out is behind the hero, so he runs at them, and past: whoever jumps over him and
- * strikes the kettles that follow has him fall flat on his face. Twice he runs on to the
+ * strikes the kettles that follow has him fall flat on his face. To whoever stays at his
+ * feet he bows, and his hat and his tails sweep the roof. Twice he runs on to the
  * next house. After the last there is no more roof, and he whirls the kettles about him.
  */
 export const bridegone: FoeKind = {

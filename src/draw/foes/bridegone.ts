@@ -515,7 +515,7 @@ export const bridegone: FoeGlass = {
         "rest string": eyesIn("dazed"),
         "rest tripped": eyesIn("dazed"),
         "rest dropped": eyesIn("shut"),
-        "rest floored": eyesIn("dazed"),
+        "rest bow": eyesIn("shut"),
         "rest tied": eyesIn("wide"),
         "rest booted": eyesIn("wide"),
       },
@@ -666,6 +666,44 @@ export const bridegone: FoeGlass = {
       },
       steps: 4,
     },
+    // He draws himself up, with his hat as high as he gets it: then it comes down.
+    "windup bow": {
+      pose: {
+        all: { turn: -0.2 },
+        body: { turn: -0.3 },
+        ...ARMS(2.95, -0.9, -0.1, 0.2),
+        ...LEGS(0.5, -0.25, 0.1),
+        ...TAILS(0.1),
+        head: { turn: -0.2 },
+        hat: { y: -46, x: 22, turn: 0.35 },
+      },
+      steps: 30,
+      ease: creep,
+    },
+    "strike bow": {
+      pose: {
+        all: { y: 10 },
+        body: { turn: 1.75, x: 10 },
+        nearArm: { x: 74, y: 62, turn: -1.35 },
+        farArm: { x: 60, y: 62, turn: 1.2 },
+        ...LEGS(0.5, -0.5, 0.1),
+        ...TAILS(1.7),
+        hat: { y: -30, turn: 0.3 },
+      },
+      steps: 4,
+    },
+    "rest bow": {
+      pose: {
+        all: { y: 6 },
+        body: { turn: 1.45, x: 6 },
+        nearArm: { x: 62, y: 46, turn: -0.5 },
+        farArm: { x: 52, y: 46, turn: 0.3 },
+        ...LEGS(0.4, -0.3, 0.2),
+        ...TAILS(1.1),
+        hat: { y: -14, turn: 0.3 },
+      },
+      steps: 8,
+    },
     // Up there he goes down as far as his knees give, with his arms out like a bather.
     "windup spring": {
       pose: {
@@ -738,18 +776,6 @@ export const bridegone: FoeGlass = {
         ...ARMS(-0.5, -0.8, -0.2),
         ...TAILS(0.9),
         hat: { y: 14, turn: 0.1 },
-      },
-      steps: 6,
-    },
-    // So many blows in a row: he sits there, and his hat is over his eyes.
-    "rest floored": {
-      pose: {
-        all: { ...SITS, turn: -0.1 },
-        ...LEGS(1.6, 1.25, 0.2, 0.1),
-        ...ARMS(-0.3, -0.6, 0.2),
-        ...TAILS(0.9),
-        head: { turn: 0.3 },
-        hat: { y: 20, turn: 0.3 },
       },
       steps: 6,
     },

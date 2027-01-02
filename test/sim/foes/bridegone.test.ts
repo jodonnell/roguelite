@@ -82,7 +82,6 @@ const farBetween = (run: Run) => Math.abs(him(run).x - run.hero.x)
 const inPhase = (run: Run, phase: number) => {
   const foe = him(run)
   foe.health = PHASES[phase].from * kindOf("bridegone").health - 1
-  setFlight(foe, { had: foe.health })
   until(run, () => foe.cracks === phase && foe.attack !== "crack")
   return foe
 }
@@ -193,19 +192,66 @@ describe("the Bridegone", () => {
     until(run, () => foe.attack !== "pant")
   })
 
-  it("sits down after enough blows in a row, and not after one", () => {
+  it("isn't felled by blows, however many", () => {
     const run = chased()
     const foe = him(run)
     until(run, () => foe.attack === "pant")
-    const blow = kindOf("bridegone").health / 20
-    hurtFoe(run, foe, blow, 1, { kind: "swing" })
-    expect(isDown(foe)).toBe(false)
-    for (let i = 0; i < 4 && !isDown(foe); i += 1) {
-      play(run, {}, 10)
-      foe.stunSteps = 0
+    const blow = kindOf("bridegone").health / 40
+    for (let i = 0; i < 10; i += 1)
       hurtFoe(run, foe, blow, 1, { kind: "swing" })
+    expect(isDown(foe)).toBe(false)
+  })
+
+  it("bows to whoever stays at his feet, and hits them", () => {
+    const run = chased()
+    const foe = him(run)
+    until(run, () => foe.attack === "pant")
+    const { health } = run.hero
+    for (
+      let i = 0;
+      i < 300 && !(foe.attack === "bow" && foe.mood === "rest");
+      i += 1
+    ) {
+      Object.assign(run.hero, {
+        x: foe.x - 100,
+        y: roofIn(run, foe.x - 100),
+        vx: 0,
+        vy: 0,
+      })
+      step(run)
     }
-    expect(foe.attack).toBe("floored")
+    expect(foe.attack).toBe("bow")
+    expect(run.hero.health).toBeLessThan(health)
+  })
+
+  it("lets whoever steps back go unbowed to", () => {
+    const run = chased()
+    const foe = him(run)
+    until(run, () => foe.attack === "pant")
+    for (let i = 0; i < 300 && foe.attack === "pant"; i += 1) {
+      const far = i < 30 ? 2 : 4
+      Object.assign(
+        run.hero,
+        onRoof(run.rooms[run.at].grid, foe.x - far * CELL),
+      )
+      step(run)
+    }
+    expect(foe.attack).toBe("bolt")
+  })
+
+  it("keeps his kettles from whoever he runs over", () => {
+    const run = chased()
+    const foe = has(run, "feet", "strike")
+    Object.assign(run.hero, {
+      x: foe.x + foe.facing * 90,
+      y: foe.y,
+      safeSteps: 0,
+      vx: 0,
+      vy: 0,
+    })
+    play(run, {}, 20)
+    expect(run.hero.health).toBeLessThan(run.stats.health)
+    expect(flightOf(foe).isHugged).toBe(true)
   })
 
   it("gets wherever he runs to on the roofs, also right behind a gap", () => {

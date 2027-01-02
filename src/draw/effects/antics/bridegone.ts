@@ -62,12 +62,6 @@ export const bridegone: Antics = {
     say("My good slipper!", overHim(at), { color: CREAM, size: 0.85 })
     shakeBy(9)
   },
-  floored(at, { ring, burst, say, shakeBy }) {
-    ring(at, 120, ["#fff2b0", WHITE], 12)
-    burst(at, { count: 12, colors: TIN, vy: -9, speed: 10, size: 22 })
-    say("Can we talk?", overHim(at), { color: CREAM, size: 0.95 })
-    shakeBy(9)
-  },
   tied(at, tools) {
     fallsFlat(at, tools)
     tools.glow(at, 220, "#ffb02e", 16)

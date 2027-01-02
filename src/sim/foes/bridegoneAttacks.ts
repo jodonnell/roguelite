@@ -44,6 +44,8 @@ const RUSHES_PAST = 3.6 * CELL
 const SPRING = { speed: 11, over: 190, leads: 12, most: 11 * CELL }
 /** What is farther away is of no use to him. */
 const PERCH_WITHIN = 10 * CELL
+/** So long he is down there, before he comes up again. */
+const BOWS_FOR = 12
 /** The kettles go over his head from one side to the other in so many steps. */
 const WHIRL_STEPS = 32
 /** The first time over is slower, so that one sees how it goes. */
@@ -176,6 +178,15 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
     restSteps: 40,
   },
+  /** To whoever stays at his feet he bows, and lower than anybody: hat and tails sweep the roof. */
+  bow: {
+    windupSteps: 54,
+    strike(foe) {
+      stay(foe)
+      return foe.moodSteps >= BOWS_FOR
+    },
+    restSteps: 40,
+  },
   /** He has nowhere to go, and whirls the kettles about him. */
   string: {
     windupSteps: 54,
@@ -203,13 +214,21 @@ const LIMBS = { half: 74, top: 208, foot: 8 }
 const LYING = { half: 96, top: 74, foot: 0 }
 /** As he runs at somebody he is bent over, and there is room above him. */
 const BENT = { half: 74, top: 146, foot: 8 }
+/** His hat before him, and his tails behind him. */
+const BOWED = { half: 165, top: 100, foot: 0 }
 const limbsOf = (foe: Foe): Part => {
   const { x, y } = foe
   const isLow = isDown(foe) && !flightOf(foe).leap
-  const { half, top, foot } = isLow ? LYING : isRushing(foe) ? BENT : LIMBS
+  const { half, top, foot } = isLow
+    ? LYING
+    : isBowing(foe)
+      ? BOWED
+      : isRushing(foe)
+        ? BENT
+        : LIMBS
   return {
     box: { left: x - half, right: x + half, top: y - top, bottom: y - foot },
-    hurts: isRushing(foe) || isSpringing(foe),
+    hurts: isRushing(foe) || isSpringing(foe) || isBowing(foe),
   }
 }
 
@@ -224,8 +243,10 @@ export const partsOf = (foe: Foe): Part[] => {
 
 const isRushing = ({ attack, mood }: Foe) =>
   attack === "feet" && mood === "strike"
+const isBowing = ({ attack, mood }: Foe) =>
+  attack === "bow" && mood === "strike"
 /** He only hurts as he comes down. */
 const isSpringing = ({ attack, mood, vy }: Foe) =>
   attack === "spring" && mood === "strike" && vy > 0
 export const isHarmful = (foe: Foe) =>
-  isRushing(foe) || isSpringing(foe) || isWhirling(foe)
+  isRushing(foe) || isSpringing(foe) || isBowing(foe) || isWhirling(foe)
