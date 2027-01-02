@@ -405,6 +405,7 @@ describe("the plunge", () => {
     expect(read(true)).toEqual(NO_BUTTONS)
   })
 })
+
 describe("two ways at once", () => {
   it("go the way that was pressed last, and back once that is let go", () => {
     key("keydown", "ArrowLeft")
@@ -425,7 +426,6 @@ describe("two ways at once", () => {
   })
 })
 
-it("still walks and jumps with a finger on Ctrl, but leaves the rest alone", () => {
 it("holds on to no key after a long wait full of presses", () => {
   key("keydown", "ArrowRight")
   read()
@@ -437,6 +437,7 @@ it("holds on to no key after a long wait full of presses", () => {
   expect(read().right).toBe(false)
 })
 
+it("still walks and jumps with a finger on Ctrl, but leaves the rest alone", () => {
   const withCtrl = (code: string) => {
     const event = new KeyboardEvent("keydown", {
       code,
@@ -452,14 +453,33 @@ it("holds on to no key after a long wait full of presses", () => {
   expect(read()).toMatchObject({ right: true, jump: true, up: false })
 })
 
-it("removes with the key that a Mac calls delete", () => {
-it("knows a gamepad as gone that is still listed", () => {
-  let pad: Pad = padWith(0)
-  const pads = setup(() => [pad])
+describe("the keys that are shown", () => {
+  it("are those under the hands of whoever plays with letters alone", () => {
+    key("keydown", "KeyD")
+    key("keydown", "KeyJ")
+    read()
+    const { marks } = device()
+    expect(marks).toMatchObject({ left: "A", attack: "J", dash: "L" })
+    key("keydown", "ArrowLeft")
+    read()
+    expect(device().marks).toMatchObject({ left: "left", attack: "X" })
+  })
+
+  it("are no longer those of a mouse that was let go of", () => {
+    mouse("mousedown")
+    read()
+    expect(device().hasMouse).toBe(true)
+    key("keydown", "KeyJ")
+    read()
+    expect(device().hasMouse).toBe(false)
+  })
+})
+
+it("signs the buttons of a gamepad that waits beside the keys", () => {
+  const pads = setup(() => [{ ...padWith(), id: "DualSense" }])
+  key("keydown", "KeyX")
   pads.read()
-  pad = { ...pad, connected: false }
-  pads.read()
-  expect(pads.isPadLost()).toBe(true)
+  expect(pads.device()).toMatchObject({ kind: "keys", family: "shapes" })
 })
 
 it("doesn't mind a gamepad that goes while the keys are played with", () => {
@@ -473,13 +493,35 @@ it("doesn't mind a gamepad that goes while the keys are played with", () => {
   expect(pads.device().kind).toBe("keys")
 })
 
-it("signs the buttons of a gamepad that waits beside the keys", () => {
-  const pads = setup(() => [{ ...padWith(), id: "DualSense" }])
-  key("keydown", "KeyX")
+it("knows a gamepad as gone that is still listed", () => {
+  let pad: Pad = padWith(0)
+  const pads = setup(() => [pad])
   pads.read()
-  expect(pads.device()).toMatchObject({ kind: "keys", family: "shapes" })
+  pad = { ...pad, connected: false }
+  pads.read()
+  expect(pads.isPadLost()).toBe(true)
 })
 
+it("throws a found spell to where the mouse has just been", () => {
+  mouse("mousedown")
+  mouse("mouseup")
+  for (let i = 0; i < 60; i += 1) read()
+  expect(aim()).toBeNull()
+  window.dispatchEvent(new MouseEvent("mousemove", { clientX: 40 }))
+  key("keydown", "KeyF")
+  read()
+  expect(aim()).not.toBeNull()
+})
+
+it("throws it ahead for whoever has no mouse in hand", () => {
+  key("keydown", "ArrowLeft")
+  window.dispatchEvent(new MouseEvent("mousemove", { clientX: 40 }))
+  key("keydown", "KeyF")
+  read()
+  expect(aim()).toBeNull()
+})
+
+it("removes with the key that a Mac calls delete", () => {
   key("keydown", "Backspace")
   expect(read(true)).toMatchObject({ clear: true, back: false })
 })
