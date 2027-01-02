@@ -196,11 +196,12 @@ export const organShots = {
     const thread = new Graphics()
       .rect(-1.5, -200, 3, 200)
       .fill({ color: "#ffe9c9", alpha: 0.7 })
+    /** It glows as all of her voice does, and lights the place that it comes down on. */
     const way = new Graphics()
-      .rect(-22, 0, 44, FAR_DOWN)
-      .fill({ color: glow, alpha: 0.1 })
-      .rect(-2, 0, 4, FAR_DOWN)
-      .fill({ color: glow, alpha: 0.55 })
+      .poly([-12, 0, 12, 0, 40, FAR_DOWN, -40, FAR_DOWN])
+      .fill({ color: RINGS, alpha: 0.1 })
+      .poly([-7, 0, 7, 0, 24, FAR_DOWN, -24, FAR_DOWN])
+      .fill({ color: RINGS, alpha: 0.13 })
     const view = new Container({ children: [way, thread, note] })
     return {
       view,
@@ -216,7 +217,9 @@ export const organShots = {
         way.scale.y = (endsAt - y + height / 2) / FAR_DOWN
         // It is coming when it shivers.
         const isComing = left < SHIVER_STEPS
-        way.alpha = Math.min(1, age / 10) * (isComing ? 1 : 0.6)
+        const swells = isComing ? 1 - Math.max(0, left) / SHIVER_STEPS : 0
+        way.alpha = Math.min(1, age / 10) * (0.6 + swells * 1.1)
+        way.scale.x = 0.7 + swells * 0.5
         const swing = Math.sin(age * 0.12 + waits) * 0.12
         note.rotation = isHanging
           ? isComing
