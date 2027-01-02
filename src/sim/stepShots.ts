@@ -41,12 +41,7 @@ export const UNCUT: readonly ShotLook[] = [
 ]
 
 /** These can't leave the floor, whoever sent them. */
-export const ON_FLOOR: readonly ShotLook[] = [
-  "groan",
-  "gust",
-  "pin",
-  "wave",
-]
+export const ON_FLOOR: readonly ShotLook[] = ["groan", "gust", "pin", "wave"]
 
 export const burst = (run: Run, shot: Shot) => {
   takeAway(run, shot)
