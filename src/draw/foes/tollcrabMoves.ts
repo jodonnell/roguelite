@@ -36,8 +36,10 @@ const IN_PALM = 26
 const SHOULDER = { x: 124, y: 6 }
 /** The rope of light that it hauls itself up by. */
 export const HAUL_LENGTH = 300
-/** The top of its bell is so far over its feet, in the room. */
-const BELL_TOP = 214
+/** Its rope is tied so far up on its bell. */
+export const TIED = 212
+/** The rope of its house comes from ahead of it, and not straight down. */
+const TUG_LEAN = 0.2
 /** How large the window of its guest is on its bell. */
 export const WINDOW_SIZE = 1.35
 /** A smear is so long as it is painted. */
@@ -143,7 +145,7 @@ const hanging = (turn: number) => (turn > 2 ? turn - Math.PI * 2 : turn)
 
 /** Steps as a crab does: a foot stays where it is on the floor, and then is set ahead. */
 const STRIDE = 34
-const LONG_STRIDE = 62
+const LONG_STRIDE = 44
 const STANDS_FOR = 0.62
 const strideOf = (walked: number, phase: number, isRunning: boolean) => {
   const stride = isRunning ? LONG_STRIDE : STRIDE
@@ -157,7 +159,7 @@ const strideOf = (walked: number, phase: number, isRunning: boolean) => {
   const lift = Math.sin(swung * Math.PI)
   return {
     x: -stride + smooth(swung) * 2 * stride,
-    up: lift * (isRunning ? 46 : 26),
+    up: lift * (isRunning ? 34 : 26),
   }
 }
 
@@ -298,7 +300,7 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
       BODY_AT +
       pose.y +
       breath * 1.6 +
-      sinks * 7 -
+      sinks * 15 -
       pant * 5 -
       heaves * 13 +
       bounce * 26 -
@@ -308,7 +310,7 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
       turned * 12,
     turn:
       pose.turn +
-      sways * 0.035 +
+      sways * 0.07 +
       gallops * 0.05 +
       reels * 0.07 +
       wiggles * 0.06 +
@@ -333,7 +335,7 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
       rocking -
       swung * from * facing +
       strain * 0.014 +
-      sways * -0.05 +
+      sways * -0.13 +
       rattles * 0.035 +
       dangle * 0.03 +
       pant * 0.02,
@@ -345,7 +347,9 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
   const limb = (which: 0 | 1) => {
     const { ahead: off, up } = claws[which]
     const way = which ? -1 : 1
-    const at = { x: off / SCALE, y: -up / SCALE }
+    // It rows along with them, one after the other, as it walks.
+    const rows = sways * way * 13
+    const at = { x: off / SCALE + rows * 0.7, y: -up / SCALE + rows }
     const shoulder = onto({ x: SHOULDER.x * way, y: SHOULDER.y }, torso)
     const far = Math.hypot(at.x - shoulder.x, at.y - shoulder.y) || 1
     const short = Math.max(0, far - IN_PALM) / far
@@ -404,7 +408,7 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
           : { x: 0, up: 0 }
         const stand = {
           x:
-            way * (92 + i * 46) * pose.stance * (isRunning ? 0.78 : 1) + step.x,
+            way * (92 + i * 46) * pose.stance * (isRunning ? 0.86 : 1) + step.x,
           y: -step.up,
         }
         const paws = way > 0 ? pose.rears : 0
@@ -457,7 +461,14 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
   const thrown =
     mood === "windup" && attack !== "drop" ? clamp01(moodSteps / 26) : 1
   const long = MIDDLE + (foe.y - MIDDLE - CELL) / Math.cos(taut)
-  const toCeiling = Math.max(0, long - BELL_TOP) / SCALE / HAUL_LENGTH
+  // Its bell may sink on it, or be pressed flat, and it still gets up there.
+  const squeezed = (1 + torso.tall) * (1 + house.tall)
+  const tied = -bellAt.y + TIED * squeezed
+  const toCeiling = Math.max(0, long / SCALE - tied) / HAUL_LENGTH / squeezed
+  /** What it pulls its house with comes down to its claws from the ceiling. */
+  const isPulling = attack === "pull" && mood === "windup"
+  const tugged = isPulling ? clamp01(moodSteps / 14) : 0
+  const tugLong = (foe.y - CELL - claws[0].up) / SCALE / Math.cos(TUG_LEAN)
   const hasRope = isUp && mood !== "idle"
   /** A crack is not to be seen before it is there. */
   const crackedBy = (count: number) => (cracks >= count ? {} : GONE)
@@ -471,6 +482,12 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
   const chained = chain
     ? Math.atan2(chain.y - front.at.y, chain.x - front.at.x)
     : 0
+
+  /** Round, until it is drawn all the way in. */
+  const eye = (longer: number): Place => {
+    const size = clamp01((1 + longer) * 2.4)
+    return { wide: size - 1, tall: size / Math.max(0.1, 1 + longer) - 1 }
+  }
 
   const places: Record<string, Place> = {
     // It leans about its middle, as that is where it can be hit.
@@ -486,6 +503,12 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
       turn: taut - aslant - torso.turn - house.turn,
       wide: hasRope ? 0 : -1,
       tall: hasRope ? toCeiling * thrown - 1 : -1,
+    },
+    tug: {
+      ...front.at,
+      turn: TUG_LEAN - torso.turn * 0.2,
+      wide: tugged ? 0 : -1,
+      tall: (tugLong / HAUL_LENGTH) * tugged - 1,
     },
     shell: {
       y: -14 * pose.hides,
@@ -516,8 +539,8 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
       tall: pose.nearLong + (isCalm ? Math.max(0, -roams) * 1.2 : 0),
     },
     // They stay round, however long their stalks are.
-    farEye: { tall: 1 / (1 + pose.farLong) - 1 },
-    nearEye: { tall: 1 / (1 + pose.nearLong) - 1 },
+    farEye: eye(pose.farLong),
+    nearEye: eye(pose.nearLong),
     frontArm: front.arm,
     frontHand: front.hand,
     frontClaw: front.claw,

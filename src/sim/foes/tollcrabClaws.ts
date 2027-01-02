@@ -112,20 +112,24 @@ const DARTING: Moves = {
   ducks: [0, 156],
 }
 
+/** It comes down with its claws on its bell, and only takes them off to look around. */
+const SHUT = both(104, 52)
+const LOOKS_AT = 40
 /** It has nothing on, and would rather not be seen. */
 const COVERED = both(84, 70)
 
-/** It sits down like a frog, wiggles, and leaps. */
+/** It lies in wait like a cat with its claws before it, and leaps. */
 const LEAPING: Moves = {
   windup: {
     starts: both(160, 118),
-    gathers: SPREAD,
-    holds: both(206, FLAT),
-    last: both(190, FLAT),
+    gathers: each(200, FLAT, 152, FLAT + 4),
+    holds: each(208, FLAT, 156, FLAT + 4),
+    last: each(214, FLAT, 168, FLAT),
   },
   strike: both(150, 226),
   bursts: 90,
   rest: SPREAD,
+  raises: 76,
   // It is what it sits down with that hurts.
   hurtsFor: 0,
 }
@@ -307,6 +311,7 @@ const poseOf = (foe: Foe): Pose => {
   const { mood, attack, moodSteps, mind } = foe
   const moves = MOVES[attack]
   const from = mind?.held ?? CALM
+  if (!attack) return mix(SHUT, CALM, (moodSteps - LOOKS_AT) / BACK_STEPS)
   if (!moves || mood === "idle") return mix(from, CALM, moodSteps / BACK_STEPS)
   const { windup, through, strike, rest, throws } = moves
   if (mood === "windup") return warningPose(foe, windup, from)

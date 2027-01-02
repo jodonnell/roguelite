@@ -32,6 +32,7 @@ import {
   SCALE,
   SHIN,
   SMEAR,
+  TIED,
   THIGH,
   WINDOW_SIZE,
 } from "./tollcrabMoves"
@@ -764,7 +765,7 @@ export const tollcrab: FoeGlass = {
         ],
       },
     },
-    haul: { on: "bell", at: [0, -212], glass: haul, light: GOLD },
+    haul: { on: "bell", at: [0, -TIED], glass: haul, light: GOLD },
     crown: {
       on: "bell",
       at: [0, -176],
@@ -913,6 +914,7 @@ export const tollcrab: FoeGlass = {
     frontSmear: { glass: streak([CORAL_LIGHT, CORAL, PLUM], 50), light: CORAL },
     chain: { glass: links },
     mace: { glass: mace },
+    tug: { glass: haul, light: GOLD },
     frontClaw: { looks: heated(claw), wears: heatOf("front") },
     frontPincer: {
       on: "frontClaw",
