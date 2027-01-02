@@ -55,14 +55,18 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
     })
     goose(synth, 208, 0.16, 0.38)
   },
-  quills(synth) {
-    // A deck of cards, over a cluck that gets cross.
-    const cluck = { attack: 0.5, length: 0.1, loud: 0.42 }
-    const wobble = { rate: 13, depth: 24 }
-    tone(synth, { type: "triangle", from: 175, to: 294, wobble, ...cluck })
-    beats(15, 0.57, 0.8).forEach((after, i) =>
-      flick(synth, { pitch: 900 + i * 95, loud: 0.42, after }),
-    )
+  peck(synth) {
+    // She hisses, longer and crosser, and scrapes the floor with a foot.
+    const hiss = { from: 2600, to: 4200, q: 0.7 }
+    noise(synth, { ...hiss, attack: 0.42, length: 0.14, loud: 0.3 })
+    for (const after of [0.06, 0.3]) {
+      noise(synth, { from: 500, to: 900, after, length: 0.09, loud: 0.5 })
+    }
+    goose(synth, 196, 0.14, 0.4)
+  },
+  flop(synth) {
+    boing(synth, { from: 130, to: 330, length: 0.4, loud: 0.5, rate: 12 })
+    breath(synth, { from: 300, to: 760, attack: 0.44, length: 0.14, loud: 0.4 })
   },
   tuck(synth) {
     breath(synth, {
@@ -90,18 +94,10 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       loud: 0.17,
     })
   },
-  hem: (synth) => stitches(synth, [0, 0.13, 0.26, 0.39, 0.52], 760, 60),
   honk(synth) {
     for (const [i, after] of [0, 0.2, 0.37].entries()) {
       goose(synth, 175 + i * 30, 0.17 + i * 0.03, after)
     }
-  },
-  moult(synth) {
-    // Pearls on a string that shivers.
-    beats(11, 0.55).forEach((after, i) => {
-      const from = vary(i % 2 ? 880 : 1046, 0.03)
-      tone(synth, { type: "triangle", from, after, length: 0.05, loud: 0.17 })
-    })
   },
   leak(synth) {
     stitches(synth, [0, 0.17], 620, 60)
@@ -128,10 +124,16 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
     goose(synth, 294, 0.3, 0.08)
     noise(synth, { from: 1100, to: 420, attack: 0.05, length: 0.3, loud: 0.4 })
   },
-  quills(synth) {
-    for (const after of beats(5, 0.22)) {
-      noise(synth, { from: 1900, to: 900, after, length: 0.05, loud: 0.26 })
+  peck(synth) {
+    // Her feet slap along the boards, and then her beak is in one of them.
+    for (const after of beats(5, 0.36)) {
+      flap(synth, { pitch: 760, loud: 0.36, after, length: 0.07 })
     }
+    thump(later(synth, 0.4), 150, 0.6, 0.12, 0.02)
+  },
+  flop: (synth) => {
+    thump(later(synth, 0.14), 62, 0.6, 0.24, 0.06)
+    flap(synth, { pitch: 700, loud: 0.5, after: 0.14, length: 0.14 })
   },
   tuck(synth) {
     thump(later(synth, 0.16), 44, 0.72, 0.3, 0.1)
@@ -145,16 +147,10 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
     })
   },
   pillows: (synth) => flap(synth, { pitch: 420, loud: 0.62, length: 0.17 }),
-  hem(synth) {
-    for (const after of [0, 0.14, 0.28])
-      flap(synth, { pitch: 1100, loud: 0.34, after })
-  },
   honk(synth) {
     goose(synth, 262, 0.34)
     goose(synth, 233, 0.3, 0.24)
   },
-  moult: (synth) =>
-    noise(synth, { from: 900, to: 420, attack: 0.1, length: 0.5, loud: 0.13 }),
   leak(synth) {
     const wobble = { rate: 26, depth: 44 }
     const rude = { attack: 0.03, hold: 0.3, length: 0.5, loud: 0.2 }
@@ -170,7 +166,7 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
 }
 
 /** She warns for so many times as long as these were written for. */
-const LONGER: Readonly<Record<string, number>> = { tuck: 1.6, recoil: 1 }
+const LONGER: Readonly<Record<string, number>> = { tuck: 1.6, recoil: 1.25 }
 const ELSE_LONGER = 1.38
 
 /** The best quilt of the castle, which was four hundred geese once. */

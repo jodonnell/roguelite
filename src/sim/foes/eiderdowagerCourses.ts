@@ -38,7 +38,6 @@ export const airOf = (grid: Grid): Air => {
 export const PLUMP: Size = { width: 230, height: 180 }
 /** Stretched out to fly through the room. */
 const SLEEK: Size = { width: 250, height: 108 }
-const NEEDLE: Size = { width: 200, height: 130 }
 const SPREAD: Size = { width: 330, height: 84 }
 /** With hardly any down left in her. */
 const BURSTING: Size = { width: 170, height: 130 }
@@ -53,12 +52,13 @@ export const SIZES: Readonly<
 > = {
   swoop: { striking: SLEEK },
   recoil: { striking: SLEEK },
-  hem: { striking: NEEDLE },
   tuck: { striking: SPREAD, resting: SPREAD },
+  flop: { striking: SPREAD, resting: SPREAD },
   leak: { striking: BURSTING, resting: FLAT },
   tangled: { resting: BUNDLE },
   batted: { resting: FLAT },
   unstrung: { resting: FLAT },
+  beaten: { resting: FLAT },
 }
 
 /** Stretched out, she carries her head before her, and else over her too. */
@@ -66,16 +66,29 @@ const LOW_HEAD = { ahead: 40, above: 24 }
 /** Flat on the floor, all that is left of her is her head. */
 const FLAT_HEAD = { ahead: 36, above: 60 }
 const HIGH_HEAD = { ahead: 55, above: 40 }
+/** As she pecks, and while her beak is stuck in the floor, it is down there. */
+const PECKING_HEAD = { ahead: 78, above: -70 }
+const PECKS_AFTER = 4
 const HEAD_SIZE = 110
 
 /** Her head, which is large. It can be hit as all of her can. */
 export const headOf = (foe: Foe): readonly Part[] => {
   if (isTangled(foe)) return []
-  const { mood, attack, x, y, width, height, facing } = foe
+  const { mood, moodSteps, attack, x, y, width, height, facing } = foe
   const { striking, resting } = SIZES[attack] ?? {}
   const isLow = mood === "strike" && striking
   const isFlat = mood === "rest" && resting
-  const { ahead, above } = isFlat ? FLAT_HEAD : isLow ? LOW_HEAD : HIGH_HEAD
+  // Her head has to get down there first.
+  const isPecking =
+    attack === "peck" &&
+    (mood === "rest" || (mood === "strike" && moodSteps >= PECKS_AFTER))
+  const { ahead, above } = isPecking
+    ? PECKING_HEAD
+    : isFlat
+      ? FLAT_HEAD
+      : isLow
+        ? LOW_HEAD
+        : HIGH_HEAD
   const front = x + facing * (width / 2 + ahead)
   const back = front - facing * HEAD_SIZE
   const top = y - height - above
@@ -105,15 +118,23 @@ type Course = Readonly<{
   speed: number
 }>
 
-const SWOOP_FROM = 430
+const SWOOP_FROM = 330
+/** She sets out so far from the hero, where both of them are seen, and ends so far behind. */
+const SWOOPS_AWAY = 620
+const SWOOPS_ON = 400
 /** She is down so far ahead of the hero, but not sooner than she can be. */
 const LEVELS_OUT = 280
 const LEAST_DIVE = 340
 
-/** Down to where the hero stood, and straight on to the far wall. */
+/** So far off to that side of a place as the walls let her. */
+export const asideOf = (air: Air, x: number, way: number, far: number) =>
+  Math.max(sideOf(air, 1), Math.min(sideOf(air, -1), x + way * far))
+
+/** Down to where the hero stood, and some way on. */
 const swoop = ({ facing, aimX, aimY }: Foe, air: Air): Course => {
-  const from = sideOf(air, facing)
-  const length = air.right - air.left - ASIDE - SLEEK.width / 2
+  const from = asideOf(air, aimX, -facing, SWOOPS_AWAY)
+  const to = asideOf(air, aimX, facing, SWOOPS_ON)
+  const length = Math.max(LEAST_DIVE, (to - from) * facing)
   const dive = Math.max(LEAST_DIVE, (aimX - from) * facing - LEVELS_OUT)
   return {
     length,
@@ -127,24 +148,9 @@ const swoop = ({ facing, aimX, aimY }: Foe, air: Air): Course => {
   }
 }
 
-const HEM_HEIGHT = 390
-export const HEM_LENGTH = 640
-
-/** Up and down through the room as a needle goes, and down where the hero was. */
-const hem = ({ facing, aimX }: Foe, air: Air): Course => {
-  const from = sideOf(air, facing)
-  return {
-    length: air.right - air.left - ASIDE * 2,
-    speed: 14,
-    at(gone) {
-      const x = from + facing * gone
-      const turn = ((x - aimX) / HEM_LENGTH) * Math.PI * 2
-      return { x, y: air.floor - (HEM_HEIGHT * (1 - cosOf(turn))) / 2 }
-    },
-  }
-}
-
 const LEAK_FROM = 290
+/** So far from the hero she lets go of herself. */
+export const LEAKS_AWAY = 560
 
 /** A way straight on that is thrown back by walls, from `least` to `most`. */
 const fold = (value: number, least: number, most: number) => {
@@ -155,11 +161,11 @@ const fold = (value: number, least: number, most: number) => {
 }
 
 /** This way and that, from wall to floor to wall, as a balloon that is let go. */
-const leak = ({ facing, aimX, aimY }: Foe, air: Air): Course => {
-  const from = { x: sideOf(air, facing), y: air.floor - LEAK_FROM }
+const leak = ({ homeX, aimX, aimY }: Foe, air: Air): Course => {
+  const from = { x: homeX, y: air.floor - LEAK_FROM }
   const half = BURSTING.width / 2
   return {
-    length: 2450,
+    length: 1900,
     speed: 19,
     at: (gone) => ({
       x: fold(from.x + aimX * gone, air.left + half, air.right - half),
@@ -168,19 +174,15 @@ const leak = ({ facing, aimX, aimY }: Foe, air: Air): Course => {
   }
 }
 
-/** Straight down on whoever is under her. */
-const tuck = ({ x, y }: Foe, { floor }: Air): Course => ({
-  length: floor - y,
-  speed: 0,
-  at: (gone) => ({ x, y: y + gone }),
-})
-
-/** Back to the wall that she set out from, as high as she is, and faster. */
-const recoil = ({ facing, aimY }: Foe, { left, right }: Air): Course => {
+/** Back to the wall behind where she set out, as high as she is, and faster. */
+const recoil = (foe: Foe, air: Air): Course => {
+  const { facing, aimY } = foe
+  const dive = swoop(foe, air)
+  const from = dive.at(dive.length).x
   const half = SLEEK.width / 2
-  const from = facing > 0 ? right - half : left + half
+  const to = facing > 0 ? air.left + half : air.right - half
   return {
-    length: right - left - SLEEK.width,
+    length: Math.abs(to - from),
     speed: 28,
     at: (gone) => ({ x: from - facing * gone, y: aimY }),
   }
@@ -188,9 +190,7 @@ const recoil = ({ facing, aimY }: Foe, { left, right }: Air): Course => {
 
 const COURSES: Readonly<Record<string, (foe: Foe, air: Air) => Course>> = {
   swoop,
-  hem,
   leak,
-  tuck,
   recoil,
 }
 

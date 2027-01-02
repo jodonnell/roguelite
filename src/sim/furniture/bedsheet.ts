@@ -18,7 +18,7 @@ const ASIDE = 210
 /** Sheets on one line don't get nearer than this, from middle to middle. */
 const APART = WIDTH + 12
 
-const PUSH = 13
+const PUSH = 5
 const BRAKING = 0.945
 /** So deep her way has to go into it, or it only brushes her. */
 const DEPTH = 26
@@ -27,15 +27,15 @@ const AWAY_STEPS = 780
 /** A new one comes along the line for so long, and stops nothing yet. */
 export const COMES_STEPS = 40
 
-/** A blow pulls it off its pegs, all but one, and for so long it catches her. */
-export const LOOSE_STEPS = 200
+/** A blow pulls it down, line and all, to where she flies. So long it hangs there. */
+export const LOOSE_STEPS = 600
+/** So much lower it hangs then, and so much of the way it goes in each step. */
+const SAGS = 180
+const SAGGING = 0.2
 
 /** What a sheet stops, and how much of it each wears out. */
 const WEARS: Partial<Record<ShotLook, number>> = {
-  button: 0.25,
-  down: 0.09,
   pillow: 0.25,
-  quill: 0.17,
 }
 
 /** The line it hangs on is at its `y`. */
@@ -54,7 +54,7 @@ const isInIt = (sheet: Box, { left, right, top, bottom }: Box) =>
     bottom: bottom - DEPTH,
   })
 
-/** `spin` is for how many steps it still hangs loose. */
+/** `spin` is for how many steps it still hangs down there. */
 export const isLoose = ({ spin }: Piece) => spin > 0
 
 /** Hung sheets of the room but this one. */
@@ -103,8 +103,8 @@ const stop = (piece: Piece, run: Run, shot: Shot) => {
 
 /**
  * Washing on the line of the drying loft. A blow sends it along the line. It keeps
- * off what is thrown until it tears. She slips by one that hangs as it should, but one
- * that a blow has pulled loose wraps her up.
+ * off what is thrown until it tears. She flies by under it, until a blow has pulled it
+ * down: then she flies right into it, and it wraps her up.
  */
 export const bedsheet: FurnitureKind = {
   boxes: (piece) => (piece.state === "" ? [sheetBox(piece)] : []),
@@ -146,6 +146,8 @@ export const bedsheet: FurnitureKind = {
     }
     slide(piece, run)
     piece.spin = Math.max(0, piece.spin - 1)
+    const hangsAt = piece.homeY + (isLoose(piece) ? SAGS : 0)
+    piece.y += (hangsAt - piece.y) * SAGGING
     const box = sheetBox(piece)
     if (her && isLoose(piece) && takesAWay(her) && isInIt(box, boxOf(her))) {
       fallInto(her, run, "tangled")

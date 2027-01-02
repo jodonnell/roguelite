@@ -236,12 +236,9 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   blot: "sloshpot",
   broth: "butlerfly",
   chick: "battledore",
-  button: "eiderdowager",
-  mothball: "tallboyar",
   chip: "tollcrab",
   clapper: "tollcrab",
   groan: "the pair",
-  down: "eiderdowager",
   honk: "eiderdowager",
   knell: "tollcrab",
   pillow: "eiderdowager",
@@ -252,7 +249,6 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   puff: "huffkin",
   quaver: "treble",
   squeal: "treble",
-  quill: "eiderdowager",
   crown: "vespergilt",
   florin: "vespergilt",
   heirloom: "vespergilt",
@@ -262,7 +258,6 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   shard: "tollcrab",
   slate: "sockdolager",
   ounce: "hundredwight",
-  tome: "hushpuppet",
   wave: "tollcrab",
 }
 

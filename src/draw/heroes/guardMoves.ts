@@ -1,8 +1,10 @@
 import type { Run } from "@/src/sim/state"
 import {
   type Change,
+  type Clock,
   downSwing,
   holdBoth,
+  MOVES,
   type Moves,
   type Swing,
   UPRIGHT,
@@ -12,6 +14,7 @@ import {
 
 /*
  * How the bellguard stands in his three blows, in his charge, and when he has won a room.
+ * In all of it the bell is a thing of its own, that is heavier than he is.
  */
 
 /** With both hands from far behind his back, over the bell and into the ground. */
@@ -169,8 +172,109 @@ const bow = (time: number): Change => {
   }
 }
 
-export const guardMoves: Pick<Moves, "swingOf" | "dashing" | "proud"> = {
+/** The bell sits loose: it is pressed down as he leaps, and lags behind as he drops. */
+const leaping: Change = { ...MOVES.rising, helmY: 7, helmTurn: -0.08 }
+const dropping = (time: number): Change => ({
+  ...MOVES.falling(time),
+  helmY: -13 + Math.sin(time * 0.3) * 2,
+  helmTurn: 0.1,
+})
+
+/** He hangs from his sword, and the bell lifts off him. */
+const plungeWindup: Change = {
+  ...MOVES.plungeWindup,
+  helmY: -18,
+  helmTurn: -0.16,
+}
+/** All of him is a bell that comes down, and the blade is its clapper. */
+const plunging: Change = {
+  ...MOVES.plunging,
+  bodyY: -16,
+  helmX: -4,
+  helmY: 16,
+  ...holdBoth(6, -62, Math.PI / 2),
+  nearLegX: 16,
+  nearLegY: -44,
+  nearLegTurn: -1,
+  farLegX: -16,
+  farLegY: -40,
+  farLegTurn: 1,
+}
+/** It has hit the ground, and jumps on his shoulders once more. */
+const slammed: Change = {
+  ...MOVES.slammed,
+  helmY: -16,
+  helmTurn: -0.2,
+}
+
+/** It is knocked up and askew, and he holds on to it. */
+const hurt: Change = {
+  ...MOVES.hurt,
+  helmX: -6,
+  helmY: -16,
+  helmTurn: -0.46,
+}
+
+/** For so long the bell rocks on his shoulders after he has been in it. */
+export const ROCKS_FOR = 13
+
+/** What his feet do meanwhile. */
+const feet = (run: Run, { stride, time }: Clock): Change => {
+  const { isGrounded, vx } = run.hero
+  if (!isGrounded) return MOVES.falling(time)
+  return Math.abs(vx) > 1
+    ? MOVES.running(stride)
+    : { nearLegX: 30, nearLegTurn: -0.3, farLegX: -28, farLegTurn: 0.25 }
+}
+
+/** He throws the bell up off him, and it swings until it sits. */
+export const rocking = (run: Run, clock: Clock, since: number): Change => {
+  const left = 1 - since / ROCKS_FOR
+  return {
+    ...feet(run, clock),
+    lean: -0.05,
+    tall: 1 + 0.1 * left,
+    bodyY: 0,
+    helmX: 0,
+    helmY: -34 * left,
+    helmTurn: Math.sin(since * 0.75) * 0.42 * left,
+    ...holdBoth(-26, -92, -2.9),
+  }
+}
+
+/** Both hands at the sword, far back: what he has caught wants to get out. */
+export const loaded = (run: Run, clock: Clock): Change => {
+  const tremble = Math.sin(clock.time * 1.9)
+  return {
+    ...feet(run, clock),
+    lean: -0.07,
+    tall: 0.97,
+    bodyX: -6,
+    bodyTurn: -0.1,
+    helmTurn: 0.06 + tremble * 0.018,
+    ...holdBoth(-14, -122 + tremble, -2.2 + tremble * 0.03),
+  }
+}
+
+export const guardMoves: Pick<
+  Moves,
+  | "swingOf"
+  | "dashing"
+  | "proud"
+  | "rising"
+  | "falling"
+  | "plungeWindup"
+  | "plunging"
+  | "slammed"
+  | "hurt"
+> = {
   swingOf,
   dashing: charging,
   proud: bow,
+  rising: leaping,
+  falling: dropping,
+  plungeWindup,
+  plunging,
+  slammed,
+  hurt,
 }

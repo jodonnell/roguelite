@@ -67,10 +67,10 @@ const standing: Glass = [
 ]
 
 const SPARKS = 3
-/** So many bells ring round whoever was paid back, as each blow counts for more then. */
-const REELS = 5
-/** They send out a ring so often. */
-const REELS_EVERY = 20
+/** Whoever was paid back glows like a struck bell, as each blow counts for more then. */
+const REELS_BEAT = 0.32
+/** The bell of light is so large. */
+const STANDING = { width: 92, height: 96 }
 /** A bell that slides this fast scrapes. */
 const SCRAPES_FROM = 6
 /** Each foe that is stunned has as many, up to so many foes. */
@@ -145,16 +145,15 @@ export const bellguard: KnackLook = {
       view.visible = false
       return view
     })
-    const reels = Array.from({ length: REELS }, () => {
-      const { view } = createPart(smallBell)
-      view.tint = "#ffb866"
-      view.visible = false
-      return view
-    })
+    const reel = createHalo(standing, 34)
+    reel.tint = "#ff9a3a"
+    const reels = new Container({ children: [reel] })
+    reels.blendMode = "add"
+    reels.visible = false
     /** The foes that were stunned by the bell, until they come to themselves. */
     const dazed = new Set<number>()
     const before = new Container({
-      children: [...dazes, ...reels, ...tolls, ...glints],
+      children: [reels, ...dazes, ...tolls, ...glints],
     })
     const gauge = createGauge()
     /** How far each toll has come out, and where it hangs, a little late. */
@@ -358,6 +357,12 @@ export const bellguard: KnackLook = {
         const knack = knackOf(run)
         for (const event of run.events) {
           if (event.type === "knack") show(event, run)
+          // The helm that answers: the same sound, as far as it hurts.
+          if (event.type === "helm") {
+            const { x, y, reach } = event
+            waves.peal({ x, y }, reach, 2, EMBER, run.hero.y)
+            sparks.glow({ x, y }, reach * 1.1, "#ff9a3a")
+          }
           if (event.type === "room") {
             waves.clear()
             butter.clear()
@@ -375,16 +380,6 @@ export const bellguard: KnackLook = {
         for (const { id, stunSteps } of run.rooms[run.at].foes) {
           if (stunSteps >= DAZED_FROM) dazed.add(id)
           if (stunSteps === 0) dazed.delete(id)
-        }
-        const { reeling } = knack
-        const reeler = run.rooms[run.at].foes.find(
-          ({ id }) => id === reeling?.foe,
-        )
-        if (reeler && reeling && isReeling(knack, run, reeler)) {
-          const left = reeling.until - run.step
-          const above = { x: reeler.x, y: reeler.y - reeler.height / 2 }
-          if (left % REELS_EVERY === 0)
-            waves.peal(above, 150, 1, EMBER, reeler.y)
         }
         const { x, y, vx } = run.hero
         hums *= 0.9
@@ -470,22 +465,20 @@ export const bellguard: KnackLook = {
         })
         const { foes } = run.rooms[run.at]
         const reeling = foes.find((foe) => isReeling(knack, run, foe))
-        reels.forEach((one, i) => {
-          one.visible = !!reeling
-          if (!reeling) return
-          const turn = time * 0.09 + (i / REELS) * Math.PI * 2
-          const depth = Math.sin(turn)
-          const at = placeOf(reeling, alpha)
-          one.position.set(
-            at.x + Math.cos(turn) * (reeling.width * 0.45 + 26),
-            at.y - reeling.height - 30 + depth * 16,
-          )
+        reels.visible = !!reeling
+        if (reeling) {
           const left = (knack.reeling?.until ?? 0) - run.step
-          // They come out after the blow, or they would hide how hard it was.
-          const size = clamp01(Math.min(REELS_STEPS - left, left) / 10)
-          one.scale.set((1.15 + depth * 0.25) * size)
-          one.rotation = Math.sin(time * 0.5 + i * 1.7) * 0.5
-        })
+          const at = placeOf(reeling, alpha)
+          const beat = Math.sin(left * REELS_BEAT)
+          reels.position.set(at.x, at.y)
+          reels.scale.set(
+            (reeling.width / STANDING.width) * (1.1 + beat * 0.05),
+            (reeling.height / STANDING.height) * (1.12 + beat * 0.05),
+          )
+          // It comes up after the blow, or it would hide how hard that was.
+          const shown = clamp01(Math.min(REELS_STEPS - left, left) / 12)
+          reels.alpha = shown * (0.34 + beat * 0.12)
+        }
         const all = foes.filter((foe) => dazed.has(foe.id) && foe !== reeling)
         dazes.forEach((one, i) => {
           const foe = all[Math.floor(i / SPARKS)]
