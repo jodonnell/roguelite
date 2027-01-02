@@ -86,7 +86,7 @@ type Head = Readonly<{ x: number; up: number; size: number }>
 const HEADS: Partial<Record<FoeName, Partial<Head>>> = {
   buttress: { x: 44, up: 214 },
   dandelord: { up: 122 },
-  lonesole: { up: 84 },
+  lonesole: { x: -48, up: 204 },
   lumbago: { up: 92 },
   pewter: { x: 108, size: 0.9 },
   rodomontade: { up: 236 },
