@@ -21,6 +21,7 @@ import { castleSeed, planOf, roomsAround } from "./glass/castle"
 import { type Light, sourceOf } from "./glass/filter"
 import { createHush } from "./glass/hush"
 import { type Job, nameOf } from "./glass/jobs"
+import { isOpenAir } from "./glass/homes"
 import { type LayerName, LAYERS, tilesOf } from "./glass/layers"
 import { createLights } from "./glass/lights"
 import { createDread } from "./hunter/dread"
@@ -587,6 +588,8 @@ export const createRoomView = (): RoomView => {
 
   /** Hides the holes that pieces of the far wall leave until they come. */
   const standIn = ({ toShow, size, plan }: Shown) => {
+    // Out of doors there is no wall, and the sky is there already.
+    if (isOpenAir(plan.home)) return
     for (const job of toShow) {
       if (job.layer !== "wall") continue
       const area = tilesOf(job.layer, size)[job.tile]
