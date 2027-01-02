@@ -254,8 +254,8 @@ const createMitten = (which: number) => {
 }
 
 /** His cuff is so much smaller than it was painted, and so far behind the mitten. */
-const CUFF_SIZE = 0.94
-const CUFF_BACK = 30
+const CUFF_SIZE = 0.78
+const CUFF_BACK = 46
 
 /** A sleeve that comes from one side, as long as it has to be, and its cuff. */
 const createSleeve = (isBridge: boolean, which = 0) => {
@@ -263,7 +263,7 @@ const createSleeve = (isBridge: boolean, which = 0) => {
   end.scale.set(isBridge ? CUFF.height / 84 : CUFF_SIZE)
   end.x = isBridge ? 0 : CUFF_BACK
   const mitten = isBridge ? null : createMitten(which)
-  if (mitten) mitten.view.x = CUFF_BACK - 22
+  if (mitten) mitten.view.x = CUFF_BACK - 34
   const cloth = createPart(isBridge ? furSleeve : sleeve).view
   cloth.scale.set(HALF_SIZE)
   const edge = createPart(sleeveLip).view

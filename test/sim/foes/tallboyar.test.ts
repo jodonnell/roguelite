@@ -562,9 +562,9 @@ describe("what the Tallboyar does to who climbs him", () => {
     expect(right.left - left.right).toBeLessThan(3 * CELL)
   })
 
-  it("slaps himself if somebody is gone from his face, and only there", () => {
-    const slap = (aside: number, on = LIP) => {
-      const { run, lord } = attack("slaps", on, 2)
+  it("slaps himself if somebody is gone from where his hand comes down", () => {
+    const slap = (aside: number) => {
+      const { run, lord } = attack("slaps", LIP, 2)
       playUntil(run, () => lord.mood === "strike")
       const { health } = lord
       if (aside) isGoneFrom(run, aside, 0)
@@ -579,9 +579,6 @@ describe("what the Tallboyar does to who climbs him", () => {
     expect(slap(0)).toMatchObject({ isOwn: false, isHurt: true })
     const gone = { isOwn: true, isHurt: false, isOpen: true }
     expect(slap(4 * CELL)).toEqual(gone)
-    // At the far end of his shoulder there is no face.
-    const beside = { isOwn: false, isHurt: false, isOpen: false }
-    expect(slap(-3 * CELL, 19)).toEqual(beside)
   })
 
   it("never fells himself with a slap", () => {

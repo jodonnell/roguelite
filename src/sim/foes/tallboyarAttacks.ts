@@ -1,5 +1,4 @@
 import { clamp, smooth } from "@/src/sim/between"
-import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { Foe, Part } from "./foe"
 import {
@@ -12,7 +11,6 @@ import {
   isOut,
   LIP,
   ledgesOn,
-  SHOULDERS,
   type Sleeve,
   type Tall,
   tallOf,
@@ -74,6 +72,8 @@ export const AIMED_STEPS = 32
 export const GRABS_SPEED = 18
 /** His sleeve stays stretched for so long, and one can walk on it. */
 const SLEEVE_STEPS = 210
+/** From his own face he soon takes it away, as it hides where he can be struck. */
+const SMARTS_FOR = 26
 /** His hand comes so near beforehand that it is in the picture, and then draws back. */
 const FEELS_TO = 400
 const DRAWS_BACK = 60
@@ -186,14 +186,11 @@ const claps: Attack = {
 /** So high over somebody his hand hangs before it comes down. */
 const SLAPS_FROM = 270
 const SLAPS_FOR = 9
-/** Where his face is: what comes down here hits himself. */
-const FACE = { left: 9 * CELL, right: 23 * CELL }
 
-/** His hand comes down flat on whoever stands on his face, as if on a fly. */
+/** His hand comes down flat on whoever stands on him, as if on a fly. */
 const slaps: Attack = {
   windupSteps: 74,
   restSteps: 36,
-  suits: (_, { hero }) => hero.y <= SHOULDERS + 2,
   choose: (_, run) => ({
     sleeve: { ...handFrom(farSide(run), run), y: middleOf(run) - SLAPS_FROM },
     meets: run.hero.x,
@@ -235,8 +232,7 @@ export const ownGoal = (foe: Foe, { hero }: Run): "knots" | "slaps" | null => {
   const { sleeve, had } = tallOf(foe)
   if (hero.health < had || !sleeve) return null
   if (foe.attack === "claps") return "knots"
-  const isOnFace = sleeve.x > FACE.left && sleeve.x < FACE.right
-  return foe.attack === "slaps" && isOnFace ? "slaps" : null
+  return foe.attack === "slaps" ? "slaps" : null
 }
 
 const LEANS_FOR = 36
@@ -281,14 +277,17 @@ export const isByHand = (
 ): attack is "grabs" | "claps" | "slaps" =>
   attack === "grabs" || attack === "claps" || attack === "slaps"
 
-const stretched = (hand: Sleeve | null) =>
-  hand && { ...hand, holds: SLEEVE_STEPS }
+const stretched = (hand: Sleeve | null, holds: number) =>
+  hand && { ...hand, holds }
 
 /** What becomes of his sleeves after they came out: they hang there, and hold. */
-export const stretch = ({ sleeve, other }: Tall): Partial<Tall> => ({
-  sleeve: stretched(sleeve),
-  other: stretched(other),
-})
+export const stretch = (
+  { sleeve, other }: Tall,
+  attack: string,
+): Partial<Tall> => {
+  const holds = attack === "slaps" ? SMARTS_FOR : SLEEVE_STEPS
+  return { sleeve: stretched(sleeve, holds), other: stretched(other, holds) }
+}
 
 /** So high over a drawer one is out of the way as he snaps. */
 const OVER = 26

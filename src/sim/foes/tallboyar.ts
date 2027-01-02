@@ -35,7 +35,7 @@ import {
   tallOf,
 } from "./tallboyarBody"
 
-const HEALTH = 2120
+const HEALTH = 2300
 
 /** He opens his eyes, one pair after the other, from the floor to his hat. */
 export const WAKE_STEPS = 110
@@ -110,7 +110,13 @@ type Told = "gasps" | "knots" | "slaps" | "reels" | "worn"
 /** His breath is gone, and he does nothing for a while. */
 const gasp = (foe: Foe, run: Run, what: Told = "gasps", steps = GASP_STEPS) => {
   const tall = tallOf(foe)
-  foe.tall = { ...tall, gasps: steps, gaspsOf: steps, row: 0, ...stretch(tall) }
+  foe.tall = {
+    ...tall,
+    gasps: steps,
+    gaspsOf: steps,
+    row: 0,
+    ...stretch(tall, foe.attack),
+  }
   foe.attack = "gasps"
   foe.felt = { lost: 0, was: foe.health }
   setMood(foe, "rest")
@@ -263,7 +269,7 @@ const burst = (foe: Foe, run: Run) => {
     on: -1,
     gasps: 0,
     row: 0,
-    ...stretch(tall),
+    ...stretch(tall, foe.attack),
   }
   foe.cracks += 1
   foe.turns = 0
@@ -484,7 +490,7 @@ export const tallboyar: FoeKind = {
           gasp(foe, run, what, OWN_GOAL_STEPS)
           return
         }
-        if (isByHand(foe.attack)) set(stretch(tall))
+        if (isByHand(foe.attack)) set(stretch(tall, foe.attack))
         setMood(foe, "rest")
         return
       }
