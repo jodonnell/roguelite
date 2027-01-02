@@ -63,6 +63,7 @@ export const parts: readonly Part[] = [
       "pewter",
       "yolkel",
       "inglecrook",
+      "mortarboard",
     ],
   },
   {
@@ -95,6 +96,7 @@ export const parts: readonly Part[] = [
       "lumbago",
       "leaflet",
       "biter",
+      "mortarboard",
     ],
   },
   {
@@ -129,6 +131,7 @@ export const parts: readonly Part[] = [
       "lonesole",
       "tapewyrm",
       "fortywink",
+      "blunderbust",
     ],
   },
   {
@@ -160,6 +163,7 @@ export const parts: readonly Part[] = [
       "sockdolager",
       "buttress",
       "dingle",
+      "blunderbust",
     ],
   },
   {
@@ -190,6 +194,7 @@ export const parts: readonly Part[] = [
       "slipsmith",
       "omnibus",
       "alphabite",
+      "blunderbust",
     ],
   },
 ]
