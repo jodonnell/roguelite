@@ -83,15 +83,23 @@ const CUFF_TALL = 92
 /** As he wakes his eyes open one pair after the other, from the floor to his hat. */
 const WAKES_FOR = 70
 const HEAD_AT = SHOULDERS - 250
+/** Each of them yawns once it is awake. */
+const YAWNS_AFTER = 16
+const YAWNS_UNTIL = 56
 const wakesAt = (y: number) =>
   (WAKES_FOR * (FLOORS[0] - y)) / (FLOORS[0] - HEAD_AT)
 
 /** How what is so high up in him feels. */
 const feelsOf = (lord: Foe | undefined, y: number): Feels => {
   if (!lord) return "gone"
-  if (lord.attack === "wake")
-    return lord.moodSteps < wakesAt(y) ? "asleep" : "calm"
+  if (lord.attack === "wake") {
+    const awake = lord.moodSteps - wakesAt(y)
+    if (awake < 0) return "asleep"
+    return awake > YAWNS_AFTER && awake < YAWNS_UNTIL ? "yawns" : "calm"
+  }
   if (lord.attack === "gasps" || lord.attack === "burst") return "worn"
+  // All of him is giddy once he has snapped back.
+  if (lord.attack === "leans" && lord.mood === "rest") return "worn"
   return lord.mood === "windup" || lord.mood === "strike" ? "wild" : "calm"
 }
 

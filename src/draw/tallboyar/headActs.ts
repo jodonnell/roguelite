@@ -182,6 +182,22 @@ const mienOf = (moment: HeadMoment): Mien => {
       nose: snore * 0.04,
     }
   }
+  if (feels === "yawns") {
+    return {
+      ...CALM,
+      leftLid: SHUT,
+      rightLid: SHUT,
+      leftBrow: -24,
+      rightBrow: -24,
+      cross: -0.2,
+      lifts: 60,
+      curls: 0.4,
+      sniffs: -24,
+      hop: -18,
+      mouth: 0.8,
+      teeth: 1,
+    }
+  }
   if (plight === "slapped") {
     return {
       ...CALM,
@@ -225,7 +241,25 @@ const mienOf = (moment: HeadMoment): Mien => {
       cross: isBite ? 0.6 : 0.1,
       pupils: 0.7,
       curls: isBite ? -0.3 : 0.2,
-      teeth: isBite ? 1 : 0,
+      // His teeth are gone again as soon as they have met.
+      teeth: isBite && beat.steps < 5 ? 1 : 0,
+    }
+  }
+  if (beat.mood === "rest" && beat.attack === "shuts" && tall.which === LIP) {
+    // He chews, and looks for what should be in there.
+    const chew = Math.sin(time * 0.4)
+    return {
+      ...CALM,
+      leftLid: 6,
+      rightLid: -22,
+      leftBrow: 10,
+      rightBrow: -24 + chew * 4,
+      cross: 0.1,
+      lifts: chew * 11,
+      curls: -chew * 0.16,
+      nose: chew * 0.09,
+      sniffs: -Math.max(0, chew) * 8,
+      tilt: 0.03 * chew,
     }
   }
   // He chews on his moustache, and sniffs now and then.

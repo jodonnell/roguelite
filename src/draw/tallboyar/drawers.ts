@@ -32,7 +32,7 @@ import { chinFor, MAW_DEEP, teethFor, throatFor, tongue } from "./maw"
  */
 
 /** How he feels, as all of his drawers show it. */
-export type Feels = "asleep" | "calm" | "wild" | "worn" | "gone"
+export type Feels = "asleep" | "yawns" | "calm" | "wild" | "worn" | "gone"
 
 export type Moment = Readonly<{
   tall: Tall
@@ -276,14 +276,30 @@ export const createDrawer = (i: number) => {
     const isOut = tall.out[i] > 0.5
     if (feels === "gone") return { ...CALM, eyes: 0.1, brow: 0.3 }
     if (feels === "asleep") return { ...CALM, eyes: 0.1, brow: -1 }
+    if (feels === "yawns") {
+      // After three hundred years it has a good yawn first.
+      return isOut
+        ? {
+            ...CALM,
+            near: 0.05,
+            gape: 0.56,
+            tall: 0.9,
+            tongue: 0.66,
+            eyes: 0.14,
+            brow: 0.9,
+            cross: -0.7,
+          }
+        : { ...CALM, eyes: 0.5, brow: 0.6 }
+    }
     if (isMeant) return gapes(beat)
     if (chews > 0) {
       // Nobody in there? It chews on it all the same.
       const chew = Math.max(0, Math.sin(time * 0.42))
       return { ...CALM, gape: chew * 0.2, eyes: 0.55, cross: 0.5 }
     }
-    if (beat.attack === "leans" && (isOut || beat.mood === "windup")) {
-      const face = beat.mood === "rest" ? CALM : gritsTeeth(beat)
+    const isLeaning = beat.attack === "leans" && beat.mood !== "rest"
+    if (isLeaning && (isOut || beat.mood === "windup")) {
+      const face = gritsTeeth(beat)
       return isOut ? face : { ...face, gape: 0, near: 0, jump: 0, light: 0 }
     }
     if (feels === "worn") {
