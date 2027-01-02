@@ -174,11 +174,16 @@ const flies = ({ moodSteps }: Foe, down: number, slant: number): Pose => {
   const bows = moodSteps > 3 ? swing(1 - Math.abs(way)) : 0
   const smears = moodSteps > 0 && moodSteps < 6 ? 1 - moodSteps / 8 : 0
   const late = Math.sin(moodSteps * 0.5)
+  // It can't wait, and snaps at the air all the way down.
+  const snaps = falls * (0.55 + 0.45 * Math.sin(moodSteps * 0.95))
   return {
     all: { tall: falls * 0.07, wide: -falls * 0.04 },
     boot: { turn: -rises * 0.3 + bows * 0.32 - falls * 0.03 },
-    foot: { turn: -bows * 0.34 },
-    gullet: { tall: bows * 0.75, turn: -bows * 0.18 },
+    foot: { turn: -bows * 0.46 - snaps * 0.36 },
+    gullet: {
+      tall: bows * 0.9 + snaps * 0.8,
+      turn: -bows * 0.2 - snaps * 0.16,
+    },
     shaft: {
       turn: rises * 0.34 + bows * 0.16 - falls * 0.05,
       tall: rises * 0.02 - bows * 0.26 + falls * 0.1,
