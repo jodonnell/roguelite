@@ -1,6 +1,6 @@
 import { sinOf } from "@/src/sim/angles"
 import { floorUnder } from "@/src/sim/finds/harm"
-import { CELL } from "@/src/sim/grid"
+import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import {
   type Foe,
   type FoeKind,
@@ -64,12 +64,27 @@ const spreadOf = (foe: Foe): Part[] => {
   return [{ box, hurts: false }]
 }
 
-/** Who swings itself over needs room: the others stay on their side of it, this far off. */
-const clearOf = (foe: Foe, x: number, other?: Foe) => {
-  if (!other) return x
-  return foe.x < other.x
-    ? Math.min(x, other.x - APART)
-    : Math.max(x, other.x + APART)
+/**
+ * Who swings itself over needs room: the others line up on their side of it, one behind the
+ * other, and none before another.
+ */
+const besideOf = (
+  foe: Foe,
+  swinging: Foe,
+  swarm: readonly Foe[],
+  grid: Grid,
+) => {
+  const way = foe.x < swinging.x ? -1 : 1
+  const isNearer = ({ x, id }: Foe) =>
+    x < swinging.x === foe.x < swinging.x &&
+    (x === foe.x ? id < foe.id : (foe.x - x) * way > 0)
+  const nearer = swarm.filter(
+    (one) => one !== swinging && one.mood === "idle" && isNearer(one),
+  )
+  const aside = way * (1 + nearer.length) * APART
+  // Where there is a wall, it goes round to the other side.
+  const isShut = isStoneAt(grid, swinging.x + aside + way * foe.width, foe.y)
+  return swinging.x + (isShut ? -aside : aside)
 }
 
 /**
@@ -108,15 +123,22 @@ export const dingle: FoeKind = {
         const swarm = run.rooms[run.at].foes.filter(
           ({ kind, id }) => kind === foe.kind && id !== foe.id,
         )
-        // The next one closes up, so that there is always one right over the hero.
+        // Who has waited longest is next, and so there is always one right over the hero.
         const before = swarm.filter(
-          ({ id, mood }) => id < foe.id && mood === "idle",
+          ({ id, mood, moodSteps }) =>
+            mood === "idle" &&
+            (moodSteps === foe.moodSteps
+              ? id < foe.id
+              : moodSteps > foe.moodSteps),
         )
         const place = PLACES[before.length % PLACES.length]
         // Who swings itself over is alone there until it drops.
         const swinging = swarm.find(({ mood }) => mood === "windup")
         const head = hero.y - hero.height
-        const x = clearOf(foe, hero.x + place * APART, swinging) - foe.x
+        const x =
+          (swinging
+            ? besideOf(foe, swinging, swarm, grid)
+            : hero.x + place * APART) - foe.x
         const y = head - HANGS_OVER - Math.abs(place) * ROWS - foe.y
         const to = { x: x * 2 + jitter.x, y: y * 2 + jitter.y }
         const isInTheWay =
