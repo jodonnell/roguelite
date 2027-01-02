@@ -33,26 +33,26 @@ type OldKind = Readonly<{
 }>
 
 /** It doesn't take aim any more for so long before it comes. */
-const FIXED_STEPS = 17
+const FIXED_STEPS = 27
 const EDGE = CELL * 2.4
 
 /* The Bellows runs along the floor, and a little farther than to the hero. */
-const RUNS = 25
+const RUNS = 18
 const TOO_FAR = 280
 
 /* The Quilt comes down like a feather bed, all at once. */
 const HANGS = 520
-const FALL_STEPS = 21
+const FALL_STEPS = 28
 const LIES_STEPS = 8
 
 /* The clapper swings through the hall on a rope from its middle, there and back. */
 export const ROPE = { top: CELL, long: 830 } as const
 const WIDEST = 1.08
-const SWING_STEPS = 46
+const SWING_STEPS = 60
 
 export const olds = {
   bellows: {
-    windupSteps: 46,
+    windupSteps: 60,
     width: 130,
     height: 112,
     placeAt({ side, toX, fold, floor }, steps) {
@@ -64,7 +64,7 @@ export const olds = {
     },
   },
   quilt: {
-    windupSteps: 48,
+    windupSteps: 62,
     width: 310,
     height: 190,
     placeAt({ toX, floor }, steps) {
@@ -74,7 +74,7 @@ export const olds = {
     },
   },
   clapper: {
-    windupSteps: 46,
+    windupSteps: 60,
     width: 160,
     height: 150,
     placeAt({ side, fold }, steps) {

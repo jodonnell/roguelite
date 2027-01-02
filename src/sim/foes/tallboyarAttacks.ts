@@ -47,7 +47,7 @@ const BITES_STEPS = 60
 const SNAPS_FOR = 9
 
 const shuts: Attack = {
-  windupSteps: 46,
+  windupSteps: 62,
   restSteps: 40,
   suits(tall, run) {
     const under = drawerBelow(tall, run)
@@ -68,8 +68,8 @@ const shuts: Attack = {
 }
 
 /** So long before he grabs, the cuff stays where it is. */
-const AIMED_STEPS = 20
-const GRABS_SPEED = 25
+export const AIMED_STEPS = 32
+export const GRABS_SPEED = 18
 /** His sleeve stays stretched for so long, and one can walk on it. */
 const SLEEVE_STEPS = 210
 /** It comes out of the wall so far, to feel about. */
@@ -79,7 +79,7 @@ const FEELS = 130
 export const edgeOf = (side: 1 | -1) => WALLS[side > 0 ? 1 : 0]
 
 export const grabs: Attack = {
-  windupSteps: 62,
+  windupSteps: 76,
   restSteps: 34,
   choose(_, run) {
     const side = draw(run, 2) === 0 ? 1 : -1
@@ -140,12 +140,11 @@ const drops: Attack = {
 }
 
 const LEANS_FOR = 36
-/** Mothballs roll out as he leans, one after the other: which drawer is safe? */
-const SHAKEN_AT = [22, 34]
 /** He goes so far past the middle as he snaps back. */
 const PAST = -0.3
 const SNAP_STEPS = 9
 
+/** Nothing else comes meanwhile: his locks hang open until he snaps back. */
 const leans: Attack = {
   windupSteps: 82,
   restSteps: 40,
@@ -153,17 +152,8 @@ const leans: Attack = {
   // He leans over to where somebody hangs on him.
   choose: (_, { hero }) => ({
     which: hero.x < (WALLS[0] + WALLS[1]) / 2 ? 0 : 1,
-    falls: [
-      hero.x,
-      hero.x < (WALLS[0] + WALLS[1]) / 2
-        ? hero.x + BESIDE[1]
-        : hero.x - BESIDE[1],
-    ],
   }),
-  gather({ which, lean, falls }, run, steps) {
-    const shaken = falls[SHAKEN_AT.indexOf(steps)]
-    if (shaken !== undefined) dropMothball(run, shaken, aboveHero(run))
-
+  gather({ which, lean }, _, steps) {
     const way = which === 0 ? -1 : 1
     const part = Math.min(1, steps / LEANS_FOR)
     const wanted = way * part * part * (3 - 2 * part)
