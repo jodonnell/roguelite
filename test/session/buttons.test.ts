@@ -405,3 +405,23 @@ describe("the plunge", () => {
     expect(read(true)).toEqual(NO_BUTTONS)
   })
 })
+describe("two ways at once", () => {
+  it("go the way that was pressed last, and back once that is let go", () => {
+    key("keydown", "ArrowLeft")
+    read()
+    key("keydown", "ArrowRight")
+    expect(read()).toMatchObject({ left: false, right: true })
+    expect(read()).toMatchObject({ left: false, right: true })
+    key("keyup", "ArrowRight")
+    expect(read()).toMatchObject({ left: true, right: false })
+  })
+
+  it("do so for up and down, and for a gamepad's cross", () => {
+    let pad = padWith(12)
+    const pads = setup(() => [pad])
+    pads.read()
+    pad = padWith(12, 13)
+    expect(pads.read()).toMatchObject({ up: false, down: true })
+  })
+})
+

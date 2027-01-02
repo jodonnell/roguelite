@@ -68,6 +68,10 @@ const FIXED = {
   pad: { confirm: "Pad0", back: "Pad1", pause: "Pad9", clear: "Pad3" },
 } as const
 
+const OPPOSITES = [
+  ["left", "right"],
+  ["up", "down"],
+] as const
 type Mark =
   | Action
   | keyof (typeof FIXED)["keys"]
@@ -238,6 +242,21 @@ export const createButtons = ({
       kind,
       family: pad ? familyOf(pad) : "letters",
       hasMouse: kind === "keys" && hasMouse,
+  /** For each two ways that exclude each other, which of them was pressed last. */
+  const latest = OPPOSITES.map(() => 0)
+  let wasHeld: ReadonlySet<Button> = new Set()
+  /** Of two opposite ways only the newer one goes, or the hero would stand still. */
+  const settleWays = (buttons: Record<keyof Buttons, boolean>) => {
+    const held = new Set(WAYS.filter((way) => way && buttons[way as "left"]))
+    OPPOSITES.forEach((ways, i) => {
+      const fresh = ways.findIndex((way) => held.has(way) && !wasHeld.has(way))
+      if (fresh >= 0) latest[i] = fresh
+      if (ways.every((way) => held.has(way)))
+        buttons[ways[1 - latest[i]]] = false
+    })
+    wasHeld = held as ReadonlySet<Button>
+  }
+
       marks: {
         ...(Object.fromEntries(own) as Device["marks"]),
         ...FIXED[kind],
@@ -402,3 +421,4 @@ export const createButtons = ({
     },
   }
 }
+      if (!isOnPage) settleWays(buttons)
