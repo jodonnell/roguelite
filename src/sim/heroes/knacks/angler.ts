@@ -507,16 +507,16 @@ const startOf = (
   const { hero } = run
   const flight = FLIGHTS[load.look]
   const isOther = ({ id }: Foe) => !(load.look === "foe" && load.foe === id)
-  if (state.aim === "ahead") {
-    const foe = aheadIn(state, run).find(isOther)
-    return apart(foe ? wayTo(foe, body, hero.facing, flight) : flight, i)
-  }
-  const foe = upOrDown(state, run).find(isOther)
+  const ahead = aheadIn(state, run).find(isOther)
+  const isLevel = state.aim === "down" && hero.isGrounded
+  const other = isLevel ? undefined : upOrDown(state, run).find(isOther)
   if (state.aim === "up") {
-    return foe ? wayTo(foe, body, hero.facing, flight, HARDEST_UP) : LOB
+    return other ? wayTo(other, body, hero.facing, flight, HARDEST_UP) : LOB
   }
-  return foe && !hero.isGrounded
-    ? apart(wayTo(foe, body, hero.facing, flight), i)
+  const foe = state.aim === "ahead" ? ahead : (other ?? ahead)
+  if (foe) return apart(wayTo(foe, body, hero.facing, flight), i)
+  return state.aim === "ahead"
+    ? apart(flight, i)
     : { vx: TIP.vx + TIP.apart * i, vy: TIP.vy }
 }
 
@@ -560,11 +560,23 @@ const throwOff = (
   tell(run, "throw", forceOf(heft), body)
 }
 
+/** With nobody ahead, and no key held to say where, it turns to who is behind. */
+const turnToThrow = (state: AnglerKnack, run: Run) => {
+  const { hero } = run
+  turn(hero)
+  if (hero.held.left !== hero.held.right) return
+  if (aheadIn(state, run).length > 0) return
+  const behind = { ...hero, facing: -hero.facing as Direction }
+  if (aheadIn(state, { ...run, hero: behind }).length > 0) {
+    hero.facing = behind.facing
+  }
+}
+
 /** It leans back with the load, which is seen, and throws from there. */
 const startHeave = (state: AnglerKnack, run: Run) => {
   const { hero } = run
   hero.attackWait = 0
-  turn(hero)
+  turnToThrow(state, run)
   state.aim = hero.held.down ? "down" : hero.held.up ? "up" : "ahead"
   startMove(hero, "knack")
   setPhase(state, "heave")

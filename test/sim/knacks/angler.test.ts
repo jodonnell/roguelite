@@ -673,6 +673,26 @@ describe("a throw", () => {
     expect(body?.x).toBeLessThan(run.hero.x)
   })
 
+  it("turns round if everybody is behind, but not against a held key", () => {
+    for (const keys of [{}, { right: true }]) {
+      const run = start()
+      fish(run)
+      const foe = still(run, "tollcrab", -6)
+      toss(run, keys)
+      expect(foe.health < 10_000).toBe(!("right" in keys))
+    }
+  })
+
+  it.each([2, 7, 11])("of the whole boat meets who is %s cells ahead", (at) => {
+    const run = start()
+    fish(run, 3)
+    const foe = still(run, "tollcrab", at)
+    const events = toss(run, { down: true })
+    const hits = events.filter(({ type }) => type === "foeHit")
+    expect(hits.length).toBeGreaterThanOrEqual(3)
+    expect(foe.health).toBeLessThan(10_000)
+  })
+
   it("comes to nothing if it is hit off the boat just then", () => {
     const run = start()
     fish(run)
