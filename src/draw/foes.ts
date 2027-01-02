@@ -169,7 +169,7 @@ const createFoeView = (foe: Foe) => {
       else if (!isFrozen) bentFor += 1
       if (!isFrozen) steam.step()
       if (fedFor === 1) fedWay = -foe.facing
-      figure.step(foe, isFrozen)
+      figure.step(foe, isFrozen, isLord ? undefined : run.hero)
     },
     draw(foe: Foe, alpha: number, hush = 0, upright = 1) {
       // Lords have a hall of their own, where nobody loses them.
