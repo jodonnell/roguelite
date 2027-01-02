@@ -232,8 +232,10 @@ const isClapping = ({ attack, mood }: Foe) =>
 /** It sees whether it has hit the hero. Then it goes right on, and doesn't pant. */
 const seeHit = (foe: Foe, { hero }: Run) => {
   const mind = mindOf(foe)
-  if (hero.health < mind.saw) mind.hasHit = true
-  mind.saw = hero.health
+  // Somebody may have helped the hero up at once, so that is seen in two ways.
+  const isThrown = hero.move === "hurt" && hero.safeSteps > mind.safe
+  if (hero.health < mind.saw || isThrown) mind.hasHit = true
+  Object.assign(mind, { saw: hero.health, safe: hero.safeSteps })
 }
 
 /** It feels each blow in its bell. Enough of them in a row, and it has had enough. */

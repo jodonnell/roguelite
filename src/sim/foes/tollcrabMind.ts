@@ -19,8 +19,10 @@ export type Mind = {
   /** So many steps ago it was last hit, and from where. */
   since: number
   way: number
-  /** The health of the hero a step ago, and whether this attack has hit it. */
+  /** The health of the hero a step ago, and for how long nothing could hurt it then. */
   saw: number
+  safe: number
+  /** Whether this attack has hit the hero. */
   hasHit: boolean
   /** What it still does before it has to catch its breath. */
   row: readonly string[]
@@ -60,6 +62,7 @@ export const mindOf = (foe: Foe): Mind => {
     since: 1000,
     way: 1,
     saw: 0,
+    safe: 0,
     hasHit: false,
     row: [],
     did: "",

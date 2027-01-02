@@ -33,7 +33,7 @@ const CLAP_HIGH = 300
 /** It shuffles up to who is farther off than this, before it stands and claps. */
 const SHUFFLES_TO = 1.7 * CELL
 const SHUFFLES_FOR = 24
-const SHUFFLES = 6
+const SHUFFLES = 9
 const WAVE_SIZE = 62
 const WAVE_SPEED = 11
 const WAVE_HARM = 6
