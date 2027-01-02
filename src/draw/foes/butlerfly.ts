@@ -24,6 +24,10 @@ type Memory = {
   /** How much he walks now, and how far he has come with it. */
   walks: number
   walked: number
+  /** From an arm up under his tower to one with nothing to carry. */
+  empties: number
+  /** How far the tower leans as he struts. */
+  struts: number
   /** How hard each dish jumps: when it is new, or he was hit. */
   rattles: number
   dishes: readonly DishName[]
@@ -40,6 +44,8 @@ const memoryOf = (foe: Foe): Memory => {
     floats: 0,
     walks: 0,
     walked: 0,
+    empties: 0,
+    struts: 0,
     rattles: 0,
     dishes: [],
     health: foe.health,
@@ -68,7 +74,7 @@ const during = (at: number, from: number, to: number) =>
     : Math.min(1, 4 * Math.sin((Math.PI * (at - from)) / (to - from)) ** 2)
 
 /** So wide are his steps: small ones, and many. Over them nothing of him ever moves. */
-const STRIDE = 52
+const STRIDE = 64
 /** Where a foot is in its step, and how high: on the floor it stays where it is. */
 const footAt = (phase: number, stride: number) => {
   const part = phase - Math.floor(phase)
@@ -76,7 +82,7 @@ const footAt = (phase: number, stride: number) => {
   const up = (part - 0.5) * 2
   return {
     x: stride * (up * up * (3 - 2 * up) - 0.5),
-    y: Math.sin(up * Math.PI) * 17,
+    y: Math.sin(up * Math.PI) * 30,
     toe: 0.55 * Math.cos(up * Math.PI),
   }
 }
@@ -88,7 +94,7 @@ const NARROWED = [0.5, 0.85]
 const widthIn = (sinceTurn: number) => {
   if (sinceTurn >= TURNS) return 0
   const way = -Math.cos((Math.PI * (sinceTurn + 1)) / (TURNS + 1))
-  const wide = Math.sign(way) * Math.max(0.34, Math.abs(way))
+  const wide = Math.sign(way) * Math.max(0.5, Math.abs(way))
   return wide / (NARROWED[sinceTurn] ?? 1) - 1
 }
 
@@ -112,8 +118,17 @@ const live = (s: Stance, moment: Moment, memory: Memory) => {
   s.farX = mix(s.farX, far.x + (isSliding ? -34 : 4), goes)
   s.farY = mix(s.farY, far.y, goes)
   s.farToe = mix(s.farToe, far.toe, goes)
-  s.hipY += walks * 5
-  s.lean += walks * 0.1 * Math.sign(ahead || 1)
+  // He struts: up on each foot as he goes over it, his chest out and his nose up, and his
+  // tails and his tower come after him.
+  const strut = walks * (isSliding ? 0 : 1)
+  const ups = Math.cos(pace * 4 * Math.PI)
+  s.hipY += strut * (4 + ups * 5)
+  s.lean += strut * (Math.sin(pace * 2 * Math.PI) * 0.05 - 0.04)
+  s.head += strut * (Math.sin(pace * 4 * Math.PI - 0.9) * 0.07 - 0.08)
+  s.lift += strut * Math.sin(pace * 4 * Math.PI - 1.4) * 0.12
+  s.near += strut * Math.sin(pace * 2 * Math.PI - 0.5) * 0.12
+  s.feeler += strut * Math.sin(pace * 4 * Math.PI - 1.8) * 0.16
+  memory.struts = strut * Math.sin(pace * 2 * Math.PI - 0.7)
 
   // In the air his feet hang, one behind the other, and come after him.
   const beat = time * 0.3
@@ -143,12 +158,13 @@ const live = (s: Stance, moment: Moment, memory: Memory) => {
   if (isIdle) {
     // He sets his bow right, strokes half of his moustache, or looks down his nose.
     const at = time % 420
-    const bows = during(at, 20, 84)
-    const strokes = during(at, 160, 230)
-    const sniffs = during(at, 290, 350)
+    const isCalm = clamp(moodSteps / 20 - 0.6, 0, 1)
+    const bows = during(at, 20, 84) * isCalm
+    const strokes = during(at, 160, 230) * isCalm
+    const sniffs = during(at, 290, 350) * isCalm
     const busy = Math.max(bows, strokes)
-    s.near = mix(s.near, bows > strokes ? 1.75 : 2.1, busy)
-    s.nearFar = mix(s.nearFar, bows > strokes ? 0.3 : 0.52, busy)
+    s.near = mix(s.near, bows > strokes ? 1.2 : 2.1, busy)
+    s.nearFar = mix(s.nearFar, bows > strokes ? 0.36 : 0.52, busy)
     s.nearFar += busy * Math.sin(time * 0.5) * 0.035
     s.head += -sniffs * 0.26 - strokes * 0.1 + bows * 0.08
     s.whisker += strokes * (0.7 + 0.3 * Math.sin(time * 0.5))
@@ -214,7 +230,7 @@ const live = (s: Stance, moment: Moment, memory: Memory) => {
 const DISHES = 4
 const dishOf = (i: number) => (foe: Foe) => trayOf(foe).dishes[i] ?? "none"
 const isLifted = ({ attack, mood, moodSteps }: Foe) =>
-  attack === "pudding" && mood === "windup" && moodSteps > 14
+  attack === "pudding" && mood === "windup" && moodSteps > 9
 const isBurning = (foe: Foe) => trayOf(foe).dishes[0] === "pudding"
 const hasLost = ({ attack }: Foe) => attack === "down" || attack === "supper"
 /** What is seen for so many steps of what goes too fast. */
@@ -224,7 +240,9 @@ const towerPose = (foe: Foe, time: number, memory: Memory) => {
   const { isBare, dishes } = trayOf(foe)
   const isGone = hasLost(foe)
   const lean = leanOf(foe)
-  const sways = Math.sin(time / (24 - 15 * lean)) * (0.012 + 0.06 * lean)
+  const sways =
+    Math.sin(time / (24 - 15 * lean)) * (0.012 + 0.06 * lean) +
+    memory.struts * 0.045
   const isTold = foe.mood === "windup" && foe.attack !== "pudding"
   const tells = isTold ? clamp(foe.moodSteps / 60 - 0.3, 0, 1) * 0.014 : 0
   const jumps = (i: number) => ({
@@ -234,7 +252,7 @@ const towerPose = (foe: Foe, time: number, memory: Memory) => {
   })
   return {
     salver:
-      isGone || isBare || foe.cracks >= 2
+      isGone || isBare || (foe.cracks >= 2 && (!dishes.length || isLifted(foe)))
         ? GONE
         : { turn: sways * 0.6, y: -memory.rattles * 2 },
     ...Object.fromEntries(
@@ -265,7 +283,7 @@ const stirs: Stirs = (moment) => {
   const isStill = mood === "strike" || (mood === "rest" && Math.abs(ahead) < 1)
   const isWalking = Math.abs(ahead) > 1 && !isUp && !isStill
   memory.walks = mix(memory.walks, isWalking ? 1 : 0, 0.3)
-  const { dishes } = trayOf(foe)
+  const { dishes, isBare } = trayOf(foe)
   if (dishes.length > memory.dishes.length || foe.health < memory.health)
     memory.rattles = 1
   memory.health = foe.health
@@ -275,6 +293,11 @@ const stirs: Stirs = (moment) => {
   const [name, act] = actOf(foe)
   const length = mood === "windup" ? windupOf(foe) : 0
   const s = { ...STANDS, ...memory.act(name, act, moodSteps, length) }
+  // With nothing left to carry, his other arm comes down as well.
+  const isEmpty = (isBare || (foe.cracks >= 2 && !dishes.length)) && s.far > 2.5
+  memory.empties = mix(memory.empties, isEmpty ? 1 : 0, 0.12)
+  s.far = mix(s.far, 0.5, memory.empties)
+  s.farFar = mix(s.farFar, 0.9, memory.empties)
   live(s, moment, memory)
   const pose = lay(s, foe)
 
@@ -287,6 +310,13 @@ const stirs: Stirs = (moment) => {
       : GONE
   const turned = widthIn(memory.sinceTurn)
   const has = (one: string) => (attack === one ? s.prop : 0)
+  // It goes from one hand to the other, and is never in both.
+  const passed =
+    !isLifted(foe) && mood === "windup"
+      ? 0
+      : has("pudding") > 0.05 && mood === "windup"
+        ? Math.max(1, s.prop)
+        : has("pudding")
   const thrown = isStriking ? Math.floor(moodSteps / 36) + (moodSteps % 36 > 0 ? 1 : 0) : 0 // prettier-ignore
   const plates = Object.fromEntries(
     [0, 1, 2].map((i) => {
@@ -311,9 +341,9 @@ const stirs: Stirs = (moment) => {
     disc: { ...sized(has("tray")), turn: s.propTurn },
     tureen: has("soup") < 0.05 ? GONE : { ...sized(has("soup")), turn: s.propTurn }, // prettier-ignore
     steam: { turn: Math.sin(time * 0.11) * 0.2, tall: Math.sin(time * 0.17) * 0.2 }, // prettier-ignore
-    treat: has("pudding") < 0.05 ? GONE : { ...sized(has("pudding")), turn: s.propTurn }, // prettier-ignore
+    treat: passed < 0.05 ? GONE : { ...sized(passed), turn: s.propTurn }, // prettier-ignore
     treatFire:
-      has("pudding") < 0.05
+      passed < 0.05
         ? GONE
         : flicker(time, 1 + s.lamp * 0.5 + clamp(moodSteps / 90, 0, 0.5)),
     napkin: s.lash > 0.05 || attack === "cloth" ? GONE : {},

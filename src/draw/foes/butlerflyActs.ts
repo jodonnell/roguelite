@@ -283,7 +283,7 @@ export const WINDUPS: Readonly<Record<string, Act>> = {
       at: 6,
       steps: 12,
       to: {
-        near: 2.9, nearFar: 1, prop: 1, far: 2.3, farFar: 0.8, head: -0.25, brow: 0.6, hipY: -4,
+        near: 1.9, nearFar: 1, prop: 1, far: 2.3, farFar: 0.8, head: -0.25, brow: 0.6, hipY: -4,
         propTurn: 0, lookY: -1,
       }, // prettier-ignore
     },
@@ -293,7 +293,7 @@ export const WINDUPS: Readonly<Record<string, Act>> = {
       ease: overshoot,
       to: {
         brow: 0, frown: 0.7, hipX: -30, hipY: 40, lean: -0.36, nearX: -48, farX: 42, farToe: -0.4,
-        near: -2.5, nearFar: 0.72, far: 1.75, farFar: 1, head: 0.06, lookX: 1, lookY: 0,
+        near: -2, nearFar: 1, far: 1.5, farFar: 1, head: 0.16, headX: 8, lookX: 1, lookY: 0,
         open: 0.4, chest: 0.12,
       }, // prettier-ignore
     },
@@ -306,7 +306,7 @@ export const WINDUPS: Readonly<Record<string, Act>> = {
         hipY: 52,
         lean: -0.44,
         chest: 0.24,
-        near: -2.6,
+        near: -2.12,
         farY: 12,
       },
     },
@@ -362,6 +362,13 @@ const thrown = {
   head: 0.02, open: 0.95, swept: 0.3,
 } as const // prettier-ignore
 
+/** His arm swings on, down to his knee, when nothing is in his hand any more. */
+const FOLLOWS: Key = {
+  at: 3,
+  steps: 9,
+  isAtOnce: true,
+  to: { near: -5.45, lean: 0.78, hipY: 26, headX: 3, mouth: 0.4 },
+}
 export const STRIKES: Readonly<Record<string, Act>> = {
   napkin: [
     go(3, {
@@ -383,7 +390,7 @@ export const STRIKES: Readonly<Record<string, Act>> = {
     }), // prettier-ignore
   ],
   china: deals,
-  tray: [go(3, thrown)],
+  tray: [go(3, thrown), FOLLOWS],
   /** What comes back, comes back to him: with the flat of his glove. */
   returns: [
     {
@@ -425,6 +432,7 @@ export const STRIKES: Readonly<Record<string, Act>> = {
       farFar: 0.9,
       chest: -0.06,
     }),
+    FOLLOWS,
   ],
 }
 
@@ -439,7 +447,7 @@ const settles = (at: number, to: Partial<Stance> = {}): Key => ({
 })
 /** On his toes, with a flat hand, until it comes back. */
 const awaits: Act = [
-  { at: 0, steps: 6, to: { ...thrown, near: 1.8 - Math.PI * 2, lean: 0.7 } },
+  { at: 0, steps: 6, to: { ...thrown, near: -5.45, lean: 0.74 } },
   {
     at: 9,
     steps: 11,
@@ -520,7 +528,7 @@ export const RESTS: Readonly<Record<string, Act>> = {
     {
       at: 136,
       steps: 12,
-      to: { hipY: 6, hipX: -4, lean: 0.1, near: 1.75, nearFar: 0.3, head: -0.08, headX: 0, headY: 0, mouth: 0, whisker: 0, feeler: 0, brow: 0.3, frown: 0, nearX: -9, farX: 13, far: 3.02, farFar: 0.97, lookY: 0 }, // prettier-ignore
+      to: { hipY: 6, hipX: -4, lean: 0.1, near: 1.2, nearFar: 0.36, head: -0.08, headX: 0, headY: 0, mouth: 0, whisker: 0, feeler: 0, brow: 0.3, frown: 0, nearX: -9, farX: 13, far: 3.02, farFar: 0.97, lookY: 0 }, // prettier-ignore
     },
   ],
   /** He sits in what is left of it, with a plate on his head. */
@@ -559,7 +567,7 @@ export const IDLES: Readonly<Record<string, Act>> = {
   wake: [
     { at: 0, steps: 1, to: { head: 0.42, headY: 6, lean: 0.06, hipY: 5, near: 0.3, nearFar: 0.92, whisker: -0.4, feeler: -0.5, open: 0 } }, // prettier-ignore
     { ...NOTICES, at: 44, to: { ...NOTICES.to, feeler: 0.5, near: 1.4, nearFar: 0.7, open: 0.5, lean: -0.1 } }, // prettier-ignore
-    { at: 56, steps: 12, to: { ...CALM, whisker: 0, feeler: 0, head: -0.05, headY: 0, lean: 0, hipY: 0, near: 1.75, nearFar: 0.3, open: 0.06 } }, // prettier-ignore
+    { at: 56, steps: 12, to: { ...CALM, whisker: 0, feeler: 0, head: -0.05, headY: 0, lean: 0, hipY: 0, near: 1.2, nearFar: 0.36, open: 0.06 } }, // prettier-ignore
   ],
   /** A seam gives, and there they are. Nobody is more astonished than he is. */
   opens: [
@@ -570,7 +578,7 @@ export const IDLES: Readonly<Record<string, Act>> = {
   /** With a snap of his fingers it burns. */
   lights: [
     { at: 0, steps: 8, to: { hipY: 14, lean: 0.16, near: 0.4, nearFar: 0.7, head: 0.1, open: 0.5 } }, // prettier-ignore
-    { at: 9, steps: 7, isAtOnce: true, ease: overshoot, to: { hipY: -5, lean: -0.1, near: 2.6, nearFar: 1, head: -0.34, lookY: -1, brow: 0.9, open: 0.9, mouth: 0.6, whisker: 0.8, nearToe: 0.4, farToe: 0.4 } }, // prettier-ignore
+    { at: 9, steps: 7, isAtOnce: true, ease: overshoot, to: { hipY: -5, lean: -0.1, near: -2.5, nearFar: 1, head: -0.24, lookY: -1, brow: 0.9, open: 0.9, mouth: 0.6, whisker: 0.8, nearToe: 0.4, farToe: 0.4 } }, // prettier-ignore
     { at: 34, steps: 12, to: { hipY: 0, lean: 0, near: 0.95, nearFar: 0.62, head: 0, brow: 0, frown: 0.5, open: 0.2, mouth: 0, nearToe: 0, farToe: 0 } }, // prettier-ignore
   ],
 }
