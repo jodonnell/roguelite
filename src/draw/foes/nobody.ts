@@ -1,7 +1,12 @@
 import { ATTACKS, LAST_SIGN, STARTS } from "@/src/sim/foes/nobodyAttacks"
 import type { Foe } from "@/src/sim/foes/foe"
 import { GULPS_AT } from "@/src/sim/foes/nobody"
-import { DIM_REACH, BRIGHT_REACH, hollowOf } from "@/src/sim/foes/nobodyMind"
+import {
+  AT_EASE,
+  BRIGHT_REACH,
+  DIM_REACH,
+  hollowOf,
+} from "@/src/sim/foes/nobodyMind"
 import { clamp01 } from "../between"
 import { LANTERN } from "../furniture/lantern"
 import {
@@ -367,8 +372,10 @@ const eyesFor = (foe: Foe): keyof typeof EYES | undefined => {
     return attack === "shove" ? "aims" : attack === "fetch" ? "sly" : "angry"
   }
   if (attack === "fetch") return "idle"
-  if (attack === "caught")
+  if (attack === "caught") {
+    if (moodSteps < 7) return "wide"
     return moodSteps >= PEEPS.from && moodSteps < PEEPS.until ? "peeps" : "shut"
+  }
   if (mood !== "rest") return "idle"
   if (moodSteps < 7) return undefined
   // First he looks whether it has done anything.
@@ -480,9 +487,9 @@ const SWEEP: FoeGlass["poses"][string] = {
         frame: { y: -2, x: -46, turn: -0.44, tall: -0.08 },
         head: { turn: 0.12 },
         hat: { turn: 0.1 },
-        back: { turn: -0.3 },
-        flapB: { turn: -0.2 },
-        flapF: { turn: -0.46 },
+        back: { turn: -0.1 },
+        flapB: { turn: 0.02 },
+        flapF: { turn: -0.16 },
       },
       steps: 16,
       ease: overshoot,
@@ -492,9 +499,9 @@ const SWEEP: FoeGlass["poses"][string] = {
       pose: {
         frame: { y: 2, x: -58, turn: -0.52, tall: -0.14 },
         hat: HAT_DOWN,
-        back: { turn: -0.3 },
-        flapB: { turn: -0.24 },
-        flapF: { turn: -0.5 },
+        back: { turn: -0.12 },
+        flapB: { turn: 0.02 },
+        flapF: { turn: -0.2 },
       },
       steps: 7,
       ease: easeIn,
@@ -506,9 +513,9 @@ const SWEPT: FoeGlass["poses"][string] = {
     frame: { y: 2, x: 30, turn: 0.34, tall: -0.12 },
     head: { turn: -0.1 },
     hat: HAT_DOWN,
-    back: { turn: 0.14 },
-    flapB: { turn: 0.24 },
-    flapF: { turn: 0.06 },
+    back: { turn: 0.05 },
+    flapB: { turn: 0.1 },
+    flapF: { turn: -0.02 },
   },
   steps: 9,
 }
@@ -889,8 +896,8 @@ export const nobody: FoeGlass = {
         {
           after: 7,
           pose: {
-            frame: { y: 48, tall: -0.22, wide: -0.04, turn: 0.1 },
-            head: { y: 12, turn: 0.1 },
+            frame: { y: 36, tall: -0.2, wide: -0.04, turn: 0.1 },
+            head: { y: 8, turn: 0.1 },
             hat: { y: 4, turn: 0.2, x: 6 },
           },
           steps: 12,
@@ -899,8 +906,8 @@ export const nobody: FoeGlass = {
         {
           after: PEEPS.from,
           pose: {
-            frame: { y: 40, tall: -0.18, wide: -0.04, turn: 0.02 },
-            head: { y: 2, turn: -0.04 },
+            frame: { y: -14, tall: 0.02, wide: -0.06, turn: -0.03 },
+            head: { y: -12, turn: -0.06 },
             hat: { y: -14, turn: 0.1 },
           },
           steps: 10,
@@ -909,8 +916,8 @@ export const nobody: FoeGlass = {
         {
           after: PEEPS.until,
           pose: {
-            frame: { y: 58, tall: -0.28, wide: -0.06, turn: 0.13 },
-            head: { y: 16, turn: 0.12 },
+            frame: { y: 44, tall: -0.24, wide: -0.06, turn: 0.13 },
+            head: { y: 12, turn: 0.12 },
             hat: { y: 12, turn: 0.22, x: 6 },
           },
           steps: 6,
@@ -930,7 +937,9 @@ const reachFor = ({ x, y, facing, hollow: own }: Foe, side: 1 | -1): number => {
   if (!own) return 0
   const hand = own.hands[side * facing > 0 ? 1 : 0]
   const aside = ((hand.x - x) * facing) / SCALE - side * 64
-  const down = (hand.y - y) / SCALE + SHOULDERS - 18
+  // As he crouches or draws himself up, his shoulders go along.
+  const over = SHOULDERS + (own.shape.top - AT_EASE.top) * 0.55
+  const down = (hand.y - y) / SCALE + over - 18
   // From down over its own side to up, and a little further.
   const turn = Math.atan2(-aside * side, down)
   return side * (turn > 1.2 ? turn - Math.PI * 2 : turn)

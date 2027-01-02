@@ -168,27 +168,29 @@ const cuff = ({ cuff: color, cuffDeep: deep }: Wool): Glass => [
 ]
 
 /** What it is in when it is quick: the same wool, drawn out long. It trails to the left. */
-const smear = ({ color, shine, high }: Wool): Glass => [
+const smear = ({ color, light, deep, high }: Wool): Glass => [
   {
+    // Four fingers, each drawn out as long as it has been quick.
     points: [
-      26, -46, -20, -54, -70, -50, -112, -40, -96, -28, -150, -22, -186, -10,
-      -160, 2, -112, 8, -136, 18, -140, 30, -92, 38, -30, 52, 26, 46, 44, 0,
+      30, -44, -40, -46, -104, -42, -118, -33, -106, -25, -84, -23, -150, -20,
+      -176, -11, -152, -2, -92, 0, -160, 4, -188, 13, -158, 22, -84, 23, -112,
+      26, -126, 35, -110, 43, -40, 46, 30, 42, 42, 0,
     ],
-    colors: [shine, color, high],
-    light: 1.3,
-    cut: alongLines(
-      [-240, -20, -100, -18, 40, -16],
-      [-240, 16, -100, 18, 40, 20],
-    ),
-    inner: 0,
-    outer: NO_LEAD,
+    colors: [light, color, light, color],
+    light: 1.12,
+    cut: alongLines([-240, -24, 60, -22], [-240, 0, 60, 0], [-240, 24, 60, 22]),
+    inner: 2.4,
+    outer: 3.4,
     painted: {
-      deep: shine,
+      deep,
       high,
-      round: 16,
+      round: 12,
       strokes: [
-        line([10, -26, -60, -28, -140, -24], 5, { paint: "light" }),
-        line([10, 20, -60, 20, -140, 24], 5, { paint: "light" }),
+        line([20, -34, -40, -35, -92, -34], 4, { paint: "light" }),
+        line([20, -12, -60, -12, -146, -12], 4, { paint: "light" }),
+        line([20, 12, -60, 12, -156, 12], 4, { paint: "light" }),
+        line([20, 34, -40, 35, -98, 35], 4, { paint: "light" }),
+        wash([-100, -30, -130, 0, -100, 34], 14, 0.3),
       ],
     },
   },
@@ -254,7 +256,8 @@ const held = ({
   },
   cuff: { turn: limp },
   thumb: { turn: out },
-  glow: { wide: shine - 1, tall: shine - 1 },
+  // A fist shines only as far as it goes.
+  glow: { wide: shine - 1, tall: shine * (1 - curl * 0.34) - 1 },
   smear: { wide: long, tall: long < 0 ? -1 : 0, turn: way, x, y },
   ...Object.fromEntries(
     FINGERS.flatMap(({ name }, i) => {
@@ -306,6 +309,18 @@ const POSES: FoeGlass["poses"] = {
   "idle minds": {
     pose: held({ turn: 0.42, curl: 0.85, thumb: -0.25, tall: 0.04 }),
     steps: 12,
+  },
+  /** He holds on to his hat as he swings, and pulls it down himself. */
+  "idle grips": {
+    pose: held({
+      turn: 0.12,
+      y: 14,
+      tall: -0.1,
+      curl: 0.3,
+      spread: 0.22,
+      thumb: 0.3,
+    }),
+    steps: 9,
   },
   "idle holds": {
     pose: held({ spread: -0.06, curl: 0.5, thumb: -0.5, y: 2 }),
@@ -547,8 +562,23 @@ const POSES: FoeGlass["poses"] = {
       2,
     ),
     next: [
-      from(6, { turn: UP - 0.3, spread: 0.24, y: -30, thumb: -0.4 }, 6),
-      from(13, { turn: 0.2, spread: 0.42, hook: 0.1, y: -14, thumb: -0.4 }, 11),
+      from(
+        6,
+        { turn: UP - 0.3, spread: 0.24, y: -30, thumb: -0.4, tall: -0.14 },
+        6,
+      ),
+      from(
+        13,
+        {
+          turn: 0.2,
+          spread: 0.42,
+          hook: 0.1,
+          y: -14,
+          thumb: -0.4,
+          tall: -0.14,
+        },
+        11,
+      ),
     ],
   },
   /** He flicks the lamp away with one finger. */
@@ -561,7 +591,7 @@ const POSES: FoeGlass["poses"] = {
           turn: AHEAD,
           curl: 0.75,
           thumb: -0.3,
-          only: { c: [0.2, 0.9] },
+          only: { c: [-0.7, -0.3] },
         },
         12,
       ),
@@ -574,7 +604,7 @@ const POSES: FoeGlass["poses"] = {
           thumb: -0.5,
           cuff: 0.3,
           shine: 1.3,
-          only: { c: [0.95, 1.5] },
+          only: { c: [-1.5, -0.55] },
         },
         LAST_SIGN,
       ),
@@ -587,7 +617,7 @@ const POSES: FoeGlass["poses"] = {
       tall: 0.14,
       shine: 1.2,
       smear: [-0.5, 0],
-      only: { c: [-0.16, -0.1] },
+      only: { c: [0.1, 0.05] },
     }),
     steps: 2,
   },

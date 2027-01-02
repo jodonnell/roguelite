@@ -31,12 +31,13 @@ const SHAPES: Readonly<Record<string, readonly Key[]>> = {
     { after: 54, ahead: 248, behind: 262, top: 366 },
   ],
   "strike sweep": [
-    { after: 0, ahead: 275, behind: 275, top: 395 },
-    { after: 10, ahead: 232, behind: 242, top: 375 },
+    { after: 0, ahead: 275, behind: 275, top: 426 },
+    { after: 10, ahead: 232, behind: 242, top: 405 },
   ],
   "rest sweep": [
     { after: 0, ahead: 240, behind: 300, top: 480 },
-    { after: 11, ahead: 240, behind: 298, top: 330 },
+    { after: 11, ahead: 240, behind: 298, top: 385 },
+    { after: 19, ahead: 240, behind: 298, top: 335 },
   ],
   "windup clap": [
     STARTLED,
@@ -65,7 +66,7 @@ const SHAPES: Readonly<Record<string, readonly Key[]>> = {
   "rest caught": [
     { after: 0, ahead: 150, behind: 150, top: 520 },
     { after: 7, ahead: 150, behind: 150, top: 350 },
-    { after: 34, ahead: 130, behind: 130, top: 385 },
+    { after: 34, ahead: 130, behind: 130, top: 470 },
     { after: 56, ahead: 130, behind: 130, top: 330 },
   ],
   "idle wake": [{ after: 0, ahead: 245, behind: 245, top: 242 }],

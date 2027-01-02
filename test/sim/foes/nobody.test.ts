@@ -420,6 +420,23 @@ describe("Nobody", () => {
     expect(highest.at(-2)).toBe(Math.min(...highest.slice(0, -1)))
   })
 
+  it("stands beside the hero once he shines, so that both are seen", () => {
+    for (const at of [200, 700, SCREEN_WIDTH - 200]) {
+      const run = facingHim(2)
+      const foe = him(run)
+      standBy(run, at, 0)
+      playUntil(run, () => {
+        Object.assign(run.hero, { x: at, safeSteps: 9 })
+        Object.assign(foe, { mood: "idle", attack: "ready", moodSteps: -9 })
+        return run.step > 600
+      })
+      const far = Math.abs(foe.x - at)
+      expect(far).toBeGreaterThan(foe.width / 2)
+      // He is still near enough to be struck.
+      expect(far).toBeLessThan(foe.width * 1.5)
+    }
+  })
+
   it("has no body that hurts, or that is met where no part of him is", () => {
     const run = facingHim()
     lightAt(run, 300)

@@ -13,7 +13,7 @@ import { opened, openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, keepSafe, setMood, turnToHero } from "./foe"
 import { opensFor } from "./opening"
-import { ATTACKS, isKind, moveHand } from "./nobodyAttacks"
+import { ATTACKS, isKind, LAST_SIGN, moveHand } from "./nobodyAttacks"
 import {
   antic,
   boxOfCoat,
@@ -57,6 +57,8 @@ const CAUGHT_STEPS = 82
 /** It is as long again until whoever sent the lamp is there, but no longer than this. */
 const WAITS_WITHIN = 330
 const WAITS_MOST = 130
+/** Before his eyes, as he cowers. */
+const FACE = { aside: 44, over: 252 }
 /** So long after that he looks out for the lamp. */
 const WARY_STEPS = 110
 /** The lamp in his face: this many blows of the hero at once. */
@@ -97,18 +99,23 @@ const PHASES: readonly Phase[] = [
 ]
 
 const EDGE = 290
+/** With the lamp in his glove he keeps so far from the hero, */
+const FAR = 560
+/** and with the lamp in him so far that neither hides the other. */
+const ASIDE = 230
 /** Where he would like to be: far from the light, or before the hero once he has it. */
 const placeFor = (foe: Foe, run: Run): number => {
   const { hero } = run
   const lamp = lampIn(run)
   const clamped = (x: number) =>
     Math.max(EDGE, Math.min(SCREEN_WIDTH - EDGE, x))
-  if (foe.cracks === 2) return clamped(hero.x)
-  if (foe.cracks === 1) {
+  const beside = (far: number) => {
     const side = foe.x < hero.x ? -1 : 1
-    const x = hero.x + side * 560
-    return x === clamped(x) ? x : clamped(hero.x - side * 560)
+    const x = hero.x + side * far
+    return x === clamped(x) ? x : clamped(hero.x - side * far)
   }
+  if (foe.cracks === 2) return beside(ASIDE)
+  if (foe.cracks === 1) return beside(FAR)
   const at = lamp?.x ?? SCREEN_WIDTH / 2
   const isLeft = Math.abs(foe.x - at) > 420 ? foe.x < at : at > SCREEN_WIDTH / 2
   return isLeft ? EDGE + 40 : SCREEN_WIDTH - EDGE - 40
@@ -128,6 +135,17 @@ const HANGS = [
   { x: -172, y: -214 },
   { x: 172, y: -214 },
 ] as const
+/** He holds on to his hat as he leans far back, and then goes along with the blow. */
+const HAT = { back: 92, along: 62, over: 400, down: 352 }
+const hatOf = (foe: Foe) => {
+  const { way } = hollowOf(foe)
+  const isOn = foe.mood === "strike"
+  const left = ATTACKS.sweep.windupSteps - foe.moodSteps
+  return {
+    x: foe.x + way * (isOn ? HAT.along : -HAT.back),
+    y: foe.y - (isOn || left < LAST_SIGN ? HAT.down : HAT.over),
+  }
+}
 /** Gloves that have nothing to do float beside him. One may have the lamp. */
 const restHands = (foe: Foe, run: Run) => {
   const lamp = lampIn(run)
@@ -140,6 +158,10 @@ const restHands = (foe: Foe, run: Run) => {
       (i === hand || foe.attack === "clap" || foe.attack === "fetch")
     )
       continue
+    if (isBusy && foe.attack === "sweep") {
+      moveHand(foe, i, hatOf(foe), 30)
+      continue
+    }
     // What has just struck lies there for a moment.
     const lies = foe.attack === "slap" ? GLOVE_LIES : 12
     if (foe.mood === "rest" && foe.moodSteps < lies && foe.attack !== "caught")
@@ -385,8 +407,8 @@ const act = (foe: Foe, run: Run) => {
       if (foe.attack === "caught") {
         // He can't bear to be looked at, so his back is there to be struck.
         foe.facing = run.hero.x < foe.x ? 1 : -1
-        moveHand(foe, 0, { x: foe.x - 54, y: foe.y - 300 }, 50)
-        moveHand(foe, 1, { x: foe.x + 54, y: foe.y - 300 }, 50)
+        moveHand(foe, 0, { x: foe.x - FACE.aside, y: foe.y - FACE.over }, 50)
+        moveHand(foe, 1, { x: foe.x + FACE.aside, y: foe.y - FACE.over }, 50)
         const isComing = Math.abs(run.hero.x - foe.x) > WAITS_WITHIN
         const { waited, wary } = hollowOf(foe)
         if (isComing && waited < WAITS_MOST && foe.moodSteps > 0) {

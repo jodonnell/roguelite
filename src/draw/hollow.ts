@@ -19,6 +19,7 @@ import { GLOVES } from "./foes/nobodyGlove"
 const DARK = { tint: "#7f8cf0", alpha: 0.3 }
 /** A glove is told a little better, and one that is up to something better still. */
 const DARK_GLOVE = { idle: 0.42, busy: 0.66 }
+const DARK_SHINE = 0.3
 /** So far past him a glove has to be before it turns round. */
 const PAST = 40
 const SIDES = [0, 1] as const
@@ -47,7 +48,9 @@ const createActor = (i: Side) => {
       const far = to.x - foe.x
       if (isNew || Math.abs(far) > PAST) facing = far < 0 ? -1 : 1
     } else facing = i === 0 ? 1 : -1
-    const minds = mood === "idle" ? attack : "minds"
+    const isSwinging =
+      attack === "sweep" && (mood === "windup" || mood === "strike")
+    const minds = mood === "idle" ? attack : isSwinging ? "grips" : "minds"
     return {
       ...foe,
       x: to.x,
@@ -98,6 +101,13 @@ export const createHollowFigure = (seed: number): FoeFigure => {
     part.alpha = DARK.alpha
     part.tint = DARK.tint
   }
+
+  // What shines of a glove is only a hint as long as it is in the dark.
+  for (const { view: hand } of darkGloves)
+    for (const name of ["glow", "smear"]) {
+      const part = hand.getChildByLabel(name, true)
+      if (part) part.alpha = DARK_SHINE
+    }
 
   let was: Seen | null = null
   let now: Seen | null = null
