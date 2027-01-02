@@ -143,17 +143,22 @@ describe("a castle", () => {
       rooms[template].kind === "trap" ? [template] : [],
     )
   // In fewer castles, a room that is rather seldom there is rare by chance.
-  const MORE = 80
-  const moreTraps = once((part: number) =>
-    Array.from({ length: MORE }, (_, i) =>
-      trapsIn(castleOf(castles.length + i * parts.length + part, part)),
-    ),
+  const MORE = 40
+  const SHARES = [...parts.keys()].flatMap((part) => [
+    { part, share: 0 },
+    { part, share: 1 },
+  ])
+  const moreTraps = once((part: number, share: number) =>
+    Array.from({ length: MORE }, (_, i) => {
+      const seed = castles.length + (share * MORE + i) * parts.length + part
+      return trapsIn(castleOf(seed, part))
+    }),
   )
 
-  it.each([...parts.keys()])(
-    "has a trap room or two, each another, in part %i",
-    (part) => {
-      for (const traps of moreTraps(part)) {
+  it.each(SHARES)(
+    "has a trap room or two, each another, in part $part, $share",
+    ({ part, share }) => {
+      for (const traps of moreTraps(part, share)) {
         expect(new Set(traps).size).toBe(traps.length)
         expect([1, 2]).toContain(traps.length)
       }
@@ -163,7 +168,7 @@ describe("a castle", () => {
   it("has each trap room now and then, and sometimes two", () => {
     const all = [
       ...castles.map(trapsIn),
-      ...[...parts.keys()].flatMap((part) => moreTraps(part)),
+      ...SHARES.flatMap(({ part, share }) => moreTraps(part, share)),
     ]
     const counts = new Set(all.map(({ length }) => length))
     expect([...counts].sort()).toEqual([1, 2])
