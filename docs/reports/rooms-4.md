@@ -5,14 +5,12 @@ Thin ledges went from 75 to 44, groups of foes from 39 to 37. In their place is 
 ![Always Noon, the bells, and the weather house](../shots/rooms-4/shafts.jpg)
 ![The chimneys, the dock and the vane](../shots/rooms-4/roofs.jpg)
 ![The two towers: before above, now below](../shots/rooms-4/towers.jpg)
-In play, with the nearer camera:
-![](../shots/rooms-4/play.jpg)
+![In play, with the nearer camera](../shots/rooms-4/play.jpg)
 ## Room by room
-The marks are mine, out of 5: would one remember it?
 
-| Room | Before | What it is now |
+| Room | Mark before, out of 5 | What it is now |
 | --- | --- | --- |
-| `highNoon`, rebuilt | 1: 15 ledges in rows | A hill, then up the beds from side to side to the glass sun. The goat waits at the foot of the hill. |
+| `highNoon`, rebuilt | 1: 16 ledges in rows | A hill, then up the beds from side to side to the glass sun. The goat waits at the foot of the hill. |
 | `bellRopes`, rebuilt | 2: a ladder of ledges | A fallen roof is the way up to one long floor under the bells. |
 | `twoStairs`, rebuilt | 2: the same left and right | The house stands between two rocks: a steep one in the rain, a gentle one in the sun. |
 | `chimneyRow`, rebuilt | 2: five stumps and five ledges | Two high roofs and a yard between them. The moon swings over the gap. A pot is the step up to the chest. |
@@ -24,7 +22,7 @@ The marks are mine, out of 5: would one remember it?
 
 ## How hard they are
 The `player` bot fought 72 times in each, doors shut, all nine heroes, camera at `near=2`; `highNoon` now 36 times.
-Shown is the health lost in a fight, as a part of a full bar (it was filled up again, so it may be over 100%).
+Shown is the health lost in a fight, as a part of a full bar. It was filled up again, so it may be over 100%.
 
 | | noon | bells | stairs | chimneys | towers | dock | vane | north wind |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -36,7 +34,6 @@ Shown is the health lost in a fight, as a part of a full bar (it was filled up a
 - The lightning rod left `highNoon`, as the burning glass strikes from above too. The dandelion left `twoStairs`: no air for its seeds.
 ## What to know
 - The burning glass drew its spot on the floor inside a hill. It ends on top of the hill now (`draw/traps/lens.ts`).
-- These were measured before the newest `main` came in. A bot fought there; no person has yet.
+- These were measured before the newest `main` came in. A bot fought there; no person has yet. `npm run film roof-room` films them.
 - Still hard: 1.3 bars of health a fight in the dock and under the vane. Most of it is falling, at 15 health each.
 - From the edge of the top floor in `twinTowers` one still can't see the yard below. It costs nothing to fall there.
-- `npm run film roof-room -- --near=2` films a fight in each of the eight that have foes.
