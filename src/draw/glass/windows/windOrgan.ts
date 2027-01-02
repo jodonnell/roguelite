@@ -31,7 +31,7 @@ export const windOrgan: Picture = {
   height: 800,
   draw(cut, outline) {
     cut(outline, {
-      colors: ["#3a4a9a", "#4a3a8e", "#5a50a8", "#34589a", "#6a4a9e"],
+      colors: ["#2c4aa4", "#3658b4", "#4468c4", "#2a50a0", "#3c60bc"],
       light: (x, y) =>
         0.42 + 0.34 * Math.exp(-(x * x + (y + 420) ** 2) / 70000),
       cut: fan(0, -420, 16, [210, 320, 430]),
@@ -49,7 +49,7 @@ export const windOrgan: Picture = {
     }
     // The case
     cut([-350, 0, 350, 0, 350, -118, -350, -118], {
-      colors: ["#a8683a", "#96583a", "#b87a44"],
+      colors: ["#2c4690", "#263e84", "#34509c"],
       light: 0.62,
       cut: bricks(118, 60, 5),
       lead: 7,
@@ -112,7 +112,7 @@ export const windOrgan: Picture = {
         lead: 5,
       })
       cut(ellipse(x, -216, half * 0.6, 11), {
-        colors: ["#2a2050"],
+        colors: ["#101a48"],
         light: 0.4,
         lead: 4,
       })
@@ -127,7 +127,7 @@ export const windOrgan: Picture = {
       if (i === 4 || i === 11) continue
       const x = -210 + i * 28
       cut([x, -40, x + 26, -40, x + 26, -84, x, -84], {
-        colors: [i % 3 === 1 ? "#5a4a80" : "#f0e2c0"],
+        colors: [i % 3 === 1 ? "#22387c" : "#f0e2c0"],
         light: 0.8,
         lead: 4,
       })

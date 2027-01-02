@@ -4,22 +4,20 @@ import { CELL, ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
-const LENGTH = 132
-const HEIGHT = 62
+const LENGTH = 216
+const HEIGHT = 68
 /** How far it gets by going over once: it stands on its end in between. */
 export const TUMBLE = LENGTH + HEIGHT
 const NOTICES = 11 * CELL
 const NOTICES_ABOVE = 5 * CELL
 const IDLE_STEPS = 40
-const WINDUP_STEPS = 42
-const STRIKE_STEPS = 15
-const REST_STEPS = 88
+const WINDUP_STEPS = 56
+const STRIKE_STEPS = 19
+const REST_STEPS = 110
 /** So long before the end of its rest it throws itself back onto its feet. */
 const RIGHTING_STEPS = 22
 /** How far it rears up, before it can't hold itself any more. */
 const BRINK = 1.42
-/** A blow from a little lower than its top still comes from above. */
-const FROM_ABOVE = 8
 
 /** So much air is over it at least, for a hero to come down on it. */
 const AIR = 4 * CELL
@@ -95,8 +93,8 @@ const fits = (grid: Grid, x: number, y: number) =>
   y - ceilingAbove(grid, x, y - CELL) >= AIR
 
 /** Whether there is floor and air for it to come down on. */
-const hasRoom = (foe: Foe, grid: Grid): boolean => {
-  const { x, facing } = foe
+const hasRoom = (foe: Foe, grid: Grid, facing = foe.facing): boolean => {
+  const { x } = foe
   for (let far = 0; far <= TUMBLE + LENGTH / 2; far += CELL / 2) {
     const at = x + facing * far
     const floor = walkTo(grid, foe, at)
@@ -107,9 +105,8 @@ const hasRoom = (foe: Foe, grid: Grid): boolean => {
 }
 
 /**
- * A pew made of pewter, which nothing gets through but its cushion. It goes about by
- * throwing itself end over end, onto heroes if it can. Come down on it from above, or
- * hit its underside as it rears up, or wait until it lies on its back.
+ * A pew made of pewter, longer than all others are. It stands up on its end, and falls
+ * over onto whoever is before it. Step back, and hit it while it lies on its back.
  */
 export const pewter: FoeKind = {
   name: "Pewter",
@@ -121,15 +118,10 @@ export const pewter: FoeKind = {
   weight: 5,
   touch: 16,
   gold: 13,
-  // One that makes heroes jump, and one that comes from above. Burning wax would
-  // leave no place to stand behind it.
-  goesWith: ["candleback", "leaflet"],
+  // One that makes heroes jump, and one that is above. Burning wax would leave no
+  // place to stand behind it.
+  goesWith: ["candleback", "sloshpot"],
   fits,
-  guards(foe, { hero }, direction) {
-    if (foe.mood === "rest") return false
-    if (hero.y <= leanOf(foe).box.top + FROM_ABOVE) return false
-    return foe.mood !== "windup" || direction !== foe.facing
-  },
   parts(foe) {
     if (foe.mood === "idle") return []
     return [{ box: leanOf(foe).box, hurts: foe.mood === "strike" }]
@@ -144,7 +136,12 @@ export const pewter: FoeKind = {
         if (Math.abs(x) > LENGTH / 2) turnToHero(foe, run)
         const { grid } = run.rooms[run.at]
         if (foe.moodSteps <= IDLE_STEPS || !foe.isGrounded) break
-        if (!hasRoom(foe, grid)) break
+        if (!hasRoom(foe, grid)) {
+          // With a wall before it, it gets away from there first.
+          const back = foe.facing > 0 ? -1 : 1
+          if (!hasRoom(foe, grid, back)) break
+          foe.facing = back
+        }
         foe.aimX = foe.x
         setMood(foe, "windup")
         break

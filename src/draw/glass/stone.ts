@@ -1,6 +1,5 @@
 import type { Mood } from "@/src/draw/moods/mood"
 import { CELL } from "@/src/sim/grid"
-import { cutBrace, cutStitches, HEM, quilted } from "./attic"
 import type { Cells } from "./cells"
 import { bricks, type Cut, fan, shards, strips } from "./cuts"
 import { LIP, LIP_HEIGHT, LIP_TOP } from "./edges"
@@ -22,7 +21,38 @@ const MOST_OUT = 16
 /** A floor sticks out a little over the wall below it. */
 export const OVERHANG = 7
 
-type StoneOptions = Readonly<{
+/** A corner under a ceiling, `reach` wide and high. `way` is where the room is. */
+export type Corner = Readonly<{
+  x: number
+  y: number
+  way: 1 | -1
+  reach: number
+  mood: Mood
+}>
+
+/** What a part of the castle has instead of stone. All of it can be left out. */
+export type StoneLook = Readonly<{
+  /** How it is cut. This goes before how a room cuts it. */
+  cut?: Cut
+  /** How light it is, by how many cells it is to the open, and while a room is lost. */
+  mass?: readonly number[]
+  unlit?: number
+  /** How much color its pale edge loses, as gold is only what one stands on. */
+  duller?: number
+  /** What its sides are trimmed with. */
+  hem?: Readonly<{ colors: readonly string[]; light: number }>
+  /** What is in the corners under its ceilings, and not a vault. */
+  corner?: (cut: Cutter, corner: Corner) => void
+  /** Whether there are blind windows in it, and cracks. */
+  hasNiches?: boolean
+  hasCracks?: boolean
+  /** What is let into it, under its edges. */
+  inside?: (stone: StoneOptions) => void
+  /** What stands before it, over its edges. */
+  before?: (stone: StoneOptions) => void
+}>
+
+export type StoneOptions = Readonly<{
   sheet: Sheet
   cells: Cells
   mood: Mood
@@ -33,25 +63,21 @@ type StoneOptions = Readonly<{
   hasNiches: boolean
   /** How it is cut, if it isn't laid in courses. */
   stoneCut?: Cut
-  /** How much color its pale edge loses, as gold is only what one stands on. */
-  duller?: number
-  /** It is a quilt, and braces of wood are in its corners: see `attic.ts`. */
-  isSewn: boolean
+  /** How stone is in this part of the castle. */
+  look?: StoneLook
 }>
 
 /** How light stone is, by how many cells it is to the open. The wall is lighter. */
 const MASS = [0, 0.28, 0.2, 0.15, 0.12]
-/** Patches are larger than stones, and are to be known in the dark too. */
-const SEWN_MASS = [0, 0.4, 0.36, 0.3, 0.24]
-/** So much of its color goes from the edge of stone, and from that of a quilt. */
-const DULLER = { stone: 0.6, sewn: 0.25 }
+/** So much of its color goes from its edge. */
+const DULLER = 0.6
 
 const cutMass = ({
   sheet,
   cells,
   mood,
   hasStairs,
-  isSewn,
+  look: { cut, mass = MASS, unlit = 0.66 } = {},
   stoneCut = bricks(118, CELL, 5),
 }: StoneOptions) => {
   const { isSolid } = cells
@@ -70,9 +96,9 @@ const cutMass = ({
   }
   sheet.lay(stoneOf(cells, hasStairs), {
     colors: mood.stone,
-    light: (x, y) => (isSewn ? SEWN_MASS : MASS)[depthAt(x, y)],
-    unlit: isSewn ? 0.85 : 0.66,
-    cut: isSewn ? quilted : stoneCut,
+    light: (x, y) => mass[depthAt(x, y)],
+    unlit,
+    cut: cut ?? stoneCut,
     inner: 3.4,
     lead: 7,
   })
@@ -275,11 +301,11 @@ const cutSide = (
 }
 
 const cutEdges = (options: StoneOptions) => {
-  const { sheet, cells, mood, seed, isSewn, duller = DULLER.stone } = options
+  const { sheet, cells, mood, seed, look = {} } = options
   const { isSolid, isStone, rows, columns } = cells
   // Without its color, as gold is only what one stands on.
-  const colors = isSewn ? HEM : mood.rim.map((color) => dull(color, duller))
-  const glass = { colors, light: isSewn ? 0.84 : 0.66, unlit: 0.84 }
+  const colors = mood.rim.map((color) => dull(color, look.duller ?? DULLER))
+  const glass = { colors, light: 0.66, unlit: 0.84, ...look.hem }
   const edge: Edge = { cut: sheet.cut, mood, seed, glass }
   // Nobody stands on a ceiling: its trimming is duller than the gold of a floor.
   const ceiling: Edge = {
@@ -315,7 +341,7 @@ const cutEdges = (options: StoneOptions) => {
 const LEAST_VAULT = 70
 const MOST_VAULT = 290
 
-const cutVaults = ({ sheet, cells, mood, seed, isSewn }: StoneOptions) => {
+const cutVaults = ({ sheet, cells, mood, seed, look }: StoneOptions) => {
   const { isSolid, at, rows, columns } = cells
   const isOpen = (column: number, row: number) => at(column, row) === "empty"
   for (let row = 1; row < rows; row += 1) {
@@ -341,8 +367,8 @@ const cutVaults = ({ sheet, cells, mood, seed, isSewn }: StoneOptions) => {
         if (reach < LEAST_VAULT) continue
         const x = (way > 0 ? column : column + 1) * CELL
         const y = row * CELL
-        if (isSewn) {
-          cutBrace(sheet.cut, { x, y, way, reach })
+        if (look?.corner) {
+          look.corner(sheet.cut, { x, y, way, reach, mood })
           continue
         }
         const vault = { unlit: 0.72, lead: 6, inner: 2.6 }
@@ -545,8 +571,7 @@ export const cutLips = ({
   cells,
   mood,
   hasStairs,
-  isSewn,
-  duller = isSewn ? DULLER.sewn : DULLER.stone,
+  look,
 }: StoneOptions) => {
   const { isStone, at } = cells
   const tops = cells.stretches(
@@ -592,7 +617,7 @@ export const cutLips = ({
       inner: 2.4,
     })
   }
-  const colors = mood.rim.map((color) => dull(color, duller))
+  const colors = mood.rim.map((color) => dull(color, look?.duller ?? DULLER))
   const rim = { colors, light: 0.34, unlit: 0.66, lead: 4 }
   cutSlants(sheet, cells, {
     lip: LIP,
@@ -607,11 +632,10 @@ export const cutLips = ({
 export const cutStone = (options: StoneOptions) => {
   cutVaults(options)
   cutMass(options)
-  if (options.isSewn)
-    cutStitches(options.sheet, options.cells, options.hasStairs)
-  else {
-    if (options.hasNiches) cutNiches(options)
-    cutCracks(options)
-  }
+  const { look, hasNiches } = options
+  if (hasNiches && look?.hasNiches !== false) cutNiches(options)
+  if (look?.hasCracks !== false) cutCracks(options)
+  look?.inside?.(options)
   cutEdges(options)
+  look?.before?.(options)
 }

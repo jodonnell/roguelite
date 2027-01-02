@@ -36,7 +36,7 @@ type Phase = Readonly<{
   fury: number
 }>
 
-const HEALTH = 1040
+const HEALTH = 2110
 export const WAKE_STEPS = 84
 const SKIPS_AFTER = 130
 const SKIPS_FROM = 20
@@ -52,26 +52,22 @@ const ROUND_RESTS = 20
 /** She stands between two pages. */
 const DESKS = [660, 1260] as const
 const WALKS = 9.5
-/** She only crosses over if that gets her so much farther from the hero. */
-const WORTH_IT = 260
-
-/** As she reads, a blow does little. What she holds has all of her heart. */
-const BUSY_SOFT = 0.35
+/** What she holds has all of her heart, and then a blow does so much more. */
 const TOUCHED_SOFT = 1.9
 
 const PHASES: readonly Phase[] = [
   {
     from: 1,
     pace: 1,
-    fresh: [["bath"], ["carpet", "bath"], ["silver", "carpet"]],
+    fresh: [["bath"], ["carpet"], ["silver", "bath"]],
     rounds: [
-      ["bath", "silver"],
-      ["carpet", "bath"],
-      ["silver", "carpet"],
+      ["carpet", "silver"],
+      ["bath", "carpet"],
+      ["silver", "bath"],
     ],
     isTied: false,
     isHasty: false,
-    fury: 1.15,
+    fury: 1,
   },
   {
     from: 0.72,
@@ -88,7 +84,7 @@ const PHASES: readonly Phase[] = [
     ],
     isTied: false,
     isHasty: true,
-    fury: 1.3,
+    fury: 1.1,
   },
   {
     from: 0.4,
@@ -105,7 +101,7 @@ const PHASES: readonly Phase[] = [
     ],
     isTied: true,
     isHasty: true,
-    fury: 1.45,
+    fury: 1.2,
   },
 ]
 
@@ -137,14 +133,18 @@ const write = (foe: Foe, run: Run) => {
   const { fresh, rounds, isTied } = phaseOf(foe)
   const { rounds: count, toX } = willOf(foe)
   const other = toX === DESKS[0] ? DESKS[1] : DESKS[0]
-  const gain = Math.abs(other - hero.x) - Math.abs(toX - hero.x)
-  if (gain > WORTH_IT) setWill(foe, { toX: other })
+  // Whoever is at her desk has her go to the other one with each new page.
+  const isNearer = Math.abs(toX - hero.x) < Math.abs(other - hero.x)
+  if (isNearer) setWill(foe, { toX: other })
   // What she remembers of this family comes before all else.
   const opening = count === 0 ? openingOf(foe, run) : null
-  const things =
+  const chosen =
     opening && isThing(opening)
       ? [opening]
       : (fresh[count] ?? pick(run, rounds))
+  // Never the same right after itself.
+  const isAgain = willOf(foe).page.at(-1)?.thing === chosen[0]
+  const things = isAgain ? chosen.toReversed() : chosen
   const slots = slotsFor(foe, run, things.length)
   const page = things.map((thing, i): Clause => ({
     thing,
@@ -282,14 +282,12 @@ const act = (foe: Foe, run: Run) => {
   if (willOf(foe).holds > 0) {
     if (foe.attack !== "touched" && foe.attack !== "crack") {
       if (foe.mood === "windup") {
-        // She was in the middle of a page, and begins that anew.
+        // What she was reading out comes to nothing.
         setWill(foe, {
-          page: willOf(foe).page.map((one) =>
-            one.state === "read" ? { ...one, state: "waits" } : one,
-          ),
           things: willOf(foe).things.filter(({ phase }) => phase !== "warns"),
         })
-      } else finish(foe)
+      }
+      finish(foe)
       foe.attack = "touched"
       setMood(foe, "rest")
     }
@@ -354,16 +352,13 @@ export const notarantula: FoeKind = {
   health: HEALTH,
   fury: ({ cracks }) => PHASES[cracks].fury,
   weight: 100,
-  touch: 40,
+  touch: 34,
   gold: 240,
   isBoss: true,
   flies: true,
   parts: (foe) => [legsOf(foe), ...harmsIn(foe)],
   isBodyHarmless: () => true,
-  softness: (foe) => {
-    if (willOf(foe).isGiven) return 1
-    return foe.attack === "touched" ? TOUCHED_SOFT : BUSY_SOFT
-  },
+  softness: ({ attack }) => (attack === "touched" ? TOUCHED_SOFT : 1),
   opening(foe) {
     const { holds, things } = willOf(foe)
     if (foe.attack !== "touched") return null

@@ -12,6 +12,7 @@ import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 import { pieceOf, roomWith, strikeAt } from "./roomWith"
+import { standIn } from "@/test/sim/standIn"
 
 const FLOOR = 17 * CELL
 const FIGHTERS = ["dinnerGong", "flatIron", "toyRam"] as const
@@ -157,7 +158,7 @@ describe("the flat iron", () => {
 
   it("only shakes those beside it", () => {
     const run = hall("flatIron", "c")
-    const [foe] = run.rooms[run.at].foes
+    const foe = standIn(run.rooms[run.at].foes[0])
     const { x } = pieceOf(run)
     setOff(run, () => holdAt(foe, x + IRON_HALF + CELL))
     expect(foe.health).toBeGreaterThan(0)

@@ -10,6 +10,7 @@ import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { upgrades } from "@/src/sim/upgrades"
 import { play, playUntil, runIn } from "../play"
+import { standIn } from "@/test/sim/standIn"
 
 /* What honey is good for: without it her bees hardly count, and with it they answer. */
 
@@ -37,7 +38,7 @@ const facing = (away: number, stats: Partial<Stats> = {}) => {
   run.hero.safeSteps = 10_000
   const [foe] = run.rooms[run.at].foes
   Object.assign(foe, { health: 1000, mood: "rest", moodSteps: -10_000 })
-  foe.x = run.hero.x + away
+  standIn(foe).x = run.hero.x + away
   play(run, {}, 1)
   return { run, foe }
 }

@@ -1,17 +1,17 @@
 import type { RoomTemplate } from "./template"
 
 /**
- * The first Biter, alone. It flaps under the ceiling of the far corner, over the chest that
- * it sits on like a hen, and only comes near once the hero is past the jars.
+ * The first Yolkels, with nobody else. They stand in a row before whoever comes in, and
+ * do what that one does.
  */
 export const spareRoom: RoomTemplate = {
   kind: "first",
   name: "The Spare Room",
-  tale: "Whatever nobody could find a use for is in here. One of the books has found its own.",
+  tale: "Whatever nobody could find a use for is in here. Some of it has hatched.",
   picture: `
 ################################
 #..............................#
-#....b.........................#
+#..............................#
 #..............................#
 #..............................#
 #..............................#
@@ -23,7 +23,7 @@ export const spareRoom: RoomTemplate = {
 #..............................#
 #..............................R
 #.....$........................R
-#...#####...o..o..o............R
+#...#####...o..o..o....Y.......R
 ################################
 ################################
 ################################

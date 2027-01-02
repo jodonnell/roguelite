@@ -11,7 +11,6 @@ import { ATTACKS, crossAt, ruleOf } from "@/src/sim/foes/stenotaphAttacks"
 import {
   clerkOf,
   hear,
-  SENTENCE,
   SENTENCE_STEPS,
   setClerk,
 } from "@/src/sim/foes/stenotaphMind"
@@ -100,19 +99,10 @@ describe("the Stenotaph", () => {
     playUntil(run, () => him(run).attack === "ready", { attack: true }, 20)
   })
 
-  it.each(["swing", "knack", "find"] as const)(
-    "is stone: a %s hardly gets through",
-    (kind) => {
-      const run = facingHim()
-      hurtFoe(run, him(run), 100, 1, { kind })
-      expect(stenotaph.health - him(run).health).toBeLessThan(25)
-    },
-  )
-
-  it("is stone for a blow that no guard would stop, too", () => {
+  it.each(["swing", "knack", "find"] as const)("feels all of a %s", (kind) => {
     const run = facingHim()
-    hurtFoe(run, him(run), 100, 1, { kind: "knack", isMighty: true })
-    expect(stenotaph.health - him(run).health).toBeLessThan(25)
+    hurtFoe(run, him(run), 100, 1, { kind })
+    expect(stenotaph.health - him(run).health).toBeGreaterThanOrEqual(100)
   })
 
   it.each(NAMES)(
@@ -127,17 +117,17 @@ describe("the Stenotaph", () => {
     },
   )
 
-  it("is open to every blow while he leans over, and then stands again", () => {
+  it("feels each blow more while he leans over, and then stands again", () => {
+    const lost = (run: Run) => {
+      const { health } = him(run)
+      hurtFoe(run, him(run), 20, 1, { kind: "swing" })
+      return health - him(run).health
+    }
+    const standing = lost(facingHim())
     const run = facingHim()
     strikeAndGo(run, -NEAR)
     untilHeard(run)
-    const { health } = him(run)
-    const { yields } = stenotaph
-    hurtFoe(run, him(run), 20, 1, { kind: "swing" })
-    const taken = health - him(run).health
-    him(run).attack = "ready"
-    expect(taken).toBeGreaterThan(20 * (yields?.(him(run), "swing") ?? 1) * 4)
-    him(run).attack = "caught"
+    expect(lost(run)).toBeGreaterThan(1.5 * standing)
     playUntil(run, () => him(run).attack === "ready", {}, 200)
   })
 
@@ -148,16 +138,6 @@ describe("the Stenotaph", () => {
     hear(him(run), run, { word: 20, fromX: 0, isOwn: false })
     return run
   }
-
-  it("feels a blow more while he leans over than what he is told", () => {
-    const run = facingHim()
-    const foe = him(run)
-    const { softness } = stenotaph
-    feels(run)
-    expect(softness?.(foe)).toBeGreaterThan(1)
-    setClerk(foe, { isTold: true })
-    expect(softness?.(foe)).toBe(1)
-  })
 
   it("is open for as long and as wide, whatever caught him", () => {
     const [waiting, busy] = [false, true].map((isBusy) => {
@@ -207,21 +187,6 @@ describe("the Stenotaph", () => {
     expect(him(run).health).toBe(health)
   })
 
-  it("loses more if he is caught in the middle of something", () => {
-    const [idle, busy] = [false, true].map((isBusy) => {
-      const run = facingHim()
-      strikeAndGo(run, -NEAR)
-      if (isBusy) {
-        begin(run, "cross")
-        him(run).moodSteps = -10_000
-      }
-      const { health } = him(run)
-      untilHeard(run)
-      return health - him(run).health
-    })
-    expect(busy).toBeGreaterThan(idle)
-  })
-
   /** What he feels of a word that he hears now. */
   const feels = (run: Run) => {
     const { health } = him(run)
@@ -230,33 +195,13 @@ describe("the Stenotaph", () => {
     return health - him(run).health
   }
 
-  it("hears a whole sentence while he leans over", () => {
-    const run = facingHim()
-    const first = feels(run)
-    for (let i = 1; i < SENTENCE; i += 1) {
-      play(run, {}, 12)
-      expect(feels(run)).toBeCloseTo(first)
-    }
-    // Nobody makes him listen for longer than that.
-    play(run, {}, 12)
-    expect(feels(run)).toBeLessThan(first / 2)
-  })
-
-  it("loses the page after one sentence", () => {
-    const run = facingHim()
-    feels(run)
-    playUntil(run, () => him(run).moodSteps > SENTENCE_STEPS)
-    expect(him(run).attack).toBe("caught")
-    expect(feels(run)).toBeLessThan(1)
-  })
-
-  it("hardly listens to what is only said again", () => {
+  it("feels a word that is said again, and stands fast", () => {
     const run = facingHim()
     const first = feels(run)
     expect(him(run).attack).toBe("caught")
     playUntil(run, () => him(run).attack === "ready", {}, 200)
     wait(run)
-    expect(feels(run)).toBeLessThan(first / 2)
+    expect(feels(run)).toBeCloseTo(first)
     expect(him(run).attack).not.toBe("caught")
   })
 

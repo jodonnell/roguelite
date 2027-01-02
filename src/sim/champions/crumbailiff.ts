@@ -148,7 +148,7 @@ const pace = (foe: Foe, run: Run) => {
 export const crumbailiff: Champion = {
   name: "Chancellor Shortcrust",
   greeting: "Eat now. Pay later.",
-  size: 1.5,
+  size: 1.25,
   crown: 14,
   health: 7.5,
   chances: 14,

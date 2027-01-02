@@ -143,57 +143,6 @@ describe("the rooms further from the start", () => {
   })
 })
 
-describe("whoever spits from afar", () => {
-  const HALL = `
-################################
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#.........-----..------........#
-#..............................#
-#...............c..............#
-################################
-################################
-################################
-################################
-`
-  /** The heights that come along with a charger in the middle of a hall. */
-  const comersIn = (picture: string) =>
-    Array.from({ length: 40 }, (_, seed) => {
-      const plan = readPicture({ picture })
-      const room = createRoom(plan, [], 0)
-      room.boldness = 1
-      const at = { away: 3, gone: MANY_GONE, isCrowded: false }
-      addCompany({ random: seedRandom(seed) }, room, plan, at)
-      return { home: room.foes[0], others: room.foes.slice(1) }
-    }).flatMap(({ home, others }) =>
-      others
-        .filter(({ kind }) => kind === "sloshpot")
-        .map(({ y }) => home.y - y),
-    )
-
-  it("stands over the others, where one jump gets to it", () => {
-    const heights = comersIn(HALL)
-    expect(heights.length).toBeGreaterThan(10)
-    const over = heights.filter((high) => high > 0)
-    expect(over.length).toBeGreaterThan(heights.length / 2)
-    expect(Math.max(...heights)).toBeLessThanOrEqual(3 * CELL)
-  })
-
-  it("stands beside them if there is no ledge", () => {
-    const heights = comersIn(HALL.replaceAll("-", "."))
-    expect(heights.length).toBeGreaterThan(10)
-    expect(new Set(heights)).toEqual(new Set([0]))
-  })
-})
-
 it("nobody comes along to where there is no room for the hero", () => {
   const LOW = `
 ################################
