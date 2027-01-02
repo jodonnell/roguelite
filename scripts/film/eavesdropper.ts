@@ -55,6 +55,14 @@ export const eavesdropperFilms: Readonly<Record<string, () => Scene>> = {
       answers,
       330,
     ),
+  /** The hero runs by right below it, stays there for its shout, and runs back. */
+  "eavesdropper-turns": () =>
+    fight(
+      (run) => {
+        hangs(run, 3)
+      },
+      (at) => ({ right: at > 20 && at < 66, left: at > 190 && at < 250 }),
+    ),
   /** The hero stands far off, and it has the evening to itself. */
   "eavesdropper-listens": () =>
     fight((run) => {

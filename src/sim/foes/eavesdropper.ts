@@ -20,7 +20,7 @@ const SLIDE_SPEED = 5
 const NOTICES = 11 * CELL
 /** It hears steps far below it, and comes down for them. */
 const HEARS = 17 * CELL
-const IDLE_STEPS = 22
+const IDLE_STEPS = 14
 /** It has heard somebody: for so long it only starts, before it gathers. */
 export const STARTS = 10
 /** By then it is as full of air as it gets, and its horn is as long. */
@@ -30,8 +30,8 @@ export const SHUTS_EARS_AT = 66
 const WINDUP_STEPS = 78
 const STRIKE_STEPS = 20
 /** It hangs there without any breath for so long, and then listens whether that has hit. */
-export const LISTENS_AT = 44
-const REST_STEPS = 66
+export const LISTENS_AT = 38
+const REST_STEPS = 56
 /** It swings back on its rope before it shouts, and so far ahead with its shout. */
 const SWINGS_BACK = 44
 const SWINGS_AHEAD = 52
@@ -53,7 +53,7 @@ const HOOT_SIZE = 58
 /** In this step of its strike the shout leaves its horn. */
 export const LETS_GO = 4
 /** So far from its rope the horn ends then: further if it is held level. */
-const ENDS = { least: 108, level: 66 }
+const ENDS = { least: 172, level: 40 }
 /** How far ahead of it the horn is, as it winds up and as it shouts, and how wide. */
 const HORN = { winds: 112, shouts: 184, wide: 40 }
 /** For so long after its shout it still holds it out. */
@@ -61,7 +61,7 @@ const LOWERS = 12
 /** Its ears are wider than it is, and stand up over it. */
 const EARS = { wide: 318, above: 108, below: 60 }
 /** Its mouth is so high up on it. */
-const MOUTH = 0.6
+const MOUTH = 0.68
 /** Its shout leaves so far from the hero at least, so that one can still meet it. */
 const LEAST_FLIGHT = 130
 

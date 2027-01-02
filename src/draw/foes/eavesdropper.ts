@@ -13,7 +13,7 @@ import type { Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { creep, easeIn, easeOut, overshoot } from "../pose"
-import { eavesdropperStirs, gulps } from "./eavesdropperStirs"
+import { eavesdropperStirs, gulps, isStung } from "./eavesdropperStirs"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 import { disc, NO_LEAD } from "./pieces"
@@ -507,13 +507,16 @@ type Face =
   | "listens"
   | "dazed"
   | "asleep"
-const faceOf = ({ mood, moodSteps, attack, isAsleep }: Foe): Face => {
+  | "stung"
+const faceOf = (foe: Foe): Face => {
+  const { mood, moodSteps, attack, isAsleep } = foe
   if (isAsleep) return "asleep"
   if (mood === "windup") {
     if (moodSteps < STARTS + 3) return "starts"
     return moodSteps < SHUTS_EARS_AT ? "gathers" : "shut"
   }
   if (mood === "strike") return "shouts"
+  if (isStung(foe)) return "stung"
   if (mood === "idle") return "idle"
   if (attack !== "startled") return moodSteps < LISTENS_AT ? "spent" : "listens"
   if (moodSteps < LANDS) return "starts"
@@ -620,6 +623,7 @@ export const eavesdropper: FoeGlass = {
         listens: eyes("calm"),
         dazed: eyes("dazed"),
         asleep: lashes(1),
+        stung: eyes("shut"),
       },
     },
     cheeks: { on: "head", at: [0, 12], glass: cheeks },
@@ -636,6 +640,7 @@ export const eavesdropper: FoeGlass = {
         listens: mouth(6, 4),
         dazed: mouth(13, 10),
         asleep: mouth(5, 4),
+        stung: mouth(12, 8),
       },
     },
     tongue: {
@@ -808,11 +813,11 @@ export const eavesdropper: FoeGlass = {
     rest: {
       pose: {
         ...LISTENS,
-        horn: { x: 6, y: -14, turn: 1.05 },
-        paw: { turn: -0.9 },
+        horn: { x: 34, y: -20, turn: 0.95 },
+        paw: { turn: -0.5 },
         hang: { tall: 0.04 },
         trunk: { wide: -0.3, tall: 0.1, y: 6 },
-        head: { turn: 0.3, y: 14, x: 4 },
+        head: { turn: 0.3, y: 10, x: 4 },
         nearEar: { turn: -1.9 },
         farEar: { turn: 1.85 },
         nearTip: { turn: -0.2 },
@@ -874,7 +879,7 @@ export const eavesdropper: FoeGlass = {
           pose: {
             ...LISTENS,
             horn: { x: 30, y: 8, turn: -0.15 },
-            paw: { turn: 2.1 },
+            paw: { turn: 0.5 },
             hang: { y: 26 },
             grip: { turn: -2.5, y: 14 },
             trunk: { wide: 0.28, tall: -0.28 },

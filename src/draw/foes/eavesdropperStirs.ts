@@ -40,6 +40,20 @@ const wideOf = (foe: Foe) => {
   return wide / (NARROWED[since] ?? 1) - 1
 }
 
+/** So long it feels a blow. */
+const STINGS = 16
+type Felt = { health: number; left: number }
+const felt = new WeakMap<Foe, Felt>()
+const feels = (foe: Foe) => {
+  const last = felt.get(foe) ?? { health: foe.health, left: 0 }
+  const left = foe.health < last.health ? STINGS : Math.max(0, last.left - 1)
+  felt.set(foe, { health: foe.health, left })
+  // It goes on with an attack that it has begun, and one sees nothing else.
+  return foe.mood === "windup" || foe.mood === "strike" ? 0 : left / STINGS
+}
+/** A blow has just wiped the smile off its face. */
+export const isStung = (foe: Foe) => (felt.get(foe)?.left ?? 0) > 0
+
 /** From 0 up to 1, and down again. */
 const during = (at: number, from: number, to: number, fades = 14) =>
   smoothFrom(from, from + fades, at) * (1 - smoothFrom(to - fades, to, at))
@@ -168,6 +182,9 @@ const shouts: Stirs = ({ foe }) => {
 const pants: Stirs = ({ foe }) => {
   const { moodSteps, x, homeX, facing } = foe
   const { head, horn } = aims(foe, 1 - smoothFrom(0, 9, moodSteps), 62)
+  // Who has bent over its horn lifts that again before it lets its head hang.
+  const steep = Math.sin(aimOf(foe)) ** 2
+  const lifts = steep * 30 * during(moodSteps, 0, 24, 5)
   const isSpent = 1 - smoothFrom(LISTENS_AT - 8, LISTENS_AT + 8, moodSteps)
   const breath = Math.sin(moodSteps * 0.36) * isSpent
   const late = Math.sin(moodSteps * 0.36 - 1) * isSpent
@@ -179,7 +196,7 @@ const pants: Stirs = ({ foe }) => {
     trunk: { wide: breath * 0.13, tall: breath * 0.05 },
     head: {
       x: head.x,
-      y: head.y - breath * 4,
+      y: head.y - lifts - breath * 4,
       turn: head.turn + late * 0.06 + swing * 0.14,
     },
     nearEar: { turn: late * 0.1 + twitch * 0.2 - head.turn },
@@ -188,7 +205,7 @@ const pants: Stirs = ({ foe }) => {
       wide: -twitch * 0.2,
     },
     tongue: { tall: late * 0.2 },
-    horn: { turn: horn.turn + late * 0.08 },
+    horn: { turn: horn.turn * (1 - smoothFrom(0, 4, moodSteps)) + late * 0.08 },
     nearWing: { turn: breath * 0.08 },
     farWing: { turn: -breath * 0.08 },
   }
@@ -231,7 +248,16 @@ const stirsIn = ({ mood, attack, isAsleep }: Foe): Stirs => {
   return { idle: stands, windup: strains, strike: shouts }[mood]
 }
 
-export const eavesdropperStirs: Stirs = (moment) => ({
-  ...stirsIn(moment.foe)(moment),
-  all: { wide: wideOf(moment.foe) },
-})
+export const eavesdropperStirs: Stirs = (moment) => {
+  const { foe } = moment
+  const pose = stirsIn(foe)(moment)
+  const sting = feels(foe) ** 2
+  return {
+    ...pose,
+    all: { wide: wideOf(foe) },
+    // Its head goes back, and its ears lie down flat.
+    head: { ...pose.head, turn: (pose.head?.turn ?? 0) - sting * 0.3 },
+    nearEar: { ...pose.nearEar, turn: (pose.nearEar?.turn ?? 0) - sting * 0.6 },
+    farEar: { ...pose.farEar, turn: (pose.farEar?.turn ?? 0) + sting * 0.6 },
+  }
+}
