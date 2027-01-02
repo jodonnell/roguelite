@@ -17,6 +17,8 @@ import { ellipse, limb } from "../glass/shapes"
 import { creep, type Ease, easeIn, easeOut, overshoot } from "../pose"
 import { chick } from "./chick"
 import type { FoeGlass } from "./figure"
+import { type Flinch, flinchOf, isWincing, recoil, toss } from "./flinch"
+import { together } from "./together"
 
 const LACQUER = "#e2702a"
 const LACQUER_LIGHT = "#ffd070"
@@ -320,9 +322,12 @@ const sized = (glass: Glass, by: number): Glass =>
  * What it is up to.
  */
 
+/** What it does, by name, while it still feels a blow and has nothing else to do. */
+const HURT = "hurt"
+
 /** Of two that play with each other, one serves, and the other one waits for that. */
 const isServing = ({ attack, bond }: Foe) =>
-  bond ? bond.isLead && bond.beat < 2 : attack === ""
+  bond ? bond.isLead && bond.beat < 2 : !attack || attack === HURT
 
 /** Whether it has its chick now, held out or thrown up. */
 const hasChick = (foe: Foe) => {
@@ -357,6 +362,7 @@ type Face =
   | "dazed"
   | "sorry"
   | "asleep"
+  | "hurt"
 
 const mouths: Readonly<Record<Face, Glass>> = {
   idle: [hole([-13, 4, -7, -2, 0, 2, 7, -2, 13, 3, 8, 3, 0, 7, -7, 3], 1.8)],
@@ -371,6 +377,7 @@ const mouths: Readonly<Record<Face, Glass>> = {
   dazed: [hole(round(0, 1, 14, 11)), tongue],
   sorry: [hole([-11, 6, -5, -1, 5, -2, 11, 4, 5, 4, -5, 5], 1.8)],
   asleep: [hole(round(0, 1, 6, 5), 2)],
+  hurt: teeth,
 }
 
 /** Where its mouth is on its strings. */
@@ -399,6 +406,7 @@ const PLAYED = 14
 const faceOf = (foe: Foe): Face => {
   const { mood, moodSteps, attack, bond, isAsleep } = foe
   if (isAsleep) return "asleep"
+  if (attack === HURT) return "hurt"
   if (mood === "windup") {
     if (!isServing(foe)) return "alarmed"
     if (moodSteps < STARTS + 4) return "starts"
@@ -418,6 +426,7 @@ const faceOf = (foe: Foe): Face => {
 /** Two of them play with each other: see `pairs/doubles.ts`. */
 const playing = (foe: Foe) => {
   const { bond, mood, attack } = foe
+  if (!bond && !attack && mood === "idle" && isWincing(foe)) return HURT
   if (!bond || mood === "rest" || mood === "idle") return attack
   if (isServing(foe)) return ""
   // The other one waits while the first one serves.
@@ -449,6 +458,7 @@ const chickPlace = ({ mood, moodSteps }: Foe, time: number) => {
 }
 
 type Stirs = NonNullable<FoeGlass["stirs"]>
+type Pose = ReturnType<Stirs>
 
 /**
  * It is far too heavy at its top: it tips over, slowly and then faster, and rights itself
@@ -585,6 +595,24 @@ const sleeps: Stirs = ({ time }) => {
   }
 }
 
+/** Its strings ring, and its head goes round its handle and back. */
+const flinches = (flinch: Flinch): Pose => {
+  const thrown = recoil(flinch) * flinch.away
+  const hum = hums(flinch.age) * flinch.hard
+  const flung = toss(flinch, 22)
+  return {
+    shaft: { turn: thrown * 0.16 },
+    head: {
+      turn: thrown * 0.5,
+      wide: hum * 0.18 - flung * 0.06,
+      tall: -hum * 0.16 + flung * 0.05,
+    },
+    net: { wide: -hum * 0.14, tall: hum * 0.14 },
+    nearWing: { turn: flung * 1.3, wide: flung * 0.2 },
+    farWing: { turn: -flung * 1.3, wide: flung * 0.2 },
+  }
+}
+
 const stirsIn = (foe: Foe): Stirs => {
   const { mood, attack, isAsleep } = foe
   if (isAsleep) return sleeps
@@ -604,6 +632,7 @@ const draws: Ease = (part) =>
 export const battledore: FoeGlass = {
   scale: SCALE,
   tells: true,
+  winces: true,
   acts: playing,
   parts: {
     smear: {
@@ -758,6 +787,7 @@ export const battledore: FoeGlass = {
         dazed: eyes("dazed"),
         sorry: [...eyes("tired"), ...worries],
         asleep: lids,
+        hurt: [...eyes("shut"), ...worries],
       },
     },
     // It is held by the scruff, and is not looking forward to this.
@@ -765,6 +795,7 @@ export const battledore: FoeGlass = {
       isLost: true,
       wears(foe) {
         if (!hasChick(foe)) return undefined
+        if (foe.attack === HURT) return "flying"
         const isUp = foe.mood === "strike" || foe.moodSteps >= THROWS_AT
         return foe.mood !== "idle" && isUp ? "flying" : "idle"
       },
@@ -996,10 +1027,24 @@ export const battledore: FoeGlass = {
     },
   },
   stirs(moment) {
-    const pose = stirsIn(moment.foe)(moment)
-    return hasChick(moment.foe)
-      ? { ...pose, chick: chickPlace(moment.foe, moment.time) }
-      : pose
+    const { foe, time } = moment
+    const flinch = flinchOf(foe)
+    const pose = together(
+      stirsIn(foe)(moment),
+      flinch && foe.mood !== "strike" ? flinches(flinch) : {},
+    )
+    if (!hasChick(foe)) return pose
+    const chick = chickPlace(foe, time)
+    // It is nearly lost, and holds on to a feather.
+    const shaken = flinch ? toss(flinch, 20) : 0
+    return {
+      ...pose,
+      chick: {
+        x: chick.x + shaken * 12,
+        y: chick.y - shaken * 26,
+        turn: chick.turn + shaken * Math.sin(time * 1.1) * 0.5,
+      },
+    }
   },
   glow: { color: "#b8702a", floor: "#ffc060" },
   splinters: [WOOD, WOOD_LIGHT, VELLUM, TEAL, TEAL_LIGHT],
