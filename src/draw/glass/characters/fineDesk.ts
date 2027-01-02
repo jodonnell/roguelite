@@ -188,6 +188,7 @@ export const fineDesk: Character = {
   },
   stone: ["#30243e", "#382844", "#2a2440", "#402c42"],
   window: null,
+  windowsAt: [],
   shine: { x: LAMP.x, y: LAMP.y },
   sun: { x: LAMP.x, y: -200 },
   hasNave: false,
