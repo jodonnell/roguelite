@@ -34,7 +34,7 @@ export const dingle: FoeKind = {
   height: 42,
   health: 3,
   weight: 0.5,
-  touch: 6,
+  touch: 7,
   flies: true,
   swarm: 4,
   gold: 4,

@@ -78,7 +78,7 @@ export const buttress: FoeKind = {
   health: 60,
   // No blow moves it.
   weight: 7,
-  touch: 13,
+  touch: 15,
   gold: 17,
   goesWith: ["dingle", "sockdolager", "dandelord", "sloshpot"],
   isBodyHarmless: () => true,
