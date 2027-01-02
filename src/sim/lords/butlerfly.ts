@@ -34,6 +34,7 @@ export const butlerfly = {
     broth: { isUncut: true },
     plate: { batted: 0.8 },
     pudding: { batted: 1.2 },
+    splash: { isUncut: true },
     tray: { batted: 1.2 },
   },
 } as const satisfies Lord

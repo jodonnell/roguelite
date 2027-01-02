@@ -81,8 +81,14 @@ describe("a fight on a slope", () => {
 
   it("wax runs along it", () => {
     const run = onHill("w", 27, 20)
-    playUntil(run, () => run.shots.length > 5)
-    for (const { x, y } of run.shots) expect(y).toBeCloseTo(groundAt(x))
+    playUntil(run, () => run.shots.length > 0)
+    const [wave] = run.shots
+    const from = wave.x
+    while (run.shots.includes(wave)) {
+      expect(wave.y).toBeCloseTo(groundAt(wave.x))
+      play(run, {}, 1)
+    }
+    expect(Math.abs(wave.x - from)).toBeGreaterThan(CELL)
   })
 
   it("a shot bursts on it", () => {

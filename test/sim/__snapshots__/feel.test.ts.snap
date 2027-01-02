@@ -100,7 +100,7 @@ exports[`what has been approved stays as it is > for the doorward 1`] = `
     0,
   ],
   "strikes": {
-    "damage": 18,
+    "damage": 13,
     "freeze": 5,
     "landed": 10,
   },
@@ -166,7 +166,7 @@ exports[`what has been approved stays as it is > for the magpie 1`] = `
     0,
   ],
   "strikes": {
-    "damage": 2,
+    "damage": 1.7000000000000455,
     "freeze": 2,
     "landed": 3,
   },
@@ -198,11 +198,11 @@ exports[`what has been approved stays as it is > for the miller 1`] = `
 exports[`what has been approved stays as it is > for the warhorse 1`] = `
 {
   "dashes": [
-    -181,
+    -180,
     28,
   ],
   "jumps": [
-    198,
+    201,
     212,
   ],
   "runs": [

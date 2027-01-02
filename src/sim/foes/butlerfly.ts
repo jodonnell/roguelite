@@ -1,7 +1,6 @@
 import { CELL } from "@/src/sim/grid"
 import { pick } from "@/src/sim/random"
 import { opened } from "@/src/sim/revenge/revenge"
-import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import {
   antic,
@@ -217,33 +216,11 @@ const crack = (foe: Foe, run: Run) => {
   } else split(foe, run)
 }
 
-/** At dessert both ends of the hall burn, for as long as he is there. */
-const EMBER = { look: "puddle", size: 44, damage: 12, gravity: 0 } as const
-const EMBERS = 3
-const keepFire = (foe: Foe, run: Run) => {
-  const wide = run.rooms[run.at].grid[0].length * CELL
-  const edge = CELL + EMBERS * EMBER.size
-  const places = Array.from({ length: EMBERS }, (_, i) => {
-    const x = CELL + (i + 0.5) * EMBER.size
-    return [x, wide - x]
-  }).flat()
-  for (const x of places) {
-    const isThere = run.shots.some((shot) => shot.look === "puddle" && shot.x === x) // prettier-ignore
-    if (isThere) continue
-    launch(run, { ...EMBER, x, y: foe.homeY, vx: 0, vy: 0, lasts: 60, waits: 40 }) // prettier-ignore
-  }
-  for (const shot of run.shots) {
-    const isAtEdge = shot.x < edge || shot.x > wide - edge
-    if (shot.look === "puddle" && isAtEdge) shot.lasts = shot.age + 50
-  }
-}
-
-/** He drives nobody into a corner, and least of all into one that burns. */
-const CORNERS = [2, 2, 5.5].map((cells) => cells * CELL)
+/** He drives nobody into a corner. */
+const CORNER = 2 * CELL
 const keepOut = (foe: Foe, run: Run) => {
   const wide = run.rooms[run.at].grid[0].length * CELL
-  const corner = CORNERS[foe.cracks]
-  const to = Math.min(wide - corner, Math.max(corner, foe.x + foe.vx))
+  const to = Math.min(wide - CORNER, Math.max(CORNER, foe.x + foe.vx))
   const way = to - foe.x
   // He walks out of it, if he is in it.
   foe.vx = Math.sign(way) * Math.min(Math.abs(way), Math.max(6, Math.abs(foe.vx))) // prettier-ignore
@@ -261,7 +238,6 @@ const act = (foe: Foe, run: Run) => {
     bare: bare < 0 ? bare : bare + 1,
     shaken: isOver ? Math.max(0, shaken - 0.002) : shaken,
   })
-  if (foe.cracks === 2) keepFire(foe, run)
   if (foe.attack === "wake") wake(foe, run)
   else if (isDown(foe)) lieThere(foe, run)
   else if (foe.attack === "crack") {

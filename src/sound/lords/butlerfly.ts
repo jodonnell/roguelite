@@ -4,7 +4,7 @@ import { bell, noise, vary } from "../synth"
 import type { LordSound } from "./sound"
 
 export const butlerfly: LordSound<"butlerfly"> = {
-  piece: "stairs",
+  piece: "butlerfly",
   warnings: {
     china: 1.2,
     cloche: 0.7,
@@ -56,5 +56,8 @@ export const butlerfly: LordSound<"butlerfly"> = {
       thump(synth, 78, 0.5, 0.26)
       gulp(synth, { from: 210, to: 60, length: 0.24, loud: 0.4 })
     },
+    /** The last drops of it. */
+    splash: (synth) =>
+      noise(synth, { from: 900, to: 500, length: 0.08, loud: 0.06 }),
   },
 }

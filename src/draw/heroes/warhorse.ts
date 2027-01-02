@@ -1,8 +1,4 @@
-import {
-  GALLOP_PACE,
-  isGalloping,
-  STAMP_AT,
-} from "@/src/sim/heroes/knacks/warhorse"
+import { GALLOP_PACE, isGalloping } from "@/src/sim/heroes/knacks/warhorse"
 import { isKicking } from "@/src/sim/heroes/styles/warhorse"
 import { along, between, line, round, spot, wash } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
@@ -60,38 +56,6 @@ const running = (stride: number): Change => {
   }
 }
 
-/** It stands on its hind legs and strikes the air with the others. */
-const rearing = (time: number): Change => {
-  const paw = Math.sin(time * 0.8)
-  return {
-    lean: -0.42,
-    tall: 1.1,
-    helmTurn: -0.1,
-    helmY: -4,
-    // Both low enough to leave its face free.
-    ...hold(66 + paw * 8, -72 - paw * 8, -0.7),
-    farHandX: 72 - paw * 8,
-    farHandY: -58 + paw * 10,
-    nearLegX: 24,
-    nearLegTurn: 0.35,
-    farLegX: -14,
-    farLegTurn: 0.45,
-  }
-}
-/** It already looks the other way, and slides on with its hooves dug in. */
-const wheeling: Change = {
-  lean: 0.44,
-  tall: 0.86,
-  bodyY: 8,
-  helmTurn: -0.3,
-  ...hold(48, -76, -0.5),
-  farHandX: 30,
-  farHandY: -98,
-  nearLegX: 6,
-  nearLegTurn: 0.7,
-  farLegX: -34,
-  farLegTurn: 0.95,
-}
 /** Off it hops, and both forehooves say what it thinks of that. */
 const shying: Change = {
   lean: -0.3,
@@ -123,21 +87,6 @@ const skidding = (time: number): Change => ({
   farLegX: 8,
   farLegTurn: -0.4,
 })
-/** All that it weighs is on the floor at once, and its nose nearly too. */
-const stamping: Change = {
-  lean: 0.3,
-  tall: 0.78,
-  bodyY: 14,
-  helmTurn: 0.2,
-  helmY: 6,
-  ...hold(64, -44, -0.2),
-  farHandX: 66,
-  farHandY: -22,
-  nearLegX: 36,
-  nearLegTurn: -0.3,
-  farLegX: -36,
-  farLegTurn: 0.35,
-}
 /** On its hind parts, with all four in the air. */
 const stumbling: Change = {
   lean: -0.52,
@@ -469,20 +418,11 @@ const moves: Partial<Moves> = {
   boredSteps: KNEELS_FROM + KNEELS_FOR,
   knack({ hero }, { time, stride }) {
     const { knack } = hero
+    // It rears, wheels, stamps and gallops on all four: that is another picture of it.
     if (knack?.of !== "warhorse") return null
     if (hero.move === "knack" || hero.move === "dash") {
-      if (knack.phase === "rear") {
-        return aim("rear", 9, overshoot, rearing(time))
-      }
-      if (knack.phase === "stamp") {
-        return knack.steps < STAMP_AT
-          ? aim("digIn", STAMP_AT, easeOut, rearing(time))
-          : aim("stamp", 3, overshoot, stamping)
-      }
       if (knack.phase === "shy") return aim("shy", 4, overshoot, shying)
-      return knack.phase === "wheel"
-        ? aim("wheel", 5, easeOut, wheeling)
-        : aim("stumble", 7, overshoot, stumbling)
+      return aim("stumble", 7, overshoot, stumbling)
     }
     if (hero.move !== "free") return null
     if (knack.isSliding && hero.isGrounded) {
@@ -499,7 +439,6 @@ const moves: Partial<Moves> = {
         ...hold(56 - near * 4, -72, -0.92 + near * 0.55),
       })
     }
-    // It is on all four then, which is another picture of it.
     return null
   },
 }

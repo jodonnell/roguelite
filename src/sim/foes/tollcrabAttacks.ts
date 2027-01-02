@@ -1,5 +1,5 @@
 import { cosOf, sinOf } from "@/src/sim/angles"
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import { boxOf, overlaps } from "@/src/sim/body"
 import type { Piece } from "@/src/sim/furniture/piece"
 import { CELL } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
@@ -64,7 +64,7 @@ const CLAPPER_FARTHEST = 13 * CELL
 const CHIPS = 5
 const CHIPS_APART = 230
 const CHIP_GRAVITY = 0.42
-const CHIP_FLIGHT = 74
+export const CHIP_FLIGHT = 74
 const POUNCE_UP = 22
 const POUNCE_SPEED = 17
 /** Whoever is in a corner has room there. */
@@ -85,19 +85,6 @@ const begin = (foe: Foe, attack: string) => {
   setMood(foe, "windup")
 }
 
-/** Takes away what is left of its own bell under it. Tells whether there was any. */
-const treadOnShard = (run: Run, box: Box): boolean => {
-  const shard = run.shots.find(
-    (shot) =>
-      shot.look === "shard" && !shot.isFriendly && overlaps(box, boxOf(shot)),
-  )
-  if (!shard) return false
-  takeAway(run, shard)
-  const { x, y, look } = shard
-  run.events.push({ type: "burst", x, y, shot: look })
-  return true
-}
-
 /** Where it runs to is settled as it begins. */
 const aimPast = (foe: Foe, run: Run) => {
   turnToHero(foe, run)
@@ -105,14 +92,10 @@ const aimPast = (foe: Foe, run: Run) => {
 }
 
 /**
- * Runs claw first to where it is bound. It trips over its shards, and gets its claw stuck
- * in a wall, and reels from either. Tells whether it is there.
+ * Runs claw first to where it is bound. It gets its claw stuck in a wall, and reels from
+ * that. Tells whether it is there.
  */
 const runOn = (foe: Foe, run: Run, speed: number): boolean => {
-  if (treadOnShard(run, boxOf(foe))) {
-    bonk(run, foe, "shard", "trip")
-    return false
-  }
   const wall = foe.facing > 0 ? widthOf(run) - CELL : CELL
   const toWall = (wall - foe.x) * foe.facing - CLAW_REACH
   if (toWall <= 0 || (foe.moodSteps > 2 && foe.hitWall)) {
@@ -148,15 +131,14 @@ const sendWaves = (
   }
 }
 
-/** It lands with a wave each way, or on a shard, and then on its back. */
+/** It lands with a wave each way. */
 const comeDown = (
   foe: Foe,
   run: Run,
   how: Readonly<{ lasts?: number; waits?: number }>,
 ) => {
   thud(foe, run)
-  if (treadOnShard(run, boxOf(foe))) bonk(run, foe, "shard", "trip")
-  else sendWaves(foe, run, how)
+  sendWaves(foe, run, how)
 }
 
 /** Leaps to where the hero was as it began. Tells whether it is down again. */
@@ -174,8 +156,7 @@ const leapOn = (foe: Foe, run: Run): boolean => {
   if (foe.isGrounded) {
     comeDown(foe, run, { lasts: SPLASH_STEPS, waits: SWELLS })
   }
-  // It may have landed on its back.
-  return foe.isGrounded && foe.mood === "strike"
+  return foe.isGrounded
 }
 
 const isClapper = ({ look }: Shot) => look === "clapper"
@@ -320,8 +301,8 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     strike: (foe, run) => runOn(foe, run, SCUTTLE_SPEED),
   },
   /**
-   * Throws splinters of its bell high up. They stay in the floor for a while. Clear them
-   * away with a blow, or leave them there for it to trip over.
+   * Throws splinters of its bell high up. They come down, and break. Stand between two, or
+   * strike one back at it.
    */
   peal: {
     windupSteps: 44,
@@ -424,7 +405,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /**
    * It moves no more: then it lets go, with a wave each way. Get out from under it, and
-   * jump. Or have it come down on what lies there.
+   * jump.
    */
   drop: {
     windupSteps: 40,
@@ -435,7 +416,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       foe.vx = 0
       if (foe.moodSteps < 2 || !foe.isGrounded) return false
       comeDown(foe, run, {})
-      return foe.mood === "strike"
+      return true
     },
   },
   /** Out of its house, it darts at the hero with a claw out. Roll through, or jump. */

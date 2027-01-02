@@ -44,8 +44,8 @@ export const borrowedFace: Find = {
   hero: "magpie",
   on: {
     knack(run, { what, x, y }) {
-      if (what === "threw") dropFace(run)
-      if (what !== "stole") return
+      if (what === "threw" || what === "threw back") dropFace(run)
+      if (what !== "stole" && what !== "snatched") return
       takeOff(run)
       const passed = run.hero.knack?.of === "magpie" && run.hero.knack.passed
       const foe = passed ? foeWith(run, passed.foe) : null
