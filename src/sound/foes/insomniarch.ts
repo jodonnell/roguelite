@@ -9,7 +9,16 @@ import {
   squeak,
   thump,
 } from "../materials"
-import { bar, bell, later, noise, type Synth, tone, vary } from "../synth"
+import {
+  bar,
+  bell,
+  later,
+  noise,
+  slower,
+  type Synth,
+  tone,
+  vary,
+} from "../synth"
 import type { FoeVoice } from "./voice"
 
 type Sounds = Readonly<Record<string, (synth: Synth) => void>>
@@ -137,9 +146,13 @@ const ANTICS: Sounds = {
   },
 }
 
+/** He warns for so much longer than these were written for. */
+const LONGER = 1.32
+
 /** The boss: an old king who hasn't slept for three hundred years, and hears a pin. */
 export const insomniarch: Partial<FoeVoice> = {
-  windup: (synth, attack) => WINDUPS[attack]?.(synth),
+  windup: (synth, attack) =>
+    WINDUPS[attack]?.(attack === "sheep" ? synth : slower(synth, LONGER)),
   strike: (synth, attack) => STRIKES[attack]?.(synth),
   antics: ANTICS,
   hit(synth) {
