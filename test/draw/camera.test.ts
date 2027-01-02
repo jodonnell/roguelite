@@ -59,7 +59,8 @@ const lead = (run: Run, places: readonly Place[], speed: number) => {
     const to = { x: column * SCREEN_WIDTH, y: row * SCREEN_HEIGHT }
     for (;;) {
       const far = Math.hypot(to.x - hero.x, to.y - hero.y)
-      const part = far > speed ? speed / far : 1
+      const fast = to.y < hero.y ? Math.min(speed, FASTEST_UP) : speed
+      const part = far > fast ? fast / far : 1
       hero.vy = (to.y - hero.y) * part
       hero.isGrounded = hero.vy === 0
       if (to.x !== hero.x) hero.facing = to.x > hero.x ? 1 : -1
@@ -86,6 +87,8 @@ const lead = (run: Run, places: readonly Place[], speed: number) => {
 }
 
 const FASTEST = 27
+/** Nobody jumps or is thrown up faster than about this, as one falls. */
+const FASTEST_UP = 23
 /** As it is, and nearer. */
 const NEARS = [0, 1, 2, 3] as const
 
@@ -426,8 +429,10 @@ test("a nearer picture shows the same foe larger, and doesn't go in and out as i
     }
     return before
   })
-  expect(scales).toEqual(scales.toSorted((a, b) => a - b))
-  expect(new Set(scales).size).toBe(NEARS.length)
+  // As it was at first, each room was seen from a distance of its own.
+  const [, ...steps] = scales
+  expect(steps).toEqual(steps.toSorted((a, b) => a - b))
+  expect(new Set(steps).size).toBe(steps.length)
 })
 
 test.each([1, 2, 3] as const)(

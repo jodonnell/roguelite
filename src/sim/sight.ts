@@ -21,7 +21,7 @@ const SIGHTS: Readonly<
   Record<Near, Readonly<{ aside: number; above: number; below: number }>>
 > = {
   0: { aside: 780, above: 470, below: 330 },
-  1: { aside: 650, above: 410, below: 270 },
+  1: { aside: 720, above: 445, below: 300 },
   2: { aside: 570, above: 350, below: 230 },
   3: { aside: 430, above: 260, below: 170 },
 }

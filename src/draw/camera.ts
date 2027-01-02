@@ -90,7 +90,7 @@ type NearView = Readonly<{
   lords: readonly [number, number]
 }>
 const NEAR_VIEWS: Readonly<Record<Exclude<Near, 0>, NearView>> = {
-  1: { peace: 1.4, fight: 1.25, traps: 1.1, lords: [1, 1.2] },
+  1: { peace: 1.2, fight: 1.12, traps: 1.05, lords: [1, 1.1] },
   2: { peace: 1.65, fight: 1.4, traps: 1.2, lords: [1, 1.5] },
   3: { peace: 2.05, fight: 1.75, traps: 1.45, lords: [1, 1.75] },
 }
