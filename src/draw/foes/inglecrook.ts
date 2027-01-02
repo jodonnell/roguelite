@@ -872,19 +872,20 @@ export const inglecrook: FoeGlass = {
       steps: 18,
       ease: overshoot,
     },
-    // It starts, so that all that is loose on it is in the air: there is something to eat.
+    // It starts, rears up and toots as a kettle does: there is something to eat.
     windup: {
       pose: {
         ...lifted(9, { x: -5, turn: -0.06 }),
         ...brows(12, -0.3),
         neck: { wide: -0.9 },
-        body: { y: -3, turn: -0.09, wide: -0.05 },
-        frontNear: { y: -24, x: 6, turn: -0.5 },
-        frontFar: { y: -18, x: 6, turn: -0.35 },
+        eyes: { wide: 0.25, tall: 0.45, y: -4 },
+        body: { x: 5, turn: -0.17, wide: -0.06 },
+        frontNear: { y: -20, x: 10, turn: -0.75 },
+        frontFar: { y: -12, x: 12, turn: -0.45 },
         pipe: { tall: -0.2, turn: -0.15 },
         elbow: { turn: 0.5 },
         lid: { y: -18, x: -4, turn: 0.5 },
-        smoke: HIDDEN,
+        smoke: { y: -22, tall: 0.9, wide: 0.9 },
       },
       steps: 5,
       ease: easeOut,
