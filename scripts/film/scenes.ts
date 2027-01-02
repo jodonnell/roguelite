@@ -12,6 +12,7 @@ import { championFilms } from "./champions"
 import { clearFloorFilms } from "./clearFloor"
 import { clearedFilms } from "./clearing"
 import { crowdFilms } from "./crowds"
+import { crumbailiffFilms } from "./crumbailiff"
 import { dangerFilms } from "./dangers"
 import { doorwardFights } from "./doorward"
 import { doorwardFilms } from "./doorwardDoors"
@@ -110,6 +111,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...doorwardFilms,
   ...duetFilms,
   ...entranceFilms,
+  ...crumbailiffFilms,
   ...fallFilms,
   ...farFeathers,
   ...farFilms,
