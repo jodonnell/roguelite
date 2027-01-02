@@ -86,7 +86,9 @@ const thingIn = ({
   return thrown ? `${thrown}, from ${who}` : who
 }
 
-/** In plain words by whom and with what an heir was felled, if there is more to say. */
+/**
+ * In plain words by whom and with what an heir was felled, if there is more to say.
+ */
 export const whatDidIt = (
   run: Pick<Run, "felledBy" | "felledWith">,
 ): string | null => {

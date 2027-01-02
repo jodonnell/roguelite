@@ -30,10 +30,8 @@ describe("what is said of the hunter", () => {
     expect(reminder(NO_HOARD, false)).toBe("")
   })
 
-  it("says what it is to whoever has never met it", () => {
-    expect(reminder(hoard, false)).toContain("1,340")
-    expect(reminder(hoard, false)).toContain("hunts for gold")
-    expect(reminder(hoard, true)).not.toContain("hunts for gold")
+  it("isn't spoken of before a run to whoever has never met it", () => {
+    expect(reminder(hoard, false)).toBe("")
   })
 
   it("tells whoever fell to it where the gold is", () => {

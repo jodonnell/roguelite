@@ -249,7 +249,10 @@ const createTale = (run: Run, legacy: Legacy) => {
     ? `All of the castle, and ${seen} rooms seen`
     : isSafe
       ? "Went home in the basket"
-      : `Died ${where}, in the ${ordinalOf(part)} area`
+      : // Whoever has only seen the first area doesn't know yet that there are more.
+        part > 0
+        ? `Died ${where}, in the ${ordinalOf(part)} area`
+        : null
   const isFallen = ending === "fallen"
   const deed = isFallen ? deedOf(felledBy) : null
   const told = tellPrints(run.gear.prints, hasWon || isSafe, legacy.gold)
@@ -283,7 +286,9 @@ const createTale = (run: Run, legacy: Legacy) => {
       ...(plainly && !more
         ? [say(says, 0, 0, { ...bare, size: 24, color: PALE, wrap: WIDE - 40 })]
         : []),
-      fitTo(say(went, 0, 0, { ...bare, size: 26, color: CREAM }), WIDE),
+      ...(went
+        ? [fitTo(say(went, 0, 0, { ...bare, size: 26, color: CREAM }), WIDE)]
+        : []),
       ...(more
         ? [
             fitTo(
