@@ -25,7 +25,7 @@ type Dress = Readonly<{
   poses?: Poses
   /** The part that it lifts to greet the hero. */
   crown: string
-  /** How large it is drawn, if not as much larger as it is. */
+  /** How large it is drawn, if not quite as much larger as it is. */
   fits?: number
   /** What moves all the time, if not as with its kind. */
   stirs?: FoeGlass["stirs"]
@@ -48,7 +48,7 @@ const repaint = (
   })),
 })
 
-const recolor = (
+export const recolor = (
   glass: Glass | undefined,
   colors: Dress["colors"],
 ): Glass | undefined =>

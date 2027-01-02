@@ -31,7 +31,7 @@ const MET_WITHIN = 34
 /** A foe that is fetched stops where the weapon hits best, but not nearer than this. */
 const BEFORE_HER = 90
 const AT_TIP = 0.85
-const MEET_DAMAGE = 1.7
+const MEET_DAMAGE = 3
 const FETCH_DAMAGE = 0.6
 const ARRIVE_DAMAGE = 1.6
 /** For so long a foe that has flown lies there. */

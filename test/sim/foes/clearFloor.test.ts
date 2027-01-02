@@ -69,7 +69,7 @@ const leaves = (run: Run, foe: ReturnType<typeof createFoe>, steps: number) => {
 }
 
 /** Its weeds are still to follow this rule: take it out of here then. */
-const LATER: readonly FoeName[] = ["dandelord"]
+const LATER: readonly FoeName[] = []
 
 const common = (Object.keys(foes) as FoeName[]).filter(
   (name) => !kindOf(name).isBoss,

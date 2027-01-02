@@ -2,6 +2,7 @@ import { bricks, fan, shards, strips } from "../cuts"
 import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
+import { greatLadder } from "./library"
 import { at, beam, cells, glow, level, range, slab, upright } from "./tools"
 
 const OAK = ["#54425c", "#5e4a66", "#4a3a52"]
@@ -326,13 +327,12 @@ export const quietPlease: Character = {
       })
     }
     // Left: where the letters sleep, up to the ledges
-    typeCase(cut, [9.2, 13, 13.8, 16])
-    typeCase(cut, [3, 10, 8, 16])
+    typeCase(cut, [8.4, 10, 13.6, 16])
+    typeCase(cut, [2.2, 10, 3.6, 16])
+    greatLadder(cut, [4, 0, 8, 16])
     for (const [left, right, row] of [
-      [10, 15, 7],
-      [3, 9, 4],
-      [50, 55, 13],
-      [56, 61, 10],
+      [47, 51, 13],
+      [51, 62, 10],
     ]) {
       for (const x of [left + 0.4, right - 0.4]) {
         beam(cut, [x, 0.6, x, row + 0.2], 3.4, {
@@ -342,7 +342,7 @@ export const quietPlease: Character = {
         })
       }
     }
-    specimen(cut, 3.2, 5.9)
+    specimen(cut, 9.2, 5)
     // Right: paper on its rolls, and sheets hung up to dry
     for (const [x, y, size] of [
       [57.4, 14.7, 1.3],

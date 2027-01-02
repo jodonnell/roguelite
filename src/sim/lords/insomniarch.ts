@@ -6,12 +6,15 @@ export const insomniarch = {
   madeOf: "cloth",
   pocket: "brass",
   gossip: {
-    fear: "The Insomniarch? A shout, right into the ear. Wait until he holds it out to you.",
+    fear: "The Insomniarch? He counts sheep. He has never got to three.",
     worth:
       "The Insomniarch keeps his gold in the mattress. It isn't as if he lies on it.",
-    aim: "The Insomniarch strikes where it was loud. Be loud, and be off. Or hold quite still.",
+    aim: "The Insomniarch can't help counting a sheep that comes at him. So send him some back.",
   },
-  attacks: { known: ["snuff", "crook", "sheep", "clocks"] },
+  attacks: {
+    known: ["snuff", "crook", "sheep", "clocks", "topple"],
+    instead: { topple: "snuff" },
+  },
   shots: {
     alarm: { batted: 1.6 },
     sheep: { batted: 0.9 },

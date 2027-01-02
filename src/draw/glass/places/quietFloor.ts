@@ -8,6 +8,7 @@ import { FAR_PART, shareOf } from "../far"
 import type { Cutter, Glass } from "../sheet"
 import { type Corner } from "../stone"
 import type { Picture } from "../windows/picture"
+import { windOrgan } from "../windows/windOrgan"
 import type { Place, Wall } from "./place"
 
 /*
@@ -295,6 +296,7 @@ const cutCornice = (cut: Cutter, { x, y, way, mood }: Corner) => {
 }
 
 export const quietFloor: Place = {
+  halls: ["organLoft", "wakingRoom"],
   colors: {
     wall: ["#14225c", "#182868"],
     column: ["#3450a8", "#3a58b0"],
@@ -309,7 +311,8 @@ export const quietFloor: Place = {
   },
   wall,
   isWall: (points, _, cells) => shareOf(points, cells) >= FAR_PART,
-  window: () => window,
+  // The organ is a window of its own.
+  window: (usual) => (usual === windOrgan ? usual : window),
   whereNone: "window",
   tint: (cut) => (points, glass) => cut(points, tinted(glass)),
   stone: {

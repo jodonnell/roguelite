@@ -3,14 +3,19 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { blowStats, type Hero } from "@/src/sim/hero"
 import {
   guardOf,
+  isAtTip,
   isInLunge,
-  isTooClose,
-  SCRATCH,
 } from "@/src/sim/heroes/knacks/yarn/fencing"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
-import { isMeantFor, stoodAt } from "@/src/sim/heroes/knacks/yarn/opening"
+import {
+  isMeantFor,
+  stillDared,
+  stoodAt,
+  windingUpAt,
+} from "@/src/sim/heroes/knacks/yarn/opening"
 import {
   hasAnswered,
+  leapOff,
   isElusive,
   isRiposte,
   mayAnswer,
@@ -24,8 +29,6 @@ import type { Forecast } from "./forecast"
 type Fencer = Readonly<{
   /** How many times as strong this blow is on this foe as at its best. */
   edgeOn: (foe: Foe) => number
-  /** Whether it stops nobody. */
-  isTickle: (foe: Foe) => boolean
   /** Whether no guard helps against it. */
   isMighty: () => boolean
   /** Whether blows go past her. */
@@ -40,36 +43,41 @@ export const fencerIn = (run: Run, hero: Hero): Fencer | null => {
   if (hero.knack?.of !== "grandmother") return null
   const { stats } = run
   const { grid } = run.rooms[run.at]
-  let { stood } = hero.knack
+  let { stood, dared } = hero.knack
   const isOwn = stats.ownAttack === "grandmother"
-  const isTickle = (foe: Foe) =>
+  const isShoved = (foe: Foe) =>
     isOwn &&
     hero.move === "swing" &&
     !isRiposte(hero) &&
-    isTooClose(hero, stats, foe)
+    !isAtTip(hero, stats, foe)
   return {
     edgeOn(foe) {
       if (hero.move !== "swing") return 1
       const { reach, tipFrom, nearDamage } = blowStats(hero, stats)
       const gap = Math.abs(foe.x - hero.x) - foe.width / 2
-      const near = gap >= reach * tipFrom ? 1 : nearDamage
-      return near * (isTickle(foe) ? SCRATCH : 1)
+      return gap >= reach * tipFrom ? 1 : nearDamage
     },
-    isTickle,
     isMighty: () => isRiposte(hero),
     isPassing: () => isElusive(hero, stats),
     step({ foes, shots } = { foes: [], shots: [] }) {
       hero.guard = guardOf(hero, foes, grid)
-      // It knows that only a blow that it steps out of can be answered.
+      // It knows that only who strikes or winds up at it can be answered.
       stood = stoodAt(hero, stood)
-      if (!stood || !isMeantFor(hero, stood, foes, shots)) return
-      stood = null
+      dared = stillDared(dared, foes)
+      if (!stood) return
+      if (isMeantFor(hero, stood, foes, shots)) stood = null
+      else {
+        const winding = windingUpAt(stood, foes, dared)
+        if (winding.length === 0) return
+        dared = [...dared, ...winding]
+      }
       mayAnswer(hero)
     },
     hit(foes) {
       if (isRiposte(hero)) hasAnswered(hero, foes.some(isHeavy))
       if (hero.isGrounded)
         hero.vx = -hero.facing * blowStats(hero, stats).recoil
+      if (foes.some((foe) => isHeavy(foe) && isShoved(foe))) leapOff(hero)
     },
   }
 }
@@ -122,7 +130,7 @@ export const sewAs = (
       Math.abs(y - hero.y) < LEVEL,
   )
   if (light.length > 1) {
-    const worth = light.length * damage * 1.7 + FETCHED_WORTH
+    const worth = light.length * damage * 3 + FETCHED_WORTH
     return { ...nothing, worth, calms }
   }
   if (light.length === 1) {

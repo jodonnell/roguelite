@@ -1,5 +1,5 @@
 import { Container } from "pixi.js"
-import { ceilingAbove } from "@/src/sim/grid"
+import { ceilingAbove, isStoneAt } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
 import { trapsOf } from "@/src/sim/rooms/template"
 import type { Room, Run } from "@/src/sim/state"
@@ -69,8 +69,9 @@ export const createTrapsView = (): TrapsView => {
     }
     const { grid } = run.rooms[run.at]
     const ceiling = (x: number, y: number) => ceilingAbove(grid, x, y)
+    const isStone = (x: number, y: number) => isStoneAt(grid, x, y)
     figures = run.rooms[run.at].traps.map((trap) => {
-      const figure = trapLooks[trap.kind].create(trap, ceiling)
+      const figure = trapLooks[trap.kind].create(trap, ceiling, isStone)
       const behind = view.addChild(new Container())
       behind.addChild(figure.view)
       const before = front.addChild(new Container())

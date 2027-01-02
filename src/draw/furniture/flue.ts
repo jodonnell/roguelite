@@ -1,17 +1,15 @@
-import { Container, Graphics } from "pixi.js"
+import { Container } from "pixi.js"
 import { roofAt } from "@/src/sim/foes/bridegoneWays"
 import { FLUE } from "@/src/sim/furniture/flue"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { line, ring, round, spot, wash } from "../glass/brush"
 import { bricks } from "../glass/cuts"
-import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import type { FurnitureLook } from "./figure"
 
 const { half: HALF, high: HIGH } = FLUE
 const RIM = 17
-const DANGER = "#ff3a1e"
 
 /** The dark in it, and the far side of its rim. */
 const mouth: Glass = [
@@ -78,10 +76,7 @@ const stacks: Record<string, Glass> = {}
 const stackIn = (left: number, right: number) =>
   (stacks[`${left} ${right}`] ??= stackOf(left, right))
 
-/** Puffs that come out of it as it coughs. */
-const PUFFS = 5
-
-/** A chimney that one can climb into. It coughs when he is about to come out. */
+/** A chimney, as wide as two. */
 export const flue: FurnitureLook = {
   glasses: [mouth, front],
   create({ homeX, homeY }, run) {
@@ -96,45 +91,10 @@ export const flue: FurnitureLook = {
       stack.position.set(homeX, homeY + 18)
       view.addChild(stack)
     }
-    const pot = new Container({ children: [createPart(mouth).view] })
-    const halo = createHalo(front)
-    halo.tint = DANGER
-    halo.alpha = 0
-    const near = new Container({ children: [halo, createPart(front).view] })
+    const pot = createPart(mouth).view
+    const near = createPart(front).view
     for (const one of [pot, near]) one.position.set(homeX, homeY)
-    const smoke = new Graphics()
     view.addChild(pot)
-    const top = new Container({ children: [near, smoke] })
-    let coughs = 0
-    return {
-      view,
-      front: top,
-      trembling: [pot, near],
-      draw(now, alpha) {
-        const piece = now.rooms[now.at].pieces.find(
-          (one) => one.homeX === homeX && one.homeY === homeY,
-        )
-        const isOn = piece?.state === "coughs"
-        coughs = isOn && piece ? piece.steps + alpha : 0
-        const beat = Math.abs(Math.sin(coughs * 0.26))
-        for (const one of [pot, near]) {
-          one.scale.set(1 + beat * 0.09, 1 - beat * 0.13)
-          one.rotation = isOn ? Math.sin(coughs * 0.9) * 0.06 : 0
-        }
-        halo.alpha = isOn ? 0.55 + beat * 0.45 : 0
-        smoke.clear()
-        if (!isOn) return
-        for (let i = 0; i < PUFFS; i += 1) {
-          const age = (coughs / 34 + i / PUFFS) % 1
-          const x = homeX + Math.sin(i * 2.4 + age * 3) * 22
-          const y = homeY - HIGH - age * 120
-          const size = 9 + age * 20
-          smoke.circle(x, y, size)
-          smoke.fill({ color: "#2b1a44", alpha: 0.8 * (1 - age) })
-          smoke.circle(x + size * 0.2, y - size * 0.25, size * 0.66)
-          smoke.fill({ color: "#ff7a4a", alpha: 0.75 * (1 - age) })
-        }
-      },
-    }
+    return { view, front: near, draw() {} }
   },
 }

@@ -22,7 +22,7 @@ const SPINES = [
 type Box = readonly [left: number, top: number, right: number, bottom: number]
 
 /** Books from one end to the other. Here and there one leans on the next. */
-export const books = (
+const books = (
   cut: Cutter,
   [left, top, right, foot]: Box,
   seed: number,
@@ -115,15 +115,19 @@ export const pile = (
   }
 }
 
-/** A ladder that leans on a case. */
-export const ladder = (
-  cut: Cutter,
-  [x, top, foot]: readonly [number, number, number],
-) => {
-  for (const aside of [0, 1]) {
-    beam(cut, [x + aside, foot, x + aside, top], 5, { colors: OAK, lead: 3.4 })
+/**
+ * A ladder as wide as a hero is tall, from the ceiling down. Wherever there is one, it is
+ * the way up, and every third cell one stands on it.
+ */
+export const greatLadder = (cut: Cutter, [left, top, right, foot]: Box) => {
+  for (const y of range(top + 0.75, foot - 0.4, 0.75)) {
+    beam(cut, [left + 0.2, y, right - 0.2, y], 5, {
+      colors: OAK,
+      light: 0.42,
+      lead: 3,
+    })
   }
-  for (const y of range(top + 0.5, foot - 0.3, 0.8)) {
-    beam(cut, [x, y, x + 1, y], 4, { colors: OAK, lead: 3 })
+  for (const x of [left + 0.2, right - 0.2]) {
+    beam(cut, [x, foot, x, top], 9, { colors: OAK, light: 0.56, lead: 5 })
   }
 }

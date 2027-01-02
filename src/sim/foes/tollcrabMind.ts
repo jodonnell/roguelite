@@ -3,7 +3,7 @@ import type { Run } from "@/src/sim/state"
 import { type Foe, setMood } from "./foe"
 import type { Idea } from "./tollcrabIdeas"
 
-/** What brings the Tollcrab down. It is "bell" if that were simply blows enough. */
+/** What brings the Tollcrab down. It is "bell" if it clapped at nobody, and so at itself. */
 export type Bonk = "bell" | "clapper" | "wall" | "house" | "outside" | "robbed"
 
 /** What it keeps in mind of what it does now. */
@@ -11,16 +11,21 @@ export type Mind = {
   /** Its health a step ago. */
   health: number
   /**
-   * How much its bell rings from blows in a row, from 0 to 1. At 1 it staggers. It is
-   * seen in how far the bell swings, and heard in how high it rings.
+   * How much its bell rings from blows in a row, from 0 to 1. At 1 it has had enough,
+   * and claps at who is there. It is seen in how far the bell swings, and heard in how
+   * high it rings.
    */
   ring: number
   /** So many steps ago it was last hit, and from where. */
   since: number
   way: number
-  /** So many blows in a row came from one spot, and where that is. */
-  stays: number
-  spot: number
+  /** The health of the hero a step ago, and for how long nothing could hurt it then. */
+  saw: number
+  safe: number
+  /** It was hit just before, and so nothing hurts it yet. */
+  isDazed: boolean
+  /** Whether this attack has hit the hero. */
+  hasHit: boolean
   /** What it still does before it has to catch its breath. */
   row: readonly string[]
   /** What it did last. */
@@ -58,8 +63,10 @@ export const mindOf = (foe: Foe): Mind => {
     ring: 0,
     since: 1000,
     way: 1,
-    stays: 0,
-    spot: 0,
+    saw: 0,
+    safe: 0,
+    isDazed: false,
+    hasHit: false,
     row: [],
     did: "",
     goal: foe.x + foe.facing * FAR,

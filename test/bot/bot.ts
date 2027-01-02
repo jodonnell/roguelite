@@ -28,7 +28,6 @@ import { canSew, fencerIn, sewAs } from "./grandmother"
 import { boxesInstead, worthOfFall, worthOfProp } from "./chase"
 import { fishesNow, wantsKnack } from "./knacks"
 import { bracedFor, sacksIn, weightOf } from "./miller"
-import { costOfNoise, worthOfEar } from "./hush"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import {
   isAtDoor,
@@ -297,6 +296,8 @@ const SENT_BACK: readonly ShotLook[] = [
   "tray",
   "pudding",
   "ounce",
+  "sheep",
+  "alarm",
 ]
 /** What it is worth to turn that against them. */
 const CLAPPER_WORTH = 40
@@ -866,7 +867,6 @@ export const createBot = (
     let worth = 0
     let isSafeFrom = 0
     let hasRung = false
-    let isLoud = false
     const parried: Forecast[number]["shots"][number][] = []
     let isInVain = ducks.includes(p)
     const calm = new Map<number, number>()
@@ -976,13 +976,11 @@ export const createBot = (
           LIFTS.includes(foe.attack)
         if (isLifted) worth += LIFT_WORTH * soon
         if (stops && isWise) worth += worthOfFall(foe, box) * soon
-        if (stops) worth += worthOfEar(foe, box) * soon
         if (isAnswer) worth += ANSWER_WORTH * soon
         if (level.isTaught && foe.attack === "baits") worth -= BITTEN
         worth += (foe.isWarded ? 4 : dealt * HIT_WORTH) * soon
         if (health > 0 && dealt >= health) worth += FELL_WORTH * soon
-        const isTickle =
-          !stops || (acrobat?.isTickle(edge) ?? fencer?.isTickle(foe))
+        const isTickle = !stops || acrobat?.isTickle(edge)
         if (health <= dealt) calm.set(foe.id, 1e9)
         else if (kind.weight < 5 && !isTickle)
           calm.set(foe.id, t + (fencer?.isMighty() ? 50 : 18))
@@ -1062,11 +1060,6 @@ export const createBot = (
         imagined.events.length = 0
       }
       const inSight = seen[Math.min(t, seen.length - 1)]
-      const noise: number = isLoud
-        ? 0
-        : costOfNoise(inSight?.foes ?? [], events)
-      isLoud ||= noise > 0
-      worth -= noise * (1 - t / 130)
       events.length = 0
       const landed = landing?.(wasGrounded, (later) => {
         return seen[Math.min(t + later, seen.length - 1)]?.foes ?? []

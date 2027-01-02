@@ -287,28 +287,38 @@ describe("a flower that is open", () => {
     expect(flower().isOpen).toBe(false)
   })
 
-  it("opens when a foe falls, wherever that is", () => {
-    const { run, flower } = withFlower("#c.............@..c............#")
+  /** Fells the second foe, which stands right before her. */
+  const fellOne = (run: Run) => {
     const [, foe] = foesOf(run)
     Object.assign(foe, { health: 1, x: run.hero.x + run.stats.reach / 2 })
     play(run, { attack: true }, 1)
     playUntil(run, () => foesOf(run).length === 1)
     play(run, {}, 1)
-    expect(flower().isOpen).toBe(true)
+    return foe
+  }
+
+  it("grows where a foe falls", () => {
+    const run = withFoes("#c.............@..c............#", SWINGS)
+    const { x } = fellOne(run)
+    playUntil(run, isRooted)
+    const [flower] = flowersOf(run)
+    expect(flower).toMatchObject({ isOpen: true, y: FLOOR })
+    expect(Math.abs(flower.x - x)).toBeLessThan(CELL)
   })
 
-  it("is only the one that is nearest to a foe that falls", () => {
+  it("is the nearest of three once a foe falls, as there is no room for more", () => {
     const { run } = withFlower("#c.............@..c............#")
     plant(run, { left: true })
-    const [near, far] = flowersOf(run)
-    const [, foe] = foesOf(run)
+    plant(run)
+    const all = [...flowersOf(run)]
+    const [near, far, farthest] = all
     Object.assign(near, { x: run.hero.x + 3 * CELL })
     Object.assign(far, { x: 3 * CELL })
-    Object.assign(foe, { health: 1, x: run.hero.x + run.stats.reach / 2 })
-    play(run, { attack: true, right: true }, 1)
-    playUntil(run, () => foesOf(run).length === 1)
-    play(run, {}, 1)
-    expect([near.isOpen, far.isOpen]).toEqual([true, false])
+    Object.assign(farthest, { x: 28 * CELL })
+    fellOne(run)
+    expect(all.map(({ isOpen }) => isOpen)).toEqual([true, false, false])
+    expect(flowersOf(run)).toEqual(all)
+    expect(isRooted(run)).toBe(true)
   })
 
   it("holds the first foe that comes by for a while, and shuts", () => {

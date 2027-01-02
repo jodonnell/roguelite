@@ -1,7 +1,8 @@
 import { clamp01 } from "@/src/draw/between"
 import { castleSeed, planOf } from "@/src/draw/glass/castle"
+import { hazeOf, HELD } from "@/src/draw/glass/haze"
 import { layerArea, LAYERS, toLayer } from "@/src/draw/glass/layers"
-import { FAR_SIZE, paintFar } from "@/src/draw/glass/paint"
+import { FAR_SIZE, paintFar, paintFrame } from "@/src/draw/glass/paint"
 import { cutRoom } from "@/src/draw/glass/room"
 import { shade } from "@/src/draw/glass/shade"
 import { moods } from "@/src/draw/moods"
@@ -33,14 +34,24 @@ type Picture = Readonly<{
 const brightOf = (pixels: Uint8Array, i: number) =>
   pixels[i] * 0.3 + pixels[i + 1] * 0.55 + pixels[i + 2] * 0.15
 
-/** What is far or only scenery is held back in a fight, as the shader of the glass does. */
-const heldBack = (color: readonly number[], part: number) => {
+/** All but lips sinks into the haze in a fight, as the shader of the glass has it. */
+const heldBack = (
+  color: readonly number[],
+  haze: readonly number[],
+  solid = 0,
+  lip = 0,
+) => {
   const [r, g, b] = color.map((one) => one / 255)
   const gray = r * 0.3 + g * 0.55 + b * 0.15
-  const press = 1.7 / (1 + 5 * gray)
-  return [r, g, b].map((one) => {
-    const deep = Math.max(0, gray + (one - gray) * 1.12) * press
-    return Math.min(255, (one + (deep - one) * part) * 255)
+  const light = Math.sqrt(haze[3] / Math.max(gray, 0.01))
+  return [r, g, b].map((one, i) => {
+    const deep = Math.max(0, gray + (one - gray) * HELD.deeper) * light
+    const sunk =
+      (deep + (haze[i] - deep) * HELD.sunk) * (1 - HELD.stone * solid)
+    return Math.min(
+      255,
+      (one + (sunk - one) * (1 - lip)) * (1 + HELD.lips * lip) * 255,
+    )
   })
 }
 
@@ -48,6 +59,7 @@ const heldBack = (color: readonly number[], part: number) => {
 const paintOutside = (
   plan: ReturnType<typeof planOf>,
   isLit: boolean,
+  haze: readonly number[],
   { width, height, pixels }: Picture,
 ) => {
   const name = plan.outside ?? plan.mood
@@ -69,7 +81,7 @@ const paintOutside = (
         const there = Math.min(1, (map[from + 3] / 255) * 2.02)
         const to = (y * width + x) * 3
         const own = [0, 1, 2].map((part) => map[from + part] * bright)
-        const color = isLit ? own : heldBack(own, 1)
+        const color = isLit ? own : heldBack(own, haze)
         for (let part = 0; part < 3; part += 1)
           pixels[to + part] =
             pixels[to + part] * (1 - there) + Math.min(255, color[part]) * there
@@ -93,7 +105,8 @@ const paint = (
   const width = size.width * DENSITY
   const height = size.height * DENSITY
   const pixels = new Uint8Array(width * height * 3)
-  paintOutside(plan, isLit, { width, height, pixels })
+  const haze = hazeOf(paintFrame(plan).haze)
+  paintOutside(plan, isLit, haze, { width, height, pixels })
   for (const name of ["wall", "hall", "ground", "front"] as const) {
     if (name === "front") onGround({ width, height, pixels })
     const own = layerArea(name, size)
@@ -122,10 +135,12 @@ const paint = (
         // What holds one says so by its unlit light: see the shader.
         const isSolid = clamp01((pane.unlit - 0.76) / 0.08)
         const isLip = clamp01((pane.unlit - 0.94) / 0.04)
-        const free =
-          name === "ground" ? isSolid * 0.45 * (1 - isLip) + isLip : 0
         const isHeld = !isLit && name !== "front"
-        const color = isHeld ? heldBack(own, 1 - free) : own
+        const color = isHeld
+          ? name === "ground"
+            ? heldBack(own, haze, isSolid, isLip)
+            : heldBack(own, haze)
+          : own
         for (let part = 0; part < 3; part += 1)
           pixels[to + part] =
             pixels[to + part] * (1 - there) + Math.min(255, color[part]) * there

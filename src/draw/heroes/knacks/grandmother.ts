@@ -106,6 +106,23 @@ const holdOf = ({ hero }: Run, { pull }: Yarn): keyof typeof HANDS => {
   return pull.steps <= TIGHT_STEPS ? "heaving" : "hauling"
 }
 
+/** From her hand to where her tip gets, this high, and no further than that hits. */
+const wayOfLunge = ({ hero, stats: usual }: Run, high: number) => {
+  const { facing, x, y, height, isHigh } = hero
+  const stats = blowStats(hero, usual)
+  if (!isHigh) {
+    return {
+      from: { x: x + facing * 50, y: y - 50 },
+      to: { x: x + facing * (stats.reach + 14), y: y - high },
+    }
+  }
+  const top = y - height / 2 - highReach(stats)
+  return {
+    from: { x: x + facing * 14, y: y - height },
+    to: { x: x + facing * 14, y: top - 14 },
+  }
+}
+
 const createGauge = () => {
   const view = new Container()
   const empty = new Graphics()
@@ -210,7 +227,6 @@ const createView = (sparks: Sparks): KnackView => {
         })
         break
       case "sew":
-        sparks.ring(event, 54, YARN_LIGHT)
         sparks.burst(event, {
           count: 6,
           colors: YARN_LIGHT,
@@ -223,7 +239,8 @@ const createView = (sparks: Sparks): KnackView => {
         for (const hang of [inHand, ...hangs]) hang.shake = 0.6
         break
       case "meet":
-        sparks.ring(event, 180, YARN_LIGHT)
+        // They stay on the thread no longer: it bursts out of where they have met.
+        sparks.crack(event, { reach: 150, colors: YARN_LIGHT })
         sparks.glow(event, 230, YARN)
         sparks.burst(event, {
           count: 26,
@@ -246,7 +263,6 @@ const createView = (sparks: Sparks): KnackView => {
             colors: YARN_LIGHT,
           })
         }
-        sparks.ring(event, 80, YARN_LIGHT)
         sparks.burst(event, {
           count: 8,
           colors: YARN_LIGHT,
@@ -256,7 +272,6 @@ const createView = (sparks: Sparks): KnackView => {
         break
       case "pierce":
         sparks.crack(event, { reach: 90, colors: GOLD })
-        sparks.ring(event, 120, GOLD)
         sparks.burst(event, {
           count: 14,
           inFront: 5,
@@ -269,7 +284,6 @@ const createView = (sparks: Sparks): KnackView => {
         break
       case "trip":
         sparks.crack(event, { reach: 80, colors: YARN_LIGHT })
-        sparks.ring(event, 150, YARN_LIGHT)
         break
       case "snap":
         sparks.burst(event, {
@@ -283,10 +297,21 @@ const createView = (sparks: Sparks): KnackView => {
       case "tip":
         sparks.glint(event, 2)
         sparks.crack(event, { reach: 74, colors: GOLD, count: 6 })
-        sparks.ring(event, 74, GOLD)
+        break
+      // No gold, and no long light: who was too near is only pushed away.
+      case "shove":
+        lunges.clear()
+        swings = hero.swings
+        sparks.burst(event, {
+          count: 5,
+          colors: STEEL,
+          vx: hero.facing * 11,
+          speed: 4,
+          size: 20,
+          life: 14,
+        })
         break
       case "hang":
-        sparks.ring(event, 64, YARN_LIGHT)
         sparks.glow(event, 90, YARN)
         for (const hang of [inHand, ...hangs]) hang.shake = 0.6
         break
@@ -295,7 +320,6 @@ const createView = (sparks: Sparks): KnackView => {
         const { facing } = hero
         const at = { x: event.x, y: event.y }
         sparks.glint({ x: hero.x + facing * 96, y: hero.y - 62 }, 2.4, GOLD[1])
-        sparks.ring(at, 88, STEEL)
         sparks.burst(at, {
           count: 7,
           colors: STEEL,
@@ -307,9 +331,8 @@ const createView = (sparks: Sparks): KnackView => {
         break
       }
       case "riposte": {
-        const { x, y } = event
+        const { y } = event
         sparks.crack(event, { reach: 100, colors: GOLD })
-        sparks.ring(event, 190, GOLD)
         sparks.glow(event, 260, "#ffe08a")
         sparks.burst(event, {
           count: 18,
@@ -321,15 +344,27 @@ const createView = (sparks: Sparks): KnackView => {
           headStart: 2,
         })
         lunges.add({
-          from: { x: x - hero.facing * 110, y },
-          to: { x: x + hero.facing * 300, y },
+          ...wayOfLunge(run, hero.y - y),
           wide: 24,
           colors: GOLD,
         })
         break
       }
+      // The same light as from a pie.
+      case "mend":
+        sparks.glow(event, 150, "#a5f08a", 24)
+        sparks.burst(event, {
+          count: 7,
+          colors: ["#c8ffb0", "#a5f08a", "#f4ffe8"],
+          vy: -5,
+          speed: 4,
+          size: 18,
+          gravity: -0.12,
+          life: 34,
+        })
+        break
       case "call":
-        sparks.ring(event, 70, YARN_LIGHT)
+        sparks.glow(event, 90, YARN)
         break
       case "wind":
         sparks.glow(event, 70, YARN)
@@ -353,21 +388,7 @@ const createView = (sparks: Sparks): KnackView => {
     // Only her own rapier is thrust like this. What she finds has its own light.
     if (run.weapon) return
     const high = LUNGE_HEIGHTS[(swings - 1) % LUNGE_HEIGHTS.length]
-    const { facing, x, y, height, isHigh } = hero
-    const ahead = {
-      from: { x: x + facing * 50, y: y - 50 },
-      to: { x: x + facing * (stats.reach + 14), y: y - high },
-    }
-    const top = y - height / 2 - highReach(stats)
-    const over = {
-      from: { x: x + facing * 14, y: y - height },
-      to: { x: x + facing * 14, y: top - 14 },
-    }
-    lunges.add({
-      ...(isHigh ? over : ahead),
-      wide: 13,
-      colors: STEEL,
-    })
+    lunges.add({ ...wayOfLunge(run, high), wide: 13, colors: STEEL })
   }
 
   const step = (run: Run, yarn: Yarn) => {

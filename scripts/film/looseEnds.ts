@@ -74,7 +74,6 @@ const leaves = (why: (run: Run) => void, left = 1) => {
       const x = run.hero.x + way * 420
       Object.assign(foe, { x, wasX: x, y: run.hero.y - 120 })
       foe.health = vespergilt.health * left
-      huntOf(run).fresh = foe.health
     },
   } satisfies Scene
 }
@@ -95,19 +94,15 @@ export const looseEnds: Readonly<Record<string, () => Scene>> = {
     }),
   "loose-sand-below": () => sandRuns(8, 16),
   "loose-sand-above": () => sandRuns(13, 4),
-  "loose-hunter-hurt": () =>
-    leaves((run) => {
-      huntOf(run).foe.health *= 0.5
-    }),
   "loose-hunter-lost": () =>
     leaves((run) => {
       huntOf(run).lost = 1e5
     }),
-  /** Somebody walks in on it, soon after it was driven off. */
+  /** Somebody walks in on it, soon after it has given up. */
   "loose-hunter-met": () =>
     leaves((run) => {
       const hunter = huntOf(run)
-      Object.assign(hunter, { mood: "prowls", appetite: 0, gaveUp: "hurt" })
+      Object.assign(hunter, { mood: "prowls", appetite: 0, gaveUp: "lost" })
       // It is met anew.
       run.rooms[run.at].foes = []
     }, 0.5),

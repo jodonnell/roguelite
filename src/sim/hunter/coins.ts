@@ -1,5 +1,6 @@
 import { boxOf, holdStill, overlaps } from "@/src/sim/body"
-import { type Foe, setMood } from "@/src/sim/foes/foe"
+import type { Foe } from "@/src/sim/foes/foe"
+import { burst } from "@/src/sim/foes/vespergilt"
 import { ceilingAbove, CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { scatterGold } from "@/src/sim/loot"
@@ -18,28 +19,6 @@ const THROWER = {
   kind: "vespergilt",
   isChampion: false,
 } as const
-
-/** Coins as large as plates, which roll from where it comes down. */
-const CROWN = { look: "crown", size: 46, damage: 15, lasts: 93 } as const
-const CROWN_SPEED = 6.4
-const CROWN_ASIDE = 74
-/** They stand there for so long, before they roll. */
-const CROWN_WAITS = 16
-
-export const rollCoins = (run: Run, { x, y }: Foe) => {
-  for (const way of [-1, 1]) {
-    launch(run, {
-      ...CROWN,
-      gravity: 0,
-      x: x + way * CROWN_ASIDE,
-      y,
-      vx: way * CROWN_SPEED,
-      vy: 0,
-      waits: CROWN_WAITS,
-      thrower: THROWER,
-    })
-  }
-}
 
 /** A hat, a helmet or a lantern of an heir flies out, and comes back to its hand. */
 const HEIRLOOM = { look: "heirloom", size: 52, damage: 17 } as const
@@ -107,8 +86,7 @@ const comesHome = (run: Run, shot: Shot, foe: Foe) => {
   })
   breakUp(run, shot)
   if (foe.health <= 0) return true
-  foe.attack = "stung"
-  setMood(foe, "rest")
+  burst(foe, run)
   return true
 }
 

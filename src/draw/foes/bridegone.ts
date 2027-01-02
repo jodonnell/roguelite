@@ -507,16 +507,15 @@ export const bridegone: FoeGlass = {
         "idle wake": eyesIn("tired"),
         "idle hug": eyesIn("angry"),
         windup: eyesIn("angry", true),
-        "windup pots": eyesIn("wide"),
+        "windup spring": eyesIn("wide", true),
         strike: eyesIn("angry", true),
         rest: eyesIn("tired"),
         "rest boots": eyesIn("sly"),
-        "rest pots": eyesIn("wide"),
+        "rest spring": eyesIn("shut"),
         "rest string": eyesIn("dazed"),
         "rest tripped": eyesIn("dazed"),
-        "rest reels": eyesIn("dazed"),
         "rest dropped": eyesIn("shut"),
-        "rest smoked": eyesIn("dazed"),
+        "rest bow": eyesIn("shut"),
         "rest tied": eyesIn("wide"),
         "rest booted": eyesIn("wide"),
       },
@@ -667,30 +666,78 @@ export const bridegone: FoeGlass = {
       },
       steps: 4,
     },
-    // Nobody sees him in there.
-    "windup pots": {
-      pose: { all: { wide: -1, tall: -1, y: 60 } },
-      steps: 4,
-    },
-    "strike pots": {
+    // He draws himself up, with his hat as high as he gets it: then it comes down.
+    "windup bow": {
       pose: {
-        ...ARMS(2.9, 2.7, 0.1),
-        ...LEGS(0.1, -0.1, 0),
+        all: { turn: -0.2 },
+        body: { turn: -0.3 },
+        ...ARMS(2.95, -0.9, -0.1, 0.2),
+        ...LEGS(0.5, -0.25, 0.1),
         ...TAILS(0.1),
-        all: { tall: 0.12 },
-        hat: { y: -26 },
+        head: { turn: -0.2 },
+        hat: { y: -37, x: 22, turn: 0.35 },
+      },
+      steps: 30,
+      ease: creep,
+    },
+    "strike bow": {
+      pose: {
+        all: { y: 10 },
+        body: { turn: 1.75, x: 10 },
+        nearArm: { x: 74, y: 62, turn: -1.35 },
+        farArm: { x: 60, y: 62, turn: 1.2 },
+        ...LEGS(0.5, -0.5, 0.1),
+        ...TAILS(1.7),
+        hat: { y: -24, turn: 0.3 },
       },
       steps: 3,
     },
-    // He has got stuck at the waist.
-    "rest pots": {
+    "rest bow": {
       pose: {
-        ...ARMS(1.15, -1.15, -0.5, 0.5),
-        ...LEGS(0.1, -0.1, 0),
-        all: { y: 66 },
-        hat: { turn: 0.15 },
+        all: { y: 6 },
+        body: { turn: 1.45, x: 6 },
+        nearArm: { x: 62, y: 46, turn: -0.5 },
+        farArm: { x: 52, y: 46, turn: 0.3 },
+        ...LEGS(0.4, -0.3, 0.2),
+        ...TAILS(1.1),
+        hat: { y: -14, turn: 0.3 },
       },
-      steps: 9,
+      steps: 8,
+    },
+    // Up there he goes down as far as his knees give, with his arms out like a bather.
+    "windup spring": {
+      pose: {
+        all: { y: 62 },
+        body: { turn: 0.5 },
+        ...ARMS(-1.5, -1.9, -0.4),
+        ...LEGS(1.75, 1.45, 2.3, 2.1),
+        ...TAILS(0.9),
+        head: { turn: -0.25 },
+      },
+      steps: 40,
+      ease: creep,
+    },
+    // And comes down with both feet first.
+    "strike spring": {
+      pose: {
+        all: { turn: -0.35 },
+        ...ARMS(2.7, 2.2, 0.3),
+        ...LEGS(0.95, 0.65, 0.15, 0.1),
+        ...TAILS(2.1),
+        hat: { y: -14, turn: -0.15 },
+      },
+      steps: 6,
+    },
+    "rest spring": {
+      pose: {
+        all: { y: 44 },
+        body: { turn: 0.75 },
+        ...ARMS(0.9, 0.6, 0.2),
+        ...LEGS(1.5, 1.15, 2, 1.7),
+        ...TAILS(0.5),
+        hat: { y: 12 },
+      },
+      steps: 4,
     },
     "windup string": {
       pose: {
@@ -711,28 +758,7 @@ export const bridegone: FoeGlass = {
       steps: 5,
     },
     "rest tripped": flat(),
-    "rest reels": {
-      pose: {
-        all: { turn: -0.16 },
-        ...ARMS(-0.5, 1.9, 0.5),
-        ...LEGS(0.9, -0.3, 0.2, 0.3),
-        ...TAILS(0.8),
-        head: { turn: -0.25 },
-        hat: { y: -16, turn: -0.4 },
-      },
-      steps: 4,
-    },
     "rest dropped": flat({ head: { turn: 0.1 } }),
-    "rest smoked": {
-      pose: {
-        all: OVER,
-        ...ARMS(-1.7, -2, -0.2),
-        ...LEGS(0.9, 0.5, 0.7, 0.4),
-        ...TAILS(0.1),
-        hat: { y: -22, x: -6, turn: -0.5 },
-      },
-      steps: 8,
-    },
     "rest tied": {
       pose: {
         all: OVER,
@@ -776,15 +802,17 @@ export const bridegone: FoeGlass = {
     const kicks = isFlat ? Math.sin(time / 4) * 0.25 : 0
     const scrapes =
       attack === "feet" && mood === "windup" ? Math.sin(moodSteps / 3) * 0.5 : 0
-    const sticks =
-      attack === "pots" && mood === "rest" ? Math.sin(time / 3) * 0.09 : 0
+    // He trembles before he lets go.
+    const trembles =
+      attack === "spring" && mood === "windup" && moodSteps > 30
+        ? Math.sin(time * 1.7) * 2.5
+        : 0
     const shivers = attack === "crack" ? Math.sin(time * 2) * 3 : 0
     const hasBoot = attack === "boots" && mood === "windup"
     return {
       all: {
         y: isRunning ? -Math.abs(Math.sin(stride)) * 9 : 0,
-        x: shivers,
-        turn: sticks,
+        x: shivers + trembles,
       },
       nearThigh: { turn: near.thigh.turn + scrapes },
       nearShin: { turn: near.shin.turn + kicks },
