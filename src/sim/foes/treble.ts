@@ -10,12 +10,15 @@ import {
   furyOf,
   gather,
   goTo,
+  hasHit,
+  hasRoom,
   HEALTH,
   inRoom,
   isFree,
   isHarmless,
   isRoused,
   isTugged,
+  lieFlat,
   openingIn,
   otherOf,
   paceOf,
@@ -107,7 +110,7 @@ const chokes = (foe: Foe, run: Run) => {
     shot.look === "puff" &&
     !shot.isFriendly &&
     overlaps(boxOf(foe), boxOf(shot))
-  if (foe.mood === "rest" || !run.shots.some(isDusty)) return
+  if (foe.mood === "rest" || !hasRoom(foe) || !run.shots.some(isDusty)) return
   run.shots = run.shots.filter((shot) => !isDusty(shot))
   fallOut(foe, run)
 }
@@ -186,7 +189,10 @@ const plantNotes = (run: Run) => {
 const TURNS: Readonly<Record<string, Turn>> = {
   ...ROPE_TURNS,
   umbrella: umbrella.treble,
-  /** Falls flat on her face, on whoever is there. Get behind her, or away. */
+  /**
+   * Falls flat on her face, on whoever is there. Get behind her, or away, and she lies
+   * there, or has hit him.
+   */
   timber: {
     windupSteps: 58,
     restSteps: TIMBER_REST,
@@ -212,10 +218,11 @@ const TURNS: Readonly<Record<string, Turn>> = {
         // What she sang last rolls on.
         shake(foe, run, head, [foe.facing])
       }
-      if (foe.moodSteps > FALL_STEPS && hasHim(foe, run) && fallOut(foe, run)) {
-        return false
-      }
-      return foe.moodSteps > FALL_STEPS + 3
+      if (foe.moodSteps <= FALL_STEPS) return false
+      if (hasHit(foe, run)) return foe.moodSteps > FALL_STEPS + 3
+      if (hasHim(foe, run) && fallOut(foe, run)) return false
+      if (foe.moodSteps > FALL_STEPS + 3) lieFlat(foe, run)
+      return false
     },
   },
   /**
@@ -291,7 +298,8 @@ const TURNS: Readonly<Record<string, Turn>> = {
     strike(foe, run) {
       foe.vx = 0
       foe.vy = Math.min(FLIGHT_SPEED, 6 + foe.moodSteps * 3)
-      if (foe.moodSteps > 1 && hasHim(foe, run) && fallOut(foe, run)) {
+      const isOnHim = foe.moodSteps > 1 && hasHim(foe, run)
+      if (isOnHim && !hasHit(foe, run) && fallOut(foe, run)) {
         thud(foe, run)
         return false
       }
@@ -348,13 +356,14 @@ export const treble: FoeKind = {
   counter: counterOf(isAnswer),
   isTugged,
   feels(foe, run, { look }) {
-    if (look === "puff") fallOut(foe, run)
+    if (look === "puff" && hasRoom(foe)) fallOut(foe, run)
   },
   act(foe, run) {
     playDuet(foe, run, {
       turns: TURNS,
       solos: ["timber", "scale"],
       lament: "yodel",
+      crush: "timber",
       stroll(_, { hero }, him) {
         const side = Math.sign((him ?? foe).x - hero.x) || 1
         const to = !him
