@@ -8,7 +8,7 @@ import {
   isSlope,
   isStoneAt,
 } from "@/src/sim/grid"
-import { isBusyAhead } from "@/src/sim/elbowRoom"
+import { isTakenAhead } from "@/src/sim/elbowRoom"
 import type { Run } from "@/src/sim/state"
 import {
   FOOT,
@@ -155,7 +155,7 @@ const setOut = (foe: Foe, run: Run) => {
   const { rooms, at } = run
   const { far } = roomFor(rooms[at].grid, needleOf(foe), foe.y, foe.facing)
   if (far < STRIDE + 2 * FOOT + CELL / 2) return
-  if (isBusyAhead(foe, run, STRIDE)) return
+  if (isTakenAhead(foe, run, STRIDE)) return
   foe.span = { ...STANDS, strides: foe.moodSteps }
 }
 

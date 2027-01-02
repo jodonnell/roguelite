@@ -26,7 +26,7 @@ const MOST_TURNS = [3, 6] as const
  * From one wind-up to the next, so that each is seen to begin. Most of them take about as
  * long, so this is also what lies between two blows.
  */
-const BEGINS_APART = [24, 18] as const
+const BEGINS_APART = [18, 6] as const
 /** From one strike to the next: time to be done with the first. */
 const LANDS_APART = [16, 9] as const
 /** After this much of a strike another may begin: some go on for long. */

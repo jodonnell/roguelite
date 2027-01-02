@@ -32,7 +32,8 @@ const fliesNow = ({ kind }: Foe) => !!kindOf(kind).flies
 
 /**
  * Whether it has nothing to do with the others: lords, pairs, the hunter, who flees with its
- * luck, and who isn't all there. Their own files would lead back to the list of all foes.
+ * luck, the hammer, which keeps over all heads by itself, and who isn't all there. Their own
+ * files would lead back to the list of all foes.
  */
 const isApart = (foe: Foe) => {
   const { isBoss, isHollow, hangs } = kindOf(foe.kind)
@@ -44,6 +45,7 @@ const isApart = (foe: Foe) => {
     foe.rises !== null ||
     foe.heldSteps > 0 ||
     foe.kind === "vespergilt" ||
+    foe.kind === "gavelkind" ||
     foe.luck === "runs"
   )
 }
@@ -114,7 +116,8 @@ const yieldTo = (foe: Foe, other: Foe, room: Room, all: readonly Foe[]) => {
   const aside = wayOut(foe, other, all) * Math.min(most, deep * EASES)
   if (!isFlying) return goBy(foe, room, aside, 0)
   const up = (foe.y > other.y ? 1 : -1) * Math.min(most, high * EASES)
-  return high < deep
+  // Over who walks it is seen best.
+  return high < deep || !fliesNow(other)
     ? goBy(foe, room, 0, up) || goBy(foe, room, aside, 0)
     : goBy(foe, room, aside, 0) || goBy(foe, room, 0, up)
 }
@@ -126,15 +129,17 @@ const turnAt = (foe: Foe, other: Foe) => {
   if (foe.vx * way > 0) foe.hitWall = true
 }
 
+/** Who flies goes out of the way of who walks, and the lighter one of the heavier one. */
 const yieldsFirst = (one: Foe, other: Foe) => {
+  if (fliesNow(one) !== fliesNow(other)) return fliesNow(one)
   const [a, b] = [kindOf(one.kind).weight, kindOf(other.kind).weight]
   return a === b ? one.id > other.id : a < b
 }
 
-/** Whether one who is busy stands within so much that way: whoever strides would be in it. */
-export const isBusyAhead = (foe: Foe, run: Run, far: number): boolean =>
+/** Whether whoever strides so far would be in one that can't go aside. */
+export const isTakenAhead = (foe: Foe, run: Run, far: number): boolean =>
   run.rooms[run.at].foes.some((other) => {
-    if (other === foe || other.mood === "idle") return false
+    if (other === foe || canYield(other)) return false
     const ahead = (other.x - foe.x) * foe.facing
     const there = Math.min(Math.max(ahead, 0), far)
     return (
