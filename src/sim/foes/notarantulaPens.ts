@@ -24,7 +24,7 @@ export const SIGN = {
   strides: 16,
   speed: 10,
 }
-const STAMP = { crouches: 26, high: 236, rises: 11, follows: 9, sets: 22 }
+const STAMP = { crouches: 26, high: 196, rises: 11, follows: 9, sets: 22 }
 const SEAL = { half: 104, high: 118 }
 const LANDED_FOR = 6
 
