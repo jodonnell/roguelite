@@ -81,7 +81,8 @@ describe("a boom in the face of a lord", () => {
       const lord = first(run)
       const { left: x, y } = ledgesOn(tallOf(lord))[1]
       const sleeve = { side: 1, x: x + 5 * CELL, y: y - 20, holds: 0 } as const
-      lord.tall = { ...tallOf(lord), sleeve }
+      // He grabs as far as there, wherever he had felt for the hero before.
+      lord.tall = { ...tallOf(lord), sleeve, meets: x }
       lord.attack = "grabs"
       setMood(lord, "strike")
       lit(run, sleeve.x + aside, sleeve.y - 20)

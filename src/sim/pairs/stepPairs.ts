@@ -50,6 +50,7 @@ const form = (run: Run) => {
   const ready = foes.filter(
     (foe) => isAtEase(foe) && !isRobbed(run, foe) && isInSight(foe, run),
   )
+  if (ready.length < 2) return
   const teams = names.flatMap((pair) => {
     const { leads, mates, fits } = pairOf(pair)
     return ready

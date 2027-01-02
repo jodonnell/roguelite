@@ -109,7 +109,8 @@ const WINGS = 200
 const TALL = 222
 /** With its covers wide apart it reaches so far over its middle, under it, and back. */
 const SPREAD = { over: 196, under: 140, back: 30 }
-const seenAt = ({ mood, moodSteps, attack, ...foe }: Foe): Part[] => {
+const seenAt = (foe: Foe): Part[] => {
+  const { mood, moodSteps, attack } = foe
   const { aimX, aimY, x, y, width, height } = foe
   const larger = width / WIDTH
   const half = width / 2 + 20

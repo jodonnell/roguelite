@@ -1,4 +1,5 @@
 import { setMood } from "@/src/sim/foes/foe"
+import type { Piece } from "@/src/sim/furniture/piece"
 import type { Hero } from "@/src/sim/hero"
 import { isWaiting } from "@/src/sim/heroes/styles/miller"
 import type { Input } from "@/src/sim/input"
@@ -41,6 +42,13 @@ export const imagine = (
   }
 }
 
+/**
+ * The book of the Stenotaph is large, and what is in it is never changed in place: see
+ * `record.ts`. To copy it took a third of each fight against him.
+ */
+const copyPiece = ({ book, ...piece }: Piece): Piece =>
+  book ? { ...clone(piece), book } : clone(piece)
+
 const copyOf = (run: Run): Run => {
   const room = run.rooms[run.at]
   // Whoever beats the boss brings the color back everywhere.
@@ -70,7 +78,7 @@ const copyOf = (run: Run): Run => {
     lecterns: clone(room.lecterns),
     foes: room.foes.map((foe) => clone(foe)),
     props: room.props.map((prop) => ({ ...prop })),
-    pieces: room.pieces.map((piece) => clone(piece)),
+    pieces: room.pieces.map(copyPiece),
     fallen: [...room.fallen],
     loot: [],
     // Nothing arrives, and no gate opens, in a thought.

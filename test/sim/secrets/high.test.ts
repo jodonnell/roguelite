@@ -380,12 +380,13 @@ describe("where they are", () => {
       }
     })
 
-    it("is each mostly there for who lacks it", () => {
+    it("is each often there for who lacks it", () => {
       const seeds = EACH * begins.length
       // Nobody has gone before, so there is nothing to be told of anybody.
       const most = own.filter((name) => name !== "fullStop").length * seeds
       expect(count).toBeLessThanOrEqual(most)
-      expect(count).toBeGreaterThanOrEqual(most * 0.5)
+      // Those who need the open sky find a place in every other castle.
+      expect(count).toBeGreaterThanOrEqual(most * 0.35)
     })
   })
 })

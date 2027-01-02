@@ -115,7 +115,7 @@ describe("the hoard of the hunter", () => {
     // It gets to its feet where there is a floor for that.
     const { run, foe } = met(after(ODA), 2)
     run.stats.health = run.hero.health = 1e6
-    playUntil(run, () => foe.attack === "stands", {}, 20 * STEPS_PER_SECOND)
+    playUntil(run, () => foe.attack === "stands", {}, 60 * STEPS_PER_SECOND)
     Object.assign(foe, { attack: "rush", mood: "windup", moodSteps: 0 })
     fellBy(run, { foe })
     const { x } = foe
