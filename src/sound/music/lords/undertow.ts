@@ -94,9 +94,9 @@ const part = (way: Way, much: number): Way =>
 
 /** A wave of two bars: it comes in, breaks, and draws back. Each other push is lighter. */
 const WAVE = [
-  ...[0.78, 0.5, 0.66, 0.56, 0.8, 0.66, 0.94, 0.82],
-  ...[1.3, 0.94, 1.1, 0.8, 0.94, 0.62, 0.74, 0.48],
-]
+  [0.78, 0.5, 0.66, 0.56, 0.8, 0.66, 0.94, 0.82],
+  [1.3, 0.94, 1.1, 0.8, 0.94, 0.62, 0.74, 0.48],
+].flat()
 const waves = (holds: number) =>
   strokes({
     from: 0,
@@ -138,7 +138,7 @@ export const undertow: Music = {
     /** One player, who asks. In the second part it speaks against those who have taken it up. */
     solo: {
       group: "cello",
-      level: 1.15,
+      level: 0.95,
       notes: [
         ...sing(0, tuneOf(FIRST_PART), SONG, SINGS),
         ...sing(bar(SECOND), againstOf(SECOND_PART), part(SONG, 0.9), SINGS),
@@ -155,7 +155,7 @@ export const undertow: Music = {
     },
     song: {
       group: "violins",
-      level: 0.78,
+      level: 0.68,
       notes: [
         ...sing(bar(SECOND), higher(tuneOf(SECOND_PART), 1), SONG, SINGS),
         ...sing(bar(THIRD), CREST, SONG, { ...SINGS, all: { trembles: 1.15 } }),
@@ -171,7 +171,7 @@ export const undertow: Music = {
     /** An octave below the crest, so that it isn't thin. */
     songBelow: {
       group: "violas",
-      level: 0.7,
+      level: 0.62,
       notes: sing(
         bar(THIRD),
         `${higher(CREST, -1)} ${tuneOf([ASKS, INSISTS])}`,
@@ -181,7 +181,7 @@ export const undertow: Music = {
     },
     low: {
       group: "celli",
-      level: 1.05,
+      level: 2.5,
       notes: [
         ...waves(0.66),
         ...sing(bar(WIN), "Eb2:4 C2:2 G2:6", ENDS, RESTS),
@@ -199,10 +199,10 @@ export const undertow: Music = {
       ],
     },
     /** Somebody among them is heard to bite. Who it is hangs on the color. */
-    edge: { group: "cello", level: 0.5, notes: waves(0.5) },
+    edge: { group: "cello", level: 1.4, notes: waves(0.5) },
     lowAbove: {
       group: "celli",
-      level: 0.55,
+      level: 1.2,
       notes: strokes({
         from: bar(SECOND),
         to: bar(WIN),
@@ -215,7 +215,7 @@ export const undertow: Music = {
     /** Held chords: they darken what is asked, without a word. */
     violas: {
       group: "violas",
-      level: 0.5,
+      level: 0.95,
       notes: [
         ...sing(bar(4), chordsUnder(4, SECOND, "Bb3"), part(SONG, 0.62), {
           starts: { bites: 1.4 },
@@ -226,7 +226,7 @@ export const undertow: Music = {
     },
     violasAbove: {
       group: "violas",
-      level: 0.44,
+      level: 0.85,
       notes: [
         ...sing(bar(12), chordsUnder(12, SECOND, "F4"), part(SONG, 0.62), {
           starts: { bites: 1.4 },
@@ -236,23 +236,23 @@ export const undertow: Music = {
     },
     between: {
       group: "violas",
-      level: 0.5,
+      level: 2.2,
       notes: between(SECOND, THIRD, "Bb3", 0.6),
     },
     betweenAbove: {
       group: "violins",
-      level: 0.42,
+      level: 1.1,
       notes: between(SECOND + 8, WIN, "D5", 0.62),
     },
     betweenBelow: {
       group: "violas",
-      level: 0.5,
+      level: 1.9,
       notes: between(THIRD, WIN, "G4", 0.7),
     },
     /** One note far above, as thin as a thread. */
     high: {
       group: "violins",
-      level: 0.3,
+      level: 0.55,
       notes: [
         ...sing(bar(16), chordsUnder(16, SECOND, "Bb5"), part(SONG, 0.5), {
           starts: { bites: 2 },
@@ -263,7 +263,7 @@ export const undertow: Music = {
     },
     floor: {
       group: "celli",
-      level: 0.55,
+      level: 0.8,
       notes: sing(
         bar(SECOND + 8),
         held(BASS.slice(SECOND + 8, WIN), bar(WIN)),
@@ -295,6 +295,6 @@ export const undertow: Music = {
 const { leg, part: partOf } = legsIn(BAR)
 export const undertowWays = {
   bar: BAR,
-  ways: [partOf(0, 2.4), partOf(1, 1.9), partOf(2, 1.25)],
-  ends: { win: leg(WIN, 3, 1.9), fall: leg(FALL, 2, 2.2) },
+  ways: [partOf(0, 2.2), partOf(1, 2.1), partOf(2, 1.25)],
+  ends: { win: leg(WIN, 3, 1.6), fall: leg(FALL, 2, 2.2) },
 } as const

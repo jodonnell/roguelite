@@ -1,5 +1,4 @@
 import { pitchOf } from "../scale"
-import type { Written } from "./written"
 
 /*
  * What a chord is made of, and who takes which of its tones. So a long piece can say "Gm"
@@ -17,8 +16,6 @@ const TONES = {
   D: ["D", "F#", "A"],
   /** With neither F nor F#: it fits whatever comes. */
   D5: ["D", "A"],
-  /** Nothing but the note that it stands on. */
-  D1: ["D"],
   Eb: ["Eb", "G", "Bb"],
   F: ["F", "A", "C"],
   /** Under a D that is to come: nothing is as dark. */
@@ -79,10 +76,3 @@ export const held = (
   }
   return words.map(({ note, beats }) => `${note}:${beats}`).join(" ")
 }
-
-/** Somebody below goes along with a melody, on the tones of the chords. */
-export const along = (melody: readonly Written[], chords: Chords): Written[] =>
-  melody.map(([beat, note, beats, loud, how]) => {
-    const [, chord] = chords.findLast(([at]) => at <= beat + 1e-6) ?? chords[0]
-    return [beat, below(chord, note, 3), beats, loud, how]
-  })

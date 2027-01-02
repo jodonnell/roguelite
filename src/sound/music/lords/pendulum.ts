@@ -151,7 +151,7 @@ export const pendulum: Music = {
     /** One player has the tune, and speaks against it once others take it up. */
     solo: {
       group: "cello",
-      level: 1.1,
+      level: 0.92,
       notes: [
         ...sing(0, tuneOf(FIRST_PART), SONG, SINGS),
         ...sing(bar(SECOND), againstOf(SECOND_PART), part(SONG, 0.9), SINGS),
@@ -163,7 +163,7 @@ export const pendulum: Music = {
     },
     song: {
       group: "violins",
-      level: 0.78,
+      level: 0.68,
       notes: [
         ...sing(bar(SECOND), higher(tuneOf(SECOND_PART), 1), SONG, SINGS),
         ...sing(bar(THIRD), higher(tuneOf(THIRD_PART), 1), SONG, {
@@ -175,12 +175,12 @@ export const pendulum: Music = {
     },
     songBelow: {
       group: "violas",
-      level: 0.7,
+      level: 0.62,
       notes: sing(bar(THIRD), tuneOf(THIRD_PART), SONG, SINGS),
     },
     low: {
       group: "celli",
-      level: 1.1,
+      level: 1.55,
       notes: [
         ...swing(0, 1),
         // Each swing is softer, and then it hangs still.
@@ -200,16 +200,16 @@ export const pendulum: Music = {
       ],
     },
     /** Somebody among them is heard to bite. Who it is hangs on the color. */
-    edge: { group: "cello", level: 0.45, notes: swing(0, 0.9) },
+    edge: { group: "cello", level: 0.85, notes: swing(0, 0.9) },
     lowAbove: {
       group: "celli",
-      level: 0.6,
+      level: 0.95,
       notes: swing(1, 0.9).filter(([beat]) => beat >= bar(SECOND)),
     },
     /** Violas tick, a little less in time than a clock. */
     ticks: {
       group: "violas",
-      level: 0.5,
+      level: 1.6,
       notes: [
         ...ticks(2, SECOND, 1, "Bb3", 0.55),
         ...ticks(SECOND, THIRD, 0.5, "Bb3", 0.6),
@@ -218,7 +218,7 @@ export const pendulum: Music = {
     },
     ticksAbove: {
       group: "violins",
-      level: 0.42,
+      level: 1.3,
       notes: [
         ...ticks(SECOND + 8, THIRD, 0.5, "D5", 0.56),
         ...ticks(THIRD, WIN, 0.25, "D5", 0.6),
@@ -226,7 +226,7 @@ export const pendulum: Music = {
     },
     violas: {
       group: "violas",
-      level: 0.48,
+      level: 0.85,
       notes: [
         ...sing(bar(8), chordsUnder(8, WIN, "F4"), part(SONG, 0.62), {
           starts: { bites: 1.4 },
@@ -237,7 +237,7 @@ export const pendulum: Music = {
     },
     high: {
       group: "violins",
-      level: 0.3,
+      level: 0.55,
       notes: [
         ...sing(bar(16), chordsUnder(16, SECOND, "Bb5"), part(SONG, 0.5), {
           starts: { bites: 2 },
@@ -248,7 +248,7 @@ export const pendulum: Music = {
     },
     floor: {
       group: "celli",
-      level: 0.55,
+      level: 0.75,
       notes: sing(
         bar(SECOND + 8),
         held(BASS.slice(SECOND + 8, WIN), bar(WIN)),
@@ -274,6 +274,6 @@ export const pendulum: Music = {
 const { leg, part: partOf } = legsIn(BAR)
 export const pendulumWays = {
   bar: BAR,
-  ways: [partOf(0, 2.4), partOf(1, 1.9), partOf(2, 1.25)],
+  ways: [partOf(0, 2.2), partOf(1, 2.1), partOf(2, 1.25)],
   ends: { win: leg(WIN, 2.5, 1.9), fall: leg(FALL, 1.5, 2.2) },
 } as const

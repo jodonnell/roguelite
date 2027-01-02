@@ -58,9 +58,9 @@ const walk = {
 
 /** Who wins may change with the rules: `npm run sounds played` tells how each ended. */
 const GAMES: Readonly<Record<string, Game>> = {
-  "fight-stairs-won": { ...fight, part: 2, seed: 2, spent: 8000 },
-  "fight-heels-won": { ...fight, part: 1, seed: 1 },
-  "fight-one-note-fallen": { ...fight, part: 3, seed: 4, spent: 1500 },
+  "fight-pendulum-won": { ...fight, part: 2, seed: 2, spent: 8000 },
+  "fight-undertow-won": { ...fight, part: 1, seed: 1 },
+  "fight-pendulum-fallen": { ...fight, part: 3, seed: 4, spent: 1500 },
   "fight-open-tollcrab": {
     ...fight,
     part: 0,
