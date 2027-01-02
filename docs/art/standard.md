@@ -109,6 +109,10 @@ it is won. All else is calm: two or three colors for the far wall that are close
 - Walls never have the color of what one walks on: the hive was all gold, and nobody saw where it ended.
 - The light of a won window falls on whoever stands in it, by itself: `fallAt` in `scene.ts`. So a pane that `shines` colors
   heroes and things too. Give a room more than one color of light, and walking through it is worth it.
+- **Each part of the castle has a light of its own,** in all of its rooms, by itself: fire from below, the moon through tall windows,
+  the sun between slats, northern light, and writing that somebody reads. It is there when nothing is left to fight. It is `areaLight.ts`. So no room
+  paints any of these onto its walls. It falls on all but what is solid.
+- What is nearest to the eye is dark and out of focus (`soften.ts`): nothing sharp is ever in front, so nobody takes it for a floor.
 - The foot of a great window is calmer than the rest (`CALM` in `room.ts`), as somebody stands before it.
 - What one walks past in a fight has light behind it, not on it: the tablecloth in `giantTable.ts` glows, and foes
   are still brighter than it.
@@ -127,6 +131,17 @@ Reading comes first. One has to tell at a glance, in this order: what hurts, who
 | What holds                             | The lip of gold, the comb of ice, at full light                    | `LIP`, `ledge`; `combs.ts` for furniture  |
 | The room                               | Deep color, little light: its dark glass comes up, its bright down | by itself: `held` in `glass/scene.ts`     |
 | Furniture, jars, gates, lamps, friends | Half of their light or less, until the room is won                 | `hold(part)` with `heldTint` (`clear.ts`) |
+
+**The order of loudness.** Each line is quieter than the one above it, and never lies over it for longer than a blow takes:
+
+1. What hurts: shots, and a foe that winds up or strikes, whose own body turns red. Nothing is over it, and nothing else is red.
+2. Whoever fights: foes, and the one hero.
+3. The blow, where it lands, and the knack: bright for a moment, and gone. Large booms and sounds go out behind foes.
+4. What the hero brings along and what stays: finds, spells, quirks, clouds, fire on a foe. Behind foes, and always duller than they are.
+5. The room, its furniture, and the air.
+
+`npm run loud` measures all but the last line in the fullest fights of all nine heroes, and says what breaks it. Put new things of a
+hero into a layer with one of its names (`own spell` and the like in `view.ts`), or it doesn't see them.
 
 - **Dark is not gray.** Paint a room in its own colors, as if it were won. The fight takes light from it, and never color. Don't make
   it dark yourself, or it goes black.

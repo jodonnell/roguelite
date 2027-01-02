@@ -2,6 +2,7 @@ import type { Piece } from "./furniture/piece"
 import { tell } from "./furniture/piece"
 import { atHand } from "./atHand"
 import { CELL, ceilingAbove } from "./grid"
+import { wantsToTake } from "./hero"
 import { type Input, NO_INPUT } from "./input"
 import { pick } from "./random"
 import type { RoomName } from "./rooms"
@@ -151,7 +152,7 @@ export const heldInBasket = (run: Run, input: Input): Input => {
 const getIn = (run: Run, input: Input) => {
   const { hero } = run
   if (
-    hero.takeWait === 0 ||
+    !wantsToTake(hero) ||
     run.finds.offer ||
     hero.move !== "free" ||
     hero.thrown

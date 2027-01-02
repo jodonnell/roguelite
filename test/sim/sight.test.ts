@@ -129,3 +129,37 @@ describe("two that do something together", () => {
     }
   })
 })
+
+describe("where the picture is nearer", () => {
+  const seenFrom = (near: Run["near"]) => {
+    const run = meet("sloshpot", 0)
+    run.near = near
+    const { x, y } = run.hero
+    const isSeen = (aside: number) => isInSight({ x: x + aside, y }, run)
+    return Array.from({ length: SCREEN_WIDTH }, (_, i) => i).findLast(isSeen)
+  }
+
+  it("is seen less far", () => {
+    const all = ([0, 1, 2, 3] as const).map((near) => seenFrom(near) ?? 0)
+    expect(all).toEqual(all.toSorted((a, b) => b - a))
+    expect(new Set(all).size).toBe(all.length)
+  })
+
+  it("holds in a room of one screen too, but not in the hall of a lord", () => {
+    const run = newRun()
+    const room = run.rooms.findIndex(
+      ({ grid }, at) =>
+        grid[0].length === SCREEN_COLUMNS &&
+        at !== run.castle.boss &&
+        at !== run.castle.lodger,
+    )
+    const sees = (near: Run["near"]) => {
+      run.near = near
+      return isInSight({ x: run.hero.x + FAR, y: run.hero.y }, run)
+    }
+    run.at = room
+    expect([sees(0), sees(2)]).toEqual([true, false])
+    run.at = run.castle.boss
+    expect([sees(0), sees(2)]).toEqual([true, true])
+  })
+})

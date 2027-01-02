@@ -3,6 +3,7 @@ import { Container, Graphics, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL, cellAt, isSlope, isThin, slantAt } from "@/src/sim/grid"
 import { blowStats, swingPhase } from "@/src/sim/hero"
+import { highReach } from "@/src/sim/strike"
 import {
   farBetween,
   type Knot,
@@ -352,10 +353,18 @@ const createView = (sparks: Sparks): KnackView => {
     // Only her own rapier is thrust like this. What she finds has its own light.
     if (run.weapon) return
     const high = LUNGE_HEIGHTS[(swings - 1) % LUNGE_HEIGHTS.length]
-    const { facing, x, y } = hero
-    lunges.add({
+    const { facing, x, y, height, isHigh } = hero
+    const ahead = {
       from: { x: x + facing * 50, y: y - 50 },
       to: { x: x + facing * (stats.reach + 14), y: y - high },
+    }
+    const top = y - height / 2 - highReach(stats)
+    const over = {
+      from: { x: x + facing * 14, y: y - height },
+      to: { x: x + facing * 14, y: top - 14 },
+    }
+    lunges.add({
+      ...(isHigh ? over : ahead),
       wide: 13,
       colors: STEEL,
     })
