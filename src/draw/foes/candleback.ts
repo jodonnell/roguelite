@@ -43,7 +43,7 @@ const leg: Glass = [
 
 const flame: Glass = [
   {
-    points: [-9, 0, -10, -13, -2, -43, 9, -15, 9, -1, 0, 5],
+    points: [-11, 0, -13, -15, -2, -52, 12, -17, 11, -1, 0, 6],
     colors: ["#ff9a1e"],
     light: 1.7,
     outer: NO_LEAD,
@@ -61,11 +61,11 @@ const flame: Glass = [
 
 /** Where the candles stand, and how tall they are. */
 const CANDLES = [
-  [-66, -84, 16],
-  [-38, -112, 14],
-  [0, -128, 16],
-  [38, -116, 12],
-  [64, -88, 14],
+  [-66, -84, 22],
+  [-36, -112, 24],
+  [0, -126, 26],
+  [36, -116, 22],
+  [62, -88, 20],
 ] as const
 
 const flames = Object.fromEntries(
@@ -157,7 +157,7 @@ const drip = (x: number, from: number, to: number): Stroke[] => [
 
 /** A beetle that carries lit candles on its back, and runs people over. */
 export const candleback: FoeGlass = {
-  scale: 0.475,
+  scale: 0.62,
   trick: [0, 1, 2, 3, 4].map((i) => `flame${i}`),
   parts: {
     ...Object.fromEntries(
@@ -310,7 +310,7 @@ export const candleback: FoeGlass = {
     ...flames,
     head: {
       at: [32, -58],
-      nods: 0.16,
+      nods: 0.03,
       late: 0.12,
       glass: [
         {
@@ -392,8 +392,8 @@ export const candleback: FoeGlass = {
     strike: {
       pose: {
         all: { turn: 0.05, x: -5, wide: 0.05, tall: -0.04 },
-        head: { x: -6, y: 12, turn: 0.36 },
-        ...allFlames(() => ({ tall: 0.75, wide: 0.1 })),
+        head: { x: -12, y: 12, turn: 0.36 },
+        ...allFlames(() => ({ tall: 0.68, wide: 0.1 })),
       },
       steps: 5,
     },
@@ -401,9 +401,9 @@ export const candleback: FoeGlass = {
     rest: {
       pose: {
         shell: { y: 20 },
-        head: { x: -21, y: 18, turn: 0.2 },
+        head: { x: -24, y: 18, turn: 0.2 },
         ...allFlames(() => ({ tall: -0.62, wide: -0.35 })),
-        ...allLegs((i) => ({ turn: i < 2 ? 0.95 : -0.95, x: i < 2 ? -8 : 8 })),
+        ...allLegs((i) => ({ turn: i < 2 ? 0.95 : -0.85, x: i < 2 ? -8 : 2 })),
       },
       steps: 12,
       ease: easeOut,
@@ -435,8 +435,8 @@ export const candleback: FoeGlass = {
         turn: isCharging ? Math.cos(pace * 2) * 0.05 : 0,
         y: isCharging ? -Math.abs(Math.sin(pace)) * 14 : 0,
       },
-      shell: { tall: breath * (mood === "rest" ? 0.035 : 0.025) },
-      head: { turn: breath * 0.07, y: isCalm ? Math.sin(pace) * 2 : 0 },
+      shell: { tall: breath * (mood === "rest" ? 0.035 : 0.018) },
+      head: { turn: breath * 0.05, y: isCalm ? Math.sin(pace) * 2 : 0 },
       ...allLegs((i) => ({
         turn:
           mood === "rest"

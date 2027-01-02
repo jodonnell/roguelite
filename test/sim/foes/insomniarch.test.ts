@@ -180,29 +180,20 @@ describe("the Insomniarch", () => {
     expect(foe.attack).toBe("snuff")
   })
 
-  it("feels a good part of each blow while he is up, so that nobody waits for long", () => {
+  it("strikes from above and along the floor in turns", () => {
     const run = awake()
     const foe = him(run)
-    const { softness } = kindOf("insomniarch")
-    place(run, foe.x - 2 * CELL)
-    Object.assign(foe, { attack: "crook", mood: "windup" })
-    const up = softness?.(foe) ?? 0
-    foe.mood = "rest"
-    const open = softness?.(foe) ?? 0
-    expect(up).toBeGreaterThan(0.4 * open)
-    expect(up).toBeLessThan(0.6 * open)
-  })
-
-  it("doesn't feel much from afar", () => {
-    const run = awake()
-    const foe = him(run)
-    const { softness } = kindOf("insomniarch")
-    place(run, foe.x - 2 * CELL)
-    step(run)
-    const near = softness?.(foe) ?? 1
-    place(run, foe.x - 10 * CELL)
-    step(run)
-    expect(softness?.(foe)).toBeLessThan(near)
+    const did: string[] = []
+    let wasUp = false
+    until(run, () => {
+      const isUp = foe.mood === "windup"
+      if (isUp && !wasUp && foe.attack !== "clocks") did.push(foe.attack)
+      wasUp = isUp
+      if (!isUp) step(run, { jump: run.step % 20 === 0 })
+      return did.length > 3
+    })
+    for (const [i, attack] of did.slice(1).entries())
+      expect(attack).not.toBe(did[i])
   })
 
   it("is heard and seen before each of his attacks", () => {

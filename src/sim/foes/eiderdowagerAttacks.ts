@@ -73,7 +73,7 @@ const startOf = (foe: Foe, air: Air) =>
 const thud = (foe: Foe, run: Run) =>
   run.events.push({ type: "thud", x: foe.x, y: foe.y })
 
-const TUCK_FROM = 450
+const TUCK_FROM = 400
 const TUCK_FOLLOWS = 26
 const TUCK_SPEED = 30
 
@@ -89,7 +89,7 @@ const PILLOWS = 3
 /** Each hangs under her for so long before it falls, and harms nobody until then. */
 const PILLOW_WAITS = 20
 const PILLOW_STEPS = 40
-const PILLOWS_FROM = 390
+const PILLOWS_FROM = 310
 const PILLOW_ASIDE = 70
 const PILLOW_FOLLOWS = 6.5
 
@@ -105,7 +105,7 @@ const HONK_SIZE = 70
 const HIGH_HONK = 152
 
 /** Low enough to be jumped at, through all that she lets fall. */
-const MOULT_FROM = 330
+const MOULT_FROM = 280
 const MOULT_AWAY = 300
 const MOULT_STEPS = 90
 const DOWN_STEPS = 6
@@ -153,7 +153,7 @@ const leaveButtons = (foe: Foe, run: Run, air: Air) => {
     launch(run, {
       look: "button",
       size: BUTTON_SIZE,
-      damage: 23,
+      damage: 17,
       gravity: 0,
       x,
       y: y - foe.height / 2 + BUTTON_SIZE / 2,
@@ -240,7 +240,7 @@ const throwQuills = (foe: Foe, run: Run, count: number) => {
     launch(run, {
       look: "quill",
       size: 30,
-      damage: 23,
+      damage: 17,
       gravity: 0,
       x: from,
       y: y + 15,
@@ -358,7 +358,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "pillow",
           size: 64,
-          damage: 23,
+          damage: 17,
           gravity: 0.32,
           // She can't get over a corner, but it can be dropped into one.
           x: foe.x + clamp(way, -PILLOW_ASIDE, PILLOW_ASIDE),
@@ -424,7 +424,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "honk",
           size: HONK_SIZE,
-          damage: 23,
+          damage: 17,
           gravity: 0,
           x,
           y,

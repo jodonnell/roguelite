@@ -1,4 +1,3 @@
-import { boxOf } from "@/src/sim/body"
 import { draw, pick } from "@/src/sim/random"
 import { opened } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
@@ -40,22 +39,19 @@ type Phase = Readonly<{
   fresh: readonly string[]
   /** Then come any of these. */
   attacks: readonly string[]
-  /** What gets through to him while he is on his feet. */
-  yields: number
   /** He hits so many times as hard. */
   fury: number
 }>
 
-const HEALTH = 700
+const HEALTH = 1450
 /** Whoever goes this far has seen enough. */
 const SKIPS_AFTER = 110
 const SKIPS_FROM = 24
 const CRACK_STEPS = 56
-/** What a plunge from high up does to him then: so much more for each pixel. */
-const DEEP = 0.0032
-const DEEPEST = 0.5
-/** Half of the time, whoever stands near him gets the ring. */
-const KEEPS_AWAY = 65
+/** While he lies open a blow does so much more. */
+const OPEN_SOFT = 1.7
+/** Now and then, whoever stands near him gets the ring. */
+const KEEPS_AWAY = 30
 
 const PHASES: readonly Phase[] = [
   {
@@ -63,8 +59,7 @@ const PHASES: readonly Phase[] = [
     pace: 1,
     idleSteps: 10,
     fresh: ["heave", "ounces", "whirl"],
-    attacks: ["heave", "ounces", "heave"],
-    yields: 0.1,
+    attacks: ["heave", "ounces", "whirl"],
     fury: 1,
   },
   {
@@ -72,18 +67,16 @@ const PHASES: readonly Phase[] = [
     pace: 0.9,
     idleSteps: 7,
     fresh: ["leap", "ounces", "leap", "heave"],
-    attacks: ["leap", "ounces", "heave", "leap"],
-    yields: 0.1,
-    fury: 1.2,
+    attacks: ["leap", "ounces", "heave", "whirl"],
+    fury: 1.05,
   },
   {
     from: 0.34,
     pace: 0.8,
     idleSteps: 5,
-    fresh: ["leap", "leap", "hang", "leap"],
-    attacks: ["leap", "leap", "leap", "hang", "ounces"],
-    yields: 0.25,
-    fury: 1.5,
+    fresh: ["leap", "hang", "whirl", "leap"],
+    attacks: ["leap", "hang", "ounces", "whirl"],
+    fury: 1.1,
   },
 ]
 
@@ -139,16 +132,20 @@ const crack = (foe: Foe, run: Run) => {
 
 const chooseAttack = (foe: Foe, run: Run, phase: Phase) => {
   const { fresh, attacks } = turnsOf(foe) ?? phase
-  const next = opened(foe, run, fresh)[foe.turns] ?? pick(run, attacks)
+  const mayBe = (one: string) => one !== foe.solo && !isLacking(one, run)
+  const first = opened(foe, run, fresh)[foe.turns]
+  const isFirst = first && mayBe(first)
+  const next = isFirst ? first : pick(run, attacks.filter(mayBe))
   foe.turns += 1
   const isTooNear =
     foe.cracks < 2 && foe.turns > 1 && isInRing(foe, run) && !heftOf(foe).isUp
-  const attack = isTooNear && draw(run, 100) < KEEPS_AWAY ? "whirl" : next
-  return isLacking(attack, run) ? "heave" : attack
+  const isShooed = isTooNear && draw(run, 100) < KEEPS_AWAY
+  return isShooed && mayBe("whirl") ? "whirl" : next
 }
 
 const begin = (foe: Foe, run: Run, attack: string) => {
   foe.attack = attack
+  foe.solo = attack
   setMood(foe, "windup")
   setHeft(foe, { left: ATTACKS[attack].times?.[foe.cracks] ?? 1 })
   turnToHero(foe, run)
@@ -215,7 +212,7 @@ const act = (foe: Foe, run: Run) => {
       if (foe.attack === "over") {
         // Who is still there had better go now.
         antic(foe, run, "rises")
-        begin(foe, run, "heave")
+        begin(foe, run, chooseAttack(foe, run, phase))
         break
       }
       foe.attack = "ready"
@@ -228,8 +225,8 @@ const act = (foe: Foe, run: Run) => {
 /**
  * A boss: the counterweight of the moon, which fell from its hook long ago. He sits in
  * the scales of the weigh house, too heavy for all that was ever put in the other pan.
- * On his feet he is iron. Whoever comes down hard in that pan throws him up, and then
- * nothing hurts him like his own weight. Whenever he has come down he reels. And if somebody sends one of his little ones
+ * Whoever comes down hard in that pan throws him up, and then nothing hurts him like his
+ * own weight. Whenever he has come down he reels. And if somebody sends one of his little ones
  * home to him, he hugs it, and has no thought for anything else.
  */
 export const hundredwight: FoeKind = {
@@ -240,19 +237,13 @@ export const hundredwight: FoeKind = {
   health: HEALTH,
   fury: ({ cracks }) => PHASES[cracks].fury,
   weight: 100,
-  touch: 38,
+  touch: 28,
   gold: 240,
   isBoss: true,
   flies: true,
   parts: partsOf,
   isHarmless: (foe) => !isFalling(foe) && !isWhirling(foe),
-  yields(foe, kind) {
-    if (kind === "find") return 1
-    if (!isOpen(foe)) return PHASES[foe.cracks].yields
-    if (kind !== "plunge") return 1
-    const deep = Math.max(0, boxOf(foe).top - heftOf(foe).top)
-    return 1 + Math.min(DEEPEST, deep * DEEP)
-  },
+  softness: (foe) => (isOpen(foe) ? OPEN_SOFT : 1),
   opening(foe) {
     if (!isOpen(foe)) return null
     if (isHanging(foe)) return opensFor(HANG_STEPS - foe.moodSteps, HANG_STEPS)

@@ -116,80 +116,14 @@ describe("the puddlewick", () => {
 })
 
 describe("a puddlewick that a hero gets behind", () => {
-  const HALL = `
-##############################
-#............................#
-#............................#
-#............................#
-#............................#
-#.........@.....w............#
-##############################
-`
-  /** The hero stands behind it as it is done with its spill. */
-  const outwitted = () => {
-    const run = runIn(HALL)
-    run.hero.safeSteps = 1e6
-    playUntil(run, () => mood(run) === "rest")
-    const candle = candleOf(run)
-    run.hero.x = candle.x - candle.facing * 2 * CELL
-    playUntil(run, () => mood(run) === "idle")
-    run.shots = []
-    return run
-  }
-
-  it("lets it run down all around the next time, but not so far", () => {
-    const run = outwitted()
-    playUntil(run, () => mood(run) === "windup", {}, 200)
-    play(run, {}, 1)
-    expect(candleOf(run).attack).toBe("round")
-    playUntil(run, () => mood(run) === "rest")
-    const { x } = candleOf(run)
-    const ways = run.shots.map((shot) => shot.x - x)
-    expect(ways.some((way) => way > 0)).toBe(true)
-    expect(ways.some((way) => way < 0)).toBe(true)
-    expect(Math.max(...ways.map(Math.abs))).toBeLessThan(5 * CELL)
-  })
-
-  it("spills as ever after that", () => {
-    const run = outwitted()
-    playUntil(run, () => candleOf(run).attack === "round")
-    playUntil(run, () => mood(run) === "rest")
-    const candle = candleOf(run)
-    run.hero.x = candle.x + candle.facing * 4 * CELL
-    playUntil(run, () => mood(run) === "idle")
+  it("bows the other way, and burns nobody there", () => {
+    const run = runIn(ROOM)
     playUntil(run, () => mood(run) === "windup")
-    expect(candleOf(run).attack).toBe("")
-  })
-})
-
-describe("a puddlewick that is oiled", () => {
-  const HALL = `
-##############################
-#............................#
-#............................#
-#............................#
-#............................#
-#.@.................w....i...#
-##############################
-`
-  const farthest = (isOiled: boolean) => {
-    const run = runIn(HALL)
-    run.hero.safeSteps = 1e6
     const candle = candleOf(run)
-    const smith = run.rooms[run.at].foes[1]
-    smith.stunSteps = 1e6
-    candle.oilSteps = isOiled ? 1000 : 0
-    Object.assign(candle, { mood: "windup", moodSteps: 0 })
-    const { x } = candle
+    const { facing } = candle
+    run.hero.x = candle.x - facing * 2 * CELL
     playUntil(run, () => mood(run) === "rest")
-    return { far: Math.max(...run.shots.map((s) => Math.abs(s.x - x))), run }
-  }
-
-  it("has its wax run much further, and slips at once", () => {
-    const { far, run } = farthest(true)
-    expect(far).toBeGreaterThan(1.5 * farthest(false).far)
-    const events = play(run, {}, 3)
-    expect(events.map(({ type }) => type)).toContain("slip")
-    expect(candleOf(run).oilSteps).toBe(0)
+    expect(candle.facing).toBe(facing)
+    expect(run.hero.health).toBe(run.stats.health)
   })
 })

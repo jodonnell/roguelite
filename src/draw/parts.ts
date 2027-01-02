@@ -20,9 +20,9 @@ const LOOKS: readonly [Look, ...Look[]] = [
     glass: ["#8a4a3e", "#9a5a3e", "#7a3f4a"],
     light: ["#ffc25a", "#ffa94a", "#ffd886"],
   },
-  // Moonlight on plush, and what grows in it
+  // A library at midnight
   {
-    moods: ["night", "glasshouse"],
+    moods: ["night"],
     glass: ["#2c4aa4", "#33589e", "#363f98"],
     light: ["#8ad4ff", "#a4e0ff", "#c4e6ff"],
   },
