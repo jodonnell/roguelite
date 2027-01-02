@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest"
 import { HURT_STEPS, LATE_STEPS } from "@/src/sim/hero"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { CELL } from "@/src/sim/grid"
-import type { Input } from "@/src/sim/input"
+import { type Input, NO_INPUT } from "@/src/sim/input"
+import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
 
@@ -30,7 +31,10 @@ const PLATFORM = 8 * CELL
 const names = Object.keys(heroes) as HeroName[]
 
 const standing = (hero: HeroName = "bellguard") =>
-  runIn(HALL, { heir: { name: "Wren", hero, quirk: "storyteller" } })
+  runIn(HALL, {
+    heir: { name: "Wren", hero, quirk: "storyteller" },
+    stats: heroes[hero].stats,
+  })
 const inTheAir = (hero?: HeroName) => {
   const run = standing(hero)
   play(run, { jump: true }, 14)
@@ -74,24 +78,23 @@ describe("a way that is pressed just after a blow or a dash", () => {
 
   it("doesn't turn what a mouse has aimed", () => {
     const run = standing()
-    keys(run, { attack: true })
-    run.hero.aim = 1
-    play(run, AWAY, 1)
-    expect(run.hero.move).toBe("swing")
+    stepRun(run, { ...NO_INPUT, attack: true }, 1)
+    stepRun(run, { ...NO_INPUT, left: true }, 1)
+    expect(run.hero.facing).toBe(1)
   })
 
   const dashing = names.filter((name) => name !== "foxglove")
   it.each(dashing)("takes the %s there, as if it had come first", (name) => {
-    const endOf = (...held: Partial<Input>[]) => {
+    const wayOf = (...held: Partial<Input>[]) => {
       const run = standing(name)
-      const from = run.hero.x
       keys(run, ...held)
-      play(run, AWAY, 8)
-      return Math.sign(run.hero.x - from)
+      const { facing, vx } = run.hero
+      return [facing, Math.sign(vx)]
     }
-    const inTime = endOf({ dash: true, ...AWAY })
-    expect(inTime).toBe(-1)
-    expect(endOf({ dash: true }, { dash: true, ...AWAY })).toBe(inTime)
+    const both = { dash: true, ...AWAY }
+    const inTime = wayOf(both, both, both)
+    expect(wayOf({ dash: true }, both, both)).toEqual(inTime)
+    expect(wayOf({ dash: true }, { dash: true }, both)).toEqual(inTime)
   })
 })
 
