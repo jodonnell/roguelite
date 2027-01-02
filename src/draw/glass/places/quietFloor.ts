@@ -191,7 +191,7 @@ const wall = (options: WallOptions) => {
     // By turns higher and lower
     const from = y + height - 640 - (i % 2) * (LAMPS_APART / 2)
     for (let lampAt = from; lampAt > y + 160; lampAt -= LAMPS_APART)
-      if (isOpen(at, lampAt - 60) && isOpen(at, lampAt + 150))
+      if ([-120, -60, 0, 150].every((down) => isOpen(at, lampAt + down)))
         lamp(cut, at, lampAt)
   }
 }
