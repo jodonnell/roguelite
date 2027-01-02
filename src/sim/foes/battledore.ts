@@ -210,7 +210,7 @@ export const battledore: FoeKind = {
   mark: "q",
   width: WIDTH,
   height: 214,
-  health: 42,
+  health: 30,
   weight: 1,
   touch: 10,
   flies: true,

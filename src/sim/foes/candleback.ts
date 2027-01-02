@@ -108,7 +108,7 @@ export const candleback: FoeKind = {
   mark: "c",
   width: WIDTH,
   height: HEIGHT,
-  health: 36,
+  health: 28,
   weight: 1,
   touch: 18,
   gold: 9,

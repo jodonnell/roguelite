@@ -240,7 +240,7 @@ export const rodomontade: FoeKind = {
   mark: "D",
   width: WIDTH,
   height: HEIGHT,
-  health: 46,
+  health: 40,
   // It is bolted to a slate, and no blow stops it.
   weight: 6,
   touch: 17,

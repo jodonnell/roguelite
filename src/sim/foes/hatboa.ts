@@ -177,7 +177,7 @@ export const hatboa: FoeKind = {
   mark: "H",
   width: WIDTH,
   height: HEIGHT,
-  health: 36,
+  health: 26,
   weight: 1.7,
   touch: 16,
   gold: 12,

@@ -156,7 +156,7 @@ export const slipsmith: FoeKind = {
   mark: "i",
   width: WIDTH,
   height: HEIGHT,
-  health: 34,
+  health: 24,
   weight: 1,
   touch: 10,
   gold: 15,

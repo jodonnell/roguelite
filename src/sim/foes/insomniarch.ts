@@ -22,7 +22,7 @@ type Phase = Readonly<{
   speed: number
 }>
 
-const HEALTH = 1540
+const HEALTH = 1400
 const HEIGHT = 390
 /** As he lies on his face he is only so high. */
 const FLAT_HEIGHT = 170

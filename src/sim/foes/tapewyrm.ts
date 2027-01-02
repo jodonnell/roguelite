@@ -225,7 +225,7 @@ export const tapewyrm: FoeKind = {
   mark: "y",
   width: WIDTH,
   height: HEIGHT,
-  health: 42,
+  health: 30,
   weight: 1.8,
   touch: 16,
   gold: 13,
