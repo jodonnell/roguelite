@@ -47,7 +47,10 @@ const SOUP = { asides: [0, 260, -260], apart: 9, flies: 62 }
 
 /** So high he hangs over the hero, where a jump still gets at him. */
 const AIR = { up: 3.1 * CELL, rises: 26, speed: 4.8, sinks: 24 }
-const DROPS = { count: 6, apart: 24, flies: 40 }
+/** Two of them are soup, so that it is no good to stay where one is. */
+const DROPS = ["plate", "broth", "plate", "plate", "broth", "plate"] as const
+const DROPS_APART = 26
+const DROP_FLIES = 42
 
 /** What goes to and fro takes so long for each way, however near the two are. */
 const RALLY = [54, 50, 46]
@@ -119,20 +122,21 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** And the one that goes to and fro. */
   tray: volley("tray"),
   pudding: volley("pudding"),
-  /** To run from: he hangs over the hero, and lets go of plate after plate. */
+  /** To run from: he hangs over the hero, and lets go of dish after dish. */
   above: {
     windupSteps: 50,
     strike(foe, run) {
       const { moodSteps } = foe
-      const last = AIR.rises + DROPS.count * DROPS.apart
-      const isSinking = moodSteps > last
+      const last = AIR.rises + DROPS.length * DROPS_APART
+      const isSinking = moodSteps >= last
       riseTo(foe, isSinking ? 0 : AIR.up)
       const far = run.hero.x - foe.x
       foe.vx = Math.sign(far) * Math.min(AIR.speed, Math.abs(far) / 10)
       const since = moodSteps - AIR.rises
-      if (since >= 0 && since % DROPS.apart === 0 && !isSinking) {
+      if (since >= 0 && since % DROPS_APART === 0 && !isSinking) {
         const from = { x: foe.x, y: foe.y - 20 }
-        serve(run, "plate", from, { x: foe.x, y: foe.homeY }, DROPS.flies)
+        const to = { x: foe.x, y: foe.homeY }
+        serve(run, DROPS[since / DROPS_APART], from, to, DROP_FLIES)
         antic(foe, run, "serves")
       }
       return moodSteps >= last + AIR.sinks
