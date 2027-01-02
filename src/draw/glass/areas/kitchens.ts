@@ -181,6 +181,21 @@ const kettle = (
     light,
     cut: strips(0.9 * way, 70),
   })
+  // It is nearly on the boil.
+  for (const [right, up, wide] of [
+    [1.84, 0.84, 0.1],
+    [1.66, 1.12, 0.15],
+    [1.86, 1.46, 0.2],
+  ])
+    cut(
+      ellipse(
+        x + way * right * size,
+        y - up * size,
+        wide * size * 1.3,
+        wide * size,
+      ),
+      { colors: ["#c8a890", "#bc9c86"], light: 0.34, unlit: 0.4, lead: 3 },
+    )
   const handle = Array.from({ length: 9 }, (_, i) => {
     const turn = Math.PI + (i / 8) * Math.PI
     return [
