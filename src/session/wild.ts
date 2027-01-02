@@ -1,18 +1,11 @@
 import type { HeroName } from "@/src/sim/heroes"
 import { createLegacy, type Legacy } from "@/src/sim/legacy"
-import { isWildName, type WildName } from "@/src/sim/wild/wild"
 import { type SaveStorage, saveLegacy } from "./save"
 
 /*
- * What an idea that is only tried out begins with: a save of its own, so that the real
- * one is left alone, and a family that has been in the castle for some time.
+ * What is only tried out begins with a save of its own, so that the real one is left
+ * alone, and a family that has been in the castle for some time.
  */
-
-/** Which idea the address asks for, if it asks for one: `/?debug&fun=again`. */
-export const wildIn = (query: URLSearchParams): WildName | undefined => {
-  const name = query.has("debug") ? query.get("fun") : null
-  return isWildName(name) ? name : undefined
-}
 
 const WENT: readonly (readonly [string, HeroName, number])[] = [
   ["Barnaby Underbell", "bellguard", 0],
@@ -42,7 +35,7 @@ const triedFamily = (seed: number): Legacy => ({
 
 export const wildStorage = (
   storage: SaveStorage,
-  name: WildName | "oomph",
+  name: "oomph",
   seed: number,
 ): SaveStorage => {
   const own: SaveStorage = {

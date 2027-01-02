@@ -39,7 +39,6 @@ import { openReplayStore } from "./src/session/replay/store"
 import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
-import { wildIn, wildStorage } from "./src/session/wild"
 import { isFunName } from "./src/sim/fun/fun"
 import { goToHall } from "./src/sim/hidden/lay"
 import { createSound } from "./src/sound/sound"
@@ -65,25 +64,22 @@ const startGame = async () => {
   const seed = Number(query.get("seed") ?? Date.now())
   const wanted = query.has("debug") ? query.get("fun") : null
   const fun = isFunName(wanted) ? wanted : null
-  const wild = wildIn(query)
   const kin = kinFrom(query)
   const oomph = oomphIn(query)
   chooseOomph(oomph)
   const stopLonger = oomph && query.has("stop") ? createLongStop() : null
   const storageOfIdea = () => {
     if (fun) return funStorage(storage, fun, seed)
-    if (wild) return wildStorage(storage, wild, seed)
     if (kin) return kinStorage(storage, kin, seed)
     return oomph ? oomphStorage(storage, seed) : storage
   }
   const game = createGame({
     storage: storageOfIdea(),
     seed,
-    wild,
     kin,
     today,
     // What is only tried out isn't written down.
-    recorder: fun || wild || kin || oomph ? undefined : recorder,
+    recorder: fun || kin || oomph ? undefined : recorder,
     ...(fun && { fun: { name: fun, hero: heroAsked(query.get("hero")) } }),
     // Written there by vite.config.ts.
     version:

@@ -49,7 +49,6 @@ import { readBack, writeDown } from "@/src/sim/writeDown"
 import type { Run } from "@/src/sim/state"
 import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import type { WildName } from "@/src/sim/wild/wild"
 import { type Buttons, NO_BUTTONS } from "./buttons"
 import { hurryOn, type Tale, taleOf } from "./belfry"
 import type { DebugChoice } from "./debug"
@@ -210,8 +209,6 @@ type GameOptions = Readonly<{
   recorder?: Recorder
   /** The version of the rules, as a run that was kept goes on only by its own. */
   version?: string
-  /** An idea that is only tried out: see `src/sim/wild/`. */
-  wild?: WildName
   /** An idea that is only tried out: see `src/sim/kin/`. */
   kin?: KinName
   /** An idea that is only tried out: see `src/sim/fun/`. */
@@ -280,7 +277,6 @@ export const createGame = ({
   today = () => "2031-04-09",
   recorder,
   version = "",
-  wild,
   kin,
   fun,
 }: GameOptions): Game => {
@@ -406,7 +402,6 @@ export const createGame = ({
       known: from.family.length > 0 ? from.folk : undefined,
       lore: from.lore,
       isBySmallDoor,
-      ...(wild && { wild }),
       ...(kin && { kin: kinPlanFor(from, heir, kin) }),
       ...(fun && { fun: fun.name }),
       ...more,

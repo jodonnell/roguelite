@@ -130,8 +130,6 @@ import { beginTricks, hearBought, stepBought } from "./tricks/bought"
 import type { Levels } from "./upgrades"
 import { stepPassing, stepWay } from "./way"
 import type { WeaponName } from "./weapons"
-import { beginWild, stepWild } from "./wild"
-import { createWild, type WildName } from "./wild/wild"
 
 type RunOptions = Readonly<{
   random: number
@@ -190,8 +188,6 @@ type RunOptions = Readonly<{
   hoard?: Hoard
   /** Who has the hat and half of the gold of the heir before. */
   luck?: Luck
-  /** An idea that is only tried out. */
-  wild?: WildName
   /** An idea that is only tried out, and who of the family is in it. */
   kin?: KinPlan
   /** An idea that is only tried out. */
@@ -245,7 +241,6 @@ export const startRun = ({
   holds: wanted,
   hoard,
   luck = NO_LUCK,
-  wild: tried,
   kin,
   fun,
 }: RunOptions): Run => {
@@ -348,7 +343,6 @@ export const startRun = ({
   const place = (!isByMark && placeAcross(first, door)) || start
   if (left && !before) leaveBehind(court, first, place, door, left)
   const cannotFall = isSafe ?? before?.cannotFall
-  const wild = before?.wild ?? (tried && createWild(tried))
   const run: Run = {
     random: keeper.random,
     step: 0,
@@ -417,7 +411,6 @@ export const startRun = ({
     felledWith: null,
     events: [],
     ...(cannotFall && { cannotFall }),
-    ...(wild && { wild }),
     ...(fun && { fun: createFun(fun) }),
   }
   run.hero.facing = place.x < door.box.left ? 1 : -1
@@ -449,7 +442,6 @@ export const startRun = ({
   // Nor does anything depend on this one.
   placeLucky(run, before ? luckOf(before) : luck, before?.lucky)
   beginTricks(run)
-  beginWild(run)
   placeKin(run, kin, before?.kin)
   if (isFirst) layFirstCake(run)
   if (beginsAt) beginAt(run, beginsAt)
@@ -559,7 +551,6 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepLordDoors(run)
   stepHunter(run)
   stepLucky(run)
-  stepWild(run)
   stepKin(run)
   stepWay(run)
   stepSiege(run)

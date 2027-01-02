@@ -49,7 +49,6 @@ import type { Trap } from "./traps/trap"
 import type { Levels, UpgradeName } from "./upgrades"
 import type { Way } from "./way"
 import type { WeaponName } from "./weapons"
-import type { Wild } from "./wild/wild"
 
 /** A room as it is now. It stays so while the hero is elsewhere. */
 export type Room = {
@@ -220,8 +219,6 @@ export type Run = {
   felledWith: ShotLook | "attack" | "touch" | null
   /** Nothing fells the hero: see `debug.ts`. The plain game has none of that. */
   cannotFall?: boolean
-  /** An idea that is only tried out: see `wild/`. The plain game has none. */
-  wild?: Wild
   /** An idea that is only tried out: see `fun/`. The plain game has none. */
   fun?: Fun
   /** What happened in the last step. */

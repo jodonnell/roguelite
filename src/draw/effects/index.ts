@@ -26,7 +26,6 @@ import { traps } from "./traps"
 import { spells } from "./spells"
 import { upgrades } from "./upgrades"
 import { weapons } from "./weapons"
-import { wild } from "./wild"
 
 const nothing = () => {}
 const AVENGED = ["#ffd45a", "#fff3b0", "#f0a030"]
@@ -57,7 +56,6 @@ const shows: Shows = {
   ...spells,
   ...upgrades,
   ...weapons,
-  ...wild,
   // They are heard, or seen in the hero and on the cards.
   swing: nothing,
   sweep({ what }, { shakeBy }) {

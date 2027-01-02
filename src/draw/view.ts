@@ -83,7 +83,6 @@ import { createTricksView } from "./upgrades/tricks"
 import { turns } from "./turns"
 import { createThornsView } from "./thorns/view"
 import { createWornView } from "./upgrades/worn"
-import { createWildView } from "./wild"
 
 type View = Readonly<{
   /** Called when there is a graphics card again, after it was taken away. */
@@ -167,7 +166,6 @@ export const createView = (
   const plate = createPlate()
   const greeting = createGreetingView()
   const lucky = createLuckyView()
-  const wild = createWildView(hands)
   const kin = createKinView(hands)
   const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
@@ -263,7 +261,6 @@ export const createView = (
     },
     { view: foes.over },
     { view: lucky.head },
-    { view: wild.behind },
     { view: shots.view },
     createThornsView(hands.comfort),
     {
@@ -336,11 +333,6 @@ export const createView = (
     { view: folk.words },
     homeward,
     createBellWords(hands),
-    {
-      view: wild.before,
-      step: wild.step,
-      draw: (now, alpha) => wild.draw(now, alpha, seen),
-    },
     {
       view: kin.front,
       step: kin.step,
