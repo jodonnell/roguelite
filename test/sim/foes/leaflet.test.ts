@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { crown } from "@/src/sim/champions/crown"
 import { CELL } from "@/src/sim/grid"
-import { SIGN_AT } from "@/src/sim/foes/leaflet"
+import { leaflet as kind, SIGN_AT } from "@/src/sim/foes/leaflet"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { launch } from "@/src/sim/shots"
 import { createFoe } from "@/src/sim/stepFoes"
@@ -100,6 +100,21 @@ describe("a heap of leaflets", () => {
     expect(waits.length).toBeGreaterThan(5)
     expect(new Set(waits).size).toBe(1)
   })
+})
+
+describe("a leaflet that takes aim", () => {
+  it.each([-1, 1] as const)(
+    "can be hit where it leans back to, facing %i",
+    (facing) => {
+      const leaflet = createFoe("leaflet", 1, 10 * CELL, 5 * CELL)
+      Object.assign(leaflet, { facing, mood: "windup" })
+      const behind = (moodSteps: number) => {
+        const [{ box }] = kind.parts?.({ ...leaflet, moodSteps }) ?? []
+        return facing > 0 ? leaflet.x - box.left : box.right - leaflet.x
+      }
+      expect(behind(SIGN_AT)).toBeGreaterThan(behind(SIGN_AT - 1))
+    },
+  )
 })
 
 describe("a leaflet and fire", () => {

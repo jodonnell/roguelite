@@ -155,11 +155,16 @@ const aim = (foe: Foe, run: Run) => {
 }
 
 /** Unfolded, or stuck on its head, it is larger than a bird, and can be hit there too. */
-const unfolded = ({ mood, x, y, width, height }: Foe): readonly Part[] => {
+const unfolded = (foe: Foe): readonly Part[] => {
+  const { mood, moodSteps, facing, x, y, width, height } = foe
   if (mood !== "windup" && mood !== "rest") return []
+  // At its last sign it is drawn back, as far as it goes.
+  const behind =
+    mood === "windup" && moodSteps >= SIGN_AT ? width * 1.55 : width * 1.2
+  const ahead = width * 1.2
   const box = {
-    left: x - width * 1.2,
-    right: x + width * 1.2,
+    left: x - (facing > 0 ? behind : ahead),
+    right: x + (facing > 0 ? ahead : behind),
     top: y - height * 1.7,
     bottom: y,
   }

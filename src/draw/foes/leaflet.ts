@@ -571,7 +571,7 @@ export const leaflet: FoeGlass = {
           pose: {
             ...asDart,
             ...braced,
-            page: { x: -25, y: 14, turn: -0.4, wide: -0.06, tall: 0.55 },
+            page: { x: -68, y: 0, turn: -0.72, wide: 0.5, tall: 0.4 },
             dart: {},
             tip: { wide: 0.25, tall: 0.3 },
             eyes: { x: -14, y: -14, wide: -0.02, tall: -0.34 },
@@ -696,7 +696,8 @@ export const leaflet: FoeGlass = {
     const pitch =
       mood === "strike" && !isTrick(foe)
         ? moodSteps < 1
-          ? -PITCH
+          ? // It is still laid back as it was when it took aim.
+            -PITCH / 3
           : clamp(Math.atan2(down, Math.abs(ahead) + 3), -PITCH, PITCH)
         : 0
     // Still, but not dead: paper that is held too tight.
