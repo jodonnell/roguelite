@@ -7,7 +7,7 @@ import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
 import { redHalo, type TrapLook, warningOf } from "./figure"
-import { smooth } from "../between"
+import { clamp01, smooth } from "../between"
 import { EDGE, EMBER } from "../danger/hot"
 
 const NIGHT = "#1a0a2c"
@@ -103,6 +103,9 @@ const cushion: Glass = [
   })),
 ]
 
+/** The edge of the heat that goes along the thread is so soft. */
+const CREEPS = 160
+
 /** The thread, on from the needle, and behind it as the stitches that it has made. */
 const drawThread = (g: Graphics, { order }: Trap, at: number, heat: number) => {
   const last = order.length / 2 - 1
@@ -111,7 +114,9 @@ const drawThread = (g: Graphics, { order }: Trap, at: number, heat: number) => {
     // Each second bit is on the other side of the cloth.
     if (isPast(i) && i % 3 === 2) continue
     const [x, y, toX, toY] = order.slice(i * 2, i * 2 + 4)
-    const near = 1 - Math.min(1, Math.max(0, (i * GAP - at) / 300))
+    // It gets hot from the needle on, until all of its way is, as its other end is far off.
+    const reached = at + heat * (last * GAP - at + CREEPS)
+    const near = clamp01((reached - i * GAP) / CREEPS)
     const isHot = !isPast(i) && heat > 0 && near > 0
     for (const [color, width, alpha] of [
       [INK, 11, isPast(i) ? 0.55 : 0.9],

@@ -69,6 +69,12 @@ export const drawCrumbs = (
 const PUFFS_APART = 110
 const DUST = "#cdbfae"
 const PUFF_LASTS = 30
+/** A puff is three round ones: how far aside and up each is, and how large. */
+const CLOUD = [
+  [-0.9, 0, 0.6],
+  [0, 0.35, 0.85],
+  [0.9, 0, 0.55],
+] as const
 
 /** Dust that goes along the floor, in front of what is about to come that way. */
 export const drawDust = (
@@ -81,46 +87,65 @@ export const drawDust = (
   if (part <= 0) return
   const count = Math.min(12, 3 + Math.round(long / PUFFS_APART))
   const strong = Math.min(1, part * 2.5)
-  for (let i = 0; i < count; i += 1) {
+  const puffs = Array.from({ length: count }, (_, i) => {
     const age = (time / PUFF_LASTS + scatter(i, 2)) % 1
     // The cloud gets on with the wind-up, and each puff goes a little way with it.
     const far = long * Math.min(1, part * 1.4) * ((i + 0.6 * age) / count)
-    const size = (9 + 13 * Math.sin(age * Math.PI)) * (0.6 + 0.4 * part)
-    g.circle(x + way * far, y - 7 - 20 * age, size)
-      .fill({ color: DUST, alpha: 0.85 * strong * (1 - age) })
-      .stroke({ color: INK, width: 2.5, alpha: 0.7 * strong * (1 - age) })
-  }
+    const size = 17 * Math.sin(age * Math.PI) * strong
+    return { x: x + way * far, y: y - 4 - 10 * age, size }
+  })
+  // All of its edge lies behind, so those that touch are one cloud.
+  for (const [color, more] of [
+    [INK, 3],
+    [DUST, 0],
+  ] as const)
+    for (const puff of puffs) {
+      if (puff.size < 3) continue
+      for (const [aside, up, much] of CLOUD)
+        g.circle(
+          puff.x + aside * puff.size,
+          puff.y - up * puff.size,
+          puff.size * much + more,
+        )
+      g.fill({ color, alpha: 0.9 })
+    }
 }
-
 const STEAM = "#fff4dc"
-const BITS = 14
+const WISPS_APART = 75
+const WISP_LASTS = 50
+const BITS = 10
 
-/** A wisp of steam that gets as high as what comes out there. */
+/** Wisps of steam that get as high as what comes out there. */
 export const drawSteam = (
   g: Graphics,
   { x, top, bottom }: Readonly<{ x: number; top: number; bottom: number }>,
   part: number,
   time: number,
 ) => {
+  if (part <= 0) return
   const high = (bottom - top) * clamp01(part * 1.6)
-  const at = (i: number): [number, number] => {
-    const up = i / BITS
-    return [
-      x + Math.sin(time / 7 - up * 9) * 13 * Math.sqrt(up),
-      bottom - high * up,
-    ]
-  }
-  // One ribbon, which is broad and dim at its top.
-  for (let i = 0; i < BITS; i += 1) {
-    const up = i / BITS
-    g.moveTo(...at(i))
-      .lineTo(...at(i + 1))
-      .stroke({
-        color: STEAM,
-        width: 7 + 11 * up,
-        alpha: 0.6 * Math.min(1, part * 3) * (1 - up) ** 0.8,
-        cap: "round",
-      })
+  const count = Math.max(2, Math.round(high / WISPS_APART))
+  const long = Math.min(120, high * 0.7)
+  for (let i = 0; i < count; i += 1) {
+    const age = (time / WISP_LASTS + i / count + scatter(x, 3)) % 1
+    const from = bottom - (high - long) * age
+    const wide = 5 + 9 * age
+    const at = (bit: number, side: number) => {
+      const up = bit / BITS
+      const bend = Math.sin(up * 6 - time / 9 + i * 2) * 11 * (0.4 + up)
+      return [
+        x + bend + side * wide * Math.sin(Math.PI * up) * (1.3 - 0.6 * up),
+        from - long * up,
+      ]
+    }
+    const bits = Array.from({ length: BITS + 1 }, (_, bit) => bit)
+    g.poly([
+      ...bits.flatMap((bit) => at(bit, 1)),
+      ...bits.toReversed().flatMap((bit) => at(bit, -1)),
+    ]).fill({
+      color: STEAM,
+      alpha: 0.6 * Math.min(1, part * 3) * Math.sin(Math.PI * age),
+    })
   }
 }
 
@@ -144,8 +169,8 @@ export const drawScraps = (
     const alpha = 1 - age ** 3
     g.poly(
       [0, 1.9, 3.1, 5].flatMap((at) => [
-        x + Math.cos(turn + at) * 10,
-        y + Math.sin(turn + at) * 7,
+        x + Math.cos(turn + at) * 16,
+        y + Math.sin(turn + at) * 11,
       ]),
     )
       .fill({ color, alpha })

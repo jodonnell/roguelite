@@ -28,7 +28,7 @@ const DARK = ["#2a1a3c"]
 const WHEEL = 14
 /** The shapes are so much smaller than it is. */
 const SCALE = 1.36
-const STRIP = 30
+const STRIP = 130
 
 /** Its body, looking to the right. It stands on 0. */
 const body = cutGlass((cut) => {
@@ -169,7 +169,7 @@ export const toyRam: FurnitureLook = dimmed({
         const home = { x: piece.homeX, y: piece.homeY }
         const long = farthest(piece, grid, way) + W
         // It scrapes, and the dust flies out ahead of it, up a slope too.
-        for (let at = STRIP; at < long; at += STRIP) {
+        for (let at = W; at < long; at += STRIP) {
           const comes = clamp01(part * 1.6 - at / long)
           const ahead = piece.homeX + way * at
           const floor = walkTo(grid, home, ahead) ?? piece.homeY

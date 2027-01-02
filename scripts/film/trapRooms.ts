@@ -18,7 +18,7 @@ import { inRoom, type Press, type Scene } from "./stage"
 const WAYS: readonly Press[] = [
   () => ({}),
   (at) => ({ jump: at % 50 < 12 }),
-  (at) => ({ attack: at % 40 < 3 }),
+  (at) => ({ attack: at % 80 >= 40 && at % 80 < 43 }),
   (at) => ({ right: at % 120 < 60, left: at % 120 >= 60 }),
 ]
 const WAITS = 300
@@ -26,6 +26,9 @@ const WAITS = 300
 const BEFORE = 30
 const AFTER = 50
 const EACH = 3
+
+/** What these do is seen only from near the middle of their large rooms. */
+const NEAR: Partial<Record<TrapName, number>> = { mirror: 5, needle: 9 }
 
 const roomOf = (kind: TrapName) =>
   (Object.keys(rooms) as RoomName[]).find((name) =>
@@ -60,7 +63,23 @@ const filmOf = (kind: TrapName) => (): Scene => {
     Object.assign(here, { foes: [], props: [], pieces: [] })
     for (const trap of here.traps) trap.isAsleep = false
   }
-  const plans = trapsOf(rooms[room]).filter((plan) => plan.kind === kind)
+  const near = NEAR[kind]
+  const plans = trapsOf(rooms[room])
+    .filter((plan) => plan.kind === kind)
+    .map((plan) => {
+      if (!near) return plan
+      const [column, row] = plan.far ?? [
+        plan.column + Math.floor(plan.columns / 2),
+        plan.row + Math.floor(plan.rows / 2),
+      ]
+      return {
+        ...plan,
+        column: column - near,
+        row: row - near,
+        columns: 2 * near,
+        rows: 2 * near,
+      }
+    })
   for (const press of WAYS) {
     for (const { column, row, columns, rows } of plans) {
       for (let y = row + rows; y > row; y -= 3) {
