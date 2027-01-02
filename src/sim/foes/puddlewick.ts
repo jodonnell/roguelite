@@ -79,10 +79,10 @@ export const spill = (foe: Foe, run: Run, count: number, way: Direction) => {
  * burns there. The nearest are for whoever still stands where they struck from.
  */
 const LAST_DROPS = [-320, -118, 118, 320]
-const DROP_STEPS = 46
+const DROP_STEPS = 60
 /** They hang where it was for a moment, so that the blow that felled it doesn't cut them. */
 const DROPS_HANG = 14
-const DROP_GRAVITY = 0.62
+const DROP_GRAVITY = 0.36
 const DROP_DAMAGE = 12
 
 const spatter = (foe: Foe, run: Run) => {

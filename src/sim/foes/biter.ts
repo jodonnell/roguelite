@@ -20,9 +20,9 @@ const HOVER_ABOVE = 150
 const NOTICES = 800
 const LUNGES_FROM = 440
 const IDLE_STEPS = 45
-const WINDUP_STEPS = 34
+const WINDUP_STEPS = 44
 /** From here on in the wind-up it aims no more: there is time to step aside. */
-const AIMED_STEPS = 24
+const AIMED_STEPS = 32
 const LUNGE_SPEED = 17
 const LUNGE_STEPS = 28
 const REST_STEPS = 44
@@ -40,7 +40,7 @@ const AT_POT = 30
 /** Then it takes a moment before it lunges. */
 const DIPPED_STEPS = 20
 const DROP_EVERY = 7
-const DROP = { look: "blot", size: 26, damage: 9, gravity: 0.4 } as const
+const DROP = { look: "blot", size: 26, damage: 9, gravity: 0.24 } as const
 
 const flyTo = (foe: Foe, x: number, y: number) =>
   flyBy(foe, x, y, HOVER_SPEED, HOVER_ACCELERATION)

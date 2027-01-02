@@ -16,8 +16,8 @@ const WALK_STEPS = 110
 /** Between the two as the one is laid before the other. */
 const GAP = 8
 const WINDUP_STEPS = 50
-const SPEED = 12
-const ROLL_STEPS = 84
+const SPEED = 8.5
+const ROLL_STEPS = 119
 const DAZED_STEPS = 100
 const INK = { damage: 16, speed: 15, size: 40 }
 

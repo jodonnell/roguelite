@@ -1,10 +1,11 @@
 import { beats, creak, flap, thump } from "../materials"
-import { noise, tone, vary } from "../synth"
+import { noise, slower, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** An old boot on a lace, which is wound up with a creak at each turn. */
 export const lonesole: Partial<FoeVoice> = {
-  windup(synth) {
+  windup(quick) {
+    const synth = slower(quick, 1.41)
     beats(4, 0.5, 1.3).forEach((after, i) => {
       const from = 230 + i * 75
       const turn = { after, attack: 0.05, length: 0.055 }

@@ -2,8 +2,8 @@ import { kindOf } from "@/src/sim/stepFoes"
 import type { Foe } from "./foe"
 
 /*
- * When a blow no longer stops a foe in what it does. That is seen and heard, or nobody
- * would know why hitting on doesn't help: see `src/draw/foes/steam.ts`.
+ * When a blow no longer stops a foe in what it does. Its red stays on then, whatever
+ * hits it: if the red goes out it was stopped, and if it stays one had better get away.
  */
 
 /** How long a foe reels from a blow. */

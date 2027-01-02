@@ -1,5 +1,5 @@
 import { pitchOf } from "../scale"
-import { noise, type Synth, tone, vary } from "../synth"
+import { noise, slower, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /**
@@ -22,7 +22,8 @@ export const trill = (
 
 /** A little bell: it swings to and fro, tick and tock, before it rings. */
 export const dingle: Partial<FoeVoice> = {
-  windup(synth, attack) {
+  windup(quick, attack) {
+    const synth = slower(quick, attack === "drop" ? 1.2 : 1)
     if (attack === "drop") {
       // It pulls itself up, note by note, and holds on.
       ;[523, 587, 659, 784, 880].forEach((from, i) => {

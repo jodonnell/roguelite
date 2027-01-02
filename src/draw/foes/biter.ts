@@ -375,7 +375,7 @@ export const biter: FoeGlass = {
     windup: {
       pose: {
         body: { x: -4, turn: -0.1, wide: -0.06, y: 4 },
-        upper: { turn: -0.33 },
+        upper: { turn: -0.3 },
         lower: { turn: 0.32 },
         gullet: { tall: -0.1 },
         tongue: { wide: -0.1 },

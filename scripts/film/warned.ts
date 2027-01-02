@@ -135,7 +135,7 @@ Object.assign(globalThis, {
     const isAt = cornerIn(now.app)
     const went = { x: isAt.x - wasAt.x, y: isAt.y - wasAt.y }
     const all = changes(before, after, went)
-    // Its sign stands above it, so what is a little higher counts as well.
+    // What is a little higher counts as well, as some of them rear up.
     const own = Math.max(
       meanIn(all, Math.round(spot.x - SQUARE / 2), Math.round(spot.y - 24)),
       meanIn(all, Math.round(spot.x - SQUARE / 2), Math.round(spot.y - 15)),

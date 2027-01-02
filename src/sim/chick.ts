@@ -22,7 +22,7 @@ const FALL_SPEED = 13
 const BOUNCE_UP = 7
 const BOUNCE_BACK = 0.22
 /** It gets tired after so many steps in the air. */
-const TIRED_STEPS = 150
+const TIRED_STEPS = 210
 /** Once nobody owns it, it flutters away for so long. */
 const FREE_STEPS = 80
 const FREE_SPEED = 5

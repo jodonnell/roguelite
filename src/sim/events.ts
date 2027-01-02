@@ -159,8 +159,6 @@ export type GameEvent = Readonly<
         /** It did twice as much, or more. */
         isCrit?: true
       }
-    /** From now on no blow stops this foe until it has struck. */
-    | { type: "stubborn"; foe: number }
     | {
         type: "foeFell"
         kind: FoeName
