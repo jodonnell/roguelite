@@ -166,7 +166,7 @@ const LEAST_ROOM = 2.2 * CELL
 const SINKS = 5
 
 /** What is higher than this over the hero is out of the picture, or nearly so. */
-const SEEN_UP = 7.8 * CELL
+const SEEN_UP = 8.4 * CELL
 
 /** How fast it has to sink, so that so much of it has room under the stone over it. */
 const sinkingOf = (foe: Foe, run: Run, stands: number, seen = 0): number => {
