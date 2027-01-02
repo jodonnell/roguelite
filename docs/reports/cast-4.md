@@ -30,9 +30,9 @@ differed more between two runs of the same game than between before and now.
 
 ## What to know
 
-- **No other foe lives here now.** Rooms have as many places as before, and a place of bells has four. Other areas still name
-  the goat and the bells in `parts.ts`: I left those to `cast-1`, `-2`, `-3` and `-5`.
+- **No other foe lives here now.** Rooms have as many places as before, and a place of bells has four, by the same rule as the pillows of area 3. Other areas still name
+  the goat and the bells in `parts.ts`: I left those to their own jobs.
 - **A new rule for rooms:** a foe that is too large for its place in a picture is swapped for one that fits. I also changed one
-  mark in `splitPantry` of area 1, where the goat stood in a door.
+  mark in `splitPantry` (area 1), where the goat stood in a door, and hung a dandelion lower in `spikeWell`.
 - **Gone:** the pair of a goat and a bell. Madam Carillon is still a great bell, and sends 6 notes at once instead of 7.
 - **Tests about guards** used the goat's shield, and now bring one along. `npm run film heights-cast` films all six.
