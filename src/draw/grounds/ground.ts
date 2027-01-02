@@ -26,7 +26,6 @@ export type Scene = Readonly<{
 
 /** These are painted larger than they are, as foes are. */
 export const SCALE = 0.6
-const DANGER = "#ff3a1e"
 
 /** Something that each foe has one of, for as long as it is here. */
 export const createBelongings = <T extends Readonly<{ view: Container }>>(
@@ -82,17 +81,4 @@ export const layStrip = (
       .fill(paint(i))
       .stroke({ color: INK, width: 3.5, join: "round" })
   }
-}
-
-/** Where it will hurt, as a red strip that glows more and more. */
-export const warn = (
-  { paint, time }: Scene,
-  [from, to]: readonly [number, number],
-  floor: At,
-  part: number,
-) => {
-  const pulse = 0.55 + 0.3 * Math.sin(time * 0.3)
-  const alpha = Math.min(1, part * 2) * pulse
-  const ends = [Math.min(from, to), Math.max(from, to)] as const
-  layStrip(paint, ends, floor, 26, 9, () => ({ color: DANGER, alpha }))
 }

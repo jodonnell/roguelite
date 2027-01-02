@@ -1,9 +1,5 @@
 import { TRICK } from "@/src/sim/champions/champion"
 import { isStray } from "@/src/sim/champions/crumbailiff"
-import { floorUnder } from "@/src/sim/finds/harm"
-import type { Foe } from "@/src/sim/foes/foe"
-import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
-import { walkTo } from "@/src/sim/slopes"
 import { mix } from "../../between"
 import { WARNING } from "../../foes/figure"
 import { disc } from "../../foes/pieces"
@@ -11,7 +7,7 @@ import { line, spot, wash } from "../../glass/brush"
 import { preloadHalos } from "../../glass/halo"
 import type { Glass } from "../../glass/paintPart"
 import { preloadGlass } from "../../glass/part"
-import { createDanger, warn } from "../../grounds/ground"
+import { createDanger } from "../../grounds/ground"
 import type { Realm } from "./realm"
 
 const DOUGH = "#ffe6b0"
@@ -52,17 +48,6 @@ const pin: Glass = [
   disc(0, 0, 11, 11, "#8a3a9a", { outer: 4 }),
 ]
 
-const endOf = (grid: Grid, foe: Foe) => {
-  let far = 0
-  while (far < 14 * CELL) {
-    const x = foe.x + foe.facing * (far + CELL / 2)
-    const floor = walkTo(grid, foe, x)
-    if (floor === null || isStoneAt(grid, x, floor - CELL / 2)) break
-    far += CELL / 2
-  }
-  return foe.x + foe.facing * far
-}
-
 /** Its pin, with the dough on it. */
 export const crumbailiff = (): Realm => {
   preloadGlass([pin])
@@ -78,12 +63,8 @@ export const crumbailiff = (): Realm => {
       const { reign } = foe ?? {}
       rolling.visible = false
       if (!foe || !reign) return
-      const { grid, alpha } = scene
+      const { alpha } = scene
       if (foe.attack !== TRICK) return
-      if (foe.mood === "windup") {
-        const floor = (at: number) => floorUnder(grid, at, foe.y - 70) ?? foe.y
-        warn(scene, [foe.x, endOf(grid, foe)], floor, foe.moodSteps / 30)
-      }
       if (foe.mood !== "strike") return
       rolling.visible = true
       if (was.step !== foe.moodSteps) {

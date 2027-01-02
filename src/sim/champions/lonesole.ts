@@ -147,7 +147,7 @@ const tangle = (foe: Foe, run: Run) => {
 /**
  * The two boots of a giant that nobody can see, tied together by their laces. It walks
  * after the hero, one foot up and one foot down, and now and then it leaps.
- * Mind the red on the floor, hit the one that stands, or dare to hit the one that is
+ * Mind the shadow on the floor, hit the one that stands, or dare to hit the one that is
  * up: twice, and they trip over each other.
  */
 export const lonesole: Champion = {
