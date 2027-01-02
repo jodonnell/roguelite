@@ -1,5 +1,5 @@
 import { moods, type MoodName } from "@/src/draw/moods"
-import { FAR } from "@/src/draw/moods/mood"
+import { FAR, type Mood } from "@/src/draw/moods/mood"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import {
@@ -231,8 +231,10 @@ const mixOf = ({ ids, list }: Panes): Color | null => {
 const findHaze = (plan: RoomPlan, { panes }: Layout): Haze => {
   const ofWall = mixOf(panes.wall)
   if (ofWall) return { color: ofWall, isOutside: false }
+  const outside: Mood = moods[plan.outside ?? plan.mood]
+  if (outside.haze) return { color: outside.haze, isOutside: true }
   const sky = createSheet(FAR.width, FAR.height)
-  moods[plan.outside ?? plan.mood].sky(sky.cut)
+  outside.sky(sky.cut)
   const ofSky = mixOf(sky.cutPanes(SKY_POINTS))
   return { color: ofSky ?? [0.3, 0.3, 0.3], isOutside: true }
 }
