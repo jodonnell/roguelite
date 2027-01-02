@@ -1,11 +1,13 @@
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { abyss, chimney, cutSky, roof } from "./openSky"
+import { abyss, chimney, cutSky, gable, litWindow, roof } from "./openSky"
 import { at, beam, range, slab, upright } from "./tools"
 
 const COPPER = ["#4c988e", "#5aa89c", "#3f867e"]
 const WOOD = ["#7c6a5a", "#887464", "#6e5e50"]
 
+/** Whoever lives between so many chimneys never sleeps, and keeps a light on. */
+const HOUSE = 28.4
 /** Where the jackdaw has built. */
 const NEST = 43.5
 
@@ -33,17 +35,23 @@ export const chimneyRow: Character = {
   hasLamps: false,
   hasSlabs: false,
   hasRoses: false,
-  shine: { x: at(32), y: at(6) },
+  shine: { x: at(HOUSE), y: at(8) },
   back(cut) {
     cutSky(cut, 64, 18)
     roof(cut, [0, 9, 13, 17], 0.3)
     roof(cut, [20, 35, 12.4, 17], 0.3)
     roof(cut, [46, 63, 12, 17], 0.3)
+    chimney(cut, HOUSE + 2.6, 4.2, 9)
+    gable(cut, [HOUSE, 4.6, 3.4, 15])
+    litWindow(cut, [HOUSE, 10.6, 3.9, 4.6])
+    for (const aside of [-2.9, 2.9]) {
+      litWindow(cut, [HOUSE + aside, 13.3, 0.9, 1.5])
+    }
+    gable(cut, [57.8, 2.6, 8.2, 15])
+    litWindow(cut, [57.8, 13, 1.6, 2.2], ["#f6a4b4", "#f08c9e"])
     for (const [x, top] of [
       [5.5, 11.4],
-      [24, 10.8],
-      [56, 10],
-      [60.5, 10.8],
+      [61.4, 10.8],
     ]) {
       chimney(cut, x, top, 17)
     }
