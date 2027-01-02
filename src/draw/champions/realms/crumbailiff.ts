@@ -1,7 +1,6 @@
 import { TRICK } from "@/src/sim/champions/champion"
 import { isStray } from "@/src/sim/champions/crumbailiff"
 import { mix } from "../../between"
-import { WARNING } from "../../foes/figure"
 import { disc } from "../../foes/pieces"
 import { line, spot, wash } from "../../glass/brush"
 import { preloadHalos } from "../../glass/halo"
@@ -11,6 +10,8 @@ import { createDanger } from "../../grounds/ground"
 import type { Realm } from "./realm"
 
 const DOUGH = "#ffe6b0"
+/** It is warm from rolling, and that is the light around it. */
+const BUTTER = "#ffc45a"
 const R = 60
 
 /** The end of the pin, with all that sticks to it. It is cut 120 wide. */
@@ -53,7 +54,7 @@ export const crumbailiff = (): Realm => {
   preloadGlass([pin])
   preloadHalos([pin])
   const { view: rolling, glow, halo } = createDanger(pin)
-  halo.tint = WARNING
+  halo.tint = BUTTER
   rolling.visible = false
   let was = { step: -1, x: 0, from: 0 }
   return {
@@ -76,7 +77,7 @@ export const crumbailiff = (): Realm => {
       rolling.scale.set(half / R)
       rolling.position.set(x, foe.aimY - half)
       rolling.rotation = x / half
-      // It is red for as long as it can hurt the hero.
+      // It glows for as long as it can hurt the hero.
       halo.visible = !isStray(foe)
       glow.alpha = isStray(foe) ? 0 : 0.9
     },

@@ -1,5 +1,7 @@
 import type { FoeName } from "@/src/sim/foes"
 import { champions } from "@/src/sim/champions"
+import { HAIL, HAIL_STEPS } from "@/src/sim/champions/champion"
+import type { Foe } from "@/src/sim/foes/foe"
 import { ALL, type FoeGlass } from "../foes/figure"
 import { foeGlasses } from "../foes/index"
 import { disc } from "../foes/pieces"
@@ -96,7 +98,7 @@ const mergePoses = (plain: Poses, more: Poses): Poses =>
     }),
   )
 
-export const dress = (
+const dressUp = (
   kind: FoeName,
   {
     from,
@@ -141,9 +143,36 @@ export const dress = (
   }
 }
 
+type Worn = Dress &
+  Readonly<{
+    /** These have nothing to do with what its kind does, and say how they go on. */
+    own?: Poses
+    /** What is thrown up of it at the end, if that isn't the glass of its crown. */
+    prize?: Glass
+  }>
+
+export const dress = (
+  kind: FoeName,
+  { own, prize, ...more }: Worn,
+): FoeGlass => {
+  const glass = dressUp(kind, more)
+  const crown = glass.parts[more.crown]
+  return {
+    ...glass,
+    crown: prize ?? crown.glass ?? crown.looks?.idle,
+    // That is thrown up as it falls, and nothing else is made of it.
+    parts: { ...glass.parts, [more.crown]: { ...crown, isLost: true } },
+    poses: { ...glass.poses, ...own },
+  }
+}
+
 export const GOLD = "#ffcf4a"
 export const DARK_GOLD = "#e39a35"
 export const PEARL = "#fff6dc"
+
+/** For how long it has greeted the hero now, or nothing if it doesn't. */
+export const hailedFor = ({ reign, attack }: Foe): number | null =>
+  reign && attack === HAIL ? HAIL_STEPS - reign.hails : null
 
 /** How gold is painted, with whatever is engraved in it. */
 export const gilded = (strokes: readonly Stroke[] = []): Painted => ({

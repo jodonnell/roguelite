@@ -36,14 +36,14 @@ export const lordVoices = {
     },
     strike: (synth) => flap(synth, { pitch: 480, loud: 0.42, length: 0.14 }),
   },
-  /** It rubs its gloves, and gets ready to go. Coins chink in a sleeve. */
+  /** Its feet squeak on the spot, faster and faster, and then it ducks. */
   slipsmith: {
     windup(synth) {
-      for (const [i, after] of beats(6, 0.5, 1.3).entries()) {
+      for (const [i, after] of beats(9, 0.74, 0.7).entries()) {
         const [from, to] = i % 2 ? [660, 500] : [500, 660]
-        squeak(synth, { from, to, after, length: 0.05, loud: 0.26 + i * 0.02 })
+        squeak(synth, { from, to, after, length: 0.05, loud: 0.24 + i * 0.015 })
       }
-      const slides = { after: 0.44, attack: 0.16, length: 0.1 }
+      const slides = { after: 0.7, attack: 0.16, length: 0.1 }
       tone(synth, { from: 196, to: 523, loud: 0.24, ...slides })
     },
     strike(synth) {

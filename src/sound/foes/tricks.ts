@@ -44,18 +44,21 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
   },
   candleback: {
     windup(synth) {
-      // A breath as deep as it can, and all its flames lean over and flutter.
-      breath(synth, {
-        from: 260,
-        to: 1100,
-        attack: 0.68,
-        length: 0.1,
-        loud: 0.3,
-      })
-      for (const [i, after] of beats(9, 0.76).entries()) {
-        const from = 640 + (i % 3) * 210
-        flap(synth, { pitch: from, after, length: 0.05, loud: 0.42 })
+      // Three breaths, each higher than the last, and all its flames flutter.
+      for (const [i, after] of [0.13, 0.33, 0.53].entries()) {
+        const draws = { after, attack: 0.14, length: 0.05, loud: 0.36 }
+        breath(synth, { from: 260 + i * 90, to: 800 + i * 260, ...draws })
+        flap(synth, {
+          pitch: 640 + i * 210,
+          after: after + 0.06,
+          length: 0.05,
+          loud: 0.42,
+        })
       }
+      // Then it holds it, and makes a wish.
+      const wish = { length: 0.16, loud: 0.17, bent: 0.02 }
+      bell(synth, { pitch: 1180, after: 0.78, ...wish })
+      bell(synth, { pitch: 1570, after: 0.84, ...wish })
     },
     strike(synth) {
       noise(synth, {
@@ -170,17 +173,22 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
   },
   puddlewick: {
     windup(synth) {
-      // It swallows three times. They all come up again.
-      for (const [i, after] of [0, 0.29, 0.58].entries()) {
+      // She swallows three times, and each of them sits lower.
+      for (const [i, after] of [0.13, 0.35, 0.57].entries()) {
         const down = { after, attack: 0.05, length: 0.1, loud: 0.46 }
-        gulp(synth, { from: 300 + i * 50, to: 120 + i * 20, ...down })
-        gulp(synth, {
-          from: 150,
-          to: 400 + i * 90,
-          after: after + 0.13,
-          loud: 0.26,
-          length: 0.09,
-        })
+        gulp(synth, { from: 340 - i * 50, to: 130 - i * 15, ...down })
+      }
+      // It boils up in her, until she shuts her eyes, and three flames are needles.
+      const boils = { after: 0.6, attack: 0.3, length: 0.14, loud: 0.3 }
+      tone(synth, {
+        from: 98,
+        to: 262,
+        wobble: { rate: 9, depth: 18 },
+        ...boils,
+      })
+      for (const [i, pitch] of [880, 1100, 1320].entries()) {
+        const after = 0.82 + i * 0.03
+        bell(synth, { pitch, after, length: 0.18, loud: 0.17, bent: 0.02 })
       }
     },
     strike(synth) {
@@ -192,17 +200,22 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
   },
   sloshpot: {
     windup(synth) {
-      // A bubble that is blown far too large.
-      const wobble = { rate: 4.5, depth: 26 }
-      const skin = { attack: 0.74, length: 0.14, loud: 0.36 }
-      tone(synth, { from: 110, to: 392, wobble, ...skin })
+      // Three breaths, and with each the glass around them gets tighter.
+      for (const [i, after] of [0.13, 0.35, 0.56].entries()) {
+        const draws = { after, attack: 0.15, length: 0.05, loud: 0.42 }
+        breath(synth, { from: 260 + i * 60, to: 900 + i * 240, ...draws })
+        const skin = { after, attack: 0.16, length: 0.1, loud: 0.3 }
+        const wobble = { rate: 5, depth: 20 }
+        tone(synth, { from: 98 + i * 33, to: 165 + i * 82, wobble, ...skin })
+      }
+      // Then he draws back, and it squeaks.
       squeak(synth, {
-        from: 262,
-        to: 523,
-        after: 0.4,
-        attack: 0.36,
-        length: 0.1,
-        loud: 0.17,
+        from: 392,
+        to: 784,
+        after: 0.83,
+        attack: 0.07,
+        length: 0.13,
+        loud: 0.34,
       })
     },
     strike(synth) {

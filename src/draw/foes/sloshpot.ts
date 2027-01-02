@@ -616,30 +616,6 @@ export const sloshpot: FoeGlass = {
         },
       ],
     },
-    // A crowned one blows itself up, to spit it out ahead: see `champions/`.
-    "windup trick": {
-      pose: {
-        all: { turn: -0.34, x: 26, y: -6 },
-        pot: { wide: 0.34, tall: 0.02 },
-        nearWing: { turn: -1.15 },
-        farWing: { turn: 1.3 },
-        ink: { y: -6 },
-      },
-      steps: 34,
-      next: [
-        {
-          after: TRICK_DUCKS_AT,
-          pose: {
-            all: { turn: -0.48, x: 32 },
-            pot: { wide: 0.4, tall: -0.16 },
-            nearWing: { turn: -1.25 },
-            farWing: { turn: 1.6 },
-            ink: { y: -6 },
-          },
-          steps: 7,
-        },
-      ],
-    },
     // All of it goes over, and the lid after it.
     strike: {
       pose: {
@@ -667,30 +643,6 @@ export const sloshpot: FoeGlass = {
           },
           steps: 10,
           ease: easeOut,
-        },
-      ],
-    },
-    "strike trick": {
-      pose: {
-        all: { turn: 0.34, x: -16, y: -6 },
-        pot: { wide: -0.1, tall: 0.1 },
-        nearWing: { turn: -0.2 },
-        farWing: { turn: 0.5 },
-        ink: { wide: -0.85, tall: -0.85, y: 40 },
-      },
-      steps: 4,
-      next: [
-        {
-          after: 7,
-          pose: {
-            all: { turn: 0.2, x: -6, y: -4 },
-            pot: { wide: 0.06, tall: -0.08 },
-            nearWing: { turn: -0.9 },
-            farWing: { turn: 0.7 },
-            blob: { tall: -1, wide: -0.4 },
-            ink: { wide: -0.85, tall: -0.85, y: 40 },
-          },
-          steps: 10,
         },
       ],
     },

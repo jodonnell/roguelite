@@ -1,4 +1,10 @@
 import { isLedgeAhead } from "@/src/sim/body"
+import {
+  FALL_SPEED,
+  LANDS,
+  STRIKE_STEPS,
+  WINDUP_STEPS,
+} from "@/src/sim/foes/buttress"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
@@ -6,10 +12,8 @@ import type { Run } from "@/src/sim/state"
 import type { Champion } from "./champion"
 
 const BANGS = 3
-/** It falls forward for so long, as all of its kind do. */
-const FALL_SPEED = 11
-const FALL_STEPS = 10
-const STRIKE_STEPS = 16
+/** After the first, it goes up again sooner. */
+export const AGAIN_STEPS = 48
 
 /** A stone hangs loose for so long before it falls. */
 const LOOSE_STEPS = 42
@@ -47,14 +51,15 @@ const shakeLoose = (foe: Foe, run: Run, beat: number) => {
 export const buttress: Champion = {
   name: "Old Cornerstone",
   greeting: "I carry this castle. Alone. Every day.",
-  size: 1.15,
+  // It still gets under what is six cells up.
+  size: 1.12,
   crown: 24,
   health: 3,
   chances: 2,
   gold: 50,
   trick: {
-    windupSteps: 60,
-    againSteps: 46,
+    windupSteps: WINDUP_STEPS,
+    againSteps: AGAIN_STEPS,
     restSteps: 150,
     prepare(foe) {
       foe.behindSteps = 0
@@ -64,9 +69,9 @@ export const buttress: Champion = {
       const { grid } = run.rooms[run.at]
       const beat = foe.reign?.beat ?? 0
       const isFalling =
-        foe.moodSteps < FALL_STEPS && !isLedgeAhead(foe, grid, foe.facing)
+        foe.moodSteps < LANDS && !isLedgeAhead(foe, grid, foe.facing)
       foe.vx = isFalling ? foe.facing * FALL_SPEED : 0
-      if (foe.moodSteps === FALL_STEPS) {
+      if (foe.moodSteps === LANDS) {
         const x = foe.x + (foe.facing * foe.width) / 2
         run.events.push({ type: "thud", x, y: foe.y })
         shakeLoose(foe, run, beat)

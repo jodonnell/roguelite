@@ -38,11 +38,7 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
     },
   },
   crumbailiff: {
-    fumbles(at, { say }) {
-      say("not now!", at, { color: "#ffe27a", size: 0.8 })
-    },
-    flat(at, { ring, burst, shakeBy }) {
-      ring(at, 130, PAPER, 14)
+    flat(at, { burst, shakeBy }) {
       burst(at, {
         count: 16,
         colors: PAPER,
