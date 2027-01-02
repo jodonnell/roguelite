@@ -34,7 +34,7 @@ The iron of the great scales is green too, so Hundredwight, who is blue, stands 
 | --- | --- | --- |
 | `npm run clear`, ten fights: clear, and looks at monsters that are lost | 2.22, 39% | **1.90, 48%** |
 | The same looks, on fixed places around each monster | 2.48, 18% | 2.54, 16% |
-| `npm run solid`, 17 rooms: false floors, dim floors, unclear sides of walls | 327, 306, 5053 | 50, 244, 4387 |
+| `npm run solid`, 17 rooms: false floors, dim floors, unclear sides of walls | 327, 306, 5053 | 50, 244, 4374 |
 | `npm run clear -- --cost`, one fight: a frame, and its draws | 70 ms, 53 | 69 ms, 53 |
 
 - **`npm run clear` got worse, and I don't believe it.** It leaves out of a monster what looks like the room behind it. On the old,
@@ -45,5 +45,5 @@ The iron of the great scales is green too, so Hundredwight, who is blue, stands 
 
 ## What I saw and left
 - The blue brick chimney with a picture in it, in some rooms here, hides a secret and is the same in all areas.
-- `atticBeams` in area 3 is teal once it is won: the one room elsewhere that comes near this green.
+- `atticBeams` in area 3 is teal once it is won: a room elsewhere that comes near this green.
 - The hall of the Bridegone is still very dark, as it was. It is green, but only just.
