@@ -2,11 +2,9 @@
 
 I filmed 25 real fights in 14 different rooms with the `player` bot, before and after, and measured 123 fights.
 "Before" is main without this work. One step is 1/60 s.
-
 ![The six best pictures as it is now](../shots/crowd-3/six-best.jpg)
 
 ## Ten things found
-
 1. Monsters melted into one lump: a boot and a hatbox, both about to strike, as one body. **Mended.**
 2. Battledores flew into each other, and one couldn't tell which of them served. **Mended.**
 3. "Here come their friends!" put three in one place. **Mended.**
@@ -17,14 +15,10 @@ I filmed 25 real fights in 14 different rooms with the `player` bot, before and 
 8. Too many in a heap under the whale (`atticBeams`) and in the dolls' house. **One less in each.**
 9. A Skylurk is often half above the picture's edge. **Left.**
 10. Pillows still wake and wind up in front of or behind a hatbox, and behind each other. **Partly left.**
+Before and now: [one lump](../shots/crowd-3/one-lump.jpg), [a wave arrives](../shots/crowd-3/arriving.jpg),
+[the basket](../shots/crowd-3/basket.jpg) (there "before" already has the other changes).
 
-![Before and now: one lump](../shots/crowd-3/one-lump.jpg)
-![Before and now: a wave arrives](../shots/crowd-3/arriving.jpg)
-![Before and now: the basket (before only that change)](../shots/crowd-3/basket.jpg)
-
-## What does it
-
-- **Whoever only waits makes room** (`src/sim/elbowRoom.ts`, for all areas). The light ones yield to the heavy ones, and nobody is pushed out of an attack, off a ledge or into stone.
+- **Whoever only waits makes room** (`src/sim/elbowRoom.ts`). The light ones yield to the heavy ones, and nobody is pushed out of an attack, off a ledge or into stone.
 - **Turns** (`turns.ts`): 18 to 24 steps between two wind-ups instead of 6 to 12. Nobody begins while inside one that attacks.
 - Waves arrive side by side. A Hatboa is only put where it can rear up. The basket is in front only while somebody sits in it.
 
@@ -38,11 +32,8 @@ I filmed 25 real fights in 14 different rooms with the `player` bot, before and 
 | steps with three winding up | not measured | 608 | 260 |
 
 So it is easier than on 7c88690fe, as it already was before this work; 17.4 and 19.6 are the same within the noise. Single rooms have too few fights to judge. `hangingLamps` looked harder, so I played 30 fights there: 12.9% ±3.3 then, 15.2% ±3.2 now.
-
-Outlines, light and sizes are of one world. I only read the sounds and didn't listen: each wind-up has its own material and last sign.
-
-## Left
-
+Outlines, light and sizes are of one world. I only read the sounds and didn't listen: each wind-up has its own material and last sign. Left:
+- Making room and the longer turns work in every area, but I measured and filmed only this one.
 - The Skylurk hangs so high on purpose: no jump gets there without its light. Lowering it breaks that, and its test.
 - Monsters in the small left loft of `threeLofts` are never found by the bot: 2 of 13 fights there ran out of time.
 - The map in the corner and "Go home with gold" still cover monsters for a moment. A monster that has hit still gets a red outline.
