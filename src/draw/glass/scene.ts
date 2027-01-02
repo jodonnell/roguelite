@@ -39,6 +39,8 @@ import { type Area, MOST_PANES } from "./sheet"
 
 /** How wide the edge of the light is that comes in with the hero. */
 const EDGE = 300
+/** Less light in the air than this is never seen, nor is the dust in it. */
+const LEAST_BEAM = "0.0004"
 /** What is nearest to the eye is an outline: no lamp lights it, and no won room. */
 const FRONT_LIGHT = "0.62"
 /** The front makes way for so many bodies at most. */
@@ -176,28 +178,40 @@ void main() {
   finalColor = fallAt(vAt) * uColor.a;
 }`
 
-/** What the lamps, the hero and blows add to the glass around them. */
+/**
+ * What a lamp, the hero or a blow adds to the glass around it, before it gets its color.
+ * It is worked out for every pixel of a room, so there is no more of it than is needed.
+ */
+const lampOf = (quality: Quality) => `
+vec3 lampAt(vec4 lamp, vec3 normal, vec3 through, float gleam) {
+  vec2 to = lamp.xy - vAt;
+  float fade = 1. - dot(to, to) * lamp.z;
+  if (fade <= 0.) return vec3(0.);
+  vec3 way = vec3(to, ${LIGHT_HEIGHT}.);
+  way *= inversesqrt(dot(way, way));
+  vec3 thrown = through * max(0., dot(normal, way));
+  ${
+    quality === "full"
+      ? `// How far the glass is turned halfway between the lamp and the eye
+  float glint = max(0., (dot(normal, way) + normal.z) * inversesqrt(2. + 2. * way.z));
+  glint *= glint; glint *= glint; glint *= glint; glint *= glint; glint *= glint;
+  thrown += glint * gleam;`
+      : ""
+  }
+  return fade * fade * thrown;
+}`
+
+/** All of them. One by one they take far less time than in a loop. */
 const lampsOn = (quality: Quality) => `
   vec2 slope = texture(uDetail, vPart).rg - .5;
   vec3 normal = normalize(vec3(slope * 2.4, 1.));
-  for (int i = 0; i < ${LIGHTS[quality]}; i++) {
-    vec2 to = uLight[i].xy - vAt;
-    float fade = 1. - dot(to, to) * uLight[i].z;
-    if (fade <= 0.) continue;
-    fade *= fade;
-    vec3 way = normalize(vec3(to, ${LIGHT_HEIGHT}.));
-    float through = max(0., dot(normal, way)) * glass.a * .62;
-    vec3 thrown = tint * tint * through;
-    ${
-      quality === "full"
-        ? `float glint = max(0., dot(normal, normalize(way + vec3(0., 0., 1.))));
-    glint *= glint; glint *= glint; glint *= glint; glint *= glint; glint *= glint;
-    thrown += glint * mix(.8, .5, glass.a);`
-        : ""
-    }
-    // What is farther back gets less of it.
-    color += uGlow[i].rgb * fade * thrown * mix(.55, 1., uSpan.w);
-  }`
+  vec3 through = tint * tint * glass.a * .62;
+  float gleam = mix(.8, .5, glass.a);
+  // What is farther back gets less of it.
+  color += mix(.55, 1., uSpan.w) * (${Array.from(
+    { length: LIGHTS[quality] },
+    (_, i) => `uGlow[${i}].rgb * lampAt(uLight[${i}], normal, through, gleam)`,
+  ).join(" + ")});`
 
 /**
  * "lit" is "full" with the light of a won room, and is only used while there is any: so a
@@ -218,7 +232,7 @@ uniform highp sampler2D uDetail;
 uniform sampler2D uPanes;
 uniform vec4 uLight[${LIGHTS.full}];
 uniform vec4 uGlow[${LIGHTS.full}];
-${isFront ? `uniform vec4 uBody[${MOST_BODIES}];` : ""}
+${isFront ? `uniform vec4 uBody[${MOST_BODIES}];` : lampOf(quality)}
 
 void main() {
   vec4 glass = texture(uGlass, vPart);
@@ -242,10 +256,13 @@ void main() {
       ? ""
       : `float onStone;
   vec3 beam = beamAt(vAir, onStone);
-  float shaft = shaftAt(vAt);
   onStone *= uSpan.w;
-  color += beam * mix(.8 * shaft + .12 * tint * glass.a, shaft * (2.2 * tint + 1.4) * glass.a, onStone);
-  ${quality === "full" ? "color += dustIn(beam, vAt) * (1. - onStone);" : ""}`
+  // Most of a room is out of the beams.
+  if (max(beam.r, max(beam.g, beam.b)) > ${LEAST_BEAM}) {
+    float shaft = shaftAt(vAt);
+    color += beam * mix(.8 * shaft + .12 * tint * glass.a, shaft * (2.2 * tint + 1.4) * glass.a, onStone);
+    ${quality === "full" ? "color += dustIn(beam, vAt) * (1. - onStone);" : ""}
+  }`
   }
 
   ${
