@@ -302,7 +302,7 @@ describe("a door that is carried along", () => {
     }
 
     it("though it is beside it, and it is his then", () => {
-      for (const look of ["blot", "honk", "quill"] as const) {
+      for (const look of ["blot", "honk", "seed"] as const) {
         const { run, events } = throwAt(look, -110)
         expect(run.shots.map(({ isFriendly }) => isFriendly)).toEqual([true])
         expect(knacksIn(events)).toContain("return")
