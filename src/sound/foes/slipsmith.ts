@@ -1,34 +1,52 @@
-import { boing, click, gulp } from "../materials"
-import { bar, noise, slower, type Synth, tone, vary } from "../synth"
+import { boing, breath, click, creak, gulp, squeak } from "../materials"
+import { bar, noise, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
-/** The bottom of an oilcan, pressed in and let go. */
+/** Its lever goes down, and a mouthful of ink goes up its spout. */
 const pump = (synth: Synth, pitch: number, after: number) => {
-  boing(synth, {
-    from: pitch,
-    to: pitch * 0.8,
-    after,
-    length: 0.1,
-    loud: 0.3,
-    rate: 31,
+  creak(synth, { from: pitch * 0.5, to: pitch * 0.72, after, loud: 0.13 })
+  const bottom = { from: pitch, to: pitch * 0.8, length: 0.12, rate: 31 }
+  boing(synth, { ...bottom, after: after + 0.1, loud: 0.3 })
+  click(synth, { pitch: pitch * 3, loud: 0.14, after: after + 0.1 })
+  gulp(synth, {
+    from: pitch * 0.8,
+    to: pitch * 1.9,
+    after: after + 0.17,
+    attack: 0.04,
+    length: 0.08,
+    loud: 0.22,
   })
-  click(synth, { pitch: pitch * 3, loud: 0.14, after })
 }
 
-/** An oilcan with a long nose: it is pumped up, higher and higher, and then it spits. */
+/**
+ * An oilcan with a long nose: it starts, is pumped up three times, each time higher, and
+ * holds its breath. A squeak is always the last that one hears before it flings.
+ */
 export const slipsmith: Partial<FoeVoice> = {
-  windup(quick) {
-    const synth = slower(quick, 1.45)
-    for (const [i, after] of [0, 0.13, 0.24, 0.33, 0.41].entries()) {
-      pump(synth, 330 + i * 60, after)
+  windup(synth) {
+    gulp(synth, { from: 520, to: 1180, loud: 0.2, length: 0.07 })
+    for (const [i, after] of [0.2, 0.43, 0.65].entries()) {
+      pump(synth, 300 + i * 80, after)
     }
-    const last = { after: 0.42, attack: 0.08, length: 0.06, loud: 0.24 }
-    gulp(synth, { from: 400, to: 1150, ...last })
+    // All of it is in the ball now, and hardly holds.
+    breath(synth, { from: 700, to: 1500, after: 0.86, length: 0.1, loud: 0.1 })
+    const last = { after: 1.05, attack: 0.05, length: 0.12 }
+    squeak(synth, { from: 620, to: 1240, loud: 0.26, ...last })
   },
   strike(synth) {
-    const jet = { attack: 0.02, length: 0.16 }
-    noise(synth, { from: 900, to: 1500, q: 2.4, loud: 0.34, ...jet })
-    gulp(synth, { from: 300, to: 760, loud: 0.3, length: 0.1 })
+    // The spout whips over, and the ball comes off it with a smack.
+    const whip = { attack: 0.03, length: 0.14 }
+    noise(synth, { from: 600, to: 2100, q: 1.8, loud: 0.34, ...whip })
+    const off = { after: 0.06, length: 0.12 }
+    gulp(synth, { from: 260, to: 820, loud: 0.34, ...off })
+    bar(synth, { pitch: 330, length: 0.16, loud: 0.2, after: 0.13 })
+  },
+  // It sits down hard, and its bottom pops out again.
+  rest(synth, { attack }) {
+    if (attack) return
+    boing(synth, { from: 210, to: 130, length: 0.2, loud: 0.26, rate: 24 })
+    const sigh = { after: 0.24, attack: 0.1, length: 0.24 }
+    breath(synth, { from: 900, to: 420, loud: 0.1, ...sigh })
   },
   hit(synth) {
     bar(synth, { pitch: vary(494, 0.04), length: 0.13, loud: 0.34 })
