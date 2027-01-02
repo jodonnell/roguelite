@@ -1,5 +1,7 @@
+import { type Box, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
+import type { FurnitureName } from "./index"
 import type { Piece } from "./piece"
 
 /** Something in a way that is as high as a door, with its marks at the foot of it. */
@@ -29,3 +31,13 @@ export const boxOfWay = ({ homeX, homeY, length }: Piece, rows: number) => ({
   top: homeY - rows * CELL,
   bottom: homeY,
 })
+
+/** These fill their way with the first step that somebody is in their room. */
+const PLUGS: readonly FurnitureName[] = ["doorman", "hatStack"]
+
+/** Whether something is going to be in the way there: who stands in it would be in stone. */
+export const isPlugged = ({ pieces }: Pick<Room, "pieces">, box: Box) =>
+  pieces.some(
+    (piece) =>
+      PLUGS.includes(piece.kind) && overlaps(boxOfWay(piece, WAY_ROWS), box),
+  )

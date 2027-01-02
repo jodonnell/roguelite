@@ -25,8 +25,17 @@ type Coach = Readonly<{
   view: Container
   /** Finds out what was done, and what is of use now. */
   step: (run: Run) => void
-  /** `seen` is the corner of the part of the room that is seen. */
-  draw: (game: Game, device: Device, seconds: number, seen: Corner) => void
+  /**
+   * `seen` is the corner of the part of the room that is seen, and `health` is how far the
+   * bar of the hero and what follows it come in from the left. `map` is where the map begins.
+   */
+  draw: (
+    game: Game,
+    device: Device,
+    seconds: number,
+    seen: Corner,
+    between: Readonly<{ health: number; map: number }>,
+  ) => void
   /** Nobody has to be told of what was done. */
   learn: (what: string) => void
   /** What it covers of the stage. */
@@ -56,6 +65,11 @@ const PLACES = [
   { x: STAGE_WIDTH * 0.76, y: LOW },
 ]
 const REACH = { width: 820, height: 96 }
+/** Who has a great deal of health has such a long bar that the keys go below it. */
+const BELOW_HEALTH = 88
+const FROM_HEALTH = 12
+/** Between the health and a wide map, long words are smaller, but no more than this. */
+const SMALLEST = 0.7
 
 /** Whether the hero is over a way down, on the platforms or in it. */
 const isAtWayDown = ({ hero }: Run, ways: readonly OpenWay[]) =>
@@ -82,6 +96,7 @@ export const createCoach = (): Coach => {
   let now: Hint | null = null
   let shown = ""
   let place = PLACES[0]
+  let lower = 0
   /** A room was entered, and the best place is looked for again. */
   let isAnew = true
   let isDown = false
@@ -169,8 +184,8 @@ export const createCoach = (): Coach => {
       )
       now = [...useful, now].find((one) => one?.what === next) ?? null
     },
-    box: () => boxAt(place, REACH),
-    draw({ screen }, device, seconds, seen) {
+    box: () => boxAt({ x: place.x, y: place.y + lower }, REACH),
+    draw({ screen }, device, seconds, seen, { health, map }) {
       if (screen.name !== "run") return
       const wanted = now && JSON.stringify([now, device])
       const ways = openWays(screen.run)
@@ -186,11 +201,22 @@ export const createCoach = (): Coach => {
       view.alpha = Math.max(0, Math.min(1, alpha))
       if (isSame || view.alpha > 0 || !now) return
       shown = wanted ?? ""
-      place = next
-      view.position.copyFrom(place)
       hints.draw([[now.deed, now.words]], device)
-      const { width } = hints.view
-      strip.clear().roundRect(-width / 2 - 26, -35, width + 52, 70, 16)
+      const width = hints.view.width + 52
+      const right = map - FROM_HEALTH
+      const isUnderMap = next === PLACES[0] && next.x + width / 2 > right
+      const room = right - health - FROM_HEALTH
+      const isTooSmall = isUnderMap && room < width * SMALLEST
+      place = (isTooSmall && PLACES.slice(1).find(isFree)) || next
+      isAnew = false
+      const isBetween = isUnderMap && !isTooSmall
+      const size = isBetween ? Math.min(1, room / width) : 1
+      const x = isBetween ? right - (width * size) / 2 : place.x
+      const isOnHealth = x - (width * size) / 2 < health + FROM_HEALTH - 1
+      lower = place === PLACES[0] && isOnHealth ? BELOW_HEALTH : 0
+      view.scale.set(size)
+      view.position.set(x, place.y + lower)
+      strip.clear().roundRect(-width / 2, -35, width, 70, 16)
       strip.fill({ color: INK, alpha: 0.72 })
     },
   }

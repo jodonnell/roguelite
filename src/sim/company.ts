@@ -3,6 +3,7 @@ import { type Box, boxOf, createBody, isClear, overlaps } from "./body"
 import { foes, type FoeName } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
 import { byBoldness } from "./climb"
+import { isPlugged } from "./furniture/plug"
 import { CELL, cellAt } from "./grid"
 import { LAST_PART } from "./parts"
 import { draw, type Keeper, pick } from "./random"
@@ -120,6 +121,7 @@ const placesNear = (
     const body = createBody(place.x, place.y, width, height)
     if (!isClear(body, room.grid)) return
     const box = boxOf(body)
+    if (isPlugged(room, box)) return
     const isAtDoor = doors.some((door) =>
       overlaps(widen(box, CLEAR_OF_DOORS), door),
     )

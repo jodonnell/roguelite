@@ -23,11 +23,15 @@ const stateOf = (run: Run) => run.hero.knack as DoorwardKnack
 const doorOf = (run: Run) => stateOf(run).door
 
 /** Foes that only stand there, a door in the middle, and him far away at the wall. */
-const away = (find: FindName | null, floor = "#.........@.c............#") => {
+const away = (
+  find: FindName | null,
+  floor = "#.........@.c............#",
+  above = `#${".".repeat(floor.length - 2)}#`,
+) => {
   const wide = floor.length
   const air = `#${".".repeat(wide - 2)}#\n`
   const run = runIn(
-    `\n${"#".repeat(wide)}\n${air.repeat(8)}${floor}\n${"#".repeat(wide)}\n`,
+    `\n${"#".repeat(wide)}\n${air.repeat(6)}${above}\n${air}${floor}\n${"#".repeat(wide)}\n`,
     {
       heir: { name: "Wren", hero: "doorward", quirk: "storyteller" },
       stats: { ...heroes.doorward.stats, doorDamage: 10 },
@@ -319,6 +323,20 @@ describe("the spare room", () => {
     run.hero.safeSteps = 0
     hurtHero(run, 1, 0)
     expect(stateOf(run).kept).toHaveLength(0)
+  })
+
+  it("puts nobody in a shelf of stone over the door", () => {
+    const run = away("spareRoom", undefined, "#.........#..............#")
+    const foe = putBeside(run, 2 * CELL)
+    Object.assign(foe, { width: 2 * CELL, height: 4 * CELL - 4 })
+    const { grid } = run.rooms[run.at]
+    expect(isClear(foe, grid)).toBe(true)
+    slam(run)
+    expect(stateOf(run).kept).toHaveLength(1)
+    run.hero.safeSteps = 0
+    hurtHero(run, 1, 0)
+    expect(stateOf(run).kept).toHaveLength(0)
+    expect(isClear(foe, grid)).toBe(true)
   })
 
   it("has no bed for who is heavy", () => {

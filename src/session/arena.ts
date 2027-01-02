@@ -164,5 +164,7 @@ export const stepArena = (run: Run, meeting: Meeting): boolean => {
     run.events.push({ type: "arrived", x: foe.x, y: foe.y - foe.height / 2 })
   }
   siege.coming = []
+  // Who is felled at once comes back as well.
+  siege.steps = 0
   return false
 }

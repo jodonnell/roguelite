@@ -74,6 +74,7 @@ const signY = ({ candles }: Run) =>
  */
 const WHEEL_OFF = 74
 const WHEEL_AFTER = 56
+const WHEEL_HALF = 33
 const MAP_SCALE = 1.4
 /** The arrows out of its rooms still lie on its ground. */
 const MAP_AROUND = 28
@@ -421,7 +422,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         panesOf(stats.health) * HEALTH.width +
         WHEEL_OFF +
         others * WHEEL_AFTER
-      wheel.draw(run, seconds)
+      const mapLeft = (map.box().left - MAP_AROUND) / OWN_SCALE
+      wheel.draw(run, seconds, mapLeft - wheel.view.x)
       drawFirefly(run)
       sign.draw(run, hands.device(), seconds)
       drawEgg(run)
@@ -438,7 +440,10 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       clearOwn(run, ownBox(run), seconds, seen)
       clearCoach(run, coach.box(), seconds, seen)
       clearLord(run, LORD_BOX, seconds, seen)
-      coach.draw(game, hands.device(), seconds, seen)
+      coach.draw(game, hands.device(), seconds, seen, {
+        health: OWN_SCALE * (wheel.view.x + WHEEL_HALF),
+        map: map.box().left - MAP_AROUND,
+      })
 
       const { here, names: lords, alpha } = lordBars.draw(run, seconds)
       lord.alpha = alpha

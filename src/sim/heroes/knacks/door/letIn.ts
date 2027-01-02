@@ -1,5 +1,10 @@
-import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
-import { isStoneAt } from "@/src/sim/grid"
+import {
+  type Box,
+  boxOf,
+  type Direction,
+  isClear,
+  overlaps,
+} from "@/src/sim/body"
 import type { Blow, Harm } from "@/src/sim/heroes/knacks/knack"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -40,14 +45,8 @@ const outBehind = ({ hero }: Run): Place => ({
 })
 
 /** Whether it fits out there. */
-const hasWayOut = (run: Run, { width, height }: Foe) => {
-  const { x, y } = outBehind(run)
-  const { grid } = run.rooms[run.at]
-  const half = width / 2
-  return [-half, 0, half].every((aside) =>
-    [1, height / 2, height].every((up) => !isStoneAt(grid, x + aside, y - up)),
-  )
-}
+const hasWayOut = (run: Run, foe: Foe) =>
+  isClear({ ...foe, ...outBehind(run) }, run.rooms[run.at].grid)
 
 const isAhead = ({ hero }: Run, x: number) => (x - hero.x) * hero.facing > 0
 

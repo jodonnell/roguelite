@@ -1,4 +1,5 @@
 import { type Box, boxOf, createBody, isClear, overlaps } from "./body"
+import { isPlugged } from "./furniture/plug"
 import { CELL, cellAt } from "./grid"
 import { nextIdIn } from "./room"
 import type { Room } from "./state"
@@ -43,7 +44,7 @@ export const joinSwarm = (room: Room, first: Foe): Foe[] => {
     if (isTaken || isOnThreshold(room, { x, y: homeY })) continue
     if (room.doors.some(({ box }) => isBeside(boxOf(body), box))) continue
     if (!flies && !isHeld(room, x, homeY)) continue
-    if (!isClear(body, room.grid)) continue
+    if (!isClear(body, room.grid) || isPlugged(room, boxOf(body))) continue
     const other = createFoe(kind, nextIdIn(room), x, homeY)
     room.foes.push(other)
     others.push(other)

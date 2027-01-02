@@ -4,6 +4,7 @@ import { MANY_GONE } from "@/src/sim/almanac"
 import { addCompany } from "@/src/sim/company"
 import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
+import { boxOfWay, WAY_ROWS } from "@/src/sim/furniture/plug"
 import { CELL, cellAt, isThin } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { seedRandom } from "@/src/sim/random"
@@ -229,5 +230,18 @@ it("who flies and comes along isn't put into the long neck of somebody", () => {
         }
       }
     }
+  }
+})
+
+it("nobody comes along where a doorman is about to fill the way", () => {
+  const { guardRoom } = rooms
+  const plan = readPicture(guardRoom)
+  for (let seed = 0; seed < 40; seed += 1) {
+    const room = createRoom(plan, [], 0, guardRoom.furniture)
+    room.boldness = 1
+    const at = { away: 3, gone: MANY_GONE, isCrowded: false }
+    addCompany({ random: seedRandom(seed) }, room, plan, at)
+    const [way] = room.pieces.map((piece) => boxOfWay(piece, WAY_ROWS))
+    for (const foe of room.foes) expect(overlaps(boxOf(foe), way)).toBe(false)
   }
 })
