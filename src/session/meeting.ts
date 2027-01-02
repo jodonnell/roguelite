@@ -12,13 +12,19 @@ export type Monster = Readonly<{ kind: FoeName; isChampion: boolean }>
 export type Meeting = Monster & Readonly<{ part: number; count: 1 | 3 }>
 type One = Omit<Meeting, "count">
 
-/** All that are at home in each part, each with its champion right after it. */
+/** Whether an earlier part has it already. */
+const isKnown = (kind: FoeName, part: number) =>
+  parts.slice(0, part).some(({ foes }) => foes?.includes(kind))
+
+/** All that are at home in each part, each with its champion right after it, and each once. */
 export const monsterRows: readonly (readonly One[])[] = parts.map(
   ({ foes = [] }, part) =>
-    foes.flatMap((kind) => [
-      { kind, part, isChampion: false },
-      ...(champions[kind] ? [{ kind, part, isChampion: true }] : []),
-    ]),
+    foes
+      .filter((kind) => !isKnown(kind, part))
+      .flatMap((kind) => [
+        { kind, part, isChampion: false },
+        ...(champions[kind] ? [{ kind, part, isChampion: true }] : []),
+      ]),
 )
 const all = monsterRows.flat()
 
