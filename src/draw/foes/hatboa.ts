@@ -803,7 +803,9 @@ const feelsOf = ({ foe, time, walked, ahead, flinch }: Act): Feels => {
     ...CALM,
     brow: 6 - peek * 6,
     frown: 0.16,
-    crush: isWalking ? Math.abs(waddle) * -0.035 + 0.02 : peek * 0.1,
+    crush: isWalking
+      ? Math.abs(waddle) * -0.035 + 0.02
+      : peek * 0.1 + Math.sin(time * 0.047) * 0.022,
     ...(isWalking
       ? {
           leanLow: waddle * 0.07,
@@ -811,26 +813,26 @@ const feelsOf = ({ foe, time, walked, ahead, flinch }: Act): Feels => {
           leanHigh: -waddle * 0.06,
         }
       : {
-          leanLow: Math.sin(time * 0.031) * 0.016 + bumps * 0.025,
-          leanMiddle: Math.sin(time * 0.031 - 0.7) * 0.02 - bumps * 0.075,
-          leanHigh: Math.sin(time * 0.031 - 1.4) * 0.022 + bumps * 0.07,
+          leanLow: Math.sin(time * 0.031) * 0.014 + bumps * 0.03,
+          leanMiddle: Math.sin(time * 0.031 - 0.7) * 0.032 - bumps * 0.12,
+          leanHigh: Math.sin(time * 0.031 - 1.4) * 0.03 + bumps * 0.1,
         }),
     worn: 0,
     lift:
       peek * PEEKS_UP +
-      Math.abs(bumps) * 7 +
+      Math.abs(bumps) * 10 +
       (isWalking ? Math.abs(waddle) * 9 : 0),
     hatTurn:
       peek * -0.1 * Math.sign(Math.sin(habit * 0.052)) +
       primp * 0.03 -
-      bumps * 0.05,
+      bumps * 0.14,
   }
 }
 
 /** Where each link of the end of it points that there was no room for. */
 const tailOf = ({ foe, time, ahead, flinch }: Act, i: number): number => {
   const hangs =
-    1.9 - i * 0.16 + Math.sin(time * 0.05 - i * 0.7) * (0.07 + i * 0.05)
+    1.9 - i * 0.16 + Math.sin(time * 0.05 - i * 0.7) * (0.12 + i * 0.1)
   if (isDown(foe)) return 1.75 - i * 0.05
   // It stands on end, as that of a cat does.
   if ((foe.mood === "windup" && foe.moodSteps > 4) || flinch)
