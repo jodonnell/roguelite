@@ -1,4 +1,10 @@
-import { CanvasTextMetrics, Container, Graphics, type Text } from "pixi.js"
+import {
+  CanvasTextMetrics,
+  Container,
+  Graphics,
+  Rectangle,
+  type Text,
+} from "pixi.js"
 import type { Choice, Company } from "@/src/sim/folk/folk"
 import { nameOf } from "@/src/sim/folk/tales"
 import type { Glass } from "../glass/paintPart"
@@ -89,6 +95,8 @@ export const createBubble = (hands: Hands) => {
   })
   panel.eventMode = "static"
   panel.cursor = "pointer"
+  // Wherever one clicks, the talk goes on.
+  panel.hitArea = new Rectangle(-4000, -4000, 8000, 8000)
   panel.on("pointertap", () => {
     // A tap beside the answers doesn't give one.
     if (row.children.length === 0) hands.press("confirm")
