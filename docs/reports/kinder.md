@@ -19,7 +19,7 @@ The first lord is beaten in run 15 now, in the middle of twelve games, and by al
 | 4 alone, always safe               | 11 / after 30                  | 6              | 55 of 113, 49%      | 21, 19%         | 42 s (43)            | 452 ± 39                  |
 | **All, at 0.4**                    | **9 / 15**                     | **12**         | **22 of 66, 33%**   | **16, 24%**     | **43 s (47)**        | **601 ± 62**              |
 
-**How sure:** that all of it together is kinder is sure. Single runs differ by 3 or so, and shares by 6 to 10 points. These are games of the bot `player`, the same seeds in each row, stopped at the first win. The last row also has the cake in the first castle, which came from `main`. By `balance me`, 14 of 27 heroes with few upgrades get to the door of the lord and not 7, and in a first fight they take 59% off him and not 43%.
+**How sure:** that all of it together is kinder is sure. Single runs differ by 3 or so, and shares by 6 to 10 points. These are games of the bot `player`, the same seeds in each row, stopped at the first win. The last row also has the cake in the first castle, which came from `main`. All of it was measured before the upgrades on `main` grew larger and its later bosses were reworked. By `balance me`, 14 of 27 heroes with few upgrades get to the door of the lord and not 7, and in a first fight they take 59% off him and not 43%.
 
 **The hunter** does fewer than half as many falls as before, but a third of them all, and not the quarter you wanted: others fell less often, too. At 0.5 it was 46% with all changes, at 0.3 26%. I stopped at 0.4, where it bites as hard as the Tollcrab, as it is to be the stronger of the two. It is one number, `HURTS` in `src/sim/hunter/hurts.ts`.
 
