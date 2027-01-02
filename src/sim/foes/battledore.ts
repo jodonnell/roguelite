@@ -214,6 +214,7 @@ export const battledore: FoeKind = {
   weight: 1,
   touch: 10,
   flies: true,
+  shies: 6,
   gold: 13,
   parts: partsOf,
   // Somebody to hit with the chick, on the way back, or to hit it to.

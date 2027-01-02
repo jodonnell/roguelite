@@ -167,6 +167,8 @@ export const slipsmith: FoeKind = {
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === "dented" ? DENTED_SOFTNESS : 1,
   onHit(foe, run, direction) {
+    // As it pumps and spits it has put its foot down.
+    if (foe.mood === "windup" || foe.mood === "strike") return
     const { x, y } = foe
     run.events.push({ type: "antic", foe: "slipsmith", what: "skids", x, y })
     foe.attack = "skid"

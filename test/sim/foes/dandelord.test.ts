@@ -92,7 +92,7 @@ describe("the dandelord", () => {
   it("comes within reach by itself", () => {
     const run = runIn(ROOM)
     run.hero.safeSteps = 1e6
-    playUntil(run, () => Math.abs(lordOf(run).x - run.hero.x) < 5 * CELL)
+    playUntil(run, () => Math.abs(lordOf(run).x - run.hero.x) < 7 * CELL)
     expect(lordOf(run).y - lordOf(run).height).toBeLessThan(run.hero.y)
   })
 

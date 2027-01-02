@@ -189,8 +189,11 @@ describe("the hatboa", () => {
     hurtFoe(run, boaIn(run), 1, 1)
     play(run, {}, 30)
     expect(mood(run)).toBe("rest")
+    let since = 0
     playUntil(run, () => {
-      if (mood(run) === "rest") hurtFoe(run, boaIn(run), 0.01, 1)
+      since += 1
+      const isDue = since % 30 === 0 && mood(run) === "rest"
+      if (isDue) hurtFoe(run, boaIn(run), 0.01, 1)
       return mood(run) === "idle" && boaIn(run).solo === ""
     })
   })

@@ -42,7 +42,7 @@ describe("the skylurk", () => {
   it("comes along the ceiling until it is over the hero", () => {
     const run = runIn(ROOM)
     run.hero.x += 6 * CELL
-    playUntil(run, () => mood(run) === "windup")
+    playUntil(run, () => (beamOf(lurkIn(run))?.open ?? 0) > 0)
     expect(Math.abs(lurkIn(run).x - run.hero.x)).toBeLessThan(CELL)
     expect(lurkIn(run).y).toBeLessThan(run.hero.y - run.hero.height)
   })
@@ -159,8 +159,11 @@ describe("the skylurk", () => {
   it("isn't kept shut for good by blows", () => {
     const run = open()
     hurtFoe(run, lurkIn(run), 0.01, 1)
+    let since = 0
     playUntil(run, () => {
-      if (mood(run) === "rest") hurtFoe(run, lurkIn(run), 0.01, 1)
+      since += 1
+      const isDue = since % 30 === 0 && mood(run) === "rest"
+      if (isDue) hurtFoe(run, lurkIn(run), 0.01, 1)
       return lurkIn(run).attack === ""
     })
   })

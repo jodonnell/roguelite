@@ -1,5 +1,6 @@
 import { atan2Of, cosOf, sinOf } from "@/src/sim/angles"
 import type { Direction } from "@/src/sim/body"
+import { CELL } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { flyHome, hasClearWay } from "./clearWay"
@@ -17,8 +18,8 @@ const ACCELERATION = 0.05
 /** It comes so near to the hero, and no nearer: it has its dignity. */
 const ASIDE = 250
 const NOTICES = 900
-const PUFFS_FROM = 480
-const IDLE_STEPS = 100
+const PUFFS_FROM = 7 * CELL
+const IDLE_STEPS = 50
 const PREEN = "preen"
 const SHED = "shed"
 /** So far around it its hair stands as it holds its breath. */
@@ -137,6 +138,7 @@ export const dandelord: FoeKind = {
   weight: 0.9,
   touch: 9,
   flies: true,
+  shies: 6,
   gold: 11,
   // Somebody to stand behind it.
   goesWith: ["dingle", "rodomontade", "sockdolager"],
@@ -155,6 +157,8 @@ export const dandelord: FoeKind = {
   softness: ({ attack }) => (attack === "blown" ? 2 : 1),
   onHit(foe, run, direction) {
     if (foe.attack !== "" && foe.attack !== PREEN) return
+    // Folded up tight, its hair holds.
+    if (foe.mood === "windup" && !isOpen(foe) && !foe.bond) return
     foe.attack = "blown"
     loseHair(foe, run, direction)
   },

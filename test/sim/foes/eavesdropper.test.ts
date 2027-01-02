@@ -14,6 +14,10 @@ const gossipOf = (run: Run) => {
   if (!gossip) throw new Error("Nobody listens here")
   return gossip
 }
+const hasAimed = (run: Run) => {
+  const { mood, moodSteps } = gossipOf(run)
+  return mood === "windup" && moodSteps === SHUTS_EARS_AT
+}
 const hootOf = ({ shots }: Run) => shots.find(({ look }) => look === "hoot")
 
 const ROOM = `
@@ -60,7 +64,7 @@ describe("the eavesdropper", () => {
   it("swings back before it shouts, and ahead with it", () => {
     const run = runIn(ROOM)
     const { homeX } = gossipOf(run)
-    playUntil(run, () => gossipOf(run).moodSteps === SHUTS_EARS_AT)
+    playUntil(run, () => hasAimed(run))
     const { facing, x } = gossipOf(run)
     expect((x - homeX) * facing).toBeLessThan(0)
     playUntil(run, () => gossipOf(run).mood === "rest", {}, 90)
@@ -70,7 +74,7 @@ describe("the eavesdropper", () => {
   it("shouts to where the hero was as it shut its ears", () => {
     const run = runIn(ROOM)
     const { hero } = run
-    playUntil(run, () => gossipOf(run).moodSteps === SHUTS_EARS_AT)
+    playUntil(run, () => hasAimed(run))
     const { x, y } = hero
     const wasLeft = x < gossipOf(run).x
     hero.x = wasLeft ? 17 * CELL : 3 * CELL

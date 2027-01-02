@@ -34,9 +34,9 @@ export const WINDUP = {
   goes: 72,
   ends: 78,
 } as const
-/** It only judges who is so far under it, and nearly right there. */
+/** It only judges who is so far under it, and it gets there as it lifts its head. */
 const LEAST_FALL = 1.6 * CELL
-const ASIDE = 1.5 * CELL
+const ASIDE = 3.5 * CELL
 /** It strains up by this much more while it holds its head up. */
 const STRAINS_UP = 6
 /** It has whirled over, and is this fast already. */

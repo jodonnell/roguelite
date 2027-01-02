@@ -148,6 +148,7 @@ export const sloshpot: FoeKind = {
   touch: 12,
   gold: 10,
   flies: true,
+  shies: 6,
   // Three would share one place in the air, and one corner of the picture.
   enough: 2,
   // Somebody to stand behind.

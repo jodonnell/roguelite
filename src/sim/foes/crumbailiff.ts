@@ -51,8 +51,16 @@ export const matOf = ({ homeX, homeY, height }: Foe, grid: Grid): Mat => {
 export const matAt = ({ homeX, homeY }: Foe, grid: Grid, x: number) =>
   walkTo(grid, { x: homeX, y: homeY }, x) ?? homeY
 
-const isTrespassing = (foe: Foe, { hero, rooms, at }: Run, mat: Mat) => {
-  if (hero.x < mat.left || hero.x > mat.right) return false
+/** It begins as soon as somebody is so near its mat: by then they stand on it. */
+const AT_ITS_MAT = 3 * CELL
+
+const isTrespassing = (
+  foe: Foe,
+  { hero, rooms, at }: Run,
+  mat: Mat,
+  by = 0,
+) => {
+  if (hero.x < mat.left - by || hero.x > mat.right + by) return false
   const over = matAt(foe, rooms[at].grid, hero.x) - hero.y
   return over > -2 && over < STANDS_OVER_MAT
 }
@@ -161,7 +169,8 @@ export const crumbailiff: FoeKind = {
         const isOnMat = isTrespassing(foe, run, mat)
         const away = isOnMat ? NEAR : FAR
         paceTo(foe, isNear ? x - foe.facing * away : foe.homeX, mat)
-        if (foe.moodSteps > IDLE_STEPS && isOnMat) {
+        const isComing = isTrespassing(foe, run, mat, AT_ITS_MAT)
+        if (foe.moodSteps > IDLE_STEPS && isComing) {
           foe.attack = "roll"
           setMood(foe, "windup")
         }

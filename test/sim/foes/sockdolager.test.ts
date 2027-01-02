@@ -166,6 +166,8 @@ describe("the sockdolager", () => {
     playUntil(run, () => mood(run) === "rest")
     play(run, {}, 5)
     expect(galeIn(run)).toBe(0)
+    // The hero comes back after it.
+    run.hero.x = sockOf(run).x + 5 * CELL
     playUntil(run, () => mood(run) === "windup")
     expect(sockOf(run).health).toBe(foes.sockdolager.health)
   })
