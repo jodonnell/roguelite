@@ -1,6 +1,6 @@
 import { clamp } from "@/src/sim/between"
 import { TRICK_OPENS } from "@/src/sim/champions/biter"
-import { TRICK } from "@/src/sim/champions/champion"
+import { DAZED, HAIL, HAIL_STEPS, TRICK } from "@/src/sim/champions/champion"
 import { OPENS } from "@/src/sim/foes/biter"
 import type { Foe } from "@/src/sim/foes/foe"
 import { mix, smoothFrom } from "../between"
@@ -24,12 +24,19 @@ const opensOf = ({ attack, reign }: Foe): Opens => {
   if (attack !== TRICK || !reign) return OPENS
   return reign.beat > 0 ? TRICK_OPENS.again : TRICK_OPENS.first
 }
+/** Its teeth are in something, and hold it there. */
+const isStuck = ({ attack }: Foe) => attack === "stuck" || attack === DAZED
+/** How long a lord has been greeting the hero. */
+const hailedFor = ({ attack, reign }: Foe) =>
+  attack === HAIL ? HAIL_STEPS - (reign?.hails ?? 0) : 0
 const isInPair = ({ bond }: Foe) => !!bond
 
 /** Its middle, about which it turns as it dives: so far ahead, and so far up. */
 const MIDDLE = { x: 10, y: 66 }
 /** Before it goes for somebody it leans this far the other way. */
 const REARS = 0.75
+/** But a knight salutes before the first of his lunges: bolt upright. */
+const SALUTES = 1.5
 /** On a floor it stands on its nose, however flat it came in. */
 const STEEP = 1.3
 /** How much of the way it turns in a step. */
@@ -55,12 +62,13 @@ const diveOf = (foe: Foe): number => {
     case "windup": {
       const { rears, opens } = opensOf(foe)
       if (moodSteps < rears) return 0
-      return moodSteps < opens ? -REARS : aim
+      const isSalute = attack === TRICK && !foe.reign?.beat
+      return moodSteps < opens ? -(isSalute ? SALUTES : REARS) : aim
     }
     case "strike":
       return aim
     case "rest":
-      if (attack !== "stuck") return aim * 0.25
+      if (!isStuck(foe)) return aim * 0.25
       return aimY > 0.15 ? Math.max(aim, STEEP) : aim
   }
 }
@@ -247,6 +255,23 @@ const pants = ({ moodSteps: at }: Foe): Pose => {
   )
 }
 
+/** It bows, and then it smacks its lips at whoever it greets. */
+const tastes = (at: number): Pose => {
+  const bows = during(at, 0, 30, 10)
+  const licks = during(at, 24, 46, 7)
+  const flap = Math.sin(at * 0.5)
+  return merge(
+    {
+      body: { turn: bows * 0.34 - licks * 0.16, y: bows * 10 },
+      nearWing: { turn: flap * 0.14 },
+      farWing: { turn: -flap * 0.14 },
+      tongue: { wide: licks * 0.75, turn: Math.sin(at * 0.55) * licks * 0.45 },
+      lid: { tall: bows * 0.9 },
+    },
+    jaws(licks * 0.14, licks * 0.16),
+  )
+}
+
 const sleeps = (time: number): Pose => {
   const breath = Math.sin(time * 0.05)
   return merge(
@@ -259,19 +284,20 @@ const acting = (foe: Foe, time: number, ahead: number, down: number): Pose => {
   if (foe.isAsleep) return sleeps(time)
   switch (foe.mood) {
     case "idle":
+      if (foe.attack === HAIL) return tastes(hailedFor(foe))
       return flies(time, ahead, down)
     case "windup":
       return isInPair(foe) ? flies(time, 0, 0) : strains(foe)
     case "strike":
       return shoots(foe)
     case "rest":
-      return foe.attack === "stuck" ? pulls(foe) : pants(foe)
+      return isStuck(foe) ? pulls(foe) : pants(foe)
   }
 }
 
 /** What its eye says. */
 export const faceOf = (foe: Foe): string => {
-  const { mood, moodSteps, attack } = foe
+  const { mood, moodSteps } = foe
   if (foe.isAsleep) return "shut"
   switch (mood) {
     case "idle":
@@ -284,7 +310,7 @@ export const faceOf = (foe: Foe): string => {
     case "strike":
       return "angry"
     case "rest":
-      if (attack !== "stuck") return moodSteps < 8 ? "shut" : "tired"
+      if (!isStuck(foe)) return moodSteps < 8 ? "shut" : "tired"
       return moodSteps < 26 ? "dazed" : "wide"
   }
 }

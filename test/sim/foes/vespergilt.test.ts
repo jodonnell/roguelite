@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
-import { BAT_SPEED, isBat, isOpen, REACH } from "@/src/sim/foes/vespergilt"
+import {
+  BAT_SPEED,
+  isBat,
+  isOpen,
+  REACH,
+  RINGS_BEFORE,
+} from "@/src/sim/foes/vespergilt"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isOpen as liesOpen } from "@/src/sim/foes/opening"
 import { CELL, isStoneAt } from "@/src/sim/grid"
@@ -281,6 +287,25 @@ describe("the vespergilt itself", () => {
     const whole = full.foe.health
     hurtFoe(full.run, full.foe, 20, 1, { kind: "shot" })
     expect(health - foe.health).toBeCloseTo(whole - full.foe.health)
+  })
+
+  it("gives the same last sign, always as long before the blow", () => {
+    for (const attack of ["rush", "purse", "drop"]) {
+      const { run, foe } = at(attack, attack === "purse" ? 150 : 300)
+      for (let strikes = 0; strikes < 2; strikes += 1) {
+        const rings: number[] = []
+        playUntil(run, () => {
+          const isRinging = run.events.some(
+            (event) => event.type === "antic" && event.what === "rings",
+          )
+          if (isRinging) rings.push(run.step)
+          return foe.mood === "strike"
+        })
+        expect(rings).toHaveLength(1)
+        expect(run.step - rings[0]).toBe(RINGS_BEFORE)
+        playUntil(run, () => foe.mood !== "strike")
+      }
+    }
   })
 
   it("lies open as it breathes, and not as it gathers itself to go on", () => {

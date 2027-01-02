@@ -313,6 +313,19 @@ export const createRunListener = () => {
       .filter((shot) => shot.look === "puddle" && !shots.has(shot))
       .map(({ x }) => ({ type: "wax", side: sideIn(run, x) }))
 
+  const whistled = new WeakSet<Shot>()
+  const ofFalling = (run: Run): Cue[] =>
+    run.shots
+      .filter((shot) => {
+        const { isFriendly, isDown, damage, gravity, vy } = shot
+        const isTurning = vy > 0 && vy <= gravity
+        if (isFriendly || isDown || damage === 0 || !isTurning) return false
+        if (whistled.has(shot)) return false
+        whistled.add(shot)
+        return true
+      })
+      .map(({ x }) => ({ type: "whistle", side: sideIn(run, x) }))
+
   /** A blow of the hero's own is about to come back: see `backtalker.ts`. */
   const ofEchoes = (run: Run): Cue[] =>
     run.candles.echoes
@@ -428,6 +441,7 @@ export const createRunListener = () => {
       ...ofOpened(run, before),
       ...ofPurses(run, before),
       ...ofShots(run, before),
+      ...ofFalling(run),
       ...ofEchoes(run),
       ...ofHunter(run),
       ...ofLucky(run),

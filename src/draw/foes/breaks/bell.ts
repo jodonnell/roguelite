@@ -6,7 +6,7 @@ export const bell: Break = {
   cut: [2, 1],
   isAlwaysSo: true,
   body: "rocks",
-  stands: 12,
+  stands: 4,
   scraps: [
     { glass: ring, manner: "rolls", count: 2, size: 0.9 },
     { glass: chunk, manner: "clatters", count: 4, size: 0.8 },

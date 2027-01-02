@@ -106,6 +106,7 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     noise(synth, { from: 900, to: 300, length: 0.16, loud: 0.2, q: 0.6 })
   },
   penny: (synth) => pennyLands(synth),
+  quoit: (synth) => pennyLands(synth),
   skittle: (synth) => skittleLands(synth),
   // It has burned down.
   puddle: (synth) =>

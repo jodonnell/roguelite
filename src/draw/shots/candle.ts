@@ -1,12 +1,8 @@
-import { Container, Graphics } from "pixi.js"
-import { CELL } from "@/src/sim/grid"
+import { Container } from "pixi.js"
 import type { Glass } from "../glass/paintPart"
 import { DANGER } from "../danger/hot"
 import { SCALE, type ShotView, shotGlass } from "./shotView"
 
-const FAR_DOWN = 1000
-/** Rooms of lords have their floor there. */
-const FLOOR = 16 * CELL
 const SHIVER_STEPS = 16
 
 /** One that falls out of the candelabra, wax and all. It burns at its lower end. */
@@ -38,20 +34,12 @@ export const candleGlass: Glass = [
 
 export const candleShot = (): ShotView => {
   const candle = shotGlass(candleGlass, DANGER)
-  const way = new Graphics()
-    .rect(-22, 0, 44, FAR_DOWN)
-    .fill({ color: DANGER, alpha: 0.1 })
-    .rect(-2, 0, 4, FAR_DOWN)
-    .fill({ color: DANGER, alpha: 0.55 })
   return {
-    view: new Container({ children: [way, candle] }),
-    draw({ waits = 0, y, height }, age) {
+    view: new Container({ children: [candle] }),
+    draw({ waits = 0 }, age) {
       const left = waits - age
       const isHanging = left > 0
       const isComing = left < SHIVER_STEPS
-      way.visible = isHanging
-      way.scale.y = (FLOOR - y + height / 2) / FAR_DOWN
-      way.alpha = Math.min(1, age / 10) * (isComing ? 1 : 0.6)
       candle.rotation = isHanging && isComing ? Math.sin(age * 1.8) * 0.14 : 0
       const grown = Math.min(1, age / 8)
       candle.scale.set(SCALE * grown, SCALE * grown * (isHanging ? 1 : 1.14))

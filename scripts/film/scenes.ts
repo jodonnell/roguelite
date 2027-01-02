@@ -10,10 +10,12 @@ import { biterFilms } from "./biter"
 import { blueprintScenes } from "./blueprints"
 import { bridegoneFilms } from "./bridegone"
 import { butlerflyFilms } from "./butlerfly"
+import { buttressFilms } from "./buttress"
 import { candleFilms } from "./candles"
 import { championFilms } from "./champions"
 import { clearFloorFilms } from "./clearFloor"
 import { clearedFilms } from "./clearing"
+import { crownedFilms } from "./crowned"
 import { crowdFilms } from "./crowds"
 import { dandelordFilms } from "./dandelord"
 import { crumbailiffFilms } from "./crumbailiff"
@@ -30,6 +32,7 @@ import { farFilms } from "./farShots"
 import { fightScenes } from "./fights"
 import { fullFights } from "./full"
 import { firstHourFilms } from "./firstHour"
+import { feelFilms } from "./feel"
 import { witchScenes } from "./foxglove"
 import { gavelkindFilms } from "./gavelkind"
 import { gearFilms } from "./gear"
@@ -68,6 +71,7 @@ import { millerScenes } from "./miller"
 import { moonbobFilms } from "./moonbob"
 import { moveFilms } from "./moves"
 import { notarantulaFilms } from "./notarantula"
+import { omnibusFilms } from "./omnibus"
 import { openFilms } from "./open"
 import { paceFilms } from "./pace"
 import { partFiveFilms } from "./partFive"
@@ -85,6 +89,7 @@ import { revengeFilms } from "./revenge"
 import { roofRoomFilms } from "./roofRooms"
 import { roofFilms } from "./roofs"
 import { signFilms } from "./signs"
+import { shotFilms } from "./shots"
 import { skylurkFilms } from "./skylurk"
 import { sloshpotFilms } from "./sloshpot"
 import { sockFilms } from "./sock"
@@ -126,10 +131,12 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...blueprintScenes,
   ...bridegoneFilms,
   ...butlerflyFilms,
+  ...buttressFilms,
   ...candleFilms,
   ...championFilms,
   ...clearFloorFilms,
   ...clearedFilms,
+  ...crownedFilms,
   ...crowdFilms,
   ...dandelordFilms,
   ...dangerFilms,
@@ -185,6 +192,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...moonbobFilms,
   ...moveFilms,
   ...notarantulaFilms,
+  ...omnibusFilms,
   ...openFilms,
   ...paceFilms,
   ...partFiveFilms,
@@ -204,6 +212,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...roofRoomFilms,
   ...rubricFilms,
   ...signFilms,
+  ...shotFilms,
   ...skylurkFilms,
   ...sloshpotFilms,
   ...slipsmithFilms,
@@ -219,6 +228,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...warhorseFilms,
   ...warningFilms,
   ...wayBackFilms,
+  ...feelFilms,
   ...weightFilms,
   ...yolkelFilms,
   ...witchScenes,

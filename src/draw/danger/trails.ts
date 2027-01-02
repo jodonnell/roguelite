@@ -1,59 +1,91 @@
-import { Container, Graphics, GraphicsContext } from "pixi.js"
+import { Container, Graphics } from "pixi.js"
 import type { Shot } from "@/src/sim/shots"
 import { placeOf } from "../between"
-import { DANGER, HEAT, RING } from "./hot"
+import { SHOT_COLORS } from "../effects/shotColors"
+import { splinterOf } from "../shots/pieces"
 
-/** A trail is where it was so many steps ago, but no longer than this. */
-const STEPS = 9
-const LONGEST = 190
 /** What is slower than this leaves none. */
 const SLOWEST = 1.5
-/** How wide it is where it begins, as a part of what flies. */
-const WIDE = 0.34
+/** How many splinters fly behind it, and how far from each other. */
+const SPLINTERS = 4
+const APART = 21
+/** So far back it is known where it was. */
+const KNOWN = 24
 
-/** One that is 1 long, to the left, and as wide as 1 to each side. */
-const taper = (wide: number, long: number) => [0, -wide, -long, 0, 0, wide]
-let shape: GraphicsContext | null = null
-const trail = () => {
-  shape ??= new GraphicsContext()
-    .poly(taper(1, 1))
-    .fill({ color: DANGER, alpha: 0.95 })
-    .poly(taper(0.72, 0.86))
-    .fill(RING)
-    .poly(taper(0.42, 0.7))
-    .fill(HEAT)
-  return shape
+type Place = Readonly<{ x: number; y: number }>
+type Trail = { been: Place[]; age: number; view: Container }
+
+/** The place so far back along the way that it came, if it has come so far. */
+const backAlong = (been: readonly Place[], far: number) => {
+  let left = far
+  for (let i = 1; i < been.length; i += 1) {
+    const [from, to] = [been[i - 1], been[i]]
+    const long = Math.hypot(to.x - from.x, to.y - from.y)
+    if (long >= left && long > 0) {
+      const part = left / long
+      return {
+        x: from.x + (to.x - from.x) * part,
+        y: from.y + (to.y - from.y) * part,
+        angle: Math.atan2(from.y - to.y, from.x - to.x),
+      }
+    }
+    left -= long
+  }
+  return null
 }
 
-/** Where each thing that hurts has come from: a short tail, hot as it is. */
+/** Splinters of its own glass behind each thing that hurts, along the way that it has come. */
 export const createTrails = () => {
   const view = new Container()
-  const shown = new Map<Shot, Graphics>()
+  const trails = new Map<Shot, Trail>()
   return {
     view,
     draw(shots: readonly Shot[], alpha: number) {
       const flying = new Set(shots)
-      for (const [shot, one] of shown) {
+      for (const [shot, one] of trails) {
         if (flying.has(shot)) continue
-        one.destroy()
-        shown.delete(shot)
+        one.view.destroy({ children: true })
+        trails.delete(shot)
       }
       for (const shot of shots) {
-        let one = shown.get(shot)
+        const middle = shot.height / 2
+        let one = trails.get(shot)
         if (!one) {
-          one = view.addChild(new Graphics(trail()))
-          shown.set(shot, one)
+          const colors = SHOT_COLORS[shot.look]
+          const children = Array.from(
+            { length: SPLINTERS },
+            (_, i) => new Graphics(splinterOf(colors[i % colors.length])),
+          )
+          one = { been: [], age: -1, view: new Container({ children }) }
+          view.addChild(one.view)
+          trails.set(shot, one)
         }
-        const [x, y] = [shot.x - shot.wasX, shot.y - shot.wasY]
-        const fast = Math.hypot(x, y)
-        one.visible = fast > SLOWEST && !shot.isDown
-        if (!one.visible) continue
-        const at = placeOf(shot, alpha)
-        one.position.set(at.x, at.y - shot.height / 2)
-        one.rotation = Math.atan2(y, x)
-        const size = Math.max(30, Math.min(shot.width, shot.height))
-        const long = Math.min(LONGEST, fast * Math.min(STEPS, shot.age))
-        one.scale.set(size / 2 + long, size * WIDE)
+        if (one.age !== shot.age) {
+          one.age = shot.age
+          one.been.unshift({ x: shot.wasX, y: shot.wasY - middle })
+          one.been.length = Math.min(one.been.length, KNOWN)
+        }
+        const speed = Math.hypot(shot.x - shot.wasX, shot.y - shot.wasY)
+        one.view.visible = speed > SLOWEST && !shot.isDown
+        if (!one.view.visible) continue
+        const { x, y } = placeOf(shot, alpha)
+        const been = [{ x, y: y - middle }, ...one.been]
+        const size = Math.max(30, Math.min(70, shot.width, shot.height))
+        one.view.children.forEach((piece, i) => {
+          const at = backAlong(been, size * 0.8 + i * APART)
+          piece.visible = !!at
+          if (!at) return
+          // They flutter, each on its own side, and the last is the smallest.
+          const aside =
+            (i % 2 ? 1 : -1) * size * 0.11 +
+            Math.sin(shot.age * 0.5 + i * 2) * 3
+          piece.position.set(
+            at.x - Math.sin(at.angle) * aside,
+            at.y + Math.cos(at.angle) * aside,
+          )
+          piece.rotation = at.angle + Math.sin(shot.age * 0.4 + i * 1.7) * 0.25
+          piece.scale.set((size / 40) * (1 - i * 0.19))
+        })
       }
     },
   }

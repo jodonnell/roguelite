@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
+import { boxOf } from "@/src/sim/body"
+import { isFree } from "@/src/sim/champions/court"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
+import { createRoom } from "@/src/sim/room"
+import { rooms } from "@/src/sim/rooms"
+import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
 
@@ -25,6 +30,21 @@ const standBy = (run: Run, side: "front" | "back") => {
 }
 
 describe("the buttress", () => {
+  it("has room for all of it wherever it is met", () => {
+    const stuck = Object.values<RoomTemplate>(rooms).flatMap((template) => {
+      const plan = readPicture(template)
+      const room = createRoom(plan, plan.doors, 0, template.furniture)
+      const isIn = room.foes.some((foe) => {
+        const box = boxOf(foe)
+        // It may stand right at a wall.
+        const inner = { ...box, left: box.left + 1, right: box.right - 1 }
+        return foe.kind === "buttress" && !isFree(room, inner)
+      })
+      return isIn ? [template.name] : []
+    })
+    expect(stuck).toEqual([])
+  })
+
   it.each(["front", "back"] as const)("feels a blow on its %s", (side) => {
     const run = runIn(ROOM)
     standBy(run, side)
@@ -49,6 +69,26 @@ describe("the buttress", () => {
     const way = goatOf(run).x > run.hero.x ? "right" : "left"
     playUntil(run, () => mood(run) === "rest", { [way]: true }, 120)
     expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("walks its rounds, and stands still now and then", () => {
+    const run = runIn(`
+##########################
+#...........####.........#
+#...........####.........#
+#...........####.........#
+#...........####.........#
+#.@.........####....g....#
+##########################
+`)
+    const goat = goatOf(run)
+    const isWalking = () => goat.x !== goat.wasX
+    playUntil(run, isWalking)
+    playUntil(run, () => !isWalking(), {}, 600)
+    const { x, facing } = goat
+    play(run, {}, 120)
+    expect(goat).toMatchObject({ x, facing, mood: "idle" })
+    playUntil(run, isWalking, {}, 600)
   })
 
   it("isn't stopped by a blow", () => {
@@ -85,6 +125,7 @@ describe("the buttress", () => {
 #..................#
 #..................#
 #..................#
+#..................#
 #.....@....g.......#
 #....--.#######....#
 #..................#
@@ -92,6 +133,6 @@ describe("the buttress", () => {
 `)
     playUntil(run, () => mood(run) === "strike")
     playUntil(run, () => mood(run) === "rest")
-    expect(goatOf(run).y).toBe(5 * CELL)
+    expect(goatOf(run).y).toBe(6 * CELL)
   })
 })

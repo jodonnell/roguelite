@@ -4,6 +4,9 @@ import { BLUES, SET_COLORS, TIER_COLORS } from "../gear/colors"
 import { mustBeSeen } from "../sparks/place"
 import type { Shows } from "./show"
 
+/** What burns is the hero's own doing, and so it isn't red. */
+const FIRE = ["#ffd45a", "#ffa92e", "#fff2b8"]
+
 /** Blueprints that are found, and what whole sets do. */
 export const gear = {
   printLeft({ x, y, tier }, { burst, ring, glow, beams, after }) {
@@ -107,6 +110,33 @@ export const gear = {
         ring(event, reach * 1.3, colors, 14)
         burst(event, { count: 9, colors, speed: 11, size: 26 })
         shakeBy(9)
+        break
+      case "stun":
+        for (const side of [-1, 0, 1]) {
+          const up = side === 0 ? 22 : 8
+          glint({ x: x + side * 34, y: y - up }, 1.1, colors[1])
+        }
+        ring(event, reach * 0.7, colors, 14)
+        break
+      case "gust":
+        glow({ x, y: y - 10 }, reach * 1.5, colors[0], 16)
+        ring({ x, y: y - 8 }, reach * 0.55, colors, 12)
+        ring({ x, y: y - 8 }, reach, colors, 16)
+        burst({ x, y: y - 6 }, { count: 16, colors, speed: 14, size: 32 })
+        break
+      case "burn":
+        burst(event, { count: 5, colors: FIRE, vy: -6, speed: 4, size: 24 })
+        glow(event, reach * 1.3, FIRE[1], 20)
+        break
+      case "hush":
+        glow(event, 240, colors[0], 40)
+        ring(event, 110, colors, 30)
+        break
+      case "afterDash":
+        ring(event, reach, colors, 16)
+        burst(event, { count: 12, colors, speed: 13, size: 28 })
+        glint(event, 1.8, colors[1])
+        shakeBy(8)
         break
       case "warm":
         glint(event, 0.9, colors[1])
