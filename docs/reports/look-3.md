@@ -1,7 +1,7 @@
 # Six monsters of Under the Roof, acting
 
-Battledore, Hatboa, Skylurk, Lonesole, Tapewyrm and Fortywink, filmed in strips and in a real room with the `player` bot,
-marked from 1 to 10, mended, and filmed and marked again in the same way. Each mark is before → now.
+Battledore, Hatboa, Skylurk, Lonesole, Tapewyrm and Fortywink, marked from 1 to 10 in strips, mended, and marked
+again in the same strips (before → now). The `player` bot fought them in three real rooms, before and now: the same fights.
 
 |            | Outline | Idle  | Notices | Wind-up | Blow  | Worn out | Hit   | End | Paint |
 | ---------- | ------- | ----- | ------- | ------- | ----- | -------- | ----- | --- | ----- |
@@ -27,8 +27,8 @@ marked from 1 to 10, mended, and filmed and marked again in the same way. Each m
 
 **Numbers.** "Alive" is how much of its picture changes while it is idle, in my own, denser strips: Tapewyrm 15 → 28%, Hatboa
 25 → 41%, Skylurk 33 → 40%, the others the same. One monster takes at most 3 µs more of a frame of 16,667 µs (Battledore the
-most, 22 → 25 µs). That is its own drawing code alone; I didn't time whole frames. Nothing in `src/sim` changed: health, harm,
-reach and wind-ups are as they were, so I ran no balance.
+most, 22 → 25 µs). I timed its own code, not whole frames. Nothing in `src/sim`
+changed, so I ran no balance.
 
 **Still below 8:** the blows of Tapewyrm, Skylurk, Lonesole and Fortywink (over in a few steps, or one shape that flies), the
 Hatboa's idle (its boxes are stiff by nature), the Tapewyrm's outline and its start, the Fortywink's small outline, and the
@@ -36,7 +36,7 @@ ends of Hatboa, Battledore and Fortywink, which come from the shared way of fall
 
 **Seen, and left alone**
 
-- For about 15 steps after a hit, a tongue, cap or thimble is up to about 65 pixels above where a monster can be hit. Up to 60
-  was there before, as a worn-out one that is hit gets up at once. `reach.test.ts` looks at no hits, so it can't tell.
+- In real fights the flash and the numbers of a blow hide much of a reaction, and many fall within two or three blows.
+- For about 15 steps after a hit, a monster is drawn up to 65 pixels above where it can be hit (60 before), and a Battledore
+  up to 108 beside it (84 before). `reach.test.ts` looks at no hits, so it can't tell.
 - A Fortywink that was chased until it dropped would doze off at step 62 of its 160, as the Skylurk did. I haven't seen it happen.
-- `npm run sheets motion` cuts off wide monsters, and shows too few pictures of a hit.
