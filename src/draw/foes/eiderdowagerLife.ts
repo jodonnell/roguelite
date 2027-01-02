@@ -122,15 +122,20 @@ export const sickleOf = ({ mood, attack, moodSteps }: Foe) =>
     ? "idle"
     : undefined
 
+/** With a seam burst she goes on foot, though the rules carry her along the floor. */
+const isOnFoot = ({ cracks, isGrounded, vy }: Foe) =>
+  isGrounded || (cracks === 1 && Math.abs(vy) < 1.5)
+
 /** How her wings beat in the air, and how far. */
-const beatOf = ({ mood, attack, cracks, isGrounded, moodSteps }: Foe) => {
+const beatOf = (foe: Foe) => {
+  const { mood, attack, cracks, moodSteps } = foe
   if (attack === "wake") {
     const far = smoothFrom(58, 70, moodSteps) * 0.5
     return { speed: 0.3, far }
   }
   if (attack === "seam")
     return { speed: 0.6, far: 0.5 * fade(moodSteps, 0, SEAM_STEPS) }
-  if (mood === "idle" && !isGrounded)
+  if (mood === "idle" && !isOnFoot(foe))
     return { speed: 0.19 + cracks * 0.1, far: 0.5 }
   return { speed: 0.1, far: 0.02 }
 }
@@ -174,7 +179,7 @@ const addHabit = (all: Shifts, { turns, moodSteps: steps }: Foe) => {
 }
 
 /** Down flies off her to both sides, as she hits the floor, and sinks. */
-const addDown = (all: Shifts, at: number, far: number, size = 1) => {
+const addDown = (all: Shifts, at: number, far: number, size = 1, from = 22) => {
   if (at < 0 || at > 34) return
   const out = 1 - (1 - at / 34) ** 2
   const large = size * (at < 5 ? at / 5 : 1 - ((at - 5) / 29) ** 2)
@@ -182,7 +187,7 @@ const addDown = (all: Shifts, at: number, far: number, size = 1) => {
     addTo(all, {
       [`fluff${i}`]: {
         x: way * (far * 0.55 + far * out),
-        y: -22 - Math.sin(out * 2.6) * (i > 1 ? 120 : 54),
+        y: -from - Math.sin(out * 2.6) * (i > 1 ? 120 : 54),
         turn: way * out * 2.4,
         wide: large,
         tall: large,
@@ -566,10 +571,10 @@ const addCall = (all: Shifts, since: number, time: number) => {
 
 /** Between two attacks: she sails about, waddles, or is thrown about by the floor. */
 const addWay = (all: Shifts, { foe, time, walked, ahead, down }: Moment) => {
-  const { cracks, isGrounded } = foe
+  const { cracks } = foe
   addHabit(all, foe)
   const lean = Math.max(-0.2, Math.min(0.2, ahead * 0.014))
-  if (isGrounded) {
+  if (isOnFoot(foe)) {
     // Her weight goes from foot to foot, and her head stays behind and catches up.
     const at = walked * 0.042
     const moves = Math.min(1, Math.abs(ahead) / 3)
@@ -583,6 +588,18 @@ const addWay = (all: Shifts, { foe, time, walked, ahead, down }: Moment) => {
       tail: { turn: -side * 0.45 },
     })
     return
+  }
+  if (cracks > 1) {
+    // The floor throws her up, and each time there is less in her to come down on.
+    const high = Math.min(1, Math.abs(down) / 11)
+    const low = (1 - high) * (foe.moodSteps % 23 < 5 ? 1 : 0.25)
+    addTo(all, {
+      quilt: { wide: low * 0.2 - high * 0.1, tall: high * 0.14 - low * 0.3 },
+      trunk: { y: low * 18 },
+      head: { y: down * -0.5 },
+      nearLeg: { turn: high * 0.5 },
+      farLeg: { turn: high * -0.5 },
+    })
   }
   const bob = Math.cos(time * 0.19) * (cracks > 0 ? 0 : 7)
   const dangles = Math.max(-0.5, Math.min(0.5, down * 0.05))
@@ -646,7 +663,7 @@ export const stirsOf = (moment: Moment): Shifts => {
     if (steps > SPEAKS) addCall(all, steps - SPEAKS, time)
   } else if (attack === "seam") {
     addCall(all, steps - 4, time)
-    addDown(all, steps, 170, 1.3)
+    addDown(all, steps, 170, 1.3, 130)
     const jolt = fade(steps, 0, 30)
     addTo(all, {
       trunk: { turn: jolt * -0.35, y: jolt * -30 },

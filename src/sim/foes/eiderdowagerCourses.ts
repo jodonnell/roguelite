@@ -89,13 +89,13 @@ const HELD: Readonly<Record<string, Held>> = {
   "rest recoil": { head: [185, -60, 260, 120] },
   "windup tuck": { head: [275, -155, 225, 20], wings: [215, 258, 255, 70] },
   "strike tuck": { head: [226, -116, 150, 20], wings: [250, 240, 230, 15] },
-  "windup pillows": { head: [230, -100, 335, 165], wings: [200, 170, 160, 30] },
+  "windup pillows": { head: [230, -100, 345, 165], wings: [200, 170, 160, 30] },
   "strike pillows": { head: [200, -90, 270, 150], wings: [225, 165, 300, 10] },
   "rest pillows": { head: [230, -105, 245, 65], wings: [90, 145, 260, 100] },
   "windup peck": { head: [115, 5, 285, 130], wings: [230, 170, 220, 40] },
   "strike peck": { head: [198, -88, 134, 16], wings: [209, 172, 245, 10] },
   "rest peck": { head: [215, -99, 180, 0], wings: [0, 160, 290, 90] },
-  "windup honk": { head: [220, -45, 370, 120], wings: [60, 185, 290, 90] },
+  "windup honk": { head: [226, -45, 376, 100], wings: [60, 185, 290, 90] },
   "strike honk": { head: [200, -90, 250, 110], wings: [270, 190, 355, 60] },
   "rest honk": { head: [240, -90, 265, 60], wings: [0, 180, 200, 20] },
   "windup leak": { head: [120, 0, 395, 265], wings: [165, 165, 260, 80] },
@@ -176,7 +176,7 @@ type Course = Readonly<{
   speed: number
 }>
 
-const SWOOP_FROM = 330
+const SWOOP_FROM = 215
 /** She sets out so far from the hero, where both of them are seen, and ends so far behind. */
 const SWOOPS_AWAY = 620
 const SWOOPS_ON = 400
@@ -206,7 +206,7 @@ const swoop = ({ facing, aimX, aimY }: Foe, air: Air): Course => {
   }
 }
 
-const LEAK_FROM = 290
+const LEAK_FROM = 205
 /** So far from the hero she lets go of herself. */
 export const LEAKS_AWAY = 560
 

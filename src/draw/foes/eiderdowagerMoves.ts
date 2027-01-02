@@ -80,11 +80,15 @@ const notices = (more: Partial<Parameters<typeof act>[0]> = {}) =>
 
 /** So high a honk goes, or so low, and her whole neck shows which. */
 const AIMS = {
-  high: { neck: [-0.35, 0.1, 0.5, 0.9], face: 0.02, trunk: { turn: -0.14 } },
+  high: {
+    neck: [-0.75, -0.55, 0.5, 1.2],
+    face: -0.06,
+    trunk: { turn: -0.42, y: -4 },
+  },
   low: {
-    neck: [0.4, 1.9, 2.1, 1.3],
+    neck: [0.6, 2.1, 2.4, 1.5],
     face: 0.1,
-    trunk: { turn: 0.16, x: -40, y: 12 },
+    trunk: { turn: 0.34, x: -40, y: 10 },
   },
 } as const
 const FIRES = {
@@ -116,9 +120,9 @@ const inhales = act({
 })
 const aims = (aim: Aim, gape = 0) =>
   act({
-    quilt: { wide: 0.1, tall: 0.22 },
-    near: [0.5, 0.34],
-    far: [0.7, 0.34],
+    quilt: { wide: 0.2, tall: 0.3 },
+    near: [-0.5, 0.44, 0.25],
+    far: [3.6, 0.44, 0.25],
     legs: [0.1, -0.3],
     gape,
     brows: -0.8,
@@ -141,7 +145,12 @@ const honkPoses = (first: Aim, second: Aim) => ({
     next: [
       { after: 9, pose: inhales, steps: 22, ease: sway },
       // So high it goes: that is seen before it is heard.
-      { after: signOf("honk"), pose: aims(first), steps: 8, ease: overshoot },
+      {
+        after: signOf("honk"),
+        pose: aims(first, 0.4),
+        steps: 8,
+        ease: overshoot,
+      },
     ],
   },
   [`strike ${first}First`]: {
@@ -151,7 +160,7 @@ const honkPoses = (first: Aim, second: Aim) => ({
       { after: 24, pose: inhales, steps: 12, ease: sway },
       {
         after: HONK_STEPS - LAST_SIGN,
-        pose: aims(second),
+        pose: aims(second, 0.4),
         steps: 8,
         ease: overshoot,
       },
@@ -511,8 +520,8 @@ export const poses: Poses = {
       {
         after: 9,
         pose: act({
-          trunk: { y: -30 },
-          quilt: { wide: 0.04, tall: 0.12 },
+          trunk: { y: -64 },
+          quilt: { wide: -0.02, tall: 0.42 },
           from: [-44, -56],
           neck: [0.5, 1.1, 1.8, 2.2],
           face: 1.05,
@@ -529,8 +538,8 @@ export const poses: Poses = {
       {
         after: signOf("pillows"),
         pose: act({
-          trunk: { y: -56 },
-          quilt: { wide: 0.16, tall: 0.26 },
+          trunk: { y: -84 },
+          quilt: { wide: 0.16, tall: 0.56 },
           from: [-50, -52],
           neck: [0.1, 0.5, 1.3, 1.9],
           face: 1,
@@ -547,7 +556,8 @@ export const poses: Poses = {
   },
   "strike pillows": {
     pose: act({
-      trunk: { y: -20 },
+      trunk: { y: -50 },
+      quilt: { tall: 0.34 },
       from: [-44, -56],
       neck: [0.5, 1.1, 1.7, 2],
       face: 0.95,
@@ -703,8 +713,9 @@ export const poses: Poses = {
         pose: act({
           trunk: { y: -14 },
           quilt: { wide: 0.06, tall: 0.06 },
-          from: [-50, -52],
+          from: [-60, -52],
           neck: [0.1, 0, 0, 0],
+          reach: -8,
           face: -0.1,
           near: [0.25, 0.4, -0.22],
           far: [2.9, 0.4, -0.15],
@@ -720,8 +731,9 @@ export const poses: Poses = {
         pose: act({
           trunk: { y: -30 },
           quilt: { wide: 0.24, tall: 0.24 },
-          from: [-76, -50],
+          from: [-82, -50],
           neck: [0.05, 0, 0, 0],
+          reach: -20,
           face: -0.2,
           near: [0.4, 0.6, -0.22],
           far: [2.75, 0.6, -0.15],
@@ -736,10 +748,11 @@ export const poses: Poses = {
         after: signOf("leak"),
         pose: act({
           trunk: { y: -36 },
-          quilt: { wide: 0.34, tall: 0.32 },
-          from: [-88, -48],
+          quilt: { wide: 0.46, tall: 0.42 },
+          from: [-96, -46],
           neck: [0, 0, 0, 0],
-          face: -0.3,
+          reach: -29,
+          face: -0.35,
           near: [0.6, 0.8, -0.22],
           far: [2.55, 0.8, -0.15],
           legs: [0.9, -0.9, -40],
