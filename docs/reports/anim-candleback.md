@@ -20,8 +20,7 @@ Strips: [before](../shots/anim-candleback/before.jpg) and [now](../shots/anim-ca
 - A third larger (176 × 120, was 132 × 90), and the hit body with it. Health, damage, gold and speed are the same.
 - The wind-up takes 66 steps (1.1 s), not 46. The rest takes 74, not 48. While its cases stand open, they can be hit as well.
 - While it charges, only what is low of it runs you over: to brush its back with a toe no longer hurts. Motion sheet: alive 41% (was 21%), told 45% (was 22%).
-- `player` bot, 72 fights alone with one: loses 1.2 health (was 4.5). With two: 1.9 (was 5.0).
-  In the 13 rooms that have it, 78 visits: 18.8 (was 23.8). Alone it is kinder by more than a little.
+- `player` bot, 72 fights alone with one: loses 1.2 health (was 4.5). With two: 1.9 (was 5.0). In the 13 rooms that have it, 78 visits: 18.8 (was 23.8). Alone it is kinder by more than a little.
 - **Frame time is over the limit of 5%.** Three in a room, script on a processor made 5 times slower: about 23 ms a picture,
   was 20.5 (+12 to 15%, two rounds of two). That is some 0.5 ms at full speed. It has 26 parts, not 14, and each costs about the same.
   To get to 5%, legs and wing cases would have to stop moving by themselves.
