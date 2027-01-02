@@ -473,7 +473,12 @@ describe("what the Tallboyar does to who climbs him", () => {
     const { run, lord } = attack("grabs", 1, 0, "foxglove")
     // Just as it draws back.
     playUntil(run, () => lord.moodSteps > ATTACKS.grabs.windupSteps - 12)
-    run.hero.facing = tallIn(run).sleeve?.side ?? 1
+    const { sleeve } = tallIn(run)
+    if (!sleeve) throw new Error("He has no sleeve")
+    // It may come from either wall. From so far her light meets it as it shoots out, and
+    // no lock of his is in between.
+    run.hero.x = sleeve.x - sleeve.side * 7 * CELL
+    run.hero.facing = sleeve.side
     for (let i = 0; i < 90 && tallIn(run).gasps === 0; i += 1) {
       stepRun(run, { ...NO_INPUT, attack: i < 2 })
     }
