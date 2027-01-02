@@ -36,9 +36,7 @@ const canHurt = ({ isFriendly, isDown, damage }: Shot) =>
 const BIGGER: Partial<Readonly<Record<ShotLook, number>>> = {
   // It takes a third of a life, so it is as large as a head with a helmet.
   blot: 1.35,
-  button: 1.15,
   chip: 1.3,
-  down: 1.25,
   note: 1.2,
   ounce: 1.2,
   pip: 1.55,

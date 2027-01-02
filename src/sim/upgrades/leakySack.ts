@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 /** See `tricks/bought/leakySack.ts`. */
 export const leakySack: Upgrade = {
   name: "The Leaky Sack",
-  does: "Hold your smash to the full: flour explodes.",
+  does: "Your full smash makes flour explode.",
   joke: "It left a trail all the way home.",
   brings: [
     "One explosion on each side. No hit stops your swing.",

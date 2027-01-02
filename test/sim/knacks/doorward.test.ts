@@ -137,6 +137,22 @@ describe("a door that is carried along", () => {
       expect(run.step - from).toBeGreaterThan(8)
     })
 
+    it("much harder than he swings it, as one has to lead them there", () => {
+      const lost = (strikes: (run: Run) => void) => {
+        const run = facing("#..@.c...........#")
+        run.stats.doorDamage = heroes.doorward.stats.doorDamage
+        strikes(run)
+        return 1000 - foesOf(run)[0].health
+      }
+      const swung = lost((run) => play(run, { attack: true }, 20))
+      const slammed = lost((run) => {
+        press(run)
+        slam(run)
+      })
+      expect(swung).toBeGreaterThan(0)
+      expect(slammed).toBeGreaterThan(1.5 * swung)
+    })
+
     it("only when it is done with the last time", () => {
       const run = away()
       const heard = Array.from({ length: 50 }, (_, i) =>
@@ -238,6 +254,19 @@ describe("a door that is carried along", () => {
       expect(doorOf(run)?.turns).toBe(1)
     })
 
+    it("and whoever its open leaves brush against", () => {
+      const run = facing("#..c.........@...#")
+      press(run)
+      const [foe] = foesOf(run)
+      const door = doorOf(run)!
+      // Just past the far end of its way, where only a leaf gets.
+      run.hero.x = 6 * CELL
+      foe.x = run.hero.x - 60 - foe.width / 2
+      expect(door.x - foe.x).toBeGreaterThan(SLAM_REACH + foe.width)
+      play(run, { attack: true }, 60)
+      expect(foe.health).toBeLessThan(1000)
+    })
+
     it("but doesn't hit those whom it has just slammed", () => {
       const run = facing("#..c.........@...#")
       press(run)
@@ -302,7 +331,7 @@ describe("a door that is carried along", () => {
     }
 
     it("though it is beside it, and it is his then", () => {
-      for (const look of ["blot", "honk", "quill"] as const) {
+      for (const look of ["blot", "honk", "seed"] as const) {
         const { run, events } = throwAt(look, -110)
         expect(run.shots.map(({ isFriendly }) => isFriendly)).toEqual([true])
         expect(knacksIn(events)).toContain("return")
@@ -497,21 +526,20 @@ describe("a door that is carried along", () => {
       heard.push(...knacksIn(slam(run)))
     }
     expect(heard.filter((what) => what.startsWith("turn"))).toEqual(
-      [1, 2, 3, 4, 5].map((turn) => `turn ${turn}`),
+      Array.from({ length: MOST_TURNS }, (_, i) => `turn ${i + 1}`),
     )
   })
 
-  it("springs back to no turns when its bearer is hurt", () => {
+  it("springs back by one turn when its bearer is hurt", () => {
     const run = facing()
     press(run)
-    foesOf(run)[0].x = doorOf(run)!.x + 100
-    slam(run)
-    expect(doorOf(run)?.turns).toBe(1)
+    doorOf(run)!.turns = 2
     run.hero.safeSteps = 0
     hurtHero(run, 1, 0)
     playUntil(run, ({ freeze }) => freeze === 0)
-    play(run, {}, 1)
-    expect(doorOf(run)?.turns).toBe(0)
+    const events = play(run, {}, 1)
+    expect(doorOf(run)?.turns).toBe(1)
+    expect(knacksIn(events).join()).not.toContain("unwind 0")
   })
 
   it("comes along into the next room", () => {

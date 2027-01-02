@@ -1,5 +1,7 @@
 # The Notarantula: a lord who reads out what you get
 
+_The fight was made anew since: see `docs/reports/boss-notarantula.md`. Who she is still holds, and the rules below don't._
+
 **Who.** The family's notary, and a spider. Every heir signs something on the way in, and she has written all their wills for three hundred years: who gets
 the bath, who gets the silver, who gets the cat. Her legs are pens, her belly is a ball of sealing wax, and she wears four pairs of spectacles. She has
 never made a mistake. **And in all that time nobody has ever left her anything.**

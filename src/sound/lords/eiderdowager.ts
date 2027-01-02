@@ -1,17 +1,14 @@
 import { goose } from "../foes/eiderdowager"
-import { beats, breath, flap, flick, knock, mumble } from "../materials"
-import { bar, noise, tone, vary } from "../synth"
+import { beats, breath, flap, mumble } from "../materials"
+import { noise, tone, vary } from "../synth"
 import type { LordSound } from "./sound"
 
 export const eiderdowager: LordSound<"eiderdowager"> = {
   piece: "stairs",
   warnings: {
-    hem: 0.94,
     honk: 0.99,
     leak: 0.55,
-    moult: 1.6,
     pillows: 1.18,
-    quills: 0.71,
     tuck: 0.84,
   },
   door: {
@@ -48,12 +45,5 @@ export const eiderdowager: LordSound<"eiderdowager"> = {
       noise(synth, { from: 620, to: 180, length: 0.16, loud: 0.34 })
       tone(synth, { from: 147, to: 82, length: 0.1, loud: 0.26 })
     },
-    quill(synth) {
-      flick(synth, { pitch: 1500, loud: 0.34 })
-      knock(synth, { pitch: 520, loud: 0.17, length: 0.03 })
-    },
-    button: (synth) =>
-      bar(synth, { pitch: vary(880, 0.05), length: 0.07, loud: 0.2 }),
-    down: (synth) => flap(synth, { pitch: 900, loud: 0.13, length: 0.06 }),
   },
 }

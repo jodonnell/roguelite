@@ -207,7 +207,7 @@ describe("the heir that meets it again", () => {
   })
 
   it("has it at once by a blow that gets through as it strikes", () => {
-    const run = meets("eiderdowager", "quills")
+    const run = meets("eiderdowager", "honk")
     run.hero.safeSteps = 1e6
     playUntil(run, isComing)
     const foe = lordIn(run, "eiderdowager")
