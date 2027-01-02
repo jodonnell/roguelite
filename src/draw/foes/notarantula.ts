@@ -493,12 +493,12 @@ const legsNow = (foe: Foe, name: string) => {
   if (!isStab || !AHEAD.includes(name)) return { hip: 0, pen: 0 }
   if (mood === "windup") {
     const part = clamp(moodSteps / 26, 0, 1)
-    return { hip: 0.75 * part, pen: -0.9 * part }
+    return { hip: 0.5 * part, pen: 1.25 * part }
   }
   if (mood !== "strike") return { hip: 0, pen: 0 }
   // As she signs, they go up again between two strokes.
   const isHigh = attack === "sign" && !pensOf(foe).length
-  return isHigh ? { hip: 0.6, pen: -0.7 } : { hip: 0.05, pen: -0.5 }
+  return isHigh ? { hip: 0.35, pen: 1 } : { hip: -0.35, pen: 0.5 }
 }
 
 /**
@@ -612,7 +612,7 @@ export const notarantula: FoeGlass = {
     // Up on her hind legs, with both pens over her head.
     "windup stab": {
       pose: {
-        ...hands(2.9, 2.6, 0.2, 0.35),
+        ...hands(2.2, 1.9, 0.1, 0.3),
         all: { x: -16 },
         chest: { turn: -0.34, y: -26 },
         head: { turn: 0.16 },
@@ -623,7 +623,7 @@ export const notarantula: FoeGlass = {
     },
     "windup sign": {
       pose: {
-        ...hands(2.9, 2.2, 0.2, 1.2),
+        ...hands(2.2, 1.6, 0.1, 1),
         all: { x: -16 },
         chest: { turn: -0.34, y: -26 },
         head: { turn: 0.16 },

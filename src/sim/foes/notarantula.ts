@@ -36,7 +36,7 @@ type Phase = Readonly<{
   breath: number
 }>
 
-const HEALTH = 2110
+const HEALTH = 2060
 export const WAKE_STEPS = 84
 const SKIPS_AFTER = 130
 const SKIPS_FROM = 20
@@ -308,7 +308,7 @@ export const notarantula: FoeKind = {
   height: 250,
   health: HEALTH,
   weight: 100,
-  touch: 34,
+  touch: 28,
   gold: 240,
   isBoss: true,
   flies: true,
