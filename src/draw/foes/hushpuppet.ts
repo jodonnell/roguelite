@@ -44,8 +44,20 @@ const joint = (
   {
     points: limb(
       [
-        ...[0, 23, 0, 18, 0, 8, 0, -long * 0.5],
-        ...[0, -long - 8, 0, -long - 18, 0, -long - 23],
+        0,
+        23,
+        0,
+        18,
+        0,
+        8,
+        0,
+        -long * 0.5,
+        0,
+        -long - 8,
+        0,
+        -long - 18,
+        0,
+        -long - 23,
       ],
       [0.3, 0.72, 1, 1, 0.97, 0.7, 0.3].map((part) => wide * part),
     ),
@@ -440,27 +452,25 @@ export const hushpuppet: FoeGlass = {
     cheeks: {
       on: "face",
       at: [13, -24],
-      glass: [
-        ...[-34, 32].map((x): Shape => ({
-          points: round(x, 0, 25, 22),
-          colors: ["#ffd8b8"],
-          light: 1.16,
-          painted: {
-            ...linen,
-            deep: "#b060a0",
-            round: 16,
-            strokes: [
-              line(
-                x < 0
-                  ? [x + 14, -12, x + 20, 0, x + 14, 12]
-                  : [x - 14, -12, x - 20, 0, x - 14, 12],
-                2.6,
-                { strength: 0.5 },
-              ),
-            ],
-          },
-        })),
-      ],
+      glass: [-34, 32].map((x): Shape => ({
+        points: round(x, 0, 25, 22),
+        colors: ["#ffd8b8"],
+        light: 1.16,
+        painted: {
+          ...linen,
+          deep: "#b060a0",
+          round: 16,
+          strokes: [
+            line(
+              x < 0
+                ? [x + 14, -12, x + 20, 0, x + 14, 12]
+                : [x - 14, -12, x - 20, 0, x - 14, 12],
+              2.6,
+              { strength: 0.5 },
+            ),
+          ],
+        },
+      })),
     },
     mouth: {
       on: "face",
