@@ -52,7 +52,7 @@ const pictureOf = ({ kind, isChampion }: Monster) => {
   const figure = createFoeFigure(glassOf(foe), 0)
   figure.step(foe, false)
   figure.draw(foe, 1)
-  return { view: figure.view, edges: figure.edges(false) }
+  return { view: figure.view, edges: figure.edges(true) }
 }
 
 type Window = Readonly<{
@@ -83,7 +83,10 @@ export const createMonstersPage = (hands: Hands): Page => {
     })
     const lead = new Graphics()
     const all = new Container({ x, y })
-    all.addChild(lead, inside)
+    // No light falls out of its window.
+    const within = shapeOf(new Graphics(), wide, 7).fill(INK)
+    inside.mask = within
+    all.addChild(lead, inside, within)
     all.hitArea = new Rectangle(0, 0, wide, PANE.height + 34)
     all.eventMode = "static"
     all.cursor = "pointer"
