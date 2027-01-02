@@ -1,28 +1,176 @@
-import { bricks, fan } from "@/src/draw/glass/cuts"
-import { box, ellipse } from "@/src/draw/glass/shapes"
+import { fan } from "@/src/draw/glass/cuts"
 import { scatter } from "@/src/draw/glass/noise"
+import { box, ellipse } from "@/src/draw/glass/shapes"
+import type { Cutter } from "@/src/draw/glass/sheet"
 import { FAR, type Mood } from "./mood"
-import { cloud, fillSky, ridge, star, tower } from "./shapes"
+import { star } from "./shapes"
 
-const HOUSE = ["#2c5a68", "#336472", "#27505e"]
-const COPPER = ["#5a9c94", "#4c8c8a", "#68a898"]
-/** Where the day will be, in an hour or so. */
-const DAWN = { x: 820, y: 900 }
+/** It came down with its own weight, and lies on the roofs of the town now. */
+const MOON = { x: 1700, y: 560, r: 330 }
+
+/** From lilac overhead to a pale teal where the sky ends, each from so far down. */
+const BANDS: readonly (readonly [from: number, colors: readonly string[]])[] = [
+  [-80, ["#7c78d4", "#8480da", "#7674cc"]],
+  [190, ["#7f8ce0", "#8694e4", "#7884d8"]],
+  [370, ["#76a2e2", "#7eaae6", "#6e9adc"]],
+  [530, ["#6cb8de", "#76c0e2", "#64b0d8"]],
+  [680, ["#74cede", "#7ed6e0", "#6cc6da"]],
+  [810, ["#96e2de", "#a0e8e0", "#8cdcdc"]],
+]
+
+/** The wind has drawn all of it out to one side: long panes, and few. */
+const cutWind = (cut: Cutter) => {
+  for (const [i, [from, colors]] of BANDS.entries()) {
+    const edge = (x: number) =>
+      from + 54 * Math.sin(x / 430 + i * 1.9) + 22 * Math.sin(x / 190 + i * 0.7)
+    const top = Array.from({ length: 33 }, (_, n) => n * 80).flatMap((x) => [
+      x,
+      edge(x),
+    ])
+    const wide = 620 + scatter(i, 3) * 260
+    cut([...top, FAR.width, FAR.height, 0, FAR.height], {
+      colors,
+      light: 0.86,
+      cut: (x, y) =>
+        Math.floor((x + (y - from) * 1.7 + scatter(i, 8) * wide) / wide) + 20,
+      inner: 2.2,
+      lead: 4,
+      even: 0.5,
+    })
+  }
+}
+
+/** All of the sky but the moon. */
+export const cutNight = (cut: Cutter) => {
+  cutWind(cut)
+  for (let i = 0; i < 15; i += 1) {
+    const x = ((i + 0.2 + 0.6 * scatter(i, 4)) / 15) * FAR.width
+    const y = 90 + scatter(i, 9) * 380
+    if (Math.hypot(x - MOON.x, y - MOON.y) < MOON.r + 90) continue
+    cut(star(x, y, 15 + scatter(i, 6) * 17), {
+      colors: ["#fff6d8", "#ffffff"],
+      light: 1.2,
+      lead: 3,
+    })
+  }
+}
+
+const cutMoon = (cut: Cutter) => {
+  const { x, y, r } = MOON
+  cut(ellipse(x, y, r + 74, r + 74, 64), {
+    colors: ["#a9c8f0", "#b4d2f2"],
+    light: 0.92,
+    cut: fan(x, y, 7),
+    lead: 3,
+    inner: 2,
+    even: 0.5,
+  })
+  cut(ellipse(x, y, r, r, 72), {
+    colors: ["#faf2e0", "#f4ecdc", "#fdf8ec"],
+    light: 1.3,
+    cut: (px, py) =>
+      Math.floor((px - x + 60 * Math.sin((py - y) / 150)) / 190) + 50,
+    lead: 6,
+    inner: 2.4,
+    even: 0.4,
+  })
+  // Where it was knocked, on its way down
+  for (const [right, down, size] of [
+    [-130, -120, 74],
+    [70, -190, 42],
+    [110, 10, 92],
+    [-60, 90, 50],
+  ]) {
+    cut(ellipse(x + right, y + down, size, size * 0.86, 24), {
+      colors: ["#dcd6dc", "#e4dcdc"],
+      light: 1.02,
+      lead: 3,
+    })
+  }
+}
+
+type Row = Readonly<{
+  /** How far down its eaves are, more or less. */
+  y: number
+  wide: number
+  high: number
+  seed: number
+  colors: readonly string[]
+  light: number
+  /** One house in so many has a light on. */
+  lit: number
+}>
+
+const WARM = ["#ffc45e", "#ffd488", "#ffb04a"]
+
+/** A row of houses, all one dark shape against the sky: gables, and a spire now and then. */
+const houses = (
+  cut: Cutter,
+  { y, wide, high, seed, colors, light, lit }: Row,
+) => {
+  const line: number[] = []
+  const lamps: number[][] = []
+  for (let x = -60, i = 0; x < FAR.width + 60; i += 1) {
+    const own = wide * (0.7 + 0.7 * scatter(i, seed))
+    const eaves = y + (scatter(i, seed + 1) - 0.5) * high
+    const kind = scatter(i, seed + 2)
+    const to = x + own
+    if (kind < 0.24) {
+      // A tower under a spire, that stands out over all
+      const [a, b] = [x + own * 0.3, x + own * 0.7]
+      const top = eaves - high * 1.5
+      line.push(x, eaves, a, eaves, a, top, a - own * 0.07, top)
+      line.push((a + b) / 2, top - own * 0.95, b + own * 0.07, top, b, top)
+      line.push(b, eaves, to, eaves)
+      lamps.push([(a + b) / 2, top + own * 0.34, own * 0.1])
+    } else if (kind < 0.72) {
+      line.push(x, eaves, x + own / 2, eaves - own * 0.52, to, eaves)
+      lamps.push([x + own / 2, eaves + own * 0.06, own * 0.09])
+    } else {
+      // A long roof with a chimney
+      const top = eaves - own * 0.3
+      const at = x + own * 0.62
+      line.push(x, eaves, x + own * 0.2, top, at, top, at, top - own * 0.2)
+      line.push(at + own * 0.13, top - own * 0.2, at + own * 0.13, top)
+      line.push(x + own * 0.84, top, to, eaves)
+      lamps.push([x + own * 0.36, eaves + own * 0.08, own * 0.08])
+    }
+    x = to
+  }
+  cut([...line, FAR.width + 300, FAR.height + 300, -300, FAR.height + 300], {
+    colors,
+    light,
+    cut: (x, py) =>
+      Math.floor((x + scatter(Math.floor(py / 400), seed) * 300) / 420) +
+      Math.floor(py / 400) * 50 +
+      60,
+    inner: 2,
+    lead: 5,
+  })
+  for (const [i, [x, py, size]] of lamps.entries()) {
+    if (i % lit !== seed % lit) continue
+    cut(box(x - size, py, size * 2, size * 2.7), {
+      colors: WARM,
+      light: 1,
+      lead: 3.4,
+    })
+  }
+}
 
 /**
- * Out on the roofs, an hour before anybody gets up. There ought to be a moon. There is
- * only the hook that it hung on.
+ * Out on the roofs, in a night as bright as snow: nothing over them, and a town below that
+ * goes on for miles. What is near is dark against it.
  */
 export const tiles: Mood = {
-  wall: ["#1f4454", "#254c5c", "#1c3c4e", "#2c5460", "#234858"],
-  column: ["#4c8490", "#588e96", "#427886", "#64989a"],
-  niche: ["#34687a", "#3c7282", "#2e5e70", "#467a84"],
-  deep: ["#16323e", "#1b3a46"],
-  stone: ["#1e3340", "#263d4a", "#1a2d3a", "#2f4650"],
-  rim: ["#c49a6c", "#b88c60", "#d0a878"],
-  deck: ["#6a7a78", "#768480", "#5e6e6e"],
-  prop: ["#3e5c66", "#486670", "#36525c"],
-  trinket: ["#c8a070", "#6aa0a4", "#a89878", "#7c94b0"],
+  wall: ["#4c6ea8", "#5478b0", "#466699"],
+  column: ["#5c84b4", "#6690be", "#527aa8"],
+  niche: ["#3f5c94", "#48669e"],
+  deep: ["#1c2450", "#222b5a"],
+  stone: ["#232c5c", "#283264", "#1f2754"],
+  rim: ["#8f9cd0", "#9aa8d8", "#8490c6"],
+  deck: ["#5a6a9c", "#6474a6"],
+  prop: ["#2f3c72", "#36447c", "#293566"],
+  trinket: ["#c98a5a", "#5f9ab8", "#a884b4", "#7c94c8"],
   way: ["#f0d8a0", "#e8cc94", "#f4e0b0"],
   light: 0.28,
   outline: "round",
@@ -30,103 +178,38 @@ export const tiles: Mood = {
   edge: "eaves",
   furniture: ["barrels", "clock", "statue", "stairs"],
   weather: "gale",
+  outsideLight: { fight: 0.84, won: 1.06 },
   sky(cut) {
-    fillSky(
-      cut,
-      ["#2c5a7c", "#336688", "#2a4f74", "#3f7290", "#2f6080"],
-      { ...DAWN, glow: 0.46 },
-      260,
-    )
-    for (let i = 0; i < 38; i += 1) {
-      const x = scatter(i, 4) * FAR.width
-      const y = scatter(i, 9) * 620
-      cut(star(x, y, 9 + scatter(i, 6) * 16), {
-        colors: ["#fff0c0", "#e0f0ff"],
-        light: 0.95,
-        lead: 3,
-      })
-    }
-    // The hook, on a line that comes down from who knows where
-    cut(box(1820, -20, 9, 330), { colors: ["#c49a6c"], light: 0.7, lead: 4 })
-    cut(
-      [
-        1816, 300, 1834, 300, 1838, 344, 1868, 366, 1896, 346, 1898, 322, 1914,
-        326, 1912, 360, 1870, 390, 1822, 358,
-      ],
-      { colors: ["#d8b080", "#c49a6c"], light: 0.78, lead: 4 },
-    )
-    for (const [x, y, size] of [
-      [560, 760, 190],
-      [1210, 800, 210],
-      [2230, 700, 180],
-    ]) {
-      cloud(cut, x, y, size, ["#5a8c9c", "#68989f", "#80a8a0"], 0.6)
-    }
+    cutNight(cut)
+    cutMoon(cut)
   },
   land(cut) {
-    ridge(
-      cut,
-      [900, 860, 910, 850, 900, 870, 910],
-      ["#3c7080", "#447a86"],
-      0.55,
-      170,
-    )
-    // Roofs as far as one can see, and a chimney pot here and there
-    for (const [x, y, width, high] of [
-      [260, 1060, 620, 250],
-      [860, 1080, 560, 190],
-      [1460, 1070, 660, 280],
-      [2120, 1080, 620, 220],
-    ]) {
-      cut(
-        [
-          x - width / 2,
-          y,
-          x - width * 0.2,
-          y - high,
-          x + width * 0.2,
-          y - high,
-          x + width / 2,
-          y,
-        ],
-        { colors: COPPER, light: 0.56, cut: bricks(74, 44, 5), lead: 6 },
-      )
-      const at = x + width * 0.12
-      cut(box(at, y - high - 90, 54, 100), {
-        colors: HOUSE,
-        light: 0.55,
-        cut: bricks(54, 34),
-        lead: 5,
-      })
-      cut(ellipse(at + 27, y - high - 96, 36, 14, 18), {
-        colors: ["#c49a6c"],
-        light: 0.7,
-        cut: fan(at + 27, y - high - 96, 4),
-        lead: 4,
-      })
-    }
-    for (const [x, width, height, roof] of [
-      [560, 90, 420, "onion"],
-      [1150, 110, 500, "hat"],
-      [1840, 84, 390, "onion"],
-    ] as const) {
-      tower(cut, {
-        x,
-        y: 1080,
-        width,
-        height,
-        roof,
-        wall: HOUSE,
-        tile: COPPER,
-        lamp: ["#ffd88a", "#ffe6ac"],
-        light: 0.56,
-      })
-    }
-    ridge(
-      cut,
-      [1070, 1050, 1080, 1040, 1070, 1050, 1080],
-      ["#21404e", "#284a58"],
-      0.5,
-    )
+    houses(cut, {
+      y: 830,
+      wide: 120,
+      high: 50,
+      seed: 7,
+      colors: ["#5f9cc4", "#68a4ca", "#5896be"],
+      light: 0.66,
+      lit: 9,
+    })
+    houses(cut, {
+      y: 930,
+      wide: 210,
+      high: 90,
+      seed: 22,
+      colors: ["#4468a8", "#4a70b0", "#3f629f"],
+      light: 0.56,
+      lit: 4,
+    })
+    houses(cut, {
+      y: 1070,
+      wide: 330,
+      high: 90,
+      seed: 41,
+      colors: ["#2f3f80", "#344688", "#2b3a78"],
+      light: 0.46,
+      lit: 2,
+    })
   },
 }

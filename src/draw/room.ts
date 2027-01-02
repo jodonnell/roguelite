@@ -884,13 +884,14 @@ export const createRoomView = (): RoomView => {
       // In a still room all of the light breathes.
       const breath = 1 + Math.sin(time / 95) * 0.07 * calm
       const won = Math.min(1, (shown.level - FIGHT_LEVEL) / (1 - FIGHT_LEVEL))
+      const { mood, outside: beyond = mood } = shown.plan
+      const far = moods[beyond].outsideLight ?? OUTSIDE
       scene.setMood(
         time / 60,
         shown.level * breath * (0.45 + 0.55 * dread),
         shown.part,
         burst.gain() * breath * dread,
-        (OUTSIDE.fight + (OUTSIDE.won - OUTSIDE.fight) * won) *
-          castleLight(run),
+        (far.fight + (far.won - far.fight) * won) * castleLight(run),
       )
       scene.setSun(frame.sun.x + burst.aside(), frame.sun.y)
       hangings.view.alpha = Math.min(shown.part, arrival.part())

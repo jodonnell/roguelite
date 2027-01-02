@@ -49,6 +49,8 @@ export type Mood = Readonly<{
   edge: "corbels" | "bricks" | "roots" | "eaves" | "drips"
   furniture: readonly Piece[]
   weather: Weather
+  /** How bright the world outside is in a fight, and once it is won, if not as elsewhere. */
+  outsideLight?: Readonly<{ fight: number; won: number }>
   /** What is seen outside, on a sheet of `FAR`: first the sky, then the land. */
   sky: (cut: Cutter) => void
   land: (cut: Cutter) => void
