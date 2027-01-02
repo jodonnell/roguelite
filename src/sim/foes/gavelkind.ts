@@ -220,7 +220,7 @@ export const gavelkind: FoeKind = {
   mark: "u",
   width: HEAD.width,
   height: HEAD.height,
-  health: 32,
+  health: 38,
   weight: 1.9,
   touch: 16,
   gold: 14,

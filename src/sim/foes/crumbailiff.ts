@@ -108,7 +108,7 @@ export const crumbailiff: FoeKind = {
   mark: "r",
   width: 168,
   height: 184,
-  health: 38,
+  health: 50,
   weight: 1.1,
   touch: 15,
   gold: 12,

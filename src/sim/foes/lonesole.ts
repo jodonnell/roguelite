@@ -165,7 +165,7 @@ export const lonesole: FoeKind = {
   mark: "j",
   width: WIDTH,
   height: HEIGHT,
-  health: 44,
+  health: 50,
   weight: 3,
   touch: 18,
   gold: 14,

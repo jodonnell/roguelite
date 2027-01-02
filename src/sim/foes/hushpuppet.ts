@@ -92,7 +92,7 @@ export const hushpuppet: FoeKind = {
   width: WIDTH,
   height: HEIGHT,
   parts: fingerOf,
-  health: 58,
+  health: 66,
   weight: 2.4,
   touch: 27,
   gold: 16,

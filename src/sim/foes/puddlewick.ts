@@ -97,7 +97,7 @@ export const puddlewick: FoeKind = {
   mark: "w",
   width: 84,
   height: 232,
-  health: 30,
+  health: 40,
   weight: 1.6,
   touch: 16,
   gold: 11,

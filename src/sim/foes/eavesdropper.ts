@@ -173,7 +173,7 @@ export const eavesdropper: FoeKind = {
   mark: "x",
   width: 236,
   height: HEIGHT,
-  health: 37,
+  health: 46,
   weight: 1.4,
   touch: 12,
   flies: true,

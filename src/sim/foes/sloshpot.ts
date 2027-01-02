@@ -128,7 +128,7 @@ export const sloshpot: FoeKind = {
   mark: "s",
   width: WIDTH,
   height: 117,
-  health: 20,
+  health: 26,
   weight: 1.4,
   touch: 12,
   gold: 10,
