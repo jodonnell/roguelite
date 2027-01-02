@@ -745,31 +745,57 @@ const HABITS: readonly ((at: number) => Habit)[] = [
         0.9 * swell(at, 52, 74),
     },
   }),
-  // It airs its wing cases, and settles them again, as all beetles do.
-  (at) => ({
-    shell: { turn: 0.13 * swell(at, 6, 30) + 0.09 * swell(at, 32, 44) },
-    farShell: { turn: 0.13 * swell(at, 9, 36) + 0.06 * swell(at, 36, 50) },
-    wing: { turn: 0.12 * swell(at, 8, 34), tall: 0.5 * swell(at, 8, 34) },
-    farWing: { turn: 0.34 * swell(at, 8, 34), tall: 0.5 * swell(at, 8, 34) },
-    belly: { y: -2 * swell(at, 4, 32) + 4 * swell(at, 30, 52) },
-    head: { turn: 0.12 * swell(at, 8, 50), x: -14 * swell(at, 8, 50) },
-  }),
-  // It rubs its horn clean with a foot.
+  // It airs its wings, whirrs with them, and shakes them back under its wing cases.
   (at) => {
-    const rubs = Math.sin(at * 0.5) * swell(at, 14, 66)
+    const open = clamp(Math.min((at - 6) / 9, (58 - at) / 7), 0, 1)
+    const whirrs = Math.sin(at * 2.1) * 0.08 * open
+    const shakes = Math.sin(at * 1.1) * swell(at, 54, 80)
     return {
-      head: { turn: 0.18 * swell(at, 4, 76), x: -32 * swell(at, 4, 76) },
-      horn: { turn: 0.1 * rubs },
-      belly: { turn: 0.04 * swell(at, 4, 76) },
-      leg2: {
-        turn: (-1.7 + rubs * 0.25) * Math.min(1, swell(at, 2, 78) * 1.5),
+      belly: { y: 2 * open, turn: 0.03 * shakes },
+      shell: { turn: 0.1 * open + 0.03 * shakes },
+      farShell: { turn: 0.15 * open - 0.03 * shakes },
+      wing: {
+        turn: 0.24 * open + whirrs,
+        tall: 0.75 * open,
+        wide: 0.45 * open,
       },
-      foot2: {
-        turn: (-0.7 + rubs * 0.3) * Math.min(1, swell(at, 2, 78) * 1.5),
+      farWing: {
+        turn: 0.72 * open - whirrs,
+        tall: 0.75 * open,
+        wide: 0.45 * open,
       },
+      head: { turn: 0.1 * open + 0.08 * shakes, x: -14 * open },
+    }
+  },
+  // Smoke gets into its nose: it sneezes, and all but blows out its own candles.
+  (at) => {
+    const breath = clamp(at / SNEEZES_AT, 0, 1) ** 2 * (at < SNEEZES_AT ? 1 : 0)
+    const catches = Math.sin(at * 0.7) * breath
+    const out = at < SNEEZES_AT ? 0 : clamp((62 - at) / 26, 0, 1) ** 2
+    return {
+      head: {
+        turn: -0.2 * breath - 0.06 * catches + 0.34 * out,
+        x: -16 * breath - 58 * out,
+        y: 8 * breath - 10 * out,
+      },
+      jaw: { turn: 0.34 * breath + 0.2 * out },
+      belly: { turn: -0.05 * breath + 0.03 * out, y: 5 * breath },
+      shell: { turn: 0.05 * breath + 0.05 * out },
+      farShell: { turn: 0.07 * breath + 0.08 * out },
+      ...allFlames((i) => ({
+        turn: 0.16 * breath - (1.1 + i * 0.05) * out,
+        tall: 0.12 * breath - 0.5 * swell(at, SNEEZES_AT + 6, 84),
+      })),
     }
   },
 ]
+const SNEEZES_AT = 36
+/** Which of those it does now, and for how long it has: none while it walks. */
+const habitOf = (foe: Foe) => {
+  const at = foe.mood === "idle" && !foe.isAsleep ? standsFor(foe) : 0
+  const last = Math.floor(foe.moodSteps / STANDS_EVERY) + foe.id
+  return { at, which: at > 0 ? last % HABITS.length : -1 }
+}
 
 /** How its body is held, while it stands on all of its feet. */
 const STARTS = { x: -5, y: 9, turn: 0.03 }
@@ -929,8 +955,12 @@ export const candleback: FoeGlass = {
         crash: lamps(EYES, "dazed"),
         asleep: lamps(EYES, "shut"),
       },
-      wears({ mood, moodSteps, attack, isAsleep, looks }) {
+      wears(foe) {
+        const { mood, moodSteps, attack, isAsleep, looks } = foe
         if (isAsleep) return "asleep"
+        const { which, at } = habitOf(foe)
+        if (which === 2 && at > SNEEZES_AT - 8 && at < SNEEZES_AT + 12)
+          return "asleep"
         if (mood === "windup" && moodSteps < REARS_AT + 6) return "wide"
         if (mood === "rest") {
           if (moodSteps > LIT_AT + 3 * LIT_EVERY) return "idle"
@@ -1166,7 +1196,7 @@ export const candleback: FoeGlass = {
     const isTrick = attack !== "" && attack !== CRASH
     const isIdle = mood === "idle" && !isAsleep
     const isCharging = mood === "strike" && !isTrick
-    const stands = isIdle ? standsFor(foe) : 0
+    const { at: stands, which } = habitOf(foe)
     const isWalking = isIdle ? clamp(Math.abs(ahead) / 2, 0, 1) : 0
     const glimmer = (Math.sin(time * 0.17) + Math.sin(time * 0.41)) * 0.012
     const turning = turnLeft(foe, time)
@@ -1201,17 +1231,22 @@ export const candleback: FoeGlass = {
       }
     }
     add({
-      all: { wide: -0.62 * turning ** 2, tall: 0.05 * turning },
+      all: {
+        wide: -0.3 * turning,
+        tall: 0.03 * turning,
+      },
       belly: {
         y: (dip - 1) * 2.6 * isWalking,
-        turn: sway * 0.022 + turning * 0.05,
+        turn: sway * 0.022 + turning * 0.03,
       },
       head: {
         y: -dip * 2,
         x: sway * 2.4 + turning * 6,
         turn: Math.sin(time * 0.07) * 0.04 - sway * 0.05,
       },
-      shell: { turn: Math.max(0, -dip) * 0.03 },
+      // Its back comes round after the rest of it.
+      shell: { turn: Math.max(0, -dip) * 0.03 + swell(turning, 0, 1) * 0.06 },
+      farShell: { turn: swell(turning, 0, 1) * 0.1 },
       roses: { wide: glimmer, tall: glimmer },
       feelerNear: { turn: Math.sin(time * 0.11) * 0.12 },
       feelerFar: { turn: Math.sin(time * 0.13 + 2) * 0.12 },
@@ -1219,8 +1254,7 @@ export const candleback: FoeGlass = {
     if (stands > 0) {
       // It has stopped, and its head would go on without it.
       add({ head: { x: -9 * clamp((24 - stands) / 12, 0, 1) } })
-      const turnOfHabit = Math.floor(moodSteps / STANDS_EVERY) + foe.id
-      add(HABITS[turnOfHabit % HABITS.length](stands))
+      add(HABITS[which](stands))
     }
     if (mood === "windup" && !isTrick) {
       if (moodSteps > REARS_AT && moodSteps < DROPS_AT) {
