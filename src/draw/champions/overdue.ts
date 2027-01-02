@@ -12,14 +12,14 @@ const TINES = 3
 export const overdue = dress("overdue", {
   crown: "comb",
   colors: {
-    "#8f78f0": SEA,
-    "#3a2a9c": "#1c4a90",
-    "#e8ccff": "#d0ffd0",
+    "#4c2eae": SEA,
+    "#1c0f62": "#1c4a90",
+    "#c09aff": "#d0ffd0",
     "#8c2c8c": HAIR,
     "#3c1268": "#5a1a50",
     "#ff9ad0": "#ffc870",
-    "#e2d6ff": FACE,
-    "#9a7ae0": "#4a8ab8",
+    "#c4b2f4": FACE,
+    "#5a3ab4": "#4a8ab8",
     "#fff4e8": "#fffff0",
   },
   parts: {

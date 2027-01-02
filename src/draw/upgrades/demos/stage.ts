@@ -9,7 +9,7 @@ import { readPicture } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import type { HeroName } from "@/src/sim/heroes"
-import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import { heroOf } from "@/src/sim/upgrades/tree"
 import { createConjuredView } from "@/src/draw/conjured"
@@ -30,7 +30,8 @@ import { createThingsView } from "@/src/draw/things"
 import { createTricksView } from "../tricks"
 import { createWornView } from "../worn"
 import type { Demo } from "./demo"
-import { arrivalOf, plays } from "./plays"
+import { createGauge } from "./gauge"
+import { arrivalOf, plays, strengthOf } from "./plays"
 
 /*
  * A small window in which a hero shows an upgrade: a run of its own in a room of its
@@ -46,6 +47,9 @@ const SMALL = SHOWS.width / (COLUMNS * CELL)
 /** How much of the ground is seen. */
 const GROUND = 22
 const FADE_STEPS = 10
+const LIGHT_STEPS = 26
+/** Where the health is, under the top of the arch. */
+const GAUGE_Y = -72
 /** An enemy of a demo falls to a few blows, if nothing else is said. */
 const HEALTH = 34
 
@@ -59,10 +63,23 @@ const wall = cutGlass((cut) =>
   }),
 )
 
-const demoOf = (name: UpgradeName): Demo | undefined => {
+/** Whoever looks at the page: who goes next, and what its family has. */
+type Home = Readonly<{ heir: Heir; levels: Levels }>
+
+const demoOf = (name: UpgradeName, { heir }: Home): Demo | undefined => {
   const { hatches, branch }: Upgrade = upgrades[name]
-  return hatches ? arrivalOf(branch as HeroName) : plays[name]
+  if (hatches) return arrivalOf(branch as HeroName)
+  return strengthOf(name, heir.hero) ?? plays[name]
 }
+
+const PLAIN: readonly Upgrade["shows"][] = ["damage", "health", "harm"]
+/** What changes the numbers of a hero. All else would do something of its own in a demo. */
+const plainIn = (levels: Levels): Levels =>
+  Object.fromEntries(
+    Object.entries(levels).filter(([name]) =>
+      PLAIN.includes((upgrades[name as UpgradeName] as Upgrade).shows),
+    ),
+  )
 
 /** The room is wider than the window, whose edges nobody walks into. */
 const pictureOf = ({ floor }: Demo) => {
@@ -84,13 +101,20 @@ const keepStill = (run: Run) => {
   }
 }
 
-const beginOf = (name: UpgradeName, level: number, demo: Demo): Run => {
+const beginOf = (
+  name: UpgradeName,
+  level: number,
+  demo: Demo,
+  home: Home,
+): Run => {
+  const isPlain = (upgrades[name] as Upgrade).shows !== undefined
+  const usual = isPlain ? home.heir.hero : "bellguard"
   const heir: Heir = {
     name: "Wren",
-    hero: heroOf(name) ?? demo.hero ?? "bellguard",
+    hero: heroOf(name) ?? demo.hero ?? usual,
     quirk: "storyteller",
   }
-  const levels = { [name]: level }
+  const levels = { ...(isPlain && plainIn(home.levels)), [name]: level }
   const stats = statsOf(heir, levels)
   const run = startRun({ random: 1, heir, levels, stats, color: 1, gone: 0 })
   const plan = readPicture(pictureOf(demo))
@@ -126,7 +150,7 @@ export const createDemoStage = (
   const tricks = createTricksView()
   const ground = new Container()
   /** A demo is shown over and over, and each picture is kept. */
-  const floors = new Map<UpgradeName, Glass>()
+  const floors = new Map<string, Glass>()
   const world = new Container({
     scale: SMALL,
     children: [
@@ -160,8 +184,13 @@ export const createDemoStage = (
   const edge = new Graphics()
     .poly(window)
     .stroke({ color: INK, width: 9, join: "round" })
+  const gauge = createGauge()
+  gauge.view.position.set(-125, GAUGE_Y)
+  /** The light goes on as somebody begins to show what was just bought. */
+  const light = new Graphics().poly(window).fill("#ffc860")
+  light.blendMode = "add"
   const view = new Container({
-    children: [createPart(wall).view, scene, edge],
+    children: [createPart(wall).view, scene, light, gauge.view, edge],
   })
   view.visible = false
 
@@ -170,36 +199,52 @@ export const createDemoStage = (
     level: number
     demo: Demo
     inputs: ReturnType<typeof inputsOf>
+    home: Home
+    /** It was bought just now, and is shown off for the first time. */
+    isNew: boolean
   }>
   let now: (Shown & { run: Run; at: number }) | null = null
 
   const begin = (shown: Shown) => {
-    const { name, level, demo } = shown
-    const run = beginOf(name, level, demo)
+    const { name, level, demo, home } = shown
+    const run = beginOf(name, level, demo, home)
     now = { ...shown, run, at: 0 }
     effects.clear()
     for (const child of ground.removeChildren()) {
       child.destroy({ children: true })
     }
-    const floor = floors.get(name) ?? floorsOf(run.rooms[run.at])
-    floors.set(name, floor)
+    const floor = floors.get(demo.floor) ?? floorsOf(run.rooms[run.at])
+    floors.set(demo.floor, floor)
     ground.addChild(createPart(floor).view)
     hero.step(run)
     foes.step(run)
+    gauge.begin(run)
   }
 
   return {
     view,
+    /** Whether what was bought is still shown off. */
+    isShowingOff: () => now?.isNew ?? false,
     /** Shows this one at this level, and tells whether there is anything to show. */
-    show(name: UpgradeName | null, level = 1): boolean {
-      const demo = name && demoOf(name)
+    show(
+      name: UpgradeName | null,
+      level: number,
+      home: Home,
+      isNew = false,
+    ): boolean {
+      const demo = name && demoOf(name, home)
       view.visible = !!demo
       if (!name || !demo) {
         now = null
         return false
       }
-      if (now?.name === name && now.level === level) return true
-      begin({ name, level, demo, inputs: inputsOf(demo.beats) })
+      const isSame =
+        now?.name === name && now.level === level && now.home.heir === home.heir
+      if (isSame && !isNew) return true
+      const { heir, levels } = home
+      const kept = { heir, levels: { ...levels } }
+      const inputs = inputsOf(demo.beats)
+      begin({ name, level, demo, inputs, home: kept, isNew })
       return true
     },
     draw(steps: number) {
@@ -208,8 +253,9 @@ export const createDemoStage = (
         const { demo, inputs } = now
         now.at += 1
         if (now.at >= inputs.length) {
-          const turn = demo.next ?? demoOf(now.name) ?? demo
-          begin({ ...now, demo: turn, inputs: inputsOf(turn.beats) })
+          const turn = demo.next ?? demoOf(now.name, now.home) ?? demo
+          const inputs = inputsOf(turn.beats)
+          begin({ ...now, demo: turn, inputs, isNew: false })
         }
         const { run, at } = now
         stepRun(run, now.inputs[at])
@@ -220,7 +266,11 @@ export const createDemoStage = (
         hero.step(run)
         effects.step(run, corner)
       }
-      const { run, at, inputs } = now
+      const { run, at, inputs, name, isNew } = now
+      gauge.draw(run, name, at)
+      const shine = isNew ? Math.max(0, 1 - at / LIGHT_STEPS) : 0
+      light.alpha = 0.7 * shine ** 2 * comfort.flashes
+      light.visible = shine > 0
       lecterns.draw(run, 1)
       things.draw(run, 1)
       foes.draw(run, 1)
