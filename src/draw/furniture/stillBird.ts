@@ -150,7 +150,7 @@ export const stillBird = secretLook({
           const far = clamp01(
             (gone + (gone > 0 ? alpha : 0) - i * 5) / (FLIES - 14),
           )
-          const way = i === 0 ? -1 : 1
+          const way = birds.length - 1 === i ? -1 : 1
           figure.visible = far < 1
           wings.visible = far > 0
           wings.rotation = Math.sin(time * 0.8) * 0.9

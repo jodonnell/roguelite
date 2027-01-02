@@ -17,9 +17,9 @@ const MINDS_WITHIN = 3.6 * CELL
 const BLOWS = 2
 const GOLD = 30
 
-/** Where one of them sits, from the left. */
+/** Where one of them sits: 0 is the middle, then the right, and then the left. */
 export const birdAt = ({ x }: Pick<Piece, "x">, which: number) =>
-  x + (which - (BIRDS - 1) / 2) * BIRD.apart
+  x + (which === BIRDS - 1 ? -1 : which) * BIRD.apart
 
 /** Three birds. `length` is which of them is made of tin, and has something in it. */
 export const stillBird: FurnitureKind = {

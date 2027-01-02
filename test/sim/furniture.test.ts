@@ -84,6 +84,8 @@ const inRoom = (kind: FurnitureName) => {
     const pulls = { attack: "recoil", mood: "windup" } as const
     run.rooms[run.at].foes.push(Object.assign(her, pulls))
   }
+  // Nobody can know which of three birds it is before the others are gone.
+  if (kind === "stillBird") pieceOf(run).state = "alone"
   // And this one coughs only while somebody is in it.
   if (kind === "flue") {
     const him = createFoe("bridegone", 900, CELL * 6, CELL * 15)
