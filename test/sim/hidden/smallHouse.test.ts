@@ -53,8 +53,19 @@ describe("the model of the castle", () => {
   it("stays clear of the step beside it, however wide the castle is", () => {
     const { run } = inside("smallHouse")
     const { grid } = run.rooms[run.at]
-    const rooms = run.castle.rooms.map((room, i) => ({ ...room, column: i }))
-    const wide = { ...run, castle: { ...run.castle, rooms } }
+    const inOneRow = run.castle.rooms.map((room, i) => ({
+      ...room,
+      column: i,
+      row: 0,
+    }))
+    const wide = {
+      ...run,
+      castle: { ...run.castle, rooms: inOneRow },
+      rooms: run.rooms.map((room) => ({
+        ...room,
+        screens: [{ column: 0, row: 0 }],
+      })),
+    }
     // What falls out of it there would stay in the stone.
     for (const { box } of chambersOf(thing(run, "modelCastle"), wide))
       expect(isStoneAt(grid, box.right - 1, box.bottom - 1)).toBe(false)
