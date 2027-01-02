@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const heavyHandle: Upgrade = {
   name: "The Heavier Handle",
   does: "You hit much harder.",
-  joke: "The rest of the anvil is still in the garden.",
+  joke: "The rest of the anvil is in the garden.",
   shows: "damage",
   branch: "strike",
   place: 3,

@@ -85,7 +85,7 @@ const slam = (run: Run, purse: Thing, since: number) => {
 
 export const unclesSavings: Find = {
   name: "The Treasurer's Savings",
-  line: "He never trusted banks, or pockets, or you.",
+  line: "He never trusted banks.",
   does: "Your swings slam your purse on enemies.",
   more: "More gold, more damage. Get hurt: a third spills.",
   theme: "helpers",

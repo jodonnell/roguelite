@@ -8,7 +8,7 @@ const HOME = [0.03, 0.04, 0.05, 0.06, 0.07] as const
 export const deepPurse: Upgrade = {
   name: "The Purse with Feet",
   does: "Find more gold. If you die, lose less.",
-  joke: "It knows the way. It won’t wait for you.",
+  joke: "It won’t wait for you.",
   brings: [
     "15% more gold. If you die, 28% still gets home.",
     "25% more gold. If you die, 32% still gets home.",

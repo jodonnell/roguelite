@@ -52,8 +52,7 @@ const sneeze = (run: Run) => {
 
 export const mightySneeze: Quirk = {
   name: "Mighty Sneeze",
-  blurb:
-    "Sneezes now and then, hitting enemies ahead. Aah... aah... 20% more gold.",
+  blurb: "Sneezes now and then, hitting enemies ahead. 20% more gold.",
   change(stats) {
     stats.goldShare *= 1.2
   },

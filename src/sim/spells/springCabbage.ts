@@ -90,7 +90,7 @@ const throwHero = (run: Run, cabbage: Conjured) => {
 
 export const springCabbage: Spell = {
   name: "Spring Cabbage",
-  blurb: "Plant a cabbage that flings enemies up. It does so three times.",
+  blurb: "Plant a cabbage: it flings enemies up three times.",
   cost: 110,
   aims(run) {
     const place = placeFor(run)

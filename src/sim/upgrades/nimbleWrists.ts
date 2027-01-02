@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const nimbleWrists: Upgrade = {
   name: "Nimble Wrists",
   does: "Swing faster, and knock shots back.",
-  joke: "Old Osbert wound clocks. All of them. Daily.",
+  joke: "From winding every clock, every day.",
   brings: [
     "Swings, bees and fireflies take 15% less time.",
     "They take 30% less time.",

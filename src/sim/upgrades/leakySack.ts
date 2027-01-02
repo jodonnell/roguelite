@@ -4,7 +4,7 @@ import type { Upgrade } from "./upgrade"
 export const leakySack: Upgrade = {
   name: "The Leaky Sack",
   does: "Hold your smash to the full: flour explodes.",
-  joke: "There is a trail of it all the way home.",
+  joke: "It left a trail all the way home.",
   brings: [
     "One explosion on each side. No hit stops your swing.",
     "Two on each side. Hits hurt less while you swing.",

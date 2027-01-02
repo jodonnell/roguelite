@@ -61,7 +61,7 @@ const closeIn = (run: Run, wick: Wick) => {
 
 export const shortWick: Candle = {
   name: "The Short Wick",
-  rule: "Your light burns down near enemies. Hit them to feed it, or the dark bites.",
+  rule: "Your light burns down near enemies. Hit them to keep it up. In the dark, you get hurt.",
   riches: 0.05,
   flame: "#5f9cff",
   step(run) {

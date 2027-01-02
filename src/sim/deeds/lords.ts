@@ -6,7 +6,7 @@ const THREAD = 5
 export const lords = {
   notAScratch: {
     name: "Not a Scratch",
-    how: "Beat a boss without being hurt in its room.",
+    how: "Beat a boss without getting hurt.",
     reward: strength(2),
     inRun: (_, feats) => feats.lords.some(({ isUnhurt }) => isUnhurt),
   },

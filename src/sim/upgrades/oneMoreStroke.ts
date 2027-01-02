@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const oneMoreStroke: Upgrade = {
   name: "One More Stroke",
   does: "You hit harder.",
-  joke: "On the whetstone. There is always one more.",
+  joke: "There is always one more.",
   shows: "damage",
   branch: "strike",
   place: 6,

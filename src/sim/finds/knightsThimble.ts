@@ -4,7 +4,7 @@ import type { Find } from "./find"
 
 export const knightsThimble: Find = {
   name: "The Thimble of a Small Knight",
-  line: "He wore it as a helmet, and was told that it suited him.",
+  line: "He wore it as a helmet.",
   does: "Tug: you fly through every enemy you sewed.",
   more: "All your yarn comes home with you.",
   theme: "crits",
