@@ -133,7 +133,6 @@ export const buttress: FoeKind = {
   touch: 15,
   gold: 17,
   oneAtATime: true,
-  yields: 0,
   goesWith: ["dingle", "sockdolager", "dandelord", "sloshpot"],
   fits,
   isBodyHarmless: () => true,

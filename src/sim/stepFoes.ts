@@ -15,7 +15,6 @@ import { claimShots } from "./feller"
 import { isHurried } from "./candles/soreLoser"
 import { weaken } from "./candles/stubbornStub"
 import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
-import { makeRoom } from "./elbowRoom"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { isWinded, loseBreath } from "./foes/outOfBreath"
@@ -343,10 +342,7 @@ const stepFoe = (run: Run, foe: Foe) => {
     foe.moodSteps += 1
     foe.moodSteps += hurryOf(foe, run)
     // Two that do something together are led by `stepPairs`.
-    if (!foe.bond) {
-      actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
-      makeRoom(foe, run)
-    }
+    if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
     claimShots(run, [foe])
   }
   if (!flies) {
