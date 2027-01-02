@@ -453,7 +453,7 @@ function windsUp(id: number): FoeGlass["poses"][string] {
           smear: HIDDEN,
           shine: HIDDEN,
           ...rises(-0.25),
-          egg: { x: -3, y: 11, tall: -0.2, wide: 0.24, turn: -0.2 },
+          egg: { y: 11, tall: -0.2, wide: 0.22, turn: -0.18 },
           cap: { y: 12, turn: -0.06 },
           ...wings(-0.5),
           ...stands(8, 0.3, 0.2),
