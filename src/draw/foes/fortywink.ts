@@ -51,7 +51,8 @@ const eyeOf = (order: number) => (foe: Foe) => {
       if (moodSteps < WINDUP.yawns) return "wide"
       return moodSteps < WINDUP.holds ? "squeezed" : "glares"
     case "strike":
-      return "glares"
+      // Each time it lands on its face, or the back of its head.
+      return foe.tumble?.squashed ? "squeezed" : "glares"
     case "rest":
       if (moodSteps < DOZES) return "dazed"
       return moodSteps < REST_STEPS - 12 ? "drowsy" : "shut"
