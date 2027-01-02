@@ -7,7 +7,7 @@ import {
   isLedgeAhead,
 } from "./body"
 import type { Foe } from "./foes/foe"
-import type { Grid } from "./grid"
+import { CELL, type Grid } from "./grid"
 import { isHunter } from "./hunter/hunter"
 import { isOnTheRun } from "./lucky/lucky"
 import type { Run } from "./state"
@@ -16,11 +16,14 @@ import { kindOf } from "./stepFoes"
 /*
  * Foes don't stand in each other: one could neither count them nor see who of them winds
  * up. Whoever only waits makes room, and the lighter one before the heavier one. Nobody is
- * moved out of an attack. Nothing in the file of a foe has to know of this.
+ * moved out of an attack. Small ones may be in a heap, as they hide nobody. Nothing in the
+ * file of a foe has to know of this.
  */
 
 /** They may be in each other by so much, as nobody fills all of its box. */
 const TOUCHES = 12
+/** From this size on a foe hides another. */
+const LARGE = 7.5 * CELL * CELL
 /** So fast they make room at most: who flies is a little faster than it hovers. */
 const FASTEST = { flies: 4.5, walks: 1.6 } as const
 /** The part of what is too close that is gone after a step. */
@@ -43,6 +46,9 @@ const isApart = (foe: Foe) => {
   )
 }
 
+const isLarge = ({ kind }: Foe) =>
+  kindOf(kind).width * kindOf(kind).height >= LARGE
+
 /** Whether it can go aside now. The tiniest sleep where they are, and lie down elsewhere. */
 const canYield = (foe: Foe) => {
   const { mood, stunSteps, dazedSteps, isAsleep, isGrounded } = foe
@@ -61,6 +67,7 @@ const depthOf = (a: Box, b: Box) => ({
 /** Whether they are in each other, and one hides the other. */
 export const isInside = (one: Foe, other: Foe): boolean => {
   if (isApart(one) || isApart(other)) return false
+  if (!isLarge(one) && !isLarge(other)) return false
   const { x, y } = depthOf(boxOf(one), boxOf(other))
   return x > 0 && y > 0
 }

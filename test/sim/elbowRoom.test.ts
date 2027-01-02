@@ -61,6 +61,13 @@ describe("foes that stand in each other", () => {
     }
   })
 
+  it("stay in a heap if all of them are small, as they hide nobody", () => {
+    const { run, foes } = roomWith("alphabite", "alphabite")
+    const places = foes.map(({ x }) => x)
+    wait(run)
+    expect(foes.map(({ x }) => x)).toEqual(places)
+  })
+
   it("leave whoever attacks where it is", () => {
     const { run, foes } = roomWith("tapewyrm", "lonesole")
     const [worm, boot] = foes
