@@ -23,7 +23,7 @@ import { createDayWheel } from "./hud/dayWheel"
 import { createPurseSign } from "./hud/purse"
 import { createQuiet } from "./hud/quiet"
 import type { Hands } from "./pages/page"
-import { say } from "./pages/text"
+import { PALE, say } from "./pages/text"
 import { OWN_SCALE } from "./size"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 
@@ -284,6 +284,12 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const lordly = new Container({ children: [lord] })
   const clearLord = createClearing(lordly, 0.7)
 
+  const debugSign = say("Debug run", LEFT, STAGE_HEIGHT - 30, {
+    size: 24,
+    color: PALE,
+  })
+  debugSign.anchor.set(0, 0.5)
+
   let drawnFor: Run | null = null
   /** Every boss that was in this fight, also when it has fallen. */
   const lordBars = createLordBars()
@@ -362,6 +368,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         deeds.view,
         arrival.view,
         plate.view,
+        debugSign,
       ],
     }),
     step(run, seen) {
@@ -378,6 +385,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       const { screen } = game
       if (screen.name !== "run") return
       const { run } = screen
+      debugSign.visible = !!screen.debug
       time += seconds
       if (drawnFor !== run) begin(run)
       const { hero, stats } = run

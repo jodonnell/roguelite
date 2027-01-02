@@ -326,6 +326,7 @@ export const createPausePage = (hands: Hands): Page => {
       }
       const { quitting } = hands.menu
       const isAsked = quitting === "asked"
+      const isDebug = screen.name === "run" && !!screen.debug
       leaving.visible = quitting !== null
       leaving.text = isAsked
         ? askingOf(
@@ -338,7 +339,7 @@ export const createPausePage = (hands: Hands): Page => {
           ["goOn", "Go on"],
           ["enter", "Settings"],
           ["mute", isMuted ? "Sound on" : "Mute"],
-          ["clear", isAsked ? "Yes, quit" : "Quit"],
+          ["clear", isAsked ? "Yes, quit" : isDebug ? "Debug page" : "Quit"],
         ],
         device,
       )
