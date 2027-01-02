@@ -115,7 +115,6 @@ export const falls = {
     const isFirst = run.events.find(({ type }) => type === "foeFell")?.x === x
     if (force > FEAST && isFirst) {
       beams(at, 300 * large, [...colors, ...GOLD], 24)
-      if (!isLast) after(4, () => ring(at, 210 * large, [...colors, WHITE], 22))
     }
     // A ring is for danger and for what is done: its pieces say that it fell.
     if (!isLast) return

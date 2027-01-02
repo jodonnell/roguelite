@@ -11,6 +11,7 @@ const DEEDS = {
   move: ["left", "right"],
   jump: ["jump"],
   attack: ["attack"],
+  strikeUp: ["up", "+", "attack"],
   plunge: ["down", "+", "attack"],
   drop: ["down", "+", "jump"],
   dash: ["dash"],

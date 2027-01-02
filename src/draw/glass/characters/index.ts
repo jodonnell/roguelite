@@ -2,6 +2,8 @@ import type { RoomName } from "@/src/sim/rooms"
 import { cellarBend } from "./cellarBend"
 import type { Character } from "./character"
 import { frontHall } from "./frontHall"
+import { guardRoom } from "./guardRoom"
+import { spareRoom } from "./spareRoom"
 import { ironingDay } from "./ironingDay"
 import { dollsHouse } from "./dollsHouse"
 import { chimneyRow } from "./chimneyRow"
@@ -106,6 +108,8 @@ import { tooManyDoors } from "./tooManyDoors"
 /** The rooms that are painted in a way of their own. */
 export const characters: Partial<Record<RoomName, Character>> = {
   frontHall,
+  guardRoom,
+  spareRoom,
   ironingDay,
   dollsHouse,
   chimneyRow,

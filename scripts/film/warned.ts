@@ -5,7 +5,10 @@ import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { film } from "./camera"
 import { fightScenes } from "./fights"
+import { fullFights } from "./full"
 import { HEIGHT, labOf, type Pixels, takePicture, WIDTH } from "./tv"
+
+const SCENES = { ...fightScenes, ...fullFights }
 
 /*
  * Measures whether the eye is drawn to a foe as it begins to wind up: `scripts/warned.mjs`
@@ -23,7 +26,7 @@ const CELL = 64
 /** What is farther from the hero than this is no concern of anybody yet. */
 const NEAR = 6 * CELL
 
-const runOf = (scene: ReturnType<(typeof fightScenes)[string]>): Run => {
+const runOf = (scene: ReturnType<(typeof SCENES)[string]>): Run => {
   const { screen } = scene.game
   if (screen.name !== "run") throw new Error("There is no run")
   return screen.run
@@ -33,7 +36,7 @@ export type Onset = Readonly<{ step: number; id: number; kind: string }>
 
 /** When which foe near the hero begins to wind up, found by playing it unseen. */
 const onsetsOf = (name: string, most: number): Onset[] => {
-  const scene = fightScenes[name]()
+  const scene = SCENES[name]()
   const run = runOf(scene)
   run.step = FIRST_STEP
   const found: Onset[] = []
@@ -98,11 +101,11 @@ const cornerIn = (app: Application): Place => {
 let now: Awaited<ReturnType<typeof film>> | null = null
 
 Object.assign(globalThis, {
-  names: Object.keys(fightScenes),
+  names: Object.keys(SCENES),
   onsets: onsetsOf,
   begin: async (name: string) => {
     chooseClearWay("usual")
-    now = await film({ ...fightScenes[name](), paints: 5000 }, false)
+    now = await film({ ...SCENES[name](), paints: 5000 }, false)
     now.holdStill()
   },
   /** What is seen of this one, whose step hasn't come yet. `at` is where the film is. */

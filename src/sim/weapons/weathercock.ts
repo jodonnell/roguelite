@@ -10,7 +10,6 @@ export const weathercock: Weapon = {
     damage: damage * 0.9,
     reach: Math.round(reach * 1.14),
     tipRecovery: 3,
-    goesHigh: true,
     // It goes straight ahead, and not over her head.
     over: -36,
     windup: 6,

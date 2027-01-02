@@ -1,6 +1,6 @@
 import { type Attraction, ATTRACTIONS } from "@/src/sim/attractions"
 import type { CandleName } from "@/src/sim/candles"
-import { type Input, NO_INPUT } from "@/src/sim/input"
+import { type Input, NO_INPUT, UP_HEARS_STEPS } from "@/src/sim/input"
 import { seedRandom } from "@/src/sim/random"
 import { createRoom } from "@/src/sim/room"
 import { enterRoom } from "@/src/sim/doors"
@@ -222,6 +222,12 @@ export const play = (
   }
   return events
 }
+
+/** Presses up to take or open something, which is done once that was clearly no blow. */
+export const pressUp = (run: Run, keys: Partial<Input> = {}): GameEvent[] => [
+  ...play(run, { ...keys, up: true }, 1),
+  ...play(run, keys, UP_HEARS_STEPS),
+]
 
 /** Plays on until something is so, and fails if it never is. */
 export const playUntil = (

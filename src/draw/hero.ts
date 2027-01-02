@@ -154,6 +154,8 @@ export const createHeroView = (sparks: Sparks): HeroView => {
       }
     }
     const knack = knackLooks[run.heir.hero].create(sparks)
+    // By these names `scripts/film/loud.ts` takes them away.
+    knack.before.label = knack.behind.label = "own knack"
     view.addChildAt(knack.before, 0)
     view.addChildAt(knack.behind, 0)
     if (knack.far) far.addChild(knack.far)
@@ -183,6 +185,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     const glass = glassOf(run)
     const figure = createFigure(glass, isSameRun)
     const other = glass.other && createFigure(glass.other.glass, isSameRun)
+    figure.view.label = "figure"
     const scene = showScene(run)
     // Between what of the knack is behind the hero, and what is before it.
     for (const one of [

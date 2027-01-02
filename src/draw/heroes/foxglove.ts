@@ -31,6 +31,7 @@ import {
   fallenWith,
   hold,
   holdBoth,
+  uppercut,
   type Moves,
 } from "./moves"
 
@@ -142,10 +143,14 @@ const gathering = (part: number, time: number, high: number): Change => ({
 /** The staff goes the way of the light, which is up, down or slanting. */
 const throwing = (across: number, along: number): Change => ({
   lean: across * 0.06,
-  tall: along < 0 ? 1.08 : 0.96,
+  tall: along < 0 ? 1.12 : 0.96,
   bodyTurn: along * 0.1,
   helmTurn: along * 0.16,
-  ...hold(12 + across * 30, -78 + along * 26, Math.atan2(along, across)),
+  ...hold(
+    12 + across * 30,
+    -78 + along * (along < 0 ? 12 : 26),
+    Math.atan2(along, across),
+  ),
   farHandX: -56,
   farHandY: -76 + along * 20,
 })
@@ -319,6 +324,32 @@ const moves: Partial<Moves> = {
       ease: (part) => 1 - (1 - part) ** 4.4,
     },
   ],
+  // She holds her lantern up to it, and is off the ground for that.
+  highSwing: {
+    windup: {
+      tall: 0.9,
+      bodyY: 6,
+      helmTurn: -0.14,
+      ...holdBoth(30, -50, -1.3),
+    },
+    cuts: [
+      {
+        y: -14,
+        lean: -0.04,
+        tall: 1.12,
+        helmTurn: -0.24,
+        ...hold(16, -112, -1.55),
+        farHandX: -62,
+        farHandY: -76,
+        nearLegX: 8,
+        nearLegTurn: 0.35,
+        farLegX: -12,
+        farLegY: -4,
+        farLegTurn: 0.65,
+      },
+    ],
+    ease: uppercut,
+  },
   // She has hardly landed when the staff is upright again.
   slammed: {
     tall: 0.94,
