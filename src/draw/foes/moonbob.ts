@@ -680,7 +680,7 @@ export const moonbob: FoeGlass = {
           },
           jaw: { turn: Math.max(0, gapes + chews) },
           cap: { y: -breath * 2, turn: puff * 0.04 },
-          tail: { turn: isUp ? 0 : -puff * 0.62 },
+          tail: { turn: isUp ? 0 : -puff * 0.5 },
           trail: NONE,
         }
       }
