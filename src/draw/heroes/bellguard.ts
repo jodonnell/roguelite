@@ -291,7 +291,7 @@ export const bellguard: HeroGlass = {
       eye([6, -13, 24, -12, 23, 12, 7, 11]),
     ],
   },
-  life: bellguardLife,
+  weight: bellguardLife,
   body: lit([
     {
       points: [-34, -66, 34, -66, 42, -16, 34, 6, -32, 6, -40, -16],

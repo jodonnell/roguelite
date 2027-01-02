@@ -123,7 +123,7 @@ export type HeroGlass = Readonly<{
   eyes?: Readonly<Record<Mood, Glass>>
   /** Faces that it has beside those, and its weight and its ways: see `life/`. */
   faces?: Readonly<Record<Face, Glass>>
-  life?: Life
+  weight?: Life
   /** Whether its eyes are covered now, so that nothing is seen of them. */
   isBlind?: (run: Run) => boolean
   /** A shine in its eye when gold is near, which it also looks at. */
@@ -781,7 +781,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
   const poser = createPoser<HeroNumber>(standingAs(moves), TURNING)
   const drag = createDrag(hanging)
   const squash = createSquash()
-  const life = glass.life?.()
+  const weight = glass.weight?.()
   let acted: Lively | null = null
   let was = atRest
   let now = atRest
@@ -997,7 +997,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     doing = aim.key
     const since = { sinceTurn, sinceHurt, sinceWon }
     acted =
-      life?.({ run, pose: usualPose, doing, still, time, ...since }) ?? null
+      weight?.({ run, pose: usualPose, doing, still, time, ...since }) ?? null
     const pose = acted?.pose ?? usualPose
     still = STANDING.includes(doing) ? still + 1 : 0
     const foe = watched(run)

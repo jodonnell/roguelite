@@ -817,7 +817,7 @@ export const foxglove: HeroGlass = {
     ],
     wide: [...eyesIn("wide"), ...gasp],
   },
-  life: foxgloveLife,
+  weight: foxgloveLife,
   body: [
     skirt(-29, 13, 6, "#6e1c62"),
     skirt(30, 13, 6, "#6e1c62"),

@@ -899,7 +899,7 @@ export const magpie: HeroGlass = {
     ),
     wide: eyesIn("wide"),
   },
-  life: magpieLife,
+  weight: magpieLife,
   // Four thin points of light.
   gleam: [
     {
