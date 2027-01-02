@@ -148,6 +148,5 @@ export const dingle: FoeGlass = {
       rightWing: { turn: isShaking ? 0 : -flap },
     }
   },
-  glow: { color: "#b07a2a", floor: "#ffd060" },
   splinters: [GOLD, GOLD_HIGH, TONGUE, "#fff0c8"],
 }
