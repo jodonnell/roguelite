@@ -10,7 +10,6 @@ export const SHOT_COLORS: Readonly<Record<ShotLook, readonly string[]>> = {
   candle: ["#fff3dc", "#ffcf4a", "#ffb03a"],
   charm: ["#bfe8ff", "#ffffff", "#ffe08a"],
   fluff: ["#ffffff", "#cfeaff"],
-  crown: ["#ffc43a", "#fff3a8", "#f0a028"],
   florin: ["#ffc43a", "#fff3a8", "#2a9aa8"],
   heirloom: ["#ffc43a", "#ffffff", "#a873e6"],
   hoot: ["#ffd45a", "#fff8e0"],

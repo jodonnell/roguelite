@@ -8,7 +8,7 @@ import {
 } from "@/src/sim/body"
 import { ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
 import { BAT_HALF, isWayFree, wayThrough } from "@/src/sim/hunter/flight"
-import { letFall, rollCoins, thrownBy, throwKept } from "@/src/sim/hunter/coins"
+import { letFall, thrownBy, throwKept } from "@/src/sim/hunter/coins"
 import { spillHoard } from "@/src/sim/hunter/beaten"
 import { cunningOf } from "@/src/sim/hunter/hoard"
 import type { Loot } from "@/src/sim/loot"
@@ -126,17 +126,18 @@ const DROP_LEAST = 130
 const DROP_SPEED = 27
 const DROP_STEPS = 34
 const DROP_REST = 60
+/** What it did last, if it has come down twice: then it doesn't come down a third time. */
+const TWICE = "twice"
 
 /** What has knocked the bat down doesn't hit it again on its way to the floor. */
 const KNOCKED_SAFE = 20
 
 /**
- * What it learns from each heir that it fells: a rush that comes back, coins that roll
- * from where it lands, a purse that is a trap, the throw, a second throw, the rain. They
- * come on top of its blows and never instead of them, or it would be easier by them.
+ * What it learns from each heir that it fells: a rush that comes back, a second visit from
+ * above, a purse that is a trap, the throw, a second throw, the rain.
  */
 const TURNS = 1
-const ROLLS = 2
+const DROPS_TWICE = 2
 const BAITS = 3
 const THROWS = 4
 const THROWS_TWICE = 5
@@ -300,7 +301,8 @@ const choose = (foe: Foe, run: Run) => {
   }
   const { x, y, distance } = wayToHero(foe, run)
   turnToHero(foe, run)
-  const canDrop = foe.solo !== "drop" && hasHeadroom(run, run.hero)
+  const hasDropped = foe.solo === "drop" || foe.solo === TWICE
+  const canDrop = !hasDropped && hasHeadroom(run, run.hero)
   const isFlat = Math.abs(y) <= RUSH_SLOPE * Math.abs(x)
   const trick = learned(foe, run, distance)
   if (trick) begin(foe, trick)
@@ -592,11 +594,19 @@ const rain = (foe: Foe, run: Run) => {
     const { moodSteps } = foe
     const isTime = moodSteps % RAIN_EVERY === 1
     if (isTime && moodSteps < RAIN_EVERY * RAIN_TIMES) letFall(run)
-    if (moodSteps >= RAIN_STEPS) begin(foe, "drop")
+    if (moodSteps < RAIN_STEPS) return
+    begin(foe, "drop")
+    foe.solo = TWICE
     return
   }
   recover(foe, run, DROP_REST)
 }
+
+/** Once it has learned to, it goes straight up again, with the same warning. */
+const dropsAgain = (foe: Foe, run: Run) =>
+  cunningOf(foe) >= DROPS_TWICE &&
+  mayTurnBack(foe, run) &&
+  hasHeadroom(run, run.hero)
 
 const drop = (foe: Foe, run: Run) => {
   const { hero } = run
@@ -619,8 +629,13 @@ const drop = (foe: Foe, run: Run) => {
     const isDown = foe.isGrounded || foe.y >= foe.aimY
     if (!isDown && foe.moodSteps < DROP_STEPS) return
     run.events.push({ type: "thud", x: foe.x, y: foe.y })
-    if (foe.isGrounded && cunningOf(foe) >= ROLLS) rollCoins(run, foe)
     foe.vy = 0
+    if (foe.solo !== TWICE && dropsAgain(foe, run)) {
+      begin(foe, "drop")
+      foe.solo = TWICE
+      foe.cracks += 1
+      return
+    }
     setMood(foe, "rest")
     return
   }

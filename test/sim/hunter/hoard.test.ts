@@ -89,8 +89,8 @@ describe("the hoard of the hunter", () => {
       Object.assign(hero, { safeSteps: 0, health: 1, moths: 0, eggs: 0 })
       run.freeze = 0
       launch(run, {
-        look: "crown",
-        size: 46,
+        look: "florin",
+        size: 36,
         damage: 50,
         gravity: 0,
         x: hero.x,

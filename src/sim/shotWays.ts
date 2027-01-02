@@ -155,7 +155,7 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
   if (shot.look === "pip") return !takeRoot(run, shot)
   if (shot.look === "ounce") lieInPan(run, shot)
   if (shot.look === "mothball") hop(run, shot)
-  if (!["gust", "crown", "pin"].includes(shot.look)) return true
+  if (!["gust", "pin"].includes(shot.look)) return true
   // It keeps to the ground, up and down slopes, and ends where that does.
   const floor = walkTo(gridOf(run), { x: shot.wasX, y: shot.y }, shot.x)
   if (floor !== null) shot.y = floor

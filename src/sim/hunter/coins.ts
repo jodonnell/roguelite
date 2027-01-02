@@ -20,28 +20,6 @@ const THROWER = {
   isChampion: false,
 } as const
 
-/** Coins as large as plates, which roll from where it comes down. */
-const CROWN = { look: "crown", size: 46, damage: 15, lasts: 93 } as const
-const CROWN_SPEED = 6.4
-const CROWN_ASIDE = 74
-/** They stand there for so long, before they roll. */
-const CROWN_WAITS = 16
-
-export const rollCoins = (run: Run, { x, y }: Foe) => {
-  for (const way of [-1, 1]) {
-    launch(run, {
-      ...CROWN,
-      gravity: 0,
-      x: x + way * CROWN_ASIDE,
-      y,
-      vx: way * CROWN_SPEED,
-      vy: 0,
-      waits: CROWN_WAITS,
-      thrower: THROWER,
-    })
-  }
-}
-
 /** A hat, a helmet or a lantern of an heir flies out, and comes back to its hand. */
 const HEIRLOOM = { look: "heirloom", size: 52, damage: 17 } as const
 /** So far beyond the hero it gets, and it slows down on the last of its way. */

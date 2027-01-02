@@ -43,7 +43,6 @@ export const UNCUT: readonly ShotLook[] = [
 
 /** These can't leave the floor, whoever sent them. */
 export const ON_FLOOR: readonly ShotLook[] = [
-  "crown",
   "groan",
   "gust",
   "pin",

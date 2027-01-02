@@ -253,7 +253,6 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   quaver: "treble",
   squeal: "treble",
   quill: "eiderdowager",
-  crown: "vespergilt",
   florin: "vespergilt",
   heirloom: "vespergilt",
   hoot: "eavesdropper",

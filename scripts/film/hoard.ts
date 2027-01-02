@@ -178,7 +178,7 @@ export const hoardFilms = {
       steps: 130,
       press: (at) => ({ attack: at > 14 && at < 18 }),
     }),
-  "hoard-rolls": () =>
+  "hoard-drops-twice": () =>
     theirs({ kept: familyOf(4), attack: "drop", before: tough, steps: 240 }),
   /** All of it, in one great burst. */
   "hoard-burst": () =>

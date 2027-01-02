@@ -204,44 +204,36 @@ describe("the purse that is a trap", () => {
   })
 })
 
-describe("the coins that roll from where it lands", () => {
-  const lands = () => {
-    const now = begins("drop", 2, 200)
+describe("the second visit from above", () => {
+  const lands = (cunning: number) => {
+    const now = begins("drop", cunning, 200)
     now.hero.safeSteps = 1e9
-    playUntil(now.run, () => now.foe.mood === "rest")
-    // Whoever has got out of its way stands beside it.
-    now.hero.x = now.foe.x - 4 * CELL
-    now.hero.safeSteps = 0
+    playUntil(now.run, () => now.foe.mood === "strike")
+    playUntil(now.run, () => now.foe.mood !== "strike")
     return now
   }
 
-  it("go both ways along the floor, after they were seen", () => {
-    const { run, foe } = lands()
-    const coins = shotsOf(run, "crown")
-    expect(coins).toHaveLength(2)
-    expect(coins.map(({ vx }) => Math.sign(vx)).toSorted()).toEqual([-1, 1])
-    expect(coins.every(({ waits }) => (waits ?? 0) > 8)).toBe(true)
-    expect(foe.mood).toBe("rest")
+  it("comes right after the first, with a warning, and only once it was learned", () => {
+    const { run, foe } = lands(2)
+    expect(foe).toMatchObject({ attack: "drop", mood: "windup" })
+    const from = foe.y
+    playUntil(run, () => foe.mood === "strike")
+    expect(foe.y).toBeLessThan(from - 2 * CELL)
+    expect(lands(1).foe.mood).toBe("rest")
   })
 
-  it("hit who stays, and can be jumped or struck", () => {
-    const steps = STEPS_PER_SECOND
-    const still = (foe: Foe) => Object.assign(foe, { dazedSteps: 1e6 })
-    const stays = lands()
-    still(stays.foe)
-    expect(lostBy(stays.run, () => ({}), steps)).toBeGreaterThan(0)
-    const jumps = lands()
-    still(jumps.foe)
-    const isNear = () =>
-      shotsOf(jumps.run, "crown").some(
-        ({ x, vx }) => vx < 0 && x - jumps.hero.x < 1.8 * CELL,
-      )
-    expect(lostBy(jumps.run, () => ({ jump: isNear() }), steps)).toBe(0)
-    const strikes = lands()
-    still(strikes.foe)
-    strikes.hero.facing = 1
-    const swing = (i: number) => ({ attack: i % 4 < 2 })
-    expect(lostBy(strikes.run, swing, steps)).toBe(0)
+  it("is the last, and then one can get at it", () => {
+    const { run, foe } = lands(2)
+    playUntil(run, () => foe.mood === "strike")
+    playUntil(run, () => foe.mood !== "strike")
+    expect(vespergilt.opening?.(foe, run)).toBeTruthy()
+  })
+
+  it("leaves nothing on the floor that hurts", () => {
+    const { run, foe } = lands(2)
+    playUntil(run, () => foe.mood === "strike")
+    playUntil(run, () => foe.mood === "rest")
+    expect(run.shots).toEqual([])
   })
 })
 
