@@ -563,7 +563,7 @@ export const leaflet: FoeGlass = {
           pose: {
             ...asDart,
             ...braced,
-            page: { x: -68, y: 0, turn: -0.72, wide: 0.5, tall: 0.4 },
+            page: { x: -71, y: 0, turn: -0.72, wide: 0.56, tall: 0.42 },
             dart: {},
             tip: { tall: 0.3 },
             eyes: { x: -14, y: -14, wide: -0.02, tall: -0.34 },
