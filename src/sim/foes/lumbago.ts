@@ -88,7 +88,7 @@ export const lumbago: FoeKind = {
   mark: "a",
   width: 132,
   height: HEIGHT,
-  health: 40,
+  health: 50,
   weight: 1.7,
   touch: 0,
   // Others go on in the dark, and stub their toes as well.

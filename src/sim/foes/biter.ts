@@ -105,7 +105,7 @@ export const biter: FoeKind = {
   height: 96,
   health: 26,
   weight: 1.2,
-  touch: 17,
+  touch: 18,
   flies: true,
   parts: upright,
   gold: 7,
