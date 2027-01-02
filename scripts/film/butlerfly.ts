@@ -56,14 +56,14 @@ const dinner = (
 
 /** One thing that he does, and a hero who hits back what he throws, if that is asked. */
 const does =
-  (attack: string, cracks = 0, isHitBack = false) =>
+  (attack: string, cracks = 0, isHitBack = false, at = 1220) =>
   (): Scene => {
     const { game, run } = dinner("bellguard", { steps: 0 })
     const [foe] = run.rooms[run.at].foes
     for (let i = 0; i < 120; i += 1) stepRun(run, NO_INPUT)
     Object.assign(foe, { cracks, attack, mood: "windup", moodSteps: 0, x: 800 })
     foe.facing = 1
-    Object.assign(run.hero, { x: 1220, y: foe.homeY, facing: -1 })
+    Object.assign(run.hero, { x: at, y: foe.homeY, facing: -1 })
     if (foe.tray) foe.tray = { ...foe.tray, dishes: PHASES[cracks].tower }
     const step = () => {
       run.hero.health = run.stats.health
@@ -78,6 +78,8 @@ const does =
 /** The Butlerfly, from when somebody comes to dinner until he sits down himself. */
 export const butlerflyFilms: Readonly<Record<string, () => Scene>> = {
   "butlerfly-does-cloche": does("cloche"),
+  "butlerfly-does-lid": does("lid", 0, false, 920),
+  "butlerfly-misses-lid": does("lid"),
   "butlerfly-does-napkin": does("napkin"),
   "butlerfly-does-china": does("china"),
   "butlerfly-does-above": does("above", 1),

@@ -8,6 +8,7 @@ export const butlerfly: LordSound<"butlerfly"> = {
   warnings: {
     china: 1.2,
     cloche: 0.7,
+    lid: 1,
     napkin: 1.85,
     above: 1.18,
     tray: 1.2,

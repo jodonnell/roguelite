@@ -5,19 +5,15 @@ import type { Run } from "@/src/sim/state"
 import {
   antic,
   ATTACKS,
+  catches,
   goToCloth,
   isHarmful,
   isRally,
+  isServed,
   partsOf,
   riseTo,
 } from "./butlerflyAttacks"
-import {
-  type DishName,
-  leanOf,
-  setTray,
-  towerOf,
-  trayOf,
-} from "./butlerflyTray"
+import { type DishName, setTray, towerOf, trayOf } from "./butlerflyTray"
 import { type Felt, type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 import { opensFor } from "./opening"
 
@@ -33,10 +29,9 @@ type Phase = Readonly<{
   tower: readonly DishName[]
   /** What he does, a row at a time. He goes through them once, and then chooses. */
   rows: readonly (readonly string[])[]
-  fury: number
 }>
 
-const HEALTH = 2600
+const HEALTH = 2400
 const CHINA = ["plate", "plate", "cloche", "plate"] as const
 export const PHASES: readonly Phase[] = [
   {
@@ -46,25 +41,22 @@ export const PHASES: readonly Phase[] = [
     hovers: 0,
     tower: CHINA,
     rows: [["cloche"], ["napkin", "cloche"], ["tray"], ["napkin", "china"]],
-    fury: 1,
   },
   {
     from: 0.68,
-    pace: 0.94,
+    pace: 0.96,
     walks: 5,
     hovers: 44,
     tower: CHINA,
     rows: [["above", "cloche"], ["soup", "napkin"], ["tray"]],
-    fury: 1,
   },
   {
     from: 0.36,
-    pace: 0.86,
+    pace: 0.92,
     walks: 5.6,
     hovers: 0,
     tower: ["pudding"],
     rows: [["napkin", "napkin", "cloche"], ["pudding"], ["above", "cloche"]],
-    fury: 1,
   },
 ]
 
@@ -72,23 +64,54 @@ export const WAKE_STEPS = 70
 const CRACK_STEPS = 46
 /** He comes as near as this, and begins at the latest after so long. */
 const CLOSE = 2.6 * CELL
-const COMES_FOR = 55
-/** To whoever is further away than this he comes with his dome. */
-const FAR = 7.5 * CELL
-/** After each row he is out of breath for so long. */
-const BREATH = 66
-/** Blows are one after the other if no more than this is between them. */
-const IN_A_ROW = 130
-/** What he was struck with himself shakes him so much more. */
-const PLATE_SHAKES = 0.03
+const COMES_FOR = 75
+/** After a row that hit nobody he is out of breath for so long. */
+const BREATH = 150
+/** After any other he only looks who wants more, unless they are still at his feet. */
+const LOOKS_FOR = 44
+/** His dome, clapped over somebody, hurts so much more than all else. */
+const LID_FURY = 2
+/** Whoever is this near is at his feet, and after so long he minds. */
+const AT_HIS_FEET = 3.4 * CELL
+const MINDS_AFTER = 80
 /** So long he sits in the pieces, and all counts for more there. */
-const DOWN_STEPS = 140
-const DOWN_SOFT = 1.5
+const DOWN_STEPS = 180
+const DOWN_SOFT = 2
 /** Whoever stands higher than this is over him, and not before him. */
 const HEAD_HIGH = 130
 
 const phaseOf = ({ cracks }: Foe) => PHASES[cracks]
+const isAtFeet = (foe: Foe, { hero }: Run) =>
+  Math.abs(hero.x - foe.x) < AT_HIS_FEET
 const isDown = ({ attack }: Foe) => attack === "down"
+
+/** He drives nobody into a corner. */
+const CORNER = 2 * CELL
+const insideOf = (run: Run, x: number) => {
+  const wide = run.rooms[run.at].grid[0].length * CELL
+  return Math.min(wide - CORNER, Math.max(CORNER, x))
+}
+
+/** To serve he steps back, or past the hero if there is a wall behind him. */
+const SERVES_FROM = 5 * CELL
+const STEPS_BACK = 11
+const servesFrom = (foe: Foe, run: Run): number => {
+  const { x } = run.hero
+  const side = foe.x < x ? -1 : 1
+  const [here, there] = [side, -side].map((way) =>
+    insideOf(run, x + way * SERVES_FROM),
+  )
+  const isCornered = Math.abs(here - x) < SERVES_FROM * 0.7
+  return isCornered ? there : here
+}
+const stepBack = (foe: Foe, run: Run) => {
+  if (foe.moodSteps <= 1) foe.aimX = servesFrom(foe, run)
+  const far = foe.aimX - foe.x
+  foe.vx = Math.sign(far) * Math.min(STEPS_BACK, Math.abs(far))
+  // Only from there is it seen what he is up to.
+  if (Math.abs(far) > STEPS_BACK) foe.moodSteps = Math.min(foe.moodSteps, 20)
+  turnToHero(foe, run)
+}
 
 const begin = (foe: Foe, run: Run) => {
   const [attack, ...row] = trayOf(foe).row
@@ -108,15 +131,19 @@ const comeOn = (foe: Foe) => {
 
 const chooseRow = (foe: Foe, run: Run) => {
   const { rows } = phaseOf(foe)
-  const { last } = trayOf(foe)
+  const { last, stays } = trayOf(foe)
+  setTray(foe, { hasHit: false })
+  // Whoever stays at his feet is served first, and his turn is still to come.
+  if (stays >= MINDS_AFTER) {
+    setTray(foe, { row: ["lid"], stays: 0 })
+    return
+  }
   const isFirst = foe.turns < rows.length
   const others = rows.map((_, i) => i).filter((i) => i !== last)
   const which = isFirst ? foe.turns : pick(run, others)
   const row = foe.turns === 0 ? opened(foe, run, rows[0]) : rows[which]
-  const isFar = Math.abs(run.hero.x - foe.x) > FAR
-  const nears = isFar && foe.turns > 0 && !isRally(row[0])
   foe.turns += 1
-  setTray(foe, { last: which, row: nears ? ["cloche", ...row] : row })
+  setTray(foe, { last: which, row })
 }
 
 /** He comes at the hero, and brings the next course. */
@@ -135,6 +162,9 @@ const attend = (foe: Foe, run: Run) => {
 const isInAir = ({ shots }: Run, look: string) =>
   shots.some((shot) => shot.look === look)
 
+/** What he does on his feet, also once he flies. */
+const GROUNDED: readonly string[] = ["cloche", "cloth", "lid"]
+
 const attack = (foe: Foe, run: Run) => {
   const { attack: name, moodSteps } = foe
   const { windupSteps, strike, restSteps } = ATTACKS[name]
@@ -142,12 +172,16 @@ const attack = (foe: Foe, run: Run) => {
   foe.vx = 0
   foe.vy = 0
   if (foe.mood === "strike") {
-    if (strike(foe, run)) setMood(foe, "rest")
+    if (!strike(foe, run)) return
+    // He has bent down so far for nobody that it all slides off his hand.
+    if (name === "lid" && !trayOf(foe).hasHit) topple(foe, run)
+    else setMood(foe, "rest")
     return
   }
-  riseTo(foe, name === "cloche" || name === "cloth" ? 0 : hovers)
+  riseTo(foe, GROUNDED.includes(name) ? 0 : hovers)
   if (foe.mood === "windup") {
     if (name === "cloth") goToCloth(foe, run)
+    if (isServed(name)) stepBack(foe, run)
     // His napkin only reaches so far, so he comes along with it.
     const far = (run.hero.x - foe.x) * foe.facing
     if (name === "napkin" && far > CLOSE) foe.vx = foe.facing * walks
@@ -159,9 +193,13 @@ const attack = (foe: Foe, run: Run) => {
     return
   }
   if (moodSteps < restSteps) return
+  const { row, hasHit } = trayOf(foe)
   if (name === "cloth") split(foe, run)
-  else if (trayOf(foe).row.length > 0) begin(foe, run)
-  else {
+  else if (row.length > 0) begin(foe, run)
+  else if (hasHit) {
+    const looksFor = isAtFeet(foe, run) ? 0 : LOOKS_FOR
+    if (moodSteps >= restSteps + looksFor) comeOn(foe)
+  } else {
     foe.attack = "breath"
     setMood(foe, "rest")
   }
@@ -177,7 +215,7 @@ const topple = (foe: Foe, run: Run) => {
   })
   foe.attack = "down"
   setMood(foe, "rest")
-  setTray(foe, { dishes: [], row: [], shaken: 0, rally: 0, isBare: true })
+  setTray(foe, { dishes: [], row: [], stays: 0, rally: 0, isBare: true })
 }
 
 const lieThere = (foe: Foe, run: Run) => {
@@ -216,28 +254,41 @@ const crack = (foe: Foe, run: Run) => {
   } else split(foe, run)
 }
 
-/** He drives nobody into a corner. */
-const CORNER = 2 * CELL
 const keepOut = (foe: Foe, run: Run) => {
-  const wide = run.rooms[run.at].grid[0].length * CELL
-  const to = Math.min(wide - CORNER, Math.max(CORNER, foe.x + foe.vx))
+  const to = insideOf(run, foe.x + foe.vx)
   const way = to - foe.x
   // He walks out of it, if he is in it.
   foe.vx = Math.sign(way) * Math.min(Math.abs(way), Math.max(6, Math.abs(foe.vx))) // prettier-ignore
 }
 
+/** Whether he can be struck at leisure: he has missed, or something fell on his head. */
+const isAtRest = ({ attack }: Foe) => attack === "breath" || attack === "down"
+
+/** Then he minds nobody at his feet, and nor does he right after he has clapped. */
+const isPatient = (foe: Foe) => isAtRest(foe) || foe.attack === "lid"
+
+/** He sees who stays at his feet, and whom he has hit. */
+const watch = (foe: Foe, run: Run) => {
+  const { hero } = run
+  const { bare, stays, sees, hasHit } = trayOf(foe)
+  const isHurt = hero.health < sees
+  setTray(foe, {
+    bare: bare < 0 ? bare : bare + 1,
+    sees: hero.health,
+    // Whom he has met he hasn't missed, whether that hurt or not.
+    hasHit: hasHit || isHurt || catches(foe, run),
+    stays: isPatient(foe)
+      ? 0
+      : Math.max(0, stays + (isAtFeet(foe, run) ? 1 : -2)),
+  })
+}
+
 const act = (foe: Foe, run: Run) => {
   if (!foe.tray) {
-    setTray(foe, { dishes: PHASES[0].tower, had: foe.health })
+    setTray(foe, { dishes: PHASES[0].tower, sees: run.hero.health })
     if (foe.mood === "idle") foe.attack = "wake"
   }
-  const { quiet, bare, shaken } = trayOf(foe)
-  const isOver = quiet >= IN_A_ROW
-  setTray(foe, {
-    quiet: quiet + 1,
-    bare: bare < 0 ? bare : bare + 1,
-    shaken: isOver ? Math.max(0, shaken - 0.002) : shaken,
-  })
+  watch(foe, run)
   if (foe.attack === "wake") wake(foe, run)
   else if (isDown(foe)) lieThere(foe, run)
   else if (foe.attack === "crack") {
@@ -256,30 +307,24 @@ const act = (foe: Foe, run: Run) => {
   keepOut(foe, run)
 }
 
-/** Each blow has his tower lean further, and what he threw himself the most. */
+/** What he threw himself and gets back, he feels. */
 const feels = (foe: Foe, run: Run, { look }: Felt) => {
-  const { had, rally, shaken } = trayOf(foe)
-  const lost = Math.max(0, had - foe.health) / HEALTH
-  setTray(foe, { had: foe.health, quiet: 0 })
   if (isDown(foe) || foe.attack === "crack" || foe.attack === "cloth") return
-  if (look === "tray" || look === "pudding") {
-    // He hits it back once in the second part, and twice in the last.
-    if (rally >= foe.cracks || foe.attack !== look) topple(foe, run)
-    else {
-      setTray(foe, { rally: rally + 1 })
-      turnToHero(foe, run)
-      setMood(foe, "strike")
-    }
-    return
+  if (look !== "tray" && look !== "pudding") return
+  const { rally } = trayOf(foe)
+  // He hits it back once in the second part, and twice in the last.
+  if (rally >= foe.cracks || foe.attack !== look) topple(foe, run)
+  else {
+    setTray(foe, { rally: rally + 1 })
+    turnToHero(foe, run)
+    setMood(foe, "strike")
   }
-  const more = look === "plate" ? PLATE_SHAKES : 0
-  setTray(foe, { shaken: shaken + lost + more })
-  if (leanOf(foe) >= 1) topple(foe, run)
 }
 
 /**
  * A boss: a butler who has kept a wedding dinner warm for a hundred years. Every blow
- * counts. Enough of them in a row, and his tower of china comes down on his own head. What
+ * counts. Only when he has missed is he out of breath. Whoever stays at his feet has his dome
+ * come down on them, and if there is nobody under it, his tower falls on his own head. What
  * he throws can be struck back at him, and his tray he strikes back himself, until he misses.
  */
 export const butlerfly: FoeKind = {
@@ -288,9 +333,9 @@ export const butlerfly: FoeKind = {
   width: 84,
   height: 214,
   health: HEALTH,
-  fury: ({ cracks }) => PHASES[cracks].fury,
+  fury: ({ attack }) => (attack === "lid" ? LID_FURY : 1),
   weight: 100,
-  touch: 18,
+  touch: 17,
   gold: 170,
   isBoss: true,
   flies: true,

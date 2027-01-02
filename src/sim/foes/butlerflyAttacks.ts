@@ -1,4 +1,4 @@
-import { boxOf } from "@/src/sim/body"
+import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -36,14 +36,24 @@ export const riseTo = (foe: Foe, up: number, most = 9) => {
 }
 
 /** His dome goes along the floor before him, to a little behind where the hero was. */
-const DOME = { speed: 11.5, from: -36, to: 118, high: 78 }
+const DOME = { speed: 11.5, from: -50, to: 118, high: 78 }
 const SLIDES = { past: 2.2 * CELL, least: 4.5 * CELL, most: 12 * CELL }
 
-/** It is taller than anybody jumps, and goes no way but forward. */
-export const NAPKIN = { reach: 226, low: 24, high: 240, steps: 12, lunge: 7 }
+/** It is taller than anybody jumps, and goes no way but forward, from behind his coat. */
+export const NAPKIN = {
+  behind: 20,
+  reach: 226,
+  low: 24,
+  high: 240,
+  steps: 12,
+  lunge: 7,
+}
+
+/** It comes down right before him, over whoever stays there, and is as high as a jump. */
+const LID = { from: -60, to: 190, high: 230, falls: 3, steps: 12 }
 
 const CHINA = { count: 3, apart: 36, flies: 52, leads: 0.6 }
-const SOUP = { asides: [0, 260, -260], apart: 9, flies: 62 }
+const SOUP = { asides: [0, 320, -320], apart: 9, flies: 72 }
 
 /** So high he hangs over the hero, where a jump still gets at him. */
 const AIR = { up: 3.1 * CELL, rises: 26, speed: 4.8, sinks: 24 }
@@ -78,7 +88,17 @@ const volley = (look: "tray" | "pudding"): Attack => ({
 export const isRally = (attack: string): attack is "tray" | "pudding" =>
   attack === "tray" || attack === "pudding"
 
+/** He steps back to serve these, as they have a way to go. */
+export const isServed = (attack: string) =>
+  isRally(attack) || attack === "china" || attack === "soup"
+
 export const ATTACKS: Readonly<Record<string, Attack>> = {
+  /** To get away from: he claps his dome over whoever stays at his feet. */
+  lid: {
+    windupSteps: 58,
+    strike: (foe) => foe.moodSteps >= LID.steps,
+    restSteps: 26,
+  },
   /** To jump: he runs his silver dome along the floor. */
   cloche: {
     windupSteps: 50,
@@ -117,7 +137,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       }
       return foe.moodSteps >= (count - 1) * apart + 4
     },
-    restSteps: 18,
+    restSteps: CHINA.flies,
   },
   /** And the one that goes to and fro. */
   tray: volley("tray"),
@@ -156,7 +176,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       }
       return foe.moodSteps >= asides.length * apart
     },
-    restSteps: 24,
+    restSteps: SOUP.flies,
   },
   /** The trick with the tablecloth. He does it once. */
   cloth: {
@@ -206,9 +226,12 @@ const LEANS: Readonly<Record<string, readonly [number, number]>> = {
   soup: [-154, 110],
 }
 
-/** Whether something of him hurts now: his dome as he runs, or his napkin. */
-export const isHarmful = ({ attack, mood }: Foe) =>
-  mood === "strike" && (attack === "napkin" || attack === "cloche")
+/** Whether something of him hurts now: his dome, or his napkin. */
+export const isHarmful = ({ attack, mood, moodSteps }: Foe) =>
+  mood === "strike" &&
+  (attack === "napkin" ||
+    attack === "cloche" ||
+    (attack === "lid" && moodSteps >= LID.falls))
 
 /** All of him that isn't his body: a blow at that is one at him. */
 export const partsOf = (foe: Foe, tower: number): Part[] => {
@@ -237,6 +260,18 @@ export const partsOf = (foe: Foe, tower: number): Part[] => {
   if (!isHarmful(foe)) return parts
   const up = trayOf(foe).isUpward ? CELL : 0
   if (attack === "cloche") add([DOME.from, DOME.to], [0, DOME.high], true)
-  else add([0, NAPKIN.reach], [NAPKIN.low + up, NAPKIN.high + up], true)
+  else if (attack === "lid") add([LID.from, LID.to], [0, LID.high], true)
+  else
+    add(
+      [-NAPKIN.behind, NAPKIN.reach],
+      [NAPKIN.low + up, NAPKIN.high + up],
+      true,
+    )
   return parts
 }
+
+/** Whether the hero is where he hurts now, and doesn't dash through it. */
+export const catches = (foe: Foe, { hero }: Run): boolean =>
+  isHarmful(foe) &&
+  hero.move !== "dash" &&
+  partsOf(foe, 0).some(({ box, hurts }) => hurts && overlaps(box, boxOf(hero)))
