@@ -421,6 +421,7 @@ export const rubric: FoeGlass = {
   tells: true,
   scale: 0.78,
   gives: 0.7,
+  spills: 0.66,
   parts: {
     smear: {
       light: "#ff9a80",
@@ -443,7 +444,7 @@ export const rubric: FoeGlass = {
     back: { at: [-112, 0], glass: foot },
     front: { at: [70, 0], glass: foot },
     ...Object.fromEntries(
-      [0, 1, 2, 3].map((i) => [
+      [0, 1].map((i) => [
         `crumb${i}`,
         { at: [96, 0], light: "#ff9a80", shine: 0, glass: crumb, isLost: true },
       ]),
@@ -797,15 +798,14 @@ export const rubric: FoeGlass = {
     const crumbs = isRubbing || speck > 0.5
     const flies = (i: number) => {
       const every = isRubbing ? 13 : 20
-      const at = ((time + i * every * 0.25) % every) / every
+      const at = ((time + i * every * 0.5) % every) / every
       const far = isRubbing ? 130 : 40
       const aside = isRubbing ? -1 : i % 2 ? 1 : -1
       const size = crumbs ? Math.sin(at * Math.PI) ** 0.5 : 0
       return {
-        x: aside * at * far * (0.7 + i * 0.16),
+        x: aside * at * far * (0.7 + i * 0.3),
         y:
-          -Math.sin(at * Math.PI) * (isRubbing ? 50 : 24) * (0.6 + i * 0.25) -
-          4,
+          -Math.sin(at * Math.PI) * (isRubbing ? 50 : 24) * (0.6 + i * 0.5) - 4,
         turn: at * 5 * aside + i,
         wide: size - 1,
         tall: size - 1,
@@ -888,8 +888,6 @@ export const rubric: FoeGlass = {
       },
       crumb0: flies(0),
       crumb1: flies(1),
-      crumb2: flies(2),
-      crumb3: flies(3),
     }
   },
   glow: { color: "#ff9a6a", floor: "#ffc48a" },

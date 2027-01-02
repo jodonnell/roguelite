@@ -158,6 +158,8 @@ export type FoeGlass = Readonly<{
   stirs?: (moment: Moment) => Pose
   /** The light that it throws around it, and on the floor. */
   glow?: Glow
+  /** How large that is, next to its body: less than 1 for a large one, which has no need of all. */
+  spills?: number
   /** What it does now beside its attacks, for the names of its poses and looks. */
   acts?: (foe: Foe) => string
   /** Its parts lie about for longer than those of others. */
@@ -422,7 +424,8 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
         )
       let turned = turn
       if (curls) {
-        joints.forEach((joint, i) => joint.step(held + bendAt(i, curls, place)))
+        // It is laid within what it is on, which turns it as a whole.
+        joints.forEach((joint, i) => joint.step(turn + bendAt(i, curls, place)))
         turned = 0
       } else if (bends) {
         let before = held
@@ -458,7 +461,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     worldAt(along?: number) {
       if (!curls || along === undefined) return this.world
       const i = Math.min(curls - 1, Math.floor(along * curls))
-      return joints[i].now()
+      return this.world + joints[i].now()
     },
     mirror() {
       // It goes on as it is bent, the other way round.
@@ -765,12 +768,14 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     wasSlant = slant
     slant = mix(slant, foe.isGrounded ? foe.tilt : 0, 0.3)
     if (foe.isGrounded) walked += ahead
+    const spills = foe.width * (glass.spills ?? 1)
+    const spillsUp = foe.height * (glass.spills ?? 1)
     if (glass.glow && !spill) {
-      spill = createSpill(glass.glow, foe.width, foe.height)
+      spill = createSpill(glass.glow, spills, spillsUp)
       view.addChildAt(spill.view, 0)
     }
     if (!pool) {
-      pool = createSpill(FOUND, Math.max(foe.width * 1.25, 78), foe.height)
+      pool = createSpill(FOUND, Math.max(spills * 1.25, 78), spillsUp)
       view.addChildAt(pool.view, 0)
     }
     spill?.step(foe.isGrounded)

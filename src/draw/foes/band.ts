@@ -10,7 +10,7 @@ import type { Edges } from "./edges"
 const BACK = [0.14, 0.64] as const
 const NECK = [0.5, 1] as const
 /** Each joint is drawn as so many, so that no corner is seen. */
-const FINER = 3
+const FINER = 2
 /** So much of the way to the middle of a bend its inner side goes at most, or it would fold. */
 const INWARD = 0.62
 
