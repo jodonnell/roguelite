@@ -12,6 +12,7 @@ import {
 } from "pixi.js"
 import type { Camera } from "@/src/draw/camera"
 import { FAR } from "@/src/draw/moods/mood"
+import { DUSK } from "@/src/draw/clear"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import type { Alight } from "./alight"
 import { AREA_LIGHT, dustWay } from "./areaLight"
@@ -25,7 +26,7 @@ import {
   VERSION,
 } from "./filter"
 import { LAYER_NAMES, type LayerName, LAYERS, tilesOf } from "./layers"
-import { type FarPart, FAR_SIZE } from "./paint"
+import { type Color, type FarPart, FAR_SIZE } from "./paint"
 import type { Quality } from "./quality"
 import type { Maps } from "./shade"
 import { type Area, MOST_PANES } from "./sheet"
@@ -51,10 +52,29 @@ const MOST_FALL = 0.95
 /** How much of that it takes away again, from all colors alike. */
 const TAKEN = 0.6
 
-/** How deep the color of a room gets in a fight, and how its light is pressed together. */
-const HELD = { deeper: "0.12", lift: "1.7", flatter: "5.", darker: "0.2" }
+/**
+ * How a room sinks into a haze of its own color in a fight. `deeper` is how much more color
+ * its glass has then, `sunk` how far all of it goes toward the haze, and `darker` how much
+ * of its light goes for each part that it holds back further than is usual.
+ */
+const HELD = { deeper: "1.3", sunk: "0.45", darker: "1.6" }
+/** How light the haze is: a little lighter in a room that is light itself. */
+const HAZE = { light: 0.15, more: 0.15, deeper: 1.6 }
 /** So much of that goes for what is solid, which has to be seen. Lips keep all. */
-const SOLID_HELD = "0.55"
+const SOLID_HELD = "0.4"
+
+/** How much light the eye sees in a color. */
+const grayOf = ([red, green, blue]: Color) =>
+  red * 0.3 + green * 0.55 + blue * 0.15
+/** The haze of a room with this color, and last how light it is. */
+const hazeOf = (color: Color) => {
+  const gray = Math.max(0.01, grayOf(color))
+  const light = HAZE.light + HAZE.more * gray
+  const deep = color.map((part) =>
+    Math.max(0, gray + (part - gray) * HAZE.deeper),
+  )
+  return [...deep.map((part) => (part / gray) * light), light]
+}
 
 /** The wave of a won room clears the air from so far before its edge to so far behind it. */
 const WAVE = { before: 120, behind: 260 }
@@ -98,19 +118,20 @@ uniform vec4 uSun;
 uniform sampler2D uAir;
 uniform float uFall;
 uniform float uHeld;
+uniform vec4 uHaze;
 uniform vec4 uWave;
 uniform vec4 uArea;
 
-// While there is a fight the glass holds its breath: it keeps its color, so that the room
-// is no dead one, but what is bright in it comes down, and the more the brighter it is.
+// While there is a fight the room sinks into a haze of its own color. So one knows at a
+// glance where one is, but all that could be taken for somebody is quiet: what is bright
+// comes down, what is dark comes up, and the lead between the panes fades.
 // What fights throws light of its own on it.
 vec3 held(vec3 color, float part) {
   float gray = dot(color, vec3(.3, .55, .15));
-  // Deeper, as thick glass is, where it would only be gray. What is brighter than
-  // something else stays so, or a moon would be darker than its sky.
-  vec3 deep = max(vec3(0.), mix(vec3(gray), color, 1. + ${HELD.deeper}));
-  deep *= ${HELD.lift} / (1. + ${HELD.flatter} * gray);
-  return mix(color, deep, min(part, 1.)) * (1. - ${HELD.darker} * max(0., part - 1.));
+  // What is brighter than something else stays so, or a moon would be darker than its sky.
+  vec3 deep = max(vec3(0.), mix(vec3(gray), color, ${HELD.deeper})) * sqrt(uHaze.a / max(gray, .01));
+  vec3 sunk = mix(deep, uHaze.rgb, ${HELD.sunk});
+  return mix(color, sunk, min(part, 1.)) * (1. - ${HELD.darker} * max(0., part - ${DUSK}));
 }
 
 // How far the wave of light has gone past a place since the room was won, from 0 to 1.
@@ -397,6 +418,8 @@ export const createScene = () => {
     uFall: { value: 1, type: "f32" },
     /** How far the room holds back for a fight, from 0 to 1. */
     uHeld: { value: 0, type: "f32" },
+    /** The color that it sinks into then, and how light that is. */
+    uHaze: vec4(hazeOf([0.3, 0.3, 0.3])),
     // Where the light of a won room comes from, how far it is, and how bright its edge is
     uWave: vec4([0, 0, -1e5, 0]),
     // Which part of the castle this is, from 1, and how much of its light is
@@ -763,6 +786,10 @@ export const createScene = () => {
     hold(part: number, wave: readonly number[], dusk: number | null) {
       lights.uniforms.uHeld = hasWonLight ? (dusk ?? part) : part
       lights.uniforms.uWave.set(wave)
+    },
+    /** Which color the room has as a whole, for its fights. */
+    setHaze(color: Color) {
+      lights.uniforms.uHaze.set(hazeOf(color))
     },
     /** `settled` is how much of the light of this part of the castle has come to stay. */
     setArea(area: number, settled: number, isInWave: boolean) {

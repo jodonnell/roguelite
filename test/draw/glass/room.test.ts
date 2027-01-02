@@ -150,6 +150,14 @@ describe.concurrent("the glass of a room", { timeout: 30_000 }, () => {
     expect(Buffer.compare(again!.detail, tiles[0]!.detail)).toBe(0)
   })
 
+  test("the haze of its fights has the color of the part that it is in", () => {
+    const hazeIn = (home: number) => paintFrame({ ...plan, home }).haze
+    const [kitchens, night, attic] = [0, 1, 2].map(hazeIn)
+    expect(kitchens[0]).toBeGreaterThan(kitchens[2])
+    expect(night[2]).toBeGreaterThan(night[0])
+    expect(attic[2] / attic[0]).toBeGreaterThan(kitchens[2] / kitchens[0])
+  })
+
   test("light comes in through the window, and not through stone", () => {
     const { shine, clear } = frame
     expect(shine.some((value) => value > 0)).toBe(true)

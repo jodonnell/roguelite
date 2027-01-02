@@ -617,6 +617,7 @@ export const createRoomView = (): RoomView => {
         }
       }
       scene.showAlight(alight, frame.airColumns)
+      scene.setHaze(frame.haze)
       hangings.show(frame)
       hangings.view.visible = true
     }
