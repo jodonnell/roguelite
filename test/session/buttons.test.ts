@@ -426,6 +426,17 @@ describe("two ways at once", () => {
 })
 
 it("still walks and jumps with a finger on Ctrl, but leaves the rest alone", () => {
+it("holds on to no key after a long wait full of presses", () => {
+  key("keydown", "ArrowRight")
+  read()
+  key("keyup", "ArrowRight")
+  for (let i = 0; i < 20; i += 1) {
+    key("keydown", "Space")
+    key("keyup", "Space")
+  }
+  expect(read().right).toBe(false)
+})
+
   const withCtrl = (code: string) => {
     const event = new KeyboardEvent("keydown", {
       code,

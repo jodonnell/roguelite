@@ -242,8 +242,6 @@ export const createButtons = ({
     const pad = pads.used()
     return {
       kind,
-      family: pad ? familyOf(pad) : "letters",
-      hasMouse: kind === "keys" && hasMouse,
   /** For each two ways that exclude each other, which of them was pressed last. */
   const latest = OPPOSITES.map(() => 0)
   let wasHeld: ReadonlySet<Button> = new Set()
@@ -259,6 +257,8 @@ export const createButtons = ({
     wasHeld = held as ReadonlySet<Button>
   }
 
+      family: pad ? familyOf(pad) : "letters",
+      hasMouse: kind === "keys" && right === "mouse",
       marks: {
         ...(Object.fromEntries(own) as Device["marks"]),
         ...FIXED[kind],
@@ -335,7 +335,12 @@ export const createButtons = ({
    * is down in this step and up in the next, so that no press is lost.
    */
   const takeKeys = (isOnPage: boolean) => {
-    if (waiting.length > MOST_WAITING) waiting = waiting.slice(-MOST_WAITING)
+    // What is too old to be a press still says what is held by now.
+    const late = waiting.splice(0, Math.max(0, waiting.length - MOST_WAITING))
+    for (const { code, isDown } of late) {
+      if (isDown) keysDown.add(code)
+      else keysDown.delete(code)
+    }
     const changed = new Set<Button>()
     waiting = waiting.filter(({ code, isDown }) => {
       const button = buttonOf(code, isOnPage)
