@@ -19,6 +19,8 @@
      * take longer than all else, and the script would have to wait for it.
      */
     isBlind: false,
+    /** How many steps of the game a frame has, if that is set. */
+    steps: 0,
     /** Tells what a frame was a part of, if it is set. */
     label: () => "",
     /** Starts to count anew. */
@@ -105,6 +107,7 @@
           label: probe.label(),
           time,
           from,
+          steps: probe.steps,
           ms: 0,
           draws: 0,
           sent: 0,

@@ -2,7 +2,8 @@ import type { FoeName } from "@/src/sim/foes"
 import type { Input } from "@/src/sim/input"
 import { CELL } from "@/src/sim/grid"
 import { statsOf } from "@/src/sim/heirs"
-import type { HeroName } from "@/src/sim/heroes"
+import { type HeroName, heroes } from "@/src/sim/heroes"
+import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { beginTricks, tellSlipped } from "@/src/sim/tricks/bought"
@@ -34,8 +35,37 @@ const chickOf = (eaten: number, hero: HeroName): Shown => ({
   steps: 190,
 })
 
-/** What each of the feathers at the ends of the tail does, in a hall of the game. */
+/** A hero hits, is hit, and dashes, with these. */
+const plain = (hero: HeroName, levels: Levels): Shown => ({
+  hero,
+  levels,
+  foes: [["candleback", 1.9, 400]],
+  press: (at) => ({
+    attack: at > 20 && at < 64 && at % 14 === 0,
+    dash: at === 120,
+    left: at === 120,
+  }),
+  after(at, run) {
+    if (at === 80) hurtHero(run, 20, run.hero.x + 50)
+  },
+  steps: 150,
+})
+const PLAIN = {
+  whetstone: 3,
+  heavyHandle: 3,
+  quiltedVest: 3,
+  ironPetticoat: 3,
+  swallowRibbon: 2,
+}
+
+/** What feathers do in a hall of the game: first the plain ones, then the far ones. */
 const shown: Readonly<Record<string, Shown>> = {
+  ...Object.fromEntries(
+    (Object.keys(heroes) as HeroName[]).flatMap((hero) => [
+      [`poor-${hero}`, plain(hero, {})],
+      [`plain-${hero}`, plain(hero, PLAIN)],
+    ]),
+  ),
   chick0: chickOf(0, "miller"),
   chick1: chickOf(8, "foxglove"),
   chick2: chickOf(24, "magpie"),

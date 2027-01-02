@@ -24,6 +24,7 @@ import { createFoesView, preloadFoes } from "./foes"
 import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { sendNext } from "./glass/uploads"
+import { quality } from "./glass/quality"
 import { castleLight, foesLight } from "./glass/nightfall"
 import { createFurnitureView } from "./furniture"
 import { createAuraView } from "./gear/aura"
@@ -509,7 +510,9 @@ export const createView = (
         screens.paintOthers()
       }
       sendNext(app.renderer)
-      room.load(app.renderer, isWaiting(screen))
+      const isSending = room.load(app.renderer, isWaiting(screen))
+      const isPlayed = isInRun && !screen.isPaused
+      quality.frame(app.ticker.lastTime, isSending || !isPlayed)
       const stays = isWaiting(screen)
       // While it waits it isn't drawn, but its glass is what is painted first.
       run.visible = screen.name === "run" || isEnding
