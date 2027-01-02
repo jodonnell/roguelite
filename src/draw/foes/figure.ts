@@ -352,9 +352,16 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
       damping,
     }),
   )
-  const read = (place: Place) => ({
-    ...place,
-    bent: joints.map((joint, i) => (bends?.[i] ?? 0) + joint.now()),
+  const straight: number[] = []
+  const read = ({ x, y, turn, wide, tall }: Place) => ({
+    x,
+    y,
+    turn,
+    wide,
+    tall,
+    bent: bends
+      ? joints.map((joint, i) => (bends[i] ?? 0) + joint.now())
+      : straight,
   })
   const rest = read({ x: 0, y: 0, turn: 0, wide: 1, tall: 1 })
 
@@ -368,6 +375,8 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     halos,
     was: rest,
     now: rest,
+    /** Whether another part is fastened to it. */
+    holds: false,
     /** The way that it is turned in the room, with all that it is on. */
     world: 0,
     /** Goes on by a step from the pose that it should have. */
@@ -453,7 +462,11 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
       if (!part.looks) return
       const look = part.wears ? part.wears(foe) : lookOf(foe, looks)
       // Whoever wears nothing there doesn't have it worked out where that would be.
-      if (part.wears && !glass) pictures.visible = look !== undefined
+      if (part.wears && !glass) {
+        const isSeen = look !== undefined
+        pictures.visible = isSeen
+        view.visible = isSeen || this.holds
+      }
       for (const { view: picture } of shown) {
         if (picture.label in looks) picture.visible = picture.label === look
       }
@@ -494,6 +507,7 @@ const joinParts = (glass: FoeGlass) => {
   for (const [name, part] of Object.entries(glass.parts)) {
     const joint = createJoint(name, part, glow)
     const on = part.on ? known[part.on] : undefined
+    if (on) on.holds = true
     if (!on) root.addChild(joint.view)
     else if (part.isBehind) {
       // Only what has something behind it needs a place for that.
@@ -628,7 +642,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       isCommon(foe) && foe.mood === "windup"
         ? drawnOn(foe.moodSteps - after - steps)
         : 1
-    for (const [name, value] of Object.entries(flat)) {
+    for (const name in flat) {
+      const value = flat[name]
       const [part, place] = splitName(name)
       ;(pose[part] ??= {})[place] = place === "turn" ? value * further : value
     }

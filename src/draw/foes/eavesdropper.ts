@@ -168,7 +168,9 @@ const claw = (points: readonly number[], wide: readonly number[]): Glass => [
     painted: { ...fur, round: 8 },
   },
 ]
-const foot = claw([0, 0, 4, 13, 20, 17], [9, 9, 8])
+const feet = [-15, 15].flatMap((x) =>
+  claw([x, 0, x + 4, 13, x + 20, 17], [9, 9, 8]),
+)
 
 /** Three fingers around something, with the middle of it at 0, 0. */
 const fingers = (way: 1 | -1): Shape[] =>
@@ -524,6 +526,32 @@ const faceOf = (foe: Foe): Face => {
   return moodSteps < GETS_UP ? "dazed" : "listens"
 }
 
+/** Some of them have the same eyes, and others the same mouth. */
+const EYED: Readonly<Record<Face, string>> = {
+  idle: "idle",
+  starts: "starts",
+  gathers: "gathers",
+  shut: "shut",
+  shouts: "shut",
+  spent: "spent",
+  listens: "listens",
+  dazed: "dazed",
+  asleep: "asleep",
+  stung: "shut",
+}
+const MOUTHED: Readonly<Record<Face, string>> = {
+  idle: "smiles",
+  starts: "round",
+  gathers: "small",
+  shut: "small",
+  shouts: "shouts",
+  spent: "slack",
+  listens: "small",
+  dazed: "slack",
+  asleep: "small",
+  stung: "slack",
+}
+
 /** Its ears are folded over its head now, and no longer behind it. */
 const isDeaf = ({ mood, moodSteps }: Foe) =>
   (mood === "windup" && moodSteps > SHUTS_EARS_AT + 3) ||
@@ -570,14 +598,7 @@ export const eavesdropper: FoeGlass = {
       isBehind: true,
       glass: grip,
     },
-    farFoot: { on: "hang", at: [15, 175], late: 0.4, hangs: true, glass: foot },
-    nearFoot: {
-      on: "hang",
-      at: [-15, 177],
-      late: 0.45,
-      hangs: true,
-      glass: foot,
-    },
+    feet: { on: "hang", at: [0, 176], late: 0.4, hangs: true, glass: feet },
     farWing: {
       on: "hang",
       at: [30, 110],
@@ -615,18 +636,16 @@ export const eavesdropper: FoeGlass = {
     face: {
       on: "head",
       blinks: true,
-      wears: faceOf,
+      wears: (foe) => EYED[faceOf(foe)],
       looks: {
         idle: eyes("sly"),
         starts: eyes("wide"),
         gathers: eyes("angry"),
         shut: eyes("shut"),
-        shouts: eyes("shut"),
         spent: eyes("tired"),
         listens: eyes("calm"),
         dazed: eyes("dazed"),
         asleep: lashes(1),
-        stung: eyes("shut"),
       },
     },
     cheeks: {
@@ -638,18 +657,13 @@ export const eavesdropper: FoeGlass = {
     },
     mouth: {
       on: "head",
-      wears: faceOf,
+      wears: (foe) => MOUTHED[faceOf(foe)],
       looks: {
-        idle: lips,
-        starts: mouth(8, 9),
-        gathers: mouth(6, 6),
-        shut: mouth(5, 5),
+        smiles: lips,
+        small: mouth(6, 5),
+        round: mouth(8, 9),
+        slack: mouth(13, 9),
         shouts: mouth(19, 15, true),
-        spent: mouth(14, 9),
-        listens: mouth(6, 4),
-        dazed: mouth(13, 10),
-        asleep: mouth(5, 4),
-        stung: mouth(12, 8),
       },
     },
     tongue: {
@@ -896,8 +910,7 @@ export const eavesdropper: FoeGlass = {
             farTip: { turn: 0.8 },
             nearWing: { turn: 0.9 },
             farWing: { turn: -0.9 },
-            nearFoot: { turn: -0.7, x: -18 },
-            farFoot: { turn: -0.9, x: 22 },
+            feet: { turn: -0.2, wide: 0.9 },
           },
           steps: 7,
           ease: easeOut,

@@ -117,8 +117,7 @@ const stands: Stirs = ({ foe: { moodSteps }, time, down }) => {
       turn: lag * 0.1 + leans * 0.34 + laughs * 1.1,
       y: laughs * 22,
     },
-    nearFoot: { turn: pull * climbs * 0.5 },
-    farFoot: { turn: -pull * climbs * 0.5 },
+    feet: { turn: pull * climbs * 0.5 },
   }
 }
 
@@ -158,8 +157,7 @@ const strains: Stirs = ({ foe }) => {
     nearEar: { turn: wave * 0.05 + tremble * 0.02 - head.turn },
     farEar: { turn: -wave * 0.05 - tremble * 0.02 - head.turn },
     hornLight: { wide: wave * 0.1, tall: wave * 0.1 },
-    nearFoot: { turn: wave * 0.35 },
-    farFoot: { turn: -wave * 0.3 },
+    feet: { turn: wave * 0.35 },
   }
 }
 
@@ -218,8 +216,7 @@ const rings: Stirs = ({ foe: { moodSteps } }): Pose => {
       grip: { turn: flail * 0.3 },
       nearWing: { turn: flail * 0.35 },
       farWing: { turn: -flail * 0.35 },
-      nearFoot: { turn: flail * 0.5 },
-      farFoot: { turn: -flail * 0.5 },
+      feet: { turn: flail * 0.5 },
     }
   }
   const since = moodSteps - LANDS
