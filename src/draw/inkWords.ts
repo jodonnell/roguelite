@@ -4,11 +4,10 @@ import type { Foe } from "@/src/sim/foes/foe"
 import {
   CROSS_REACH,
   FLIGHT_STEPS,
-  landingAt,
   ruledBox,
   SHOCK_REACH,
 } from "@/src/sim/foes/stenotaphAttacks"
-import { type Book, ECHO_STEPS, foldOf, heardIn } from "@/src/sim/record"
+import { type Book, heardIn } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { clamp01, mix } from "./between"
 
@@ -21,8 +20,8 @@ const HOT = "#ffb04a"
 const PALE = "#eaf0ff"
 /** So long before it is done, a word begins to redden. */
 const REDDENS = 34
-/** So long after it was struck, the ink is still on its way to where it is written. */
-const FLIES = 14
+/** So long after it was struck, the ink is still on its way to his pen. */
+const FLIES = 16
 /** A step of its own later, it is over. */
 const RINGS = 9
 
@@ -37,8 +36,9 @@ export type Word = {
   to: number
   box: Box
   way: Direction
-  isHis: boolean
 }
+
+type Point = Readonly<{ x: number; y: number }>
 
 const join = (a: Box, b: Box): Box => ({
   left: Math.min(a.left, b.left),
@@ -53,7 +53,7 @@ const between = (a: Box): { x: number; y: number } => ({
 })
 
 /** All blows that are still to be heard, each as one. */
-const wordsIn = (book: Book, fold: number): Word[] => {
+const wordsIn = (book: Book): Word[] => {
   const words: Word[] = []
   const add = (boxes: readonly Box[], at: number, way: Direction) => {
     if (boxes.length === 0) return
@@ -65,10 +65,10 @@ const wordsIn = (book: Book, fold: number): Word[] => {
     if (last && last.to === at - 1 && isNear) {
       last.to = at
       last.box = join(last.box, box)
-    } else words.push({ from: at, to: at, box, way, isHis: false })
+    } else words.push({ from: at, to: at, box, way })
   }
-  for (let at = 1; at <= ECHO_STEPS; at += 1) {
-    const line = heardIn(book, at, fold)
+  for (let at = 1; at <= book.after; at += 1) {
+    const line = heardIn(book, at)
     if (line) add(line.blows, at, line.hero.facing)
   }
   return words
@@ -91,44 +91,41 @@ export const stroke = (
     .fill(paint)
 }
 
-const writeWord = (
-  g: Graphics,
-  { from, box, way }: Word,
-  book: Book,
-  fold: number,
-  time: number,
-) => {
-  const since = ECHO_STEPS - from
-  const red = clamp01(1 - from / REDDENS)
-  const isNow = from <= 1
-  const dries = clamp01(since / FLIES)
-  if (book.isMirrored && since < FLIES * 2) {
-    // The ink goes over to the other side.
-    const { x, y } = between(box)
-    const part = clamp01(since / FLIES)
-    const start = 2 * fold - x
-    const at = mix(start, x, part)
-    const back = mix(start, x, clamp01(part - 0.35))
-    const alpha = 0.8 * (1 - clamp01((since - FLIES) / FLIES))
-    g.moveTo(back, y)
-      .lineTo(at, y)
-      .stroke({ color: INK, width: 7, alpha, cap: "round" })
-    g.circle(at, y, 9 * (1 - part * 0.5)).fill({ color: PALE, alpha })
+/** A blow flies to his pen, as he takes it down. */
+const takeWord = (g: Graphics, { box }: Word, since: number, pen: Point) => {
+  const { x, y } = between(box)
+  const at = (part: number) => {
+    const gone = clamp01(part) ** 1.5
+    const lift = Math.sin(gone * Math.PI) * 70
+    return [mix(x, pen.x, gone), mix(y, pen.y, gone) - lift] as const
   }
+  const part = since / FLIES
+  const alpha = 0.9 * clamp01((1 - part) * 4)
+  for (const [width, color] of [
+    [13, DEEP],
+    [7, INK],
+  ] as const) {
+    g.moveTo(...at(part - 0.3))
+    for (const back of [0.2, 0.1, 0]) g.lineTo(...at(part - back))
+    g.stroke({ color, width, alpha, cap: "round", join: "round" })
+  }
+  g.circle(...at(part), 8).fill({ color: PALE, alpha })
+}
+
+/** Just before it is done once more, it shines up where that is going to be. */
+const writeWord = (g: Graphics, { from, box, way }: Word, time: number) => {
+  const red = clamp01(1 - from / REDDENS)
+  if (red === 0) return
+  const isNow = from <= 1
   const pulse = 0.85 + 0.15 * Math.sin(time * 0.5)
   const grown = 0.1 + 0.1 * red
-  if (red > 0) {
-    stroke(g, box, way, grown + 0.16, {
-      color: DANGER,
-      alpha: 0.55 * red * pulse,
-    })
-  }
-  stroke(g, box, way, grown + 0.07, {
-    color: DEEP,
-    alpha: mix(0.4, 0.8, red) * dries,
+  stroke(g, box, way, grown + 0.16, {
+    color: DANGER,
+    alpha: 0.55 * red * pulse,
   })
+  stroke(g, box, way, grown + 0.07, { color: DEEP, alpha: 0.8 * red })
   const color = isNow ? PALE : red > 0.35 ? DANGER : INK
-  stroke(g, box, way, grown, { color, alpha: mix(0.24, 1, red) * dries })
+  stroke(g, box, way, grown, { color, alpha: red })
 }
 
 const slash = (
@@ -175,12 +172,15 @@ const paintCross = (
   const now = moodSteps + alpha
   if (mood === "windup") {
     const part = clamp01(now / 26)
+    // It is only ink, until his pen has settled.
+    const isHot = clamp01((now - 30) / 14)
     lines.forEach(([x1, y1, x2, y2], i) => {
       const drawn = clamp01(part * 2 - i)
       if (drawn === 0) return
       const to = [mix(x1, x2, drawn), mix(y1, y2, drawn)] as const
-      slash(g, [x1, y1, ...to], 16, { color: DANGER, alpha: 0.3 })
-      slash(g, [x1, y1, ...to], 7, { color: DANGER, alpha: 0.95 })
+      slash(g, [x1, y1, ...to], 20, { color: DEEP, alpha: 0.7 })
+      slash(g, [x1, y1, ...to], 11, { color: INK, alpha: 0.95 })
+      slash(g, [x1, y1, ...to], 11, { color: DANGER, alpha: isHot })
     })
     return
   }
@@ -206,12 +206,16 @@ const paintRule = (g: Graphics, foe: Foe, alpha: number) => {
     const part = clamp01(now / 20)
     const from = mix(foe.x, left, part)
     const to = mix(foe.x, right, part)
-    g.rect(from, top, to - from, bottom - top).fill({
-      color: DANGER,
-      alpha: 0.13 + 0.07 * Math.sin(now * 0.5),
-    })
-    for (let x = from; x < to; x += 46) {
-      g.rect(x, middle - 3, 28, 6).fill({ color: DANGER, alpha: 0.95 })
+    const isHot = clamp01((now - 24) / 14)
+    for (const [high, color, much] of [
+      [16, DEEP, 0.7],
+      [8, INK, 0.95],
+      [8, DANGER, isHot],
+    ] as const) {
+      g.roundRect(from, middle - high / 2, to - from, high, high / 2).fill({
+        color,
+        alpha: much,
+      })
     }
     return
   }
@@ -237,78 +241,28 @@ const paintRule = (g: Graphics, foe: Foe, alpha: number) => {
   }
 }
 
-/** Where he comes down, and how far it shakes there. */
-const paintLanding = (
-  g: Graphics,
-  x: number,
-  y: number,
-  part: number,
-  time: number,
-) => {
-  const alpha = (0.5 + 0.45 * part) * (0.85 + 0.15 * Math.sin(time * 0.5))
-  g.roundRect(x - SHOCK_REACH, y - 46, SHOCK_REACH * 2, 46, 10).fill({
+/** His shadow, where he comes down: it is as wide as it shakes there. */
+const paintLanding = (g: Graphics, x: number, y: number, part: number) => {
+  const wide = SHOCK_REACH * mix(0.45, 1, part)
+  g.ellipse(x, y - 3, wide + 10, 19 * mix(0.6, 1, part)).fill({
     color: DANGER,
-    alpha: alpha * 0.24,
+    alpha: 0.75 * part,
   })
-  g.rect(x - SHOCK_REACH, y - 9, SHOCK_REACH * 2, 11).fill({
-    color: DANGER,
-    alpha,
+  g.ellipse(x, y - 3, wide, 13 * mix(0.6, 1, part)).fill({
+    color: DEEP,
+    alpha: 0.5 + 0.4 * part,
   })
-  // The same round-topped stone, as it will stand there.
-  const [half, tall] = [84, 226]
-  const down = mix(60, 0, part)
-  g.moveTo(x - half, y - 10 - down)
-    .lineTo(x - half, y - tall + half - down)
-    .arc(x, y - tall + half - down, half, Math.PI, 0)
-    .lineTo(x + half, y - 10 - down)
-    .stroke({ color: DANGER, width: 9, alpha })
 }
 
 /** What his attack is about to do, or does. */
-const paintHis = (g: Graphics, foe: Foe, run: Run, alpha: number) => {
-  if (foe.mood !== "windup" && foe.mood !== "strike") return
-  if (foe.attack === "cross") paintCross(g, foe, alpha)
-  if (foe.attack === "rule") paintRule(g, foe, alpha)
-  if (foe.attack !== "stamp") return
-  if (foe.mood === "windup") {
-    const { x, y } = landingAt(foe, run)
-    paintLanding(g, x, y, clamp01(foe.moodSteps / 60), run.step)
-  } else if (foe.clerk && foe.moodSteps <= FLIGHT_STEPS) {
-    const { toX, toY } = foe.clerk
-    paintLanding(
-      g,
-      toX,
-      toY,
-      0.5 + foe.moodSteps / (2 * FLIGHT_STEPS),
-      run.step,
-    )
-  }
-}
-
-/** His echo comes down where he did, and that is seen long before. */
-const paintGhost = (
-  g: Graphics,
-  book: Book,
-  run: Run,
-  fold: number,
-  alpha: number,
-) => {
-  const now = book.read?.his?.foe
-  if (now && now.attack !== "stamp") paintHis(g, now, run, alpha)
-  for (let at = 1; at <= 60; at += 3) {
-    const foe = heardIn(book, at, fold)?.his?.foe
-    if (foe?.attack !== "stamp" || foe.mood !== "strike" || !foe.clerk) continue
-    if (foe.moodSteps > FLIGHT_STEPS) continue
-    const { toX, toY } = foe.clerk
-    paintLanding(
-      g,
-      toX,
-      toY,
-      1 - (at + FLIGHT_STEPS - foe.moodSteps) / 98,
-      run.step,
-    )
-    return
-  }
+const paintHis = (g: Graphics, foe: Foe, alpha: number) => {
+  const { attack, mood, moodSteps, clerk } = foe
+  if (mood !== "windup" && mood !== "strike") return
+  if (attack === "cross") paintCross(g, foe, alpha)
+  if (attack === "rule") paintRule(g, foe, alpha)
+  if (attack !== "stamp" || mood !== "strike" || !clerk) return
+  if (moodSteps > FLIGHT_STEPS) return
+  paintLanding(g, clerk.toX, clerk.toY, moodSteps / FLIGHT_STEPS)
 }
 
 type Words = Readonly<{
@@ -319,7 +273,7 @@ type Words = Readonly<{
   draw: (run: Run, book: Book | undefined, alpha: number) => void
 }>
 
-/** Every blow that is written down hangs in the air until it is done once more. */
+/** Every blow that he takes down, and then where it is done once more. */
 export const createWords = (): Words => {
   const g = new Graphics()
   let words: Word[] = []
@@ -328,7 +282,7 @@ export const createWords = (): Words => {
     view: g,
     waiting: () => words,
     step(run, book) {
-      words = book && !run.ending ? wordsIn(book, foldOf(run)) : []
+      words = book && !run.ending ? wordsIn(book) : []
       const read = book?.read
       if (read && read.blows.length > 0) {
         const box = read.blows.reduce(join)
@@ -340,20 +294,19 @@ export const createWords = (): Words => {
     draw(run, book, alpha) {
       g.clear()
       if (!book || run.ending) return
-      const fold = foldOf(run)
       const foe = run.rooms[run.at].foes.find(
         ({ kind }) => kind === "stenotaph",
       )
       if (!foe || foe.attack === "wake") return
-      if (book.isMirrored) {
-        for (let y = 70; y < 950; y += 34) {
-          const strength = 0.42 + 0.16 * Math.sin(y * 0.02 - run.step * 0.06)
-          g.rect(fold - 3, y, 6, 18).fill({ color: PALE, alpha: strength })
-        }
+      const own = book.read?.his?.foe
+      if (own) paintHis(g, own, alpha)
+      paintHis(g, foe, alpha)
+      const pen = { x: foe.x + foe.facing * 46, y: foe.y - 120 }
+      for (const word of words) {
+        const since = book.after - word.from + alpha
+        if (since < FLIES) takeWord(g, word, since, pen)
+        else writeWord(g, word, run.step)
       }
-      paintGhost(g, book, run, fold, alpha)
-      paintHis(g, foe, run, alpha)
-      for (const word of words) writeWord(g, word, book, fold, run.step)
       if (!rung) return
       const part = rung.steps / RINGS
       for (const [thick, color] of [

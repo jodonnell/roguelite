@@ -7,12 +7,18 @@ import {
   stenotaph,
   WAKE_STEPS,
 } from "@/src/sim/foes/stenotaph"
-import { ATTACKS, crossAt, ruleOf } from "@/src/sim/foes/stenotaphAttacks"
 import {
-  clerkOf,
-  hear,
-  SENTENCE_STEPS,
+  ATTACKS,
+  crossAt,
+  LEAPS_APART,
+  ruleOf,
+  WRITES_STEPS,
+} from "@/src/sim/foes/stenotaphAttacks"
+import {
+  CAUGHT_STEPS,
+  isWriting,
   setClerk,
+  SWAMPED_STEPS,
 } from "@/src/sim/foes/stenotaphMind"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
@@ -31,6 +37,7 @@ import {
   him,
   standBy,
   strikeAndGo,
+  takesNotes,
   told,
   untilHeard,
   wait,
@@ -43,23 +50,25 @@ const NEAR = 118
 const isIn = (attack: string, mood: string) => (run: Run) =>
   him(run).attack === attack && him(run).mood === mood
 
-/** Beats him until the next page is turned, and waits for that. */
-const turnTo = (run: Run, cracks: number) => {
+/** Him on a later page, with nothing to do yet. */
+const onPage = (cracks: number) => {
+  const run = facingHim()
   while (him(run).cracks < cracks) {
-    Object.assign(him(run), {
-      health: stenotaph.health * (1 - 0.25 * (him(run).cracks + 1)),
-    })
-    him(run).moodSteps = -10_000
+    him(run).health = stenotaph.health * (1 - 0.34 * (him(run).cracks + 1))
+    setClerk(him(run), { was: him(run).health })
     play(run, {}, 1)
     playUntil(run, () => him(run).attack !== "crack")
   }
   wait(run)
+  run.hero.health = run.stats.health
+  return run
 }
 
 /** What he loses by a word that was once a blow so many times as hard as usual. */
 const lostByWord = (times: number) => {
   const run = facingHim()
   const damage = usualDamage(run.stats) * times
+  takesNotes(run, "reads")
   hitIn(run, boxOf(him(run)), () => damage, { kind: "knack", struck: [] })
   standBy(run, 700)
   play(run, {}, 1)
@@ -131,51 +140,70 @@ describe("the Stenotaph", () => {
     playUntil(run, () => him(run).attack === "ready", {}, 200)
   })
 
-  /** Says a word to him now, as he waits or in the middle of something. */
-  const catchHim = (isBusy: boolean) => {
+  it("takes down nothing but what is done as he writes", () => {
     const run = facingHim()
-    if (isBusy) begin(run, "cross")
-    hear(him(run), run, { word: 20, fromX: 0, isOwn: false })
-    return run
-  }
-
-  it("is open for as long and as wide, whatever caught him", () => {
-    const [waiting, busy] = [false, true].map((isBusy) => {
-      const run = catchHim(isBusy)
-      const { health } = him(run)
-      hurtFoe(run, him(run), 20, 1, { kind: "swing" })
-      const lost = health - him(run).health
-      let steps = 0
-      play(run, {}, 400, () => {
-        steps += 1
-        return him(run).attack !== "caught"
-      })
-      return { steps, lost }
-    })
-    expect(busy).toEqual(waiting)
-  })
-
-  it("writes nothing down once he has lost the page", () => {
-    const run = catchHim(true)
     standBy(run, -NEAR)
-    playUntil(run, () => him(run).moodSteps > SENTENCE_STEPS)
-    const { health } = run.hero
     play(run, { attack: true }, 1)
-    play(run, {}, 5)
-    expect(him(run).attack).toBe("caught")
-    expect(bookIn(run)?.lines).toEqual([])
-    playUntil(run, () => him(run).attack !== "caught", {}, 200)
-    wait(run)
-    play(run, {}, ECHO_STEPS + 20)
-    expect(run.hero.health).toBe(health)
+    play(run, {}, 20)
+    takesNotes(run, "reads")
+    run.hero.x = 200
+    const { health } = him(run)
+    play(run, {}, 2 * ECHO_STEPS)
+    expect(him(run).health).toBe(health)
   })
 
-  it("listens again to what is struck as soon as he stands", () => {
-    const run = catchHim(true)
-    playUntil(run, () => him(run).attack !== "caught", {}, 200)
-    wait(run)
-    strikeAndGo(run, -NEAR)
-    expect(told(untilHeard(run))).toContain("caught")
+  it("draws a line under it if there is nothing to read out", () => {
+    for (const isStruck of [false, true]) {
+      const run = facingHim()
+      if (isStruck) strikeAndGo(run, -NEAR)
+      else takesNotes(run, "reads")
+      playUntil(run, () => him(run).mood === "windup")
+      expect(him(run).attack).toBe(isStruck ? "reads" : "rule")
+    }
+  })
+
+  it("goes to whoever is far away before he writes of them", () => {
+    for (const [away, next] of [
+      [-200, "notes"],
+      [-800, "stamp"],
+    ] as const) {
+      const run = facingHim()
+      standBy(run, away)
+      him(run).attack = "ready"
+      setMood(him(run), "idle")
+      setClerk(him(run), { row: ["notes", "reads"] })
+      playUntil(run, () => him(run).attack !== "ready")
+      expect(him(run).attack).toBe(next)
+      playUntil(run, () => isWriting(him(run)))
+    }
+  })
+
+  it("is as open to a blow as he writes as ever", () => {
+    const run = facingHim()
+    takesNotes(run, "reads")
+    for (let i = 0; i < WRITES_STEPS - 5; i += 1) {
+      play(run, {}, 1)
+      expect(him(run).safeSteps).toBe(0)
+      expect(him(run).mood).toBe("idle")
+    }
+  })
+
+  it("tips over from enough blows in a row, and not from a few", () => {
+    const tips = (every: number) => {
+      const run = facingHim()
+      const foe = him(run)
+      for (let i = 0; i < 12 && foe.attack !== "caught"; i += 1) {
+        hurtFoe(run, foe, stenotaph.health * 0.016, 1, { kind: "swing" })
+        play(run, {}, every)
+      }
+      return foe.attack === "caught"
+    }
+    expect(tips(20)).toBe(true)
+    expect(tips(200)).toBe(false)
+  })
+
+  it("leans over for longer if it was his own book", () => {
+    expect(CAUGHT_STEPS).toBeGreaterThan(SWAMPED_STEPS)
   })
 
   it("hears nothing where he isn't any more", () => {
@@ -185,51 +213,6 @@ describe("the Stenotaph", () => {
     const { health } = him(run)
     play(run, {}, ECHO_STEPS + 20)
     expect(him(run).health).toBe(health)
-  })
-
-  /** What he feels of a word that he hears now. */
-  const feels = (run: Run) => {
-    const { health } = him(run)
-    him(run).clerk = { ...clerkOf(him(run)), deaf: 0 }
-    hear(him(run), run, { word: 20, fromX: 0, isOwn: false })
-    return health - him(run).health
-  }
-
-  it("feels a word that is said again, and stands fast", () => {
-    const run = facingHim()
-    const first = feels(run)
-    expect(him(run).attack).toBe("caught")
-    playUntil(run, () => him(run).attack === "ready", {}, 200)
-    wait(run)
-    expect(feels(run)).toBeCloseTo(first)
-    expect(him(run).attack).not.toBe("caught")
-  })
-
-  it("is caught again by somebody who never stops talking", () => {
-    const run = facingHim()
-    const foe = him(run)
-    feels(run)
-    playUntil(run, () => foe.attack === "ready", {}, 200)
-    const caught = () => foe.attack === "caught"
-    const word = { word: 1, fromX: foe.x - 1, isOwn: false }
-    for (let i = 0; i < 40 && !caught(); i += 1) {
-      play(run, {}, 10)
-      run.hero.health = 1e4
-      hear(foe, run, word)
-    }
-    expect(caught()).toBe(true)
-  })
-
-  it("can soon be caught again in the middle of something", () => {
-    const run = facingHim()
-    feels(run)
-    playUntil(run, () => him(run).attack === "ready", {}, 200)
-    wait(run)
-    play(run, {}, 200, () => clerkOf(him(run)).wary < 40)
-    begin(run, "cross")
-    play(run, {}, 2)
-    feels(run)
-    expect(him(run).attack).toBe("caught")
   })
 
   it("comes down where the hero was as he jumped", () => {
@@ -266,7 +249,13 @@ describe("the Stenotaph", () => {
     if (!book) throw new Error("There is no book")
     const wide = { left: 0, right: 2000, top: 0, bottom: 1000 }
     run.hero.safeSteps = 99
-    const line = { hero: run.hero, blows: [wide], weight: 1, his: null }
+    const line = {
+      hero: run.hero,
+      blows: [wide],
+      weight: 1,
+      his: null,
+      isTold: true,
+    }
     record.book = {
       ...book,
       lines: Array.from({ length: ECHO_STEPS }, () => line),
@@ -299,72 +288,91 @@ describe("the Stenotaph", () => {
     expect(run.hero.health).toBe(health)
   })
 
-  it("rules one line to jump over, and one to stay under", () => {
-    for (const turns of [0, 1]) {
-      const run = facingHim()
-      begin(run, "rule")
-      him(run).turns = turns
-      playUntil(run, isIn("rule", "strike"))
-      const [, line] = harmsOf(him(run))
-      const stands = boxOf(run.hero)
-      const isLow = ruleOf(him(run)) === "low"
-      expect(overlaps(line, stands)).toBe(isLow)
-      const jump = run.stats.jumpSpeed ** 2 / 2
-      if (isLow) expect(stands.bottom - line.top).toBeLessThan(jump / 2)
-    }
-  })
-
-  it("flings ink all around the hero", () => {
+  it("rules one line to jump over, and then one to stay under", () => {
     const run = facingHim()
-    begin(run, "blots")
-    playUntil(run, () => run.shots.length > 0)
-    const ways = run.shots.map(({ vx }) => vx)
-    expect(new Set(ways).size).toBe(ways.length)
+    for (const line of ["low", "high"]) {
+      begin(run, "rule")
+      playUntil(run, isIn("rule", "strike"))
+      const [, box] = harmsOf(him(run))
+      const stands = boxOf(run.hero)
+      expect(ruleOf(him(run))).toBe(line)
+      expect(overlaps(box, stands)).toBe(line === "low")
+      const jump = run.stats.jumpSpeed ** 2 / 2
+      if (line === "low") expect(stands.bottom - box.top).toBeLessThan(jump / 2)
+      wait(run)
+    }
   })
 })
 
 describe("the pages of the Stenotaph", () => {
-  it("are turned as he cracks, and nobody is hurt meanwhile", () => {
+  it("are turned as he cracks, and he is hurt meanwhile, but not the hero", () => {
     const run = facingHim()
-    him(run).health = stenotaph.health * 0.66
+    him(run).health = stenotaph.health * 0.6
     play(run, {}, 1)
     expect(him(run).attack).toBe("crack")
     const { health } = him(run)
     for (let i = 0; i < CRACK_STEPS - 3; i += 1) {
-      hurtFoe(run, him(run), 50, 1)
+      hurtFoe(run, him(run), 1, 1)
       play(run, {}, 1)
     }
-    expect(him(run).health).toBe(health)
+    expect(him(run).health).toBeLessThan(health)
     expect(run.hero.health).toBe(run.stats.health)
   })
 
-  it("print the second time on the other side of the fold", () => {
-    const run = facingHim()
-    turnTo(run, 1)
-    expect(bookIn(run)?.isMirrored).toBe(true)
-    const fold = foldOf(run)
-    him(run).x = fold + 400
-    Object.assign(run.hero, { x: fold - 400 - NEAR, y: him(run).y, vx: 0 })
-    run.hero.facing = 1
+  /** Strikes him as he writes, and is there or not as he goes off. */
+  const goesOff = (isThere: boolean) => {
+    const run = onPage(1)
+    standBy(run, -NEAR)
+    const spot = run.hero.x
+    takesNotes(run, "stamp")
     play(run, { attack: true }, 1)
-    expect(told(untilHeard(run))).toContain("caught")
+    run.hero.safeSteps = 1e6
+    playUntil(run, isIn("stamp", "windup"))
+    run.hero.x = isThere ? spot : spot + 800
+    playUntil(run, isIn("stamp", "strike"))
+    play(run, {}, 1)
+    run.hero.x = 200
+    return told(play(run, {}, ECHO_STEPS))
+  }
+
+  it("have him go off before it is read out, unless he is drawn back to it", () => {
+    expect(goesOff(false)).not.toContain("caught")
+    expect(goesOff(true)).toContain("caught")
   })
 
-  it("take down his own words in the end, and those hit him hardest", () => {
-    const run = facingHim()
-    turnTo(run, 2)
+  /** Two leaps of his, to these places, and whether his own echo gets him. */
+  const leapsTwice = (first: number, second: number) => {
+    const run = onPage(2)
     const foe = him(run)
-    expect(bookIn(run)).toMatchObject({ isMirrored: false, hasHis: true })
-    const { x } = foe
-    run.hero.x = x + 260
+    foe.attack = "ready"
+    setMood(foe, "idle")
+    setClerk(foe, { row: ["stamp", "cross", "stamp"] })
+    run.hero.safeSteps = 1e6
+    const all: string[] = []
+    for (let i = 0; i < 2 * LEAPS_APART; i += 1) {
+      const isFirst = clerkRow(run) > 0
+      run.hero.x = isFirst ? first : second
+      all.push(...told(play(run, {}, 1)))
+    }
+    return { all, run }
+  }
+  const clerkRow = (run: Run) => him(run).clerk?.row.length ?? 0
+
+  it("are about himself in the end, and he can be had to leap into that", () => {
+    expect(leapsTwice(500, 500).all).toContain("own word")
+    expect(leapsTwice(400, 1400).all).not.toContain("own word")
+  })
+
+  it("say nothing of the hero in the end", () => {
+    const run = onPage(2)
     begin(run, "stamp")
-    playUntil(run, isIn("stamp", "rest"))
-    // He stays where he came down, and so does nobody else.
-    foe.moodSteps = -10_000
-    run.hero.x = x - 500
-    const { health } = foe
-    expect(told(untilHeard(run))).toContain("own word")
-    expect(health - foe.health).toBeGreaterThan(40)
+    setClerk(him(run), { isOfHim: true })
+    play(run, { attack: true }, 1)
+    play(run, {}, 20)
+    const { lines = [] } = bookIn(run) ?? {}
+    expect(lines.some(({ blows, isTold }) => isTold && blows.length > 0)).toBe(
+      false,
+    )
   })
 })
 
@@ -373,18 +381,16 @@ describe("the castle, which lies awake and watches", () => {
     all[at].loot.filter(({ look }) => look === "cake").length
 
   it("lets a cake fall for each page that is turned", () => {
-    const run = facingHim()
-    turnTo(run, 1)
-    expect(cakesIn(run)).toBe(1)
+    expect(cakesIn(onPage(1))).toBe(1)
   })
 
-  it("has none for one who dawdles, until the next page", () => {
+  it("has none for one who dawdles", () => {
     const run = facingHim()
     setClerk(him(run), { paged: BRISK_STEPS })
-    turnTo(run, 1)
+    him(run).health = stenotaph.health * 0.6
+    play(run, {}, 2)
+    expect(him(run).cracks).toBe(1)
     expect(cakesIn(run)).toBe(0)
-    turnTo(run, 2)
-    expect(cakesIn(run)).toBe(1)
   })
 })
 
@@ -392,7 +398,6 @@ describe("each thing that the Stenotaph does", () => {
   it.each(Object.keys(ATTACKS))("ends by itself: %s", (attack) => {
     const run = facingHim()
     run.hero.safeSteps = 10_000
-    // Out of the way of what he reads out.
     him(run).x = CELL * 3
     run.hero.x = foldOf(run) - CELL
     begin(run, attack)

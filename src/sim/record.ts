@@ -1,4 +1,4 @@
-import type { Box, Direction } from "./body"
+import type { Box } from "./body"
 import type { Foe } from "./foes/foe"
 import type { Piece } from "./furniture/piece"
 import { CELL } from "./grid"
@@ -8,14 +8,15 @@ import type { Run } from "./state"
 import { usualDamage } from "./stats"
 
 /*
- * What the Stenotaph takes down of a fight. All that the hero does is done once more a
- * little later, by an echo of it, and the blows of that echo hurt whoever is there: the
- * hero, and him. It is plain data that is never changed in place, so that a bot which
- * thinks ahead can copy it with the piece that keeps it.
+ * What the Stenotaph takes down of a fight. While he writes, all that the hero does is
+ * taken down, and a little later all of it is done once more by an echo, whose blows hurt
+ * whoever is there: the hero, and him. In the end he writes of himself. It is plain data
+ * that is never changed in place, so that a bot which thinks ahead can copy it with the
+ * piece that keeps it.
  */
 
-/** So many steps after it was done, all is done again. */
-export const ECHO_STEPS = 90
+/** So many steps after it was done, all is done again, if nothing else is said. */
+export const ECHO_STEPS = 135
 /** What a blow of the echo takes from him, before all that makes blows harder. */
 const WORD = 56
 /** His own word takes so much more from him. */
@@ -35,6 +36,8 @@ export type Line = Readonly<{
   /** How great the greatest of them was: 1 is a plain one. */
   weight: number
   his: OwnWords | null
+  /** He wrote it down. Nothing else is heard of ever again. */
+  isTold: boolean
   /** Its blows were said before their time: see `foes/stenotaphIdeas.ts`. */
   isSaid?: boolean
 }>
@@ -45,12 +48,10 @@ export type Book = Readonly<{
   /** The blows of this step, until that is over. */
   struck: readonly Box[]
   weight: number
-  /** What is read out now, already on the side where it is heard. */
+  /** What is read out now. */
   read: Line | null
-  /** It comes from the other side of the fold. */
-  isMirrored: boolean
-  /** What he does himself is taken down as well. */
-  hasHis: boolean
+  /** So many steps after it was done, all of it is done again. */
+  after: number
   /** What this heir's blows are worth, beside those of others like it. */
   might: number
 }>
@@ -67,8 +68,7 @@ export const openBook = (run: Run): Book => ({
   struck: [],
   weight: 1,
   read: null,
-  isMirrored: false,
-  hasHis: false,
+  after: ECHO_STEPS,
   might: mightOf(run),
 })
 
@@ -115,62 +115,25 @@ export const takeDown = (
 export const foldOf = ({ rooms, at }: Run) =>
   (rooms[at].grid[0].length * CELL) / 2
 
-export const mirrorBox = (
-  fold: number,
-  { left, right, ...rest }: Box,
-): Box => ({
-  ...rest,
-  left: 2 * fold - right,
-  right: 2 * fold - left,
-})
-
-const flip = (way: Direction | 0): Direction | 0 =>
-  way === 0 ? 0 : way > 0 ? -1 : 1
-
-const mirrorHero = (fold: number, hero: Hero): Hero => ({
-  ...hero,
-  x: 2 * fold - hero.x,
-  wasX: 2 * fold - hero.wasX,
-  vx: -hero.vx,
-  facing: hero.facing > 0 ? -1 : 1,
-  guard: flip(hero.guard),
-  cling: flip(hero.cling),
-  tilt: -hero.tilt,
-  thrown: hero.thrown && {
-    ...hero.thrown,
-    x: 2 * fold - hero.thrown.x,
-    wasX: 2 * fold - hero.thrown.wasX,
-    vx: -hero.thrown.vx,
-  },
-})
-
-/** What is heard so many steps from now, on the side where that is: 1 is the next. */
-export const heardIn = (
-  { lines, isMirrored }: Book,
-  steps: number,
-  fold: number,
-): Line | null => {
-  const line = lines[lines.length - ECHO_STEPS + steps - 1]
-  if (!line || !isMirrored) return line ?? null
-  return {
-    ...line,
-    hero: mirrorHero(fold, line.hero),
-    blows: line.blows.map((box) => mirrorBox(fold, box)),
-  }
+/** What is heard so many steps from now: 1 is the next. */
+export const heardIn = ({ lines, after }: Book, steps: number): Line | null => {
+  const line = lines[lines.length - after + steps - 1]
+  if (!line || line.isTold) return line ?? null
+  return { ...line, blows: [], his: null }
 }
 
+/** Something of what the hero has struck is written down, and still to be read out. */
+export const hasBlows = ({ lines }: Book) =>
+  lines.some(({ isTold, blows }) => isTold && blows.length > 0)
+
 /** A new page: nothing of what was done before it is heard any more. */
-export const turnPage = (
-  run: Run,
-  { isMirrored, hasHis }: Pick<Book, "isMirrored" | "hasHis">,
-) => {
+export const turnPage = (run: Run, after: number) => {
   const record = recordIn(run)
   if (!record) return
   const book = record.book ?? openBook(run)
   record.book = {
     ...book,
-    isMirrored,
-    hasHis,
+    after,
     lines: [],
     struck: [],
     weight: 1,
