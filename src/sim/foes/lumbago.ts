@@ -27,15 +27,17 @@ const DAMAGE = 16
 const FOE_DAMAGE = 14
 
 /** So far around it nobody is in the dark. */
-export const LIGHT_REACH = 2.8 * CELL
+export const LIGHT_REACH = 3.2 * CELL
 /** And so far around it, it gets dark. */
 export const DARK_REACH = 10.5 * CELL
-const HEIGHT = 128
+const HEIGHT = 238
+/** Its light is so high over its feet: where a hero is, and not where its shade is. */
+const LIT_AT = 76
 
 /** The middle of its light. */
 export const lightOf = ({ x, y }: Pick<Foe, "x" | "y">) => ({
   x,
-  y: y - HEIGHT / 2,
+  y: y - LIT_AT,
 })
 
 const isInDark = (foe: Foe, body: Body) => {
@@ -77,14 +79,14 @@ export const goOut = (foe: Foe, run: Run) => {
 }
 
 /**
- * An old reading lamp with a bad back. As it straightens up, it gets dark all around,
+ * A reading lamp as high as a bookcase, with a bad back. As it straightens up, it gets dark all around,
  * and in the dark everybody stubs a toe, friend or foe. Only right under it there is
  * light: get in there, or give it a push before its back goes.
  */
 export const lumbago: FoeKind = {
   name: "Lumbago",
   mark: "a",
-  width: 84,
+  width: 132,
   height: HEIGHT,
   health: 40,
   weight: 1.7,
@@ -92,7 +94,7 @@ export const lumbago: FoeKind = {
   // Others go on in the dark, and stub their toes as well.
   helps: true,
   gold: 16,
-  goesWith: ["leaflet", "puddlewick", "omnibus", "overdue"],
+  goesWith: ["leaflet", "biter", "overdue"],
   // She sweeps through its light.
   bestWith: ["overdue"],
   // One is meant to stand right beside it.

@@ -90,7 +90,7 @@ const bulb = (color: string, deep: string, high: string, light: number) => [
 
 /** A standard lamp that has bent over other people's books for too long. */
 export const lumbago: FoeGlass = {
-  scale: 0.6,
+  scale: 0.94,
   parts: {
     cord: {
       at: [-24, -8],
@@ -122,7 +122,7 @@ export const lumbago: FoeGlass = {
       at: [-6, -10],
       glass: [
         {
-          points: limb([0, 4, 0, -30, 0, -66], [8.5, 6.5, 7.5]),
+          points: limb([0, 4, 0, -60, 0, -126], [8.5, 6, 7]),
           colors: [BRASS],
           light: 1.05,
           outer: 5,
@@ -130,8 +130,8 @@ export const lumbago: FoeGlass = {
             ...brass,
             round: 7,
             strokes: [
-              line([-7, -24, 0, -22, 7, -24], 2.4, { strength: 0.7 }),
-              line([-7, -30, 0, -28, 7, -30], 2.4, { strength: 0.7 }),
+              line([-7, -44, 0, -42, 7, -44], 2.6, { strength: 0.7 }),
+              line([-7, -84, 0, -82, 7, -84], 2.6, { strength: 0.7 }),
             ],
           },
         },
@@ -147,7 +147,7 @@ export const lumbago: FoeGlass = {
     // The hand that holds the small of its back.
     farArm: {
       on: "pole",
-      at: [-2, -66],
+      at: [-2, -124],
       glass: [
         {
           points: limb([0, 0, -26, 8, -22, 34, -4, 34], [5, 5, 4.6, 6]),
@@ -160,7 +160,7 @@ export const lumbago: FoeGlass = {
     },
     back: {
       on: "pole",
-      at: [0, -60],
+      at: [0, -118],
       glass: [
         {
           points: limb([0, 6, -2, -24, 0, -54], [9, 7.5, 6.5]),
@@ -321,7 +321,7 @@ export const lumbago: FoeGlass = {
       glass: [
         {
           points: limb(
-            [-10, -10, -2, -16, 5, -8, 4, 20, 3, 48],
+            [-10, -10, -2, -16, 5, -8, 4, 44, 3, 102],
             [4, 4.4, 4.4, 4, 3.4],
           ),
           colors: [PLUM],
@@ -329,62 +329,62 @@ export const lumbago: FoeGlass = {
           outer: 4.4,
           painted: {
             ...plum,
-            strokes: [spot(ring(3, 46, 4, 4), BRASS)],
+            strokes: [spot(ring(3, 100, 4, 4), BRASS)],
           },
         },
       ],
     },
   },
   poses: {
-    // Bent over, and looking up from down there.
+    // It looks down on everybody, from far up there.
     idle: {
       pose: {
-        pole: { turn: -0.08 },
-        back: { turn: 0.72 },
-        neck: { turn: -0.52 },
-        stick: { turn: -0.3 },
-        cane: { turn: -0.3 },
+        pole: { turn: -0.07 },
+        back: { turn: 0.42 },
+        neck: { turn: -0.24 },
+        stick: { turn: -0.2 },
+        cane: { turn: -0.15 },
       },
-      steps: 22,
+      steps: 30,
     },
     // Slowly, slowly, one bone after the other, it stands up straight.
     windup: {
       pose: {
-        pole: { turn: -0.06, tall: 0.06 },
-        back: { turn: -0.02, tall: 0.12 },
-        neck: { turn: -0.1 },
+        pole: { turn: 0, tall: 0.06 },
+        back: { turn: 0, tall: 0.06 },
+        neck: { turn: 0 },
         farArm: { turn: 0.1 },
         stick: { turn: -0.1, wide: -0.15 },
-        cane: { turn: 0.1 },
+        cane: { turn: 0.1, tall: 0.12 },
       },
       steps: 112,
       ease: (part) => part ** 0.8,
     },
-    // Crack.
+    // Crack: all of its height is gone at once.
     strike: {
       pose: {
-        pole: { turn: -0.2, tall: -0.06 },
-        back: { turn: 1.25, tall: -0.05 },
-        neck: { turn: -0.8 },
-        shade: { y: -12, turn: 0.12 },
-        stick: { turn: -1.5 },
-        cane: { turn: 0.6 },
-        nearFoot: { x: 8 },
-        farFoot: { x: -8 },
+        pole: { turn: -0.14, tall: -0.52 },
+        back: { turn: 0.72, tall: -0.1 },
+        neck: { turn: -0.5 },
+        shade: { y: -14, turn: 0.12 },
+        stick: { turn: -1.3 },
+        cane: { turn: 0.5, tall: -0.45 },
+        nearFoot: { x: 10 },
+        farFoot: { x: -10 },
       },
       steps: 7,
       ease: overshoot,
     },
     rest: {
       pose: {
-        pole: { turn: -0.2, tall: -0.06 },
-        back: { turn: 1.35 },
-        neck: { turn: -1.15 },
-        shade: { turn: 0.16, y: -4 },
-        stick: { turn: -0.9 },
-        cane: { turn: -0.4 },
-        nearFoot: { x: 6 },
-        farFoot: { x: -8 },
+        pole: { turn: -0.14, tall: -0.5 },
+        back: { turn: 0.66 },
+        neck: { turn: -0.62 },
+        shade: { turn: 0.18, y: -4 },
+        stick: { turn: -0.8 },
+        cane: { turn: -0.3, tall: -0.45 },
+        nearFoot: { x: 8 },
+        farFoot: { x: -10 },
       },
       steps: 14,
       ease: easeOut,
@@ -398,18 +398,20 @@ export const lumbago: FoeGlass = {
     if (mood === "windup") {
       // Each bone is heard, and seen: it goes up by jerks.
       const jerk = Math.max(0, Math.sin(moodSteps * 0.33)) ** 6
-      return { back: { turn: jerk * 0.07 }, shade: { y: -jerk * 3 } }
+      return { back: { turn: jerk * 0.07 }, shade: { y: -jerk * 4 } }
     }
-    const step = Math.sin(walked * 0.09)
-    const sway = Math.sin(time * 0.045)
+    const step = Math.sin(walked * 0.07)
+    const sway = Math.sin(time * 0.03)
     const ache = mood === "rest" ? Math.sin(moodSteps * 0.16) : 0
     return {
-      nearFoot: { y: -Math.max(0, step) * 5, x: step * 4 },
-      farFoot: { y: -Math.max(0, -step) * 5, x: -step * 4 },
+      nearFoot: { y: -Math.max(0, step) * 7, x: step * 6 },
+      farFoot: { y: -Math.max(0, -step) * 7, x: -step * 6 },
+      // So high, every step is felt at the top.
+      pole: { turn: step * 0.035 + sway * 0.02 },
       back: { turn: sway * 0.03 + ache * 0.05 },
-      neck: { turn: -sway * 0.04 },
+      neck: { turn: -sway * 0.05 - step * 0.05 },
       farArm: { turn: ache * 0.16 },
-      cane: { turn: mood === "idle" ? -step * 0.12 : ache * 0.1 },
+      cane: { turn: mood === "idle" ? -step * 0.1 : ache * 0.1 },
     }
   },
   glow: { color: "#ffcf6a", floor: "#ffdc8a" },
