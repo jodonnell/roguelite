@@ -12,15 +12,12 @@ ever. See `haste.ts`, and `goOn` in `hero.ts`.
 
 **The bot** (`test/sim/rooms/wayBack.ts`) goes from each door to the next and back, the way it would go in a fight. Bellguard, 101 rooms,
 541 trips: 15% less time in all, and up to 25% where it climbs most. Even floors are as quick as they were, such as the long one
-of longShelves. Each trip got to its door. In 12 trips or so it came down elsewhere than in a fight (7 before): of those looked
-into, furniture had moved or it had grazed a corner.
-Warhorse, with an earlier bot that jumps more: 24% less time, and 293 misses for 280, as the bot doesn't know its gallop.
+of longShelves. Each trip got to its door. It came down elsewhere than in a fight 12 times (7 before): of those looked
+into, furniture had moved or it had grazed a corner. Warhorse, with an earlier bot that jumps more: 24% less time, and 293 misses for 280, as the bot doesn't know its gallop.
 
 **What it costs:** whoever lets go of a key up to 2 steps too soon or too late misses more landings, 97 for 38 in those 541 trips, as
 there is less time in the air. Such trips still take 13% less time, and a fall in a won room does no harm. With a quarter of extra
-speed in the air instead of 1.45 times, a trial missed nearly as often and lost a third of the gain. No player has tried it yet.
-
-Seconds through each hall, the mean of its trips:
+speed in the air instead of 1.45 times, a trial missed nearly as often and lost a third of the gain. No player has tried it yet. Seconds through each hall, the mean of its trips:
 
 | Hall | Before | Now | Hall | Before | Now | Hall | Before | Now |
 |---|---|---|---|---|---|---|---|---|
