@@ -151,8 +151,15 @@ describe("somebody else's pocket", () => {
     knack.collar = [{ trinket: "ink", thrown: 0, isHot }]
     play(run, { spell: true }, 1)
     const { length } = knack.thrown
-    playUntil(run, () => knack.thrown.length === 0)
-    return { length, lost: 10_000 - foe.health }
+    // Nothing else happens while all stands still for a hit.
+    const told = new Set<unknown>()
+    playUntil(run, () => {
+      for (const one of run.events) {
+        if (one.type === "knack" && one.what === "paid back") told.add(one)
+      }
+      return knack.thrown.length === 0
+    })
+    return { length, told: told.size, lost: 10_000 - foe.health }
   }
 
   it("has one more fly along with a stolen attack for each step of it", () => {
@@ -161,6 +168,10 @@ describe("somebody else's pocket", () => {
     }
     expect(thrownBack(1).lost).toBeGreaterThan(thrownBack(0).lost)
     expect(thrownBack(3).lost).toBeGreaterThan(thrownBack(1).lost)
+  })
+
+  it("is one blow all the same, and told once", () => {
+    expect(thrownBack(3).told).toBe(1)
   })
 
   it("does nothing for loot of other kinds", () => {

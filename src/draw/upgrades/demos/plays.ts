@@ -303,7 +303,7 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
   },
   // It takes the shot out of the air, and throws it back with more.
   backPocket: {
-    floor: ".@......c..",
+    floor: ".@........c",
     beats: [[46], [1, "dash", "right"], [26], [1, "spell"], [90]],
     health: 300,
     happens: { 10: (run) => throwAt(run) },

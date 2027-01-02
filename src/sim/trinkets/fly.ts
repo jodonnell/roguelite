@@ -151,7 +151,7 @@ const fly = (
     hurtFoe(run, foe, force, way, { kind: "knack", isMighty: isHot })
     takeDown(run, boxOf(one), () => force)
     one.isHot = false
-    struck(foe, way, isHot)
+    struck(foe, way, isHot && !one.isMore)
     return !one.isMore && meets(run, things, one, { foe })
   }
   if (isInWall(run, one)) {
