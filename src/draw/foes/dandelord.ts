@@ -119,40 +119,20 @@ const root = (way: 1 | -1): Glass => [
   },
 ]
 
-/** A tail coat, cut from its two best leaves, with a waistcoat under it. */
-const coat: Glass = [
+/** There is hardly anything under so much hair: a stalk, hollow and a little bent. */
+const stalk: Glass = [
   {
-    points: [-9, -10, 9, -10, 12, 10, 8, 30, 0, 37, -8, 30, -12, 10],
-    colors: [SILK],
-    light: 1.06,
-    outer: 4,
-    painted: {
-      deep: SILK_DEEP,
-      high: SILK_LIGHT,
-      round: 8,
-      strokes: [4, 14, 24].map((y) => spot(round(0, y, 2.4), GOLD)),
-    },
-  },
-  ...([-1, 1] as const).map((way): Shape => ({
-    points: [4, -13, 17, -9, 23, 8, 25, 28, 21, 46, 13, 34, 9, 14, 3, 0].map(
-      (value, i) => (i % 2 ? value : value * way),
-    ),
+    points: [-6, -18, 6, -18, 7, 4, 10, 24, 7, 46, -5, 46, -3, 24, -6, 4],
     colors: [LEAF],
-    light: 1.06,
-    outer: 5,
+    light: 1.12,
+    outer: 5.5,
     painted: {
       deep: LEAF_DEEP,
       high: LEAF_LIGHT,
-      round: 9,
-      strokes: [
-        line([way * 10, -6, way * 17, 14, way * 20, 38], 2.4, {
-          strength: 0.6,
-        }),
-        line([way * 15, 6, way * 21, 8], 2, { strength: 0.5 }),
-        line([way * 17, 18, way * 22, 22], 2, { strength: 0.5 }),
-      ],
+      round: 6,
+      strokes: [line([0, -12, 2, 10, 4, 40], 2.6, { strength: 0.5 })],
     },
-  })),
+  },
 ]
 
 const bow: Glass = [
@@ -248,7 +228,7 @@ const NONE = { wide: -1, tall: -1 }
 
 /** A dandelion that has never yet been seen without its hair, as far as it knows. */
 export const dandelord: FoeGlass = {
-  scale: 0.6,
+  scale: 1.1,
   parts: {
     farRoot: {
       at: [5, -30],
@@ -269,12 +249,12 @@ export const dandelord: FoeGlass = {
       late: 0.22,
       hangs: true,
       points: Math.PI / 2,
-      glass: coat,
+      glass: stalk,
     },
     farLeaf: { at: [15, -64], late: 0.3, points: 0, glass: leaf(1) },
     head: { at: [0, -102], late: 0.06 },
-    outerHair: { on: "head", isLost: true, glass: hair(17, 55, 0.1, 5) },
-    innerHair: { on: "head", isLost: true, glass: hair(11, 38, 0.3, 2) },
+    outerHair: { on: "head", isLost: true, glass: hair(13, 58, 0.1, 6) },
+    innerHair: { on: "head", isLost: true, glass: hair(9, 40, 0.3, 2) },
     ruff: {
       on: "head",
       at: [0, 24],
@@ -434,6 +414,8 @@ export const dandelord: FoeGlass = {
     const shiver =
       mood === "windup" && moodSteps > 26 ? Math.sin(time * 2.1) * 1.6 : 0
     return {
+      // It hangs from its own hair, and swings as what hangs from a parachute does.
+      all: { turn: mood === "windup" ? 0 : sway * 0.09 },
       head: {
         x: shiver + (isBald ? Math.sin(time * 0.9) * 1.4 : 0),
         turn: sway * 0.05,

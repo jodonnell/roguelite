@@ -89,7 +89,8 @@ export const cutShots = (run: Run, box: Box) => {
       burst(run, shot)
       cutThread(run)
     } else if (!sendBack(run, shot)) {
-      if (run.stats.returnsShots) returnShot(run, shot)
+      // So light a thing flies the way of the blow, whoever strikes it.
+      if (run.stats.returnsShots || shot.look === "seed") returnShot(run, shot)
       else burst(run, shot)
     }
   }
