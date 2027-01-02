@@ -22,7 +22,7 @@ const hangUp = (run: Run, steps: number) => {
 
 export const skyNail: Find = {
   name: "A Nail in the Sky",
-  line: "Somebody meant to hang a picture there.",
+  line: "Somebody wanted to hang a picture there.",
   does: "Hits in the air hold you up.",
   more: "Until you land, further hits do double damage.",
   theme: "crits",

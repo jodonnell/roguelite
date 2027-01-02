@@ -17,7 +17,7 @@ const LIGHTS = ["light", "full light"]
 
 export const conductorsBaton: Find = {
   name: "The Conductor's Lost Baton",
-  line: "The flowers found it. They have strong feelings about tempo.",
+  line: "The flowers have strong feelings about tempo.",
   does: "Your flowers throw light along with you.",
   more: "They throw it the way you aim.",
   theme: "helpers",

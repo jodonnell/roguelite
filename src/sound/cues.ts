@@ -29,6 +29,7 @@ type OfFoe = Voiced & { foe: FoeName; attack: string }
 type Retold =
   | "ring"
   | "rustle"
+  | "land"
   | "dash"
   | "swing"
   | "clang"
@@ -53,6 +54,10 @@ export type Cue = Readonly<
     /** What only this hero can do is at hand again. */
     | { type: "knackReady"; hero: HeroName }
     | { type: "dash"; hero: HeroName }
+    /** A foot of the hero comes down as it runs. */
+    | { type: "footstep"; hero: HeroName; isLeft: boolean }
+    /** `fall` is how hard: 0 for a hop, and 1 for as fast as it can fall. */
+    | { type: "land"; hero: HeroName; fall: number }
     /** What found weapons do beside that. */
     | { type: "charged" | "toll" | "catch" | "scoop" | "serve" }
     | { type: "plunge" }
@@ -63,6 +68,8 @@ export type Cue = Readonly<
         type: "foeHit"
         foe: FoeName
         damage: number
+        /** How heavy the blow is for this hero: 0 for a peck, and 1 for the largest. */
+        heft: number
         isCrit?: true
         /** It did little: a lord was not open to it. */
         isDull?: true
@@ -74,7 +81,7 @@ export type Cue = Readonly<
       })
     /**
      * The blow of this step is a large one, or the last of a room, or it was struck on a
-     * lord that lies open. It comes before the blow itself. See `src/session/oomph.ts`.
+     * lord that lies open. It comes before the blow itself. See `src/session/blows.ts`.
      */
     | { type: "heavyBlow"; what: "large" | "last" | "gong" }
     /** It waits. This comes again and again, and `beat` counts it. */

@@ -5,6 +5,7 @@ import {
   Sprite,
   Texture,
 } from "pixi.js"
+import { ahead } from "./ahead"
 import HaloWorker from "./haloWorker?worker&inline"
 import { HALO_RESOLUTION, type HaloPixels, paintHalo } from "./paintHalo"
 import { curveThrough, type Glass, type Pieces } from "./paintPart"
@@ -57,7 +58,7 @@ function* makeHalo(glass: Glass): Pieces<Halo> {
   )
   return { texture: new Texture({ source, orig }), left, top }
 }
-const preloader = createPreloader(makeHalo)
+const preloader = createPreloader(makeHalo, undefined, ahead)
 
 /** Has the glows made that will be needed later, or that may be seen next. */
 export const preloadHalos = (

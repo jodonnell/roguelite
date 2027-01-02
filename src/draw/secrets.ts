@@ -293,7 +293,7 @@ const createPage = () => {
     for (const old of flying.removeChildren()) old.destroy({ children: true })
     if (event.what === "whole" || !event.secret) {
       title.text = "The window is whole"
-      line.text = "Should you ever fall, the ringers will come in by it."
+      line.text = "If you die, the ringers will come in by it."
       count.text = ""
       return
     }

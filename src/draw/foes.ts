@@ -49,7 +49,7 @@ import {
 } from "./moments/bossEnd"
 import { createHollowFigure } from "./hollow"
 import { type Lean, leanOf } from "./lucky/pose"
-import type { Pressed } from "./oomph/body"
+import type { Pressed } from "./blows/body"
 import { createPairsView, hungOf } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
@@ -139,7 +139,7 @@ const createFoeView = (foe: Foe) => {
       }
       fedFor = isFedUp(foe) ? fedFor + 1 : 0
       if (fedFor === 1) fedWay = -foe.facing
-      figure.step(foe, isFrozen)
+      figure.step(foe, isFrozen, isLord ? undefined : run.hero)
     },
     draw(foe: Foe, alpha: number) {
       // Lords have a hall of their own, where nobody loses them.
@@ -263,17 +263,6 @@ type Fallen = {
   stands: number
 }
 
-/**
- * Has all foes painted, once as the game begins. The little stages on the pages have
- * foes too, and mustn't ask for those that rest.
- */
-export const preloadFoes = () => {
-  for (const look of Object.values(foeGlasses)) {
-    preloadGlass(picturesOf(look))
-    preloadHalos(glowingOf(look))
-  }
-}
-
 /** `bodyOf` tells how a blow presses a foe out of its shape, if it does. */
 export const createFoesView = (
   flashes: Flashes,
@@ -328,13 +317,18 @@ export const createFoesView = (
   }
 
   let castle: Run["castle"] | null = null
-  /** The foes of all other parts wait packed: they are half of all that is painted. */
+  /**
+   * The foes of all other parts wait packed, or aren't painted at all yet: they are half of
+   * all that there is to paint.
+   */
   const enterCastle = (run: Run) => {
     castle = run.castle
     const all = Object.keys(foeGlasses) as FoeName[]
     restGlass(all.flatMap((kind) => picturesOf(foeGlasses[kind])))
     const here = [...kindsIn(run), ...all.filter(isSudden)]
-    preloadGlass(here.flatMap((kind) => picturesOf(foeGlasses[kind])))
+    const looks = here.map((kind) => foeGlasses[kind])
+    preloadGlass(looks.flatMap(picturesOf))
+    preloadHalos(looks.flatMap(glowingOf))
   }
 
   /** It may come in by any door, and is to be all there as it does. */

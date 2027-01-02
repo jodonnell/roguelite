@@ -62,7 +62,7 @@ export const createPassagePage = (): Page => {
       )
       stand.addChild(portrait.view)
       const part = parts[to]
-      count.text = `The ${ordinalOf(to)} part`
+      count.text = `The ${ordinalOf(to)} area`
       name.text = part.name
       tale.text = part.tale
       fitTo(name, WRAP)

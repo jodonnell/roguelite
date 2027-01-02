@@ -3,10 +3,10 @@ import type { Upgrade } from "./upgrade"
 /** What he catches in his bell is answered twice as loud as what hits him. */
 export const politeHelm: Upgrade = {
   name: "The Helm That Answers",
-  does: "Hits on your bell hurt enemies near you.",
-  joke: "It only wants to be asked first.",
+  does: "Hits on your bell hurt nearby enemies.",
+  joke: "Ask it first.",
   brings: [
-    "Duck in time. If you are hurt instead, it does half.",
+    "Duck in time. If the hit hurts you, it does half.",
     "50% more damage.",
     "Twice the damage, and it reaches farther.",
   ],

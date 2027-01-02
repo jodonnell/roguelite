@@ -69,7 +69,7 @@ export const selvage: Folk = {
   ],
   keepsake: {
     name: "The Ringers' Coat",
-    does: "All of you have 20 more health, from now on.",
+    does: "Every hero has 20 more health, from now on.",
     boon: { stat: "health", plus: 20 },
   },
   remembers: {
@@ -91,17 +91,17 @@ export const selvage: Folk = {
   offers: (_, guest) =>
     guest.state === ""
       ? {
-          lines: ["So. In or out, love? It holds until you fall."],
+          lines: ["So. In or out, love? It holds until you die."],
           choices: [
             {
               id: "in",
               word: "Take me in",
-              does: "You hit a quarter harder, and have a quarter less health.",
+              does: "25% more damage, 25% less health.",
             },
             {
               id: "out",
               word: "Let me out",
-              does: "You have two fifths more health, and hit a seventh softer.",
+              does: "40% more health, 15% less damage.",
             },
           ],
         }
