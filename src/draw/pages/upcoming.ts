@@ -75,20 +75,22 @@ export const createUpcoming = (
       if (name === "debug" || (name === "opening" && hasFamily)) return []
       return name === "title" ? title : name
     })
+  const onTheWay = hasFamily
+    ? (["heirs", "upgrades"] as const)
+    : (["opening"] as const)
   let isAllBegun = false
   let held: Readonly<{ name: PageName; since: number }> | null = null
 
   return {
     /**
      * Has the page painted that is `wanted`, then what it leads to, what else may come
-     * `next`, and then the rest. Whoever looks at the title may do so for long, so that
-     * only one is urgent there.
+     * `next`, and then the rest. Whoever looks at the title may do so for long, so only
+     * what everybody passes on the way to a run is urgent there.
      */
     paint(next: readonly PageName[], wanted: PageName | null) {
       if (isAllBegun) return
-      const first = hasFamily ? "heirs" : "opening"
       const leadsTo = wanted ? NEXT[wanted] : next
-      const near = wanted === "title" ? ([first] as const) : leadsTo
+      const near = wanted === "title" ? onTheWay : leadsTo
       const urgent: readonly PageName[] = wanted ? [wanted, ...near] : near
       const names = platesOf(inOrder([...urgent, ...leadsTo, ...next]))
       isAllBegun = !painter.want(names, platesOf(urgent))

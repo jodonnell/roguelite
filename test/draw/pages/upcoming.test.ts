@@ -100,8 +100,8 @@ test("a page that is never painted is turned to all the same", () => {
 
 test("at the title, all pages are painted in the end, one at a time", () => {
   const visit = createVisit(true)
-  while (visit.painted.length < 2) visit.goOn("title")
-  expect(visit.painted).toEqual(["title", "heirs"])
+  while (visit.painted.length < 3) visit.goOn("title")
+  expect(visit.painted).toEqual(["title", "heirs", "upgrades"])
   visit.resetMost()
   for (let i = 0; i < (30 * PAINTING) / FRAME; i += 1) visit.goOn("title")
   expect(visit.most()).toBe(1)

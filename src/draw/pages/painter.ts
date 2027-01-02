@@ -56,11 +56,11 @@ export const createPagePainter = (
     busy += 1
     const show = (painted: PaintedPlate | null) => {
       if (done.has(name)) return
+      busy -= 1
       done.add(name)
       onDone(name, painted)
     }
     const finish = () => {
-      busy -= 1
       end()
       if (busy === 0) rest.rest()
     }
