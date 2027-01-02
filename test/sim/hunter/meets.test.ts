@@ -129,11 +129,12 @@ describe("the hunter in the room of the hero", () => {
     const hunter = huntOf(run)
     playUntil(run, isHere, {}, 60 * STEPS_PER_SECOND)
     const { at } = run
-    const way = run.castle.rooms[at].exits.find(({ to }) => isOpenTo(run, to))
-    if (!way) throw new Error("There is no way out")
-    enterRoom(run, way.to, way.by)
+    const { exits } = run.castle.rooms[at]
+    const way = exits.findIndex(({ to }) => isOpenTo(run, to))
+    if (way < 0) throw new Error("There is no way out")
+    enterRoom(run, exits[way].to, exits[way].by)
     // It is held up, far from the door.
-    const { box } = run.rooms[at].doors[way.door]
+    const { box } = run.rooms[at].doors[way]
     const door = {
       x: (box.left + box.right) / 2,
       y: (box.top + box.bottom) / 2,
@@ -187,14 +188,19 @@ describe("the hunter in the room of the hero", () => {
     playUntil(run, isHere, {}, 4000)
     const { at, hero } = run
     hero.x = hunter.foe.x + REACH
-    const back = run.castle.rooms[at].exits.find(
+    const { exits } = run.castle.rooms[at]
+    const way = exits.findIndex(
       ({ to }) => to !== run.castle.boss && to !== run.castle.start,
     )
-    if (!back) throw new Error("There is only one way")
-    const [door] = run.rooms[at].doors
+    if (way < 0) throw new Error("There is only one way")
+    const back = exits[way]
+    const door = run.rooms[at].doors[way]
     const { left, right, top, bottom } = door.box
+    // Right at the door it would be through it in the next step.
+    const middle = (run.rooms[at].grid[0].length * CELL) / 2
+    const into = left < middle ? 1 : -1
     Object.assign(hunter.foe, {
-      x: Math.max(300, (left + right) / 2),
+      x: (left + right) / 2 + into * 5 * CELL,
       y: (top + bottom) / 2,
     })
     enterRoom(run, back.to, back.by)

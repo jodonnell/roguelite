@@ -24,11 +24,14 @@ const bellsIn = (run: Run) =>
     ),
   )
 
-const CASTLES = Array.from({ length: 12 }, (_, i) => i + 1)
-/** A few castles have no place for it. */
-const SEEDS = CASTLES.filter(
-  (seed) => bellsIn(emptyCastle({ seed, hoard: HELD })).length > 0,
-).slice(0, 8)
+const CASTLES = Array.from({ length: 16 }, (_, i) => {
+  const run = emptyCastle({ seed: i + 1, hoard: HELD })
+  return { seed: i + 1, bell: bellsIn(run).at(0), from: huntOf(run).room }
+})
+/** In these there is one, and it doesn't hang where the hunter is to begin with. */
+const SEEDS = CASTLES.filter(({ bell, from }) => bell && bell.room !== from)
+  .map(({ seed }) => seed)
+  .slice(0, 8)
 const [FIRST, SECOND] = SEEDS
 
 /** The hero stands before the bell, and the hunter is wherever it is. */
@@ -60,6 +63,8 @@ const told = (events: readonly GameEvent[]) =>
 
 describe("the bell of the hunter", () => {
   it("has a place in nearly every castle", () => {
+    const have = CASTLES.filter(({ bell }) => bell)
+    expect(have.length).toBeGreaterThan(CASTLES.length * 0.75)
     expect(SEEDS).toHaveLength(8)
   })
 
@@ -135,8 +140,7 @@ describe("the bell of the hunter", () => {
 
   it("doesn't let anybody wait, nor has it there before it is heard", () => {
     for (const seed of SEEDS) {
-      const { run, hunter } = beforeBell(seed)
-      if (hunter.room === run.at) continue
+      const { run } = beforeBell(seed)
       ring(run)
       const began = run.step
       playUntil(run, isHere, {}, 7 * STEPS_PER_SECOND)
