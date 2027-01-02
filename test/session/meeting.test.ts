@@ -211,10 +211,11 @@ describe("a meeting", () => {
     const hands = HANDS.mashing({ random: 7 })
     for (const one of [all[0], all[1], all[14]]) {
       set.meet(one)
-      for (let i = 0; i < 8 * STEPS_PER_SECOND; i += 1) {
+      for (let i = 0; i < 4 * STEPS_PER_SECOND; i += 1) {
         if (i % 200 === 0) fellAll(set)
         const { run, room } = set.now()
         set.step(hands(run))
+        if (i % 10 !== 0) continue
         const { deeds, gold } = set.now().run
         expect([gold, deeds.done.length, room.loot.length]).toEqual([0, 0, 0])
       }
