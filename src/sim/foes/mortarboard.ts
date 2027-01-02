@@ -44,7 +44,7 @@ const partsOf = ({ mood, moodSteps, facing, x, y }: Foe): readonly Part[] => {
   ]
 }
 
-const NUT = { size: 50, damage: 15, gravity: 0.34 }
+const NUT = { size: 58, damage: 15, gravity: 0.34 }
 /** So high over the higher end its arc goes, if nothing is in the way. */
 const HEIGHTS = [5.5, 4, 2.6, 1.4, 0.4, 0.05].map((cells) => cells * CELL)
 /** In so many places its way is looked at. */

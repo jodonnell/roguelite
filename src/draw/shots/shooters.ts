@@ -66,7 +66,9 @@ export const marbleGlass: Glass = [
 
 export const shooterShotGlass = [nutGlass, marbleGlass]
 
-const grow = (age: number) => SCALE * Math.min(1, 0.6 + age / 12)
+/** They are larger than what others throw. */
+const LARGE = SCALE * 1.15
+const grow = (age: number) => LARGE * Math.min(1, 0.6 + age / 12)
 
 /** What those throw that stand across the room. */
 export const shooterShots = {

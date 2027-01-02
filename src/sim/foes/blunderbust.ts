@@ -27,7 +27,7 @@ const STRIKE_STEPS = 16
 /** It has lost another one, and looks after it. */
 const REST_STEPS = 84
 
-const MARBLE = { size: 50, damage: 15, gravity: 0 }
+const MARBLE = { size: 58, damage: 15, gravity: 0 }
 const SPEED = 8
 /** Its mouth, over its feet and before its middle. */
 const MOUTH = { up: 70, ahead: 56 }
