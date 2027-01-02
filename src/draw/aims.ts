@@ -21,10 +21,10 @@ const PICTURE = 0.5
 const APPEARS = 7
 const FADES = 10
 /** Whoever has cast a spell so often knows it, and is only reminded. */
-const KNOWN = 3
-const REMINDER = 0.5
+const KNOWN = 1
+const REMINDER = 0.3
 /** So many are enough to understand it. */
-const MOST = 6
+const MOST = 3
 
 const createMark = (name: SpellName) => {
   const { emblem, colors } = spellLooks[name]
