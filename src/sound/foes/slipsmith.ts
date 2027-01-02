@@ -15,48 +15,20 @@ const pump = (synth: Synth, pitch: number, after: number) => {
   click(synth, { pitch: pitch * 3, loud: 0.14, after })
 }
 
-/** An oilcan with a long nose: ka-donk, ka-donk, and then something wet. */
+/** An oilcan with a long nose: it is pumped up, higher and higher, and then it spits. */
 export const slipsmith: Partial<FoeVoice> = {
-  windup(quick, attack) {
-    const synth = slower(quick, attack === "squirt" ? 1.22 : 1)
-    if (attack === "squirt") {
-      // Quick and high, as this one is for you.
-      for (const [i, after] of [0, 0.13, 0.24, 0.33, 0.41].entries()) {
-        pump(synth, 330 + i * 60, after)
-      }
-      gulp(synth, {
-        from: 400,
-        to: 1150,
-        after: 0.42,
-        attack: 0.08,
-        length: 0.06,
-        loud: 0.24,
-      })
-      return
+  windup(quick) {
+    const synth = slower(quick, 1.45)
+    for (const [i, after] of [0, 0.13, 0.24, 0.33, 0.41].entries()) {
+      pump(synth, 330 + i * 60, after)
     }
-    // Slow and low, with a wet note after each: that one is for a friend.
-    for (const [i, after] of [0, 0.36].entries()) {
-      pump(synth, 175 + i * 30, after)
-      const drop = {
-        after: after + 0.13,
-        attack: 0.09,
-        length: 0.09,
-        loud: 0.3,
-      }
-      gulp(synth, { from: 260 + i * 60, to: 520 + i * 140, ...drop })
-    }
+    const last = { after: 0.42, attack: 0.08, length: 0.06, loud: 0.24 }
+    gulp(synth, { from: 400, to: 1150, ...last })
   },
-  strike(synth, attack) {
-    const isForHero = attack === "squirt"
-    const jet = { attack: 0.02, length: isForHero ? 0.3 : 0.18 }
-    noise(synth, {
-      from: 900,
-      to: isForHero ? 1900 : 1300,
-      q: 2.4,
-      loud: 0.34,
-      ...jet,
-    })
-    tone(synth, { from: 420, to: 700, loud: 0.17, ...jet })
+  strike(synth) {
+    const jet = { attack: 0.02, length: 0.16 }
+    noise(synth, { from: 900, to: 1500, q: 2.4, loud: 0.34, ...jet })
+    gulp(synth, { from: 300, to: 760, loud: 0.3, length: 0.1 })
   },
   hit(synth) {
     bar(synth, { pitch: vary(494, 0.04), length: 0.13, loud: 0.34 })
