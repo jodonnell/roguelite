@@ -63,6 +63,6 @@ export const eavesdropperFilms: Readonly<Record<string, () => Scene>> = {
   "eavesdropper-crowd": () =>
     fight((run) => {
       run.hero.safeSteps = 9999
-      for (const away of [-12, -6, 6, 12]) hangs(run, away)
+      for (const away of [-8, 7]) hangs(run, away)
     }),
 }

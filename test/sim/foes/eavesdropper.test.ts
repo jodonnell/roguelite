@@ -83,17 +83,6 @@ describe("the eavesdropper", () => {
     expect(hero.health).toBe(run.stats.health)
   })
 
-  it("hurts nobody with its body, only with its shout", () => {
-    const run = runIn(ROOM)
-    playUntil(run, () => hootOf(run) !== undefined)
-    run.shots = []
-    const { x, y } = gossipOf(run)
-    Object.assign(run.hero, { x, y })
-    play(run, {}, 1)
-    expect(gossipOf(run).mood).toBe("strike")
-    expect(run.hero.health).toBe(run.stats.health)
-  })
-
   it("shouts at the hero, and nothing comes back if that hits", () => {
     const run = shouting()
     playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 90)

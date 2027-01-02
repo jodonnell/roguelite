@@ -165,7 +165,9 @@ const shouts: Stirs = ({ foe }) => {
 }
 
 /** Out of breath: great heaves, and everything that hangs on it comes after them. */
-const pants: Stirs = ({ foe: { moodSteps, x, homeX, facing } }) => {
+const pants: Stirs = ({ foe }) => {
+  const { moodSteps, x, homeX, facing } = foe
+  const { head, horn } = aims(foe, 1 - smoothFrom(0, 9, moodSteps), 62)
   const isSpent = 1 - smoothFrom(LISTENS_AT - 8, LISTENS_AT + 8, moodSteps)
   const breath = Math.sin(moodSteps * 0.36) * isSpent
   const late = Math.sin(moodSteps * 0.36 - 1) * isSpent
@@ -175,11 +177,18 @@ const pants: Stirs = ({ foe: { moodSteps, x, homeX, facing } }) => {
   return {
     hang: { turn: -swing * 0.22 },
     trunk: { wide: breath * 0.13, tall: breath * 0.05 },
-    head: { y: -breath * 4, turn: late * 0.06 + swing * 0.14 },
-    nearEar: { turn: late * 0.1 + twitch * 0.2 },
-    farEar: { turn: -late * 0.1 - twitch * 0.3, wide: -twitch * 0.2 },
+    head: {
+      x: head.x,
+      y: head.y - breath * 4,
+      turn: head.turn + late * 0.06 + swing * 0.14,
+    },
+    nearEar: { turn: late * 0.1 + twitch * 0.2 - head.turn },
+    farEar: {
+      turn: -late * 0.1 - twitch * 0.3 - head.turn,
+      wide: -twitch * 0.2,
+    },
     tongue: { tall: late * 0.2 },
-    horn: { turn: late * 0.08 },
+    horn: { turn: horn.turn + late * 0.08 },
     nearWing: { turn: breath * 0.08 },
     farWing: { turn: -breath * 0.08 },
   }

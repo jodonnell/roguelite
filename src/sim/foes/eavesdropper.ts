@@ -175,8 +175,7 @@ export const eavesdropper: FoeKind = {
   height: HEIGHT,
   health: 37,
   weight: 1.4,
-  // It comes down onto heads as it listens: only what it shouts is meant to hurt.
-  touch: 0,
+  touch: 12,
   flies: true,
   gold: 12,
   // Its echo hits them too.
