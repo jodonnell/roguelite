@@ -35,7 +35,7 @@ const LEVELS: Readonly<Record<string, number>> = {
   eavesdropper: 0.82,
   "fitting 1": 1.56,
   flatIron: 2.66,
-  fortywink: 1.59,
+  fortywink: 0.84,
   gavelkind: 1.11,
   glimmer: 0.5,
   hatboa: 0.65,
