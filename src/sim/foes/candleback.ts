@@ -114,7 +114,8 @@ export const candleback: FoeKind = {
   // What comes along makes a jump over its charge harder.
   goesWith: ["puddlewick", "sloshpot", "yolkel", "pewter"],
   parts: partsOf,
-  isBodyHarmless: ({ attack }) => !attack,
+  // Its back is no horn: who lands on it while it runs is not run over.
+  isBodyHarmless: ({ mood, attack }) => mood === "strike" && !attack,
   act(foe, run) {
     const { grid } = run.rooms[run.at]
     switch (foe.mood) {
