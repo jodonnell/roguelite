@@ -13,7 +13,7 @@ Counted: the same 206 fights of the `player` bot (castles 0 to 47), its health f
 | health lost in a fight                     | 43 ± 3    | 28 ± 2      | 29 ± 2 |
 | fights that would have killed              | 10%       | 6%          | 5%     |
 
-Ten things I found, all mended:
+Ten things I found. All are mended, but the table tells that a few still happen:
 
 1. Ghosts came in twos and swept as one heap. Now one comes down, and the others wait above it.
 2. Two gloves stood in each other and raised two fingers at once. Now who walks stops behind another.
@@ -24,7 +24,7 @@ Ten things I found, all mended:
 7. Biters opened up inside the hero, or over the top of the picture. They hang lower, and back off first.
 8. Two eavesdroppers slid down into each other. Now the second one hangs over the first.
 9. "The last wave" put large ones into each other. Now they come side by side (`siege.ts`, in all areas).
-10. The large ones stood about: a ghost for 36% of its time, a lamp for 40%. They come on faster and begin sooner: now 30% and 34%. No warning got shorter. The Desk of Last Reminders, one screen, lost its lamp.
+10. The large ones stood about: halfway through this job a ghost did for 36% of its time in sight and a lamp for 40% (at 7c88690fe 20% and 30%). They come on faster and begin sooner: now 30% and 34%. No warning got shorter. The Desk of Last Reminders, one screen, lost its lamp.
 
 Each wind-up begins with a sound of its own (a tongue clicked twice, a gasp, a bell, a clap). I read that in the code, and didn't listen to it.
 
