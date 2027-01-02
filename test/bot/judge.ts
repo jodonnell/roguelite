@@ -1,5 +1,8 @@
 import { enterRoom } from "@/src/sim/doors"
+import { debugFamily } from "@/src/sim/debug"
 import type { Foe } from "@/src/sim/foes/foe"
+import { outfitOf } from "@/src/sim/gear/wardrobe"
+import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
 import { statsOf } from "@/src/sim/heirs"
 import type { IdeaName } from "@/src/sim/ideas"
@@ -11,7 +14,7 @@ import { type Remembered, seatOf } from "@/src/sim/revenge/memory"
 import type { RoomName } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import { createBot, type Level, LEVELS, type LevelName } from "./bot"
 import { enterBoss } from "../sim/play"
 import { outfitFor } from "./measure"
@@ -32,7 +35,8 @@ export type Judged = Readonly<{
   boss: RoomName
   hero: HeroName
   seed: number
-  spent: number
+  /** With so much gold, and not as the Debug page has it. */
+  spent?: number
   way: Way
   idea?: IdeaName | null
   /** It has felled somebody before, by another of its attacks for each seed. */
@@ -66,6 +70,15 @@ export const openness = (foe: Foe, run: Run): number => {
   return (yields?.(foe, "swing") ?? 1) * (softness?.(foe) ?? 1)
 }
 
+/** A jump gets a blow about so much higher than the floor that it began on. */
+const JUMP_HIGH = 5 * CELL
+/** Whether a hero who walks there and jumps could hit it now. What a wall is he knows. */
+const isInReach = (foe: Foe, floor: number): boolean =>
+  foe.safeSteps === 0 &&
+  boxesOf(foe).some(
+    ({ top, bottom }) => bottom > floor - JUMP_HIGH && top < floor + JUMP_HIGH,
+  )
+
 const lordsIn = (run: Run) =>
   run.rooms[run.castle.boss].foes.filter(({ kind }) => kindOf(kind).isBoss)
 const healthOf = (run: Run) =>
@@ -86,11 +99,14 @@ const memoryOf = (run: Run, seed: number): Remembered => {
 export const beginFight = (job: Judged) => {
   const { boss, hero, seed, spent, way, idea = null, hasMemory } = job
   const heir = { name: "Bot", hero, quirk: "storyteller" } as const
-  const levels = outfitFor(spent, seed)
   // One lord has no part of his own. He is found in the last.
   const at = partOfLord(boss)
   const part = at < 0 ? parts.length - 1 : at
-  const stats = statsOf(heir, levels, { worn: {} })
+  // By default it is as strong as the Debug page says that one is there.
+  const family = debugFamily({ part, strength: "right", hero }, seed)
+  const levels = spent ? outfitFor(spent, seed) : family.levels
+  const worn = spent ? {} : outfitOf(family.gear)
+  const stats = statsOf(heir, levels, { worn })
   const run = startRun({
     color: 0,
     random: seed,
@@ -135,6 +151,9 @@ export const judgeFight = (job: Judged) => {
   let open = 0
   let shut = 0
   let longestShut = 0
+  let floor = run.hero.y
+  let away = 0
+  let longestAway = 0
   let mark = whole
   let markedAt = 0
   let longestDry = 0
@@ -147,17 +166,37 @@ export const judgeFight = (job: Judged) => {
   /** How long each phase was. Of a pair, the second begins as one of them falls. */
   const phases: number[] = []
   /** For how long each attack was gone through, and how often it hit. */
-  const attacks: Record<string, { steps: number; hits: number }> = {}
+  const attacks: Record<
+    string,
+    { steps: number; hits: number; times: number }
+  > = {}
+  /** What each lord did last, and how often in a row. */
+  const last = new Map<number, { attack: string; times: number }>()
+  const poses = new Map<number, string>()
+  let mostInARow = 0
   // Not each lord ends the run as he falls.
   const isOver = () => run.ending === "won" || lordsIn(run).length === 0
   while (!run.ending && !isOver() && run.step < LONGEST) {
     stepRun(run, bot.input())
     const lords = lordsIn(run)
     const [first] = lords
-    for (const { kind, attack, mood } of lords) {
+    for (const { id, kind, attack, mood } of lords) {
+      const pose = `${attack} ${mood}`
+      const isNew = poses.get(id) !== pose
+      poses.set(id, pose)
       if (mood !== "windup" && mood !== "strike") continue
-      const known = (attacks[`${kind} ${attack}`] ??= { steps: 0, hits: 0 })
+      const known = (attacks[`${kind} ${attack}`] ??= {
+        steps: 0,
+        hits: 0,
+        times: 0,
+      })
       known.steps += 1
+      if (mood !== "windup" || !isNew) continue
+      const before = last.get(id)
+      if (before?.attack === attack && before.times > 0) before.times += 1
+      else last.set(id, { attack, times: 1 })
+      known.times += 1
+      mostInARow = Math.max(mostInARow, last.get(id)?.times ?? 0)
     }
     for (const event of run.events) {
       if (event.type !== "heroHurt") continue
@@ -184,6 +223,9 @@ export const judgeFight = (job: Judged) => {
     open += isOpen ? 1 : 0
     shut = isOpen ? 0 : shut + 1
     longestShut = Math.max(longestShut, shut)
+    if (run.hero.isGrounded) floor = run.hero.y
+    away = lords.some((foe) => isInReach(foe, floor)) ? 0 : away + 1
+    longestAway = Math.max(longestAway, away)
     const health = healthOf(run)
     if (health < before) blows += 1
     before = health
@@ -202,6 +244,7 @@ export const judgeFight = (job: Judged) => {
     isWon: isOver() && lives < 1,
     lives,
     attacks,
+    mostInARow,
     phases: Array.from(phases, (seconds) => seconds ?? 0),
     seconds: steps / STEPS_PER_SECOND,
     hits,
@@ -212,6 +255,8 @@ export const judgeFight = (job: Judged) => {
     open: open / Math.max(1, steps),
     /** The longest time in which no blow would have counted, and in which none did. */
     longestShut: longestShut / STEPS_PER_SECOND,
+    /** And the longest in which it was up where no jump gets. */
+    longestAway: longestAway / STEPS_PER_SECOND,
     longestDry: longestDry / STEPS_PER_SECOND,
   }
 }
