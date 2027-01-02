@@ -1,8 +1,8 @@
 import { type Near, USUAL_NEAR } from "@/src/sim/sight"
 
 /*
- * A nearer picture on trial: `/?debug&near=2`. 1 is a little nearer than it was, 2 is as it
- * is meant, and 3 is very near. It is played with the real save, as it changes nothing in it.
+ * To compare how near the picture is: `/?debug&near=0` is as far as it was at first, and 3
+ * is very near. It is played with the real save, as it changes nothing in it.
  */
 
 const LEVELS = [0, 1, 2, 3] as const

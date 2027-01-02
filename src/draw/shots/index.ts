@@ -19,7 +19,6 @@ import { realmShotGlass, realmShots } from "./realms"
 import { roofShotGlass, roofShots } from "./roofs"
 import { sentShotGlass, sentShotHalos, sentShots } from "./sent"
 import type { ShotView } from "./shotView"
-import { tomeGlass, tomeShot } from "./tome"
 import { weedGlass, weedShots } from "./weeds"
 import { willShotGlass, willShots } from "./will"
 
@@ -59,7 +58,6 @@ export const shotPictures: Readonly<Record<ShotLook, ShotPicture>> = {
   ...family(beddingShots, beddingShotGlass, beddingShotGlass),
   ...family(ounceShots, ounceShotGlass, ounceShotGlass),
   ...family(atticShots, atticShotGlass, atticShotGlass),
-  ...family({ tome: tomeShot }, tomeGlass, tomeGlass),
   ...family(championShots, championShotGlass),
   ...family(realmShots, realmShotGlass),
   ...family(roofShots, roofShotGlass),
