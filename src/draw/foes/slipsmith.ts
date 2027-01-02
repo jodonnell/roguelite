@@ -558,12 +558,12 @@ const spout = (a: number, b: number, c: number, tip: number) => ({
 })
 
 /** Its arm points this way, and the rag in its hand hangs down. */
-const reaches = (turn: number, x = 0, y = -4) => ({
+const reaches = (turn: number, x = 0, y = -8) => ({
   arm: { turn, x, y },
   rag: { turn: -turn },
 })
 /** It hangs, or has the lever as that is up. */
-const HANGS = 1.9
+const HANGS = 2.02
 const AT_LEVER = 4.02
 
 const brows = (y: number, turn: number) => ({
@@ -736,7 +736,7 @@ const waits: Stirs = ({ time, walked, ahead }) => {
 
 const IDLE = {
   ...plain,
-  ...spout(0.14, 0.7, 1.24, 0.6),
+  ...spout(0.14, 0.74, 1.24, 0.6),
   ...reaches(HANGS),
 }
 
@@ -756,7 +756,14 @@ export const slipsmith: FoeGlass = {
       late: 0.04,
       glass: lever,
     },
-    belly: { on: "can", at: [0, 2], glass: belly },
+    belly: {
+      on: "can",
+      at: [0, 2],
+      isLost: true,
+      looks: { idle: belly },
+      wears: ({ mood, moodSteps }) =>
+        mood === "windup" && moodSteps > FILLS ? "idle" : undefined,
+    },
     apron: { on: "can", glass: apron },
     // It can't look past its own nose.
     nose: {
@@ -853,8 +860,8 @@ export const slipsmith: FoeGlass = {
     rag: {
       on: "arm",
       at: [ARM, 2],
-      late: 0.3,
-      bends: [1.45, 1.6, 1.75],
+      late: 0.1,
+      bends: [1.7, 1.9, 2.1],
       glass: rag,
     },
     smear: {
@@ -867,7 +874,7 @@ export const slipsmith: FoeGlass = {
         foe.mood === "strike" &&
         isSpitting(foe) &&
         foe.moodSteps > 1 &&
-        foe.moodSteps <= LETS_GO + 2
+        foe.moodSteps <= LETS_GO + 1
           ? "idle"
           : undefined,
     },
@@ -958,8 +965,8 @@ export const slipsmith: FoeGlass = {
             ...spout(-1, -0.35, -0.05, 0),
             ...reaches(AT_LEVER - 0.2),
             ...brows(6, 0.5),
-            belly: { wide: 0.08, tall: 0.14 },
-            can: { x: -10, y: 2, turn: -0.2, tall: 0.14, wide: 0.1 },
+            belly: { wide: 0.1, tall: 0.2 },
+            can: { x: -10, y: 2, turn: -0.2, tall: 0.18, wide: 0.12 },
             farFoot: { x: -14 },
             nearFoot: { x: 18, turn: -0.3 },
           },
@@ -970,10 +977,10 @@ export const slipsmith: FoeGlass = {
       // Over it goes, with all its weight.
       pose: {
         ...plain,
-        ...spout(0.7, 0.2, 0.15, 0.1),
+        ...spout(0.95, 0.3, 0.25, 0.15),
         ...reaches(4.2),
         ...brows(-10, -0.2),
-        nose: { turn: 0.7, tall: 0.14 },
+        nose: { turn: 0.95, tall: 0.14 },
         can: { x: 8, y: -8, turn: 0.24, tall: 0.1, wide: -0.1 },
         lever: { turn: 0.3 },
         farFoot: { x: -10, turn: 0.5 },
@@ -1125,7 +1132,14 @@ export const slipsmith: FoeGlass = {
     if (foe.mood === "rest")
       return foe.attack === "skid" ? kicks(moment) : pants(moment)
     if (foe.mood === "idle") return waits(moment)
-    return { drop: HIDDEN, ball: { y: -BALL }, shine: { y: -BALL } }
+    // What it draws after it goes over with it, and thins out.
+    const gone = foe.moodSteps - LETS_GO
+    return {
+      drop: HIDDEN,
+      ball: { y: -BALL },
+      shine: { y: -BALL },
+      smear: { turn: gone * 0.22, tall: gone * 0.06 },
+    }
   },
   glow: { color: "#7a4ae0", floor: "#c8a0ff" },
   splinters: [COPPER, TIN, APRON, OIL, GOLD],

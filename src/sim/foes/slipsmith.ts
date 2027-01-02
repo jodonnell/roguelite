@@ -35,7 +35,7 @@ const HEIGHT = 160
 /** From this step of its wind-up on, the ball at its spout is large enough to be hit. */
 const HAS_BALL = 30
 /** It bounces this often, and whoever hits it sends it back. */
-const BALL = { damage: 12, bounces: 4, over: 74, up: 4.4 }
+const BALL = { damage: 12, bounces: 4, over: 78, up: 4.2, ahead: 26 }
 
 /** A blow sends it off on its own oil, this fast, and it hardly gets slower. */
 const SKID_SPEED = 12
@@ -99,12 +99,12 @@ const wait = (foe: Foe, run: Run) => {
 /** What sticks out of its body: from so far ahead to so far, and from so high to so high. */
 type Out = readonly [from: number, to: number, low: number, high: number]
 /** Its spout, as it stands. */
-const STANDS: Out = [-80, 70, 50, 206]
+const STANDS: Out = [-92, 74, 50, 206]
 /** And as it slides, or does what only a champion can. */
 const SLIDES: Out = [-116, 94, 50, 206]
-const SPOUT_UP: Out = [-102, 70, 50, 246]
-const BALL_BEHIND: Out = [-188, 70, 60, 252]
-const BALL_OVER: Out = [-130, 166, 140, 300]
+const SPOUT_UP: Out = [-108, 70, 50, 246]
+const BALL_BEHIND: Out = [-194, 70, 60, 252]
+const BALL_OVER: Out = [-130, 174, 140, 300]
 const SPOUT_AHEAD: Out = [-118, 170, 40, 200]
 const SITS: Out = [-114, 104, 0, 110]
 const GETS_UP = REST_STEPS - 10
