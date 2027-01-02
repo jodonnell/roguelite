@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
-import { leanOf, WINDUP } from "@/src/sim/foes/gavelkind"
+import { FREES, leanOf, WINDUP } from "@/src/sim/foes/gavelkind"
+import { hurtFoe } from "@/src/sim/hurt"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { boxesOf, createFoe } from "@/src/sim/stepFoes"
-import { playUntil, runIn } from "../play"
+import { play, playUntil, runIn } from "../play"
 
 const ROOM = `
 ################################
@@ -66,6 +67,18 @@ describe("the gavelkind", () => {
     expect(Math.min(...boxesOf(foe).map(({ top }) => top))).toBe(head.top)
   })
 
+  it("comes down a little under a low ceiling, so that its head has room over it", () => {
+    const LOW = ROOM.replace(/#\.{30}#\n/, `${"#".repeat(32)}\n`)
+    const run = runIn(LOW)
+    playUntil(
+      run,
+      () => mood(run) === "windup" && judgeOf(run).moodSteps === WINDUP.cocks,
+    )
+    const { head, handle } = leanOf(judgeOf(run))
+    expect(head.top).toBeGreaterThanOrEqual(2 * CELL)
+    expect(handle.bottom).toBeLessThan(run.hero.y - run.hero.height)
+  })
+
   it("doesn't turn to and fro over who stands right under it", () => {
     const run = runIn(ROOM)
     run.hero.safeSteps = 10000
@@ -105,6 +118,30 @@ describe("the gavelkind", () => {
     const { y } = judgeOf(run)
     playUntil(run, () => mood(run) === "idle", {}, 200)
     expect(judgeOf(run).y).toBeLessThan(y)
+  })
+
+  it("stays stuck when it is hit, until it has pulled itself out", () => {
+    const run = runIn(ROOM)
+    playUntil(run, () => mood(run) === "rest", {}, 400)
+    const foe = judgeOf(run)
+    foe.health = 1000
+    hurtFoe(run, foe, 1, 1)
+    play(run, {}, FREES / 2)
+    expect(mood(run)).toBe("rest")
+    expect(foe.y).toBe(FLOOR)
+  })
+
+  it("waits beside another one that has the floor, and not in the same place", () => {
+    const run = runIn(ROOM)
+    run.hero.safeSteps = 10000
+    const other = createFoe("gavelkind", 9, judgeOf(run).x + 5, judgeOf(run).y)
+    run.rooms[run.at].foes.push(other)
+    const both = run.rooms[run.at].foes
+    playUntil(run, () => both.some((foe) => foe.mood === "strike"))
+    const [one, two] = both
+    expect(Math.abs(one.x - two.x)).toBeGreaterThan(one.width)
+    // Then it is for the other one to judge.
+    playUntil(run, () => both.every(({ strikes }) => strikes === 1))
   })
 
   it("gets at who stands on a platform, and stops there", () => {

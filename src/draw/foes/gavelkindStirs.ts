@@ -1,6 +1,12 @@
 import { clamp } from "@/src/sim/between"
 import type { Foe } from "@/src/sim/foes/foe"
-import { FREES, leanOf, REST_STEPS, WINDUP } from "@/src/sim/foes/gavelkind"
+import {
+  FREES,
+  leanOf,
+  REST_STEPS,
+  stuckFor,
+  WINDUP,
+} from "@/src/sim/foes/gavelkind"
 import { createSpring } from "../spring"
 import type { FoeGlass } from "./figure"
 
@@ -215,7 +221,7 @@ const TUGS = [
 ] as const
 
 /** Its head is in the floor. Its handle hums, and then it pulls, three times. */
-const isStuck = ({ moodSteps: at }: Foe): Act => {
+const isStuck = (at: number): Act => {
   const lands = Math.exp(-at / 5)
   const free = ramp(at, FREES, FREES + 4)
   let pull = 0
@@ -277,21 +283,22 @@ const isStuck = ({ moodSteps: at }: Foe): Act => {
 const actOf = (foe: Foe, time: number, ahead: number): Act => {
   if (foe.isAsleep)
     return { lean: 0.12, tilt: 0.16, eyes: "closed", mouth: "line", pose: {} }
+  const stuck = stuckFor(foe)
+  if (stuck !== null) return isStuck(stuck)
   switch (foe.mood) {
     case "idle":
+    case "rest":
       return hangs(time, ahead)
     case "windup":
       return windsUp(foe)
     case "strike":
       return comesDown(foe)
-    case "rest":
-      return isStuck(foe)
   }
 }
 
 /** Goes on by a step in the whirl, from wherever it is. */
 const turnOn = (self: Self, foe: Foe, lean: number) => {
-  const { mood } = foe
+  const mood = stuckFor(foe) === null ? foe.mood : "rest"
   const isNew = self.mood !== mood
   if (isNew && mood === "windup") {
     self.base = Math.round(self.spin / TURN) * TURN
@@ -360,7 +367,7 @@ export const stirGavelkind: Stirs = ({ foe, time, ahead }) => {
   const goneRound = (late: number) =>
     -2 * ASIDE * 2.4 * (1 - ramp(since, late, late + TURNS - 5))
   const isTurning = Math.sin(Math.PI * ramp(since, 0, TURNS))
-  const held = foe.mood === "idle" ? Math.sin(spin) : 0
+  const held = self.mood === "idle" ? Math.sin(spin) : 0
   const hidden = Object.fromEntries(
     HIDES.filter((name) => !act.pose[name]).map((name) => [name, GONE]),
   )

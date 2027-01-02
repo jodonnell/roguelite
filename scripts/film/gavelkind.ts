@@ -27,6 +27,24 @@ const fight = (isHitting: boolean) => (): Scene =>
 export const gavelkindFilms: Readonly<Record<string, () => Scene>> = {
   "gavelkind-falls": fight(false),
   "gavelkind-hit": fight(true),
+  /** Three of them in a room of their own. */
+  "gavelkind-three": () =>
+    inRoom({
+      room: "redPen",
+      part: 4,
+      column: 42,
+      floor: 34,
+      stage(run) {
+        alone(run)
+        run.heir = { ...run.heir, quirk: "storyteller" }
+        for (const away of [-5, 1, 6]) {
+          put(run, "gavelkind", { away, health: 99, up: 5 }).facing = -1
+        }
+        run.hero.safeSteps = 9999
+      },
+      skips: 60,
+      steps: 200,
+    }),
   /** What it does while there is nobody to judge, and how it turns to who walks by. */
   "gavelkind-waits": () =>
     inRoom({

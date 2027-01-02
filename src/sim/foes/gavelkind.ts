@@ -1,8 +1,9 @@
 import { cosOf, sinOf } from "@/src/sim/angles"
 import { clamp } from "@/src/sim/between"
 import { type Box, boxOf } from "@/src/sim/body"
-import { CELL } from "@/src/sim/grid"
+import { CELL, ceilingAbove } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
+import { isTooSoon } from "@/src/sim/turns"
 import {
   type Foe,
   type FoeKind,
@@ -11,6 +12,7 @@ import {
   turnToHero,
   wayToHero,
 } from "./foe"
+import { isDown, lieOn, restedFor, stayDown } from "./liesOn"
 
 const NOTICES = 16 * CELL
 /** It hangs so high over whoever it judges. */
@@ -131,11 +133,58 @@ export const leanOf = (foe: Foe): Lean => {
   }
 }
 
+/** So much room it takes up over its place while it holds its head up. */
+const STANDS = TO_KNOB + 1.85 * (HEAD.height / 2)
+/** It doesn't come closer than this to the floor for that, which is over any hero. */
+const LEAST_ROOM = 2.2 * CELL
+const SINKS = 5
+
+/** How fast it has to sink, so that its head has room under the stone over it. */
+const sinkingOf = (foe: Foe, run: Run): number => {
+  if (foe.aimY - foe.y < LEAST_ROOM) return 0
+  const { grid } = run.rooms[run.at]
+  const roof = Math.max(
+    ...[-1, 0, 1].map((side) =>
+      ceilingAbove(
+        grid,
+        foe.x + side * (HEAD.width / 2 - 1),
+        foe.y - HEAD.height / 2,
+      ),
+    ),
+  )
+  return clamp(roof + STANDS - foe.y, 0, SINKS)
+}
+
 /** The floor under it is where the hero stood last. */
 const takeAim = (foe: Foe, { hero }: Run) => {
   foe.aimX = hero.x
   if (hero.isGrounded || foe.aimY === 0) foe.aimY = hero.y
 }
+
+/** Two at once are never over the same place: they would hide each other. */
+const APART = HEAD.width * 1.35
+
+/** How far beside the hero it waits while it is for others to judge. */
+const besideOf = (foe: Foe, { hero, rooms, at }: Run): number => {
+  const isBefore = (other: Foe) => {
+    const [theirs, own] = [other.mood !== "idle", foe.mood !== "idle"]
+    if (theirs !== own) return theirs
+    if (other.strikes !== foe.strikes) return other.strikes < foe.strikes
+    return other.id < foe.id
+  }
+  const before = rooms[at].foes.filter(
+    (other) =>
+      other !== foe &&
+      other.kind === foe.kind &&
+      // One that is stuck is out of the way.
+      !isDown(other) &&
+      isBefore(other),
+  ).length
+  return before * APART * (foe.x < hero.x ? -1 : 1)
+}
+
+/** For how long its head has been stuck in the floor, or null if it isn't. */
+export const stuckFor = (foe: Foe) => (isDown(foe) ? restedFor(foe) : null)
 
 /**
  * The hammer of a judge, and nobody holds it. It hangs over whoever it judges, lifts its
@@ -160,7 +209,13 @@ export const gavelkind: FoeKind = {
   },
   tramples: (foe) =>
     foe.mood === "strike" ? { box: boxOf(foe), damage: TRAMPLES } : null,
+  onHit: stayDown,
+  feels(foe) {
+    // The floor holds it, whatever hits it.
+    if (isDown(foe)) Object.assign(foe, { vx: 0, vy: 0 })
+  },
   act(foe, run) {
+    lieOn(foe)
     const { hero } = run
     const { x, distance } = wayToHero(foe, run)
     switch (foe.mood) {
@@ -171,14 +226,19 @@ export const gavelkind: FoeKind = {
           foe.vy *= 0.9
           break
         }
-        flyBy(foe, x, hero.y - HANGS - foe.y, FLY_SPEED, TURNING)
-        const isOver = hero.y - foe.y > LEAST_FALL && Math.abs(x) < ASIDE
+        const beside = besideOf(foe, run)
+        flyBy(foe, x + beside, hero.y - HANGS - foe.y, FLY_SPEED, TURNING)
+        const isOver =
+          beside === 0 && hero.y - foe.y > LEAST_FALL && Math.abs(x) < ASIDE
         if (!isOver || foe.moodSteps <= IDLE_STEPS) break
         takeAim(foe, run)
         setMood(foe, "windup")
         break
       }
       case "windup":
+        // Another has just struck: it waits for that with its head up.
+        if (foe.moodSteps === WINDUP.goes && isTooSoon(foe, run))
+          foe.moodSteps -= 1
         if (foe.moodSteps <= WINDUP.aimed) {
           takeAim(foe, run)
           foe.vx = clamp((foe.aimX - foe.x) / 6, -FLY_SPEED, FLY_SPEED)
@@ -188,8 +248,8 @@ export const gavelkind: FoeKind = {
           const isHeld = foe.moodSteps <= WINDUP.goes
           foe.vy = isHeld ? -STRAINS_UP / (WINDUP.goes - WINDUP.aimed) : 0
         }
+        foe.vy = sinkingOf(foe, run) || foe.vy
         if (foe.moodSteps < WINDUP.ends) break
-        foe.vy = FALLS_FROM
         setMood(foe, "strike")
         break
       case "strike": {
@@ -201,13 +261,19 @@ export const gavelkind: FoeKind = {
           run.events.push({ type: "verdict", x: foe.x, y: foe.y })
           setMood(foe, "rest")
         } else
-          foe.vy = Math.min(left, MOST_SPEED, Math.max(0, foe.vy) + FALLS_BY)
+          foe.vy = Math.min(
+            left,
+            MOST_SPEED,
+            Math.max(FALLS_FROM, foe.vy) + FALLS_BY,
+          )
         break
       }
       case "rest":
         foe.vx = 0
-        foe.vy = foe.moodSteps < FREES ? 0 : Math.min(0, foe.vy * 0.86)
-        if (foe.moodSteps === FREES) foe.vy = -POPS_OUT
+        foe.vy =
+          foe.moodSteps < FREES
+            ? 0
+            : -POPS_OUT * 0.86 ** (foe.moodSteps - FREES)
         if (foe.moodSteps >= REST_STEPS) setMood(foe, "idle")
         break
     }
