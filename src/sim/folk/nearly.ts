@@ -99,7 +99,7 @@ export const nearly: Folk = {
   ],
   keepsake: {
     name: "The Castle's Crown",
-    does: "All of you do 10% more damage, from now on.",
+    does: "Every hero does 10% more damage, from now on.",
     boon: { stat: "damage", times: 1.1 },
   },
   remembers: {
@@ -131,7 +131,7 @@ export const nearly: Folk = {
           choices: JARS.map((jar, i) => ({
             id: jar,
             word: `The ${jar} one`,
-            does: `Its label says: “${puzzleOf(guest).labels[i]}” You can lift one, for nothing.`,
+            does: `Its label says: “${puzzleOf(guest).labels[i]}” You can open one, for free.`,
           })),
         }
       : null,

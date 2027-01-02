@@ -129,7 +129,7 @@ const fall = (run: Run, carpet: Thing, since: number) => {
 
 export const flightyCarpet: Find = {
   name: "The Flighty Carpet",
-  line: "It was promised a quiet hall, and somebody's cat.",
+  line: "It was promised a quiet hall.",
   does: "Dash in the air: a carpet catches you.",
   more: "Leave it, and it drops on enemies.",
   theme: "helpers",

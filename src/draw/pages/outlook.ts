@@ -8,6 +8,7 @@ import {
   isOpen,
   type Legacy,
 } from "@/src/sim/legacy"
+import { payableFor } from "@/src/session/lead"
 import { FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { createPicture } from "@/src/draw/upgrades/picture"
@@ -44,26 +45,27 @@ const isFirst = ({ levels }: Legacy) => Object.keys(levels).length === 0
 const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
   const items: Item[] = []
   const priceOf = (name: UpgradeName) => costOf(legacy, name) ?? 0
-  const ready = affordable(legacy).sort((a, b) => priceOf(b) - priceOf(a))
-  const [dearest] = ready
-  if (isFirst(legacy) && ready.includes(FIRST_UPGRADE)) {
+  if (isFirst(legacy) && affordable(legacy).includes(FIRST_UPGRADE)) {
     // Nobody knows yet what gold is for, so this is all that there is to read.
     const { name, does } = upgrades[FIRST_UPGRADE]
     const over = `Your ${legacy.gold} gold buys ${name}`
     return [{ name: FIRST_UPGRADE, over, overColor: GOLD, under: does }]
   }
-  if (opened.length > 0) {
-    const [name] = opened
-    const more = opened.length > 1 ? `, and ${opened.length - 1} more` : ""
-    const under = `${upgrades[name].name}${more}`
-    items.push({ name, over: "New in the tail", overColor: SEA, under })
-  } else if (dearest) {
-    const more = ready.length > 1 ? `, or ${ready.length - 1} more` : ""
-    const under = `${upgrades[dearest].name}${more}`
-    const over = "You can buy now"
-    items.push({ name: dearest, over, overColor: SEA, under })
-  }
   const goal = goalOf(legacy)
+  // What the hen will open on. Nobody cares for what is new and too dear before that.
+  const last = legacy.family.at(-1)
+  const now = last ? payableFor(legacy, last.hero, null) : null
+  const fresh = opened.find((name) => name !== goal?.name)
+  if (now) {
+    const count = affordable(legacy).length - 1
+    const under = `${upgrades[now].name}${count > 0 ? `, or ${count} more` : ""}`
+    const over = "You can buy now"
+    items.push({ name: now, over, overColor: SEA, under })
+  } else if (fresh) {
+    const over = "New upgrade"
+    const under = upgrades[fresh].name
+    items.push({ name: fresh, over, overColor: SEA, under })
+  }
   if (goal) {
     const { name, missing } = goal
     const runs = runsLine(legacy, missing)
@@ -77,7 +79,7 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
   )
   if (!goal && dark) {
     const under = taskOf(legacy, dark)
-    const over = "Still in the dark"
+    const over = "To unlock the next upgrade"
     items.push({ name: dark, over, overColor: PALE, under, isDark: true })
   }
   return items
@@ -142,7 +144,7 @@ export const createOutlook = (
 ): Container => {
   const items = itemsOf(legacy, opened).map((item) => createItem(item))
   if (items.length === 0) {
-    const all = say("Nothing is left to light but the way", 0, 0, {
+    const all = say("You have every upgrade", 0, 0, {
       size: 34,
       color: PALE,
       isBare: true,

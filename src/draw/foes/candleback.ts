@@ -310,6 +310,7 @@ export const candleback: FoeGlass = {
     ...flames,
     head: {
       at: [32, -58],
+      nods: 0.16,
       late: 0.12,
       glass: [
         {
@@ -434,8 +435,8 @@ export const candleback: FoeGlass = {
         turn: isCharging ? Math.cos(pace * 2) * 0.05 : 0,
         y: isCharging ? -Math.abs(Math.sin(pace)) * 14 : 0,
       },
-      shell: { tall: breath * (mood === "rest" ? 0.035 : 0.015) },
-      head: { turn: breath * 0.04, y: isCalm ? Math.sin(pace) * 2 : 0 },
+      shell: { tall: breath * (mood === "rest" ? 0.035 : 0.025) },
+      head: { turn: breath * 0.07, y: isCalm ? Math.sin(pace) * 2 : 0 },
       ...allLegs((i) => ({
         turn:
           mood === "rest"

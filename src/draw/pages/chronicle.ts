@@ -63,7 +63,7 @@ const DRAWING = [0.44, 0.45, 0.72]
 
 /** What a deed is good for, in a few words. */
 const rewardOf = (reward: Reward): string => {
-  if (reward.type === "gold") return `${reward.gold} gold for the chest`
+  if (reward.type === "gold") return `${reward.gold} gold`
   if (reward.type === "boon") {
     const { words, onlyFor } = reward
     return onlyFor
@@ -71,8 +71,8 @@ const rewardOf = (reward: Reward): string => {
       : `${words} for everybody`
   }
   return reward.type === "first"
-    ? `Somebody called ${reward.name} may come along now`
-    : `Some of the ringers are called ${reward.name} now`
+    ? `A new name: ${reward.name}`
+    : `A new last name: ${reward.name}`
 }
 
 /** On the wall below the window of the chosen deed. */
@@ -82,8 +82,8 @@ const UNDER_PANEL = 1040
 const homeLine = ({ family }: Legacy): string => {
   const back = family.filter((one) => one.cameHome || one.hasWon).length
   if (family.length === 0) return ""
-  if (back === 0) return "Nobody has come home yet"
-  return back === 1 ? "One has come home" : `${back} have come home`
+  if (back === 0) return "No hero came home yet"
+  return back === 1 ? "One hero came home" : `${back} heroes came home`
 }
 
 /** A window of all that the family has done. */
@@ -210,26 +210,25 @@ export const createChroniclePage = (hands: Hands): Page => {
         color: isDone ? GOLD : CREAM,
         wrap,
       }),
-      say(
-        isSecret ? "You will know it when it happens." : deed.how,
-        x,
-        top + 486,
-        { ...bare, size: 30, wrap },
-      ),
+      say(isSecret ? "A secret. You will find out." : deed.how, x, top + 486, {
+        ...bare,
+        size: 30,
+        wrap,
+      }),
       fitTo(
-        say(isDone ? "Done, and worth" : "Worth", x, top + 632, {
+        say(isDone ? "Done! You got" : "You get", x, top + 632, {
           ...bare,
           size: 25,
           color: PALE,
         }),
         wrap,
       ),
-      say(
-        isSecret ? "a laugh, and a little more" : rewardOf(deed.reward),
-        x,
-        top + 696,
-        { ...bare, size: 30, color: SEA, wrap },
-      ),
+      say(isSecret ? "a surprise" : rewardOf(deed.reward), x, top + 696, {
+        ...bare,
+        size: 30,
+        color: SEA,
+        wrap,
+      }),
     )
   }
 

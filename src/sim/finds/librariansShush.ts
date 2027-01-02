@@ -15,7 +15,7 @@ const BELONGS: readonly ShotLook[] = ["button", "chick"]
 
 export const librariansShush: Find = {
   name: "The Librarian's Shush",
-  line: "Taken from the reading room, where it had been since before the books.",
+  line: "It is older than the books.",
   does: "Your spells freeze all enemies for 2 seconds.",
   more: "Their shots drop to the floor.",
   theme: "spells",
