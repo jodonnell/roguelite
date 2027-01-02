@@ -23,7 +23,6 @@ front. Outlines, light, sizes and colors are of one world, and nobody who waits 
 In The Floor of Two Minds I took out one Candleback. The first of a second group also stays away now if it would come unseen.
 
 ## In numbers (`player` bot, four heroes, 838 visits)
-
 | | rooms of 7c88690fe | as I found it | now |
 | --- | --- | --- | --- |
 | health lost in a visit | 4.1 ± 0.3 | 3.2 ± 0.3 | 3.0 ± 0.3 |
@@ -31,7 +30,7 @@ In The Floor of Two Minds I took out one Candleback. The first of a second group
 | times a wind-up was found hidden in another | 2477 | 2557 | 1511 |
 | of all steps, two or more wind up | 1.4% | 1.5% | 1.1% |
 
-So it is easier than the old rooms, by about a quarter. Most of that came with the new monsters, not from this job. No room is clearly harder.
+So it is about a quarter easier than the old rooms, mostly through the new monsters and not this job. No room is clearly harder.
 
 ## Left as it is
 - A Candleback that runs past a Crumbailiff still hides in it at times: most of what is left in the third row. Yolkels do so in heaps.
