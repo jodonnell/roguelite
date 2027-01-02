@@ -67,6 +67,7 @@ import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
 import { createRoomName } from "./roomName"
 import { createScreens } from "./screens"
+import type { TitleName } from "./pages/titles/asked"
 import { createSecretsView } from "./secrets"
 import { createTradeView } from "./seller"
 import { createShotsView } from "./shots"
@@ -120,6 +121,7 @@ export const createView = (
   { app, root }: Stage,
   hands: Hands,
   hasFamily: boolean,
+  title?: TitleName,
 ): View => {
   // What hurts comes first, so that its glass is painted before all else.
   const shots = createShotsView()
@@ -167,7 +169,7 @@ export const createView = (
   const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
-  const screens = createScreens(hands, hasFamily)
+  const screens = createScreens(hands, hasFamily, title)
   const iris = createIris()
   const gifts = createGiftsView()
   const cleared = createClearedWords()

@@ -14,6 +14,9 @@ import { pause } from "./pause"
 import { passagePlate } from "./passage"
 import type { Plate } from "./plate"
 import { title } from "./title"
+import { bellTitle } from "./titles/bell"
+import { climbTitle } from "./titles/climb"
+import { grinTitle } from "./titles/grin"
 import { upgradesPlate } from "./upgrades"
 import { wardrobePlate } from "./wardrobe"
 
@@ -36,6 +39,10 @@ export const plates = {
   ending: endingPlate,
   belfry: belfryPlate,
   homecoming: homecomingPlate,
+  // Titles to choose from: see `src/draw/pages/titles/`
+  titleBell: bellTitle,
+  titleClimb: climbTitle,
+  titleGrin: grinTitle,
 } satisfies Record<string, Plate>
 
 export type PlateName = keyof typeof plates
