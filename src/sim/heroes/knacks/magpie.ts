@@ -592,7 +592,7 @@ export const magpie: Knack<MagpieKnack> = {
   },
   hit(state, run, { foe, kind, isLight }) {
     if (!isLight) run.freeze = Math.max(run.freeze, OPEN_FREEZE)
-    if (kind === "swing") state.hover = HOVER_STEPS
+    if (kind === "swing" && !run.hero.isHigh) state.hover = HOVER_STEPS
     const debt = state.debts[foe.id]
     if (!debt || debt.blows === 0 || debt.rest > 0) return
     debt.blows -= 1

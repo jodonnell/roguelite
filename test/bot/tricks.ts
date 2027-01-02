@@ -38,8 +38,6 @@ export const imagine = (
     random,
     rooms,
     shots: clone([...friendly, ...shots]),
-    // What is only tried out isn't for a thought to change.
-    wild: undefined,
   }
 }
 
@@ -77,7 +75,6 @@ const copyOf = (run: Run): Run => {
     // It goes on by what it was after, and nobody's thoughts call it.
     hunter: null,
     lucky: null,
-    wild: undefined,
     // Several remember which stats they have changed. Copied at once, those are still
     // the same ones.
     ...clone({

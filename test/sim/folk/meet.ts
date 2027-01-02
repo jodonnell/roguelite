@@ -2,7 +2,7 @@ import type { FolkName } from "@/src/sim/folk"
 import type { Guest, Memory } from "@/src/sim/folk/folk"
 import { createGuest } from "@/src/sim/folk/guests"
 import { createMemory } from "@/src/sim/folk/memory"
-import type { Input } from "@/src/sim/input"
+import { type Input, UP_HEARS_STEPS } from "@/src/sim/input"
 import { launch } from "@/src/sim/shots"
 import type { Room, Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -48,10 +48,8 @@ export const meet = (
 
 export const press = (run: Run, key: keyof Input) => {
   play(run, {}, 30)
-  play(run, { [key]: true }, 1)
-  const { events } = run
-  play(run, {}, 1)
-  return events
+  const events = play(run, { [key]: true }, 1)
+  return [...events, ...play(run, {}, UP_HEARS_STEPS)]
 }
 
 /** All that it says until it wants an answer or is done, and what it offers. */

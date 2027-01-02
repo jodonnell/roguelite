@@ -1,5 +1,5 @@
 import { bricks, fan, shards, strips } from "../cuts"
-import { box, ellipse, limb } from "../shapes"
+import { arch, box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { at, beam, board, books, cells } from "./joinery"
@@ -16,7 +16,7 @@ const roofAt = (x: number) =>
 /** The front of the loft, with a round window that a giant's face would fill. */
 const gable = (cut: Cutter) => {
   cut(box(0, 0, at(64), at(16)), {
-    colors: ["#3a3a6c", "#403e72", "#363666", "#464276"],
+    colors: ["#b87c2c", "#c48838", "#a86e24", "#d09444"],
     light: (x, y) =>
       0.46 +
       0.12 *
@@ -39,29 +39,72 @@ const gable = (cut: Cutter) => {
     cut: shards(84, 9),
     lead: 6,
   })
-  // The moon, and a cat's ears before it. So the giant does have a cat.
   cut(ellipse(MOON.x + 34, MOON.y - 20, 88, 88, 30), {
     colors: ["#f0dca0", "#e8d090", "#f4e4b4"],
     light: 0.92,
-    unlit: 0.45,
+    unlit: 0.36,
     shines: true,
     cut: fan(MOON.x + 60, MOON.y, 7, [40]),
     lead: 5,
   })
-  cut(
-    cells([
-      30.6, 7.1, 30.7, 5.7, 31, 5.1, 30.95, 4.2, 31.5, 4.7, 32.1, 4.7, 32.65,
-      4.2, 32.6, 5.1, 32.9, 5.7, 33, 7.1,
-    ]),
-    { colors: ["#1a1634"], light: 0.2, lead: 4 },
-  )
+}
+
+/** The middle of the hole that the cat looks in by. */
+const HOLE = { x: 29, y: 16 }
+
+/** So the giant does have a cat, and only its eyes fit. */
+const cat = (cut: Cutter) => {
+  const { x, y } = HOLE
+  cut(arch(at(x), at(y), at(16), at(6.9)), {
+    ...BEAM,
+    light: 0.42,
+    cut: fan(at(x), at(y + 1), 26),
+    lead: 7,
+  })
+  cut(arch(at(x), at(y), at(14.8), at(6.3)), {
+    colors: ["#1c1838", "#221c40", "#181430"],
+    light: 0.3,
+    cut: shards(130, 8),
+    lead: 6,
+  })
   for (const way of [-1, 1]) {
-    cut(ellipse(at(31.8) + way * 17, at(5.35), 8, 6, 10), {
-      colors: ["#d8c468"],
-      light: 0.6,
-      lead: 2,
+    const [u, v] = [x + way * 3, y - 3.3]
+    // Each slants down to the nose, as eyes do that have seen a mouse.
+    const lid = cells([
+      u - way * 1.9,
+      v + 0.75,
+      u - way * 0.9,
+      v - 0.85,
+      u + way * 0.7,
+      v - 1.45,
+      u + way * 1.95,
+      v - 0.95,
+      u + way * 1.6,
+      v + 0.5,
+      u + way * 0.2,
+      v + 1.3,
+    ])
+    cut(lid, {
+      colors: ["#b8e040", "#c8e858", "#a4d038", "#e0e860"],
+      light: 0.94,
+      unlit: 0.16,
+      shines: true,
+      isSoft: true,
+      cut: fan(at(u), at(v), 11, [at(0.9)]),
+      lead: 6,
+    })
+    cut(ellipse(at(u), at(v - 0.05), at(0.34), at(1.2), 18), {
+      colors: ["#14102c"],
+      light: 0.2,
+      lead: 4,
     })
   }
+  cut(cells([x - 0.5, 14.6, x + 0.5, 14.6, x, 15]), {
+    colors: ["#e07c94"],
+    light: 0.56,
+    isSoft: true,
+    lead: 4,
+  })
 }
 
 const rafters = (cut: Cutter) => {
@@ -207,9 +250,9 @@ const parlor = (cut: Cutter) => {
 
 export const hungryLoft: Character = {
   hues: {
-    wall: ["#2e2c50", "#343056"],
+    wall: ["#a8742c", "#b48036"],
     column: ["#544a70"],
-    niche: ["#3c3a6a"],
+    niche: ["#9a6a2c"],
     deep: ["#1e1c3c", "#24203e"],
   },
   stone: ["#5e4048", "#684848", "#543a46", "#704e4c"],
@@ -224,6 +267,7 @@ export const hungryLoft: Character = {
   hasRoses: false,
   back(cut) {
     gable(cut)
+    cat(cut)
     rafters(cut)
     trunks(cut)
     parlor(cut)

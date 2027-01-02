@@ -26,7 +26,6 @@ export const createFinds = (at: number, random: number): Finds => ({
   bundles: [],
   seller: null,
   offer: null,
-  wasUp: false,
 })
 
 /** Puts a find into the bag. Nobody has the same one twice. */

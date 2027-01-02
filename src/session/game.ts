@@ -24,8 +24,6 @@ import {
 import { FIRST_HEIR, FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
-import { kinPlanFor, withLiving } from "@/src/sim/kin/family"
-import type { KinName } from "@/src/sim/kin/kin"
 import {
   affordable,
   buy,
@@ -49,7 +47,6 @@ import { readBack, writeDown } from "@/src/sim/writeDown"
 import type { Run } from "@/src/sim/state"
 import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import type { WildName } from "@/src/sim/wild/wild"
 import { type Buttons, NO_BUTTONS } from "./buttons"
 import { hurryOn, type Tale, taleOf } from "./belfry"
 import type { DebugChoice } from "./debug"
@@ -65,7 +62,6 @@ import {
   partBehind,
 } from "./places"
 import { OPENING } from "./opening"
-import type { Trying } from "./fun"
 import { createKeeper } from "./kept"
 import type { Recorder } from "./replay/recorder"
 import type { SaveStorage } from "./save"
@@ -210,12 +206,6 @@ type GameOptions = Readonly<{
   recorder?: Recorder
   /** The version of the rules, as a run that was kept goes on only by its own. */
   version?: string
-  /** An idea that is only tried out: see `src/sim/wild/`. */
-  wild?: WildName
-  /** An idea that is only tried out: see `src/sim/kin/`. */
-  kin?: KinName
-  /** An idea that is only tried out: see `src/sim/fun/`. */
-  fun?: Trying
 }>
 
 /** Presses don't count until a screen has been seen for this many steps. */
@@ -280,9 +270,6 @@ export const createGame = ({
   today = () => "2031-04-09",
   recorder,
   version = "",
-  wild,
-  kin,
-  fun,
 }: GameOptions): Game => {
   const keeper = createKeeper(storage, version)
   const loaded = keeper.load(seed)
@@ -345,16 +332,11 @@ export const createGame = ({
     reload()
     return false
   }
-  const heirsOf = (from: Legacy) => {
-    const heirs = drawHeirs(from, from.family.length, from.deeds)
-    return kin ? withLiving(heirs, from, kin) : heirs
-  }
+  const heirsOf = (from: Legacy) =>
+    drawHeirs(from, from.family.length, from.deeds)
   /** The three heirs, one of whom is sent next. */
   const showHeirs = () => {
-    const drawn = heirsOf(legacy)
-    const hero = fun?.hero
-    const heirs = hero ? drawn.map((heir) => ({ ...heir, hero })) : drawn
-    show({ name: "heirs", heirs, chosen: 0 })
+    show({ name: "heirs", heirs: heirsOf(legacy), chosen: 0 })
   }
 
   /** Starts a run that is played, and not only looked at. */
@@ -406,9 +388,6 @@ export const createGame = ({
       known: from.family.length > 0 ? from.folk : undefined,
       lore: from.lore,
       isBySmallDoor,
-      ...(wild && { wild }),
-      ...(kin && { kin: kinPlanFor(from, heir, kin) }),
-      ...(fun && { fun: fun.name }),
       ...more,
     })
   }

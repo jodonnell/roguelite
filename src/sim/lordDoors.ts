@@ -4,11 +4,10 @@ import { isLockedTo } from "./candles/keys"
 import { tellOf } from "./candles/candles"
 import type { Castle } from "./castle"
 import { CELL, cellAt, isStoneAt } from "./grid"
-import { TAKE_WAIT_STEPS } from "./hero"
 import type { RoomName } from "./rooms"
 import type { Door } from "./rooms/template"
 import type { Input } from "./input"
-import { NO_INPUT } from "./input"
+import { NO_INPUT, UP_HEARS_STEPS, UP_WAIT_STEPS } from "./input"
 import type { Room, Run } from "./state"
 import { calmBefore, isOnThreshold, rowsFor, sillOf } from "./threshold"
 
@@ -43,9 +42,9 @@ export type LordDoor = Door & {
 /** It opens for so long before one goes in, for who doesn't know its lord. */
 export const OPENING_STEPS = 56
 /** One can press the key a little too soon. */
-const ASKED_STEPS = 14
-/** First it hears whether the key was meant for a blow. */
-const HEARS_AFTER = 4
+const ASKED_STEPS = 18
+/** What else the key takes comes first, and it waits for that. */
+const HEARS_AFTER = UP_HEARS_STEPS + 1
 /** How far from its sill one may stand. */
 const OPENED_WITHIN = 4 * CELL
 /** Should something hold the hero up on its way in, it is there after so long. */
@@ -203,16 +202,17 @@ const rattle = (run: Run, door: LordDoor) => {
 const isAsked = (run: Run, door: LordDoor): boolean => {
   const { hero } = run
   const { attack, spell, conjure } = hero.held
+  const isForBlow = attack || spell || conjure || hero.isUpSpent
   if (!isOnThreshold(run.rooms[run.at], hero)) {
     Object.assign(door, { asked: 0, isThrown: false })
     return false
   }
   // What else is taken up here has heard of the key before, and used it up.
   if (hero.takeWait > 0) {
-    door.asked = ASKED_STEPS - TAKE_WAIT_STEPS + hero.takeWait + 1
+    door.asked = ASKED_STEPS - UP_WAIT_STEPS + hero.takeWait + 1
     if (hero.move === "hurt") door.isThrown = true
   }
-  if (attack || spell || conjure || run.finds.offer || run.folk.talk) {
+  if (isForBlow || run.finds.offer || run.folk.talk) {
     hero.takeWait = 0
     door.asked = 0
   }

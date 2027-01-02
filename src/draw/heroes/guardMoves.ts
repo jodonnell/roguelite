@@ -2,8 +2,11 @@ import type { Run } from "@/src/sim/state"
 import {
   type Change,
   downSwing,
+  holdBoth,
   type Moves,
   type Swing,
+  UPRIGHT,
+  uppercut,
   upSwing,
 } from "./moves"
 
@@ -48,11 +51,45 @@ const heavySwing: Swing = {
   ease: (part) => 1 - (1 - part) ** 6,
 }
 
-const SWINGS = [downSwing, upSwing, heavySwing]
+/** The same from as low as he gets, so that he nearly leaves the ground with it. */
+const heavyHigh: Swing = {
+  windup: {
+    lean: 0.1,
+    tall: 0.78,
+    bodyX: -8,
+    bodyY: 16,
+    bodyTurn: -0.2,
+    helmTurn: 0.12,
+    ...holdBoth(-40, -52, -4.2),
+  },
+  cuts: [
+    {
+      y: -14,
+      lean: -0.1,
+      tall: 1.16,
+      bodyX: 8,
+      helmY: -16,
+      helmTurn: -0.36,
+      ...holdBoth(14, -134, UPRIGHT),
+      nearLegX: 24,
+      nearLegY: 4,
+      nearLegTurn: 0.3,
+      farLegX: -20,
+      farLegY: 4,
+      farLegTurn: 0.4,
+    },
+  ],
+  ease: uppercut,
+}
 
-const swingOf = ({ hero, stats }: Run): Swing | null =>
-  // What goes up is seen to go up, as his weapon shows it.
-  stats.ownAttack && !hero.isHigh ? (SWINGS[hero.chain - 1] ?? null) : null
+const SWINGS = [downSwing, upSwing, heavySwing]
+const HEAVY = SWINGS.length
+
+const swingOf = ({ hero, stats }: Run): Swing | null => {
+  if (!stats.ownAttack) return null
+  if (hero.isHigh) return hero.chain === HEAVY ? heavyHigh : null
+  return SWINGS[hero.chain - 1] ?? null
+}
 
 /** The bell goes first, and he is behind it with all his weight. */
 const charging: Change = {
