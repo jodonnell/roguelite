@@ -295,7 +295,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   // The hand is out of it: it was only ever a glove.
   hushpuppet: {
     most: "sails",
-    but: { springs: ["button", "fingertip"], sinks: ["cuff"] },
+    but: { springs: ["button", "fingertip"], sinks: ["hem", "sleeve"] },
     apart: 3,
   },
   leaflet: {
