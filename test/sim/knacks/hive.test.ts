@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { Bee, BeekeeperKnack } from "@/src/sim/heroes/knacks/bees/bee"
 import { HEARS, HONEY_STEPS } from "@/src/sim/heroes/knacks/bees/bee"
+import { SETTLE_STEPS } from "@/src/sim/heroes/knacks/bees/guard"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -39,7 +40,8 @@ const facing = (away: number, stats: Partial<Stats> = {}) => {
   const [foe] = run.rooms[run.at].foes
   Object.assign(foe, { health: 1000, mood: "rest", moodSteps: -10_000 })
   standIn(foe).x = run.hero.x + away
-  play(run, {}, 1)
+  // Her bees come out of the hive, and settle.
+  play(run, {}, SETTLE_STEPS + 1)
   return { run, foe }
 }
 const knackOf = ({ hero }: Run) => hero.knack as BeekeeperKnack
