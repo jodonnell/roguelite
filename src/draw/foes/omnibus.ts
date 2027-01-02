@@ -544,18 +544,18 @@ const lives: Stirs = ({ foe, time, walked, ahead }) => {
       y: -lift(-1) * 15,
       x: isWalking ? -Math.sin(at) * 13 : 0,
     },
-    low: { turn: sway(0.5) * 0.03, y: -1 - breath(0), tall: -hop * 0.06 },
+    low: { turn: sway(0.5) * 0.03, y: -2 - breath(0) * 2, tall: -hop * 0.1 },
     middle: {
-      x: -sway(0.9) * 7 + slump * 13 + breath(0.4) * 2,
-      y: -2.5 - breath(0.7) * 3 - hop * 2,
-      turn: slump * 0.03,
+      x: -sway(0.9) * 7 + slump * 20 + breath(0.4) * 3,
+      y: -4.5 - breath(0.7) * 5 - hop * 4,
+      turn: slump * 0.05 + breath(0.8) * 0.012,
     },
     top: {
-      x: -sway(1.4) * 9 - slump * 22 - breath(0.9) * 3,
-      y: -1 - breath(1.4) * 3.5 + leafs * 3,
-      turn: -leafs * 0.13 - licks * 0.06 + sway(1.6) * 0.03 - slump * 0.05,
+      x: -sway(1.4) * 9 - slump * 34 - breath(0.9) * 4,
+      y: -2.5 - breath(1.4) * 5 + leafs * 3 - hop * 9,
+      turn: -leafs * 0.13 - licks * 0.06 + sway(1.6) * 0.03 - slump * 0.09,
     },
-    strap: { tall: 0.02 + breath(1.2) * 0.02 },
+    strap: { tall: 0.04 + breath(1.2) * 0.04, turn: slump * 0.07 },
     // Page after page runs past, and it follows each of them.
     ...Object.fromEntries(
       pageNames.map((name, i) => [

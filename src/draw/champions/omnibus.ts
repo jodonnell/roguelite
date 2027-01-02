@@ -44,7 +44,7 @@ export const omnibus = dress("omnibus", {
   parts: {
     laurels: {
       on: "top",
-      at: [78, -38],
+      at: [76, -54],
       isBehind: true,
       late: 0.12,
       hops: 0.4,

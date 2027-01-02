@@ -46,7 +46,7 @@ export const omnibus: Champion = {
   name: "The Complete Works",
   greeting: "In eleven volumes. Sit down.",
   size: 1.12,
-  crown: 44,
+  crown: 50,
   health: 3.8,
   chances: 3,
   gold: 50,
