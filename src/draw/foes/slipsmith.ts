@@ -711,7 +711,7 @@ const waits: Stirs = ({ time, walked, ahead }) => {
     can: {
       // All that is in it sloshes after it.
       turn:
-        going * (step * 0.13 + Math.sign(ahead) * 0.1) +
+        going * (step * 0.11 + Math.sign(ahead) * 0.05) +
         sway * 0.014 -
         sniffs * 0.07,
       // It goes high on its legs, and drops onto each of them.

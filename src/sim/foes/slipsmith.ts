@@ -99,7 +99,7 @@ const wait = (foe: Foe, run: Run) => {
 /** What sticks out of its body: from so far ahead to so far, and from so high to so high. */
 type Out = readonly [from: number, to: number, low: number, high: number]
 /** Its spout, as it stands. */
-const STANDS: Out = [-92, 78, 50, 224]
+const STANDS: Out = [-92, 70, 50, 224]
 /** And as it slides, or does what only a champion can. */
 const SLIDES: Out = [-116, 94, 50, 206]
 const SPOUT_UP: Out = [-108, 70, 50, 252]
