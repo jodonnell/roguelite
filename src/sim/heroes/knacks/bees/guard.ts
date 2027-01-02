@@ -17,13 +17,15 @@ import {
 } from "./bee"
 
 /*
- * Bees that are at home throw themselves between their keeper and a blow. Those
+ * Bees that have settled at home throw themselves between their keeper and a blow. Those
  * that it knocks out lie there until she picks them up. But if there is honey of hers on
  * whoever struck, they can smell who it was, and go for it as one.
  */
 
-/** So many make a wall. With fewer at home she has to look out for herself. */
-const BEES_TO_GUARD = 3
+/** So many make a wall. With fewer that have settled she has to look out for herself. */
+export const BEES_TO_GUARD = 3
+/** Who has just come home still buzzes about, so whoever never rests goes without them. */
+export const SETTLE_STEPS = 30
 const SAFE_STEPS = 40
 const GUARD_FREEZE = 6
 const DOWN_STEPS = 270
@@ -65,21 +67,26 @@ const rouse = (
   return true
 }
 
+/** Those that would throw themselves in the way now. The ones that carry her are home too. */
+export const settledIn = ({ bees, lift }: BeekeeperKnack): Bee[] =>
+  bees.filter(
+    ({ task, taskSteps }) =>
+      taskSteps >= SETTLE_STEPS &&
+      (task === "home" || (task === "carry" && lift?.foe === null)),
+  )
+
 export const guard = (state: BeekeeperKnack, run: Run, harm: Harm): boolean => {
   const { hero } = run
   if (isWhirled(state) && harm.by !== "spikes") return true
-  // Those that carry her are at home too, and let go of her for it.
-  const isFlown = state.lift?.foe === null
-  const home = state.bees.filter(
-    ({ task }) => task === "home" || (isFlown && task === "carry"),
-  )
+  const settled = settledIn(state)
   // What she runs into herself, nobody can keep from her.
-  if (harm.by === "spikes" || home.length < BEES_TO_GUARD) return false
-  if (isFlown) {
+  if (harm.by === "spikes" || settled.length < BEES_TO_GUARD) return false
+  // Who carries her lets go of her for it.
+  if (state.lift?.foe === null) {
     letGo(state)
     startMove(hero, "free")
   }
-  const all = home.slice(0, BEES_TO_GUARD)
+  const all = settled.slice(0, BEES_TO_GUARD)
   if (!rouse(state, run, all, harm)) {
     const away = hero.x < harm.fromX ? -1 : 1
     all.forEach((bee, i) => {

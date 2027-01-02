@@ -24,7 +24,7 @@ export const OVER_STEPS = 100
  * a row of attacks, somebody has sent a little one home to him, or he has come down
  * beside the scales, and stands in the floor up to his belly.
  */
-export const DISTRACTED = { spent: 80, hugs: 84, stuck: 110 } as const
+export const DISTRACTED = { spent: 60, hugs: 68, stuck: 110 } as const
 export const isDistraction = (
   attack: string,
 ): attack is keyof typeof DISTRACTED => attack in DISTRACTED
