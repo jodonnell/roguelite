@@ -231,7 +231,7 @@ export const eiderdowager: FoeKind = {
   ...PLUMP,
   health: HEALTH,
   weight: 40,
-  touch: 29,
+  touch: 26,
   gold: 220,
   isBoss: true,
   flies: true,

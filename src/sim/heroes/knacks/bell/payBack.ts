@@ -17,7 +17,7 @@ import { stun, tell } from "./light"
  */
 
 /** What he gives back for each point of harm, as a part of a blow of his own. */
-export const PAID_PART = 0.34
+export const PAID_PART = 0.5
 const PAID_PUSH = 1.9
 const PAID_FREEZE = 12
 /** For how long whoever gets it back reels, a lord too, and what blows on it count for. */

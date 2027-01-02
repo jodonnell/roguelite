@@ -392,7 +392,7 @@ export const tallboyar: FoeKind = {
   health: HEALTH,
   weight: 1000,
   fury: ({ cracks }) => FURY[cracks],
-  touch: 24,
+  touch: 20,
   gold: 220,
   isBoss: true,
   flies: true,
