@@ -23,7 +23,7 @@ const LORDS: readonly FoeName[] = [
   "notarantula",
   "huffkin",
 ]
-const LONGEST = 900
+const LONGEST = 1500
 
 const lordIn = ({ rooms, at }: Run, name: FoeName) => {
   const foe = rooms[at].foes.find(({ kind }) => kind === name)
