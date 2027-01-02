@@ -3,6 +3,7 @@ import {
   type Body,
   createBody,
   dropThrough,
+  isClear,
   isLedgeAhead,
   moveBody,
 } from "@/src/sim/body"
@@ -139,6 +140,15 @@ describe("a slope", () => {
       expect(body.y).toBeLessThanOrEqual(groundAt(body.x) + 0.01)
     }
     expect(body.x).toBeGreaterThan(CREST)
+  })
+
+  it("has no room in it, from its foot up", () => {
+    for (let x = FOOT - 30; x < FOOT; x += 5) {
+      const isClearAt = (y: number) => isClear(createBody(x, y, 40, 50), hill)
+      expect(isClearAt(groundAt(x))).toBe(true)
+      expect(isClearAt(groundAt(x) - 10)).toBe(true)
+      expect(isClearAt(groundAt(x) + 2)).toBe(false)
+    }
   })
 
   it("isn't a ledge, but where it ends in the air is one", () => {

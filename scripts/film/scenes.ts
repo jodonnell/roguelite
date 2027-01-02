@@ -44,10 +44,12 @@ import { lordFilms } from "./lords"
 import { lowSecretScenes } from "./lowSecrets"
 import { luckyFilms } from "./luckyOne"
 import { magpieFilms } from "./magpie"
+import { meetFilms } from "./meets"
 import { mendFilms } from "./mends"
 import { millerScenes } from "./miller"
 import { moveFilms } from "./moves"
 import { notarantulaFilms } from "./notarantula"
+import { oomphFilms } from "./oomph"
 import { openFilms } from "./open"
 import { paceFilms } from "./pace"
 import { partFiveFilms } from "./partFive"
@@ -70,6 +72,7 @@ import { answerFilms } from "./twoAnswers"
 import { underRoofFilms } from "./underRoof"
 import { warhorseFilms } from "./warhorse"
 import { warningFilms } from "./warnings"
+import { wayBackFilms } from "./wayBack"
 import { wildFilms } from "./wild"
 import { wildFights } from "./wildFight"
 
@@ -128,10 +131,12 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...lordIdeaFilms,
   ...lowSecretScenes,
   ...luckyFilms,
+  ...meetFilms,
   ...mendFilms,
   ...millerScenes,
   ...moveFilms,
   ...notarantulaFilms,
+  ...oomphFilms,
   ...openFilms,
   ...paceFilms,
   ...partFiveFilms,
@@ -151,6 +156,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...treeFilms,
   ...warhorseFilms,
   ...warningFilms,
+  ...wayBackFilms,
   ...wildFights,
   ...wildFilms,
   ...witchScenes,

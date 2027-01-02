@@ -5,7 +5,7 @@ const RAYS = 16
 
 /** An old moon of silver, with a ring of rays, and a diadem that slips. */
 export const moonbob = dress("moonbob", {
-  crown: "diadem",
+  crown: "cap",
   colors: {
     "#d88a2c": SILVER,
     "#fff0a0": "#fdf6e0",
@@ -38,7 +38,8 @@ export const moonbob = dress("moonbob", {
         }
       }),
     },
-    diadem: {
+    // Instead of its nightcap.
+    cap: {
       on: "moon",
       at: [14, -46],
       late: 0.15,
@@ -60,7 +61,7 @@ export const moonbob = dress("moonbob", {
     },
   },
   poses: {
-    rest: { pose: { diadem: { turn: 0.3, y: 6, x: 6 } } },
+    rest: { pose: { cap: { turn: 0.3, y: 6, x: 6 } } },
   },
   fits: 0.93,
   glow: { color: "#8a5ae8", floor: "#d8d0ff" },

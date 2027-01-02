@@ -1,8 +1,10 @@
 import { expect, type Page, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
+import { drawNothing } from "./drawing"
 import { errorsOf } from "./errors"
 import { hurry } from "./hurry"
 import { bringOldFamily } from "./oldFamily"
+import { paintPages } from "./paintPages"
 import { pressUntil } from "./press"
 
 declare const game: Game
@@ -41,6 +43,9 @@ test("a run goes on from the last door after the page was closed", async ({
   // longest of the other tests paints beside it.
   test.setTimeout(75_000)
   const errors = errorsOf(page)
+  // Nobody looks at the picture here. Without this it took 58 of its seconds once.
+  await drawNothing(page)
+  await paintPages(page, [])
   await hurry(page)
   await bringOldFamily(page, 5)
   await open(page)

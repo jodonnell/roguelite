@@ -24,6 +24,7 @@ import {
   settle,
   shake,
   sound,
+  SWELLS,
   thud,
   type Turn,
   yields,
@@ -40,22 +41,23 @@ const CELL_AHEAD = 60
 const NEAREST = 300
 const FARTHEST = 400
 
+const BARGE_WINDUP = 58
 const BARGE_SPEED = 18
 /** For the end of a wind-up he no longer turns: it is seen where he will go. */
-const AIMED_STEPS = 10
+const AIMED_STEPS = 22
 
 /** From here on she hops over him, if she knows by now that he runs into her. */
 const HOPS_WITHIN = 270
 
-const PUFFS = 3
-const PUFFS_APART = 19
-const PUFF_SPEED = 8.5
+export const PUFFS = 3
+export const PUFFS_APART = 26
+const PUFF_SPEED = 6.4
 /** Once they are weakened, he has more to cough up. */
-const ROUSED = { puffs: 4, apart: 19, speed: 9.5 }
+const ROUSED = { puffs: 4, apart: PUFFS_APART, speed: 7.2 }
 
 const PUMPS = 3
 /** A jump takes less than that, so each wave can be jumped by itself. */
-const PUMPS_APART = 52
+export const PUMPS_APART = 62
 
 /** How low he squats with her on his back. */
 const SQUAT = 86
@@ -88,8 +90,8 @@ const pump = (foe: Foe, run: Run) => {
   const boxes = [boxOf(foe), ...(other ? [boxOf(other)] : [])]
   const left = Math.min(...boxes.map((box) => box.left))
   const right = Math.max(...boxes.map((box) => box.right))
-  sound(run, -1, { x: left, y: foe.y })
-  sound(run, 1, { x: right, y: foe.y })
+  sound(run, -1, { x: left, y: foe.y }, "groan", SWELLS)
+  sound(run, 1, { x: right, y: foe.y }, "groan", SWELLS)
   run.events.push({ type: "pump", x: other?.x ?? foe.x, y: foe.y - HEIGHT })
 }
 
@@ -119,11 +121,12 @@ const TURNS: Readonly<Record<string, Turn>> = {
    * from above stops him.
    */
   barge: {
-    windupSteps: 44,
-    restSteps: 44,
+    windupSteps: BARGE_WINDUP,
+    restSteps: 76,
     windup(foe, run) {
       settle(foe)
-      if (foe.moodSteps < 44 * paceOf(foe) - AIMED_STEPS) turnToHero(foe, run)
+      if (foe.moodSteps < BARGE_WINDUP * paceOf(foe) - AIMED_STEPS)
+        turnToHero(foe, run)
     },
     strike(foe, run) {
       settle(foe)
@@ -155,8 +158,8 @@ const TURNS: Readonly<Record<string, Turn>> = {
    * the two quarrel, and whoever comes down on him from above stops him.
    */
   puffs: {
-    windupSteps: 42,
-    restSteps: 36,
+    windupSteps: 54,
+    restSteps: 70,
     strike(foe, run) {
       settle(foe)
       foe.vx = 0
@@ -183,8 +186,8 @@ const TURNS: Readonly<Record<string, Turn>> = {
   },
   /** Pumps her three times. Jump each wave as it comes. */
   chord: {
-    windupSteps: 48,
-    restSteps: 46,
+    windupSteps: 60,
+    restSteps: 84,
     approach: gather,
     strike(foe, run) {
       settle(foe)
@@ -204,14 +207,14 @@ const TURNS: Readonly<Record<string, Turn>> = {
   /** Shoots her up to the ceiling, and has no wind left. */
   skylark: {
     windupSteps: 54,
-    restSteps: 50,
+    restSteps: 84,
     approach: gather,
     strike: ({ moodSteps }) => moodSteps > 3,
   },
   /** Hops about on what is left of her. Run under him. */
   pogo: {
-    windupSteps: 46,
-    restSteps: 50,
+    windupSteps: 56,
+    restSteps: 80,
     strike(foe, run) {
       if (foe.moodSteps === 1) Object.assign(foe, { aimX: 0, aimY: 0 })
       settle(foe)

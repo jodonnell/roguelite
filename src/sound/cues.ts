@@ -72,6 +72,11 @@ export type Cue = Readonly<
         /** Whose own weapon it was, or null if something else has hit. */
         hero: HeroName | null
       })
+    /**
+     * The blow of this step is a large one, or the last of a room, or it was struck on a
+     * lord that lies open. It comes before the blow itself. See `src/session/oomph.ts`.
+     */
+    | { type: "heavyBlow"; what: "large" | "last" | "gong" }
     /** It waits. This comes again and again, and `beat` counts it. */
     | (Voiced & {
         type: "foeIdle"

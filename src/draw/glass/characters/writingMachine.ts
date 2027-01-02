@@ -41,8 +41,8 @@ export const writingMachine: Character = {
     // The letter, as far as it has got
     slab(cut, [7.4, 0, 24.6, 9.6], {
       colors: PAPER,
-      light: glow(16, 3, 10, 0.36, 0.56),
-      unlit: 0.46,
+      light: glow(16, 3, 10, 0.24, 0.38),
+      unlit: 0.56,
       cut: strips(Math.PI / 2, 74),
       inner: 1.6,
     })
@@ -98,10 +98,31 @@ export const writingMachine: Character = {
         lead: 6,
       })
       // The spools of the ribbon
-      cut(ellipse(at(x(13)), at(12.6), at(1.3), at(1.3), 28), {
+      const [u, v] = [at(x(12.6)), at(12.2)]
+      cut(ellipse(u, v, at(2.15), at(2.15), 36), {
         colors: BRASS,
-        light: 0.46,
-        cut: fan(at(x(13)), at(12.6), 9, [at(0.5)]),
+        light: 0.5,
+        cut: fan(u, v, 20),
+        lead: 6,
+      })
+      // One is full of ink still, and the other has given all that it had.
+      cut(ellipse(u, v, at(1.75), at(1.75), 32), {
+        colors:
+          side < 0
+            ? ["#7a8cf4", "#9a7cec", "#68a4f8"]
+            : ["#ffc45a", "#ffd680", "#f8a84e"],
+        light: 0.9,
+        unlit: 0.4,
+        shines: true,
+        cut: fan(u, v, 9, [at(0.9)]),
+        lead: 5,
+        inner: 3,
+      })
+      cut(ellipse(u, v, at(0.5), at(0.5), 16), {
+        colors: STEEL,
+        light: 0.5,
+        cut: fan(u, v, 3),
+        lead: 4,
       })
     }
     // The bell at the end of the line

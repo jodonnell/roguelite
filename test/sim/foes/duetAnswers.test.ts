@@ -90,7 +90,7 @@ describe("the pair learns", () => {
     pipe.moodSteps = 0
     let hasQuarrelled = false
     let isWary = false
-    for (let i = 0; i < 90 && !hasQuarrelled; i += 1) {
+    for (let i = 0; i < 150 && !hasQuarrelled; i += 1) {
       placeHero(run, 5 * CELL)
       run.hero.safeSteps = 100
       const events = play(run, {}, 1)
@@ -342,4 +342,17 @@ describe("each hero's knack has its moment with the pair", () => {
     play(run, {}, 160, () => pipe.attack === "flat")
     expect(stateOf(pipe)).toBe("rest flat")
   })
+})
+
+it("Huffkin harms nobody who touches him while he only stands and coughs", () => {
+  const run = inFight()
+  const bellows = begin(run, "huffkin", "puffs")
+  playUntil(run, () => bellows.mood === "strike")
+  run.shots = []
+  // Right in him, where his first ball of dust comes out on the other side.
+  placeHero(run, bellows.x)
+  play(run, {}, 1)
+  run.shots = []
+  play(run, {}, 6)
+  expect(isUnhurt(run)).toBe(true)
 })

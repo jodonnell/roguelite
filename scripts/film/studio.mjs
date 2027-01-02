@@ -58,6 +58,19 @@ export const openStudio = async ({ root, out, page: path, size }) => {
       const pictures = `${folder}/%04d.jpg`
       spawnSync("ffmpeg", from.concat(pictures, made, `${folder}.mp4`))
     },
+    /** Gives the clip of a folder its sound: 16 bits for the left ear and the right one. */
+    async sing({ folder, sides }) {
+      const [left, right] = sides.map((side) => Buffer.from(side, "base64"))
+      const both = Buffer.alloc(left.length * 2)
+      for (let i = 0; i < left.length; i += 2) {
+        left.copy(both, i * 2, i, i + 2)
+        right.copy(both, i * 2 + 2, i, i + 2)
+      }
+      const clip = `${folder}.mp4`
+      const from = `-y -loglevel error -i ${clip} -f s16le -ar 44100 -ac 2 -i -`
+      const made = `-c:v copy -c:a aac -b:a 160k -shortest ${folder}-heard.mp4`
+      spawnSync("ffmpeg", `${from} ${made}`.split(" "), { input: both })
+    },
     async picture({ page, file, steps }) {
       await writeFile(file, await pictureOf(page, steps))
     },

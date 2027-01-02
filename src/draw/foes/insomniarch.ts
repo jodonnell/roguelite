@@ -5,13 +5,14 @@ import {
   between,
   line,
   ring,
+  round,
   spot,
   type Stroke,
   wash,
 } from "../glass/brush"
 import { lampEye } from "../glass/gaze"
-import type { Glass } from "../glass/paintPart"
-import { limb, soften } from "../glass/shapes"
+import type { Glass, Shape } from "../glass/paintPart"
+import { limb, soften, starOf } from "../glass/shapes"
 import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
 
@@ -28,6 +29,7 @@ const MASK = "#3c2a86"
 const BEARD = "#f6efe4"
 const CAP = "#7c62cc"
 const NIGHT = "#1a0a2c"
+const VELVET = "#5a4ac8"
 const LEAD = { outer: 7 }
 
 const flannel = (strokes: readonly Stroke[] = [], round = 24) => ({
@@ -65,8 +67,8 @@ const skirt: Glass = [
         ...between(
           [-30, -196, -52, -100, -76, -30],
           [30, -196, 54, -100, 78, -30],
-          6,
-          (points) => line(points, 3, { strength: 0.5 }),
+          4,
+          (points) => line(points, 3, { strength: 0.4 }),
         ),
         wash([-96, -30, -40, -22, 20, -24, 92, -28], 16, 0.35),
         ...[-78, -40, 0, 42, 80].map((x, i) =>
@@ -100,30 +102,91 @@ const foot: Glass = [
   },
 ]
 
+/** His mantle: of velvet as blue as the night, with the stars that he has counted. */
+const mantle = (
+  points: readonly number[],
+  stars: readonly (readonly [number, number, number])[],
+  folds: readonly (readonly number[])[],
+): Shape => ({
+  points: soften(points),
+  colors: [VELVET],
+  light: 1.3,
+  ...LEAD,
+  painted: {
+    deep: "#1e1262",
+    high: "#b8a8ff",
+    round: 18,
+    hatch: 0.08,
+    strokes: [
+      ...folds.map((fold) => line(fold, 3.4, { strength: 0.6 })),
+      ...stars.map(([x, y, size]) =>
+        spot(starOf(x, y, size, size * 0.42, 5), "#ffe08a"),
+      ),
+    ],
+  },
+})
+/** Fur, as kings have it, with the tail of a moth here and there. */
+const ermine = (
+  points: readonly number[],
+  tails: readonly number[],
+): Shape => ({
+  points: soften(points),
+  colors: [BEARD],
+  light: 1.3,
+  outer: 5,
+  painted: {
+    deep: "#7a68c0",
+    high: "#fffdf2",
+    round: 8,
+    strokes: Array.from({ length: tails.length / 2 }, (_, i) =>
+      spot(round(tails[i * 2], tails[i * 2 + 1], 2.8, 5), "#2a1a5c"),
+    ),
+  },
+})
+
 /** All of him above his belt. He bends down there. */
 const chest: Glass = [
   {
     points: soften([
-      -44, 8, -50, -30, -46, -84, -34, -128, 0, -140, 34, -128, 46, -84, 50,
-      -30, 44, 8, 0, 14,
+      -40, 10, -44, -40, -34, -124, 0, -138, 34, -124, 44, -40, 40, 10, 0, 16,
     ]),
-    colors: [GOWN, "#a6bdea"],
+    colors: [GOWN],
     light: 1.25,
-    cut: alongLines([4, -144, 8, -60, 4, 16]),
-    inner: 3.4,
     ...LEAD,
     painted: flannel(
-      [
-        line([4, -126, 8, -60, 5, 8], 3),
-        ...[-104, -74, -44, -14].map((y) =>
-          spot(ring(15, y, 4.4).slice(0, 24), "#ffd878"),
-        ),
-        line([-30, -100, -34, -50, -28, 0], 3, { strength: 0.5 }),
-        line([-44, 2, 0, 8, 44, 2], 5, { paint: "#ffd878", width: [5] }),
-      ],
+      [-64, -38, -12].map((y) => spot(round(17, y, 4.8), "#ffd878")),
       26,
     ),
   },
+  mantle(
+    [26, -134, 46, -116, 56, -70, 66, -14, 64, 18, 36, 24, 34, -30, 30, -90],
+    [
+      [47, -54, 6],
+      [52, -8, 7],
+    ],
+    [],
+  ),
+  ermine([32, 14, 50, 15, 67, 9, 70, 25, 52, 33, 33, 31], [43, 24, 57, 22]),
+  mantle(
+    [
+      -8, -142, -36, -130, -54, -98, -64, -50, -72, -12, -72, 18, -44, 26, -8,
+      24, -4, -24, 2, -84,
+    ],
+    [
+      [-46, -76, 6],
+      [-24, -48, 8],
+      [-54, -24, 7],
+      [-20, 0, 5],
+    ],
+    [
+      [-34, -116, -46, -60, -50, 14],
+      [-14, -108, -20, -50, -22, 16],
+    ],
+  ),
+  ermine(
+    [-76, 9, -44, 17, -4, 14, -3, 32, -42, 36, -78, 27],
+    [-62, 21, -42, 27, -21, 25],
+  ),
 ]
 
 /** A wide sleeve, and a hand that holds on. */
@@ -158,47 +221,65 @@ const arm: Glass = [
 const head: Glass = [
   {
     points: soften([
-      -30, -50, 0, -60, 30, -50, 38, -24, 56, -8, 50, 6, 36, 4, 30, 24, 0, 34,
-      -26, 22, -36, -12,
+      -38, -60, 0, -72, 38, -62, 46, -32, 66, -12, 64, 6, 46, 6, 36, 28, 0, 38,
+      -34, 26, -46, -14,
     ]),
     colors: [SKIN],
-    light: 1.25,
+    light: 1.32,
     ...LEAD,
     painted: {
       deep: SKIN_DEEP,
       high: GOWN_HIGH,
       round: 18,
+      depth: 0.6,
       strokes: [
         // Bags under the mask, one for each hundred years.
-        line([-20, -2, -8, 4, 4, 0], 2.6, { strength: 0.7 }),
-        line([-18, 5, -8, 10, 3, 6], 2.4, { strength: 0.5 }),
-        line([44, 2, 50, -2, 50, -8], 2.4),
+        line([-26, -4, -11, 4, 5, -1], 3, { strength: 0.7 }),
+        line([-23, 5, -10, 12, 4, 6], 2.8, { strength: 0.5 }),
+        // His nose has a cold, from all the drafts that he hears.
+        wash([60, -6, 64, 2], 10, 0.5, "#f08aa0"),
+        line([54, 4, 61, 0, 62, -7], 2.8),
       ],
     },
   },
 ]
 
-/** His beard hangs, as all of him would like to. */
+/** His beard has grown for three hundred nights and as many years. It hangs to his belt. */
 const beard: Glass = [
   {
     points: soften([
-      -30, -6, -8, 4, 12, 2, 40, -8, 34, 20, 24, 52, 10, 88, -2, 62, -12, 74,
-      -18, 44, -30, 24,
+      -40, -12, -22, 0, 4, 4, 28, 0, 48, -8, 46, 22, 36, 54, 40, 84, 22, 112,
+      24, 134, 6, 148, -4, 130, -14, 112, -12, 92, -28, 70, -30, 36, -42, 16,
     ]),
-    colors: [BEARD],
-    light: 1.3,
+    colors: [BEARD, "#dfe2ff"],
+    light: 1.38,
+    cut: alongLines([2, -6, -4, 50, 12, 96, 8, 156]),
+    inner: 3,
     ...LEAD,
     painted: {
       deep: "#7a68c0",
       high: "#fffdf2",
       round: 14,
+      depth: 0.6,
       strokes: [
-        line([-16, 6, -14, 34, -12, 62], 2.6, { strength: 0.6 }),
-        line([4, 8, 8, 40, 9, 74], 2.6, { strength: 0.6 }),
-        line([24, 4, 22, 28, 18, 50], 2.6, { strength: 0.6 }),
+        line([-24, 8, -18, 44, -8, 78, -4, 112], 3, { strength: 0.5 }),
+        line([20, 8, 20, 44, 24, 76, 14, 120], 3, { strength: 0.5 }),
       ],
     },
   },
+  // And his moustache lies over it, in two waves.
+  ...([-1, 1] as const).map((side) => ({
+    points: limb(
+      [
+        10, -4, 10 + side * 16, -4, 10 + side * 32, 6, 10 + side * 46, 2,
+      ], // prettier-ignore
+      [6, 9, 7, 2],
+    ),
+    colors: [BEARD],
+    light: 1.45,
+    outer: 4,
+    painted: { deep: "#7a68c0", high: "#fffdf2", round: 6 },
+  })),
 ]
 
 const mouth = (wide: number, high: number): Glass => [
@@ -215,8 +296,8 @@ const mouth = (wide: number, high: number): Glass => [
 const maskWith = (strokes: readonly Stroke[], more: Glass = []): Glass => [
   {
     points: soften([
-      -38, -14, -12, -17, 4, -10, 20, -17, 44, -12, 42, 10, 24, 15, 6, 6, -14,
-      15, -37, 9,
+      -48, -17, -16, -22, 5, -13, 24, -22, 54, -15, 52, 13, 31, 20, 8, 8, -17,
+      20, -47, 12,
     ]),
     colors: [MASK],
     light: 1.15,
@@ -226,31 +307,31 @@ const maskWith = (strokes: readonly Stroke[], more: Glass = []): Glass => [
   ...more,
 ]
 const lid = (x: number, bow: number): Stroke[] => [
-  line([x - 12, -1, x, bow, x + 12, -1], 4.6, {
-    paint: "#ffd878",
-    width: [2.4, 5, 2.4],
+  line([x - 15, -1, x, bow, x + 15, -1], 5.6, {
+    paint: "#ffe08a",
+    width: [3, 6, 3],
   }),
-  ...[-8, 0, 8].map((aside) =>
+  ...[-10, 0, 10].map((aside) =>
     line(
-      [x + aside, bow * 0.7, x + aside * 1.35, bow * 0.7 + Math.sign(bow) * 6],
-      2.6,
-      { paint: "#ffd878", width: [2.6] },
+      [x + aside, bow * 0.7, x + aside * 1.35, bow * 0.7 + Math.sign(bow) * 8],
+      3,
+      { paint: "#ffe08a", width: [3] },
     ),
   ),
 ]
-const SLEEPS = maskWith([...lid(-15, 6), ...lid(23, 6)])
+const SLEEPS = maskWith([...lid(-19, 7), ...lid(29, 7)])
 const CROSS = maskWith([
-  line([-27, -7, -14, -1, -4, 5], 5.4, { paint: "#ff7a3a", width: [5] }),
-  line([35, -7, 22, -1, 12, 5], 5.4, { paint: "#ff7a3a", width: [5] }),
+  line([-36, -9, -18, -1, -4, 7], 7, { paint: "#ff7a3a", width: [6.5] }),
+  line([45, -9, 28, -1, 14, 7], 7, { paint: "#ff7a3a", width: [6.5] }),
 ])
-const SMILES = maskWith([...lid(-15, -6), ...lid(23, -6)])
+const SMILES = maskWith([...lid(-19, -7), ...lid(29, -7)])
 /** It has slipped, and there is somebody under it. */
-const SLIPPED = maskWith(lid(-15, 6), [
+const SLIPPED = maskWith(lid(-19, 7), [
   ...lampEye(
     {
-      x: 24,
+      x: 30,
       y: -1,
-      size: 11,
+      size: 14,
       color: "#ffc23a",
       high: "#fff8c0",
       inward: -1,
@@ -264,32 +345,28 @@ const SLIPPED = maskWith(lid(-15, 6), [
 const cap: Glass = [
   {
     points: soften([
-      -36, 4, -34, -26, -16, -50, -44, -62, -78, -48, -92, -22, -102, -30, -90,
-      -66, -52, -90, -4, -84, 26, -50, 36, -22, 36, 4,
+      -44, 8, -43, -22, -30, -48, -52, -52, -76, -38, -86, -8, -98, -14, -94,
+      -50, -64, -78, -20, -80, 22, -60, 42, -26, 46, 6, 0, 0,
     ]),
     colors: [CAP, "#9a84e0"],
-    light: 1.2,
-    cut: alongLines(
-      [-40, -24, 0, -32, 40, -22],
-      [-30, -96, -22, -66, -16, -44],
-      [-62, -96, -62, -40],
-    ),
+    light: 1.25,
+    cut: alongLines([-34, -90, -32, -66, -28, -44]),
     inner: 3.2,
     ...LEAD,
     painted: {
       deep: "#2c1470",
       high: "#efe2ff",
-      round: 14,
+      round: 15,
       strokes: [
-        line([-34, -2, 0, -9, 34, -2], 4, { paint: "light" }),
-        wash([-30, -20, 0, -30, 30, -18], 9, 0.35),
+        line([-18, -66, 10, -56, 28, -32], 6, { paint: "light" }),
+        line([-36, -30, -26, -18, -24, -4], 3, { strength: 0.6 }),
       ],
     },
   },
   {
-    points: ring(-97, -20, 12).slice(0, 24),
+    points: round(-93, -4, 14),
     colors: ["#ffd878"],
-    light: 1.35,
+    light: 1.45,
     outer: 5,
     painted: brass([], 8),
   },
@@ -297,21 +374,22 @@ const cap: Glass = [
 const crown: Glass = [
   {
     points: [
-      -32, 6, -38, -22, -20, -8, -12, -32, 2, -9, 16, -33, 22, -9, 40, -24, 34,
-      6, 2, 11,
+      -42, 8, -50, -28, -27, -10, -16, -41, 2, -12, 21, -42, 29, -12, 51, -30,
+      44, 8, 2, 14,
     ],
     colors: [BRASS],
     isSharp: true,
-    light: 1.35,
+    light: 1.45,
     outer: 5.5,
-    painted: brass(
-      [
-        line([-30, 1, 2, 6, 32, 1], 3),
-        ...[-16, 2, 20].map((x) => spot(ring(x, -1, 3.4).slice(0, 24), CAP)),
-      ],
-      8,
-    ),
+    painted: brass([line([-38, 1, 2, 8, 41, 1], 3)], 9),
   },
+  ...[-22, 2, 26].map((x) => ({
+    points: round(x, -2, 5, 6),
+    colors: ["#7ab8ff"],
+    light: 1.6,
+    outer: 2.6,
+    painted: { deep: "#3a4ad0", high: "#f0fbff" },
+  })),
 ]
 
 /** An ear of brass. What it hears goes in at the wide end, and never comes out. */
@@ -393,11 +471,11 @@ export const insomniarch: FoeGlass = {
       late: 0.1,
       looks: { idle: WHOLE },
     },
-    head: { isLost: true, on: "torso", at: [4, -158], late: 0.05, glass: head },
+    head: { isLost: true, on: "torso", at: [6, -146], late: 0.05, glass: head },
     beard: {
       isLost: true,
       on: "head",
-      at: [8, 12],
+      at: [8, 18],
       late: 0.3,
       points: Math.PI / 2,
       glass: beard,
@@ -405,7 +483,7 @@ export const insomniarch: FoeGlass = {
     mouth: {
       isLost: true,
       on: "head",
-      at: [22, 16],
+      at: [20, 28],
       looks: {
         idle: mouth(7, 4),
         windup: mouth(11, 7),
@@ -419,7 +497,7 @@ export const insomniarch: FoeGlass = {
     mask: {
       isLost: true,
       on: "head",
-      at: [2, -20],
+      at: [4, -25],
       looks: {
         idle: SLEEPS,
         windup: CROSS,
@@ -431,12 +509,13 @@ export const insomniarch: FoeGlass = {
         "rest doze": SMILES,
       },
     },
-    cap: { isLost: true, on: "head", at: [0, -44], late: 0.12, glass: cap },
-    crown: { isLost: true, on: "head", at: [6, -46], hops: 0.3, glass: crown },
+    cap: { isLost: true, on: "head", at: [0, -52], late: 0.12, glass: cap },
+    crown: { isLost: true, on: "head", at: [4, -56], hops: 0.3, glass: crown },
     nearHorn: {
       isLost: true,
       on: "head",
-      at: [0, -26],
+      at: [-5, -37],
+      isBehind: true,
       late: 0.06,
       looks: { idle: WHOLE, dented: DENTED },
       wears: ({ cracks }) => (cracks > 1 ? "dented" : "idle"),

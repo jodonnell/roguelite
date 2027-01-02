@@ -11,6 +11,7 @@ import { type Glass, sizeOf } from "../glass/paintPart"
 import { createPart, createRibbon, type Part } from "../glass/part"
 import { createSpill, type Glow } from "../glass/spill"
 import { OPEN_LIGHT } from "../open/sign"
+import type { Pressed } from "../oomph/body"
 import { createPoser, type Ease, easeOut } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
@@ -425,6 +426,8 @@ export type FoeFigure = Readonly<{
   /** A blow that did little or nothing: only what guards it lights up. */
   fend: (direction: number, isFlashing: boolean) => void
   step: (foe: Foe, isFrozen: boolean) => void
+  /** A blow presses it out of its shape, for as long as this is told. */
+  press: (how: Pressed | null) => void
   /** How bright the edge is by which one finds a foe, from 0 to 1. */
   /** It has just hit the hero: it has all of its light, and its edge is red. */
   blame: (isSo: boolean) => void
@@ -486,6 +489,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let isBlamed = false
   let pooled = 0
   let steps = 0
+  let pressed: Pressed | null = null
   const atRest = { x: 0, y: 0, turn: 0, wide: 1, tall: 1 }
   let was = atRest
   let now = atRest
@@ -647,6 +651,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       tilt.kick(direction * (facing || 1) * 0.03)
     },
     step,
+    press(how) {
+      pressed = how
+    },
     open(part) {
       opened = part
     },
@@ -679,6 +686,11 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         mix(was.wide, now.wide, alpha) * scale * foe.facing,
         mix(was.tall, now.tall, alpha) * scale,
       )
+      if (pressed) {
+        root.x += pressed.aside * foe.width
+        root.scale.x *= pressed.wide
+        root.scale.y *= pressed.tall
+      }
       const least = foe.isAsleep ? SLEEPING_LIGHT : tiredLight()
       const light = mix(1, least, dimmed * (1 - opened))
       spill?.draw(0, 0, light, alpha)

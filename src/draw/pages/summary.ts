@@ -251,7 +251,8 @@ const createTale = (run: Run, legacy: Legacy) => {
     : isSafe
       ? `Came home by the washing basket`
       : `Fell ${where}, the ${ordinalOf(part)} part`
-  const deed = ending === "fallen" ? deedOf(felledBy) : null
+  const isFallen = ending === "fallen"
+  const deed = isFallen ? deedOf(felledBy) : null
   const told = tellPrints(run.gear.prints, hasWon || isSafe, legacy.gold)
   // This is what the next one will hear of.
   const grudge = deed && meansIt(lordName(deed.by))
@@ -260,9 +261,8 @@ const createTale = (run: Run, legacy: Legacy) => {
     grudge ??
     told ??
     feat ??
-    (seen === 1 ? "One room seen" : `${seen} rooms seen`)
+    (isFallen ? null : seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
-  const isFallen = ending === "fallen"
   const plainly = isFallen ? whatDidIt(run) : null
   const gold = isFallen
     ? createHeaps(legacy.family[legacy.family.length - 1], legacy.luck)
@@ -270,7 +270,7 @@ const createTale = (run: Run, legacy: Legacy) => {
   gold.view.y = isFallen ? HEAPS_AT : BROUGHT_AT
   const lines = stack(
     [
-      // Of who fell, the name is over the window already.
+      // Of who fell, the name is over the window already, and the rest was said before it went.
       ...(isFallen
         ? []
         : [
@@ -278,24 +278,28 @@ const createTale = (run: Run, legacy: Legacy) => {
               say(heir.name, 0, 0, { ...bare, size: 48, color: GOLD }),
               450,
             ),
+            fitTo(say(of, 0, 0, { ...bare, size: 27, color: SEA }), 450),
           ]),
-      fitTo(say(of, 0, 0, { ...bare, size: 27, color: SEA }), 450),
       createEnd(hasWon || isSafe ? null : felledBy, says, !!deed),
       ...(plainly
         ? [fitTo(say(plainly, 0, 0, { ...bare, size: 27, color: CREAM }), WIDE)]
         : []),
       fitTo(say(went, 0, 0, { ...bare, size: 26, color: CREAM }), WIDE),
-      fitTo(
-        say(more, 0, 0, {
-          ...bare,
-          size: grudge ? 26 : told ? 25 : 23,
-          color: grudge ? SEA : told ? BLUES[1] : feat ? SEA : PALE,
-        }),
-        WIDE,
-      ),
+      ...(more
+        ? [
+            fitTo(
+              say(more, 0, 0, {
+                ...bare,
+                size: grudge ? 26 : told ? 25 : 23,
+                color: grudge ? SEA : told ? BLUES[1] : feat ? SEA : PALE,
+              }),
+              WIDE,
+            ),
+          ]
+        : []),
     ],
     isFallen
-      ? { top: 22, bottom: 178, gap: 1 }
+      ? { top: 24, bottom: 186, gap: 2 }
       : { top: 20, bottom: 250, gap: 4 },
   )
   return {

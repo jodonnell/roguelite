@@ -1,10 +1,17 @@
 import { Application, Assets, Container, Graphics } from "pixi.js"
 import fontUrl from "@/assets/fonts/Grenze-SemiBold.woff2"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./size"
+import { writeAnew } from "./words"
 
 export { STAGE_HEIGHT, STAGE_WIDTH }
 
 export const FONT = "Grenze"
+
+/**
+ * The game begins without its font if that takes longer than this, or never comes. It is
+ * seen as soon as it is there.
+ */
+const LONGEST_FONT_MS = 4000
 
 export type Stage = Readonly<{
   app: Application
@@ -24,7 +31,9 @@ export const createStage = async (): Promise<Stage> => {
   })
   document.body.appendChild(app.canvas)
   // Named here, as the name of the built file has a hash in it.
-  await Assets.load({ src: fontUrl, data: { family: FONT } })
+  const loading = Assets.load({ src: fontUrl, data: { family: FONT } })
+  const late = new Promise((resolve) => setTimeout(resolve, LONGEST_FONT_MS))
+  await Promise.race([loading.then(writeAnew, reportError), late])
 
   const root = new Container()
   const edge = new Graphics()
