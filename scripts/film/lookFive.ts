@@ -1,5 +1,6 @@
 import type { FoeName } from "@/src/sim/foes"
 import { foes } from "@/src/sim/foes"
+import { CELL } from "@/src/sim/grid"
 import { seedRandom } from "@/src/sim/random"
 import { createBot, LEVELS } from "../../test/bot/bot"
 import { alone, inRoom, put, type Scene } from "./stage"
@@ -40,7 +41,17 @@ const meet = (kind: FoeName): Scene => {
       // Nobody falls but the monster.
       run.hero.health = run.stats.health
       const isOver = run.rooms[run.at].foes[0]?.kind !== kind
-      return isOver ? {} : bot.input()
+      if (isOver) return {}
+      try {
+        return bot.input()
+      } catch {
+        // It thought of leaving, and there is no other room behind the doors of a film.
+        return {}
+      }
+    },
+    after(_, { hero }) {
+      // Nor does it leave.
+      hero.x = Math.min(61 * CELL, Math.max(3 * CELL, hero.x))
     },
     steps: 420,
   })
