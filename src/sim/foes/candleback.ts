@@ -61,7 +61,10 @@ export const candleback: FoeKind = {
         break
       case "rest":
         foe.vx = 0
-        if (foe.moodSteps >= REST_STEPS) setMood(foe, "idle")
+        if (foe.moodSteps < REST_STEPS) break
+        // It has run past whoever jumped, and looks round for them.
+        turnToHero(foe, run)
+        setMood(foe, "idle")
         break
     }
   },
