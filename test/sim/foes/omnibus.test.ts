@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
+import { foes } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -26,36 +27,61 @@ const fell = (run: Run) => {
   hurtFoe(run, book, book.health, 1)
 }
 
+/** A hero has come near it, and it is about to bite. */
+const atItsFeet = () => {
+  const run = runIn(ROOM)
+  const book = bookOf(run)
+  Object.assign(run.hero, { x: book.x - 3 * CELL, facing: 1, safeSteps: 0 })
+  playUntil(run, () => mood(run) === "windup")
+  return { run, book }
+}
+
 describe("the omnibus", () => {
-  it("squats, then leaps up and comes down on the hero", () => {
-    const run = runIn(ROOM)
-    const floor = bookOf(run).y
-    playUntil(run, () => mood(run) === "windup")
-    expect(bookOf(run).y).toBe(floor)
-    playUntil(run, () => bookOf(run).y < floor - 2 * CELL)
-    playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 60)
+  it("bites who stands before it, without leaving its place", () => {
+    const { run, book } = atItsFeet()
+    const { x, y } = book
+    playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 90)
+    expect(book.mood).toBe("strike")
+    expect([book.x, book.y]).toEqual([x, y])
   })
 
-  it("misses a hero that runs on under it", () => {
-    const run = runIn(ROOM)
-    playUntil(run, () => mood(run) === "strike")
-    playUntil(run, () => mood(run) === "rest", { right: true })
+  it("misses who is behind it, and lies there open", () => {
+    const { run, book } = atItsFeet()
+    run.hero.x = book.x + 3 * CELL
+    playUntil(run, () => mood(run) === "rest", {}, 90)
     expect(run.hero.health).toBe(run.stats.health)
+    // Its upper half is still out there, and can be hit.
+    expect(boxesOf(book).length).toBeGreaterThan(1)
   })
 
-  it("falls apart into leaflets, thrown apart and away from the blow", () => {
+  it("takes its time to turn round", () => {
+    const { run, book } = atItsFeet()
+    playUntil(run, () => mood(run) === "idle", {}, 240)
+    run.hero.x = book.x + 4 * CELL
+    play(run, {}, 20)
+    expect(book.facing).toBe(-1)
+    playUntil(run, () => book.facing === 1, {}, 60)
+  })
+
+  it("fills a doorway", () => {
+    expect(foes.omnibus.height).toBeGreaterThan(3 * CELL)
+  })
+
+  it("falls apart into letters, thrown apart and away from the blow", () => {
     const run = runIn(ROOM)
     fell(run)
-    const { foes } = roomOf(run)
-    expect(foes.length).toBeGreaterThan(1)
-    expect(new Set(foes.map(({ kind }) => kind))).toEqual(new Set(["leaflet"]))
-    expect(new Set(foes.map(({ id }) => id)).size).toBe(foes.length)
-    expect(new Set(foes.map(({ vx }) => vx)).size).toBe(foes.length)
-    for (const { vx } of foes) expect(vx).toBeGreaterThan(0)
+    const letters = roomOf(run).foes
+    expect(letters.length).toBeGreaterThan(1)
+    expect(new Set(letters.map(({ kind }) => kind))).toEqual(
+      new Set(["alphabite"]),
+    )
+    expect(new Set(letters.map(({ id }) => id)).size).toBe(letters.length)
+    expect(new Set(letters.map(({ vx }) => vx)).size).toBe(letters.length)
+    for (const { vx } of letters) expect(vx).toBeGreaterThan(0)
   })
 
   it.each([1, 2])(
-    "spares its leaflets the rest of a swing of %i cuts",
+    "spares its letters the rest of a swing of %i cuts",
     (cuts) => {
       const run = runIn(ROOM, { stats: { cuts } })
       const book = bookOf(run)
@@ -66,21 +92,20 @@ describe("the omnibus", () => {
       play(run, {}, 14)
       expect(roomOf(run).foes).toHaveLength(count)
       const { health } = roomOf(run).foes[0]
-      for (const leaflet of roomOf(run).foes)
-        expect(leaflet.health).toBe(health)
+      for (const letter of roomOf(run).foes) expect(letter.health).toBe(health)
     },
   )
 
-  it("doesn't hurt the hero with leaflets that have not landed yet", () => {
+  it("doesn't hurt the hero with letters that have not landed yet", () => {
     const run = runIn(ROOM)
     const book = bookOf(run)
-    Object.assign(run.hero, { x: book.x - 100, y: book.y })
+    Object.assign(run.hero, { x: book.x - 160, y: book.y })
     fell(run)
     play(run, {}, 14)
     expect(run.hero.health).toBe(run.stats.health)
   })
 
-  it("has its leaflets wait where it was at home, not where it fell", () => {
+  it("has its letters wait where it was at home, not where it fell", () => {
     const run = runIn(ROOM)
     const book = bookOf(run)
     const home = boxOf(book)
@@ -88,15 +113,15 @@ describe("the omnibus", () => {
     fell(run)
     const back = sendHome(roomOf(run).foes)
     expect(new Set(back.map(({ x }) => x)).size).toBe(back.length)
-    for (const leaflet of back) {
-      const { left, right, bottom } = boxOf(leaflet)
+    for (const letter of back) {
+      const { left, right, bottom } = boxOf(letter)
       expect(left).toBeGreaterThanOrEqual(home.left)
       expect(right).toBeLessThanOrEqual(home.right)
       expect(bottom).toBe(home.bottom)
     }
   })
 
-  it("holds its room until the last leaflet has fallen", () => {
+  it("holds its room until the last letter has fallen", () => {
     const run = runIn(ROOM)
     fell(run)
     run.hero.safeSteps = 10_000
@@ -107,39 +132,5 @@ describe("the omnibus", () => {
       fell(run)
     }
     expect(roomOf(run).color).toBe(1)
-  })
-})
-
-describe("an omnibus with a hero right before it", () => {
-  const atItsFeet = () => {
-    const run = runIn(ROOM)
-    const book = bookOf(run)
-    Object.assign(run.hero, { x: book.x - 2 * CELL, facing: 1 })
-    playUntil(run, () => mood(run) === "windup")
-    return { run, book }
-  }
-
-  it("snaps at it instead of leaping", () => {
-    const { run, book } = atItsFeet()
-    const { x, y } = book
-    expect(book.attack).toBe("snap")
-    playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 90)
-    expect(book.mood).toBe("strike")
-    expect([book.x, book.y]).toEqual([x, y])
-  })
-
-  it("misses who has stepped behind it, and lies there open", () => {
-    const { run, book } = atItsFeet()
-    run.hero.x = book.x + 3 * CELL
-    playUntil(run, () => mood(run) === "rest", {}, 90)
-    expect(run.hero.health).toBe(run.stats.health)
-    // Its upper half is still out there, and can be hit.
-    expect(boxesOf(book).length).toBeGreaterThan(1)
-  })
-
-  it("leaps at one that is further off", () => {
-    const run = runIn(ROOM)
-    playUntil(run, () => mood(run) === "strike")
-    expect(bookOf(run).attack).toBe("")
   })
 })

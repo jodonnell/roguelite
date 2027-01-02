@@ -3,8 +3,8 @@ import type { Foe } from "./foe"
 
 /*
  * What a boss asks of the hero is met before in small. From the middle of a castle on,
- * some foes do so with every other attack, beginning with the first: a gust along the
- * floor that has to be jumped, or a ball that can be hit back. They wind up for longer.
+ * some foes do so with every other attack, beginning with the first: a ball that can be hit
+ * back. They wind up for longer.
  */
 
 /** The name of such an attack. */

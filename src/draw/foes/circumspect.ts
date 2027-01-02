@@ -10,9 +10,9 @@ import { NIGHT } from "./pieces"
 const STEEL = "#b4c8ee"
 const STEEL_HIGH = "#fdf8e4"
 const STEEL_DEEP = "#3a3494"
-const ENAMEL = "#b458d0"
-const ENAMEL_HIGH = "#fcc8ff"
-const ENAMEL_DEEP = "#5a2290"
+const ENAMEL = "#4a7ae0"
+const ENAMEL_HIGH = "#c8e4ff"
+const ENAMEL_DEEP = "#28308a"
 const BRASS = "#d8943a"
 const PENCIL = "#f2ae3a"
 const CORK = "#d49a6a"
@@ -22,14 +22,13 @@ const enamel = { deep: ENAMEL_DEEP, high: ENAMEL_HIGH }
 const brass = { deep: "#a04848", high: "#fff6b8" }
 
 /** From the hinge down. Each leg stands on its end when it is turned by this. */
-const LEG = 158
-const SPREAD = 0.28
-/** How far its legs are apart before it turns. */
-const WIDE = 0.52
+const LONGER = 82
+const LEG = 158 + LONGER
+const SPREAD = 0.24
 
 /** The upper half of a leg, which both of them have. */
 const shank: Shape = {
-  points: [-12, -6, 12, -6, 16, 34, 11, 88, -11, 88, -16, 34],
+  points: [-12, -6, 12, -6, 16, 34, 11, 170, -11, 170, -16, 34],
   colors: [STEEL],
   light: 1.14,
   cut: alongLines([-20, 46, 20, 40]),
@@ -39,20 +38,20 @@ const shank: Shape = {
     grain: Math.PI / 2,
     hatch: 0.1,
     strokes: [
-      line([3, 4, 5, 38, 3, 80], 3, { paint: "light", strength: 0.7 }),
+      line([3, 4, 5, 38, 3, 162], 3, { paint: "light", strength: 0.7 }),
       wash([-11, 6, 0, 12, 11, 6], 9, 0.5),
     ],
   },
 }
 const sleeve: Shape = {
-  points: [-14, 80, 14, 80, 15, 98, -15, 98],
+  points: [-14, 162, 14, 162, 15, 180, -15, 180],
   colors: [ENAMEL],
   light: 1.2,
   outer: 4.6,
   painted: {
     ...enamel,
     round: 8,
-    strokes: [line([-13, 89, 0, 91, 13, 89], 2.4, { width: [2.4] })],
+    strokes: [line([-13, 171, 0, 173, 13, 171], 2.4, { width: [2.4] })],
   },
 }
 
@@ -60,7 +59,7 @@ const sleeve: Shape = {
 const needleLeg: Glass = [
   shank,
   {
-    points: [-5, 96, 5, 96, 4, 142, -4, 142],
+    points: [-5, 178, 5, 178, 4, 224, -4, 224],
     colors: [STEEL],
     light: 1.2,
     outer: 4,
@@ -68,7 +67,7 @@ const needleLeg: Glass = [
   },
   sleeve,
   {
-    points: [-12, 132, 12, 132, 14, 146, 11, LEG, -11, LEG, -14, 146],
+    points: [-12, 214, 12, 214, 14, 228, 11, LEG, -11, LEG, -14, 228],
     colors: [CORK],
     light: 1.15,
     painted: {
@@ -76,8 +75,8 @@ const needleLeg: Glass = [
       high: "#ffe0a8",
       round: 8,
       strokes: [
-        spot(round(-4, 141, 2, 1.6), "ink"),
-        spot(round(5, 149, 2.2, 1.6), "ink"),
+        spot(round(-4, 141 + LONGER, 2, 1.6), "ink"),
+        spot(round(5, 149 + LONGER, 2.2, 1.6), "ink"),
       ],
     },
   },
@@ -87,22 +86,22 @@ const pencilLeg: Glass = [
   shank,
   {
     // Its point has seen better days.
-    points: [-9, 134, 9, 134, 4, LEG - 3, 0, LEG, -4, LEG - 3],
+    points: [-9, 216, 9, 216, 4, LEG - 3, 0, LEG, -4, LEG - 3],
     colors: ["#ffe2b0", "#3a2a58"],
     light: 1.2,
     outer: 4.4,
-    cut: (_, y) => (y < 150 ? 0 : 1),
+    cut: (_, y) => (y < 150 + LONGER ? 0 : 1),
     painted: { deep: "#8a4a50", high: "#fff6d0", round: 5 },
   },
   {
-    points: [-10, 94, 10, 94, 10, 136, 4, 132, 0, 137, -5, 132, -10, 136],
+    points: [-10, 176, 10, 176, 10, 218, 4, 214, 0, 219, -5, 214, -10, 218],
     colors: [PENCIL],
     light: 1.2,
     painted: {
       deep: "#a04a30",
       high: "#fff0a0",
       round: 6,
-      strokes: [line([3, 98, 3, 132], 2, { strength: 0.45 })],
+      strokes: [line([3, 180, 3, 214], 2, { strength: 0.45 })],
     },
   },
   sleeve,
@@ -136,7 +135,7 @@ const mouth = (points: number[]): Glass => [
 
 /** Compasses that would rather not come too near. */
 export const circumspect: FoeGlass = {
-  scale: 0.6,
+  scale: 0.8,
   parts: {
     farLeg: {
       at: [0, -LEG * Math.cos(SPREAD)],
@@ -148,7 +147,7 @@ export const circumspect: FoeGlass = {
     },
     // The bow that says how wide they are, and the screw on it.
     bow: {
-      at: [0, -92],
+      at: [0, -174],
       glass: [
         {
           points: [
@@ -170,7 +169,7 @@ export const circumspect: FoeGlass = {
       ],
     },
     head: {
-      at: [0, -150],
+      at: [0, -150 - LONGER],
       hops: 0.3,
       nods: 0.25,
       glass: [
@@ -251,11 +250,11 @@ export const circumspect: FoeGlass = {
     // Its legs go apart as far as the hero is off, and it looks along them.
     windup: {
       pose: {
-        all: { y: LEG * (Math.cos(SPREAD) - Math.cos(WIDE)) },
-        farLeg: { turn: WIDE },
-        nearLeg: { turn: -WIDE },
-        bow: { wide: 0.85, y: 6 },
-        head: { turn: 0.3, x: 11, y: 7 },
+        all: { y: 7 },
+        farLeg: { turn: 0.3 },
+        nearLeg: { turn: -0.3 },
+        bow: { wide: 0.5, y: 8 },
+        head: { turn: 0.16, x: 5, y: 3 },
       },
       steps: 26,
       ease: overshoot,
@@ -265,7 +264,7 @@ export const circumspect: FoeGlass = {
       pose: {
         all: { turn: 0.02 },
         farLeg: { turn: 0.04 },
-        nearLeg: { turn: -0.44 },
+        nearLeg: { turn: -0.25 },
         bow: { x: 14, turn: -0.24 },
         head: { turn: -0.12 },
       },
@@ -274,9 +273,9 @@ export const circumspect: FoeGlass = {
     },
     rest: {
       pose: {
-        all: { y: 9 },
-        farLeg: { turn: 0.4 },
-        nearLeg: { turn: -0.42 },
+        all: { y: 6 },
+        farLeg: { turn: 0.3 },
+        nearLeg: { turn: -0.3 },
         bow: { wide: 0.4, y: 6 },
         head: { turn: 0.3, y: 8, x: 6 },
       },
@@ -290,24 +289,24 @@ export const circumspect: FoeGlass = {
     const giddy = isGiddy ? Math.sin(moodSteps * 0.13) : 0
     // It walks as compasses are walked over a map: from point to point.
     const isCalm = mood === "idle"
-    const stride = isCalm ? Math.sin(walked * 0.05) * 0.18 : 0
-    const sway = isCalm ? Math.sin(time * 0.045) * 0.13 : 0
+    const stride = isCalm ? Math.sin(walked * 0.032) * 0.065 : 0
+    const sway = isCalm ? Math.sin(time * 0.045) * 0.08 : 0
     /** While it thinks, its pencil taps on the floor, twice. */
     const taps = isCalm
       ? Math.max(0, Math.sin(time * 0.3)) * Math.max(0, Math.sin(time * 0.05))
       : 0
-    const leans = isCalm ? Math.sin(time * 0.04) * 0.035 : 0
+    const leans = isCalm ? Math.sin(time * 0.04) * 0.012 : 0
     // Around on its point: seen from the side, it gets thin and wide again.
     const around = isTurning
       ? Math.cos((moodSteps / SWEEP_STEPS) * 4 * Math.PI)
       : 1
     return {
-      all: { wide: around - 1, turn: giddy * 0.07 + leans + stride * 0.15 },
+      all: { wide: around - 1, turn: giddy * 0.07 + leans + stride * 0.1 },
       farLeg: { turn: stride - leans },
       nearLeg: {
         turn: isGiddy
           ? Math.sin(moodSteps * 0.17) * 0.1
-          : -stride - taps * 0.14 - leans,
+          : -stride - taps * 0.03 - leans,
       },
       head: {
         turn: sway - giddy * 0.34,
