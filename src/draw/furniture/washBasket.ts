@@ -274,9 +274,13 @@ export const washBasket: FurnitureLook = {
     let rings = 0
     let swing = 0
     let isIn = false
+    const view = new Container({
+      children: [shaft, glow, light, rope, hung, near, mouth],
+    })
+    const before = new Container()
     return {
-      view: new Container({ children: [shaft, glow, light, rope, hung] }),
-      front: new Container({ children: [near, mouth] }),
+      view,
+      front: before,
       told({ what }) {
         if (what === "takes") {
           rings = 0
@@ -307,6 +311,9 @@ export const washBasket: FurnitureLook = {
         const time = now.step + alpha
         const isGoing = now.ending === "home"
         const { hero } = now
+        // Only who sits in it is behind its rim: it would hide a foe that winds up.
+        const at = isIn || isGoing ? before : view
+        if (near.parent !== at) at.addChild(near, mouth)
         const y = isGoing ? mix(hero.wasY, hero.y, alpha) : piece.y + dip.now()
         const turn =
           sway.now() + Math.sin(time / 70) * (isIn && !isGoing ? 0.004 : 0.012)
