@@ -158,6 +158,13 @@ describe.concurrent("the glass of a room", { timeout: 30_000 }, () => {
     expect(attic[2] / attic[0]).toBeGreaterThan(kitchens[2] / kitchens[0])
   })
 
+  test("it is green out on the roofs, and not as blue as in the library", () => {
+    const over = paintFrame({ ...plan, home: 3, mood: "tiles" }).haze
+    const [red, green, blue] = over.color
+    expect(over.isOutside).toBe(true)
+    expect(green).toBeGreaterThan(Math.max(red, blue))
+  })
+
   test("light comes in through the window, and not through stone", () => {
     const { shine, clear } = frame
     expect(shine.some((value) => value > 0)).toBe(true)
