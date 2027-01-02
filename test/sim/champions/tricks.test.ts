@@ -255,15 +255,22 @@ describe("Madam Carillon", () => {
 })
 
 describe("Mother Gibbous", () => {
-  it("hangs there dazed once it has swung back", () => {
-    const { run, foe } = meet("moonbob", { picture: GALLERY, aside: 3 })
+  it("hangs there worn out once it has swung back, and takes more of a blow", () => {
+    const { run, foe } = meet("moonbob", {
+      picture: GALLERY,
+      aside: 3,
+      above: 2,
+    })
+    const softness = champions.moonbob?.traits?.softness
     untilTrick(run, foe)
     run.hero.safeSteps = 1e6
-    playUntil(run, () => foe.dazedSteps > 0, {}, 400)
-    const { x } = foe
-    play(run, {}, 60)
-    expect(Math.abs(foe.x - x)).toBeLessThan(CELL / 2)
-    expect(foe.dazedSteps).toBeGreaterThan(0)
+    expect(softness?.(foe)).toBe(1)
+    playUntil(run, () => foe.mood === "rest", {}, 400)
+    const { x, y } = foe
+    play(run, {}, 140)
+    expect(foe.mood).toBe("rest")
+    expect(Math.hypot(foe.x - x, foe.y - y)).toBeLessThan(CELL / 2)
+    expect(softness?.(foe)).toBeGreaterThan(1)
   })
 
   it("sheds stars on the side to which it has swung, and nowhere else", () => {
