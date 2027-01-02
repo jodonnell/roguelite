@@ -187,6 +187,18 @@ describe("the gallop of the war horse", () => {
     expect(foe.health).toBe(health)
   })
 
+  it("goes on with its speed until the lance strikes, and then it stands", () => {
+    const run = runWith(EMPTY)
+    playUntil(run, gallops, RIGHT)
+    const { windup, active, speed } = run.stats
+    play(run, { ...RIGHT, attack: true }, 1)
+    play(run, {}, windup - 1)
+    expect(run.hero.vx).toBeGreaterThan(speed / 2)
+    play(run, {}, active)
+    playUntil(run, ({ hero }) => hero.move === "free")
+    expect(run.hero.vx).toBe(0)
+  })
+
   it("puts all its weight into the swing that ends it", () => {
     const run = runWith(FAR)
     const foe = foeOf(run)

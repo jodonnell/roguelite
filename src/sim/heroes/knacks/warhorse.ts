@@ -675,6 +675,8 @@ export const warhorse: Knack<WarhorseKnack> = {
     const isKick =
       kind === "swing" && state.heavySwing !== hero.swings && !hero.isHigh
     if (isKick && stats.ownAttack === "warhorse") state.kicked = hero.swings
+    if (kind === "swing" && state.heavySwing === hero.swings)
+      tellAt(run, "joust", 0.45)
     if (kind === "swing") state.fork = state.fork.filter((id) => id !== foe.id)
     if (kind !== "knack" || !isOnLance(state, foe)) return
     if (canFork(run, state, foe)) putOnFork(state, foe)

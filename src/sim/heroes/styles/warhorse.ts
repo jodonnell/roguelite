@@ -29,6 +29,24 @@ const OFF_SPEED = 1.35
 /** So far to each side it stamps, where it comes down. */
 const STAMP_REACH = 135
 
+/** Out of a gallop it goes on into the blow, and the lance gets as far as it is seen to. */
+const JOUST_SPEED = 1.5
+const JOUST_LUNGE = 2
+const JOUST_REACH = 1.12
+
+const joustOf = ({ speed, lunge, reach }: Stats) => ({
+  lunge: Math.max(lunge, speed * JOUST_LUNGE),
+  reach: reach * JOUST_REACH,
+})
+
+/** All its speed stays behind the lance as it is drawn back, unless it is reined in. */
+const carryOn = ({ hero, stats }: Moving) => {
+  const back = hero.facing > 0 ? hero.held.left : hero.held.right
+  if (!hero.isGrounded || hero.isHigh || back) return
+  const least = stats.speed * JOUST_SPEED
+  hero.vx = hero.facing * Math.max(least, hero.vx * hero.facing)
+}
+
 const kickOf = ({ damage, push, windup, steadiness }: Stats) => ({
   // It is the hooves that hit, whatever else flies off.
   isByBody: true,
@@ -64,7 +82,11 @@ const press = (now: Moving) => {
     return
   }
   // With its hind legs it can't get up there: for that there is the lance.
-  startBlow(now, isGalloping || goesHigh(hero) ? null : kickOf(stats))
+  const isHigh = goesHigh(hero)
+  // Its speed is still that of the gallop here, and no longer once it strikes.
+  const pace = isGalloping ? knack.pace : 1
+  const calm = { ...stats, speed: stats.speed / pace }
+  startBlow(now, isGalloping ? joustOf(calm) : isHigh ? null : kickOf(stats))
   if (isKicking(now)) tell(now, "turn", 0)
 }
 
@@ -77,6 +99,8 @@ const pushOff = (now: Moving) => {
   if (isDrawn && hero.held.up && !hero.isHigh) {
     Object.assign(hero, { isHigh: true, blow: null })
   }
+  const isJoust = knack?.of === "warhorse" && knack.heavySwing === hero.swings
+  if (isJoust && isDrawn) carryOn(now)
   if (knack?.of !== "warhorse" || knack.kicked !== hero.swings) return
   if (swingPhase(hero, blowStats(hero, stats)) !== "recovery") return
   knack.kicked = 0
