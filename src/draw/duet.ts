@@ -26,7 +26,6 @@ type DuetView = Readonly<{
   draw: (run: Run, alpha: number) => void
 }>
 
-const DANGER = "#ff3a1e"
 const FLOOR = 16 * CELL
 const COMING_STEPS = 14
 
