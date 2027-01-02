@@ -99,6 +99,11 @@ const landed = fights.flatMap((fight) => fight.landed)
 console.log(
   `Scale ${at(0.05)} to ${at(0.95)}, mostly ${at(0.5)}; it turned ${((turns * 3600) / steps).toFixed(1)} times a minute; a foe is ${Math.round(heights.reduce((sum, one) => sum + one, 0) / heights.length)} high; of ${landed.length} long falls ${landed.filter((known) => known < SOON / 2).length} ended on ground seen for under ${SOON / 2} steps`,
 )
+const lords = fights.flatMap((fight) => fight.lords)
+if (lords.length > 0)
+  console.log(
+    `All of a lord was in the picture in ${((lords.filter(Boolean).length / lords.length) * 100).toFixed(1)} % of the steps in which it attacked`,
+  )
 tell("All hits", { all: hits })
 tell(
   "By part",

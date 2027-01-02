@@ -7,7 +7,6 @@ import { stepAlarm, stepSheep } from "./foes/insomniarchNight"
 import { stepHoop } from "./foes/hundredwightRing"
 import { stepHoot } from "./hoot"
 import { stepHeirloom } from "./hunter/coins"
-import { stepTome } from "./tome"
 import { grow } from "./weeds"
 
 /** It is in the way for a while, and does nothing by itself. */
@@ -36,5 +35,4 @@ export const ownWays: Partial<
   rubble: lieStill,
   sheep: (run, shot) => stepSheep(run, shot),
   sprout: (run, shot) => grow(run, shot),
-  tome: (run, shot) => stepTome(run, shot),
 }

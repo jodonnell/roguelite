@@ -41,9 +41,10 @@ export const isKeptOut = (run: Run, door: Readonly<Place>, shot: Shot) => {
 
 export const keepOut = (run: Run, door: Readonly<Place>) => {
   const count = run.shots.length
-  cutShots(run, doorBox(run, door))
+  // First what a blade would only turn round.
   for (const shot of run.shots.filter((one) => isKeptOut(run, door, one))) {
     if (DRAUGHTS.includes(shot.look)) burst(run, shot)
   }
+  cutShots(run, doorBox(run, door))
   if (run.shots.length < count) tell(run, "knock", 0, door)
 }
