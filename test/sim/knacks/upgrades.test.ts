@@ -13,7 +13,7 @@ import type { Run } from "@/src/sim/state"
 import { heftOf } from "@/src/sim/stone"
 import type { UpgradeName } from "@/src/sim/upgrades"
 import { play, playUntil, runIn } from "../play"
-import { foesOf, isReady } from "../look"
+import { foesOf } from "../look"
 
 /*
  * What an upgrade that only one hero can have does together with its knack.
