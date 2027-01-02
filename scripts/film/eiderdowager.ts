@@ -43,7 +43,7 @@ const does =
 const leads: Press = (at, run) => {
   const her = herIn(run)
   // She would rather begin something.
-  if (her.mood === "idle" && at < 170) her.moodSteps = at % 24
+  if (her.mood === "idle" && at < 170) her.moodSteps = at % 16
   return at % 90 < 45 ? { left: true } : { right: true }
 }
 

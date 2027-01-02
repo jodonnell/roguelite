@@ -23,7 +23,7 @@ const CREAM = "#ffdca0"
 const TEAL = "#2fc4b4"
 const PEACH = "#ff9468"
 /** The first is what all of her is made of until she is painted. */
-const PATCHES = [VIOLET, TEAL, PEACH, ROSE, CREAM]
+const PATCHES = [VIOLET, CREAM, ROSE, TEAL, PEACH]
 /** The shadow of each patch. */
 const PLUM = "#5a1a78"
 const DOWN = "#fff0d6"
@@ -66,7 +66,7 @@ const isIn = (points: readonly number[], x: number, y: number) => {
 const quilted = (
   points: readonly number[],
   size: number,
-  { low = 1, from = 3, outer = 7, light = 1.04, plump = 30 } = {},
+  { low = 1, from = 0, outer = 7, light = 1.04, plump = 30 } = {},
 ): Glass => {
   const strokes: Stroke[] = []
   const buttons: Shape[] = []
@@ -177,7 +177,7 @@ export const plump: Glass = [
     steps(-102, 102, 8).map((x) => [x, 74 - (x / 112) ** 2 * 28] as const),
     18,
   ),
-  ...quilted(PLUMP, 80, { from: 4 }),
+  ...quilted(PLUMP, 80, { from: 1 }),
 ]
 
 /** Blown up until every seam is tight, as a ball is. */
@@ -189,7 +189,7 @@ export const ball: Glass = [
   ),
   {
     points: BALL,
-    colors: [ROSE, CREAM, VIOLET, TEAL, PEACH, ROSE, VIOLET],
+    colors: [VIOLET, CREAM, ROSE, TEAL, PEACH, VIOLET, ROSE],
     cut: (x, y) => {
       const wide = Math.sqrt(Math.max(0.02, 1 - (y / 126) ** 2)) * 124
       const column = Math.floor(((x / wide + 1.02) / 2.04) * 5)
@@ -240,7 +240,7 @@ export const sack: Glass = [
     steps(-100, 100, 8).map((x) => [x, 118 - (x / 110) ** 2 * 14] as const),
     17,
   ),
-  ...quilted(SACK, 80, { from: 4, plump: 40 }),
+  ...quilted(SACK, 80, { from: 1, plump: 40 }),
   ...(
     [
       [-76, 72, 44],
@@ -279,7 +279,7 @@ export const spread: Glass = [
     steps(-196, 196, 12).map((x) => [x, 26 - (x / 200) ** 2 * 18] as const),
     18,
   ),
-  ...quilted(SPREAD, 92, { low: 0.56, from: 0, plump: 18 }),
+  ...quilted(SPREAD, 92, { low: 0.56, from: 2, plump: 18 }),
 ]
 
 /** Only the cover, in folds on the floor. */
@@ -297,7 +297,9 @@ export const empty: Glass = [
     points: EMPTY,
     colors: PATCHES,
     cut: (x, y) =>
-      (((Math.floor((x + y * 1.9) / 74) * 2 + Math.floor((x - y * 1.9) / 74)) %
+      (((Math.floor((x + y * 1.9) / 74) * 2 +
+        Math.floor((x - y * 1.9) / 74) +
+        2) %
         5) +
         5) %
       5,
@@ -372,7 +374,7 @@ export const arm = (light: number): Glass =>
       -26, 40, 10, 26,
     ],
     58,
-    { from: 1, outer: 6.5, light, plump: 16 },
+    { from: 3, outer: 6.5, light, plump: 16 },
   )
 
 /** One of her feathers, which she holds as fingers. It points back too. */
@@ -428,7 +430,7 @@ export const quill = (long: number, light: number): Glass => [
 export const tail: Glass = quilted(
   [20, 26, -18, 26, -52, -2, -74, -40, -40, -38, -4, -32, 24, -22],
   42,
-  { from: 2, outer: 6.5, plump: 14 },
+  { from: 4, outer: 6.5, plump: 14 },
 )
 export const tassel: Glass = [
   ...[-11, 0, 11].map((x): Shape => ({
