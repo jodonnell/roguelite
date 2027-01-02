@@ -61,7 +61,7 @@ const diveOf = (foe: Foe): number => {
       return aim
     case "rest":
       if (attack !== "stuck") return aim * 0.25
-      return aimY > 0.3 ? Math.max(aim, STEEP) : aim
+      return aimY > 0.15 ? Math.max(aim, STEEP) : aim
   }
 }
 
@@ -116,42 +116,54 @@ const flies = (time: number, ahead: number, down: number): Pose => {
   const phase = time * 0.15
   const beat = Math.sin(phase + 0.6 * Math.sin(phase))
   const lift = Math.sin(phase + 1.3)
-  const at = time % 640
-  const licks = during(at, 110, 190)
-  const reads = during(at, 260, 390)
-  const chatters = during(at, 480, 545, 8)
+  const at = time % 460
+  const licks = during(at, 70, 145)
+  // It nods off over itself, sinks, and is awake again with a start.
+  const nods = smoothFrom(190, 275, at) * (1 - smoothFrom(286, 291, at))
+  const starts = during(at, 286, 312, 6)
+  const chatters = during(at, 370, 430, 8)
   const blinks = during(time % 150, 0, 9, 4)
-  const chew = Math.sin(time * 0.15 - 1) * 0.035
+  const chew = Math.sin(time * 0.15 - 1) * 0.035 * (1 - nods)
   const clack = chatters * (0.07 + 0.1 * Math.sin(time * 0.85))
-  const open = reads * 0.3 + licks * 0.08 + clack
+  const open = licks * 0.08 + clack + starts * 0.14
+  const strong = 1 - nods * 0.6
   return merge(
     {
       body: {
-        y: lift * 11,
-        turn: -beat * 0.05 + clamp(ahead * 0.03, -0.14, 0.14) + reads * 0.1,
-        tall: lift * 0.03,
+        y: lift * 11 * strong + nods * 16 - starts * 14,
+        turn:
+          -beat * 0.05 +
+          clamp(ahead * 0.03, -0.14, 0.14) +
+          nods * 0.24 -
+          starts * 0.12,
+        tall: lift * 0.03 + starts * 0.05,
       },
-      nearWing: { turn: beat * 0.55, tall: -Math.max(0, -beat) * 0.2 },
-      farWing: { turn: -beat * 0.5, tall: -Math.max(0, -beat) * 0.15 },
+      nearWing: {
+        turn: beat * 0.55 * strong + starts * 0.5,
+        tall: -Math.max(0, -beat) * 0.2,
+      },
+      farWing: {
+        turn: -beat * 0.5 * strong,
+        tall: -Math.max(0, -beat) * 0.15,
+      },
       tongue: {
         wide: licks * 0.55,
         turn: licks * (-0.35 + Math.sin(time * 0.16) * 0.4),
       },
-      // It looks down at its own pages.
-      eye: { y: reads * 6, x: -reads * 3 },
+      eye: { y: nods * 4 },
       lid: {
-        tall: blinks * 1.1 + reads * 0.3 - licks * 0.2,
+        tall: blinks * (1 - nods) * 1.1 + nods * 1.05 - starts * 0.6,
         turn: clack * 0.5 - down * 0.01,
       },
-      nearEar: { turn: -chatters * 0.5 - during(at, 30, 46, 6) * 0.8 },
-      farEar: { turn: -during(at, 40, 58, 6) * 0.8 },
+      nearEar: {
+        turn:
+          nods * 0.5 -
+          starts * 0.7 -
+          chatters * 0.5 -
+          during(at, 30, 46, 6) * 0.8,
+      },
     },
-    jaws(open + chew, open * 0.9 - chew * 0.6),
-    leaves((i) => ({
-      turn:
-        reads *
-        (-0.3 + 0.6 * smoothFrom(0, 1, ((time * 0.022 + i * 0.23) % 1) * 1.4)),
-    })),
+    jaws(open + chew, open * 0.9 - chew * 0.6 + nods * 0.05),
   )
 }
 
@@ -162,11 +174,17 @@ const strains = (foe: Foe): Pose => {
   const isOpen = smoothFrom(opens + (snaps - opens) * 0.6, snaps, at)
   const heaves = smoothFrom(rears, opens, at) * (1 - isOpen)
   const shake = Math.sin(at * 1.55) * (isOpen * 0.03 + heaves * 0.012)
-  const creeps = isOpen * 0.1 * (at < snaps ? 1 : 0)
+  const draws = smoothFrom(opens + 8, snaps, at) * (at < snaps ? 1 : 0)
+  const creeps = draws * 0.17
   const flutters = at > opens ? 0.05 + isOpen * 0.03 : 0
   return merge(
     {
-      body: { y: Math.sin(at * 0.16) * 3 * isOpen },
+      body: {
+        y: Math.sin(at * 0.16) * 3 * isOpen,
+        x: -draws * 10,
+        tall: draws * 0.07,
+        wide: draws * 0.03,
+      },
       nearWing: { turn: Math.sin(at * 0.5) * 0.12 },
       farWing: { turn: -Math.sin(at * 0.5) * 0.12 },
       glow: { tall: shake * 3, wide: shake * 3 },
@@ -206,11 +224,10 @@ const pulls = ({ moodSteps: at }: Foe): Pose => {
         tall: -tugs * 0.12 - pants * 0.03,
         turn: hums * 0.08 + tugs * Math.sin(at * 0.6) * 0.05,
       },
-      nearWing: { turn: hums * 0.5 + tugs * 0.5 + flap * 0.6 },
-      farWing: { turn: -hums * 0.5 + tugs * 0.4 - flap * 0.6 },
+      nearWing: { turn: hums * 0.5 + tugs * 1.5 + flap * 0.6 },
+      farWing: { turn: -hums * 0.5 + tugs * 1.2 - flap * 0.6 },
       lid: { tall: tugs * 0.9 + pants * 0.15, turn: tugs * 0.3 },
       nearEar: { turn: hums * 0.7 - tugs * 0.9 },
-      farEar: { turn: -hums * 0.7 - tugs * 0.7 },
     },
     jaws(-tugs * 0.1, -tugs * 0.1),
   )

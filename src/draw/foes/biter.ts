@@ -5,6 +5,7 @@ import { starOf } from "../glass/shapes"
 import { easeOut, overshoot } from "../pose"
 import { TRICK_OPENS } from "@/src/sim/champions/biter"
 import { OPENS } from "@/src/sim/foes/biter"
+import type { Foe } from "@/src/sim/foes/foe"
 import { BITER_SCALE, faceOf, type Opens, stirBiter } from "./biterStirs"
 import type { FoeGlass } from "./figure"
 import { disc, NO_LEAD } from "./pieces"
@@ -82,7 +83,7 @@ const wing = (count: number, long: number, from: number, to: number): Glass => {
                   ...at(way + step * 0.24, far * along),
                 ],
                 3.4,
-                { paint: "#7a3a8a", strength: 0.5 },
+                { paint: "#6a2a86", strength: 0.75 },
               ),
             ),
           ),
@@ -274,8 +275,14 @@ const streak = (
   painted: { high: PAPER_HIGH, round: high },
 })
 
+/** It is only there, and only costs anything to draw, while this is so. */
+const seenIf = (isSeen: (foe: Foe) => boolean, glass: Glass) => ({
+  looks: { idle: glass },
+  wears: (foe: Foe) => (isSeen(foe) ? "idle" : undefined),
+})
+const isOpen = ({ mood, attack }: Foe) => mood !== "idle" && attack !== "stuck"
+
 const HIDDEN = { tall: -1, wide: -1 }
-const GULLET = 0.7
 /**
  * Its covers stand apart, the upper one by so much and the lower one by so much, and its
  * pages fan out between them: as long as they are if `out` is 1. Else the throat is dark.
@@ -289,8 +296,9 @@ const gape = (up: number, down: number, out = 1, fans = 1) => {
     eye: { turn: up * 0.6 },
     gullet: {
       turn: middle,
-      tall: Math.sin(half) / Math.sin(GULLET) - 1,
-      wide: Math.min(1, Math.cos(half) / Math.cos(GULLET)) * 0.92 - 1,
+      // It fills all that is between them, and never looks out beyond.
+      tall: Math.min(1.45, Math.tan(Math.min(half, 1.1)) * 1.14) - 1,
+      wide: -0.12,
     },
     ...Object.fromEntries(
       LEAVES.map((_, i) => [
@@ -326,7 +334,6 @@ const opening = ({
     ...wings(0.5, 0.6, 0.1),
     body: { x: -6, y: -14, tall: -0.1, wide: 0.04 },
     nearEar: { turn: 0.45, tall: 0.35 },
-    farEar: { turn: 0.3, tall: 0.35 },
     tail: { turn: 0.9 },
     tongue: { wide: -0.9 },
   },
@@ -344,7 +351,6 @@ const opening = ({
         ...wings(0.7, 0.9, 0.2),
         body: { x: -26, y: -8, tall: 0.12, wide: -0.24 },
         nearEar: { turn: -0.7 },
-        farEar: { turn: -0.5 },
         tail: { turn: -0.5 },
         tongue: { wide: -0.9 },
       },
@@ -362,7 +368,6 @@ const opening = ({
         glow: { tall: 0.1, wide: 0.1 },
         body: { x: -10 },
         nearEar: { turn: -0.9 },
-        farEar: { turn: -0.7 },
         tail: { turn: 0.5 },
         tongue: { wide: -0.4 },
       },
@@ -380,7 +385,6 @@ const opening = ({
         glow: { tall: 0.85, wide: 0.95 },
         body: { x: -20, tall: 0.04 },
         nearEar: { turn: -1.35 },
-        farEar: { turn: -1.1 },
         tail: { turn: -0.2 },
         tongue: { wide: 0.5, tall: 0.2 },
       },
@@ -403,12 +407,15 @@ export const biter: FoeGlass = {
       on: "body",
       light: RIBBON,
       shine: 0.25,
-      glass: [
-        streak(-34, 190, 15, WINE),
-        streak(36, 150, 14, WINE),
-        streak(2, 230, 22, PAPER),
-        streak(-14, 120, 6, GOLD),
-      ],
+      ...seenIf(
+        ({ mood }) => mood === "strike",
+        [
+          streak(-36, 200, 20, WINE),
+          streak(36, 165, 19, WINE),
+          streak(0, 240, 26, PAPER),
+          streak(-16, 150, 9, GOLD),
+        ],
+      ),
     },
     // It steers with the ribbon that kept somebody's place.
     tail: {
@@ -461,13 +468,16 @@ export const biter: FoeGlass = {
       at: [26, 0],
       light: "#ffb84a",
       shine: 0.5,
-      glass: [
-        disc(0, 0, 30, 34, "#ffcf6a", {
-          light: 1.7,
-          outer: NO_LEAD,
-          painted: { deep: "#ff8a3a", high: "#fffbe0", round: 22 },
-        }),
-      ],
+      ...seenIf(
+        ({ mood }) => mood === "windup" || mood === "strike",
+        [
+          disc(0, 0, 30, 34, "#ffb02a", {
+            light: 2.1,
+            outer: NO_LEAD,
+            painted: { deep: "#ff6a1a", high: "#fff6b0", round: 30 },
+          }),
+        ],
+      ),
     },
     ...Object.fromEntries(
       LEAVES.map((glass, i) => [
@@ -477,7 +487,7 @@ export const biter: FoeGlass = {
           at: [4, -4.5 + i * 3],
           late: 0.16,
           points: 0,
-          glass,
+          ...seenIf(isOpen, glass),
         } as const,
       ]),
     ),
@@ -571,13 +581,6 @@ export const biter: FoeGlass = {
         }),
       ],
     },
-    farEar: {
-      on: "upper",
-      at: [42, -44],
-      late: 0.5,
-      isBehind: true,
-      glass: ear("#56183a", leather),
-    },
     nearEar: {
       on: "upper",
       at: [22, -34],
@@ -587,22 +590,25 @@ export const biter: FoeGlass = {
     // What it has drunk from a pot drips out of the corners of its mouth.
     drips: {
       on: "upper",
-      glass: [
-        {
-          points: [
-            40, -10, 70, -13, 120, -13, 122, -4, 116, 8, 111, -2, 100, 2, 95,
-            21, 88, 3, 76, 0, 70, 12, 63, 1, 46, -1,
-          ],
-          colors: [INK],
-          light: 1.25,
-          outer: 3.2,
-          painted: {
-            ...ink,
-            round: 7,
-            strokes: [line([94, 0, 95, 14], 2.6, { paint: "#f0dcff" })],
+      ...seenIf(
+        ({ isInked }) => isInked,
+        [
+          {
+            points: [
+              40, -10, 70, -13, 120, -13, 122, -4, 116, 8, 111, -2, 100, 2, 95,
+              21, 88, 3, 76, 0, 70, 12, 63, 1, 46, -1,
+            ],
+            colors: [INK],
+            light: 1.25,
+            outer: 3.2,
+            painted: {
+              ...ink,
+              round: 7,
+              strokes: [line([94, 0, 95, 14], 2.6, { paint: "#f0dcff" })],
+            },
           },
-        },
-      ],
+        ],
+      ),
     },
     eye: {
       on: "upper",
@@ -730,9 +736,8 @@ export const biter: FoeGlass = {
         ...wings(-0.75, -1.0, -0.1),
         smear: {},
         glow: { tall: -0.2, wide: -0.1 },
-        body: { x: -2, wide: 0.16, tall: -0.12 },
+        body: { x: 2, wide: 0.24, tall: -0.18 },
         nearEar: { turn: -1.3 },
-        farEar: { turn: -1.2 },
         tongue: { wide: -0.3 },
       },
       steps: 3,
@@ -749,7 +754,6 @@ export const biter: FoeGlass = {
             glow: { tall: -0.2, wide: -0.1 },
             body: { x: -4, wide: 0.12, tall: -0.1 },
             nearEar: { turn: -1.3 },
-            farEar: { turn: -1.2 },
             tongue: { wide: -0.3 },
           },
         },
@@ -764,7 +768,6 @@ export const biter: FoeGlass = {
         ...wings(-0.5, -0.5),
         body: { x: 12, y: 6, turn: 0.5, wide: 0.06, tall: -0.14 },
         nearEar: { turn: 0.6 },
-        farEar: { turn: 0.6 },
         tongue: { wide: -0.9 },
       },
       steps: 3,
@@ -780,7 +783,6 @@ export const biter: FoeGlass = {
             ...wings(0.5, 0.35),
             body: { x: 0, y: 12, turn: 0.12 },
             nearEar: { turn: -1.5 },
-            farEar: { turn: -1.4 },
             tongue: { turn: 0.8, wide: -0.05 },
           },
         },
@@ -795,7 +797,6 @@ export const biter: FoeGlass = {
         ...wings(0.6, 0.4, 0.1),
         body: { x: 16, wide: -0.24, tall: 0.22 },
         nearEar: { turn: 0.9 },
-        farEar: { turn: 0.8 },
         tongue: { wide: -0.8 },
       },
       steps: 2,
@@ -808,9 +809,8 @@ export const biter: FoeGlass = {
             ...AWAY,
             ...gape(0.4, 0.36, 0.45),
             ...lid(-0.5, -0.25),
-            ...wings(-0.45, -0.3),
+            ...wings(-1.55, -1.1),
             nearEar: { turn: 0.35 },
-            farEar: { turn: 0.5 },
             tail: { turn: -0.35 },
             tongue: { wide: -0.6 },
           },

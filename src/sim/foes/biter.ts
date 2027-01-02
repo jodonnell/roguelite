@@ -19,8 +19,11 @@ const HOVER_ACCELERATION = 0.14
 /** Where it likes to be: high over the hero, and this far beside it. */
 const HOVER_ASIDE = 170
 const HOVER_ABOVE = 260
+/** Each of several keeps so much further out than the last, so that one sees them all. */
+const APART = 120
+const PLACES = 3
 const NOTICES = 800
-const LUNGES_FROM = 500
+const LUNGES_FROM = 560
 const IDLE_STEPS = 40
 /**
  * In which steps of its wind-up it has clapped shut, rears back, and throws its covers
@@ -52,6 +55,11 @@ const DROP = { look: "blot", size: 26, damage: 9, gravity: 0.24 } as const
 
 const flyTo = (foe: Foe, x: number, y: number) =>
   flyBy(foe, x, y, HOVER_SPEED, HOVER_ACCELERATION)
+
+/** How many are nearer to the hero than it may be. */
+const placeOf = ({ id }: Foe, { rooms, at }: Run) =>
+  rooms[at].foes.filter((one) => one.kind === "biter" && one.id < id).length %
+  PLACES
 
 /** The pot that it is about to dip its jaws into. */
 const potFor = (foe: Foe, run: Run): Foe | null => {
@@ -158,7 +166,8 @@ export const biter: FoeKind = {
           break
         }
         turnToHero(foe, run)
-        const aside = way.x > 0 ? -HOVER_ASIDE : HOVER_ASIDE
+        const far = HOVER_ASIDE + placeOf(foe, run) * APART
+        const aside = way.x > 0 ? -far : far
         flyTo(foe, way.x + aside, way.y - HOVER_ABOVE + bob)
         if (foe.moodSteps > IDLE_STEPS && way.distance < LUNGES_FROM) {
           setMood(foe, "windup")

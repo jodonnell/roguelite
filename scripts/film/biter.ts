@@ -1,6 +1,6 @@
 import { crown } from "@/src/sim/champions/crown"
 import type { Run } from "@/src/sim/state"
-import { alone, inRoom, type Press, put, type Scene } from "./stage"
+import { alone, inRoom, type Press, put, type Scene, type Take } from "./stage"
 
 /*
  * A Biter at work: `npm run film biter-`.
@@ -8,7 +8,7 @@ import { alone, inRoom, type Press, put, type Scene } from "./stage"
 
 const fight = (
   stage: (run: Run) => void,
-  { press, steps = 260 }: { press?: Press; steps?: number } = {},
+  { press, after, steps = 260 }: Pick<Take, "press" | "after" | "steps"> = {},
 ): Scene =>
   inRoom({
     column: 38,
@@ -18,6 +18,7 @@ const fight = (
       stage(run)
     },
     press,
+    after,
     steps,
     skips: 20,
   })
@@ -55,6 +56,20 @@ export const biterFilms: Readonly<Record<string, () => Scene>> = {
     fight((run) => {
       put(run, "biter", { away: 7, up: 3, health: 99 })
     }),
+  /** What it does while others have their turn. */
+  "biter-idles": () =>
+    fight(
+      (run) => {
+        put(run, "biter", { away: 4, up: 3, health: 99 })
+      },
+      {
+        steps: 470,
+        after(_, run) {
+          const [book] = run.rooms[run.at].foes
+          book.moodSteps = Math.min(book.moodSteps, 30)
+        },
+      },
+    ),
   "biter-crowned": () =>
     fight(
       (run) => {
