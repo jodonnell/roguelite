@@ -15,7 +15,6 @@ export const SILK = "#dfe8ff"
 export const SILK_LIGHT = "#fffdec"
 const SILK_DEEP = "#7070d8"
 const HAIR_LINE = "#5a58c0"
-const SILK_SHADED = "#98a4f0"
 export const GOLD = "#f2b030"
 const NIGHT = "#12122e"
 const VELVET = "#b05ad8"
@@ -77,25 +76,12 @@ export const tuft: Glass = [
       relief: 0.6,
       grain: 0,
       strokes: [
-        wash([30, -26, 38, 0, 30, 26], 26, 0.6, SILK_DEEP),
+        wash([32, -26, 40, 0, 32, 26], 30, 0.85, SILK_DEEP),
         ...parachute(0, 76),
         ...parachute(-0.35, 71),
         ...parachute(0.35, 71),
       ],
     },
-  },
-]
-
-/** The down right behind its face. */
-export const down: Glass = [
-  {
-    points: Array.from({ length: 18 }, (_, i) =>
-      out(i % 2 ? 41 : 48, (i / 18) * Math.PI * 2),
-    ).flat(),
-    colors: [SILK_SHADED],
-    light: 1,
-    outer: 3,
-    painted: { ...silk, round: 14, relief: 0.8 },
   },
 ]
 

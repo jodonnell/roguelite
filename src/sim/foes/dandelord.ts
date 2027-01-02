@@ -18,7 +18,7 @@ const ACCELERATION = 0.05
 const ASIDE = 250
 const NOTICES = 900
 const PUFFS_FROM = 480
-const IDLE_STEPS = 90
+const IDLE_STEPS = 100
 const PREEN = "preen"
 const SHED = "shed"
 /** So far around it its hair stands as it holds its breath. */
@@ -37,7 +37,7 @@ export const BLOWN_STEPS = 118
 /** So many tufts there are on its head, and so many seeds fly. */
 export const SEEDS = 7
 /** They set out so far from the middle of its head. */
-const SEEDS_FROM = 84
+const SEEDS_FROM = 76
 const SEED_SPEED = 3.6
 const SEED_SIZE = 36
 const SEED_DAMAGE = 11

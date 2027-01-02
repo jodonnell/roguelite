@@ -65,7 +65,6 @@ const order: Glass = [
 ]
 
 const kind = foeGlasses.dandelord
-const HIDDEN = { wide: -1, tall: -1 }
 /** With each row that he sows two more tufts are gone, those at the sides first. */
 const TUFTS_LEFT = [7, 5, 3, 0]
 const LOST_FIRST = [0, 6, 1, 5, 2, 4, 3]
@@ -109,7 +108,6 @@ export const dandelord = dress("dandelord", {
   crown: "crown",
   colors: {
     "#dfe8ff": SILK,
-    "#98a4f0": "#e8a86a",
     "#fffdec": "#ffffff",
     "#7070d8": "#d87a4a",
     "#5a58c0": "#b05a5a",
@@ -222,7 +220,6 @@ export const dandelord = dress("dandelord", {
     return {
       ...plain,
       ...tufts,
-      ...((back ?? left) === 0 && { down: HIDDEN }),
       nearArm: { turn: (plain.nearArm?.turn ?? 0) + throws * 0.5 },
       nearHand: { turn: (plain.nearHand?.turn ?? 0) + throws * 0.35 },
       // He needs his other hand for the basket.

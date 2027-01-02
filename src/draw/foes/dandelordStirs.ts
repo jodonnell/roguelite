@@ -126,24 +126,18 @@ const during = (at: number, from: number, to: number) =>
     ? 0
     : Math.min(1, 3 * Math.sin((Math.PI * (at - from)) / (to - from)))
 
-/** Each of its tufts, and the down between them. */
+/** Each of its tufts. */
 const combed = (foe: Foe, hair: Hair, ruffle: (i: number) => number): Pose => {
   const turn = hair.aims ? aimOf(foe) * hair.aims : 0
-  let all = 0
   const tufts = TUFTS.map(({ name, side }, i) => {
     const grown = grownOf(foe, i)
-    all += grown / SEEDS
     const way = UP + side * APART * hair.open + turn + ruffle(i)
     return [
       name,
       { turn: way, wide: hair.long * grown - 1, tall: hair.wide * grown - 1 },
     ] as const
   })
-  const size = all * (0.55 + 0.45 * hair.open) - 1
-  return {
-    ...Object.fromEntries(tufts),
-    down: { wide: size, tall: size + (1 - hair.open) * 0.3 },
-  }
+  return Object.fromEntries(tufts)
 }
 
 /** All of it goes off at once: each tuft is torn long, and is gone with its seed. */
@@ -151,26 +145,23 @@ const flying = (foe: Foe): Pose => {
   const part = clamp((foe.moodSteps + 1) / SMEARS, 0, 1)
   const isGone = foe.moodSteps >= SMEARS
   const turn = aimOf(foe)
-  return {
-    ...Object.fromEntries(
-      TUFTS.map(({ name, side }) => {
-        const way = UP + side * APART + turn
-        return [
-          name,
-          isGone
-            ? { wide: -1, tall: -1 }
-            : {
-                turn: way,
-                x: Math.cos(way) * 30 * part,
-                y: Math.sin(way) * 30 * part,
-                wide: 0.22,
-                tall: 0.1 - 0.75 * easeIn(part),
-              },
-        ]
-      }),
-    ),
-    down: { wide: -1, tall: -1 },
-  }
+  return Object.fromEntries(
+    TUFTS.map(({ name, side }) => {
+      const way = UP + side * APART + turn
+      return [
+        name,
+        isGone
+          ? { wide: -1, tall: -1 }
+          : {
+              turn: way,
+              x: Math.cos(way) * 30 * part,
+              y: Math.sin(way) * 30 * part,
+              wide: 0.22,
+              tall: 0.1 - 0.75 * easeIn(part),
+            },
+      ]
+    }),
+  )
 }
 
 /** It hangs from its hair, and pushes itself along with that as a jellyfish does. */
