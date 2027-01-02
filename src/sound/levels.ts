@@ -54,6 +54,7 @@ const LEVELS: Readonly<Record<string, number>> = {
   "moonbob trick": 1.32,
   "mouseTrap creaks": 1.61,
   omnibus: 1.08,
+  overdue: 0.62,
   "overdue trick": 0.5,
   pewter: 1.23,
   "pincers 1": 1.55,
