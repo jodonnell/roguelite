@@ -5,29 +5,9 @@ const SHADE = ["#b9a8ff", "#7a66e0", "#fff6dc"]
 
 /** What an idea does that is only tried out. The rest is in `draw/wild/`. */
 export const wild: Pick<Shows, "wild"> = {
-  wild({ what, x, y }, { burst, ring, beams, glow, shakeBy, dust, say }) {
+  wild({ what, x, y }, { burst, ring, beams, shakeBy, say }) {
     const at = { x, y }
     switch (what) {
-      case "kneels":
-        dust({ x, y: y + 40 }, { count: 8, speed: 4, size: 20 })
-        ring(at, 150, CREAM, 24)
-        return
-      case "ties":
-        burst(at, { count: 22, colors: CREAM, speed: 10, size: 18 })
-        ring(at, 190, CREAM, 26)
-        glow(at, 220, "#fff0c0", 30)
-        return
-      case "flings":
-      case "bats":
-        burst(at, { count: 9, colors: CREAM, speed: 9, size: 16 })
-        shakeBy(3)
-        return
-      case "bowls":
-      case "hitsOthers":
-        burst(at, { count: 12, colors: CREAM, speed: 13, size: 20 })
-        ring(at, 130, CREAM, 14)
-        shakeBy(5)
-        return
       case "begins":
         ring({ x, y: y - 60 }, 120, SHADE, 20)
         return

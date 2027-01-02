@@ -1,7 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
-import { canTie } from "@/src/sim/wild/ribbon"
 import type { Corner } from "../hud/clear"
 import { INK } from "../look"
 import { createHints, type Deed } from "../pages/keys"
@@ -22,36 +21,6 @@ type Hint = Readonly<{
 
 const FROM_TOP = 250
 const USUAL = 420
-
-const KNEELS: Hint = {
-  id: "take",
-  key: "take",
-  does: "Take it along on a ribbon",
-  more: "Or strike once more: it falls and leaves its gold.",
-}
-const FAR: Hint = { id: "far", more: "It gives up. Go to it.", lasts: USUAL }
-const IN_FIGHT: readonly Hint[] = [
-  {
-    id: "lure",
-    more: "It still wants to hit you. Stand so that it hits them.",
-    lasts: USUAL,
-  },
-  {
-    id: "dash",
-    key: "dash",
-    does: "It flies after you",
-    more: "It knocks down whoever is in the way.",
-    lasts: USUAL,
-  },
-  {
-    id: "bat",
-    key: "attack",
-    does: "Strike it, and it flies ahead",
-    more: "You can't hurt it.",
-    lasts: USUAL,
-  },
-]
-const SWAP: Hint = { ...KNEELS, does: "Take this one instead" }
 
 const WAITS: Hint = {
   id: "waits",
@@ -76,15 +45,6 @@ const ANEW: Hint = {
   id: "anew",
   more: "Hold down in a won room to teach it something else.",
   lasts: USUAL,
-}
-
-const ofRibbon = (run: Run): readonly Hint[] => {
-  const { wild } = run
-  if (!wild) return []
-  if (wild.kneeling) return canTie(run) ? [wild.tied ? SWAP : KNEELS] : [FAR]
-  if (!wild.tied || isWon(run.rooms[run.at])) return []
-  const { known } = wild
-  return IN_FIGHT.filter(({ id }) => !(known as string[]).includes(id))
 }
 
 const ofAgain = (run: Run): readonly Hint[] => {
@@ -121,11 +81,7 @@ export const createHintsView = (hands: Hands) => {
       const { wild } = run
       if (of !== wild) read = new Map()
       of = wild
-      const all = !wild
-        ? []
-        : wild.name === "ribbon"
-          ? ofRibbon(run)
-          : ofAgain(run)
+      const all = wild ? ofAgain(run) : []
       const isFree = !run.folk.talk && !run.finds.offer && !run.ending
       const hint = all.find(
         ({ id, lasts = Infinity }) => (read.get(id) ?? 0) < lasts,

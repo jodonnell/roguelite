@@ -8,7 +8,7 @@ import { type SaveStorage, saveLegacy } from "./save"
  * one is left alone, and a family that has been in the castle for some time.
  */
 
-/** Which idea the address asks for, if it asks for one: `/?debug&fun=ribbon`. */
+/** Which idea the address asks for, if it asks for one: `/?debug&fun=again`. */
 export const wildIn = (query: URLSearchParams): WildName | undefined => {
   const name = query.has("debug") ? query.get("fun") : null
   return isWildName(name) ? name : undefined

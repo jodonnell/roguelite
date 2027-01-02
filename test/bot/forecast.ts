@@ -57,10 +57,7 @@ const copyShot = (shot: Shot): Shot => ({ ...shot, struck: [...shot.struck] })
 
 export const see = (run: Run): Sight => ({
   step: run.step,
-  // The one on the ribbon only hurts by what it does.
-  foes: run.rooms[run.at].foes
-    .filter(({ isTied, mood }) => !isTied || mood !== "idle")
-    .map(copyFoe),
+  foes: run.rooms[run.at].foes.map(copyFoe),
   shots: run.shots.filter((s) => !s.isFriendly).map(copyShot),
 })
 

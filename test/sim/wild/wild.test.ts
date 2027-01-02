@@ -34,9 +34,8 @@ const playOn = (run: Run) => {
 describe("what is only tried out", () => {
   it("is there only for who asks for it by name, and with debug", () => {
     const wildOf = (query: string) => wildIn(new URLSearchParams(query))
-    expect(wildOf("?debug&fun=ribbon")).toBe("ribbon")
     expect(wildOf("?debug&fun=again")).toBe("again")
-    for (const query of ["", "?debug", "?fun=ribbon", "?debug&fun=teapot"]) {
+    for (const query of ["", "?debug", "?fun=again", "?debug&fun=teapot"]) {
       expect(wildOf(query)).toBeUndefined()
     }
   })
@@ -45,7 +44,7 @@ describe("what is only tried out", () => {
     const run = begin()
     playOn(run)
     expect(run).not.toHaveProperty("wild")
-    expect(writeDown(run)).not.toMatch(/isTied|isOfTied|"wild"/)
+    expect(writeDown(run)).not.toMatch(/"wild"/)
     // Nor does the game ask for it by itself.
     const game = createGame({
       storage: { getItem: () => null, setItem: () => {} },
@@ -58,14 +57,12 @@ describe("what is only tried out", () => {
 
   it("changes nothing in the castle but how bold the foes are", () => {
     const plain = begin()
-    for (const wild of ["ribbon", "again"] as const) {
-      const tried = begin({ wild })
-      delete tried.wild
-      tried.rooms.forEach((room, i) => {
-        room.boldness = plain.rooms[i].boldness
-      })
-      expect(writeDown(tried)).toBe(writeDown(plain))
-    }
+    const tried = begin({ wild: "again" })
+    delete tried.wild
+    tried.rooms.forEach((room, i) => {
+      room.boldness = plain.rooms[i].boldness
+    })
+    expect(writeDown(tried)).toBe(writeDown(plain))
   })
 
   it("can be kept at a door, and gone on with", () => {
@@ -79,9 +76,9 @@ describe("what is only tried out", () => {
     const game = createGame({
       storage: { getItem: () => null, setItem: () => {} },
       seed: 5,
-      wild: "ribbon",
+      wild: "again",
     })
     game.step(NO_BUTTONS)
-    expect(game.foresee()?.wild?.name).toBe("ribbon")
+    expect(game.foresee()?.wild?.name).toBe("again")
   })
 })

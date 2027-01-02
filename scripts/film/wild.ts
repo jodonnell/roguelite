@@ -3,7 +3,6 @@ import { createGame, type Game } from "@/src/session/game"
 import { wildStorage } from "@/src/session/wild"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
-import { canTie } from "@/src/sim/wild/ribbon"
 import type { WildName } from "@/src/sim/wild/wild"
 import { type Bot, createBot, LEVELS } from "../../test/bot/bot"
 import type { Scene } from "./stage"
@@ -42,19 +41,6 @@ const gameOf = (wild: WildName, seed: number, heir: number): Game => {
   return game
 }
 
-/** It goes to the one that kneels, and takes it along. */
-const takes = (run: Run): Partial<Input> | null => {
-  const { kneeling, tied } = run.wild ?? {}
-  if (!kneeling || tied) return null
-  const away = kneeling.x - run.hero.x
-  return {
-    right: away > 80,
-    left: away < -80,
-    // For a moment, so that one can read what there is to do.
-    up: canTie(run) && run.step % 50 === 0,
-  }
-}
-
 /** What the shadow is taught: three blows ahead, one in a jump, a plunge, and back. */
 const dance = (run: Run): Partial<Input> | null => {
   const { again } = run.wild ?? {}
@@ -84,13 +70,12 @@ const played =
       const { run } = screen
       if (of !== run) bot = createBot(run, LEVELS.decent, { random: seed })
       of = run
-      const own = takes(run) ?? dance(run) ?? bot?.input()
+      const own = dance(run) ?? bot?.input()
       game.step({ ...buttons, ...NO_INPUT, ...own })
     }
     return { game, steps: STEPS, step }
   }
 
 export const wildFilms = {
-  "wild-ribbon": played("ribbon", 3),
   "wild-again": played("again", 1),
 }
