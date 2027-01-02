@@ -1,5 +1,4 @@
 import { Container, Graphics } from "pixi.js"
-import { isAtBeginning } from "@/src/sim/entrance"
 import { wayHomeIn } from "@/src/sim/homeward"
 import type { Legacy } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
@@ -24,8 +23,8 @@ const DIGIT = 19
 const HOME_Y = 37
 /** From what is at home to the middle of the first blueprint. */
 const PRINTS_AT = 46
-/** The first few heirs are told what becomes of gold, once each. */
-const TOLD_TO = 3
+/** The first few heirs are told what becomes of gold, once each, but not the very first. */
+const TOLD_TO = 4
 const tellsOf = ({ stats }: Run) =>
   `You carry this. If you die, only ${percent(stats.homeShare)} of it gets home.`
 const TELLS_SECONDS = 7
@@ -90,8 +89,8 @@ export const createPurseSign = () => {
         run.gone < TOLD_TO &&
         run.gold > 0 &&
         !run.ending &&
-        // The first room of all teaches how to walk, which is enough at a time.
-        !(run.isNew && isAtBeginning(run, run.at)) &&
+        // The first castle teaches how to walk and fight, which is enough at a time.
+        run.gone > 0 &&
         // A way home says it itself, and more.
         !wayHomeIn(run) &&
         (told ?? 0) < TELLS_SECONDS
