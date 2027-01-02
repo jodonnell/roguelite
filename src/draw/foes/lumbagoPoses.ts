@@ -91,7 +91,7 @@ const BENT: Hold = {
   head: 0.12,
   near: [-0.5, -1.0, -0.05],
   far: [1.25, -0.9, 0.2],
-  slid: -9,
+  slid: 1,
 }
 
 /** Its face is in its own lap. */
@@ -103,7 +103,7 @@ const COILED: Hold = {
   near: [-0.9, -0.5, 0.05],
   far: [1.5, -0.6, 0.2],
   sunk: 26,
-  slid: 70,
+  slid: 78,
   more: { shade: { y: 5 }, browNear: { y: 7 }, browFar: { y: 7 } },
 }
 
@@ -117,7 +117,7 @@ const RISING: readonly Hold[] = [
     head: 0.3,
     near: [-0.7, -0.35, -0.05],
     sunk: 0,
-    slid: 20,
+    slid: 28,
   },
   {
     ...COILED,
@@ -128,7 +128,7 @@ const RISING: readonly Hold[] = [
     near: [-0.6, -0.4, -0.05],
     far: [1.3, -0.7, 0.2],
     sunk: 0,
-    slid: -2,
+    slid: 6,
   },
   {
     ...COILED,
@@ -139,7 +139,7 @@ const RISING: readonly Hold[] = [
     near: [-0.5, -0.7, -0.1],
     far: [1.1, -0.3, 0.2],
     sunk: 0,
-    slid: -18,
+    slid: -10,
   },
   {
     ...COILED,
@@ -173,8 +173,8 @@ const STRETCHED: Hold = {
   hip: 0,
   bones: [0, 0, 0, 0, 0],
   head: -0.05,
-  near: [-1.5, -1.95, 0.05],
-  far: [1.5, 2.0, 2.3],
+  near: [-1.3, -1.68, 0.05],
+  far: [1.3, 1.72, 2.1],
   apart: 6,
   more: {
     browNear: { y: -7, turn: -0.15 },
@@ -188,8 +188,8 @@ const SLIPPED: Hold = {
   ...STRETCHED,
   bones: [0.06, -0.16, 0.14, 0, 0],
   head: 0.06,
-  near: [-1.15, -1.75, 0.02],
-  far: [1.15, 1.75, 2.2],
+  near: [-0.95, -1.5, 0.02],
+  far: [0.95, 1.5, 2.0],
   apart: 4,
   more: {
     browNear: { y: -15, turn: -0.4 },
@@ -203,13 +203,14 @@ const SLIPPED: Hold = {
 const FOLDED: Hold = {
   pole: -0.1,
   hip: 0.3,
-  bones: [1.2, -1.15, 1.25, -1.1, 0.4],
+  bones: [-1.2, 1.15, -1.25, 1.1, 0.4],
   head: 0.05,
   near: [-1.5, -0.9, 0.06],
   far: [1.5, 0.9, 1.2],
   sunk: 48,
-  slid: 44,
+  slid: 50,
   more: {
+    neck: { x: 14 },
     shade: { y: 34, wide: 0.12, tall: -0.18 },
     nearFoot: { x: 18 },
     farFoot: { x: -18 },
@@ -305,7 +306,7 @@ export const poses: FoeGlass["poses"] = {
         pose: held({
           ...COILED,
           sunk: 34,
-          slid: 76,
+          slid: 84,
           far: [1.4, -0.8, 0.2],
           more: { shade: { y: 2 } },
         }),

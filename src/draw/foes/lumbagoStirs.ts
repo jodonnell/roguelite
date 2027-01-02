@@ -13,17 +13,30 @@ type Pose = Record<string, Readonly<Record<string, number>>>
 
 /** For so many steps it turns round, with its head first. */
 const TURNS = 20
-const turned = new WeakMap<Foe, { facing: number; at: number }>()
+/** What each did last, and since when. */
+type Seen = { facing: number; turnedAt: number; stoodAt: number; stops: number }
+const seen = new WeakMap<Foe, Seen>()
+
+const lookAt = (foe: Foe, time: number): Seen => {
+  const { facing } = foe
+  const last = seen.get(foe) ?? {
+    facing,
+    turnedAt: time - TURNS,
+    stoodAt: time,
+    stops: 0,
+  }
+  if (last.facing !== facing) Object.assign(last, { facing, turnedAt: time })
+  if (foe.vx !== 0 || foe.mood !== "idle") {
+    if (time - last.stoodAt > 1) last.stops += 1
+    last.stoodAt = time
+  }
+  seen.set(foe, last)
+  return last
+}
 
 /** How much of its turn is still to come, from 1 to 0. */
-const turnLeft = (foe: Foe, time: number) => {
-  const last = turned.get(foe)
-  if (last?.facing !== foe.facing) {
-    const at = last ? time : time - TURNS
-    turned.set(foe, { facing: foe.facing, at })
-  }
-  const since = time - (turned.get(foe)?.at ?? 0)
-  const part = Math.min(1, since / TURNS)
+const turnLeft = ({ turnedAt }: Seen, time: number) => {
+  const part = Math.min(1, (time - turnedAt) / TURNS)
   return 1 - part * part * (3 - 2 * part)
 }
 
@@ -33,8 +46,8 @@ const bell = (step: number, from: number, to: number) => {
   return part <= 0 || part >= 1 ? 0 : Math.sin(part * Math.PI) ** 0.7
 }
 
-/** What it does while nothing happens comes back after so long. */
-const HABITS = 620
+/** Something that it does while nothing happens, so long after it has stopped. */
+type Habit = (pose: Pose, at: number, time: number) => void
 
 /** Its light goes out for these steps of the last sign, and is back in between. */
 const isOutAt = (moodSteps: number) => {
@@ -65,7 +78,7 @@ export const eyesLook = ({ mood, moodSteps, isAsleep }: Foe): string => {
   if (mood === "rest") return moodSteps < 84 ? "dazed" : "idle"
   if (moodSteps < WINDUP.gathers) return "wide"
   if (moodSteps >= WINDUP.slips) return "wide"
-  return moodSteps < WINDUP.stretches ? "strained" : "shut"
+  return moodSteps < WINDUP.stretches ? "strained" : "bliss"
 }
 
 /** Its free hand is a fist in its back, until it lets go of that. */
@@ -97,35 +110,69 @@ const walks = (pose: Pose, walked: number) => {
   pose.cane = { turn: tap * 0.2 }
 }
 
-const habits = (pose: Pose, time: number) => {
-  const at = time % HABITS
-  // It nods off, and is awake again with a start.
-  const nods = bell(at, 70, 190) * (at < 176 ? 1 : 0)
-  const starts = bell(at, 176, 196)
-  // It rubs the place where it hurts.
-  const rubs = bell(at, 270, 400)
-  // It looks up at its own light: is that still on?
-  const looks = bell(at, 470, 560)
-  const rub = Math.sin(time * 0.3) * rubs
-  pose.v4 = { turn: nods * 0.16 - looks * 0.12 }
-  pose.neck = { turn: nods * 0.34 - starts * 0.2 - looks * 0.3 }
-  pose.shade = { y: nods * 7 - starts * 14 - looks * 8 }
-  pose.v2 = { turn: -rubs * 0.14 - starts * 0.1 }
+/** It rubs the place where it hurts, with its back pressed out. */
+const rubs: Habit = (pose, at, time) => {
+  const part = bell(at, 16, 120)
+  const rub = Math.sin(time * 0.3) * part
+  pose.v1 = { turn: -part * 0.16 }
+  pose.v2 = { turn: -part * 0.12 }
+  // Its stick stays where it stands, here and below.
+  pose.nearUpper = { turn: part * 0.24 }
   pose.farUpper = { turn: rub * 0.1 }
-  pose.farLower = { turn: -rub * 0.22 }
-  pose.browNear = { y: -looks * 8 - starts * 9 + nods * 4 }
-  pose.browFar = { y: -looks * 8 - starts * 9 + nods * 4 }
+  pose.farLower = { turn: -rub * 0.24 }
+  pose.browNear = { y: part * 4, turn: part * 0.2 }
+  pose.browFar = { y: part * 4, turn: -part * 0.2 }
+}
+
+/** It nods off over its stick, and is awake again with a start. */
+const nodsOff: Habit = (pose, at) => {
+  const nods = Math.min(1, Math.max(0, (at - 16) / 90)) * (at < 124 ? 1 : 0)
+  const starts = bell(at, 124, 146)
+  pose.v4 = { turn: nods * 0.2 - starts * 0.16 }
+  pose.v5 = { turn: nods * 0.14 - starts * 0.14 }
+  pose.nearUpper = { turn: starts * 0.16 - nods * 0.2 }
+  pose.cane = { y: -nods * 12 }
+  pose.neck = { turn: nods * 0.3 - starts * 0.2 }
+  pose.shade = { y: nods * 9 - starts * 16 }
+  pose.browNear = { y: nods * 6 - starts * 12 }
+  pose.browFar = { y: nods * 6 - starts * 12 }
+}
+
+/** It looks up at its own shade: is the light still on? */
+const looksUp: Habit = (pose, at) => {
+  const part = bell(at, 20, 110)
+  pose.v4 = { turn: -part * 0.2 }
+  pose.v5 = { turn: -part * 0.2 }
+  pose.nearUpper = { turn: part * 0.2 }
+  pose.neck = { turn: -part * 0.3 }
+  pose.shade = { y: -part * 10, turn: part * 0.12 }
+  pose.browNear = { y: -part * 11, turn: -part * 0.2 }
+  pose.browFar = { y: -part * 11, turn: part * 0.2 }
+}
+/** It does one of them each time that it stops. */
+const HABITS = [rubs, nodsOff, looksUp]
+
+/** How much further back each of these is turned as it still looks the other way. */
+const MIRRORED: Readonly<Record<string, number>> = {
+  pole: 0.32,
+  v1: -0.48,
+  v2: -0.6,
+  v3: -0.76,
+  v4: -0.64,
+  v5: -0.36,
+  neck: 2.36,
+  nearUpper: 3.1,
+  nearLower: 0.9,
+  cane: -1.8,
+  farUpper: -0.34,
+  farLower: 2.2,
 }
 
 /** It bends over to the other side by standing up in between. */
 const turnsRound = (pose: Pose, left: number) => {
-  const lean = [0.24, 0.3, 0.38, 0.32, 0.18]
-  BONES.forEach((name, i) => {
-    const turn = (pose[name]?.turn ?? 0) - 2 * lean[i] * left
-    pose[name] = { ...pose[name], turn }
-  })
-  pose.pole = { ...pose.pole, turn: (pose.pole?.turn ?? 0) + 0.32 * left }
-  pose.neck = { ...pose.neck, turn: (pose.neck?.turn ?? 0) + 2.36 * left }
+  for (const [name, by] of Object.entries(MIRRORED)) {
+    pose[name] = { ...pose[name], turn: (pose[name]?.turn ?? 0) + by * left }
+  }
 }
 
 const windsUp = (pose: Pose, moodSteps: number) => {
@@ -171,16 +218,16 @@ const rests = (pose: Pose, moodSteps: number) => {
 export const stirs: Stirs = ({ foe, time, walked }) => {
   const { mood, moodSteps } = foe
   const pose: Pose = {}
-  const left = turnLeft(foe, time)
+  const last = lookAt(foe, time)
   if (mood === "windup") windsUp(pose, moodSteps)
   else if (mood === "rest") rests(pose, moodSteps)
   else if (mood === "idle" && !foe.isAsleep) {
     if (foe.vx !== 0) walks(pose, walked)
-    else habits(pose, time)
-    turnsRound(pose, left)
+    else HABITS[last.stops % HABITS.length](pose, time - last.stoodAt, time)
+    turnsRound(pose, turnLeft(last, time))
   }
   const sway = Math.sin(time * 0.045)
-  const last = pose.v4?.turn ?? 0
-  pose.v4 = { ...pose.v4, turn: last + (mood === "idle" ? sway * 0.03 : 0) }
+  const turn = (pose.v4?.turn ?? 0) + (mood === "idle" ? sway * 0.03 : 0)
+  pose.v4 = { ...pose.v4, turn }
   return pose
 }

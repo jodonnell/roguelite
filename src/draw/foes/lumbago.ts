@@ -169,14 +169,29 @@ const lips = (points: readonly number[], width = 4): Glass => [
   },
 ]
 
+/** Its eyes, shut for joy. */
+const bliss: Glass = EYES.at.map(([x, y]) => ({
+  points: limb(
+    [x - 14, y + 5, x - 8, y - 5, x, y - 9, x + 8, y - 5, x + 14, y + 5],
+    [2, 4, 5, 4, 2],
+  ),
+  colors: [INKY],
+  light: 0.5,
+  outer: 0,
+  painted: {},
+}))
+
 /** Its mouth, wide open, with a tongue in it. */
 const gape = (x: number, y: number, wide: number, high: number): Glass => [
   {
     points: round(x, y, wide, high),
     colors: [INKY],
-    light: 0.4,
+    light: 0.5,
     outer: 3,
     painted: {
+      deep: INKY,
+      high: "#4a1c50",
+      relief: 0.3,
       strokes: [
         spot(round(x, y + high * 0.62, wide * 0.6, high * 0.34), "#c04a80", {
           strength: 0.9,
@@ -431,17 +446,17 @@ export const lumbago: FoeGlass = {
       at: [-10, -14],
       isBehind: true,
       late: 0.08,
-      glass: arm(46, 6.4, 0.92),
+      glass: arm(52, 6.6, 0.92),
     },
     farLower: {
       on: "farUpper",
-      at: [0, 46],
+      at: [0, 52],
       late: 0.14,
-      glass: arm(44, 5.6, 0.95),
+      glass: arm(50, 5.8, 0.95),
     },
     farHand: {
       on: "farLower",
-      at: [0, 44],
+      at: [0, 50],
       late: 0.2,
       looks: { idle: fist, windup: openHand, strike: openHand, rest: openHand },
       wears: handLook,
@@ -481,16 +496,16 @@ export const lumbago: FoeGlass = {
       ],
     },
     // And it leans on a stick, which is a page turner.
-    nearUpper: { on: "v4", at: [8, -10], late: 0.08, glass: arm(46, 6.8) },
+    nearUpper: { on: "v4", at: [8, -10], late: 0.08, glass: arm(52, 7) },
     nearLower: {
       on: "nearUpper",
-      at: [0, 46],
+      at: [0, 52],
       late: 0.14,
-      glass: arm(44, 6),
+      glass: arm(50, 6.2),
     },
     cane: {
       on: "nearLower",
-      at: [0, 46],
+      at: [0, 52],
       late: 0.2,
       glass: [
         {
@@ -508,7 +523,7 @@ export const lumbago: FoeGlass = {
         },
       ],
     },
-    nearHand: { on: "nearLower", at: [0, 42], glass: fist },
+    nearHand: { on: "nearLower", at: [0, 48], glass: fist },
     v5: { on: "v4", at: [0, -26], glass: bone(13) },
     neck: { on: "v5", at: [0, -28] },
     bulb: {
@@ -529,19 +544,19 @@ export const lumbago: FoeGlass = {
         idle: lips([-13, 57, 0, 54, 12, 57]),
         teeth: lips([-15, 56, -6, 53, 2, 57, 9, 53, 16, 56], 6),
         oh: gape(0, 57, 7, 8),
-        yawn: gape(0, 55, 15, 13),
+        yawn: gape(0, 54, 17, 15),
         ow: lips([-14, 59, 0, 52, 14, 59], 7),
       },
       wears: mouthLook,
     },
     eyes: {
       on: "bulb",
-      isLost: true,
       blinks: true,
       looks: {
         idle: lamps(EYES, "tired"),
         wide: lamps(EYES, "wide"),
         strained: lamps(EYES, "angry"),
+        bliss,
         shut: lamps(EYES, "shut"),
         dazed: lamps(EYES, "dazed"),
       },

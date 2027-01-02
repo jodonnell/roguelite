@@ -134,4 +134,18 @@ describe("the lumbago", () => {
     Object.assign(lamp, { mood: "windup", moodSteps: WINDUP.stretches + 1 })
     expect(topOf()).toBeGreaterThan(stands * 1.2)
   })
+
+  it("has to rest its back now and then, while nobody is near", () => {
+    const run = runIn(ROOM)
+    const lamp = lampOf(run)
+    run.hero.x = lamp.x + 60 * CELL
+    const seen = new Set<boolean>()
+    for (let i = 0; i < 600; i += 1) {
+      lamp.hitWall = false
+      lumbago.act(lamp, run)
+      run.step += 1
+      seen.add(lamp.vx === 0)
+    }
+    expect(seen).toEqual(new Set([true, false]))
+  })
 })

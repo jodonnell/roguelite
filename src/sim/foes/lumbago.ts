@@ -14,6 +14,9 @@ import {
 } from "./foe"
 
 const SHUFFLE_SPEED = 1.3
+/** While nobody is near it shuffles for so long, and then it has to rest its back. */
+const SHUFFLES = 200
+const SHUFFLES_EVERY = 380
 /** It wants to give light to whoever is there, but not to be hit for it. */
 const NEAR = 5 * CELL
 const NOTICES = 12 * CELL
@@ -104,13 +107,13 @@ const partsOf = (foe: Foe): readonly Part[] => {
   const isUp = mood === "windup" && moodSteps >= WINDUP.bones[2]
   if (isUp || isFolding) {
     return [
-      pieceOf(foe, [-146, 145], [150, 425]),
+      pieceOf(foe, [-146, 168], [150, 425]),
       pieceOf(foe, [-120, 130], [0, 150]),
     ]
   }
   if (mood === "idle") {
     return [
-      pieceOf(foe, [-130, 188], [90, 335]),
+      pieceOf(foe, [-130, 196], [90, 335]),
       pieceOf(foe, [-120, 125], [0, 90]),
     ]
   }
@@ -121,7 +124,8 @@ const shuffle = (foe: Foe, run: Run) => {
   const { grid } = run.rooms[run.at]
   const { x, y, distance } = wayToHero(foe, run)
   if (distance > NOTICES || !hasClearWay(foe, run)) {
-    patrol(foe, grid, SHUFFLE_SPEED)
+    const isShuffling = (run.step + foe.id * 97) % SHUFFLES_EVERY < SHUFFLES
+    if (isShuffling) patrol(foe, grid, SHUFFLE_SPEED)
     return
   }
   turnToHero(foe, run)

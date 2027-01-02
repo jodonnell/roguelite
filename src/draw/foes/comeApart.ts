@@ -310,7 +310,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "topples",
     but: {
       sails: ["shade", "fringe", "shawl"],
-      springs: ["bulb", "cord"],
+      springs: ["bulb", "eyes", "cord"],
       clatters: ["cane"],
     },
     apart: 3,

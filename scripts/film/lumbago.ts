@@ -4,7 +4,7 @@ import { alone, inRoom, type Press, put, type Scene } from "./stage"
 
 const lampOf = (run: Run) => run.rooms[run.at].foes[0]
 
-const withLamp = (press: Press, steps: number, away = 6) =>
+const withLamp = (press: Press, steps: number, away = 6, moodSteps = 40) =>
   inRoom({
     column: 48,
     stage(run) {
@@ -12,7 +12,7 @@ const withLamp = (press: Press, steps: number, away = 6) =>
       Object.assign(put(run, "lumbago", { away, health: 200 }), {
         facing: -1,
         stunSteps: 0,
-        moodSteps: 40,
+        moodSteps,
       })
       run.hero.safeSteps = 9999
     },
@@ -37,11 +37,26 @@ export const lumbagoFilms: Readonly<Record<string, () => Scene>> = {
     }, 330),
   /** One stays in the dark. */
   "lumbago-dark": () => withLamp(() => ({}), 240),
-  /** Nobody is near, and then somebody runs around it. */
-  "lumbago-life": () =>
+  /** What it does while it stands there, one after the other. */
+  "lumbago-habits": () =>
     withLamp(
-      (at) => ({ right: at > 190 && at < 262, left: at > 290 && at < 360 }),
-      400,
-      12.5,
+      (at, run) => {
+        const starts = at % 170 === 0
+        Object.assign(lampOf(run), {
+          mood: starts ? "rest" : "idle",
+          moodSteps: 0,
+        })
+        return {}
+      },
+      500,
+      4,
+    ),
+  /** Somebody runs around it, and it has to turn. */
+  "lumbago-turns": () =>
+    withLamp(
+      (at) => ({ right: at > 8 && at < 62, left: at > 78 && at < 130 }),
+      130,
+      3,
+      -60,
     ),
 }
