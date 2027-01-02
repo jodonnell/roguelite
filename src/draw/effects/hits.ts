@@ -9,6 +9,7 @@ import { boastOf } from "../quirks/boasts"
 import { mustBeSeen } from "../sparks/place"
 import { markColors, markOf, throws } from "../marks"
 import { chance } from "../between"
+import { chipsOf } from "./chips"
 import { PAPER, bladeLightOf, wayTo } from "./look"
 import type { Shows } from "./show"
 
@@ -142,8 +143,13 @@ export const hits = {
     )
     // What goes through a foe throws its glass out at the back.
     const out = isThrough ? { x: x + direction * width * 0.4, y } : at
+    const chips = chipsOf(foe.kind, splinters)
     const flies = {
-      colors: splinters,
+      bit: chips.bit,
+      colors: chips.colors,
+      gravity: chips.gravity,
+      drag: chips.drag,
+      life: chips.life,
       vx: direction * along,
       vy: -up,
       headStart: 2,
@@ -155,9 +161,9 @@ export const hits = {
     glow({ x, y }, 170 * much, bladeLight, 12)
     burst(out, {
       ...flies,
-      count: Math.round((3 + 7 * much) * few),
+      count: Math.round((3 + 7 * much) * few * chips.many),
       speed: apart,
-      size: (20 + 12 * share) * size,
+      size: (20 + 12 * share) * size * chips.size,
       inFront: 3,
     })
   },

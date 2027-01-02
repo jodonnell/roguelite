@@ -16,6 +16,7 @@ import {
 import { sendComet } from "../moments/comet"
 import { partings } from "./partings"
 import { chance } from "../between"
+import { chipsOf } from "./chips"
 import { GOLD, WHITE, wayTo } from "./look"
 import type { Finale, Shows, Tools } from "./show"
 
@@ -96,15 +97,19 @@ export const falls = {
       })
     }
     glow(at, 210 * large, colors[0], 18)
+    const chips = chipsOf(kind, colors)
     burst(at, {
+      bit: chips.bit,
+      gravity: chips.gravity,
+      drag: chips.drag,
       // Its own pieces are what is to be seen, so these are few.
-      count: Math.round(5 + force * 12),
+      count: Math.round((5 + force * 12) * chips.many),
       inFront: isLast ? 14 : 4,
-      colors,
+      colors: chips.colors,
       vx: direction * 9,
       vy: -8,
       speed: 11,
-      size: 34 * large,
+      size: 34 * large * chips.size,
       spread: height / 4,
       life: 38,
       headStart: 2,

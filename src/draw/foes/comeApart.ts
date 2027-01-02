@@ -1,6 +1,8 @@
 import { Container, Graphics, GraphicsContext, type PointData } from "pixi.js"
 import type { FoeName } from "@/src/sim/foes"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
+import { kindOf } from "@/src/sim/stepFoes"
+import { clamp } from "@/src/sim/between"
 import { chance } from "../between"
 import { ofLords } from "../lords"
 
@@ -439,11 +441,23 @@ type Remains = Readonly<{
 }>
 
 const SHRINKING_STEPS = 14
+/**
+ * Nothing of a common foe is left after so many steps, which is less than a second: others
+ * are to be seen, and the next one is to be hit. Its parts go one after the other.
+ */
+const GONE_STEPS = 52
+const LONGEST_WAIT_IN_A_FIGHT = 8
+/** How far a foe of this weight flies: lighter ones further, and a heavy one hardly. */
+const MIDDLING_WEIGHT = 1.7
+const LEAST_THROWN = 0.45
+const MOST_THROWN = 1.7
 /** Soon after it came off it is darker, so that it isn't taken for a foe. */
 const DIMMING_STEPS = 24
 const DIMMED = 0.62
 const BRIGHT = 0.86
 const MELTING_STEPS = 34
+/** In a fight it has to be quick. */
+const MELTING_STEPS_IN_A_FIGHT = 20
 /** For what is far down it doesn't wait forever. */
 const LONGEST_WAIT = 22
 /** How fast what lies turns until it is flat. */
@@ -457,6 +471,7 @@ const TIPPING = 0.7
 const ROCKS_STEPS = 34
 const ROCKS_BY = 0.34
 const POOLING_STEPS = 26
+const POOLING_STEPS_IN_A_FIGHT = 12
 /** The hero's blow is worth this much to the pieces, at least and more. */
 const SOFT = 0.72
 const HARD = 1.15
@@ -522,6 +537,18 @@ export const comeApart = (
     .toSorted((a, b) => (isFromBelow ? b.y - a.y : a.y - b.y))
     .map(({ i }) => i)
   const thrown = SOFT + force * HARD
+  const nature = kind && kindOf(kind)
+  const isCommon = !!nature && !nature.isBoss
+  const flies = isCommon
+    ? clamp(
+        Math.sqrt(MIDDLING_WEIGHT / nature.weight),
+        LEAST_THROWN,
+        MOST_THROWN,
+      )
+    : 1
+  const melting = isCommon ? MELTING_STEPS_IN_A_FIGHT : MELTING_STEPS
+  const pooling = isCommon ? POOLING_STEPS_IN_A_FIGHT : POOLING_STEPS
+  const longestWait = isCommon ? LONGEST_WAIT_IN_A_FIGHT : LONGEST_WAIT
   const wrecks = parts.map((loose, i): Wreck => {
     const { name, view: part, tint = 0xffffff, stands = 0 } = loose
     const manner = loose.manner
@@ -536,7 +563,7 @@ export const comeApart = (
     const turned = Math.atan2(b, a) - part.rotation
     const waits =
       stands +
-      (loose.manner ? 0 : Math.min(LONGEST_WAIT, order.indexOf(i) * apart))
+      (loose.manner ? 0 : Math.min(longestWait, order.indexOf(i) * apart))
     const above = part.y + height / 2
     return {
       view: part,
@@ -551,12 +578,18 @@ export const comeApart = (
       phase: chance(0, 6),
       vx:
         part.x * manner.out * thrown +
-        direction * around(manner.carried) * thrown,
-      vy: above * manner.out - around(manner.up) * (0.85 + force * 0.45),
+        direction * around(manner.carried) * thrown * flies,
+      vy:
+        above * manner.out -
+        around(manner.up) * (0.85 + force * 0.45) * flies ** 0.5,
       spin: chance(-1, 1) * manner.spin + direction * manner.spin * 0.4,
       waits,
       age: 0,
-      life: Math.round(manner.lasts * chance(0.8, 1.15) * scatters),
+      life: isCommon
+        ? Math.round(
+            Math.min(GONE_STEPS, manner.lasts) * chance(0.72, 1) - waits,
+          )
+        : Math.round(manner.lasts * chance(0.8, 1.15) * scatters),
       tint,
       dimmed: loose.isBright ? BRIGHT : DIMMED,
       lain: 0,
@@ -646,10 +679,10 @@ export const comeApart = (
     // picture built anew.
     part.visible = true
     if (pools) {
-      const spread = 1 - (1 - Math.min(1, wreck.lain / POOLING_STEPS)) ** 3
+      const spread = 1 - (1 - Math.min(1, wreck.lain / pooling)) ** 3
       part.scale.set(scaleX * spread * left ** 0.5, scaleY * spread * left)
     } else {
-      const melted = left > 0 ? Math.min(1, wreck.lain / MELTING_STEPS) : 0
+      const melted = left > 0 ? Math.min(1, wreck.lain / melting) : 0
       const wide = melts ? 1 + melted * melts.wide : 1
       const tall = melts ? 1 - melted * melts.tall : 1
       // It is thin, and seen from its edge now and then.
@@ -676,7 +709,8 @@ export const comeApart = (
   /** Where the light is that goes over them. */
   let crest = 0
   const glints: { view: Graphics; age: number }[] = []
-  const stars = wrecks.slice(0, MOST_GLINTS).map(() => {
+  // Common ones are gone before that.
+  const stars = (isCommon ? [] : wrecks.slice(0, MOST_GLINTS)).map(() => {
     const star = view.addChild(new Graphics(GLINT))
     star.scale.set(0)
     return star
