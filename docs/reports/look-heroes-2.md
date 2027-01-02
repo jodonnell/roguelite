@@ -1,7 +1,7 @@
 # The war horse, the angler and the beekeeper come alive
 
 Only their drawing changed: nothing in `src/sim`, no rule, time or reach, and no old test.
-Pictures, each move before and now: `docs/shots/look-heroes-2/` has `warhorse.jpg`, `angler.jpg` and `beekeeper.jpg`.
+Pictures of five moves of each, before and now: `warhorse.jpg`, `angler.jpg` and `beekeeper.jpg` in `docs/shots/look-heroes-2/`.
 
 Marks by my own eye, from 1 to 10, before → now:
 
