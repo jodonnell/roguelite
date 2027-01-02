@@ -1,5 +1,5 @@
 import type { FoeName } from "@/src/sim/foes"
-import { GOLD, WHITE } from "./look"
+import { GOLD } from "./look"
 import type { Shows, Tools } from "./show"
 
 /** Dough and flour. */
@@ -12,14 +12,7 @@ type Feats = Readonly<Record<string, (at: At, tools: Tools) => void>>
 
 /** What every champion does in the same way. */
 const COMMON: Feats = {
-  /** It has been hit often enough. */
-  braces(at, { say, ring }) {
-    ring(at, 110, [...GOLD, WHITE], 14)
-    const over = { x: at.x, y: at.y - 60 }
-    say("Enough!", over, { color: "#ffcf4a", size: 0.8 })
-  },
-  dazed(at, { ring, glow, burst, shakeBy }) {
-    ring(at, 150, [...GOLD, WHITE], 18)
+  dazed(at, { glow, burst, shakeBy }) {
     glow(at, 170, GOLD[0], 14)
     burst(at, { count: 10, colors: GOLD, vy: -7, speed: 9, size: 22, life: 34 })
     shakeBy(16)
@@ -38,11 +31,7 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
     },
   },
   crumbailiff: {
-    fumbles(at, { say }) {
-      say("not now!", at, { color: "#ffe27a", size: 0.8 })
-    },
-    flat(at, { ring, burst, shakeBy }) {
-      ring(at, 130, PAPER, 14)
+    flat(at, { burst, shakeBy }) {
       burst(at, {
         count: 16,
         colors: PAPER,
