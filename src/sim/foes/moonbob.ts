@@ -84,6 +84,7 @@ export const moonbob: FoeKind = {
   hangs: true,
   gold: 14,
   // Something to mind while the moon swings.
+  oneAtATime: true,
   goesWith: ["dingle", "rodomontade"],
   fits,
   act(foe, run) {

@@ -75,6 +75,28 @@ describe("the ways home of a castle", () => {
     expect(beside).toBeLessThan(everywhere.length / 3)
   })
 
+  it("hang where nobody waits right beside them, on the vane roof too", () => {
+    const near: number[] = []
+    for (const seed of SEEDS) {
+      const run = newRun({ gone: 12, part: 3, seed })
+      for (const { room, piece } of waysHomeOf(run)) {
+        if (run.castle.rooms[room].template !== "vaneRoof") continue
+        const { foes, pieces } = run.rooms[room]
+        const basket = pieces.find(({ id }) => id === piece)
+        if (!basket) throw new Error("It isn't there")
+        const far = foes.map(({ homeX, homeY }) =>
+          Math.hypot(homeX - basket.x, homeY - basket.y),
+        )
+        near.push(Math.min(...far))
+      }
+    }
+    expect(near.length).toBeGreaterThan(0)
+    // In a full room there may be no such place.
+    const quiet = near.filter((far) => far > 4 * CELL)
+    expect(quiet.length).toBeGreaterThan(near.length / 2)
+    expect(Math.min(...near)).toBeGreaterThan(CELL)
+  })
+
   it("are there for a young family, too, whose castles have few rooms", () => {
     for (const gone of [1, 2, 3, 5]) {
       for (const seed of SEEDS) {

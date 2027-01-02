@@ -6,7 +6,7 @@ import type { Grid } from "./grid"
 import { isInSight } from "./sight"
 import { walkTo } from "./slopes"
 import type { Run } from "./state"
-import { kindOf } from "./stepFoes"
+import { keepInside, kindOf } from "./stepFoes"
 import { ON_FLOOR } from "./stepShots"
 
 /*
@@ -47,7 +47,7 @@ export const stepGale = (run: Run) => {
   const gale = galeIn(run)
   if (gale === 0) return
   const { hero, rooms, at } = run
-  const { grid, foes } = rooms[at]
+  const { grid, foes, doors } = rooms[at]
   const force = (body: Body) => gale * (body.isGrounded ? ON_GROUND : IN_AIR)
   // A dash and a plunge go through it, and so does whoever holds on to a wall.
   const isFirm =
@@ -56,7 +56,9 @@ export const stepGale = (run: Run) => {
   for (const foe of foes) {
     const { weight, isBoss } = kindOf(foe.kind)
     if (foe.kind === "sockdolager" || isBoss || weight >= HEAVY) continue
-    if (foe.heldSteps === 0) blowAlong(foe, grid, force(foe) / weight)
+    if (foe.heldSteps > 0) continue
+    blowAlong(foe, grid, force(foe) / weight)
+    keepInside(foe, grid, doors)
   }
   for (const shot of run.shots) {
     if (shot.look === "slate" || shot.isDown) continue
