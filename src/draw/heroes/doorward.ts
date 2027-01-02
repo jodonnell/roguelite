@@ -497,11 +497,26 @@ const calling: Moves["knack"] = (run, { time, stride }) => {
   if (isHauling) {
     return aim("hauling", 6, overshoot, legs, hauling(time))
   }
-  return aim(isTurned ? "called" : "calling", 5, overshoot, legs, {
-    ...hold(34, -134, isTurned ? 0.5 : -1.9 + Math.sin(time * 1.6) * 0.05),
-    helmTurn: -0.12,
-    farHandX: -50,
-    farHandY: isTurned ? -66 : -100,
+  // The key goes round with all his weight, and that is when it bangs.
+  if (isTurned) {
+    return aim("called", 3, overshoot, legs, {
+      ...hold(74, -62, 0.55),
+      lean: 0.2,
+      tall: 0.92,
+      bodyTurn: 0.1,
+      helmTurn: 0.06,
+      farHandX: -62,
+      farHandY: -96,
+    })
+  }
+  return aim("calling", 6, overshoot, legs, {
+    ...hold(14, -158, -2 + Math.sin(time * 1.6) * 0.06),
+    lean: -0.14,
+    tall: 1.07,
+    bodyTurn: -0.08,
+    helmTurn: -0.16,
+    farHandX: -54,
+    farHandY: -58,
   })
 }
 /** From the first creak until a little after the bang. */

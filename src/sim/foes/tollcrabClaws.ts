@@ -121,8 +121,7 @@ const MOVES: Readonly<Record<string, Moves>> = {
     rest: both(140, 70),
     hurtsFor: 0,
   },
-  /** On its back, or seeing stars. */
-  trip: { windup: CALM, strike: STRETCHED, rest: both(150, 120) },
+  /** It sees them. */
   stars: { windup: CALM, strike: CALM, rest: both(130, 130) },
 }
 
