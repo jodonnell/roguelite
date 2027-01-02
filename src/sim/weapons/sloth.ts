@@ -9,7 +9,6 @@ export const sloth: Weapon = {
   change: ({ damage, reach }) => ({
     damage: damage * 1.15,
     reach: Math.round(reach * 0.82),
-    goesHigh: true,
     way: "sloth",
   }),
 }

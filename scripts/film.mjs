@@ -8,7 +8,8 @@
  * After `--`, `--calm` films them without shaking and with fewer flashes, `--size=1280x720`
  * sets how large, `--foes=off` chooses how foes stand out (see `src/draw/clear.ts`),
  * `--sound` gives the clips what is heard in them,
- * `--oomph=2` gives blows more weight (see `src/session/oomph.ts`),
+ * `--near=2` films with a nearer picture (see `src/session/near.ts`),
+ * and `--rules=2` beside it plays as if it were so near, to see one fight from near and far,
  * `--zoom=1.25` films from so much nearer, `--every=2` takes only each second step, and `--root=../other` films
  * another copy of the game, to compare them.
  * They land in node_modules/.cache/film, or in the folder that OUT names: a clip of each,
@@ -36,7 +37,7 @@ const [width, height] = option("size", "960x540").split("x").map(Number)
 const studio = await openStudio({
   root,
   out,
-  page: `scripts/film/index.html?foes=${option("foes", "")}&zoom=${option("zoom", "1.2")}&oomph=${option("oomph", "0")}`,
+  page: `scripts/film/index.html?foes=${option("foes", "")}&zoom=${option("zoom", "1.2")}&near=${option("near", "")}&rules=${option("rules", option("near", ""))}`,
   size: { width, height },
 })
 

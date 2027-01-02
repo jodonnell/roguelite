@@ -1,5 +1,5 @@
 import { statsOf } from "@/src/sim/heirs"
-import type { HeroName } from "@/src/sim/heroes"
+import { heroes, type HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import type { FoeName } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
@@ -19,6 +19,8 @@ type Blow = Readonly<{
   weapon?: WeaponName
   /** How far off the foe is, in cells from its edge. */
   away?: number
+  /** It is held so many cells up, as if it stood on a ledge there. */
+  up?: number
   press?: (at: number, run: Run) => Partial<Input>
   /** Which of its hits is looked at, if not the first. */
   hit?: number
@@ -38,6 +40,10 @@ const holdFor = (steps: number) => ({
   press: (at: number) => ({ attack: at >= 6 && at < 6 + steps }),
 })
 const PLAIN = tapAt(6)
+const upwards =
+  (press: (at: number) => Partial<Input>) =>
+  (at: number): Partial<Input> => ({ ...press(at), up: true })
+const HEROES = Object.keys(heroes) as HeroName[]
 /** A gallop, with the lance down. */
 const GALLOP = (at: number): Partial<Input> => ({
   spell: at === 4,
@@ -62,6 +68,23 @@ const OWN: Readonly<Record<string, Blow>> = {
   "bellguard fells": { hero: "bellguard", health: 1 },
   "magpie fells": { hero: "magpie", health: 1, away: 0.6 },
   "warhorse fells": { hero: "warhorse", health: 1, away: 1 },
+  ...Object.fromEntries(
+    HEROES.map((hero) => [
+      `${hero} up`,
+      { hero, up: 3, press: upwards(PLAIN.press) },
+    ]),
+  ),
+  "bellguard third up": {
+    hero: "bellguard",
+    up: 3,
+    hit: 3,
+    press: upwards(tapAt(6, 12).press),
+  },
+  "miller quake up": {
+    hero: "miller",
+    up: 3,
+    press: upwards(holdFor(70).press),
+  },
   plunge: {
     hero: "bellguard",
     away: -1,
@@ -100,7 +123,7 @@ const FOES: readonly FoeName[] = ["biter", "puddlewick", "eiderdowager"]
 const ID = 50
 
 const sceneOf = (
-  { hero, weapon, away = 1.2, press, health }: Blow,
+  { hero, weapon, away = 1.2, up = 0, press, health }: Blow,
   kind: FoeName,
 ) =>
   inRoom({
@@ -117,11 +140,17 @@ const sceneOf = (
         away: 0,
         health: health ?? (kind === "eiderdowager" ? 900 : 60),
       })
-      foe.x += foe.width / 2 + away * CELL
+      foe.x += up ? 20 : foe.width / 2 + away * CELL
       foe.stunSteps = 999
       put(run, "candleback", { away: 30, health: 90 })
     },
     press: press ?? PLAIN.press,
+    after(_, run) {
+      const foe = run.rooms[run.at].foes.find(({ id }) => id === ID)
+      if (!foe || !up) return
+      const y = run.hero.y - up * CELL
+      Object.assign(foe, { y, wasY: y, vy: 0, x: run.hero.x + 20 })
+    },
   })
 
 const WIDE = 300

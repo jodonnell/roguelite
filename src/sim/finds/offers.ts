@@ -1,5 +1,6 @@
 import { atHand } from "@/src/sim/atHand"
 import { almanacFor } from "@/src/sim/almanac"
+import { wantsToTake } from "@/src/sim/hero"
 import { isWon } from "@/src/sim/room"
 import type { Input } from "@/src/sim/input"
 import { cakeHealth, spillCake } from "@/src/sim/loot"
@@ -162,9 +163,7 @@ export const stepOffers = (run: Run) => {
     if (bundle.room === run.at) bundle.age += 1
   }
   if (finds.seller) stepSeller(run, finds.seller)
-  const isPressed = hero.held.up && !finds.wasUp
-  finds.wasUp = hero.held.up
-  if (!isPressed || run.ending || hero.move !== "free") return
+  if (!wantsToTake(hero) || run.ending || hero.move !== "free") return
   const { bundle, seller } = atHand(run)
   if (bundle) {
     open(run, { cards: dealCards(run), bundle, isShop: false })
@@ -241,7 +240,6 @@ export const chooseCard = (run: Run, offer: Offer, input: Input) => {
     run.events.push({ type: "browse", x: hero.x, y: hero.y })
   }
   hero.held = input
-  run.finds.wasUp = input.up
   offer.steps += 1
   if (!isTaken || offer.steps <= SETTLE_STEPS) return
   if (offer.chosen === length) decline(run, offer)

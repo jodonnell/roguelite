@@ -163,6 +163,4 @@ export type Finds = {
   bundles: Bundle[]
   seller: Seller | null
   offer: Offer | null
-  /** Whether up was held in the last step. */
-  wasUp: boolean
 }

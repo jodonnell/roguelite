@@ -96,7 +96,15 @@ it("teaches each basic move where everybody comes by", () => {
   const taughtThere = lessons
     .filter(({ room }) => room === "frontHall" || onTheWay.includes(room))
     .flatMap(({ keys }) => keys)
-  for (const move of ["left", "jump", "attack", "down", "dash", "spell"]) {
+  for (const move of [
+    "left",
+    "jump",
+    "attack",
+    "up",
+    "down",
+    "dash",
+    "spell",
+  ]) {
     expect(taughtThere).toContain(move)
   }
 })
