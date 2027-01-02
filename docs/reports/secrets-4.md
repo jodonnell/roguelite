@@ -1,7 +1,5 @@
 # Secrets: hints mended, and eight more small ones (no solutions here)
 
-## The old ones
-
 Each sign was photographed in a won room, in every area that can have it: about 140 pictures. Most of them still show well
 in the new looks: pale, milky glass stands out from orange, blue, rose, night and paper. These did not, and are mended:
 
@@ -34,7 +32,7 @@ in the new looks: pale, milky glass stands out from orange, blue, rose, night an
 
 ## Seen on the way
 
-- One of the larger old secrets hardly ever finds a place: 4 times in 300 castles.
-- Another never occurs in area 4, as it needs a light foe that walks, and the new ones there are heavy or fly.
-- Mended, as the tests met it: a ball that was struck back after its thrower had gone could hang in the air.
-- The ways into the seven hidden rooms were checked too. There are no new hidden rooms.
+- Left: one of the larger old secrets hardly ever finds a place (4 times in 300 castles), and another never does in area 4,
+  as it needs a light foe that walks.
+- Mended: a ball struck back after its thrower had gone could hang in the air.
+- The ways into the seven hidden rooms were checked too. There are no new ones.
