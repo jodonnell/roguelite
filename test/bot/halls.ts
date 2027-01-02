@@ -114,11 +114,18 @@ const fight = ({ part, hero, seed, level = "decent" }: Halls, turn: number) => {
   const all = new Map<number, Fared & { mood: string }>()
   const began = run.step
   let lost = 0
+  const { health } = run.stats
+  const harms: Record<string, number> = {}
   let left = ENDS_AFTER
   while (run.step - began < LONGEST && run.at === room && left > 0) {
     stepRun(run, bot.input())
     for (const event of run.events) {
-      if (event.type === "heroHurt") lost += event.damage
+      if (event.type === "heroHurt") {
+        lost += event.damage
+        const { by: who } = event
+        const by = who ? ("kind" in who ? who.kind : who.type) : "nobody"
+        harms[by] = (harms[by] ?? 0) + event.damage / health
+      }
       if (event.type !== "foeHit" || event.isLight) continue
       const one = all.get(event.foe)
       if (one) one.blows += 1
@@ -167,7 +174,8 @@ const fight = ({ part, hero, seed, level = "decent" }: Halls, turn: number) => {
     hero,
     part,
     seconds: (run.step - began - (ENDS_AFTER - left)) / STEPS_PER_SECOND,
-    lives: lost / run.stats.health,
+    lives: lost / health,
+    harms,
     isCleared: isWon(run.rooms[room]),
     foes: [...all.values()],
   }
