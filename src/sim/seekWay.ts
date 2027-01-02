@@ -27,8 +27,8 @@ type Spot = Readonly<{ x: number; y: number }>
 type Body = Pick<Foe, "kind" | "x" | "y" | "width" | "height">
 type Step = Readonly<{ to: number; how: Stop["how"]; cost: number }>
 
-/** It may be so much larger than a gap in the picture of a room: it is pushed through. */
-const SLACK = 16
+/** What is as wide as a gap of so many cells fits into it only beside the middle of a cell. */
+const SHIFTS = [0, -CELL / 2, CELL / 2]
 /** On a slope only its middle counts. */
 const ON_SLOPES = 20
 /** Whoever is heavier than this gets up no more than one step. */
@@ -53,33 +53,44 @@ const sizeUp = (grid: Grid, { kind, width, height }: Body) => {
   const { flies, weight } = kindOf(kind)
   const isSlanting = !flies && slantsIn(grid).slopes
   const size = {
-    width: isSlanting ? ON_SLOPES : width - SLACK,
+    width: isSlanting ? ON_SLOPES : width,
     height: isSlanting ? height - CELL : height - 4,
   }
+  /** Which of the shifts fits in each cell, if that was asked for: -1 is none. */
   const known = new Int8Array(wide * grid.length)
+  const UNKNOWN = 0
   const spotOf = (key: number): Spot => ({
-    x: ((key % wide) + 0.5) * CELL,
+    x: ((key % wide) + 0.5) * CELL + (SHIFTS[known[key] - 1] ?? 0),
     y: (Math.floor(key / wide) + 1) * CELL,
   })
   const fits = (column: number, row: number): boolean => {
     if (column < 1 || column >= wide - 1 || row < 1 || row >= grid.length - 1)
       return false
     const key = row * wide + column
-    if (known[key] === 0) {
+    if (known[key] === UNKNOWN) {
       const { x, y } = spotOf(key)
-      const at = { x, y: isSlanting ? y - CELL : y, ...size }
-      known[key] = hasRoomFor(grid, at) ? 1 : -1
+      const shift = SHIFTS.findIndex((aside) =>
+        hasRoomFor(grid, {
+          x: x + aside,
+          y: isSlanting ? y - CELL : y,
+          ...size,
+        }),
+      )
+      known[key] = shift < 0 ? -1 : shift + 1
     }
     return known[key] > 0
   }
-  const reach = Math.ceil((width / 2 - CELL / 2) / CELL)
+  const columnsAt = (key: number): number[] => {
+    const { x } = spotOf(key)
+    const first = Math.floor((x - width / 2 + 0.01) / CELL)
+    const last = Math.floor((x + width / 2 - 0.01) / CELL)
+    return Array.from({ length: last - first + 1 }, (_, i) => first + i)
+  }
   /** What is right under its feet, from one side of it to the other. */
   const under = (column: number, row: number): Cell[] =>
     isSlanting && isSlope(cellAt(grid, column, row))
       ? [cellAt(grid, column, row)]
-      : Array.from({ length: 2 * reach + 1 }, (_, i) =>
-          cellAt(grid, column - reach + i, row + 1),
-        )
+      : columnsAt(row * wide + column).map((at) => cellAt(grid, at, row + 1))
   const stands = (column: number, row: number) =>
     under(column, row).some(holdsUp)
   /** Where it lands from here, if it lands. */

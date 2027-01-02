@@ -20,6 +20,9 @@ export type Seeking = Readonly<{
   way: readonly Stop[]
   /** How many steps more it may take to the next stop. */
   left: number
+  /** Whether it has been in the air since the last stop, and how often it came down elsewhere. */
+  isUp: boolean
+  missed: number
 }>
 
 /** So long it is out of sight before it comes. */
@@ -30,9 +33,11 @@ const SPEED = { unseen: 6.5, seen: 4 }
 const SOFTLY = 0.12
 /** Its way ends so far inside of what is seen. */
 const INSIDE = 1.5 * CELL
-const THERE = { walks: 2, flies: 40 }
+const THERE = { walks: 2, flies: 16 }
 /** It may take so long, and so many steps for each pixel: else something is in its way. */
 const PATIENCE = { least: 90, each: 0.4 }
+/** So often it may come down where it didn't want to. */
+const MISSES = 4
 /** Then, or if there is no way, it stays for so long before it tries again. */
 const GIVES_UP_FOR = 240
 /** So much room there is to each side of one that has come. */
@@ -43,8 +48,8 @@ const HOP_SPEED = 9
 
 const isHeld = (foe: Foe) => !!kindOf(foe.kind).flies || foe.isGrounded
 
-/** Whether all others that are left sleep as soundly. */
-const isLeftWithSleepers = ({ rooms, at }: Run) =>
+/** Whether all that are left are of those that come last. */
+const isLeftAlone = ({ rooms, at }: Run) =>
   holdersOf(rooms[at]).every(({ kind }) => kindOf(kind).comesLast)
 
 const wantsTo = (foe: Foe, run: Run): boolean => {
@@ -52,7 +57,7 @@ const wantsTo = (foe: Foe, run: Run): boolean => {
   if (isBoss || hangs || stays || isHunter(foe) || run.ending) return false
   // Who has gold wants to get away with it, and two with a plan have that.
   if (foe.isAsleep || foe.purse > 0 || foe.bond) return false
-  return !comesLast || isLeftWithSleepers(run)
+  return !comesLast || isLeftAlone(run)
 }
 
 /** Whether it has set out, or does now. */
@@ -92,8 +97,10 @@ const placesOfOthers = (foe: Foe, { rooms, at }: Run) =>
 const fly = (foe: Foe, { x, y }: Stop, speed: number) => {
   const [right, down] = [x - foe.x, y - foe.y]
   const far = Math.hypot(right, down) || 1
-  foe.vx += ((right / far) * speed - foe.vx) * SOFTLY
-  foe.vy += ((down / far) * speed - foe.vy) * SOFTLY
+  // Or it would fly in circles around a corner, or get caught on it.
+  const fast = Math.min(speed, 2 + far / 12)
+  foe.vx += ((right / far) * fast - foe.vx) * SOFTLY
+  foe.vy += ((down / far) * fast - foe.vy) * SOFTLY
 }
 
 const goOnFeet = (foe: Foe, run: Run, stop: Stop, isNew: boolean) => {
@@ -119,6 +126,8 @@ const isAt = (foe: Foe, { x, y }: Stop) => {
         Math.abs(y - foe.y) < CELL
 }
 
+const SETS_OUT: Seeking = { way: [], left: 0, isUp: false, missed: 0 }
+
 /** Goes on to where the hero is, one step. */
 export const seek = (foe: Foe, run: Run) => {
   const { width, height, kind } = foe
@@ -134,13 +143,15 @@ export const seek = (foe: Foe, run: Run) => {
     arrive(foe)
     return
   }
-  const { way: last, left } = foe.seeks ?? { way: [], left: 0 }
+  const { way: last, left, isUp, missed } = foe.seeks ?? SETS_OUT
   let way = last
   const isThere = way.length > 0 && isAt(foe, way[0])
   if (isThere) way = way.slice(1)
   const end = way.at(-1)
+  const hasMissed = !flies && isUp && foe.isGrounded && !isThere
   // The hero has gone on meanwhile, or this is where it sets out.
-  const isNew = isHeld(foe) && (!end || ((isThere || !!flies) && !isGood(end)))
+  const isNew =
+    isHeld(foe) && (!end || hasMissed || ((isThere || !!flies) && !isGood(end)))
   if (isNew) way = wayTo(run.rooms[run.at].grid, foe, isGood) ?? []
   if (way.length === 0 && isHeld(foe)) {
     giveUp(foe)
@@ -151,8 +162,13 @@ export const seek = (foe: Foe, run: Run) => {
   const isNext = isThere || isNew
   const far = Math.hypot(stop.x - foe.x, stop.y - foe.y)
   const most = PATIENCE.least + far * PATIENCE.each
-  foe.seeks = { way, left: isNext ? most : left - 1 }
-  if (foe.seeks.left < 0) {
+  foe.seeks = {
+    way,
+    left: isNext ? most : left - 1,
+    isUp: !foe.isGrounded,
+    missed: hasMissed ? missed + 1 : missed,
+  }
+  if (foe.seeks.left < 0 || foe.seeks.missed > MISSES) {
     giveUp(foe)
     return
   }

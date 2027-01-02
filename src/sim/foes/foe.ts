@@ -244,9 +244,9 @@ export type FoeKind = Readonly<{
   flies?: boolean
   /** It is fixed up there and always swings back, so nobody has to go after it. */
   hangs?: boolean
-  /** It is tied to its place, or guards it, and doesn't come to a hero out of sight. */
+  /** It is tied to its place, and doesn't come to a hero out of sight. */
   stays?: boolean
-  /** It is meant to be found as it is, and comes only once all the others are gone. */
+  /** It sleeps, or guards its place, and comes only once all the others are gone. */
   comesLast?: boolean
   /** The part of its gold that a hero loses when this touches it. */
   steals?: number

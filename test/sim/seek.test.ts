@@ -53,7 +53,7 @@ const common = (Object.keys(foes) as FoeName[]).filter((kind) => {
   const { isBoss, isSecret, byCandle } = kindOf(kind)
   return !isBoss && !isSecret && !byCandle
 })
-const staying: readonly FoeName[] = ["moonbob", "eavesdropper", "crumbailiff"]
+const staying: readonly FoeName[] = ["moonbob", "eavesdropper"]
 const notHere: readonly FoeName[] = ["vespergilt", "cousin"]
 const coming = common.filter(
   (kind) => !staying.includes(kind) && !notHere.includes(kind),
@@ -69,17 +69,25 @@ describe.each(coming)("a %s that is out of sight", (kind) => {
 })
 
 describe("who is out of sight", () => {
-  it.each(staying)("stays if it has a place of its own: a %s", (kind) => {
+  it.each(staying)("stays if it is tied to its place: a %s", (kind) => {
     const run = begin(HALL)
-    const { x } = put(
-      run,
-      kind,
-      FAR,
-      run.hero.y - (kind === "crumbailiff" ? 0 : 5 * CELL),
-    )
+    const { x } = put(run, kind, FAR, run.hero.y - 5 * CELL)
     expect(comesAfter(run)).toBe(Infinity)
     expect(Math.abs(foeOf(run).x - x)).toBeLessThan(6 * CELL)
   })
+
+  it.each(["crumbailiff", "fortywink"] as const)(
+    "comes last if it guards its place, or sleeps: a %s",
+    (kind) => {
+      const run = begin(HALL)
+      const foe = put(run, kind, FAR, run.hero.y)
+      const other = put(run, "moonbob", FAR, run.hero.y - 5 * CELL)
+      expect(comesAfter(run)).toBe(Infinity)
+      foesOf(run).splice(foesOf(run).indexOf(other), 1)
+      expect(comesAfter(run)).toBeLessThan(20 * 60)
+      expect(foe.health).toBeGreaterThan(0)
+    },
+  )
 
   it("stays where it is at first", () => {
     const run = begin(HALL)

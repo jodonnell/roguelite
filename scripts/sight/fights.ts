@@ -22,6 +22,8 @@ const SPENT = [1500, 3000, 7000, 14_000, 20_000]
 const GONE = 12
 /** One that takes longer is one that the bot is lost in. */
 const LONGEST = 90 * 60
+/** As `seek.ts` has it. */
+const GAVE_UP = -120
 /** Shorter than this nobody searches. */
 const SEARCHES = 90
 
@@ -72,6 +74,11 @@ const fightIn = (job: Job, room: number) => {
   let unseen = 0
   let searched = 0
   let between = 0
+  /** What of that was before the first of them was seen. */
+  let first = 0
+  let hasSeen = false
+  /** Who found no way, or was stuck on it, and where. */
+  const gaveUp: Record<string, number> = {}
   let now = 0
   let longest = 0
   let hits = 0
@@ -80,7 +87,14 @@ const fightIn = (job: Job, room: number) => {
   while (!isWon(here) && run.at === room && run.step - began < LONGEST) {
     // Nobody falls.
     run.hero.health = run.stats.health
+    const were = new Map(here.foes.map((foe) => [foe, foe.seeks]))
     stepRun(run, bot.input())
+    for (const [foe, seeks] of were) {
+      // Only who has just given up counts from so far below.
+      if (foe.unseen !== GAVE_UP || foe.seeks) continue
+      const at = `${foe.kind} ${seeks?.way.length ? "stuck" : "no way"} ${Math.floor(foe.x / 60)},${Math.round(foe.y / 60)} to ${Math.floor(run.hero.x / 60)},${Math.round(run.hero.y / 60)}`
+      gaveUp[at] = (gaveUp[at] ?? 0) + 1
+    }
     for (const event of run.events)
       if (event.type === "heroHurt") {
         hits += 1
@@ -90,6 +104,8 @@ const fightIn = (job: Job, room: number) => {
     const isSeen = foes.some((foe) => isFoeInSight(foe, run))
     together += foes.filter((foe) => isFoeInSight(foe, run)).length
     if (foes.length === 0) between += 1
+    hasSeen ||= isSeen
+    if (!hasSeen) first += 1
     if (isSeen || foes.length === 0) {
       now = 0
       continue
@@ -118,6 +134,8 @@ const fightIn = (job: Job, room: number) => {
     unseen,
     searched,
     between,
+    first,
+    gaveUp,
     longest,
     hits,
     lost,

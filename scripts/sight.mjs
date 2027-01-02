@@ -56,9 +56,12 @@ const sum = (list, what) => list.reduce((all, one) => all + one[what], 0)
 const seconds = (steps) => (steps / 60).toFixed(1)
 const share = (list) =>
   `${((100 * sum(list, "unseen")) / Math.max(1, sum(list, "steps"))).toFixed(0)} %`
+/** The same from the first sight on, as until then it is no fight. */
+const shareLater = (list) =>
+  `${((100 * (sum(list, "unseen") - sum(list, "first"))) / Math.max(1, sum(list, "steps") - sum(list, "first"))).toFixed(0)} %`
 const tell = (title, groups) => {
   console.log(
-    `\n${title}\n| | fights | not won | seconds | nobody in sight | share | longer than 1.5 s | longest | hits | seen at once |`,
+    `\n${title}\n| | fights | not won | seconds | nobody in sight | share | once seen | longer than 1.5 s | longest | hits | seen at once |`,
   )
   for (const [name, list] of Object.entries(groups).toSorted(
     ([, a], [, b]) =>
@@ -66,7 +69,7 @@ const tell = (title, groups) => {
   )) {
     const each = (what) => seconds(sum(list, what) / list.length)
     console.log(
-      `| ${name} | ${list.length} | ${list.filter((one) => !one.isWon).length} | ${each("steps")} | ${each("unseen")} | ${share(list)} | ${each("searched")} | ${seconds(Math.max(...list.map(({ longest }) => longest)))} | ${(sum(list, "hits") / list.length).toFixed(1)} | ${(sum(list, "together") / sum(list, "steps")).toFixed(2)} |`,
+      `| ${name} | ${list.length} | ${list.filter((one) => !one.isWon).length} | ${each("steps")} | ${each("unseen")} | ${share(list)} | ${shareLater(list)} | ${each("searched")} | ${seconds(Math.max(...list.map(({ longest }) => longest)))} | ${(sum(list, "hits") / list.length).toFixed(1)} | ${(sum(list, "together") / sum(list, "steps")).toFixed(2)} |`,
     )
   }
 }
