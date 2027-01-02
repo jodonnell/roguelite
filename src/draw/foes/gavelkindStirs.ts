@@ -156,7 +156,7 @@ const windsUp = (foe: Foe): Act => {
   const whirls = ramp(at, goes, goes + 3)
   // It strains, more and more.
   const strain = held * (1 - cocked)
-  const shakes = Math.sin(at * 1.9) * strain
+  const shakes = Math.sin(at * 1.9) * (strain + cocked * (1 - whirls) * 1.2)
   const sways = Math.sin(at * 0.22) * isUp * (1 - whirls)
   const swells = isUp * 0.35 + held * 0.3 + cocked * 0.35
   const glare = { wide: swells - 1, tall: swells - 1 }
