@@ -3,6 +3,8 @@
  * up, it is as many times more.
  */
 const MAX_STEPS_AT_ONCE = 5
+/** If each frame is as long as a stall, the computer is slow: then the game keeps time. */
+const MAX_STEPS_IF_SLOW = 15
 
 /** Screens that show so many frames in a step, or a step in so many frames. */
 const IN_TIME = [1, 2, 1 / 2, 1 / 3, 1 / 4]
@@ -36,6 +38,8 @@ export const createFixedStepClock = (
   let backlog = 0
   let isStepping = false
   let inTime = 0
+  /** How long the frame before this one was. */
+  let lastPassed = 0
 
   /**
    * Most screens show a frame for each step. What is drawn lies between the last two
@@ -58,6 +62,7 @@ export const createFixedStepClock = (
     reset(now, alpha = 0) {
       last = now
       inTime = 0
+      lastPassed = 0
       backlog = alpha * stepMs
     },
     advance(now) {
@@ -69,7 +74,13 @@ export const createFixedStepClock = (
       backlog += keepTime(passed) * speed()
       const due = Math.floor(backlog / stepMs)
       backlog %= stepMs
-      const steps = Math.min(due, MAX_STEPS_AT_ONCE * speed())
+      const usual = Math.ceil(Math.min(passed, lastPassed) / stepMs)
+      const most = Math.min(
+        MAX_STEPS_IF_SLOW,
+        Math.max(MAX_STEPS_AT_ONCE, usual),
+      )
+      lastPassed = passed
+      const steps = Math.min(due, most * speed())
       isStepping = true
       try {
         for (let i = 0; i < steps; i += 1) step()
