@@ -47,7 +47,7 @@ export const soundsOfFoes: Sounds = {
   foeRest: (synth, { foe, ...state }) => voiceOf(foe).rest?.(synth, state),
   foeHit(
     synth,
-    { foe, damage, isCrit, isDull, isBorne, weapon, streak, hero },
+    { foe, damage, isCrit, isDull, isBorne, ring = 0, weapon, streak, hero },
   ) {
     if (isDull) {
       clank(synth)
@@ -57,7 +57,7 @@ export const soundsOfFoes: Sounds = {
     const length = vary(0.12 + 0.05 * hard, 0.12)
     // The low body of it is felt, while the bright parts would tire.
     thump(synth, vary(105 / hard, 0.12), vary(0.37, 0.1) * hard, length, 0.12)
-    voiceOf(foe).hit(softer(synth, vary(0.28, LOUD_VARIES)))
+    voiceOf(foe).hit(softer(synth, vary(0.28, LOUD_VARIES)), { ring })
     if (isCrit) playCrit(synth)
     if (isBorne) standsFast(synth)
     const found = voiceOfWeapon(weapon)
