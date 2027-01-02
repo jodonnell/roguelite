@@ -212,12 +212,20 @@ const ANTICS: Sounds = {
 }
 
 /** She reads slowly: all that she reads out lasts so much longer than it says. */
-const SLOW = 1.12
+const SLOW: Readonly<Record<string, number>> = {
+  bath: 1.5,
+  carpet: 1.46,
+  cat: 1.42,
+}
+const SLOWLY = 1.12
 
 /** The boss: the notary of the family, who has read out everybody's last will. */
 export const notarantula: Partial<FoeVoice> = {
   windup: (synth, attack) =>
-    WINDUPS[attack]?.({ ...synth, pace: SLOW * (synth.pace ?? 1) }),
+    WINDUPS[attack]?.({
+      ...synth,
+      pace: (SLOW[attack] ?? SLOWLY) * (synth.pace ?? 1),
+    }),
   strike: (synth, attack) => STRIKES[attack]?.(synth),
   antics: ANTICS,
   /** Wax, and a pen in it. */

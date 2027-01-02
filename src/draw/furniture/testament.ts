@@ -40,8 +40,8 @@ const TURNS = 13
 const DROPS = 26
 const UNROLLS = 16
 const FACE = 22
-/** Her seal stays on the floor for so long. */
-const PRINTS = 420
+/** Her seal is seen on the floor for half a second. It does no harm, so it must not look so. */
+const PRINTS = 30
 const FLOOR = 16 * CELL
 
 const colorOf = (heir: Heir) => (heir === "hero" ? DANGER : GIFT)

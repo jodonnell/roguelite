@@ -52,8 +52,8 @@ const TURNED_STEPS = 24
 const EDGE = 250
 
 /** So much of her health, lost to blows in a row, has her wig down over her eyes. */
-const SLIPS_AT = 0.13
-const IN_A_ROW = 130
+const SLIPS_AT = 0.12
+const IN_A_ROW = 180
 const SLIPS_BACK = 1 / 160
 const REELS_FOR = 110
 /** While she holds something dear, or sees nothing, a blow does so much more. */
@@ -282,17 +282,26 @@ const feels = (foe: Foe, run: Run) => {
   antic(foe, run, "reels")
 }
 
-/** So far her legs go out from her, where they stand. */
+/** So far her legs go out from her, where they stand, and how high they are. */
 const LEGS = { half: 172, high: 150 }
-const legsOf = ({ x, y }: Foe) => ({
-  box: {
-    left: x - LEGS.half,
-    right: x + LEGS.half,
-    top: y - LEGS.high,
-    bottom: y,
-  },
-  hurts: false,
-})
+/** Her pens go this far ahead as she stabs, and all of her is wide on her thread. */
+const PENS_OUT = { ahead: 245, high: 276 }
+const SPREAD = { half: 208, high: 276 }
+const legsOf = ({ x, y, facing, mood, attack }: Foe) => {
+  const isAtIt = mood === "windup" || mood === "strike"
+  const isOut = isAtIt && (attack === "stab" || attack === "sign")
+  const { half, high } = isAtIt && attack === "stamp" ? SPREAD : LEGS
+  const ahead = isOut ? PENS_OUT.ahead : half
+  return {
+    box: {
+      left: x - (facing < 0 ? ahead : half),
+      right: x + (facing > 0 ? ahead : half),
+      top: y - (isOut ? PENS_OUT.high : high),
+      bottom: y,
+    },
+    hurts: false,
+  }
+}
 
 /**
  * The last boss: a spider who is the notary of the castle. She reads out what the hero

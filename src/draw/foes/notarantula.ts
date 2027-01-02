@@ -557,7 +557,7 @@ export const notarantula: FoeGlass = {
       },
     },
     curls: { isLost: true, on: "head", at: [1, 0], late: 0.14, glass: curls },
-    knot: { isLost: true, on: "curls", at: [0, -98], hops: 0.12, glass: knot },
+    knot: { isLost: true, on: "curls", at: [0, -98], hops: 0.05, glass: knot },
     nearArm: {
       isLost: true,
       at: [34, -116],
@@ -612,9 +612,9 @@ export const notarantula: FoeGlass = {
     // Up on her hind legs, with both pens over her head.
     "windup stab": {
       pose: {
-        ...hands(2.2, 1.9, 0.1, 0.3),
+        ...hands(1.95, 1.7, 0.1, 0.3),
         all: { x: -16 },
-        chest: { turn: -0.34, y: -26 },
+        chest: { turn: -0.34, y: -18 },
         head: { turn: 0.16 },
         belly: { y: 10, turn: -0.2 },
       },
@@ -623,9 +623,9 @@ export const notarantula: FoeGlass = {
     },
     "windup sign": {
       pose: {
-        ...hands(2.2, 1.6, 0.1, 1),
+        ...hands(1.95, 1.5, 0.1, 1),
         all: { x: -16 },
-        chest: { turn: -0.34, y: -26 },
+        chest: { turn: -0.34, y: -18 },
         head: { turn: 0.16 },
         belly: { y: 10, turn: -0.2 },
       },
@@ -635,7 +635,7 @@ export const notarantula: FoeGlass = {
     // She crouches, and then it is the seal that looks down.
     "windup stamp": {
       pose: {
-        ...hands(2.8, 2.8, 0.1),
+        ...hands(2.3, 2.3, 0.3),
         chest: { turn: 0.1, y: 6 },
         belly: { x: 30, y: 22, wide: 0.12, tall: 0.12 },
         head: { turn: 0.24 },
@@ -676,8 +676,8 @@ export const notarantula: FoeGlass = {
     },
     "strike stamp": {
       pose: {
-        ...hands(2.9, 2.9, 0.1),
-        chest: { y: 10 },
+        ...hands(2.3, 2.3, 0.3),
+        chest: { y: 16 },
         belly: { x: 40, y: 32, wide: 0.24, tall: 0.1 },
       },
       steps: 4,
@@ -691,6 +691,25 @@ export const notarantula: FoeGlass = {
         head: { turn: 0.1 },
       },
       steps: 8,
+      ease: easeOut,
+    },
+    // Her pens stick in the floor for a moment.
+    "rest stab": {
+      pose: {
+        ...hands(0.6, 0.45, 0.4),
+        chest: { turn: 0.22, y: 16 },
+        head: { turn: 0.05, y: 4 },
+      },
+      steps: 9,
+      ease: easeOut,
+    },
+    "rest sign": {
+      pose: {
+        ...hands(0.6, 0.45, 0.4),
+        chest: { turn: 0.22, y: 16 },
+        head: { turn: 0.05, y: 4 },
+      },
+      steps: 9,
       ease: easeOut,
     },
     "rest tired": {
