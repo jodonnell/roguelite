@@ -1,5 +1,6 @@
 import { isLit } from "./candles/candles"
 import { byBoldness } from "./climb"
+import { isInTheOpen } from "./elbowRoom"
 import type { Foe, FoeKind } from "./foes/foe"
 import { isBat } from "./foes/vespergilt"
 import { isHere, isHunter } from "./hunter/hunter"
@@ -24,7 +25,7 @@ const MOST_TURNS = [3, 6] as const
 /** From one wind-up to the next, so that each is seen to begin. */
 const BEGINS_APART = [12, 6] as const
 /** From one strike to the next: time to be done with the first. */
-const LANDS_APART = [16, 9] as const
+const LANDS_APART = [16, 12] as const
 /** After this much of a strike another may begin: some go on for long. */
 const STRIKES_FOR = 30
 
@@ -112,7 +113,11 @@ export const actInTurn = (foe: Foe, run: Run, act: FoeKind["act"]) => {
   act(foe, run)
   if (isFree(foe)) return
   if (mood === "idle" && foe.mood === "windup") {
-    if (mayBegin(foe, run)) foe.waited = 0
+    if (!isInTheOpen({ ...foe, moodSteps }, run)) {
+      // It has lost its place among those that wait, so nobody waits for it.
+      Object.assign(foe, { mood, moodSteps, attack })
+      foe.waited = 0
+    } else if (mayBegin(foe, run)) foe.waited = 0
     else {
       Object.assign(foe, { mood, moodSteps, attack })
       foe.waited += 1
