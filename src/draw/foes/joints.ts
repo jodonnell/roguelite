@@ -46,7 +46,7 @@ const middleOf = ({ blinks, glass, looks }: FoePart): number => {
   return (Math.min(...heights) + Math.max(...heights)) / 2
 }
 
-type Joint = ReturnType<typeof createJoint>
+export type Joint = ReturnType<typeof createJoint>
 
 /** A part, and all by which it moves. */
 const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {

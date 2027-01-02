@@ -1,20 +1,13 @@
 import { clamp } from "@/src/sim/between"
 import { Container, type Matrix } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
-import type { FoeName } from "@/src/sim/foes"
 import type { Grid } from "@/src/sim/grid"
 import { kindOf } from "@/src/sim/stepFoes"
 import { mix, placeOf } from "../between"
-import { FOE_EDGE, tiredLight } from "../clear"
-import { EMBER } from "../danger/hot"
-import { createSpill, type Glow } from "../glass/spill"
-import { OPEN_LIGHT } from "../open/sign"
 import type { Pressed } from "../blows/body"
 import { createPoser, easeOut } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
-import { breakUp } from "./breaks/breakUp"
-import { comeApart } from "./comeApart"
 import { type Blow, faceFrom, flinchFrom, LIMP } from "./flinch"
 import {
   ALL,
@@ -23,7 +16,9 @@ import {
   type Place,
   type Pose,
 } from "./foeGlass"
+import { type Fall, fallApart } from "./fallApart"
 import { joinParts, lookOf } from "./joints"
+import { createLight } from "./light"
 import { flatten, nameOfKey, splitName } from "./poseKeys"
 import { createEdges, type Edges, placeOfView } from "./edges"
 
@@ -61,12 +56,6 @@ const MOST_LAG = 0.05
 /** A wind-up that lasts goes on a little further all the time, by so much at most. */
 const DRAWS_ON = 0.14
 const DRAWS_ON_STEPS = 50
-/** The light around every foe of a fight, and on the floor below it. */
-const FOUND: Glow = { color: "#a070e0", floor: "#e0b0ff" }
-/** For so many steps it flashes as it comes in. */
-const ARRIVES = 32
-/** How dark it is while it sleeps. */
-const SLEEPING_LIGHT = 0.74
 /** Whoever begins to wind up ducks by so much first: the eye goes to what moves. */
 const DUCKS = 0.15
 /** How much a foe swells with every breath while it rests. */
@@ -93,18 +82,6 @@ const gazeAt = ({ x, y, height, facing }: Foe, hero: Seen): Gaze => {
   const far = Math.hypot(aside, down) || 1
   return { x: aside / far, y: down / far }
 }
-
-/** How it falls: which way the blow goes, and what it is, for how it comes apart. */
-type Fall = Readonly<{
-  direction: number
-  isFlashing?: boolean
-  kind?: FoeName
-  height?: number
-  /** How hard the blow was, from 0 to 1. */
-  force?: number
-  /** How many others are falling apart now. */
-  crowd?: number
-}>
 
 export type FoeFigure = Readonly<{
   view: Container
@@ -144,8 +121,6 @@ export type FoeFigure = Readonly<{
   destroy: () => void
 }>
 
-/** What is left of a foe glares for a moment. */
-const GLARE_STEPS = 2
 /** How much of a slope it lies along. More would take it out of where it is hit. */
 const SLANTING = 0.16
 
@@ -154,9 +129,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const { root, glow, joints, known } = joinParts(glass)
   const { scale = SCALE, gives = 1, stirs, poses, acts } = glass
   const acting = (foe: Foe) => (acts ? { ...foe, attack: acts(foe) } : foe)
-  let spill: ReturnType<typeof createSpill> | null = null
-  let pool: ReturnType<typeof createSpill> | null = null
   const view = new Container({ children: [glow, root] })
+  const light = createLight(glass, view, root, joints)
   const targets = flatten(glass)
   const poser = createPoser<string>(targets.idle)
   const squash = createSquash()
@@ -172,18 +146,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let ahead = 0
   let down = 0
   let mood = ""
-  /** How far its light has gone down, from 0 to 1. */
-  let dimmed = 0
+  let fall: ReturnType<typeof fallApart> | null = null
   let isStill = false
-  let remains: ReturnType<typeof comeApart> | null = null
-  let sinceFall = 0
-  let coolDown = () => {}
-  let edged = 0
-  let opened = 0
   let fendSteps = 0
-  let isBlamed = false
-  let pooled = 0
-  let steps = 0
   let pressed: Pressed | null = null
   let blow: Blow = { at: -Infinity, hard: 0, away: -1 }
   /** A blow has just landed, and isn't seen in its limbs yet. */
@@ -294,7 +259,6 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     }
     isStruck = false
     time += 1
-    steps += 1
     sinceTurn += 1
     flashSteps = Math.max(0, flashSteps - 1)
     fendSteps = Math.max(0, fendSteps - 1)
@@ -318,18 +282,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     wasSlant = slant
     slant = mix(slant, foe.isGrounded ? foe.tilt : 0, 0.3)
     if (foe.isGrounded) walked += ahead
-    const spills = foe.width * (glass.spills ?? 1)
-    const spillsUp = foe.height * (glass.spills ?? 1)
-    if (glass.glow && !spill) {
-      spill = createSpill(glass.glow, spills, spillsUp)
-      view.addChildAt(spill.view, 0)
-    }
-    if (!pool) {
-      pool = createSpill(FOUND, Math.max(spills * 1.25, 78), spillsUp)
-      view.addChildAt(pool.view, 0)
-    }
-    spill?.step(foe.isGrounded)
-    pool.step(foe.isGrounded)
+    light.step(foe)
     const does = `${foe.mood} ${foe.attack}`
     if (mood !== does) {
       // It pulls itself together after a rest, and shakes its head.
@@ -387,8 +340,6 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       now.wide *= 1 - breath * 0.6
     }
     stepJoints(foe, pose, down - wasDown, hasHurtFace(foe))
-    const isDim = foe.mood === "rest" || foe.isAsleep
-    dimmed = mix(dimmed, isDim ? 1 : 0, 0.16)
   }
 
   const take = (away: number, hard: number) => {
@@ -415,11 +366,6 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     return all
   }
 
-  const cool = () => {
-    for (const { halos } of joints)
-      for (const place of halos) place.visible = false
-  }
-
   return {
     view,
     hit(direction, isSmall = false, isFlashing = true, soft = 1) {
@@ -441,16 +387,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     press(how) {
       pressed = how
     },
-    open(part) {
-      opened = part
-    },
-    blame(isSo) {
-      isBlamed = isSo
-    },
-    edge(part, pool) {
-      edged = part
-      pooled = pool
-    },
+    open: light.open,
+    blame: light.blame,
+    edge: light.edge,
     strip(isBare) {
       for (const name of glass.trick ?? []) known[name].view.visible = !isBare
     },
@@ -477,15 +416,6 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         root.scale.y *= pressed.tall
         root.rotation += pressed.turn
         root.skew.x = -pressed.lean
-      }
-      const least = foe.isAsleep ? SLEEPING_LIGHT : tiredLight()
-      const light = mix(1, least, dimmed * (1 - opened))
-      spill?.draw(0, 0, light, alpha)
-      if (pool) {
-        // It comes in with a flash, and then only keeps its place on the floor lit.
-        const since = Math.max(0, 1 - steps / ARRIVES)
-        pool.view.visible = pooled > 0
-        pool.draw(0, 0, pooled * (1 + since * 2.3), alpha)
       }
       const sinceBlink = time % BLINK_EVERY
       const isAgain = time % (2 * BLINK_EVERY) < BLINK_EVERY
@@ -514,37 +444,14 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
       // It stands on its feet, or on whatever else is lowest.
       if (!glass.hovers?.(foe)) root.y -= Math.max(0, edges(false).bottom - y)
-      const shade = Math.round(255 * (isBlamed ? 1 : light))
-      root.tint =
-        (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.7))
-      const edge = foe.isAsleep ? edged * light : edged
-      const shine = isBlamed ? 1 : Math.max(edge, opened)
-      // That one can strike it now matters most. Who has hit the hero is as hot as the shots,
-      // and as the frame around the blow.
-      const tint = opened > 0 ? OPEN_LIGHT : isBlamed ? EMBER : FOE_EDGE
-      for (const { halos, isGone } of joints) {
-        if (isGone()) continue
-        for (const place of halos) {
-          const [halo] = place.children
-          halo.visible = shine > 0
-          halo.alpha = shine
-          halo.tint = tint
-        }
-      }
+      light.draw(foe, alpha)
     },
     edges,
-    cool,
-    shatter({
-      direction,
-      isFlashing = true,
-      kind,
-      height = 0,
-      force = 0.25,
-      crowd = 0,
-    }) {
+    cool: light.cool,
+    shatter(how) {
       if (glass.winces && seen) {
         // It falls apart out of the pose of its last blow, and with that face.
-        take(direction * (facing || 1), 1)
+        take(how.direction * (facing || 1), 1)
         recoil(seen, true)
         for (const joint of joints) {
           const { on } = joint.part
@@ -553,61 +460,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         }
       }
       glow.detachAll()
-      spill?.view.destroy({ children: true })
-      spill = null
-      pool?.view.destroy({ children: true })
-      pool = null
-      cool()
+      light.putOut()
       // It hasn't been painted in that pose, and so Pixi doesn't know its places yet.
       const flung = glass.winces && placesFrom(placeOfView(root))
-      for (const joint of joints) {
-        // With its eyes open, if it has just blinked.
-        joint.lid(1)
-        joint.fall()
-        joint.flash(isFlashing)
-      }
-      // What hangs on something comes off before that does.
-      const parts = joints
-        .toReversed()
-        .filter(({ part, view: own }) => {
-          return own.visible && (part.glass ?? part.looks)
-        })
-        .filter(({ part }) => !part.isLost && !part.clings)
-        .map((joint) => {
-          joint.straighten()
-          view.reparentChild(joint.view)
-          if (flung) joint.view.setFromMatrix(flung[joint.name])
-          const { name, view: own } = joint
-          const isCommon = kind && !kindOf(kind).isBoss
-          const broken = isCommon ? joint.brittleLook() : joint.brittle()
-          return { name, view: own, glass: broken }
-        })
-        .toReversed()
-      const { scatters, splinters: colors } = glass
-      const broken = breakUp(parts, {
-        kind,
-        height,
-        force,
-        crowd,
-        colors,
-        isFlashing,
-      })
-      coolDown = broken.coolDown
-      const how = { kind, direction, scatters, height, force }
-      remains = comeApart(view, broken.pieces, how)
-      for (const { part, view: lost } of joints) {
-        if (part.isLost) lost.removeFromParent()
-      }
-      sinceFall = 0
+      fall = fallApart(glass, view, joints, how, flung)
     },
-    scatter(grid) {
-      sinceFall += 1
-      if (sinceFall === GLARE_STEPS) {
-        for (const joint of joints) joint.flash(false)
-        coolDown()
-      }
-      return !!remains?.step(grid)
-    },
+    scatter: (grid) => !!fall?.step(grid),
     destroy() {
       glow.detachAll()
       view.destroy({ children: true })
