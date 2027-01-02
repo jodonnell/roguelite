@@ -25,19 +25,15 @@ wall, the largest thing in the picture, never answered. Now, with nothing more l
 | first hit, in the air, doorward's key, angler's oar | contact: the foe is stiff | pressed, a small shove |
 | third blow, on a heavy foe too | the same picture as the first, only a larger number | panes light up, the largest shove |
 | plunge | nothing gives below | pressed from above, shoved down |
-| through three foes, miller's quake, toll, lance, foxglove's light | much happens, and the room stays dead | panes light up |
+| through three foes, miller's quake, bell's toll, war horse's lance, foxglove's light | the room stays dead | panes light up |
 | magpie's pecks, grandmother's yarn, bees | nothing: they are small | hardly more, so that large ones are large |
-| a fall, a fall of three | follow-through is good, contact isn't | a heavier blow |
-| last foe | the light came late | at once |
+| a fall, and the last foe of a room, one or three at once | contact, and the light came late | heavier, and light at once |
 | open lord | the best moment of a fight looked like any hit | the gong |
 | a lord's fall | nothing: it is the best of all | only the shove and the sound |
 
-**Measured, now and at 2:** MEASURED
-
-It honors the settings: no shaking means no shove, fewer flashes means a faint light, and the room lights up three times a second at most.
-
-**For a person to judge, as nobody has played it:** whether the shove tires after an hour on a large TV, whether the silence is heard as
-weight or as a gap, and whether panes light up too often with a hero whose every blow is strong.
-
-**A wish for the rules, as a switch of its own:** `/?debug&oomph=2&stop` lets large blows stop the game 5 steps longer. That is easier to
-feel than to see. It also gives a little more time to think, so it isn't in the numbers above.
+- **Measured, now and at 2:** nobody gets harder to see. `npm run clear` finds the same 14% of foes lost, in 1967 looks (12% now and 13% at 2
+  while they warn or strike), and `npm run warned` the same 5 of 20 warnings missed.
+- The settings count here too: no shaking is no shove, fewer flashes is a faint light, and it lights up brightly at most three times a second.
+- **For a person to judge, as nobody has played it:** whether the shove tires after an hour on a large TV, whether the silence is heard as
+  weight or as a gap, and whether panes light up too often with a hero whose every blow is strong.
+- **A wish for the rules, as a switch of its own:** `/?debug&oomph=2&stop` lets large blows stop the game 5 steps longer. It isn't in the clips.
