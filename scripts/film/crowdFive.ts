@@ -54,7 +54,7 @@ const moment = (seed: number, room: number, from: number) => (): Scene => {
 export const crowdFiveFilms: Readonly<Record<string, () => Scene>> = {
   "five-crowd-countingRoom-13": moment(13, 3, 2070),
   "five-crowd-countingRoom-2": moment(2, 1, 2580),
-  "five-crowd-cuckooStair-7": moment(7, 5, 930),
+  "five-crowd-cuckooStair-19": moment(19, 5, 930),
   "five-crowd-guardedHoard-11": moment(11, 6, 210),
   "five-crowd-guardedHoard-8": moment(8, 5, 930),
   "five-crowd-pageWell-14": moment(14, 1, 1380),
