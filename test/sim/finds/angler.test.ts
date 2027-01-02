@@ -45,6 +45,9 @@ const fish = (run: Run, count: number) => {
 const tap = (run: Run, key: "spell" | "attack") => {
   const events = play(run, { [key]: true }, 1)
   events.push(...play(run, {}, 1))
+  // It leans back before it throws.
+  const isHeaving = () => knackOf(run).phase === "heave"
+  events.push(...playUntil(run, () => !isHeaving()))
   return events
 }
 

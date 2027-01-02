@@ -1193,7 +1193,9 @@ export const createBot = (
         if (!isSafeFrom && !hasRung && house && overlaps(box, house)) {
           hurt(HOUSE_DAMAGE, t)
         }
-        for (const shot of isSafeFrom ? [] : (sight?.shots ?? [])) {
+        for (const shot of isSafeFrom || acrobat?.isPassing()
+          ? []
+          : (sight?.shots ?? [])) {
           if (parried.some((one) => isSameShot(shot, one))) continue
           if (ward?.isCovered(shot.x)) continue
           if (bell?.parries(shot) || ward?.parries(shot)) {

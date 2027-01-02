@@ -4,11 +4,6 @@ import { type Music, bound, dying, pushes, slid, soft } from "./written"
  * A wide room full of them. Chords shift by one step at a time, over and over, while more
  * and more join in, and below them the celli begin to push.
  */
-const RELIEF = { bites: 0.8, trembles: 0.6 }
-const REST = { ...dying, lifts: 1.8 }
-/** From these beats on, how a fight ends: once it is won, and if the hero falls. */
-export const WIN = 310
-export const FALL = 330
 
 export const wider: Music = {
   pace: 54,
@@ -40,10 +35,6 @@ export const wider: Music = {
         [224, "Bb3", 14.4, [0.55, 0.42, 0.42, 0.3], bound],
         [238.4, "A3", 12, [0.29, 0.31, 0.19, 0.2], bound],
         [250.4, "G3", 13, [0.18, 0.18, 0.09, 0.02], { ...dying, lifts: 1.8 }],
-        [WIN, "A3", 5, [0.1, 0.3, 0.3], RELIEF],
-        [WIN + 5, "G3", 6, [0.28, 0.24, 0.12, 0.02], REST],
-        [FALL, "Bb3", 2.5, [0.3, 0.42, 0.3], { bites: 0.3 }],
-        [FALL + 2.5, "A3", 5, [0.28, 0.2, 0.08, 0.01], REST],
       ],
     },
     innerViolas: {
@@ -65,8 +56,6 @@ export const wider: Music = {
         [235, "D4", 4, [0.2, 0.22, 0.18], bound],
         [239, "C4", 10, [0.18, 0.2, 0.12], bound],
         [249, "Bb3", 12, [0.12, 0.13, 0.06, 0.02], { ...dying, lifts: 1.8 }],
-        [WIN + 0.5, "F#4", 4.5, [0.05, 0.26, 0.28], RELIEF],
-        [WIN + 5, "G4", 6, [0.28, 0.24, 0.12, 0.02], REST],
       ],
     },
     celli: {
@@ -93,9 +82,6 @@ export const wider: Music = {
         [224.2, "D3", 14.2, [0.5, 0.4, 0.36, 0.26], bound],
         [238.4, "C3", 12, [0.25, 0.26, 0.15, 0.14], bound],
         [250.4, "Bb2", 10, [0.13, 0.12, 0.02], { ...dying, lifts: 1.8 }],
-        [WIN, "D3", 11, [0.12, 0.3, 0.28, 0.2, 0.02], { ...RELIEF, lifts: 2 }],
-        [FALL, "G2", 2.5, [0.3, 0.42, 0.3], { bites: 0.3 }],
-        [FALL + 2.5, "A2", 5, [0.28, 0.2, 0.08, 0.01], REST],
       ],
     },
     lowPulse: {
@@ -153,10 +139,6 @@ export const wider: Music = {
             [246, 0.03],
           ],
         ),
-        [WIN, "D2", 5, [0.16, 0.26, 0.24], RELIEF],
-        [WIN + 5, "G2", 6, [0.28, 0.24, 0.12, 0.02], REST],
-        [FALL, "Eb2", 2.5, [0.36, 0.44, 0.32], { bites: 0.2 }],
-        [FALL + 2.5, "D2", 5, [0.3, 0.2, 0.08, 0.01], REST],
       ],
     },
     secondViolins: {
@@ -218,9 +200,6 @@ export const wider: Music = {
           [0.14, 0.18, 0.1, 0.13, 0.06, 0.02],
           { ...bound, slides: 0.18, lifts: 1.8, trembles: 0.8 },
         ],
-        // It is over, and somebody has to sit down.
-        [WIN + 3, "C5", 2, [0.1, 0.34, 0.32], { bites: 0.7 }],
-        [WIN + 5, "B4", 6.5, [0.34, 0.36, 0.2, 0.02], REST],
       ],
     },
     violaPulse: {
@@ -259,9 +238,6 @@ export const wider: Music = {
     [224, "G1", 14, [0.5, 0.36, 0.26]],
     [238, "F1", 12, [0.24, 0.2, 0.13]],
     [250, "Eb1", 12, [0.12, 0.1, 0.03]],
-    [WIN + 5, "G1", 6, [0.16, 0.16, 0.03]],
-    [FALL, "Eb1", 2.5, [0.26, 0.3, 0.2]],
-    [FALL + 2.5, "D1", 5, [0.2, 0.14, 0.02]],
   ],
   ground: [
     [0, "G2"],
@@ -287,9 +263,5 @@ export const wider: Music = {
     [250, "Eb2"],
     [262, "D2"],
     [279, "G2"],
-    [WIN, "D2"],
-    [WIN + 5, "G2"],
-    [FALL, "Eb2"],
-    [FALL + 2.5, "D2"],
   ],
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { OVER } from "@/src/sound/music/hunted"
 import { type Piece, pieces } from "@/src/sound/music"
 import type { Line } from "@/src/sound/music/written"
+import { lordPieces, type LordPiece } from "@/src/sound/music/lords"
 import { pitchOf } from "@/src/sound/scale"
 import { type GroupName, GROUPS } from "@/src/sound/strings/orchestra"
 
@@ -18,7 +19,7 @@ const GRAIN = 1e-6
 /** Where others play beside the piece: a fight, and the hunter. */
 const BESIDE: Partial<Record<GroupName, number>> = { celli: 3, violas: 2 }
 const PLACES = ["quietFloor", "underRoof", "overRoofs", "whereWritten"] as const
-const LORDS = ["heels", "stairs", "oneNote"] as const
+const LORDS = Object.keys(lordPieces) as LordPiece[]
 const isPlace = (name: string) => (PLACES as readonly string[]).includes(name)
 
 describe.each([...PLACES, ...LORDS, "end"] as const)(
@@ -52,7 +53,8 @@ describe.each([...PLACES, ...LORDS, "end"] as const)(
         const notes = all
           .filter(({ group }) => group === name)
           .flatMap((line) => line.notes)
-        for (const [beat] of notes) {
+        // Only where one more begins there may be more than before.
+        for (const beat of new Set(notes.map(([from]) => from))) {
           const now = notes.filter(
             ([from, , beats]) => from <= beat && from + beats > beat + GRAIN,
           )
@@ -120,4 +122,15 @@ describe.each(LORDS)("the fight to %s", (name) => {
       expect(seconds).toBeLessThan(13)
     }
   })
+})
+
+it("gives each lord a color that no other has", () => {
+  const sounds = LORDS.map((name) => {
+    const { pace, far, lines }: Piece["music"] = pieces[name].music
+    const { solo, edge, low, shadow }: Partial<Record<string, Line>> = lines
+    const who = [solo, edge, shadow].map((line) => line?.group)
+    const [, , held, , how] = low!.notes[0]
+    return JSON.stringify([Object.keys(lines), who, pace, far, held, how])
+  })
+  expect(new Set(sounds).size).toBe(LORDS.length)
 })

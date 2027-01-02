@@ -2,12 +2,12 @@ import type { Upgrade } from "./upgrade"
 
 export const backPocket: Upgrade = {
   name: "Somebody Else’s Pocket",
-  does: "Your stabs hit harder from behind.",
+  does: "More flies back when you return an attack.",
   joke: "The other hand is in it already.",
   brings: [
-    "50% more damage from behind.",
-    "Twice the damage from behind.",
-    "Two and a half times the damage.",
+    "One more piece flies along.",
+    "Two more pieces fly along.",
+    "Three more pieces fly along.",
   ],
   branch: "magpie",
   place: 1,
@@ -15,6 +15,6 @@ export const backPocket: Upgrade = {
   cost: 500,
   growth: 1.5,
   change(stats, level) {
-    stats.backstab = 0.5 * level
+    stats.throwsBack = level
   },
 }
