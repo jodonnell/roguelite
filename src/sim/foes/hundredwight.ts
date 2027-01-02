@@ -48,7 +48,8 @@ type Phase = Readonly<{
   fury: number
 }>
 
-const HEALTH = 1450
+/** As large as he is, hardly a blow misses him. */
+const HEALTH = 1650
 /** Whoever goes this far has seen enough. */
 const SKIPS_AFTER = 110
 const SKIPS_FROM = 24
