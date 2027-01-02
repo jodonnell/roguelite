@@ -170,9 +170,10 @@ export type Hunt = Readonly<{
 }>
 
 /**
- * Why the hunter lets go of a hero: it has lost the trail and its breath, a lord is next, or the hero is after the lucky one.
+ * Why the hunter lets go of a hero: it has lost the trail and its breath, a lord is next, the hero is after the lucky one, or has too
+ * little gold on it.
  */
-export type GivesUp = "lost" | "lord" | "lucky"
+export type GivesUp = "lost" | "lord" | "lucky" | "poor"
 
 /** Something beside its body that belongs to it, such as a claw. */
 export type Part = Readonly<{

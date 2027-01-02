@@ -1,7 +1,7 @@
 import { foes } from "@/src/sim/foes"
 import type { GivesUp } from "@/src/sim/foes/foe"
-import { isAfterLucky } from "@/src/sim/lucky/lucky"
 import type { Hoard } from "@/src/sim/hunter/hoard"
+import { whyItGoes, WORTH_IT } from "@/src/sim/hunter/hunter"
 import type { Run } from "@/src/sim/state"
 
 /*
@@ -64,16 +64,15 @@ const GOES: Readonly<Record<GivesUp, readonly [now: string, later: string]>> = {
   lost: ["Out of breath!", "Still out of breath!"],
   lord: ["Not in there!", "Still out of breath!"],
   lucky: ["One chase at a time!", "One chase at a time!"],
+  poor: [
+    `Under ${WORTH_IT} gold? Keep it.`,
+    `Under ${WORTH_IT} gold? Keep it.`,
+  ],
 }
 
-export const goesLine = ({
-  hunter,
-  lucky,
-}: Pick<Run, "hunter" | "lucky">): string => {
-  const why = isAfterLucky({ lucky }) ? "lucky" : (hunter?.gaveUp ?? "lost")
+export const goesLine = (run: Pick<Run, "hunter" | "lucky" | "gold">): string =>
   // It has only just come to that.
-  return GOES[why][(hunter?.steps ?? 0) > 1 ? 1 : 0]
-}
+  GOES[whyItGoes(run)][(run.hunter?.steps ?? 0) > 1 ? 1 : 0]
 
 /** Of one that it has killed. Each says what it did, or what it will do. */
 const ABOUT: readonly ((name: string) => string)[] = [
