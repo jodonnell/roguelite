@@ -312,7 +312,14 @@ export const startRun = ({
     room.boldness = isKind
       ? 0
       : boldnessAt(away, castle, part) * (isCrowded ? amongTraps(part) : 1)
-    addCompany(keeper, room, plans[i], { away, gone, isCrowded, more, part })
+    // Further in, who comes along is of the cast, and changes no other numbers either.
+    addCompany(part > 0 ? troupe : keeper, room, plans[i], {
+      away,
+      gone,
+      isCrowded,
+      more,
+      part,
+    })
     room.riches *= richesOf(candles)
   })
   if (castle.lodger !== null) moveIn(inside[castle.lodger])
