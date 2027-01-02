@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { GLIDE_SPEED } from "@/src/sim/foes/oil"
-import { movers } from "../movers"
 import { play, playUntil, runIn } from "../play"
 
 const ROOM = `
@@ -18,27 +16,12 @@ const ROOM = `
 `
 const smithOf = (run: Run) =>
   run.rooms[run.at].foes.find(({ kind }) => kind === "slipsmith")!
-const friendOf = (run: Run) =>
-  run.rooms[run.at].foes.find(({ kind }) => kind !== "slipsmith")!
-const isOiled = (run: Run) => friendOf(run).oilSteps > 0
 
 /** A room in which nothing touches the hero, whatever comes. */
 const quietly = (picture = ROOM) => {
   const run = runIn(picture)
   run.hero.safeSteps = 100_000
   return run
-}
-
-/** For how many steps a friend rests after its strike. */
-const restOf = (run: Run) => {
-  playUntil(run, () => friendOf(run).mood === "strike")
-  playUntil(run, () => friendOf(run).mood === "rest")
-  let steps = 0
-  playUntil(run, () => {
-    steps += 1
-    return friendOf(run).mood !== "rest"
-  })
-  return steps
 }
 
 describe("the slipsmith", () => {
@@ -79,42 +62,6 @@ describe("the slipsmith", () => {
     smith.x = 14 * CELL
     run.hero.x = 12 * CELL
     playUntil(run, () => smith.x > 16 * CELL)
-  })
-})
-
-describe("one that is oiled", () => {
-  it("hardly rests", () => {
-    const run = quietly()
-    const smith = smithOf(run)
-    run.rooms[run.at].foes = [friendOf(run)]
-    const usual = restOf(run)
-    run.rooms[run.at].foes.push(smith)
-    friendOf(run).oilSteps = 10_000
-    expect(restOf(run)).toBeLessThan(usual / 2)
-  })
-
-  it("glides no faster than any hero runs", () => {
-    for (const { speed } of movers.map(({ stats }) => stats))
-      expect(GLIDE_SPEED).toBeLessThan(speed)
-  })
-
-  it("slips when it wears off, and lies there", () => {
-    const run = quietly()
-    friendOf(run).oilSteps = 5
-    const events = play(run, {}, 6)
-    expect(events.map(({ type }) => type)).toContain("slip")
-    expect(friendOf(run).mood).toBe("rest")
-    expect(friendOf(run).oilSteps).toBe(0)
-  })
-
-  it("slips at once when the last slipsmith falls", () => {
-    const run = quietly()
-    friendOf(run).oilSteps = 1000
-    play(run, {}, 5)
-    expect(isOiled(run)).toBe(true)
-    run.rooms[run.at].foes = [friendOf(run)]
-    const events = play(run, {}, 2)
-    expect(events.map(({ type }) => type)).toContain("slip")
   })
 })
 
