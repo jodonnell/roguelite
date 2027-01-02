@@ -7,7 +7,7 @@ import { alone, inRoom, put, type Scene, strikeAt } from "./stage"
  */
 
 const BLOW = 40
-const PAINT_MS = 5000
+const PAINT_MS = 25_000
 
 const area = (room: RoomName, column: number, floor: number, part: number) =>
   inRoom({
