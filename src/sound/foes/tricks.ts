@@ -130,19 +130,15 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
   },
   overdue: {
     windup(synth) {
-      // "Hush", and it is gone. Then something hums, close behind you.
-      noise(synth, {
-        from: 1900,
-        to: 1500,
-        attack: 0.08,
-        hold: 0.12,
-        length: 0.24,
-        loud: 0.32,
-      })
+      // "Shh", and it is gone. Then it grows, close behind you, and draws breath.
+      const hush = { attack: 0.1, hold: 0.16, length: 0.26, loud: 0.32 }
+      noise(synth, { from: 1900, to: 1500, ...hush })
       const wobble = { rate: 7, depth: 13 }
-      const moan = { after: 0.52, attack: 0.44, length: 0.18, loud: 0.27 }
+      const moan = { after: 0.9, attack: 0.46, length: 0.1, loud: 0.27 }
       tone(synth, { from: 196, to: 440, wobble, ...moan })
       noise(synth, { from: 392, to: 880, q: 6, ...moan })
+      const gasp = { after: 1.4, attack: 0.16, length: 0.08, loud: 0.3 }
+      noise(synth, { from: 900, to: 2600, ...gasp })
     },
   },
   puddlewick: {
