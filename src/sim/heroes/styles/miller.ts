@@ -21,7 +21,7 @@ export type Stage = "shove" | "heave" | "quake"
 
 /** What a shove takes of the time of a whole blow, and a full one more than that. */
 const SHOVE_WINDUP = 0.35
-const FULL_WINDUP = 3.5
+const FULL_WINDUP = 2.5
 /** However light his weapon is, he has to put his weight behind a quake. */
 const LEAST_QUAKE = 24
 /** What his stone takes of a hit while it is up. A hit doesn't get it down. */
