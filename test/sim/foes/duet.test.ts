@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import { huffkin } from "@/src/sim/foes/huffkin"
+import { HICCUP_STEPS, huffkin } from "@/src/sim/foes/huffkin"
 import { treble } from "@/src/sim/foes/treble"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -230,6 +230,40 @@ describe("Huffkin", () => {
     watch(run, 300, () => {}, {})
     expect(bellows.x).toBeLessThan(run.hero.x)
     expect(run.hero.x - bellows.x).toBeLessThan(8 * CELL)
+  })
+
+  const isHiccup = (event: Run["events"][number]) =>
+    event.type === "antic" && event.what === "hics"
+
+  it.each(["barge", "puffs", "flop", "pogo"])(
+    "hiccups just as long before each %s",
+    (attack) => {
+      const run = inFight()
+      const bellows = begin(run, "huffkin", attack)
+      placeHero(run, 10 * CELL)
+      playUntil(run, ({ events }) => events.some(isHiccup))
+      expect(bellows.mood).toBe("windup")
+      play(run, {}, HICCUP_STEPS - 1)
+      expect(bellows.mood).toBe("windup")
+      play(run, {}, 1)
+      expect(bellows.mood).toBe("strike")
+    },
+  )
+
+  it("hiccups before every wave that he pumps out of her", () => {
+    const run = inFight()
+    for (const foe of pairOf(run))
+      Object.assign(foe, { mood: "windup", attack: "chord", moodSteps: 0 })
+    const heard: string[] = []
+    let groans = 0
+    playUntil(run, (now) => {
+      if (now.events.some(isHiccup)) heard.push("hic")
+      const count = now.shots.filter(({ look }) => look === "groan").length
+      if (count > groans) heard.push("wave")
+      groans = count
+      return pairOf(now)[0].mood === "rest"
+    })
+    expect(heard).toEqual(["hic", "wave", "hic", "wave", "hic", "wave"])
   })
 
   it("is stopped by the wall", () => {
