@@ -456,7 +456,9 @@ export const watch = (run: Run) => {
     }
     for (const shot of shots) {
       // A chick waits on the floor for as long as its racket is out of sight.
-      const isWaiting = shot.look === "chick" && shot.isDown
+      // China lies on the table for a while, after all of its way there.
+      const isWaiting =
+        (shot.look === "chick" || shot.look === "plate") && shot.isDown
       // Some wait for as long as somebody has silenced them.
       const isOld = shot.age - (shot.waits ?? 0) > LONGEST_SHOT
       // The Hundredwight has these in his hall for as long as he likes.
