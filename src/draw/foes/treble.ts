@@ -5,6 +5,7 @@ import {
   LAST_SIGN,
   leanOf,
   stepsToStrike,
+  sungOf,
 } from "@/src/sim/foes/treble"
 import { clamp01, smooth } from "../between"
 import type { FoeGlass } from "./figure"
@@ -158,6 +159,14 @@ const swats = (steps: number) => {
     : since < before
       ? -0.14
       : -0.14 + (since - before) * 0.037
+}
+
+/** Her finger goes along the ceiling, from note to note, and each of them drops. */
+const conductsAt = (foe: Foe) => {
+  const { part, way } = sungOf(foe)
+  const beat = part > 0 && part < 1 ? Math.abs(Math.sin(part * Math.PI * 9)) : 0
+  // Forwards is a turn against the clock, whichever way she faces.
+  return (0.5 - part) * way * foe.facing * 1.5 + beat * 0.14
 }
 
 /** What isn't there has no size. */
@@ -363,9 +372,7 @@ export const treble: FoeGlass = {
     const kick = isStuck || isLying ? Math.sin(moodSteps * 0.42) : 0
     /** All the way along the ceiling: whichever note she points at comes loose. */
     const conducts =
-      attack === "scale" && mood === "strike"
-        ? Math.sin(moodSteps * 0.26) * 0.5
-        : 0
+      attack === "scale" && mood === "strike" ? conductsAt(foe) : 0
     const rains =
       attack === "umbrella" && mood === "strike"
         ? Math.sin(moodSteps * 0.5) * 0.3

@@ -71,15 +71,16 @@ const singing: Glass = [
   },
 ]
 
-/** Her own shadow on the floor, as wide as she is, with the gold of her rings at its edge. */
-const SHADE = { color: "#1a0a3c", rim: "#ffc640", high: 17 }
+/** Her own shadow on the floor, as wide as she is. */
+const SHADE = { color: "#0a0320", high: 16 }
 const drawShade = (width: number, from = -width / 2) => {
-  const { color, rim, high } = SHADE
+  const { color, high } = SHADE
   const middle = from + width / 2
   return new Graphics()
-    .ellipse(middle, 2, width / 2, high)
-    .fill({ color, alpha: 0.78 })
-    .stroke({ color: rim, width: 3, alpha: 0.75 })
+    .ellipse(middle, 8, width / 2, high)
+    .fill({ color, alpha: 0.5 })
+    .ellipse(middle, 8, width / 2 - 12, high - 4)
+    .fill({ color, alpha: 0.75 })
 }
 
 /** A note of light, that is in tune. */

@@ -100,7 +100,7 @@ type Reach = Readonly<{
 const REACHES: Readonly<Record<string, Reach>> = {
   "windup timber": { ahead: 65, behind: 130, above: 75, over: [-215, 0] },
   "windup scale": { ahead: 85, behind: 100, above: 150, over: [-60, 90] },
-  "strike scale": { ahead: 120, behind: 30, above: 145, over: [-90, 110] },
+  "strike scale": { ahead: 120, behind: 30, above: 175, over: [-90, 110] },
   "windup yodel": { ahead: 75, behind: 195, above: 30 },
   "strike yodel": { ahead: 110, behind: 135, above: 75, over: [-90, 60] },
   "windup umbrella": { ahead: 75, behind: 75, above: 100, over: [-90, 90] },
@@ -298,9 +298,13 @@ const TURNS: Readonly<Record<string, Turn>> = {
       if (foe.moodSteps === 1) {
         const middle = (SCREEN_COLUMNS * CELL - (NOTES - 1) * NOTES_APART) / 2
         const from = middle - CELL / 2 + draw(run, CELL)
-        hangNotes(run, { from, count: NOTES, isUp: draw(run, 2) === 0 })
+        const isUp = draw(run, 2) === 0
+        hangNotes(run, { from, count: NOTES, isUp })
+        foe.aimY = isUp ? 1 : -1
       }
-      return foe.moodSteps > SUNG_STEPS
+      if (foe.moodSteps <= SUNG_STEPS) return false
+      foe.aimY = 0
+      return true
     },
   },
   /** Has him pump her. He says when it is over, or is kept from it. */
@@ -398,9 +402,17 @@ const TURNS: Readonly<Record<string, Turn>> = {
 
 /** Her last sign comes so long before she lets go, whatever she is about to do. */
 export const LAST_SIGN = 12
+/** How many steps she winds up for, as long as she doesn't hurry. */
+export const windupOf = (attack: string): number =>
+  TURNS[attack]?.windupSteps ?? 0
 /** How many steps are left of her wind-up. */
 export const stepsToStrike = (foe: Foe): number =>
-  (TURNS[foe.attack]?.windupSteps ?? 0) * paceOf(foe) - foe.moodSteps
+  windupOf(foe.attack) * paceOf(foe) - foe.moodSteps
+/** How far she has come in her scale, from 0 to 1, and which way it goes. */
+export const sungOf = ({ moodSteps, aimY }: Foe) => {
+  const part = (moodSteps - NOTE_WAITS) / (NOTES * NOTE_AFTER)
+  return { part: Math.max(0, Math.min(1, part)), way: aimY }
+}
 
 /** A tall tin organ pipe. She has the voice, and so she says that she is. */
 export const treble: FoeKind = {

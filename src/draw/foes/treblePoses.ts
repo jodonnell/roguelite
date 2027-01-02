@@ -222,7 +222,7 @@ export const poses: FoeGlass["poses"] = {
     9,
   ),
   "strike scale": to(
-    { ...NEEDLE, nods: 0, opens: 0.66, front: [-2.6, -0.2, 0] },
+    { ...NEEDLE, nods: 0, opens: 0.66, front: [-2.85, -0.1, 0] },
     4,
     overshoot,
   ),
