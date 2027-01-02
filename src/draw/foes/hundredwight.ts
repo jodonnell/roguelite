@@ -1226,9 +1226,9 @@ const add = (...all: readonly Pose[]): Pose => {
 const breathOf = (foe: Foe, time: number): number => {
   const { attack, mood, moodSteps } = foe
   if (attack === "spent") {
-    // Up at once, and down with a clap.
+    // Up at once, so that the light in him is seen, and down with a clap.
     const part = (moodSteps % 26) / 26
-    return part < 0.3 ? 34 * Math.sin((part / 0.6) * Math.PI) : 34 * (1 - easeIn((part - 0.3) / 0.7)) // prettier-ignore
+    return part < 0.3 ? 62 * Math.sin((part / 0.6) * Math.PI) : 62 * (1 - easeIn((part - 0.3) / 0.7)) // prettier-ignore
   }
   if (attack === "wake") {
     const part = (time % 84) / 84
