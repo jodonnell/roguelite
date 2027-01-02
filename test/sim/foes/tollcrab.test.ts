@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { tollcrab } from "@/src/sim/foes/tollcrab"
-import { ATTACKS } from "@/src/sim/foes/tollcrabAttacks"
+import { ATTACKS, CHIP_FLIGHT } from "@/src/sim/foes/tollcrabAttacks"
 import { STAGGERS } from "@/src/sim/foes/tollcrabMind"
 import { clawsOf } from "@/src/sim/foes/tollcrabClaws"
 import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
@@ -12,6 +12,7 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, touchFoes } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import { launch } from "@/src/sim/shots"
+import { sendBack } from "@/src/sim/shotWays"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import { createFoe, isRed } from "@/src/sim/stepFoes"
@@ -399,44 +400,45 @@ describe("the tollcrab", () => {
         }
       },
     )
-
-    it("trips over a shard of its own bell, which costs it health", () => {
-      const run = atLandedBoss()
-      const boss = beginIn(run, "scuttle")
-      run.hero.x = 6 * CELL
-      run.hero.safeSteps = 1000
-      launch(run, { ...SHARD, x: 10 * CELL, y: boss.y })
-      expect(seeThrough(run)).toBe(true)
-      expect(boss.attack).toBe("trip")
-      expect(boss.health).toBeLessThan(tollcrab.health)
-      expect(run.shots).toEqual([])
-    })
   })
 
-  const SHARD = {
-    look: "shard",
+  const WAVE = {
+    look: "wave",
     size: 44,
     damage: 10,
     gravity: 0,
+    x: 5 * CELL,
+    y: 10 * CELL,
     vx: 0,
     vy: 0,
   } as const
-  const WAVE = { ...SHARD, look: "wave", x: 5 * CELL, y: 10 * CELL } as const
 
-  it("peals chips that stay in the floor, and that a blow clears away", () => {
+  it("peals chips that come down and break, and one of which can be struck back", () => {
     const run = atLandedBoss()
     const boss = beginIn(run, "peal")
-    run.hero.x = 8 * CELL
     run.hero.safeSteps = 1000
-    const isDown = ({ shots }: Run) =>
-      shots.length > 0 && shots.every(({ look }) => look === "shard")
-    playUntil(run, isDown)
+    playUntil(run, ({ shots }) => shots.length > 0)
     letRest(boss)
-    const [shard] = run.shots.toSorted((a, b) => a.x - b.x)
-    expect(shard.y).toBe(boss.y)
-    Object.assign(run.hero, { x: shard.x - 90, facing: 1, vx: 0 })
-    const { length } = run.shots
-    playUntil(run, ({ shots }) => shots.length < length, { attack: true }, 30)
+    const [chip] = run.shots
+    expect(chip.look).toBe("chip")
+    sendBack(run, chip)
+    const { health } = boss
+    playUntil(run, ({ shots }) => !shots.includes(chip))
+    expect(boss.health).toBeLessThan(health)
+    playUntil(run, ({ shots }) => shots.length === 0)
+  })
+
+  it("leaves room between two chips", () => {
+    const run = atLandedBoss()
+    const boss = beginIn(run, "peal")
+    playUntil(run, ({ shots }) => shots.length > 0)
+    letRest(boss)
+    const landings = run.shots
+      .map(({ x, vx }) => x + vx * CHIP_FLIGHT)
+      .toSorted((a, b) => a - b)
+    run.hero.x = (landings[1] + landings[2]) / 2
+    playUntil(run, ({ shots }) => shots.length === 0)
+    expect(isHurt(run)).toBe(false)
   })
 
   describe("its lifted bell", () => {
@@ -642,14 +644,6 @@ describe("the tollcrab", () => {
       expect(isHurt(run)).toBe(false)
       seeThrough(run)
       expect(isReeling(boss)).toBe(false)
-    })
-
-    it("lands on its back if there is a shard under it", () => {
-      const { run, boss, floor } = hangOver(8 * CELL)
-      run.hero.safeSteps = 1000
-      launch(run, { ...SHARD, x: boss.x, y: floor })
-      expect(seeThrough(run)).toBe(true)
-      expect(boss.attack).toBe("trip")
     })
 
     it("falls down if it cracks up there", () => {

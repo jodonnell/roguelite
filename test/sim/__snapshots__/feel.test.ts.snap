@@ -100,7 +100,7 @@ exports[`what has been approved stays as it is > for the doorward 1`] = `
     0,
   ],
   "strikes": {
-    "damage": 18,
+    "damage": 13,
     "freeze": 5,
     "landed": 10,
   },

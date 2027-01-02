@@ -61,6 +61,15 @@ const held = [1, -1, 0].flatMap((way) =>
   HOLDS.map((attackFor) => plan({ way, attackAt: 0, attackFor })),
 )
 
+/** He rolls up to them, and brings down what that has wound up, or holds it a little more. */
+const rolledIn = [1, -1].flatMap((way) =>
+  [10, 16, 21, 30].flatMap((attackAt) =>
+    [1, 12].map((attackFor) =>
+      plan({ way, dashAt: 1, dashFor: attackAt, attackAt, attackFor }),
+    ),
+  ),
+)
+
 /** She throws small lights, or gathers a large one where she stands or on her way. */
 const casting = (): Plan[] =>
   [1, -1]
@@ -241,7 +250,7 @@ export const OWN_PLANS: Partial<
   foxglove: { ground: casting(), air: castingInAir() },
   grandmother: { ground: [...lunges, ...ripostes], air: ripostes },
   magpie: { ground: magpieOnGround, air: magpieInAir },
-  miller: { ground: held, air: held },
+  miller: { ground: [...held, ...rolledIn], air: held },
   warhorse: { ground: rides, air: [] },
 }
 
