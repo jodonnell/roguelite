@@ -440,8 +440,10 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       clearOwn(run, ownBox(run), seconds, seen)
       clearCoach(run, coach.box(), seconds, seen)
       clearLord(run, LORD_BOX, seconds, seen)
-      const tip = OWN_SCALE * (wheel.view.x + WHEEL_HALF)
-      coach.draw(game, hands.device(), seconds, seen, tip)
+      coach.draw(game, hands.device(), seconds, seen, {
+        health: OWN_SCALE * (wheel.view.x + WHEEL_HALF),
+        map: map.box().left - MAP_AROUND,
+      })
 
       const { here, names: lords, alpha } = lordBars.draw(run, seconds)
       lord.alpha = alpha
