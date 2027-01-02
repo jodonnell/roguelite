@@ -86,7 +86,7 @@ The numbers are brightness from 0 to 255, as `npm run sheets` measures it. It wr
 | What                             | How bright | Why                                                              |
 | -------------------------------- | ---------- | ---------------------------------------------------------------- |
 | Heroes, foes and folk            | 100 to 115 | With their lead. About four times what is behind them in a fight |
-| A room while there are foes      | 35 to 50   | Nobody looks for a foe, and one knows where one is. Paper has 75 |
+| A room while there are foes      | 30 to 45   | Nobody looks for a foe, and one knows where one is. Paper has 70 |
 | The hall of a boss, near its end | up to 55   | Its window lights up with each third of health that is gone      |
 | A room that is won               | 45 to 75   | Light is the reward: nearly twice as much, and often more        |
 | Eyes, blades, coins, what hurts  | over 200   | Small, and only these                                            |
