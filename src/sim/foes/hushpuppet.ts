@@ -35,7 +35,7 @@ const CURLED_UP = PICKED_UP + 16
 /** So high its finger is over it. */
 const OVER = 128
 /** And so far to each side of it, as it unrolls. */
-const ASIDE = 104
+const ASIDE = 116
 
 /** Its finger: over it as it warns, and then before it on the floor. */
 const fingerOf = ({ mood, moodSteps, facing, x, y }: Foe): Part[] => {

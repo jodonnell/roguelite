@@ -15,7 +15,7 @@ const WINDOW = { x: 15.5, y: 8.5 }
 /** The stove, which was never let go out, and the soup on it. */
 const stove = (cut: Cutter) => {
   cut(cells([1.2, 16, 1.2, 11.2, 2, 10.5, 7.4, 10.5, 8, 11.2, 8, 16]), {
-    colors: ["#5c5470", "#665c78", "#524a66"],
+    colors: ["#a03c34", "#ac483e", "#90322c"],
     light: 0.42,
     unlit: 0.72,
     cut: bricks(66, 40, 3),
@@ -140,14 +140,15 @@ const table = (cut: Cutter) => {
 
 export const stillKitchen: Character = {
   hues: {
-    wall: ["#5a3f4c", "#644652", "#503846", "#6c4c50"],
-    column: ["#6a4a50", "#745256"],
-    niche: ["#5a4058", "#644650"],
-    deep: ["#34243a", "#3c2a3e"],
+    wall: ["#c08a2c", "#cc9636", "#b07c24", "#d8a242"],
+    column: ["#a87a3c", "#b48646"],
+    niche: ["#a87830", "#b48438"],
+    deep: ["#4a3420", "#543c26"],
   },
   stone: ["#6c5060", "#765866", "#604656", "#80605f"],
   stoneCut: bricks(150, 60, 4),
   window: null,
+  windowsAt: [],
   shine: { x: at(WINDOW.x), y: at(WINDOW.y) },
   sun: { x: at(WINDOW.x), y: at(3) },
   hasNave: false,
@@ -157,7 +158,7 @@ export const stillKitchen: Character = {
   back(cut) {
     // Whitewash that has seen a lot of steam, warm towards the stove
     cut(box(0, 0, at(32), at(16)), {
-      colors: ["#5e4450", "#684c56", "#543c4a", "#725252"],
+      colors: ["#c08a2c", "#cc9636", "#b07c24", "#d8a242"],
       light: (x, y) =>
         0.28 +
         0.24 * Math.exp(-((x - at(STOVE)) ** 2 + (y - at(14)) ** 2) / 180000) +
@@ -165,21 +166,23 @@ export const stillKitchen: Character = {
           Math.exp(
             -((x - at(WINDOW.x)) ** 2 + (y - at(WINDOW.y)) ** 2) / 260000,
           ),
-      unlit: 0.66,
-      cut: bricks(118, 78, 6),
+      unlit: 0.54,
+      cut: bricks(174, 112, 6),
       inner: 2.6,
     })
     // Tiles behind all that splashes
     cut(box(at(1), at(13.1), at(30), at(2.9)), {
-      colors: ["#4c5a7c", "#566488", "#445072", "#5c6480"],
+      colors: ["#1c7a9c", "#2686a8", "#146c8c", "#3092b4"],
       light: 0.34,
-      unlit: 0.7,
+      unlit: 0.58,
       cut: bricks(58, 58, 2),
       lead: 5,
       inner: 2.4,
     })
     pans(cut, 1.5, 3.4)
     pans(cut, 24.6, 3.4)
+    // The ladle, next to the soup
+    beam(cut, [8.8, 11.4, 8.8, 12.6], 0.1, DARK)
     dresser(cut)
     stove(cut)
     table(cut)

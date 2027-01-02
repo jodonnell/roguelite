@@ -92,6 +92,7 @@ export const parts: readonly Part[] = [
       "paperVault",
       "guardedHoard",
       "quietPlease",
+      "thimbleWell",
     ],
     foes: [
       "overdue",
@@ -125,6 +126,7 @@ export const parts: readonly Part[] = [
       "goodRoom",
       "hungryLoft",
       "thimbleWell",
+      "paperVault",
     ],
     foes: [
       "battledore",

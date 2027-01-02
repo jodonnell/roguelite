@@ -2,7 +2,7 @@ import { takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { canCut } from "@/src/sim/stepShots"
-import { tellCraft, type Way } from "./way"
+import { tellCraft, tipOf, type Way } from "./way"
 
 /*
  * The draught dachshund eats whatever it bites, and gets longer by it: it bites farther
@@ -52,10 +52,8 @@ const blowOf = (
   recovery: recovery + Math.round(PIECE.recovery * size),
 })
 
-const headOf = ({ hero, stats }: Run, size: number) => ({
-  x: hero.x + hero.facing * stats.reach * stretchOf(size),
-  y: hero.y - hero.height / 2,
-})
+const headOf = ({ hero, stats }: Run, size: number) =>
+  tipOf(hero, stats.reach * stretchOf(size))
 
 const eat = (state: DachshundCraft, run: Run, much: number) => {
   state.hunger = 0

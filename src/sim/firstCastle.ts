@@ -21,7 +21,7 @@ export const FIRST_CASTLE: readonly Spot[] = [
   { template: "bandRoom", column: 2, row: 1 },
   // To hit in the middle of a jump, for a foe that flies.
   { template: "spareRoom", column: 1, row: 1 },
-  // To use all of it.
+  // To strike up at who stands on a shelf, and to use all of it.
   { template: "guardRoom", column: 3, row: 1 },
   // To see how large the castle is.
   { template: "giantTable", column: 4, row: 0 },

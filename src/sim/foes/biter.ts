@@ -84,7 +84,7 @@ const hasLanded = ({ vy, aimY }: Foe) => vy === 0 && aimY > 0
 const TALL = 150
 const upright = ({ mood, aimX, aimY, x, y }: Foe): Part[] => {
   if (mood === "idle" || Math.abs(aimY) < Math.abs(aimX) * 0.25) return []
-  const half = WIDTH / 2
+  const half = WIDTH / 2 + 12
   return [
     {
       box: { left: x - half, right: x + half, top: y - TALL, bottom: y },

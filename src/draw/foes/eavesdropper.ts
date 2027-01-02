@@ -302,11 +302,11 @@ export const eavesdropper: FoeGlass = {
   poses: {
     // The narrow end is in its ear.
     idle: { pose: { trumpet: { turn: -0.5 }, farPaw: { turn: -1.2 } } },
-    // It takes the other end to its mouth, and folds its ears away.
+    // It takes the other end to its mouth, and lays its ears back.
     windup: {
       pose: {
-        body: { turn: -0.16, wide: 0.06, tall: 0.04, x: -4 },
-        trumpet: { x: 2, y: 50, turn: 0 },
+        body: { turn: -0.16, wide: 0.08, tall: 0.04, x: -4 },
+        trumpet: { x: 2, y: 50, turn: -0.1, wide: 0.04, tall: 0.06 },
         farPaw: { turn: -0.2 },
         farEar: { turn: -0.16, wide: -0.12 },
         nearEar: { turn: 0.16, wide: -0.12 },
@@ -358,19 +358,29 @@ export const eavesdropper: FoeGlass = {
     const listens = mood === "idle" || (mood === "rest" && !isStartled)
     /** One ear and then the other pricks up at something. */
     const prick = (at: number) =>
-      listens ? Math.max(0, Math.sin(time * 0.07 + at)) ** 6 * 0.22 : 0
+      listens ? Math.max(0, Math.sin(time * 0.07 + at)) ** 6 * 0.34 : 0
     const ringing = isStartled ? Math.sin(moodSteps * 1.3) * 0.05 : 0
     // They are so large that they wave as it goes up and down.
     const wave = listens ? Math.sin(time * 0.055) * 0.08 - down * 0.03 : 0
     const breath = mood === "windup" ? Math.min(1, moodSteps / 40) * 0.05 : 0
     return {
-      body: { turn: listens ? sway * 0.05 : ringing, wide: breath },
+      body: {
+        turn: listens ? sway * 0.05 : ringing,
+        // It bobs on its own ears.
+        y: listens ? Math.sin(time * 0.055) * 3 : 0,
+        wide: breath,
+      },
       farEar: { turn: -prick(0) + ringing + wave },
       nearEar: { turn: prick(2.4) - ringing - wave },
       farWing: { turn: -sway * 0.07 - ringing * 2 },
       nearWing: { turn: sway * 0.07 + ringing * 2 },
       trumpet: {
-        turn: mood === "strike" ? Math.sin(moodSteps * 2.2) * 0.05 : 0,
+        turn:
+          mood === "strike"
+            ? Math.sin(moodSteps * 2.2) * 0.05
+            : listens
+              ? Math.sin(time * 0.05 + 0.8) * 0.12
+              : 0,
       },
     }
   },

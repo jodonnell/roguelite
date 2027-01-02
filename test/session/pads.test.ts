@@ -25,6 +25,15 @@ describe("a stick", () => {
     expect(read(0.95, 0.3)).toEqual(["right"])
   })
 
+  it("doesn't strike up or open anything when that thumb slants upwards", () => {
+    for (const up of [0.3, 0.45, 0.55]) {
+      const side = Math.sqrt(1 - up ** 2)
+      expect(read(side, -up)).toEqual(["right"])
+      expect(read(-side, -up)).toEqual(["left"])
+    }
+    expect(read(0.2, -0.9)).toEqual(["up"])
+  })
+
   it("doesn't let go and press again at its edge", () => {
     const stick = createStick()
     expect(stick.read(0.45, 0).size).toBe(0)

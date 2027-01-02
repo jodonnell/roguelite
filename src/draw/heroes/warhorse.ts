@@ -335,6 +335,38 @@ const moves: Partial<Moves> = {
       ease: ram,
     },
   ],
+  // It rears, and has the lance go up with it.
+  highSwing: {
+    windup: {
+      lean: 0.14,
+      tall: 0.88,
+      bodyY: 12,
+      helmTurn: 0.2,
+      ...hold(28, -46, -1.2),
+      farHandX: 48,
+      farHandY: -40,
+      nearLegX: 30,
+      nearLegTurn: -0.4,
+      farLegX: -30,
+      farLegTurn: 0.4,
+    },
+    cuts: [
+      {
+        lean: -0.2,
+        tall: 1.16,
+        bodyX: 20,
+        helmTurn: 0.06,
+        ...hold(14, -132, -1.4),
+        farHandX: 58,
+        farHandY: -112,
+        nearLegX: 10,
+        nearLegTurn: 0.3,
+        farLegX: -26,
+        farLegTurn: 0.5,
+      },
+    ],
+    ease: ram,
+  },
   swingOf: (run) =>
     isKicking(run) ? { windup: drawnUp, cuts: [kickedOut], ease: ram } : null,
   isTurned: isKicking,

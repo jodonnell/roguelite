@@ -135,7 +135,7 @@ export const hushpuppet: FoeGlass = {
         },
       ],
     },
-    palm: { on: "trim", at: [0, -4] },
+    palm: { on: "trim", at: [0, -4], nods: 0.06 },
     // The finger that has everything to say.
     finger: {
       on: "palm",
@@ -258,7 +258,7 @@ export const hushpuppet: FoeGlass = {
     // Its finger is hooked over its forehead, and waits for a reason.
     idle: {
       pose: {
-        finger: { turn: 0.95, tall: -0.42 },
+        finger: { turn: 1.0, tall: -0.46 },
         fingertip: { turn: 2.05, tall: -0.25 },
         thumb: { turn: -0.75 },
       },

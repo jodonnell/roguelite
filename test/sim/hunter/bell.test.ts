@@ -11,7 +11,7 @@ import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { parts } from "@/src/sim/parts"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import { newRun, play, playUntil } from "../play"
+import { newRun, play, playUntil, pressUp } from "../play"
 import { emptyCastle, huntOf } from "./hunts"
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8]
@@ -42,7 +42,7 @@ const beforeBell = (seed: number, hoard = HELD) => {
 }
 
 const ring = (run: Run) => {
-  const events = play(run, { up: true }, 2)
+  const events = pressUp(run)
   return [...events, ...play(run, {}, 1)]
 }
 const told = (events: readonly GameEvent[]) =>

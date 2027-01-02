@@ -6,6 +6,7 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { stepRun } from "@/src/sim/run"
+import { highReach } from "@/src/sim/strike"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { runIn } from "../sim/play"
@@ -60,14 +61,20 @@ export const chase = (run: Run, foe: Foe): Input => {
   const at = turns ? 0 : near
   const isNear = Math.abs(aside) < stats.reach + foe.width / 2 + A_STEP
   const isOver = over > stats.over - 10
-  const jumps = isNear && isOver && over < stats.over + JUMP_HIGH
+  // Who is right over it is struck from where it stands.
+  const up = highReach(stats) - hero.height / 2
+  const isUnder = Math.abs(aside) < foe.width / 2 + 40 && over < up
+  const jumps = isNear && isOver && !isUnder && over < stats.over + JUMP_HIGH
   return {
     ...NO_INPUT,
     left: aside < -at,
     right: aside > at,
     jump: jumps && (hero.isGrounded ? step % 4 < 2 : true),
     attack:
-      isNear && !(isOver && hero.isGrounded) && step % PRESSES_EVERY === 0,
+      isNear &&
+      !(isOver && !isUnder && hero.isGrounded) &&
+      step % PRESSES_EVERY === 0,
+    up: isOver && isUnder,
   }
 }
 
