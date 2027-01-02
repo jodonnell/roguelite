@@ -27,7 +27,7 @@ export const BURN_STEPS = 180
 /** How far from the feet a jump blows. */
 export const GUST_REACH = 140
 /** How far from a foe that falls others are stunned. */
-export const TOPPLES_WITHIN = 330
+const TOPPLES_WITHIN = 330
 /** Every so many hits one is harder. */
 export const FIFTH = 5
 const FIFTH_FREEZE = 9
@@ -48,6 +48,7 @@ const throwQuoit = (run: Run) => {
     vy: hero.isHigh ? -QUOIT_SPEED : 0,
     lasts: QUOIT_STEPS,
     seeks: true,
+    goesOn: true,
   })
 }
 

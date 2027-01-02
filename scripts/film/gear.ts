@@ -1,8 +1,48 @@
-import { pieceNames, pieceOf, type SetName, setOf } from "@/src/sim/gear"
+import {
+  type PieceName,
+  pieceNames,
+  pieceOf,
+  type SetName,
+  setOf,
+} from "@/src/sim/gear"
+import { freshStats } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
+import { spillGold } from "@/src/sim/loot"
 import { alone, inRoom, put, type Scene } from "./stage"
 
 /* Somebody in all of a set. */
+
+/** Somebody with one thing on, who does a bit of everything among a few foes. */
+const wearing = (piece: PieceName) => () =>
+  inRoom({
+    column: 28,
+    skips: 10,
+    steps: 260,
+    stage(run) {
+      alone(run)
+      run.gear.worn = { [pieceOf(piece).slot]: { piece, tier: 2 } }
+      run.stats = freshStats(run)
+      const { hero, stats } = run
+      Object.assign(hero, {
+        health: stats.health * 0.8,
+        airJumps: stats.airJumps,
+        dashes: stats.dashes,
+        moths: stats.moths,
+      })
+      for (const [i, away] of [3, 6, 9].entries()) {
+        put(run, "sloshpot", { away, health: i === 0 ? 30 : 90 })
+      }
+      spillGold(run, 8, hero.x - 420, hero.y - 40)
+    },
+    press: (at) => ({
+      // Blows, a few jumps, dashes, and then a plunge.
+      attack: (at > 20 && at < 130 && at % 24 < 3) || at === 226,
+      jump: (at > 134 && at < 148) || (at > 158 && at < 172) || at > 208,
+      dash: (at > 184 && at < 187) || (at > 197 && at < 200),
+      right: at > 30 && at < 60,
+      down: at > 222,
+    }),
+  })
 
 /** Somebody in all of a set, among foes that show what it does. */
 const dressedFor = (set: SetName, hero: HeroName, hasLord = false) =>
@@ -60,6 +100,9 @@ const dressedFor = (set: SetName, hero: HeroName, hasLord = false) =>
   })
 
 export const gearFilms: Readonly<Record<string, () => Scene>> = {
+  ...Object.fromEntries(
+    pieceNames.map((piece) => [`piece-${piece}`, wearing(piece)]),
+  ),
   /** A row of foes, a blow, and then a ball. */
   skittles: () => dressedFor("skittleAlley", "bellguard"),
   rebound: () => dressedFor("skittleAlley", "foxglove", true),

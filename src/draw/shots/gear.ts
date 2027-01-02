@@ -48,7 +48,7 @@ const penny: Glass = [
 const quoit: Glass = [
   {
     points: [...ringOf(0, 0, 21, 9)],
-    colors: ["#ff9fd0", "#fff6e0"],
+    colors: ["#ff7ab8", "#fff6e0"],
     light: 1.5,
     outer: 4,
     cut: (x, y) => Math.floor(((Math.atan2(y, x) + 7) * 4) / Math.PI) % 2,
@@ -138,7 +138,7 @@ export const gearShots = {
       draw(shot, age) {
         // It lies nearly flat, and wobbles as it turns.
         view.rotation = Math.sign(shot.vx) * (0.16 + 0.1 * Math.sin(age * 0.5))
-        view.scale.set(1.35, 0.72 + 0.14 * Math.sin(age * 0.37))
+        view.scale.set(1.7, 0.95 + 0.16 * Math.sin(age * 0.37))
       },
     }
   },

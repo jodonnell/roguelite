@@ -32,7 +32,7 @@ export const lastFair = {
       does: "Every third swing also throws a ring.",
       slot: "hand",
       change(stats, might) {
-        stats.quoits += 0.3 * might
+        stats.quoits += 0.25 * might
       },
     },
     goldfishBowl: {
