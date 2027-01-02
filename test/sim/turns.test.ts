@@ -5,7 +5,7 @@ import { CELL } from "@/src/sim/grid"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import { landsApart, turnsIn } from "@/src/sim/turns"
+import { landsApart, mayBegin, turnsIn } from "@/src/sim/turns"
 import { play, runIn } from "./play"
 import { foesOf } from "./look"
 
@@ -105,6 +105,30 @@ describe.each(CROWDS.map((names) => [names.join(", "), names] as const))(
   },
 )
 
+describe("two foes that stand in each other", () => {
+  const nearEachOther = () => {
+    const run = fight(["candleback", "puddlewick", "sloshpot", "sloshpot"])
+    const [one, other] = foesOf(run)
+    Object.assign(other, { x: one.x, facing: one.facing })
+    return { run, one, other }
+  }
+
+  it("don't wind up at the same time", () => {
+    const { run, one, other } = nearEachOther()
+    Object.assign(one, { mood: "windup", moodSteps: 20 })
+    expect(mayBegin(other, run)).toBe(false)
+    other.x += one.width
+    expect(mayBegin(other, run)).toBe(true)
+  })
+
+  it("don't keep the others waiting meanwhile", () => {
+    const { run, one, other } = nearEachOther()
+    Object.assign(one, { mood: "windup", moodSteps: 20 })
+    other.waited = 100
+    expect(mayBegin(foesOf(run)[3], run)).toBe(true)
+  })
+})
+
 describe("a foe that waits for its turn", () => {
   const lone = (name: FoeName) => {
     const run = fight([name])
@@ -122,6 +146,8 @@ describe("a foe that waits for its turn", () => {
     const run = fight(["sloshpot", "sloshpot", "sloshpot"])
     const [busy, late, early] = foesOf(run)
     busy.mood = "windup"
+    // They are in nobody's way.
+    busy.x = run.hero.x + 10 * CELL
     early.moodSteps = 1000
     play(run, {}, 5)
     late.moodSteps = 1000

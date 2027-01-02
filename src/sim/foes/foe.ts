@@ -249,6 +249,8 @@ export type FoeKind = Readonly<{
    * first to come along.
    */
   bestWith?: readonly FoeName[]
+  /** Nobody of its kind comes along once so many are there. However many, if nothing is said. */
+  enough?: number
   /** It is tiny, and so many of them lie together: see `swarms.ts`. */
   swarm?: number
   /** All of its swarm strike at once, and don't take turns with others. */

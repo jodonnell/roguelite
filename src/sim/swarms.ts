@@ -1,4 +1,4 @@
-import { boxOf, createBody, isClear, overlaps } from "./body"
+import { type Box, boxOf, createBody, isClear, overlaps } from "./body"
 import { CELL, cellAt } from "./grid"
 import { nextIdIn } from "./room"
 import type { Room } from "./state"
@@ -11,6 +11,15 @@ const MOST = 8
 /** They lie so close together, and nearer to the first than this. */
 const APART = 6
 const FARTHEST = 3 * CELL
+/** And so far from each door. */
+const AT_DOOR = 2 * CELL
+
+/** Whoever comes in by that door would stand in it. */
+const isBeside = (one: Box, door: Box) =>
+  one.left < door.right + AT_DOOR &&
+  one.right > door.left - AT_DOOR &&
+  one.top < door.bottom + CELL &&
+  one.bottom > door.top - CELL
 
 const isHeld = ({ grid }: Room, x: number, y: number) => {
   const under = cellAt(grid, Math.floor(x / CELL), Math.round(y / CELL))
@@ -32,6 +41,7 @@ export const joinSwarm = (room: Room, first: Foe): Foe[] => {
     const body = createBody(x, homeY, width, height)
     const isTaken = room.foes.some((foe) => overlaps(boxOf(body), boxOf(foe)))
     if (isTaken || isOnThreshold(room, { x, y: homeY })) continue
+    if (room.doors.some(({ box }) => isBeside(boxOf(body), box))) continue
     if (!flies && !isHeld(room, x, homeY)) continue
     if (!isClear(body, room.grid)) continue
     const other = createFoe(kind, nextIdIn(room), x, homeY)

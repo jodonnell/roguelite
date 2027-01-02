@@ -39,6 +39,7 @@ const FARTHEST = 6
 const HIGHER = 3
 /** So far from every door, and from the other foes. */
 const CLEAR_OF_DOORS = 3 * CELL
+const COMES_UP = 3 * CELL
 const CLEAR_OF_FOES = CELL / 2
 
 type Place = Readonly<{ x: number; y: number }>
@@ -145,7 +146,10 @@ export const addCompany = (
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )
   if (isCrowded || drawn.length === 0) return
-  const doors = plan.doors.map(({ box }) => box)
+  // Who comes up through the floor stands over that door then.
+  const doors = plan.doors.map(({ side, box }) =>
+    side === "bottom" ? { ...box, top: box.top - COMES_UP } : box,
+  )
   const { least, most } = COMPANY
   // The first heirs meet few at once.
   const bold =
@@ -157,7 +161,10 @@ export const addCompany = (
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
     const { goesWith = [], bestWith = [] } = kindOf(friend.kind)
-    const names = goesWith.filter((name) => has("foe", name))
+    const isEnough = (name: FoeName) =>
+      room.foes.filter(({ kind }) => kind === name).length >=
+      ((foes[name] as FoeKind).enough ?? Infinity)
+    const names = goesWith.filter((name) => has("foe", name) && !isEnough(name))
     if (names.length === 0) continue
     const first = draw(keeper, names.length)
     const inTurn = names.map((_, n) => names[(first + n) % names.length])

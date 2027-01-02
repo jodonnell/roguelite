@@ -20,6 +20,10 @@ const ROOM = `
 #..@...............#
 ####################
 `
+const TALL_ROOM = ROOM.replace(
+  "#..................#",
+  "#..................#\n".repeat(5).trim(),
+)
 const LOW_ROOM = `
 ####################
 #..................#
@@ -78,6 +82,35 @@ describe("the sloshpot", () => {
     const before = pot.y - highest()
     playUntil(run, () => mood(run) === "strike")
     expect(pot.y - highest()).toBeGreaterThan(before)
+  })
+
+  it("comes down before it winds up, so that its ball is in the picture", () => {
+    const run = runIn(TALL_ROOM)
+    const pot = potOf(run)
+    run.hero.safeSteps = 1e5
+    playUntil(run, () => mood(run) === "windup")
+    const usual = pot.y
+    Object.assign(pot, { y: usual - 4 * CELL, mood: "idle", moodSteps: 200 })
+    playUntil(run, () => mood(run) === "windup")
+    expect(pot.y).toBeGreaterThan(usual - 2.5 * CELL)
+  })
+
+  it("doesn't fling it at a hero on the other side of a floor", () => {
+    const run = runIn(`
+####################
+#..................#
+#..................#
+#..@...............#
+############.......#
+############.......#
+#..................#
+#......s...........#
+#..................#
+####################
+`)
+    run.hero.safeSteps = 1e5
+    play(run, {}, 600)
+    expect(potOf(run).strikes).toBe(0)
   })
 
   it("keeps out of the place of another one", () => {

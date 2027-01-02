@@ -83,7 +83,10 @@ describe("the rooms further from the start", () => {
     for (const { run, at } of placesWith(() => true)) {
       const { foes, grid } = run.rooms[at]
       const { template } = run.castle.rooms[at]
-      const doors = readPicture(rooms[template]).doors.map(({ box }) => box)
+      // Who comes up through the floor stands over that door.
+      const doors = readPicture(rooms[template]).doors.map(({ side, box }) =>
+        side === "bottom" ? { ...box, top: box.top - 2 * CELL } : box,
+      )
       for (const foe of foes.slice(drawnIn(template))) {
         const box = boxOf(foe)
         // The others of a swarm lie on both sides of who has come.
@@ -101,6 +104,20 @@ describe("the rooms further from the start", () => {
         const under = cellAt(grid, column, row + 1)
         const isHeld = under === "solid" || (isThin(under) && under !== "leaf")
         expect(isHeld || !!kindOf(foe.kind).flies).toBe(true)
+      }
+    }
+  })
+
+  it("have no more of a kind come along than are enough", () => {
+    for (const { run, at } of far) {
+      const { foes } = run.rooms[at]
+      const { template } = run.castle.rooms[at]
+      const drawn = foes.slice(0, drawnIn(template))
+      for (const kind of ["sloshpot", "crumbailiff"] as const) {
+        const of = (some: readonly Foe[]) =>
+          some.filter((foe) => foe.kind === kind).length
+        const enough = kindOf(kind).enough ?? 0
+        expect(of(foes)).toBeLessThanOrEqual(Math.max(enough, of(drawn)))
       }
     }
   })
