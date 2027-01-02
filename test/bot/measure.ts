@@ -262,7 +262,6 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   shard: "tollcrab",
   slate: "sockdolager",
   ounce: "hundredwight",
-  tome: "hushpuppet",
   wave: "tollcrab",
 }
 
