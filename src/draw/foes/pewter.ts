@@ -321,7 +321,10 @@ const open = (far: number) => ({
   jowlFar: { turn: -far * 0.35 },
 })
 /** Its ears lie on the floor, to both sides, as it lies on its back. */
-const splayed = { nearEar: { turn: -1.5 }, farEar: { turn: 1.5 } }
+const splayed = {
+  nearEar: { turn: -1.55, tall: -0.1 },
+  farEar: { turn: 1.55, tall: -0.35 },
+}
 /** Its brows go up by so much, and frown by so much. */
 const brows = (up: number, frown: number) => ({
   browNear: { y: -up, turn: frown },
@@ -339,7 +342,7 @@ export const pewter: FoeGlass = {
   parts: {
     // It falls round its front end, which is where this is fixed.
     smear: {
-      at: [153, -101],
+      at: [153, -106],
       light: VELVET_LIGHT,
       shine: 0.35,
       glass: [streak(306, 46, 0.62), streak(238, 27, 0.5)],
@@ -349,25 +352,25 @@ export const pewter: FoeGlass = {
     back: {
       ...on("middle", -46, 0),
       isBehind: true,
-      glass: [seat(-92, 8, [-65, -23]), scroll(-82, -25)],
+      glass: [seat(-84, 8, [-60, -21]), scroll(-75, -25)],
     },
-    crestBack: { ...on("back", 0, -16), isBehind: true, glass: crest(-74, 8) },
+    crestBack: { ...on("back", 0, -16), isBehind: true, glass: crest(-66, 8) },
     front: {
       ...on("middle", 46, 0),
       isBehind: true,
-      glass: [seat(-8, 78, [23, 58])],
+      glass: [seat(-8, 68, [20, 51])],
     },
     crestFront: {
       ...on("front", 0, -16),
       isBehind: true,
-      glass: crest(-8, 62),
+      glass: crest(-8, 54),
     },
     // A bell rope, with its tassel.
     tail: {
-      ...on("back", -84, -10),
+      ...on("back", -76, -2),
       isBehind: true,
       late: 0.62,
-      bends: [2.3, 1.95, 1.7, 1.5],
+      bends: [4.05, 4.5, 4.7, 3.9],
       glass: [
         {
           points: [0, -4, 24, -4, 24, 4, 0, 4],
@@ -399,11 +402,11 @@ export const pewter: FoeGlass = {
       ],
     },
     pawBackFar: {
-      ...on("back", -30, 14),
+      ...on("back", -26, 14),
       isBehind: true,
       glass: paw("#46569c"),
     },
-    pawBack: { ...on("back", -66, 14), isBehind: true, glass: paw("#6c86c6") },
+    pawBack: { ...on("back", -60, 14), isBehind: true, glass: paw("#6c86c6") },
     pawMiddleFar: {
       ...on("middle", 22, 14),
       isBehind: true,
@@ -415,23 +418,23 @@ export const pewter: FoeGlass = {
       glass: paw("#6c86c6"),
     },
     pawFrontFar: {
-      ...on("front", 62, 14),
+      ...on("front", 54, 14),
       isBehind: true,
       glass: paw("#46569c"),
     },
-    pawFront: { ...on("front", 26, 14), isBehind: true, glass: paw("#6c86c6") },
-    cushionBack: { ...on("back", -28, -18), hops: 0.3, glass: pillow(40) },
-    cushionFront: { ...on("front", 26, -18), hops: 0.3, glass: pillow(36) },
+    pawFront: { ...on("front", 20, 14), isBehind: true, glass: paw("#6c86c6") },
+    cushionBack: { ...on("back", -24, -18), hops: 0.3, glass: pillow(37) },
+    cushionFront: { ...on("front", 22, -18), hops: 0.3, glass: pillow(33) },
     cushion: { ...on("middle", 0, -18), hops: 0.2, glass: pillow(44) },
     ...Object.fromEntries(
       (
         [
-          ["front", 58],
-          ["front", 23],
+          ["front", 51],
+          ["front", 20],
           ["middle", 21],
           ["middle", -21],
-          ["back", -23],
-          ["back", -65],
+          ["back", -21],
+          ["back", -60],
         ] as const
       ).map(([part, x], i) => [
         `lamp${i}`,
@@ -453,8 +456,8 @@ export const pewter: FoeGlass = {
     ),
     // The end of it, with the face that everyone in church knew was there.
     face: {
-      ...on("front", 64, -17),
-      nods: 0.16,
+      ...on("front", 52, -10),
+      nods: 0.1,
       glass: [
         {
           points: [
@@ -478,15 +481,15 @@ export const pewter: FoeGlass = {
       ],
     },
     farEar: {
-      ...on("face", 28, -38),
-      late: 0.45,
+      ...on("face", 28, -37),
+      late: 0.3,
       hangs: true,
       isBehind: true,
       glass: ear(1),
     },
     nearEar: {
       ...on("face", -27, -36),
-      late: 0.45,
+      late: 0.3,
       hangs: true,
       glass: ear(-1),
     },
@@ -578,7 +581,7 @@ export const pewter: FoeGlass = {
         ...brows(11, -0.15),
         smear: HIDDEN,
         tongue: HIDDEN,
-        face: { y: -10, x: -6, turn: -0.12 },
+        face: { y: -5, x: -9, turn: -0.09 },
         front: { turn: -0.1 },
         nearEar: { turn: 0.7 },
         farEar: { turn: -0.7 },
@@ -598,8 +601,10 @@ export const pewter: FoeGlass = {
             tongue: HIDDEN,
             pawBack: { turn: -0.95, y: -12 },
             pawBackFar: { turn: -0.8, y: -12 },
+            pawMiddle: { turn: -0.8, y: -10 },
+            pawMiddleFar: { turn: -0.6, y: -10 },
             all: { wide: -0.06 },
-            tail: { turn: 0.75 },
+            tail: { turn: 0.3 },
             back: { turn: 0.16 },
             front: { turn: -0.24 },
             face: { x: -22, y: -2, turn: 0.28 },
@@ -610,7 +615,7 @@ export const pewter: FoeGlass = {
         {
           // Its head goes down, and its tail end hangs as it is hauled up.
           after: 28,
-          steps: 15,
+          steps: 11,
           ease: easeOut,
           pose: {
             ...shut,
@@ -618,9 +623,9 @@ export const pewter: FoeGlass = {
             ...paws(-0.9, 0.5, 0.6, 0.25),
             smear: HIDDEN,
             back: { turn: -0.42 },
-            front: { turn: 0.12 },
-            face: { x: -14, y: -12, turn: -0.5 },
-            tail: { turn: 0.75 },
+            front: { turn: 0.26 },
+            face: { x: -16, y: -2, turn: -0.45 },
+            tail: { turn: 0.3 },
             cushionFront: { tall: 0.25 },
           },
         },
@@ -631,13 +636,13 @@ export const pewter: FoeGlass = {
           ease: overshoot,
           pose: {
             ...shut,
-            tail: { turn: -0.9 },
+            tail: { turn: -1.5 },
             ...brows(-4, 0.4),
             ...paws(-1.35, 0.25, -0.45, 0.45),
             smear: HIDDEN,
             back: { turn: 0.2 },
             front: { turn: -0.16 },
-            face: { x: -18, y: -10, turn: -1.2, wide: 0.08, tall: -0.06 },
+            face: { x: -22, y: -6, turn: -1.2, wide: 0.08, tall: -0.06 },
             cushionFront: { tall: 0.3 },
           },
         },
@@ -648,7 +653,7 @@ export const pewter: FoeGlass = {
           ease: easeOut,
           pose: {
             ...open(0.8),
-            tail: { turn: -0.7 },
+            tail: { turn: -1.3 },
             ...brows(13, -0.2),
             ...paws(-1.1, 0.65, 0.75, 0.3),
             smear: HIDDEN,
@@ -674,7 +679,7 @@ export const pewter: FoeGlass = {
         smear: {},
         all: { wide: 0.03 },
         back: { turn: -0.26 },
-        face: { x: -22, turn: -0.5 },
+        face: { x: -24, y: 6, turn: -0.95 },
       },
       steps: 6,
       next: [
@@ -698,13 +703,13 @@ export const pewter: FoeGlass = {
     rest: {
       // All of it is flat, and its feet fly apart.
       pose: {
-        ...open(1),
+        ...open(0.6),
         ...brows(12, -0.3),
         ...paws(-0.9, 0.1, 0.9),
         smear: HIDDEN,
         ...splayed,
-        tail: { turn: -0.6 },
-        face: { y: 13 },
+        tail: { x: 16, turn: -1.7, wide: -0.25, tall: -0.25 },
+        face: { y: 19, x: -6 },
         tongue: { tall: -0.3 },
         all: { tall: -0.24, wide: 0.05 },
         cushion: { tall: -0.5 },
@@ -719,17 +724,17 @@ export const pewter: FoeGlass = {
           steps: 8,
           ease: easeOut,
           pose: {
-            ...open(0.5),
+            ...open(0.15),
             ...brows(9, -0.3),
             ...paws(0.5, 0, -0.5),
             smear: HIDDEN,
             ...splayed,
-            tail: { turn: -0.6 },
-            face: { y: 13 },
+            tail: { x: 16, turn: -1.7, wide: -0.25, tall: -0.25 },
+            face: { y: 19, x: -6 },
             tongue: { turn: 0.5 },
-            all: { tall: 0.06 },
-            back: { turn: -0.2 },
-            front: { turn: 0.16 },
+            all: { tall: 0.01 },
+            back: { turn: -0.08 },
+            front: { turn: 0.07 },
           },
         },
         {
@@ -742,8 +747,8 @@ export const pewter: FoeGlass = {
             ...paws(0.3, 0.1, -0.3),
             smear: HIDDEN,
             ...splayed,
-            tail: { turn: -0.6 },
-            face: { y: 13 },
+            tail: { x: 16, turn: -1.7, wide: -0.25, tall: -0.25 },
+            face: { y: 19, x: -6 },
             tongue: { turn: 0.5 },
             cushion: { tall: -0.25 },
             cushionBack: { tall: -0.25 },
@@ -761,9 +766,10 @@ export const pewter: FoeGlass = {
             ...paws(0.95, 0.95, 0.95),
             smear: HIDDEN,
             ...splayed,
-            tail: { turn: -0.6 },
-            face: { y: 13 },
-            back: { turn: -0.12 },
+            farEar: { turn: 1.5, tall: -0.75 },
+            tail: { x: 16, turn: -1.7, wide: -0.25, tall: -0.25 },
+            face: { y: 19, x: -6 },
+            back: { turn: -0.05 },
             front: { turn: 0.1 },
           },
         },

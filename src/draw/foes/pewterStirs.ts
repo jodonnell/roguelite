@@ -127,7 +127,7 @@ const stands = (time: number, walked: number, ahead: number): Pose => {
   const itch = scratches * Math.sin(time * 0.95)
   return {
     middle: {
-      y: goes * Math.sin(pace * 2 + 1) * 2 - sighs * 3,
+      y: goes * Math.sin(pace * 2 + 1) * 2 - sighs * 1,
       turn: goes * Math.sin(pace) * 0.025,
     },
     back: {
@@ -139,28 +139,30 @@ const stands = (time: number, walked: number, ahead: number): Pose => {
     },
     front: {
       turn:
-        breath * 0.015 + goes * Math.sin(pace + 1.2) * 0.055 + sniffs * 0.07,
+        breath * 0.015 + goes * Math.sin(pace + 1.2) * 0.055 + sniffs * 0.03,
     },
     face: {
       x: sniffs * 3 + goes * Math.sin(pace * 2) * 2,
       y:
-        breath * 2.5 +
+        breath * 2 +
         goes * Math.sin(pace * 2 + 2) * 4 +
-        sniffs * 7 +
+        sniffs * 4 +
         snuffle * 1.5 -
-        sighs * 15,
-      turn: breath * 0.03 + sniffs * 0.2 - sighs * 0.2 + itch * 0.05,
+        sighs * 1,
+      turn: breath * 0.03 + sniffs * 0.1 - sighs * 0.05 + itch * 0.05,
     },
     nose: { y: snuffle * 1.6, wide: snuffle * 0.1 },
     maw: { tall: sighs * 0.62, wide: sighs * 0.3 },
-    chin: { y: sighs * 11 },
+    chin: { y: sighs * 7 },
     browNear: { y: -sighs * 6 - sniffs * 2, turn: -sighs * 0.2 },
     browFar: { y: -sighs * 6 - sniffs * 2, turn: sighs * 0.2 },
     cushionFront: { tall: breath * 0.09 + sighs * 0.3 },
     cushion: { tall: late * 0.09 + sighs * 0.3 },
     cushionBack: { tall: last * 0.09 + sighs * 0.2 },
     tail: {
-      turn: wags * Math.sin(time * 0.3) * 0.36 + Math.sin(time * 0.04) * 0.12,
+      turn:
+        wags * (0.5 + 0.5 * Math.sin(time * 0.3)) * 0.5 +
+        Math.sin(time * 0.04) * 0.12,
     },
     ...allPaws((phase, i) => ({
       turn: goes * Math.sin(pace + phase) * 0.36 + (i === 0 ? itch * 0.5 : 0),
@@ -193,27 +195,31 @@ const towers = ({ moodSteps }: Foe): Pose => {
   }
 }
 
-/** On its back its feet paddle, a few strokes at a time, and then hang there. */
+/** On its back it paddles and rocks, sinks back, pants, and tries once more. */
 const lies = ({ moodSteps }: Foe): Pose => {
-  const tries = during(moodSteps, 22, 58) + during(moodSteps, 74, RIGHTS)
-  const pants = Math.sin(moodSteps * 0.24)
-  const rocks = Math.sin(moodSteps * 0.2) * tries
+  const tries = during(moodSteps, 18, 52) + during(moodSteps, 66, RIGHTS + 2)
+  const pants = Math.sin(moodSteps * 0.26)
+  const rocks = Math.sin(moodSteps * 0.23) * tries
   const part = clamp((moodSteps - RIGHTS) / RIGHTING_STEPS, 0, 1)
+  const gives = pants * 0.05 * (1 - tries)
   return {
     all: {
+      turn: rocks * 0.035,
       tall: -turned(part) - 1,
       y: -Math.sin(Math.PI * part) * 26,
     },
-    middle: { turn: rocks * 0.035 },
+    middle: { tall: gives },
     back: { turn: rocks * 0.06 },
-    front: { turn: rocks * 0.06 },
-    face: { turn: pants * 0.05 - rocks * 0.08, y: pants * 1.5 },
-    tongue: { tall: pants * 0.12 },
-    tail: { turn: rocks * 0.2 },
+    front: { turn: -rocks * 0.05 },
+    face: { turn: pants * 0.06 - rocks * 0.16, y: pants * 1.5 },
+    maw: { tall: pants * 0.12 },
+    tongue: { tall: pants * 0.16, turn: rocks * 0.4 },
+    tail: { turn: rocks * 0.5 },
     ...allPaws((phase, i) => ({
       turn:
-        Math.sin(moodSteps * 0.45 + phase + i) * 0.5 * tries +
-        Math.sin(moodSteps * 0.11 + i * 1.7) * 0.1,
+        Math.sin(moodSteps * 0.55 + phase) * 0.85 * tries +
+        Math.sin(moodSteps * 0.13 + i * 1.7) * 0.16,
+      tall: -0.2 + Math.cos(moodSteps * 0.55 + phase) * 0.16 * tries,
     })),
   }
 }
@@ -255,17 +261,20 @@ export const stirPewter: Stirs = ({ foe, time, walked, ahead }) => {
   const { turn, since, rolled } = last
   const wide = wideOf(last)
   const turning = rolled ? 0 : during(since, 0, TURNS)
+  const tucked = 0.7 * (1 - clamp((since - 8) / 14, 0, 1))
   return merge(
     {
       all: {
         turn,
         x: leanOf(foe, turn).aside / PEWTER_SCALE,
-        y: -turning * 5,
+        y: -turning * 3,
         wide: wide - 1,
       },
       // Its head is round first, and its tail end last.
-      face: { y: -turning * 6, turn: -turning * 0.12 },
+      face: { y: -turning * 2, turn: -turning * 0.12 },
       back: { turn: turning * 0.1 },
+      // It is drawn in until it has swung round too.
+      tail: { wide: -tucked, tall: -tucked },
     },
     acting(foe, time, walked, ahead),
     lampsOf(foe, time),

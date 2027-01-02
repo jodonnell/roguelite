@@ -12,7 +12,7 @@ import {
 } from "./foe"
 
 const LENGTH = 288
-const HEIGHT = 96
+const HEIGHT = 100
 /** How far it gets by going over once: it stands on its end in between. */
 export const TUMBLE = LENGTH + HEIGHT
 const NOTICES = 11 * CELL
