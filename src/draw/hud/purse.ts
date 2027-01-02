@@ -23,8 +23,8 @@ const DIGIT = 19
 const HOME_Y = 37
 /** From what is at home to the middle of the first blueprint. */
 const PRINTS_AT = 46
-/** The first few heirs are told what becomes of gold, once each, but not the very first. */
-const TOLD_TO = 4
+/** The two after the first are told what becomes of gold, once each. */
+const TOLD_TO = 3
 const tellsOf = ({ stats }: Run) =>
   `You carry this. If you die, only ${percent(stats.homeShare)} of it gets home.`
 const TELLS_SECONDS = 7
@@ -99,8 +99,9 @@ export const createPurseSign = () => {
       const alpha = tells.alpha + (isTold ? 4 : -4) * seconds
       tells.alpha = Math.max(0, Math.min(1, alpha))
       record.draw(run, legacy, seconds)
-      // Its words go where the house is.
-      home.visible = !record.view.visible
+      // Its words go where the house is. The first of all has nothing at home, and doesn't
+      // know yet what that is.
+      home.visible = !record.view.visible && run.gone > 0
       return hasChanged && !isNew
     },
   }
