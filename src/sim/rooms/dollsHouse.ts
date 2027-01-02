@@ -3,7 +3,8 @@ import type { RoomTemplate } from "./template"
 /**
  * A dolls' house as large as a tower, cut open. In its attic stands a smaller one. Its
  * stairs are at the other end of each floor, so the way up goes through every room. On
- * each floor lives a couple that does something together.
+ * most floors lives a couple that does something together. Only its attic has air enough
+ * for a Hatboa.
  */
 export const dollsHouse: RoomTemplate = {
   kind: "hall",
@@ -38,7 +39,7 @@ L............o.H....$.....2....#
 #####\.........................#
 ######\.........------.........#
 #######\.....q.................#
-########\...........H........o.#
+########\....................o.#
 ########################..../###
 #........................../####
 #........................./#####
