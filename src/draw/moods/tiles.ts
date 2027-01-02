@@ -33,8 +33,8 @@ const cutWind = (cut: Cutter) => {
       light: 0.86,
       cut: (x, y) =>
         Math.floor((x + (y - from) * 1.7 + scatter(i, 8) * wide) / wide) + 20,
-      inner: 2.2,
-      lead: 4,
+      inner: 1.4,
+      lead: 2.4,
       even: 0.5,
     })
   }
@@ -144,8 +144,8 @@ const houses = (
       Math.floor((x + scatter(Math.floor(py / 400), seed) * 300) / 420) +
       Math.floor(py / 400) * 50 +
       60,
-    inner: 2,
-    lead: 5,
+    inner: 1.4,
+    lead: 3,
   })
   for (const [i, [x, py, size]] of lamps.entries()) {
     if (i % lit !== seed % lit) continue
@@ -177,8 +177,8 @@ export const tiles: Mood = {
   nave: "arcade",
   edge: "eaves",
   furniture: ["barrels", "clock", "statue", "stairs"],
-  weather: "gale",
-  outsideLight: { fight: 0.84, won: 1.06 },
+  weather: "clouds",
+  outsideLight: { fight: 0.5, won: 1.06 },
   sky(cut) {
     cutNight(cut)
     cutMoon(cut)

@@ -19,7 +19,7 @@ export type Piece =
 
 /** What drifts through the air outside. */
 export type Weather =
-  "snow" | "embers" | "drizzle" | "feathers" | "glowworms" | "gale"
+  "snow" | "embers" | "drizzle" | "feathers" | "glowworms" | "gale" | "clouds"
 
 type Colors = readonly string[]
 
