@@ -1,4 +1,5 @@
 import { boxOf } from "@/src/sim/body"
+import { spreadOf } from "@/src/sim/foes/crumbailiff"
 import { type Foe, setMood, turnToHero, wayToHero } from "@/src/sim/foes/foe"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
@@ -155,12 +156,13 @@ export const crumbailiff: Champion = {
   gold: 60,
   offers: true,
   traits: {
-    parts: ({ mood, attack, aimX, aimY, reign }) => {
-      if (mood !== "strike" || attack !== TRICK || !reign) return []
+    parts(foe) {
+      const { mood, attack, aimX, aimY, reign } = foe
+      if (mood !== "strike" || attack !== TRICK || !reign) return spreadOf(foe)
       const half = reign.dough / 2
       const across = { left: aimX - half, right: aimX + half }
       const box = { ...across, top: aimY - reign.dough, bottom: aimY }
-      return [{ box, hurts: true, isHard: true }]
+      return [{ box, hurts: true, isHard: true }, ...spreadOf(foe)]
     },
     softness: softWhenDazed,
     onHit() {},
