@@ -183,7 +183,7 @@ describe("the Notarantula", () => {
     expect(run.hero.health).toBe(run.stats.health)
   })
 
-  it("feels little but when she holds what she was left", () => {
+  it("feels a blow most when she holds what she was left", () => {
     const run = withPage(["cat"])
     const lost = () => {
       const { health } = her(run)
@@ -193,6 +193,6 @@ describe("the Notarantula", () => {
     const busy = lost()
     strikeAt(run, 0)
     playUntil(run, () => isOpen(her(run), run))
-    expect(lost()).toBeGreaterThan(3 * busy)
+    expect(lost()).toBeGreaterThan(1.5 * busy)
   })
 })

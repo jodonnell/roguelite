@@ -10,7 +10,7 @@ import { walkIn } from "@/test/bot/unhurt"
  * What holds for the fights with these lords, in each step of them: a blow counts in
  * full, and for more only while the lord lies open. None does the same thing again and again.
  */
-const LORDS: readonly FoeName[] = ["insomniarch"]
+const LORDS: readonly FoeName[] = ["insomniarch", "notarantula"]
 const STEPS = 3600
 const MOST_IN_A_ROW = 2
 
