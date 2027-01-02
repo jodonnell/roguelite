@@ -36,5 +36,4 @@ Above before, below now, and moving in [loop.mp4](../shots/hero-doorward/loop.mp
 | `player` bot gets to the lord of an area, 50 runs in all five | 20 | 20 |
 
 **Left:** only striking still wins every fight at the record hall, as it does for three other heroes (3 fights each), so that is the lord's, and 63% at the top drawer, where it takes three
-minutes. The Eiderdowager stays his hardest (33%). With his two found weapons the
-`decent` bot wins 97 to 100% of 36 fights each, before and now.
+minutes. The Eiderdowager stays his hardest (33%). With his two found weapons the `decent` bot wins 97 to 100% of 36 fights each, before and now.
