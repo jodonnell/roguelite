@@ -89,6 +89,7 @@ import { fortywinkFilms } from "./fortywink"
 import { pewterFilms } from "./pewter"
 import { puddlewickFilms } from "./puddlewick"
 import { rubricFilms } from "./rubric"
+import { lastOnes } from "./lastOne"
 import { quietFights } from "./quietFights"
 import { quietFloorFilms } from "./quietFloor"
 import { quirkScenes } from "./quirks"
@@ -221,6 +222,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...biterFilms,
   ...pewterFilms,
   ...puddlewickFilms,
+  ...lastOnes,
   ...quietFights,
   ...quietFloorFilms,
   ...quirkScenes,
