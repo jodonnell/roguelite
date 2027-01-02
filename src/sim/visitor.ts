@@ -165,12 +165,13 @@ export const inviteOne = (
       )
     return isFree ? [i] : []
   })
-  // Nobody has to look for it in a large one. It guards a way only if there is no other.
+  // Nobody has to look for it in a large one. It takes the place of a second group only if
+  // there is no other, and guards a way only as a last choice.
   const isShut = (i: number) => Number(!!built[i].siege?.gates.length)
+  const costs = (i: number) => (isShut(i) ? 2 : Number(!!built[i].siege))
   const inOrder = shuffled(keeper, halls).sort(
     (a, b) =>
-      isShut(a) - isShut(b) ||
-      built[a].screens.length - built[b].screens.length,
+      costs(a) - costs(b) || built[a].screens.length - built[b].screens.length,
   )
   const turn = (gone - FIRST_VISIT) % names.length
   for (const name of [...names.slice(turn), ...names.slice(0, turn)]) {

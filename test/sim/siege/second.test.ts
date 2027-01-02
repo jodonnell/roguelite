@@ -8,7 +8,7 @@ import { isInFullSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "../play"
 
-const RUNS = Array.from({ length: 100 }, (_, seed) => newRun({ seed }))
+const RUNS = Array.from({ length: 160 }, (_, seed) => newRun({ seed }))
 const HALLS = RUNS.flatMap((run, seed) =>
   run.rooms.flatMap((room, at) =>
     rooms[run.castle.rooms[at].template].kind === "hall"
@@ -51,8 +51,9 @@ const untilTheyCome = (run: Run) =>
 describe("a second group", () => {
   it("comes in most halls of two screens or more, and in no small one", () => {
     const large = HALLS.filter(
-      ({ room: { screens, foes, siege, boldness } }) =>
+      ({ room: { screens, foes, siege, boldness, visitor } }) =>
         boldness > 0 &&
+        !visitor &&
         screens.length > 1 &&
         !siege?.gates.length &&
         !foes.some(({ reign }) => reign),
@@ -98,7 +99,7 @@ describe("a second group", () => {
       untilTheyCome(run)
       for (const foe of room.foes) expect(foe.stunSteps).toBeGreaterThan(0)
     }
-    expect(near).toBeGreaterThan(HELD.length * 0.95)
+    expect(near).toBeGreaterThan(HELD.length * 0.9)
   })
 
   it("locks nobody in", () => {

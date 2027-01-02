@@ -4,7 +4,9 @@ import { foes } from "@/src/sim/foes"
 import { mettleOf } from "@/src/sim/mettle"
 import { hasFoe, LAST_PART, parts } from "@/src/sim/parts"
 import { boxOfProp } from "@/src/sim/props"
-import { FIRST_VISIT, visitorsFor } from "@/src/sim/visitor"
+import { rooms } from "@/src/sim/rooms"
+import { planOf } from "@/src/sim/rooms/plans"
+import { FIRST_VISIT, inviteOne, visitorsFor } from "@/src/sim/visitor"
 import type { Run } from "@/src/sim/state"
 import { newRun, play } from "./play"
 
@@ -87,6 +89,24 @@ describe("a visitor from the next part", () => {
     expect(other).not.toBe(castle.boss)
     enterRoom(run, other, castle.rooms[other].exits[0].door)
     expect(mettleOf(run)).toEqual({ harm: 1, toughness: 1 })
+  })
+
+  it("takes the place of a second group only where it has to", () => {
+    let [spared, taken] = [0, 0]
+    for (let seed = 1; seed <= 30; seed += 1) {
+      const run = newRun({ seed, gone: FIRST_VISIT - 1 })
+      const plans = run.castle.rooms.map(({ template }) => planOf(template))
+      const second = run.rooms.map(({ siege }) => siege?.gates.length === 0)
+      const isThere = run.castle.rooms.some(
+        ({ template }, i) => rooms[template].kind === "hall" && second[i],
+      )
+      if (!isThere) continue
+      const who = { part: 0, gone: FIRST_VISIT, isNew: () => false }
+      inviteOne({ random: seed }, run.castle, run.rooms, plans, who)
+      if (second[visitedIn(run)[0]]) taken += 1
+      else spared += 1
+    }
+    expect(spared).toBeGreaterThan(taken * 3)
   })
 
   it("stays where there is room for it", () => {
