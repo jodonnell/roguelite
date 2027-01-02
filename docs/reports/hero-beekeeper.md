@@ -20,7 +20,8 @@ Where there is honey her bees sting, and where there is none they don't go. That
 - **Her key:** small enemies are thrown as before. On a heavy one all bees rise, strike as one, and are home to guard her.
 - **Dash:** if no bee is with her, the nearest one comes to carry her. Bees knocked down get up after 4.5 s, not 7.
 - **Sounds and words:** a wet slap for the dab, a deep blow for the swarm. What each key does is said anew.
-- **Upgrades and finds:** two of her demos had the enemy out of her reach. Her finds work with the new blow.
+- **Upgrades and finds:** two of her demos had the enemy out of her reach. Her finds work with the new blow. At the
+  first three bosses her dipper takes 39 s (before 40), the smoker 30 (32) and the tuning fork 27 (30).
 
 | The `player` bot | before | now |
 | --- | --- | --- |
@@ -32,7 +33,6 @@ She is as quick as before and falls less often. Wins at the Tollcrab swing by 9 
 that only stay away still win none of 24 fights, at four bosses.
 
 **What is weak, or for a person to judge**
-
 - Only bots have played it, and nobody has heard it: does the slap tire, and does one find the key at a boss?
 - Her honey and bees lie over 4.4% of the enemies in the fullest fights, before 2.9%. That is the ribbon.
 - That three bees at home also strike back, if there is honey on who hit her, is still a second rule. Her comb shows it by stings.
