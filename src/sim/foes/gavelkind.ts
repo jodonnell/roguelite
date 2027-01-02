@@ -168,8 +168,8 @@ const SINKS = 5
 /** What is higher than this over the hero is out of the picture, or nearly so. */
 const SEEN_UP = 8.4 * CELL
 
-/** How fast it has to sink, so that so much of it has room under the stone over it. */
-const sinkingOf = (foe: Foe, run: Run, stands: number, seen = 0): number => {
+/** How high it may be at most, so that so much of it has room under the stone over it. */
+const highestOf = (foe: Foe, run: Run, stands: number, seen = 0): number => {
   const { grid } = run.rooms[run.at]
   const roof = Math.max(
     seen,
@@ -181,7 +181,7 @@ const sinkingOf = (foe: Foe, run: Run, stands: number, seen = 0): number => {
       ),
     ),
   )
-  return clamp(roof + stands - foe.y, 0, SINKS)
+  return roof + stands
 }
 
 /** The floor under it is where the hero stood last. */
@@ -271,12 +271,12 @@ export const gavelkind: FoeKind = {
           break
         }
         const beside = besideOf(foe, run)
-        const up = overHeads(foe, run) - foe.y
-        flyBy(foe, x + beside, up, FLY_SPEED, TURNING)
         // Under a floor that the hero is on, its handle doesn't stick up through that.
         const isUnder = hero.y < foe.y
-        if (isUnder || hero.y - foe.y > LEAST_ROOM)
-          foe.vy = Math.max(foe.vy, sinkingOf(foe, run, HANGS_UP))
+        const hasRoom = isUnder || hero.y - foe.y > LEAST_ROOM
+        const highest = hasRoom ? highestOf(foe, run, HANGS_UP) : 0
+        const up = Math.max(overHeads(foe, run), highest) - foe.y
+        flyBy(foe, x + beside, up, FLY_SPEED, TURNING)
         const isOver =
           beside === 0 && hero.y - foe.y > LEAST_FALL && Math.abs(x) < ASIDE
         if (!isOver || foe.moodSteps <= IDLE_STEPS) break
@@ -298,7 +298,12 @@ export const gavelkind: FoeKind = {
           foe.vy = isHeld ? -STRAINS_UP / (WINDUP.goes - WINDUP.aimed) : 0
         }
         if (foe.aimY - foe.y >= LEAST_ROOM)
-          foe.vy = sinkingOf(foe, run, STANDS, foe.aimY - SEEN_UP) || foe.vy
+          foe.vy =
+            clamp(
+              highestOf(foe, run, STANDS, foe.aimY - SEEN_UP) - foe.y,
+              0,
+              SINKS,
+            ) || foe.vy
         if (foe.moodSteps < WINDUP.ends) break
         setMood(foe, "strike")
         break

@@ -70,7 +70,8 @@ describe("the gavelkind", () => {
     const foe = judgeOf(run)
     const other = createFoe("circumspect", 9, run.hero.x + 2 * CELL, run.hero.y)
     run.rooms[run.at].foes.push(other)
-    foe.x = other.x
+    // It has just struck the floor.
+    Object.assign(foe, { x: other.x, y: other.y - CELL })
     for (let step = 0; step < 200; step += 1) {
       // Neither of them gets to an attack.
       for (const one of [foe, other]) one.moodSteps = 0
