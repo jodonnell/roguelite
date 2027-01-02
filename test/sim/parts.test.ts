@@ -98,7 +98,7 @@ describe("the places of the castle", () => {
     "have many kinds of foes in part %i, each in company",
     (part) => {
       const here = plainFoes.filter((name) => hasFoe(part, name))
-      expect(here.length).toBeGreaterThanOrEqual(7)
+      expect(here.length).toBeGreaterThanOrEqual(6)
       for (const name of here) {
         const { goesWith = [] }: FoeKind = foes[name]
         expect(

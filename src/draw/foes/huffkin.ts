@@ -1,4 +1,5 @@
 import type { Foe } from "@/src/sim/foes/foe"
+import { BUMP_EVERY, FLAT_STEPS } from "@/src/sim/foes/duet"
 import { PUFFS, PUFFS_APART, PUMPS_APART } from "@/src/sim/foes/huffkin"
 import { between, line, type Painted, ring, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
@@ -329,6 +330,26 @@ const entering = (steps: number) => {
     : -0.72 + 0.72 * gulp
 }
 
+/** How far he leans back before he goes for her, and then into her. */
+const throws = (steps: number) => {
+  const since = steps % BUMP_EVERY
+  const before = BUMP_EVERY - 12
+  return since < 6
+    ? 0.22
+    : since < before
+      ? -0.1
+      : -0.1 + (since - before) * 0.03
+}
+
+/** All his air goes out of him at once, and he has to fill himself up again. */
+const flattened = (steps: number) => {
+  const left = FLAT_STEPS - steps
+  const { lies, fills } = ENTRANCE
+  return steps < 7
+    ? -0.72 * easeOut(steps / 7)
+    : entering(Math.max(lies, fills - Math.max(0, left - 8)))
+}
+
 /** A fat old bellows with a weight for a hat, and a nozzle for a nose. */
 export const huffkin: FoeGlass = {
   scale: SCALE,
@@ -641,12 +662,14 @@ export const huffkin: FoeGlass = {
         case "strike pogo":
           return foe.isGrounded ? -0.2 : 0.06
         case "rest quarrel":
-          return Math.sin(time * 0.35) * 0.07 + 0.03
+          // Pressed in as he meets her, and round again at once.
+          return 0.06 - 0.34 * Math.exp(-(moodSteps % BUMP_EVERY) / 4)
         case "windup barge":
           return -0.12
         case "strike barge":
           return Math.sin(pace * 2) * 0.05
       }
+      if (look === "rest flat") return flattened(moodSteps)
       if (mood === "rest") return -0.28 + Math.sin(time * 0.16) * 0.08
       return Math.sin(time * 0.07) * 0.03
     })()
@@ -655,8 +678,11 @@ export const huffkin: FoeGlass = {
     const isShouting = attack === "quarrel"
     const lift = (at: number) =>
       isWalking && !isUp ? Math.min(0, Math.sin(pace + at)) * 13 : 0
+    const isFlat = look === "rest flat" && moodSteps < FLAT_STEPS - 40
     return {
       ...stretched,
+      // He throws his belly at her.
+      all: { turn: isShouting ? throws(moodSteps) : 0 },
       pipe: { wide: isUp ? 0 : -1, tall: isUp ? 0 : -1 },
       tiara: { wide: isAlone ? 0 : -1, tall: isAlone ? 0 : -1, turn: 0.18 },
       weight: { x: isAlone ? -26 : 0 },
@@ -678,13 +704,15 @@ export const huffkin: FoeGlass = {
         y: feet + lift(Math.PI) - Math.max(0, scrape) * 7,
       },
       frontArm: {
-        turn: isShouting
-          ? shout * 0.5
-          : look === "strike rope"
-            ? Math.sin(((moodSteps * 2) / (foe.aimY || 1)) * Math.PI) * 0.45
-            : Math.sin(time * 0.07) * 0.06,
+        turn: isFlat
+          ? 1.2
+          : isShouting
+            ? shout * 0.5
+            : look === "strike rope"
+              ? Math.sin(((moodSteps * 2) / (foe.aimY || 1)) * Math.PI) * 0.45
+              : Math.sin(time * 0.07) * 0.06,
       },
-      backArm: { turn: isShouting ? -shout * 0.3 : 0 },
+      backArm: { turn: isFlat ? -1.1 : isShouting ? -shout * 0.3 : 0 },
       nozzle: { turn: isShouting ? shout * 0.12 : 0 },
       mouth: { tall: isShouting ? shout * 0.4 : 0 },
     }

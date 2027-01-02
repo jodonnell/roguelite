@@ -40,6 +40,8 @@ describe.each(names)("the foe %s", (name) => {
     let strikes = 0
     for (let i = 0; i < 2000; i += 1) {
       run.hero.safeSteps = 100
+      // The frailest would fall to the blows that wake them.
+      foe.health = 10 * foes[name].health
       const before = foe.mood
       play(run, provoke(foe, i), 1)
       if (foe.mood === "windup") warned += 1
