@@ -331,9 +331,10 @@ const dive = (foe: Foe, run: Run) => {
 const canDo = (foe: Foe, run: Run, attack: string) => {
   const { on } = flightOf(foe)
   if (attack === foe.solo) return false
-  if (attack === "boots" || attack === "pots") return true
-  // Up on a chimney he has no room to run, and on his way to another house he only goes on.
+  if (attack === "pots") return true
+  // Up on a chimney he only gets into it, and on his way to another house he only goes on.
   const isOnPot = piecesOf(run, "flue").some(({ id }) => id === on)
+  if (attack === "boots") return !isOnPot
   if (attack === "string") return on === null
   return isIn(foe, foe) && !isOnPot
 }
