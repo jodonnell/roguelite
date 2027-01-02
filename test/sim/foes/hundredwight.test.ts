@@ -216,6 +216,22 @@ describe("the Hundredwight", () => {
     }
   })
 
+  it("leaves nothing on the floor that hurts", () => {
+    for (const attack of ["heave", "ounces", "whirl", "leap", "hang"]) {
+      const run = facingHim(2)
+      begin(run, attack, 3)
+      run.hero.safeSteps = 1e6
+      const lies: string[] = []
+      play(run, {}, 300, () => {
+        for (const { look, vx, vy, isDown, isFriendly } of run.shots)
+          if (!isDown && !isFriendly && vx === 0 && vy === 0) lies.push(look)
+        return him(run).mood === "idle"
+      })
+      // Little ones may lie in a pan. There they hurt nobody.
+      expect([attack, ...lies]).toEqual([attack])
+    }
+  })
+
   it("goes through the floor beside the scales, and lies open there", () => {
     const run = facingHim(2)
     const foe = begin(run, "hang")
