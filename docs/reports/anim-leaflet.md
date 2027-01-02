@@ -33,5 +33,6 @@ Strips: [before](../shots/anim-leaflet/before.jpg) and [now](../shots/anim-leafl
 - `champions/leaflet.ts`: the crown and the number sit on the new body, and its trick has poses of its own.
 - `comeApart.ts` (its two side flames are one piece now), `sound/levels.ts` (how loud), `film/scenes.ts` (its clips).
 
-**Seen outside of this job, and left:** `unhurt1.test`, mendingRoom with Foxglove, sits at its cap of 60 s of a processor:
-61.8 s in one full run. That room has no Leaflet. Alone it passes, and its file is as slow on plain `main`.
+**Seen outside of this job, and left:** the full check has one failure on this VM, all else passes. `unhurt1.test`, mendingRoom
+with Foxglove, may take 60 s of a processor and took 62 to 64 in three runs. Untouched `main` fails it here too, with 68 s.
+That room has no Leaflet. Run alone, it passes.
