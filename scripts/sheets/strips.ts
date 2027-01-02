@@ -64,10 +64,11 @@ const TAKES: readonly Take[] = [
   {
     name: "turns",
     beats: [
+      [12, "left"],
       [30, "right"],
       [40, "left"],
     ],
-    from: 30,
+    from: 41,
     every: 1,
   },
   { name: "stops", beats: [[40, "right"], [40]], from: 40, every: 1 },
