@@ -1,27 +1,21 @@
 import { type Direction, isLedgeAhead } from "@/src/sim/body"
-import { foes } from "./index"
-import { CELL, type Grid } from "@/src/sim/grid"
+import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
-import { OIL_STEPS } from "./oil"
+import { spitBall } from "./inkBall"
 
-const WALK_SPEED = 3.2
-const NOTICES = 22 * CELL
-/** It wants the hero no nearer than this, as long as there is a friend. */
-const SHY_WITHIN = 6 * CELL
-const OILS_WITHIN = 9 * CELL
-const IDLE_STEPS = 70
-const REST_STEPS = 64
-/** For each of its two attacks. */
-const WINDUP_STEPS: Readonly<Record<string, number>> = { oil: 46, squirt: 44 }
-/** For how long the oil is in the air. */
-export const FLIGHT_STEPS = 18
-const SQUIRT_STEPS = 16
-const SQUIRTS_FROM = 2.6 * CELL
-/** How far it squirts, from its middle, and how high above the floor. */
-const SQUIRT_REACH = 3 * CELL
-const SQUIRT_OVER = 34
-const SQUIRT_HEIGHT = 34
+const WALK_SPEED = 2.6
+const NOTICES = 15 * CELL
+/** It wants the hero no nearer than this, and has to see the ball go by. */
+const SHY_WITHIN = 4.5 * CELL
+/** It spits no ball up or down to another floor. */
+const LEVEL = 2.5 * CELL
+const IDLE_STEPS = 64
+const WINDUP_STEPS = 50
+const STRIKE_STEPS = 18
+const REST_STEPS = 70
+/** It bounces this often, and whoever hits it sends it back. */
+const BALL = { damage: 12, bounces: 4 }
 
 /** A blow sends it off on its own oil, this fast, and it hardly gets slower. */
 const SKID_SPEED = 12
@@ -48,73 +42,38 @@ const skid = (foe: Foe, run: Run) => {
   setMood(foe, "idle")
 }
 
-/** The nearest friend that could do with some oil. */
-const friendOf = (foe: Foe, run: Run): Foe | null => {
-  const wayTo = ({ x, y }: Foe) => Math.hypot(x - foe.x, y - foe.y)
-  const [nearest] = run.rooms[run.at].foes
-    .filter((other) => {
-      const { flies, isBoss }: FoeKind = foes[other.kind]
-      return other.kind !== "slipsmith" && !flies && !isBoss
-    })
-    .filter((other) => other.oilSteps === 0 && wayTo(other) < OILS_WITHIN)
-    .sort((a, b) => wayTo(a) - wayTo(b))
-  return nearest ?? null
-}
-
-const isAlone = (foe: Foe, run: Run) =>
-  run.rooms[run.at].foes.every(({ kind }) => kind === foe.kind)
-
-const walk = (foe: Foe, grid: Grid, way: Direction) => {
-  foe.vx = isLedgeAhead(foe, grid, way) ? 0 : way * WALK_SPEED
-}
-
-const lookAt = (foe: Foe, { x, y, height }: Foe) => {
-  foe.aimX = x
-  foe.aimY = y - height / 2
-  if (x !== foe.x) foe.facing = x < foe.x ? -1 : 1
-}
+const isBlocked = (foe: Foe, grid: Grid, way: Direction) =>
+  isLedgeAhead(foe, grid, way) ||
+  isStoneAt(grid, foe.x + way * foe.width, foe.y - foe.height / 2)
 
 const wait = (foe: Foe, run: Run) => {
-  const { grid } = run.rooms[run.at]
   const { x, y } = wayToHero(foe, run)
   const away = Math.abs(x)
-  const isNear = away < NOTICES && Math.abs(y) < 4 * CELL
   turnToHero(foe, run)
   foe.vx = 0
-  if (isAlone(foe, run)) {
-    if (isNear && away > SQUIRTS_FROM * 0.8) walk(foe, grid, foe.facing)
-  } else if (isNear && away < SHY_WITHIN) {
-    walk(foe, grid, foe.facing > 0 ? -1 : 1)
-  }
-  if (foe.moodSteps <= IDLE_STEPS || !foe.isGrounded) return
-  const friend = isNear ? friendOf(foe, run) : null
-  if (friend) {
-    foe.attack = "oil"
-    lookAt(foe, friend)
-    setMood(foe, "windup")
-  } else if (away < SQUIRTS_FROM && Math.abs(y) < CELL) {
-    foe.attack = "squirt"
-    setMood(foe, "windup")
-  }
+  if (!foe.isGrounded || away > NOTICES || Math.abs(y) > LEVEL) return
+  const back = foe.facing > 0 ? -1 : 1
+  if (away < SHY_WITHIN && !isBlocked(foe, run.rooms[run.at].grid, back))
+    foe.vx = back * WALK_SPEED
+  if (foe.moodSteps > IDLE_STEPS) setMood(foe, "windup")
 }
 
 /**
- * An oilcan that keeps the others going. Who is oiled hardly rests, until it slips.
- * Break it off, or fell it: then all that are oiled slip at once. It
- * slips itself when it is hit: send it into a wall.
+ * An oilcan with a long spout that spits a great ball of ink along the floor. Hit that,
+ * and it goes back to where it came from. It slips when it is hit itself: send it into a
+ * wall, and it is dented.
  */
 export const slipsmith: FoeKind = {
   name: "Slipsmith",
   mark: "i",
-  width: 72,
-  height: 84,
-  health: 22,
+  width: 92,
+  height: 110,
+  health: 24,
   weight: 1,
   touch: 10,
   gold: 15,
-  // Those whose rest is when they can be hit.
-  goesWith: ["candleback", "buttress", "omnibus", "puddlewick"],
-  bestWith: ["puddlewick"],
+  // Somebody to stand behind.
+  goesWith: ["omnibus", "alphabite", "circumspect"],
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === "dented" ? DENTED_SOFTNESS : 1,
   onHit(foe, run, direction) {
@@ -123,50 +82,25 @@ export const slipsmith: FoeKind = {
     foe.attack = "skid"
     foe.aimX = direction
   },
-  parts: ({ mood, attack, moodSteps, x, y, facing }) => {
-    if (mood !== "strike" || attack !== "squirt") return []
-    const reach = SQUIRT_REACH * Math.min(1, moodSteps / 5)
-    return [
-      {
-        box: {
-          left: facing > 0 ? x : x - reach,
-          right: facing > 0 ? x + reach : x,
-          top: y - SQUIRT_OVER - SQUIRT_HEIGHT,
-          bottom: y - SQUIRT_OVER,
-        },
-        hurts: true,
-        isHard: true,
-      },
-    ]
-  },
   act(foe, run) {
     if (foe.attack === "skid") {
       skid(foe, run)
       return
     }
     if (foe.mood !== "idle" && foe.isGrounded) foe.vx = 0
-    const friend =
-      foe.attack === "oil" && foe.mood !== "rest" ? friendOf(foe, run) : null
     switch (foe.mood) {
       case "idle":
+        // A blow may have taken it out of its dent.
+        foe.attack = ""
         wait(foe, run)
         break
       case "windup":
-        if (friend) lookAt(foe, friend)
-        if (foe.moodSteps >= WINDUP_STEPS[foe.attack]) setMood(foe, "strike")
+        turnToHero(foe, run)
+        if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
         break
       case "strike":
-        if (foe.attack === "squirt") {
-          if (foe.moodSteps >= SQUIRT_STEPS) setMood(foe, "rest")
-          break
-        }
-        if (friend) lookAt(foe, friend)
-        if (foe.moodSteps < FLIGHT_STEPS) break
-        if (friend) {
-          friend.oilSteps = OIL_STEPS
-          run.events.push({ type: "oiled", x: foe.aimX, y: foe.aimY })
-        }
-        setMood(foe, "rest")
+        if (foe.moodSteps === 1) spitBall(foe, run, BALL)
+        if (foe.moodSteps >= STRIKE_STEPS) setMood(foe, "rest")
         break
       case "rest":
         if (

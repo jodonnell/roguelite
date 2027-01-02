@@ -2,17 +2,16 @@ import { beats, creak, knock, thump } from "../materials"
 import { later, noise, type Synth, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
-/** A gavel that is judge and jury: the boards of the floor begin to shake. */
+/** A hammer that hangs in the air: it knocks for silence, and whistles as it comes down. */
 export const gavelkind: Partial<FoeVoice> = {
   windup(synth) {
-    beats(12, 0.8, 1.9).forEach((after, i) => {
-      const pitch = (i % 2 ? 300 : 255) + i * 7
-      knock(synth, { pitch, loud: 0.2 + i * 0.014, after, length: 0.05 })
+    beats(7, 1, 1.5).forEach((after, i) => {
+      const pitch = (i % 2 ? 300 : 255) + i * 14
+      knock(synth, { pitch, loud: 0.24 + i * 0.02, after, length: 0.06 })
     })
   },
   strike(synth) {
-    knock(synth, { pitch: 190, loud: 0.62, length: 0.16 })
-    thump(synth, 74, 0.4, 0.16, 0.2)
+    noise(synth, { from: 1500, to: 420, length: 0.26, loud: 0.3, q: 2 })
   },
   rest(synth) {
     // Its head is in the floor, and it pulls.
@@ -29,8 +28,9 @@ export const gavelkind: Partial<FoeVoice> = {
   },
 }
 
-/** The floor flies up under whoever it found guilty. */
+/** It hits the floor, and the boards fly up. */
 export const verdictFalls = (synth: Synth) => {
+  knock(synth, { pitch: 190, loud: 0.5, length: 0.16 })
   thump(synth, 92, 0.5, 0.18, 0.3)
   for (const after of [0.02, 0.05, 0.1]) {
     const crack = { q: 0.7, length: 0.06, loud: 0.3 }
