@@ -32,8 +32,9 @@ in the new looks: pale, milky glass stands out from orange, blue, rose, night an
   passes them all, and 1 or 2 ways into hidden rooms besides.
 - The bot doesn't look for secrets. So this says how often a sign is in sight, and not how often a person notices it.
 
-## Seen on the way, and left
+## Seen on the way
 
 - One of the larger old secrets hardly ever finds a place: 4 times in 300 castles.
 - Another never occurs in area 4, as it needs a light foe that walks, and the new ones there are heavy or fly.
+- Mended, as the tests met it: a ball that was struck back after its thrower had gone could hang in the air.
 - The ways into the seven hidden rooms were checked too. There are no new hidden rooms.
