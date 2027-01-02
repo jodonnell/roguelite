@@ -41,6 +41,8 @@ import { type Area, MOST_PANES } from "./sheet"
 const EDGE = 300
 /** Less light in the air than this is never seen, nor is the dust in it. */
 const LEAST_BEAM = "0.0004"
+/** So little light falls on nobody: it is less than the faintest step of a color. */
+const LEAST_AIR = "0.002"
 /** What is nearest to the eye is an outline: no lamp lights it, and no won room. */
 const FRONT_LIGHT = "0.62"
 /** The front makes way for so many bodies at most. */
@@ -159,7 +161,8 @@ vec3 shown(vec3 color) {
 // What the light that falls through a place adds to whoever stands there, and with alpha
 // what it takes from all colors alike: so white glass takes the color of the window.
 vec4 fallAt(vec2 at) {
-  vec3 light = max(texture(uAir, at / uSun.zw).rgb, 0.);
+  vec3 light = texture(uAir, at / uSun.zw).rgb;
+  if (max(light.r, max(light.g, light.b)) < ${LEAST_AIR}) return vec4(0.);
   light = max(mix(vec3(dot(light, vec3(.333))), light, 1.9), 0.) * uMood.y * uMood.w;
   float most = max(light.r, max(light.g, light.b)) + .001;
   float strength = ${MOST_FALL} * (1. - exp(-most * ${FALL}.));
@@ -402,6 +405,23 @@ const partOf = (parts: Parts): number => {
   for (let i = 0; i < parts.length; i += 4)
     sum += (parts[i + 2] - parts[i]) * (parts[i + 3] - parts[i + 1])
   return sum
+}
+/** The box around all light in the air, as a part of the room, or none if there is none. */
+const litBox = (air: Uint8Array, columns: number): number[] | null => {
+  const rows = air.length / 4 / columns
+  let [left, top, right, bottom] = [columns, rows, -1, -1]
+  for (let i = 0; i < columns * rows; i += 1) {
+    if (!air[i * 4] && !air[i * 4 + 1] && !air[i * 4 + 2]) continue
+    const [x, y] = [i % columns, Math.floor(i / columns)]
+    left = Math.min(left, x)
+    right = Math.max(right, x)
+    top = Math.min(top, y)
+    bottom = Math.max(bottom, y)
+  }
+  if (right < 0) return null
+  // It is mixed with the dark next to it.
+  const [x, y] = [(left - 1) / columns, (top - 1) / rows]
+  return [(right + 2) / columns - x, (bottom + 2) / rows - y, x, y]
 }
 /** The area that all of these fill. */
 const sizeOf = (areas: readonly Area[]): Area => {
@@ -812,6 +832,11 @@ export const createScene = () => {
         // Shaders of rooms that are gone still know it, so it isn't destroyed.
         last.unload()
       }
+      // In a fight next to none is in the air, so it is painted only where some is.
+      const lit = litBox(alight.air, airColumns)
+      if (fallMesh) fallMesh.visible = lit !== null
+      if (lit && fallMesh?.shader)
+        fallMesh.shader.resources.tile.uniforms.uCut.set(lit)
       panes.resource = alight.panes
       air.resource = alight.air
       panes.update()
