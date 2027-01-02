@@ -4,7 +4,8 @@ import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
 import { openStorage } from "@/src/session/storage"
 import { clamp01, mix } from "../between"
-import { say } from "../pages/text"
+import { balance, say } from "../pages/text"
+import { STAGE_WIDTH } from "../stage"
 import { turns } from "../turns"
 
 /*
@@ -17,11 +18,14 @@ import { turns } from "../turns"
 
 const TELLS = "Clear the room before the flower is gone: more gold."
 const TELLS_SECONDS = 6
+/** It takes more than one line before it gets this near to the map. */
+const TELLS_GAP = 16
 const TOLD = "flower"
 
 const PANES = 8
 const INNER = 9
 const OUTER = 28
+const TELLS_AT = OUTER + 18
 const LEAD = "#120e24"
 const DARK = "#33295a"
 const FULL = ["#ffd45a", "#ffe694"]
@@ -56,7 +60,11 @@ const petal = (i: number, size: number): number[] => {
 export const createDayWheel = () => {
   const glow = new Graphics()
   const panes = new Graphics()
-  const tells = say(TELLS, OUTER + 18, 0, { size: 25, color: "#fff4d6" })
+  const tells = say(TELLS, TELLS_AT, 0, {
+    size: 25,
+    color: "#fff4d6",
+    wrap: STAGE_WIDTH,
+  })
   tells.anchor.set(0, 0.5)
   tells.alpha = 0
   const view = new Container({ children: [glow, panes, tells], alpha: 0 })
@@ -67,6 +75,7 @@ export const createDayWheel = () => {
   let shownIn: Run["rooms"][number] | null = null
   let used = 0
   let flare = 0
+  let wrapped = 0
 
   const paint = () => {
     const left = clamp01(1 - used / ALL) * PANES
@@ -101,7 +110,8 @@ export const createDayWheel = () => {
       const isWon = events.some(({ type }) => type === "cleared")
       if (isWon && !hasTold) telling = TELLS_SECONDS
     },
-    draw(run: Run, seconds: number) {
+    /** The map begins so far right of the middle of the wheel. */
+    draw(run: Run, seconds: number, toMap: number) {
       const room = run.rooms[run.at]
       const isOn = run.gone > 0 && isTimed(run) && !run.ending
       if (room !== shownIn) {
@@ -113,6 +123,9 @@ export const createDayWheel = () => {
       const isTelling =
         telling > 0 && !run.ending && turns.ask("flower", "hint", TELLS)
       if (isTelling) {
+        const wide = toMap - TELLS_AT - TELLS_GAP
+        if (wide !== wrapped) balance(tells, wide)
+        wrapped = wide
         telling -= seconds
         // Whoever has run on before it could be read is told after the next fight.
         if (telling < TELLS_SECONDS / 2 && !hasTold) {

@@ -422,7 +422,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         panesOf(stats.health) * HEALTH.width +
         WHEEL_OFF +
         others * WHEEL_AFTER
-      wheel.draw(run, seconds)
+      const mapLeft = (map.box().left - MAP_AROUND) / OWN_SCALE
+      wheel.draw(run, seconds, mapLeft - wheel.view.x)
       drawFirefly(run)
       sign.draw(run, hands.device(), seconds)
       drawEgg(run)
