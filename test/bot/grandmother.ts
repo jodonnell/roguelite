@@ -7,7 +7,12 @@ import {
   isInLunge,
 } from "@/src/sim/heroes/knacks/yarn/fencing"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
-import { isMeantFor, stoodAt } from "@/src/sim/heroes/knacks/yarn/opening"
+import {
+  isMeantFor,
+  stillDared,
+  stoodAt,
+  windingUpAt,
+} from "@/src/sim/heroes/knacks/yarn/opening"
 import {
   hasAnswered,
   leapOff,
@@ -38,7 +43,7 @@ export const fencerIn = (run: Run, hero: Hero): Fencer | null => {
   if (hero.knack?.of !== "grandmother") return null
   const { stats } = run
   const { grid } = run.rooms[run.at]
-  let { stood } = hero.knack
+  let { stood, dared } = hero.knack
   const isOwn = stats.ownAttack === "grandmother"
   const isShoved = (foe: Foe) =>
     isOwn &&
@@ -56,10 +61,16 @@ export const fencerIn = (run: Run, hero: Hero): Fencer | null => {
     isPassing: () => isElusive(hero, stats),
     step({ foes, shots } = { foes: [], shots: [] }) {
       hero.guard = guardOf(hero, foes, grid)
-      // It knows that only a blow that it steps out of can be answered.
+      // It knows that only who strikes or winds up at it can be answered.
       stood = stoodAt(hero, stood)
-      if (!stood || !isMeantFor(hero, stood, foes, shots)) return
-      stood = null
+      dared = stillDared(dared, foes)
+      if (!stood) return
+      if (isMeantFor(hero, stood, foes, shots)) stood = null
+      else {
+        const winding = windingUpAt(stood, foes, dared)
+        if (winding.length === 0) return
+        dared = [...dared, ...winding]
+      }
       mayAnswer(hero)
     },
     hit(foes) {
@@ -119,7 +130,7 @@ export const sewAs = (
       Math.abs(y - hero.y) < LEVEL,
   )
   if (light.length > 1) {
-    const worth = light.length * damage * 1.7 + FETCHED_WORTH
+    const worth = light.length * damage * 3 + FETCHED_WORTH
     return { ...nothing, worth, calms }
   }
   if (light.length === 1) {

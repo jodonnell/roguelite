@@ -38,7 +38,9 @@ export const grandmother: KnackSounds = {
     bell(synth, { pitch: 660, after: 0.02, length: 0.16, loud: 0.13 })
     bell(synth, { pitch: 990, after: 0.08, length: 0.3, loud: 0.17 })
   },
+  /** All of her behind one point: it goes in with a thud, and the steel sings. */
   riposte(synth) {
+    thump(synth, 82, 0.9, 0.2, 0.45)
     noise(synth, { from: 1700, to: 2900, q: 2, length: 0.08, loud: 0.26 })
     bell(synth, { pitch: 880, length: 0.9, loud: 0.24 })
     bell(synth, { pitch: 1318, after: 0.05, length: 1, loud: 0.16 })
@@ -78,7 +80,7 @@ export const grandmother: KnackSounds = {
   },
   /** Those that were sewn together meet. Her loudest. */
   meet(synth) {
-    thump(synth, 66, 0.72, 0.24, 0.4)
+    thump(synth, 58, 0.85, 0.3, 0.45)
     noise(synth, { filter: "lowpass", from: 1100, length: 0.14, loud: 0.42 })
     tinkle(later(synth, 0.03), 7, 0.1)
   },

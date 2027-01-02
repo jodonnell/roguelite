@@ -76,6 +76,8 @@ export type Yarn = {
   isHeld: boolean
   /** Where she stood before this step back, until a blow has fallen there. */
   stood: Stood | null
+  /** Whose wind-up has earned her an answer already, by number. */
+  dared: number[]
   /** The foes that a tug has laid down in this step, by number. */
   laid: number[]
 }
@@ -139,6 +141,7 @@ export const createYarn = (): Yarn => ({
   hemSteps: 0,
   isHeld: false,
   stood: null,
+  dared: [],
   laid: [],
 })
 

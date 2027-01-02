@@ -311,19 +311,54 @@ describe("a riposte", () => {
   })
 
   it("has to be earned: after a step back from nothing it is a plain lunge", () => {
-    for (const mood of ["rest", "windup", "idle"] as const) {
-      const { run, foe } = facing(reach * 0.8)
-      Object.assign(foe, { mood })
+    const { run } = facing(reach * 0.8)
+    const events = play(run, { dash: true }, 1)
+    events.push(...playUntil(run, isFree), ...strike(run).events)
+    expect(whatOf(events)).not.toContain("evade")
+    expect(whatOf(events)).not.toContain("riposte")
+  })
+
+  it("is earned by a step back from who winds up at her, once for each wind-up", () => {
+    const run = alone("grandmother")
+    // No blow has it forget what it was about to do.
+    const foe = put(run, "tollcrab", 5)
+    const windsUp = { mood: "windup", attack: "nip", moodSteps: -10_000 }
+    Object.assign(foe, { ...windsUp, y: run.hero.y })
+    const stepAndStrike = () => {
+      const x = foe.x - foe.width / 2 - reach * 0.8
+      Object.assign(run.hero, { x, dashRest: 0, safeSteps: 100 })
       const events = play(run, { dash: true }, 1)
-      for (let i = 0; i < 9; i += 1) {
-        Object.assign(foe, { mood, moodSteps: -10_000, vx: 0 })
-        events.push(...play(run, {}, 1))
-      }
-      playUntil(run, isFree)
-      events.push(...strike(run).events)
-      expect(whatOf(events), mood).not.toContain("evade")
-      expect(whatOf(events), mood).not.toContain("riposte")
+      events.push(...playUntil(run, isFree), ...strike(run).events)
+      return whatOf(events)
     }
+    expect(stepAndStrike()).toContain("riposte")
+    expect(stepAndStrike()).not.toContain("riposte")
+    foe.mood = "rest"
+    play(run, {}, 30)
+    Object.assign(foe, windsUp)
+    expect(stepAndStrike()).toContain("riposte")
+  })
+
+  it("isn't earned by who winds up far away", () => {
+    const { run, foe } = facing(reach * 2)
+    Object.assign(foe, { mood: "windup", moodSteps: -10_000 })
+    const events = play(run, { dash: true }, 1)
+    events.push(...playUntil(run, isFree))
+    expect(whatOf(events)).not.toContain("evade")
+  })
+
+  it("is earned again as the blow falls, if she has waited for that", () => {
+    const { run, foe } = facing(reach * 0.8)
+    Object.assign(foe, { mood: "windup", moodSteps: -10_000 })
+    run.hero.safeSteps = 0
+    play(run, { dash: true }, 1)
+    play(run, {}, 24)
+    strikeAtHer(run, foe)
+    foe.x = run.hero.x + 60
+    play(run, {}, 1)
+    hurtHero(run, 5, foe.x)
+    expect(run.hero.health).toBe(run.stats.health)
+    expect(whatOf(strike(run).events)).toContain("riposte")
   })
 
   it("isn't earned by a blow that was never meant for her", () => {

@@ -15,7 +15,13 @@ import type { BlowKind, Knack } from "./knack"
 import { guardOf, isAtTip, shoveFor } from "./yarn/fencing"
 import { isHeavy } from "./yarn/heavy"
 import { callHome, stepLoose } from "./yarn/loose"
-import { isMeantFor, type Stood, stoodAt } from "./yarn/opening"
+import {
+  isMeantFor,
+  stillDared,
+  type Stood,
+  stoodAt,
+  windingUpAt,
+} from "./yarn/opening"
 import { isForNext, stepNeedle, throwNeedle } from "./yarn/needle"
 import { kindOf } from "@/src/sim/stepFoes"
 import { shareBlow, stepThread } from "./yarn/thread"
@@ -43,7 +49,7 @@ const HEM_STUN = 22
 const THROW_BACK = 13
 
 /** What an answer gives her back of all her health, however many it hits. */
-export const MENDS = 0.06
+export const MENDS = 0.04
 /** From this level of the long look on, all on her thread feel all of an answer. */
 const SHARED_FROM = 3
 
@@ -62,8 +68,7 @@ export const willThrow = (run: Run, yarn: Yarn): boolean => {
 }
 
 /** A blow goes through where she has just stood, and she may answer it. */
-const evade = (run: Run, yarn: Yarn, { x, y }: Stood) => {
-  yarn.stood = null
+const evade = (run: Run, { x, y }: Stood) => {
   mayAnswer(run.hero)
   tell(run, "evade", { x, y: y - run.hero.height / 2 })
 }
@@ -138,8 +143,17 @@ export const grandmother: Knack<GrandmotherKnack> = {
     const { foes, grid } = run.rooms[run.at]
     if (hero.move === "hurt" && yarn.pull) yarn.pull = null
     yarn.stood = stoodAt(hero, yarn.stood)
-    if (yarn.stood && isMeantFor(hero, yarn.stood, foes, run.shots))
-      evade(run, yarn, yarn.stood)
+    yarn.dared = stillDared(yarn.dared, foes)
+    const { stood } = yarn
+    if (stood && isMeantFor(hero, stood, foes, run.shots)) {
+      yarn.stood = null
+      evade(run, stood)
+    } else if (stood) {
+      // She needn't wait for the blow, but it still counts if she does.
+      const winding = windingUpAt(stood, foes, yarn.dared)
+      yarn.dared.push(...winding)
+      if (winding.length > 0) evade(run, stood)
+    }
     if (!hero.held.spell) yarn.isHeld = false
     hero.guard = guardOf(hero, foes, grid)
     stepThread(run, yarn)
@@ -206,7 +220,10 @@ export const grandmother: Knack<GrandmotherKnack> = {
     const { hero, stats } = run
     if (hero.move === "knack") return !!yarn.pull && yarn.pull.kind !== "swing"
     if (by === "spikes" || !isElusive(hero, stats)) return false
-    if (hero.move === "dash" && yarn.stood) evade(run, yarn, yarn.stood)
+    if (hero.move === "dash" && yarn.stood) {
+      evade(run, yarn.stood)
+      yarn.stood = null
+    }
     return true
   },
   hurt: (yarn, run) => tear(run, yarn),
