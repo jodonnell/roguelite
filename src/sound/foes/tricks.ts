@@ -38,18 +38,21 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
   },
   candleback: {
     windup(synth) {
-      // A breath as deep as it can, and all its flames lean over and flutter.
-      breath(synth, {
-        from: 260,
-        to: 1100,
-        attack: 0.68,
-        length: 0.1,
-        loud: 0.3,
-      })
-      for (const [i, after] of beats(9, 0.76).entries()) {
-        const from = 640 + (i % 3) * 210
-        flap(synth, { pitch: from, after, length: 0.05, loud: 0.42 })
+      // Three breaths, each higher than the last, and all its flames flutter.
+      for (const [i, after] of [0.13, 0.33, 0.53].entries()) {
+        const draws = { after, attack: 0.14, length: 0.05, loud: 0.36 }
+        breath(synth, { from: 260 + i * 90, to: 800 + i * 260, ...draws })
+        flap(synth, {
+          pitch: 640 + i * 210,
+          after: after + 0.06,
+          length: 0.05,
+          loud: 0.42,
+        })
       }
+      // Then it holds it, and makes a wish.
+      const wish = { length: 0.16, loud: 0.17, bent: 0.02 }
+      bell(synth, { pitch: 1180, after: 0.78, ...wish })
+      bell(synth, { pitch: 1570, after: 0.84, ...wish })
     },
     strike(synth) {
       noise(synth, {

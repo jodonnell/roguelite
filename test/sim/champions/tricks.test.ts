@@ -225,6 +225,21 @@ describe("Many Returns", () => {
     expect(fell).toEqual(fell.toSorted((a, b) => a - b))
     expect(fell[0]).toBeGreaterThan(foe.width)
   })
+
+  it("loses each spark from another candle, from its head to its tail", () => {
+    const { run, foe } = meet("candleback")
+    untilTrick(run, foe)
+    run.hero.safeSteps = 1e6
+    const from: number[] = []
+    playUntil(run, () => {
+      const last = run.shots.at(-1)
+      if (last && run.shots.length > from.length)
+        from.push((last.x - foe.x) * foe.facing)
+      return foe.mood === "rest"
+    })
+    expect(from).toHaveLength(5)
+    expect(from).toEqual(from.toSorted((a, b) => b - a))
+  })
 })
 
 describe("Madam Carillon", () => {
@@ -395,6 +410,13 @@ describe("Count Bottomless", () => {
       return run.shots.length === 0
     })
     expect(bounces).toBeGreaterThan(2)
+  })
+
+  it("is thrown back by what it spits", () => {
+    const { run, foe } = untilBall()
+    const { x, facing } = foe
+    playUntil(run, () => foe.mood === "rest")
+    expect((foe.x - x) * facing).toBeLessThan(-CELL / 2)
   })
 
   it("gets it back, if the hero hits it", () => {

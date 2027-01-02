@@ -256,7 +256,7 @@ const legPose = (i: number, turn: number, shinTurn = 0) =>
  * Its feet are on the floor, however its body is held over them, or so far from where
  * they stand: those at the back, in the middle and at the front.
  */
-const planted = (
+export const planted = (
   { x = 0, y = 0, turn = 0 }: { x?: number; y?: number; turn?: number },
   off: readonly [number, number, number] = [0, 0, 0],
 ) =>
@@ -311,7 +311,7 @@ const flame: Glass = [
 ]
 
 /** Where the candles stand, and how tall they are. Every other is on the far wing case. */
-const CANDLES = [
+export const CANDLES = [
   [-82, -92, 24],
   [-52, -118, 25],
   [-14, -128, 28],
@@ -377,11 +377,11 @@ const flames = Object.fromEntries(
 )
 type FlameOf = (i: number) => { tall?: number; wide?: number; turn?: number }
 /** Every flame does the same, each a little in its own way. */
-const allFlames = (of: FlameOf) =>
+export const allFlames = (of: FlameOf) =>
   Object.fromEntries(CANDLES.map((_, i) => [`flame${i}`, of(i)]))
 
 /** Its eyes are two more lights. */
-const EYES = {
+export const EYES = {
   at: [
     [30, -12],
     [59, -13],
@@ -901,7 +901,7 @@ export const FOLDED = {
 
 /** It lies on its belly, with its legs away from it, and is all but out. */
 const LIES = { y: 13, turn: 0.02 }
-const SPENT = {
+export const SPENT = {
   ...planted(LIES, [-16, -10, 16]),
   belly: LIES,
   head: { x: -18, y: -12, turn: 0.16 },
