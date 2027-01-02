@@ -1,20 +1,37 @@
 # The Tollcrab, fought anew
 
 ## The fight, as a player lives through it
-1. A crab in a cracked bell drops from the ceiling. I hit the bell: it rings, swings, and it hurts. It always does.
-2. I hit again at once: a note higher. And again, higher still. I want to hear the top of that scale.
-3. It heaves the bell up in both claws: a slam, a wave each way. I jump it, and am at the bell again.
-4. It lowers a claw and gallops at me. I roll through. With a wall at my back, it runs its claw into that and is stuck.
-5. It whirls its clapper and throws. I hit that back: BONG, right into its own bell.
-6. It throws splinters up, and they stick in the floor. Now there is less floor, for me, and for a crab that trips over them.
-7. After one or two of these it pants, tongue out, next to me. I get four, five blows in.
-8. The scale is at its top: the bell crashes down over its ears, it reels, all gold. Blows count half as much again.
-9. A third is gone: the bell cracks. It grabs its rope, and **the bell swings through the whole hall with the crab in it.**
-10. I jump it, or run under it where it is high, and hit it as it comes by. Enough blows, and it falls off its rope.
-11. Now it also hangs over me and drops: I run. And a gallop ends in a slam: roll, then jump.
-12. Two thirds are gone: the bell flies off and hangs in the hall. The crab is bare, cross and fast: pinches, leaps.
-13. It hauls at the rope and its own bell comes at me. I hit that, and it goes back.
-14. Then I see it: I can hit the bell whenever I like. **I beat the crab flat with its own house.** That is what I tell a friend.
+1. A crab in a cracked bell drops from the ceiling. I hit the bell: it rings and swings, and it hurts. It always does.
+2. I hit again at once: a note higher. And higher still. I want to hear the top of that scale.
+3. It heaves the bell up and slams it down, a wave each way. I jump that, and am at the bell again.
+4. It gallops at me. I jump or roll through. With a wall at my back, it gets stuck in that.
+5. It throws its clapper. I hit that back: BONG, right into its own bell.
+6. It throws splinters that stay in the floor. I have less room, and so has a crab that trips over them.
+7. After a row of these it pants next to me, and I get four, five blows in.
+8. The scale is at its top: it reels, all gold, and blows count half as much again.
+9. A third is gone, the bell cracks, and **it swings through the whole hall on its rope, bell and all.** I jump it or run under.
+10. Enough blows knock it off its rope. It also hangs over me and drops, and a gallop now ends in a slam.
+11. Two thirds are gone: the bell hangs empty in the hall, and the crab is bare, cross and fast. It pinches and leaps.
+12. It lets its own bell swing at me. I hit that back: **I beat the crab with its own house.** That is what I tell a friend.
 
-**Would I want to fight it again?** Yes: for the scale, which I nearly had, and for the bell, which I only understood at the end. What could
-be dull: a breath that is too long, and a swing that I only wait for. So the swing has to come by within reach each time.
+**Would I want to fight it again?** Yes: for the scale, which I nearly had, and for the bell, which I only understood at the end.
+
+## Before and now: the `player` bot, all nine heroes, 27 fights and 54
+![Before: splinters, a clank at the bell, a shout](../shots/crab-fight/before.jpg)
+![Now: the swing, a full blow, stars after a wall, its own bell, the end](../shots/crab-fight/now.jpg)
+
+| | before | now |
+| --- | --- | --- |
+| a blow counts in full / longest without that | 69% of the time / 1.7 s | always / never |
+| longest time in which the bot hit nothing | 6.5 s | 8.3 s |
+| length of a fight, the middle one | 66 s | 74 s, from 42 s (Warhorse) to 116 s (Bellguard) |
+| lives that it costs / fights won | 3.8 / 4% | 1.5 / 30%: at the third or fourth meeting |
+
+Gone are the guard, the clank, the shout, the bounces and two of seven splinters. Red only means that it hits, or is about to.
+It has 2200 health, its touch costs 11 and a wave 9. That it pants after a row is an idea from `claude/kinder`.
+
+## What is weak
+- Only bots have fought it, and nobody has heard it yet: the rising scale needs your ear.
+- Bellguard and Miller need over 90 s, and Bellguard hit nothing for 11 s. Grandmother, Miller and Bellguard won none of 6.
+- Hands that only strike won 7 of 36 fights, mostly the Angler's. No number of the boss changed that, so it is the hero.
+- For a skilled bot, standing far off is as good as being near, but no better. The swing lands the most hits: 2.7 a fight.
