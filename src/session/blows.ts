@@ -86,10 +86,12 @@ export const createBlows = () => {
       run.stats.repeats ||
       blowStats(run.hero, run.stats).hitFreeze < PECK_FREEZE ||
       hits.every((hit) => hit.isLight)
-    const isStrong = hits.some(
-      ({ damage, isCrit }) =>
-        isCrit || (!isPeck && damage >= run.stats.damage * LARGE_FROM),
-    )
+    const isStrong =
+      !isPeck &&
+      hits.some(
+        ({ damage, isCrit }) =>
+          isCrit || damage >= run.stats.damage * LARGE_FROM,
+      )
     if (!isPeck) {
       row = run.step - last <= ROW_STEPS ? (row % LARGE_IN_ROW) + 1 : 1
       row = ownRow(run, hits[0].by) ?? row

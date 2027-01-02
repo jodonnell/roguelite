@@ -75,6 +75,13 @@ describe("the weight of a blow", () => {
       expect(strike(it, { isLight: true })?.isLarge).toBe(false)
   })
 
+  it("is large for a lucky blow, but not for a lucky small one", () => {
+    const it = fight()
+    it.run.stats.luck = 1
+    expect(strike(it)?.isLarge).toBe(true)
+    expect(strike(it, { isLight: true })?.isLarge).toBe(false)
+  })
+
   it("is nothing for what a find does by itself", () => {
     expect(strike(fight(), { kind: "find" })).toBeNull()
   })
