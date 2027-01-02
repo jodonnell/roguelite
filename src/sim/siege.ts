@@ -506,6 +506,14 @@ const nearOf = (guests: readonly Foe[], hero: Place) => {
   return guests.filter((foe) => farOf(foe) > SECOND_NOT_NEAR)
 }
 
+/** Those places where it isn't in another, if there are any. */
+const besideOthers = (guests: readonly Foe[], others: readonly Foe[]) => {
+  const beside = guests.filter((foe) =>
+    others.every((other) => !overlaps(boxOf(foe), boxOf(other))),
+  )
+  return beside.length > 0 ? beside : guests
+}
+
 /** Finds a place for each of the next wave, away from the hero. */
 const announce = (run: Run, room: Room, siege: Siege) => {
   const wave = siege.waves.shift() ?? []
@@ -538,7 +546,8 @@ const announce = (run: Run, room: Room, siege: Siege) => {
     // Those who come without gates are all seen, or fewer of them come.
     const isNeeded = siege.coming.length === 0 && i === wave.length - 1
     const others = isSecond && !isNeeded ? [] : unseen
-    const good = seen.length > 0 ? seen : others.filter(isClear)
+    const all = seen.length > 0 ? seen : others.filter(isClear)
+    const good = besideOthers(all, [...room.foes, ...siege.coming])
     // Where there is no room for one more, it stays away.
     if (good.length === 0) {
       room.lostFoes -= 1

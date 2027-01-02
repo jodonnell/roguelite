@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
@@ -157,5 +157,23 @@ describe("a foe that waits for its turn", () => {
     const { windups } = watch(run, 200)
     expect(windups[0].foe).toBe(early)
     expect(early.waited).toBe(0)
+  })
+
+  it("doesn't begin inside of one that attacks", () => {
+    const run = fight(["sloshpot", "sloshpot", "sloshpot", "sloshpot"])
+    const [busy, beside, inside] = foesOf(run)
+    setMood(busy, "windup")
+    busy.moodSteps = 30
+    inside.x = busy.x
+    expect(mayBegin(inside, run)).toBe(false)
+    expect(mayBegin(beside, run)).toBe(true)
+  })
+
+  it("waits for an old lamp too, whose dark does harm", () => {
+    const run = fight(["sloshpot", "lumbago"])
+    const [pot, lamp] = foesOf(run)
+    setMood(lamp, "windup")
+    lamp.moodSteps = 30
+    expect(mayBegin(pot, run)).toBe(false)
   })
 })

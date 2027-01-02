@@ -26,7 +26,10 @@ const DIMS = 9
 /** The last of them is dark so long before it hurts. */
 const EARLY = 34
 const FADES = 20
-const DARKNESS = 0.93
+/** One still finds the ledges in it. */
+const DARKNESS = 0.8
+/** Between its panes the lead is faint, so that it doesn't lie over the fight like a net. */
+const FAINT = 0.32
 /** The light goes on down, where the floor does. */
 const BELOW = 60
 
@@ -105,6 +108,7 @@ const panes = Array.from({ length: RINGS }, (_, ring) =>
         corners[ring][next],
       ],
       color: NIGHTS[Math.floor(luck * NIGHTS.length)],
+      isLast: ring === RINGS - 1,
       from: wait * (WINDUP_STEPS - EARLY - DIMS),
     }
   }),
@@ -129,7 +133,7 @@ export const lumbago = (): Ground => ({
     const isOut = mood === "strike"
     const fade = isOut ? Math.max(0, 1 - steps / FADES) : 1
     const cracks = isOut ? Math.max(0, 1 - steps / CRACKS) : 0
-    for (const { points, color, from } of panes) {
+    for (const { points, color, from, isLast } of panes) {
       const part = isOut ? 1 : Math.max(0, Math.min(1, (steps - from) / DIMS))
       if (part === 0 || fade === 0) continue
       const shape = points.map(({ x, y }) => ({ x: at.x + x, y: at.y + y }))
@@ -140,8 +144,14 @@ export const lumbago = (): Ground => ({
           color: cracks > 0 ? CRACK : LEAD,
           width: 3 + cracks * 5,
           join: "round",
-          alpha: part * fade * (cracks > 0 ? 1 : 0.8),
+          alpha: part * fade * (cracks > 0 ? 1 : FAINT),
         })
+      // Its outer edge is where one is safe again, so that is plain to see.
+      if (isLast)
+        paint
+          .moveTo(shape[1].x, shape[1].y)
+          .lineTo(shape[2].x, shape[2].y)
+          .stroke({ color: LEAD, width: 4, alpha: part * fade, cap: "round" })
     }
     if (isOut) return
     // It hangs down from its shade: that comes up, and goes over its feet, with its back.
