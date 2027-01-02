@@ -127,7 +127,7 @@ export const redPen: Character = {
     ])
       bookcase(cut, [left, row, right, foot], [], seed)
     pile(cut, [41, 7, 47, 8], 4)
-    for (const x of [41.6, 46.4]) beam(cut, [x, 8, x, 16], 8, { colors: OAK })
+    beam(cut, [41.6, 8, 41.6, 11.8], 8, { colors: OAK })
     pile(cut, [46, 4, 50, 4.7], 1)
     for (const x of [46.4, 49.6]) beam(cut, [x, 0, x, 4.1], 6, { colors: OAK })
   },
