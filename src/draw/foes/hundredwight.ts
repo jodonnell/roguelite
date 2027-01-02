@@ -27,6 +27,7 @@ import {
   fist,
   flare,
   handle,
+  hinge,
   head,
   LEASH,
   leash,
@@ -204,7 +205,7 @@ const raised = (by: number, hasRing: boolean): Pose => ({
 /** On his head he is a little lower, as his ring lies down beside it. */
 const LIES = 13
 /** So deep he goes into the floor. */
-const SINKS = 64
+const SINKS = 25
 /** How much larger his ring is in his hand, as large as when it rolls. */
 const GROWN = 0.4
 /** How high the hook is over his feet as he hangs there. */
@@ -242,7 +243,11 @@ const EYES: Readonly<Record<string, Times<Look>>> = {
     [WAKE_STEPS - 64, "tired"],
     [WAKE_STEPS - 30, "wide"],
   ],
-  "idle crack": [[0, "wide"]],
+  "idle crack": [
+    [0, "shut"],
+    [9, "wide"],
+    [44, "angry"],
+  ],
   windup: [
     [0, "wide"],
     [10, "angry"],
@@ -285,7 +290,11 @@ const MOUTHS: Readonly<Record<string, Times<Mouth>>> = {
   "idle home": [[0, "glad"]],
   "idle shows bowls": [[0, "glad"]],
   "idle shows plumb": [[0, "glad"]],
-  "idle crack": [[0, "shout"]],
+  "idle crack": [
+    [0, "grit"],
+    [9, "shout"],
+    [46, "grit"],
+  ],
   windup: [
     [0, "round"],
     [9, "grit"],
@@ -393,8 +402,9 @@ const poses: Poses = {
       lift: -34,
       sinks: 20,
       flat: 0.06,
-      near: [44, -58],
-      far: [-44, -58],
+      peers: 14,
+      near: [98, -4],
+      far: [-98, -4],
       brow: -5,
       grim: -0.15,
     }),
@@ -406,8 +416,10 @@ const poses: Poses = {
         pose: act({
           lift: -6,
           sinks: 10,
-          near: [70, -60],
-          far: [-70, -60],
+          near: [84, -44],
+          far: [-84, -44],
+          isNearUp: true,
+          isFarUp: true,
           brow: 3,
           grim: -0.15,
         }),
@@ -453,23 +465,39 @@ const poses: Poses = {
       grim: -0.1,
     }),
   },
+  // It tears him, and he bursts open, and can only just shut himself again.
   "idle crack": {
     pose: act({
-      lift: 78,
-      sinks: -8,
-      near: [168, -290],
-      far: [-168, -290],
-      brow: 9,
+      lift: -40,
+      peers: 16,
+      sinks: 20,
+      flat: 0.1,
+      near: [66, -130],
+      far: [-66, -130],
+      brow: -2,
       grim: -0.2,
     }),
-    steps: 7,
-    ease: overshoot,
+    steps: 6,
     next: [
       {
-        after: 40,
+        after: 9,
+        steps: 8,
+        ease: overshoot,
+        pose: act({
+          lift: 100,
+          sinks: -14,
+          flat: -0.06,
+          near: [180, -330],
+          far: [-180, -330],
+          brow: 10,
+          grim: -0.25,
+        }),
+      },
+      {
+        after: 38,
         steps: 12,
         ease: easeIn,
-        pose: act({ lift: -10, sinks: 8, brow: -4, grim: 0.2 }),
+        pose: act({ lift: -18, sinks: 12, brow: -4, grim: 0.25 }),
       },
     ],
   },
@@ -559,10 +587,12 @@ const poses: Poses = {
     pose: act({
       lift: -14,
       sinks: 8,
-      lean: 8,
-      nod: 0.12,
-      near: [62, -74],
-      far: [-62, -74],
+      lean: -2,
+      nod: -0.05,
+      near: [92, -18],
+      far: [-94, -12],
+      isNearUp: true,
+      isFarUp: true,
       brow: 6,
     }),
     steps: 7,
@@ -696,8 +726,8 @@ const poses: Poses = {
     pose: act({
       lift: 10,
       sinks: 12,
-      near: [176, -100],
-      far: [-176, -100],
+      near: [188, -124],
+      far: [-188, -124],
       ring: [0, RING, 0.2],
       brow: -3,
       grim: 0.3,
@@ -775,17 +805,36 @@ const poses: Poses = {
   },
   "strike bowl": {
     pose: act({
-      lift: -6,
-      sinks: 18,
-      lean: 34,
-      nod: 0.24,
-      near: [-20, -150],
-      far: [70, -58],
+      lift: -4,
+      sinks: 14,
+      lean: 30,
+      nod: 0.2,
+      near: [172, -34],
+      far: [-178, -176],
       grim: 0.3,
-      legs: [-0.5, 0.5],
-      all: { turn: 0.1 },
+      legs: [-0.6, 0.6],
+      all: { turn: 0.12 },
     }),
-    steps: 4,
+    steps: 3,
+    next: [
+      // His arm goes on after the ring, and nearly takes him along.
+      {
+        after: 4,
+        steps: 7,
+        ease: overshoot,
+        pose: act({
+          lift: 14,
+          sinks: 4,
+          lean: 34,
+          nod: 0.16,
+          near: [178, -236],
+          far: [-178, -104],
+          brow: 6,
+          legs: [-0.1, 1.1],
+          all: { turn: 0.17 },
+        }),
+      },
+    ],
   },
 
   // He hangs with all of him on the line, to pull Plumb along.
@@ -1082,8 +1131,10 @@ const poses: Poses = {
       lift: -10,
       sinks: 8,
       nod: 0.08,
-      near: [30, -74],
-      far: [-30, -66],
+      near: [36, -54],
+      far: [-36, -50],
+      isNearUp: true,
+      isFarUp: true,
       brow: 5,
       grim: -0.3,
     }),
@@ -1124,8 +1175,8 @@ const poses: Poses = {
   "rest over": {
     pose: act({
       lift: -18,
-      near: [156, -214],
-      far: [-156, -214],
+      near: [176, -140],
+      far: [-176, -140],
       brow: 3,
       legs: [-0.35, 0.35],
     }),
@@ -1176,7 +1227,8 @@ const breathOf = (foe: Foe, time: number): number => {
     const isAsleep = moodSteps < WAKE_STEPS - 64
     return isAsleep ? 13 * Math.sin(Math.min(1, part * 1.5) * Math.PI) ** 2 : 0
   }
-  if (attack === "crack") return Math.sin(time * 0.9) * 5
+  if (attack === "crack")
+    return moodSteps > 9 && moodSteps < 42 ? Math.sin(time * 0.55) * 11 : 0
   if (attack === "stuck") return Math.sin(time / 5) * 9
   if (attack === "ounces" && mood === "strike") {
     const since = (moodSteps + 12) % 13
@@ -1203,9 +1255,15 @@ const whirls = (steps: number): Pose => {
   const face = Math.cos(turn)
   const round = { x: Math.sin(turn) * 50, wide: face > 0.2 ? face - 1 : -1 }
   const grows = Math.min(0, steps / 4 - 1)
+  /** It is as large as when it rolls, and a little more so as it comes by. */
+  const size = { wide: GROWN + deep * 0.12, tall: GROWN + deep * 0.12 }
   return {
-    handle: isBefore ? { ...ring, ...HIDDEN } : ring,
-    ringAhead: isBefore ? { ...ring, wide: 0.2, tall: 0.2 } : HIDDEN,
+    handle: isBefore ? { ...ring, ...HIDDEN } : { ...ring, ...size },
+    ringAhead: isBefore ? { ...ring, ...size } : HIDDEN,
+    hinge: {
+      x: -Math.sin(turn) * 50,
+      wide: face < -0.2 ? -face - 1 : -1,
+    },
     leash: isBefore && isSeen ? held : HIDDEN,
     leashBehind: isBefore || !isSeen ? HIDDEN : held,
     arc: { wide: grows, tall: isBefore ? 0.2 : -0.35 },
@@ -1221,6 +1279,7 @@ const whirls = (steps: number): Pose => {
   }
 }
 const STILL: Pose = {
+  hinge: HIDDEN,
   ringAhead: HIDDEN,
   leash: HIDDEN,
   leashBehind: HIDDEN,
@@ -1455,6 +1514,7 @@ export const hundredwight: FoeGlass = {
     ),
     belly: { isLost: true, glass: belly },
     sole: { isLost: true, on: "belly", light: MOON, shine: 0.8, glass: sole },
+    hinge: { isLost: true, at: [0, -106], glass: hinge },
     firstCrack: {
       isLost: true,
       on: "belly",
@@ -1601,7 +1661,9 @@ export const hundredwight: FoeGlass = {
         secondCrack: cracks > 1 ? SHOWN : HIDDEN,
         firstOunce: isLaden ? { turn: Math.sin(time / 9) * 0.1 } : HIDDEN,
         secondOunce: isLaden ? { turn: Math.sin(time / 7 + 2) * 0.12 } : HIDDEN,
-        hugged: isHugging ? { wide: 0.2, tall: 0.2 } : HIDDEN,
+        hugged: isHugging
+          ? { wide: 0.5, tall: 0.5, y: Math.sin(time / 9) * 3 }
+          : HIDDEN,
         hole: isStuck ? { y: -SINKS } : HIDDEN,
       },
       { all: { y: LIES * part, ...SHOWN } },

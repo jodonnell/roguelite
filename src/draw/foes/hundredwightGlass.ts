@@ -183,6 +183,35 @@ export const head: Glass = [
   },
 ]
 
+/** What his lid turns on, as on a tin. It is on his back, so few have seen it. */
+export const hinge: Glass = [
+  {
+    points: [
+      -26, 2, -24, -24, -34, -34, -28, -46, -14, -46, -8, -58, 0, -68, 8, -58,
+      14, -46, 28, -46, 34, -34, 24, -24, 26, 2, 24, 40, 32, 50, 24, 62, 0, 70,
+      -24, 62, -32, 50, -24, 40,
+    ],
+    colors: [BRASS],
+    light: 1.1,
+    outer: 6,
+    painted: brass(
+      [
+        ...[-32, 50].map((y) => spot(round(0, y, 5), "ink")),
+        line([-15, 12, -14, 38], 4),
+        line([15, 12, 14, 38], 4),
+      ],
+      20,
+    ),
+  },
+  {
+    points: [-44, -11, 44, -11, 48, 0, 44, 11, -44, 11, -48, 0],
+    colors: [BRASS_HIGH, BRASS],
+    light: 1.1,
+    outer: 6,
+    painted: brass([line([-16, -9, -16, 9], 4), line([16, -9, 16, 9], 4)], 9),
+  },
+]
+
 /** The drum between the two, which is seen only as he draws himself up. */
 export const drum: Glass = [
   {
@@ -518,7 +547,7 @@ export const puff: Glass = [
 ]
 
 /** The boards that he has gone through, before his belly. */
-const HOLE = [-122, -104, -66, -40, 4, 44, 72, 108, 124]
+const HOLE = [-136, -112, -70, -40, 4, 44, 76, 116, 138]
 export const splinters: Glass = HOLE.slice(1).map((right, i) => {
   const left = HOLE[i]
   const [high, lean] = [[50, 38, 58, 34, 52, 36, 60, 46][i], i < 4 ? -12 : 12]
