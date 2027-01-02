@@ -94,7 +94,7 @@ describe("a common foe that has struck", () => {
 
 describe("a common foe that loses its patience", () => {
   const AWAY = 200
-  /** In how many steps it warns of its first attack. */
+  /** In how many steps it warns of its next attack. */
   const warnsAfter = (
     name: FoeName,
     { away = AWAY, ...change }: Partial<Foe> & { away?: number } = {},
@@ -102,7 +102,7 @@ describe("a common foe that loses its patience", () => {
     const run = newRun()
     const { hero } = run
     const foe = createFoe(name, 1, hero.x + away, hero.y)
-    Object.assign(foe, change)
+    Object.assign(foe, { strikes: 1 }, change)
     run.rooms[run.at].foes = [foe]
     const began = run.step
     play(run, {}, 300, () => foe.mood === "windup")

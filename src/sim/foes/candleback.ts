@@ -6,7 +6,7 @@ import {
   isProvoked,
   type Part,
   patrol,
-  seesHeroAhead,
+  noticesHero,
   setMood,
   turnToHero,
 } from "./foe"
@@ -19,6 +19,8 @@ const CHARGE_SPEED = 12
 const SIGHT = 620
 /** It notices, rears up with its wing cases open, and comes down with its horn ahead. */
 export const REARS_AT = 10
+/** It backs up this fast, for a run-up, but never so far that it is out of sight. */
+const BACKS_UP = 2
 export const DROPS_AT = 52
 export const WINDUP_STEPS = 66
 const CHARGE_STEPS = 60
@@ -124,18 +126,15 @@ export const candleback: FoeKind = {
         foe.attack = ""
         turnBackAtOthers(foe, run)
         patrol(foe, grid, standsFor(foe) > 0 ? 0 : PATROL_SPEED)
-        if (isProvoked(foe)) {
-          turnToHero(foe, run)
-          setMood(foe, "windup")
-          break
-        }
-        if (seesHeroAhead(foe, run, SIGHT)) setMood(foe, "windup")
+        if (isProvoked(foe)) turnToHero(foe, run)
+        else if (!noticesHero(foe, run, SIGHT)) break
+        setMood(foe, "windup")
         break
       case "windup":
         // It steps back a little as it rears up.
         foe.vx =
-          foe.moodSteps >= REARS_AT && foe.moodSteps < DROPS_AT - 12
-            ? -foe.facing
+          foe.moodSteps >= REARS_AT && foe.moodSteps < DROPS_AT - 4
+            ? -foe.facing * BACKS_UP
             : 0
         if (isLedgeAhead(foe, grid, foe.facing > 0 ? -1 : 1)) foe.vx = 0
         if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")

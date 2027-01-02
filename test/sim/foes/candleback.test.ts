@@ -58,10 +58,12 @@ describe("the candleback beetle", () => {
     playUntil(run, () => mood(run) === "windup")
     const from = beetleOf(run).x
     playUntil(run, () => mood(run) === "strike")
-    expect(Math.abs(beetleOf(run).x - from)).toBeLessThan(CELL)
+    // It only backs up, for a run-up.
+    const begins = beetleOf(run).x
+    expect(begins).toBeGreaterThanOrEqual(from)
     // The hero jumps up out of the way.
     play(run, { jump: true }, 12)
-    expect(beetleOf(run).x).toBeLessThan(from - CELL)
+    expect(beetleOf(run).x).toBeLessThan(begins - CELL)
     playUntil(run, () => mood(run) === "rest")
     playUntil(run, () => mood(run) === "idle")
   })

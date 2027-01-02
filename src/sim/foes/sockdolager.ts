@@ -21,7 +21,7 @@ const NOTICES = 14 * CELL
 /** It would like this much air between it and the hero, but not so far from home. */
 const ASIDE = 6.5 * CELL
 const LEASH = 9 * CELL
-const IDLE_STEPS = 84
+const IDLE_STEPS = 50
 /** It starts, and then takes its gulps of air, until it has all of it. */
 export const SOCK_STARTS = 10
 export const SOCK_FULL = 48
@@ -122,6 +122,7 @@ export const sockdolager: FoeKind = {
   weight: 1.1,
   touch: 10,
   flies: true,
+  shies: 6,
   gold: 12,
   // Those that it blows at a hero, and one that minds who is up in the air.
   oneAtATime: true,
@@ -138,6 +139,9 @@ export const sockdolager: FoeKind = {
   softness: ({ attack }) => (attack === EMPTIED ? 1.7 : 1),
   onHit(foe, run) {
     if (foe.mood !== "windup" && foe.mood !== "strike") return
+    // There is nothing to let out yet.
+    const isFilling = foe.mood === "windup" && foe.moodSteps < SOCK_FULL
+    if (isFilling && !foe.bond) return
     foe.attack = EMPTIED
     const { x, y, height } = foe
     run.events.push({

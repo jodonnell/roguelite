@@ -68,7 +68,7 @@ describe("the dingle", () => {
       const others = foes.filter(
         ({ mood, moodSteps, y }) =>
           mood === "idle" &&
-          moodSteps > WINDUP_STEPS / 2 &&
+          moodSteps > 2 * WINDUP_STEPS &&
           y < one.y + 2 * CELL,
       )
       for (const { x } of others) {

@@ -4,13 +4,13 @@ import type { Run } from "./state"
 import { kindOf } from "./stepFoes"
 
 /**
- * How near the picture is to the hero: 2 is the usual way. The others are there to compare:
- * 0 is as it was at first, 1 a little nearer, and 3 very near. Nobody attacks from where it isn't seen, so
- * the rules have to know of it.
+ * How near the picture is to the hero: 1 is the usual way. The others are there to compare:
+ * 0 is as it was at first, 2 is nearer, and 3 very near. Nobody attacks from where it isn't
+ * seen, so the rules have to know of it.
  */
 export type Near = 0 | 1 | 2 | 3
 /** How near it is, if nobody asks for anything else. */
-export const USUAL_NEAR: Near = 2
+export const USUAL_NEAR: Near = 1
 export const nearOf = ({ near }: Pick<Run, "near">): Near => near ?? USUAL_NEAR
 
 /**
@@ -71,12 +71,23 @@ export const isFoeInSight = (foe: Foe, run: Run): boolean => {
 /** Whoever comes into sight looks for so long first: by then the camera has come too. */
 export const LOOKS_STEPS = 30
 
-/** To be called in every step, for each foe. */
+/**
+ * To be called in every step, for each foe. Who is gone from sight for a moment looks for no
+ * longer than that when it is back.
+ */
 export const lookAtHero = (foe: Foe, run: Run) => {
-  foe.looks = isFoeInSight(foe, run) ? Math.max(0, foe.looks - 1) : LOOKS_STEPS
+  foe.looks = isFoeInSight(foe, run)
+    ? Math.max(0, foe.looks - 1)
+    : Math.min(LOOKS_STEPS, foe.looks + 1)
 }
 
-/** Whether it has been in sight for a while, and so may wind up, or strike after that. */
+/**
+ * Whether it is in sight, or was a moment ago, and so may wind up: the camera comes while it
+ * does, long before it strikes.
+ */
+export const isSeen = ({ looks }: Foe): boolean => looks < LOOKS_STEPS
+
+/** Whether it has been in sight for a while, and so may strike. */
 export const hasLooked = ({ looks }: Foe): boolean => looks === 0
 
 /** Whether all of what stands there is seen, down to its feet. */

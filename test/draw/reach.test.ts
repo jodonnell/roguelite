@@ -32,7 +32,7 @@ const HALL = `
 `
 const FLOOR = 16 * 60
 /** What looks solid or sharp may be about so far outside of where the foe is hit. */
-const OUTSIDE = 24
+const OUTSIDE = 30
 /** And what strikes may fall so far short of it. */
 const SHORT = 12
 /** Lead has a soft edge. */

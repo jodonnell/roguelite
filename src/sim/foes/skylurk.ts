@@ -25,8 +25,11 @@ const LEASH = 10 * CELL
 const CREEP_SPEED = 2.6
 const HAUL_SPEED = 4
 const ACCELERATION = 0.1
-/** It opens when it is so exactly over the hero. */
+/** It turns to who is so far beside it. */
 const OVER = 34
+/** It begins this far beside the hero, and glides over it until its shutters stand open. */
+const BEGINS = 3 * CELL
+const GLIDE_SPEED = 4.4
 /** Out of breath it sags to here, where a jump and a blow get to it. */
 const SAGS_TO = 3.2 * CELL
 const SAG_SPEED = 5
@@ -159,7 +162,7 @@ const creep = (foe: Foe, run: Run) => {
   foe.vy = clamp((y - foe.y) / 8, -HAUL_SPEED, HAUL_SPEED)
   if (Math.abs(hero.x - foe.x) > OVER) foe.facing = hero.x < foe.x ? -1 : 1
   const isOver =
-    Math.abs(hero.x - foe.x) < OVER && hero.y - hero.height / 4 > foe.y
+    Math.abs(hero.x - foe.x) < BEGINS && hero.y - hero.height / 4 > foe.y
   const isSet = Math.abs(y - foe.y) < CELL / 2
   const isLit = hero.y <= floorUnderIt(grid, foe) + 2
   if (isNear && isOver && isSet && isLit && foe.moodSteps > IDLE_STEPS) {
@@ -200,7 +203,8 @@ export const skylurk: FoeKind = {
       : null,
   onHit(foe, run) {
     stayDown(foe)
-    if (foe.mood !== "windup") return
+    // Its shutters are still shut.
+    if (foe.mood !== "windup" || foe.moodSteps < FLINGS_AT) return
     foe.attack = "poked"
     const { x, y } = foe
     run.events.push({ type: "antic", foe: "skylurk", what: "blinks", x, y })
@@ -213,7 +217,9 @@ export const skylurk: FoeKind = {
         creep(foe, run)
         break
       case "windup":
-        foe.vx *= 0.7
+        if (foe.moodSteps < FLINGS_AT)
+          foe.vx = clamp((run.hero.x - foe.x) / 8, -GLIDE_SPEED, GLIDE_SPEED)
+        else foe.vx *= 0.7
         foe.vy = 0
         if (foe.moodSteps >= OPEN_AT) drawUp(foe, run)
         if (foe.moodSteps >= SNAPS_AT) setMood(foe, "strike")

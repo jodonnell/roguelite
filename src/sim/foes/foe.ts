@@ -43,7 +43,7 @@ export type Foe = Body & {
   mood: Mood
   /** For how many steps it has been in this mood. */
   moodSteps: number
-  /** How often it has struck: see `isEager`. */
+  /** How often it has struck. */
   strikes: number
   /** Which attack its mood belongs to, if it has more than one. */
   attack: string
@@ -65,6 +65,8 @@ export type Foe = Body & {
   /** Where it has taken aim: the way there, one long. */
   aimX: number
   aimY: number
+  /** How fast a blow still shoves it along while it goes on with what it does. */
+  shoved?: number
   /** Steps for which a blow keeps it from doing anything. */
   stunSteps: number
   /** For how long nothing that rolls or burns by itself hits it again: see `bumpFoe`. */
@@ -87,8 +89,6 @@ export type Foe = Body & {
   hitWall: boolean
   /** In flour, a step takes it two: this far it has yet to go in the second. */
   lag?: Readonly<{ x: number; y: number }> | null
-  /** For how many steps blows have had it reel since it last struck. */
-  reeled: number
   /** For how many steps it has waited for its turn to attack: see `turns.ts`. */
   waited: number
   /** For how many steps it still looks before it begins anything: see `sight.ts`. */
@@ -240,6 +240,8 @@ export type FoeKind = Readonly<{
   hangs?: boolean
   /** The part of its gold that a hero loses when this touches it. */
   steals?: number
+  /** It likes to fight from afar: as it winds up it flies back from the hero this fast. */
+  shies?: number
   /** It steals again and again. Others flee with what they have. */
   isGreedy?: boolean
   /** Its strike harms nobody, but helps the others: it needs no turn for it. */
@@ -285,11 +287,6 @@ export type FoeKind = Readonly<{
   softness?: (foe: Foe) => number
   /** How a lord lies open now, if it does: see `opening.ts`. */
   opening?: (foe: Foe, run: Run) => Opening | null
-  /**
-   * No blow stops its very first wind-up, though each hurts it. Later ones do stop it.
-   * Only for a few: that a blow breaks off an attack is what most heroes live by.
-   */
-  isEager?: boolean
   /** What a blow that got through does beside hurting it. Its mood is still as it was. */
   onHit?: (foe: Foe, run: Run, direction: Direction) => void
   /** What a blow that has hit it does to it besides, as with nothing else. */
@@ -318,9 +315,7 @@ export const foeWith = (
 export const setMood = (foe: Foe, mood: Mood) => {
   foe.mood = mood
   foe.moodSteps = 0
-  if (mood !== "strike") return
-  foe.strikes += 1
-  foe.reeled = 0
+  if (mood === "strike") foe.strikes += 1
 }
 
 /**
@@ -373,6 +368,15 @@ export const patrol = (foe: Foe, grid: Grid, speed: number) => {
     foe.facing = foe.facing > 0 ? -1 : 1
   }
   foe.vx = foe.facing * speed
+}
+
+/** Turns to the hero if it is so near on its floor, also behind it. Tells whether it is. */
+export const noticesHero = (foe: Foe, run: Run, reach: number): boolean => {
+  const { facing } = foe
+  turnToHero(foe, run)
+  if (seesHeroAhead(foe, run, reach)) return true
+  foe.facing = facing
+  return false
 }
 
 /**

@@ -69,7 +69,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
       keys: ["spell"],
       row: "...@.c...",
       isFight: true,
-      beats: [[62], [44, "spell"], [3, "spell", "attack"], [60]],
+      beats: [[90], [44, "spell"], [3, "spell", "attack"], [60]],
       deeds: ["ring", "caught"],
     },
   },

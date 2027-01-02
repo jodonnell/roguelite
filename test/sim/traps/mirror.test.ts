@@ -69,6 +69,8 @@ describe("the mirror", () => {
     for (const [here, there] of [judges, judges.toReversed()]) {
       const { health } = there
       run.hero.safeSteps = 1e6
+      for (const judge of judges)
+        Object.assign(judge, { mood: "rest", moodSteps: -1000 })
       putHero(run, here.x - 1.5 * CELL, here.y)
       run.hero.facing = 1
       play(run, { attack: true }, 4)
