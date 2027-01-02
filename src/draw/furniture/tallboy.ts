@@ -340,7 +340,10 @@ export const tallboy: FurnitureLook = {
         flash = Math.max(0, flash - 1)
         heights.step(run)
         const lord = lordIn(run)
-        if (lord && lord.health < health - 0.01) flash = FLASH_STEPS
+        if (lord && lord.health < health - 0.01) {
+          flash = FLASH_STEPS
+          if (now.at >= 4) head.poke(now.at)
+        }
         health = lord?.health ?? health
         beat = beatOf(lord)
         plight = plightOf(lord, now, did)

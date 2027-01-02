@@ -151,8 +151,8 @@ export const insomniarch: FoeGlass = {
     nearFore: { isLost: true, glass: fore },
   },
   poses: { idle: still, windup: still, strike: still, rest: still },
-  stirs({ foe, time }) {
-    const pose = bodyOf(foe).step(foe, time)
+  stirs({ foe, time, flung }) {
+    const pose = bodyOf(foe).step(foe, time, flung)
     return foe.cracks > 0 ? { ...pose, crown: NO } : pose
   },
   splinters: [GOWN, BRASS, CAP, BEARD, "#ffd878"],

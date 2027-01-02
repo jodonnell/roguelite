@@ -13,6 +13,7 @@ import { clamp01, mix, smooth } from "../between"
 import { createPoser } from "../pose"
 import { createSpring } from "../spring"
 import { isEnding, selfOf } from "./lastBreath"
+import type { Flung } from "./flung"
 import { aimOf, CALM, LAST_BELL, type Stance } from "./tollcrabActs"
 
 /*
@@ -171,6 +172,7 @@ type Moment = Readonly<{
   walked: number
   ahead: number
   down: number
+  flung: Flung
 }>
 
 /** A streak from where something is to where it has just been. */
@@ -233,7 +235,22 @@ const lastClawsOf = (foe: Foe) => {
   ]
 }
 
-export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
+/** It ducks on its legs, its stalks whip after it, and its bell lifts off its back. */
+const takesIt = (pose: Stance, flung: Flung) => {
+  const [now, soon, late] = [flung(), flung(2), flung(4)]
+  pose.x += now * 20
+  pose.y += Math.abs(now) * 16
+  pose.turn += now * 0.12
+  pose.bellY -= Math.abs(soon) * 22
+  pose.curlTurn += late * 0.2
+  pose.far += soon * 0.9
+  pose.near += late * 1.1
+  pose.farLong -= Math.abs(now) * 0.4
+  pose.nearLong -= Math.abs(now) * 0.4
+}
+
+export const moveCrab = (moment: Moment) => {
+  const { foe, time, walked, ahead, down, flung } = moment
   const { mood, attack, moodSteps, cracks, mind, facing } = foe
   const body = bodyOf(foe)
   const aim = aimOf(foe)
@@ -245,6 +262,7 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
       ease: aim.ease ?? smooth,
     }),
   }
+  takesIt(pose, flung)
   const beat = mood === "windup" ? beatOf(foe) : null
   const isCalm = mood === "idle"
   const isRunning = mood === "strike" && RUNS.includes(attack)

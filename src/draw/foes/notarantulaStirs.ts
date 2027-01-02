@@ -260,7 +260,7 @@ const goesUp = (foe: Foe) => {
   }
 }
 
-export const stirs: Stirs = ({ foe, time, ahead }) => {
+export const stirs: Stirs = ({ foe, time, ahead, flung }) => {
   const { attack, mood, moodSteps } = foe
   const body = bodyOf(foe)
   if (body.facing !== foe.facing) {
@@ -287,6 +287,13 @@ export const stirs: Stirs = ({ foe, time, ahead }) => {
   else if (isIdle) waits(act, time * (1 - Math.round(body.goes)))
   if (mood === "idle") stepsOn(act, body.walked, body.goes)
   turnsRound(act, body.sinceTurn)
+  // Her pens stay where they are. The rest of her goes, and her wig jumps off her head.
+  act.bodyX += flung() * 20
+  act.bodyY += Math.abs(flung()) * 9
+  act.bodyTurn += flung() * 0.1
+  act.headTurn += flung(2) * 0.24
+  act.near -= flung(3) * 0.5
+  act.far += flung(4) * 0.5
 
   const breathes = Math.sin(time / (isAsleep ? 30 : 22))
   act.bellyTall += breathes * (isAsleep ? 0.06 : 0.028)
@@ -373,7 +380,10 @@ export const stirs: Stirs = ({ foe, time, ahead }) => {
       y: act.headY + headY,
       turn: act.headTurn + (ahead > 1 ? 0.03 : 0),
     },
-    curls: { y: wig, turn: slipped * 0.14 + (isReeling ? 0.1 : 0) },
+    curls: {
+      y: wig - Math.abs(flung(2)) * 26,
+      turn: flung(3) * 0.2 + slipped * 0.14 + (isReeling ? 0.1 : 0),
+    },
     knot: { y: act.knot + headY * 0.5 },
     nearSpare: {
       y: act.knot + headY * 0.5,

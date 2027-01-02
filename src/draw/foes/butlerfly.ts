@@ -304,6 +304,15 @@ const stirs: Stirs = (moment) => {
   s.far = mix(s.far, 0.5, memory.empties)
   s.farFar = mix(s.farFar, 0.9, memory.empties)
   live(s, moment, memory)
+  // He bends like a reed, his wings fly open, and his moustache is the last to know.
+  const { flung } = moment
+  s.hipX += flung() * 9
+  s.lean += flung() * 0.2
+  s.head += flung(2) * 0.34
+  s.whisker += Math.abs(flung(3)) * 0.9
+  s.feeler += flung(4) * 0.9
+  s.brow += Math.abs(flung()) * 0.8
+  s.open += Math.abs(flung(1)) * (s.cloak > 0.5 ? 0 : 0.4)
   const pose = lay(s, foe)
 
   const isStriking = mood === "strike"
@@ -395,7 +404,8 @@ const eyesOf = ({ mood, attack, moodSteps }: Foe) => {
   if (mood === "windup") return moodSteps < 9 ? "wide" : "angry"
   if (mood === "strike") return "angry"
   if (mood === "idle") {
-    if (attack === "wake") return moodSteps > 60 ? "idle" : moodSteps > 34 ? "wide" : "shut"
+    if (attack === "wake")
+      return moodSteps > 60 ? "idle" : moodSteps > 34 ? "wide" : "shut"
     return attack === "crack" ? "wide" : "idle"
   }
   if (attack === "breath") return moodSteps > 138 ? "calm" : "idle"

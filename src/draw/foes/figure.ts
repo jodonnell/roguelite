@@ -24,6 +24,7 @@ import { createSpring } from "../spring"
 import { createSquash } from "../squash"
 import { bendAt, createSpine, includeBand, layBand, seatOn } from "./band"
 import { breakUp } from "./breaks/breakUp"
+import { createFlung, type Flung } from "./flung"
 import { comeApart } from "./comeApart"
 import {
   createEdges,
@@ -123,6 +124,8 @@ type Moment = Readonly<{
   /** Its speed. */
   ahead: number
   down: number
+  /** Where the last blow throws it. */
+  flung: Flung
 }>
 
 type KeyPose = Readonly<{
@@ -169,6 +172,8 @@ export type FoeGlass = Readonly<{
   poses: Readonly<Record<string, FoePose>>
   /** What moves all the time: added to the pose. */
   stirs?: (moment: Moment) => Pose
+  /** What a blow does to it, apart from a flash: added to the pose as well. */
+  flinches?: (flung: Flung) => Pose
   /** The light that it throws around it, and on the floor. */
   glow?: Glow
   /** How large that is, next to its body: less than 1 for a large one, which has no need of all. */
@@ -706,7 +711,7 @@ const splitName = (name: string) => {
 
 export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const { root, glow, joints, known } = joinParts(glass)
-  const { scale = SCALE, gives = 1, stirs, poses, acts } = glass
+  const { scale = SCALE, gives = 1, stirs, flinches, poses, acts } = glass
   const acting = (foe: Foe) => (acts ? { ...foe, attack: acts(foe) } : foe)
   let spill: ReturnType<typeof createSpill> | null = null
   let pool: ReturnType<typeof createSpill> | null = null
@@ -714,6 +719,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const targets = flatten(glass)
   const poser = createPoser<string>(targets.idle)
   const squash = createSquash()
+  const flung = createFlung()
   const tilt = createSpring(0, { stiffness: 0.2, damping: 0.74 })
   const time0 = (seed * 67) % BLINK_EVERY
   let time = time0
@@ -769,12 +775,14 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       ;(pose[part] ??= {})[place] = place === "turn" ? value * further : value
     }
     if (!stirs) return pose
-    const more = stirs({ foe, time, walked, ahead, down })
-    for (const [part, place] of Object.entries(more)) {
-      const sum = (pose[part] ??= {})
-      for (const name of places) {
-        const value = place[name]
-        if (value !== undefined) sum[name] = (sum[name] ?? 0) + value
+    const moment = { foe, time, walked, ahead, down, flung: flung.now }
+    for (const more of [stirs(moment), flinches?.(flung.now) ?? {}]) {
+      for (const [part, place] of Object.entries(more)) {
+        const sum = (pose[part] ??= {})
+        for (const name of places) {
+          const value = place[name]
+          if (value !== undefined) sum[name] = (sum[name] ?? 0) + value
+        }
       }
     }
     return pose
@@ -819,6 +827,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     }
     time += 1
     steps += 1
+    flung.step(foe.mood === "windup" || foe.mood === "strike")
     sinceTurn += 1
     flashSteps = Math.max(0, flashSteps - 1)
     fendSteps = Math.max(0, fendSteps - 1)
@@ -956,6 +965,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       squash.hit((isSmall ? -0.08 : -0.22) * soft)
       const away = direction * (facing || 1)
       tilt.kick(away * 0.09 * soft)
+      flung.hit(isSmall ? away * 0.4 : away)
       for (const joint of joints) joint.kick(-away * 0.12)
     },
     fend(direction, isFlashing) {

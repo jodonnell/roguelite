@@ -51,8 +51,30 @@ const endOf = (kind: LordName, room: RoomName, part?: number): Scene =>
     },
   })
 
+/** Awake, and with nothing in mind, it takes a blow. */
+const hitOf = (kind: LordName, room: RoomName, part?: number): Scene =>
+  inRoom({
+    room,
+    part,
+    ...OF_BOSS,
+    column: 13,
+    skips: 110,
+    steps: 60,
+    before(run) {
+      const [first] = run.rooms[run.at].foes.filter((foe) => foe.kind === kind)
+      first.safeSteps = 0
+      Object.assign(run.hero, {
+        x: first.x - first.width / 2 - 50,
+        facing: 1,
+        safeSteps: 99,
+      })
+    },
+    press: (at) => ({ attack: at >= 4 && at < 7 }),
+  })
+
 const bossesFilms = Object.fromEntries(
   bosses.flatMap(([kind, room, part]) => [
+    [`boss-hit-${kind}`, () => hitOf(kind, room, part)],
     [
       `boss-comes-${kind}`,
       () =>

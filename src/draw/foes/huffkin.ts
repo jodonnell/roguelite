@@ -156,7 +156,7 @@ export const huffkin: FoeGlass = {
     coil: { on: "body", at: [-72, -66], hops: 0.15, glass: coil },
   },
   poses,
-  stirs({ foe, time, walked }) {
+  stirs({ foe, time, walked, flung }) {
     const { mood, attack, moodSteps, isAlone } = foe
     const look = `${mood} ${attack}`
     const isUp = isOnPipe(foe)
@@ -237,7 +237,10 @@ export const huffkin: FoeGlass = {
     })()
 
     const { shape, hat, hatTurn } = breathe(foe, more)
-    const { tall, bend } = shape
+    // A blow squeezes a puff out of him: he folds, his hat hops, his moustache stands up.
+    const squeezed = Math.abs(flung())
+    const tall = Math.max(-0.9, shape.tall - squeezed * 0.24)
+    const bend = shape.bend + flung(1) * 0.45
     const long = LEATHER * (1 + tall)
     // As much leather as there was: what is pressed gets wider, and what is pulled thin.
     const wide = shape.wide - tall * 0.1
@@ -300,7 +303,7 @@ export const huffkin: FoeGlass = {
       tiara: { ...hiddenUnless(isAlone), turn: 0.18 },
       weight: {
         x: (isAlone ? -26 : 0) - roll * (isWalking ? 5 : 0),
-        y: -hat - tips * 9 - hatAfter(foe) * 190,
+        y: -Math.abs(flung(2)) * 30 - hat - tips * 9 - hatAfter(foe) * 190,
         turn: hatTurn + hat * 0.006 - tips * 0.3,
       },
       coil: hiddenUnless(foe.brings === "rope" && !isInUse(foe)),

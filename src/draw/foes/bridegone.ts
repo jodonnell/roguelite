@@ -1112,6 +1112,19 @@ const HANGS = [DOWN + 0.1, DOWN + 0.24, DOWN + 0.44] as const
  * ball with two wings, and bent over a string. His hat jumps before he lets go.
  */
 export const bridegone: FoeGlass = {
+  /** His hat stays where it was for a moment, and his hands are up before he knows why. */
+  flinches: (flung) => ({
+    body: { turn: flung() * 0.22 },
+    back: { turn: flung() * 0.22 },
+    head: { turn: flung(2) * 0.3 },
+    hat: { y: -Math.abs(flung(3)) * 34, turn: -flung(4) * 0.5 },
+    flower: { turn: flung(3) * 1.1 },
+    whiskers: { y: -Math.abs(flung(2)) * 5 },
+    nearArm: { turn: -Math.abs(flung(1)) * 0.9 },
+    farArm: { turn: -Math.abs(flung(2)) * 1.1 },
+    nearTail: { turn: flung(4) * 0.5 },
+    farTail: { turn: flung(5) * 0.5 },
+  }),
   scale: SCALE,
   scatters: 2,
   gives: 0.8,

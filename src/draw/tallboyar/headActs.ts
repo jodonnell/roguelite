@@ -391,6 +391,26 @@ export const createHead = () => {
     ],
     /** In front of it. */
     front: [licks, knobs.view],
+    /** A poke at one of his eyes, or at his nose, which is worse. */
+    poke(at: number) {
+      const isNose = at === 6
+      const isLeft = at === 4
+      const [own, other] = isLeft
+        ? ([springs.leftBrow, springs.rightBrow] as const)
+        : ([springs.rightBrow, springs.leftBrow] as const)
+      springs.hop.kick(isNose ? -24 : -17)
+      springs.tilt.kick(isNose ? 0 : isLeft ? 0.045 : -0.045)
+      springs.curls.kick(isNose ? 0.2 : 0.11)
+      springs.lifts.kick(9)
+      // The poked eye is screwed up, and the other can't believe it.
+      own.kick(isNose ? -16 : 15)
+      other.kick(-20)
+      if (isNose) {
+        springs.nose.kick(0.2)
+        springs.tongue.kick(0.3)
+      } else springs[isLeft ? "leftLid" : "rightLid"].set(SHUT)
+      springs.pupils.set(0.45)
+    },
     step(moment: HeadMoment) {
       const { beat, plight, tall } = moment
       const mien = mienOf(moment)

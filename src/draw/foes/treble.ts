@@ -253,6 +253,17 @@ const SHOULDER = { x: 41, y: -76 }
 
 /** A tall tin organ pipe, with a tiara, and her nose in the air. */
 export const treble: FoeGlass = {
+  /** Tin rings: she quivers from her hem to her tiara, and both hands fly up. */
+  flinches: (flung) => ({
+    hips: { x: flung() * 10 },
+    body: { turn: flung() * 0.16 },
+    head: { turn: flung(2) * 0.3, y: -Math.abs(flung(1)) * 7 },
+    tiara: { y: -Math.abs(flung(3)) * 24, turn: flung(4) * 0.5 },
+    stole: { turn: flung(4) * 0.5 },
+    skirt: { turn: flung(3) * -0.1 },
+    frontArm: { turn: -Math.abs(flung(1)) * 0.8 },
+    backArm: { turn: Math.abs(flung(2)) * 0.8 },
+  }),
   scale: SCALE,
   scatters: 2,
   gives: 0.7,
