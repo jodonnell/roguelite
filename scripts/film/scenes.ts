@@ -1,3 +1,4 @@
+import { alphabiteFilms } from "./alphabite"
 import { anglerFilms } from "./angler"
 import { armsFilms } from "./arms"
 import { bargainScenes } from "./bargains"
@@ -115,6 +116,7 @@ export type { Scene }
  * list: `stage.ts` has what they begin with.
  */
 export const scenes: Readonly<Record<string, () => Scene>> = {
+  ...alphabiteFilms,
   ...anglerFilms,
   ...answerFilms,
   ...bargainScenes,

@@ -46,6 +46,8 @@ type Dash = Readonly<{
   step: (now: Moving) => void
   /** It falls and lands, as when it runs. If not, `step` alone says how it moves. */
   falls?: boolean
+  /** Its knack says at each step which way it goes. */
+  isSteered?: boolean
   /** In each step of the dash, for what it hits on its way. */
   strike?: (run: Run) => void
 }>

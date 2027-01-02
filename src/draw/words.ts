@@ -20,7 +20,7 @@ const resizers = new Map<Text, (() => void)[]>()
 
 /** Words below this are lifted towards it, to be read on a TV from the sofa. */
 const FAR_SIZE = 32
-const LIFT = 0.4
+const LIFT = 0.65
 
 /** The size of words that would be this large. Those that are large stay so. */
 export const sizeOfWords = (size: number): number => {

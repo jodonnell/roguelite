@@ -9,7 +9,7 @@ import { LOOP_ASIDE, SIGNED } from "@/src/sim/furniture/signHere"
 import { dripOf, FULL_GROWN, GROWS_FOR } from "@/src/sim/furniture/thirstyPot"
 import { CELL } from "@/src/sim/grid"
 import { WISH_FALLS } from "@/src/sim/furniture/wishStar"
-import { createHero } from "@/src/sim/hero"
+import { createHero, LATE_STEPS } from "@/src/sim/hero"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { createLore } from "@/src/sim/hidden/lore"
 import type { Input } from "@/src/sim/input"
@@ -327,7 +327,7 @@ describe("the end of a sentence", () => {
   it("comes back if nobody minds, and all is as it was", () => {
     const { run, piece } = hallWith("fullStop")
     goBeside(run, piece.homeX + STOP.aside, -1)
-    const events = press(run, { attack: true }, 1)
+    const events = press(run, { attack: true }, LATE_STEPS)
     walkTo(run, piece.homeX - 6 * CELL)
     events.push(...play(run, {}, WRITES_FOR))
     expect(told(events, "fullStop", "stops")).toBe(true)

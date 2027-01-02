@@ -6,7 +6,8 @@ import { INK } from "./look"
 
 type ThreadsView = Readonly<{ view: Container; draw: (run: Run) => void }>
 
-const DANGER = "#ff3a1e"
+/** Her own thread, as her tassel is made of. */
+const GOLD = "#e8a93a"
 const STITCH = 26
 const GAP = 16
 /** All of the way is sewn after this part of the wind-up. */
@@ -93,8 +94,8 @@ export const createThreadsView = (): ThreadsView => {
     }
     for (const { color, width } of [
       { color: INK, width: 13 },
-      { color: DANGER, width: 7.5 },
-      { color: "#ffb08a", width: 2 },
+      { color: GOLD, width: 7.5 },
+      { color: "#fff0c4", width: 2 },
     ]) {
       for (const [first, ...rest] of stitches) {
         thread.moveTo(first.x, first.y)

@@ -27,65 +27,99 @@ const scratch = (
     noise(synth, { from, to: from * 1.35, ...stroke })
   }
 }
-/** She reads it out, and behind her one hears what it is. */
+/** So many of her pens are put down anew, as she draws herself together. */
+const steps = (synth: Synth, count: number, seconds: number, after = 0) => {
+  for (const at of beats(count, seconds)) {
+    click(synth, { pitch: vary(820, 0.2), after: after + at, loud: 0.22 })
+  }
+}
+/** She has an idea. So every attack of hers begins. */
+const starts = (synth: Synth) => {
+  squeak(synth, { from: 520, to: 860, length: 0.07, loud: 0.2 })
+  steps(synth, 3, 0.1, 0.06)
+}
+/** One pull at her thread, as heavy as what hangs on it. */
+const pull = (synth: Synth, after: number, from: number, loud = 0.3) => {
+  const shape = { after, attack: 0.16, length: 0.1, loud }
+  creak(synth, { from, to: from * 1.35, ...shape })
+}
+/** It gets higher until she lets go, and so one hears how long there still is. */
+const strains = (synth: Synth, from: number, after: number, until: number) => {
+  const shape = { attack: until - after - 0.08, length: 0.08, loud: 0.14 }
+  tone(synth, { from, to: from * 2.6, after, ...shape })
+}
+
+/** Each goes with what she does meanwhile, and lasts for as long. */
 const WINDUPS: Sounds = {
-  /** A chain runs, pipes groan, and it drips from high up. */
+  /** Hand over hand, and it drips from high up. Then all of her hangs on it. */
   bath(synth) {
-    creak(synth, { from: 92, to: 148, attack: 0.5, length: 0.34, loud: 0.3 })
-    for (const [i, after] of [0.06, 0.36, 0.62, 0.84].entries()) {
+    starts(synth)
+    for (const [i, after] of [0.16, 0.46, 0.76].entries()) {
+      pull(synth, after, 92 + i * 16)
       const from = 380 + i * 90
-      gulp(synth, { from, to: from * 2.1, after, length: 0.1, loud: 0.34 })
+      const drop = { after: after + 0.14, length: 0.1, loud: 0.3 }
+      gulp(synth, { from, to: from * 2.1, ...drop })
     }
+    creak(synth, { from: 130, to: 210, after: 1, attack: 0.36, length: 0.1, loud: 0.3 }) // prettier-ignore
   },
-  /** Something heavy is rolled up to the line, and its fringe brushes along. */
+  /** She scrapes over the floor as a bull does, and snorts. */
   carpet(synth) {
-    for (const [i, after] of [0, 0.24, 0.48, 0.66].entries()) {
-      thump(later(synth, after), 92 + i * 16, 0.34, 0.12)
-      const brush = { after, attack: 0.06, length: 0.12, loud: 0.24, q: 1.2 }
-      noise(synth, { from: 420 + i * 120, to: 760 + i * 150, ...brush })
+    starts(synth)
+    for (const [i, after] of [0.28, 0.57, 0.85].entries()) {
+      const brush = { after, attack: 0.13, length: 0.06, loud: 0.34, q: 1.4 }
+      noise(synth, { from: 900 + i * 120, to: 340, ...brush })
+      click(synth, { pitch: 620, after: after + 0.2, loud: 0.24 })
     }
+    breath(synth, { from: 420, to: 240, after: 0.5, length: 0.14, loud: 0.3 })
+    strains(synth, 120, 0.7, 1.28)
   },
-  /** It doesn't say much. It means it. */
+  /** It growls, and then she hisses. */
   cat(synth) {
-    const growl = { attack: 0.3, length: 0.46, loud: 0.26, cutoff: 900 }
-    tone(synth, { type: "sawtooth", from: 116, to: 185, ...growl })
-    const hiss = { after: 0.36, attack: 0.16, length: 0.24, loud: 0.2, q: 1 }
-    noise(synth, { from: 2600, to: 4200, ...hiss })
+    starts(synth)
+    const growl = { attack: 0.5, length: 0.3, loud: 0.26, cutoff: 900 }
+    tone(synth, { type: "sawtooth", from: 104, to: 190, after: 0.1, ...growl })
+    const hiss = { after: 0.66, attack: 0.44, length: 0.16, loud: 0.26, q: 1 }
+    noise(synth, { from: 2300, to: 4600, ...hiss })
   },
-  /** All of it: the chain, the roll and the growl, one on top of the other. */
+  /** All of it, one after the other, as she goes through it. */
   all(synth) {
-    WINDUPS.bath(synth)
-    WINDUPS.carpet(later(synth, 0.7))
-    WINDUPS.cat(later(synth, 1.4))
-    tone(synth, { from: 110, to: 330, attack: 2, length: 0.4, loud: 0.16 })
+    starts(synth)
+    for (const [i, after] of [0.16, 0.46, 0.72].entries()) {
+      pull(synth, after, 92 + i * 16)
+    }
+    for (const after of [0.98, 1.26]) {
+      const brush = { after, attack: 0.13, length: 0.06, loud: 0.34, q: 1.4 }
+      noise(synth, { from: 1000, to: 340, ...brush })
+    }
+    const hiss = { after: 1.54, attack: 0.36, length: 0.2, loud: 0.22, q: 1 }
+    noise(synth, { from: 2300, to: 4200, ...hiss })
+    strains(synth, 110, 1.5, 2.9)
   },
-  /** Both nibs scrape up along each other. */
+  /** Up she goes, and ink runs down into both nibs. */
   stab(synth) {
-    scratch(synth, 5, 0.5, 0.26)
-    tone(synth, { from: 330, to: 880, attack: 0.6, length: 0.14, loud: 0.16 })
+    starts(synth)
+    creak(synth, { from: 150, to: 260, after: 0.14, attack: 0.26, length: 0.1, loud: 0.26 }) // prettier-ignore
+    for (const [i, after] of [0.46, 0.6, 0.72].entries()) {
+      gulp(synth, { from: 300 + i * 70, to: 560 + i * 120, after, loud: 0.24 })
+    }
+    strains(synth, 330, 0.4, 1.08)
   },
-  /** The same, and one hears that there is more of it. */
+  /** Both nibs scrape back over the floor, and further back. */
   sign(synth) {
-    scratch(synth, 9, 0.6, 0.28)
-    for (const after of [0.1, 0.3, 0.5]) {
-      click(synth, { pitch: 1500, after, loud: 0.3 })
-    }
-    tone(synth, { from: 260, to: 990, attack: 0.66, length: 0.14, loud: 0.18 })
+    starts(synth)
+    scratch(later(synth, 0.16), 9, 0.7, 0.28)
+    creak(synth, { from: 210, to: 120, after: 0.2, attack: 0.7, length: 0.12, loud: 0.26 }) // prettier-ignore
+    strains(synth, 240, 0.4, 1.18)
   },
-  /** Her thread is wound up, creak by creak, and then it is still. */
+  /** She gets down. Then up her thread, creak by creak, and there she is still. */
   stamp(synth) {
-    for (const [i, after] of beats(6, 0.8).entries()) {
-      const from = 180 + i * 44
-      creak(synth, {
-        from,
-        to: from * 1.3,
-        after,
-        attack: 0.05,
-        length: 0.08,
-        loud: 0.24,
-      })
+    starts(synth)
+    breath(synth, { from: 300, to: 620, after: 0.14, length: 0.14, loud: 0.26 })
+    flap(synth, { pitch: 760, after: 0.43, loud: 0.34 })
+    for (const [i, after] of beats(4, 0.4).entries()) {
+      pull(later(synth, 0.46), after, 180 + i * 50, 0.22)
     }
-    tone(synth, { from: 220, to: 620, attack: 0.9, length: 0.3, loud: 0.12 })
+    strains(synth, 200, 0.95, 1.55)
   },
 }
 
@@ -134,6 +168,12 @@ const delighted = (synth: Synth, after = 0.14) => {
 }
 
 const ANTICS: Sounds = {
+  /** The pens in her wig stand up: so long before each blow, whichever it is. */
+  "pricks up"(synth) {
+    click(synth, { pitch: 1900, loud: 0.42 })
+    click(synth, { pitch: 2300, after: 0.05, loud: 0.42 })
+    bar(synth, { pitch: 1568, after: 0.05, length: 0.14, loud: 0.3 })
+  },
   /** All four pairs of spectacles, one after the other. */
   "looks up"(synth) {
     for (const [i, after] of [0, 0.09, 0.18, 0.27].entries()) {
@@ -211,21 +251,9 @@ const ANTICS: Sounds = {
   },
 }
 
-/** She reads slowly: all that she reads out lasts so much longer than it says. */
-const SLOW: Readonly<Record<string, number>> = {
-  bath: 1.5,
-  carpet: 1.46,
-  cat: 1.42,
-}
-const SLOWLY = 1.12
-
 /** The boss: the notary of the family, who has read out everybody's last will. */
 export const notarantula: Partial<FoeVoice> = {
-  windup: (synth, attack) =>
-    WINDUPS[attack]?.({
-      ...synth,
-      pace: (SLOW[attack] ?? SLOWLY) * (synth.pace ?? 1),
-    }),
+  windup: (synth, attack) => WINDUPS[attack]?.(synth),
   strike: (synth, attack) => STRIKES[attack]?.(synth),
   antics: ANTICS,
   /** Wax, and a pen in it. */
