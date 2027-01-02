@@ -1,6 +1,8 @@
 import { Container } from "pixi.js"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
+import type { FoeName } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
+import { championGlasses } from "../champions"
 import { coronet } from "../champions/dress"
 import { GOLD, WHITE } from "../effects/look"
 import type { Tools } from "../effects/show"
@@ -12,6 +14,8 @@ import { createPart, preloadGlass } from "../glass/part"
  * The crown of a champion that has fallen: it is thrown up, turns in the light, rings
  * on the floor, and is gone.
  */
+
+type Fallen = Readonly<{ x: number; y: number; kind: FoeName }>
 
 type Crown = {
   view: Container
@@ -100,11 +104,8 @@ export const createCrowns = () => {
         return false
       })
     },
-    throwUp(
-      { x, y }: Readonly<{ x: number; y: number }>,
-      way: number,
-      own: Glass = crownGlass,
-    ) {
+    throwUp({ x, y, kind }: Fallen, way: number) {
+      const own = championGlasses[kind]?.crown ?? crownGlass
       const crown = new Container({ children: [createPart(own).view] })
       const [part] = crown.children
       part.y = LOW - footOf(own)

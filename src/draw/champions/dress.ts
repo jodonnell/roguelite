@@ -25,12 +25,8 @@ type Dress = Readonly<{
   parts: FoeGlass["parts"]
   /** These go on top of the poses of its kind, part by part. */
   poses?: Poses
-  /** These have nothing to do with what its kind does, and say how they go on. */
-  own?: Poses
   /** The part that it lifts to greet the hero. */
   crown: string
-  /** What is thrown up of it at the end, if that isn't the glass of its crown. */
-  prize?: Glass
   /** How large it is drawn, if not quite as much larger as it is. */
   fits?: number
   /** What moves all the time, if not as with its kind. */
@@ -102,16 +98,14 @@ const mergePoses = (plain: Poses, more: Poses): Poses =>
     }),
   )
 
-export const dress = (
+const dressUp = (
   kind: FoeName,
   {
     from,
     colors,
     parts,
     poses = {},
-    own,
     crown,
-    prize,
     fits = 1,
     stirs,
     glow,
@@ -136,23 +130,39 @@ export const dress = (
       },
     ]),
   )
-  const all = { ...recolored, ...parts }
-  const worn = all[crown]
   return {
     ...plain,
-    crown: prize ?? worn.glass ?? worn.looks?.idle,
     // It has more weight, and stands firmer.
     gives: 0.6 * (plain.gives ?? 1),
     scale: (plain.scale ?? 0.7) * (champions[kind]?.size ?? 1) * fits,
-    // That is thrown up as it falls, and nothing else is made of it.
-    parts: { ...all, [crown]: { ...worn, isLost: true } },
-    poses: {
-      ...mergePoses(plain.poses, { ...hailing(crown), ...poses }),
-      ...own,
-    },
+    parts: { ...recolored, ...parts },
+    poses: mergePoses(plain.poses, { ...hailing(crown), ...poses }),
     stirs: stirs ?? plain.stirs,
     glow: glow ?? plain.glow,
     splinters,
+  }
+}
+
+type Worn = Dress &
+  Readonly<{
+    /** These have nothing to do with what its kind does, and say how they go on. */
+    own?: Poses
+    /** What is thrown up of it at the end, if that isn't the glass of its crown. */
+    prize?: Glass
+  }>
+
+export const dress = (
+  kind: FoeName,
+  { own, prize, ...more }: Worn,
+): FoeGlass => {
+  const glass = dressUp(kind, more)
+  const crown = glass.parts[more.crown]
+  return {
+    ...glass,
+    crown: prize ?? crown.glass ?? crown.looks?.idle,
+    // That is thrown up as it falls, and nothing else is made of it.
+    parts: { ...glass.parts, [more.crown]: { ...crown, isLost: true } },
+    poses: { ...glass.poses, ...own },
   }
 }
 

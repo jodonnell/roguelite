@@ -139,8 +139,7 @@ export const falls = {
     const { x, y } = event
     const { name, isTwo } = champions[event.kind] ?? {}
     const colors = championGlasses[event.kind]?.splinters ?? GOLD
-    const own = championGlasses[event.kind]?.crown
-    crowns.throwUp(event, run.hero.x < x ? 1 : -1, own)
+    crowns.throwUp(event, run.hero.x < x ? 1 : -1)
     glow(event, 460, GOLD[0], 28)
     beams(event, 430, GOLD, 44)
     burst(event, {
