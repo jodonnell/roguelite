@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
+import { FLOP_AIMS } from "@/src/sim/foes/huffkin"
 import { isOpen } from "@/src/sim/foes/opening"
 import { createCloud } from "@/src/sim/flour"
 import { CELL } from "@/src/sim/grid"
@@ -37,11 +38,11 @@ const beginAsOne = (run: Run, attack: string, mood: Foe["mood"]) => {
 }
 
 describe("the pair quarrels", () => {
-  it("if his dust gets into her", () => {
+  it("if his dust gets into her, and nobody stands right before her", () => {
     const run = inFight()
     begin(run, "huffkin", "puffs", 20 * CELL)
     Object.assign(get(run, "treble"), {
-      x: 8 * CELL,
+      x: 4 * CELL,
       mood: "idle",
       attack: "ready",
     })
@@ -198,8 +199,10 @@ describe("whoever stays at the feet of one of the pair", () => {
   it.each(["huffkin", "treble"] as const)(
     "has them brawl if it is gone by then: %s",
     (kind) => {
-      const { run } = stay(kind)
-      play(run, {}, 2)
+      const { run, other } = stay(kind)
+      const isSettled = () =>
+        other.moodSteps > (kind === "treble" ? FLOP_AIMS : 1)
+      playUntil(run, isSettled)
       placeHero(run, 29 * CELL)
       playUntil(run, () => isQuarrel(run))
       expect(isUnhurt(run)).toBe(true)

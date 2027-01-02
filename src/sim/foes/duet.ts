@@ -53,7 +53,8 @@ export type Crowd = Readonly<{
   hasCaught: boolean
   /** With its last attack it came down on who was there. */
   hasCome: boolean
-  /** The hero is right under it, or in it. */
+  /** The hero is at its feet now, and right under it, or in it. */
+  isBeside: boolean
   isUnder: boolean
 }>
 
@@ -74,8 +75,6 @@ export const FLAT_STEPS = 100
 /** So near to its side one is at its feet, and it has had enough of that after so long. */
 const AT_FEET = 180
 const LINGERS = 40
-/** Who has been there for this long doesn't only pass by. */
-const CLOSE = 12
 /** After what has hit the hero, it only rests for so long. */
 const HIT_REST = 26
 const STAGGER_FREEZE = 12
@@ -299,6 +298,7 @@ const NOBODY: Crowd = {
   near: 0,
   was: 0,
   hasCaught: false,
+  isBeside: false,
   isUnder: false,
   hasCome: false,
 }
@@ -378,14 +378,15 @@ const noticeHero = (foe: Foe, run: Run) => {
     ...crowd,
     near: isBlind ? 0 : now,
     hasCaught: crowd.hasCaught || isCaught,
+    isBeside: isNear,
     isUnder: Math.abs(hero.x - foe.x) < (foe.width + hero.width) / 2,
   }
 }
 
-/** Whether it has had enough of who stands there. */
 /** What they send out only turns on one whom the hero isn't standing right before. */
-export const hasRoom = ({ crowd = NOBODY }: Foe) => crowd.near < CLOSE
+export const hasRoom = ({ crowd = NOBODY }: Foe) => !crowd.isBeside
 
+/** Whether it has had enough of who stands there. */
 const isCrowded = ({ crowd = NOBODY }: Foe) => crowd.near >= LINGERS
 
 /** He sneezes. */
@@ -452,7 +453,7 @@ export const isHarmless = ({ mood, attack, vy }: Foe) =>
   STANDING.includes(attack) ||
   (attack === "flop" && vy < 0)
 /** Whoever lies on the floor, brawls or is bound feels a blow so many times over. */
-const LIES_OPEN = 2.25
+const LIES_OPEN = 2.5
 export const softness = (foe: Foe) => (isOut(foe) ? LIES_OPEN : 1)
 
 /** Has nothing to do just now. */

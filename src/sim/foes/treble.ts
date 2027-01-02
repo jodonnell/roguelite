@@ -344,7 +344,7 @@ export const treble: FoeKind = {
   height: HEIGHT,
   health: HEALTH,
   weight: 40,
-  touch: 23,
+  touch: 21,
   gold: 110,
   isBoss: true,
   flies: true,

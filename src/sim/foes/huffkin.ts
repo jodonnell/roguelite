@@ -79,6 +79,8 @@ const HOP_STEPS = 44
 /** He swells and squats for so long, and is up there for so long. */
 const FLOP_WINDUP = 58
 const FLOP_STEPS = 41
+/** He still turns to the hero for so long, and then it is seen where he comes down. */
+export const FLOP_AIMS = 12
 
 /** He flops from no farther than this, and doesn't walk after anybody for longer. */
 const FLOP_FROM = 560
@@ -210,14 +212,15 @@ const TURNS: Readonly<Record<string, Turn>> = {
     },
     strike(foe, run) {
       const other = otherOf(foe, run)
-      if (foe.moodSteps === 1) {
+      const isOff = foe.moodSteps === 1
+      if (isOff) foe.vy = -HOP_SPEED
+      else settle(foe)
+      if (foe.moodSteps <= FLOP_AIMS) {
         const aside = other ? other.x - run.hero.x : 0
         foe.aimY = inRoom(run.hero.x + clamp(aside, -FLOP_ASIDE, FLOP_ASIDE))
-        foe.vy = -HOP_SPEED
-        foe.vx = (foe.aimY - foe.x) / FLOP_STEPS
-        return false
+        foe.vx = (foe.aimY - foe.x) / (FLOP_STEPS - foe.moodSteps + 1)
       }
-      settle(foe)
+      if (isOff) return false
       if (!foe.isGrounded) return false
       foe.vx = 0
       foe.aimY = 0
@@ -328,7 +331,7 @@ export const huffkin: FoeKind = {
   height: HEIGHT,
   health: HEALTH,
   weight: 40,
-  touch: 23,
+  touch: 21,
   gold: 110,
   isBoss: true,
   // He falls by himself, so that he can hop up through the balconies.

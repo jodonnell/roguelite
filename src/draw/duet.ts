@@ -10,7 +10,7 @@ import { foeGlasses } from "./foes/index"
 import { disc } from "./foes/pieces"
 import { limb } from "./glass/shapes"
 import { easeOut } from "./pose"
-import { huffkin } from "@/src/sim/foes/huffkin"
+import { FLOP_AIMS, huffkin } from "@/src/sim/foes/huffkin"
 import { createFoe } from "@/src/sim/stepFoes"
 import { INK } from "./look"
 
@@ -293,10 +293,13 @@ export const createDuetView = (): DuetView => {
         landing.scale.x = her.facing * Math.min(1, since / 8)
       }
       flop.visible =
-        him?.attack === "flop" && him.mood === "strike" && !him.isGrounded
+        him?.attack === "flop" &&
+        him.mood === "strike" &&
+        !him.isGrounded &&
+        him.moodSteps >= FLOP_AIMS
       if (him && flop.visible) {
         flop.position.set(him.aimY, FLOOR)
-        flop.scale.x = Math.min(1, (him.moodSteps + alpha) / 8)
+        flop.scale.x = Math.min(1, (him.moodSteps + alpha - FLOP_AIMS) / 6)
       }
       const { template } = run.castle.rooms[run.at]
       const isOver = run.ending === "won" && template === "organLoft"
