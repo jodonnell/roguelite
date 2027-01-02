@@ -184,6 +184,7 @@ export const buttress: FoeGlass = {
     },
     nearFront: { on: "trunk", at: [84, 0], glass: pillar(18, 1.06) },
     head: {
+      nods: 0.05,
       on: "trunk",
       at: [104, -42],
       late: 0.05,

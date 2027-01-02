@@ -176,7 +176,7 @@ export const createStreaks = (): Streaks => {
       const more = (wide * MARGIN) / (1 - 2 * MARGIN)
       const a = between(outer, inner, from - more)
       const b = between(outer, inner, from + wide + more)
-      if (blaze && blaze.much > 0) {
+      if (blaze) {
         const near = Math.exp(-(((at - blaze.at) / BLAZE_EDGES) ** 2))
         const out = -near * blaze.much * BLAZE_OUT * (1 - leaving)
         Object.assign(a, between(outer, inner, from - more + out))

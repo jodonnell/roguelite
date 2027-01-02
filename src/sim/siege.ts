@@ -465,6 +465,28 @@ const floorsOf = (room: Room, { doors, homes }: Siege) => {
   ).filter((place) => !isOnThreshold(room, place))
 }
 
+/** On a floor of so many cells there is room enough to walk. */
+const ROOM_TO_WALK = 10
+
+/** How much room a foe has to walk there. What flies has enough, and what perches too. */
+const roomToWalk = ({ grid }: Room, { kind, x, y }: Foe) => {
+  const { flies, perches } = kindOf(kind)
+  if (flies || perches) return ROOM_TO_WALK
+  const [column, row] = cellOf({ x, y })
+  const goesOn = (at: number) =>
+    isHeld(grid, at, row) && cellAt(grid, at, row) !== "solid"
+  let [left, right] = [column, column]
+  while (left > 0 && goesOn(left - 1)) left -= 1
+  while (right < grid[0].length - 1 && goesOn(right + 1)) right += 1
+  return Math.min(right - left + 1, ROOM_TO_WALK)
+}
+
+/** Those of a foe's places where it has the most room to walk. */
+const roomiest = (room: Room, guests: readonly Foe[]) => {
+  const most = Math.max(...guests.map((foe) => roomToWalk(room, foe)))
+  return guests.filter((foe) => roomToWalk(room, foe) === most)
+}
+
 /** What flies has some air over it too, and is seen well. */
 const withAir = (foe: Foe): Box => {
   const box = boxOf(foe)
@@ -516,7 +538,7 @@ const announce = (run: Run, room: Room, siege: Siege) => {
     if (good.length === 0) {
       room.lostFoes -= 1
       expectLess(room, kind)
-    } else siege.coming.push(pick(run, good))
+    } else siege.coming.push(pick(run, roomiest(room, good)))
   })
   run.events.push({ type: "waveComes", x: hero.x, y: hero.y })
 }

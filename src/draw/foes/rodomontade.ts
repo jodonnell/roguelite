@@ -171,6 +171,7 @@ export const rodomontade: FoeGlass = {
       glass: piece(8),
     },
     head: {
+      nods: 0.08,
       on: "neckC",
       at: [0, -PIECE],
       late: 0.05,
