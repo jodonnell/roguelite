@@ -71,16 +71,17 @@ const TORN = [
 export const rubric: FoeGlass = {
   scale: 0.6,
   parts: {
-    farFoot: { at: [-36, 0], glass: foot },
-    nearFoot: { at: [26, 0], glass: foot },
+    farFoot: { at: [-92, 0], glass: foot },
+    midFoot: { at: [-8, 0], glass: foot },
+    nearFoot: { at: [70, 0], glass: foot },
     slab: {
       at: [0, -6],
       glass: [
         {
           // It leans into its work, jaw first, and its lower corner is gone by now.
           points: [
-            -64, -6, -56, 0, 20, 0, 44, -5, 62, -18, 72, -40, 70, -56, 77, -82,
-            72, -98, 56, -104, -20, -104, -38, -96,
+            -122, -6, -114, 0, 64, 0, 88, -5, 106, -18, 116, -40, 114, -56, 121,
+            -82, 116, -98, 100, -104, -78, -104, -96, -96,
           ],
           colors: [RUBBER],
           light: 1.02,
@@ -93,11 +94,11 @@ export const rubric: FoeGlass = {
             grain: 0.1,
             strokes: [
               // The edge on which it was cut, and which is still as good as new.
-              wash([10, -98, 40, -97, 68, -93], 8, 0.7, "light"),
-              line([4, -87, 36, -87, 72, -82], 2.4, { strength: 0.4 }),
+              wash([30, -98, 74, -97, 112, -93], 8, 0.7, "light"),
+              line([30, -87, 76, -87, 116, -82], 2.4, { strength: 0.4 }),
               // All that it has rubbed out has stayed on its chin, like a beard.
-              wash([14, -8, 40, -12, 60, -28], 17, 0.75, GRAPHITE),
-              ...between([20, -18, 24, -8], [60, -42, 66, -32], 7, (points) =>
+              wash([54, -8, 84, -12, 104, -28], 17, 0.75, GRAPHITE),
+              ...between([58, -18, 62, -8], [104, -42, 110, -32], 6, (points) =>
                 line(points, 2.4, { strength: 0.55 }),
               ),
             ],
@@ -107,11 +108,11 @@ export const rubric: FoeGlass = {
     },
     sleeve: {
       on: "slab",
-      at: [-32, -50],
+      at: [-10, -50],
       late: 0.08,
       glass: [
         {
-          points: [-43, 48, -36, 58, ...TORN, -6, -60, -16, -50],
+          points: [-123, 48, -116, 58, ...TORN, -74, -60, -94, -50],
           colors: [SLEEVE],
           isSharp: true,
           light: 0.96,
@@ -123,7 +124,7 @@ export const rubric: FoeGlass = {
             hatch: 0.14,
             grain: 1.3,
             strokes: [
-              wash([-30, 46, -18, 0, -6, -48], 9, 0.55),
+              wash([-106, 46, -92, 0, -76, -48], 12, 0.55),
               // The paper below its print, all along the tear.
               line([10, 50, 21, 42, 13, 30, 26, 16, 21, 3], 3, {
                 paint: "#d8f0ff",
@@ -140,7 +141,7 @@ export const rubric: FoeGlass = {
         },
         {
           // A band of card, with a name on it: that was rubbed out as well.
-          points: [-33, 17, 29, 17, 26, 3, 37, -10, 34, -19, -23, -19],
+          points: [-113, 17, 29, 17, 26, 3, 37, -10, 34, -19, -102, -19],
           colors: [CARD],
           isSharp: true,
           light: 1.04,
@@ -150,14 +151,17 @@ export const rubric: FoeGlass = {
             high: "#fffbe4",
             round: 9,
             strokes: [
-              wash([-16, -2, 4, -6, 20, -3], 9, 0.35, SLEEVE),
-              line([-14, 5, -4, 2, 8, 6], 2, { paint: SLEEVE, strength: 0.5 }),
+              wash([-80, -2, -30, -6, 16, -3], 9, 0.35, SLEEVE),
+              line([-70, 5, -40, 1, -8, 6], 2.6, {
+                paint: SLEEVE,
+                strength: 0.5,
+              }),
             ],
           },
         },
       ],
     },
-    face: { on: "slab", at: [33, -62], nods: 0.12 },
+    face: { on: "slab", at: [77, -62], nods: 0.12 },
     eyes: {
       on: "face",
       blinks: true,
@@ -193,8 +197,8 @@ export const rubric: FoeGlass = {
     // It rears up on its back edge, and rubs its hands, if it had any.
     windup: {
       pose: {
-        slab: { turn: -0.24, x: -9, tall: -0.04 },
-        face: { x: 5, y: -5 },
+        slab: { turn: -0.13, x: -5 },
+        face: { x: 3, y: -4 },
         brow: { y: 6, tall: 0.15 },
         farFoot: { x: -2 },
         nearFoot: { x: 16, turn: -0.6, y: -12 },
@@ -252,13 +256,18 @@ export const rubric: FoeGlass = {
     // With its feet in the air it would like to walk away.
     const isFlat = attack === "flat" && mood === "rest"
     const kick = isFlat ? Math.sin(time * 0.3) * 0.4 : 0
+    // It goes as a caterpillar does: it draws itself together, and stretches.
+    const inch = mood === "idle" ? Math.sin(walked * 0.075) : 0
     return {
-      all: { turn: isFlat ? Math.sin(moodSteps * 0.16) * 0.05 : 0 },
+      all: {
+        turn: isFlat ? Math.sin(moodSteps * 0.16) * 0.05 : 0,
+        wide: inch * 0.07,
+        tall: inch * -0.1,
+      },
       slab: {
         x: scrub * 6 + Math.sin(time * 1.1) * rears * 3,
-        turn: shuffle * 0.09 + scrub * 0.03 + grumbles * 0.025,
-        y: -Math.abs(shuffle) * 4,
-        tall: grumbles * 0.035,
+        turn: scrub * 0.03 + grumbles * 0.02,
+        tall: grumbles * 0.015,
       },
       sleeve: {
         x: scrub * -5 + grumbles * 1.5,
@@ -266,16 +275,9 @@ export const rubric: FoeGlass = {
       },
       brow: { y: chews * Math.sin(time * 0.4) * 3, turn: grumbles * 0.05 },
       mouth: { x: chews * Math.sin(time * 0.4) * 3 },
-      farFoot: {
-        turn: shuffle * 0.5 + kick,
-        x: scrub * 5,
-        y: -Math.max(0, shuffle) * 6,
-      },
-      nearFoot: {
-        turn: shuffle * -0.5 - kick,
-        x: scrub * 5,
-        y: -Math.max(0, -shuffle) * 6,
-      },
+      farFoot: { turn: shuffle * 0.4 + kick, x: scrub * 5 },
+      midFoot: { turn: shuffle * -0.4 + kick, x: scrub * 5 },
+      nearFoot: { turn: shuffle * 0.4 - kick, x: scrub * 5 },
     }
   },
   glow: { color: "#ff9a6a", floor: "#ffc48a" },

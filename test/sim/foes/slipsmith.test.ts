@@ -42,44 +42,43 @@ const restOf = (run: Run) => {
 }
 
 describe("the slipsmith", () => {
-  it("oils a friend, and warns before that", () => {
-    const run = quietly()
+  const alone = () => {
+    const run = runIn(ROOM.replace("c", "."))
+    smithOf(run).x = run.hero.x + 9 * CELL
+    return run
+  }
+
+  it("spits a ball that hurts who waits for it", () => {
+    const run = alone()
     playUntil(run, () => smithOf(run).mood === "windup")
-    expect(smithOf(run).attack).toBe("oil")
-    expect(isOiled(run)).toBe(false)
-    playUntil(run, () => isOiled(run), {}, 120)
+    expect(run.shots).toHaveLength(0)
+    playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 300)
   })
 
-  it("doesn't get to it if a blow breaks it off", () => {
-    const run = quietly()
+  it("is hurt by its own ball, if that is hit back", () => {
+    const run = alone()
     const smith = smithOf(run)
-    playUntil(run, () => smith.mood === "windup")
-    Object.assign(run.hero, { x: smith.x - 2 * CELL, facing: 1 })
-    play(run, { attack: true }, 12)
-    expect(smith.mood).toBe("idle")
-    expect(isOiled(run)).toBe(false)
+    const { health } = smith
+    // It hits at the moment at which the ball gets there.
+    playUntil(
+      run,
+      ({ hero, shots }) => {
+        const isNear = shots.some(({ x }) => x - hero.x < 2 * CELL)
+        play(run, { attack: isNear && run.step % 8 < 2 }, 1)
+        return smith.health < health
+      },
+      {},
+      900,
+    )
+    expect(Math.abs(smith.x - run.hero.x)).toBeGreaterThan(3 * CELL)
   })
 
-  it("leaves those alone that fly", () => {
-    const run = quietly(ROOM.replace("c", "b"))
-    for (let i = 0; i < 600; i += 1) {
-      play(run, {}, 1)
-      expect(isOiled(run)).toBe(false)
-    }
-  })
-
-  it("keeps away from the hero while it has a friend", () => {
+  it("keeps away from the hero", () => {
     const run = quietly()
     const smith = smithOf(run)
     smith.x = 14 * CELL
     run.hero.x = 12 * CELL
     playUntil(run, () => smith.x > 16 * CELL)
-  })
-
-  it("squirts at the hero once it is alone", () => {
-    const run = runIn(ROOM.replace("c", "."))
-    const { health } = run.hero
-    playUntil(run, () => run.hero.health < health)
   })
 })
 
@@ -94,49 +93,7 @@ describe("one that is oiled", () => {
     expect(restOf(run)).toBeLessThan(usual / 2)
   })
 
-  const runAfter = (isOily: boolean, heroAt = 3 * CELL) => {
-    const run = quietly(ROOM.replace("c", "u"))
-    const friend = friendOf(run)
-    run.hero.x = heroAt
-    if (isOily) friend.oilSteps = 10_000
-    else run.rooms[run.at].foes = [friend]
-    const { x } = friend
-    let nearest = x
-    for (let i = 0; i < 240; i += 1) {
-      play(run, {}, 1)
-      nearest = Math.min(nearest, friend.x)
-    }
-    return { went: x - nearest, left: nearest - run.hero.x }
-  }
-
-  it("glides after who keeps away from it, even if it never walks", () => {
-    expect(runAfter(false).went).toBe(0)
-    expect(runAfter(true).went).toBeGreaterThan(4 * CELL)
-  })
-
-  it("glides no nearer than it takes to see it coming", () => {
-    expect(runAfter(true).left).toBeGreaterThan(3 * CELL)
-  })
-
-  it("never glides over an edge", () => {
-    const run = quietly(`
-################################
-#..............................#
-#..............................#
-#..............................#
-#...................u..i.......#
-#................--------------#
-#..@...........................#
-################################
-`)
-    const friend = friendOf(run)
-    friend.oilSteps = 10_000
-    const { y } = friend
-    play(run, {}, 300)
-    expect(friend.y).toBe(y)
-  })
-
-  it("is slower than any hero that runs on", () => {
+  it("glides no faster than any hero runs", () => {
     for (const { speed } of movers.map(({ stats }) => stats))
       expect(GLIDE_SPEED).toBeLessThan(speed)
   })
