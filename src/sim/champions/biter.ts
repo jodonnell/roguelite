@@ -1,4 +1,5 @@
 import { type Foe, turnToHero, wayToHero } from "@/src/sim/foes/foe"
+import { biter as plain } from "@/src/sim/foes/biter"
 import type { Champion } from "./champion"
 import { dazeLord, softWhenDazed } from "./daze"
 
@@ -9,7 +10,7 @@ const LUNGE_STEPS = 32
 const AIMED_STEPS = 20
 /** How its covers go open before its first lunge, and before each of the others. */
 export const TRICK_OPENS = {
-  first: { rears: 5, opens: 17, snaps: 58 - AIMED_STEPS, lunges: 58 },
+  first: { rears: 5, opens: 27, snaps: 58 - AIMED_STEPS, lunges: 58 },
   again: { rears: 3, opens: 10, snaps: 46 - AIMED_STEPS, lunges: 46 },
 } as const
 
@@ -21,6 +22,18 @@ const STUCK_STEPS = 125
 const isStuck = ({ hitWall, vy, aimX, aimY }: Foe) =>
   (hitWall && Math.abs(aimX) > STRAIGHT) ||
   (vy === 0 && Math.abs(aimY) > STRAIGHT)
+
+/** All that he wears is about his middle, as far as this. */
+const wornBox = ({ x, y, width, height, mood }: Foe) => {
+  const far = width / 2 + (mood === "windup" ? 84 : 34)
+  const middle = y - height / 2
+  return {
+    left: x - far,
+    right: x + far,
+    top: middle - width / 2,
+    bottom: middle + height / 2,
+  }
+}
 
 /**
  * It snaps up to three times, and takes aim anew each time. Have something solid
@@ -61,5 +74,12 @@ export const biter: Champion = {
       return isLast ? "done" : "again"
     },
   },
-  traits: { softness: softWhenDazed },
+  traits: {
+    softness: softWhenDazed,
+    // So can his crown and his mustache, and both his wings as he salutes.
+    parts: (foe) => [
+      ...(plain.parts?.(foe) ?? []),
+      { box: wornBox(foe), hurts: false },
+    ],
+  },
 }
