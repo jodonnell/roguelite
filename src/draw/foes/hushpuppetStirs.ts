@@ -2,6 +2,7 @@ import { clamp } from "@/src/sim/between"
 import type { Foe } from "@/src/sim/foes/foe"
 import { FALLS_FOR, PICKED_UP, WINDUP } from "@/src/sim/foes/hushpuppet"
 import type { FoeGlass } from "./figure"
+import { isReeling } from "./reeling"
 
 /*
  * All of a Hushpuppet that moves by itself: how it drags itself along, turns round, and
@@ -101,38 +102,94 @@ const goes = (walked: number, ahead: number): Pose => {
 /** What it does while it waits: drums, says "shh" to nobody, and listens. */
 const waits = (time: number): Pose => {
   const at = time % 620
-  const drums = during(at, 30, 130)
-  const hushes = during(at, 210, 310)
+  const drums = during(at, 30, 125)
+  const looks = during(at, 120, 210)
+  const hushes = during(at, 215, 310)
+  const taps = during(at, 310, 390)
   const listens = during(at, 390, 500)
+  const sighs = during(at, 505, 612)
+  // It looks one way, and then the other, and its sleeve comes after.
+  const way = looks * Math.sin((at - 120) * 0.14)
+  const wayLate = looks * Math.sin((at - 120) * 0.14 - 1)
+  // Its hem goes up and down, as a foot does that has waited for too long.
+  const beat = taps * Math.abs(Math.sin(time * 0.16))
+  // All of it goes up with its breath, and then sinks into its sleeve.
+  const heaves = sighs * Math.sin((at - 505) * 0.06)
   const tap = (after: number) =>
     drums * Math.max(0, Math.sin(time * 0.21 - after))
   const breath = Math.sin(time * 0.05)
   const late = Math.sin(time * 0.05 - 0.9)
-  return merge(stretch(breath * 0.03 + listens * 0.02 - hushes * 0.1), {
-    arm: { turn: late * 0.015 + hushes * 0.04 - listens * 0.02 },
-    wrist: { turn: late * 0.02 + hushes * 0.05 - listens * 0.15 },
-    face: { y: late * 1.6 + hushes * 2, x: listens * 4 + hushes * 5 },
-    cheeks: {},
-    browNear: { y: -listens * 8 + hushes * 3, turn: hushes * 0.2 },
-    browFar: { y: -listens * 11 + hushes * 3, turn: -hushes * 0.2 },
-    mouth: { wide: -hushes * 0.35, tall: hushes * 1.3 },
-    knuckleLittle: { y: -tap(0) * 11 },
-    knuckleRing: { y: -tap(0.9) * 12 },
-    knuckleMiddle: { y: -tap(1.8) * 12 },
-    finger: {
-      x: hushes * 3 - listens * 11,
-      y: hushes * 12,
-      turn: late * 0.03 - listens * 0.12 + hushes * 0.18 - tap(2.7) * 0.03,
-      wide: hushes * 0.13,
-      tall: hushes * 0.13,
+  return merge(
+    stretch(
+      breath * 0.03 +
+        listens * 0.02 -
+        hushes * 0.1 +
+        heaves * 0.12 +
+        beat * 0.06,
+    ),
+    {
+      hem: {
+        tall: beat * 0.16 - heaves * 0.05,
+        wide: -beat * 0.04 - heaves * 0.05,
+      },
+      arm: {
+        turn: late * 0.018 + hushes * 0.04 - listens * 0.02 + wayLate * 0.05,
+      },
+      wrist: {
+        turn:
+          Math.sin(time * 0.05 - 1.2) * 0.02 +
+          hushes * 0.05 -
+          listens * 0.15 +
+          way * 0.09 -
+          heaves * 0.07,
+      },
+      face: {
+        y: late * 1.6 + hushes * 2,
+        x: listens * 4 + hushes * 5 + way * 9,
+      },
+      cheeks: {
+        wide: Math.max(0, heaves) * 0.6,
+        tall: Math.max(0, heaves) * 0.6,
+      },
+      browNear: {
+        y: -listens * 8 + hushes * 3 - looks * 4,
+        turn: hushes * 0.2,
+      },
+      browFar: {
+        y: -listens * 11 + hushes * 3 - looks * 7,
+        turn: -hushes * 0.2,
+      },
+      mouth: { wide: -hushes * 0.35, tall: hushes * 1.3 },
+      knuckleLittle: { y: -tap(0) * 11 },
+      knuckleRing: { y: -tap(0.9) * 12 },
+      knuckleMiddle: { y: -tap(1.8) * 12 },
+      finger: {
+        x: hushes * 3 - listens * 11,
+        y: hushes * 12,
+        turn: late * 0.03 - listens * 0.12 + hushes * 0.18 - tap(2.7) * 0.03,
+        wide: hushes * 0.13,
+        tall: hushes * 0.13,
+      },
+      fingerMid: { turn: hushes * 0.75 - listens * 0.3 + breath * 0.03 },
+      fingertip: {
+        turn: -tap(2.7) * 0.6 - listens * 0.4 - beat * 0.5,
+      },
+      thumb: { turn: -listens * 0.45 + breath * 0.05 },
+      thumbtip: { turn: listens * 0.3 },
     },
-    fingerMid: { turn: hushes * 0.75 - listens * 0.3 + breath * 0.03 },
-    fingertip: {
-      turn: -tap(2.7) * 0.6 - listens * 0.4,
-    },
-    thumb: { turn: -listens * 0.45 + breath * 0.05 },
-    thumbtip: { turn: listens * 0.3 },
-  })
+  )
+}
+
+/** It shakes its finger, as one does that was caught in a door. */
+const smarts = ({ stunSteps }: Foe): Pose => {
+  const shakes = Math.sin(stunSteps * 1.5) * Math.min(1, stunSteps / 10)
+  return {
+    wrist: { turn: -shakes * 0.05 },
+    finger: { turn: shakes * 0.14 },
+    fingerMid: { turn: shakes * 0.3 },
+    fingertip: { turn: shakes * 0.45 },
+    button: { turn: shakes * 0.3 },
+  }
 }
 
 /** So much weight up there sways, and its breath wants out. */
@@ -190,6 +247,7 @@ export const stirHushpuppet: Stirs = ({ foe, time, walked, ahead }) => {
   if (foe.isAsleep) return {}
   switch (foe.mood) {
     case "idle":
+      if (isReeling(foe)) return smarts(foe)
       return merge(
         turns(since),
         goes(walked, ahead),

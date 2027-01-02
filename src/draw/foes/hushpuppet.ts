@@ -18,6 +18,7 @@ import {
 } from "@/src/sim/foes/hushpuppet"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { FoeGlass } from "./figure"
+import { HURT, isReeling } from "./reeling"
 import { ARM, stirHushpuppet, stretch } from "./hushpuppetStirs"
 import { lamps } from "./lamps"
 import { mouthAt, NIGHT, NO_LEAD } from "./pieces"
@@ -278,7 +279,7 @@ const isCocked = ({ mood, moodSteps }: Foe) =>
 
 const eyesOf = (foe: Foe): string => {
   const { mood, moodSteps, isAsleep } = foe
-  if (isAsleep) return "shut"
+  if (isAsleep || foe.attack === HURT) return "shut"
   if (mood === "windup") {
     if (moodSteps < WINDUP.fist) return "wide"
     return isCocked(foe) ? "shut" : "angry"
@@ -294,6 +295,7 @@ const eyesOf = (foe: Foe): string => {
 const mouthOf = (foe: Foe): string => {
   const { mood, moodSteps, isAsleep } = foe
   if (isAsleep) return "idle"
+  if (foe.attack === HURT) return "pants"
   if (mood === "windup") {
     if (moodSteps < WINDUP.fist) return "oh"
     if (moodSteps < WINDUP.rises) return "idle"
@@ -308,6 +310,7 @@ export const hushpuppet: FoeGlass = {
   scale: 1.1,
   gives: 0.5,
   tells: true,
+  acts: (foe) => (isReeling(foe) ? HURT : foe.attack),
   parts: {
     smear: {
       at: [0, -26],
@@ -647,6 +650,29 @@ export const hushpuppet: FoeGlass = {
       },
       steps: 20,
       ease: swingOver,
+    },
+    // Ow, and not a sound! It is bent back, and bites its lip, with its sore finger up.
+    "idle hurt": {
+      pose: {
+        ...TUCKED,
+        ...spread(0.55),
+        ...brows(8, -0.45),
+        ...stretch(-0.3),
+        sleeve: { tall: -0.3, wide: 0.1 },
+        hem: { wide: 0.1, tall: -0.08 },
+        arm: { turn: -0.2 },
+        wrist: { ...stretch(-0.3).wrist, turn: -0.16 },
+        hand: { wide: 0.08, tall: -0.08 },
+        face: { x: -8, y: 4 },
+        cheeks: size(0.1),
+        finger: { turn: 0, x: -14, tall: -0.14 },
+        fingerMid: { turn: -0.6 },
+        fingertip: { turn: 1.1 },
+        thumb: { turn: -1.5 },
+        thumbtip: { turn: -0.3 },
+      },
+      steps: 4,
+      ease: overshoot,
     },
     windup: {
       // Somebody made a noise! All of its fingers fly out.
