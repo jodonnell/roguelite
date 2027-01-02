@@ -29,7 +29,7 @@ export const TIP_FROM = 0.5
 const LUNGE_SPEED = 17
 const RIPOSTE_SPEED = 26
 const RIPOSTE_LONGER = 1.6
-const RIPOSTE_DAMAGE = 2.25
+const RIPOSTE_DAMAGE = 3.4
 /** What is left of her speed as she plants her foot. */
 const PLANTED_SPEED = 4
 /** A miss leaves her stretched out for so many times as long as a hit. */

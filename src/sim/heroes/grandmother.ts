@@ -23,7 +23,7 @@ export const grandmother: HeroKind = {
     ownAttack: "grandmother",
     weight: 0.9,
     // What the blade takes. The tip takes three times that. See `styles/`.
-    damage: 7.5,
+    damage: 6,
     push: 0.9,
     plunge: 1.3,
     bounce: 20,
