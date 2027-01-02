@@ -14,8 +14,6 @@ export type Demo = Readonly<{
   hero?: HeroName
   /** What the enemies in it have, or little enough to fall if it isn't said. */
   health?: number
-  /** The enemies in it look away. */
-  isBehind?: true
   /** What happens to the hero without a key, by the step in which it does. */
   happens?: Readonly<Record<number, (run: Run) => void>>
   /** Somebody for whom it is something else shows it in every second round, on this floor. */

@@ -65,21 +65,13 @@ const wheel = (
 
 /** Where one climbs: the row and the columns, and the wheel that holds it. */
 const STEPS = [
-  [49, 1, 5, 0],
-  [46, 2, 8, 96],
-  [43, 1, 6, 0],
-  [40, 3, 9, 110],
-  [37, 1, 7, 0],
-  [49, 27, 31, 0],
-  [46, 24, 30, 96],
+  [49, 26, 31, 0],
+  [46, 23, 31, 96],
   [43, 26, 31, 0],
-  [40, 23, 29, 110],
-  [37, 25, 31, 0],
-  [31, 20, 26, 78],
-  [28, 13, 19, 128],
-  [25, 6, 12, 132],
-  [22, 13, 19, 120],
-  [19, 20, 26, 126],
+  [40, 23, 31, 110],
+  [37, 26, 31, 0],
+  [31, 17, 23, 78],
+  [22, 5, 11, 0],
 ] as const
 
 /** A clock tower: its works, and at the top the back of its dial. */
@@ -182,18 +174,10 @@ export const pendulumLoft: Character = {
         const wall =
           middle < MIDDLE ? (row < 35 ? 180 : 60) : row < 35 ? 1740 : 1860
         const hub = y + 34 + wide * 1.13
-        const isInner = row === 28 || row === 22
-        if (!isInner) {
-          cut(limb([wall, hub + 40, middle, hub], [15, 11]), {
-            ...timber,
-            cut: strips(0, 88),
-          })
-        } else {
-          cut(limb([180, hub, 1740, hub], [13, 13]), {
-            ...timber,
-            cut: strips(0, 120),
-          })
-        }
+        cut(limb([wall, hub + 40, middle, hub], [15, 11]), {
+          ...timber,
+          cut: strips(0, 88),
+        })
         wheel(cut, middle, hub, wide, Math.round(wide / 8), colors, 0.58)
       } else {
         const wall = middle < MIDDLE ? 60 : 1860
@@ -222,12 +206,9 @@ export const pendulumLoft: Character = {
     }
     // Shelves of the loft, where the clockmaker had lunch
     for (const [row, from, to] of [
-      [13, 3, 8],
-      [10, 3, 7],
-      [7, 3, 9],
-      [13, 24, 29],
-      [10, 25, 29],
-      [7, 23, 29],
+      [13, 3, 10],
+      [10, 3, 8],
+      [7, 3, 11],
     ]) {
       const isLeft = from < 16
       const y = row * 60

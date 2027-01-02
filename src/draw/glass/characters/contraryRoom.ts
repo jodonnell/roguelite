@@ -103,11 +103,9 @@ const view = (cut: Cutter, isNight: boolean) => {
 /** What holds the ledges of the upper half, and hangs down from those of the lower. */
 const holders = (cut: Cutter) => {
   for (const [left, right, row] of [
-    [8, 13, 13],
-    [24, 29, 13],
-    [16, 21, 10],
-    [10, 15, 7],
-    [21, 24, 8],
+    [2, 10, 13],
+    [3, 9, 8],
+    [1, 7, 5],
   ]) {
     cut(
       cells(
