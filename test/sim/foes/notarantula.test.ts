@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { boxOf } from "@/src/sim/body"
+import { boxOf, isClear } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { harmsIn, LEFT } from "@/src/sim/foes/notarantulaThings"
 import {
@@ -12,6 +12,7 @@ import {
   willOf,
 } from "@/src/sim/foes/notarantulaWill"
 import { isOpen } from "@/src/sim/foes/opening"
+import { ceilingAbove } from "@/src/sim/grid"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
@@ -137,6 +138,20 @@ describe("the Notarantula", () => {
     const events = playUntil(run, () => stateOf(run, 0)?.state === "done")
     expect(told(events)).toContain("serves")
     expect(willOf(her(run)).isBrisk).toBe(false)
+  })
+
+  it("pours it under the ceiling for whoever is right below that", () => {
+    const run = withPage(["tea"])
+    strikeAt(run, 0)
+    const { hero, rooms, at } = run
+    const { grid } = rooms[at]
+    const roof = ceilingAbove(grid, hero.x, hero.y - hero.height)
+    playUntil(run, () => {
+      Object.assign(hero, { y: roof + hero.height + 1, vy: 0 })
+      return rooms[at].loot.some(({ look }) => look === "cake")
+    })
+    const cake = rooms[at].loot.find(({ look }) => look === "cake")!
+    expect(isClear(cake, grid)).toBe(true)
   })
 
   it("reads faster once she has had it", () => {
