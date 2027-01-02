@@ -1,15 +1,16 @@
 import type { Foe } from "./foes/foe"
 import { SCREEN_COLUMNS, SCREEN_ROWS } from "./grid"
 import type { Run } from "./state"
+import { kindOf } from "./stepFoes"
 
 /**
- * How near the picture is to the hero: 0 is as it always was, and 1 to 3 are on trial, a
- * little nearer, as it is meant, and very near. Nobody attacks from where it isn't seen, so
+ * How near the picture is to the hero: 2 is the usual way. The others are there to compare:
+ * 0 is as it was at first, 1 a little nearer, and 3 very near. Nobody attacks from where it isn't seen, so
  * the rules have to know of it.
  */
 export type Near = 0 | 1 | 2 | 3
 /** How near it is, if nobody asks for anything else. */
-export const USUAL_NEAR: Near = 0
+export const USUAL_NEAR: Near = 2
 export const nearOf = ({ near }: Pick<Run, "near">): Near => near ?? USUAL_NEAR
 
 /**
@@ -37,16 +38,30 @@ const isSeenAcross = (run: Run, cells: number, most: number) =>
 export const isInSight = (
   { x, y }: Readonly<{ x: number; y: number }>,
   run: Run,
+  farther = 0,
 ): boolean => {
   const { hero, rooms, at } = run
   const { grid } = rooms[at]
   const { aside, above } = SIGHTS[nearOf(run)]
   return (
     (isSeenAcross(run, grid[0].length, SCREEN_COLUMNS) ||
-      Math.abs(x - hero.x) <= aside) &&
+      Math.abs(x - hero.x) <= aside + farther) &&
     (isSeenAcross(run, grid.length, SCREEN_ROWS) ||
-      Math.abs(y - hero.y) <= above)
+      Math.abs(y - hero.y) <= above + farther)
   )
+}
+
+/** Who has begun may draw back by so much out of a nearer picture, and doesn't give up. */
+const DRAWS_BACK = 80
+/**
+ * Whether a foe is in sight, or has wound up there and is hardly out of it. What hangs on a
+ * rod is looked for where it hangs, or it would swing out of sight.
+ */
+export const isFoeInSight = (foe: Foe, run: Run): boolean => {
+  if (nearOf(run) === 0) return isInSight(foe, run)
+  const { homeX: x, homeY: y } = foe
+  const at = kindOf(foe.kind).hangs ? { x, y } : foe
+  return isInSight(at, run, foe.mood === "windup" ? DRAWS_BACK : 0)
 }
 
 /** Whoever comes into sight looks for so long first: by then the camera has come too. */
@@ -54,7 +69,7 @@ export const LOOKS_STEPS = 30
 
 /** To be called in every step, for each foe. */
 export const lookAtHero = (foe: Foe, run: Run) => {
-  foe.looks = isInSight(foe, run) ? Math.max(0, foe.looks - 1) : LOOKS_STEPS
+  foe.looks = isFoeInSight(foe, run) ? Math.max(0, foe.looks - 1) : LOOKS_STEPS
 }
 
 /** Whether it has been in sight for a while, and so may wind up, or strike after that. */

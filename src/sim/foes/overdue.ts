@@ -17,14 +17,14 @@ const HOVER_SPEED = 4.2
 const ACCELERATION = 0.12
 const HOVER_ASIDE = 330
 const NOTICES = 900
-const SWEEPS_FROM = 460
+const SWEEPS_FROM = 540
 /** It sweeps only at a hero that is about as high as it is. */
-const LEVEL = 70
-const IDLE_STEPS = 50
-const WINDUP_STEPS = 44
+const LEVEL = 100
+const IDLE_STEPS = 30
+const WINDUP_STEPS = 48
 export const SWEEP_SPEED = 13
 const SWEEP_STEPS = 52
-const REST_STEPS = 46
+const REST_STEPS = 38
 /** Slower than the slowest hero, and just over its head. */
 const FLEE_SPEED = 6
 const FLEES_ABOVE = 2.4 * CELL
@@ -69,23 +69,23 @@ const flee = (foe: Foe, run: Run) => {
 }
 
 /**
- * The ghost of a librarian, still out for fines. Its touch takes gold, and then it
+ * The ghost of a librarian, still out for fines, who lies in the air and trails a gown
+ * as long as a corridor. Jump as she comes. Its touch takes gold, and then it
  * flees with it: fell it to get all of it back. The first blow brings on its first
  * sweep, and no other holds that up.
  */
 export const overdue: FoeKind = {
   name: "Overdue",
   mark: "v",
-  width: 74,
+  width: 210,
   height: 92,
-  health: 26,
+  health: 40,
   weight: 0.8,
-  touch: 10,
+  touch: 22,
   isEager: true,
   flies: true,
   gold: 12,
-  // It sweeps heroes into them.
-  goesWith: ["puddlewick", "candleback", "lumbago"],
+  goesWith: ["lumbago", "leaflet", "puddlewick"],
   // With these she has a plan: see `pairs/`.
   bestWith: ["puddlewick", "lumbago"],
   steals: 0.3,

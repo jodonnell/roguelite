@@ -78,13 +78,16 @@ const glasses: Glass = [
   })),
 ]
 
-/** The ghost of a librarian. It has a long bill for whoever kept a book. */
+/** As long as there is nothing in it, there is no sack. */
+const LAID_DOWN = { wide: -0.3, tall: -0.3 } as const
+
+/** The ghost of a librarian, as long as a corridor, with a bill for whoever kept a book. */
 export const overdue: FoeGlass = {
-  scale: 0.56,
+  scale: 0.67,
   trick: ["bill"],
   parts: {
     sack: {
-      at: [-26, -96],
+      at: [-30, -112],
       late: 0.45,
       hangs: true,
       looks: {
@@ -126,62 +129,30 @@ export const overdue: FoeGlass = {
         ],
       },
     },
-    // Its gown ends in nothing, and comes after it.
-    tail: {
-      at: [-2, -48],
-      late: 0.55,
-      points: Math.PI / 2,
-      glass: [
-        {
-          points: [
-            -42, -12, 36, -12, 42, 10, 40, 26, 24, 18, 12, 38, -4, 20, -24, 40,
-            -34, 22, -56, 32, -52, 10,
-          ],
-          colors: [GOWN],
-          light: 1.08,
-          outer: 6,
-          painted: {
-            ...gown,
-            round: 24,
-            strokes: [
-              // The cape throws its shadow on it.
-              wash([-46, -6, 0, -2, 40, -6], 16, 0.6),
-              ...between(
-                [-30, 0, -38, 12, -46, 26],
-                [24, 0, 28, 10, 34, 20],
-                4,
-                (points) => line(points, 3.2, { paint: GOWN_DEEP }),
-              ),
-              // Where it ends, one can see the night through it.
-              wash([-52, 28, -24, 26, 12, 26, 40, 22], 13, 0.6, "#a8ecff"),
-            ],
-          },
-        },
-      ],
-    },
+    // It lies in the air, face down, as others lie in the bath.
     gown: {
-      at: [0, -48],
+      at: [34, -50],
       late: 0.08,
       glass: [
         {
           points: [
-            -24, -48, 26, -48, 38, -20, 45, 5, 22, 11, 0, 12, -26, 11, -51, 5,
-            -42, -20,
+            -58, -24, -30, -33, 6, -36, 38, -28, 50, -4, 42, 20, 14, 31, -22,
+            32, -58, 24, -66, 0,
           ],
           colors: [GOWN],
           light: 1.22,
           outer: 6,
           inner: 3,
-          cut: alongLines([-14, -60, -24, -20, -28, 20]),
+          cut: alongLines([-20, -44, -12, 0, -24, 44]),
           painted: {
             ...gown,
-            round: 26,
+            round: 28,
             hatch: 0.12,
             strokes: [
-              wash([-26, -40, 4, -26, 32, -40], 18, 0.5),
+              wash([-50, 20, 0, 24, 36, 14], 18, 0.5),
               // A hem that somebody took great care over.
-              line([-50, -1, -26, 5, 0, 6, 22, 5, 44, -1], 3, {
-                width: [3],
+              line([-52, -22, -57, 0, -52, 22], 3.4, {
+                width: [3.4],
                 paint: GOLD,
                 strength: 0.9,
               }),
@@ -190,7 +161,40 @@ export const overdue: FoeGlass = {
         },
       ],
     },
-    head: { on: "gown", at: [0, -44], late: 0.2 },
+    // Its gown ends in nothing, and comes after it like a train along a corridor.
+    tail: {
+      on: "gown",
+      at: [-44, 0],
+      isBehind: true,
+      late: 0.5,
+      bends: [3.1, 3.3, 3.0, 3.25, 3.05],
+      glass: [
+        {
+          points: [
+            -12, -25, 16, -27, 40, -22, 62, -18, 84, -20, 74, -9, 90, -2, 72, 6,
+            80, 16, 56, 14, 38, 22, 14, 26, -12, 24,
+          ],
+          colors: [GOWN],
+          light: 1.08,
+          outer: 6,
+          painted: {
+            ...gown,
+            round: 20,
+            strokes: [
+              ...between(
+                [0, -14, 40, -13, 84, -12],
+                [0, 14, 40, 13, 84, 10],
+                3,
+                (points) => line(points, 3.2, { paint: GOWN_DEEP }),
+              ),
+              // Where it ends, one can see the night through it.
+              wash([68, -16, 74, 0, 68, 14], 15, 0.6, "#a8ecff"),
+            ],
+          },
+        },
+      ],
+    },
+    head: { on: "gown", at: [42, 2], late: 0.2 },
     bun: {
       on: "head",
       at: [-27, -50],
@@ -302,7 +306,7 @@ export const overdue: FoeGlass = {
     },
     collar: {
       on: "gown",
-      at: [0, -42],
+      at: [34, 4],
       glass: [
         {
           points: [
@@ -324,7 +328,7 @@ export const overdue: FoeGlass = {
     },
     arm: {
       on: "gown",
-      at: [10, -26],
+      at: [14, 14],
       glass: [
         {
           points: round(52, -2, 12, 11),
@@ -357,7 +361,7 @@ export const overdue: FoeGlass = {
       at: [54, -2],
       late: 0.12,
       isBehind: true,
-      bends: [1.2, 1.5, 1.8, 1.6, 1.3],
+      bends: [0.5, 0.7, 0.9, 0.7, 0.5],
       glass: [
         {
           points: [
@@ -387,36 +391,50 @@ export const overdue: FoeGlass = {
     },
   },
   poses: {
-    idle: { pose: { arm: { turn: -0.15, wide: -0.23 } } },
-    // It draws itself up, with the bill high over its head.
+    idle: {
+      pose: {
+        arm: { turn: -0.35, wide: -0.33 },
+        bill: { wide: -0.4, tall: -0.1 },
+        sack: LAID_DOWN,
+      },
+    },
+    // It draws back like a bow, with the bill high over its head.
     windup: {
       pose: {
-        all: { x: -21, turn: -0.1 },
-        gown: { tall: 0.08, wide: -0.06 },
-        head: { turn: 0.12, x: 6 },
-        arm: { turn: -2, wide: -0.35 },
-        bill: { wide: 0.2, tall: 0.2 },
+        all: { x: -12 },
+        gown: { turn: -0.2, wide: -0.1, tall: 0.1, x: 16 },
+        head: { turn: 0.1, x: -6, y: -2 },
+        arm: { turn: -0.9, wide: -0.2 },
+        bill: { wide: -0.2, tall: 0.1 },
+        tail: { turn: 0.5, wide: -0.25, tall: 0.15 },
         glasses: { y: 4 },
+        sack: LAID_DOWN,
       },
-      steps: 38,
+      steps: 32,
       ease: creep,
     },
+    // And then it is one long line, with the bill in front.
     strike: {
       pose: {
-        all: { turn: 0.16, x: -30 },
-        head: { turn: -0.2, x: 6 },
-        arm: { turn: -0.35, wide: -0.4 },
-        bill: { wide: 0.2, tall: 0.2 },
+        gown: { turn: 0.05, wide: 0.1, tall: -0.1 },
+        head: { turn: -0.1, x: 4, y: 2 },
+        arm: { turn: -0.25, wide: -0.18 },
+        bill: { wide: -0.3, tall: 0.1 },
+        tail: { wide: 0.02, tall: -0.16 },
+        sack: LAID_DOWN,
       },
       steps: 6,
     },
+    // Out of breath, it hangs over nothing, as over a clothesline.
     rest: {
       pose: {
-        all: { turn: 0.06, y: 0 },
-        gown: { tall: -0.12 },
-        head: { turn: 0.2, y: 4 },
-        arm: { turn: 0, wide: -0.3 },
+        gown: { turn: 0.06, y: -4, x: 12 },
+        head: { turn: 0.2, y: 8 },
+        arm: { turn: 0.3, wide: -0.45 },
+        bill: { wide: -0.75, tall: -0.3 },
+        tail: { turn: -0.15, y: -4, wide: -0.15 },
         glasses: { y: 9, turn: 0.12 },
+        sack: LAID_DOWN,
       },
       steps: 16,
       ease: easeOut,
@@ -424,7 +442,8 @@ export const overdue: FoeGlass = {
     // It has what it came for, and more.
     "idle laden": {
       pose: {
-        gown: { turn: 0.1 },
+        sack: { wide: -0.3, tall: -0.3 },
+        gown: { y: 6 },
         head: { turn: -0.12 },
         arm: { wide: -1, tall: -1 },
       },
@@ -432,18 +451,23 @@ export const overdue: FoeGlass = {
     },
   },
   stirs({ foe: { mood, moodSteps }, time }) {
-    const float = Math.sin(time * 0.07)
+    const float = Math.sin(time * 0.05)
     const isAngry = mood === "windup" || mood === "strike"
-    /** It hits about itself with the bill all the way. */
-    const swat = mood === "strike" ? Math.sin(moodSteps * 0.36) : 0
+    /** It shakes with anger before it goes. */
+    const shakes =
+      mood === "windup" ? Math.sin(time * 1.2) * Math.min(1, moodSteps / 30) : 0
     return {
-      all: { y: isAngry ? 0 : float * 5, turn: swat * 0.04 },
-      tail: {
-        turn: Math.sin(time * 0.09 + 1) * 0.08,
-        wide: Math.sin(time * 0.13) * 0.05,
+      all: { y: isAngry ? 0 : float * 6 },
+      gown: {
+        turn: isAngry ? shakes * 0.012 : Math.sin(time * 0.05 + 1) * 0.05,
       },
-      arm: { turn: isAngry ? -swat * 0.5 : float * 0.12 },
-      head: { turn: Math.sin(time * 0.05) * 0.04 - swat * 0.05 },
+      // A long slow wave goes through all of it.
+      tail: {
+        turn: Math.sin(time * 0.05 - 1.2) * (isAngry ? 0.06 : 0.16),
+        wide: Math.sin(time * 0.08) * 0.05,
+      },
+      arm: { turn: isAngry ? shakes * 0.06 : float * 0.14 },
+      head: { turn: Math.sin(time * 0.05) * 0.05 },
     }
   },
   glow: { color: "#6a5ac8", floor: "#b8a0ff" },
