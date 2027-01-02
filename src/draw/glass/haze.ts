@@ -15,7 +15,7 @@ import type { Color } from "./paint"
 export const HELD = {
   deeper: 1.3,
   sunk: 0.45,
-  stone: 0.85,
+  stone: 0.7,
   lips: 0.2,
   darker: 1.6,
 }
