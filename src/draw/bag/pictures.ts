@@ -9,17 +9,40 @@ import { DARK, pane, starOf } from "../finds/look"
  * its 0, 0 is where the rules have it.
  */
 
-/** Of steam: they lie side by side and make a cloud. */
-export const PUFF_SIZE = 46
-export const puff: Glass = [
-  pane(
-    [
-      -46, 16, -44, -6, -28, -14, -20, -34, 4, -38, 20, -24, 38, -20, 46, 0, 38,
-      18, 14, 26, -14, 24, -30, 30,
+/** As far as it is painted to each side of 0, 0. */
+export const STEAM_WIDE = 100
+/** Steam that wells up: a cloud in three panes, each of which curls over. */
+export const steamCloud: Glass = [
+  {
+    points: [
+      -88, 62, -102, 34, -90, 8, -96, -26, -66, -46, -52, -82, -14, -98, 20,
+      -84, 40, -62, 74, -64, 98, -34, 90, 0, 102, 34, 84, 66, 44, 82, 0, 74,
+      -46, 84,
     ],
-    ["#b4f6f0", "#dcfffb", "#98e8e6"],
-    { cut: strips(0.35, 34), light: 1.05, outer: 2.6, inner: 1.4 },
-  ),
+    colors: ["#bfeaf2"],
+    light: 1.1,
+    outer: 4.5,
+    painted: { deep: "#5c9cc8", high: "#f4ffff", round: 30 },
+  },
+  {
+    points: [
+      -14, 52, -4, 24, 20, 20, 32, -4, 62, -6, 78, 16, 84, 44, 62, 62, 20, 62,
+    ],
+    colors: ["#dcf6fa"],
+    light: 1.25,
+    outer: 2.6,
+    painted: { deep: "#86c0dc", high: "#ffffff", round: 20 },
+  },
+  {
+    points: [
+      -74, 30, -72, 2, -52, -14, -44, -44, -14, -58, 10, -44, 14, -18, 0, 2,
+      -22, 8, -32, 32, -56, 40,
+    ],
+    colors: ["#eafcff"],
+    light: 1.25,
+    outer: 2.6,
+    painted: { deep: "#9ad0e4", high: "#ffffff", round: 20 },
+  },
 ]
 
 /** A tongue of cold fire that stands on 0, 0. */
@@ -67,16 +90,6 @@ export const bee: Glass = [
   pane(ellipse(10, -2, 2.6, 3), DARK, { light: 0.4, outer: 0 }),
 ]
 
-/** A tongue of the dragon's fire that stands on 0, 0: whoever burns has some. */
-export const foeFire: Glass = [
-  pane(
-    [0, 4, -15, -6, -17, -24, -7, -38, -9, -58, 8, -40, 17, -22, 14, -5],
-    ["#7ad83e", "#9be84e", "#5cc83a"],
-    { cut: fan(0, -6, 5), light: 1.25, outer: 4, inner: 1.8 },
-  ),
-  pane([0, -2, -7, -14, -2, -34, 8, -14], "#f6ffb0", { light: 1.6, outer: 2 }),
-]
-
 /** It flies to the right, and its point is at 0, 0. */
 export const needle: Glass = [
   pane([0, 0, -20, -5, -58, -4, -58, 4, -20, 5], ["#dcecff", "#b8d4ff"], {
@@ -87,28 +100,6 @@ export const needle: Glass = [
     inner: 1.6,
   }),
   pane(ellipse(-62, 0, 11, 10), "#ff9ad0", { light: 1.3, outer: 4 }),
-]
-
-/** As long as it can get, from the mouth at 0, 0 to the right. */
-export const FLAME_LENGTH = 430
-export const flame: Glass = [
-  pane(
-    [
-      0, 0, 46, -26, 110, -40, 170, -66, 220, -52, 290, -76, 330, -48, 400, -62,
-      392, -34, 430, -8, 396, 14, 412, 48, 336, 44, 300, 72, 226, 52, 160, 64,
-      106, 38, 44, 24,
-    ],
-    ["#7ad83e", "#9be84e", "#5cc83a"],
-    { cut: fan(-60, 0, 26, [150, 250, 350]), light: 1.2, inner: 3 },
-  ),
-  pane(
-    [
-      14, 0, 90, -18, 170, -32, 240, -26, 310, -38, 366, -14, 330, 6, 344, 26,
-      250, 28, 170, 32, 90, 18,
-    ],
-    ["#e8ff7a", "#f6ffb0", "#d8f85e"],
-    { cut: strips(0.3, 52), light: 1.55, outer: 4, inner: 2.4 },
-  ),
 ]
 
 /** A blow that goes all around: a third of a circle as wide as `SLASH_REACH`. */

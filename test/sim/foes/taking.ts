@@ -1,5 +1,6 @@
 import type { IdeaOf } from "@/src/sim/ideas"
 import { setMood } from "@/src/sim/foes/foe"
+import { setClerk } from "@/src/sim/foes/stenotaphMind"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { ECHO_STEPS, recordIn } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
@@ -20,7 +21,7 @@ export const atHim = (hero: HeroName = "bellguard", seed = 1) => {
 
 /** He does nothing for a long while. */
 export const wait = (run: Run) => {
-  him(run).attack = "blots"
+  him(run).attack = "cross"
   setMood(him(run), "rest")
   him(run).moodSteps = -10_000
 }
@@ -46,8 +47,17 @@ export const standBy = (run: Run, away: number) => {
   Object.assign(run.hero, { x: x + away, y, vx: 0, vy: 0, facing })
 }
 
-/** Strikes, and goes far away before that is heard. */
+/** Lets him take notes now, and do this after it. */
+export const takesNotes = (run: Run, ...row: string[]) => {
+  const foe = him(run)
+  foe.attack = "notes"
+  setMood(foe, "idle")
+  setClerk(foe, { row })
+}
+
+/** Strikes as he takes notes, and goes far away before he reads them out. */
 export const strikeAndGo = (run: Run, away: number) => {
+  takesNotes(run, "reads")
   standBy(run, away)
   play(run, { attack: true }, 1)
   play(run, {}, 40, ({ hero }) => hero.move === "free")

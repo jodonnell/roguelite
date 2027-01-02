@@ -2,6 +2,7 @@ import { GOLD, WHITE } from "../look"
 import type { Antics } from "./antic"
 
 const MOON = ["#ffe27a", "#fff7d2"]
+const FLOOR = ["#94609c", "#7a4a8a", "#d8a8d0"]
 const IRON = ["#7f96e8", "#e8ecff", "#ffc94a"]
 
 export const hundredwight: Antics = {
@@ -10,12 +11,12 @@ export const hundredwight: Antics = {
     burst(at, { count: 6, colors: GOLD, vy: -9, speed: 6, size: 18 })
     shakeBy(9)
   },
-  hops(at, { dust }) {
-    dust(at, { count: 5, speed: 5, size: 22, vy: -1 })
-  },
-  reels(at, { dust, say }) {
-    dust(at, { count: 6, speed: 6, size: 22, vy: -1 })
-    say("whoa", { x: at.x, y: at.y - 250 }, { color: MOON[0], size: 0.9 })
+  stuck(at, { burst, crack, dust, say, shakeBy }) {
+    crack(at, { way: 0, reach: 150, colors: FLOOR, count: 9 })
+    burst(at, { count: 14, colors: FLOOR, vy: -11, speed: 10, size: 26 })
+    dust(at, { count: 14, speed: 9, size: 34, vy: -3 })
+    say("oh no", { x: at.x, y: at.y - 220 }, { color: MOON[0] })
+    shakeBy(20)
   },
   hugs(at, { ring, glow, say }) {
     const heart = { x: at.x, y: at.y - 90 }
@@ -42,10 +43,6 @@ export const hundredwight: Antics = {
   lands(at, { dust, shakeBy }) {
     dust(at, { count: 14, speed: 12, size: 34, vy: -1 })
     shakeBy(15)
-  },
-  stands(at, { dust, shakeBy }) {
-    dust(at, { count: 9, speed: 9, size: 28, vy: -1 })
-    shakeBy(9)
   },
   over(at, { burst, dust, shakeBy }) {
     dust(at, { count: 16, speed: 13, size: 36, vy: -2 })

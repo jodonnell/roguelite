@@ -3,7 +3,7 @@ import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { gable, litWindow, roof } from "./openSky"
-import { at, beam, cells, level, range, slab, upright } from "./tools"
+import { at, beam, cells, level, slab, upright } from "./tools"
 
 const OAK = ["#6a5648", "#74604e", "#5e4e46", "#7e6852"]
 const HEMP = ["#8a744e", "#7c6846"]
@@ -51,37 +51,6 @@ const oldBell = (
   beam(cut, crack, [5, 4, 3, 2], { colors: ["#1c2436"], light: 0.2, lead: 2 })
 }
 
-/** Beams of oak, pinned together, for whoever has to grease the wheel. */
-const scaffold = (cut: Cutter) => {
-  for (const x of [1.4, 4.6, 7.6]) {
-    beam(cut, [x, 16, x, 34], 10, { colors: OAK, light: 0.42, cut: level(170) })
-  }
-  range(16, 31, 3).forEach((row, i) => {
-    const [from, to] = i % 2 ? [7.6, 1.4] : [1.4, 7.6]
-    beam(cut, [from, row + 0.4, to, row + 2.9], 6, {
-      colors: OAK,
-      light: 0.36,
-      lead: 4,
-    })
-  })
-  beam(cut, [10.5, 31, 10.5, 34], 10, { colors: OAK, light: 0.42 })
-  for (const row of [19, 25]) {
-    beam(cut, [8.7, row + 0.5, 7.6, row + 1.7], 7, { colors: OAK, light: 0.44 })
-  }
-  for (const [row, left, right] of [
-    [16, 1, 7],
-    [19, 7, 9],
-    [25, 7, 9],
-    [28, 1, 4],
-    [31, 3, 11],
-  ])
-    slab(cut, [left, row + 0.2, right, row + 0.52], {
-      colors: OAK,
-      light: 0.5,
-      cut: upright(75),
-    })
-}
-
 export const bellRopes: Character = {
   isOpenAir: true,
   shine: { x: at(DUSK.x), y: at(DUSK.y) },
@@ -104,14 +73,13 @@ export const bellRopes: Character = {
       })
     }
     oldBell(cut, 24.6, 34.3, 1.7, 0.32)
-    oldBell(cut, 11.4, 34.2, 1.05, -0.2)
+    oldBell(cut, 21.4, 34.2, 1.05, -0.2)
     oldBell(cut, 28.6, 34.4, 0.9, -0.5)
-    scaffold(cut)
-    // A plank for whoever greases the clappers, on ropes from the great beam
-    for (const x of [12.4, 19.6]) {
+    // A floor for whoever greases the clappers, on ropes from the great beam
+    for (const x of [8.6, 18.6]) {
       beam(cut, [x, 5, x, 22.3], 4, { colors: HEMP, light: 0.42, lead: 3 })
     }
-    slab(cut, [12, 22.2, 20, 22.56], {
+    slab(cut, [5, 22.2, 22, 22.56], {
       colors: OAK,
       light: 0.52,
       cut: upright(82),
@@ -132,7 +100,7 @@ export const bellRopes: Character = {
       cut: upright(66),
     })
     // Water stands in the lowest corner.
-    cut(ellipse(at(17.5), at(33.96), at(5), 13), {
+    cut(ellipse(at(21.5), at(33.96), at(5), 13), {
       colors: ["#7ea6b8", "#8cb2c0"],
       light: 0.5,
       cut: shards(60, 4),
@@ -140,7 +108,7 @@ export const bellRopes: Character = {
     })
     // A jackdaw's nest hangs here, by two cords.
     for (const side of [-0.7, 0.7]) {
-      beam(cut, [22.5 + side * 0.4, 7.3, 22.5 + side, 9.5], 4, {
+      beam(cut, [15.5 + side * 0.4, 7.3, 15.5 + side, 9.5], 4, {
         colors: ["#8a7a6c", "#9a8a78"],
         light: 0.5,
       })

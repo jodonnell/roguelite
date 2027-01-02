@@ -100,6 +100,9 @@ const isInSight = (
   )
 }
 
+/** Light that goes down gets less far to the side. */
+const SLANTS = 0.8
+
 /** So near is somebody whose attack she would rather not wait for. */
 const TOO_NEAR = 520
 /** To change places she holds the key at once, or only as the blow comes. */
@@ -138,10 +141,12 @@ export const spotsToCastFrom = (
   spots.forEach(({ x, y, rise }, spot) => {
     const aside = Math.max(box.left - x, x - box.right, 0)
     if (aside > farthest) return
-    // Level with it, or in a jump, or from right below.
+    // Level with it, or in a jump, or from right above, or slanting over an edge.
     const over = y - half - box.bottom
     const under = box.top - (y - half)
-    const isBelow = aside < CELL && over > 0 && over < farthest
+    const isSlanting = Math.abs(over - aside) < CELL
+    const isBelow =
+      (aside < CELL || isSlanting) && over > 0 && over < farthest * SLANTS
     if (under > 14 || (over > Math.max(0, rise) + 14 && !isBelow)) return
     const at = Math.min(y - half, Math.max(to.y, y - half - rise))
     const from = isBelow ? { x, y: y - half } : { x, y: at }

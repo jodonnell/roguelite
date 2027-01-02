@@ -45,7 +45,7 @@ const OWN: Record<HeroName, (weapon: WeaponName) => boolean> = {
     return says(pressOnce(run), "scoop")
   },
   beekeeper(weapon) {
-    const run = facing(weapon, 5 * CELL)
+    const run = facing(weapon, 2 * CELL)
     return says(pressOnce(run), "send")
   },
   bellguard(weapon) {

@@ -109,6 +109,59 @@ const drawSmall = (
 
 const LEAVES = 6
 
+/** How long the wake of a large one gets, as a part of how wide it is. */
+const WAKE = 2.1
+/** How far back each leaf of it lies, to which side, and how long it is. */
+const WAKE_LEAVES = [
+  [0.34, -0.3, 0.62],
+  [0.5, 0.34, 0.54],
+  [0.72, -0.12, 0.42],
+  [0.94, 0.1, 0.28],
+] as const
+
+/** What a large one tears along behind it: a beam, and leaves that lag behind. */
+const drawWake = (
+  g: Graphics,
+  at: PointData,
+  way: number,
+  size: number,
+  { rim, body }: Colors,
+  /** How long it has got, from 0 to 1. */
+  grown: number,
+  time: number,
+) => {
+  const long = size * WAKE * grown
+  if (long < 8) return
+  const put = along(at, way)
+  for (const [wide, far, alpha] of [
+    [0.46, 1, 0.2],
+    [0.26, 0.78, 0.3],
+  ]) {
+    g.poly(
+      put([0, -size * wide, -long * far, 0, 0, size * wide, size * 0.2, 0]),
+    ).fill({ color: body, alpha })
+  }
+  WAKE_LEAVES.forEach(([back, aside, part], i) => {
+    const x = -long * back - size * 0.3
+    const y = (aside + Math.sin(time * 0.5 + i * 2) * 0.07) * size
+    const half = size * part * 0.5
+    g.poly(
+      put([
+        x + half,
+        y,
+        x,
+        y - half * 0.42,
+        x - half * 1.3,
+        y,
+        x,
+        y + half * 0.42,
+      ]),
+    )
+      .fill(i % 2 ? body : rim)
+      .stroke({ color: INK, width: 3, join: "round" })
+  })
+}
+
 /** A rose of glass that turns, around a pale heart. */
 const drawLarge = (
   g: Graphics,
@@ -202,12 +255,14 @@ export const createLights = () => {
         const colors = fadedTo(bolt.fed.length > 0 ? FED : FRESH, glow)
         // Never so small that it hits where it isn't.
         const size = bolt.size * (0.62 + 0.46 * glow)
+        const way = Math.atan2(bolt.vy, bolt.vx)
+        const gone = Math.hypot(bolt.x - hero.x, bolt.y - hero.y)
         if (bolt.isFull) {
+          const wake = Math.min(1, gone / 260) * (0.3 + 0.7 * glow)
+          drawWake(g, place, way, size, colors, wake, time)
           drawLarge(g, place, size, colors, time, 0.4 + 0.8 * glow)
           continue
         }
-        const way = Math.atan2(bolt.vy, bolt.vx)
-        const gone = Math.hypot(bolt.x - hero.x, bolt.y - hero.y)
         // It gets out of the lantern first, and its tail is burnt last.
         const grown = Math.min(1, gone / 160) * (0.25 + 0.95 * glow)
         drawSmall(

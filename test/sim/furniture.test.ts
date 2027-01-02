@@ -84,13 +84,15 @@ const inRoom = (kind: FurnitureName) => {
     const pulls = { attack: "recoil", mood: "windup" } as const
     run.rooms[run.at].foes.push(Object.assign(her, pulls))
   }
-  // And this one coughs only while somebody is in it.
+  // Nobody can know which of three birds it is before the others are gone.
+  if (kind === "stillBird") pieceOf(run).state = "alone"
+  // And this one only while somebody stands on it.
   if (kind === "flue") {
     const him = createFoe("bridegone", 900, CELL * 6, CELL * 15)
     run.rooms[run.at].foes.push(him)
     play(run, {}, 1)
-    Object.assign(him, { attack: "pots", mood: "windup" })
-    setFlight(him, { on: pieceOf(run).id, rush: 1000 })
+    Object.assign(him, { attack: "spring", mood: "windup" })
+    setFlight(him, { on: pieceOf(run).id })
   }
   // And without her there is nothing to be read.
   if (kind === "testament") {

@@ -5,8 +5,8 @@ export const grandmother: HeroKind = {
   name: "Grandmother",
   blurb: "Steps back from a hit, and strikes with the tip.",
   knack: "Sew two enemies, then pull: they crash. Aim up and hold: swing",
-  attack: "Lunge. Only the tip hits hard",
-  dash: "Step back from an attack, then strike back harder",
+  attack: "The tip hits hard. Too near, it shoves them off",
+  dash: "Step back from an attack, strike back: it heals you",
   stats: {
     ...PLAIN_STATS,
     health: 85,
@@ -25,7 +25,7 @@ export const grandmother: HeroKind = {
     // What the blade takes. The tip takes three times that. See `styles/`.
     damage: 6,
     push: 0.9,
-    plunge: 1.3,
+    plunge: 2.4,
     bounce: 20,
     reach: 240,
     windup: 4,

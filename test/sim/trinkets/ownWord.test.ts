@@ -3,13 +3,21 @@ import { bookIn } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import type { TrinketName } from "@/src/sim/trinkets"
 import { play, playUntil } from "../play"
-import { facingHim, him, standBy, told, untilHeard } from "../foes/taking"
+import {
+  facingHim,
+  him,
+  standBy,
+  takesNotes,
+  told,
+  untilHeard,
+} from "../foes/taking"
 import { knackOf, pressKnack } from "./magpie"
 
 /** Throws this at the Stenotaph from too far off to rob him, and tells what came of it until it had hit. */
 const throwAtHim = (isHot: boolean, trinket: TrinketName = "ink") => {
   const run = facingHim("magpie")
   standBy(run, 420)
+  takesNotes(run, "reads")
   knackOf(run).collar = [{ trinket, thrown: 0, isHot }]
   const { health } = him(run)
   pressKnack(run)

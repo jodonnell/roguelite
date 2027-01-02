@@ -11,6 +11,7 @@ import {
   toRoom,
 } from "./layers"
 import { type Cover, coverOf } from "./cover"
+import type { Haze } from "./haze"
 import { scatter } from "./noise"
 import {
   type Chain,
@@ -35,6 +36,8 @@ const FINE = 2
 const ROUGH = 0.5
 
 type Place = Readonly<{ x: number; y: number }>
+/** Red, green and blue, from 0 to 1. */
+export type Color = readonly [number, number, number]
 
 /** What is to be known of glass to light it. */
 export type LitGlass = Readonly<{
@@ -65,6 +68,8 @@ export type RoomFrame = LitGlass &
     lamps: readonly Lamp[]
     chains: readonly Chain[]
     lanterns: readonly Lantern[]
+    /** What it sinks into in a fight: see `findHaze`. */
+    haze: Haze
   }>
 
 /** The rest lets less of the light on. Rounded as it is in `clear`. */
@@ -197,6 +202,41 @@ const findRoomShine = ({ panes, size, first }: Layout, airColumns: number) => {
   return { shine, shinePane }
 }
 
+/** With less of a far wall than this, a room is out of doors. */
+const LEAST_WALL = 0.25
+/** A few points are enough to know the color of a sky. */
+const SKY_POINTS = 1 / 16
+
+/** The color of all that is there of this glass, mixed. Null if most of it is missing. */
+const mixOf = ({ ids, list }: Panes): Color | null => {
+  const count = new Uint32Array(list.length)
+  for (const id of ids) count[id] += 1
+  const sum = [0, 0, 0]
+  let there = 0
+  list.forEach(({ color, light }, id) => {
+    if (!color.some((part) => part > 0)) return
+    there += count[id]
+    color.forEach((part, i) => {
+      sum[i] += count[id] * Math.min(1, part * light)
+    })
+  })
+  if (there < ids.length * LEAST_WALL) return null
+  const [red, green, blue] = sum.map((part) => part / there)
+  return [red, green, blue]
+}
+/**
+ * The color by which one knows a room with half an eye: that of its far wall, or of the
+ * sky if it has none. In a fight the whole room sinks into it: see `held` in `scene.ts`.
+ */
+const findHaze = (plan: RoomPlan, { panes }: Layout): Haze => {
+  const ofWall = mixOf(panes.wall)
+  if (ofWall) return { color: ofWall, isOutside: false }
+  const sky = createSheet(FAR.width, FAR.height)
+  moods[plan.outside ?? plan.mood].sky(sky.cut)
+  const ofSky = mixOf(sky.cutPanes(SKY_POINTS))
+  return { color: ofSky ?? [0.3, 0.3, 0.3], isOutside: true }
+}
+
 export const paintFrame = (plan: RoomPlan): RoomFrame => {
   const layout = layOut(plan)
   const { glass, size, panes } = layout
@@ -228,6 +268,7 @@ export const paintFrame = (plan: RoomPlan): RoomFrame => {
     lamps,
     chains,
     lanterns,
+    haze: findHaze(plan, layout),
   }
 }
 

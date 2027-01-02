@@ -6,7 +6,7 @@ const LUNGES = 3
 const LUNGE_SPEED = 18
 const LUNGE_STEPS = 32
 /** In the last steps before each lunge it aims no more. */
-const AIMED_STEPS = 11
+const AIMED_STEPS = 15
 
 /** Its teeth sink in if it meets stone about as straight as this. Else it slides on. */
 const STRAIGHT = 0.55
@@ -26,11 +26,11 @@ export const biter: Champion = {
   greeting: "I have read the rules. Tasty.",
   size: 1.2,
   crown: 10,
-  health: 10,
+  health: 4.8,
   gold: 45,
   trick: {
     windupSteps: 48,
-    againSteps: 32,
+    againSteps: 38,
     restSteps: 48,
     prepare(foe, run, left) {
       if (left >= AIMED_STEPS) {

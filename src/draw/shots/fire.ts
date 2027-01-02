@@ -1,61 +1,21 @@
 import { Container } from "pixi.js"
-import { line, spot, wash } from "../glass/brush"
+import { flameOf, GOLD_GLOW, goldFlame } from "../bag/fire"
+import { line, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
-import { shotGlass, type ShotView } from "./shotView"
+import { shotGlass, type ShotView, withHalo } from "./shotView"
 
 /*
  * What is hot on the floor, for a moment: a wave of wax that runs along it, a flare where
  * something burning has come down, and a flame that is on the side of the hero.
  */
 
-type Fire = Readonly<Record<"low" | "main" | "tip" | "heart", `#${string}`>>
-
-const HOT: Fire = {
+const hotFlame = flameOf({
   low: "#e0301a",
   main: "#ff7a1e",
   tip: "#ffc83a",
   heart: "#fff3b0",
-}
-/** That of the hero is green, with a heart of gold. */
-const KIND: Fire = {
-  low: "#14708a",
-  main: "#22b890",
-  tip: "#9cf5b4",
-  heart: "#fff3a0",
-}
-
-/** A large flame with its foot on 0, 0: one tongue around another, and both bend over. */
-const flameOf = ({ low, main, tip, heart }: Fire): Glass => [
-  {
-    points: [
-      -22, 0, -27, -20, -17, -42, -19, -58, -8, -50, 3, -72, 8, -94, 15, -70,
-      25, -46, 27, -20, 20, 0, 0, 6,
-    ],
-    colors: [main],
-    light: 1.3,
-    outer: 4.5,
-    painted: {
-      deep: low,
-      high: tip,
-      round: 16,
-      grain: Math.PI / 2,
-      strokes: [
-        line([-15, -14, -13, -32, -12, -46], 3, { paint: "light" }),
-        wash([14, -60, 18, -36, 16, -14], 8, 0.5, tip),
-      ],
-    },
-  },
-  {
-    points: [-12, 0, -14, -15, -5, -32, 4, -54, 10, -32, 14, -15, 11, 0, 0, 4],
-    colors: [heart],
-    light: 1.55,
-    outer: 3,
-    painted: { deep: tip, high: "#fffbe0", round: 9 },
-  },
-]
-const hotFlame = flameOf(HOT)
-const kindFlame = flameOf(KIND)
+})
 /** Most of its inner tongue. */
 const HEART = [-8, -2, -9, -14, -3, -28, 4, -44, 8, -28, 10, -14, 7, -2]
 
@@ -124,7 +84,7 @@ const splash: Glass = [
 ]
 const SPLASH_HEART = [-14, -3, -6, -20, 1, -48, 7, -20, 14, -3]
 
-export const fireShotHalos = [hotFlame, kindFlame, splash]
+export const fireShotHalos = [hotFlame, goldFlame, splash]
 
 export const fireShotGlass = [...fireShotHalos, wave]
 
@@ -201,8 +161,9 @@ export const fireShots = {
       },
     }
   },
-  flame(glow) {
-    const inner = shotGlass(kindFlame, glow)
+  /** That of the hero. */
+  flame() {
+    const inner = withHalo(goldFlame, GOLD_GLOW)
     const view = new Container({ children: [inner] })
     return {
       view,
@@ -211,7 +172,7 @@ export const fireShots = {
         const big = Math.max(0.1, Math.min(1, 0.3 + age / 6, left))
         const lick = Math.sin(age * 0.4 + shot.x) * 0.12
         inner.y = shot.height / 2 - 2
-        inner.scale.set(0.75 * big * (1 - lick * 0.5), 0.75 * big * (1 + lick))
+        inner.scale.set(0.85 * big * (1 - lick * 0.5), 0.9 * big * (1 + lick))
         inner.skew.x = Math.sin(age * 0.23 + shot.x) * 0.14
       },
     }

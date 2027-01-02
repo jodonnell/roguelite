@@ -61,7 +61,6 @@ export const countLine = ({ taken, returned }: Hoard): string => {
 
 /** Why it goes, in its own words: as it gives up, and to whoever finds it so. */
 const GOES: Readonly<Record<GivesUp, readonly [now: string, later: string]>> = {
-  hurt: ["Ow! Enough!", "Still sore!"],
   lost: ["Out of breath!", "Still out of breath!"],
   lord: ["Not in there!", "Still out of breath!"],
   lucky: ["One chase at a time!", "One chase at a time!"],

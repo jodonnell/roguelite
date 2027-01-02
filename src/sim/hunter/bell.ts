@@ -78,7 +78,6 @@ const wake = (hunter: Hunter) =>
     lost: 0,
     idle: 0,
     to: null,
-    fresh: hunter.foe.health,
   } satisfies Partial<Hunter>)
 
 /** So many cells from the door it is then: soon there, but one hears it first. */

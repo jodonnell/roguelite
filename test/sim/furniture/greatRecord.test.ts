@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { createKnack } from "@/src/sim/knack"
-import { bookIn, ECHO_STEPS, foldOf, heardIn, turnPage } from "@/src/sim/record"
+import { bookIn, ECHO_STEPS, heardIn, turnPage } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { play } from "../play"
 import { roomWith } from "./roomWith"
@@ -15,7 +15,7 @@ const inHall = (): Run => {
   const run = roomWith("greatRecord", { 5: "1" })
   play(run, {}, 60, ({ hero }) => hero.isGrounded)
   // Nothing of how it came here is to be heard.
-  turnPage(run, { isMirrored: false, hasHis: false })
+  turnPage(run, ECHO_STEPS)
   return run
 }
 
@@ -76,7 +76,7 @@ describe("the great record", () => {
     const { book } = run.rooms[run.at].pieces[0]
     if (!book) throw new Error("There is no book")
     const coming = Array.from({ length: ECHO_STEPS }, (_, i) =>
-      heardIn(book, i + 1, foldOf(run)),
+      heardIn(book, i + 1),
     )
     const heard = coming.map(() => {
       run.hero.safeSteps = 99
@@ -89,22 +89,10 @@ describe("the great record", () => {
     expect(coming.some((line) => line && line.blows.length > 0)).toBe(true)
   })
 
-  it("strikes on the other side of the fold once the page is turned", () => {
-    const run = inHall()
-    turnPage(run, { isMirrored: true, hasHis: false })
-    const fold = foldOf(run)
-    goTo(run, fold - FAR)
-    strikeOnce(run)
-    const { health } = run.hero
-    goTo(run, fold + FAR)
-    play(run, {}, ECHO_STEPS + 20)
-    expect(run.hero.health).toBeLessThan(health)
-  })
-
   it("forgets what stood on the old page", () => {
     const run = inHall()
     strikeOnce(run)
-    turnPage(run, { isMirrored: false, hasHis: false })
+    turnPage(run, ECHO_STEPS)
     const { health } = run.hero
     play(run, {}, ECHO_STEPS + 20)
     expect(run.hero.health).toBe(health)

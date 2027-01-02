@@ -1,5 +1,5 @@
 import { disc } from "../foes/pieces"
-import { CRACK } from "../glass/windows/crackedBell"
+import { DRAFT } from "../glass/windows/windOrgan"
 import { brim } from "../quirks/brim"
 import type { LordLook } from "./look"
 
@@ -37,7 +37,7 @@ export const huffkin: LordLook<"huffkin"> = {
     "The bellows sighed. It was the last sigh in them.",
     "He had huffed. It had not been enough.",
   ],
-  glimmers: CRACK,
+  glimmers: DRAFT,
   parting: { most: "clatters", but: { springs: ["lid"] }, apart: 1 },
   /** The top of a pair of bellows, with its folds. */
   hat: ([a, b, c, d]) => [

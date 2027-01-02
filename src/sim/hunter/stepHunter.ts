@@ -1,6 +1,5 @@
 import type { GivesUp, Hunt } from "@/src/sim/foes/foe"
 import { isAtBeginning } from "@/src/sim/entrance"
-import { spillHoard } from "./beaten"
 import { BAT_SPEED, foldUp, isBat, vespergilt } from "@/src/sim/foes/vespergilt"
 import { CELL } from "@/src/sim/grid"
 import { NO_WAY_BACK } from "@/src/sim/doors"
@@ -19,7 +18,13 @@ import {
   wayThrough,
 } from "./flight"
 import { isAfterLucky } from "@/src/sim/lucky/lucky"
-import { type Hunter, hunterOf, hungerFor, patienceFor } from "./hunter"
+import {
+  type Hunter,
+  hunterOf,
+  hungerFor,
+  LOSES_AFTER,
+  patienceFor,
+} from "./hunter"
 import { doorsFrom, isBeforeLord, isOpenTo } from "./roads"
 
 /*
@@ -27,10 +32,8 @@ import { doorsFrom, isBeforeLord, isOpenTo } from "./roads"
  * says how it flies and fights, and here is only what it is after.
  */
 
-/** So long after it has lost the hero from its sight, it gives up. */
-const LOSES_AFTER = 7 * STEPS_PER_SECOND
-/** As far away as this, by the way through the air, it has it in its sight. */
-const SMELLS_WITHIN = 21 * CELL
+/** In the room of the hero its eyes open again so much faster than they close. */
+const SEES_AGAIN = 6
 /** Nothing takes its own shape so soon after one of them came in. */
 const GRACE_STEPS = 60
 /** It comes no nearer than this to a hero who has just come in to where it is. */
@@ -38,8 +41,6 @@ const SHIES_WITHIN = 8 * CELL
 const SHIES_STEPS = 75
 /** It has had enough if so long neither of them has hurt the other. */
 const BORED_AFTER = 70 * STEPS_PER_SECOND
-/** Blows that took such a part of its health are a bad bargain, if the hero is better off. */
-const ENOUGH = 0.34
 /** Each hit that it lands mends this part of all its health. */
 const FEEDS = 0.12
 /** From here on it is a room away, and before that two. */
@@ -106,7 +107,6 @@ export const releaseHunter = (run: Run, before?: Hunter | null) => {
     hasSeen: false,
     lost: 0,
     idle: 0,
-    fresh: foe.health,
     to: null,
     hunts: before?.hunts ?? 0,
     shaken: before?.shaken ?? 0,
@@ -134,7 +134,6 @@ const setMood = (hunter: Hunter, mood: Hunter["mood"]) => {
     idle: 0,
     to: null,
     hasSeen: false,
-    fresh: hunter.foe.health,
     gaveUp: null,
   })
 }
@@ -303,23 +302,12 @@ const feed = (run: Run, hunter: Hunter) => {
   tell(run, "feeds", middleOf(hunter))
 }
 
-/** It has paid dearly in this meeting, and has less left than the hero. */
-const isLosing = ({ hero, stats }: Run, { foe, fresh, isCalled }: Hunter) => {
-  // Whoever rings for it gets it.
-  if (isCalled) return false
-  const { health } = vespergilt
-  const hasPaid = fresh - foe.health > health * ENOUGH
-  return hasPaid && foe.health / health < hero.health / stats.health
-}
-
 /** What it is after in the room that the hero is in. */
 const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
   const { foe, here } = hunter
-  const { grid, doors } = run.rooms[run.at]
+  const { doors } = run.rooms[run.at]
   const hunger = hungerFor(run.gold)
-  const isFighting = !isBat(foe) || foe.mood !== "idle"
   const middle = middleOf(hunter)
-  const heroAt = { x: run.hero.x, y: run.hero.y - run.hero.height / 2 }
   if (hunter.mood === "hunts") {
     feed(run, hunter)
     const isHurt = run.events.some(
@@ -328,13 +316,9 @@ const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
         event.foe === ID,
     )
     hunter.idle = isHurt ? 0 : hunter.idle + 1
-    const { far } = isFighting ? { far: 0 } : wayThrough(grid, middle, heroAt)
-    const isComing = far <= SMELLS_WITHIN || run.hero.vx === 0
-    hunter.lost = isComing ? Math.max(0, hunter.lost - 2) : hunter.lost + 1
-    if (isLosing(run, hunter)) {
-      breakOff(hunter, "hurt")
-      spillHoard(run, foe)
-    } else if (hunter.lost >= LOSES_AFTER || hunter.idle >= BORED_AFTER) {
+    // It never loses whom it sees.
+    hunter.lost = Math.max(0, hunter.lost - SEES_AGAIN)
+    if (hunter.idle >= BORED_AFTER) {
       loseTrail(run, hunter)
     } else {
       const isShy = here < SHIES_STEPS && hunter.to !== null

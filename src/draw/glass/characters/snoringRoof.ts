@@ -61,13 +61,10 @@ export const snoringRoof: Character = {
     for (const [x, y] of [
       [11.6, 8],
       [16.4, 8],
-      [44, 9],
-      [49.4, 9],
     ]) {
       prop(cut, x, y, 15)
     }
     beam(cut, [11.6, 8.4, 16.4, 12.4], 5, { colors: WOOD, light: 0.42 })
-    beam(cut, [44, 9.4, 49.4, 13.4], 5, { colors: WOOD, light: 0.42 })
     prop(cut, 20, 10, 15)
     for (const x of range(22, 60, 9.4)) {
       beam(cut, [x, 14.9, x + 4.8, 14.2, x + 9.4, 14.9], 3, {

@@ -13,16 +13,7 @@ import {
 import { pitchOf } from "../scale"
 import { lordVoices } from "./lords"
 import { moonbob } from "./moonbob"
-import {
-  bar,
-  bell,
-  later,
-  noise,
-  slower,
-  softer,
-  type Synth,
-  tone,
-} from "../synth"
+import { bell, later, noise, slower, softer, type Synth, tone } from "../synth"
 
 /** What a champion's own attack sounds like, if not like its common one. */
 export type TrickVoice = Readonly<{
@@ -42,16 +33,6 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
         knock(synth, { pitch: 290 + i * 80, loud: 0.42, ...clap })
         flap(synth, { pitch: 1300, loud: 0.3, ...clap })
         flick(synth, { pitch: 1900, loud: 0.17, after: after + 0.1 })
-      }
-    },
-  },
-  buttress: {
-    windup(synth) {
-      // It trots on the spot, on brass.
-      for (const [i, after] of beats(8, 0.74, 1.4).entries()) {
-        const pitch = i % 2 ? 185 : 139
-        bar(synth, { pitch, after, length: 0.09, loud: 0.46 })
-        noise(synth, { from: 520, after, length: 0.04, loud: 0.26 })
       }
     },
   },
@@ -83,7 +64,7 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
   dingle: {
     windup(synth) {
       // One note, shaken until all of the room hums with it.
-      for (const [i, after] of beats(17, 0.84).entries()) {
+      for (const [i, after] of beats(18, 0.9).entries()) {
         const from = pitchOf("G4") * (i % 2 ? 1.5 : 1)
         const shape = { after, attack: 0.004, length: 0.06 }
         tone(synth, {
