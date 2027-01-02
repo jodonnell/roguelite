@@ -1,3 +1,4 @@
+import { belowFilms } from "./belowStairs"
 import { anglerFilms } from "./angler"
 import { armsFilms } from "./arms"
 import { bargainScenes } from "./bargains"
@@ -153,6 +154,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...hatboaFilms,
   ...heapFilms,
   ...heightsFilms,
+  ...belowFilms,
   ...highFilms,
   ...hoardFilms,
   ...homewardFilms,
