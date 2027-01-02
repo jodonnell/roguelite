@@ -18,7 +18,13 @@ const NOTICES_ABOVE = 2.5 * CELL
 const NEAR = 6 * CELL
 const SHUFFLE_SPEED = 0.9
 const IDLE_STEPS = 54
-const WINDUP_STEPS = 56
+/** It starts for so long, then blows itself flat, and stretches from here on. */
+export const FLATTENS = 9
+export const STRETCHES = 34
+/** So long before it opens, always, its latch clicks. */
+const LAST_SIGN = 12
+const WINDUP_STEPS = 82
+export const UNLATCHES = WINDUP_STEPS - LAST_SIGN
 const DRAW_STEPS = 130
 /** Its draught needs so long to be at its strongest. */
 const RISING_STEPS = 24
@@ -37,10 +43,19 @@ const TOO_HEAVY = 5
 const SHOTS_SPEED = 11
 const SHOTS_TURN = 0.16
 
+const WIDTH = 246
+const HEIGHT = 326
+/** To make room, it stretches so much higher than it stands, and leans back as it does. */
+const STRETCHED = { up: 156, back: 48 }
+/** It spreads a little, however it winds up. */
+const SPREADS = 20
+const COMES_DOWN = 9
+
 /** Its mouth, before its body. */
-const MOUTH = { reach: 40, from: 12, to: 110 }
+const MOUTH = { reach: 46, from: 12, to: 142 }
 const BURNS = 15
-/** And so long it takes to draw it in again. */
+/** Worn out, it lets that hang for so long, and takes so long to draw it in. */
+export const HANGS = 42
 const MOUTH_IN = 12
 
 /** How strong the draught is, from 0 to 1. */
@@ -48,8 +63,10 @@ export const draughtOf = ({ mood, moodSteps }: Foe): number =>
   mood === "strike" ? Math.min(1, moodSteps / RISING_STEPS) : 0
 
 const mouthOf = (foe: Foe): Box => {
-  const { x, y, facing, width, mood, moodSteps } = foe
-  const out = mood === "rest" ? Math.max(0, 1 - moodSteps / MOUTH_IN) : 1
+  const { x, y, facing, width, mood, moodSteps, attack } = foe
+  const since = moodSteps - (attack === "" ? HANGS : 0)
+  const out =
+    mood === "rest" ? Math.min(1, Math.max(0, 1 - since / MOUTH_IN)) : 1
   const [near, far] = [x, x + facing * (width / 2 + MOUTH.reach * out)]
   return {
     left: Math.min(near, far),
@@ -93,8 +110,27 @@ const lure = (foe: Foe, shot: Shot) => {
   shot.vy += ((y / distance) * SHOTS_SPEED - shot.vy) * SHOTS_TURN
 }
 
-/** There is to be air over it for who jumps at it. */
-const AIR = 4.5 * CELL
+/** How far it has stretched, from 0 to 1. */
+const stretchOf = ({ mood, moodSteps }: Foe): number => {
+  if (mood === "windup")
+    return Math.min(1, Math.max(0, moodSteps - STRETCHES) / 5)
+  return mood === "strike" ? Math.max(0, 1 - moodSteps / COMES_DOWN) : 0
+}
+
+/** It can be hit up there too. */
+const stretchedOf = ({ x, y, facing }: Foe, part: number): Box => {
+  const behind = x - facing * (WIDTH / 2 + SPREADS + STRETCHED.back * part)
+  const ahead = x + facing * (WIDTH / 2 + SPREADS)
+  return {
+    left: Math.min(behind, ahead),
+    right: Math.max(behind, ahead),
+    top: y - HEIGHT - STRETCHED.up * part,
+    bottom: y - HEIGHT / 4,
+  }
+}
+
+/** There is to be air over it for who jumps at it, and for itself to stretch. */
+const AIR = 8.5 * CELL
 const fits = (grid: Grid, x: number, y: number) =>
   y - ceilingAbove(grid, x, y - CELL) >= AIR
 
@@ -146,15 +182,16 @@ const inhale = (foe: Foe, run: Run): boolean => {
 }
 
 /**
- * An old stove that fills a doorway, and hardly moves. It opens its door and draws in the
+ * An old stove that fills a doorway, and hardly moves. It blows itself flat, stretches to make
+ * room, and then its door bursts open and it draws in the
  * whole kitchen: heroes, foes, coins and whatever flies. Hit it as soon as it is open, and
  * the door slams in its face. Or let it choke on what others throw.
  */
 export const inglecrook: FoeKind = {
   name: "Inglecrook",
   mark: "I",
-  width: 176,
-  height: 220,
+  width: WIDTH,
+  height: HEIGHT,
   health: 52,
   fits,
   // It is cast iron: no blow moves it, or stops it.
@@ -166,10 +203,17 @@ export const inglecrook: FoeKind = {
   bestWith: ["sloshpot"],
   softness: ({ mood, attack }) =>
     mood === "rest" && COUGHING.includes(attack) ? 2 : 1,
-  parts: (foe) =>
-    foe.mood === "strike" || (foe.mood === "rest" && foe.moodSteps < MOUTH_IN)
-      ? [{ box: mouthOf(foe), hurts: foe.mood === "strike" }]
-      : [],
+  parts(foe) {
+    const { mood } = foe
+    const stretch = stretchOf(foe)
+    const hurts = mood === "strike"
+    return [
+      ...(hurts || mood === "rest" ? [{ box: mouthOf(foe), hurts }] : []),
+      ...(mood === "windup" || stretch > 0
+        ? [{ box: stretchedOf(foe, stretch), hurts: false }]
+        : []),
+    ]
+  },
   tramples: (foe) =>
     foe.mood === "strike" ? { box: mouthOf(foe), damage: BURNS } : null,
   feels(foe, run, { direction }) {
