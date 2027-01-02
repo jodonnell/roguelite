@@ -4,13 +4,7 @@ import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { isTooSoon } from "@/src/sim/turns"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
-import {
-  type Foe,
-  type FoeKind,
-  type Part,
-  turnToHero,
-  wayToHero,
-} from "./foe"
+import { type Foe, type FoeKind, type Part, turnToHero, wayToHero } from "./foe"
 import { leapAtHero } from "./leap"
 
 /** It burns for so long at most, and hardly waits any more. */
@@ -164,9 +158,9 @@ const aim = (foe: Foe, run: Run) => {
 const unfolded = ({ mood, x, y, width, height }: Foe): readonly Part[] => {
   if (mood !== "windup" && mood !== "rest") return []
   const box = {
-    left: x - width * 1.1,
-    right: x + width * 1.1,
-    top: y - height * 1.6,
+    left: x - width * 1.2,
+    right: x + width * 1.2,
+    top: y - height * 1.7,
     bottom: y,
   }
   return [{ box, hurts: false }]

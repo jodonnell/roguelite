@@ -9,7 +9,7 @@ const { poses: plainPoses } = foeGlasses.leaflet
 /** To be copied it opens up, and never folds itself to a dart. */
 const OPEN = {
   ...plainPoses.idle.pose,
-  page: { y: -4, tall: 0.2, wide: 0.1 },
+  page: { y: -4, tall: 0.16 },
   left: { turn: 0.1 },
   right: { turn: -0.1 },
   hat: { y: -7, x: 0 },

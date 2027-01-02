@@ -4,7 +4,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { line, type Stroke, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
-import { creep, easeIn, easeOut, overshoot, swingOver } from "../pose"
+import { creep, easeIn, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
 import { NO_LEAD } from "./pieces"
 
@@ -68,7 +68,7 @@ const eyesIn = (look: Look): Glass =>
   ([1, -1] as const).flatMap((inward) =>
     lampEye(
       {
-        x: 4 - inward * 17,
+        x: 1 - inward * 17,
         y: -4,
         size: 16,
         color: "#ffc23a",
@@ -95,7 +95,7 @@ const written = (x: number, y: number, to: number, rise = 0): Stroke => {
 /** One half of a sheet, from the fold at 0, 0 outward: it is a wing as well. */
 const half = (way: 1 | -1, color: string, own: typeof cream): Glass => [
   {
-    points: [0, -14, 34, -25, 92, -24, 84, -6, 94, 20, 40, 25, 0, 17].map(
+    points: [0, -14, 34, -25, 85, -24, 77, -6, 87, 20, 40, 25, 0, 17].map(
       (at, i) => (i % 2 ? at : at * way),
     ),
     colors: [color],
@@ -108,8 +108,8 @@ const half = (way: 1 | -1, color: string, own: typeof cream): Glass => [
       relief: 0.6,
       grain: 0,
       strokes: [
-        written(way * 30, -11, way * 78, -2),
-        written(way * 28, 1, way * 74),
+        written(way * 30, -11, way * 72, -2),
+        written(way * 28, 1, way * 68),
         written(way * 32, 13, way * 62, 1),
         wash([way * 4, -12, way * 6, 16], 15, 0.5),
       ],
@@ -328,19 +328,19 @@ export const leaflet: FoeGlass = {
     },
     left: {
       on: "page",
-      at: [-6, -4],
+      at: [-3, -4],
       late: 0.25,
       points: Math.PI,
       glass: half(-1, AMBER, amber),
     },
     leftTop: {
       on: "left",
-      at: [-46, -22],
+      at: [-42, -22],
       ...seenIf(upper(-1, AMBER, amber), isOpen),
     },
     corner: {
       on: "left",
-      at: [-84, -14],
+      at: [-70, -14],
       late: 0.2,
       points: -2.2,
       glass: [
@@ -376,7 +376,7 @@ export const leaflet: FoeGlass = {
     },
     rightTop: {
       on: "right",
-      at: [46, -22],
+      at: [42, -22],
       ...seenIf(upper(1, CREAM, cream), isOpen),
     },
     leftFlame: {
@@ -407,12 +407,12 @@ export const leaflet: FoeGlass = {
     jaw: {
       on: "page",
       at: [26, 8],
-      glass: [sharp([-8, -8, 34, 0, 20, 12, -6, 14], AMBER_DEEP, amber)],
+      glass: [sharp([-8, -8, 42, 0, 24, 13, -6, 15], AMBER_DEEP, amber)],
     },
     blot: {
       on: "page",
       glass: [
-        sharp([26, -16, 68, 4, 28, 12], AMBER, amber, [], 1.3),
+        sharp([22, -20, 80, 5, 26, 13], AMBER, amber, [], 1.3),
         {
           points: [
             -32, -6, -20, -28, 4, -34, 30, -26, 42, -4, 28, 16, 6, 34, -16, 22,
@@ -435,7 +435,7 @@ export const leaflet: FoeGlass = {
       on: "page",
       at: [POINT, 0],
       light: AMBER_HIGH,
-      shine: 0.7,
+      shine: 0.16,
       ...seenIf(
         [
           {
@@ -485,12 +485,12 @@ export const leaflet: FoeGlass = {
   },
   poses: {
     // Like a bird on a sill, with its wings half open.
-    idle: { pose: wings(0.72), steps: 11 },
+    idle: { pose: wings(0.68), steps: 15 },
     // Another takes aim: it lies flat on the floor, and looks up from there.
     "idle hush": {
       pose: {
         ...wings(-0.16),
-        page: { y: 24, tall: -0.3 },
+        page: { y: 24, tall: -0.3, wide: -0.08 },
         eyes: { y: -6 },
         leftFoot: { y: -18, turn: 0.8 },
         rightFoot: { y: -18, turn: -0.8 },
@@ -566,15 +566,15 @@ export const leaflet: FoeGlass = {
         {
           // The last sign: it is pulled back and down, as if by a hand.
           after: SIGN_AT,
-          steps: 5,
-          ease: easeOut,
+          steps: 9,
+          ease: creep,
           pose: {
             ...asDart,
             ...braced,
-            page: { x: -32, y: 20, turn: -0.5, wide: -0.22, tall: 0.42 },
+            page: { x: -25, y: 14, turn: -0.4, wide: -0.06, tall: 0.55 },
             dart: {},
             tip: { wide: 0.25, tall: 0.3 },
-            eyes: { x: -16, y: -14, wide: -0.1, tall: -0.3 },
+            eyes: { x: -14, y: -14, wide: -0.02, tall: -0.34 },
           },
         },
       ],
@@ -666,12 +666,14 @@ export const leaflet: FoeGlass = {
     const isIdle = mood === "idle" && !foe.isAsleep
     const isHushed = isIdle && foe.attack === "hush"
     const isCalm = isIdle && isGrounded && !isHushed
-    // In the air it flaps as fast as it can, and there it hardly helps.
+    // One stroke takes it up, and then it comes down with both wings up, feet first.
+    const isHopping = isIdle && !isGrounded
     const flap = isGrounded
       ? Math.sin(time * 0.16) * (isCalm ? 0.07 : 0.03)
-      : isIdle
-        ? Math.sin(time * 1.1) * 0.3
+      : isHopping
+        ? clamp(down * 0.08, -0.3, 0.08) + Math.sin(time * 1.3) * 0.05
         : 0
+    const reaches = isHopping ? clamp(-down * 0.02, -0.06, 0.1) : 0
     /** Less and less is left of it. */
     const burnt = alight > 0 ? 1.25 - alight / 400 : 0
     const lick = (from: number) => ({
@@ -719,17 +721,18 @@ export const leaflet: FoeGlass = {
       middleFlame: lick(2),
       rightFlame: lick(4),
       page: {
-        turn: pitch + hums + wags - (isIdle && !isGrounded ? down * 0.018 : 0),
+        turn: pitch + hums + wags + (isHopping ? down * 0.022 : 0),
         y: isHushed ? Math.sin(time * 0.5) * 0.8 : -tugs * 7,
-        wide: tugs * 0.14,
+        wide: tugs * 0.14 - reaches * 0.6,
+        tall: reaches,
       },
       pleats: { wide: tugs * 0.5 },
       blot: head,
       jaw: { ...head, turn: head.turn + Math.max(0, pants) * 3 },
       eyes: head,
       corner: { turn: curls * 1.1 + opens * 3 },
-      leftFoot: { turn: kicks + (isGrounded || !isIdle ? 0 : 0.7) },
-      rightFoot: { turn: -kicks + (isGrounded || !isIdle ? 0 : 0.5) },
+      leftFoot: { turn: kicks + (isHopping ? 0.3 - down * 0.08 : 0) },
+      rightFoot: { turn: -kicks + (isHopping ? 0.1 - down * 0.08 : 0) },
       tail: { turn: flap * 1.4 },
       left: { turn: flap + opens + pants + dance * 0.3 - preens * 0.45 },
       right: { turn: -flap - opens - pants - dance * 0.3 },
