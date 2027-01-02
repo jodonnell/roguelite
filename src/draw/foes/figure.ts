@@ -867,7 +867,11 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const sinceBlink = time % BLINK_EVERY
       const isAgain = time % (2 * BLINK_EVERY) < BLINK_EVERY
       // Who is hit again and again, and stays red, can't be stopped any more.
-      const isBent = !kindOf(foe.kind).isBoss && !foe.reign && isBentOnIt(foe)
+      const isBent =
+        !glass.tells &&
+        !kindOf(foe.kind).isBoss &&
+        !foe.reign &&
+        isBentOnIt(foe)
       const reds = glass.tells ? 0 : heat
       const warmth = Math.max(reds * GLOWS, isBent ? SMOULDERS : 0)
       const isBlinking =
