@@ -161,12 +161,10 @@ describe("the purse that is a trap", () => {
     expect(has(3)).toBe(true)
   })
 
-  it("bites who strikes too early, and loses hardly anything by that", () => {
+  it("bites who strikes too early", () => {
     const { run, foe, hero } = begins("baits", 3, 120)
     play(run, {}, SEEN)
-    const { health } = foe
     hurtFoe(run, foe, 20, 1, { kind: "swing" })
-    expect(health - foe.health).toBeLessThan(20 / 4)
     expect(foe.attack).toBe("bites")
     expect(foe.mood).toBe("windup")
     const before = hero.health

@@ -84,16 +84,15 @@ export const hunter: Pick<Shows, "hunter"> = {
         })
         return
       }
-      case "flees":
-        burst(at, {
-          count: 22,
-          colors: [...GOLD, ...PLUM],
-          speed: 11,
-          size: 17,
-        })
-        ring(at, 230, GOLD, 28)
-        shakeBy(6)
-        sayWhy()
+      case "bursts":
+        burst(at, { count: 26, colors: GOLD, speed: 13, size: 20, vy: -5 })
+        ring(at, 250, GOLD, 28)
+        glow(at, 280, "#ffd45a", 40)
+        shakeBy(8)
+        say("My gold!", { x, y: y - SAYS_OVER }, { color: "#ffd98a" })
+        return
+      case "picks":
+        burst(at, { count: 4, colors: GOLD, speed: 4, size: 10 })
         return
       case "beaten": {
         const colors = [...GOLD, ...PLUM]

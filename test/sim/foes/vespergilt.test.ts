@@ -75,18 +75,7 @@ describe("the vespergilt as a bat", () => {
     expect(foe.mood).toBe("windup")
   })
 
-  it("loses only half as much by a blow", () => {
-    const { run, foe } = meet(900)
-    const { health } = foe
-    hurtFoe(run, foe, 20, 1)
-    const asBat = health - foe.health
-    playUntil(run, () => foe.attack === "stands")
-    const before = foe.health
-    hurtFoe(run, foe, 20, 1)
-    expect(before - foe.health).toBeCloseTo(asBat * 2)
-  })
-
-  it("loses hardly anything on its way out", () => {
+  it("loses as much by a blow as in its own shape, also on its way out", () => {
     const { run, foe } = meet(900)
     const lostBy = () => {
       const { health } = foe
@@ -95,7 +84,10 @@ describe("the vespergilt as a bat", () => {
     }
     const asBat = lostBy()
     foe.hunt = { to: { x: 0, y: 0 }, mayTurn: false, hunger: 1 }
-    expect(lostBy()).toBeLessThan(asBat / 2)
+    expect(lostBy()).toBeCloseTo(asBat)
+    foe.hunt = { to: null, mayTurn: true, hunger: 1 }
+    playUntil(run, () => foe.attack === "stands")
+    expect(lostBy()).toBeCloseTo(asBat)
   })
 })
 
@@ -143,12 +135,47 @@ describe("the vespergilt itself", () => {
     expect(Math.abs(foe.x - hero.x)).toBeLessThan(far - 20)
   })
 
-  it("is stung by a blow into the open lining, and shuts it", () => {
-    const { run, foe } = at("purse", 120)
-    playUntil(run, () => isOpen(foe))
-    hurtFoe(run, foe, 5, 1, { kind: "swing" })
-    expect(foe.mood).toBe("rest")
+  /** Somebody has struck it in its open purse. */
+  const struck = () => {
+    const now = at("purse", 120)
+    playUntil(now.run, () => isOpen(now.foe))
+    hurtFoe(now.run, now.foe, 5, 1, { kind: "swing" })
+    return now
+  }
+
+  it("bursts by a blow into its open purse, and crawls after its coins", () => {
+    const { run, foe, hero } = struck()
+    const coins = () => run.rooms[run.at].loot.length
     expect(foe.attack).toBe("stung")
+    expect(coins()).toBeGreaterThan(3)
+    // Whoever keeps away leaves them to it.
+    hero.x = foe.x - 12 * CELL
+    hero.safeSteps = 1e9
+    const { health } = hero
+    playUntil(run, () => foe.purse > 0)
+    expect(foe.y).toBeGreaterThan(hero.y - CELL)
+    expect(hero.health).toBe(health)
+    playUntil(run, () => foe.attack === "stands")
+  })
+
+  it("loses more by a blow as it crawls, and lies open all that time", () => {
+    const { run, foe } = struck()
+    play(run, {}, 30)
+    expect(liesOpen(foe, run)).toBe(true)
+    const { health } = foe
+    hurtFoe(run, foe, 20, 1)
+    const open = health - foe.health
+    playUntil(run, () => foe.attack === "stands")
+    const before = foe.health
+    hurtFoe(run, foe, 20, 1)
+    expect(open).toBeGreaterThan(before - foe.health)
+  })
+
+  it("leaves the coins to a hero who is there first", () => {
+    const { run } = struck()
+    const { gold } = run
+    play(run, {}, STEPS_PER_SECOND * 2)
+    expect(run.gold).toBeGreaterThan(gold)
   })
 
   it("comes down from above on whoever stays, but not on who goes on", () => {
@@ -194,18 +221,14 @@ describe("the vespergilt itself", () => {
     foe.hunt = { to: null, mayTurn: true, hunger }
   }
 
-  it("strikes more than once in a go, and more often for more gold", () => {
-    const poor = goesOn(smells(0.3))
-    expect(poor).toBeGreaterThan(1)
-    expect(goesOn(smells(0.8))).toBeGreaterThan(poor)
-  })
-
-  it("strikes more often in a go once it is badly hurt", () => {
+  it("strikes more than once in a go, and more often once it is badly hurt", () => {
+    const fit = goesOn(smells(0.3))
+    expect(fit).toBeGreaterThan(1)
     const hurt = goesOn((foe) => {
       smells(0.3)(foe)
       foe.health *= 0.4
     })
-    expect(hurt).toBeGreaterThan(goesOn(smells(0.3)))
+    expect(hurt).toBeGreaterThan(fit)
   })
 
   it("ends its go if the hero has run off by then", () => {
@@ -244,19 +267,20 @@ describe("the vespergilt itself", () => {
     )
   })
 
-  it("wraps its cloak around itself in a go, but not as it breathes", () => {
-    const lostBy = (attack: string, mood: Foe["mood"]) => {
-      const { run, foe } = at(attack, attack === "purse" ? 120 : 300)
-      playUntil(
-        run,
-        () => foe.mood === mood && (mood === "rest" || foe.moodSteps > 12),
-      )
-      const { health } = foe
-      hurtFoe(run, foe, 20, 1)
-      return health - foe.health
-    }
-    expect(lostBy("rush", "windup")).toBeLessThan(lostBy("rush", "rest"))
-    expect(lostBy("purse", "windup")).toBeCloseTo(lostBy("rush", "rest"))
+  it.each([
+    ["rush", "windup", 300],
+    ["rush", "rest", 300],
+    ["drop", "windup", 250],
+    ["purse", "rest", 120],
+  ] as const)("feels each blow in full: %s, %s", (attack, mood, aside) => {
+    const { run, foe } = at(attack, aside)
+    playUntil(run, () => foe.mood === mood)
+    const { health } = foe
+    hurtFoe(run, foe, 20, 1, { kind: "shot" })
+    const full = meet(900)
+    const whole = full.foe.health
+    hurtFoe(full.run, full.foe, 20, 1, { kind: "shot" })
+    expect(health - foe.health).toBeCloseTo(whole - full.foe.health)
   })
 
   it("lies open as it breathes, and not as it gathers itself to go on", () => {
@@ -270,7 +294,7 @@ describe("the vespergilt itself", () => {
     expect([attack, "stands"]).toContain(foe.attack)
   })
 
-  it("breathes after a go, but less if somebody stays right beside it", () => {
+  it("breathes after a go for as long, however near the hero stays", () => {
     const breathes = (aside: number) => {
       const { run, foe, hero } = meet(260)
       hero.safeSteps = 1e9
@@ -287,9 +311,9 @@ describe("the vespergilt itself", () => {
       return longest
     }
     const beside = breathes(130)
-    // There is time for a blow or two.
-    expect(beside).toBeGreaterThan(STEPS_PER_SECOND / 2)
-    expect(breathes(340)).toBeGreaterThan(beside * 1.4)
+    // There is time for some blows.
+    expect(beside).toBeGreaterThan(STEPS_PER_SECOND * 0.8)
+    expect(Math.abs(breathes(340) - beside)).toBeLessThan(5)
   })
 
   it("fells most young heirs with its third hit, and none with its first", () => {

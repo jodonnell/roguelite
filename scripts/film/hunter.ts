@@ -1,6 +1,7 @@
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
 import { farthestFrom } from "@/src/sim/hunter/flight"
+import { isOpen } from "@/src/sim/foes/vespergilt"
 import { isOpenTo } from "@/src/sim/hunter/roads"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
@@ -94,10 +95,50 @@ export const hunterFilms: Readonly<Record<string, () => Scene>> = {
       before(run) {
         bringNear(run, 300)
         huntOf(run).foe.health = 560
-        huntOf(run).fresh = 560
         // No blow throws it out by the door that it stands at.
         Object.assign(run.stats, { health: 400, weight: 1e6 })
         Object.assign(run.hero, { health: 400, safeSteps: 0 })
+      },
+    }),
+  /** Somebody strikes it in its open purse, and steps back to see what comes of that. */
+  "hunter-bursts": () =>
+    hunted({
+      isIn: true,
+      steps: 420,
+      before(run) {
+        bringNear(run, 150)
+        run.hero.safeSteps = 1e6
+      },
+      after(_, run) {
+        const { foe } = huntOf(run)
+        // It opens its purse, whatever it would rather do.
+        if (foe.mood === "windup" && ["rush", "drop"].includes(foe.attack))
+          foe.attack = "purse"
+      },
+      press(_, run) {
+        const { foe } = huntOf(run)
+        const way = Math.sign(foe.x - run.hero.x)
+        const isNow = isOpen(foe) && foe.moodSteps > 30
+        if (isNow) return { attack: foe.moodSteps % 24 < 3 }
+        const isOff = foe.attack === "stung"
+        return { left: isOff && way > 0, right: isOff && way < 0 }
+      },
+    }),
+  /** Somebody has got out of its room, and its eyes close. */
+  "hunter-eyes": () =>
+    hunted({
+      steps: 420,
+      stage(run) {
+        huntOf(run).hasSeen = true
+      },
+      // It is held up there.
+      after(_, run) {
+        const hunter = huntOf(run)
+        if (hunter.room !== run.at) hunter.to = null
+        Object.assign(
+          hunter.foe,
+          farthestFrom(run.rooms[hunter.room].grid, run.hero),
+        )
       },
     }),
   /** Whoever keeps going gets away. */
@@ -139,7 +180,6 @@ export const hunterFilms: Readonly<Record<string, () => Scene>> = {
       before(run) {
         bringNear(run, 70)
         huntOf(run).foe.health = 1
-        huntOf(run).fresh = 1
       },
       press: (at, run) => {
         const { foe } = huntOf(run)

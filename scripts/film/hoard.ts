@@ -191,7 +191,6 @@ export const hoardFilms = {
         const hunter = hunterOf(run)
         if (!hunter) return
         hunter.foe.health = 1
-        hunter.fresh = 1
       },
       press: (at) => ({ attack: at % 24 < 3 && at < 60 }),
     }),

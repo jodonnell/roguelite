@@ -1,5 +1,6 @@
 import { boxOf, holdStill, overlaps } from "@/src/sim/body"
-import { type Foe, setMood } from "@/src/sim/foes/foe"
+import type { Foe } from "@/src/sim/foes/foe"
+import { burst } from "@/src/sim/foes/vespergilt"
 import { ceilingAbove, CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { scatterGold } from "@/src/sim/loot"
@@ -107,8 +108,7 @@ const comesHome = (run: Run, shot: Shot, foe: Foe) => {
   })
   breakUp(run, shot)
   if (foe.health <= 0) return true
-  foe.attack = "stung"
-  setMood(foe, "rest")
+  burst(foe, run)
   return true
 }
 

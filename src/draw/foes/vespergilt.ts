@@ -1,5 +1,5 @@
 import type { Foe } from "@/src/sim/foes/foe"
-import { isBat } from "@/src/sim/foes/vespergilt"
+import { isBat, isDesperate } from "@/src/sim/foes/vespergilt"
 import {
   along,
   alongLines,
@@ -509,7 +509,7 @@ const SNAPS = {
   ease: creep,
 }
 
-/** A plaster on its brow: nobody has seen it so, but for who drove it off. */
+/** A plaster on its brow, once it has lost half of its health. */
 const plaster: Glass = [
   [-26, -44, 10, -20],
   [-22, -18, 6, -46],
@@ -534,12 +534,15 @@ const pants: Glass = [
   },
 ]
 
-/** How it is as it lets go of the hero: hurt, or tired, or in no hurry at all. */
-const goesAs = (foe: Foe): "hurt" | "tired" | null => {
-  const goes = isBat(foe) && foe.mood === "idle" ? foe.hunt?.goes : undefined
-  if (goes === undefined || goes === "lord" || goes === "lucky") return null
-  return goes === "hurt" ? "hurt" : "tired"
-}
+/** How it is as it lets go of the hero: tired, or in no hurry at all. */
+const goesAs = (foe: Foe): "tired" | null =>
+  isBat(foe) && foe.mood === "idle" && foe.hunt?.goes === "lost"
+    ? "tired"
+    : null
+
+/** It is on all fours, and has hands and eyes for its coins alone. */
+const isGathering = ({ attack, mood }: Foe) =>
+  attack === "stung" && mood === "rest"
 
 /** Where its middle is over its feet, whichever shape it has. */
 const middleOf = ({ height }: Foe) => -height / 2 / SCALE
@@ -610,8 +613,7 @@ export const vespergilt: FoeGlass = {
         "windup baits": eyesIn("sly"),
         strike: eyesIn("angry", "#4a0610"),
         rest: eyesIn("tired"),
-        "rest stung": eyesIn("dazed"),
-        "idle hurt": eyesIn("dazed"),
+        "rest stung": eyesIn("wide"),
         "idle tired": eyesIn("tired"),
       },
     },
@@ -623,32 +625,19 @@ export const vespergilt: FoeGlass = {
         "windup baits": smirk,
         strike: open(10),
         "rest stung": open(8),
-        "idle hurt": open(6),
         "idle tired": pants,
       },
     },
     plaster: {
       on: "skull",
       looks: { idle: plaster },
-      wears: (foe) => (foe.hunt?.goes === "hurt" ? "idle" : undefined),
+      wears: (foe) => (isDesperate(foe) ? "idle" : undefined),
     },
     ruff: { at: [0, -20], late: 0.06, glass: ruff },
   },
   acts: (foe) => goesAs(foe) ?? foe.attack,
   poses: {
     idle: { pose: AS_BAT, steps: 16 },
-    // One wing hangs, and the other has to do it all.
-    "idle hurt": {
-      pose: {
-        ...AS_BAT,
-        all: { turn: 0.3 },
-        head: { ...AS_BAT.head, turn: -0.12, y: 68 },
-        nearEar: { turn: -0.7 },
-        farEar: { turn: 0.8 },
-        farSail: { turn: 0.95, wide: -0.34, tall: -0.1 },
-      },
-      steps: 16,
-    },
     // It hangs in the air like something wet.
     "idle tired": {
       pose: {
@@ -845,20 +834,21 @@ export const vespergilt: FoeGlass = {
       steps: 20,
       ease: easeOut,
     },
+    // Its seam is open, its cloak trails behind, and its nose is at the floor.
     "rest stung": {
       pose: {
         ...AS_ITSELF,
-        all: { turn: -0.2 },
-        lining: { wide: -0.62, tall: -0.2 },
-        head: { turn: -0.26, y: 6, x: -4 },
-        nearWing: { turn: 0.36 },
-        farWing: { turn: -0.44 },
-        nearEar: { turn: -0.6 },
-        farEar: { turn: 0.6 },
-        nearHand: { x: -10, y: 10 },
-        farHand: { x: 2, y: 16, turn: 0.4 },
+        all: { turn: 1.16, x: -6 },
+        lining: { wide: -0.66, tall: -0.3 },
+        head: { turn: -0.72, x: 4, y: 6 },
+        nearWing: { turn: 0.42, wide: -0.1 },
+        farWing: { turn: 0.16, wide: -0.1 },
+        nearEar: { turn: -0.5 },
+        farEar: { turn: -0.2 },
+        nearHand: { x: 34, y: -46, turn: 0.5 },
+        farHand: { x: 40, y: -58, turn: -0.6 },
       },
-      steps: 12,
+      steps: 9,
       ease: overshoot,
     },
     "rest sheds": { pose: AS_BAT, steps: 28, ease: creep },
@@ -872,18 +862,24 @@ export const vespergilt: FoeGlass = {
     const goes = goesAs(foe)
     if (goes) {
       // It sinks, and heaves itself up again with two quick beats.
-      const part = (time / (goes === "hurt" ? 34 : 52)) % 1
+      const part = (time / 52) % 1
       const beat = part < 0.5 ? Math.sin(part * Math.PI * 8) : 0
-      const sinks = Math.sin(part * Math.PI * 2) * (goes === "hurt" ? 15 : 11)
-      const limp = goes === "hurt" ? 0.12 : 1
       return {
-        all: {
-          y: middle - sinks,
-          turn: goes === "hurt" ? beat * 0.09 : 0,
-        },
+        all: { y: middle - Math.sin(part * Math.PI * 2) * 11 },
         nearSail: { turn: -beat * 0.6 },
-        farSail: { turn: beat * 0.6 * limp },
+        farSail: { turn: beat * 0.6 },
         ...worn,
+      }
+    }
+    if (isGathering(foe)) {
+      // One hand after the other sweeps up what lies there.
+      const grabs = Math.sin(time * 0.42)
+      return {
+        ...worn,
+        all: { y: middle + Math.abs(grabs) * 4, turn: grabs * 0.05 },
+        nearHand: { x: grabs * 16, y: -grabs * 22, turn: grabs * 0.3 },
+        farHand: { x: -grabs * 16, y: grabs * 22, turn: -grabs * 0.3 },
+        head: { turn: grabs * 0.1 },
       }
     }
     if (isBat(foe) && foe.mood === "idle") {
