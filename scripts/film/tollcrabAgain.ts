@@ -6,6 +6,7 @@ import { type Input, NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { beginFight } from "../../test/bot/judge"
+import { createOneThing } from "../../test/bot/oneThing"
 import { walkIn } from "../../test/bot/unhurt"
 import { withIdea } from "../../test/sim/play"
 import type { Scene } from "./scenes"
@@ -111,8 +112,23 @@ const fightsFrom = (part: number, hero: HeroName, steps: number): Scene => {
   }
 }
 
+/** One who only stands there and strikes meets its clap. */
+const standsBy = (hero: HeroName, steps: number): Scene => {
+  const run = walkIn("tollcrab", hero, 3)
+  const hands = createOneThing(run, "strikes")
+  return {
+    game: gameOf(run),
+    steps,
+    step: () => {
+      run.hero.health = run.stats.health
+      stepRun(run, hands.input())
+    },
+  }
+}
+
 /** The Tollcrab, before a family that has beaten it twice. */
 export const tollcrabFilms: Readonly<Record<string, () => Scene>> = {
+  "tollcrab-claps": () => standsBy("bellguard", 600),
   "tollcrab-swings": () => fightsFrom(0.66, "bellguard", 840),
   "tollcrab-bare": () => fightsFrom(0.33, "warhorse", 1300),
   "tollcrab-guest": () => meets("guest", "bellguard", guest, 480),
