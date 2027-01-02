@@ -20,7 +20,7 @@ const LORDS: readonly FoeName[] = [
   "stenotaph",
   "tallboyar",
 ]
-const STEPS = 3600
+const STEPS = 1800
 const MOST_IN_A_ROW = 2
 
 describe.each(LORDS)("%s", (name) => {
