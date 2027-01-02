@@ -102,29 +102,34 @@ const goes = (walked: number, ahead: number): Pose => {
 const waits = (time: number): Pose => {
   const at = time % 620
   const drums = during(at, 30, 130)
-  const hushes = during(at, 210, 300)
+  const hushes = during(at, 210, 310)
   const listens = during(at, 390, 500)
   const tap = (after: number) =>
     drums * Math.max(0, Math.sin(time * 0.21 - after))
   const breath = Math.sin(time * 0.05)
   const late = Math.sin(time * 0.05 - 0.9)
-  return merge(stretch(breath * 0.03 + listens * 0.08 - hushes * 0.08), {
+  return merge(stretch(breath * 0.03 + listens * 0.02 - hushes * 0.1), {
     arm: { turn: late * 0.015 + hushes * 0.04 - listens * 0.02 },
     wrist: { turn: late * 0.02 + hushes * 0.05 - listens * 0.15 },
-    face: { y: late * 1.6 + hushes * 2, x: listens * 4 + hushes * 2 },
+    face: { y: late * 1.6 + hushes * 2, x: listens * 4 + hushes * 5 },
     cheeks: {},
     browNear: { y: -listens * 8 + hushes * 3, turn: hushes * 0.2 },
     browFar: { y: -listens * 11 + hushes * 3, turn: -hushes * 0.2 },
     mouth: { wide: -hushes * 0.35, tall: hushes * 1.3 },
-    knuckleLittle: { y: -tap(0) * 7 },
-    knuckleRing: { y: -tap(0.9) * 8 },
-    knuckleMiddle: { y: -tap(1.8) * 8 },
+    knuckleLittle: { y: -tap(0) * 11 },
+    knuckleRing: { y: -tap(0.9) * 12 },
+    knuckleMiddle: { y: -tap(1.8) * 12 },
     finger: {
-      x: -hushes * 12 - listens * 8,
-      turn: late * 0.03 - listens * 0.12 + hushes * 0.02 - tap(2.7) * 0.06,
+      x: hushes * 3 - listens * 11,
+      y: hushes * 12,
+      turn: late * 0.03 - listens * 0.12 + hushes * 0.18 - tap(2.7) * 0.03,
+      wide: hushes * 0.13,
+      tall: hushes * 0.13,
     },
-    fingerMid: { turn: hushes * 0.22 - listens * 0.3 + breath * 0.03 },
-    fingertip: { turn: -tap(2.7) * 0.4 - listens * 0.5 + hushes * 0.15 },
+    fingerMid: { turn: hushes * 0.75 - listens * 0.3 + breath * 0.03 },
+    fingertip: {
+      turn: -tap(2.7) * 0.6 - listens * 0.4,
+    },
     thumb: { turn: -listens * 0.45 + breath * 0.05 },
     thumbtip: { turn: listens * 0.3 },
   })

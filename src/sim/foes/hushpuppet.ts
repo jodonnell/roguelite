@@ -14,8 +14,8 @@ import {
 
 const GLIDE_SPEED = 3.2
 const NOTICES = 12 * CELL
-const WIDTH = 198
-const HEIGHT = 268
+const WIDTH = 202
+const HEIGHT = 270
 /** Its finger is so long, and so thick. */
 const FINGER = 240
 const THICK = 80
@@ -31,8 +31,8 @@ const IDLE_STEPS = 28
 export const WINDUP = { fist: 11, rises: 29, holds: 45, cocks: 66 }
 const WINDUP_STEPS = 78
 /** Like a tree: it takes a moment to come down. */
-export const FALLS_FOR = 7
-const STRIKE_STEPS = 19
+export const FALLS_FOR = 9
+const STRIKE_STEPS = 21
 /** And longer to be picked up again. */
 const REST_STEPS = 106
 export const PICKED_UP = 80

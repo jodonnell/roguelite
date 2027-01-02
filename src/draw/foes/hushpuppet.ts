@@ -43,8 +43,11 @@ const joint = (
 ): Glass => [
   {
     points: limb(
-      [0, 15, 0, 6, 0, -long * 0.5, 0, -long - 6, 0, -long - 15],
-      [wide * 0.55, wide * 0.97, wide, wide * 0.95, wide * 0.5],
+      [
+        ...[0, 23, 0, 18, 0, 8, 0, -long * 0.5],
+        ...[0, -long - 8, 0, -long - 18, 0, -long - 23],
+      ],
+      [0.3, 0.72, 1, 1, 0.97, 0.7, 0.3].map((part) => wide * part),
     ),
     colors: [LINEN],
     light: 1.12,
@@ -537,8 +540,8 @@ export const hushpuppet: FoeGlass = {
       glass: [
         {
           points: limb(
-            [0, 15, 0, 4, 0, -26, 0, -44, 0, -56],
-            [14, 23.5, 23.5, 19.5, 9],
+            [0, 23, 0, 18, 0, 8, 0, -26, 0, -44, 0, -56],
+            [7, 17, 24, 23.5, 19.5, 9],
           ),
           colors: [INKY, LINEN],
           light: 1.15,
@@ -626,9 +629,9 @@ export const hushpuppet: FoeGlass = {
       pose: {
         ...TUCKED,
         ...stretch(-0.07),
-        finger: { turn: 0.78, x: -34, y: 9, ...size(-0.13) },
-        fingerMid: { turn: 1.25 },
-        fingertip: { turn: 0.95 },
+        finger: { turn: 0.72, x: -33, y: 9, ...size(-0.13) },
+        fingerMid: { turn: 1.2 },
+        fingertip: { turn: 1.15 },
         thumb: { turn: -0.95 },
         thumbtip: { turn: 0.45 },
       },
@@ -814,7 +817,7 @@ export const hushpuppet: FoeGlass = {
             arm: { turn: 0.12 },
             wrist: { ...stretch(-0.14).wrist, turn: 0.14 },
             face: { y: 4 },
-            finger: { turn: 1.05, x: -28, y: 9, ...size(-0.13) },
+            finger: { turn: 1.05, x: -33, y: 9, ...size(-0.13) },
             fingerMid: { turn: 1.6 },
             fingertip: { turn: 0.7 },
             thumb: { turn: -0.6 },
