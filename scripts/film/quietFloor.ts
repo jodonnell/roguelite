@@ -58,14 +58,6 @@ export const quietFloorFilms: Readonly<Record<string, () => Scene>> = {
       },
       steps: 260,
     }),
-  /** Far from the glove, and still heard by it. */
-  "quiet-telltale": () =>
-    inRoom({
-      column: COLUMN,
-      stage: stageOf(["hushpuppet", 9, 0], ["eavesdropper", 2, 1]),
-      press: (at) => ({ attack: at % 70 > 64, left: at > 40 && at < 60 }),
-      steps: 260,
-    }),
   /** Somebody took the silver, and is out of each row just in time. */
   "quiet-letters": () =>
     inRoom({

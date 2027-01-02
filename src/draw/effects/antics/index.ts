@@ -115,12 +115,6 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
       say("hrk!", { x: at.x, y: at.y - 84 }, { color: "#a8f5b4", size: 0.85 })
     },
   },
-  hushpuppet: {
-    shh(at, { ring, say }) {
-      ring({ x: at.x, y: at.y + 50 }, 90, SHUSH, 12)
-      say("SHH!", { x: at.x, y: at.y - 34 }, { color: "#fff0cc", size: 0.95 })
-    },
-  },
   leaflet: {
     kindled(at, { ring, burst, glow, say }) {
       ring(at, 70, FIRE, 12)

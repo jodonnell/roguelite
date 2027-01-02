@@ -114,7 +114,6 @@ export const evened = (synth: Synth, name: string): Synth => {
  * among, is turned down by this: see `node scripts/sounds/fights.mjs often`.
  */
 const TURNED_DOWN: Readonly<Record<string, number>> = {
-  "antic hushpuppet shh": 0.55,
   "antic rodomontade strikes": 0.6,
   "antic sockdolager bursts": 0.6,
   "foeStrike hushpuppet": 0.65,
