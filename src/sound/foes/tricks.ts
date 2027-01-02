@@ -1,5 +1,6 @@
 import { THROW } from "@/src/sim/champions/dandelord"
 import { STILL_STEPS, SWELL_STEPS } from "@/src/sim/champions/dingle"
+import { COPIES } from "@/src/sim/champions/leaflet"
 import type { FoeName } from "@/src/sim/foes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import {
@@ -101,16 +102,17 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
   },
   leaflet: {
     windup(synth) {
-      // A drum with a page on it goes round, there and back.
-      for (const [after, from, to] of [
-        [0, 380, 1500],
-        [0.23, 1500, 380],
-        [0.46, 420, 1900],
-      ] as const) {
-        const pass = { after, attack: 0.12, length: 0.09, loud: 0.56, q: 2 }
-        noise(synth, { from, to, ...pass })
-        knock(synth, { pitch: 620, loud: 0.17, after })
-      }
+      // It crumples up small, opens with a clap of paper, and squeaks as it stands on edge.
+      flick(synth, { pitch: 1300, after: seconds(COPIES.folds), loud: 0.3 })
+      for (const [i, pitch] of [1100, 900, 760].entries())
+        flap(synth, {
+          pitch,
+          after: seconds(COPIES.opens) + i * 0.05,
+          length: 0.07,
+          loud: 0.5 - i * 0.1,
+        })
+      const thins = { after: seconds(COPIES.thins), attack: 0.03 }
+      squeak(synth, { from: 900, to: 1400, length: 0.14, loud: 0.3, ...thins })
     },
     strike(synth) {
       for (const [i, after] of beats(5, 0.24).entries()) {
