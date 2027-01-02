@@ -267,7 +267,7 @@ const ifSeen =
  * They only hurt as they strike, so they don't stand about for long in between.
  */
 const HURRY: Partial<Record<Foe["mood"], readonly [number, number]>> = {
-  idle: [3, 20],
+  idle: [3, 40],
   rest: [0, 10],
 }
 

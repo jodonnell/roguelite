@@ -34,7 +34,7 @@ const COMPANY = { least: 3, most: 7 }
  */
 const LARGE = { width: 2 * CELL, perScreen: 2 }
 /** Further in those who are there are stronger, and there are fewer of them. */
-const COMPANY_FURTHER = { least: 1, most: 5 }
+const COMPANY_FURTHER = { least: 4, most: 9 }
 /** There are many fights in a castle, and so there is a little less in each. */
 const RICHES = 0.85
 /** How much more gold there is with each room, and in each part further in: that tempts. */
