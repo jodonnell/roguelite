@@ -122,12 +122,14 @@ const windsUp = ({ moodSteps }: Foe, time: number): Pose => {
   // It is at bursting, and totters on one foot.
   const strain = clamp((moodSteps - holds) / (ends - holds), 0, 1)
   const quiver = Math.sin(time * 1.7) * strain
+  // With its cap over its eyes it presses itself down once more, to spring.
+  const press = clamp((moodSteps - nods) / (ends - nods), 0, 1) ** 2
   const totter = moodSteps < nods ? Math.sin((moodSteps - holds) * 0.27) : 0
   return {
     body: {
-      turn: totter * 0.05 + quiver * 0.01,
-      wide: strain * 0.07 + quiver * 0.012,
-      tall: strain * 0.05 - quiver * 0.012,
+      turn: totter * 0.05 + quiver * 0.01 - press * 0.12,
+      wide: strain * 0.07 + quiver * 0.012 + press * 0.06,
+      tall: strain * 0.05 - quiver * 0.012 - press * 0.16,
     },
     cheekBack: { wide: strain * 0.25 + quiver * 0.05, tall: strain * 0.25 },
     cheekFront: { wide: strain * 0.25 - quiver * 0.05, tall: strain * 0.25 },

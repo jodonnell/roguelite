@@ -1,5 +1,5 @@
 import type { Direction } from "@/src/sim/body"
-import { boxOf } from "@/src/sim/body"
+import { boxOf, isLedgeAhead } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -47,6 +47,9 @@ const REACHES = {
   strike: [70, 138],
   rest: [84, 100],
 } as const
+/** So far apart two of them have room to swell, and so fast one makes it. */
+const ROOMY = 170
+const SHUFFLE = 3
 const OFF = { hops: 0, squashed: 0 } as const
 /** A blow in its sleep counts so many times. */
 const RUDELY = 3
@@ -86,6 +89,22 @@ const sleep = (foe: Foe, run: Run) => {
   } else if (foe.moodSteps > DROWSY_STEPS && openEyes(foe) > 0) {
     setEyes(foe, openEyes(foe) - 1)
   }
+}
+
+/**
+ * Two that swell side by side would hide each other: the one farther from the hero
+ * shuffles back meanwhile.
+ */
+const makeRoom = (foe: Foe, { rooms, at }: Run) => {
+  const { grid, foes } = rooms[at]
+  const back = foe.facing > 0 ? -1 : 1
+  const isCrowded = foes.some(({ id, kind, mood, x, y }) => {
+    const before = (x - foe.x) * foe.facing
+    const isBefore = before > 0 || (before === 0 && id < foe.id)
+    const isWide = kind === foe.kind && mood === "windup" && id !== foe.id
+    return isWide && y === foe.y && isBefore && before < ROOMY
+  })
+  if (isCrowded && !isLedgeAhead(foe, grid, back)) foe.vx = back * SHUFFLE
 }
 
 const tumble = (foe: Foe, run: Run) => {
@@ -155,7 +174,10 @@ export const fortywink: FoeKind = {
         break
       case "windup":
         foe.vx = 0
-        if (foe.moodSteps < WINDUP.holds) turnToHero(foe, run)
+        if (foe.moodSteps < WINDUP.holds) {
+          turnToHero(foe, run)
+          makeRoom(foe, run)
+        }
         if (foe.moodSteps < WINDUP.ends) break
         foe.tumble = OFF
         setMood(foe, "strike")

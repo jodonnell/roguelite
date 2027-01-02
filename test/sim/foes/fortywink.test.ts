@@ -4,7 +4,7 @@ import { EYES, openEyes, SQUASHED, WINDUP } from "@/src/sim/foes/fortywink"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { boxesOf } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const ROOM = `
@@ -109,6 +109,21 @@ describe("the fortywink", () => {
     wake(run)
     playUntil(run, () => pillowOf(run).moodSteps >= WINDUP.holds)
     expect(topOf()).toBeLessThan(asleep)
+  })
+
+  it("makes room for another that swells before it", () => {
+    const run = runIn(ROOM, PLAIN)
+    const { foes: all } = run.rooms[run.at]
+    const near = pillowOf(run)
+    const far = createFoe("fortywink", 90, near.x + near.width, near.y)
+    all.push(far)
+    for (const one of all) {
+      Object.assign(one, { mood: "windup", moodSteps: 0, attack: `${EYES}` })
+    }
+    const { x } = near
+    playUntil(run, () => far.moodSteps >= WINDUP.holds)
+    expect(near.x).toBe(x)
+    expect(far.x - near.x).toBeGreaterThan(1.5 * near.width)
   })
 
   it("stays on the floor for a moment each time that it lands", () => {

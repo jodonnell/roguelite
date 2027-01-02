@@ -8,10 +8,10 @@ import { NIGHT, NO_LEAD } from "./pieces"
  * and feet, a nightcap with a long tail, and a face that is mostly asleep.
  */
 
-export const LINEN = "#f2dfc0"
-export const LINEN_LIGHT = "#fffdf0"
+export const LINEN = "#ecd2a6"
+export const LINEN_LIGHT = "#fff6d8"
 const LINEN_DEEP = "#8a5a90"
-const LID = "#eccdb2"
+const LID = "#e6c096"
 export const CAP = "#3a62d8"
 export const CAP_LIGHT = "#a0dcff"
 const CAP_DEEP = "#20146a"
@@ -33,7 +33,7 @@ const stripe = (points: readonly number[], wide = 5) =>
   line(points, wide, {
     paint: CAP,
     width: [wide * 0.7, wide, wide * 0.7],
-    strength: 0.5,
+    strength: 0.85,
   })
 
 /** Its case, plump. */
@@ -44,7 +44,7 @@ export const plump: Glass = [
       34, 23, 34, 0, 36, -23, 34, -44, 34, -44, 19, -42, 1, -44, -16,
     ],
     colors: [LINEN],
-    light: 1.2,
+    light: 0.98,
     outer: 5,
     painted: {
       ...linen,
@@ -64,7 +64,7 @@ export const full: Glass = [
   {
     points: round(0, 0, 48, 41),
     colors: [LINEN],
-    light: 1.28,
+    light: 1.04,
     outer: 5,
     painted: {
       ...linen,
@@ -90,7 +90,7 @@ export const flat: Glass = [
       55, 14, 50, 32, 26, 34, 0, 33, -26, 35, -50, 32, -55, 12, -50, -6,
     ],
     colors: [LINEN],
-    light: 1.02,
+    light: 0.88,
     outer: 5,
     painted: {
       ...linen,
@@ -119,7 +119,7 @@ export const ear = (turn: number, color: string = LINEN): Glass => {
         -12, 21, -19, 0,
       ]),
       colors: [color],
-      light: 1.16,
+      light: 0.98,
       outer: 4.5,
       painted: {
         ...linen,
@@ -158,7 +158,7 @@ const lid = (points: readonly number[], wide = 5): Glass => [
   {
     points: round(0, 0, SIZE * 1.1, SIZE),
     colors: [LID],
-    light: 1.05,
+    light: 0.95,
     outer: 0,
     painted: {
       high: LINEN,
@@ -200,7 +200,7 @@ const lips = (points: readonly number[], wide = 4): Glass => [
   {
     points: round(0, 0, 13, 8),
     colors: [LINEN],
-    light: 1.15,
+    light: 0.98,
     outer: 0,
     painted: {
       ...linen,
