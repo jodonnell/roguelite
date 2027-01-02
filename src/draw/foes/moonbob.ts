@@ -415,7 +415,7 @@ const bobble: Glass = [
 
 /** What is behind it, or has nothing in it, has no size. */
 const NONE = { wide: -1, tall: -1 }
-const DARK = {
+export const DARK = {
   full: { x: -50, wide: -0.72, tall: -0.45 },
   beam: NONE,
   cheek: NONE,
@@ -425,7 +425,7 @@ const DARK = {
 type Pose = ReturnType<NonNullable<FoeGlass["stirs"]>>
 
 /** All of it, as it swings. */
-const FULL = {
+export const FULL = {
   bob: { wide: 0.14, tall: 0.14 },
   beam: { wide: 0.1, tall: 0.1 },
   cheek: NONE,
@@ -447,6 +447,7 @@ export const moonbob: FoeGlass = {
   scale: 1.25,
   tells: true,
   trick: ["cap"],
+  hovers: () => true,
   // So large a thing hardly gives.
   gives: 0.5,
   parts: {

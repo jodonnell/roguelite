@@ -216,10 +216,10 @@ export const foes = {
     })
     shakeBy(MOST_SHAKE)
   },
+  /** Its own pieces fly in `shots/pieces.ts`. */
   burst(event, { burst, ring, glow }) {
     const colors = SHOT_COLORS[event.shot]
     glow(event, 80, colors[0], 10)
-    burst(event, { count: 7, colors, speed: 7, size: 20, life: 22 })
     if (event.shot === "soup") {
       ring(event, 130, SOUP)
       burst(event, { count: 8, colors, vy: -6, speed: 11, size: 24 })

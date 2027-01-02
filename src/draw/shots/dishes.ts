@@ -2,7 +2,7 @@ import { Container } from "pixi.js"
 import { line, ring, spot, wash } from "@/src/draw/glass/brush"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { limb, soften } from "@/src/draw/glass/shapes"
-import { hotGlass } from "../danger/hot"
+import { DANGER } from "../danger/hot"
 import { shotGlass, type ShotView, withHalo } from "./shotView"
 
 /*
@@ -294,7 +294,7 @@ export const dishShots = {
     }
   },
   broth() {
-    const inner = hotGlass(broth)
+    const inner = shotGlass(broth, DANGER)
     inner.scale.set(SIZE.broth)
     const view = new Container({ children: [inner] })
     return {

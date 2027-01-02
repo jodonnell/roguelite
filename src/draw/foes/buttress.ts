@@ -114,7 +114,7 @@ const liftWith = (
 })
 
 /** All four of its legs, standing where they usually do unless it is said. */
-const stand = (
+export const stand = (
   trunk: Trunk,
   feet: Partial<Record<Leg, number | Spot>> = {},
 ) => ({
@@ -419,7 +419,7 @@ const SIGNS_AT = WINDUP_STEPS - LAST_SIGN
 const IS_UP_AGAIN = 24
 const SIGNS_AGAIN_AT = AGAIN_STEPS - LAST_SIGN
 const isAgain = ({ attack, reign }: Foe) => attack !== "" && !!reign?.beat
-const whenOf = (foe: Foe) =>
+export const whenOf = (foe: Foe) =>
   isAgain(foe)
     ? { heaves: 0, isUp: IS_UP_AGAIN, signs: SIGNS_AGAIN_AT }
     : { heaves: HEAVES, isUp: IS_UP, signs: SIGNS_AT }
@@ -430,7 +430,7 @@ const DROPS = 27
 const TUGS_FROM = 42
 const TUG = 20
 /** And so long after its horns were stuck they are free. */
-const FREE = 104
+export const FREE = 104
 
 /** It goes up in two heaves, as it is heavy. */
 const heaves: Ease = (part) =>

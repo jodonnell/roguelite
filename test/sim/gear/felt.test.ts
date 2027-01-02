@@ -22,6 +22,16 @@ describe("what a piece changes in a fight", () => {
     expect((felt.now - 1) * usualDamage(after)).toBeLessThan(health)
   })
 
+  it.each(["burns", "quoits", "afterDash"] as const)(
+    "counts no blows where %s takes some of its own",
+    (stat) => {
+      const before = stats()
+      const after = { ...before, damage: before.damage / 2, [stat]: 1 }
+      expect(feltIn(before, after, 0)).toEqual([])
+      expect(feltIn(after, before, 0)).toEqual([])
+    },
+  )
+
   it("is a foe that has to hit more often", () => {
     const before = stats()
     const after = { ...before, health: before.health * 2 }

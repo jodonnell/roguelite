@@ -1,5 +1,7 @@
 import type { FoeName } from "@/src/sim/foes"
 import { champions } from "@/src/sim/champions"
+import { HAIL, HAIL_STEPS } from "@/src/sim/champions/champion"
+import type { Foe } from "@/src/sim/foes/foe"
 import { ALL, type FoeGlass } from "../foes/figure"
 import { foeGlasses } from "../foes/index"
 import { disc } from "../foes/pieces"
@@ -27,6 +29,8 @@ type Dress = Readonly<{
   crown: string
   /** How large it is drawn, if not quite as much larger as it is. */
   fits?: number
+  /** What it is seen to do, if that isn't the name of its attack. */
+  acts?: FoeGlass["acts"]
   /** What moves all the time, if not as with its kind. */
   stirs?: FoeGlass["stirs"]
   /** The light that it throws, if not that of its kind. */
@@ -84,19 +88,21 @@ const mergePoses = (plain: Poses, more: Poses): Poses =>
           ...from,
           ...extra,
           pose: { ...from.pose, ...extra?.pose },
-          // What it holds otherwise stays so until the end of the mood.
-          ...(from.next && {
-            next: from.next.map((one) => ({
-              ...one,
-              pose: { ...one.pose, ...extra?.pose },
-            })),
-          }),
+          // What it holds otherwise stays so until the end of the mood, unless it has
+          // somewhere else to go from there.
+          ...(from.next &&
+            !extra?.next && {
+              next: from.next.map((one) => ({
+                ...one,
+                pose: { ...one.pose, ...extra?.pose },
+              })),
+            }),
         },
       ]
     }),
   )
 
-export const dress = (
+const dressUp = (
   kind: FoeName,
   {
     from,
@@ -105,6 +111,7 @@ export const dress = (
     poses = {},
     crown,
     fits = 1,
+    acts,
     stirs,
     glow,
     splinters,
@@ -135,15 +142,43 @@ export const dress = (
     scale: (plain.scale ?? 0.7) * (champions[kind]?.size ?? 1) * fits,
     parts: { ...recolored, ...parts },
     poses: mergePoses(plain.poses, { ...hailing(crown), ...poses }),
+    acts: acts ?? plain.acts,
     stirs: stirs ?? plain.stirs,
     glow: glow ?? plain.glow,
     splinters,
   }
 }
 
+type Worn = Dress &
+  Readonly<{
+    /** These have nothing to do with what its kind does, and say how they go on. */
+    own?: Poses
+    /** What is thrown up of it at the end, if that isn't the glass of its crown. */
+    prize?: Glass
+  }>
+
+export const dress = (
+  kind: FoeName,
+  { own, prize, ...more }: Worn,
+): FoeGlass => {
+  const glass = dressUp(kind, more)
+  const crown = glass.parts[more.crown]
+  return {
+    ...glass,
+    crown: prize ?? crown.glass ?? crown.looks?.idle,
+    // That is thrown up as it falls, and nothing else is made of it.
+    parts: { ...glass.parts, [more.crown]: { ...crown, isLost: true } },
+    poses: { ...glass.poses, ...own },
+  }
+}
+
 export const GOLD = "#ffcf4a"
 export const DARK_GOLD = "#e39a35"
 export const PEARL = "#fff6dc"
+
+/** For how long it has greeted the hero now, or nothing if it doesn't. */
+export const hailedFor = ({ reign, attack }: Foe): number | null =>
+  reign && attack === HAIL ? HAIL_STEPS - reign.hails : null
 
 /** How gold is painted, with whatever is engraved in it. */
 export const gilded = (strokes: readonly Stroke[] = []): Painted => ({

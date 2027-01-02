@@ -1,7 +1,6 @@
 import type { Container } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { EDGE } from "./danger/hot"
 import { scatter } from "./glass/noise"
 import type { Glass } from "./glass/paintPart"
 import { createCrowd } from "./things/crowd"
@@ -14,6 +13,8 @@ type SpikesView = Readonly<{
 }>
 
 const ROSE = ["#e8405f", "#f0607a", "#c92c55"]
+/** Pale teeth would be a comb that one can stand on, and amber ones the lip of a floor. */
+const EMBERS = "#ff2a14"
 const PALE = "#fffbe8"
 const PER_CELL = 3
 const WIDE = CELL / PER_CELL
@@ -29,10 +30,10 @@ const paintSpike = (kind: number): Glass => {
   const half = (WIDE / 2) * (1 - down / tip)
   const middle = lean * (down / tip)
   return [
-    // As all that hurts has: a red edge, a dark ring, and white where it is hottest.
+    // As all that hurts has: a hot edge, a dark ring, and white where it is hottest.
     {
       points: [-WIDE / 2 - 7, 0, lean, tip - 17, WIDE / 2 + 7, 0],
-      colors: [EDGE],
+      colors: [EMBERS],
       isSharp: true,
       light: 1.5,
       outer: 0,

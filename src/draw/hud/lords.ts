@@ -1,6 +1,6 @@
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { type FoeName, foes } from "@/src/sim/foes"
-import { isHunter } from "@/src/sim/hunter/hunter"
+import { isHuntedHere, isHunter } from "@/src/sim/hunter/hunter"
 import type { Run } from "@/src/sim/state"
 
 /** By this much they come and go in a second. */
@@ -25,7 +25,10 @@ export const createLordBars = () => {
   return {
     draw(run: Run, seconds: number) {
       const here = run.rooms[run.at].foes.filter(
-        (foe) => (foes[foe.kind] as FoeKind).isBoss || isHunter(foe),
+        (foe) =>
+          (foes[foe.kind] as FoeKind).isBoss ||
+          // One that lets the hero go by is nobody to fight.
+          (isHunter(foe) && isHuntedHere(run)),
       )
       // Whoever is on the way home has nothing to do with it any more.
       const isOn = here.length > 0 && run.ending !== "home"

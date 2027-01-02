@@ -64,7 +64,7 @@ import { softenTrial } from "./trial"
 import { beginWay, freeHall } from "./way"
 
 /** After a hit, nothing hurts the hero for this long. */
-const SAFE_STEPS = 66
+export const SAFE_STEPS = 66
 /** The same, for a hit that hasn't stopped it. */
 const SHRUG_SAFE_STEPS = 24
 /**
