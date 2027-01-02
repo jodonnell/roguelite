@@ -37,7 +37,7 @@ export const BLOWN_STEPS = 118
 /** So many tufts there are on its head, and so many seeds fly. */
 export const SEEDS = 7
 /** They set out so far from the middle of its head. */
-const SEEDS_FROM = 44
+const SEEDS_FROM = 84
 const SEED_SPEED = 3.6
 const SEED_SIZE = 36
 const SEED_DAMAGE = 11

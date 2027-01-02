@@ -99,17 +99,6 @@ export const down: Glass = [
   },
 ]
 
-/** Nothing but light: what it has breathed in shines through its hair. */
-export const shine: Glass = [
-  {
-    points: round(0, 0, 50),
-    colors: [SILK_LIGHT],
-    light: 1.7,
-    outer: 0,
-    painted: { high: SILK_LIGHT },
-  },
-]
-
 /** Where its hair was, there are only the holes for it. */
 const pits: Stroke[] = [
   [-20, -15, 2],

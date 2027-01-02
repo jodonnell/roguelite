@@ -41,13 +41,14 @@ type Hair = Readonly<{
   wide: number
   /** How far it has turned to point at the hero. */
   aims: number
-  light: number
 }>
-const SMOOTH: Hair = { open: 1, long: 1, wide: 1, aims: 0, light: 0 }
+const SMOOTH: Hair = { open: 1, long: 1, wide: 1, aims: 0 }
 const START: Hair = { ...SMOOTH, long: 1.1, wide: 0.86 }
 const FOLDED: Hair = { ...SMOOTH, open: 0.13, long: 1.24, wide: 0.62 }
-const FULL: Hair = { open: 1, long: 1.54, wide: 1.52, aims: 1, light: 0.9 }
-const DRAWN_IN: Hair = { ...FULL, long: 1.32, wide: 1.28, light: 1.15 }
+const FULL: Hair = { open: 1, long: 1.54, wide: 1.52, aims: 1 }
+/** So much more it takes in while it holds its breath. */
+const SWELLS = 0.16
+const DRAWN_IN: Hair = { ...FULL, long: 1.32, wide: 1.28 }
 
 const mixHair = (from: Hair, to: Hair, part: number): Hair => {
   const at = (name: keyof Hair) => from[name] + (to[name] - from[name]) * part
@@ -56,7 +57,6 @@ const mixHair = (from: Hair, to: Hair, part: number): Hair => {
     long: at("long"),
     wide: at("wide"),
     aims: at("aims"),
-    light: at("light"),
   }
 }
 const partOf = (at: number, from: number, to: number) =>
@@ -72,10 +72,10 @@ const breathing = (at: number): Hair => {
     const open = overshoot(partOf(at, opens, holds + 3))
     const full = mixHair(FOLDED, FULL, open)
     // It takes in a little more, and a little more.
-    return { ...full, long: full.long + 0.1 * partOf(at, holds, shuts) }
+    return { ...full, long: full.long + SWELLS * partOf(at, holds, shuts) }
   }
   return mixHair(
-    { ...FULL, long: FULL.long + 0.1 },
+    { ...FULL, long: FULL.long + SWELLS },
     DRAWN_IN,
     easeOut(partOf(at, shuts, shuts + 7)),
   )
@@ -143,7 +143,6 @@ const combed = (foe: Foe, hair: Hair, ruffle: (i: number) => number): Pose => {
   return {
     ...Object.fromEntries(tufts),
     down: { wide: size, tall: size + (1 - hair.open) * 0.3 },
-    shine: { wide: hair.light * 1.5 - 1, tall: hair.light * 1.5 - 1 },
   }
 }
 
@@ -171,7 +170,6 @@ const flying = (foe: Foe): Pose => {
       }),
     ),
     down: { wide: -1, tall: -1 },
-    shine: { wide: -part, tall: -part },
   }
 }
 
@@ -219,8 +217,12 @@ const strains = ({ moodSteps }: Foe): Pose => {
   const held = partOf(moodSteps, holds, shuts)
   const shiver = Math.sin(moodSteps * 2.2) * held
   return {
-    hair: { x: shiver * 1.4 },
-    head: { x: shiver * 1.1 },
+    hair: { x: shiver * 1.4, y: -5 * held },
+    // It rises on its toes, and its eyes bulge a little.
+    head: { x: shiver * 1.1, y: -5 * held },
+    skull: { wide: 0.06 * held, tall: 0.04 * held },
+    nearEye: { wide: 0.08 * held, tall: 0.08 * held },
+    farEye: { wide: 0.08 * held, tall: 0.08 * held },
     chest: { wide: swells * 0.55 },
     cheekNear: { wide: shiver * 0.05, tall: shiver * 0.05 },
     cheekFar: { wide: -shiver * 0.05, tall: -shiver * 0.05 },
@@ -236,13 +238,25 @@ const droops = ({ moodSteps, attack }: Foe): Pose => {
   const isBlown = attack === "blown"
   const ends = isBlown ? BLOWN_STEPS : SHED_STEPS
   const pants = Math.sin(moodSteps * 0.24)
-  const pats = isBlown ? Math.sin(moodSteps * 0.55) : 0
+  const pats = isBlown && moodSteps < 28 ? Math.sin(moodSteps * 0.7) : 0
+  // It looks here and there, and sobs.
+  const peers = isBlown ? during(moodSteps, 32, 58) : 0
+  const looks = peers * Math.sin(moodSteps * 0.22)
+  const sobs = isBlown
+    ? during(moodSteps, 62, 84) * Math.abs(Math.sin(moodSteps * 0.4))
+    : 0
   // Each tuft that pops up gives its head a push.
   const since = moodSteps - (ends - 40)
   const pops =
     since > 0 && since < 36 ? Math.sin((since / 4.5) * Math.PI * 2) : 0
   return {
-    head: { y: pants * 1.6 + pops * 1.2, turn: pops * 0.03, x: pats * 1.6 },
+    head: {
+      x: pats * 1.6 + looks * 4,
+      y: pants * 1.6 + pops * 1.2 - sobs * 4,
+      turn: pops * 0.03 + looks * 0.1,
+    },
+    face: { x: looks * 7 },
+    monocle: { turn: Math.sin(moodSteps * 0.2) * 0.3 },
     hair: { y: pants * 1.6 },
     chest: { wide: pants * 0.09 },
     mouth: { tall: pants * 0.25 },

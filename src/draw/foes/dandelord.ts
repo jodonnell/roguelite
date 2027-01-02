@@ -1,4 +1,9 @@
-import { BREATH, SEEDS } from "@/src/sim/foes/dandelord"
+import {
+  BLOWN_STEPS,
+  BREATH,
+  SEEDS,
+  SHED_STEPS,
+} from "@/src/sim/foes/dandelord"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
@@ -22,7 +27,6 @@ import {
   mouth,
   nearEye,
   ruff,
-  shine,
   shoe,
   SILK,
   SILK_LIGHT,
@@ -45,7 +49,12 @@ const looksOf = (eye: (look: Look) => Glass) => ({
 /** What its eyes say now: they start, take aim, and are shut before it lets go. */
 const stares = ({ mood, moodSteps, attack, isAsleep }: Foe): string => {
   if (isAsleep) return "shut"
-  if (attack === "blown") return "wide"
+  // Its hair is back. Where were we?
+  const back = attack === "blown" ? BLOWN_STEPS : SHED_STEPS
+  if (mood === "rest" && moodSteps > back - 16) return "sly"
+  // It can't believe it, and then it has to.
+  if (attack === "blown")
+    return mood === "rest" && moodSteps > 56 ? "tired" : "wide"
   switch (mood) {
     case "idle":
       return attack === "preen" ? "sly" : "calm"
@@ -98,6 +107,8 @@ const cheeks = (size: number) => ({
   cheekFar: { wide: size, tall: size },
 })
 const shut = { mouth: HIDDEN }
+/** Its monocle falls out of its eye, and dangles at its chin. */
+const fallen = { monocle: { x: 5, y: 39, turn: 0.5, wide: -0.2, tall: -0.15 } }
 const haired = { lastHair: HIDDEN }
 
 /** A dandelion that has never yet been seen without its hair, as far as it knows. */
@@ -106,13 +117,6 @@ export const dandelord: FoeGlass = {
   scale: 1.15,
   gives: 0.7,
   parts: {
-    shine: {
-      at: HEAD,
-      light: SILK_LIGHT,
-      shine: 0.8,
-      isLost: true,
-      glass: shine,
-    },
     hair: { at: HEAD },
     ...Object.fromEntries(
       // The lowest ones first, so that those on top lie over them.
@@ -328,6 +332,7 @@ export const dandelord: FoeGlass = {
       pose: {
         ...cheeks(-0.8),
         lastHair: { wide: -0.2, tall: -0.2 },
+        monocle: { x: 16, y: 6, turn: 0.6 },
         ...top({ x: 11, y: 14, turn: 0.34 }),
         ...arms(2.9, -0.3, -0.5, 0.3),
         ...legs(0.9, 0.6, 0.05, 0.9),
@@ -347,6 +352,7 @@ export const dandelord: FoeGlass = {
           ease: easeIn,
           pose: {
             ...cheeks(-0.8),
+            ...fallen,
             ...top({ x: 8, y: 16, turn: 0.2 }),
             ...arms(2, -0.3, 1, 0.3),
             ...legs(-0.4, -0.7, 0, 0.3),
@@ -363,6 +369,7 @@ export const dandelord: FoeGlass = {
       // It hangs there like a wet glove.
       pose: {
         ...cheeks(-0.7),
+        ...fallen,
         ...top({ x: 10, y: 30, turn: 0.42 }),
         ...arms(1.55, 0.25, 1.7, 0.1),
         ...legs(-0.25, -0.5, -0.1, 0.4),
@@ -383,8 +390,9 @@ export const dandelord: FoeGlass = {
           ease: swingOver,
           pose: {
             ...cheeks(-0.6),
+            ...fallen,
             ...top({ x: 2, y: 20, turn: 0.05 }),
-            ...arms(3.88, 0.95, -1.0, -1.1),
+            ...arms(3.5, 1.3, -0.35, -1.4),
             ...legs(0.1, -0.3, -0.05, 0.2),
             ...brows(-5, -0.45),
             ...waxed(-0.4, 1),
@@ -419,6 +427,7 @@ export const dandelord: FoeGlass = {
         {
           pose: {
             ...cheeks(-0.7),
+            ...fallen,
             ...top({ x: -8, y: -4, turn: -0.3 }),
             ...arms(2.9, 0.2, -0.3, 0.2),
             ...legs(0.5, -0.6, 0, -0.3),
@@ -435,20 +444,56 @@ export const dandelord: FoeGlass = {
     // Both hands over its head, where there is nothing any more.
     "rest blown": {
       pose: {
+        ...fallen,
         ...cheeks(-0.7),
-        ...top({ x: 0, y: 24, turn: 0 }),
-        ...arms(3.83, 1.0, -0.75, -1.4),
-        ...legs(0.25, -0.35, -0.2, -0.3),
+        ...top({ x: -3, y: 12, turn: -0.12 }),
+        ...arms(3.5, 1.3, -0.35, -1.4),
+        ...legs(0.45, -0.55, -0.15, -0.3),
         ...brows(-9, -0.5),
-        ...waxed(-0.5, 2),
-        lastHair: {},
+        ...waxed(0.3, 1),
         mouth: { wide: 0.1, tall: 0.2 },
-        nearTail: { turn: 1.9 },
-        farTail: { turn: 1.2 },
+        nearTail: { turn: 2.2 },
+        farTail: { turn: 0.9 },
       },
       steps: 9,
       ease: overshoot,
       next: [
+        {
+          // Where has it gone? It peers after it, with a leaf over its eyes.
+          after: 28,
+          steps: 14,
+          ease: swingOver,
+          pose: {
+            ...fallen,
+            ...cheeks(-0.7),
+            ...top({ x: 13, y: 16, turn: 0.22 }),
+            ...arms(2.6, -0.9, -0.75, -1.5),
+            ...legs(0.5, 0.1, 0, 0.2),
+            ...brows(-7, -0.2),
+            ...waxed(-0.1, 1),
+            mouth: { wide: -0.3, tall: -0.3 },
+            nearTail: { turn: 2.2 },
+            farTail: { turn: 1.5 },
+          },
+        },
+        {
+          // All is lost.
+          after: 56,
+          steps: 16,
+          ease: overshoot,
+          pose: {
+            ...fallen,
+            ...cheeks(-0.6),
+            ...top({ x: 8, y: 34, turn: 0.45 }),
+            ...arms(1.6, 0.2, 1.65, 0.1),
+            ...legs(-0.2, -0.45, -0.15, 0.4),
+            ...brows(3, -0.55),
+            ...waxed(-0.85, 1),
+            mouth: { wide: -0.1, tall: -0.1 },
+            nearTail: { turn: 1.6 },
+            farTail: { turn: 1.45 },
+          },
+        },
         {
           after: 84,
           steps: 20,
