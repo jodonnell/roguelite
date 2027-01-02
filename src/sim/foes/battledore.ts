@@ -5,6 +5,7 @@ import { flyHome, hasClearWay } from "./clearWay"
 import {
   type Foe,
   type FoeKind,
+  type Part,
   flyBy,
   setMood,
   turnToHero,
@@ -18,19 +19,27 @@ const HOVER_ABOVE = 60
 const NOTICES = 900
 const SERVES_FROM = 620
 const IDLE_STEPS = 38
-const WINDUP_STEPS = 44
-const STRIKE_STEPS = 16
+/** Long enough to bend all the way back, and to throw the chick up. */
+export const WINDUP_STEPS = 74
+/** So long before it strikes, always, it throws the chick up, and shuts its eyes. */
+export const LAST_SIGN = 16
+/** In this step of its strike its face meets the chick. */
+export const MEETS = 5
+const STRIKE_STEPS = 14
+/** It has gone too far with that, and hangs there until its head is clear again. */
+const SPENT_STEPS = 64
+const SPENT_SINKS = 1.1
 const SERVE_SPEED = 7.6
 /** With each return it hits harder. */
 const FASTER = 1.8
 const DAMAGE = 15
 /** So far before it the chick is as it is hit. */
-const ARM = 58
+export const ARM = 96
 /** It takes so long to be ready for a return, and longer after each. */
-const READY_STEPS = 14
+const READY_STEPS = 12
 const TIRED_BY = 11
 /** It hits the chick when that is this near. */
-const REACH = 112
+const REACH = 214
 const FETCH_SPEED = 6.5
 const FETCHES_WITHIN = 46
 /** It waits a little before it goes for the chick, so that one can get there first. */
@@ -40,6 +49,86 @@ const GIVES_UP = 420
 const SINK_SPEED = 7
 const MISSED_STEPS = 105
 const NEW_CHICK_STEPS = 60
+
+/** What its attack is called while it hangs there, after a strike. */
+const SPENT = "spent"
+
+const WIDTH = 156
+/** Its head, where that isn't over its handle: so far ahead of its middle, and up. */
+const HEADS = {
+  starting: { ahead: 0, up: 168 },
+  serving: { ahead: -106, up: 112 },
+  returning: { ahead: -96, up: 92 },
+  over: { ahead: 90, up: 104 },
+  fetching: { ahead: 52, up: 130 },
+} as const
+const HEAD = 140
+/** The chick that it holds out. */
+const HELD = { ahead: 142, up: 112 }
+const THROWN = { ahead: 124, up: 228 }
+const CHICK = 70
+/** From this step of a wind-up on its head is back there. */
+const IS_BACK = 14
+const IS_DUCKED = 7
+/** It is upright again so long before it goes on. */
+const IS_UPRIGHT = 14
+
+/** While it serves, its chick is out there, and it minds if that is hit. */
+const holdsChick = ({ mood, moodSteps, attack }: Foe) =>
+  !attack && (mood === "windup" || (mood === "strike" && moodSteps < MEETS))
+
+const isThrown = ({ mood, moodSteps }: Foe) =>
+  mood === "strike" || moodSteps >= WINDUP_STEPS - LAST_SIGN
+
+const headOf = ({
+  mood,
+  moodSteps,
+  attack,
+}: Foe): keyof typeof HEADS | null => {
+  switch (mood) {
+    case "windup":
+      if (attack) return moodSteps >= IS_DUCKED ? "returning" : null
+      return moodSteps >= IS_BACK ? "serving" : "starting"
+    case "strike":
+      if (moodSteps >= MEETS) return "over"
+      return attack ? "returning" : "serving"
+    case "rest":
+      if (attack === SPENT)
+        return moodSteps < SPENT_STEPS - IS_UPRIGHT ? "over" : "fetching"
+      return attack === "fetch" ? "fetching" : null
+    case "idle":
+      // It still straightens up, with the chick that it has fetched.
+      if (moodSteps >= IS_UPRIGHT) return null
+      return attack ? "starting" : "fetching"
+  }
+}
+
+/** One can hit its head where it is seen, and that only hurts as it comes over. */
+const partsOf = (foe: Foe): readonly Part[] => {
+  const head = foe.bond ? null : headOf(foe)
+  if (!head) return []
+  const partAt = (
+    { ahead, up }: Readonly<{ ahead: number; up: number }>,
+    wide: number,
+    hurts: boolean,
+  ): Part => {
+    const size = foe.width / WIDTH
+    const x = foe.x + foe.facing * ahead * size
+    const y = foe.y - up * size
+    const half = (wide / 2) * size
+    return {
+      box: { left: x - half, right: x + half, top: y - half, bottom: y + half },
+      hurts,
+    }
+  }
+  return [
+    partAt(HEADS[head], HEAD, head === "over" && foe.mood === "strike"),
+    ...(foe.mood === "strike" ? [partAt(HEADS.starting, HEAD, false)] : []),
+    ...(holdsChick(foe)
+      ? [partAt(isThrown(foe) ? THROWN : HELD, CHICK, false)]
+      : []),
+  ]
+}
 
 const chickOf = (foe: Foe, { shots }: Run): Shot | undefined =>
   shots.find(({ look, by }) => look === "chick" && by === foe.id)
@@ -112,13 +201,14 @@ const fetch = (foe: Foe, run: Run, chick: Shot) => {
 export const battledore: FoeKind = {
   name: "Battledore",
   mark: "q",
-  width: 112,
-  height: 150,
+  width: WIDTH,
+  height: 214,
   health: 30,
   weight: 1,
   touch: 10,
   flies: true,
   gold: 13,
+  parts: partsOf,
   // Somebody to hit with the chick, on the way back, or to hit it to.
   goesWith: ["battledore", "fortywink", "lonesole"],
   softness: ({ mood, attack }) =>
@@ -175,12 +265,12 @@ export const battledore: FoeKind = {
       case "strike":
         foe.vx *= 0.9
         foe.vy *= 0.9
-        if (foe.moodSteps === 1 && !(foe.attack === "" && chick)) {
+        if (foe.moodSteps === MEETS && !(foe.attack === "" && chick)) {
           swat(foe, run, chick)
         }
         if (foe.moodSteps >= STRIKE_STEPS) {
-          foe.attack = "return"
-          setMood(foe, "idle")
+          foe.attack = SPENT
+          setMood(foe, "rest")
         }
         break
       case "rest":
@@ -188,6 +278,13 @@ export const battledore: FoeKind = {
           foe.vx *= 0.9
           foe.vy = Math.min(SINK_SPEED, Math.max(0, foe.vy) + 0.5)
           if (foe.moodSteps < MISSED_STEPS) break
+          foe.attack = "return"
+          setMood(foe, "idle")
+        } else if (foe.attack === SPENT) {
+          foe.vx *= 0.92
+          foe.vy += (SPENT_SINKS - foe.vy) * 0.1
+          // No time for that, if it comes back.
+          if (foe.moodSteps < SPENT_STEPS && !chick?.isFriendly) break
           foe.attack = "return"
           setMood(foe, "idle")
         } else if (chick?.isDown) fetch(foe, run, chick)
