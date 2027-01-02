@@ -5,13 +5,13 @@ import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 
-const FUR = "#9a4c14"
+const FUR = "#b45e1c"
 const FUR_LIGHT = "#ffbe62"
 const FUR_DEEP = "#54141e"
 const ROSE = "#e07ab0"
 const ROSE_DEEP = "#742a7c"
 const MASK = "#e2a878"
-const WING = "#3c2a8e"
+const WING = "#5840b8"
 const LINEN = "#f0e0c4"
 const LINEN_DEEP = "#8a6a9a"
 const BRASS = "#eaa632"
@@ -38,7 +38,7 @@ const ear = (way: 1 | -1): Glass => {
     {
       points: at([-4, 14, 4, -22, 26, -50, 54, -58, 62, -34, 50, -4, 24, 16]),
       colors: [FUR],
-      light: 1.12,
+      light: 1.28,
       outer: 5.5,
       painted: { deep: FUR_DEEP, high: FUR_LIGHT, round: 14 },
     },
@@ -70,7 +70,7 @@ const claw = (points: readonly number[], wide: readonly number[]): Glass => [
   {
     points: limb([...points], [...wide]),
     colors: [FUR],
-    light: 1.12,
+    light: 1.28,
     outer: 4.6,
     painted: { deep: FUR_DEEP, high: FUR_LIGHT, round: 7 },
   },
@@ -118,7 +118,7 @@ const wing = (way: 1 | -1): Glass => {
         -6, -16, 16, -18, 30, 4, 34, 34, 26, 62, 20, 48, 10, 64, 4, 48, -8, 52,
       ]),
       colors: [WING],
-      light: 1.1,
+      light: 1.3,
       outer: 5.5,
       painted: {
         deep: "#1e0c50",
@@ -204,7 +204,7 @@ export const eavesdropper: FoeGlass = {
             -44, 26, -44, -4, -38, -30, -22, -48,
           ],
           colors: [FUR],
-          light: 1.14,
+          light: 1.32,
           outer: 6,
           painted: {
             deep: FUR_DEEP,
@@ -227,7 +227,7 @@ export const eavesdropper: FoeGlass = {
             -26, -28, -8, -37,
           ],
           colors: [MASK],
-          light: 1.12,
+          light: 1.28,
           outer: 2.6,
           painted: {
             deep: "#9a3c5c",

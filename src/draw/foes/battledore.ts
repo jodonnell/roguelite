@@ -15,13 +15,13 @@ import { chick } from "./chick"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 
-const LACQUER = "#0f6e88"
+const LACQUER = "#1b93a8"
 const LACQUER_LIGHT = "#8cf4e0"
 const LACQUER_DEEP = "#141c6a"
 const WOOD = "#d8742a"
 const WOOD_LIGHT = "#ffd070"
 const WOOD_DEEP = "#6a1e44"
-const VELLUM = "#eab45c"
+const VELLUM = "#f0c474"
 const VELLUM_LIGHT = "#fffbd8"
 const VELLUM_DEEP = "#8a2c5c"
 const TEAL = "#17839a"
@@ -191,7 +191,7 @@ export const battledore: FoeGlass = {
         {
           points: ellipse(0, 0, 53, 59, 28),
           colors: [LACQUER],
-          light: 1.15,
+          light: 1.35,
           outer: 6,
           painted: {
             deep: LACQUER_DEEP,
@@ -211,7 +211,7 @@ export const battledore: FoeGlass = {
           points: ellipse(0, 0, NET, 46, 24),
           colors: [VELLUM],
           outer: 4.4,
-          light: 1.15,
+          light: 1.36,
           painted: {
             deep: VELLUM_DEEP,
             high: VELLUM_LIGHT,
