@@ -1,6 +1,5 @@
 # The Crumbailiff boils over before it bowls
 It is a pork pie that guards its mat with a rolling pin, as before. Now all of it says so.
-
 ![Before](../shots/anim-crumbailiff/before.jpg)
 ![Now](../shots/anim-crumbailiff/now.jpg)
 
@@ -17,7 +16,6 @@ It is a pork pie that guards its mat with a rolling pin, as before. Now all of i
 10. Off its mat it throws up both arms and runs home, with its lid flapping. Each of these has its sound, the clap above all.
 
 ## In numbers
-
 | What                                                          | Before       | Now          |
 | ------------------------------------------------------------- | ------------ | ------------ |
 | Body that can be hit (wide × high)                            | 128 × 120    | 168 × 184    |
@@ -32,7 +30,7 @@ In the room `splitPantry` it stands three marks further left, as a wall was in i
 
 ## What isn't as asked
 - **`told` didn't double at the last step**, where the sheet takes it: there it crouches. It is 2.5 times as much just before.
-- **Frames are slower than the 5% allowed.** Five in a room took 4 to 15% longer, drawn without a graphics card and with about 5% of noise. Its size, its glows and its many parts each cost some of it. It wasn't measured on a real card.
+- **Frames are slower than the 5% allowed.** Five in a room took 4 to 20% longer, drawn without a graphics card and with about 5% of noise. Its size, its glows and its many parts each cost some of it. It wasn't measured on a real card.
 
 ## Seen elsewhere, and left
 - The champion in its own realm still has a red strip on the floor and a red glow around its pin.
