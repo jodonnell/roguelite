@@ -11,6 +11,7 @@ import {
   toRoom,
 } from "./layers"
 import { type Cover, coverOf } from "./cover"
+import type { Haze } from "./haze"
 import { scatter } from "./noise"
 import {
   type Chain,
@@ -67,8 +68,8 @@ export type RoomFrame = LitGlass &
     lamps: readonly Lamp[]
     chains: readonly Chain[]
     lanterns: readonly Lantern[]
-    /** The color that the room has as a whole: see `findHaze`. */
-    haze: Color
+    /** What it sinks into in a fight: see `findHaze`. */
+    haze: Haze
   }>
 
 /** The rest lets less of the light on. Rounded as it is in `clear`. */
@@ -227,12 +228,13 @@ const mixOf = ({ ids, list }: Panes): Color | null => {
  * The color by which one knows a room with half an eye: that of its far wall, or of the
  * sky if it has none. In a fight the whole room sinks into it: see `held` in `scene.ts`.
  */
-const findHaze = (plan: RoomPlan, { panes }: Layout): Color => {
+const findHaze = (plan: RoomPlan, { panes }: Layout): Haze => {
   const ofWall = mixOf(panes.wall)
-  if (ofWall) return ofWall
+  if (ofWall) return { color: ofWall, isOutside: false }
   const sky = createSheet(FAR.width, FAR.height)
   moods[plan.outside ?? plan.mood].sky(sky.cut)
-  return mixOf(sky.cutPanes(SKY_POINTS)) ?? [0.3, 0.3, 0.3]
+  const ofSky = mixOf(sky.cutPanes(SKY_POINTS))
+  return { color: ofSky ?? [0.3, 0.3, 0.3], isOutside: true }
 }
 
 export const paintFrame = (plan: RoomPlan): RoomFrame => {

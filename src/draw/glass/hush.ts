@@ -2,9 +2,8 @@ import { Container, FillGradient, Graphics, GraphicsContext } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import { isWon } from "@/src/sim/room"
 import { hushOfFoes, hushOfHero } from "../clear"
-import { darkOf } from "./haze"
+import { darkOf, type Haze } from "./haze"
 import { castleLight } from "./nightfall"
-import type { Color } from "./paint"
 
 const SIZE = 100
 /** How much wider than who stands there it is. */
@@ -12,9 +11,9 @@ const ROOM = 1.5
 /** And so much farther it reaches, in pixels: small ones need that the most. */
 const MARGIN = 34
 /** The room is light in a fight, so that has to be kept farther off then. */
-const IN_FIGHT = { wider: 1.25, margin: 46 }
+const IN_FIGHT = { wider: 1.25, margin: 54 }
 const LIT_ROOM_PART = 0.42
-/** It gets the color of the room: see `setColor`. */
+/** It gets the color of the room: see `setHaze`. */
 const DARK = "#ffffff"
 
 /**
@@ -40,8 +39,8 @@ export const createHush = () => {
   return {
     view,
     /** It is as dark as it gets in a room of this color. */
-    setColor(color: Color) {
-      view.tint = darkOf(color)
+    setHaze(haze: Haze) {
+      view.tint = darkOf(haze)
     },
     draw(run: Run) {
       view.alpha = castleLight(run)

@@ -151,7 +151,7 @@ describe.concurrent("the glass of a room", { timeout: 30_000 }, () => {
   })
 
   test("the haze of its fights has the color of the part that it is in", () => {
-    const hazeIn = (home: number) => paintFrame({ ...plan, home }).haze
+    const hazeIn = (home: number) => paintFrame({ ...plan, home }).haze.color
     const [kitchens, night, attic] = [0, 1, 2].map(hazeIn)
     expect(kitchens[0]).toBeGreaterThan(kitchens[2])
     expect(night[2]).toBeGreaterThan(night[0])

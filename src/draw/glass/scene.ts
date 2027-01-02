@@ -25,9 +25,9 @@ import {
   sourceOf,
   VERSION,
 } from "./filter"
-import { hazeOf, HELD } from "./haze"
+import { type Haze, hazeOf, HELD } from "./haze"
 import { LAYER_NAMES, type LayerName, LAYERS, tilesOf } from "./layers"
-import { type Color, type FarPart, FAR_SIZE } from "./paint"
+import { type FarPart, FAR_SIZE } from "./paint"
 import type { Quality } from "./quality"
 import type { Maps } from "./shade"
 import { type Area, MOST_PANES } from "./sheet"
@@ -398,7 +398,7 @@ export const createScene = () => {
     /** How far the room holds back for a fight, from 0 to 1. */
     uHeld: { value: 0, type: "f32" },
     /** The color that it sinks into then, and how light that is. */
-    uHaze: vec4(hazeOf([0.3, 0.3, 0.3])),
+    uHaze: vec4(hazeOf({ color: [0.3, 0.3, 0.3], isOutside: false })),
     // Where the light of a won room comes from, how far it is, and how bright its edge is
     uWave: vec4([0, 0, -1e5, 0]),
     // Which part of the castle this is, from 1, and how much of its light is
@@ -767,8 +767,8 @@ export const createScene = () => {
       lights.uniforms.uWave.set(wave)
     },
     /** Which color the room has as a whole, for its fights. */
-    setHaze(color: Color) {
-      lights.uniforms.uHaze.set(hazeOf(color))
+    setHaze(haze: Haze) {
+      lights.uniforms.uHaze.set(hazeOf(haze))
     },
     /** `settled` is how much of the light of this part of the castle has come to stay. */
     setArea(area: number, settled: number, isInWave: boolean) {
