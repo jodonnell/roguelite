@@ -184,7 +184,7 @@ export const tapewyrm: FoeGlass = {
       glass: [...pin(-10, 0, -1.9), ...pin(2, -4, -1.5), ...pin(13, 0, -1.1)],
     },
     ...rolls,
-    head: { on: "body", at: [70, -12], late: 0.08 },
+    head: { on: "body", at: [70, -12], late: 0.08, nods: 0.2 },
     jaw: {
       on: "head",
       at: [2, 10],
@@ -381,6 +381,12 @@ export const tapewyrm: FoeGlass = {
     )
     const isCrawling = mood === "idle" && Math.abs(ahead) > 0.05
     const drawn = isCrawling ? inchOf(foe) : 0
+    /** It tastes the air, and its jaw claps. */
+    const claps =
+      mood === "idle"
+        ? Math.max(0, Math.sin(time * 0.033)) ** 8 *
+          Math.max(0, Math.sin(time * 0.35))
+        : 0
     const pant = mood === "rest" ? Math.sin(moodSteps * 0.2) : 0
     const breath = mood === "idle" ? Math.sin(time * 0.06) * 2 : 0
     const all = humped(drawn * 16 + breath, drawn * 0.24)
@@ -391,7 +397,7 @@ export const tapewyrm: FoeGlass = {
       lowerFoot: { x: drawn * 22, y: isCrawling ? -drawn * 4 : 0 },
       tail: { x: drawn * 24, turn: Math.sin(time * 0.09) * 0.2 },
       head: { x: -drawn * 14, y: pant * 2 - drawn * 2 },
-      jaw: { turn: pant * 0.06 },
+      jaw: { turn: pant * 0.06 + claps * 0.3 },
     }
   },
   glow: { color: "#b8902a", floor: "#ffe07a" },

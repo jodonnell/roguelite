@@ -219,12 +219,22 @@ export const fortywink: FoeGlass = {
     const start = mood === "idle" && open > 0 && moodSteps < 14
     const tremble = start ? Math.sin(moodSteps * 1.3) * (14 - moodSteps) : 0
     const blow = isAsleep ? breath * 0.45 - 0.2 : -1
+    const drowse = Math.sin(time * 0.045 + 0.9)
     return {
       body: {
         y: mood === "idle" ? -breath * 1.5 : 0,
         tall: mood === "idle" ? breath * 0.09 : 0,
         wide: mood === "idle" ? -breath * 0.03 : 0,
-        turn: rollOf(foe, walked) + sway + tremble * 0.014,
+        // It nods off a little further with each breath.
+        turn:
+          rollOf(foe, walked) +
+          sway +
+          tremble * 0.014 +
+          (isAsleep ? drowse * 0.05 : 0),
+      },
+      tip: { turn: isAsleep ? breath * 0.3 : 0 },
+      mouth: {
+        tall: isAsleep ? breath * 0.35 : 0,
       },
       bubble: { wide: blow, tall: blow },
     }

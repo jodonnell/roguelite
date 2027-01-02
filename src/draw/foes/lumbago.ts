@@ -350,9 +350,9 @@ export const lumbago: FoeGlass = {
     // Slowly, slowly, one bone after the other, it stands up straight.
     windup: {
       pose: {
-        pole: { turn: -0.06, tall: 0.06 },
-        back: { turn: -0.02, tall: 0.12 },
-        neck: { turn: -0.1 },
+        pole: { turn: -0.1, tall: 0.1 },
+        back: { turn: -0.16, tall: 0.18 },
+        neck: { turn: -0.12 },
         farArm: { turn: 0.1 },
         stick: { turn: -0.1, wide: -0.15 },
         cane: { turn: 0.1 },
@@ -404,12 +404,16 @@ export const lumbago: FoeGlass = {
     const sway = Math.sin(time * 0.045)
     const ache = mood === "rest" ? Math.sin(moodSteps * 0.16) : 0
     return {
-      nearFoot: { y: -Math.max(0, step) * 5, x: step * 4 },
-      farFoot: { y: -Math.max(0, -step) * 5, x: -step * 4 },
-      back: { turn: sway * 0.03 + ache * 0.05 },
-      neck: { turn: -sway * 0.04 },
+      nearFoot: { y: -Math.max(0, step) * 6, x: step * 5 },
+      farFoot: { y: -Math.max(0, -step) * 6, x: -step * 5 },
+      pole: { turn: mood === "idle" ? step * 0.03 : 0 },
+      back: { turn: sway * 0.07 + ache * 0.05, tall: sway * 0.02 },
+      neck: { turn: -sway * 0.09 - Math.abs(step) * 0.05 },
+      shawl: {
+        turn: mood === "idle" ? Math.sin(time * 0.045 - 0.7) * 0.08 : 0,
+      },
       farArm: { turn: ache * 0.16 },
-      cane: { turn: mood === "idle" ? -step * 0.12 : ache * 0.1 },
+      cane: { turn: mood === "idle" ? -step * 0.2 - sway * 0.06 : ache * 0.1 },
     }
   },
   glow: { color: "#ffcf6a", floor: "#ffdc8a" },

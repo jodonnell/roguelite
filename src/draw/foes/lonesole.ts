@@ -102,7 +102,7 @@ const loop = (way: 1 | -1): Shape => ({
 
 /** The boot of a giant, which has lost the other one and walks about until it is found. */
 export const lonesole: FoeGlass = {
-  scale: 1.07,
+  scale: 1.06,
   gives: 0.5,
   parts: {
     boot: { at: [-8, -4] },
@@ -215,7 +215,7 @@ export const lonesole: FoeGlass = {
     // The bow that somebody has tied, and never got a foot into again.
     bow: {
       on: "boot",
-      at: [6, -122],
+      at: [6, -118],
       late: 0.15,
       glass: [
         loop(-1),

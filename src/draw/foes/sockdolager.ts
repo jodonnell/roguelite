@@ -203,11 +203,11 @@ export const sockdolager: FoeGlass = {
     // Cheeks full, and more goes in.
     windup: {
       pose: {
-        body: { turn: -0.1, x: -4 },
-        cuff: { tall: 0.17, wide: -0.04 },
+        body: { turn: -0.1, x: -4, y: 4 },
+        cuff: { tall: 0.12, wide: -0.04 },
         hoop: { wide: 0.25, tall: 0.02 },
-        tail: { tall: 0.24, turn: 0.32 },
-        cheek: { wide: 0.5, tall: 0.6, y: 2 },
+        tail: { tall: 0.24, turn: 0.22 },
+        cheek: { wide: 0.7, tall: 0.75, y: 2 },
         eyes: { y: -3 },
       },
       steps: 46,
@@ -256,15 +256,27 @@ export const sockdolager: FoeGlass = {
         : isLetGo
           ? Math.sin(moodSteps * 1.4) * 0.3
           : Math.sin(time * 0.06) * 0.12
+    /** It is made of air, and has to breathe it in and out. */
+    const sips = Math.sin(time * 0.1)
     // Round and round, until there is nothing left in it.
     const spin = isLetGo ? -(moodSteps / 48) * Math.PI * 2 : 0
     return {
       body: {
-        turn: spin + (mood === "idle" ? Math.sin(time * 0.045) * 0.05 : 0),
+        turn: spin + (mood === "idle" ? Math.sin(time * 0.045) * 0.07 : 0),
+        y: mood === "idle" ? Math.sin(time * 0.07) * 1.5 : 0,
+      },
+      cheek: {
+        wide: mood === "idle" ? sips * 0.14 : 0,
+        tall: mood === "idle" ? sips * 0.14 : 0,
       },
       tail: { turn: flutter },
       cuff: {
-        tall: mood === "strike" ? Math.sin(moodSteps * 0.8) * 0.035 : 0,
+        tall:
+          mood === "strike"
+            ? Math.sin(moodSteps * 0.8) * 0.035
+            : mood === "idle"
+              ? sips * 0.045
+              : 0,
       },
       hoop: { tall: isLetGo ? Math.sin(moodSteps * 1.9) * 0.14 : 0 },
     }
