@@ -60,6 +60,7 @@ describe("large foes that are after one hero", () => {
     ["biter", "overdue"],
     ["hushpuppet", "hushpuppet"],
     ["lumbago", "hushpuppet"],
+    ["eavesdropper", "eavesdropper"],
   ])("don't warn from one place: %s and %s", (first, second) => {
     const run = crowd(first, second)
     play(run, {}, 150)

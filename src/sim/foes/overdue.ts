@@ -152,7 +152,7 @@ const flee = (foe: Foe, run: Run) => {
  * The ghost of a librarian, still out for fines, who lies in the air and trails a gown
  * as long as a corridor. Jump as she comes. Its touch takes gold, and then it
  * flees with it: fell it to get all of it back. The first blow brings on its first
- * sweep, and no other holds that up.
+ * sweep, unless another of them is on.
  */
 export const overdue: FoeKind = {
   name: "Overdue",
