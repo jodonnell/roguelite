@@ -7,6 +7,7 @@ import {
 } from "@/src/sim/gear"
 import { freshStats } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
+import { hurtHero } from "@/src/sim/hurt"
 import { spillGold } from "@/src/sim/loot"
 import { alone, inRoom, put, type Scene } from "./stage"
 
@@ -29,18 +30,22 @@ const wearing = (piece: PieceName) => () =>
         dashes: stats.dashes,
         moths: stats.moths,
       })
-      for (const [i, away] of [3, 6, 9].entries()) {
-        put(run, "sloshpot", { away, health: i === 0 ? 30 : 90 })
+      for (const [i, away] of [2.5, 5.5, 8.5].entries()) {
+        const foe = put(run, "candleback", { away, health: i === 0 ? 14 : 300 })
+        foe.stunSteps = 400
       }
       spillGold(run, 8, hero.x - 420, hero.y - 40)
     },
+    after(at, run) {
+      if (at === 244) hurtHero(run, 8, run.hero.x + 50)
+    },
+    // Blows, then a few jumps, a dash through them all, and a plunge.
     press: (at) => ({
-      // Blows, a few jumps, dashes, and then a plunge.
       attack: (at > 20 && at < 130 && at % 24 < 3) || at === 226,
+      right: at > 100 && at < 116,
       jump: (at > 134 && at < 148) || (at > 158 && at < 172) || at > 208,
       dash: (at > 184 && at < 187) || (at > 197 && at < 200),
-      right: at > 30 && at < 60,
-      down: at > 222,
+      down: at > 222 && at < 240,
     }),
   })
 
