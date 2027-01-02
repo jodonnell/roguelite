@@ -7,6 +7,7 @@ import { draw } from "@/src/sim/random"
 import { launch, type Shot, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { FOE_GRAVITY, type Foe, setMood, turnToHero } from "./foe"
+import { WARNS } from "./tollcrabBeats"
 import { CLAPS_AT, CLAW_REACH, clawsOf } from "./tollcrabClaws"
 import { guestAttacks } from "./tollcrabGuest"
 import { bonk, mindOf } from "./tollcrabMind"
@@ -253,7 +254,7 @@ export const houseIn = ({ rooms, at }: Run): Piece | undefined =>
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** Heaves its bell up high, and slams it down: a wave runs along the floor each way. Jump. */
   toll: {
-    windupSteps: 60,
+    windupSteps: WARNS.toll,
     strike(foe, run) {
       if (foe.moodSteps === 1) {
         sendWaves(foe, run, {})
@@ -267,7 +268,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
    * Be gone: then it only hits its own bell, and reels.
    */
   clap: {
-    windupSteps: 76,
+    windupSteps: WARNS.clap,
     isHarmless: true,
     windup(foe, run) {
       turnToHero(foe, run)
@@ -315,7 +316,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
    * gets its claw stuck in that.
    */
   scuttle: {
-    windupSteps: 52,
+    windupSteps: WARNS.scuttle,
     windup: aimPast,
     strike: (foe, run) => runOn(foe, run, SCUTTLE_SPEED),
   },
@@ -324,7 +325,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
    * strike one back at it.
    */
   peal: {
-    windupSteps: 44,
+    windupSteps: WARNS.peal,
     isHarmless: true,
     strike(foe, run) {
       if (foe.moodSteps > 1) return foe.moodSteps > AT_ONCE
@@ -352,7 +353,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
    * back: that rings the bell with the crab in it.
    */
   clapper: {
-    windupSteps: 46,
+    windupSteps: WARNS.clapper,
     isHarmless: true,
     windup: turnToHero,
     strike: throwOne,
@@ -366,7 +367,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Takes aim again before that, or no hero could swing again in time. */
   clapperAgain: {
-    windupSteps: 34,
+    windupSteps: WARNS.clapperAgain,
     isHarmless: true,
     windup: turnToHero,
     strike: throwOne,
@@ -381,7 +382,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
    * it, or run under it where it is high.
    */
   swing: {
-    windupSteps: 66,
+    windupSteps: WARNS.swing,
     windup(foe, run) {
       const mind = mindOf(foe)
       if (foe.moodSteps === 1) {
@@ -406,7 +407,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Hauls itself up by its rope, and hangs over the hero. A jump gets at it there. */
   hang: {
-    windupSteps: 40,
+    windupSteps: WARNS.hang,
     isHarmless: true,
     strike(foe) {
       setMood(foe, "rest")
@@ -427,7 +428,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
    * jump.
    */
   drop: {
-    windupSteps: 40,
+    windupSteps: WARNS.drop,
     windup(foe) {
       foe.vy = -FOE_GRAVITY
     },
@@ -440,7 +441,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Out of its house, it darts at the hero with a claw out. Roll through, or jump. */
   nip: {
-    windupSteps: 44,
+    windupSteps: WARNS.nip,
     windup: aimPast,
     strike(foe, run) {
       if (runOn(foe, run, NIP_SPEED)) begin(foe, "nipAgain")
@@ -449,13 +450,13 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** And it turns round, and does it again. */
   nipAgain: {
-    windupSteps: 36,
+    windupSteps: WARNS.nipAgain,
     windup: aimPast,
     strike: (foe, run) => runOn(foe, run, NIP_SPEED),
   },
   /** Leaps at where the hero is, with a short wave each way. Go under it, and jump. */
   pounce: {
-    windupSteps: 46,
+    windupSteps: WARNS.pounce,
     windup: turnToHero,
     strike(foe, run) {
       if (leapOn(foe, run)) begin(foe, "pounceAgain")
@@ -464,7 +465,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** And once more, from where it has come down. */
   pounceAgain: {
-    windupSteps: 36,
+    windupSteps: WARNS.pounceAgain,
     windup: turnToHero,
     strike: leapOn,
   },
@@ -473,7 +474,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
    * until it is tired. Get out of its way, or send it back.
    */
   pull: {
-    windupSteps: 62,
+    windupSteps: WARNS.pull,
     isHarmless: true,
     windup(foe, run) {
       turnToHero(foe, run)

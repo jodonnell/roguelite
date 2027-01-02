@@ -1,14 +1,7 @@
+import { LAST_SIGN, WARNS } from "@/src/sim/foes/tollcrabBeats"
 import type { Bonk } from "@/src/sim/foes/tollcrabMind"
-import {
-  bar,
-  bell,
-  later,
-  noise,
-  slower,
-  type Synth,
-  tone,
-  vary,
-} from "../synth"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { bar, bell, later, noise, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** The creak of a rope that something heavy hangs from. */
@@ -149,19 +142,52 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
   },
 }
 
-/** Its wind-ups take their time, and these sounds were made for shorter ones. */
-const SLOWER: Readonly<Record<string, number>> = {
-  clap: 1.65,
-  clapper: 1.2,
-  clapperAgain: 1.22,
-  drop: 1.24,
-  nip: 1.55,
-  nipAgain: 1.7,
-  peal: 1.15,
-  pounce: 1.36,
-  pounceAgain: 1.6,
-  pull: 1.12,
-  scuttle: 1.47,
+/** So many seconds each of these takes, as it is written. */
+const LENGTHS: Readonly<Record<string, number>> = {
+  toll: 0.92,
+  clap: 0.72,
+  scuttle: 0.64,
+  peal: 0.66,
+  hang: 0.69,
+  drop: 0.5,
+  clapper: 0.66,
+  clapperAgain: 0.43,
+  guest: 0.97,
+  fetch: 0.41,
+  swing: 1,
+  nip: 0.51,
+  nipAgain: 0.36,
+  pounce: 0.57,
+  pounceAgain: 0.38,
+  pull: 0.9,
+}
+const LAST = LAST_SIGN / STEPS_PER_SECOND
+
+/** Something has caught its eye: its eyes pop up. */
+const starts = (synth: Synth) => {
+  const pop = { attack: 0.01, length: 0.07, loud: 0.2 }
+  tone(synth, { type: "triangle", from: 310, to: 740, ...pop })
+}
+
+/** Both its claws shut, and its bell hums: the same before each blow, and as long before it. */
+const lastSign = (synth: Synth) => {
+  for (const [i, after] of [0, 0.075].entries()) {
+    const shut = { after, length: 0.045, loud: 0.14, cutoff: 3400 }
+    tone(synth, { type: "square", from: 1180 + i * 380, to: 620, ...shut })
+  }
+  bell(synth, { pitch: 1175, after: 0.075, length: 0.13, loud: 0.08 })
+}
+
+/** What it does sounds until its last sign, as long as its wind-up is this time. */
+const warn = (synth: Synth, attack: string) => {
+  const sings = WINDUPS[attack]
+  if (!sings) return
+  const pace = synth.pace ?? 1
+  const steps = WARNS[attack as keyof typeof WARNS] * pace
+  const until = Math.max(LAST, steps / STEPS_PER_SECOND - LAST)
+  starts(synth)
+  sings({ ...synth, pace: until / LENGTHS[attack] })
+  lastSign(later({ ...synth, pace: 1 }, until))
 }
 
 /** What it says to those who have beaten it before. */
@@ -304,9 +330,7 @@ const LOWEST = 262
 
 /** The boss: a cracked bell, with a crab in it. */
 export const tollcrab: Partial<FoeVoice> = {
-  windup(synth, attack) {
-    WINDUPS[attack]?.(slower(synth, SLOWER[attack] ?? 1))
-  },
+  windup: warn,
   strike(synth, attack) {
     STRIKES[attack]?.(synth)
   },
