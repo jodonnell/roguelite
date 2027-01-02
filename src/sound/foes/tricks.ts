@@ -1,4 +1,6 @@
+import { TRICK_OPENS } from "@/src/sim/champions/biter"
 import { SWELLS } from "@/src/sim/champions/moonbob"
+import { PRESSES } from "@/src/sim/champions/omnibus"
 import type { FoeName } from "@/src/sim/foes"
 import { ACROSS_STEPS } from "@/src/sim/foes/moonbob"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -10,13 +12,14 @@ import {
   flick,
   gulp,
   knock,
+  pop,
   squeak,
   thump,
 } from "../materials"
 import { pitchOf } from "../scale"
 import { lordVoices } from "./lords"
 import { moonbob } from "./moonbob"
-import { bell, later, noise, slower, softer, type Synth, tone } from "../synth"
+import { bell, later, noise, softer, type Synth, tone } from "../synth"
 
 /** What a champion's own attack sounds like, if not like its common one. */
 export type TrickVoice = Readonly<{
@@ -28,15 +31,21 @@ export type TrickVoice = Readonly<{
 export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
   ...lordVoices,
   biter: {
-    windup(quick) {
-      const synth = slower(quick, 1.45)
-      // It counts: its covers clap three times, as it will.
-      for (const [i, after] of [0, 0.23, 0.46].entries()) {
-        const clap = { after, length: 0.09 }
-        knock(synth, { pitch: 290 + i * 80, loud: 0.42, ...clap })
-        flap(synth, { pitch: 1300, loud: 0.3, ...clap })
-        flick(synth, { pitch: 1900, loud: 0.17, after: after + 0.1 })
+    windup(synth) {
+      // His heels click as he salutes. Then he creaks open, and snaps open all the way.
+      const { rears, opens, snaps } = TRICK_OPENS.first
+      const at = (step: number) => step / STEPS_PER_SECOND
+      for (const after of [at(rears), at(rears) + 0.08]) {
+        knock(synth, { pitch: 370, loud: 0.42, after, length: 0.07 })
+        flick(synth, { pitch: 1900, loud: 0.17, after })
       }
+      const draws = { after: at(opens), attack: 0.14, length: 0.05 }
+      creak(synth, { from: 147, to: 262, loud: 0.42, ...draws })
+      const snap = { after: at(snaps), length: 0.12 }
+      flap(synth, { pitch: 1300, loud: 0.42, ...snap })
+      knock(synth, { pitch: 450, loud: 0.42, ...snap })
+      const rings = { after: at(snaps) + 0.04, attack: 0.08, length: 0.14 }
+      tone(synth, { from: 440, to: 740, loud: 0.2, ...rings })
     },
   },
   candleback: {
@@ -158,6 +167,10 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
           loud: 0.26,
         })
       }
+      // Both its eyes pop out: that is the last sign.
+      const pops = PRESSES.tells / STEPS_PER_SECOND
+      pop(synth, { pitch: 620, loud: 0.42, after: pops })
+      pop(synth, { pitch: 780, loud: 0.42, after: pops + 0.05 })
     },
   },
   overdue: {

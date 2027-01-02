@@ -1,4 +1,7 @@
+import { TREADS } from "@/src/sim/champions/lonesole"
+import { MEASURES } from "@/src/sim/champions/tapewyrm"
 import type { FoeName } from "@/src/sim/foes"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import {
   beats,
   boing,
@@ -12,27 +15,25 @@ import {
   squeak,
   thump,
 } from "../materials"
-import { bar, noise, slower, tone } from "../synth"
+import { bar, noise, tone } from "../synth"
 import type { TrickVoice } from "./tricks"
 
 /** The voices of champions that do nothing as others of their kind do. */
 export const lordVoices = {
-  /** Old leather is pulled tight, high up, and then something large is let go. */
+  /** Old leather gapes, high up, claps shut, and then something large is let go. */
   lonesole: {
-    windup(quick) {
-      const synth = slower(quick, 1.2)
-      creak(synth, {
-        from: 131,
-        to: 262,
-        attack: 0.38,
-        length: 0.1,
-        loud: 0.42,
-      })
-      for (const after of beats(4, 0.44, 1.5)) {
+    windup(synth) {
+      const claps = TREADS.claps / STEPS_PER_SECOND
+      const gapes = { attack: claps - 0.1, length: 0.08, loud: 0.42 }
+      creak(synth, { from: 131, to: 262, ...gapes })
+      for (const after of beats(4, claps - 0.06, 1.5)) {
         flick(synth, { pitch: 900, loud: 0.26, after })
       }
-      const falls = { after: 0.36, attack: 0.05, length: 0.16 }
-      tone(synth, { from: 587, to: 330, loud: 0.17, ...falls })
+      const clap = { after: claps, length: 0.1 }
+      flap(synth, { pitch: 720, loud: 0.5, ...clap })
+      knock(synth, { pitch: 260, loud: 0.42, ...clap })
+      const pulled = { after: claps + 0.04, attack: 0.1, length: 0.1 }
+      tone(synth, { from: 330, to: 587, loud: 0.17, ...pulled })
     },
     strike: (synth) => flap(synth, { pitch: 480, loud: 0.42, length: 0.14 }),
   },
@@ -79,6 +80,10 @@ export const lordVoices = {
       const wobble = { rate: 30, depth: 24 }
       const hums = { after: 0.44, attack: 0.18, length: 0.12, loud: 0.26 }
       tone(synth, { type: "triangle", from: 392, to: 587, wobble, ...hums })
+      // Its shears fly open: that is the last sign.
+      const opens = MEASURES.tells / STEPS_PER_SECOND
+      flick(synth, { pitch: 2100, loud: 0.34, after: opens })
+      flick(synth, { pitch: 2800, loud: 0.34, after: opens + 0.05 })
     },
     strike(synth) {
       const runs = { attack: 0.01, length: 0.26, loud: 0.42 }
