@@ -1,9 +1,10 @@
-import { noise, tone, vary } from "../synth"
+import { noise, slower, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** A book: pages that riffle faster and faster, and covers that snap shut. */
 export const biter: Partial<FoeVoice> = {
-  windup(synth) {
+  windup(quick) {
+    const synth = slower(quick, 1.29)
     let after = 0
     for (let i = 0; i < 9; i += 1) {
       const from = 1300 + i * 170

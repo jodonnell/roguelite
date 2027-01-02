@@ -13,8 +13,8 @@ const RAM_SPEED = 10.5
 const RAM_STEPS = 80
 /** It rings so often on its way, and the notes fly up to both sides. */
 const CHIME_EVERY = 24
-const NOTE_SPEED = 6
-const NOTE_STEPS = 62
+const NOTE_SPEED = 5
+const NOTE_STEPS = 74
 const NOTE_WAYS = [-0.36, -0.64]
 const DAZED_STEPS = 90
 

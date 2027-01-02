@@ -15,7 +15,7 @@ const LEAST_OVER = 1.2 * CELL
 const OVER = 2.2 * CELL
 const NEAR = 18
 /** Then it hangs still, and looks where the hero is for the last time. */
-const HANG_STEPS = 34
+const HANG_STEPS = 44
 const SETTLED_AT = 12
 /** It leans over by no more than this. */
 const MOST_ASIDE = 0.45

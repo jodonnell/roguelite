@@ -132,6 +132,17 @@ Reading comes first. One has to tell at a glance, in this order: what hurts, who
 | The room                               | Deep color, little light: its dark glass comes up, its bright down | by itself: `held` in `glass/scene.ts`     |
 | Furniture, jars, gates, lamps, friends | Half of their light or less, until the room is won                 | `hold(part)` with `heldTint` (`clear.ts`) |
 
+**The order of loudness.** Each line is quieter than the one above it, and never lies over it for longer than a blow takes:
+
+1. What hurts: shots, and a foe that winds up or strikes, whose own body turns red. Nothing is over it, and nothing else is red.
+2. Whoever fights: foes, and the one hero.
+3. The blow, where it lands, and the knack: bright for a moment, and gone. Large booms and sounds go out behind foes.
+4. What the hero brings along and what stays: finds, spells, quirks, clouds, fire on a foe. Behind foes, and always duller than they are.
+5. The room, its furniture, and the air.
+
+`npm run loud` measures all but the last line in the fullest fights of all nine heroes, and says what breaks it. Put new things of a
+hero into a layer with one of its names (`own spell` and the like in `view.ts`), or it doesn't see them.
+
 - **Dark is not gray.** Paint a room in its own colors, as if it were won. The fight takes light from it, and never color. Don't make
   it dark yourself, or it goes black.
 - **Each of these signs says one thing, and nothing else may look like it.** No violet or cream edge round a thing, no red that

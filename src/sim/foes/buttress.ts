@@ -20,7 +20,7 @@ const TURN_STEPS = 34
 const NEAR = 2.5 * CELL
 const RAMS_FROM = 330
 const IDLE_STEPS = 26
-const WINDUP_STEPS = 38
+const WINDUP_STEPS = 50
 const RAM_SPEED = 13
 const RAM_STEPS = 28
 /** The first time it rams as soon as it sees somebody, and from as far as that is. */

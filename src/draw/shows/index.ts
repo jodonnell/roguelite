@@ -69,7 +69,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
       keys: ["spell"],
       row: "...@.c...",
       isFight: true,
-      beats: [[30], [44, "spell"], [3, "spell", "attack"], [60]],
+      beats: [[44], [44, "spell"], [3, "spell", "attack"], [60]],
       deeds: ["ring", "caught"],
     },
   },
@@ -141,7 +141,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
       row: "....@.c..",
       isFight: true,
       // Only a blow that she steps out of can be answered.
-      beats: [[30], [3, "dash"], [6], [3, "attack"], [60]],
+      beats: [[44], [3, "dash"], [6], [3, "attack"], [60]],
       deeds: ["riposte"],
     },
     knack: {

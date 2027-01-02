@@ -1,9 +1,10 @@
-import { noise, tone, vary } from "../synth"
+import { noise, slower, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** A beetle: its flame hisses up while its wings hum. */
 export const candleback: Partial<FoeVoice> = {
-  windup(synth) {
+  windup(quick) {
+    const synth = slower(quick, 1.44)
     noise(synth, {
       from: 900,
       to: 1900,
