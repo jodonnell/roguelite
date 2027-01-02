@@ -31,7 +31,7 @@ describe("what was special about a run", () => {
     const run = newRun()
     for (const room of run.rooms.slice(0, 5)) room.isVisited = true
     const some = (rooms: number) => [{ rooms }, { rooms: 1 }, { rooms: 2 }]
-    expect(saidOf(run, some(3))).toContain("more than anybody")
+    expect(saidOf(run, some(3))).toContain("your most so far")
     expect(saidOf(run, some(9))).toBe(null)
     expect(saidOf(run, [{ rooms: 1 }])).toBe(null)
   })

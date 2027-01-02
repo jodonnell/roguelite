@@ -217,15 +217,15 @@ const titleOf = (offer: Offer, has: readonly FindName[]): string => {
   if (isFromBox(offer)) {
     const [oldest] = has
     return oldest
-      ? `Take one, and leave ${findOf(oldest).name}`
-      : "Take one for free, and think kindly of the box"
+      ? `Swap ${findOf(oldest).name} for one of these`
+      : "Take one for free"
   }
   if (offer.isShop) {
-    if (offer.refusals > 0) return "“That one is dear, dear.”"
-    return "What Auntie Drizzle has"
+    if (offer.refusals > 0) return "“Too little gold, dear.”"
+    return "Auntie Drizzle’s shop"
   }
-  if (offer.picks > 1) return "Two of these are yours"
-  return "One of these is yours"
+  if (offer.picks > 1) return "Take two"
+  return "Take one"
 }
 
 /** Three cards of glass over the run, and one to be chosen. */
@@ -390,9 +390,9 @@ export const createCardsPage = (hands: Hands): Page => {
       if (!isGone && title.text !== said) title.text = said
       const isBelow = chosen === "instead"
       const words = offer.isShop
-        ? "Nothing today, thank you"
+        ? "Buy nothing"
         : isFromBox(offer)
-          ? "Leave the box alone"
+          ? "Take nothing"
           : `${Math.round(offer.health)} health instead`
       if (instead.text !== words) instead.text = words
       instead.style.fill = isBelow ? GOLD : PALE
