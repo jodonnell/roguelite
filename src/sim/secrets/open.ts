@@ -74,9 +74,12 @@ export const openWay = (run: Run, { room, way }: Laid) => {
     { room: to, exit: { door: by, to: room, by: door } },
   ]
   for (const side of sides) {
-    const { exits } = run.castle.rooms[side.room]
     openDoor(run, side.room, side.exit.door)
-    exits.push(side.exit)
+    // On a map of its own: whoever only thinks of this run has the same one.
+    const rooms = [...run.castle.rooms]
+    const here = rooms[side.room]
+    rooms[side.room] = { ...here, exits: [...here.exits, side.exit] }
+    run.castle = { ...run.castle, rooms }
   }
 }
 
