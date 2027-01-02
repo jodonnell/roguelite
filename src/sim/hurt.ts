@@ -485,12 +485,11 @@ export const touchFoes = (run: Run) => {
   const box = boxOf(run.hero)
   for (const foe of run.rooms[run.at].foes) {
     if (!harmsOf(foe).some((harm) => overlaps(box, harm))) continue
-    const { touch, steals, isBoss, hasOwnTouch } = natureOf(foe)
+    const { touch, steals, isBoss } = natureOf(foe)
     if (!hurtsByTouch(foe)) {
       if (!isBoss && !isOutOfIt(foe)) tellMet(run, foe)
       continue
     }
-    if (hasOwnTouch) continue
     const { health } = run.hero
     hurtHero(run, touch, foe.x, { foe })
     // A hit that a moth took for the hero costs it no gold. Nor does its last:

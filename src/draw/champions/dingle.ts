@@ -109,7 +109,6 @@ export const dingle = dress("dingle", {
       looks: {
         idle: dingleEyes("calm", undefined, true),
         windup: dingleEyes("angry", "#e81c10"),
-        "windup trick": dingleEyes("shut"),
         strike: dingleEyes("wide", "#e81c10"),
         rest: dingleEyes("dazed", undefined, true),
       },
@@ -129,23 +128,7 @@ export const dingle = dress("dingle", {
       glass: chime(18),
     },
   },
-  poses: {
-    // It swells with what it is about to sing.
-    "windup trick": {
-      pose: { bell: { tall: 0.06, wide: 0, y: 0 }, cap: { y: -5 } },
-      steps: 30,
-    },
-    "strike trick": {
-      pose: {
-        bell: { tall: -0.14, wide: 0.12, y: 8 },
-        cap: { y: 4 },
-        leftRing: { wide: 0.5, tall: 0.4, y: -12 },
-        rightRing: { wide: 0.5, tall: 0.4, y: -12 },
-      },
-      steps: 4,
-    },
-  },
-  fits: 0.87,
+  fits: 0.91,
   glow: { color: "#8a4ac0", floor: "#ffb04a" },
   splinters: [VIOLET, HIGH, BRONZE, GOLD, "#38c0b0"],
 })

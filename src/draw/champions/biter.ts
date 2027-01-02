@@ -46,7 +46,7 @@ export const biter = dress("biter", {
       pose: { crown: { turn: 0.35, x: 6 }, mustache: { turn: 0.25, y: 6 } },
     },
   },
-  fits: 0.88,
+  fits: 0.9,
   glow: { color: "#3a5ad8", floor: "#8ab8ff" },
   splinters: [BLUE, "#fff0c4", DEEP, GOLD, "#fffbe6"],
 })

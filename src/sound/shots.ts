@@ -120,10 +120,6 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     pop(synth, { pitch: vary(262, 0.08), loud: 0.26 })
     noise(synth, { from: 700, to: 300, length: 0.07, loud: 0.17 })
   },
-  rubble(synth) {
-    thump(synth, vary(110, 0.08), 0.34, 0.12, 0.5)
-    noise(synth, { from: 1500, to: 380, length: 0.26, loud: 0.3, q: 0.6 })
-  },
   seed(synth) {
     pop(synth, { pitch: vary(523, 0.08), loud: 0.17 })
     flap(synth, { pitch: 1100, loud: 0.13, length: 0.05 })
@@ -133,12 +129,6 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     thump(synth, 90, 0.4, 0.14, 0.2)
   },
   spark: (synth) => flick(synth, { pitch: vary(2000, 0.1), loud: 0.3 }),
-  /** A stalk is cut, and lets go of what it had. */
-  sprout(synth) {
-    flick(synth, { pitch: 1700, loud: 0.34 })
-    flap(synth, { pitch: 900, loud: 0.26, after: 0.03, length: 0.1 })
-    pop(synth, { pitch: vary(392, 0.08), loud: 0.2, after: 0.03 })
-  },
   star(synth) {
     const pitch = vary(pitchOf("A5"), 0.03)
     bell(synth, { pitch, length: 0.35, loud: 0.17, bent: 0.02 })

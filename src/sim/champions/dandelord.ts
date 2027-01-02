@@ -13,19 +13,23 @@ const ABOVE = 5.6 * CELL
 const ASIDE = 2.5 * CELL
 const DRIFT_SPEED = 4.4
 const IDLE_STEPS = 58
+/** Once it has begun it makes more haste. */
+const NEXT_STEPS = 24
 const WINDUP_STEPS = 48
-const REST_STEPS = 40
+const REST_STEPS = 30
 const FALL_SPEED = 9
 
 /** Where the pips of a row come down, in cells from where the hero is. */
-const ROW = [0, -1, 1, -2, 2]
+const ROW = [0, -1, 1, -2, 2, -3, 3]
 const FURROW = 2.6 * CELL
-const SOWS_EVERY = 8
+/** So many of them it throws the first time, and then two more each time. */
+const FIRST_ROW = 3
+const SOWS_EVERY = 7
 const PIP_SIZE = 26
 const PIP_DAMAGE = 10
 const PIP_WEIGHT = 0.22
 const PIP_LEAP = 5.5
-/** After so many blows there is no hair left to fly with. */
+/** After so many rows there is no hair left to fly with. */
 const HAIR = 3
 const BALD_STEPS = 165
 
@@ -78,36 +82,28 @@ const float = (foe: Foe, run: Run) => {
   foe.attack = ""
   // First it goes where nobody gets.
   const isHigh = wayToHero(foe, run).y < ABOVE + CELL
-  if (!isNear || foe.moodSteps < IDLE_STEPS) return
+  const waits = foe.reign?.beat ? NEXT_STEPS : IDLE_STEPS
+  if (!isNear || foe.moodSteps < waits) return
   if (!isHigh && foe.moodSteps < 2 * IDLE_STEPS) return
   foe.attack = TRICK
   setMood(foe, "windup")
 }
 
 /**
- * It floats where no sword gets, and sows its weeds all over the floor. Stand between
- * them when they are ripe. Or mow them before that: their fluff flies home, and takes
- * its hair along.
+ * It floats where no sword gets, and throws its own hair: three rows of pips, each
+ * wider than the last. Stand between them. Then it is bald, and falls down.
  */
 export const dandelord: Champion = {
   name: "The Earl of Weeds",
   greeting: "Keep off my lawn!",
   size: 1.1,
   crown: 14,
-  health: 9.4,
+  health: 5.8,
   chances: 12,
   gold: 60,
   traits: {
     softness: softWhenDazed,
     onHit() {},
-    feels(foe, run) {
-      const { reign } = foe
-      if (!reign || foe.dazedSteps > 0 || reign.beat >= HAIR) return
-      // Until it has sown, its hair sits tight.
-      if (reign.attacks === 0) return
-      reign.beat += 1
-      tell(foe, run, reign.beat < HAIR ? "sheds" : "bald")
-    },
   },
   trick: {
     windupSteps: WINDUP_STEPS,
@@ -119,10 +115,8 @@ export const dandelord: Champion = {
         foe.vx *= 0.9
         foe.vy = Math.min(FALL_SPEED, foe.vy + 0.5)
         foe.attack = "bald"
-        if (foe.mood !== "rest") setMood(foe, "rest")
         if (!foe.isGrounded && foe.moodSteps < 150) return
         dazeLord(run, foe, BALD_STEPS)
-        reign.attacks = 0
         return
       }
       switch (foe.mood) {
@@ -135,7 +129,6 @@ export const dandelord: Champion = {
           turnToHero(foe, run)
           if (foe.moodSteps < WINDUP_STEPS) break
           foe.aimX = run.hero.x
-          reign.attacks += 1
           setMood(foe, "strike")
           break
         case "strike": {
@@ -145,8 +138,11 @@ export const dandelord: Champion = {
             Math.floor((foe.moodSteps - 1) / SOWS_EVERY),
             (foe.moodSteps - 1) % SOWS_EVERY,
           ]
-          if (i >= ROW.length) setMood(foe, "rest")
-          else if (left === 0) sow(foe, run, foe.aimX + ROW[i] * FURROW)
+          if (i >= FIRST_ROW + 2 * reign.beat) {
+            reign.beat += 1
+            tell(foe, run, reign.beat < HAIR ? "sheds" : "bald")
+            setMood(foe, "rest")
+          } else if (left === 0) sow(foe, run, foe.aimX + ROW[i] * FURROW)
           break
         }
         case "rest":
