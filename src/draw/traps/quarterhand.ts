@@ -1,12 +1,13 @@
 import { Container, Graphics } from "pixi.js"
-import { FROM, HALF, reachOf, TICK } from "@/src/sim/traps/quarterhand"
+import { reachOf, TICK } from "@/src/sim/traps/quarterhand"
 import { middleOf } from "@/src/sim/traps/trap"
 import { disc, eyes, NIGHT } from "../foes/pieces"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse, limb } from "../glass/shapes"
 import { INK } from "../look"
-import { drawDanger, redHalo, type TrapLook, warningOf } from "./figure"
+import { redHalo, type TrapLook, warningOf } from "./figure"
+import { smooth } from "../between"
 
 const made = new Map<number, Glass>()
 /** A hand that is this long, and points to the right: a spoon handle with a spade. */
@@ -133,13 +134,14 @@ const mark = (color: string): Glass => [
 ]
 const marks = ["#c8b06a", "#8fb0c0"].map(mark)
 
+const HOT = "hot"
+
 export const quarterhand: TrapLook = {
   glasses: [...Object.values(faces), ...marks],
   splinters: ["#ffe08a", "#7a9aff", "#ffcf4a"],
   create(trap) {
     const { box } = trap
     const reach = reachOf(trap)
-    const danger = new Graphics()
     const glass = handGlass(reach)
     const halo = redHalo(glass)
     const hand = new Container({ children: [halo, createPart(glass).view] })
@@ -150,7 +152,10 @@ export const quarterhand: TrapLook = {
     const hub = new Container({ children: heads.map(({ view }) => view) })
     const dial = new Container({
       children: Array.from({ length: 8 }, (_, i) => {
-        const view = createPart(marks[i % 2]).view
+        const glass = marks[i % 2]
+        const hot = redHalo(glass)
+        hot.label = HOT
+        const view = new Container({ children: [hot, createPart(glass).view] })
         const far = reach - 34
         view.position.set(Math.cos(i * TICK) * far, Math.sin(i * TICK) * far)
         view.rotation = i * TICK + Math.PI / 2
@@ -165,7 +170,7 @@ export const quarterhand: TrapLook = {
       rim.circle(0, 0, reach - 34).stroke({ color, width })
     }
     const clock = new Container({
-      children: [rim, dial, danger, hand, hub],
+      children: [rim, dial, hand, hub],
       x: middleOf(box),
       y: (box.top + box.bottom) / 2,
     })
@@ -175,36 +180,25 @@ export const quarterhand: TrapLook = {
         const warned = warningOf(now)
         const isSweeping = now.mood === "strike"
         // It draws back a little before it goes on.
-        const back = warned ** 2 * 0.07 * now.way
+        const back = smooth(warned * 1.3) * 0.24 * now.way
         const settle =
           now.mood === "rest" ? Math.sin(now.moodSteps * 1.4) * 0.02 : 0
         hand.rotation =
-          at - back + settle + Math.sin(time * 2.2) * warned * 0.008
+          at - back + settle + Math.sin(time * 2.2) * warned * 0.016
         halo.alpha = isSweeping ? 1 : warned * 0.8
+        // The place where it stops next can't wait.
+        const next = Math.round((at + now.way * TICK) / TICK)
+        dial.children.forEach((place, i) => {
+          const isNext = warned > 0 && ((next % 8) + 8) % 8 === i
+          place.getChildByLabel(HOT)!.alpha = isNext ? warned : 0
+          place.scale.set(
+            isNext ? 1 + 0.35 * warned + 0.1 * Math.sin(time * 1.1) : 1,
+          )
+        })
         const mood = isSweeping ? "strike" : warned > 0 ? "windup" : "idle"
         for (const head of heads) head.view.visible = head.mood === mood
         hub.rotation = Math.sin(time / 34) * 0.05
         hub.scale.set(1 + (isSweeping ? 0.08 : 0))
-        danger.clear()
-        if (warned === 0) return
-        const point = (turn: number, far: number) => [
-          Math.cos(turn) * far,
-          Math.sin(turn) * far,
-        ]
-        const [near, end] = [reach * FROM, reach + 2]
-        const from = at - now.way * (HALF / reach)
-        const panes = Array.from({ length: 5 }, (_, i) => {
-          const a = from + (now.way * TICK * i) / 5
-          const b = from + (now.way * TICK * (i + 1)) / 5
-          return [
-            ...point(a, near),
-            ...point(a, end),
-            ...point((a + b) / 2, end),
-            ...point(b, end),
-            ...point(b, near),
-          ]
-        })
-        drawDanger(danger, panes, warned)
       },
     }
   },

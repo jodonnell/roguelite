@@ -8,13 +8,9 @@ import { createPart } from "../glass/part"
 import { box as rect } from "../glass/shapes"
 import { INK } from "../look"
 import { createKite, kiteGlasses } from "./kite"
-import {
-  drawDanger,
-  panesIn,
-  redHalo,
-  type TrapLook,
-  warningOf,
-} from "./figure"
+import { redHalo, type TrapLook, warningOf } from "./figure"
+import { smooth } from "../between"
+import { drawShadow, drawCrumbs } from "../danger/tells"
 
 const WOOD = "#7a4a68"
 const WOOD_LIGHT = "#8c5876"
@@ -325,6 +321,8 @@ const rope = (g: Graphics, points: readonly number[]) => {
   }
 }
 
+const CRUMBS = ["#e8dcb8", "#b87ad0"]
+
 export const upright: TrapLook = {
   glasses: [piano, pillow, post, crank, pulley, ...kiteGlasses],
   splinters: [IVORY, GOLD, WOOD_LIGHT],
@@ -359,7 +357,7 @@ export const upright: TrapLook = {
     rope(ropes, [under, ceiling(under, beam) - 4, under, beam])
     rope(ropes, [far.x, ceiling(far.x, beam) - 4, far.x, beam])
     const moving = new Graphics()
-    const danger = new Graphics()
+    const shadow = new Graphics()
     const halo = redHalo(piano)
     const heavy = new Container({ children: [halo, createPart(piano).view] })
     const kite = createKite(trap, [-way * 0.4 * CELL, -6 * CELL], 14)
@@ -375,7 +373,7 @@ export const upright: TrapLook = {
           ...posts,
           bed,
           winch,
-          danger,
+          shadow,
           heavy,
         ],
       }),
@@ -384,9 +382,9 @@ export const upright: TrapLook = {
         const feet = feetOf(now, at)
         const isUp = at === 0
         // Before it falls, it slips a little, and swings more and more.
-        const slips = warned * warned * 12
+        const slips = smooth(warned) * 26
         const swing = isUp
-          ? Math.sin(time / 38) * 0.018 + Math.sin(time * 0.9) * 0.045 * warned
+          ? Math.sin(time / 38) * 0.018 + Math.sin(time * 0.9) * 0.07 * warned
           : 0
         heavy.position.set(under - swing * 90, feet + slips)
         heavy.rotation = swing
@@ -416,23 +414,16 @@ export const upright: TrapLook = {
         pillows[1].y = box.bottom - Math.max(0, shake)
         kite.draw(now, 0, time)
 
-        danger.clear()
+        shadow.clear()
         if (warned === 0) return
         const { left: from, right: to, bottom } = landingOf(now)
-        drawDanger(
-          danger,
-          panesIn(from + 4, feet + 14, to - 4, bottom - 3, 60),
+        drawShadow(shadow, { left: from + 4, right: to - 4, bottom }, warned)
+        drawCrumbs(
+          shadow,
+          { left: from, right: to, top: feet + 14, bottom },
           warned,
-          [
-            from + 4,
-            feet + 14,
-            to - 4,
-            feet + 14,
-            to - 4,
-            bottom - 3,
-            from + 4,
-            bottom - 3,
-          ],
+          time,
+          CRUMBS,
         )
       },
     }

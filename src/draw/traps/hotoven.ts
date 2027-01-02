@@ -6,12 +6,12 @@ import { line, round, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
-import { RED, redHalo, type TrapLook, WARM, warningOf } from "./figure"
+import { redHalo, type TrapLook, WARM, warningOf } from "./figure"
 
 const IRON = "#5a86a0"
 const BRASS = "#e0a03c"
 const HALF = 104
-const HOT = "#ff4a22"
+const HOT = "#ffa63a"
 const EDGE = "#ffd0a0"
 /** How far the door swings: it hangs down at the oven when it is open. */
 const SWING = 2.75
@@ -135,7 +135,7 @@ export const hotoven: TrapLook = {
         }
         const isHot = now.mood === "strike"
         heat = isHot ? Math.min(1, heat + 0.2) : heat * 0.86
-        const rattle = warned > 0 ? Math.sin(time * 1.7) * 0.03 * warned : 0
+        const rattle = warned > 0 ? Math.sin(time * 1.7) * 0.09 * warned : 0
         leaf.rotation = -(at * SWING + rattle) * way
         halo.alpha = Math.max(warned, isHot ? 1 : 0)
 
@@ -211,7 +211,7 @@ export const hotoven: TrapLook = {
                 x: mouth.x - 900 * way,
                 y: mouth.y + 180,
                 reach: 560,
-                color: RED,
+                color: WARM,
                 strength: strength * 0.6,
               },
             ]

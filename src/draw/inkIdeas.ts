@@ -15,6 +15,7 @@ import type { Run } from "@/src/sim/state"
 import { clamp01, mix, smooth } from "./between"
 import { type createWords, stroke, type Word } from "./inkWords"
 import { words as write } from "./words"
+import { EDGE, EMBER } from "./danger/hot"
 
 /*
  * What the Stenotaph has thought of for a family that he remembers: his line, written on
@@ -23,8 +24,6 @@ import { words as write } from "./words"
 
 const INK = "#7f8cff"
 const DEEP = "#1a1050"
-const DANGER = "#ff3a1e"
-const HOT = "#ffb04a"
 const PALE = "#eaf0ff"
 const PAPER = "#fff0c8"
 
@@ -122,8 +121,8 @@ const paintStop = (g: Graphics, foe: Foe, alpha: number) => {
   const fades = 1 - clamp01((now - 9) / 6)
   const lands = 1.12 - 0.12 * clamp01(now / 4)
   for (const [reach, color, much] of [
-    [1.08, DANGER, 0.6],
-    [0.98, HOT, 0.95],
+    [1.08, EMBER, 0.6],
+    [0.98, EDGE, 0.95],
     [0.84, DEEP, 1],
   ] as const) {
     g.circle(x, y, STOP_REACH * reach * lands).fill({
@@ -177,7 +176,7 @@ const paintStruckOut = (
   const fades = isNow ? 1 - clamp01((now - 8) / 7) : 1
   for (const { left, right, top, bottom } of struckOut(foe)) {
     g.rect(left, top, right - left, bottom - top).fill({
-      color: isNow ? DANGER : INK,
+      color: isNow ? EMBER : INK,
       alpha: (isNow ? 0.34 : 0.04 + 0.12 * part) * fades,
     })
     ROWS.forEach(({ y, leans, thick }, i) => {
@@ -193,8 +192,8 @@ const paintStruckOut = (
       }
       const lands = mix(0.35, 1, fades) * thick
       for (const [high, color, much] of [
-        [40, DANGER, 0.65],
-        [31, HOT, 0.9],
+        [40, EMBER, 0.65],
+        [31, EDGE, 0.9],
         [22, DEEP, 1],
       ] as const) {
         const paint = { color, alpha: much * fades }
@@ -219,8 +218,8 @@ const paintSaid = (g: Graphics, { word: { box, way }, from }: Said) => {
   if (from > RINGS) return
   const part = from / RINGS
   for (const [thick, color] of [
-    [0.46, DANGER],
-    [0.32, HOT],
+    [0.46, EMBER],
+    [0.32, EDGE],
     [0.16, PALE],
   ] as const) {
     stroke(g, box, way, thick * part, { color, alpha: part })

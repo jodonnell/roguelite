@@ -21,6 +21,7 @@ import {
   ANSWER_PART,
   type AnglerKnack,
   isAway,
+  LANDS_AFTER,
   nextUp,
   HEFTS,
   hopsOf,
@@ -297,7 +298,7 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
     isUnder: () => state.phase === "dive",
     shields(hit) {
       const top = state.boat.at(-1)
-      if (!top) return null
+      if (!top || top.steps < LANDS_AFTER) return null
       if (staysOn(top, hit)) {
         top.isSpent = true
         return HELD_COST

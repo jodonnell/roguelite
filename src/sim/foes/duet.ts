@@ -338,8 +338,8 @@ const MIGHT = "might"
 /**
  * Whatever of theirs is struck back at one of them knocks it over, and so does what
  * nothing withstands, if there is something to stop. All others need the right moment.
- * Might alone does it again only once it has got to an attack: a hero with many mighty
- * blows would never let them get to anything.
+ * Might alone never does it from right at their feet, and again only once it has got to an
+ * attack: a hero with many mighty blows would never let them get to anything.
  */
 export const counterOf = (
   isAnswer: (foe: Foe, kind: BlowKind) => boolean,
@@ -349,7 +349,8 @@ export const counterOf = (
     // Under his umbrella everybody is at his feet, and that is where they should be.
     (kind !== "shot" || hasRoom(foe) || foe.attack === "umbrella") &&
     ((isMighty &&
-      (kind === "shot" || (foe.mood !== "idle" && foe.wary !== MIGHT))) ||
+      (kind === "shot" ||
+        (foe.mood !== "idle" && foe.wary !== MIGHT && hasRoom(foe)))) ||
       (kind !== "find" && isAnswer(foe, kind))),
   answer(foe, run, kind) {
     const isByMight = kind !== "shot" && !isAnswer(foe, kind)

@@ -3,7 +3,9 @@ import { LETTERS, letterAt, pathOf } from "@/src/sim/traps/letters"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse } from "../glass/shapes"
-import { RED, redHalo, type TrapLook, warningOf } from "./figure"
+import { redHalo, type TrapLook, warningOf, WARM } from "./figure"
+import { drawScraps } from "../danger/tells"
+import { smooth } from "../between"
 
 const PAPER = { deep: "#8a7ab8", high: "#fffbe8", round: 7, relief: 0.6 }
 
@@ -39,12 +41,6 @@ const wing: Glass = [
   },
 ]
 
-/** An arrowhead in red glass, pointing this way. */
-const arrow = (g: Graphics, x: number, y: number, way: number, alpha: number) =>
-  g
-    .poly([x - way * 9, y - 13, x + way * 11, y, x - way * 9, y + 13])
-    .fill({ color: "#ff3a1e", alpha })
-
 export const letters: TrapLook = {
   glasses: [body, wing],
   splinters: ["#fff4d8", "#ffeabc", "#d0603c"],
@@ -72,13 +68,10 @@ export const letters: TrapLook = {
         const warned = warningOf(one)
         way_.clear()
         if (warned > 0) {
-          // The row lights up from its nest on, as far as they are going to fly.
-          const wide = to - from
-          for (let far = 40; far < wide - 20; far += 62) {
-            const alpha = Math.max(0, Math.min(1, warned * 2.4 - far / wide))
-            if (alpha > 0)
-              arrow(way_, way > 0 ? from + far : to - far, goal, way, alpha)
-          }
+          // Scraps of paper blow out of their nest, as far as they are going to fly.
+          const long = (to - from - 40) * smooth(warned * 1.6)
+          const nest = { x: (way > 0 ? from : to) + way * 20, y: goal }
+          drawScraps(way_, nest, way * long, time, "#fff4d8")
         }
         birds.forEach(({ view, flap }, i) => {
           const { x, y, flies } = letterAt(one, at, i)
@@ -88,7 +81,11 @@ export const letters: TrapLook = {
           if (i === 0) first = { x, y }
           const edge = way > 0 ? from + 16 : to - 16
           view.position.set(
-            peeps ? edge + Math.sin(time * 1.7) * 4 * warned : x,
+            peeps
+              ? edge +
+                  way * smooth(warned) * 26 +
+                  Math.sin(time * 1.7) * 5 * warned
+              : x,
             (peeps ? goal : y) + Math.sin(time * 0.3 + i * 1.3) * 5,
           )
           view.scale.set(way, 1)
@@ -98,7 +95,7 @@ export const letters: TrapLook = {
       },
       lights: () =>
         now.mood === "strike"
-          ? [{ ...first, reach: 200, color: RED, strength: 0.6 }]
+          ? [{ ...first, reach: 200, color: WARM, strength: 0.6 }]
           : [],
     }
   },

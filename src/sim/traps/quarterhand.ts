@@ -11,8 +11,8 @@ const SWEEP_STEPS = 13
 /** What it goes on by with each tick. */
 export const TICK = Math.PI / 4
 /** The hand hurts from here on, as a part of its length: the hub doesn't. */
-export const FROM = 0.24
-export const HALF = 17
+const FROM = 0.24
+const HALF = 17
 const APART = 30
 /** The part of it that a weapon can knock back. */
 const HANDLE_FROM = 0.5
