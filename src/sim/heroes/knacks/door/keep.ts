@@ -1,4 +1,4 @@
-import { isStoneAt } from "@/src/sim/grid"
+import { isClear } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
 import type { Run } from "@/src/sim/state"
@@ -27,12 +27,8 @@ export const isKept = ({ hero }: Run, { id }: Foe): boolean =>
 export const staysFor = ({ kept }: DoorwardKnack) =>
   STAY_STEPS - Math.max(0, ...kept.map(({ steps }) => steps))
 
-const fitsAt = (run: Run, { width, height }: Foe, { x, y }: Place) => {
-  const { grid } = run.rooms[run.at]
-  return [-width / 2, 0, width / 2].every((aside) =>
-    [2, height / 2, height].every((up) => !isStoneAt(grid, x + aside, y - up)),
-  )
-}
+const fitsAt = (run: Run, foe: Foe, { x, y }: Place) =>
+  isClear({ ...foe, x, y }, run.rooms[run.at].grid)
 
 /** It is as if it weren't there. */
 const hold = (foe: Foe, { x, y }: Place) => {
