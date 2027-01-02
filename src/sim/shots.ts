@@ -13,7 +13,6 @@ export type ShotLook =
   | "charm"
   | "chick"
   | "china"
-  | "crown"
   | "drop"
   | "ember"
   | "firefly"

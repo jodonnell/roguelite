@@ -21,7 +21,6 @@ const SIZES: Partial<Readonly<Record<ShotLook, number>>> = {
   chick: 38,
   chip: 30,
   clapper: 46,
-  crown: 46,
   drop: 40,
   ember: 32,
   florin: 36,

@@ -151,6 +151,11 @@ const goldIn = ({ loot, foes, pieces }: Room) =>
   ) +
   foes.reduce((sum, { purse }) => sum + purse, 0) +
   hanging({ pieces })
+/** What the hunter has picked up, while it is in no room that holds its foes. */
+const carriedOff = ({ hunter, rooms }: Run) =>
+  hunter && !hunter.isBeaten && !rooms[hunter.room].foes.includes(hunter.foe)
+    ? hunter.foe.purse
+    : 0
 /** What the cousin, the hunter and the lucky one have is still there. */
 const goldOf = (run: Run) =>
   run.rooms.reduce(
@@ -158,7 +163,8 @@ const goldOf = (run: Run) =>
     run.gold +
       run.candles.cousin.purse +
       run.hoard.gold +
-      (run.lucky?.gold ?? 0),
+      (run.lucky?.gold ?? 0) +
+      carriedOff(run),
   )
 
 /** What a jar or a foe pays here, by the hero's share. */
@@ -175,10 +181,9 @@ const PAYING: readonly QuirkName[] = [
   "onStage",
 ]
 const MOST_PAID = 300
-/** What the hunter has saved for itself, and how much of that falls out as it flees. */
+/** What the hunter has saved for itself. */
 const savedBy = ({ stats, part }: Run) =>
   vespergilt.gold * stats.goldShare * (1 + 0.35 * part)
-const SPILLED = 0.2
 /** What a boss brings under the tallest tower, as so many bosses. */
 const MOST_BY_HATS = 3
 /** Nobody gets well faster in its sleep than that. */
@@ -279,8 +284,8 @@ export const watch = (run: Run) => {
       if (event.type === "hunter" && event.what === "beaten") {
         gold += Math.round(savedBy(run))
       }
-      if (event.type === "hunter" && event.what === "flees") {
-        gold += Math.round(savedBy(run) * SPILLED)
+      if (event.type === "hunter" && event.what === "bursts") {
+        gold += event.gold ?? 0
       }
       if (event.type === "foeHit") struck = event.foe
       if (event.type === "foeFell" && copies.includes(struck)) continue

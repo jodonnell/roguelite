@@ -16,7 +16,7 @@ const GOES = 20
 const STAYS = { name: 70, line: 150 }
 /** From so near it is in the picture, and one sees whose name that is. */
 const IN_SIGHT = { x: 900, y: 520 }
-const LINE = "It wants your gold. Run!"
+const LINE = "It wants your gold. Run until its eyes close!"
 
 /** Says who it is as it comes in for the first time, over all that goes on. */
 export const createArrival = () => {

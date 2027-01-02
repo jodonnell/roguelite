@@ -35,13 +35,13 @@ const TALES: readonly (readonly Line[])[] = [
   [
     "The Vespergilt counts its blows, and then it has to sit and breathe.",
     {
-      text: "It counts further for the rich. We all make an effort for the rich.",
+      text: "It counts further once it is hurt. We all make an effort then.",
       mood: "sly",
     },
   ],
   [
     "Never let the Vespergilt hit you. It keeps what it gets, and feels better.",
-    "When its cloak opens, that is the lining. It is very ticklish about the lining.",
+    "When its cloak opens, strike the lining. It will be on its knees for the coins.",
   ],
   [
     "It learns, the Vespergilt. One thing from each of yours that it keeps.",

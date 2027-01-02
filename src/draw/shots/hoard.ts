@@ -6,8 +6,7 @@ import { KEEPSAKE_MIDDLE, KEEPSAKES } from "../hunter/keepsakes"
 import { SCALE, type ShotView, shotGlass } from "./shotView"
 
 /*
- * What the hunter throws of the family's own: coins that roll, coins that fall, and the
- * things of heirs.
+ * What the hunter throws of the family's own: coins that fall, and the things of heirs.
  */
 
 const coin = (r: number, mark: Glass[number]): Glass => [
@@ -34,16 +33,7 @@ const coin = (r: number, mark: Glass[number]): Glass => [
   mark,
 ]
 
-/** As large as a plate, with a crown on it. */
-const crown = coin(34, {
-  points: [-14, 11, -17, -9, -8, -1, 0, -15, 8, -1, 17, -9, 14, 11],
-  colors: ["#8a3aa8"],
-  isSharp: true,
-  light: 1.3,
-  outer: 3,
-  painted: { deep: "#4a1470", high: "#e0a0ff" },
-})
-/** A smaller one, with a flower. */
+/** As large as a plate, with a flower on it. */
 const florin = coin(27, {
   points: [
     0, -13, 5, -5, 13, -4, 7, 3, 8, 12, 0, 7, -8, 12, -7, 3, -13, -4, -5, -5,
@@ -58,29 +48,13 @@ const florin = coin(27, {
   },
 })
 
-export const hoardShotGlass = [crown, florin, ...Object.values(KEEPSAKES)]
+export const hoardShotGlass = [florin, ...Object.values(KEEPSAKES)]
 
-const ROUND = 23
 /** It shivers for so long before it falls. */
 const SHIVERS = 13
 const WAY_DOWN = 1400
 
 export const hoardShots = {
-  crown(glow) {
-    const view = shotGlass(crown, glow)
-    return {
-      view,
-      draw(shot, age) {
-        const isWaiting = age < (shot.waits ?? 0)
-        const grown = Math.min(1, 0.3 + age / 9)
-        // It stands on its edge and rocks, before it goes.
-        view.rotation = isWaiting
-          ? Math.sin(age * 0.9) * 0.22
-          : (shot.x / ROUND) % (Math.PI * 2)
-        view.scale.set(SCALE * grown)
-      },
-    }
-  },
   florin(glow) {
     const piece = shotGlass(florin, glow)
     const way = new Graphics()
