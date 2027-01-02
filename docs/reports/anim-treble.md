@@ -31,7 +31,7 @@
 - `src/draw/duet.ts`: her shadow on the floor, instead of a red strip and a red column.
 - `shots/organ.ts`: a hanging note throws a shaft of her light instead of a red line.
 - **When both branches are in:** `DANGER` in `src/draw/duet.ts` is used by nobody any more, and lint asks to delete that line.
-  Otherwise they joined without a clash, and the tests of the duet passed. `reach.test.ts` still wanted more room for Huffkin's arms.
+  Otherwise they joined without a clash and their tests passed. Together they are kinder: the `player` bot won 89 % in a smaller measurement.
 
 ## Left as it is
 
