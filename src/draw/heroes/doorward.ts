@@ -225,10 +225,59 @@ const AT_DOOR: Change = {
   farHandY: -60,
 }
 
-const byKnack: Moves["knack"] = ({ hero }, { time }) =>
-  hero.move === "knack" && hero.knack?.of === "doorward" && hero.knack.ride
-    ? aim("sledging", 5, overshoot, sledging(time, !hero.isGrounded))
-    : null
+/** Off he goes, arms first: it is his door that doesn't want to. */
+const RISING: Change = {
+  lean: 0.1,
+  tall: 1.07,
+  bodyTurn: -0.08,
+  helmTurn: -0.16,
+  ...hold(-28, -76, -2.02),
+  nearHandX: 54,
+  nearHandY: -124,
+  farHandX: -34,
+  farHandY: -70,
+  nearLegX: 24,
+  nearLegY: -16,
+  nearLegTurn: -0.75,
+  farLegX: -20,
+  farLegY: 2,
+  farLegTurn: 0.85,
+}
+/** He holds it over his head, and it carries him, or so he believes. */
+const falling = (time: number): Change => ({
+  lean: Math.sin(time * 0.19) * 0.12,
+  tall: 1.04,
+  helmTurn: -0.2,
+  bodyTurn: -Math.sin(time * 0.19) * 0.06,
+  ...holdBoth(-6, -196, -0.12 + Math.sin(time * 0.19 - 0.6) * 0.14),
+  farHandX: -26,
+  farHandY: -128,
+  nearHandX: 40,
+  nearHandY: -128,
+  nearLegX: 16,
+  nearLegY: -4,
+  nearLegTurn: -0.2 + Math.sin(time * 0.42) * 0.45,
+  farLegX: -16,
+  farLegY: -6,
+  farLegTurn: 0.2 + Math.sin(time * 0.42) * 0.45,
+})
+
+/** With so much of his rest left after he burst out he takes the door back onto his back. */
+const PUTS_AWAY = 34
+
+const byKnack: Moves["knack"] = ({ hero }, { time, stride }) => {
+  if (hero.knack?.of !== "doorward") return null
+  if (hero.move === "knack" && hero.knack.ride)
+    return aim("sledging", 5, overshoot, sledging(time, !hero.isGrounded))
+  const { move, spellRest, isGrounded, vx, vy } = hero
+  const isOut = move === "free" && !hero.knack.door && spellRest > 0
+  if (!isOut || spellRest > PUTS_AWAY) return null
+  if (!isGrounded)
+    return aim("air", 9, overshoot, vy < 0 ? RISING : falling(time))
+  return Math.abs(vx) > 1
+    ? aim("run", 9, overshoot, running(stride))
+    : aim("put away", 11, overshoot, AT_DOOR)
+}
 
 const moves: Partial<Moves> = {
   knack: byKnack,
@@ -297,24 +346,7 @@ const moves: Partial<Moves> = {
     farLegX: -36,
     farLegTurn: 0.45,
   },
-  // Off he goes, arms first: it is his door that doesn't want to.
-  rising: {
-    lean: 0.1,
-    tall: 1.07,
-    bodyTurn: -0.08,
-    helmTurn: -0.16,
-    ...hold(-28, -76, -2.02),
-    nearHandX: 54,
-    nearHandY: -124,
-    farHandX: -34,
-    farHandY: -70,
-    nearLegX: 24,
-    nearLegY: -16,
-    nearLegTurn: -0.75,
-    farLegX: -20,
-    farLegY: 2,
-    farLegTurn: 0.85,
-  },
+  rising: RISING,
   // For a moment neither he nor the door weighs anything.
   top: {
     lean: -0.02,
@@ -331,24 +363,7 @@ const moves: Partial<Moves> = {
     farLegY: -14,
     farLegTurn: 0.5,
   },
-  // He holds it over his head, and it carries him, or so he believes.
-  falling: (time) => ({
-    lean: Math.sin(time * 0.19) * 0.12,
-    tall: 1.04,
-    helmTurn: -0.2,
-    bodyTurn: -Math.sin(time * 0.19) * 0.06,
-    ...holdBoth(-6, -196, -0.12 + Math.sin(time * 0.19 - 0.6) * 0.14),
-    farHandX: -26,
-    farHandY: -128,
-    nearHandX: 40,
-    nearHandY: -128,
-    nearLegX: 16,
-    nearLegY: -4,
-    nearLegTurn: -0.2 + Math.sin(time * 0.42) * 0.45,
-    farLegX: -16,
-    farLegY: -6,
-    farLegTurn: 0.2 + Math.sin(time * 0.42) * 0.45,
-  }),
+  falling,
   // At his back there is always the door. He sits down against it, and his whiskers fly up.
   hurt: {
     lean: -0.26,
