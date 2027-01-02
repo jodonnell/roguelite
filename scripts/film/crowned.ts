@@ -32,13 +32,18 @@ const AT: Readonly<Record<(typeof KINDS)[number], readonly [number, number]>> =
 type Part = Readonly<{
   /** Whether it has greeted the hero already, and begins with its trick. */
   isOn?: boolean
+  /** But before that it does what others of its kind do. */
+  isCommon?: boolean
   health?: number
   steps: number
   press?: Press
 }>
 
 const scene =
-  (kind: (typeof KINDS)[number], { isOn, health, steps, press }: Part) =>
+  (
+    kind: (typeof KINDS)[number],
+    { isOn, isCommon, health, steps, press }: Part,
+  ) =>
   (): Scene =>
     inRoom({
       column: 38,
@@ -53,7 +58,7 @@ const scene =
         Object.assign(foe, { stunSteps: 0, facing: -1 })
         if (health) foe.health = health
         if (isOn && foe.reign) {
-          Object.assign(foe.reign, { greeted: 1, attacks: 1 })
+          Object.assign(foe.reign, { greeted: 1, attacks: isCommon ? 0 : 1 })
           foe.isNicked = true
         }
       },
@@ -71,6 +76,10 @@ export const crownedFilms: Readonly<Record<string, () => Scene>> =
           isOn: true,
           steps: kind === "moonbob" || kind === "omnibus" ? 440 : 280,
         }),
+      ],
+      [
+        `crowned-${kind}-common`,
+        scene(kind, { isOn: true, isCommon: true, steps: 260 }),
       ],
       [
         `crowned-${kind}-falls`,
