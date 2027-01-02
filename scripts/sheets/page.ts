@@ -7,6 +7,7 @@ import { layMotion } from "./motion"
 import { layPages } from "./pages"
 import { createPaper, laySheets, type Sent } from "./paper"
 import { layScenes } from "./scenes"
+import { layStrips } from "./strips"
 import { layRooms, papersFor } from "./rooms"
 
 /*
@@ -21,6 +22,7 @@ const layers = {
   heroes: layHeroes,
   foes: layFoes,
   motion: layMotion,
+  strips: layStrips,
   hunter: layHunter,
   dame: layDame,
   folk: layFolk,
