@@ -155,6 +155,8 @@ export const newRun = (options: Options = {}): Run => {
   const run = clone(drawRun(options))
   // It has come in, and stands.
   run.hero.vx = 0
+  // Tests put foes as far away as is good for them, however near the picture is.
+  run.near = 0
   drawn.set(key, run)
   const [oldest] = drawn.keys()
   if (drawn.size > MOST_DRAWN) drawn.delete(oldest)

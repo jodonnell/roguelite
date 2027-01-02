@@ -39,7 +39,6 @@ export type ShotLook =
   | "surf"
   | "spark"
   | "star"
-  | "tome"
   | "tread"
   | "wave"
 

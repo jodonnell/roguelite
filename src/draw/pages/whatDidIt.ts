@@ -33,7 +33,6 @@ const THROWN: Partial<Record<ShotLook, string>> = {
   seed: "a flying seed",
   slate: "a flying slate",
   star: "a falling star",
-  tome: "a falling book",
   wave: "a wave along the floor",
 }
 

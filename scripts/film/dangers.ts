@@ -50,7 +50,6 @@ const SIZES: Partial<Readonly<Record<ShotLook, number>>> = {
   slate: 38,
   squeal: 40,
   star: 34,
-  tome: 90,
   wave: 52,
 }
 const IN_ROW = 11

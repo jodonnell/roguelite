@@ -5,6 +5,7 @@ import type { Run } from "@/src/sim/state"
 import {
   type Foe,
   type FoeKind,
+  type Part,
   flyBy,
   setMood,
   stopShort,
@@ -12,23 +13,24 @@ import {
   wayToHero,
 } from "./foe"
 
-const HOVER_SPEED = 3.6
+const WIDTH = 130
+const HOVER_SPEED = 4.4
 const HOVER_ACCELERATION = 0.14
-/** Where it likes to be: this far beside the hero, and above. */
-const HOVER_ASIDE = 270
-const HOVER_ABOVE = 150
+/** Where it likes to be: high over the hero, and this far beside it. */
+const HOVER_ASIDE = 150
+const HOVER_ABOVE = 250
 const NOTICES = 800
-const LUNGES_FROM = 440
-const IDLE_STEPS = 45
-const WINDUP_STEPS = 44
+const LUNGES_FROM = 500
+const IDLE_STEPS = 40
+const WINDUP_STEPS = 54
 /** From here on in the wind-up it aims no more: there is time to step aside. */
-const AIMED_STEPS = 32
-const LUNGE_SPEED = 17
-const LUNGE_STEPS = 28
-const REST_STEPS = 44
+const AIMED_STEPS = 40
+const LUNGE_SPEED = 19
+const LUNGE_STEPS = 40
+const REST_STEPS = 36
 
-/** In a wall its teeth hold it for so long, and a blow then counts so many times. */
-const STUCK_STEPS = 96
+/** In a wall or a floor its teeth hold it for so long, and a blow then counts so many times. */
+const STUCK_STEPS = 84
 const STUCK_SOFTNESS = 1.6
 
 /** It flies to an inkpot that is so near, before every other lunge. */
@@ -75,23 +77,40 @@ const dip = (foe: Foe, run: Run, pot: Foe) => {
   })
 }
 
+/** Whether it has come down on stone: what flies is stopped by that alone. */
+const hasLanded = ({ vy, aimY }: Foe) => vy === 0 && aimY > 0
+
+/** As it dives it stands on its head: it can be hit wherever it is seen. */
+const TALL = 150
+const upright = ({ mood, aimX, aimY, x, y }: Foe): Part[] => {
+  if (mood === "idle" || Math.abs(aimY) < Math.abs(aimX) * 0.25) return []
+  const half = WIDTH / 2 + 12
+  return [
+    {
+      box: { left: x - half, right: x + half, top: y - TALL, bottom: y },
+      hurts: false,
+    },
+  ]
+}
+
 /**
- * A book that flaps about, then snaps at whoever comes near. In a wall its teeth
- * hold it. With ink from a pot in its jaws it strews drops as it lunges: don't stand
- * under its way.
+ * A heavy book that hangs in the air over one's head, and dives with open jaws. Step
+ * aside, and its teeth hold it in the floor. With ink from a pot in its jaws it strews
+ * drops as it lunges: don't stand under its way.
  */
 export const biter: FoeKind = {
   name: "Biter",
   mark: "b",
-  width: 72,
-  height: 52,
-  health: 18,
-  weight: 0.7,
-  touch: 18,
+  width: WIDTH,
+  height: 96,
+  health: 34,
+  weight: 1.2,
+  touch: 23,
   flies: true,
+  parts: upright,
   gold: 7,
   // One at the feet and one overhead.
-  goesWith: ["candleback", "sloshpot", "biter"],
+  goesWith: ["leaflet", "lumbago", "candleback", "sloshpot"],
   bestWith: ["sloshpot"],
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === "stuck" ? STUCK_SOFTNESS : 1,
@@ -131,14 +150,16 @@ export const biter: FoeKind = {
         foe.vy = -foe.aimY * 1.6
         if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
         break
-      case "strike":
+      case "strike": {
+        // Before it goes on: a stone has taken its speed.
+        const isStopped = foe.hitWall || hasLanded(foe)
         foe.vx = foe.aimX * LUNGE_SPEED
         foe.vy = foe.aimY * LUNGE_SPEED
         if (foe.moodSteps === 1) foe.turns += 1
         if (foe.isInked && foe.moodSteps % DROP_EVERY === 0) {
           launch(run, { ...DROP, x: foe.x, y: foe.y, vx: 0, vy: 0 })
         }
-        if (foe.hitWall && foe.moodSteps > 1) {
+        if (isStopped && foe.moodSteps > 1) {
           foe.attack = "stuck"
           run.events.push({
             type: "bonk",
@@ -149,6 +170,7 @@ export const biter: FoeKind = {
         foe.isInked = false
         setMood(foe, "rest")
         break
+      }
       case "rest":
         if (foe.attack === "stuck") {
           foe.vx = 0

@@ -6,7 +6,6 @@ import { stepAlarm, stepSheep } from "./foes/insomniarchNight"
 import { stepHoop } from "./foes/hundredwightRing"
 import { stepHoot } from "./hoot"
 import { stepHeirloom } from "./hunter/coins"
-import { stepTome } from "./tome"
 
 /**
  * Shots that don't just fly on until they hit something. They are asked for late, as
@@ -23,5 +22,4 @@ export const ownWays: Partial<
   hoot: (run, shot) => stepHoot(run, shot),
   plumb: (run, shot) => stepPlumb(run, shot),
   sheep: (run, shot) => stepSheep(run, shot),
-  tome: (run, shot) => stepTome(run, shot),
 }

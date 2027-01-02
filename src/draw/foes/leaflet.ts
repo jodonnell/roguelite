@@ -1,9 +1,9 @@
-import { line, type Stroke, wash } from "../glass/brush"
+import { line, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { easeOut, creep } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, NO_LEAD } from "./pieces"
+import { NO_LEAD } from "./pieces"
 
 const CREAM = "#f6d890"
 const CREAM_HIGH = "#fffae0"
@@ -12,39 +12,6 @@ const AMBER = "#e8a04a"
 const AMBER_HIGH = "#ffe8a0"
 const AMBER_DEEP = "#8a3450"
 const INK = "#3a1c78"
-const NIGHT = "#1c0e40"
-
-/** A line of writing that nobody can read: words, some of them long. */
-const written = (y: number, words: readonly (readonly [number, number])[]) =>
-  words.map(([from, to]): Stroke =>
-    line([from, y + 1.5, (from + to) / 2, y - 1.8, to, y + 1], 3.4, {
-      width: [2.4, 3.6, 2.6],
-      paint: INK,
-      strength: 0.75,
-    }),
-  )
-
-const leg: Glass = [
-  {
-    points: [-5, -4, 6, -4, 6, 10, 15, 16, 14, 22, -6, 22],
-    colors: ["#5a34a8"],
-    outer: 4.4,
-    painted: { high: "#b88aff" },
-  },
-]
-
-/** An arm torn from its own margin, from 0, 0 down. */
-const arm: Glass = [
-  {
-    points: [
-      -5, -4, 5, -4, 6, 7, 5, 15, 10, 21, 3, 20, 0, 26, -3, 20, -9, 20, -5, 14,
-      -6, 6,
-    ],
-    colors: [AMBER],
-    outer: 4.4,
-    painted: { deep: AMBER_DEEP, high: AMBER_HIGH, round: 6 },
-  },
-]
 
 /** A tongue of fire that stands on 0, 0. */
 const flame = (high: number, wide: number): Glass => [
@@ -95,9 +62,9 @@ const eyesIn = (look: Look, pupil?: string): Glass =>
   ([1, -1] as const).flatMap((inward) =>
     lampEye(
       {
-        x: 24 - inward * 14,
-        y: -33,
-        size: 10.5,
+        x: 8 - inward * 17,
+        y: -2,
+        size: 15,
         color: "#ffc23a",
         high: "#fff8c0",
         inward,
@@ -117,144 +84,83 @@ const UNBURNT = {
   rightFlame: GONE,
 }
 
-/** A loose page that hops after whoever tore it out. */
-export const leaflet: FoeGlass = {
-  scale: 0.56,
-  trick: ["corner"],
-  parts: {
-    farLeg: { at: [-14, -22], glass: leg },
-    nearLeg: { at: [10, -22], glass: leg },
-    page: { at: [0, -14] },
-    // It was torn out in a hurry, and a strip of the next page came along.
-    tail: {
-      on: "page",
-      at: [-20, -14],
-      late: 0.7,
-      bends: [2.7, 3.2, 3.9],
-      glass: [
-        {
-          points: [-3, -6, 9, -7, 18, -5, 24, -6, 22, 5, 15, 7, 8, 5, -3, 6],
-          colors: [AMBER],
-          isSharp: true,
-          outer: 4.4,
-          painted: { deep: AMBER_DEEP, high: AMBER_HIGH, grain: 0 },
-        },
+/** One half of a sheet, from the fold at 0, 0 outward: it is a wing as well. */
+const half = (
+  way: 1 | -1,
+  color: string,
+  deep: string,
+  high: string,
+): Glass => [
+  {
+    points: [0, -12, 30, -24, 78, -22, 70, -4, 80, 18, 34, 22, 0, 14].map(
+      (at, i) => (i % 2 ? at : at * way),
+    ),
+    colors: [color],
+    isSharp: true,
+    light: 1.16,
+    outer: 9,
+    painted: {
+      deep,
+      high,
+      round: 16,
+      relief: 0.6,
+      grain: 0,
+      strokes: [
+        // One crease, as of something that was folded in class.
+        line([way * 8, 2, way * 42, -2, way * 68, -14], 4, { strength: 0.5 }),
+        wash([way * 4, -10, way * 6, 14], 12, 0.4),
       ],
     },
-    farArm: {
-      on: "page",
-      at: [54, -20],
-      isBehind: true,
-      late: 0.5,
-      points: 1.6,
-      glass: arm,
-    },
+  },
+]
+
+/** A page folded like a bird, no larger than a hand. There is never only one. */
+export const leaflet: FoeGlass = {
+  scale: 0.36,
+  trick: ["corner"],
+  parts: {
+    page: { at: [0, -30] },
     left: {
       on: "page",
-      late: 0.3,
+      at: [-4, 0],
+      late: 0.25,
       points: Math.PI,
+      glass: half(-1, AMBER, AMBER_DEEP, AMBER_HIGH),
+    },
+    corner: {
+      on: "left",
+      at: [-72, -14],
+      late: 0.2,
+      points: -2.2,
       glass: [
         {
-          // This edge was in the book.
-          points: [
-            6, -46, -20, -50, -50, -56, -58, -45, -50, -37, -57, -27, -48, -19,
-            -52, -7, -30, -1, 4, 0,
-          ],
-          colors: [AMBER],
+          points: [22, -8, -8, -20, -2, 14],
+          colors: ["#fff0c0"],
           isSharp: true,
-          outer: 6.5,
-          painted: {
-            deep: AMBER_DEEP,
-            high: AMBER_HIGH,
-            round: 14,
-            relief: 0.6,
-            grain: 0,
-            strokes: [
-              ...written(-38, [[-44, -20]]),
-              ...written(-25, [[-44, -20]]),
-              // The sheet before it throws its shadow on it.
-              wash([-8, -48, -10, 0], 16, 0.55),
-            ],
-          },
+          outer: 7,
+          painted: { deep: AMBER_DEEP, high: "#fffbe8" },
         },
       ],
     },
     right: {
       on: "page",
+      at: [4, 0],
       late: 0.15,
       points: 0,
-      glass: [
-        {
-          // Its foot has curled up, as paper does that was wet once.
-          points: [
-            -12, -52, 14, -57, 42, -56, 60, -50, 57, -30, 59, -8, 66, 2, 56, 7,
-            44, 1, 20, 3, -10, 1, -14, -24,
-          ],
-          colors: [CREAM],
-          light: 1.14,
-          outer: 6,
-          painted: {
-            deep: CREAM_DEEP,
-            high: CREAM_HIGH,
-            round: 18,
-            relief: 0.7,
-            grain: 0,
-            strokes: [
-              wash([-10, -48, -12, -24, -8, 0], 10, 0.3),
-              wash([44, 0, 54, 2, 60, 2], 7, 0.5),
-              ...written(-5, [
-                [-4, 7],
-                [41, 52],
-              ]),
-            ],
-          },
-        },
-      ],
+      glass: half(1, CREAM, CREAM_DEEP, CREAM_HIGH),
     },
-    // The corner that somebody folded down stands up like an ear.
-    flap: {
-      on: "right",
-      at: [52, -50],
-      late: 0.35,
-      points: -1,
-      glass: [
-        {
-          points: [-17, 1, -7, -13, 7, -19, 8, 5, 2, 10],
-          colors: ["#fff0c0"],
-          isSharp: true,
-          outer: 4,
-          painted: { deep: CREAM_DEEP, high: "#fffbe8" },
-        },
-      ],
-    },
-    corner: {
-      on: "left",
-      at: [-54, -44],
-      late: 0.2,
-      points: -2.2,
-      glass: [
-        {
-          points: [11, -3, -5, -13, -9, 10],
-          colors: ["#fff0c0"],
-          isSharp: true,
-          outer: 4,
-          painted: { deep: AMBER_DEEP, high: "#fffbe8" },
-        },
-      ],
-    },
-    // Its eyes look out of a blot of ink, that has run a little.
+    // Where it is folded there is a beak, and behind that all of its wits.
     blot: {
       on: "page",
       glass: [
         {
           points: [
-            -5, -33, 0, -45, 12, -49, 24, -45, 37, -49, 49, -44, 53, -32, 48,
-            -21, 46, -11, 42, -10, 41, -20, 32, -18, 23, -23, 13, -17, 1, -21,
+            -26, -8, -14, -24, 8, -28, 30, -22, 42, -2, 24, 18, 6, 30, -12, 18,
           ],
-          colors: [NIGHT],
-          light: 0.6,
-          outer: NO_LEAD,
-          painted: { high: "#5a3ab8" },
+          colors: [CREAM],
+          light: 1.25,
+          outer: 8,
+          painted: { deep: CREAM_DEEP, high: CREAM_HIGH, round: 14, grain: 0 },
         },
       ],
     },
@@ -268,154 +174,100 @@ export const leaflet: FoeGlass = {
         rest: eyesIn("tired"),
       },
     },
-    mouth: {
-      on: "page",
-      at: [22, -8],
-      looks: {
-        idle: [
-          {
-            points: [-9, -3, 0, 1, 9, -4, 9, 0, 0, 5, -9, 1],
-            colors: [NIGHT],
-            light: 0.5,
-            outer: 0,
-            painted: {},
-          },
-        ],
-        windup: [
-          {
-            points: [-14, 5, -9, -6, 9, -7, 15, 4, 8, 8, -7, 9],
-            colors: ["#fff0c8"],
-            light: 1.1,
-            outer: 3.4,
-            painted: {
-              deep: "#b07a8a",
-              high: "#fffdf0",
-              strokes: [-7, 0, 7].map((x) =>
-                line([x, -8, x + 0.5, 9], 2, { width: [2] }),
-              ),
-            },
-          },
-        ],
-        rest: [
-          {
-            points: [-8, 3, 0, -2, 8, 3, 7, 6, 0, 2, -7, 6],
-            colors: [NIGHT],
-            light: 0.5,
-            outer: 0,
-            painted: {},
-          },
-        ],
-        strike: [
-          disc(0, 3, 11, 10, NIGHT, {
-            light: 0.5,
-            outer: NO_LEAD,
-            painted: {},
-          }),
-          disc(0, 8, 7, 4, "#c84a8a", { outer: NO_LEAD, painted: {} }),
-        ],
-      },
-    },
-    nearArm: { on: "page", at: [-9, -16], late: 0.5, points: 1.6, glass: arm },
     // Its edges go first, once it burns.
     leftChar: {
       on: "left",
-      at: [-28, -48],
+      at: [-52, -20],
       glass: charred([
         -26, -5, 28, -3, 22, 7, 12, 4, 4, 14, -6, 6, -14, 17, -27, 13,
       ]),
     },
     rightChar: {
       on: "right",
-      at: [28, -48],
+      at: [52, -20],
       glass: charred([
         -28, -4, 29, -6, 28, 12, 20, 6, 13, 9, 2, 3, -10, 8, -20, 3,
       ]),
     },
     leftFlame: {
       on: "left",
-      at: [-32, -44],
+      at: [-46, -18],
       late: 0.4,
       light: "#ff9a2e",
-      glass: flame(44, 13),
+      glass: flame(64, 19),
     },
     middleFlame: {
       on: "page",
-      at: [0, -42],
+      at: [0, -22],
       late: 0.4,
       light: "#ff9a2e",
-      glass: flame(58, 16),
+      glass: flame(84, 23),
     },
     rightFlame: {
       on: "right",
-      at: [36, -46],
+      at: [46, -18],
       late: 0.4,
       light: "#ff9a2e",
-      glass: flame(38, 12),
+      glass: flame(56, 17),
     },
   },
   poses: {
+    // Like a bird on a sill, with its wings half open.
     idle: {
       pose: {
         ...UNBURNT,
-        page: { x: -6 },
-        left: { turn: 0.42, wide: -0.1 },
-        nearArm: { turn: 0.35 },
-        farArm: { turn: -0.35 },
+        left: { turn: 0.62 },
+        right: { turn: -0.62 },
       },
+      steps: 8,
     },
-    // It folds itself up as tight as it can.
+    // It presses itself flat on the floor, like a spring.
     windup: {
       pose: {
         ...UNBURNT,
-        nearArm: { turn: 0.9 },
-        farArm: { turn: -0.9 },
-        page: { x: -4, y: 9, tall: -0.12, wide: 0.1, turn: -0.08 },
-        left: { turn: 1.05, wide: 0.1 },
-        farLeg: { x: -4, tall: -0.3, y: 6 },
-        nearLeg: { x: 4, tall: -0.3, y: 6 },
+        page: { y: 8, tall: -0.2, wide: 0.06 },
+        left: { turn: -0.24 },
+        right: { turn: 0.24 },
       },
-      steps: 26,
+      steps: 20,
       ease: creep,
     },
-    // And flies as flat as a kite.
+    // And is off, folded as narrow as a dart.
     strike: {
       pose: {
         ...UNBURNT,
-        nearArm: { turn: 1.3 },
-        farArm: { turn: -1.5, x: -11 },
-        flap: { turn: -0.7 },
-        page: { turn: 0.1, y: -4, x: -1, tall: -0.12 },
-        left: { turn: 0.16, wide: -0.03 },
-        farLeg: { turn: 0.9, y: -4 },
-        nearLeg: { turn: 0.6, y: -4 },
+        page: { tall: 0.1, wide: -0.1 },
+        left: { turn: 1.05 },
+        right: { turn: -1.05 },
       },
-      steps: 4,
+      steps: 3,
     },
+    // It has come down on its face, wide open.
     rest: {
       pose: {
         ...UNBURNT,
-        nearArm: { turn: 1.1 },
-        farArm: { turn: -1.1 },
-        flap: { turn: 0.9 },
-        page: { x: -4, y: 13, tall: -0.1, turn: 0.07 },
-        left: { turn: -0.22, wide: -0.06 },
-        farLeg: { turn: 1.1, x: -8, y: 12 },
-        nearLeg: { turn: -1.1, x: 8, y: 12 },
+        page: { y: 14, tall: -0.3, turn: 0.12 },
+        left: { turn: 0.06 },
+        right: { turn: 0.1 },
       },
-      steps: 9,
+      steps: 7,
       ease: easeOut,
     },
   },
   stirs({ foe: { mood, moodSteps, isGrounded, alight }, time, down }) {
-    const flutter = Math.sin(time * (isGrounded ? 0.12 : 0.9))
-    const much = mood === "windup" ? 0.02 : isGrounded ? 0.07 : 0.16
+    // In the air it flaps as fast as it can, and there it hardly helps.
+    const flap = Math.sin(time * (isGrounded ? 0.16 : 1.1))
+    const much = { idle: 0.14, windup: 0, strike: 0.3, rest: 0.05 }[mood]
+    const wide = isGrounded ? much : 0.45
+    const shakes = mood === "windup" ? Math.sin(moodSteps * 1.5) * 0.06 : 0
     const isBurning = alight > 0
     /** Less and less is left of it. */
     const burnt = isBurning ? 1.25 - alight / 400 : 0
     const lick = (from: number) =>
       isBurning ? 1 + Math.sin(time * 0.5 + from) * 0.22 : 0
     const dance = isBurning && mood === "idle" ? Math.sin(time * 0.6) : 0
-    const flail = mood === "strike" ? Math.sin(moodSteps * 0.8) * 0.4 : 0
+    // Now and then it looks at the one beside it.
+    const looks = mood === "idle" ? Math.max(0, Math.sin(time * 0.037)) ** 8 : 0
     return {
       all: { x: dance * 3 },
       leftChar: { tall: burnt, wide: isBurning ? 1 : 0 },
@@ -423,17 +275,10 @@ export const leaflet: FoeGlass = {
       leftFlame: { tall: lick(0), wide: isBurning ? 1 : 0 },
       middleFlame: { tall: lick(2), wide: isBurning ? 1 : 0 },
       rightFlame: { tall: lick(4), wide: isBurning ? 1 : 0 },
-      farLeg: { turn: dance * 0.4 },
-      nearLeg: { turn: -dance * 0.4 },
-      nearArm: { turn: Math.sin(time * 0.1) * 0.12 + dance * 0.8 + flail },
-      farArm: { turn: -Math.sin(time * 0.1) * 0.12 - dance * 0.8 - flail },
-      page: {
-        y: mood === "idle" ? Math.abs(Math.sin(time * 0.12)) * -4 : 0,
-        // It points where it flies.
-        turn: mood === "strike" ? down * 0.022 : 0,
-      },
-      left: { turn: flutter * much },
-      right: { turn: -flutter * much },
+      // It points where it flies.
+      page: { turn: (mood === "strike" ? down * 0.022 : 0) - looks * 0.25 },
+      left: { turn: flap * wide + shakes + dance * 0.3 },
+      right: { turn: -flap * wide - shakes - dance * 0.3 },
     }
   },
   glow: { color: "#b88a3a", floor: "#ffd070" },

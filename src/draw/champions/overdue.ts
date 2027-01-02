@@ -95,15 +95,15 @@ export const overdue = dress("overdue", {
     "windup trick": {
       pose: {
         all: { x: 0, turn: 0 },
-        gown: { tall: 0.06, wide: -0.04 },
-        head: { turn: 0.02 },
+        gown: { tall: -0.04 },
+        head: { turn: 0.02, y: 4 },
         arm: { turn: -1.15, wide: -0.3, x: 8 },
         bill: { wide: -0.6, tall: -0.4 },
       },
       steps: 10,
     },
   },
-  fits: 0.95,
+  fits: 0.9,
   glow: { color: "#2a8a80", floor: "#8af0c0" },
   splinters: [SEA, FACE, HAIR, GOLD, "#fff0c4"],
 })
