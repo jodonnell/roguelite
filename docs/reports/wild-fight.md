@@ -1,10 +1,12 @@
 # Something new to do in a fight
 
+**Turned down after a player tried them. Their code, clips and pictures are gone: see [trials-out](trials-out.md).**
+
 Two ideas to try. Only bots have played them: **nobody has felt this.** Without `fun=` in the address nothing changes, and a
 test holds that. Each keeps a save of its own. Add `&hero=miller` (or any other hero) to choose who you are.
 I would take **crack** for the feel of fighting, and **boo** for laughs. They were not tried together.
 
-## 1. Crack the window: `/?debug&fun=crack`, clip `docs/shots/wild-fight/crack.mp4`
+## 1. Crack the window: `/?debug&fun=crack`
 
 - **What it is:** each hit leaves a crack in the window. Once three hang together they shine: dash through, and all break and
   cut whoever stands there. The more, the harder. No new key. The bell ringer makes rings, the beekeeper a comb, the angler casts far.
@@ -14,7 +16,7 @@ I would take **crack** for the feel of fighting, and **boo** for laughs. They we
 - **Against it:** you also dash to dodge, so some break when you didn't mean it. Rooms get brighter, and may hide a warning.
   It adds harm, so fights get easier until the numbers fit. Bots broke 4 or 5 cracks at once; the warhorse makes the fewest.
 
-## 2. Boo: `/?debug&fun=boo`, clip `docs/shots/wild-fight/boo.mp4`
+## 2. Boo: `/?debug&fun=boo`
 
 - **What it is:** press down when a foe is about to strike. It gets a fright and hits its friend instead, or, if it is alone,
   falls on its nose. The miller sneezes them away, the grandmother shames one from afar, foxglove turns shots round.
