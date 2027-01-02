@@ -1,5 +1,6 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { SEAM_STEPS, WAKE_STEPS } from "@/src/sim/foes/eiderdowager"
+import { HONK_STEPS } from "@/src/sim/foes/eiderdowagerAttacks"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { creep, easeOut, overshoot } from "../pose"
@@ -953,7 +954,7 @@ function honking({ mood, attack, moodSteps }: Foe): number {
       : attack === "seam"
         ? moodSteps
         : attack === "honk" && mood === "strike"
-          ? moodSteps % 44
+          ? moodSteps % HONK_STEPS
           : 99
   return since < 26 ? Math.sin(((since + 4) * Math.PI) / 30) : 0
 }
