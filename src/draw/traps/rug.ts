@@ -1,3 +1,4 @@
+import type { Direction } from "@/src/sim/body"
 import { Container, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
 import { THICK, THIN } from "@/src/sim/traps/rug"
@@ -7,13 +8,8 @@ import { box as rect, ellipse } from "../glass/shapes"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { propGlass } from "../things/props"
-import {
-  drawDanger,
-  panesIn,
-  redHalo,
-  type TrapLook,
-  warningOf,
-} from "./figure"
+import { redHalo, type TrapLook, warningOf } from "./figure"
+import { drawDust } from "../danger/tells"
 
 /** How long a piece of the pattern is, and how thick the rug lies. */
 const TILE = 120
@@ -108,7 +104,7 @@ export const rug: TrapLook = {
     const { box, plan } = trap
     const wide = box.right - box.left
     const count = Math.ceil(wide / TILE)
-    const danger = new Graphics()
+    const dust = new Graphics()
     const carpet = new Container({ x: box.left, y: box.bottom })
     for (let i = 0; i < count; i += 1) {
       const view = createPart(tiles[i % 2]).view
@@ -141,7 +137,7 @@ export const rug: TrapLook = {
     let before = 0
     return {
       view: new Container({
-        children: [lying, carpet, danger, decoy],
+        children: [lying, carpet, dust, decoy],
       }),
       front: wheel,
       draw(now, at, time) {
@@ -153,7 +149,8 @@ export const rug: TrapLook = {
         const start = way > 0 ? box.left : box.right
         const x = start + way * (THICK + at * (wide - 2 * THICK))
         const isRolled = at > 0 || mood === "strike" || warned > 0
-        const hop = warned > 0 ? Math.abs(Math.sin(time * 0.7)) * 7 * warned : 0
+        const hop =
+          warned > 0 ? Math.abs(Math.sin(time * 0.7)) * 15 * warned : 0
         const grown = at > 0 || mood === "strike" ? 1 : warned
         wheel.visible = isRolled
         wheel.position.set(x, box.bottom - thick * grown - hop)
@@ -181,19 +178,21 @@ export const rug: TrapLook = {
         prop.position.set(-22, -2)
         prop.rotation = -0.42
         prop.visible = fallen < 1
-        danger.clear()
+        dust.clear()
+        const reach: Direction = at > 0.5 === way > 0 ? -1 : 1
+        // The carpet before it ripples, and dust flies out ahead of it.
+        carpet.children.forEach((tile, i) => {
+          const far = (i * TILE - (x - box.left)) * reach
+          tile.y =
+            warned > 0 && far > 0
+              ? -Math.max(0, Math.sin(far / 105 - time * 0.45)) *
+                24 *
+                Math.min(1, warned * 2)
+              : 0
+        })
         if (warned === 0) return
-        const reach = at > 0.5 ? -way : way
-        const from = x
-        const end = reach > 0 ? box.right : box.left
-        const [a, b] = [from, end].sort((p, q) => p - q)
-        const panes = panesIn(a, box.bottom - 30, b, box.bottom - 2, 74)
-        const shown = Math.ceil(panes.length * Math.min(1, warned * 1.6))
-        drawDanger(
-          danger,
-          reach > 0 ? panes.slice(0, shown) : panes.slice(-shown),
-          warned,
-        )
+        const long = Math.abs((reach > 0 ? box.right : box.left) - x)
+        drawDust(dust, { x, y: box.bottom, long }, reach, warned, time)
       },
     }
   },

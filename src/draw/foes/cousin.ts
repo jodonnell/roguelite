@@ -274,13 +274,14 @@ export const cousin: FoeGlass = {
       ],
     },
   },
+  tells: true,
   poses: {
     idle: { pose: { net: { turn: -1.66 } } },
     // The net goes back over his shoulder, and he leans after it.
     windup: {
       pose: {
-        all: { turn: -0.12, x: -6 },
-        net: { turn: -2, wide: -0.22 },
+        all: { turn: -0.27, x: -20, tall: 0.07 },
+        net: { turn: -2.5, wide: 0.12 },
         head: { turn: 0.1, x: 4 },
         sack: { turn: 0.3 },
       },

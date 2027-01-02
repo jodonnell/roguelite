@@ -10,7 +10,6 @@ type Color = Light["color"]
 const WARM: Color = [1, 0.72, 0.4]
 const LAMP: Color = [1, 0.55, 0.2]
 const GREEN_LAMP: Color = [0.3, 0.95, 0.6]
-const DANGER: Color = [1, 0.26, 0.14]
 const SPELL: Color = [0.8, 1, 0.45]
 const GILT: Color = [1, 0.72, 0.26]
 const PETAL: Color = [1, 0.42, 0.78]
@@ -94,7 +93,7 @@ export const createLights = () => {
           x,
           y: y - height / 2,
           reach: 230,
-          color: DANGER,
+          color: WARM,
           strength: 0.9,
         }))
       // The gold in its wings shines from far away.

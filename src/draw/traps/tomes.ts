@@ -5,7 +5,8 @@ import { box as rect } from "../glass/shapes"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { scatter } from "../glass/noise"
-import { drawDanger, redHalo, type TrapLook, warningOf } from "./figure"
+import { redHalo, type TrapLook, warningOf } from "./figure"
+import { drawDust } from "../danger/tells"
 
 type Binding = Readonly<{
   wide: number
@@ -94,7 +95,7 @@ export const tomes: TrapLook = {
   glasses: books,
   splinters: ["#e8dcb8", "#d8b050", "#3a6ac0"],
   create({ box }) {
-    const danger = new Graphics()
+    const dust = new Graphics()
     const wide = box.right - box.left
     const count = Math.floor(wide / APART)
     const row = Array.from({ length: count }, (_, i) => {
@@ -109,7 +110,7 @@ export const tomes: TrapLook = {
       view: new Container({
         children: row.map(({ view }) => view),
       }),
-      front: danger,
+      front: dust,
       draw(trap, at, time) {
         const { way, mood, moodSteps, goal } = trap
         const warned = warningOf(trap)
@@ -128,42 +129,25 @@ export const tomes: TrapLook = {
           const isFirst = Math.abs(x - first) < APART && far >= goal - half
           const teeter =
             isFirst && warned > 0
-              ? warned * 0.2 + Math.sin(time * 0.9) * 0.05 * warned
+              ? warned * 0.36 + Math.sin(time * 0.9) * 0.07 * warned
               : 0
+          // Those after it rattle, one after another, and lean that way.
+          const comes = clamp01(warned * 2.2 - (far - goal) / wide)
+          const rattles = !isFirst && warned > 0 && far > goal ? comes : 0
+          const jumps = Math.max(0, Math.sin(time * 0.8 - far / 90)) * rattles
           // It tips over its foot, faster and faster.
-          view.rotation = way * (down ** 2 * DOWN + teeter)
-          view.position.set(x + way * half, box.bottom)
+          view.rotation = way * (down ** 2 * DOWN + teeter + jumps * 0.09)
+          view.position.set(x + way * half, box.bottom - jumps * 9)
           view.pivot.x = way * half
           const isFalling = mood === "strike" && down > 0 && down < 1
           halo.alpha = isFalling ? 1 : teeter > 0 ? warned : 0
           view.alpha = 1
         }
-        danger.clear()
+        dust.clear()
         if (warned === 0) return
-        // Arrows of red glass say which way they will come.
-        const end = way > 0 ? box.right : box.left
-        const length = Math.abs(end - first)
-        const arrows = Math.max(1, Math.floor(length / 78))
-        const panes = Array.from({ length: arrows }, (_, i) => {
-          const x = first + way * (i + 0.5) * (length / arrows)
-          const y = box.bottom - 9
-          return [
-            x - way * 32,
-            y - 15,
-            x + way * 16,
-            y - 15,
-            x + way * 32,
-            y,
-            x + way * 16,
-            y + 9,
-            x - way * 32,
-            y + 9,
-            x - way * 18,
-            y - 2,
-          ]
-        })
-        const shown = Math.ceil(clamp01(warned * 1.6) * arrows)
-        drawDanger(danger, panes.slice(0, shown), warned)
+        // It runs along the shelf, the way that they will come.
+        const long = way * ((way > 0 ? box.right : box.left) - first)
+        drawDust(dust, { x: first, y: box.bottom, long }, way, warned, time)
       },
     }
   },

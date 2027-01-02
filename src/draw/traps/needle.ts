@@ -7,11 +7,12 @@ import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
 import { redHalo, type TrapLook, warningOf } from "./figure"
+import { smooth } from "../between"
+import { EDGE, EMBER } from "../danger/hot"
 
 const NIGHT = "#1a0a2c"
 const STEEL = "#a8c0e4"
 const THREAD = "#f0c8f0"
-const DANGER = "#ff3a1e"
 
 /** It points to the right, with its middle at 0. Its eye is a real one. */
 const needleGlass = (look: Look): Glass => [
@@ -103,7 +104,7 @@ const cushion: Glass = [
 ]
 
 /** The thread, on from the needle, and behind it as the stitches that it has made. */
-const drawThread = (g: Graphics, { order }: Trap, at: number, red: number) => {
+const drawThread = (g: Graphics, { order }: Trap, at: number, heat: number) => {
   const last = order.length / 2 - 1
   const isPast = (i: number) => i * GAP < at
   for (let i = 0; i < last; i += 1) {
@@ -111,11 +112,13 @@ const drawThread = (g: Graphics, { order }: Trap, at: number, red: number) => {
     if (isPast(i) && i % 3 === 2) continue
     const [x, y, toX, toY] = order.slice(i * 2, i * 2 + 4)
     const near = 1 - Math.min(1, Math.max(0, (i * GAP - at) / 300))
-    const isRed = !isPast(i) && red > 0 && near > 0
+    const isHot = !isPast(i) && heat > 0 && near > 0
     for (const [color, width, alpha] of [
       [INK, 11, isPast(i) ? 0.55 : 0.9],
       [THREAD, 4.4, isPast(i) ? 0.5 : 1],
-      ...(isRed ? [[DANGER, 7, near * red] as const] : []),
+      ...(isHot
+        ? [[EMBER, 9, near * heat] as const, [EDGE, 4, near * heat] as const]
+        : []),
     ] as const) {
       g.moveTo(x, y)
         .lineTo(toX, toY)
@@ -152,7 +155,7 @@ export const needle: TrapLook = {
         thread.clear()
         for (const { mood: its, view } of looks) view.visible = its === mood
         halo.alpha = mood === "strike" ? 1 : warned
-        const shake = Math.sin(time * 2.4) * warned * 2.4
+        const shake = Math.sin(time * 2.4) * warned * 3
         if (!isOut) {
           turn = Math.PI / 2
           steel.position.set(at.x - 4 + shake, at.y - 62)
@@ -165,7 +168,12 @@ export const needle: TrapLook = {
         const wish = Math.atan2(next.y - from.y, next.x - from.x)
         const by = Math.atan2(Math.sin(wish - turn), Math.cos(wish - turn))
         turn += by * 0.3
-        steel.position.set(from.x + shake, from.y - shake)
+        // It draws back along its thread before it goes.
+        const back = smooth(warned * 1.4) * 24
+        steel.position.set(
+          from.x + shake - Math.cos(turn) * back,
+          from.y - shake - Math.sin(turn) * back,
+        )
         steel.rotation = turn
       },
     }

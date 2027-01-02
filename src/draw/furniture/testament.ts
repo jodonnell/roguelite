@@ -27,13 +27,13 @@ import {
 import { createHalo } from "../glass/halo"
 import { createPart } from "../glass/part"
 import { drawHero } from "../hero"
+import { EMBER } from "../danger/hot"
 import type { FurnitureLook } from "./figure"
 
 const clamp = (part: number) => Math.max(0, Math.min(1, part))
 
 const THINGS = Object.keys(thingGlass) as ThingName[]
 /** Only what flies and hurts has this edge. What she only reads out has that of her wax. */
-const DANGER = "#ff3a1e"
 const READ = "#ff9ade"
 const SHADOW = "#0c0420"
 /** What comes to her is good news for both. */
@@ -48,7 +48,7 @@ const PRINTS = 30
 const FLOOR = 16 * CELL
 
 const colorOf = (heir: Heir, isFlying = false) =>
-  heir === "hero" ? (isFlying ? DANGER : READ) : GIFT
+  heir === "hero" ? (isFlying ? EMBER : READ) : GIFT
 /** How large the picture of each is on a page of its own, and where. */
 type Place = readonly [size: number, x: number, y: number]
 const ALONE: Readonly<Record<ThingName, Place>> = {

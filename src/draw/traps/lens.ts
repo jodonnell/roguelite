@@ -6,14 +6,9 @@ import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
 import { createSpring } from "../spring"
-import {
-  drawRope,
-  RED,
-  redHalo,
-  type TrapLook,
-  warningOf,
-  WARM,
-} from "./figure"
+import { drawRope, redHalo, type TrapLook, warningOf, WARM } from "./figure"
+import { EDGE, EMBER } from "../danger/hot"
+import { drawSteam } from "../danger/tells"
 
 /** The lens from the side of the room, with its handle up. */
 const ring: Glass = [
@@ -54,8 +49,8 @@ const fork: Glass = [
 type Light = "wanders" | "warns" | "burns"
 const BEAM: Readonly<Record<Light, readonly [string, number]>> = {
   wanders: ["#fff2b8", 0.26],
-  warns: ["#ff6a30", 0.3],
-  burns: ["#ff3a1e", 0.62],
+  warns: ["#ffb648", 0.36],
+  burns: ["#ffc860", 0.62],
 }
 
 /** So finely the ground is looked for, in pixels. */
@@ -150,8 +145,16 @@ export const lens: TrapLook = {
         for (const line of look === "wanders" ? [] : edge) {
           beam
             .poly(line, false)
-            .stroke({ color: "#ff3a1e", width: 5, alpha: 0.4 + heat * 0.6 })
+            .stroke({ color: EMBER, width: 5, alpha: 0.4 + heat * 0.6 })
         }
+        // The floor begins to smoke where it burns.
+        if (warned > 0)
+          drawSteam(
+            beam,
+            { x: x + at, top: floor - 170, bottom: floor },
+            warned,
+            time,
+          )
         const pool = 10 + heat * 3
         beam.ellipse(x + at, floor - 3, end + 6, pool)
         beam.fill({
@@ -159,7 +162,7 @@ export const lens: TrapLook = {
           alpha: 0.5 + heat * 0.4,
         })
         beam.stroke({
-          color: look === "wanders" ? "#ffe9a0" : "#ff3a1e",
+          color: look === "wanders" ? "#ffe9a0" : EDGE,
           width: 3,
         })
       },
@@ -168,7 +171,7 @@ export const lens: TrapLook = {
           x: x + spot,
           y: floor - 20,
           reach: 190 + heat * 120,
-          color: heat > 0 ? RED : WARM,
+          color: WARM,
           strength: 0.5 + heat * 0.6,
         },
       ],

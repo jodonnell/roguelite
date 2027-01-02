@@ -6,6 +6,7 @@ import { fan } from "../glass/cuts"
 import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
 import { oval } from "../things/shapes"
+import { drawDust } from "../danger/tells"
 import type { FurnitureLook } from "./figure"
 
 const R = CHEESE_RADIUS
@@ -72,11 +73,8 @@ export const cheese: FurnitureLook = {
     const body = createPart(wheel).view
     const block = createPart(wedge).view
     const wedgeX = piece.homeX + way * 0.95 * R
-    // It is red as long as it leans, as all is that is about to hurt.
-    const danger = new Graphics()
-      .circle(0, 0, R + 4)
-      .stroke({ color: "#ff3b4e", width: 8 })
-    const view = new Container({ children: [body, danger, block] })
+    const dust = new Graphics()
+    const view = new Container({ children: [dust, body, block] })
     let lift = 0
     return {
       view,
@@ -90,13 +88,20 @@ export const cheese: FurnitureLook = {
         const steps = piece.steps + (now.freeze > 0 ? 0 : alpha)
         const isLeaning = piece.state === "leans"
         const part = isLeaning ? Math.min(1, steps / LEANING_STEPS) : 0
-        const tremble = isLeaning ? Math.sin(steps * 1.1) * 0.02 * part : 0
+        const tremble = isLeaning ? Math.sin(steps * 1.1) * 0.05 * part : 0
         const turn = mix(piece.wasTurn, piece.turn, alpha)
         body.position.set(x + way * part * 9, y - R - lift)
-        body.rotation = turn + way * part * 0.06 + tremble
-        danger.visible = isLeaning
-        danger.position.copyFrom(body)
-        danger.alpha = 0.35 + 0.35 * part + 0.3 * Math.sin(steps * 0.4)
+        body.rotation = turn + way * part * 0.16 + tremble
+        dust.clear()
+        // Dust flies out from under it, the way that it will roll.
+        if (isLeaning)
+          drawDust(
+            dust,
+            { x: x + way * R * 0.4, y, long: 260 },
+            way,
+            part,
+            steps,
+          )
         // The wedge is knocked out over the edge of the hill.
         const flies = piece.state === "" ? 0 : isLeaning ? steps : WEDGE_FLIES
         block.visible = flies < WEDGE_FLIES
@@ -115,7 +120,7 @@ export const cheese: FurnitureLook = {
                 x: piece.x,
                 y: piece.y - R,
                 reach: 420,
-                color: [1, 0.2, 0.25],
+                color: [1, 0.72, 0.4],
                 strength: 0.7,
               },
             ]
