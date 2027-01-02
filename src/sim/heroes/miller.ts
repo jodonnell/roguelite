@@ -3,16 +3,16 @@ import type { HeroKind } from "./hero"
 
 export const miller: HeroKind = {
   name: "Miller",
-  blurb: "Smashes so hard that the floor shakes. No hit stops him.",
+  blurb: "Rolls up, and smashes so hard that the floor shakes.",
   knack: "Throw flour, and smash the cloud: it explodes. Hold to spin",
-  attack: "Tap to push flour ahead. Hold, and let go to smash",
-  dash: "Roll, or hold to roll on",
+  attack: "Hold, and let go to smash. Tap to push flour ahead",
+  dash: "Roll up to them. Attack out of it to smash",
   stats: {
     ...PLAIN_STATS,
     leisure: 1.3,
     health: 200,
-    // So much flour is soft.
-    tender: 0.75,
+    // He rolls into the thick of it, and so much flour is soft.
+    tender: 0.9,
     speed: 6.8,
     weight: 2.4,
     poise: 12,
@@ -23,7 +23,7 @@ export const miller: HeroKind = {
     ownDash: "miller",
     dashSpeed: 17,
     dashSteps: 24,
-    dashRest: 70,
+    dashRest: 50,
     ownAttack: "miller",
     damage: 20,
     push: 1.7,

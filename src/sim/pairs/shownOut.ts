@@ -1,13 +1,14 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { SWEEP_SPEED } from "@/src/sim/foes/overdue"
-import { PUDDLES, SPILL_EVERY, spill } from "@/src/sim/foes/puddlewick"
+import { POURS_AT, spill } from "@/src/sim/foes/puddlewick"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
+import { burst } from "@/src/sim/stepShots"
 import type { Run } from "@/src/sim/state"
 import { bothTo, daze, drawBack, isOpen, type Pair, swoopThere } from "./pair"
 
-/** So near is a hero to whom the wax gets. If it were nearer, wax would burn where she comes from. */
+/** So near is a hero to whom the wax gets. If it were nearer, wax would run to where she comes from. */
 const LEAST = 3.6 * CELL
 const MOST = 6.5 * CELL
 const WITHIN = 14 * CELL
@@ -23,9 +24,8 @@ const DAZED_STEPS = 100
 const sideOf = ({ x }: Foe, { hero }: Run) => (hero.x < x ? -1 : 1)
 
 /**
- * The candle has the floor burn from one side, and the ghost of the librarian comes
- * from the other. Jump over her, to where she came from: then she is the one who ends
- * up in the flames.
+ * The candle sends its wax from one side, and the ghost of the librarian comes from the
+ * other. Jump over both: then she is the one who runs into the wax.
  */
 export const shownOut: Pair = {
   name: "Shown Out",
@@ -71,24 +71,23 @@ export const shownOut: Pair = {
       if (candle.moodSteps >= WINDUP_STEPS) bothTo(team, "strike")
       return "on"
     }
-    const count = candle.moodSteps / SPILL_EVERY - 1
-    if (Number.isInteger(count) && count >= 0 && count < PUDDLES)
-      spill(candle, run, count, candle.facing)
+    if (candle.moodSteps === POURS_AT) spill(candle, run, candle.facing)
     ghost.vx = ghost.facing * SWEEP_SPEED
     ghost.vy = 0
-    const isInFlames = run.shots.some(
+    const met = run.shots.find(
       (shot) =>
         shot.look === "puddle" &&
         !shot.isFriendly &&
         overlaps(boxOf(ghost), boxOf(shot)),
     )
-    if (isInFlames) {
+    if (met) {
+      burst(run, met)
       ghost.health = Math.max(1, ghost.health - SINGED)
       const y = ghost.y - ghost.height / 2
       run.events.push({ type: "crash", x: ghost.x, y })
     }
     const isStopped = ghost.hitWall && ghost.moodSteps > 1
-    const isOver = isInFlames || isStopped || ghost.moodSteps >= SWEEP_STEPS
+    const isOver = !!met || isStopped || ghost.moodSteps >= SWEEP_STEPS
     if (!isOver) return "on"
     daze(ghost, DAZED_STEPS)
     candle.mood = "rest"

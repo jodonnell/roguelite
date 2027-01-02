@@ -12,6 +12,7 @@ import { createListener, mergeCues } from "@/src/sound/cues"
 import { scoreOf } from "@/src/sound/music/score"
 import { createBot, LEVELS } from "@/test/bot/bot"
 import { outfitFor } from "@/test/bot/measure"
+import { airOf } from "@/src/sound/areas/air"
 import type { Told } from "./playing"
 
 /*
@@ -138,7 +139,8 @@ export const playLong = (name: string): Played => {
     if (now.ending && !was.ending) mark(now.ending)
     was = now
     const cues = mergeCues(listen({ screen: screenOf(), legacy } as never))
-    told.push({ score: scoreOf(screenOf()), cues })
+    const screen = screenOf()
+    told.push({ score: scoreOf(screen), air: airOf(screen), cues })
     if (run.ending && run.endingSteps >= AFTER[run.ending]) break
     const next = onward(run)
     if (next === run) continue
@@ -152,7 +154,7 @@ export const playLong = (name: string): Played => {
     mark("page")
     const page = { name: "summary", run, hasLight: true, opened: [] } as never
     for (let i = 0; i < PAGE_SECONDS * STEPS_PER_SECOND; i += 1)
-      told.push({ score: scoreOf(page), cues: [] })
+      told.push({ score: scoreOf(page), air: null, cues: [] })
   }
   return { told, marks, ending }
 }

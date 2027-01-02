@@ -14,7 +14,6 @@ import {
 import { isOver, panY, scalesIn, sideOf } from "./foes/hundredwightHeft"
 import { SPILLS } from "./foes/butlerflyTray"
 import { knockHoop } from "./foes/hundredwightRing"
-import { hop } from "./foes/mothball"
 import { lordShotOf } from "./lords/shots"
 import { tell } from "./furniture/piece"
 import { payBack, sendHeirloomBack } from "./hunter/coins"
@@ -28,12 +27,10 @@ import { WEED } from "./weeds"
  * floor, and one can be hit back.
  */
 
-/** Burning wax that has come down lies there for so long. */
-const PUDDLE = { look: "puddle", size: 44, damage: 12, lasts: 150 } as const
+/** Burning wax that has come down flares up there, and is gone. */
+const PUDDLE = { look: "puddle", size: 44, damage: 12, lasts: 24 } as const
 /** A stone from the ceiling is in the way of whoever runs. */
 const RUBBLE = { look: "rubble", size: 60, damage: 0, lasts: 560 } as const
-/** And a chip of a bell sticks in the floor. */
-const SHARD = { look: "shard", size: 46, damage: 9, lasts: 540 } as const
 /** What is left of a bounce in the next. */
 const BOUNCINESS = 0.96
 const LEAST_BOUNCE = 9.5
@@ -71,7 +68,7 @@ const groundAt = (grid: Grid, x: number, y: number): number | null => {
   return lineIn(row - 1) ?? row * CELL
 }
 
-/** What comes down here lies on the floor from then on. */
+/** What comes down here lies on the floor, or runs along it, from then on. */
 const lieDown = (
   run: Run,
   { x, y, height, thrower }: Shot,
@@ -81,11 +78,12 @@ const lieDown = (
     damage: number
     lasts: number
     waits?: number
+    vx?: number
   }>,
 ) => {
   const floor = groundAt(gridOf(run), x, y - height / 2)
   if (floor === null) return
-  launch(run, { ...what, gravity: 0, x, y: floor, vx: 0, vy: 0, thrower })
+  launch(run, { vx: 0, ...what, gravity: 0, x, y: floor, vy: 0, thrower })
 }
 
 /** Has a pip take root on a ledge, if it falls onto one. Tells whether it does. */
@@ -109,7 +107,6 @@ export const meetWall = (run: Run, shot: Shot) => {
     for (const { aside, ...spill } of SPILLS[look])
       lieDown(run, { ...shot, x: shot.x + aside }, spill)
   }
-  if (look === "chip") lieDown(run, shot, SHARD)
   if (look === "florin") payBack(run, shot)
 }
 
@@ -154,8 +151,7 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
   if (shot.look === "wave") turnAtWall(run, shot)
   if (shot.look === "pip") return !takeRoot(run, shot)
   if (shot.look === "ounce") lieInPan(run, shot)
-  if (shot.look === "mothball") hop(run, shot)
-  if (!["gust", "crown", "pin"].includes(shot.look)) return true
+  if (!["gust", "crown", "pin", "puddle"].includes(shot.look)) return true
   // It keeps to the ground, up and down slopes, and ends where that does.
   const floor = walkTo(gridOf(run), { x: shot.wasX, y: shot.y }, shot.x)
   if (floor !== null) shot.y = floor

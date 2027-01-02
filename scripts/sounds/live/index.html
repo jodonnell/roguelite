@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>What each area sounds like</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 46rem; color: #e8dcc0; background: #1d1a24; font: 18px/1.5 Georgia, serif }
+  h1, h2 { font-weight: normal } h2 { margin: 1.6rem 0 0.5rem; color: #e0b85a; font-size: 1.2rem }
+  button { margin: 0 0.4rem 0.5rem 0; padding: 0.55rem 0.9rem; border: 2px solid #0c0a10; border-radius: 6px; color: inherit; background: #34506a; font: inherit; cursor: pointer }
+  button.on { color: #1d1a24; background: #e0b85a }
+  button:focus-visible, input:focus-visible { outline: 3px solid #e8dcc0; outline-offset: 2px }
+  label { display: block; margin: 0.3rem 0 } input { accent-color: #e0b85a; transform: scale(1.3); margin: 0 0.7rem 0 0.2rem }
+  input[type="range"] { transform: none; width: 14rem; margin: 0 0.7rem; vertical-align: middle }
+</style>
+<h1>What each area sounds like when nobody fights</h1>
+<p>The game itself makes all of this right here, so it is never the same twice. Press an area, and let it go on for a minute.</p>
+<div id="areas"></div>
+<h2>What is heard with it</h2>
+<label><input type="checkbox" id="walks" checked />Somebody walks and jumps</label>
+<label><input type="checkbox" id="plays" checked />The music of the area</label>
+<label><input type="checkbox" id="fights" />Somebody fights: the air steps back</label>
+<label><input type="checkbox" id="before" />As it was before: no air, and the same steps everywhere</label>
+<label>The air is<input type="range" id="loud" min="0" max="3" step="0.25" value="1" /><span id="told"></span></label>
+<h2>Each small thing by itself</h2>
+<div id="small"></div>
+<script type="module" src="./live.ts"></script>
+</html>

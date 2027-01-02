@@ -1,33 +1,43 @@
-import { type Box, type Direction, overlaps } from "@/src/sim/body"
-import { CELL, ceilingAbove } from "@/src/sim/grid"
+import type { Box, Direction } from "@/src/sim/body"
+import { clamp } from "@/src/sim/between"
+import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
-import { spillCake } from "@/src/sim/loot"
-import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Foe, Part } from "./foe"
 import {
   antic,
   type Heir,
+  type PageName,
   setWill,
   type Thing,
   type ThingName,
+  widthOf,
   willOf,
 } from "./notarantulaWill"
 
 /*
- * What is left to somebody, and how it gets there: the bath falls, the carpet rolls, the
- * silver flies, the cat leaps, and tea is only tea.
+ * What is left to somebody, and how it gets there: the bath falls, the carpet rolls,
+ * and the cat leaps.
  */
 
 /** How long she reads it out, what she loses by it, and how long she holds on to it. */
 export const LEFT: Readonly<
   Record<ThingName, Readonly<{ reads: number; costs: number; holds: number }>>
 > = {
-  bath: { reads: 68, costs: 110, holds: 120 },
-  carpet: { reads: 58, costs: 85, holds: 100 },
-  silver: { reads: 50, costs: 78, holds: 90 },
-  cat: { reads: 56, costs: 42, holds: 176 },
-  tea: { reads: 50, costs: 0, holds: 0 },
+  bath: { reads: 88, costs: 110, holds: 120 },
+  carpet: { reads: 78, costs: 85, holds: 110 },
+  cat: { reads: 78, costs: 42, holds: 170 },
+}
+/** All of it at once: that is a long page. */
+const READS_ALL = 176
+export const readsOf = (what: PageName) =>
+  what === "all" ? READS_ALL : LEFT[what].reads
+/** What is on a page, and how long after the first each comes, to a hero and to her. */
+const thingsOn = (what: PageName): readonly ThingName[] =>
+  what === "all" ? ["bath", "carpet", "cat"] : [what]
+const AFTER: Readonly<Record<Heir, readonly number[]>> = {
+  hero: [0, 24, 116],
+  lord: [0, 20, 52],
 }
 /** What is sent back does this much to her, and has her hold her head for so long. */
 const BACK = { costs: 54, holds: 44 }
@@ -37,7 +47,10 @@ export const BATH = { width: 196, height: 128 }
 const STOPS = 25
 const FALLS = 17
 const SPLASH = { steps: 9, half: 150, high: 48 }
-const LIES = 96
+/** So long it stays where it has come down, for whoever has a use for it. */
+export const LIES = 420
+/** She sits down in it if she comes down as near to it as this. */
+const FITS = 150
 const SLIDES = 19
 
 export const CARPET = { size: 112 }
@@ -45,20 +58,12 @@ const ROLLS = 13.5
 const ROLLS_BACK = 22
 const PAST = 3.5 * CELL
 
-const SPOON = { size: 40, damage: 30, gravity: 0.36, flies: 50 }
-const SPOONS = [-330, -165, 0, 165, 330]
-const SPOONS_APART = 3
-
 export const CAT = { width: 104, height: 84 }
 const CROUCHES = 34
 const LEAPS = 28
 const LEAPS_HIGH = 210
 /** So far from the hero it comes in. */
 const CAT_FAR = 460
-
-const widthOf = ({ rooms, at }: Run) => rooms[at].grid[0].length * CELL
-const within = (value: number, from: number, to: number) =>
-  Math.max(from, Math.min(to, value))
 
 const targetOf = (foe: Foe, run: Run, heir: Heir) =>
   heir === "lord" ? foe.x : run.hero.x
@@ -71,27 +76,19 @@ const waitsAt = (foe: Foe, run: Run, name: ThingName, heir: Heir) => {
   // From behind her, so that it gets to her first if somebody sends it back.
   const side: Direction = foe.x < run.hero.x ? -1 : 1
   if (name === "bath")
-    return { x: within(at, 170, wide - 170), y: floor - 720, way: side }
+    return { x: clamp(at, 170, wide - 170), y: floor - 720, way: side }
   if (name === "carpet") {
     const x = side < 0 ? CELL + 64 : wide - CELL - 64
     return { x, y: floor, way: -side as Direction }
   }
-  if (name === "cat") {
-    const aside = at + side * CAT_FAR
-    const isIn = aside > 2 * CELL && aside < wide - 2 * CELL
-    const from = isIn ? side : (-side as Direction)
-    const x = within(at + from * CAT_FAR, 2 * CELL, wide - 2 * CELL)
-    return { x, y: floor, way: -from as Direction }
-  }
-  return { x: foe.x, y: floor - foe.height - 90, way: -side as Direction }
+  const aside = at + side * CAT_FAR
+  const isIn = aside > 2 * CELL && aside < wide - 2 * CELL
+  const from = isIn ? side : (-side as Direction)
+  const x = clamp(at + from * CAT_FAR, 2 * CELL, wide - 2 * CELL)
+  return { x, y: floor, way: -from as Direction }
 }
 
-export const callFor = (
-  foe: Foe,
-  run: Run,
-  name: ThingName,
-  heir: Heir,
-): Thing => {
+const callFor = (foe: Foe, run: Run, name: ThingName, heir: Heir): Thing => {
   const { x, y, way } = waitsAt(foe, run, name, heir)
   return {
     name,
@@ -130,7 +127,7 @@ const harmOf = (thing: Thing): Box | null => {
   if (phase === "lies" && name === "bath" && steps < SPLASH.steps) {
     return boxAt(thing, SPLASH.half * 2, SPLASH.high)
   }
-  if (phase !== "comes") return null
+  if (phase !== "comes" || steps < 0) return null
   if (name === "bath" || name === "carpet") return boxOfThing(thing)
   return name === "cat" && steps >= CROUCHES * Math.min(1, thing.leaps)
     ? boxOfThing(thing)
@@ -143,18 +140,11 @@ export const harmsIn = (foe: Foe): Part[] =>
     return box ? [{ box, hurts: true, isHard: true }] : []
   })
 
-/** Which of them has the hero now, as she is asked for it afterwards. */
-export const hitBy = (foe: Foe, box: Box): ThingName | undefined =>
-  willOf(foe).things.find((thing) => {
-    const harm = harmOf(thing)
-    return harm && overlaps(harm, box)
-  })?.name
-
 /** Whether a blow sends it back to her. */
-export const canSend = ({ name, heir, phase }: Thing) =>
+export const canSend = ({ name, heir, phase, steps }: Thing) =>
   heir === "hero" &&
   ((name === "bath" && phase === "lies") ||
-    (name === "carpet" && phase === "comes"))
+    (name === "carpet" && phase === "comes" && steps >= 0))
 
 export const sendThing = (foe: Foe, run: Run, thing: Thing) => {
   const way: Direction = foe.x < thing.x ? -1 : 1
@@ -207,29 +197,6 @@ const roll: Goes = (thing, foe, run) => {
   return x < CELL || x > widthOf(run) - CELL ? null : now
 }
 
-const fling: Goes = (thing, foe, run) => {
-  const { steps, heir } = thing
-  if (heir === "lord") {
-    if (steps < 12) return { ...thing, y: thing.y + 7 }
-    take(foe, run, thing, LEFT.silver)
-    return held(thing)
-  }
-  const which = (steps - 1) / SPOONS_APART
-  if (Number.isInteger(which) && which < SPOONS.length) {
-    const from = { x: foe.x, y: thing.y }
-    const to = { x: thing.toX + SPOONS[which], y: run.hero.y - 30 }
-    const { flies, ...spoon } = SPOON
-    launch(run, {
-      look: "spoon",
-      ...spoon,
-      ...from,
-      vx: (to.x - from.x) / flies,
-      vy: (to.y - from.y) / flies - (spoon.gravity * flies) / 2,
-    })
-  }
-  return which < SPOONS.length ? thing : null
-}
-
 /** Twice, or into her lap. */
 const leap: Goes = (thing, foe, run) => {
   const { steps, leaps, heir } = thing
@@ -255,27 +222,10 @@ const leap: Goes = (thing, foe, run) => {
   return leaps > 0 ? { ...next, phase: "lies" } : { ...next, leaps: leaps + 1 }
 }
 
-const pour: Goes = (thing, foe, run) => {
-  if (thing.heir === "hero") {
-    const { x, y, height } = run.hero
-    const roof = ceilingAbove(run.rooms[run.at].grid, x, y - height)
-    // Whoever is high up gets it from right under the ceiling.
-    const from = Math.max(y - 200, roof + CELL / 2)
-    spillCake(run, x, from)
-    antic(foe, run, "serves", { x, y: from })
-    return null
-  }
-  setWill(foe, { isBrisk: true })
-  antic(foe, run, "sips")
-  return null
-}
-
 const GOES: Readonly<Record<ThingName, Goes>> = {
   bath: fall,
   carpet: roll,
-  silver: fling,
   cat: leap,
-  tea: pour,
 }
 
 /** It follows whoever gets it, until it is too late to follow. */
@@ -296,7 +246,8 @@ const slide = (thing: Thing, foe: Foe, run: Run): Thing | null => {
   const speed = thing.name === "bath" ? SLIDES : ROLLS_BACK
   const x = thing.x + thing.way * speed
   const now = { ...thing, x }
-  if (Math.abs(x - foe.x) < foe.width / 2 + 40) {
+  const isLow = foe.homeY - foe.y < CARPET.size
+  if (isLow && Math.abs(x - foe.x) < foe.width / 2 + 40) {
     take(foe, run, now, BACK)
     return null
   }
@@ -309,6 +260,8 @@ const goOn = (old: Thing, foe: Foe, run: Run, left: number): Thing | null => {
     case "warns":
       return warn(thing, foe, run, left)
     case "comes":
+      // Others come before it.
+      if (thing.steps < 0) return warn(thing, foe, run, -thing.steps)
       return GOES[thing.name](thing, foe, run)
     case "lies":
       return thing.steps < (thing.name === "cat" ? 40 : LIES) ? thing : null
@@ -323,22 +276,64 @@ const goOn = (old: Thing, foe: Foe, run: Run, left: number): Thing | null => {
 export const stepThings = (foe: Foe, run: Run, left: number) => {
   for (const thing of willOf(foe).things) {
     const next = goOn(thing, foe, run, left)
-    // She may have cracked, and let go of everything.
-    const { things } = willOf(foe)
     setWill(foe, {
-      things: things.flatMap((one) =>
+      things: willOf(foe).things.flatMap((one) =>
         one === thing ? (next ? [next] : []) : [one],
       ),
     })
   }
 }
 
-/**
- * Whether all that she has sent has been where it was to go. If she is hasty, it is enough
- * for her that the cat has leapt once.
- */
-export const isDelivered = (foe: Foe, run: Run, isHasty: boolean): boolean =>
-  willOf(foe).things.every(({ name, phase, x, way, leaps }) => {
-    if (phase !== "comes" || (isHasty && leaps > 0)) return true
+/** She begins to read a page, and one sees where all that is on it waits. */
+export const callAll = (foe: Foe, run: Run, what: PageName) => {
+  const names = thingsOn(what)
+  // Of what still lies there from before, there is only one.
+  const others = willOf(foe).things.filter(({ name }) => !names.includes(name))
+  const called = names.map((name) => callFor(foe, run, name, "hero"))
+  setWill(foe, { things: [...others, ...called] })
+}
+
+/** What she has read out comes, one after the other. */
+export const handOut = (foe: Foe) => {
+  let count = 0
+  const things = willOf(foe).things.map((one): Thing => {
+    if (one.phase !== "warns") return one
+    const steps = -AFTER[one.heir][count]
+    count += 1
+    return { ...one, phase: "comes", steps }
+  })
+  // She has no more use for the page.
+  setWill(foe, { things, page: null })
+}
+
+/** What hasn't come yet doesn't come any more, unless it is on its way to her. */
+export const callOff = (foe: Foe) =>
+  setWill(foe, {
+    things: willOf(foe).things.filter(
+      ({ phase, steps, heir }) =>
+        phase !== "warns" && (heir === "lord" || steps >= 0),
+    ),
+  })
+
+/** She comes down in a bath that lies there, and it nearly fits. */
+export const sitDown = (foe: Foe, run: Run) => {
+  const bath = willOf(foe).things.find(
+    ({ name, phase, x }) =>
+      name === "bath" && phase === "lies" && Math.abs(x - foe.x) < FITS,
+  )
+  if (!bath) return
+  const y = foe.homeY - foe.height + 34
+  const own = { ...held(bath), x: foe.x, y, wasX: foe.x, wasY: y }
+  setWill(foe, {
+    things: willOf(foe).things.map((one) => (one === bath ? own : one)),
+  })
+  take(foe, run, own, LEFT.bath)
+}
+
+/** Whether all that she has sent has been where it was to go. */
+export const isDelivered = (foe: Foe, run: Run): boolean =>
+  willOf(foe).things.every(({ name, phase, x, way, steps }) => {
+    if (phase !== "comes") return true
+    if (steps < 0) return false
     return name === "carpet" && (x - run.hero.x) * way > PAST
   })
