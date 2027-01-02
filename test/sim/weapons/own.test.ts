@@ -5,6 +5,7 @@ import type { HeroName } from "@/src/sim/heroes"
 import { seedRandom } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { play, runIn } from "@/test/sim/play"
+import { standIn } from "@/test/sim/standIn"
 
 /*
  * How it feels to fight with what each hero sets out with. These numbers were
@@ -82,7 +83,7 @@ const setOut = (hero: HeroName): Run => {
 }
 /** A foe that keeps still, and that no blow fells or moves for long. */
 const still = (run: Run, ahead: number) => {
-  const [foe] = run.rooms[run.at].foes
+  const foe = standIn(run.rooms[run.at].foes[0])
   foe.x = run.hero.x + ahead
   foe.health = 10_000
   foe.mood = "rest"

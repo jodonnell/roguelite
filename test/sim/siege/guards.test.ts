@@ -1,3 +1,4 @@
+import { kindOf } from "@/src/sim/stepFoes"
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL, cellAt } from "@/src/sim/grid"
@@ -7,6 +8,7 @@ import { rooms } from "@/src/sim/rooms"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "../play"
+import { crowdOf } from "@/test/sim/crowd"
 
 /** Castles as a young family meets them, in the first part. */
 const RUNS = [0, 1, 2, 5].flatMap((gone) =>
@@ -82,7 +84,11 @@ describe("the way to a lord", () => {
       const open = run.castle.rooms.flatMap(({ template, away }, room) => {
         const { siege, foes } = run.rooms[room]
         const isOnWay = room !== run.castle.boss && !canGoAround(run, room)
-        const isFight = away > 0 && foes.length > 1
+        const isFight =
+          away > 0 &&
+          crowdOf(foes.map(({ kind }) => kind)) > 1 &&
+          // No gate shuts where nobody stands on the floor.
+          foes.some(({ kind }) => !kindOf(kind).flies)
         const isHall = rooms[template].kind === "hall"
         return isHall && isFight && isOnWay && !siege?.gates.length
           ? [template]

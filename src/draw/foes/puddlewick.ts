@@ -90,8 +90,8 @@ const paleWax = { deep: PALE_DEEP, high: PALE_HIGH }
 const sleeve: Glass = [
   {
     points: [
-      -11, -4, 0, -11, 11, -3, 14, 16, 21, 34, 23, 47, 15, 44, 11, 55, 3, 46,
-      -5, 54, -10, 42, -17, 45, -15, 24,
+      -11, -4, 0, -11, 11, -3, 13, 24, 18, 56, 21, 78, 13, 73, 8, 88, 1, 74, -6,
+      86, -10, 70, -16, 74, -14, 36,
     ],
     colors: [PINK],
     light: 1.12,
@@ -141,7 +141,7 @@ const drop = (long: number, wide: number): Glass => [
 
 /** An old candle, bent and run down into a skirt, with sleeves too long for it. */
 export const puddlewick: FoeGlass = {
-  scale: 0.67,
+  scale: 0.76,
   trick: ["flame"],
   parts: {
     farFoot: { at: [-26, 0], glass: foot },
@@ -152,8 +152,8 @@ export const puddlewick: FoeGlass = {
       glass: [
         {
           points: [
-            -38, -62, -52, -34, -64, -6, -58, 9, -44, 2, -30, 11, -12, 3, 6, 11,
-            24, 3, 40, 11, 54, 3, 64, 6, 62, -20, 48, -40, 38, -62,
+            -32, -50, -42, -28, -58, -6, -54, 9, -42, 2, -30, 11, -12, 3, 6, 11,
+            24, 3, 40, 11, 50, 3, 59, 6, 56, -16, 42, -32, 34, -50,
           ],
           colors: [PINK],
           cut: alongLines(
@@ -181,50 +181,75 @@ export const puddlewick: FoeGlass = {
         },
       ],
     },
-    farSleeve: {
-      on: "skirt",
-      at: [36, -72],
-      late: 0.45,
-      points: Math.PI / 2,
-      glass: sleeve,
-    },
+    // A trunk in two halves, so that so much of it can bow.
     trunk: {
       on: "skirt",
       at: [0, -36],
-      late: 0.12,
+      late: 0.08,
       glass: [
         {
           points: [
-            -43, 8, -47, -16, -45, -40, -33, -60, -6, -64, 34, -62, 38, -40, 42,
-            -16, 46, 6, 36, 17, 24, 9, 10, 18, -6, 10, -20, 19, -32, 10,
+            -34, 10, -35, -20, -31, -58, -29, -84, 0, -90, 30, -84, 32, -50, 36,
+            -18, 36, 8, 24, 17, 10, 9, -6, 18, -20, 10,
           ],
           colors: [PINK],
           light: 1.05,
           painted: {
             deep: VIOLET,
             high: ROSY,
-            round: 32,
+            round: 30,
             hatch: 0.08,
             grain: Math.PI / 2,
             strokes: [
-              wash([-30, -56, 0, -52, 32, -56], 16, 0.35),
-              wash([18, -48, 24, -18, 26, 4], 14, 0.22, "light"),
-              line([-33, -28, -36, -8, -33, 8], 3, {
-                paint: FOLD,
-                strength: 0.6,
-              }),
-              line([37, -14, 38, -2, 34, 10], 3, {
-                paint: FOLD,
-                strength: 0.6,
-              }),
+              wash([16, -70, 20, -30, 22, 4], 14, 0.24, "light"),
+              ...between(
+                [-24, -70, -28, -30, -28, 6],
+                [26, -66, 27, -30, 28, 6],
+                4,
+                (points) => line(points, 3, { paint: FOLD, strength: 0.5 }),
+              ),
+            ],
+          },
+        },
+      ],
+    },
+    farSleeve: {
+      on: "trunk",
+      at: [28, -84],
+      late: 0.45,
+      isBehind: true,
+      points: Math.PI / 2,
+      glass: sleeve,
+    },
+    neck: {
+      on: "trunk",
+      at: [0, -76],
+      late: 0.16,
+      glass: [
+        {
+          points: [
+            -30, 14, -31, -20, -32, -50, -28, -76, 0, -82, 30, -76, 34, -50, 32,
+            -18, 32, 12, 16, 21, 0, 12, -16, 21,
+          ],
+          colors: [PINK],
+          light: 1.08,
+          painted: {
+            deep: VIOLET,
+            high: ROSY,
+            round: 30,
+            hatch: 0.08,
+            grain: Math.PI / 2,
+            strokes: [
+              wash([18, -56, 22, -24, 22, 8], 14, 0.24, "light"),
+              wash([-24, -64, 0, -60, 28, -64], 16, 0.3),
             ],
           },
         },
       ],
     },
     head: {
-      on: "trunk",
-      at: [0, -58],
+      on: "neck",
+      at: [0, -72],
       late: 0.3,
       glass: [
         {
@@ -290,7 +315,7 @@ export const puddlewick: FoeGlass = {
       hangs: true,
       glass: drop(24, 8),
     },
-    face: { on: "trunk", at: [4, -30] },
+    face: { on: "neck", at: [2, -40] },
     eyes: {
       on: "face",
       blinks: true,
@@ -354,8 +379,8 @@ export const puddlewick: FoeGlass = {
       },
     },
     nearSleeve: {
-      on: "trunk",
-      at: [-34, -36],
+      on: "neck",
+      at: [-28, -14],
       late: 0.5,
       points: Math.PI / 2,
       glass: sleeve,
@@ -363,111 +388,75 @@ export const puddlewick: FoeGlass = {
   },
   poses: {
     idle: { pose: {} },
-    // It leans back to throw all that is in its head.
+    // It leans far back, as tall as it can be, with both of its arms up.
     windup: {
       pose: {
-        skirt: { turn: -0.06, wide: 0.05 },
-        trunk: { turn: -0.27, tall: 0.12, wide: -0.05 },
-        head: { turn: -0.24, y: -4 },
-        flame: { tall: 0.55, wide: 0.35 },
-        nearSleeve: { turn: 0.85, x: 4, y: -2, tall: -0.12 },
-        farSleeve: { turn: 1.1, x: -8, y: -10 },
+        skirt: { turn: -0.04, wide: 0.08 },
+        trunk: { turn: -0.1, tall: 0.03 },
+        neck: { turn: -0.12, tall: 0.03 },
+        head: { turn: -0.12 },
+        flame: { tall: 0.5, wide: 0.5 },
+        nearSleeve: { turn: 2.9 },
+        farSleeve: { turn: -2.9 },
         nose: { tall: 0.3 },
-        nearFoot: { turn: -0.25, x: 4 },
       },
-      steps: 44,
+      steps: 46,
       ease: creep,
     },
+    // Then it goes over from the middle, and pours out its head.
     strike: {
       pose: {
         skirt: { turn: 0.06, wide: 0.12, tall: -0.08 },
-        trunk: { turn: 0.36, tall: -0.05 },
-        head: { turn: 0.46, x: 0 },
-        flame: { tall: 0.1, wide: 0.2 },
-        nearSleeve: { turn: -1.25, x: 2, y: 20, tall: -0.12 },
-        farSleeve: { turn: -0.65, x: -20, y: 4, tall: -0.15 },
+        trunk: { turn: 0.38 },
+        neck: { turn: 0.72 },
+        head: { turn: 0.4 },
+        flame: { tall: 0.1, wide: 0.3 },
+        nearSleeve: { turn: -0.5 },
+        farSleeve: { turn: 0.2 },
         drip: { tall: 0.35 },
       },
-      steps: 6,
-    },
-    // It gathers all of its wax in its head, as tall and thin as it can be.
-    "windup round": {
-      pose: {
-        skirt: { wide: -0.2, tall: 0.12 },
-        trunk: { tall: 0.13, wide: -0.17 },
-        head: { wide: 0.12, tall: 0.12, y: -2 },
-        flame: { tall: 0.7, wide: 0.6 },
-        pool: { wide: 0.06 },
-        nearSleeve: { turn: 2.4, x: 6 },
-        farSleeve: { turn: -2.4, y: -6, x: -5 },
-        farFoot: { x: 9 },
-        nearFoot: { x: -9 },
-      },
-      steps: 36,
-      ease: creep,
-    },
-    // Then it lets itself go, on all sides.
-    "strike round": {
-      pose: {
-        skirt: { wide: 0.18, tall: -0.12 },
-        trunk: { tall: -0.24, wide: 0.12 },
-        head: { tall: -0.1, wide: 0.12, y: 5 },
-        flame: { tall: -0.1, wide: 0.5 },
-        drip: { tall: 0.6 },
-        shortDrip: { tall: 0.9 },
-        nearSleeve: { turn: 1.2, x: 14, tall: -0.2 },
-        farSleeve: { turn: -1.2, x: -14, tall: -0.2 },
-      },
-      steps: 7,
+      steps: 9,
       ease: overshoot,
     },
+    // It has run down to half of itself, and hangs its head.
     rest: {
       pose: {
-        skirt: { wide: 0.12, tall: -0.2 },
-        trunk: { tall: -0.24, turn: 0.1 },
-        head: { tall: -0.2, turn: 0.18, y: 6 },
+        skirt: { wide: 0.14, tall: -0.1 },
+        trunk: { tall: -0.16, wide: 0.1, turn: 0.07 },
+        neck: { tall: -0.14, turn: 0.22 },
+        head: { tall: -0.1, turn: 0.3, y: 4 },
         drip: { tall: 0.25 },
-        face: { y: 12 },
         nose: { tall: 0.4 },
-        nearSleeve: { turn: 0.2, tall: 0.1 },
-        farSleeve: { turn: 0.1, x: -12, y: 10 },
-        flame: { tall: -0.62, wide: -0.4 },
+        nearSleeve: { tall: 0.12 },
+        farSleeve: { tall: 0.05 },
+        flame: { tall: -0.68, wide: -0.45 },
       },
-      steps: 26,
+      steps: 30,
       ease: easeOut,
     },
   },
-  stirs({ foe: { mood, moodSteps, attack, oilSteps }, time, walked }) {
-    // It drags itself along, first the one side and then the other.
-    const step = Math.sin(walked / 8)
-    const heave = Math.abs(step)
-    const sway = Math.sin(time * 0.05)
+  stirs({ foe: { mood, moodSteps }, time, walked }) {
+    // It drags its foot along, and all that is above comes after, like a mast at sea.
+    const step = Math.sin(walked / 13)
+    const sway = Math.sin(time * 0.032)
     const isCalm = mood === "idle"
-    const isRound = attack === "round" && mood === "windup"
-    const boil = isRound ? Math.sin(time * 0.9) : 0
-    // Oil makes it burn as it never has.
-    const blaze = oilSteps > 0 ? 0.3 : 0
-    const fling = mood === "strike" ? Math.exp(-moodSteps / 8) : 0
+    const strain = mood === "windup" ? Math.sin(moodSteps * 0.8) * 0.012 : 0
     return {
       skirt: {
-        turn: isCalm ? step * 0.045 : 0,
-        wide: isCalm ? heave * 0.05 : 0,
+        turn: isCalm ? step * 0.03 : 0,
+        wide: isCalm ? Math.abs(step) * 0.08 : 0,
       },
-      trunk: {
-        turn: isCalm ? sway * 0.05 + step * 0.05 : 0,
-        tall: sway * 0.015 + (isCalm ? heave * 0.05 : 0),
-        x: boil * 1.5,
+      trunk: { turn: (isCalm ? sway * 0.035 - step * 0.04 : 0) + strain },
+      neck: {
+        turn: (isCalm ? Math.sin(time * 0.032 - 0.9) * 0.06 : 0) + strain,
       },
-      head: { turn: isCalm ? -step * 0.05 : boil * 0.03 },
-      face: { x: isCalm ? sway * 2 : 0 },
+      head: { turn: isCalm ? Math.sin(time * 0.032 - 1.8) * 0.07 : 0 },
       farFoot: { turn: step * 0.3 },
       nearFoot: { turn: -step * 0.3 },
-      nearSleeve: { turn: isCalm ? step * 0.25 : 0, tall: fling * 0.2 },
-      farSleeve: { turn: isCalm ? -step * 0.25 : 0, tall: fling * 0.2 },
       nose: { tall: ((time % 120) / 120) * 0.3 - 0.1 },
       flame: {
-        tall: Math.sin(time * 0.33) * 0.1 + blaze,
-        wide: Math.sin(time * 0.24 + 1) * 0.07 + blaze * 0.6,
+        tall: Math.sin(time * 0.33) * 0.1,
+        wide: Math.sin(time * 0.24 + 1) * 0.07,
       },
     }
   },

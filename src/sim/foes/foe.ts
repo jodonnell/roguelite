@@ -41,7 +41,7 @@ export type Foe = Body & {
   mood: Mood
   /** For how many steps it has been in this mood. */
   moodSteps: number
-  /** How often it has struck: see `isEager` and `lastAct`. */
+  /** How often it has struck: see `isEager`. */
   strikes: number
   /** Which attack its mood belongs to, if it has more than one. */
   attack: string
@@ -73,10 +73,6 @@ export type Foe = Body & {
   isNicked: boolean
   /** Steps for which nothing can hurt it, and its touch does no harm. */
   safeSteps: number
-  /** Steps for which it is oiled, and hardly rests: see `oil.ts`. */
-  oilSteps: number
-  /** How fast it glides on that oil, from 0 to 1. */
-  glide?: number
   /** Steps for which it still burns, if it does. Then nothing is left of it. */
   alight: number
   /** It has ink in its jaws, and strews that in its next lunge. */
@@ -249,8 +245,8 @@ export type FoeKind = Readonly<{
   bestWith?: readonly FoeName[]
   /** It is tiny, and so many of them lie together: see `swarms.ts`. */
   swarm?: number
-  /** It strikes from afar, so it rather comes along on a ledge over the others. */
-  perches?: boolean
+  /** All of its swarm strike at once, and don't take turns with others. */
+  strikesTogether?: boolean
   /** Whether it can be fought where its feet are here. Everywhere, if nothing is said. */
   fits?: (grid: Grid, x: number, y: number) => boolean
   /** What it falls apart into. The room isn't clear until these fall too. */
@@ -274,11 +270,6 @@ export type FoeKind = Readonly<{
   softness?: (foe: Foe) => number
   /** How a lord lies open now, if it does: see `opening.ts`. */
   opening?: (foe: Foe, run: Run) => Opening | null
-  /**
-   * What it lets go of as it falls, if it has never struck, so that it has done what it
-   * is there for. It has to be seen coming, as an attack is. A champion has its trick.
-   */
-  lastAct?: (foe: Foe, run: Run) => void
   /**
    * No blow stops its very first wind-up, though each hurts it. Later ones do stop it.
    * Only for a few: that a blow breaks off an attack is what most heroes live by.

@@ -80,7 +80,7 @@ const sleeve = (points: readonly number[]): Glass => [
 
 /** A pork pie in the hat of an office that nobody gave it. */
 export const crumbailiff: FoeGlass = {
-  scale: 0.6,
+  scale: 0.82,
   parts: {
     farFoot: { at: [-26, 0], glass: foot },
     nearFoot: { at: [14, 0], glass: foot },
@@ -90,7 +90,10 @@ export const crumbailiff: FoeGlass = {
       hops: 0.3,
       glass: [
         {
-          points: [-56, -72, -50, -8, -34, 4, 0, 7, 34, 4, 50, -8, 56, -72],
+          points: [
+            -54, -74, -66, -44, -58, -12, -36, 4, 0, 8, 36, 4, 58, -12, 66, -44,
+            54, -74,
+          ],
           colors: [CRUST],
           light: 1.04,
           painted: {
@@ -261,7 +264,7 @@ export const crumbailiff: FoeGlass = {
       pose: {
         pie: { turn: -0.27, x: -4, tall: -0.13, wide: 0.09 },
         hat: { turn: 0.2, y: 5 },
-        pin: { x: -48, y: 14, turn: 0.42 },
+        pin: { x: -43, y: 16, turn: 0.3 },
         nearArm: { turn: 1.1, x: -6 },
         farArm: { x: -30, y: 10 },
         farFoot: { x: -8 },
@@ -306,7 +309,7 @@ export const crumbailiff: FoeGlass = {
   },
   stirs({ foe: { mood, attack, moodSteps }, time, walked }) {
     const isLost = attack === "lost"
-    const step = Math.sin(walked / (isLost ? 9 : 8))
+    const step = Math.sin(walked / (isLost ? 12 : 13))
     const sway = Math.sin(time * 0.06)
     const isCalm = mood === "idle"
     /** It huffs into its moustache. */

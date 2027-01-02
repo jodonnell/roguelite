@@ -102,9 +102,6 @@ export type GameEvent = Readonly<
           | "verdict"
           /** Something heavy rolls into a wall. */
           | "bonk"
-          /** A foe is oiled, or slips as that wears off. */
-          | "oiled"
-          | "slip"
           /** What was thrown is in the hand again. */
           | "catch"
           /** The ladle is full. */

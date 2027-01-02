@@ -714,7 +714,7 @@ describe("a keeper who stays at the far wall and only sends bees", () => {
   it.each(["bellChamber", "organLoft", "dryingLoft"] as const)(
     "loses in the %s more often than she wins",
     (room) => {
-      const seeds = [1, 2, 3, 4, 5]
+      const seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9]
       const won = seeds.filter((seed) => isWon(room, seed))
       expect(won.length).toBeLessThan(seeds.length / 2)
     },

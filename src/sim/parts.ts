@@ -58,17 +58,12 @@ export const parts: readonly Part[] = [
     ],
     foes: [
       "candleback",
-      "biter",
       "sloshpot",
       "puddlewick",
-      "buttress",
       "crumbailiff",
-      "fortywink",
       "pewter",
-      "dingle",
-      "omnibus",
-      "inglecrook",
       "yolkel",
+      "inglecrook",
     ],
   },
   {

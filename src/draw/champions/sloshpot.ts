@@ -32,9 +32,7 @@ export const sloshpot = dress("sloshpot", {
         },
       ],
     },
-    // It has people who write for it.
-    quill: { on: "pot" },
-    // A stopper keeps all of that ink in.
+    // A stopper keeps all of that in.
     blob: {
       on: "pot",
       at: [0, -90],
