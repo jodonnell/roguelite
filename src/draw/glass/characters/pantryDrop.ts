@@ -1,10 +1,12 @@
-import { bricks, fan, shards, strips } from "../cuts"
-import { box, ellipse, limb } from "../shapes"
+import { bricks, fan, strips } from "../cuts"
+import { box, ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 
 const WOOD = ["#7a5048", "#6c4642", "#86584c"]
 const CHEESE = ["#e0b050", "#d4a044", "#e8bc60"]
+/** The cheese that all of this was built around. */
+const GREAT = { x: 1260, y: 510, far: 134 }
 
 const shelf = (cut: Cutter, x: number, y: number, wide: number) =>
   cut(box(x, y, wide, 20), {
@@ -70,87 +72,94 @@ const string = (cut: Cutter, x: number, y: number, count: number) => {
   }
 }
 
+/** A cheese as high as the room, with a window's worth of light in it. */
+const greatCheese = (cut: Cutter) => {
+  const { x, y, far } = GREAT
+  cut(ellipse(x, y, far + 15, far + 15, 44), {
+    colors: ["#b0563c", "#bc6244", "#a44c36"],
+    light: 0.56,
+    cut: fan(x, y, 24),
+    lead: 6,
+  })
+  cut(ellipse(x, y, far, far, 44), {
+    colors: ["#ffc848", "#ffd468", "#f8b83c", "#ffdc80"],
+    light: 0.94,
+    unlit: 0.34,
+    shines: true,
+    cut: fan(x, y, 9, [far * 0.45]),
+    lead: 6,
+  })
+  for (const [u, v, size] of [
+    [-66, -48, 22],
+    [28, -84, 15],
+    [-36, 58, 26],
+    [68, 46, 20],
+    [-94, 24, 11],
+  ]) {
+    cut(ellipse(x + u, y + v, size, size * 0.9, 18), {
+      colors: ["#d08c2c", "#c47e28"],
+      light: 0.62,
+      unlit: 0.44,
+      lead: 4,
+    })
+  }
+  // A slice is missing. The cook took that too.
+  cut([x, y, x + 160, y - 84, x + 170, y + 6], {
+    colors: ["#1c6a78", "#237684"],
+    light: 0.42,
+    unlit: 0.7,
+    lead: 5,
+  })
+}
+
 /** Tiles, shelves and cheese, on three floors with no stairs between them. */
 export const pantryDrop: Character = {
   hues: {
-    wall: ["#5a3f7a", "#634784", "#523a72", "#6c4e8c"],
-    column: ["#7a5a90", "#6e5086"],
-    niche: ["#6a4c8c", "#745694"],
-    deep: ["#3c2c60", "#443468"],
+    wall: ["#9a3c5c", "#a84868", "#8c3452"],
+    column: ["#a86078", "#98546c"],
+    niche: ["#8a3c58", "#964662"],
+    deep: ["#40202e", "#4a2636"],
   },
-  stone: ["#3a3466", "#443c72", "#342e5e", "#4c447a"],
+  stone: ["#4a3c50", "#56465c", "#3e3244", "#604e66"],
   window: null,
+  windowsAt: [],
   hasNave: false,
   hasRoses: false,
   hasSlabs: false,
-  shine: { x: 660, y: 480 },
-  sun: { x: 300, y: -560 },
+  shine: { x: GREAT.x, y: GREAT.y },
+  sun: { x: 900, y: -560 },
   back(cut) {
+    // Each floor has a color of its own, so that one knows how far one has dropped.
     cut(box(60, 60, 1800, 240), {
-      colors: ["#4a3a74", "#52417c", "#443570"],
+      colors: ["#a83e62", "#b64a6e", "#983656"],
       light: 0.42,
       unlit: 0.62,
-      cut: shards(110, 5),
+      cut: strips(0, 92),
       inner: 2.2,
     })
     cut(box(60, 300, 1800, 370), {
-      colors: ["#4f5a94", "#465088", "#58649e", "#4a558e"],
+      colors: ["#1c7a88", "#248694", "#166e7c", "#2e92a0"],
       light: 0.42,
       unlit: 0.62,
-      cut: bricks(62, 62, 1),
+      cut: bricks(92, 92, 1),
       inner: 2,
     })
     cut(box(60, 780, 1800, 190), {
-      colors: ["#3a3a70", "#424278", "#343468"],
+      colors: ["#5a44a0", "#664eac", "#503a92"],
       light: 0.38,
       unlit: 0.62,
-      cut: bricks(120, 64, 7),
+      cut: bricks(150, 64, 7),
       inner: 2.2,
     })
-    // A window onto the evening, with a pie that was put there to cool
-    cut(box(570, 372, 190, 170), {
-      colors: WOOD,
-      light: 0.56,
-      cut: strips(0, 48),
-      lead: 6,
-    })
-    cut(box(586, 388, 158, 138), {
-      colors: ["#f0a868", "#f4bc78", "#e89868", "#ffd090"],
-      light: 0.8,
-      unlit: 0.4,
-      cut: fan(665, 540, 11),
-      shines: true,
-      lead: 5,
-    })
-    cut([612, 526, 626, 494, 704, 494, 718, 526], {
-      colors: ["#a86c3c", "#b87844"],
-      light: 0.56,
-      cut: strips(0, 22),
-      lead: 5,
-    })
-    shelf(cut, 130, 470, 370)
+    shelf(cut, 130, 470, 420)
     wheel(cut, 200, 470, 46)
-    pot(cut, 296, 470, "#4f8f9a")
-    pot(cut, 368, 470, "#8a6ab4")
-    wheel(cut, 450, 470, 34)
+    pot(cut, 300, 470, "#d8843c")
+    pot(cut, 384, 470, "#9a5cc4")
+    pot(cut, 484, 470, "#d8843c")
     string(cut, 90, 312, 5)
-    shelf(cut, 1500, 460, 300)
-    pot(cut, 1550, 460, "#a8784c")
-    wheel(cut, 1640, 460, 42)
-    pot(cut, 1740, 460, "#4f8f9a")
-    string(cut, 1450, 312, 6)
-    // A ham, for later
-    cut(limb([960, 306, 960, 346], [3]), { colors: WOOD, light: 0.5, lead: 3 })
-    cut(
-      [940, 350, 980, 350, 1004, 420, 996, 480, 960, 502, 924, 480, 916, 420],
-      {
-        colors: ["#b86a78", "#a85e70", "#c4788a"],
-        light: 0.52,
-        isSoft: true,
-        cut: shards(48, 6),
-        lead: 5,
-      },
-    )
+    string(cut, 1560, 312, 6)
+    string(cut, 1700, 312, 4)
+    greatCheese(cut)
     // Barrels in the cellar
     for (const x of [200, 330, 1580, 1712]) {
       cut(ellipse(x, 900, 58, 58, 26), {
