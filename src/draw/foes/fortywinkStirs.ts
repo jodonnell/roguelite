@@ -9,6 +9,8 @@ import {
   WINDUP,
 } from "@/src/sim/foes/fortywink"
 import type { FoeGlass } from "./figure"
+import { type Flinch, flinchOf, recoil, toss } from "./flinch"
+import { together } from "./together"
 
 /*
  * All of a Fortywink that moves by itself: how it breathes, dreams and listens, goes head
@@ -155,9 +157,27 @@ const tumbles = (foe: Foe, roll: number): Pose => {
   const tall =
     squashed > 0 ? (FLATTENED[SQUASHED - squashed] ?? 0) : fast * 0.16
   const gone = squashed > 0 ? -1 : -(1 - fast) * 0.15
+  const isUp = squashed === 0
+  const rises = isUp && foe.vy < 0 ? fast : 0
+  const curls = isUp ? (1 - fast) ** 2 : 0
+  const splays = isUp ? (foe.vy > 0 ? fast : 0) : 0.5
   return {
     all: { tall, wide: squashed > 0 ? -tall * 0.75 : -fast * 0.1 },
-    body: { turn: roll },
+    // It goes up drawn out like a sausage, curls up at the top, and lands as a star.
+    body: {
+      turn: roll,
+      tall: rises * 0.16 - curls * 0.16,
+      wide: -rises * 0.16,
+    },
+    armBack: { turn: -splays * 0.9 + curls * 1.2 },
+    armFront: { turn: splays * 0.9 - curls * 1.2 },
+    footBack: { turn: splays * 0.8 - curls * 1.1 },
+    footFront: { turn: -splays * 0.8 + curls * 1.1 },
+    mouth: { tall: splays * 0.45 - curls * 0.4, wide: splays * 0.25 },
+    // Its cap can hardly keep up.
+    cap: { y: -splays * 4 - rises * 2, turn: splays * 0.2 },
+    tailTop: { turn: -splays * 0.9 + curls * 0.5 },
+    tailEnd: { turn: Math.sin(foe.moodSteps * 0.9) * 0.5 },
     smear: { turn: roll, wide: gone, tall: gone },
     bubble: NO_BUBBLE,
   }
@@ -211,7 +231,23 @@ const wheezes = ({ moodSteps }: Foe, roll: number): Pose => {
   }
 }
 
-export const stirFortywink: Stirs = ({ foe, time }) => {
+/** What hit it runs out into its corners, and its cap nearly leaves it. */
+const flinches = (flinch: Flinch): Pose => {
+  const thrown = recoil(flinch)
+  const out = toss(flinch, 20)
+  return {
+    body: { turn: thrown * flinch.away * 0.2, y: -out * 3 },
+    armBack: { turn: -out * 0.5, wide: out * 0.2 },
+    armFront: { turn: out * 0.5, wide: out * 0.2 },
+    footBack: { turn: out * 0.4, wide: out * 0.2 },
+    footFront: { turn: -out * 0.4, wide: out * 0.2 },
+    cap: { y: -out * 9, turn: -thrown * 0.3 },
+    tailTop: { turn: -out * 0.2 },
+    tailEnd: { turn: thrown * 0.9 },
+  }
+}
+
+const acts = (foe: Foe, time: number): Pose => {
   const roll = rollOf(foe)
   switch (foe.mood) {
     case "idle": {
@@ -234,4 +270,11 @@ export const stirFortywink: Stirs = ({ foe, time }) => {
     case "rest":
       return wheezes(foe, roll)
   }
+}
+
+export const stirFortywink: Stirs = ({ foe, time }) => {
+  const flinch = flinchOf(foe)
+  const pose = acts(foe, time)
+  if (!flinch || foe.mood === "strike") return pose
+  return { ...together(pose, flinches(flinch)), bubble: NO_BUBBLE }
 }

@@ -58,6 +58,10 @@ type FoePart = Readonly<{
   looks?: Looks
   /** Which of those it has now, if that isn't by its mood: none if this gives none. */
   wears?: (foe: Foe) => string | undefined
+  /** And which of them it has as it falls apart. */
+  falls?: string
+  /** It stays on what it is fastened to, also as the foe falls apart. */
+  clings?: boolean
   /** What it is fastened to, which has to be named before it. */
   on?: string
   /** Where on that, from its 0, 0. */
@@ -165,6 +169,8 @@ export type FoeGlass = Readonly<{
    * So it isn't flooded with red, and doesn't tremble by itself as it winds up.
    */
   tells?: boolean
+  /** It pulls a face of its own as it is hit, so its eyes are left as that has them. */
+  grimaces?: boolean
   /** Whether it hangs in the air now: then what reaches down from it doesn't lift it. */
   hovers?: (foe: Foe) => boolean
   /** How far it is squashed by blows and falls. Most foes do that by 1. */
@@ -614,6 +620,11 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
         const face = looks[picture.label]
         if (face && picture.visible) includeGlass(edges, face, at)
       }
+    },
+    /** Its last look, before it flies off. */
+    fall() {
+      if (!part.falls) return
+      for (const { view: one } of shown) one.visible = one.label === part.falls
     },
     flash(isFlashing: boolean) {
       for (const picture of shown) picture.flash(isFlashing)
@@ -1108,13 +1119,14 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
           (isAgain &&
             sinceBlink >= BLINKS_AGAIN &&
             sinceBlink < BLINKS_AGAIN + BLINK_STEPS))
-      const lids = flinchSteps > 0 && !isWincing(foe) ? SQUINT : 1
+      const hasOwnFace = isWincing(foe) || (!!glass.grimaces && flinchSteps > 0)
+      const lids = flinchSteps > 0 && !hasOwnFace ? SQUINT : 1
       for (const joint of joints) {
         const { on, along } = joint.part
         joint.draw(
           alpha,
           on ? known[on].worldAt(along) : now.turn,
-          isBlinking ? 0.12 : lids,
+          isBlinking && !hasOwnFace ? 0.12 : lids,
           on && along !== undefined ? known[on].seat(along) : undefined,
         )
         if (joint.isGone()) continue
@@ -1181,20 +1193,23 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       cool()
       // It hasn't been painted in that pose, and so Pixi doesn't know its places yet.
       const flung = glass.winces && placesFrom(placeOfView(root))
+      for (const joint of joints) {
+        // With its eyes open, if it has just blinked.
+        joint.lid(1)
+        joint.fall()
+        joint.flash(isFlashing)
+      }
       // What hangs on something comes off before that does.
       const parts = joints
         .toReversed()
         .filter(({ part, view: own }) => {
           return own.visible && (part.glass ?? part.looks)
         })
-        .filter(({ part }) => !part.isLost)
+        .filter(({ part }) => !part.isLost && !part.clings)
         .map((joint) => {
-          // With its eyes open, if it has just blinked.
-          joint.lid(1)
           joint.straighten()
           view.reparentChild(joint.view)
           if (flung) joint.view.setFromMatrix(flung[joint.name])
-          joint.flash(isFlashing)
           const { name, view: own } = joint
           const isCommon = kind && !kindOf(kind).isBoss
           const broken = isCommon ? joint.brittleLook() : joint.brittle()
