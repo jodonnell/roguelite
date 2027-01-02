@@ -524,7 +524,7 @@ export const moonbob: FoeGlass = {
     idle: {
       pose: {
         ...DARK,
-        bob: { wide: -0.06, tall: -0.05 },
+        bob: { wide: -0.09, tall: -0.08 },
         moon: { turn: 0.12 },
         tail: { turn: -0.5 },
       },
@@ -579,9 +579,9 @@ export const moonbob: FoeGlass = {
           // The last sign: it rears once more, and its cap points the way.
           after: SIGNS_AT,
           pose: {
-            bob: { wide: 0.14, tall: 0.14 },
+            bob: { wide: 0.14, tall: 0.17 },
             moon: { turn: -0.42 },
-            beam: { wide: 0.12, tall: 0.12 },
+            beam: { wide: 0.16, tall: 0.16 },
             tongue: NONE,
             jaw: { turn: 0.06 },
             cap: { y: 5, turn: -0.03 },
