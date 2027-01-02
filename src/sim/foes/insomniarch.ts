@@ -1,7 +1,6 @@
 import { type Box, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { isPlunging } from "@/src/sim/hero"
-import { pick } from "@/src/sim/random"
 import { opened } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { plungeBox, swingBox } from "@/src/sim/strike"
@@ -30,9 +29,9 @@ type Phase = Readonly<{
   fury: number
 }>
 
-const HEALTH = 1120
+const HEALTH = 2400
 export const PHASES: readonly Phase[] = [
-  { from: 1, pace: 1, course: ["hears"], fury: 1 },
+  { from: 1, pace: 1, course: ["hears", "hears", "clocks"], fury: 1 },
   { from: 0.72, pace: 0.88, course: ["sheep", "hears", "hears"], fury: 1.1 },
   {
     from: 0.42,
@@ -67,14 +66,10 @@ const DOZE_STEPS = 170
 const SHRUG_STEPS = 46
 /** A blow that was begun while he wonders still gets into his ear. */
 const WONDERS = 8
-const NEAR = 4.6 * CELL
-/** Blows do so much while he is up, has his ear at one, hangs on his pole, or lies open. */
-const SOFT = { up: 0.45, ear: 1.1, rest: 1, open: 2 }
+/** Each blow counts in full, and for so much more while he lies open. */
+const OPEN_SOFT = 2
 /** A bang in the ear is as bad from a light hand as from a heavy one. */
-const EAR_HURTS = 160
-const AFAR = 0.3
-/** Right at his feet he rather takes the crook. */
-const AT_HIS_FEET = 3.2 * CELL
+const EAR_HURTS = 240
 
 const phaseOf = ({ cracks }: Foe) => PHASES[cracks]
 /** He hears nothing at all: stars, or sheep. */
@@ -85,10 +80,9 @@ export const isListening = ({ attack, mood }: Foe) =>
 
 const hear = (foe: Foe, run: Run) => {
   const { quiet } = vigilOf(foe)
-  const isNear = Math.abs(foe.x - run.hero.x) < NEAR
   const heard = isOpen(foe) || foe.attack === "wake" ? null : loudIn(run)
-  if (heard === null) setVigil(foe, { quiet: quiet + 1, isNear })
-  else setVigil(foe, { quiet: 0, heard, isNear })
+  if (heard === null) setVigil(foe, { quiet: quiet + 1 })
+  else setVigil(foe, { quiet: 0, heard })
 }
 
 const bend = (foe: Foe, to: 0 | 1) => {
@@ -104,32 +98,47 @@ const prick = (foe: Foe) => {
   foe.vx = 0
 }
 
-const begin = (foe: Foe, run: Run, attack: string) => {
-  const { heard } = vigilOf(foe)
+/** What he does instead of doing the same for a third time. */
+const INSTEAD: Readonly<Record<string, string>> = {
+  snuff: "crook",
+  crook: "snuff",
+  sheep: "snuff",
+  clocks: "crook",
+}
+
+const begin = (foe: Foe, run: Run, wanted: string) => {
+  const { heard, last } = vigilOf(foe)
+  const isThird = last.length > 1 && last.every((one) => one === wanted)
+  const attack = isThird ? INSTEAD[wanted] : wanted
   foe.attack = attack
   foe.aimX = heard ?? run.hero.x
   setMood(foe, "windup")
   setVigil(foe, { heard: null, cone: null, sent: 0, at: 0, doubt: 0 })
-  setVigil(foe, { last: attack })
+  setVigil(foe, { last: [attack, ...last.slice(0, 1)] })
   foe.facing = sideOf(foe, foe.aimX)
 }
 
 const listen = (foe: Foe) => {
   foe.attack = "listen"
   setMood(foe, "idle")
-  setVigil(foe, { at: 0, doubt: 0, trodden: 0, last: "listen" })
+  setVigil(foe, { at: 0, doubt: 0, trodden: 0 })
 }
+
+/** From above and along the floor, in turns, so that it is never the same again. */
+const strikeAtNoise = (foe: Foe, run: Run) =>
+  begin(
+    foe,
+    run,
+    vigilOf(foe).last.find((one) => one === "snuff" || one === "crook") ===
+      "snuff"
+      ? "crook"
+      : "snuff",
+  )
 
 /** He strikes where it was loud. Otherwise he comes to listen. */
 const goByEar = (foe: Foe, run: Run) => {
-  const { heard, last } = vigilOf(foe)
-  if (heard === null) {
-    listen(foe)
-    return
-  }
-  const isAtHisFeet = Math.abs(heard - foe.x) < AT_HIS_FEET
-  const mayCrook = isAtHisFeet && last !== "crook"
-  begin(foe, run, mayCrook ? pick(run, ["snuff", "crook"]) : "snuff")
+  if (vigilOf(foe).heard === null) listen(foe)
+  else strikeAtNoise(foe, run)
 }
 
 const next = (foe: Foe, run: Run) => {
@@ -158,7 +167,7 @@ const goOnListening = (foe: Foe, run: Run) => {
     // Was that something?
     foe.vx = 0
     setVigil(foe, { doubt: doubt - 1 })
-    if (doubt === 1) begin(foe, run, "snuff")
+    if (doubt === 1) strikeAtNoise(foe, run)
     return
   }
   const isTrodden = trodden >= TREADS
@@ -167,7 +176,7 @@ const goOnListening = (foe: Foe, run: Run) => {
     if (at > 0) {
       setVigil(foe, { doubt: stats.windup + stats.active + WONDERS })
       antic(foe, run, "wonders", earOf(foe).x)
-    } else begin(foe, run, "snuff")
+    } else strikeAtNoise(foe, run)
     return
   }
   const ear = earOf(foe)
@@ -270,7 +279,8 @@ const act = (foe: Foe, run: Run) => {
     if (foe.attack !== "deaf") bend(foe, 0)
     if (foe.moodSteps < LASTS[foe.attack]) return
     // Nobody is there, and yet he makes sure of it.
-    if (foe.attack === "shrug") begin(foe, run, "crook")
+    if (foe.attack === "shrug")
+      begin(foe, run, vigilOf(foe).last[0] === "crook" ? "clocks" : "crook")
     else prick(foe)
   } else if (foe.attack in ATTACKS && foe.mood !== "idle") attack(foe, run)
   else if (foe.mood === "idle") {
@@ -308,18 +318,6 @@ const feels = (foe: Foe, run: Run, { kind, look }: Felt) => {
   if (hasMetEar(ear, run)) deafen(foe, run)
 }
 
-/** Through so much flannel a blow from afar is hardly felt. */
-const softness = (foe: Foe): number =>
-  softnessNear(foe) * (vigilOf(foe).isNear ? 1 : AFAR)
-
-const softnessNear = (foe: Foe): number => {
-  if (isOpen(foe)) return SOFT.open
-  if (isListening(foe) && vigilOf(foe).at > 0) return SOFT.ear
-  // While he counts he minds nothing else. But who strikes then is heard, and he won't doze.
-  const isCounting = foe.attack === "sheep" && foe.mood === "strike"
-  return foe.mood === "rest" || isCounting ? SOFT.rest : SOFT.up
-}
-
 /**
  * A boss: the first king of the castle, who asked for a little quiet three hundred years
  * ago, and hasn't slept since. He has a mask over his eyes, and goes by what he hears: he
@@ -334,14 +332,14 @@ export const insomniarch: FoeKind = {
   health: HEALTH,
   fury: ({ cracks }) => PHASES[cracks].fury,
   weight: 100,
-  touch: 32,
+  touch: 24,
   gold: 220,
   isBoss: true,
   flies: true,
   parts: partsOf,
   isHarmless: ({ mood }) => mood !== "strike",
   isBodyHarmless: () => true,
-  softness,
+  softness: (foe) => (isOpen(foe) ? OPEN_SOFT : 1),
   opening(foe) {
     if (!isOpen(foe)) return null
     const steps = LASTS[foe.attack]
