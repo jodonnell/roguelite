@@ -1,7 +1,7 @@
 import { WHITE } from "../look"
 import { SHOT_COLORS } from "../shotColors"
 import type { Tools } from "../show"
-import { type Antics, type At, SOOT, CREAM, footOf } from "./antic"
+import { type Antics, type At, CREAM, footOf } from "./antic"
 
 const TIN = ["#f0a040", "#fff2b0", "#a8c4f0"]
 /** Over the Bridegone's hat, and at his feet. */
@@ -25,14 +25,10 @@ export const bridegone: Antics = {
     ring({ x, y: y + 14 }, 54, ["#fffbe0", "#ffb02e"], 10)
     burst({ x, y: y + 60 }, { count: 5, colors: TIN, vy: -7, speed: 6 })
   },
-  dives(at, { dust, burst }) {
-    dust(at, { count: 8, speed: 7, size: 26, vy: -4 })
-    burst(at, { count: 7, colors: SOOT, vy: -8, speed: 7, size: 24 })
-  },
-  pops(at, { burst, ring, shakeBy }) {
-    burst(at, { count: 18, colors: SOOT, vy: -12, speed: 11, size: 32 })
-    ring(at, 120, ["#ff7a3a", "#ffe0a0"], 12)
-    shakeBy(8)
+  /** Off the line he comes down with both feet. */
+  lands(at, { dust, shakeBy }) {
+    dust(footOf(at), { count: 9, speed: 9, size: 30, vy: -2 })
+    shakeBy(10)
   },
   hugs(at, { say }) {
     say("Mine!", overHim(at), { color: CREAM, size: 0.85 })
@@ -55,14 +51,6 @@ export const bridegone: Antics = {
     burst(at, { count: 7, colors: TIN, vy: -4, speed: 6, size: 18 })
     say("Oh no. Oh no.", overHim(at), { color: CREAM, size: 0.8 })
   },
-  hops(at, { dust }) {
-    dust(at, { count: 6, speed: 6, size: 24, vy: -2 })
-  },
-  reels(at, { ring, burst, say }) {
-    ring(at, 90, ["#d9ff7a", WHITE], 10)
-    burst(at, { count: 7, colors: SHOT_COLORS.boot, speed: 8, size: 18 })
-    say("Oof. Left foot.", overHim(at), { color: CREAM, size: 0.8 })
-  },
   dropped(at, tools) {
     fallsFlat(at, tools)
     tools.say("My good trousers!", overHim(at), { color: CREAM, size: 0.9 })
@@ -73,11 +61,6 @@ export const bridegone: Antics = {
     burst(at, { count: 8, colors: SHOT_COLORS.slipper, speed: 9, size: 20 })
     say("My good slipper!", overHim(at), { color: CREAM, size: 0.85 })
     shakeBy(9)
-  },
-  smoked(at, tools) {
-    fallsFlat(at, tools)
-    tools.burst(at, { count: 16, colors: SOOT, vy: -9, speed: 9, size: 34 })
-    tools.say("Occupied!", overHim(at), { color: CREAM, size: 0.95 })
   },
   tied(at, tools) {
     fallsFlat(at, tools)

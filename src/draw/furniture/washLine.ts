@@ -167,8 +167,10 @@ export const washLine: FurnitureLook = {
         spins = Math.max(0, spins - 1)
         const { pieces, foes } = now.rooms[now.at]
         const state = pieces.find((other) => other.id === id)?.state
-        const isHeld = foes.some(({ flight }) => flight?.on === id)
-        sag.step(state === "slack" ? 190 : isHeld ? 20 : 6)
+        const him = foes.find(({ flight }) => flight?.on === id)
+        // Before it throws him he bends it down as far as it goes.
+        const isBent = him?.attack === "spring" && him.mood === "windup"
+        sag.step(state === "slack" ? 190 : isBent ? 66 : him ? 20 : 6)
       },
       draw(now, alpha) {
         const by = was + (sag.now() - was) * alpha
@@ -196,7 +198,7 @@ export const washLine: FurnitureLook = {
         const him = now.rooms[now.at].foes.find(({ flight }) => flight)
         const isOn = him?.flight?.on === id
         for (const { halo } of near) {
-          // While he runs on it, its pulleys say what can be done.
+          // While he is on it, its pulleys say what can be done.
           halo.alpha = isOn ? 0.45 + 0.3 * Math.sin(age / 5) : 0
         }
         near.forEach(({ one }, i) => {

@@ -3,16 +3,21 @@ import type { Box, Direction } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { isDown, kettleBox } from "./bridegoneFalls"
+import { antic, isDown, kettleBox } from "./bridegoneFalls"
 import {
   flightOf,
   goTo,
+  leapTo,
   onRoof,
+  piecesOf,
+  POT_TOP,
   roofAt,
   runTo,
   setFlight,
   type Spot,
   stay,
+  stepLeap,
+  type Stop,
 } from "./bridegoneWays"
 import type { Foe, Part } from "./foe"
 
@@ -23,36 +28,33 @@ type Attack = Readonly<{
   restSteps: number
 }>
 
-const BOOT = { size: 46, damage: 31, gravity: 0.3, flies: 46, apart: 11 }
-/** In this part he climbs into chimneys, and has one boot more. */
-export const HIDES_IN = 2
+const BOOT = { size: 46, damage: 22, gravity: 0.3, flies: 46, apart: 13 }
+/** In this part he has one boot more. */
+const LAST = 2
 /** The last that he throws is his good slipper: it takes longer, and fells him. */
 const SLIPPER_FLIES = 62
 const HAND = 140
 /** Where the boots come down beside the hero, one after the other. */
-const ASIDE = [0, 0, 130, -130, 0, 70]
+const ASIDE = [0, 0, 130]
 const LEADS = 0.8
-/** He runs at somebody so much faster, and so far past them. */
-const RUSHES = 15
-const RUSHES_PAST = 4.5 * CELL
-const SOOT = { half: 84, high: 230, steps: 16 }
+/** He runs at somebody so fast, and so far past them: the kettles come to lie beside them. */
+const RUSHES = 14
+const RUSHES_PAST = 3.6 * CELL
+/** From up there he comes down so fast, and from so much higher. He leads a little. */
+const SPRING = { speed: 11, over: 190, leads: 12, most: 11 * CELL }
+/** What is farther away is of no use to him. */
+const PERCH_WITHIN = 10 * CELL
+/** So long he is down there, before he comes up again. */
+const BOWS_FOR = 12
+/** So long it takes him to come up again, as he begins to pant. */
+const RISES_IN = 8
 /** The kettles go over his head from one side to the other in so many steps. */
-const WHIRL_STEPS = 30
+const WHIRL_STEPS = 32
 /** The first time over is slower, so that one sees how it goes. */
 export const FIRST_STEPS = 56
 const WHIRLS = 4
-const WALKS = 5
+const WALKS = 4
 const WHIRL = { wide: 225, high: 265 }
-
-/** They fly out of the chimney with him, and come down about it. */
-const BURST = [-8.5, -4.2, 4.2, 8.5]
-const burstBoots = (foe: Foe, run: Run) => {
-  const { size, damage, gravity } = BOOT
-  const from = { x: foe.x, y: foe.y - HAND }
-  for (const vx of BURST) {
-    launch(run, { look: "boot", size, damage, gravity, ...from, vx, vy: -13 })
-  }
-}
 
 export const throwBoot = (
   foe: Foe,
@@ -113,13 +115,38 @@ const whirl = (foe: Foe, steps: number) => {
   setFlight(foe, { wasKettles: kettles, kettles: at, falls: 0 })
 }
 
+/** The line or the chimney from which he would come down on the hero, if one is near. */
+export const perchFor = (foe: Foe, run: Run): Stop | null => {
+  const lines = piecesOf(run, "washLine")
+    .filter(({ state }) => state !== "slack")
+    .map(({ homeX, homeY, id }): Stop => ({ x: homeX, y: homeY, on: id }))
+  const pots = piecesOf(run, "flue").map(({ homeX, homeY, id }): Stop => ({
+    x: homeX,
+    y: homeY - POT_TOP,
+    on: id,
+  }))
+  const near = [...lines, ...pots]
+    .filter(({ x }) => Math.abs(x - run.hero.x) < PERCH_WITHIN)
+    .toSorted((a, b) => Math.abs(a.x - foe.x) - Math.abs(b.x - foe.x))
+  return near[0] ?? null
+}
+
+/** Off it, high up, and down to where the hero is. */
+const springOff = (foe: Foe, run: Run) => {
+  const { hero } = run
+  const far = hero.x + hero.vx * SPRING.leads - foe.x
+  const aside = Math.sign(far) * Math.min(SPRING.most, Math.abs(far))
+  const to = onRoof(run.rooms[run.at].grid, foe.x + aside)
+  leapTo(foe, { ...to, on: null }, SPRING.speed, SPRING.over)
+}
+
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** Old boots, which were for luck. */
   boots: {
-    windupSteps: 50,
+    windupSteps: 52,
     strike(foe, run) {
       stay(foe)
-      const count = foe.cracks < HIDES_IN ? 3 : 4
+      const count = foe.cracks < LAST ? 3 : 4
       const { moodSteps } = foe
       if (moodSteps % BOOT.apart === 1) {
         const which = Math.floor(moodSteps / BOOT.apart)
@@ -128,94 +155,105 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       }
       return moodSteps > (count - 1) * BOOT.apart
     },
-    restSteps: 16,
-  },
-  /** He has cold feet, and runs the other way: at whoever is there. */
-  feet: {
-    windupSteps: 52,
-    strike(foe, run) {
-      const { rush, on } = flightOf(foe)
-      const { grid } = run.rooms[run.at]
-      const y = on === null ? (roofAt(grid, rush) ?? foe.y) : foe.y
-      return runTo(foe, run, { x: rush, y, on }, RUSHES)
-    },
     restSteps: 30,
   },
-  /** Into one chimney, and out of another. */
-  pots: {
-    windupSteps: 0,
+  /** He has cold feet, and runs for the door: whoever came in by it is in his way. */
+  feet: {
+    windupSteps: 54,
     strike(foe, run) {
-      stay(foe)
-      if (foe.moodSteps === 1) burstBoots(foe, run)
-      return foe.moodSteps >= SOOT.steps
+      const { rush } = flightOf(foe)
+      const { grid } = run.rooms[run.at]
+      const y = roofAt(grid, rush) ?? foe.y
+      return runTo(foe, run, { x: rush, y, on: null }, RUSHES)
     },
-    restSteps: 84,
+    restSteps: 34,
+  },
+  /** Up on the washing or a chimney he crouches, and comes down on the hero. */
+  spring: {
+    windupSteps: 58,
+    strike(foe, run) {
+      if (foe.moodSteps === 1) springOff(foe, run)
+      if (stepLeap(foe)) return false
+      stay(foe)
+      antic(foe, run, "lands")
+      return true
+    },
+    restSteps: 40,
+  },
+  /** To whoever stays at his feet he bows, and lower than anybody: hat and tails sweep the roof. */
+  bow: {
+    windupSteps: 54,
+    strike(foe) {
+      stay(foe)
+      return foe.moodSteps >= BOWS_FOR
+    },
+    restSteps: 40,
   },
   /** He has nowhere to go, and whirls the kettles about him. */
   string: {
-    windupSteps: 46,
+    windupSteps: 54,
     strike(foe, run) {
       walkAt(foe, run)
       whirl(foe, foe.moodSteps)
       return foe.moodSteps >= FIRST_STEPS + WHIRL_STEPS * (WHIRLS - 1)
     },
-    restSteps: 44,
+    restSteps: 34,
   },
 }
 
 /** Where he means to run to, as he lowers his hat. */
 export const aimRush = (foe: Foe, run: Run) => {
   const { grid } = run.rooms[run.at]
-  const { on } = flightOf(foe)
   const way: Direction = run.hero.x < foe.x ? -1 : 1
   const wide = grid[0].length * CELL
   const most = Math.max(1.6 * CELL, run.hero.x + way * RUSHES_PAST)
   const x = Math.min(wide - 1.6 * CELL, most)
-  setFlight(foe, { rush: on === null ? onRoof(grid, x).x : x })
+  setFlight(foe, { rush: onRoof(grid, x).x })
 }
-
-const sootBox = ({ x, y }: Foe): Box => ({
-  left: x - SOOT.half,
-  right: x + SOOT.half,
-  top: y - SOOT.high,
-  bottom: y,
-})
 
 /** How far his arms, his tails and his knees go out from him, and where he lies. */
 const LIMBS = { half: 74, top: 208, foot: 8 }
-const LYING = { half: 96, high: 74 }
+const LYING = { half: 96, top: 74, foot: 0 }
+/** As he runs at somebody he is bent over, and there is room above him. */
+const BENT = { half: 74, top: 146, foot: 8 }
+/** His hat before him, and his tails behind him. */
+const BOWED = { half: 165, top: 100, foot: 0 }
 const limbsOf = (foe: Foe): Part => {
   const { x, y } = foe
   const isLow = isDown(foe) && !flightOf(foe).leap
-  const { half } = isLow ? LYING : LIMBS
+  const { half, top, foot } = isLow
+    ? LYING
+    : isBowing(foe) || isBent(foe)
+      ? BOWED
+      : isRushing(foe)
+        ? BENT
+        : LIMBS
   return {
-    box: {
-      left: x - half,
-      right: x + half,
-      top: y - (isLow ? LYING.high : LIMBS.top),
-      bottom: y - (isLow ? 0 : LIMBS.foot),
-    },
-    hurts: isRushing(foe),
+    box: { left: x - half, right: x + half, top: y - top, bottom: y - foot },
+    hurts: isRushing(foe) || isSpringing(foe) || isBowing(foe),
   }
 }
 
-/** The soot that comes out with him, and his kettles: a blow at those is one at him. */
+/** His limbs, and his kettles: a blow at those is one at him. */
 export const partsOf = (foe: Foe): Part[] => {
   if (!foe.flight) return []
-  if (foe.attack === "pots" && foe.mood === "strike") {
-    return [{ box: sootBox(foe), hurts: true }]
-  }
-  if (foe.attack === "pots") return []
   const limbs = limbsOf(foe)
   if (foe.flight.isHugged) return [limbs]
-  const { kettles } = foe.flight
-  return [limbs, { box: kettleBox(kettles), hurts: isWhirling(foe) }]
+  const box: Box = kettleBox(foe.flight.kettles)
+  return [limbs, { box, hurts: isWhirling(foe) }]
 }
 
-/** Whether his own body does harm now. */
-export const isRushing = ({ attack, mood }: Foe) =>
+const isRushing = ({ attack, mood }: Foe) =>
   attack === "feet" && mood === "strike"
+const isBowing = ({ attack, mood }: Foe) =>
+  attack === "bow" && mood === "strike"
+/** He stays down there for a while, and does nobody any harm. */
+const isBent = ({ attack, solo, mood, moodSteps }: Foe) =>
+  solo === "bow" &&
+  mood === "rest" &&
+  (attack === "bow" || (attack === "pant" && moodSteps < RISES_IN))
+/** He only hurts as he comes down. */
+const isSpringing = ({ attack, mood, vy }: Foe) =>
+  attack === "spring" && mood === "strike" && vy > 0
 export const isHarmful = (foe: Foe) =>
-  isRushing(foe) ||
-  isWhirling(foe) ||
-  (foe.attack === "pots" && foe.mood === "strike")
+  isRushing(foe) || isSpringing(foe) || isBowing(foe) || isWhirling(foe)

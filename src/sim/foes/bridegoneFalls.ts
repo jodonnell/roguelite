@@ -14,9 +14,9 @@ import {
 import { type Foe, setMood } from "./foe"
 
 /*
- * The kettles that the Bridegone drags behind him, and all that has him fall flat on his
- * face: he is tripped by them, hit by his own slipper, dropped from a line, smoked out of
- * a pot, or tied up in his own string.
+ * The kettles that the Bridegone drags behind him, and all that has him fall: he is
+ * tripped by them, hit by his own slipper, dropped from where he leaps down, or tied up in
+ * his own string. Each is an answer to something that he does.
  */
 
 /** For how many steps he lies there. */
@@ -24,7 +24,6 @@ export const FALLS = {
   tripped: 110,
   dropped: 110,
   booted: 80,
-  smoked: 120,
   tied: 140,
 } as const
 export type FallName = keyof typeof FALLS
@@ -33,7 +32,7 @@ export const isDown = ({ attack }: Foe) => isFallName(attack)
 
 export const ROPE = 190
 /** As he bolts, the string pays out for so long, and the kettles lie where they were. */
-export const SLACK = 30
+const SLACK = 30
 /** Then it snaps tight, and brings them up to him so fast. */
 const REELS = 16
 const PULL = 1.2
@@ -70,7 +69,7 @@ export const dragKettles = (foe: Foe, floor: (x: number) => number) => {
   const { kettles, falls, isHugged, rope: had } = flightOf(foe)
   const knot = { x: foe.x + foe.vx, y: foe.y + foe.vy - KNOT }
   if (isHugged) {
-    const at = { x: knot.x + foe.facing * 20, y: knot.y + 20 }
+    const at = { x: knot.x + foe.facing * 50, y: knot.y + 4 }
     setFlight(foe, { wasKettles: kettles, kettles: at, falls: 0 })
     return
   }
@@ -94,11 +93,16 @@ export const dragKettles = (foe: Foe, floor: (x: number) => number) => {
   setFlight(foe, { rope: isPayingOut ? Math.max(ROPE, far) : rope })
 }
 
-/** Whether a blow at the kettles pulls him off his feet now. */
+/** After a run or a leap the string stays tight for a moment. */
+const TIGHT_FOR = 24
+/** Whether a blow at the kettles pulls him off his feet now: while they follow him. */
 export const isTaut = (foe: Foe): boolean => {
-  if (flightOf(foe).isHugged || isDown(foe)) return false
-  const isRushing = foe.attack === "feet" && foe.mood === "strike"
-  return foe.attack === "bolt" || isRushing
+  const { attack, mood, moodSteps } = foe
+  const { isHugged, isLong } = flightOf(foe)
+  if (isHugged || isDown(foe)) return false
+  if (attack === "bolt") return isLong
+  if (attack !== "feet" && attack !== "spring") return false
+  return mood === "strike" || (mood === "rest" && moodSteps < TIGHT_FOR)
 }
 
 /** Nobody lies well on a slope: the nearest place where he lies level. */
@@ -122,32 +126,22 @@ export const fallFlat = (foe: Foe, run: Run, how: FallName) => {
   foe.safeSteps = 0
   const to = flatNear(grid, foe.x + foe.facing * SPRAWLS)
   leapTo(foe, { ...to, on: null }, FALL_SPEED, 16)
-  const isOver = { goal: null, isLong: false, isHugged: false }
-  setFlight(foe, { ...isOver, had: foe.health })
+  const isOver = { goal: null, isHugged: false }
+  setFlight(foe, { ...isOver, close: 0 })
 }
 
 const himIn = ({ rooms, at }: Run): Foe | undefined =>
   rooms[at].foes.find(({ kind, flight }) => kind === "bridegone" && flight)
 
-/** He is in the flue, and is about to come out of this chimney. */
-export const isHiddenIn = (run: Run, { id }: Piece): boolean => {
-  const him = himIn(run)
-  return (
-    him?.attack === "pots" && him.mood === "windup" && him.flight?.on === id
-  )
+export const standsOn = (run: Run, { id }: Piece): boolean => {
+  const flight = himIn(run)?.flight
+  return flight?.on === id && !flight.leap
 }
 
-export const smokeOut = (run: Run, piece: Piece) => {
+/** What he stands on was struck: a post of his line, or his chimney. */
+export const dropFrom = (run: Run, piece: Piece) => {
   const him = himIn(run)
-  if (!him || !isHiddenIn(run, piece)) return
-  him.facing = run.hero.x < him.x ? 1 : -1
-  fallFlat(him, run, "smoked")
-}
-
-/** The line that he runs along has gone slack. */
-export const dropFrom = (run: Run, { id }: Piece) => {
-  const him = himIn(run)
-  if (him?.flight?.on === id && !him.flight.leap) fallFlat(him, run, "dropped")
+  if (him && standsOn(run, piece)) fallFlat(him, run, "dropped")
 }
 
 export const isSlack = (run: Run, id: number | null): boolean =>
