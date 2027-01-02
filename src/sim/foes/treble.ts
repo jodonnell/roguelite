@@ -98,7 +98,7 @@ type Reach = Readonly<{
   over?: readonly [from: number, to: number]
 }>
 const REACHES: Readonly<Record<string, Reach>> = {
-  "windup timber": { ahead: 65, behind: 130, above: 75, over: [-215, 0] },
+  "windup timber": { ahead: 105, behind: 130, above: 75, over: [-215, 0] },
   "windup scale": { ahead: 85, behind: 100, above: 150, over: [-60, 90] },
   "strike scale": { ahead: 120, behind: 30, above: 175, over: [-90, 110] },
   "windup yodel": { ahead: 75, behind: 195, above: 30 },
@@ -111,6 +111,9 @@ const REACHES: Readonly<Record<string, Reach>> = {
   "rest dive": { ahead: 75, behind: 75, above: 0 },
   "idle entrance": { ahead: 85, behind: 85, above: 75, over: [-60, 42] },
   "idle grief": { ahead: 85, behind: 85, above: 75 },
+  "rest scale": { ahead: 65, behind: 65, above: 0 },
+  "rest yodel": { ahead: 65, behind: 65, above: 0 },
+  "rest umbrella": { ahead: 65, behind: 65, above: 0 },
   "rest timber": { ahead: 20, behind: 60, above: 75 },
   "rest flat": { ahead: 20, behind: 60, above: 75 },
 }
