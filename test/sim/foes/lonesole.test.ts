@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
+import { WINDUP } from "@/src/sim/foes/lonesole"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe, harmsOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const bootOf = (run: Run) => {
@@ -84,6 +85,44 @@ describe("the lonesole", () => {
       hurtFoe(run, bootOf(run), 1, from)
       expect(bootOf(run).health).toBeLessThan(health)
     }
+  })
+
+  it("can be hit at its toe while it holds that up, which harms nobody yet", () => {
+    const run = runIn(ROOM)
+    const top = () => Math.min(...boxesOf(bootOf(run)).map((box) => box.top))
+    const standing = top()
+    playUntil(run, () => mood(run) === "windup")
+    playUntil(run, () => top() < standing)
+    expect(harmsOf(bootOf(run))).toHaveLength(1)
+  })
+
+  it("has made up its mind once its sole has clapped shut", () => {
+    const run = runIn(ROOM)
+    run.hero.safeSteps = 1e6
+    const boot = bootOf(run)
+    playUntil(run, () => boot.moodSteps > WINDUP.claps)
+    expect(boot.mood).toBe("windup")
+    const { facing } = boot
+    run.hero.x = boot.x - facing * 3 * CELL
+    const { x } = boot
+    playUntil(run, () => mood(run) === "rest")
+    expect(boot.facing).toBe(facing)
+    expect(boot.x).toBe(x)
+  })
+
+  it("trudges about its place while nobody is near", () => {
+    const run = runIn(ROOM)
+    const boot = bootOf(run)
+    Object.assign(boot, { x: 8 * CELL, homeX: 8 * CELL })
+    run.hero.x = 28 * CELL
+    const places: number[] = []
+    for (let i = 0; i < 1200; i += 1) {
+      play(run, {}, 1)
+      places.push(boot.x - boot.homeX)
+    }
+    expect(Math.max(...places)).toBeGreaterThan(CELL)
+    expect(Math.min(...places)).toBeLessThan(-CELL)
+    expect(Math.max(...places.map(Math.abs))).toBeLessThan(5 * CELL)
   })
 
   it("leaves alone who is far away", () => {

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
+import { boxOf } from "@/src/sim/body"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const ROOM = `
@@ -35,6 +36,34 @@ describe("the inglecrook", () => {
     const { x } = run.hero
     play(run, {}, 30)
     expect(run.hero.x).toBeGreaterThan(x + CELL)
+  })
+
+  it("can be hit as high as it stretches before it opens", () => {
+    const run = runIn(ROOM)
+    const stove = stoveOf(run)
+    const reach = () => Math.min(...boxesOf(stove).map(({ top }) => top))
+    const standing = boxOf(stove).top
+    expect(reach()).toBe(standing)
+    playUntil(run, () => mood(run) === "windup")
+    playUntil(run, () => reach() < standing - CELL, {}, 90)
+    expect(mood(run)).toBe("windup")
+  })
+
+  it("draws nobody in before it has opened", () => {
+    const run = runIn(ROOM)
+    playUntil(run, () => mood(run) === "windup")
+    const { x } = run.hero
+    playUntil(run, () => mood(run) === "strike")
+    expect(run.hero.x).toBe(x)
+  })
+
+  it("comes nearer to who is far away before it opens", () => {
+    const run = runIn(ROOM)
+    const stove = stoveOf(run)
+    run.hero.x = stove.x - 9 * CELL
+    const { x } = stove
+    playUntil(run, () => mood(run) === "windup")
+    expect(stove.x).toBeLessThan(x - CELL)
   })
 
   it("lets go of who runs from it", () => {

@@ -1,9 +1,9 @@
 import { dress, gem, gilded, GOLD, PEARL } from "./dress"
 
 const SILVER = "#c8d4f4"
-const RAYS = 13
-/** It has them along its back, from the one tip to the other. */
-const FROM = 1.15
+const RAYS = 9
+/** It has them along its back, from its jaw to the tip over its brow. */
+const FROM = 2.3
 const TO = Math.PI * 2 - 1.3
 
 /** An old moon of silver, with rays all down its back, and a diadem that slips. */
@@ -11,6 +11,8 @@ export const moonbob = dress("moonbob", {
   crown: "cap",
   colors: {
     "#ffe08a": SILVER,
+    "#fff0a8": "#e4ecff",
+    "#ffc45e": "#a8b8f4",
     "#fffbd8": "#fdfaff",
     "#b04a7a": "#5a4ab0",
     "#e0c0a8": "#a8a8d0",
@@ -31,7 +33,7 @@ export const moonbob = dress("moonbob", {
         return {
           points: [
             ...at(72, -0.15),
-            ...at(i % 2 ? 83 : 87, 0),
+            ...at(i % 2 ? 80 : 84, 0),
             ...at(72, 0.15),
           ],
           colors: [i % 2 ? SILVER : GOLD],
@@ -63,20 +65,25 @@ export const moonbob = dress("moonbob", {
         gem(26, -11, 4, PEARL),
       ],
     },
-    bobble: {
+    // And instead of its end, two pearls on a hook.
+    tail: {
       on: "cap",
       at: [32, 4],
-      late: 0.6,
+      late: 0.5,
       hangs: true,
       glass: [gem(0, 8, 6, PEARL)],
     },
+    bobble: {
+      on: "tail",
+      at: [0, 15],
+      late: 0.7,
+      hangs: true,
+      glass: [gem(0, 5, 4.5, "#5ad8d0")],
+    },
   },
   poses: {
-    // So that its nose is as far ahead as it hurts.
-    idle: { pose: { bob: { x: 13, y: 9 }, moon: { turn: 0 } } },
-    windup: { pose: { bob: { x: 13, y: 9 } } },
-    strike: { pose: { bob: { x: 13, y: 9 } } },
-    rest: { pose: { bob: { x: 13, y: 9 }, cap: { turn: 0.3, y: 6, x: 6 } } },
+    idle: { pose: {} },
+    rest: { pose: { cap: { turn: 0.3, y: 6, x: 6 } } },
   },
   glow: { color: "#8a5ae8", floor: "#d8d0ff" },
   splinters: [SILVER, "#ffe9a0", "#8a48c8", GOLD, "#fdf6e0"],
