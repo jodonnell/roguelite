@@ -37,24 +37,31 @@ const isSeenAcross = (run: Run, cells: number, most: number) =>
 export const isInSight = (
   { x, y }: Readonly<{ x: number; y: number }>,
   run: Run,
+  farther = 0,
 ): boolean => {
   const { hero, rooms, at } = run
   const { grid } = rooms[at]
   const { aside, above } = SIGHTS[nearOf(run)]
   return (
     (isSeenAcross(run, grid[0].length, SCREEN_COLUMNS) ||
-      Math.abs(x - hero.x) <= aside) &&
+      Math.abs(x - hero.x) <= aside + farther) &&
     (isSeenAcross(run, grid.length, SCREEN_ROWS) ||
-      Math.abs(y - hero.y) <= above)
+      Math.abs(y - hero.y) <= above + farther)
   )
 }
+
+/** Who has begun may draw back by so much out of a nearer picture, and doesn't give up. */
+const DRAWS_BACK = 80
+/** Whether a foe is in sight, or has wound up there and is hardly out of it. */
+export const isFoeInSight = (foe: Foe, run: Run): boolean =>
+  isInSight(foe, run, nearOf(run) > 0 && foe.mood === "windup" ? DRAWS_BACK : 0)
 
 /** Whoever comes into sight looks for so long first: by then the camera has come too. */
 export const LOOKS_STEPS = 30
 
 /** To be called in every step, for each foe. */
 export const lookAtHero = (foe: Foe, run: Run) => {
-  foe.looks = isInSight(foe, run) ? Math.max(0, foe.looks - 1) : LOOKS_STEPS
+  foe.looks = isFoeInSight(foe, run) ? Math.max(0, foe.looks - 1) : LOOKS_STEPS
 }
 
 /** Whether it has been in sight for a while, and so may wind up, or strike after that. */

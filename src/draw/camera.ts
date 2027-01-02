@@ -3,7 +3,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, type Grid } from "@/src/sim/grid"
 import type { Screen } from "@/src/sim/rooms/template"
 import { isWon } from "@/src/sim/room"
-import { isInSight, type Near, nearOf } from "@/src/sim/sight"
+import { isFoeInSight, isInSight, type Near, nearOf } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./size"
@@ -424,7 +424,7 @@ export const createCamera = () => {
     const closer = isOneScreen && inside.length > 0 ? traps : free
     const [least, most] = isLords ? lords : [Math.min(fight, closer), closer]
     const seen = [...foes, ...(siege?.coming ?? [])].filter((foe) =>
-      isInSight(foe, run),
+      isFoeInSight(foe, run),
     )
     // What a lord sends out runs along the floor, so that is never lost.
     const hasFloor = isLords && room.height <= STAGE_HEIGHT && seen.length > 0
