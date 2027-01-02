@@ -81,6 +81,8 @@ const lastsFor = (run: Run, most: number) => {
 const fightsOnFor = (run: Run, most: number) => {
   const { foes } = run.rooms[run.at]
   run.hero.safeSteps = 0
+  // No biter lives in the first part, where hits take the least.
+  run.part = 1
   let steps = 0
   for (; !run.ending && steps < most; steps += 1) {
     if (foes.length < 2) putFoe(run, 200, { kind: "biter", isStill: false })
