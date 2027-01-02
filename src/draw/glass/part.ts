@@ -17,6 +17,7 @@ import {
   type Painting,
   type Pieces,
 } from "./paintPart"
+import { ahead } from "./ahead"
 import PartWorker from "./partWorker?worker&inline"
 import { createThread } from "./thread"
 import { createNear } from "./near"
@@ -98,7 +99,7 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
 }
 
 /** Every picture is painted once, however many times it is shown. */
-const preloader = createPreloader(makeTextures)
+const preloader = createPreloader(makeTextures, undefined, ahead)
 
 /** So many pixels are large. */
 const LARGE = 200_000
@@ -182,14 +183,12 @@ export const preloadGlass = (
 }
 
 /**
- * Says of pictures that they won't be needed for long. They are painted all the same, but
- * wait packed: to unpack one takes a frame or two.
+ * Says of pictures that they won't be needed for long. What isn't painted yet won't be, and
+ * the others wait packed: to unpack one takes a frame or two.
  */
 export const restGlass = (pictures: readonly Glass[]) => {
-  for (const glass of pictures) {
-    lasting.delete(glass)
-    resting.add(glass)
-  }
+  for (const glass of pictures) lasting.delete(glass)
+  for (const glass of preloader.drop(pictures)) resting.add(glass)
 }
 
 /** Calls back as soon as a picture is painted, for those who cut it up. */
@@ -197,11 +196,11 @@ export const onPainted = (glass: Glass, show: (textures: Textures) => void) =>
   preloader.want(glass, show)
 
 /**
- * What this may take of a frame: more on a page, as little else goes on. In a run,
- * what isn't seen yet mustn't be felt. Most pictures are far smaller than a megabyte.
+ * What this may take of a frame: more on a page, as little else goes on. What isn't seen
+ * yet mustn't be felt. Most pictures are far smaller than a megabyte.
  */
 const WORK = {
-  page: { ms: 9, mostSent: 3e6 },
+  page: { ms: 9, unseenMs: 3, mostSent: 3e6 },
   run: { ms: 3, unseenMs: 1, mostSent: 5e5 },
 } satisfies Record<string, Work>
 
@@ -213,7 +212,11 @@ export const paintAhead = (to: Renderer, during: keyof typeof WORK) => {
   renderer = to
   const most = WORK[during]
   // Glows are soon made, and a warning needs them.
-  makeHalosAhead(to, { ...most, ms: most.ms / 2 })
+  makeHalosAhead(to, {
+    ...most,
+    ms: most.ms / 2,
+    unseenMs: most.unseenMs / 2,
+  })
   preloader.work(most)
   near.send(most.mostSent)
   packNext()

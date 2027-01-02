@@ -4,7 +4,9 @@ import type { CandleName } from "@/src/sim/candles"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { goDeeper, onward } from "@/src/sim/descent"
 import { giveFind } from "@/src/sim/finds/bag"
+import { putThing } from "@/src/sim/finds/harm"
 import { freshSpell } from "@/src/sim/conjure"
+import { craftIn } from "@/src/sim/craft"
 import { hurtHero, hurtFoe } from "@/src/sim/hurt"
 import { createLore, GIFTS, type Lore } from "@/src/sim/hidden/lore"
 import { NEXT_DOOR } from "@/src/sim/hidden/names"
@@ -197,6 +199,20 @@ describe("the next part", () => {
     expect(next.passing).toBe(null)
   })
 
+  it("is reached by whoever a candle strikes on the way out", () => {
+    const run = runAt(0, { candles: ["backtalker"] })
+    beatLord(run)
+    walkOn(run)
+    const { hero, candles } = run
+    Object.assign(hero, { health: 1, safeSteps: 0 })
+    expect(candles.at).toBe(run.at)
+    // Its light comes last in a step, after the one that led out of the hall.
+    hurtHero(run, 50, hero.x, { candle: "backtalker" })
+    playUntil(run, () => onward(run) !== run)
+    expect(run.ending).toBe(null)
+    expect(goDeeper(run).hero.health).toBeGreaterThan(0)
+  })
+
   it("leads on to the last one, and that to the end", () => {
     let run = runAt(0)
     for (let part = 1; part <= LAST_PART; part += 1) {
@@ -232,6 +248,53 @@ describe("the next part", () => {
     expect(next.stats).toBe(stats)
     expect(next.step).toBe(run.step)
     expect(next.began).toBe(run.step)
+  })
+
+  it("leaves the weapon as full and as fat as it was", () => {
+    const run = runAt(0)
+    run.hero.soup = 3
+    craftIn(run.hero, "dachshund").size = 2
+    craftIn(run.hero, "dachshund").hunger = 5
+    const { hero } = goDeeper(run)
+    expect(hero.soup).toBe(3)
+    expect(craftIn(hero, "dachshund").size).toBe(2)
+  })
+
+  it("leaves what flew from the weapon behind", () => {
+    const run = runAt(0)
+    run.stats.way = "windupKey"
+    craftIn(run.hero, "windupKey").whirs.push({ foe: 1 } as never)
+    const { hero } = goDeeper(run)
+    expect(craftIn(hero, "windupKey").whirs).toEqual([])
+  })
+
+  it("has the late guests come along, and nothing else that stood there", () => {
+    const run = runAt(0)
+    giveFind(run, "guestBook")
+    // Far from where the next part begins.
+    const [x, y] = [3 * SCREEN_WIDTH, 0]
+    putThing(run, { find: "guestBook", kind: "biter", x, y, lasts: 900 })
+    putThing(run, { find: "pickledBees", x, y, lasts: 900 })
+    const next = goDeeper(run)
+    play(next, {}, 1)
+    const [guest, ...others] = next.finds.things
+    expect(others).toEqual([])
+    expect(guest).toMatchObject({ find: "guestBook", kind: "biter" })
+    const far = Math.hypot(guest.x - next.hero.x, guest.y - next.hero.y)
+    expect(far).toBeLessThan(2 * next.hero.height)
+  })
+
+  it("makes the mirror whole that cracked in the last room", () => {
+    const run = runAt(0)
+    run.spell = { ...freshSpell("takeItBack"), cracks: 2 }
+    run.pocket = null
+    expect(goDeeper(run).spell).toEqual(freshSpell("takeItBack"))
+  })
+
+  it("lets nobody in the next part fly on for who was hit in this one", () => {
+    const run = runAt(0)
+    run.gear.powers.flights.push({ foe: 1, to: 2, steps: 0, struck: [1] })
+    expect(goDeeper(run).gear.powers.flights).toEqual([])
   })
 
   it("keeps what was found out about hidden rooms, and who came along", () => {
