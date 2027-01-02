@@ -10,7 +10,7 @@ each area hold. A bot dodges better than a player, so trust what differs between
 Nearly every room had one of each of the area's six monsters. Now a room has up to three kinds that go together, and the next room has those met
 least so far. A wave is one kind and a mate. The first rooms are small, the last ones full.
 
-![Before: all six kinds at once. Now: one that pounces, one that flies](../shots/play-late/heap-before-now.jpg)
+![Before: a room with all six kinds. Now: one that pounces, one that flies](../shots/play-late/heap-before-now.jpg)
 
 | Area | Monsters in a castle | Kinds in a fight | Gold of the monsters |
 | ---- | -------------------- | ---------------- | -------------------- |
