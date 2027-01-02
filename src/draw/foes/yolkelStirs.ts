@@ -134,7 +134,7 @@ const strains = ({ foe }: Moment): Pose => {
   const shakes = Math.sin(moodSteps * 1.7) * part
   return {
     yolk: { tall: part * 0.12, x: shakes * 1.4 },
-    shine: { tall: part * 0.25, wide: part * 0.5 },
+    shine: { tall: part * 0.5, wide: part * 1.1 },
     cap: { y: -part * 8, turn: shakes * 0.07 },
     nearWing: { turn: Math.sin(moodSteps * 1.3) * 0.16 },
     farWing: { turn: Math.sin(moodSteps * 1.3 + 1) * 0.16 },
@@ -144,8 +144,8 @@ const strains = ({ foe }: Moment): Pose => {
 /** It leans the way that it flies, with a streak of its yolk behind it. */
 const flies = ({ foe: { moodSteps }, ahead, down }: Moment): Pose => {
   const speed = Math.hypot(ahead, down)
-  const begins = Math.max(0, 1.3 - moodSteps / 8)
-  const falls = Math.max(0, down / FAST - 0.5) * 1.4
+  const begins = Math.max(0, 1.7 - moodSteps / 7)
+  const falls = Math.max(0, down / FAST - 0.35) * 1.5
   const long = Math.min(1, (moodSteps * speed) / STREAK)
   const streak = Math.min(1, Math.max(begins, falls)) * long
   const flaps = Math.sin(moodSteps * 1.1)

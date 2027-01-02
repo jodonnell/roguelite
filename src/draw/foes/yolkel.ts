@@ -25,8 +25,8 @@ const speck = (x: number, y: number, r: number) =>
 const leg = (color: string): Glass => [
   {
     points: [
-      -5, -6, 5, -6, 5, 8, 14, 8, 23, 12, 25, 18, 20, 21, -9, 21, -12, 17, -6,
-      9,
+      -5, -6, 5, -6, 5, 11, 14, 12, 23, 16, 25, 22, 20, 25, -9, 25, -12, 21, -6,
+      12,
     ],
     colors: [color],
     light: 1.2,
@@ -35,8 +35,8 @@ const leg = (color: string): Glass => [
       ...yolky,
       round: 8,
       strokes: [
-        line([10, 13, 12, 21], 2.4, { strength: 0.7 }),
-        line([2, 13, 2, 21], 2.4, { strength: 0.7 }),
+        line([10, 17, 12, 25], 2.4, { strength: 0.7 }),
+        line([2, 17, 2, 25], 2.4, { strength: 0.7 }),
       ],
     },
   },
@@ -82,10 +82,10 @@ const mouth = (a: number, b: number): Glass => [
     light: 0.4,
     outer: 2.4,
     painted: {
-      deep: NIGHT,
-      high: "#4a1c4a",
-      relief: 0.3,
-      strokes: [spot(round(0, b * 0.6, a * 0.55, b * 0.35), YOLK_DEEP)],
+      strokes: [
+        spot(round(0, 0, a * 1.1, b * 1.1), NIGHT),
+        spot(round(0, b * 0.6, a * 0.55, b * 0.35), "#e0603a"),
+      ],
     },
   }),
 ]
@@ -114,7 +114,7 @@ const on = (x: number, y: number) => ({ on: "egg", at: [x, y] }) as const
 
 /** An egg that couldn't wait: its legs are out, and its shell is its helmet. */
 export const yolkel: FoeGlass = {
-  scale: 0.73,
+  scale: 0.7,
   gives: 0.5,
   tells: true,
   parts: {
@@ -142,10 +142,10 @@ export const yolkel: FoeGlass = {
         },
       ],
     },
-    farLeg: { at: [14, -21], glass: leg("#e8901c") },
-    nearLeg: { at: [-11, -21], glass: leg(YOLK) },
+    farLeg: { at: [14, -25], glass: leg("#e8901c") },
+    nearLeg: { at: [-11, -25], glass: leg(YOLK) },
     egg: {
-      at: [0, -14],
+      at: [0, -18],
       // The lower half of its shell, broken all around.
       glass: [
         {
@@ -185,12 +185,26 @@ export const yolkel: FoeGlass = {
             -18, 31, 2, 0, 7,
           ],
           colors: [YOLK],
-          light: 1.3,
+          light: 1.16,
           outer: 5,
           painted: {
             ...yolky,
             round: 20,
-            strokes: [wash([-20, -6, 0, -2, 20, -6], 12, 0.5, YOLK_DEEP)],
+            strokes: [
+              wash([-20, -6, 0, -2, 20, -6], 12, 0.5, YOLK_DEEP),
+              wash([-25, -14, -27, -32, -20, -48], 7, 0.55, YOLK_DEEP),
+              line([24, -50, 29, -36, 28, -16], 4, {
+                paint: "light",
+                strength: 0.75,
+              }),
+              line([-15, -14, -12, -20, -14, -25], 2.6, {
+                paint: YOLK_DEEP,
+                strength: 0.5,
+              }),
+              // Its lids, which are only seen while its eyes are shut.
+              line([-18, -35, -9, -30, 0, -35], 3.6, { paint: YOLK_DEEP }),
+              line([9, -35, 18, -30, 27, -35], 3.6, { paint: YOLK_DEEP }),
+            ],
           },
         },
       ],
@@ -294,7 +308,7 @@ export const yolkel: FoeGlass = {
         smear: HIDDEN,
         shine: HIDDEN,
         ...rises(0.12),
-        egg: { y: 1, tall: 0.14, wide: -0.13 },
+        egg: { y: 4, tall: 0.11, wide: -0.11 },
         cap: { y: 2 },
         ...wings(0.1),
         ...stands(-5, -0.15, 0.35),
@@ -324,7 +338,7 @@ export const yolkel: FoeGlass = {
         smear: HIDDEN,
         shine: HIDDEN,
         ...rises(0.25),
-        egg: { y: -4, tall: 0.06, wide: -0.06 },
+        egg: { y: 0, tall: 0.06, wide: -0.06 },
         cap: { y: -9, turn: -0.1 },
         ...wings(2.5),
         farLeg: { x: -2, tall: 0.3, wide: 0.4 },
@@ -400,7 +414,7 @@ export const yolkel: FoeGlass = {
         smear: HIDDEN,
         shine: HIDDEN,
         ...rises(-0.3),
-        egg: { y: 11, tall: -0.05, wide: 0.05 },
+        egg: { y: 14, tall: -0.05, wide: 0.05 },
         cap: { y: 21 },
         ...wings(0),
         ...stands(-2, 0.7),
@@ -424,7 +438,7 @@ function windsUp(id: number): FoeGlass["poses"][string] {
       ...rises(0.16),
       egg: { y: -4, tall: 0.06, wide: -0.05, turn: -0.06 },
       cap: { y: -9, turn: -0.14 },
-      ...wings(0.7),
+      ...wings(0.5),
       ...stands(-1, -0.08),
     },
     steps: 4,
@@ -453,7 +467,7 @@ function windsUp(id: number): FoeGlass["poses"][string] {
         pose: {
           smear: HIDDEN,
           ...rises(1.05, { turn: 0.06, wide: -0.1 }),
-          shine: { tall: -0.45, wide: 0.25 },
+          shine: { tall: -0.4, wide: 0.5 },
           egg: { y: -1, wide: 0.06 },
           cap: { x: 7, y: -59, turn: 0.1 },
           ...wings(2.15),

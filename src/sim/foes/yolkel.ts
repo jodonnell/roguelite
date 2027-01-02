@@ -33,7 +33,7 @@ const CLOSES = 3
 /** How far it stands out of its shell. */
 const STANDS_OUT = 46
 /** And how far its wings do, to each side. */
-const ARMS = 8
+const ARMS = 12
 const REST_STEPS = 64
 const UP = 17
 const MOST_ACROSS = 17
@@ -108,8 +108,8 @@ const fly = (foe: Foe, { hero }: Run) => {
 export const yolkel: FoeKind = {
   name: "Yolkel",
   mark: "Y",
-  width: 60,
-  height: 70,
+  width: 54,
+  height: 68,
   health: 8,
   weight: 0.6,
   touch: 7,
