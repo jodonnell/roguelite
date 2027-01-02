@@ -1,3 +1,4 @@
+import { ATTACKS, LETS_GO } from "@/src/sim/foes/stenotaphAttacks"
 import { creep, type Ease, easeIn, easeOut, overshoot, thump } from "../pose"
 import type { FoeGlass } from "./figure"
 
@@ -191,6 +192,101 @@ const WRITES: Pose = {
   nearBrow: { y: 2 },
 }
 
+/*
+ * How each blow ends. He lets go a few steps before it counts, so that his pen is there
+ * when it does, and when all stands still for a moment because it has hit.
+ */
+const CROSSES: Pose = {
+  ...holds({
+    near: [1.35, 1.45, 0.2],
+    far: [-1.9, -2.5],
+    pen: -0.2,
+    size: -0.14,
+  }),
+  ...CROSS,
+  all: { turn: 0.04, tall: -0.05 },
+  slab: { y: 4, x: 20, turn: 0.13 },
+  hood: { x: 8, y: 6 },
+}
+const CROSSES_BACK: Pose = {
+  ...holds({
+    near: [1.9, 2.2, 0.2],
+    far: [-1.1, -1.5],
+    pen: -1.1,
+    size: -0.14,
+  }),
+  ...CROSS,
+  all: { turn: 0.05 },
+  slab: { y: -18, x: 16, turn: 0.07 },
+  hood: { x: 8 },
+}
+/** Over the top, and only then along the floor: else its nib would dig itself in. */
+const MOWS_OVER: Pose = {
+  ...holds({
+    near: [1.9, 2.9],
+    far: [-1.6, -2],
+    pen: -1.5,
+    size: -0.5,
+  }),
+  ...CROSS,
+  all: { tall: -0.06, wide: 0.03 },
+  slab: { y: 6, x: 10, turn: 0.08 },
+  hood: { x: 9, y: 5 },
+  nearFoot: { x: 26 },
+  farFoot: { x: -24 },
+}
+const MOWS: Pose = {
+  ...holds({
+    near: [1.45, 1.52, 0.2],
+    far: [-1.7, -2.1],
+    pen: -0.14,
+    size: -0.1,
+  }),
+  ...CROSS,
+  all: { tall: -0.12, wide: 0.07 },
+  slab: { y: 24, x: 20, turn: 0.13 },
+  hood: { x: 9, y: 5 },
+  nearFoot: { x: 26 },
+  farFoot: { x: -24 },
+}
+const SLASHES: Pose = {
+  ...holds({
+    near: [1.6, 1.68, 0.2],
+    far: [-1.6, -1.9, 0.1],
+    pen: -0.2,
+    size: -0.1,
+  }),
+  ...CROSS,
+  slab: { y: -14, x: 14, turn: 0.05 },
+  hood: { x: 9 },
+}
+const DOTS: Pose = {
+  ...holds({
+    near: [1.25, 1.0, 0.15],
+    far: [-0.7, -0.2],
+    pen: -1.3,
+    size: 0,
+  }),
+  ...CROSS,
+  all: { tall: -0.13, wide: 0.07 },
+  slab: { y: 26, turn: 0.05 },
+  hood: { y: 12 },
+}
+const SPREADS: Pose = {
+  ...holds({
+    near: [1, 0.85, 0.2],
+    far: [-0.9, -0.3, 0.2],
+    pen: -0.35,
+    size: -0.1,
+  }),
+  ...CROSS,
+  all: { tall: -0.1, wide: 0.06 },
+  slab: { y: 24 },
+  hood: { y: 10 },
+}
+const letsGo = (attack: string, pose: Pose, steps = LETS_GO) =>
+  later(ATTACKS[attack].windupSteps - steps, pose, 4, easeIn)
+
 export const poses: Poses = {
   idle: key(READY, 14),
   "idle wake": key({ ...WRITES, hood: { y: 11, turn: 0.07 } }, 16),
@@ -352,9 +448,9 @@ export const poses: Poses = {
     ...key(
       {
         ...holds({
-          near: [3.0, 3.1, 0.2],
+          near: [3.2, 3.3, 0.2],
           far: [-2.7, -2.9, 0.2],
-          pen: -1.5,
+          pen: -1.68,
         }),
         ...AGHAST,
         all: { ...LIES.all, tall: 0.1 },
@@ -367,7 +463,7 @@ export const poses: Poses = {
       later(
         6,
         {
-          ...holds({ near: [3.0, 3.1], far: [-2.3, -1.9], pen: -1.5 }),
+          ...holds({ near: [3.25, 3.3], far: [-2.3, -1.9], pen: -1.68 }),
           ...AGHAST,
           ...LIES,
           slab: { y: 26, tall: -0.06, wide: 0.05 },
@@ -381,7 +477,7 @@ export const poses: Poses = {
   },
   "rest flop": key(
     {
-      ...holds({ near: [2.95, 3.05], far: [-2.5, -3.3], pen: -1.5 }),
+      ...holds({ near: [3.25, 3.3], far: [-2.5, -3.3], pen: -1.68 }),
       ...WEARY,
       ...LIES,
       plate: { turn: 0.16 },
@@ -393,44 +489,11 @@ export const poses: Poses = {
   "windup cross": winds(
     later(STARTS, raises(0.5), 20),
     later(30, raises(0.9), 28, creep),
-    later(60, raises(1.3, -2.25), 10),
+    later(60, raises(1.3, -2.25), 8),
+    letsGo("cross", CROSSES),
   ),
-  // Down with all of his feather, and up again: two strokes.
-  "strike cross": {
-    ...key(
-      {
-        ...holds({
-          near: [1.35, 1.45, 0.2],
-          far: [-1.9, -2.5],
-          pen: -0.2,
-          size: -0.14,
-        }),
-        ...CROSS,
-        all: { turn: 0.04, tall: -0.05 },
-        slab: { y: 4, x: 20, turn: 0.13 },
-        hood: { x: 8, y: 6 },
-      },
-      3,
-    ),
-    next: [
-      later(
-        6,
-        {
-          ...holds({
-            near: [1.9, 2.2, 0.2],
-            far: [-1.1, -1.5],
-            pen: -1.1,
-            size: -0.14,
-          }),
-          ...CROSS,
-          all: { turn: 0.05 },
-          slab: { y: -18, x: 16, turn: 0.07 },
-          hood: { x: 8 },
-        },
-        4,
-      ),
-    ],
-  },
+  // It has come down already as the blow counts, and goes up again: two strokes.
+  "strike cross": { ...key(CROSSES, 3), next: [later(6, CROSSES_BACK, 4)] },
   // The stroke was too much for him: he hangs on his pen, which is stuck.
   "rest cross": {
     ...key(
@@ -455,67 +518,18 @@ export const poses: Poses = {
   "windup rule low": winds(
     later(STARTS, scythes(0.5), 18),
     later(27, scythes(0.85), 26, creep),
-    later(54, scythes(1.3), 10),
+    later(54, scythes(1.3), 7),
+    later(ATTACKS.rule.windupSteps - LETS_GO - 2, MOWS_OVER, 3),
+    letsGo("rule", MOWS, 3),
   ),
-  // Over the top, and only then down along the floor: else its nib would dig itself in.
-  "strike rule low": {
-    ...key(
-      {
-        ...holds({
-          near: [1.5, 2.3],
-          far: [-1.6, -2],
-          pen: -1.1,
-          size: -0.2,
-        }),
-        ...CROSS,
-        all: { tall: -0.06, wide: 0.03 },
-        slab: { y: 6, x: 10, turn: 0.08 },
-        hood: { x: 9, y: 5 },
-        nearFoot: { x: 26 },
-        farFoot: { x: -24 },
-      },
-      2,
-    ),
-    next: [
-      later(
-        2,
-        {
-          ...holds({
-            near: [1.45, 1.52, 0.2],
-            far: [-1.7, -2.1],
-            pen: -0.14,
-            size: -0.1,
-          }),
-          ...CROSS,
-          all: { tall: -0.12, wide: 0.07 },
-          slab: { y: 24, x: 20, turn: 0.13 },
-          hood: { x: 9, y: 5 },
-          nearFoot: { x: 26 },
-          farFoot: { x: -24 },
-        },
-        3,
-      ),
-    ],
-  },
+  "strike rule low": key(MOWS, 3),
   "windup rule high": winds(
     later(STARTS, levels(0.5), 18),
     later(27, levels(0.85), 26, creep),
-    later(54, levels(1.3), 10),
+    later(54, levels(1.3), 7),
+    letsGo("rule", SLASHES),
   ),
-  "strike rule high": key(
-    {
-      ...holds({
-        near: [1.6, 1.68, 0.2],
-        far: [-1.6, -1.9, 0.1],
-        pen: -0.2,
-        size: -0.1,
-      }),
-      ...CROSS,
-      slab: { y: -14, x: 14, turn: 0.05 },
-      hood: { x: 9 },
-    },
-    4,
-  ),
+  "strike rule high": key(SLASHES, 3),
   "rest rule low": {
     ...key({ ...SLUMPS, slab: { y: 26, x: 12, turn: 0.13 } }, 9),
     next: [later(32, READY, 10)],
@@ -619,22 +633,9 @@ export const poses: Poses = {
       30,
       creep,
     ),
+    letsGo("stop", DOTS),
   ),
-  "strike stop": key(
-    {
-      ...holds({
-        near: [1.25, 1.0, 0.15],
-        far: [-0.7, -0.2],
-        pen: -1.3,
-        size: 0,
-      }),
-      ...CROSS,
-      all: { tall: -0.13, wide: 0.07 },
-      slab: { y: 26, turn: 0.05 },
-      hood: { y: 12 },
-    },
-    4,
-  ),
+  "strike stop": key(DOTS, 3),
   // Both arms go wide, over the whole page.
   "windup stays": winds(
     later(
@@ -666,20 +667,7 @@ export const poses: Poses = {
       46,
       creep,
     ),
+    letsGo("stays", SPREADS),
   ),
-  "strike stays": key(
-    {
-      ...holds({
-        near: [1, 0.85, 0.2],
-        far: [-0.9, -0.3, 0.2],
-        pen: -0.35,
-        size: -0.1,
-      }),
-      ...CROSS,
-      all: { tall: -0.1, wide: 0.06 },
-      slab: { y: 24 },
-      hood: { y: 10 },
-    },
-    4,
-  ),
+  "strike stays": key(SPREADS, 3),
 }

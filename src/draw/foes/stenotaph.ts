@@ -1,6 +1,10 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { stepsToStrike } from "@/src/sim/foes/stenotaph"
-import { FLIGHT_STEPS, LAST_SIGN, ruleOf } from "@/src/sim/foes/stenotaphAttacks"
+import {
+  FLIGHT_STEPS,
+  LAST_SIGN,
+  ruleOf,
+} from "@/src/sim/foes/stenotaphAttacks"
 import { CAUGHT_STEPS, isCaught } from "@/src/sim/foes/stenotaphMind"
 import { clamp01, smooth } from "../between"
 import { easeOut } from "../pose"
@@ -307,9 +311,8 @@ export const stenotaph: FoeGlass = {
     const isLying = attack === "flop" && mood === "rest"
     // He strikes, and it is gone before one has seen it.
     const isSwept =
-      mood === "strike" &&
       (attack === "cross" || attack === "rule") &&
-      moodSteps <= 3
+      (mood === "strike" ? moodSteps <= 2 : stepsToStrike(foe) <= 2)
     const isHigh = attack === "rule" && ruleOf(foe) === "high"
     const falls =
       attack === "stamp" && mood === "strike"

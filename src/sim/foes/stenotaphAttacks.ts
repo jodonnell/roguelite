@@ -19,6 +19,8 @@ export type Attack = Readonly<{
 
 /** So long before each of his blows his spectacles fall back onto his nose. */
 export const LAST_SIGN = 12
+/** And so long before it he lets go: his arm is there as the blow counts. */
+export const LETS_GO = 4
 
 /* The stamp: he comes down where the hero was. */
 export const FLIGHT_STEPS = 44
@@ -250,11 +252,11 @@ const REACHES: Readonly<Record<string, readonly Reach[]>> = {
     [-320, 240, 100, 340],
     [-190, 130, 340, 700],
   ],
-  "strike cross": [[-205, 480, 0, 390]],
+  "strike cross": [[-205, 500, 0, 390]],
   "windup rule low": [[-525, 240, 0, 340]],
   "strike rule low": [[-235, 550, 0, 330]],
   "windup rule high": [[-235, 260, 100, 480]],
-  "strike rule high": [[-235, 510, 60, 495]],
+  "strike rule high": [[-235, 510, 60, 540]],
   "windup reads": [[-250, 245, 0, 420]],
   "strike reads": [[-205, 245, 0, 425]],
   "windup stop": [
@@ -266,7 +268,7 @@ const REACHES: Readonly<Record<string, readonly Reach[]>> = {
   "strike stays": [[-280, 525, 0, 330]],
   "rest caught": [[-300, 190, 0, 365]],
   "rest stamp": [[-165, 255, 0, 385]],
-  "rest cross": [[-185, 385, 0, 350]],
+  "rest cross": [[-185, 400, 0, 350]],
   "rest stop": [[-205, 350, 0, 300]],
   "rest stays": [[-220, 415, 0, 300]],
   "rest rule low": [[-230, 475, 0, 310]],
@@ -278,13 +280,18 @@ const DROPS_IN = 12
 /** The arm that lies before him on the floor. */
 const LYING_ARM: Reach = [LIES.far, 410, 0, 130]
 
+const hasLetGo = ({ attack, moodSteps }: Foe) =>
+  moodSteps >= (ATTACKS[attack]?.windupSteps ?? Infinity) - LETS_GO - 1
+
 const reachesOf = (foe: Foe): readonly Reach[] => {
   const { mood, attack, moodSteps } = foe
   if (isLying(foe)) return [LYING_ARM]
   const isCaught = attack === "caught"
   if (mood === "rest" && !isCaught && moodSteps >= DROPS_IN) return REACHES.rest
   const line = attack === "rule" ? ` ${ruleOf(foe)}` : ""
-  return REACHES[`${mood} ${attack}${line}`] ?? REACHES[mood] ?? []
+  const reach = REACHES[`${mood} ${attack}${line}`] ?? REACHES[mood] ?? []
+  if (mood !== "windup" || !hasLetGo(foe)) return reach
+  return [...reach, ...(REACHES[`strike ${attack}${line}`] ?? [])]
 }
 
 const partOf = ({ x, y, facing }: Foe, reach: Reach): Part => {
