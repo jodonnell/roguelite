@@ -32,4 +32,5 @@ Films: `npm run film huffkin-` has each of his attacks in his hall.
 - His sounds follow the new moves, and end with the same hiccup. I measured how loud they are, and didn't listen to them.
 - Skylark and pogo changed his outline much already, and are about as they were in that. Under the umbrella the blows are hers.
 - Shared with Dame Treble, and changed: how far apart the two stand (14 more), and the look of the rope.
-- Seen, and left: red rings and arrows of her falling notes, and the red strip where she lands. Those are hers.
+- Tried together with `claude/anim-treble` as it was at 07:13 UTC: no clash, and they look like one pair. Once both are in,
+  nothing uses `DANGER` in `src/draw/duet.ts` any more, and lint stops there until that line is deleted.
