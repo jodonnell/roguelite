@@ -177,7 +177,7 @@ export const skylurk: FoeKind = {
   mark: "K",
   width: WIDTH,
   height: HEIGHT,
-  health: 42,
+  health: 46,
   weight: 2.4,
   touch: 18,
   flies: true,

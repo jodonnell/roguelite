@@ -159,7 +159,7 @@ export const overdue: FoeKind = {
   mark: "v",
   width: 280,
   height: 122,
-  health: 46,
+  health: 50,
   weight: 0.8,
   touch: 22,
   isEager: true,

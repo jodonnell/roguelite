@@ -118,7 +118,7 @@ export const sockdolager: FoeKind = {
   mark: "O",
   width: 352,
   height: 156,
-  health: 38,
+  health: 42,
   weight: 1.1,
   touch: 10,
   flies: true,

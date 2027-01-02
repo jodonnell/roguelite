@@ -169,7 +169,7 @@ export const circumspect: FoeKind = {
   mark: "A",
   width: 138,
   height: 322,
-  health: 34,
+  health: 42,
   weight: 1.3,
   touch: 12,
   gold: 15,

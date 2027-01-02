@@ -133,7 +133,7 @@ export const dandelord: FoeKind = {
   mark: "z",
   width: 180,
   height: 240,
-  health: 34,
+  health: 38,
   weight: 0.9,
   touch: 9,
   flies: true,

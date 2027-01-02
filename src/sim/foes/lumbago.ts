@@ -165,7 +165,7 @@ export const lumbago: FoeKind = {
   mark: "a",
   width: WIDTH,
   height: HEIGHT,
-  health: 62,
+  health: 66,
   weight: 1.7,
   touch: 0,
   parts: partsOf,

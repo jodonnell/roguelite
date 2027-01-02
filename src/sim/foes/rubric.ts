@@ -201,7 +201,7 @@ export const rubric: FoeKind = {
   mark: "e",
   width: 230,
   height: HEIGHT,
-  health: 42,
+  health: 48,
   weight: 1.6,
   touch: 13,
   gold: 15,
