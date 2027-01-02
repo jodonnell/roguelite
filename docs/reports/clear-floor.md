@@ -15,9 +15,8 @@ fails if anything that hurts lies still on the floor for more than half a second
 | Duet | | left alone: what is planted there hurts nobody | 78 % won |
 | Nanny Drip | drips burn 2.5 s | 0.4 s | not measured |
 
-Health is per fight, over 216 fights. Lords had 27 fights each, so a few per cent there are luck.
+Health is per fight, over 216 fights. Lords had 27 each, so a few per cent there are luck.
 Top before, below now: the wave on its way, the floor right after it, and a page that lands.
-
 ![Enemies, before and now](../shots/clear-floor/foes.jpg)
 
 ## The hero's own fire and spills
@@ -36,6 +35,5 @@ twice as much), stolen fire 3.5 â†’ 2 s (5 a bite, was 3), Careless Match 2.8 â†
 
 - The crowned Dandelord's weeds still hurt for 1.4 s. The test lets that one off in `LATER`: with 150 for 205 in their
   `lasts` it can go from there. That is the champions' job, as is an old comment on burning floors in `champions/puddlewick.ts`.
-- The test doesn't play the lords' ideas, only their fights.
 - Without its splinters, the `player` bot takes off 98 % of a Tollcrab that it doesn't know. `stand-crab` has that fight now.
-- `npm run film floor-` shows all of this in motion.
+- The test doesn't play the lords' ideas, only their fights. `npm run film floor-` shows all of this in motion.
