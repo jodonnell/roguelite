@@ -109,3 +109,22 @@ export const includeRibbon = (
   if (size < LEAST) return
   for (const { x, y } of points) include(edges, at, x, y, half * size)
 }
+
+/** The same for a broad one, such as half a coat: its end is cut straight, and isn't round. */
+export const includeBroad = (
+  edges: Edges,
+  points: readonly PointData[],
+  half: number,
+  at: Matrix,
+) => {
+  const size = sizeAt(at)
+  if (size < LEAST) return
+  points.forEach(({ x, y }, i) => {
+    const from = points[Math.max(0, i - 1)]
+    const to = points[Math.min(points.length - 1, i + 1)]
+    const [aside, down] = [to.x - from.x, to.y - from.y]
+    const part = half / (Math.hypot(aside, down) || 1)
+    for (const side of [part, -part])
+      include(edges, at, x - down * side, y + aside * side, 0)
+  })
+}
