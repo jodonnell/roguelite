@@ -116,7 +116,7 @@ const seat = (
     0,
   ],
   colors: [PEWTER],
-  light: 1.05,
+  light: 0.95,
   painted: {
     ...cast,
     round: 13,
@@ -135,43 +135,41 @@ const seat = (
 })
 
 /** Its back, which stands up behind the cushions: three round arches under one rail. */
-const crest = (left: number, right: number): Glass => {
+const crest = (left: number, right: number): Shape => {
   const wide = (right - left) / 3
   const leaves = [0, 1, 2].map((i) => left + wide * (i + 0.5))
-  return [
-    {
-      points: [
-        left,
-        6,
-        left,
-        -22,
-        ...leaves.flatMap((x) => [
-          x - wide * 0.36,
-          -33,
-          x,
-          -39,
-          x + wide * 0.36,
-          -33,
-        ]),
-        right,
-        -22,
-        right,
-        6,
+  return {
+    points: [
+      left,
+      -8,
+      left,
+      -38,
+      ...leaves.flatMap((x) => [
+        x - wide * 0.36,
+        -49,
+        x,
+        -55,
+        x + wide * 0.36,
+        -49,
+      ]),
+      right,
+      -38,
+      right,
+      -8,
+    ],
+    colors: [SHADED],
+    light: 0.85,
+    outer: 4.5,
+    painted: {
+      ...cast,
+      round: 8,
+      strokes: [
+        ...leaves.map((x) => spot(round(x, -44, 3.6), PEWTER_DEEP)),
+        line([left, -36, right, -36], 2.4, { width: [2.4], strength: 0.7 }),
+        wash([left, -30, right, -30], 10, 0.7),
       ],
-      colors: [SHADED],
-      light: 0.85,
-      outer: 4.5,
-      painted: {
-        ...cast,
-        round: 8,
-        strokes: [
-          ...leaves.map((x) => spot(round(x, -28, 3.6), PEWTER_DEEP)),
-          line([left, -20, right, -20], 2.4, { width: [2.4], strength: 0.7 }),
-          wash([left, -14, right, -14], 10, 0.7),
-        ],
-      },
     },
-  ]
+  }
 }
 
 /** A plump cushion with a button in its middle. */
@@ -347,23 +345,16 @@ export const pewter: FoeGlass = {
       shine: 0.35,
       glass: [streak(306, 46, 0.62), streak(238, 27, 0.5)],
     },
-    middle: { at: [0, -42], glass: [seat(-50, 50, WINDOWS)] },
-    crest: { ...on("middle", 0, -16), isBehind: true, glass: crest(-50, 50) },
+    middle: { at: [0, -42], glass: [crest(-50, 50), seat(-50, 50, WINDOWS)] },
     back: {
       ...on("middle", -46, 0),
       isBehind: true,
-      glass: [seat(-84, 8, [-60, -21]), scroll(-75, -25)],
+      glass: [crest(-66, 8), seat(-84, 8, [-60, -21]), scroll(-75, -25)],
     },
-    crestBack: { ...on("back", 0, -16), isBehind: true, glass: crest(-66, 8) },
     front: {
       ...on("middle", 46, 0),
       isBehind: true,
-      glass: [seat(-8, 68, [20, 51])],
-    },
-    crestFront: {
-      ...on("front", 0, -16),
-      isBehind: true,
-      glass: crest(-8, 54),
+      glass: [crest(-8, 54), seat(-8, 68, [20, 51])],
     },
     // A bell rope, with its tassel.
     tail: {
@@ -441,7 +432,7 @@ export const pewter: FoeGlass = {
         {
           ...on(part, x, SILL - 13),
           light: LAMPLIGHT,
-          shine: 0.5,
+          shine: 0.24,
           glass: [
             {
               points: arch(0, 10, 9, 22),
