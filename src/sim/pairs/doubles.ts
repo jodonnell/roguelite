@@ -11,8 +11,8 @@ const PLACES_STEPS = 110
 const PLACES_SPEED = 7.5
 /** So long it takes aim before the first one. */
 const SERVES_AFTER = 46
-const SPEED = 10.5
-const FASTER = 0.9
+const SPEED = 7.3
+const FASTER = 0.3
 const DAMAGE = 12
 /** It is hit from one to the other so often. */
 export const PASSES = 5
@@ -22,7 +22,7 @@ const HIGH = 2.9 * CELL
 /** The next one gets to where the chick will come. */
 const STEPS_ACROSS = 7
 const REACH = 40
-const LOST_STEPS = 130
+const LOST_STEPS = 190
 
 /** How high the chick comes by, over this floor: low and high by turns. */
 export const chickHeight = (pass: number, floor: number) =>

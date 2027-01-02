@@ -3,12 +3,13 @@ import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { FoeName } from "@/src/sim/foes"
 import type { Grid } from "@/src/sim/grid"
+import { isBentOnIt } from "@/src/sim/foes/stubborn"
 import { isRed, kindOf } from "@/src/sim/stepFoes"
 import { mix, mixColors, placeOf } from "../between"
 import { FOE_EDGE, tiredLight } from "../clear"
 import { createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
-import { createPart, createRibbon, type Part } from "../glass/part"
+import { createPart, createRibbon, type WarmPart } from "../glass/part"
 import { createSpill, type Glow } from "../glass/spill"
 import { OPEN_LIGHT } from "../open/sign"
 import type { Pressed } from "../blows/body"
@@ -154,6 +155,10 @@ const WARMING_STEPS = 9
 const DUCKS = 0.15
 /** The edge of a foe is red so much sooner than it is as bright as it gets. */
 const REDDENS = 2.5
+/** So much of the light within it is red then. The rest tells who it is. */
+const GLOWS = 0.66
+/** And so much on one that no blow stops any more, before it winds up again. */
+const SMOULDERS = 0.4
 /** How much a foe swells with every breath while it rests. */
 const PANTING = 0.035
 /** And while it sleeps. */
@@ -223,11 +228,11 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
   const ribbon = [0, ...(bends ?? [])].map((_, i) => ({ x: i, y: 0 }))
   let length = 0
   const width = bends && glass ? sizeOf(glass).height : 0
-  const shown: Part[] = []
+  const shown: WarmPart[] = []
   const faces: Record<string, Container> = {}
   const halos: Container[] = []
   const show = (one: Glass, face?: string) => {
-    let picture: Part
+    let picture: WarmPart
     if (bends) {
       const made = createRibbon(one, ribbon)
       length = made.length
@@ -382,6 +387,9 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     flash(isFlashing: boolean) {
       for (const picture of shown) picture.flash(isFlashing)
     },
+    warm(part: number) {
+      for (const picture of shown) picture.warm(part)
+    },
     /** The one glass that it is, if it can be broken. */
     brittle: (): Glass | undefined =>
       bends || part.light || part.looks ? undefined : glass,
@@ -425,6 +433,8 @@ export type FoeFigure = Readonly<{
   hit: (direction: number, isSmall?: boolean, isFlashing?: boolean) => void
   /** A blow that did little or nothing: only what guards it lights up. */
   fend: (direction: number, isFlashing: boolean) => void
+  /** A blow that it takes without giving way: it lights up, and stays as it stands. */
+  bear: (isFlashing: boolean) => void
   step: (foe: Foe, isFrozen: boolean) => void
   /** A blow presses it out of its shape, for as long as this is told. */
   press: (how: Pressed | null) => void
@@ -632,8 +642,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
 
   /** It can do no more harm, so nothing of it is red. */
   const cool = () => {
-    for (const { halos } of joints) {
-      for (const place of halos) place.visible = false
+    for (const joint of joints) {
+      joint.warm(0)
+      for (const place of joint.halos) place.visible = false
     }
   }
 
@@ -649,6 +660,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     fend(direction, isFlashing) {
       if (isFlashing) fendSteps = FEND_STEPS
       tilt.kick(direction * (facing || 1) * 0.03)
+    },
+    bear(isFlashing) {
+      if (isFlashing) flashSteps = SMALL_FLASH_STEPS
     },
     step,
     press(how) {
@@ -700,6 +714,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         pool.view.visible = pooled > 0
         pool.draw(0, 0, pooled * (1 + since * 2.3), alpha)
       }
+      // Who is hit again and again, and stays red, can't be stopped any more.
+      const isBent = !kindOf(foe.kind).isBoss && !foe.reign && isBentOnIt(foe)
+      const warmth = Math.max(heat * GLOWS, isBent ? SMOULDERS : 0)
       const isBlinking =
         foe.mood === "idle" && !foe.isAsleep && time % BLINK_EVERY < BLINK_STEPS
       for (const joint of joints) {
@@ -711,6 +728,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         )
         const isFending = fendSteps > 0 && glass.guards?.includes(joint.name)
         joint.flash(flashSteps > 0 || !!isFending)
+        joint.warm(warmth)
         joint.view.tint = isFending && flashSteps === 0 ? FENDING : 0xffffff
       }
       // It stands on its feet, or on whatever else is lowest.
@@ -721,10 +739,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       // The same edge turns red as it winds up.
       const edge = foe.isAsleep ? edged * light : edged
       const isStriking = foe.mood === "strike"
-      const pulse = isStriking ? 1 : 0.82 + 0.18 * Math.sin(time * 0.26)
       const redness = isBlamed ? 1 : Math.min(1, heat * REDDENS)
-      // An edge that is there already is bright as soon as it is red.
-      const ownShine = edge > 0 ? mix(edge, pulse, redness) : heat * pulse
+      const ownShine = edge > 0 ? edge : heat
       const shine = isBlamed ? 1 : Math.max(ownShine, opened)
       const hot = isStriking && !isBlamed ? STRIKING : WARNING
       // What it has just done matters less than that one can strike it now.

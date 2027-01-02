@@ -4,8 +4,8 @@ import type { Champion } from "./champion"
 /** Where its three drops go, from where the hero is: beyond, short, and there. */
 const DROPS = [210, -210, 0]
 const DROP_EVERY = 13
-const FLIGHT_STEPS = 60
-const GRAVITY = 0.5
+const FLIGHT_STEPS = 92
+const GRAVITY = 0.213
 
 /**
  * It spits up three great drops of wax, and where they come down the floor burns.

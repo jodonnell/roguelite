@@ -15,7 +15,7 @@ const TURNED_AT = 14
 
 /** A stone hangs loose for so long before it falls. */
 const LOOSE_STEPS = 42
-const STONE = { look: "masonry", size: 70, damage: 14, gravity: 1.1 } as const
+const STONE = { look: "masonry", size: 70, damage: 14, gravity: 0.6 } as const
 /** The ceiling is looked for this high up. If it is higher, stones come from there. */
 const CEILING = 16
 const TRIPPED_STEPS = 150
@@ -69,8 +69,8 @@ export const buttress: Champion = {
   gold: 50,
   traits: { softness: softWhenDazed },
   trick: {
-    windupSteps: 48,
-    againSteps: 34,
+    windupSteps: 56,
+    againSteps: 38,
     restSteps: 64,
     prepare(foe, _, left) {
       foe.vx *= 0.8

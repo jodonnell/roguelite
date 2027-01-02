@@ -21,7 +21,7 @@ const REST_STEPS = 56
 const STARTLED_STEPS = 132
 const FALL_ACCELERATION = 1.1
 const FALL_SPEED = 16
-const HOOT_SPEED = 9.8
+const HOOT_SPEED = 6.9
 const HOOT_DAMAGE = 14
 
 /** Where its rope is tied. */

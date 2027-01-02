@@ -20,7 +20,7 @@ const WINDUP_STEPS = 78
 /** So long before it comes, the lightning has chosen its place. */
 const SET_STEPS = 22
 /** One that is startled is struck so soon: just time enough to get away from it. */
-const STARTLED_STEPS = 34
+const STARTLED_STEPS = 42
 const STRIKE_STEPS = 14
 const GLOATS_STEPS = 74
 const STRUCK_STEPS = 140

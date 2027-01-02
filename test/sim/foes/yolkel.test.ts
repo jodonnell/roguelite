@@ -71,6 +71,7 @@ describe("the yolkel", () => {
     run.rooms[run.at].foes.push(other)
     const { health } = other
     jump(run)
+    playUntil(run, () => mood(run) === "strike")
     playUntil(run, () => mood(run) === "rest", { left: true })
     expect(other.health).toBeLessThan(health)
   })

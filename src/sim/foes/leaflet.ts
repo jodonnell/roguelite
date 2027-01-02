@@ -66,7 +66,7 @@ const burn = (foe: Foe, run: Run): boolean => {
 const leap = leapAtHero({
   noticesWithin: 900,
   idleSteps: 24,
-  windupSteps: 26,
+  windupSteps: 42,
   restSteps: 26,
   up: 14.5,
   across: 9,
