@@ -24,6 +24,14 @@ import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { creep, easeOut, overshoot } from "../pose"
 import type { HeroGlass } from "./figure"
+import { gasp, gladEye, grin } from "./life/faces"
+import {
+  foxgloveLife,
+  looksIn,
+  LOOKS_FOR,
+  skipping,
+  twirls,
+} from "./life/foxglove"
 import { darkLantern } from "./knacks/foxgloveGlass"
 import {
   aim,
@@ -51,27 +59,6 @@ const GOLD = "#e8b84a"
 const WOOD = "#8a5a34"
 /** What she puts around her eyes. */
 const SOOT = "#6a1c50"
-
-/** It hardly weighs a thing: it skips, floats, and rides on its staff. */
-const running = (stride: number): Change => {
-  const swing = Math.sin(stride)
-  const lift = Math.cos(stride)
-  const hop = Math.abs(lift)
-  return {
-    lean: 0.1,
-    y: -hop * 13,
-    bodyTurn: swing * 0.04,
-    ...hold(54, -72 - hop * 5, -1.78 + swing * 0.08),
-    farHandX: -52 + swing * 8,
-    farHandY: -74 - hop * 8,
-    nearLegX: 10 + swing * 15,
-    nearLegY: -Math.max(0, lift) * 10,
-    nearLegTurn: -swing * 0.95,
-    farLegX: -8 - swing * 15,
-    farLegY: -Math.max(0, -lift) * 10,
-    farLegTurn: swing * 0.95,
-  }
-}
 
 const THROWN_STEPS = 9
 const ARRIVED_STEPS = 13
@@ -101,7 +88,7 @@ const flung: Change = {
   tall: 0.96,
   bodyX: 8,
   bodyTurn: 0.14,
-  ...hold(34, -66, -1.95),
+  ...hold(46, -60, -1.25),
   farHandX: 70,
   farHandY: -92,
 }
@@ -202,7 +189,7 @@ const knack: Moves["knack"] = (run, clock) => {
   if (!garden || hero.move !== "free") return null
   const isRunning = hero.isGrounded && Math.abs(hero.vx) > 1
   const { nearLegX, nearLegY, nearLegTurn, farLegX, farLegY, farLegTurn } =
-    running(stride)
+    skipping(stride)
   const legs = isRunning
     ? { nearLegX, nearLegY, nearLegTurn, farLegX, farLegY, farLegTurn }
     : {}
@@ -233,12 +220,12 @@ const moves: Partial<Moves> = {
       farHandY: -48 + breath * 1.5,
     }
   },
-  running,
+  running: skipping,
   stride: 185,
   rising: {
     lean: 0.1,
     bodyTurn: 0.05,
-    ...hold(52, -98, -1.95),
+    ...hold(60, -92, -1.3),
     farHandX: -56,
     farHandY: -58,
     nearLegX: 8,
@@ -345,7 +332,7 @@ const moves: Partial<Moves> = {
         lean: -0.04,
         tall: 1.12,
         helmTurn: -0.24,
-        ...hold(16, -112, -1.55),
+        ...hold(20, -116, -1.28),
         farHandX: -62,
         farHandY: -76,
         nearLegX: 8,
@@ -390,27 +377,9 @@ const moves: Partial<Moves> = {
   },
   // The staff lies on its lantern.
   fallen: fallenWith([50, -26, -0.335], undefined, 0.34),
-  // Round goes the lantern over her head.
-  proud: (time) => ({
-    y: -Math.abs(Math.sin(time * 0.16)) * 16,
-    tall: 1.04,
-    helmTurn: -0.1,
-    ...hold(34, -132, -1.5 + Math.sin(time * 0.16) * 0.55),
-    farHandX: -58,
-    farHandY: -108 + Math.sin(time * 0.32) * 8,
-    nearLegTurn: -0.2,
-    farLegTurn: 0.35,
-  }),
-  // She looks in on her fireflies, and waves at them.
-  bored: (time) => ({
-    lean: 0.05,
-    helmTurn: -0.14,
-    helmX: 4,
-    ...hold(62, -44, -1.38 + Math.sin(time * 0.09) * 0.05),
-    farHandX: -56,
-    farHandY: -104 + Math.sin(time * 0.38) * 11,
-  }),
-  boredSteps: 120,
+  proud: twirls,
+  bored: looksIn,
+  boredSteps: LOOKS_FOR,
 }
 
 /** A freckle inside a foxglove: a dark drop with a pale rim. */
@@ -755,6 +724,69 @@ const bootOf = (color: string): Glass => [
   },
 ]
 
+const staff: Glass = [
+  {
+    // A staff with a crook, from which the lantern hangs.
+    points: [
+      -60, -5, 112, -5, 136, 0, 143, 18, 134, 35, 122, 34, 131, 18, 126, 8, 110,
+      5, -60, 5,
+    ],
+    colors: [WOOD],
+    isSharp: true,
+    outer: 4,
+    painted: {
+      high: "#ffcf8a",
+      strokes: [
+        ...between(
+          [-56, -2, 40, -1, 112, -2],
+          [-56, 2, 40, 2, 112, 2],
+          2,
+          (points) => line(points, 1.4, { strength: 0.6 }),
+        ),
+        ...[-34, -26, 58, 66].map((x) =>
+          line([x, -5, x + 5, 5], 3, { paint: LEAF_LIGHT, strength: 0.9 }),
+        ),
+      ],
+    },
+  },
+]
+/** It hangs from the crook, and swings. */
+const lantern: Glass = [
+  {
+    points: [114, 16, 114, 54, 90, 60, 72, 50, 72, 20, 90, 10],
+    colors: [GLOW],
+    light: 1.7,
+    outer: 4.5,
+    inner: 2.4,
+    cut: (_, y) => Math.floor((y - 28) / 14),
+    painted: {
+      deep: "#6cc430",
+      high: "#dcff5a",
+      strokes: (
+        [
+          [98, 28, 5],
+          [84, 40, 4],
+          [104, 46, 3.4],
+        ] as const
+      ).flatMap(([x, y, r]) => [
+        wash([x, y, x + 0.5, y], r * 2.4, 0.9, "#fffbd0"),
+        spot(round(x + 1, y, r * 0.5, r * 0.34), "#3a4a1a"),
+      ]),
+    },
+  },
+  {
+    points: [125, 17, 125, 53, 112, 57, 112, 13],
+    colors: [GOLD],
+    isSharp: true,
+    outer: 3.6,
+    painted: {
+      strokes: along([118, 18, 118, 53], 5, (x, y) =>
+        line([x - 5, y, x + 5, y], 1.8, { strength: 0.7 }),
+      ),
+    },
+  },
+]
+
 /** A witch who wears a foxglove, with fireflies in the lantern on her staff. */
 export const foxglove: HeroGlass = {
   moves,
@@ -776,6 +808,16 @@ export const foxglove: HeroGlass = {
     fierce: eyesIn("angry"),
     hurt: eyesIn("shut"),
   },
+  faces: {
+    glad: [
+      ...[-11, 12].map((x) =>
+        gladEye({ x, y: 1, size: 8, color: GLOW, high: "#fbffd0" }),
+      ),
+      ...grin,
+    ],
+    wide: [...eyesIn("wide"), ...gasp],
+  },
+  life: foxgloveLife,
   body: [
     skirt(-29, 13, 6, "#6e1c62"),
     skirt(30, 13, 6, "#6e1c62"),
@@ -839,65 +881,8 @@ export const foxglove: HeroGlass = {
       },
     },
   ],
-  weapon: [
-    {
-      // A staff with a crook, from which the lantern hangs.
-      points: [
-        -60, -5, 112, -5, 136, 0, 143, 18, 134, 35, 122, 34, 131, 18, 126, 8,
-        110, 5, -60, 5,
-      ],
-      colors: [WOOD],
-      isSharp: true,
-      outer: 4,
-      painted: {
-        high: "#ffcf8a",
-        strokes: [
-          ...between(
-            [-56, -2, 40, -1, 112, -2],
-            [-56, 2, 40, 2, 112, 2],
-            2,
-            (points) => line(points, 1.4, { strength: 0.6 }),
-          ),
-          ...[-34, -26, 58, 66].map((x) =>
-            line([x, -5, x + 5, 5], 3, { paint: LEAF_LIGHT, strength: 0.9 }),
-          ),
-        ],
-      },
-    },
-    {
-      points: [114, 16, 114, 54, 90, 60, 72, 50, 72, 20, 90, 10],
-      colors: [GLOW],
-      light: 1.7,
-      outer: 4.5,
-      inner: 2.4,
-      cut: (_, y) => Math.floor((y - 28) / 14),
-      painted: {
-        deep: "#6cc430",
-        high: "#dcff5a",
-        strokes: (
-          [
-            [98, 28, 5],
-            [84, 40, 4],
-            [104, 46, 3.4],
-          ] as const
-        ).flatMap(([x, y, r]) => [
-          wash([x, y, x + 0.5, y], r * 2.4, 0.9, "#fffbd0"),
-          spot(round(x + 1, y, r * 0.5, r * 0.34), "#3a4a1a"),
-        ]),
-      },
-    },
-    {
-      points: [125, 17, 125, 53, 112, 57, 112, 13],
-      colors: [GOLD],
-      isSharp: true,
-      outer: 3.6,
-      painted: {
-        strokes: along([118, 18, 118, 53], 5, (x, y) =>
-          line([x - 5, y, x + 5, y], 1.8, { strength: 0.7 }),
-        ),
-      },
-    },
-  ],
+  weapon: [...staff, ...lantern],
+  hangs: { glass: lantern, x: 124, y: 30, bare: staff },
   weaponLength: 143,
   glow: {
     color: "#8a3ab8",
