@@ -236,13 +236,13 @@ const flinches = (flinch: Flinch): Pose => {
   const thrown = recoil(flinch)
   const out = toss(flinch, 20)
   return {
-    body: { turn: thrown * flinch.away * 0.34, y: -out * 8 },
-    armBack: { turn: out * 1.1, wide: out * 0.4 },
-    armFront: { turn: -out * 1.1, wide: out * 0.4 },
-    footBack: { turn: -out * 0.9, wide: out * 0.3 },
-    footFront: { turn: out * 0.9, wide: out * 0.3 },
-    cap: { y: -out * 24, turn: -thrown * 0.3 },
-    tailTop: { turn: -out * 1.6 },
+    body: { turn: thrown * flinch.away * 0.2, y: -out * 3 },
+    armBack: { turn: -out * 0.5, wide: out * 0.2 },
+    armFront: { turn: out * 0.5, wide: out * 0.2 },
+    footBack: { turn: out * 0.4, wide: out * 0.2 },
+    footFront: { turn: -out * 0.4, wide: out * 0.2 },
+    cap: { y: -out * 9, turn: -thrown * 0.3 },
+    tailTop: { turn: -out * 0.2 },
     tailEnd: { turn: thrown * 0.9 },
   }
 }

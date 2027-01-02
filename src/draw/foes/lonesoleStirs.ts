@@ -232,11 +232,22 @@ const sticks = ({ moodSteps }: Foe, slant: number): Pose => {
   }
 }
 
+/** For how many steps its tongue has been in again. A blow ends its rest at once. */
+const tongueIn = new WeakMap<Foe, number>()
+const HOLDS_TONGUE = 20
+const sinceTongue = (foe: Foe): number => {
+  const since =
+    foe.mood === "rest" ? 0 : (tongueIn.get(foe) ?? HOLDS_TONGUE) + 1
+  tongueIn.set(foe, since)
+  return since
+}
+
 /** It folds like a bellows, its tongue flies out of it, and its toe goes up. */
-const flinches = (flinch: Flinch, hasTongue: boolean): Pose => {
+const flinches = (flinch: Flinch, since: number): Pose => {
   const thrown = recoil(flinch)
   const up = toss(flinch, 18)
-  const tongue = hasTongue ? 0 : Math.min(1, up * 1.5)
+  // Only as much as isn't out already.
+  const tongue = Math.min(0.75, up * 1.2, since / HOLDS_TONGUE)
   return {
     boot: { turn: flinch.away * Math.max(0, thrown) * 0.16 },
     foot: { turn: -Math.max(0, thrown) * 0.18 },
@@ -275,11 +286,10 @@ const acting = (foe: Foe, time: number, down: number, slant: number): Pose => {
 export const stirLonesole: Stirs = ({ foe, time, ahead, down }) => {
   const { since, slant } = lookAt(foe, ahead, down)
   const flinch = flinchOf(foe)
+  const inAgain = sinceTongue(foe)
   return together(
     turns(since),
     acting(foe, time, down, slant),
-    flinch && foe.mood !== "strike"
-      ? flinches(flinch, foe.mood === "rest")
-      : {},
+    flinch && foe.mood !== "strike" ? flinches(flinch, inAgain) : {},
   )
 }

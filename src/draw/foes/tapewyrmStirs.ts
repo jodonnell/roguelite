@@ -706,7 +706,7 @@ const flinches = (flinch: Flinch): Partial<Record<Name, number>> => {
     hump: drawn * 34,
     rear: drawn * 22 + thrown * flinch.away * 6,
     front: thrown * flinch.away * 14 - drawn * 10,
-    neck: thrown * 13,
+    neck: thrown * 7,
     ahead: -Math.abs(thrown) * 12,
     nod: -thrown * 0.6,
     jaw: Math.abs(thrown) * 0.7,
@@ -717,7 +717,7 @@ const flinches = (flinch: Flinch): Partial<Record<Name, number>> => {
 
 /** What sits on it loosely goes up, and comes down as it likes. */
 const rattled = (flinch: Flinch): Pose => ({
-  thimble: { y: -toss(flinch, 17) * 34, turn: -recoil(flinch, 0.3, 11) * 0.9 },
+  thimble: { y: -toss(flinch, 17) * 16, turn: -recoil(flinch, 0.3, 11) * 0.9 },
   ...Object.fromEntries(
     [1, 2, 3, 4, 5].map((i) => [
       `pin${i}`,
