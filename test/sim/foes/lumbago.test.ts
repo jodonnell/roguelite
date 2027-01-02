@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest"
-import { DARK_REACH, LIGHT_REACH, lumbago } from "@/src/sim/foes/lumbago"
+import {
+  DARK_REACH,
+  isLit,
+  LIGHT_HEIGHT,
+  LIGHT_REACH,
+  lightHalfAt,
+  lumbago,
+  WINDUP,
+} from "@/src/sim/foes/lumbago"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const ROOM = `
@@ -103,5 +111,41 @@ describe("the lumbago", () => {
     const { health } = run.hero
     playUntil(run, () => mood(run) === "rest")
     expect(run.hero.health).toBe(health)
+  })
+
+  it("gives light in a cone: wide at its feet, narrow under its shade", () => {
+    const lamp = lampOf(runIn(ROOM))
+    const beside = (aside: number, up: number) =>
+      isLit(lamp, { x: lamp.x + aside, y: lamp.y - up })
+    const nearTop = LIGHT_HEIGHT * 0.9
+    expect(beside(LIGHT_REACH * 0.9, 0)).toBe(true)
+    expect(beside(-LIGHT_REACH * 0.9, 0)).toBe(true)
+    expect(beside(LIGHT_REACH * 0.9, nearTop)).toBe(false)
+    expect(beside(lightHalfAt(nearTop) * 0.9, nearTop)).toBe(true)
+    // Nobody sits on top of a lamp to read.
+    expect(beside(0, LIGHT_HEIGHT * 1.1)).toBe(false)
+  })
+
+  it("can be hit as high as it stretches, and as deep as it bends", () => {
+    const lamp = lampOf(runIn(ROOM))
+    const topOf = () =>
+      lamp.y - Math.min(...boxesOf(lamp).map(({ top }) => top))
+    const stands = topOf()
+    Object.assign(lamp, { mood: "windup", moodSteps: WINDUP.stretches + 1 })
+    expect(topOf()).toBeGreaterThan(stands * 1.2)
+  })
+
+  it("has to rest its back now and then, while nobody is near", () => {
+    const run = runIn(ROOM)
+    const lamp = lampOf(run)
+    run.hero.x = lamp.x + 60 * CELL
+    const seen = new Set<boolean>()
+    for (let i = 0; i < 600; i += 1) {
+      lamp.hitWall = false
+      lumbago.act(lamp, run)
+      run.step += 1
+      seen.add(lamp.vx === 0)
+    }
+    expect(seen).toEqual(new Set([true, false]))
   })
 })

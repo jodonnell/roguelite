@@ -5,6 +5,7 @@ import { battledoreFilms } from "./battledore"
 import { beekeeperFilms } from "./beekeeper"
 import { belfryFilms } from "./belfry"
 import { bellFilms } from "./bellguard"
+import { biterFilms } from "./biter"
 import { blueprintScenes } from "./blueprints"
 import { bridegoneFilms } from "./bridegone"
 import { butlerflyFilms } from "./butlerfly"
@@ -13,11 +14,13 @@ import { championFilms } from "./champions"
 import { clearFloorFilms } from "./clearFloor"
 import { clearedFilms } from "./clearing"
 import { crowdFilms } from "./crowds"
+import { dandelordFilms } from "./dandelord"
 import { crumbailiffFilms } from "./crumbailiff"
 import { dangerFilms } from "./dangers"
 import { doorwardFights } from "./doorward"
 import { doorwardFilms } from "./doorwardDoors"
 import { duetFilms } from "./duet"
+import { eavesdropperFilms } from "./eavesdropper"
 import { entranceFilms } from "./entrance"
 import { fallFilms } from "./falls"
 import { farFeathers } from "./farFeathers"
@@ -26,10 +29,12 @@ import { fightScenes } from "./fights"
 import { fullFights } from "./full"
 import { firstHourFilms } from "./firstHour"
 import { witchScenes } from "./foxglove"
+import { gavelkindFilms } from "./gavelkind"
 import { gearFilms } from "./gear"
 import { grandmotherFilms } from "./grandmother"
 import { hallFilms } from "./halls"
 import { harmFilms } from "./harm"
+import { hatboaFilms } from "./hatboa"
 import { heapFilms } from "./heaps"
 import { heightsFilms } from "./heights"
 import { highFilms } from "./high"
@@ -40,20 +45,24 @@ import { dowagerFilms } from "./eiderdowager"
 import { hundredwightFilms } from "./hundredwight"
 import { hunterFilms } from "./hunter"
 import { hushpuppetFilms } from "./hushpuppet"
+import { inglecrookFilms } from "./inglecrook"
 import { insomniarchFilms } from "./insomniarch"
 import { belowStairs } from "./kitchen"
 import { leadFilms } from "./lead"
 import { lightFilms } from "./light"
+import { lonesoleFilms } from "./lonesole"
 import { looseEnds } from "./looseEnds"
 import { lordDoorFilms } from "./lordDoors"
 import { lordIdeaFilms } from "./lordIdeas"
 import { lordFilms } from "./lords"
 import { lowSecretScenes } from "./lowSecrets"
 import { luckyFilms } from "./luckyOne"
+import { lumbagoFilms } from "./lumbago"
 import { magpieFilms } from "./magpie"
 import { meetFilms } from "./meets"
 import { mendFilms } from "./mends"
 import { millerScenes } from "./miller"
+import { moonbobFilms } from "./moonbob"
 import { moveFilms } from "./moves"
 import { notarantulaFilms } from "./notarantula"
 import { openFilms } from "./open"
@@ -65,6 +74,7 @@ import { overdueFilms } from "./overdue"
 import { fortywinkFilms } from "./fortywink"
 import { pewterFilms } from "./pewter"
 import { puddlewickFilms } from "./puddlewick"
+import { rubricFilms } from "./rubric"
 import { quietFloorFilms } from "./quietFloor"
 import { quirkScenes } from "./quirks"
 import { realGameFilms } from "./realGame"
@@ -74,6 +84,7 @@ import { roofFilms } from "./roofs"
 import { signFilms } from "./signs"
 import { skylurkFilms } from "./skylurk"
 import { sloshpotFilms } from "./sloshpot"
+import { sockFilms } from "./sock"
 import { spellFilms } from "./spells"
 import type { Scene } from "./stage"
 import { stenotaphFilms } from "./stenotaph"
@@ -83,11 +94,13 @@ import { tollcrabFilms } from "./tollcrabAgain"
 import { touchFilms } from "./touch"
 import { treeFilms } from "./tree"
 import { answerFilms } from "./twoAnswers"
+import { tapewyrmFilms } from "./tapewyrm"
 import { underRoofFilms } from "./underRoof"
 import { warhorseFilms } from "./warhorse"
 import { warningFilms } from "./warnings"
 import { wayBackFilms } from "./wayBack"
 import { weightFilms } from "./weight"
+import { yolkelFilms } from "./yolkel"
 
 /** What is in them is told where they are made. */
 export type { Scene }
@@ -103,6 +116,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...beekeeperFilms,
   ...belfryFilms,
   ...belowStairs,
+  ...inglecrookFilms,
   ...blueprintScenes,
   ...bridegoneFilms,
   ...butlerflyFilms,
@@ -111,10 +125,12 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...clearFloorFilms,
   ...clearedFilms,
   ...crowdFilms,
+  ...dandelordFilms,
   ...dangerFilms,
   ...doorwardFights,
   ...doorwardFilms,
   ...duetFilms,
+  ...eavesdropperFilms,
   ...entranceFilms,
   ...crumbailiffFilms,
   ...fallFilms,
@@ -124,13 +140,17 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...fullFights,
   ...armsFilms,
   ...bellFilms,
+  ...lumbagoFilms,
   ...magpieFilms,
+  ...tapewyrmFilms,
   ...underRoofFilms,
   ...firstHourFilms,
+  ...gavelkindFilms,
   ...gearFilms,
   ...grandmotherFilms,
   ...hallFilms,
   ...harmFilms,
+  ...hatboaFilms,
   ...heapFilms,
   ...heightsFilms,
   ...highFilms,
@@ -144,6 +164,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...insomniarchFilms,
   ...leadFilms,
   ...lightFilms,
+  ...lonesoleFilms,
   ...looseEnds,
   ...lordDoorFilms,
   ...lordFilms,
@@ -153,6 +174,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...meetFilms,
   ...mendFilms,
   ...millerScenes,
+  ...moonbobFilms,
   ...moveFilms,
   ...notarantulaFilms,
   ...openFilms,
@@ -162,6 +184,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...partOneFilms,
   ...overdueFilms,
   ...fortywinkFilms,
+  ...biterFilms,
   ...pewterFilms,
   ...puddlewickFilms,
   ...quietFloorFilms,
@@ -169,7 +192,9 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...realGameFilms,
   ...revengeFilms,
   ...roofFilms,
+  ...sockFilms,
   ...roofRoomFilms,
+  ...rubricFilms,
   ...signFilms,
   ...skylurkFilms,
   ...sloshpotFilms,
@@ -185,5 +210,6 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...warningFilms,
   ...wayBackFilms,
   ...weightFilms,
+  ...yolkelFilms,
   ...witchScenes,
 }

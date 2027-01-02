@@ -81,7 +81,8 @@ const isGlowing = (view: Container): boolean =>
     view.children.some(isGlowing))
 
 describe("the red glow of a foe", () => {
-  const windUp = (glass: FoeGlass = foeGlasses.candleback) => {
+  const silent = { ...foeGlasses.candleback, tells: false }
+  const windUp = (glass: FoeGlass = silent) => {
     const run = runIn(HALL)
     const foe = createFoe("candleback", 1, 900, 960)
     run.rooms[run.at].foes = [foe]

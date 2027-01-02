@@ -1,3 +1,4 @@
+import { standIn } from "@/test/sim/standIn"
 import type { GameEvent } from "@/src/sim/events"
 import { type Heir } from "@/src/sim/heirs"
 import { statsOf } from "@/test/sim/grown"
@@ -35,6 +36,7 @@ ${floor}
   )
   run.levels = { [name]: level }
   for (const foe of foesOf(run)) {
+    if (foe.kind === "candleback") standIn(foe)
     foe.mood = "rest"
     foe.moodSteps = -10_000
   }

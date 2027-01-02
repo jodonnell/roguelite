@@ -1,4 +1,5 @@
 import { isLedgeAhead } from "@/src/sim/body"
+import { REARS_AT, WINDUP_STEPS } from "@/src/sim/foes/candleback"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
@@ -6,7 +7,6 @@ import { bothTo, daze, type Pair } from "./pair"
 
 const LEAST = 2.6 * CELL
 const MOST = 10 * CELL
-const WINDUP_STEPS = 54
 const SPEED = 12
 const CHARGE_STEPS = 80
 /** What they do to each other, but they never fell each other. */
@@ -53,7 +53,12 @@ export const pincers: Pair = {
   act(team, run, beat) {
     const { lead, mate } = team
     if (beat === 0) {
-      if (lead.mood !== "windup") bothTo(team, "windup")
+      if (lead.mood !== "windup") {
+        bothTo(team, "windup")
+        // They have noticed the hero by now, and rear up at once.
+        lead.moodSteps = REARS_AT
+        mate.moodSteps = REARS_AT
+      }
       for (const [foe, other] of [
         [lead, mate],
         [mate, lead],
