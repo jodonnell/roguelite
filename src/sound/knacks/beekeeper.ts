@@ -1,3 +1,4 @@
+import { gulp, knock } from "../materials"
 import { later, noise, type Synth, tone, vary } from "../synth"
 import type { KnackSounds } from "./sounds"
 
@@ -16,9 +17,9 @@ export const beekeeper: KnackSounds = {
     tone(synth, { from: 1500, to: 2350, length: 0.1, ...breath })
     tone(synth, { from: 2350, to: 1900, after: 0.1, length: 0.14, ...breath })
   },
-  // Only the dipper, through the air.
+  // A long spoon, through the air.
   point(synth) {
-    noise(synth, { from: 900, to: 2400, length: 0.07, loud: 0.12, q: 1.6 })
+    noise(synth, { from: 620, to: 1700, length: 0.1, loud: 0.2, q: 1.2 })
   },
   // "There!", and off it goes.
   send(synth) {
@@ -27,21 +28,16 @@ export const beekeeper: KnackSounds = {
     tone(synth, { type: "sawtooth", from, to: from * 2.2, ...dart })
     tone(synth, { from: 900, to: 1200, length: 0.05, loud: 0.08 })
   },
-  // Sticky, and they have smelled it.
+  // A wet slap with all of the spoon behind it, and they have smelled it.
   honey(synth) {
-    tone(synth, { from: 260, to: 130, length: 0.12, loud: 0.3 })
-    swarm(synth, 300, 520, 0.24)
+    knock(synth, { pitch: 165, loud: 0.5, length: 0.11 })
+    noise(synth, { from: 1500, to: 380, length: 0.09, loud: 0.3, q: 0.8 })
+    gulp(synth, { from: 300, to: 150, after: 0.05, length: 0.14, loud: 0.26 })
+    swarm(later(synth, 0.05), 300, 520, 0.2)
   },
   // Where is she?
   lost(synth) {
     swarm(synth, 340, 180, 0.2)
-  },
-  // A flat hand, and it goes down in a spin.
-  swatted(synth) {
-    noise(synth, { from: 2200, to: 800, length: 0.05, loud: 0.3, q: 0.8 })
-    const from = vary(560, 0.08)
-    const spin = { after: 0.03, length: 0.26, loud: 0.13, cutoff: 1500 }
-    tone(synth, { type: "sawtooth", from, to: from * 0.35, ...spin })
   },
   guard(synth) {
     swarm(synth, 420, 200, 0.22)
@@ -59,9 +55,18 @@ export const beekeeper: KnackSounds = {
     noise(synth, { from: 2600, to: 700, length: 0.1, loud: 0.32 })
     swarm(synth, 700, 300, 0.26)
   },
-  part(synth) {
-    const from = vary(700, 0.1)
-    tone(synth, { from, to: from * 0.4, length: 0.09, loud: 0.2 })
+  // Two fingers, and all of them rise at once.
+  called(synth) {
+    tone(synth, { from: 1500, to: 2350, length: 0.1, loud: 0.15 })
+    swarm(synth, 220, 820, 0.24)
+  },
+  // The whole swarm is one fist. The more of them, the deeper.
+  swoop(synth, force) {
+    const loud = 0.34 + force * 0.4
+    tone(synth, { from: 190 - force * 60, to: 46, length: 0.3, loud })
+    knock(synth, { pitch: 130, loud: loud * 0.8, length: 0.14 })
+    noise(synth, { from: 2400, to: 420, length: 0.14, loud: loud * 0.7 })
+    swarm(later(synth, 0.06), 620, 260, 0.3)
   },
   picked(synth) {
     const chirp = { length: 0.07, loud: 0.12 }
