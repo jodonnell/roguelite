@@ -2,6 +2,7 @@ import { atHand } from "./atHand"
 import { holds } from "./attractions"
 import { freshSpell } from "./conjure"
 import { CELL, cellAt } from "./grid"
+import { wantsToTake } from "./hero"
 import { draw, pick } from "./random"
 import { isWon } from "./room"
 import { rooms } from "./rooms"
@@ -128,7 +129,7 @@ export const rewardWithSpell = (run: Run) => {
 /** Takes the spell there. If it has two, it leaves the one in its hand. */
 export const readLectern = (run: Run) => {
   const { hero } = run
-  if (hero.takeWait === 0 || hero.move !== "free" || run.ending) return
+  if (!wantsToTake(hero) || hero.move !== "free" || run.ending) return
   const { lectern } = atHand(run)
   if (!lectern?.held) return
   const { held } = lectern

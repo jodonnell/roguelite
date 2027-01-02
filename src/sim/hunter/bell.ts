@@ -1,5 +1,6 @@
 import { atHand } from "@/src/sim/atHand"
 import { type Piece, tell } from "@/src/sim/furniture/piece"
+import { wantsToTake } from "@/src/sim/hero"
 import { pick } from "@/src/sim/random"
 import { isWon } from "@/src/sim/room"
 import { type Place, spotsIn } from "@/src/sim/secrets/places"
@@ -118,7 +119,7 @@ export const bellIn = (run: Run): Piece | undefined => {
 /** It is rung with the key that opens and takes things, and with nothing else. */
 export const ringBell = (run: Run) => {
   const { hero } = run
-  if (hero.takeWait === 0 || hero.move !== "free" || run.ending) return
+  if (!wantsToTake(hero) || hero.move !== "free" || run.ending) return
   const { bell } = atHand(run)
   if (!bell) return
   hero.takeWait = 0

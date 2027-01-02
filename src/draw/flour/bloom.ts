@@ -7,7 +7,7 @@ type Bloom = Readonly<{ x: number; y: number; reach: number; turn: number }> & {
   age: number
 }
 
-const LIFE = 27
+const LIFE = 21
 /** It is nearly open while the blow still holds everything. */
 const HEAD_START = 4
 
@@ -65,7 +65,7 @@ export const createBlooms = () => {
         const way = turn + (n / count) * Math.PI * 2
         view
           .poly(petal(bloom, way, wide, from, far))
-          .fill({ color: colors[n % colors.length], alpha: 0.35 + 0.65 * left })
+          .fill({ color: colors[n % colors.length], alpha: 0.15 + 0.85 * left })
           .stroke({
             color: INK,
             width: 1 + 3 * left,

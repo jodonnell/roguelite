@@ -83,7 +83,7 @@ const SINKS = 330
 /** The middle of a jar is so far over its foot. */
 const JAR_MIDDLE = 33
 /** So many flames whoever burns has on it. */
-const FIRES = 5
+const FIRES = 3
 /** For so long the dragon's fire is there once it has come. */
 const FIRE_STEPS = 18
 /** How large the ghost of the removal trade is, beside his picture. */
@@ -131,6 +131,7 @@ export const createFindsView = (): FindsView => {
       puff,
       coldFlame,
       flame,
+      foeFire,
       slash,
       honeyPool,
     ]),
@@ -140,17 +141,7 @@ export const createFindsView = (): FindsView => {
   /** Lightning is seen in front of steam. */
   const bolts = new Graphics()
   const small = paled(
-    createCrowd([
-      applause,
-      clock,
-      hush,
-      foeFire,
-      needle,
-      comet,
-      bee,
-      jar,
-      chair,
-    ]),
+    createCrowd([applause, clock, hush, needle, comet, bee, jar, chair]),
   )
   const crowds = createCrowdFinds()
   const worn = createCrowd([face, headCrown])
@@ -264,12 +255,12 @@ export const createFindsView = (): FindsView => {
     figure.draw(foe, 1)
     const fades = clamp01((guest.lasts - old) / GUEST_FADES)
     const shown = rise * (0.25 + 0.75 * fades)
-    figure.view.alpha = 0.85 * shown * seenPart
+    figure.view.alpha = 0.6 * shown * seenPart
     // Its own light sets it off from the wall, and from who is still alive.
     for (const far of [1, 0.72]) {
       under
         .circle(foe.x, foe.y - foe.height / 2, (foe.height / 2 + 34) * far)
-        .fill({ color: "#c8fff0", alpha: 0.2 * shown })
+        .fill({ color: "#c8fff0", alpha: 0.06 * shown })
     }
   }
 
@@ -414,7 +405,7 @@ export const createFindsView = (): FindsView => {
     })
   }
 
-  /** Flames all around the feet of whoever burns, and one on its head. */
+  /** Flames behind whoever burns: they rise over it, and never hide its face. */
   const drawBurning = ({ run, alpha, now }: Moment) => {
     for (const { foe: id, steps } of run.finds.burning) {
       const foe = foeWith(run, id)
@@ -427,9 +418,9 @@ export const createFindsView = (): FindsView => {
         const side = i / (FIRES - 1) - 0.5
         const isTop = i === Math.floor(FIRES / 2)
         const lick = 1 + 0.22 * Math.sin(now * 0.31 + i * 2.1 + id)
-        small.put(foeFire, {
+        clouds.put(foeFire, {
           x: x + side * width * 1.1,
-          y: isTop ? y - height * 0.9 : y - height * 0.12 * (i % 2),
+          y: isTop ? y - height * 0.9 : y - height * 0.3,
           angle: side * 0.5 + 0.1 * Math.sin(now * 0.2 + i + id),
           wide: size * (2 - lick),
           high: size * lick,

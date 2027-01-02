@@ -135,7 +135,7 @@ const GOLD = "#ffd24a"
 /** Of a crit, and one can't miss it. */
 const CRIT_SIZE = 1.5
 /** Of harm that no blow came with. */
-const QUIET_SIZE = 0.62
+const QUIET_SIZE = 0.5
 /** A blow that is hardly one looks like it, and so a great one looks great. */
 const SCRATCH_SIZE = 0.68
 
