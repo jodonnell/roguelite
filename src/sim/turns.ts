@@ -43,8 +43,13 @@ const isFollower = ({ bond }: Foe) => !!bond && !bond.isLead
 
 /** A boss does as it likes, a swarm goes all at once, and who harms nobody needs no turn. */
 const isFree = ({ kind, attack }: Foe) => {
-  const { isBoss, helps, swarm } = kindOf(kind)
-  return !!isBoss || !!swarm || isHunter({ kind }) || (!!helps && attack === "")
+  const { isBoss, helps, strikesTogether } = kindOf(kind)
+  return (
+    !!isBoss ||
+    !!strikesTogether ||
+    isHunter({ kind }) ||
+    (!!helps && attack === "")
+  )
 }
 
 const isAttacking = (foe: Foe) =>

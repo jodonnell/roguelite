@@ -11,8 +11,8 @@ const PROVOKED: Partial<
   crumbailiff: { away: 200 },
   // It wakes up from noise.
   fortywink: { isLoud: true },
-  // It springs at who jumps.
-  hatboa: { away: 250, isJumpy: true },
+  // It springs at who is near.
+  hatboa: { away: 250 },
   // It jumps when the hero does.
   yolkel: { isJumpy: true },
 }

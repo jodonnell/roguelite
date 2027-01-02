@@ -12,7 +12,7 @@ import {
   SLOPES,
 } from "./grid"
 import { isOver, panY, scalesIn, sideOf } from "./foes/hundredwightHeft"
-import { layPlate } from "./foes/butlerflyTray"
+import { SPILLS } from "./foes/butlerflyTray"
 import { knockHoop } from "./foes/hundredwightRing"
 import { hop } from "./foes/mothball"
 import { lordShotOf } from "./lords/shots"
@@ -105,6 +105,10 @@ export const meetWall = (run: Run, shot: Shot) => {
   if (look === "drop") lieDown(run, shot, PUDDLE)
   if (look === "masonry") lieDown(run, shot, RUBBLE)
   if (look === "pip") lieDown(run, shot, WEED)
+  if (look === "broth" || look === "pudding") {
+    for (const { aside, ...spill } of SPILLS[look])
+      lieDown(run, { ...shot, x: shot.x + aside }, spill)
+  }
   if (look === "chip") lieDown(run, shot, SHARD)
   if (look === "florin") payBack(run, shot)
 }
@@ -151,7 +155,6 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
   if (shot.look === "pip") return !takeRoot(run, shot)
   if (shot.look === "ounce") lieInPan(run, shot)
   if (shot.look === "mothball") hop(run, shot)
-  if (shot.look === "plate") layPlate(run, shot)
   if (!["gust", "crown", "pin"].includes(shot.look)) return true
   // It keeps to the ground, up and down slopes, and ends where that does.
   const floor = walkTo(gridOf(run), { x: shot.wasX, y: shot.y }, shot.x)

@@ -80,6 +80,7 @@ export const yolkel: FoeKind = {
   touch: 7,
   gold: 3,
   swarm: 4,
+  strikesTogether: true,
   // They make heroes jump.
   goesWith: ["candleback", "puddlewick"],
   bestWith: ["candleback"],

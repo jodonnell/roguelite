@@ -56,8 +56,8 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
   ],
   fortywink: [
     "The Fortywink had one wink left. It took it.",
-    "It had five eyes, and didn't see that coming.",
-    "Let sleeping potatoes lie, somebody had told %.",
+    "It had only just got to sleep.",
+    "Let sleeping pillows lie, somebody had told %.",
   ],
   circumspect: [
     "The Circumspect had come full circle.",

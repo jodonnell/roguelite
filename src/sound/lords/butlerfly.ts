@@ -10,7 +10,8 @@ export const butlerfly: LordSound<"butlerfly"> = {
     cloche: 0.7,
     napkin: 1.85,
     above: 1.18,
-    round: 0.8,
+    tray: 1.2,
+    soup: 1,
   },
   door: {
     evened: 1.9,
@@ -34,8 +35,8 @@ export const butlerfly: LordSound<"butlerfly"> = {
       gulp(synth, { from: 300, to: 90, length: 0.16, loud: 0.34 })
       noise(synth, { from: 1100, to: 400, length: 0.2, loud: 0.3, q: 1.2 })
     },
-    /** A dome that has met a wall. */
-    cloche(synth) {
+    /** Silver that has met a wall, or him. */
+    tray(synth) {
       bell(synth, {
         pitch: vary(523, 0.03),
         length: 0.7,

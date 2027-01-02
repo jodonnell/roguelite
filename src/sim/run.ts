@@ -78,6 +78,7 @@ import { type Beaten, drawIdea } from "./ideas"
 import { placeBell, ringBell } from "./hunter/bell"
 import { type Hoard, NO_HOARD, takePurse } from "./hunter/hoard"
 import { releaseHunter, stepHunter } from "./hunter/stepHunter"
+import { gatherSwarms } from "./swarms"
 import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeAcross } from "./leftBehind"
 import { createHero, type Hero, readInput, stepHero } from "./hero"
@@ -97,7 +98,6 @@ import { createOdd } from "./quirks/odd"
 import { LAST_PART, lordFor } from "./parts"
 import { seedRandom } from "./random"
 import { introduce, replaceClosed, thinOut } from "./newcomers"
-import { addSwarms } from "./swarm"
 import { createRoom } from "./room"
 import { type RoomName, rooms } from "./rooms"
 import { placeHigh } from "./secrets/high/lay"
@@ -321,7 +321,7 @@ export const startRun = ({
   }
   // After the crowning, as some of the others stay away from a champion.
   introduce(keeper, inside, almanac)
-  for (const room of inside) addSwarms(room)
+  for (const room of inside) gatherSwarms(room)
   const inOneGo = isFirst ? IN_ONE_GO : []
   sendMore(
     court,

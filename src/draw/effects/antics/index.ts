@@ -14,7 +14,6 @@ import { nobody } from "./nobody"
 import { notarantula } from "./notarantula"
 import { stenotaph } from "./stenotaph"
 import { tollcrab } from "./tollcrab"
-import { treble } from "./treble"
 
 const CHICK = SHOT_COLORS.chick
 
@@ -40,7 +39,6 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
   notarantula,
   stenotaph,
   tollcrab,
-  treble,
   battledore: {
     swats(at, { crack, glow }) {
       glow(at, 90, "#ffb04a", 10)

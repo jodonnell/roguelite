@@ -146,7 +146,10 @@ const drawGuests = (
 ) => {
   const guests = guestsOf(room, almanac)
   return Array.from({ length: count }, () => pick(keeper, guests)).flatMap(
-    (kind) => Array.from({ length: kindOf(kind).swarm ?? 1 }, () => kind),
+    (kind) => {
+      const { strikesTogether, swarm = 1 } = kindOf(kind)
+      return Array.from({ length: strikesTogether ? swarm : 1 }, () => kind)
+    },
   )
 }
 
