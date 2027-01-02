@@ -5,7 +5,7 @@ import { createLore, TOYS } from "@/src/sim/hidden/lore"
 import type { Loot } from "@/src/sim/loot"
 import { PROPS } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
-import { CELL } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import { newRun, play, playUntil } from "../play"
 import { goTo, standAt, told } from "../secrets/hide"
 import { castleWith, inside, thing, wayPiece } from "./find"
@@ -48,6 +48,27 @@ describe("the model of the castle", () => {
         expect(box.top).toBeGreaterThan(120)
       }
     }
+  })
+
+  it("stays clear of the step beside it, however wide the castle is", () => {
+    const { run } = inside("smallHouse")
+    const { grid } = run.rooms[run.at]
+    const inOneRow = run.castle.rooms.map((room, i) => ({
+      ...room,
+      column: i,
+      row: 0,
+    }))
+    const wide = {
+      ...run,
+      castle: { ...run.castle, rooms: inOneRow },
+      rooms: run.rooms.map((room) => ({
+        ...room,
+        screens: [{ column: 0, row: 0 }],
+      })),
+    }
+    // What falls out of it there would stay in the stone.
+    for (const { box } of chambersOf(thing(run, "modelCastle"), wide))
+      expect(isStoneAt(grid, box.right - 1, box.bottom - 1)).toBe(false)
   })
 
   it("shakes the real room when it is struck", () => {

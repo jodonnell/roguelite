@@ -21,12 +21,15 @@ import { foesOf, isFree, knacksIn } from "../look"
 const doorOf = (run: Run) => (run.hero.knack as DoorwardKnack).door
 
 /** Foes that only stand there, and a hero with a door to set down. */
-const facing = (floor = "#..@.c...........#") => {
+const facing = (
+  floor = "#..@.c...........#",
+  above = `#${".".repeat(16)}#`,
+) => {
   const run = runIn(
     `
 ##################
 #................#
-#................#
+${above}
 #................#
 #................#
 ${floor}
@@ -578,6 +581,16 @@ describe("a door that is carried along", () => {
       const run = facing("#@.c.............#")
       const [foe] = foesOf(run)
       run.hero.x = CELL + run.hero.width / 2 + 1
+      foe.x = run.hero.x + 100
+      play(run, { attack: true }, 25)
+      expect(foe.x).toBeGreaterThan(run.hero.x)
+      expect(foe.health).toBeLessThan(1000)
+    })
+
+    it("nor where it would come out with its middle in a shelf of stone", () => {
+      const run = facing("#......@.c.......#", "#..#####.........#")
+      const [foe] = foesOf(run)
+      Object.assign(foe, { width: 2 * CELL, height: 4 * CELL - 4 })
       foe.x = run.hero.x + 100
       play(run, { attack: true }, 25)
       expect(foe.x).toBeGreaterThan(run.hero.x)

@@ -1419,6 +1419,17 @@ const habits = (foe: Foe, time: number): Pose => {
  * to look for it. It weighs a hundred of whatever there is.
  */
 export const hundredwight: FoeGlass = {
+  /** He is iron and gives no ground, but he rings like a bell, and his head sits loose. */
+  flinches: (flung) => ({
+    head: { y: -Math.abs(flung(1)) * 17, turn: flung(1) * 0.13 },
+    handle: { turn: flung(3) * 0.35 },
+    belly: { x: flung() * 5, turn: flung() * 0.04 },
+    drum: { x: flung(1) * 7 },
+    nearArm: { turn: -flung(2) * 0.55 },
+    farArm: { turn: -flung(3) * 0.55 },
+    leftBrow: { y: -Math.abs(flung(1)) * 12 },
+    rightBrow: { y: -Math.abs(flung(2)) * 12 },
+  }),
   scale: 1,
   tells: true,
   scatters: 2.4,
@@ -1491,6 +1502,7 @@ export const hundredwight: FoeGlass = {
       looks: {
         idle: eyes("tired"),
         lit: eyes("wide", true),
+        hurt: eyes("shut"),
         ...Object.fromEntries(
           (["tired", "calm", "sly", "shut", "wide", "angry", "dazed"] as const).map((look) => [look, eyes(look)]), // prettier-ignore
         ),

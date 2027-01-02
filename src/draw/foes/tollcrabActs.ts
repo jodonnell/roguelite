@@ -5,6 +5,7 @@ import {
   beatsOf,
   partOf,
 } from "@/src/sim/foes/tollcrabBeats"
+import { isEnding } from "./lastBreath"
 import { creep, type Ease, easeIn, easeOut, overshoot, thump } from "../pose"
 
 /*
@@ -1296,10 +1297,152 @@ const LANDS: Readonly<Record<string, Key>> = {
   },
 }
 
+/** A bell comes down on it here, in the end. */
+export const LAST_BELL = 30
+/**
+ * It is thrown back, looks up, and sees what comes. Then it is in there for good: one eye
+ * comes out to see, and the other, and both of them hang down.
+ */
+const ENDS: readonly Timed[] = [
+  {
+    at: 0,
+    pose: {
+      x: -34,
+      y: -30,
+      turn: -0.3,
+      tall: 0.1,
+      curlTurn: -0.2,
+      ...eyes(-0.7, -0.9, 0.4),
+      ...both(1.2, 0.6),
+      rears: 1,
+      stance: 0.95,
+    },
+    steps: 5,
+    ease: overshoot,
+  },
+  {
+    at: 8,
+    pose: {
+      x: -20,
+      y: 20,
+      turn: 0.14,
+      ...eyes(1, -0.8, 0.1),
+      ...both(0.8, 0.3),
+      stance: 1.2,
+    },
+    steps: 7,
+  },
+  {
+    at: 15,
+    pose: {
+      x: -14,
+      y: 4,
+      turn: -0.1,
+      tall: 0.08,
+      ...eyes(-0.12, 0.1, 1.3),
+      ...both(0.3, 1),
+      stance: 1.1,
+    },
+    steps: 6,
+    ease: overshoot,
+  },
+  {
+    at: 24,
+    pose: {
+      x: -8,
+      y: 46,
+      tall: -0.24,
+      wide: 0.07,
+      ...eyes(0.5, -0.5, -0.45),
+      ...both(0, 1.1),
+      stance: 1.25,
+    },
+    steps: 5,
+  },
+  {
+    at: LAST_BELL,
+    pose: {
+      y: 70,
+      tall: -0.5,
+      wide: 0.14,
+      hides: 1,
+      bellY: 44,
+      bellWide: 0.18,
+      bellTall: -0.24,
+      curlTall: -0.5,
+      ...eyes(-1.2, 1.2, -1),
+      stance: 1.55,
+    },
+    steps: 2,
+  },
+  {
+    at: LAST_BELL + 3,
+    pose: {
+      y: 52,
+      hides: 1,
+      bellY: 8,
+      bellWide: -0.04,
+      bellTall: 0.07,
+      curlTall: -0.4,
+      ...eyes(-1.2, 1.2, -1),
+      stance: 1.45,
+    },
+    steps: 7,
+    ease: overshoot,
+  },
+  {
+    at: LAST_BELL + 13,
+    pose: {
+      y: 50,
+      hides: 1,
+      bellY: 32,
+      bellTurn: -0.09,
+      curlTall: -0.4,
+      far: -1.2,
+      farLong: -1,
+      near: 0.9,
+      nearLong: 0.45,
+      stance: 1.4,
+    },
+    steps: 6,
+    ease: overshoot,
+  },
+  {
+    at: LAST_BELL + 22,
+    pose: {
+      y: 50,
+      hides: 1,
+      bellY: 30,
+      bellTurn: 0.07,
+      curlTall: -0.4,
+      ...eyes(-0.95, 1, 0.5),
+      stance: 1.4,
+    },
+    steps: 6,
+    ease: overshoot,
+  },
+  {
+    at: LAST_BELL + 34,
+    pose: {
+      y: 66,
+      tall: -0.1,
+      hides: 1,
+      bellY: 44,
+      bellTurn: 0.03,
+      curlTall: -0.6,
+      ...eyes(-1.9, 2, 0.35),
+      stance: 1.6,
+    },
+    steps: 10,
+    ease: easeIn,
+  },
+]
+
 /** What it does now, if that isn't a plain one of its attacks. */
 const pulledTogether: Change = { y: -10, bellY: -14, ...eyes(0, 0.2, 0.2) }
 const restsOf = (foe: Foe): readonly Timed[] => {
   const { attack, mind } = foe
+  if (isEnding(foe)) return ENDS
   const own = ACTS[attack]?.rest
   if (own) return own
   if (attack === "tired") {
@@ -1397,25 +1540,103 @@ const restsOf = (foe: Foe): readonly Timed[] => {
       },
     ]
   }
-  // Its house has cracked: it holds that together with both claws.
+  // Its house has cracked. It is flung back with its bell in the air, hears that go, looks up
+  // with one eye and then with the other, and sinks under it. And then it has had enough.
   return [
     {
       at: 0,
       pose: {
-        y: 32,
-        tall: -0.12,
-        bellY: 14,
-        bellTurn: 0.1,
-        ...eyes(-0.9, 1, 0.05),
-        ...both(0.2, 0.4),
-        stance: 1.16,
+        x: -30,
+        y: 14,
+        turn: -0.2,
+        tall: 0,
+        bellY: 8,
+        bellTurn: -0.28,
+        curlTurn: -0.3,
+        ...eyes(-1, -0.7, 0.3),
+        ...both(1.1, 0.5),
+        rears: 1,
+        stance: 0.95,
       },
-      steps: 5,
+      steps: 4,
+      ease: overshoot,
     },
     {
-      at: 52,
-      pose: { y: -6, bellY: -8, ...eyes(-0.7, -0.4, 0.3), ...both(0.6, 0.6) },
-      steps: 12,
+      at: 9,
+      pose: {
+        x: -26,
+        y: 34,
+        turn: 0.1,
+        tall: -0.2,
+        wide: 0.1,
+        bellY: 20,
+        bellTurn: 0.18,
+        bellWide: 0.05,
+        bellTall: -0.08,
+        curlTurn: 0.24,
+        ...eyes(1.25, -1.25, -0.6),
+        ...both(0.1, 0.2),
+        stance: 1.24,
+      },
+      steps: 5,
+      ease: thump,
+    },
+    {
+      at: 22,
+      pose: {
+        x: -18,
+        y: 30,
+        tall: -0.14,
+        bellY: 16,
+        bellTall: -0.08,
+        bellTurn: 0.14,
+        far: -0.45,
+        farLong: -0.1,
+        near: 1.1,
+        nearLong: -0.3,
+        stance: 1.16,
+      },
+      steps: 7,
+    },
+    {
+      at: 40,
+      pose: {
+        x: -14,
+        y: 30,
+        bellY: 8,
+        bellTurn: 0.1,
+        ...eyes(-0.16, 0.18, 0.3),
+        ...both(0.9, 0.5),
+        stance: 1.1,
+      },
+      steps: 6,
+      ease: overshoot,
+    },
+    {
+      at: 54,
+      pose: {
+        x: -10,
+        y: 34,
+        tall: -0.1,
+        bellY: 14,
+        bellTurn: -0.06,
+        ...eyes(-1.15, 1.15, -0.1),
+        ...both(0.2, 0.4),
+        stance: 1.2,
+      },
+      steps: 10,
+    },
+    {
+      at: 68,
+      pose: {
+        y: -6,
+        tall: 0.02,
+        bellY: -8,
+        ...eyes(0.2, 0.5, 0.2),
+        ...both(1, 0.8),
+      },
+      steps: 9,
+      ease: overshoot,
     },
   ]
 }
@@ -1561,6 +1782,10 @@ export const faceOf = (foe: Foe): Face => {
   if (mood === "strike") {
     if (attack === "toll") return moodSteps < 4 ? "shut" : "wide"
     return attack === "fetch" || attack === "peal" ? "wide" : "angry"
+  }
+  if (isEnding(foe)) {
+    if (moodSteps < 25) return "wide"
+    return moodSteps < LAST_BELL + 34 ? "dazed" : "tired"
   }
   if (mood === "rest") {
     if (attack === "stars" || attack === "crack") return "dazed"

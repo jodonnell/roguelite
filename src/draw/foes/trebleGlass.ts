@@ -305,6 +305,7 @@ export const eyes = {
   wide: eyesAs("wide", 16.5),
   dazed: eyesAs("dazed"),
   shut: eyesAs("shut"),
+  hurt: eyesAs("shut"),
 } as const satisfies Record<string, Glass>
 
 /** Painted on, far higher than where it would grow. */

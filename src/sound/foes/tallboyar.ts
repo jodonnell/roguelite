@@ -236,7 +236,28 @@ export const tallboyar: Partial<FoeVoice> = {
   },
   clang: (synth) => bar(synth, { pitch: 520, length: 0.09, loud: 0.3 }),
   fell(synth) {
-    // He sighs, for the first time in three hundred years with nothing left to hold in.
-    grumble(synth, 120, 48, { length: 1.6, loud: 0.4 })
+    // Ah. Ah! And out it comes: three hundred years of dust, and all that lay in it.
+    const sneeze = 44 / STEPS_PER_SECOND
+    breath(synth, { from: 400, to: 1100, attack: 0.16, length: 0.1, loud: 0.3 })
+    breath(synth, {
+      from: 420,
+      to: 1900,
+      after: 0.36,
+      attack: 0.3,
+      length: 0.08,
+      loud: 0.5,
+    })
+    grumble(synth, 110, 230, { after: 0.36, length: 0.34, loud: 0.3 })
+    breath(synth, {
+      from: 3200,
+      to: 300,
+      after: sneeze,
+      length: 0.5,
+      loud: 0.9,
+    })
+    grumble(synth, 260, 60, { after: sneeze, length: 0.4, loud: 0.5 })
+    rattle(later(synth, sneeze + 0.1), 9, 0.6, 320)
+    // He sighs, for the first time in all that while with nothing left to hold in.
+    grumble(synth, 120, 48, { after: sneeze + 0.9, length: 1.4, loud: 0.36 })
   },
 }

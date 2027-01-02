@@ -7,8 +7,8 @@ import type { RoomTemplate } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { type FurnitureKind, KEEPS_QUIET, tell } from "./piece"
 
-/** It is no larger than this, whatever the castle is like. */
-const MOST = { width: 1290, height: 590 }
+/** It is no larger than this, whatever the castle is like, or it would be in the step beside it. */
+const MOST = { width: 1130, height: 590 }
 const SCREEN = { width: 150, height: 78 }
 /** What the children have hidden in each room of it. All of it is worth two chests. */
 const FALLS_OUT = 10

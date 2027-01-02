@@ -711,7 +711,10 @@ export const createScene = () => {
       forgetHoles("wall")
       forgetHoles("ground")
       farFlip = isFlipped ? -1 : 1
+      const lastFall = fallMesh?.shader
       fallMesh?.destroy()
+      // The air that all rooms share would hold on to it.
+      lastFall?.destroy()
       const area = { x: 0, y: 0, ...size }
       fallMesh = new Mesh<Geometry, Shader>({
         geometry: quad,

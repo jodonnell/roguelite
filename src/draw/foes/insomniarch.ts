@@ -111,7 +111,7 @@ export const insomniarch: FoeGlass = {
       isLost: true,
       on: "head",
       at: [4, -25],
-      looks: { idle: MASKS.sleeps, ...MASKS },
+      looks: { idle: MASKS.sleeps, hurt: MASKS.strains, ...MASKS },
       wears: maskOf,
     },
     tail: {
@@ -151,9 +151,10 @@ export const insomniarch: FoeGlass = {
     nearFore: { isLost: true, glass: fore },
   },
   poses: { idle: still, windup: still, strike: still, rest: still },
-  stirs({ foe, time }) {
-    const pose = bodyOf(foe).step(foe, time)
+  stirs({ foe, time, flung }) {
+    const pose = bodyOf(foe).step(foe, time, flung)
     return foe.cracks > 0 ? { ...pose, crown: NO } : pose
   },
+  flinches: true,
   splinters: [GOWN, BRASS, CAP, BEARD, "#ffd878"],
 }

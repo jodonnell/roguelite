@@ -11,7 +11,8 @@ import { clamp01, smooth } from "../between"
 import type { Glass } from "../glass/paintPart"
 import type { FoeGlass } from "./figure"
 import * as glass from "./trebleGlass"
-import { poses } from "./treblePoses"
+import { isEnding } from "./lastBreath"
+import { LAST_NOTE, OPENS, poses, SHUTS } from "./treblePoses"
 
 const SCALE = 0.8
 /** Half of her height, and of her width, in the rules. */
@@ -92,6 +93,9 @@ const byAttack =
 
 const SINGS = ["chord", "yodel", "umbrella", "scale"]
 const isSinging = ({ attack, mood, moodSteps }: Foe) =>
+  (attack === "ends" &&
+    moodSteps >= LAST_NOTE.from &&
+    moodSteps < LAST_NOTE.until) ||
   (mood === "strike" && SINGS.includes(attack)) ||
   attack === "encore" ||
   (attack === "entrance" && moodSteps > ENTRANCE.sings)
@@ -120,6 +124,11 @@ const eyesOf = (foe: Foe): keyof typeof glass.eyes => {
     if (attack === "dive" || attack === "tangle") return "wide"
     return attack === "skylark" ? "hot" : "shut"
   }
+  if (isEnding(foe)) {
+    if (moodSteps < LAST_NOTE.from) return "wide"
+    if (moodSteps < LAST_NOTE.until) return "shut"
+    return moodSteps < SHUTS[2] + 20 ? "wide" : "dazed"
+  }
   if (mood === "rest") {
     if (["timber", "dive", "flat"].includes(attack)) return "dazed"
     if (attack === "knot" || attack === "quarrel") return "angry"
@@ -128,6 +137,8 @@ const eyesOf = (foe: Foe): keyof typeof glass.eyes => {
   if (attack === "grief")
     return moodSteps < 16 ? "wide" : moodSteps < 78 ? "shut" : "sly"
   if (isSinging(foe)) return "shut"
+  if (attack === "entrance" && moodSteps < OPENS[2] + 13)
+    return moodSteps < OPENS[0] ? "shut" : "wide"
   return attack.startsWith("to ") ? "sly" : "idle"
 }
 const mouthOf = (foe: Foe): keyof typeof glass.mouths | undefined => {
@@ -190,6 +201,15 @@ const turnsRound = (foe: Foe) => {
   }
 }
 
+/** Each of her tubes that shuts throws up what she has on her head. */
+const thrownUp = (foe: Foe) => {
+  if (!isEnding(foe)) return 0
+  const since =
+    foe.moodSteps - (SHUTS.findLast((at) => foe.moodSteps >= at) ?? 0)
+  const isShut = foe.moodSteps >= SHUTS[0]
+  return isShut && since < 14 ? Math.sin((since / 14) * Math.PI) : 0
+}
+
 /** What isn't there has no size. */
 const sized = (size: number) => ({ wide: size - 1, tall: size - 1 })
 /** The stone at her brow flashes, and she lets go. */
@@ -235,6 +255,17 @@ const SHOULDER = { x: 41, y: -76 }
 
 /** A tall tin organ pipe, with a tiara, and her nose in the air. */
 export const treble: FoeGlass = {
+  /** Tin rings: she quivers from her hem to her tiara, and both hands fly up. */
+  flinches: (flung) => ({
+    hips: { x: flung() * 10 },
+    body: { turn: flung() * 0.16 },
+    head: { turn: flung(2) * 0.3, y: -Math.abs(flung(1)) * 7 },
+    tiara: { y: -Math.abs(flung(3)) * 24, turn: flung(4) * 0.5 },
+    stole: { turn: flung(4) * 0.5 },
+    skirt: { turn: flung(3) * -0.1 },
+    frontArm: { turn: -Math.abs(flung(1)) * 0.8 },
+    backArm: { turn: Math.abs(flung(2)) * 0.8 },
+  }),
   scale: SCALE,
   scatters: 2,
   gives: 0.7,
@@ -398,7 +429,10 @@ export const treble: FoeGlass = {
       attack === "timber" && part > 0.45
         ? Math.sin(moodSteps * 0.33) * 0.03 * clamp01((1 - part) * 5)
         : 0
-    const pants = mood === "rest" && !isLying ? Math.sin(moodSteps * 0.24) : 0
+    const pants =
+      mood === "rest" && !isLying && !isEnding(foe)
+        ? Math.sin(moodSteps * 0.24)
+        : 0
     const fans =
       mood === "rest" && ["scale", "yodel", "pant", "umbrella"].includes(attack)
         ? Math.sin(moodSteps * 0.55)
@@ -411,7 +445,10 @@ export const treble: FoeGlass = {
       attack === "umbrella" && mood === "strike"
         ? Math.sin(moodSteps * 0.5) * 0.3
         : 0
-    const isWaiting = attack === "entrance" && moodSteps < ENTRANCE.waits
+    const isWaiting =
+      attack === "entrance" &&
+      moodSteps > OPENS[2] + 13 &&
+      moodSteps < ENTRANCE.waits
     const taps = isWaiting ? Math.max(0, Math.sin(time * 0.35)) : 0
     const sobs =
       attack === "grief" && moodSteps > 16 && moodSteps < 74
@@ -486,8 +523,8 @@ export const treble: FoeGlass = {
       tiara: sized(crowned < 1 ? 1 : 0),
       weight: {
         ...sized(crowned > 0 ? 1 : 0),
-        y: (1 - crowned ** 2) * -150,
-        turn: 0.12,
+        y: (1 - crowned ** 2) * -150 - thrownUp(foe) * 64,
+        turn: 0.12 + thrownUp(foe) * 0.5,
       },
       flash: flashOf(foe),
       backLeg: {

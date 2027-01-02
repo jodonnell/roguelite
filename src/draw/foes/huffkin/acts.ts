@@ -11,6 +11,7 @@ import {
 import { type Ease, easeIn, easeOut, overshoot, swingOver } from "../../pose"
 import { createSpring } from "../../spring"
 import type { FoeGlass } from "../figure"
+import { isEnding, selfOf } from "../lastBreath"
 import type { EyeLook, MouthLook } from "./glass"
 
 /*
@@ -178,7 +179,96 @@ const FLAT: readonly Act[] = [
   })),
 ]
 
+/** In the end he lets go at one step, and comes down at the other. */
+const LETS_GO = 36
+const LANDS = 74
+/** A balloon that nobody has tied: round and round, and lower each time. */
+export const flightOf = (foe: Foe) => {
+  const part = (foe.moodSteps - LETS_GO) / (LANDS - LETS_GO)
+  if (!isEnding(foe) || part <= 0 || part >= 1) return { x: 0, y: 0, turn: 0 }
+  return {
+    x: Math.sin(part * Math.PI * 3) * 330 * (1 - part * 0.45),
+    y: Math.sin(part * Math.PI) * -330 - Math.sin(part * Math.PI * 4) * 110,
+    turn: part * Math.PI * 4,
+  }
+}
+/** As he comes down, his hat is still up there. */
+export const hatAfter = (foe: Foe) => {
+  const part = (foe.moodSteps - LANDS) / 13
+  return isEnding(foe) && part > 0 && part < 1 ? Math.sin(part * Math.PI) : 0
+}
+
 const ACTS: Readonly<Record<string, readonly Act[]>> = {
+  // The blow gives him the hiccups, and each of them puts more wind into him.
+  "rest ends": [
+    {
+      from: 0,
+      pose: {
+        ...STARTLED,
+        ...arms(1.8, 0.5, 1.8, 0.5),
+        ...whiskers(0.7, 0.3),
+      },
+      steps: 4,
+      shape: { tall: -0.4, bend: -0.5, lean: -0.14, x: -20 },
+      pull: 0.45,
+      calms: 0.6,
+      eyes: "wide",
+      mouth: "shout",
+    },
+    ...[6, 13, 20, 27].map((from, i): Act => ({
+      from,
+      pose: {
+        ...arms(0.9 + i * 0.4, 0.3, 0.9 + i * 0.4, 0.3),
+        ...brows(-0.2, -8 - i * 5),
+        ...cheeks(0.2 + i * 0.27),
+        ...whiskers(0.4 + i * 0.1, 0.4 + i * 0.2),
+        nozzle: { turn: -0.3 - i * 0.1, tall: 0.15 + i * 0.1 },
+      },
+      steps: 4,
+      ease: overshoot,
+      shape: { tall: 0.2 + i * 0.37, wide: 0.1 + i * 0.16 },
+      pull: 0.34,
+      calms: 0.66,
+      eyes: i === 1 ? "shut" : "wide",
+      mouth: "small",
+    })),
+    {
+      from: LETS_GO,
+      pose: {
+        ...arms(2.6, 0.3, 2.6, 0.3, 0.2),
+        ...brows(-0.3, -18),
+        ...cheeks(-0.3),
+        ...whiskers(1, 0.5),
+        nozzle: { wide: 0.6, tall: 0.3, turn: -0.3 },
+        backBoot: { x: -12, turn: 0.7 },
+        frontBoot: { x: 12, turn: -0.7 },
+      },
+      steps: 3,
+      shape: { tall: 0.5, wide: 0.05, bend: 0.3 },
+      pull: 0.3,
+      calms: 0.7,
+      eyes: "dazed",
+      mouth: "shout",
+    },
+    {
+      from: LETS_GO + 18,
+      pose: {
+        ...arms(2.2, 0.3, 2.2, 0.3, 0.1),
+        ...brows(-0.4, -12),
+        ...cheeks(-0.5),
+        ...whiskers(0.8, 0.3),
+        nozzle: { wide: 0.3, turn: -0.2 },
+        backBoot: { x: -8, turn: 0.5 },
+        frontBoot: { x: 8, turn: -0.5 },
+      },
+      steps: 10,
+      shape: { tall: -0.3, bend: -0.4 },
+      eyes: "dazed",
+      mouth: "shout",
+    },
+    { ...FLAT[0], from: LANDS },
+    { ...FLAT[1], from: LANDS + 9, eyes: "shut", mouth: "pant", steps: 8 },
+  ],
   "idle *": [
     { from: 0, pose: STANDS, steps: 16, shape: { bend: -0.08 }, pull: 0.12 },
   ],
@@ -1215,7 +1305,8 @@ const placeIn = (foe: Foe): readonly [string, number] => {
   const look = own in ACTS ? own : mood === "rest" ? "rest *" : "idle *"
   const row = ACTS[look]
   const phase = phaseOf(foe)
-  const left = mood === "windup" || mood === "rest" ? stepsLeft(foe) : Infinity
+  const isBound = mood === "windup" || mood === "rest"
+  const left = isBound && !isEnding(foe) ? stepsLeft(foe) : Infinity
   // Once he has coughed up all that he had, he is done before the rules say so.
   const isSpent =
     own === "strike puffs" &&
@@ -1337,8 +1428,8 @@ const createBreath = () => {
 const breaths = new WeakMap<Foe, ReturnType<typeof createBreath>>()
 /** Goes on by a step. Each of him has a breath of his own. */
 export const breathe = (foe: Foe, more: Partial<Shape>): Breath => {
-  const known = breaths.get(foe) ?? createBreath()
-  breaths.set(foe, known)
+  const known = breaths.get(selfOf(foe)) ?? createBreath()
+  breaths.set(selfOf(foe), known)
   return known(foe, more)
 }
 

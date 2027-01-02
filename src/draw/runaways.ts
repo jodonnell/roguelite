@@ -1,3 +1,4 @@
+import { createElsewhere } from "./elsewhere"
 import { Container, Graphics, type Text } from "pixi.js"
 import type { Direction } from "@/src/sim/body"
 import { KNOT } from "@/src/sim/foes/bridegoneFalls"
@@ -195,6 +196,8 @@ export const createRunawaysView = () => {
   let scene: Scene | null = null
   let age = 0
 
+  const isElsewhere = createElsewhere()
+
   const clear = () => {
     scene?.him.destroy()
     for (const child of view.removeChildren()) child.destroy({ children: true })
@@ -230,8 +233,8 @@ export const createRunawaysView = () => {
   return {
     view,
     step(run: Run) {
+      if (isElsewhere(run)) clear()
       for (const event of run.events) {
-        if (event.type === "room") clear()
         // All of it is painted before it is needed.
         const isNearEnd = event.type === "antic" && event.what === "cornered"
         if (isNearEnd) preloadGlass([gown, leg, ...HEAP_GLASSES], "next")
