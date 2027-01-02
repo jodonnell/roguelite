@@ -39,6 +39,7 @@ const FARTHEST = 6
 const HIGHER = 3
 /** So far from every door, and from the other foes. */
 const CLEAR_OF_DOORS = 3 * CELL
+const COMES_UP = 3 * CELL
 const CLEAR_OF_FOES = CELL / 2
 
 type Place = Readonly<{ x: number; y: number }>
@@ -145,7 +146,10 @@ export const addCompany = (
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )
   if (isCrowded || drawn.length === 0) return
-  const doors = plan.doors.map(({ box }) => box)
+  // Who comes up through the floor stands over that door then.
+  const doors = plan.doors.map(({ side, box }) =>
+    side === "bottom" ? { ...box, top: box.top - COMES_UP } : box,
+  )
   const { least, most } = COMPANY
   // The first heirs meet few at once.
   const bold =
