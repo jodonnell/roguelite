@@ -54,9 +54,10 @@ export const buttressFilms: Readonly<Record<string, () => Scene>> = {
     fight((run) => {
       crown(put(run, "buttress", { ...big, away: 8 })).facing = -1
     }, 520),
-  "buttress-crowd": () =>
+  "buttress-pair": () =>
     fight((run) => {
-      for (const away of [5, 10, 15, 20])
+      // As many as there are in any room.
+      for (const away of [5, 11])
         put(run, "buttress", { ...big, away }).facing = -1
     }, 300),
 }
