@@ -71,6 +71,7 @@ export const sealedWeb: Picture = {
   shape: "arch",
   width: 1340,
   height: 800,
+  isOnFloor: true,
   draw(cut, outline) {
     cut(outline, {
       colors: ["#5d86a0"],

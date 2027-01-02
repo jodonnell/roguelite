@@ -50,13 +50,13 @@ const FAR_ROOFS = [
   660,
   -180,
   660,
-  20,
+  130,
   -660,
-  20,
+  130,
 ]
 const NEAR_ROOFS = [
   -660, -60, -500, -168, -340, -66, -190, -150, -30, -60, 130, -128, 290, -56,
-  450, -140, 660, -40, 660, 20, -660, 20,
+  450, -140, 660, -40, 660, 130, -660, 130,
 ]
 
 /**
@@ -67,6 +67,7 @@ export const moonLine: Picture = {
   shape: "arch",
   width: 1300,
   height: 800,
+  isOnFloor: true,
   draw(cut, outline) {
     cut(outline, {
       colors: ["#2c4c9c", "#384098", "#2c5ca0", "#4048a4"],
@@ -85,7 +86,7 @@ export const moonLine: Picture = {
     }
     const line = { colors: ["#e8c890"], light: 0.95, lead: 3.4 }
     const [left, right] = WHEELS
-    cut(limb([left.x, -682, 0, -692, right.x, -682], [3.6]), line)
+    cut(limb([left.x, -682, 0, -616, right.x, -682], [3.6]), line)
     cut(
       limb([right.x + 62, -618, right.x + 30, -520, SUNKEN.x, -366], [3.6]),
       line,

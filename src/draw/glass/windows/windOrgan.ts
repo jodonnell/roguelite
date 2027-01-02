@@ -34,6 +34,7 @@ export const windOrgan: Picture = {
   shape: "arch",
   width: 1340,
   height: 800,
+  isOnFloor: true,
   draw(cut, outline) {
     cut(outline, {
       colors: ["#24409a", "#2c4cac", "#2a46a0", "#3454b4"],
@@ -111,7 +112,7 @@ export const windOrgan: Picture = {
         { colors: GILT, light: 0.8, cut: strips(0, 96), lead: 5 },
       )
     }
-    cut([-670, 10, -670, CASE, 0, CASE - 12, 670, CASE, 670, 10], {
+    cut([-670, 130, -670, CASE, 0, CASE - 12, 670, CASE, 670, 130], {
       colors: ["#223684", "#283e90", "#1e3078"],
       light: 0.5,
       cut: strips(0, 168),

@@ -46,6 +46,7 @@ export const crackedBell: Picture = {
   shape: "arch",
   width: 1340,
   height: 800,
+  isOnFloor: true,
   draw(cut, outline) {
     cut(outline, {
       colors: ["#8a3a34", "#a04a34", "#7a3238", "#b05c38"],

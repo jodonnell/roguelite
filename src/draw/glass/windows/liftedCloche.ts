@@ -75,6 +75,7 @@ export const liftedCloche: Picture = {
   shape: "arch",
   width: 1340,
   height: 800,
+  isOnFloor: true,
   draw(cut, outline) {
     cut(outline, {
       colors: ["#6a2e34", "#7a3a36", "#5c2a36", "#8a4638"],
@@ -84,7 +85,7 @@ export const liftedCloche: Picture = {
       lead: 8,
     })
     // What falls out from under it, wider the lower it gets
-    cut([-DOME.wide + 30, RIM, DOME.wide - 30, RIM, 640, 10, -640, 10], {
+    cut([-DOME.wide + 30, RIM, DOME.wide - 30, RIM, 668, 130, -668, 130], {
       colors: ["#ffdca0", "#ffe6b8", "#fbd090"],
       light: (x, y) =>
         0.62 + 0.55 * Math.exp(-(x * x * 0.5 + (y + 300) ** 2) / 70000),
@@ -108,7 +109,7 @@ export const liftedCloche: Picture = {
       },
     )
     wings(cut)
-    cut(ellipse(0, RIM, DOME.wide + 26, 25, 40), {
+    cut(ellipse(0, RIM, DOME.wide + 26, 46, 40), {
       colors: GILT,
       light: 0.84,
       cut: strips(0, 176),
