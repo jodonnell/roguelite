@@ -79,8 +79,6 @@ export type Shot = Body & {
   isLight?: boolean
   /** The number of the foe that it comes back to: see `ownWays.ts`. */
   by?: number
-  /** The foe on the ribbon has thrown it, and it hits all: see `wild/ribbon.ts`. */
-  isOfTied?: true
   /** The hero whose thing it is, if it is one: see `hunter/coins.ts`. */
   of?: HeroName
   /** How often that has hit it back. */

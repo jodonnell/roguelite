@@ -31,9 +31,9 @@ const COMES = 0.35 * STEPS_PER_SECOND
 const tellsOf = (print: Print) => {
   const gold = PRICES[print.tier].toLocaleString("en")
   const hero = isOfWeapon(print) && weaponOf(print.weapon).hero
-  const whose = hero ? `the ${heroes[hero].name} has` : "all of you have"
+  const whose = hero ? ` (only for the ${heroes[hero].name})` : ""
   return [
-    `Bring it home: for ${gold} gold, ${whose} it for good`,
+    `Bring it home, and make it for ${gold} gold${whose}`,
     "If you die, it is lost",
   ]
 }

@@ -21,13 +21,13 @@ export const fights = {
   },
   cleanSleeves: {
     name: "Clean Sleeves",
-    how: `Win ${ROOMS} rooms in a row without being hurt.`,
+    how: `Clear ${ROOMS} rooms in a row without getting hurt.`,
     reward: strength(2),
     inRun: (_, { unhurtRooms }) => unhurtRooms >= ROOMS,
   },
   returnToSender: {
     name: "Return to Sender",
-    how: `Hit ${SENT_BACK} shots back in one castle.`,
+    how: `Hit ${SENT_BACK} shots back in one run.`,
     reward: gold(80),
     inRun: (_, { sentBack }) => sentBack >= SENT_BACK,
   },

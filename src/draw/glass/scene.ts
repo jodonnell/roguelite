@@ -4,14 +4,17 @@ import {
   GlProgram,
   Graphics,
   Mesh,
+  type Renderer,
   Shader,
   type TextureSource,
   UniformGroup,
+  type WebGLRenderer,
 } from "pixi.js"
 import type { Camera } from "@/src/draw/camera"
 import { FAR } from "@/src/draw/moods/mood"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import type { Alight } from "./alight"
+import { AREA_LIGHT, dustWay } from "./areaLight"
 import { type Cover, type Parts, WHOLE } from "./cover"
 import {
   type Light,
@@ -34,6 +37,8 @@ import { type Area, MOST_PANES } from "./sheet"
 
 /** How wide the edge of the light is that comes in with the hero. */
 const EDGE = 300
+/** What is nearest to the eye is an outline: no lamp lights it, and no won room. */
+const FRONT_LIGHT = "0.62"
 /** The front makes way for so many bodies at most. */
 const MOST_BODIES = 14
 
@@ -50,6 +55,9 @@ const TAKEN = 0.6
 const HELD = { deeper: "0.12", lift: "1.7", flatter: "5.", darker: "0.2" }
 /** So much of that goes for what is solid, which has to be seen. Lips keep all. */
 const SOLID_HELD = "0.55"
+
+/** The wave of a won room clears the air from so far before its edge to so far behind it. */
+const WAVE = { before: 120, behind: 260 }
 
 /** How far the world outside goes with the camera, at most. */
 const FAR_PACE: Record<FarPart, number> = { sky: 0.07, land: 0.2 }
@@ -90,6 +98,8 @@ uniform vec4 uSun;
 uniform sampler2D uAir;
 uniform float uFall;
 uniform float uHeld;
+uniform vec4 uWave;
+uniform vec4 uArea;
 
 // While there is a fight the glass holds its breath: it keeps its color, so that the room
 // is no dead one, but what is bright in it comes down, and the more the brighter it is.
@@ -102,6 +112,21 @@ vec3 held(vec3 color, float part) {
   deep *= ${HELD.lift} / (1. + ${HELD.flatter} * gray);
   return mix(color, deep, min(part, 1.)) * (1. - ${HELD.darker} * max(0., part - 1.));
 }
+
+// How far the wave of light has gone past a place since the room was won, from 0 to 1.
+float passed(vec2 at) {
+  return smoothstep(-${WAVE.before}., ${WAVE.behind}., uWave.z - distance(at, uWave.xy));
+}
+// Its edge has a little of the rainbow, as light has at the rim of thick glass, and the
+// glass behind it glows on for a while.
+vec3 waveEdge(vec2 at) {
+  float behind = uWave.z - distance(at, uWave.xy);
+  vec3 off = (vec3(behind) - vec3(70., 92., 118.)) / vec3(88., 90., 96.);
+  float glow = smoothstep(0., 160., behind) * exp(-max(0., behind) / 620.);
+  return (exp(-off * off) * vec3(1., .9, .78) + glow * vec3(.62, .54, .42)) * uWave.w;
+}
+
+${AREA_LIGHT}
 
 // Light in the air is known for where a place is seen from right before it.
 vec3 beamAt(vec2 p, out float onStone) {
@@ -118,7 +143,7 @@ float shaftAt(vec2 at) {
   return .66 + .34 * sin(angle * 46. + uMood.x * .35) * sin(angle * 19. - uMood.x * .22);
 }
 vec3 dustIn(vec3 beam, vec2 at) {
-  vec2 drift = at / 62. + vec2(uMood.x * .09, sin(uMood.x * .11) * .5 - uMood.x * .05);
+  vec2 drift = at / 62. + uArea.zw * uMood.x + vec2(0., sin(uMood.x * .11) * .5);
   vec2 cell = floor(drift);
   vec2 any = fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5453);
   vec2 off = (drift - cell - .25 - .5 * any - .14 * sin(uMood.x * (.3 + any) + any.yx * 6.3)) * 62.;
@@ -152,9 +177,41 @@ void main() {
   finalColor = fallAt(vAt) * uColor.a;
 }`
 
+/** What the lamps, the hero and blows add to the glass around them. */
+const lampsOn = (quality: Quality) => `
+  vec2 slope = texture(uDetail, vPart).rg - .5;
+  vec3 normal = normalize(vec3(slope * 2.4, 1.));
+  for (int i = 0; i < ${LIGHTS[quality]}; i++) {
+    vec2 to = uLight[i].xy - vAt;
+    float fade = 1. - dot(to, to) * uLight[i].z;
+    if (fade <= 0.) continue;
+    fade *= fade;
+    vec3 way = normalize(vec3(to, ${LIGHT_HEIGHT}.));
+    float through = max(0., dot(normal, way)) * glass.a * .62;
+    vec3 thrown = tint * tint * through;
+    ${
+      quality === "full"
+        ? `float glint = max(0., dot(normal, normalize(way + vec3(0., 0., 1.))));
+    glint *= glint; glint *= glint; glint *= glint; glint *= glint; glint *= glint;
+    thrown += glint * mix(.8, .5, glass.a);`
+        : ""
+    }
+    // What is farther back gets less of it.
+    color += uGlow[i].rgb * fade * thrown * mix(.55, 1., uSpan.w);
+  }`
+
+/**
+ * "lit" is "full" with the light of a won room, and is only used while there is any: so a
+ * fight takes no longer to draw for it, and a slow computer does without.
+ */
+type Way = Quality | "lit"
+/** So many pictures are drawn in the way "lit" at first, or the first win would wait for it. */
+const WARM_UP = 3
+
 const sheetOf = (
-  quality: Quality,
+  way: Way,
   isFront: boolean,
+  quality: Quality = way === "simple" ? "simple" : "full",
   hasFall = quality === "full" && !isFront,
 ) => `${HEAD}
 uniform sampler2D uGlass;
@@ -177,7 +234,7 @@ void main() {
   // What is lit breathes a little, each pane in its own time.
   float breath = .96 + .05 * sin(uMood.x * 1.1 + pane.a * 40.);
   float lit = max(pane.r * uMood.y, pane.g) * breath;
-  float bright = mix(pane.b, 1.08, lit) + pane.g * .35;
+  float bright = ${isFront ? FRONT_LIGHT : "mix(pane.b, 1.08, lit) + pane.g * .35"};
   vec3 color = glass.rgb * mix(1., bright, glass.a);
   vec3 tint = glass.rgb / max(max(glass.r, max(glass.g, glass.b)), .16);
 
@@ -198,29 +255,21 @@ void main() {
       : `// The lips of floors and ledges are needed, and stay as they are.
   float solid = smoothstep(.76, .84, pane.b);
   float lip = smoothstep(.94, .98, pane.b);
-  color = held(color, uHeld * (1. - uSpan.w * mix(solid * (1. - ${SOLID_HELD}), 1., lip)));`
+  float keeps = uHeld * (1. - uSpan.w * mix(solid * (1. - ${SOLID_HELD}), 1., lip));
+  ${
+    way === "lit"
+      ? `float gone = passed(vAt);
+  // It falls on walls, also on those that are painted with the ground, and on nothing solid.
+  float here = max(gone, uArea.y) * (1. - max(solid * uSpan.w, onStone));
+  vec3 own = areaLight(uArea.x, vAir, uMood.x, uSun.zw) * here * uMood.w;
+  color += own * (.2 + tint * .2 + glass.rgb * .7) * glass.a;
+  color = held(color, keeps * (1. - gone));
+  color += waveEdge(vAt) * (tint * .34 + glass.rgb * .9) * glass.a * (1. - .5 * uSpan.w);`
+      : "color = held(color, keeps);"
+  }`
   }
 
-  vec2 slope = texture(uDetail, vPart).rg - .5;
-  vec3 normal = normalize(vec3(slope * 2.4, 1.));
-  for (int i = 0; i < ${isFront ? 1 : LIGHTS[quality]}; i++) {
-    vec2 to = uLight[i].xy - vAt;
-    float fade = 1. - dot(to, to) * uLight[i].z;
-    if (fade <= 0.) continue;
-    fade *= fade;
-    vec3 way = normalize(vec3(to, ${LIGHT_HEIGHT}.));
-    float through = max(0., dot(normal, way)) * glass.a * .62;
-    vec3 thrown = tint * tint * through;
-    ${
-      quality === "full"
-        ? `float glint = max(0., dot(normal, normalize(way + vec3(0., 0., 1.))));
-    glint *= glint; glint *= glint; glint *= glint; glint *= glint; glint *= glint;
-    thrown += glint * mix(.8, .5, glass.a);`
-        : ""
-    }
-    // What is farther back gets less of it.
-    color += uGlow[i].rgb * fade * thrown * mix(.55, 1., uSpan.w);
-  }
+  ${isFront ? "" : lampsOn(quality)}
   // Coming in, the light runs through the room from the door. What can be stood
   // on and what hurts is there ahead of it.
   float far = distance(vAt, uDoor.xy) - uDoor.z;
@@ -240,7 +289,7 @@ void main() {
   finalColor = vec4(${hasFall ? "beforeFall(shown(color))" : "shown(color)"}, 1.) * there * uMood.z * uColor;
 }`
 
-const outside = `${HEAD}
+const outsideOf = (way: "full" | "lit") => `${HEAD}
 uniform sampler2D uGlass;
 uniform vec4 uFar;
 
@@ -251,7 +300,17 @@ void main() {
   vec3 color = glass.rgb * uFar.x;
   float onStone;
   color += beamAt(vAir, onStone) * .5 * shaftAt(vAt);
-  color = held(color, uHeld);
+  ${
+    way === "lit"
+      ? `float gone = passed(vAt);
+  color = held(color, uHeld * (1. - gone));
+  color += waveEdge(vAt) * glass.rgb * .5;
+  // Northern light is in the sky itself.
+  if (uArea.x > 3.5 && uArea.x < 4.5) {
+    color += northAt(vAt, uMood.x, uSun.zw) * max(gone, uArea.y) * uMood.w * (.16 + glass.rgb * .7);
+  }`
+      : "color = held(color, uHeld);"
+  }
   float far = distance(vAt, uDoor.xy) - uDoor.z;
   if (far > -${EDGE}.) color *= mix(.28, 1., smoothstep(0., -${EDGE}., far));
   finalColor = vec4(beforeFall(shown(color)), 1.) * there * uMood.z * uColor;
@@ -321,11 +380,15 @@ const APPEAR_STEPS = 24
 
 type Tile = {
   mesh: Mesh<Geometry, Shader>
-  shaders: Record<Quality, Shader>
+  shaders: Record<Way, Shader>
   layer: LayerName
   area: Area
   cover: Cover
 }
+type FarTile = Readonly<{
+  mesh: Mesh<Geometry, Shader>
+  shaders: Record<"full" | "lit", Shader>
+}>
 
 export const createScene = () => {
   const lights = new UniformGroup({
@@ -334,6 +397,11 @@ export const createScene = () => {
     uFall: { value: 1, type: "f32" },
     /** How far the room holds back for a fight, from 0 to 1. */
     uHeld: { value: 0, type: "f32" },
+    // Where the light of a won room comes from, how far it is, and how bright its edge is
+    uWave: vec4([0, 0, -1e5, 0]),
+    // Which part of the castle this is, from 1, and how much of its light is
+    // there. Then which way dust goes
+    uArea: vec4(),
     // The door that the hero came in by, how far its light has run, and
     // how bright the dust is
     uDoor: vec4([0, 0, 1e5, 0]),
@@ -355,11 +423,17 @@ export const createScene = () => {
   const quad = shapeOf(cornersOf(WHOLE, UNIT))
   const programs = {
     full: programOf(sheetOf("full", false), "sheet-full"),
+    lit: programOf(sheetOf("lit", false), "sheet-lit"),
     simple: programOf(sheetOf("simple", false), "sheet-simple"),
   }
   const front = programOf(sheetOf("simple", true), "sheet-front")
-  const far = programOf(outside, "outside")
+  const far = {
+    full: programOf(outsideOf("full"), "outside"),
+    lit: programOf(outsideOf("lit"), "outside-lit"),
+  }
   const falling = programOf(fall, "fall")
+  /** What the graphics card hasn't been told yet how to draw. */
+  const untold = [front, far.full, falling]
 
   const createLayer = () => ({
     view: new Container(),
@@ -380,7 +454,7 @@ export const createScene = () => {
   /** The light that falls on all that stands in the room. */
   const inLight = createLayer()
   let fallMesh: Mesh<Geometry, Shader> | null = null
-  const farMeshes: Partial<Record<FarPart, Mesh<Geometry, Shader>>> = {}
+  const farTiles: Partial<Record<FarPart, FarTile>> = {}
   /**
    * The holes of the far wall, in its own places: nothing else is seen of the world
    * outside. It is missing if the wall has changed since.
@@ -403,6 +477,23 @@ export const createScene = () => {
     ],
   })
   let quality: Quality = "full"
+  let isTold = false
+  /** Whether this computer is fast enough for the light of won rooms. */
+  let hasWonLight = true
+  /** Whether a won room has light of its own now. */
+  let isLit = false
+  /** How many pictures there were with glass in the way "lit". */
+  let warm = 0
+  let way: Way = "lit"
+  const showWay = () => {
+    const wanted = hasWonLight && (isLit || warm < WARM_UP) ? "lit" : quality
+    if (wanted === way) return
+    way = wanted
+    for (const { mesh, shaders } of tiles.values()) mesh.shader = shaders[way]
+    for (const { mesh, shaders } of Object.values(farTiles)) {
+      mesh.shader = shaders[way === "lit" ? "lit" : "full"]
+    }
+  }
   let room: Size = { width: STAGE_WIDTH, height: STAGE_HEIGHT }
   let farFlip = 1
 
@@ -428,7 +519,7 @@ export const createScene = () => {
     })
 
   const forgetHoles = () => {
-    for (const mesh of Object.values(farMeshes)) mesh.geometry = quad
+    for (const { mesh } of Object.values(farTiles)) mesh.geometry = quad
     holes?.destroy()
     holes = null
   }
@@ -444,14 +535,19 @@ export const createScene = () => {
   }
   /** Leaves out what the far wall hides, which is most of it. */
   const cutFar = (part: FarPart) => {
-    const mesh = farMeshes[part]
-    if (!mesh?.shader) return
+    const tile = farTiles[part]
+    if (!tile) return
+    const { mesh, shaders } = tile
+    const cut = (to: number[]) => {
+      for (const { resources } of Object.values(shaders)) {
+        resources.tile.uniforms.uCut.set(to)
+      }
+    }
     // A wall that is still fading in hides nothing.
     const isSolid = lights.uniforms.uMood[2] >= 1 && back.alpha >= 1
-    const { uCut } = mesh.shader.resources.tile.uniforms
     if (!isSolid) {
       mesh.geometry = quad
-      uCut.set(UNCUT)
+      cut(UNCUT)
       return
     }
     holes ??= findHoles()
@@ -460,7 +556,7 @@ export const createScene = () => {
     const own = outsides[part].view
     const across = own.scale.x * FAR.width
     const down = own.scale.y * FAR.height
-    uCut.set([
+    cut([
       wall.scale.x / across,
       wall.scale.y / down,
       (wall.x - own.x) / across,
@@ -535,18 +631,21 @@ export const createScene = () => {
     isFar: (source: TextureSource) => Object.values(farShown).includes(source),
     showFar(part: FarPart, source: TextureSource) {
       farShown[part] = source
-      const last = farMeshes[part]
-      // It would hold on to the glass of a sky that is given back.
-      const lastShader = last?.shader
-      last?.destroy()
-      lastShader?.destroy()
+      const last = farTiles[part]
+      last?.mesh.destroy()
+      // They would hold on to the glass of a sky that is given back.
+      for (const shader of Object.values(last?.shaders ?? {})) shader.destroy()
       const layer = outsides[part]
       const area = { x: 0, y: 0, width: FAR.width, height: FAR.height }
+      const shaders = {
+        full: createShader(far.full, layer, area, { uGlass: source }),
+        lit: createShader(far.lit, layer, area, { uGlass: source }),
+      }
       const mesh = new Mesh<Geometry, Shader>({
         geometry: quad,
-        shader: createShader(far, layer, area, { uGlass: source }),
+        shader: shaders[way === "lit" ? "lit" : "full"],
       })
-      farMeshes[part] = mesh
+      farTiles[part] = { mesh, shaders }
       layer.view.addChild(mesh)
     },
     /** Hides the world outside where a piece of the far wall is still missing. */
@@ -585,11 +684,12 @@ export const createScene = () => {
       const only = layer === "front" ? of(front) : null
       const shaders = {
         full: only ?? of(programs.full),
+        lit: only ?? of(programs.lit),
         simple: only ?? of(programs.simple),
       }
       const mesh = new Mesh<Geometry, Shader>({
         geometry: shapeOf(cornersOf(cover.there, UNIT)),
-        shader: shaders[quality],
+        shader: shaders[way],
       })
       if (curtains.has(name)) mesh.alpha = 0
       layers[layer].view.addChild(mesh)
@@ -597,12 +697,29 @@ export const createScene = () => {
       if (layer === "wall") forgetHoles()
     },
     dropTile: drop,
-    setQuality(to: Quality) {
-      if (to === quality) return
+    /**
+     * Tells the graphics card how to draw a room, one thing in each call. Left to the first
+     * frame of a run, all of it together takes long enough to be seen.
+     */
+    tellNext(renderer: Renderer) {
+      if (!isTold) {
+        isTold = true
+        untold.push(programs[quality])
+        // The first run begins in this way: see `WARM_UP`.
+        if (way === "lit") untold.push(far.lit, programs.lit)
+      }
+      const next = untold.pop()
+      if (!next || !("shader" in renderer)) return
+      const { shader } = renderer as WebGLRenderer
+      shader.bind(new Shader({ glProgram: next, resources: {} }), true)
+    },
+    setQuality(to: Quality, withWonLight: boolean) {
+      if (to === quality && withWonLight === hasWonLight) return
       quality = to
+      hasWonLight = withWonLight
       // A slow computer does without it, so nothing has to be darker for it.
       lights.uniforms.uFall = to === "full" ? 1 : 0
-      for (const { mesh, shaders } of tiles.values()) mesh.shader = shaders[to]
+      showWay()
     },
     showAlight(alight: Pick<Alight, "panes" | "air">, airColumns: number) {
       const rows = alight.air.length / 4 / airColumns
@@ -611,7 +728,9 @@ export const createScene = () => {
         air = sourceOf(alight.air, airColumns, rows)
         const shaders = [
           ...[...tiles.values()].flatMap((tile) => Object.values(tile.shaders)),
-          ...Object.values(farMeshes).map(({ shader }) => shader as Shader),
+          ...Object.values(farTiles).flatMap((tile) =>
+            Object.values(tile.shaders),
+          ),
           ...(fallMesh?.shader ? [fallMesh.shader] : []),
         ]
         for (const { resources } of shaders) resources.uAir = air
@@ -637,8 +756,19 @@ export const createScene = () => {
       lights.uniforms.uMood.set([seconds, level, shown, gain])
       lights.uniforms.uFar[0] = outsideLight
     },
-    hold(part: number) {
-      lights.uniforms.uHeld = part
+    /**
+     * How far the room holds back for a fight. `dusk` is how far it still does where the
+     * wave of a won room has not been yet, and null if there is no wave.
+     */
+    hold(part: number, wave: readonly number[], dusk: number | null) {
+      lights.uniforms.uHeld = hasWonLight ? (dusk ?? part) : part
+      lights.uniforms.uWave.set(wave)
+    },
+    /** `settled` is how much of the light of this part of the castle has come to stay. */
+    setArea(area: number, settled: number, isInWave: boolean) {
+      lights.uniforms.uArea.set([area, settled, ...dustWay(area)])
+      isLit = isInWave || settled > 0.01
+      showWay()
     },
     setDoor(x: number, y: number, reach: number, dust: number) {
       lights.uniforms.uDoor.set([x, y, reach, dust])
@@ -692,6 +822,7 @@ export const createScene = () => {
         })
       }
       inLight.view.visible = quality === "full"
+      if (way === "lit" && tiles.size > 0) warm += 1
       setPlace(inLight, 1, camera, camera)
       for (const { mesh, layer, area } of tiles.values()) {
         const { position, scale } = layers[layer].view

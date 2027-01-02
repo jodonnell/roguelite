@@ -28,7 +28,7 @@ export const putJar = (run: Run, { x, y }: Place) =>
 
 export const pottersApology: Find = {
   name: "The Potter's Apology",
-  line: "“Sorry about the last one”, it says, and there it is again.",
+  line: "“Sorry about the last one”, it says.",
   does: "Enemies explode when they die.",
   more: "The blast sets others alight.",
   theme: "fire",

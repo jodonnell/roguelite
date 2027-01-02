@@ -40,43 +40,37 @@ const PANES: Readonly<Record<Chosen, readonly string[]>> = {
   bindings: ["Look and change"],
   runs: ["Save my last runs"],
   counts: ["Yes", "No"],
-  harm: ["All of it", "Half", "A quarter"],
-  foes: ["Quick", "Slower", "Slowest"],
+  harm: ["All", "Half", "A quarter"],
+  foes: ["Usual", "Slower", "Slowest"],
   debug: ["Go anywhere"],
 }
 
 /** What each row is called, and what it is for. */
 const ROWS: Readonly<Record<OptionRow, readonly [string, string]>> = {
-  all: ["All sound", "Everything that is heard."],
-  music: ["Music", "The music of the castle alone."],
+  all: ["All sound", "Music and sounds together."],
+  music: ["Music", "Only the music."],
   sounds: ["Sounds", "Hits, steps, and the warnings of enemies."],
-  shake: ["Shaking", "How much the picture shakes when something hits hard."],
-  flashes: ["Flashes", "How brightly glass flares up when it is hit."],
-  danger: [
-    "Danger",
-    "What is about to hurt you is red, and can grow thorns too.",
-  ],
-  words: ["Words", "The size of small words, and of the numbers in a fight."],
-  numbers: ["Numbers", "How much damage each hit does, as a number."],
-  screen: ["Screen", "In its window, or over the whole screen."],
-  rumble: ["Rumble", "How strongly a gamepad shakes, if it can."],
-  bindings: ["Keys and buttons", "Every one of them can be set as you like."],
-  runs: [
-    "Replays",
-    "Saves a file that tells how you played, and nothing about you.",
-  ],
+  shake: ["Shaking", "How much the picture shakes at hard hits."],
+  flashes: ["Flashes", "How bright hits flash."],
+  danger: ["Danger", "What can hurt you is red. Thorns make it easier to see."],
+  words: ["Words", "The size of small words and numbers."],
+  numbers: ["Numbers", "Shows the damage of each hit."],
+  screen: ["Screen", "Play in a window, or on the whole screen."],
+  rumble: ["Rumble", "How much your gamepad shakes."],
+  bindings: ["Keys and buttons", "Change any key or button."],
+  runs: ["Replays", "Saves a file of how you played, and nothing about you."],
   counts: [
     "Count my runs",
-    "Tells the maker how long and how far you play. No name, no cookies.",
+    "Tells the maker how long and how far you play. No names, no cookies.",
   ],
-  harm: ["A hit takes", "How much you lose when you are hit."],
-  foes: ["Enemies are", "How fast enemies move, and all that they throw."],
+  harm: ["Damage you take", "How much each hit hurts you."],
+  foes: ["Enemy speed", "How fast enemies and their shots are."],
   debug: [
     "Debug",
     "Go to any area or boss at once. Your own game stays as it is.",
   ],
 }
-const REFUSED = "The browser wants a key or a click for that, not a gamepad."
+const REFUSED = "Use a key or the mouse for that. A gamepad can't do it."
 
 const savedLine = (count: number) => {
   if (count === 0) return "There is no run to save yet."

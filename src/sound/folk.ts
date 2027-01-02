@@ -143,8 +143,18 @@ const snip = (synth: Synth) => {
 
 /** Gold changes hands. */
 const deal = (synth: Synth) => {
-  thump(synth, 150, 0.2, 0.07, 0.1)
-  jingle(later(synth, 0.06), 4, 0.11)
+  // Three coins are counted onto the counter, and a drawer rings shut over them.
+  for (const [i, note] of (["D6", "Bb5", "G5"] as const).entries()) {
+    const coin = { type: "triangle", after: i * 0.085 } as const
+    const from = vary(pitchOf(note), 0.004)
+    tone(synth, { ...coin, from, length: 0.13, loud: 0.2 })
+    tone(synth, { ...coin, from: from * 1.5, length: 0.07, loud: 0.08 })
+    thump(later(synth, i * 0.085), 210, 0.1, 0.04, 0.3)
+  }
+  const drawer = later(synth, 0.3)
+  thump(drawer, 105, 0.34, 0.1, 0.25)
+  bar(drawer, { pitch: pitchOf("D5"), after: 0.02, length: 0.5, loud: 0.2 })
+  bar(drawer, { pitch: pitchOf("G5"), after: 0.02, length: 0.6, loud: 0.13 })
 }
 /** A small fanfare. */
 const won = (synth: Synth) => {
@@ -180,7 +190,7 @@ const ALL: Readonly<Record<string, (synth: Synth, voice: Voice) => void>> = {
   },
   deal(synth, voice) {
     deal(synth)
-    voice(later(synth, 0.26), "glad")
+    voice(later(synth, 0.55), "glad")
   },
   bought: (synth) => deal(synth),
   won(synth, voice) {

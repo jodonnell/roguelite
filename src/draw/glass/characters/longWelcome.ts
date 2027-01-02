@@ -3,9 +3,13 @@ import { box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 
-const GILT = ["#a8803c", "#987234", "#b88e48"]
+const GILT = ["#c89440", "#b88638", "#d8a450"]
+const WALL = ["#1a7a62", "#22866c", "#146c56", "#2a9276"]
 const DARK = "#231c48"
 const Y = 330
+/** So many times as large as they were painted, as nobody was to be overlooked. */
+const LARGER = 1.9
+const HANGS_AT = 372
 
 type Guest = Readonly<{
   x: number
@@ -30,8 +34,8 @@ const eyes = (cut: Cutter, x: number, y: number, apart = 13) => {
 const GUESTS: readonly Guest[] = [
   {
     // An egg of rank
-    x: 860,
-    back: ["#4a5aa0", "#42529a"],
+    x: 400,
+    back: ["#4a68d8", "#3e5cc8"],
     draw(cut, x) {
       cut(ellipse(x, Y + 20, 46, 60, 26), {
         colors: ["#e8d8b8", "#dccaa6"],
@@ -63,8 +67,8 @@ const GUESTS: readonly Guest[] = [
   },
   {
     // A teapot from an old house
-    x: 1090,
-    back: ["#3f8078", "#38756e"],
+    x: 860,
+    back: ["#f0a040", "#e49238"],
     draw(cut, x) {
       cut(limb([x + 36, Y + 34, x + 74, Y + 14, x + 80, Y - 22], [15, 10, 7]), {
         colors: ["#8a6cc4"],
@@ -93,7 +97,7 @@ const GUESTS: readonly Guest[] = [
   {
     // A snail, who is still arriving
     x: 1320,
-    back: ["#6a4a90", "#604286"],
+    back: ["#b04ca8", "#a0429a"],
     draw(cut, x) {
       cut(
         limb(
@@ -124,67 +128,74 @@ const GUESTS: readonly Guest[] = [
   },
 ]
 
+/** Cuts around a place as if it were larger there. */
+const enlarged =
+  (cut: Cutter, x: number): Cutter =>
+  (points, { cut: how, ...glass }) =>
+    cut(
+      points.map((value, i) =>
+        i % 2 ? HANGS_AT + (value - Y) * LARGER : x + (value - x) * LARGER,
+      ),
+      {
+        ...glass,
+        ...(how && {
+          cut: (px, py) =>
+            how(x + (px - x) / LARGER, Y + (py - HANGS_AT) / LARGER),
+        }),
+      },
+    )
+
+/** A diamond pattern, as on paper that was dear. */
+const damask = (x: number, y: number) =>
+  Math.floor((x + y * 1.3) / 120) * 57 + Math.floor((x - y * 1.3) / 120) + 4000
+
 /** A hall with the portraits of all who were ever let in. */
 export const longWelcome: Character = {
   hues: {
-    wall: ["#3c4a92", "#44529c", "#364488", "#4c5aa4"],
-    column: ["#7a62a8", "#6e589e", "#846cb0"],
-    niche: ["#4a5aa4", "#5464ac"],
-    deep: ["#2c3570", "#323c78"],
+    wall: WALL,
+    column: ["#3c9a80", "#48a68a"],
+    niche: ["#1e705c", "#267a64"],
+    deep: ["#103c34", "#16463c"],
   },
-  stone: ["#40346c", "#4a3c78", "#3a2f64", "#524482"],
+  stone: ["#3a4a5c", "#445668", "#324050", "#4e6074"],
   window: null,
+  windowsAt: [],
   hasNave: false,
   hasRoses: false,
-  shine: { x: 1090, y: 330 },
-  sun: { x: 1090, y: -560 },
+  shine: { x: 860, y: HANGS_AT },
+  sun: { x: 860, y: -560 },
   back(cut) {
     cut(box(60, 60, 1800, 900), {
-      colors: ["#2f3a7c", "#354084", "#3b468c", "#2b3676"],
-      light: 0.42,
+      colors: WALL,
+      light: 0.44,
       unlit: 0.62,
-      cut: shards(118, 12),
-      inner: 2.2,
+      cut: damask,
+      inner: 2,
     })
     cut(box(60, 700, 1800, 260), {
-      colors: ["#4a3a78", "#54427e", "#44366e"],
+      colors: ["#6a3c54", "#764660", "#5e344a"],
       light: 0.38,
       unlit: 0.62,
       cut: bricks(140, 260, 2),
       inner: 2.6,
     })
-    cut(box(60, 688, 1800, 20), {
-      colors: GILT,
-      light: 0.44,
-      cut: strips(0, 130),
-      lead: 5,
-    })
     for (const { x, back, draw } of GUESTS) {
-      cut(limb([x - 50, Y - 118, x, Y - 186, x + 50, Y - 118], [3]), {
+      const larger = enlarged(cut, x)
+      larger(ellipse(x, Y, 108, 132, 36), {
         colors: GILT,
-        light: 0.5,
-        lead: 3,
-      })
-      cut(ellipse(x, Y, 108, 132, 36), {
-        colors: GILT,
-        light: 0.54,
+        light: 0.56,
         cut: fan(x, Y, 22),
         lead: 6,
       })
-      cut(ellipse(x, Y, 88, 112, 34), {
+      larger(ellipse(x, Y, 92, 116, 34), {
         colors: back,
-        light: 0.6,
-        unlit: 0.5,
-        cut: fan(x, Y + 40, 9),
+        light: 0.78,
+        unlit: 0.36,
+        cut: fan(x, Y + 40, 11),
         lead: 5,
         shines: true,
       })
-      draw(cut, x)
-      cut(box(x - 46, Y + 126, 92, 30), {
-        colors: GILT,
-        light: 0.56,
-        lead: 5,
-      })
+      draw(larger, x)
     }
   },
 }

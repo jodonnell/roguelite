@@ -11,7 +11,6 @@ import type { Run } from "@/src/sim/state"
 import type { Light } from "@/src/draw/glass/filter"
 import { createPart } from "@/src/draw/glass/part"
 import { washing } from "@/src/draw/furniture/washBasket"
-import { kinMore, kinTitle } from "@/src/draw/kin/ends"
 import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
 import { createRays } from "@/src/draw/moments/rays"
@@ -133,11 +132,11 @@ const createPane = (
 }
 
 /** What felled an heir: its picture, and a line beside it. */
-const createEnd = (by: Feller | null, says: string, isNamed: boolean) => {
+const createEnd = (by: Feller | null, says: string, isPlain: boolean) => {
   const line = say(says, 0, 0, {
-    // What a lord did is what the next one has to know.
-    size: isNamed ? 31 : 27,
-    color: isNamed ? GOLD : CREAM,
+    // What did it is what one has to know next time.
+    size: isPlain ? 31 : 27,
+    color: isPlain ? GOLD : CREAM,
     // Without a picture beside it there is more room.
     wrap: by ? FELLED_WIDE : WIDE,
     isBare: true,
@@ -165,12 +164,12 @@ const purseOf = ({ gold: carried }: Run, { family }: Legacy) => {
   const boots = gold - carried
   const says =
     boots > 0
-      ? `brought home, ${boots} of it in its boots`
+      ? `brought home, ${boots} of it in your boots`
       : isMost
-        ? "The most that anybody ever brought home"
+        ? "Your most gold ever"
         : gold > 0
-          ? "brought home, for all who come after"
-          : "Not a coin came along, but somebody did"
+          ? "brought home"
+          : "You came home without gold"
   return { gold, isMost, says }
 }
 
@@ -230,7 +229,7 @@ const stack = (
 }
 
 const meansIt = (lord: string) =>
-  `${lord[0].toUpperCase()}${lord.slice(1)} means to do it again`
+  `${lord[0].toUpperCase()}${lord.slice(1)} will try that again`
 
 /** How it went, on the glass below the hero. */
 const createTale = (run: Run, legacy: Legacy) => {
@@ -241,29 +240,31 @@ const createTale = (run: Run, legacy: Legacy) => {
     ? wonLine(heir.name)
     : isSafe
       ? homeLine(heir.name)
-      : (deedLine(felledBy) ?? lineOf(felledBy, heir.name))
+      : lineOf(felledBy, heir.name)
   const feat = featOf(run, legacy.family)
   const bare = { isBare: true }
   const seen = seenBefore + roomsSeen(run)
   const { where } = parts[part]
   const went = hasWon
-    ? `Through all of the castle, by ${seen} rooms`
+    ? `All of the castle, and ${seen} rooms seen`
     : isSafe
-      ? `Came home by the washing basket`
-      : `Fell ${where}, the ${ordinalOf(part)} part`
+      ? "Went home in the basket"
+      : // Whoever has only seen the first area doesn't know yet that there are more.
+        part > 0
+        ? `Died ${where}, in the ${ordinalOf(part)} area`
+        : null
   const isFallen = ending === "fallen"
   const deed = isFallen ? deedOf(felledBy) : null
   const told = tellPrints(run.gear.prints, hasWon || isSafe, legacy.gold)
   // This is what the next one will hear of.
   const grudge = deed && meansIt(lordName(deed.by))
   const more =
-    kinMore(run) ??
     grudge ??
     told ??
     feat ??
     (isFallen ? null : seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
-  const plainly = isFallen ? whatDidIt(run) : null
+  const plainly = isFallen ? (deedLine(felledBy) ?? whatDidIt(run)) : null
   const gold = isFallen
     ? createHeaps(legacy.family[legacy.family.length - 1], legacy.luck)
     : createBrought(run, legacy)
@@ -280,11 +281,14 @@ const createTale = (run: Run, legacy: Legacy) => {
             ),
             fitTo(say(of, 0, 0, { ...bare, size: 27, color: SEA }), 450),
           ]),
-      createEnd(hasWon || isSafe ? null : felledBy, says, !!deed),
-      ...(plainly
-        ? [fitTo(say(plainly, 0, 0, { ...bare, size: 27, color: CREAM }), WIDE)]
+      createEnd(hasWon || isSafe ? null : felledBy, plainly ?? says, !!plainly),
+      // The joke comes second, and not at all where there is more to tell.
+      ...(plainly && !more
+        ? [say(says, 0, 0, { ...bare, size: 24, color: PALE, wrap: WIDE - 40 })]
         : []),
-      fitTo(say(went, 0, 0, { ...bare, size: 26, color: CREAM }), WIDE),
+      ...(went
+        ? [fitTo(say(went, 0, 0, { ...bare, size: 26, color: CREAM }), WIDE)]
+        : []),
       ...(more
         ? [
             fitTo(
@@ -299,7 +303,7 @@ const createTale = (run: Run, legacy: Legacy) => {
         : []),
     ],
     isFallen
-      ? { top: 24, bottom: 186, gap: 2 }
+      ? { top: 20, bottom: 172, gap: 2 }
       : { top: 20, bottom: 250, gap: 4 },
   )
   return {
@@ -402,7 +406,7 @@ export const createSummaryPage = (hands: Hands): Page => {
         : run.ending === "home"
           ? `${heir.name} is home again`
           : `Here ends the tale of ${heir.name}`
-      title.text = kinTitle(run) ?? named
+      title.text = named
       for (const child of stand.removeChildren())
         child.destroy({ children: true })
       last = createPortrait(heir.hero, { width: 440, height: 340, scale: 1.75 })
