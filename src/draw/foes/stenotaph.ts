@@ -178,7 +178,6 @@ export const stenotaph: FoeGlass = {
   scatters: 2.4,
   gives: 0.6,
   tells: true,
-  glow: { color: "#ffd890", floor: "#a8c8ff" },
   parts: {
     streaks: { ...ON_LIGHT, light: "#e6fff4", at: [0, -250], glass: streaks },
     swipe: { ...ON_LIGHT, at: [60, -150], glass: swipe },

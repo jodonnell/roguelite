@@ -64,6 +64,6 @@ export const stenotaph: Antics = {
   },
   stands(at, { dust, say }) {
     dust(at, { count: 8, speed: 8, size: 26, vy: -1 })
-    say("noted", { x: at.x, y: at.y - 350 }, { ...SAYS, size: 0.7 })
+    say("noted", { x: at.x, y: at.y - 400 }, { ...SAYS, size: 0.7 })
   },
 }
