@@ -30,8 +30,8 @@ const wearing = (piece: PieceName) => () =>
         dashes: stats.dashes,
         moths: stats.moths,
       })
-      for (const [i, away] of [2.5, 5.5, 8.5].entries()) {
-        const foe = put(run, "candleback", { away, health: i === 0 ? 14 : 300 })
+      for (const [i, away] of [2.5, 4.5, 6.5].entries()) {
+        const foe = put(run, "sloshpot", { away, health: i === 0 ? 14 : 300 })
         foe.stunSteps = 400
       }
       spillGold(run, 8, hero.x - 420, hero.y - 40)
