@@ -7,6 +7,7 @@ import { ringAlarm } from "./alarm"
 import { alphabite } from "./alphabite"
 import { battledore } from "./battledore"
 import { biter } from "./biter"
+import { blunderbust } from "./blunderbust"
 import { bridegone } from "./bridegone"
 import { butlerfly } from "./butlerfly"
 import { buttress } from "./buttress"
@@ -33,6 +34,7 @@ import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
 import { lumbago } from "./lumbago"
 import { moonbob } from "./moonbob"
+import { mortarboard } from "./mortarboard"
 import { nobody } from "./nobody"
 import { notarantula } from "./notarantula"
 import { omnibus } from "./omnibus"
@@ -64,6 +66,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   alphabite,
   battledore,
   biter,
+  blunderbust,
   bridegone,
   butlerfly,
   buttress,
@@ -90,6 +93,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   lonesole,
   lumbago,
   moonbob,
+  mortarboard,
   nobody,
   notarantula,
   omnibus,

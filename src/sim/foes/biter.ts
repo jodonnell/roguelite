@@ -50,7 +50,7 @@ const DIPS_WITHIN = 10 * CELL
 const DIP_SPEED = 6
 const DIP_STEPS = 150
 /** It is there when it is so near to its mouth. */
-const AT_POT = 30
+const AT_POT = 45
 /** Then it takes a moment before it lunges. */
 const DIPPED_STEPS = 14
 const DROP_EVERY = 7

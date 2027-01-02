@@ -2,6 +2,7 @@ import { learnKinds } from "./kinds"
 import { alphabite } from "./alphabite"
 import { battledore } from "./battledore"
 import { biter } from "./biter"
+import { blunderbust } from "./blunderbust"
 import { bridegone } from "./bridegone"
 import { buttress } from "./buttress"
 import { butlerfly } from "./butlerfly"
@@ -29,6 +30,7 @@ import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
 import { lumbago } from "./lumbago"
 import { moonbob } from "./moonbob"
+import { mortarboard } from "./mortarboard"
 import { nobody } from "./nobody"
 import { notarantula } from "./notarantula"
 import { omnibus } from "./omnibus"
@@ -55,6 +57,7 @@ export const foes = {
   alphabite,
   battledore,
   biter,
+  blunderbust,
   bridegone,
   butlerfly,
   buttress,
@@ -81,6 +84,7 @@ export const foes = {
   lonesole,
   lumbago,
   moonbob,
+  mortarboard,
   nobody,
   notarantula,
   omnibus,

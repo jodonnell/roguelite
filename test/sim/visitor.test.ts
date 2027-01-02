@@ -8,7 +8,6 @@ import { rooms } from "@/src/sim/rooms"
 import { planOf } from "@/src/sim/rooms/plans"
 import { FIRST_VISIT, inviteOne, visitorsFor } from "@/src/sim/visitor"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
 import { newRun, play } from "./play"
 
 const SEEDS = [1, 2, 3, 4, 5]
@@ -74,10 +73,7 @@ describe("a visitor from the next part", () => {
     const { run, at, room } = visit(0, 1)
     const [{ door }] = run.castle.rooms[at].exits
     const mean = (part: number, key: "health" | "touch") => {
-      const all = (parts[part].foes ?? []).filter((name) => {
-        const { swarm, helps } = kindOf(name)
-        return !swarm && !helps
-      })
+      const all = visitorsFor(part - 1)
       return all.reduce((sum, name) => sum + foes[name][key], 0) / all.length
     }
     const locals = (parts[0].foes ?? []).filter((name) => name !== "yolkel")

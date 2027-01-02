@@ -19,6 +19,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The Biter ended in the middle of a sentence.",
     "It was a gripping read, mostly of the leg.",
   ],
+  blunderbust: [
+    "The Blunderbust has lost all of his marbles now.",
+    "He was a great man, from the shoulders up.",
+    "% took him off his pedestal.",
+  ],
   buttress: [
     "The Buttress no longer holds anything up.",
     "It had stood for centuries. It didn't stand for this.",
@@ -113,6 +118,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The Moonbob set, a little early.",
     "Down came the moon, with a small bob.",
     "There is one night less this month.",
+  ],
+  mortarboard: [
+    "The Mortarboard threw its cap up for the last time.",
+    "It had a first in throwing, and failed in ducking.",
+    "% gave it a grinding it won't forget.",
   ],
   omnibus: [
     "All volumes of the Omnibus were discontinued.",

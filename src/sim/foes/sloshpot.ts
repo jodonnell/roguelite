@@ -1,6 +1,7 @@
 import { CELL, ceilingAbove } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { standsFree } from "./apart"
 import { hasClearWay } from "./clearWay"
 import {
   type Foe,
@@ -14,6 +15,8 @@ import {
 
 const NOTICES = 15 * CELL
 const IDLE_STEPS = 50
+/** Where another one is, it looks for a place of its own, but no longer. */
+const WAITS_FOR = 150
 /** Long enough for all of its jam to climb out of it, and to be held up. */
 export const WINDUP_STEPS = 72
 /** In this step of its strike the ball has left it. */
@@ -28,6 +31,7 @@ const HIGH = 3.4 * CELL
 /** This far over its place, or aside of the hero, its ball would be out of the picture. */
 const TOO_HIGH = 1.2 * CELL
 const SETTLES = 0.45
+const RISES = 0.4
 const FARTHEST = 12 * CELL
 /** Empty, it sinks until it is as high as this. */
 const LOW = 0.5 * CELL
@@ -98,16 +102,14 @@ const flapTo = (foe: Foe, run: Run, high: number, acceleration: number) => {
 const isTooHigh = (foe: Foe, run: Run) =>
   heightFor(foe, run, HIGH) - foe.y > TOO_HIGH
 
-/**
- * It only flings from up there, unless something has kept it down for long. All of it has
- * to be in the picture, with the ball that it holds up.
- */
-const isInPlace = (foe: Foe, run: Run) => {
-  if (Math.abs(foe.x - run.hero.x) > FARTHEST) return false
-  const over = heightFor(foe, run, HIGH) - foe.y
-  const isLow = over < -HIGH * 0.25 && foe.moodSteps <= 3 * IDLE_STEPS
-  return !isTooHigh(foe, run) && !isLow && hasClearWay(foe, run)
-}
+const isLow = (foe: Foe, run: Run) =>
+  foe.y - heightFor(foe, run, HIGH) > HIGH * 0.1
+
+/** All of it has to be in the picture, with the ball that it holds up. */
+const isInPlace = (foe: Foe, run: Run) =>
+  Math.abs(foe.x - run.hero.x) <= FARTHEST &&
+  !isTooHigh(foe, run) &&
+  hasClearWay(foe, run)
 
 const fling = (foe: Foe, run: Run) => {
   const { hero } = run
@@ -167,7 +169,11 @@ export const sloshpot: FoeKind = {
         }
         turnToHero(foe, run)
         flapTo(foe, run, HIGH, ACCELERATION)
-        if (foe.moodSteps > IDLE_STEPS && isInPlace(foe, run))
+        if (
+          foe.moodSteps > IDLE_STEPS &&
+          (standsFree(foe, run) || foe.moodSteps > WAITS_FOR) &&
+          isInPlace(foe, run)
+        )
           setMood(foe, "windup")
         break
       }
@@ -176,6 +182,8 @@ export const sloshpot: FoeKind = {
         foe.vx *= 0.9
         // The hero has dropped to a lower floor, and it comes after.
         if (isTooHigh(foe, run)) foe.vy += SETTLES
+        // It gathers its jam on its way up, as it flings that from there.
+        else if (isLow(foe, run)) foe.vy -= RISES
         foe.vy *= 0.9
         if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
         break

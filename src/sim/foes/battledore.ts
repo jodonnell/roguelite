@@ -19,7 +19,7 @@ const HOVER_ABOVE = 60
 /** So far further out is the next one on the same side, so that one sees each of them. */
 const APART = 170
 const NOTICES = 900
-const SERVES_FROM = 620
+const SERVES_FROM = 720
 const IDLE_STEPS = 38
 /** Long enough to bend all the way back, and to throw the chick up. */
 export const WINDUP_STEPS = 74

@@ -45,8 +45,12 @@ describe("the eavesdropper", () => {
     const run = runIn(ROOM)
     const { x } = gossipOf(run)
     playUntil(run, () => gossipOf(run).mood === "windup")
-    const { hero } = run
+    // It takes its first breath on the way.
+    const began = gossipOf(run).y
     expect(gossipOf(run).x).toBe(x)
+    playUntil(run, () => hasAimed(run))
+    expect(gossipOf(run).y).toBeGreaterThan(began)
+    const { hero } = run
     expect(gossipOf(run).y).toBeGreaterThan(hero.y - hero.height - CELL)
     expect(gossipOf(run).y).toBeLessThan(hero.y)
   })
@@ -57,7 +61,7 @@ describe("the eavesdropper", () => {
     const run = runIn(
       [...rows.slice(0, 5), ...more, ...rows.slice(5)].join("\n"),
     )
-    playUntil(run, () => gossipOf(run).mood === "windup")
+    playUntil(run, () => hasAimed(run))
     expect(gossipOf(run).y).toBeGreaterThan(run.hero.y - run.hero.height - CELL)
   })
 
@@ -110,7 +114,7 @@ describe("the eavesdropper", () => {
     expect(health - gossipOf(run).health).toBeGreaterThan(1)
     // It climbs up again once it has got over that, past whoever stands there.
     Object.assign(run.hero, { x: gossipOf(run).x, y: FLOOR, safeSteps: 0 })
-    playUntil(run, () => gossipOf(run).mood === "windup")
+    playUntil(run, () => hasAimed(run))
     expect(gossipOf(run).y).toBeLessThan(FLOOR - CELL)
     expect(run.hero.health).toBe(run.stats.health)
   })

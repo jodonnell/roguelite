@@ -5,7 +5,7 @@ import { CELL, cellAt } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { scatterGold } from "@/src/sim/loot"
 import { boxOfProp, PROPS } from "@/src/sim/props"
-import { isWon } from "@/src/sim/room"
+import { isWon, nextIdIn } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
 import type { Siege } from "@/src/sim/siege"
 import { isFoeInSight } from "@/src/sim/sight"
@@ -232,6 +232,15 @@ describe("the waves", () => {
         expect(foe.stunSteps).toBeGreaterThan(0)
       }
     }
+  })
+
+  it("give nobody a number that one who is coming has", () => {
+    const { run, room, siege } = besieged(HELD[0])
+    fellAll(run)
+    playUntil(run, () => siege.coming.length > 0)
+    const numbers = siege.coming.map(({ id }) => id)
+    expect(new Set(numbers).size).toBe(numbers.length)
+    expect(nextIdIn(room)).toBeGreaterThan(Math.max(...numbers))
   })
 
   it("are led by a champion at the end, far from the start", () => {
