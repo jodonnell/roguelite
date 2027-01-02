@@ -1,5 +1,7 @@
 import type { FoeName } from "@/src/sim/foes"
 import { champions } from "@/src/sim/champions"
+import { HAIL, HAIL_STEPS } from "@/src/sim/champions/champion"
+import type { Foe } from "@/src/sim/foes/foe"
 import { ALL, type FoeGlass } from "../foes/figure"
 import { foeGlasses } from "../foes/index"
 import { disc } from "../foes/pieces"
@@ -78,6 +80,8 @@ const mergePoses = (plain: Poses, more: Poses): Poses =>
       // A pose for the trick has all that the mood has without it.
       const from = plain[name] ?? plain[mood]
       const extra = more[name] ?? more[mood]
+      // One that says how it goes on has nothing to do with what its kind does.
+      if (extra?.next) return [name, extra]
       return [
         name,
         {
@@ -144,6 +148,10 @@ export const dress = (
 export const GOLD = "#ffcf4a"
 export const DARK_GOLD = "#e39a35"
 export const PEARL = "#fff6dc"
+
+/** For how long it has greeted the hero now, or nothing if it doesn't. */
+export const hailedFor = ({ reign, attack }: Foe): number | null =>
+  reign && attack === HAIL ? HAIL_STEPS - reign.hails : null
 
 /** How gold is painted, with whatever is engraved in it. */
 export const gilded = (strokes: readonly Stroke[] = []): Painted => ({
