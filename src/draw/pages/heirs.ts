@@ -82,8 +82,8 @@ const star = cutGlass((cut) => {
   })
 })
 
-/** What is told of an heir has the room from under its hero's name to the sill. */
-const TOLD = { from: 98, to: HEIR_STANDS - 12 }
+/** What is told of a hero has the room from under its name to the sill. */
+const TOLD = { from: 68, to: HEIR_STANDS - 12 }
 const GAUGES_HIGH = 44
 /** The air between two things that are told, and next to the line, which has twice as much. */
 const AIR = { least: 9, most: 16 }
@@ -124,7 +124,7 @@ const layOut = (
 
 /** An heir in its window. All places are from where its hero stands. */
 const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
-  const { name, hero } = heir
+  const { hero } = heir
   const odd = oddnessOf(heir)
   const portrait = createPortrait(hero, BOX)
   const bare = { isBare: true }
@@ -136,7 +136,7 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
     .stroke({ color: INK, width: 3 })
   // Always what the hero does, as that is what one chooses by. The tale is on the next page.
   const about = fitTo(
-    say(heroes[hero].blurb, 0, 0, { ...bare, size: 25, color: "#d9d2ee" }),
+    say(heroes[hero].blurb, 0, 0, { ...bare, size: 27, color: "#d9d2ee" }),
     WIDTH,
   )
   const gauges = createGauges(hero)
@@ -146,7 +146,7 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
   )
   const blurb = say(odd.blurb, 0, 0, {
     ...bare,
-    size: odd.isDouble ? 21 : 25,
+    size: odd.isDouble ? 23 : 28,
     color: "#d9d2ee",
     wrap: WIDTH,
   })
@@ -155,10 +155,9 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
   const text = new Container({
     children: [
       fitTo(
-        say(heroes[hero].name, 0, 40, { ...bare, size: 44, color: GOLD }),
+        say(heroes[hero].name, 0, 40, { ...bare, size: 48, color: GOLD }),
         WIDTH,
       ),
-      say(name, 0, 76, { ...bare, size: 27 }),
       about,
       gauges,
       line,
@@ -207,7 +206,7 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
       const light = Math.round(mix(120, 255, near))
       const blue = Math.round(mix(172, 255, near))
       portrait.view.tint = (light << 16) | (light << 8) | blue
-      text.alpha = mix(0.72, 1, near)
+      text.alpha = mix(0.84, 1, near)
     },
   }
 }
@@ -217,7 +216,7 @@ export const createHeirsPage = (hands: Hands): Page => {
   const surface = createSurface("heirs")
   const stand = new Container()
   const purse = createPurse(1764, 58, 46)
-  const hints = createHints(MIDDLE, 1050)
+  const hints = createHints(MIDDLE, 1042)
   /** Who has gold of theirs, if somebody does. */
   const owes = say("", MIDDLE, 104, { size: 28, color: GOLD })
   const content = new Container({

@@ -79,7 +79,7 @@ const figureOf = ({ glass, figure, other }: Shown, run: Run): HeroFigure => {
   return isOther ? other : figure
 }
 
-const GAUGE_PLACE = { x: 196, y: 104 }
+const GAUGE_PLACE = { x: 196, y: 114 }
 
 /** What it has on, it has on at all times, and whatever it holds. */
 const wearing = (
