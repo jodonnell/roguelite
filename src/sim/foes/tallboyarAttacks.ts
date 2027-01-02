@@ -1,7 +1,7 @@
-import { draw } from "@/src/sim/random"
+import { clamp, smooth } from "@/src/sim/between"
+import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { Foe, Part } from "./foe"
-import { dropMothball } from "./mothball"
 import {
   asideAt,
   CUFF,
@@ -12,6 +12,8 @@ import {
   isOut,
   LIP,
   ledgesOn,
+  SHOULDERS,
+  type Sleeve,
   type Tall,
   tallOf,
   WALLS,
@@ -23,7 +25,7 @@ import {
  * answer that takes his breath.
  */
 
-export type AttackName = "shuts" | "grabs" | "drops" | "leans"
+export type AttackName = "shuts" | "grabs" | "claps" | "leans" | "slaps"
 
 type Attack = Readonly<{
   windupSteps: number
@@ -67,76 +69,174 @@ const shuts: Attack = {
   },
 }
 
-/** So long before he grabs, the cuff stays where it is. */
+/** So long before a hand of his comes, it stays where it is. */
 export const AIMED_STEPS = 32
 export const GRABS_SPEED = 18
 /** His sleeve stays stretched for so long, and one can walk on it. */
 const SLEEVE_STEPS = 210
-/** It comes out of the wall so far, to feel about. */
-const FEELS = 130
+/** His hand comes so near beforehand that it is in the picture, and then draws back. */
+const FEELS_TO = 400
+const DRAWS_BACK = 60
+const COMES_FOR = 26
+/** So far past whom it reached for it still goes. */
+const GRABS_PAST = 620
 
 /** The wall that a sleeve of this side comes out of. */
 export const edgeOf = (side: 1 | -1) => WALLS[side > 0 ? 1 : 0]
 
+const inHall = (x: number) =>
+  clamp(x, WALLS[0] + CUFF.width / 2, WALLS[1] - CUFF.width / 2)
+
+const middleOf = ({ hero }: Run) => hero.y - hero.height / 2
+
+const handFrom = (side: 1 | -1, run: Run): Sleeve => {
+  return { side, x: edgeOf(side), y: middleOf(run), holds: 0 }
+}
+
+/** From which side there is more room to see it come. */
+const farSide = ({ hero }: Run): 1 | -1 =>
+  hero.x < (WALLS[0] + WALLS[1]) / 2 ? 1 : -1
+
+/** A hand feels its way to beside the hero, and then draws back to take its swing. */
+const feelsFor = (
+  hand: Sleeve,
+  { hero }: Run,
+  steps: number,
+  windupSteps: number,
+): Sleeve => {
+  const { side } = hand
+  const aimed = steps - (windupSteps - AIMED_STEPS)
+  if (aimed > 0) {
+    const back = aimed <= 8 ? (side * DRAWS_BACK) / 8 : 0
+    return { ...hand, x: inHall(hand.x + back) }
+  }
+  const part = smooth(Math.min(1, steps / COMES_FOR))
+  const beside = inHall(hero.x + side * FEELS_TO)
+  const wanted = edgeOf(side) + (beside - edgeOf(side)) * part
+  const y = hero.y - hero.height / 2
+  return {
+    ...hand,
+    x: hand.x + (wanted - hand.x) * 0.35,
+    y: hand.y + (y - hand.y) * 0.2,
+  }
+}
+
+/** One hand, right through where somebody stands. */
 export const grabs: Attack = {
-  windupSteps: 76,
-  restSteps: 34,
-  choose(_, run) {
-    const side = draw(run, 2) === 0 ? 1 : -1
-    const y = run.hero.y - run.hero.height / 2
-    return { sleeve: { side, x: edgeOf(side), y, holds: 0 } }
-  },
-  gather({ sleeve }, { hero }, steps) {
+  windupSteps: 72,
+  restSteps: 30,
+  choose: (_, run) => ({
+    sleeve: handFrom(farSide(run), run),
+    meets: run.hero.x,
+  }),
+  gather({ sleeve, meets }, run, steps) {
     if (!sleeve) return {}
-    const { side } = sleeve
-    const part = Math.min(1, steps / 24)
     const isAimed = steps > grabs.windupSteps - AIMED_STEPS
-    // It draws back a little before it comes.
-    const back = isAimed ? 0.75 : 1
-    const x = edgeOf(side) - side * FEELS * part * back
-    const wanted = hero.y - hero.height / 2
-    const y = isAimed ? sleeve.y : sleeve.y + (wanted - sleeve.y) * 0.2
-    return { sleeve: { side, x, y, holds: 0 } }
+    return {
+      sleeve: feelsFor(sleeve, run, steps, grabs.windupSteps),
+      meets: isAimed ? meets : run.hero.x,
+    }
   },
-  strike({ sleeve }) {
+  strike({ sleeve, meets }) {
     if (!sleeve) return null
     const { side } = sleeve
     const x = sleeve.x - side * GRABS_SPEED
-    const end = edgeOf(side > 0 ? -1 : 1) + (side * CUFF.width) / 2
+    const end = inHall(meets - side * GRABS_PAST)
     if ((x - end) * side > 0) return { sleeve: { ...sleeve, x } }
     return null
   },
 }
 
-/** They come from so far over the hero, or from under his hat. */
-const FALLS_FROM = 900
-/** So far beside the hero the others come down. */
-const BESIDE = [230, 420]
+/** So long both hands take to where they meet, however far each has to go. */
+const CLAPS_FOR = 20
+/** They stop as they touch. */
+const TOUCH = CUFF.width / 2
 
-const DROPS_EVERY = 9
-
-const aboveHero = ({ hero }: Run) => Math.max(120, hero.y - FALLS_FROM)
-
-const drops: Attack = {
-  windupSteps: 50,
-  restSteps: 8,
-  choose(_, run) {
-    const { x } = run.hero
-    const [near, far] = BESIDE
-    const way = draw(run, 2) === 0 ? 1 : -1
-    // The first where somebody is, the others where they could go, one side after the other.
-    const falls = [0, near, -near, far, -far]
-      .map((aside) => x + aside * way)
-      .filter((at) => at > WALLS[0] + 40 && at < WALLS[1] - 40)
-    return { falls }
-  },
-  strike({ falls }, run, steps) {
-    const at = (steps - 1) / DROPS_EVERY
-    if (Number.isInteger(at) && falls[at] !== undefined) {
-      dropMothball(run, falls[at], aboveHero(run))
+/** Both hands at once. Whoever is between them is caught, and otherwise they catch each other. */
+const claps: Attack = {
+  windupSteps: 78,
+  restSteps: 34,
+  choose: (_, run) => ({
+    sleeve: handFrom(1, run),
+    other: handFrom(-1, run),
+    meets: run.hero.x,
+    had: run.hero.health,
+  }),
+  gather({ sleeve, other, meets }, run, steps) {
+    if (!sleeve || !other) return {}
+    const isAimed = steps > claps.windupSteps - AIMED_STEPS
+    return {
+      sleeve: feelsFor(sleeve, run, steps, claps.windupSteps),
+      other: feelsFor(other, run, steps, claps.windupSteps),
+      meets: isAimed ? meets : inHall(run.hero.x),
+      had: run.hero.health,
     }
-    return at >= falls.length - 1 ? null : {}
   },
+  strike({ sleeve, other, meets }, _, steps) {
+    if (!sleeve || !other || steps > CLAPS_FOR) return null
+    const left = CLAPS_FOR - steps + 1
+    const nearer = (hand: Sleeve): Sleeve => {
+      const end = meets + hand.side * TOUCH
+      return { ...hand, x: hand.x + (end - hand.x) / left }
+    }
+    return { sleeve: nearer(sleeve), other: nearer(other) }
+  },
+}
+
+/** So high over somebody his hand hangs before it comes down. */
+const SLAPS_FROM = 270
+const SLAPS_FOR = 9
+/** Where his face is: what comes down here hits himself. */
+const FACE = { left: 9 * CELL, right: 23 * CELL }
+
+/** His hand comes down flat on whoever stands on his face, as if on a fly. */
+const slaps: Attack = {
+  windupSteps: 74,
+  restSteps: 36,
+  suits: (_, { hero }) => hero.y <= SHOULDERS + 2,
+  choose: (_, run) => ({
+    sleeve: { ...handFrom(farSide(run), run), y: middleOf(run) - SLAPS_FROM },
+    meets: run.hero.x,
+    had: run.hero.health,
+  }),
+  gather({ sleeve }, run, steps) {
+    if (!sleeve) return {}
+    const { hero } = run
+    const had = hero.health
+    const aimed = steps - (slaps.windupSteps - AIMED_STEPS)
+    if (aimed > 0) {
+      // It is raised once more, and so one knows that it stays there.
+      const y = sleeve.y - (aimed <= 8 ? 6 : 0)
+      return { sleeve: { ...sleeve, y }, had }
+    }
+    const part = smooth(Math.min(1, steps / COMES_FOR))
+    const from = edgeOf(sleeve.side)
+    const x = from + (inHall(hero.x) - from) * part
+    const y = middleOf(run) - SLAPS_FROM
+    return {
+      sleeve: {
+        ...sleeve,
+        x: sleeve.x + (x - sleeve.x) * 0.3,
+        y: sleeve.y + (y - sleeve.y) * 0.2,
+      },
+      meets: middleOf(run),
+      had,
+    }
+  },
+  strike({ sleeve, meets }, _, steps) {
+    if (!sleeve || steps > SLAPS_FOR) return null
+    const y = sleeve.y + (meets - sleeve.y) / (SLAPS_FOR - steps + 1)
+    return { sleeve: { ...sleeve, y } }
+  },
+}
+
+/** What his hands have done to himself, if they haven't caught anybody: nothing, mostly. */
+export const ownGoal = (foe: Foe, { hero }: Run): "knots" | "slaps" | null => {
+  const { sleeve, had } = tallOf(foe)
+  if (hero.health < had || !sleeve) return null
+  if (foe.attack === "claps") return "knots"
+  const isOnFace = sleeve.x > FACE.left && sleeve.x < FACE.right
+  return foe.attack === "slaps" && isOnFace ? "slaps" : null
 }
 
 const LEANS_FOR = 36
@@ -148,7 +248,6 @@ const SNAP_STEPS = 9
 const leans: Attack = {
   windupSteps: 82,
   restSteps: 40,
-  suits: (tall, run) => drawerBelow(tall, run) >= 0,
   // He leans over to where somebody hangs on him.
   choose: (_, { hero }) => ({
     which: hero.x < (WALLS[0] + WALLS[1]) / 2 ? 0 : 1,
@@ -169,15 +268,27 @@ const leans: Attack = {
 export const ATTACKS: Readonly<Record<AttackName, Attack>> = {
   shuts,
   grabs,
-  drops,
+  claps,
   leans,
+  slaps,
 }
 
 export const isAttack = (name: string): name is AttackName => name in ATTACKS
 
-/** What becomes of a sleeve after a grab: it hangs across, and holds. */
-export const stretch = ({ sleeve }: Tall): Partial<Tall> =>
-  sleeve ? { sleeve: { ...sleeve, holds: SLEEVE_STEPS } } : {}
+/** Whether he does this with his hands. */
+export const isByHand = (
+  attack: string,
+): attack is "grabs" | "claps" | "slaps" =>
+  attack === "grabs" || attack === "claps" || attack === "slaps"
+
+const stretched = (hand: Sleeve | null) =>
+  hand && { ...hand, holds: SLEEVE_STEPS }
+
+/** What becomes of his sleeves after they came out: they hang there, and hold. */
+export const stretch = ({ sleeve, other }: Tall): Partial<Tall> => ({
+  sleeve: stretched(sleeve),
+  other: stretched(other),
+})
 
 /** So high over a drawer one is out of the way as he snaps. */
 const OVER = 26
@@ -210,8 +321,10 @@ export const partsOfAttack = (foe: Foe): Part[] => {
     }
     return [{ box, hurts: true, isHard: true }]
   }
-  if (attack === "grabs" && tall.sleeve && (isStriking || mood === "windup")) {
-    return [{ box: cuffBox(tall.sleeve), hurts: isStriking }]
+  if (isByHand(attack) && (isStriking || mood === "windup")) {
+    return [tall.sleeve, tall.other].flatMap((hand) =>
+      hand ? [{ box: cuffBox(hand), hurts: isStriking }] : [],
+    )
   }
   if (attack === "leans" && isStriking) return snapsIn(tall)
   return []

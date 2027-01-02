@@ -3,7 +3,6 @@ import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { CELL } from "@/src/sim/grid"
 import { startMove } from "@/src/sim/hero"
-import { draw, pick } from "@/src/sim/random"
 import { openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, type Part, setMood } from "./foe"
@@ -12,6 +11,8 @@ import {
   ATTACKS,
   type AttackName,
   isAttack,
+  isByHand,
+  ownGoal,
   partsOfAttack,
   stretch,
 } from "./tallboyarAttacks"
@@ -26,6 +27,8 @@ import {
   LOCKS,
   moveDrawers,
   nearestLock,
+  type Sleeve,
+  FLOORS,
   type Storey,
   type Tall,
   DRAWERS,
@@ -40,22 +43,45 @@ export const WAKE_STEPS = 110
 export const BURST_STEPS = 46
 /** So long he gasps once somebody has answered him, and all blows do more. */
 const GASP_STEPS = 130
+/** His hands are in a knot, or he has slapped himself: that takes him longer. */
+const OWN_GOAL_STEPS = 170
+/** After a row of attacks he is worn out by himself, and somebody may just have to get up there. */
+const WORN_STEPS = 120
 const GASP_SOFT = 1.6
+/** So much of his health a slap in his own face costs him, but never the last of it. */
+const SLAP_COSTS = HEALTH * 0.035
+const SLAP_LEAVES = 1
+/** Blows that take so much from him in a row make him reel. What was long ago counts less. */
+const STAGGERS = HEALTH * 0.08
+const FORGETS = STAGGERS / (60 * 7)
+/** So far he tips over then. */
+const REELS = 0.7
 /** As he leans over, they do even more. */
 const LEAN_SOFT = 2
 
 const IDLE_STEPS = [34, 24, 16] as const
 
-/** What he does first in each storey, one at a time. Then it is as he likes. */
-const FRESH: Readonly<Record<number, readonly AttackName[]>> = {
-  0: ["shuts", "grabs", "leans", "drops"],
-  1: ["leans", "drops", "shuts", "grabs"],
-  2: ["shuts", "leans", "drops", "grabs"],
+/**
+ * What he does in each storey, over and over. At the first he has one hand for who climbs
+ * him, at the second he comes with both and tries to shake them off, and at his head he
+ * slaps at them as at a fly.
+ */
+const DOES: Readonly<Record<number, readonly AttackName[]>> = {
+  0: ["grabs", "shuts"],
+  1: ["claps", "leans", "claps", "shuts"],
+  2: ["slaps", "leans", "slaps", "shuts"],
 }
-const KNOWN: Readonly<Record<number, readonly AttackName[]>> = {
-  0: ["shuts", "grabs", "drops", "leans"],
-  1: ["shuts", "grabs", "drops", "leans"],
-  2: ["shuts", "grabs", "drops", "leans"],
+/** After so many in a row he is worn out. */
+const TIRED_AFTER = [2, 3, 3] as const
+/** So often in a row he may do the same. */
+export const MOST_IN_A_ROW = 2
+/** What he does to who is still below. A hand that is knotted there pulls them up. */
+const BELOW: readonly AttackName[] = ["grabs", "claps"]
+/** What he does instead if that makes no sense now. */
+const ELSE: Readonly<Record<number, readonly AttackName[]>> = {
+  0: ["grabs", "claps"],
+  1: ["claps", "leans"],
+  2: ["claps", "leans"],
 }
 
 /** A lock that would hold by less than this gives way: nobody has to come back for it. */
@@ -67,28 +93,45 @@ const LEFT_AT_END = 1 / 6
 
 const choose = (foe: Foe, run: Run, tall: Tall): AttackName => {
   const suits = (name: AttackName) =>
-    name !== foe.solo && (ATTACKS[name].suits?.(tall, run) ?? true)
+    (name !== foe.solo || tall.again < MOST_IN_A_ROW) &&
+    (ATTACKS[name].suits?.(tall, run) ?? true)
   const recalled = openingOf(foe, run)
   if (recalled && isAttack(recalled) && suits(recalled)) return recalled
-  // Whoever stands on a drawer of his for long is soon to be rid of.
-  if (foe.turns > 2 && suits("shuts") && draw(run, 3) === 0) return "shuts"
-  const fresh = FRESH[tall.storey][foe.turns]
-  if (fresh && suits(fresh)) return fresh
-  return pick(run, KNOWN[tall.storey].filter(suits))
+  const does = DOES[tall.storey]
+  const isBelow = run.hero.y > FLOORS[tall.storey] + CELL
+  const next = isBelow
+    ? BELOW
+    : [does[foe.turns % does.length], ...ELSE[tall.storey]]
+  return next.find(suits) ?? BELOW[0]
 }
 
+type Told = "gasps" | "knots" | "slaps" | "reels" | "worn"
+
 /** His breath is gone, and he does nothing for a while. */
-const gasp = (foe: Foe, run: Run) => {
+const gasp = (foe: Foe, run: Run, what: Told = "gasps", steps = GASP_STEPS) => {
   const tall = tallOf(foe)
-  foe.tall = { ...tall, gasps: GASP_STEPS, falls: [], ...stretch(tall) }
+  foe.tall = { ...tall, gasps: steps, gaspsOf: steps, row: 0, ...stretch(tall) }
   foe.attack = "gasps"
+  foe.felt = { lost: 0, was: foe.health }
   setMood(foe, "rest")
-  run.events.push({
-    type: "tall",
-    what: "gasps",
+  const { x, y } = (isByHandOf(what) && tall.sleeve) || {
     x: foe.x,
     y: foe.y - foe.height / 2,
-  })
+  }
+  run.events.push({ type: "tall", what, x, y })
+}
+const isByHandOf = (what: Told) => what === "knots" || what === "slaps"
+
+/** Enough blows in a row, and he tips away from them, whatever he is about to do. */
+const feelBlows = (foe: Foe, run: Run) => {
+  const { lost, was } = foe.felt ?? { lost: 0, was: foe.health }
+  const tall = tallOf(foe)
+  const isSpared = tall.gasps > 0 || foe.safeSteps > 0
+  const now = lost + Math.max(0, was - foe.health) - FORGETS
+  foe.felt = { lost: isSpared ? 0 : Math.max(0, now), was: foe.health }
+  if (isSpared || now < STAGGERS) return
+  gasp(foe, run, "reels")
+  foe.tall = { ...tallOf(foe), lean: REELS * (run.hero.x < foe.x ? 1 : -1) }
 }
 
 /** So far under the feet his drawer still is as a plunge meets him, and his lip under his nose. */
@@ -218,8 +261,8 @@ const burst = (foe: Foe, run: Run) => {
     storey: storey === 0 ? 1 : 2,
     cover: null,
     on: -1,
-    falls: [],
     gasps: 0,
+    row: 0,
     ...stretch(tall),
   }
   foe.cracks += 1
@@ -313,16 +356,19 @@ const settle = (foe: Foe, run: Run) => {
 /** What goes on whatever he does: he breathes, and his sleeve goes slack again. */
 const live = (foe: Foe, run: Run) => {
   const tall = moveDrawers(tallOf(foe))
-  const { sleeve } = tall
-  const holds = Math.max(0, (sleeve?.holds ?? 0) - 1)
-  const isGrabbing = foe.attack === "grabs" && foe.mood !== "rest"
+  const isReaching = isByHand(foe.attack) && foe.mood !== "rest"
+  const slacken = (hand: Sleeve | null) => {
+    const holds = Math.max(0, (hand?.holds ?? 0) - 1)
+    return hand && (isReaching || holds > 0) ? { ...hand, holds } : null
+  }
   const isLeaning = foe.attack === "leans" && foe.mood !== "rest"
   const breath = sinOf(run.step / 70) * 0.05
   foe.tall = {
     ...tall,
     on: stoodOn(tall, run),
     gasps: Math.max(0, tall.gasps - 1),
-    sleeve: sleeve && (isGrabbing || holds > 0) ? { ...sleeve, holds } : null,
+    sleeve: slacken(tall.sleeve),
+    other: slacken(tall.other),
     lean: isLeaning ? tall.lean : tall.lean + (breath - tall.lean) * 0.08,
   }
 }
@@ -358,7 +404,8 @@ export const tallboyar: FoeKind = {
     const { windupSteps } = ATTACKS.leans
     if (attack === "leans" && mood === "windup" && isGaping(tallOf(foe)))
       return opensFor(windupSteps - moodSteps, windupSteps)
-    return opensFor(tallOf(foe).gasps, GASP_STEPS)
+    const { gasps, gaspsOf } = tallOf(foe)
+    return opensFor(gasps, gaspsOf)
   },
   counter: {
     isMet: ({ attack, mood }, kind) =>
@@ -386,6 +433,7 @@ export const tallboyar: FoeKind = {
     if (foe.attack === "wake") foe.safeSteps = 2
     live(foe, run)
     settleLocks(foe, run)
+    feelBlows(foe, run)
     throwUp(foe, run)
     settle(foe, run)
     const tall = tallOf(foe)
@@ -404,10 +452,17 @@ export const tallboyar: FoeKind = {
               : IDLE_STEPS[storey]
         if (foe.moodSteps < steps) return
         const name = choose(foe, run, tall)
+        const again = name === foe.solo ? tall.again + 1 : 1
         foe.attack = name
         foe.solo = name
-        set({ falls: [], ...ATTACKS[name].choose?.(tall, run) })
         foe.turns += 1
+        set({
+          again,
+          sleeve: null,
+          other: null,
+          row: tall.row + 1,
+          ...ATTACKS[name].choose?.(tall, run),
+        })
         setMood(foe, "windup")
         return
       }
@@ -421,13 +476,24 @@ export const tallboyar: FoeKind = {
           set(next)
           return
         }
-        set({ falls: [], ...(foe.attack === "grabs" && stretch(tall)) })
+        const what = ownGoal(foe, run)
+        if (what === "slaps") {
+          foe.health = Math.max(SLAP_LEAVES, foe.health - SLAP_COSTS)
+        }
+        if (what) {
+          gasp(foe, run, what, OWN_GOAL_STEPS)
+          return
+        }
+        if (isByHand(foe.attack)) set(stretch(tall))
         setMood(foe, "rest")
         return
       }
       case "rest":
         if (tall.gasps > 0) return
-        if (foe.moodSteps >= (attack?.restSteps ?? 0)) setMood(foe, "idle")
+        if (foe.moodSteps < (attack?.restSteps ?? 0)) return
+        if (attack && tall.row >= TIRED_AFTER[storey]) {
+          gasp(foe, run, "worn", WORN_STEPS)
+        } else setMood(foe, "idle")
     }
   },
 }

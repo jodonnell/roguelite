@@ -237,7 +237,6 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   broth: "butlerfly",
   chick: "battledore",
   button: "eiderdowager",
-  mothball: "tallboyar",
   chip: "tollcrab",
   clapper: "tollcrab",
   groan: "the pair",

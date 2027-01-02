@@ -35,7 +35,6 @@ const SIZES: Partial<Readonly<Record<ShotLook, number>>> = {
   hoot: 46,
   knell: 200,
   masonry: 70,
-  mothball: 58,
   note: 34,
   ounce: 36,
   pillow: 64,
