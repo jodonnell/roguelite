@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
+import { sendBack } from "@/src/sim/shotWays"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
 
@@ -62,6 +63,15 @@ describe("the sloshpot", () => {
     batBack(run)
     playUntil(run, () => pot.health < foes.sloshpot.health, {}, 200)
     expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("has its ball fly off when that is hit after its end, even one that just falls", () => {
+    const run = flung()
+    const [ball] = run.shots
+    run.rooms[run.at].foes = []
+    ball.vx = 0
+    sendBack(run, ball)
+    playUntil(run, ({ shots }) => shots.length === 0, {}, 120)
   })
 
   it("is out of reach from the floor, until it is empty", () => {
