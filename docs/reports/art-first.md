@@ -30,3 +30,10 @@ turned that into mud. Now each room has two or three strong colors of its own, a
 
 - Rooms: giants' table, wick walk, golden nook, porch, toothy passage, flue climb.
 - Foes: Crumbailiff, Inglecrook, Omnibus, Candleback, Buttress, Yolkel, Sloshpot, Dingle, Puddlewick.
+
+## Measured against `main`
+
+- Foes stand out nearly as well, and no more of them get lost: 2.58 against 2.61 over ten fights, 16 % lost in both.
+  The toadstools lost the most, 2.35 against 2.54. The rooms have more color, so there is a little less between the two.
+- A fight is no slower: 126 things drawn in both, and the times differ less than they do from one try to the next.
+- I looked at the three foes in motion, in the dark of a fight. I haven't seen any of it on a real TV.
