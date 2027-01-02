@@ -43,7 +43,7 @@ type Phase = Readonly<{
   fury: number
 }>
 
-const HEALTH = 1360
+const HEALTH = 1450
 /** Whoever goes this far has seen enough. */
 const SKIPS_AFTER = 110
 const SKIPS_FROM = 24
