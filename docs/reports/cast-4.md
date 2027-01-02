@@ -20,18 +20,18 @@ From left: idle, winding up, striking, worn out, hit. And in play:
 ![](../shots/cast-4/play.jpg)
 
 ## How hard it is
-
-The `player` bot played 36 runs of this area with each family, on today's main and on this branch. One that has just got here
-reaches the lord 9 → 23 times, and loses 0.62 → 0.45 of its health a minute. A strong one: 26 → 28 times, and 0.30 → 0.23. It is kinder, for weak families by more than a little. If that is too much, raise the blows of the goat and the moon first.
-Alone, each foe was beaten in all 9 fights. In seconds, in the middle: bells 3.2 → 3.6, goat 3.6 → 2.9, lightning rod 5.0 → 2.9,
-windsock 4.7 → 5.8, dandelion 4.3 → 4.4, moon 20 → 16.
-**Drawing:** 104 draws a frame instead of 94, as there are more bells; 201 at most instead of 217 to 245. The time of a frame
-differed more between two runs of the same game than between before and now.
+The `player` bot played this area 36 times with each family. "Before" is main as it was when I began to measure. Main of the
+last hour is harder, 2 of 36 for a weak family, as it has the new, large Omnibus up here; this branch takes it out.
+- **A family that has just got here** reaches the lord 9 → 17 times, and loses 0.62 → 0.51 of its health a minute.
+- **A strong one** reaches the lord 26 → 31 times, and loses 0.30 → 0.24 a minute. So it is a little kinder for both.
+- **Alone, in seconds, in the middle of 9 fights:** bells 3.2 → 4.9, goat 3.6 → 2.7, lightning rod 5.0 → 2.9, windsock 4.7 → 5.8,
+  dandelion 4.3 → 4.4, moon 20 → 9. All were won but one against the moon.
+- **Drawing:** 104 draws a frame instead of 94, as there are more bells; 201 at most instead of 217 to 245. The time of a frame
+  differed more between two runs of the same game than between before and now.
 
 ## What to know
-
-- **No other foe lives here now.** Rooms have as many places as before, and a place of bells has four, by the same rule as the pillows of area 3. Other areas still name
-  the goat and the bells in `parts.ts`: I left those to their own jobs.
+- **No other foe lives here now.** Rooms have as many places as before, and a place of bells has four, by the same rule as the
+  pillows of area 3. Areas 1 and 2 still name the goat or the bells in `parts.ts`: I left that to their own jobs. The moon hangs in four rooms, before in one.
 - **A new rule for rooms:** a foe that is too large for its place in a picture is swapped for one that fits. I also changed one
   mark in `splitPantry` (area 1), where the goat stood in a door, and hung a dandelion lower in `spikeWell`.
 - **Gone:** the pair of a goat and a bell. Madam Carillon is still a great bell, and sends 6 notes at once instead of 7.
