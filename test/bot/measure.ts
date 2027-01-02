@@ -37,7 +37,7 @@ import {
   readPicture,
   type RoomTemplate,
 } from "@/src/sim/rooms/template"
-import type { IdeaName } from "@/src/sim/ideas"
+import type { Beaten, IdeaName } from "@/src/sim/ideas"
 import { withIdea } from "../sim/play"
 import { partOfLord } from "@/src/sim/parts"
 import { onward } from "@/src/sim/descent"
@@ -332,6 +332,9 @@ export type Setting = Readonly<{
   /** What the hunter has of the gold of the family. */
   hoard?: Hoard
   remembered?: Remembered
+  /** The lords that the family has met, each time, and how often it has beaten them. */
+  met?: readonly RoomName[]
+  beaten?: Beaten
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
   /** What is to be tried out with this level. */
@@ -376,6 +379,8 @@ export const startWith = ({
   hoard,
   remembered,
   luck,
+  met,
+  beaten,
 }: Setting): Run => {
   const only = boss ? partOfLord(boss) : -1
   return startRun({
@@ -389,6 +394,8 @@ export const startWith = ({
     hoard,
     remembered,
     luck,
+    met,
+    beaten,
     gear: { worn, known: prints },
     // One that isn't open yet would never be found.
     ...(boss ? {} : { gone, left, known, isNew }),
@@ -1062,6 +1069,8 @@ export const playLegacy = (
       hoard: legacy.hoard,
       remembered: legacy.remembered,
       luck: luckNow(legacy),
+      met: legacy.met,
+      beaten: legacy.beaten,
       boss,
       color: startColorOf(legacy),
       lacks: lackOf(legacy),

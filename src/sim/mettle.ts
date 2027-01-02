@@ -32,8 +32,17 @@ export const mettleOf = ({
   part,
   at,
   castle,
-}: Pick<Run, "part" | "at" | "castle">): Mettle => {
-  if (at !== castle.boss) return foeMettleIn(part)
+  rooms,
+}: Pick<Run, "part" | "at" | "castle" | "rooms">): Mettle => {
+  if (at !== castle.boss) {
+    const { harm, toughness } = foeMettleIn(part)
+    const { visitor } = rooms[at]
+    if (!visitor) return { harm, toughness }
+    return {
+      harm: harm * visitor.harm,
+      toughness: toughness * visitor.toughness,
+    }
+  }
   return {
     harm: LORDS.harm + LORDS_EACH.harm * part,
     toughness: LORDS.toughness + LORDS_EACH.toughness * part,

@@ -4,8 +4,11 @@ import { draw } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import type { Quirk } from "./quirk"
 
-/** A hoard has to be fought for, and a trove to be dared. They don't listen. */
-export type Listener = Exclude<PropName, "hoard" | "trove">
+/**
+ * A hoard has to be fought for, and a trove to be dared. They don't listen. Nor does the
+ * trunk of a visitor, which is from elsewhere.
+ */
+export type Listener = Exclude<PropName, "hoard" | "trove" | "trunk">
 /** Which jar it talks with, and for how many steps. */
 export type Chat = { id: number | null; steps: number }
 
@@ -18,7 +21,7 @@ const TIMES = 2
 type Heard = Prop & { kind: Listener }
 
 const canHear = (prop: Prop): prop is Heard =>
-  prop.kind !== "hoard" && prop.kind !== "trove"
+  prop.kind !== "hoard" && prop.kind !== "trove" && prop.kind !== "trunk"
 
 const listener = ({ hero, rooms, at }: Run): Heard | undefined => {
   if (!hero.isGrounded || hero.move !== "free") return undefined

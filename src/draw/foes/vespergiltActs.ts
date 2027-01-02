@@ -637,6 +637,33 @@ export const IDLES: Readonly<Record<string, Act>> = {
       face: { eyes: "sly", mouth: "smirk" },
     },
   ],
+  /** Somebody is there: it starts, all ears. Then it smells what that one has on it. */
+  notices: [
+    {
+      at: 0,
+      steps: 6,
+      isAtOnce: true,
+      isBat: true,
+      ease: overshoot,
+      to: {
+        ...AS_BAT, nearUp: 0.95, farUp: 0.95, nearFold: -0.25, farFold: -0.25, size: 1.62,
+        ears: 1.1, headY: -14, lean: -0.3, head: -0.16, nearY: 44, farY: 40, lookX: 1,
+      },
+      face: { eyes: "wide", mouth: "oh" },
+    }, // prettier-ignore
+    {
+      at: 30,
+      steps: 12,
+      isAtOnce: true,
+      isBat: true,
+      ease: overshoot,
+      to: {
+        nearUp: 0.5, farUp: 0.5, nearFold: 0.1, farFold: 0.1, size: 1.4, headY: 2,
+        lean: 0.34, head: 0.14, nearY: 24, farY: 20,
+      },
+      face: { eyes: "greedy", mouth: "maw" },
+    }, // prettier-ignore
+  ],
   /** It hangs in the air like something wet. */
   tired: [
     {

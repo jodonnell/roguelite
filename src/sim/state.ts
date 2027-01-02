@@ -95,6 +95,8 @@ export type Room = {
   isHigh: boolean
   /** Where the hero last stood firmly in it, if it is high. */
   firm: Readonly<{ x: number; y: number }> | null
+  /** Who of the next part is here on a visit, and how much less it does: see `visitor.ts`. */
+  visitor?: Readonly<{ kind: FoeName; harm: number; toughness: number }>
   /** The cells that have spikes, until those fold away. */
   spikes: readonly Readonly<{ column: number; row: number }>[]
 }
