@@ -1,3 +1,4 @@
+import { createAhead } from "@/src/draw/glass/ahead"
 import type { Pieces } from "@/src/draw/glass/paintPart"
 import { createPreloader } from "@/src/draw/glass/preloader"
 
@@ -47,6 +48,43 @@ describe("the preloader", () => {
     for (const onDone of [first, second, late]) {
       expect(onDone).toHaveBeenCalledExactlyOnceWith("helm is made")
     }
+  })
+
+  it("makes what can wait one by one, while nothing else is done", () => {
+    const begun: string[] = []
+    const ahead = createAhead()
+    const preloader = createPreloader(
+      function* (key: string): Pieces<string> {
+        begun.push(key)
+        yield new Promise(() => {})
+        return key
+      },
+      () => 0,
+      ahead,
+    )
+    const end = ahead.begin("room")
+    preloader.want("helm")
+    preloader.want("sword")
+    preloader.work({ ms: 1 })
+    expect(begun).toEqual([])
+    end()
+    preloader.work({ ms: 1 })
+    expect(begun).toEqual(["helm"])
+    // What is seen doesn't ask whether anything else is done.
+    preloader.want("shield", () => {})
+    preloader.work({ ms: 1 })
+    expect(begun).toEqual(["helm", "shield"])
+  })
+
+  it("doesn't make what isn't needed after all", () => {
+    const { preloader, begun } = createWork()
+    const onDone = vi.fn()
+    preloader.want("helm")
+    preloader.want("sword", onDone)
+    expect(preloader.drop(["helm", "sword"])).toEqual(["sword"])
+    preloader.work({ ms: PIECES * 5 })
+    expect(begun).toEqual(["sword"])
+    expect(onDone).toHaveBeenCalled()
   })
 
   it("makes a thing again that was forgotten", () => {
