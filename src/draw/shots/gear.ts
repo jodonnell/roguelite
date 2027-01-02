@@ -1,6 +1,7 @@
 import { Container } from "pixi.js"
 import type { ShotLook } from "@/src/sim/shots"
 import { disc } from "../foes/pieces"
+import { ringOf } from "../gear/look"
 import type { Glass } from "../glass/paintPart"
 import { ellipse } from "../glass/shapes"
 import { skittle } from "../gear/sets/skittleAlley"
@@ -40,6 +41,17 @@ const penny: Glass = [
     outer: 4,
     cut: (x, y) =>
       Math.hypot(x, y) < 9 ? 1 : Math.floor((Math.atan2(y, x) + 7) * 1.3) % 3,
+  },
+]
+
+/** A ring of the last fair, wound with a ribbon. */
+const quoit: Glass = [
+  {
+    points: [...ringOf(0, 0, 21, 9)],
+    colors: ["#ff9fd0", "#fff6e0"],
+    light: 1.5,
+    outer: 4,
+    cut: (x, y) => Math.floor(((Math.atan2(y, x) + 7) * 4) / Math.PI) % 2,
   },
 ]
 
@@ -84,7 +96,7 @@ const surf: Glass = [
 ]
 
 /** Painted ahead of time, as each may come with any swing. */
-export const gearShotGlass = [horseshoe, letter, penny, skittle, surf]
+export const gearShotGlass = [horseshoe, letter, penny, quoit, skittle, surf]
 
 export const gearShots = {
   horseshoe() {
@@ -116,6 +128,17 @@ export const gearShots = {
       draw(_, age) {
         // It spins on its edge.
         view.scale.set(Math.max(0.25, Math.abs(Math.cos(age * 0.35))), 1)
+      },
+    }
+  },
+  quoit() {
+    const view = withHalo(quoit, FRIENDLY)
+    return {
+      view,
+      draw(shot, age) {
+        // It lies nearly flat, and wobbles as it turns.
+        view.rotation = Math.sign(shot.vx) * (0.16 + 0.1 * Math.sin(age * 0.5))
+        view.scale.set(1.35, 0.72 + 0.14 * Math.sin(age * 0.37))
       },
     }
   },

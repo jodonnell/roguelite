@@ -63,8 +63,9 @@ export const createAuraView = (): AuraView => {
   bellHalo.tint = SET_COLORS.sundayBell[0]
   const bellView = new Container({ children: [bellHalo, held, bell] })
   const coins = new Graphics()
+  const tally = new Graphics()
   const low = createPart(badgeOf("smallHours")).view
-  const near = new Container({ children: [fan, bellView, coins, low] })
+  const near = new Container({ children: [fan, bellView, coins, low, tally] })
   const pool = new Graphics()
   const lampHalo = createHalo(badgeOf("lamplighter"), 60)
   lampHalo.tint = SET_COLORS.lamplighter[0]
@@ -159,6 +160,21 @@ export const createAuraView = (): AuraView => {
         coins.ellipse(cx, cy, wide, 7).fill("#ffc93c")
       }
       coins.alpha = 0.8
+
+      // Chalked up behind the hero: the next after four is the hard one.
+      tally.clear()
+      tally.position.set(-side * 58, -128)
+      for (let i = 0; i < powers.tally; i += 1) {
+        const stroke = [-18 + i * 12, -12, -20 + i * 12, 12] as const
+        tally.moveTo(stroke[0], stroke[1]).lineTo(stroke[2], stroke[3])
+      }
+      if (powers.tally > 0) {
+        tally.stroke({ color: INK, width: 10, cap: "round" })
+        for (let i = 0; i < powers.tally; i += 1) {
+          tally.moveTo(-18 + i * 12, -12).lineTo(-20 + i * 12, 12)
+        }
+        tally.stroke({ color: "#fff6e0", width: 5, cap: "round" })
+      }
 
       // It burns over the hero for as long as there is little health left.
       low.visible = countOf(worn, "smallHours") >= SOME && isLow(run) && !ending

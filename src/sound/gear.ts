@@ -216,6 +216,30 @@ const POWERS: Readonly<Record<string, (synth: Synth) => void>> = {
     flap(synth, { pitch: 900, loud: 0.34 })
     tone(synth, { from: 587, to: 880, attack: 0.02, length: 0.16, loud: 0.15 })
   },
+  /** It sees stars. */
+  "sundayBell stun"(synth) {
+    bar(synth, { pitch: vary(784, 0.03), length: 0.3, loud: 0.2 })
+    bar(synth, { pitch: 1047, after: 0.07, length: 0.3, loud: 0.13 })
+  },
+  "skittleAlley stun"(synth) {
+    knock(synth, { pitch: vary(262, 0.1), loud: 0.34, length: 0.1 })
+  },
+  /** One more stroke on the slate, and the ball has hit. */
+  "skittleAlley fifth"(synth) {
+    thump(synth, 82, 0.6, 0.16, 0.2)
+    knock(synth, { pitch: 392, loud: 0.5, length: 0.1 })
+    bar(synth, { pitch: 1175, after: 0.05, length: 0.3, loud: 0.17 })
+  },
+  "kiteWeather gust"(synth) {
+    noise(synth, { from: 500, to: 1100, attack: 0.02, length: 0.1, loud: 0.2 })
+  },
+  "smallHours burn"(synth) {
+    noise(synth, { from: 900, to: 500, attack: 0.01, length: 0.07, loud: 0.13 })
+  },
+  /** A candle is put out. */
+  "smallHours hush"(synth) {
+    noise(synth, { from: 1100, to: 300, attack: 0.03, length: 0.3, loud: 0.26 })
+  },
   "smallHours warm"(synth) {
     noise(synth, { from: 520, to: 420, attack: 0.05, length: 0.12, loud: 0.17 })
     tone(synth, { from: 262, to: 330, attack: 0.04, length: 0.16, loud: 0.13 })

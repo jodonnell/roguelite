@@ -110,9 +110,9 @@ const doesOf = ({ tier, isReady, isWorn }: ReturnType<typeof lookOf>) => {
   return null
 }
 
-const MOST_FELT = 2
+const MOST_FELT = 1
 /** How many lines there is room for, with those. */
-const MOST_ROWS = 4
+const MOST_ROWS = 3
 /** So long the blueprint is turned over, until the piece itself is there. */
 const TURN_SECONDS = 0.5
 
@@ -523,7 +523,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       turned.size = picture.scale.x
       panel.addChild(turned.from)
     }
-    const { name: title, slot } = pieceOf(name)
+    const { name: title, slot, does: deed } = pieceOf(name)
     const metal = TIERS[shownTier]
     const worn = outfitOf(gear)
     const other = worn[slot]
@@ -548,7 +548,12 @@ export const createWardrobePage = (hands: Hands): Page => {
       statsIn({ ...without, [slot]: next }),
       Math.min(legacy.deepest, shownTier),
     )
-    let y = 420
+    const told = say(deed, x, 0, { ...bare, size: 29, wrap: wide + 6 })
+    panel.addChild(told)
+    whenSized(told, () => {
+      told.y = 404 + told.height / 2
+    })
+    let y = 492
     for (const { words, isBetter } of felt.slice(0, MOST_FELT)) {
       const line = say(words, x, y, {
         ...bare,

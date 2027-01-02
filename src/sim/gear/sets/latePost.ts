@@ -1,4 +1,5 @@
 import type { GearSet } from "@/src/sim/gear/piece"
+import { onceOrTwice } from "@/src/sim/gear/tiers"
 
 /** For who is never hit, as there is no time for it. */
 export const latePost = {
@@ -9,16 +10,16 @@ export const latePost = {
   pieces: {
     envelopeHat: {
       name: "Envelope Hat",
-      blurb: "Addressed to somebody ahead of you.",
+      does: "Dash one more time in a row.",
       slot: "head",
       change(stats, might) {
         stats.health += Math.round(5 * might)
-        stats.speed *= 1 + 0.012 * might
+        stats.dashes += onceOrTwice(might)
       },
     },
     stampGlove: {
       name: "Stamp Glove",
-      blurb: "Whatever it stamps is sent off at once.",
+      does: "Hit harder and run faster.",
       slot: "hand",
       change(stats, might) {
         stats.damage *= 1 + 0.05 * might
@@ -27,7 +28,7 @@ export const latePost = {
     },
     puddleSkippers: {
       name: "Puddle Skippers",
-      blurb: "They have never been wet. They are very proud of it.",
+      does: "Run much faster. Dashing through enemies hurts them.",
       slot: "feet",
       change(stats, might) {
         stats.speed *= 1 + 0.03 * might
@@ -36,7 +37,7 @@ export const latePost = {
     },
     unpostedLetter: {
       name: "Unposted Letter",
-      blurb: "Best handed over from behind, and not in person.",
+      does: "Hits from behind do far more damage.",
       slot: "keepsake",
       change(stats, might) {
         stats.speed *= 1 + 0.01 * might

@@ -1,4 +1,5 @@
 import type { GearSet } from "@/src/sim/gear/piece"
+import { onceOrTwice } from "@/src/sim/gear/tiers"
 
 /** How fast it still falls while jump is held. */
 const GLIDES = 6
@@ -12,16 +13,16 @@ export const kiteWeather = {
   pieces: {
     windsockCap: {
       name: "Windsock Cap",
-      blurb: "It points to where you are going, and is often wrong.",
+      does: "Each jump hits the enemies around your feet.",
       slot: "head",
       change(stats, might) {
         stats.health += Math.round(5 * might)
-        stats.speed *= 1 + 0.012 * might
+        stats.gust += 0.25 * might
       },
     },
     kiteJacket: {
       name: "Kite Jacket",
-      blurb: "Folds out at the back. Go through doors sideways.",
+      does: "More health. Plunges hit harder.",
       slot: "body",
       change(stats, might) {
         stats.health += Math.round(9 * might)
@@ -30,7 +31,7 @@ export const kiteWeather = {
     },
     tiptoeShoes: {
       name: "Tiptoe Shoes",
-      blurb: "They know the floor only by sight.",
+      does: "Run faster, and bounce higher off enemies.",
       slot: "feet",
       change(stats, might) {
         stats.health += Math.round(4 * might)
@@ -40,11 +41,11 @@ export const kiteWeather = {
     },
     spoolOfString: {
       name: "Spool of String",
-      blurb: "Somebody up there has hold of the other end.",
+      does: "Jump one more time in the air.",
       slot: "keepsake",
       change(stats, might) {
         stats.health += Math.round(3 * might)
-        stats.damage *= 1 + 0.045 * might
+        stats.airJumps += onceOrTwice(might)
       },
     },
   },
