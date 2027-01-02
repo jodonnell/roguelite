@@ -8,8 +8,8 @@ What a player tried as `/?debug&oomph=2` is what everybody sees and hears now. T
 Rows one and three are before, two and four now. Every second step of the game is shown.
 
 **What is gone:** strengths 1 and 3, `&stop`, the save of its own, the file that made saves for trials (nothing else used it any
-more), and the shiver that hits and falls had before. The code is in `src/session/blows.ts` and `src/draw/blows/`.
-The films are `npm run film weight-`.
+more), and the shiver that hits and falls had before. The code is in `src/session/blows.ts`
+and `src/draw/blows/`, and the films are `npm run film weight-`.
 
 **Measured on the same fights,** on `main` as it was with the lighter fights and the felt upgrades, before and now:
 
@@ -29,7 +29,7 @@ Main has since got longer wind-ups, new light and repainted rooms: those were me
 
 - **Redrawn bosses:** filmed with the Stenotaph and the Notarantula as they lie open. They ring, and the window behind them lights up.
   The Bridegone, Butlerfly and Insomniarch are drawn by the same code, and weren't filmed.
-- **Redrawn heroes:** the Bellguard and the Angler were filmed. I looked closely only at the Bellguard.
+- **Redrawn heroes:** filmed with the Bellguard, the Angler and the Foxglove, and it looks right with each. The other six weren't filmed.
 - **Upgrades, one thing mended:** the Lucky Penny now works for heroes with many small blows too, and each lucky peck shook the
   room like a great blow. Now a peck stays light, lucky or not. It keeps its star and its double number.
 
