@@ -70,7 +70,7 @@ const PHASES: readonly Phase[] = [
       ["toll", "clapper"],
       ["peal", "toll"],
     ],
-    breath: 120,
+    breath: 132,
     speed: 4.5,
   },
   {
@@ -84,7 +84,7 @@ const PHASES: readonly Phase[] = [
       ["peal", "swing"],
       ["clapper", "hang"],
     ],
-    breath: 115,
+    breath: 130,
     speed: 5,
   },
   {
@@ -97,7 +97,7 @@ const PHASES: readonly Phase[] = [
       ["pounce", "nip"],
       ["pull", "pounce"],
     ],
-    breath: 110,
+    breath: 128,
     speed: 6,
   },
 ]

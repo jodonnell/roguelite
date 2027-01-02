@@ -8,7 +8,7 @@ import type { Foe } from "./foe"
 /** For so many steps it warns, before it has cracked. */
 export const WARNS = {
   toll: 76,
-  clap: 82,
+  clap: 88,
   scuttle: 68,
   peal: 64,
   clapper: 70,
@@ -16,8 +16,8 @@ export const WARNS = {
   swing: 78,
   hang: 54,
   drop: 50,
-  nip: 60,
-  nipAgain: 46,
+  nip: 66,
+  nipAgain: 52,
   pounce: 62,
   pounceAgain: 46,
   pull: 72,

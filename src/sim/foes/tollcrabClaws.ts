@@ -54,7 +54,7 @@ const each = (
 ]
 
 /** So far out it beats the floor on both sides of whoever stands at its bell. */
-export const CLAPS_AT = 200
+export const CLAPS_AT = 190
 
 const FLAT = HEIGHT / 2
 const CALM = both(172, 64)
