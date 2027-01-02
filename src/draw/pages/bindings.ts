@@ -22,7 +22,7 @@ const LEFT = 330
 const NAMES: Readonly<Record<Action, string>> = {
   left: "Go left",
   right: "Go right",
-  up: "Up, or take",
+  up: "Up, hit up, take",
   down: "Down, or drop",
   jump: "Jump",
   attack: "Attack",

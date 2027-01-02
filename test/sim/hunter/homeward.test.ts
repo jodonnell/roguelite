@@ -36,7 +36,7 @@ const atBasket = (seed: number): Run => {
 /** Gets in again and again, as whoever wants nothing but to go home. */
 const clingTo = (run: Run, until: () => boolean, steps = 4000) => {
   for (let i = 0; i < steps && !until(); i += 1) {
-    play(run, { up: i % 2 === 0 }, 1)
+    play(run, { up: i % 8 === 0 }, 1)
   }
 }
 
@@ -63,7 +63,7 @@ it.each(SEEDS)("breaks off a way home with its hit, in castle %i", (seed) => {
     // It never gets as far as home, or it would be too late.
     const { ride } = run.homeward
     if (ride) run.homeward.ride = { ...ride, steps: 1 }
-    play(run, { up: i % 2 === 0 }, 1)
+    play(run, { up: i % 8 === 0 }, 1)
   }
   expect(isHit()).toBe(true)
   expect(wasIn).toBe(true)

@@ -632,7 +632,9 @@ export const warhorse: Knack<WarhorseKnack> = {
   },
   hit(state, run, { kind, foe }) {
     const { hero, stats } = run
-    const isKick = kind === "swing" && state.heavySwing !== hero.swings
+    // Off who is over it there is no way to push itself.
+    const isKick =
+      kind === "swing" && state.heavySwing !== hero.swings && !hero.isHigh
     if (isKick && stats.ownAttack === "warhorse") state.kicked = hero.swings
     if (kind === "swing") state.fork = state.fork.filter((id) => id !== foe.id)
     if (kind !== "knack" || !isOnLance(state, foe)) return
