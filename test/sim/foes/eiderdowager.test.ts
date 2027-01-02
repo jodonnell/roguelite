@@ -3,15 +3,19 @@ import { boxOf, type Direction, overlaps } from "@/src/sim/body"
 import {
   eiderdowager,
   SEAM_STEPS,
+  thinnessOf,
   WAKE_STEPS,
 } from "@/src/sim/foes/eiderdowager"
-import { airOf, courseOf, HEM_LENGTH } from "@/src/sim/foes/eiderdowagerCourses"
+import { airOf, courseOf } from "@/src/sim/foes/eiderdowagerCourses"
+import { isFallen } from "@/src/sim/foes/eiderdowagerFalls"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { isOpen } from "@/src/sim/foes/opening"
 import { ATTACKS } from "@/src/sim/foes/eiderdowagerAttacks"
 import { LOOSE_STEPS } from "@/src/sim/furniture/bedsheet"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { rooms } from "@/src/sim/rooms"
 import { daze } from "@/src/sim/spells/spell"
 import type { Run } from "@/src/sim/state"
@@ -121,6 +125,17 @@ describe("the eiderdowager", () => {
     expect(boss.y).toBeLessThan(hero.y - CELL)
   })
 
+  it("is seen for 0.7 seconds or more before each thing she does", () => {
+    const { boss } = awake(2)
+    const pace = eiderdowager.pace?.(boss) ?? 1
+    for (const [name, { windupSteps }] of Object.entries(ATTACKS)) {
+      // She never begins these: they come over her.
+      if (windupSteps === 0) continue
+      const seconds = (windupSteps * pace) / STEPS_PER_SECOND
+      expect(seconds, name).toBeGreaterThanOrEqual(0.7)
+    }
+  })
+
   it("only harms who touches her as she strikes", () => {
     const { run, boss } = awake()
     const { hero } = run
@@ -166,30 +181,52 @@ describe("the eiderdowager", () => {
     }
   })
 
-  it("gives the hero a moment when a seam bursts", () => {
+  it("harms nobody for a moment when a seam bursts, and feels each blow", () => {
     const { run, boss, hero } = attack("pillows")
     playUntil(run, ({ shots }) => shots.length > 1)
     boss.health = eiderdowager.health * 0.6
-    const { health } = boss
     play(run, {}, 1)
     expect(run.events.map(({ type }) => type)).toContain("seam")
     expect(run.shots).toEqual([])
     const before = hero.health
     for (let i = 0; i < SEAM_STEPS - 2; i += 1) {
-      hurtFoe(run, boss, 50, 1)
+      const { health } = boss
+      hero.x = boss.x
+      hurtFoe(run, boss, 1, 1)
+      expect(boss.health).toBeLessThan(health)
       play(run, {}, 1)
     }
-    expect(boss.health).toBe(health)
     expect(hero.health).toBe(before)
   })
 
+  it("comes down beside the hero after a few attacks, and pants", () => {
+    for (const cracks of [0, 1, 2]) {
+      const { run, boss } = awake(cracks)
+      const { hero } = run
+      hero.safeSteps = 1e5
+      boss.turns = 0
+      let begun = 0
+      let last = ""
+      while (boss.attack !== "worn") {
+        play(run, {}, 1)
+        if (boss.mood === "windup" && last !== "windup") begun += 1
+        last = boss.mood
+        expect(begun).toBeLessThan(6)
+      }
+      play(run, {}, 40)
+      expect(boss.isGrounded).toBe(true)
+      expect(Math.abs(boss.x - hero.x)).toBeLessThan(5 * CELL)
+      expect(isOpen(boss, run)).toBe(true)
+    }
+  })
+
   it("isn't thrown about or stopped by blows", () => {
-    const { run, boss } = attack("quills")
+    const { run, boss } = attack("pillows")
     hurtFoe(run, boss, 1, 1)
     expect(boss.mood).toBe("windup")
   })
 
-  it("slips out from under a hero that bounces on her again and again", () => {
+  it("shakes off a hero that bounces on her again and again", () => {
     const { run, boss, hero } = attack("tuck")
     playUntil(run, () => boss.mood === "rest", { left: true })
     // Over her, with nothing to do but plunge.
@@ -244,28 +281,53 @@ describe("her swoop", () => {
   })
 })
 
-describe("her quills", () => {
-  it("hit who stands still, and are hit back into her by a swing", () => {
-    expect(answer(attack("quills").run, stand)).toBe(true)
-    const { run, hero } = attack("quills")
-    playUntil(run, ({ shots }) => shots.length > 0)
-    const { health } = bossOf(run)
-    cutShots(run, boxOf(run.shots[0]))
-    playUntil(run, () => bossOf(run).health < health, {}, 90)
-    expect(hero.health).toBe(run.stats.health)
+describe("her peck", () => {
+  it("hits who stands still, and not who jumps over it", () => {
+    const cracks = 1
+    expect(answer(attack("peck", { cracks }).run, stand)).toBe(true)
+    const { run, boss, hero } = attack("peck", { cracks })
+    const isHurt = answer(run, () => {
+      const isNear = Math.abs(boss.x - hero.x) < 7 * CELL
+      return {
+        jump: boss.mood === "strike" && (isNear || hero.vy < 0),
+      }
+    })
+    expect(isHurt).toBe(false)
+    // She has run past, with her back to the hero, and her beak is stuck.
+    expect((hero.x - boss.x) * boss.facing).toBeLessThan(0)
+    const { x } = boss
+    play(run, {}, 30)
+    expect(boss.x).toBeCloseTo(x)
   })
 
-  it("leave room for a hop between two of them", () => {
-    const isHurtHopping = (cells: number) => {
-      const { run, hero } = attack("quills")
-      return answer(run, ({ shots }) => {
-        const isNear = shots.some(
-          ({ x }) => Math.abs(x - hero.x) < cells * CELL,
-        )
-        return { jump: isNear && (hero.isGrounded || hero.vy < -14) }
-      })
-    }
-    expect([1, 2, 3, 4, 5, 6].map(isHurtHopping)).toContain(false)
+  it("hurts only with her head", () => {
+    const { run, boss, hero } = attack("peck", { cracks: 1 })
+    hero.safeSteps = 1000
+    playUntil(run, () => boss.mood === "strike")
+    hero.safeSteps = 0
+    Object.assign(hero, { x: boss.x - boss.facing * CELL, y: boss.y })
+    play(run, {}, 3)
+    expect(hero.health).toBe(run.stats.health)
+  })
+})
+
+describe("her flop", () => {
+  it("comes right after her drop once she is empty, where the hero is then", () => {
+    const { run, boss, hero } = attack("tuck", { cracks: 2 })
+    hero.safeSteps = 1000
+    playUntil(run, () => boss.mood === "strike")
+    hero.x -= 5 * CELL
+    playUntil(run, () => boss.attack === "flop" && boss.mood === "strike")
+    expect(Math.abs(boss.x - hero.x)).toBeLessThan(CELL)
+    playUntil(run, () => boss.mood === "rest")
+    expect(boss.isGrounded).toBe(true)
+  })
+
+  it("doesn't come as long as there is down in her", () => {
+    const { run, boss, hero } = attack("tuck", { cracks: 0 })
+    hero.safeSteps = 1000
+    playUntil(run, () => boss.mood === "rest")
+    expect(boss.attack).toBe("tuck")
   })
 })
 
@@ -303,20 +365,6 @@ describe("her pillows", () => {
     expect(boss.mood).toBe("rest")
     expect(boss.isGrounded).toBe(false)
     expect(boss.y).toBeGreaterThan(y)
-  })
-})
-
-describe("her hem", () => {
-  it("goes down where the hero stood, and high over half a stitch aside", () => {
-    const cracks = 1
-    expect(answer(attack("hem", { cracks }).run, stand)).toBe(true)
-    const { run, boss } = attack("hem", { cracks })
-    const { windupSteps, settledSteps } = ATTACKS.hem
-    playUntil(run, () => boss.moodSteps >= windupSteps - settledSteps)
-    while (boss.mood !== "rest") {
-      play(run, { left: run.hero.x > boss.aimX - HEM_LENGTH / 2 }, 1)
-    }
-    expect(run.hero.health).toBe(run.stats.health)
   })
 })
 
@@ -362,26 +410,6 @@ describe("her honks", () => {
   })
 })
 
-describe("her moult", () => {
-  it("falls all over the room, and on who stands still", () => {
-    const { run } = attack("moult", { cracks: 2 })
-    const places = new Set<number>()
-    const isHurt = answer(run, ({ shots }) => {
-      for (const { x } of shots) places.add(Math.floor(x / (5 * CELL)))
-      return {}
-    })
-    expect(isHurt).toBe(true)
-    expect(places.size).toBeGreaterThan(4)
-  })
-
-  it("can be answered with a blow all the while, from below", () => {
-    const { run, boss, hero } = attack("moult", { cracks: 2 })
-    hero.safeSteps = 1000
-    playUntil(run, () => boss.mood === "strike")
-    expect(boss.y).toBeGreaterThan(hero.y - 6 * CELL)
-  })
-})
-
 describe("her leak", () => {
   it("takes just the way that is shown before", () => {
     const { run, boss, hero } = attack("leak", { cracks: 2 })
@@ -416,7 +444,7 @@ describe("the washing", () => {
     playUntil(run, () => {
       sheet.x = boss.x
       if (isLoose) sheet.spin = LOOSE_STEPS
-      return boss.mood === "rest"
+      return boss.mood === "rest" || boss.attack === "flop"
     })
     return { ...found, sheet }
   }
@@ -425,7 +453,7 @@ describe("the washing", () => {
     for (const [name, cracks] of [
       ["swoop", 0],
       ["tuck", 0],
-      ["hem", 1],
+      ["peck", 1],
       ["leak", 2],
     ] as const) {
       const { run, boss, sheet } = caughtIn(name, cracks)
@@ -435,7 +463,7 @@ describe("the washing", () => {
     }
   })
 
-  it("lets her by as long as nobody has pulled it loose", () => {
+  it("lets her by under it as long as nobody has pulled it down", () => {
     const { boss, sheet } = caughtIn("swoop", 0, false)
     expect(boss.attack).toBe("swoop")
     expect(sheet.state).toBe("")
@@ -523,7 +551,6 @@ describe("a good answer", () => {
   it("meets her head on, which knocks her out of the air", () => {
     for (const [name, cracks] of [
       ["swoop", 0],
-      ["hem", 1],
       ["leak", 2],
     ] as const) {
       const { run, boss, hero } = attack(name, { cracks })
@@ -544,82 +571,34 @@ describe("a good answer", () => {
     }
   })
 
-  it("cuts the thread that she sews with, and she falls", () => {
-    const { run, boss, hero } = attack("hem", { cracks: 1 })
+  it("is to keep at her: blows in a row beat all the down out of her", () => {
+    const { run, boss, hero } = attack("honk", { cracks: 1 })
     hero.safeSteps = 1000
-    playUntil(run, () => run.shots.length > 1)
-    cutShots(run, boxOf(run.shots[0]))
-    expect(boss.attack).toBe("snapped")
-    expect(run.shots).toHaveLength(0)
-    playUntil(run, () => boss.isGrounded)
-    expect(boss.mood).toBe("rest")
-  })
-})
-
-describe("once what is new was seen by itself", () => {
-  const TURNS = 20
-  const thrown = (run: Run, look: string) =>
-    run.shots.filter((shot) => shot.look === look)
-
-  it("her hem leaves buttons, which follow the thread to her", () => {
-    const { run, boss, hero } = attack("hem", { cracks: 1, turns: TURNS })
-    hero.safeSteps = 1000
-    playUntil(run, () => boss.mood === "rest")
-    const buttons = thrown(run, "button")
-    expect(buttons.length).toBeGreaterThan(2)
-    const end = boss.x
-    const far = () => buttons.map(({ x }) => Math.abs(x - end))
-    const before = far()
-    // They hang there for a moment, and harm nobody.
-    hero.safeSteps = 0
-    Object.assign(hero, { x: buttons[0].x, y: buttons[0].y })
-    play(run, {}, 5)
-    expect(hero.health).toBe(run.stats.health)
-    expect(far()).toEqual(before)
-    hero.safeSteps = 1000
-    playUntil(run, () => far().every((away, i) => away < before[i]))
-    playUntil(run, () => thrown(run, "button").length === 0)
-  })
-
-  it("no button is left hanging when something else stops her sewing", () => {
-    const { run, boss, hero } = attack("hem", { cracks: 1 })
-    hero.safeSteps = 1000
-    playUntil(run, () => thrown(run, "button").length > 0)
-    setMood(boss, "idle")
-    play(run, {}, 2)
-    expect(thrown(run, "button")).toHaveLength(0)
-  })
-
-  it("her down stays in the air, and a honk blows it along", () => {
-    const { run, boss, hero } = attack("moult", { cracks: 2, turns: TURNS })
-    hero.safeSteps = 10_000
-    playUntil(run, () => boss.mood === "idle")
-    const [tuft] = thrown(run, "down")
-    expect(tuft).toBeDefined()
-    // She honks from the wall that is farther from the hero, towards it.
-    Object.assign(boss, { attack: "honk" })
-    setMood(boss, "windup")
-    boss.facing = 1
-    playUntil(run, () => boss.mood === "strike")
-    const [one] = thrown(run, "down")
-    const { x } = one
-    play(run, {}, 10)
-    expect(one.x).toBeGreaterThan(x + CELL / 2)
-  })
-
-  it("she is so light in the end that a blow sends her off", () => {
-    const gone = (cracks: number) => {
-      const { run, boss, hero } = attack("honk", { cracks })
-      hero.safeSteps = 1000
-      playUntil(run, () => boss.mood === "rest")
+    let blows = 0
+    while (boss.attack !== "beaten") {
+      const before = thinnessOf(boss)
+      hurtFoe(run, boss, 20, 1, { kind: "swing" })
       play(run, {}, 10)
-      const { x } = boss
-      const way = x > MIDDLE ? -1 : 1
-      hurtFoe(run, boss, 1, way, { kind: "swing" })
-      play(run, {}, 20)
-      return Math.abs(boss.x - x)
+      blows += 1
+      expect(blows).toBeLessThan(20)
+      if (!isFallen(boss)) expect(thinnessOf(boss)).toBeGreaterThan(before)
     }
-    expect(gone(1)).toBeLessThan(20)
-    expect(gone(2)).toBeGreaterThan(CELL / 2)
+    expect(blows).toBeGreaterThan(3)
+    expect(boss.mood).toBe("rest")
+    expect(thinnessOf(boss)).toBe(0)
+  })
+
+  it("is no row if there is long enough between two blows", () => {
+    const { run, boss, hero } = attack("honk", { cracks: 1 })
+    hero.safeSteps = 1e5
+    for (let i = 0; i < 12; i += 1) {
+      hurtFoe(run, boss, 20, 1, { kind: "shot" })
+      play(run, {}, 150, () => {
+        // By herself she would burst the next seam.
+        boss.cracks = 1
+        return false
+      })
+      expect(boss.attack).not.toBe("beaten")
+    }
   })
 })

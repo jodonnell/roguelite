@@ -46,7 +46,7 @@ export const createHeights = () => {
   const marks = SAID.map(({ y, says }) => {
     const mark = noted(says, CHALK, 27)
     mark.position.set(MIDDLE, y)
-    mark.alpha = 0.7
+    mark.alpha = 0.45
     return mark
   })
   let own: Container | null = null
@@ -68,7 +68,7 @@ export const createHeights = () => {
       // What was written there before is wiped out by who passes it.
       marks.forEach((mark, i) => {
         const isNear = Math.abs(SAID[i].y - shown) < 44
-        mark.alpha = mix(mark.alpha, isNear ? 0 : 0.7, 0.12)
+        mark.alpha = mix(mark.alpha, isNear ? 0 : 0.45, 0.12)
       })
     },
   }
