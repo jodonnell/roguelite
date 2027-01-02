@@ -1,5 +1,4 @@
 # How common foes move
-
 The job was to give the twenty stiffest common foes a body that moves. It was stopped early, as each area's foes are now
 redesigned by a job of their own (`cast-1` to `cast-5`). What is here is whole. The shared part serves new foes too.
 
@@ -26,15 +25,15 @@ far its outline at the end of a wind-up is from how it stood.
 | hatboa 5 → 12% | crumbailiff 22 → 35% | gavelkind 14 → 18% |
 | slipsmith 5 → 9% | candleback 18 → 21% | sockdolager 26 → 26% |
 
-Left is before, right is now. Standing or walking, winding up, then being hit and falling:
+Left is before, right is now: standing or walking, winding up, being hit and falling.
 ![](../shots/art-motion/stand.jpg)
 ![](../shots/art-motion/windup.jpg)
 ![](../shots/art-motion/hit.jpg)
 
 ## What to know
 
-- **Wind-ups gained little:** "told" rose most for Fortywink, 13 → 18%, and by 3 at most for the rest. A drawing may reach only 24
-  pixels past where a foe is hit, and most were near that. **Falls** weren't redone: only their eyes are open now.
+- **Wind-ups gained little:** "told" rose most for Fortywink, 13 → 18%, by 3 at most for the rest, and fell by 1 or 2 for a few,
+  as the Biter. A drawing may reach only 24 pixels past where a foe is hit, and most were near that. **Falls** weren't redone.
 - **Cost:** as many things are drawn as before (4164 for all). Moving them takes about a tenth longer: 51 instead of 46
   millionths of a second for each foe and step, in three runs each. With ten foes that is 0.05 of the 16.7 ms of a frame.
 - No rule, mark, light or particle was added or changed. Bosses move as before, but their eyes close in place too.
