@@ -25,6 +25,7 @@
     "loud": "node scripts/loud.mjs",
     "warned": "node scripts/warned.mjs",
     "far": "node scripts/far.mjs",
+    "sight": "node scripts/sight.mjs",
     "words": "node scripts/words.mjs",
     "read": "node scripts/read.mjs",
     "glance": "node scripts/glance.mjs",

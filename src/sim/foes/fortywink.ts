@@ -164,6 +164,7 @@ export const fortywink: FoeKind = {
   touch: 8,
   gold: 4,
   swarm: 3,
+  comesLast: true,
   goesWith: ["lonesole", "hatboa", "battledore", "leaflet", "biter"],
   parts: reaches,
   softness: (foe) => (isAsleep(foe) ? RUDELY : 1),
