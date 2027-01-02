@@ -49,6 +49,8 @@ export const createTrayView = () => {
   /** How hard it was knocked by a blow. */
   let rings = 0
   let leans = 0
+  /** How far he has bent down under it. */
+  let bends = 0
 
   const fill = (dishes: readonly DishName[]) => {
     const isSame = shown.every(({ name }, i) => dishes[i] === name)
@@ -84,14 +86,16 @@ export const createTrayView = () => {
         him.vx * -0.006 +
         Math.sin(time / (24 - 15 * lean)) * (0.02 + 0.13 * lean)
       leans += (wants - leans) * 0.16
+      const isBent = him.attack === "lid" && him.mood !== "windup"
+      bends += ((isBent ? 1 : 0) - bends) * 0.3
     },
     draw(run: Run, alpha: number) {
       const him = himIn(run)
       view.visible = !!him && him.attack !== "down"
       if (!him || !view.visible) return
-      const x = mix(him.wasX, him.x, alpha)
+      const x = mix(him.wasX, him.x, alpha) + him.facing * bends * 24
       const y = mix(him.wasY, him.y, alpha)
-      const top = y - him.height
+      const top = y - him.height + bends * 52
       // His hand is empty while what was on it is in the air.
       const { isBare } = trayOf(him)
       flat.visible = !isBare && him.cracks < 2

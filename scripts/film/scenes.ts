@@ -9,6 +9,7 @@ import { bridegoneFilms } from "./bridegone"
 import { butlerflyFilms } from "./butlerfly"
 import { candleFilms } from "./candles"
 import { championFilms } from "./champions"
+import { clearFloorFilms } from "./clearFloor"
 import { clearedFilms } from "./clearing"
 import { crowdFilms } from "./crowds"
 import { dangerFilms } from "./dangers"
@@ -57,12 +58,15 @@ import { paceFilms } from "./pace"
 import { partFiveFilms } from "./partFive"
 import { partFoeFilms } from "./partFoes"
 import { partOneFilms } from "./partOne"
+import { pewterFilms } from "./pewter"
 import { quietFloorFilms } from "./quietFloor"
 import { quirkScenes } from "./quirks"
 import { realGameFilms } from "./realGame"
 import { revengeFilms } from "./revenge"
 import { roofRoomFilms } from "./roofRooms"
 import { roofFilms } from "./roofs"
+import { signFilms } from "./signs"
+import { sloshpotFilms } from "./sloshpot"
 import { spellFilms } from "./spells"
 import type { Scene } from "./stage"
 import { stenotaphFilms } from "./stenotaph"
@@ -97,6 +101,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...butlerflyFilms,
   ...candleFilms,
   ...championFilms,
+  ...clearFloorFilms,
   ...clearedFilms,
   ...crowdFilms,
   ...dangerFilms,
@@ -146,12 +151,15 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...partFiveFilms,
   ...partFoeFilms,
   ...partOneFilms,
+  ...pewterFilms,
   ...quietFloorFilms,
   ...quirkScenes,
   ...realGameFilms,
   ...revengeFilms,
   ...roofFilms,
   ...roofRoomFilms,
+  ...signFilms,
+  ...sloshpotFilms,
   ...spellFilms,
   ...stenotaphFilms,
   ...tallboyarFilms,

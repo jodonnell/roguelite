@@ -4,10 +4,9 @@ Branch `claude/fight-light`. A player said that all areas feel the same, and tha
 black, so nobody saw where they were. All numbers are from bots and pictures: no player has tried it yet.
 
 - **A room now sinks into a haze of its own color, not into the dark.** It is the mean color of its far wall, or of its sky: orange,
-  deep blue, rose, slate blue, parchment. It quiets panes and lead, which hid monsters, and leaves the color. One rule for all areas.
-- **The dark goes with whoever fights:** soft, in the deepest color of that room. Nothing new is drawn over or around monsters.
+  deep blue, rose, slate blue, parchment. It quiets panes and lead, which hid monsters, and leaves the color. One rule for all.
+- **The dark goes with whoever fights:** soft, in the deepest color of that room. Area 5's hard blots are gone.
 - **Stone stays darker than the haze,** and what one stands on is a little brighter. "See danger more clearly" still darkens it all.
-- Area 5 had a dusk and hard blots of its own. The one rule measured better there, so both are gone.
 
 ![Before, now, won](../shots/fight-light/fights.jpg)
 ![Small and out of focus: before, now](../shots/fight-light/small.jpg)
@@ -32,7 +31,9 @@ black, so nobody saw where they were. All numbers are from bots and pictures: no
 | 5    | 13.6 → 12.1 | 23.5 → 23.5       | **26.8 → 17.1** | 2.96 → 2.99 | 65, 67, 187                  |
 
 - Areas 1 and 2 lose 2 looks of 687 and 4 of 764 more, in area 2 by hairs: fewer are far below the limit (60 → 57).
-- 1, 3 and 5 were measured just before the dark got a little wider, for area 2. 4 is four fights: main's map crashes another.
+- 1, 3 and 5 were measured just before the dark got a little wider, for area 2. 4 is four fights: another crashed.
+- That crash is mended. No player could meet it: a bot only thought of breaking a walled-up door, and the real castle got a way
+  without a door, which the map then looked for. All ten fights of area 4 can be measured now.
 - `npm run solid`, 18 rooms: false floors 519 → 354, dim floors 12292 → 7842, **unclear sides of walls 766 → 1589**, most in area 4.
 - A frame takes as long as before: 108 ms → 111 ms in the slow browser of this VM, within its noise, and 86 draws in both.
 - **Still weak:** those sides, and the wall of the twin towers in area 4, which is no brighter when won than in the fight.
