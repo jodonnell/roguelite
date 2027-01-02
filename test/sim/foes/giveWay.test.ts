@@ -116,5 +116,4 @@ it("tells with each clang from where it can be hit, if it can", () => {
   }
   expect(opens("buttress")).toBe("behind")
   expect(opens("pewter")).toBe("above")
-  expect(opens("hatboa")).toBeNull()
 })

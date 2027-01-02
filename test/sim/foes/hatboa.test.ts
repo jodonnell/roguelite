@@ -56,12 +56,15 @@ const provoked = (picture = ROOM) => {
 }
 
 describe("the hatboa", () => {
-  it("does nothing to who keeps its feet on the floor", () => {
+  it("springs out over the heads of all who keep their feet on the floor", () => {
     const run = settled()
+    const moods = new Set<string>()
     for (let i = 0; i < 600; i += 1) {
       play(run, { right: i % 60 < 5, left: i % 60 > 54 }, 1)
-      expect(mood(run)).toBe("idle")
+      moods.add(mood(run))
     }
+    expect(moods).toContain("strike")
+    expect(run.hero.health).toBe(run.stats.health)
   })
 
   it("springs at who goes on jumping near it", () => {
@@ -113,11 +116,22 @@ describe("the hatboa", () => {
     expect(run.hero.health).toBe(run.stats.health)
   })
 
-  it("is safe in its box until it opens", () => {
+  it("is hurt by each blow at its boxes", () => {
     const run = settled()
     hurtFoe(run, boaIn(run), 5, 1)
-    expect(boaIn(run).health).toBe(foes.hatboa.health)
-    expect(run.events.map(({ type }) => type)).toContain("clang")
+    expect(boaIn(run).health).toBeLessThan(foes.hatboa.health)
+    expect(run.events.map(({ type }) => type)).not.toContain("clang")
+  })
+
+  it("hangs down to the floor when it is worn out, where anybody can hit it", () => {
+    const run = settled()
+    playUntil(run, () => mood(run) === "rest")
+    play(run, {}, 10)
+    const { x, width } = boaIn(run)
+    const beside = boxesOf(boaIn(run)).filter(
+      ({ left, right }) => left < x - width || right > x + width,
+    )
+    expect(Math.max(...beside.map(({ bottom }) => bottom))).toBe(FLOOR)
   })
 
   it("lies about after that, and all of it can be hit", () => {
@@ -141,14 +155,6 @@ describe("the hatboa", () => {
       if (mood(run) === "rest") hurtFoe(run, boaIn(run), 0.01, 1)
       return mood(run) === "idle" && boaIn(run).solo === ""
     })
-  })
-
-  it("is broken off by a blow while its lid is up", () => {
-    const run = provoked()
-    hurtFoe(run, boaIn(run), 5, 1)
-    expect(boaIn(run).health).toBeLessThan(foes.hatboa.health)
-    play(run, {}, 30)
-    expect(mood(run)).toBe("idle")
   })
 
   it("doesn't look who else is in the air", () => {
