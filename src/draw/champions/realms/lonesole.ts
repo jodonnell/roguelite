@@ -1,8 +1,8 @@
 import type { Graphics } from "pixi.js"
-import { placeOf } from "../../between"
+import { clamp } from "@/src/sim/between"
+import { mix, placeOf } from "../../between"
 import { INK } from "../../look"
 import type { Realm } from "./realm"
-import { castShadow } from "./shadow"
 
 const LACE = "#f2dcae"
 /** The laces are tied so far over the higher boot. */
@@ -54,6 +54,28 @@ const drawBow = (g: Graphics, { x, y }: Place, time: number) => {
     g.stroke({ color: LACE, width: 5, join: "round" })
   }
   g.circle(x, y, 8).fill(LACE).stroke({ color: INK, width: 4 })
+}
+
+const DARK = "#07041a"
+/** From this far up, a thing casts its faintest shadow. */
+const HIGHEST = 620
+
+/** What hangs in the air darkens the floor under it, and more so the nearer it comes. */
+const castShadow = (
+  paint: Graphics,
+  { x, width }: Readonly<{ x: number; width: number }>,
+  floor: number,
+  up: number,
+) => {
+  const near = 1 - clamp(up / HIGHEST, 0, 1)
+  for (const [wide, alpha] of [
+    [1.25, 0.35],
+    [1, 0.55],
+  ] as const) {
+    const half = (width / 2) * wide * mix(0.75, 1, near)
+    const color = { color: DARK, alpha: alpha * mix(0.7, 1, near) }
+    paint.ellipse(x, floor, half, 11 * wide).fill(color)
+  }
 }
 
 /** The laces between the two, and the shadow of the boot that is up. */
