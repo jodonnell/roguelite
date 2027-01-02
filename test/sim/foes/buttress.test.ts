@@ -85,6 +85,7 @@ describe("the buttress", () => {
 #..................#
 #..................#
 #..................#
+#..................#
 #.....@....g.......#
 #....--.#######....#
 #..................#
@@ -92,6 +93,6 @@ describe("the buttress", () => {
 `)
     playUntil(run, () => mood(run) === "strike")
     playUntil(run, () => mood(run) === "rest")
-    expect(goatOf(run).y).toBe(5 * CELL)
+    expect(goatOf(run).y).toBe(6 * CELL)
   })
 })

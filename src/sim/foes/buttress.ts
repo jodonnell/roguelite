@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import { type Box, isLedgeAhead } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import {
@@ -10,8 +11,9 @@ import {
   wayToHero,
 } from "./foe"
 
-const WIDTH = 216
-const HEIGHT = 228
+const WIDTH = 300
+/** It just fits under a ceiling five cells up. */
+const HEIGHT = 296
 const PATROL_SPEED = 0.8
 const ADVANCE_SPEED = 1.5
 const NOTICES = 11 * CELL
@@ -19,19 +21,27 @@ const NOTICES_ABOVE = 4 * CELL
 /** For so long a hero behind it is safe from it. */
 const TURN_STEPS = 46
 /** It comes no closer than this before it rears. */
-const NEAR = 2.6 * CELL
-const REARS_FROM = 4.6 * CELL
+const NEAR = 3.2 * CELL
+const REARS_FROM = 5.2 * CELL
 const IDLE_STEPS = 50
-const WINDUP_STEPS = 60
+export const WINDUP_STEPS = 78
+/** So long before it falls, always, it snorts, and its horns go over. */
+export const LAST_SIGN = 13
 /** It falls forward for so long, and its horns go on into the roof. */
-const FALL_SPEED = 11
-const FALL_STEPS = 10
-const STRIKE_STEPS = 16
+export const FALL_SPEED = 9
+export const LANDS = 10
+export const STRIKE_STEPS = 16
 /** It has to pull them out again. */
-const STUCK_STEPS = 110
+const STUCK_STEPS = 116
 
-/** Its head, its horns and its chest, which it lifts up as it rears. */
-const RISES = 96
+/** Its head, its horns and its forelegs, which it lifts up as it rears. */
+const RISES = 178
+/** Its horns stand up as it draws its head in, and it is by so much higher at once. */
+const HORNS_UP = 0.42
+/** It sinks onto its haunches first, and is up by then. */
+const GOES_UP = { from: 20, to: 38 }
+/** A crowned one is still at it, and goes up again at once. */
+const GOES_UP_AGAIN = { from: 0, to: 16 }
 const raisedOf = ({
   x,
   y,
@@ -40,30 +50,47 @@ const raisedOf = ({
   facing,
   mood,
   moodSteps,
+  reign,
 }: Foe): Box => {
+  const { from, to } = reign?.beat ? GOES_UP_AGAIN : GOES_UP
   const part =
     mood === "windup"
-      ? moodSteps / WINDUP_STEPS
-      : Math.max(0, 1 - moodSteps / FALL_STEPS)
-  const ends = [x - facing * width * 0.2, x + (facing * width) / 2]
+      ? Math.max(HORNS_UP, Math.min(1, (moodSteps - from) / (to - from)))
+      : 1 - clamp(moodSteps / (LANDS + 3), 0, 1) ** 2
+  const ends = [x - facing * width * 0.7, x + (facing * width) / 2]
   return {
     left: Math.min(...ends),
     right: Math.max(...ends),
-    top: y - height - RISES * Math.min(1, part * 1.6),
+    top: y - height - RISES * part,
     bottom: y - height / 2,
   }
 }
 
+/** Its horns are on their way down for so long before they are where one stands. */
+const ON_ITS_WAY = 4
 /** Its horns and its hooves, which come down before it. Its back harms nobody. */
 const hornsOf = ({ x, y, width, height, facing }: Foe): Box => {
-  const ends = [x + facing * width * 0.08, x + facing * (width / 2 + 24)]
+  const ends = [x + facing * width * 0.08, x + facing * width * 0.76]
   return {
     left: Math.min(...ends),
     right: Math.max(...ends),
-    top: y - height * 0.72,
+    top: y - height * 0.66,
     bottom: y,
   }
 }
+/** Its hind end, which flies up behind it as its horns hit. */
+const hindOf = ({ x, y, width, height, facing }: Foe): Box => {
+  const ends = [x, x - facing * width * 0.68]
+  return {
+    left: Math.min(...ends),
+    right: Math.max(...ends),
+    top: y - height,
+    bottom: y - height * 0.25,
+  }
+}
+/** Once they are stuck in the roof, they harm nobody any more. */
+const isComingDown = ({ mood, moodSteps }: Foe) =>
+  mood === "strike" && moodSteps >= ON_ITS_WAY && moodSteps <= LANDS + 2
 
 /**
  * A goat of stone that has held up a wall for so long that it has become one. It rears,
@@ -83,10 +110,14 @@ export const buttress: FoeKind = {
   goesWith: ["dingle", "sockdolager", "dandelord", "sloshpot"],
   isBodyHarmless: () => true,
   parts(foe) {
-    if (foe.mood !== "windup" && foe.mood !== "strike") return []
+    if (foe.mood === "idle") return []
+    const horns = { box: hornsOf(foe), hurts: isComingDown(foe) }
+    const hind = { box: hindOf(foe), hurts: false }
+    if (foe.mood === "rest") return [horns, hind]
     const raised = { box: raisedOf(foe), hurts: false }
-    if (foe.mood === "windup") return [raised]
-    return [raised, { box: hornsOf(foe), hurts: true }]
+    // A crowned one pulls them out again as it goes up once more.
+    const isOut = foe.mood === "windup" && !foe.reign?.beat
+    return isOut ? [raised] : [raised, horns, hind]
   },
   act(foe, run) {
     const { grid } = run.rooms[run.at]
@@ -118,9 +149,9 @@ export const buttress: FoeKind = {
         break
       case "strike": {
         const isFalling =
-          foe.moodSteps < FALL_STEPS && !isLedgeAhead(foe, grid, foe.facing)
+          foe.moodSteps < LANDS && !isLedgeAhead(foe, grid, foe.facing)
         foe.vx = isFalling ? foe.facing * FALL_SPEED : 0
-        if (foe.moodSteps === FALL_STEPS) {
+        if (foe.moodSteps === LANDS) {
           const x = foe.x + (foe.facing * foe.width) / 2
           run.events.push({ type: "thud", x, y: foe.y })
         }
