@@ -35,7 +35,7 @@ export const isFree = ({ grid }: Room, { left, right, top, bottom }: Box) => {
   }
   // A ceiling that slants comes down lowest over one of its sides, or where a cell ends.
   const sides = [left, right - TINY]
-  for (let at = Math.ceil(left / CELL); at * CELL < right; at += 1) {
+  for (let at = Math.floor(left / CELL) + 1; at * CELL < right; at += 1) {
     sides.push(at * CELL, at * CELL - TINY)
   }
   return sides.every((side) => !isStoneAt(grid, side, top))

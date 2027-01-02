@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { boxOf } from "@/src/sim/body"
 import type { FoeName } from "@/src/sim/foes"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
@@ -70,6 +71,26 @@ const CROWDS: readonly (readonly FoeName[])[] = [
   ["leaflet", "leaflet", "leaflet", "leaflet", "leaflet", "leaflet"],
   ["overdue", "omnibus", "biter", "puddlewick"],
 ]
+
+describe("two large ones of a kind", () => {
+  it.each<FoeName>(["buttress", "rodomontade"])(
+    "never ask for the same answer at two places at once: %s",
+    (name) => {
+      const run = fight([name, name, name, name])
+      const { hero } = run
+      let strikes = 0
+      for (let step = 0; step < 1500; step += 1) {
+        hero.safeSteps = 1e6
+        play(run, {}, 1)
+        const isAtIt = ({ mood }: Foe) => mood === "windup" || mood === "strike"
+        const busy = foesOf(run).filter(isAtIt)
+        if (busy.some(({ mood }) => mood === "strike")) strikes += 1
+        expect(busy.length).toBeLessThan(2)
+      }
+      expect(strikes).toBeGreaterThan(0)
+    },
+  )
+})
 
 describe.each(CROWDS.map((names) => [names.join(", "), names] as const))(
   "the foes %s",
@@ -176,4 +197,25 @@ describe("a foe that waits for its turn", () => {
     lamp.moodSteps = 30
     expect(mayBegin(pot, run)).toBe(false)
   })
+})
+
+it("one of a swarm doesn't begin before somebody large, where it would be lost", () => {
+  const run = fight(["sockdolager", "dingle"])
+  const [sock, bell] = foesOf(run)
+  bell.x = sock.x
+  let begun = 0
+  for (let step = 0; step < 900; step += 1) {
+    const was = bell.mood
+    play(run, {}, 1)
+    if (was !== "idle" || bell.mood !== "windup") continue
+    begun += 1
+    const [large, small] = [boxOf(sock), boxOf(bell)]
+    const isAmid =
+      bell.x > large.left &&
+      bell.x < large.right &&
+      (small.top + small.bottom) / 2 > large.top &&
+      (small.top + small.bottom) / 2 < large.bottom
+    expect(isAmid).toBe(false)
+  }
+  expect(begun).toBeGreaterThan(0)
 })

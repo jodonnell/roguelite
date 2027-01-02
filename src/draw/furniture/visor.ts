@@ -91,21 +91,23 @@ export const visor: FurnitureLook = withEyes({
     return {
       view,
       front,
-      step({ hero }) {
+      step({ hero, rooms, at }) {
         const to = piece.state === "open" ? 1 : 0
         speed = (speed + (to - open) * OPENS) * 0.7
         open += speed
-        // Who is inside is seen, also when it is shut.
-        const isInside =
-          Math.abs(hero.x - piece.x) < W + 20 &&
-          hero.y > piece.y - H - 90 &&
-          hero.y < piece.y + 130
+        // Who is inside is seen, also when it is shut, and a foe no less than a hero.
+        const isInside = [hero, ...rooms[at].foes].some(
+          ({ x, y, width, height }) =>
+            Math.abs(x - piece.x) < W + width / 2 - 20 &&
+            y > piece.y - H &&
+            y - height < piece.y,
+        )
         nearness += (Number(isInside) - nearness) * 0.12
       },
       draw() {
         plate.scale.y = 1 - open * 0.72
         plate.y = piece.y - H * 0.72 - open * H * 0.52
-        plate.alpha = 1 - nearness * (1 - open) * 0.62
+        plate.alpha = 1 - nearness * (1 - open) * 0.78
       },
       lights: () => [
         {
