@@ -23,7 +23,7 @@ const ASIDE = 5
 
 export const lastWord: Candle = {
   name: "The Last Word",
-  rule: "The boss gets up again once. It has to have the last word.",
+  rule: "The boss gets up again once.",
   riches: 0.05,
   flame: "#ffffff",
   step(run) {

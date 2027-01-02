@@ -146,19 +146,15 @@ const called = (kind: FoeName) => foes[kind].name
 const withA = (name: string) => `${/^[AEIOU]/.test(name) ? "An" : "A"} ${name}`
 
 /** What is said of it at the start of a run, if there is one. */
-export const rumor = ({ kind, hats, isClaim }: Luck, pick: number): string => {
+export const rumor = ({ kind, hats, isClaim }: Luck): string => {
   if (!kind || hats.length === 0) return ""
   const who = called(kind)
   const name = firstOf(hats[hats.length - 1].name)
-  if (hats.length > 2) return `Three hats. One ${who}. Enough is enough.`
-  if (hats.length > 1) return `That ${who} has two of your hats now.`
-  if (isClaim) return `${withA(who)} says it got ${name}. It has the hat on.`
-  const lines = [
-    `${withA(who)} goes about in ${name}'s hat.`,
-    `${withA(who)} has ${name}'s hat on. And the purse.`,
-    `${withA(who)} got lucky with ${name}. It won't stop telling.`,
-  ]
-  return lines[pick % lines.length]
+  if (hats.length > 1)
+    return `That ${who} has killed ${hats.length} of you. Kill it, and get the gold back.`
+  if (isClaim)
+    return `${withA(who)} found ${name}'s hat and gold. Kill it to get them back.`
+  return `${withA(who)} killed ${name}, and took the hat and gold. Kill it to get them back.`
 }
 
 /** On the page of whoever got a hat back. */

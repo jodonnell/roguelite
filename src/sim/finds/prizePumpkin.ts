@@ -49,7 +49,7 @@ const burst = (run: Run, pumpkin: Thing) => {
 
 export const prizePumpkin: Find = {
   name: "The Prize Pumpkin",
-  line: "First in its class. It sat on the rest of the class.",
+  line: "First prize. It sat on the others.",
   does: "A pumpkin grows on enemies you hit.",
   more: "Hit it when it glows, and it bursts.",
   theme: "crowds",

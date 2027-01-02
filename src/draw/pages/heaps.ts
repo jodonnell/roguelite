@@ -46,8 +46,6 @@ const ALONE = 460
 type Heap = Readonly<{
   face: Container
   gold: number
-  /** It comes on top of what there was. */
-  isExtra?: boolean
   says: string
   /** What else there is to know about it, in a small line of its own. */
   more?: string
@@ -75,22 +73,24 @@ const hunterFace = () =>
 const heapsIn = (fallen: Ancestor, luck: Luck): Heap[] => {
   if (!fallen.heaps) return []
   const { home, boots, lucky, hunter } = accountOf(fallen)
+  // The first fall of all is about what there is to spend. Who has the rest is told after
+  // the next one, as by then one has met them.
+  if (boots > 0) {
+    const gold = home + boots
+    const says = `got home, ${sum(boots)} of it in your boots`
+    return [{ face: createHouse(), gold, says, color: SEA }]
+  }
   const all: Heap[] = []
   if (home > 0) {
-    const more = boots > 0 ? `+${sum(boots)} in its boots` : undefined
     const says = "got home"
-    all.push({ face: createHouse(), gold: home, says, more, color: SEA })
-  } else if (boots > 0) {
-    const says = "was in its boots"
-    const isExtra = true
-    all.push({ face: createHouse(), gold: boots, isExtra, says, color: SEA })
+    all.push({ face: createHouse(), gold: home, says, color: SEA })
   }
   if (luck.kind) {
     all.push({
       face: createLuckyFeller(luck.kind, luck.hats, FACE),
       gold: lucky,
-      says: lucky > 0 ? plainName(luck.kind) : "has the hat",
-      more: lucky > 0 ? "has the hat too" : undefined,
+      says: lucky > 0 ? plainName(luck.kind) : "took your hat",
+      more: lucky > 0 ? "and your hat" : undefined,
       color: CREAM,
     })
   }
@@ -121,7 +121,7 @@ const pileOf = (count: number) => {
 }
 
 const createHeap = (heap: Heap, all: number, x: number, isAlone: boolean) => {
-  const { face, gold, isExtra, says, more, color } = heap
+  const { face, gold, says, more, color } = heap
   face.position.set(FACE_AT, 0)
   const amount = say("0", 0, 0, { size: 38, color: GOLD, isBare: true })
   amount.anchor.set(0, 0.5)
@@ -155,12 +155,12 @@ const createHeap = (heap: Heap, all: number, x: number, isAlone: boolean) => {
       const now = Math.round(gold * smooth(since / 0.5))
       if (now === shown) return
       shown = now
-      amount.text = `${isExtra ? "+" : ""}${sum(now)}`
+      amount.text = sum(now)
     },
   }
 }
 
-const EMPTY = "It had not a coin to lose"
+const EMPTY = "You had no gold to lose"
 
 /** The heaps of who fell last, around 0, 0. */
 export const createHeaps = (fallen: Ancestor, luck: Luck) => {
@@ -186,7 +186,7 @@ export const createHeaps = (fallen: Ancestor, luck: Luck) => {
   // It says what the heaps add up to, where there is more than one of them.
   const isShared = lost > 0 && found.length > 1
   const over = say(
-    isShared ? `Where its ${sum(lost)} gold is now` : "",
+    isShared ? `Where your ${sum(lost)} gold is now` : "",
     0,
     OVER_AT,
     { size: 24, color: GOLD, isBare: true },

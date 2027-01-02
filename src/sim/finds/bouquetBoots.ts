@@ -77,7 +77,7 @@ const walk = (
 
 export const bouquetBoots: Find = {
   name: "Boots for a Bouquet",
-  line: "Hand-sewn, all left ones. Flowers are too polite to mention it.",
+  line: "All left ones. The flowers are too polite to say so.",
   does: "Your flowers walk to enemies.",
   more: "Open ones grab whoever they reach.",
   theme: "helpers",

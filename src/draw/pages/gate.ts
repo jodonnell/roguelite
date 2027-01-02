@@ -60,7 +60,7 @@ export const createGatePage = (hands: Hands): Page => {
     return { name, person, stand }
   })
   preloadFolk()
-  const title = say("Light a candle at the gate?", GATE_WORDS.x, 58, {
+  const title = say("Light candles, for more gold?", GATE_WORDS.x, 58, {
     size: 56,
   })
   const bare = { isBare: true }
@@ -164,7 +164,7 @@ export const createGatePage = (hands: Hands): Page => {
     told = now
     count.text = lit.length > 0 ? `${lit.length} of ${most} lit` : ""
     const sum = lit.reduce((all, one) => all + candleOf(one).riches, 0)
-    riches.text = sum > 0 ? `${Math.round(sum * 100)}% more gold in there` : ""
+    riches.text = sum > 0 ? `${Math.round(sum * 100)}% more gold` : ""
     const harder = Math.round((harmBy(lit.length) - 1) * 100)
     const sturdier = Math.round((sturdinessBy(lit.length) - 1) * 100)
     harm.text =
@@ -175,25 +175,25 @@ export const createGatePage = (hands: Hands): Page => {
     const isFull = lit.length >= most
     if (chosen === "go" && most === 0) {
       name.text = parts[0].name
-      rule.text =
-        "Begin at the front door. The treasure on the way makes you stronger."
+      rule.text = "Start at the front door, and find all the treasure."
       state.text = ""
     } else if (chosen === "go") {
-      name.text = lit.length > 0 ? "It knows you are coming" : "All as it was"
+      name.text = lit.length > 0 ? "Your candles" : "No candles"
       rule.text =
         lit.length > 0
           ? lit.map((one) => candleOf(one).name).join(", ")
-          : "Each candle adds a trouble, stronger enemies and more gold. Light as many as you dare, or none."
+          : "Each candle makes the castle harder, and pays more gold."
       state.text =
         most < candleNames.length
-          ? `Win with ${most} ${most === 1 ? "candle" : "candles"} lit, and there is a match for one more.`
+          ? `You can light ${most} for now. Win with ${most} lit, and you can light ${most + 1}.`
           : ""
       state.style.fill = SEA
     } else if (isGateDoor(chosen)) {
       name.text = parts[partBehind(chosen)].name
       rule.text =
-        "Skip what comes before. Enemies there are stronger and carry more gold, but you miss all the treasure on the way."
-      state.text = lit.length > 0 ? "Your candles do nothing on this way." : ""
+        "Start here. Enemies are stronger and carry more gold, but you miss all the treasure before it."
+      state.text =
+        lit.length > 0 ? "Candles only work from the front door." : ""
       state.style.fill = SEA
     } else {
       const candle = candleOf(chosen)
@@ -202,7 +202,7 @@ export const createGatePage = (hands: Hands): Page => {
       const isOut = !lit.includes(chosen)
       const isRefused = isOut && isFull
       state.text = isRefused
-        ? `You have ${most === 1 ? "one match" : `${most} matches`}. Put another out first.`
+        ? `You can only light ${most}. Put one out first.`
         : `${Math.round(candle.riches * 100)}% more gold`
       state.style.fill = isRefused ? ROSE : GOLD
     }
@@ -323,8 +323,8 @@ export const createGatePage = (hands: Hands): Page => {
       }
       title.text =
         open.length > 0
-          ? "Light a candle at the gate?"
-          : "How far in shall it begin?"
+          ? "Light candles, for more gold?"
+          : "Where do you start?"
       // Whoever sets out stands in the door that it takes.
       const to = standIn(behind)
       const near = Math.min(1, seconds * 9)

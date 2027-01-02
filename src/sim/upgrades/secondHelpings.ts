@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const secondHelpings: Upgrade = {
   name: "Second Helpings",
   does: "Your lights fly on to more enemies.",
-  joke: "One enemy is hardly a meal.",
+  joke: "One is hardly a meal.",
   brings: [
     "They fly on to a second enemy.",
     "They fly on to a third.",

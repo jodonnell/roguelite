@@ -39,7 +39,7 @@ export const letOut = (run: Run, { x, y }: Place, bees = 1) => {
 
 export const pickledBees: Find = {
   name: "Pickled Bees",
-  line: "They have been in the vinegar for years, and blame everybody.",
+  line: "They blame everybody for the vinegar.",
   does: "Every hit lets out a stinging bee.",
   theme: "helpers",
   on: {

@@ -80,15 +80,17 @@ const thingIn = ({
   if (by?.type !== "foe") return null
   const who = whoIs(by.kind, by.isChampion)
   if (felledWith === "touch") return `running into ${who}`
-  if (felledWith === "attack") return `an attack of ${who}`
+  if (felledWith === "attack") return who
   const thrown = felledWith && (THROWN[felledWith] ?? lordThrown[felledWith])
-  return thrown ? `${thrown}, from ${who}` : null
+  return thrown ? `${thrown}, from ${who}` : who
 }
 
-/** In plain words by whom and with what an heir was felled, if there is more to say. */
+/**
+ * In plain words by whom and with what an heir was felled, if there is more to say.
+ */
 export const whatDidIt = (
   run: Pick<Run, "felledBy" | "felledWith">,
 ): string | null => {
   const thing = thingIn(run)
-  return thing && `The last hit: ${thing}`
+  return thing && `Killed by ${thing}`
 }
