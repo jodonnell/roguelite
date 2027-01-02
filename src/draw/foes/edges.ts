@@ -47,11 +47,17 @@ const cornersOf = (glass: Glass) => {
 
 /** Where a view is within what it is in. */
 export const placeOfView = (view: Container, on?: Matrix): Matrix => {
-  const { position, rotation, scale } = view
-  const place = new Matrix()
-    .scale(scale.x, scale.y)
-    .rotate(rotation)
-    .translate(position.x, position.y)
+  const { position, rotation, scale, skew } = view
+  const across = rotation + skew.y
+  const down = rotation - skew.x
+  const place = new Matrix(
+    Math.cos(across) * scale.x,
+    Math.sin(across) * scale.x,
+    -Math.sin(down) * scale.y,
+    Math.cos(down) * scale.y,
+    position.x,
+    position.y,
+  )
   return on ? place.prepend(on) : place
 }
 

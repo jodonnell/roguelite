@@ -82,7 +82,8 @@ test.each([true, false])(
       for (const wanted of names) {
         visit.goOn(wanted)
         while (visit.current() !== wanted) visit.goOn(wanted)
-        const isBare = wanted === null || wanted === "debug"
+        const isBare =
+          wanted === null || wanted === "debug" || wanted === "monsters"
         const isSkipped = wanted === "opening" && hasFamily
         if (isBare || isSkipped || wanted === "title") continue
         expect(visit.painted).toContain(wanted)

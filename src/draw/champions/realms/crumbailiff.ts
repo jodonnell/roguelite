@@ -1,20 +1,17 @@
 import { TRICK } from "@/src/sim/champions/champion"
 import { isStray } from "@/src/sim/champions/crumbailiff"
-import { floorUnder } from "@/src/sim/finds/harm"
-import type { Foe } from "@/src/sim/foes/foe"
-import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
-import { walkTo } from "@/src/sim/slopes"
 import { mix } from "../../between"
-import { WARNING } from "../../foes/figure"
 import { disc } from "../../foes/pieces"
 import { line, spot, wash } from "../../glass/brush"
 import { preloadHalos } from "../../glass/halo"
 import type { Glass } from "../../glass/paintPart"
 import { preloadGlass } from "../../glass/part"
-import { createDanger, warn } from "../../grounds/ground"
+import { createDanger } from "../../grounds/ground"
 import type { Realm } from "./realm"
 
 const DOUGH = "#ffe6b0"
+/** It is warm from rolling, and that is the light around it. */
+const BUTTER = "#ffc45a"
 const R = 60
 
 /** The end of the pin, with all that sticks to it. It is cut 120 wide. */
@@ -52,23 +49,12 @@ const pin: Glass = [
   disc(0, 0, 11, 11, "#8a3a9a", { outer: 4 }),
 ]
 
-const endOf = (grid: Grid, foe: Foe) => {
-  let far = 0
-  while (far < 14 * CELL) {
-    const x = foe.x + foe.facing * (far + CELL / 2)
-    const floor = walkTo(grid, foe, x)
-    if (floor === null || isStoneAt(grid, x, floor - CELL / 2)) break
-    far += CELL / 2
-  }
-  return foe.x + foe.facing * far
-}
-
 /** Its pin, with the dough on it. */
 export const crumbailiff = (): Realm => {
   preloadGlass([pin])
   preloadHalos([pin])
   const { view: rolling, glow, halo } = createDanger(pin)
-  halo.tint = WARNING
+  halo.tint = BUTTER
   rolling.visible = false
   let was = { step: -1, x: 0, from: 0 }
   return {
@@ -78,12 +64,8 @@ export const crumbailiff = (): Realm => {
       const { reign } = foe ?? {}
       rolling.visible = false
       if (!foe || !reign) return
-      const { grid, alpha } = scene
+      const { alpha } = scene
       if (foe.attack !== TRICK) return
-      if (foe.mood === "windup") {
-        const floor = (at: number) => floorUnder(grid, at, foe.y - 70) ?? foe.y
-        warn(scene, [foe.x, endOf(grid, foe)], floor, foe.moodSteps / 30)
-      }
       if (foe.mood !== "strike") return
       rolling.visible = true
       if (was.step !== foe.moodSteps) {
@@ -95,7 +77,7 @@ export const crumbailiff = (): Realm => {
       rolling.scale.set(half / R)
       rolling.position.set(x, foe.aimY - half)
       rolling.rotation = x / half
-      // It is red for as long as it can hurt the hero.
+      // It glows for as long as it can hurt the hero.
       halo.visible = !isStray(foe)
       glow.alpha = isStray(foe) ? 0 : 0.9
     },

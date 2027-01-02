@@ -77,6 +77,7 @@ describe("why the hero was hit", () => {
     shot.isFriendly = true
     view.draw(run, 1)
     expect(view.hot.children[2].children).toHaveLength(0)
-    expect(view.view.children).toHaveLength(1)
+    // Beside the pieces of what has burst.
+    expect(view.view.children).toHaveLength(2)
   })
 })

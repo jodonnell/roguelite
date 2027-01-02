@@ -62,8 +62,8 @@ says nothing of paint is rounded a little at its rim, so nothing is flat. What m
 - **Light** falls from the upper right, and a cold light comes back from the lower left. The painter does both. Don't paint
   a light of your own against it.
 - **Lead** is 5 to 6 around a figure, 3.5 to 4.5 around a small part, and 2 to 3 between panes. Under 2 it is gone in the game.
-- **Red is danger and nothing else.** Shots, wind-ups and eyes in an attack are red. What is always there is wine, coral or
-  rust at most. A wind-up is seen by its pose too, not by its light alone.
+- **Red is danger and nothing else.** Wind-ups and eyes in an attack are red, and what flies is white-hot.
+  What is always there is wine, coral or rust at most. A wind-up is seen by its pose too, not by its light alone.
 - **What is seen is what is hit.** Nothing that looks solid is more than about 20 pixels outside of where it hurts or can be
   hurt. `test/draw/reach.test.ts` checks the arms. A plume, a flame or a scarf may go further.
 - **They are the brightest things in a room.** A shell may be dark, but then its eyes and one great part glow.
@@ -124,8 +124,8 @@ Reading comes first. One has to tell at a glance, in this order: what hurts, who
 
 | What                                   | How it looks                                                      | Made by                                   |
 | -------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------- |
-| What hurts, now or in a moment         | Red edge, dark ring, white core, a hot tail. Over all else        | `shotGlass`, `createHot`                  |
-| Where it will land                     | A red ring on the ground                                          | `src/draw/danger/`                        |
+| What hurts, now or in a moment         | Its own glass, a dark ring, a white-hot edge ahead. Over all else | `shotGlass`, `createHot`                  |
+| Where it will land                     | Its own light on the floor, and a shadow that grows               | `src/draw/danger/`                        |
 | A foe                                  | A pale violet edge, light of its own. Red in a wind-up, and a "!" | by itself: `figure.ts`, `lit.ts`          |
 | The hero                               | A cream edge                                                      | by itself                                 |
 | What holds                             | The lip of gold, the comb of ice, at full light                   | `LIP`, `ledge`; `combs.ts` for furniture  |
@@ -135,7 +135,8 @@ Reading comes first. One has to tell at a glance, in this order: what hurts, who
 
 **The order of loudness.** Each line is quieter than the one above it, and never lies over it for longer than a blow takes:
 
-1. What hurts: shots, and a foe that winds up or strikes, whose own body turns red. Nothing is over it, and nothing else is red.
+1. What hurts: shots, and a foe that winds up or strikes, whose own body turns red. Nothing is over it, nothing else is
+   red, and nothing else has an edge as hot.
 2. Whoever fights: foes, and the one hero.
 3. The blow, where it lands, and the knack: bright for a moment, and gone. Large booms and sounds go out behind foes.
 4. What the hero brings along and what stays: finds, spells, quirks, clouds, fire on a foe. Behind foes, and always duller than they are.
@@ -162,6 +163,7 @@ hero into a layer with one of its names (`own spell` and the like in `view.ts`),
 | Color              | It says                                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------------ |
 | Red                | It hurts, now or in a moment                                                               |
+| A white-hot edge   | The same, of what flies or falls                                                           |
 | A lip of gold      | Solid ground, and nothing else that is long and level. Small and round, gold is money      |
 | A slim comb of ice | One can drop through, and jump up through                                                  |
 | Mint               | A door                                                                                     |
@@ -179,7 +181,9 @@ head before all else, so nothing new goes there.
 
 **Things** that are found are one object each, seen from the side, with one color, one accent and a dark ground. Two that share a
 shape differ in color _and_ in outline. What can be struck or used is as bright as a figure, and what is only there is not.
-A shot is known by its shape, and all that hurts has the same red edge and white core: make it with `shotGlass`.
+A shot is known by its shape and its own colors, as its glass stays as it is painted. All of them look as if they had just come out
+of the furnace: a dark ring, and around it an edge of white heat that leans to where it flies. Make it with `shotGlass`, which also
+lets it break into pieces of itself.
 
 **Pages** are leaded glass too, with cream letters on dark violet and amber for what is chosen. No letter on them is smaller than
 20 on a stage of 1920, and none lies on glass without lead around it or a dark plate behind it. Only what is chosen glows.
