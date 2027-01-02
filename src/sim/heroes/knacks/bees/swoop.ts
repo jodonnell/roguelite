@@ -23,7 +23,7 @@ const DROP_STEPS = 4
 const RISES = 74
 const APART = 46
 /** What each has saved up for it, in stings on honey. */
-const SWOOP_DAMAGE = 1.7
+const SWOOP_DAMAGE = 3
 const SWOOP_PUSH = 0.4
 /** All stands still for a moment, the longer the more of them there are. */
 const FREEZE = { least: 4, perBee: 1, most: 10 }
