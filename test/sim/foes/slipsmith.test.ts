@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
+import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { boxesOf, harmsOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const ROOM = `
@@ -54,6 +56,54 @@ describe("the slipsmith", () => {
       900,
     )
     expect(Math.abs(smith.x - run.hero.x)).toBeGreaterThan(3 * CELL)
+  })
+
+  it("lets go of its ball only once its spout has whipped over", () => {
+    const run = alone()
+    const smith = smithOf(run)
+    playUntil(run, () => smith.mood === "strike")
+    expect(run.shots).toHaveLength(0)
+    playUntil(run, () => run.shots.length > 0)
+    expect(smith.mood).toBe("strike")
+    const [{ x, vx }] = run.shots
+    expect(Math.sign(x - smith.x)).toBe(smith.facing)
+    expect(Math.sign(vx)).toBe(smith.facing)
+  })
+
+  it("can be hit on the ball that it holds up behind it, which hurts nobody", () => {
+    const run = alone()
+    const smith = smithOf(run)
+    const middle = ({ left, right }: Box) => (left + right) / 2
+    const behind = () =>
+      (smith.x - middle(boxesOf(smith).at(-1)!)) * smith.facing
+    playUntil(run, () => smith.mood === "windup" && behind() > smith.width / 3)
+    expect(harmsOf(smith)).toHaveLength(1)
+  })
+
+  it("hurts with its spout as that comes down ahead of it, and not once it lies there", () => {
+    const run = alone()
+    const smith = smithOf(run)
+    playUntil(run, () => run.shots.length > 0)
+    const [body, spout] = harmsOf(smith)
+    expect(spout.left).toBeLessThan(body.left)
+    playUntil(run, () => smith.mood === "rest")
+    expect(harmsOf(smith)).toHaveLength(1)
+  })
+
+  it("hurries to and fro about its place while nobody is near", () => {
+    const run = quietly(ROOM.replace("c", "."))
+    const smith = smithOf(run)
+    // Out of its sight, high up.
+    run.hero.y = 2 * CELL
+    const places = Array.from({ length: 500 }, () => {
+      Object.assign(run.hero, { y: 2 * CELL, vy: 0 })
+      play(run, {}, 1)
+      return smith.x
+    })
+    expect(Math.max(...places) - Math.min(...places)).toBeGreaterThan(CELL)
+    for (const x of places)
+      expect(Math.abs(x - smith.homeX)).toBeLessThan(4 * CELL)
+    expect(smith.mood).toBe("idle")
   })
 
   it("keeps away from the hero", () => {

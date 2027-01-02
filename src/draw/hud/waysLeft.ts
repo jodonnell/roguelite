@@ -1,11 +1,11 @@
 import { Container, Graphics } from "pixi.js"
-import { wayOf } from "@/src/sim/rooms/template"
+import { type Door, wayOf } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
+import { LEAD, mapColors } from "./mapColors"
 
 /*
- * The ways that weren't taken yet have an arrow on the map at any time, and the room
- * where the hero is has a large one at each of its exits, so that these are seen at a
- * glance. After a while without anything new, the way to the nearest of those that
+ * On the map, the room where the hero is has an arrow at each of its exits, and nothing
+ * else has one, so that these are seen at a glance: bright to where nobody has been. After a while without anything new, the way to the nearest of those that
  * weren't taken pulses softly.
  */
 
@@ -68,17 +68,11 @@ export const createWaiting = (isAsked = false) => {
 type Size = Readonly<{ width: number; height: number }>
 type Arrows = Readonly<{
   view: Container
-  /** The rooms that the map shows. */
-  show: (run: Run, known: readonly number[]) => void
+  show: (run: Run) => void
   draw: (run: Run, seconds: number) => void
 }>
 
-const LEAD = "#120e24"
-const PALE = "#fff6dc"
-/** The exits of the room where the hero is: to a new one, and to one it knows. */
-const HERE = { new: "#8dfff0", known: "#27a7ad" }
-const HERE_SIZE = 1.3
-const ARROW = [-6, -8, 8, 0, -6, 8]
+const ARROW = [-8, -12, 9, 0, -8, 12]
 /** How long a pulse takes. It comes and goes as slowly as a breath. */
 const PULSE_SECONDS = 2.2
 
@@ -89,18 +83,15 @@ export const createArrows = (
   isAsked: boolean,
 ): Arrows => {
   const all = new Container()
-  // A ring goes out from it, dark at its edge so that it is seen on gold as well.
-  const ring = new Graphics()
   const next = new Graphics()
-  const pulse = new Container({ children: [ring, next], alpha: 0 })
+  const pulse = new Container({ children: [next], alpha: 0 })
   const view = new Container({ children: [all, pulse] })
   const waits = createWaiting(isAsked)
   let time = 0
 
-  /** Halfway between a room and what is behind one of its exits. */
-  const placeOf = (run: Run, { room, exit }: Way) => {
-    const { column, row } = run.castle.rooms[room]
-    const { side, screen } = run.rooms[room].doors[exit]
+  /** Halfway between the room of the hero and what is behind one of its exits. */
+  const placeOf = ({ castle, at }: Run, { side, screen }: Door) => {
+    const { column, row } = castle.rooms[at]
     const [right, down] = wayOf(side)
     return {
       x: (column + screen.column + right / 2) * step.x + cell.width / 2,
@@ -108,43 +99,36 @@ export const createArrows = (
       rotation: Math.atan2(down, right),
     }
   }
-  const drawArrow = (g: Graphics, color: string) =>
+  const drawArrow = (g: Graphics, color: number) =>
     g
       .poly(ARROW)
       .fill(color)
       .stroke({ color: LEAD, width: 4, join: "round", alignment: 0 })
-  drawArrow(next, HERE.new)
 
   return {
     view,
-    show(run, known) {
+    show(run) {
+      const { bright, deep } = mapColors(run.part)
       for (const arrow of all.removeChildren()) arrow.destroy()
-      for (const way of waysLeft(run)) {
-        if (!known.includes(way.room) || way.room === run.at) continue
-        all.addChild(drawArrow(new Graphics(placeOf(run, way)), PALE))
-      }
+      const add = (door: Door, color: number) =>
+        all.addChild(drawArrow(new Graphics(placeOf(run, door)), color))
+      const { doors } = run.rooms[run.at]
       for (const way of waysOf(run, run.at)) {
-        const color = isLeft(run, way) ? HERE.new : HERE.known
-        const arrow = new Graphics({ ...placeOf(run, way), scale: HERE_SIZE })
-        all.addChild(drawArrow(arrow, color))
+        add(doors[way.exit], isLeft(run, way) ? bright : deep)
       }
+      // Behind a boss that has fallen, the next part begins.
+      if (run.way?.isOpen && run.at === run.castle.boss) add(run.way, bright)
+      drawArrow(next.clear(), bright)
     },
     draw(run, seconds) {
       const exit = waits(run, seconds) ? wayToOne(run) : null
       const isOn = exit !== null
-      if (isOn) Object.assign(pulse, placeOf(run, { room: run.at, exit }))
+      if (isOn)
+        Object.assign(pulse, placeOf(run, run.rooms[run.at].doors[exit]))
       time = pulse.alpha > 0 || isOn ? time + seconds : 0
       const part = (time / PULSE_SECONDS) % 1
       const wave = (1 - Math.cos(part * 2 * Math.PI)) / 2
-      next.scale.set(HERE_SIZE + 0.45 * wave)
-      next.x = 5 * wave
-      ring.clear()
-      if (pulse.alpha > 0) {
-        const reach = 9 + 17 * part
-        const alpha = 1 - part
-        ring.circle(0, 0, reach).stroke({ color: LEAD, width: 7, alpha })
-        ring.circle(0, 0, reach).stroke({ color: PALE, width: 3.5, alpha })
-      }
+      next.scale.set(1 + 0.2 * wave)
       const to = isOn ? 1 : 0
       pulse.alpha += (to - pulse.alpha) * Math.min(1, seconds * 4)
       if (Math.abs(pulse.alpha - to) < 0.01) pulse.alpha = to

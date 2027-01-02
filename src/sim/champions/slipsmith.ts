@@ -31,7 +31,7 @@ const isBlocked = (foe: Foe, run: Run) => {
 export const slipsmith: Champion = {
   name: "Duke Butterhands",
   greeting: "Out of my way! I can't stop!",
-  size: 1.35,
+  size: 1.2,
   crown: 26,
   health: 8,
   chances: 6,

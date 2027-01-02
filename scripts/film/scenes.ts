@@ -17,6 +17,7 @@ import { crowdFilms } from "./crowds"
 import { dandelordFilms } from "./dandelord"
 import { crumbailiffFilms } from "./crumbailiff"
 import { dangerFilms } from "./dangers"
+import { dingleFilms } from "./dingle"
 import { doorwardFights } from "./doorward"
 import { doorwardFilms } from "./doorwardDoors"
 import { duetFilms } from "./duet"
@@ -49,6 +50,7 @@ import { inglecrookFilms } from "./inglecrook"
 import { insomniarchFilms } from "./insomniarch"
 import { belowStairs } from "./kitchen"
 import { leadFilms } from "./lead"
+import { leafletFilms } from "./leaflet"
 import { lightFilms } from "./light"
 import { lonesoleFilms } from "./lonesole"
 import { looseEnds } from "./looseEnds"
@@ -85,6 +87,7 @@ import { signFilms } from "./signs"
 import { skylurkFilms } from "./skylurk"
 import { sloshpotFilms } from "./sloshpot"
 import { sockFilms } from "./sock"
+import { slipsmithFilms } from "./slipsmith"
 import { spellFilms } from "./spells"
 import type { Scene } from "./stage"
 import { stenotaphFilms } from "./stenotaph"
@@ -92,6 +95,7 @@ import { tallboyarFilms } from "./tallboyar"
 import { thornScenes } from "./thorns"
 import { tollcrabFilms } from "./tollcrabAgain"
 import { touchFilms } from "./touch"
+import { trebleFilms } from "./treble"
 import { treeFilms } from "./tree"
 import { answerFilms } from "./twoAnswers"
 import { tapewyrmFilms } from "./tapewyrm"
@@ -127,6 +131,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...crowdFilms,
   ...dandelordFilms,
   ...dangerFilms,
+  ...dingleFilms,
   ...doorwardFights,
   ...doorwardFilms,
   ...duetFilms,
@@ -163,6 +168,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...hushpuppetFilms,
   ...insomniarchFilms,
   ...leadFilms,
+  ...leafletFilms,
   ...lightFilms,
   ...lonesoleFilms,
   ...looseEnds,
@@ -198,6 +204,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...signFilms,
   ...skylurkFilms,
   ...sloshpotFilms,
+  ...slipsmithFilms,
   ...battledoreFilms,
   ...spellFilms,
   ...stenotaphFilms,
@@ -205,6 +212,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...thornScenes,
   ...tollcrabFilms,
   ...touchFilms,
+  ...trebleFilms,
   ...treeFilms,
   ...warhorseFilms,
   ...warningFilms,
