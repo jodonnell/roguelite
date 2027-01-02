@@ -146,8 +146,17 @@ export const foxgloveLife = weighed(() => {
     },
     isGlad: ({ doing, still }) =>
       doing === "bored" && (still - 300) % 480 > TAPS[2] + 4,
-    own(pose, { run, doing, time, still, sinceTurn }) {
+    own(pose, { run, doing, time, still, sinceTurn }, { since, hard }) {
       const { hero, ending, endingSteps } = run
+      if (doing === "idle" || doing === "land") {
+        // She holds on to her hat, which comes down on her and goes up again.
+        const on = (pulse(since, 9) * 0.6 + hop(since, 1, 24)) * hard
+        pose.farHandX += on * 12
+        pose.farHandY -= on * 66
+        pose.helmY += pulse(since, 10) * hard * 9 - hop(since, 8, 22) * hard * 8
+        pose.helmTurn -= hop(since, 8, 24) * hard * 0.08
+        pose.capeTurn += hop(since, 0, 16) * hard * 0.8
+      }
       if (doing === "run") pose.capeTurn += 0.12
       if (doing === "air" && hero.vy > 0) {
         // She hangs on it with one hand, and lets her feet swing.

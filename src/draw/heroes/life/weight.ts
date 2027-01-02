@@ -3,7 +3,7 @@ import { clamp } from "@/src/sim/between"
 import { mix } from "../../between"
 import { cutOf, type HeroNumber, type HeroPose } from "../moves"
 import type { Life, Lively, Seen } from "./life"
-import { createTrail, nearTo, pulse } from "./springs"
+import { createTrail, hop, nearTo, pulse } from "./springs"
 
 /* What all bodies have in common. How much of it each has, is up to who it is. */
 
@@ -21,9 +21,12 @@ type Character = Readonly<{
   /** How it holds itself when somebody is near, from 0 to 1. */
   ready: (pose: Body, much: number, time: number) => void
   /** All that only it does. */
-  own: (pose: Body, seen: Seen, near: Nearest | null) => void
+  own: (pose: Body, seen: Seen, landed: Landed) => void
   isGlad?: (seen: Seen) => boolean
 }>
+
+/** How long ago it came down, and how hard, from 0 to 1. */
+type Landed = Readonly<{ since: number; hard: number }>
 
 type Nearest = Readonly<{
   way: PointData
@@ -111,6 +114,7 @@ export const weighed =
     let last: HeroPose | null = null
     let wasAir = false
     let fell = 0
+    let landed: Landed = { since: 99, hard: 0 }
     let speed = 0
     let sinceStop = 99
     let sinceDash = 99
@@ -162,7 +166,9 @@ export const weighed =
       if (hero.isGrounded && wasAir) {
         const hard = clamp((fell - SOFT) / (HARD - SOFT), 0, 1)
         dip.kick(knees * (0.25 + 0.75 * hard * hard))
+        landed = { since: -1, hard: 0.35 + 0.65 * hard }
       }
+      landed = { ...landed, since: landed.since + 1 }
       if (!hero.isGrounded && !wasAir) dip.set(0)
       wasAir = !hero.isGrounded
       const deep = clamp(dip.follow(0), -7, 30)
@@ -180,7 +186,13 @@ export const weighed =
       // The hands are still up when the knees are down, and the other way round.
       carry(pose, 0, (held - deep) * 0.9)
       pose.farHandY += (held - deep) * 0.5
-      if (ON_FEET.has(seen.doing)) spread(pose, Math.max(0, deep) * 0.55)
+      if (!ON_FEET.has(seen.doing)) return
+      spread(pose, Math.max(0, deep) * 0.55)
+      // It comes up again, and goes a little too far.
+      const up = hop(landed.since, 8, 21) * landed.hard
+      pose.tall += up * 0.055
+      pose.helmY -= up * 5
+      pose.capeTurn += up * 0.3
     }
 
     /** It pushes off, gathers itself at the top, and looks for the ground with its feet. */
@@ -265,7 +277,7 @@ export const weighed =
           isLifted * 7
       }
       fly(pose, seen)
-      own(pose, seen, foe)
+      own(pose, seen, landed)
       smear(pose, seen, before)
       trail(pose, seen, before)
       land(pose, seen)

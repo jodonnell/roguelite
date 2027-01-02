@@ -123,8 +123,20 @@ export const magpieLife = weighed(() => {
     },
     isGlad: ({ doing, still }) =>
       doing === "bored" && (still - 300) % 480 > CATCHES_AT,
-    own(pose, { run, doing, time, sinceTurn }) {
+    own(pose, { run, doing, time, sinceTurn }, { since, hard }) {
       const { hero, ending, endingSteps } = run
+      if (doing === "idle" || doing === "land") {
+        // Its wings and its tail are still up there, and it folds them one after the other.
+        const wings = pulse(since, 15) * hard
+        pose.weaponY -= wings * 14
+        pose.nearHandY -= wings * 14
+        pose.weaponTurn -= wings * 0.5
+        pose.farHandX -= wings * 8
+        pose.farHandY -= wings * 46
+        pose.farWeaponTurn += wings * 0.9
+        pose.capeTurn += (wings + hop(since, 10, 24) * hard * 0.6) * 0.7
+        pose.helmTurn += pulse(since, 9) * hard * 0.16
+      }
       sinceDash = doing === "dash" || doing === "flit" ? 0 : sinceDash + 1
       if (hero.move === "free") {
         // Out go its wings and its tail, and that stops it.

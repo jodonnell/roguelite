@@ -145,10 +145,24 @@ export const bellguardLife = weighed(() => {
     },
     isGlad: ({ doing, still }) =>
       doing === "bored" && (still - 300) % 480 > PLEASED_FROM - 300,
-    own(pose, { run, doing, time, sinceTurn }) {
+    own(pose, { run, doing, time, sinceTurn }, { since, hard }) {
       const { hero, ending, endingSteps } = run
+      if (doing === "idle" || doing === "land") {
+        // His free hand goes to the floor, and his bell comes down over his eyes.
+        const down = pulse(since, 15) * hard
+        pose.farHandX += down * 12
+        pose.farHandY += down * 34
+        pose.helmY += down * 7
+        pose.helmTurn += ringing(since, 26, 0.55) * hard * 0.16
+      }
+      if (doing === "air" && hero.vy > 3) {
+        // Nothing about him is made for this.
+        pose.nearLegTurn += Math.sin(time * 0.55) * 0.3
+        pose.farLegTurn -= Math.sin(time * 0.55) * 0.3
+        pose.farHandY += Math.sin(time * 0.55 - 1) * 9
+      }
       if (sinceTurn === 0) bell.set(-0.34)
-      pose.helmTurn += bell.follow(0)
+      if (doing !== "dash") pose.helmTurn += bell.follow(0)
       if (doing === "idle") {
         // He breathes, and that lifts it off his shoulders each time.
         pose.helmTurn += Math.sin(time * 0.065 - 1.3) * 0.03
@@ -158,17 +172,33 @@ export const bellguardLife = weighed(() => {
         // It has come down with a clang. Then he looks out from under it.
         pose.helmTurn += ringing(hero.moveSteps + 1, 16, 1.1) * 0.2
         pose.tall -= pulse(hero.moveSteps, 7) * 0.13
+        // His feet are busy under the rim, and it rocks on them.
+        const patter = Math.sin(hero.moveSteps * 0.75)
+        pose.bodyTurn += patter * 0.045
+        pose.helmTurn += Math.sin(hero.moveSteps * 0.75 - 0.9) * 0.05
+        pose.nearLegX += patter * 9
+        pose.farLegX -= patter * 9
         const peeks = Math.max(0, Math.sin(hero.moveSteps * 0.16 - 2))
         pose.helmY -= peeks * 13
         pose.helmTurn -= peeks * 0.09
       }
-      if (doing === "sliding")
-        pose.helmTurn += Math.sin(hero.moveSteps * 0.9) * 0.05
+      if (doing === "sliding") {
+        pose.helmTurn += Math.sin(hero.moveSteps * 0.9) * 0.09
+        pose.helmY -= Math.abs(Math.sin(hero.moveSteps * 0.45)) * 6
+        pose.capeTurn += Math.sin(hero.moveSteps * 0.9 - 1) * 0.25
+      }
       if (doing === "dash") {
         // Short legs, and far too fast for them.
         const step = hero.moveSteps * 1.15
         pose.helmX += 12 * pulse(hero.moveSteps, 8)
-        pose.helmY += Math.sin(step * 2) * 2.5
+        pose.lean += pulse(hero.moveSteps, 6) * 0.13
+        pose.tall += pulse(hero.moveSteps, 6) * 0.1
+        pose.bodyY += Math.sin(step * 2) * 3.5
+        pose.helmY += Math.sin(step * 2 - 1.2) * 5
+        pose.helmTurn += Math.sin(step * 2 - 1.6) * 0.06
+        pose.capeTurn += Math.sin(step * 2 - 2) * 0.22
+        // As he stops, it goes on.
+        bell.set(0.24)
         pose.nearLegTurn += Math.sin(step) * 0.75
         pose.farLegTurn -= Math.sin(step) * 0.75
         pose.nearLegY -= Math.max(0, Math.cos(step)) * 8
@@ -201,7 +231,7 @@ export const bellguardLife = weighed(() => {
         pose.farLegTurn -= hop(at, 9, 27) * 0.7
         pose.weaponTurn -= hop(at, 10, 21) * 0.1
       }
-      if (doing === "slam") pose.helmTurn += ringing(time % 97, 20, 0.9) * 0.05
+      if (doing === "slam") pose.helmTurn += ringing(since, 24, 0.9) * 0.14
     },
   }
 })
