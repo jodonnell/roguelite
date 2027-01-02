@@ -2,7 +2,8 @@ import { CELL } from "@/src/sim/grid"
 import { isHunter } from "@/src/sim/hunter/hunter"
 import { isLuckyOne } from "@/src/sim/lucky/lucky"
 import type { Run } from "@/src/sim/state"
-import { kindOf, natureOf } from "@/src/sim/stepFoes"
+import { natureOf } from "@/src/sim/stepFoes"
+import { kindOf } from "./kinds"
 import { type Foe, setMood } from "./foe"
 
 /*

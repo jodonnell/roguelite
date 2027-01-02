@@ -1,6 +1,7 @@
 import { CELL, ceilingAbove } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { hasClearWay } from "./clearWay"
 import {
   type Foe,
   type FoeKind,
@@ -24,6 +25,10 @@ const ASIDE = 4.5 * CELL
 const APART = 3.5 * CELL
 /** Its bottom is so high over the hero's feet. */
 const HIGH = 3.4 * CELL
+/** This far over its place, or aside of the hero, its ball would be out of the picture. */
+const TOO_HIGH = 1.2 * CELL
+const SETTLES = 0.45
+const FARTHEST = 12 * CELL
 /** Empty, it sinks until it is as high as this. */
 const LOW = 0.5 * CELL
 const TOP_SPEED = 3.6
@@ -89,10 +94,20 @@ const flapTo = (foe: Foe, run: Run, high: number, acceleration: number) => {
   flyBy(foe, x - foe.x, y - foe.y, TOP_SPEED, acceleration)
 }
 
-/** It only flings from up there, unless something has kept it down for long. */
-const isUp = (foe: Foe, run: Run) =>
-  foe.y < heightFor(foe, run, HIGH) + HIGH * 0.25 ||
-  foe.moodSteps > 3 * IDLE_STEPS
+/** Whether its ball would be out of the picture up here. */
+const isTooHigh = (foe: Foe, run: Run) =>
+  heightFor(foe, run, HIGH) - foe.y > TOO_HIGH
+
+/**
+ * It only flings from up there, unless something has kept it down for long. All of it has
+ * to be in the picture, with the ball that it holds up.
+ */
+const isInPlace = (foe: Foe, run: Run) => {
+  if (Math.abs(foe.x - run.hero.x) > FARTHEST) return false
+  const over = heightFor(foe, run, HIGH) - foe.y
+  const isLow = over < -HIGH * 0.25 && foe.moodSteps <= 3 * IDLE_STEPS
+  return !isTooHigh(foe, run) && !isLow && hasClearWay(foe, run)
+}
 
 const fling = (foe: Foe, run: Run) => {
   const { hero } = run
@@ -133,6 +148,8 @@ export const sloshpot: FoeKind = {
   touch: 12,
   gold: 10,
   flies: true,
+  // Three would share one place in the air, and one corner of the picture.
+  enough: 2,
   // Somebody to stand behind.
   goesWith: ["candleback", "crumbailiff", "puddlewick", "buttress"],
   parts: (foe) => [
@@ -149,12 +166,15 @@ export const sloshpot: FoeKind = {
         }
         turnToHero(foe, run)
         flapTo(foe, run, HIGH, ACCELERATION)
-        if (foe.moodSteps > IDLE_STEPS && isUp(foe, run)) setMood(foe, "windup")
+        if (foe.moodSteps > IDLE_STEPS && isInPlace(foe, run))
+          setMood(foe, "windup")
         break
       }
       case "windup":
         turnToHero(foe, run)
         foe.vx *= 0.9
+        // The hero has dropped to a lower floor, and it comes after.
+        if (isTooHigh(foe, run)) foe.vy += SETTLES
         foe.vy *= 0.9
         if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
         break

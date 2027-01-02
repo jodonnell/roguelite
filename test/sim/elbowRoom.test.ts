@@ -1,151 +1,99 @@
 import { describe, expect, it } from "vitest"
-import { type Box, isLedgeAhead } from "@/src/sim/body"
+import { boxOf, overlaps } from "@/src/sim/body"
 import type { FoeName } from "@/src/sim/foes"
-import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { setMood } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
-import type { Run } from "@/src/sim/state"
-import { boxesOf, createFoe } from "@/src/sim/stepFoes"
+import { createFoe } from "@/src/sim/stepFoes"
 import { foesOf } from "./look"
 import { play, runIn } from "./play"
 
-const HALL = `
-########################################
-#......................................#
-#......................................#
-#......................................#
-#......................................#
-#......................................#
-#......................................#
-#......................................#
-#......................................#
-#......@...............................#
-########################################
-`
-const SHELF = `
-########################################
-#......................................#
-#......................................#
-#......................................#
-#......................................#
-#......................................#
-#......................................#
-#...................--------...........#
-#......................................#
-#......@...............................#
-########################################
-`
-type Placed = readonly [kind: FoeName, column: number, row?: number]
+const wide = (row: string) => row + row
+const HALL = [
+  wide("################################"),
+  ...Array.from({ length: 11 }, () => `#${".".repeat(62)}#`),
+  `#......@${".".repeat(55)}#`,
+  wide("################################"),
+].join("\n")
 
-/** Foes at these cells, and a hero whom nothing hurts. */
-const stand = (picture: string, placed: readonly Placed[]) => {
-  const run = runIn(picture)
+/** These stand so many cells from the hero, whom nothing hurts. */
+const fight = (...names: readonly (readonly [FoeName, number])[]) => {
+  const run = runIn(HALL)
   run.hero.safeSteps = 1e6
-  foesOf(run).push(
-    ...placed.map(([kind, column, row = 10], i) =>
-      createFoe(kind, i + 1, column * CELL, row * CELL),
-    ),
+  run.rooms[run.at].foes = names.map(([name, away], i) =>
+    createFoe(name, i, run.hero.x + away * CELL, run.hero.y),
   )
   return run
 }
 
-const hull = (foe: Foe): Box => {
-  const boxes = boxesOf(foe)
-  return {
-    left: Math.min(...boxes.map(({ left }) => left)),
-    right: Math.max(...boxes.map(({ right }) => right)),
-    top: Math.min(...boxes.map(({ top }) => top)),
-    bottom: Math.max(...boxes.map(({ bottom }) => bottom)),
+/** In how many of these steps somebody winds up while it stands in somebody else. */
+const countHidden = (run: ReturnType<typeof fight>, steps: number) => {
+  let count = 0
+  for (let step = 0; step < steps; step += 1) {
+    play(run, {}, 1)
+    const all = foesOf(run)
+    const isHidden = all.some(
+      (foe) =>
+        foe.mood === "windup" &&
+        all.some((one) => one !== foe && overlaps(boxOf(foe), boxOf(one))),
+    )
+    if (isHidden) count += 1
   }
+  return count
 }
-/** How much of the smaller one is before or behind the other, from 0 to 1. */
-const shared = (run: Run) => {
-  const [a, b] = foesOf(run).map(hull)
-  const wide = Math.min(a.right, b.right) - Math.max(a.left, b.left)
-  const high = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
-  const size = ({ left, right, top, bottom }: Box) =>
-    (right - left) * (bottom - top)
-  return (Math.max(0, wide) * Math.max(0, high)) / Math.min(size(a), size(b))
-}
-const SOON = 240
 
-describe("foes that only wait", () => {
-  it.each<readonly [FoeName, FoeName]>([
-    ["buttress", "sockdolager"],
-    ["buttress", "buttress"],
-    ["rodomontade", "rodomontade"],
-  ])("step out of each other: a %s and a %s", (one, other) => {
-    const run = stand(HALL, [
-      [one, 28],
-      [other, 29],
-    ])
-    expect(shared(run)).toBeGreaterThan(0.3)
-    play(run, {}, SOON)
-    // Their sides may still touch.
-    expect(shared(run)).toBeLessThan(0.05)
+describe("those who make room for each other", () => {
+  it("don't stay in one place", () => {
+    const run = fight(["omnibus", 12], ["rubric", 12.5], ["alphabite", 12.2])
+    // As they get out of each other, nobody sees the hero.
+    play(run, {}, 120)
+    const [a, b, c] = foesOf(run).map(boxOf)
+    expect(overlaps(a, b) || overlaps(a, c) || overlaps(b, c)).toBe(false)
   })
 
-  it("make room for one that winds up, in the air too", () => {
-    const run = stand(HALL, [
-      ["buttress", 12],
-      ["dandelord", 13, 8],
-    ])
-    const [goat, clock] = foesOf(run)
-    const before = clock.x
-    for (let step = 0; step < SOON; step += 1) {
-      setMood(goat, "windup")
-      goat.moodSteps = 40
+  it("get out from between two others", () => {
+    const run = fight(["alphabite", 7], ["alphabite", 7.6], ["alphabite", 8.2])
+    const [left, foe, right] = foesOf(run)
+    // Their teeth are stuck in the floor.
+    for (const one of [left, right]) setMood(one, "rest")
+    play(run, {}, 40)
+    expect([left.mood, right.mood]).toEqual(["rest", "rest"])
+    for (const one of [left, right])
+      expect(overlaps(boxOf(foe), boxOf(one))).toBe(false)
+  })
+
+  it("don't wind up in somebody else", () => {
+    const run = fight(["circumspect", 8], ["rubric", 11], ["slipsmith", 13])
+    expect(countHidden(run, 1200)).toBeLessThan(60)
+  })
+
+  it("still come to the hero, and attack", () => {
+    const run = fight(["rubric", 10], ["alphabite", 12])
+    const struck = new Set<FoeName>()
+    for (let step = 0; step < 1500; step += 1) {
       play(run, {}, 1)
-      if (clock.mood !== "idle") break
+      for (const { mood, kind } of foesOf(run))
+        if (mood === "strike") struck.add(kind)
     }
-    expect(
-      Math.abs(clock.x - before) + Math.abs(clock.y - 8 * CELL),
-    ).toBeGreaterThan(CELL)
-    expect(shared(run)).toBeLessThan(0.1)
+    expect([...struck].sort()).toEqual(["alphabite", "rubric"])
   })
 
-  it("don't step off their floor for it", () => {
-    const run = stand(SHELF, [
-      ["rodomontade", 21, 7],
-      ["rodomontade", 21.5, 7],
-    ])
-    play(run, {}, SOON)
-    for (const foe of foesOf(run)) expect(foe.y).toBe(7 * CELL)
-    expect(isLedgeAhead(foesOf(run)[0], run.rooms[run.at].grid, 1)).toBe(false)
-  })
-
-  it("leave a sleeper alone, and aren't moved by one", () => {
-    const run = stand(HALL, [["buttress", 28]])
-    const [goat] = foesOf(run)
-    const alone = stand(HALL, [["buttress", 28]])
-    foesOf(run).push({ ...createFoe("buttress", 9, 29 * CELL, 10 * CELL) })
-    foesOf(run)[1].isAsleep = true
-    play(run, {}, 30)
-    play(alone, {}, 30)
-    expect(goat.x).toBe(foesOf(alone)[0].x)
-  })
-})
-
-describe("one of a swarm", () => {
-  it("doesn't begin before somebody large, where it would be lost", () => {
-    const run = stand(HALL, [
-      ["sockdolager", 9],
-      ["dingle", 9, 5],
-    ])
-    const [, bell] = foesOf(run)
-    let begun = 0
-    for (let step = 0; step < 900; step += 1) {
-      const was = bell.mood
-      play(run, {}, 1)
-      if (was !== "idle" || bell.mood !== "windup") continue
-      begun += 1
-      const [large, small] = foesOf(run).map(hull)
-      const isBefore =
-        small.left < large.right &&
-        small.right > large.left &&
-        small.top < large.bottom &&
-        small.bottom > large.top
-      if (isBefore) expect(shared(run)).toBeLessThan(0.5)
-    }
-    expect(begun).toBeGreaterThan(0)
+  it("don't walk off what they stand on", () => {
+    const run = runIn(`
+################################
+#..............................#
+#..............................#
+#................m.............#
+#.............-------..........#
+#..............................#
+#..............................#
+#....@.........................#
+################################
+`)
+    run.hero.safeSteps = 1e6
+    const [foe] = foesOf(run)
+    const other = createFoe("alphabite", 99, foe.x + 20, foe.y)
+    run.rooms[run.at].foes.push(other)
+    play(run, {}, 100)
+    expect(other.y).toBe(4 * CELL)
   })
 })

@@ -247,6 +247,7 @@ export const rodomontade: FoeKind = {
   gold: 13,
   // Those that fly are higher than a hero, and one makes heroes jump.
   oneAtATime: true,
+  yields: 1,
   goesWith: ["dandelord", "dingle", "buttress"],
   fits,
   softness: ({ mood, attack }) =>

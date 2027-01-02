@@ -20,6 +20,7 @@ import type { Run } from "@/src/sim/state"
 import { statsOf } from "@/src/sim/heirs"
 import { createFoe } from "@/src/sim/stepFoes"
 import { isOnThreshold } from "@/src/sim/threshold"
+import { once } from "@/test/once"
 import { newRun, play, playUntil, struckBy } from "./play"
 
 type Options = NonNullable<Parameters<typeof newRun>[0]>
@@ -126,25 +127,27 @@ describe("a run through all parts", () => {
       (rooms[template] as RoomTemplate).kind === "hall" ? [template] : [],
     )
 
-  it("finds a hall with room for a great door, whatever it has had before", () => {
-    let lately: RoomName[] | undefined
-    for (let heir = 0; heir < 10; heir += 1) {
-      const keeper = { random: seedRandom(heir) }
-      const seen: RoomName[] = []
-      for (const part of parts.keys()) {
-        const halls = { seen: [...seen], lately }
-        const hasLodger = heir % 2 === 0
-        const castle = buildCastle(keeper, undefined, {
-          part,
-          halls,
-          hasLodger,
-        })
-        expect(hallsOf(castle).length).toBeGreaterThan(0)
-        seen.push(...hallsOf(castle))
-      }
-      lately = seen
+  /** All halls of a run, which keeps away from those that the heir before had. */
+  const seenBy = once((heir: number): readonly RoomName[] => {
+    const lately = heir > 0 ? seenBy(heir - 1) : undefined
+    const keeper = { random: seedRandom(heir) }
+    const seen: RoomName[] = []
+    for (const part of parts.keys()) {
+      const halls = { seen: [...seen], lately }
+      const hasLodger = heir % 2 === 0
+      const castle = buildCastle(keeper, undefined, { part, halls, hasLodger })
+      expect(hallsOf(castle).length).toBeGreaterThan(0)
+      seen.push(...hallsOf(castle))
     }
+    return seen
   })
+
+  it.each([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])(
+    "finds a hall with room for a great door, whatever it has had before: heir %i",
+    (heir) => {
+      expect(seenBy(heir).length).toBeGreaterThanOrEqual(parts.length)
+    },
+  )
 })
 
 describe("the great door", () => {

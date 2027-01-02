@@ -1,12 +1,12 @@
+import { type Box, boxOf } from "./body"
 import { isLit } from "./candles/candles"
 import { byBoldness } from "./climb"
-import { isInTheOpen } from "./elbowRoom"
 import type { Foe, FoeKind } from "./foes/foe"
 import { isBat } from "./foes/vespergilt"
 import { isHere, isHunter } from "./hunter/hunter"
 import { isInSight } from "./sight"
 import type { Run } from "./state"
-import { kindOf } from "./stepFoes"
+import { kindOf } from "./foes/kinds"
 
 /*
  * Foes in one room take turns. Each asks for one by going from "idle" to "windup".
@@ -57,6 +57,48 @@ const isAttacking = (foe: Foe) =>
   foe.mood === "windup" ||
   (foe.mood === "strike" && foe.moodSteps < STRIKES_FOR)
 
+/** Nearer to each other than this they rear up into each other. */
+const BESIDE = 30
+/** What flies over another is seen, unless more of it than this is in that one. */
+const SHARES = 0.25
+
+/** Whether it stands in another who attacks: nobody would see its wind-up. So it waits. */
+const standsInOne = (foe: Foe, attacking: readonly Foe[]) => {
+  const one = boxOf(foe)
+  return attacking.some((other) => {
+    if (other === foe) return false
+    const two = boxOf(other)
+    const wide = Math.min(one.right, two.right) - Math.max(one.left, two.left)
+    const high = Math.min(one.bottom, two.bottom) - Math.max(one.top, two.top)
+    return wide > -BESIDE && high > SHARES * Math.min(foe.height, other.height)
+  })
+}
+
+/** Before so much of another, one of a swarm is lost. */
+const LOST = 0.3
+/** It looks no longer than this for a place where it is seen. */
+const PATIENCE = 180
+
+const isLostIn = (foe: Foe, { left, right, top, bottom }: Box) => {
+  const own = boxOf(foe)
+  const wide = Math.min(own.right, right) - Math.max(own.left, left)
+  const high = Math.min(own.bottom, bottom) - Math.max(own.top, top)
+  return wide > 0 && high > 0 && wide * high > LOST * foe.width * foe.height
+}
+
+/** Whether one of the tiniest has nobody large right behind it, where nobody would see it. */
+const isInTheOpen = (foe: Foe, run: Run): boolean => {
+  const { swarm = 1, strikesTogether } = kindOf(foe.kind)
+  if (swarm === 1 || strikesTogether || foe.moodSteps > PATIENCE) return true
+  return !run.rooms[run.at].foes.some((other) => {
+    if (other.kind === foe.kind) return false
+    const parts = kindOf(other.kind).parts?.(other) ?? []
+    return [boxOf(other), ...parts.map(({ box }) => box)].some((box) =>
+      isLostIn(foe, box),
+    )
+  })
+}
+
 /** Those that a foe takes turns with. Neither what nobody sees nor what is held does. */
 const othersThan = (foe: Foe, run: Run) =>
   run.rooms[run.at].foes.filter(
@@ -92,9 +134,13 @@ export const mayBegin = (foe: Foe, run: Run): boolean => {
     )
   )
     return false
+  if (standsInOne(foe, attacking)) return false
   // Whoever has waited longest is next, unless something has stopped it.
   return !others.some(
-    ({ waited, stunSteps }) => stunSteps === 0 && waited > foe.waited + 1,
+    (other) =>
+      other.stunSteps === 0 &&
+      other.waited > foe.waited + 1 &&
+      !standsInOne(other, attacking),
   )
 }
 

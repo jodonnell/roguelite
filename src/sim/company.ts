@@ -4,6 +4,7 @@ import { foes, type FoeName } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
 import { byBoldness } from "./climb"
 import { CELL, cellAt } from "./grid"
+import { LAST_PART } from "./parts"
 import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import type { Plan } from "./rooms/template"
@@ -26,6 +27,11 @@ const AS_DRAWN = 1
 const FOR_EACH_GONE = { first: 0.5, further: 3 }
 /** So many come along in the first room after those, and in the last one. */
 const COMPANY = { least: 3, most: 7 }
+/**
+ * In the last part nearly all are large, and so no more of these are in a room than one, and
+ * so many for each of its screens: each is to be seen as it attacks.
+ */
+const LARGE = { width: 2 * CELL, perScreen: 2 }
 /** There are many fights in a castle, and so there is a little less in each. */
 const RICHES = 0.85
 /** How much more gold there is with each room, and in each part further in: that tempts. */
@@ -39,6 +45,8 @@ const FARTHEST = 6
 const HIGHER = 3
 /** So far from every door, and from the other foes. */
 const CLEAR_OF_DOORS = 3 * CELL
+/** And so much farther over a door in the floor, as one leaps in there. */
+const LEAPS_IN = 3 * CELL
 const CLEAR_OF_FOES = CELL / 2
 
 /** Two large ones that take turns anyway are no nearer to each other than this. */
@@ -159,7 +167,9 @@ export const addCompany = (
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )
   if (isCrowded || drawn.length === 0) return
-  const doors = plan.doors.map(({ box }) => box)
+  const doors = plan.doors.map(({ side, box }) =>
+    side === "bottom" ? { ...box, top: box.top - LEAPS_IN } : box,
+  )
   const { least, most } = COMPANY
   // The first heirs meet few at once.
   const bold =
@@ -168,10 +178,20 @@ export const addCompany = (
   const allowed =
     part === 0 ? Math.ceil(slowly * gone) : further * (gone + part)
   const count = Math.min(allowed, bold) + more
+  const isLarge = (name: FoeName) => kindOf(name).width >= LARGE.width
+  const isFull = () =>
+    part === LAST_PART &&
+    room.foes.filter(({ kind }) => isLarge(kind)).length >
+      LARGE.perScreen * room.screens.length
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
     const { goesWith = [], bestWith = [] } = kindOf(friend.kind)
-    const names = goesWith.filter((name) => has("foe", name))
+    const isEnough = (name: FoeName) =>
+      room.foes.filter(({ kind }) => kind === name).length >=
+      ((foes[name] as FoeKind).enough ?? Infinity)
+    const fits = (name: FoeName) =>
+      !isEnough(name) && (!isFull() || !isLarge(name))
+    const names = goesWith.filter((name) => has("foe", name) && fits(name))
     if (names.length === 0) continue
     const first = draw(keeper, names.length)
     const inTurn = names.map((_, n) => names[(first + n) % names.length])

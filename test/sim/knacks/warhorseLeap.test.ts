@@ -66,7 +66,8 @@ describe("the hooves of the horse in a leap", () => {
       y: y - 20,
       holds: 0,
     } as const
-    lord.tall = { ...tallOf(lord), sleeve }
+    // He grabs as far as there, wherever he had felt for it before.
+    lord.tall = { ...tallOf(lord), sleeve, meets: x }
     Object.assign(run.hero, { y: y - 3 * CELL, vy: -4, isGrounded: false })
     const { health } = run.hero
     playUntil(run, () => lord.mood !== "strike")

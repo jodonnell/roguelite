@@ -104,9 +104,9 @@ it("does what its idea is if it has that with it, and else what is like it", () 
   }
 })
 
-it("remembers whom it has felled itself, also after another lord of that castle", () => {
-  for (const { kind, attack } of ALL) {
-    if (kind === "nobody") continue
+it.each(ALL.filter(({ kind }) => kind !== "nobody"))(
+  "$kind remembers whom it has felled itself by its $attack, also after another lord",
+  ({ kind, attack }) => {
     const run = meets("nobody", "slap")
     begun(run, 1)
     const { remembered } = meets(kind, attack)
@@ -114,8 +114,8 @@ it("remembers whom it has felled itself, also after another lord of that castle"
     enterBoss(run, lords[kind].hall)
     const first = begun(run, 2).find((each) => each.kind === kind)
     expect(first?.attack).toBe(openingFor({ by: kind, attack }, null))
-  }
-})
+  },
+)
 
 it("opens as ever after another lord that remembers somebody", () => {
   for (const kind of lordNames) {

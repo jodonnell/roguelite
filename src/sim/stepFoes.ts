@@ -1,3 +1,4 @@
+import { kindOf } from "./foes/kinds"
 import {
   type Box,
   boxOf,
@@ -32,7 +33,7 @@ const MAX_FALL_SPEED = 20
 const STUN_BRAKING = 0.86
 const DAZED_BRAKING = 0.9
 
-export const kindOf = (name: FoeName): FoeKind => foes[name]
+export { kindOf }
 
 const crowned = new Map<FoeName, FoeKind>()
 /** What a foe is like: as its kind, but a champion may be of its own. */
@@ -342,8 +343,10 @@ const stepFoe = (run: Run, foe: Foe) => {
     foe.moodSteps += 1
     foe.moodSteps += hurryOf(foe, run)
     // Two that do something together are led by `stepPairs`.
-    if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
-    makeRoom(foe, run)
+    if (!foe.bond) {
+      actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
+      makeRoom(foe, run)
+    }
     claimShots(run, [foe])
   }
   if (!flies) {

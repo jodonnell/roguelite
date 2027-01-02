@@ -160,6 +160,7 @@ export const slipsmith: FoeKind = {
   weight: 1,
   touch: 10,
   gold: 15,
+  yields: 3,
   // Somebody to stand behind.
   goesWith: ["omnibus", "alphabite", "circumspect"],
   parts: partsOf,

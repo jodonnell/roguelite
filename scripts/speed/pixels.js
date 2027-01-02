@@ -55,6 +55,8 @@
     m[1] * x + m[4] * y + m[7],
   ]
 
+  const within = (part) => Math.max(0, Math.min(1, part))
+
   /** Where a corner ends up, from -1 to 1, for each kind of shader that Pixi or we have. */
   const placing = (gl, program, first, count) => {
     const uniform = (name) => {
@@ -95,8 +97,8 @@
         (at, matrix) => times(matrix, at),
         tile
           ? [
-              tile[0] + (x * cut[0] + cut[2]) * tile[2],
-              tile[1] + (y * cut[1] + cut[3]) * tile[3],
+              tile[0] + within(x * cut[0] + cut[2]) * tile[2],
+              tile[1] + within(y * cut[1] + cut[3]) * tile[3],
             ]
           : [x, y],
       ),
