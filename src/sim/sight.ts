@@ -2,22 +2,50 @@ import type { Foe } from "./foes/foe"
 import { SCREEN_COLUMNS, SCREEN_ROWS } from "./grid"
 import type { Run } from "./state"
 
-/** So far from the hero something is still seen for sure, in a large room. */
-const ASIDE_IN_SIGHT = 780
-const ABOVE_IN_SIGHT = 470
-/** There is more to be seen over the hero than under it. */
-const BELOW_IN_FULL = 330
+/**
+ * How near the picture is to the hero: 0 is as it always was, and 1 to 3 are on trial, a
+ * little nearer, as it is meant, and very near. Nobody attacks from where it isn't seen, so
+ * the rules have to know of it.
+ */
+export type Near = 0 | 1 | 2 | 3
+/** How near it is, if nobody asks for anything else. */
+export const USUAL_NEAR: Near = 0
+export const nearOf = ({ near }: Pick<Run, "near">): Near => near ?? USUAL_NEAR
+
+/**
+ * So far from the hero something is still seen for sure: beside it, over it, and under it
+ * with all of its body.
+ */
+const SIGHTS: Readonly<
+  Record<Near, Readonly<{ aside: number; above: number; below: number }>>
+> = {
+  0: { aside: 780, above: 470, below: 330 },
+  1: { aside: 650, above: 410, below: 270 },
+  2: { aside: 570, above: 350, below: 230 },
+  3: { aside: 430, above: 260, below: 170 },
+}
+
+/** The halls of lords are seen from wall to wall, or as far as the lord is. */
+const isInLordsHall = ({ castle, at }: Run) =>
+  at === castle.boss || at === castle.lodger
+
+/** Whether a room that is so many cells wide, or high, is all in the picture. */
+const isSeenAcross = (run: Run, cells: number, most: number) =>
+  cells <= most && (nearOf(run) === 0 || isInLordsHall(run))
 
 /** Whether the hero sees what is there, wherever the camera is. */
 export const isInSight = (
   { x, y }: Readonly<{ x: number; y: number }>,
-  { hero, rooms, at }: Run,
+  run: Run,
 ): boolean => {
+  const { hero, rooms, at } = run
   const { grid } = rooms[at]
+  const { aside, above } = SIGHTS[nearOf(run)]
   return (
-    (grid[0].length <= SCREEN_COLUMNS ||
-      Math.abs(x - hero.x) <= ASIDE_IN_SIGHT) &&
-    (grid.length <= SCREEN_ROWS || Math.abs(y - hero.y) <= ABOVE_IN_SIGHT)
+    (isSeenAcross(run, grid[0].length, SCREEN_COLUMNS) ||
+      Math.abs(x - hero.x) <= aside) &&
+    (isSeenAcross(run, grid.length, SCREEN_ROWS) ||
+      Math.abs(y - hero.y) <= above)
   )
 }
 
@@ -38,5 +66,5 @@ export const isInFullSight = (
   run: Run,
 ): boolean =>
   isInSight(place, run) &&
-  (run.rooms[run.at].grid.length <= SCREEN_ROWS ||
-    place.y - run.hero.y <= BELOW_IN_FULL)
+  (isSeenAcross(run, run.rooms[run.at].grid.length, SCREEN_ROWS) ||
+    place.y - run.hero.y <= SIGHTS[nearOf(run)].below)

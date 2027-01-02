@@ -76,4 +76,4 @@ export const isHunter = ({ kind }: Pick<Foe, "kind">): boolean =>
 
 /** Those who hold a room: all foes in it, but not those that only come by. */
 export const holdersOf = ({ foes }: Pick<Room, "foes">): Foe[] =>
-  foes.filter((foe) => !isHunter(foe) && !isLuckyOne(foe) && !foe.isTied)
+  foes.filter((foe) => !isHunter(foe) && !isLuckyOne(foe))
