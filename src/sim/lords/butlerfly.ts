@@ -6,22 +6,34 @@ export const butlerfly = {
   madeOf: "cloth",
   pocket: "ribbon",
   gossip: {
-    fear: "The Butlerfly? Dropping something. He never has. Send his dishes back, and he has to catch them.",
+    fear: "The Butlerfly? Dropping something. He never has. Hit him often enough, and he will.",
     worth:
       "The Butlerfly never spent a tip. He never got one either, but he kept the saucer.",
-    aim: "The Butlerfly? Strike the plates back at him, and let the soup go by. With three in his hands, one tap will do.",
+    aim: "The Butlerfly? Keep at him, and his tower falls on his head. And his tray: hit it back. He will, too.",
   },
   attacks: {
-    known: ["china", "cloche", "napkin", "above", "cloth", "pudding"],
-    // All that he had on his tray, and no longer could hold.
-    as: { round: "china" },
+    known: [
+      "cloche",
+      "napkin",
+      "china",
+      "tray",
+      "above",
+      "soup",
+      "cloth",
+      "pudding",
+    ],
     // His tails are still folded, and the pudding isn't lit.
-    instead: { above: "china", cloth: "china", pudding: "cloche" },
+    instead: {
+      above: "china",
+      soup: "china",
+      cloth: "napkin",
+      pudding: "tray",
+    },
   },
   shots: {
     broth: { isUncut: true },
-    cloche: { batted: 0.5 },
-    plate: { batted: 0.4 },
-    pudding: { batted: 0.6 },
+    plate: { batted: 0.8 },
+    pudding: { batted: 1.2 },
+    tray: { batted: 1.2 },
   },
 } as const satisfies Lord

@@ -70,9 +70,9 @@ const curls: Glass = [
 export const tapewyrm = dress("tapewyrm", {
   crown: "thimble",
   colors: {
-    "#8a2090": ROYAL,
-    "#ff8ac0": "#b8d8ff",
-    "#2c0c5c": "#1c1480",
+    "#f6cc4a": ROYAL,
+    "#fffbc8": "#b8d8ff",
+    "#a85a3a": "#1c1480",
     "#128a62": ROSE,
     "#b4f878": "#fff0e0",
     "#0c2c68": "#8a2a80",
@@ -80,14 +80,14 @@ export const tapewyrm = dress("tapewyrm", {
   parts: {
     shears: {
       on: "body",
-      at: [-18, -20],
+      at: [-40, -24],
       late: 0.3,
       isBehind: true,
       glass: shears,
     },
     thimble: {
       on: "head",
-      at: [4, -28],
+      at: [4, -24],
       late: 0.12,
       hops: 0.5,
       glass: coronet(46, 38, 4, "#7affd0"),
@@ -98,31 +98,28 @@ export const tapewyrm = dress("tapewyrm", {
     strike: {
       pose: {
         rag: { wide: -1, tall: -1 },
-        body: { x: 4, wide: 0.1, tall: -0.1 },
+        body: { x: 4, tall: -0.06 },
         head: { x: 6 },
         jaw: { turn: 0.36, y: 7 },
         shears: { turn: -0.5 },
-        spool: { turn: 9 },
       },
       steps: 5,
     },
     "rest dazed": {
       pose: {
         rag: { wide: 0, tall: 0 },
-        body: { turn: 0.25, tall: -0.12, wide: 0.05, y: 14 },
+        body: { tall: -0.24, wide: 0.03 },
         head: { y: 8, turn: 0.15 },
         jaw: { turn: 0.3, y: 5 },
         thimble: { x: -10, turn: -0.5, y: 4 },
         shears: { turn: -0.4, y: 10 },
         curls: { turn: 0.5 },
-        upperFoot: { turn: -0.4 },
-        lowerFoot: { turn: 0.3, y: -6 },
       },
       steps: 7,
       ease: overshoot,
     },
   },
-  fits: 0.85,
+  fits: 0.8,
   glow: { color: "#3a5ad0", floor: "#8ab8ff" },
   splinters: [ROYAL, ROSE, "#f6cc4a", GOLD, STEEL],
 })

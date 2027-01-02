@@ -109,7 +109,7 @@ const stand = (cut: Cutter) => {
       light: 0.46,
     })
   }
-  beam(cut, [HUB.x - 4.6, 29.4, HUB.x + 4.6, 29.4], 0.4, WOOD)
+  beam(cut, [HUB.x - 4.6, 30.4, HUB.x + 4.2, 28.2], 0.4, WOOD)
   board(cut, [HUB.x - 2, 17, 4, 0.46], { ...WOOD, light: 0.56 })
   // A drop of lamp oil, a book and a glass of water, for the one on top
   cut(cells([14.4, 17, 14.55, 16.2, 14.95, 16.2, 15.1, 17]), {
@@ -204,6 +204,7 @@ export const threeLofts: Character = {
   },
   stone: ["#544460", "#5e4c6a", "#4a3c56", "#665470"],
   window: null,
+  windowsAt: [{ x: 27.6, y: 24 }],
   shine: MOON,
   sun: { x: at(13), y: -420 },
   hasNave: false,

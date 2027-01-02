@@ -133,9 +133,12 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
 
 /** What he does while they try out what they have thought of. */
 const ANTICS: FoeVoice["antics"] = {
-  // Struck before he had his breath back.
-  gasps: (synth) =>
-    breath(synth, { from: 900, to: 380, attack: 0.02, length: 0.2, loud: 0.3 }),
+  // His belly against her tin.
+  bumps(synth) {
+    thump(synth, 78, 0.5, 0.12, 0.4)
+    bar(synth, { pitch: vary(311, 0.08), length: 0.3, loud: 0.34 })
+    cough(synth, vary(120, 0.1), 0.02, 0.3)
+  },
   // Up behind the hero and over: the higher it sounds, the sooner it is there.
   whirls(synth) {
     noise(synth, {

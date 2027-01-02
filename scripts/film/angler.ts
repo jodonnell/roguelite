@@ -63,6 +63,14 @@ export const anglerFilms = {
     ],
     steps: 300,
   }),
+  "angler-under": angler({
+    foes: [[5, "tollcrab"]],
+    beats: [
+      [10, 24, "right", "dash"],
+      [70, 1, "attack"],
+    ],
+    steps: 110,
+  }),
   "angler-worm": angler({
     finds: ["wormWithAmbitions"],
     foes: [[9]],

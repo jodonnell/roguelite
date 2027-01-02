@@ -131,7 +131,7 @@ const isUndone = ({ tapes, cuts }: Reign) => tapes.length === 0 && cuts > 0
 export const tapewyrm: Champion = {
   name: "Lord Fathom",
   greeting: "Do stand still. I'm measuring.",
-  size: 1.55,
+  size: 1.15,
   crown: 12,
   health: 10,
   chances: 6,

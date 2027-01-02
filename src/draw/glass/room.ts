@@ -11,6 +11,16 @@ import {
   kitchenMood,
   withoutWalls,
 } from "./areas/kitchens"
+import {
+  atTwilight,
+  atticMood,
+  cutRafters,
+  cutSwags,
+  eveningOf,
+  inDusk,
+  isAttic,
+  LOW_SUN,
+} from "./attic"
 import { type Cells, createCells, isSlant } from "./cells"
 import { characters } from "./characters"
 import type { Character } from "./characters/character"
@@ -449,15 +459,18 @@ export const cutRoom = ({
   const character: Character = (name && characters[name]) ?? {}
   const { hues, hasNave = true, hasSlabs = true, hasLamps = true } = character
   /** Its walls and its stone may be its own. All else is as around it. */
-  const own = moodAt(
-    {
-      ...moods[moodName],
-      ...hues,
-      stone: character.stone ?? moods[moodName].stone,
-    },
-    home,
-  )
+  const isSewn = isAttic(home, name)
   const isKitchen = home === 0
+  const own = isSewn
+    ? atticMood(moods[moodName])
+    : moodAt(
+        {
+          ...moods[moodName],
+          ...hues,
+          stone: character.stone ?? moods[moodName].stone,
+        },
+        home,
+      )
   const mood = isKitchen ? kitchenMood(own) : own
   const inHome = (cut: Cutter) => (isKitchen ? inKitchen(cut) : cut)
   const hasWindow = character.window !== null
@@ -504,16 +517,24 @@ export const cutRoom = ({
     0.16 *
       Math.exp(-((x - onWall.x) ** 2 / 420000 + (y - onWall.y) ** 2 / 200000))
   const { x, y, width, height } = layerArea("wall", cells)
-  wall.cut(box(x, y, width, height), {
-    colors: mood.wall,
-    light: wallLight,
-    unlit: 0.62,
-    cut: shards(118, seed),
-    inner: 2,
-  })
+  if (isSewn) {
+    cutSwags(wall.cut, { x, y, width, height }, seed)
+    cutRafters(
+      receding(wall.cut),
+      (px, py) => toLayer("wall", cells, px, py),
+      cells,
+    )
+  } else
+    wall.cut(box(x, y, width, height), {
+      colors: mood.wall,
+      light: wallLight,
+      unlit: 0.62,
+      cut: shards(118, seed),
+      inner: 2,
+    })
   const behind = receding(wall.cut)
   if (isKitchen) cutKitchen({ cells, seed, sheets, isTaken: isAtWindow })
-  else if (hasNave) {
+  else if (hasNave && !isSewn) {
     const bays = findBays(cells, isAtWindow).map((bay) => {
       const from = toLayer("wall", cells, bay.x - bay.width / 2, bay.ceiling)
       const to = toLayer("wall", cells, bay.x + bay.width / 2, bay.floor)
@@ -535,7 +556,7 @@ export const cutRoom = ({
   if (hasWindow) {
     cutWindow(
       wall,
-      picture,
+      isSewn ? eveningOf(picture) : picture,
       mood,
       {
         ...place,
@@ -586,10 +607,9 @@ export const cutRoom = ({
       ? withoutWalls(inKitchen(fields))
       : inHome(fields),
   )
-  character.back?.(
-    home === undefined || isKitchen ? back : nightly(back, home),
-    seed,
-  )
+  const leaning = (cut: Cutter) =>
+    home === undefined || isKitchen ? cut : nightly(cut, home)
+  character.back?.(isSewn ? atTwilight(back, cells) : leaning(back), seed)
   // With a nave there are windows enough.
   if (home !== undefined && !isKitchen && !hasNave && !hasWindow) {
     const thingsAt = (column: number, row: number) =>
@@ -610,8 +630,9 @@ export const cutRoom = ({
       if (!wordOf(from, to, row))
         ledge(ground.cut, [from, to, row], { colors: boards })
   }
+  const inEvening = (cut: Cutter) => (isSewn ? inDusk(cut) : cut)
   character.holds?.(
-    honest(cells, inHome(ground.cut), receding(inHome(ground.cut))),
+    inEvening(honest(cells, inHome(ground.cut), receding(inHome(ground.cut)))),
     seed,
   )
   // Those farther up lie in front of what holds those below.
@@ -624,8 +645,8 @@ export const cutRoom = ({
         to * CELL < right &&
         row * CELL > top + (bottom - top) / 4,
     )
-    const own = { cells, mood, seed, footing, word, isOnGreat, hasSlabs }
-    cutDeck({ cut: ground.cut, ...own })
+    const about = { cells, mood, seed, footing, word, isOnGreat, hasSlabs }
+    cutDeck({ cut: ground.cut, ...about })
   }
   cutThreads(ground, cells, mood, leaves)
   const stone = {
@@ -637,6 +658,7 @@ export const cutRoom = ({
     duller: isKitchen ? 0.1 : undefined,
     hasNiches: !isKitchen && (character.hasRoses ?? true),
     stoneCut: character.stoneCut,
+    isSewn,
   }
   cutStone(stone)
   if (isKitchen) {
@@ -644,7 +666,9 @@ export const cutRoom = ({
     cutFires(ground.cut, cells, seed)
   }
   character.front?.(
-    honest(cells, lifting(inHome(ground.cut)), receding(inHome(ground.cut))),
+    inEvening(
+      honest(cells, lifting(inHome(ground.cut)), receding(inHome(ground.cut))),
+    ),
     seed,
   )
   cutLips(stone)
@@ -670,7 +694,7 @@ export const cutRoom = ({
 
   // From one side, so that the beams cross the wall beside the window.
   const side = scatter(seed, 3) < 0.5 ? -1 : 1
-  const aside = side * (480 + scatter(seed, 4) * 320)
+  const aside = side * (480 + scatter(seed, 4) * 320) * (isSewn ? LOW_SUN : 1)
   return {
     sheets,
     sun: character.sun ?? {

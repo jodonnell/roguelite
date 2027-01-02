@@ -91,6 +91,12 @@ const X = { attack: true }
 const C = { dash: true }
 
 export const grandmotherFilms: Readonly<Record<string, () => Scene>> = {
+  "granny-tip": () =>
+    played({
+      foes: [["candleback", 2.9, 900]],
+      beats: [tap(10, X)],
+      steps: 50,
+    }),
   "granny-falls": () =>
     played({
       foes: [["biter", 4]],

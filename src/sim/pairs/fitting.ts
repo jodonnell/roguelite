@@ -9,17 +9,17 @@ const WITHIN = 14 * CELL
 const LEAST = 3 * CELL
 const SAME_HEIGHT = CELL / 2
 /** The tape runs out this far past the hero. */
-const PAST = 5 * CELL
+const PAST = 6 * CELL
 const FITTING_STEPS = 52
 const FETCH_SPEED = 9
 /** From one tread to the next. Between two there is room to stand. */
-const STRIDE = 3.4 * CELL
+const STRIDE = 5.4 * CELL
 /** So high it lifts its heel, and for so long it is in the air. */
 const LIFTS = 3.2 * CELL
 const UP_STEPS = 24
 const DOWN_STEPS = 9
 const STANDS_STEPS = 7
-const TREADS_MOST = 5
+const TREADS_MOST = 3
 
 const middleOf = ({ y, height }: Foe) => y - height / 2
 

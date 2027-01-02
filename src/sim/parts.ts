@@ -138,12 +138,7 @@ export const parts: readonly Part[] = [
       "skylurk",
       "lonesole",
       "tapewyrm",
-      "buttress",
-      "candleback",
-      "biter",
       "fortywink",
-      "dingle",
-      "sloshpot",
     ],
   },
   {

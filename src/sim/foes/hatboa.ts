@@ -6,10 +6,10 @@ import { hasClearWay } from "./clearWay"
 import { type Foe, type FoeKind, type Part, setMood, turnToHero } from "./foe"
 import { isDown, lieOn, restedFor, stayDown } from "./liesOn"
 
-const WIDTH = 96
-const HEIGHT = 104
-/** So high its box is without the lid. */
-const RIM = 56
+const WIDTH = 108
+const HEIGHT = 214
+/** So high its boxes are without the lid: well over the head of any hero. */
+export const RIM = 176
 const NOTICES = 7 * CELL
 /** Who stands so much higher up is looking down on it. */
 const OVER = 2 * CELL
@@ -26,19 +26,13 @@ export const LONGEST = 6.2 * CELL
 export const SPRING_SPEED = 46
 const STRIKE_STEPS = 18
 const REST_STEPS = 104
-/** It springs up at least so steeply, and so over the head of who stands there. */
-const LEAST_SLOPE = 0.5
-/** And at least by so much over its rim. */
-const LEAST_UP = 96
-/** What of it is lower than this goes past who stands on the floor. */
-const HEADROOM = 128
 const NECK = 40
 const HEAD = 72
 const LID = 26
 /** It is made of so many pieces, for what it hits and where it can be hit. */
 const PIECES = 7
 /** So much of it hangs out of the box, and lies on the floor, when it is worn out. */
-const LIMP = 128
+const LIMP = 150
 const LIMP_HEIGHT = 40
 /** It falls down in so many steps, and is reeled in again in so many. */
 const DOWN_STEPS = 6
@@ -96,7 +90,15 @@ const partsOf = (foe: Foe): readonly Part[] => {
       top: foe.y - LIMP_HEIGHT,
       bottom: foe.y,
     }
-    return [{ box, hurts: false }]
+    // And the rest hangs down from the rim.
+    const side = [foe.x, foe.x + foe.facing * (near + NECK)]
+    const hanging = {
+      left: Math.min(...side),
+      right: Math.max(...side),
+      top: foe.y - RIM - NECK / 2,
+      bottom: foe.y,
+    }
+    return [box, hanging].map((one) => ({ box: one, hurts: false }))
   }
   if (foe.mood === "windup") {
     // It has put its head out.
@@ -113,41 +115,31 @@ const partsOf = (foe: Foe): readonly Part[] => {
   const head = headOf(foe)
   // It wears its lid for a hat, which harms nobody.
   const lid = { ...head, top: head.top - LID, bottom: head.top }
-  if (isHung(foe)) return [...neck, head].map((box) => ({ box, hurts: true }))
-  return [
-    ...[...neck, head].map((box) => ({
-      box,
-      hurts: box.bottom <= foe.y - HEADROOM,
-    })),
-    { box: lid, hurts: false },
-  ]
+  const all = [...neck, head].map((box) => ({ box, hurts: true }))
+  return isHung(foe) ? all : [...all, { box: lid, hurts: false }]
 }
 
 /** Whether the hero is higher up than it is: in the air, or on something over it. */
 const isOver = (foe: Foe, { hero }: Run) =>
   !hero.isGrounded || foe.y - hero.y >= OVER
 
-/** Looks at who is over it. Where that was last, it springs. */
+/** Looks at who is up there. At anybody else it springs straight out, over their head. */
 const takeAim = (foe: Foe, run: Run) => {
   const { hero } = run
-  if (!isOver(foe, run) && foe.moodSteps > 1) return
   const rim = rimOf(foe)
   const across = hero.x - rim.x
-  const up = Math.max(
-    rim.y - (hero.y - hero.height / 2),
-    Math.abs(across) * LEAST_SLOPE,
-    LEAST_UP,
-  )
-  const far = Math.hypot(across, up)
+  const up = isOver(foe, run)
+    ? Math.max(0, rim.y - (hero.y - hero.height / 2))
+    : 0
+  const far = Math.hypot(across, up) || 1
   foe.aimX = across / far
   foe.aimY = -up / far
   if (Math.abs(across) > foe.width / 4) turnToHero(foe, run)
 }
 
-const isProvoked = (foe: Foe, run: Run) => {
+const isNear = (foe: Foe, run: Run) => {
   const { hero } = run
   return (
-    isOver(foe, run) &&
     hero.move !== "hurt" &&
     Math.hypot(hero.x - foe.x, hero.y - foe.y) < NOTICES &&
     hasClearWay(foe, run)
@@ -169,9 +161,9 @@ const shuffle = (foe: Foe, run: Run) => {
 }
 
 /**
- * A feather boa that lives in a hatbox, and can't bear it that anybody is higher up
- * than it is. Who jumps near it, or stands on a ledge over it, is sprung at. Nothing gets into its box while that is
- * shut: so hop once to tease it, be down again, and hit it while it lies about.
+ * A feather boa on top of a tower of hatboxes, so that nobody is higher up than it is. It
+ * always strikes high: at who jumps or stands on a ledge, and else straight out, over all
+ * heads. So stay down, and then hit it while it hangs to the floor.
  */
 export const hatboa: FoeKind = {
   name: "Hatboa",
@@ -182,11 +174,10 @@ export const hatboa: FoeKind = {
   weight: 1.7,
   touch: 16,
   gold: 12,
-  // They make one jump, and it hits those of them that fly.
-  goesWith: ["candleback", "dingle", "skylurk"],
-  bestWith: ["candleback"],
+  // It makes one jump along the floor, just where this one strikes.
+  goesWith: ["tapewyrm", "fortywink", "skylurk"],
+  bestWith: ["tapewyrm"],
   parts: partsOf,
-  guards: ({ mood, stunSteps }) => mood === "idle" && stunSteps === 0,
   softness: (foe) => (isDown(foe) ? 1.5 : 1),
   onHit: stayDown,
   tramples: (foe) =>
@@ -196,7 +187,7 @@ export const hatboa: FoeKind = {
     switch (foe.mood) {
       case "idle":
         shuffle(foe, run)
-        if (foe.moodSteps > IDLE_STEPS && isProvoked(foe, run)) {
+        if (foe.moodSteps > IDLE_STEPS && isNear(foe, run)) {
           setMood(foe, "windup")
         }
         break

@@ -1,4 +1,4 @@
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import { type Box, boxOf, isClear, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import { createRoom } from "@/src/sim/room"
 import { newRun } from "../play"
@@ -427,10 +427,7 @@ export const testRooms = (file: number) => {
     it("has no foe that stands in a wall", () => {
       const { grid, foes } = createRoom(plan, [], 0)
       for (const foe of foes) {
-        const { left, right, top, bottom } = boxOf(foe)
-        const y = (top + bottom) / 2
-        const isIn = [left, right].some((x) => isStoneAt(grid, x, y))
-        expect(isIn, `${foe.kind} at ${foe.x / CELL}`).toBe(false)
+        expect(isClear(foe, grid), `${foe.kind} at ${foe.x / CELL}`).toBe(true)
       }
     })
 

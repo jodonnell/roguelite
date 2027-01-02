@@ -12,6 +12,8 @@ export const butlerfly: LordLook<"butlerfly"> = {
     above: ["Waited on", "dinner from above"],
     cloth: ["Cleared away", "tablecloth trick"],
     pudding: ["Had for dessert", "burning pudding"],
+    soup: ["Scalded", "spilled soup"],
+    tray: ["Beaten at tennis", "silver tray"],
   },
   says: {
     comes: [
@@ -45,14 +47,14 @@ export const butlerfly: LordLook<"butlerfly"> = {
   ],
   called: {
     broth: "hot soup",
-    cloche: "a silver dome",
     plate: "a flying plate",
     pudding: "a burning pudding",
+    tray: "a silver tray",
   },
   shots: {
     broth: ["#ff9a3a", "#ffd88a", "#e8502c"],
-    cloche: ["#dfe8ff", "#a8b8ec", WHITE],
     plate: ["#ffffff", "#8ab0ff", "#fff0d8"],
     pudding: ["#b06a3a", "#ffcf7a", "#f08a4a"],
+    tray: ["#dfe8ff", "#a8b8ec", WHITE],
   },
 }
