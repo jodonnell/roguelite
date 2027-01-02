@@ -29,7 +29,7 @@ const arrowOf = (isBetter: boolean) => {
     .stroke({ color: "#120e24", width: 4, join: "round", alignment: 0 })
 }
 
-export const amountOf = ({ by, isPercent }: Change) =>
+const amountOf = ({ by, isPercent }: Change) =>
   `${by > 0 ? "+" : "−"}${Math.abs(by)}${isPercent ? "%" : ""}`
 
 /** One thing that changes: an arrow, how much, and of what. */

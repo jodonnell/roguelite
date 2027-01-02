@@ -74,6 +74,23 @@ export const feather: Glass = [
   },
 ]
 
+/** Torn out of a coat, with a seam still in it. */
+export const snip: Glass = [
+  {
+    points: [
+      -24, -10, -6, -14, 10, -9, 25, -13, 20, -1, 24, 9, 12, 12, 4, 7, -5, 14,
+      -13, 8, -24, 12, -18, 1,
+    ],
+    colors: [PALE],
+    ...LEAD,
+    painted: {
+      ...painted,
+      round: 7,
+      strokes: [line([-14, -3, 0, -5, 15, -3], 2.2)],
+    },
+  },
+]
+
 /** A ring that rolls: the night is seen through it. */
 export const ring: Glass = [
   {

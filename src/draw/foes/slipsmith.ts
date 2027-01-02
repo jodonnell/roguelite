@@ -555,7 +555,7 @@ const holdsBall = (foe: Foe) =>
     (foe.mood === "strike" && foe.moodSteps < LETS_GO))
 
 /** Each joint of its spout is bent so far against the one before, forward if above 0. */
-const spout = (a: number, b: number, c: number, tip: number) => ({
+export const spout = (a: number, b: number, c: number, tip: number) => ({
   nose: { turn: a },
   nose2: { turn: b },
   nose3: { turn: c },
@@ -563,20 +563,25 @@ const spout = (a: number, b: number, c: number, tip: number) => ({
 })
 
 /** Its arm points this way, and the rag in its hand hangs down. */
-const reaches = (turn: number, x = 0, y = -8) => ({
+export const reaches = (turn: number, x = 0, y = -8) => ({
   arm: { turn, x, y },
   rag: { turn: -turn },
 })
 /** It hangs, or has the lever as that is up. */
-const HANGS = 2.02
+export const HANGS = 2.02
 const AT_LEVER = 4.02
 
-const brows = (y: number, turn: number) => ({
+export const brows = (y: number, turn: number) => ({
   browNear: { y, turn },
   browFar: { y, turn: -turn },
 })
 
-const plain = { dent: HIDDEN, belly: HIDDEN, gulp1: HIDDEN, gulp2: HIDDEN }
+export const plain = {
+  dent: HIDDEN,
+  belly: HIDDEN,
+  gulp1: HIDDEN,
+  gulp2: HIDDEN,
+}
 const HELD = { ...plain, belly: {} }
 
 type Stirs = NonNullable<FoeGlass["stirs"]>

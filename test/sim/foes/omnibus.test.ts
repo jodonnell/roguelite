@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { foes } from "@/src/sim/foes"
+import { WINDUP_STEPS } from "@/src/sim/foes/omnibus"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -48,10 +49,26 @@ describe("the omnibus", () => {
   it("misses who is behind it, and lies there open", () => {
     const { run, book } = atItsFeet()
     run.hero.x = book.x + 3 * CELL
-    playUntil(run, () => mood(run) === "rest", {}, 90)
+    playUntil(run, () => mood(run) === "rest", {}, 120)
     expect(run.hero.health).toBe(run.stats.health)
     // Its upper half is still out there, and can be hit.
     expect(boxesOf(book).length).toBeGreaterThan(1)
+  })
+
+  it("harms nobody with the pages that it raises", () => {
+    const { run, book } = atItsFeet()
+    playUntil(run, () => boxesOf(book).length > 1, {}, 60)
+    run.hero.x = book.x + book.width / 2
+    playUntil(run, () => book.moodSteps === WINDUP_STEPS - 1)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("draws itself together again before it does anything else", () => {
+    const { run, book } = atItsFeet()
+    run.hero.x = book.x + 3 * CELL
+    playUntil(run, () => mood(run) === "rest", {}, 120)
+    playUntil(run, () => mood(run) === "idle", {}, 240)
+    expect(boxesOf(book)).toHaveLength(1)
   })
 
   it("takes its time to turn round", () => {

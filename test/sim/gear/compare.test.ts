@@ -26,7 +26,7 @@ describe("a piece beside the one that is worn", () => {
     expect(old?.piece).toBe("knockerCap")
     const isBetter = (stat: string) =>
       changes.find((change) => change.stat === stat)?.isBetter
-    expect(isBetter("damage")).toBe(true)
+    expect(isBetter("mercy")).toBe(true)
     expect(isBetter("health")).toBe(false)
     expect(isBetter("answer")).toBe(false)
     expect(isBetter("speed")).toBeUndefined()

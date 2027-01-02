@@ -9,6 +9,8 @@ import { miller } from "@/src/sim/heroes/knacks/miller"
 import { upgrades } from "@/src/sim/upgrades"
 import { lordDoorIn } from "@/src/sim/lordDoors"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
+import { NO_INPUT } from "@/src/sim/input"
+import { stepRun } from "@/src/sim/run"
 import { launch } from "@/src/sim/shots"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -194,6 +196,20 @@ describe("what is heard of a run", () => {
     expect(spill(CELL)).toEqual(["wax"])
     expect(spill(2 * CELL)).toEqual(["wax"])
     expect(waxHeard()).toEqual([])
+  })
+
+  it("hears once that something begins to come down", () => {
+    const run = toRun()
+    hereOf(run).foes = []
+    listen(game)
+    const { x, y } = run.hero
+    const flight = { gravity: 0.3, vx: 0, vy: -2 }
+    launch(run, { look: "blot", size: 9, damage: 1, x, y: y - 200, ...flight })
+    const heard = Array.from({ length: 30 }, () => {
+      stepRun(run, NO_INPUT)
+      return typesOf(listen(game))
+    })
+    expect(heard.flat().filter((type) => type === "whistle")).toHaveLength(1)
   })
 
   it("knows whose guard a blow has met", () => {

@@ -1,3 +1,8 @@
+import { ACROSS_STEPS } from "@/src/sim/foes/moonbob"
+import { SWELLS, swellingOf } from "@/src/sim/champions/moonbob"
+import type { FoeGlass } from "../foes/figure"
+import { DARK, FULL, moonbob as plain } from "../foes/moonbob"
+import { easeIn, easeOut, overshoot } from "../pose"
 import { dress, gem, gilded, GOLD, PEARL } from "./dress"
 
 const SILVER = "#c8d4f4"
@@ -5,6 +10,11 @@ const RAYS = 9
 /** It has them along its back, from its jaw to the tip over its brow. */
 const FROM = 2.3
 const TO = Math.PI * 2 - 1.3
+
+/** So long her mouth stays open after that. */
+const PUFFS_STEPS = 16
+
+type Pose = ReturnType<NonNullable<FoeGlass["stirs"]>>
 
 /** An old moon of silver, with rays all down its back, and a diadem that slips. */
 export const moonbob = dress("moonbob", {
@@ -32,9 +42,9 @@ export const moonbob = dress("moonbob", {
         ]
         return {
           points: [
-            ...at(72, -0.15),
-            ...at(i % 2 ? 80 : 84, 0),
-            ...at(72, 0.15),
+            ...at(68, -0.17),
+            ...at(i % 2 ? 96 : 112, 0),
+            ...at(68, 0.17),
           ],
           colors: [i % 2 ? SILVER : GOLD],
           isSharp: true,
@@ -82,8 +92,108 @@ export const moonbob = dress("moonbob", {
     },
   },
   poses: {
-    idle: { pose: {} },
-    rest: { pose: { cap: { turn: 0.3, y: 6, x: 6 } } },
+    idle: { pose: { rays: { wide: -0.14, tall: -0.14 } } },
+    // She lifts her diadem, and looks down at who is still up.
+    "idle hail": {
+      pose: {
+        ...DARK,
+        bob: { wide: 0.02, tall: -0.03 },
+        moon: { turn: 0.26 },
+        jaw: { turn: 0.2 },
+        cap: { y: -40, turn: -0.35 },
+        rays: { wide: 0.06, tall: 0.06, turn: -0.2 },
+      },
+      steps: 14,
+      ease: overshoot,
+    },
+    "windup trick": { pose: { rays: {} } },
+    // What she wears is blown back by the wind.
+    strike: {
+      pose: {
+        rays: { turn: -0.16 },
+        cap: { y: 3, turn: -0.2 },
+        tail: { turn: 1.1 },
+        bobble: { turn: 0.5 },
+      },
+    },
+    // At the far end she takes a mouthful of stars. Her cheek is as large as her face.
+    "strike swells": {
+      pose: {
+        ...FULL,
+        bob: { wide: 0.2, tall: 0.1, y: -4 },
+        beam: { wide: 0.16, tall: 0.16 },
+        moon: { turn: -0.5 },
+        jaw: { turn: 0.14, y: 4 },
+        cheek: { x: 18, y: 14, wide: 1.1, tall: 1.05 },
+        rays: { wide: 0.05, tall: 0.05, turn: -0.25 },
+        cap: { y: -2, turn: -0.12 },
+      },
+      steps: SWELLS.tells - 2,
+      ease: easeIn,
+    },
+    // The last sign: her head goes back with a jerk, and every ray of hers stands on end.
+    "strike signs": {
+      pose: {
+        ...FULL,
+        bob: { wide: 0.12, tall: 0.24, x: -12, y: -8 },
+        beam: { wide: 0.24, tall: 0.24 },
+        moon: { turn: -0.85 },
+        jaw: { turn: 0.1, y: 2 },
+        cheek: { x: 16, y: 14, wide: 1.5, tall: 1.4 },
+        rays: { wide: 0.17, tall: 0.17, turn: 0.1 },
+        cap: { y: -14, turn: -0.3 },
+      },
+      steps: 6,
+      ease: overshoot,
+    },
+    "strike puffs": {
+      pose: {
+        ...FULL,
+        bob: { wide: 0.24, tall: 0.02, x: 12 },
+        moon: { turn: 0.34 },
+        jaw: { turn: 0.85, x: 3, y: -8 },
+        gullet: { x: 12, turn: 0.2, tall: 0.3 },
+        rays: { wide: -0.16, tall: -0.16, turn: -0.3 },
+        cap: { y: 6, x: 8, turn: 0.35 },
+      },
+      steps: 3,
+      ease: easeOut,
+    },
+    // She has sunk together, her rays too, and the diadem is down to her eyes.
+    rest: {
+      pose: {
+        cap: { turn: 0.42, y: 13, x: 15 },
+        rays: { wide: -0.24, tall: -0.24, turn: 0.2 },
+      },
+    },
+  },
+  acts(foe) {
+    const swells = swellingOf(foe)
+    if (swells > 0) return swells < SWELLS.tells ? "swells" : "signs"
+    const since = foe.moodSteps - ACROSS_STEPS
+    const isPuffing = foe.mood === "strike" && since >= 0 && since < PUFFS_STEPS
+    return isPuffing ? "puffs" : foe.attack
+  },
+  stirs(scene): Pose {
+    const { foe, time } = scene
+    const posed = plain.stirs?.(scene) ?? {}
+    const swells = swellingOf(foe)
+    const slow = Math.sin(time * 0.045)
+    if (swells === 0)
+      return {
+        ...posed,
+        rays: { turn: slow * 0.05, wide: slow * 0.02, tall: slow * 0.02 },
+      }
+    // All that she has in there wants out.
+    const held = swells / SWELLS.puffs
+    const shiver = Math.sin(swells * 1.9) * held
+    return {
+      ...posed,
+      bob: { x: shiver * 1.6, y: shiver * 0.8 },
+      cheek: { wide: shiver * 0.1, tall: -shiver * 0.1 },
+      rays: { turn: shiver * 0.03 },
+      tail: { turn: shiver * 0.2 },
+    }
   },
   glow: { color: "#8a5ae8", floor: "#d8d0ff" },
   splinters: [SILVER, "#ffe9a0", "#8a48c8", GOLD, "#fdf6e0"],

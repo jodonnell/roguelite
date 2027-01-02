@@ -16,6 +16,7 @@ import {
 import { sendComet } from "../moments/comet"
 import { partings } from "./partings"
 import { chance } from "../between"
+import { chipsOf, roomForChips } from "./chips"
 import { GOLD, WHITE, wayTo } from "./look"
 import type { Finale, Shows, Tools } from "./show"
 
@@ -24,8 +25,7 @@ type At = Readonly<{ x: number; y: number }>
 /** A room that is won shows its doors after the last blow was seen. */
 const DOORS_AFTER = 40
 
-/** After a champion fell, for the second ring, and for the words. */
-const CROWN_AFTER = 7
+/** After a champion fell, for the words. */
 const TOLD_AFTER = 22
 /** Over the cards of all that it leaves, and off the title of the room. */
 const TOLD_ABOVE = 530
@@ -96,17 +96,22 @@ export const falls = {
       })
     }
     glow(at, 210 * large, colors[0], 18)
+    const chips = chipsOf(kind, colors)
+    const free = roomForChips(at, run.rooms[run.at].foes)
     burst(at, {
+      bit: chips.bit,
+      gravity: chips.gravity,
+      drag: chips.drag,
       // Its own pieces are what is to be seen, so these are few.
-      count: Math.round(5 + force * 12),
-      inFront: isLast ? 14 : 4,
-      colors,
+      count: Math.round((5 + force * 12) * chips.many * free),
+      inFront: isLast ? 14 : 4 * free,
+      colors: chips.colors,
       vx: direction * 9,
       vy: -8,
       speed: 11,
-      size: 34 * large,
+      size: 34 * large * chips.size,
       spread: height / 4,
-      life: 38,
+      life: 38 * free ** 0.5,
       headStart: 2,
     })
     partings[kind]?.(at, tools)
@@ -135,13 +140,12 @@ export const falls = {
     })
   },
   crownFell(event, tools, run) {
-    const { burst, ring, glow, beams, say, shakeBy, after } = tools
+    const { burst, glow, beams, say, shakeBy, after } = tools
     const { corner, crowns } = tools
     const { x, y } = event
     const { name, isTwo } = champions[event.kind] ?? {}
     const colors = championGlasses[event.kind]?.splinters ?? GOLD
     crowns.throwUp(event, run.hero.x < x ? 1 : -1)
-    after(CROWN_AFTER, () => ring(event, 460, [...colors, ...GOLD], 34))
     glow(event, 460, GOLD[0], 28)
     beams(event, 430, GOLD, 44)
     burst(event, {

@@ -8,6 +8,9 @@ import { glass } from "./glass"
 import { ink } from "./ink"
 import { metal } from "./metal"
 import { paper } from "./paper"
+import { rag } from "./rag"
+import { rubber } from "./rubber"
+import { shell } from "./shell"
 import { stone } from "./stone"
 import { wax } from "./wax"
 import { wood } from "./wood"
@@ -22,6 +25,9 @@ export const breaks: Readonly<Record<Matter, Break>> = {
   ink,
   metal,
   paper,
+  rag,
+  rubber,
+  shell,
   stone,
   wax,
   wood,

@@ -75,6 +75,9 @@ export const createGear = (
     warmRest: 0,
     flights: [],
     rolled: [],
+    burning: [],
+    met: { room: -1, foes: [] },
+    hasDashed: false,
   },
   hastened: null,
 })

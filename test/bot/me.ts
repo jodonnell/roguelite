@@ -1,3 +1,4 @@
+import { WORTH_IT } from "@/src/sim/hunter/hunter"
 import { enterRoom } from "@/src/sim/doors"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { parts } from "@/src/sim/parts"
@@ -88,7 +89,11 @@ export const playItsWay = (
     until: "hall",
     looksAround: true,
     memory: memoryFor(name),
-    watch,
+    watch(run, input) {
+      // The hunter was after everybody when the player was watched.
+      run.gold = Math.max(run.gold, WORTH_IT)
+      watch(run, input)
+    },
   })
   end()
   return { ...tally, isThere: result.isAtBoss }

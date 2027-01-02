@@ -39,7 +39,7 @@ import {
   startColorOf,
 } from "@/src/sim/legacy"
 import { lookAt, newsAt } from "@/src/sim/news"
-import { draw } from "@/src/sim/random"
+import { draw, seedRandom } from "@/src/sim/random"
 import { debugFamily, debugPlaces } from "@/src/sim/debug"
 import { onward } from "@/src/sim/descent"
 import { startRun, stepRun } from "@/src/sim/run"
@@ -47,12 +47,14 @@ import { readBack, writeDown } from "@/src/sim/writeDown"
 import type { Run } from "@/src/sim/state"
 import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { enterArena, stepArena } from "./arena"
 import { type Buttons, NO_BUTTONS } from "./buttons"
 import { hurryOn, type Tale, taleOf } from "./belfry"
 import type { DebugChoice } from "./debug"
 import { type HenDoor, isHenDoor, nextDoor, openDoors } from "./doors"
 import { nextFeather, nextPlace } from "./feathers"
 import { payableFor } from "./lead"
+import type { Meeting } from "./meeting"
 import type { TitleChoice, TitlePage } from "./menu"
 import {
   deedPlaces,
@@ -301,7 +303,10 @@ export const createGame = ({
   let lastFeather: UpgradeName | null = null
 
   const isSettled = () => shownSteps > SETTLE_STEPS[screen.name]
+  /** Who was played last: that one meets the monsters too. */
+  let lastHero = kept?.heir.hero ?? legacy.family.at(-1)?.hero
   const show = (next: Screen) => {
+    if (next.name === "run") lastHero = next.run.heir.hero
     screen = next
     shownSteps = 0
   }
@@ -575,6 +580,10 @@ export const createGame = ({
     const place = debugPlaces.flat().find(({ id }) => id === choice.place)
     if (!place) return
     const { part, lord, beginsAt } = place
+    if (choice.monster) {
+      beginMeeting({ ...choice, hero: lastHero ?? hero }, part, choice.monster)
+      return
+    }
     const family = debugFamily({ part, strength, hero }, seed + tries)
     tries += 1
     isBySmallDoor = false
@@ -584,7 +593,28 @@ export const createGame = ({
     run.hero.held = held
     show({ name: "run", run, isPaused: false, bought: [], debug: choice })
   }
+  /** Always in the same castle, so that its glass is painted only once. */
+  const beginMeeting = (
+    choice: DebugChoice,
+    part: number,
+    monster: Meeting,
+  ) => {
+    const { strength, hero } = choice
+    const family = debugFamily({ part, strength, hero }, 0)
+    const [{ name }] = drawHeirs(family)
+    // Without any jars, this quirk does nothing at all.
+    const heir: Heir = { name, hero, quirk: "jarTalker" }
+    const more = { deeds: deedNames, boons: [], holds: [], color: 1 }
+    const run = beginRun(family, heir, part, startRun, more)
+    run.random = seedRandom(seed + tries)
+    tries += 1
+    enterArena(run, monster)
+    run.hero.held = held
+    show({ name: "run", run, isPaused: false, bought: [], debug: choice })
+  }
   const isDebug = () => screen.name === "run" && !!screen.debug
+  /** Nothing of a meeting is written down. */
+  const isMeeting = () => screen.name === "run" && !!screen.debug?.monster
 
   const stepScreen = (
     buttons: Buttons,
@@ -725,8 +755,12 @@ export const createGame = ({
         const given = isAsked
           ? { ...buttons, jump: jump || confirm, down: down || back }
           : buttons
-        recorder?.steps(run, given, aim)
+        if (!isMeeting()) recorder?.steps(run, given, aim)
         stepRun(run, given, aim)
+        if (debug?.monster) {
+          if (stepArena(run, debug.monster)) beginDebug(debug)
+          break
+        }
         recorder?.stepped(run)
         const isAtDoor = run.events.some(({ type }) => type === "room")
         const isFoundOut = run.events.some(
@@ -853,7 +887,7 @@ export const createGame = ({
         (key) => takesPresses && buttons[key] && !before[key],
         aim,
       )
-      recorder?.sees(screen, legacy)
+      if (!isMeeting()) recorder?.sees(screen, legacy)
     },
     open(page) {
       if (screen.name !== "title") return
@@ -880,7 +914,7 @@ export const createGame = ({
       if (choice) beginDebug(choice)
       else if (screen.name === "run" && screen.debug) show(titleNow(screen.run))
       // It is written down from its first step on.
-      recorder?.sees(screen, legacy)
+      if (!isMeeting()) recorder?.sees(screen, legacy)
     },
     choose(what) {
       if (!isSettled()) return
