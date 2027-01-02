@@ -1,5 +1,5 @@
 import { boing, click, gulp, thump } from "../materials"
-import { bar, later, noise, type Synth, tone, vary } from "../synth"
+import { bar, later, noise, slower, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** The bottom of an oilcan, pressed in and let go. */
@@ -17,7 +17,8 @@ const pump = (synth: Synth, pitch: number, after: number) => {
 
 /** An oilcan with a long nose: ka-donk, ka-donk, and then something wet. */
 export const slipsmith: Partial<FoeVoice> = {
-  windup(synth, attack) {
+  windup(quick, attack) {
+    const synth = slower(quick, attack === "squirt" ? 1.22 : 1)
     if (attack === "squirt") {
       // Quick and high, as this one is for you.
       for (const [i, after] of [0, 0.13, 0.24, 0.33, 0.41].entries()) {

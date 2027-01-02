@@ -12,14 +12,15 @@ import {
   squeak,
   thump,
 } from "../materials"
-import { bar, noise, tone } from "../synth"
+import { bar, noise, slower, tone } from "../synth"
 import type { TrickVoice } from "./tricks"
 
 /** The voices of champions that do nothing as others of their kind do. */
 export const lordVoices = {
   /** Old leather is pulled tight, high up, and then something large is let go. */
   lonesole: {
-    windup(synth) {
+    windup(quick) {
+      const synth = slower(quick, 1.2)
       creak(synth, {
         from: 131,
         to: 262,

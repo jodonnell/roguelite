@@ -37,12 +37,14 @@ const SHARD = { look: "shard", size: 46, damage: 9, lasts: 540 } as const
 /** What is left of a bounce in the next. */
 const BOUNCINESS = 0.96
 const LEAST_BOUNCE = 9.5
+/** A ball of ink falls more slowly, and so this is as high for it. */
+const BALL_BOUNCE = 7.7
 /** A ball that is hit goes back so much faster, and hits so much harder. */
-const BACK_SPEED = 2.3
+const BACK_SPEED = 2.8
 const BACK_PART = 2.5
 /** Any other shot that is cut goes back like this, for those who can do that. */
 const RETURN_SPEED = 1.6
-const LEAST_RETURN = 12
+const LEAST_RETURN = 16
 const RETURN_PART = 0.6
 const RETURN_STEPS = 60
 const HOME_SPEED = 24
@@ -113,7 +115,8 @@ const bounce = (run: Run, shot: Shot) => {
   const floor = groundAt(gridOf(run), shot.x, shot.y)
   if (floor === null) return
   shot.y = floor
-  shot.vy = -Math.max(LEAST_BOUNCE, shot.vy * BOUNCINESS)
+  const least = shot.look === "ball" ? BALL_BOUNCE : LEAST_BOUNCE
+  shot.vy = -Math.max(least, shot.vy * BOUNCINESS)
   shot.bounces -= 1
   run.events.push({ type: "bounced", x: shot.x, y: shot.y })
 }

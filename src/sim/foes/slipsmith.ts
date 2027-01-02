@@ -13,7 +13,7 @@ const OILS_WITHIN = 9 * CELL
 const IDLE_STEPS = 70
 const REST_STEPS = 64
 /** For each of its two attacks. */
-const WINDUP_STEPS: Readonly<Record<string, number>> = { oil: 46, squirt: 36 }
+const WINDUP_STEPS: Readonly<Record<string, number>> = { oil: 46, squirt: 44 }
 /** For how long the oil is in the air. */
 export const FLIGHT_STEPS = 18
 const SQUIRT_STEPS = 16

@@ -15,7 +15,7 @@ const LONGEST_LIFT = 90
 const LIFT_SPEED = 13
 /** Every other time it treads where the hero is about to be. */
 const LEAD_STEPS = 22
-const WINDUP_STEPS = 34
+const WINDUP_STEPS = 48
 const FALL_SPEED = 26
 /** So long both stand before the next stride. */
 const STANDS_STEPS = 12
@@ -24,7 +24,7 @@ const LEAP_EVERY = 5
 /** So far aside of the hero each of them lands then. */
 const APART = 2.6 * CELL
 /** One alone is quicker, but out of breath after a few hops. */
-const ALONE = { lift: 18, windup: 26, hops: 3, rest: 80 } as const
+const ALONE = { lift: 18, windup: 32, hops: 3, rest: 80 } as const
 /** It has to be so far up for that. */
 const TRIPS_FROM = 1.6 * CELL
 const TRIPS_AFTER = 2

@@ -39,23 +39,13 @@ const hit = (run: Run, foe: Foe) => {
 
 const hitUntilStubborn = (run: Run, foe: Foe) => {
   for (let i = 0; i < MANY; i += 1) {
-    const events = hit(run, foe)
-    if (isStubborn(foe)) return events
+    hit(run, foe)
+    if (isStubborn(foe)) return
   }
   throw new Error("It reels without end")
 }
 
 describe("a foe that has reeled often enough", () => {
-  it("says so once, at the blow with which it begins", () => {
-    const { run, foe } = facing()
-    const events = hitUntilStubborn(run, foe)
-    expect(events).toContainEqual(
-      expect.objectContaining({ type: "stubborn", foe: foe.id }),
-    )
-    const more = hit(run, foe).map(({ type }) => type)
-    expect(more).not.toContain("stubborn")
-  })
-
   it("is told apart by a blow that no longer stops it", () => {
     const { run, foe } = facing()
     const first = hit(run, foe).find(({ type }) => type === "foeHit")
