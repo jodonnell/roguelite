@@ -242,6 +242,7 @@ export const stirs: Stirs = ({ foe, time, ahead }) => {
     body.sinceTurn = 0
   } else body.sinceTurn += 1
 
+  const isAsleep = attack === "wake"
   const goal = body.poser(actOf(foe))
   const act: Loose = { ...goal }
   liftsFeet(act, body.was, goal)
@@ -261,7 +262,6 @@ export const stirs: Stirs = ({ foe, time, ahead }) => {
   if (mood === "idle") stepsOn(act, body.walked, body.goes)
   turnsRound(act, body.sinceTurn)
 
-  const isAsleep = attack === "wake"
   const breathes = Math.sin(time / (isAsleep ? 30 : 22))
   act.bellyTall += breathes * (isAsleep ? 0.06 : 0.028)
   act.bellyWide -= breathes * (isAsleep ? 0.03 : 0.016)
@@ -318,7 +318,7 @@ export const stirs: Stirs = ({ foe, time, ahead }) => {
   const legs = Object.assign(
     {},
     ...LEG_NAMES.map((name) =>
-      reachFor(name, torso, [act[`${name}X`], act[`${name}Y`]]),
+      reachFor(name, torso, [act[`${name}X`], act[`${name}Y`]], act.knees),
     ),
   )
   const isHeld = attack === "touched"

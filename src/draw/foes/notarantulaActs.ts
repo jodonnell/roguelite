@@ -42,6 +42,8 @@ const PLAIN = {
   /** How far the pens in her wig stand up. */
   ears: 0,
   knot: 0,
+  /** To which side her knees go: the other one, where her feet are over her. */
+  knees: 1,
   ...(Object.fromEntries(
     LEG_NAMES.flatMap((name) => [
       [`${name}X`, footOf(name)[0]],
@@ -117,7 +119,7 @@ const notices = key(
 
 /* Up on her hind legs, and all the others over her head, as her kind does. */
 const rears = (by: number): Some => ({
-  ...body(-26 - by * 34, -36 - by * 36, -0.32 - by * 0.42),
+  ...body(-30 - by * 40, -50 - by * 56, -0.34 - by * 0.46),
   ...head(6, 2, 0.24 + by * 0.28),
   ...belly(4, 2 - by * 4, 0.04 * by, 0.06 * by, 0.1),
   ...arms(1.25 + by * 0.25, 1, 1.7 + by * 0.4, 0.9),
@@ -127,8 +129,8 @@ const rears = (by: number): Some => ({
     farA: [-122, -4],
     nearB: [-84, 0],
     farB: [44, -4],
-    nearC: [60 - by * 50, -270 - by * 116],
-    farC: [132 - by * 40, -250 - by * 132],
+    nearC: [34 - by * 44, -318 - by * 104],
+    farC: [104 - by * 24, -310 - by * 112],
   }),
 })
 const slams = key(
@@ -186,13 +188,13 @@ const lifts = (isNear: boolean): Key =>
   key(
     13,
     easeOut,
-    body(-6, -26, -0.26),
-    head(4, 0, 0.16),
+    body(-16, -44, -0.34),
+    head(4, 0, 0.22),
     belly(0, 0, 0, 0, 0.08),
     arms(isNear ? 1.9 : 0.4, 0.4, isNear ? 0.4 : 1.9, 0.4),
     feet({
-      nearC: isNear ? [92, -268] : [70, 0],
-      farC: isNear ? [130, -4] : [146, -262],
+      nearC: isNear ? [20, -352] : [70, 0],
+      farC: isNear ? [130, -4] : [74, -348],
     }),
   )
 
@@ -218,13 +220,14 @@ const hangs = (by: number): Some => ({
   ...belly(46, 62 + by * 6, 0.16 + by * 0.14, -0.08 - by * 0.1),
   ...arms(1.7, 1.1, 2.5, 0.2),
   quillSize: -0.35,
+  knees: -1,
   ...feet({
-    nearA: [-22, -318 - by * 12],
-    farA: [-10, -330 - by * 12],
-    nearB: [-12, -280 - by * 8],
-    nearC: [14, -280 - by * 8],
-    farB: [8, -322 - by * 12],
-    farC: [22, -326 - by * 12],
+    nearA: [-9, -360 - by * 12],
+    farA: [-7, -384 - by * 12],
+    nearB: [-9, -338 - by * 8],
+    nearC: [9, -338 - by * 8],
+    farB: [7, -384 - by * 12],
+    farC: [9, -362 - by * 12],
   }),
 })
 const sticks: Some = {
@@ -254,21 +257,21 @@ const hauls: Some = {
     farA: [-84, -4],
     nearB: [-48, 0],
     farB: [70, -4],
-    nearC: [60, -290],
-    farC: [60, -350],
+    nearC: [80, -290],
+    farC: [80, -350],
   }),
 }
 const dangles: Some = {
   ...hauls,
-  ...body(20, -92, -0.16),
+  ...body(22, -116, -0.2),
   ...belly(18, 26, -0.08, 0.12, 0.16),
   ...feet({
-    nearA: [-92, -46],
-    farA: [-62, -34],
-    nearB: [-22, -24],
-    farB: [64, -36],
-    nearC: [60, -350],
-    farC: [60, -388],
+    nearA: [-112, -70],
+    farA: [-70, -46],
+    nearB: [-24, -34],
+    farB: [84, -54],
+    nearC: [80, -342],
+    farC: [80, -396],
   }),
 }
 const yanks = key(
@@ -283,16 +286,16 @@ const yanks = key(
 
 /* A carpet comes along the floor: so she puts down her head, and scrapes, as a bull. */
 const lowers = (by: number): Some => ({
-  ...body(16 + by * 22, 8 - by * 2, 0.3 + by * 0.3),
-  ...head(12, 16 + by * 12, -0.14 - by * 0.14),
-  ...belly(-16, -26 - by * 34, 0.06, 0.14 * by, -0.4),
+  ...body(-10 - by * 34, -2 - by * 20, 0.34 + by * 0.4),
+  ...head(16, 20 + by * 16, -0.12 - by * 0.16),
+  ...belly(-10, -34 - by * 48, 0.04, 0.2 * by, -0.4),
   ...arms(1, 0.9, -1 - by * 0.5, 0.1),
   quill: 0.3,
   ...feet({
-    nearA: [-120, 0],
-    farA: [-92, -4],
-    nearB: [-58, 0],
-    farB: [116, -4],
+    nearA: [-166, 0],
+    farA: [-134, -4],
+    nearB: [-92, 0],
+    farB: [92, -4],
     nearC: [66, 0],
     farC: [168, -4],
   }),
@@ -309,7 +312,7 @@ const sends = key(
 
 /* Whoever calls a cat has to be one. */
 const arches = (by: number): Some => ({
-  ...body(-6, -58 - by * 26, 0.08 + by * 0.08),
+  ...body(-10 - by * 16, -74 - by * 52, 0.08 + by * 0.12),
   ...head(22, 32 + by * 10, 0.02),
   ...belly(0, -34 - by * 12, -0.06, 0.1, -0.1),
   ...arms(0.5, 1.9, 0.9, 1.7),
@@ -341,10 +344,10 @@ const spreads = (by: number): Some => ({
   ...feet({
     nearB: [-44, 0],
     farB: [52, -4],
-    nearA: [-186 - by * 26, -170 - by * 50],
-    farA: [-130 - by * 14, -240 - by * 54],
-    nearC: [112 + by * 12, -240 - by * 50],
-    farC: [186 + by * 26, -170 - by * 50],
+    nearA: [-196 - by * 26, -196 - by * 64],
+    farA: [-128 - by * 14, -290 - by * 74],
+    nearC: [112 + by * 12, -290 - by * 74],
+    farC: [196 + by * 26, -196 - by * 64],
   }),
 })
 
@@ -512,6 +515,27 @@ const known = (name: string, one: Key): Cue => {
   return found
 }
 
+/** Somebody is there, and has seen her sleep. */
+const STARTLES = known(
+  "startles",
+  key(
+    5,
+    easeOut,
+    body(-14, -28, -0.08),
+    head(0, -4, -0.04),
+    belly(6, 20, -0.1, 0.14),
+    arms(1.9, 0.5, 1.8, 0.3),
+    { knot: -4, ears: 0.5 },
+    feet({ nearC: [96, -40], farC: [176, -52], nearA: [-172, -30] }),
+  ),
+)
+const STARTLED_UP_FOR = 15
+export const isStartled = (foe: Foe) =>
+  foe.mood === "idle" &&
+  foe.attack === "" &&
+  foe.turns + foe.cracks === 0 &&
+  foe.moodSteps < STARTLED_UP_FOR
+
 /** What she does in this step. */
 export const actOf = (foe: Foe): Cue => {
   const { mood, attack } = foe
@@ -526,6 +550,7 @@ export const actOf = (foe: Foe): Cue => {
     const { name, one } = signing(foe)
     return known(`${look} ${name}`, one)
   }
+  if (isStartled(foe)) return STARTLES
   const named = look in others ? look : "idle"
   const i = beatOf(others[named], foe, rest)
   return known(`${named} ${i}`, others[named][i])

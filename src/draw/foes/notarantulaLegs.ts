@@ -74,9 +74,16 @@ export const nibOf = (name: LegName): Point => [LONG[name].pen, 0]
 
 type Body = Readonly<{ x: number; y: number; turn: number }>
 const MOST_STRETCH = 1.45
+/** As her knees go over to the other side, the nib rather misses its place for a moment. */
+const SHORTEST = 0.85
 
 /** How a leg is bent, so that it reaches this place, with her body like that. */
-export const reachFor = (name: LegName, body: Body, [x, y]: Point) => {
+export const reachFor = (
+  name: LegName,
+  body: Body,
+  [x, y]: Point,
+  knees = 1,
+) => {
   const { hip } = STANDS[name]
   const { thigh, pen } = LONG[name]
   const [c, s] = [Math.cos(body.turn), Math.sin(body.turn)]
@@ -91,17 +98,24 @@ export const reachFor = (name: LegName, body: Body, [x, y]: Point) => {
   const bend = Math.acos(
     clamp((thigh ** 2 + at ** 2 - long ** 2) / (2 * thigh * at), -1, 1),
   )
-  // Her knees are always on the outside.
+  // Her knees are on the outside, also where she holds on to something over her.
   const side = name.endsWith("A") || name === "nearB" ? 1 : -1
-  const hipTurn = way + side * bend
+  const hipTurn = way + side * bend * knees
   const kneeX = Math.cos(hipTurn) * thigh
   const kneeY = Math.sin(hipTurn) * thigh
   const foot = Math.atan2(
     Math.sin(way) * at - kneeY,
     Math.cos(way) * at - kneeX,
   )
+  const longNow = Math.hypot(
+    Math.cos(way) * at - kneeX,
+    Math.sin(way) * at - kneeY,
+  )
   return {
     [`${name}Hip`]: { turn: hipTurn },
-    [`${name}Pen`]: { turn: foot - hipTurn, wide: stretched - 1 },
+    [`${name}Pen`]: {
+      turn: foot - hipTurn,
+      wide: Math.max(SHORTEST, longNow / pen) - 1,
+    },
   }
 }

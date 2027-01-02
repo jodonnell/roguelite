@@ -267,7 +267,7 @@ const JOINS = 72
 const LANDS = 16
 
 /** Where she has the thread that she hauls at, ahead of her. */
-const HAULS_AT = 72
+const HAULS_AT = 96
 
 /** Threads from the roof, by which the page hangs, and she herself, if she is up there. */
 const drawSilk = (

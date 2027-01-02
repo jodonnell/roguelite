@@ -2,7 +2,7 @@ import { pick } from "@/src/sim/random"
 import { opened } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
-import { comeDown, PENS, pensOf } from "./notarantulaPens"
+import { comeDown, LAST_SIGN, PENS, pensOf } from "./notarantulaPens"
 import {
   callAll,
   callOff,
@@ -261,8 +261,10 @@ const act = (foe: Foe, run: Run) => {
   if (foe.health <= 0) return
   if (willOf(foe).holds > 0) hold(foe, run)
   else if (foe.mood === "idle") idle(foe, run)
-  else if (foe.mood === "windup") windup(foe, run)
-  else if (foe.mood === "strike") strike(foe, run)
+  else if (foe.mood === "windup") {
+    windup(foe, run)
+    if (stepsToStrike(foe) === LAST_SIGN) antic(foe, run, "pricks up")
+  } else if (foe.mood === "strike") strike(foe, run)
   else rest(foe)
   keepOut(foe, run)
 }
@@ -285,15 +287,15 @@ const feels = (foe: Foe, run: Run) => {
 type Reach = Readonly<{ ahead: number; behind: number; high: number }>
 const STANDS: Reach = { ahead: 240, behind: 232, high: 205 }
 const REACHES: Readonly<Record<string, Reach>> = {
-  stab: { ahead: 250, behind: 235, high: 490 },
-  sign: { ahead: 250, behind: 400, high: 330 },
-  stamp: { ahead: 235, behind: 235, high: 465 },
+  stab: { ahead: 250, behind: 235, high: 520 },
+  sign: { ahead: 250, behind: 400, high: 450 },
+  stamp: { ahead: 235, behind: 235, high: 520 },
   bath: { ahead: 230, behind: 225, high: 500 },
-  cat: { ahead: 240, behind: 206, high: 380 },
+  cat: { ahead: 240, behind: 215, high: 450 },
   all: { ahead: 285, behind: 285, high: 470 },
 }
-/** Her wig, and the two pens in it, which stand up as she attacks. */
-const WIG = { half: 90, high: 385, up: 425 }
+/** Her wig, and the two pens in it, which stand up now and then. */
+const WIG = { half: 90, high: 425 }
 const legsOf = ({ x, y, facing, mood, attack }: Foe) => {
   const isAtIt = mood === "windup" || mood === "strike"
   const { ahead, behind, high } = (isAtIt && REACHES[attack]) || STANDS
@@ -308,11 +310,11 @@ const legsOf = ({ x, y, facing, mood, attack }: Foe) => {
   }
 }
 
-const wigOf = ({ x, y, mood }: Foe) => ({
+const wigOf = ({ x, y }: Foe) => ({
   box: {
     left: x - WIG.half,
     right: x + WIG.half,
-    top: y - (mood === "windup" || mood === "strike" ? WIG.up : WIG.high),
+    top: y - WIG.high,
     bottom: y,
   },
   hurts: false,

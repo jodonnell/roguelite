@@ -2,6 +2,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { stepsToStrike } from "@/src/sim/foes/notarantula"
 import { LAST_SIGN } from "@/src/sim/foes/notarantulaPens"
 import type { FoeGlass } from "./figure"
+import { isStartled } from "./notarantulaActs"
 import {
   ARM,
   arcOf,
@@ -32,6 +33,8 @@ const isBlow = ({ attack }: Foe) =>
   attack === "stab" || attack === "sign" || attack === "stamp"
 
 /** What her eyes say, and not only by her mood. */
+/** All of them at once, each behind its own glass. */
+const BLINKS_EVERY = 46
 const eyesOf = (foe: Foe): keyof typeof eyes => {
   const { attack, mood, moodSteps } = foe
   if (mood === "windup") {
@@ -46,7 +49,8 @@ const eyesOf = (foe: Foe): keyof typeof eyes => {
   }
   if (attack === "wake") return "asleep"
   if (attack === "crack") return moodSteps < 20 ? "wide" : "cross"
-  return "idle"
+  if (isStartled(foe)) return "wide"
+  return moodSteps % BLINKS_EVERY > BLINKS_EVERY - 7 ? "asleep" : "idle"
 }
 const mouthOf = (foe: Foe): keyof typeof mouths => {
   const { attack, mood, moodSteps } = foe
@@ -64,7 +68,7 @@ const mouthOf = (foe: Foe): keyof typeof mouths => {
   }
   if (attack === "wake") return moodSteps % 68 < 34 ? "round" : "idle"
   if (attack === "crack") return moodSteps < 20 ? "round" : "roars"
-  return "idle"
+  return isStartled(foe) ? "round" : "idle"
 }
 
 const DOWN = Math.PI / 2
@@ -122,7 +126,7 @@ export const notarantula: FoeGlass = {
       glass: bands,
     },
     head: { ...LOST, on: "chest", at: [6, -32], late: 0.1, glass: head },
-    eyes: { ...ON_HEAD, at: [1, 0], blinks: true, looks: eyes, wears: eyesOf },
+    eyes: { ...ON_HEAD, at: [1, 0], looks: eyes, wears: eyesOf },
     mouth: { ...ON_HEAD, at: [1, 5], looks: mouths, wears: mouthOf },
     curls: { ...ON_HEAD, at: [1, 0], late: 0.14, glass: curls },
     farSpare: { ...LOST, on: "curls", at: [-9, -102], glass: spare },

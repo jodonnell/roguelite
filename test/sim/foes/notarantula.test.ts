@@ -127,6 +127,19 @@ describe("the Notarantula", () => {
     expect(stepsToStrike(her(withRow([name])))).toBeGreaterThan(LAST_SIGN)
   })
 
+  it.each([...PAGES, ...OWN])("gives one last sign of the %s", (name) => {
+    const run = withRow([name])
+    const foe = her(run)
+    const since = (step: number) => run.step - step
+    let signed = 0
+    const events = playUntil(run, () => {
+      if (told(run.events).includes("pricks up")) signed = run.step
+      return foe.mood === "strike"
+    })
+    expect(told(events).filter((one) => one === "pricks up")).toHaveLength(1)
+    expect(since(signed)).toBe(LAST_SIGN)
+  })
+
   it.each(OWN)("hits whoever stays before her with the %s", (name) => {
     const run = withRow([name], { aside: 120 })
     const before = run.hero.health
