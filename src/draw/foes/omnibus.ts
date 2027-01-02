@@ -266,7 +266,7 @@ export const SHUT = {
 
 /** Three old books bound up in one strap, that go everywhere together. */
 export const omnibus: FoeGlass = {
-  scale: 1.07,
+  scale: 1.04,
   // It hardly notices most of what hits it.
   gives: 0.45,
   trick: ["strap"],
@@ -387,7 +387,7 @@ export const omnibus: FoeGlass = {
     eyes: {
       on: "top",
       at: [0, -42],
-      blinks: true,
+      blinks: "down",
       looks: {
         idle: eyesIn("calm", 36),
         windup: eyesIn("angry", 27, "#e81c10"),

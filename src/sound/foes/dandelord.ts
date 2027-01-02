@@ -18,12 +18,14 @@ export const dandelord: Partial<FoeVoice> = {
       to: 1500,
       attack: 0.66,
       length: 0.1,
-      loud: 0.42,
+      loud: 0.16,
     })
-    // It hums to itself the while, as it knows how it looks.
-    const wobble = { rate: 5.5, depth: 13 }
-    const hum = { attack: 0.55, length: 0.18, loud: 0.17 }
-    tone(synth, { from: 294, to: 440, wobble, ...hum })
+    // It sings a scale the while, as it knows how it looks: and then holds the last note.
+    const wobble = { rate: 5.5, depth: 9 }
+    for (const [i, from] of [294, 349, 440].entries()) {
+      const sung = { after: i * 0.19, attack: 0.05, length: i < 2 ? 0.13 : 0.3 }
+      tone(synth, { type: "triangle", from, wobble, ...sung, loud: 0.3 })
+    }
   },
   strike(synth) {
     noise(synth, {

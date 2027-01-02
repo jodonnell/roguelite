@@ -63,7 +63,7 @@ const burst = (run: Run) => {
 
 export const tickingParcel: Find = {
   name: "The Parcel Nobody Sent",
-  line: "It ticks. By now the postman does, too.",
+  line: "It ticks. So does the postman.",
   does: "In fights, your parcel explodes every few seconds.",
   more: "Jump when it glows, or it hurts you, too.",
   theme: "crowds",

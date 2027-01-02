@@ -72,7 +72,7 @@ const landOnFoes = (run: Run) => {
 
 export const welcomeMat: Find = {
   name: "The Welcome Mat",
-  line: "It says: come in. It doesn't say how.",
+  line: "It says: come in.",
   does: "Land on enemies: bounce, and charge your spell.",
   more: "Hold jump to bounce higher.",
   theme: "spells",

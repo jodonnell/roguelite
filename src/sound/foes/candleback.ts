@@ -1,3 +1,4 @@
+import { beats } from "../materials"
 import { noise, slower, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
@@ -5,17 +6,15 @@ import type { FoeVoice } from "./voice"
 export const candleback: Partial<FoeVoice> = {
   windup(quick) {
     const synth = slower(quick, 1.44)
-    noise(synth, {
-      from: 900,
-      to: 1900,
-      q: 0.8,
-      attack: 0.42,
-      length: 0.12,
-      loud: 0.24,
+    const hiss = { attack: 0.42, length: 0.12, q: 0.8 }
+    noise(synth, { from: 900, to: 1900, ...hiss, loud: 0.06 })
+    // Each beat of its wings is heard by itself, and each is a little higher.
+    beats(7, 0.52, 1.4).forEach((after, i) => {
+      const from = 185 + i * 22
+      const beat = { after, attack: 0.018, length: 0.05, cutoff: 1500 }
+      const loud = 0.17 + i * 0.02
+      tone(synth, { type: "sawtooth", from, to: from * 1.25, ...beat, loud })
     })
-    const wobble = { rate: 31, depth: 26 }
-    const shape = { attack: 0.4, length: 0.14, loud: 0.12, cutoff: 900 }
-    tone(synth, { type: "sawtooth", from: 95, to: 230, wobble, ...shape })
   },
   strike(synth) {
     noise(synth, { from: 420, to: 900, attack: 0.05, length: 0.4, loud: 0.32 })

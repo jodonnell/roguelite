@@ -8,19 +8,19 @@ const winsWith = (count: number) => (run: Run) =>
 export const candlelight = {
   firstLight: {
     name: "First Light",
-    how: "Win with a candle at the gate.",
+    how: "Win with a candle lit.",
     reward: gold(100),
     inRun: winsWith(1),
   },
   goodNight: {
     name: "Good Night, Castle",
-    how: "Win with ten candles at the gate.",
+    how: "Win with ten candles lit.",
     reward: { type: "last", name: "Everlight" },
     inRun: winsWith(10),
   },
   offTheMenu: {
     name: "Off the Menu",
-    how: "Win without one bite from the hungry room.",
+    how: "Win with the Hungry Room lit, and never get bitten.",
     reward: { type: "first", name: "Morsel" },
     inRun: (run, { bites }) =>
       hasWon(run) && bites === 0 && run.candles.lit.includes("hungryRoom"),

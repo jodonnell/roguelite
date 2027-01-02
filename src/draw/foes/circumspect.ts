@@ -171,6 +171,7 @@ export const circumspect: FoeGlass = {
     head: {
       at: [0, -150 - LONGER],
       hops: 0.3,
+      nods: 0.25,
       glass: [
         {
           // The knob by which others used to turn it.
@@ -287,19 +288,31 @@ export const circumspect: FoeGlass = {
     const isGiddy = mood === "strike" && !isTurning
     const giddy = isGiddy ? Math.sin(moodSteps * 0.13) : 0
     // It walks as compasses are walked over a map: from point to point.
-    const stride = mood === "idle" ? Math.sin(walked * 0.032) * 0.08 : 0
-    const sway = mood === "idle" ? Math.sin(time * 0.045) * 0.08 : 0
+    const isCalm = mood === "idle"
+    const stride = isCalm ? Math.sin(walked * 0.032) * 0.065 : 0
+    const sway = isCalm ? Math.sin(time * 0.045) * 0.08 : 0
+    /** While it thinks, its pencil taps on the floor, twice. */
+    const taps = isCalm
+      ? Math.max(0, Math.sin(time * 0.3)) * Math.max(0, Math.sin(time * 0.05))
+      : 0
+    const leans = isCalm ? Math.sin(time * 0.04) * 0.012 : 0
     // Around on its point: seen from the side, it gets thin and wide again.
     const around = isTurning
       ? Math.cos((moodSteps / SWEEP_STEPS) * 4 * Math.PI)
       : 1
     return {
-      all: { wide: around - 1, turn: giddy * 0.07 },
-      farLeg: { turn: stride },
+      all: { wide: around - 1, turn: giddy * 0.07 + leans + stride * 0.1 },
+      farLeg: { turn: stride - leans },
       nearLeg: {
-        turn: isGiddy ? Math.sin(moodSteps * 0.17) * 0.1 : -stride,
+        turn: isGiddy
+          ? Math.sin(moodSteps * 0.17) * 0.1
+          : -stride - taps * 0.03 - leans,
       },
-      head: { turn: sway - giddy * 0.34, x: giddy * 5 },
+      head: {
+        turn: sway - giddy * 0.34,
+        x: giddy * 5 + sway * 14,
+        y: -Math.abs(stride) * 20 + taps * 4,
+      },
     }
   },
   glow: { color: "#8a6af0", floor: "#ffc06a" },

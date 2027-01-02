@@ -1,3 +1,4 @@
+import { beats, flick } from "../materials"
 import { noise, slower, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
@@ -7,7 +8,11 @@ export const omnibus: Partial<FoeVoice> = {
     const synth = slower(quick, 1.5)
     // It draws in air as well.
     const hinge = { attack: 0.36, length: 0.24, q: 12 }
-    noise(synth, { from: 260, to: 980, loud: 0.95, ...hinge })
+    noise(synth, { from: 260, to: 700, loud: 0.5, ...hinge })
+    // All of its pages run past a thumb, from the thick end to the thin one.
+    beats(12, 0.58, 0.75).forEach((after, i) => {
+      flick(synth, { pitch: 900 + i * 110, after, loud: 0.42 })
+    })
     const wobble = { rate: 24, depth: 26 }
     const throat = { attack: 0.4, length: 0.2, loud: 0.15, cutoff: 800 }
     tone(synth, { type: "sawtooth", from: 88, to: 190, wobble, ...throat })

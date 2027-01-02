@@ -53,6 +53,7 @@ export const gavelkind: FoeGlass = {
       ],
     },
     head: {
+      nods: 0.18,
       glass: [
         {
           // A barrel on its side, and its neck in the middle.

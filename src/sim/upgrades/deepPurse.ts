@@ -11,7 +11,7 @@ const reachAt = (level: number) => TAKEN_WITHIN * (2 ** level - 1)
 export const deepPurse: Upgrade = {
   name: "The Purse with Feet",
   does: "Find more gold. If you die, lose less.",
-  joke: "It knows the way. It won’t wait for you.",
+  joke: "It won’t wait for you.",
   brings: [
     "15% more gold, from twice as far. If you die, you keep 28%.",
     "33% more gold, from 4 times as far. If you die, you keep 37%.",

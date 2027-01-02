@@ -83,7 +83,7 @@ const takes = (run: Run, { by }: Harm): boolean => {
 
 export const answeringMirror: Find = {
   name: "The Mirror That Answers Back",
-  line: "Everybody gets the face that they came with.",
+  line: "It always has an answer.",
   does: "Dash through an attack to send it back.",
   more: "Works on shots, too.",
   theme: "thorns",

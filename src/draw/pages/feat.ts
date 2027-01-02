@@ -35,11 +35,11 @@ export const featOf = (run: Run, family: Legacy["family"]): string | null => {
   }
   const before = family.slice(0, -1)
   if (part > 0 && before.every((one) => (one.part ?? 0) < part)) {
-    return `Nobody before ever came as far as ${parts[part].name}`
+    return `Your first time in ${parts[part].name}`
   }
   const seen = seenBefore + roomsSeen(run)
   const isFarthest = before.every((one) => one.rooms < seen)
   return before.length >= FEW && isFarthest
-    ? `${seen} rooms seen, more than anybody before`
+    ? `${seen} rooms seen: your most so far`
     : null
 }
