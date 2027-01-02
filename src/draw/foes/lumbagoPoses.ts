@@ -183,14 +183,14 @@ const STRETCHED: Hold = {
   },
 }
 
-/** The bone that has just slipped. */
+/** A bone has just slipped, and it dares not move: its arms stay where the stretch left them. */
 const SLIPPED: Hold = {
   ...STRETCHED,
   bones: [0.06, -0.16, 0.14, 0, 0],
   head: 0.06,
-  near: [-0.95, -1.5, 0.02],
-  far: [0.95, 1.5, 2.0],
-  apart: 4,
+  near: [-1.46, -1.84, -0.11],
+  far: [1.46, 1.88, 2.26],
+  apart: 6,
   more: {
     browNear: { y: -15, turn: -0.4 },
     browFar: { y: -15, turn: 0.4 },
