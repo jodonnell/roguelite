@@ -13,7 +13,7 @@ import {
   wayToHero,
 } from "./foe"
 
-const GLIDE_SPEED = 3.2
+const GLIDE_SPEED = 4.4
 const NOTICES = 12 * CELL
 const WIDTH = 202
 const HEIGHT = 270
@@ -23,7 +23,7 @@ const THICK = 80
 /** It raises it at who is so near, and as high as it is. */
 const NEAR = FINGER + WIDTH * 0.3
 const LEVEL = 2.5 * CELL
-const IDLE_STEPS = 28
+const IDLE_STEPS = 18
 /**
  * From so many steps of its wind-up on it does each of these: after its start it makes a
  * fist, puts up one finger, and holds its breath. Last it cocks that, always as long

@@ -14,7 +14,7 @@ import {
   wayToHero,
 } from "./foe"
 
-const SHUFFLE_SPEED = 1.3
+const SHUFFLE_SPEED = 2
 /** While nobody is near it shuffles for so long, and then it has to rest its back. */
 const SHUFFLES = 200
 const SHUFFLES_EVERY = 380
@@ -23,7 +23,7 @@ const NEAR = 5 * CELL
 const NOTICES = 12 * CELL
 /** It begins only where one can get into its light by a jump. */
 export const LEVEL = 3 * CELL
-const IDLE_STEPS = 96
+const IDLE_STEPS = 50
 /** From which step of its wind-up on it does what. */
 export const WINDUP = {
   /** It bends down as deep as it can, after it was startled. */

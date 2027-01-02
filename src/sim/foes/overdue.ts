@@ -15,10 +15,10 @@ import {
 } from "./foe"
 import { freeSpot, standsFree } from "./apart"
 
-const HOVER_SPEED = 4.2
+const HOVER_SPEED = 5.8
 /** It gets out of another faster than that. */
 const PARTS_SPEED = 7.5
-const ACCELERATION = 0.12
+const ACCELERATION = 0.16
 const HOVER_ASIDE = 365
 /** While another of them has its turn, or others are on both sides, it waits so far up. */
 const WAITS_ABOVE = 270
@@ -27,7 +27,7 @@ const NOTICES = 900
 const SWEEPS_FROM = 480
 /** It sweeps only at a hero that is about as high as it is. */
 const LEVEL = 100
-const IDLE_STEPS = 30
+const IDLE_STEPS = 16
 /**
  * In which step of its wind-up it does what. It starts, rears up and rolls its train up
  * over its head, points at where it will go, and is about to let go.

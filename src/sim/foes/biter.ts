@@ -15,7 +15,7 @@ import {
 import { freeSpot, standsFree } from "./apart"
 
 const WIDTH = 184
-const HOVER_SPEED = 4.4
+const HOVER_SPEED = 5.6
 const HOVER_ACCELERATION = 0.14
 /** Where it likes to be: high over the hero, and this far beside it. */
 const HOVER_ASIDE = 170
@@ -26,7 +26,7 @@ const NOTICES = 800
 const LUNGES_FROM = 520
 /** Not from right over the hero, where nobody would see it open up. */
 const LUNGES_BEYOND = 175
-const IDLE_STEPS = 40
+const IDLE_STEPS = 24
 /**
  * In which steps of its wind-up it has clapped shut, rears back, and throws its covers
  * open. Then it is seen to snap them open still further, and from there on it aims no
