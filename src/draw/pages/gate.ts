@@ -31,6 +31,7 @@ import { CREAM, fitTo, GOLD, ROSE, say, SEA } from "./text"
 
 const OPEN = [["empty"]] as const
 const WRAP = 960
+const RULE_HIGH = 94
 /** Beside each door, and before the stairs that lead on. */
 const LABEL = { aside: 176, wide: 226 }
 /** Whoever sets out stands in a door, and fits into it. */
@@ -65,9 +66,9 @@ export const createGatePage = (hands: Hands): Page => {
   })
   const bare = { isBare: true }
   const { x, top } = GATE_WORDS
-  const name = say("", x, top + 50, { ...bare, size: 42, color: GOLD })
-  const rule = say("", x, top + 116, { ...bare, size: 32, wrap: WRAP })
-  const state = say("", x, top + 192, { ...bare, size: 27, color: SEA })
+  const name = say("", x, top + 46, { ...bare, size: 46, color: GOLD })
+  const rule = say("", x, top + 116, { ...bare, size: 38, wrap: WRAP })
+  const state = say("", x, top + 192, { ...bare, size: 31, color: SEA })
   const count = say("", CASTLE.x, 122, { size: 40, color: CREAM })
   const riches = say("", CASTLE.x, 178, { size: 30, color: GOLD })
   const harm = say("", CASTLE.x, 220, { size: 30, color: ROSE })
@@ -207,6 +208,9 @@ export const createGatePage = (hands: Hands): Page => {
       state.style.fill = isRefused ? ROSE : GOLD
     }
     fitTo(name, WRAP)
+    // Many candles have many names.
+    rule.scale.set(1)
+    rule.scale.set(Math.min(1, RULE_HIGH / rule.height))
   }
 
   const light = (one: CandleName) => {

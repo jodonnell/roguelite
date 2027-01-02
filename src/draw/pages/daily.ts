@@ -101,11 +101,11 @@ export const createDailyPage = (hands: Hands): Page => {
           `Today: ${parts[part].name}. All players get the same castle.`,
         x,
         top + 58,
-        { ...bare, size: ending ? 44 : 32, color: ending ? GOLD : CREAM },
+        { ...bare, size: ending ? 46 : 36, color: ending ? GOLD : CREAM },
       ),
     )
     const from = top + 146
-    const apart = 108
+    const apart = 112
     candles.forEach((name, i) => {
       const y = from + i * apart
       const small = createPart(smallCandles[name]).view
@@ -114,10 +114,10 @@ export const createDailyPage = (hands: Hands): Page => {
       const at = x - width / 2 + 112
       const called = say(candleOf(name).name, at, y, {
         ...bare,
-        size: 31,
+        size: 38,
         color: candleOf(name).flame,
       })
-      const rule = say(candleOf(name).rule, at, y + 40, { ...bare, size: 25 })
+      const rule = say(candleOf(name).rule, at, y + 44, { ...bare, size: 31 })
       for (const line of [called, rule]) {
         line.anchor.set(0, 0.5)
         fitTo(line, width - 150)
@@ -127,7 +127,7 @@ export const createDailyPage = (hands: Hands): Page => {
     words.addChild(
       say(tellBest(legacy, now.day), x, top + 506, {
         ...bare,
-        size: 30,
+        size: 32,
         color: SEA,
       }),
     )
