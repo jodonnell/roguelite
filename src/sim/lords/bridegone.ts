@@ -12,9 +12,9 @@ export const bridegone = {
     aim: "The Bridegone drags his kettles after him. Hit those as he runs, and he is flat on his face.",
   },
   attacks: {
-    known: ["boots", "feet", "pots", "string"],
-    // He has to get to the chimneys first, and begins with the string short.
-    instead: { pots: "boots", string: "feet" },
+    known: ["boots", "feet", "spring", "string"],
+    // He has to get to the washing first, and begins with the string short.
+    instead: { spring: "feet", string: "feet" },
   },
   shots: {
     boot: { batted: 1.5 },

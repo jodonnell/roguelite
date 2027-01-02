@@ -8,6 +8,7 @@ export const bridegone: LordSound<"bridegone"> = {
   warnings: {
     boots: 1.14,
     feet: 1.53,
+    spring: 1.4,
     string: 1.4,
   },
   door: {

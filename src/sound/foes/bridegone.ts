@@ -7,7 +7,6 @@ import {
   jingle,
   knock,
   mumble,
-  pop,
   squeak,
   thump,
 } from "../materials"
@@ -54,22 +53,15 @@ const WINDUPS: Sounds = {
     const drone = { attack: 0.4, length: 0.18, loud: 0.26, cutoff: 760 }
     tone(synth, { type: "sawtooth", from: 104, to: 156, ...drone })
   },
-  /** A chimney coughs, each time a little higher. */
-  pots(synth) {
-    for (const [i, after] of [0, 0.3, 0.6].entries()) {
-      const from = 190 + i * 60
-      const cough = { after, attack: 0.02, length: 0.16, loud: 0.34 }
-      tone(synth, {
-        type: "sawtooth",
-        from,
-        to: from * 0.6,
-        ...cough,
-        cutoff: 900,
-      })
-      noise(synth, { from: 700 + i * 200, to: 300, q: 1.4, ...cough })
+  /** A line that gives, and gives, and groans higher the further it goes down. */
+  spring(usual) {
+    const synth = slowly(usual)
+    for (const [i, after] of [0, 0.2, 0.38].entries()) {
+      const from = 130 + i * 70
+      creak(synth, { from, to: from * 1.5, after, length: 0.17, loud: 0.34 })
     }
-    const last = { after: 0.74, attack: 0.1, length: 0.08, loud: 0.2 }
-    tone(synth, { from: 330, to: 620, ...last })
+    const strain = { after: 0.1, attack: 0.3, length: 0.2, loud: 0.24 }
+    tone(synth, { type: "triangle", from: 196, to: 440, ...strain })
   },
   /** The kettles are lifted off the roof, and begin to hum. */
   string(synth) {
@@ -94,15 +86,11 @@ const STRIKES: Sounds = {
     clatter(synth, 9, 0.24, 0.6)
     mumble(synth, { pitch: 262, syllables: 3, loud: 0.2, cutoff: 1500 })
   },
-  pots(synth) {
-    pop(synth, { pitch: 150, loud: 0.5 })
-    noise(synth, {
-      from: 300,
-      to: 1600,
-      attack: 0.02,
-      length: 0.34,
-      loud: 0.36,
-    })
+  /** It lets him go, and he wishes that it hadn't. */
+  spring(synth) {
+    boing(synth, { from: 180, to: 620, loud: 0.4 })
+    const falls = { after: 0.3, attack: 0.08, length: 0.34, loud: 0.24 }
+    tone(synth, { from: 980, to: 420, ...falls })
   },
   string(synth) {
     for (const after of [0, 0.56, 1.12]) {
@@ -141,9 +129,10 @@ const ANTICS: Sounds = {
     tone(synth, { type: "triangle", from: 784, to: 740, ...string, loud: 0.12 })
     clatter(later(synth, 0.05), 6, 0.3, 0.34)
   },
-  dives(synth) {
-    breath(synth, { from: 900, to: 200, attack: 0.04, length: 0.3, loud: 0.34 })
-    clatter(later(synth, 0.1), 4, 0.16, 0.5)
+  /** Both feet, and then the kettles. */
+  lands(synth) {
+    thump(synth, 84, 0.6, 0.2)
+    clatter(later(synth, 0.12), 5, 0.26)
   },
   /** Under his arm they are quiet. */
   hugs: (synth) => jingle(synth, 2, 0.1),
@@ -161,12 +150,6 @@ const ANTICS: Sounds = {
     falls(synth)
   },
   slips: (synth) => clatter(synth, 7, 0.3, 0.45),
-  hops: (synth) => knock(synth, { pitch: 260, loud: 0.24 }),
-  /** One boot is only an indignity. */
-  reels(synth) {
-    thump(synth, 170, 0.4)
-    squeak(synth, { from: 520, to: 380, after: 0.05, length: 0.14, loud: 0.26 })
-  },
   dropped(synth) {
     boing(synth, { from: 440, to: 130, loud: 0.34 })
     for (const after of beats(4, 0.3))
@@ -177,9 +160,11 @@ const ANTICS: Sounds = {
     thump(synth, 140, 0.5)
     squeak(synth, { from: 620, to: 260, after: 0.06, length: 0.2, loud: 0.3 })
   },
-  smoked(synth) {
-    pop(synth, { pitch: 130, loud: 0.5 })
-    falls(later(synth, 0.1))
+  /** He sits down on a roof, and hears bells. */
+  floored(synth) {
+    thump(synth, 110, 0.55)
+    bell(synth, { pitch: 523, after: 0.05, length: 0.6, loud: 0.2, bent: 0.04 })
+    bell(synth, { pitch: 698, after: 0.2, length: 0.6, loud: 0.16, bent: 0.05 })
   },
   /** Round and round and round, and a knot. */
   tied(synth) {

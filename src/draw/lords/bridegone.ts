@@ -6,7 +6,7 @@ export const bridegone: LordLook<"bridegone"> = {
   deeds: {
     boots: ["Booted out", "lucky boots"],
     feet: ["Run over", "cold feet"],
-    pots: ["Swept up", "chimney exit"],
+    spring: ["Hung out to dry", "leap off the line"],
     string: ["Kettled", "kettles on a string"],
   },
   says: {
