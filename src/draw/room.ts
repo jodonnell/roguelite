@@ -848,6 +848,9 @@ export const createRoomView = (): RoomView => {
       scene.setArea(areaOf(shown), settled, wave.keepsDusk())
       hush.draw(run)
       hangings.view.tint = heldTint(held)
+      // Out of doors the clouds are all over the screen, and not in a window.
+      const isOpen = isOpenAir(shown?.plan.home)
+      weather.view.tint = isOpen ? heldTint(held) : "#ffffff"
       // At the end the whole room is seen from afar, and a blow shakes it.
       scene.look(seen, run.ending ? Infinity : SHAKEN)
       const light = shown?.isClear ? 1 : 0.55

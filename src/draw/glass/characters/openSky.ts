@@ -7,8 +7,8 @@ import { at, beam, cells } from "./tools"
  * What the halls over the roofs share. They have no far wall: behind them is the sky.
  */
 
-const COPPER = ["#4a5fa4", "#5469b0", "#425698"]
-const SLATE = ["#34478c", "#3c5096", "#2e4080"]
+const COPPER = ["#3f7890", "#48829a", "#386e86"]
+const SLATE = ["#26506e", "#2c5878", "#214764"]
 
 /** So wide a gable is, more or less. */
 const GABLE = 8
@@ -98,7 +98,7 @@ export const gable = (
       foot,
     ),
     {
-      colors: ["#3d5298", "#455ba4", "#384c8e"],
+      colors: ["#2c5a7e", "#336488", "#275274"],
       light: 0.46,
       unlit: 0.66,
       cut: strips(0, at(half / 3)),

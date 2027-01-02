@@ -29,8 +29,8 @@ const MOST_BANK = 5
 /** Asks something of a cell. */
 type Ask = (column: number, row: number) => boolean
 
-const FRONT = ["#1f2754", "#232c5c", "#1b234c"]
-const TILES = ["#36458c", "#3e4f98", "#2f3d80", "#465aa4"]
+const FRONT = ["#172a48", "#1a304f", "#142440"]
+const TILES = ["#285276", "#2f5c82", "#234a6c", "#35668c"]
 const EDGE = ["#7f90d0", "#8b9cd8"]
 const CLOUD = ["#6b6fb8", "#7378c0", "#656ab0"]
 const LINING = ["#c0c8f4", "#ccd4f8"]
@@ -274,7 +274,7 @@ export const cutRooftops = (options: Options) => {
   })
   sheet.lay(roofsOf(cells, isCloud, ROOF), {
     colors: TILES,
-    light: 0.46,
+    light: 0.4,
     unlit: 0.7,
     cut: scales,
     lead: 5,

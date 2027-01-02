@@ -178,7 +178,8 @@ export const tiles: Mood = {
   edge: "eaves",
   furniture: ["barrels", "clock", "statue", "stairs"],
   weather: "clouds",
-  outsideLight: { fight: 0.5, won: 1.06 },
+  // Any brighter in a fight, and foes stand out less: `npm run clear fight-4` tells.
+  outsideLight: { fight: 0.14, won: 1.06 },
   sky(cut) {
     cutNight(cut)
     cutMoon(cut)
@@ -198,7 +199,7 @@ export const tiles: Mood = {
       wide: 210,
       high: 90,
       seed: 22,
-      colors: ["#4468a8", "#4a70b0", "#3f629f"],
+      colors: ["#3a7ca0", "#4084a8", "#347296"],
       light: 0.56,
       lit: 4,
     })
@@ -207,7 +208,7 @@ export const tiles: Mood = {
       wide: 330,
       high: 90,
       seed: 41,
-      colors: ["#2f3f80", "#344688", "#2b3a78"],
+      colors: ["#1f4a68", "#245270", "#1b425e"],
       light: 0.46,
       lit: 2,
     })

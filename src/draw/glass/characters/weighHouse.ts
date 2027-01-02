@@ -3,7 +3,7 @@ import type { Character } from "./character"
 import { gable, litWindow, roof } from "./openSky"
 import { range, slab } from "./tools"
 
-const SLATE = ["#3d5298", "#455ba4", "#384c8e"]
+const SLATE = ["#2c5a7e", "#336488", "#275274"]
 const IRON = ["#27305f", "#2e386c"]
 
 /**

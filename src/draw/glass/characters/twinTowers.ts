@@ -55,7 +55,7 @@ const town = (cut: Cutter) => {
   for (const [i, [x, w, h]] of houses.entries()) {
     const y = FLOOR - h
     cut(box(at(x), at(y), at(w), at(h)), {
-      colors: ["#3d5298", "#455ba4", "#384c8e"],
+      colors: ["#2c5a7e", "#336488", "#275274"],
       light: 0.4,
       unlit: 0.62,
       cut: bricks(84, 44, i),
