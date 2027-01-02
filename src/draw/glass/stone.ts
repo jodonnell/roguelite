@@ -46,6 +46,10 @@ export type StoneLook = Readonly<{
   /** Whether there are blind windows in it, and cracks. */
   hasNiches?: boolean
   hasCracks?: boolean
+  /** Whether slopes overhead are trimmed. */
+  hasCeilings?: boolean
+  /** Cuts all that is solid, in place of stone and of what is said above. */
+  build?: (stone: StoneOptions) => void
   /** What is let into it, under its edges. */
   inside?: (stone: StoneOptions) => void
   /** What stands before it, over its edges. */
@@ -625,11 +629,13 @@ export const cutLips = ({
     lipTop: LIP_TOP,
     lipHeight: LIP_HEIGHT,
     hasStairs,
+    hasCeilings: look?.hasCeilings !== false,
   })
 }
 
 /** Everything that a room is built of, but for its gold. */
 export const cutStone = (options: StoneOptions) => {
+  if (options.look?.build) return options.look.build(options)
   cutVaults(options)
   cutMass(options)
   const { look, hasNiches } = options

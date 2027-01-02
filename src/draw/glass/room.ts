@@ -5,7 +5,6 @@ import type { RoomName } from "@/src/sim/rooms"
 import type { Plan } from "@/src/sim/rooms/template"
 import { type Cells, createCells, isSlant } from "./cells"
 import { characters } from "./characters"
-import type { Character } from "./characters/character"
 import { ledge } from "./characters/holding"
 import { shards } from "./cuts"
 import { cutDeck, cutDeckEdge } from "./decks"
@@ -449,7 +448,10 @@ export const cutRoom = ({
   home,
 }: RoomPlan): RoomGlass => {
   const cells = createCells(grid)
-  const character: Character = (name && characters[name]) ?? {}
+  /** What its part is built of, if that is the same in all of its rooms. */
+  const built = placeOf(home, name)
+  const usual = name && characters[name]
+  const character = built?.character?.(usual, name) ?? usual ?? {}
   const { hues, hasNave = true, hasSlabs = true, hasLamps = true } = character
   /** Its walls and its stone may be its own. All else is as around it. */
   const painted = {
@@ -457,9 +459,7 @@ export const cutRoom = ({
     ...hues,
     stone: character.stone ?? moods[moodName].stone,
   }
-  /** What its part is built of, if that is the same in all of its rooms. */
-  const built = placeOf(home, name)
-  const mood: Mood = built
+  const mood: Mood = built?.colors
     ? { ...painted, ...built.colors }
     : moodAt(painted, home)
   const same = (cut: Cutter) => cut
@@ -475,8 +475,8 @@ export const cutRoom = ({
     ground: sheetOf("ground"),
     front: sheetOf("front"),
   }
-  const usual: Picture = windows[character.window ?? window]
-  const picture = built?.window?.(usual) ?? usual
+  const plain: Picture = windows[character.window ?? window]
+  const picture = built?.window?.(plain) ?? plain
   const great = (looks?.greats ?? []).filter(({ word }) => greats[word])
   const isAtGreat = (px: number, py: number) =>
     great.some(
@@ -582,6 +582,7 @@ export const cutRoom = ({
     looks?.ledges.find(
       (one) => one.row === row && one.column >= from && one.column < to,
     )?.word
+  built?.cutProps?.(ground.cut, cells, footings)
   const tally = createTally(cells)
   let hasOwnLight = false
   const note: typeof tally.note = (points, glass, isFar) => {
@@ -594,7 +595,7 @@ export const cutRoom = ({
   }
   const back = receding(glaze(farBehind(ground.cut, wall.cut, cells, note)))
   const leaning = (cut: Cutter) =>
-    home === undefined || built ? tint(cut) : nightly(cut, home)
+    home === undefined || built?.colors ? tint(cut) : nightly(cut, home)
   /** What a room has for a far wall is left out where its part has one. */
   const isLeftOut = (points: Points, glass: Glass) =>
     !character.keepsWalls && built?.isWall(points, glass, cells)

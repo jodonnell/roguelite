@@ -8,73 +8,6 @@ const WOOD = { colors: ["#7a5644", "#86604c", "#6c4c3c"] }
 const PLASTER = ["#8a86a0", "#9490aa", "#807c96"]
 const LEAF = ["#4f8a5e", "#5a9668"]
 
-/** The parlour that it hangs in, papered with weather. */
-const parlour = (cut: Cutter) => {
-  cut(box(0, 0, at(32), at(36)), {
-    colors: ["#2a4a6c", "#2f5175", "#264364", "#355a7e"],
-    light: (_, y) => 0.44 - (y / at(36)) * 0.1,
-    unlit: 0.6,
-    cut: (x, y) => {
-      // Isobars, as on a chart
-      const high = Math.hypot(x - at(7), (y - at(11)) * 0.8)
-      const low = Math.hypot(x - at(26), (y - at(25)) * 0.8)
-      return (
-        Math.floor((high - low + 3000) / 104) * 50 +
-        Math.floor((high + low) / 260)
-      )
-    },
-    lead: 5,
-    inner: 3.2,
-  })
-  // A high and a low, pinned on it
-  for (const [x, y, isHigh] of [
-    [4.6, 9.6, 1],
-    [27.4, 24.6, 0],
-  ]) {
-    cut(ellipse(at(x), at(y), at(1), at(1), 24), {
-      colors: isHigh ? ["#c8a860"] : ["#6a78a8"],
-      light: 0.46,
-      unlit: 0.62,
-      cut: fan(at(x), at(y), 12),
-      lead: 6,
-    })
-    beam(cut, [x, y + 0.45, x, y - 0.45], 0.16, {
-      colors: ["#2a2c50"],
-      light: 0.3,
-    })
-    for (const side of [-1, 1]) {
-      const [from, to] = isHigh ? [y - 0.05, y - 0.5] : [y + 0.05, y + 0.5]
-      beam(cut, [x + side * 0.36, from, x, to], 0.14, {
-        colors: ["#2a2c50"],
-        light: 0.3,
-      })
-    }
-  }
-}
-
-const windows = (cut: Cutter) => {
-  for (const x of [6.4, 25.6]) {
-    cut(arch(at(x), at(24.6), at(3.6), at(5)), {
-      ...WOOD,
-      light: 0.42,
-      cut: fan(at(x), at(21), 17),
-      lead: 7,
-    })
-    cut(arch(at(x), at(24.3), at(2.9), at(4.4)), {
-      colors:
-        x < 16
-          ? ["#5a78a4", "#6684b0", "#506e9a"]
-          : ["#7ca0c0", "#8cb0cc", "#6e94b6"],
-      light: 0.7,
-      unlit: 0.42,
-      shines: true,
-      cut: x < 16 ? strips(1.2, 32) : shards(58, 5),
-      lead: 5,
-      inner: 3,
-    })
-  }
-}
-
 const balconies = (cut: Cutter) => {
   const wood = { ...WOOD, light: 0.54 }
   for (const [from, to, y] of [
@@ -254,23 +187,10 @@ const house = (cut: Cutter) => {
 }
 
 export const twoStairs: Character = {
-  hues: {
-    wall: ["#2a4a6c", "#305276", "#264264"],
-    column: ["#6a6884"],
-    niche: ["#3a5a80"],
-    deep: ["#182c48"],
-  },
-  stone: ["#58505c", "#625a68", "#4c4652", "#6c6472"],
-  window: null,
+  isOpenAir: true,
   shine: { x: at(16), y: at(6) },
   sun: { x: at(16), y: -420 },
-  hasNave: false,
-  hasLamps: false,
-  hasSlabs: false,
-  hasRoses: false,
   back: waking((cut) => {
-    parlour(cut)
-    windows(cut)
     balconies(cut)
     garden(cut)
     // A jackdaw's nest hangs under the eaves, by two cords.
