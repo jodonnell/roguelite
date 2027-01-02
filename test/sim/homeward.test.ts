@@ -17,7 +17,7 @@ import type { Input } from "@/src/sim/input"
 import { parts } from "@/src/sim/parts"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
-import { comeInto, newRun, play } from "./play"
+import { comeInto, newRun, play, pressUp } from "./play"
 
 const SEEDS = Array.from({ length: 12 }, (_, seed) => seed + 1)
 const everywhere = parts.flatMap((_, part) =>
@@ -147,7 +147,7 @@ const beforeOne = (seed = 1): Run => {
   return run
 }
 const isRiding = ({ homeward }: Run) => homeward.ride !== null
-const getIn = (run: Run) => play(run, { up: true }, 1)
+const getIn = (run: Run) => pressUp(run)
 
 describe("the way home", () => {
   it("is taken with the key that takes things up, by whoever stays in it", () => {
@@ -208,7 +208,7 @@ describe("the way home", () => {
     expect(isRiding(run)).toBe(false)
     const other = beforeOne()
     play(other, { jump: true }, 6)
-    play(other, { up: true, jump: true }, 1)
+    pressUp(other, { jump: true })
     expect(isRiding(other)).toBe(false)
   })
 
@@ -263,7 +263,7 @@ describe("the way home", () => {
   it("isn't left by a key that was still held on getting in", () => {
     const run = beforeOne()
     play(run, { right: true }, 1)
-    play(run, { right: true, up: true }, 1)
+    pressUp(run, { right: true })
     expect(isRiding(run)).toBe(true)
     play(run, { right: true }, 20)
     expect(isRiding(run)).toBe(true)

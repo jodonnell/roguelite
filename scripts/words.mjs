@@ -18,11 +18,9 @@ const MOST_WORDS = 12
 
 /** What is told with a picture of the hero, and only as text within the code. */
 const PAGES = [
-  "src/draw/wild/hints.ts",
   "src/draw/lessons.ts",
   "src/draw/keyWords.ts",
   "src/draw/gifts.ts",
-  "src/draw/foes/steam.ts",
   "src/draw/siege.ts",
   "src/draw/seller.ts",
   "src/draw/homeward.ts",

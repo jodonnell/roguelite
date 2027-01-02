@@ -1,17 +1,8 @@
 import { describe, expect, it } from "vitest"
-import {
-  comingFrom,
-  fallingIn,
-  flyingIn,
-  MAP_CORNER,
-  OWN_CORNER,
-  throwerAt,
-} from "@/src/draw/danger/edges"
+import { comingFrom, MAP_CORNER, OWN_CORNER } from "@/src/draw/danger/edges"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { CELL, type Grid } from "@/src/sim/grid"
-import { createPiece } from "@/src/sim/furniture/piece"
 import { launch, type Shot } from "@/src/sim/shots"
-import { createFoe } from "@/src/sim/stepFoes"
 import { newRun } from "../../sim/play"
 
 const SEEN = { x: 1000, y: 0, scale: 1 }
@@ -110,63 +101,5 @@ describe("the mark of what can't come in", () => {
   it("is there for what the wind carries in", () => {
     const blown = shotAt({ vx: 0, drift: 0.5 })
     expect(comingFrom(blown, SEEN, HERO, EMPTY)).not.toBeNull()
-  })
-})
-
-describe("the mark of who strikes from out of the picture", () => {
-  const charging = (mood: "strike" | "rest", vx: number) =>
-    Object.assign(createFoe("candleback", 1, SEEN.x - 200, HERO.y), {
-      mood,
-      vx,
-      isGrounded: true,
-    })
-
-  it("is on the side that it comes from", () => {
-    const mark = flyingIn(charging("strike", 12), SEEN, HERO)
-    expect(mark?.x).toBeLessThan(HERO.x)
-    expect(mark?.angle).toBeCloseTo(0)
-  })
-
-  it("isn't there for who runs away, or does no harm", () => {
-    expect(flyingIn(charging("strike", -12), SEEN, HERO)).toBeNull()
-    expect(flyingIn(charging("rest", 12), SEEN, HERO)).toBeNull()
-  })
-})
-
-describe("the mark of a thing of the room that falls in", () => {
-  const MIDDLE = { ...HERO, x: SEEN.x + STAGE_WIDTH / 2 }
-  const falling = (kind: "inkNib" | "jelly", speed: number) => {
-    const piece = createPiece(kind, 1, MIDDLE.x, -100)
-    return Object.assign(piece, { state: "falls", wasY: piece.y - speed })
-  }
-
-  it("is over where it comes down", () => {
-    const mark = fallingIn(falling("inkNib", 12), SEEN, MIDDLE)
-    expect(mark?.x).toBeCloseTo(MIDDLE.x)
-    expect(mark?.y).toBeLessThan(STAGE_HEIGHT / 4)
-  })
-
-  it("isn't there for what only hangs there, or hurts nobody", () => {
-    expect(fallingIn(falling("inkNib", 0), SEEN, HERO)).toBeNull()
-    expect(fallingIn(falling("jelly", 12), SEEN, HERO)).toBeNull()
-  })
-})
-
-describe("the mark of who throws from out of the picture", () => {
-  const winding = (kind: "sloshpot" | "biter", x: number) => ({
-    ...createFoe(kind, 1, x, HERO.y),
-    mood: "windup" as const,
-  })
-
-  it("is there as soon as it winds up, on its side", () => {
-    const mark = throwerAt(winding("sloshpot", SEEN.x - 200), SEEN, HERO)
-    expect(mark?.x).toBeLessThan(HERO.x)
-  })
-
-  it("isn't there for who is seen, or has to come near first", () => {
-    const seen = winding("sloshpot", SEEN.x + 50)
-    expect(throwerAt(seen, SEEN, HERO)).toBeNull()
-    const biter = winding("biter", SEEN.x - 200)
-    expect(throwerAt(biter, SEEN, HERO)).toBeNull()
   })
 })

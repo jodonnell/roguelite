@@ -1,3 +1,4 @@
+import { looksUp } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 
 type Spot = Readonly<{ x: number; y: number }>
@@ -20,7 +21,7 @@ export const asksIn = (
   { x, y }: Spot,
   { width }: Readonly<{ width: number }>,
 ) =>
-  hero.held.up &&
+  looksUp(hero) &&
   hero.isGrounded &&
   hero.move === "free" &&
   Math.abs(hero.x - x) < width / 2 &&

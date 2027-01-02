@@ -1,5 +1,5 @@
 import { breath, creak, flap, jingle, squeak } from "../materials"
-import { noise, tone } from "../synth"
+import { noise, slower, tone } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** The rival heir in a nightshirt of hot air: he leaks, and he counts. */
@@ -9,7 +9,8 @@ export const cousin: Partial<FoeVoice> = {
     squeak(synth, { from: 520, to: 430, attack: 0.1, length: 0.2, loud: 0.05 })
     if (isLaden) jingle(synth, 3, 0.05)
   },
-  windup(synth) {
+  windup(quick) {
+    const synth = slower(quick, 1.15)
     // A net goes round over his head, and round again.
     for (const [i, after] of [0, 0.21, 0.38].entries()) {
       const round = { after, attack: 0.09, length: 0.08 }

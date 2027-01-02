@@ -1,7 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isHung, RIM_HANGING } from "@/src/sim/foes/hatboa"
-import type { PairName } from "@/src/sim/pairs"
 import { chickHeight, PASSES } from "@/src/sim/pairs/doubles"
 import { marksOf } from "@/src/sim/pairs/fitting"
 import { floorUnder } from "@/src/sim/finds/harm"
@@ -100,17 +99,6 @@ const drawStars = (g: Graphics, at: Place, wide: number, turn: number) => {
       .fill(i ? GOLD : "#fff6c0")
       .stroke({ color: INK, width: 2.5, join: "round" })
   }
-}
-
-/** Of two that carry one another, or move together, only one shows the warning. */
-const ONE_WARNS: Readonly<Record<"lead" | "mate", readonly PairName[]>> = {
-  lead: ["airMail", "hungHat", "doubles"],
-  mate: ["bellwether", "fitting", "skittles"],
-}
-export const isWarnedBy = ({ bond }: Foe) => {
-  if (!bond) return true
-  if (ONE_WARNS.lead.includes(bond.pair)) return bond.isLead
-  return !ONE_WARNS.mate.includes(bond.pair) || !bond.isLead
 }
 
 const TURNS_STEPS = 22

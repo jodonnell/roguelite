@@ -21,7 +21,7 @@ const SWEEPS_FROM = 460
 /** It sweeps only at a hero that is about as high as it is. */
 const LEVEL = 70
 const IDLE_STEPS = 50
-const WINDUP_STEPS = 38
+const WINDUP_STEPS = 44
 export const SWEEP_SPEED = 13
 const SWEEP_STEPS = 52
 const REST_STEPS = 46
