@@ -1,15 +1,14 @@
-import { bricks, fan, strips } from "../cuts"
+import { fan, strips } from "../cuts"
 import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { at, beam, cells, level, range, slab, upright } from "./tools"
 
-// Plum and violet: velvet may be red anywhere but in a hall, where red is danger.
-const CASE = ["#543c62", "#60466e", "#483456"]
+const CASE = ["#22356e", "#283e7c", "#1e2f62"]
 const GILT = ["#d8a850", "#e4b862", "#c89844"]
 const TIN = [
   ["#8ca4cc", "#9cb2d6", "#7c94be"],
-  ["#a894c8", "#b6a4d2", "#9884ba"],
+  ["#7e9ad2", "#8ca8dc", "#7088c0"],
   ["#88b4bc", "#98c2c8", "#78a4ae"],
 ]
 
@@ -109,7 +108,7 @@ const rank = (cut: Cutter, side: 1 | -1) => {
   })
   for (const far of [2.9, 6.8]) {
     cut(ellipse(at(to(far)), at(14.1), 78, 78, 16), {
-      colors: ["#6c5080", "#785a8c"],
+      colors: ["#2e4a8c", "#365498"],
       light: 0.44,
       cut: fan(at(to(far)), at(14.1), 8, [24, 52]),
     })
@@ -119,11 +118,12 @@ const rank = (cut: Cutter, side: 1 | -1) => {
 /** Where the organ stood that the two of them come from. */
 export const organLoft: Character = {
   hues: {
-    wall: ["#33264e", "#3a2c56", "#2d2246", "#42325e"],
-    column: ["#5e4a78", "#685482"],
-    niche: ["#4c3c66", "#56446e"],
-    deep: ["#211834", "#281e3c"],
+    wall: ["#1a2a62", "#1e306c", "#182658"],
+    column: ["#2c4690", "#304c98"],
+    niche: ["#22387c", "#283f86"],
+    deep: ["#0e1740", "#101a48"],
   },
+  stone: ["#111a48", "#141f52", "#0f1740"],
   hasNave: false,
   back(cut) {
     // Only beside the great window
@@ -132,10 +132,10 @@ export const organLoft: Character = {
       [23.1, 31],
     ]) {
       slab(cut, [left, 1, right, 16], {
-        colors: ["#352850", "#3d2e58", "#2e2448"],
+        colors: ["#1c2f6c", "#223878", "#192a60"],
         light: 0.4,
         unlit: 0.72,
-        cut: bricks(120, 160, 5),
+        cut: upright(64),
         inner: 2,
       })
     }
@@ -165,7 +165,7 @@ export const organLoft: Character = {
           9,
         ),
         {
-          colors: ["#56429a", "#4b3a8a", "#6250a8"],
+          colors: ["#1f7a50", "#258a5c", "#1b6c48"],
           light: 0.44,
           cut: strips(way * 0.7, 54),
           lead: 6,
