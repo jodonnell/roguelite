@@ -163,10 +163,11 @@ const CLIMBS = 17
 /** It leans back for so long, and one step longer for each thing on the boat. */
 const HEAVE_STEPS = 3
 const HEAVES_BACK = 26
+const HEAVES_DOWN = 20
 /** What a throw does, by how much was on the boat: one thing, two, or all three. */
 export const HEFTS = [0.5, 0.9, 1.3] as const
 /** So much more than its body it hits, as it is drawn larger too. */
-const GRAZES = [8, 14, 22] as const
+const GRAZES = [10, 18, 28] as const
 const HEAVY_FREEZE = 9
 const TOSS_STEPS = 80
 const HOP = -11
@@ -378,17 +379,22 @@ const surface = (state: AnglerKnack, run: Run) => {
   tell(run, "surface", 0.3, hero)
   const box = { left: x - aside, right: x + aside, top: y - high, bottom: y }
   const own = ownStats(run)
-  const isMet = run.rooms[run.at].foes.some(
-    (foe) =>
-      !isAway(state, foe) && boxesOf(foe).some((one) => overlaps(box, one)),
-  )
+  const far = (foe: Foe) => Math.abs(foe.x - x)
+  const [met] = run.rooms[run.at].foes
+    .filter(
+      (foe) =>
+        !isAway(state, foe) && boxesOf(foe).some((one) => overlaps(box, one)),
+    )
+    .toSorted((a, b) => far(a) - far(b))
+  // It looks at whom it has come up under, to throw there next.
+  if (met && met.x !== x) hero.facing = met.x < x ? -1 : 1
   state.isSurfacing = true
   hitIn(run, box, () => own.damage * damage, {
     kind: "knack",
     pushTo: () => own.push * push,
   })
   // Who is too heavy, or guards itself, stays where it is.
-  if (isMet && state.isSurfacing && state.boat.length < MOST_ON_BOAT) {
+  if (met && state.isSurfacing && state.boat.length < MOST_ON_BOAT) {
     bringUp(state, run, x)
   }
   state.isSurfacing = false
@@ -551,12 +557,14 @@ const throwOff = (
 }
 
 /** It leans back with the load, which is seen, and throws from there. */
-const startHeave = (state: AnglerKnack, { hero }: Run) => {
+const startHeave = (state: AnglerKnack, run: Run) => {
+  const { hero } = run
   hero.attackWait = 0
   turn(hero)
   state.aim = hero.held.down ? "down" : hero.held.up ? "up" : "ahead"
   startMove(hero, "knack")
   setPhase(state, "heave")
+  tell(run, "heave", 0, hero)
 }
 
 const throwLoad = (state: AnglerKnack, run: Run) => {
@@ -630,6 +638,7 @@ const lunge = (load: Load) => {
 const carry = (state: AnglerKnack, run: Run) => {
   const { hero } = run
   let high = state.phase === "dive" ? BOAT_AFLOAT : BOAT_HEIGHT
+  if (state.phase === "heave") high -= HEAVES_DOWN
   let place = 0
   const stays = isCrew(state, run)
   // It is swung back first, the top the farthest.

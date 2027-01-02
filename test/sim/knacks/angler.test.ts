@@ -279,6 +279,18 @@ describe("diving", () => {
     expect(boatOf(run)).toEqual([MOAT[0]])
   })
 
+  it("looks at who it has come up under, and so throws at it", () => {
+    const run = start()
+    const foe = still(run, "tollcrab", 4)
+    play(run, { right: true, dash: true }, 1)
+    playUntil(run, ({ hero }) => hero.x > foe.x + 20, { dash: true })
+    playUntil(run, isFree)
+    expect(run.hero.facing).toBe(-1)
+    const { health } = foe
+    toss(run)
+    expect(foe.health).toBeLessThan(health)
+  })
+
   it("brings something up under one that guards itself as well", () => {
     const run = start()
     const foe = still(run, "buttress", 3)
