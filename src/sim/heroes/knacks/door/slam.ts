@@ -56,7 +56,7 @@ export const stepSlam = (state: DoorwardKnack, run: Run, door: Door) => {
   if (steps === 0) {
     // Who is behind it already isn't hit once more.
     slam.struck.push(...state.kept.map(({ foe }) => foe))
-    tell(run, kind === "revolving" ? "spin" : "slam", 0.2, door)
+    tell(run, kind === "revolving" ? "spin" : "slam", 0.35, door)
     if (kind === "hatch") flingHim(state, run, door)
     pressPan(run, door)
   }

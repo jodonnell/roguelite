@@ -10,8 +10,8 @@ import { kindOfDoor } from "./kind"
  * no blade stops. So he can stand behind it where others have to jump.
  */
 
-const HALF = 36
-const HEIGHT = 128
+const HALF = 42
+const HEIGHT = 150
 /** It stops little when it lies on the floor. */
 const HATCH_HEIGHT = 16
 
