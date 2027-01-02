@@ -375,6 +375,8 @@ export const stepsLeft = (foe: Foe): number =>
 /** Whether his hat jumps now. Each of his blows comes just as long after it. */
 const isHiccup = (foe: Foe): boolean => {
   const { mood, attack, moodSteps } = foe
+  // Under his umbrella he is at ease, as the blows are hers.
+  if (attack === "umbrella") return false
   if (mood === "windup") return Math.ceil(stepsLeft(foe)) === HICCUP_STEPS
   const isPumping = mood === "strike" && attack === "chord"
   const toNext = PUMPS_APART - (moodSteps % PUMPS_APART)

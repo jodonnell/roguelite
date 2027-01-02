@@ -117,7 +117,7 @@ const wornOut = (sinks = 0): readonly Act[] => [
     mouth: "pant",
   },
   {
-    from: -20,
+    from: -15,
     pose: { ...STANDS, ...brows(0.2, 2), ...whiskers(0.25) },
     steps: 14,
     ease: overshoot,
@@ -206,7 +206,7 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
       },
       steps: 20,
       ease: swingOver,
-      shape: { tall: 0.5, bend: -1.05, lean: -0.24, x: 8 },
+      shape: { tall: 0.3, bend: -0.62, lean: -0.12, x: 5 },
       pull: 0.09,
       calms: 0.78,
       eyes: "cross",
@@ -222,9 +222,9 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
         nozzle: { turn: -0.25, wide: -0.26 },
         face: { turn: 0.55, x: 8 },
       },
-      steps: 30,
-      shape: { tall: 0.56, bend: -1.28, lean: -0.3, x: 14 },
-      pull: 0.05,
+      steps: 22,
+      shape: { tall: 0.58, bend: -1.34, lean: -0.32, x: 12 },
+      pull: 0.045,
       calms: 0.8,
       eyes: "cross",
       mouth: "grit",
@@ -241,7 +241,7 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
       },
       steps: 4,
       ease: overshoot,
-      shape: { tall: 0.62, bend: -1.42, lean: -0.34, x: 12 },
+      shape: { tall: 0.68, bend: -1.55, lean: -0.37, x: 14 },
       pull: 0.2,
       eyes: "angry",
       mouth: "grit",
@@ -358,11 +358,11 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
     {
       from: -26,
       pose: {
-        ...arms(1.8, 0.2, 1.8, 0.2),
-        ...brows(-0.15, -16),
-        ...cheeks(0.85),
-        ...whiskers(0.35),
-        nozzle: { turn: -0.62, tall: 0.4 },
+        ...arms(1.8, 0.2, 1.25, 0.2),
+        ...brows(-0.15, -18),
+        ...cheeks(0.7),
+        ...whiskers(0.2),
+        nozzle: { turn: -0.45, tall: 0.4 },
       },
       steps: 20,
       shape: { tall: 0.98, wide: 0.28, bend: -0.5, lean: -0.09 },
@@ -373,11 +373,11 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
     {
       from: -HICCUP_STEPS,
       pose: {
-        ...arms(2.1, 0.4, 2.1, 0.4),
-        ...brows(0.1, -18),
-        ...cheeks(1.05),
+        ...arms(2.1, 0.4, 1.15, 0.1),
+        ...brows(0.1, -22),
+        ...cheeks(0.85),
         ...BRISTLES,
-        nozzle: { turn: -0.7, tall: 0.5 },
+        nozzle: { turn: -0.5, tall: 0.5 },
       },
       steps: 4,
       ease: overshoot,
@@ -396,7 +396,7 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
         ...brows(0.4, 5),
         ...cheeks(-0.4),
         ...whiskers(0.9, 0.2),
-        nozzle: { wide: 0.5, tall: 0.2, x: 10 },
+        nozzle: { wide: 0.5, tall: 0.2, x: 10, turn: -0.55 },
       },
       steps: 3,
       shape: { tall: -0.5, bend: 0.7, lean: 0.14, x: 10 },
@@ -492,7 +492,7 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
       pose: {
         ...arms(2, 0.9, 2, 0.9, -0.1),
         ...brows(0.4, 4),
-        ...cheeks(0.7),
+        ...cheeks(0.35),
         ...whiskers(1, 0.2),
         nozzle: { wide: 0.3, tall: 0.15 },
       },
@@ -517,16 +517,30 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
       mouth: "pant",
     },
     {
-      from: 42,
+      from: 40,
+      pose: {
+        ...arms(2.7, 0.3, 2.7, 0.3, 0.2),
+        ...brows(0.35, 2),
+        ...cheeks(0.1),
+      },
+      steps: 10,
+      shape: { tall: 0.24, wide: -0.08, bend: 0.14 },
+      pull: 0.2,
+      calms: 0.64,
+      eyes: "shut",
+      mouth: "grit",
+    },
+    {
+      from: 57,
       pose: {
         ...arms(2.9, 0.15, 2.9, 0.15, 0.6),
         ...brows(0.35, 1),
         ...cheeks(0.35),
       },
-      steps: 24,
-      shape: { tall: 0.94, wide: -0.18 },
-      pull: 0.05,
-      calms: 0.76,
+      steps: 12,
+      shape: { tall: 0.9, wide: -0.17, bend: -0.1 },
+      pull: 0.12,
+      calms: 0.72,
       eyes: "cross",
       mouth: "grit",
     },
@@ -711,7 +725,7 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
       pose: {
         ...arms(1.9, 0.9, 1.9, 0.9),
         ...brows(0.4, 5),
-        ...cheeks(0.6),
+        ...cheeks(0.4),
         ...whiskers(0.2),
         nozzle: { turn: 0.15, wide: -0.2 },
         backBoot: { x: -18 },
@@ -727,8 +741,8 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
       from: -HICCUP_STEPS,
       pose: {
         ...arms(2.1, 0.8, 2.1, 0.8),
-        ...brows(0, -8),
-        ...cheeks(1),
+        ...brows(0, -12),
+        ...cheeks(0.6),
         ...BRISTLES,
         backBoot: { x: -24 },
         frontBoot: { x: 24 },
@@ -888,6 +902,20 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
       mouth: "small",
     },
     {
+      from: 17,
+      pose: {
+        ...arms(1.2, 0.6, 1.5, 0.4),
+        ...brows(0.35, 3),
+        ...cheeks(0.35),
+        nozzle: { turn: -0.3 },
+      },
+      steps: 7,
+      shape: { tall: -0.1, bend: -0.3, lean: -0.24, x: -12 },
+      pull: 0.24,
+      eyes: "shut",
+      mouth: "grit",
+    },
+    {
       from: -HICCUP_STEPS,
       pose: { ...arms(0.8, 0.6, 1.3, 0.4), ...brows(0.3, 2), ...BRISTLES },
       steps: 4,
@@ -947,6 +975,48 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
       ease: overshoot,
       shape: { tall: 0.16, bend: -0.2 },
       eyes: "idle",
+      mouth: "idle",
+    },
+    // It sticks, as it always does.
+    {
+      from: 14,
+      pose: {
+        ...arms(1.6, 1.6, 2, 0.9),
+        ...brows(0.35, 3),
+        ...cheeks(0.3),
+      },
+      steps: 7,
+      shape: { tall: -0.42, wide: 0.05, bend: 0.1 },
+      pull: 0.24,
+      eyes: "cross",
+      mouth: "grit",
+    },
+    {
+      from: 25,
+      pose: {
+        ...arms(1.5, 0.3, 2.5, 0.3, 0.2),
+        ...brows(-0.1, -14),
+        ...whiskers(0.5),
+        nozzle: { turn: -0.35 },
+      },
+      steps: 4,
+      shape: { tall: 0.42, bend: -0.15 },
+      pull: 0.4,
+      calms: 0.72,
+      eyes: "wide",
+      mouth: "shout",
+    },
+    {
+      from: 40,
+      pose: {
+        ...arms(0.6, -1.3, 2.4, 0.5),
+        ...brows(-0.15, -8),
+        ...whiskers(0.3),
+        nozzle: { turn: -0.35 },
+      },
+      steps: 10,
+      shape: { tall: 0.16, bend: -0.25 },
+      eyes: "shut",
       mouth: "idle",
     },
   ],
@@ -1102,6 +1172,21 @@ const ACTS: Readonly<Record<string, readonly Act[]>> = {
   ],
 }
 
+/** The rules let some rests begin half way through. He acts each of them from its start. */
+const rests = new WeakMap<Foe, { began: number; last: number }>()
+const sinceRest = (foe: Foe): number => {
+  const { mood, moodSteps } = foe
+  const known = rests.get(foe)
+  if (mood !== "rest") {
+    if (known) rests.delete(foe)
+    return moodSteps
+  }
+  const isNew = !known || moodSteps < known.last
+  const began = isNew ? Math.max(0, moodSteps - 1) : known.began
+  rests.set(foe, { began, last: moodSteps })
+  return moodSteps - began
+}
+
 const PUFFS_LAST = 20
 /** In what does something again and again, how long ago it last began. */
 const phaseOf = (foe: Foe): number => {
@@ -1116,6 +1201,9 @@ const phaseOf = (foe: Foe): number => {
       return moodSteps % BUMP_EVERY
     case "strike pogo":
       return isGrounded ? Math.min(12, Math.max(0, aimY)) : vy < 0 ? 20 : 40
+    case "rest barge":
+    case "rest flop":
+      return sinceRest(foe)
   }
   return moodSteps
 }

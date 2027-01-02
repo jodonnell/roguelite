@@ -290,10 +290,21 @@ const EYES = {
 } as const
 const HARMLESS = { ...EYES, isHarmless: true } as const
 
+/** Pressed shut: pale lids, as his leather is too dark for a line to be seen on it. */
+const shut: Glass = EYES.at.flatMap(([x, y]): Glass => [
+  disc(x, y, 18, 14, PINK, { light: 0.95, outer: 4.5 }),
+  {
+    points: limb([x - 14, y + 1, x, y + 8, x + 14, y + 1], [3, 5, 3]),
+    colors: [NIGHT],
+    light: 0.5,
+    outer: 2,
+  },
+])
+
 export type EyeLook = keyof typeof eyeLooks
 export const eyeLooks = {
   idle: eyes(EYES, "calm"),
-  shut: eyes(EYES, "shut"),
+  shut,
   wide: eyes(HARMLESS, "wide"),
   // In the color of a lamp, until he comes.
   cross: eyes(HARMLESS, "angry"),

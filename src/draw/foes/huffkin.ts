@@ -1,5 +1,5 @@
 import type { Foe } from "@/src/sim/foes/foe"
-import { huffkin as rules } from "@/src/sim/foes/huffkin"
+import { huffkin as rules, PUMPS_APART } from "@/src/sim/foes/huffkin"
 import type { FoeGlass } from "./figure"
 import {
   breathe,
@@ -67,6 +67,10 @@ const spineAt = (part: number, long: number, bend: number) => {
     turn,
   }
 }
+
+/** How far round the rope is that he turns. */
+const roundOf = ({ moodSteps, aimY }: Foe) =>
+  (moodSteps / (aimY || 1)) * 2 * Math.PI
 
 /** From 0 up to 1 and down again, between these two times. */
 const bump = (time: number, from: number, to: number) => {
@@ -189,7 +193,22 @@ export const huffkin: FoeGlass = {
         }
       if (isDown(foe)) return { tall: Math.max(0, Math.sin(time * 0.24)) * 0.1 }
       if (isScraping)
-        return { lean: scrape * 0.05, bend: -scrape * 0.12, x: -scrape * 5 }
+        return { lean: scrape * 0.05, bend: -scrape * 0.17, x: -scrape * 6 }
+      // On one foot, and what it stands on is round.
+      if (isWarning && isUp) {
+        const wobble = Math.sin(moodSteps * 0.42) * Math.max(0, 46 - moodSteps)
+        return { lean: wobble * 0.009, bend: wobble * -0.014 }
+      }
+      if (look === "strike rope") {
+        const way = Math.sin(roundOf(foe))
+        return { tall: way * 0.13, bend: way * -0.16, lean: way * -0.05 }
+      }
+      if (look === "strike chord" && moodSteps % PUMPS_APART > 18) {
+        const pants = moodSteps % PUMPS_APART < 40
+        return {
+          tall: Math.sin(time * (pants ? 0.5 : 1.9)) * (pants ? 0.1 : 0.02),
+        }
+      }
       if (isWarning) return { tall: shiver * 0.02, bend: shiver * 0.02 }
       if (!isStill) return {}
       return {
@@ -291,7 +310,7 @@ export const huffkin: FoeGlass = {
           (isShouting
             ? shout * 0.4
             : look === "strike rope"
-              ? Math.sin(((moodSteps * 2) / (foe.aimY || 1)) * Math.PI) * 0.45
+              ? Math.sin(roundOf(foe)) * -0.45
               : Math.sin(time * 0.06) * 0.06) -
           tips * 2.3 -
           twirls * 0.9 +
