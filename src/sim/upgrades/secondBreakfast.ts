@@ -10,6 +10,7 @@ export const secondBreakfast: Upgrade = {
   levels: 6,
   cost: 280,
   growth: 1.35,
+  needs: { type: "before", level: 1 },
   change(stats, level) {
     stats.health += 20 * level
   },

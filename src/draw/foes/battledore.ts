@@ -15,13 +15,16 @@ import { chick } from "./chick"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 
+const LACQUER = "#1b93a8"
+const LACQUER_LIGHT = "#8cf4e0"
+const LACQUER_DEEP = "#141c6a"
 const WOOD = "#d8742a"
 const WOOD_LIGHT = "#ffd070"
 const WOOD_DEEP = "#6a1e44"
-const VELLUM = "#f6dc9c"
+const VELLUM = "#f0c474"
 const VELLUM_LIGHT = "#fffbd8"
-const VELLUM_DEEP = "#b06a5a"
-const TEAL = "#2a9aae"
+const VELLUM_DEEP = "#8a2c5c"
+const TEAL = "#17839a"
 const TEAL_LIGHT = "#a8f4e0"
 const TEAL_DEEP = "#1c2c7c"
 const NIGHT = "#1a0a2c"
@@ -70,10 +73,10 @@ const NET = 40
 /** Its strings, from edge to edge. */
 const strings: Stroke[] = [
   ...between([-32, -46, -32, 46], [32, -46, 32, 46], 5, (points) =>
-    line(points, 2.4, { width: [2.4], paint: "#a8603a", strength: 0.75 }),
+    line(points, 2.4, { width: [2.4], paint: "#8a3a34", strength: 0.7 }),
   ),
   ...between([-NET, -34, NET, -34], [-NET, 38, NET, 38], 6, (points) =>
-    line(points, 2.4, { width: [2.4], paint: "#a8603a", strength: 0.75 }),
+    line(points, 2.4, { width: [2.4], paint: "#8a3a34", strength: 0.7 }),
   ),
 ]
 
@@ -187,19 +190,19 @@ export const battledore: FoeGlass = {
         },
         {
           points: ellipse(0, 0, 53, 59, 28),
-          colors: [WOOD],
-          light: 1.25,
+          colors: [LACQUER],
+          light: 1.35,
           outer: 6,
           painted: {
-            deep: WOOD_DEEP,
-            high: WOOD_LIGHT,
+            deep: LACQUER_DEEP,
+            high: LACQUER_LIGHT,
             round: 13,
             strokes: [
               line(ring(0, 0, 49, 55, 1.9, 4.3), 2, { strength: 0.55 }),
               line(ring(0, 0, 48, 54, 5, 7.4), 2, { strength: 0.45 }),
               // Where each string comes out.
               ...along(ring(0, 0, 47, 53), 18, (x, y) =>
-                spot(round(x, y, 2), "ink", { strength: 0.8 }),
+                spot(round(x, y, 2.6), "#ffd878", { strength: 0.95 }),
               ),
             ],
           },
@@ -208,12 +211,11 @@ export const battledore: FoeGlass = {
           points: ellipse(0, 0, NET, 46, 24),
           colors: [VELLUM],
           outer: 4.4,
-          light: 1.4,
+          light: 1.36,
           painted: {
             deep: VELLUM_DEEP,
             high: VELLUM_LIGHT,
-            round: 16,
-            relief: 0.7,
+            round: 30,
             strokes: [
               ...strings,
               wash(ring(0, 0, 38, 44, 2.6, 5), 9, 0.45),

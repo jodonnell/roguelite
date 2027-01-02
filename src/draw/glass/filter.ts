@@ -23,7 +23,7 @@ export type Light = Readonly<{
 }>
 
 /** How many lights there are at most. */
-export const LIGHTS: Readonly<Record<Quality, number>> = { full: 6, simple: 2 }
+export const LIGHTS: Readonly<Record<Quality, number>> = { full: 6, simple: 3 }
 /** How high the lights are over the glass. */
 export const LIGHT_HEIGHT = 64
 

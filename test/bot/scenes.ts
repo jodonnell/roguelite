@@ -81,7 +81,7 @@ const crowded = (): Run => {
 /** The hunter is called into the third room of a castle. */
 const hunted = (): Run => {
   const run = newRun(0, 5)
-  const at = run.castle.rooms.findIndex(({ away }) => away === 2)
+  const at = run.castle.rooms.findIndex(({ away }) => away >= 2)
   enterRoom(run, at, run.castle.rooms[at].exits[0].door)
   const { x, y } = run.hero
   callHunter(run, { x, y } as Parameters<typeof callHunter>[1])

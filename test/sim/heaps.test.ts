@@ -43,7 +43,7 @@ describe("the purse of whoever falls", () => {
   })
 
   it("takes what more gets home from the lucky one, and not from the hunter", () => {
-    const run = newRun({ stats: statsOf(newRun().heir, { deepPurse: 5 }) })
+    const run = newRun({ stats: statsOf(newRun().heir, { deepPurse: 3 }) })
     const legacy = fall(BITER, 400, run)
     expect([legacy.gold, legacy.luck.gold, legacy.hoard.gold]).toEqual([
       200, 100, 100,

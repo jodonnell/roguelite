@@ -114,6 +114,7 @@ export const lostSong: Character = {
   },
   stone: ["#35304c", "#3d3756", "#2e2a44", "#473f5c"],
   window: null,
+  windowsAt: [{ x: 18, y: 13 }],
   shine: { x: at(ROSE.x), y: at(ROSE.y) },
   sun: { x: at(ROSE.x), y: -260 },
   hasNave: false,

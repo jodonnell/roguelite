@@ -94,39 +94,140 @@ const pile = (
     })
   })
 
-/** Its chair is still warm. The blanket is on the floor. */
+const MOSS = ["#62a044", "#70ac4c", "#54923e"]
+const byChair = glow(LAMP.x + 4, LAMP.y + 2, 13, 0.34, 0.66)
+
+/** Its chair is still warm. Its spectacles and its book are on the arms. */
 const armchair = (cut: Cutter) => {
   const velvet = {
-    colors: ["#3c5a80", "#446488", "#365278"],
-    light: byLamp,
-    unlit: 0.62,
-    lead: 6,
+    colors: MOSS,
+    light: byChair,
+    unlit: 0.36,
+    isSoft: true,
+    lead: 7,
   }
+  // The back, with wings to lean one's head on, pleated toward its buttons
   cut(
-    cells(50, 34, 49.6, 25, 51, 22.2, 55, 21.4, 59.4, 22.4, 60.6, 26, 60, 34),
+    cells(
+      49.6,
+      34,
+      49.4,
+      27,
+      48.6,
+      24.4,
+      49.8,
+      22.2,
+      52,
+      21.6,
+      55,
+      21.2,
+      58,
+      21.6,
+      60.2,
+      22.2,
+      61.4,
+      24.4,
+      60.6,
+      27,
+      60.4,
+      34,
+    ),
+    { ...velvet, colors: ["#488a3c", "#529444"], cut: fan(at(55), at(33), 20) },
+  )
+  cut(
+    cells(51.2, 32, 51, 25, 52.2, 22.9, 55, 22.3, 57.8, 22.9, 59, 25, 58.8, 32),
     {
       ...velvet,
-      isSoft: true,
-      cut: shards(150, 5),
+      cut: (x, y) =>
+        Math.floor((x + y * 1.1) / 104) * 90 + Math.floor((x - y * 1.1) / 104),
+      inner: 3.4,
     },
   )
-  cut(cells(47.4, 34, 47, 29.4, 48.4, 28, 50.6, 28.8, 51, 34), {
+  for (const [x, y] of [
+    [53, 24.6],
+    [55, 24.6],
+    [57, 24.6],
+    [54, 26.5],
+    [56, 26.5],
+    [53, 28.4],
+    [55, 28.4],
+    [57, 28.4],
+  ]) {
+    cut(ellipse(at(x), at(y), 8), {
+      colors: ["#e0b060"],
+      light: 0.6,
+      shines: true,
+      lead: 4,
+    })
+  }
+  // A cloth for its head
+  cut(
+    cells(53, 22.2, 57, 22.2, 57.2, 24, 56, 24.6, 55, 24, 54, 24.6, 52.8, 24),
+    {
+      colors: ["#d8c8b0", "#e0d2bc"],
+      light: byChair,
+      unlit: 0.24,
+      shines: true,
+      cut: fan(at(55), at(20), 30),
+      lead: 4.6,
+    },
+  )
+  cut(cells(50.4, 34, 50.6, 30.9, 55, 30.2, 59.4, 30.9, 59.6, 34), {
     ...velvet,
-    colors: ["#48688e", "#507094"],
-    isSoft: true,
-    cut: fan(at(48.8), at(29.6), 9, [at(0.7)]),
+    colors: ["#70ac4c", "#7cb656"],
+    cut: (_, y) => (y > at(32.4) ? 1 : 0),
   })
-  cut(cells(50.6, 34, 50.8, 30.6, 55, 30, 59, 30.6, 59, 34), {
-    ...velvet,
-    colors: ["#4c6c92", "#446488"],
-    cut: upright(130),
-  })
-  cut(cells(58.6, 34, 58.4, 28.8, 60, 27.8, 61.8, 29, 62, 34), {
-    ...velvet,
-    colors: ["#48688e", "#507094"],
-    isSoft: true,
-    cut: fan(at(60.2), at(29.4), 9, [at(0.7)]),
-  })
+  for (const x of [49, 61]) {
+    cut(
+      cells(x - 1.5, 34, x - 1.7, 29.4, x, 27.9, x + 1.7, 29.4, x + 1.5, 34),
+      {
+        ...velvet,
+        cut: fan(at(x), at(29.6), 9, [at(0.7)]),
+      },
+    )
+  }
+  const wire = {
+    colors: ["#e0b060"],
+    light: 0.56,
+    unlit: 0.3,
+    shines: true,
+    lead: 3,
+  }
+  for (const x of [48.1, 49.9]) {
+    cut(ellipse(at(x), at(27.5), at(0.78), at(0.62)), wire)
+    cut(ellipse(at(x), at(27.5), at(0.6), at(0.46)), {
+      colors: ["#a8d4e0"],
+      light: 0.7,
+      unlit: 0.24,
+      shines: true,
+      lead: 3,
+    })
+  }
+  beam(cut, [48.8, 27.4, 49.2, 27.4], 4, wire)
+  // The book lies on its face, to keep the page.
+  for (const side of [-1, 1]) {
+    for (const [far, down, colors] of [
+      [1.75, 0.5, ["#d8c8b0"]],
+      [1.9, 0, ["#b0608c", "#bc6c94"]],
+    ] as const) {
+      const [mid, end] = [61 + side * far * 0.6, 61 + side * far]
+      cut(
+        cells(
+          61,
+          26.6 + down,
+          mid,
+          26.8 + down,
+          end,
+          27.9 + down,
+          end,
+          28.3 + down,
+          61,
+          27.3 + down,
+        ),
+        { colors, light: 0.56, shines: true, lead: 4 },
+      )
+    }
+  }
 }
 
 /** The reading lamp is on, as if for a minute. */
@@ -145,11 +246,10 @@ const lamp = (cut: Cutter) => {
     cut(
       cells(x - 2.4, y + 1, x - wide(34), 34, x + wide(34), 34, x + 2.4, y + 1),
       {
-        colors: ["#7e6c5c", "#8a7660", "#726258"],
+        colors: ["#6e6484", "#786c88", "#665e80"],
         light: glow(x, y, 10, 0.28, light),
         unlit: 0.62,
-        cut: shards(170, 9),
-
+        cut: fan(at(x), at(y - 5), 34),
         lead: 0,
         inner: 1.4,
       },
@@ -175,6 +275,12 @@ export const bookStairs: Character = {
   },
   stone: ["#2c2a4c", "#343052", "#282848", "#3a3454"],
   window: null,
+  windowsAt: [
+    { x: 4, y: 20.8 },
+    { x: 28, y: 7 },
+    { x: 28.2, y: 20.8 },
+    { x: 36, y: 27 },
+  ],
   shine: { x: at(LAMP.x), y: at(LAMP.y) },
   sun: { x: at(27), y: -420 },
   hasNave: false,
