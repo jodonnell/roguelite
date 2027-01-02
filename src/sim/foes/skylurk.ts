@@ -16,7 +16,7 @@ import { isDown, lieOn, stayDown } from "./liesOn"
 const WIDTH = 232
 const HEIGHT = 236
 /** So high it hangs over the floor of the hero: no jump gets there without its light. */
-const HOVER = 5.4 * CELL
+const HOVER = 5 * CELL
 /** Its cords are never shorter than this. */
 const LEAST_CORD = 6
 const NOTICES = 12 * CELL
@@ -57,7 +57,7 @@ const TOO_HEAVY = 4
 const BITE = 26
 
 /** Its open shutters stand out like wings, this far from its middle. */
-const WING = { from: 90, to: 204, top: 258, bottom: 14 }
+const WING = { from: 90, to: 204, top: 300, bottom: 14 }
 
 /** Over a door in the floor there is a row of platforms, so many rows from the end. */
 const HATCH = 2

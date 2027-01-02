@@ -11,8 +11,8 @@ const CORD = ["#e8d09c", "#a87848"]
 const BRASS = "#e39a35"
 /** Where its cords are tied to it, from its middle and from its top. */
 const EYELET = { x: 61, y: 62 }
-const LIGHT = "#9fd4ff"
-const LIGHTER = "#e2f4ff"
+const LIGHT = "#5a9cff"
+const LIGHTER = "#b4dcff"
 const DOWN = ["#ffffff", "#bfe8ff", "#ffe9b0"]
 const FEATHERS = 9
 const PANES = 4

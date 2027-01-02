@@ -12,7 +12,8 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { clamp } from "@/src/sim/between"
 import type { Foe } from "@/src/sim/foes/foe"
 import { FLINGS_AT, OPEN_AT, TELLS_AT } from "@/src/sim/foes/skylurk"
-import { creep, easeIn, easeOut, overshoot } from "../pose"
+import { isDown } from "@/src/sim/foes/liesOn"
+import { easeIn, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc, NO_LEAD } from "./pieces"
 
@@ -20,9 +21,9 @@ const PAINT = "#2f52b4"
 const PAINT_LIGHT = "#a4e0ff"
 const PAINT_DEEP = "#1c1058"
 /** What its shutters are like on their inner side, which the moon shines on. */
-const LINING = "#6c7cf0"
-const LINING_LIGHT = "#e8f6ff"
-const LINING_DEEP = "#3a1c98"
+const LINING = "#5a44c4"
+const LINING_LIGHT = "#c4b8ff"
+const LINING_DEEP = "#1e0f60"
 const COPPER = "#d9803a"
 const COPPER_LIGHT = "#ffd98a"
 const COPPER_DEEP = "#6a2446"
@@ -30,7 +31,7 @@ const SKY = "#24409c"
 const MOON = "#bfe8ff"
 const MOON_LIGHT = "#ffffff"
 const NIGHT = "#130d30"
-const CLOUD = "#3c4cb8"
+const CLOUD = "#5a5cd0"
 const GOLD = "#ffcf4a"
 const ROPE = "#e8d09c"
 
@@ -92,40 +93,41 @@ const pupil: Glass = [
   }),
 ]
 
-/** A bank of clouds that comes down over the moon, or up, from its edge at 0, 0. */
-const lid = (way: 1 | -1): Glass => [
-  {
-    points: [
-      -64, 20, -58, 4, -30, -3, 0, -5, 30, -3, 58, 4, 64, 20, 66, 62, 56, 92,
-      36, 98, 24, 112, 2, 122, -18, 110, -34, 112, -50, 96, -66, 84, -68, 50,
-    ].map((value, i) => (i % 2 ? value * way : value)),
-    colors: [CLOUD],
-    light: 1,
-    outer: 4.5,
-    painted: {
-      deep: PAINT_DEEP,
-      high: "#8aa8ff",
-      round: 18,
-      strokes: [
-        line(
-          [-58, 78, -44, 88, -32, 84].map((v, i) => (i % 2 ? v * way : v)),
-          4,
-          { paint: "light", strength: 0.5 },
-        ),
-        line(
-          [-10, 104, 6, 112, 22, 102].map((v, i) => (i % 2 ? v * way : v)),
-          4,
-          { paint: "light", strength: 0.5 },
-        ),
-        line(
-          [30, 86, 46, 88, 56, 74].map((v, i) => (i % 2 ? v * way : v)),
-          4,
-          { paint: "light", strength: 0.5 },
-        ),
-      ],
+/** A bank of clouds that comes down over half of the moon, or up, from its edge at 0, 0. */
+const lid = (way: 1 | -1): Glass => {
+  const turned = (points: readonly number[]) =>
+    points.map((value, i) => (i % 2 ? value * way : value))
+  return [
+    {
+      points: turned([
+        -50, 8, -28, -4, 0, -7, 28, -4, 50, 8, 62, 30, 58, 46, 42, 48, 32, 60,
+        12, 62, 2, 54, -14, 64, -32, 58, -40, 46, -58, 46, -62, 28,
+      ]),
+      colors: [CLOUD],
+      light: 1.1,
+      outer: 4.5,
+      painted: {
+        deep: "#3a2a98",
+        high: "#dfe4ff",
+        round: 13,
+        strokes: [
+          line(turned([-56, 36, -44, 40, -36, 34]), 5, {
+            paint: "light",
+            strength: 0.6,
+          }),
+          line(turned([-28, 50, -14, 56, -2, 46]), 5, {
+            paint: "light",
+            strength: 0.6,
+          }),
+          line(turned([12, 54, 28, 52, 36, 42]), 5, {
+            paint: "light",
+            strength: 0.6,
+          }),
+        ],
+      },
     },
-  },
-]
+  ]
+}
 
 const star = (x: number, y: number, size: number): Shape => ({
   points: [
@@ -153,11 +155,14 @@ const curveOf = (from: number, to: number, count: number, r: number) =>
   })
 const flat = (way: 1 | -1, points: readonly (readonly number[])[]) =>
   points.flatMap(([x, y]) => [x * way, y])
-const FANGS = [62, 40, 18, -4, -26, -48]
-const edgeOf = (way: 1 | -1, back: number, long = 12) =>
+/** Every so far down its edge there is a tooth, and the other's are in between. */
+const APART = 30
+const FANGS = [58, 28, -2, -32, -62]
+const LONG = 15
+const edgeOf = (way: 1 | -1) =>
   FANGS.flatMap((y) => [
-    [REACH + way * long - back, y + 11],
-    [REACH - way * long - back, y],
+    [REACH + way * LONG, y + APART / 2],
+    [REACH - way * LONG, y],
   ])
 
 /** The left one, or the right one. The hole in it is a part of its own. */
@@ -186,10 +191,10 @@ const shutter = (way: 1 | -1, isLining: boolean): Glass => {
   )
   return [
     {
-      points: flat(way, [...outer, ...edgeOf(way, 0)]),
+      points: flat(way, [...outer, ...edgeOf(way)]),
       colors: [isLining ? LINING : PAINT],
       isSharp: true,
-      light: isLining ? 1.25 : 1.1,
+      light: 1.1,
       outer: 5.5,
       inner: 3,
       cut: isLining
@@ -220,26 +225,27 @@ const shutter = (way: 1 | -1, isLining: boolean): Glass => {
   ]
 }
 
-/** What its shutters bite with: brass along their free edges. */
-const fangs = (way: 1 | -1, gleams: boolean): Glass => [
-  {
-    points: flat(way, [
-      [REACH - 13, -74],
-      ...[...edgeOf(way, 13, 9)].toReversed(),
-      [REACH - 13, 78],
-      ...edgeOf(way, -1, 13),
-    ]),
-    colors: [gleams ? "#fff0b0" : "#f0a848"],
-    isSharp: true,
-    light: gleams ? 1.7 : 1.25,
-    outer: 3.5,
-    painted: {
-      deep: gleams ? "#ffc050" : "#9a4a3a",
-      high: "#fff6c8",
-      round: 6,
-    },
-  },
-]
+/** What its shutters bite with: each tooth is shod with brass. */
+const fangs = (way: 1 | -1, gleams: boolean): Glass =>
+  FANGS.map((y) => {
+    const tip = way > 0 ? y + APART / 2 : y
+    return {
+      points: flat(way, [
+        [REACH - LONG + 1, tip - 11],
+        [REACH + LONG + 3, tip],
+        [REACH - LONG + 1, tip + 11],
+      ]),
+      colors: [gleams ? "#fff0b0" : "#f0a848"],
+      isSharp: true,
+      light: gleams ? 1.7 : 1.3,
+      outer: 4,
+      painted: {
+        deep: gleams ? "#ffc050" : "#a8503a",
+        high: "#fff6c8",
+        round: 5,
+      },
+    }
+  })
 
 type Hole = "calm" | "round" | "tight" | "tired"
 /** The hole in a shutter is a moon, and somebody looks out of that. */
@@ -279,20 +285,27 @@ const holeIn = (way: 1 | -1) =>
     wears: (foe: Foe) => lookOut(foe),
   }) as const
 
+/** It is hit while it rests, which it will go on with. */
+const DOWN = "down"
 /** It starts, and then it presses them shut. */
 const STARTS = 9
 const lookOut = ({ mood, moodSteps, attack }: Foe): string => {
+  if (attack === DOWN) return "tight"
   if (attack === "poked") return "tight"
   if (mood === "rest") return moodSteps < 78 ? "tired" : "idle"
   if (mood === "strike") return "tight"
-  if (mood !== "windup" || moodSteps >= FLINGS_AT) return "idle"
-  return moodSteps < STARTS ? "round" : "tight"
+  if (mood !== "windup") return "idle"
+  // Open, they are what some moths have on their wings.
+  return moodSteps < STARTS || moodSteps > FLINGS_AT ? "round" : "tight"
 }
 /** Past half of its way a shutter shows its other side. */
 const TURNS_OVER = 3
+/** And so long it takes to shut. */
+const CLAPS = 2
 const sideOf = ({ mood, moodSteps, attack }: Foe): string => {
   const isOpen = mood === "windup" && moodSteps > FLINGS_AT + TURNS_OVER
-  return isOpen && attack !== "poked" ? "lining" : "idle"
+  const isClapping = mood === "strike" && moodSteps < CLAPS
+  return (isOpen || isClapping) && attack !== "poked" ? "lining" : "idle"
 }
 const gleamOf = ({ mood, moodSteps, attack }: Foe): string => {
   const isAboutTo = mood === "windup" && moodSteps >= TELLS_AT
@@ -329,58 +342,93 @@ const eyelet = (x: number): Shape =>
     },
   })
 
-/** The loose end of a cord, which has come undone: it has two, as a moth has feelers. */
+/** The loose end of a cord, with a knot in it: it has two, as a moth has feelers. */
 const feeler: Glass = [
   {
-    points: [
-      0, -4, 24, -4, 30, -11, 44, -13, 38, -4, 50, 0, 38, 4, 44, 13, 30, 11, 24,
-      4, 0, 4,
-    ],
+    points: [30, -4, 42, -9, 54, -10, 57, 0, 54, 10, 42, 9, 30, 4],
+    colors: [ROPE],
+    light: 1.15,
+    outer: 3.5,
+    painted: {
+      deep: "#a8604a",
+      high: "#fff4d0",
+      round: 6,
+      strokes: [
+        line([36, -3, 46, -4, 56, -1], 2.2, { strength: 0.6 }),
+        line([36, 3, 46, 4, 56, 1], 2.2, { strength: 0.6 }),
+      ],
+    },
+  },
+  {
+    points: [0, -3.5, 32, -3.5, 32, 3.5, 0, 3.5],
     colors: [ROPE],
     isSharp: true,
-    light: 1.15,
-    outer: 4,
+    light: 1.1,
+    outer: 3.5,
     painted: {
       deep: "#a87848",
       high: "#fff4d0",
-      round: 5,
-      strokes: between([4, -4, 9, 4], [22, -4, 27, 4], 4, (points) =>
+      round: 4,
+      strokes: between([3, -4, 8, 4], [24, -4, 29, 4], 5, (points) =>
         line(points, 2.4, { strength: 0.6 }),
       ),
     },
   },
+  disc(33, 0, 7, 7, COPPER, {
+    outer: 3.5,
+    light: 1.2,
+    painted: { deep: COPPER_DEEP, high: COPPER_LIGHT, round: 4 },
+  }),
 ]
 
-/** What its fangs leave behind them as they clap shut, from out there to the middle. */
-const smear = (from: number, to: number, wide: number): Glass =>
-  [-1, 1].flatMap((way) =>
-    [-58, -30, 0, 30, 58].map((y, i): Shape => {
-      const [far, near] = [from - Math.abs(y) * 0.5, to]
-      const drop = y * 0.82
-      return {
-        points: [
-          far * way,
-          drop - 8,
-          ((far + near) / 2) * way,
-          (drop + y) / 2 - wide * 0.9,
-          near * way,
-          y - wide,
-          near * way,
-          y + wide,
-          ((far + near) / 2) * way,
-          (drop + y) / 2 + wide * 0.5,
-        ],
-        colors: [i % 2 ? "#8ab4ff" : "#fff0b0"],
-        light: 1.5,
+/** What its shutters leave behind them as they clap: two sweeps, from up there to the middle. */
+const sweep = (from: number, to: number, wide: number): Glass =>
+  ([-1, 1] as const).flatMap((way): Glass => {
+    const steps = Array.from({ length: 7 }, (_, i) => i / 6)
+    /** It comes down in a bow, and gets wider on its way. */
+    const at = (part: number, side: number) => [
+      from + (to - from) * part,
+      -105 * (1 - part) ** 1.7 + side * wide * part ** 0.8,
+    ]
+    const front = [0.66, 0.33, 0, -0.33, -0.66].flatMap((side) => [
+      [to - 20, (side + 0.16) * wide],
+      [to + 4, side * wide],
+    ])
+    return [
+      {
+        points: flat(way, [
+          ...steps.map((part) => at(part, -1)),
+          ...front.toReversed(),
+          ...steps.toReversed().map((part) => at(part, 1)),
+        ]),
+        colors: [LINING],
+        light: 0.72,
+        isSharp: true,
         outer: NO_LEAD,
-      }
-    }),
-  )
+        painted: {
+          deep: LINING_DEEP,
+          high: PAINT_LIGHT,
+          round: 12,
+          relief: 0.6,
+          strokes: [0.5, 0, -0.5].map((side) =>
+            line(
+              flat(
+                way,
+                steps.map((part) => at(part, side)),
+              ),
+              9,
+              { paint: "#ffe9a0", strength: 0.8, soft: 4 },
+            ),
+          ),
+        },
+      },
+    ]
+  })
 
 /** How far its clouds are down over the moon, and up. */
 const lids = (top: number, low = 0) => ({
-  lidTop: { tall: top - 1 },
-  lidLow: { tall: low - 1 },
+  lidTop: { tall: top * 2 - 1 },
+  lidLow: { tall: low * 2 - 1 },
 })
 /** Both shutters alike. At -1 one sees their edges, and at -2 they are wide open. */
 const both = (wide: number, turn = 0, y = 0) => ({
@@ -464,6 +512,7 @@ export const skylurk: FoeGlass = {
       at: [-66, MIDDLE - 76],
       isBehind: true,
       late: 0.6,
+      isLost: true,
       bends: [-2.75, -3.1, -3.5],
       glass: feeler,
     },
@@ -472,6 +521,7 @@ export const skylurk: FoeGlass = {
       at: [66, MIDDLE - 76],
       isBehind: true,
       late: 0.6,
+      isLost: true,
       bends: [-0.39, -0.04, 0.36],
       glass: feeler,
     },
@@ -483,12 +533,13 @@ export const skylurk: FoeGlass = {
         idle: moon(1.4),
         windup: moon(1.5),
         rest: moon(1.05, waned),
+        "idle down": moon(1.05, waned),
         "rest poked": moon(1.2, winced),
         "windup poked": moon(1.2, winced),
         "idle poked": moon(1.2, winced),
       },
     },
-    pupil: { on: "eye", at: [0, 0], gazes: 15, glass: pupil },
+    pupil: { on: "eye", gazes: 15, looks: { idle: pupil } },
     lidTop: { on: "eye", at: [0, -62], isLost: true, glass: lid(1) },
     lidLow: { on: "eye", at: [0, 62], isLost: true, glass: lid(-1) },
     left: {
@@ -499,10 +550,11 @@ export const skylurk: FoeGlass = {
     },
     fangsLeft: {
       on: "left",
+      isLost: true,
       looks: { idle: fangs(1, false), gleams: fangs(1, true) },
       wears: gleamOf,
     },
-    holeLeft: { on: "left", ...holeIn(1) },
+    holeLeft: { on: "left", isLost: true, ...holeIn(1) },
     right: {
       on: "frame",
       at: [REACH, MIDDLE],
@@ -511,10 +563,11 @@ export const skylurk: FoeGlass = {
     },
     fangsRight: {
       on: "right",
+      isLost: true,
       looks: { idle: fangs(-1, false), gleams: fangs(-1, true) },
       wears: gleamOf,
     },
-    holeRight: { on: "right", ...holeIn(-1) },
+    holeRight: { on: "right", isLost: true, ...holeIn(-1) },
     latch: {
       on: "frame",
       at: [0, MIDDLE - 4],
@@ -528,15 +581,19 @@ export const skylurk: FoeGlass = {
       isLost: true,
       light: MOON,
       shine: 0.4,
-      looks: { idle: smear(96, 8, 5), wide: smear(196, 40, 11) },
+      looks: { idle: sweep(104, 20, 44), wide: sweep(200, 66, 62) },
       wears: ({ mood, moodSteps }) =>
-        mood !== "strike" || moodSteps > 4
+        mood !== "strike" || moodSteps > 3
           ? undefined
-          : moodSteps < 3
+          : moodSteps < CLAPS
             ? "wide"
             : "idle",
     },
   },
+  acts: (foe) =>
+    foe.mood === "idle" && foe.attack !== "poked" && isDown(foe)
+      ? DOWN
+      : foe.attack,
   poses: {
     idle: { pose: { ...SHUT, ...feelers(0) } },
     windup: {
@@ -569,7 +626,7 @@ export const skylurk: FoeGlass = {
           after: FLINGS_AT,
           pose: {
             frame: { y: -4, wide: 0.05, tall: 0.03 },
-            ...both(-1.96, 0.05),
+            ...both(-1.96, -0.04),
             ...lids(0),
             ...feelers(0.5),
             eye: grown(0.2),
@@ -584,7 +641,7 @@ export const skylurk: FoeGlass = {
           after: OPEN_AT,
           pose: {
             frame: { y: -8, wide: 0.05, tall: 0.04 },
-            ...both(-2.06, 0.15),
+            ...both(-2.04, 0.3),
             ...lids(0),
             ...feelers(0.9),
             eye: grown(0.3),
@@ -592,14 +649,14 @@ export const skylurk: FoeGlass = {
             latch: { y: 78, tall: -0.15 },
           },
           steps: TELLS_AT - OPEN_AT,
-          ease: creep,
+          ease: (part) => part,
         },
         // It cocks them back, and its eye is a slit. Now!
         {
           after: TELLS_AT,
           pose: {
             frame: { y: -18, wide: -0.06, tall: 0.1 },
-            ...both(-2.24, 0.24),
+            ...both(-2.2, 0.46),
             ...lids(0.2, 0.16),
             ...feelers(1.5),
             eye: grown(0.08),
@@ -709,6 +766,18 @@ export const skylurk: FoeGlass = {
         },
       ],
     },
+    "idle down": {
+      pose: {
+        frame: { turn: -0.08, wide: -0.06 },
+        left: { wide: -0.22, turn: 0.04 },
+        right: { wide: -0.4, turn: -0.5, y: 4 },
+        ...lids(0.5, 0.3),
+        ...feelers(1),
+        pupil: grown(-0.35),
+        latch: { y: 70, tall: 0.2 },
+      },
+      steps: 3,
+    },
     "idle poked": {
       pose: {
         frame: { turn: -0.16 },
@@ -780,6 +849,7 @@ export const skylurk: FoeGlass = {
     const pull = Math.sin((foe.x / STRIDE) * Math.PI * 2)
     const heave = Math.abs(pull) * walks
     // And when it has nothing to do, it peeps out, wiggles its nose, and stretches.
+    if (isDown(foe)) return {}
     const at = time % ROUND
     const peeps = during(at, 40, 130)
     const other = during(at, 170, 250)
