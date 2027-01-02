@@ -1,7 +1,6 @@
 # Striking up
 
 A player: "you can't attack UP. that feels like an omission to me". Now everybody can, from the first run on.
-
 **In one sentence:** hold up and attack, and the blow goes up.
 
 ![All nine heroes: on the left the usual blow, on the right the one upwards](../shots/strike-up/heroes.jpg)
@@ -20,8 +19,7 @@ A player: "you can't attack UP. that feels like an omission to me". Now everybod
   upwards. The page of keys and the options tell it as well.
 
 ## Measured
-
-By `npm run balance`, before and now, with the bot `decent`. It makes the game neither easier nor harder that one could tell:
+By `npm run balance`, before and now, with the bot `decent`. The game gets neither easier nor harder:
 
 |                                                | before |   now |
 | ---------------------------------------------- | -----: | ----: |
@@ -30,7 +28,7 @@ By `npm run balance`, before and now, with the bot `decent`. It makes the game n
 | fights won against the lord of the bell, early |    78% |   74% |
 | and with much bought (72 fights each)          |    91% |   92% |
 
-These differences are no more than chance. I didn't measure the bot `player`.
+That is no more than chance. Measured before the bosses of `bosses-high` came in, and not with the bot `player`.
 
 ## To know
 
@@ -38,4 +36,4 @@ These differences are no more than chance. I didn't measure the bot `player`.
 - Guards still hold: I read the rules of the lords that have one, and none is got round from below. I didn't film each of them.
 - Bots of all levels strike up at what is over them. A sleepy bot hammered on up and was never heard, so that it got stuck in
   castles. A person could have done that too: hammering is now heard.
-- No person has played it. `npm run blows "angler up"` films one of them.
+- No person has played it. `npm run blows "angler up"` films one.
