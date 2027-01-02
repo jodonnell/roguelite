@@ -1,3 +1,4 @@
+import { boxOf } from "./body"
 import { isLit } from "./candles/candles"
 import { byBoldness } from "./climb"
 import type { Foe, FoeKind } from "./foes/foe"
@@ -56,6 +57,24 @@ const isAttacking = (foe: Foe) =>
   foe.mood === "windup" ||
   (foe.mood === "strike" && foe.moodSteps < STRIKES_FOR)
 
+/** With more of their bodies in each other than this, one sees only one of them. */
+const SHARES = 0.25
+
+/** Whether it stands in another who attacks: nobody would see its wind-up. So it waits. */
+const standsInOne = (foe: Foe, attacking: readonly Foe[]) => {
+  const one = boxOf(foe)
+  return attacking.some((other) => {
+    if (other === foe) return false
+    const two = boxOf(other)
+    const wide = Math.min(one.right, two.right) - Math.max(one.left, two.left)
+    const high = Math.min(one.bottom, two.bottom) - Math.max(one.top, two.top)
+    return (
+      wide > SHARES * Math.min(foe.width, other.width) &&
+      high > SHARES * Math.min(foe.height, other.height)
+    )
+  })
+}
+
 /** Those that a foe takes turns with. Neither what nobody sees nor what is held does. */
 const othersThan = (foe: Foe, run: Run) =>
   run.rooms[run.at].foes.filter(
@@ -89,9 +108,13 @@ export const mayBegin = (foe: Foe, run: Run): boolean => {
     )
   )
     return false
+  if (standsInOne(foe, attacking)) return false
   // Whoever has waited longest is next, unless something has stopped it.
   return !others.some(
-    ({ waited, stunSteps }) => stunSteps === 0 && waited > foe.waited + 1,
+    (other) =>
+      other.stunSteps === 0 &&
+      other.waited > foe.waited + 1 &&
+      !standsInOne(other, attacking),
   )
 }
 
