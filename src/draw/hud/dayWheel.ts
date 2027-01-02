@@ -12,7 +12,7 @@ import { turns } from "../turns"
  * light goes out pane by pane. As long as more than half of it is lit, all of the gold for being
  * quick is still there: then the rest turns from gold to honey, and is gone with the last pane.
  * Nobody can guess that, so it is told once, after the first fight that it has counted.
- * The first castle of all has enough to tell.
+ * It isn't there in the first castle of all, which has enough to teach.
  */
 
 const TELLS = "Win before its last petal is gone, and you get more gold."
@@ -94,15 +94,16 @@ export const createDayWheel = () => {
   return {
     view,
     step({ events, gone }: Run) {
+      if (gone === 0) return
       const isWhole = (event: GameEvent) =>
         event.type === "quick" && event.isWhole
       if (events.some(isWhole)) flare = 1
       const isWon = events.some(({ type }) => type === "cleared")
-      if (isWon && !hasTold && gone > 0) telling = TELLS_SECONDS
+      if (isWon && !hasTold) telling = TELLS_SECONDS
     },
     draw(run: Run, seconds: number) {
       const room = run.rooms[run.at]
-      const isOn = isTimed(run) && !run.ending
+      const isOn = run.gone > 0 && isTimed(run) && !run.ending
       if (room !== shownIn) {
         shownIn = room
         flare = 0
