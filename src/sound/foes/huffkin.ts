@@ -65,6 +65,26 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       creak(synth, { from: 170, to: 120, loud: 0.24, ...down })
     }
   },
+  flop(synth) {
+    // Down goes the leather, groaning, and then he holds all that is in him.
+    creak(synth, { from: 230, to: 90, attack: 0.3, length: 0.3, loud: 0.42 })
+    noise(synth, {
+      filter: "lowpass",
+      from: 800,
+      to: 220,
+      attack: 0.34,
+      length: 0.2,
+      loud: 0.4,
+    })
+    squeak(synth, {
+      from: 140,
+      to: 420,
+      after: 0.56,
+      attack: 0.16,
+      length: 0.1,
+      loud: 0.4,
+    })
+  },
   skylark(synth) {
     // He is squeezed, and doesn't like it.
     squeak(synth, {
@@ -186,12 +206,15 @@ const ANTICS: FoeVoice["antics"] = {
 
 /** He warns for longer before these than they were written for. */
 const LONGER = ["barge", "puffs", "chord", "pogo"]
+const MUCH_LONGER = 1.34
 
 /** A fat old bellows: leather, boards and wind. */
 export const huffkin: Partial<FoeVoice> = {
   windup: (synth, attack) =>
     (WINDUPS[attack] ?? WINDUPS.barge)(
-      LONGER.includes(attack) ? slower(synth, 1.28) : synth,
+      LONGER.includes(attack)
+        ? slower(synth, attack === "barge" ? MUCH_LONGER : 1.28)
+        : synth,
     ),
   strike(synth, attack) {
     if (attack === "puffs") {
@@ -207,6 +230,10 @@ export const huffkin: Partial<FoeVoice> = {
         length: 0.34,
         loud: 0.34,
       })
+    } else if (attack === "flop") {
+      // Up with a pop, and then only wind, until he is down.
+      pop(synth, { pitch: 120, loud: 0.5 })
+      noise(synth, { from: 900, to: 380, attack: 0.2, length: 0.4, loud: 0.26 })
     } else if (attack === "chord") cough(synth, 80, 0, 0.5)
     // Each turn of the rope is heard for itself, and so is all that falls on him.
     // He only holds on: both the rope and the rain are heard for themselves.

@@ -16,6 +16,7 @@ export const huffkin: LordSound<"huffkin"> = {
   warnings: {
     barge: 1.34,
     chord: 3.26,
+    flop: 1.33,
     pogo: 0.89,
     puffs: 0.79,
     rope: 1.12,

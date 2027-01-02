@@ -12,6 +12,7 @@ import {
   hasHit,
   HEALTH,
   inRoom,
+  isAtFeet,
   isHarmless,
   isRoused,
   isTugged,
@@ -40,11 +41,11 @@ const HEIGHT = 130
 const WADDLE_SPEED = 3.6
 const CELL_AHEAD = 60
 /** He keeps coming, until the hero is right before him. */
-const NEAREST = 150
-const FARTHEST = 210
+const NEAREST = 170
+const FARTHEST = 230
 
-const BARGE_WINDUP = 58
-const BARGE_SPEED = 18
+const BARGE_WINDUP = 68
+const BARGE_SPEED = 19
 /** For the end of a wind-up he no longer turns: it is seen where he will go. */
 const AIMED_STEPS = 22
 
@@ -76,7 +77,7 @@ const HOP_ACROSS = 10
 const HOP_STEPS = 44
 
 /** He swells and squats for so long, and is up there for so long. */
-const FLOP_WINDUP = 46
+const FLOP_WINDUP = 58
 const FLOP_STEPS = 41
 
 /** He flops from no farther than this, and doesn't walk after anybody for longer. */
@@ -113,8 +114,11 @@ const pump = (foe: Foe, run: Run) => {
 /** He is full of air, so that whoever comes down on him squeezes it out. */
 const SWOLLEN = ["barge", "puffs", "chord", "skylark", "rope"]
 const isAnswer = (foe: Foe, kind: BlowKind): boolean => {
-  const { attack, mood, isGrounded } = foe
-  if (attack === "pogo") return mood === "strike" && isGrounded
+  const { attack, mood, isGrounded, aimX, aimY } = foe
+  // Once he has come down beside whoever he was after.
+  const hasHopped = aimX > 0 || aimY < 0
+  if (attack === "pogo")
+    return mood === "strike" && isGrounded && hasHopped && !hasHit(foe)
   return kind === "plunge" && mood === "strike" && SWOLLEN.includes(attack)
 }
 /** From here on in a wind-up he draws breath, with all that is in it. */
@@ -149,10 +153,13 @@ const TURNS: Readonly<Record<string, Turn>> = {
       if (foe.moodSteps === 1) foe.aimY = run.hero.x + foe.facing * PAST
       const other = otherOf(foe, run)
       const isAhead = !!other && (other.x - foe.x) * foe.facing > 0
-      if (other && isAhead && overlaps(boxOf(foe), boxOf(other))) {
+      // Nobody is safe right behind her: she lets him by.
+      const isHeroAhead = (run.hero.x - foe.x) * foe.facing > 0
+      const letsBy = !!other && isHeroAhead && isAtFeet(other, run)
+      if (other && isAhead && !letsBy && overlaps(boxOf(foe), boxOf(other))) {
         thud(foe, run, other.x)
         // Who was hit has softened it.
-        if (hasHit(foe, run)) {
+        if (hasHit(foe)) {
           foe.aimX = 0
           return true
         }
@@ -215,7 +222,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
       foe.vx = 0
       foe.aimY = 0
       thud(foe, run)
-      if (hasHit(foe, run)) return true
+      if (hasHit(foe)) return true
       const apart = other ? Math.abs(other.x - foe.x) : Infinity
       const isOnHer =
         apart < (foe.width + (other?.width ?? 0)) / 2 + FLOP_GRAZES
@@ -243,7 +250,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
         launch(run, {
           look: "puff",
           size: 52,
-          damage: 15,
+          damage: 10,
           gravity: 0,
           x: foe.x + facing * (WIDTH / 2),
           y: foe.y - HEIGHT / 2 + 26,
@@ -321,7 +328,7 @@ export const huffkin: FoeKind = {
   height: HEIGHT,
   health: HEALTH,
   weight: 40,
-  touch: 21,
+  touch: 23,
   gold: 110,
   isBoss: true,
   // He falls by himself, so that he can hop up through the balconies.
@@ -338,8 +345,8 @@ export const huffkin: FoeKind = {
     playDuet(foe, run, {
       turns: TURNS,
       solos: ["barge", "puffs"],
+      close: ["barge", "flop"],
       lament: "pogo",
-      crush: "flop",
       stroll() {
         const away = run.hero.x - foe.x
         const far = Math.abs(away)

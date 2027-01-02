@@ -88,14 +88,14 @@ const YODELS = [
 const HALF_CIRCLE = Math.PI / 2
 
 const SINGS = ["scale", "yodel", "umbrella"]
-/** In the air any blow stops her. While she sings, one from above does. */
+/** In the air any blow from beside her stops her. While she sings, one from above does. */
 const isAnswer = (
-  { attack, mood, isGrounded }: Foe,
+  { attack, mood, isGrounded, crowd }: Foe,
   kind: BlowKind,
 ): boolean => {
   if (mood !== "strike") return false
   return attack === "dive"
-    ? !isGrounded
+    ? !isGrounded && !crowd?.isUnder
     : kind === "plunge" && SINGS.includes(attack)
 }
 
@@ -157,7 +157,7 @@ const hangNotes = (run: Run, { from, count, isUp }: Scale) => {
     launch(run, {
       look: "quaver",
       size: NOTE_SIZE,
-      damage: 15,
+      damage: 10,
       gravity: 0.9,
       x: from + i * NOTES_APART,
       y: CELL * 1.2 + NOTE_SIZE,
@@ -194,7 +194,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
    * there, or has hit him.
    */
   timber: {
-    windupSteps: 58,
+    windupSteps: 68,
     restSteps: TIMBER_REST,
     approach(foe, run) {
       settle(foe)
@@ -219,7 +219,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
         shake(foe, run, head, [foe.facing])
       }
       if (foe.moodSteps <= FALL_STEPS) return false
-      if (hasHit(foe, run)) return foe.moodSteps > FALL_STEPS + 3
+      if (hasHit(foe)) return foe.moodSteps > FALL_STEPS + 3
       if (hasHim(foe, run) && fallOut(foe, run)) return false
       if (foe.moodSteps > FALL_STEPS + 3) lieFlat(foe, run)
       return false
@@ -299,7 +299,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
       foe.vx = 0
       foe.vy = Math.min(FLIGHT_SPEED, 6 + foe.moodSteps * 3)
       const isOnHim = foe.moodSteps > 1 && hasHim(foe, run)
-      if (isOnHim && !hasHit(foe, run) && fallOut(foe, run)) {
+      if (isOnHim && !hasHit(foe) && fallOut(foe, run)) {
         thud(foe, run)
         return false
       }
@@ -344,7 +344,7 @@ export const treble: FoeKind = {
   height: HEIGHT,
   health: HEALTH,
   weight: 40,
-  touch: 21,
+  touch: 23,
   gold: 110,
   isBoss: true,
   flies: true,
@@ -362,8 +362,8 @@ export const treble: FoeKind = {
     playDuet(foe, run, {
       turns: TURNS,
       solos: ["timber", "scale"],
+      close: ["timber", "scale"],
       lament: "yodel",
-      crush: "timber",
       stroll(_, { hero }, him) {
         const side = Math.sign((him ?? foe).x - hero.x) || 1
         const to = !him
