@@ -62,7 +62,7 @@ const SLAPS = 16
  * In a fight her garden stands in the dusk, as the eye belongs to her and the foes. A
  * flower that is open, or that a light would meet, is out of it by this much.
  */
-const DUSK = [0.84, 0.74, 0.78]
+const DUSK = [0.76, 0.67, 0.7]
 const AWAKE = 0.62
 const tintOf = (dusk: number) =>
   DUSK.reduce(
