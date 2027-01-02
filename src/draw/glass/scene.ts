@@ -73,7 +73,8 @@ uniform vec4 uPlace;
 uniform vec4 uSpan;
 
 void main() {
-  vPart = aPosition * uCut.xy + uCut.zw;
+  // What is cut for a whole room ends where this piece of it does.
+  vPart = clamp(aPosition * uCut.xy + uCut.zw, 0., 1.);
   vec2 p = uTile.xy + vPart * uTile.zw;
   mat3 matrix = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((matrix * vec3(p, 1.)).xy, 0., 1.);
@@ -373,17 +374,53 @@ const shapeOf = (corners: number[]) =>
 /** As large as whatever it is used for. */
 const UNIT: Area = { x: 0, y: 0, width: 1, height: 1 }
 const UNCUT = [1, 1, 0, 0]
+const FAR_AREA: Area = { x: 0, y: 0, width: FAR.width, height: FAR.height }
+/** What is seen past the ends of a sheet while a blow shakes the picture: one part on each side. */
+const AROUND: Parts = new Float32Array([
+  -1, -1, 2, 0, -1, 1, 2, 2, -1, 0, 0, 1, 1, 0, 2, 1,
+])
+/** How large all these parts are together, from 0 to 1. */
+const partOf = (parts: Parts): number => {
+  let sum = 0
+  for (let i = 0; i < parts.length; i += 4)
+    sum += (parts[i + 2] - parts[i]) * (parts[i + 3] - parts[i + 1])
+  return sum
+}
+/** The area that all of these fill. */
+const sizeOf = (areas: readonly Area[]): Area => {
+  const [{ x, y }, last] = [areas[0], areas[areas.length - 1]]
+  return {
+    x,
+    y,
+    width: last.x + last.width - x,
+    height: last.y + last.height - y,
+  }
+}
 
 type Body = Readonly<{ x: number; y: number; width: number; height: number }>
+const isHider = (layer: LayerName): layer is Hider =>
+  layer === "wall" || layer === "ground"
 /** In so many steps a piece appears that comes late. */
 const APPEAR_STEPS = 24
 
+/** Two sheets hide what is behind them: the far wall, and the ground with all that stands on it. */
+type Hider = "wall" | "ground"
+/** Where one can see through such a sheet, and how large a part of it that is. */
+type Holes = Readonly<{ geometry: Geometry; part: number }>
+
+type Piece = Readonly<{
+  mesh: Mesh<Geometry, Shader>
+  shaders: Readonly<Record<string, Shader>>
+}>
 type Tile = {
   mesh: Mesh<Geometry, Shader>
   shaders: Record<Way, Shader>
   layer: LayerName
   area: Area
   cover: Cover
+  /** What there is of it, whatever hides it, and how large a part of the piece that is. */
+  own: Geometry
+  there: number
 }
 type FarTile = Readonly<{
   mesh: Mesh<Geometry, Shader>
@@ -458,10 +495,10 @@ export const createScene = () => {
   let fallMesh: Mesh<Geometry, Shader> | null = null
   const farTiles: Partial<Record<FarPart, FarTile>> = {}
   /**
-   * The holes of the far wall, in its own places: nothing else is seen of the world
-   * outside. It is missing if the wall has changed since.
+   * The holes of the far wall and of the ground, each in its own places: nothing else is
+   * seen of what is behind them. One is missing if its sheet has changed since.
    */
-  let holes: Geometry | null = null
+  const holes: Partial<Record<Hider, Holes>> = {}
   const farShown: Partial<Record<FarPart, TextureSource>> = {}
   const tiles = new Map<string, Tile>()
   /** Dark glass stands in for the pieces of the far wall that are to come. */
@@ -520,61 +557,78 @@ export const createScene = () => {
       },
     })
 
-  const forgetHoles = () => {
+  const forgetHoles = (hider: Hider) => {
     for (const { mesh } of Object.values(farTiles)) mesh.geometry = quad
-    holes?.destroy()
-    holes = null
+    for (const { mesh, own } of tiles.values()) mesh.geometry = own
+    holes[hider]?.geometry.destroy()
+    delete holes[hider]
   }
-  const findHoles = (): Geometry => {
-    const wall = [...tiles.values()].filter(({ layer }) => layer === "wall")
-    const corners = tilesOf("wall", room).flatMap((area) => {
-      const tile = wall.find(
-        ({ area: { x, y } }) => x === area.x && y === area.y,
-      )
-      return cornersOf(tile?.cover.open ?? WHOLE, area)
-    })
-    return shapeOf(corners)
-  }
-  /** Leaves out what the far wall hides, which is most of it. */
-  const cutFar = (part: FarPart) => {
-    const tile = farTiles[part]
-    if (!tile) return
-    const { mesh, shaders } = tile
-    const cut = (to: number[]) => {
-      for (const { resources } of Object.values(shaders)) {
-        resources.tile.uniforms.uCut.set(to)
-      }
+  const findHoles = (hider: Hider): Holes => {
+    const there = [...tiles.values()].filter(({ layer }) => layer === hider)
+    const areas = tilesOf(hider, room)
+    const open = areas.map(
+      ({ x, y }) =>
+        there.find(({ area }) => x === area.x && y === area.y)?.cover.open ??
+        WHOLE,
+    )
+    const corners = areas.flatMap((area, i) => cornersOf(open[i], area))
+    return {
+      geometry: shapeOf([...corners, ...cornersOf(AROUND, sizeOf(areas))]),
+      part: open.reduce((sum, one) => sum + partOf(one), 0) / areas.length,
     }
-    // A wall that is still fading in hides nothing.
+  }
+  const holesOf = (hider: Hider) => (holes[hider] ??= findHoles(hider))
+
+  /** Paints a piece only where it is seen through the holes of what is before it. */
+  const cutBy = (
+    hider: Hider | null,
+    { mesh, shaders }: Piece,
+    own: Geometry,
+    { view }: ReturnType<typeof createLayer>,
+    area: Area,
+  ) => {
+    const cut = [...UNCUT]
+    if (hider) {
+      const before = layers[hider].view
+      const across = view.scale.x * area.width
+      const down = view.scale.y * area.height
+      cut[0] = before.scale.x / across
+      cut[1] = before.scale.y / down
+      cut[2] = (before.x - view.x) / across - area.x / area.width
+      cut[3] = (before.y - view.y) / down - area.y / area.height
+    }
+    mesh.geometry = hider ? holesOf(hider).geometry : own
+    for (const { resources } of Object.values(shaders)) {
+      resources.tile.uniforms.uCut.set(cut)
+    }
+  }
+  /** Leaves out what nobody sees, as it is behind something solid: that is most of it. */
+  const cutAll = () => {
+    // What is still fading in hides nothing.
     const isSolid = lights.uniforms.uMood[2] >= 1 && back.alpha >= 1
-    if (!isSolid) {
-      mesh.geometry = quad
-      cut(UNCUT)
-      return
+    const [wall, ground] = [holesOf("wall").part, holesOf("ground").part]
+    for (const part of ["sky", "land"] as const) {
+      const tile = farTiles[part]
+      const hider = wall < ground ? "wall" : "ground"
+      if (tile)
+        cutBy(isSolid ? hider : null, tile, quad, outsides[part], FAR_AREA)
     }
-    holes ??= findHoles()
-    mesh.geometry = holes
-    const wall = layers.wall.view
-    const own = outsides[part].view
-    const across = own.scale.x * FAR.width
-    const down = own.scale.y * FAR.height
-    cut([
-      wall.scale.x / across,
-      wall.scale.y / down,
-      (wall.x - own.x) / across,
-      (wall.y - own.y) / down,
-    ])
+    for (const tile of tiles.values()) {
+      const { own, layer, area, there } = tile
+      if (layer !== "wall" && layer !== "hall") continue
+      const hider = isSolid && ground < there ? "ground" : null
+      cutBy(hider, tile, own, layers[layer], area)
+    }
   }
 
   const drop = (name: string) => {
     const tile = tiles.get(name)
     if (!tile) return
-    const { geometry } = tile.mesh
     tile.mesh.destroy()
-    geometry.destroy()
+    tile.own.destroy()
     for (const shader of new Set(Object.values(tile.shaders))) shader.destroy()
     tiles.delete(name)
-    if (tile.layer === "wall") forgetHoles()
+    if (isHider(tile.layer)) forgetHoles(tile.layer)
   }
 
   /** Puts a layer so that this place of it is in the middle of the picture. */
@@ -617,7 +671,8 @@ export const createScene = () => {
       for (const curtain of curtains.values()) curtain.destroy()
       curtains.clear()
       room = size
-      forgetHoles()
+      forgetHoles("wall")
+      forgetHoles("ground")
       farFlip = isFlipped ? -1 : 1
       fallMesh?.destroy()
       const area = { x: 0, y: 0, ...size }
@@ -638,10 +693,9 @@ export const createScene = () => {
       // They would hold on to the glass of a sky that is given back.
       for (const shader of Object.values(last?.shaders ?? {})) shader.destroy()
       const layer = outsides[part]
-      const area = { x: 0, y: 0, width: FAR.width, height: FAR.height }
       const shaders = {
-        full: createShader(far.full, layer, area, { uGlass: source }),
-        lit: createShader(far.lit, layer, area, { uGlass: source }),
+        full: createShader(far.full, layer, FAR_AREA, { uGlass: source }),
+        lit: createShader(far.lit, layer, FAR_AREA, { uGlass: source }),
       }
       const mesh = new Mesh<Geometry, Shader>({
         geometry: quad,
@@ -689,14 +743,16 @@ export const createScene = () => {
         lit: only ?? of(programs.lit),
         simple: only ?? of(programs.simple),
       }
+      const own = shapeOf(cornersOf(cover.there, UNIT))
       const mesh = new Mesh<Geometry, Shader>({
-        geometry: shapeOf(cornersOf(cover.there, UNIT)),
+        geometry: own,
         shader: shaders[way],
       })
       if (curtains.has(name)) mesh.alpha = 0
       layers[layer].view.addChild(mesh)
-      tiles.set(name, { mesh, shaders, layer, area, cover })
-      if (layer === "wall") forgetHoles()
+      const there = partOf(cover.there)
+      tiles.set(name, { mesh, shaders, layer, area, cover, own, there })
+      if (isHider(layer)) forgetHoles(layer)
     },
     dropTile: drop,
     /**
@@ -857,8 +913,8 @@ export const createScene = () => {
           },
           farFlip,
         )
-        cutFar(part)
       }
+      cutAll()
     },
   }
 }
