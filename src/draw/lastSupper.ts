@@ -1,3 +1,4 @@
+import { createElsewhere } from "./elsewhere"
 import { Container, type Text } from "pixi.js"
 import { trayOf } from "@/src/sim/foes/butlerflyTray"
 import { CELL } from "@/src/sim/grid"
@@ -37,6 +38,8 @@ export const createLastSupperView = () => {
   let scene: Scene | null = null
   let age = 0
 
+  const isElsewhere = createElsewhere()
+
   const clear = () => {
     scene?.him.destroy()
     for (const child of view.removeChildren()) child.destroy({ children: true })
@@ -60,8 +63,8 @@ export const createLastSupperView = () => {
   return {
     view,
     step(run: Run) {
+      if (isElsewhere(run)) clear()
       for (const event of run.events) {
-        if (event.type === "room") clear()
         if (event.type === "foeFell" && event.kind === "butlerfly") {
           const { grid } = run.rooms[run.at]
           // Under the table, and not on it.

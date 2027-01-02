@@ -1,3 +1,4 @@
+import { createElsewhere } from "./elsewhere"
 import { clamp01, smooth } from "@/src/draw/between"
 import { Container, Graphics } from "pixi.js"
 import {
@@ -129,6 +130,8 @@ export const createMoonriseView = (): MoonriseView => {
   } | null = null
   let age = 0
 
+  const isElsewhere = createElsewhere()
+
   const clear = () => {
     scene?.figure.destroy()
     for (const layer of [back, view]) {
@@ -184,8 +187,8 @@ export const createMoonriseView = (): MoonriseView => {
     step(run) {
       // From when he gets up there is time enough to paint what comes at his end.
       if (run.events.some(isRising)) preloadGlass([moon, cloud], "next")
+      if (isElsewhere(run)) clear()
       for (const event of run.events) {
-        if (event.type === "room") clear()
         const isHim = event.type === "foeFell" && event.kind === "hundredwight"
         if (isHim) begin(event.x, event.y + 95)
       }
