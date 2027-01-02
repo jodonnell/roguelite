@@ -90,7 +90,7 @@ const HEADS: Partial<Record<FoeName, Partial<Head>>> = {
   lumbago: { up: 92 },
   pewter: { x: 108, size: 0.9 },
   rodomontade: { up: 236 },
-  sockdolager: { x: 92, up: 84 },
+  sockdolager: { x: 114, up: 126 },
 }
 
 export const headOf = (kind: FoeName): Head => {
