@@ -1,6 +1,7 @@
 import { type Upgrade, upTo } from "./upgrade"
 
-const STEPS = [0.13, 0.06, 0.05, 0.035, 0.025] as const
+/** One hit in eight, in four and in three: that is known without counting. */
+const STEPS = [0.13, 0.12, 0.08] as const
 
 export const luckyPenny: Upgrade = {
   name: "The Lucky Penny",
@@ -9,9 +10,9 @@ export const luckyPenny: Upgrade = {
   shows: "lucky",
   branch: "strike",
   place: 1,
-  levels: 5,
+  levels: 3,
   cost: 120,
-  growth: 1.4,
+  growth: 3,
   change(stats, level) {
     stats.luck += upTo(STEPS, level)
   },
