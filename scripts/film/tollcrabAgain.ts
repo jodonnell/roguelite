@@ -1,5 +1,6 @@
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { echoIn, type Idea, thrownIn } from "@/src/sim/foes/tollcrabIdeas"
+import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
 import { tollcrab } from "@/src/sim/foes/tollcrab"
 import { type Input, NO_INPUT } from "@/src/sim/input"
@@ -144,8 +145,44 @@ const stepsAway = (hero: HeroName, steps: number): Scene => {
   }
 }
 
+/** It does all that it can, one thing after the other, before a hero that nothing hurts. */
+const acts = (cracks: number, rows: readonly (readonly string[])[]): Scene => {
+  const run = walkIn("tollcrab", "bellguard", 3)
+  const [crab] = run.rooms[run.at].foes
+  const step = () => {
+    run.hero.health = run.stats.health
+    run.hero.safeSteps = 10
+    stepRun(run, NO_INPUT)
+  }
+  while (!crab.isGrounded || crab.attack === "") step()
+  // It loses its bell by itself, and then it is out of breath.
+  crab.health = tollcrab.health * (1 - cracks * 0.34)
+  while (crab.cracks < cracks) step()
+  const waiting = [...rows]
+  return {
+    game: gameOf(run),
+    steps: rows.flat().length * 170,
+    step: () => {
+      const isThrough = crab.mood === "idle" && crab.mind?.row.length === 0
+      const [next, ...row] = (isThrough && waiting.shift()) || []
+      if (next) {
+        const middle = (run.rooms[run.at].grid[0].length * CELL) / 2
+        Object.assign(crab, { x: middle, attack: next, vx: 0 })
+        Object.assign(run.hero, { x: middle - 7 * CELL, vx: 0 })
+        if (crab.mind) Object.assign(crab.mind, { row, hasHit: true })
+        setMood(crab, "windup")
+      }
+      step()
+    },
+  }
+}
+
 /** The Tollcrab, before a family that has beaten it twice. */
 export const tollcrabFilms: Readonly<Record<string, () => Scene>> = {
+  "tollcrab-acts-whole": () =>
+    acts(0, [["toll"], ["scuttle"], ["clap"], ["clapper"], ["peal"]]),
+  "tollcrab-acts-cracked": () => acts(1, [["hang", "swing", "drop"]]),
+  "tollcrab-acts-bare": () => acts(2, [["nip"], ["pounce"], ["pull"]]),
   "tollcrab-claps": () => standsBy("bellguard", 140),
   "tollcrab-misses": () => stepsAway("bellguard", 280),
   "tollcrab-swings": () => fightsFrom(0.66, "bellguard", 840),

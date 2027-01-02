@@ -1,4 +1,6 @@
-import { boing, breath, flap, gulp, knock } from "../materials"
+import { LAST_SIGN, MEETS, WINDUP_STEPS } from "@/src/sim/foes/battledore"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { boing, breath, creak, flap, gulp, knock } from "../materials"
 import { pitchOf } from "../scale"
 import { bar, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
@@ -11,6 +13,10 @@ const twang = (synth: Synth, pitch: number, loud: number, after = 0) => {
     tone(synth, { type: "triangle", from, to: from * 0.985, ...shape })
   }
 }
+/** In seconds after it has begun: as its chick is seen to fly up, and to be met. */
+const LAST_SIGN_AT = (WINDUP_STEPS - LAST_SIGN) / STEPS_PER_SECOND
+const MEETS_AT = MEETS / STEPS_PER_SECOND
+
 const peep = (synth: Synth, from: number, loud: number, after = 0) =>
   gulp(synth, { from, to: from * 1.45, after, length: 0.07, loud })
 
@@ -28,17 +34,49 @@ export const battledore: Partial<FoeVoice> = {
       })
       return
     }
-    gulp(synth, { from: 210, to: 420, loud: 0.36, length: 0.09 })
-    gulp(synth, { from: 260, to: 520, loud: 0.3, after: 0.13, length: 0.09 })
-    const bend = { after: 0.24, attack: 0.36, length: 0.12, rate: 11 }
-    boing(synth, { from: 196, to: 587, loud: 0.34, ...bend })
+    // It starts.
+    gulp(synth, { from: 260, to: 620, loud: 0.34, length: 0.07 })
+    // Its handle bends, in two pulls, and creaks.
+    for (const [after, from] of [
+      [0.16, 120],
+      [0.42, 160],
+    ]) {
+      const pull = { after, attack: 0.16, length: 0.08 }
+      creak(synth, { from, to: from * 1.5, loud: 0.3, ...pull })
+    }
+    const bend = { after: 0.18, attack: 0.5, length: 0.14, rate: 11 }
+    boing(synth, { from: 147, to: 440, loud: 0.3, ...bend })
+    // It holds its breath, and its strings tremble.
+    const dread = { after: 0.72, attack: 0.16, length: 0.1, loud: 0.14 }
+    tone(synth, {
+      type: "triangle",
+      from: 587,
+      to: 622,
+      wobble: { rate: 15, depth: 30 },
+      ...dread,
+    })
+    // The last sign: up goes the chick.
+    peep(synth, 1250, 0.24, LAST_SIGN_AT)
+    const up = { after: LAST_SIGN_AT + 0.02, attack: 0.05, length: 0.24 }
+    tone(synth, { from: 620, to: 1500, loud: 0.16, ...up })
   },
   strike(synth) {
-    flap(synth, { pitch: 1300, loud: 0.24, length: 0.1 })
-    twang(synth, pitchOf("D4"), 0.3, 0.03)
+    // All of it comes over, and then its face is there.
+    flap(synth, { pitch: 900, loud: 0.3, length: 0.14 })
+    twang(synth, pitchOf("D4"), 0.34, MEETS_AT)
+    knock(synth, { pitch: 260, loud: 0.24, after: MEETS_AT })
   },
-  rest: (synth) =>
-    breath(synth, { from: 900, to: 420, length: 0.2, loud: 0.12 }),
+  // Its strings still wobble, and it gets its breath back.
+  rest(synth) {
+    boing(synth, { from: 190, to: 130, loud: 0.16, length: 0.4, rate: 7 })
+    breath(synth, {
+      from: 900,
+      to: 420,
+      length: 0.24,
+      loud: 0.12,
+      after: 0.2,
+    })
+  },
   hit(synth) {
     twang(synth, pitchOf("A3"), 0.34)
     knock(synth, { pitch: 420, loud: 0.3 })
