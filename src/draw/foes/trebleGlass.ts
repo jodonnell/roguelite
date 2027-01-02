@@ -441,7 +441,7 @@ export const leg: Glass = [
   },
 ]
 
-export const STOLE = 124
+const STOLE = 124
 /** Silk that she has over her shoulder, and throws back. It lies along the x axis. */
 export const stole: Glass = [
   {

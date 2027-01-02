@@ -8,6 +8,7 @@ import {
   sungOf,
 } from "@/src/sim/foes/treble"
 import { clamp01, smooth } from "../between"
+import type { Glass } from "../glass/paintPart"
 import type { FoeGlass } from "./figure"
 import * as glass from "./trebleGlass"
 import { poses } from "./treblePoses"
@@ -206,18 +207,26 @@ const voiceOf = (foe: Foe, time: number) => {
   return 0.9 * smooth(1 - stepsToStrike(foe) / (LAST_SIGN * 2))
 }
 
+const isFalling = ({ attack, mood }: Foe) =>
+  attack === "timber" && mood === "strike"
+const isFlying = ({ attack, mood }: Foe) =>
+  mood === "strike" && (attack === "dive" || attack === "skylark")
+
 /** As she falls or flies, her own glass is drawn out behind her. */
-const smearsOf = ({ attack, mood, moodSteps }: Foe, down: number) => {
-  const falls =
-    attack === "timber" && mood === "strike"
-      ? clamp01((moodSteps - 3) / 3) * (1 - clamp01((moodSteps - 11) / 3))
-      : 0
-  const flies =
-    mood === "strike" && (attack === "dive" || attack === "skylark")
-      ? clamp01((Math.abs(down) - 8) / 24)
-      : 0
+const smearsOf = (foe: Foe, down: number) => {
+  const { moodSteps } = foe
+  const falls = isFalling(foe)
+    ? clamp01((moodSteps - 3) / 3) * (1 - clamp01((moodSteps - 11) / 3))
+    : 0
+  const flies = isFlying(foe) ? clamp01((Math.abs(down) - 8) / 24) : 0
   return { falls, flies: Math.sign(down) * flies }
 }
+
+/** What is mere light is only painted while it is seen. */
+const onlyIf = (shines: Glass, isSeen: (foe: Foe) => boolean) => ({
+  looks: { shines },
+  wears: byAttack((foe) => (isSeen(foe) ? "shines" : undefined)),
+})
 
 const ON_BODY = { on: "body" } as const
 const ON_HEAD = { on: "head" } as const
@@ -232,11 +241,15 @@ export const treble: FoeGlass = {
   trick: ["lip"],
   guards: ["body", "skirt"],
   parts: {
-    sweep: { light: glass.TIN, shine: 0.5, glass: glass.sweep },
+    sweep: {
+      light: glass.TIN,
+      shine: 0.5,
+      ...onlyIf(glass.sweep, isFalling),
+    },
     streaks: {
       light: glass.GOLD,
       shine: 0.5,
-      glass: glass.streaks,
+      ...onlyIf(glass.streaks, isFlying),
     },
     hips: {},
     backLeg: { on: "hips", at: [-16, -glass.LEG], glass: glass.leg },
@@ -290,7 +303,7 @@ export const treble: FoeGlass = {
       light: "#ffc640",
       shine: 0.75,
       at: [14, glass.BODY_TOP - 8],
-      glass: glass.voice,
+      ...onlyIf(glass.voice, (foe) => voiceOf(foe, 0) > 0),
     },
     head: {
       ...ON_BODY,
@@ -324,7 +337,7 @@ export const treble: FoeGlass = {
       light: "#aef8ea",
       shine: 0.8,
       at: [glass.HEAD_X, -glass.HEAD_HIGH - 11],
-      glass: glass.flash,
+      ...onlyIf(glass.flash, (foe) => flashOf(foe).wide > -1),
     },
     frontArm: {
       ...ON_BODY,
