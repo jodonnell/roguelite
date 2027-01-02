@@ -22,7 +22,7 @@ import { isWon } from "@/src/sim/room"
 import { draw, type Keeper, pick } from "@/src/sim/random"
 import type { Room, Run } from "@/src/sim/state"
 import { boxesOf, harmsOf, hurtsByTouch, kindOf } from "@/src/sim/stepFoes"
-import { plungeBox, swingBox } from "@/src/sim/strike"
+import { highReach, plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canSew, fencerIn, sewAs } from "./grandmother"
 import { boxesInstead, worthOfFall, worthOfProp } from "./chase"
@@ -226,6 +226,35 @@ const casts = WAYS.flatMap((way) => [
   plan({ way, castAt: 1, after: 0, turnAt: 2 }),
   plan({ way, castAt: 6, jumpAt: 1 }),
 ])
+/** Whether it strikes up as all do. These two aim, and have thought of that already. */
+const swingsUp = ({ stats: { ownAttack } }: Run) =>
+  ownAttack !== "foxglove" && ownAttack !== "beekeeper"
+/** What it thinks of only while somebody is over it: to strike up, also out of a jump. */
+const ups = (run: Run, boxes: readonly Box[], isUp: boolean): Plan[] => {
+  const { hero, stats } = run
+  const isOver = boxes.some(
+    ({ left, right, bottom }) =>
+      left < hero.x + OVER_IT.aside &&
+      right > hero.x - OVER_IT.aside &&
+      bottom < hero.y - hero.height / 2 &&
+      bottom > hero.y - OVER_IT.high,
+  )
+  const { repeats, chargeSteps } = stats
+  if (!isOver || !swingsUp(run)) return []
+  const attackFor = repeats ? 40 : 1
+  return WAYS.flatMap((way) => [
+    plan({ way, up: true, attackAt: 1, attackFor }),
+    ...(chargeSteps > 0 && !isUp
+      ? [14, 52].map((holds) =>
+          plan({ way, up: true, attackAt: 0, attackFor: holds }),
+        )
+      : []),
+    ...(isUp
+      ? [plan({ way, up: true, attackAt: 7, attackFor })]
+      : [plan({ way, up: true, jumpAt: 1, attackAt: 9, attackFor })]),
+  ])
+}
+const OVER_IT = { aside: 4 * CELL, high: 9 * CELL }
 const ducks = DUCKS.flatMap((castAt) => [
   plan({ castAt }),
   plan({ castAt, attackAt: castAt + 17 }),
@@ -570,8 +599,12 @@ export const createBot = (
       const aside = Math.max(box.left - x, x - box.right, 0)
       if (aside > reach - 30 + slack) return
       if (box.top > y + 20) return
-      // A swing gets a little over the head as well.
-      const above = y - 160 - box.bottom
+      // A swing gets a little over the head as well, and one upwards farther.
+      const isUnder = aside < run.hero.width / 2 && swingsUp(run)
+      // The miller's quickest gets less far than one that he holds.
+      const over =
+        run.hero.height / 2 + highReach({ ...run.stats, reach: 0 }) - 30
+      const above = y - (isUnder ? Math.max(160, over) : 160) - box.bottom
       if (above > rise + slack) return
       const steps = (above > 0 ? 14 : 0) + aside / 20
       goals.set(spot, Math.min(goals.get(spot) ?? Infinity, steps))
@@ -1353,6 +1386,7 @@ export const createBot = (
       : GROUND_PLANS
     const isRested = canDash(hero, run.stats)
     const more = [
+      ...ups(run, goal.boxes ?? seen.foes.map(boxOf), isUp),
       ...(isRested ? dashes : []),
       ...(isRested && dashesFar ? (isUp ? lateDashes : farJumps) : []),
       ...(!isCalm && bellIn(run)?.isReady ? ducks : []),

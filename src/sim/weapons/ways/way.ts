@@ -1,6 +1,7 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Blow, Harm } from "@/src/sim/heroes/knacks/knack"
 import type { Moving } from "@/src/sim/heroes/styles/style"
+import type { Hero } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -53,3 +54,14 @@ export const tellCraft = (
   { x, y }: Readonly<{ x: number; y: number }>,
   { force = 0, reach = 0 }: Readonly<{ force?: number; reach?: number }> = {},
 ) => run.events.push({ type: "craft", weapon, what, x, y, force, reach })
+
+/** Where the end of a weapon is that is held out so far, or up in a blow upwards. */
+export const tipOf = (
+  { x, y, height, facing, isHigh }: Hero,
+  reach: number,
+): Readonly<{ x: number; y: number }> => {
+  const middle = y - height / 2
+  return isHigh
+    ? { x, y: middle - reach }
+    : { x: x + facing * reach, y: middle }
+}

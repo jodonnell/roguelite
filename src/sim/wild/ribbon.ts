@@ -8,6 +8,7 @@ import {
 } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { FOE_GRAVITY, setMood } from "@/src/sim/foes/foe"
+import { wantsToTake } from "@/src/sim/hero"
 import { holdersOf } from "@/src/sim/hunter/hunter"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -311,7 +312,7 @@ export const stepRibbon = (run: Run, wild: Wild) => {
   const { hero } = run
   const room = run.rooms[run.at]
   if (wild.kneeling && !room.foes.includes(wild.kneeling)) wild.kneeling = null
-  if (wild.kneeling && canTie(run) && hero.takeWait > 0) {
+  if (wild.kneeling && canTie(run) && wantsToTake(hero)) {
     hero.takeWait = 0
     tie(run, wild, wild.kneeling)
   }
