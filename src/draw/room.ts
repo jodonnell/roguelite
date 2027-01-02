@@ -46,7 +46,7 @@ import { createWeather } from "./glass/weather"
 import { createHangings } from "./hangings"
 import { type MoodName, moods } from "./moods"
 import { lordLookOf } from "./lords"
-import type { Answer } from "./oomph"
+import type { Answer } from "./blows"
 import { BOSS_STANDS } from "./moments/bossEnd"
 import { hasEntered, isEntering } from "./moments/entrance"
 import type { Mood } from "./moods/mood"
@@ -100,7 +100,7 @@ type RoomView = Readonly<{
   held: () => number
   /** The middle of the window of this room, once its glass is there. */
   window: () => Place | null
-  /** Its glass and its lamps answer a blow, if `oomph/` asks for that. */
+  /** Its glass and its lamps answer a blow, if `blows/` asks for that. */
   answer: (to: Answer) => void
   /** How the picture draws back when the castle is won. */
   ending: (

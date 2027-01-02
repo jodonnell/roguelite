@@ -124,7 +124,7 @@ export const hushpuppet: FoeGlass = {
         },
       ],
     },
-    palm: { on: "trim", at: [0, -4] },
+    palm: { on: "trim", at: [0, -4], nods: 0.15 },
     // The finger that has everything to say.
     finger: {
       on: "palm",
@@ -258,11 +258,11 @@ export const hushpuppet: FoeGlass = {
     // It breathes in, leans back, and up it goes.
     windup: {
       pose: {
-        cuff: { wide: 0.08, tall: -0.05 },
-        hand: { turn: -0.2, tall: 0.06, x: -3 },
-        finger: { turn: 0.5, tall: -0.05, x: -6 },
-        fingertip: { turn: 0.7 },
-        thumb: { turn: -1.1 },
+        cuff: { wide: 0.15, tall: -0.1 },
+        hand: { turn: -0.34, tall: 0.07, x: 0, y: 3 },
+        finger: { turn: -0.55, tall: 0.02, x: -12, y: 4 },
+        fingertip: { turn: -0.35 },
+        thumb: { turn: -1.35 },
       },
       steps: 46,
       ease: creep,
@@ -306,6 +306,7 @@ export const hushpuppet: FoeGlass = {
     time,
   }): ReturnType<NonNullable<FoeGlass["stirs"]>> {
     const sway = Math.sin(time * 0.06)
+    const isCalm = mood === "idle"
     const isNodding = mood === "rest" && attack === "nods"
     if (isNodding) {
       const breath = Math.sin(time * 0.055)
@@ -317,8 +318,13 @@ export const hushpuppet: FoeGlass = {
       return { finger: { turn: tremble }, hand: { turn: sway * 0.02 } }
     }
     return {
-      hand: { turn: sway * 0.05 },
-      cuff: { wide: Math.sin(time * 0.17) * 0.03 },
+      hand: {
+        turn: sway * (isCalm ? 0.11 : 0.03),
+        x: isCalm ? sway * 2 : 0,
+        tall: isCalm ? Math.sin(time * 0.085) * 0.03 : 0,
+      },
+      cuff: { wide: Math.sin(time * 0.17) * 0.035, turn: -sway * 0.03 },
+      thumb: { turn: isCalm ? Math.sin(time * 0.06 - 1) * 0.16 : 0 },
       // It drums on its own forehead.
       fingertip: { turn: Math.max(0, Math.sin(time * 0.21)) * 0.22 },
     }
