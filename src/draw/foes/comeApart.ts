@@ -269,7 +269,10 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   eavesdropper: {
     most: "springs",
-    but: { sails: ["bonnet", "nearEar", "farEar"], clatters: ["trumpet"] },
+    but: {
+      sails: ["bonnet", "nearEar", "farEar"],
+      clatters: ["horn", "tube", "bell"],
+    },
   },
   fortywink: {
     most: "bursts",
