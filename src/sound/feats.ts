@@ -69,32 +69,10 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
       tone(synth, { from: 880, to: 180, length: 0.9, loud: 0.13 })
     },
   },
-  slipsmith: {
-    takes(synth) {
-      // A cork, out and in again.
-      tone(synth, { from: 320, to: 900, length: 0.07, loud: 0.34 })
-      const back = { after: 0.16, length: 0.06, loud: 0.26 }
-      tone(synth, { from: 800, to: 300, ...back })
-      bell(synth, { pitch: pitchOf("A5"), after: 0.2, length: 0.5, loud: 0.1 })
-    },
-    drinks(synth) {
-      for (const [i, from] of [260, 330, 420].entries()) {
-        const gulp = { after: i * 0.12, length: 0.09, loud: 0.22 }
-        tone(synth, { from, to: from * 0.6, ...gulp })
-      }
-      noise(synth, { from: 1400, to: 2600, length: 0.3, loud: 0.08, q: 2 })
-    },
-  },
   tapewyrm: {
     snaps(synth) {
       noise(synth, { from: 3000, to: 500, length: 0.16, loud: 0.26, q: 0.7 })
       tone(synth, { from: 880, to: 70, length: 0.3, loud: 0.4 })
-    },
-    cut(synth) {
-      // Two blades that meet, and what was tight flies off.
-      noise(synth, { from: 6400, to: 3000, length: 0.06, loud: 0.3, q: 2 })
-      const off = { after: 0.05, length: 0.22, loud: 0.3 }
-      tone(synth, { from: 240, to: 980, ...off })
     },
   },
 }

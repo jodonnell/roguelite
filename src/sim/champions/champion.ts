@@ -1,10 +1,10 @@
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
-import { setMood, turnToHero } from "@/src/sim/foes/foe"
-import { isStoneAt } from "@/src/sim/grid"
+import { isLedgeAhead } from "@/src/sim/body"
+import { setMood, turnToHero, wayToHero } from "@/src/sim/foes/foe"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import { nextIdIn } from "@/src/sim/room"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
-import type { Tape } from "./tapes"
 
 /** What only a champion has: null for all other foes. */
 export type Reign = {
@@ -17,15 +17,10 @@ export type Reign = {
   hails: number
   /** It leaves a cake too. That is settled, and seen, before the fight. */
   hasCake: boolean
-  /** How much of the hero's health it has on it. */
-  stolen: number
   /** What has become of its bargain, if it offers one. */
   pact: "" | "offered" | "taken" | "refused"
   /** How large what it rolls has become. */
   dough: number
-  /** What it has hung up in the room, and how many of these have been cut. */
-  tapes: Tape[]
-  cuts: number
   /** How many blows have stopped it since it struck last: see `scorn.ts`. */
   scorn: number
 }
@@ -181,6 +176,20 @@ const greet = (foe: Foe, reign: Reign, run: Run): boolean => {
   return true
 }
 
+/** From here on nobody of its kind sees a hero. */
+const OUT_OF_SIGHT = 15 * CELL
+const LOOKS_EVERY = 30
+const COMES_SPEED = 2.5
+
+/** Once it has been hit it comes after whoever has gone to the other end of the hall. */
+const comeAfter = (foe: Foe, run: Run) => {
+  const isLeft = wayToHero(foe, run).distance > OUT_OF_SIGHT
+  if (!foe.isNicked || !isLeft || foe.mood !== "idle") return
+  if (run.step % LOOKS_EVERY === 0) turnToHero(foe, run)
+  const isAtEdge = isLedgeAhead(foe, run.rooms[run.at].grid, foe.facing)
+  if (foe.isGrounded) foe.vx = isAtEdge ? 0 : foe.facing * COMES_SPEED
+}
+
 /** What a champion does in a step: as its kind does, but for its trick. */
 export const actAs =
   (
@@ -211,6 +220,7 @@ export const actAs =
       return
     }
     act(foe, run)
+    comeAfter(foe, run)
     if (isUp(foe) && "extra" in trick) trick.extra(foe, run)
     if (mood !== "idle" || foe.mood !== "windup") return
     const isNext = wants?.(foe, run) ?? reign.attacks % 2 === 1

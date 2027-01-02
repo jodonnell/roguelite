@@ -108,35 +108,6 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
       say("my hair!", over, { color: FLUFF[1], size: 0.9 })
     },
   },
-  slipsmith: {
-    takes(at, { say, ring, glow, burst }) {
-      ring(at, 110, LIFE, 14)
-      glow(at, 140, LIFE[0], 14)
-      burst(at, {
-        count: 12,
-        colors: LIFE,
-        vy: -5,
-        speed: 9,
-        size: 22,
-        life: 30,
-      })
-      const over = { x: at.x, y: at.y - 90 }
-      say("mine!", over, { color: LIFE[0], size: 0.9 })
-    },
-    drinks(at, { say, glow, burst }) {
-      glow(at, 90, LIFE[0], 12)
-      burst(at, {
-        count: 5,
-        colors: LIFE,
-        vy: -6,
-        speed: 5,
-        size: 16,
-        life: 26,
-      })
-      const over = { x: at.x, y: at.y - 80 }
-      say("slurp", over, { color: LIFE[1], size: 0.7 })
-    },
-  },
   tapewyrm: {
     snaps(at, { ring, shakeBy, burst }) {
       ring(at, 150, TAPE, 16)
@@ -149,19 +120,6 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
         life: 30,
       })
       shakeBy(14)
-    },
-    cut(at, { say, burst, ring }) {
-      ring(at, 80, TAPE, 10)
-      burst(at, {
-        count: 10,
-        colors: TAPE,
-        vy: -4,
-        speed: 12,
-        size: 22,
-        life: 28,
-      })
-      const over = { x: at.x, y: at.y - 70 }
-      say("snip!", over, { color: TAPE[0], size: 0.9 })
     },
   },
 }

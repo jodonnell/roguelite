@@ -1,58 +1,66 @@
-import { cosOf, sinOf } from "@/src/sim/angles"
-import { launch } from "@/src/sim/shots"
+import { floorUnder } from "@/src/sim/finds/harm"
+import type { Foe } from "@/src/sim/foes/foe"
+import { CELL } from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
 import type { Champion } from "./champion"
 
-const NOTES = 6
-const NOTE_SPEED = 5.4
-const NOTE_STEPS = 170
-const PEALS = 2
+const DROPS = 3
+/** So much air is between it and the head of the hero. */
+const HANGS_OVER = 2 * CELL
+const FOLLOW_SPEED = 13
+/** In the last steps before each drop it hangs still: where it falls is settled. */
+const STILL_STEPS = 16
+const DROP_SPEED = 20
+/** If it finds no floor. */
+const LONGEST_DROP = 70
+
+const limit = (speed: number) =>
+  Math.max(-FOLLOW_SPEED, Math.min(FOLLOW_SPEED, speed))
+
+/** Over the head of the hero, wherever that goes. */
+const follow = (foe: Foe, { hero }: Run) => {
+  foe.vx = limit((hero.x - foe.x) / 5)
+  foe.vy = limit((hero.y - hero.height - HANGS_OVER - foe.y) / 5)
+}
 
 /**
- * It rings so loud that the notes can be seen: they fly out like the points of a
- * star, twice. Stand between them, and step over for the second star.
+ * A bell as large as all the others together. She hangs over you and drops, three times:
+ * don't stand still. Then she lies on the floor, and her head hums.
  */
 export const dingle: Champion = {
   name: "Madam Carillon",
   greeting: "Silence! I'm about to be loud.",
-  size: 2.55,
-  crown: 14,
-  health: 47,
+  size: 3.8,
+  crown: 50,
+  health: 40,
   gold: 45,
-  wants(_, run) {
-    // Alone, it makes up for all the others.
-    return run.rooms[run.at].foes.length > 1 ? null : true
-  },
   trick: {
-    windupSteps: 54,
-    againSteps: 30,
-    restSteps: 100,
-    prepare(foe) {
-      foe.vx *= 0.85
-      foe.vy *= 0.85
+    windupSteps: 64,
+    againSteps: 50,
+    restSteps: 140,
+    prepare(foe, run, left) {
+      if (left > STILL_STEPS) {
+        follow(foe, run)
+        return
+      }
+      foe.vx = 0
+      foe.vy = -0.5
     },
     strike(foe, run) {
-      const beat = foe.reign?.beat ?? 0
-      const y = foe.y - foe.height / 2
+      const { hero, rooms, at } = run
       if (foe.moodSteps === 1) {
-        run.events.push({ type: "ring", x: foe.x, y })
-        for (let i = 0; i < NOTES; i += 1) {
-          // One straight down first, and the second star between the first.
-          const way = Math.PI * (0.5 + (2 * i + beat) / NOTES)
-          launch(run, {
-            look: "note",
-            size: 30,
-            damage: 10,
-            gravity: 0,
-            x: foe.x,
-            y: y + 15,
-            vx: cosOf(way) * NOTE_SPEED,
-            vy: sinOf(way) * NOTE_SPEED,
-            lasts: NOTE_STEPS,
-          })
-        }
+        const { grid } = rooms[at]
+        foe.aimY = floorUnder(grid, foe.x, hero.y - 1) ?? hero.y
       }
-      if (foe.moodSteps < 8) return "on"
-      return beat < PEALS - 1 ? "again" : "done"
+      foe.vx = 0
+      const left = foe.aimY - foe.y
+      foe.vy = Math.max(0, Math.min(DROP_SPEED, left))
+      const isDown = left < 1 || (foe.isGrounded && foe.moodSteps > 1)
+      if (!isDown && foe.moodSteps < LONGEST_DROP) return "on"
+      foe.vy = 0
+      run.events.push({ type: "thud", x: foe.x, y: foe.y })
+      run.events.push({ type: "chime", x: foe.x, y: foe.y })
+      return (foe.reign?.beat ?? 0) < DROPS - 1 ? "again" : "done"
     },
   },
 }

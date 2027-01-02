@@ -30,8 +30,6 @@ import { WEED } from "./weeds"
 
 /** Burning wax that has come down lies there for so long. */
 const PUDDLE = { look: "puddle", size: 44, damage: 12, lasts: 150 } as const
-/** A stone from the ceiling is in the way of whoever runs. */
-const RUBBLE = { look: "rubble", size: 60, damage: 0, lasts: 560 } as const
 /** And a chip of a bell sticks in the floor. */
 const SHARD = { look: "shard", size: 46, damage: 9, lasts: 540 } as const
 /** What is left of a bounce in the next. */
@@ -103,7 +101,6 @@ export const meetWall = (run: Run, shot: Shot) => {
   if (shot.vy <= 0 || shot.isFriendly) return
   const { look } = shot
   if (look === "drop") lieDown(run, shot, PUDDLE)
-  if (look === "masonry") lieDown(run, shot, RUBBLE)
   if (look === "pip") lieDown(run, shot, WEED)
   if (look === "broth" || look === "pudding") {
     for (const { aside, ...spill } of SPILLS[look])

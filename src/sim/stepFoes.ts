@@ -171,9 +171,8 @@ export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
       if (!reign) return foe
       const lord = crown(foe)
       // It has seen this hero before, and has nothing more to say.
-      const { greeted, stolen, pact, hasCake } = reign
-      if (lord.reign)
-        Object.assign(lord.reign, { greeted, stolen, pact, hasCake })
+      const { greeted, pact, hasCake } = reign
+      if (lord.reign) Object.assign(lord.reign, { greeted, pact, hasCake })
       return lord
     })
 

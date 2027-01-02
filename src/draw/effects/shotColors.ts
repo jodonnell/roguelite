@@ -26,7 +26,6 @@ export const SHOT_COLORS: Readonly<Record<ShotLook, readonly string[]>> = {
   letter: ["#fff6e0", "#9ad4ff", "#ffffff"],
   note: GOLD,
   masonry: STONE,
-  rubble: STONE,
   penny: GOLD,
   pin: ["#f0c48a", "#d8a468", "#8a4a30"],
   pip: ["#c87e3a", "#ffdc90", "#5ab83e"],

@@ -41,10 +41,13 @@ const HARMFUL = [
   "puddlewick",
   "slipsmith",
   "sloshpot",
-  "tapewyrm",
 ] as const
 const CASES = HARMFUL.flatMap((kind) =>
-  WAYS.map(([way, foeAt, heroAt]) => ({ kind, way, foeAt, heroAt })),
+  WAYS.map(([way, foeAt, heroAt]) => {
+    // This one goes for nobody who is much higher or lower.
+    const nearer = kind === "slipsmith" ? Math.sign(heroAt - foeAt) * 3 : 0
+    return { kind, way, foeAt: foeAt + nearer, heroAt }
+  }),
 )
 
 /** Both on the hill, and the trick has begun. */

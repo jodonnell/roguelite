@@ -45,7 +45,6 @@ const SIZES: Partial<Readonly<Record<ShotLook, number>>> = {
   puff: 52,
   quaver: 34,
   quill: 34,
-  rubble: 60,
   seed: 24,
   shard: 40,
   slate: 38,

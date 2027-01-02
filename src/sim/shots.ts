@@ -32,7 +32,6 @@ export type ShotLook =
   | "pin"
   | "pip"
   | "puddle"
-  | "rubble"
   | "seed"
   | "skittle"
   | "slate"

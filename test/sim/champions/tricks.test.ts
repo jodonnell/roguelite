@@ -94,30 +94,31 @@ describe("Sir Hardback", () => {
 })
 
 describe("Old Cornerstone", () => {
-  it("comes back from the wall", () => {
+  it("comes down three times, and never turns meanwhile", () => {
     const { run, foe } = meet("buttress")
     untilTrick(run, foe)
     run.hero.safeSteps = 1e6
     const ways: number[] = []
     while (foe.mood !== "rest") {
       if (isAt(foe, "strike")() && foe.moodSteps === 2) ways.push(foe.facing)
-      // No stone lies in its way.
-      run.shots = []
       play(run, {}, 1)
     }
-    expect(ways).toEqual([-1, 1, -1])
+    expect(ways).toEqual([foe.facing, foe.facing, foe.facing])
   })
 
-  it("stops at a ledge, and turns there too", () => {
+  it("stays on its ledge", () => {
     const { run, foe } = meet("buttress", {
-      aside: 3,
+      aside: 6,
       picture: `
 ################################
 #..............................#
 #..............................#
 #..............................#
+#..............................#
+#..............................#
+#..............................#
 #...........@..................#
-#.....##############...........#
+#.....###################......#
 #..............................#
 ################################
 `,
@@ -125,7 +126,6 @@ describe("Old Cornerstone", () => {
     untilTrick(run, foe)
     run.hero.safeSteps = 1e6
     const { y } = foe
-    // It may have tripped over a stone of its own by then.
     playUntil(run, () => foe.mood === "rest")
     expect(foe.y).toBe(y)
   })
@@ -219,27 +219,29 @@ describe("Many Returns", () => {
 })
 
 describe("Madam Carillon", () => {
-  it("sends the second star through the gaps of the first", () => {
-    const { run, foe } = meet("dingle", { above: 2 })
+  it("drops three times, each time on whoever is there by then", () => {
+    const { run, hero, foe } = meet("dingle", { above: 4 })
     untilTrick(run, foe)
-    const waysOf = () =>
-      run.shots.map(({ vx, vy }) => Math.round(Math.atan2(vy, vx) * 100))
-    playUntil(run, () => run.shots.length > 0)
-    const first = waysOf()
-    playUntil(run, () => run.shots.length > first.length)
-    const second = waysOf().slice(first.length)
-    expect(second.filter((way) => first.includes(way))).toEqual([])
+    hero.safeSteps = 1e6
+    const off: number[] = []
+    for (let i = 0; i < 3; i += 1) {
+      playUntil(run, isAt(foe, "strike"))
+      off.push(Math.abs(foe.x - hero.x))
+      playUntil(run, () => foe.mood !== "strike")
+      expect(foe.y).toBe(hero.y)
+      hero.x += 3 * CELL
+    }
+    expect(Math.max(...off)).toBeLessThan(foe.width / 2)
+    expect(foe.mood).toBe("rest")
   })
 
-  it("lets a swing burst its notes", () => {
-    const { run, hero, foe } = meet("dingle", { above: 2 })
+  it("lies on the floor after the last", () => {
+    const { run, hero, foe } = meet("dingle", { above: 4 })
     untilTrick(run, foe)
-    playUntil(run, () => run.shots.length > 0)
-    const [shot] = run.shots
-    Object.assign(shot, { x: hero.x + hero.facing * CELL, y: hero.y - CELL })
-    Object.assign(shot, { vx: 0, vy: 0 })
-    play(run, { attack: true }, 10)
-    expect(run.shots).not.toContain(shot)
+    hero.safeSteps = 1e6
+    playUntil(run, () => foe.mood === "rest")
+    play(run, {}, 60)
+    expect(foe.y).toBe(hero.y)
   })
 })
 
