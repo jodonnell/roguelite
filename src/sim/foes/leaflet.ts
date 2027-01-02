@@ -105,7 +105,7 @@ export const leaflet: FoeKind = {
   height: 36,
   health: 5,
   weight: 0.5,
-  touch: 7,
+  touch: 9,
   gold: 1,
   swarm: 5,
   goesWith: ["biter", "lumbago", "hushpuppet", "fortywink", "puddlewick"],
