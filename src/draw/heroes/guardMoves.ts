@@ -215,7 +215,7 @@ const hurt: Change = {
   helmTurn: -0.46,
 }
 
-/** For so long the bell rocks on his shoulders after it has rung. */
+/** For so long the bell rocks on his shoulders after he has been in it. */
 export const ROCKS_FOR = 13
 
 /** What his feet do meanwhile. */
@@ -227,7 +227,7 @@ const feet = (run: Run, { stride, time }: Clock): Change => {
     : { nearLegX: 30, nearLegTurn: -0.3, farLegX: -28, farLegTurn: 0.25 }
 }
 
-/** He throws the bell up off him, and it swings as it rings on. */
+/** He throws the bell up off him, and it swings until it sits. */
 export const rocking = (run: Run, clock: Clock, since: number): Change => {
   const left = 1 - since / ROCKS_FOR
   return {

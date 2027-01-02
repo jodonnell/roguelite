@@ -235,12 +235,13 @@ const knack: Moves["knack"] = (run, clock) => {
   const bell = bellOf(run)
   // As it rings he is free already, but all stands still for a moment.
   const isRinging = freeze > 0 && bell?.bell === "worn" && bell.bellSteps === 0
-  // What he has caught is in his sword, and it is seen that he means to give it back.
-  if (!isRinging && hero.move === "free" && bell?.answers) {
-    const { bellSteps } = bell
-    return bellSteps < ROCKS_FOR
-      ? aim("rocking", 3, easeOut, rocking(run, clock, bellSteps))
-      : aim("loaded", 5, overshoot, loaded(run, clock))
+  if (!isRinging && hero.move === "free" && bell?.bell === "worn") {
+    const { answers, rest, bellSteps } = bell
+    // However he comes out of it, it goes up first, and then finds its place again.
+    if ((answers || rest > 0) && bellSteps < ROCKS_FOR)
+      return aim("rocking", 3, easeOut, rocking(run, clock, bellSteps))
+    // What he has caught is in his sword, and it is seen that he means to give it back.
+    if (answers) return aim("loaded", 5, overshoot, loaded(run, clock))
   }
   if (hero.move !== "knack" && !isRinging) return null
   if (isDazed(run)) {
