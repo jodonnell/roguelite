@@ -241,6 +241,37 @@ describe("the miller's blow", () => {
     expect(run.hero.move).toBe("hurt")
   })
 
+  it("comes down as heavy as it is wound up, if down is held in the air", () => {
+    const far = (steps: number) => {
+      const run = miller()
+      const foe = still(put(run, "candleback", 4))
+      const { health } = foe
+      play(run, { attack: true }, steps)
+      run.hero.y -= 3 * CELL
+      run.hero.isGrounded = false
+      play(run, { attack: true }, 1)
+      const events = play(run, { down: true }, 1)
+      expect(run.hero.move).toBe("plunge")
+      events.push(...playUntil(run, isFree), ...play(run, {}, 1))
+      return { shakes: whatOf(events).includes("quake"), foe, health }
+    }
+    const light = far(stats.windup)
+    expect(light.shakes).toBe(false)
+    expect(light.foe.health).toBe(light.health)
+    const full = far(stats.windup * 3)
+    expect(full.shakes).toBe(true)
+    expect(full.foe.health).toBeLessThan(full.health)
+  })
+
+  it("gets whoever flies where the stone goes over his head", () => {
+    const run = miller()
+    windUp(run, "heave")
+    const foe = standIn(still(put(run, "biter", 1.5, 3.2)))
+    const { health } = foe
+    play(run, {}, 2)
+    expect(foe.health).toBeLessThan(health)
+  })
+
   it("shakes the floor when he plunges", () => {
     const run = miller()
     const foe = still(put(run, "candleback", 2))
@@ -371,6 +402,59 @@ describe("the miller's roll", () => {
     roll(run, 2, { attack: true })
     expect(run.hero.move).toBe("swing")
     expect(run.hero.vx).toBeGreaterThan(stats.speed)
+  })
+
+  describe("winds the stone up", () => {
+    const rollFor = (steps: number) => {
+      const run = miller()
+      run.hero.x = 4 * CELL
+      roll(run, steps)
+      return run
+    }
+    const strikeOut = (run: Run) => {
+      play(run, { attack: true }, 1)
+      return stageOf(run.hero, run.stats)
+    }
+
+    it("so that a blow out of it is the heavier, the longer it was", () => {
+      expect(strikeOut(rollFor(stats.dashSteps - 1))).toBe("quake")
+      expect(strikeOut(rollFor(stats.dashSteps / 2))).toBe("heave")
+    })
+
+    it("and brings it down on whoever he rolls up to", () => {
+      const run = rollFor(stats.dashSteps - 1)
+      const foe = standIn(still(put(run, "omnibus", 5)))
+      const { health } = foe
+      const events = play(run, { attack: true }, 1)
+      events.push(...playUntil(run, isFree))
+      expect(whatOf(events)).toContain("quake")
+      expect(health - foe.health).toBeGreaterThan(stats.damage * 2)
+    })
+
+    it("and says so on the way", () => {
+      const run = miller()
+      run.hero.x = 4 * CELL
+      expect(whatOf(roll(run, stats.dashSteps - 1))).toEqual(["wound", "full"])
+    })
+
+    it("also if he has just bounced off somebody", () => {
+      const run = miller()
+      run.hero.x = 4 * CELL
+      still(put(run, "omnibus", 14))
+      const events = roll(run, 1)
+      events.push(
+        ...playUntil(run, ({ hero }) => hero.move !== "dash", { dash: true }),
+      )
+      play(run, {}, 3)
+      expect(strikeOut(run)).toBe("quake")
+    })
+
+    it("but not for long after it", () => {
+      const run = rollFor(1)
+      playUntil(run, isFree)
+      play(run, {}, 30)
+      expect(strikeOut(run)).toBe("shove")
+    })
   })
 
   it("still lays a row of flour", () => {

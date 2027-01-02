@@ -4,6 +4,7 @@ import {
   isWaiting,
   type Stage,
   stageNow,
+  stageOf,
   waitsOf,
 } from "@/src/sim/heroes/styles/miller"
 import {
@@ -67,7 +68,7 @@ const lit = (glass: Glass): Glass =>
 
 /** Where the middle of the stone is, and how far it reaches from there. */
 const STONE_AT = 122
-const STONE_SIZE = 49
+const STONE_SIZE = 61
 
 /**
  * It wades: all its weight goes onto one foot, and then onto the other, and the
@@ -220,7 +221,7 @@ const pulledIn: Change = {
   bodyX: -14,
   bodyY: 5,
   bodyTurn: -0.08,
-  ...holdBoth(-44, -56, -0.02),
+  ...holdBoth(-62, -58, -0.02),
 }
 /** All the way up, until he nearly falls over backwards. */
 const raised: Change = {
@@ -300,14 +301,15 @@ const letGo: Record<Stage, Change> = {
     bodyTurn: 0.14,
     ...holdBoth(58, -72, -0.24),
   },
+  // The stone stands on the floor in full, and he is over it.
   quake: {
-    lean: 0.3,
+    lean: 0.2,
     tall: 0.82,
     bodyX: 12,
-    bodyY: 16,
-    bodyTurn: 0.2,
-    helmTurn: -0.2,
-    ...holdBoth(54, -70, 0.1),
+    bodyY: 12,
+    bodyTurn: 0.12,
+    helmTurn: -0.16,
+    ...holdBoth(54, -80, -0.28),
   },
 }
 const letGoUp: Record<Stage, Change> = {
@@ -340,7 +342,9 @@ const striking = (run: Run, stage: Stage, { stride, time }: Clock) => {
     const ease = hero.isHigh ? uppercut : heave
     const pose = (hero.isHigh ? letGoUp : letGo)[stage]
     const cut = aim(`cut ${key}`, steps, ease, pose, legs)
-    return { ...cut, at: at + CUT_AHEAD, isLong: true }
+    // A full one is on the floor at once, as that is when the floor shakes.
+    const isDown = stage === "quake" && !hero.isHigh
+    return { ...cut, at: isDown ? steps : at + CUT_AHEAD, isLong: true }
   }
   if (swingPhase(hero, stats) === "windup") {
     const walks = hero.isGrounded && Math.abs(hero.vx) > 1
@@ -356,7 +360,7 @@ const striking = (run: Run, stage: Stage, { stride, time }: Clock) => {
 }
 
 /** How high he sits on the stone as it rolls, and where its middle is then. */
-const SEAT = -44
+const SEAT = -56
 const HUB = { x: 6, y: -STONE_SIZE }
 const STICK_TURN = 1.95
 
@@ -595,11 +599,11 @@ const moves: Partial<Moves> = {
     farLegX: -18,
     farLegY: -20,
     farLegTurn: 0.6,
-    ...holdBoth(6, -58, Math.PI / 2),
+    ...holdBoth(6, -80, Math.PI / 2),
   },
   slammed: sunk,
   // The stone stands on its edge.
-  fallen: fallenWith([52, -15, -0.285], undefined, 0.22),
+  fallen: fallenWith([52, -12, -0.36], undefined, 0.22),
   // Up with the stone, like a cup that he has won.
   proud: (time) => {
     const up = Math.abs(Math.sin(time * 0.12))
@@ -1082,30 +1086,30 @@ const millstone: Glass = [
         // Furrows as millstones have, with the flour of years in them.
         ...Array.from({ length: 8 }, (_, i) => (i / 8) * Math.PI * 2).flatMap(
           (turn) => [
-            line(furrow(turn, 3, 15), 4, {
-              width: [2.4, 3.4, 4],
+            line(furrow(turn, 3, 18), 5, {
+              width: [3, 4.2, 5],
               strength: 0.8,
               paint: "#4a4468",
             }),
-            line(furrow(turn, 5, 16), 1.4, {
-              width: [1.4],
+            line(furrow(turn, 6, 19), 1.8, {
+              width: [1.8],
               strength: 0.75,
               paint: "#fff2d8",
             }),
-            line(furrow(turn, 17, 14), 2, { strength: 0.5 }),
+            line(furrow(turn, 21, 17), 2.4, { strength: 0.5 }),
           ],
         ),
         // A chip that he is sorry about.
         spot(
           [
-            STONE_AT + 30,
-            -40,
+            STONE_AT + 38,
+            -49,
+            STONE_AT + 46,
+            -37,
             STONE_AT + 36,
-            -30,
-            STONE_AT + 28,
-            -31,
-            STONE_AT + 24,
-            -40,
+            -38,
+            STONE_AT + 30,
+            -49,
           ],
           "#4a4468",
         ),
@@ -1113,7 +1117,7 @@ const millstone: Glass = [
     },
   },
   {
-    points: round(STONE_AT, 0, 14),
+    points: round(STONE_AT, 0, 17),
     colors: [IRON],
     outer: 4,
     painted: {
@@ -1122,8 +1126,8 @@ const millstone: Glass = [
       strokes: [0, 1, 2, 3].map((i) =>
         spot(
           round(
-            STONE_AT + Math.cos(i * 1.57 + 0.78) * 9.5,
-            Math.sin(i * 1.57 + 0.78) * 9.5,
+            STONE_AT + Math.cos(i * 1.57 + 0.78) * 11.5,
+            Math.sin(i * 1.57 + 0.78) * 11.5,
             1.8,
           ),
           "#c8c2e8",
@@ -1148,10 +1152,13 @@ export const miller: HeroGlass = {
     much(run) {
       const { knack } = run.hero
       if (isWaiting(run)) return GLOWS[stageNow(run) ?? "shove"]
+      const isRolling = run.hero.move === "dash" && knack?.of === "miller"
+      if (isRolling) return GLOWS[stageOf(run.hero, run.stats)]
       return knack?.of === "miller" ? windOf(knack) * 0.9 : 0
     },
   },
   isArmInFront: true,
+  isBlunt: true,
   anatomy: {
     scale: SCALE,
     neck: { x: 6, y: -92, turn: 0 },

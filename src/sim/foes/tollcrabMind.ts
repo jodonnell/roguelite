@@ -4,8 +4,7 @@ import { type Foe, setMood } from "./foe"
 import type { Idea } from "./tollcrabIdeas"
 
 /** What brings the Tollcrab down. It is "bell" if that were simply blows enough. */
-export type Bonk =
-  "bell" | "clapper" | "wall" | "shard" | "house" | "outside" | "robbed"
+export type Bonk = "bell" | "clapper" | "wall" | "house" | "outside" | "robbed"
 
 /** What it keeps in mind of what it does now. */
 export type Mind = {
@@ -37,14 +36,13 @@ export type Mind = {
 }
 
 /** What it is seen to do while it reels: on its feet, or on its back. */
-export const STAGGERS: readonly string[] = ["stars", "trip", "crack"]
+export const STAGGERS: readonly string[] = ["stars", "crack"]
 
 /** It hurts itself by so much, but never fells itself. */
 const HURTS: Readonly<Record<Bonk, number>> = {
   bell: 0,
   clapper: 60,
   wall: 30,
-  shard: 30,
   house: 60,
   outside: 0,
   robbed: 0,
@@ -70,14 +68,9 @@ export const mindOf = (foe: Foe): Mind => {
 }
 
 /** It reels, and is open to more than a plain blow for a while. */
-export const bonk = (
-  run: Run,
-  foe: Foe,
-  what: Bonk,
-  attack: "stars" | "trip" = "stars",
-) => {
+export const bonk = (run: Run, foe: Foe, what: Bonk) => {
   const mind = mindOf(foe)
-  foe.attack = attack
+  foe.attack = "stars"
   foe.vx = 0
   setMood(foe, "rest")
   Object.assign(mind, { ring: 0, row: [] })

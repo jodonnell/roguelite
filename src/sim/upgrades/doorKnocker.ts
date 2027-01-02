@@ -2,7 +2,7 @@ import type { Upgrade } from "./upgrade"
 
 export const doorKnocker: Upgrade = {
   name: "The Second Knock",
-  does: "Your door slams once more behind you.",
+  does: "Burst out, and your door slams once more.",
   joke: "It forgot its umbrella.",
   brings: [
     "The second slam is as hard as the first.",
