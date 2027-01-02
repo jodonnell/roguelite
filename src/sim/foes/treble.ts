@@ -129,7 +129,8 @@ const partsOf = (foe: Foe): Part[] => {
   const { x, y, width, height, facing, mood, attack, moodSteps } = foe
   if (BESIDE_HIM.includes(attack)) return []
   const held = REACHES[`${mood} ${attack}`] ?? AT_EASE
-  const more = moodSteps < SETTLES_IN ? SETTLING : held
+  const isSettling = moodSteps >= 0 && moodSteps < SETTLES_IN
+  const more = isSettling ? SETTLING : held
   const half = width / 2
   const { over = [-half, half] } = held
   const boxFrom = (from: number, to: number, top: number, bottom: number) => ({
