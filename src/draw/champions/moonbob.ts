@@ -78,7 +78,6 @@ export const moonbob = dress("moonbob", {
     strike: { pose: { bob: { x: 13, y: 9 } } },
     rest: { pose: { bob: { x: 13, y: 9 }, cap: { turn: 0.3, y: 6, x: 6 } } },
   },
-  fits: 0.93,
   glow: { color: "#8a5ae8", floor: "#d8d0ff" },
   splinters: [SILVER, "#ffe9a0", "#8a48c8", GOLD, "#fdf6e0"],
 })

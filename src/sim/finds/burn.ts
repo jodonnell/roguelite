@@ -8,10 +8,10 @@ import { gainOf } from "./themes"
  * and again, whatever it guards itself with, until the flames are out.
  */
 
-export const BURN_STEPS = 180
+export const BURN_STEPS = 120
 /** It hurts once in so many steps, and takes this part of a blow. */
-const BITES_EVERY = 20
-const BURN = 0.16
+export const BITES_EVERY = 20
+const BURN = 0.22
 
 /** Sets a foe alight, or feeds the fire that is there. */
 export const ignite = (run: Run, foe: Foe) => {

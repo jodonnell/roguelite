@@ -134,7 +134,7 @@ describe("what is heard of a run", () => {
     const run = toRun()
     addFoes(run, 1)
     run.hero.safeSteps = 10_000
-    const cues = typesOf(play(110))
+    const cues = typesOf(play(140))
     expect(cues.filter((type) => type === "foeWindup")).toHaveLength(1)
     expect(cues.indexOf("foeStrike")).toBeGreaterThan(cues.indexOf("foeWindup"))
   })

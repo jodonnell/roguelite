@@ -181,6 +181,7 @@ export const createView = (
   const deeper = createDeeperView()
   const lordDoors = createLordDoorsView(hands)
   const exits = createExitsView()
+  const itsEyes = createDoorEyesView(() => seen)
   const lecterns = createLecternsView(hands)
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
@@ -190,7 +191,7 @@ export const createView = (
     deeper,
     lordDoors,
     exits,
-    createDoorEyesView(),
+    itsEyes,
     laundry,
     { view: tricks.far },
     { view: moonrise.back },
@@ -320,6 +321,7 @@ export const createView = (
       step: lucky.step,
       draw: (now, alpha) => lucky.draw(now, alpha, hero.spots().back, seen),
     },
+    { view: itsEyes.over },
     { view: folk.words },
     homeward,
     createBellWords(hands),

@@ -1,270 +1,144 @@
-import { bricks, fan, shards, strips } from "../cuts"
-import { arch, box, ellipse, limb } from "../shapes"
+import { fan, strips } from "../cuts"
+import { arch, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, board, cells, waking } from "./joinery"
+import { at, board, cells } from "./joinery"
 
-const WOOD = { colors: ["#5c4470", "#664c7a", "#503a64"] }
-const SHEETS = ["#8a9cc8", "#98a8d2", "#7c8ebc"]
-const CURTAIN = ["#5a3c86", "#664694", "#4e3478"]
-const GILT = ["#b8904c", "#c49c58"]
-const FLOOR = 16
+const WOOD = ["#4a4a98", "#5454a4", "#424290"]
+const CURTAIN = ["#2c3488", "#343c96", "#262e7c"]
+const SHEETS = ["#7088c8", "#7c94d2", "#667ebe"]
+const GILT = ["#c89a48", "#d4a856"]
+const MOON = { x: 18.4, y: 6.3, size: 3 }
 
-/** The night, and a moon that looks as if it couldn't sleep either. */
+/** All of the night, and a moon that looks as if it couldn't sleep either. */
 const window = (cut: Cutter) => {
-  const x = 16
-  cut(arch(at(x), at(10.6), at(6.6), at(8.8)), {
-    ...WOOD,
-    light: 0.46,
-    cut: fan(at(x), at(6), 20),
+  const { x, y, size } = MOON
+  cut(arch(at(16.6), at(13.4), at(17.4), at(12)), {
+    colors: WOOD,
+    light: 0.5,
+    cut: fan(at(16.6), at(10), 26),
+    lead: 8,
+  })
+  cut(arch(at(16.6), at(13.4), at(16.2), at(11.4)), {
+    colors: ["#4c74d8", "#5a82e2", "#446acc"],
+    light: (px, py) =>
+      0.4 +
+      0.6 * Math.exp(-((px - at(x)) ** 2 + (py - at(y)) ** 2) / at(5.2) ** 2),
+    unlit: 0.5,
+    shines: true,
+    cut: fan(at(x), at(y), 14, [at(4.4), at(6.8)]),
     lead: 7,
   })
-  cut(arch(at(x), at(10.3), at(5.7), at(8)), {
-    colors: ["#3a5498", "#4460a6", "#324a8a"],
-    light: 0.5,
-    unlit: 0.7,
+  cut(ellipse(at(x), at(y), at(size), at(size), 48), {
+    colors: ["#ffe88c", "#fff0a0", "#f4dc84"],
+    light: 1,
+    unlit: 0.5,
     shines: true,
-    cut: shards(84, 4),
-    lead: 5.5,
+    cut: fan(at(x - 1), at(y + 4.4), 20, [at(3.4), at(5.6)]),
+    lead: 7,
   })
-  cut(ellipse(at(x + 0.5), at(5.4), at(1.5), at(1.5), 30), {
-    colors: ["#e8dca8", "#f2e8bc"],
-    light: 0.6,
-    unlit: 0.8,
-    shines: true,
-    cut: fan(at(x + 0.5), at(5.4), 9),
-    lead: 5,
-  })
-  for (const u of [-0.95, 0.95]) {
-    beam(cut, [x + u, 2.8, x + u, 10.2], 0.13, WOOD)
-  }
-  beam(cut, [x - 2.8, 7.6, x + 2.8, 7.6], 0.13, WOOD)
-  board(cut, [x - 3.8, 10.5, 7.6, 0.4], { ...WOOD, light: 0.52 })
-}
-
-/** His bed. It was made three hundred years ago, and is still made. */
-const bed = (cut: Cutter) => {
-  const [from, to, top] = [2, 11.4, 4.4]
-  cut(box(at(from), at(top), at(to - from), at(FLOOR - top)), {
-    colors: ["#3c2e62", "#45366e"],
-    light: 0.42,
-    unlit: 0.62,
-    cut: strips(Math.PI / 2, 88),
-    lead: 6,
-  })
-  // The headboard, with a moon that sleeps
-  cut(arch(at(3.9), at(13), at(3.2), at(5)), {
-    ...WOOD,
-    light: 0.54,
-    cut: fan(at(3.9), at(12), 12),
-    lead: 6,
-  })
-  cut(ellipse(at(3.9), at(10), at(0.75), at(0.75), 22), {
-    colors: GILT,
-    light: 0.52,
-    cut: fan(at(3.9), at(10), 7),
-    lead: 5,
-  })
-  // Three mattresses, and a cover without one fold in it
-  for (const [i, y] of [14.2, 13.5, 12.8].entries()) {
-    cut(limb(cells([from + 0.6, y, to - 0.6, y]), [at(0.36)]), {
-      colors: i % 2 ? CURTAIN : SHEETS,
-      light: 0.54,
-      cut: strips(0, 110),
-      lead: 5,
+  for (const [aside, lids] of [
+    [-1.1, 0.34],
+    [1.1, 0.34],
+  ]) {
+    // Wide open, with a bag under each
+    cut(ellipse(at(x + aside), at(y - 0.25), at(0.42), at(0.5), 20), {
+      colors: ["#22306c"],
+      light: 0.5,
+      lead: 4,
     })
-  }
-  cut(
-    cells([
-      from + 2.6, 12.5, to - 0.5, 12.4, to - 0.3, 14.9, from + 2.9, 14.9,
-    ]), // prettier-ignore
-    {
-      colors: SHEETS,
-      light: 0.58,
-      cut: bricks(76, 50, 2),
-      lead: 5,
-    },
-  )
-  cut(ellipse(at(from + 1.7), at(11.9), at(1.15), at(0.62), 24), {
-    colors: ["#b8c0e0", "#c4cce8"],
-    light: 0.54,
-    cut: fan(at(from + 1.7), at(12.3), 6),
-    lead: 5,
-  })
-  board(cut, [from, 14.9, to - from, 0.5], { ...WOOD, light: 0.5 })
-  for (const x of [from, to - 0.42]) {
-    board(cut, [x, top, 0.42, FLOOR - top], { ...WOOD, light: 0.5 })
-  }
-  // Its curtains are tied back, in case he comes.
-  for (const way of [1, -1]) {
-    const edge = way > 0 ? from + 0.4 : to - 0.4
     cut(
       limb(
         cells([
-          edge + way * 0.9, top + 0.8, edge + way * 0.7, 8.4, edge + way * 0.3,
-          10.4, edge + way * 0.5, 12.6,
+          x + aside - 0.6, y + 0.5, x + aside, y + 0.5 + lids, x + aside + 0.6,
+          y + 0.5,
         ]), // prettier-ignore
-        [at(0.9), at(0.66), at(0.26), at(0.5)],
+        [3, 7, 3],
       ),
-      { colors: CURTAIN, light: 0.55, cut: strips(Math.PI / 2, 34), lead: 5 },
+      { colors: ["#8a8ab0"], light: 0.6, lead: 3 },
     )
-    cut(ellipse(at(edge + way * 0.3), at(10.4), 20, 11), {
-      colors: GILT,
-      light: 0.56,
-      lead: 4,
-    })
-  }
-  for (let i = 0; i < 9; i += 1) {
-    const x = from + 0.55 + i * 1.04
-    cut(arch(at(x), at(top + 0.3), at(1.02), at(-1.3)), {
-      colors: [CURTAIN[i % 3], GILT[0]],
-      light: 0.52,
-      cut: (_, y) => (y > at(top + 1.2) ? 1 : 0),
-      lead: 5,
-    })
-  }
-  board(cut, [from - 0.4, top - 0.2, to - from + 0.8, 0.6], {
-    ...WOOD,
-    light: 0.54,
-  })
-  for (const x of [from, to]) {
-    cut(ellipse(at(x), at(top - 0.55), 25, 29), {
-      colors: GILT,
-      light: 0.56,
-      cut: fan(at(x), at(top), 5),
-      lead: 5,
-    })
   }
 }
 
-/** One of the babies of the family. Each was painted as it was: awake. */
-const baby = (cut: Cutter, x: number, y: number, size: number, i: number) => {
-  const wide = size * 1.24
-  cut(box(at(x - wide), at(y - size * 1.3), at(wide * 2), at(size * 2.6)), {
-    colors: GILT,
-    light: 0.46,
-    unlit: 0.66,
-    cut: bricks(54, 40, i),
-    lead: 6,
-  })
+/** One of its two curtains, tied back in case he comes. `way` is into the room. */
+const curtain = (cut: Cutter, edge: number, way: 1 | -1) => {
+  const to = (...points: readonly number[]) =>
+    cells(points.map((value, i) => (i % 2 ? value : edge + way * value)))
   cut(
-    box(
-      at(x - wide + 0.24),
-      at(y - size * 1.3 + 0.24),
-      at(wide * 2 - 0.48),
-      at(size * 2.6 - 0.48),
-    ),
+    to(
+      0, 1, 7.6, 1, 6.4, 3.4, 4.2, 6, 1.8, 8.2, 0.9, 8.9, 1.5, 10.6, 1.9, 13, 2,
+      15.4, 0, 15.4,
+    ), // prettier-ignore
     {
-      colors: [["#3a5a80", "#5a3c70", "#3c6a6c"][i % 3]],
-      light: 0.42,
-      cut: shards(60, i),
-      lead: 5,
+      colors: CURTAIN,
+      light: 0.52,
+      cut: fan(at(edge - way * 0.4), at(8.8), 46),
+      lead: 7,
     },
   )
-  const r = size * 0.66
-  cut(ellipse(at(x), at(y + 0.06), at(r * 1.16), at(r), 24), {
-    colors: ["#c08c94", "#cc98a0"],
-    light: 0.5,
-    unlit: 0.7,
-    cut: fan(at(x), at(y - 0.1), 6, [at(r * 0.5)]),
+  cut(limb(to(0, 9.2, 0.6, 9.3, 1.3, 8.7), [13, 15, 11]), {
+    colors: GILT,
+    light: 0.6,
     lead: 5,
   })
-  cut(ellipse(at(x), at(y + r * 0.42), at(r * 0.56), at(r * 0.4), 18), {
-    colors: ["#43203e"],
-    light: 0.4,
-    lead: 4,
-  })
-  for (const way of [-1, 1]) {
-    beam(
-      cut,
-      [x + way * r * 0.72, y - r * 0.3, x + way * r * 0.24, y - r * 0.16],
-      0.1,
-      { colors: ["#43203e"], light: 0.4 },
-    )
-    cut(ellipse(at(x + way * r * 0.82), at(y + r * 0.2), 6, 12), {
-      colors: ["#9cc4e8"],
-      light: 0.6,
-      lead: 3,
-    })
-  }
-  // One curl
-  cut(
-    limb(
-      cells([x, y - r, x + 0.12, y - r - 0.2, x - 0.1, y - r - 0.24]),
-      [5, 3],
-    ),
-    {
-      colors: GILT,
-      light: 0.54,
-      lead: 3,
-    },
-  )
 }
 
-/** All the glasses of warm milk that he was brought. */
-const nightstand = (cut: Cutter) => {
-  board(cut, [12.4, 13.2, 2.6, 0.36], { ...WOOD, light: 0.52 })
-  board(cut, [12.7, 13.5, 2, 2.5], { ...WOOD, light: 0.42 })
-  for (const [i, x] of [12.6, 13.2, 13.8, 14.4].entries()) {
-    const high = 0.62 + (i % 2) * 0.16
-    cut(box(at(x), at(13.2 - high), at(0.44), at(high)), {
-      colors: ["#8aa4d0", "#c8cce0"],
+/**
+ * The bed of the first king is as large as the hall, and one looks out of the window
+ * through it. It was made three hundred years ago, and is still made. The place where he
+ * lies down in the end is in `bedtime.ts`.
+ */
+const bed = (cut: Cutter) => {
+  cut(arch(at(3.6), at(14), at(4.6), at(5)), {
+    colors: WOOD,
+    light: 0.56,
+    cut: fan(at(3.6), at(13), 14),
+    lead: 7,
+  })
+  cut(ellipse(at(3.8), at(11.9), at(1.9), at(0.95), 30), {
+    colors: ["#b8c0e0", "#c4cce8"],
+    light: 0.6,
+    cut: fan(at(3.8), at(13.4), 9),
+    lead: 6,
+  })
+  // A cover like hills, for somebody far larger than he is
+  const hills = [
+    4.4, 12.9, 6.4, 12.4, 8.8, 12.7, 11, 13.1, 13.6, 12.5, 16.4, 12.2, 19.4,
+    12.9, 22, 13.2, 24.8, 12.5, 27.4, 12.1, 29.6, 12.8, 30.4, 13.6,
+  ] // prettier-ignore
+  cut(cells([...hills, 30.4, 15.4, 2, 15.4, 2, 13.4]), {
+    colors: SHEETS,
+    light: (_, y) => 0.62 - 0.1 * ((y - at(12)) / at(3.4)),
+    unlit: 0.46,
+    cut: strips(0.16, 236),
+    lead: 7,
+  })
+  board(cut, [1, 15.1, 30, 0.9], { colors: WOOD, light: 0.5 })
+  curtain(cut, 1, 1)
+  curtain(cut, 31, -1)
+  // The tester, with one wide scallop after the other
+  for (let i = 0; i < 6; i += 1) {
+    cut(ellipse(at(3.5 + i * 5), at(1.5), at(2.56), at(1.25), 30), {
+      colors: [CURTAIN[i % 3]],
       light: 0.56,
-      unlit: 0.7,
-      cut: (_, y) => (y > at(13.2 - high * 0.72) ? 1 : 0),
-      lead: 4,
+      cut: fan(at(3.5 + i * 5), at(0.4), 16),
+      lead: 7,
     })
   }
+  board(cut, [1, 1, 30, 0.5], { colors: GILT, light: 0.5 })
 }
 
 export const wakingRoom: Character = {
-  hues: {
-    wall: ["#2c3468", "#333c74", "#262e5c"],
-    column: ["#4c4488"],
-    niche: ["#343a70"],
-    deep: ["#1a1c42"],
-  },
-  stone: ["#4a4274", "#544a80", "#403866", "#5c5088"],
+  stone: ["#111a48", "#141f52", "#0f1740"],
   window: null,
-  shine: { x: at(16.5), y: at(5.4) },
-  sun: { x: at(17), y: -380 },
+  shine: { x: at(MOON.x), y: at(MOON.y) },
+  sun: { x: at(MOON.x), y: -380 },
   hasNave: false,
   hasLamps: false,
   hasRoses: false,
-  back: waking((cut) => {
-    // Paper on the wall, with stripes to count
-    cut(box(at(1), at(1), at(30), at(FLOOR - 1)), {
-      colors: ["#2c3468", "#343d76", "#29305f", "#39427c"],
-      light: (_, y) => 0.42 - (y / at(FLOOR)) * 0.06,
-      unlit: 0.62,
-      cut: bricks(66, 178, 2),
-      lead: 6,
-      inner: 2.6,
-    })
+  keepsWalls: true,
+  back(cut) {
     window(cut)
-    for (const [i, [x, y, size]] of [
-      [21.6, 4.7, 1.05],
-      [24.9, 3.9, 0.9],
-      [28.3, 4.9, 1.15],
-      [22.7, 8.7, 1.2],
-      [25.9, 7.4, 0.95],
-      [21.3, 11.8, 0.85],
-      [24, 11.9, 0.9],
-    ].entries()) {
-      baby(cut, x, y, size, i)
-    }
-    // The panels below them
-    for (let i = 0; i < 9; i += 1) {
-      cut(box(at(15.4 + i * 1.74), at(13.3), at(1.66), at(2.7)), {
-        ...WOOD,
-        light: 0.38,
-        unlit: 0.66,
-        cut: strips(Math.PI / 2, 60),
-        lead: 5.5,
-      })
-    }
-    board(cut, [15.2, 12.95, 15.9, 0.34], { ...WOOD, light: 0.5 })
-    nightstand(cut)
     bed(cut)
-  }),
+  },
 }
