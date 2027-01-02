@@ -30,7 +30,7 @@ const IDLE_STEPS = 40
  * open. Then it is seen to snap them open still further, and from there on it aims no
  * more: there is time to step aside.
  */
-export const OPENS = { rears: 8, opens: 27, snaps: 62, lunges: 80 } as const
+export const OPENS = { rears: 8, opens: 26, snaps: 60, lunges: 78 } as const
 const LUNGE_SPEED = 19
 const LUNGE_STEPS = 40
 const REST_STEPS = 36
@@ -107,19 +107,31 @@ const hasLanded = ({ vy, aimY }: Foe) => vy === 0 && aimY > 0
 /** It can be hit wherever it is seen: its wings too, and as it stands on its head. */
 const WINGS = 200
 const TALL = 222
-/** With its covers wide apart it reaches so far over its middle, and under it. */
-const SPREAD = { over: 176, under: 140 }
+/** With its covers wide apart it reaches so far over its middle, under it, and back. */
+const SPREAD = { over: 196, under: 140, back: 30 }
 const seenAt = ({ mood, moodSteps, attack, ...foe }: Foe): Part[] => {
   const { aimX, aimY, x, y, width, height } = foe
   const larger = width / WIDTH
   const half = width / 2 + 20
-  const from = (top: number, bottom: number) => [
-    { box: { left: x - half, right: x + half, top, bottom }, hurts: false },
+  const from = (top: number, bottom: number, back = 0) => [
+    {
+      box: {
+        left: x - half - (foe.facing > 0 ? back : 0),
+        right: x + half + (foe.facing > 0 ? 0 : back),
+        top,
+        bottom,
+      },
+      hurts: false,
+    },
   ]
   const isOpening = attack !== "" || moodSteps >= OPENS.rears
   if (mood === "windup" && !foe.bond && isOpening) {
     const middle = y - height / 2
-    return from(middle - SPREAD.over * larger, middle + SPREAD.under * larger)
+    return from(
+      middle - SPREAD.over * larger,
+      middle + SPREAD.under * larger,
+      SPREAD.back * larger,
+    )
   }
   const isSteep = Math.abs(aimY) > Math.abs(aimX) * 0.25
   const isDown = isSteep && (mood !== "idle" || moodSteps < RIGHTS_STEPS)
