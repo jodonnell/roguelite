@@ -157,9 +157,11 @@ const crack = (foe: Foe, run: Run) => {
   run.events.push({ type: "crack", x: foe.x, y: foe.y - foe.height / 2 })
 }
 
+const rowsNow = (foe: Foe) => rowsOf(foe) ?? PHASES[foe.cracks].rows
+
 /** Another row than the last one, once he has shown each of them. */
 const chooseRow = (foe: Foe, run: Run) => {
-  const rows = rowsOf(foe) ?? PHASES[foe.cracks].rows
+  const rows = rowsNow(foe)
   const others = rows.map((_, i) => i).filter((i) => i !== heftOf(foe).last)
   const last = foe.turns < rows.length ? foe.turns : pick(run, others)
   const row = foe.turns === 0 ? opened(foe, run, rows[0]) : rows[last]
@@ -172,6 +174,9 @@ const nextAttack = (foe: Foe, run: Run): string => {
   const mayBe = (one: string) => one !== foe.solo && !isLacking(one, run)
   const isStart = foe.turns === 0
   if (!heftOf(foe).row.some(mayBe)) chooseRow(foe, run)
+  // All of that row may need his ring, or be what he has just done.
+  if (!heftOf(foe).row.some(mayBe))
+    setHeft(foe, { row: rowsNow(foe).flat().filter(mayBe).slice(0, 1) })
   const { row } = heftOf(foe)
   const at = row.findIndex(mayBe)
   setHeft(foe, { row: row.slice(at + 1) })
