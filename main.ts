@@ -157,7 +157,8 @@ const startGame = async () => {
       const buttons = menu.step(pressed, screen)
       if (screen.name === "run") {
         screen.run.help = comfort.help
-        screen.run.near = near
+        // A run that is played again knows nothing of it, if it is as usual.
+        if (near !== USUAL_NEAR) screen.run.near = near
       }
       if (screen.name !== "run") isToGo = query.has("debug") && query.has("bed")
       else if (isToGo && !view.isWaiting(screen)) {
