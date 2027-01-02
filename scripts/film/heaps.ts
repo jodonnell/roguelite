@@ -3,7 +3,7 @@ import type { Feller } from "@/src/sim/feller"
 import type { FoeName } from "@/src/sim/foes"
 import { takeFrom } from "@/src/sim/hunter/hoard"
 import { createLegacy, endRun } from "@/src/sim/legacy"
-import { newRun } from "../../test/sim/play"
+import { enterBoss, newRun } from "../../test/sim/play"
 import { luckWith } from "../../test/sim/lucky/chases"
 import { gameWith } from "../sheets/hands"
 import type { Scene } from "./stage"
@@ -80,6 +80,22 @@ export const heapFilms = {
   "heaps-hats": fallen({ kind: "lonesole", gold: 976, hats: 2 }),
   "heaps-feet": fallen({ kind: "puddlewick", gold: 976, share: 0.5 }),
   "heaps-lord": fallen({ kind: "tollcrab", gold: 612 }),
+  /** It was close, and a blow with a name of its own ended it. */
+  "heaps-close": () => {
+    const scene = fallen({ kind: "tollcrab", gold: 612 })()
+    const { screen } = scene.game
+    if (screen.name !== "summary") return scene
+    const { run } = screen
+    enterBoss(run, "bellChamber")
+    for (const foe of run.rooms[run.at].foes) foe.health *= 0.31
+    run.felledBy = {
+      type: "foe",
+      kind: "tollcrab",
+      isChampion: false,
+      attack: "toll",
+    }
+    return scene
+  },
   "heaps-hunter": fallen({ kind: "vespergilt", gold: 612 }),
   "heaps-boots": fallen({ kind: "biter", gold: 120, isFirst: true }),
   "heaps-only-boots": fallen({ kind: "biter", gold: 0, isFirst: true }),

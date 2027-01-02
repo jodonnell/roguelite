@@ -52,8 +52,8 @@ type Choice = Extract<Screen, { name: "upgrades" }>["chosen"]
 
 const names = Object.keys(upgrades) as UpgradeName[]
 const PANEL = { x: 1640, width: 380 }
-/** Where it says what is odd about who goes: under its name, and over the tale. */
-const ODD = { top: 604, middle: 636, gap: 6 }
+/** Where it says what is odd about who goes: under its name, down to the sill. */
+const ODD = { top: 622, bottom: 776 }
 /**
  * A mouse has to stay on a feather for so long to choose it. The way to what the
  * panel says goes over other feathers.
@@ -367,26 +367,17 @@ export const createUpgradesPage = (hands: Hands): Page => {
       portrait.view.position.set(x, 430)
       shown.portrait = portrait
       const odd = oddnessOf(heir)
-      const blurb = say(odd.blurb, x, ODD.middle, {
+      const blurb = say(odd.blurb, x, ODD.top, {
         ...bare,
-        size: odd.isDouble ? 21 : 26,
+        size: odd.isDouble ? 28 : 32,
         wrap: width - 20,
       })
-      const tale = say(heir.tale ?? "", x, 746, {
-        ...bare,
-        size: 23,
-        color: "#d9d2ee",
-        wrap: width - 30,
-      })
       // Some have so much to say that it would reach up into the name of it.
-      const fitBlurb = () => {
-        const lowest = tale.y - tale.height / 2 - ODD.gap
+      whenSized(blurb, () => {
         blurb.scale.set(1)
-        blurb.scale.set(Math.min(1, (lowest - ODD.top) / blurb.height))
-        blurb.y = Math.max(ODD.middle, ODD.top + blurb.height / 2)
-      }
-      whenSized(blurb, fitBlurb)
-      whenSized(tale, fitBlurb)
+        blurb.scale.set(Math.min(1, (ODD.bottom - ODD.top) / blurb.height))
+        blurb.y = ODD.top + blurb.height / 2
+      })
       panel.addChild(
         portrait.view,
         fitTo(
@@ -394,9 +385,8 @@ export const createUpgradesPage = (hands: Hands): Page => {
           width,
         ),
         say(heroes[heir.hero].name, x, 530, { ...bare, size: 28 }),
-        fitTo(say(odd.name, x, 584, { ...bare, size: 30, color: SEA }), width),
+        fitTo(say(odd.name, x, 584, { ...bare, size: 34, color: SEA }), width),
         blurb,
-        tale,
       )
       return
     }
@@ -670,7 +660,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
       glowing.scale.set(size)
       if (!isAtDoor) drawGlow(chosen)
       const tip = isGoing
-        ? { x: GO_PLACE.x, y: GO_PLACE.y - 90 }
+        ? { x: GO_PLACE.x, y: GO_PLACE.y - 62 }
         : isHenDoor(chosen)
           ? { x: DOOR_PLACES[chosen].x, y: DOOR_PLACES[chosen].y - 36 }
           : onStage({ x, y: y - EYE_REACH * size })

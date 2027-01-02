@@ -33,8 +33,12 @@ export const isFree = ({ grid }: Room, { left, right, top, bottom }: Box) => {
       if (cellAt(grid, at, row) === "solid") return false
     }
   }
-  // A ceiling that slants comes down lowest over one of its sides.
-  return [left, right - TINY].every((side) => !isStoneAt(grid, side, top))
+  // A ceiling that slants comes down lowest over one of its sides, or where a cell ends.
+  const sides = [left, right - TINY]
+  for (let at = Math.ceil(left / CELL); at * CELL < right; at += 1) {
+    sides.push(at * CELL, at * CELL - TINY)
+  }
+  return sides.every((side) => !isStoneAt(grid, side, top))
 }
 
 /** The champion that a foe would be, if there is room for it where it stands. */

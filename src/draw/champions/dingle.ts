@@ -104,12 +104,11 @@ export const dingle = dress("dingle", {
     bobble: { on: "cap" },
     // A lady does her lashes.
     eyes: {
-      on: "bell",
-      blinks: true,
+      ...carillon.parts.eyes,
       looks: {
+        ...carillon.parts.eyes.looks,
         idle: dingleEyes("calm", undefined, true),
-        windup: dingleEyes("angry", "#e81c10"),
-        strike: dingleEyes("wide", "#e81c10"),
+        hush: dingleEyes("sly", undefined, true),
         rest: dingleEyes("dazed", undefined, true),
       },
     },
@@ -128,6 +127,7 @@ export const dingle = dress("dingle", {
       glass: chime(18),
     },
   },
+  poses: { "idle hail": { pose: { cap: { y: 3, turn: 0.08 } } } },
   fits: 1.45,
   glow: { color: "#8a4ac0", floor: "#ffb04a" },
   splinters: [VIOLET, HIGH, BRONZE, GOLD, "#38c0b0"],

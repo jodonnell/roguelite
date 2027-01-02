@@ -7,6 +7,13 @@ import { meet } from "./arena"
 
 const pipsIn = ({ shots }: Run) => shots.filter(({ look }) => look === "pip")
 
+const TALL = [
+  "#".repeat(32),
+  ...Array<string>(15).fill(`#${".".repeat(30)}#`),
+  `#${".".repeat(14)}@${".".repeat(15)}#`,
+  "#".repeat(32),
+].join("\n")
+
 const met = (aside = 4) => {
   const all = meet("dandelord", { aside, above: 3 })
   all.hero.safeSteps = 1e6
@@ -29,6 +36,19 @@ describe("The Earl of Weeds", () => {
     const { run, hero, foe } = met(5)
     play(run, {}, 200)
     expect(hero.y - foe.y).toBeGreaterThan(3 * CELL)
+  })
+
+  it("isn't chased out of sight by whoever jumps", () => {
+    const { run, hero, foe } = meet("dandelord", { above: 3, picture: TALL })
+    hero.safeSteps = 1e6
+    playUntil(run, () => foe.mood === "windup", {}, 400)
+    const was = foe.y
+    const aloft = hero.y - 3 * CELL
+    for (let i = 0; i < 200; i += 1) {
+      Object.assign(hero, { y: aloft, vy: 0 })
+      play(run, {}, 1)
+    }
+    expect(was - foe.y).toBeLessThan(CELL)
   })
 
   it("sows wider each time, with gaps in it to stand in", () => {

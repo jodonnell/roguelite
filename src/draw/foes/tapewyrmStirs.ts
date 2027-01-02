@@ -1,4 +1,6 @@
 import { clamp } from "@/src/sim/between"
+import { HAIL, HAIL_STEPS, TRICK } from "@/src/sim/champions/champion"
+import { MEASURES } from "@/src/sim/champions/tapewyrm"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
   AIMS,
@@ -335,27 +337,67 @@ const KEYS: Readonly<Record<string, readonly Key[]>> = {
       hold: { neck: 2, up: 8, nod: 0, jaw: 0.1, hump: 14, rear: -80 },
     },
   ],
-  "windup trick": [
+  // It bows, and then it measures whoever it greets.
+  "idle hail": [
     {
-      // Both ends of its tape are about to run out: so it is a spring.
       after: 0,
-      steps: 30,
+      steps: 14,
       ease: overshoot,
-      hold: { ...AIMING, rear: -58, front: 34, hump: 46, jaw: 0.3, nod: 0.08 },
+      hold: { front: 26, neck: 50, hump: 2, ahead: 10, nod: -0.1 },
     },
     {
-      after: 42,
+      after: 18,
+      steps: 5,
+      ease: easeOut,
+      hold: { front: 40, neck: 34, ahead: 26, nod: 0.05, jaw: 0.7, out: 125 },
+    },
+    {
+      after: 34,
+      steps: 6,
+      ease: overshoot,
+      hold: { front: 20, neck: 46, ahead: 8, nod: -0.24 },
+    },
+  ],
+  "windup trick": [
+    {
+      // Both ends of its tape are about to run out, so both ends of it go up.
+      after: 0,
+      steps: 6,
+      ease: easeOut,
+      hold: { rear: -66, front: 30, hump: 22, neck: 0, ahead: 20, nod: 0.16 },
+    },
+    {
+      after: 7,
+      steps: 24,
+      ease: overshoot,
+      hold: {
+        rear: -92,
+        front: 42,
+        // Its belly stays on the floor.
+        hump: -48,
+        lift: 118,
+        neck: 112,
+        ahead: 10,
+        up: 18,
+        nod: -0.12,
+        jaw: 0.3,
+      },
+    },
+    {
+      // They go back, as far as they can be bent, and its mouth is wide open.
+      after: MEASURES.tells,
       steps: 7,
       ease: easeOut,
       hold: {
-        ...AIMING,
-        rear: -50,
-        front: 24,
-        hump: 56,
-        ahead: 12,
-        up: 18,
-        nod: -0.2,
-        jaw: 0.95,
+        rear: -74,
+        front: 20,
+        hump: -55,
+        lift: 138,
+        neck: 130,
+        ahead: -4,
+        up: 24,
+        nod: -0.42,
+        jaw: 1,
       },
     },
   ],
@@ -366,20 +408,85 @@ const KEYS: Readonly<Record<string, readonly Key[]>> = {
       ease: easeOut,
       hold: {
         ...AIMING,
-        rear: -78,
-        front: 47,
+        rear: -97,
+        front: 54,
+        hump: -3,
+        ahead: 30,
+        jaw: 0.7,
+        flat: 0.26,
+      },
+    },
+  ],
+  "windup haul": [
+    {
+      // The tape is fast at the wall, and gives it a jolt.
+      after: 0,
+      steps: 4,
+      ease: easeOut,
+      hold: { ...AIMING, front: 58, ahead: 32, jaw: 0.5, nod: 0.06 },
+    },
+    {
+      // It digs its feet in, and sits back against it.
+      after: 5,
+      steps: 20,
+      ease: overshoot,
+      hold: {
+        ...AIMING,
+        rear: -60,
+        front: 0,
+        hump: 72,
+        ahead: 22,
+        up: 15,
+        jaw: 0.4,
+        nod: -0.1,
+      },
+    },
+    {
+      after: MEASURES.tugs,
+      steps: 7,
+      ease: easeOut,
+      hold: {
+        ...AIMING,
+        rear: -66,
+        front: -10,
+        hump: 80,
+        ahead: 22,
+        up: 24,
+        jaw: 1,
+        nod: -0.42,
+      },
+    },
+  ],
+  "strike haul": [
+    {
+      after: 0,
+      steps: 5,
+      ease: easeOut,
+      hold: {
+        ...AIMING,
+        rear: -108,
+        front: 56,
         hump: -2,
-        ahead: 28,
-        jaw: 0.6,
-        flat: 0.2,
+        lift: 6,
+        ahead: 32,
+        jaw: 0.5,
+        flat: 0.28,
       },
     },
   ],
 }
 
-const keyOf = ({ mood, moodSteps, attack, isAsleep }: Foe) => {
+/** What a lord does with its tape: first it lets that out, and then it hauls itself along. */
+export const actOf = ({ attack, reign }: Foe) =>
+  attack === TRICK && reign?.beat ? "haul" : attack
+
+const keyOf = (foe: Foe) => {
+  const { mood, attack, isAsleep, reign } = foe
   const does = isAsleep ? "rest" : mood
-  const name = [`${does} ${attack}`, does].find((one) => one in KEYS) ?? "idle"
+  const moodSteps =
+    attack === HAIL ? HAIL_STEPS - (reign?.hails ?? 0) : foe.moodSteps
+  const name =
+    [`${does} ${actOf(foe)}`, does].find((one) => one in KEYS) ?? "idle"
   const keys = KEYS[name]
   const i = Math.max(
     0,
@@ -549,6 +656,9 @@ export const layTape = (
     }),
   )
 
+/** With its neck this far up its front feet still stand on the floor. */
+const REARS_FROM = 32
+
 const HIDDEN = { wide: -1, tall: -1 }
 
 export const stirTapewyrm: Stirs = ({ foe, time, ahead }) => {
@@ -642,13 +752,16 @@ export const stirTapewyrm: Stirs = ({ foe, time, ahead }) => {
     attack === "" &&
     isOut &&
     all < Math.abs(foe.aimX - foe.x) * units
-  const isFlying = mood === "strike" && attack === "reel"
+  const isFlying =
+    mood === "strike" && (attack === "reel" || actOf(foe) === "haul")
 
   /** In the air its feet paddle, and on the floor only one end of it takes a step. */
   const phase = (moodSteps % INCH_STEPS) / INCH_STEPS
   const steps2 = Math.sin(phase * Math.PI * 2) * body.crawls
   const isIdle = mood === "idle" ? 1 : 0
   const offFloor = Math.max(0, -(last.y + ROLL_UP) - 3)
+  /** Its front feet too, once it rears up higher than it ever holds its head. */
+  const offFore = Math.max(0, -(first.y + ROLL_UP) - REARS_FROM)
   const paddles = clamp(offFloor / 30, 0, 1) + (isFlying ? 1 : 0)
   const foot = (x: number, up: number, late: number) => ({
     x,
@@ -664,8 +777,8 @@ export const stirTapewyrm: Stirs = ({ foe, time, ahead }) => {
   const feet: Pose = {
     hindFar: foot(last.x + 15, offFloor + hind * 0.8 + trails, 2),
     hindNear: foot(last.x + 1, offFloor + hind + trails, 0),
-    foreFar: foot(first.x + 6, fore * 0.8 + trails, 1),
-    foreNear: foot(first.x - 9, fore + trails, 3),
+    foreFar: foot(first.x + 6, offFore + fore * 0.8 + trails, 1),
+    foreNear: foot(first.x - 9, offFore + fore + trails, 3),
   }
   const rattle = shakes * Math.sin(time * 1.3) * 0.5
   const glows = mood === "windup" && !isTaut ? swing(open) : 0

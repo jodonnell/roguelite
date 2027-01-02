@@ -4,7 +4,7 @@ import { chance, mix } from "../between"
 import { quality } from "../glass/quality"
 import { amongFew } from "./few"
 import { createPieces } from "./pieces"
-import { type Piece, sparkSheet } from "./sheet"
+import { type BitName, type Piece, sparkSheet } from "./sheet"
 
 /*
  * All that flies and flashes. What is large or bright lies behind the hero and
@@ -30,6 +30,10 @@ type Burst = Readonly<{
   life?: number
   /** They have flown for so many steps already, to be seen while all stands still. */
   headStart?: number
+  /** What is left of their speed after each step, if they are as light as down. */
+  drag?: number
+  /** What they are bits of: glass, if nothing is said. */
+  bit?: BitName
   /** Only so many of them fly before the hero and the foes. */
   inFront?: number
 }>
@@ -86,7 +90,8 @@ type Spark = {
   tumble: number
   phase: number
   isGlaring: boolean
-  /** Its two looks, and its color. */
+  drag: number
+  /** Its two looks, if it is glass, and its color. */
   shape: number
   color: string
   wide: number
@@ -163,7 +168,8 @@ export const createSparks = (font: string, light: Light): Sparks => {
       tumble: 0,
       phase: 0,
       isGlaring: false,
-      shape: 0,
+      drag: 1,
+      shape: -1,
       wide: 1,
       high: 1,
       far: 0,
@@ -211,7 +217,7 @@ export const createSparks = (font: string, light: Light): Sparks => {
       case "fly": {
         const flat = Math.abs(Math.cos(spark.phase + spark.tumble * age))
         const left = Math.min(1, (1 - part) * 2.6)
-        const isGlaring = flat > 0.95
+        const isGlaring = spark.shape >= 0 && flat > 0.95
         if (isGlaring !== spark.isGlaring) {
           spark.isGlaring = isGlaring
           const looks = isGlaring ? sheet.glares : sheet.splinters
@@ -285,8 +291,8 @@ export const createSparks = (font: string, light: Light): Sparks => {
     spark.age += isCrowded && isOld ? 2 : 1
     spark.turn += spark.spin
     if (spark.act === "fly") {
-      spark.vx *= 0.97
-      spark.vy = spark.vy * 0.985 + spark.gravity
+      spark.vx *= 0.97 * spark.drag
+      spark.vy = spark.vy * 0.985 * spark.drag + spark.gravity
       if (spark.vy > 0 && isStoneAt(grid, spark.x, spark.y + spark.vy)) {
         spark.vy *= -0.38
         spark.vx *= 0.6
@@ -337,6 +343,8 @@ export const createSparks = (font: string, light: Light): Sparks => {
         life = 32,
         spread = 0,
         headStart = 0,
+        drag = 1,
+        bit = "splinter",
         inFront = count,
       },
     ) {
@@ -345,7 +353,12 @@ export const createSparks = (font: string, light: Light): Sparks => {
         const fast = chance(0.2, 1) * speed
         const across = vx * chance(0.3, 1.3) + Math.cos(way) * fast
         const down = vy * chance(0.3, 1.3) + Math.sin(way) * fast
-        const shape = Math.floor(Math.random() * sheet.splinters.length)
+        const isGlass = bit === "splinter"
+        const isHot = bit === "spark"
+        const shape = isGlass
+          ? Math.floor(Math.random() * sheet.splinters.length)
+          : -1
+        const piece = isGlass ? sheet.splinters[shape] : sheet.bits[bit]
         // A few large ones among many small ones look like broken glass.
         const big = (size / 40) * (0.6 + 0.8 * Math.random() ** 2)
         const at = {
@@ -353,16 +366,18 @@ export const createSparks = (font: string, light: Light): Sparks => {
           y: y + chance(-spread, spread) + down * headStart,
         }
         const layer = i < inFront ? over : under
-        add(layer, "fly", sheet.splinters[shape], at, {
+        add(layer, "fly", piece, at, {
           color: pick(colors, i),
           life: Math.round(chance(0.6, 1.3) * life),
           vx: across,
           vy: down,
           gravity,
-          turn: way,
-          spin: chance(-0.3, 0.3),
-          tumble: chance(0.14, 0.36),
-          phase: chance(0.6, 2.5),
+          drag,
+          // A spark flies with its tip ahead, and doesn't turn over.
+          turn: isHot ? Math.atan2(down, across) : way,
+          spin: isHot ? 0 : chance(-0.3, 0.3) * drag ** 4,
+          tumble: isHot ? 0 : chance(0.14, 0.36) * drag ** 4,
+          phase: isHot ? 0 : chance(0.6, 2.5),
           shape,
           wide: big,
           high: big,

@@ -1,4 +1,4 @@
-import type { Container } from "pixi.js"
+import { Container, Graphics } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
 import type { Game } from "@/src/session/game"
 import { openStorage } from "@/src/session/storage"
@@ -10,7 +10,9 @@ import { isHuntedHere } from "@/src/sim/hunter/hunter"
 import { spells } from "@/src/sim/spells"
 import type { Spell } from "@/src/sim/spells/spell"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { createHints, type Deed } from "@/src/draw/pages/keys"
+import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { turns } from "@/src/draw/turns"
 import { boxAt, isClear, type OpenWay, openWays } from "@/src/draw/ways"
@@ -48,12 +50,12 @@ const NEAR = 10 * CELL
 const LOW = STAGE_HEIGHT - 80
 /** Where the keys are shown: the first of these that no way out is behind. */
 const PLACES = [
-  { x: STAGE_WIDTH / 2, y: 48 },
+  { x: STAGE_WIDTH / 2, y: 56 },
   { x: STAGE_WIDTH / 2, y: LOW },
   { x: STAGE_WIDTH * 0.24, y: LOW },
   { x: STAGE_WIDTH * 0.76, y: LOW },
 ]
-const REACH = { width: 660, height: 88 }
+const REACH = { width: 820, height: 96 }
 
 /** Whether the hero is over a way down, on the platforms or in it. */
 const isAtWayDown = ({ hero }: Run, ways: readonly OpenWay[]) =>
@@ -72,8 +74,10 @@ const isFoeNear = ({ hero, rooms, at }: Run) =>
  * walk, jump and fight is seen in windows of the first castle: see `lessons.ts`.
  */
 export const createCoach = (): Coach => {
-  const hints = createHints(STAGE_WIDTH / 2, 48)
-  hints.view.alpha = 0
+  const hints = createHints(0, 0, 38)
+  /** Dark glass, as in a fight one has only a glance for it. */
+  const strip = new Graphics()
+  const view = new Container({ children: [strip, hints.view], alpha: 0 })
   const times = createHintTimes(openStorage())
   let now: Hint | null = null
   let shown = ""
@@ -88,8 +92,9 @@ export const createCoach = (): Coach => {
     const { stats, heir, finds, folk, spell, hero, gone } = run
     // The cards say themselves what to press, and so does a talk.
     if (finds.offer || folk.talk || run.ending) return []
-    // The name of a champion is there.
-    if (run.rooms[run.at].foes.some(({ reign }) => reign)) return []
+    // The name of a champion is there, and nobody reads while a lord is about to strike.
+    const { foes } = run.rooms[run.at]
+    if (foes.some(({ reign, kind }) => reign || kindOf(kind).isBoss)) return []
     // And so is that of the hunter, and then there is only one thing to do.
     if (isHuntedHere(run)) return []
     if (isDown && hero.isGrounded) {
@@ -140,7 +145,7 @@ export const createCoach = (): Coach => {
   }
 
   return {
-    view: hints.view,
+    view,
     learn: times.learn,
     step(run) {
       if (run.step <= 1) times.begin()
@@ -177,13 +182,16 @@ export const createCoach = (): Coach => {
       const isSame = wanted === shown && next === place
       // The old one goes before the new one comes.
       const way = isSame ? 4 : -7
-      const alpha = hints.view.alpha + way * seconds
-      hints.view.alpha = Math.max(0, Math.min(1, alpha))
-      if (isSame || hints.view.alpha > 0 || !now) return
+      const alpha = view.alpha + way * seconds
+      view.alpha = Math.max(0, Math.min(1, alpha))
+      if (isSame || view.alpha > 0 || !now) return
       shown = wanted ?? ""
       place = next
-      hints.view.position.copyFrom(place)
+      view.position.copyFrom(place)
       hints.draw([[now.deed, now.words]], device)
+      const { width } = hints.view
+      strip.clear().roundRect(-width / 2 - 26, -35, width + 52, 70, 16)
+      strip.fill({ color: INK, alpha: 0.72 })
     },
   }
 }

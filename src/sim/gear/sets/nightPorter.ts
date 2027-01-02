@@ -12,7 +12,7 @@ export const nightPorter = {
   pieces: {
     knockerCap: {
       name: "Knocker Cap",
-      blurb: "Whoever hits it is answered. That is what knockers are for.",
+      does: "When you are hit, all enemies nearby are hit back.",
       slot: "head",
       change(stats, might) {
         stats.health += Math.round(8 * might)
@@ -21,7 +21,7 @@ export const nightPorter = {
     },
     hingedWaistcoat: {
       name: "Hinged Waistcoat",
-      blurb: "Opens inwards. It is hard to push over a wall.",
+      does: "Much more health. Hits throw you less far.",
       slot: "body",
       change(stats, might) {
         stats.health += Math.round(12 * might)
@@ -30,7 +30,7 @@ export const nightPorter = {
     },
     doorstopFist: {
       name: "Doorstop Fist",
-      blurb: "What it is in the middle of, it finishes.",
+      does: "Hit harder. Hits hurt less while you swing.",
       slot: "hand",
       change(stats, might) {
         const left = MOST_STEADY - stats.steadiness
@@ -40,7 +40,7 @@ export const nightPorter = {
     },
     wrongKeys: {
       name: "Ring of Wrong Keys",
-      blurb: "None of them fits. One learns to take one's time.",
+      does: "Stand still a moment: your next hit is far harder.",
       slot: "keepsake",
       change(stats, might) {
         stats.health += Math.round(4 * might)

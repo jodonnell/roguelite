@@ -16,6 +16,7 @@ import { isLow } from "@/src/sim/gear/powers/smallHours"
 import { HELD_STEPS } from "@/src/sim/gear/powers/sundayBell"
 import type { Run } from "@/src/sim/state"
 import { ballGlass, createBallView } from "./auras/ball"
+import { createFiresView, fireGlass } from "./auras/fires"
 import { createKiteView, kiteGlass } from "./auras/kite"
 import { SET_COLORS } from "./colors"
 import { badges, badgeOf } from "./index"
@@ -23,6 +24,12 @@ import { badges, badgeOf } from "./index"
 /*
  * What the sets do, to be seen around the hero: small, and never as bright as a foe.
  */
+
+/** First its dark edge, and then the chalk. */
+const CHALK = [
+  [INK, 10],
+  ["#fff6e0", 5],
+] as const
 
 type AuraView = Readonly<{
   /** Behind the hero, and before it. */
@@ -50,7 +57,14 @@ const SPREAD = 1.5
 const FILLS_FROM = 40
 
 export const createAuraView = (): AuraView => {
-  preloadGlass([door, lampPost, ...badges, ...ballGlass, ...kiteGlass])
+  preloadGlass([
+    door,
+    lampPost,
+    ...badges,
+    ...ballGlass,
+    ...kiteGlass,
+    ...fireGlass,
+  ])
   const feathers = Array.from({ length: MOST_FEATHERS }, () => {
     const view = createPart(badgeOf("latePost")).view
     view.pivot.set(-40, 80)
@@ -63,8 +77,9 @@ export const createAuraView = (): AuraView => {
   bellHalo.tint = SET_COLORS.sundayBell[0]
   const bellView = new Container({ children: [bellHalo, held, bell] })
   const coins = new Graphics()
+  const tally = new Graphics()
   const low = createPart(badgeOf("smallHours")).view
-  const near = new Container({ children: [fan, bellView, coins, low] })
+  const near = new Container({ children: [fan, bellView, coins, low, tally] })
   const pool = new Graphics()
   const lampHalo = createHalo(badgeOf("lamplighter"), 60)
   lampHalo.tint = SET_COLORS.lamplighter[0]
@@ -76,9 +91,10 @@ export const createAuraView = (): AuraView => {
   })
   const ball = createBallView()
   const kite = createKiteView()
+  const fires = createFiresView()
   const back = new Container({ children: [lamp, kite.view, near, ball.back] })
   const doorView = createPart(door).view
-  const front = new Container({ children: [doorView, ball.front] })
+  const front = new Container({ children: [fires.view, doorView, ball.front] })
 
   // The light on the ground, in rings of panes
   for (const [part, light] of [
@@ -121,6 +137,7 @@ export const createAuraView = (): AuraView => {
     draw(run, alpha) {
       ball.draw(run, alpha)
       kite.draw(run, alpha)
+      fires.draw(run, alpha)
       const { hero, gear, at, ending } = run
       const { powers, worn } = gear
       const now = run.step + alpha
@@ -159,6 +176,19 @@ export const createAuraView = (): AuraView => {
         coins.ellipse(cx, cy, wide, 7).fill("#ffc93c")
       }
       coins.alpha = 0.8
+
+      // Chalked up behind the hero since it dashed, until it has hit.
+      tally.clear()
+      tally.position.set(-side * 58, -128)
+      if (run.stats.afterDash > 0 && powers.hasDashed) {
+        for (const [color, width] of CHALK) {
+          for (let i = 0; i < 4; i += 1) {
+            tally.moveTo(-18 + i * 12, -12).lineTo(-20 + i * 12, 12)
+          }
+          tally.moveTo(-28, 8).lineTo(26, -8)
+          tally.stroke({ color, width, cap: "round" })
+        }
+      }
 
       // It burns over the hero for as long as there is little health left.
       low.visible = countOf(worn, "smallHours") >= SOME && isLow(run) && !ending

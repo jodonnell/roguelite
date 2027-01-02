@@ -1,7 +1,7 @@
 import { foes } from "@/src/sim/foes"
 import type { GivesUp } from "@/src/sim/foes/foe"
-import { isAfterLucky } from "@/src/sim/lucky/lucky"
 import type { Hoard } from "@/src/sim/hunter/hoard"
+import { whyItGoes, WORTH_IT } from "@/src/sim/hunter/hunter"
 import type { Run } from "@/src/sim/state"
 
 /*
@@ -21,11 +21,8 @@ export const barLine = ({ hoard }: Pick<Run, "hoard">): string =>
 /** On the page after a fall, below what it took. */
 export const takenLine = (gold: number): string =>
   gold > 0
-    ? `It has your ${sum(gold)} gold now. Beat it to get it back.`
+    ? "Beat it to get your gold back"
     : "You had no gold, so it took your hat."
-
-/** What it does, for whoever has never met it. */
-export const HUNTS = "hunts for gold"
 
 /**
  * What is said before a run, for as long as it holds something. Whoever hasn't met it
@@ -59,21 +56,20 @@ export const countLine = ({ taken, returned }: Hoard): string => {
   return `${took}.\n${who} took ${sum(back)} back`
 }
 
+/** To whoever has too little for it. */
+export const SPARES = `Under ${WORTH_IT} gold? Keep it.`
+
 /** Why it goes, in its own words: as it gives up, and to whoever finds it so. */
 const GOES: Readonly<Record<GivesUp, readonly [now: string, later: string]>> = {
   lost: ["Out of breath!", "Still out of breath!"],
   lord: ["Not in there!", "Still out of breath!"],
   lucky: ["One chase at a time!", "One chase at a time!"],
+  poor: [SPARES, SPARES],
 }
 
-export const goesLine = ({
-  hunter,
-  lucky,
-}: Pick<Run, "hunter" | "lucky">): string => {
-  const why = isAfterLucky({ lucky }) ? "lucky" : (hunter?.gaveUp ?? "lost")
+export const goesLine = (run: Pick<Run, "hunter" | "lucky" | "gold">): string =>
   // It has only just come to that.
-  return GOES[why][(hunter?.steps ?? 0) > 1 ? 1 : 0]
-}
+  GOES[whyItGoes(run)][(run.hunter?.steps ?? 0) > 1 ? 1 : 0]
 
 /** Of one that it has killed. Each says what it did, or what it will do. */
 const ABOUT: readonly ((name: string) => string)[] = [

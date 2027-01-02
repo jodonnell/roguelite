@@ -9,16 +9,16 @@ export const sundayBell = {
   pieces: {
     bellBonnet: {
       name: "Bell Bonnet",
-      blurb: "Tied under the chin, or it would leave with the noise.",
+      does: "Your first hit stuns any enemy but a boss.",
       slot: "head",
       change(stats, might) {
         stats.health += Math.round(6 * might)
-        stats.damage *= 1 + 0.04 * might
+        stats.awe += 25 * might
       },
     },
     ropeGirdle: {
       name: "Rope-Puller's Girdle",
-      blurb: "Holds up the trousers, and in a pinch the tower.",
+      does: "Much more health. Your hits push enemies further back.",
       slot: "body",
       change(stats, might) {
         stats.health += Math.round(10 * might)
@@ -27,7 +27,7 @@ export const sundayBell = {
     },
     clapperMitt: {
       name: "Clapper Mitt",
-      blurb: "One finger, and it is a heavy one.",
+      does: "Hit harder than with any other glove.",
       slot: "hand",
       change(stats, might) {
         stats.damage *= 1 + 0.09 * might
@@ -35,7 +35,7 @@ export const sundayBell = {
     },
     stoneClogs: {
       name: "Stone Clogs",
-      blurb: "The floor makes way. It has met them before.",
+      does: "Plunges hit far harder, and all around you.",
       slot: "feet",
       change(stats, might) {
         stats.plunge += 0.16 * might

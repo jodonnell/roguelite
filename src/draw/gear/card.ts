@@ -29,7 +29,7 @@ const arrowOf = (isBetter: boolean) => {
     .stroke({ color: "#120e24", width: 4, join: "round", alignment: 0 })
 }
 
-export const amountOf = ({ by, isPercent }: Change) =>
+const amountOf = ({ by, isPercent }: Change) =>
   `${by > 0 ? "+" : "−"}${Math.abs(by)}${isPercent ? "%" : ""}`
 
 /** One thing that changes: an arrow, how much, and of what. */
@@ -37,16 +37,16 @@ export const changeRow = (change: Change, y: number, wide = WIDE) => {
   const color = change.isBetter ? SEA : WORSE
   const arrow = arrowOf(change.isBetter)
   arrow.position.set(PAD + 14, y)
-  const amount = say(amountOf(change), PAD + 100, y, {
+  const amount = say(amountOf(change), PAD + 112, y, {
     size: 30,
     color,
     isBare: true,
   })
   amount.anchor.set(1, 0.5)
   const words = left(
-    say(change.words, PAD + 114, y, { size: 27, color: CREAM, isBare: true }),
+    say(change.words, PAD + 124, y, { size: 27, color: CREAM, isBare: true }),
   )
-  return [arrow, amount, fitTo(words, wide - PAD - 124)]
+  return [arrow, amount, fitTo(words, wide - PAD - 134)]
 }
 
 /**

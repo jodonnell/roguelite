@@ -46,9 +46,10 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
     },
   },
   dandelord: {
-    sheds(synth) {
-      noise(synth, { from: 3400, to: 1200, length: 0.22, loud: 0.2, q: 0.8 })
-      tone(synth, { from: 520, to: 300, length: 0.14, loud: 0.2 })
+    tears(synth) {
+      // Out it comes, and he says what he thinks of it.
+      noise(synth, { from: 3400, to: 1200, length: 0.22, loud: 0.24, q: 0.8 })
+      tone(synth, { from: 520, to: 740, length: 0.14, loud: 0.2 })
     },
     bald(synth) {
       noise(synth, { from: 2600, to: 400, length: 0.6, loud: 0.17, q: 0.7 })

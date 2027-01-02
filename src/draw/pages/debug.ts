@@ -1,5 +1,5 @@
 import { Container, Graphics, Rectangle } from "pixi.js"
-import { DEBUG_ROWS } from "@/src/session/debug"
+import { DEBUG_ROWS, MONSTERS } from "@/src/session/debug"
 import {
   debugKit,
   type DebugPlace,
@@ -64,6 +64,7 @@ const labelOf = ({ sets }: (typeof DEBUG_ROWS)[number], value: unknown) => {
   if (sets === "strength") return STRENGTH[value as Strength]
   if (sets === "hero") return heroes[value as HeroName].name
   if (sets === "cannotFall") return value ? "On" : "Off"
+  if (value === MONSTERS) return "Meet a monster"
   const place = places.find(({ id }) => id === value)
   return place ? placeName(place) : ""
 }
@@ -163,7 +164,10 @@ export const createDebugPage = (hands: Hands): Page => {
       label.style.fill = isChosen ? INK : isAt ? CREAM : PALE
     }
     const place = places.find(({ id }) => id === next.place)
-    if (!place) return
+    if (!place) {
+      kit.text = "All monsters and champions, one at a time"
+      return
+    }
     const { upgrades, pieces } = debugKit({ ...next, part: place.part })
     const bought = counted(upgrades, "upgrade", "upgrades")
     const worn = counted(pieces, "piece", "pieces")

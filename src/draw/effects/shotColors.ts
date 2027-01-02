@@ -33,6 +33,7 @@ export const SHOT_COLORS: Readonly<Record<ShotLook, readonly string[]>> = {
   china: ["#f4f8ff", "#7aa8f0", WHITE],
   spark: ["#fff2b8", "#ffd45a", WHITE],
   star: ["#fff3b0", "#8fa2ff", "#ffffff"],
+  quoit: ["#ff9fd0", "#fff6e0", "#ffc93c"],
   skittle: ["#f6e2b4", "#fffbe6", "#4a9a5c"],
   slate: ["#8a9af0", "#c8d4ff", "#5a5ac0"],
   soup: SOUP,
