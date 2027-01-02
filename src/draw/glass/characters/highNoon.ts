@@ -119,12 +119,12 @@ export const highNoon: Character = {
       })
 
     // In a row up each of its beds: the higher it is, the taller they are
-    sunflower(cut, 24.6, 34, 3.6)
+    sunflower(cut, 22.6, 34, 3.6)
     sunflower(cut, 29.2, 34, 5)
-    sunflower(cut, 13.2, 28, 3.4)
-    sunflower(cut, 17, 28, 4.2)
+    sunflower(cut, 10.7, 29, 3)
+    sunflower(cut, 13.2, 29, 4.2)
     sunflower(cut, 1.8, 22, 4)
-    sunflower(cut, 10.6, 25, 3)
+    sunflower(cut, 7.6, 26, 3)
     sunflower(cut, 20.4, 19, 3.2)
     sunflower(cut, 28.6, 16, 4.2)
   },
