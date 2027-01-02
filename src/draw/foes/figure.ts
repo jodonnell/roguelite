@@ -27,6 +27,7 @@ import { comeApart } from "./comeApart"
 import {
   createEdges,
   type Edges,
+  includeBroad,
   includeGlass,
   includeRibbon,
   placeOfView,
@@ -75,6 +76,8 @@ type FoePart = Readonly<{
    * the x axis, from 0.
    */
   bends?: readonly number[]
+  /** What bends is about as broad as it is long, and its end is cut straight. */
+  isBroad?: boolean
   /**
    * It is one thick body, with so many joints, and its poses bend it: see `band.ts`. Its
    * shapes lie along the x axis, and it stands on its 0, 0.
@@ -329,6 +332,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
   const { glass, looks = {}, at = [0, 0], curls, late = 0, points = UP } = part
   const bends = curls ? Array.from({ length: curls }, () => 0) : part.bends
   const view = new Container()
+  view.label = name
   view.position.set(at[0], at[1])
   const under = new Container()
   const pictures = new Container()
@@ -577,7 +581,8 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
         return
       }
       if (bends) {
-        includeRibbon(edges, ribbon, width / 2, at)
+        const include = part.isBroad ? includeBroad : includeRibbon
+        include(edges, ribbon, width / 2, at)
         return
       }
       if (glass) includeGlass(edges, glass, at)

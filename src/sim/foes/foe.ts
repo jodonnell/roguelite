@@ -240,6 +240,8 @@ export type FoeKind = Readonly<{
   steals?: number
   /** It steals again and again. Others flee with what they have. */
   isGreedy?: boolean
+  /** How readily it steps aside for others on its floor, from 0 on: see `elbowRoom.ts`. */
+  yields?: number
   /** Its strike harms nobody, but helps the others: it needs no turn for it. */
   helps?: boolean
   /** Who comes along with it further from the start: see `company.ts`. */
@@ -249,6 +251,8 @@ export type FoeKind = Readonly<{
    * first to come along.
    */
   bestWith?: readonly FoeName[]
+  /** Nobody of its kind comes along once so many are there. However many, if nothing is said. */
+  enough?: number
   /** It is tiny, and so many of them lie together: see `swarms.ts`. */
   swarm?: number
   /** All of its swarm strike at once, and don't take turns with others. */
