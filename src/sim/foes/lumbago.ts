@@ -45,14 +45,14 @@ const DAMAGE = 16
 const FOE_DAMAGE = 14
 
 /** So far to each side of its feet nobody is in the dark. */
-export const LIGHT_REACH = 3.5 * CELL
+export const LIGHT_REACH = 4.3 * CELL
 /** The light falls from so high, and is so wide to each side up there. */
 export const LIGHT_HEIGHT = 5 * CELL
-const LIGHT_TOP = 1.3 * CELL
+const LIGHT_TOP = 1.4 * CELL
 /** And so far around it, it gets dark. */
 export const DARK_REACH = 10.5 * CELL
-const HEIGHT = 300
-const WIDTH = 176
+const HEIGHT = 280
+const WIDTH = 144
 /** The middle of the dark is so high over its feet. */
 const LIT_AT = 76
 
@@ -114,7 +114,7 @@ const partsOf = (foe: Foe): readonly Part[] => {
   if (mood === "idle") {
     return [
       pieceOf(foe, [-130, 196], [90, 335]),
-      pieceOf(foe, [-120, 125], [0, 90]),
+      pieceOf(foe, [-130, 125], [0, 90]),
     ]
   }
   return [pieceOf(foe, [-146, 200], [0, mood === "windup" ? 345 : 250])]
