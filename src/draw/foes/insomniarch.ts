@@ -1,3 +1,4 @@
+import type { Foe } from "@/src/sim/foes/foe"
 import { insomniarchShotGlass } from "../shots/insomniarch"
 import { handOf, hasClock, maskOf } from "./insomniarchActs"
 import { bodyOf, SIZE } from "./insomniarchBody"
@@ -43,6 +44,10 @@ const HANDS = { idle: FIST, fist: FIST, open: OPEN_HAND, points: POINTING }
  */
 const LOOSE = { isLost: true, light: "#a796ff" }
 
+/** Those on the pole are drawn with it, as they lie over it. */
+const freeHand = (foe: Foe, side: "near" | "far") =>
+  bodyOf(foe).held()?.[side] ? undefined : handOf(foe, side)
+
 /** He stands there for each mood, as all that he does is in `insomniarchActs.ts`. */
 const still = { pose: {} }
 
@@ -77,13 +82,13 @@ export const insomniarch: FoeGlass = {
     farHand: {
       isLost: true,
       looks: HANDS,
-      wears: (foe) => handOf(foe, "far"),
+      wears: (foe) => freeHand(foe, "far"),
     },
     farFore: { isLost: true, glass: fore },
     hips: { isLost: true, at: [0, -92] },
     skirt: { isLost: true, on: "hips", late: 0.1, glass: skirt },
     torso: { isLost: true, on: "hips", at: [0, -94], glass: chest },
-    head: { isLost: true, on: "torso", at: [6, -146], late: 0.04, glass: head },
+    head: { isLost: true, on: "torso", at: [6, -146], glass: head },
     farHorn: {
       isLost: true,
       on: "head",
@@ -97,8 +102,8 @@ export const insomniarch: FoeGlass = {
       ...LOOSE,
       on: "head",
       at: [8, 12],
-      bends: [DOWN, DOWN, DOWN, DOWN, DOWN],
-      late: 0.05,
+      bends: [DOWN, DOWN, DOWN, DOWN, DOWN, DOWN],
+      late: 0,
       glass: beard,
     },
     moustache: { isLost: true, on: "head", at: [18, 15], glass: moustache },
@@ -113,7 +118,7 @@ export const insomniarch: FoeGlass = {
       ...LOOSE,
       on: "head",
       at: [-26, -106],
-      bends: [-2.5, -3.1, -3.8, -4.3, -4.55],
+      bends: [-2.45, -2.75, -3.2, -3.7, -4.1, -4.4, -4.6],
       late: 0,
       glass: tail,
     },
@@ -134,7 +139,7 @@ export const insomniarch: FoeGlass = {
     nearHand: {
       isLost: true,
       looks: HANDS,
-      wears: (foe) => handOf(foe, "near"),
+      wears: (foe) => freeHand(foe, "near"),
     },
     nearClock: {
       isLost: true,

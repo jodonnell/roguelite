@@ -150,11 +150,11 @@ const HIGH: Pose = {
   "nearHorn.tall": 0.15,
   "farHorn.tall": 0.15,
   "pole.x": 52,
-  "pole.y": -500,
+  "pole.y": -412,
   "pole.turn": 0.5,
   "pole.rules": 1,
-  "nearCape.turn": 1.05,
-  "farCape.turn": -1.05,
+  "nearCape.turn": 0.6,
+  "farCape.turn": -0.6,
   "jaw.open": 0.3,
   "tail.turn": -0.3,
 }
@@ -193,9 +193,9 @@ const snuff: Record<string, Act> = {
           "torso.turn": -0.34,
           "torso.tall": 0.2,
           "pole.x": 30,
-          "pole.y": -516,
-          "nearCape.turn": 1.25,
-          "farCape.turn": -1.25,
+          "pole.y": -422,
+          "nearCape.turn": 0.72,
+          "farCape.turn": -0.72,
         },
       },
       {
@@ -209,10 +209,10 @@ const snuff: Record<string, Act> = {
           "torso.tall": 0.25,
           "head.turn": 0.1,
           "pole.x": 8,
-          "pole.y": -528,
-          "cone.y": 46,
-          "nearCape.turn": 1.5,
-          "farCape.turn": -1.5,
+          "pole.y": -430,
+          "cone.y": 34,
+          "nearCape.turn": 1.05,
+          "farCape.turn": -1.05,
           "nearHorn.turn": 1,
           "farHorn.turn": -1,
           "jaw.open": 0.9,
@@ -310,46 +310,44 @@ const snuff: Record<string, Act> = {
   },
 }
 
-// The crook: he sinks down and winds himself up, with the pole far behind him and low, and
-// then sends it over the floor with one long lunge.
+// The crook: he drags it back over the floor and swings it up behind him, as one does who
+// will mow a whole meadow with one blow. Then it comes down and goes along the floor.
 const COILED: Pose = {
-  "hips.y": 40,
-  "hips.x": -20,
-  "torso.turn": -0.3,
-  "torso.tall": -0.05,
-  "head.turn": 0.44,
+  "hips.y": 34,
+  "hips.x": -14,
+  "torso.turn": -0.12,
+  "head.turn": 0.2,
   "brows.turn": 0.35,
   "nearHorn.turn": 0.1,
   "farHorn.turn": 0.5,
-  "nearFoot.x": -44,
-  "farFoot.x": 44,
-  "farFoot.turn": -0.3,
-  "pole.x": -96,
-  "pole.y": -150,
-  "pole.turn": 0.9,
-  "pole.up": 250,
+  "nearFoot.x": -40,
+  "farFoot.x": 40,
+  "pole.x": -34,
+  "pole.y": -176,
+  "pole.turn": 1.95,
+  "pole.up": 44,
+  "pole.bow": 24,
   "cone.stiff": 1,
-  "farArm.bends": -1,
-  "nearCape.turn": 0.5,
-  "farCape.turn": 0.1,
+  "nearCape.turn": 0.4,
+  "farCape.turn": -0.1,
 }
-/** As far down and back as he gets. */
+/** As far back as he gets, low on his hind leg, and the crook is high up behind him. */
 const WOUND: Pose = {
   ...COILED,
-  "hips.y": 66,
-  "hips.x": -66,
-  "torso.turn": -0.56,
-  "torso.tall": -0.1,
-  "head.turn": 0.78,
-  "nearFoot.x": -66,
-  "farFoot.x": 78,
+  "hips.y": 58,
+  "hips.x": -62,
+  "torso.turn": -0.5,
+  "torso.tall": -0.04,
+  "head.turn": 0.7,
+  "nearFoot.x": -72,
+  "farFoot.x": 74,
   "farFoot.turn": -0.62,
-  "pole.x": -176,
-  "pole.y": -112,
-  "pole.turn": 1.14,
-  "pole.up": 252,
-  "nearCape.turn": 0.95,
-  "farCape.turn": 0.6,
+  "pole.x": -96,
+  "pole.y": -200,
+  "pole.turn": 2.42,
+  "pole.bow": 10,
+  "nearCape.turn": 0.8,
+  "farCape.turn": 0.3,
 }
 const LUNGES: Pose = {
   "hips.y": 50,
@@ -377,8 +375,21 @@ const crook: Record<string, Act> = {
   "windup crook": {
     keys: [
       hears({ "head.turn": 0.16, "farHorn.turn": 0.2, "nearHorn.turn": 0.9 }),
-      { after: 8, steps: 18, ease: easeOut, pose: COILED },
-      { after: 27, steps: 32, ease: linear, pose: WOUND },
+      { after: 8, steps: 12, pose: COILED },
+      { after: 21, steps: 15, ease: overshoot, pose: WOUND },
+      {
+        after: 37,
+        steps: 22,
+        ease: linear,
+        pose: {
+          ...WOUND,
+          "hips.y": 64,
+          "hips.x": -70,
+          "torso.turn": -0.58,
+          "pole.x": -108,
+          "pole.turn": 2.56,
+        },
+      },
       {
         after: lastOf("crook"),
         steps: 6,
@@ -388,9 +399,10 @@ const crook: Record<string, Act> = {
           "hips.x": -84,
           "torso.turn": -0.74,
           "head.turn": 0.9,
-          "pole.x": -208,
-          "pole.y": -126,
-          "pole.turn": 1.06,
+          "pole.x": -126,
+          "pole.y": -214,
+          "pole.turn": 2.78,
+          "pole.bow": -16,
           "nearHorn.turn": 1.1,
           "farHorn.turn": -1,
           "farFoot.turn": -0.95,
@@ -402,14 +414,14 @@ const crook: Record<string, Act> = {
     ],
     stirs(moment) {
       const { steps, more } = moment
-      strains("crook", 27)(moment)
+      strains("crook", 37)(moment)
       // He shifts from foot to foot, as a cat does before it jumps.
-      if (steps > 24 && steps < lastOf("crook")) {
-        const by = Math.sin((steps - 24) * 0.55)
+      if (steps > 37 && steps < lastOf("crook")) {
+        const by = Math.sin((steps - 37) * 0.55)
         more("hips", { x: by * 10 })
         more("torso", { turn: by * 0.05 })
         more("nearCape", { turn: by * 0.1 })
-        more("pole", { x: by * 12, turn: by * 0.03 })
+        more("pole", { x: by * 10, turn: by * 0.05 })
       }
       moment.more("light", { hook: glows("crook", moment.steps, 12) })
     },
@@ -505,7 +517,7 @@ const HUGS: Pose = {
   "pole.x": -58,
   "pole.y": -176,
   "pole.turn": -0.16,
-  "pole.up": 250,
+  "pole.up": 296,
   "nearCape.turn": -0.42,
   "farCape.turn": 0.38,
   "nearCape.wide": 0.1,
@@ -527,8 +539,8 @@ const OPENS: Pose = {
   "hold.far": 0,
   "farArm.turn": -1.7,
   "farArm.fore": -0.12,
-  "nearCape.turn": 1.42,
-  "farCape.turn": -1.5,
+  "nearCape.turn": 1.85,
+  "farCape.turn": -1.85,
   "jaw.open": 0.5,
 }
 const sheep: Record<string, Act> = {
@@ -544,8 +556,8 @@ const sheep: Record<string, Act> = {
         pose: {
           ...OPENS,
           "torso.turn": -0.28,
-          "nearCape.turn": 1.52,
-          "farCape.turn": -1.6,
+          "nearCape.turn": 1.95,
+          "farCape.turn": -1.98,
         },
       },
       {
@@ -559,17 +571,17 @@ const sheep: Record<string, Act> = {
           "farArm.turn": -2.7,
           "farArm.fore": -0.2,
           "jaw.open": 0.95,
-          "nearCape.turn": 1.6,
-          "farCape.turn": -1.1,
+          "nearCape.turn": 2.15,
+          "farCape.turn": -2.2,
         },
       },
     ],
     stirs: ({ steps, more }) => {
       // They can't keep still under there.
       if (steps > 14 && steps < 28) {
-        more("nearCape", { turn: Math.sin(steps * 1.1) * 0.1 })
-        more("farCape", { turn: Math.sin(steps * 1.3 + 1) * 0.12 })
-        more("torso", { wide: Math.sin(steps * 0.9) * 0.03 })
+        more("nearCape", { wide: Math.sin(steps * 1.1) * 0.12 })
+        more("farCape", { wide: Math.sin(steps * 1.3 + 1) * 0.14 })
+        more("torso", { wide: Math.sin(steps * 0.9) * 0.04 })
       }
     },
   },
@@ -910,8 +922,8 @@ const topple: Record<string, Act> = {
         pose: {
           ...FLAT,
           "torso.tall": 0.08,
-          "nearCape.turn": 0.6,
-          "farCape.turn": 0.3,
+          "nearCape.turn": 0.8,
+          "farCape.turn": 1,
           "tail.turn": 1,
           "jaw.open": 0.8,
           "nearArm.turn": -2.2,
@@ -977,11 +989,12 @@ const HANGS: Pose = {
   "nearHorn.turn": 1.1,
   "farHorn.turn": -1.1,
   "hold.near": 0,
-  "nearArm.turn": -1.9,
-  "nearArm.fore": -0.9,
-  "pole.x": 158,
+  "nearArm.turn": -0.9,
+  "nearArm.fore": -2.1,
+  "pole.x": 178,
   "pole.y": -244,
   "pole.turn": 3.06,
+  "cone.stiff": 1,
   "pole.up": 82,
   "nearCape.turn": 0.06,
   "farCape.turn": -0.02,
@@ -1000,12 +1013,25 @@ const WORN: Pose = {
   "jaw.open": 0.3,
   "pole.apart": -4,
 }
+const EMPTY: Pose = {
+  "hold.near": 0,
+  "hold.far": 0,
+  "nearHorn.turn": 1.1,
+  "farHorn.turn": -1.1,
+  "brows.turn": -0.3,
+}
 const others: Record<string, Act> = {
   idle: {
     keys: [{ steps: 14, pose: {} }],
     stirs: ({ time, more }) => {
       const breath = Math.sin(time / 30)
-      more("torso", { tall: breath * 0.018 })
+      more("torso", { tall: breath * 0.028 })
+      // He can't stand still either: his weight goes from one leg to the other.
+      const sways = Math.sin(time / 47)
+      more("hips", { x: sways * 9, y: Math.abs(sways) * 4 })
+      more("torso", { turn: -sways * 0.05 })
+      more("head", { turn: sways * 0.09 + Math.sin(time / 71) * 0.07 })
+      more("pole", { turn: sways * 0.05 })
       more("nearCape", { turn: breath * 0.03 })
       more("farCape", { turn: -breath * 0.03 })
       // His ears turn about by themselves, each after something else.
@@ -1052,6 +1078,7 @@ const others: Record<string, Act> = {
           "pole.x": 150,
           "pole.y": -262,
           "pole.turn": 3.06,
+          "cone.stiff": 1,
           "pole.up": 100,
         },
       },
@@ -1068,6 +1095,7 @@ const others: Record<string, Act> = {
           "pole.x": 152,
           "pole.y": -244,
           "pole.turn": 3.06,
+          "cone.stiff": 1,
           "pole.up": 82,
           "brows.turn": 0.3,
         },
@@ -1135,6 +1163,7 @@ const others: Record<string, Act> = {
           "pole.x": 152,
           "pole.y": -244,
           "pole.turn": 3.06,
+          "cone.stiff": 1,
           "pole.up": 82,
         },
       },
@@ -1205,6 +1234,89 @@ const others: Record<string, Act> = {
       more("hips", { x: Math.cos(steps / 9) * 12 * rings })
     },
   },
+  // The end of him: he lets go of everything, yawns, and walks to his bed as sleepwalkers do.
+  "rest nods": {
+    keys: [
+      {
+        steps: 12,
+        ease: easeOut,
+        pose: {
+          ...EMPTY,
+          "hips.y": -14,
+          "torso.turn": -0.2,
+          "torso.tall": 0.12,
+          "head.turn": -0.46,
+          "brows.y": -12,
+          "nearArm.turn": 2.6,
+          "nearArm.fore": 0.5,
+          "farArm.turn": -2.6,
+          "farArm.fore": -0.5,
+          "nearCape.turn": 0.5,
+          "farCape.turn": -0.5,
+          "jaw.open": 1.35,
+        },
+      },
+      {
+        after: 18,
+        steps: 16,
+        pose: {
+          ...EMPTY,
+          "hips.y": 20,
+          "torso.turn": 0.3,
+          "head.turn": 0.5,
+          "nearArm.turn": 0.1,
+          "farArm.turn": -0.4,
+          "jaw.open": 0.2,
+        },
+      },
+    ],
+  },
+  "idle sleepwalks": {
+    keys: [
+      {
+        steps: 12,
+        ease: overshoot,
+        pose: {
+          ...EMPTY,
+          "head.turn": 0.12,
+          "nearArm.turn": -1.5,
+          "nearArm.fore": -0.12,
+          "farArm.turn": -1.75,
+          "farArm.fore": 0.1,
+          "nearHand.turn": 0.9,
+          "farHand.turn": 0.9,
+          "jaw.open": 0.3,
+        },
+      },
+    ],
+    stirs: ({ steps, more }) => {
+      more("nearArm", { turn: Math.sin(steps / 5) * 0.09 })
+      more("farArm", { turn: Math.sin(steps / 5 + 1.4) * 0.09 })
+    },
+  },
+  "idle bed": {
+    keys: [
+      {
+        steps: 30,
+        pose: {
+          ...EMPTY,
+          "torso.turn": 0,
+          "nearArm.turn": -0.3,
+          "nearArm.fore": -1.3,
+          "farArm.turn": 0.1,
+          "farArm.fore": -1.5,
+          "nearCape.turn": 0.02,
+          "farCape.turn": -0.04,
+        },
+      },
+    ],
+    stirs: ({ steps, more }) => {
+      const snores = Math.sin(steps / 13)
+      more("torso", { wide: snores * 0.06, tall: snores * 0.02 })
+      more("jaw", { open: 0.2 + snores * 0.2 })
+      more("tail", { turn: snores * 0.3 })
+    },
+  },
   // At last. He sleeps on his pole, and his nightcap goes up and down with it.
   "rest doze": {
     keys: [
@@ -1231,7 +1343,7 @@ const others: Record<string, Act> = {
           "crown.x": 9,
           "crown.y": 3,
           "crown.turn": 0.3,
-          "pole.x": 166,
+          "pole.x": 190,
           "pole.y": -218,
           "pole.up": 56,
         },
@@ -1288,11 +1400,11 @@ export const maskOf = (foe: Foe): string => {
   const { mood, attack, moodSteps } = foe
   if (mood === "rest") {
     if (SLIPS.includes(attack)) return "slipped"
-    return attack === "doze" ? "smiles" : "sleeps"
+    return attack === "doze" || attack === "nods" ? "smiles" : "sleeps"
   }
   if (attack === "topple") return "sleeps"
   if (attack === "wake") return moodSteps > 28 ? "starts" : "sleeps"
-  if (mood === "idle") return "sleeps"
+  if (mood === "idle") return attack ? "smiles" : "sleeps"
   if (mood === "windup" && moodSteps < 12) return "starts"
   if (attack === "sheep") return "smiles"
   const isLast = mood === "windup" && moodSteps >= lastOf(attack)
@@ -1304,7 +1416,7 @@ export const handOf = (foe: Foe, side: "near" | "far"): string => {
   const { mood, attack } = foe
   if (attack === "sheep" && side === "far") return "points"
   if (attack === "topple" || attack === "tired" || isOpen(foe)) return "open"
-  return mood === "rest" ? "open" : "fist"
+  return mood === "rest" || mood === "idle" ? "open" : "fist"
 }
 /** He has one of his clocks in his hand. */
 export const hasClock = ({ attack, mood, moodSteps }: Foe) =>

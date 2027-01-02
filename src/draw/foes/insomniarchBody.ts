@@ -1,10 +1,5 @@
 import type { Foe } from "@/src/sim/foes/foe"
-import {
-  crookAt,
-  crookEndsAt,
-  CONE,
-  isFlat,
-} from "@/src/sim/foes/insomniarchAttacks"
+import { crookAt, crookEndsAt, CONE } from "@/src/sim/foes/insomniarchAttacks"
 import { vigilOf } from "@/src/sim/foes/insomniarchEars"
 import { clamp } from "@/src/sim/between"
 import { mix } from "../between"
@@ -29,6 +24,8 @@ const HIPS = 92
 const WAIST = 94
 const SHOULDERS = { near: [-24, -112], far: [26, -110] } as const
 const CAPES = { near: [-24, -120], far: [20, -118] } as const
+/** The crook is so high, from the floor to where it is held. */
+const CURLS = 42
 const CAPE = 262
 const SHIN = 92
 
@@ -89,7 +86,7 @@ const reach = (from: Spot, to: Spot, side: 1 | -1) => {
   return { upper, fore: downTo(elbow, to), stretch }
 }
 
-const GAIT = { half: 60, lifts: 62 }
+const GAIT = { half: 84, lifts: 84 }
 /** Where a foot is as he tiptoes: it stays on the floor, and then is lifted over to the front. */
 const footAt = (phase: number) => {
   const part = (((phase / (Math.PI * 2)) % 1) + 1) % 1
@@ -108,8 +105,14 @@ const createBody = () => {
   const swing = createSpring(0, { stiffness: 0.05, damping: 0.94 })
   /** His mantle comes late, and goes too far. */
   const flares = {
-    near: createSpring(0, { stiffness: 0.17, damping: 0.7 }),
-    far: createSpring(0, { stiffness: 0.14, damping: 0.72 }),
+    near: createSpring(0, { stiffness: 0.15, damping: 0.52 }),
+    far: createSpring(0, { stiffness: 0.12, damping: 0.55 }),
+  }
+  /** His head comes a little after his body, and what hangs from it after that. */
+  const nods = createSpring(0, { stiffness: 0.34, damping: 0.68 })
+  const hangs = {
+    beard: createSpring(0, { stiffness: 0.14, damping: 0.74 }),
+    tail: createSpring(0, { stiffness: 0.11, damping: 0.78 }),
   }
   const bend = createSpring(0, { stiffness: 0.3, damping: 0.72 })
   let walked = 0
@@ -155,7 +158,12 @@ const createBody = () => {
         wasRing = null
       }
       facing = foe.facing
-      for (const one of Object.values(flares)) one.set(-one.now())
+      for (const one of [
+        ...Object.values(flares),
+        ...Object.values(hangs),
+        nods,
+      ])
+        one.set(-one.now())
     }
     lag *= 0.8
     const turning = Math.max(0, 1 - since / 16)
@@ -171,10 +179,15 @@ const createBody = () => {
 
     const feet = { near: footAt(phase), far: footAt(phase + Math.PI) }
     const bob = goes * Math.cos(phase * 2)
-    more("hips", { y: bob * 13 - goes * 10, x: goes * 10 })
-    more("torso", { turn: goes * (0.2 + Math.sin(phase) * 0.08) })
-    more("head", { turn: -goes * (0.16 + Math.sin(phase) * 0.1) })
-    more("skirt", { turn: goes * Math.sin(phase) * 0.12 })
+    // As a thief in his own house: high on his toes, bent over, and with his knees up.
+    more("hips", { y: bob * 17 - goes * 20, x: goes * 12 })
+    more("torso", { turn: goes * (0.3 + bob * 0.1) })
+    more("head", { turn: -goes * (0.24 + Math.cos(phase * 2 - 0.9) * 0.1) })
+    more("skirt", {
+      turn: goes * Math.sin(phase) * 0.1,
+      tall: -goes * (0.24 + Math.cos(phase * 2) * 0.08),
+      wide: goes * 0.1,
+    })
     more("pole", { y: bob * 8, turn: goes * Math.sin(phase) * 0.07 })
 
     const counted = foe.attack === "doze" ? 0 : vigilOf(foe).counted
@@ -227,7 +240,7 @@ const createBody = () => {
     const hooked =
       crookAt(foe) ?? (foe.attack === "crook" ? crookEndsAt(foe) : null)
     if (obeys > 0 && hooked !== null) {
-      const curl = inHim({ x: hooked, y: foe.y - 10 })
+      const curl = inHim({ x: hooked, y: foe.y - CURLS })
       const posed = add(grip, turned({ x: 0, y: POLE - up }, way))
       const to = between(posed, curl, obeys)
       way = Math.atan2(grip.x - to.x, to.y - grip.y)
@@ -239,8 +252,19 @@ const createBody = () => {
 
     // If he lets go of it, it stays standing where it is, more awake than he is.
     const poleTips = tips * (1 - clamp(at("pole.free"), 0, 1))
-    const ring = inRoom(along(up), poleTips)
-    const curl = inRoom(along(up - POLE), poleTips)
+    // As it is swung round, it passes before him and not through the floor.
+    const over = (spot: Spot, by: number): Spot => ({
+      ...spot,
+      y: Math.min(spot.y, foe.y - by),
+    })
+    const isRuled = obeys > 0 && foe.attack === "snuff"
+    const hangsDown = held ? Math.max(0, Math.cos(held.cone.turn)) : 1
+    const ring = over(
+      inRoom(along(up), poleTips),
+      isRuled ? 0 : hangsDown * CONE.high,
+    )
+    const curl = over(inRoom(along(up - POLE), poleTips), CURLS)
+    const onPole = (far: number) => between(ring, curl, (up + far) / POLE)
     // What hangs on it stays behind as it starts, and swings on as it stops.
     const speed = wasRing
       ? { x: ring.x - wasRing.x, y: ring.y - wasRing.y }
@@ -275,8 +299,8 @@ const createBody = () => {
         light: at("light.cone"),
       },
       hook: { light: at("light.hook") },
-      near: hands.near > 0.6 ? inRoom(grips.near) : null,
-      far: hands.far > 0.6 ? inRoom(grips.far) : null,
+      near: hands.near > 0.6 ? onPole(apart) : null,
+      far: hands.far > 0.6 ? onPole(-apart) : null,
       turn: way + poleTips,
       facing: foe.facing,
     }
@@ -328,22 +352,26 @@ const createBody = () => {
 
       const cape = onTorso(CAPES[side])
       const flared = flares[side].step(
-        at(`${side}Cape.turn`) + clamp(ahead, -12, 12) * 0.035,
+        at(`${side}Cape.turn`) +
+          clamp(ahead, -12, 12) * 0.035 -
+          // As he falls it stays above him.
+          (foe.attack === "topple" && foe.mood !== "windup" ? 0 : tips * 0.7),
       )
       // It hangs down, however he leans, and never through the floor.
       const falls = Math.max(0.01, Math.cos(flared + tips))
-      const room = (-cape.y - 16) / (CAPE * falls)
+      const aside = Math.abs(Math.sin(flared + tips)) * 46
+      const high = -turned(cape, tips).y - all.y
+      const room = (high - 22 - aside) / (CAPE * falls)
       parts[`${side}Cape`] = {
         ...cape,
-        turn:
-          flared - tips * (foe.attack === "topple" && isFlat(foe) ? 0 : 0.7),
+        turn: flared,
         tall: clamp(room, 0.3, 1) * (1 + at(`${side}Cape.tall`)) - 1,
         wide: at(`${side}Cape.wide`),
       }
     }
 
     const sinks = at("hips.y")
-    const world = tips + leans + at("head.turn")
+    const world = nods.step(tips + leans + at("head.turn"))
     const opens = Math.max(0, at("jaw.open"))
     return {
       ...parts,
@@ -356,14 +384,17 @@ const createBody = () => {
       },
       torso: { turn: leans, tall: at("torso.tall"), wide: at("torso.wide") },
       head: {
-        turn: at("head.turn"),
+        turn: world - tips - leans,
         x: at("head.x"),
         y: at("head.y"),
         // What makes his chest longer doesn't do that to his face.
         tall: 1 / (1 + at("torso.tall")) - 1 + opens * 0.05,
         wide: 1 / (1 + at("torso.wide")) - 1,
       },
-      beard: { y: opens * 40, turn: -world * 0.75 + at("beard.turn") },
+      beard: {
+        y: opens * 40,
+        turn: hangs.beard.step(world * 0.25 + at("beard.turn")) - world,
+      },
       moustache: { y: -opens * 5, wide: -opens * 0.12 },
       mouth: {
         tall: clamp(opens, 0.02, 1.5) - 1,
@@ -376,7 +407,9 @@ const createBody = () => {
       },
       nearBrow: { y: at("brows.y") - opens * 4, turn: at("brows.turn") },
       farBrow: { y: at("brows.y") - opens * 4, turn: -at("brows.turn") },
-      tail: { turn: -world * 0.6 + at("tail.turn") },
+      tail: {
+        turn: hangs.tail.step(world * 0.4 + at("tail.turn")) - world,
+      },
       nearHorn: {
         turn: at("nearHorn.turn"),
         tall: at("nearHorn.tall"),

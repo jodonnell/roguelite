@@ -24,7 +24,7 @@ export const antic = (foe: Foe, run: Run, what: string, x = foe.x) => {
 
 /** The snuffer is a brass cone as large as a hero. */
 export const CONE = { half: 66, high: 150 }
-const HANGS = 520
+const HANGS = 410
 const FALLS = 9
 const SNUFF_STRIKE = 13
 /** From then on it goes where it goes, whatever he hears. */

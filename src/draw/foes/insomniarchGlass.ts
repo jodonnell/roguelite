@@ -199,9 +199,24 @@ export const POINTING = handOf([
 ])
 export const FIST: Glass = handOf([finger([10, 4, 19, 11, 14, 20], 6)])
 /** His fingers, as they lie around the pole: that runs from left to right here. */
-export const GRIP: Glass = [-15, -5, 5, 15].map((x) =>
-  finger([x, -13, x + 1, 2, x, 13], 6.4),
-)
+export const GRIP: Glass = [
+  {
+    points: soften([
+      -25, -9, -14, -17, 8, -18, 23, -12, 27, 2, 22, 15, 8, 19, -12, 18, -25,
+      10,
+    ]),
+    colors: [SKIN],
+    light: 1.34,
+    outer: 5,
+    painted: skin(
+      [-12, 1, 13].map((x) =>
+        line([x - 1, -7, x + 2, 4, x, 17], 2.6, { strength: 0.9 }),
+      ),
+      8,
+    ),
+  },
+  finger([-20, -12, -8, -17, 8, -15], 5.6),
+]
 
 /** What lies along the x axis, so that it can bend, from what hangs down from 0. */
 const laid = (points: readonly number[]): number[] =>

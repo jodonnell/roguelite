@@ -13,6 +13,8 @@ import { createPart, createRibbon, preloadGlass } from "./glass/part"
 import { limb, soften } from "./glass/shapes"
 
 const LIGHT = "#ffcf6a"
+/** On a dark wall, light is paler than it was. */
+const STREAK = "#ff9a1c"
 const { half, high } = CONE
 
 /** What one puts out candles with, if they are as large as people. From its rim up. */
@@ -133,6 +135,9 @@ const CURL = { x: 30, y: 4 }
 const himIn = ({ rooms, at }: Run): Foe | undefined =>
   rooms[at].foes.find(({ kind, vigil }) => kind === "insomniarch" && vigil)
 
+const isHis = ({ rooms }: Run) =>
+  rooms.some(({ foes }) => foes.some(({ kind }) => kind === "insomniarch"))
+
 const mixed = (a: number, b: number, part: number) => mix(a, b, part)
 const mixSpots = (a: PointData, b: PointData, part: number) => ({
   x: mixed(a.x, b.x, part),
@@ -153,11 +158,47 @@ const within = (held: Held | null, { rooms, at }: Run): Held | null => {
 }
 
 const JOINTS = 8
-const GHOSTS = [0.34, 0.2, 0.1]
+const GHOSTS = [0.5, 0.32, 0.16]
 /** So far the light of the snuffer falls at most. */
 const FALLS = 620
 const SLICES = 6
 const SIDES = [1, 0.84, 0.66, 0.44]
+
+/** From its hands to the curl, as an arrow that has a length and a way. */
+const armOf = ({ near, far, curl }: Held) => {
+  const from = far ?? near ?? curl
+  const [x, y] = [curl.x - from.x, curl.y - from.y]
+  return { from, far: Math.hypot(x, y), way: Math.atan2(y, x) }
+}
+const SWEEPS = 6
+/** The brass is so fast as it comes down that it is an arc more than a crook. */
+const swings = (shine: Graphics, trail: readonly Held[]) => {
+  for (const [i, before] of trail.slice(1).entries()) {
+    const [a, b] = [armOf(before), armOf(trail[i])]
+    const by = Math.atan2(Math.sin(b.way - a.way), Math.cos(b.way - a.way))
+    if (Math.abs(by) < 0.16) continue
+    const at = (part: number, inward: number) => {
+      const way = a.way + by * part
+      const from = mixSpots(a.from, b.from, part)
+      const far = mixed(a.far, b.far, part) * inward
+      return [from.x + Math.cos(way) * far, from.y + Math.sin(way) * far]
+    }
+    for (let n = 0; n < SWEEPS; n += 1) {
+      const [from, to] = [n / SWEEPS, (n + 1) / SWEEPS]
+      // It is thin where it was long ago.
+      const age = (part: number) => Math.max(0, (i + 1 - part) / GHOSTS.length)
+      const thin = (part: number) => 1 - 0.3 * (1 - age(part))
+      shine
+        .poly([
+          ...at(from, 1.06),
+          ...at(to, 1.06),
+          ...at(to, thin(to)),
+          ...at(from, thin(from)),
+        ])
+        .fill({ color: STREAK, alpha: 0.7 * (1 - age(from)) })
+    }
+  }
+}
 
 /** The pole of the Insomniarch, with what is at both of its ends, where he holds it. */
 export const createSnufferView = () => {
@@ -219,7 +260,8 @@ export const createSnufferView = () => {
     view,
     step(run: Run) {
       const him = himIn(run)
-      if (run.events.some(({ type }) => type === "room") && him)
+      // As soon as his castle is entered, as it takes a while to paint them.
+      if (run.events.some(({ type }) => type === "room") && isHis(run))
         preloadGlass([cone, pole, curl, GRIP])
       const held = him && within(bodyOf(him).held(), run)
       if (!held) {
@@ -273,9 +315,24 @@ export const createSnufferView = () => {
         bells[i].visible = falls && !!before
         hooks[i].visible = isFast && him.attack === "crook" && !!before
         if (!before) continue
-        putBell(bells[i], before, before.ring, before.cone.turn)
-        putHook(hooks[i], before, before.curl, before.turn)
+        // Close to one another, so that they make one streak.
+        const after = trail[i]
+        putBell(
+          bells[i],
+          before,
+          mixSpots(after.ring, before.ring, 0.5 + i * 0.25),
+          before.cone.turn,
+        )
+        putHook(
+          hooks[i],
+          before,
+          mixSpots(after.curl, before.curl, 0.5 + i * 0.25),
+          before.turn,
+        )
       }
+
+      shine.clear()
+      if (him.attack === "crook") swings(shine, trail)
 
       for (const [i, grip] of grips.entries()) {
         const [a, b] = i ? [was.near, now.near] : [was.far, now.far]
@@ -289,7 +346,6 @@ export const createSnufferView = () => {
 
       // A candle has burnt under it for so long that it has some light left. It falls out of
       // it onto whoever is below.
-      shine.clear()
       if (light > 0.02 && him.attack === "snuff") {
         const rim = { x: ring.x, y: ring.y + (high + 6) * now.cone.tall }
         const far = Math.min(FALLS, him.y - rim.y)
@@ -315,9 +371,6 @@ export const createSnufferView = () => {
                 .fill({ color: LIGHT, alpha: 0.075 * light * (1 - a * 0.75) })
             }
           }
-          shine
-            .ellipse(rim.x, rim.y + far, half * 1.04, 9)
-            .fill({ color: LIGHT, alpha: 0.4 * light })
         }
       }
     },
