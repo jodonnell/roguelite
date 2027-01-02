@@ -6,11 +6,12 @@ import {
   STARTS,
   WINDUP_STEPS,
 } from "@/src/sim/foes/moonbob"
-import { clamp01 } from "../between"
+import { clamp01, smoothFrom } from "../between"
 import { between, line, ring, round, spot, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import { easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
+import { feel, onTop, rattle, recoil, winces } from "./reel"
 import { lamps } from "./lamps"
 import { NO_LEAD } from "./pieces"
 
@@ -37,6 +38,12 @@ const MIDDLE = -94
 const FAR = 77
 const SHUTS_AT = WINDUP_STEPS - HOLD_STEPS - 8
 const SIGNS_AT = WINDUP_STEPS - LAST_SIGN
+/** It has swallowed all that night, and then it is full of it. */
+const WAXES_AT = SHUTS_AT + 8
+/** Up there on the other side it finds out that it has to go back. */
+const TURNS_AT = ACROSS_STEPS - 20
+const DRAGGED_AT = ACROSS_STEPS + 12
+const SICK_AT = ACROSS_STEPS + 22
 /** It wanes as soon as it has swung, and for so long something is left of that. */
 const WANES = 22
 /** After it has come to itself, it is awake for a little. */
@@ -308,21 +315,28 @@ const EYES = {
   dazed: lamps({ ...EYE, size: 17 }, "dazed"),
 } satisfies Record<string, Glass>
 
-const peeps = ({ moodSteps }: Foe) =>
-  moodSteps < DROWSY || moodSteps % PEEP_EVERY > PEEP_EVERY - PEEP_STEPS
+/** Where it is in the round of its sleep. No two of them snore alike. */
+const sleptFor = ({ moodSteps, id }: Foe) => (moodSteps + id * 97) % PEEP_EVERY
+/** From then on it is half awake, as its own snort has woken it. */
+const SNORTS_AT = PEEP_EVERY - PEEP_STEPS
+
+const peeps = (foe: Foe) => foe.moodSteps < DROWSY || sleptFor(foe) >= SNORTS_AT
 
 const eyesOf = (foe: Foe): keyof typeof EYES => {
   const { mood, moodSteps, isAsleep } = foe
+  const winced = winces(foe)
+  if (winced) return winced === "shut" ? "tight" : "wide"
   if (isAsleep) return "idle"
   switch (mood) {
     case "idle":
       return peeps(foe) ? "peeps" : "idle"
     case "windup":
       if (moodSteps < STARTS + 5) return "wide"
-      if (moodSteps < SHUTS_AT + 2) return "tight"
+      if (moodSteps < WAXES_AT + 2) return "tight"
       return moodSteps < SIGNS_AT ? "glares" : "angry"
     case "strike":
-      return moodSteps < ACROSS_STEPS ? "angry" : "wide"
+      if (moodSteps < TURNS_AT) return "angry"
+      return moodSteps < SICK_AT ? "wide" : "tight"
     case "rest":
       return "dazed"
   }
@@ -422,7 +436,9 @@ export const DARK = {
   tongue: NONE,
 }
 
-type Pose = ReturnType<NonNullable<FoeGlass["stirs"]>>
+type Stirs = NonNullable<FoeGlass["stirs"]>
+type Pose = ReturnType<Stirs>
+type Moment = Parameters<Stirs>[0]
 
 /** All of it, as it swings. */
 export const FULL = {
@@ -441,6 +457,137 @@ const swungTo = ({ x, y, homeX, homeY, facing }: Foe) =>
 const LIES_OVER = 0.65
 /** From this speed on it leaves a trail, in pixels for each step. */
 const SMEARS = 5
+
+/** Struck in its sleep: its head goes back, its jaw rattles, and its cap is off for a moment. */
+const isHurt = (foe: Foe): Pose => {
+  const hurt = feel(foe)
+  const back = recoil(foe, hurt)
+  const rattles = rattle(foe, hurt, 1.5)
+  return {
+    bob: { x: -back * 7, wide: -back * 0.09, tall: back * 0.07 },
+    moon: { turn: -back * 0.34 },
+    jaw: { turn: Math.max(0, back) * 0.35 + rattles * 0.3 },
+    cap: { y: -Math.max(0, back) * 17, turn: -back * 0.2 },
+    eyes: { x: -back * 3 },
+  }
+}
+
+/** It breathes so often until it snorts, each time louder. */
+const BREATHS = 3
+const BREATH = SNORTS_AT / BREATHS
+const IN_FOR = BREATH * 0.64
+
+/** How it snores now: in with its mouth wide open, out with a puff, and the snort at the end. */
+const snoreAt = (at: number) => {
+  if (at >= SNORTS_AT) {
+    const since = at - SNORTS_AT
+    const jumps = Math.exp(-since / 7) * Math.cos(since * 0.45)
+    // It smacks its lips, and is off again.
+    const smacks = smoothFrom(18, 24, since) * (1 - smoothFrom(52, 62, since))
+    return { gapes: 0, puffs: 0, jumps, smacks }
+  }
+  const nth = Math.floor(at / BREATH)
+  const part = at % BREATH
+  const loud = 0.5 + (0.5 * nth) / (BREATHS - 1)
+  // The last one only goes in, and in, and is stuck there.
+  const isLast = nth === BREATHS - 1
+  const shuts = isLast ? 0 : smoothFrom(IN_FOR, IN_FOR + 8, part)
+  const gapes = smoothFrom(0, isLast ? BREATH - 20 : IN_FOR, part) * (1 - shuts)
+  const out = (part - IN_FOR) / (BREATH - IN_FOR)
+  const puffs = isLast || out < 0 ? 0 : Math.sin(out * Math.PI)
+  return { gapes: gapes * loud, puffs: puffs * loud, jumps: 0, smacks: 0 }
+}
+
+const swings = ({ foe, time, ahead, down }: Moment): Pose => {
+  const { mood, moodSteps } = foe
+  const tilt = -swungTo(foe) * LIES_OVER
+  const speed = Math.hypot(ahead, down)
+  switch (mood) {
+    case "idle": {
+      const isUp = !foe.isAsleep && peeps(foe)
+      // It has to settle first, and asleep its mood stands still.
+      const settled = foe.isAsleep || moodSteps > DROWSY ? 1 : 0
+      const at = foe.isAsleep ? time % PEEP_EVERY : sleptFor(foe)
+      const snore = snoreAt(at)
+      const [gapes, puffs, jumps, smacks] = [
+        snore.gapes * settled,
+        snore.puffs * settled,
+        snore.jumps * settled,
+        snore.smacks * settled,
+      ]
+      // Its jaw flaps as the air goes past it.
+      const flaps = Math.sin(time * 0.9) * gapes * 0.05
+      const chews = smacks * (0.1 + Math.sin(time * 0.42) * 0.1)
+      return {
+        bob: {
+          wide: gapes * 0.05 - puffs * 0.03,
+          tall: gapes * 0.06 - puffs * 0.05 + jumps * 0.06,
+        },
+        moon: {
+          turn:
+            tilt +
+            Math.sin(time * 0.013) * 0.06 -
+            gapes * 0.3 +
+            puffs * 0.12 -
+            jumps * 0.16 -
+            (isUp ? 0.2 : 0),
+        },
+        jaw: { turn: gapes * 0.55 + flaps + chews + Math.max(0, jumps) * 0.1 },
+        cap: {
+          y: -gapes * 2 - Math.max(0, jumps) * 9,
+          turn: puffs * 0.05,
+        },
+        // Each puff lifts its own bobble.
+        tail: { turn: isUp ? 0 : -puffs * 0.9 - jumps * 0.4 },
+        trail: NONE,
+      }
+    }
+    case "windup": {
+      const held = clamp01((moodSteps - SHUTS_AT - 8) / HOLD_STEPS)
+      // It is all but bursting.
+      const shiver = Math.sin(moodSteps * 1.7) * held
+      return {
+        bob: { wide: held * 0.012, tall: held * 0.012, x: shiver * 0.9 },
+        moon: { turn: tilt },
+        cheek: { wide: shiver * 0.06, tall: -shiver * 0.06 },
+        tail: { turn: Math.sin(moodSteps * 0.5) * 0.06 },
+        trail: NONE,
+      }
+    }
+    case "strike": {
+      const smear = clamp01((speed - SMEARS) / 5)
+      const way = Math.atan2(down, ahead)
+      // It is drawn long the way that it goes, and its face stays upright in that.
+      const along = smear > 0 ? Math.atan(down / ahead) : 0
+      // Its jaw and its cheeks shake in the wind.
+      const shakes = Math.sin(moodSteps * 1.3) * smear
+      return {
+        bob: { turn: along, wide: smear * 0.13, tall: -smear * 0.14 },
+        moon: { turn: tilt - along + smear * 0.16 * Math.sign(ahead) },
+        jaw: { turn: shakes * 0.07 },
+        cheek: { wide: shakes * 0.1, tall: -shakes * 0.1 },
+        trail: {
+          turn: way - along,
+          wide: smear * 1.1 - 1,
+          tall: smear > 0 ? 0 : -1,
+        },
+        tail: { turn: Math.sin(time * 0.6) * 0.1 },
+      }
+    }
+    case "rest": {
+      // It pants, and its head goes round.
+      const worn = clamp01(moodSteps / WANES)
+      const pants = Math.sin(moodSteps * 0.2)
+      return {
+        moon: { turn: tilt + Math.sin(moodSteps * 0.09) * 0.2 * worn },
+        jaw: { turn: pants * 0.09 },
+        tongue: { tall: pants * 0.12 },
+        cap: { y: pants * 1.2 },
+        trail: NONE,
+      }
+    }
+  }
+}
 
 /** The moon, as large as a barn door, asleep on its rod. Full, it hurts. */
 export const moonbob: FoeGlass = {
@@ -550,7 +697,7 @@ export const moonbob: FoeGlass = {
           pose: {
             bob: { x: -5, y: -6, tall: 0.03 },
             moon: { turn: -0.95 },
-            full: { x: -12, wide: -0.15, tall: -0.04 },
+            full: { x: -34, wide: -0.42, tall: -0.2 },
             beam: NONE,
             cheek: NONE,
             tongue: { x: -12, y: -4, wide: 0.1, tall: 0.1 },
@@ -563,8 +710,25 @@ export const moonbob: FoeGlass = {
           ease: swingOver,
         },
         {
-          // It shuts its mouth on that, is full, and looks down at who woke it.
+          // It shuts its mouth on that, and has to swallow: its eyes are pressed shut.
           after: SHUTS_AT,
+          pose: {
+            bob: { wide: 0.05, tall: -0.1 },
+            moon: { turn: 0.22 },
+            full: { x: -34, wide: -0.42, tall: -0.2 },
+            beam: NONE,
+            tongue: NONE,
+            cheek: { x: 4, wide: 0.55, tall: 0.6 },
+            jaw: { turn: -0.06, y: -2 },
+            cap: { x: 3, y: 8, turn: 0.1 },
+            tail: { turn: 0.15, tall: -0.25 },
+          },
+          steps: 6,
+          ease: easeOut,
+        },
+        {
+          // Then it is full, and looks down at who woke it.
+          after: WAXES_AT,
           pose: {
             bob: { wide: 0.13, tall: 0.13 },
             moon: { turn: 0.02 },
@@ -613,33 +777,54 @@ export const moonbob: FoeGlass = {
           pose: {
             ...FULL,
             moon: { turn: 0.08 },
-            jaw: { turn: 0.62, x: 3, y: -12 },
-            gullet: { x: 9, y: -4 },
-            cap: { y: 4 },
+            // It roars all the way down, and its tongue can't keep up.
+            bob: { y: -4, wide: 0.13, tall: 0.13 },
+            jaw: { turn: 0.84, x: 3, y: -8 },
+            gullet: { x: 12, y: -5, turn: 0.3, tall: 0.3 },
+            tongue: { x: -12, y: -4 },
+            cap: { x: -3, y: 2, turn: -0.06 },
             tail: { turn: -4.4, x: -22, y: 4 },
           },
-          steps: 8,
+          steps: 12,
         },
         {
-          // And back again, by the scruff of its neck.
-          after: ACROSS_STEPS,
+          // It hangs up there for a moment, and all that is loose on it goes on.
+          after: TURNS_AT,
           pose: {
             ...FULL,
-            moon: { turn: 0.14 },
-            jaw: { turn: 0.3, y: -6 },
-            cap: { x: 1, y: 3, turn: 0.05 },
-            tail: { turn: -2.4, y: 14, tall: -0.55 },
+            bob: { y: 9, wide: 0.1, tall: 0.14 },
+            moon: { turn: -0.1 },
+            jaw: { turn: 0.1, y: -4 },
+            cap: { x: 3, y: 2 },
+            // Its end is drawn in as it comes over its head again.
+            tail: { turn: -2.4, y: 24, tall: -0.75 },
           },
-          steps: 5,
+          steps: 6,
         },
         {
-          after: ACROSS_STEPS + 5,
+          after: TURNS_AT + 6,
           pose: {
             ...FULL,
-            moon: { turn: 0.2 },
-            jaw: { turn: 0.2, y: -4 },
-            cap: { x: 2, y: 1, turn: 0.1 },
-            tail: { turn: -0.28 },
+            bob: { y: 9, wide: 0.1, tall: 0.14 },
+            moon: { turn: -0.2 },
+            jaw: { turn: 0.1, y: -2 },
+            cap: { x: 7, y: -2, turn: 0.14 },
+            tail: { turn: -0.55, x: 3, tall: -0.2 },
+          },
+          steps: 12,
+          ease: overshoot,
+        },
+        {
+          // And back again, by the scruff of its neck, with its cap over its eye.
+          after: DRAGGED_AT,
+          pose: {
+            ...FULL,
+            moon: { turn: 0.42 },
+            jaw: { turn: -0.04 },
+            cheek: { x: 4, wide: 0.15, tall: 0.15 },
+            cap: { x: 7, y: 13, turn: 0.24 },
+            // It flies ahead of it now, as that is where it comes from.
+            tail: { turn: -0.7, x: -20, tall: -0.35 },
           },
           steps: 16,
         },
@@ -659,73 +844,7 @@ export const moonbob: FoeGlass = {
       ease: easeOut,
     },
   },
-  stirs({ foe, time, ahead, down }): Pose {
-    const { mood, moodSteps } = foe
-    const tilt = -swungTo(foe) * LIES_OVER
-    const speed = Math.hypot(ahead, down)
-    switch (mood) {
-      case "idle": {
-        const isUp = !foe.isAsleep && peeps(foe)
-        // In is slow, with its jaw down, and out is a puff that lifts its own bobble.
-        const breath = Math.sin(time * 0.04)
-        const puff = Math.max(0, Math.sin(time * 0.04 + 2.2)) ** 3
-        const gapes = isUp ? 0 : clamp01(0.3 + breath) * 0.3
-        const mumbles = time % 610 < 70 && !isUp
-        const chews = mumbles ? Math.sin(time * 0.42) * 0.09 : 0
-        return {
-          bob: {
-            wide: breath * 0.03 - puff * 0.02,
-            tall: breath * 0.045 - puff * 0.03,
-          },
-          moon: {
-            turn:
-              tilt +
-              breath * -0.14 +
-              Math.sin(time * 0.013) * 0.08 -
-              (isUp ? 0.2 : 0),
-          },
-          jaw: { turn: Math.max(0, gapes + chews) },
-          cap: { y: -breath * 2, turn: puff * 0.04 },
-          tail: { turn: isUp ? 0 : -puff * 0.5 },
-          trail: NONE,
-        }
-      }
-      case "windup": {
-        const held = clamp01((moodSteps - SHUTS_AT - 8) / HOLD_STEPS)
-        // It is all but bursting.
-        const shiver = Math.sin(moodSteps * 1.7) * held
-        return {
-          bob: { wide: held * 0.012, tall: held * 0.012, x: shiver * 0.9 },
-          moon: { turn: tilt },
-          cheek: { wide: shiver * 0.06, tall: -shiver * 0.06 },
-          tail: { turn: Math.sin(moodSteps * 0.5) * 0.06 },
-          trail: NONE,
-        }
-      }
-      case "strike": {
-        const smear = clamp01((speed - SMEARS) / 5)
-        const way = Math.atan2(down, ahead)
-        return {
-          bob: { wide: smear * 0.05, tall: -smear * 0.03 },
-          moon: { turn: tilt },
-          trail: { turn: way, wide: smear * 1.1 - 1, tall: smear > 0 ? 0 : -1 },
-          tail: { turn: Math.sin(time * 0.6) * 0.1 },
-        }
-      }
-      case "rest": {
-        // It pants, and its head goes round.
-        const worn = clamp01(moodSteps / WANES)
-        const pants = Math.sin(moodSteps * 0.2)
-        return {
-          moon: { turn: tilt + Math.sin(moodSteps * 0.09) * 0.2 * worn },
-          jaw: { turn: pants * 0.09 },
-          tongue: { tall: pants * 0.12 },
-          cap: { y: pants * 1.2 },
-          trail: NONE,
-        }
-      }
-    }
-  },
+  stirs: (moment) => onTop(swings(moment), isHurt(moment.foe)),
   glow: { color: "#b08a4a", floor: "#ffe8a0" },
   splinters: [WOOL, CAP, MOON, MOON_HIGH, BLUSH],
 }

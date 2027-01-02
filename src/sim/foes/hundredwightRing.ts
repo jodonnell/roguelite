@@ -22,7 +22,7 @@ import { heftOf, himIn, scalesIn, setHeft } from "./hundredwightHeft"
  */
 
 const HOOP_SIZE = 92
-const HOOP_DAMAGE = 40
+const HOOP_DAMAGE = 31
 const HOOP_SPEED = 8.5
 /** Struck, it goes home so fast. */
 const BACK_SPEED = 19

@@ -20,6 +20,7 @@ import { type Look, lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import type { HeroGlass } from "./figure"
 import { easeOut, overshoot, swingOver } from "../pose"
+import { anglerFaces, anglerLife, looseOnAngler } from "./anglerLife"
 import {
   aim,
   type Change,
@@ -847,6 +848,33 @@ const waderOf = (color: string): Glass => [
   },
 ]
 
+/** A beard, or something that grew there. */
+const beard: Glass = [
+  {
+    points: [
+      -46, -12, -30, 3, -10, 8, 12, 7, 34, 2, 50, -10, 50, 6, 43, 18, 36, 10,
+      31, 28, 21, 17, 13, 36, 2, 20, -8, 33, -16, 17, -29, 24, -33, 9, -46, 10,
+    ],
+    colors: [WEED],
+    light: 1.05,
+    outer: 4.5,
+    painted: {
+      deep: "#1a2a68",
+      high: WEED_LIGHT,
+      round: 12,
+      strokes: [
+        ...between(
+          [-40, -8, -38, 4, -40, 8],
+          [44, -8, 46, 4, 43, 14],
+          5,
+          (points) => line(points, 2, { strength: 0.45 }),
+        ),
+        wash([-10, 4, 14, 4, 36, -1], 5, 0.45, "light"),
+      ],
+    },
+  },
+]
+
 /** Someone from the moat, of whom nobody has seen more than two eyes. */
 export const angler: HeroGlass = {
   moves,
@@ -870,33 +898,11 @@ export const angler: HeroGlass = {
       outer: 4.5,
       painted: { high: "#4a4aa8", round: 20 },
     },
-    {
-      // A beard, or something that grew there.
-      points: [
-        -46, -12, -30, 3, -10, 8, 12, 7, 34, 2, 50, -10, 50, 6, 43, 18, 36, 10,
-        31, 28, 21, 17, 13, 36, 2, 20, -8, 33, -16, 17, -29, 24, -33, 9, -46,
-        10,
-      ],
-      colors: [WEED],
-      light: 1.05,
-      outer: 4.5,
-      painted: {
-        deep: "#1a2a68",
-        high: WEED_LIGHT,
-        round: 12,
-        strokes: [
-          ...between(
-            [-40, -8, -38, 4, -40, 8],
-            [44, -8, 46, 4, 43, 14],
-            5,
-            (points) => line(points, 2, { strength: 0.45 }),
-          ),
-          wash([-10, 4, 14, 4, 36, -1], 5, 0.45, "light"),
-        ],
-      },
-    },
   ],
   hat: boat,
+  life: anglerLife,
+  loose: looseOnAngler(beard),
+  faces: anglerFaces,
   tip: { glass: lantern, ...BOW },
   eyes: {
     calm: eyesIn("calm"),
