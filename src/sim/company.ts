@@ -91,6 +91,12 @@ const hasItsLikeNear = ({ foes: all }: Room, name: FoeName, at: Place) =>
 const isInAnyone = ({ foes: all }: Room, foe: Foe) =>
   all.some((one) => standsIn(one, foe))
 
+/** Whether this one may be where it is, in the place of the one that it stands in for. */
+export const hasPlace = (room: Room, foe: Foe, instead: Foe): boolean => {
+  const others = { ...room, foes: room.foes.filter((one) => one !== instead) }
+  return !hasItsLikeNear(others, foe.kind, foe) && !isInAnyone(others, foe)
+}
+
 /** The row of the floor under a place, as a flier has none of its own. */
 const floorUnder = (room: Room, column: number, from: number) => {
   let row = from
