@@ -18,7 +18,7 @@ import { atBoss } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
 
-const AFTER = 130
+const AFTER = 76
 
 type Moment = Readonly<{
   hero: HeroName
@@ -120,4 +120,33 @@ export const tallboyarFilms: Readonly<Record<string, () => Scene>> = {
     on: 9,
     keys: jumps(5),
   }),
+  "tallboyar-shuts": moment({
+    hero: "bellguard",
+    attack: "shuts",
+    storey: 0,
+    on: 1,
+    keys: jumps(5),
+  }),
+  "tallboyar-grabs": moment({
+    hero: "grandmother",
+    attack: "grabs",
+    storey: 0,
+    on: 1,
+    keys: jumps(2),
+  }),
+  "tallboyar-bites": moment({
+    hero: "foxglove",
+    attack: "shuts",
+    storey: 2,
+    on: LIP,
+    keys: jumps(5),
+  }),
+  "tallboyar-wakes": () => {
+    const run = atBoss("topDrawer")
+    return {
+      game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+      steps: WAKE_STEPS + AFTER,
+      step: () => stepRun(run, NO_INPUT),
+    }
+  },
 }

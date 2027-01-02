@@ -133,7 +133,8 @@ export const forecast = (
     echoIn,
     lampIn,
   ].some((find) => !!find(run))
-  const rooms: Room[] = []
+  // Who fells a lord in its thoughts brings color to all of them.
+  const rooms: Room[] = run.rooms.map((one) => ({ ...one }))
   rooms[run.at] = room
   const world: Run = {
     ...run,

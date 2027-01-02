@@ -22,7 +22,7 @@ import { ropeOf, SLAPS, TURN_STEPS } from "./ropeShape"
  */
 
 const TO_WALL_SPEED = 19
-const FROM_WALL = { huffkin: CELL + 78, treble: CELL + 66 }
+const FROM_WALL = { huffkin: CELL + 92, treble: CELL + 66 }
 const THERE_WITHIN = 4
 
 const ROUSED_TURN_STEPS = 54

@@ -150,3 +150,31 @@ describe("champions in a castle", () => {
     expect(empty.flatMap(({ foes }) => foes)).toEqual([])
   })
 })
+
+/** The ceiling has a point that hangs down. */
+const POINT = String.raw`
+################
+#......\/......#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#...@..........#
+################
+`
+
+it("gives no crown to who would have the point of a ceiling in its head", () => {
+  const { run } = meet("overdue", { picture: POINT })
+  const room = run.rooms[run.at]
+  const { height } = crown(createFoe("overdue", 1, 0, 0))
+  const crownedAt = (column: number) =>
+    crowned(
+      createFoe("overdue", 1, column * CELL, 1.5 * CELL + height),
+      room,
+      [],
+    )
+  expect(crownedAt(4)).not.toBeNull()
+  expect(crownedAt(8)).toBeNull()
+})

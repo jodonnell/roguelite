@@ -76,7 +76,7 @@ const rewardOf = (reward: Reward): string => {
 }
 
 /** On the wall below the window of the chosen deed. */
-const UNDER_PANEL = 1040
+const UNDER_PANEL = 1032
 
 /** Of all heirs, those who came out of the castle again. */
 const homeLine = ({ family }: Legacy): string => {
@@ -98,7 +98,7 @@ export const createChroniclePage = (hands: Hands): Page => {
   })
   /** What the hunter has had of them, and who took it back. */
   const owed = say("", DEED_PANEL.x, UNDER_PANEL, {
-    size: 25,
+    size: 20,
     color: GOLD,
     wrap: 500,
   })
@@ -117,7 +117,7 @@ export const createChroniclePage = (hands: Hands): Page => {
   }
   const shards = createShards()
   const panel = new Container()
-  const hints = createHints(TITLE_X, 1040, 27)
+  const hints = createHints(TITLE_X, 1040, 27, () => hands.press("back"))
   const content = new Container({
     children: [
       title,
@@ -206,26 +206,26 @@ export const createChroniclePage = (hands: Hands): Page => {
       picture,
       say(deed.name, x, top + 356, {
         ...bare,
-        size: 42,
+        size: 48,
         color: isDone ? GOLD : CREAM,
         wrap,
       }),
       say(isSecret ? "A secret. You will find out." : deed.how, x, top + 486, {
         ...bare,
-        size: 30,
+        size: 38,
         wrap,
       }),
       fitTo(
         say(isDone ? "Done! You got" : "You get", x, top + 632, {
           ...bare,
-          size: 25,
+          size: 30,
           color: PALE,
         }),
         wrap,
       ),
       say(isSecret ? "a surprise" : rewardOf(deed.reward), x, top + 696, {
         ...bare,
-        size: 30,
+        size: 36,
         color: SEA,
         wrap,
       }),

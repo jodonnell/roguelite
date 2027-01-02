@@ -1,7 +1,7 @@
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
-import { isLedgeAhead } from "@/src/sim/body"
+import { isClear, isLedgeAhead } from "@/src/sim/body"
 import { setMood, turnToHero, wayToHero } from "@/src/sim/foes/foe"
-import { CELL, isStoneAt } from "@/src/sim/grid"
+import { CELL } from "@/src/sim/grid"
 import { nextIdIn } from "@/src/sim/room"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
@@ -134,19 +134,24 @@ const stepTrick = (trick: OwnTrick, foe: Foe, reign: Reign, run: Run) => {
   }
 }
 
-/** How far from the first one the other one stands. */
-const BESIDE = 1.6
+/** How far from the first one the other one stands, or nearer where there is no room. */
+const BESIDE = [1.6, 1.1, 0.5, 0.2]
 
 /** Has the second of two come in with the first, which speaks for both. */
 const bringOther = (foe: Foe, reign: Reign, run: Run) => {
   const room = run.rooms[run.at]
-  const { kind, x, y, width, height } = foe
+  const { kind, x, width } = foe
   if (room.foes.some((one) => one !== foe && one.reign && one.kind === kind))
     return
-  const isFree = (way: number) =>
-    !isStoneAt(room.grid, x + way * width * (BESIDE + 0.5), y - height / 2)
-  const way = [1, -1].find(isFree) ?? 0
-  const at = x + way * width * BESIDE
+  /** Nor is there a wall between the two. */
+  const isFree = (by: number) =>
+    BESIDE.every(
+      (far) =>
+        far > Math.abs(by) ||
+        isClear({ ...foe, x: x + Math.sign(by) * far * width }, room.grid),
+    )
+  const by = BESIDE.flatMap((far) => [far, -far]).find(isFree) ?? 0
+  const at = x + by * width
   const place = { x: at, wasX: at, homeX: at }
   const its = { id: nextIdIn(room), reign: { ...reign, greeted: 1 } }
   room.foes.push({ ...foe, ...place, ...its })
