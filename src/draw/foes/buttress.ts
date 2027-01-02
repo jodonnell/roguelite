@@ -619,7 +619,11 @@ const strains: Stirs = ({ foe }) => {
   const shake = Math.sin(moodSteps * 1.7) * isUp * 0.012
   const swells = smoothFrom(when.isUp, when.signs, moodSteps) * 0.09
   const blown = smoothFrom(0, SNORTS, moodSteps - when.signs)
+  // So much stone, and it jumps with fright, with all four hooves off the roof.
+  const isStarting = !isAgain(foe) && moodSteps < STARTS
+  const hops = isStarting ? Math.sin((moodSteps / STARTS) * Math.PI) : 0
   return {
+    all: { y: -hops * 17 },
     body: { wide: swells * 0.4, tall: swells },
     trunk: { turn: shake },
     nearFront: { turn: sway * 0.13 },

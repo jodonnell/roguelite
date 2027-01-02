@@ -419,11 +419,17 @@ const hovers: Stirs = ({ foe, time, ahead, down }): ReturnType<Stirs> => {
     const tips = isHeld ? Math.sin((moodSteps - IS_OVER) * 0.36) : 0
     const hums = Math.sin(moodSteps * 2.2) * filled
     const row = moodSteps < IS_OVER ? Math.sin(moodSteps * 1.1) * 0.25 : 0
+    // It starts so that it rings the alarm with itself.
+    const alarm =
+      Math.sin(moodSteps * 1.6) * Math.max(0, 1 - moodSteps / (NOTICES_FOR + 3))
     return {
-      bell: { turn: tips * 0.09 + hums * 0.025, x: tips * 3 },
+      bell: {
+        turn: tips * 0.09 + hums * 0.025 + alarm * 0.42,
+        x: tips * 3 + alarm * 4,
+      },
       leftWing: { turn: tips * 0.3 + row + hums * 0.1 },
       rightWing: { turn: tips * 0.3 - row + hums * 0.1 },
-      clapper: { turn: tips * -0.25, y: hums * 2 },
+      clapper: { turn: tips * -0.25 - alarm * 0.9, y: hums * 2 },
       voice: { wide: hums * 0.07, tall: hums * 0.12 },
     }
   }

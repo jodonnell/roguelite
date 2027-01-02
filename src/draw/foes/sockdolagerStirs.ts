@@ -153,6 +153,8 @@ const gathers: Stirs = ({ foe }) => {
     smoothFrom(SOCK_STARTS, SOCK_STARTS + 4, moodSteps)
   const shiver =
     Math.sin(moodSteps * 1.5) * (0.012 + held * 0.03) * (1 - gulping)
+  // Noticing somebody goes through it like a shock, and the threads at its end stand up.
+  const shock = Math.max(0, 1 - moodSteps / (SOCK_STARTS + 4))
   const last = smoothFrom(
     SOCK_WINDUP - SOCK_LAST_SIGN,
     SOCK_WINDUP - 4,
@@ -163,13 +165,14 @@ const gathers: Stirs = ({ foe }) => {
       (i) =>
         filled(i, foe) +
         lump(i, moodSteps) * 0.24 +
-        shiver * (i % 2 ? -0.8 : 0.8),
+        shiver * (i % 2 ? -0.8 : 0.8) +
+        shock * Math.sin(moodSteps * 1.3 - i * 1.5) * 0.22,
     ),
     cuff: { tall: gulp * 0.12 + shiver, turn: -gulp * 0.08 },
     hoop: { wide: gulp * 0.4 - last * 0.1, tall: gulp * 0.1 },
     cheek: { wide: gulp * 0.4 + shiver * 3, tall: gulp * 0.4 - shiver * 3 },
     seam2: { turn: shiver },
-    toe: { turn: shiver * 6 },
+    toe: { turn: shiver * 6, wide: shock * 0.45, tall: shock * 0.35 },
   }
 }
 
