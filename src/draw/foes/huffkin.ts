@@ -566,6 +566,31 @@ export const huffkin: FoeGlass = {
       },
       steps: 2,
     },
+    // Down on his haunches with his arms back, and up he goes, belly first.
+    "windup flop": {
+      pose: {
+        all: { turn: -0.07 },
+        nozzle: { turn: -0.55 },
+        backArm: { turn: 1.9 },
+        frontArm: { turn: 1.2 },
+        backBrow: { turn: 0.35, y: -4 },
+        frontBrow: { turn: -0.35, y: -4 },
+      },
+      steps: 20,
+    },
+    "strike flop": {
+      pose: {
+        all: { turn: 0.14 },
+        nozzle: { turn: -0.3 },
+        backArm: { turn: 2.3 },
+        frontArm: { turn: -2.3 },
+        backBrow: { turn: 0.35, y: 5 },
+        frontBrow: { turn: -0.35, y: 5 },
+        backWhisker: { turn: 0.6 },
+        frontWhisker: { turn: -0.6 },
+      },
+      steps: 7,
+    },
     "windup pogo": {
       pose: {
         nozzle: { turn: -0.2 },
@@ -664,6 +689,10 @@ export const huffkin: FoeGlass = {
         case "rest quarrel":
           // Pressed in as he meets her, and round again at once.
           return 0.06 - 0.34 * Math.exp(-(moodSteps % BUMP_EVERY) / 4)
+        case "windup flop":
+          return -0.42 * easeOut(Math.min(1, moodSteps / 40))
+        case "strike flop":
+          return 0.1
         case "windup barge":
           return -0.12
         case "strike barge":

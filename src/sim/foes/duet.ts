@@ -1,4 +1,5 @@
 import { clamp } from "@/src/sim/between"
+import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { draw, pick } from "@/src/sim/random"
 import { launch, type Shot, type ShotLook } from "@/src/sim/shots"
@@ -10,11 +11,12 @@ import { type Opening, opensFor } from "./opening"
 
 /*
  * How Huffkin and Dame Treble fight together: a bellows and an organ pipe, who
- * can't agree on which of them makes the music. Each blow at them counts in full. At
- * first they take turns, and both pant after every two attacks. Once a third of them is
- * gone they brawl, and then they take the hero in the middle. Whenever one of them hits
- * the other by mistake, they brawl again. And once one has fallen, the other has to do
- * without.
+ * can't agree on which of them makes the music. Each blow at them counts in full.
+ * Whoever stays at the feet of one has the other come down right there. Who is gone by
+ * then sees them hit each other, and they brawl. Whatever hits the hero leaves them on
+ * their feet, and they go right on. Once a third of them is gone they brawl by
+ * themselves, and then they take the hero in the middle. And once one has fallen, the
+ * other has to do without.
  */
 
 /** One attack, as one of the two does it. */
@@ -36,8 +38,24 @@ type Player = Readonly<{
   turns: Readonly<Record<string, Turn>>
   /** What it does by itself, and what it only does once it is alone. */
   solos: readonly string[]
+  /** The same, if the hero is right before it. */
+  close: readonly string[]
   lament: string
   stroll: (foe: Foe, run: Run, other: Foe | undefined) => void
+}>
+
+/** What one of them knows of the hero. It is never changed in place. */
+export type Crowd = Readonly<{
+  /** For how many steps the hero has been at its feet. */
+  near: number
+  /** How well the hero was as this attack struck, and whether that has caught it. */
+  was: number
+  hasCaught: boolean
+  /** With its last attack it came down on who was there. */
+  hasCome: boolean
+  /** The hero is at its feet now, and right under it, or in it. */
+  isBeside: boolean
+  isUnder: boolean
 }>
 
 export const HEALTH = 900
@@ -54,9 +72,11 @@ const STANDS_OFF = 190
 const BUMP_SPEED = 17
 /** For so long one that has lost the tune lies there. */
 export const FLAT_STEPS = 100
-/** Blows that take so much from one in a row knock it over. What was long ago counts less. */
-const STAGGERS = HEALTH * 0.18
-const FORGETS = STAGGERS / (60 * 9)
+/** So near to its side one is at its feet, and it has had enough of that after so long. */
+const AT_FEET = 180
+const LINGERS = 40
+/** After what has hit the hero, it only rests for so long. */
+const HIT_REST = 26
 const STAGGER_FREEZE = 12
 /** After a few attacks both of them pant. */
 const PANT_STEPS = 66
@@ -131,7 +151,7 @@ const GATHER_WITHIN = 3
 
 const WAVE_SPEED = 8.5
 const VOICE_SIZE = 56
-const VOICE_DAMAGE = 16
+const VOICE_DAMAGE = 10
 export const SWELLS = 24
 
 const MIDDLE = (SCREEN_COLUMNS * CELL) / 2
@@ -274,12 +294,20 @@ const AS_ONE: readonly string[] = ["chord", "skylark", "rope", "umbrella"]
 export const joins = ({ attack }: Foe, what: string) =>
   attack === what || attack === TO + what
 
-/** It was stopped in what it did, or has had too much: over it goes. */
-const goFlat = (foe: Foe, run: Run) => {
-  const other = otherOf(foe, run)
-  const isAsOne = AS_ONE.includes(foe.attack) && other?.attack === foe.attack
-  if (isAsOne && fallOut(foe, run)) return
-  hush(run)
+const NOBODY: Crowd = {
+  near: 0,
+  was: 0,
+  hasCaught: false,
+  isBeside: false,
+  isUnder: false,
+  hasCome: false,
+}
+
+/** Whether what it does now has hit the hero, or went through one who was just hit. */
+export const hasHit = ({ crowd = NOBODY }: Foe) => crowd.hasCaught
+
+/** It lies there, and a blow counts for more. */
+export const lieFlat = (foe: Foe, run: Run) => {
   setMood(foe, "rest")
   foe.attack = "flat"
   foe.vx = 0
@@ -289,6 +317,15 @@ const goFlat = (foe: Foe, run: Run) => {
   if (foe.aimY === 0) foe.facing = foe.x < MIDDLE ? 1 : -1
   run.freeze = Math.max(run.freeze, STAGGER_FREEZE)
   run.events.push({ type: "flat", x: foe.x, y: foe.y - foe.height })
+}
+
+/** It was stopped in what it did: over it goes. */
+const goFlat = (foe: Foe, run: Run) => {
+  const other = otherOf(foe, run)
+  const isAsOne = AS_ONE.includes(foe.attack) && other?.attack === foe.attack
+  if (isAsOne && fallOut(foe, run)) return
+  hush(run)
+  lieFlat(foe, run)
 }
 
 /** Lost in a tussle, or on the floor already. */
@@ -309,6 +346,8 @@ export const counterOf = (
 ): NonNullable<FoeKind["counter"]> => ({
   isMet: (foe, kind, isMighty) =>
     !isOut(foe) &&
+    // Under his umbrella everybody is at his feet, and that is where they should be.
+    (kind !== "shot" || hasRoom(foe) || foe.attack === "umbrella") &&
     ((isMighty &&
       (kind === "shot" || (foe.mood !== "idle" && foe.wary !== MIGHT))) ||
       (kind !== "find" && isAnswer(foe, kind))),
@@ -319,16 +358,36 @@ export const counterOf = (
   },
 })
 
-/** Enough blows in a row knock it over, whatever it does. */
-const feelBlows = (foe: Foe, run: Run) => {
-  const { lost, was } = foe.felt ?? { lost: 0, was: foe.health }
-  const isSpared = isOut(foe) || foe.safeSteps > 0
-  const now = lost + Math.max(0, was - foe.health) - FORGETS
-  const isTooMuch = !isSpared && now >= STAGGERS
-  const left = isSpared || isTooMuch ? 0 : Math.max(0, now)
-  foe.felt = { lost: left, was: foe.health }
-  if (isTooMuch) goFlat(foe, run)
+/** Whether the hero is right before it, or behind it. */
+export const isAtFeet = ({ x, width }: Foe, { hero }: Run) =>
+  Math.abs(hero.x - x) < width / 2 + AT_FEET
+
+/** Notices who stays at its feet. Who only passes by is soon forgotten. */
+const noticeHero = (foe: Foe, run: Run) => {
+  const { hero } = run
+  const { crowd = NOBODY, mood } = foe
+  const { near } = crowd
+  const isNear = isAtFeet(foe, run)
+  const isBlind = isOut(foe) || foe.safeSteps > 0
+  const now = isNear ? near + 1 : Math.max(0, near - 2)
+  // Who still blinks from the last hit hasn't got out of the way of this one.
+  const isInIt =
+    !isHarmless(foe) && hero.safeSteps > 0 && overlaps(boxOf(foe), boxOf(hero))
+  const isCaught = mood === "strike" && (isInIt || hero.health < crowd.was)
+  foe.crowd = {
+    ...crowd,
+    near: isBlind ? 0 : now,
+    hasCaught: crowd.hasCaught || isCaught,
+    isBeside: isNear,
+    isUnder: Math.abs(hero.x - foe.x) < (foe.width + hero.width) / 2,
+  }
 }
+
+/** What they send out only turns on one whom the hero isn't standing right before. */
+export const hasRoom = ({ crowd = NOBODY }: Foe) => !crowd.isBeside
+
+/** Whether it has had enough of who stands there. */
+const isCrowded = ({ crowd = NOBODY }: Foe) => crowd.near >= LINGERS
 
 /** He sneezes. */
 export const sneeze = goFlat
@@ -376,7 +435,7 @@ export const paceOf = ({ isAlone, health }: Foe) =>
   !isAlone ? 1 : health < HEALTH * 0.4 ? NEARLY_DONE : ALONE
 
 /** One that has lost the other hits so many times as hard. */
-export const furyOf = ({ isAlone }: Foe) => (isAlone ? 1.5 : 1)
+export const furyOf = ({ isAlone }: Foe) => (isAlone ? 1.25 : 1)
 
 /** In these they only stand there, and what they play is what hurts. */
 const STANDING = [
@@ -388,18 +447,25 @@ const STANDING = [
   "tangle",
   "umbrella",
 ]
-/** Only one that comes at the hero hurts who touches it. */
-export const isHarmless = ({ mood, attack }: Foe) =>
-  mood !== "strike" || STANDING.includes(attack)
+/** Only one that comes at the hero hurts who touches it, and not as it goes up. */
+export const isHarmless = ({ mood, attack, vy }: Foe) =>
+  mood !== "strike" ||
+  STANDING.includes(attack) ||
+  (attack === "flop" && vy < 0)
 /** Whoever lies on the floor, brawls or is bound feels a blow so many times over. */
-const LIES_OPEN = 1.5
+const LIES_OPEN = 2.25
 export const softness = (foe: Foe) => (isOut(foe) ? LIES_OPEN : 1)
 
 /** Has nothing to do just now. */
 export const isFree = ({ mood, attack }: Foe) =>
   mood === "idle" && !attack.startsWith(TO) && attack !== "entrance"
 
+/** What each does right there to who stays at the feet of the other, or at its own. */
+const crushOf = ({ kind }: Foe) => (kind === "huffkin" ? "flop" : "timber")
+
 const begin = (foe: Foe, attack: string) => {
+  const hasCome = attack === crushOf(foe)
+  foe.crowd = { ...(foe.crowd ?? NOBODY), hasCome }
   if (attack === PANT) {
     setMood(foe, "rest")
     foe.attack = PANT
@@ -444,20 +510,51 @@ const takeUp = (foe: Foe, run: Run, other: Foe): boolean => {
   return true
 }
 
+/** In the middle of an attack, or about to begin one. */
+const isBusy = (foe: Foe) =>
+  foe.mood === "windup" ||
+  foe.mood === "strike" ||
+  foe.attack.startsWith(TO) ||
+  foe.attack === "quarrel"
+
+/** It goes for who has stayed too long at the feet of this one. */
+const comeDown = (foe: Foe, crowded: Foe) => {
+  foe.solo = crushOf(foe)
+  begin(foe, foe.solo)
+  crowded.crowd = { ...(crowded.crowd ?? NOBODY), near: 0 }
+}
+
+/** That was its last attack, so it does something else first. */
+const hasJustCome = ({ crowd = NOBODY }: Foe) => crowd.hasCome
+
 /** Begins its next attack, if it is its turn. */
 const takeTurn = (
   foe: Foe,
   run: Run,
-  { solos, lament }: Player,
+  { solos: afar, close, lament }: Player,
   other: Foe | undefined,
 ) => {
+  const solos = hasRoom(foe) ? afar : close
   if (!other) {
     if (foe.moodSteps < BREATH_STEPS * paceOf(foe)) return
+    if (foe.solo && isCrowded(foe) && !hasJustCome(foe)) {
+      comeDown(foe, foe)
+      return
+    }
     // First of all, what it has just learned.
     beginSolo(foe, run, foe.solo ? [lament, ...solos] : [lament])
     return
   }
   if (takeUp(foe, run, other)) return
+  const isClear = run.shots.every(
+    (shot) => shot.isFriendly || shot.isDown || isPast(shot, run),
+  )
+  if (!hasJustCome(foe) && isCrowded(other) && !isBusy(other) && isClear) {
+    comeDown(foe, other)
+    return
+  }
+  // It leaves who is at its feet to the other.
+  if (!hasJustCome(other) && isCrowded(foe) && other.mood === "idle") return
   const isHasty = isRoused(foe, run)
   const breath = isHasty ? HASTY_BREATH_STEPS : BREATH_STEPS
   if (foe.moodSteps < breath) return
@@ -488,9 +585,7 @@ const takeTurn = (
     other.mood === "rest" &&
     other.attack !== "quarrel" &&
     other.moodSteps >= covers &&
-    run.shots.every(
-      (shot) => shot.isFriendly || shot.isDown || isPast(shot, run),
-    )
+    isClear
   // Between two of her notes there is room to answer him as well.
   const isUnderScale =
     isHasty && other.attack === "scale" && isOver(other, SCALE_ALONE)
@@ -586,7 +681,8 @@ export const playDuet = (foe: Foe, run: Run, player: Player) => {
   }
   foe.brings = other ? ideaOf(run) : null
   if (!foe.attack) foe.attack = "entrance"
-  if (!other || !turn(foe, run, other)) feelBlows(foe, run)
+  if (other) turn(foe, run, other)
+  noticeHero(foe, run)
   if (foe.mood === "idle") {
     moveOn(foe, run, player, other)
     return
@@ -604,12 +700,23 @@ export const playDuet = (foe: Foe, run: Run, player: Player) => {
       foe.vx = 0
       if (now.windup) now.windup(foe, run)
       else settle(foe)
-      if (foe.moodSteps >= now.windupSteps * pace) setMood(foe, "strike")
+      if (foe.moodSteps < now.windupSteps * pace) break
+      setMood(foe, "strike")
+      foe.crowd = {
+        ...(foe.crowd ?? NOBODY),
+        near: 0,
+        was: run.hero.health,
+        hasCaught: false,
+      }
       break
     case "strike":
       if (!now.strike(foe, run)) break
       if (foe.wary === MIGHT) foe.wary = ""
       setMood(foe, "rest")
+      // Who was hit has given it no reason to be out of breath.
+      if (hasHit(foe)) {
+        foe.moodSteps = Math.max(0, now.restSteps * pace - HIT_REST)
+      }
       break
     case "rest":
       foe.vx = now.slides ? foe.vx * SLIDES : 0
