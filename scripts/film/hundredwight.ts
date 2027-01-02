@@ -3,6 +3,7 @@ import { NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import { CELL } from "@/src/sim/grid"
 import {
+  atHim,
   begin,
   facingHim,
   freeSide,
@@ -106,8 +107,42 @@ const does = (attack: string, cracks = 0, idea?: "bowls" | "plumb"): Scene => {
   }
 }
 
+/** Somebody comes in, and he wakes up. */
+const wakes = (): Scene => {
+  const run = atHim()
+  return {
+    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    steps: 240,
+    step: () => stepRun(run, NO_INPUT),
+  }
+}
+
+/** The last blow, and where he goes. */
+const ends = (): Scene => {
+  const run = facingHim(2)
+  const foe = him(run)
+  foe.health = 1
+  const way = Math.sign(CELL * 16 - foe.x)
+  Object.assign(run.hero, { x: foe.x + way * 4 * CELL, facing: -way })
+  return {
+    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    steps: 260,
+    step(_, at) {
+      const isNear = Math.abs(foe.x - run.hero.x) < 170
+      stepRun(run, {
+        ...NO_INPUT,
+        attack: foe.health > 0 && isNear && at % 14 < 3,
+        left: foe.health > 0 && !isNear && way > 0,
+        right: foe.health > 0 && !isNear && way < 0,
+      })
+    },
+  }
+}
+
 /** The Hundredwight on his back, and who comes to see him there. */
 export const hundredwightFilms: Readonly<Record<string, () => Scene>> = {
+  "hundredwight-wakes": wakes,
+  "hundredwight-ends": ends,
   "hundredwight-over": () => crosses("bellguard"),
   "hundredwight-hugs": () => sendsHome("magpie"),
   "hundredwight-falls": () => fallsThrough("bellguard"),
