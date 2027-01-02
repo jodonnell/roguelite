@@ -17,6 +17,7 @@ import {
 import { kindOfDoor } from "@/src/sim/heroes/knacks/door/kind"
 import { PULL_REACH } from "@/src/sim/heroes/knacks/door/revolving"
 import type { Door, Place } from "@/src/sim/heroes/knacks/door/door"
+import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
 import { line } from "../../glass/brush"
@@ -201,8 +202,6 @@ const lampAt = (i: number, kind: ReturnType<typeof kindOfDoor>) => {
   return [Math.cos(turn) * across, y - Math.sin(turn) * up] as const
 }
 
-/** From here on it is out of sight, to a side and up or down. */
-const FAR = { aside: 960, up: 500 }
 /** So far from his middle its lamp then shows him the way to it. */
 const POINTS_FROM = 104
 
@@ -247,7 +246,7 @@ const createPointer = () => {
       const door = doorOf(run)
       const { x, y } = placeOf(run.hero, alpha)
       const [aside, up] = door ? [door.x - x, door.y - y] : [0, 0]
-      view.visible = Math.abs(aside) > FAR.aside || Math.abs(up) > FAR.up
+      view.visible = door !== null && !isInSight(door, run)
       if (!view.visible) return
       const way = Math.atan2(up, aside)
       const bob = POINTS_FROM + Math.sin((run.step + alpha) * 0.12) * 6
