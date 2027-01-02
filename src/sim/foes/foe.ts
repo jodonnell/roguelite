@@ -247,6 +247,8 @@ export type FoeKind = Readonly<{
    * first to come along.
    */
   bestWith?: readonly FoeName[]
+  /** It is tiny, and so many of them lie together: see `swarms.ts`. */
+  swarm?: number
   /** It strikes from afar, so it rather comes along on a ledge over the others. */
   perches?: boolean
   /** Whether it can be fought where its feet are here. Everywhere, if nothing is said. */
