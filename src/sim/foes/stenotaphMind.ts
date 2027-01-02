@@ -75,7 +75,7 @@ export const floorUnder = (grid: Grid, x: number, from: number): number => {
 /** One word rings in him for so long before the next one can. */
 const DEAF_STEPS = 9
 /** So long he leans right over, whatever caught him, and all blows get through. */
-export const CAUGHT_STEPS = 140
+export const CAUGHT_STEPS = 160
 /** Whoever strikes more than once says a whole sentence: so many words of it count. */
 export const SENTENCE = 3
 /** Then he has lost the page, and nothing more of it is heard. */

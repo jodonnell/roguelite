@@ -49,7 +49,7 @@ export const CRACK_STEPS = 84
 /** A page that is turned sooner than this is worth a cake. */
 export const BRISK_STEPS = 1300
 /** As he leans over, a blow does him so much more. */
-const CAUGHT_SOFT = 1.7
+const CAUGHT_SOFT = 2
 /** After that he stands fast until he hears what was struck as he stood up. */
 const WARY_STEPS = ECHO_STEPS - 1
 
@@ -75,7 +75,7 @@ const PHASES: readonly Phase[] = [
     hasHis: false,
   },
   {
-    from: 0.52,
+    from: 0.61,
     pace: 0.9,
     idleSteps: 6,
     // Whoever is near him as he crosses that out has it written where he still stands.
@@ -86,7 +86,7 @@ const PHASES: readonly Phase[] = [
     hasHis: true,
   },
   {
-    from: 0.27,
+    from: 0.31,
     pace: 0.9,
     idleSteps: 8,
     fresh: ["clapper", "bellows", "quilt", "stamp"],
