@@ -600,8 +600,9 @@ const walks: Stirs = ({ foe, time, walked, ahead }) => {
       y: back * 12,
     },
     jaw: {
-      turn: chews * (0.07 + Math.sin(time * 0.16) * 0.09),
-      x: chews * Math.cos(time * 0.16) * 2.6,
+      // Round and round, as they chew who have all day.
+      turn: chews * (0.11 + Math.sin(time * 0.16) * 0.13),
+      x: chews * Math.cos(time * 0.16) * 5,
     },
     brow: { y: -looksUp * 5 + sighs * 3 - back * 3 - sets * 5 },
     nearEar: { turn: flick * 0.7 * Math.sin(time * 0.9) },
