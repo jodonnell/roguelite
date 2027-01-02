@@ -52,7 +52,7 @@ const column: Glass = [-1, 1].flatMap((side) => [
   },
 ])
 
-const ON_PLATE = { isLost: true, on: "slab", at: [4, -90] } as const
+const ON_PLATE = { isLost: true, on: "slab", at: [2, -103] } as const
 
 export const signs = {
   signStop: { ...ON_PLATE, glass: blot(15) },
