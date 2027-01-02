@@ -25,7 +25,7 @@ The bot `player`, with 300 gold, in fights with company: 48 to 128 in each room.
 | Scullery      | 91%        | 87%     | 30                 | 30              |
 | Crooked climb | 69%        | 79%     | 51                 | 47              |
 | Giant table   | 75%        | 84%     | 43                 | 40              |
-| Split pantry  | 92%        | 92%     | 36                 | 23              |
+| Split pantry  | 88%        | 94%     | 35                 | 18              |
 | Egg timer     | 81%        | 98%     | 27                 | 12              |
 
 - **To look at:** in the cellar bend the bot stood still in 5 of 64 fights (none before), with the last foes down in the cellar or
