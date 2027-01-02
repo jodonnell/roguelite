@@ -372,7 +372,7 @@ const stirsIn = ({ mood, isAsleep }: Foe): Stirs => {
 export const sloshpot: FoeGlass = {
   scale: 0.95,
   tells: true,
-  trick: ["ink", "blob", "ball", "ballFace", "smear"],
+  trick: ["ink", "blob", "ball", "smear"],
   parts: {
     pot: { at: [0, -6], hops: 0.3 },
     farWing: {
@@ -405,17 +405,16 @@ export const sloshpot: FoeGlass = {
       on: "pot",
       at: [0, -102],
       late: 0.3,
-      looks: { idle: ball },
-      wears: (foe) => (foe.isAsleep || isHeld(foe) ? "idle" : undefined),
-    },
-    ballFace: {
-      on: "ball",
-      at: [0, 0],
-      looks: { idle: ballFace("shut"), wide: ballFace("wide") },
-      wears: (foe) => {
-        if (foe.isAsleep || !isHeld(foe)) return undefined
+      looks: {
+        idle: ball,
+        held: [...ball, ...ballFace("shut")],
+        awake: [...ball, ...ballFace("wide")],
+      },
+      wears(foe) {
+        if (foe.isAsleep) return "idle"
+        if (!isHeld(foe)) return undefined
         const isAwake = foe.mood === "strike" || foe.moodSteps >= DUCKS_AT
-        return isAwake ? "wide" : "idle"
+        return isAwake ? "awake" : "held"
       },
     },
     blob: {
