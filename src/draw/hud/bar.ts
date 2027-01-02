@@ -1,8 +1,9 @@
 import { Container, Graphics } from "pixi.js"
+import { line, wash } from "@/src/draw/glass/brush"
 import { strips } from "@/src/draw/glass/cuts"
 import { createPart, preloadGlass } from "@/src/draw/glass/part"
 import type { Glass } from "@/src/draw/glass/paintPart"
-import { box } from "@/src/draw/glass/shapes"
+import { box, ellipse } from "@/src/draw/glass/shapes"
 
 type BarLook = Readonly<{
   /** Of one pane. */
@@ -11,16 +12,22 @@ type BarLook = Readonly<{
   /** How many panes it has at most. */
   most: number
   colors: readonly string[]
+  /** Its shade and its light. */
+  glow: Readonly<{ deep: string; high: string }>
 }>
 
 type Bar = Readonly<{
   view: Container
   /** Has it painted before all that was wanted until now. */
   prepare: () => void
-  /** `count` is how many panes it has now, and `part` how full they are. */
+  /** `count` is how many panes it has now, or parts of one, and `part` how full they are. */
   /** `open` is how much of that could go just now, which shines then. */
   draw: (count: number, part: number, seconds: number, open?: number) => void
 }>
+
+/** The more health, the longer, so that each upgrade is seen in it: the last pane is cut. */
+export const panesFor = (health: number, most: number) =>
+  Math.min(most, 1.2 + health / 16)
 
 const RIM = 9
 const LOST = "#ffe9c9"
@@ -34,18 +41,52 @@ const WAIT_SECONDS = 0.35
 const FALL_SPEED = 0.7
 const GLARE_SECONDS = 0.09
 
-/** The end of the frame. */
-const arrowOf = (height: number) => {
+/** How far the gold at its ends reaches. */
+const CAP = 23
+
+/** The gold at its right end, round as the head of a bolt, with a stone in it. */
+const capOf = (height: number): Glass => {
   const top = -RIM - 2
   const bottom = height + RIM + 2
-  return [0, top, 9, top, 26, height / 2, 9, bottom, 0, bottom]
+  const middle = height / 2
+  return [
+    {
+      points: [
+        [-2, top],
+        [9, top],
+        [18, top + 7],
+        [CAP, middle - 8],
+        [CAP, middle + 8],
+        [18, bottom - 7],
+        [9, bottom],
+        [-2, bottom],
+      ].flat(),
+      colors: ["#d8a040"],
+      light: 0.95,
+      outer: 5,
+      painted: { deep: "#6a3a24", high: "#ffe9a0", round: 11, depth: 0.7 },
+    },
+    {
+      points: ellipse(10, middle, 6.5, 8, 14),
+      colors: ["#4fc4c0"],
+      light: 1.15,
+      outer: 3,
+      painted: { deep: "#1c5a7a", high: "#d8fff0", round: 6 },
+    },
+  ]
 }
 
 /**
  * Panes in a row, lit from the left to where it ends. All that it may ever have
  * are painted as the game begins, so that it is there when a run is.
  */
-export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
+export const createBar = ({
+  width,
+  height,
+  most,
+  colors,
+  glow,
+}: BarLook): Bar => {
   const long = width * most
   const flat = {
     isSharp: true,
@@ -53,7 +94,26 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
     inner: 3.4,
     points: box(0, 0, long, height),
   }
-  const litGlass: Glass = [{ ...flat, colors, light: 1.12 }]
+  // As round as a rod of glass: light along its upper side, and shade along the lower
+  const litGlass: Glass = [
+    {
+      ...flat,
+      colors,
+      light: 1.12,
+      painted: {
+        ...glow,
+        round: height * 0.45,
+        depth: 0.5,
+        strokes: [
+          wash([0, height * 0.9, long, height * 0.9], height * 0.36, 0.4),
+          line([4, height * 0.22, long - 4, height * 0.22], height * 0.13, {
+            paint: "light",
+            strength: 0.3,
+          }),
+        ],
+      },
+    },
+  ]
   const groundGlass: Glass = [
     {
       points: box(-RIM, -RIM, long + RIM * 2, height + RIM * 2),
@@ -65,18 +125,12 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
     },
     { ...flat, colors: ["#2a2452", "#322a5c", "#241f4a"], light: 0.5 },
   ]
-  const endGlass: Glass = [
-    {
-      points: arrowOf(height),
-      colors: ["#ffcf5a"],
-      isSharp: true,
-      light: 0.95,
-      outer: 5,
-    },
-  ]
+  const endGlass = capOf(height)
   const lit = createPart(litGlass)
   const ground = createPart(groundGlass)
   const end = createPart(endGlass)
+  const start = createPart(endGlass)
+  start.view.scale.x = -1
   // They are only seen until the glass is painted.
   const rim = RIM + 3
   const night = new Graphics()
@@ -88,13 +142,6 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
   ] as const) {
     night.rect(-far, -far, long + far * 2, height + far * 2).fill(color)
   }
-  end.view.addChildAt(
-    new Graphics()
-      .poly(arrowOf(height))
-      .fill(GOLD[1])
-      .stroke({ color: LEAD, width: 5, join: "round" }),
-    0,
-  )
   const plain = new Graphics().rect(0, 0, long, height).fill(colors[0])
 
   const back = new Container({ children: [night, ground.view] })
@@ -117,6 +164,7 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
       lead,
       shine,
       edge,
+      start.view,
       end.view,
     ],
   })

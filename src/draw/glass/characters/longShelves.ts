@@ -4,6 +4,7 @@ import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { block } from "./holding"
 import { at, beam, board, books, cells } from "./joinery"
+import { glow } from "./tools"
 
 const WOOD = { colors: ["#5c4058", "#664660", "#523a52", "#704e60"] }
 const BRASS = { colors: ["#9c763a", "#aa8444", "#8e6a34"], light: 0.52 }
@@ -30,6 +31,13 @@ const windows = [
   ["#c8823c", "#d89448", "#b86e3c", "#8a5a8c"],
 ]
 
+/** Each aisle has the color of its hour. */
+const AISLES = [
+  ["#74406e", "#80486e", "#663a6a"],
+  ["#34509a", "#3c5aa4", "#2e488c"],
+  ["#94582e", "#a06430", "#864a3c"],
+]
+
 const vault = (cut: Cutter, middle: number, i: number) => {
   const x = at(middle)
   // An aisle that goes on and on, each arch inside of the last
@@ -39,9 +47,11 @@ const vault = (cut: Cutter, middle: number, i: number) => {
     [8.8, 0.52],
   ]) {
     cut(ellipse(x, at(15), at(size), at(size * 0.98), 56), {
-      colors: ["#3e3a76", "#46407e", "#38366e"],
-      light,
-      unlit: 0.9,
+      colors: AISLES[i],
+      light: glow(middle, 9, 9, light * 0.66, light * 1.2),
+      unlit: 0.62,
+      // Noon would flood the whole hall with blue.
+      shines: i !== 1,
       cut: fan(x, at(15), 44),
       lead: 7,
     })
@@ -247,6 +257,7 @@ export const longShelves: Character = {
   },
   stone: ["#4a3c60", "#524268", "#42385a", "#5c486c"],
   window: null,
+  windowsAt: [],
   shine: { x: at(48), y: at(9) },
   sun: { x: at(48), y: -420 },
   hasNave: false,

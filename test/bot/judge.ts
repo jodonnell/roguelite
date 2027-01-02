@@ -15,6 +15,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { createBot, type Level, LEVELS, type LevelName } from "./bot"
 import { enterBoss } from "../sim/play"
 import { outfitFor } from "./measure"
+import { acquainted, beginRun } from "./learning"
 import { createOneThing, type OneThing, oneThings } from "./oneThing"
 
 /*
@@ -42,6 +43,8 @@ export type Judged = Readonly<{
 const LONGEST = 3 * 60 * STEPS_PER_SECOND
 /** Whoever stays away stays as far as this, where bees still hear their keeper. */
 const FAR_OFF = 300
+/** So often a player has seen each foe on the way to a lord. */
+const SEEN = 60
 /** So much of all their health is a loss that is felt. */
 const FELT = 0.02
 /** A blow that does less than this part of itself is none to wait for. */
@@ -79,7 +82,8 @@ const memoryOf = (run: Run, seed: number): Remembered => {
   return { [seatOf(deed.by)]: { name: "Oda", hero: "miller", ...deed } }
 }
 
-export const judgeFight = (job: Judged) => {
+/** The hero comes into the hall, and whoever holds the keys is ready. */
+export const beginFight = (job: Judged) => {
   const { boss, hero, seed, spent, way, idea = null, hasMemory } = job
   const heir = { name: "Bot", hero, quirk: "storyteller" } as const
   const levels = outfitFor(spent, seed)
@@ -103,10 +107,29 @@ export const judgeFight = (job: Judged) => {
   run.idea = idea
   if (hasMemory) run.remembered = memoryOf(run, seed)
   const keeper = { random: seedRandom(seed + 7) }
+  // Who learns as it plays knows the foes on the way there, and has met this lord once.
+  const met = parts.slice(0, part + 1).flatMap(({ foes = [] }) => foes)
+  const memory = acquainted(met, null, SEEN)
+  for (const { kind } of lordsIn(run)) memory.seen.set(`${kind} *`, 2)
+  memory.runs.set(hero, 3)
+  beginRun(memory, hero)
   const bot = isOneThing(way)
     ? createOneThing(run, way)
-    : createBot(run, LEVEL_OF[way], keeper)
+    : createBot(
+        run,
+        LEVEL_OF[way],
+        keeper,
+        false,
+        undefined,
+        null,
+        way === "player" ? memory : undefined,
+      )
+  return { run, bot }
+}
 
+export const judgeFight = (job: Judged) => {
+  const { boss } = job
+  const { run, bot } = beginFight(job)
   const whole = healthOf(run)
   let began = -1
   let open = 0

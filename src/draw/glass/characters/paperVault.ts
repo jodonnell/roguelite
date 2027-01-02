@@ -29,6 +29,7 @@ export const paperVault: Character = {
   },
   stone: ["#5a3458", "#663c60", "#50305a", "#6e4264"],
   window: null,
+  windowsAt: [],
   hasNave: false,
   hasLamps: false,
   hasSlabs: false,

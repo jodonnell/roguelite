@@ -13,6 +13,7 @@ import { FAR } from "@/src/draw/moods/mood"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import type { Alight } from "./alight"
 import { AREA_LIGHT, dustWay } from "./areaLight"
+import { type Cover, type Parts, WHOLE } from "./cover"
 import {
   type Light,
   LIGHT_HEIGHT,
@@ -21,7 +22,7 @@ import {
   sourceOf,
   VERSION,
 } from "./filter"
-import { LAYER_NAMES, type LayerName, LAYERS } from "./layers"
+import { LAYER_NAMES, type LayerName, LAYERS, tilesOf } from "./layers"
 import { type FarPart, FAR_SIZE } from "./paint"
 import type { Quality } from "./quality"
 import type { Maps } from "./shade"
@@ -68,14 +69,15 @@ uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
 uniform vec4 uTile;
+uniform vec4 uCut;
 uniform vec4 uPlace;
 uniform vec4 uSpan;
 
 void main() {
-  vec2 p = uTile.xy + aPosition * uTile.zw;
+  vPart = aPosition * uCut.xy + uCut.zw;
+  vec2 p = uTile.xy + vPart * uTile.zw;
   mat3 matrix = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((matrix * vec3(p, 1.)).xy, 0., 1.);
-  vPart = aPosition;
   // Where in the room it is seen now
   vAt = p * uPlace.xy + uPlace.zw;
   vAir = uSpan.x < 1. ? p : vAt;
@@ -347,11 +349,28 @@ export const createFarSource = (pixels: Uint8Array<ArrayBuffer>) =>
 
 type Size = Readonly<{ width: number; height: number }>
 
-const createQuad = () =>
+/** Paints these parts of an area, and nothing between them. */
+const cornersOf = (parts: Parts, { x, y, width, height }: Area): number[] => {
+  const corners: number[] = []
+  for (let i = 0; i < parts.length; i += 4) {
+    const left = x + parts[i] * width
+    const top = y + parts[i + 1] * height
+    const right = x + parts[i + 2] * width
+    const bottom = y + parts[i + 3] * height
+    corners.push(left, top, right, top, right, bottom, left, bottom)
+  }
+  return corners
+}
+const shapeOf = (corners: number[]) =>
   new Geometry({
-    attributes: { aPosition: [0, 0, 1, 0, 1, 1, 0, 1] },
-    indexBuffer: [0, 1, 2, 0, 2, 3],
+    attributes: { aPosition: corners },
+    indexBuffer: Array.from({ length: corners.length / 8 }, (_, i) =>
+      [0, 1, 2, 0, 2, 3].map((corner) => i * 4 + corner),
+    ).flat(),
   })
+/** As large as whatever it is used for. */
+const UNIT: Area = { x: 0, y: 0, width: 1, height: 1 }
+const UNCUT = [1, 1, 0, 0]
 
 type Body = Readonly<{ x: number; y: number; width: number; height: number }>
 /** In so many steps a piece appears that comes late. */
@@ -362,6 +381,7 @@ type Tile = {
   shaders: Record<Way, Shader>
   layer: LayerName
   area: Area
+  cover: Cover
 }
 type FarTile = Readonly<{
   mesh: Mesh<Geometry, Shader>
@@ -398,7 +418,7 @@ export const createScene = () => {
   )
   /** The light in the air has the size of the room. */
   let air = sourceOf(new Uint8Array(4), 1, 1)
-  const quad = createQuad()
+  const quad = shapeOf(cornersOf(WHOLE, UNIT))
   const programs = {
     full: programOf(sheetOf("full", false), "sheet-full"),
     lit: programOf(sheetOf("lit", false), "sheet-lit"),
@@ -431,6 +451,11 @@ export const createScene = () => {
   const inLight = createLayer()
   let fallMesh: Mesh<Geometry, Shader> | null = null
   const farTiles: Partial<Record<FarPart, FarTile>> = {}
+  /**
+   * The holes of the far wall, in its own places: nothing else is seen of the world
+   * outside. It is missing if the wall has changed since.
+   */
+  let holes: Geometry | null = null
   const farShown: Partial<Record<FarPart, TextureSource>> = {}
   const tiles = new Map<string, Tile>()
   /** Dark glass stands in for the pieces of the far wall that are to come. */
@@ -448,14 +473,15 @@ export const createScene = () => {
     ],
   })
   let quality: Quality = "full"
+  /** Whether this computer is fast enough for the light of won rooms. */
+  let hasWonLight = true
   /** Whether a won room has light of its own now. */
   let isLit = false
   /** How many pictures there were with glass in the way "lit". */
   let warm = 0
   let way: Way = "lit"
   const showWay = () => {
-    const wanted =
-      quality === "full" && (isLit || warm < WARM_UP) ? "lit" : quality
+    const wanted = hasWonLight && (isLit || warm < WARM_UP) ? "lit" : quality
     if (wanted === way) return
     way = wanted
     for (const { mesh, shaders } of tiles.values()) mesh.shader = shaders[way]
@@ -477,19 +503,71 @@ export const createScene = () => {
       resources: {
         lights,
         place: layer.place,
-        tile: { uTile: vec4([area.x, area.y, area.width, area.height]) },
+        tile: {
+          uTile: vec4([area.x, area.y, area.width, area.height]),
+          uCut: vec4(UNCUT),
+        },
         uAir: air,
         ...(maps.uDetail ? { uPanes: panes } : {}),
         ...maps,
       },
     })
 
+  const forgetHoles = () => {
+    for (const { mesh } of Object.values(farTiles)) mesh.geometry = quad
+    holes?.destroy()
+    holes = null
+  }
+  const findHoles = (): Geometry => {
+    const wall = [...tiles.values()].filter(({ layer }) => layer === "wall")
+    const corners = tilesOf("wall", room).flatMap((area) => {
+      const tile = wall.find(
+        ({ area: { x, y } }) => x === area.x && y === area.y,
+      )
+      return cornersOf(tile?.cover.open ?? WHOLE, area)
+    })
+    return shapeOf(corners)
+  }
+  /** Leaves out what the far wall hides, which is most of it. */
+  const cutFar = (part: FarPart) => {
+    const tile = farTiles[part]
+    if (!tile) return
+    const { mesh, shaders } = tile
+    const cut = (to: number[]) => {
+      for (const { resources } of Object.values(shaders)) {
+        resources.tile.uniforms.uCut.set(to)
+      }
+    }
+    // A wall that is still fading in hides nothing.
+    const isSolid = lights.uniforms.uMood[2] >= 1 && back.alpha >= 1
+    if (!isSolid) {
+      mesh.geometry = quad
+      cut(UNCUT)
+      return
+    }
+    holes ??= findHoles()
+    mesh.geometry = holes
+    const wall = layers.wall.view
+    const own = outsides[part].view
+    const across = own.scale.x * FAR.width
+    const down = own.scale.y * FAR.height
+    cut([
+      wall.scale.x / across,
+      wall.scale.y / down,
+      (wall.x - own.x) / across,
+      (wall.y - own.y) / down,
+    ])
+  }
+
   const drop = (name: string) => {
     const tile = tiles.get(name)
     if (!tile) return
+    const { geometry } = tile.mesh
     tile.mesh.destroy()
+    geometry.destroy()
     for (const shader of new Set(Object.values(tile.shaders))) shader.destroy()
     tiles.delete(name)
+    if (tile.layer === "wall") forgetHoles()
   }
 
   /** Puts a layer so that this place of it is in the middle of the picture. */
@@ -532,6 +610,7 @@ export const createScene = () => {
       for (const curtain of curtains.values()) curtain.destroy()
       curtains.clear()
       room = size
+      forgetHoles()
       farFlip = isFlipped ? -1 : 1
       fallMesh?.destroy()
       const area = { x: 0, y: 0, ...size }
@@ -588,7 +667,10 @@ export const createScene = () => {
       name: string,
       layer: LayerName,
       area: Area,
-      { glass, detail }: TileSources,
+      {
+        sources: { glass, detail },
+        cover,
+      }: Readonly<{ sources: TileSources; cover: Cover }>,
     ) {
       drop(name)
       const maps = { uGlass: glass, uDetail: detail }
@@ -601,17 +683,19 @@ export const createScene = () => {
         simple: only ?? of(programs.simple),
       }
       const mesh = new Mesh<Geometry, Shader>({
-        geometry: quad,
+        geometry: shapeOf(cornersOf(cover.there, UNIT)),
         shader: shaders[way],
       })
       if (curtains.has(name)) mesh.alpha = 0
       layers[layer].view.addChild(mesh)
-      tiles.set(name, { mesh, shaders, layer, area })
+      tiles.set(name, { mesh, shaders, layer, area, cover })
+      if (layer === "wall") forgetHoles()
     },
     dropTile: drop,
-    setQuality(to: Quality) {
-      if (to === quality) return
+    setQuality(to: Quality, withWonLight: boolean) {
+      if (to === quality && withWonLight === hasWonLight) return
       quality = to
+      hasWonLight = withWonLight
       // A slow computer does without it, so nothing has to be darker for it.
       lights.uniforms.uFall = to === "full" ? 1 : 0
       showWay()
@@ -656,7 +740,7 @@ export const createScene = () => {
      * wave of a won room has not been yet, and null if there is no wave.
      */
     hold(part: number, wave: readonly number[], dusk: number | null) {
-      lights.uniforms.uHeld = quality === "full" ? (dusk ?? part) : part
+      lights.uniforms.uHeld = hasWonLight ? (dusk ?? part) : part
       lights.uniforms.uWave.set(wave)
     },
     /** `settled` is how much of the light of this part of the castle has come to stay. */
@@ -746,6 +830,7 @@ export const createScene = () => {
           },
           farFlip,
         )
+        cutFar(part)
       }
     },
   }

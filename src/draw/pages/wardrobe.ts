@@ -150,14 +150,16 @@ const createCell = (name: PieceName) => {
   picture.scale.set(PICTURE)
   const halo = createHalo(CABINET.width / 2 - 12, CABINET.height / 2 - 10)
   const frame = new Graphics()
-  const tag = new Container()
-  const view = new Container({ x, y, children: [halo, picture, frame, tag] })
+  const tag = new Container({ x, y })
+  const view = new Container({ x, y, children: [halo, picture, frame] })
   const spring = createSpring(1, { stiffness: 0.2, damping: 0.7 })
   let shown = ""
   let isReady = false
   let large = PICTURE
   return {
     view,
+    /** What it costs, which lies over all rings. */
+    tag,
     kick: (by = 0.14) => spring.kick(by),
     step: () => picture.scale.set(large * spring.step(1)),
     draw(legacy: Legacy, time: number) {
@@ -279,10 +281,14 @@ export const createWardrobePage = (hands: Hands): Page => {
       ...shelves,
       ...signs.map(({ view }) => view),
       ...[...cells.values()].map(({ view }) => view),
-      say("weapon", 92, placeInRack("ownWeapon").y, { size: 27, color: PALE }),
+      say("weapon", 92, placeInRack("ownWeapon").y - 46, {
+        size: 27,
+        color: PALE,
+      }),
       ...[...rack.values()].map(({ view }) => view),
       say("Hen", HEN_PLACE.x, HEN_PLACE.y + 4, { size: 29 }),
       ring,
+      ...[...cells.values()].map(({ tag }) => tag),
       panel,
       doorName,
       goHint.view,

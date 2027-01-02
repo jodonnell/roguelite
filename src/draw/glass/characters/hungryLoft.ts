@@ -215,6 +215,7 @@ export const hungryLoft: Character = {
   stone: ["#5e4048", "#684848", "#543a46", "#704e4c"],
   stoneCut: bricks(210, 60, 3),
   window: null,
+  windowsAt: [],
   shine: MOON,
   sun: { x: MOON.x + 300, y: -380 },
   hasNave: false,

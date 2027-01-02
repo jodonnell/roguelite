@@ -109,6 +109,8 @@ export const createLights = () => {
       const part = isFought(run) ? onWalls() : 1
       const left = castleLight(run) * part
       const others = [
+        // A slow computer shows only the first of all these.
+        ...warnings.slice(0, 2),
         ...sparks.toReversed().map(({ x, y, steps, big }) => ({
           x,
           y,
@@ -116,7 +118,6 @@ export const createLights = () => {
           color: SPARK,
           strength: 1.3 * (1 - steps / SPARK_STEPS) ** 2,
         })),
-        ...warnings.slice(0, 2),
         ...hunter,
         ...gardenLights(run),
         ...shots.map(({ x, y, height, look }) => ({

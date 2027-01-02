@@ -1,6 +1,7 @@
 import { Container, type Particle, type PointData } from "pixi.js"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
 import { chance, mix } from "../between"
+import { quality } from "../glass/quality"
 import { amongFew } from "./few"
 import { createPieces } from "./pieces"
 import { type Piece, sparkSheet } from "./sheet"
@@ -330,7 +331,7 @@ export const createSparks = (font: string, light: Light): Sparks => {
         inFront = count,
       },
     ) {
-      for (let i = 0; i < count; i += 1) {
+      for (let i = 0; i < count * quality.sparks(); i += 1) {
         const way = Math.random() * FULL
         const fast = chance(0.2, 1) * speed
         const across = vx * chance(0.3, 1.3) + Math.cos(way) * fast
@@ -441,7 +442,7 @@ export const createSparks = (font: string, light: Light): Sparks => {
       { x, y },
       { count, vx = 0, vy = -0.6, speed = 4, size = 24, life = 26 },
     ) {
-      for (let i = 0; i < count; i += 1) {
+      for (let i = 0; i < count * quality.sparks(); i += 1) {
         const side = vx === 0 ? (i % 2 ? 1 : -1) : Math.sign(vx)
         const fast = Math.abs(vx) + chance(0.25, 1) * speed
         const big = (size / 18) * chance(0.5, 1)

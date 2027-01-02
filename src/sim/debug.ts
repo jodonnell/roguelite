@@ -45,16 +45,17 @@ export const STRENGTHS = ["right", "none", "all"] as const
 export type Strength = (typeof STRENGTHS)[number]
 
 /**
- * How many have gone before, and what gold they have brought home, when somebody first
- * stands before the lord of each part. The first is from docs/reports/player-level.md, and
- * the others are a guess until `npm run balance journey` has told them.
+ * How many have gone before, and what gold they have brought home, as somebody comes to
+ * each part. Each part is balanced for that: these are the young families of
+ * `scripts/balance.mjs`. In the first one it is what a player had spent when it first met
+ * the lord there, in its eleventh run.
  */
 const SO_FAR = [
-  { gone: 10, gold: 1800 },
-  { gone: 14, gold: 4000 },
-  { gone: 17, gold: 7000 },
-  { gone: 20, gold: 11_000 },
-  { gone: 23, gold: 16_000 },
+  { gone: 10, gold: 1500 },
+  { gone: 10, gold: 3000 },
+  { gone: 10, gold: 7000 },
+  { gone: 14, gold: 14_000 },
+  { gone: 15, gold: 20_000 },
 ]
 
 const names = Object.keys(upgrades) as UpgradeName[]

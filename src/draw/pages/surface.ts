@@ -13,7 +13,7 @@ import {
   createRoomSources,
   type Light,
 } from "@/src/draw/glass/filter"
-import { createQuality } from "@/src/draw/glass/quality"
+import { quality } from "@/src/draw/glass/quality"
 import { areSent, sendSoon } from "@/src/draw/glass/uploads"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createGlow, type Glow } from "./glow"
@@ -21,7 +21,6 @@ import type { PaintedPlate } from "./paintPlate"
 import type { PlateName } from "./plates"
 import { createPacked } from "./packed"
 import { sketchPlate } from "./sketch"
-import { openStorage } from "@/src/session/storage"
 
 export type Surface = Readonly<{
   view: Container
@@ -38,9 +37,7 @@ export type Surface = Readonly<{
 const NIGHT = "#14122e"
 const APPEAR_SECONDS = 0.35
 /** As in the rooms: no more light than this is worked out on large screens. */
-const MOST_WIDTH = { full: STAGE_WIDTH * 1.2, simple: STAGE_WIDTH * 0.75 }
-
-const quality = createQuality(openStorage())
+const MOST_WIDTH = STAGE_WIDTH * 1.2
 
 /** A page of glass, shown in the same light as the rooms of the castle. */
 export const createSurface = (name: PlateName): Surface => {
@@ -69,10 +66,7 @@ export const createSurface = (name: PlateName): Surface => {
     const scale =
       (view.toGlobal({ x: STAGE_WIDTH, y: 0 }).x - corner.x) / STAGE_WIDTH
     const chosen = quality.quality()
-    const fitting = Math.min(
-      resolution,
-      MOST_WIDTH[chosen] / (STAGE_WIDTH * scale),
-    )
+    const fitting = Math.min(resolution, MOST_WIDTH / (STAGE_WIDTH * scale))
     const main = filter.filters[chosen]
     main.resolution = fitting
     enlarge.resolution = fitting
@@ -128,7 +122,10 @@ export const createSurface = (name: PlateName): Surface => {
         sketch.alpha = shown
         return
       }
-      appeared = Math.min(1, appeared + seconds / APPEAR_SECONDS)
+      // If its pixels can't be had again, the sketch stays, and can be read.
+      if (glass.visible) {
+        appeared = Math.min(1, appeared + seconds / APPEAR_SECONDS)
+      }
       if (glow.step(seconds)) filter.showAlight(glow)
       if (sketch.visible) {
         sketch.alpha = shown

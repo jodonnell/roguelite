@@ -195,9 +195,13 @@ const ANTICS: Sounds = {
   },
 }
 
+/** He takes his time: all of his warnings last so much longer than they say. */
+const SLOW = 1.33
+
 /** The boss: the weight that the moon hung on. All of him is iron, but his heart. */
 export const hundredwight: Partial<FoeVoice> = {
-  windup: (synth, attack) => WINDUPS[attack]?.(synth),
+  windup: (synth, attack) =>
+    WINDUPS[attack]?.({ ...synth, pace: SLOW * (synth.pace ?? 1) }),
   strike: (synth, attack) => STRIKES[attack]?.(synth),
   antics: ANTICS,
   hit(synth) {

@@ -131,6 +131,13 @@ export type HeroGlass = Readonly<{
   cover?: Readonly<{ glass: Glass; isShown: (run: Run) => boolean }>
   /** How much larger than its glass it is, for longer arms. */
   weaponScale?: number
+  /** What was bought for its weapon: see `worked` in `src/draw/upgrades/worked.ts`. */
+  worked?: Readonly<{
+    /** How much broader it is. It is as long as ever, as it hits no farther. */
+    broad: number
+    /** From where on it leaves light behind, as a part of its length. */
+    lightFrom: number
+  }>
   /** What can be in it, such as soup, and where the middle of that is. */
   weaponLoad?: Readonly<{ glass: Glass; x: number; y: number }>
   /** What it looks like by what has become of it, if that is not always the same. */
@@ -418,12 +425,12 @@ const joinParts = (glass: HeroGlass) => {
     side: 1 | -1,
   ) => {
     const { tall, bodyTurn, weaponX, weaponY } = frame
-    const { weaponScale = 1 } = glass
+    const { weaponScale = 1, worked: { broad = 1 } = {} } = glass
     const length = weaponLength * weaponScale
     const long = isStopped ? weaponLengthOf(frame, length, hip) : 1
     held.setFromMatrix(
       new Matrix()
-        .scale(long * weaponScale, side * weaponScale)
+        .scale(long * weaponScale, side * weaponScale * broad)
         .rotate(stiffTurnOf(frame))
         .scale(tall, 1 / tall)
         .rotate(-bodyTurn)
@@ -687,7 +694,7 @@ const TURNED_WIDTH = 0.85
 /** The blade is cut into edges this far apart as it swings. */
 const EDGE_TURN = 0.15
 /** From where on the blade leaves light behind. */
-const LIGHT_FROM = 0.52
+export const LIGHT_FROM = 0.52
 /** Half as wide as the light of a thrust is, and how many edges it has. */
 const THRUST_WIDTH = 13
 const THRUST_EDGES = 5
@@ -819,13 +826,14 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       return { x: left, y: top }
     }
     const outer = place(1)
-    if (!glass.isThrust) return { outer, inner: place(LIGHT_FROM) }
+    const { lightFrom = LIGHT_FROM, broad = 1 } = glass.worked ?? {}
+    if (!glass.isThrust) return { outer, inner: place(lightFrom) }
     // Across the tip, as light along the blade would have no width.
     const { x: farX, y: farY } = place(1.01)
     const away = Math.max(0.01, Math.hypot(farX - outer.x, farY - outer.y))
     const across = {
-      x: ((outer.y - farY) / away) * THRUST_WIDTH,
-      y: ((farX - outer.x) / away) * THRUST_WIDTH,
+      x: ((outer.y - farY) / away) * THRUST_WIDTH * broad,
+      y: ((farX - outer.x) / away) * THRUST_WIDTH * broad,
     }
     return {
       outer: { x: outer.x + across.x, y: outer.y + across.y },
@@ -989,6 +997,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     rim(much) {
       rim = much
     },
+    blaze: streaks.blaze,
     spots: () => ({
       crown: spotOf(parts.crown),
       back: spotOf(parts.back),

@@ -10,6 +10,7 @@ import {
   tilesOf,
   toRoom,
 } from "./layers"
+import { type Cover, coverOf } from "./cover"
 import { scatter } from "./noise"
 import {
   type Chain,
@@ -295,15 +296,21 @@ const paintPart = (
   )
 }
 
+export type PaintedTile = Maps & Readonly<{ cover: Cover }>
+
 /** Paints one of the pieces that `tilesOf` a layer tells. */
 export const paintTile = (
   plan: RoomPlan,
   name: LayerName,
   tile: number,
-): Maps | null => {
+): PaintedTile | null => {
   const layout = layOut(plan)
   const area = tilesOf(name, layout.size)[tile]
-  return paintPart(layout, name, area, LAYERS[name].density)
+  const { density } = LAYERS[name]
+  const maps = paintPart(layout, name, area, density)
+  if (!maps) return null
+  const cover = coverOf(maps.glass, area.width * density, area.height * density)
+  return { ...maps, cover }
 }
 
 /** How many pixels of the world outside are painted for one of its own. */

@@ -90,9 +90,9 @@ test("it stays small, and does little in a frame", async ({ page }) => {
       timeout: PAINTED_WITHIN,
     })
     .toEqual(
-      // Only the first of a family sees the opening.
+      // Only the first of a family sees the opening, and nobody the titles on trial.
       Object.keys(plates)
-        .filter((name) => name !== "opening")
+        .filter((name) => name !== "opening" && !/^title./.test(name))
         .toSorted(),
     )
   // Until all is painted there is more to do. Then no frame does much.

@@ -20,10 +20,10 @@ export const WAKE_STEPS = 190
 export const OVER_STEPS = 100
 
 /**
- * What leaves him open for a while, besides lying on his back: a hop that was too small
- * to turn him over, and a little one that somebody has sent home to him.
+ * What leaves him open for a while, besides lying on his back: coming down on his feet,
+ * from a jump of his own or from a hop that was too small to turn him over, and a little one that somebody has sent home to him.
  */
-export const DISTRACTED = { reels: 46, hugs: 84 } as const
+export const DISTRACTED = { reels: 70, hugs: 84 } as const
 export const isDistraction = (
   attack: string,
 ): attack is keyof typeof DISTRACTED => attack in DISTRACTED
