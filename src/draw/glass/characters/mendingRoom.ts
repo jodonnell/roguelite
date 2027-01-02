@@ -240,6 +240,6 @@ export const mendingRoom: Character = {
         lead: 3,
       })
     })
-    slab(cut, [1.1, 13.3, 13.9, 14.9], { colors: WICKER, cut: upright(60) })
+    slab(cut, [1.1, 13.3, 14.9, 14.9], { colors: WICKER, cut: upright(60) })
   },
 }
