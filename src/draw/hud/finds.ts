@@ -57,7 +57,9 @@ export const createFindsRow = (): FindsRow => {
 
   const add = (name: FindName, { hero }: Run, seen: Corner, isNew: boolean) => {
     const back = new Graphics().circle(0, 0, RADIUS + 3).fill("#120e24")
-    back.circle(0, 0, RADIUS).fill({ color: "#2a2c70", alpha: 0.9 })
+    back.circle(0, 0, RADIUS).fill("#8a6428")
+    back.circle(0, 0, RADIUS - 3).fill("#120e24")
+    back.circle(0, 0, RADIUS - 5).fill("#2a2c70")
     const picture = createPart(findLooks[name].emblem).view
     const count = say("", 23, 18, { size: 26, color: "#fff4d6" })
     const view = new Container({ children: [back, picture, count] })
