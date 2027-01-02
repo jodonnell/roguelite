@@ -5,7 +5,7 @@
 ![Now: the whole boat tipped over, and a throw upwards](../shots/hero-angler/down-and-up.jpg)
 
 The camera came nearer in between, so "now" is also drawn larger.
-**Joy and drag, from films of fights in areas 1, 3 and 4, and bots at all bosses**
+**Joy and drag, from films of boss fights in all five areas, and bots at all bosses**
 1. Joy: it dives under a boss and comes up with something on its head. No other hero does that.
 2. Joy: what is on the boat is the weapon and the shield, and one sees it.
 3. Drag: one thing, thrown at once, did as much as a planned load. So mashing was best: it won nearly as often, in half the time.
@@ -34,5 +34,6 @@ The camera came nearer in between, so "now" is also drawn larger.
 - **Whoever only strikes still wins too often at three bosses:** the pair of the Organ Loft, the Bridegone and the Stenotaph. With less gold
   it is the Organ Loft alone (7 of 12), where each blow meets both. That is for whoever has those bosses. `oneThing.test.ts` passes, with little to spare.
 
-**Not done:** its finds and weapons only got what the new rule gives them. Of its own upgrade I changed the words. I measured no whole runs, and filmed no fight of areas 2 and 5.
+**Not done:** its finds and weapons only got what the new rule gives them. Of its own upgrade I changed the words. I measured no whole runs, and the
+boss fights that came into `main` after these numbers weren't measured again.
 **Shared files:** one line in `src/draw/heroes/figure.ts`: a throw that lands far off no longer stretches the angler. Also `test/bot/mind.ts`.
