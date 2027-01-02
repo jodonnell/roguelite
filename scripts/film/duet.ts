@@ -1,3 +1,4 @@
+import { FLOP_AIMS } from "@/src/sim/foes/huffkin"
 import { hurtFoe } from "@/src/sim/hurt"
 import { NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
@@ -43,9 +44,23 @@ const knockedOver = (kind: "huffkin" | "treble") => () => {
   placeHero(run, MIDDLE - 150)
   run.hero.facing = 1
   return scene(run, 190, (at) => {
-    if (at === 20) hurtFoe(run, foe, 200, 1, { kind: "swing" })
+    if (at === 20) hurtFoe(run, foe, 200, 1, { kind: "swing", isMighty: true })
     return { attack: at > 50 && at < 120 && at % 16 < 3 }
   })
+}
+
+/** He throws himself on who stays at her feet, and who steps aside sees him hit her. */
+const flop = (isGone: boolean) => () => {
+  const run = inFight()
+  const foe = begin(run, "huffkin", "flop", MIDDLE - 7 * CELL)
+  Object.assign(get(run, "treble"), { x: MIDDLE, facing: -1 })
+  placeHero(run, MIDDLE - 2.5 * CELL)
+  run.hero.facing = 1
+  const isUp = () => foe.mood === "strike" && foe.moodSteps > FLOP_AIMS
+  return scene(run, 230, (at) => ({
+    attack: !isGone && at % 16 < 3,
+    left: isGone && isUp() && foe.attack === "flop",
+  }))
 }
 
 /** Her notes stand in the floor, and the hero knocks them out as it runs. */
@@ -66,5 +81,7 @@ export const duetFilms: Readonly<Record<string, () => Scene>> = {
   "duet-brawl": brawl,
   "duet-flat-huffkin": knockedOver("huffkin"),
   "duet-flat-treble": knockedOver("treble"),
+  "duet-flop": flop(true),
+  "duet-flop-hit": flop(false),
   "duet-notes": notes,
 }
