@@ -28,7 +28,7 @@ const all = (pieces: readonly PieceName[], tier = 0): Worn =>
   Object.assign({}, ...pieces.map((piece) => only(piece, tier)))
 
 /** What is better if there is less of it. */
-const LESS: readonly (keyof Stats)[] = ["windup", "recovery", "fireflyRest"]
+const LESS: readonly (keyof Stats)[] = ["windup", "recovery", "dashRest"]
 
 describe("the pieces", () => {
   it("are many, and each set leaves one place on the body free", () => {
@@ -51,7 +51,8 @@ describe("the pieces", () => {
     const names = pieceNames.map((name) => pieceOf(name).name)
     expect(new Set(names).size).toBe(names.length)
     for (const name of pieceNames) {
-      expect(pieceOf(name).blurb).not.toBe("")
+      expect(pieceOf(name).does).toMatch(/^[A-Z].*\.$/)
+      expect(pieceOf(name).does.split(" ").length).toBeLessThanOrEqual(10)
     }
   })
 

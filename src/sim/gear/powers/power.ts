@@ -35,6 +35,11 @@ export type Powers = {
   /** Skittle Alley: who flies into whom, and whom this dash has hit, by number. */
   flights: Flight[]
   rolled: number[]
+  /** Who burns, and for how many more steps. Whom the hero has hit in this room. */
+  burning: { foe: number; steps: number }[]
+  met: { room: number; foes: number[] }
+  /** The hits since the last fifth one. */
+  tally: number
 }
 
 /**

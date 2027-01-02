@@ -9,16 +9,16 @@ export const skittleAlley = {
   pieces: {
     kingpinHat: {
       name: "Kingpin Hat",
-      blurb: "It wobbles, but has never once gone over.",
+      does: "When an enemy dies, others near it are stunned.",
       slot: "head",
       change(stats, might) {
         stats.health += Math.round(6 * might)
-        stats.push *= 1 + 0.05 * might
+        stats.topples += 16 * might
       },
     },
     threeHoledMitten: {
       name: "Three-Holed Mitten",
-      blurb: "For a thumb and two of its friends.",
+      does: "Hit harder, and knock enemies further back.",
       slot: "hand",
       change(stats, might) {
         stats.damage *= 1 + 0.07 * might
@@ -27,21 +27,20 @@ export const skittleAlley = {
     },
     borrowedSlippers: {
       name: "Borrowed Slippers",
-      blurb: "They have to be back by ten.",
+      does: "Dash again sooner. Dashing through enemies hurts them.",
       slot: "feet",
       change(stats, might) {
-        stats.speed *= 1 + 0.018 * might
+        stats.dashRest = Math.round(stats.dashRest * (1 - 0.07 * might))
         stats.dashDamage += 0.25 * might
       },
     },
     scoreSlate: {
       name: "Score Slate",
-      blurb:
-        "Somebody has chalked you up as the winner. It looks like your hand.",
+      does: "Every fifth hit does far more damage.",
       slot: "keepsake",
       change(stats, might) {
         stats.health += Math.round(5 * might)
-        stats.damage *= 1 + 0.03 * might
+        stats.fifth += 0.45 * might
       },
     },
   },

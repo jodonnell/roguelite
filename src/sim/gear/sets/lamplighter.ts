@@ -9,7 +9,7 @@ export const lamplighter = {
   pieces: {
     lanternHat: {
       name: "Lantern Hat",
-      blurb: "Somebody lives in it. They keep odd hours.",
+      does: "Fireflies fly out as you swing.",
       slot: "head",
       change(stats, might) {
         stats.health += Math.round(5 * might)
@@ -18,18 +18,17 @@ export const lamplighter = {
     },
     mothCoat: {
       name: "Moth-Eaten Coat",
-      blurb: "The light gets out through the holes.",
+      does: "In each room, a moth takes a hit for you.",
       slot: "body",
       change(stats, might) {
         stats.health += Math.round(9 * might)
         stats.casts += 1
-        // Only the witch has any of her own.
-        stats.fireflyDamage *= 1 + 0.12 * might
+        stats.moths += Math.ceil(might / 2.7)
       },
     },
     ladderBoots: {
       name: "Ladder Boots",
-      blurb: "Two rungs each. One bounces higher from up there.",
+      does: "Plunges hit harder and bounce you higher.",
       slot: "feet",
       change(stats, might) {
         stats.plunge += 0.2 * might
@@ -38,13 +37,12 @@ export const lamplighter = {
     },
     jarOfDusk: {
       name: "Jar of Dusk",
-      blurb: "The last of a good evening. Fireflies like it in there.",
+      does: "A firefly flies out as you swing, and hits several.",
       slot: "keepsake",
       change(stats, might) {
         stats.health += Math.round(3 * might)
+        stats.strays += 1
         stats.helpings += Math.ceil(might / 2)
-        stats.fireflyRest *= 1 - 0.09 * might
-        stats.fireflyRest = Math.round(stats.fireflyRest)
       },
     },
   },
