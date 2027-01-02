@@ -17,6 +17,8 @@ import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { creep, easeOut, overshoot } from "../pose"
 import type { HeroGlass } from "./figure"
+import { gladEye } from "./life/faces"
+import { magpieLife, showsOff, SHOWS_FOR, struts } from "./life/magpie"
 import {
   aim,
   type Change,
@@ -66,11 +68,13 @@ const running = (stride: number): Change => {
     lean: 0.27,
     y: -hop * 11,
     bodyY: 9 - hop * 7,
-    helmX: dart * 8,
-    helmY: -dart * 2,
-    helmTurn: -0.1 + dart * 0.07,
-    ...hold(-26, -78 - beat * 13, -3 + beat * 0.2),
-    ...holdFar(-60, -92 - beat * 13, 3.45 - beat * 0.2),
+    tall: 0.96 + hop * 0.07,
+    bodyTurn: swing * 0.05,
+    helmX: dart * 11,
+    helmY: -dart * 3,
+    helmTurn: -0.1 + dart * 0.1,
+    ...hold(-26, -78 - beat * 18, -3 + beat * 0.32),
+    ...holdFar(-60, -92 - beat * 20, 3.45 - beat * 0.34),
     nearLegX: 8 + swing * 20,
     nearLegY: -Math.max(0, lift) * 17,
     nearLegTurn: -swing * 1.1,
@@ -559,33 +563,9 @@ const moves: Partial<Moves> = {
   },
   // One knife before it, and one behind.
   fallen: fallenWith([60, -18, 0.02], [-215, -18, Math.PI], 0.12),
-  // It struts, and spreads its wings.
-  proud: (time) => {
-    const beat = Math.sin(time * 0.3)
-    return {
-      y: -Math.abs(Math.sin(time * 0.15)) * 20,
-      bodyTurn: -0.1,
-      helmTurn: -0.12,
-      ...hold(66, -100 - beat * 14, -0.6 + beat * 0.25),
-      ...holdFar(-66, -104 - beat * 14, 3.8 - beat * 0.25),
-    }
-  },
-  // Two hops, and then it looks at itself in its knife.
-  bored: (time) => {
-    const hops = time < 44 ? Math.abs(Math.sin((time / 22) * Math.PI)) : 0
-    const looks = Math.min(1, Math.max(0, (time - 48) / 8))
-    return {
-      y: -hops * 24,
-      tall: 1 + hops * 0.05,
-      bodyY: 7,
-      nearLegTurn: -0.2 - hops * 0.4,
-      farLegTurn: 0.12 + hops * 0.4,
-      helmTurn: looks * (time % 40 < 20 ? 0.16 : -0.1),
-      ...hold(58 + looks * 8, -58 - looks * 28, -0.62 - looks * 0.75),
-      ...holdFar(-58, -48 - hops * 24, 2.72 + hops * 0.5),
-    }
-  },
-  boredSteps: 130,
+  proud: struts,
+  bored: showsOff,
+  boredSteps: SHOWS_FOR,
 }
 
 /** A knife like the beak of a bird. */
@@ -913,6 +893,13 @@ export const magpie: HeroGlass = {
     fierce: eyesIn("angry"),
     hurt: eyesIn("shut"),
   },
+  faces: {
+    glad: [-15, 15].map((x) =>
+      gladEye({ x, y: 1, size: 8, color: EYE, high: "#8af6ff" }),
+    ),
+    wide: eyesIn("wide"),
+  },
+  life: magpieLife,
   // Four thin points of light.
   gleam: [
     {
