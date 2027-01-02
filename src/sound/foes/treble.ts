@@ -132,12 +132,15 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
 
 /** She warns for longer before these than they were written for. */
 const LONGER = ["timber", "chord", "dive", "yodel"]
+const MUCH_LONGER = 1.34
 
 /** Dame Treble: whatever she does, she does it in tune. She thinks. */
 export const treble: Partial<FoeVoice> = {
   windup: (synth, attack) =>
     (WINDUPS[attack] ?? WINDUPS.scale)(
-      LONGER.includes(attack) ? slower(synth, 1.28) : synth,
+      LONGER.includes(attack)
+        ? slower(synth, attack === "timber" ? MUCH_LONGER : 1.28)
+        : synth,
     ),
   strike(synth, attack) {
     if (attack === "timber") {

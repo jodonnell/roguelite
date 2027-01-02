@@ -12,7 +12,7 @@ export const huffkin = {
     aim: "Huffkin and the Dame? Stand by her, and jump when he comes. He can't stop in time.",
   },
   attacks: {
-    known: ["barge", "puffs", "chord", "pogo", "rope", "umbrella"],
+    known: ["barge", "puffs", "chord", "flop", "pogo", "rope", "umbrella"],
     // He hops about on her pipe, and she still needs that.
     instead: { pogo: "barge", rope: "chord", umbrella: "puffs" },
     ideas: { rope: "rope", umbrella: "umbrella" },

@@ -13,6 +13,8 @@ export const overdue = dress("overdue", {
   crown: "comb",
   colors: {
     "#4c2eae": SEA,
+    "#5f4cc8": "#48bea4",
+    "#7a74de": "#70d0c4",
     "#1c0f62": "#1c4a90",
     "#c09aff": "#d0ffd0",
     "#8c2c8c": HAIR,
@@ -25,7 +27,7 @@ export const overdue = dress("overdue", {
   parts: {
     comb: {
       on: "head",
-      at: [4, -65],
+      at: [4, -55],
       isBehind: true,
       late: 0.12,
       glass: Array.from({ length: TINES }, (_, i) => {
@@ -91,19 +93,19 @@ export const overdue = dress("overdue", {
     },
   },
   poses: {
+    // She is longer than she is drawn, and so she reaches further.
+    strike: { pose: { all: { x: 18, y: 18 } } },
     // A finger to her lips.
     "windup trick": {
       pose: {
-        all: { x: 0, turn: 0 },
-        gown: { tall: -0.04 },
-        head: { turn: 0.02, y: 4 },
-        arm: { turn: -1.15, wide: -0.3, x: 8 },
-        bill: { wide: -0.6, tall: -0.4 },
+        all: { x: -12 },
+        arm: { turn: 0.2, wide: -0.3 },
+        hand: { turn: -1.5 },
       },
       steps: 10,
     },
   },
-  fits: 0.9,
+  fits: 0.84,
   glow: { color: "#2a8a80", floor: "#8af0c0" },
   splinters: [SEA, FACE, HAIR, GOLD, "#fff0c4"],
 })
