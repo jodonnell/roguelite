@@ -1,8 +1,7 @@
 # The Earl of Weeds, Madam Carillon and Page One, before and now
-
 Each now tells with its body what it is about to do: a start, a big move against the way of the blow, a held breath,
 always the same last sign, a fast blow with a smear of its own glass, and then it is worn out. None of them turns red.
-Steps are sixtieths of a second. Each sheet has the strip from before above, and the one of now below.
+Steps are sixtieths of a second. On each sheet, the strip from before is above the one of now.
 
 ![The Earl](../shots/crown-3/earl.jpg)
 
@@ -24,7 +23,6 @@ edge, as thin as paper: the last sign, 12 steps before. Two copies are torn off 
 The wind-up is 58 steps (was 44). Mended: its greeting stood still, its sound was too loud, its wings could not be hit.
 
 ![Greetings](../shots/crown-3/greetings.jpg)
-
 **What goes for all champions.** What one says hangs beside it or over it, never on its face, and is gone after 2 seconds.
 The prize was there twice and is now only on the plate. The red strips on the floor of Old Cornerstone, Left and Right and
 Chancellor Shortcrust are gone; the boot that is up casts a shadow instead. One that falls has no more rings around it.
@@ -36,6 +34,5 @@ Chancellor Shortcrust are gone; the boot that is up casts a shadow instead. One 
 | Page One | 70 of 72 | 70 of 72 | 0.49 | 0.39 | 7% | 6% |
 
 Some of the 72 rooms have no place for the larger two. Nothing that they do stays on the floor.
-
 **Seen, and left alone:** everything thrown in an arc gets a red ring where it lands (`danger/warnings.ts`), so the Earl's seeds and
 the stones have one. "Enough!" and "whoops!" still pop up over champions. Old Cornerstone still turns red as he winds up.
