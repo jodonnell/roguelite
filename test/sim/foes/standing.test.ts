@@ -25,7 +25,7 @@ const SEEDS = [1, 2]
 /** Of two fights of each hero. */
 const BY_CHANCE = 3
 /** These still fall to it. Take each out of here once it doesn't. */
-const TOO_DULL: readonly RoomName[] = ["bellChamber", "longTable", "organLoft"]
+const TOO_DULL: readonly RoomName[] = ["longTable", "organLoft"]
 
 const wins = (hall: RoomName, hero: HeroName, seed: number): boolean => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
