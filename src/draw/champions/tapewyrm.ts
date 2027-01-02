@@ -138,6 +138,21 @@ export const tapewyrm = dress("tapewyrm", {
     curls: { on: "head", at: [22, 6], late: 0.25, glass: curls },
   },
   poses: {
+    // It bunches up, and its shears open wide. Its mouth stays where the tape is.
+    "windup trick": {
+      pose: {
+        rag: { wide: -1, tall: -1 },
+        body: { wide: -0.12, tall: 0.07 },
+        tail: { x: 26, turn: -0.7 },
+        lowerFoot: { x: 16 },
+        jaw: { turn: 0.5, y: 8 },
+        shears: { wide: 0.3, turn: -0.95, y: 8 },
+        thimble: { turn: -0.3 },
+        curls: { turn: -0.6 },
+      },
+      steps: 24,
+      ease: overshoot,
+    },
     strike: {
       pose: {
         rag: { wide: -1, tall: -1 },
