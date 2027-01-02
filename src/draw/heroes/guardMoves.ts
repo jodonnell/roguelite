@@ -1,4 +1,5 @@
 import type { Run } from "@/src/sim/state"
+import { bows, KNOCKS_FOR, knocksAtIt, stomping } from "./life/bellguard"
 import {
   type Change,
   type Clock,
@@ -118,60 +119,6 @@ const charging: Change = {
   farLegTurn: 1.1,
 }
 
-/** The sword is behind him, in his other hand. */
-const swordAside: Change = {
-  weaponX: -46,
-  weaponY: -52,
-  weaponTurn: -3.3,
-  farHandX: -46,
-  farHandY: -52,
-}
-const DROPS_AT = 38
-const PUSHES_AT = 62
-
-/**
- * He bows to the room that he has won. The bell goes on when he stops, and he pushes it
- * up. A blow mostly takes the first steps of it, as he has to get up from that.
- */
-const bow = (time: number): Change => {
-  if (time < DROPS_AT) {
-    return {
-      ...swordAside,
-      lean: 0.2,
-      tall: 0.94,
-      bodyTurn: 0.12,
-      helmX: 20,
-      helmY: 8,
-      helmTurn: 0.32,
-      nearHandX: 16,
-      nearHandY: -44,
-    }
-  }
-  if (time < PUSHES_AT) {
-    const since = time - DROPS_AT
-    const rings = Math.max(0, 1 - since / 22)
-    return {
-      ...swordAside,
-      lean: 0.03,
-      bodyY: 6,
-      helmX: -4,
-      helmY: 44,
-      helmTurn: 0.1 + Math.sin(since * 0.75) * rings * 0.26,
-      // So that is how it is. He holds his hand out for a moment, and nothing comes.
-      nearHandX: 58,
-      nearHandY: -40,
-    }
-  }
-  return {
-    ...swordAside,
-    tall: 1.05,
-    helmY: -24,
-    helmTurn: -0.2,
-    nearHandX: 54,
-    nearHandY: -102,
-  }
-}
-
 /** The bell sits loose: it is pressed down as he leaps, and lags behind as he drops. */
 const leaping: Change = { ...MOVES.rising, helmY: 7, helmTurn: -0.08 }
 const dropping = (time: number): Change => ({
@@ -223,7 +170,7 @@ const feet = (run: Run, { stride, time }: Clock): Change => {
   const { isGrounded, vx } = run.hero
   if (!isGrounded) return MOVES.falling(time)
   return Math.abs(vx) > 1
-    ? MOVES.running(stride)
+    ? stomping(stride)
     : { nearLegX: 30, nearLegTurn: -0.3, farLegX: -28, farLegTurn: 0.25 }
 }
 
@@ -261,6 +208,9 @@ export const guardMoves: Pick<
   | "swingOf"
   | "dashing"
   | "proud"
+  | "bored"
+  | "boredSteps"
+  | "running"
   | "rising"
   | "falling"
   | "plungeWindup"
@@ -270,7 +220,10 @@ export const guardMoves: Pick<
 > = {
   swingOf,
   dashing: charging,
-  proud: bow,
+  proud: bows,
+  bored: knocksAtIt,
+  boredSteps: KNOCKS_FOR,
+  running: stomping,
   rising: leaping,
   falling: dropping,
   plungeWindup,
