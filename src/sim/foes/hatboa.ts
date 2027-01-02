@@ -18,9 +18,9 @@ const COMES_WITHIN = 4 * CELL
 const SHUFFLE_SPEED = 1.8
 const IDLE_STEPS = 24
 
-const WINDUP_STEPS = 28
+const WINDUP_STEPS = 44
 /** So long before it springs its aim is settled. */
-const SETTLED_STEPS = 7
+const SETTLED_STEPS = 12
 /** From the rim of its box to the end of its nose. */
 export const LONGEST = 6.2 * CELL
 export const SPRING_SPEED = 46

@@ -44,7 +44,7 @@ describe("the sloshpot", () => {
     playUntil(run, ({ shots }) => shots.length > 0)
     run.rooms[run.at].foes = []
     const near = ({ hero, shots }: Run) =>
-      shots.some(({ x }) => x - hero.x < run.stats.reach + 20)
+      shots.some(({ x }) => x - hero.x < run.stats.reach)
     playUntil(run, near)
     play(run, { right: true, attack: true }, 1)
     playUntil(run, ({ shots }) => shots.length === 0, {}, 20)
