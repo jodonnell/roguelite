@@ -265,7 +265,7 @@ void main() {
   color = held(color, keeps * (1. - gone), body);
   color *= 1. + ${HELD.lips} * uSpan.w * lip * min(1., uHeld * (1. - gone));
   color += waveEdge(vAt) * (tint * .34 + glass.rgb * .9) * glass.a * (1. - .5 * uSpan.w);`
-      : "color = held(color, keeps, body) * (1. + ${HELD.lips} * uSpan.w * lip * min(1., uHeld));"
+      : `color = held(color, keeps, body) * (1. + ${HELD.lips} * uSpan.w * lip * min(1., uHeld));`
   }`
   }
 
