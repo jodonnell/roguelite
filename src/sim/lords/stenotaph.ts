@@ -12,7 +12,7 @@ export const stenotaph = {
     aim: "The Stenotaph jumps at where you are. By then it should be where you were.",
   },
   attacks: {
-    known: ["stamp", "cross", "rule", "stop", "stays", "echo"],
+    known: ["stamp", "cross", "rule", "flop", "stop", "stays", "echo"],
     // An echo of the hero's own words is nothing that he does.
     instead: { stop: "cross", stays: "cross", echo: "cross" },
     ideas: { stop: "stop", stays: "stays" },

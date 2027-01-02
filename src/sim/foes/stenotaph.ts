@@ -14,6 +14,9 @@ import {
 import { opensFor } from "./opening"
 import {
   ATTACKS,
+  FLAT_STEPS,
+  isLying,
+  LIES,
   HOPS_AFTER,
   isDangerous,
   LEAPS_APART,
@@ -30,8 +33,7 @@ import {
   isCaught,
   isWriting,
   setClerk,
-  SWAMPED_STEPS,
-  tipOver,
+  CAUGHT_STEPS,
 } from "./stenotaphMind"
 
 /** What he does one after the other, before he has to catch his breath. */
@@ -55,7 +57,7 @@ type Phase = Readonly<{
   isMemoir?: boolean
 }>
 
-const HEALTH = 2600
+const HEALTH = 2100
 /** So long he writes on without looking up, if nobody comes near. */
 export const WAKE_STEPS = 170
 /** Whoever has gone this far, or strikes, has seen enough. */
@@ -69,11 +71,11 @@ const CAUGHT_SOFT = 2
 const WRITES_WITHIN = 400
 /** Between two things of one row. */
 const LINK_STEPS = 6
-/** So much of his health, lost to blows in a row, is more than he can write down. */
-const SWAMPED_AT = 0.12
-/** So long after a blow he begins to catch up, and so much in each step. */
-const CATCHES_UP = 45
-const WRITES_OFF = 1 / 100
+/** So many blows from one spot, whatever he did, and he falls over on whoever that was. */
+const STAYS_FOR = 4
+/** At his feet is who is as near as this. */
+const AT_HIS_FEET = 250
+const HEIGHT = 262
 
 const PHASES: readonly Phase[] = [
   {
@@ -88,7 +90,7 @@ const PHASES: readonly Phase[] = [
       ["cross", "notes", "reads"],
       ["rule", "notes", "reads"],
     ],
-    breath: 60,
+    breath: 80,
     after: READ_AFTER,
   },
   {
@@ -99,7 +101,7 @@ const PHASES: readonly Phase[] = [
       ["rule", "notes", "stamp"],
       ["cross", "notes", "stamp"],
     ],
-    breath: 80,
+    breath: 95,
     after: HOPS_AFTER,
   },
   {
@@ -110,7 +112,7 @@ const PHASES: readonly Phase[] = [
       ["cross", "stamp", "rule", "stamp"],
       ["rule", "stamp", "cross", "stamp"],
     ],
-    breath: 90,
+    breath: 105,
     after: MEMOIR_AFTER,
     isMemoir: true,
   },
@@ -152,7 +154,7 @@ const crack = (foe: Foe, run: Run) => {
   // Whoever lies awake here is glad if it goes on, and has nothing for one who dawdles.
   if (clerkOf(foe).paged < BRISK_STEPS)
     spillCake(run, foldOf(run), foe.y - foe.height)
-  setClerk(foe, { paged: 0, row: [], did: "", isOfHim: false, behind: 0 })
+  setClerk(foe, { paged: 0, row: [], did: "", isOfHim: false, stays: 0 })
 }
 
 /** What he does next: at first what is new, then any of it, but nothing twice. */
@@ -183,7 +185,25 @@ const sparing = (foe: Foe, next: string) => {
   return next === "rule" ? "cross" : "rule"
 }
 
+const isAtHisFeet = (foe: Foe, { hero }: Run) =>
+  Math.abs(hero.x - foe.x) < AT_HIS_FEET
+
+/** He has had enough of whoever stays there, unless he is between two leaps for his book. */
+const isStoodBy = (foe: Foe, run: Run) => {
+  const { stays, row, last } = clerkOf(foe)
+  const isBetween = PHASES[foe.cracks].isMemoir && row.length > 0
+  const isNew = last !== "flop"
+  return isNew && !isBetween && stays >= STAYS_FOR && isAtHisFeet(foe, run)
+}
+
 const begin = (foe: Foe, run: Run) => {
+  if (isStoodBy(foe, run)) {
+    turnToHero(foe, run)
+    setClerk(foe, { stays: 0, last: "flop", before: clerkOf(foe).last })
+    foe.attack = "flop"
+    setMood(foe, "windup")
+    return
+  }
   const before = clerkOf(foe).row
   const isNew = before.length === 0
   const now = isNew ? choose(foe, run) : before
@@ -219,26 +239,25 @@ const begin = (foe: Foe, run: Run) => {
 
 /** He is through with an attack. He goes on with his row, or has to breathe. */
 const finish = (foe: Foe) => {
-  const isOver = clerkOf(foe).row.length === 0
+  // He has lain there long enough after that.
+  const isOver = foe.attack !== "flop" && clerkOf(foe).row.length === 0
   foe.attack = isOver ? "tired" : "ready"
   setMood(foe, isOver ? "rest" : "idle")
 }
 
-/** He writes down each blow. With enough of them in a row he can't keep up. */
+/** He lies on his face, and nobody is under him. */
+const isFlat = (foe: Foe) =>
+  foe.attack === "flop" && foe.mood === "rest" && clerkOf(foe).hasMissed
+
+/** Counts the blows of whoever doesn't mind what he does. All else is theirs to take. */
 const feel = (foe: Foe, run: Run) => {
-  const { was, behind, unhurt } = clerkOf(foe)
-  const lost = was - foe.health
-  setClerk(foe, { was: foe.health, unhurt: lost > 0 ? 0 : unhurt + 1 })
-  if (isCaught(foe)) return
-  if (lost <= 0) {
-    const late = unhurt > CATCHES_UP ? WRITES_OFF : 0
-    setClerk(foe, { behind: Math.max(0, behind - late) })
-    return
-  }
-  const now = behind + lost / (SWAMPED_AT * HEALTH)
-  setClerk(foe, { behind: now })
-  if (now >= 1 && foe.attack !== "crack")
-    tipOver(foe, run, SWAMPED_STEPS, "swamped")
+  const { was, stays } = clerkOf(foe)
+  const isHit = foe.health < was
+  const isTheirs =
+    isCaught(foe) || isWriting(foe) || isLying(foe) || foe.attack === "tired"
+  const isNear = isAtHisFeet(foe, run)
+  const now = isNear ? stays + (isHit && !isTheirs ? 1 : 0) : 0
+  setClerk(foe, { was: foe.health, stays: now })
 }
 
 /** The whole of a wind-up, as long as it is on this page. */
@@ -285,6 +304,7 @@ const act = (foe: Foe, run: Run) => {
     since: since + 1,
   })
   feel(foe, run)
+  foe.height = isLying(foe) ? LIES.high : HEIGHT
   const next = PHASES.at(foe.cracks + 1)
   const isInAir = foe.mood === "strike" && foe.attack === "stamp"
   if (next && foe.health <= next.from * HEALTH && !isInAir) crack(foe, run)
@@ -307,10 +327,11 @@ const act = (foe: Foe, run: Run) => {
       break
     case "rest":
       if (isCaught(foe)) {
-        if (foe.moodSteps < clerkOf(foe).leans) break
+        if (foe.moodSteps < CAUGHT_STEPS) break
         antic(foe, run, "stands")
       } else if (attack) {
-        if (foe.moodSteps >= attack.restSteps * pace) finish(foe)
+        const rests = isFlat(foe) ? FLAT_STEPS : attack.restSteps * pace
+        if (foe.moodSteps >= rests) finish(foe)
         break
       } else if (foe.moodSteps < breath) break
       foe.attack = "ready"
@@ -325,14 +346,14 @@ const act = (foe: Foe, run: Run) => {
  * an echo of the hero gives him the same blows once more. On his second page he goes off
  * before that, and has to be drawn back to it. On his last one he writes of nobody but
  * himself, and can be had to leap right under his own echo. Whatever of it catches him has
- * him lean right over, and then every blow counts for more. So do enough blows in a row,
- * as he can't write so fast.
+ * him lean right over, and then every blow counts for more. On whoever stays at his feet he
+ * falls flat, and lies there if they step away.
  */
 export const stenotaph: FoeKind = {
   name: "Stenotaph",
   mark: "S",
   width: 208,
-  height: 262,
+  height: HEIGHT,
   health: HEALTH,
   weight: 100,
   touch: 10,
@@ -342,11 +363,10 @@ export const stenotaph: FoeKind = {
   parts: partsOf,
   isHarmless: (foe) => !isDangerous(foe),
   isBodyHarmless: ({ attack }) => attack !== "stamp",
-  softness: (foe) => (isCaught(foe) ? CAUGHT_SOFT : 1),
+  softness: (foe) => (isCaught(foe) || isFlat(foe) ? CAUGHT_SOFT : 1),
   opening(foe) {
-    if (!isCaught(foe)) return null
-    const { leans } = clerkOf(foe)
-    return opensFor(leans - foe.moodSteps, leans)
+    const steps = isCaught(foe) ? CAUGHT_STEPS : isFlat(foe) ? FLAT_STEPS : 0
+    return opensFor(steps - foe.moodSteps, steps)
   },
   act,
 }

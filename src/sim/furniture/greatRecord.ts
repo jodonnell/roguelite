@@ -56,14 +56,16 @@ const readOut = (run: Run, book: Book, { hero, blows, weight, his }: Line) => {
   const harms = his?.harms ?? []
   const by = { piece: "greatRecord" } as const
   const me = boxOf(run.hero)
-  if (isMetBy(blows, me)) hurtHero(run, ECHO_DAMAGE, hero.x, by)
+  const isBetween = isMetBy(blows, me)
+  if (isBetween) hurtHero(run, ECHO_DAMAGE, hero.x, by)
   else if (his && isMetBy(harms, me)) hurtHero(run, HIS_DAMAGE, his.foe.x, by)
   const clerk = clerkIn(run)
   if (!clerk) return
   const word = wordOf(book)
   if (his && isMetBy(harms, boxOf(clerk))) {
     hear(clerk, run, { word: word * OWN_WORD, fromX: his.foe.x, isOwn: true })
-  } else if (isMetBy(blows, boxOf(clerk))) {
+  } else if (!isBetween && isMetBy(blows, boxOf(clerk))) {
+    // A blow that the hero is in the way of never gets to him.
     hear(clerk, run, { word: word * weight, fromX: hero.x, isOwn: false })
   }
 }

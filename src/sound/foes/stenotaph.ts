@@ -17,6 +17,14 @@ const WINDUPS: Sounds = {
     noise(synth, { from: 210, to: 520, ...grind })
     tone(synth, { from: 74, to: 148, attack: 0.34, length: 0.2, loud: 0.36 })
   },
+  /** Stone creaks, farther and farther back. */
+  flop(synth) {
+    for (const [i, after] of [0, 0.2, 0.38].entries()) {
+      const creak = { after, attack: 0.1, length: 0.1, loud: 0.34, q: 3 }
+      noise(synth, { from: 340 - i * 50, to: 180 - i * 20, ...creak })
+    }
+    tone(synth, { from: 130, to: 62, attack: 0.5, length: 0.14, loud: 0.34 })
+  },
   /** Two long strokes of the pen, the second higher. */
   cross(synth) {
     for (const [after, from] of [
@@ -69,6 +77,9 @@ const WINDUPS: Sounds = {
 }
 
 const STRIKES: Sounds = {
+  flop(synth) {
+    noise(synth, { from: 700, to: 200, length: 0.16, loud: 0.34 })
+  },
   /** He drones, as whoever reads out minutes. */
   reads(synth) {
     for (const [i, pitch] of [147, 147, 165, 147, 131].entries()) {
@@ -140,13 +151,9 @@ const ANTICS: Sounds = {
     tone(synth, { from: 165, to: 82, length: 0.5, loud: 0.46 })
     bar(synth, { pitch: 330, after: 0.1, length: 0.6, loud: 0.34 })
   },
-  /** He goes over, and all his sheets go up into the air. */
-  swamped(synth) {
-    ANTICS.caught(synth)
-    for (const [i, after] of [0, 0.07, 0.15, 0.25, 0.38].entries()) {
-      const sheet = { after, attack: 0.03, length: 0.1, loud: 0.28 - i * 0.03 }
-      noise(synth, { from: 1500 + i * 260, to: 3200, q: 1, ...sheet })
-    }
+  flops(synth) {
+    ANTICS.stamps(synth)
+    bar(synth, { pitch: 165, after: 0.04, length: 0.5, loud: 0.3 })
   },
   /** By his own word: the desk bell falls off the desk. */
   "own word"(synth) {

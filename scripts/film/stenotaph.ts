@@ -130,4 +130,5 @@ export const stenotaphFilms: Readonly<Record<string, () => Scene>> = {
   "stenotaph-both": bothLeap,
   "stenotaph-cross": shows("cross"),
   "stenotaph-rule": shows("rule"),
+  "stenotaph-flop": shows("flop"),
 }

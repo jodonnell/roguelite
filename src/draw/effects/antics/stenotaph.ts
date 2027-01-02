@@ -3,7 +3,6 @@ import { type Antics, SAYS } from "./antic"
 
 const INKED = ["#7f96ff", "#dfe6ff"]
 const STONY = ["#a9c6bd", "#e6fff0", "#7f96ff"]
-const PAPER = ["#fff1d6", "#ffe2b4", "#dfe9ff"]
 /** Over the numbers of a blow, which are over his head. */
 const LIFTED = 112
 
@@ -52,13 +51,10 @@ export const stenotaph: Antics = {
     say("I wrote that?", { x: at.x, y: at.y - LIFTED }, SAYS)
     shakeBy(10)
   },
-  // Nobody can write as fast as that.
-  swamped(at, { ring, burst, say, shakeBy }) {
-    ring({ x: at.x, y: at.y + 120 }, 170, INKED, 16)
-    const sheet = { colors: PAPER, vy: -9, speed: 9, size: 34, life: 60 }
-    burst({ x: at.x, y: at.y - 20 }, { count: 9, ...sheet })
-    say("Not so fast!", { x: at.x, y: at.y - LIFTED }, SAYS)
-    shakeBy(10)
+  flops(at, { dust, burst, shakeBy }) {
+    dust(at, { count: 18, speed: 14, size: 38, vy: -1 })
+    burst(at, { count: 8, colors: STONY, vy: -8, speed: 9, size: 22 })
+    shakeBy(18)
   },
   "own word"(at, { ring, burst, glow, say, shakeBy }) {
     glow({ x: at.x, y: at.y + 120 }, 320, "#ffe27a", 18)

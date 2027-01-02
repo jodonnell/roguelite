@@ -9,6 +9,7 @@ export const stenotaph: LordLook<"stenotaph"> = {
     stamp: ["Filed", "rubber stamp"],
     cross: ["Crossed out", "great big X"],
     rule: ["Underlined", "ruled line"],
+    flop: ["Flattened", "toppling gravestone"],
     stop: ["Ended", "full stop"],
     stays: ["Struck out", "crossed-out page"],
     echo: ["Done in", "instant replay"],

@@ -14,12 +14,8 @@ import {
   ruleOf,
   WRITES_STEPS,
 } from "@/src/sim/foes/stenotaphAttacks"
-import {
-  CAUGHT_STEPS,
-  isWriting,
-  setClerk,
-  SWAMPED_STEPS,
-} from "@/src/sim/foes/stenotaphMind"
+import { isWriting, setClerk } from "@/src/sim/foes/stenotaphMind"
+import { isOpen } from "@/src/sim/foes/opening"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hitIn } from "@/src/sim/hits"
@@ -188,22 +184,51 @@ describe("the Stenotaph", () => {
     }
   })
 
-  it("tips over from enough blows in a row, and not from a few", () => {
-    const tips = (every: number) => {
-      const run = facingHim()
-      const foe = him(run)
-      for (let i = 0; i < 12 && foe.attack !== "caught"; i += 1) {
-        hurtFoe(run, foe, stenotaph.health * 0.016, 1, { kind: "swing" })
-        play(run, {}, every)
-      }
-      return foe.attack === "caught"
+  /** Blows from his feet, in the middle of an attack, or as he gives time for them. */
+  const staysThere = (attack: string) => {
+    const run = facingHim()
+    standBy(run, -NEAR)
+    him(run).attack = attack
+    for (let i = 0; i < 8; i += 1) {
+      hurtFoe(run, him(run), 5, 1, { kind: "swing" })
+      play(run, {}, run.freeze + 3)
     }
-    expect(tips(20)).toBe(true)
-    expect(tips(200)).toBe(false)
+    him(run).attack = "ready"
+    setMood(him(run), "idle")
+    playUntil(run, () => him(run).mood === "windup")
+    return run
+  }
+
+  it("falls over on whoever strikes on and on, but not as he is out of breath", () => {
+    expect(him(staysThere("cross")).attack).toBe("flop")
+    expect(him(staysThere("tired")).attack).not.toBe("flop")
   })
 
-  it("leans over for longer if it was his own book", () => {
-    expect(CAUGHT_STEPS).toBeGreaterThan(SWAMPED_STEPS)
+  it("lies flat and open if nobody is under him, and else gets up", () => {
+    const lies = (isUnder: boolean) => {
+      const run = staysThere("cross")
+      const { health } = run.hero
+      playUntil(run, () => him(run).moodSteps > 50)
+      if (!isUnder) standBy(run, -500)
+      playUntil(run, isIn("flop", "rest"))
+      expect(run.hero.health < health).toBe(isUnder)
+      return isOpen(him(run), run)
+    }
+    expect(lies(false)).toBe(true)
+    expect(lies(true)).toBe(false)
+  })
+
+  it("isn't reached by an echo that the hero is in the way of", () => {
+    const run = facingHim()
+    strikeAndGo(run, -NEAR)
+    standBy(run, -NEAR)
+    const { health } = him(run)
+    play(run, {}, 2 * ECHO_STEPS, () => {
+      Object.assign(run.hero, { x: him(run).x - NEAR, vx: 0 })
+      return him(run).mood === "rest"
+    })
+    expect(him(run).health).toBe(health)
+    expect(run.hero.health).toBeLessThan(run.stats.health)
   })
 
   it("hears nothing where he isn't any more", () => {
@@ -247,7 +272,8 @@ describe("the Stenotaph", () => {
     const record = run.rooms[run.at].pieces[0]
     const { book } = record
     if (!book) throw new Error("There is no book")
-    const wide = { left: 0, right: 2000, top: 0, bottom: 1000 }
+    // The hero isn't in the way of it.
+    const wide = { left: 0, right: run.hero.x - 100, top: 0, bottom: 1000 }
     run.hero.safeSteps = 99
     const line = {
       hero: run.hero,

@@ -33,13 +33,12 @@ export type Clerk = Readonly<{
   since: number
   /** What he does now goes into his own memoirs. */
   isOfHim: boolean
-  /** How far behind he is with writing, from blows in a row: at 1 he tips over. */
-  behind: number
-  /** His health in the last step, and steps since a blow took any of it. */
+  /** His health in the last step. */
   was: number
-  unhurt: number
-  /** So long he leans over this time. */
-  leans: number
+  /** So many blows he has had from whoever stands at his feet, whatever he did. */
+  stays: number
+  /** He has fallen flat, and there was nobody under him. */
+  hasMissed: boolean
   /** How many lines he has ruled. */
   lines: number
 }>
@@ -60,10 +59,9 @@ const NOTHING: Clerk = {
   before: "",
   since: 0,
   isOfHim: false,
-  behind: 0,
   was: 0,
-  unhurt: 0,
-  leans: 0,
+  stays: 0,
+  hasMissed: false,
   lines: 0,
 }
 
@@ -97,9 +95,6 @@ export const floorUnder = (grid: Grid, x: number, from: number): number => {
 const DEAF_STEPS = 9
 /** So long he leans right over if his own book has caught him, and each blow does more. */
 export const CAUGHT_STEPS = 160
-/** And so long if it was only too much to write down. */
-export const SWAMPED_STEPS = 100
-
 /** He can't stand up straight then, and hasn't got his pen. */
 export const isCaught = ({ attack }: Foe) => attack === "caught"
 
@@ -109,14 +104,6 @@ export const isWriting = ({ attack }: Foe) => attack === "notes"
 /** He can't be caught then: he only looks up, or turns the page. */
 const isBusy = ({ attack }: Foe) =>
   attack === "" || attack === "wake" || attack === "crack"
-
-/** He tips over, and what he was about to do comes to nothing. */
-export const tipOver = (foe: Foe, run: Run, leans: number, what: string) => {
-  foe.attack = "caught"
-  setMood(foe, "rest")
-  setClerk(foe, { leans, row: [], isOfHim: false, behind: 0 })
-  antic(foe, run, what, { x: foe.x, y: foe.y - foe.height })
-}
 
 type Heard = Readonly<{ word: number; fromX: number; isOwn: boolean }>
 
@@ -129,5 +116,10 @@ export const hear = (foe: Foe, run: Run, { word, fromX, isOwn }: Heard) => {
   // It isn't a blow that he has to write down.
   setClerk(foe, { isTold: false, deaf: DEAF_STEPS, was: foe.health })
   if (foe.health <= 0 || isCaught(foe)) return
-  tipOver(foe, run, CAUGHT_STEPS, isOwn ? "own word" : "caught")
+  // He tips over, and what he was about to do comes to nothing.
+  foe.attack = "caught"
+  setMood(foe, "rest")
+  setClerk(foe, { row: [], isOfHim: false, stays: 0 })
+  const at = { x: foe.x, y: foe.y - foe.height }
+  antic(foe, run, isOwn ? "own word" : "caught", at)
 }

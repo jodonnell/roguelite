@@ -1,6 +1,7 @@
 import { clamp } from "@/src/sim/between"
-import { type Box, boxOf } from "@/src/sim/body"
+import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
+import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import type { Foe, Part } from "./foe"
 import { newIdeas, strokesOf } from "./stenotaphIdeas"
@@ -41,6 +42,16 @@ const RULE_STEPS = 12
 const RULE_HEIGHT = 40
 /** The upper edge of the low line and of the high one, over the floor. */
 const RULED_AT = { low: 62, high: 196 } as const
+
+/* He falls flat on his face, and on whoever stays at his feet. */
+const LEANS_BACK = 56
+const FALLS_IN = 5
+const FLOP_STEPS = 12
+const FLOP_DAMAGE = 24
+/** So far before him he lies then, and so high he is. */
+export const LIES = { far: 245, high: 185 } as const
+/** With nobody to land on, he lies there for so long. */
+export const FLAT_STEPS = 130
 
 /* His minutes, and how he reads them out. */
 /** For so long he takes down all that the hero does. */
@@ -148,6 +159,21 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
     strike: (foe) => foe.moodSteps >= WRITES_STEPS,
   },
+  flop: {
+    windupSteps: LEANS_BACK,
+    isSteady: true,
+    restSteps: 40,
+    strike(foe, run) {
+      if (foe.moodSteps === FALLS_IN) {
+        const { hero } = run
+        const isUnder = overlaps(lyingBox(foe), boxOf(hero))
+        if (isUnder) hurtHero(run, FLOP_DAMAGE, foe.x, { foe })
+        setClerk(foe, { hasMissed: !isUnder })
+        antic(foe, run, "flops", { x: foe.x + foe.facing * 130, y: foe.y })
+      }
+      return foe.moodSteps >= FLOP_STEPS
+    },
+  },
   cross: {
     windupSteps: 60,
     restSteps: 44,
@@ -185,6 +211,18 @@ export const HOPS_AFTER = WRITES_STEPS + STAMP_WINDUP + FLIGHT_STEPS + 4
 export const LEAPS_APART = 255
 export const MEMOIR_AFTER = LEAPS_APART + ON_HIS_HEELS
 
+/** He lies on his face. */
+export const isLying = ({ attack, mood, moodSteps }: Foe) =>
+  attack === "flop" &&
+  (mood === "rest" || (mood === "strike" && moodSteps >= FALLS_IN))
+
+const lyingBox = ({ x, y, facing }: Foe): Box => ({
+  left: facing > 0 ? x : x - LIES.far,
+  right: facing > 0 ? x + LIES.far : x,
+  top: y - LIES.high,
+  bottom: y,
+})
+
 const isLanding = (foe: Foe) =>
   foe.attack === "stamp" && foe.moodSteps >= FLIGHT_STEPS
 
@@ -197,6 +235,7 @@ const hard = (box: Box): Part => ({ box, hurts: true, isHard: true })
 
 /** What hurts beside his body, or instead of it. */
 export const partsOf = (foe: Foe): readonly Part[] => {
+  if (isLying(foe)) return [{ box: lyingBox(foe), hurts: false, isHard: true }]
   if (foe.mood !== "strike") return []
   if (foe.attack === "cross") return crossAt(foe.aimX, foe.aimY).map(hard)
   if (foe.attack === "rule") return [hard(ruledBox(foe))]

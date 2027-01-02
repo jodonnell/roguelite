@@ -9,7 +9,7 @@ import {
   wash,
 } from "../glass/brush"
 import type { Foe } from "@/src/sim/foes/foe"
-import { clerkOf, isCaught } from "@/src/sim/foes/stenotaphMind"
+import { CAUGHT_STEPS, isCaught } from "@/src/sim/foes/stenotaphMind"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { limb, soften } from "../glass/shapes"
@@ -478,7 +478,7 @@ const leanOf = (foe: Foe) => {
   if (!isCaught(foe)) return 0
   const { moodSteps } = foe
   const falls = easeOut(Math.min(1, moodSteps / LEANS_IN))
-  const left = clerkOf(foe).leans - moodSteps
+  const left = CAUGHT_STEPS - moodSteps
   const isUp = Math.max(0, 1 - Math.max(0, left) / GETS_UP_IN)
   const sways = Math.sin(moodSteps * 0.13) * 0.025
   return -(LEANS_BY + sways) * falls * (1 - isUp ** 2)
@@ -537,6 +537,7 @@ export const stenotaph: FoeGlass = {
         "rest tired": mouths.round,
         rest: mouths.flat,
         "rest caught": mouths.round,
+        "rest flop": mouths.round,
       },
     },
     eyes: {
@@ -554,6 +555,7 @@ export const stenotaph: FoeGlass = {
         strike: eyesIn("angry", true),
         rest: eyesIn("tired"),
         "rest caught": eyesIn("dazed"),
+        "rest flop": eyesIn("dazed"),
       },
     },
     specs: {
@@ -637,6 +639,29 @@ export const stenotaph: FoeGlass = {
         farFoot: { y: 6 },
       },
       steps: 6,
+    },
+    // He leans back as far as a stone can, and a little farther.
+    "windup flop": {
+      pose: {
+        ...arms([-2.9, -2.6], [-2.9, -2.6], LEVEL),
+        all: { turn: -0.42, tall: 0.05 },
+      },
+      steps: 26,
+      ease: creep,
+    },
+    "strike flop": {
+      pose: {
+        ...arms(OVERHEAD, OVERHEAD, LEVEL),
+        all: { turn: Math.PI / 2, y: -92 },
+      },
+      steps: 5,
+    },
+    "rest flop": {
+      pose: {
+        ...arms([-1.4, -1.2], [-1.4, -1.2], LEVEL),
+        all: { turn: Math.PI / 2, y: -92 },
+      },
+      steps: 8,
     },
     "windup cross": {
       pose: {
