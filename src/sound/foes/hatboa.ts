@@ -13,16 +13,16 @@ export const hatboa: Partial<FoeVoice> = {
     pop(synth, { pitch: 300, loud: 0.3 })
     // It draws itself together, and a hiss comes out under the lid.
     breath(synth, {
-      from: 1400,
-      to: 4200,
+      from: 1100,
+      to: 2400,
       attack: 0.36,
       length: 0.1,
-      loud: 0.4,
+      loud: 0.14,
     })
     for (const [i, after] of beats(5, 0.4, 1.4).entries()) {
       const from = 330 + i * 90
       const turn = { after, attack: 0.02, length: 0.05 }
-      squeak(synth, { from, to: from * 1.3, loud: 0.16, ...turn })
+      squeak(synth, { from, to: from * 1.3, loud: 0.5, ...turn })
     }
   },
   strike(synth) {
