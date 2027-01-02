@@ -93,6 +93,7 @@ import { createOdd } from "./quirks/odd"
 import { LAST_PART, lordFor } from "./parts"
 import { seedRandom } from "./random"
 import { introduce, replaceClosed, thinOut } from "./newcomers"
+import { swarm } from "./swarms"
 import { createRoom } from "./room"
 import { type RoomName, rooms } from "./rooms"
 import { placeHigh } from "./secrets/high/lay"
@@ -329,6 +330,7 @@ export const startRun = ({
   }
   // After the crowning, as some of the others stay away from a champion.
   introduce(keeper, inside, almanac)
+  for (const room of inside) swarm(room)
   const inOneGo = isFirst ? IN_ONE_GO : []
   sendMore(
     court,

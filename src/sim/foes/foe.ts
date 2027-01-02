@@ -222,6 +222,8 @@ export type FoeKind = Readonly<{
   }> | null
   /** What it leaves behind when it falls. */
   gold: number
+  /** So many of them are where one is drawn: see `swarms.ts`. */
+  swarm?: number
   /** The doors are shut while one lives, and the run is won when the last falls. */
   isBoss?: boolean
   /** Its hall is a secret: the run goes on when it falls. */

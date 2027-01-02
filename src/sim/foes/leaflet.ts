@@ -1,9 +1,9 @@
-import { boxOf, overlaps } from "@/src/sim/body"
+import { boxOf, isLedgeAhead, overlaps } from "@/src/sim/body"
 import { stingFoe } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
-import type { Foe, FoeKind } from "./foe"
+import { type Foe, type FoeKind, wayToHero } from "./foe"
 import { leapAtHero } from "./leap"
 
 /** It burns for so long, and hardly waits any more. */
@@ -64,36 +64,57 @@ const burn = (foe: Foe, run: Run): boolean => {
 }
 
 const leap = leapAtHero({
-  noticesWithin: 900,
-  idleSteps: 24,
-  windupSteps: 42,
-  restSteps: 26,
-  up: 14.5,
-  across: 9,
-  flightSteps: 24,
+  noticesWithin: 420,
+  idleSteps: 40,
+  windupSteps: 44,
+  restSteps: 40,
+  up: 13,
+  across: 8,
+  flightSteps: 22,
 })
 
+/** In between it skips after the hero, a little every so many steps, as fleas do. */
+const SKIPS_EVERY = 22
+const SKIP = { up: 7, across: 3.4 } as const
+const COMES_FROM = 900
+/** So near they mill about. */
+const MILLS_WITHIN = 130
+
+const skip = (foe: Foe, run: Run) => {
+  const { x, distance } = wayToHero(foe, run)
+  if (!foe.isGrounded || foe.mood !== "idle") return
+  // Each of a heap has a beat of its own.
+  if ((run.step + foe.id * 7) % SKIPS_EVERY !== 0) return
+  const isComing = Math.abs(x) > MILLS_WITHIN && distance < COMES_FROM
+  const to = isComing ? Math.sign(x) : (foe.id + run.step) % 2 ? 1 : -1
+  const ahead = to < 0 ? -1 : 1
+  foe.vy = -SKIP.up
+  if (!isLedgeAhead(foe, run.rooms[run.at].grid, ahead))
+    foe.vx = ahead * SKIP.across
+}
+
 /**
- * A few loose pages that skip about. What an omnibus leaves behind. Fire sets
- * them alight: then they hop wildly from one to the next and leave flames where they
- * were, until they are ashes.
+ * Loose pages, each no larger than a hand, that come in heaps and skip about. One blow
+ * is enough for as many as it meets. Fire sets them alight: then they hop wildly from
+ * one to the next and leave flames where they were, until they are ashes.
  */
 export const leaflet: FoeKind = {
   name: "Leaflet",
   mark: "l",
-  width: 50,
-  height: 46,
-  health: 9,
-  weight: 0.6,
-  touch: 7,
-  gold: 3,
-  // Loose pages come in heaps.
-  goesWith: ["leaflet", "biter", "fortywink", "puddlewick"],
+  width: 36,
+  height: 36,
+  health: 5,
+  weight: 0.5,
+  touch: 6,
+  gold: 1,
+  swarm: 5,
+  goesWith: ["biter", "lumbago", "hushpuppet", "fortywink", "puddlewick"],
   bestWith: ["puddlewick"],
   act(foe, run) {
     if (burn(foe, run)) return
     const { mood } = foe
     leap(foe, run)
+    skip(foe, run)
     if (foe.alight === 0 || mood !== "windup" || foe.mood !== "strike") return
     launch(run, { ...SCORCH, gravity: 0, x: foe.x, y: foe.y, vx: 0, vy: 0 })
   },
