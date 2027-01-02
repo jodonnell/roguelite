@@ -27,8 +27,7 @@
 ## What else changed
 - Old Cornerstone is 1.12 times as large as a plain one, not 1.15, so that he fits under six cells.
 - In `twinTowers` the second goat stood in the stone at its new size. The low house there is a row higher now, and a test checks every room.
-- Its warning was 6 dB louder than those of others, so its two lines in `levels.ts` are lower.
-- Only its horns and hooves hurt, and only while they come down. Its back harms nobody.
+- Its warning is as loud as those of others. Only its horns and hooves hurt, and only while they come down. Its back harms nobody.
 
 ## To know
 - **Frames are 4.2% slower with two of them**, close to the limit of 5%. With four, more than any room has, they were 8 to 10% slower before the last savings. I had no graphics card.
@@ -36,4 +35,5 @@
 - Commit 5d4099dff doesn't compile without the one after it: I cut those two apart wrongly. 8ce60e77f moved two foes in `twinTowers`, and the one after it undoes that.
 - `told` has just about doubled. It counts the light around a foe as its outline: without the lights it is 56% before and 77% now. The two strips show those numbers, in a larger frame and with more pictures than the tool draws.
 - Outside of my job: in `unhurt1.test.ts`, the Foxglove's way out of `mendingRoom` takes 46 s of processor time, also without my work. In a full run that can pass the limit of 60 s, as it did for me once. I left it.
+- Also outside: `isFree` in `court.ts` looks a hair outside a box whose left side is exactly at a cell's edge. So no champion comes right at a wall.
 - Nobody has played this by hand or heard its sound.
