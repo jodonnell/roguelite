@@ -123,6 +123,20 @@ const stand = (
   ),
 })
 
+const JOINTS = LEGS.flatMap((leg) => [leg, `${leg}Shin`, `${leg}Hoof`])
+
+/** How its legs move from a pose that it is in, for its trunk and hooves to be there. */
+const legsTo = (
+  from: ReturnType<typeof stand>,
+  trunk: Trunk,
+  feet?: Parameters<typeof stand>[1],
+): Bends => {
+  const to = stand(trunk, feet)
+  return Object.fromEntries(
+    JOINTS.map((name) => [name, { turn: to[name].turn - from[name].turn }]),
+  )
+}
+
 /* Its glass. */
 
 /** The upper half of a leg: a drum of a column, and round where it hangs. */
@@ -247,17 +261,31 @@ const hoof = (wide: number, light: number): Glass => [
   },
 ]
 
+/** The two behind have no edge of light: so one sees which are in front. */
+const isFar = (leg: Leg) => leg.startsWith("far")
+
 /** All of a leg. */
 const legParts = (
   leg: Leg,
   wide: number,
   light: number,
 ): FoeGlass["parts"] => ({
-  [leg]: { on: "trunk", at: HANGS[leg], glass: thigh(wide, light) },
-  [`${leg}Shin`]: { on: leg, at: [0, THIGH], glass: shin(wide - 3, light) },
+  [leg]: {
+    on: "trunk",
+    at: HANGS[leg],
+    isInner: isFar(leg),
+    glass: thigh(wide, light),
+  },
+  [`${leg}Shin`]: {
+    on: leg,
+    at: [0, THIGH],
+    isInner: true,
+    glass: shin(wide - 3, light),
+  },
   [`${leg}Hoof`]: {
     on: `${leg}Shin`,
     at: [0, SHIN],
+    isInner: isFar(leg),
     glass: hoof(wide - 1, light),
   },
 })
@@ -313,9 +341,9 @@ const smear = (from: number, to: number): Glass => {
           .toReversed()
           .flatMap((way, i) => sweepAt(way, inner(1 - i / 8))),
       ],
-      colors: [HORN],
-      light: 1.35,
-      outer: 3,
+      colors: ["#a9a6ee"],
+      light: 1.2,
+      outer: 0,
       painted: {
         deep: "#7a78d0",
         high: HORN_HIGH,
@@ -324,7 +352,7 @@ const smear = (from: number, to: number): Glass => {
           line(
             ways.slice(1 + i * 2).flatMap((way) => sweepAt(way, part)),
             5,
-            { paint: "#ffffff", strength: 0.8 },
+            { paint: "#eef0ff", strength: 0.75 },
           ),
         ),
       },
@@ -422,8 +450,8 @@ const faceOf = (foe: Foe): Face => {
 const trunks = {
   low: { x: -14, y: 20, turn: 0.1 },
   up: { x: 52, y: -2, turn: -1.16 },
-  further: { x: 50, y: -2, turn: -1.26 },
-  signs: { x: 58, y: -3, turn: -1.3 },
+  further: { x: 58, y: -3, turn: -1.42 },
+  signs: { x: 60, y: -4, turn: -1.34 },
   lands: { x: -5, y: 2, turn: 0.2 },
   over: { x: 6, y: -58, turn: 0.52 },
   stuck: { x: -10, y: 4, turn: 0.22 },
@@ -461,6 +489,15 @@ const SIGNS = {
   brow: { y: 7 },
   nearEar: { turn: -0.3 },
 }
+
+/** Where it stands while it pulls. */
+const stuckFeet = {
+  nearHind: -104,
+  farHind: -66,
+  nearFront: 56,
+  farFront: 12,
+}
+const stuckPose = stand(trunks.stuck, stuckFeet)
 
 type Stirs = NonNullable<FoeGlass["stirs"]>
 
@@ -512,17 +549,10 @@ const walks: Stirs = ({ foe, time, walked, ahead }) => {
       return [leg, [STANDS[leg] + reach * (part - 0.5), -up * 17]]
     }),
   ) as Partial<Record<Leg, Spot>>
-  const pose = stand(trunk, feet)
-  const legs = Object.fromEntries(
-    LEGS.flatMap((leg) => [leg, `${leg}Shin`, `${leg}Hoof`]).map((name) => [
-      name,
-      { turn: pose[name].turn - idlePose[name].turn },
-    ]),
-  )
   const chews = looksUp > 0.05 || back > 0 ? 0 : 1
   const flick = Math.max(0, Math.sin(time * 0.043)) ** 16
   return {
-    ...legs,
+    ...legsTo(idlePose, trunk, feet),
     trunk,
     body: { tall: breath * 0.014 + sighs * -0.03 },
     neck: {
@@ -556,7 +586,7 @@ const strains: Stirs = ({ foe }) => {
   const isUp = smoothFrom(when.isUp - 8, when.isUp, moodSteps)
   const sway = Math.sin(moodSteps * 0.33) * isUp
   const shake = Math.sin(moodSteps * 1.7) * isUp * 0.012
-  const swells = smoothFrom(when.isUp, when.signs, moodSteps) * 0.05
+  const swells = smoothFrom(when.isUp, when.signs, moodSteps) * 0.09
   return {
     body: { wide: swells * 0.4, tall: swells },
     trunk: { turn: shake },
@@ -584,19 +614,17 @@ const pulls: Stirs = ({ foe: { moodSteps } }): ReturnType<Stirs> => {
   const tug = part < 0.5 ? Math.sin((part / 0.5) * Math.PI) ** 0.6 : 0
   const pant = part >= 0.5 ? Math.sin(((part - 0.5) / 0.5) * Math.PI * 4) : 0
   const shiver = tug * Math.sin(moodSteps * 1.6)
+  const trunk = { x: -tug * 24 + shiver, y: tug * 13, turn: -tug * 0.05 }
+  const { x, y, turn } = trunks.stuck
+  const pulled = { x: x + trunk.x, y: y + trunk.y, turn: turn + trunk.turn }
   return {
-    trunk: { x: -tug * 20 + shiver, y: tug * 10, turn: -tug * 0.05 },
+    ...legsTo(stuckPose, pulled, stuckFeet),
+    trunk,
     neck: { turn: -tug * 0.14, x: tug * 9 },
     head: { turn: tug * 0.16, x: tug * 7 },
     body: { tall: pant * 0.03 - tug * 0.03 },
     jaw: { turn: pant * 0.12 - tug * 0.2 },
     tongue: { tall: pant * 0.1 },
-    nearHind: { turn: -tug * 0.42 },
-    farHind: { turn: -tug * 0.42 },
-    nearHindShin: { turn: tug * 0.34 },
-    farHindShin: { turn: tug * 0.34 },
-    nearHindHoof: { turn: tug * 0.13 },
-    farHindHoof: { turn: tug * 0.13 },
     brow: { y: tug * 4 },
     tail: { turn: tug * 0.7 },
   }
@@ -631,11 +659,12 @@ export const buttress: FoeGlass = {
   gives: 0.3,
   parts: {
     smear: {
+      isInner: true,
       isLost: true,
       looks: {
         idle: smear(-1.75, -0.8),
-        high: smear(-1.4, -0.3),
-        low: smear(-0.85, 0.12),
+        high: smear(-1.25, -0.3),
+        low: smear(-0.66, 0.12),
       },
       wears({ mood, moodSteps }) {
         if (mood !== "strike" || moodSteps < LANDS - 6) return undefined
@@ -709,6 +738,7 @@ export const buttress: FoeGlass = {
     ...legParts("nearHind", 21, 1.02),
     ...legParts("nearFront", 21, 1.06),
     neck: {
+      isInner: true,
       on: "trunk",
       at: [116, -46],
       glass: [
@@ -735,6 +765,7 @@ export const buttress: FoeGlass = {
       ],
     },
     moss: {
+      isInner: true,
       on: "body",
       glass: [
         {
@@ -772,7 +803,7 @@ export const buttress: FoeGlass = {
       ],
     },
     head: { nods: 0.05, on: "neck", at: [29, -26], late: 0.06, points: 0 },
-    farHorn: { on: "head", at: [20, -22], glass: horn(0.86) },
+    farHorn: { on: "head", at: [20, -22], isInner: true, glass: horn(0.86) },
     puff: {
       on: "head",
       at: [60, 34],
@@ -784,6 +815,7 @@ export const buttress: FoeGlass = {
     },
     farEar: {
       on: "head",
+      isInner: true,
       at: [36, -24],
       late: 0.35,
       points: 0,
@@ -797,23 +829,18 @@ export const buttress: FoeGlass = {
         },
       ],
     },
-    mouth: {
+    jaw: {
+      isInner: true,
       on: "head",
-      at: [18, 34],
+      at: [2, 30],
       glass: [
         {
-          points: [-16, -10, 32, 2, 34, 14, 8, 20, -12, 8],
+          points: [-2, -18, 46, -8, 46, 16, 14, 14, -4, 4],
           colors: [NIGHT],
           light: 0.4,
           outer: 2,
           painted: {},
         },
-      ],
-    },
-    jaw: {
-      on: "head",
-      at: [2, 30],
-      glass: [
         {
           points: [
             -14, -8, 8, 0, 48, 12, 52, 21, 42, 31, 20, 30, -4, 18, -16, 4,
@@ -826,6 +853,7 @@ export const buttress: FoeGlass = {
       ],
     },
     beard: {
+      isInner: true,
       on: "jaw",
       at: [26, 24],
       late: 0.6,
@@ -852,6 +880,7 @@ export const buttress: FoeGlass = {
       ],
     },
     tongue: {
+      isInner: true,
       on: "head",
       at: [34, 44],
       late: 0.4,
@@ -903,6 +932,7 @@ export const buttress: FoeGlass = {
       ],
     },
     eyes: {
+      isInner: true,
       on: "head",
       blinks: true,
       wears: faceOf,
@@ -917,6 +947,7 @@ export const buttress: FoeGlass = {
       },
     },
     brow: {
+      isInner: true,
       on: "head",
       at: [10, -14],
       glass: [
@@ -933,6 +964,7 @@ export const buttress: FoeGlass = {
       ],
     },
     nearEar: {
+      isInner: true,
       on: "head",
       at: [-22, -12],
       late: 0.35,
@@ -1063,12 +1095,7 @@ export const buttress: FoeGlass = {
         {
           after: 12,
           pose: {
-            ...stand(trunks.stuck, {
-              nearHind: -104,
-              farHind: -66,
-              nearFront: 56,
-              farFront: 12,
-            }),
+            ...stuckPose,
             neck: { turn: 0.95, x: -6, y: 8 },
             head: { turn: 0.9 },
             jaw: { turn: 0.3 },
@@ -1096,6 +1123,5 @@ export const buttress: FoeGlass = {
   },
   acts: (foe) => (isAgain(foe) ? "again" : foe.attack),
   stirs: (moment) => STIRS[moment.foe.mood](moment),
-  glow: { color: "#4a5ab0", floor: "#a8c0ff" },
   splinters: [STONE, STONE_HIGH, HORN, MOSS, JOINT],
 }
