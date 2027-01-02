@@ -137,6 +137,33 @@ export const magpieLife = weighed(() => {
         pose.helmX += flare * 6
       }
       pose.capeTurn += pulse(sinceTurn, 9) * 0.5
+      if (doing === "grab" || doing === "look") {
+        // It goes off its back foot for it, and its tail keeps it from falling over.
+        const at = hero.moveSteps
+        const snap = pulse(at, 8)
+        pose.tall += snap * 0.1
+        pose.helmX += snap * 9
+        pose.farLegX -= snap * 20
+        pose.farLegY -= snap * 9
+        pose.farLegTurn += snap * 0.9
+        pose.capeTurn += snap * 0.9 + hop(at, 9, 17) * 0.5
+        // Is there anything in it? First with the one eye, then with the other.
+        pose.helmTurn += hop(at, 10, 24) * 0.2
+        pose.bodyY += hop(at, 7, 20) * 5
+      }
+      const { knack } = hero
+      if (knack?.of === "magpie" && hero.move === "free") {
+        // The other wing goes back as far as this one goes out.
+        const { steps } = knack.lastThrow
+        const thrown = pulse(steps, 13)
+        pose.tall += thrown * 0.05
+        pose.farHandY -= thrown * 16
+        pose.farWeaponTurn += thrown * 0.5
+        pose.farLegY -= thrown * 7
+        pose.farLegTurn += thrown * 0.6
+        pose.helmTurn += thrown * 0.12 - hop(steps, 6, 18) * 0.12
+        pose.capeTurn += thrown * 0.8
+      }
       if (doing === "idle" || doing === "bored") {
         const at = time % FLICKS_EVERY
         pose.capeTurn += hop(at, 0, 9) * 0.55 + hop(at, 11, 19) * 0.4
