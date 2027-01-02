@@ -290,7 +290,7 @@ const legParts = (
   [`${leg}Hoof`]: {
     on: `${leg}Shin`,
     at: [0, SHIN],
-    isInner: isFar(leg),
+    isInner: true,
     glass: hoof(wide - 1, light),
   },
 })
@@ -713,6 +713,7 @@ export const buttress: FoeGlass = {
     ...legParts("farHind", 17, 0.8),
     ...legParts("farFront", 17, 0.8),
     tail: {
+      isInner: true,
       on: "trunk",
       at: [-34, -48],
       late: 0.4,
