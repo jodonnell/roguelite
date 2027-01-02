@@ -137,6 +137,8 @@ const FAR_DOWN = 1000
 const FLOOR = 16 * CELL
 
 const SHIVER_STEPS = 14
+/** The glow of a note that can be knocked out of the floor. */
+const RINGS = "#ffe08a"
 
 export const organShotGlass = [groan, squeal, puff, quaver]
 
@@ -187,7 +189,10 @@ export const organShots = {
     }
   },
   quaver(glow) {
-    const note = shotGlass(quaver, glow)
+    const falling = shotGlass(quaver, glow)
+    // Once it stands in the floor it harms nobody, and isn't red any more.
+    const standing = shotGlass(quaver, RINGS)
+    const note = new Container({ children: [falling, standing] })
     const thread = new Graphics()
       .rect(-1.5, -200, 3, 200)
       .fill({ color: "#ffe9c9", alpha: 0.7 })
@@ -199,8 +204,11 @@ export const organShots = {
     const view = new Container({ children: [way, thread, note] })
     return {
       view,
-      draw({ waits = 0, y, height, endsAt = FLOOR }, age) {
+      draw({ waits = 0, y, height, endsAt = FLOOR, isDown, lasts }, age) {
         const left = waits - age
+        falling.visible = !isDown
+        standing.visible = !!isDown
+        note.alpha = isDown && lasts ? Math.min(1, (lasts - age) / 20) : 1
         const isHanging = left > 0
         way.visible = isHanging
         thread.visible = isHanging
