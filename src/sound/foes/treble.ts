@@ -190,17 +190,6 @@ export const treble: Partial<FoeVoice> = {
       length: 0.3,
       loud: 0.07,
     }),
-  antics: {
-    // Struck before she had her breath back.
-    gasps: (synth) =>
-      pipe(synth, {
-        from: 523,
-        to: 349,
-        attack: 0.02,
-        length: 0.2,
-        loud: 0.13,
-      }),
-  },
   hit(synth) {
     bar(synth, { pitch: vary(587, 0.03), length: 0.2, loud: 0.34 })
     noise(synth, { from: 1100, length: 0.05, loud: 0.17 })

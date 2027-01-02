@@ -108,12 +108,10 @@ describe("a sting", () => {
   it("does little to a lord whom blows hardly reach, and more once they do", () => {
     const closed = [
       stung("hundredwight", { mood: "idle", attack: "ready" }),
-      stung("huffkin", { mood: "idle", attack: "" }),
       stung("stenotaph", { mood: "idle", attack: "ready" }),
     ]
     const open = [
       stung("hundredwight", { mood: "rest", attack: "over" }),
-      stung("huffkin", { mood: "rest", attack: "gust" }),
       stung("stenotaph", { mood: "rest", attack: "caught" }),
     ]
     closed.forEach((taken, i) => {

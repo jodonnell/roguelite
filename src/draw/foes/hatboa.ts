@@ -1,4 +1,4 @@
-import { isHung, limpOf, neckOf } from "@/src/sim/foes/hatboa"
+import { isHung, limpOf, neckOf, RIM as RIM_UP } from "@/src/sim/foes/hatboa"
 import {
   along,
   alongLines,
@@ -19,17 +19,19 @@ type Stirs = NonNullable<FoeGlass["stirs"]>
 const DOWN = "#d23c86"
 const DOWN_LIGHT = "#ffc4b4"
 const DOWN_DEEP = "#4a1278"
-const TEAL = "#0c5f78"
-const TEAL_LIGHT = "#7cecc8"
-const TEAL_DEEP = "#14145c"
-const CREAM = "#dca464"
+const PLUM = "#9a2a86"
+const PLUM_LIGHT = "#ff9ac0"
+const PLUM_DEEP = "#2c0c5c"
+const CREAM = "#f0c084"
+const CREAM_LIGHT = "#fff4d0"
+const CREAM_DEEP = "#8a3a6a"
 const RIBBON = "#ffb23a"
 const RIBBON_DEEP = "#8a3a4a"
 const NIGHT = "#150a28"
 
-const SCALE = 0.6
+const SCALE = 0.72
 /** The rim of the box, from which its neck comes. */
-const RIM = -93
+const RIM = -RIM_UP / SCALE
 /** How long the neck is painted. It is stretched to be as long as it has to. */
 const NECK = 520
 const HEAD_BACK = 50
@@ -189,7 +191,24 @@ const face = ({ look, isRaging = false, gapes = 0 }: Face): Glass => {
 }
 
 /** It hangs out over the rim, and has laid its chin on the floor. */
-const slump = [18, RIM - 4, 58, RIM - 12, 96, -76, 112, -48, 146, -33, 204, -34]
+const slump = [
+  18,
+  RIM - 2,
+  60,
+  RIM - 16,
+  98,
+  RIM + 20,
+  110,
+  RIM + 90,
+  112,
+  -84,
+  134,
+  -42,
+  176,
+  -32,
+  236,
+  -34,
+]
 
 const bow = (way: 1 | -1): Shape => ({
   points: [0, -2, way * 16, -20, way * 38, -18, way * 36, 6, way * 14, 8],
@@ -205,7 +224,7 @@ const bow = (way: 1 | -1): Shape => ({
 })
 
 /** Where its head lies then. */
-const CHIN = [212, -42] as const
+const CHIN = [238, -48] as const
 /** What there is of it only when it lies about. */
 const HIDDEN = {
   neck: { wide: -1 },
@@ -213,9 +232,77 @@ const HIDDEN = {
   chin: { wide: -1, tall: -1 },
 }
 
-/** A boa that has moved into a hatbox, and looks down on nobody from there. */
+/** Round, as a hat is: what is nearest to us hangs lowest. Its lid stands out a little. */
+const hatbox = (
+  half: number,
+  top: number,
+  bottom: number,
+  isStriped: boolean,
+): Shape[] => {
+  const colors = isStriped ? [PLUM, CREAM] : [CREAM]
+  const [deep, high] = isStriped
+    ? [PLUM_DEEP, PLUM_LIGHT]
+    : [CREAM_DEEP, CREAM_LIGHT]
+  const curve = (y: number, wide = half) => [
+    [-wide, y - 9],
+    [-wide * 0.5, y - 2],
+    [0, y],
+    [wide * 0.5, y - 2],
+    [wide, y - 9],
+  ]
+  return [
+    {
+      points: [...curve(top), ...curve(bottom, half - 3).toReversed()].flat(),
+      colors,
+      isSharp: true,
+      light: 1.1,
+      outer: 6,
+      inner: 3,
+      cut: isStriped
+        ? alongLines(
+            ...[-0.6, -0.2, 0.2, 0.6].map((part) => [
+              part * half,
+              top - 30,
+              part * half,
+              bottom + 20,
+            ]),
+          )
+        : undefined,
+      painted: {
+        deep,
+        high,
+        round: 30,
+        hatch: 0.12,
+        grain: Math.PI / 2,
+        strokes: [
+          wash([-half, top + 8, 0, top + 18, half, top + 8], 12, 0.5),
+          wash([half - 9, top, half - 9, bottom - 12], 14, 0.4),
+        ],
+      },
+    },
+    // The rim of its lid.
+    {
+      points: [
+        ...curve(top + 2, half + 6),
+        ...curve(top + 18, half + 6).toReversed(),
+      ].flat(),
+      colors: [isStriped ? RIBBON : PLUM],
+      isSharp: true,
+      light: 1.2,
+      outer: 5,
+      painted: {
+        deep: isStriped ? RIBBON_DEEP : PLUM_DEEP,
+        high: isStriped ? "#fff0a8" : PLUM_LIGHT,
+        round: 8,
+      },
+    },
+  ]
+}
+
+/** A boa that has moved into the top of a tower of hatboxes, to be taller than anybody. */
 export const hatboa: FoeGlass = {
   scale: SCALE,
+  gives: 0.4,
   parts: {
     neck: { at: [0, RIM], glass: neck },
     head: {
@@ -227,49 +314,11 @@ export const hatboa: FoeGlass = {
         rest: face({ look: "tired", gapes: 7 }),
       },
     },
+    base: { glass: hatbox(75, -92, 0, true) },
+    middle: { glass: hatbox(60, -173, -90, false) },
     box: {
       glass: [
-        {
-          // Round, as a hat is: what is nearest to us hangs lowest.
-          points: [
-            -76, -90, -38, -84, 0, -82, 38, -84, 76, -90, 72, -12, 40, -3, 0, 0,
-            -40, -3, -72, -12,
-          ],
-          colors: [TEAL, CREAM],
-          isSharp: true,
-          light: 1.08,
-          outer: 6,
-          inner: 3,
-          cut: alongLines(
-            [-46, -130, -44, 10],
-            [-16, -130, -15, 10],
-            [16, -130, 15, 10],
-            [46, -130, 44, 10],
-          ),
-          painted: {
-            deep: TEAL_DEEP,
-            high: TEAL_LIGHT,
-            round: 30,
-            hatch: 0.12,
-            grain: Math.PI / 2,
-            strokes: [
-              // The lid throws its shadow on it.
-              wash([-70, -80, 0, -72, 70, -80], 14, 0.6),
-              wash([-66, -74, -68, -44, -64, -16], 16, 0.5),
-              wash([66, -74, 68, -44, 64, -16], 12, 0.35),
-              // A band of gilt paper, and a little crown for each stripe.
-              line([-70, -24, -38, -15, 0, -12, 38, -15, 70, -24], 3.4, {
-                width: [3.4],
-                paint: "#ffd060",
-              }),
-              ...[-59, -30, 0, 30, 59].map((x) =>
-                spot(round(x, -44 + Math.cos(x / 50) * 4, 5, 7), "#ffd060", {
-                  strength: 0.85,
-                }),
-              ),
-            ],
-          },
-        },
+        ...hatbox(69, RIM + 3, -171, true),
         // The dark in it, right under its lid.
         {
           points: [
@@ -322,16 +371,29 @@ export const hatboa: FoeGlass = {
     },
     slump: {
       glass: [
-        boa(slump, 27, 9, [
-          [40, -160, 70, -80],
-          [70, -80, 140, -84],
-          [150, -80, 144, 10],
+        boa(slump, 27, 15, [
+          [50, RIM - 60, 74, RIM + 40],
+          [60, RIM + 70, 160, RIM + 66],
+          [60, -90, 160, -94],
+          [170, -80, 164, 10],
         ]),
       ],
     },
     chin: {
       at: [0, RIM],
       glass: face({ look: "dazed", gapes: 9 }),
+    },
+    // The end of it that there was no room for.
+    tail: {
+      at: [-41, RIM + 4],
+      late: 0.35,
+      points: 2,
+      glass: [
+        boa([10, -4, -8, -6, -15, 18, -14, 50, -19, 76], 13, 7, [
+          [-50, 24, 10, 30],
+          [-60, 58, 10, 54],
+        ]),
+      ],
     },
     lid: {
       at: [-78, RIM + 2],
@@ -341,12 +403,12 @@ export const hatboa: FoeGlass = {
             0, 0, 6, -30, 40, -40, 78, -42, 116, -40, 150, -30, 156, 0, 120, 6,
             78, 8, 36, 6,
           ],
-          colors: [TEAL],
+          colors: [PLUM],
           light: 1.14,
           outer: 6,
           painted: {
-            deep: TEAL_DEEP,
-            high: TEAL_LIGHT,
+            deep: PLUM_DEEP,
+            high: PLUM_LIGHT,
             round: 18,
             hatch: 0.1,
             strokes: [
@@ -368,7 +430,7 @@ export const hatboa: FoeGlass = {
     bow: {
       on: "lid",
       at: [78, -42],
-      hops: 0.3,
+      hops: 0.1,
       glass: [
         bow(-1),
         bow(1),
@@ -384,7 +446,12 @@ export const hatboa: FoeGlass = {
   },
   poses: {
     idle: {
-      pose: { ...HIDDEN, head: { y: 46 }, lid: { y: -20 } },
+      pose: {
+        ...HIDDEN,
+        head: { y: 46 },
+        lid: { y: -5 },
+        bow: { tall: -0.4 },
+      },
       steps: 6,
     },
     // Up it comes, with its lid on, to see who that was.
@@ -393,8 +460,10 @@ export const hatboa: FoeGlass = {
         ...HIDDEN,
         head: { y: -18 },
         gap: { tall: -1, wide: -1 },
-        box: { tall: -0.14, wide: 0.08 },
-        lid: { y: -54, turn: -0.2 },
+        middle: { x: -6 },
+        box: { x: -3 },
+        lid: { y: -40, turn: -0.06 },
+        bow: { tall: -0.4 },
       },
       steps: 10,
       ease: overshoot,
@@ -404,7 +473,8 @@ export const hatboa: FoeGlass = {
       pose: {
         ...HIDDEN,
         gap: { tall: -1, wide: -1 },
-        box: { tall: -0.12, wide: 0.07 },
+        middle: { x: 7 },
+        box: { x: -4 },
       },
       steps: 3,
     },
@@ -423,7 +493,7 @@ export const hatboa: FoeGlass = {
         neck: { turn, wide: long / NECK, tall: -0.12 },
         head: { x, y, turn: turn * 0.35 },
         // So far back that it sees who it is after.
-        lid: { x: x + 12, y: y - 36, wide: -0.2, tall: -0.2, turn: -0.12 },
+        lid: { x: x + 12, y: y - 24, wide: -0.2, tall: -0.2, turn: -0.12 },
       }
     }
     const limp = limpOf(foe)
@@ -441,19 +511,20 @@ export const hatboa: FoeGlass = {
     }
     if (mood === "windup") return { head: { x: Math.sin(time * 1.4) * 3 } }
     // It lifts its lid a little more now and then, and shuffles along on its bottom.
-    const looks = Math.max(0, Math.sin(time * 0.045) - 0.2)
-    const breath = Math.sin(time * 0.06)
-    const rocks = ahead === 0 ? 0 : Math.sin(walked * 0.16) * 0.05
+    const looks = Math.max(0, Math.sin(time * 0.045) - 0.4)
+    /** The higher up a box is, the more it sways. */
+    const sway =
+      Math.sin(time * 0.04) * 3 +
+      (ahead === 0 ? 0 : Math.sin(walked * 0.12) * 9)
     return {
-      box: { tall: breath * 0.02, wide: -breath * 0.015 },
-      lid: {
-        y: -looks * 13 - breath * 1.6,
-        turn: -looks * 0.13 + breath * 0.012,
-      },
-      gap: { tall: looks * 0.25 },
-      all: { turn: rocks * 1.5 },
+      middle: { x: sway * 0.5 },
+      box: { x: sway },
+      head: { x: sway },
+      gap: { x: sway },
+      tail: { x: sway, turn: -sway * 0.02 },
+      lid: { x: sway * 1.2, y: -looks * 5, turn: -looks * 0.05 },
     }
   },
   glow: { color: "#b8568a", floor: "#ffb0a8" },
-  splinters: [DOWN, TEAL, CREAM, RIBBON, DOWN_LIGHT],
+  splinters: [DOWN, PLUM, CREAM, RIBBON, DOWN_LIGHT],
 }

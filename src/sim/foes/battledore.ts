@@ -24,11 +24,13 @@ const SERVE_SPEED = 7.6
 /** With each return it hits harder. */
 const FASTER = 1.8
 const DAMAGE = 15
+/** So far before it the chick is as it is hit. */
+const ARM = 58
 /** It takes so long to be ready for a return, and longer after each. */
 const READY_STEPS = 14
 const TIRED_BY = 11
 /** It hits the chick when that is this near. */
-const REACH = 92
+const REACH = 112
 const FETCH_SPEED = 6.5
 const FETCHES_WITHIN = 46
 /** It waits a little before it goes for the chick, so that one can get there first. */
@@ -71,14 +73,14 @@ const swat = (foe: Foe, run: Run, chick?: Shot) => {
       size: 38,
       damage: DAMAGE,
       gravity: 0,
-      x: foe.x + foe.facing * 44,
+      x: foe.x + foe.facing * ARM,
       y: foe.y - foe.height / 2 + 19,
       vx,
       vy,
       by: foe.id,
     })
   }
-  const at = { x: foe.x + foe.facing * 44, y: foe.y - foe.height / 2 }
+  const at = { x: foe.x + foe.facing * ARM, y: foe.y - foe.height / 2 }
   run.events.push({ type: "antic", foe: "battledore", what: "swats", ...at })
 }
 
@@ -110,15 +112,15 @@ const fetch = (foe: Foe, run: Run, chick: Shot) => {
 export const battledore: FoeKind = {
   name: "Battledore",
   mark: "q",
-  width: 84,
-  height: 112,
+  width: 112,
+  height: 150,
   health: 30,
   weight: 1,
   touch: 10,
   flies: true,
   gold: 13,
   // Somebody to hit with the chick, on the way back, or to hit it to.
-  goesWith: ["battledore", "candleback", "leaflet", "buttress"],
+  goesWith: ["battledore", "fortywink", "lonesole"],
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === "missed" ? 1.5 : 1,
   act(foe, run) {

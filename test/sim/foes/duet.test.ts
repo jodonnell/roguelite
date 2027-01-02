@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
-import { type Foe, setMood } from "@/src/sim/foes/foe"
+import type { Foe } from "@/src/sim/foes/foe"
 import { huffkin } from "@/src/sim/foes/huffkin"
 import { treble } from "@/src/sim/foes/treble"
 import { CELL } from "@/src/sim/grid"
@@ -14,6 +14,7 @@ import {
   inFight,
   isReady,
   isUnhurt,
+  makeUp,
   MIDDLE,
   pairOf,
   placeHero,
@@ -60,7 +61,10 @@ describe("the pair", () => {
   const listen = (run: Run, steps: number) => {
     const begun: string[] = []
     const last = new Map<Foe, string>()
+    const were = run.rooms[run.at].foes.map(({ health }) => health)
     watch(run, steps, () => {
+      // Their brawls don't wear them out here.
+      run.rooms[run.at].foes.forEach((foe, i) => (foe.health = were[i]))
       for (const foe of run.rooms[run.at].foes) {
         const now = `${foe.mood} ${foe.attack}`
         if (foe.mood === "windup" && last.get(foe) !== now) {
@@ -109,7 +113,7 @@ describe("the pair", () => {
 
   it("learns to shoot her up once they are weakened", () => {
     const run = inFight()
-    for (const foe of pairOf(run)) foe.health *= 0.6
+    makeUp(run)
     const begun = listen(run, 5000)
     expect(begun).toContain("treble skylark")
     expect(begun).toContain("treble dive")
@@ -117,13 +121,27 @@ describe("the pair", () => {
 
   it("has him join in with her scale then, and else only one strikes", () => {
     const run = inFight(3)
-    for (const foe of pairOf(run)) foe.health *= 0.6
+    makeUp(run)
     watch(run, 6000, () => {
       const [one, other] = pairOf(run)
       if (one.mood === "strike" && other.mood === "strike") {
         expect([one.attack, "scale"]).toContain(other.attack)
       }
     })
+  })
+
+  it("takes the hero in the middle then", () => {
+    const run = inFight()
+    makeUp(run)
+    const isBetween = () => {
+      const [one, other] = pairOf(run)
+      return (one.x - run.hero.x) * (other.x - run.hero.x) < 0
+    }
+    Object.assign(run.hero, { x: MIDDLE })
+    let between = 0
+    watch(run, 2000, () => (between += isBetween() ? 1 : 0))
+    // He runs past the hero now and then, and she has to follow.
+    expect(between).toBeGreaterThan(400)
   })
 
   /** What a blow of ten takes from him while he does this. */
@@ -135,55 +153,28 @@ describe("the pair", () => {
     return huffkin.health - bellows.health
   }
 
-  it("feels each blow, but only in full once it is out of breath", () => {
-    for (const mood of ["idle", "windup", "strike"] as const) {
+  it("feels each blow in full, whatever it does", () => {
+    for (const mood of ["idle", "windup", "strike", "rest"] as const) {
       const lost = lose(mood, mood === "idle" ? "ready" : "puffs")
-      expect(lost, mood).toBeGreaterThan(0)
-      expect(lost, mood).toBeLessThan(5)
+      expect(lost, mood).toBeGreaterThanOrEqual(10)
     }
-    expect(lose("rest")).toBeGreaterThanOrEqual(10)
-    expect(lose("rest", "quarrel")).toBeGreaterThanOrEqual(10)
   })
 
-  it("tells which blows were muffled", () => {
-    const isTold = (mood: Foe["mood"]) => {
-      const run = inFight()
-      const bellows = get(run, "huffkin")
-      Object.assign(bellows, { mood, attack: "puffs" })
-      hurtFoe(run, bellows, 10, 1, { kind: "swing" })
-      return run.events.some(
-        (event) => event.type === "foeHit" && event.isMuffled,
-      )
-    }
-    expect(isTold("windup")).toBe(true)
-    expect(isTold("rest")).toBe(false)
+  it("feels more of it on the floor, or in a brawl", () => {
+    const usual = lose("rest")
+    expect(lose("rest", "quarrel")).toBeGreaterThan(usual)
+    expect(lose("rest", "flat")).toBeGreaterThan(usual)
   })
 
-  /** How long this one rests from its attack, if it is struck so often meanwhile. */
-  const restsFor = (kind: "huffkin" | "treble", blows: number) => {
+  it("pants after every few attacks, both at once", () => {
     const run = inFight()
-    const foe = begin(run, kind, kind === "huffkin" ? "puffs" : "scale")
-    setMood(foe, "rest")
-    let steps = 0
-    watch(run, 600, () => {
-      if (foe.mood !== "rest") return
-      steps += 1
-      if (steps % 16 === 0 && steps / 16 <= blows) {
-        hurtFoe(run, foe, 1, 1, { kind: "swing" })
-      }
+    let pants = 0
+    watch(run, 2400, () => {
+      const isBoth = pairOf(run).every(({ mood }) => mood === "rest")
+      pants += isBoth ? 1 : 0
     })
-    return steps
-  }
-
-  it.each(["huffkin", "treble"] as const)(
-    "can't catch its breath while it is struck: %s",
-    (kind) => {
-      const alone = restsFor(kind, 0)
-      expect(restsFor(kind, 4)).toBeGreaterThan(1.3 * alone)
-      // But nobody keeps it down for good.
-      expect(restsFor(kind, 99)).toBeLessThan(3.5 * alone)
-    },
-  )
+    expect(pants).toBeGreaterThan(200)
+  })
 
   it("covers the one that is out of breath with an attack of its own", () => {
     const run = inFight()
@@ -219,18 +210,27 @@ describe("the pair", () => {
 })
 
 describe("Huffkin", () => {
-  it("barges to the wall, and is dazed there", () => {
+  it("barges past the hero, and comes to a halt close behind it", () => {
     const run = inFight()
     const bellows = begin(run, "huffkin", "barge")
-    placeHero(run, 8 * CELL)
+    placeHero(run, 10 * CELL)
+    watch(run, 300, () => {}, {})
+    expect(bellows.x).toBeLessThan(run.hero.x)
+    expect(run.hero.x - bellows.x).toBeLessThan(8 * CELL)
+  })
+
+  it("is stopped by the wall", () => {
+    const run = inFight()
+    const bellows = begin(run, "huffkin", "barge")
+    placeHero(run, 3 * CELL)
     watch(run, 300, () => {}, {})
     expect(boxOf(bellows).left).toBeLessThan(2 * CELL)
   })
 
   it("barges once at first, and back again once they are weakened", () => {
-    const barges = (health: number) => {
+    const barges = (isRoused: boolean) => {
       const run = inFight()
-      for (const foe of pairOf(run)) foe.health *= health
+      if (isRoused) makeUp(run)
       const bellows = begin(run, "huffkin", "barge")
       get(run, "treble").x = 28 * CELL
       placeHero(run, 14 * CELL)
@@ -245,8 +245,8 @@ describe("Huffkin", () => {
       })
       return count
     }
-    expect(barges(1)).toBe(1)
-    expect(barges(0.6)).toBe(2)
+    expect(barges(false)).toBe(1)
+    expect(barges(true)).toBe(2)
   })
 
   it("can be jumped over as he barges", () => {
@@ -275,20 +275,20 @@ describe("Huffkin", () => {
     expect(bellows.x).toBeGreaterThan(pipe.x)
   })
 
-  it("puffs dust that a swing bursts", () => {
+  it("puffs dust that a swing sends back", () => {
     const run = inFight()
     begin(run, "huffkin", "puffs", 20 * CELL)
     placeHero(run, 10 * CELL)
     playUntil(run, ({ shots }) => shots.length > 0)
     run.hero.facing = 1
-    let burst = 0
+    let sent = 0
     for (let i = 0; i < 300; i += 1) {
       const { shots, hero, stats } = run
       const isNear = shots.some(({ x }) => x - hero.x < stats.reach + 60)
       const events = play(run, { attack: isNear && i % 2 === 0 }, 1)
-      burst += events.filter(({ type }) => type === "burst").length
+      sent += events.filter(({ type }) => type === "sentBack").length
     }
-    expect(burst).toBe(3)
+    expect(sent).toBeGreaterThan(0)
     expect(isUnhurt(run)).toBe(true)
   })
 })
@@ -344,22 +344,49 @@ describe("Dame Treble", () => {
     expect([rising, rising.toReversed()]).toContainEqual(places)
   })
 
-  it("sings it once more, into the gaps of the first time", () => {
+  it("has each note stand in the floor for a while, and then it is gone", () => {
     const run = inFight()
-    const pipe = begin(run, "treble", "scale")
+    begin(run, "treble", "scale")
     playUntil(run, ({ shots }) => shots.length > 0)
-    const first = [...run.shots]
-    const second = new Set<number>()
-    watch(run, 250, () => {
-      for (const shot of run.shots)
-        if (!first.includes(shot)) second.add(shot.x)
+    const count = run.shots.length
+    let most = 0
+    watch(run, 600, () => {
+      const standing = run.shots.filter(({ y, vy }) => y === FLOOR && vy === 0)
+      most = Math.max(most, standing.length)
     })
-    expect(second.size).toBeGreaterThanOrEqual(first.length - 1)
-    for (const x of second) {
-      const apart = Math.min(...first.map((note) => Math.abs(note.x - x)))
-      expect(apart).toBeGreaterThan(first[0].width)
-    }
-    expect(pipe.attack).toBe("scale")
+    expect(most).toBe(count)
+    expect(run.shots).toHaveLength(0)
+  })
+
+  it("harms nobody with a note that only stands there", () => {
+    const run = inFight()
+    begin(run, "treble", "scale")
+    get(run, "huffkin").x = 28 * CELL
+    watch(run, 200)
+    const [note] = run.shots
+    placeHero(run, note.x)
+    play(run, {}, 5)
+    expect(isUnhurt(run)).toBe(true)
+  })
+
+  it("has a note that is knocked out of the floor fly at the nearest of them", () => {
+    const run = inFight()
+    const pipe = begin(run, "treble", "scale", 16 * CELL)
+    get(run, "huffkin").x = 28 * CELL
+    const isStanding = () =>
+      run.shots.every(({ y, vy }) => y === FLOOR && vy === 0)
+    watch(run, 60)
+    placeHero(run, 2 * CELL)
+    playUntil(run, () => {
+      run.hero.safeSteps = 100
+      return run.shots.length > 0 && isStanding()
+    })
+    const [note] = run.shots.toSorted((a, b) => a.x - b.x).slice(1)
+    placeHero(run, note.x - 1.5 * CELL)
+    run.hero.facing = 1
+    const { health } = pipe
+    playUntil(run, () => pipe.health < health, { attack: true }, 60)
+    expect(pipe.health).toBeLessThan(health)
   })
 
   it("lets one who steps aside between the two rows go unhurt", () => {

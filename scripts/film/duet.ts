@@ -1,31 +1,70 @@
+import { hurtFoe } from "@/src/sim/hurt"
 import { NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
-import { setMood } from "@/src/sim/foes/foe"
+import type { Run } from "@/src/sim/state"
+import { CELL } from "@/src/sim/grid"
 import {
   begin,
+  get,
   inFight,
+  makeUp,
   MIDDLE,
   placeHero,
 } from "../../test/sim/foes/duetStage"
 import type { Scene } from "./scenes"
 import { gameOf } from "./stage"
 
-/** He is out of breath, and the hero goes on for as long as that lasts. */
-const gasps = (): Scene => {
+const scene = (
+  run: Run,
+  steps: number,
+  press: (at: number) => Partial<typeof NO_INPUT> = () => ({}),
+): Scene => ({
+  game: gameOf(run),
+  steps,
+  step: (_, at) => stepRun(run, { ...NO_INPUT, ...press(at) }),
+})
+
+/** He barges at the hero, who jumps, and she is right behind. */
+const brawl = () => {
   const run = inFight()
-  const bellows = begin(run, "huffkin", "puffs")
-  setMood(bellows, "rest")
-  placeHero(run, MIDDLE - 130)
+  begin(run, "huffkin", "barge", MIDDLE + 5 * CELL)
+  Object.assign(get(run, "treble"), { x: MIDDLE - 4 * CELL, facing: 1 })
+  placeHero(run, MIDDLE)
   run.hero.facing = 1
-  return {
-    game: gameOf(run),
-    steps: 130,
-    step: (_, at) =>
-      stepRun(run, { ...NO_INPUT, attack: at < 100 && at % 16 < 3 }),
-  }
+  return scene(run, 290, (at) => ({
+    jump: at > 58 && at < 84,
+    right: at > 64 && at < 110,
+  }))
 }
 
-/** Huffkin and Dame Treble, as they come first. */
+const knockedOver = (kind: "huffkin" | "treble") => () => {
+  const run = inFight()
+  const foe = begin(run, kind, kind === "huffkin" ? "puffs" : "scale")
+  placeHero(run, MIDDLE - 150)
+  run.hero.facing = 1
+  return scene(run, 190, (at) => {
+    if (at === 20) hurtFoe(run, foe, 200, 1, { kind: "swing" })
+    return { attack: at > 50 && at < 120 && at % 16 < 3 }
+  })
+}
+
+/** Her notes stand in the floor, and the hero knocks them out as it runs. */
+const notes = () => {
+  const run = inFight()
+  makeUp(run)
+  begin(run, "treble", "scale", MIDDLE)
+  placeHero(run, MIDDLE - 7 * CELL)
+  run.hero.facing = 1
+  return scene(run, 330, (at) => ({
+    right: at > 150 && at < 200,
+    attack: at > 150 && at % 20 < 3,
+  }))
+}
+
+/** What the fight with Huffkin and Dame Treble is made of. */
 export const duetFilms: Readonly<Record<string, () => Scene>> = {
-  "duet-gasps": gasps,
+  "duet-brawl": brawl,
+  "duet-flat-huffkin": knockedOver("huffkin"),
+  "duet-flat-treble": knockedOver("treble"),
+  "duet-notes": notes,
 }

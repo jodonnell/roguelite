@@ -22,7 +22,7 @@ const STANDS_STEPS = 12
 /** With so many strides it is time for a leap. */
 const LEAP_EVERY = 5
 /** So far aside of the hero each of them lands then. */
-const APART = 2.6 * CELL
+const APART = 3 * CELL
 /** One alone is quicker, but out of breath after a few hops. */
 const ALONE = { lift: 18, windup: 32, hops: 3, rest: 80 } as const
 /** It has to be so far up for that. */
@@ -153,9 +153,9 @@ const tangle = (foe: Foe, run: Run) => {
 export const lonesole: Champion = {
   name: "Left and Right",
   greeting: "Left. Right. Left. Was that somebody?",
-  size: 1.45,
+  size: 1.1,
   crown: 46,
-  health: 5,
+  health: 3.7,
   chances: 8,
   gold: 60,
   isTwo: true,
