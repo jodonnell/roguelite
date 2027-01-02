@@ -1,10 +1,16 @@
 import { boxOf } from "@/src/sim/body"
 import { spreadOf } from "@/src/sim/foes/crumbailiff"
-import { type Foe, setMood, turnToHero, wayToHero } from "@/src/sim/foes/foe"
+import {
+  type Foe,
+  type Part,
+  setMood,
+  turnToHero,
+  wayToHero,
+} from "@/src/sim/foes/foe"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
-import { type Champion, type Reign, TRICK, noticesFrom } from "./champion"
+import { type Champion, type Reign, HAIL, TRICK, noticesFrom } from "./champion"
 import { dazeLord, softWhenDazed } from "./daze"
 
 const IDLE_STEPS = 26
@@ -29,6 +35,19 @@ const STRAY_SPEED = 20
 const FLAT_STEPS = 125
 const OUT = "out"
 const HOME = "home"
+
+/** With its arms open it is so much wider, and can be hit there. */
+const ARMS = 56
+
+const armsOf = ({ x, y, width, height }: Foe): Part => ({
+  box: {
+    left: x - width / 2 - ARMS,
+    right: x + width / 2 + ARMS,
+    top: y - height,
+    bottom: y - height * 0.3,
+  },
+  hurts: false,
+})
 
 const gridOf = ({ rooms, at }: Run) => rooms[at].grid
 
@@ -115,11 +134,16 @@ export const crumbailiff: Champion = {
   traits: {
     parts(foe) {
       const { mood, attack, aimX, aimY, reign } = foe
+      if (attack === HAIL) return [armsOf(foe)]
       if (mood !== "strike" || attack !== TRICK || !reign) return spreadOf(foe)
       const half = reign.dough / 2
       const across = { left: aimX - half, right: aimX + half }
       const box = { ...across, top: aimY - reign.dough, bottom: aimY }
-      return [{ box, hurts: !isStray(foe), isHard: true }, ...spreadOf(foe)]
+      return [
+        { box, hurts: !isStray(foe), isHard: true },
+        ...spreadOf(foe),
+        ...(foe.solo === HOME ? [armsOf(foe)] : []),
+      ]
     },
     softness: softWhenDazed,
     onHit() {},
