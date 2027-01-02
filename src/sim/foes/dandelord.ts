@@ -18,7 +18,8 @@ const ACCELERATION = 0.05
 /** It comes so near to the hero, and no nearer: it has its dignity. */
 const ASIDE = 250
 const NOTICES = 900
-const PUFFS_FROM = 7 * CELL
+/** Its seeds get that far, and hardly farther. */
+const PUFFS_FROM = 10.5 * CELL
 const IDLE_STEPS = 50
 const PREEN = "preen"
 const SHED = "shed"
