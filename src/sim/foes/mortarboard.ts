@@ -9,7 +9,7 @@ const HEIGHT = 128
 const FARTHEST = 14 * CELL
 /** Whoever is as near as this is under its arc. */
 export const NEAREST = 2.5 * CELL
-const IDLE_STEPS = 40
+const IDLE_STEPS = 16
 /** Its pestle grinds down, is hauled all the way up, and hangs there. */
 export const HAULS_AT = 14
 export const HANGS_AT = 36
@@ -18,7 +18,7 @@ export const WINDUP_STEPS = 54
 export const THUDS = 3
 const STRIKE_STEPS = 16
 /** It is empty for so long, and its cap has to come down again. */
-const REST_STEPS = 84
+const REST_STEPS = 64
 
 /** What stands up out of it, and leans back: its pestle with the cap, which flies up later. */
 const PESTLE = { stands: 45, up: 105, aside: 40, back: 105 }
@@ -100,7 +100,7 @@ export const mortarboard: FoeKind = {
   mark: "µ",
   width: WIDTH,
   height: HEIGHT,
-  health: 26,
+  health: 30,
   // It is of stone, and stands where it was put.
   weight: 5,
   touch: 9,

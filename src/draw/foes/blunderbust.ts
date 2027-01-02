@@ -480,7 +480,7 @@ export const blunderbust: FoeGlass = {
       ease: overshoot,
       next: [
         {
-          after: 64,
+          after: 46,
           pose: {
             nearCheek: flat,
             farCheek: flat,
@@ -538,7 +538,7 @@ export const blunderbust: FoeGlass = {
         wreath: { turn: shake * 0.03 },
       }
     }
-    if (mood === "rest" && moodSteps < 64) {
+    if (mood === "rest" && moodSteps < 46) {
       // His head goes round, and so does all that is left in it.
       return {
         head: {

@@ -404,7 +404,7 @@ export const mortarboard: FoeGlass = {
         },
         // And puts all of that right again.
         {
-          after: 64,
+          after: 46,
           pose: { pestle: { y: -12 }, cap: { y: -6 } },
           steps: 16,
           ease: swingOver,

@@ -14,7 +14,7 @@ import {
 const WIDTH = 126
 const HEIGHT = 150
 const FARTHEST = 14 * CELL
-const IDLE_STEPS = 40
+const IDLE_STEPS = 16
 /** It looks for a marble, fills its cheeks until they are as wide as itself, and holds that. */
 export const FILLS_AT = 12
 export const FULL_AT = 38
@@ -25,7 +25,7 @@ export const WINDUP_STEPS = 58
 export const SPITS = 2
 const STRIKE_STEPS = 16
 /** It has lost another one, and looks after it. */
-const REST_STEPS = 84
+const REST_STEPS = 64
 
 const MARBLE = { size: 58, damage: 15, gravity: 0 }
 const SPEED = 8

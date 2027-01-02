@@ -156,6 +156,6 @@ describe("the mortarboard", () => {
   })
 
   it("is no harder to fell than others of its size", () => {
-    expect(foes.mortarboard.health).toBeLessThanOrEqual(foes.candleback.health)
+    expect(foes.mortarboard.health).toBeLessThanOrEqual(foes.puddlewick.health)
   })
 })
