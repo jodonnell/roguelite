@@ -6,6 +6,7 @@
  *   npm run sheets heroes foes      only these, of heroes, foes, folk, things, rooms,
  *                                   play, pages and scenes, which show what finds do
  *   npm run sheets motion biter     how common foes move, in strips from a real fight
+ *   npm run sheets hunter           each attack of the hunter, in a strip of its own
  *   npm run sheets rooms jarPantry  only what has this in its name
  *   npm run sheets rooms spikeWell part3  the same, as it is in that part of the castle
  *
@@ -28,6 +29,7 @@ const kinds = [
   "heroes",
   "foes",
   "motion",
+  "hunter",
   "folk",
   "things",
   "rooms",

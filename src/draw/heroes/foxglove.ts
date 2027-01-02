@@ -156,14 +156,21 @@ const throwing = (across: number, along: number): Change => ({
 })
 /** What a large light does to her. */
 const kicked: Change = {
-  lean: -0.2,
-  bodyX: -8,
-  bodyTurn: -0.12,
-  ...hold(30, -86, -0.3),
-  farHandX: -62,
-  farHandY: -104,
+  lean: -0.28,
+  bodyX: -10,
+  bodyTurn: -0.14,
+  helmTurn: 0.08,
+  ...hold(36, -92, -0.42),
+  farHandX: -66,
+  farHandY: -112,
+  // It nearly has her off her feet.
+  nearLegX: 30,
+  nearLegY: -6,
+  nearLegTurn: -0.6,
+  farLegX: -22,
+  farLegTurn: -0.2,
 }
-const KICK_STEPS = 9
+const KICK_STEPS = 12
 
 /** How she throws light, unless it goes straight ahead: that is a blow as any. */
 const casting: Moves["knack"] = (run, { time }) => {

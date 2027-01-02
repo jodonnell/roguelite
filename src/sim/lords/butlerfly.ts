@@ -6,14 +6,15 @@ export const butlerfly = {
   madeOf: "cloth",
   pocket: "ribbon",
   gossip: {
-    fear: "The Butlerfly? Dropping something. He never has. Hit him often enough, and he will.",
+    fear: "The Butlerfly? Dropping something. He never has. Let him clap his dome on nobody, and he will.",
     worth:
       "The Butlerfly never spent a tip. He never got one either, but he kept the saucer.",
-    aim: "The Butlerfly? Keep at him, and his tower falls on his head. And his tray: hit it back. He will, too.",
+    aim: "The Butlerfly? Get out from under his dome, and his tower falls on his head. And his tray: hit it back. He will, too.",
   },
   attacks: {
     known: [
       "cloche",
+      "lid",
       "napkin",
       "china",
       "tray",

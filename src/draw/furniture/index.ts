@@ -1,3 +1,4 @@
+import { onChimney } from "../secrets/chimney"
 import type { FurnitureName } from "@/src/sim/furniture"
 import { aunt } from "./aunt"
 import { bedsheet } from "./bedsheet"
@@ -36,6 +37,14 @@ import { tableForTwo } from "./tableForTwo"
 import { fullCup, saucer } from "./fullCup"
 import { fallingStar } from "./fallingStar"
 import { farRoof } from "./farRoof"
+import { lumpyMat } from "./lumpyMat"
+import { mothWick } from "./mothWick"
+import { lostSteps } from "./lostSteps"
+import { hungPurse } from "./hungPurse"
+import { stillBird } from "./stillBird"
+import { smallPrint } from "./smallPrint"
+import { pushyBooks } from "./pushyBooks"
+import { restlessLid } from "./restlessLid"
 import { fullStop } from "./fullStop"
 import { looseThread } from "./looseThread"
 import { signHere } from "./signHere"
@@ -173,13 +182,13 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   supperHatch,
   tallboy,
   tornBook,
-  dizzyAunt,
+  dizzyAunt: onChimney(dizzyAunt),
   frontRow,
   fullCup,
-  guestClock,
+  guestClock: onChimney(guestClock),
   hatTree,
   heightMarks,
-  porthole,
+  porthole: onChimney(porthole),
   saucer,
   shadowJar,
   shyPot,
@@ -207,7 +216,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   warmBed,
   eyePortrait,
   creaker,
-  crookedPicture,
+  crookedPicture: onChimney(crookedPicture, 1.14),
   oldCarp,
   deepBasin,
   coldHearth,
@@ -275,7 +284,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   rose,
   sand,
   sealedDoor,
-  shyShutters,
+  shyShutters: onChimney(shyShutters),
   sleepyDrum,
   saw,
   spool,
@@ -284,7 +293,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   strayKey,
   stuckDrawer,
   suds,
-  tellingWindow,
+  tellingWindow: onChimney(tellingWindow, 1.36),
   testament,
   thinWall,
   supperBell,
@@ -314,6 +323,14 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   windChime,
   fallingStar,
   farRoof,
+  lumpyMat,
+  mothWick,
+  lostSteps,
+  hungPurse,
+  stillBird,
+  smallPrint,
+  pushyBooks,
+  restlessLid,
   fullStop,
   looseThread,
   signHere,

@@ -1,11 +1,10 @@
 import { Container, Graphics } from "pixi.js"
-import { ALARM_REACH, RINGS, TICKS } from "@/src/sim/foes/insomniarchNight"
+import { RINGS } from "@/src/sim/foes/insomniarchNight"
 import { line, ring, spot, wash } from "../glass/brush"
 import { lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { limb, soften } from "../glass/shapes"
-import { DANGER } from "../danger/hot"
 import { SCALE, type ShotView, shotGlass } from "./shotView"
 
 const WOOL = { deep: "#6a5ac0", high: "#fffdf2", round: 15 }
@@ -157,40 +156,24 @@ export const insomniarchShots = {
     const view = new Container({ children: [rings, face] })
     return {
       view,
-      draw({ isDown, isEcho, isFriendly, height }, age) {
+      draw({ isEcho, isFriendly }, age) {
         rings.clear()
         face.scale.set(SCALE * 1.1)
-        if (!isDown || isFriendly) {
+        if (!isEcho || isFriendly) {
           face.rotation = age * 0.24
           face.y = 0
           return
         }
-        if (isEcho) {
-          const since = age - TICKS
-          face.rotation = Math.sin(age * 2.4) * 0.24
-          face.y = -Math.abs(Math.sin(age * 0.9)) * 12
-          const loud = 1 - since / RINGS
-          for (const i of [0, 1, 2]) {
-            const part = ((since * 0.035 + i / 3) % 1) * loud
-            rings
-              .circle(0, 0, 40 + part * 190)
-              .stroke({ color: "#ffd878", width: 6, alpha: (1 - part) * loud })
-          }
-          return
+        // It only rings by now, and hurts nobody.
+        face.rotation = Math.sin(age * 2.4) * 0.24
+        face.y = -Math.abs(Math.sin(age * 0.9)) * 12
+        const loud = Math.max(0, 1 - age / RINGS)
+        for (const i of [0, 1, 2]) {
+          const part = ((age * 0.035 + i / 3) % 1) * loud
+          rings
+            .circle(0, 0, 40 + part * 190)
+            .stroke({ color: "#ffd878", width: 6, alpha: (1 - part) * loud })
         }
-        // It ticks, and holds its breath before it goes off.
-        const left = (TICKS - age) / TICKS
-        const beat = age % 14 < 4 ? 1 : 0
-        face.rotation =
-          (age % 28 < 14 ? 1 : -1) * 0.1 * beat +
-          (left < 0.25 ? Math.sin(age * 2.2) * 0.1 : 0)
-        face.y = 0
-        const near = 1 - left
-        rings
-          .ellipse(0, height / 2, ALARM_REACH, 16)
-          .stroke({ color: "#1a0a2c", width: 10, alpha: near })
-          .ellipse(0, height / 2, ALARM_REACH, 16)
-          .stroke({ color: DANGER, width: 5, alpha: 0.25 + near * 0.75 })
       },
     }
   },

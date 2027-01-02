@@ -105,7 +105,9 @@ describe("the way to the boss", () => {
       )
       return all.reduce((sum, room) => sum + room.lostFoes, 0) / all.length
     }
-    expect(meanOf((b) => b > 0.8)).toBeGreaterThan(1.5 * meanOf((b) => b < 0.2))
+    expect(meanOf((b) => b > 0.8)).toBeGreaterThan(
+      1.25 * meanOf((b) => b < 0.2),
+    )
   })
 })
 

@@ -22,12 +22,13 @@ export type TrapFigure = Readonly<{
 
 /** How high up the ceiling is over a place, as what hangs has to hang from it. */
 type Ceiling = (x: number, y: number) => number
+type IsStone = (x: number, y: number) => boolean
 
 /** How a kind of trap looks. */
 export type TrapLook = Readonly<{
   /** Painted ahead, while the hero is a door away. */
   glasses: readonly Glass[]
-  create: (trap: Trap, ceiling: Ceiling) => TrapFigure
+  create: (trap: Trap, ceiling: Ceiling, isStone: IsStone) => TrapFigure
   /** What flies from it when it is struck or strikes. */
   splinters: readonly string[]
 }>

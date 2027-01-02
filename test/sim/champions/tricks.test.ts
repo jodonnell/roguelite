@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest"
+import { champions } from "@/src/sim/champions"
 import { CELL } from "@/src/sim/grid"
 import { dodges } from "../dodger"
 import type { Foe } from "@/src/sim/foes/foe"
 import { hurtFoe } from "@/src/sim/hurt"
-import { STEPS_PER_SECOND } from "@/src/sim/pace"
-import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { sendHome } from "@/src/sim/stepFoes"
 import { play, playUntil } from "../play"
@@ -96,30 +95,31 @@ describe("Sir Hardback", () => {
 })
 
 describe("Old Cornerstone", () => {
-  it("comes back from the wall", () => {
+  it("comes down three times, and never turns meanwhile", () => {
     const { run, foe } = meet("buttress")
     untilTrick(run, foe)
     run.hero.safeSteps = 1e6
     const ways: number[] = []
     while (foe.mood !== "rest") {
       if (isAt(foe, "strike")() && foe.moodSteps === 2) ways.push(foe.facing)
-      // No stone lies in its way.
-      run.shots = []
       play(run, {}, 1)
     }
-    expect(ways).toEqual([-1, 1, -1])
+    expect(ways).toEqual([foe.facing, foe.facing, foe.facing])
   })
 
-  it("stops at a ledge, and turns there too", () => {
+  it("stays on its ledge", () => {
     const { run, foe } = meet("buttress", {
-      aside: 3,
+      aside: 6,
       picture: `
 ################################
 #..............................#
 #..............................#
 #..............................#
+#..............................#
+#..............................#
+#..............................#
 #...........@..................#
-#.....##############...........#
+#.....###################......#
 #..............................#
 ################################
 `,
@@ -127,13 +127,20 @@ describe("Old Cornerstone", () => {
     untilTrick(run, foe)
     run.hero.safeSteps = 1e6
     const { y } = foe
-    // It may have tripped over a stone of its own by then.
     playUntil(run, () => foe.mood === "rest")
     expect(foe.y).toBe(y)
   })
 })
 
 describe("Matron Hush", () => {
+  it("is out of breath after her sweep, and keeps her hands off the gold", () => {
+    const { run, hero, foe } = meet("overdue")
+    hero.safeSteps = 0
+    untilTrick(run, foe)
+    playUntil(run, () => foe.dazedSteps > 60, {}, 300)
+    expect(foe.purse).toBe(0)
+  })
+
   it("comes from behind", () => {
     const { run, hero, foe } = meet("overdue")
     untilTrick(run, foe)
@@ -221,31 +228,51 @@ describe("Many Returns", () => {
 })
 
 describe("Madam Carillon", () => {
-  it("sends the second star through the gaps of the first", () => {
-    const { run, foe } = meet("dingle", { above: 2 })
+  it("drops three times, each time on whoever is there by then", () => {
+    const { run, hero, foe } = meet("dingle", { above: 4 })
     untilTrick(run, foe)
-    const waysOf = () =>
-      run.shots.map(({ vx, vy }) => Math.round(Math.atan2(vy, vx) * 100))
-    playUntil(run, () => run.shots.length > 0)
-    const first = waysOf()
-    playUntil(run, () => run.shots.length > first.length)
-    const second = waysOf().slice(first.length)
-    expect(second.filter((way) => first.includes(way))).toEqual([])
+    hero.safeSteps = 1e6
+    const off: number[] = []
+    for (let i = 0; i < 3; i += 1) {
+      playUntil(run, isAt(foe, "strike"))
+      off.push(Math.abs(foe.x - hero.x))
+      playUntil(run, () => foe.mood !== "strike")
+      expect(foe.y).toBe(hero.y)
+      hero.x += 3 * CELL
+    }
+    expect(Math.max(...off)).toBeLessThan(foe.width / 2)
+    expect(foe.mood).toBe("rest")
   })
 
-  it("lets a swing burst its notes", () => {
-    const { run, hero, foe } = meet("dingle", { above: 2 })
+  it("lies on the floor after the last", () => {
+    const { run, hero, foe } = meet("dingle", { above: 4 })
     untilTrick(run, foe)
-    playUntil(run, () => run.shots.length > 0)
-    const [shot] = run.shots
-    Object.assign(shot, { x: hero.x + hero.facing * CELL, y: hero.y - CELL })
-    Object.assign(shot, { vx: 0, vy: 0 })
-    play(run, { attack: true }, 10)
-    expect(run.shots).not.toContain(shot)
+    hero.safeSteps = 1e6
+    playUntil(run, () => foe.mood === "rest")
+    play(run, {}, 60)
+    expect(foe.y).toBe(hero.y)
   })
 })
 
 describe("Mother Gibbous", () => {
+  it("hangs there worn out once it has swung back, and takes more of a blow", () => {
+    const { run, foe } = meet("moonbob", {
+      picture: GALLERY,
+      aside: 3,
+      above: 2,
+    })
+    const softness = champions.moonbob?.traits?.softness
+    untilTrick(run, foe)
+    run.hero.safeSteps = 1e6
+    expect(softness?.(foe)).toBe(1)
+    playUntil(run, () => foe.mood === "rest", {}, 400)
+    const { x, y } = foe
+    play(run, {}, 140)
+    expect(foe.mood).toBe("rest")
+    expect(Math.hypot(foe.x - x, foe.y - y)).toBeLessThan(CELL / 2)
+    expect(softness?.(foe)).toBeGreaterThan(1)
+  })
+
   it("sheds stars on the side to which it has swung, and nowhere else", () => {
     const options = { picture: GALLERY, aside: 2 }
     const { run, foe } = meet("moonbob", options)
@@ -292,30 +319,62 @@ describe("The Complete Works", () => {
   })
 })
 
-describe("Nanny Drip", () => {
-  it("has wax flare up where its drops come down, and then no more", () => {
-    const { run, foe } = meet("puddlewick")
+describe("the floor after the trick of a champion", () => {
+  /** What lies there for longer than this is in the way. */
+  const SOON = 30
+
+  it.each(HARMFUL)("is free again soon after that of the %s", (kind, place) => {
+    const { run, foe } = meet(kind, place)
+    const lies = new Map<object, number>()
     untilTrick(run, foe)
     run.hero.safeSteps = 1e6
-    const flares = new Set<Shot>()
-    playUntil(run, () => {
-      for (const shot of run.shots) if (shot.look === "puddle") flares.add(shot)
-      return flares.size === 3
-    })
-    for (const { y } of flares) expect(y).toBe(foe.y)
-    playUntil(run, () => run.shots.length === 0, {}, STEPS_PER_SECOND)
+    for (let i = 0; i < 400; i += 1) {
+      // Each of its attacks is its trick.
+      if (foe.reign && "strike" in (champions[kind]?.trick ?? {}))
+        foe.reign.attacks = 1
+      play(run, {}, 1)
+      for (const shot of run.shots) {
+        const isStill = shot.vx === 0 && shot.vy === 0
+        lies.set(shot, isStill ? (lies.get(shot) ?? 0) + 1 : 0)
+      }
+    }
+    expect(Math.max(0, ...lies.values())).toBeLessThanOrEqual(SOON)
+  })
+})
+
+describe("Nanny Drip", () => {
+  /** Where each of her drops comes down, with the hero going on like this. */
+  const drops = (buttons: Parameters<typeof play>[1]) => {
+    const { run, hero, foe } = meet("puddlewick", { aside: 9 })
+    untilTrick(run, foe)
+    playUntil(run, isAt(foe, "strike"))
+    hero.safeSteps = 1e6
+    const fell: { to: number; hero: number }[] = []
+    playUntil(
+      run,
+      () => {
+        for (const { type, x = 0 } of run.events as {
+          type: string
+          x?: number
+        }[])
+          if (type === "burst") fell.push({ to: x, hero: hero.x })
+        return foe.mood === "rest" && run.shots.length === 0
+      },
+      buttons,
+    )
+    return fell
+  }
+
+  it("hits whoever stands still with each of her drops", () => {
+    const fell = drops({})
+    expect(fell.length).toBeGreaterThan(2)
+    for (const { to, hero } of fell)
+      expect(Math.abs(to - hero)).toBeLessThan(CELL / 2)
   })
 
-  it("burns nothing with a drop that is cut", () => {
-    const { run, hero, foe } = meet("puddlewick")
-    untilTrick(run, foe)
-    playUntil(run, () => looks(run).includes("drop"))
-    const [shot] = run.shots
-    Object.assign(shot, { x: hero.x + hero.facing * CELL, y: hero.y - CELL })
-    run.shots = [shot]
-    play(run, { attack: true }, 10)
-    expect(looks(run)).not.toContain("puddle")
-    expect(run.shots).not.toContain(shot)
+  it("misses whoever keeps walking", () => {
+    for (const { to, hero } of drops({ right: true }))
+      expect(Math.abs(to - hero)).toBeGreaterThan(CELL)
   })
 })
 

@@ -9,7 +9,7 @@ export const hundredwight = {
     fear: "The Hundredwight? He has a soft spot for his little ones. Send one home, and he sees nothing else.",
     worth:
       "The Hundredwight has never been paid. He took it all in brass weights.",
-    aim: "The Hundredwight sits in one pan. Come down hard in the other. Then visit him, briefly.",
+    aim: "The Hundredwight sits in one pan. Jump into the other while his hands are off the chains.",
   },
   attacks: {
     known: ["heave", "ounces", "whirl", "leap", "hang", "bowl", "plumb"],

@@ -1,6 +1,7 @@
 import { enterRoom } from "@/src/sim/doors"
 import { type HeroName } from "@/src/sim/heroes"
 import { statsOf } from "@/src/sim/heirs"
+import { NO_INPUT } from "@/src/sim/input"
 import { partOfLord } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
@@ -45,13 +46,26 @@ const chase = (
   return { game, steps, step }
 }
 
+/** Somebody stands at his feet, and he bows. */
+const bows = () => {
+  const scene = chase("miller", { steps: 130 })
+  for (let i = 0; i < 90; i += 1) scene.step()
+  const { screen } = scene.game
+  if (screen.name !== "run") return scene
+  const { run } = screen
+  const [foe] = run.rooms[run.at].foes
+  Object.assign(foe, { attack: "bow", mood: "windup", moodSteps: 0, facing: 1 })
+  Object.assign(run.hero, { x: foe.x + 120, y: foe.y, vx: 0, vy: 0 })
+  return { ...scene, step: () => stepRun(run, NO_INPUT) }
+}
+
 /** The Bridegone, from when he sees somebody until he stops. */
 export const bridegoneFilms: Readonly<Record<string, () => Scene>> = {
   "bridegone-meets": () => chase("bellguard", {}),
+  "bridegone-bows": bows,
   "bridegone-washing": () => chase("bellguard", { skips: 1 }),
-  "bridegone-pots": () => chase("magpie", { skips: 2 }),
-  "bridegone-gable": () => chase("bellguard", { skips: 3, steps: 1100 }),
+  "bridegone-gable": () => chase("bellguard", { skips: 2, steps: 1100 }),
   "bridegone-ends": () =>
-    chase("bellguard", { skips: 3, left: 12, steps: 560 }),
+    chase("bellguard", { skips: 2, left: 12, steps: 560 }),
   "bridegone-miller": () => chase("miller", { seed: 8919 }),
 }

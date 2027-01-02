@@ -58,10 +58,13 @@ const BEAM: Readonly<Record<Light, readonly [string, number]>> = {
   burns: ["#ff3a1e", 0.62],
 }
 
+/** So finely the ground is looked for, in pixels. */
+const FINE = 4
+
 export const lens: TrapLook = {
   glasses: [ring, fork],
   splinters: ["#d8f4ff", "#9ad4f8", "#ffcf4a"],
-  create({ box }, ceiling) {
+  create({ box }, ceiling, isStone) {
     const { x, y } = glassOf({ box })
     const beam = new Graphics()
     const halo = redHalo(ring)
@@ -77,17 +80,25 @@ export const lens: TrapLook = {
     rope.visible = top < y - 96
     const tilt = createSpring(0, { stiffness: 0.12, damping: 0.8 })
     let spot = 0
+    let floor = box.bottom
     let heat = 0
     return {
       view: new Container({ children: [rope, beam, holder, glass] }),
-      draw(trap, at, time) {
+      draw(trap, aim, time) {
         const warned = warningOf(trap)
         const { mood, moodSteps } = trap
         const isBurning = mood === "strike"
-        spot = at
         heat = isBurning ? 1 : warned
         const down = box.bottom - y
-        glass.rotation = tilt.step(-Math.atan2(at, down) * 0.8)
+        glass.rotation = tilt.step(-Math.atan2(aim, down) * 0.8)
+        // Where there is a hill, the light ends on top of that.
+        const asideAt = (low: number) => (aim * (low - y)) / down
+        floor = box.bottom
+        while (floor > y && isStone(x + asideAt(floor), floor - FINE)) {
+          floor -= FINE
+        }
+        const at = asideAt(floor)
+        spot = at
         holder.position.set(x, y)
         halo.alpha = isBurning ? 1 : warned * 0.8
         beam.clear()
@@ -110,9 +121,9 @@ export const lens: TrapLook = {
             x + b * 42,
             y + 20,
             x + at + b * end * steady,
-            box.bottom,
+            floor,
             x + at + a * end * steady,
-            box.bottom,
+            floor,
           ]
           beam.poly(pane).fill({ color, alpha: alpha * (i === 1 ? 1.25 : 1) })
           if (look === "wanders") continue
@@ -126,15 +137,15 @@ export const lens: TrapLook = {
               x + 12,
               y + 20,
               x + at + 15,
-              box.bottom,
+              floor,
               x + at - 15,
-              box.bottom,
+              floor,
             ])
             .fill({ color: "#fff4d0", alpha: 0.9 })
         }
         const edge = [
-          [x - 42, y + 20, x + at - end, box.bottom],
-          [x + 42, y + 20, x + at + end, box.bottom],
+          [x - 42, y + 20, x + at - end, floor],
+          [x + 42, y + 20, x + at + end, floor],
         ]
         for (const line of look === "wanders" ? [] : edge) {
           beam
@@ -142,7 +153,7 @@ export const lens: TrapLook = {
             .stroke({ color: "#ff3a1e", width: 5, alpha: 0.4 + heat * 0.6 })
         }
         const pool = 10 + heat * 3
-        beam.ellipse(x + at, box.bottom - 3, end + 6, pool)
+        beam.ellipse(x + at, floor - 3, end + 6, pool)
         beam.fill({
           color: isBurning ? "#fff4d0" : color,
           alpha: 0.5 + heat * 0.4,
@@ -155,7 +166,7 @@ export const lens: TrapLook = {
       lights: () => [
         {
           x: x + spot,
-          y: box.bottom - 20,
+          y: floor - 20,
           reach: 190 + heat * 120,
           color: heat > 0 ? RED : WARM,
           strength: 0.5 + heat * 0.6,

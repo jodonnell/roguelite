@@ -319,12 +319,6 @@ type HurtOptions = Readonly<{
   at?: Box
 }>
 
-/** Whether nothing guards against this blow, as the hero has taken its time. */
-const isMeant = ({ hero, stats }: Run, kind: BlowKind) =>
-  stats.isMeant &&
-  hero.meantSteps > 0 &&
-  (kind === "swing" || kind === "throw" || kind === "plunge")
-
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (
   run: Run,
@@ -349,7 +343,7 @@ export const hurtFoe = (
     damage,
     direction,
     push: 1,
-    isMighty: isMighty || isMeant(run, kind),
+    isMighty,
     isLight,
     at,
   }
@@ -491,12 +485,11 @@ export const touchFoes = (run: Run) => {
   const box = boxOf(run.hero)
   for (const foe of run.rooms[run.at].foes) {
     if (!harmsOf(foe).some((harm) => overlaps(box, harm))) continue
-    const { touch, steals, isBoss, hasOwnTouch } = natureOf(foe)
+    const { touch, steals, isBoss } = natureOf(foe)
     if (!hurtsByTouch(foe)) {
       if (!isBoss && !isOutOfIt(foe)) tellMet(run, foe)
       continue
     }
-    if (hasOwnTouch) continue
     const { health } = run.hero
     hurtHero(run, touch, foe.x, { foe })
     // A hit that a moth took for the hero costs it no gold. Nor does its last:

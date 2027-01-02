@@ -8,7 +8,6 @@ import { daisy } from "../foes/stenotaph"
 import { createIdeas } from "../inkIdeas"
 import { createWords } from "../inkWords"
 import type { FurnitureLook } from "./figure"
-import { createOldLords } from "../oldLords"
 import { createCastleEyes, eyesOfCastle } from "./castleEyes"
 import { createLastPage } from "./lastPage"
 import { createPages } from "./recordPages"
@@ -32,7 +31,6 @@ export const greatRecord: FurnitureLook = {
     const lastPage = createLastPage()
     const echoes = createEchoes()
     const words = createWords()
-    const lords = createOldLords()
     const ideas = createIdeas(fold, words)
     const eyes = createCastleEyes(foldOf(run))
     let quiet = 0
@@ -44,7 +42,7 @@ export const greatRecord: FurnitureLook = {
         children: [eyes.view, pages.view, lastPage.view, ideas.far, echoes.far],
       }),
       between: echoes.view,
-      front: new Container({ children: [lords.view, words.view, ideas.view] }),
+      front: new Container({ children: [words.view, ideas.view] }),
       step(now: Run) {
         lamp += (0.35 - lamp) * 0.03
         for (const event of now.events) {
@@ -59,7 +57,6 @@ export const greatRecord: FurnitureLook = {
           lastSeen = null
         }
         quiet = him ? 0 : quiet + 1
-        lords.step(now, him)
         lastPage.step()
         echoes.step(now, piece.book)
         ideas.step(now, him)
@@ -69,7 +66,6 @@ export const greatRecord: FurnitureLook = {
         pages.draw(now, alpha)
         lastPage.draw(alpha)
         eyes.draw(now, quiet)
-        lords.draw(now, clerkIn(now), alpha)
         echoes.draw(now, piece.book, alpha)
         words.draw(now, piece.book, alpha)
         ideas.draw(now, clerkIn(now), alpha)

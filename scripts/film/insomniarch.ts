@@ -5,13 +5,13 @@ import { statsOf } from "@/src/sim/heirs"
 import { sillOf } from "@/src/sim/lordDoors"
 import { partOfLord } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
-import { isListening, isOpen } from "@/src/sim/foes/insomniarch"
-import { vigilOf } from "@/src/sim/foes/insomniarchEars"
+import { isOpen } from "@/src/sim/foes/insomniarch"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { startRun, stepRun } from "@/src/sim/run"
 import { createBot, LEVELS } from "../../test/bot/bot"
 import { outfitFor } from "../../test/bot/measure"
+import { createOneThing } from "../../test/bot/oneThing"
 import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
 
@@ -53,34 +53,48 @@ const night = (
   return { run, game, steps, step }
 }
 
-/** A hand that has understood him: it holds still, waits for his ear, and then strikes. */
-const quiet = (run: Run): Partial<Input> => {
-  const { hero, rooms, at, step } = run
+/** A hand that has understood him: it strikes his sheep back, and him once he sleeps. */
+const herds = (run: Run): Partial<Input> => {
+  const { hero, rooms, at, step, shots } = run
   const him = rooms[at].foes.find(({ vigil }) => vigil)
   if (!him) return {}
-  const { at: listened } = vigilOf(him)
   const way = him.x < hero.x ? "left" : "right"
   const away = him.x < hero.x ? "right" : "left"
-  const isNear = Math.abs(him.x - hero.x) < 130
-  if (isOpen(him))
-    return isNear
+  const far = Math.abs(him.x - hero.x)
+  if (isOpen(him) || him.mood === "rest")
+    return far < 150
       ? { attack: step % 24 < 3, [way]: step % 24 < 2 }
       : { [way]: true }
-  if (isListening(him)) return { attack: listened > 34 && listened < 38 }
+  const sheep = shots.find((one) => one.look === "sheep" && !one.isFriendly)
+  if (sheep) {
+    const near = Math.abs(sheep.x - hero.x) < run.stats.reach + 50
+    return { [way]: step % 12 < 2, attack: near && step % 8 === 0 }
+  }
+  if (him.attack === "topple") return { [way]: true }
+  if (him.attack === "crook") return { jump: him.mood === "strike" }
   const isUnder = Math.abs(him.aimX - hero.x) < 170
-  const isAimed = him.mood === "windup" && him.attack !== "sheep"
-  if (isAimed && isUnder) return { [away]: true }
-  return {}
+  return him.attack === "snuff" && isUnder ? { [away]: true } : {}
 }
 
 const hush = (hero: HeroName, { health = 1, steps = 900, seed = 1000 }) => {
   const { run, game } = night(hero, { seed })
   run.rooms[run.at].foes[0].health *= health
   const step = () => {
-    stepRun(run, { ...NO_INPUT, ...quiet(run) })
+    stepRun(run, { ...NO_INPUT, ...herds(run) })
     if (!run.ending) run.hero.health = run.stats.health
   }
   return { game, steps, step }
+}
+
+/** A hand that only hops about on him, which he has an answer to. */
+const hops = (hero: HeroName): Scene => {
+  const { run, game } = night(hero, {})
+  const hands = createOneThing(run, "bounces")
+  const step = () => {
+    stepRun(run, hands.input())
+    if (!run.ending) run.hero.health = run.stats.health
+  }
+  return { game, steps: 600, step }
 }
 
 /** The hero stands before his door, and then goes in. */
@@ -114,8 +128,10 @@ export const insomniarchFilms: Readonly<Record<string, () => Scene>> = {
   "insomniarch-clocks": () => night("magpie", { skips: 2, steps: 1200 }),
   "insomniarch-ends": () =>
     night("foxglove", { skips: 2, left: 30, steps: 560 }),
-  "insomniarch-hush": () => hush("bellguard", {}),
+  "insomniarch-hush": () => hush("bellguard", { steps: 1400 }),
   "insomniarch-flock": () => hush("bellguard", { health: 0.7, steps: 700 }),
+  "insomniarch-topple": () => hush("bellguard", { health: 0.37, steps: 700 }),
+  "insomniarch-hops": () => hops("bellguard"),
   "insomniarch-door": atHisDoor,
   "insomniarch-miller": () => night("miller", { seed: 1003 }),
 }

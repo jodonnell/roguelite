@@ -166,9 +166,9 @@ describe("the spilled breakfast", () => {
   it("does so too under a boss that the bees are called from", () => {
     const run = withFind("spilledBreakfast")
     const boss = put(run, 160, "tollcrab")
-    Object.assign(beesOf(run)[0], { task: "sting", foe: boss.id, stings: 9 })
-    boss.safeSteps = 0
-    play(run, { spell: true }, 2)
+    playUntil(run, () => count(run, "sting") > 0, { attack: true })
+    play(run, { spell: true }, 1)
+    playUntil(run, () => poolsIn(run).length > 0)
     expect(poolsIn(run)).toHaveLength(1)
     expect(Math.abs(poolsIn(run)[0].x - boss.x)).toBeLessThan(boss.width)
   })

@@ -46,7 +46,7 @@ import type { KnackLook, KnackView } from "./look"
 import type { Sparks } from "../../sparks/sparks"
 
 /** Flowers are painted larger than they are, as heroes are. */
-const SCALE = 0.7
+const SCALE = 0.8
 const LIGHT = [GLOW, "#f4ffd0", "#b4f548"]
 const POLLEN = ["#ffe08a", "#fff0c8"]
 
@@ -62,7 +62,7 @@ const SLAPS = 16
  * In a fight her garden stands in the dusk, as the eye belongs to her and the foes. A
  * flower that is open, or that a light would meet, is out of it by this much.
  */
-const DUSK = [0.64, 0.58, 0.58]
+const DUSK = [0.76, 0.67, 0.7]
 const AWAKE = 0.62
 const tintOf = (dusk: number) =>
   DUSK.reduce(
@@ -471,6 +471,11 @@ const create = (sparks: Sparks): KnackView => {
           size: 18,
         })
         break
+      // What has fallen comes up again as a flower.
+      case "sow":
+        blooms.bloom(event, 78, [PETAL[2], PETAL[0], "#fff0c8"])
+        petals(7, 6, -5)
+        break
       case "cling":
         blooms.bloom(event, 64, [PETAL[2], "#ffe08a", PETAL[0]])
         sparks.burst(event, { count: 9, colors: POLLEN, speed: 7, size: 15 })
@@ -548,9 +553,9 @@ const create = (sparks: Sparks): KnackView => {
         sparks.glow(event, 150, GLOW)
         break
       case "full light":
-        blooms.bloom(event, 105, LIGHT)
-        sparks.glow(event, 200, GLOW)
-        sparks.burst(event, { count: 12, colors: LIGHT, speed: 11, size: 20 })
+        blooms.bloom(event, 128, LIGHT)
+        sparks.glow(event, 240, GLOW)
+        sparks.burst(event, { count: 12, colors: LIGHT, speed: 13, size: 22 })
         break
       case "push":
         sparks.ring(event, 78, LIGHT)

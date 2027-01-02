@@ -86,7 +86,7 @@ export const lessons: readonly Lesson[] = [
   {
     room: "pantryDrop",
     // The first Sloshpot dozes right beside it.
-    x: 18.8,
+    x: 18.6,
     y: 8.5,
     keys: ["down", "+", "jump"],
     picture: `

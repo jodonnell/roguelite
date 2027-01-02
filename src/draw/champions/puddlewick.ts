@@ -136,7 +136,7 @@ export const puddlewick = dress("puddlewick", {
       },
     },
   },
-  fits: 0.94,
+  fits: 0.95,
   glow: { color: "#6a4ad8", floor: "#ff9a4a" },
   splinters: [LILAC, PALE, FLAME, DEEP, PEARL],
 })

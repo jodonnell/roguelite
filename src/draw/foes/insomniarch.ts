@@ -1,4 +1,5 @@
-import { isListening, isOpen } from "@/src/sim/foes/insomniarch"
+import { isOpen } from "@/src/sim/foes/insomniarch"
+import { isFlat } from "@/src/sim/foes/insomniarchAttacks"
 import { vigilOf } from "@/src/sim/foes/insomniarchEars"
 import {
   alongLines,
@@ -434,10 +435,8 @@ const horn = (isDented: boolean): Glass => [
 const WHOLE = horn(false)
 const DENTED = horn(true)
 
-/** So far he bends, and so far his ear turns with that: see `EAR_FAR` in the rules. */
-const BENDS = 1.34
-const HEAD_TURNS = -0.34
-const EAR_TURNS = 1.16
+/** So far his head hangs for each sheep that he has counted. */
+const NODS = 0.2
 const NO = { wide: -1, tall: -1 }
 
 /**
@@ -450,7 +449,9 @@ export const insomniarch: FoeGlass = {
   gives: 0.35,
   glow: { color: "#cfdcff", floor: "#a9b8ff" },
   acts: (foe) =>
-    isListening(foe) && vigilOf(foe).doubt > 0 ? "doubts" : foe.attack,
+    foe.attack === "topple" && foe.mood === "rest" && !isFlat(foe)
+      ? "rises"
+      : foe.attack,
   parts: {
     farFoot: { isLost: true, at: [-34, 0], glass: foot },
     nearFoot: { isLost: true, at: [22, 0], glass: foot },
@@ -489,6 +490,9 @@ export const insomniarch: FoeGlass = {
         "windup sheep": mouth(7, 8),
         "strike sheep": mouth(8, 9),
         strike: mouth(14, 11),
+        "windup topple": mouth(13, 14),
+        "rest topple": mouth(7, 4),
+        "rest tired": mouth(14, 16),
         "rest deaf": mouth(12, 15),
         "rest doze": mouth(13, 12),
       },
@@ -503,6 +507,10 @@ export const insomniarch: FoeGlass = {
         "windup sheep": SMILES,
         "strike sheep": SMILES,
         strike: CROSS,
+        "windup topple": SLEEPS,
+        "strike topple": SLEEPS,
+        "rest topple": SLIPPED,
+        "rest tired": SLEEPS,
         "rest deaf": SLIPPED,
         "rest crack": SLIPPED,
         "rest doze": SMILES,
@@ -542,18 +550,6 @@ export const insomniarch: FoeGlass = {
         farArm: { turn: -0.8 },
       },
       steps: 20,
-    },
-    // A hand behind nothing, as he has no other ear.
-    "idle listen": {
-      pose: {
-        nearArm: { turn: 0.5 },
-        farArm: { turn: -0.2 },
-      },
-      steps: 16,
-    },
-    "idle doubts": {
-      pose: { nearArm: { turn: 0.9 }, head: { turn: -0.16 } },
-      steps: 4,
     },
     "windup snuff": {
       pose: {
@@ -659,14 +655,56 @@ export const insomniarch: FoeGlass = {
       pose: { head: { turn: 0.2 }, nearArm: { turn: -0.3 } },
       steps: 10,
     },
-    "rest shrug": {
+    // He hangs on his pole, and yawns.
+    "rest tired": {
       pose: {
-        head: { turn: -0.1 },
-        torso: { turn: -0.06 },
+        torso: { turn: 0.34 },
+        head: { turn: 0.1 },
         nearArm: { turn: -1.1 },
-        farArm: { turn: 0.9 },
+        farArm: { turn: -2.1 },
       },
-      steps: 9,
+      steps: 16,
+      ease: easeOut,
+    },
+    // He is asleep on his feet, and leans back before he comes down.
+    "windup topple": {
+      pose: {
+        all: { turn: -0.16 },
+        torso: { turn: -0.24 },
+        head: { turn: -0.34 },
+        nearArm: { turn: -2.9 },
+        farArm: { turn: -2.6 },
+      },
+      steps: 26,
+      ease: creep,
+    },
+    "strike topple": {
+      pose: {
+        all: { turn: 1.5, y: -46 },
+        torso: { turn: 0.06 },
+        nearArm: { turn: -2.9 },
+        farArm: { turn: -2.7 },
+      },
+      steps: 15,
+      ease: (part) => part ** 2,
+    },
+    "rest rises": {
+      pose: { nearArm: { turn: -0.5 }, farArm: { turn: -0.7 } },
+      steps: 15,
+    },
+    "rest topple": {
+      pose: {
+        all: { turn: 1.5, y: -46 },
+        torso: { turn: 0.04 },
+        head: { turn: -0.16 },
+        nearArm: { turn: -2.9 },
+        farArm: { turn: -2.7 },
+        crown: { y: -10, turn: 0.2 },
+        nearHorn: { turn: 0.5 },
+        farHorn: { turn: 1.1 },
+        cap: { turn: 0.5 },
+      },
+      steps: 4,
     },
     "rest crack": {
       pose: {
@@ -707,8 +745,7 @@ export const insomniarch: FoeGlass = {
     },
   },
   stirs({ foe, time, walked }) {
-    const { lean, at, doubt, quiet, cone } = vigilOf(foe)
-    const bent = lean ** 1.2
+    const { counted, cone } = vigilOf(foe)
     const isGoing = Math.abs(foe.vx) > 0.6
     const stride = walked / 34
     const lift = (phase: number) =>
@@ -723,14 +760,17 @@ export const insomniarch: FoeGlass = {
       ? Math.sin(time * 1.9) * 0.16 * Math.max(0, 1 - foe.moodSteps / 110)
       : 0
     const snores = foe.attack === "doze" ? Math.sin(time / 17) : 0
-    const hearkens = at > 0 && doubt === 0 ? Math.sin(time / 5) * 0.035 : 0
-    const startled = doubt > 0 ? Math.sin(time * 1.7) * 0.07 : 0
     const breath = Math.sin(time / 34)
-    // They turn about by themselves as long as it is quiet.
-    const turns = quiet > 20 && lean === 0 ? Math.sin(time / 26) * 0.22 : 0
+    // His ears turn about by themselves.
+    const turns = foe.mood === "idle" ? Math.sin(time / 26) * 0.22 : 0
+    const sways =
+      foe.attack === "topple" && foe.mood === "windup"
+        ? Math.sin(foe.moodSteps / 7) * 0.07
+        : 0
+    const nods = foe.attack === "doze" ? 0 : counted * NODS
     const isHolding = cone !== null && foe.mood === "rest"
     return {
-      all: { y: isGoing ? -Math.abs(Math.sin(stride)) * 5 : 0 },
+      all: { y: isGoing ? -Math.abs(Math.sin(stride)) * 5 : 0, turn: sways },
       nearFoot: step(0),
       farFoot: step(Math.PI),
       skirt: {
@@ -738,19 +778,15 @@ export const insomniarch: FoeGlass = {
         turn: isGoing ? Math.sin(stride) * 0.03 : 0,
       },
       torso: {
-        turn: bent * BENDS + snores * 0.04,
+        turn: nods * 0.5 + snores * 0.04,
         tall: breath * 0.012 + snores * 0.03,
       },
-      head: { turn: bent * HEAD_TURNS + snores * 0.05 },
-      beard: { turn: -bent * 0.9 },
+      head: { turn: nods + snores * 0.05 },
       nearHorn: {
-        turn: 0.56 + bent * EAR_TURNS + rings + hearkens + startled - turns,
-        wide: (at > 0 ? 0.08 : 0) + startled,
+        turn: 0.56 + rings - turns,
       },
-      farHorn: { turn: -0.56 - bent * 0.5 - rings - turns * 0.7 },
-      farArm: bent > 0.4 ? { x: 60 * bent, y: 60 * bent } : {},
+      farHorn: { turn: -0.56 - rings - turns * 0.7 },
       crown: foe.cracks > 0 ? NO : {},
-      cap: { turn: bent * -0.3 },
       nearArm: { turn: isHolding ? Math.sin(time / 7) * 0.06 : 0 },
     }
   },

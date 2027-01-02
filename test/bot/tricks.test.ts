@@ -4,6 +4,8 @@ import { statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { NO_INPUT } from "@/src/sim/input"
 import { startRun, stepRun } from "@/src/sim/run"
+import { CELL } from "@/src/sim/grid"
+import { castleWith, goTo, partOf, standAt } from "../sim/secrets/hide"
 import { imagine, tryOut } from "./tricks"
 
 describe.each(Object.keys(heroes) as HeroName[])("%s in thoughts", (hero) => {
@@ -38,3 +40,30 @@ describe.each(Object.keys(heroes) as HeroName[])("%s in thoughts", (hero) => {
     },
   )
 })
+
+it.each(["sealedDoor", "roomBehind"] as const)(
+  "only thinks of a walled-up door, %s, as open",
+  (kind) => {
+    const { run, laid } = castleWith(kind)
+    goTo(run, laid.room)
+    const wall = partOf(run, laid)
+    standAt(run, wall.x - wall.vx * CELL, wall.y)
+    run.stats.dashes = 1
+    run.hero.dashes = 1
+    const on = wall.vx > 0 ? "right" : "left"
+    const before = JSON.stringify(run)
+    const { foes } = run.rooms[run.at]
+    const imagined = imagine(run, [{ foes, shots: [] }], new Set(), 7)
+    const dash = { ...NO_INPUT, dash: true, [on]: true }
+    tryOut(imagined, {
+      care: 1,
+      lookahead: 14,
+      inputAt: () => dash,
+      placeWorth: () => 0,
+    })
+    expect(JSON.stringify(run)).toBe(before)
+    // It was worth a thought: the same dash does open it.
+    for (let i = 0; i < 14; i += 1) stepRun(run, dash)
+    expect(laid.isSolved).toBe(true)
+  },
+)

@@ -128,8 +128,15 @@ export const slipsmith = dress("slipsmith", {
       steps: 14,
       ease: overshoot,
     },
-    // It rubs its hands, and gets down.
+    // Its hands stay out of the way while it pumps itself up.
     windup: {
+      pose: { farGlove: { turn: 2.6 }, nearGlove: { turn: 0.5 } },
+    },
+    strike: {
+      pose: { farGlove: { turn: 2.2 }, nearGlove: { turn: 0.9 } },
+    },
+    // It rubs its hands, and gets down.
+    "windup trick": {
       pose: {
         dent: { wide: -1, tall: -1 },
         can: { wide: 0.12, tall: -0.14, turn: -0.18, x: -8 },
@@ -142,7 +149,7 @@ export const slipsmith = dress("slipsmith", {
       ease: overshoot,
     },
     // On its heels, with both hands out.
-    strike: {
+    "strike trick": {
       pose: {
         dent: { wide: -1, tall: -1 },
         can: { turn: -0.34, x: -6, y: 4 },
@@ -165,7 +172,7 @@ export const slipsmith = dress("slipsmith", {
       },
       steps: 8,
     },
-    // Flat against a wall, and its hands are empty.
+    // On its back side, with its hands on the floor.
     "rest dazed": {
       pose: {
         can: { wide: -0.14, tall: -0.12, turn: -0.2, x: -8 },
@@ -180,7 +187,7 @@ export const slipsmith = dress("slipsmith", {
       ease: overshoot,
     },
   },
-  fits: 0.87,
+  fits: 0.84,
   glow: { color: "#c08a2a", floor: "#ffe27a" },
   splinters: [BUTTER, VIOLET, GLOVE, GOLD, "#fffbd0"],
 })

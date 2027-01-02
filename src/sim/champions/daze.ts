@@ -4,7 +4,7 @@ import type { Run } from "@/src/sim/state"
 import { DAZED } from "./champion"
 
 /** While it sees stars, a champion takes so much more of each blow. */
-const SOFTNESS = 1.6
+export const SOFTNESS = 1.6
 
 /**
  * The answer to what a champion does has been found: its trick is over, and for so

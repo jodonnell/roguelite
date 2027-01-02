@@ -118,17 +118,30 @@ const ANTICS: Sounds = {
     tone(synth, { from: 130, to: 520, attack: 0.03, length: 0.5, loud: 0.3 })
     whoosh(synth)
   },
-  hops(synth) {
-    tone(synth, { from: 130, to: 230, attack: 0.02, length: 0.14, loud: 0.24 })
-  },
-  /** He sways on one foot, and his ring tips from edge to edge. */
-  reels(synth) {
-    for (const [i, after] of [0, 0.2, 0.4].entries()) {
-      const shape = { after, attack: 0.05, length: 0.14, loud: 0.22 }
-      const [low, high] = [190 - i * 18, 262 - i * 18]
-      tone(synth, { type: "triangle", from: low, to: high, ...shape })
-      bar(synth, { pitch: 466 + (i % 2) * 58, after, length: 0.1, loud: 0.14 })
+  /** He pants, in and out, with a creak of iron in each breath. */
+  spent(synth) {
+    for (const [i, after] of [0, 0.36, 0.72].entries()) {
+      const breath = {
+        attack: 0.1,
+        length: 0.14,
+        loud: 0.26 - i * 0.04,
+        q: 1.4,
+      }
+      noise(synth, { from: 320, to: 620, after, ...breath })
+      noise(synth, { from: 560, to: 240, after: after + 0.18, ...breath })
+      const creak = { attack: 0.08, length: 0.16, loud: 0.16 }
+      tone(synth, { from: 104, to: 84, after: after + 0.18, ...creak })
     }
+  },
+  /** Boards break, one after the other, and then he is in them. */
+  stuck(synth) {
+    thud(synth, 0.8)
+    for (const [i, after] of [0, 0.05, 0.13, 0.24].entries()) {
+      const board = { after, length: 0.07, loud: 0.34 - i * 0.05, q: 3 }
+      noise(synth, { from: 1300 - i * 220, to: 420, ...board })
+    }
+    const gulp = { after: 0.34, attack: 0.03, length: 0.2, loud: 0.24 }
+    tone(synth, { from: 250, to: 130, ...gulp })
   },
   /** A small squeak, and then the lowest and softest sound that he has. */
   hugs(synth) {
@@ -150,7 +163,6 @@ const ANTICS: Sounds = {
     bell(synth, { pitch: 294, length: 2.2, loud: 0.5, bent: 0.004 })
   },
   lands: (synth) => thud(synth, 1),
-  stands: (synth) => thud(synth, 0.55),
   /** On his head: his ring clatters, and one ounce of him rolls away. */
   over(synth) {
     thud(synth, 1)

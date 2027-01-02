@@ -107,7 +107,7 @@ export const vaneRoof: Character = {
     beam(cut, [27.6, 4.1, 29.4, 4.1], 9, { colors: IRON, light: 0.56 })
   },
   front(cut) {
-    abyss(cut, [16, 20, 14, 18])
-    abyss(cut, [44, 48, 14, 18])
+    abyss(cut, [17, 20, 14, 18])
+    abyss(cut, [45, 48, 14, 18])
   },
 }

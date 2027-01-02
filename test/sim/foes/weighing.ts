@@ -46,9 +46,9 @@ export const facingHim = (
   return run
 }
 
-/** He does nothing for a long while, and can't hold on to anything either. */
+/** He does nothing for a long while, and his hands aren't at the chains. */
 export const wait = (run: Run) => {
-  him(run).attack = "heave"
+  him(run).attack = "ounces"
   setMood(him(run), "rest")
   him(run).moodSteps = -10_000
 }

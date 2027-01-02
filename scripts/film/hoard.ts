@@ -178,7 +178,7 @@ export const hoardFilms = {
       steps: 130,
       press: (at) => ({ attack: at > 14 && at < 18 }),
     }),
-  "hoard-rolls": () =>
+  "hoard-drops-twice": () =>
     theirs({ kept: familyOf(4), attack: "drop", before: tough, steps: 240 }),
   /** All of it, in one great burst. */
   "hoard-burst": () =>
@@ -191,7 +191,6 @@ export const hoardFilms = {
         const hunter = hunterOf(run)
         if (!hunter) return
         hunter.foe.health = 1
-        hunter.fresh = 1
       },
       press: (at) => ({ attack: at % 24 < 3 && at < 60 }),
     }),

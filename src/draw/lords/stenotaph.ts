@@ -8,11 +8,8 @@ export const stenotaph: LordLook<"stenotaph"> = {
   deeds: {
     stamp: ["Filed", "rubber stamp"],
     cross: ["Crossed out", "great big X"],
-    blots: ["Blotted out", "ink rain"],
     rule: ["Underlined", "ruled line"],
-    bellows: ["Run over", "borrowed bellows"],
-    quilt: ["Flattened", "borrowed quilt"],
-    clapper: ["Knocked flat", "borrowed clapper"],
+    flop: ["Flattened", "toppling gravestone"],
     stop: ["Ended", "full stop"],
     stays: ["Struck out", "crossed-out page"],
     echo: ["Done in", "instant replay"],

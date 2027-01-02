@@ -1,8 +1,19 @@
+import { champions } from "@/src/sim/champions"
+import { TRICK } from "@/src/sim/champions/champion"
+import { tapesOf } from "@/src/sim/champions/tapewyrm"
+import { tapeOf } from "@/src/sim/foes/tapewyrm"
+import {
+  MOUTH,
+  PIECE,
+  piece,
+  PIECES,
+  tapewyrm as plain,
+} from "../foes/tapewyrm"
 import { line, round, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { overshoot } from "../pose"
-import { coronet, dress, GOLD } from "./dress"
+import { coronet, dress, GOLD, recolor } from "./dress"
 
 const ROYAL = "#3a6af0"
 const ROSE = "#f08ab8"
@@ -66,18 +77,50 @@ const curls: Glass = [
   },
 ]
 
+const COLORS = {
+  "#f6cc4a": ROYAL,
+  "#fffbc8": "#b8d8ff",
+  "#a85a3a": "#1c1480",
+  "#128a62": ROSE,
+  "#b4f878": "#fff0e0",
+  "#0c2c68": "#8a2a80",
+}
+
+/** How long a piece of its tape is in the room, and in its glass. */
+const LONG = PIECE * (champions.tapewyrm?.size ?? 1)
+const inGlass = PIECE / (plain.scale ?? 1)
+
+/** Another tape, which runs out at its other end. */
+const behind = Object.fromEntries(
+  Array.from({ length: PIECES }, (_, i) => [
+    `behind${i}`,
+    {
+      at: [MOUTH[0] - (i + 1) * inGlass, MOUTH[1]] as const,
+      glass: recolor(piece, COLORS),
+      isLost: true,
+      isBehind: true,
+    },
+  ]),
+)
+
+/** As much of a tape as is out, piece by piece. It hums while it is taut. */
+const drawnOut = (name: string, out: number, hums: number, isBack: boolean) =>
+  Object.fromEntries(
+    Array.from({ length: PIECES }, (_, i) => {
+      const part = Math.max(0, Math.min(1, out / LONG - i))
+      const y = Math.sin(hums * 2.4 + i * 0.6) * (hums ? 2.5 : 0)
+      // It grows out of the worm, also where it runs to the left.
+      const x = isBack ? (1 - part) * inGlass : 0
+      return [`${name}${i}`, { wide: part - 1, tall: part ? 0 : -1, x, y }]
+    }),
+  )
+
 /** The tape of a court, with more pins on it than there are courtiers. */
 export const tapewyrm = dress("tapewyrm", {
   crown: "thimble",
-  colors: {
-    "#f6cc4a": ROYAL,
-    "#fffbc8": "#b8d8ff",
-    "#a85a3a": "#1c1480",
-    "#128a62": ROSE,
-    "#b4f878": "#fff0e0",
-    "#0c2c68": "#8a2a80",
-  },
+  colors: COLORS,
   parts: {
+    ...behind,
     shears: {
       on: "body",
       at: [-40, -24],
@@ -95,6 +138,21 @@ export const tapewyrm = dress("tapewyrm", {
     curls: { on: "head", at: [22, 6], late: 0.25, glass: curls },
   },
   poses: {
+    // It bunches up, and its shears open wide. Its mouth stays where the tape is.
+    "windup trick": {
+      pose: {
+        rag: { wide: -1, tall: -1 },
+        body: { wide: -0.12, tall: 0.07 },
+        tail: { x: 26, turn: -0.7 },
+        lowerFoot: { x: 16 },
+        jaw: { turn: 0.5, y: 8 },
+        shears: { wide: 0.3, turn: -0.95, y: 8 },
+        thimble: { turn: -0.3 },
+        curls: { turn: -0.6 },
+      },
+      steps: 24,
+      ease: overshoot,
+    },
     strike: {
       pose: {
         rag: { wide: -1, tall: -1 },
@@ -119,7 +177,19 @@ export const tapewyrm = dress("tapewyrm", {
       ease: overshoot,
     },
   },
-  fits: 0.8,
+  stirs(scene) {
+    const { foe } = scene
+    const { left, right } = tapesOf(foe)
+    const isOwn = foe.attack === TRICK
+    const [ahead, back] = foe.facing > 0 ? [right, left] : [left, right]
+    const isTaut = foe.mood === "windup" && (isOwn || foe.attack === "reel")
+    const hums = isTaut ? foe.moodSteps : 0
+    return {
+      ...plain.stirs?.(scene),
+      ...drawnOut("tape", isOwn ? ahead : tapeOf(foe), hums, false),
+      ...drawnOut("behind", isOwn ? back : 0, hums, true),
+    }
+  },
   glow: { color: "#3a5ad0", floor: "#8ab8ff" },
   splinters: [ROYAL, ROSE, "#f6cc4a", GOLD, STEEL],
 })
