@@ -328,6 +328,11 @@ export const puddlewick = dress("puddlewick", {
   poses: {
     // All of it is in `pinches`, as it has its own time.
     "idle hail": { pose: {}, steps: 8 },
+    rest: {
+      pose: OUT,
+    },
+  },
+  own: {
     "windup trick": {
       // She has seen somebody, and throws up her hands.
       pose: {
@@ -442,9 +447,6 @@ export const puddlewick = dress("puddlewick", {
         },
         { after: SPENT_FOR - 10, pose: {}, steps: 9 },
       ],
-    },
-    rest: {
-      pose: OUT,
     },
   },
   stirs: stirsOwn,

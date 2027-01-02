@@ -202,6 +202,17 @@ export const sloshpot = dress("sloshpot", {
   },
   poses: {
     "idle hail": { pose: {}, steps: 8 },
+    idle: { pose: { blob: {} } },
+    windup: { pose: { blob: {} } },
+    strike: { pose: { blob: { turn: 0.3, x: 4 } } },
+    rest: {
+      pose: {
+        blob: { turn: -0.3, y: 4, x: -6 },
+        monocle: { y: 14, turn: 0.3 },
+      },
+    },
+  },
+  own: {
     "windup trick": {
       // He rises, with both lids up.
       pose: {
@@ -306,15 +317,6 @@ export const sloshpot = dress("sloshpot", {
           ease: overshoot,
         },
       ],
-    },
-    idle: { pose: { blob: {} } },
-    windup: { pose: { blob: {} } },
-    strike: { pose: { blob: { turn: 0.3, x: 4 } } },
-    rest: {
-      pose: {
-        blob: { turn: -0.3, y: 4, x: -6 },
-        monocle: { y: 14, turn: 0.3 },
-      },
     },
   },
   stirs: stirsOwn,

@@ -272,6 +272,8 @@ export const crumbailiff = dress("crumbailiff", {
   poses: {
     // All of it is in `sizesUp`, as it has its own time.
     "idle hail": { pose: pie.poses.idle.pose, steps: 10 },
+  },
+  own: {
     // How it waits for the pin is in `waits`.
     // As flat as what it makes. How the air comes back into it is in `fills`.
     "rest dazed": {

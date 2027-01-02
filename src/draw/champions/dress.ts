@@ -25,6 +25,8 @@ type Dress = Readonly<{
   parts: FoeGlass["parts"]
   /** These go on top of the poses of its kind, part by part. */
   poses?: Poses
+  /** These have nothing to do with what its kind does, and say how they go on. */
+  own?: Poses
   /** The part that it lifts to greet the hero. */
   crown: string
   /** How large it is drawn, if not quite as much larger as it is. */
@@ -80,8 +82,6 @@ const mergePoses = (plain: Poses, more: Poses): Poses =>
       // A pose for the trick has all that the mood has without it.
       const from = plain[name] ?? plain[mood]
       const extra = more[name] ?? more[mood]
-      // One that says how it goes on has nothing to do with what its kind does.
-      if (extra?.next) return [name, extra]
       return [
         name,
         {
@@ -107,6 +107,7 @@ export const dress = (
     colors,
     parts,
     poses = {},
+    own,
     crown,
     fits = 1,
     stirs,
@@ -138,7 +139,10 @@ export const dress = (
     gives: 0.6 * (plain.gives ?? 1),
     scale: (plain.scale ?? 0.7) * (champions[kind]?.size ?? 1) * fits,
     parts: { ...recolored, ...parts },
-    poses: mergePoses(plain.poses, { ...hailing(crown), ...poses }),
+    poses: {
+      ...mergePoses(plain.poses, { ...hailing(crown), ...poses }),
+      ...own,
+    },
     stirs: stirs ?? plain.stirs,
     glow: glow ?? plain.glow,
     splinters,

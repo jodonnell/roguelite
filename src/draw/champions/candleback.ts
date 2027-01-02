@@ -308,6 +308,9 @@ export const candleback = dress("candleback", {
   poses: {
     // All of it is in `counts`, as it has its own time.
     "idle hail": { pose: FOLDED, steps: 8 },
+    rest: { pose: { crown: { turn: 0.3, y: 4 } } },
+  },
+  own: {
     "windup trick": {
       // It has an idea: all of it sinks, but its head comes up.
       pose: {
@@ -395,7 +398,6 @@ export const candleback = dress("candleback", {
         },
       ],
     },
-    rest: { pose: { crown: { turn: 0.3, y: 4 } } },
   },
   stirs: stirsOwn,
   fits: 0.91,

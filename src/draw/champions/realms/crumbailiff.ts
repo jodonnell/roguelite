@@ -65,7 +65,8 @@ export const crumbailiff = (): Realm => {
       rolling.visible = false
       if (!foe || !reign) return
       const { alpha } = scene
-      if (foe.attack !== TRICK || foe.mood !== "strike") return
+      if (foe.attack !== TRICK) return
+      if (foe.mood !== "strike") return
       rolling.visible = true
       if (was.step !== foe.moodSteps) {
         const from = was.step === foe.moodSteps - 1 ? was.x : foe.aimX
