@@ -31,7 +31,7 @@ type Phase = Readonly<{
   rows: readonly (readonly string[])[]
 }>
 
-const HEALTH = 2400
+const HEALTH = 2300
 const CHINA = ["plate", "plate", "cloche", "plate"] as const
 export const PHASES: readonly Phase[] = [
   {
@@ -66,7 +66,7 @@ const CRACK_STEPS = 46
 const CLOSE = 2.6 * CELL
 const COMES_FOR = 75
 /** After a row that hit nobody he is out of breath for so long. */
-const BREATH = 150
+const BREATH = 170
 /** After any other he only looks who wants more, unless they are still at his feet. */
 const LOOKS_FOR = 44
 /** His dome, clapped over somebody, hurts so much more than all else. */
@@ -75,7 +75,7 @@ const LID_FURY = 2
 const AT_HIS_FEET = 3.4 * CELL
 const MINDS_AFTER = 80
 /** So long he sits in the pieces, and all counts for more there. */
-const DOWN_STEPS = 180
+const DOWN_STEPS = 200
 const DOWN_SOFT = 2
 /** Whoever stands higher than this is over him, and not before him. */
 const HEAD_HIGH = 130

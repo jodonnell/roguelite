@@ -226,6 +226,11 @@ const LEANS: Readonly<Record<string, readonly [number, number]>> = {
   soup: [-154, 110],
 }
 
+/** How wide he sits there, and his dome: over his head, and then before him. */
+const SITS = { wide: 150, high: 130 }
+const RAISED = { behind: 168, ahead: 124, high: 356 }
+const CLAPPED = { behind: 176, ahead: 216, high: 210 }
+
 /** Whether something of him hurts now: his dome, or his napkin. */
 export const isHarmful = ({ attack, mood, moodSteps }: Foe) =>
   mood === "strike" &&
@@ -246,7 +251,8 @@ export const partsOf = (foe: Foe, tower: number): Part[] => {
     const [left, right] = [x + facing * from, x + facing * to].sort((a, b) => a - b) // prettier-ignore
     parts.push({ box: { left, right, top: y - high, bottom: y - low }, hurts })
   }
-  if (attack !== "down") {
+  if (attack === "down") add([-SITS.wide, SITS.wide], [8, SITS.high])
+  else {
     if (tower > 0) {
       const high = y - boxOf(foe).top
       add([-44, 44], [high, high + tower])
@@ -256,6 +262,10 @@ export const partsOf = (foe: Foe, tower: number): Part[] => {
     const leans = LEANS[attack]
     if (leans) add(leans, [8, TAILS.high])
   }
+  if (attack === "lid" && foe.mood === "windup")
+    add([-RAISED.behind, RAISED.ahead], [8, RAISED.high])
+  else if (attack === "lid")
+    add([-CLAPPED.behind, CLAPPED.ahead], [8, CLAPPED.high])
   if (isSpread(foe)) add([-SPREAD.wide, SPREAD.wide], [SPREAD.low, SPREAD.high])
   if (!isHarmful(foe)) return parts
   const up = trayOf(foe).isUpward ? CELL : 0
