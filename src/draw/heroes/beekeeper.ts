@@ -391,7 +391,7 @@ const moves: Partial<Moves> = {
       bodyY: 2,
       helmTurn: 0.08 * near - lick * 0.07,
       helmX: 3 * near + lick * 2,
-      ...hold(62 + 46 * near, -58 + 34 * near, -1.2 - 0.98 * near),
+      ...hold(62 + 64 * near, -58 + 45 * near, -1.2 - 0.98 * near),
       farHandX: -42,
       farHandY: -58,
     }
