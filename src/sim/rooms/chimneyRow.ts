@@ -1,7 +1,7 @@
 import type { RoomTemplate } from "./template"
 
 /**
- * Five roofs with air between them. All of their chimney pots end in one flue, and a cough
+ * Two high roofs and a yard between them, with air on both sides. Their pots end in one flue, and a cough
  * runs along it from the one that was struck. It lifts whoever stands on a pot, up to where
  * a jackdaw keeps what it has found.
  */

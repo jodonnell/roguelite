@@ -1,6 +1,8 @@
 import type { RoomTemplate } from "./template"
 
-/** A weather house in a shaft: up on his side when it rains, and on hers in the sun. */
+/**
+ * A weather house between two rocks: up on his side when it rains, and on hers in the sun.
+ */
 export const twoStairs: RoomTemplate = {
   kind: "hall",
   hasNoWayHome: true,
@@ -33,9 +35,9 @@ L.o..........######..........o.R
 ##//.........######............#
 #/...........######............#
 #............######............#
-#............######.......d....#
-#....z.......######............#
-#...........o######............#
+#...z........######............#
+#............######............#
+#...........o######..d.........#
 #........----######----........#
 #..............................#
 #.......o..............o.......#

@@ -1,8 +1,8 @@
 import type { RoomTemplate } from "./template"
 
 /**
- * Two quays with nothing but air between them, and a ferry that hangs on a rail. Who steps
- * aboard is taken across, and whoever stands on the posts in its way is run down.
+ * Two quays with two low roofs between them, and a ferry that hangs on a rail. Who steps
+ * aboard is taken across, and whoever stands on those in its way is run down.
  */
 export const dryDock: RoomTemplate = {
   kind: "hall",
@@ -27,9 +27,9 @@ L..........======..............................................R
 L...o..................1.........................D....g...$..o.R
 ###################........................#----################
 ###################...........z............#....################
-###################...###....####....###...#----################
-###################...###....####....###...#....################
-###################^^^###^^^^####^^^^###^^^#----################
+###################...########...#######...#----################
+###################...########...#######...#....################
+###################^^^########^^^#######^^^#----################
 ############################################BBBB################
 `,
 }

@@ -161,8 +161,7 @@ export const dryDock: Character = {
   front(cut) {
     for (const [from, to] of [
       [19, 22],
-      [25, 29],
-      [33, 37],
+      [30, 33],
       [40, 43],
     ]) {
       abyss(cut, [from, to, 14, 18])

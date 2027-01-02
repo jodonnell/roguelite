@@ -1,6 +1,6 @@
 import type { RoomTemplate } from "./template"
 
-/** Two bells on one rope over a deep pit, and louvers above them. */
+/** Two bells on one rope over a roof that fell in, and that one climbs up to them by. */
 export const bellRopes: RoomTemplate = {
   kind: "hall",
   hasNoWayHome: true,
