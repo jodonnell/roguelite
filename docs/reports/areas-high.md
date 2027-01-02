@@ -36,5 +36,4 @@ of whole rooms, and with counts from bots: all numbers here are theirs, and no p
 ## What is left
 
 - After the fight, the largest rooms are a long walk: spike well 39 seconds, pendulum loft 36, paper ship 33, twin towers 28.
-- The thorns of the torn days do most of the harm there.
-- In the twin towers, whoever flies in the side tower is alone there.
+- The thorns of the torn days do most of the harm there. In the twin towers, whoever flies in the side tower is alone there.
