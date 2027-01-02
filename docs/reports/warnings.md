@@ -1,5 +1,7 @@
 # Warnings that are noticed
 
+_[slower.md](slower.md) has taken the place of this: the signs are gone again._
+
 **Every common foe now warns in one and the same way: a red ring closes in on it, and a large red sign stands over its head until it
 strikes.** One that no blow stops any more blows off steam, and it says "Hits won't stop it now!". No rule, length or number has changed.
 
