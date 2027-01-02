@@ -1,4 +1,5 @@
 import { Container } from "pixi.js"
+import { standsOn } from "@/src/sim/foes/bridegoneFalls"
 import { roofAt } from "@/src/sim/foes/bridegoneWays"
 import { FLUE } from "@/src/sim/furniture/flue"
 import { CELL, cellAt } from "@/src/sim/grid"
@@ -79,7 +80,8 @@ const stackIn = (left: number, right: number) =>
 /** A chimney, as wide as two. */
 export const flue: FurnitureLook = {
   glasses: [mouth, front],
-  create({ homeX, homeY }, run) {
+  create(piece, run) {
+    const { homeX, homeY } = piece
     const { grid } = run.rooms[run.at]
     const stands = cellAt(grid, Math.floor(homeX / CELL), homeY / CELL)
     const view = new Container()
@@ -92,9 +94,17 @@ export const flue: FurnitureLook = {
       view.addChild(stack)
     }
     const pot = createPart(mouth).view
+    const rim = createPart(front).view
     const near = createPart(front).view
-    for (const one of [pot, near]) one.position.set(homeX, homeY)
-    view.addChild(pot)
-    return { view, front: near, draw() {} }
+    for (const one of [pot, rim, near]) one.position.set(homeX, homeY)
+    view.addChild(pot, rim)
+    return {
+      view,
+      front: near,
+      draw(now) {
+        // It is before him only while he stands in it, or it would hide his face.
+        near.visible = standsOn(now, piece)
+      },
+    }
   },
 }

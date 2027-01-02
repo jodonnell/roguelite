@@ -1,3 +1,4 @@
+import { WINDUP_STEPS } from "@/src/sim/foes/battledore"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { launch, type Shot } from "@/src/sim/shots"
@@ -10,7 +11,7 @@ const ASIDE = 5.5 * CELL
 const PLACES_STEPS = 110
 const PLACES_SPEED = 7.5
 /** So long it takes aim before the first one. */
-const SERVES_AFTER = 46
+const SERVES_AFTER = WINDUP_STEPS
 const SPEED = 7.3
 const FASTER = 0.3
 const DAMAGE = 12
@@ -156,6 +157,7 @@ export const doubles: Pair = {
       return "done"
     }
     setMood(lead, "strike")
+    setMood(to, "strike")
     swat(run, to, from, lead, pass + 1)
     return "next"
   },

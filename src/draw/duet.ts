@@ -10,6 +10,7 @@ import { foeGlasses } from "./foes/index"
 import { disc } from "./foes/pieces"
 import { limb } from "./glass/shapes"
 import { easeOut } from "./pose"
+import { FLOP_AIMS, huffkin } from "@/src/sim/foes/huffkin"
 import { createFoe } from "@/src/sim/stepFoes"
 import { INK } from "./look"
 
@@ -186,6 +187,19 @@ const drawLanding = () => {
   return g
 }
 
+/** And where he is about to come down, as wide as he is. */
+const drawFlop = () => {
+  const { height } = TOPPLES
+  const { width } = huffkin
+  const g = new Graphics()
+  for (let i = 0; i < 3; i += 1) {
+    g.rect(-width / 2 + (i * width) / 3, -height, width / 3, height)
+      .fill({ color: DANGER, alpha: i % 2 ? 0.55 : 0.75 })
+      .stroke({ color: INK, width: 4, alpha: 0.8 })
+  }
+  return g
+}
+
 /** A cloud of breath. Whoever gasps is open, and can be hit. */
 const cloud: Glass = [
   disc(-17, 5, 17, 14, "#dff2ff", { light: 1.4, outer: 4.5 }),
@@ -231,9 +245,10 @@ export const createDuetView = (): DuetView => {
   let way: Graphics | null = null
   let encore: ReturnType<typeof createEncore> | null = null
   const landing = drawLanding()
+  const flop = drawFlop()
   const [hisBreath, herBreath] = [createGasps(), createGasps()]
   const view = new Container({
-    children: [landing, hisBreath.view, herBreath.view, bubbles],
+    children: [landing, flop, hisBreath.view, herBreath.view, bubbles],
   })
 
   const say = (words: Container, foe: Foe, alpha: number, at: number) => {
@@ -276,6 +291,15 @@ export const createDuetView = (): DuetView => {
         landing.position.set(x + (her.facing * her.width) / 2, y)
         const since = her.moodSteps + alpha - TOPPLES.from
         landing.scale.x = her.facing * Math.min(1, since / 8)
+      }
+      flop.visible =
+        him?.attack === "flop" &&
+        him.mood === "strike" &&
+        !him.isGrounded &&
+        him.moodSteps >= FLOP_AIMS
+      if (him && flop.visible) {
+        flop.position.set(him.aimY, FLOOR)
+        flop.scale.x = Math.min(1, (him.moodSteps + alpha - FLOP_AIMS) / 6)
       }
       const { template } = run.castle.rooms[run.at]
       const isOver = run.ending === "won" && template === "organLoft"

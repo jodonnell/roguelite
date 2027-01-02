@@ -16,7 +16,7 @@ import {
 
 const flyingChick = chick("flying")
 const dizzyChick = chick("dizzy")
-const CHICK_SCALE = 0.62
+const CHICK_SCALE = 0.8
 
 const HUSK = "#c87e3a"
 const husk = { deep: "#6a2444", high: "#ffdc90", round: 5 }
