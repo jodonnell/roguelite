@@ -1,6 +1,7 @@
 import { type Box, boxOf, isLedgeAhead } from "./body"
 import type { Foe } from "./foes/foe"
 import { isHunter } from "./hunter/hunter"
+import { isInSight } from "./sight"
 import type { Run } from "./state"
 import { boxesOf, kindOf } from "./stepFoes"
 
@@ -62,10 +63,20 @@ const stepBack = (foe: Foe, way: -1 | 1, deep: number, run: Run) => {
   if (deep > GAP && !isLedgeAhead(foe, grid, way)) foe.vx = way * BACKS
 }
 
-/** In the air it drifts aside, or up if that is shorter: never down onto anybody's head. */
-const driftOff = (foe: Foe, way: -1 | 1, deep: number, high: number) => {
+/**
+ * In the air it drifts aside, or up if that is shorter and it is still seen up there: never
+ * down onto anybody's head.
+ */
+const driftOff = (
+  foe: Foe,
+  way: -1 | 1,
+  { deep, high }: Readonly<{ deep: number; high: number }>,
+  run: Run,
+) => {
   const part = Math.min(1, Math.min(deep, high) / DEEP)
-  if (high < deep) foe.vy += (-FLITS * part - foe.vy) * TURNS
+  const over = { x: foe.x, y: foe.y - foe.height - high }
+  if (high < deep && isInSight(over, run))
+    foe.vy += (-FLITS * part - foe.vy) * TURNS
   else foe.vx += (way * FLITS * part - foe.vx) * TURNS
 }
 
@@ -85,7 +96,7 @@ export const makeRoom = (foe: Foe, run: Run) => {
     const deep = gap + (way < 0 ? own.right - box.left : box.right - own.left)
     const high = gap + own.bottom - box.top
     if (deep <= 0 || high <= 0 || own.top >= box.bottom) continue
-    if (flies) driftOff(foe, way, deep, high)
+    if (flies) driftOff(foe, way, { deep, high }, run)
     else stepBack(foe, way, deep, run)
   }
 }
