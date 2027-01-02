@@ -18,6 +18,9 @@ import { stirOverdue } from "./overdueStirs"
 import { NO_LEAD } from "./pieces"
 
 const GOWN = "#4c2eae"
+/** Further from her there is less and less of it. */
+const GOWN_PALE = "#5f4cc8"
+const GOWN_PALER = "#7a74de"
 const GOWN_DEEP = "#1c0f62"
 const GOWN_HIGH = "#c09aff"
 const HAIR = "#8c2c8c"
@@ -59,11 +62,15 @@ const MAW: Glass = [
     light: 0.5,
     outer: 3,
     painted: {
-      strokes: [
-        spot([-11, 19, -6, 11, 1, 9, 9, 12, 11, 18, 2, 23], "#e0609a"),
-        spot([-14, -4, -5, -6, 6, -6, 14, -4, 12, 1, 0, 0, -12, 1], "#fff2d0"),
-      ],
+      strokes: [spot([-11, 19, -6, 11, 1, 9, 9, 12, 11, 18, 2, 23], "#e0609a")],
     },
+  },
+  {
+    points: [-15, -4, -7, -7, 7, -7, 15, -4, 13, 1, 6, 3, -6, 3, -13, 1],
+    colors: ["#fff2d0"],
+    light: 1.25,
+    outer: 0,
+    painted: { round: 3 },
   },
 ]
 
@@ -168,6 +175,7 @@ const sleeve = (color: string, light: number): Glass => [
  * can turn under it as far as it likes.
  */
 const flounce = (
+  color: string,
   long: number,
   high: number,
   light: number,
@@ -182,9 +190,9 @@ const flounce = (
       high * 0.5,
       high * 0.76,
       -long * 0.4,
-      high * 0.95,
+      high,
       -long - 1,
-      high * 1.04,
+      high * 1.01,
       -long - 9,
       high * 0.5,
       -long - 4,
@@ -192,13 +200,13 @@ const flounce = (
       -long - 9,
       -high * 0.5,
       -long - 1,
-      -high * 1.04,
+      -high * 1.01,
       -long * 0.4,
-      -high * 0.95,
+      -high,
     ],
-    colors: [GOWN],
+    colors: [color],
     light,
-    outer: 4.2,
+    outer: 3.4,
     painted: {
       ...gown,
       round: 22,
@@ -383,14 +391,14 @@ export const overdue: FoeGlass = {
       at: [-20, 0],
       isBehind: true,
       late: 0.08,
-      glass: flounce(LONG, 29, 1.18),
+      glass: flounce(GOWN, LONG, 29, 1.18),
     },
     train2: {
       on: "train1",
       at: NEXT,
       isBehind: true,
       late: 0.14,
-      glass: flounce(LONG, 26, 1.14, [
+      glass: flounce(GOWN, LONG, 27.5, 1.14, [
         line([-LONG + 2, -26, -LONG - 1, 0, -LONG + 2, 26], 3.4, {
           width: [3.4],
           paint: GOLD,
@@ -403,14 +411,14 @@ export const overdue: FoeGlass = {
       at: NEXT,
       isBehind: true,
       late: 0.2,
-      glass: flounce(LONG, 22, 1.12),
+      glass: flounce(GOWN_PALE, LONG, 25, 1.12),
     },
     train4: {
       on: "train3",
       at: NEXT,
       isBehind: true,
       late: 0.28,
-      glass: flounce(LONG, 18, 1.1, [
+      glass: flounce(GOWN_PALER, LONG, 21, 1.1, [
         line([-LONG + 2, -18, -LONG - 1, 0, -LONG + 2, 18], 3.4, {
           width: [3.4],
           paint: GOLD,
@@ -433,7 +441,7 @@ export const overdue: FoeGlass = {
             12, -15, 15, 0, 12, 15, -10, 17, -30, 12, -52, 15, -40, 6, -72, 2,
             -46, -4, -56, -12, -32, -11, -10, -17,
           ],
-          colors: ["#7a6ae0"],
+          colors: [GOWN_PALER],
           light: 1.35,
           outer: NO_LEAD,
           painted: {
@@ -639,7 +647,7 @@ export const overdue: FoeGlass = {
         gown: { turn: 0.04 },
         arm: { turn: 0.85, wide: -0.15 },
         hand: { turn: -0.5 },
-        farArm: { turn: 0.2, y: -8, wide: -0.3, x: -4 },
+        farArm: { turn: 0.16, y: -8, wide: -0.18 },
         farHand: { turn: -0.2 },
         bill: { wide: -0.72, tall: -0.3 },
         mouth: SHUT,

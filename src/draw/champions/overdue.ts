@@ -13,6 +13,8 @@ export const overdue = dress("overdue", {
   crown: "comb",
   colors: {
     "#4c2eae": SEA,
+    "#5f4cc8": "#48bea4",
+    "#7a74de": "#70d0c4",
     "#1c0f62": "#1c4a90",
     "#c09aff": "#d0ffd0",
     "#8c2c8c": HAIR,
