@@ -67,9 +67,8 @@ export const redPen: Character = {
     writing(cut, [6, 32], range(23.6, 32, 1.4))
     // Steps to it are drawers that were left open
     for (const [left, right, row] of [
-      [9, 15, 31],
-      [17, 24, 28],
-      [26, 32, 31],
+      [7, 14, 31],
+      [12, 32, 28],
     ]) {
       slab(cut, [left, row, right, row + 0.85], {
         colors: OAK,
@@ -123,30 +122,14 @@ export const redPen: Character = {
       lead: 4,
     })
     for (const [left, right, row, foot, seed] of [
-      [38, 44, 31, 34, 3],
-      [47, 53, 28, 34, 11],
-      [38, 44, 25, 28, 19],
-      [47, 57, 22, 25, 27],
-      [38, 44, 19, 22, 35],
-      [47, 53, 16, 19, 43],
-      [38, 44, 13, 16, 51],
-      [47, 53, 10, 13, 59],
+      [41, 47, 31, 34, 3],
+      [47, 53, 19, 22, 11],
     ])
-      bookcase(cut, [left, row, right, foot], foot - row > 4 ? [31] : [], seed)
-    // The cases stand on posts, or on each other
-    for (const [x, from, to] of [
-      [38.5, 16.4, 34],
-      [43.5, 28.3, 34],
-      [43.5, 16.4, 25],
-      [47.6, 13.4, 28],
-      [52.5, 13.4, 28],
-      [56.5, 25.3, 34],
-    ])
-      beam(cut, [x, from, x, to], 9, { colors: OAK, cut: level(100) })
+      bookcase(cut, [left, row, right, foot], [], seed)
     pile(cut, [41, 7, 47, 8], 4)
-    for (const x of [41.6, 43.4]) beam(cut, [x, 8, x, 13], 8, { colors: OAK })
-    pile(cut, [45, 4, 49, 4.7], 1)
-    for (const x of [45.4, 48.6]) beam(cut, [x, 0, x, 4.1], 6, { colors: OAK })
+    beam(cut, [41.6, 8, 41.6, 11.8], 8, { colors: OAK })
+    pile(cut, [46, 4, 50, 4.7], 1)
+    for (const x of [46.4, 49.6]) beam(cut, [x, 0, x, 4.1], 6, { colors: OAK })
   },
   front(cut) {
     // An inkwell that is large enough to fall into, with round shoulders and a round

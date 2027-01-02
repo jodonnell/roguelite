@@ -52,7 +52,6 @@ const FOR_FIGHT = 0.35
 const FOR_ONE = 0.08
 const FOR_CHAMPION = 0.25
 const FOR_WAVE = 0.12
-const FOR_PART = [0.65, 0.85, 1]
 
 const weightOf = (run: Run) => {
   const { foes: here, siege } = run.rooms[run.at]
@@ -91,18 +90,12 @@ const isOnlySeen = (lord: Foe) =>
 
 /** The fight with these, which begins with the first that one of them does. */
 const fightWith = (run: Run, lords: readonly Foe[]): Score => {
-  const { at, castle, rooms, part, last } = run
-  const { color } = rooms[at]
-  const piece = lordSoundOf(lords[0].kind)?.piece ?? "boss"
+  const { color } = run.rooms[run.at]
+  const piece = lordSoundOf(lords[0].kind)?.piece ?? "tollcrab"
   const still = lords.every(isOnlySeen) && ({ isStill: true } as const)
   const own = { piece, part: partOf(lords), weight: 0, color }
   if (run.ending) return { ...own, hasFallen: true }
-  if (piece !== "boss") return { ...own, ...still }
-  // The crest is kept for the last lord of all.
-  const isLast = part === last && at === castle.boss
-  const most = isLast ? LAST_PART : LAST_PART - 1
-  const turn = Math.min(most, own.part)
-  return { ...own, part: turn, weight: FOR_PART[turn], ...still }
+  return { ...own, ...still }
 }
 
 const scoreOfRun = (run: Run): Score | null => {

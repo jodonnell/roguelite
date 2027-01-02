@@ -47,11 +47,19 @@ export const magpie: KnackSounds = {
     ting(later(synth, 0.03), pitchOf("A5"), 0.26)
     ting(later(synth, 0.1), pitchOf("D6"), 0.26)
   },
-  /** It gets back what was its own, all of it at once. */
+  /** It tears through the air, lower and lower, with an edge that still rings. */
+  "threw back"(synth) {
+    flick(synth, { pitch: 1100, loud: 0.6 })
+    noise(synth, { from: 2400, to: 420, q: 1.2, length: 0.2, loud: 0.42 })
+    thump(synth, 130, 0.42, 0.1, 0.3)
+  },
+  /** It gets back what was its own, all of it at once: a blow deep down, and glass. */
   "paid back"(synth) {
-    thump(synth, 70, 0.7, 0.2, 0.5)
-    bar(synth, { pitch: vary(392, 0.02), length: 0.5, loud: 0.3 })
-    tinkle(later(synth, 0.05), 5, 0.12)
+    thump(synth, 52, 0.95, 0.34, 0.5)
+    thump(synth, 104, 0.6, 0.12, 0.6)
+    noise(synth, { from: 1500, to: 180, q: 0.8, length: 0.24, loud: 0.5 })
+    bar(synth, { pitch: vary(294, 0.02), length: 0.6, loud: 0.3 })
+    tinkle(later(synth, 0.07), 7, 0.13)
   },
   /** Nobody was there. */
   grab(synth) {
@@ -81,14 +89,6 @@ export const magpie: KnackSounds = {
   broke: (synth) => {
     tinkle(synth, 4, 0.1)
     noise(synth, { from: 1700, length: 0.05, loud: 0.26 })
-  },
-  /** Three of them, and they fall and fall. */
-  lost(synth) {
-    for (const [i, note] of ["A5", "F5", "D5"].entries()) {
-      const at = later(synth, i * 0.13)
-      bell(at, { pitch: pitchOf(note), length: 0.4, loud: 0.26, bent: 0.05 })
-      tinkle(at, 3, 0.07)
-    }
   },
   fine(synth) {
     thump(synth, 105, 0.36, 0.09, 0.4)

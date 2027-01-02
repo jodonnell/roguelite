@@ -1,4 +1,5 @@
 import { CELL } from "@/src/sim/grid"
+import { readPicture } from "@/src/sim/rooms/template"
 import { middleOf } from "@/src/sim/traps/trap"
 import { contraryRoom } from "@/src/sim/rooms/contraryRoom"
 import { play, playUntil, runIn } from "../play"
@@ -49,6 +50,13 @@ describe("the mirror", () => {
       return isHurt(run)
     }
     playUntil(run, hold, {}, 90)
+  })
+
+  it("hangs in a room that is the same upside down", () => {
+    const stone = readPicture(contraryRoom).grid.map((cells) =>
+      cells.map((cell) => cell === "solid"),
+    )
+    expect(stone.toReversed().map((cells) => cells.toReversed())).toEqual(stone)
   })
 
   it("has a blow at one of its judges hit the other as well", () => {
