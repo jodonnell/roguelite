@@ -25,11 +25,15 @@ export type Attack = Readonly<{
   waits?: (foe: Foe, run: Run) => boolean
 }>
 
-/** What it claps over whoever won't budge: that is not to be stood through. */
-const CLAP_HARM = 22
+/** What it claps at whoever won't budge: that is not to be stood through. */
+const CLAP_HARM = 24
 const CLAPS_FOR = 6
 /** From the floor up to over its bell, where its claws meet. */
 const CLAP_HIGH = 300
+/** It shuffles up to who is farther off than this, before it stands and claps. */
+const SHUFFLES_TO = 1.7 * CELL
+const SHUFFLES_FOR = 24
+const SHUFFLES = 6
 const WAVE_SIZE = 62
 const WAVE_SPEED = 11
 const WAVE_HARM = 6
@@ -52,8 +56,8 @@ const FOLLOW_SPEED = 7
 /** How far it swings to each side on its rope, in radians, and how long it takes there and back. */
 const SWINGS = 0.8
 const SWING_STEPS = 220
-/** So much of that it swings: three times past the middle, where it lets go. */
-const SWING_TURNS = 1.25
+/** So much of that it swings: twice past the middle, where it lets go. */
+const SWING_TURNS = 0.75
 const SWING_HAUL = 26
 const SKIDS = 14
 const CLAPPER_SIZE = 58
@@ -100,6 +104,8 @@ const runOn = (foe: Foe, run: Run, speed: number): boolean => {
   const toWall = (wall - foe.x) * foe.facing - CLAW_REACH
   if (toWall <= 0 || (foe.moodSteps > 2 && foe.hitWall)) {
     thud(foe, run)
+    // Whoever it has run into was softer than the wall.
+    if (mindOf(foe).hasHit) return true
     bonk(run, foe, "wall")
     return false
   }
@@ -219,7 +225,9 @@ const catchClapper = (foe: Foe, run: Run): "caught" | "struck" | null => {
   const isOnWayBack = thrown.vx * foe.facing < 0
   if (!isOnWayBack || !isAtCrab(foe, thrown)) return null
   takeAway(run, thrown)
-  return thrown.isFriendly ? "struck" : "caught"
+  // It has hit somebody on its way, and is no longer that fast.
+  const isStruck = thrown.isFriendly && !mindOf(foe).hasHit
+  return isStruck ? "struck" : "caught"
 }
 
 /** Where its rope is tied, and how long it is from there to its feet. */
@@ -255,14 +263,20 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
   },
   /**
-   * Opens its claws wide, and beats the floor on both sides of whoever went on striking
-   * from one spot: a wave runs in from each. Step back, or jump.
+   * Shuffles up to whoever has rung its bell to the top, opens its claws wide, and claps.
+   * Be gone: then it only hits its own bell, and reels.
    */
   clap: {
-    windupSteps: 46,
+    windupSteps: 68,
     isHarmless: true,
-    windup: turnToHero,
+    windup(foe, run) {
+      turnToHero(foe, run)
+      const far = Math.abs(run.hero.x - foe.x) - SHUFFLES_TO
+      if (foe.moodSteps > SHUFFLES_FOR || far <= 0) return
+      foe.vx = foe.facing * Math.min(SHUFFLES, far)
+    },
     strike(foe, run) {
+      const mind = mindOf(foe)
       if (foe.moodSteps === 1) {
         thud(foe, run)
         for (const way of [1, -1]) {
@@ -286,9 +300,14 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       // It is the floor that shakes, so nobody is safe for being close to the crab.
       const wave = run.shots.find(({ look }) => look === "wave")
       if (foe.moodSteps <= CLAPS_FOR && isCaught && wave) {
+        // Whoever stands in it, and was only just hit, hasn't got away from it.
+        if (run.hero.safeSteps > 0) mind.hasHit = true
         hurtHero(run, CLAP_HARM, foe.x, { shot: wave })
       }
-      return foe.moodSteps > AT_ONCE
+      if (foe.moodSteps <= AT_ONCE) return false
+      if (mind.hasHit) return true
+      bonk(run, foe, "bell")
+      return false
     },
   },
   /**
@@ -296,7 +315,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
    * gets its claw stuck in that.
    */
   scuttle: {
-    windupSteps: 46,
+    windupSteps: 52,
     windup: aimPast,
     strike: (foe, run) => runOn(foe, run, SCUTTLE_SPEED),
   },
@@ -317,7 +336,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "chip",
           size: 36,
-          damage: 8,
+          damage: 10,
           gravity: CHIP_GRAVITY,
           x: foe.x,
           y,
