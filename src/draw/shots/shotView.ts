@@ -15,18 +15,35 @@ export type ShotView = Readonly<{
   draw: (shot: Shot, age: number) => void
 }>
 
+const LABEL = "shot glass"
+const glasses = new WeakMap<Container, Glass>()
+
+/** So that it is known into what this breaks. */
+export const breaksInto = (view: Container, glass: Glass) => {
+  view.label = LABEL
+  glasses.set(view, glass)
+  return view
+}
+
+/** All the glass that is seen of a shot, and where each lies. */
+export const glassIn = (
+  view: Container,
+): readonly Readonly<{ part: Container; glass: Glass }>[] =>
+  view.getChildrenByLabel(LABEL, true).flatMap((part) => {
+    const glass = glasses.get(part)
+    return glass ? [{ part, glass }] : []
+  })
+
 export const withHalo = (glass: Glass, color: string) => {
   const halo = createHalo(glass)
   halo.tint = color
-  return new Container({ children: [halo, createPart(glass).view] })
+  const view = new Container({ children: [halo, createPart(glass).view] })
+  return breaksInto(view, glass)
 }
 
 /** What flies: as hot as all that hurts, or with the glow of whoever has sent it. */
-export const shotGlass = (
-  glass: Glass,
-  glow: string,
-  heart?: readonly number[],
-) => (glow === DANGER ? hotGlass(glass, heart) : withHalo(glass, glow))
+export const shotGlass = (glass: Glass, glow: string) =>
+  glow === DANGER ? breaksInto(hotGlass(glass), glass) : withHalo(glass, glow)
 
 /** Points where it flies. */
 export const turnAhead = (view: Container, { vx, vy }: Shot) => {

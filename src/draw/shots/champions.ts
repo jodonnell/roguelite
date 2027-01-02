@@ -7,7 +7,13 @@ import { lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse } from "../glass/shapes"
-import { SCALE, type ShotView, turnAhead, shotGlass } from "./shotView"
+import {
+  breaksInto,
+  SCALE,
+  type ShotView,
+  turnAhead,
+  shotGlass,
+} from "./shotView"
 import { createHot, DANGER } from "../danger/hot"
 
 /*
@@ -300,15 +306,12 @@ export const championShots: Readonly<
     }
   },
   ball(glow) {
-    const { under: halo, core } = createHot(ball)
-    const isHot = glow === DANGER
-    halo.visible = isHot
-    core.visible = isHot
     const body = createPart(ball)
     const face = createPart(ballFace).view
-    const view = new Container({ children: [halo, body.view, core, face] })
+    const under = glow === DANGER ? [createHot(ball)] : []
+    const view = new Container({ children: [...under, body.view, face] })
     return {
-      view,
+      view: new Container({ children: [breaksInto(view, ball)] }),
       draw(shot, age) {
         body.flash(shot.isFriendly && age < 6)
         const way = Math.sign(shot.vx || 1)

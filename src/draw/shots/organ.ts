@@ -1,5 +1,4 @@
 import { Container, Graphics } from "pixi.js"
-import { CELL } from "@/src/sim/grid"
 import type { Shot } from "@/src/sim/shots"
 import { line, spot } from "../glass/brush"
 import { lampEye } from "../glass/gaze"
@@ -132,10 +131,6 @@ const quaver: Glass = [
 const grownBy = ({ waits = 0 }: Shot, age: number) =>
   age < waits ? 0.25 + 0.6 * (age / waits) : 1
 
-const FAR_DOWN = 1000
-
-const FLOOR = 16 * CELL
-
 const SHIVER_STEPS = 14
 /** The glow of a note that can be knocked out of the floor. */
 const RINGS = "#ffe08a"
@@ -190,33 +185,24 @@ export const organShots = {
   },
   quaver(glow) {
     const falling = shotGlass(quaver, glow)
-    // Once it stands in the floor it harms nobody, and isn't red any more.
+    // Once it stands in the floor it harms nobody, and isn't hot any more.
     const standing = shotGlass(quaver, RINGS)
     const note = new Container({ children: [falling, standing] })
     const thread = new Graphics()
       .rect(-1.5, -200, 3, 200)
       .fill({ color: "#ffe9c9", alpha: 0.7 })
-    const way = new Graphics()
-      .rect(-22, 0, 44, FAR_DOWN)
-      .fill({ color: glow, alpha: 0.1 })
-      .rect(-2, 0, 4, FAR_DOWN)
-      .fill({ color: glow, alpha: 0.55 })
-    const view = new Container({ children: [way, thread, note] })
+    const view = new Container({ children: [thread, note] })
     return {
       view,
-      draw({ waits = 0, y, height, endsAt = FLOOR, isDown, lasts }, age) {
+      draw({ waits = 0, isDown, lasts }, age) {
         const left = waits - age
         falling.visible = !isDown
         standing.visible = !!isDown
         note.alpha = isDown && lasts ? Math.min(1, (lasts - age) / 20) : 1
         const isHanging = left > 0
-        way.visible = isHanging
         thread.visible = isHanging
-        // It ends at the floor, or on what is held over it.
-        way.scale.y = (endsAt - y + height / 2) / FAR_DOWN
         // It is coming when it shivers.
         const isComing = left < SHIVER_STEPS
-        way.alpha = Math.min(1, age / 10) * (isComing ? 1 : 0.6)
         const swing = Math.sin(age * 0.12 + waits) * 0.12
         note.rotation = isHanging
           ? isComing

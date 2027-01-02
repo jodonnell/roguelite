@@ -1,27 +1,32 @@
-import { Container, Graphics } from "pixi.js"
+import { Graphics } from "pixi.js"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { CORE, EDGE, RING } from "./hot"
+import { SHOT_COLORS } from "../effects/shotColors"
+import { EDGE, EMBER, RING } from "./hot"
 
 /*
- * What is about to hurt, on the floor where it will: a ring where a thrown thing comes
- * down, for as long as it flies. Whoever runs sees what comes from behind in front of their feet.
+ * Where a thrown thing comes down, for as long as it flies: it is glass and it is hot, so it
+ * throws its colored light on the floor there, and its shadow in the middle of that. The
+ * nearer it is, the larger the shadow, and the narrower and brighter the light around it.
+ * Whoever runs sees what comes from behind in front of their feet.
  */
 
 /** It isn't followed for longer than this. */
 const FAR_OFF = 150
-/** A ring is so much wider than what falls, and closes in on it in these steps. */
-const WIDEST = 2.6
+/** The light is so much wider than what falls, and closes in on it in these steps. */
+const WIDEST = 2.3
 const CLOSES = 45
-/**
- * So many at once would cover the floor, and what runs along it. Then each ring is small
- * and thin, and only the near end of its time is bright.
- */
+/** So many at once would cover the floor: then their light is narrower. */
 const MANY = 3
 const WIDEST_OF_MANY = 1.5
-const THIN = 0.7
-const FLAT = 0.3
+const FLAT = 0.2
+/** The light is softer further out: how large each layer of it is, and how strong. */
+const LAYERS = [
+  [1, 0.3],
+  [0.8, 0.45],
+  [0.6, 0.7],
+] as const
 
 /** Where something thrown in an arc comes down on the floor, and in how many steps. */
 export const landingOf = (
@@ -30,6 +35,8 @@ export const landingOf = (
 ): { x: number; y: number; steps: number } | null => {
   if (shot.gravity <= 0 || shot.bounces || shot.isDown) return null
   let { x, vx, vy } = shot
+  /** Some hang there first. */
+  const waits = Math.max(0, (shot.waits ?? 0) - (shot.age ?? 0))
   let middle = shot.y - shot.height / 2
   for (let steps = 1; steps < FAR_OFF; steps += 1) {
     const before = middle
@@ -39,48 +46,50 @@ export const landingOf = (
     middle += vy
     if (!isStoneAt(grid, x, middle)) continue
     if (vy <= 0 || isStoneAt(grid, x, before)) return null
-    return { x, y: Math.floor(middle / CELL) * CELL, steps }
+    return { x, y: Math.floor(middle / CELL) * CELL, steps: steps + waits }
   }
   return null
 }
 
 export const createWarnings = () => {
-  const rings = new Graphics()
-  const view = new Container({ children: [rings] })
+  const lit = new Graphics()
 
-  const drawRing = (
-    { width }: Shot,
-    end: NonNullable<ReturnType<typeof landingOf>>,
+  const drawLanding = (
+    { width, look }: Shot,
+    { x, y, steps }: NonNullable<ReturnType<typeof landingOf>>,
     isOneOfMany: boolean,
   ) => {
-    const left = Math.min(1, end.steps / CLOSES)
+    const near = 1 - Math.min(1, steps / CLOSES)
     const widest = isOneOfMany ? WIDEST_OF_MANY : WIDEST
-    const wide = width * (1 + (widest - 1) * left)
-    const thick = isOneOfMany ? THIN : 1
-    const fades = isOneOfMany ? 0.7 : 0.35
-    for (const [color, line] of [
-      [EDGE, 20],
-      [RING, 13],
-      [CORE, 6],
-    ] as const)
-      rings
-        .ellipse(end.x, end.y - 2, wide, wide * FLAT)
-        .fill({ color: EDGE, alpha: 0.1 })
-        .stroke({ color, width: line * thick, alpha: 1 - left * fades })
+    const wide = width * (widest + (1.05 - widest) * near)
+    const [color] = SHOT_COLORS[look]
+    for (const [size, much] of LAYERS)
+      lit
+        .ellipse(x, y, wide * size, wide * size * FLAT)
+        .fill({ color, alpha: much * (0.55 + 0.45 * near) })
+    // As hot at its edge as what comes down there, and dark where that will stand.
+    const dark = width * (0.35 + 0.5 * near)
+    const edge = 3 + 4 * near
+    lit
+      .ellipse(x, y, dark + edge * 1.8, dark * FLAT + edge * 1.8)
+      .fill({ color: EMBER, alpha: 0.5 + 0.5 * near })
+      .ellipse(x, y, dark + edge, dark * FLAT + edge)
+      .fill({ color: EDGE, alpha: 0.6 + 0.4 * near })
+      .ellipse(x, y, dark, dark * FLAT)
+      .fill(RING)
   }
 
   return {
-    view,
+    view: lit,
     draw(dangers: readonly Shot[], { rooms, at }: Run) {
       const { grid } = rooms[at]
-      rings.clear()
+      lit.clear()
       const falling = dangers.flatMap((shot) => {
         const end = landingOf(shot, grid)
         return end ? [{ shot, end }] : []
       })
-      for (const { shot, end } of falling) {
-        drawRing(shot, end, falling.length >= MANY)
-      }
+      for (const { shot, end } of falling)
+        drawLanding(shot, end, falling.length >= MANY)
     },
   }
 }
