@@ -51,6 +51,31 @@ describe("the dingle", () => {
     }
   })
 
+  it("is left alone by its swarm while it winds up", () => {
+    const run = runIn(ROOM.replace("..........d..", "....d.d.d.d.."))
+    run.hero.safeSteps = 1e6
+    const { foes } = run.rooms[run.at]
+    expect(foes).toHaveLength(4)
+    const swings = foes.map(() => 0)
+    for (let i = 0; i < 900; i += 1) {
+      play(run, {}, 1)
+      const winding = foes.filter(({ mood }) => mood === "windup")
+      expect(winding.length).toBeLessThanOrEqual(1)
+      foes.forEach((foe, at) => (swings[at] += winding.includes(foe) ? 1 : 0))
+      const [one] = winding
+      if (!one || one.moodSteps < WINDUP_STEPS / 2) continue
+      // Who has just come off the floor needs a moment to get out of its way.
+      const others = foes.filter(
+        ({ mood, moodSteps }) =>
+          mood === "idle" && moodSteps > WINDUP_STEPS / 2,
+      )
+      for (const { x } of others) {
+        expect(Math.abs(x - one.x)).toBeGreaterThan(one.width / 2)
+      }
+    }
+    expect(Math.min(...swings)).toBeGreaterThan(0)
+  })
+
   it("has settled where it drops before it folds its wings", () => {
     const run = runIn(ROOM)
     const isFolding = () => {

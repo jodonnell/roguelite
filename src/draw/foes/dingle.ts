@@ -156,10 +156,10 @@ const mouth: Glass = [
 const voice: Glass = [
   {
     points: round(0, -1.5, 17, 6),
-    colors: ["#ffd050"],
-    light: 1.6,
+    colors: ["#ff8a20"],
+    light: 0.8,
     outer: NO_LEAD,
-    painted: { deep: "#ff8a30", high: "#fff6c0", round: 6 },
+    painted: { deep: "#d8442a", high: "#ffb43c", relief: 0.6, round: 7 },
   },
 ]
 
@@ -254,12 +254,12 @@ const smearOf = (
       x + wide,
       4,
     ],
-    colors: [i % 2 ? CREAM : GOLD],
-    light: 1.3,
+    colors: [i % 2 ? "#ffd860" : GOLD],
+    light: 1,
     outer: NO_LEAD,
     painted: {
       deep: "#e0703a",
-      high: "#fffbe0",
+      high: "#ffe890",
       round: 6,
       strokes: [line([x, -long * 0.8, x, 0], 2.4, { paint: "#ffe07a" })],
     },
@@ -355,6 +355,9 @@ const NO_VOICE = { wide: -1, tall: -1 }
 /** Its mouth, if one only sees a little of it. */
 const CLOSED = { tall: -0.62 }
 
+/** The edge of the bell glows for it: a glow of its own would only cost time. */
+const NO_GLOW = { light: CREAM, shine: 0 } as const
+
 /** A little bell with a mouth of its own, off its rope. One of many. */
 export const dingle: FoeGlass = {
   tells: true,
@@ -400,24 +403,21 @@ export const dingle: FoeGlass = {
       at: [0, -45],
       isBehind: true,
       late: 0.4,
-      light: CREAM,
-      shine: 0,
+      ...NO_GLOW,
       glass: cord,
     },
     wool: {
       on: "cord",
       at: [0, -18],
       late: 0.75,
-      light: CREAM,
-      shine: 0,
+      ...NO_GLOW,
       glass: wool,
     },
     mouth: { on: "bell", at: [0, 29], glass: mouth },
     voice: {
       on: "bell",
       at: [0, 29],
-      light: "#ffc84a",
-      shine: 0.35,
+      ...NO_GLOW,
       looks: { idle: voice },
       wears: (foe) =>
         !isLent(foe) &&
@@ -435,6 +435,7 @@ export const dingle: FoeGlass = {
     },
     eyes: {
       on: "bell",
+      ...NO_GLOW,
       blinks: true,
       looks: {
         idle: lamps(EYES, "calm"),
@@ -494,7 +495,7 @@ export const dingle: FoeGlass = {
           after: SWINGS_AT,
           pose: BALANCED,
           steps: IS_OVER - SWINGS_AT,
-          ease: overshoot,
+          ease: (part) => overshoot(part ** 1.6),
         },
         {
           // There it stands on its head, and fills up with what it is going to say.
@@ -527,16 +528,16 @@ export const dingle: FoeGlass = {
           ease: easeOut,
         },
         {
-          // It pulls up once more, by a hair.
+          // It pulls itself up once more, as high as it gets.
           after: SNAPS + 4,
           pose: {
             ...BALANCED,
-            bell: { turn: OVER, y: -24, tall: -0.3, wide: 0.1 },
-            mouth: { tall: -0.4, wide: 0.04 },
+            bell: { turn: OVER, y: -55, tall: -0.16, wide: 0.18 },
+            mouth: { tall: 0.05, wide: 0.2 },
             clapper: { y: -12, tall: -0.3 },
             voice: { wide: -0.2, tall: -0.5 },
-            leftWing: { turn: -1.4, x: 8, wide: -0.15 },
-            rightWing: { turn: 1.4, x: -8, wide: -0.15 },
+            leftWing: { turn: -1.15, wide: 0.35, tall: 0.1 },
+            rightWing: { turn: 1.15, wide: 0.35, tall: 0.1 },
           },
           steps: LAST_SIGN - 4,
           ease: easeIn,

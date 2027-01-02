@@ -43,7 +43,7 @@ const POPS = 7
 const SPREADS = {
   idle: [24, 6],
   windup: [58, 34],
-  strike: [34, 0],
+  strike: [40, 0],
   rest: [32, 36],
 } as const
 /** And for so long as it has just popped off the floor. */
@@ -62,6 +62,14 @@ const spreadOf = (foe: Foe): Part[] => {
     bottom: y,
   }
   return [{ box, hurts: false }]
+}
+
+/** Who swings itself over needs room: the others stay on their side of it, this far off. */
+const clearOf = (foe: Foe, x: number, other?: Foe) => {
+  if (!other) return x
+  return foe.x < other.x
+    ? Math.min(x, other.x - APART)
+    : Math.max(x, other.x + APART)
 }
 
 /**
@@ -97,19 +105,27 @@ export const dingle: FoeKind = {
           break
         }
         turnToHero(foe, run)
+        const swarm = run.rooms[run.at].foes.filter(
+          ({ kind, id }) => kind === foe.kind && id !== foe.id,
+        )
         // The next one closes up, so that there is always one right over the hero.
-        const before = run.rooms[run.at].foes.filter(
-          ({ kind, id, mood }) =>
-            kind === foe.kind && id < foe.id && mood === "idle",
+        const before = swarm.filter(
+          ({ id, mood }) => id < foe.id && mood === "idle",
         )
         const place = PLACES[before.length % PLACES.length]
+        // Who swings itself over is alone there until it drops.
+        const swinging = swarm.find(({ mood }) => mood === "windup")
         const head = hero.y - hero.height
-        const x = hero.x + place * APART - foe.x
+        const x = clearOf(foe, hero.x + place * APART, swinging) - foe.x
         const y = head - HANGS_OVER - Math.abs(place) * ROWS - foe.y
         const to = { x: x * 2 + jitter.x, y: y * 2 + jitter.y }
-        flyBy(foe, to.x, to.y, FLIT_SPEED, FLIT_ACCELERATION)
+        const isInTheWay =
+          !!swinging && Math.abs(foe.x - swinging.x) < 0.8 * APART
+        const hurry = isInTheWay ? 2 : 1
+        flyBy(foe, to.x * hurry, to.y, FLIT_SPEED, FLIT_ACCELERATION * hurry)
         const isOver = Math.abs(x) < IS_OVER && foe.y < head - LEAST_OVER
-        if (isOver && foe.moodSteps > IDLE_STEPS) setMood(foe, "windup")
+        if (isOver && !swinging && foe.moodSteps > IDLE_STEPS)
+          setMood(foe, "windup")
         break
       }
       case "windup":
