@@ -33,6 +33,3 @@ Before and now: `docs/shots/anim-tapewyrm/before.jpg` and `now.jpg`. What it doe
 - `figure.ts`: new `isInner` for a part that needs no edge of light. That won back some of the frame time. Nothing else uses it.
 - `doubleBed.ts`: the Tapewyrm and the Lonesole have changed places, as the larger one stood in the door.
 - `ropes.ts`: its red line of chalk is gone, as its body tells the blow. `comeApart.ts`: the new names of its pins.
-
-`claude/anim-in` has gone on since I began, and clashes in two places. In `doubleBed.ts` take its new picture and swap `j` and `y` in it;
-in `test/sound/windups.ts` keep its lines, and `"tapewyrm reel": PULLS.ends`.
