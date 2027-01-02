@@ -7,6 +7,7 @@ import {
   jingle,
   knock,
   mumble,
+  pop,
   squeak,
   thump,
 } from "../materials"
@@ -25,70 +26,72 @@ const clatter = (synth: Synth, count: number, loud: number, seconds = 0.3) => {
   }
 }
 
-/** He gives fair warning: with these he takes so much longer than they say. */
-const SLOW = 1.35
-const slowly = (synth: Synth): Synth => ({
-  ...synth,
-  pace: SLOW * (synth.pace ?? 1),
-})
+/** He starts before he does anything else, and it is heard in his voice. */
+const starts = (synth: Synth) =>
+  squeak(synth, { from: 494, to: 784, length: 0.07, loud: 0.2 })
 
-/** Each of his attacks has a warning of its own, to be known by ear. */
+/**
+ * Each of his attacks has a warning of its own, to be known by ear. All of them fall silent
+ * when his hat jumps: see "ready".
+ */
 const WINDUPS: Sounds = {
-  /** A boot comes out of a coat that is too narrow for it: cloth, and a leather squeak. */
-  boots(usual) {
-    const synth = slowly(usual)
-    for (const [i, after] of [0, 0.15, 0.3].entries()) {
-      const pull = { after, attack: 0.05, length: 0.1, loud: 0.3, q: 3 }
-      noise(synth, { from: 500 + i * 240, to: 800 + i * 320, ...pull })
+  /** He digs in his coat, and a boot comes out. Then his arm goes back, and back. */
+  boots(synth) {
+    starts(synth)
+    for (const [i, after] of [0.13, 0.2, 0.27].entries()) {
+      const digs = { after, attack: 0.03, length: 0.06, loud: 0.3, q: 3 }
+      noise(synth, { from: 500 + i * 200, to: 760 + i * 260, ...digs })
     }
-    squeak(synth, { from: 420, to: 760, after: 0.36, length: 0.16, loud: 0.3 })
+    pop(synth, { pitch: 262, after: 0.34, loud: 0.3 })
+    const back = { after: 0.52, attack: 0.3, length: 0.2, loud: 0.3 }
+    creak(synth, { from: 170, to: 330, ...back })
   },
-  /** He scrapes with one foot, as bulls do, and lowers a drone. */
-  feet(usual) {
-    const synth = slowly(usual)
-    for (const after of [0, 0.19, 0.38]) {
-      const scrape = { after, attack: 0.03, length: 0.12, loud: 0.36, q: 4 }
-      noise(synth, { from: 900, to: 380, ...scrape })
+  /** He scrapes with one foot, as rams do, and lowers a drone. */
+  feet(synth) {
+    starts(synth)
+    for (const after of [0.24, 0.52]) {
+      const scrape = { after, attack: 0.04, length: 0.14, loud: 0.38, q: 4 }
+      noise(synth, { from: 900, to: 340, ...scrape })
     }
-    const drone = { attack: 0.4, length: 0.18, loud: 0.26, cutoff: 760 }
-    tone(synth, { type: "sawtooth", from: 104, to: 156, ...drone })
+    const drone = { after: 0.16, attack: 0.6, length: 0.24, loud: 0.26 }
+    tone(synth, { type: "sawtooth", from: 98, to: 165, cutoff: 760, ...drone })
   },
-  /** A line that gives, and gives, and groans higher the further it goes down. */
-  spring(usual) {
-    const synth = slowly(usual)
-    for (const [i, after] of [0, 0.2, 0.38].entries()) {
-      const from = 130 + i * 70
-      creak(synth, { from, to: from * 1.5, after, length: 0.17, loud: 0.34 })
+  /** His feet lose the line and find it again. Then it groans the further he goes down. */
+  spring(synth) {
+    boing(synth, { from: 330, to: 250, loud: 0.2 })
+    boing(synth, { from: 250, to: 330, after: 0.15, loud: 0.2 })
+    for (const [i, after] of [0.32, 0.56].entries()) {
+      const from = 210 - i * 60
+      creak(synth, { from, to: from * 0.7, after, length: 0.34, loud: 0.34 })
     }
-    const strain = { after: 0.1, attack: 0.3, length: 0.2, loud: 0.24 }
-    tone(synth, { type: "triangle", from: 196, to: 440, ...strain })
   },
   /** A long breath in, as one draws it before a speech, and a hat goes up with it. */
-  bow(usual) {
-    const synth = slowly(usual)
-    breath(synth, { from: 420, to: 1250, attack: 0.3, length: 0.3, loud: 0.34 })
-    for (const [i, after] of [0.06, 0.24, 0.42].entries()) {
+  bow(synth) {
+    starts(synth)
+    const draws = { after: 0.2, attack: 0.6, length: 0.26, loud: 0.34 }
+    breath(synth, { from: 380, to: 1300, ...draws })
+    for (const [i, after] of [0.22, 0.44, 0.66].entries()) {
       const from = 330 + i * 110
-      squeak(synth, { from, to: from * 1.3, after, length: 0.1, loud: 0.24 })
+      squeak(synth, { from, to: from * 1.3, after, length: 0.12, loud: 0.22 })
     }
   },
-  /** The kettles are lifted off the roof, and begin to hum. */
+  /** He hauls the kettles past his feet, hand over hand, until the string hums. */
   string(synth) {
-    clatter(synth, 4, 0.2, 0.3)
-    for (const [i, after] of [0.12, 0.34, 0.54].entries()) {
-      const hum = { after, attack: 0.09, length: 0.15, loud: 0.24 + i * 0.05 }
-      noise(synth, { from: 340 + i * 170, to: 800 + i * 260, q: 4, ...hum })
-      bar(synth, { pitch: 294 + i * 98, ...hum, loud: 0.16 })
+    for (const after of [0.16, 0.38]) {
+      clatter(later(synth, after), 4, 0.2, 0.16)
+      const rope = { after, attack: 0.05, length: 0.12, loud: 0.26 }
+      creak(synth, { from: 120, to: 180, ...rope })
     }
+    const hums = { after: 0.6, attack: 0.28, length: 0.2, loud: 0.26 }
+    tone(synth, { type: "triangle", from: 147, to: 294, ...hums })
   },
 }
 
 const STRIKES: Sounds = {
   boots(synth) {
-    for (const after of [0, 0.15, 0.3]) {
-      const whoosh = { after, attack: 0.03, length: 0.12, loud: 0.3, q: 1.4 }
-      noise(synth, { from: 420, to: 1300, ...whoosh })
-    }
+    const whoosh = { attack: 0.03, length: 0.12, loud: 0.3, q: 1.4 }
+    for (const after of [0, 0.27])
+      noise(synth, { from: 420, to: 1300, after, ...whoosh })
   },
   /** He has made up his mind, and it is heard in all the kettles. */
   feet(synth) {
@@ -131,6 +134,11 @@ const ANTICS: Sounds = {
   wakes(synth) {
     squeak(synth, { from: 392, to: 988, length: 0.26, loud: 0.34 })
     clatter(later(synth, 0.16), 6, 0.28, 0.4)
+  },
+  /** His hat jumps: a cork, and a small bell. After it there is no way back. */
+  ready(synth) {
+    pop(synth, { pitch: 392, loud: 0.34 })
+    bar(synth, { pitch: 1568, after: 0.03, length: 0.12, loud: 0.2 })
   },
   /** Soles on slates, and away. */
   bolts(synth) {
