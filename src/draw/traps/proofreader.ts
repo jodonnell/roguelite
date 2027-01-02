@@ -154,13 +154,11 @@ export const proofreader: TrapLook = {
           line
             .poly(points, false)
             .stroke({ color: INK, width: thick + 7, alpha: dries.wet })
-          line
-            .poly(points, false)
-            .stroke({
-              color: isStriking ? EDGE : DRY_INK,
-              width: thick,
-              alpha: dries.wet,
-            })
+          line.poly(points, false).stroke({
+            color: isStriking ? EDGE : DRY_INK,
+            width: thick,
+            alpha: dries.wet,
+          })
         }
       },
     }

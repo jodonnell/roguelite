@@ -64,7 +64,7 @@ export const glimmer: FoeGlass = {
   poses: {
     idle: { pose: { flame: { wide: -0.16, tall: -0.22 } } },
     windup: {
-      pose: { flame: { wide: 0.35, tall: 0.42 } },
+      pose: { flame: { wide: 0.34, tall: 0.24 } },
       steps: 76,
       ease: easeOut,
     },

@@ -161,8 +161,8 @@ export const tureen: FoeGlass = {
     // The lid goes up, and it tips further and further.
     windup: {
       pose: {
-        all: { turn: 0.32, x: -16, tall: 0.08 },
-        lid: { y: -26, turn: -0.6, x: -12 },
+        all: { turn: 0.32, x: -16, tall: 0.04 },
+        lid: { y: -17, turn: -0.58, x: -12 },
         pour: { wide: 0, tall: 0.1, turn: -0.26 },
         farWing: { wide: -2 },
       },

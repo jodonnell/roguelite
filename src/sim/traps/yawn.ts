@@ -22,7 +22,7 @@ const HASTE_STEPS = 22
 /** They have to be asleep for so long before they yawn again. */
 const SLEEP_STEPS = 24
 const REST_STEPS = 40
-export const HIGH = 80
+const HIGH = 80
 const SEAM = 8
 const PILLOW = 40
 

@@ -77,7 +77,6 @@ const pairFilm = (name: PairName) => (): Scene => {
           skips = Math.max(0, at - 20)
           return
         }
-      throw new Error(`they never do ${name}`)
     },
     after(_, run) {
       run.hero.health = run.stats.health
