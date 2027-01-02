@@ -8,11 +8,9 @@ import {
   overlaps,
 } from "./body"
 import type { Foe } from "./foes/foe"
+import { kindOf } from "./foes/kinds"
 import { CELL } from "./grid"
-import { isHunter } from "./hunter/hunter"
-import { isOnTheRun } from "./lucky/lucky"
 import type { Room, Run } from "./state"
-import { kindOf } from "./stepFoes"
 
 /*
  * Foes don't stand in each other: one could neither count them nor see who of them winds
@@ -32,7 +30,10 @@ const EASES = 0.25
 
 const fliesNow = ({ kind }: Foe) => !!kindOf(kind).flies
 
-/** Whether it has nothing to do with the others: lords, pairs, and who isn't all there. */
+/**
+ * Whether it has nothing to do with the others: lords, pairs, the hunter, who flees with its
+ * luck, and who isn't all there. Their own files would lead back to the list of all foes.
+ */
 const isApart = (foe: Foe) => {
   const { isBoss, isHollow, hangs } = kindOf(foe.kind)
   return (
@@ -42,8 +43,8 @@ const isApart = (foe: Foe) => {
     !!foe.bond ||
     foe.rises !== null ||
     foe.heldSteps > 0 ||
-    isHunter(foe) ||
-    isOnTheRun(foe)
+    foe.kind === "vespergilt" ||
+    foe.luck === "runs"
   )
 }
 

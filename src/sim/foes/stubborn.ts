@@ -1,4 +1,4 @@
-import { kindOf } from "@/src/sim/stepFoes"
+import { kindOf } from "./kinds"
 import type { Foe } from "./foe"
 
 /*
