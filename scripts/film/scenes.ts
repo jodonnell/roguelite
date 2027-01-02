@@ -9,6 +9,7 @@ import { bridegoneFilms } from "./bridegone"
 import { butlerflyFilms } from "./butlerfly"
 import { candleFilms } from "./candles"
 import { championFilms } from "./champions"
+import { clearFloorFilms } from "./clearFloor"
 import { clearedFilms } from "./clearing"
 import { crowdFilms } from "./crowds"
 import { dangerFilms } from "./dangers"
@@ -98,6 +99,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...butlerflyFilms,
   ...candleFilms,
   ...championFilms,
+  ...clearFloorFilms,
   ...clearedFilms,
   ...crowdFilms,
   ...dangerFilms,
