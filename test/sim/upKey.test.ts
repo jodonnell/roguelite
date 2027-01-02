@@ -130,17 +130,15 @@ describe.each(Object.entries(things))("up before %s", (_, thing) => {
     expect(does(thing, thing.before(), [up, thing.held ?? 1])).toBe(true)
   })
 
-  it("hears who hammers on the key", () => {
+  it("hears who hammers on the key, while that goes on", () => {
     if (thing.held) return
-    const taps = Array.from(
-      { length: 10 },
-      () =>
-        [
-          [up, 1],
-          [{}, 1],
-        ] as const,
-    ).flat()
-    expect(does(thing, thing.before(), ...taps)).toBe(true)
+    const run = thing.before()
+    let done = false
+    for (let i = 0; i < 20 && !done; i += 1) {
+      play(run, i % 2 === 0 ? up : {}, 1)
+      done = thing.isDone(run)
+    }
+    expect(done).toBe(true)
   })
 
   it("does nothing else when it is pressed with a blow, however long it is held", () => {
