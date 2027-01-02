@@ -301,11 +301,12 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
     beats: [[STANDS], [60, "attack"], [100]],
     health: 200,
   },
+  // It takes the shot out of the air, and throws it back with more.
   backPocket: {
-    floor: "...@.c.....",
-    beats: [[STANDS], [1, "attack"], [34], [1, "attack"], [60]],
-    isBehind: true,
-    health: 60,
+    floor: ".@........c",
+    beats: [[46], [1, "dash", "right"], [26], [1, "spell"], [90]],
+    health: 300,
+    happens: { 10: (run) => throwAt(run) },
   },
   longLook: {
     floor: "..@..c.....",

@@ -3,7 +3,7 @@ import type { Hero } from "@/src/sim/hero"
 import { INK } from "../look"
 
 /** How large the miller's stone is, and where its middle is as he sits on it. */
-const SIZE = 35
+const SIZE = 44
 const HUB = { x: 4, y: -SIZE }
 const SPOKES = 5
 

@@ -24,6 +24,12 @@ const LETS_GO = 0.12
 /** The hair is rough, and so its grip is never quite even. */
 const ROUGH = 0.045
 
+/**
+ * So many steps are at least between the bow and an end. Any nearer, a step would be read
+ * that isn't there yet, and the string would feed itself until it howls.
+ */
+const NEAREST = 2
+
 const POWER = 12
 const LENGTH = 1 << POWER
 const MASK = LENGTH - 1
@@ -106,10 +112,10 @@ export const createString = (
     const held = (2 * pole) / (1 - pole)
     trimmed += slowly * (trim - trimmed)
     const around = period + trimmed - held
-    const near = Math.max(1.05, around * place)
+    const near = Math.max(NEAREST, around * place)
     const far = around - near
     const fromBridge = toBridge.read(near - 1)
-    const fromFinger = toFinger.read(Math.max(1.05, far) - 1)
+    const fromFinger = toFinger.read(Math.max(NEAREST, far) - 1)
     atBridge += (1 - pole) * (fromBridge - atBridge)
     atFinger += (1 - pole) * (fromFinger - atFinger)
     const inBridge = -bridge * atBridge

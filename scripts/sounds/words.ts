@@ -91,7 +91,7 @@ const KNACK_FILES: Readonly<Record<string, readonly string[]>> = {
 }
 /** What isn't written out there. */
 const MADE_UP: Readonly<Record<string, readonly string[]>> = {
-  angler: ["throw", "drop", "dive"],
+  angler: ["heave", "throw", "drop", "dive"],
   bellguard: ["toll", "mighty", "tolled"].flatMap((word) =>
     [1, 2, 3].map((count) => `${word} ${count}`),
   ),

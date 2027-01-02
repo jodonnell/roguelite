@@ -1,7 +1,7 @@
 import type { Box } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import { blowStats, type Hero, startMove } from "@/src/sim/hero"
-import { brace, stageNow } from "@/src/sim/heroes/styles/miller"
+import { blowStats, type Hero } from "@/src/sim/hero"
+import { brace, crash, stageNow } from "@/src/sim/heroes/styles/miller"
 import {
   isSmall,
   QUAKE_PART,
@@ -57,10 +57,7 @@ export const weightOf = (run: Run, hero: Hero): Weight => {
       isRolledOver: isSmall,
       stopAt(foe) {
         if (isSmall(foe)) return
-        startMove(hero, "free")
-        hero.vx = -hero.facing * 7
-        hero.vy = -7
-        hero.isGrounded = false
+        crash({ hero, events: [] })
         hero.safeSteps = 20
       },
     }

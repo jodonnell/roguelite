@@ -53,7 +53,7 @@ const OF_LORDS: Readonly<Record<LordName, readonly string[]>> = {
   hundredwight: Object.keys(HUNDREDWIGHT),
   bridegone: Object.keys(BRIDEGONE),
   stenotaph: Object.keys(STENOTAPH),
-  notarantula: ["bath", "carpet", "silver", "cat", "tea"],
+  notarantula: ["bath", "carpet", "cat", "all", "stab", "sign", "stamp"],
   nobody: Object.keys(NOBODYS),
 }
 

@@ -12,7 +12,7 @@ const pipe = (synth: Synth, note: string, after: number, hold: number) => {
 }
 
 export const huffkin: LordSound<"huffkin"> = {
-  piece: "heels",
+  piece: "huffkin",
   warnings: {
     barge: 1.34,
     chord: 3.26,
