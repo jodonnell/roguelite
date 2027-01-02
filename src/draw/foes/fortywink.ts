@@ -3,11 +3,9 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { creep, easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
 import {
-  brim,
   CAP,
   CAP_LIGHT,
   cap,
-  cheek,
   DOWN,
   ear,
   eyeLooks,
@@ -18,10 +16,10 @@ import {
   LINEN_LIGHT,
   mouths,
   plump,
-  pom,
   sock,
   streak,
   tongue,
+  tuft,
 } from "./fortywinkGlass"
 import { DOZES, stirFortywink } from "./fortywinkStirs"
 import { disc } from "./pieces"
@@ -78,8 +76,6 @@ const HIDDEN = { wide: -1, tall: -1 }
 /** What most of its poses are without. */
 const BARE = {
   smear: HIDDEN,
-  cheekBack: HIDDEN,
-  cheekFront: HIDDEN,
   tongue: HIDDEN,
   feather0: HIDDEN,
   feather1: HIDDEN,
@@ -114,8 +110,6 @@ export const fortywink: FoeGlass = {
     armFront: { ...on("body", 35, -24), isBehind: true, glass: ear(-0.64) },
     footBack: { ...on("body", -33, 25), isBehind: true, glass: ear(2.66) },
     footFront: { ...on("body", 33, 25), isBehind: true, glass: ear(0.48) },
-    cheekBack: { ...on("body", -16, 17), glass: cheek },
-    cheekFront: { ...on("body", 31, 16), glass: cheek },
     mouth: {
       ...on("body", 7, 16),
       looks: { idle: mouths.snores, ...mouths },
@@ -147,14 +141,13 @@ export const fortywink: FoeGlass = {
       late: 0.45,
       points: 0,
       isBehind: true,
-      glass: sock(21, 11, 7),
+      glass: tuft,
     },
-    pom: { ...on("tailEnd", 27, 0), glass: pom },
-    brim: { ...on("cap", 0, 2), glass: brim },
     // It snores. Awake, `stirs` leaves nothing of it.
     bubble: {
       ...on("body", 24, 12),
       light: "#bfe8ff",
+      shine: 0.15,
       glass: [
         disc(11, 0, 12, 12, "#bfe8ff", { light: 1.3, outer: 1.6 }),
         disc(7, -5, 3, 4, "#ffffff", { light: 1.8, outer: 0 }),
@@ -179,10 +172,10 @@ export const fortywink: FoeGlass = {
       pose: {
         ...BARE,
         body: { y: 8, tall: -0.14, wide: 0.07 },
-        footBack: { turn: 0.1 },
-        footFront: { turn: -0.1 },
-        armBack: { turn: -0.1 },
-        armFront: { turn: 0.1 },
+        footBack: { x: 7, turn: 0.1 },
+        footFront: { x: -7, turn: -0.1 },
+        armBack: { x: 7, turn: -0.1 },
+        armFront: { x: -7, turn: 0.1 },
         ...tail(0.15, 0.95),
       },
       steps: 18,
@@ -228,8 +221,6 @@ export const fortywink: FoeGlass = {
           pose: {
             ...BARE,
             body: { x: -7, tall: 0.32, wide: 0.37, turn: -0.5 },
-            cheekBack: {},
-            cheekFront: {},
             mouth: { y: 4 },
             eyeBack: { x: -2, y: -7, wide: -0.15, tall: -0.2 },
             eyeFront: { x: 1, y: -7, wide: -0.15, tall: -0.2 },
@@ -248,9 +239,7 @@ export const fortywink: FoeGlass = {
           ease: overshoot,
           pose: {
             ...BARE,
-            body: { x: -10, tall: 0.12, wide: 0.44, turn: -0.62 },
-            cheekBack: {},
-            cheekFront: {},
+            body: { x: -10, tall: 0.24, wide: 0.42, turn: -0.62 },
             mouth: { y: 3 },
             eyeBack: { x: -1, y: -2, wide: -0.15, tall: -0.1 },
             eyeFront: { x: 1, y: -2, wide: -0.15, tall: -0.1 },

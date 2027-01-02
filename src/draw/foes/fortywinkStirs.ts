@@ -59,8 +59,8 @@ const sleeps = (time: number): Pose => {
   const blows = clamp(-Math.cos(time * 0.05) * 1.5, 0, 1)
   const at = time % 760
   const nestles = during(at, 120, 190)
-  const scratches = during(at, 400, 480)
-  const itch = scratches * Math.sin(time * 0.6)
+  const dreams = during(at, 380, 500)
+  const runs = dreams * Math.sin(time * 0.55)
   return {
     body: {
       tall: breath * 0.1,
@@ -68,15 +68,20 @@ const sleeps = (time: number): Pose => {
       turn: late * 0.05 + nestles * Math.sin(time * 0.42) * 0.09,
     },
     armBack: { turn: late * 0.12 },
-    armFront: {
-      turn: -late * 0.12 + scratches * 2.5 + itch * 0.3,
-      x: -scratches * 8,
+    armFront: { turn: -late * 0.12 },
+    // It runs in its dream, and smacks its lips.
+    footBack: { turn: runs * 0.5, x: -dreams * 7 },
+    footFront: {
+      turn: nestles * Math.sin(time * 0.42) * 0.3 + runs * 0.5,
+      x: dreams * 7,
     },
-    footFront: { turn: nestles * Math.sin(time * 0.42) * 0.3 },
     cap: { turn: late * 0.05 },
     tailTop: { turn: -blows * 0.3 },
     tailEnd: { turn: -blows * 1.5 },
-    mouth: { wide: blows * 0.5, tall: blows * 0.7 - 0.2 },
+    mouth: {
+      wide: blows * 0.5 + runs * 0.4,
+      tall: blows * 0.7 - 0.2 - runs * 0.35,
+    },
     bubble: { wide: -breath * 0.5 - 0.45, tall: -breath * 0.5 - 0.45 },
   }
 }
@@ -129,10 +134,10 @@ const windsUp = ({ moodSteps }: Foe, time: number): Pose => {
     body: {
       turn: totter * 0.05 + quiver * 0.01 - press * 0.12,
       wide: strain * 0.07 + quiver * 0.012 + press * 0.06,
-      tall: strain * 0.05 - quiver * 0.012 - press * 0.16,
+      tall: strain * 0.05 - quiver * 0.012 - press * 0.08,
     },
-    cheekBack: { wide: strain * 0.25 + quiver * 0.05, tall: strain * 0.25 },
-    cheekFront: { wide: strain * 0.25 - quiver * 0.05, tall: strain * 0.25 },
+    // Its cheeks are at bursting too.
+    mouth: { wide: strain * 0.14 + quiver * 0.03, tall: strain * 0.16 },
     footFront: { turn: totter * 0.35 },
     armBack: { turn: -totter * 0.3 },
     armFront: { turn: -totter * 0.3 },

@@ -17,12 +17,12 @@ export const fortywinkFilms: Readonly<Record<string, () => Scene>> = {
         run.hero.safeSteps = 9999
         const { width } = createFoe("fortywink", 1, 0, 0)
         for (const i of [0, 1, 2]) {
-          const away = 4.5 + (i * (width + 6)) / CELL
+          const away = 5.4 + (i * (width + 6)) / CELL
           put(run, "fortywink", { away, health: 99 }).facing = -1
         }
       },
       press: (at) => ({ attack: at === 150 || at === 215 }),
-      steps: 520,
+      steps: 420,
       skips: 60,
     }),
 }

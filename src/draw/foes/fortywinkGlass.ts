@@ -21,6 +21,23 @@ const TONGUE = "#e07a98"
 const linen = { deep: LINEN_DEEP, high: LINEN_LIGHT }
 const wool = { deep: CAP_DEEP, high: CAP_LIGHT }
 
+/** The same glass, this far to the side and down. */
+const moved = (glass: Glass, x: number, y: number): Glass => {
+  const by = (points: readonly number[]) =>
+    points.map((value, i) => value + (i % 2 ? y : x))
+  return glass.map((shape) => ({
+    ...shape,
+    points: by(shape.points),
+    painted: {
+      ...shape.painted,
+      strokes: shape.painted?.strokes?.map((stroke) => ({
+        ...stroke,
+        points: by(stroke.points),
+      })),
+    },
+  }))
+}
+
 /** The same points, turned about 0, 0. */
 const turnedBy = (points: readonly number[], turn: number): number[] =>
   points.map((value, i) => {
@@ -216,6 +233,17 @@ const lips = (points: readonly number[], wide = 4): Glass => [
   },
 ]
 
+/** Full of breath. */
+const cheek: Glass = [
+  {
+    points: round(0, 0, 12, 11),
+    colors: ["#f0b8a0"],
+    light: 1.3,
+    outer: 2.6,
+    painted: { deep: "#b0648c", high: LINEN_LIGHT, round: 10 },
+  },
+]
+
 export const mouths = {
   snores: maw(round(0, 0, 5.5, 4.5), round(0, 3, 3, 1.5)),
   grumbles: lips([-10, 3, -4, -2, 2, 2, 9, -3]),
@@ -224,7 +252,11 @@ export const mouths = {
     [-17, -13, 0, -19, 17, -13, 23, 3, 17, 19, 0, 24, -17, 19, -23, 3],
     [-13, 17, -7, 8, 0, 11, 7, 8, 13, 17, 0, 22],
   ),
-  holds: lips([-9, -3, -4, 3, 1, -3, 5, 3, 10, -2], 5),
+  holds: [
+    ...lips([-9, -3, -4, 3, 1, -3, 5, 3, 10, -2], 5),
+    ...moved(cheek, -23, 1),
+    ...moved(cheek, 24, 0),
+  ],
   shouts: maw(
     [-13, -9, 0, -7, 14, -11, 15, 4, 7, 12, -7, 12, -14, 5],
     [-8, 9, 0, 4, 8, 9, 0, 11],
@@ -249,14 +281,23 @@ export const tongue: Glass = [
   },
 ]
 
-/** Full of breath. */
-export const cheek: Glass = [
+/** Its rolled edge, that it has for brows. */
+const brim: Glass = [
   {
-    points: round(0, 0, 12, 11),
-    colors: ["#f0b8a0"],
-    light: 1.3,
-    outer: 2.6,
-    painted: { deep: "#b0648c", high: LINEN_LIGHT, round: 10 },
+    points: [
+      -30, -5, -12, -8, 12, -8, 30, -5, 34, 2, 29, 8, 10, 6, -10, 6, -29, 8,
+      -34, 2,
+    ],
+    colors: [LINEN_LIGHT],
+    light: 1.25,
+    outer: 4.5,
+    painted: {
+      ...linen,
+      round: 7,
+      strokes: along([-28, 1, 0, -1, 28, 1], 7, (x, y) =>
+        line([x - 2, y - 4, x + 2, y + 4], 2, { strength: 0.35 }),
+      ),
+    },
   },
 ]
 
@@ -283,26 +324,7 @@ export const cap: Glass = [
       ],
     },
   },
-]
-
-/** Its rolled edge, that it has for brows. */
-export const brim: Glass = [
-  {
-    points: [
-      -30, -5, -12, -8, 12, -8, 30, -5, 34, 2, 29, 8, 10, 6, -10, 6, -29, 8,
-      -34, 2,
-    ],
-    colors: [LINEN_LIGHT],
-    light: 1.25,
-    outer: 4.5,
-    painted: {
-      ...linen,
-      round: 7,
-      strokes: along([-28, 1, 0, -1, 28, 1], 7, (x, y) =>
-        line([x - 2, y - 4, x + 2, y + 4], 2, { strength: 0.35 }),
-      ),
-    },
-  },
+  ...moved(brim, 0, 2),
 ]
 
 /** A piece of the tail of its cap, along the x axis from 0. */
@@ -343,7 +365,7 @@ export const sock = (long: number, from: number, to: number): Glass => [
   },
 ]
 
-export const pom: Glass = [
+const pom: Glass = [
   {
     points: [
       12, 0, 9, 5, 8, 10, 2, 10, -4, 12, -8, 7, -12, 3, -10, -3, -9, -9, -3,
@@ -355,6 +377,9 @@ export const pom: Glass = [
     painted: { deep: "#a07aa0", high: "#fffbe4", round: 8 },
   },
 ]
+
+/** The end of the tail, with a ball of down on it. */
+export const tuft: Glass = [...sock(21, 11, 7), ...moved(pom, 27, 0)]
 
 /** What the eye keeps of it as it goes round: thin at its end, so far from its middle. */
 export const streak = (
