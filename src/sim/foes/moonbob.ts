@@ -3,20 +3,20 @@ import { createBody, isClear } from "@/src/sim/body"
 import { CELL, ceilingAbove, type Grid } from "@/src/sim/grid"
 import { type Foe, type FoeKind, setMood } from "./foe"
 
-const WIDTH = 112
-const HEIGHT = 112
+const WIDTH = 176
+const HEIGHT = 176
 /** How far it swings to each side, as an angle from hanging straight down. */
 export const SWING = 0.85
 /** It wakes when a hero is as near to its pivot as its rod is long, and this. */
-const WAKES_WITHIN = 4 * CELL
+const WAKES_WITHIN = 3.5 * CELL
 const IDLE_STEPS = 70
 const WINDUP_STEPS = 60
 /** At the end of the wind-up it holds still for so long. */
 const HOLD_STEPS = 16
 /** From one side to the other, and from there back to the middle. */
-export const ACROSS_STEPS = 78
-const BACK_STEPS = 56
-const DIZZY_STEPS = 130
+export const ACROSS_STEPS = 92
+const BACK_STEPS = 66
+const DIZZY_STEPS = 120
 const SETTLING = 0.12
 
 type Place = Readonly<{ x: number; y: number }>
@@ -52,25 +52,24 @@ const fits = (grid: Grid, x: number, y: number) => {
 const ease = (part: number) => (1 - cosOf(Math.PI * part)) / 2
 
 /**
- * The bob of a great clock's pendulum, with a moon's face, asleep on its rod. It
- * draws back, then swings through the room and back again. No blow harms it but
- * after that, while it hangs low and dizzy. It harms nobody but in its swing.
+ * The moon, which has come down and hangs on a rod, asleep. It draws back, then swings
+ * through the room and back again. It never leaves its arc: keep away from that until
+ * it is through, and hit it as it hangs there dizzy.
  */
 export const moonbob: FoeKind = {
   name: "Moonbob",
   mark: "k",
   width: WIDTH,
   height: HEIGHT,
-  health: 40,
+  health: 56,
   weight: 8,
-  touch: 18,
+  touch: 16,
   flies: true,
   hangs: true,
   gold: 14,
   // Something to mind while the moon swings.
-  goesWith: ["sloshpot", "dingle"],
+  goesWith: ["dingle", "rodomontade"],
   fits,
-  guards: ({ mood }) => mood !== "rest",
   act(foe, run) {
     const { hero } = run
     const pivot = pivotOf(foe, run.rooms[run.at].grid)

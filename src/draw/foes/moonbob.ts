@@ -1,337 +1,213 @@
-import { along, between, line, ring, round, spot, wash } from "../glass/brush"
-import type { Glass, Shape } from "../glass/paintPart"
-import { ellipse, starOf } from "../glass/shapes"
+import { between, line, ring, round, spot } from "../glass/brush"
+import type { Glass } from "../glass/paintPart"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
-import { disc, NO_LEAD } from "./pieces"
+import { mouthAt } from "./pieces"
 
-const BRASS = "#d88a2c"
-const BRASS_HIGH = "#fff0a0"
-const BRASS_DEEP = "#8a3a34"
-const SKY = "#2c3fb4"
-const SKY_HIGH = "#6aa8ff"
-const SKY_DEEP = "#160c50"
-const MOON = "#f8dc98"
+const MOON = "#ffe08a"
+const MOON_DEEP = "#b04a7a"
+const MOON_HIGH = "#fffbd8"
+const CAP = "#4a62d8"
+const CAP_DEEP = "#2a1470"
+const CAP_HIGH = "#b0d0ff"
+const WOOL = "#f8ecd0"
+const WOOL_DEEP = "#9a6a9a"
+const WOOL_HIGH = "#ffffff"
 const NIGHT = "#1c0e40"
-const CAP = "#b8407e"
-const WOOL = "#f4e4c0"
 
-const brass = { deep: BRASS_DEEP, high: BRASS_HIGH }
-
-/** The middle of the bob, over its foot. */
+/** The middle of it, over its foot. */
 const MIDDLE = -78
+const FAR = 77
+/** It goes round from the tip over its brow to the tip under its chin. */
+const back = ring(0, 0, FAR, FAR, -0.95, -Math.PI * 2 + 1.0)
 
-const star = (r: number): Glass => [
-  {
-    points: starOf(0, 0, r, r * 0.4, 4),
-    colors: ["#fff0b0"],
-    isSharp: true,
-    light: 1.6,
-    outer: NO_LEAD,
-    painted: {},
-  },
-]
-
-/** The face of a moon in its last quarter, with a nose and a chin. */
+/** A crescent, and the face is where it is hollow. */
 const moon = (color: string, light: number): Glass => [
   {
     points: [
-      -8, -60, 26, -58, 54, -32, 60, 0, 54, 32, 26, 57, -8, 59, -24, 44, -14,
-      28, -30, 18, -36, 6, -18, -8, -24, -34,
+      ...back,
+      // Chin, lips, nose and brow.
+      28,
+      50,
+      24,
+      40,
+      30,
+      28,
+      24,
+      20,
+      30,
+      12,
+      56,
+      4,
+      54,
+      -6,
+      36,
+      -14,
+      24,
+      -28,
+      27,
+      -44,
+      36,
+      -56,
     ],
     colors: [color],
     light,
-    outer: 5,
+    outer: 7,
     painted: {
-      deep: "#9a4a7a",
-      high: "#fff6c8",
-      round: 26,
-      relief: 0.8,
-      hatch: 0.14,
-      grain: 1.2,
+      deep: MOON_DEEP,
+      high: MOON_HIGH,
+      round: 34,
+      relief: 0.9,
+      hatch: 0.1,
       strokes: [
         // Its cheek, and the old holes of a moon.
-        spot(round(40, 20, 11), "#ff9a7a"),
-        spot(round(20, 48, 5, 3.4), "#d89a6a"),
-        line([-28, 12, -20, 15, -14, 12], 3, { paint: "#a85a6a" }),
+        spot(round(4, 18, 13, 11), "#ffa86a", { strength: 0.7 }),
+        spot(round(-46, 14, 11, 9), "#dd9a5a", { strength: 0.7 }),
+        spot(round(-30, 46, 8, 7), "#dd9a5a", { strength: 0.7 }),
+        spot(round(-52, -18, 6, 6), "#dd9a5a", { strength: 0.7 }),
+        line([34, 8, 44, 11, 53, 6], 3.4, { paint: "#a8506a" }),
       ],
     },
   },
 ]
 
-const EYES = {
-  at: [
-    [-2, -13],
-    [30, -13],
-  ],
-  size: 11,
-  color: "#ffc23a",
-  high: "#fff8c0",
+const EYE = {
+  at: [[6, -12]],
+  size: 15,
+  color: "#9adcff",
+  high: "#f4ffff",
   dark: NIGHT,
 } as const
 
-/** A nightcap that hangs out of the clock. Someone has to keep warm up there. */
+/** Its lid, while it sleeps. */
+const ASLEEP: Glass = [
+  {
+    points: [
+      -13, -16, -4, -8, 6, -6, 16, -10, 23, -17, 22, -8, 13, -1, 4, 1, -7, -3,
+    ],
+    colors: [NIGHT],
+    light: 0.3,
+    outer: 2,
+    painted: { deep: NIGHT, high: NIGHT },
+  },
+]
+
+const mouth = mouthAt(22, 30, 2.4)
+
+/** It is cold up there at night. */
 const cap: Glass = [
   {
     points: [
-      -26, -38, -18, -60, 4, -77, 34, -82, 62, -74, 80, -56, 82, -42, 72, -42,
-      66, -56, 54, -62, 58, -46, 56, -32, 16, -44,
+      -52, -46, -34, -72, -6, -82, 26, -79, 56, -64, 72, -40, 75, -22, 64, -24,
+      52, -42, 36, -50, 6, -52, -28, -46, -44, -34,
     ],
     colors: [CAP],
-    light: 0.98,
-    outer: 5,
+    light: 1.12,
+    outer: 7,
     painted: {
-      deep: "#3a1060",
-      high: "#ffa0c8",
+      deep: CAP_DEEP,
+      high: CAP_HIGH,
       round: 20,
-      hatch: 0.1,
-      strokes: [
-        ...between(
-          [-16, -58, 14, -66, 54, -60],
-          [22, -82, 48, -76, 76, -60],
-          3,
-          (points) =>
-            line(points, 6, { paint: "#ffe0b0", width: [6], strength: 0.85 }),
-        ),
-        wash([52, -60, 58, -44], 8, 0.6),
-      ],
-    },
-  },
-  {
-    points: [
-      -32, -36, -22, -46, 16, -53, 54, -42, 62, -30, 50, -27, 14, -38, -24, -30,
-    ],
-    colors: [WOOL],
-    light: 1.05,
-    outer: 4,
-    painted: {
-      deep: "#9a6a9a",
-      high: "#fffbe4",
-      round: 7,
-      strokes: between([-24, -44, -22, -33], [52, -40, 48, -29], 10, (points) =>
-        line(points, 2, { strength: 0.45 }),
+      strokes: between(
+        [-40, -54, -6, -66, 40, -56],
+        [-28, -68, 6, -80, 56, -60],
+        2,
+        (points) => line(points, 6, { paint: "#dce8ff", width: [6] }),
       ),
     },
   },
   {
-    points: round(77, -38, 9),
+    points: [
+      -56, -38, -40, -52, -8, -60, 28, -56, 44, -46, 38, -36, 4, -44, -28, -36,
+      -50, -24,
+    ],
     colors: [WOOL],
-    light: 1.05,
-    outer: 4,
-    painted: { deep: "#9a6a9a", high: "#fffbe4", round: 7 },
+    light: 1.15,
+    outer: 5.5,
+    painted: { deep: WOOL_DEEP, high: WOOL_HIGH, round: 8 },
   },
 ]
 
-/** Its lids, while it sleeps. */
-const ASLEEP: Glass = [0, 33].map((x) => ({
-  points: [
-    x - 13,
-    -17,
-    x - 6,
-    -10,
-    x,
-    -8.5,
-    x + 6,
-    -10,
-    x + 13,
-    -17,
-    x + 14,
-    -9,
-    x + 8,
-    -3,
-    x,
-    -1,
-    x - 8,
-    -3,
-    x - 14,
-    -9,
-  ],
-  colors: [NIGHT],
-  light: 0.3,
-  outer: 2,
-  painted: { deep: NIGHT, high: NIGHT },
-}))
+const bobble: Glass = [
+  {
+    points: round(0, 8, 13),
+    colors: [WOOL],
+    light: 1.2,
+    outer: 5.5,
+    painted: { deep: WOOL_DEEP, high: WOOL_HIGH, round: 10 },
+  },
+]
 
-const gape = (a: number, b: number): Shape =>
-  disc(8, 28, a, b, NIGHT, { light: 0.5, outer: NO_LEAD, painted: {} })
-
-/** The weight of a great clock, with a moon asleep in it. */
+/** The moon, as large as a barn door, asleep on its rod. */
 export const moonbob: FoeGlass = {
-  scale: 0.68,
-  trick: ["moon"],
+  scale: 1.12,
+  trick: ["cap"],
+  // So large a thing hardly gives.
+  gives: 0.5,
   parts: {
-    weight: {
-      at: [0, -12],
-      late: 0.3,
-      points: Math.PI / 2,
-      glass: [
-        {
-          points: [-13, -8, 13, -8, 16, 5, 0, 20, -16, 5],
-          colors: [BRASS],
-          isSharp: true,
-          painted: { ...brass, round: 7 },
-        },
-      ],
-    },
-    bob: {
-      at: [0, MIDDLE],
-      glass: [
-        {
-          points: ellipse(0, 0, 75, 75, 32),
-          colors: [BRASS],
-          outer: 7,
-          painted: {
-            ...brass,
-            round: 15,
-            relief: 0.9,
-            hatch: 0.12,
-            strokes: [
-              // The twelve hours, worn away.
-              ...along(ring(0, 0, 67.5), 12, (x, y, way) =>
-                line(
-                  [
-                    x - Math.sin(way) * 4,
-                    y + Math.cos(way) * 4,
-                    x + Math.sin(way) * 4,
-                    y - Math.cos(way) * 4,
-                  ],
-                  3.4,
-                  { width: [3.4] },
-                ),
-              ),
-            ],
-          },
-        },
-        {
-          points: ellipse(0, 0, 59, 59, 28),
-          colors: [SKY],
-          light: 0.8,
-          outer: 5,
-          painted: {
-            deep: SKY_DEEP,
-            high: SKY_HIGH,
-            round: 6,
-            relief: 0.3,
-            hatch: 0.1,
-            strokes: [
-              wash([-60, 4, -44, 0, -20, 14], 14, 0.4, "#7a5ae8"),
-              wash([-50, 34, -30, 24, -10, 34], 10, 0.35, "#7a5ae8"),
-            ],
-          },
-        },
-      ],
-    },
-    // The loop that it hung by.
-    loop: {
-      on: "bob",
-      at: [0, -74],
-      isBehind: true,
-      glass: [
-        {
-          points: [-17, 4, -14, -7, 0, -12, 14, -7, 17, 4],
-          colors: [BRASS],
-          outer: 6,
-          painted: {
-            ...brass,
-            round: 6,
-          },
-        },
-      ],
-    },
-    starA: { on: "bob", at: [-41, -20], glass: star(10) },
-    starB: { on: "bob", at: [-47, 12], glass: star(6.5) },
-    starC: { on: "bob", at: [-30, 39], glass: star(7.5) },
-    // The moon sits loose in there, and rocks.
+    bob: { at: [0, MIDDLE] },
     moon: {
       on: "bob",
-      late: 0.45,
+      late: 0.35,
       points: Math.PI / 2,
-      hops: 0.15,
       looks: {
-        idle: moon(MOON, 0.98),
-        windup: moon("#ffe8a0", 1.2),
-        strike: moon("#ffe8a0", 1.2),
-        rest: moon("#c8b0b8", 0.8),
+        idle: moon(MOON, 1.02),
+        windup: moon("#fff0a8", 1.2),
+        strike: moon("#fff0a8", 1.2),
+        rest: moon("#e0c0a8", 0.9),
       },
     },
-    cap: { on: "moon", late: 0.1, glass: cap },
     eyes: {
       on: "moon",
       looks: {
         idle: ASLEEP,
-        windup: lamps(EYES, "wide", true),
-        strike: lamps(EYES, "angry", true),
-        rest: lamps(EYES, "dazed"),
+        windup: lamps(EYE, "wide", true),
+        strike: lamps(EYE, "angry", true),
+        rest: lamps(EYE, "dazed"),
       },
     },
     mouth: {
       on: "moon",
       looks: {
-        idle: [gape(5, 4)],
-        windup: [gape(9, 11)],
-        strike: [
-          gape(14, 14),
-          disc(9, 36, 8, 5, "#c84a8a", { outer: NO_LEAD, painted: {} }),
-        ],
-        rest: [
-          {
-            points: [
-              -8, 28, 0, 22, 8, 30, 16, 22, 24, 28, 23, 33, 16, 28, 8, 36, 0,
-              28, -7, 33,
-            ],
-            colors: [NIGHT],
-            light: 0.4,
-            outer: NO_LEAD,
-            painted: {},
-          },
-        ],
+        idle: mouth(5, 4),
+        windup: mouth(7, 8),
+        strike: mouth(9, 12),
+        rest: mouth(7, 5),
       },
     },
+    cap: { on: "moon", late: 0.08, glass: cap },
+    bobble: { on: "cap", at: [70, -24], late: 0.6, hangs: true, glass: bobble },
   },
   poses: {
-    idle: { pose: {} },
+    idle: { pose: { moon: { turn: 0.12 } } },
     // It starts up, wide awake.
     windup: {
-      pose: {
-        bob: { wide: 0.07, tall: 0.07 },
-        moon: { turn: -0.2 },
-        // It slips down over its brow.
-        cap: { y: 5, turn: 0.04 },
-        eyes: { y: -3 },
-      },
-      steps: 12,
+      pose: { bob: { wide: 0.02, tall: 0.02 }, moon: { turn: -0.22 } },
+      steps: 14,
       ease: overshoot,
     },
-    strike: { pose: { moon: { turn: 0.1 } }, steps: 8 },
-    rest: { pose: { moon: { turn: 0.35, y: 3 } }, steps: 20, ease: easeOut },
+    strike: { pose: { moon: { turn: 0.06 } }, steps: 10 },
+    rest: { pose: { moon: { turn: 0.3 } }, steps: 20, ease: easeOut },
   },
   stirs({ foe: { mood }, time, ahead }) {
-    const breath = Math.sin(time * 0.05)
-    const reel = mood === "rest" ? Math.sin(time * 0.11) : 0
-    const twinkle = (i: number) => ({
-      wide: Math.sin(time * 0.09 + i * 2) * 0.22,
-      tall: Math.sin(time * 0.09 + i * 2) * 0.22,
-      turn: Math.sin(time * 0.02 + i) * 0.4,
-    })
+    const breath = Math.sin(time * 0.04)
+    const isAsleep = mood === "idle"
     return {
+      bob: {
+        wide: isAsleep ? breath * 0.02 : 0,
+        tall: isAsleep ? breath * 0.02 : 0,
+      },
       moon: {
         turn:
-          (mood === "idle" ? breath * 0.06 : 0) +
-          reel * 0.3 -
-          (mood === "strike" ? ahead * 0.02 : 0),
+          (isAsleep ? breath * 0.07 : 0) +
+          (mood === "rest" ? Math.sin(time * 0.1) * 0.16 : 0) -
+          (mood === "strike" ? ahead * 0.012 : 0),
       },
-      mouth: {
-        tall: mood === "idle" ? breath * 0.35 : 0,
-        wide: mood === "idle" ? breath * 0.2 : 0,
-      },
-      // Its eyes stay behind when it flies.
-      eyes: { x: mood === "strike" ? -ahead * 0.35 : 0 },
-      starA: twinkle(0),
-      starB: twinkle(1),
-      starC: twinkle(2),
+      mouth: { tall: isAsleep ? breath * 0.5 : 0 },
+      eyes: { x: mood === "strike" ? -ahead * 0.2 : 0 },
     }
   },
-  glow: { color: "#4a6ae8", floor: "#ffd070" },
-  splinters: [BRASS, SKY, MOON, BRASS_HIGH, SKY_HIGH],
+  glow: { color: "#b08a4a", floor: "#ffe8a0" },
+  splinters: [WOOL, CAP, MOON, MOON_HIGH, "#ffa86a"],
 }

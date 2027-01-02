@@ -13,6 +13,8 @@ const PROVOKED: Partial<
   fortywink: { isLoud: true },
   // It springs at who jumps.
   hatboa: { away: 250, isJumpy: true },
+  // It wakes only for who comes near its arc.
+  moonbob: { away: 300 },
   // It jumps when the hero does.
   yolkel: { isJumpy: true },
 }
