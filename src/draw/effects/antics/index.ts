@@ -146,10 +146,10 @@ const antics: Readonly<Partial<Record<FoeName, Antics>>> = {
   },
   skylurk: {
     blinks(at, { ring, burst, say }) {
-      const eye = { x: at.x, y: at.y - 62 }
+      const eye = { x: at.x, y: at.y - 123 }
       ring(eye, 120, ["#bfe8ff", WHITE], 14)
       burst(eye, { count: 8, colors: HAIR, vy: -3, speed: 7, size: 18 })
-      say("ow!", { x: at.x, y: at.y - 120 }, { color: "#bfe8ff", size: 0.8 })
+      say("ow!", { x: at.x, y: at.y - 236 }, { color: "#bfe8ff", size: 0.8 })
     },
   },
   lumbago: {

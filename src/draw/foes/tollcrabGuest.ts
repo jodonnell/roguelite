@@ -1,6 +1,5 @@
 import { line, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
-import { creep, easeOut } from "../pose"
 
 /*
  * The Tollcrab has made its bell ready for a guest: there is a window in it now, with a
@@ -86,44 +85,3 @@ export const loop: Glass = [
     painted: { deep: "#8a3a2c", high: "#fff0a0" },
   },
 ]
-
-/** It heaves the bell up on one side, to put it over somebody else. */
-export const THROWING = {
-  pose: {
-    body: { y: 18, turn: -0.05 },
-    bell: { y: -84, turn: -0.3, x: -14, tall: -0.04 },
-    curl: { tall: 0.1 },
-    clapper: { y: 6 },
-    farStalk: { turn: 0.1 },
-    nearStalk: { turn: 0.25 },
-    frontPincer: { turn: -0.5 },
-    backPincer: { turn: 0.5 },
-  },
-  steps: 46,
-  ease: creep,
-}
-/** Off it is. It looks after it, and feels a draught. */
-export const THROWN = {
-  pose: {
-    body: { y: 2, tall: 0.04 },
-    curl: { tall: 0.06 },
-    farStalk: { turn: 0.35 },
-    nearStalk: { turn: 0.6 },
-    frontPincer: { turn: -0.8 },
-    backPincer: { turn: 0.8 },
-  },
-  steps: 5,
-  ease: easeOut,
-}
-/** With nothing on, it holds its claws before itself, and runs. */
-export const FETCHING = {
-  pose: {
-    body: { y: 8, x: 6 },
-    curl: { tall: -0.08 },
-    farStalk: { turn: -0.7 },
-    nearStalk: { turn: -0.5 },
-    frontPincer: { turn: 0.1 },
-    backPincer: { turn: -0.1 },
-  },
-  steps: 5,
-}

@@ -11,7 +11,7 @@ import { boxesOf } from "./stepFoes"
  * it by has lost the point. There is one for each battledore, and it is never harmed.
  */
 
-const RETURN_SPEED = 14
+const RETURN_SPEED = 11
 /** With each return it gets faster by this. */
 const FASTER = 1.6
 /** What it takes from a foe, as a part of a blow, and more for each return. */

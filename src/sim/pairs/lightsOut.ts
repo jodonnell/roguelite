@@ -1,7 +1,7 @@
 import { isLedgeAhead } from "@/src/sim/body"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { DARK_REACH, goOut, LEVEL, WINDUP_STEPS } from "@/src/sim/foes/lumbago"
-import { SWEEP_SPEED } from "@/src/sim/foes/overdue"
+import { SWEEP_SPEED, WINDUP } from "@/src/sim/foes/overdue"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { bothTo, daze, drawBack, isOpen, type Pair, swoopThere } from "./pair"
@@ -11,7 +11,7 @@ const WITHIN = 14 * CELL
 const ASIDE = 6 * CELL
 const THERE_SPEED = 12
 /** So long after the dark she comes: time to see her, and to jump. */
-const HOLD_STEPS = 30
+const HOLD_STEPS = WINDUP.lets
 const SWEEP_STEPS = Math.ceil((ASIDE * 2) / SWEEP_SPEED)
 const DAZED_STEPS = 60
 

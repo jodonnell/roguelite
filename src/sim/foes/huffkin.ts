@@ -9,11 +9,14 @@ import {
   furyOf,
   gather,
   goTo,
+  hasHit,
   HEALTH,
   inRoom,
+  isAtFeet,
   isHarmless,
   isRoused,
   isTugged,
+  lieFlat,
   openingIn,
   otherOf,
   paceOf,
@@ -38,11 +41,11 @@ const HEIGHT = 130
 const WADDLE_SPEED = 3.6
 const CELL_AHEAD = 60
 /** He keeps coming, until the hero is right before him. */
-const NEAREST = 150
-const FARTHEST = 210
+const NEAREST = 170
+const FARTHEST = 230
 
-const BARGE_WINDUP = 58
-const BARGE_SPEED = 18
+const BARGE_WINDUP = 68
+const BARGE_SPEED = 19
 /** For the end of a wind-up he no longer turns: it is seen where he will go. */
 const AIMED_STEPS = 22
 
@@ -73,6 +76,21 @@ const HOP_SPEED = 25
 const HOP_ACROSS = 10
 const HOP_STEPS = 44
 
+/** He swells and squats for so long, and is up there for so long. */
+const FLOP_WINDUP = 58
+const FLOP_STEPS = 41
+/** He still turns to the hero for so long, and then it is seen where he comes down. */
+export const FLOP_AIMS = 12
+
+/** He flops from no farther than this, and doesn't walk after anybody for longer. */
+const FLOP_FROM = 560
+const FLOP_PATIENCE = 70
+const FLOP_WALK = 9
+/** So far towards her he comes down, and still on who is beside her. */
+const FLOP_ASIDE = 50
+/** He needn't come down right in the middle of her to hit her. */
+const FLOP_GRAZES = 24
+
 /** How high he is now: he can be pressed flat, and climb on things. */
 const heightNow = ({ mood, attack, moodSteps }: Foe): number => {
   if (attack === "skylark" && mood === "windup") {
@@ -98,8 +116,11 @@ const pump = (foe: Foe, run: Run) => {
 /** He is full of air, so that whoever comes down on him squeezes it out. */
 const SWOLLEN = ["barge", "puffs", "chord", "skylark", "rope"]
 const isAnswer = (foe: Foe, kind: BlowKind): boolean => {
-  const { attack, mood, isGrounded } = foe
-  if (attack === "pogo") return mood === "strike" && isGrounded
+  const { attack, mood, isGrounded, aimX, aimY } = foe
+  // Once he has come down beside whoever he was after.
+  const hasHopped = aimX > 0 || aimY < 0
+  if (attack === "pogo")
+    return mood === "strike" && isGrounded && hasHopped && !hasHit(foe)
   return kind === "plunge" && mood === "strike" && SWOLLEN.includes(attack)
 }
 /** From here on in a wind-up he draws breath, with all that is in it. */
@@ -134,8 +155,16 @@ const TURNS: Readonly<Record<string, Turn>> = {
       if (foe.moodSteps === 1) foe.aimY = run.hero.x + foe.facing * PAST
       const other = otherOf(foe, run)
       const isAhead = !!other && (other.x - foe.x) * foe.facing > 0
-      if (other && isAhead && overlaps(boxOf(foe), boxOf(other))) {
+      // Nobody is safe right behind her: she lets him by.
+      const isHeroAhead = (run.hero.x - foe.x) * foe.facing > 0
+      const letsBy = !!other && isHeroAhead && isAtFeet(other, run)
+      if (other && isAhead && !letsBy && overlaps(boxOf(foe), boxOf(other))) {
         thud(foe, run, other.x)
+        // Who was hit has softened it.
+        if (hasHit(foe)) {
+          foe.aimX = 0
+          return true
+        }
         if (fallOut(foe, run)) {
           foe.aimX = 0
           return false
@@ -164,6 +193,47 @@ const TURNS: Readonly<Record<string, Turn>> = {
     },
   },
   /**
+   * Throws himself belly first on who stays at her feet, or at his. Step aside as he
+   * is up there, and he lands on her, or flat on the floor. `aimY` is where.
+   */
+  flop: {
+    windupSteps: FLOP_WINDUP,
+    restSteps: 76,
+    approach(foe, run) {
+      settle(foe)
+      turnToHero(foe, run)
+      goTo(foe, run.hero.x, FLOP_WALK)
+      const isNear = Math.abs(run.hero.x - foe.x) < FLOP_FROM
+      return isNear || foe.moodSteps > FLOP_PATIENCE
+    },
+    windup(foe, run) {
+      settle(foe)
+      turnToHero(foe, run)
+    },
+    strike(foe, run) {
+      const other = otherOf(foe, run)
+      const isOff = foe.moodSteps === 1
+      if (isOff) foe.vy = -HOP_SPEED
+      else settle(foe)
+      if (foe.moodSteps <= FLOP_AIMS) {
+        const aside = other ? other.x - run.hero.x : 0
+        foe.aimY = inRoom(run.hero.x + clamp(aside, -FLOP_ASIDE, FLOP_ASIDE))
+        foe.vx = (foe.aimY - foe.x) / (FLOP_STEPS - foe.moodSteps + 1)
+      }
+      if (isOff) return false
+      if (!foe.isGrounded) return false
+      foe.vx = 0
+      foe.aimY = 0
+      thud(foe, run)
+      if (hasHit(foe)) return true
+      const apart = other ? Math.abs(other.x - foe.x) : Infinity
+      const isOnHer =
+        apart < (foe.width + (other?.width ?? 0)) / 2 + FLOP_GRAZES
+      if (!isOnHer || !fallOut(foe, run)) lieFlat(foe, run)
+      return false
+    },
+  },
+  /**
    * Coughs up balls of dust. Struck back, one chokes him. If it gets to her, from
    * whoever, the two quarrel. Whoever comes down on him from above stops him.
    */
@@ -183,7 +253,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
         launch(run, {
           look: "puff",
           size: 52,
-          damage: 15,
+          damage: 10,
           gravity: 0,
           x: foe.x + facing * (WIDTH / 2),
           y: foe.y - HEIGHT / 2 + 26,
@@ -278,6 +348,7 @@ export const huffkin: FoeKind = {
     playDuet(foe, run, {
       turns: TURNS,
       solos: ["barge", "puffs"],
+      close: ["barge", "flop"],
       lament: "pogo",
       stroll() {
         const away = run.hero.x - foe.x
