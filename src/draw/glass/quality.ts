@@ -44,6 +44,8 @@ const MAY_BE_LATE = 1 / 3
 const WORTH = 0.85
 /** After so long without late frames, more is tried again. */
 const GOOD_MS = 60_000
+/** So soon after less didn't help, it isn't tried again, unless frames got longer still. */
+const REST_MS = 20_000
 /** Changes can be seen, so there is an end to them. */
 const MOST_TRIES = 4
 
@@ -66,6 +68,8 @@ export const createQuality = (
   let bestMs = FRAME_MS
   let tries = 0
   let goodMs = 0
+  /** What frames took when less didn't help, and how long ago that was. */
+  let failed = { ms: 0, ago: Infinity }
   let times: number[] = []
   let sum = 0
   let last = -Infinity
@@ -81,13 +85,16 @@ export const createQuality = (
         level = trying.level
         trying = null
         bestMs = ms
+        failed = { ms, ago: 0 }
       }
       return
     }
+    failed.ago += lasted
     const isLate = ms > bestMs * LATE
     bestMs = Math.max(FRAME_MS, Math.min(bestMs, ms))
     goodMs = isLate ? 0 : goodMs + lasted
-    if (isLate && level < LEAST && tries < MOST_TRIES) {
+    const isNew = failed.ago >= REST_MS || ms > failed.ms * LATE
+    if (isLate && isNew && level < LEAST && tries < MOST_TRIES) {
       tries += 1
       trying = { ms, level }
       level += 1
@@ -117,6 +124,7 @@ export const createQuality = (
       trying = null
       tries = 0
       goodMs = 0
+      failed = { ms: 0, ago: Infinity }
       bestMs = FRAME_MS
       times = []
       sum = 0

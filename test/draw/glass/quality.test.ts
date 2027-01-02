@@ -149,6 +149,22 @@ test("fights and quiet by turns don't make it flicker", () => {
   expect(changes).toBeLessThan(13)
 })
 
+test("what didn't help isn't tried again at once, though frames get a little better", () => {
+  const quality = createQuality(createStorage())
+  const play = createPlayer(quality)
+  play(10, () => 200)
+  expect(levelOf(quality)).toBe(0)
+  let changes = 0
+  let now = 10_000
+  for (const end = now + 15_000; now < end;) {
+    const level = levelOf(quality)
+    now += Math.floor(now / 3000) % 2 ? 120 : 180
+    quality.frame(now)
+    if (levelOf(quality) !== level) changes += 1
+  }
+  expect(changes).toBe(0)
+})
+
 test("frames that send something to the graphics card don't count", () => {
   const quality = createQuality(createStorage())
   let now = 0
