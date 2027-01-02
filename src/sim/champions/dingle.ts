@@ -32,7 +32,7 @@ export const dingle: Champion = {
   greeting: "Silence! I'm about to be loud.",
   size: 3.8,
   crown: 50,
-  health: 40,
+  health: 34,
   gold: 45,
   trick: {
     windupSteps: 64,
