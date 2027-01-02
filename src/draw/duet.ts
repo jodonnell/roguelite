@@ -187,18 +187,13 @@ const drawLanding = () => {
   return g
 }
 
-/** And where he is about to come down, as wide as he is. */
-const drawFlop = () => {
-  const { height } = TOPPLES
-  const { width } = huffkin
-  const g = new Graphics()
-  for (let i = 0; i < 3; i += 1) {
-    g.rect(-width / 2 + (i * width) / 3, -height, width / 3, height)
-      .fill({ color: DANGER, alpha: i % 2 ? 0.55 : 0.75 })
-      .stroke({ color: INK, width: 4, alpha: 0.8 })
-  }
-  return g
-}
+/** His shadow, where he comes down. He is as wide as that. */
+const drawFlop = () =>
+  new Graphics()
+    .ellipse(0, 0, huffkin.width / 2, 13)
+    .fill({ color: INK, alpha: 0.5 })
+    .ellipse(0, 0, huffkin.width * 0.36, 9)
+    .fill({ color: INK, alpha: 0.6 })
 
 /** A cloud of breath. Whoever gasps is open, and can be hit. */
 const cloud: Glass = [
@@ -299,7 +294,10 @@ export const createDuetView = (): DuetView => {
         him.moodSteps >= FLOP_AIMS
       if (him && flop.visible) {
         flop.position.set(him.aimY, FLOOR)
-        flop.scale.x = Math.min(1, (him.moodSteps + alpha - FLOP_AIMS) / 6)
+        // The nearer he is, the larger and darker it gets.
+        const near = 1 - (FLOOR - placeOf(him, alpha).y) / (FLOOR - 2 * CELL)
+        flop.scale.set(0.45 + 0.6 * near)
+        flop.alpha = 0.35 + 0.65 * near
       }
       const { template } = run.castle.rooms[run.at]
       const isOver = run.ending === "won" && template === "organLoft"
