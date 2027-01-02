@@ -31,7 +31,7 @@ const STRIKE_STEPS = 16
 const STUCK_STEPS = 110
 
 /** Its head, its horns and its chest, which it lifts up as it rears. */
-const RISES = 92
+const RISES = 96
 const raisedOf = ({
   x,
   y,
@@ -75,7 +75,7 @@ export const buttress: FoeKind = {
   mark: "g",
   width: WIDTH,
   height: HEIGHT,
-  health: 52,
+  health: 76,
   // No blow moves it.
   weight: 7,
   touch: 13,

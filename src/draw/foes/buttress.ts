@@ -184,7 +184,7 @@ export const buttress: FoeGlass = {
     },
     nearFront: { on: "trunk", at: [84, 0], glass: pillar(18, 1.06) },
     head: {
-      nods: 0.05,
+      nods: 0.02,
       on: "trunk",
       at: [104, -42],
       late: 0.05,
@@ -249,7 +249,7 @@ export const buttress: FoeGlass = {
     // All of that weight goes up on two legs.
     windup: {
       pose: {
-        trunk: { turn: -0.55, x: 12, y: -2 },
+        trunk: { turn: -0.52, x: 12, y: -2 },
         head: { turn: 0.5, x: -6 },
         nearFront: { turn: -0.75, tall: -0.12 },
         farFront: { turn: -1.15, tall: -0.12 },
