@@ -46,7 +46,7 @@ const lampGlass: Glass = [
     isSharp: true,
   },
 ]
-/** As wide as a desk, for whoever reads under it. */
+/** For whoever reads under it. */
 const greenGlass: Glass = [
   {
     points: [-17, 4, 17, 4, 11, 15, -11, 15],
@@ -55,7 +55,7 @@ const greenGlass: Glass = [
     outer: 3.4,
   },
   {
-    points: [-46, 6, -42, -10, -22, -40, 22, -40, 42, -10, 46, 6],
+    points: [-38, 6, -35, -10, -20, -40, 20, -40, 35, -10, 38, 6],
     colors: ["#2fbf78", "#42cf8a", "#28ae6c"],
     light: 1,
     outer: 4.5,

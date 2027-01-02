@@ -28,9 +28,14 @@ const AISLE_IN = 3
 /** From one lamp up to the next. */
 const LAMPS_APART = 900
 
-const DIM = { light: 0.5, unlit: 0.7 }
+const DIM = { light: 0.5, unlit: 0.52 }
+/**
+ * In a fight, what is dark here is as light as the books on it, or the tops of those look
+ * like ledges. The shelves are seen once the room is won.
+ */
+const GAP = { light: 0.5, unlit: 0.88 }
 
-/** A lamp with a wide green shade, and the light that it throws on what is under it. */
+/** A lamp with a green shade, too small to land on, and the light on what is under it. */
 const lamp = (cut: Cutter, x: number, y: number) => {
   // So little that one sees the light, and not where it ends
   cut([x - 40, y, x + 40, y, x + 120, y + 200, x - 120, y + 200], {
@@ -41,8 +46,8 @@ const lamp = (cut: Cutter, x: number, y: number) => {
     lead: 0,
     inner: 1.2,
   })
-  cut(box(x - 4, y - 62, 8, 40), { ...DIM, colors: GOLD, lead: 3 })
-  cut(ellipse(x, y + 2, 26, 11, 16), {
+  cut(box(x - 4, y - 66, 8, 40), { ...DIM, colors: GOLD, lead: 3 })
+  cut(ellipse(x, y + 2, 20, 11, 16), {
     colors: ["#f4ecc4"],
     light: 0.9,
     unlit: 0.8,
@@ -50,7 +55,7 @@ const lamp = (cut: Cutter, x: number, y: number) => {
     lead: 3,
   })
   cut(
-    [-58, 4, -52, -12, -26, -34, 26, -34, 52, -12, 58, 4].map(
+    [-37, 4, -35, -14, -21, -38, 21, -38, 35, -14, 37, 4].map(
       (value, i) => value + (i % 2 ? y : x),
     ),
     {
@@ -83,8 +88,11 @@ const shelf = (
     const to = right - x < wide * (count + 1.5) ? right : x + wide * count
     points.push(x, top, to, top)
     for (let i = 1; i <= count; i += 1) edges.push(x + ((to - x) * i) / count)
-    if (scatter(set, seed + 3) > 0.66)
-      gilt.push(box(x + 3, top + 40, to - x - 6, 12))
+    // On every other book of a set, or it would be one long line
+    const book = (to - x) / count
+    if (scatter(set, seed + 3) > 0.6)
+      for (let i = 0; i < count; i += 2)
+        gilt.push(box(x + i * book + 5, top + 36, book - 10, 34))
     x = to
   }
   const bookAt: Cut = (px) => {
@@ -100,7 +108,7 @@ const shelf = (
     inner: 2.4,
   })
   for (const band of gilt)
-    cut(band, { ...DIM, colors: GOLD, cut: bookAt, lead: 2, inner: 2.4 })
+    cut(band, { light: 0.6, unlit: 0.4, colors: GOLD, lead: 3 })
 }
 
 const bookcase = (
@@ -108,10 +116,10 @@ const bookcase = (
   left: number,
   right: number,
 ) => {
-  cut(box(left, y, right - left, height), { ...DIM, colors: SHADE })
+  cut(box(left, y, right - left, height), { ...GAP, colors: SHADE })
   for (let foot = y + height - 80; foot > y; foot -= SHELF) {
     shelf(cut, left, right, foot, seed + Math.round(foot + left))
-    cut(box(left, foot, right - left, 14), { ...DIM, colors: WOOD, lead: 4 })
+    cut(box(left, foot, right - left, 14), { ...DIM, colors: WOOD, lead: 3 })
   }
 }
 
@@ -126,6 +134,7 @@ const aisle = (
   cut(box(left, y, right - left, height), {
     ...DIM,
     colors: MIST,
+    unlit: 0.3,
     // Lightest high up
     light: (_, py) => 0.34 + 0.26 * Math.min(1, (bottom - py) / 1100),
     cut: (px, py) =>
@@ -175,6 +184,7 @@ const wall = (options: WallOptions) => {
     cut(box(at - POST / 2, y, POST, height), {
       ...DIM,
       colors: ["#2c4690", "#304c98"],
+      unlit: 0.4,
       lead: 6,
     })
     // By turns higher and lower
@@ -224,7 +234,7 @@ const like = (kind: readonly number[], light: number) =>
     .join("")}`
 
 const MIDNIGHT = [48, 78, 170]
-const PALE = [150, 176, 236]
+const PALE = [130, 164, 240]
 const LAMPLIGHT = [60, 190, 124]
 const MOONLIGHT = [240, 230, 190]
 const GILT = [216, 166, 62]
@@ -251,7 +261,9 @@ const tint = (glass: Glass): Glass => {
     colors: colors.map((color) => {
       const light = lightOf(partsOf(color)) * 0.92
       if (kind) return like(kind, light)
-      return mixed(like(light > 120 ? PALE : MIDNIGHT, light), color, KEEPS)
+      // What is pale is a little darker, or it is as light as the ledges before it.
+      const own = light > 120 ? like(PALE, light * 0.8) : like(MIDNIGHT, light)
+      return mixed(own, color, KEEPS)
     }),
   }
 }
@@ -263,7 +275,7 @@ export const quietFloor: Place = {
     niche: BOOKS,
     deep: SHADE,
     stone: ["#111a48", "#141f52", "#0f1740"],
-    rim: ["#5a78c8", "#6482d0"],
+    rim: ["#d4def8", "#dce6fc"],
     deck: ["#2a449c", "#304aa4"],
     prop: ["#22388c", "#283f94"],
     trinket: ["#2fa870", "#c89a40", "#4a68c0"],
