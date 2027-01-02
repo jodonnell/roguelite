@@ -366,8 +366,8 @@ const hintOf = ({ fun, rooms, at }: Run): string => {
   if (fun.oops > 0 || fun.frightened > 2) return ""
   const isNear = rooms[at].foes.some(({ mood }) => mood === "windup")
   return isNear
-    ? "It is about to strike: press down!"
-    : "Shout at whoever is about to strike."
+    ? "It is about to attack: press down!"
+    : "Shout at whoever is about to attack."
 }
 
 export const createFunView = () => {

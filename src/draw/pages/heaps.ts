@@ -77,11 +77,11 @@ const heapsIn = (fallen: Ancestor, luck: Luck): Heap[] => {
   const { home, boots, lucky, hunter } = accountOf(fallen)
   const all: Heap[] = []
   if (home > 0) {
-    const more = boots > 0 ? `+${sum(boots)} in its boots` : undefined
+    const more = boots > 0 ? `+${sum(boots)} from your boots` : undefined
     const says = "got home"
     all.push({ face: createHouse(), gold: home, says, more, color: SEA })
   } else if (boots > 0) {
-    const says = "was in its boots"
+    const says = "was in your boots"
     const isExtra = true
     all.push({ face: createHouse(), gold: boots, isExtra, says, color: SEA })
   }
@@ -89,8 +89,8 @@ const heapsIn = (fallen: Ancestor, luck: Luck): Heap[] => {
     all.push({
       face: createLuckyFeller(luck.kind, luck.hats, FACE),
       gold: lucky,
-      says: lucky > 0 ? plainName(luck.kind) : "has the hat",
-      more: lucky > 0 ? "has the hat too" : undefined,
+      says: lucky > 0 ? plainName(luck.kind) : "took your hat",
+      more: lucky > 0 ? "and your hat" : undefined,
       color: CREAM,
     })
   }
@@ -160,7 +160,7 @@ const createHeap = (heap: Heap, all: number, x: number, isAlone: boolean) => {
   }
 }
 
-const EMPTY = "It had not a coin to lose"
+const EMPTY = "You had no gold to lose"
 
 /** The heaps of who fell last, around 0, 0. */
 export const createHeaps = (fallen: Ancestor, luck: Luck) => {
@@ -186,7 +186,7 @@ export const createHeaps = (fallen: Ancestor, luck: Luck) => {
   // It says what the heaps add up to, where there is more than one of them.
   const isShared = lost > 0 && found.length > 1
   const over = say(
-    isShared ? `Where its ${sum(lost)} gold is now` : "",
+    isShared ? `Where your ${sum(lost)} gold is now` : "",
     0,
     OVER_AT,
     { size: 24, color: GOLD, isBare: true },

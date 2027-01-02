@@ -28,7 +28,7 @@ export const ownWaysOf = ({
   if (found) ways.push({ deed: "attack", name: found.name, how: found.blurb })
   else ways.push({ deed: "attack", name: own.name, how: attack })
   if (stats.dashes > 0) ways.push({ deed: "dash", name: "Dash", how: dash })
-  if (knack) ways.push({ deed: "spell", name: "Knack", how: knack })
+  if (knack) ways.push({ deed: "spell", name: "Special", how: knack })
   else if (stats.fireflies > 0) {
     ways.push({ deed: "spell", name: "Fireflies", how: "Send them out" })
   }

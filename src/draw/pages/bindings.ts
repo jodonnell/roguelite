@@ -22,15 +22,15 @@ const LEFT = 330
 const NAMES: Readonly<Record<Action, string>> = {
   left: "Go left",
   right: "Go right",
-  up: "Up, and take",
-  down: "Down, and drop",
+  up: "Up, or take",
+  down: "Down, or drop",
   jump: "Jump",
   attack: "Attack",
   plunge: "Plunge, in the air",
   dash: "Dash",
-  spell: "Knack, or fireflies",
-  conjure: "Found spell",
-  map: "Map, while held",
+  spell: "Special, or fireflies",
+  conjure: "Spell",
+  map: "Map (hold)",
   pause: "Pause",
   mute: "Mute",
   louder: "Louder",
@@ -42,15 +42,15 @@ const ALWAYS =
 const lineOf = (note: Note | null): string | null => {
   switch (note?.type) {
     case "swapped":
-      return `“${NAMES[note.other]}” had that one, and has the old one now.`
+      return `“${NAMES[note.other]}” had that one. They have swapped.`
     case "taken":
-      return `“${NAMES[note.other]}” had that one, and still has another.`
+      return `“${NAMES[note.other]}” had that one. It still has another.`
     case "last":
-      return `It is the last one for “${NAMES[note.other]}”. Set another there first.`
+      return `“${NAMES[note.other]}” has only that one. Give it another first.`
     case "reserved":
-      return "That one is needed elsewhere. Another will do."
+      return "The game needs that one. Take another."
     case "reset":
-      return "All is as it was at the start."
+      return "All set back."
     default:
       return null
   }
@@ -82,7 +82,7 @@ export const createBindingsPage = (hands: Hands): Page => {
   const names = BINDING_ROWS.map((row) => {
     const { x, y, width, height } = placeOfSlot(row, 0)
     const isReset = row === "reset"
-    const text = isReset ? "All as it was at the start" : NAMES[row]
+    const text = isReset ? "Set all back" : NAMES[row]
     const at = isReset ? x + width / 2 : LEFT
     const name = say(text, at, y + height / 2 - 1, { size: 30, isBare: true })
     if (!isReset) name.anchor.set(0, 0.5)
@@ -182,24 +182,22 @@ export const createBindingsPage = (hands: Hands): Page => {
       waiting.position.set(x + width / 2, y + height / 2 - 1)
       const said = lineOf(note)
       const name = binding.row === "reset" ? "" : NAMES[binding.row]
-      const what =
-        kind === "keys" ? "key or mouse button" : "button of the gamepad"
+      const what = kind === "keys" ? "key or mouse button" : "gamepad button"
       line.text =
-        said ??
-        (isListening ? `Press the ${what} that is to be “${name}”.` : ALWAYS)
+        said ?? (isListening ? `Press a ${what} for “${name}”.` : ALWAYS)
       line.style.fill = said || isListening ? GOLD : PALE
       hints.draw(
         isListening
-          ? [["pause", "Leave it as it is"]]
+          ? [["pause", "Cancel"]]
           : binding.row === "reset"
             ? [
                 ["back", "Back"],
-                ["confirm", "Put all back"],
+                ["confirm", "Set all back"],
               ]
             : [
                 ["back", "Back"],
                 ["confirm", "Set"],
-                ["clear", "Take away"],
+                ["clear", "Remove"],
               ],
         hands.device(),
       )

@@ -414,7 +414,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     }
     if (isClosed) {
       panel.addChild(
-        say("Still in the dark", x, 440, { ...bare, size: 40, color: PALE }),
+        say("Locked", x, 440, { ...bare, size: 40, color: PALE }),
         say(hintOf(legacy, choice), x, 570, {
           ...bare,
           size: 29,
@@ -428,7 +428,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     )
     if (most === Infinity) {
       const often =
-        level === 0 ? "There is no end to it" : `Bought ${level} times`
+        level === 0 ? "Buy it as often as you like" : `Bought ${level} times`
       const said = level === 1 ? "Bought once" : often
       panel.addChild(say(said, x, 466, { ...bare, size: 24, color: SEA }))
     } else if (most > 1) {
@@ -469,16 +469,11 @@ export const createUpgradesPage = (hands: Hands): Page => {
     )
     if (cost === null) {
       panel.addChild(
-        say(
-          upgrades[choice].hatches ? "Hatched" : "Complete, for good",
-          x,
-          726,
-          {
-            ...bare,
-            size: 32,
-            color: SEA,
-          },
-        ),
+        say(upgrades[choice].hatches ? "Bought" : "Complete", x, 726, {
+          ...bare,
+          size: 32,
+          color: SEA,
+        }),
       )
       return
     }
@@ -495,7 +490,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     price.position.set(x - long / 2 + 56, 706)
     panel.addChild(coin, price)
     if (level + 1 < most) {
-      const text = `The step after it costs ${priceOf(choice, level + 1)}`
+      const text = `The next level costs ${priceOf(choice, level + 1)}`
       panel.addChild(say(text, x, 744, { ...bare, size: 22, color: PALE }))
     }
     if (!canPay) {

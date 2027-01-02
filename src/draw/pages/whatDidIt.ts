@@ -91,5 +91,5 @@ export const whatDidIt = (
   run: Pick<Run, "felledBy" | "felledWith">,
 ): string | null => {
   const thing = thingIn(run)
-  return thing && `The last hit: ${thing}`
+  return thing && `Killed by ${thing}`
 }

@@ -27,7 +27,7 @@ const KNEELS: Hint = {
   id: "take",
   key: "take",
   does: "Take it along on a ribbon",
-  more: "Or strike once more: it falls and leaves its gold.",
+  more: "Or hit it once more: it dies and leaves its gold.",
 }
 const FAR: Hint = { id: "far", more: "It gives up. Go to it.", lasts: USUAL }
 const IN_FIGHT: readonly Hint[] = [
@@ -46,7 +46,7 @@ const IN_FIGHT: readonly Hint[] = [
   {
     id: "bat",
     key: "attack",
-    does: "Strike it, and it flies ahead",
+    does: "Hit it, and it flies ahead",
     more: "You can't hurt it.",
     lasts: USUAL,
   },
@@ -61,7 +61,7 @@ const WAITS: Hint = {
 }
 const LEARNS: Hint = {
   id: "learns",
-  more: "Strike, jump, dash: it learns all.",
+  more: "Attack, jump, dash: it learns it all.",
 }
 const SHOWS: Hint = {
   id: "shows",

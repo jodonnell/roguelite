@@ -56,7 +56,7 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
     const [name] = opened
     const more = opened.length > 1 ? `, and ${opened.length - 1} more` : ""
     const under = `${upgrades[name].name}${more}`
-    items.push({ name, over: "New in the tail", overColor: SEA, under })
+    items.push({ name, over: "New upgrade", overColor: SEA, under })
   } else if (dearest) {
     const more = ready.length > 1 ? `, or ${ready.length - 1} more` : ""
     const under = `${upgrades[dearest].name}${more}`
@@ -77,7 +77,7 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
   )
   if (!goal && dark) {
     const under = taskOf(legacy, dark)
-    const over = "Still in the dark"
+    const over = "To unlock the next upgrade"
     items.push({ name: dark, over, overColor: PALE, under, isDark: true })
   }
   return items
@@ -142,7 +142,7 @@ export const createOutlook = (
 ): Container => {
   const items = itemsOf(legacy, opened).map((item) => createItem(item))
   if (items.length === 0) {
-    const all = say("Nothing is left to light but the way", 0, 0, {
+    const all = say("You have every upgrade", 0, 0, {
       size: 34,
       color: PALE,
       isBare: true,

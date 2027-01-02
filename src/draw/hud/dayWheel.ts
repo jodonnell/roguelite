@@ -14,7 +14,7 @@ import { turns } from "../turns"
  * Nobody can guess that, so it is told once, after the first fight that it has counted.
  */
 
-const TELLS = "Win before its last petal is gone, and you get more gold."
+const TELLS = "Clear the room before the flower is gone: more gold."
 const TELLS_SECONDS = 6
 const TOLD = "flower"
 

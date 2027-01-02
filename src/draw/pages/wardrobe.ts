@@ -105,7 +105,7 @@ const lookOf = (legacy: Legacy, name: PieceName) => {
 
 /** What a press does there, or null if there is nothing to do. */
 const doesOf = ({ tier, isReady, isWorn }: ReturnType<typeof lookOf>) => {
-  if (isReady) return tier === undefined ? "Have it made" : "Have it made finer"
+  if (isReady) return tier === undefined ? "Make it" : "Make it better"
   if (tier !== undefined) return isWorn ? "Take it off" : "Put it on"
   return null
 }
@@ -467,7 +467,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       ),
       say(heroes[heir.hero].name, PANEL.x, 586, { ...bare, size: 27 }),
       say(
-        gains.length > 0 ? gains.join("   ") : "Nothing on yet",
+        gains.length > 0 ? gains.join("   ") : "No gear on yet",
         PANEL.x,
         640,
         { ...bare, size: 27, color: gains.length > 0 ? SEA : PALE },
@@ -485,10 +485,10 @@ export const createWardrobePage = (hands: Hands): Page => {
   const tellNone = (name: PieceName) => {
     const { x, width: wide } = PANEL
     panel.addChild(
-      say("An empty place", x, 340, { ...bare, size: 40, color: PALE }),
+      say("Nothing here yet", x, 340, { ...bare, size: 40, color: PALE }),
       say(SLOT_WORDS[pieceOf(name).slot], x, 384, { ...bare, size: 26 }),
       say(
-        "Nobody has found the blueprint yet. They lie in treasure rooms, and wherever a champion, a siege or a boss is beaten.",
+        "Not found yet. Look for blueprints in treasure rooms, or beat champions, ambushes and bosses.",
         x,
         520,
         { ...bare, size: 28, wrap: wide - 30 },
@@ -611,14 +611,13 @@ export const createWardrobePage = (hands: Hands): Page => {
     })
     if (state === "empty") {
       panel.addChild(
-        say("An empty place", x, 340, { ...bare, size: 40, color: PALE }),
+        say("Nothing here yet", x, 340, { ...bare, size: 40, color: PALE }),
         whose,
-        say(
-          "Nobody has found the blueprint yet. Now and then one is hidden behind another.",
-          x,
-          500,
-          { ...bare, size: 28, wrap: wide - 30 },
-        ),
+        say("Not found yet. Look for blueprints.", x, 500, {
+          ...bare,
+          size: 28,
+          wrap: wide - 30,
+        }),
       )
       return
     }
@@ -663,7 +662,7 @@ export const createWardrobePage = (hands: Hands): Page => {
           size: 42,
           color: GOLD,
         }),
-        say("She has feathers left, and wants your gold too.", PANEL.x, 490, {
+        say("Buy upgrades there.", PANEL.x, 490, {
           ...bare,
           size: 28,
           wrap: PANEL.width - 40,
