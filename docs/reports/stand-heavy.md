@@ -1,11 +1,8 @@
 # No lord falls to who only stands there and swings
 
-Each hero fought each of the 11 lords by itself, 12 times at two strengths, and only walked up and struck. **Before, 13 pairs of a
-hero and a lord were won in at least half of the fights at the strength of the Debug page, and 8 at a player's. Now the most
-is 2 of 12.** Whoever moves and dodges wins as often as before.
+Each hero fought each of the 11 lords by itself, 12 times at two strengths, and only walked up and struck. **Before, 13 pairs of a hero and a lord were won in at least half of the fights at the strength of the Debug page, and 8 at a player's. Now the most is 2 of 12.** Whoever moves and dodges wins as often as before.
 
-"Debug" is the family that the Debug page gives in each part. "Player" is what a player had who won like this: the Bellguard has
-146 health and 12.6 damage, and the others as much more than their own as he has.
+"Debug" is the family that the Debug page gives in each part. "Player" is what a player had who won like this: the Bellguard has 146 health and 12.6 damage, and the others as much more than their own as he has.
 
 Wins of 12 before → now. All heroes and lords that aren't here won nothing, before and now.
 
@@ -31,14 +28,8 @@ Wins of 12 before → now. All heroes and lords that aren't here won nothing, be
 
 ## Whoever moves
 
-The `player` bot, same fights before → now: all heroes in the Drying Loft, Long Roofs and Organ Loft **115 → 114 of 135**. War Horse 46 → 47
-of 66, Doorward 47 → 47 of 56, Beekeeper 34 → 33 of 36, Angler 54 → 51 of 54. That is within chance, but the Angler was hardly ever hurt
-and now loses more health in a fight (0.18 → 0.42 of a life). To make up for it, the Angler takes a quarter less from each hit, and the Doorward 0.78 of it, not 0.88.
-The Bellguard and his numbers are untouched.
+The `player` bot, same fights before → now: all heroes in the Drying Loft, Long Roofs and Organ Loft **115 → 114 of 135**. War Horse 46 → 47 of 66, Doorward 47 → 47 of 56, Beekeeper 34 → 33 of 36, Angler 54 → 51 of 54. That is within chance, but the Angler was hardly ever hurt and now loses more health in a fight (0.18 → 0.42 of a life). To make up for it, the Angler takes a quarter less from each hit, and the Doorward 0.78 of it, not 0.88. The Bellguard and his numbers are untouched.
 
 ## The test, and what is left
 
-`standing.test.ts` judges each hero by itself: two fights at each strength, and ten more only for who won one. More than 3 of 12 fails.
-On the old rules 13 of its 22 judgements fail. It takes 15 s, and was 8 s.
-On the Long Roofs the War Horse loses narrowly at Debug strength: it won 4 of 32 in another round. Left alone: the Bridegone's whirl
-passes over whoever stands close to him.
+`standing.test.ts` judges each hero by itself: two fights at each strength, and ten more only for who won one. More than 3 of 12 fails. On the old rules 13 of its 22 judgements fail. It takes 15 s, and was 8 s. On the Long Roofs the War Horse loses narrowly at Debug strength: it won 4 of 32 in another round. Left alone: the Bridegone's whirl passes over whoever stands close to him.
