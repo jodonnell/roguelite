@@ -36,5 +36,10 @@ Object.assign(globalThis, {
     now = await film(scene, false)
     return player.step
   },
-  next: (count: number) => now?.next(count),
+  /** The bot of a run is through a door sooner than its room is painted here. */
+  next: async (count: number) => {
+    now?.goOn(count)
+    await now?.settle()
+    return now?.next(0)
+  },
 })

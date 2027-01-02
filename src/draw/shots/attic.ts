@@ -4,7 +4,7 @@ import { between, line } from "@/src/draw/glass/brush"
 import { createPart } from "@/src/draw/glass/part"
 import type { Glass, Shape } from "@/src/draw/glass/paintPart"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
-import { DANGER, hotGlass } from "../danger/hot"
+import { DANGER } from "../danger/hot"
 import {
   FRIENDLY,
   SCALE,
@@ -63,9 +63,6 @@ const seed: Glass = [
   },
 ]
 
-/** Most of the parachute, as the heat would be lost in its pale glass. */
-const SEED_HEART = ellipse(-24, 0, 12, 15, 10)
-
 const arc = (x: number, r: number, thick: number): Shape => {
   const points: number[] = []
   const turns = [-0.95, -0.5, 0, 0.5, 0.95]
@@ -84,7 +81,7 @@ const arc = (x: number, r: number, thick: number): Shape => {
 const hoot: Glass = [arc(-46, 24, 9), arc(-36, 38, 11), arc(-22, 52, 13)]
 
 const flying = (glass: Glass, color: string) => (): ShotView => {
-  const view = shotGlass(glass, color, SEED_HEART)
+  const view = shotGlass(glass, color)
   return {
     view,
     draw(shot, age) {
@@ -122,7 +119,7 @@ export const atticShots = {
   seed: flying(seed, DANGER),
   fluff: flying(seed, FRIENDLY),
   chick() {
-    const hot = hotGlass(flyingChick)
+    const hot = shotGlass(flyingChick, DANGER)
     const kind = withHalo(flyingChick, FRIENDLY)
     const flying = new Container({ children: [hot, kind] })
     const dizzy = createPart(dizzyChick).view

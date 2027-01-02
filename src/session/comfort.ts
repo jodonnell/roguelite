@@ -5,7 +5,7 @@ import type { SaveStorage } from "./save"
 export const COMFORT_CHOICES = {
   shake: ["full", "less", "none"],
   flashes: ["full", "fewer"],
-  danger: ["red", "thorns"],
+  danger: ["glow", "thorns"],
   words: ["usual", "larger"],
   numbers: ["shown", "hidden"],
   rumble: ["full", "less", "none"],
@@ -39,7 +39,7 @@ export type Comfort = Readonly<{
   readonly words: number
   /** Whether a blow shows what it takes. */
   readonly numbers: boolean
-  /** Whether what strikes is told by its shape too, and not by red alone. */
+  /** Whether what strikes is told by its shape too, and not by its glow alone. */
   readonly hasThorns: boolean
   /** Whether it may be counted how the game is played: see `counting.ts`. */
   readonly isCounted: boolean

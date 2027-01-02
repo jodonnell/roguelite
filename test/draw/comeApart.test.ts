@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { comeApart, partings } from "@/src/draw/foes/comeApart"
 import { foeGlasses } from "@/src/draw/foes/index"
 import type { FoeName } from "@/src/sim/foes"
+import { kindOf } from "@/src/sim/stepFoes"
 import { CELL, type Grid } from "@/src/sim/grid"
 
 const FLOOR = 12
@@ -41,6 +42,16 @@ describe("how foes come apart", () => {
     expect(steps).toBeLessThan(ENDLESS)
     expect(parts.some(({ view }) => view.visible)).toBe(false)
   })
+
+  it.each(names.filter((kind) => !kindOf(kind).isBoss))(
+    "has nothing of the %s lie about for a second",
+    (kind) => {
+      const { remains } = fall(kind)
+      let steps = 0
+      while (remains.step(grid)) steps += 1
+      expect(steps).toBeLessThan(60)
+    },
+  )
 
   it.each(names)("lets nothing of the %s sink through the floor", (kind) => {
     const { remains, parts } = fall(kind)

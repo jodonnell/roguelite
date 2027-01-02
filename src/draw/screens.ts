@@ -13,6 +13,7 @@ import { isOutside } from "@/src/session/belfry"
 import { createBelfryPage } from "./pages/belfry"
 import { createBindingsPage } from "./pages/bindings"
 import { createHomecomingPage } from "./pages/homecoming"
+import { createMonstersPage } from "./pages/monsters"
 import { createOpeningPage } from "./pages/opening"
 import { createOptionsPage } from "./pages/options"
 import type { Hands, Page } from "./pages/page"
@@ -59,6 +60,7 @@ const PANELS: readonly PageName[] = [
   "options",
   "bindings",
   "debug",
+  "monsters",
 ]
 
 /** There is nothing to choose on these: a click anywhere goes on. */
@@ -123,6 +125,7 @@ export const createScreens = (
     options: createOptionsPage(hands),
     bindings: createBindingsPage(hands),
     debug: createDebugPage(hands),
+    monsters: createMonstersPage(hands),
   }
   /** How much of each page is seen, from 0 to 1. */
   const shown = new Map<Page, number>([[pages.title, 1]])

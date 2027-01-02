@@ -153,7 +153,7 @@ const LEG = { thigh: 54, shin: 42, sole: 9 }
 const ARM = { sleeve: 40, cuff: 44 }
 
 /** The two angles of a limb that goes from its root so far, with its joint on one side. */
-const reach = (
+export const reach = (
   across: number,
   down: number,
   [one, two]: readonly [number, number],
@@ -174,7 +174,7 @@ const reach = (
     second: Math.atan2(-(endX - jointX), endY - jointY),
   }
 }
-const along = (way: number, far: number) => ({
+export const along = (way: number, far: number) => ({
   x: -Math.sin(way) * far,
   y: Math.cos(way) * far,
 })

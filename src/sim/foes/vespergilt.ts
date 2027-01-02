@@ -1,11 +1,4 @@
-import {
-  type Box,
-  boxOf,
-  type Direction,
-  isClear,
-  middleOf,
-  moveBody,
-} from "@/src/sim/body"
+import { type Box, boxOf, isClear, middleOf, moveBody } from "@/src/sim/body"
 import { ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
 import { BAT_HALF, isWayFree, wayThrough } from "@/src/sim/hunter/flight"
 import { letFall, thrownBy, throwKept } from "@/src/sim/hunter/coins"
@@ -25,6 +18,7 @@ import {
   wayToHero,
 } from "./foe"
 import { opensFor } from "./opening"
+import { SHAPES } from "./vespergiltShapes"
 
 /*
  * The vampire of this castle. It has nothing against blood, but gold keeps better. Where
@@ -37,16 +31,6 @@ import { opensFor } from "./opening"
 const BAT = { width: 2 * BAT_HALF, height: 2 * BAT_HALF }
 const OWN = { width: 92, height: 174 }
 const LOW = { width: 140, height: 96 }
-/** Its cloak and its ears can be hit too, but only it itself hurts. */
-const CLOAK = { width: 154, height: 266 }
-const STOOPED = { width: 190, height: 178 }
-const SPREAD = { width: 256, height: 250 }
-const EARS = 22
-/** As it turns head up again, it is as wide as it is tall. */
-const TURNS_STEPS = 34
-/** Each wing of the bat, beside its body. */
-const WING = { width: 72, height: 112 }
-
 /** How fast the bat is, with an empty and with a full purse. The slowest hero runs 6.8. */
 export const BAT_SPEED = [3.3, 5] as const
 /** It is off faster than it comes. */
@@ -58,8 +42,8 @@ export const REACH = 330
 /** The hero has got away from it at so far. Then it is a bat again. */
 const OUT_OF_REACH = 520
 /** For so long it changes, before it can do anything. */
-const DON_STEPS = 54
-const SHED_STEPS = 34
+export const DON_STEPS = 66
+export const SHED_STEPS = 42
 /** It takes up the room of its other shape as it begins to unfold. */
 const CHANGED = 0.08
 /** It stands and looks for so long, until it knows what to do. */
@@ -82,23 +66,28 @@ const DESPERATE = 0.5
 const GOES_ON_WITHIN = 400
 /** Between two of a go it only gathers itself, and warns for a little less long. */
 const GATHERS = 8
-export const QUICKER = 0.84
+const QUICKER = 0.88
 /**
  * For so long each of them warns. Its body tells of it in several moves, which the
  * drawing fits into that time.
  */
 export const WARNS = {
-  rush: 50,
+  rush: 58,
   /** It has rushed by, and skids as it turns round. So long one can get at it. */
-  turns: 38,
-  purse: 60,
+  turns: 50,
+  purse: 66,
   /** Whoever strikes its hands has so long to get away. */
-  bites: 42,
-  drop: 64,
-  throw: 50,
+  bites: 50,
+  drop: 70,
+  throw: 60,
   /** Head down over the hero, until it lets the gold of the family fall. */
-  rain: 66,
+  rain: 72,
 } as const
+/**
+ * Its last sign, always so long before the blow: its ears clap flat, its eyes flash, and
+ * a coin rings.
+ */
+export const RINGS_BEFORE = 14
 /** The rush: it draws back low, and goes right through where the hero was. */
 /** From here on it no longer follows with its eyes, so one can get out of its way. */
 const RUSH_AIMED = 0.6
@@ -331,7 +320,17 @@ const beatsOf = (foe: Foe) => BEATS + Number(isDesperate(foe))
 
 /** How long it warns: the first time in a go a little longer. */
 const warnsFor = ({ cracks }: Foe, steps: number) =>
-  cracks > 0 ? steps * QUICKER : steps
+  cracks > 0 ? Math.round(steps * QUICKER) : steps
+
+/** These have to be made in one go, and never warn for less long. */
+const ALWAYS_AS_LONG = ["turns", "bites"]
+/** How long its wind-up lasts now, or 0 if nothing comes of it that hurts. */
+export const windupOf = (foe: Foe): number => {
+  const { attack } = foe
+  if (!(attack in WARNS)) return 0
+  const lasts = WARNS[attack as keyof typeof WARNS]
+  return ALWAYS_AS_LONG.includes(attack) ? lasts : warnsFor(foe, lasts)
+}
 
 /** Whether it strikes again before it breathes. */
 const goesOn = (foe: Foe, run: Run) =>
@@ -439,15 +438,12 @@ const turnBack = (foe: Foe, run: Run) => {
   setMood(foe, "strike")
 }
 
-/** So much of it is around its middle, from a little higher up. */
+/** So much is around its middle. */
 const around = (
   foe: Foe,
   { width, height }: Readonly<{ width: number; height: number }>,
-  up = 0,
 ): Box => {
-  const middle = middleOf(foe)
-  const { x } = middle
-  const y = middle.y - up
+  const { x, y } = middleOf(foe)
   return {
     left: x - width / 2,
     right: x + width / 2,
@@ -735,100 +731,20 @@ const isSkidding = ({ attack, mood }: Foe) =>
 /** What only somebody who is there can do. */
 const NEAR: readonly BlowKind[] = ["swing", "plunge", "knack"]
 
-/** Its wings, which a blow meets as well. */
-type Spread = Readonly<{
-  /** From here on, in steps, or for a warning in parts of it. */
-  from: number
-  ahead: number
-  behind: number
-  up: number
-}>
-/** How far its great wings are out of its cloak, which it does for each in its own way. */
-const LANDS = { from: 0, ahead: 250, behind: 190, up: 230 }
-const WORN_OUT = { from: 28, ahead: 125, behind: 172, up: 140 }
-const DARTS = { from: 0, ahead: 125, behind: 215, up: 195 }
-const CLAPS = { from: 0, ahead: 235, behind: 200, up: 250 }
-/** They are still out as it goes on to something else, and then it folds them up. */
-const FOLDS = { from: 0, ahead: 170, behind: 190, up: 215 }
-const IN = { ahead: 0, behind: 0, up: 0 }
-const SPREADS: Readonly<Record<string, readonly Spread[]>> = {
-  "windup rush": [
-    { from: 0, ahead: 95, behind: 190, up: 240 },
-    { from: 0.3, ahead: 75, behind: 240, up: 285 },
-  ],
-  "windup turns": [
-    { from: 0, ahead: 180, behind: 140, up: 225 },
-    { from: 0.3, ahead: 190, behind: 212, up: 325 },
-    { from: 0.9, ahead: 95, behind: 135, up: 150 },
-  ],
-  "idle stands": [FOLDS, { ...IN, from: 10 }],
-  "windup purse": [
-    FOLDS,
-    { from: 0.15, ahead: 165, behind: 220, up: 195 },
-    { from: 0.78, ahead: 200, behind: 230, up: 325 },
-  ],
-  "windup bites": [{ from: 0, ahead: 195, behind: 255, up: 320 }],
-  "windup drop": [
-    FOLDS,
-    { from: 0.25, ahead: 70, behind: 70, up: 195 },
-    { from: 0.78, ahead: 265, behind: 265, up: 190 },
-  ],
-  "windup throw": [{ from: 0, ahead: 190, behind: 215, up: 265 }],
-  "strike rush": [DARTS],
-  "strike turns": [DARTS],
-  "strike purse": [CLAPS],
-  "strike bites": [CLAPS],
-  "strike drop": [{ from: 0, ahead: 150, behind: 150, up: 240 }],
-  "strike throw": [{ from: 0, ahead: 185, behind: 120, up: 235 }],
-  "strike rain": [{ from: 0, ahead: 212, behind: 212, up: 145 }],
-  "rest rush": [LANDS, WORN_OUT],
-  "rest turns": [LANDS, WORN_OUT],
-  "rest purse": [LANDS, WORN_OUT],
-  "rest bites": [LANDS, WORN_OUT],
-  "rest throw": [LANDS, WORN_OUT],
-  "rest drop": [{ from: 0, ahead: 285, behind: 272, up: 180 }, WORN_OUT],
-}
-
-/** Its wings can be struck as far as they reach, but they hurt nobody. */
-const spreadOf = (foe: Foe) => {
-  const { mood, attack, moodSteps, facing, cracks } = foe
-  const lasts = attack in WARNS ? WARNS[attack as keyof typeof WARNS] : 1
-  const isQuick = cracks > 0 && attack !== "turns" && attack !== "bites"
-  const passed =
-    mood === "windup"
-      ? moodSteps / (isQuick ? lasts * QUICKER : lasts)
-      : moodSteps
-  const spread = SPREADS[`${mood} ${attack}`]?.findLast(
-    ({ from }) => passed >= from,
-  )
-  if (!spread?.ahead) return []
+/** All of it that is seen can be struck, its wings and its ears too, but that hurts nobody. */
+const seenOf = (foe: Foe) => {
+  const { mood, attack, moodSteps, facing } = foe
+  // The warnings in a go are a little shorter.
+  const lasts = WARNS[attack as keyof typeof WARNS]
+  const isShorter = mood === "windup" && lasts > 0
+  const passed = isShorter ? (moodSteps * lasts) / windupOf(foe) : moodSteps
+  const shapes = SHAPES[`${mood} ${attack}`] ?? SHAPES["idle stands"]
+  const [, ahead, behind, up] =
+    shapes.findLast(([from]) => passed >= from) ?? shapes[0]
   const { x, y } = middleOf(foe)
-  const [left, right] =
-    facing > 0 ? [spread.behind, spread.ahead] : [spread.ahead, spread.behind]
-  const box = {
-    left: x - left,
-    right: x + right,
-    top: y - spread.up,
-    bottom: y + foe.height / 2,
-  }
-  return [{ box, hurts: false }]
-}
-
-const wingsOf = (foe: Foe) => {
-  const { x, y } = middleOf(foe)
-  return ([-1, 1] as const).map((side: Direction) => {
-    const near = x + (side * foe.width) / 2
-    const far = near + side * WING.width
-    return {
-      hurts: false,
-      box: {
-        left: Math.min(near, far),
-        right: Math.max(near, far),
-        top: y - WING.height / 2,
-        bottom: y + WING.height / 2,
-      },
-    }
-  })
+  const [left, right] = facing > 0 ? [behind, ahead] : [ahead, behind]
+  const box = { left: x - left, right: x + right, top: y - up, bottom: foe.y }
+  return { box, hurts: false }
 }
 
 export const vespergilt: FoeKind = {
@@ -842,30 +758,9 @@ export const vespergilt: FoeKind = {
   gold: 260,
   isHarmless: ({ mood }) => mood !== "strike",
   parts(foe) {
-    const { attack, mood, moodSteps, height } = foe
-    const wings = spreadOf(foe)
-    const isChanging = attack === "dons" || attack === "sheds"
-    if (isBat(foe) && !isChanging) return wingsOf(foe)
-    const turns =
-      (attack === "drop" || attack === "rain") &&
-      (mood === "windup" ||
-        (attack === "rain" && mood === "strike") ||
-        (mood === "rest" && moodSteps < TURNS_STEPS))
-    // A blow into the open cloak is one into its lining.
-    const isSpreading =
-      (attack === "purse" || attack === "baits") && mood === "windup"
-    // In a go it may still be turning as it draws back for the next strike.
-    const goesOn =
-      foe.cracks > 0 &&
-      attack === "rush" &&
-      mood === "windup" &&
-      height !== LOW.height
-    const isWide = isChanging || isSpreading || turns || goesOn
-    const isLow = height === LOW.height && mood !== "rest"
-    const shape = isWide ? SPREAD : isLow ? STOOPED : CLOAK
-    const parts = [{ box: around(foe, shape, EARS), hurts: false }, ...wings]
-    const snaps = isPurse(foe) && mood === "strike"
-    return snaps ? [...parts, { box: purseBox(foe), hurts: true }] : parts
+    const snaps = isPurse(foe) && foe.mood === "strike"
+    const seen = seenOf(foe)
+    return snaps ? [seen, { box: purseBox(foe), hurts: true }] : [seen]
   },
   // Each blow counts in each of its shapes, and for more as it crawls after its coins.
   softness: (foe) => (isStung(foe) ? STUNG_SOFT : 1),
@@ -910,6 +805,14 @@ export const vespergilt: FoeKind = {
     }
     const way = foe.attack === "" ? undefined : WAYS[foe.attack]
     if (way && !(foe.attack === "dons" && foe.mood !== "windup")) {
+      const rings = windupOf(foe) - RINGS_BEFORE
+      if (foe.mood === "windup" && foe.moodSteps === rings)
+        run.events.push({
+          type: "antic",
+          foe: foe.kind,
+          what: "rings",
+          ...middleOf(foe),
+        })
       way(foe, run)
       return
     }

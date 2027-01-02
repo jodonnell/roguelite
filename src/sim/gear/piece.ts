@@ -7,7 +7,8 @@ export type Slot = (typeof SLOTS)[number]
 /** Something to wear. */
 export type Piece = Readonly<{
   name: string
-  blurb: string
+  /** What it does, in one plain sentence. */
+  does: string
   slot: Slot
   /** Changes the stats of who wears it. `might` is 1 for one of lead. */
   change: (stats: Stats, might: number) => void

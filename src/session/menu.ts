@@ -13,8 +13,14 @@ import {
   COMFORT_ROWS,
   type ComfortRow,
 } from "./comfort"
-import type { DebugChoice, DebugDesk } from "./debug"
+import {
+  type DebugChoice,
+  type DebugDesk,
+  meetingWith,
+  MONSTERS,
+} from "./debug"
 import type { FullScreen } from "./fullScreen"
+import type { Meeting, Monster } from "./meeting"
 import type { Screen } from "./game"
 import type { Quit } from "./quit"
 import type { Volume, VolumeRow } from "./volume"
@@ -62,7 +68,7 @@ export type Note =
   /** So many runs are in the file that was just saved. */
   | { type: "runsSaved"; count: number }
 
-type Page = "options" | "bindings" | "debug"
+type Page = "options" | "bindings" | "debug" | "monsters"
 export type TitleChoice =
   | "goOn"
   | "giveUp"
@@ -115,6 +121,7 @@ export type Menu = Readonly<{
   pointAtDebug: (row: number, column: number) => void
   /** Chooses something there that doesn't lead anywhere. */
   chooseDebug: (row: number, column: number) => void
+  pointAtMonster: (monster: Monster) => void
 }>
 
 /** On these pages back leads to the one before. */
@@ -164,6 +171,9 @@ export const isComfort = (row: OptionRow): row is ComfortRow =>
 /** Nothing is chosen in these: they do something. */
 export const isDeed = (row: OptionRow): row is "bindings" | "runs" | "debug" =>
   row === "bindings" || row === "runs" || row === "debug"
+
+const isMeeting = (screen: Screen) =>
+  screen.name === "run" && !!screen.debug?.monster
 
 const names = Object.keys(NO_BUTTONS) as (keyof Buttons)[]
 const isOfGame = (name: keyof Buttons) =>
@@ -324,6 +334,15 @@ export const createMenu = ({
     touch()
   }
 
+  const pointAtMonster: Menu["pointAtMonster"] = (monster) => {
+    debug?.meeting.pointAt(monster)
+    touch()
+  }
+  const meet = (meeting: Meeting) => {
+    show(null)
+    if (debug) tryOut?.(meetingWith(meeting, debug.choice))
+  }
+
   const leave = () =>
     quit(() => {
       quitting = "refused"
@@ -347,12 +366,22 @@ export const createMenu = ({
     if (page === "debug") {
       if (sinceReturn < RETURN_STEPS) return
       if (isPressed("back", "pause")) show("options")
+      else if (isConfirmed && debug?.next.place === MONSTERS) show("monsters")
       else if (isConfirmed && debug) {
         debug.take()
         show(null)
         tryOut?.(debug.choice)
       } else if (down || right) {
         debug?.move(right, down)
+        touch()
+      }
+      return
+    }
+    if (page === "monsters") {
+      if (isPressed("back", "pause")) show("debug")
+      else if (isConfirmed && debug) meet(debug.meeting.take())
+      else if (down || right) {
+        debug?.meeting.move(right, down)
         touch()
       }
       return
@@ -382,6 +411,13 @@ export const createMenu = ({
       }
     }
     const isPaused = screen.name === "run" && screen.isPaused
+    if (debug && isMeeting(screen) && !isPaused) {
+      if (isPressed("pause")) tryOut?.(null)
+      else if (isPressed("map")) meet(debug.meeting.turn(1))
+      else if (isPressed("conjure")) meet(debug.meeting.turn(-1))
+      else return { ...before, map: false, conjure: false }
+      return NO_BUTTONS
+    }
     const wasAsked = quitting === "asked" && sinceChange <= ASKING_STEPS
     if (isPressed(...names) || (quitting === "asked" && !wasAsked)) {
       quitting = null
@@ -458,7 +494,7 @@ export const createMenu = ({
       sinceChange += 1
       sinceReturn += 1
       if (screen !== lastScreen && screen.name === "title" && screen.tried) {
-        show("debug")
+        show(lastScreen && isMeeting(lastScreen) ? "monsters" : "debug")
         sinceReturn = 0
       }
       lastScreen = screen
@@ -505,6 +541,7 @@ export const createMenu = ({
     choosePane,
     pointAtBinding,
     pointAtDebug,
+    pointAtMonster,
     chooseDebug(row, column) {
       debug?.pointAt(row, column)
       debug?.take()

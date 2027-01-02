@@ -115,7 +115,7 @@ export const warningOf = ({ kind, mood, moodSteps }: Trap) =>
 
 /** The edge of all that hurts around a piece of glass, to lie behind it. */
 export const redHalo = (glass: Glass): Container => {
-  const { under } = createHot(glass)
+  const under = createHot(glass)
   under.alpha = 0
   return under
 }

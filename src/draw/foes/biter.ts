@@ -287,7 +287,7 @@ const HIDDEN = { tall: -1, wide: -1 }
  * Its covers stand apart, the upper one by so much and the lower one by so much, and its
  * pages fan out between them: as long as they are if `out` is 1. Else the throat is dark.
  */
-const gape = (up: number, down: number, out = 1, fans = 1) => {
+export const gape = (up: number, down: number, out = 1, fans = 1) => {
   const half = (up + down) / 2
   const middle = (down - up) / 2
   return {
@@ -313,12 +313,14 @@ const gape = (up: number, down: number, out = 1, fans = 1) => {
   }
 }
 /** How far its lid is down, from -1 to 1, and how much it scowls. */
-const lid = (down: number, scowl = 0) => ({ lid: { tall: down, turn: scowl } })
-const wings = (near: number, far = near, wide = 0) => ({
+export const lid = (down: number, scowl = 0) => ({
+  lid: { tall: down, turn: scowl },
+})
+export const wings = (near: number, far = near, wide = 0) => ({
   nearWing: { turn: near, wide },
   farWing: { turn: far, wide },
 })
-const AWAY = { smear: HIDDEN, glow: HIDDEN, drips: HIDDEN }
+export const AWAY = { smear: HIDDEN, glow: HIDDEN, drips: HIDDEN }
 
 /** It claps shut, rears back, throws itself open, and then snaps open all the way. */
 const opening = ({

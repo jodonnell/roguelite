@@ -16,8 +16,6 @@ const hotFlame = flameOf({
   tip: "#ffc83a",
   heart: "#fff3b0",
 })
-/** Most of its inner tongue. */
-const HEART = [-8, -2, -9, -14, -3, -28, 4, -44, 8, -28, 10, -14, 7, -2]
 
 /** Hot wax that runs to the right, and curls over. Its foot is at 0. */
 const wave: Glass = [
@@ -43,7 +41,6 @@ const wave: Glass = [
     },
   },
 ]
-const WAVE_HEART = [-22, -4, -6, -20, 8, -38, 24, -40, 18, -24, 20, -10, 24, -3]
 /** They trail from its back. */
 const TRAILING = [
   { x: -30, y: -8, tall: 0.5, lean: -0.95 },
@@ -82,7 +79,6 @@ const splash: Glass = [
     },
   },
 ]
-const SPLASH_HEART = [-14, -3, -6, -20, 1, -48, 7, -20, 14, -3]
 
 export const fireShotHalos = [hotFlame, goldFlame, splash]
 
@@ -103,14 +99,14 @@ const SPLASH_WIDE = 62
 
 export const fireShots = {
   puddle(glow) {
-    const body = shotGlass(wave, glow, WAVE_HEART)
+    const body = shotGlass(wave, glow)
     const trails = TRAILING.map(({ x, y }) => {
-      const one = shotGlass(hotFlame, glow, HEART)
+      const one = shotGlass(hotFlame, glow)
       one.position.set(x, y)
       return one
     })
     const running = new Container({ children: [...trails, body] })
-    const flare = shotGlass(hotFlame, glow, HEART)
+    const flare = shotGlass(hotFlame, glow)
     const view = new Container({ children: [running, flare] })
     return {
       view,
@@ -147,7 +143,7 @@ export const fireShots = {
   },
   /** It leaps up, and falls back. */
   splash(glow) {
-    const inner = shotGlass(splash, glow, SPLASH_HEART)
+    const inner = shotGlass(splash, glow)
     const view = new Container({ children: [inner] })
     return {
       view,

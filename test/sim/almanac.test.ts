@@ -77,6 +77,17 @@ describe("the almanac", () => {
 })
 
 describe("the castles of a young family", () => {
+  // Most of the first ten fall in the first part, and a new feature alone is easily missed.
+  it("have a room or a foe of the first part each that nobody has met", () => {
+    for (let gone = 0; gone < TEN; gone += 1) {
+      const { isNew } = almanacFor(gone)
+      const found = all.filter(
+        ({ sort, name }) => sort !== "quirk" && isNew(sort, name as never),
+      )
+      expect(found.length, `heir ${gone + 1}`).toBeGreaterThan(0)
+    }
+  })
+
   it("have fewer foes in them than later ones", () => {
     const allIn = (gone: number) =>
       runsOf(gone).reduce(
