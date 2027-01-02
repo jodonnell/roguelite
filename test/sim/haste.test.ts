@@ -80,57 +80,39 @@ describe("a room that is won", () => {
     expect(pace(run)).toBeLessThan(walk * GALLOP_PACE * 1.3)
   })
 
-  it("changes nothing about a dash out of a run", () => {
-    const paths = [inRoom(), fight(inRoom())].map((run) => {
-      play(run, SOON, { right: true })
-      const { x, y } = run.hero
-      return Array.from({ length: 8 }, () => {
-        play(run, 1, { right: true, dash: true })
-        return [run.hero.x - x, run.hero.y - y].map(Math.round)
-      })
+  /** Where it is in each step of a jump or dash out of a run, from where that began. */
+  const pathOf = (run: Run, held: Partial<Input>, steps: number) => {
+    const { x, y } = run.hero
+    return Array.from({ length: steps }, (_, step) => {
+      // It turns round in the air, too, and lets go of the jump.
+      const isLate = step > steps / 2
+      play(run, 1, isLate && held.jump ? { left: true } : held)
+      return [run.hero.x - x, run.hero.y - y].map(Math.round)
     })
-    expect(paths[0]).toEqual(paths[1])
-  })
-})
-
-/** A jump out of a run: how far and how high it gets, and how long it takes. */
-const jumpOf = (run: Run, held: Partial<Input> = { right: true }) => {
-  play(run, SOON, held)
-  const { x, y } = run.hero
-  let [steps, top] = [0, y]
-  do {
-    play(run, 1, { ...held, jump: true })
-    top = Math.min(top, run.hero.y)
-    steps += 1
-  } while (!run.hero.isGrounded && steps < 300)
-  return { far: Math.abs(run.hero.x - x), high: y - top, steps }
-}
-
-describe("a jump in a room that is won", () => {
+  }
   it.each(Object.keys(heroes) as HeroName[])(
-    "has the same arc for the %s, only sooner",
+    "changes nothing about a jump or a dash of the %s, step for step",
     (name) => {
-      for (const held of [{ right: true }, {}]) {
-        const won = jumpOf(inRoom(name), held)
-        const fought = jumpOf(fight(inRoom(name)), held)
-        expect(won.steps).toBeLessThan(0.9 * fought.steps)
-        expect(Math.abs(won.high - fought.high)).toBeLessThan(CELL / 10)
-        // It comes down in the middle of a step, so it is that near.
-        expect(Math.abs(won.far - fought.far)).toBeLessThan(CELL / 2)
+      for (const [key, steps] of [
+        ["jump", 30],
+        ["dash", 8],
+      ] as const) {
+        const paths = [inRoom(name), fight(inRoom(name))].map((run) => {
+          play(run, SOON, { right: true })
+          return pathOf(run, { right: true, [key]: true }, steps)
+        })
+        expect(paths[0]).toEqual(paths[1])
       }
     },
   )
 
-  it("is left alone by what blows the hero up", () => {
-    const heights = [inRoom(), fight(inRoom())].map((run) => {
-      play(run, 1, { jump: true })
-      return Array.from({ length: 30 }, () => {
-        run.hero.vy = Math.max(-6, run.hero.vy - 1.5)
-        play(run, 1, { jump: true })
-        return Math.round(run.hero.y)
-      })
-    })
-    expect(heights[0]).toEqual(heights[1])
+  it("is as fast as it was at once, as it lands and runs on", () => {
+    const run = inRoom()
+    play(run, SOON, { right: true })
+    const before = pace(run)
+    play(run, 2, { right: true, jump: true })
+    while (!run.hero.isGrounded) play(run, 1, { right: true })
+    expect(pace(run)).toBeCloseTo(before)
   })
 })
 
@@ -163,6 +145,18 @@ describe("steps that it can jump", () => {
     expect(paceAtStep(run)).toBeGreaterThan(1.2 * run.stats.speed)
   })
 
+  it("and it falls off one as from a plain run", () => {
+    const falls = [stepped(3), fight(stepped(3))].map((run) => {
+      while (run.hero.isGrounded) play(run, 1, { right: true })
+      const { x, y } = run.hero
+      return Array.from({ length: 10 }, () => {
+        play(run, 1, { right: true })
+        return [run.hero.x - x, run.hero.y - y].map(Math.round)
+      })
+    })
+    expect(falls[0]).toEqual(falls[1])
+  })
+
   it("but a drop does that it couldn't jump back up", () => {
     const run = stepped(5)
     expect(paceAtStep(run)).toBeLessThanOrEqual(run.stats.speed)
@@ -191,14 +185,13 @@ describe("nobody is hasty", () => {
     }
   })
 
-  it("any more in the air, once something is there to fight", () => {
+  it("in the air", () => {
     const run = inRoom()
     play(run, SOON, { right: true })
-    play(run, 5, { right: true, jump: true })
-    expect(hasteOf(run.hero)).toBeGreaterThan(1)
-    fight(run)
-    play(run, 1, { right: true, jump: true })
-    expect(hasteOf(run.hero)).toBe(1)
+    for (let i = 0; i < 20; i += 1) {
+      play(run, 1, { right: true, jump: true })
+      expect(hasteOf(run.hero)).toBe(1)
+    }
   })
 
   it("while the hunter is there, and stops at once as it comes", () => {

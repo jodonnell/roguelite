@@ -9,8 +9,8 @@ import type { Run } from "./state"
 
 /*
  * Where a room is won and has its color back, the hero runs faster, so that the way
- * back is short. `hero.vx` and `hero.vy` stay as they are, and it only goes through its
- * steps and jumps sooner. So a jump has the arc that it always has, and lands where it does.
+ * back is short. It is only its feet that are quicker: `hero.vx` stays as it is, and all
+ * that is done out of a run goes by that. So a jump lands where it always does.
  */
 
 /** So much faster it is, as a part of its speed. */
@@ -98,18 +98,13 @@ export const makeHaste = (run: Run) => {
     hero.haste = isOff ? Math.min(1, hero.haste + 1 / SPRINGS_IN) : 0
     return
   }
-  hero.isFleet = isQuiet(run)
-  if (!hero.isFleet) {
+  if (!isQuiet(run)) {
     hero.haste = 0
     hero.ranFor = 0
     return
   }
-  if (!hero.isGrounded) {
-    // What blows, throws or holds it does so as strongly as ever.
-    const isFree = hero.vy === hero.leftVy && !hero.cling && !hero.hopSteps
-    hero.haste = isFree ? Math.min(1, hero.haste + 1 / COMES_IN) : 0
-    return
-  }
+  // In the air it has none, but lands as quick as it was.
+  if (!hero.isGrounded) return
   if (!isRunning(hero, stats.speed * run.odd.pace)) {
     hero.haste = 0
     hero.ranFor = 0
@@ -119,14 +114,13 @@ export const makeHaste = (run: Run) => {
   const { grid } = run.rooms[run.at]
   const isFree = isSafeAhead(hero, grid, hero.vx < 0 ? -1 : 1)
   const change = isFree ? 1 / COMES_IN : -1 / GOES_IN
-  if (isFree && hero.ranFor < HASTE_FROM) return
+  if (hero.ranFor < HASTE_FROM) return
   hero.haste = Math.max(0, Math.min(1, hero.haste + change))
 }
 
-/** How many times as far as usual it gets in this step. */
-export const hasteOf = (hero: Hero): number => {
-  const { haste, move, isGrounded, isFleet, knack } = hero
-  if (haste === 0 || move !== "free" || !(isGrounded || isFleet)) return 1
+/** How many times as far as usual its feet take it in this step. */
+export const hasteOf = ({ haste, move, isGrounded, knack }: Hero): number => {
+  if (haste === 0 || move !== "free" || !isGrounded) return 1
   const isGallop = knack?.of === "warhorse" && knack.phase === "gallop"
   return 1 + haste * (isGallop ? GALLOP_FASTER : FASTER)
 }
