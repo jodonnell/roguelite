@@ -228,8 +228,9 @@ const createFoeView = (foe: Foe) => {
   }
 }
 
-/** A light that only waits to get up hurts nobody. */
-const isDangerous = (foe: Foe) => !foe.rises && isRed(foe)
+/** Who winds up is seen before all others. A light that only waits to get up hurts nobody. */
+const isDangerous = (foe: Foe) =>
+  !foe.rises && (isRed(foe) || foe.mood === "windup")
 
 /** Those of the next wave, whose places are shown. */
 const comingTo = ({ rooms, at }: Run): readonly Foe[] =>
