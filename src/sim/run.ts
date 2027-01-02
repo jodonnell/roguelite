@@ -482,7 +482,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
     else if (talk) stepTalk(run, chosen)
     else {
       run.freeze -= 1
-      readInput(hero, run.homeward.ride ? NO_INPUT : wanted)
+      readInput(hero, run.homeward.ride ? NO_INPUT : wanted, run.stats)
     }
     for (const body of [
       hero,

@@ -103,8 +103,8 @@ export const sheetBox = (foe: Foe, { x, what }: Page): Box => {
 }
 
 /** She holds it out before her, and later behind her: so far it is from her then. */
-const BEFORE = 140
-const BEHIND = 180
+const BEFORE = 190
+const BEHIND = 205
 /** And the last one is as far away from the hero as one can get in time. */
 const AWAY = 400
 const EDGE = 190

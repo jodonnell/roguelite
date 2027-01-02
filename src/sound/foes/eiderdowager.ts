@@ -1,5 +1,7 @@
+import { ATTACKS, LAST_SIGN } from "@/src/sim/foes/eiderdowagerAttacks"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { beats, boing, breath, flap, flick, squeak, thump } from "../materials"
-import { later, noise, slower, type Synth, tone, vary } from "../synth"
+import { later, noise, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** A horn in a feather bed, very offended: one goose, and one a fifth above her. */
@@ -20,19 +22,41 @@ export const goose = (synth: Synth, pitch: number, loud: number, after = 0) => {
   }
 }
 
-/** Thread that is drawn through cloth, a stitch at a time. */
-const stitches = (
+const at = (steps: number) => steps / STEPS_PER_SECOND
+
+/** Somebody large takes hold of the air, or of cloth, until it is tight. */
+const fills = (
   synth: Synth,
-  times: readonly number[],
-  from: number,
-  up: number,
+  {
+    from,
+    to,
+    after,
+    until,
+    loud,
+  }: Record<"from" | "to" | "after" | "until" | "loud", number>,
 ) =>
-  times.forEach((after, i) => {
-    const pull = { after, attack: 0.07, length: 0.05, loud: 0.62, q: 3 }
-    const pitch = from + i * up
-    noise(synth, { from: pitch, to: pitch * 1.7, ...pull })
-    tone(synth, { from: pitch / 3, to: pitch / 2, ...pull, loud: 0.16 })
+  breath(synth, {
+    from,
+    to,
+    after: at(after),
+    attack: at(until - after) * 0.85,
+    length: at(until - after) * 0.15,
+    loud,
   })
+
+/** Her crown leaps up, and comes down on her cap: always as long before the blow. */
+const lastSign = (synth: Synth, windupSteps: number) => {
+  const after = at(windupSteps - LAST_SIGN)
+  for (const [i, pitch] of [1976, 2960].entries()) {
+    tone(synth, {
+      from: pitch,
+      after: after + i * 0.012,
+      length: 0.2,
+      loud: 0.15 / (i + 1),
+    })
+  }
+  flap(synth, { pitch: 900, loud: 0.3, after, length: 0.07 })
+}
 
 const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
   wake(synth) {
@@ -45,63 +69,80 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       flap(synth, { pitch: 620, loud: 0.34, after })
     }
   },
-  swoop: (synth) => stitches(synth, [0, 0.25, 0.52], 520, 190),
+  swoop(synth) {
+    // Both her wings go up, and all their feathers are spread.
+    for (const [i, after] of [6, 20].entries())
+      flap(synth, {
+        pitch: 420 + i * 130,
+        loud: 0.5,
+        after: at(after),
+        length: 0.15,
+      })
+    fills(synth, { from: 260, to: 820, after: 12, until: 56, loud: 0.5 })
+    goose(synth, 165, 0.13, at(3))
+  },
   recoil(synth) {
     // Elastic that is pulled too far: it creaks higher and higher.
-    beats(7, 0.54, 0.7).forEach((after, i) => {
+    beats(7, at(44), 0.7).forEach((after, i) => {
       const from = 190 + i * 62
-      const creak = { after, attack: 0.03, length: 0.09, loud: 0.3 }
+      const creak = { after, attack: 0.04, length: 0.11, loud: 0.3 }
       squeak(synth, { from, to: from * 1.22, ...creak })
     })
-    goose(synth, 208, 0.16, 0.38)
+    goose(synth, 208, 0.16, at(26))
   },
   peck(synth) {
     // She hisses, longer and crosser, and scrapes the floor with a foot.
-    const hiss = { from: 2600, to: 4200, q: 0.7 }
-    noise(synth, { ...hiss, attack: 0.42, length: 0.14, loud: 0.3 })
-    for (const after of [0.06, 0.3]) {
-      noise(synth, { from: 500, to: 900, after, length: 0.09, loud: 0.5 })
+    const hiss = { from: 2400, to: 4200, q: 0.7, after: at(10) }
+    noise(synth, { ...hiss, attack: at(40), length: 0.12, loud: 0.3 })
+    for (const after of [30, 44]) {
+      noise(synth, {
+        from: 500,
+        to: 900,
+        after: at(after),
+        length: 0.11,
+        loud: 0.5,
+      })
     }
-    goose(synth, 196, 0.14, 0.4)
   },
   flop(synth) {
-    boing(synth, { from: 130, to: 330, length: 0.4, loud: 0.5, rate: 12 })
-    breath(synth, { from: 300, to: 760, attack: 0.44, length: 0.14, loud: 0.4 })
+    boing(synth, { from: 130, to: 330, length: at(20), loud: 0.5, rate: 12 })
+    flap(synth, { pitch: 560, loud: 0.6, after: at(20), length: 0.12 })
+    fills(synth, { from: 300, to: 760, after: 22, until: 46, loud: 0.36 })
   },
   tuck(synth) {
-    breath(synth, {
-      from: 240,
-      to: 620,
-      attack: 0.55,
-      length: 0.06,
-      loud: 0.62,
-    })
-    const springs = { attack: 0.45, length: 0.2, rate: 9 }
-    boing(synth, { from: 110, to: 220, loud: 0.5, ...springs })
+    // She is shaken out, snaps wide open, and is drawn tight.
+    fills(synth, { from: 220, to: 520, after: 6, until: 26, loud: 0.45 })
+    flap(synth, { pitch: 480, loud: 0.8, after: at(27), length: 0.16 })
+    const tight = { after: at(34), attack: at(26), length: 0.1, rate: 9 }
+    boing(synth, { from: 110, to: 220, loud: 0.45, ...tight })
   },
   pillows(synth) {
     // She shakes them up.
-    for (const after of [0, 0.17, 0.34]) {
-      flap(synth, { pitch: 480 + after * 500, loud: 0.62, after, length: 0.1 })
-      tone(synth, { from: 130, to: 90, after, length: 0.08, loud: 0.3 })
+    for (const [i, after] of [16, 29, 42].entries()) {
+      const shake = { after: at(after), loud: 0.62, length: 0.12 }
+      flap(synth, { pitch: 480 + i * 80, ...shake })
+      tone(synth, { from: 130, to: 90, ...shake, loud: 0.3 })
     }
-    squeak(synth, {
-      from: 300,
-      to: 420,
-      after: 0.4,
-      attack: 0.06,
-      length: 0.07,
-      loud: 0.17,
-    })
   },
   honk(synth) {
-    for (const [i, after] of [0, 0.2, 0.37].entries()) {
-      goose(synth, 175 + i * 30, 0.17 + i * 0.03, after)
-    }
+    // All the air that there is goes into her.
+    fills(synth, { from: 240, to: 1100, after: 8, until: 52, loud: 0.62 })
+    const gurgle = { after: at(24), attack: 0.2, length: 0.2, loud: 0.12 }
+    tone(synth, {
+      type: "sawtooth",
+      from: 120,
+      to: 240,
+      cutoff: 600,
+      ...gurgle,
+    })
   },
   leak(synth) {
-    stitches(synth, [0, 0.17], 620, 60)
-    const out = { after: 0.32, attack: 0.24, length: 0.12, loud: 0.34 }
+    // Gulp by gulp, and then she creaks at all seams.
+    for (const [i, after] of [10, 22, 34].entries()) {
+      const gulp = { after: at(after), attack: 0.03, length: 0.13 }
+      tone(synth, { from: 130 + i * 40, to: 290 + i * 70, loud: 0.4, ...gulp })
+    }
+    const out = { after: at(40), attack: at(18), length: 0.1, loud: 0.3 }
     squeak(synth, { from: 420, to: 1050, ...out })
   },
 }
@@ -165,19 +206,16 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
   },
 }
 
-/** She warns for so many times as long as these were written for. */
-const LONGER: Readonly<Record<string, number>> = { tuck: 1.6, recoil: 1.25 }
-const ELSE_LONGER = 1.38
-
 /** The best quilt of the castle, which was four hundred geese once. */
 export const eiderdowager: Partial<FoeVoice> = {
   idle(synth, { beat, attack }) {
     if (attack === "wake" && beat === 1) WINDUPS.wake(synth)
   },
-  windup: (synth, attack) =>
-    (WINDUPS[attack] ?? WINDUPS.swoop)(
-      slower(synth, LONGER[attack] ?? ELSE_LONGER),
-    ),
+  windup(synth, attack) {
+    const known = WINDUPS[attack] ? attack : "swoop"
+    WINDUPS[known](synth)
+    lastSign(synth, ATTACKS[known].windupSteps)
+  },
   strike: (synth, attack) => (STRIKES[attack] ?? STRIKES.swoop)(synth),
   hit(synth) {
     noise(synth, {
