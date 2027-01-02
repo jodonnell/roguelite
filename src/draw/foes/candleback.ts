@@ -738,7 +738,8 @@ const HABITS: readonly ((at: number) => Habit)[] = [
   (at) => ({
     shell: { turn: 0.13 * swell(at, 6, 30) + 0.09 * swell(at, 32, 44) },
     farShell: { turn: 0.13 * swell(at, 9, 36) + 0.06 * swell(at, 36, 50) },
-    wing: { turn: 0.32 * swell(at, 8, 34), tall: 0.5 * swell(at, 8, 34) },
+    wing: { turn: 0.12 * swell(at, 8, 34), tall: 0.5 * swell(at, 8, 34) },
+    farWing: { turn: 0.34 * swell(at, 8, 34), tall: 0.5 * swell(at, 8, 34) },
     belly: { y: -2 * swell(at, 4, 32) + 4 * swell(at, 30, 52) },
     head: { turn: 0.12 * swell(at, 8, 50), x: -14 * swell(at, 8, 50) },
   }),
@@ -761,10 +762,16 @@ const HABITS: readonly ((at: number) => Habit)[] = [
 
 /** How its body is held, while it stands on all of its feet. */
 const STARTS = { x: -5, y: 9, turn: 0.03 }
-const STAMPS = { x: 0, y: -20, turn: 0.32 }
+const STAMPS = { x: -18, y: -16, turn: 0.34 }
 const CHARGES = { y: -3, turn: 0.06 }
 const BRAKES = { x: 2, y: -6, turn: 0.15 }
 const SLEEPS = { y: 13, turn: 0.03 }
+
+/** Its wings are hidden under its wing cases. */
+export const FOLDED = {
+  wing: { tall: -0.5, wide: -0.2 },
+  farWing: { tall: -0.5, wide: -0.2 },
+}
 
 /** It lies on its belly, with its legs away from it, and is all but out. */
 const LIES = { y: 13, turn: 0.02 }
@@ -826,6 +833,15 @@ export const candleback: FoeGlass = {
       glass: hung(HINGE, [wingCase(false)]),
     },
     farCandles: { on: "farShell", isBehind: true, glass: candlesOn(1) },
+    farWing: {
+      on: "belly",
+      at: onBody(HINGE),
+      isBehind: true,
+      light: FLAME,
+      shine: 0.5,
+      isLost: true,
+      glass: hung(HINGE, wing),
+    },
     wing: {
       on: "belly",
       at: onBody(HINGE),
@@ -915,7 +931,7 @@ export const candleback: FoeGlass = {
   },
   poses: {
     idle: {
-      pose: { gleam: { wide: -1, tall: -1 }, wing: { tall: -0.5, wide: -0.2 } },
+      pose: { gleam: { wide: -1, tall: -1 }, ...FOLDED },
       steps: 14,
     },
     windup: {
@@ -927,7 +943,7 @@ export const candleback: FoeGlass = {
         feelerNear: { turn: 0.35 },
         feelerFar: { turn: 0.15 },
         gleam: { wide: -1, tall: -1 },
-        wing: { tall: -0.5, wide: -0.2 },
+        ...FOLDED,
         ...allFlames(() => ({ tall: -0.6, wide: -0.3 })),
       },
       steps: 5,
@@ -939,7 +955,8 @@ export const candleback: FoeGlass = {
             belly: { turn: -0.62, x: -2, y: -16 },
             shell: { turn: 0.98 },
             farShell: { turn: 1.5 },
-            wing: { turn: 1.25, wide: 0.16, tall: 0.2 },
+            wing: { turn: 0.72, wide: 0.16, tall: 0.1 },
+            farWing: { turn: 1.45, wide: 0.16, tall: 0.2 },
             head: { turn: -0.12, x: 4, y: -4 },
             jaw: { turn: 0.5 },
             horn: { turn: -0.12 },
@@ -963,7 +980,8 @@ export const candleback: FoeGlass = {
             belly: { turn: -0.78, x: -4, y: -20 },
             shell: { turn: 1.24 },
             farShell: { turn: 1.9 },
-            wing: { turn: 1.58, wide: 0.26, tall: 0.3 },
+            wing: { turn: 0.96, wide: 0.3, tall: 0.2 },
+            farWing: { turn: 1.8, wide: 0.3, tall: 0.3 },
             head: { turn: -0.24, x: 2, y: -6 },
             jaw: { turn: 0.62 },
             horn: { turn: -0.16 },
@@ -984,12 +1002,13 @@ export const candleback: FoeGlass = {
           // It comes down on its front feet, and its horn points to where it will go.
           after: DROPS_AT,
           pose: {
-            all: { x: -12 },
+            all: { x: -24 },
             ...planted(STAMPS, [0, -6, 16]),
             belly: STAMPS,
-            shell: { turn: 0.98 },
-            farShell: { turn: 1.5 },
-            wing: { turn: 1.3, wide: 0.3, tall: 0.3 },
+            shell: { turn: 0.86 },
+            farShell: { turn: 1.6 },
+            wing: { turn: 0.4, wide: 0.5, tall: 0.5 },
+            farWing: { turn: 1.1, wide: 0.5, tall: 0.5 },
             head: { turn: 0.14, x: -8, y: -12 },
             horn: { turn: 0.62, x: -8 },
             gleam: { wide: 0.3, tall: 0.35, x: 8, y: 26, turn: 1 },
@@ -1012,7 +1031,7 @@ export const candleback: FoeGlass = {
         belly: CHARGES,
         shell: { turn: 0.02 },
         farShell: { turn: 0.08 },
-        wing: { tall: -0.5, wide: -0.2 },
+        ...FOLDED,
         head: { turn: 0.24, x: -12, y: -1 },
         horn: { turn: 0.6, x: -8 },
         gleam: { wide: 0.3, tall: 0.5, x: 8, y: 26, turn: 1 },
@@ -1027,7 +1046,8 @@ export const candleback: FoeGlass = {
         belly: BRAKES,
         shell: { turn: 0.6 },
         farShell: { turn: 0.9 },
-        wing: { turn: 0.7 },
+        wing: { turn: 0.4 },
+        farWing: { turn: 0.8 },
         head: { turn: 0.06, y: -12 },
         jaw: { turn: 0.3 },
         gleam: { wide: -1, tall: -1 },
@@ -1042,7 +1062,7 @@ export const candleback: FoeGlass = {
           pose: {
             ...SPENT,
             gleam: { wide: -1, tall: -1 },
-            wing: { tall: -0.5, wide: -0.2 },
+            ...FOLDED,
             ...allFlames(() => ({ tall: -0.78, wide: -0.5 })),
           },
           steps: 13,
@@ -1053,7 +1073,7 @@ export const candleback: FoeGlass = {
           pose: {
             ...pose,
             gleam: { wide: -1, tall: -1 },
-            wing: { tall: -0.5, wide: -0.2 },
+            ...FOLDED,
           },
         })),
       ],
@@ -1065,7 +1085,8 @@ export const candleback: FoeGlass = {
         belly: { turn: -0.16 },
         shell: { turn: 1.1 },
         farShell: { turn: 1.5 },
-        wing: { turn: 1.2 },
+        wing: { turn: 0.6 },
+        farWing: { turn: 1.2 },
         head: { x: -20, turn: -0.3 },
         jaw: { turn: 0.5 },
         horn: { turn: -0.3 },
@@ -1084,7 +1105,7 @@ export const candleback: FoeGlass = {
             head: { turn: -0.1, x: -4 },
             jaw: { turn: 0.4 },
             gleam: { wide: -1, tall: -1 },
-            wing: { tall: -0.5, wide: -0.2 },
+            ...FOLDED,
             ...legPose(2, -0.9, 0.6),
             ...legPose(5, -0.7, 0.4),
             ...allFlames(() => ({ tall: -0.85, wide: -0.6 })),
@@ -1097,7 +1118,7 @@ export const candleback: FoeGlass = {
           pose: {
             ...SPENT,
             gleam: { wide: -1, tall: -1 },
-            wing: { tall: -0.5, wide: -0.2 },
+            ...FOLDED,
             ...allFlames(() => ({ tall: -0.85, wide: -0.6 })),
           },
           steps: 12,
@@ -1108,7 +1129,7 @@ export const candleback: FoeGlass = {
           pose: {
             ...pose,
             gleam: { wide: -1, tall: -1 },
-            wing: { tall: -0.5, wide: -0.2 },
+            ...FOLDED,
           },
         })),
       ],
@@ -1122,7 +1143,7 @@ export const candleback: FoeGlass = {
         head: { x: -14, y: -14, turn: 0.22 },
         jaw: { turn: -0.1 },
         gleam: { wide: -1, tall: -1 },
-        wing: { tall: -0.5, wide: -0.2 },
+        ...FOLDED,
         ...allFlames(() => ({ tall: -0.94, wide: -0.8 })),
       },
       steps: 20,
@@ -1148,6 +1169,7 @@ export const candleback: FoeGlass = {
       shell: {},
       farShell: {},
       wing: {},
+      farWing: {},
       head: {},
       horn: {},
       jaw: {},
@@ -1197,6 +1219,7 @@ export const candleback: FoeGlass = {
         const paws = Math.sin(moodSteps * 0.42) * open
         add({
           wing: { turn: Math.sin(moodSteps * 2.2) * 0.07 * open },
+          farWing: { turn: Math.sin(moodSteps * 2.2 + 2) * 0.07 * open },
           farShell: { turn: Math.sin(moodSteps * 1.1) * 0.02 * tense },
           belly: { turn: Math.sin(moodSteps * 0.25) * 0.02 * open },
           leg2: { turn: paws * 0.38 },
@@ -1210,7 +1233,7 @@ export const candleback: FoeGlass = {
         const since = moodSteps - DROPS_AT
         const coil = clamp((since - 6) / (WINDUP_STEPS - DROPS_AT - 6), 0, 1)
         add({
-          all: { x: -9 * coil, wide: -0.07 * coil },
+          all: { x: -20 * coil, wide: -0.06 * coil },
           belly: { y: 7 * swell(since, 4, 11) },
           leg0: { turn: Math.sin(since * 0.9) * 0.3 },
           roses: { wide: 0.16, tall: 0.16 },

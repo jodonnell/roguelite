@@ -1,3 +1,4 @@
+import { FOLDED } from "../foes/candleback"
 import { disc, NO_LEAD } from "../foes/pieces"
 import { dress, GOLD, PEARL } from "./dress"
 
@@ -107,7 +108,7 @@ export const candleback = dress("candleback", {
         belly: { turn: -0.16, x: 4, y: -4 },
         shell: { turn: 0.1, wide: 0.05, tall: 0.1 },
         farShell: { turn: 0.12 },
-        wing: { tall: -0.5, wide: -0.2 },
+        ...FOLDED,
         head: { x: -8, y: -2, turn: -0.16, wide: 0.08, tall: 0.1 },
         horn: { turn: 0 },
         jaw: { turn: 0.7 },
@@ -148,7 +149,7 @@ export const candleback = dress("candleback", {
         belly: { y: 15, turn: 0.02 },
         shell: { turn: 0 },
         farShell: { turn: 0 },
-        wing: { tall: -0.5, wide: -0.2 },
+        ...FOLDED,
         head: { x: -18, y: 8, turn: 0.18 },
         horn: { turn: -0.3 },
         jaw: { turn: 0.34 },
