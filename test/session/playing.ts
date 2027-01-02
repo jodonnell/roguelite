@@ -24,3 +24,14 @@ export const runOf = ({ screen }: Game): Run => {
   if (screen.name !== "run") throw new Error(`On the screen ${screen.name}`)
   return screen.run
 }
+/** Puts the hero right behind a door of its room. */
+export const walkOut = (run: Run) => {
+  const [{ side, box }] = run.rooms[run.at].doors
+  const middle = { x: (box.left + box.right) / 2, y: box.bottom }
+  const { hero } = run
+  Object.assign(hero, middle, { vx: 0, vy: 0 })
+  if (side === "left") hero.x = box.left - 1
+  if (side === "right") hero.x = box.right + 1
+  if (side === "top") hero.y = box.top + hero.height / 2 - 2
+  if (side === "bottom") hero.y = box.bottom + hero.height
+}
