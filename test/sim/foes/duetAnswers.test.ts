@@ -27,8 +27,12 @@ import {
 
 /** Whether the hero stands right at its feet. */
 const crowded = (isBeside: boolean): Foe["crowd"] => ({
-  ...{ near: 0, was: 0, hasCaught: false, hasCome: false },
-  ...{ isBeside, isUnder: false },
+  near: 0,
+  was: 0,
+  hasCaught: false,
+  hasCome: false,
+  isBeside,
+  isUnder: false,
 })
 
 const stateOf = ({ mood, attack }: Foe) => `${mood} ${attack}`
