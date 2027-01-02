@@ -88,7 +88,7 @@ describe("the sloshpot", () => {
     const run = runIn(TALL_ROOM)
     const pot = potOf(run)
     run.hero.safeSteps = 1e5
-    playUntil(run, () => mood(run) === "windup")
+    playUntil(run, () => mood(run) === "strike")
     const usual = pot.y
     Object.assign(pot, { y: usual - 4 * CELL, mood: "idle", moodSteps: 200 })
     playUntil(run, () => mood(run) === "windup")
@@ -148,11 +148,21 @@ describe("the sloshpot", () => {
     playUntil(run, ({ shots }) => shots.length === 0, {}, 120)
   })
 
+  it("gathers its jam while it still rises, and flings it from up there", () => {
+    const run = runIn(ROOM)
+    const pot = potOf(run)
+    pot.y = run.hero.y
+    playUntil(run, () => mood(run) === "windup", {}, 20)
+    const began = pot.y
+    playUntil(run, () => mood(run) === "strike")
+    expect(pot.y).toBeLessThan(began - CELL)
+  })
+
   it("is out of reach from the floor, until it is empty", () => {
     const run = runIn(ROOM)
     run.hero.safeSteps = 1e5
     playUntil(run, () => mood(run) === "rest")
-    playUntil(run, () => mood(run) === "windup")
+    playUntil(run, () => mood(run) === "strike")
     const over = () => run.hero.y - run.hero.height - potOf(run).y
     expect(over()).toBeGreaterThan(0)
     playUntil(run, () => mood(run) === "rest")

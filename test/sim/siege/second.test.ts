@@ -7,6 +7,7 @@ import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
 import { isInFullSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { newRun, play, playUntil } from "../play"
 
 const RUNS = Array.from({ length: 160 }, (_, seed) => newRun({ seed }))
@@ -65,6 +66,21 @@ describe("a second group", () => {
     expect(HELD.length).toBeGreaterThan(large.length * 0.8)
     for (const { room } of HELD) {
       expect(room.screens.length).toBeGreaterThan(1)
+    }
+  })
+
+  it("has no more of one kind in it than are enough", () => {
+    const grown = Array.from({ length: 40 }, (_, seed) =>
+      newRun({ seed, gone: 12, part: seed % 2 }),
+    )
+    for (const { rooms: built } of grown) {
+      for (const wave of built.flatMap(({ siege }) => siege?.waves ?? [])) {
+        for (const kind of new Set(wave)) {
+          const many = wave.filter((one) => one === kind).length
+          const { enough = Infinity } = kindOf(kind)
+          expect(many, kind).toBeLessThanOrEqual(enough)
+        }
+      }
     }
   })
 

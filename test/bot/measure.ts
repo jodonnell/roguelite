@@ -253,6 +253,8 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   florin: "vespergilt",
   heirloom: "vespergilt",
   hoot: "eavesdropper",
+  marble: "blunderbust",
+  nutmeg: "mortarboard",
   seed: "dandelord",
   slate: "sockdolager",
   ounce: "hundredwight",

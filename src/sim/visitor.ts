@@ -33,9 +33,9 @@ export const visitorsFor = (part: number): readonly FoeName[] => {
   })
 }
 
-/** What those who live in a part are like in the mean, but for the tiny ones. */
-const usualIn = (part: number) => {
-  const all = (parts[part].foes ?? [])
+/** What these are like in the mean, but for the tiny ones. */
+const usualOf = (names: readonly FoeName[]) => {
+  const all = names
     .map((name): FoeKind => foes[name])
     .filter(({ swarm, helps }) => !swarm && !helps)
   const mean = (key: "health" | "touch") =>
@@ -45,7 +45,10 @@ const usualIn = (part: number) => {
 
 /** It is as tough as those who live where it visits, and not as those at its home. */
 const easeIn = (part: number) => {
-  const [here, home] = [usualIn(part), usualIn(part + 1)]
+  const [here, home] = [
+    usualOf(parts[part].foes ?? []),
+    usualOf(visitorsFor(part)),
+  ]
   return {
     harm: here.harm / home.harm,
     toughness: here.toughness / home.toughness,

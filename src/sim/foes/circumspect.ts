@@ -111,7 +111,7 @@ const roomFor = (grid: Grid, x: number, y: number, way: number) => {
 
 /** The lowest that the ceiling is over where its leg goes, counted from the floor. */
 const roofOver = ({ x, y }: Foe, grid: Grid, back: number, ahead: number) => {
-  let roof = Infinity
+  let roof = y
   for (let at = -back; at < ahead; at += CELL / 2) {
     roof = Math.min(roof, y - ceilingAbove(grid, x + at, y - CELL))
   }

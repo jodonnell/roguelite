@@ -18,6 +18,7 @@ import { pinShot } from "./pin"
 import { pipGlass, pipShot } from "./pip"
 import { realmShotGlass, realmShots } from "./realms"
 import { roofShotGlass, roofShots } from "./roofs"
+import { shooterShotGlass, shooterShots } from "./shooters"
 import { sentShotGlass, sentShotHalos, sentShots } from "./sent"
 import type { ShotView } from "./shotView"
 
@@ -65,6 +66,7 @@ export const shotPictures: Readonly<Record<ShotLook, ShotPicture>> = {
   ...family({ pip: pipShot }, [pipGlass], [pipGlass]),
   ...family(gearShots, gearShotGlass),
   ...family(againShots, againShotGlass, againShotHalos),
+  ...family(shooterShots, shooterShotGlass),
   ...family(hoardShots, hoardShotGlass, hoardShotGlass),
   ...family({ pin: pinShot }),
 }

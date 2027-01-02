@@ -236,6 +236,16 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "sails",
     but: { clatters: ["spine", "upper", "lower"], sinks: ["drips"] },
   },
+  // His head goes one way, his wreath another, and his plinth stays a plinth.
+  blunderbust: {
+    most: "topples",
+    but: {
+      clatters: ["plinth", "curls"],
+      sails: ["wreath"],
+      springs: ["eyes", "nearCheek", "farCheek"],
+    },
+    apart: 2,
+  },
   buttress: {
     most: "topples",
     but: { clatters: ["horn", "farHorn"], sails: ["moss"] },
@@ -344,6 +354,15 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "topples",
     but: { sails: ["cap", "tail"], clatters: ["bobble"] },
     apart: 2,
+  },
+  mortarboard: {
+    most: "clatters",
+    but: {
+      sails: ["cap", "tassel"],
+      topples: ["bowl", "body"],
+      springs: ["glasses", "eyes"],
+    },
+    apart: 1,
   },
   omnibus: {
     most: "topples",

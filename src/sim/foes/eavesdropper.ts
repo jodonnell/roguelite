@@ -18,7 +18,7 @@ const HEIGHT = 166
 const HANGS_AT = 96
 const LEAST_ROPE = 24
 const SLIDE_SPEED = 5
-const NOTICES = 11 * CELL
+const NOTICES = 12 * CELL
 /** It hears steps far below it, and comes down for them. */
 const HEARS = 17 * CELL
 const IDLE_STEPS = 14
@@ -159,9 +159,12 @@ const perchOf = (foe: Foe, { hero, rooms, at }: Run): number => {
   return hero.y - HANGS_AT - below.length * (HEIGHT + EARS.above)
 }
 
+/** From so far away it gets there while it still winds up. */
+const NEARLY = 3 * CELL
+
 /**
  * Up or down its rope, to be just over the hero. It never lets go of its beam. Tells
- * whether it is there.
+ * whether it is nearly there.
  */
 const slide = (foe: Foe, run: Run): boolean => {
   const beam = beamOf(foe, run.rooms[run.at].grid)
@@ -173,7 +176,7 @@ const slide = (foe: Foe, run: Run): boolean => {
   foe.vy = clamp(left / 10, -SLIDE_SPEED, SLIDE_SPEED)
   // A blow swings it, and its rope brings it back.
   foe.vx = (beam.x - foe.x) / 8
-  return Math.abs(left) < CELL / 2
+  return Math.abs(left) < NEARLY
 }
 
 /**
@@ -215,13 +218,14 @@ export const eavesdropper: FoeKind = {
         break
       }
       case "windup": {
+        foe.vy = 0
         if (foe.moodSteps < SHUTS_EARS_AT) {
+          slide(foe, run)
           turnToHero(foe, run)
           aim(foe, run)
         }
         const back = foe.moodSteps < STARTS ? 0 : SWINGS_BACK
         foe.vx = (foe.homeX - foe.facing * back - foe.x) / 12
-        foe.vy = 0
         if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
         break
       }

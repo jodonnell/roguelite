@@ -27,6 +27,17 @@ const ROOM = `
 #..@.....${foes.dandelord.mark}.........#
 ####################
 `
+/** It is ten cells away. */
+const WIDE_ROOM = `
+####################
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..@.........${foes.dandelord.mark}.....#
+####################
+`
 const FLOOR = 7 * CELL
 
 describe("the dandelord", () => {
@@ -42,6 +53,14 @@ describe("the dandelord", () => {
     // They don't fly forever.
     run.hero.safeSteps = 1e6
     playUntil(run, () => shotsOf(run, "seed").length === 0, {}, 240)
+  })
+
+  it("does so from half a picture away, as its seeds get that far", () => {
+    const run = runIn(WIDE_ROOM)
+    const lord = lordOf(run)
+    playUntil(run, () => lord.mood === "strike")
+    expect(Math.abs(lord.x - run.hero.x)).toBeGreaterThan(8 * CELL)
+    playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 170)
   })
 
   it("aims no more once its eyes are shut, and its seeds fly where its hair pointed", () => {

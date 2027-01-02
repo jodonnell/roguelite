@@ -57,6 +57,14 @@ describe("the battledore", () => {
     expect(chickOf(run)?.isDown).toBe(true)
   })
 
+  it("serves from as far as it is seen", () => {
+    const run = runIn(ROOM)
+    const racket = racketOf(run)
+    racket.x = run.hero.x + 11.5 * CELL
+    racket.homeX = racket.x
+    playUntil(run, () => racket.mood === "windup", {}, 20)
+  })
+
   it("goes too far with its serve, and hangs there where it can be hit", () => {
     const run = served()
     run.hero.safeSteps = 1000
