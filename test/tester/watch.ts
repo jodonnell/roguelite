@@ -459,7 +459,7 @@ export const watch = (run: Run) => {
     }
     for (const shot of shots) {
       // A chick waits on the floor for as long as its racket is out of sight.
-      // The Butlerfly's china is cleared away some time after it was laid.
+      // China lies on the table for a while, after all of its way there.
       const isWaiting =
         (shot.look === "chick" || shot.look === "plate") && shot.isDown
       // Some wait for as long as somebody has silenced them.

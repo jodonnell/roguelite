@@ -1,10 +1,11 @@
 import { beats, breath, flap, knock, mumble } from "../materials"
-import { noise, tone, vary } from "../synth"
+import { noise, slower, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** A pork pie in office: it clears its throat, and then comes the rolling pin. */
 export const crumbailiff: Partial<FoeVoice> = {
-  windup(synth) {
+  windup(quick) {
+    const synth = slower(quick, 1.21)
     // Two stuffy coughs, a third, and the pin is put on the floor.
     for (const [after, loud] of [
       [0, 0.26],

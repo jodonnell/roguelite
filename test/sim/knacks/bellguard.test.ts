@@ -154,7 +154,7 @@ describe("the ring", () => {
     foe.x = run.hero.x
     play(run, {}, 1)
     expect(run.hero.health).toBe(health)
-    playUntil(run, () => run.hero.health < health, {}, 90)
+    playUntil(run, () => run.hero.health < health, {}, 120)
   })
 
   it("leaves alone what is far away", () => {

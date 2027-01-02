@@ -28,9 +28,9 @@ const STRIKE_STEPS = 14
 const SHED_STEPS = 84
 const BLOWN_STEPS = 118
 const SEEDS = 8
-const SEED_SPEED = 6.4
+const SEED_SPEED = 5
 const SEED_DAMAGE = 11
-const SEED_STEPS = 78
+const SEED_STEPS = 100
 /** What a blow sends off flies in a fan. */
 const FLUFF = 6
 const FLUFF_FAN = 0.9

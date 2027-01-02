@@ -31,7 +31,7 @@ const NOTICES = 13 * CELL
 /** It lets go when it is so exactly over the hero. */
 const OVER = 44
 const IDLE_STEPS = 34
-const WINDUP_STEPS = 34
+const WINDUP_STEPS = 48
 const FALL_ACCELERATION = 2.4
 const FALL_SPEED = 30
 const REST_STEPS = 84

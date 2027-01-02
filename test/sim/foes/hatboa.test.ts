@@ -64,14 +64,14 @@ describe("the hatboa", () => {
     }
   })
 
-  it("springs at who jumps and stays up", () => {
+  it("springs at who goes on jumping near it", () => {
     const run = provoked()
-    playUntil(
-      run,
-      ({ hero, stats }) => hero.health < stats.health,
-      { jump: true },
-      60,
-    )
+    // Each jump begins as the last one ends.
+    playUntil(run, ({ hero, stats }) => {
+      play(run, { jump: !hero.isGrounded }, 1)
+      play(run, { jump: true }, 1)
+      return hero.health < stats.health
+    })
     expect(mood(run)).toBe("strike")
   })
 

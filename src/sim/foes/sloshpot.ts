@@ -10,10 +10,10 @@ const IDLE_STEPS = 40
 const WINDUP_STEPS = 42
 const STRIKE_STEPS = 16
 const REST_STEPS = 60
-const BLOT_GRAVITY = 0.45
-const BLOT_SPEED = 12
+const BLOT_GRAVITY = 0.21
+const BLOT_SPEED = 8.2
 /** A blot is in the air for at least this long, so that it can be seen. */
-const LEAST_FLIGHT = 36
+const LEAST_FLIGHT = 52
 
 /** It spits a ball only along its own floor, and not from far. */
 const BALL = { damage: 14, bounces: 3 }

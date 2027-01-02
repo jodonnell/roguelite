@@ -11,10 +11,10 @@ import { boxesOf } from "./stepFoes"
  */
 
 /** Without a wall it comes back from as far as this. */
-const FAR_STEPS = 80
+const FAR_STEPS = 114
 /** It takes a moment to turn round, so that one sees that it will come back. */
 const TURN_STEPS = 16
-const ECHO_SPEED = 7.4
+const ECHO_SPEED = 6
 const ECHO_DAMAGE = 9
 
 export const stepHoot = (run: Run, shot: Shot) => {

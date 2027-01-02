@@ -293,6 +293,11 @@ describe("the things of heirs that it throws", () => {
     const { run, foe, hero } = throws()
     hero.facing = 1
     const { health } = foe
+    const isNear = () =>
+      shotsOf(run, "heirloom").some(
+        (shot) => Math.abs(shot.x - hero.x) < 2 * CELL,
+      )
+    playUntil(run, isNear)
     const events = playUntil(run, () => foe.attack === "stung", {
       attack: true,
     })
