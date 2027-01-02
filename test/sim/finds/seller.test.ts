@@ -3,7 +3,7 @@ import { rooms } from "@/src/sim/rooms"
 import { CELL, cellAt } from "@/src/sim/grid"
 import type { Seller } from "@/src/sim/finds/find"
 import { priceOf } from "@/src/sim/finds/offers"
-import type { Input } from "@/src/sim/input"
+import { type Input, UP_HEARS_STEPS } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { newRun, play } from "../play"
 
@@ -11,7 +11,7 @@ const runs = Array.from({ length: 120 }, (_, seed) => newRun({ seed }))
 const press = (run: Run, key: keyof Input) => {
   play(run, {}, 40)
   play(run, { [key]: true }, 1)
-  play(run, {}, 1)
+  play(run, {}, UP_HEARS_STEPS)
 }
 /** A hero with this much gold beside her, in the room as it is when it is won. */
 const beside = (gold: number): { run: Run; seller: Seller } => {

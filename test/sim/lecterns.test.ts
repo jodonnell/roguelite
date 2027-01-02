@@ -8,7 +8,7 @@ import type { Siege } from "@/src/sim/siege"
 import type { Run } from "@/src/sim/state"
 import { createTraps } from "@/src/sim/stepTraps"
 import type { TrapPlan } from "@/src/sim/traps/trap"
-import { newRun, play, playUntil, runIn } from "@/test/sim/play"
+import { newRun, play, playUntil, pressUp, runIn } from "@/test/sim/play"
 import { deedsOf, EMPTY, HALL } from "./spells/cast"
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1)
@@ -70,7 +70,7 @@ const before = (name: "springCabbage" | "downToTheWick" = "springCabbage") => {
 describe("a hero before one", () => {
   it("takes the spell with Up, and can cast it", () => {
     const run = before()
-    const events = play(run, { up: true }, 1)
+    const events = pressUp(run)
     expect(deedsOf(events)).toEqual(["taken"])
     expect(run.spell?.name).toBe("springCabbage")
     expect(deedsOf(play(run, { conjure: true }, 1))).toContain("cast")
@@ -79,7 +79,7 @@ describe("a hero before one", () => {
   it("puts the one that it had into the pocket", () => {
     const run = before()
     run.spell = { name: "paperDart", effort: 3 }
-    play(run, { up: true }, 1)
+    pressUp(run)
     expect(run.spell?.name).toBe("springCabbage")
     expect(run.pocket).toEqual({ name: "paperDart", effort: 3 })
     expect(run.rooms[run.at].lecterns[0].held).toBeNull()
@@ -89,20 +89,20 @@ describe("a hero before one", () => {
     const run = before()
     run.spell = { name: "paperDart", effort: 3 }
     run.pocket = { name: "stillLife", effort: 5 }
-    play(run, { up: true }, 1)
+    pressUp(run)
     const [{ held }] = run.rooms[run.at].lecterns
     expect(held).toEqual({ name: "paperDart", effort: 3 })
     play(run, {}, 1)
-    play(run, { up: true }, 1)
+    pressUp(run)
     expect(run.spell).toEqual({ name: "paperDart", effort: 3 })
     expect(run.pocket).toEqual({ name: "stillLife", effort: 5 })
   })
 
   it("leaves it empty, if it had none, and gets nothing from that", () => {
     const run = before()
-    play(run, { up: true }, 1)
+    pressUp(run)
     play(run, {}, 1)
-    expect(play(run, { up: true }, 1)).toEqual([])
+    expect(pressUp(run)).toEqual([])
     expect(run.spell?.name).toBe("springCabbage")
   })
 
@@ -120,7 +120,7 @@ describe("a hero before one", () => {
 
     const busy = before()
     play(busy, { attack: true }, 1)
-    play(busy, { up: true }, 1)
+    pressUp(busy)
     expect(busy.spell).toBeNull()
   })
 })

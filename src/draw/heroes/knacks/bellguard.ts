@@ -133,7 +133,7 @@ export const bellguard: KnackLook = {
     let shines = 0
     const butter = createButter()
     const behind = new Container({
-      children: [butter.view, shining, light, waves.view],
+      children: [butter.view, shining, light],
     })
     const tolls = Array.from(
       { length: MOST_TOLLS },
@@ -349,6 +349,8 @@ export const bellguard: KnackLook = {
     }
 
     return {
+      // Sound goes out behind whoever it hits.
+      far: waves.view,
       behind,
       before,
       gauge: gauge.view,

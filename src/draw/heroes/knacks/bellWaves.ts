@@ -64,6 +64,8 @@ export const createBellWaves = (): BellWaves => {
       LEAST_PANES,
       Math.min(MOST_PANES, Math.round((far * Math.PI * 2) / PANE_LENGTH)),
     )
+    // Bright where it is struck, and quiet by the time that it is everywhere.
+    const shown = 1 - 0.65 * part
     // The panes come apart as they fly.
     const share = 1 - part * 0.5
     const at = (turn: number, distance: number) => {
@@ -84,9 +86,10 @@ export const createBellWaves = (): BellWaves => {
       ]
       view
         .poly(points)
-        .fill(colors[i % colors.length])
+        .fill({ color: colors[i % colors.length], alpha: shown })
         .stroke({
           color: INK,
+          alpha: shown,
           width: Math.min(3.5, 1 + wide * 0.16),
           join: "bevel",
         })
