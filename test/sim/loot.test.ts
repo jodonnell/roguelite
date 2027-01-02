@@ -101,6 +101,8 @@ describe("loot", () => {
     spillCake(run, run.hero.x, run.hero.y - CELL)
     play(run, {}, 200)
     const [cake] = roomOf(run).loot
+    // It flies off to one side or the other.
+    run.hero.x = cake.x
     expect(isWaiting(run, cake)).toBe(true)
     run.hero.health -= 1
     expect(isWaiting(run, cake)).toBe(false)
