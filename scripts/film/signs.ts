@@ -46,6 +46,14 @@ const ofSecret =
     return laid && ofPiece(run, laid.room, laid.parts[0])
   }
 
+/** The other half of it, which tells of the first from another room. */
+const ofTelling: Sign = (run) => {
+  const sign = run.secrets.laid.find(
+    ({ kind }) => kind === "tellingWindow",
+  )?.sign
+  return sign ? ofPiece(run, sign.room, sign.piece) : undefined
+}
+
 const ofKind =
   (kind: FurnitureName): Sign =>
   (run) => {
@@ -90,7 +98,13 @@ const signScene =
       const [exit] = run.castle.rooms[spot.room].exits
       if (!isFight) Object.assign(room, { foes: [], siege: null, color: 1 })
       enterRoom(run, spot.room, exit.door)
+      // On its feet there, or the picture would be of where it falls to.
+      const holds = (x: number) =>
+        ["solid", "platform"].includes(
+          cellAt(room.grid, Math.floor(x / CELL), Math.floor(spot.y / CELL)),
+        )
       const isFree = (x: number) =>
+        holds(x) &&
         [1, 2].every(
           (up) =>
             cellAt(
@@ -121,6 +135,7 @@ const signs: readonly (readonly [string, Sign, readonly number[]])[] = [
   ...[...SECRET_NAMES, ...ODDMENT_NAMES].map(
     (name) => [name, ofSecret(name), PARTS] as const,
   ),
+  ["tellingSign", ofTelling, PARTS],
   ...HIDDEN_NAMES.filter((name) => name !== NEXT_DOOR).map(
     (name) => [name, ofKind(hiddenRooms[name].way), PARTS] as const,
   ),
