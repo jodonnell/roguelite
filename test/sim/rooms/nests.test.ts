@@ -47,6 +47,6 @@ it("has a nest over the vane's roof that only the wind carries one to", () => {
 })
 
 it("has nests under the eaves and under the boards", () => {
-  expect(isReached("twoStairs", [21, 15])).toBe(true)
-  expect(isReached("bellRopes", [24, 6], "drop")).toBe(true)
+  expect(isReached("twoStairs", [22, 15])).toBe(true)
+  expect(isReached("bellRopes", [16, 6], "drop")).toBe(true)
 })
