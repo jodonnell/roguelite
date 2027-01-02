@@ -39,14 +39,14 @@ const handOf = ({ x, y, facing }: Foe) => ({
 })
 
 /** So long a dish flies. */
-const FLIES = 40
+const FLIES = 54
 /** What he brings in each part, one after the other: "table" is a plate for that. */
 const MENUS = [
   ["plate", "table", "plate"],
   ["plate", "broth", "table", "plate"],
   ["broth", "plate", "table", "broth", "plate"],
 ] as const
-const APART = [26, 19, 15]
+const APART = [36, 28, 22]
 /** Every second one comes down where the hero is running to. */
 const LEADS = 0.7
 
@@ -60,8 +60,8 @@ const targetOf = (run: Run, which: number, isForTable: boolean) => {
   return { x: near, y: table.y + 8 }
 }
 
-const CLOCHE = { size: 84, damage: 23, speed: 10.5 }
-const CLOCHES_APART = 34
+const CLOCHE = { size: 84, damage: 23, speed: 8 }
+const CLOCHES_APART = 46
 /** `lifted` is how much higher he flicks it at somebody on the table. */
 export const NAPKIN = { reach: 236, low: 62, high: 176, lifted: 112, steps: 13 }
 
@@ -71,14 +71,14 @@ const DROPS = [
   ["plate", "plate", "broth", "plate", "plate"],
   ["plate", "broth", "plate", "plate", "broth", "plate"],
 ] as const
-const DROPS_APART = [21, 17]
-const DROP_FLIES = 46
+const DROPS_APART = [28, 23]
+const DROP_FLIES = 58
 /** He comes down by himself in so many steps. */
 const SINKS = 26
 const ASIDE = [0, 90, -70, 40, -110, 0]
 
 const CLOTH = { steps: 10, damage: 20 }
-const PUDDING = { size: 132, damage: 30, speed: 7.6 }
+const PUDDING = { size: 132, damage: 30, speed: 6 }
 
 /** Sauce runs over the edge of his tower, and comes down on both sides of him. */
 const SLOPS = [150, -150]
@@ -115,7 +115,7 @@ const tipOff = (foe: Foe, run: Run) => {
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** China, one plate after the other, and soup among it later on. */
   china: {
-    windupSteps: 42,
+    windupSteps: 56,
     strike(foe, run) {
       const menu = MENUS[foe.cracks]
       const apart = APART[foe.cracks]
@@ -133,7 +133,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** A silver dome, along the floor. */
   cloche: {
-    windupSteps: 40,
+    windupSteps: 54,
     strike(foe, run) {
       const count = Math.min(2, 1 + foe.cracks)
       const { moodSteps, facing } = foe
@@ -156,13 +156,13 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** At whoever stands right before him. */
   napkin: {
-    windupSteps: 30,
+    windupSteps: 44,
     strike: (foe) => foe.moodSteps >= NAPKIN.steps,
-    restSteps: 30,
+    restSteps: 46,
   },
   /** He opens his tails, and serves from above. */
   above: {
-    windupSteps: 44,
+    windupSteps: 56,
     strike(foe, run) {
       const { moodSteps, homeY, cracks } = foe
       const menu = DROPS[Math.max(0, cracks - 1)]

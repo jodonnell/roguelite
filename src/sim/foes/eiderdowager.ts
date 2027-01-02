@@ -36,6 +36,8 @@ type Phase = Readonly<{
 }>
 
 const HEALTH = 950
+/** Brought down by a good answer, she feels each blow so much more. */
+const FALLEN_SOFT = 1.5
 /** From when the hero comes in until she is up in the air, and awake. */
 export const WAKE_STEPS = 150
 const RISES_AT = 62
@@ -215,6 +217,7 @@ export const eiderdowager: FoeKind = {
   parts: headOf,
   isHarmless: ({ mood }) => mood !== "strike",
   feels: feel,
+  softness: (foe) => (isFallen(foe) ? FALLEN_SOFT : 1),
   // She is as soft at any time, but only keeps still while she rests.
   opening({ mood, attack, moodSteps }) {
     const steps = mood === "rest" ? (ATTACKS[attack]?.restSteps ?? 0) : 0

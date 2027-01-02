@@ -59,16 +59,14 @@ const BREATH = 90
 /** It stops right before whoever breathes there, so that it is seen. */
 const BEFORE = 50
 /** He listens there for so long, and then believes that there is nobody. */
-export const LISTENS = 66
+export const LISTENS = 96
 /** Nobody has been found for so long: then he gives up as well. */
-const GIVES_UP = 260
-export const DEAF_STEPS = 112
-const DOZE_STEPS = 128
+const GIVES_UP = 300
+export const DEAF_STEPS = 156
+const DOZE_STEPS = 170
 const SHRUG_STEPS = 46
 /** A blow that was begun while he wonders still gets into his ear. */
 const WONDERS = 8
-/** So much of his rest is left to him if it is loud. */
-const STIRRED = 0.6
 const NEAR = 4.6 * CELL
 /** Blows do so much while he is up, has his ear at one, hangs on his pole, or lies open. */
 const SOFT = { up: 0.45, ear: 1.1, rest: 1, open: 2 }
@@ -213,9 +211,7 @@ const attack = (foe: Foe, run: Run) => {
     setMood(foe, "rest")
   } else {
     foe.vx = 0
-    // Whoever is loud meanwhile has him up again sooner.
-    const isStirred = vigilOf(foe).heard !== null
-    if (foe.moodSteps < restSteps * pace * (isStirred ? STIRRED : 1)) return
+    if (foe.moodSteps < restSteps * pace) return
     setVigil(foe, { cone: null })
     prick(foe)
   }
