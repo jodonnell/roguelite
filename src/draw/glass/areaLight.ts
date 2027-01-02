@@ -57,7 +57,7 @@ vec3 northAt(vec2 at, float t, vec2 room) {
   float band = fract(down * 1.15 + .1);
   float veil = smoothstep(0., .8, band) * smoothstep(1., .74, band);
   float light = veil * (.16 + .84 * fold * fold) * (.8 + .2 * sin(along / 13.)) * (.65 + .35 * sin(along / 310. - t * .3));
-  return mix(vec3(.85, .22, 1.), vec3(.34, 1., .5), smoothstep(.3, .8, band)) * light * 1.8;
+  return mix(vec3(.2, .95, .6), vec3(.75, 1., .4), smoothstep(.3, .8, band)) * light * 1.8;
 }`
 
 /** By the part of the castle, the first is 1. None has 0. */
