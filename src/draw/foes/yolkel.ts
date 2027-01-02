@@ -214,10 +214,10 @@ export const yolkel: FoeGlass = {
       at: [0, -30],
       isBehind: true,
       light: YOLK,
-      shine: 0.95,
+      shine: 1,
       glass: [
         {
-          points: round(0, 0, 20, 24),
+          points: round(0, 0, 13, 20),
           colors: [YOLK],
           light: 1.5,
           outer: NO_LEAD,
