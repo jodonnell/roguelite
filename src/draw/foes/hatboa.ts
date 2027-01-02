@@ -393,8 +393,8 @@ export const hatboa: FoeGlass = {
         ...HIDDEN,
         head: { y: -18 },
         gap: { tall: -1, wide: -1 },
-        box: { tall: -0.08, wide: 0.05 },
-        lid: { y: -50, turn: -0.1 },
+        box: { tall: -0.14, wide: 0.08 },
+        lid: { y: -54, turn: -0.2 },
       },
       steps: 10,
       ease: overshoot,
@@ -441,11 +441,17 @@ export const hatboa: FoeGlass = {
     }
     if (mood === "windup") return { head: { x: Math.sin(time * 1.4) * 3 } }
     // It lifts its lid a little more now and then, and shuffles along on its bottom.
-    const looks = Math.max(0, Math.sin(time * 0.045) - 0.4)
+    const looks = Math.max(0, Math.sin(time * 0.045) - 0.2)
+    const breath = Math.sin(time * 0.06)
     const rocks = ahead === 0 ? 0 : Math.sin(walked * 0.16) * 0.05
     return {
-      lid: { y: -looks * 9, turn: -looks * 0.05 },
-      all: { turn: rocks },
+      box: { tall: breath * 0.02, wide: -breath * 0.015 },
+      lid: {
+        y: -looks * 13 - breath * 1.6,
+        turn: -looks * 0.13 + breath * 0.012,
+      },
+      gap: { tall: looks * 0.25 },
+      all: { turn: rocks * 1.5 },
     }
   },
   glow: { color: "#b8568a", floor: "#ffb0a8" },

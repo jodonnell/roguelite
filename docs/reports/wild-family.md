@@ -1,11 +1,12 @@
 # Caring for the heirs, and for those who fell
 
+**Turned down after a player tried them. Their code, clips and pictures are gone: see [trials-out](trials-out.md).**
+
 Two ideas can be played, both rough. Each has a save and a family of its own: yours is left alone. Without the flag nothing is different,
 and a test holds that. **Nobody has felt either of them:** I saw them in films and pictures, and have heard no sound. Bots played the same 16
 castles for 5 minutes each: 12 fell in the plain game, 11 with the first idea and 7 with the second. None was made to go home.
 
-**1. Carry them home:** `/?debug&fun=piggyback` ([clip](../shots/wild-family/piggyback.mp4))
-![Two heirs on the shoulders of a third](../shots/wild-family/piggyback.jpg)
+**1. Carry them home:** `/?debug&fun=piggyback`
 
 Who fell isn't dead. They sit in the next castle and call you. Walk up, and one climbs on your shoulders and hits what comes from behind.
 The next stands on that one and hits what is ahead. One hit on you, and the tower tumbles. Whoever is up there when you get home lives,
@@ -15,8 +16,7 @@ and can be sent out again. After three castles they are gone for good.
 - _Against it:_ blows that you didn't strike, in a game about striking. A hit costs twice. Low rooms squeeze the tower.
 - _To build it properly:_ middle. Poses for sitting and holding on, a voice for each, and a sign on the map for who waits where.
 
-**2. Change places by the rope:** `/?debug&fun=relief` ([clip](../shots/wild-family/relief.mp4))
-![The fresh heir fights, and the tired one goes up in the basket](../shots/wild-family/relief.jpg)
+**2. Change places by the rope:** `/?debug&fun=relief`
 
 Who came home lives, and two of them stand by the rope. Hold up, and the basket comes down into the fight. The fresh one jumps out, hits
 all around as it lands, and the tired one goes home alive. But whoever falls is gone for good.

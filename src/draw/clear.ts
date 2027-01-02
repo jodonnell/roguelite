@@ -10,8 +10,9 @@ import type { Run } from "@/src/sim/state"
  * In the usual way, "lit", the room goes down to dusk, and each foe is a lantern in it: the
  * light that it throws on the floor tells where it stands, and it flashes as it comes in.
  *
- * To compare: `/?debug&foes=a` has only the room, `b` only the edge, `both` is what there
- * was before the lanterns, and `off` is neither.
+ * `npm run clear` and `npm run film` can still show others, to measure it against them: `a`
+ * has only the room, `b` only the edge, `both` is what there was before the lanterns, and
+ * `off` is neither.
  */
 
 const WAYS = ["off", "a", "b", "both", "lit"] as const
@@ -58,10 +59,11 @@ export const holdsBack = () =>
   (isStronger ? (way === "lit" ? 1.15 : MORE) : 1)
 /** What is left of the red, green and blue of a thing that only stands there then. */
 const HELD = [0.5, 0.54, 0.66]
-/** The tint of such a thing, for a room that holds back so far. */
-export const heldTint = (part: number) =>
+/** The tint of such a thing, for a room that holds back so far, in so much light. */
+export const heldTint = (part: number, light = 1) =>
   HELD.reduce(
-    (tint, left) => tint * 256 + Math.round(255 * (1 - (1 - left) * part)),
+    (tint, left) =>
+      tint * 256 + Math.round(255 * light * (1 - (1 - left) * part)),
     0,
   )
 /** What is left of the light of a foe that is out of breath: now it can be hit. */

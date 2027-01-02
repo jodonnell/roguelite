@@ -9,6 +9,7 @@ import { RING_REACH } from "@/src/sim/trinkets/bell"
 import { FIRE_REACH } from "@/src/sim/trinkets/flame"
 import { SPLASH_REACH } from "@/src/sim/trinkets/ink"
 import type { Lying, Thrown } from "@/src/sim/trinkets/trinket"
+import { highReach } from "@/src/sim/strike"
 import { mix, placeOf } from "../../between"
 import { createHalo } from "../../glass/halo"
 import { createPart } from "../../glass/part"
@@ -606,13 +607,15 @@ const create = (sparks: Sparks): KnackView => {
     if (!cut || name === stabOf) return
     stabOf = name
     const isNear = (hero.swings + cut.cut) % 2 === 0
-    const turn = (hero.isGrounded ? 0 : 0.95) + (isNear ? -0.1 : 0.12)
+    const { isHigh, isGrounded } = hero
+    const usual = isHigh ? -Math.PI / 2 : isGrounded ? 0 : 0.95
+    const turn = usual + (isNear ? -0.1 : 0.12)
     needles.push({
       x: hero.x,
       y: hero.y - hero.height * (isNear ? 0.56 : 0.44),
       wayX: Math.cos(turn) * hero.facing,
       wayY: Math.sin(turn),
-      long: stats.reach,
+      long: isHigh ? highReach(stats) : stats.reach,
       age: 0,
     })
   }
