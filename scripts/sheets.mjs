@@ -7,6 +7,7 @@
  *                                   play, pages and scenes, which show what finds do
  *   npm run sheets motion biter     how common foes move, in strips from a real fight
  *   npm run sheets hunter           each attack of the hunter, in a strip of its own
+ *   npm run sheets dame timber      the same for what Dame Treble does
  *   npm run sheets rooms jarPantry  only what has this in its name
  *   npm run sheets rooms spikeWell part3  the same, as it is in that part of the castle
  *
@@ -30,6 +31,7 @@ const kinds = [
   "foes",
   "motion",
   "hunter",
+  "dame",
   "folk",
   "things",
   "rooms",
