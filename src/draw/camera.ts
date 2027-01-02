@@ -91,7 +91,7 @@ type NearView = Readonly<{
 }>
 const NEAR_VIEWS: Readonly<Record<Exclude<Near, 0>, NearView>> = {
   1: { peace: 1.4, fight: 1.25, traps: 1.1, lords: [1, 1.2] },
-  2: { peace: 1.65, fight: 1.4, traps: 1.2, lords: [1, 1.4] },
+  2: { peace: 1.65, fight: 1.4, traps: 1.2, lords: [1, 1.5] },
   3: { peace: 2.05, fight: 1.75, traps: 1.45, lords: [1, 1.75] },
 }
 /** Great halls are shown from a little farther away, and nooks as all the rest. */
@@ -104,6 +104,10 @@ const NEAR_LOOSE = { x: 170, y: 90 }
 const EDGES_FOR = 1.2
 /** It comes nearer again only if that was fine for so long, and goes back at once. */
 const HOLDS_STEPS = 100
+/** A lord is here and there, and back again soon. */
+const HOLDS_FOR_LORDS = 240
+/** Less is seen under who falls, so it looks farther ahead than `FALL_AHEAD`. */
+const NEAR_FALL_AHEAD = 24
 /** Less than this isn't worth it. */
 const SAME_SCALE = 0.02
 const STIFF_SCALE = 0.003
@@ -330,7 +334,7 @@ const createHold = () => {
       steps = 0
       most = Infinity
     },
-    step(scale: number) {
+    step(scale: number, holds: number) {
       if (scale <= held + SAME_SCALE) {
         held = Math.min(held, scale)
         steps = 0
@@ -338,7 +342,7 @@ const createHold = () => {
       } else {
         steps += 1
         most = Math.min(most, scale)
-        if (steps > HOLDS_STEPS) this.begin(most)
+        if (steps > holds) this.begin(most)
       }
       return held
     },
@@ -375,7 +379,10 @@ export const createCamera = () => {
   let scaleSpeed = 0
 
   /** Where it looks with nobody about: ahead of the hero, and to where that lands. */
-  const restAt = ({ hero, rooms, at: here }: Run): Place => {
+  const restAt = (
+    { hero, rooms, at: here }: Run,
+    fallAhead = FALL_AHEAD,
+  ): Place => {
     const falls = hero.isGrounded ? 0 : Math.max(0, hero.vy)
     const at = {
       x: middleOf(hero).x + ahead,
@@ -385,7 +392,7 @@ export const createCamera = () => {
           ? Math.max(
               floor,
               Math.min(
-                floor + falls * FALL_AHEAD,
+                floor + falls * fallAhead,
                 groundUnder(rooms[here].grid, hero.x, hero.y),
               ),
             )
@@ -415,18 +422,31 @@ export const createCamera = () => {
     const seen = [...foes, ...(siege?.coming ?? [])].filter((foe) =>
       isInSight(foe, run),
     )
-    const all = [hero, ...seen.flatMap(placesOf)]
+    // What a lord sends out runs along the floor, so that is never lost.
+    const hasFloor = isLords && room.height <= STAGE_HEIGHT && seen.length > 0
+    const ground = { x: hero.x, y: room.height - NEAR_BORDER.y }
+    const all = [hero, ...seen.flatMap(placesOf), ...(hasFloor ? [ground] : [])]
     const wanted = Math.max(
       leastScale,
       clamp(fittingFor(all, NEAR_BORDER.x, NEAR_BORDER.y), least, most),
     )
     if (isNew) hold.begin(wanted)
-    const scale = hold.step(wanted)
-    if (seen.length === 0) return { ...restAt(run), scale, isFight: false }
+    const scale = hold.step(wanted, isLords ? HOLDS_FOR_LORDS : HOLDS_STEPS)
+    if (seen.length === 0)
+      return { ...restAt(run, NEAR_FALL_AHEAD), scale, isFight: false }
+    const falls = run.hero.isGrounded ? 0 : Math.max(0, run.hero.vy)
+    const soon = Math.min(
+      hero.y + falls * NEAR_FALL_AHEAD,
+      Math.max(hero.y, groundUnder(grid, hero.x, run.hero.y)),
+    )
     // It stays where it is, as long as all of them are seen from there.
     const still = {
       x: clamp(now.x, hero.x - NEAR_LOOSE.x, hero.x + NEAR_LOOSE.x),
-      y: clamp(now.y, hero.y - NEAR_LOOSE.y, hero.y + NEAR_LOOSE.y),
+      y: clamp(
+        now.y,
+        soon - (falls > 0 ? 0 : NEAR_LOOSE.y),
+        soon + NEAR_LOOSE.y,
+      ),
     }
     return {
       ...withAll(still, all, scale, NEAR_BORDER),
