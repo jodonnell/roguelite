@@ -33,6 +33,8 @@ type StoneOptions = Readonly<{
   hasNiches: boolean
   /** How it is cut, if it isn't laid in courses. */
   stoneCut?: Cut
+  /** How much color its pale edge loses, as gold is only what one stands on. */
+  duller?: number
   /** It is a quilt, and braces of wood are in its corners: see `attic.ts`. */
   isSewn: boolean
 }>
@@ -273,12 +275,10 @@ const cutSide = (
 }
 
 const cutEdges = (options: StoneOptions) => {
-  const { sheet, cells, mood, seed, isSewn } = options
+  const { sheet, cells, mood, seed, isSewn, duller = DULLER.stone } = options
   const { isSolid, isStone, rows, columns } = cells
   // Without its color, as gold is only what one stands on.
-  const colors = isSewn
-    ? HEM
-    : mood.rim.map((color) => dull(color, DULLER.stone))
+  const colors = isSewn ? HEM : mood.rim.map((color) => dull(color, duller))
   const glass = { colors, light: isSewn ? 0.84 : 0.66, unlit: 0.84 }
   const edge: Edge = { cut: sheet.cut, mood, seed, glass }
   // Nobody stands on a ceiling: its trimming is duller than the gold of a floor.
@@ -389,7 +389,7 @@ const MOST_NICHE = 2.6
 const LEAST_NICHE = 1.3
 
 /** Finds places in thick stone, in cells, the largest first. */
-const findNiches = ({ isSolid, rows, columns }: Cells) => {
+export const findNiches = ({ isSolid, rows, columns }: Cells) => {
   const isThick = (x: number, y: number, reach: number) => {
     const far = reach + 0.8
     for (let row = Math.floor(y - far); row < y + far; row += 1) {
@@ -546,6 +546,7 @@ export const cutLips = ({
   mood,
   hasStairs,
   isSewn,
+  duller = isSewn ? DULLER.sewn : DULLER.stone,
 }: StoneOptions) => {
   const { isStone, at } = cells
   const tops = cells.stretches(
@@ -591,7 +592,6 @@ export const cutLips = ({
       inner: 2.4,
     })
   }
-  const duller = isSewn ? DULLER.sewn : DULLER.stone
   const colors = mood.rim.map((color) => dull(color, duller))
   const rim = { colors, light: 0.34, unlit: 0.66, lead: 4 }
   cutSlants(sheet, cells, {

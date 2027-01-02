@@ -1,3 +1,4 @@
+import { alphabite } from "./alphabite"
 import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { bridegone } from "./bridegone"
@@ -48,6 +49,7 @@ import { vespergilt } from "./vespergilt"
 
 /** Every kind of foe. */
 export const foes = {
+  alphabite,
   battledore,
   biter,
   bridegone,
