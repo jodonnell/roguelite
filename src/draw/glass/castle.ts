@@ -18,7 +18,7 @@ import { findLeaves } from "@/src/sim/leaves"
 import type { MoodName } from "@/src/draw/moods"
 import { looksOf } from "@/src/draw/parts"
 import { isSlant } from "./cells"
-import { homeOf } from "./homes"
+import { homeOf, isOpenAir } from "./homes"
 import { scatter } from "./noise"
 import type { RoomPlan } from "./room"
 import { type WindowName, windows } from "./windows"
@@ -145,7 +145,7 @@ const stretchOf = (run: Run, room: number) => {
  * one that is nowhere else. In the first part it differs from castle to castle.
  */
 export const moodOf = (run: Run, seed: number, room: number): MoodName => {
-  if (room === run.castle.boss) return BOSS_MOOD
+  if (room === run.castle.boss && !isOpenAir(run.part)) return BOSS_MOOD
   if (templateOf(run, room).isOutside) return OPEN_SKY
   const before = roomBefore(run, room)
   if (before !== null) return moodOf(run, seed, before)
@@ -201,11 +201,12 @@ const greatOf = ({ lordDoors }: Run, room: number, { left, bottom }: Box) => {
 
 /**
  * Whether a room leans to the colors of its part, and has its windows. The lords have a
- * storm of their own, but below stairs they live in the kitchens. What nobody knows of is under a floor, in a clock or behind the
- * pictures: no window can be there, and it is as colorful as it is by itself.
+ * storm of their own, but below stairs they live in the kitchens, and over the roofs under
+ * the same sky. What nobody knows of is under a floor, in a clock or behind the pictures:
+ * no window can be there, and it is as colorful as it is by itself.
  */
 const isOfThePart = (run: Run, room: number) =>
-  (room !== run.castle.boss || run.part === 0) &&
+  (room !== run.castle.boss || run.part === 0 || isOpenAir(run.part)) &&
   templateOf(run, room).kind !== "hidden"
 
 /** Between two roofs there is no ground, so none is painted under what one falls through. */
@@ -254,7 +255,9 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
     mood: moodOf(run, seed, room),
     ...(isOfThePart(run, room) && {
       home: run.part,
-      outside: homeOf(run.part).outside,
+      // In the weighhouse the moon has sunk into its window.
+      outside:
+        template === "weighHouse" ? "moonless" : homeOf(run.part).outside,
     }),
     seed: seed + room * 17,
     name: template,

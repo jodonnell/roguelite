@@ -1,10 +1,10 @@
 import { fan } from "../cuts"
 import { ellipse } from "../shapes"
 import type { Character } from "./character"
-import { abyss, chimney, cutSky, roof } from "./openSky"
+import { abyss, chimney, roof } from "./openSky"
 import { at, beam, cells, range } from "./tools"
 
-const IRON = ["#4a6474", "#54707e", "#40586a"]
+const IRON = ["#34478c", "#3c5096", "#2e4080"]
 const GOLD = ["#c49a5c", "#d0a868"]
 /** Each of them has a color of its own: from the north, the east, the south and the west. */
 const WINDS = [
@@ -16,21 +16,9 @@ const WINDS = [
 const ROSE = { x: 32, y: 5.4 }
 
 export const vaneRoof: Character = {
-  hues: {
-    wall: ["#234c5e", "#2a5668", "#1e4252"],
-    column: ["#4c8490", "#588e96"],
-    niche: ["#34687a", "#3c7282"],
-    deep: ["#16323e", "#1b3a46"],
-  },
-  stone: ["#2f5a62", "#38666c", "#284e56", "#407074"],
-  window: null,
-  hasNave: false,
-  hasLamps: false,
-  hasSlabs: false,
-  hasRoses: false,
+  isOpenAir: true,
   shine: { x: at(ROSE.x), y: at(ROSE.y) },
   back(cut) {
-    cutSky(cut, 64, 18)
     roof(cut, [1, 15, 11.6, 17], 0.3)
     roof(cut, [20, 44, 10.4, 14.5], 0.3)
     roof(cut, [49, 63, 11.4, 14.5], 0.3)
@@ -49,20 +37,15 @@ export const vaneRoof: Character = {
           ROSE.x + Math.cos(turn) * far,
           ROSE.y + Math.sin(turn) * far,
         ])
-      for (const [inner, outer, light] of [
-        [3.3, 6.1, 0.62],
-        [0.8, 3.3, 0.8],
-      ]) {
-        cut(cells(...edge(outer, turns), ...edge(inner, turns.toReversed())), {
-          colors: WINDS[Math.floor(((i + 7) % 8) / 2)],
-          light,
-          unlit: 0.28,
-          shines: true,
-          cut: fan(x, y, 16),
-          lead: 4.6,
-          inner: 2.6,
-        })
-      }
+      cut(cells(...edge(3.3, turns), ...edge(0.8, turns.toReversed())), {
+        colors: WINDS[Math.floor(((i + 7) % 8) / 2)],
+        light: 0.8,
+        unlit: 0.28,
+        shines: true,
+        cut: fan(x, y, 16),
+        lead: 4.6,
+        inner: 2.6,
+      })
     }
     for (const [reach, wide] of [
       [6.2, 0.4],

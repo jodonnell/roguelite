@@ -32,7 +32,8 @@ type Home = Readonly<{
   frame: readonly string[]
   /** Which mood has the sky and the land outside. */
   outside: MoodName
-  window: Window
+  /** With none there are no walls either: all of its rooms are out of doors. */
+  window: Window | null
 }>
 
 const c = (cells: number) => cells * CELL
@@ -83,28 +84,6 @@ const round: Window = {
       cut(limb([-end, way * end, end, -way * end], [7]), glass)
   },
   view: (cut) => cutSun(cut, c(2.4)),
-}
-/** A hatch in a roof, pushed open. */
-const hatch: Window = {
-  wide: 6,
-  high: 4,
-  outline: (grow) => [
-    -c(2.5) - grow * 1.3,
-    c(1.3) + grow,
-    -c(1.5) - grow,
-    -c(1.3) - grow,
-    c(2.5) + grow * 1.3,
-    -c(1.3) - grow,
-    c(1.5) + grow,
-    c(1.3) + grow,
-  ],
-  bars(cut, glass) {
-    for (const x of [-0.68, 0.68]) {
-      cut(limb([c(x - 0.5), c(1.3), c(x + 0.5), -c(1.3)], [5]), glass)
-    }
-    // The stay that keeps it open
-    cut(limb([c(1.9), c(1.4), c(2.3), c(0.2)], [6]), glass)
-  },
 }
 /** An open book, with the evening in place of what was written there. */
 const book: Window = {
@@ -172,12 +151,12 @@ const HOMES: readonly [Home, ...Home[]] = [
     outside: "linen",
     window: round,
   },
-  // Copper that has been out in the rain
+  // A night as bright as snow, and roofs that are dark against it
   {
-    night: "#0e7a78",
-    frame: ["#5aa89c", "#68b4a4", "#4c988e"],
+    night: "#33449a",
+    frame: ["#7f90d0", "#8b9cd8"],
     outside: "tiles",
-    window: hatch,
+    window: null,
   },
   // The green lamp that they write by, on parchment
   {
@@ -188,6 +167,9 @@ const HOMES: readonly [Home, ...Home[]] = [
   },
 ]
 export const homeOf = (part: number): Home => HOMES[part % HOMES.length]
+/** Whether the rooms of this part have nothing behind them but the sky. */
+export const isOpenAir = (part: number | undefined): boolean =>
+  part !== undefined && homeOf(part).window === null
 export const frontOf = (part: number): readonly [Shape, Shape] =>
   shapesOf(part % HOMES.length)
 
@@ -360,6 +342,7 @@ export const cutHomeWindows = (
   wanted?: readonly Place[],
 ) => {
   const { window, frame } = homeOf(part)
+  if (!window) return
   const nothing = { colors: ["#000000"], isHole: true, lead: 0 }
   const spots = wanted
     ? wanted.map(({ x, y }) => ({

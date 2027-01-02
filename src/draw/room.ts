@@ -21,6 +21,7 @@ import { castleSeed, planOf, roomsAround } from "./glass/castle"
 import { type Light, sourceOf } from "./glass/filter"
 import { createHush } from "./glass/hush"
 import { type Job, nameOf } from "./glass/jobs"
+import { isOpenAir } from "./glass/homes"
 import { type LayerName, LAYERS, tilesOf } from "./glass/layers"
 import { createLights } from "./glass/lights"
 import { createDread } from "./hunter/dread"
@@ -590,6 +591,8 @@ export const createRoomView = (): RoomView => {
 
   /** Hides the holes that pieces of the far wall leave until they come. */
   const standIn = ({ toShow, size, plan }: Shown) => {
+    // Out of doors there is no wall, and the sky is there already.
+    if (isOpenAir(plan.home)) return
     for (const job of toShow) {
       if (job.layer !== "wall") continue
       const area = tilesOf(job.layer, size)[job.tile]
@@ -850,6 +853,9 @@ export const createRoomView = (): RoomView => {
       scene.setArea(areaOf(shown), settled, wave.keepsDusk())
       hush.draw(run)
       hangings.view.tint = heldTint(held)
+      // Out of doors the clouds are all over the screen, and not in a window.
+      const isOpen = isOpenAir(shown?.plan.home)
+      weather.view.tint = isOpen ? heldTint(held) : "#ffffff"
       // At the end the whole room is seen from afar, and a blow shakes it.
       scene.look(seen, run.ending ? Infinity : SHAKEN)
       const light = shown?.isClear ? 1 : 0.55
@@ -907,13 +913,14 @@ export const createRoomView = (): RoomView => {
       // In a still room all of the light breathes.
       const breath = 1 + Math.sin(time / 95) * 0.07 * calm
       const won = Math.min(1, (shown.level - FIGHT_LEVEL) / (1 - FIGHT_LEVEL))
+      const { mood, outside: beyond = mood } = shown.plan
+      const far = moods[beyond].outsideLight ?? OUTSIDE
       scene.setMood(
         time / 60,
         shown.level * breath * wave.dip() * (0.45 + 0.55 * dread),
         shown.part,
         burst.gain() * breath * dread,
-        (OUTSIDE.fight + (OUTSIDE.won - OUTSIDE.fight) * won) *
-          castleLight(run),
+        (far.fight + (far.won - far.fight) * won) * castleLight(run),
       )
       scene.setSun(frame.sun.x + burst.aside(), frame.sun.y)
       hangings.view.alpha = Math.min(shown.part, arrival.part())

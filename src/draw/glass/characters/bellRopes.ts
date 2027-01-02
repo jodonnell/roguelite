@@ -1,56 +1,14 @@
-import { bricks, fan, shards } from "../cuts"
+import { fan, shards } from "../cuts"
 import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, cells, glow, level, range, slab, upright } from "./tools"
+import { gable, litWindow, roof } from "./openSky"
+import { at, beam, cells, level, range, slab, upright } from "./tools"
 
 const OAK = ["#6a5648", "#74604e", "#5e4e46", "#7e6852"]
 const HEMP = ["#8a744e", "#7c6846"]
 const SLATE = ["#4c5a6e", "#566478", "#435064"]
 const DUSK = { x: 16, y: 3 }
-const byDusk = glow(DUSK.x, DUSK.y, 14, 0.26, 0.54)
-
-/** Slats that let the sound out, and the evening in. */
-const louvers = (cut: Cutter, side: -1 | 1) => {
-  const x = (far: number) => 16 + side * far
-  cut(
-    cells(
-      x(8),
-      1,
-      x(8),
-      4,
-      x(11),
-      5,
-      x(13),
-      8,
-      x(15),
-      11,
-      x(15),
-      16,
-      x(9),
-      16,
-      x(6),
-      5,
-    ),
-    {
-      colors: ["#c07a5a", "#a86a78", "#7a6a9c", "#d08c5c"],
-      light: 0.55,
-      unlit: 0.56,
-      shines: true,
-      cut: level(46),
-      lead: 5,
-    },
-  )
-  for (const row of range(4.6, 15.4, 1.35)) {
-    beam(cut, [x(5.4), row - 0.35, x(15), row + 0.65], 13, {
-      colors: SLATE,
-      light: 0.4,
-      cut: upright(130),
-      lead: 5,
-    })
-  }
-  beam(cut, [x(9.2), 4.4, x(9.2), 16], 13, { colors: OAK, cut: level(120) })
-}
 
 /** The bells that hung here before those two lie at the bottom, long cracked. */
 const oldBell = (
@@ -125,45 +83,26 @@ const scaffold = (cut: Cutter) => {
 }
 
 export const bellRopes: Character = {
-  hues: {
-    wall: ["#28405a", "#2e4862", "#233a56", "#344c60"],
-    column: ["#4c6a80", "#567488"],
-    niche: ["#3a5872", "#44627a"],
-    deep: ["#1c2e44", "#22344a"],
-  },
-  stone: ["#30384e", "#384058", "#2a3248", "#3e4458"],
-  window: null,
+  isOpenAir: true,
   shine: { x: at(DUSK.x), y: at(DUSK.y) },
   sun: { x: at(27), y: -460 },
-  hasNave: false,
-  hasLamps: false,
-  hasSlabs: false,
-  hasRoses: false,
   back(cut) {
-    slab(cut, [1, 0, 31, 17], {
-      colors: ["#34506c", "#3c5874", "#2e4866", "#465e74"],
-      light: byDusk,
-      unlit: 0.62,
-      cut: bricks(150, 74, 3),
-      inner: 2.4,
-    })
-    // The pit gets darker the deeper it is, and rings go round in it.
-    slab(cut, [1, 16, 31, 34], {
-      colors: ["#28425e", "#2e4a66", "#233a58", "#325068"],
-      light: (_, y) => 0.44 - 0.012 * (y / 60 - 16),
-      unlit: 0.62,
-      cut: fan(at(16), at(17), 22, [
-        at(1),
-        at(4),
-        at(7),
-        at(10),
-        at(13),
-        at(16),
-      ]),
-      inner: 2.4,
-    })
-    louvers(cut, -1)
-    louvers(cut, 1)
+    roof(cut, [1, 31, 28.6, 35], 0.3)
+    gable(cut, [25.4, 3.4, 18.4, 35])
+    litWindow(cut, [25.4, 25.6, 2.2, 3])
+    // Four posts under a hat, and nothing between them that would keep the sound in
+    for (const way of [-1, 1]) {
+      beam(cut, [16 + way * 8, 4.6, 16 + way * 9.4, 34], [15, 20], {
+        colors: OAK,
+        light: 0.42,
+        cut: level(190),
+        lead: 6,
+      })
+      beam(cut, [16 + way * 8.2, 9, 16 + way * 4.6, 4.8], 10, {
+        colors: OAK,
+        light: 0.42,
+      })
+    }
     oldBell(cut, 24.6, 34.3, 1.7, 0.32)
     oldBell(cut, 11.4, 34.2, 1.05, -0.2)
     oldBell(cut, 28.6, 34.4, 0.9, -0.5)
@@ -192,33 +131,6 @@ export const bellRopes: Character = {
       light: 0.52,
       cut: upright(66),
     })
-    // Brackets of the ledges in the louvers
-    for (const side of [-1, 1]) {
-      const x = (far: number) => 16 + side * far
-      for (const [row, near, far] of [
-        [7, 6, 11],
-        [10, 7, 13],
-        [13, 12, 15],
-      ]) {
-        slab(
-          cut,
-          [
-            Math.min(x(near), x(far)),
-            row + 0.2,
-            Math.max(x(near), x(far)),
-            row + 0.55,
-          ],
-          {
-            colors: OAK,
-            light: 0.5,
-            cut: upright(80),
-          },
-        )
-        beam(cut, [x(near + 1), row + 0.5, x(far), row + 1.7], 7, {
-          colors: OAK,
-        })
-      }
-    }
     // Water stands in the lowest corner.
     cut(ellipse(at(17.5), at(33.96), at(5), 13), {
       colors: ["#7ea6b8", "#8cb2c0"],

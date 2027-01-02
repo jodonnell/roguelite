@@ -43,6 +43,11 @@ export type Character = Readonly<{
    * light wood, if it says nothing. With null there are none, as `holds` cuts them all.
    */
   boards?: readonly string[] | null
+  /**
+   * Whether it was made for the open sky. In all others nothing that is as large as a wall
+   * is cut where there are no walls.
+   */
+  isOpenAir?: boolean
   /** Whether blind windows are let into thick stone. They are, if it says nothing. */
   hasRoses?: boolean
   /** Whether lamps hang in it. They do, if it says nothing. */

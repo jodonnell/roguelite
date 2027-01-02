@@ -307,7 +307,7 @@ void main() {
   color += waveEdge(vAt) * glass.rgb * .5;
   // Northern light is in the sky itself.
   if (uArea.x > 3.5 && uArea.x < 4.5) {
-    color += northAt(vAt, uMood.x, uSun.zw) * max(gone, uArea.y) * uMood.w * (.16 + glass.rgb * .7);
+    color += northAt(vAt, uMood.x, uSun.zw) * max(gone, uArea.y) * uMood.w * (.12 + glass.rgb * .35);
   }`
       : "color = held(color, uHeld);"
   }

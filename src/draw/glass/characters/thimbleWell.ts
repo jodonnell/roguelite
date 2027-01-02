@@ -75,7 +75,7 @@ const canvas = (cut: Cutter) => {
 }
 
 /** The table, and the cloth over it. Something is kept under there. */
-const table = (cut: Cutter) => {
+export const table = (cut: Cutter) => {
   cut(box(at(7.6), at(13.2), at(16.8), at(2.8)), {
     colors: ["#2a2850", "#302e58"],
     light: 0.3,
@@ -148,7 +148,7 @@ const table = (cut: Cutter) => {
 }
 
 /** What can be won, as long as nobody asks for it: the best of his shop. */
-const prizes = (cut: Cutter, from: number, isLeft: boolean) => {
+export const prizes = (cut: Cutter, from: number, isLeft: boolean) => {
   for (const x of [from + 0.3, from + 4.7]) {
     beam(cut, [x, 1, x, 7.2], 0.09, ROPE)
   }

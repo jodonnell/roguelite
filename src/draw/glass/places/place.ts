@@ -1,5 +1,8 @@
 import type { Mood } from "@/src/draw/moods/mood"
+import type { RoomName } from "@/src/sim/rooms"
 import type { Cells } from "../cells"
+import type { Character } from "../characters/character"
+import type { Footing } from "../footing"
 import type { LayerName } from "../layers"
 import type { Cutter, Glass, Sheet } from "../sheet"
 import type { Points } from "../shapes"
@@ -27,12 +30,17 @@ export type Wall = Readonly<{
   cutPlain: () => void
 }>
 
-/** All but its colors and its wall can be left out. Then it is as in any other part. */
+/** All but its wall can be left out. Then it is as in any other part. */
 export type Place = Readonly<{
   /** Rooms that look like it, though no part is named for them: the halls of its lords. */
   halls?: readonly string[]
-  /** These go before those of a mood and of a room. */
-  colors: Partial<Mood>
+  /** What becomes of what a room does otherwise. */
+  character?: (usual: Character | undefined, name?: RoomName) => Character
+  /**
+   * These go before those of a mood and of a room. Without them all colors of a room lean
+   * to those of the night of its part, as in `homes.ts`.
+   */
+  colors?: Partial<Mood>
   /** All of its far wall. */
   wall: (wall: Wall) => void
   /** Whether something is a wall that a room has of its own. It is left out here. */
@@ -44,6 +52,8 @@ export type Place = Readonly<{
    * If it says nothing, these are the small ones of its part, as in `homes.ts`.
    */
   whereNone?: "window" | "nothing"
+  /** What its platforms stand on, behind all that a room has of its own. */
+  cutProps?: (cut: Cutter, cells: Cells, footings: readonly Footing[]) => void
   /** The colors of what a room has cut for itself, before it steps back or stands out. */
   tint?: (cut: Cutter) => Cutter
   /** The same, after that. This goes for the great window too. */
