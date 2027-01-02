@@ -477,6 +477,11 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     /** The one glass that it is, if it can be broken. */
     brittle: (): Glass | undefined =>
       bends || part.light || part.looks ? undefined : glass,
+    /** The same, of one that has a look for each mood: the one that it has now. */
+    brittleLook(): Glass | undefined {
+      if (bends || part.light || glass) return this.brittle()
+      return looks[shown.find(({ view: one }) => one.visible)?.view.label ?? ""]
+    },
   }
 }
 
@@ -954,7 +959,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
           view.reparentChild(joint.view)
           joint.flash(isFlashing)
           const { name, view: own } = joint
-          return { name, view: own, glass: joint.brittle() }
+          const isCommon = kind && !kindOf(kind).isBoss
+          const broken = isCommon ? joint.brittleLook() : joint.brittle()
+          return { name, view: own, glass: broken }
         })
         .toReversed()
       const { scatters, splinters: colors } = glass

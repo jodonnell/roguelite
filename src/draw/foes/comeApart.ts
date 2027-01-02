@@ -309,7 +309,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   lonesole: {
     most: "springs",
-    but: { sails: ["bow", "tongue"], topples: ["boot", "upper"] },
+    but: { sails: ["bow", "tongue"], crumples: ["boot", "upper"] },
   },
   lumbago: {
     most: "topples",
@@ -460,7 +460,7 @@ const DIMMED = 0.62
 const BRIGHT = 0.86
 const MELTING_STEPS = 34
 /** In a fight it has to be quick. */
-const MELTING_STEPS_IN_A_FIGHT = 20
+const MELTING_STEPS_IN_A_FIGHT = 12
 /** For what is far down it doesn't wait forever. */
 const LONGEST_WAIT = 22
 /** How fast what lies turns until it is flat. */
