@@ -25,6 +25,7 @@ import {
   sourceOf,
   VERSION,
 } from "./filter"
+import { hazeOf } from "./haze"
 import { LAYER_NAMES, type LayerName, LAYERS, tilesOf } from "./layers"
 import { type Color, type FarPart, FAR_SIZE } from "./paint"
 import type { Quality } from "./quality"
@@ -58,23 +59,8 @@ const TAKEN = 0.6
  * of its light goes for each part that it holds back further than is usual.
  */
 const HELD = { deeper: "1.3", sunk: "0.45", darker: "1.6" }
-/** How light the haze is: a little lighter in a room that is light itself. */
-const HAZE = { light: 0.15, more: 0.15, deeper: 1.6 }
 /** So much of that goes for what is solid, which has to be seen. Lips keep all. */
 const SOLID_HELD = "0.4"
-
-/** How much light the eye sees in a color. */
-const grayOf = ([red, green, blue]: Color) =>
-  red * 0.3 + green * 0.55 + blue * 0.15
-/** The haze of a room with this color, and last how light it is. */
-const hazeOf = (color: Color) => {
-  const gray = Math.max(0.01, grayOf(color))
-  const light = HAZE.light + HAZE.more * gray
-  const deep = color.map((part) =>
-    Math.max(0, gray + (part - gray) * HAZE.deeper),
-  )
-  return [...deep.map((part) => (part / gray) * light), light]
-}
 
 /** The wave of a won room clears the air from so far before its edge to so far behind it. */
 const WAVE = { before: 120, behind: 260 }

@@ -2,13 +2,18 @@ import { Container, FillGradient, Graphics } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import { isWon } from "@/src/sim/room"
 import { hushOfFoes, hushOfHero } from "../clear"
+import { darkOf } from "./haze"
 import { castleLight } from "./nightfall"
+import type { Color } from "./paint"
 
 const SIZE = 100
 /** How much wider than who stands there it is. */
 const ROOM = 1.5
+/** So much wider still in a fight: the room is light there, and this keeps it off. */
+const IN_FIGHT = 1.25
 const LIT_ROOM_PART = 0.42
-const DARK = "#0a0820"
+/** It gets the color of the room: see `setColor`. */
+const DARK = "#ffffff"
 
 const createShade = () => {
   const gradient = new FillGradient({
@@ -34,6 +39,10 @@ export const createHush = () => {
   const view = new Container()
   return {
     view,
+    /** It is as dark as it gets in a room of this color. */
+    setColor(color: Color) {
+      view.tint = darkOf(color)
+    },
     draw(run: Run) {
       view.alpha = castleLight(run)
       const isPeace = isWon(run.rooms[run.at])
@@ -49,7 +58,8 @@ export const createHush = () => {
           i > 0 ? hushOfFoes() : isPeace ? LIT_ROOM_PART : hushOfHero()
         shade.position.set(x, y - height / 2)
         const half = Math.hypot(width, height) / 2
-        shade.scale.set((half * ROOM + 34) / SIZE)
+        const size = (half * ROOM + 34) * (isPeace ? 1 : IN_FIGHT)
+        shade.scale.set(size / SIZE)
       })
     },
   }
