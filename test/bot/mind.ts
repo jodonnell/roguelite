@@ -12,6 +12,7 @@ import {
   inDipperReach,
   pointedAt,
 } from "@/src/sim/heroes/knacks/bees/order"
+import { BEES_TO_GUARD, settledIn } from "@/src/sim/heroes/knacks/bees/guard"
 import { isWhirled } from "@/src/sim/heroes/knacks/bees/lift"
 import type { Hero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
@@ -323,7 +324,6 @@ const SENT_PART = 0.5
 const DABS = 1.3
 /** That they go for whoever struck at her is worth more than it costs to fetch them. */
 const AVENGED_WORTH = 10
-const TO_GUARD = 3
 /** What it is worth to run over one that lies there, and more if that makes a wall. */
 const FETCHED = 2.5
 const MAKES_WALL = 4
@@ -363,7 +363,7 @@ export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
     for (const bee of lying) {
       if (!isThere(bee)) continue
       lying.delete(bee)
-      const isWall = bees.filter(isThere).length === TO_GUARD
+      const isWall = bees.filter(isThere).length === BEES_TO_GUARD
       worth += FETCHED + (isWall ? MAKES_WALL : 0)
     }
     return worth
@@ -401,9 +401,9 @@ export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
     },
     isUnder: () => isWhirled(knack),
     shields() {
-      const there = bees.filter(isThere)
-      if (there.length < TO_GUARD) return null
-      there.slice(0, TO_GUARD).forEach(away)
+      const there = settledIn(knack)
+      if (there.length < BEES_TO_GUARD) return null
+      there.slice(0, BEES_TO_GUARD).forEach(away)
       const honeyed = Object.keys(knack.honey)
         .map(Number)
         .find((id) => hasHoney(knack, mind.step, id))
