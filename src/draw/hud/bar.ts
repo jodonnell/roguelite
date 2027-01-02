@@ -20,10 +20,14 @@ type Bar = Readonly<{
   view: Container
   /** Has it painted before all that was wanted until now. */
   prepare: () => void
-  /** `count` is how many panes it has now, and `part` how full they are. */
+  /** `count` is how many panes it has now, or parts of one, and `part` how full they are. */
   /** `open` is how much of that could go just now, which shines then. */
   draw: (count: number, part: number, seconds: number, open?: number) => void
 }>
+
+/** The more health, the longer, so that each upgrade is seen in it: the last pane is cut. */
+export const panesFor = (health: number, most: number) =>
+  Math.min(most, 1.2 + health / 16)
 
 const RIM = 9
 const LOST = "#ffe9c9"

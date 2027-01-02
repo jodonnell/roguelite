@@ -1,6 +1,7 @@
 import { type Upgrade, upTo } from "./upgrade"
 
-const STEPS = [0.1, 0.07, 0.06, 0.055, 0.048] as const
+/** Few and large, so that each saves most heroes a hit from somebody. */
+const STEPS = [0.14, 0.11, 0.09] as const
 
 export const quiltedVest: Upgrade = {
   name: "The Quilted Vest",
@@ -9,9 +10,9 @@ export const quiltedVest: Upgrade = {
   shows: "harm",
   branch: "hide",
   place: 0,
-  levels: 5,
-  cost: 60,
-  growth: 1.2,
+  levels: 3,
+  cost: 110,
+  growth: 1.55,
   change(stats, level) {
     stats.harm -= upTo(STEPS, level)
   },

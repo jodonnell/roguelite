@@ -12,14 +12,14 @@ import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 
-const GOWN = "#8f78f0"
-const GOWN_DEEP = "#3a2a9c"
-const GOWN_HIGH = "#e8ccff"
+const GOWN = "#4c2eae"
+const GOWN_DEEP = "#1c0f62"
+const GOWN_HIGH = "#c09aff"
 const HAIR = "#8c2c8c"
 const HAIR_DEEP = "#3c1268"
 const HAIR_HIGH = "#ff9ad0"
-const FACE = "#e2d6ff"
-const FACE_DEEP = "#9a7ae0"
+const FACE = "#c4b2f4"
+const FACE_DEEP = "#5a3ab4"
 const FACE_HIGH = "#fff4e8"
 const GOLD = "#f4b83a"
 const GOLD_DEEP = "#a0442c"
@@ -152,6 +152,8 @@ export const overdue: FoeGlass = {
                 4,
                 (points) => line(points, 3.2, { paint: GOWN_DEEP }),
               ),
+              // Where it ends, one can see the night through it.
+              wash([-52, 28, -24, 26, 12, 26, 40, 22], 13, 0.6, "#a8ecff"),
             ],
           },
         },
@@ -229,7 +231,7 @@ export const overdue: FoeGlass = {
             -31, -30, -24, -54, -8, -66,
           ],
           colors: [FACE],
-          light: 1.4,
+          light: 1.24,
           outer: 6,
           painted: {
             ...face,

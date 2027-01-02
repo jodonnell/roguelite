@@ -14,6 +14,7 @@ export const brambleGarters: Upgrade = {
   levels: 3,
   cost: 280,
   growth: 1.5,
+  needs: { type: "before", level: 1 },
   change(stats, level) {
     stats.dashDamage = 0.4 + 0.4 * level
     if (level >= 3) stats.thornSteps = 50

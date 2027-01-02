@@ -70,12 +70,12 @@ const curls: Glass = [
 export const tapewyrm = dress("tapewyrm", {
   crown: "thimble",
   colors: {
-    "#a83cc0": ROYAL,
-    "#ffa8e0": "#b8d8ff",
-    "#3a1270": "#1c1480",
-    "#2aa890": ROSE,
-    "#c0ffb8": "#fff0e0",
-    "#124a78": "#8a2a80",
+    "#8a2090": ROYAL,
+    "#ff8ac0": "#b8d8ff",
+    "#2c0c5c": "#1c1480",
+    "#128a62": ROSE,
+    "#b4f878": "#fff0e0",
+    "#0c2c68": "#8a2a80",
   },
   parts: {
     shears: {
