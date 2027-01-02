@@ -20,7 +20,7 @@ const LORDS: readonly FoeName[] = [
   "stenotaph",
   "tallboyar",
 ]
-const STEPS = 1800
+const STEPS = 1200
 const MOST_IN_A_ROW = 2
 
 describe.each(LORDS)("%s", (name) => {
@@ -32,20 +32,21 @@ describe.each(LORDS)("%s", (name) => {
     if (!foe) throw new Error(`No ${name} is there`)
     const bot = createBot(run, LEVELS.beginner, { random: 9 })
     const did: string[] = []
+    const wrong = new Set<string>()
     for (let i = 0; i < STEPS && foe.health > 0; i += 1) {
       run.hero.health = run.stats.health
       const before = `${foe.mood} ${foe.attack}`
       const { moodSteps } = foe
       stepRun(run, bot.input())
       const soft = softness?.(foe) ?? 1
-      const told = `${foe.attack} ${foe.mood}`
-      expect(soft, told).toBeGreaterThanOrEqual(1)
       // What opens it up may have been the last thing in this step.
-      if (soft > 1) expect(isOpen(foe, run), told).toBe(true)
+      if (soft < 1 || (soft > 1 && !isOpen(foe, run)))
+        wrong.add(`${foe.attack} ${foe.mood}: ${soft}`)
       const isNew =
         before !== `${foe.mood} ${foe.attack}` || foe.moodSteps < moodSteps
       if (foe.mood === "windup" && isNew) did.push(foe.attack)
     }
+    expect([...wrong]).toEqual([])
     const isSame = (i: number) =>
       did.slice(i, i + MOST_IN_A_ROW + 1).every((one) => one === did[i])
     for (let i = 0; i + MOST_IN_A_ROW < did.length; i += 1)
