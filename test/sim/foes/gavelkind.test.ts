@@ -19,6 +19,11 @@ const ROOM = `
 #..@...........................#
 ################################
 `
+/** The same without the shelf, and higher. */
+const HALL = ROOM.replace("------", "......").replace(
+  `#..@`,
+  `${`#${".".repeat(30)}#\n`.repeat(4)}#..@`,
+)
 const FLOOR = 9 * CELL
 const judgeOf = (run: Run) => run.rooms[run.at].foes[0]
 const mood = (run: Run) => judgeOf(run).mood
@@ -57,6 +62,22 @@ describe("the gavelkind", () => {
     playUntil(run, () => mood(run) === "strike")
     const falling = leanOf(judgeOf(run))
     expect(falling.head.top).toBeGreaterThanOrEqual(falling.handle.bottom)
+  })
+
+  it("hangs over the heads of those who stand there, not in them", () => {
+    const run = runIn(HALL)
+    run.hero.safeSteps = 1e6
+    const foe = judgeOf(run)
+    const other = createFoe("circumspect", 9, run.hero.x + 2 * CELL, run.hero.y)
+    run.rooms[run.at].foes.push(other)
+    foe.x = other.x
+    for (let step = 0; step < 200; step += 1) {
+      // Neither of them gets to an attack.
+      for (const one of [foe, other]) one.moodSteps = 0
+      play(run, {}, 1)
+    }
+    expect(Math.abs(foe.x - other.x)).toBeLessThan(foe.width)
+    expect(foe.y).toBeLessThanOrEqual(other.y - other.height)
   })
 
   it("can be hit at its head while it holds that up", () => {

@@ -212,6 +212,21 @@ const besideOf = (foe: Foe, { hero, rooms, at }: Run): number => {
   return before * APART * (foe.x < hero.x ? -1 : 1)
 }
 
+/** Nobody would see it among those who stand around the hero: it hangs over their heads. */
+const overHeads = (foe: Foe, { hero, rooms, at }: Run): number =>
+  Math.min(
+    hero.y - HANGS,
+    ...rooms[at].foes
+      .filter(
+        (other) =>
+          other.isGrounded &&
+          other.kind !== foe.kind &&
+          Math.abs(other.y - hero.y) < CELL &&
+          Math.abs(other.x - foe.x) < (other.width + foe.width) / 2,
+      )
+      .map(({ y, height }) => y - height - CELL / 4),
+  )
+
 /** For how long its head has been stuck in the floor, or null if it isn't. */
 export const stuckFor = (foe: Foe) => (isDown(foe) ? restedFor(foe) : null)
 
@@ -256,7 +271,8 @@ export const gavelkind: FoeKind = {
           break
         }
         const beside = besideOf(foe, run)
-        flyBy(foe, x + beside, hero.y - HANGS - foe.y, FLY_SPEED, TURNING)
+        const up = overHeads(foe, run) - foe.y
+        flyBy(foe, x + beside, up, FLY_SPEED, TURNING)
         // Under a floor that the hero is on, its handle doesn't stick up through that.
         const isUnder = hero.y < foe.y
         if (isUnder || hero.y - foe.y > LEAST_ROOM)
