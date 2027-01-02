@@ -6,7 +6,6 @@ import { crumbailiff } from "./crumbailiff"
 import { lumbago } from "./lumbago"
 import type { Ground } from "./ground"
 import { inglecrook } from "./inglecrook"
-import { rubric } from "./rubric"
 import { skylurk } from "./skylurk"
 import { rodomontade } from "./rodomontade"
 import { sockdolager } from "./sockdolager"
@@ -17,7 +16,6 @@ const grounds: Partial<Record<FoeName, () => Ground>> = {
   crumbailiff,
   inglecrook,
   lumbago,
-  rubric,
   skylurk,
   rodomontade,
   sockdolager,

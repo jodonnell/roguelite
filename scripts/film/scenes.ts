@@ -74,6 +74,7 @@ import { overdueFilms } from "./overdue"
 import { fortywinkFilms } from "./fortywink"
 import { pewterFilms } from "./pewter"
 import { puddlewickFilms } from "./puddlewick"
+import { rubricFilms } from "./rubric"
 import { quietFloorFilms } from "./quietFloor"
 import { quirkScenes } from "./quirks"
 import { realGameFilms } from "./realGame"
@@ -193,6 +194,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...roofFilms,
   ...sockFilms,
   ...roofRoomFilms,
+  ...rubricFilms,
   ...signFilms,
   ...skylurkFilms,
   ...sloshpotFilms,

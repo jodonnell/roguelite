@@ -1,4 +1,15 @@
-import { beats, boing, flap, gulp, knock, pop, squeak } from "../materials"
+import {
+  boing,
+  breath,
+  creak,
+  flap,
+  gulp,
+  knock,
+  mumble,
+  pop,
+  squeak,
+  thump,
+} from "../materials"
 import { type Synth, noise, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
@@ -14,16 +25,52 @@ const rubs = (synth: Synth, after: number, loud: number, pitch = 1) => {
   })
 }
 
-/** An eraser: it rubs on the spot, faster and faster, and then along. */
+/** When its chin flies up, the last sign before it lets go: as in the drawing. */
+const LAST_SIGN = 1.03
+/** When its face is out of the sleeve again. */
+const POPS = 0.93
+
+/** An eraser: it stretches until it creaks, holds its breath, and snaps along the floor. */
 export const rubric: Partial<FoeVoice> = {
   windup(synth) {
-    beats(9, 0.72, 1.7).forEach((after, i) => {
-      rubs(synth, after, 0.2 + i * 0.022, 0.8 + i * 0.07)
+    // "Hm?" And it pushes its sleeve back.
+    mumble(synth, {
+      pitch: 260,
+      syllables: 1,
+      loud: 0.24,
+      bends: 1.5,
+      cutoff: 1200,
     })
+    const sleeve = { after: 0.16, attack: 0.06, length: 0.07, loud: 0.22 }
+    breath(synth, { from: 700, to: 1700, ...sleeve })
+    // The back goes up, and rubber doesn't like that.
+    creak(synth, { from: 120, to: 175, after: 0.3, loud: 0.26 })
+    creak(synth, { from: 150, to: 230, after: 0.52, loud: 0.3 })
+    const strains = { after: 0.34, attack: 0.52, length: 0.07, loud: 0.13 }
+    squeak(synth, { from: 260, to: 520, ...strains })
+    // Nothing for a moment. Then the chin flies up.
+    pop(synth, { pitch: 340, loud: 0.44, after: LAST_SIGN })
+    const gasps = { after: LAST_SIGN + 0.02, attack: 0.1, length: 0.05 }
+    breath(synth, { from: 900, to: 2600, loud: 0.34, ...gasps })
   },
   strike(synth) {
+    flap(synth, { pitch: 1100, loud: 0.5, length: 0.1 })
+    boing(synth, { from: 330, to: 120, loud: 0.34, length: 0.26, rate: 24 })
     for (let i = 0; i < 7; i += 1)
-      rubs(synth, i * 0.075, 0.4 - i * 0.03, i % 2 ? 1.35 : 1.1)
+      rubs(synth, 0.05 + i * 0.07, 0.36 - i * 0.03, i % 2 ? 1.35 : 1.1)
+  },
+  rest(synth) {
+    // It stops, and its sleeve doesn't.
+    thump(synth, 110, 0.26, 0.12, 0.3)
+    for (const [i, after] of [0.26, 0.44, 0.62].entries()) {
+      const pitch = 190 + i * 20
+      mumble(synth, { pitch, syllables: 1, loud: 0.2, after, cutoff: 420 })
+    }
+    pop(synth, { pitch: 300, loud: 0.34, after: POPS })
+    for (const after of [POPS + 0.14, POPS + 0.34]) {
+      const pants = { attack: 0.07, length: 0.09, loud: 0.11 }
+      breath(synth, { from: 1000, to: 500, after, ...pants })
+    }
   },
   antics: {
     hops: (synth) =>
