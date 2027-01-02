@@ -1,26 +1,25 @@
 import { Container, Graphics } from "pixi.js"
+import type { Box } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
-  BRIGHT_REACH,
-  CHEST,
-  DIM_REACH,
+  boxOfCoat,
+  boxOfHand,
   type Hollow,
   hollowOf,
   type Light,
   type Spot,
 } from "@/src/sim/foes/nobodyMind"
-import { mix, placeOf } from "./between"
-import { includeGlass, placeOfView } from "./foes/edges"
+import { mix } from "./between"
 import {
   createFoeFigure,
   type FoeFigure,
-  STRIKING,
-  WARNING,
+  glowingOf,
+  picturesOf,
 } from "./foes/figure"
-import { EYES, EYES_AT, GLOVES, nobody } from "./foes/nobody"
-import { createHalo } from "./glass/halo"
-import { createPart } from "./glass/part"
-import { LANTERN } from "./furniture/lantern"
+import { nobody } from "./foes/nobody"
+import { GLOVES } from "./foes/nobodyGlove"
+import { preloadHalos } from "./glass/halo"
+import { preloadGlass } from "./glass/part"
 
 /*
  * Nobody, twice over. In the dark there is no more of him than lead and a shimmer, and
@@ -28,167 +27,174 @@ import { LANTERN } from "./furniture/lantern"
  */
 
 const DARK = { tint: "#7f8cf0", alpha: 0.3 }
-/** A glove that is up to something is told a little better. */
-const DARK_GLOVE = 0.42
-/** How big the lamp is inside him. */
-const BELLY = 0.72
-const HALF_TURN = Math.PI / 2
+/** A glove is told a little better, and one that is up to something better still. */
+const DARK_GLOVE = { idle: 0.42, busy: 0.66 }
+const DARK_SHINE = 0.3
+/** So far past him a glove has to be before it turns round. */
+const PAST = 40
+const SIDES = [0, 1] as const
+type Side = (typeof SIDES)[number]
 
-type Glove = Readonly<{
-  view: Container
-  halo: Container
-}>
-const createGlove = (i: 0 | 1): Glove => {
-  const halo = createHalo(GLOVES[i])
-  const { view: hand } = createPart(GLOVES[i])
-  if (i === 1) hand.scale.x = -1
-  return { view: new Container({ children: [halo, hand] }), halo }
+/** Both hands do these at once. */
+const WITH_BOTH = new Set(["clap", "caught", "home", "crack"])
+
+const isBusyWith = ({ mood, attack, hollow }: Foe, i: Side) =>
+  WITH_BOTH.has(attack) ||
+  (mood !== "idle" && hollow?.hand === i && attack !== "ready")
+
+/** What a glove is up to, told as if it were a foe of its own. */
+const createActor = (i: Side) => {
+  let facing: 1 | -1 = i === 0 ? 1 : -1
+  let does = ""
+  return (foe: Foe, from: Spot, to: Spot, isHolding: boolean): Foe => {
+    const { mood, attack } = foe
+    const { way, hand } = hollowOf(foe)
+    const isBusy = isBusyWith(foe, i)
+    const isNew = does !== attack
+    does = attack
+    if (isBusy && (attack === "sweep" || attack === "shove")) facing = way
+    else if (isBusy && (attack === "slap" || attack === "fetch")) {
+      // Its fingers point away from him, as if there were an arm.
+      const far = to.x - foe.x
+      if (isNew || Math.abs(far) > PAST) facing = far < 0 ? -1 : 1
+    } else facing = i === 0 ? 1 : -1
+    const isSwinging =
+      attack === "sweep" && (mood === "windup" || mood === "strike")
+    const minds = mood === "idle" ? attack : isSwinging ? "grips" : "minds"
+    return {
+      ...foe,
+      x: to.x,
+      y: to.y,
+      wasX: from.x,
+      wasY: from.y,
+      facing,
+      isGrounded: false,
+      mood: isBusy ? mood : "idle",
+      attack: isHolding ? "holds" : isBusy ? attack : minds,
+      // It is the other one that waves.
+      hollow: { ...hollowOf(foe), hand: attack === "home" ? i : hand },
+    }
+  }
 }
 
-/** How a glove is held, by what it is there for. */
-const turnOf = (foe: Foe, i: 0 | 1, isBusy: boolean): number => {
-  const side = i === 0 ? -1 : 1
-  const { attack, mood } = foe
-  if (attack === "caught") return side * -2.7
-  if (attack === "home") return side * -2.4
-  if (!isBusy || attack === "fetch") return side * -0.22
-  const { way } = hollowOf(foe)
-  if (attack === "clap") return side * (mood === "windup" ? -2.2 : -2.75)
-  if (attack === "sweep") return mood === "windup" ? way * 0.5 : way * 0.95
-  if (attack === "shove") return way * -HALF_TURN
-  return mood === "windup" ? side * -0.5 : 0
+/** All that is seen of a figure but its eyes: of each part only what is its own. */
+const shadesOf = (view: Container, names: ReadonlySet<string>): Container[] => {
+  const holds = (child: Container): boolean =>
+    child.children.some((one) => names.has(one.label) || holds(one))
+  return [...names]
+    .filter((name) => name !== "eyes")
+    .flatMap((name) => view.getChildByLabel(name, true)?.children ?? [])
+    .filter((child) => !names.has(child.label) && !holds(child))
 }
 
-type Seen = Readonly<{
-  light: Light | null
-  hands: Hollow["hands"]
-  turns: readonly [number, number]
-}>
+/** So much further than what can be struck of him something of him may reach. */
+const SPARE = 46
+/** As large as a glove ever is. */
+const GROWN = 1.6
+
+/** Whether light falls on all of it, or on none: then it needn't be drawn twice. */
+const litOf = (light: Light | null | undefined, box: Box) => {
+  if (!light) return { isAll: false, isNone: true }
+  const [left, right] = [
+    box.left - SPARE - light.x,
+    box.right + SPARE - light.x,
+  ]
+  const [top, bottom] = [
+    box.top - SPARE - light.y,
+    box.bottom + SPARE - light.y,
+  ]
+  const far = Math.hypot(Math.max(-left, right), Math.max(-top, bottom))
+  const near = Math.hypot(Math.max(0, left, -right), Math.max(0, top, -bottom))
+  return { isAll: far < light.reach, isNone: near > light.reach }
+}
+
+type Seen = Readonly<{ light: Light | null; hands: Hollow["hands"] }>
 
 export const createHollowFigure = (seed: number): FoeFigure => {
+  // Nothing is seen of him for a while, and by then his gloves are painted too.
+  preloadGlass(GLOVES.flatMap(picturesOf), "next")
+  preloadHalos(GLOVES.flatMap(glowingOf), "next")
   const dark = createFoeFigure(nobody, seed)
   const lit = createFoeFigure(nobody, seed)
-  const [darkGloves, litGloves] = [0, 1].map(() => [
-    createGlove(0),
-    createGlove(1),
-  ])
-  const eyes = Object.fromEntries(
-    Object.entries(EYES).map(([look, glass]) => {
-      const { view: made } = createPart(glass)
-      made.visible = false
-      return [look, made]
-    }),
+  const [darkGloves, litGloves] = [0, 1].map(() =>
+    SIDES.map((i) => createFoeFigure(GLOVES[i], seed + i * 2)),
   )
-  const face = new Container({ children: Object.values(eyes) })
-  const shades = new Container({
-    children: [dark.view, ...darkGloves.map((one) => one.view)],
-  })
-  // The lamp that he has swallowed shines through his coat.
-  const flame = createHalo(LANTERN)
-  flame.tint = "#ffcf70"
-  const swallowed = createPart(LANTERN).view
-  const belly = new Container({ children: [flame, swallowed] })
-  belly.scale.set(BELLY)
+  const actors = SIDES.map(createActor)
+  const all = [dark, lit, ...darkGloves, ...litGloves]
+  const views = (figures: readonly FoeFigure[]) =>
+    figures.map((one) => one.view)
+  const shades = new Container({ children: views([dark, ...darkGloves]) })
   const mask = new Graphics()
-  const glass = new Container({
-    children: [lit.view, belly, ...litGloves.map((one) => one.view)],
-  })
+  const glass = new Container({ children: views([lit, ...litGloves]) })
   glass.mask = mask
-  const view = new Container({ children: [shades, face, glass, mask] })
+  const view = new Container({ children: [shades, glass, mask] })
+
+  // His eyes are as bright in the dark as in the light.
+  const shaded = shadesOf(dark.view, new Set(Object.keys(nobody.parts)))
+  for (const part of shaded) {
+    part.alpha = DARK.alpha
+    part.tint = DARK.tint
+  }
+
+  // What shines of a glove is only a hint as long as it is in the dark.
+  for (const { view: hand } of darkGloves)
+    for (const name of ["glow", "smear"]) {
+      const part = hand.getChildByLabel(name, true)
+      if (part) part.alpha = DARK_SHINE
+    }
+
   let was: Seen | null = null
   let now: Seen | null = null
-  let time = 0
-
-  const isBusyWith = (foe: Foe, i: 0 | 1) => {
-    const isAtIt = foe.mood === "windup" || foe.mood === "strike"
-    const { hand } = hollowOf(foe)
-    return isAtIt && (foe.attack === "clap" || hand === i)
-  }
+  let gloves: readonly Foe[] = []
 
   const look = (foe: Foe) => {
     const { light, hands } = hollowOf(foe)
-    const turnTo = (i: 0 | 1) => {
-      const wanted = turnOf(foe, i, isBusyWith(foe, i))
-      return now ? mix(now.turns[i], wanted, 0.24) : wanted
-    }
-    const turns = [turnTo(0), turnTo(1)] as const
-    was = now ?? { light, hands, turns }
-    now = { light, hands, turns }
-  }
-
-  const drawGloves = (foe: Foe, alpha: number) => {
-    if (!was || !now) return
-    for (const i of [0, 1] as const) {
-      const from: Spot = was.hands[i]
-      const to: Spot = now.hands[i]
-      const isBusy = isBusyWith(foe, i) && foe.attack !== "fetch"
-      const heat = foe.mood === "strike" ? 1 : Math.min(1, foe.moodSteps / 9)
-      // It strains before it lets go, as everybody else does.
-      const strain =
-        isBusy && foe.mood === "windup" ? Math.sin(time * 1.9) * 2 : 0
-      for (const [{ view: hand, halo }, most] of [
-        [darkGloves[i], 0.7],
-        [litGloves[i], 1],
-      ] as const) {
-        hand.position.set(
-          mix(from.x, to.x, alpha) + strain,
-          mix(from.y, to.y, alpha),
-        )
-        hand.rotation = mix(was.turns[i], now.turns[i], alpha)
-        halo.visible = isBusy
-        halo.alpha = heat * most * (0.85 + 0.15 * Math.sin(time * 0.26))
-        halo.tint = foe.mood === "strike" ? STRIKING : WARNING
-      }
-      darkGloves[i].view.tint = DARK.tint
-      darkGloves[i].view.alpha = isBusy ? DARK_GLOVE + 0.2 : DARK_GLOVE
-    }
+    was = now ?? { light, hands }
+    now = { light, hands }
+    const [from, to] = [was.hands, now.hands]
+    const isHolding = foe.cracks === 1 && foe.attack !== "fetch"
+    gloves = SIDES.map((i) =>
+      actors[i](foe, from[i], to[i], i === 0 && isHolding),
+    )
   }
 
   return {
     ...lit,
     view,
     hit(...how) {
-      dark.hit(...how)
-      lit.hit(...how)
+      for (const one of all) one.hit(...how)
     },
-    step(foe, isFrozen) {
-      dark.step(foe, isFrozen)
-      lit.step(foe, isFrozen)
-      if (!isFrozen) {
-        time += 1
-        look(foe)
-      } else if (now) was = now
+    step(foe, isFrozen, hero) {
+      if (!isFrozen || !now) look(foe)
+      else was = now
+      for (const one of [dark, lit]) one.step(foe, isFrozen, hero)
+      for (const i of SIDES) {
+        darkGloves[i].step(gloves[i], isFrozen)
+        litGloves[i].step(gloves[i], isFrozen)
+      }
     },
     draw(foe, alpha) {
+      if (!now) look(foe)
       dark.draw(foe, alpha)
       lit.draw(foe, alpha)
-      if (!now) look(foe)
       const isWaking = foe.attack === "wake"
-      dark.view.tint = DARK.tint
-      dark.view.alpha = isWaking ? 0 : DARK.alpha
-      for (const { view: hand } of darkGloves) hand.visible = !isWaking
-      drawGloves(foe, alpha)
-      const { x, y } = placeOf(foe, alpha)
-      const isBlinking = foe.mood === "idle" && time % 170 < 7
-      const named = [`${foe.mood} ${foe.attack}`, foe.mood].find(
-        (name) => name in EYES,
-      )
-      for (const [name, picture] of Object.entries(eyes))
-        picture.visible = name === (named ?? "idle")
-      const [aside, up] = EYES_AT
-      face.position.set(
-        x + aside * foe.facing,
-        y + up + Math.sin(time / 24) * 4,
-      )
-      face.scale.set(foe.facing, isBlinking ? 0.12 : 1)
-      face.alpha = isWaking ? Math.min(1, foe.moodSteps / 60) : 1
-      belly.visible = foe.cracks === 2 && foe.attack !== "crack"
-      belly.position.set(x, y - CHEST + Math.sin(time / 15) * 3)
-      belly.rotation = Math.sin(time / 23) * 0.09
-      const wide = hollowOf(foe).light?.reach ?? DIM_REACH
-      const bright = (wide - DIM_REACH) / (BRIGHT_REACH - DIM_REACH)
-      flame.alpha = 0.25 + 0.75 * Math.max(0, Math.min(1, bright))
-      swallowed.alpha = 0.7 + 0.3 * flame.alpha
+      const light = now?.light
+      const { isAll, isNone } = litOf(light, boxOfCoat(foe))
+      // His eyes are always there, and so this is never all of him.
+      for (const part of shaded) part.visible = !isWaking && !isAll
+      lit.view.visible = !isNone
+      for (const i of SIDES) {
+        darkGloves[i].draw(gloves[i], alpha)
+        litGloves[i].draw(gloves[i], alpha)
+        const { view: hand } = darkGloves[i]
+        const on = litOf(light, boxOfHand(gloves[i], GROWN))
+        hand.visible = !isWaking && !on.isAll
+        litGloves[i].view.visible = !on.isNone
+        hand.tint = DARK.tint
+        const isBusy = foe.mood !== "idle" && isBusyWith(foe, i)
+        hand.alpha = isBusy ? DARK_GLOVE.busy : DARK_GLOVE.idle
+      }
+      shades.alpha = isWaking ? Math.min(1, foe.moodSteps / 60) : 1
       mask.clear()
       const [from, to] = [was?.light ?? now?.light, now?.light]
       glass.visible = !!to
@@ -202,29 +208,29 @@ export const createHollowFigure = (seed: number): FoeFigure => {
         .fill("#ffffff")
     },
     edges(hasLight) {
-      const all = lit.edges(hasLight)
-      for (const [i, { view: hand }] of litGloves.entries()) {
-        includeGlass(all, GLOVES[i], placeOfView(hand))
+      const reach = { ...lit.edges(hasLight) }
+      for (const one of litGloves) {
+        const { left, right, top, bottom } = one.edges(hasLight)
+        reach.left = Math.min(reach.left, left)
+        reach.right = Math.max(reach.right, right)
+        reach.top = Math.min(reach.top, top)
+        reach.bottom = Math.max(reach.bottom, bottom)
       }
-      return all
+      return reach
     },
     cool() {
-      dark.cool()
-      lit.cool()
-      for (const { halo } of [...darkGloves, ...litGloves]) halo.visible = false
+      for (const one of all) one.cool()
     },
     shatter() {
       // He doesn't fall apart: the lamp shows what becomes of him.
       shades.visible = false
-      face.visible = false
       glass.visible = false
     },
     scatter: () => false,
     /** He is there only where there is light: an edge would give him away. */
     edge: () => {},
     destroy() {
-      dark.destroy()
-      lit.destroy()
+      for (const one of all) one.destroy()
       view.destroy({ children: true })
     },
   }

@@ -2,10 +2,11 @@ import { isTaken } from "@/src/sim/furniture/leftBehind"
 import { burns } from "@/src/sim/hidden/leadLamp"
 import type { Worn } from "@/src/sim/hidden/lore"
 import { isDressed, WORN, wornIn } from "@/src/sim/hidden/nobody"
-import { GLOVES, nobody } from "../foes/nobody"
+import { hat } from "../foes/nobodyHat"
 import type { Glass } from "../glass/paintPart"
 import type { FurnitureLook } from "./figure"
 import { bareOf, createLead } from "./lead"
+import { buttons, coat, collar, GLOVES } from "./nobodysThings"
 
 type Points = readonly number[]
 /** The same glass, moved and made larger or smaller. */
@@ -33,16 +34,13 @@ const placed = (glass: Glass, x: number, y: number, size: number): Glass =>
     }
   })
 
-const glassIn = (part: keyof typeof nobody.parts): Glass =>
-  nobody.parts[part].glass ?? []
-
 /** What he wears, as it lies or hangs about. */
 const LOOKS: Readonly<Record<Worn, Glass>> = {
-  hat: placed(glassIn("hat"), 0, -16, 1),
+  hat: placed(hat, 0, -16, 1),
   coat: [
-    ...placed(glassIn("coat"), 0, 18, 0.72),
-    ...placed(glassIn("buttons"), 0, 18, 0.72),
-    ...placed(glassIn("collar"), 0, 18, 0.72),
+    ...placed(coat, 0, 18, 0.72),
+    ...placed(buttons, 0, 18, 0.72),
+    ...placed(collar, 0, 18, 0.72),
   ],
   gloves: [
     ...placed(GLOVES[0], -44, -50, 0.8),

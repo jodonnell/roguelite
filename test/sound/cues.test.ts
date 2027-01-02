@@ -5,6 +5,7 @@ import { CELL } from "@/src/sim/grid"
 import { COMES_BACK, WARNS_FOR } from "@/src/sim/candles/backtalker"
 import type { FoeName } from "@/src/sim/foes"
 import type { GameEvent } from "@/src/sim/events"
+import { bellguard } from "@/src/sim/heroes/bellguard"
 import { miller } from "@/src/sim/heroes/knacks/miller"
 import { upgrades } from "@/src/sim/upgrades"
 import { lordDoorIn } from "@/src/sim/lordDoors"
@@ -408,7 +409,12 @@ describe("what is heard of a run", () => {
   describe("a weapon that was found", () => {
     /** As the rules on claude/bellguard will have it. */
     const wield = (run: Run, weapon: string, stats = {}) =>
-      Object.assign(run, { weapon, stats: { ...run.stats, ...stats } })
+      Object.assign(run, {
+        weapon,
+        // Some heroes hold back every swing, or have a stroke of their own.
+        heir: { ...run.heir, hero: "bellguard" },
+        stats: { ...bellguard.stats, ...stats },
+      })
     const happen = (run: Run, ...events: object[]) => {
       run.events = events.map(
         (event) => ({ x: 0, y: 0, ...event }) as GameEvent,

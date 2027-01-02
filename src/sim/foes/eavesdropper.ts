@@ -2,6 +2,7 @@ import { clamp } from "@/src/sim/between"
 import { CELL, ceilingAbove, type Grid } from "@/src/sim/grid"
 import { launch, type Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { standsFree } from "./apart"
 import { hasClearWay } from "./clearWay"
 import {
   type Foe,
@@ -21,6 +22,8 @@ const NOTICES = 11 * CELL
 /** It hears steps far below it, and comes down for them. */
 const HEARS = 17 * CELL
 const IDLE_STEPS = 14
+/** Where another hangs in it, it waits for that to get out of its way, but no longer. */
+const WAITS_FOR = 150
 /** It has heard somebody: for so long it only starts, before it gathers. */
 export const STARTS = 10
 /** By then it is as full of air as it gets, and its horn is as long. */
@@ -145,6 +148,17 @@ const partsOf = (foe: Foe): readonly Part[] => {
   return [ears, horn]
 }
 
+/** How high it hangs to be over the hero, and over others that hang there on a rope beside its own. */
+const perchOf = (foe: Foe, { hero, rooms, at }: Run): number => {
+  const below = rooms[at].foes.filter(
+    (one) =>
+      one.kind === foe.kind &&
+      one.id < foe.id &&
+      Math.abs(one.homeX - foe.homeX) < EARS.wide,
+  )
+  return hero.y - HANGS_AT - below.length * (HEIGHT + EARS.above)
+}
+
 /**
  * Up or down its rope, to be just over the hero. It never lets go of its beam. Tells
  * whether it is there.
@@ -153,8 +167,7 @@ const slide = (foe: Foe, run: Run): boolean => {
   const beam = beamOf(foe, run.rooms[run.at].grid)
   const { x, y } = wayToHero(foe, run)
   const isHeard = Math.abs(x) < NOTICES && Math.abs(y) < HEARS
-  const to =
-    isHeard && hasClearWay(foe, run) ? run.hero.y - HANGS_AT : foe.homeY
+  const to = isHeard && hasClearWay(foe, run) ? perchOf(foe, run) : foe.homeY
   const highest = beam.y + LEAST_ROPE + foe.height
   const left = Math.max(highest, to) - foe.y
   foe.vy = clamp(left / 10, -SLIDE_SPEED, SLIDE_SPEED)
@@ -192,6 +205,7 @@ export const eavesdropper: FoeKind = {
         if (
           isSet &&
           foe.moodSteps > IDLE_STEPS &&
+          (standsFree(foe, run) || foe.moodSteps > WAITS_FOR) &&
           !hootOf(foe, run) &&
           wayToHero(foe, run).distance < NOTICES &&
           hasClearWay(foe, run)

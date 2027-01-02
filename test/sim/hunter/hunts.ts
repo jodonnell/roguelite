@@ -1,6 +1,7 @@
 import { enterRoom } from "@/src/sim/doors"
 import type { Hunter } from "@/src/sim/hunter/hunter"
 import { doorsFrom, isBeforeLord, isOpenTo } from "@/src/sim/hunter/roads"
+import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { newRun } from "../play"
 
@@ -22,10 +23,20 @@ export const emptyCastle = (options?: Parameters<typeof newRun>[0]): Run => {
   return run
 }
 
+/**
+ * By the lower door on the left there, the bat has no room to turn into its own shape, and
+ * hangs over whoever stands still.
+ */
+const LOW_DOOR: RoomName = "giantTable"
+
 /** The rooms that it can be in, but for those before the lords. */
 const roomsOf = (run: Run): number[] =>
   run.rooms.flatMap((_, room) =>
-    isOpenTo(run, room) && !isBeforeLord(run, room) ? [room] : [],
+    isOpenTo(run, room) &&
+    !isBeforeLord(run, room) &&
+    run.castle.rooms[room].template !== LOW_DOOR
+      ? [room]
+      : [],
   )
 
 /** Puts the hero into a room by a door, and the hunter in one that is so far away. */
@@ -36,7 +47,10 @@ export const apart = (run: Run, far: number): boolean => {
       const [{ door }] = run.castle.rooms[room].exits
       enterRoom(run, room, door)
       Object.assign(huntOf(run), { room: other, to: null })
-      const [{ box }] = run.rooms[other].doors
+      // In a large room it would lose the trail on the way from any other door.
+      const { exits } = run.castle.rooms[other]
+      const near = exits.findIndex(({ to }) => to === room)
+      const { box } = run.rooms[other].doors[Math.max(near, 0)]
       Object.assign(huntOf(run).foe, {
         x: (box.left + box.right) / 2,
         y: (box.top + box.bottom) / 2 + 27,

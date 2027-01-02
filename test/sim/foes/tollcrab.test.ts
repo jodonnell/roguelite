@@ -501,6 +501,8 @@ describe("the tollcrab", () => {
   it("leaves room between two chips", () => {
     const run = atLandedBoss()
     const boss = beginIn(run, "peal")
+    // By a wall, some of them would fly against that.
+    run.hero.x = 10 * CELL
     playUntil(run, ({ shots }) => shots.length > 0)
     letRest(boss)
     const landings = run.shots

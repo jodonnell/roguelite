@@ -10,6 +10,7 @@ import {
   setMood,
   turnToHero,
 } from "./foe"
+import { turnBackAtOthers } from "./walkAround"
 
 const WIDTH = 176
 const HEIGHT = 120
@@ -121,6 +122,7 @@ export const candleback: FoeKind = {
     switch (foe.mood) {
       case "idle":
         foe.attack = ""
+        turnBackAtOthers(foe, run)
         patrol(foe, grid, standsFor(foe) > 0 ? 0 : PATROL_SPEED)
         if (isProvoked(foe)) {
           turnToHero(foe, run)

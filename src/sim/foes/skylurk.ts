@@ -9,7 +9,7 @@ import {
   isThin,
 } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { kindOf } from "./kinds"
 import { type Foe, type FoeKind, type Part, setMood } from "./foe"
 import { isDown, lieOn, stayDown } from "./liesOn"
 

@@ -141,7 +141,11 @@ export const createView = (
   const homeward = createHomewardWords(hands)
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
-  const foes = createFoesView(flashes, (foe) => blows.bodyOf(foe))
+  const foes = createFoesView(
+    flashes,
+    (foe) => blows.bodyOf(foe),
+    () => seen,
+  )
   const geese = createGeeseView()
   const friend = createFriendView()
   const entrance = createEntranceView()

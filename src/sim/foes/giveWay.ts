@@ -1,6 +1,6 @@
 import type { Direction } from "@/src/sim/body"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { kindOf } from "./kinds"
 import { type Foe, setMood } from "./foe"
 
 /*

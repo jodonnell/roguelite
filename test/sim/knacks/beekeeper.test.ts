@@ -1,3 +1,4 @@
+import { once } from "@/test/once"
 import { standIn } from "@/test/sim/standIn"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { describe, expect, it } from "vitest"
@@ -732,12 +733,21 @@ describe("a keeper who stays at the far wall and only sends bees", () => {
   }
 
   // Some lords come to her, and then she strikes them in passing: now and then that is enough.
-  it.each(["bellChamber", "organLoft", "dryingLoft"] as const)(
-    "loses in the %s more often than she wins",
+  describe.each(["bellChamber", "organLoft", "dryingLoft"] as const)(
+    "in the %s",
     (room) => {
-      const seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9]
-      const won = seeds.filter((seed) => isWon(room, seed))
-      expect(won.length).toBeLessThan(seeds.length / 2)
+      const THIRDS = [0, 1, 2]
+      const winsOf = once(
+        (third: number) =>
+          [1, 2, 3].filter((seed) => isWon(room, third * 3 + seed)).length,
+      )
+      it.each(THIRDS)("plays three fights to the end: %i", (third) => {
+        expect(winsOf(third)).toBeLessThanOrEqual(3)
+      })
+      it("loses more often than she wins", () => {
+        const won = THIRDS.reduce((sum, third) => sum + winsOf(third), 0)
+        expect(won).toBeLessThan((THIRDS.length * 3) / 2)
+      })
     },
   )
 })

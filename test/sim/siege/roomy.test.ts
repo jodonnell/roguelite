@@ -1,4 +1,5 @@
 import { expect, it } from "vitest"
+import { boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import type { RoomName } from "@/src/sim/rooms"
@@ -49,6 +50,20 @@ it("who walks comes where it has room to walk, not on a small ledge", () => {
     playUntil(run, () => siege.coming.length > 0)
     for (const { x, y } of siege.coming) {
       expect(widthAt(room.grid, x, y)).toBeGreaterThan(ROOM_TO_RUN)
+    }
+  }
+})
+
+it("large ones come beside each other, not in each other", () => {
+  for (let from = 0; from < 4; from += 1) {
+    const { run, room, siege } = besieged("bookStairs", 1, from)
+    siege.waves.splice(0, 9, ["overdue", "lumbago", "overdue"])
+    room.foes = []
+    playUntil(run, () => siege.coming.length > 0)
+    for (const one of siege.coming) {
+      const others = siege.coming.filter((other) => other !== one)
+      const isIn = others.some((other) => overlaps(boxOf(one), boxOf(other)))
+      expect(isIn).toBe(false)
     }
   }
 })

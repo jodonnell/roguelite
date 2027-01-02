@@ -12,19 +12,21 @@ import {
   turnToHero,
   wayToHero,
 } from "./foe"
+import { freeSpot, standsFree } from "./apart"
 
 const WIDTH = 184
-const HOVER_SPEED = 4.4
+const HOVER_SPEED = 5.6
 const HOVER_ACCELERATION = 0.14
 /** Where it likes to be: high over the hero, and this far beside it. */
 const HOVER_ASIDE = 170
-const HOVER_ABOVE = 260
-/** Each of several keeps so much further out than the last, so that one sees them all. */
+const HOVER_ABOVE = 230
+/** If another has that place, it tries one that is so much further out. */
 const APART = 120
-const PLACES = 3
 const NOTICES = 800
-const LUNGES_FROM = 560
-const IDLE_STEPS = 40
+const LUNGES_FROM = 520
+/** Not from right over the hero, where nobody would see it open up. */
+const LUNGES_BEYOND = 175
+const IDLE_STEPS = 30
 /**
  * In which steps of its wind-up it has clapped shut, rears back, and throws its covers
  * open. Then it is seen to snap them open still further, and from there on it aims no
@@ -55,11 +57,6 @@ const DROP = { look: "blot", size: 26, damage: 9, gravity: 0.24 } as const
 
 const flyTo = (foe: Foe, x: number, y: number) =>
   flyBy(foe, x, y, HOVER_SPEED, HOVER_ACCELERATION)
-
-/** How many are nearer to the hero than it may be. */
-const placeOf = ({ id }: Foe, { rooms, at }: Run) =>
-  rooms[at].foes.filter((one) => one.kind === "biter" && one.id < id).length %
-  PLACES
 
 /** The pot that it is about to dip its jaws into. */
 const potFor = (foe: Foe, run: Run): Foe | null => {
@@ -109,7 +106,8 @@ const WINGS = 200
 const TALL = 222
 /** With its covers wide apart it reaches so far over its middle, under it, and back. */
 const SPREAD = { over: 196, under: 140, back: 30 }
-const seenAt = ({ mood, moodSteps, attack, ...foe }: Foe): Part[] => {
+const seenAt = (foe: Foe): Part[] => {
+  const { mood, moodSteps, attack } = foe
   const { aimX, aimY, x, y, width, height } = foe
   const larger = width / WIDTH
   const half = width / 2 + 20
@@ -178,10 +176,22 @@ export const biter: FoeKind = {
           break
         }
         turnToHero(foe, run)
-        const far = HOVER_ASIDE + placeOf(foe, run) * APART
-        const aside = way.x > 0 ? -far : far
-        flyTo(foe, way.x + aside, way.y - HOVER_ABOVE + bob)
-        if (foe.moodSteps > IDLE_STEPS && way.distance < LUNGES_FROM) {
+        const side = way.x > 0 ? -1 : 1
+        const above = foe.y + way.y - HOVER_ABOVE
+        const spots = [0, 1, 2].flatMap((out) =>
+          [side, -side].map((to) => ({
+            x: run.hero.x + to * (HOVER_ASIDE + out * APART),
+            y: above,
+          })),
+        )
+        const { x, y } = freeSpot(foe, run, spots)
+        flyTo(foe, x - foe.x, y - foe.y + bob)
+        if (
+          foe.moodSteps > IDLE_STEPS &&
+          way.distance < LUNGES_FROM &&
+          way.distance > LUNGES_BEYOND &&
+          standsFree(foe, run)
+        ) {
           setMood(foe, "windup")
         }
         break
