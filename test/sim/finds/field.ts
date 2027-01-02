@@ -45,7 +45,7 @@ let lastId = 1000
 export const putFoe = (
   run: Run,
   away: number,
-  { kind = "sloshpot" as FoeName, health = 10_000, isStill = true } = {},
+  { kind = "slipsmith" as FoeName, health = 10_000, isStill = true } = {},
 ): Foe => {
   lastId += 1
   const room = run.rooms[run.at]

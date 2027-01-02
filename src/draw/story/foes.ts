@@ -150,8 +150,8 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "Everything squeaked a little without it.",
   ],
   sloshpot: [
-    "The Sloshpot was all out of words.",
-    "Ink everywhere, and nothing written.",
+    "The Sloshpot has put its lids down.",
+    "Jam everywhere, and not one slice of toast.",
     "That will not come out of the rug.",
   ],
   sockdolager: [

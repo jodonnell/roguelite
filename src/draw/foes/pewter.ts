@@ -21,7 +21,7 @@ const VELVET = "#b03cc8"
 const VELVET_LIGHT = "#ff9af0"
 const VELVET_DEEP = "#4a0e78"
 const GOLD = "#f0b83a"
-const SCALE = 0.7
+const SCALE = 0.76
 
 const cast = { deep: PEWTER_DEEP, high: PEWTER_LIGHT }
 
@@ -38,6 +38,9 @@ const paw: Glass = [
     },
   },
 ]
+
+/** Where its paws are, from back to front. */
+const PAWS = [-116, -72, -26, 22, 66, 104]
 
 /** A rolled end, as the arm of an old bench has. */
 const scroll = (x: number, y: number): Shape => ({
@@ -122,35 +125,34 @@ export const pewter: FoeGlass = {
   scale: SCALE,
   gives: 0.25,
   parts: {
-    paw0: { at: [-74, -26], glass: paw },
-    paw1: { at: [-30, -26], glass: paw },
-    paw2: { at: [22, -26], glass: paw },
-    paw3: { at: [64, -26], glass: paw },
+    ...Object.fromEntries(
+      PAWS.map((x, i) => [`paw${i}`, { at: [x, -26], glass: paw } as const]),
+    ),
     seat: {
       glass: [
         {
           points: [
-            -86, -56, -62, -53, -12, -46, 40, -51, 80, -56, 78, -24, 40, -20,
-            -12, -15, -62, -20, -84, -24,
+            -130, -58, -96, -54, -12, -45, 72, -52, 116, -58, 114, -25, 72, -20,
+            -12, -13, -96, -20, -128, -25,
           ],
           colors: [PEWTER],
-          cut: alongLines([-14, -54, -14, -18]),
+          cut: alongLines([-54, -56, -54, -12], [30, -54, 30, -12]),
           painted: {
             ...cast,
             round: 12,
             grain: 0,
             strokes: [
-              wash([-60, -49, -12, -42, 40, -47], 7, 0.5),
-              line([-80, -27, -12, -19, 50, -24], 2.2, { width: [2.2] }),
+              wash([-100, -50, -12, -40, 76, -48], 7, 0.5),
+              line([-122, -28, -12, -17, 90, -26], 2.4, { width: [2.4] }),
               // The chapel that it is from, with somebody still up in it
-              ...along([-66, -28, -12, -22, 32, -25], 5, (x, y) => [
+              ...along([-108, -28, -12, -20, 72, -26], 7, (x, y) => [
                 spot(pane(x, y, 8), PEWTER_DEEP, { strength: 1 }),
                 spot(pane(x, y - 1.5, 4.5), "#ffd870", { strength: 1 }),
               ]).flat(),
             ],
           },
         },
-        scroll(-80, -62),
+        scroll(-122, -66),
       ],
     },
     cushion: {
@@ -159,8 +161,8 @@ export const pewter: FoeGlass = {
       glass: [
         {
           points: [
-            -54, 2, -60, -12, -50, -26, -20, -31, 14, -31, 42, -26, 50, -12, 44,
-            2, -4, 5,
+            -94, 0, -100, -13, -90, -25, -50, -28, -5, -25, 40, -28, 80, -25,
+            90, -13, 84, 0, 40, 4, -5, 8, -50, 4,
           ],
           colors: [VELVET],
           light: 1.12,
@@ -169,34 +171,21 @@ export const pewter: FoeGlass = {
             high: VELVET_LIGHT,
             round: 20,
             hatch: 0.12,
-            strokes: [
-              // It is drawn in where the button is.
-              ...[
-                [-48, -20],
-                [-40, 0],
-                [-18, -29],
-                [12, -28],
-                [38, -20],
-                [34, 0],
-              ].map(([x, y]) =>
-                line(
-                  [-5, -15, -5 + (x + 5) * 0.4, -15 + (y + 15) * 0.55, x, y],
-                  2.6,
-                  {
-                    strength: 0.5,
-                  },
-                ),
-              ),
-              wash([-5, -15, -4, -15], 16, 0.5, VELVET_DEEP),
-              spot(round(-5, -15, 5, 4), GOLD),
-            ],
+            strokes: [-58, -5, 48].flatMap((x) => [
+                line([x - 20, -24, x, -12, x + 20, -24], 2.8, {
+                  strength: 0.5,
+                }),
+                line([x - 18, 0, x, -12, x + 18, 0], 2.8, { strength: 0.5 }),
+                wash([x, -12, x + 1, -12], 15, 0.5, VELVET_DEEP),
+                spot(round(x, -12, 5, 4), GOLD),
+              ]),
           },
         },
       ],
     },
     tassel: {
       on: "cushion",
-      at: [-54, -4],
+      at: [-94, -6],
       late: 0.7,
       hangs: true,
       glass: [
@@ -220,7 +209,7 @@ export const pewter: FoeGlass = {
     },
     // The end of it, with the face that everyone in church knew was there.
     face: {
-      at: [64, -46],
+      at: [102, -46],
       glass: [
         {
           points: [
@@ -313,14 +302,14 @@ export const pewter: FoeGlass = {
     const turn = turnOf(foe)
     const { aside } = leanOf(foe, turn)
     const { mood, moodSteps } = foe
-    const breath = Math.sin(time * 0.06)
+    const breath = Math.sin(time * 0.045)
     const isUp = turn > 0.05
     /** On its back it kicks, and in the air its paws spread. */
     const kick = (i: number) =>
       mood === "rest"
         ? Math.sin(moodSteps * 0.42 + i * 1.9) * 0.55
         : isUp
-          ? (i < 2 ? -0.35 : 0.3) * Math.min(1, turn)
+          ? (i < 3 ? -0.35 : 0.3) * Math.min(1, turn)
           : 0
     const isRighting = mood === "rest" && turn > 0.01 && turn < Math.PI - 0.01
     return {
@@ -331,9 +320,7 @@ export const pewter: FoeGlass = {
       },
       cushion: { tall: breath * 0.05 },
       face: { y: isUp ? 0 : breath },
-      ...Object.fromEntries(
-        [0, 1, 2, 3].map((i) => [`paw${i}`, { turn: kick(i) }]),
-      ),
+      ...Object.fromEntries(PAWS.map((_, i) => [`paw${i}`, { turn: kick(i) }])),
     }
   },
   glow: { color: "#3a3a8a", floor: "#5a78c0" },

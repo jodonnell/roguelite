@@ -1,8 +1,8 @@
 import type { RoomTemplate } from "./template"
 
 /**
- * All three kinds at once, the way they will be met from here on: on the floor, on two
- * heights over it, and in the air.
+ * All three kinds at once, the way they will be met from here on: on the floor, on a
+ * height over it, and in the air.
  */
 export const guardRoom: RoomTemplate = {
   kind: "first",
@@ -19,9 +19,9 @@ export const guardRoom: RoomTemplate = {
 #..............................#
 #..............................#
 #.........................######
-#.........b.........b.....######
+#.....................s...######
 #.........................######
-#..........s.......s......######
+#..........Y..............######
 L........-----....####.........R
 L.................####.........R
 L.............c...####.c...11..R

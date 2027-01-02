@@ -13,7 +13,10 @@ const store = () => {
   const { homeX, homeY } = pieceOf(run)
   Object.assign(run.hero, { x: homeX - 2 * CELL, y: homeY, facing: 1 })
   run.rooms[run.at].foes.length = 1
-  Object.assign(run.rooms[run.at].foes[0], { x: 60 * CELL, health: 500 })
+  Object.assign(run.rooms[run.at].foes[0], {
+    x: 60 * CELL,
+    health: 500,
+  })
   return run
 }
 const stateOf = (run: Run) => pieceOf(run).state
@@ -35,6 +38,7 @@ describe("the longest fuse there is", () => {
 
   it("takes whoever stands on the rocket up", () => {
     const run = store()
+    run.rooms[run.at].foes = []
     strikeAt(run)
     setOn(run)
     const from = run.hero.y

@@ -80,7 +80,7 @@ const sleeve = (points: readonly number[]): Glass => [
 
 /** A pork pie in the hat of an office that nobody gave it. */
 export const crumbailiff: FoeGlass = {
-  scale: 0.6,
+  scale: 0.82,
   parts: {
     farFoot: { at: [-26, 0], glass: foot },
     nearFoot: { at: [14, 0], glass: foot },
@@ -90,7 +90,10 @@ export const crumbailiff: FoeGlass = {
       hops: 0.3,
       glass: [
         {
-          points: [-56, -72, -50, -8, -34, 4, 0, 7, 34, 4, 50, -8, 56, -72],
+          points: [
+            -54, -74, -66, -44, -58, -12, -36, 4, 0, 8, 36, 4, 58, -12, 66, -44,
+            54, -74,
+          ],
           colors: [CRUST],
           light: 1.04,
           painted: {
@@ -304,7 +307,7 @@ export const crumbailiff: FoeGlass = {
   },
   stirs({ foe: { mood, attack, moodSteps }, time, walked }) {
     const isLost = attack === "lost"
-    const step = Math.sin(walked / (isLost ? 9 : 8))
+    const step = Math.sin(walked / (isLost ? 12 : 13))
     const sway = Math.sin(time * 0.06)
     const isCalm = mood === "idle"
     const wail = isLost ? Math.sin(moodSteps * 0.5) : 0

@@ -41,7 +41,7 @@ export type Foe = Body & {
   mood: Mood
   /** For how many steps it has been in this mood. */
   moodSteps: number
-  /** How often it has struck: see `isEager` and `lastAct`. */
+  /** How often it has struck: see `isEager`. */
   strikes: number
   /** Which attack its mood belongs to, if it has more than one. */
   attack: string
@@ -249,10 +249,10 @@ export type FoeKind = Readonly<{
    * first to come along.
    */
   bestWith?: readonly FoeName[]
-  /** It strikes from afar, so it rather comes along on a ledge over the others. */
-  perches?: boolean
   /** Whether it can be fought where its feet are here. Everywhere, if nothing is said. */
   fits?: (grid: Grid, x: number, y: number) => boolean
+  /** They come so many at a time, and don't take turns: see `swarm.ts`. */
+  swarm?: number
   /** What it falls apart into. The room isn't clear until these fall too. */
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */
@@ -274,11 +274,6 @@ export type FoeKind = Readonly<{
   softness?: (foe: Foe) => number
   /** How a lord lies open now, if it does: see `opening.ts`. */
   opening?: (foe: Foe, run: Run) => Opening | null
-  /**
-   * What it lets go of as it falls, if it has never struck, so that it has done what it
-   * is there for. It has to be seen coming, as an attack is. A champion has its trick.
-   */
-  lastAct?: (foe: Foe, run: Run) => void
   /**
    * No blow stops its very first wind-up, though each hurts it. Later ones do stop it.
    * Only for a few: that a blow breaks off an attack is what most heroes live by.

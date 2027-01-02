@@ -10,7 +10,7 @@ import { leaveReward } from "./champions/crown"
 import { flinch } from "./champions/scorn"
 import { colorCastle, colorRoom } from "./color"
 import { softenByCraft } from "./craft"
-import { claimShots, fellerBy, foeBehind } from "./feller"
+import { fellerBy, foeBehind } from "./feller"
 import { isCrit } from "./finds/crits"
 import { findOf } from "./finds/index"
 import { gainOf } from "./finds/themes"
@@ -257,10 +257,6 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
   }
   if (kneels(run, foe)) return
   if (hasLastWord(run, foe)) return
-  if (!foe.reign && !foe.isCopy && !foe.isAsleep && foe.strikes === 0) {
-    kindOf(foe.kind).lastAct?.(foe, run)
-    claimShots(run, [foe])
-  }
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]

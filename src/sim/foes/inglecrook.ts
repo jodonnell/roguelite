@@ -6,7 +6,7 @@ import {
   moveBody,
   overlaps,
 } from "@/src/sim/body"
-import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
+import { CELL, ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
 import { type Shot, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -16,9 +16,9 @@ const NOTICES = 10 * CELL
 const NOTICES_ABOVE = 2.5 * CELL
 /** From further away than this it comes nearer. */
 const NEAR = 6 * CELL
-const SHUFFLE_SPEED = 1.3
+const SHUFFLE_SPEED = 0.9
 const IDLE_STEPS = 54
-const WINDUP_STEPS = 48
+const WINDUP_STEPS = 56
 const DRAW_STEPS = 130
 /** Its draught needs so long to be at its strongest. */
 const RISING_STEPS = 24
@@ -29,7 +29,7 @@ const COUGHING = ["slammed", "choked"]
 
 /** The draught reaches so far ahead of it, and so high. */
 export const REACH = 10 * CELL
-export const DRAUGHT_HEIGHT = 3 * CELL
+export const DRAUGHT_HEIGHT = 3.5 * CELL
 /** How fast it draws what weighs 1. The slowest hero is faster. */
 const DRAWS = 4.4
 /** From this weight on, nothing moves a foe. */
@@ -38,7 +38,7 @@ const SHOTS_SPEED = 11
 const SHOTS_TURN = 0.16
 
 /** Its mouth, before its body. */
-const MOUTH = { reach: 26, from: 14, to: 74 }
+const MOUTH = { reach: 40, from: 12, to: 110 }
 const BURNS = 15
 /** And so long it takes to draw it in again. */
 const MOUTH_IN = 12
@@ -93,6 +93,11 @@ const lure = (foe: Foe, shot: Shot) => {
   shot.vy += ((y / distance) * SHOTS_SPEED - shot.vy) * SHOTS_TURN
 }
 
+/** There is to be air over it for who jumps at it. */
+const AIR = 4.5 * CELL
+const fits = (grid: Grid, x: number, y: number) =>
+  y - ceilingAbove(grid, x, y - CELL) >= AIR
+
 const isLoose = ({ isFriendly, isDown, waits, vx, vy }: Shot) =>
   !isFriendly && !isDown && !waits && (vx !== 0 || vy !== 0)
 
@@ -141,22 +146,23 @@ const inhale = (foe: Foe, run: Run): boolean => {
 }
 
 /**
- * An old stove with a crooked pipe. It opens its door and draws in the whole kitchen:
- * heroes, foes, coins and whatever flies. Run from it, get behind it, let it choke on
- * what others throw, or go along and slam its door.
+ * An old stove that fills a doorway, and hardly moves. It opens its door and draws in the
+ * whole kitchen: heroes, foes, coins and whatever flies. Hit it as soon as it is open, and
+ * the door slams in its face. Or let it choke on what others throw.
  */
 export const inglecrook: FoeKind = {
   name: "Inglecrook",
   mark: "I",
-  width: 84,
-  height: 118,
-  health: 44,
+  width: 176,
+  height: 220,
+  health: 64,
+  fits,
   // It is cast iron: no blow moves it, or stops it.
   weight: 5,
   touch: BURNS,
   gold: 14,
   // One that throws what it chokes on, and one that is light.
-  goesWith: ["sloshpot", "biter"],
+  goesWith: ["sloshpot", "yolkel"],
   bestWith: ["sloshpot"],
   softness: ({ mood, attack }) =>
     mood === "rest" && COUGHING.includes(attack) ? 2 : 1,

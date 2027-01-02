@@ -12,6 +12,7 @@ import { readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
 import { newRun } from "./play"
+import { crowdOf } from "@/test/sim/crowd"
 
 const runs = Array.from({ length: 60 }, (_, seed) => newRun({ seed }))
 
@@ -32,7 +33,8 @@ const placesWith = (fits: (away: number, run: Run) => boolean): Place[] =>
     ),
   )
 const more = ({ run, at }: Place) =>
-  run.rooms[at].foes.length - drawnIn(run.castle.rooms[at].template)
+  crowdOf(run.rooms[at].foes.map(({ kind }) => kind)) -
+  drawnIn(run.castle.rooms[at].template)
 const mean = (values: readonly number[]) =>
   values.reduce((a, b) => a + b, 0) / values.length
 const bossAway = (run: Run) => run.castle.rooms[run.castle.boss].away
@@ -131,57 +133,6 @@ describe("the rooms further from the start", () => {
     }
     const count = far.filter(pairsIn).length
     expect(count / far.length).toBeGreaterThan(0.6)
-  })
-})
-
-describe("whoever spits from afar", () => {
-  const HALL = `
-################################
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#..............................#
-#.........-----..------........#
-#..............................#
-#...............c..............#
-################################
-################################
-################################
-################################
-`
-  /** The heights that come along with a charger in the middle of a hall. */
-  const comersIn = (picture: string) =>
-    Array.from({ length: 40 }, (_, seed) => {
-      const plan = readPicture({ picture })
-      const room = createRoom(plan, [], 0)
-      room.boldness = 1
-      const at = { away: 3, gone: MANY_GONE, isCrowded: false }
-      addCompany({ random: seedRandom(seed) }, room, plan, at)
-      return { home: room.foes[0], others: room.foes.slice(1) }
-    }).flatMap(({ home, others }) =>
-      others
-        .filter(({ kind }) => kind === "sloshpot")
-        .map(({ y }) => home.y - y),
-    )
-
-  it("stands over the others, where one jump gets to it", () => {
-    const heights = comersIn(HALL)
-    expect(heights.length).toBeGreaterThan(10)
-    const over = heights.filter((high) => high > 0)
-    expect(over.length).toBeGreaterThan(heights.length / 2)
-    expect(Math.max(...heights)).toBeLessThanOrEqual(3 * CELL)
-  })
-
-  it("stands beside them if there is no ledge", () => {
-    const heights = comersIn(HALL.replaceAll("-", "."))
-    expect(heights.length).toBeGreaterThan(10)
-    expect(new Set(heights)).toEqual(new Set([0]))
   })
 })
 

@@ -41,11 +41,15 @@ export const landsApart = (boldness = 0) =>
 /** Two that do something together have one turn between them. */
 const isFollower = ({ bond }: Foe) => !!bond && !bond.isLead
 
-/** A boss does as it likes, and a foe that harms nobody needs no turn. */
+/** A boss does as it likes, a swarm goes all at once, and who harms nobody needs no turn. */
 const isFree = ({ kind, attack, isTied }: Foe) => {
-  const { isBoss, helps } = kindOf(kind)
+  const { isBoss, helps, swarm } = kindOf(kind)
   return (
-    !!isTied || !!isBoss || isHunter({ kind }) || (!!helps && attack === "")
+    !!isTied ||
+    !!isBoss ||
+    !!swarm ||
+    isHunter({ kind }) ||
+    (!!helps && attack === "")
   )
 }
 

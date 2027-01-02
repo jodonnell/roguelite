@@ -6,18 +6,7 @@ import type { FoeVoice } from "./voice"
  * faster and faster.
  */
 export const puddlewick: Partial<FoeVoice> = {
-  windup(synth, attack) {
-    if (attack === "round") {
-      // This one boils up instead of sinking.
-      const rise = { attack: 0.5, hold: 0.06, length: 0.14, loud: 0.22 }
-      const wobble = { rate: 9, depth: 16 }
-      tone(synth, { type: "triangle", from: 140, to: 420, wobble, ...rise })
-      for (let i = 0; i < 9; i += 1) {
-        const bubble = { after: i * 0.075, length: 0.04, loud: 0.12 + i * 0.01 }
-        tone(synth, { from: vary(300 + i * 50, 0.08), to: 900, ...bubble })
-      }
-      return
-    }
+  windup(synth) {
     const wobble = { rate: 5.5, depth: 11 }
     const sag = { attack: 0.12, hold: 0.36, length: 0.18, loud: 0.2 }
     tone(synth, { type: "triangle", from: 350, to: 135, wobble, ...sag })

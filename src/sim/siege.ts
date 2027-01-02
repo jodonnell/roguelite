@@ -145,7 +145,9 @@ const drawGuests = (
   almanac: Almanac,
 ) => {
   const guests = guestsOf(room, almanac)
-  return Array.from({ length: count }, () => pick(keeper, guests))
+  return Array.from({ length: count }, () => pick(keeper, guests)).flatMap(
+    (kind) => Array.from({ length: kindOf(kind).swarm ?? 1 }, () => kind),
+  )
 }
 
 const gatesOf = (plan: Plan, exits: InCastle["exits"]) =>

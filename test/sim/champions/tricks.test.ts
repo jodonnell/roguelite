@@ -295,7 +295,8 @@ describe("Nanny Drip", () => {
     run.hero.safeSteps = 1e6
     playUntil(run, () => looks(run).join() === "puddle,puddle,puddle")
     for (const { y } of run.shots) expect(y).toBe(foe.y)
-    playUntil(run, () => run.shots.length === 0)
+    const burning = [...run.shots]
+    playUntil(run, () => !run.shots.some((shot) => burning.includes(shot)))
   })
 
   it("burns nothing with a drop that is cut", () => {

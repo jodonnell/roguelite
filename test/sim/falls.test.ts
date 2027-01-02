@@ -117,7 +117,7 @@ describe("the edge of a roof", () => {
 
   it("is one a blow can throw somebody over", () => {
     const run = roofs()
-    const foe = createFoe("sloshpot", 50, EDGE - 10, 7 * CELL)
+    const foe = createFoe("slipsmith", 50, EDGE - 10, 7 * CELL)
     here(run).foes.push(foe)
     run.hero.x = EDGE - 110
     hurtFoe(run, foe, 1, 1, { push: 1 })

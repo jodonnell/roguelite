@@ -11,37 +11,37 @@ import {
 } from "./foe"
 
 const NOTICES = 12 * CELL
-const TODDLE_SPEED = 1.8
-/** It admires heroes from so far away, and comes no closer. */
-const RESPECT = 3.5 * CELL
-/** Whoever comes closer than this makes it take a step back. */
-const TOO_NEAR = 2.4 * CELL
+const TODDLE_SPEED = 3.2
+/** They admire heroes from so far away, each from a place of its own behind the last. */
+const RESPECT = 2.6 * CELL
+const IN_A_ROW = 0.75 * CELL
+const ROW = 4
+/** So near to its place it stands still. */
+const THERE = 10
 const IDLE_STEPS = 16
 const WINDUP_STEPS = 44
-const REST_STEPS = 78
-const UP = 23
-const MOST_ACROSS = 14
+const REST_STEPS = 64
+const UP = 17
+const MOST_ACROSS = 17
 /** So long it is in the air, if it lands as high as it began. */
 const FLIGHT_STEPS = Math.round((2 * UP) / FOE_GRAVITY)
-const TRAMPLES = 22
-/** It has cracked as far as it can. */
-const MOST_CRACKS = 3
-const SOFTER = 0.5
+const TRAMPLES = 9
 
 const hasJumped = ({ events }: Run) =>
   events.some(({ type }) => type === "jump" || type === "airJump")
 
-/** Keeps the distance that a great admirer should. */
+/** They stand in a row, like chicks behind a hen that runs away from them. */
 const admire = (foe: Foe, run: Run) => {
   const { x, distance } = wayToHero(foe, run)
   foe.vx = 0
   if (distance > NOTICES) return
   turnToHero(foe, run)
+  const left = Math.abs(x) - RESPECT - (foe.id % ROW) * IN_A_ROW
+  if (Math.abs(left) < THERE) return
   const away: Direction = foe.facing > 0 ? -1 : 1
-  const way =
-    Math.abs(x) > RESPECT ? foe.facing : Math.abs(x) < TOO_NEAR ? away : 0
+  const way = left > 0 ? foe.facing : away
   const { grid } = run.rooms[run.at]
-  if (way !== 0 && !isLedgeAhead(foe, grid, way)) foe.vx = way * TODDLE_SPEED
+  if (!isLedgeAhead(foe, grid, way)) foe.vx = way * TODDLE_SPEED
 }
 
 /**
@@ -67,23 +67,22 @@ const fly = (foe: Foe, { hero }: Run) => {
 }
 
 /**
- * An egg in its cup that wants to be a hero, and does what heroes do: when one jumps,
- * it jumps too, to where that one came down. Don't be there any more. Have others be
- * there. Each landing cracks it, and it gets softer.
+ * Little eggs that want to be heroes, and never come alone. When one jumps, all of them
+ * jump too, to where that one came down. Stay on the floor, and sweep them up.
  */
 export const yolkel: FoeKind = {
   name: "Yolkel",
   mark: "Y",
-  width: 62,
-  height: 96,
-  health: 34,
-  weight: 1.3,
-  touch: 14,
-  gold: 10,
-  // They make heroes jump, and get what comes of it.
+  width: 42,
+  height: 50,
+  health: 8,
+  weight: 0.6,
+  touch: 7,
+  gold: 3,
+  swarm: 4,
+  // They make heroes jump.
   goesWith: ["candleback", "puddlewick"],
   bestWith: ["candleback"],
-  softness: ({ cracks }) => 1 + SOFTER * cracks,
   tramples: (foe) =>
     foe.mood === "strike" && foe.vy > 0
       ? { box: boxOf(foe), damage: TRAMPLES }
@@ -99,13 +98,12 @@ export const yolkel: FoeKind = {
       case "windup":
         foe.vx = 0
         turnToHero(foe, run)
-        if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
+        // One after the other, as corn pops.
+        if (foe.moodSteps >= WINDUP_STEPS + (foe.id % ROW) * 4)
+          setMood(foe, "strike")
         break
       case "strike":
         if (!fly(foe, run)) break
-        foe.cracks = Math.min(MOST_CRACKS, foe.cracks + 1)
-        // It is told by its attack, so that it can be drawn.
-        foe.attack = String(foe.cracks)
         run.events.push({
           type: "antic",
           foe: "yolkel",

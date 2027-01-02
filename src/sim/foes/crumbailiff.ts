@@ -1,21 +1,20 @@
 import type { Direction } from "@/src/sim/body"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
-import { launch } from "@/src/sim/shots"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 
 /** Its mat goes so far to both sides of its crumb, if the floor does. */
-const MAT_REACH = 4 * CELL
+const MAT_REACH = 4.5 * CELL
 const STANDS_OVER_MAT = 2 * CELL
 /** From here on it comes nearer, to look at whoever is there. */
 const NOTICES = 11 * CELL
-const PACE_SPEED = 2.6
+const PACE_SPEED = 2.2
 const HOME_SPEED = 5.5
 /** It keeps this far from who is on its mat, and from the edges of it. */
-const NEAR = 1.9 * CELL
+const NEAR = 2.3 * CELL
 /** And this far from who is beside it, out of reach of a sword. */
-const FAR = 3.7 * CELL
+const FAR = 4 * CELL
 const FROM_EDGE = 0.7 * CELL
 const IDLE_STEPS = 30
 const WINDUP_STEPS = 46
@@ -23,10 +22,10 @@ const REST_STEPS = 46
 /** It comes home at least this far before it is itself again. */
 const HOME_AGAIN = 0.4 * CELL
 
-export const PIN_SIZE = 46
+export const PIN_SIZE = 50
 const PIN_SPEED = 7.8
 /** The pin is this far before it when it lets go. */
-const PIN_FROM = 62
+const PIN_FROM = 84
 
 type Mat = Readonly<{ left: number; right: number }>
 
@@ -79,48 +78,24 @@ const roll = (foe: Foe, grid: Grid, mat: Mat): boolean => {
   return gone >= 2 * way
 }
 
-/** As it falls, the pin slips out of its hands, and lies there for so long. */
-const LOOSE_STEPS = 44
-const LOOSE_DAMAGE = 13
-const LOOSE_FOR = 137
-
-/** Then that rolls at the hero, over the edge of the mat and on. */
-const letSlip = (foe: Foe, run: Run) => {
-  if (foe.attack === "lost") return
-  const way = run.hero.x < foe.x ? -1 : 1
-  launch(run, {
-    look: "pin",
-    size: PIN_SIZE,
-    damage: LOOSE_DAMAGE,
-    gravity: 0,
-    x: foe.x,
-    y: matAt(foe, run.rooms[run.at].grid, foe.x),
-    vx: way * PIN_SPEED,
-    vy: 0,
-    waits: LOOSE_STEPS,
-    lasts: LOOSE_FOR,
-  })
-}
-
 /**
- * A pork pie that guards a crumb. It cares for nobody but who stands on its mat, and
- * rolls its pin at them: to the edge, and back again. Jump in behind it, and throw it
- * off: without its mat it is lost. Felled with the pin in its hands, it lets that slip.
+ * A pork pie, as round as it is high, that guards a crumb. It cares for nobody but who
+ * stands on its mat, and rolls its pin at them: to the edge, and back again. Jump that, and
+ * hit it while its hands are empty. Thrown off its mat, it is lost.
  */
 export const crumbailiff: FoeKind = {
   name: "Crumbailiff",
   mark: "r",
-  width: 88,
-  height: 84,
-  health: 38,
+  width: 128,
+  height: 120,
+  health: 42,
   weight: 1.1,
   touch: 15,
   gold: 12,
   // They make heroes go where they shouldn't.
-  goesWith: ["sloshpot", "biter"],
+  goesWith: ["sloshpot", "candleback"],
   // It bowls with that one: see `pairs/skittles.ts`.
   bestWith: ["sloshpot"],
-  lastAct: letSlip,
   parts: ({ mood, attack, aimX, aimY }) =>
     mood === "strike" && attack === "roll"
       ? [

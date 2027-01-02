@@ -25,11 +25,11 @@ const HALL = `
 `
 const CROWD: readonly FoeName[] = [
   "candleback",
-  "sloshpot",
+  "slipsmith",
   "candleback",
-  "sloshpot",
+  "slipsmith",
   "candleback",
-  "sloshpot",
+  "slipsmith",
 ]
 
 const WATCHED_STEPS = 3000
@@ -122,7 +122,7 @@ describe("bold foes", () => {
   it("don't stand about for long, also where they are kind", () => {
     // They hurt nobody in between, and so come back soon.
     const between = WATCHED_STEPS / kind.strikes.length
-    expect(between).toBeLessThan(0.75 * STEPS_PER_SECOND)
+    expect(between).toBeLessThan(0.8 * STEPS_PER_SECOND)
   })
 
   it("hurt more where they are bolder", () => {

@@ -353,7 +353,7 @@ describe("where they are", () => {
   it("only tells of an heir who has fallen", () => {
     const last = { name: "Odo", felledBy: BITTEN }
     const isTold = (hasWon: boolean) =>
-      Array.from({ length: 12 }, (_, seed) =>
+      Array.from({ length: 40 }, (_, seed) =>
         newRun({ seed, part: 4, lore: loreOf(), left: { hasWon, last } }),
       ).some((run) => kindsIn(run).includes("fullStop"))
     expect(isTold(false)).toBe(true)
