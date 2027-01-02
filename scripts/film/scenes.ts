@@ -51,6 +51,7 @@ import { lordIdeaFilms } from "./lordIdeas"
 import { lordFilms } from "./lords"
 import { lowSecretScenes } from "./lowSecrets"
 import { luckyFilms } from "./luckyOne"
+import { lumbagoFilms } from "./lumbago"
 import { magpieFilms } from "./magpie"
 import { meetFilms } from "./meets"
 import { mendFilms } from "./mends"
@@ -126,6 +127,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...fullFights,
   ...armsFilms,
   ...bellFilms,
+  ...lumbagoFilms,
   ...magpieFilms,
   ...underRoofFilms,
   ...firstHourFilms,
