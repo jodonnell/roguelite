@@ -1,28 +1,32 @@
 import { sinOf } from "@/src/sim/angles"
 import { CELL } from "@/src/sim/grid"
-import { type Foe, type FoeKind, type Part, setMood, turnToHero } from "./foe"
+import { type Foe, type FoeKind, type Part, setMood } from "./foe"
 import { isDown, lieOn, restedFor, stayDown } from "./liesOn"
 import {
   dive,
   DOWNED,
+  flingUp,
   hang,
   hasRoomToDive,
   letGo,
   liftOff,
+  rearUp,
   sinkDown,
   strikeDown,
   type Swoop,
+  tumble,
 } from "./swoop"
 
 const WIDTH = 190
 const SWOOP: Swoop = {
   aside: 370,
-  above: 330,
-  hoverSpeed: 6,
-  acceleration: 0.13,
-  least: 200,
-  most: 620,
-  waits: 16,
+  above: 380,
+  hoverSpeed: 8,
+  acceleration: 0.16,
+  rearSpeed: 9,
+  least: 100,
+  most: 690,
+  waits: 8,
   speed: 20,
   gathers: 7,
   beyond: 1.6 * CELL,
@@ -32,11 +36,10 @@ const SWOOP: Swoop = {
  * In which step of its wind-up it does what: it has seen some dirt, throws its brushes up
  * and back, and holds them there with its mouth wide open. Then it tips over.
  */
-export const WINDUP = { rears: 8, holds: 30, tips: 50, goes: 62 } as const
-const REARS_UP = 3.4
+export const WINDUP = { rears: 6, holds: 26, tips: 44, goes: 55 } as const
 /** It sits there, empty, and coughs. Once it is struck down it takes longer. */
-export const SITS = 74
-export const SITS_DOWNED = 104
+const SITS = 74
+const SITS_DOWNED = 104
 /** So long before it goes up again it beats its brushes. */
 export const LIFTS = 16
 const SINKS = 9
@@ -45,7 +48,7 @@ const SINKS = 9
 const SPREADS = {
   idle: { aside: 54, up: 126, down: 20 },
   windup: { aside: 90, up: 150, down: 26 },
-  strike: { aside: 60, up: 98, down: 34 },
+  strike: { aside: 60, up: 98, down: 50 },
   rest: { aside: 72, up: 98, down: 0 },
 } as const
 
@@ -73,13 +76,13 @@ export const dustpanic: FoeKind = {
   mark: "+",
   width: WIDTH,
   height: 104,
-  health: 30,
+  health: 34,
   weight: 1,
-  touch: 17,
+  touch: 13,
   flies: true,
   gold: 9,
   oneAtATime: true,
-  enough: 2,
+  enough: 1,
   // Those that one looks down at, while it is up there.
   goesWith: ["candleback", "sloshpot", "yolkel", "lumbago", "leaflet"],
   parts: brushesOf,
@@ -88,7 +91,10 @@ export const dustpanic: FoeKind = {
     mood === "strike" || attack === DOWNED ? 1.5 : 1,
   onHit: stayDown,
   feels(foe, run, { direction }) {
-    if (!strikeDown(foe, direction)) return
+    if (!strikeDown(foe, direction)) {
+      flingUp(foe)
+      return
+    }
     const { x, y, height } = foe
     const at = { x, y: y - height / 2 }
     run.events.push({ type: "antic", foe: "dustpanic", what: "downed", ...at })
@@ -101,12 +107,10 @@ export const dustpanic: FoeKind = {
         hang(foe, run, SWOOP, sinOf(foe.moodSteps / 16) * 30)
         break
       case "windup": {
-        turnToHero(foe, run)
-        const isRearing =
-          foe.moodSteps > WINDUP.rears && foe.moodSteps < WINDUP.holds
-        foe.vx += ((isRearing ? -foe.facing * 2.4 : 0) - foe.vx) * 0.25
-        foe.vy += ((isRearing ? -REARS_UP : 0) - foe.vy) * 0.25
-        if (foe.moodSteps >= WINDUP.goes) letGo(foe, run, SWOOP)
+        const { rears, holds, goes } = WINDUP
+        const isRising = foe.moodSteps > rears && foe.moodSteps < holds
+        rearUp(foe, run, SWOOP, isRising)
+        if (foe.moodSteps >= goes) letGo(foe, run, SWOOP)
         break
       }
       case "strike":
@@ -114,7 +118,8 @@ export const dustpanic: FoeKind = {
         break
       case "rest": {
         const isDowned = foe.attack === DOWNED
-        sinkDown(foe, SWOOP, isDowned ? SINKS * 2 : SINKS)
+        if (isDowned) tumble(foe, SWOOP)
+        else sinkDown(foe, SWOOP, SINKS)
         const sits = isDowned ? SITS_DOWNED : SITS
         liftOff(foe, sits - foe.moodSteps)
         if (foe.moodSteps < sits) break

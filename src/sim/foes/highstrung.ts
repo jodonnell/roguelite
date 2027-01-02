@@ -1,29 +1,33 @@
 import { sinOf } from "@/src/sim/angles"
 import { CELL } from "@/src/sim/grid"
-import { type Foe, type FoeKind, type Part, setMood, turnToHero } from "./foe"
+import { type Foe, type FoeKind, type Part, setMood } from "./foe"
 import { isDown, lieOn, restedFor, stayDown } from "./liesOn"
 import {
   dive,
   DOWNED,
+  flingUp,
   hang,
   hasRoomToDive,
   letGo,
   liftOff,
+  rearUp,
   sinkDown,
   strikeDown,
   type Swoop,
+  tumble,
 } from "./swoop"
 
 const WIDTH = 156
 const HEIGHT = 124
 const SWOOP: Swoop = {
-  aside: 430,
-  above: 340,
-  hoverSpeed: 6.6,
-  acceleration: 0.09,
-  least: 230,
-  most: 680,
-  waits: 14,
+  aside: 420,
+  above: 385,
+  hoverSpeed: 8.5,
+  acceleration: 0.14,
+  rearSpeed: 9,
+  least: 110,
+  most: 700,
+  waits: 8,
   speed: 23,
   gathers: 9,
   beyond: 1.8 * CELL,
@@ -33,7 +37,7 @@ const SWOOP: Swoop = {
  * In which step of its wind-up it does what: it feels a tug at the string that isn't there,
  * lets the wind take it up and back, and stands there taut. Then it folds itself narrow.
  */
-export const WINDUP = { tugs: 9, taut: 34, folds: 54, goes: 66 } as const
+export const WINDUP = { tugs: 8, taut: 28, folds: 46, goes: 58 } as const
 /** In this part of its rest the wind has left it, and it floats down like a leaf. */
 export const FLOATS = 22
 const LIES = 88
@@ -46,7 +50,7 @@ const SINKS = 8
 const SPREADS = {
   idle: { aside: 60, up: 84, down: 90 },
   windup: { aside: 84, up: 112, down: 120 },
-  strike: { aside: 124, up: 116, down: 6 },
+  strike: { aside: 124, up: 122, down: 30 },
   rest: { aside: 84, up: 112, down: 0 },
 } as const
 
@@ -74,7 +78,7 @@ export const highstrung: FoeKind = {
   mark: "!",
   width: WIDTH,
   height: HEIGHT,
-  health: 32,
+  health: 44,
   weight: 0.9,
   touch: 18,
   flies: true,
@@ -99,7 +103,10 @@ export const highstrung: FoeKind = {
     mood === "strike" || attack === DOWNED ? 1.5 : 1,
   onHit: stayDown,
   feels(foe, run, { direction }) {
-    if (!strikeDown(foe, direction)) return
+    if (!strikeDown(foe, direction)) {
+      flingUp(foe)
+      return
+    }
     const { x, y, height } = foe
     const at = { x, y: y - height / 2 }
     run.events.push({ type: "antic", foe: "highstrung", what: "downed", ...at })
@@ -116,12 +123,10 @@ export const highstrung: FoeKind = {
         break
       }
       case "windup": {
-        turnToHero(foe, run)
-        const isRising =
-          foe.moodSteps > WINDUP.tugs && foe.moodSteps < WINDUP.taut
-        foe.vx += ((isRising ? -foe.facing * 3 : 0) - foe.vx) * 0.2
-        foe.vy += ((isRising ? -2.8 : 0) - foe.vy) * 0.2
-        if (foe.moodSteps >= WINDUP.goes) letGo(foe, run, SWOOP)
+        const { tugs, taut, goes } = WINDUP
+        const isRising = foe.moodSteps > tugs && foe.moodSteps < taut
+        rearUp(foe, run, SWOOP, isRising)
+        if (foe.moodSteps >= goes) letGo(foe, run, SWOOP)
         break
       }
       case "strike":
@@ -129,7 +134,8 @@ export const highstrung: FoeKind = {
         break
       case "rest": {
         const isDowned = foe.attack === DOWNED
-        sinkDown(foe, SWOOP, isDowned ? SINKS * 2 : SINKS)
+        if (isDowned) tumble(foe, SWOOP)
+        else sinkDown(foe, SWOOP, SINKS)
         const lies = isDowned ? LIES_DOWNED : LIES
         liftOff(foe, lies - foe.moodSteps)
         if (foe.moodSteps < lies) break

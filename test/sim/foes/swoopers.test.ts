@@ -25,6 +25,11 @@ const ROOM = `
 #.........@....................#
 ################################
 `
+const WIDE = `
+##################################
+${`#${".".repeat(32)}#\n`.repeat(9)}#.@...........................F...#
+##################################
+`
 /** What a hero can strike that stands on the floor. */
 const IN_REACH = 2 * CELL
 
@@ -145,6 +150,19 @@ describe.each(swoopers)("the %s", (name) => {
     expect(run.hero.health).toBe(run.stats.health)
   })
 
+  it("tumbles far away from a blow that meets its dive", () => {
+    const run = begin()
+    until(run, "strike")
+    const foe = foeOf(run)
+    foe.health = 1e5
+    playUntil(run, () => Math.abs(foe.x - run.hero.x) < 3 * CELL)
+    const { x } = foe
+    const way = Math.sign(x - run.hero.x) as 1 | -1
+    hurtFoe(run, foe, 5, way, { kind: "swing" })
+    play(run, {}, 50)
+    expect((foe.x - x) * way).toBeGreaterThan(1.5 * CELL)
+  })
+
   it("is not struck out of the air by what only stings", () => {
     const run = begin()
     until(run, "strike")
@@ -152,6 +170,51 @@ describe.each(swoopers)("the %s", (name) => {
     foe.health = 1e5
     hurtFoe(run, foe, 1, 1, { isLight: true })
     expect(foe.mood).toBe("strike")
+  })
+
+  const HIGH = ROOM.replace("F", ".").replace("@..........", "@......F...")
+
+  it("hangs high already before a hero is near", () => {
+    const run = runIn(WIDE.replace("F", foes[name].mark))
+    const foe = foeOf(run)
+    play(run, {}, 90)
+    expect(foe.mood).toBe("idle")
+    expect(foe.homeY - foe.y).toBeGreaterThan(3 * CELL)
+  })
+
+  it("is thrown up and away by a blow up there, and dives soon after", () => {
+    const run = runIn(HIGH.replace("F", foes[name].mark))
+    const foe = foeOf(run)
+    const { hero } = run
+    hero.safeSteps = 1e5
+    foe.health = 1e5
+    foe.y = hero.y - 3 * CELL
+    hurtFoe(run, foe, 5, 1, { kind: "swing" })
+    const { y } = foe
+    play(run, {}, 24)
+    expect(y - foe.y).toBeGreaterThan(CELL)
+    playUntil(run, () => foe.mood === "windup", {}, 60)
+  })
+
+  it("dives even if the hero stays right under it", () => {
+    const run = begin()
+    const foe = foeOf(run)
+    run.hero.safeSteps = 1e5
+    playUntil(run, () => {
+      if (foe.mood === "idle") run.hero.x = foe.x
+      return foe.mood === "strike"
+    })
+  })
+
+  it("doesn't lose its breath while it winds up", () => {
+    const run = begin()
+    run.hero.safeSteps = 1e5
+    until(run, "windup")
+    const foe = foeOf(run)
+    play(run, {}, 20)
+    run.hero.x = foe.x
+    playUntil(run, () => foe.mood === "strike", { right: true })
+    expect(foe.panted).toBe(0)
   })
 
   it("isn't lost on its way when a wall stops it", () => {
