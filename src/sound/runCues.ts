@@ -1,5 +1,5 @@
 import { clamp } from "@/src/sim/between"
-import { createBlows, oomph } from "@/src/session/oomph"
+import { type Blow, createBlows, oomph } from "@/src/session/oomph"
 import type { GameEvent } from "@/src/sim/events"
 import { COMES_BACK, WARNS_FOR } from "@/src/sim/candles/backtalker"
 import { type FoeName, foes } from "@/src/sim/foes"
@@ -105,6 +105,22 @@ const guardAt = ({ x, y }: { x: number; y: number }, run: Run): FoeName => {
   return nearest?.kind ?? "buttress"
 }
 
+const LIGHT_HEFT = 0.15
+/** As heavy as this is what isn't a blow of the hero's own, if it harms as much as one. */
+const LIKE_A_BLOW = 0.4
+
+/** By what it does to this hero's foes, and not by numbers, which grow with the castle. */
+const heftOf = (
+  hit: Extract<GameEvent, { type: "foeHit" }>,
+  { stats }: Run,
+  blow: Blow | null,
+) => {
+  if (hit.isLight) return LIGHT_HEFT
+  if (hit.isCrit) return 1
+  if (blow?.foes.includes(hit.foe)) return blow.weight
+  return clamp((hit.damage / stats.damage) * LIKE_A_BLOW, LIGHT_HEFT, 1)
+}
+
 /** Whether a boss comes down from the ceiling just now. */
 const isFallingIn = ({ kind, attack, mood }: Foe) =>
   "fallsIn" in foes[kind] && attack === "" && mood === "idle"
@@ -145,7 +161,12 @@ export const createRunListener = () => {
     return [swingOf(run, 0)]
   }
 
-  const ofEvent = (event: GameEvent, run: Run, before: Seen): Cue => {
+  const ofEvent = (
+    event: GameEvent,
+    run: Run,
+    before: Seen,
+    blow: Blow | null,
+  ): Cue => {
     const side = sideIn(run, event.x)
     const { heir } = run
     switch (event.type) {
@@ -164,6 +185,7 @@ export const createRunListener = () => {
           side,
           foe,
           damage: event.damage,
+          heft: heftOf(event, run, blow),
           ...(event.isCrit && { isCrit: true }),
           ...(event.isBorne && { isBorne: true }),
           ...((event.isDull || event.isMuffled) && { isDull: true }),
@@ -354,6 +376,7 @@ export const createRunListener = () => {
     const side = sideIn(run, run.hero.x)
     // First of all, as a foe that is broken off may begin something new.
     const cues = ofHushed(run, before)
+    const blow = blowIn(run)
     const torn = ofTorn(run)
     if (torn.length > 0) cues.push({ type: "hush", side: 0, voices: torn })
     for (const event of run.events) {
@@ -365,11 +388,10 @@ export const createRunListener = () => {
         isHeldBack = true
         continue
       }
-      cues.push(ofEvent(event, run, before))
+      cues.push(ofEvent(event, run, before, blow))
       if (isRefused(event, run)) cues.push({ type: "noWayDown", side })
     }
-    const blow = oomph() > 0 ? blowIn(run) : null
-    if (blow && (blow.isLarge || blow.isLast || blow.isGong)) {
+    if (oomph() > 0 && blow && (blow.isLarge || blow.isLast || blow.isGong)) {
       const what = blow.isGong ? "gong" : blow.isLast ? "last" : "large"
       // It comes first, as the hit is to wait for the breath before it.
       const at = cues.findIndex(({ type }) => type === "foeHit")

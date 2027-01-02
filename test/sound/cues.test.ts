@@ -428,6 +428,25 @@ describe("what is heard of a run", () => {
     expect(heardOf("free")).toMatchObject({ hero: null })
   })
 
+  it("tells a peck from a blow, however much harm a hero does", () => {
+    const run = toRun()
+    addFoes(run, 1)
+    const heftOf = (part: number, more: object = {}) => {
+      const damage = run.stats.damage * part
+      const hit = { type: "foeHit", foe: 900, damage, direction: 1, ...more }
+      run.events = [{ ...hit, x: 0, y: 0 } as GameEvent]
+      const cue = listen(game).find(({ type }) => type === "foeHit")
+      return cue?.type === "foeHit" ? cue.heft : NaN
+    }
+    for (const damage of [5, 50]) {
+      run.stats = { ...run.stats, damage }
+      expect(heftOf(0.1)).toBeLessThan(heftOf(1))
+      expect(heftOf(1)).toBeLessThan(heftOf(3))
+      expect(heftOf(1, { isLight: true })).toBeLessThan(heftOf(1))
+      expect(heftOf(1, { isCrit: true })).toBe(1)
+    }
+  })
+
   it("tells color that grows from a room that is clear", () => {
     const run = toRun()
     addFoes(run, 2)
@@ -555,7 +574,13 @@ describe("equal cues of one step", () => {
   const bare = { weapon: null, hero: null, streak: 0 }
 
   it("are heard once, from the middle of where they are", () => {
-    const hit = { type: "foeHit", foe: "biter", damage: 5, ...bare } as const
+    const hit = {
+      type: "foeHit",
+      foe: "biter",
+      damage: 5,
+      heft: 0.4,
+      ...bare,
+    } as const
     const hits = [-1, 0, 0.4].map((side): Cue => ({ ...hit, side }))
     const jump: Cue = { type: "jump", side: 0, x: 0, y: 0 }
     const [one, ...rest] = mergeCues([...hits, jump])
@@ -573,7 +598,13 @@ describe("equal cues of one step", () => {
   })
 
   it("stay apart if they are not of the same thing", () => {
-    const hit = { type: "foeHit", side: 0, damage: 5, ...bare } as const
+    const hit = {
+      type: "foeHit",
+      side: 0,
+      damage: 5,
+      heft: 0.4,
+      ...bare,
+    } as const
     const cues: Cue[] = [
       { ...hit, foe: "biter" },
       { ...hit, foe: "sloshpot" },

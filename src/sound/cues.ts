@@ -63,6 +63,8 @@ export type Cue = Readonly<
         type: "foeHit"
         foe: FoeName
         damage: number
+        /** How heavy the blow is for this hero: 0 for a peck, and 1 for the largest. */
+        heft: number
         isCrit?: true
         /** It did little: a lord was not open to it. */
         isDull?: true
