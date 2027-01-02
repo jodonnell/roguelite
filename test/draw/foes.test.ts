@@ -35,8 +35,9 @@ describe.each(glasses)("the glass of a %s", (_, glass) => {
 
   it("moves only parts that it has", () => {
     const names = [ALL, ...parts.map(([name]) => name)]
-    for (const { pose } of Object.values(glass.poses)) {
-      expect(names).toEqual(expect.arrayContaining(Object.keys(pose)))
+    for (const { pose, next = [] } of Object.values(glass.poses)) {
+      for (const one of [pose, ...next.map((one) => one.pose)])
+        expect(names).toEqual(expect.arrayContaining(Object.keys(one)))
     }
   })
 
@@ -80,11 +81,11 @@ const isGlowing = (view: Container): boolean =>
     view.children.some(isGlowing))
 
 describe("the red glow of a foe", () => {
-  const windUp = () => {
+  const windUp = (glass: FoeGlass = foeGlasses.candleback) => {
     const run = runIn(HALL)
     const foe = createFoe("candleback", 1, 900, 960)
     run.rooms[run.at].foes = [foe]
-    const figure = createFoeFigure(foeGlasses.candleback, 1)
+    const figure = createFoeFigure(glass, 1)
     setMood(foe, "windup")
     for (let i = 0; i < 20; i += 1) figure.step(foe, false)
     figure.draw(foe, 1)
@@ -104,9 +105,50 @@ describe("the red glow of a foe", () => {
     expect(isGlowing(figure.view)).toBe(false)
   })
 
+  it("isn't there if its body tells what it is about to do", () => {
+    const { figure } = windUp({ ...foeGlasses.candleback, tells: true })
+    expect(isGlowing(figure.view)).toBe(false)
+  })
+
   it("is gone when it falls", () => {
     const { figure } = windUp()
     figure.shatter({ direction: 1 })
     expect(isGlowing(figure.view)).toBe(false)
+  })
+})
+
+describe("a pose that leads on to others", () => {
+  const GATHERS = 20
+  const DUCKS = -0.3
+  const REARS = 0.4
+  const { candleback } = foeGlasses
+  const glass: FoeGlass = {
+    ...candleback,
+    gives: 0,
+    stirs: undefined,
+    poses: {
+      ...candleback.poses,
+      windup: {
+        pose: { [ALL]: { tall: DUCKS } },
+        steps: 8,
+        next: [{ after: GATHERS, pose: { [ALL]: { tall: REARS } }, steps: 8 }],
+      },
+    },
+  }
+  const heightAfter = (steps: number) => {
+    const foe = createFoe("candleback", 1, 900, 960)
+    const figure = createFoeFigure(glass, 1)
+    setMood(foe, "windup")
+    for (foe.moodSteps = 0; foe.moodSteps < steps; foe.moodSteps += 1)
+      figure.step(foe, false)
+    figure.draw(foe, 1)
+    const { top, bottom } = figure.edges(false)
+    return bottom - top
+  }
+
+  it("goes to each of them in its time", () => {
+    const ducked = heightAfter(GATHERS - 1)
+    const reared = heightAfter(GATHERS + 12)
+    expect(reared).toBeGreaterThan(ducked * 1.5)
   })
 })

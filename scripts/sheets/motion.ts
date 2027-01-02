@@ -24,8 +24,8 @@ import { emptyHall, HALL_FLOOR } from "./runs"
  * wind-up differs in its outline from how it stands.
  */
 
-const WIDE = 232
-const HIGH = 210
+const WIDE = 400
+const HIGH = 340
 const UNDER = 34
 const WALL = "#3a4470"
 const SMALL = 0.5
@@ -40,7 +40,7 @@ const LURES = [
   { off: 0, isJumping: false, isHitting: false },
 ] as const
 type Lure = (typeof LURES)[number]
-const COLUMNS = 5
+const COLUMNS = 8
 
 type Strip = { mood: string; at: number[] }
 

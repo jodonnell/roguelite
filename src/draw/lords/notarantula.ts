@@ -5,8 +5,11 @@ export const notarantula: LordLook<"notarantula"> = {
   deeds: {
     bath: ["Bathed", "copper bath"],
     carpet: ["Rolled over", "good carpet"],
-    silver: ["Served", "best silver"],
     cat: ["Sat on", "granny's cat"],
+    all: ["Left everything", "last page"],
+    stab: ["Crossed out", "two pens"],
+    sign: ["Signed for", "signature"],
+    stamp: ["Sealed", "great seal"],
   },
   says: {
     comes: [
@@ -55,10 +58,6 @@ export const notarantula: LordLook<"notarantula"> = {
       light: 1.2,
     },
   ],
-  called: {
-    spoon: null,
-  },
-  shots: {
-    spoon: ["#dce8ff", "#ffffff", "#8a9ae0"],
-  },
+  called: {},
+  shots: {},
 }

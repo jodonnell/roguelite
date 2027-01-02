@@ -410,7 +410,6 @@ const eye = (which: 0 | 1) => {
     "rest guest": look("wide"),
     "rest hang": look("sly"),
     "rest crack": look("dazed"),
-    "rest trip": look("dazed"),
     "rest stars": look("dazed"),
   }
 }
@@ -918,21 +917,6 @@ export const tollcrab: FoeGlass = {
     "windup clapper": LEANING_BACK,
     // It has caught it, and takes aim again.
     "windup clapperAgain": { ...LEANING_BACK, steps: 22 },
-    // Over it goes, with its legs in the air, and its soft pink back for all to see.
-    "rest trip": {
-      pose: {
-        body: { y: 4, turn: -0.1, tall: -0.1 },
-        bell: { y: -2, turn: -0.2, x: -20 },
-        curl: { tall: 0.15 },
-        farStalk: { turn: -0.7 },
-        nearStalk: { turn: 0.9 },
-        frontPincer: { turn: -0.8 },
-        backPincer: { turn: 0.2 },
-        ...allLegs((i, way) => ({ turn: way * (-2.3 - i * 0.15), y: 4 })),
-      },
-      steps: 6,
-      ease: easeOut,
-    },
     "rest clapper": LOOKING_AFTER,
     "rest clapperAgain": LOOKING_AFTER,
     "rest stars": REELING,

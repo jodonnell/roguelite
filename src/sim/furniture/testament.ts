@@ -6,8 +6,8 @@ import {
   sendThing,
 } from "@/src/sim/foes/notarantulaThings"
 import {
-  canTurn,
   notaryIn,
+  pageToTurn,
   sheetBox,
   turnOver,
   willOf,
@@ -17,24 +17,27 @@ import { type FurnitureKind, tell } from "./piece"
 
 type Target = Readonly<{ box: Box; isAsked: boolean; strike: () => void }>
 
-/** All that a blow meets: what lies there or rolls by, and then the pages. */
+/** All that a blow meets: what lies there or rolls by, and then the page. */
 const targetsIn = (run: Run): Target[] => {
   const foe: Foe | undefined = notaryIn(run)
   if (!foe) return []
-  const { page, things } = willOf(foe)
+  const { things } = willOf(foe)
+  const page = pageToTurn(foe)
   return [
     ...things.filter(canSend).map((thing) => ({
       box: boxOfThing(thing),
       isAsked: thing.name === "bath",
       strike: () => sendThing(foe, run, thing),
     })),
-    ...page
-      .filter(({ state }) => state !== "done")
-      .map((clause) => ({
-        box: sheetBox(foe, clause.slot),
-        isAsked: canTurn(foe, clause),
-        strike: () => turnOver(foe, run, clause.slot),
-      })),
+    ...(page
+      ? [
+          {
+            box: sheetBox(foe, page),
+            isAsked: true,
+            strike: () => turnOver(foe, run),
+          },
+        ]
+      : []),
   ]
 }
 

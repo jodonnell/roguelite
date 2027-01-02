@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
-import { willBurn } from "@/src/sim/foes/puddlewick"
+import { WAX_SIZE, willBurn } from "@/src/sim/foes/puddlewick"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
 
@@ -17,63 +17,78 @@ const ROOM = `
 #.....@.....w......#
 ####################
 `
-/** Lets it spill all its wax once, and then do no more. */
-const spill = (run: Run) => {
-  playUntil(run, () => mood(run) === "rest")
-  candleOf(run).moodSteps = -10_000
+/** All places where its wax is, one step after the other, until that is over. */
+const pour = (run: Run) => {
+  run.hero.safeSteps = 10_000
+  Object.assign(candleOf(run), { mood: "windup", moodSteps: 0 })
+  const way: { x: number; y: number }[] = []
+  playUntil(run, () => {
+    way.push(...run.shots.map(({ x, y }) => ({ x, y })))
+    return mood(run) === "rest" && !isBurning(run)
+  })
+  return way
 }
 
 describe("the puddlewick", () => {
-  it("spills a row of burning wax along the floor, the way it looks", () => {
+  it("sends one wave of hot wax along the floor, the way it looks", () => {
     const run = runIn(ROOM)
-    run.hero.safeSteps = 10_000
-    playUntil(run, () => mood(run) === "windup")
-    expect(run.shots).toEqual([])
     const { x, y, facing } = candleOf(run)
-    spill(run)
-    expect(run.shots.length).toBeGreaterThan(2)
-    for (const puddle of run.shots) {
-      expect(puddle.y).toBe(y)
-      expect((puddle.x - x) * facing).toBeGreaterThan(0)
+    let last = x
+    for (const wax of pour(run)) {
+      expect(wax.y).toBe(y)
+      expect((wax.x - last) * facing).toBeGreaterThan(0)
+      last = wax.x
     }
   })
 
-  it("is known from the start of its wind-up where its wax will burn", () => {
+  it("is known from the start of its wind-up where its wax will run", () => {
     const run = runIn(ROOM)
-    run.hero.safeSteps = 10_000
     playUntil(run, () => mood(run) === "windup" && candleOf(run).moodSteps > 0)
     const places = willBurn(candleOf(run), run.rooms[run.at].grid)
-    spill(run)
-    expect(run.shots.map(({ x, y }) => ({ x, y }))).toEqual(places)
+    const way = pour(run)
+    const near = ({ x }: { x: number }, other: { x: number }) =>
+      Math.abs(x - other.x) <= WAX_SIZE
+    for (const place of places)
+      expect(way.some((wax) => near(wax, place))).toBe(true)
+    for (const wax of way)
+      expect(places.some((place) => near(wax, place))).toBe(true)
   })
 
-  it("burns a hero that stands in the wax", () => {
+  it("burns a hero that stands in its way", () => {
     const run = runIn(ROOM)
     playUntil(run, isBurning)
     playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 60)
   })
 
-  it("can be waited out: the wax lies still, then goes out", () => {
-    const run = runIn(ROOM.replace("@", ".").replace("#..", "#@."))
-    run.hero.safeSteps = 10_000
-    const candle = candleOf(run)
-    Object.assign(candle, { mood: "windup", moodSteps: 0 })
-    spill(run)
-    const places = run.shots.map(({ x }) => x)
-    play(run, {}, 30)
-    expect(run.shots.map(({ x }) => x)).toEqual(places)
-    playUntil(run, (now) => !isBurning(now), {}, 600)
+  it("is over as soon as it has run out", () => {
+    const run = runIn(ROOM)
+    pour(run)
+    Object.assign(candleOf(run), { stunSteps: 10_000 })
+    const [{ x }] = willBurn(candleOf(run), run.rooms[run.at].grid)
+    Object.assign(run.hero, { x, safeSteps: 0 })
+    play(run, {}, 60)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("can be jumped, with a key held for a moment", () => {
+    const run = runIn(ROOM)
+    playUntil(run, isBurning)
+    const isNear = ({ hero, shots }: Run) =>
+      shots.some(({ x }) => Math.abs(x - hero.x) < 2.4 * CELL)
+    playUntil(run, isNear)
+    play(run, { jump: true }, 8)
+    playUntil(run, (now) => !isBurning(now))
+    expect(run.hero.health).toBe(run.stats.health)
   })
 
   it("isn't cut by a swing", () => {
     const run = runIn(ROOM)
     run.hero.safeSteps = 10_000
-    spill(run)
-    const { length } = run.shots
+    playUntil(run, isBurning)
     run.rooms[run.at].foes = []
-    run.hero.x = run.shots[0].x - CELL
+    run.hero.x = run.shots[0].x - 2 * CELL
     play(run, { attack: true, right: true }, 14)
-    expect(run.shots).toHaveLength(length)
+    expect(run.shots).toHaveLength(1)
   })
 
   it("spills its wax over leaves too", () => {
@@ -86,11 +101,8 @@ describe("the puddlewick", () => {
 #..............@...#
 ####################
 `)
-    run.hero.safeSteps = 10_000
-    Object.assign(candleOf(run), { mood: "windup", moodSteps: 0 })
-    spill(run)
-    const isOverLeaf = ({ x }: { x: number }) => x < 7 * CELL
-    expect(run.shots.some(isOverLeaf)).toBe(true)
+    const isOverLeaf = ({ x }: { x: number }) => x < 6 * CELL
+    expect(pour(run).some(isOverLeaf)).toBe(true)
   })
 
   it("spills nothing over a ledge or into a wall", () => {
@@ -103,14 +115,12 @@ describe("the puddlewick", () => {
 #..................#
 ####################
 `)
-    run.hero.safeSteps = 10_000
-    const candle = candleOf(run)
-    Object.assign(candle, { mood: "windup", moodSteps: 0 })
-    const { x } = candle
-    spill(run)
-    for (const puddle of run.shots) {
-      expect(puddle.x).toBeGreaterThan(6 * CELL)
-      expect(puddle.x).toBeLessThan(x)
+    const { x } = candleOf(run)
+    const way = pour(run)
+    expect(way.length).toBeGreaterThan(0)
+    for (const wax of way) {
+      expect(wax.x).toBeGreaterThan(6 * CELL - WAX_SIZE)
+      expect(wax.x).toBeLessThan(x)
     }
   })
 })

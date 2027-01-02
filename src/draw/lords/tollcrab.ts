@@ -49,12 +49,10 @@ export const tollcrab: LordLook<"tollcrab"> = {
     bell: "a thrown bell",
     chip: "a splinter of bronze",
     clapper: "the clapper of a bell",
-    shard: "a splinter in the floor",
   },
   shots: {
     bell: GOLD,
     chip: ["#ffcf4a", "#e39a35"],
     clapper: ["#ff6a5a", "#ffcf4a"],
-    shard: ["#ffcf4a", "#e39a35", "#d9923a"],
   },
 }
