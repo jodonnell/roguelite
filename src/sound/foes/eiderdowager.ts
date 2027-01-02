@@ -229,8 +229,9 @@ export const eiderdowager: Partial<FoeVoice> = {
   fell(synth) {
     // One honk that turns into many, and goes away over the fields.
     goose(synth, 196, 0.3, 0.15)
+    noise(synth, { from: 900, to: 260, after: 0.8, length: 0.3, loud: 0.5 })
     for (let i = 0; i < 13; i += 1) {
-      const after = 0.55 + i * vary(0.17, 0.2)
+      const after = 0.84 + i * vary(0.17, 0.2)
       goose(synth, vary(262 + i * 7, 0.12), 0.2 * (1 - i / 14), after)
     }
   },
