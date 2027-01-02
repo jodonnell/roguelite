@@ -82,12 +82,12 @@ describe("the acrobat's blows", () => {
     expect(pricksOf(facing(1))[0]).toBe(false)
   })
 
-  it("don't stop a wind-up from the front, but do from behind", () => {
+  it("have nobody reel from the front, but do from behind", () => {
     for (const way of [1, -1] as const) {
       const { run, foe } = facing(way)
-      foe.mood = "windup"
+      foe.mood = "rest"
       play(run, { attack: true }, 8)
-      expect(foe.mood).toBe(way === 1 ? "idle" : "windup")
+      expect(foe.mood).toBe(way === 1 ? "idle" : "rest")
     }
   })
 

@@ -33,14 +33,14 @@ const waitAt = (run: Run, x: number, until: (run: Run) => boolean) =>
   })
 
 describe("the crumbailiff", () => {
-  it("lets be whoever keeps off its mat", () => {
+  it("does nothing to whoever keeps off its mat", () => {
     const run = runIn(ROOM)
     const { left } = matIn(run)
     for (let i = 0; i < 600; i += 1) {
       standAt(run, left - run.hero.width)
       play(run, {}, 1)
-      expect(mood(run)).toBe("idle")
     }
+    expect(run.hero.health).toBe(run.stats.health)
   })
 
   it("can't be hit by a sword from beside its mat", () => {

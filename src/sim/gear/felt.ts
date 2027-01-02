@@ -1,4 +1,5 @@
 import { type FoeName, foes } from "@/src/sim/foes"
+import { lightnessIn } from "@/src/sim/foes/lighter"
 import { foeMettleIn } from "@/src/sim/mettle"
 import { type Stats, usualDamage } from "@/src/sim/stats"
 
@@ -37,7 +38,10 @@ const COUNTS: Readonly<
 > = {
   blows: (stats, foe, part) => toFell(foe, part, usualDamage(stats)),
   hits: ({ health }, foe, part) =>
-    Math.ceil(health / Math.ceil(foes[foe].touch * foeMettleIn(part).harm)),
+    Math.ceil(
+      health /
+        Math.ceil(foes[foe].touch * lightnessIn(part) * foeMettleIn(part).harm),
+    ),
   fromBehind: (stats, foe, part) =>
     toFell(foe, part, usualDamage(stats) * (1 + stats.backstab)),
   dashes: (stats, foe, part) =>

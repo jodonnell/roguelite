@@ -47,19 +47,26 @@ const waitsFor = (run: Run, most: number) => {
   return most
 }
 const LONG = 400
+/** For how many steps it has been seen when it strikes, if it would begin at any time. */
+const strikesAfter = (run: Run) => {
+  let steps = waitsFor(run, LONG) + 1
+  while (steps < LONG && foeOf(run).mood === "windup") {
+    play(run, {}, 1)
+    steps += 1
+  }
+  expect(foeOf(run).mood).toBe("strike")
+  return steps
+}
 
 const KINDS: readonly FoeName[] = ["sloshpot", "biter", "candleback"]
 
 describe.each(KINDS)("a %s", (kind) => {
-  it("looks for a moment before it begins, when the hero comes into sight", () => {
+  it("has been seen for a moment before it strikes, when the hero comes into sight", () => {
     const run = meet(kind, FAR)
     play(run, {}, 1)
     expect(isInSight(foeOf(run), run)).toBe(false)
     goTo(run, NEAR)
-    const waits = waitsFor(run, LONG)
-    // It is in sight for the first time in the first of these.
-    expect(waits + 1).toBeGreaterThanOrEqual(LOOKS_STEPS)
-    expect(waits).toBeLessThan(LONG)
+    expect(strikesAfter(run)).toBeGreaterThanOrEqual(LOOKS_STEPS)
   })
 
   it("begins at once if it has been seen all along", () => {
@@ -109,7 +116,7 @@ describe("a large foe", () => {
 })
 
 describe("the foes of a room", () => {
-  it("look for a moment when the hero has just walked in", () => {
+  it("don't strike who has only just walked in", () => {
     const run = newRun()
     const room = run.rooms.findIndex(
       ({ foes }, i) => foes.length > 0 && i !== run.at && i !== run.castle.boss,
@@ -122,7 +129,7 @@ describe("the foes of a room", () => {
     run.rooms[room].foes = [createFoe("sloshpot", 1, x, y)]
     enterRoom(run, from, run.castle.rooms[from].exits[0].door)
     enterRoom(run, room, door)
-    expect(waitsFor(run, LONG) + 1).toBeGreaterThanOrEqual(LOOKS_STEPS)
+    expect(strikesAfter(run)).toBeGreaterThanOrEqual(LOOKS_STEPS)
   })
 })
 

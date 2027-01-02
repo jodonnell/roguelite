@@ -162,8 +162,8 @@ export const overdue: FoeKind = {
   health: 40,
   weight: 0.8,
   touch: 22,
-  isEager: true,
   flies: true,
+  shies: 6,
   gold: 12,
   goesWith: ["lumbago", "leaflet", "puddlewick"],
   // With these she has a plan: see `pairs/`.

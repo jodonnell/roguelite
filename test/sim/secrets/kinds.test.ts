@@ -247,7 +247,7 @@ describe("a bell with a foe's likeness", () => {
     run.rooms[run.at].foes = [near]
     play(run, {}, 1)
     expect(laid.isSolved).toBe(false)
-    near.x = bell.x
+    Object.assign(near, { x: bell.x, mood: "rest", moodSteps: -1000 })
     standBefore(run, bell, 90)
     playUntil(run, isSolved(laid), { attack: true }, 30)
   })

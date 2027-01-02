@@ -76,10 +76,10 @@ describe("the fencer's lunge", () => {
     expect(lostAt(reach * 0.6)).toBeCloseTo(lostAt(reach * 0.9))
   })
 
-  it("shoves who is too close out to where its tip is, and stops them", () => {
+  it("shoves who is too close out to where its tip is, and has them reel", () => {
     for (const away of [0, reach * 0.3]) {
       const { run, foe } = facing(away)
-      Object.assign(foe, { mood: "windup", moodSteps: 0 })
+      Object.assign(foe, { mood: "rest", moodSteps: 0 })
       play(run, { attack: true }, 8)
       expect(foe.mood).toBe("idle")
       playUntil(run, isFree)

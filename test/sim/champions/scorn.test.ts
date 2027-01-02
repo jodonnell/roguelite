@@ -13,7 +13,7 @@ import { meet } from "./arena"
 const STEADY_WEIGHT = 5
 /** As fast as anybody can hit. */
 const BETWEEN = 14
-const MANY = 8
+const MANY = 30
 
 /** The others are out of reach, or guard themselves. */
 const light = (Object.keys(champions) as FoeName[]).filter(

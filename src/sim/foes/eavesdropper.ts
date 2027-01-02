@@ -23,7 +23,7 @@ const NOTICES = 11 * CELL
 const HEARS = 17 * CELL
 const IDLE_STEPS = 14
 /** Where another hangs in it, it waits for that to get out of its way, but no longer. */
-const WAITS_FOR = 150
+const WAITS_FOR = 800
 /** It has heard somebody: for so long it only starts, before it gathers. */
 export const STARTS = 10
 /** By then it is as full of air as it gets, and its horn is as long. */

@@ -17,13 +17,14 @@ import { weaken } from "./candles/stubbornStub"
 import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
+import { standsFree } from "./foes/apart"
 import { isWinded, loseBreath } from "./foes/outOfBreath"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isHunter } from "./hunter/hunter"
 import { isLuckyOne, isOnTheRun } from "./lucky/lucky"
 import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
-import { hasLooked, isInSight, lookAtHero } from "./sight"
+import { hasLooked, isInSight, isSeen, lookAtHero } from "./sight"
 import type { Run } from "./state"
 import { actInTurn } from "./turns"
 
@@ -138,7 +139,6 @@ export const createFoe = (
     isWarded: false,
     purse: 0,
     hitWall: false,
-    reeled: 0,
     waited: 0,
     looks: 0,
     reign: null,
@@ -234,17 +234,28 @@ const ifFooled =
     run.hero = hero
   }
 
-/** Nothing that is out of sight, or has just come into it, winds up or strikes. */
+/**
+ * Nothing that is out of sight winds up or strikes. What has just come into it may wind up
+ * at once, but holds its breath until it has been seen for a while.
+ */
 const ifSeen =
   (act: FoeKind["act"]): FoeKind["act"] =>
   (foe, run) => {
-    const { mood, strikes, reign } = foe
+    const { mood, moodSteps, strikes, reign } = foe
     act(foe, run)
     // Lords only have to be in sight, and aren't held up once they have begun.
     const isLord = kindOf(foe.kind).isBoss || isHunter(foe)
     if (isLord ? isInSight(foe, run) : hasLooked(foe)) return
-    if (mood === "idle" && foe.mood === "windup") setMood(foe, "idle")
-    if (isLord || mood !== "windup" || foe.mood !== "strike") return
+    if (!isLord && foe.mood === "windup" && isSeen(foe)) return
+    // It waits no longer than that: what it has waited until then counts.
+    if (mood === "idle" && foe.mood === "windup")
+      Object.assign(foe, { mood, moodSteps })
+    if (isLord || mood !== "windup") return
+    if (foe.mood !== "strike") return
+    if (isSeen(foe)) {
+      Object.assign(foe, { mood, moodSteps: moodSteps - 1, strikes })
+      return
+    }
     setMood(foe, "idle")
     Object.assign(foe, { strikes, attack: "" })
     if (reign) reign.beat = 0
@@ -267,6 +278,8 @@ const LUCKY_BOLDNESS = 0.6
 
 /** Whoever was hit or run into waits for so many steps at once in each. */
 const IMPATIENCE = 3
+/** And so does everybody before the first attack, for no longer than this. */
+const FIRST_WAIT = 60
 
 /** Whether the hero is in it: that does no harm, but it doesn't like it. */
 const isRunInto = (foe: Foe, { hero }: Run) => overlaps(boxOf(foe), boxOf(hero))
@@ -283,7 +296,15 @@ const hurryOf = (foe: Foe, run: Run): number => {
   const isLord = !!kindOf(foe.kind).isBoss || isHunter(foe)
   // One that has been at the gold only wants to get away with it.
   const isWaiting = mood === "idle" && !isLord && purse === 0
-  if (isWaiting && (isNicked || isRunInto(foe, run))) return IMPATIENCE
+  // And none waits long before it shows for the first time what it can do, once it has a
+  // place to itself.
+  const isFresh =
+    foe.strikes === 0 &&
+    foe.moodSteps < FIRST_WAIT &&
+    isSeen(foe) &&
+    standsFree(foe, run)
+  if (isWaiting && (isFresh || isNicked || isRunInto(foe, run)))
+    return IMPATIENCE
   const boldness = Math.max(rooms[at].boldness, luck ? LUCKY_BOLDNESS : 0)
   const hurry = (isLord ? HURRY_OF_LORDS : HURRY)[mood] ?? [0, 0]
   const more = byBoldness(boldness, ...hurry)
@@ -295,6 +316,22 @@ const wakeOn = (foe: Foe) => {
   if (foe.mood !== "rest") return
   foe.moodSteps += 1
   foe.dazedSteps = Math.max(0, foe.dazedSteps - 1)
+}
+
+/** Nearer than this to the hero those that like to fight from afar fly back. */
+const SHIES_WITHIN = 6 * CELL
+/** A shove that is slower than this is over. */
+const LEAST_SHOVE = 0.5
+
+/** How fast it goes beside what it does by itself: thrown by a blow, or away from the hero. */
+const besideItsOwn = (foe: Foe, { hero }: Run): number => {
+  const shoved = foe.shoved ?? 0
+  foe.shoved =
+    Math.abs(shoved) < LEAST_SHOVE ? undefined : shoved * STUN_BRAKING
+  const { shies = 0 } = kindOf(foe.kind)
+  const aside = foe.x - hero.x
+  const isShy = foe.mood === "windup" && Math.abs(aside) < SHIES_WITHIN
+  return shoved + (isShy && !foe.reign ? Math.sign(aside) * shies : 0)
 }
 
 const stepFoe = (run: Run, foe: Foe) => {
@@ -327,6 +364,9 @@ const stepFoe = (run: Run, foe: Foe) => {
   }
   if (foe.stunSteps > 0) {
     foe.stunSteps -= 1
+    // What it waits for comes no later for a blow: that has cost it its patience.
+    if (foe.mood === "idle" && foe.isNicked)
+      foe.moodSteps += 1 + hurryOf(foe, run)
     if (foe.reign) wakeOn(foe)
     foe.vx *= STUN_BRAKING
     if (flies) foe.vy *= STUN_BRAKING
@@ -345,11 +385,15 @@ const stepFoe = (run: Run, foe: Foe) => {
     if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
     claimShots(run, [foe])
   }
+  const own = foe.vx
+  if (isTurn && foe.stunSteps === 0) foe.vx += besideItsOwn(foe, run)
   if (!flies) {
     foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)
   }
   const move = () => moveBody(foe, grid, flies)
+  const shoved = foe.vx - own
   foe.hitWall = moveSlowed(foe, pace, move).hitWall || hadWall
+  foe.vx = foe.vx === 0 ? 0 : foe.vx - shoved
   keepInside(foe, grid, doors)
   slowInFlour(run, foe)
 }

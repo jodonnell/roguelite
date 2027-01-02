@@ -4,7 +4,7 @@ import { CELL, ceilingAbove, type Grid } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
-import { type Foe, type FoeKind, patrol, seesHeroAhead, setMood } from "./foe"
+import { type Foe, type FoeKind, patrol, noticesHero, setMood } from "./foe"
 import { turnBackAtOthers } from "./walkAround"
 
 /** It leans over its foot first, and then drags that after it, so far each time. */
@@ -118,7 +118,7 @@ export const puddlewick: FoeKind = {
       case "idle":
         turnBackAtOthers(foe, run)
         patrol(foe, grid, heaveSpeed(foe.moodSteps))
-        if (foe.moodSteps > IDLE_STEPS && seesHeroAhead(foe, run, SIGHT))
+        if (foe.moodSteps > IDLE_STEPS && noticesHero(foe, run, SIGHT))
           setMood(foe, "windup")
         break
       case "windup":

@@ -6,9 +6,11 @@
  *   npm run halls 3    of three castles
  *   npm run halls 3 beekeeper   only as this hero
  *   npm run halls 3 player      by one who is like a real player
+ *   npm run halls 3 json=file   and writes all of it down
  *
  * It takes two or three minutes for each castle on four cores.
  */
+import { writeFileSync } from "node:fs"
 import { availableParallelism } from "node:os"
 import { fileURLToPath } from "node:url"
 import { Worker } from "node:worker_threads"
@@ -61,6 +63,9 @@ await Promise.all(
   }),
 )
 
+const file = words.find((word) => word.startsWith("json="))?.slice(5)
+if (file) writeFileSync(file, JSON.stringify(halls))
+
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length
 const part = (list, is) =>
   `${Math.round((100 * list.filter(is).length) / list.length)}%`
@@ -88,8 +93,26 @@ for (const [hero, some] of Object.entries(Object.groupBy(halls, ({ hero }) => he
   ]
   console.log(`| ${cells.join(" | ")} |`)
 }
-console.log("\n| foe | met | never struck | strikes | let go | seconds seen |")
+/** Those who are so small fall at one blow. */
+const SMALL = new Set(["alphabite", "dingle", "leaflet", "yolkel"])
+console.log("\n| part | lives lost | seconds | large ones | wound up | struck |")
 console.log("| --- | --- | --- | --- | --- | --- |")
+for (const [at, some] of Object.entries(Object.groupBy(halls, ({ part }) => part))) {
+  const large = some
+    .flatMap((hall) => hall.foes)
+    .filter(({ kind, hasFallen }) => hasFallen && !SMALL.has(kind))
+  const cells = [
+    Number(at) + 1,
+    mean(some.map(({ lives }) => lives)).toFixed(3),
+    mean(some.map(({ seconds }) => seconds)).toFixed(1),
+    large.length,
+    part(large, ({ begun }) => begun > 0),
+    part(large, ({ struck }) => struck > 0),
+  ]
+  console.log(`| ${cells.join(" | ")} |`)
+}
+console.log("\n| foe | met | wound up | struck | never struck | strikes | let go | seconds seen | seconds lived | blows |")
+console.log("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
 const kinds = Object.entries(Object.groupBy(foes, ({ kind }) => kind))
   .filter(([, some]) => some.length >= LEAST)
   .toSorted(
@@ -100,10 +123,14 @@ for (const [kind, some] of kinds) {
   const cells = [
     kind,
     some.length,
+    part(some, ({ begun }) => begun > 0),
+    part(some, ({ struck }) => struck > 0),
     part(some, isIdle),
     mean(some.map(({ struck }) => struck)).toFixed(2),
     mean(some.map(({ letGo }) => letGo)).toFixed(2),
     mean(some.map(({ seen }) => seen)).toFixed(1),
+    mean(some.map(({ lived }) => lived)).toFixed(1),
+    mean(some.map(({ blows }) => blows)).toFixed(1),
   ]
   console.log(`| ${cells.join(" | ")} |`)
 }

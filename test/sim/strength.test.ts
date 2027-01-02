@@ -237,7 +237,8 @@ describe("the first feather of each kind", () => {
       run.stats = statsWith("bellguard", { quiltedVest: level })
       run.hero.safeSteps = 0
       const { health } = run.hero
-      hurtHero(run, foes.candleback.touch, 0)
+      const foe = createFoe("candleback", 1, 0, 0)
+      hurtHero(run, foes.candleback.touch, 0, { foe })
       const said = Number(sayNumber("harm", run.stats))
       expect(health - run.hero.health).toBe(Math.ceil(said))
     }

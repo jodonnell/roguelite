@@ -91,12 +91,15 @@ describe("the lumbago", () => {
     expect(far.health).toBeLessThan(health)
   })
 
-  it("is put off by a blow", () => {
+  it("isn't put off by a blow", () => {
     const run = dimming()
     const lamp = lampOf(run)
     Object.assign(run.hero, { x: lamp.x - CELL, facing: 1 })
+    const { health } = lamp
     play(run, { attack: true }, 12)
-    expect(mood(run)).not.toBe("windup")
+    expect(lamp.health).toBeLessThan(health)
+    playUntil(run, () => mood(run) !== "windup")
+    expect(mood(run)).toBe("strike")
   })
 
   it("is soft while its back is out", () => {

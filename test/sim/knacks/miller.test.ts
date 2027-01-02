@@ -139,6 +139,7 @@ describe("a handful of flour", () => {
     for (let i = 0; i < 2; i += 1) {
       heave(run)
       playUntil(run, ({ hero }) => hero.move === "free")
+      calm(foe)
       foe.x = run.hero.x + 100
     }
     expect(knackOf(run).handfuls).toBe(1)

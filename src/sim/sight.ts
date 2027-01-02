@@ -71,12 +71,23 @@ export const isFoeInSight = (foe: Foe, run: Run): boolean => {
 /** Whoever comes into sight looks for so long first: by then the camera has come too. */
 export const LOOKS_STEPS = 30
 
-/** To be called in every step, for each foe. */
+/**
+ * To be called in every step, for each foe. Who is gone from sight for a moment looks for no
+ * longer than that when it is back.
+ */
 export const lookAtHero = (foe: Foe, run: Run) => {
-  foe.looks = isFoeInSight(foe, run) ? Math.max(0, foe.looks - 1) : LOOKS_STEPS
+  foe.looks = isFoeInSight(foe, run)
+    ? Math.max(0, foe.looks - 1)
+    : Math.min(LOOKS_STEPS, foe.looks + 1)
 }
 
-/** Whether it has been in sight for a while, and so may wind up, or strike after that. */
+/**
+ * Whether it is in sight, or was a moment ago, and so may wind up: the camera comes while it
+ * does, long before it strikes.
+ */
+export const isSeen = ({ looks }: Foe): boolean => looks < LOOKS_STEPS
+
+/** Whether it has been in sight for a while, and so may strike. */
 export const hasLooked = ({ looks }: Foe): boolean => looks === 0
 
 /** Whether all of what stands there is seen, down to its feet. */

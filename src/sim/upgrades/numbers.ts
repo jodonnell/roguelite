@@ -1,4 +1,5 @@
 import { candleback } from "@/src/sim/foes/candleback"
+import { lightnessIn } from "@/src/sim/foes/lighter"
 import type { Stats } from "@/src/sim/stats"
 import type { Shown } from "./upgrade"
 
@@ -6,7 +7,7 @@ import type { Shown } from "./upgrade"
  * What a Candleback takes from who runs into it. Nobody can picture 113 percent of a
  * hit, but all have met this one.
  */
-const OF_CANDLEBACK = candleback.touch
+const OF_CANDLEBACK = candleback.touch * lightnessIn(0)
 
 type Sort = Readonly<{
   word: string

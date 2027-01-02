@@ -18,7 +18,7 @@ const HALL = [
 const KINDS: readonly FoeName[] = ["sloshpot", "omnibus", "biter", "leaflet"]
 
 test.each(KINDS)(
-  "the camera has come to a %s before it winds up or strikes",
+  "the camera has come to a %s while it winds up, and before it strikes",
   (kind) => {
     const run = runIn(HALL)
     const { hero } = run
@@ -41,7 +41,9 @@ test.each(KINDS)(
       for (const foe of foesOf(run)) {
         const isNew = moods.get(foe.id) !== foe.mood
         moods.set(foe.id, foe.mood)
-        if (!isNew || (foe.mood !== "windup" && foe.mood !== "strike")) continue
+        // It has only just begun by then.
+        const isWinding = foe.mood === "windup" && foe.moodSteps === 25
+        if (!isWinding && (!isNew || foe.mood !== "strike")) continue
         begun += 1
         const at = middleOf(foe)
         expect(Math.abs(at.x - x)).toBeLessThan(STAGE_WIDTH / 2 / scale)

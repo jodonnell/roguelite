@@ -95,7 +95,7 @@ describe("a swing", () => {
   it("throws a foe back and breaks off what it was doing", () => {
     const run = facing("#......@c......#")
     const [foe] = foesOf(run)
-    foe.mood = "windup"
+    foe.mood = "rest"
     foe.moodSteps = -10_000
     const { x } = foe
     swing(run)
