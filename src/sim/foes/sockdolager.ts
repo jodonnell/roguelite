@@ -37,7 +37,7 @@ const SLATES_AT = [16, 62, 108]
 const SLATE_FROM = 600
 /** Nearer than this there is no time to see one. */
 const SLATE_NEAREST = 200
-const SLATE_SPEED = 9.5
+const SLATE_SPEED = 6.8
 const SLATE_DAMAGE = 12
 const SLATE_SIZE = 42
 /** One rattles for so long before it comes off. */
@@ -79,7 +79,7 @@ const tearSlate = (foe: Foe, run: Run) => {
     vx: foe.facing * SLATE_SPEED,
     vy: 0,
     waits: SLATE_RATTLES,
-    lasts: SLATE_RATTLES + 150,
+    lasts: SLATE_RATTLES + 210,
   })
 }
 

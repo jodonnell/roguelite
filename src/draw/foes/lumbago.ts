@@ -8,9 +8,9 @@ import { lamps } from "./lamps"
 const BRASS = "#e2a03a"
 const BRASS_LIGHT = "#fff0a8"
 const BRASS_DEEP = "#7c3440"
-const SILK = "#3fa05a"
-const SILK_LIGHT = "#d4f58a"
-const SILK_DEEP = "#143c66"
+const SILK = "#0f8a52"
+const SILK_LIGHT = "#b4f56e"
+const SILK_DEEP = "#0c2466"
 const PLUM = "#8a3c98"
 const PLUM_LIGHT = "#e8a0e0"
 const PLUM_DEEP = "#3c1260"
@@ -243,7 +243,7 @@ export const lumbago: FoeGlass = {
             -68, 8, -58, -10, -38, -32,
           ],
           colors: [SILK],
-          light: 1.12,
+          light: 1,
           cut: (x, y) => {
             const lean = x / (1 + Math.max(0, y + 46) * 0.024)
             return lean < -13 ? 0 : lean < 13 ? 1 : 2

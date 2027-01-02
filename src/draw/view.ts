@@ -24,6 +24,7 @@ import { createFoesView, preloadFoes } from "./foes"
 import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { sendNext } from "./glass/uploads"
+import { quality } from "./glass/quality"
 import { castleLight, foesLight } from "./glass/nightfall"
 import { createFurnitureView } from "./furniture"
 import { createAuraView } from "./gear/aura"
@@ -106,8 +107,6 @@ type Layer = Readonly<{
 }>
 
 const VEIL_FADE = 0.86
-/** So much less is seen of sparks and numbers while a foe begins to wind up. */
-const SPARKS_HOLD_BACK = 0.45
 
 /**
  * If the first room takes longer than this, a run begins without its glass, which comes
@@ -256,10 +255,7 @@ export const createView = (
     {
       view: effects.front,
       step: (now) => effects.step(now, seen),
-      draw: (_run, alpha) => {
-        effects.front.alpha = 1 - SPARKS_HOLD_BACK * foes.warns()
-        effects.draw(alpha)
-      },
+      draw: (_run, alpha) => effects.draw(alpha),
     },
     { view: foes.over },
     { view: lucky.head },
@@ -314,7 +310,6 @@ export const createView = (
     { view: furniture.front },
     { view: traps.front },
     // What hurts is over all that is the hero's, and over whatever stands there.
-    { view: foes.told },
     {
       view: shots.hot,
       step: shots.step,
@@ -367,7 +362,6 @@ export const createView = (
   for (const [name, one] of [
     ["foes", foes.view],
     ["foes over", foes.over],
-    ["foes over", foes.told],
     ["hero", hero.view],
     ["sparks", effects.front],
     ["shots", shots.hot],
@@ -531,7 +525,9 @@ export const createView = (
         screens.paintOthers()
       }
       sendNext(app.renderer)
-      room.load(app.renderer, isWaiting(screen))
+      const isSending = room.load(app.renderer, isWaiting(screen))
+      const isPlayed = isInRun && !screen.isPaused
+      quality.frame(app.ticker.lastTime, isSending || !isPlayed)
       const stays = isWaiting(screen)
       // While it waits it isn't drawn, but its glass is what is painted first.
       run.visible = screen.name === "run" || isEnding

@@ -1,5 +1,5 @@
-import { bricks, fan } from "../cuts"
-import { ellipse } from "../shapes"
+import { fan } from "../cuts"
+import { ellipse, starOf } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { at, beam, cells, glow, level, range, slab, upright } from "./tools"
@@ -7,6 +7,7 @@ import { at, beam, cells, glow, level, range, slab, upright } from "./tools"
 const TIMBER = ["#5c4650", "#665058", "#523e4a"]
 const PALE = ["#8a7884", "#968490"]
 const PAPER = ["#4e4468", "#584c72", "#463c60"]
+const SKY = ["#3a48a4", "#4250ac", "#323e92", "#4c50a8"]
 const MOON = { x: 5.2, y: 11.2 }
 
 /** The hatch in the gable, with the moon in it. */
@@ -30,6 +31,88 @@ const hatch = (cut: Cutter, x: number, y: number) => {
     light: 0.72,
     shines: true,
     lead: 4,
+  })
+}
+
+const STARS = [
+  [10.4, 9.6, 30],
+  [12.6, 5.4, 22],
+  [13.4, 13.4, 24],
+  [16.4, 8.2, 36],
+  [18, 15, 20],
+  [21.4, 5.8, 24],
+  [22.4, 11.4, 32],
+  [25, 8.8, 20],
+  [4.2, 16, 20],
+  [9, 15.8, 26],
+]
+/** Somebody has painted the night on the gable, for who can't see the hatch from here. */
+const nightSky = (cut: Cutter) => {
+  for (const [x, y, size] of STARS) {
+    cut(starOf(at(x), at(y), size, size * 0.42, 5), {
+      colors: ["#e0b868", "#e8c478"],
+      light: 0.6,
+      unlit: 0.5,
+      shines: true,
+      lead: 4,
+    })
+  }
+}
+
+/** A canopy over both who sleep here: one side of it is for each. */
+const canopy = (cut: Cutter) => {
+  const cloth = {
+    light: glow(16, 25, 11, 0.2, 0.42),
+    unlit: 0.5,
+    shines: true,
+    isSoft: true,
+    lead: 6,
+  }
+  for (const [side, colors] of [
+    [-1, ["#2a7488", "#328092", "#22687e"]],
+    [1, ["#a0507c", "#ac5a84", "#904672"]],
+  ] as const) {
+    const fall = (...points: number[]) =>
+      cells(...points.map((v, i) => (i % 2 ? v : 16 + side * v)))
+    cut(
+      fall(
+        0,
+        20,
+        7,
+        20,
+        8,
+        24,
+        8.4,
+        28,
+        9.4,
+        32,
+        6.2,
+        32,
+        6.4,
+        27.6,
+        4.6,
+        24,
+        1.4,
+        21.8,
+        0,
+        21.4,
+      ),
+      { ...cloth, colors, cut: fan(at(16 + side * 1), at(18.4), 34) },
+    )
+    cut(ellipse(at(16 + side * 7.4), at(27.7), at(1.15), 15), {
+      colors: ["#e0b060"],
+      light: 0.58,
+      unlit: 0.26,
+      shines: true,
+      lead: 4,
+    })
+  }
+  cut(ellipse(at(16), at(21), at(1.3), at(1.1)), {
+    colors: ["#e8c478", "#dcb468"],
+    light: 0.62,
+    shines: true,
+    cut: fan(at(16), at(21), 9),
+    lead: 5,
   })
 }
 
@@ -92,19 +175,21 @@ export const doubleBed: Character = {
   boards: ["#a08878", "#ac9484", "#947c6e"],
   back(cut) {
     slab(cut, [1, 1, 31, 18], {
-      colors: PAPER,
-      light: glow(MOON.x, MOON.y, 13, 0.34, 0.6),
+      colors: SKY,
+      light: glow(MOON.x, MOON.y, 15, 0.3, 0.62),
       unlit: 0.62,
-      cut: bricks(300, 66, 2),
+      cut: fan(at(MOON.x), at(MOON.y), 24, [at(5), at(10), at(16), at(22)]),
       inner: 2.2,
     })
+    nightSky(cut)
     slab(cut, [1, 20, 31, 33], {
-      colors: ["#584a62", "#62526a", "#4e4258"],
+      colors: ["#74486c", "#7e5074", "#684064"],
       light: glow(26, 26, 12, 0.34, 0.54),
       unlit: 0.62,
       cut: upright(120),
       inner: 2.2,
     })
+    canopy(cut)
     // The rafters, and the beam that the kite is caught on
     for (const side of [-1, 1]) {
       const x = (far: number) => 16 + side * far

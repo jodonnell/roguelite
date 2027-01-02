@@ -196,7 +196,7 @@ describe("the first rooms", () => {
     // It goes as far as the ditch.
     playUntil(run, () => run.hero.x > 10 * CELL, { right: true })
     play(run, { left: true }, 5)
-    play(run, {}, 60 * 12, () => {
+    play(run, {}, 60 * 15, () => {
       const [foe] = run.rooms[run.at].foes
       if (foe.mood === "windup" && foe.moodSteps === 1) warnings += 1
       return false

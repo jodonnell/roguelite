@@ -1,9 +1,10 @@
-import { bar, noise, tone, vary } from "../synth"
+import { bar, noise, slower, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** A brass goat: it scrapes the floor three times with a hoof, and snorts. */
 export const buttress: Partial<FoeVoice> = {
-  windup(synth) {
+  windup(quick) {
+    const synth = slower(quick, 1.32)
     for (const after of [0, 0.19, 0.38]) {
       const scrape = { after, attack: 0.04, length: 0.09, loud: 0.44, q: 1.8 }
       noise(synth, { from: 360, to: 820, ...scrape })

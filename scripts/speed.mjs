@@ -9,6 +9,9 @@
  *                            slowest frames of each were busy with, `--slowest=9999`
  *                            looks at all of them, `--only=siege` plays one scene, and
  *                            `--hero=warhorse` takes another hero
+ *   npm run speed laptop     the hardest fights as a weak laptop has them: how many frames
+ *                            come late, and how often each pixel of the picture is
+ *                            painted over, and by what
  *   npm run speed pages      the same on the pages between two runs
  *   npm run speed heirs      ten heirs that fall one after the other: how long each
  *                            waits for its run, and the memory. `--heirs=40` for more
@@ -29,14 +32,17 @@ const root = fileURLToPath(new URL("..", import.meta.url))
 const words = process.argv.slice(2)
 const option = (name, usual) =>
   words.find((word) => word.startsWith(`--${name}=`))?.split("=")[1] ?? usual
-const parts = ["load", "frames", "scenes", "pages", "heirs", "hour"]
+const parts = ["load", "frames", "scenes", "laptop", "pages", "heirs", "hour"]
 /** These are only run if they are asked for. */
-const LONG = ["scenes", "pages", "hour"]
+const LONG = ["scenes", "laptop", "pages", "hour"]
 const wanted = parts.filter((part) => words.includes(part))
 const isWanted = (part) =>
   wanted.length > 0 ? wanted.includes(part) : !LONG.includes(part)
-const slow = Number(option("slow", 1))
-const [width, height] = option("size", "640x360").split("x").map(Number)
+const isLaptop = isWanted("laptop")
+const slow = Number(option("slow", isLaptop ? 5 : 1))
+const [width, height] = option("size", isLaptop ? "1366x768" : "640x360")
+  .split("x")
+  .map(Number)
 const isSeen = words.includes("--seen")
 const hasCandles = words.includes("--candles")
 
@@ -113,10 +119,18 @@ const open = async (context) => {
   const page = await context.newPage()
   page.on("pageerror", (error) => console.log(`Error: ${error.message}`))
   const client = await context.newCDPSession(page)
-  if (slow > 1) {
+  // All is painted sooner if a laptop is only slow once it plays.
+  if (slow > 1 && !isLaptop) {
     await client.send("Emulation.setCPUThrottlingRate", { rate: slow })
   }
   await page.addInitScript({ path: `${root}scripts/speed/probe.js` })
+  if (isLaptop) {
+    await page.addInitScript({ path: `${root}scripts/speed/pixels.js` })
+    await page.addInitScript(
+      (light) => localStorage.setItem("glass", light),
+      option("light", "full"),
+    )
+  }
   await page.addInitScript((saved) => {
     if (!localStorage.getItem("legacy")) localStorage.setItem("legacy", saved)
   }, oldFamily)
@@ -445,6 +459,114 @@ if (isWanted("scenes")) {
   print(
     `The script of frames${slowly}, in ms`,
     rowsOf(all, [...names, ...moments]),
+  )
+  for (const why of whys) console.log(`\n${why}`)
+  await opened.context.close()
+}
+
+if (isLaptop) {
+  const opened = await openBlind("scenes")
+  const { page, client } = opened
+  await page.evaluate(() => {
+    // By turns, a frame has one step and three of them. So it is known what each step
+    // costs and what the picture does, and the fight is the same on any computer.
+    let now = probe.clock()
+    let last = 0
+    let from = 0
+    const spent = () => probe.clock() - probe.skip - from
+    const real = requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (callback) =>
+      real((time) => {
+        if (time !== last) {
+          probe.steps = probe.steps === 1 ? 3 : 1
+          now += (1000 / 60) * probe.steps
+          from = probe.clock() - probe.skip
+        }
+        last = time
+        callback(now)
+      })
+    // What may only take a part of a frame has to see it go by.
+    performance.now = () => now + Math.min(90, spent())
+    Object.defineProperty(document, "timeline", {
+      value: {
+        get currentTime() {
+          return now
+        },
+      },
+    })
+  })
+  await client.send("Emulation.setCPUThrottlingRate", { rate: slow })
+  const only = option("only", "crowd,siege,recordHall").split(",")
+  const names = (await page.evaluate(() => sceneNames)).filter((name) =>
+    only.some((part) => name.includes(part)),
+  )
+  const rows = []
+  const whys = []
+  const painted = new Map()
+  for (const name of names) {
+    await page.evaluate(
+      ([scene, hero]) => playScene(scene, hero),
+      [name, option("hero", "bellguard")],
+    )
+    const seen = await watch(opened, name, Number(option("seconds", 15)))
+    whys.push(...seen.whys)
+    const counted = await page.evaluate(async () => {
+      const painted = []
+      const frame = () => new Promise((done) => requestAnimationFrame(done))
+      for (let i = 0; i < 20; i += 1) {
+        await frame()
+        probe.isCounting = true
+        await frame()
+        probe.isCounting = false
+        painted.push(probe.takePainted())
+        await new Promise((done) => setTimeout(done, 150))
+      }
+      return painted
+    })
+    const mean = (steps) => {
+      const all = seen.frames.filter((one) => one.steps === steps)
+      return all.reduce((sum, { ms }) => sum + ms, 0) / all.length
+    }
+    const step = (mean(3) - mean(1)) / 2
+    const picture = mean(1) - step
+    const all = rowOf(name, seen.frames)
+    const sums = counted.map((one) =>
+      Object.values(one).reduce((a, b) => a + b, 0),
+    )
+    const times = (pixels) => (pixels / width / height).toFixed(1)
+    rows.push({
+      fight: name,
+      frames: all.frames,
+      "a step": step.toFixed(2),
+      "a picture": picture.toFixed(2),
+      "1 in 100": all["1 in 100"],
+      slowest: all.slowest,
+      // So many steps are due in each second, and the rest is for pictures.
+      "pictures in a second": Math.min(
+        60,
+        Math.max(0, 1000 - 60 * step) / picture,
+      ).toFixed(0),
+      draws: all.draws,
+      "most MB sent": all["most MB sent"],
+      "picture painted over": times(middle(sums)),
+      most: times(Math.max(...sums)),
+    })
+    for (const one of counted) {
+      for (const [program, pixels] of Object.entries(one)) {
+        const sum = painted.get(program) ?? 0
+        painted.set(program, sum + pixels / counted.length / names.length)
+      }
+    }
+  }
+  print(`A laptop of ${width} by ${height}${slowly}, script in ms`, rows)
+  print(
+    "How often each program paints the whole picture in a frame",
+    [...painted]
+      .toSorted((a, b) => b[1] - a[1])
+      .map(([program, pixels]) => ({
+        program,
+        times: (pixels / width / height).toFixed(2),
+      })),
   )
   for (const why of whys) console.log(`\n${why}`)
   await opened.context.close()

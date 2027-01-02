@@ -3,7 +3,7 @@ import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { Foe } from "./foe"
 
-const SPEED = 10
+const SPEED = 7
 
 /** Something heavy has come down: a gust goes both ways along the floor. */
 export const blowGusts = (

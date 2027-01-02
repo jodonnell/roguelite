@@ -13,6 +13,7 @@ export const ironPetticoat: Upgrade = {
   levels: 3,
   cost: 550,
   growth: 1.5,
+  needs: { type: "before", level: 1 },
   change(stats, level) {
     stats.harm -= upTo(STEPS, level)
   },

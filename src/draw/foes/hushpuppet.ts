@@ -8,10 +8,10 @@ import { mouthAt } from "./pieces"
 
 const LINEN = "#f6e4c4"
 const LINEN_LIGHT = "#fffbe6"
-const LINEN_DEEP = "#8c5fae"
-const VELVET = "#4038b8"
-const VELVET_LIGHT = "#9a9cff"
-const VELVET_DEEP = "#1c0c5c"
+const LINEN_DEEP = "#74489e"
+const VELVET = "#0c6a50"
+const VELVET_LIGHT = "#8cf0a0"
+const VELVET_DEEP = "#0c1c58"
 const INKY = "#2f6ae0"
 const BRASS = "#f0b440"
 
@@ -71,6 +71,14 @@ export const hushpuppet: FoeGlass = {
                 (points) => line(points, 3.2, { strength: 0.6 }),
               ),
               wash([-30, -62, 0, -56, 30, -62], 15, 0.6),
+              // Two rows of braid: it has always been in good houses.
+              ...[-15, -23].map((y) =>
+                line([-50, y, -24, y + 4, 0, y + 6, 24, y + 4, 50, y], 3, {
+                  width: [3],
+                  paint: BRASS,
+                  strength: 0.95,
+                }),
+              ),
             ],
           },
         },
@@ -321,6 +329,6 @@ export const hushpuppet: FoeGlass = {
       fingertip: { turn: Math.max(0, Math.sin(time * 0.21)) * 0.22 },
     }
   },
-  glow: { color: "#8a90ff", floor: "#c8b4ff" },
+  glow: { color: "#5ab890", floor: "#c8ffd8" },
   splinters: [LINEN, LINEN_LIGHT, VELVET, INKY, BRASS],
 }

@@ -17,7 +17,7 @@ const RESPECT = 3.5 * CELL
 /** Whoever comes closer than this makes it take a step back. */
 const TOO_NEAR = 2.4 * CELL
 const IDLE_STEPS = 16
-const WINDUP_STEPS = 26
+const WINDUP_STEPS = 44
 const REST_STEPS = 78
 const UP = 23
 const MOST_ACROSS = 14

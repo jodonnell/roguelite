@@ -25,7 +25,7 @@ import { fellHunter } from "./hunter/beaten"
 import { isHunter } from "./hunter/hunter"
 import { fellLucky } from "./lucky/beaten"
 import { windednessOf } from "./foes/outOfBreath"
-import { isBentOnIt, isStubborn, STUN_STEPS } from "./foes/stubborn"
+import { isBentOnIt, STUN_STEPS } from "./foes/stubborn"
 import { bearClang, isBrokenOpen, opennessOf, opensFrom } from "./foes/giveWay"
 import { healthAfter, isLuckyOne } from "./lucky/lucky"
 import { blowStats, startMove } from "./hero"
@@ -88,6 +88,8 @@ const MOST_AT_ONCE = 0.8
 /** A blow at a lord that does less than so much of what it could is seen to do little. */
 const DULL = 0.65
 const CLANG_FREEZE = 4
+/** How far the ring of a lucky blow goes. That of a light one goes half as far. */
+export const LUCKY_REACH = 96
 const FELL_FREEZE = 8
 const FOE_THROW_BACK = 13
 const FOE_THROW_UP = 5
@@ -200,6 +202,10 @@ export const hurtHero = (
     by: fellerBy(by),
     ...(typeof by === "object" && "shot" in by && { shot: by.shot.look }),
   })
+  for (const name of ["quiltedVest", "ironPetticoat"] as const) {
+    const level = run.levels[name] ?? 0
+    if (level > 0) show(run, name, "softens", middleOf(hero), level)
+  }
   tellHurt(run, harm)
   tellWounded(run, before - hero.health)
   if (hero.health === 0 && !hatch(run)) {
@@ -269,7 +275,8 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
     const { health } = run.hero
     feed(run, run.stats.healthPerFoe)
     if (run.hero.health > health) {
-      show(run, "honeyThimble", "feeds", middleOf(run.hero))
+      const fed = run.hero.health - health
+      show(run, "honeyThimble", "feeds", middleOf(run.hero), fed)
     }
   }
   if (isBoss) {
@@ -438,7 +445,10 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     ...(isLight && { isLight }),
     ...(isBig && { isCrit: true }),
   })
-  if (isTwice) show(run, "luckyPenny", "lucky", middleOf(foe))
+  if (isTwice) {
+    const reach = isLight ? LUCKY_REACH / 2 : LUCKY_REACH
+    show(run, "luckyPenny", "lucky", middleOf(foe), reach)
+  }
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
   const isKept = isAtTrick(foe) || isBentOnIt(foe)
   if (weight < STEADY_WEIGHT && !isKept && !isLight) {
@@ -448,14 +458,6 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
       foe.reeled += Math.max(0, STUN_STEPS - foe.stunSteps)
       foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
       setMood(foe, "idle")
-      // That was the last one it reels from.
-      if (foe.health > 0 && isStubborn(foe))
-        run.events.push({
-          type: "stubborn",
-          x,
-          y: y - foe.height / 2,
-          foe: foe.id,
-        })
     }
   }
   tellHit(run, blow)

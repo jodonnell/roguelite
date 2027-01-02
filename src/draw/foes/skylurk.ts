@@ -13,9 +13,9 @@ import { overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc } from "./pieces"
 
-const CREAM = "#f3dfae"
-const CREAM_LIGHT = "#fffbe0"
-const CREAM_DEEP = "#7a4a86"
+const PAINT = "#2f52b4"
+const PAINT_LIGHT = "#a4e0ff"
+const PAINT_DEEP = "#1c1058"
 const COPPER = "#d9803a"
 const COPPER_LIGHT = "#ffd98a"
 const COPPER_DEEP = "#6a2446"
@@ -131,15 +131,15 @@ const shutter = (way: 1 | -1, isBiting = false): Glass => {
   return [
     {
       points: flat([...outer, ...teeth]),
-      colors: [CREAM],
+      colors: [PAINT],
       isSharp: true,
       light: 1.1,
       outer: 5.5,
       inner: 3,
       cut: alongLines([way > 0 ? -5 : -100, -42, way > 0 ? 100 : 5, -42]),
       painted: {
-        deep: CREAM_DEEP,
-        high: CREAM_LIGHT,
+        deep: PAINT_DEEP,
+        high: PAINT_LIGHT,
         round: 20,
         relief: 0.8,
         hatch: 0.1,
@@ -148,6 +148,14 @@ const shutter = (way: 1 | -1, isBiting = false): Glass => {
           ...[-62, -50, 32, 44, 56, 68].map(slat),
           // Where its paint has come off.
           wash(flat([[20, -20]].concat([[24, 24]])), 9, 0.35),
+          // Somebody once painted stars on it.
+          ...[
+            [70, -60],
+            [26, 42],
+            [66, 50],
+          ].map(([x, y]) =>
+            spot(ring(x * way, y, 3.4), "#ffe08a", { strength: 0.95 }),
+          ),
         ],
       },
     },
@@ -346,5 +354,5 @@ export const skylurk: FoeGlass = {
     }
   },
   glow: { color: "#5a86d8", floor: "#a8d0ff" },
-  splinters: [CREAM, COPPER, MOON, SKY, COPPER_LIGHT],
+  splinters: [PAINT, COPPER, MOON, SKY, COPPER_LIGHT],
 }

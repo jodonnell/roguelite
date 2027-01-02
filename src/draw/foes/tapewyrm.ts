@@ -16,12 +16,12 @@ import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
 
 const SCALE = 0.6
-const ORCHID = "#a83cc0"
-const ORCHID_LIGHT = "#ffa8e0"
-const ORCHID_DEEP = "#3a1270"
-const JADE = "#2aa890"
-const JADE_LIGHT = "#c0ffb8"
-const JADE_DEEP = "#124a78"
+const ORCHID = "#8a2090"
+const ORCHID_LIGHT = "#ff8ac0"
+const ORCHID_DEEP = "#2c0c5c"
+const JADE = "#128a62"
+const JADE_LIGHT = "#b4f878"
+const JADE_DEEP = "#0c2c68"
 const TAPE = "#f6cc4a"
 const TAPE_DEEP = "#a85a3a"
 const TAPE_LIGHT = "#fffbc8"
@@ -76,10 +76,10 @@ const tape = Object.fromEntries(
 
 const EYES = {
   at: [
-    [3, -15],
-    [27, -14],
+    [1, -15],
+    [28, -14],
   ],
-  size: [10, 9.5],
+  size: [11.5, 11],
   color: "#ffc42e",
   high: "#fffac0",
   dark: NIGHT,
@@ -188,7 +188,7 @@ export const tapewyrm: FoeGlass = {
         {
           points: ellipse(-6, 0, 43, 45, 22),
           colors: [ORCHID],
-          light: 1.25,
+          light: 1.1,
           outer: 6,
           painted: {
             deep: ORCHID_DEEP,
@@ -245,9 +245,9 @@ export const tapewyrm: FoeGlass = {
       at: [2, 10],
       glass: [
         {
-          points: [-8, -4, 40, -2, 42, 8, 26, 20, 0, 18],
+          points: [-12, -4, 42, -2, 46, 8, 28, 21, -4, 19],
           colors: [JADE],
-          light: 1.15,
+          light: 1,
           outer: 5.5,
           painted: { ...jade, round: 11 },
         },
@@ -257,9 +257,11 @@ export const tapewyrm: FoeGlass = {
       on: "head",
       glass: [
         {
-          points: [-18, -30, 14, -36, 38, -24, 50, -8, 48, 4, 2, 8, -18, 4],
+          points: [
+            -24, -28, -6, -38, 20, -38, 42, -26, 54, -8, 51, 5, 2, 9, -22, 5,
+          ],
           colors: [JADE],
-          light: 1.3,
+          light: 1.1,
           outer: 5.5,
           painted: {
             ...jade,

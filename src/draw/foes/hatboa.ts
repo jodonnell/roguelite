@@ -16,13 +16,13 @@ import type { FoeGlass } from "./figure"
 
 type Stirs = NonNullable<FoeGlass["stirs"]>
 
-const DOWN = "#f58fae"
-const DOWN_LIGHT = "#ffe6d8"
-const DOWN_DEEP = "#7a2a86"
-const TEAL = "#1f9c9c"
-const TEAL_LIGHT = "#8af0d8"
-const TEAL_DEEP = "#123a68"
-const CREAM = "#f6e3b4"
+const DOWN = "#d23c86"
+const DOWN_LIGHT = "#ffc4b4"
+const DOWN_DEEP = "#4a1278"
+const TEAL = "#0c5f78"
+const TEAL_LIGHT = "#7cecc8"
+const TEAL_DEEP = "#14145c"
+const CREAM = "#dca464"
 const RIBBON = "#ffb23a"
 const RIBBON_DEEP = "#8a3a4a"
 const NIGHT = "#150a28"
@@ -85,7 +85,7 @@ const boa = (
   cuts: readonly (readonly number[])[],
 ): Shape => ({
   points: tufted(spine, half, count),
-  colors: [DOWN, "#ffb0b8"],
+  colors: [DOWN, "#ec6a94"],
   light: 1.14,
   outer: 5,
   inner: 2.6,
@@ -230,7 +230,11 @@ export const hatboa: FoeGlass = {
     box: {
       glass: [
         {
-          points: [-74, -87, 74, -87, 71, -4, 0, 0, -71, -4],
+          // Round, as a hat is: what is nearest to us hangs lowest.
+          points: [
+            -76, -90, -38, -84, 0, -82, 38, -84, 76, -90, 72, -12, 40, -3, 0, 0,
+            -40, -3, -72, -12,
+          ],
           colors: [TEAL, CREAM],
           isSharp: true,
           light: 1.08,
@@ -250,8 +254,19 @@ export const hatboa: FoeGlass = {
             grain: Math.PI / 2,
             strokes: [
               // The lid throws its shadow on it.
-              wash([-70, -82, 0, -78, 70, -82], 14, 0.6),
-              line([-66, -14, 0, -10, 66, -14], 3, { strength: 0.6 }),
+              wash([-70, -80, 0, -72, 70, -80], 14, 0.6),
+              wash([-66, -74, -68, -44, -64, -16], 16, 0.5),
+              wash([66, -74, 68, -44, 64, -16], 12, 0.35),
+              // A band of gilt paper, and a little crown for each stripe.
+              line([-70, -24, -38, -15, 0, -12, 38, -15, 70, -24], 3.4, {
+                width: [3.4],
+                paint: "#ffd060",
+              }),
+              ...[-59, -30, 0, 30, 59].map((x) =>
+                spot(round(x, -44 + Math.cos(x / 50) * 4, 5, 7), "#ffd060", {
+                  strength: 0.85,
+                }),
+              ),
             ],
           },
         },
