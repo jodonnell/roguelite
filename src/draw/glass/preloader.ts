@@ -1,3 +1,4 @@
+import type { Ahead } from "./ahead"
 import type { Pieces } from "./paintPart"
 
 type Done<Result> = (result: Result) => void
@@ -25,6 +26,10 @@ type Preloader<Key, Result> = Readonly<{
   ) => void
   /** It, if it is made. */
   get: (key: Key) => Result | undefined
+  /** It isn't needed after all, if nobody waits for it. What was begun is still made. */
+  drop: (key: Key) => void
+  /** Whether it is made, or about to be. */
+  isKnown: (key: Key) => boolean
   /** It is made again if it is wanted again. */
   forget: (key: Key) => void
   /** Works for a part of a frame, if there is anything to do. */
@@ -40,6 +45,8 @@ type Job<Key, Result> = {
   isNext: boolean
   /** Another thread is at it. */
   isAway: boolean
+  /** Called once it is made, if it was begun. */
+  end: (() => void) | null
 }
 
 /** So many are with another thread at once: what is urgent mustn't wait for more. */
@@ -47,11 +54,13 @@ const MOST_AWAY = 4
 
 /**
  * Makes things ahead of time, one after the other, in pieces that are too small
- * to be felt. Each is made once, however often it is wanted.
+ * to be felt. Each is made once, however often it is wanted. What can wait is made one by
+ * one, whenever `ahead` has nothing better to do.
  */
 export const createPreloader = <Key, Result>(
   make: (key: Key) => Pieces<Result>,
   now: () => number = () => performance.now(),
+  ahead?: Ahead,
 ): Preloader<Key, Result> => {
   const made = new Map<Key, Result>()
   /** What came to be wanted last is the first of them, but for what can wait. */
@@ -62,7 +71,10 @@ export const createPreloader = <Key, Result>(
   const mostUrgent = () => {
     const here = jobs.filter(({ isAway }) => !isAway)
     if (jobs.length - here.length >= MOST_AWAY) return
-    return here.find(isSeen) ?? here.find(({ isNext }) => isNext) ?? here[0]
+    const urgent = here.find(isSeen) ?? here.find(({ isNext }) => isNext)
+    if (urgent || !ahead) return urgent ?? here[0]
+    const begun = here.find(({ end }) => end)
+    return begun ?? (ahead.mayBegin("picture") ? here[0] : undefined)
   }
 
   return {
@@ -76,6 +88,7 @@ export const createPreloader = <Key, Result>(
         waiting: [],
         isNext: false,
         isAway: false,
+        end: null,
       }
       if (when === "later") {
         if (!jobs.includes(job)) jobs.push(job)
@@ -86,6 +99,13 @@ export const createPreloader = <Key, Result>(
       jobs = [job, ...jobs.filter((other) => other !== job)]
     },
     get: (key) => made.get(key),
+    drop(key) {
+      jobs = jobs.filter(
+        (job) =>
+          job.key !== key || job.end || job.isNext || job.waiting.length > 0,
+      )
+    },
+    isKnown: (key) => made.has(key) || jobs.some((job) => job.key === key),
     forget: (key) => made.delete(key),
     isLacking: () => jobs.some(isSeen),
     work({ ms, unseenMs = ms, mostSent = Infinity }) {
@@ -98,6 +118,7 @@ export const createPreloader = <Key, Result>(
       let one = next()
       while (one && now() - from < one.most && sent < mostSent) {
         const { job } = one
+        job.end ??= ahead?.begin() ?? (() => {})
         const { done, value } = job.pieces.next()
         if (!done) {
           if (typeof value === "number") sent += value
@@ -111,6 +132,7 @@ export const createPreloader = <Key, Result>(
           continue
         }
         jobs = jobs.filter((other) => other !== job)
+        job.end()
         made.set(job.key, value)
         for (const { onDone } of job.waiting) onDone(value)
         one = next()

@@ -1,3 +1,5 @@
+import { type Ahead, ahead as ofAll } from "@/src/draw/glass/ahead"
+import { createRest, type Thread } from "@/src/draw/glass/thread"
 import type { PaintedPlate } from "./paintPlate"
 import type { PlateName } from "./plates"
 import PlateWorker from "./worker?worker&inline"
@@ -8,44 +10,76 @@ const WORKERS = 2
  * A thread that is ready before the stage is. Asked for with the pages, it began
  * only after the first slow frames, and the title was a second later.
  */
-let early: Worker | null = null
+let early: Thread | null = null
 export const startPainting = () => {
   early = new PlateWorker()
 }
+const createWorker = (): Thread => {
+  const worker = early ?? new PlateWorker()
+  early = null
+  return worker
+}
 
-/**
- * Paints pages on other threads, in the order in which they are wanted. The first ones are
- * painted at once, and the others when `goOn` is called. The threads end with the last page.
- */
-export const paintPlates = (
-  { first, later }: Readonly<Record<"first" | "later", readonly PlateName[]>>,
-  onDone: (name: PlateName, painted: PaintedPlate) => void,
-) => {
-  const begin = (names: readonly PlateName[]) => {
-    const waiting = [...names]
-    const goOn = (worker: Worker) => {
-      const name = waiting.shift()
-      if (!name) return worker.terminate()
-      worker.onmessage = ({ data }: MessageEvent<PaintedPlate>) => {
-        onDone(name, data)
-        goOn(worker)
-      }
-      // The page stays plain, but can still be read and used.
-      worker.onerror = () => goOn(worker)
-      worker.postMessage(name)
+type PagePainter = Readonly<{
+  /**
+   * Says which pages are wanted, the next one first. Those that aren't `urgent` are
+   * painted ahead, while nothing else is. Called once in each frame, until it tells that
+   * none of them is left.
+   */
+  want: (names: readonly PlateName[], urgent: readonly PlateName[]) => boolean
+  /** Whether it is still to come. What can't be painted never will. */
+  isToCome: (name: PlateName) => boolean
+}>
+
+/** Paints pages on other threads, each once. `onDone` gets null for one that failed. */
+export const createPagePainter = (
+  onDone: (name: PlateName, painted: PaintedPlate | null) => void,
+  create: () => Thread = createWorker,
+  ahead: Ahead = ofAll,
+): PagePainter => {
+  const begun = new Set<PlateName>()
+  const done = new Set<PlateName>()
+  const idle: Thread[] = []
+  let busy = 0
+  const rest = createRest(() => {
+    for (const worker of idle.splice(0)) worker.terminate()
+  })
+
+  const begin = (name: PlateName) => {
+    rest.begin()
+    const worker = idle.pop() ?? create()
+    const end = ahead.begin()
+    begun.add(name)
+    busy += 1
+    const finish = (painted: PaintedPlate | null) => {
+      busy -= 1
+      end()
+      done.add(name)
+      onDone(name, painted)
+      if (busy === 0) rest.rest()
     }
-    for (let i = 0; i < Math.min(WORKERS, names.length); i += 1) {
-      goOn(early ?? new PlateWorker())
-      early = null
+    worker.onmessage = ({ data }: MessageEvent<PaintedPlate>) => {
+      idle.push(worker)
+      finish(data)
     }
+    // The page stays plain, but can still be read and used.
+    worker.onerror = () => {
+      worker.terminate()
+      finish(null)
+    }
+    worker.postMessage(name)
   }
-  begin(first)
-  let hasGoneOn = false
+
   return {
-    goOn() {
-      if (hasGoneOn) return
-      hasGoneOn = true
-      begin(later)
+    want(names, urgent) {
+      const missing = names.filter((name) => !begun.has(name))
+      ahead.wait("page", missing.length > 0)
+      for (const name of missing) {
+        if (busy >= WORKERS) break
+        if (urgent.includes(name) || ahead.mayBegin("page")) begin(name)
+      }
+      return missing.length > 0
     },
+    isToCome: (name) => !done.has(name),
   }
 }

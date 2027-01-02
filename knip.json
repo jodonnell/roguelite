@@ -25,6 +25,7 @@
     "test/bot/player.ts",
     "test/bot/scenes.ts",
     "test/bot/pages.ts",
+    "scripts/speed/jobs.js",
     "scripts/speed/pixels.js",
     "scripts/speed/probe.js",
     "scripts/solid/room.ts",
