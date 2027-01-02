@@ -1,5 +1,5 @@
 import { boing, click, flick, knock, pop, squeak } from "../materials"
-import { bar, noise, tone, vary } from "../synth"
+import { bar, noise, slower, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** An egg in china: a small brave voice, and a cup that rings. */
@@ -10,7 +10,8 @@ export const yolkel: Partial<FoeVoice> = {
       bar(synth, { pitch: vary(1180, 0.02), after, length: 0.05, loud: 0.06 })
     }
   },
-  windup(synth) {
+  windup(quick) {
+    const synth = slower(quick, 1.69)
     // It takes a run-up on the spot: "hup, hup, HUP".
     for (const [i, after] of [0, 0.13, 0.26].entries()) {
       const from = 392 + i * 110
