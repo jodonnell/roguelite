@@ -21,6 +21,7 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { creep, type Ease, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
+import { feel, onTop, rattle, recoil, winces } from "./flinch"
 import { lamps } from "./lamps"
 
 const STONE = "#8ea4dc"
@@ -442,6 +443,8 @@ const heaves: Ease = (part) =>
 type Face = "idle" | "starts" | "strains" | "ducks" | "lets" | "dazed" | "spent"
 const faceOf = (foe: Foe): Face => {
   const { mood, moodSteps } = foe
+  const winced = winces(foe)
+  if (winced) return winced === "shut" ? "ducks" : "starts"
   if (mood === "windup") {
     const when = whenOf(foe)
     if (moodSteps < when.heaves) return "starts"
@@ -670,6 +673,27 @@ const STIRS: Readonly<Record<Foe["mood"], Stirs>> = {
   windup: strains,
   strike: still,
   rest: pulls,
+}
+
+/** Stone doesn't give way, but its head does: back it goes, and it can't believe it. */
+const isHurt = (foe: Foe): ReturnType<Stirs> => {
+  const hurt = feel(foe)
+  const isStuck = foe.mood === "rest" && foe.moodSteps < FREE
+  const back = recoil(foe, hurt)
+  const rattles = rattle(foe, hurt, 1.5)
+  // With its horns in the roof only the rest of it can jump.
+  const head = isStuck ? back * 0.12 : back
+  return {
+    all: { x: -back * 5, turn: isStuck ? 0 : -back * 0.035 },
+    body: { tall: rattles * 0.03 },
+    neck: { turn: -head * 0.3 },
+    head: { turn: -head * 0.36 },
+    jaw: { turn: Math.max(0, back) * 0.25 + rattles * 0.2 },
+    brow: { y: -back * 7 },
+    nearEar: { turn: back * 1.1 },
+    farEar: { turn: -back * 0.9 },
+    tail: { turn: back * 0.9 },
+  }
 }
 
 /** It pants between two tugs. */
@@ -1169,6 +1193,6 @@ export const buttress: FoeGlass = {
     },
   },
   acts: (foe) => (isAgain(foe) ? "again" : foe.attack),
-  stirs: (moment) => STIRS[moment.foe.mood](moment),
+  stirs: (moment) => onTop(STIRS[moment.foe.mood](moment), isHurt(moment.foe)),
   splinters: [STONE, STONE_HIGH, HORN, MOSS, JOINT],
 }

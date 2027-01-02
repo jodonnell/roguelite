@@ -11,6 +11,7 @@ import type { Glass } from "../glass/paintPart"
 import { flipped } from "../glass/shapes"
 import { easeIn, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { feel, onTop, rattle, recoil, winces } from "./flinch"
 import { lamps } from "./lamps"
 import { NO_LEAD } from "./pieces"
 
@@ -320,6 +321,8 @@ const faceOf = (foe: Foe) => {
   const { mood, moodSteps, isAsleep } = foe
   if (isAsleep) return "asleep"
   if (isLent(foe)) return "startled"
+  const winced = winces(foe)
+  if (winced) return winced === "shut" ? "rings" : "startled"
   switch (mood) {
     case "idle": {
       const at = habitAt(foe)
@@ -354,6 +357,132 @@ const BALANCED = {
 const NO_VOICE = { wide: -1, tall: -1 }
 /** Its mouth, if one only sees a little of it. */
 const CLOSED = { tall: -0.62 }
+
+type Stirs = NonNullable<FoeGlass["stirs"]>
+
+/** It is a bell: whoever strikes it makes it ring, from rim to rim, and its tongue flies about. */
+const isHurt = (foe: Foe): ReturnType<Stirs> => {
+  const hurt = feel(foe)
+  const back = recoil(foe, hurt)
+  const rings = rattle(foe, hurt, 2)
+  return {
+    bell: {
+      turn: -back * 0.5,
+      wide: rings * 0.26 + back * 0.05,
+      tall: -rings * 0.22,
+    },
+    mouth: { tall: Math.max(0, back) * 0.5 },
+    clapper: { turn: back * 1.1 },
+    leftWing: { turn: back * 0.9 },
+    rightWing: { turn: -back * 0.9 },
+  }
+}
+
+const hovers: Stirs = ({ foe, time, ahead, down }): ReturnType<Stirs> => {
+  const { mood, moodSteps } = foe
+  if (foe.isAsleep) return {}
+  if (mood === "rest") {
+    const rung = Math.exp(-moodSteps / 13)
+    const shakes = Math.sin(moodSteps * 1.5) * rung
+    const tug = tugOf(moodSteps)
+    const reels = moodSteps < DAZED_FOR ? Math.min(1, moodSteps / 20) : 0
+    const woozy = Math.sin(moodSteps * 0.17) * reels
+    // It beats its wings with all its might, and they are so small.
+    const beat = Math.sin(moodSteps * 1.5) * 0.75 * Math.min(1, tug * 2)
+    const trembles = Math.sin(moodSteps * 2.1) * tug
+    return {
+      bell: {
+        turn: woozy * 0.13 + trembles * 0.05,
+        x: woozy * 5,
+        y: -tug * 17,
+        tall: shakes * -0.2 + tug * 0.44,
+        wide: shakes * 0.17 - tug * 0.17,
+      },
+      leftWing: { turn: beat + tug * 0.5 + woozy * 0.2 },
+      rightWing: { turn: -beat - tug * 0.5 + woozy * 0.2 },
+      eyes: { y: -tug * 4 },
+      cord: { turn: woozy * 0.5 },
+    }
+  }
+  const buzz = Math.sin(time * 1.25)
+  if (isLent(foe)) {
+    return {
+      bell: { turn: Math.sin(moodSteps * 1.7) * 0.07 },
+      leftWing: { turn: buzz * 0.4 },
+      rightWing: { turn: -buzz * 0.4 },
+    }
+  }
+  if (mood === "windup") {
+    const isHeld = moodSteps > IS_OVER && moodSteps < SNAPS
+    const filled = isHeld ? (moodSteps - IS_OVER) / (SNAPS - IS_OVER) : 0
+    // As on a rope: it tips, and its wings keep it there.
+    const tips = isHeld ? Math.sin((moodSteps - IS_OVER) * 0.36) : 0
+    const hums = Math.sin(moodSteps * 2.2) * filled
+    const row = moodSteps < IS_OVER ? Math.sin(moodSteps * 1.1) * 0.25 : 0
+    return {
+      bell: { turn: tips * 0.09 + hums * 0.025, x: tips * 3 },
+      leftWing: { turn: tips * 0.3 + row + hums * 0.1 },
+      rightWing: { turn: tips * 0.3 - row + hums * 0.1 },
+      clapper: { turn: tips * -0.25, y: hums * 2 },
+      voice: { wide: hums * 0.07, tall: hums * 0.12 },
+    }
+  }
+  if (mood === "strike") {
+    const flutter = Math.sin(moodSteps * 2.3) * 0.16
+    return { leftWing: { turn: flutter }, rightWing: { turn: -flutter } }
+  }
+
+  const at = habitAt(foe)
+  /** It forgets that it has to beat its wings, and falls, and is frightened. */
+  const falls = at - FORGETS
+  const dropped =
+    falls > 0 && falls < FORGETS_FOR ? (falls / FORGETS_FOR) ** 2 : 0
+  const caught = falls - FORGETS_FOR
+  const climbs =
+    caught >= 0 && caught < CATCHES_FOR ? 1 - caught / CATCHES_FOR : 0
+  const still = falls > 0 && falls < FORGETS_FOR ? 1 : 0
+  /** It rings itself, as it likes that so much. */
+  const rings = Math.min(1, pulse(at, RINGS, RINGS_FOR) * 1.6)
+  const swing = Math.sin((at - RINGS) * 0.62) * rings
+
+  /** It whirls round as if on a thread, and its rope and its tongue come after. */
+  const turning = turnLeft(foe, time)
+  const whirl = Math.sin(turning * Math.PI)
+
+  const beats = buzz * (0.5 + climbs * 0.25) * (1 - still)
+  const leans = Math.max(-0.3, Math.min(0.3, ahead * 0.05))
+  return {
+    bell: {
+      turn: Math.sin(time * 0.16) * 0.1 + leans + swing * 0.42 - whirl * 0.3,
+      x: swing * 4,
+      y:
+        Math.sin(time * 0.21) * 4 +
+        buzz * 0.9 +
+        dropped * 17 +
+        climbs * Math.cos(caught * 0.2) * 3,
+      tall:
+        climbs * 0.05 +
+        whirl * 0.02 -
+        dropped * 0.05 +
+        Math.sin(time * 0.21) * 0.03,
+      wide: climbs * -0.07 - turning ** 2 * 0.45 - Math.sin(time * 0.21) * 0.02,
+    },
+    leftWing: {
+      turn: 0.36 + beats - still * 1.1 + Math.max(0, Math.min(4, down)) * 0.05,
+      wide: -0.09,
+    },
+    rightWing: {
+      turn: -0.36 - beats + still * 1.1 - Math.max(0, Math.min(4, down)) * 0.05,
+      wide: -0.09,
+    },
+    mouth: { tall: rings * 0.35 },
+    clapper: { turn: -swing * 0.5 },
+    cord: {
+      turn: Math.sin(time * 0.13) * 0.16 + dropped * 0.5 - swing * 0.3,
+    },
+    wool: { turn: Math.sin(time * 0.13 - 0.9) * 0.2 + dropped },
+  }
+}
 
 /** The edge of the bell glows for it: a glow of its own would only cost time. */
 const NO_GLOW = { light: CREAM, shine: 0 } as const
@@ -619,118 +748,6 @@ export const dingle: FoeGlass = {
     },
   },
   acts: (foe) => (isLent(foe) ? "lent" : foe.attack),
-  stirs({
-    foe,
-    time,
-    ahead,
-    down,
-  }): ReturnType<NonNullable<FoeGlass["stirs"]>> {
-    const { mood, moodSteps } = foe
-    if (foe.isAsleep) return {}
-    if (mood === "rest") {
-      const rung = Math.exp(-moodSteps / 13)
-      const shakes = Math.sin(moodSteps * 1.5) * rung
-      const tug = tugOf(moodSteps)
-      const reels = moodSteps < DAZED_FOR ? Math.min(1, moodSteps / 20) : 0
-      const woozy = Math.sin(moodSteps * 0.17) * reels
-      // It beats its wings with all its might, and they are so small.
-      const beat = Math.sin(moodSteps * 1.5) * 0.75 * Math.min(1, tug * 2)
-      const trembles = Math.sin(moodSteps * 2.1) * tug
-      return {
-        bell: {
-          turn: woozy * 0.13 + trembles * 0.05,
-          x: woozy * 5,
-          y: -tug * 17,
-          tall: shakes * -0.2 + tug * 0.44,
-          wide: shakes * 0.17 - tug * 0.17,
-        },
-        leftWing: { turn: beat + tug * 0.5 + woozy * 0.2 },
-        rightWing: { turn: -beat - tug * 0.5 + woozy * 0.2 },
-        eyes: { y: -tug * 4 },
-        cord: { turn: woozy * 0.5 },
-      }
-    }
-    const buzz = Math.sin(time * 1.25)
-    if (isLent(foe)) {
-      return {
-        bell: { turn: Math.sin(moodSteps * 1.7) * 0.07 },
-        leftWing: { turn: buzz * 0.4 },
-        rightWing: { turn: -buzz * 0.4 },
-      }
-    }
-    if (mood === "windup") {
-      const isHeld = moodSteps > IS_OVER && moodSteps < SNAPS
-      const filled = isHeld ? (moodSteps - IS_OVER) / (SNAPS - IS_OVER) : 0
-      // As on a rope: it tips, and its wings keep it there.
-      const tips = isHeld ? Math.sin((moodSteps - IS_OVER) * 0.36) : 0
-      const hums = Math.sin(moodSteps * 2.2) * filled
-      const row = moodSteps < IS_OVER ? Math.sin(moodSteps * 1.1) * 0.25 : 0
-      return {
-        bell: { turn: tips * 0.09 + hums * 0.025, x: tips * 3 },
-        leftWing: { turn: tips * 0.3 + row + hums * 0.1 },
-        rightWing: { turn: tips * 0.3 - row + hums * 0.1 },
-        clapper: { turn: tips * -0.25, y: hums * 2 },
-        voice: { wide: hums * 0.07, tall: hums * 0.12 },
-      }
-    }
-    if (mood === "strike") {
-      const flutter = Math.sin(moodSteps * 2.3) * 0.16
-      return { leftWing: { turn: flutter }, rightWing: { turn: -flutter } }
-    }
-
-    const at = habitAt(foe)
-    /** It forgets that it has to beat its wings, and falls, and is frightened. */
-    const falls = at - FORGETS
-    const dropped =
-      falls > 0 && falls < FORGETS_FOR ? (falls / FORGETS_FOR) ** 2 : 0
-    const caught = falls - FORGETS_FOR
-    const climbs =
-      caught >= 0 && caught < CATCHES_FOR ? 1 - caught / CATCHES_FOR : 0
-    const still = falls > 0 && falls < FORGETS_FOR ? 1 : 0
-    /** It rings itself, as it likes that so much. */
-    const rings = Math.min(1, pulse(at, RINGS, RINGS_FOR) * 1.6)
-    const swing = Math.sin((at - RINGS) * 0.62) * rings
-
-    /** It whirls round as if on a thread, and its rope and its tongue come after. */
-    const turning = turnLeft(foe, time)
-    const whirl = Math.sin(turning * Math.PI)
-
-    const beats = buzz * (0.5 + climbs * 0.25) * (1 - still)
-    const leans = Math.max(-0.3, Math.min(0.3, ahead * 0.05))
-    return {
-      bell: {
-        turn: Math.sin(time * 0.16) * 0.1 + leans + swing * 0.42 - whirl * 0.3,
-        x: swing * 4,
-        y:
-          Math.sin(time * 0.21) * 4 +
-          buzz * 0.9 +
-          dropped * 17 +
-          climbs * Math.cos(caught * 0.2) * 3,
-        tall:
-          climbs * 0.05 +
-          whirl * 0.02 -
-          dropped * 0.05 +
-          Math.sin(time * 0.21) * 0.03,
-        wide:
-          climbs * -0.07 - turning ** 2 * 0.45 - Math.sin(time * 0.21) * 0.02,
-      },
-      leftWing: {
-        turn:
-          0.36 + beats - still * 1.1 + Math.max(0, Math.min(4, down)) * 0.05,
-        wide: -0.09,
-      },
-      rightWing: {
-        turn:
-          -0.36 - beats + still * 1.1 - Math.max(0, Math.min(4, down)) * 0.05,
-        wide: -0.09,
-      },
-      mouth: { tall: rings * 0.35 },
-      clapper: { turn: -swing * 0.5 },
-      cord: {
-        turn: Math.sin(time * 0.13) * 0.16 + dropped * 0.5 - swing * 0.3,
-      },
-      wool: { turn: Math.sin(time * 0.13 - 0.9) * 0.2 + dropped },
-    }
-  },
+  stirs: (moment) => onTop(hovers(moment), isHurt(moment.foe)),
   splinters: [GOLD, GOLD_HIGH, TONGUE, CREAM],
 }

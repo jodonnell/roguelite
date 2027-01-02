@@ -12,6 +12,7 @@ import type { Glass } from "../glass/paintPart"
 import { ellipse } from "../glass/shapes"
 import { creep, easeIn, easeOut, overshoot, swingOver } from "../pose"
 import type { FoeGlass } from "./figure"
+import { winces } from "./flinch"
 import { lamps } from "./lamps"
 import { isTaut, SLACK, stirSock, TAUT } from "./sockdolagerStirs"
 
@@ -357,12 +358,10 @@ const smear: Glass = [
 
 /** What its face says now. */
 type Face = "idle" | "starts" | "gulps" | "holds" | "pops" | "blows" | "spent"
-const faceOf = ({
-  mood,
-  moodSteps,
-  attack,
-  isAsleep,
-}: Foe): Face | "empty" | "asleep" => {
+const faceOf = (foe: Foe): Face | "empty" | "asleep" => {
+  const { mood, moodSteps, attack, isAsleep } = foe
+  const winced = winces(foe)
+  if (winced) return winced === "shut" ? "holds" : "starts"
   if (isAsleep) return "asleep"
   if (mood === "windup") {
     if (moodSteps < SOCK_STARTS) return "starts"
@@ -469,7 +468,9 @@ export const sockdolager: FoeGlass = {
       at: [68, 0],
       late: 0.06,
       wears(foe) {
-        const face = faceOf(foe)
+        // A wince is no wind-up: its mouth stays open.
+        const face =
+          foe.mood === "windup" || foe.mood === "strike" ? faceOf(foe) : "idle"
         if (face === "holds" || face === "pops") return "pursed"
         return face === "gulps" || face === "blows" ? "gape" : "idle"
       },
