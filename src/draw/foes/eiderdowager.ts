@@ -32,10 +32,13 @@ import {
 import {
   actsOf,
   beakOf,
+  crownOf,
   eyesOf,
+  fluffOf,
   quiltOf,
   sickleOf,
   stirsOf,
+  tearOf,
   wakeOf,
 } from "./eiderdowagerLife"
 import { poses } from "./eiderdowagerMoves"
@@ -142,8 +145,20 @@ export const eiderdowager: FoeGlass = {
       looks: { idle: plump, ball, sack, spread, empty },
       wears: quiltOf,
     },
-    backTear: { ...ON_IT, on: "quilt", at: [-78, 12], glass: tear(48) },
-    frontTear: { ...ON_IT, on: "quilt", at: [62, 24], glass: tear(42) },
+    backTear: {
+      ...ON_IT,
+      on: "quilt",
+      at: [-78, 12],
+      looks: { idle: tear(48) },
+      wears: (foe) => tearOf(foe, 1),
+    },
+    frontTear: {
+      ...ON_IT,
+      on: "quilt",
+      at: [62, 24],
+      looks: { idle: tear(42) },
+      wears: (foe) => tearOf(foe, 2),
+    },
     nearArm: {
       on: "trunk",
       at: AT.near,
@@ -193,7 +208,8 @@ export const eiderdowager: FoeGlass = {
       at: [4, -64],
       hops: 0.5,
       late: 0.2,
-      glass: crown,
+      looks: { idle: crown },
+      wears: crownOf,
     },
     sickle: {
       light: "#ffe0b0",
@@ -202,10 +218,12 @@ export const eiderdowager: FoeGlass = {
       looks: { idle: sickle },
       wears: sickleOf,
     },
-    fluff0: { ...ON_IT, glass: fluff },
-    fluff1: { ...ON_IT, glass: fluff },
-    fluff2: { ...ON_IT, glass: fluff },
-    fluff3: { ...ON_IT, glass: fluff },
+    ...Object.fromEntries(
+      [0, 1, 2, 3].map((i) => [
+        `fluff${i}`,
+        { ...ON_IT, looks: { idle: fluff }, wears: fluffOf },
+      ]),
+    ),
   },
   poses,
   acts: actsOf,

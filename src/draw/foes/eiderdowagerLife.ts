@@ -117,6 +117,18 @@ export const wakeOf = ({ mood, attack, moodSteps }: Foe) => {
   const isFast = attack === "swoop" || attack === "recoil" || attack === "leak"
   return isFast && moodSteps > 3 ? "idle" : undefined
 }
+/** Where a seam has burst, while her quilt is not pulled out flat. */
+export const tearOf = (foe: Foe, from: number) => {
+  const quilt = quiltOf(foe)
+  const isShown = foe.cracks >= from && quilt !== "spread" && quilt !== "empty"
+  return isShown ? "idle" : undefined
+}
+/** It is off with the second seam. */
+export const crownOf = ({ cracks }: Foe) => (cracks > 1 ? undefined : "idle")
+/** Down only flies as she lands, or bursts. */
+export const fluffOf = ({ mood, attack }: Foe) =>
+  mood === "rest" || attack === "seam" ? "idle" : undefined
+
 export const sickleOf = ({ mood, attack, moodSteps }: Foe) =>
   mood === "strike" && attack === "peck" && moodSteps > 0 && moodSteps < 5
     ? "idle"
@@ -625,7 +637,6 @@ export const stirsOf = (moment: Moment): Shifts => {
   const breath = Math.sin(time * 0.07)
   /** Each blow in a row beats more of her down out, and so she sags. */
   const thin = mood === "rest" ? 0 : thinnessOf(foe)
-  const isSpread = quiltOf(foe) === "spread" || quiltOf(foe) === "empty"
   const beat = beatOf(foe)
   const flap = Math.sin(time * beat.speed) * beat.far
   const late = Math.sin(time * beat.speed - 0.9) * beat.far
@@ -643,17 +654,11 @@ export const stirsOf = (moment: Moment): Shifts => {
     tail: { turn: Math.sin(time * 0.09) * 0.08 },
     pad0: { turn: breath * 0.03 },
     pad2: { turn: Math.sin(time * 0.07 - 0.8) * 0.05 },
-    backTear:
-      cracks > 0 && !isSpread
-        ? { wide: breath * 0.06 }
-        : { wide: -1, tall: -1 },
-    frontTear:
-      cracks > 1 && !isSpread
-        ? { wide: -breath * 0.06 }
-        : { wide: -1, tall: -1 },
-    // Her cap slips with the first seam, and her crown is off with the second.
+    backTear: { wide: breath * 0.06 },
+    frontTear: { wide: -breath * 0.06 },
+    // Her cap slips with each seam.
     cap: { turn: cracks * -0.14, x: cracks * -3 },
-    crown: cracks > 1 ? { wide: -1, tall: -1 } : { turn: cracks * -0.1 },
+    crown: { turn: cracks * -0.1 },
     ...Object.fromEntries(
       PADS.map((i) => [`fluff${i}`, { wide: -1, tall: -1 }]),
     ),
