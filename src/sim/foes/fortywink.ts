@@ -43,7 +43,7 @@ const HEIGHT = 84
 const REACHES = {
   idle: [58, 110],
   awake: [62, 150],
-  windup: [96, 188],
+  windup: [110, 198],
   strike: [70, 138],
   rest: [84, 100],
 } as const
