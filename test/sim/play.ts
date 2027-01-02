@@ -163,9 +163,19 @@ export const newRun = (options: Options = {}): Run => {
   return clone(run)
 }
 
+/**
+ * What happens from now on goes by numbers of its own. To draw a castle takes more or fewer
+ * of them with each monster, room or find that is added anywhere, and no fight is to go
+ * another way for that.
+ */
+const drawAnew = (run: Run, { seed = 1 }: Options = {}) => {
+  run.random = seedRandom(seed)
+}
+
 /** A run in a room of its own, drawn as a picture. The hero stands at `@`. */
 export const runIn = (picture: string, options?: Options): Run => {
   const run = newRun(options)
+  drawAnew(run, options)
   const plan = readPicture(picture)
   const { furniture, traps, isHigh } = options ?? {}
   run.rooms[run.at] = createRoom(plan, plan.doors, 0, furniture, traps, isHigh)
@@ -202,6 +212,7 @@ export const enterBoss = (run: Run, template: RoomName) => {
 /** A run in which the hero has just walked in on the boss of this room. */
 export const atBoss = (template: RoomName, options?: Options): Run => {
   const run = newRun(options)
+  drawAnew(run, options)
   enterBoss(run, template)
   return run
 }
