@@ -18,7 +18,7 @@ const COMMON = { porridge: 4, quiltedVest: 1, whetstone: 1, cloudBoots: 1 }
 
 /**
  * What the player had who was watched, on 2027-01-01: its best run, and three before. Some
- * steps have been joined since, so it is as many of those as come nearest to it.
+ * steps have been joined since, so it is those that come nearest to it, in gold as well.
  */
 const STARTS = {
   bellguard: {
@@ -31,7 +31,7 @@ const STARTS = {
       deepPurse: 1,
       honeyThimble: 1,
       swallowRibbon: 1,
-      luckyPenny: 1,
+      luckyPenny: 2,
       warmPie: 1,
     },
     worn: {
