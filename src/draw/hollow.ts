@@ -1,6 +1,9 @@
 import { Container, Graphics } from "pixi.js"
+import type { Box } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
+  boxOfCoat,
+  boxOfHand,
   type Hollow,
   hollowOf,
   type Light,
@@ -77,6 +80,27 @@ const shadesOf = (view: Container, names: ReadonlySet<string>): Container[] => {
     .filter((child) => !names.has(child.label) && !holds(child))
 }
 
+/** So much further than what can be struck of him something of him may reach. */
+const SPARE = 46
+/** As large as a glove ever is. */
+const GROWN = 1.6
+
+/** Whether light falls on all of it, or on none: then it needn't be drawn twice. */
+const litOf = (light: Light | null | undefined, box: Box) => {
+  if (!light) return { isAll: false, isNone: true }
+  const [left, right] = [
+    box.left - SPARE - light.x,
+    box.right + SPARE - light.x,
+  ]
+  const [top, bottom] = [
+    box.top - SPARE - light.y,
+    box.bottom + SPARE - light.y,
+  ]
+  const far = Math.hypot(Math.max(-left, right), Math.max(-top, bottom))
+  const near = Math.hypot(Math.max(0, left, -right), Math.max(0, top, -bottom))
+  return { isAll: far < light.reach, isNone: near > light.reach }
+}
+
 type Seen = Readonly<{ light: Light | null; hands: Hollow["hands"] }>
 
 export const createHollowFigure = (seed: number): FoeFigure => {
@@ -130,10 +154,10 @@ export const createHollowFigure = (seed: number): FoeFigure => {
     hit(...how) {
       for (const one of all) one.hit(...how)
     },
-    step(foe, isFrozen) {
+    step(foe, isFrozen, hero) {
       if (!isFrozen || !now) look(foe)
       else was = now
-      for (const one of [dark, lit]) one.step(foe, isFrozen)
+      for (const one of [dark, lit]) one.step(foe, isFrozen, hero)
       for (const i of SIDES) {
         darkGloves[i].step(gloves[i], isFrozen)
         litGloves[i].step(gloves[i], isFrozen)
@@ -144,12 +168,18 @@ export const createHollowFigure = (seed: number): FoeFigure => {
       dark.draw(foe, alpha)
       lit.draw(foe, alpha)
       const isWaking = foe.attack === "wake"
-      for (const part of shaded) part.visible = !isWaking
+      const light = now?.light
+      const { isAll, isNone } = litOf(light, boxOfCoat(foe))
+      // His eyes are always there, and so this is never all of him.
+      for (const part of shaded) part.visible = !isWaking && !isAll
+      lit.view.visible = !isNone
       for (const i of SIDES) {
         darkGloves[i].draw(gloves[i], alpha)
         litGloves[i].draw(gloves[i], alpha)
         const { view: hand } = darkGloves[i]
-        hand.visible = !isWaking
+        const on = litOf(light, boxOfHand(gloves[i], GROWN))
+        hand.visible = !isWaking && !on.isAll
+        litGloves[i].view.visible = !on.isNone
         hand.tint = DARK.tint
         const isBusy = foe.mood !== "idle" && isBusyWith(foe, i)
         hand.alpha = isBusy ? DARK_GLOVE.busy : DARK_GLOVE.idle
