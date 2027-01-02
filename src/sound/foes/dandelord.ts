@@ -1,6 +1,9 @@
-import { beats, breath, flick, mumble, pop } from "../materials"
+import { BREATH, SEEDS, SHED_STEPS } from "@/src/sim/foes/dandelord"
+import { beats, breath, flap, flick, mumble, pop, squeak } from "../materials"
 import { noise, tone } from "../synth"
 import type { FoeVoice } from "./voice"
+
+const seconds = (steps: number) => steps / 60
 
 /** A vain dandelion: one very long breath in, and all its hair goes out. */
 export const dandelord: Partial<FoeVoice> = {
@@ -13,34 +16,52 @@ export const dandelord: Partial<FoeVoice> = {
     tone(synth, { type: "triangle", from: 392, after: 0.3, wobble, ...hum })
   },
   windup(synth) {
+    // A start: has nobody seen its hair?
+    const start = { type: "triangle", attack: 0.01, length: 0.07 } as const
+    tone(synth, { from: 440, to: 620, loud: 0.24, ...start })
+    // All the air there is, up through its hollow stalk, as its hair folds.
     breath(synth, {
-      from: 320,
-      to: 1500,
-      attack: 0.66,
-      length: 0.1,
-      loud: 0.16,
+      from: 280,
+      to: 1300,
+      after: seconds(BREATH.folds),
+      attack: seconds(BREATH.opens - BREATH.folds) - 0.05,
+      length: 0.05,
+      loud: 0.2,
     })
-    // It sings a scale the while, as it knows how it looks: and then holds the last note.
-    const wobble = { rate: 5.5, depth: 9 }
-    for (const [i, from] of [294, 349, 440].entries()) {
-      const sung = { after: i * 0.19, attack: 0.05, length: i < 2 ? 0.13 : 0.3 }
-      tone(synth, { type: "triangle", from, wobble, ...sung, loud: 0.3 })
+    // It opens like an umbrella, and holds one note: it knows how it looks.
+    const opens = seconds(BREATH.opens)
+    flap(synth, { pitch: 760, loud: 0.4, after: opens, length: 0.16 })
+    flap(synth, { pitch: 1100, loud: 0.2, after: opens + 0.06 })
+    const held = seconds(BREATH.shuts - BREATH.opens)
+    for (const [i, from] of [294, 440, 587].entries()) {
+      const wobble = { rate: 7, depth: 5 + i * 4 }
+      const sung = { after: opens + i * 0.05, attack: 0.12, wobble }
+      const length = held - 0.12 - i * 0.05
+      tone(synth, { type: "triangle", from, length, loud: 0.17, ...sung })
     }
+    // Its cheeks are full, and its eyes go shut. Now.
+    const shuts = { after: seconds(BREATH.shuts), attack: 0.03 }
+    squeak(synth, { from: 660, to: 990, length: 0.15, loud: 0.34, ...shuts })
   },
   strike(synth) {
+    pop(synth, { pitch: 210, loud: 0.34 })
     noise(synth, {
-      from: 1700,
-      to: 600,
-      attack: 0.02,
-      length: 0.24,
-      loud: 0.38,
+      from: 1900,
+      to: 500,
+      attack: 0.01,
+      length: 0.3,
+      loud: 0.42,
     })
-    for (const after of beats(6, 0.3))
+    for (const after of beats(7, 0.3))
       flick(synth, { pitch: 2300, loud: 0.09, after })
   },
   rest(synth, { attack }) {
     if (attack === "blown") return
-    mumble(synth, { pitch: 230, syllables: 2, loud: 0.1, after: 0.15 })
+    mumble(synth, { pitch: 230, syllables: 2, loud: 0.1, after: 0.2 })
+    // And there its hair comes again, a tuft at a time.
+    const from = seconds(SHED_STEPS - 40)
+    for (let i = 0; i < SEEDS; i += 1)
+      pop(synth, { pitch: 330 + i * 45, loud: 0.07, after: from + i * 0.075 })
   },
   hit(synth) {
     noise(synth, { from: 1200, to: 700, q: 0.6, length: 0.1, loud: 0.3 })

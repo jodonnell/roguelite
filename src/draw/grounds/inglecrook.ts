@@ -1,14 +1,18 @@
-import { DRAUGHT_HEIGHT, draughtOf, REACH } from "@/src/sim/foes/inglecrook"
+import {
+  DRAUGHT_HEIGHT,
+  draughtOf,
+  REACH,
+  UNLATCHES,
+} from "@/src/sim/foes/inglecrook"
 import { CELL, isStoneAt } from "@/src/sim/grid"
-import { walkTo } from "@/src/sim/slopes"
 import { mix, placeOf } from "../between"
-import { type Ground, warn } from "./ground"
+import type { Ground } from "./ground"
 
 const COLORS = ["#cfe8ff", "#ffe2a8", "#9fd8e8"]
 const COUNT = 38
 /** How long each streak is, as a part of its way. */
 const LONG = 0.1
-const MOUTH_UP = 60
+const MOUTH_UP = 82
 /** The same for each streak every time, and no two alike. */
 const chanceOf = (i: number, by: number) => {
   const thrown = Math.sin((i + 1) * by) * 4375.85
@@ -20,16 +24,14 @@ export const inglecrook = (): Ground => ({
   draw(foe, scene) {
     const { paint, grid, time, alpha } = scene
     const { mood, moodSteps, facing, width, y } = foe
-    const isOpening = mood === "windup"
+    // The first of it goes through the crack of its door, as the latch clicks.
+    const isOpening = mood === "windup" && moodSteps >= UNLATCHES
     if (!isOpening && mood !== "strike") return
     const { x } = placeOf(foe, alpha)
     const start = width / 2 + 4
-    if (isOpening) {
-      const lip = x + facing * start
-      const floor = (at: number) => walkTo(grid, foe, at) ?? y
-      warn(scene, [lip, lip + facing * 34], floor, moodSteps / 40)
-    }
-    const force = isOpening ? 0.3 * Math.min(1, moodSteps / 40) : draughtOf(foe)
+    const force = isOpening
+      ? 0.3 * Math.min(1, (moodSteps - UNLATCHES) / 8)
+      : Math.max(0.3, draughtOf(foe))
     let open = REACH
     for (let far = start; far < REACH; far += CELL / 2) {
       if (!isStoneAt(grid, x + facing * far, y - foe.height / 2)) continue

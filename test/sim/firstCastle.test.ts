@@ -308,6 +308,7 @@ describe("the band room", () => {
 
   it("is left by a plunge on the drum", () => {
     const run = come()
+    run.rooms[run.at].foes = []
     const { hero } = run
     const [drum] = run.rooms[run.at].pieces.filter(
       ({ kind }) => kind === "drum",

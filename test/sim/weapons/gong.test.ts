@@ -1,3 +1,4 @@
+import { standIn } from "@/test/sim/standIn"
 import { describe, expect, it } from "vitest"
 import { craftIn } from "@/src/sim/craft"
 import { hurtHero } from "@/src/sim/hurt"
@@ -91,7 +92,9 @@ describe("the offended gong", () => {
     const lostByOther = (hum: number) => {
       const run = wield("gong", HALL)
       const first = apart(run, 50)
-      const behind = createFoe(first.kind, 77, run.hero.x - 90, first.y)
+      const behind = standIn(
+        createFoe(first.kind, 77, run.hero.x - 90, first.y),
+      )
       Object.assign(behind, { health: 900, mood: "rest", moodSteps: -10_000 })
       run.rooms[run.at].foes.push(behind)
       gongOf(run).hum = hum

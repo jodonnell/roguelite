@@ -13,7 +13,6 @@ type Row = readonly string[]
 /** How he is after each time that he has cracked. */
 type Phase = Readonly<{
   from: number
-  pace: number
   /** At first he shows these, in this order. After that he does as he likes. */
   shows: readonly Row[]
   rows: readonly Row[]
@@ -24,13 +23,12 @@ type Phase = Readonly<{
 }>
 
 const HEALTH = 1400
-const HEIGHT = 330
+const HEIGHT = 390
 /** As he lies on his face he is only so high. */
-const FLAT_HEIGHT = 150
+const FLAT_HEIGHT = 170
 export const PHASES: readonly Phase[] = [
   {
     from: 1,
-    pace: 1,
     shows: [["snuff"], ["sheep"], ["crook"]],
     rows: [["snuff", "crook"], ["sheep"], ["crook", "snuff"]],
     yawns: 80,
@@ -38,7 +36,6 @@ export const PHASES: readonly Phase[] = [
   },
   {
     from: 0.7,
-    pace: 0.9,
     shows: [["clocks"], ["sheep", "snuff"]],
     rows: [
       ["clocks", "snuff"],
@@ -51,7 +48,6 @@ export const PHASES: readonly Phase[] = [
   },
   {
     from: 0.38,
-    pace: 0.85,
     shows: [["topple"], ["sheep", "topple"]],
     rows: [
       ["snuff", "topple"],
@@ -165,11 +161,9 @@ const finish = (foe: Foe, run: Run) => {
 
 const attack = (foe: Foe, run: Run) => {
   const { windupSteps, warn, strike, restSteps } = ATTACKS[foe.attack]
-  const { pace } = phaseOf(foe)
   if (foe.mood === "windup") {
-    const steps = windupSteps * pace
-    warn(foe, run, foe.moodSteps / steps)
-    if (foe.moodSteps >= steps) setMood(foe, "strike")
+    warn(foe, run, foe.moodSteps / windupSteps)
+    if (foe.moodSteps >= windupSteps) setMood(foe, "strike")
   } else if (foe.mood === "strike") {
     if (strike(foe, run)) setMood(foe, "rest")
   } else {
@@ -272,7 +266,7 @@ const count = (foe: Foe, run: Run) => {
 export const insomniarch: FoeKind = {
   name: "Insomniarch",
   mark: "M",
-  width: 150,
+  width: 170,
   height: HEIGHT,
   health: HEALTH,
   weight: 100,
