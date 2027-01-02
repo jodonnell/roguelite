@@ -1,6 +1,6 @@
 # Plain words, the second time
 
-Every text that a player can see was read again, and about 300 are new. The list of `npm run words` went from 8,757 words to 8,111. No rule, price or number has changed. **Nobody new to the game has read this yet.**
+Every text that a player can see was read again, and about 300 are new. The list of `npm run words` went from 8,757 words to 8,111, not counting the trials that `main` has taken out since. No rule, price or number has changed. **Nobody new to the game has read this yet.**
 
 ![The panels for an upgrade and for gear not found yet, before and now](../shots/plain-words-2/panels.jpg)
 ![A choice of treasure, before and now](../shots/plain-words-2/cards.jpg)

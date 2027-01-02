@@ -11,7 +11,6 @@ import type { Run } from "@/src/sim/state"
 import type { Light } from "@/src/draw/glass/filter"
 import { createPart } from "@/src/draw/glass/part"
 import { washing } from "@/src/draw/furniture/washBasket"
-import { kinMore, kinTitle } from "@/src/draw/kin/ends"
 import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
 import { createRays } from "@/src/draw/moments/rays"
@@ -257,7 +256,6 @@ const createTale = (run: Run, legacy: Legacy) => {
   // This is what the next one will hear of.
   const grudge = deed && meansIt(lordName(deed.by))
   const more =
-    kinMore(run) ??
     grudge ??
     told ??
     feat ??
@@ -403,7 +401,7 @@ export const createSummaryPage = (hands: Hands): Page => {
         : run.ending === "home"
           ? `${heir.name} is home again`
           : `Here ends the tale of ${heir.name}`
-      title.text = kinTitle(run) ?? named
+      title.text = named
       for (const child of stand.removeChildren())
         child.destroy({ children: true })
       last = createPortrait(heir.hero, { width: 440, height: 340, scale: 1.75 })
