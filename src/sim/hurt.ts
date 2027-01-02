@@ -483,8 +483,7 @@ const LEAST_STING = 0.35
  */
 export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
   if (foe.safeSteps > 0 || foe.isWarded) return false
-  const { isBoss, yields, isOutOfReach } = natureOf(foe)
-  if (isOutOfReach?.(foe)) return false
+  const { isBoss, yields } = natureOf(foe)
   const through = (isBoss && yields?.(foe, "knack")) || 1
   foe.health = healthAfter(
     foe,

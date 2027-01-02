@@ -291,8 +291,6 @@ export type FoeKind = Readonly<{
    * themselves is a "find".
    */
   yields?: (foe: Foe, kind: BlowKind) => number
-  /** Nothing gets at it now, not even what stings through iron. */
-  isOutOfReach?: (foe: Foe) => boolean
   /** How many times as much all hurts by now while it is there. Once, if nothing is said. */
   fury?: (foe: Foe) => number
   /** It is no guard that it holds up: not even a mighty blow gets more through to it. */

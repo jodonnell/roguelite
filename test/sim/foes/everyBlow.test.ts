@@ -24,12 +24,8 @@ const MOST_IN_A_ROW = 2
 
 describe.each(LORDS)("%s", (name) => {
   it("feels each blow in full, and has more than one thing to do", () => {
-    const { guards, yields, softness, isOutOfReach } = kindOf(name)
-    expect([guards, yields, isOutOfReach]).toEqual([
-      undefined,
-      undefined,
-      undefined,
-    ])
+    const { guards, yields, softness } = kindOf(name)
+    expect([guards, yields]).toEqual([undefined, undefined])
     const run = walkIn(name, "bellguard", 3)
     const foe = run.rooms[run.at].foes.find(({ kind }) => kind === name)
     if (!foe) throw new Error(`No ${name} is there`)
