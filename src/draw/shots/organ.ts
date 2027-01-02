@@ -1,4 +1,5 @@
 import { Container, Graphics } from "pixi.js"
+import { CELL } from "@/src/sim/grid"
 import type { Shot } from "@/src/sim/shots"
 import { line, spot } from "../glass/brush"
 import { lampEye } from "../glass/gaze"
@@ -131,6 +132,10 @@ const quaver: Glass = [
 const grownBy = ({ waits = 0 }: Shot, age: number) =>
   age < waits ? 0.25 + 0.6 * (age / waits) : 1
 
+const FAR_DOWN = 1000
+
+const FLOOR = 16 * CELL
+
 const SHIVER_STEPS = 14
 /** The glow of a note that can be knocked out of the floor. */
 const RINGS = "#ffe08a"
@@ -191,18 +196,30 @@ export const organShots = {
     const thread = new Graphics()
       .rect(-1.5, -200, 3, 200)
       .fill({ color: "#ffe9c9", alpha: 0.7 })
-    const view = new Container({ children: [thread, note] })
+    /** It glows as all of her voice does, and lights the place that it comes down on. */
+    const way = new Graphics()
+      .poly([-12, 0, 12, 0, 40, FAR_DOWN, -40, FAR_DOWN])
+      .fill({ color: RINGS, alpha: 0.1 })
+      .poly([-7, 0, 7, 0, 24, FAR_DOWN, -24, FAR_DOWN])
+      .fill({ color: RINGS, alpha: 0.13 })
+    const view = new Container({ children: [way, thread, note] })
     return {
       view,
-      draw({ waits = 0, isDown, lasts }, age) {
+      draw({ waits = 0, y, height, endsAt = FLOOR, isDown, lasts }, age) {
         const left = waits - age
         falling.visible = !isDown
         standing.visible = !!isDown
         note.alpha = isDown && lasts ? Math.min(1, (lasts - age) / 20) : 1
         const isHanging = left > 0
+        way.visible = isHanging
         thread.visible = isHanging
+        // It ends at the floor, or on what is held over it.
+        way.scale.y = (endsAt - y + height / 2) / FAR_DOWN
         // It is coming when it shivers.
         const isComing = left < SHIVER_STEPS
+        const swells = isComing ? 1 - Math.max(0, left) / SHIVER_STEPS : 0
+        way.alpha = Math.min(1, age / 10) * (0.6 + swells * 1.1)
+        way.scale.x = 0.7 + swells * 0.5
         const swing = Math.sin(age * 0.12 + waits) * 0.12
         note.rotation = isHanging
           ? isComing

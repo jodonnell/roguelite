@@ -30,7 +30,7 @@ const follow = (foe: Foe, { hero }: Run) => {
 export const dingle: Champion = {
   name: "Madam Carillon",
   greeting: "Silence! I'm about to be loud.",
-  size: 3.8,
+  size: 2.33,
   crown: 50,
   health: 34,
   gold: 45,
