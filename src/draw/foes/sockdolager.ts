@@ -642,6 +642,5 @@ export const sockdolager: FoeGlass = {
     },
   },
   stirs: stirSock,
-  glow: { color: "#e8a060", floor: "#ffd0a0" },
   splinters: [CLOTH, CREAM, BRASS],
 }
