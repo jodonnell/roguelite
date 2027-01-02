@@ -636,7 +636,12 @@ const habitsOf = (
     if (isSlurping(foe)) {
       // It has to eat all of that again, and nods with each bite.
       const bites = Math.max(0, Math.sin((moodSteps / GULPS_EVERY) * Math.PI))
-      return { neck: bites * 9, nod: -bites * 0.2, up: bites * 3 }
+      return {
+        neck: bites * 10,
+        nod: -bites * 0.3,
+        up: bites * 3,
+        hump: bites * 5,
+      }
     }
     const pants = Math.sin(moodSteps * 0.24)
     const hics = hiccupOf(foe)
@@ -646,10 +651,11 @@ const habitsOf = (
     return {
       ahead: Math.cos(round) * reels * 8,
       up: Math.sin(round) * reels * 6,
-      neck: pants * 2.5 + hics * 11,
-      jaw: pants * 0.14 + hics * 0.5,
+      neck: pants * 4 + hics * 10,
+      jaw: pants * 0.22 + hics * 0.5,
       nod: -pants * 0.05 - hics * 0.35 + Math.sin(round - 0.8) * reels * 0.16,
-      hump: hics * 9,
+      hump: pants * 3 + hics * 20,
+      front: -hics * 12,
       out: hics * 20,
     }
   }
@@ -690,9 +696,9 @@ const swellOf = (foe: Foe, i: number, time: number): number => {
     // Each bite goes down all of it, to its very end.
     const down = (step: number) => ROLLS - (step / GULPS_EVERY) * 3.2
     const step = moodSteps % GULPS_EVERY
-    return 0.34 * (lump(down(step)) + lump(down(step + GULPS_EVERY)))
+    return 0.5 * (lump(down(step)) + lump(down(step + GULPS_EVERY)))
   }
-  if (mood === "rest") return Math.sin(moodSteps * 0.24 - (6 - i) * 0.55) * 0.07
+  if (mood === "rest") return Math.sin(moodSteps * 0.24 - (6 - i) * 0.55) * 0.13
   if (mood === "strike" && attack === "reel")
     return Math.sin(moodSteps * 0.9 + i * 1.1) * 0.08
   return 0
@@ -914,7 +920,7 @@ export const stirTapewyrm: Stirs = ({ foe, time, ahead }) => {
     ...(itch === null
       ? {}
       : { thimble: { y: -itchOn(ROLLS) * 13, turn: itchOn(ROLLS) * 0.35 } }),
-    ...(hics > 0 ? { thimble: { y: -hics * 5, turn: -hics * 0.3 } } : {}),
+    ...(hics > 0 ? { thimble: { y: -hics * 5, turn: -hics * 0.45 } } : {}),
     ...(flinch ? rattled(flinch) : {}),
     all: {
       // With its tape out it can't go round: that would swing it about.
