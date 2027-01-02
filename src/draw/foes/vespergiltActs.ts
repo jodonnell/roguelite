@@ -575,7 +575,7 @@ export const RESTS: Readonly<Record<string, Act>> = {
       steps: 10,
       ease: overshoot,
       to: {
-        tall: 0, hipX: -40, hipY: 42, lean: 1.28, nearX: -100, farX: -60, nearToe: 0.6, farToe: 0.5,
+        tall: 0, hipX: -40, hipY: 50, lean: 1.3, nearX: -100, farX: -60, nearToe: 0.6, farToe: 0.5,
         near: 1.6, far: 1.6, nearFar: 0.9, farFar: 0.9, head: 0.2, headX: 0, headY: 6, ears: 0.5,
         lining: 0.42, nearLift: 0.3, farLift: 0.1, nearUp: -0.2, farUp: 2.9, nearFold: 1.4, farFold: -1.2, size: 0.8,
       },
