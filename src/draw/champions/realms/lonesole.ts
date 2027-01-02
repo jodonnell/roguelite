@@ -1,11 +1,10 @@
 import type { Graphics } from "pixi.js"
-import { placeOf } from "../../between"
-import { layStrip } from "../../grounds/ground"
+import { clamp } from "@/src/sim/between"
+import { mix, placeOf } from "../../between"
 import { INK } from "../../look"
 import type { Realm } from "./realm"
 
 const LACE = "#f2dcae"
-const DANGER = "#ff3a1e"
 /** The laces are tied so far over the higher boot. */
 const KNOT = 96
 
@@ -57,7 +56,29 @@ const drawBow = (g: Graphics, { x, y }: Place, time: number) => {
   g.circle(x, y, 8).fill(LACE).stroke({ color: INK, width: 4 })
 }
 
-/** The laces between the two, and red where the next boot comes down. */
+const DARK = "#07041a"
+/** From this far up, a thing casts its faintest shadow. */
+const HIGHEST = 620
+
+/** What hangs in the air darkens the floor under it, and more so the nearer it comes. */
+const castShadow = (
+  paint: Graphics,
+  { x, width }: Readonly<{ x: number; width: number }>,
+  floor: number,
+  up: number,
+) => {
+  const near = 1 - clamp(up / HIGHEST, 0, 1)
+  for (const [wide, alpha] of [
+    [1.25, 0.35],
+    [1, 0.55],
+  ] as const) {
+    const half = (width / 2) * wide * mix(0.75, 1, near)
+    const color = { color: DARK, alpha: alpha * mix(0.7, 1, near) }
+    paint.ellipse(x, floor, half, 11 * wide).fill(color)
+  }
+}
+
+/** The laces between the two, and the shadow of the boot that is up. */
 export const lonesole = (): Realm => {
   let knot: Place | null = null
   return {
@@ -66,19 +87,9 @@ export const lonesole = (): Realm => {
         const { x, y } = placeOf(foe, alpha)
         return { x, y: y - foe.height * 0.92 }
       })
-      for (const { mood, moodSteps, aimY, x, width } of lords) {
+      for (const { mood, aimY, x, y, width } of lords) {
         if (mood !== "windup" && mood !== "strike") continue
-        const pulse = 0.65 + 0.25 * Math.sin(moodSteps * 0.45)
-        const red = { color: DANGER, alpha: mood === "strike" ? 1 : pulse }
-        const ends = [x - width / 2, x + width / 2] as const
-        layStrip(
-          paint,
-          ends,
-          () => aimY,
-          24,
-          14,
-          () => red,
-        )
+        castShadow(paint, { x, width }, aimY, aimY - y)
       }
       if (tops.length < 2) {
         knot = null

@@ -1,4 +1,8 @@
+import { THROW } from "@/src/sim/champions/dandelord"
+import { STILL_STEPS, SWELL_STEPS } from "@/src/sim/champions/dingle"
+import { COPIES } from "@/src/sim/champions/leaflet"
 import type { FoeName } from "@/src/sim/foes"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import {
   beats,
   breath,
@@ -20,6 +24,8 @@ export type TrickVoice = Readonly<{
   windup: (synth: Synth) => void
   strike?: (synth: Synth) => void
 }>
+
+const seconds = (steps: number) => steps / STEPS_PER_SECOND
 
 /** Each is the foe's own voice, but grander, and with another beat to it. */
 export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
@@ -61,10 +67,23 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
       })
     },
   },
+  dandelord: {
+    windup(synth) {
+      // He creaks as he bends, draws a long breath, and squeaks as he lets go.
+      const bends = { after: seconds(THROW.reaches), length: 0.28 }
+      creak(synth, { from: 150, to: 260, loud: 0.34, ...bends })
+      const swings = { after: seconds(THROW.swings), attack: 0.26 }
+      breath(synth, { from: 300, to: 1300, length: 0.08, loud: 0.5, ...swings })
+      const shuts = { after: seconds(THROW.shuts), attack: 0.03 }
+      squeak(synth, { from: 660, to: 990, length: 0.15, loud: 0.34, ...shuts })
+    },
+    strike: (synth) =>
+      flap(synth, { pitch: 900, after: 0, length: 0.08, loud: 0.42 }),
+  },
   dingle: {
     windup(synth) {
       // One note, shaken until all of the room hums with it.
-      for (const [i, after] of beats(18, 0.9).entries()) {
+      for (const [i, after] of beats(15, 0.76).entries()) {
         const from = pitchOf("G4") * (i % 2 ? 1.5 : 1)
         const shape = { after, attack: 0.004, length: 0.06 }
         tone(synth, {
@@ -74,22 +93,26 @@ export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
           ...shape,
         })
       }
+      // And then she holds all of it in.
+      const still = { after: seconds(SWELL_STEPS - STILL_STEPS), attack: 0.03 }
+      squeak(synth, { from: 520, to: 880, length: 0.16, loud: 0.3, ...still })
     },
     strike: (synth) =>
       bell(synth, { pitch: pitchOf("G5"), length: 0.9, loud: 0.24 }),
   },
   leaflet: {
     windup(synth) {
-      // A drum with a page on it goes round, there and back.
-      for (const [after, from, to] of [
-        [0, 380, 1500],
-        [0.23, 1500, 380],
-        [0.46, 420, 1900],
-      ] as const) {
-        const pass = { after, attack: 0.12, length: 0.09, loud: 0.56, q: 2 }
-        noise(synth, { from, to, ...pass })
-        knock(synth, { pitch: 620, loud: 0.17, after })
-      }
+      // It crumples up small, opens with a clap of paper, and squeaks as it stands on edge.
+      flick(synth, { pitch: 1300, after: seconds(COPIES.folds), loud: 0.3 })
+      for (const [i, pitch] of [1100, 900, 760].entries())
+        flap(synth, {
+          pitch,
+          after: seconds(COPIES.opens) + i * 0.05,
+          length: 0.07,
+          loud: 0.5 - i * 0.1,
+        })
+      const thins = { after: seconds(COPIES.thins), attack: 0.03 }
+      squeak(synth, { from: 900, to: 1400, length: 0.14, loud: 0.3, ...thins })
     },
     strike(synth) {
       for (const [i, after] of beats(5, 0.24).entries()) {
