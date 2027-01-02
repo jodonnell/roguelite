@@ -271,6 +271,18 @@ describe("diving", () => {
     expect(boatOf(run)).toEqual([MOAT[0]])
   })
 
+  it("brings something up under one that guards itself as well", () => {
+    const run = start()
+    const foe = still(run, "buttress", 3)
+    Object.assign(foe, { mood: "idle", facing: -1 })
+    dive(run, { right: true })
+    playUntil(run, () => foe.x - run.hero.x < 80, { right: true, dash: true })
+    const { health } = foe
+    playUntil(run, isFree)
+    expect(foe.health).toBe(health)
+    expect(boatOf(run)).toEqual([MOAT[0]])
+  })
+
   it("brings nothing up where nobody is", () => {
     const run = start()
     dive(run)
