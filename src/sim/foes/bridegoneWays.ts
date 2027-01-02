@@ -6,12 +6,12 @@ import type { Foe } from "./foe"
 
 /*
  * How the Bridegone gets over the roofs: on his feet along them, and in great leaps over
- * the gaps, and up onto the washing.
+ * the gaps, and up onto the washing and the chimneys.
  */
 
 export type Spot = Readonly<{ x: number; y: number }>
 
-/** A place where he can stop, and the line that it is on. */
+/** A place where he can stop, and the line or the chimney that it is on. */
 export type Stop = Spot & Readonly<{ on: number | null }>
 
 type Leap = Readonly<{
@@ -28,7 +28,7 @@ export type Flight = Readonly<{
   way: Direction
   goal: Stop | null
   leap: Leap | null
-  /** The line that he stands on. */
+  /** The line or the chimney that he stands on. */
   on: number | null
   /** He has fallen over the kettles, and carries them under his arm for a while. */
   isHugged: boolean
@@ -55,6 +55,8 @@ export type Flight = Readonly<{
   breath: number
 }>
 
+/** His place on a chimney is so high over where it stands. */
+export const POT_TOP = 57
 const LEAP_PULL = 1.15
 /** How high over the higher end a leap goes. */
 const OVER = 54

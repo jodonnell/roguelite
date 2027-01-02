@@ -666,7 +666,7 @@ export const bridegone: FoeGlass = {
       },
       steps: 4,
     },
-    // He goes down with the line as far as it gives, with his arms out like a bather.
+    // Up there he goes down as far as his knees give, with his arms out like a bather.
     "windup spring": {
       pose: {
         all: { y: 62 },
@@ -776,7 +776,7 @@ export const bridegone: FoeGlass = {
     const kicks = isFlat ? Math.sin(time / 4) * 0.25 : 0
     const scrapes =
       attack === "feet" && mood === "windup" ? Math.sin(moodSteps / 3) * 0.5 : 0
-    // The line trembles under him before it throws him.
+    // He trembles before he lets go.
     const trembles =
       attack === "spring" && mood === "windup" && moodSteps > 30
         ? Math.sin(time * 1.7) * 2.5

@@ -10,7 +10,7 @@ import {
   ATTACKS,
   FIRST_STEPS,
   isHarmful,
-  lineFor,
+  perchFor,
   partsOf,
   throwBoot,
 } from "./bridegoneAttacks"
@@ -60,7 +60,7 @@ export const PHASES: readonly Phase[] = [
     place: 22,
     rows: [["feet"], ["boots"], ["feet", "boots"], ["boots", "feet"]],
   },
-  // He has the washing throw him over there.
+  // He comes down on the hero from above, off the washing and off the chimneys.
   {
     from: 0.68,
     pace: 0.95,
@@ -180,7 +180,7 @@ const INSTEAD = { spring: "feet", feet: "boots", boots: "feet", string: "feet" }
 const isTooMuch = (foe: Foe, attack: string) =>
   foe.solo === attack && flightOf(foe).again >= 2
 const whatOf = (foe: Foe, run: Run, wanted: string): string => {
-  const isNowhere = wanted === "spring" && !lineFor(foe, run)
+  const isNowhere = wanted === "spring" && !perchFor(foe, run)
   const can = isNowhere ? INSTEAD.spring : wanted
   return isTooMuch(foe, can) ? INSTEAD[can as keyof typeof INSTEAD] : can
 }
@@ -206,13 +206,13 @@ const windUp = (foe: Foe, run: Run, attack: string) => {
   if (attack === "feet") aimRush(foe, run)
 }
 
-/** The next thing of his row. To a line he has to get first. */
+/** The next thing of his row. Up to a line or a chimney he has to get first. */
 const goOn = (foe: Foe, run: Run) => {
   const [wanted, ...row] = flightOf(foe).row
   const attack = whatOf(foe, run, wanted)
-  const line = attack === "spring" ? lineFor(foe, run) : null
-  if (line) {
-    runOff(foe, run, line)
+  const perch = attack === "spring" ? perchFor(foe, run) : null
+  if (perch) {
+    runOff(foe, run, perch)
     return
   }
   setFlight(foe, { row })
@@ -443,16 +443,11 @@ export const bridegone: FoeKind = {
   isHarmless: (foe) => !isHarmful(foe),
   isBodyHarmless: () => true,
   softness,
-  opening(foe) {
-    const { attack, moodSteps, flight } = foe
-    if (isFallName(attack)) {
-      // In the air he can't get up yet.
-      const steps = FALLS[attack]
-      return opensFor(steps - moodSteps, steps)
-    }
-    if (attack !== "pant" || !flight) return null
-    const pants = PANT_STEPS * phaseOf(foe).pace
-    return opensFor(pants - flight.breath, pants)
+  opening({ attack, moodSteps }) {
+    if (!isFallName(attack)) return null
+    // In the air he can't get up yet.
+    const steps = FALLS[attack]
+    return opensFor(steps - moodSteps, steps)
   },
   feels,
   act(foe, run) {

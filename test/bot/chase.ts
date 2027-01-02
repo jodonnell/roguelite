@@ -7,8 +7,8 @@ import type { Run } from "@/src/sim/state"
 
 /*
  * What a bot knows of the Bridegone: that his kettles pull him off his feet, and what to
- * strike when he is out of reach. All of it is seen: the string, and the line that sags
- * under him.
+ * strike when he is out of reach. All of it is seen: the string, and the line or the
+ * chimney that he crouches on.
  */
 
 /** What it is worth to have him flat on his face, in health. */
@@ -17,11 +17,9 @@ const FALL_WORTH = 30
 const boxesOf = (piece: Piece, run: Run): readonly Box[] =>
   allFurniture()[piece.kind].boxes?.(piece, run) ?? []
 
-/** What to strike instead of him now: a post of the line that he bends. */
+/** What to strike instead of him now: a post of his line, or his chimney. */
 const insteadOf = (run: Run, { flight }: Foe): Piece | undefined =>
-  run.rooms[run.at].pieces.find(
-    ({ kind, id }) => kind === "washLine" && id === flight?.on,
-  )
+  run.rooms[run.at].pieces.find(({ id }) => id === flight?.on)
 
 export const boxesInstead = (run: Run, foe: Foe): readonly Box[] | null => {
   if (foe.kind !== "bridegone") return null
@@ -51,7 +49,6 @@ export const worthOfProp = (
     (piece) =>
       piece.id === on &&
       !leap &&
-      piece.kind === "washLine" &&
       boxesOf(piece, run).some((one) => overlaps(box, one)),
   )
   return isMet ? FALL_WORTH : 0

@@ -10,6 +10,7 @@ import {
   leapTo,
   onRoof,
   piecesOf,
+  POT_TOP,
   roofAt,
   runTo,
   setFlight,
@@ -39,10 +40,10 @@ const LEADS = 0.8
 /** He runs at somebody so fast, and so far past them: the kettles come to lie beside them. */
 const RUSHES = 14
 const RUSHES_PAST = 3.6 * CELL
-/** From a line he comes down so fast, and from so much higher. He leads a little. */
+/** From up there he comes down so fast, and from so much higher. He leads a little. */
 const SPRING = { speed: 11, over: 190, leads: 12, most: 11 * CELL }
-/** A line that is farther away is none to him. */
-const LINE_WITHIN = 12 * CELL
+/** What is farther away is of no use to him. */
+const PERCH_WITHIN = 10 * CELL
 /** The kettles go over his head from one side to the other in so many steps. */
 const WHIRL_STEPS = 32
 /** The first time over is slower, so that one sees how it goes. */
@@ -110,17 +111,23 @@ const whirl = (foe: Foe, steps: number) => {
   setFlight(foe, { wasKettles: kettles, kettles: at, falls: 0 })
 }
 
-/** The line from which he would come down on the hero, if one is near. */
-export const lineFor = (foe: Foe, run: Run): Stop | null => {
-  const near = piecesOf(run, "washLine")
+/** The line or the chimney from which he would come down on the hero, if one is near. */
+export const perchFor = (foe: Foe, run: Run): Stop | null => {
+  const lines = piecesOf(run, "washLine")
     .filter(({ state }) => state !== "slack")
     .map(({ homeX, homeY, id }): Stop => ({ x: homeX, y: homeY, on: id }))
-    .filter(({ x }) => Math.abs(x - run.hero.x) < LINE_WITHIN)
+  const pots = piecesOf(run, "flue").map(({ homeX, homeY, id }): Stop => ({
+    x: homeX,
+    y: homeY - POT_TOP,
+    on: id,
+  }))
+  const near = [...lines, ...pots]
+    .filter(({ x }) => Math.abs(x - run.hero.x) < PERCH_WITHIN)
     .toSorted((a, b) => Math.abs(a.x - foe.x) - Math.abs(b.x - foe.x))
   return near[0] ?? null
 }
 
-/** Off the line, high up, and down to where the hero is. */
+/** Off it, high up, and down to where the hero is. */
 const springOff = (foe: Foe, run: Run) => {
   const { hero } = run
   const far = hero.x + hero.vx * SPRING.leads - foe.x
@@ -157,7 +164,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
     restSteps: 34,
   },
-  /** He bends a line of washing down as far as it goes, and has it throw him. */
+  /** Up on the washing or a chimney he crouches, and comes down on the hero. */
   spring: {
     windupSteps: 58,
     strike(foe, run) {

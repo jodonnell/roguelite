@@ -3,6 +3,7 @@ import type { Box } from "@/src/sim/body"
 import { overlaps } from "@/src/sim/body"
 import { allFurniture, type FurnitureName } from "@/src/sim/furniture"
 import { type FurnitureKind, KEEPS_QUIET } from "@/src/sim/furniture/piece"
+import { setFlight } from "@/src/sim/foes/bridegoneWays"
 import { setWill } from "@/src/sim/foes/notarantulaWill"
 import { createFoe } from "@/src/sim/stepFoes"
 import { askedOf, strikeFurniture } from "@/src/sim/stepFurniture"
@@ -82,6 +83,14 @@ const inRoom = (kind: FurnitureName) => {
     const her = createFoe("eiderdowager", 900, CELL * 6, CELL * 15)
     const pulls = { attack: "recoil", mood: "windup" } as const
     run.rooms[run.at].foes.push(Object.assign(her, pulls))
+  }
+  // And this one only while somebody stands on it.
+  if (kind === "flue") {
+    const him = createFoe("bridegone", 900, CELL * 6, CELL * 15)
+    run.rooms[run.at].foes.push(him)
+    play(run, {}, 1)
+    Object.assign(him, { attack: "spring", mood: "windup" })
+    setFlight(him, { on: pieceOf(run).id })
   }
   // And without her there is nothing to be read.
   if (kind === "testament") {

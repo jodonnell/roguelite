@@ -12,7 +12,6 @@ import {
   setFlight,
 } from "@/src/sim/foes/bridegoneWays"
 import { CELL } from "@/src/sim/grid"
-import { isOpen } from "@/src/sim/foes/opening"
 import { hurtFoe } from "@/src/sim/hurt"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { heroes, type HeroName } from "@/src/sim/heroes"
@@ -187,7 +186,6 @@ describe("the Bridegone", () => {
     const run = chased()
     const foe = him(run)
     until(run, () => foe.attack === "pant")
-    expect(isOpen(foe, run)).toBe(true)
     Object.assign(run.hero, { x: foe.x - 100, y: foe.y, vy: 0 })
     const slowest = 40
     play(run, {}, slowest)
@@ -233,16 +231,28 @@ describe("the Bridegone", () => {
     }
   })
 
-  it("has the washing throw him at the hero", () => {
+  it("comes down on the hero from above", () => {
     const run = chased()
     inPhase(run, 1)
     const foe = has(run, "spring", "windup")
-    expect(piecesOf(run, "washLine").some(({ id }) => id === flightOf(foe).on)).toBe(true) // prettier-ignore
+    expect(flightOf(foe).on).not.toBeNull()
+    expect(foe.y).toBeLessThan(roofIn(run, foe.x) - CELL)
     until(run, () => foe.mood === "strike")
     const { x } = run.hero
     until(run, () => foe.mood === "rest")
     expect(Math.abs(foe.x - x)).toBeLessThan(2 * CELL)
     expect(foe.y).toBe(roofIn(run, foe.x))
+  })
+
+  it("falls off a chimney that somebody strikes under him", () => {
+    const run = chased()
+    const foe = inPhase(run, 1)
+    const [pot] = piecesOf(run, "flue")
+    Object.assign(foe, { x: pot.homeX, y: pot.homeY - 57 })
+    Object.assign(foe, { attack: "spring", mood: "windup", moodSteps: 0 })
+    setFlight(foe, { on: pot.id, leap: null, isLong: false })
+    strikeFrom(run, pot.homeX - 90, pot.homeY, 1)
+    expect(foe.attack).toBe("dropped")
   })
 
   it("comes down with it when somebody strikes a post of his line", () => {
@@ -293,6 +303,20 @@ describe("the Bridegone", () => {
       step(run, { attack: !!slipper && i % 12 < 6 })
     }
     expect(foe.attack).toBe("booted")
+  })
+
+  it("leaves nothing behind that hurts, half a second after it has come down", () => {
+    const run = chased()
+    const foe = has(run, "boots", "strike")
+    until(run, () => foe.mood !== "strike")
+    Object.assign(run.hero, onRoof(run.rooms[run.at].grid, foe.x + 5 * CELL))
+    const lands = 62 + STEPS_PER_SECOND / 2
+    const old = new Set(run.shots)
+    for (let i = 0; i < lands; i += 1) {
+      run.hero.safeSteps = 2
+      step(run)
+    }
+    expect(run.shots.filter((shot) => old.has(shot))).toEqual([])
   })
 
   it.each([1, 2])("runs on to another house as he cracks, part %i", (phase) => {

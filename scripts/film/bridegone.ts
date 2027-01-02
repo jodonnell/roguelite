@@ -49,9 +49,8 @@ const chase = (
 export const bridegoneFilms: Readonly<Record<string, () => Scene>> = {
   "bridegone-meets": () => chase("bellguard", {}),
   "bridegone-washing": () => chase("bellguard", { skips: 1 }),
-  "bridegone-pots": () => chase("magpie", { skips: 2 }),
-  "bridegone-gable": () => chase("bellguard", { skips: 3, steps: 1100 }),
+  "bridegone-gable": () => chase("bellguard", { skips: 2, steps: 1100 }),
   "bridegone-ends": () =>
-    chase("bellguard", { skips: 3, left: 12, steps: 560 }),
+    chase("bellguard", { skips: 2, left: 12, steps: 560 }),
   "bridegone-miller": () => chase("miller", { seed: 8919 }),
 }

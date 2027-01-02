@@ -70,7 +70,7 @@ export const dragKettles = (foe: Foe, floor: (x: number) => number) => {
   const { kettles, falls, isHugged, rope: had } = flightOf(foe)
   const knot = { x: foe.x + foe.vx, y: foe.y + foe.vy - KNOT }
   if (isHugged) {
-    const at = { x: knot.x + foe.facing * 20, y: knot.y + 20 }
+    const at = { x: knot.x + foe.facing * 50, y: knot.y + 4 }
     setFlight(foe, { wasKettles: kettles, kettles: at, falls: 0 })
     return
   }
@@ -134,10 +134,15 @@ export const fallFlat = (foe: Foe, run: Run, how: FallName) => {
 const himIn = ({ rooms, at }: Run): Foe | undefined =>
   rooms[at].foes.find(({ kind, flight }) => kind === "bridegone" && flight)
 
-/** The line that he stands on has gone slack. */
-export const dropFrom = (run: Run, { id }: Piece) => {
+export const standsOn = (run: Run, { id }: Piece): boolean => {
+  const flight = himIn(run)?.flight
+  return flight?.on === id && !flight.leap
+}
+
+/** What he stands on was struck: a post of his line, or his chimney. */
+export const dropFrom = (run: Run, piece: Piece) => {
   const him = himIn(run)
-  if (him?.flight?.on === id && !him.flight.leap) fallFlat(him, run, "dropped")
+  if (him && standsOn(run, piece)) fallFlat(him, run, "dropped")
 }
 
 export const isSlack = (run: Run, id: number | null): boolean =>
