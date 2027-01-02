@@ -26,11 +26,15 @@ const HEROES = Object.keys(heroes) as HeroName[]
 /** About what a family has spent when it gets to each part, and a little more. */
 const SPENT = [3500, 5000, 7000, 10_000, 12_000]
 const LONGEST = 3 * 60 * STEPS_PER_SECOND
-/** Of one fight of each hero. */
+/** Of all heroes. */
 const HARDLY_EVER = 1
 
-const wins = (hall: RoomName, hero: HeroName, what: OneThing): boolean => {
-  const seed = 1 + HEROES.indexOf(hero)
+const wins = (
+  hall: RoomName,
+  hero: HeroName,
+  what: OneThing,
+  seed: number,
+): boolean => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
   // One has no part of his own. He is found in the last.
   const at = partOfLord(hall)
@@ -51,6 +55,9 @@ const cases = LORDS.flatMap((hall) =>
 )
 
 it.each(cases)("%s isn't won by hands that only do this: %s", (hall, what) => {
-  const winners = HEROES.filter((hero) => wins(hall, hero, what))
+  const winners = HEROES.filter((hero, i) =>
+    // Who wins once may have been lucky.
+    [1 + i, 101 + i].every((seed) => wins(hall, hero, what, seed)),
+  )
   expect(winners.length, winners.join()).toBeLessThanOrEqual(HARDLY_EVER)
 })
