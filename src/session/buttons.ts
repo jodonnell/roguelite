@@ -68,6 +68,8 @@ const FIXED = {
   pad: { confirm: "Pad0", back: "Pad1", pause: "Pad9", clear: "Pad3" },
 } as const
 
+/** With Ctrl these would do harm in a browser, and a finger may just lie on it. */
+const WITH_CTRL = /^(Arrow.+|Space|Key[WASDEQ])$/
 const OPPOSITES = [
   ["left", "right"],
   ["up", "down"],
@@ -278,7 +280,8 @@ export const createButtons = ({
   }
   window.addEventListener("keydown", (event) => {
     const { code } = event
-    if (event.metaKey || event.ctrlKey) return
+    if (event.metaKey) return
+    if (event.ctrlKey && (listener || !WITH_CTRL.test(code))) return
     names.learn(event)
     if (listener) {
       if (!/^F\d+$/.test(code)) event.preventDefault()

@@ -425,3 +425,19 @@ describe("two ways at once", () => {
   })
 })
 
+it("still walks and jumps with a finger on Ctrl, but leaves the rest alone", () => {
+  const withCtrl = (code: string) => {
+    const event = new KeyboardEvent("keydown", {
+      code,
+      ctrlKey: true,
+      cancelable: true,
+    })
+    window.dispatchEvent(event)
+    return event.defaultPrevented
+  }
+  expect(withCtrl("KeyD")).toBe(true)
+  expect(withCtrl("Space")).toBe(true)
+  expect(withCtrl("KeyR")).toBe(false)
+  expect(read()).toMatchObject({ right: true, jump: true, up: false })
+})
+
