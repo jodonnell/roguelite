@@ -391,9 +391,16 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: { topples: ["gown"], clatters: ["head", "nearArm", "farArm"] },
     apart: 3,
   },
+  // Its pipe goes off joint after joint, from the tip down, and its collar rolls away.
   slipsmith: {
     most: "clatters",
-    but: { sinks: ["drop"], sails: ["apron", "rag"] },
+    but: {
+      springs: ["tip", "nose3", "nose2", "nose", "eyes"],
+      rolls: ["collar"],
+      sinks: ["drop"],
+      sails: ["apron", "rag"],
+    },
+    apart: 2,
   },
   sloshpot: {
     most: "sinks",
