@@ -1,4 +1,5 @@
 import { sinOf } from "@/src/sim/angles"
+import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
@@ -15,16 +16,27 @@ import {
 
 const HOVER_SPEED = 4.2
 const ACCELERATION = 0.12
-const HOVER_ASIDE = 330
+const HOVER_ASIDE = 365
 const NOTICES = 900
-const SWEEPS_FROM = 540
+const SWEEPS_FROM = 580
 /** It sweeps only at a hero that is about as high as it is. */
 const LEVEL = 100
 const IDLE_STEPS = 30
-const WINDUP_STEPS = 48
-export const SWEEP_SPEED = 13
-const SWEEP_STEPS = 52
-const REST_STEPS = 38
+/**
+ * In which step of its wind-up it does what. It starts, rears up and rolls its train up
+ * over its head, points at where it will go, and is about to let go.
+ */
+export const WINDUP = {
+  rears: 8,
+  points: 32,
+  coils: 56,
+  lets: 70,
+} as const
+export const SWEEP_SPEED = 15
+const SWEEP_STEPS = 46
+const REST_STEPS = 52
+/** So long it takes to pull itself together after that. */
+const GETS_UP_STEPS = 34
 /** Slower than the slowest hero, and just over its head. */
 const FLEE_SPEED = 6
 const FLEES_ABOVE = 2.4 * CELL
@@ -32,6 +44,39 @@ const FLEES_WITHIN = 11 * CELL
 /** It carries more than it is used to: after so long it has to stop for breath. */
 const FLEES_STEPS = 3 * STEPS_PER_SECOND
 const PANTS_STEPS = 1.75 * STEPS_PER_SECOND
+
+/**
+ * How far its train reaches over its back as it is rolled up, as a part of its height,
+ * and how far its back does as it hangs there out of breath, or has a sack on it.
+ */
+const CREST = { up: 1, hangs: 0.3, from: -0.7, to: 0.42 }
+
+/** What of it is up there: a blow at it hurts, and it hurts nobody. */
+const crestOf = (foe: Foe): Box => {
+  const { x, y, width, height, facing, mood, moodSteps } = foe
+  const risen =
+    mood !== "windup" ? CREST.hangs : Math.min(1, (moodSteps + 3) / 16)
+  const ends = [CREST.from, CREST.to].map((at) => x + at * width * facing)
+  return {
+    left: Math.min(...ends),
+    right: Math.max(...ends),
+    top: y - height * (1 + CREST.up * risen),
+    bottom: y,
+  }
+}
+
+/** As it sweeps it is one long flat line, and only this part of its height hurts. */
+const FLAT = 0.66
+const lineOf = ({ x, y, width, height }: Foe): Box => ({
+  left: x - width / 2,
+  right: x + width / 2,
+  top: y - height * FLAT,
+  bottom: y,
+})
+
+/** It has run out of breath on its way with the gold. */
+export const isSpent = ({ purse, moodSteps }: Foe): boolean =>
+  purse > 0 && moodSteps % (FLEES_STEPS + PANTS_STEPS) >= FLEES_STEPS
 
 const hover = (foe: Foe, run: Run) => {
   const way = wayToHero(foe, run)
@@ -55,7 +100,7 @@ const flee = (foe: Foe, run: Run) => {
     foe.attack = "laden"
     foe.aimX = foe.facing
   }
-  if (foe.moodSteps % (FLEES_STEPS + PANTS_STEPS) >= FLEES_STEPS) {
+  if (isSpent(foe)) {
     flyBy(foe, 0, way.y, HOVER_SPEED, ACCELERATION)
     return
   }
@@ -77,8 +122,8 @@ const flee = (foe: Foe, run: Run) => {
 export const overdue: FoeKind = {
   name: "Overdue",
   mark: "v",
-  width: 210,
-  height: 92,
+  width: 280,
+  height: 122,
   health: 40,
   weight: 0.8,
   touch: 22,
@@ -89,6 +134,14 @@ export const overdue: FoeKind = {
   // With these she has a plan: see `pairs/`.
   bestWith: ["puddlewick", "lumbago"],
   steals: 0.3,
+  isBodyHarmless: () => true,
+  parts(foe) {
+    const getsUp = foe.strikes > 0 && foe.moodSteps < GETS_UP_STEPS
+    const isFlat = foe.mood === "idle" && !getsUp && foe.purse === 0
+    if (isFlat) return []
+    if (foe.mood === "strike") return [{ box: lineOf(foe), hurts: true }]
+    return [{ box: crestOf(foe), hurts: false }]
+  },
   act(foe, run) {
     if (foe.purse > 0) {
       flee(foe, run)
@@ -99,11 +152,11 @@ export const overdue: FoeKind = {
         hover(foe, run)
         break
       case "windup":
-        turnToHero(foe, run)
-        // It draws back a little, to show which way it will go.
+        // Once it points there, it goes there, and nowhere else.
+        if (foe.moodSteps < WINDUP.points) turnToHero(foe, run)
         foe.vx = -foe.facing
         foe.vy = 0
-        if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
+        if (foe.moodSteps >= WINDUP.lets) setMood(foe, "strike")
         break
       case "strike":
         foe.vx = foe.facing * SWEEP_SPEED
