@@ -282,6 +282,23 @@ const smear: Glass = [
   }
 })
 
+/** The same glass, somewhere else. */
+const moved = (glass: Glass, x: number, y: number): Glass => {
+  const at = (points: readonly number[]) =>
+    points.map((value, i) => value + (i % 2 ? y : x))
+  return glass.map(({ points, painted = {}, ...rest }) => ({
+    ...rest,
+    points: at(points),
+    painted: {
+      ...painted,
+      strokes: painted.strokes?.map((stroke) => ({
+        ...stroke,
+        points: at(stroke.points),
+      })),
+    },
+  }))
+}
+
 /** The same glass, so many times as large. */
 const sized = (glass: Glass, by: number): Glass =>
   glass.map(({ points, outer = 0, painted = {}, ...rest }) => ({
@@ -340,6 +357,41 @@ type Face =
   | "dazed"
   | "sorry"
   | "asleep"
+
+const mouths: Readonly<Record<Face, Glass>> = {
+  idle: [hole([-13, 4, -7, -2, 0, 2, 7, -2, 13, 3, 8, 3, 0, 7, -7, 3], 1.8)],
+  fond: [hole([-12, -5, -5, 0, 4, 0, 12, -6, 8, 5, 0, 8, -8, 5], 2)],
+  starts: [hole(round(0, 1, 8, 10))],
+  aims: [wince],
+  dreads: [wince],
+  braces: [...cheeks, hole(round(0, 0, 6, 5), 2)],
+  hits: teeth,
+  spent: [hole(round(0, 0, 11, 7)), tongue],
+  alarmed: [hole([-15, -7, 0, -10, 15, -7, 17, 7, 8, 14, -8, 14, -17, 7])],
+  dazed: [hole(round(0, 1, 14, 11)), tongue],
+  sorry: [hole([-11, 6, -5, -1, 5, -2, 11, 4, 5, 4, -5, 5], 1.8)],
+  asleep: [hole(round(0, 1, 6, 5), 2)],
+}
+
+/** Where its mouth is on its strings. */
+const MOUTH = [2, 24] as const
+
+/** Its strings with each mouth that it makes, and with what its chick has done to them. */
+const faces = Object.fromEntries(
+  Object.entries(mouths).map(([face, mouth]) => [
+    face,
+    [
+      ...net(
+        face === "dazed"
+          ? [...print, ...snapped]
+          : face === "spent"
+            ? print
+            : [],
+      ),
+      ...moved(mouth, ...MOUTH),
+    ],
+  ]),
+)
 
 /** So long after a hit it gets ready for the next, if it plays with another. */
 const PLAYED = 14
@@ -686,43 +738,8 @@ export const battledore: FoeGlass = {
         },
       ],
     },
-    net: {
-      on: "head",
-      at: [0, -64],
-      wears: (foe) => {
-        const face = faceOf(foe)
-        return face === "spent" || face === "dazed" ? face : "idle"
-      },
-      looks: {
-        idle: net(),
-        spent: net(print),
-        dazed: net([...print, ...snapped]),
-      },
-    },
-    mouth: {
-      on: "net",
-      at: [2, 24],
-      gazes: 3,
-      wears: faceOf,
-      looks: {
-        idle: [
-          hole([-13, 4, -7, -2, 0, 2, 7, -2, 13, 3, 8, 3, 0, 7, -7, 3], 1.8),
-        ],
-        fond: [hole([-12, -5, -5, 0, 4, 0, 12, -6, 8, 5, 0, 8, -8, 5], 2)],
-        starts: [hole(round(0, 1, 8, 10))],
-        aims: [wince],
-        dreads: [wince],
-        braces: [...cheeks, hole(round(0, 0, 6, 5), 2)],
-        hits: teeth,
-        spent: [hole(round(0, 0, 11, 7)), tongue],
-        alarmed: [
-          hole([-15, -7, 0, -10, 15, -7, 17, 7, 8, 14, -8, 14, -17, 7]),
-        ],
-        dazed: [hole(round(0, 1, 14, 11)), tongue],
-        sorry: [hole([-11, 6, -5, -1, 5, -2, 11, 4, 5, 4, -5, 5], 1.8)],
-        asleep: [hole(round(0, 1, 6, 5), 2)],
-      },
-    },
+    /** Its mouth is painted on its strings, so that there is a part less to draw. */
+    net: { on: "head", at: [0, -64], wears: faceOf, looks: faces },
     eyes: {
       on: "net",
       blinks: true,
