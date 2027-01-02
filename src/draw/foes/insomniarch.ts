@@ -451,7 +451,6 @@ export const insomniarch: FoeGlass = {
   glow: { color: "#cfdcff", floor: "#a9b8ff" },
   acts: (foe) =>
     isListening(foe) && vigilOf(foe).doubt > 0 ? "doubts" : foe.attack,
-  guards: ["skirt", "torso"],
   parts: {
     farFoot: { isLost: true, at: [-34, 0], glass: foot },
     nearFoot: { isLost: true, at: [22, 0], glass: foot },

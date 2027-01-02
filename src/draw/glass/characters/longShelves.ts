@@ -1,10 +1,9 @@
-import { bricks, fan, strips } from "../cuts"
-import { box, ellipse } from "../shapes"
+import { fan, strips } from "../cuts"
+import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { block } from "./holding"
 import { at, beam, board, books, cells } from "./joinery"
-import { glow } from "./tools"
 
 const WOOD = { colors: ["#5c4058", "#664660", "#523a52", "#704e60"] }
 const BRASS = { colors: ["#9c763a", "#aa8444", "#8e6a34"], light: 0.52 }
@@ -18,85 +17,10 @@ const SPINES = [
   "#7c5a4a",
 ]
 const FLOOR = 15
-const VAULTS = [16, 48, 80]
 
 /** How high the vaults are at this place, as the picture of the room has it. */
 const vaultAt = (x: number) =>
   1.2 + ((((x % 32) + 32) % 32) / 16 - 1) ** 2 * 4.5
-
-/** A window at the far end of each aisle: morning, noon and evening. */
-const windows = [
-  ["#c87a8a", "#d8908c", "#b86a88", "#e0a890"],
-  ["#5a8cc8", "#6c9cd0", "#4c7cbc", "#8ab0d8"],
-  ["#c8823c", "#d89448", "#b86e3c", "#8a5a8c"],
-]
-
-/** Each aisle has the color of its hour. */
-const AISLES = [
-  ["#74406e", "#80486e", "#663a6a"],
-  ["#34509a", "#3c5aa4", "#2e488c"],
-  ["#94582e", "#a06430", "#864a3c"],
-]
-
-const vault = (cut: Cutter, middle: number, i: number) => {
-  const x = at(middle)
-  // An aisle that goes on and on, each arch inside of the last
-  for (const [size, light] of [
-    [13.6, 0.44],
-    [11.2, 0.48],
-    [8.8, 0.52],
-  ]) {
-    cut(ellipse(x, at(15), at(size), at(size * 0.98), 56), {
-      colors: AISLES[i],
-      light: glow(middle, 9, 9, light * 0.66, light * 1.2),
-      unlit: 0.62,
-      // Noon would flood the whole hall with blue.
-      shines: i !== 1,
-      cut: fan(x, at(15), 44),
-      lead: 7,
-    })
-  }
-  cut(ellipse(x, at(8.8), at(3.7), at(3.7), 40), {
-    ...BRASS,
-    light: 0.46,
-    cut: fan(x, at(8.8), 22),
-    lead: 6,
-  })
-  cut(ellipse(x, at(8.8), at(3.25), at(3.25), 40), {
-    colors: windows[i],
-    light: 0.8,
-    unlit: 0.36,
-    shines: true,
-    cut: fan(x, at(8.8), 12, [at(0.8), at(2.2)]),
-    lead: 5.5,
-    inner: 3,
-  })
-  // An open book, as the seal of the house
-  cut(
-    cells([
-      middle - 1.05,
-      8.1,
-      middle,
-      8.5,
-      middle + 1.05,
-      8.1,
-      middle + 1.05,
-      9.3,
-      middle,
-      9.7,
-      middle - 1.05,
-      9.3,
-    ]),
-    {
-      colors: ["#e8dcc0", "#dccfb0"],
-      light: 0.88,
-      unlit: 0.4,
-      shines: true,
-      cut: (px) => (px < x ? 0 : 1),
-      lead: 5,
-    },
-  )
-}
 
 type Case = Readonly<{
   from: number
@@ -208,13 +132,6 @@ const gallery = (cut: Cutter, middle: number) => {
 }
 
 const stacks = (cut: Cutter) => {
-  cut(box(at(32), at(15), at(32), at(19.5)), {
-    colors: ["#38366c", "#3e3a74", "#343266"],
-    light: 0.46,
-    unlit: 0.92,
-    cut: bricks(126, 62, 6),
-    inner: 2.6,
-  })
   // Shelves that nobody gets to: the wall behind is all books.
   for (const [i, y] of [22.4, 24.9, 27.4, 29.9, 32.4].entries()) {
     board(cut, [42.4, y, 11.2, 0.24], { ...WOOD, light: 0.34 })
@@ -257,7 +174,7 @@ export const longShelves: Character = {
   },
   stone: ["#4a3c60", "#524268", "#42385a", "#5c486c"],
   window: null,
-  windowsAt: [],
+  windowsAt: [{ x: 48, y: 8 }],
   shine: { x: at(48), y: at(9) },
   sun: { x: at(48), y: -420 },
   hasNave: false,
@@ -265,14 +182,6 @@ export const longShelves: Character = {
   hasSlabs: false,
   hasRoses: false,
   back(cut) {
-    cut(box(0, 0, at(96), at(15)), {
-      colors: ["#2c2a58", "#322e60", "#282a54", "#383264"],
-      light: 0.44,
-      unlit: 0.92,
-      cut: bricks(140, 74, 3),
-      inner: 2.6,
-    })
-    for (const [i, middle] of VAULTS.entries()) vault(cut, middle, i)
     stacks(cut)
     trestle(cut)
     // Columns, on which the vaults come down

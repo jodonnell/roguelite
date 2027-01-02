@@ -52,7 +52,6 @@ export const airMail: Pair = {
   mates: ["sloshpot"],
   fits({ lead, mate }, { hero }) {
     return (
-      mate.isGrounded &&
       Math.hypot(lead.x - mate.x, lead.y - mate.y) < WITHIN &&
       Math.abs(hero.x - mate.x) < WITHIN + 2 * CELL &&
       mate.y - hero.y < 4 * CELL
@@ -109,6 +108,7 @@ export const airMail: Pair = {
     if (!pot || pot.isGrounded) return
     // It falls on its head, and hurts nobody but itself.
     pot.vx = 0
+    pot.vy = DROP_SPEED
     pot.safeSteps = 24
     daze(pot, DAZED_STEPS)
   },

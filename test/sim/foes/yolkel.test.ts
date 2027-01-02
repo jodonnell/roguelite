@@ -76,22 +76,14 @@ describe("the yolkel", () => {
     expect(other.health).toBeLessThan(health)
   })
 
-  it("cracks as it comes down, and each blow does more from then on", () => {
-    const loss = (jumps: number) => {
-      const run = begin()
-      for (let i = 0; i < jumps; i += 1) {
-        jump(run)
-        playUntil(run, () => mood(run) === "rest")
-        playUntil(run, () => mood(run) === "idle")
-        play(run, {}, 40)
-      }
-      const egg = eggOf(run)
-      Object.assign(run.hero, { x: egg.x - 1.4 * CELL, facing: 1 })
-      const { health } = egg
-      playUntil(run, () => egg.health < health, { attack: true }, 60)
-      return health - egg.health
+  it("is felled by a few blows, however weak they are", () => {
+    const run = begin()
+    const { foes } = run.rooms[run.at]
+    run.hero.x = foes[0].x - 1.4 * CELL
+    for (let i = 0; i < 4 && foes.includes(eggOf(run)); i += 1) {
+      play(run, { attack: true, right: true }, 1)
+      playUntil(run, ({ hero }) => hero.move === "free")
     }
-    const [whole, cracked] = [loss(0), loss(1)]
-    expect(cracked).toBeGreaterThan(whole)
+    expect(run.rooms[run.at].foes).toEqual([])
   })
 })

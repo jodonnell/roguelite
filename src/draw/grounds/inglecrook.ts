@@ -8,7 +8,7 @@ const COLORS = ["#cfe8ff", "#ffe2a8", "#9fd8e8"]
 const COUNT = 38
 /** How long each streak is, as a part of its way. */
 const LONG = 0.1
-const MOUTH_UP = 44
+const MOUTH_UP = 60
 /** The same for each streak every time, and no two alike. */
 const chanceOf = (i: number, by: number) => {
   const thrown = Math.sin((i + 1) * by) * 4375.85

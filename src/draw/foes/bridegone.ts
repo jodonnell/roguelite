@@ -416,7 +416,6 @@ export const bridegone: FoeGlass = {
       : foe.attack === "bolt" && foe.flight?.leap
         ? "leap"
         : foe.attack,
-  guards: ["body"],
   parts: {
     farTail: {
       isLost: true,

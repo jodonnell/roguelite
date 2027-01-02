@@ -3,6 +3,7 @@ import { sinceOf } from "@/src/sim/almanac"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
 import { statsOf } from "@/src/sim/heirs"
 import { startRun } from "@/src/sim/run"
+import { crowdOf } from "@/test/sim/crowd"
 
 const SEEDS = Array.from({ length: 24 }, (_, seed) => seed)
 
@@ -12,7 +13,12 @@ const fullestFor = (gone: number, random: number) => {
   const stats = statsOf(heir, {})
   const { rooms, castle } = startRun({ random, heir, stats, color: 1, gone })
   const counts = rooms.map(({ foes, siege }, i) =>
-    i === castle.boss ? 0 : foes.length + (siege?.waves.flat().length ?? 0),
+    i === castle.boss
+      ? 0
+      : crowdOf([
+          ...foes.map(({ kind }) => kind),
+          ...(siege?.waves.flat() ?? []),
+        ]),
   )
   return Math.max(...counts)
 }

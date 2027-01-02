@@ -68,7 +68,7 @@ type Page = { readonly [One in Sort]?: readonly Names[One][] }
 const PAGES: readonly Page[] = [
   {
     quirk: ["storyteller"],
-    foe: ["candleback", "biter", "sloshpot"],
+    foe: ["candleback", "biter", "sloshpot", "yolkel"],
   },
   {
     quirk: ["springHeels", "featherlight", "brassBand"],
@@ -93,7 +93,7 @@ const PAGES: readonly Page[] = [
   },
   {
     quirk: ["goodNapper", "lateShadow", "giantSteps"],
-    foe: ["buttress"],
+    foe: ["buttress", "inglecrook"],
     upgrade: ["dogEar"],
     custom: ["champions"],
   },
@@ -116,13 +116,11 @@ const PAGES: readonly Page[] = [
   },
   {
     quirk: ["holeInPocket", "ownCloud", "clockwork"],
-    foe: ["yolkel"],
     room: ["crookedClimb"],
     custom: ["traps"],
   },
   {
     quirk: ["mightySneeze", "wellMannered"],
-    foe: ["inglecrook"],
     custom: ["seller"],
   },
 ]

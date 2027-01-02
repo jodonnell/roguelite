@@ -9,8 +9,8 @@ it.each(SEEDS)("plays with a hero that is new to it, %i", (seed) => {
 })
 
 it("leaves as many warnings unanswered as the player, with a new hero", () => {
+  // How often it is hit isn't held to what was counted, as other monsters live there since.
   expectAbout(habitsOf(ways), {
-    "hits a minute": 4.4,
     "wind-ups without an answer": 0.33,
     "hit while it swung": 0.32,
   })
