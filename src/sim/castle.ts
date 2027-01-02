@@ -41,6 +41,13 @@ const GROWS_FROM = 4
 const TRIES = 40
 /** And so often with others, before it takes some that were there before. */
 const ROUNDS = 12
+/**
+ * So many rounds it looks for one that is as it should be, and then for one that can be
+ * played at all. In 17000 castles of all parts, none took more than 76.
+ */
+const MOST_ROUNDS = 120
+/** How relaxed it is then: whatever has no place is left out. */
+const ANY_WILL_DO = Infinity
 /** It looks this much longer before a run gets one that it has had already. */
 const LONGER = 3
 /**
@@ -539,7 +546,10 @@ const layOut = (
       places,
       nearGapsOf(places, halls.slice(1), 2),
     ).filter((fit) => !places.some(({ template }) => template === fit.template))
-    if (fits.length === 0) return null
+    if (fits.length === 0) {
+      if (relaxed === ANY_WILL_DO) break
+      return null
+    }
     // First which one, or the large ones, which fit in few places, were rare.
     const template = pick(keeper, [...new Set(fits.map((fit) => fit.template))])
     addRoom(
@@ -587,7 +597,8 @@ const layOut = (
       [...wanted, emptyEndsOf(places), halls.slice(1)]
         .map(fitsAt)
         .find(({ length }) => length > 0) ?? []
-    if (!addRoom(keeper, places, fits)) return null
+    const isThere = addRoom(keeper, places, fits)
+    if (!isThere && relaxed !== ANY_WILL_DO) return null
   }
   // The last lord is behind the lodger, however large the halls before are.
   const last = halls.filter((room) => lodger === null || room > lodger)
@@ -689,9 +700,49 @@ const tryCastle = (
   const laidOut = layOut(keeper, open, queue, wishes, relaxed)
   const castle = laidOut && finish(laidOut.places, undefined, laidOut.lodger)
   const isGood =
-    castle && showsWayOn(castle) && hasSideHall(keeper, castle, relaxed)
+    castle &&
+    (relaxed === ANY_WILL_DO ||
+      (showsWayOn(castle) && hasSideHall(keeper, castle, relaxed)))
   if (!isGood) return null
   return wishes.isTrial ? addFrontHall(castle) : castle
+}
+
+/**
+ * A castle that can be played, for when none is as it should be: with halls that are there
+ * twice, then with those that the family hasn't met, then with those of other parts, and
+ * at last without a lodger.
+ */
+const buildAny = (
+  keeper: Keeper,
+  open: readonly Template[],
+  wishes: Wishes,
+): Castle => {
+  const { part = 0 } = wishes
+  const others = templates
+    .filter(({ name }) => open.every((one) => one.name !== name))
+    .map((one) => ({ ...one, isNew: false }))
+  const isHere = ({ name }: Template) => hasRoom(part, name)
+  const starts = others.filter(
+    (one) => isHere(one) && (one.kind === "start" || one.kind === "trial"),
+  )
+  const halls = others.filter(({ kind }) => kind === "hall")
+  const choices = [[], halls.filter(isHere), halls].map((more) => [
+    ...open,
+    ...starts,
+    ...more,
+  ])
+  for (const asked of [wishes, { ...wishes, hasLodger: false }]) {
+    for (const choice of choices) {
+      const all = choice.filter(({ kind }) => kind === "hall")
+      for (let i = 0; i < TRIES; i += 1) {
+        const drawn = drawHalls(keeper, all, {}, ANY_WILL_DO)
+        const queue = [...drawn, ...drawn]
+        const castle = tryCastle(keeper, choice, queue, asked, ANY_WILL_DO)
+        if (castle) return castle
+      }
+    }
+  }
+  throw new Error(`No castle fits in part ${part}`)
 }
 
 const buildAnew = (
@@ -706,7 +757,7 @@ const buildAnew = (
       (hasTraps || kind !== "trap") && (kind !== "boss" || name === lord),
   )
   const halls = open.filter(({ kind }) => kind === "hall")
-  for (let round = 0; ; round += 1) {
+  for (let round = 0; round < MOST_ROUNDS; round += 1) {
     const relaxed = relaxedIn(round, wishes.halls ?? {})
     const drawn = drawHalls(keeper, halls, wishes.halls ?? {}, relaxed)
     // Only if nothing else helps is one there twice.
@@ -717,6 +768,7 @@ const buildAnew = (
       if (castle) return castle
     }
   }
+  return buildAny(keeper, open, wishes)
 }
 
 /** Secret ways are added to the exits of a castle while it is played. */
