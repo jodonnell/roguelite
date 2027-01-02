@@ -1,48 +1,87 @@
+import { ATTACKS, LAST_SIGN } from "@/src/sim/foes/nobodyAttacks"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { bar, bell, noise, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 type Sounds = Readonly<Record<string, (synth: Synth) => void>>
 
 /** Something large breathes in, where there is nobody. */
-const breath = (synth: Synth, from: number, to: number, loud: number) =>
-  noise(synth, { from, to, attack: 0.4, length: 0.14, loud, q: 1.6 })
+const breath = (
+  synth: Synth,
+  from: number,
+  to: number,
+  { after = 0.15, attack = 0.5, loud = 0.4 } = {},
+) => noise(synth, { from, to, after, attack, length: 0.12, loud, q: 1.6 })
+
+/** He has noticed somebody: brass buttons, and a hat that jumps. */
+const startles = (synth: Synth) => {
+  bar(synth, { pitch: 587, length: 0.12, loud: 0.2 })
+  noise(synth, { from: 900, to: 1700, attack: 0.02, length: 0.08, loud: 0.2 })
+}
+
+/** His hat comes down over his eyes. It is the last that is heard before each blow. */
+const hatFalls = (synth: Synth, windupSteps: number) => {
+  const at = (windupSteps - LAST_SIGN) / STEPS_PER_SECOND
+  noise(synth, { from: 620, to: 240, after: at, length: 0.1, loud: 0.5 })
+  tone(synth, { from: 190, to: 84, after: at, length: 0.14, loud: 0.6 })
+  // One eye goes out, and then the other.
+  bar(synth, { pitch: 784, after: at + 0.05, length: 0.12, loud: 0.34 })
+  bar(synth, { pitch: 523, after: at + 0.12, length: 0.13, loud: 0.36 })
+}
 
 /** Each is told by ear, as he is hard to see: cloth, leather, wool and brass. */
 const WINDUPS: Sounds = {
-  /** The cord of the lamp is pulled tight. */
+  /** He gets down behind his lamp, and his finger is pulled back. */
   shove(synth) {
-    for (const [i, after] of [0, 0.13, 0.26, 0.37].entries()) {
-      const creak = { after, attack: 0.03, length: 0.08, loud: 0.26 }
+    for (const [i, after] of [0.15, 0.27, 0.38, 0.47].entries()) {
+      const creak = { after, attack: 0.03, length: 0.06, loud: 0.26 }
       const from = 190 + i * 46
       tone(synth, { type: "triangle", from, to: from * 1.2, ...creak })
     }
-    noise(synth, { from: 700, to: 1500, attack: 0.36, length: 0.1, loud: 0.2 })
   },
   /** An arm is lifted that isn't there: a sleeve, going up and up. */
   slap(synth) {
-    breath(synth, 300, 1500, 0.44)
-    tone(synth, { from: 110, to: 330, attack: 0.44, length: 0.12, loud: 0.3 })
+    tone(synth, { from: 150, to: 96, after: 0.15, length: 0.16, loud: 0.3 })
+    breath(synth, 300, 1500, { after: 0.34, attack: 0.34 })
+    const rises = { after: 0.34, attack: 0.34, length: 0.1, loud: 0.3 }
+    tone(synth, { from: 110, to: 330, ...rises })
   },
-  /** Fingertips on floorboards, far aside. */
+  /** It walks off over the floorboards on two fingers, and makes a fist. */
   sweep(synth) {
-    for (const [i, after] of [0, 0.09, 0.18, 0.36, 0.45, 0.54].entries()) {
-      const tap = { after, attack: 0.012, length: 0.06, loud: 0.32 }
-      tone(synth, { from: 420 - (i % 3) * 70, to: 260, ...tap })
+    for (const [i, after] of [0.15, 0.24, 0.33, 0.42, 0.51, 0.6].entries()) {
+      const tap = { after, attack: 0.01, length: 0.05, loud: 0.34 }
+      tone(synth, { from: i % 2 ? 350 : 430, to: 250, ...tap })
     }
-    breath(synth, 240, 620, 0.3)
+    breath(synth, 240, 620, { after: 0.42, attack: 0.28, loud: 0.24 })
   },
-  /** Two of them, drawing apart. */
+  /** He wraps himself up, and opens his coat as wide as it goes. */
   clap(synth) {
+    noise(synth, { from: 900, to: 380, after: 0.15, length: 0.14, loud: 0.3 })
     for (const [i, from] of [220, 277].entries()) {
-      const drawn = { after: i * 0.05, attack: 0.4, length: 0.16, loud: 0.24 }
-      tone(synth, { type: "triangle", from, to: from * 2, ...drawn })
+      const drawn = { after: 0.32 + i * 0.05, attack: 0.3, length: 0.12 }
+      tone(synth, {
+        type: "triangle",
+        from,
+        to: from * 2,
+        ...drawn,
+        loud: 0.24,
+      })
     }
-    breath(synth, 500, 2100, 0.3)
+    breath(synth, 500, 2100, { after: 0.34, attack: 0.34, loud: 0.3 })
   },
-  /** Wool goes over the floor, looking for something. */
+  /** He leans over, and wool goes over the floor, looking for something. */
   fetch(synth) {
-    noise(synth, { from: 380, to: 520, attack: 0.2, length: 0.3, loud: 0.22 })
+    const wool = { after: 0.12, attack: 0.24, length: 0.32, loud: 0.22 }
+    noise(synth, { from: 380, to: 520, ...wool })
   },
+}
+
+/** All but the one that doesn't hurt end in the same way. */
+const winds = (synth: Synth, attack: string) => {
+  startles(synth)
+  ;(WINDUPS[attack] ?? WINDUPS.slap)(synth)
+  if (attack !== "fetch")
+    hatFalls(synth, (ATTACKS[attack] ?? ATTACKS.slap).windupSteps)
 }
 
 const STRIKES: Sounds = {
@@ -131,7 +170,7 @@ export const nobody: Partial<FoeVoice> = {
     if (beat % 4) return
     noise(synth, { from: 210, to: 300, attack: 0.3, length: 0.4, loud: 0.1 })
   },
-  windup: (synth, attack) => (WINDUPS[attack] ?? WINDUPS.slap)(synth),
+  windup: winds,
   strike: (synth, attack) => (STRIKES[attack] ?? STRIKES.slap)(synth),
   antics: ANTICS,
   hit(synth) {
