@@ -1,5 +1,6 @@
 import { setMood } from "@/src/sim/foes/foe"
-import { LONGEST, RIM_HANGING, SPRING_SPEED } from "@/src/sim/foes/hatboa"
+import { RIM_HANGING } from "@/src/sim/foes/hatboa"
+import { LONGEST, SPRING_SPEED } from "@/src/sim/foes/hatboaSpine"
 import { CELL, ceilingAbove } from "@/src/sim/grid"
 import { bothTo, daze, flyThere, type Pair } from "./pair"
 import { hangUnder, isTorn } from "./hang"

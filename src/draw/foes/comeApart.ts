@@ -284,7 +284,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: {
       springs: ["lid"],
       topples: ["base", "middle", "box"],
-      sinks: ["gap"],
+      sinks: ["inside"],
     },
   },
   inglecrook: {
