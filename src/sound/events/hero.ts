@@ -3,6 +3,7 @@ import { dashes, swings } from "../heroes/moves"
 import { playReady } from "../heroes/ready"
 import { playLanding, playStep } from "../heroes/steps"
 import { tinkle } from "../glass"
+import { areas } from "../areas"
 import { playKnack } from "../knacks"
 import { boing, chimes, thump } from "../materials"
 import { nightfall } from "../moments"
@@ -28,8 +29,10 @@ export const soundsOfHero: Sounds = {
     const puff = { attack: 0.02, length: 0.18, loud: vary(0.17, 0.3) }
     noise(synth, { from: vary(1100, 0.15), to: vary(2600, 0.15), ...puff })
   },
-  land: (synth, { hero, fall }) => playLanding(synth, hero, fall),
-  footstep: (synth, { hero, isLeft }) => playStep(synth, hero, isLeft),
+  land: (synth, { hero, fall, part }) =>
+    playLanding(synth, hero, fall, areas[part].ground),
+  footstep: (synth, { hero, isLeft, part }) =>
+    playStep(synth, hero, isLeft, areas[part].ground),
   dash(synth, { hero }) {
     const own = dashes[hero]
     if (own) {
