@@ -1,4 +1,12 @@
-import { line, ring, round, spot, type Stroke, wash } from "../glass/brush"
+import {
+  line,
+  ring,
+  round,
+  spot,
+  type Stroke,
+  turnedOver,
+  wash,
+} from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { flipped, limb } from "../glass/shapes"
@@ -190,10 +198,7 @@ export const moustache = (way: 1 | -1): Glass => [
     painted: {
       ...silk,
       round: 5,
-      strokes: waxed.map((stroke) => ({
-        ...stroke,
-        points: way > 0 ? stroke.points : flipped(stroke.points),
-      })),
+      strokes: way > 0 ? waxed : turnedOver(waxed),
     },
   },
 ]
