@@ -54,16 +54,17 @@ describe("the yolkel", () => {
     const [first] = foes
     for (const i of [1, 2, 3])
       foes.push(createFoe("yolkel", first.id + i, first.x + i * CELL, first.y))
+    play(run, {}, 60)
     const wentUp = new Set<number>()
     play(run, { jump: true }, 2)
-    while (wentUp.size < foes.length) {
-      play(run, {}, 1)
+    playUntil(run, () => {
       const rising = foes.filter(
         ({ id, mood: does }) => does === "strike" && !wentUp.has(id),
       )
       expect(rising.length).toBeLessThanOrEqual(1)
       for (const { id } of rising) wentUp.add(id)
-    }
+      return wentUp.size === foes.length
+    })
   })
 
   it("can be hit where it stands up out of its shell, until it snaps shut", () => {
