@@ -36,3 +36,4 @@ A tap in any of eight ways, near or far, on the ground or in the air, missed nob
 
 **For a person to judge:** nobody has played or heard this. Is the low note right? Are three flowers and a boss too much violet at once?
 **Left alone:** her upgrade, Second Helpings, does nothing against a single boss. Her finds and her two weapons weren't measured. To see it: `npm run film witch-sow`.
+**Wrong outside of my job:** `test/sound/areas.test.ts`, "is never quite the same: 4.1", fails now and then (4 of 11 runs by itself).
