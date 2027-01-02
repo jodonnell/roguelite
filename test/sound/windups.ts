@@ -60,7 +60,7 @@ export const WINDUPS: Readonly<Partial<Record<FoeName, readonly string[]>>> = {
 /** These need something that isn't here, such as a partner: so it is written down. */
 export const WINDUP_STEPS: Readonly<Record<string, number>> = {
   // From where the cloth is in his hand
-  "butlerfly cloth": 46,
+  "butlerfly cloth": 56,
   "battledore return": 14,
   "tapewyrm reel": 44,
   "huffkin barge": 58,
