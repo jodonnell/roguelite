@@ -143,7 +143,7 @@ describe("the skipping rope", () => {
     const heard: { what: string; step: number }[] = []
     watch(run, 200, () => {
       for (const event of run.events) {
-        if (event.type !== "antic") continue
+        if (event.type !== "antic" || event.what === "hics") continue
         heard.push({ what: event.what, step: run.step })
       }
     })
@@ -269,7 +269,7 @@ describe("the umbrella", () => {
 
   it("lets a note be hit back at her, as ever, and then no more come", () => {
     const { run, bellows, pipe } = beginIdea("umbrella", {
-      him: 26 * CELL,
+      him: 28 * CELL,
       her: 14 * CELL,
     })
     placeHero(run, 21 * CELL)

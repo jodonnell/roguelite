@@ -1,3 +1,4 @@
+import { alphabiteFilms } from "./alphabite"
 import { anglerFilms } from "./angler"
 import { armsFilms } from "./arms"
 import { bargainScenes } from "./bargains"
@@ -96,6 +97,7 @@ import { tallboyarFilms } from "./tallboyar"
 import { thornScenes } from "./thorns"
 import { tollcrabFilms } from "./tollcrabAgain"
 import { touchFilms } from "./touch"
+import { trebleFilms } from "./treble"
 import { treeFilms } from "./tree"
 import { answerFilms } from "./twoAnswers"
 import { tapewyrmFilms } from "./tapewyrm"
@@ -114,6 +116,7 @@ export type { Scene }
  * list: `stage.ts` has what they begin with.
  */
 export const scenes: Readonly<Record<string, () => Scene>> = {
+  ...alphabiteFilms,
   ...anglerFilms,
   ...answerFilms,
   ...bargainScenes,
@@ -213,6 +216,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...thornScenes,
   ...tollcrabFilms,
   ...touchFilms,
+  ...trebleFilms,
   ...treeFilms,
   ...warhorseFilms,
   ...warningFilms,

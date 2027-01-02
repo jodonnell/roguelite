@@ -1,9 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
-import { AIMED_STEPS, ATTACKS, isByHand } from "@/src/sim/foes/tallboyarAttacks"
 import {
   ASLEEP,
-  CUFF,
   DRAWERS,
   FLOORS,
   asideAt,
@@ -16,9 +14,8 @@ import {
 } from "@/src/sim/foes/tallboyarBody"
 import type { Run } from "@/src/sim/state"
 import { mix } from "../between"
-import { WARNING } from "../foes/figure"
 import { createHalo } from "../glass/halo"
-import { createPart, type Part } from "../glass/part"
+import { createPart } from "../glass/part"
 import {
   beam,
   BEAM_WIDE,
@@ -26,7 +23,6 @@ import {
   chests,
   coat,
   cracks,
-  cuff,
   fronts,
   HALF_SIZE,
   hanging,
@@ -38,14 +34,13 @@ import {
   lock,
   lockLid,
   MIDDLE,
-  redKnob,
   shoulder,
-  furSleeve,
-  sleeve,
-  sleeveLip,
-  SLEEVE_TALL,
 } from "../tallboyar/chest"
-import { createDrawer, type Feels } from "../tallboyar/drawers"
+import { createArm } from "../tallboyar/arm"
+import { beatOf, plightOf, type Plight } from "../tallboyar/beat"
+import { createBrace } from "../tallboyar/brace"
+import { createDrawer, type Feels, type Moment } from "../tallboyar/drawers"
+import { hands } from "../tallboyar/hand"
 import {
   brow,
   eyeball,
@@ -58,7 +53,16 @@ import {
   pupil,
 } from "../tallboyar/head"
 import { createHeights } from "../tallboyar/heights"
-import { mittens, redMitten } from "../tallboyar/mitten"
+import { createHead, type HeadMoment } from "../tallboyar/headActs"
+import { gullet, maws, upperTeeth } from "../tallboyar/maw"
+import {
+  cuff,
+  furSleeve,
+  openCuff,
+  sleeve,
+  sleeveLip,
+  SLEEVE_TALL,
+} from "../tallboyar/sleeve"
 import { createSocks } from "../tallboyar/socks"
 import { OPEN_LIGHT } from "../open/sign"
 import type { FurnitureLook } from "./figure"
@@ -74,14 +78,28 @@ const lordIn = (run: Run): Foe | undefined =>
 /** What is farther than this from the hero isn't seen, and needn't be drawn. */
 const SEEN = 1250
 const FLASH_STEPS = 5
-/** From here on he is as far over as he gets, and will snap back. */
-const SNAPS_FROM = 40
-const NOBODY = { attack: "", mood: "idle", moodSteps: 0 } as const
+const CUFF_TALL = 92
 
-const feelsOf = (lord: Foe | undefined): Feels => {
+/** As he wakes his eyes open one pair after the other, from the floor to his hat. */
+const WAKES_FOR = 70
+const HEAD_AT = SHOULDERS - 250
+/** Each of them yawns once it is awake. */
+const YAWNS_AFTER = 16
+const YAWNS_UNTIL = 56
+const wakesAt = (y: number) =>
+  (WAKES_FOR * (FLOORS[0] - y)) / (FLOORS[0] - HEAD_AT)
+
+/** How what is so high up in him feels. */
+const feelsOf = (lord: Foe | undefined, y: number): Feels => {
   if (!lord) return "gone"
-  if (lord.attack === "wake") return "asleep"
+  if (lord.attack === "wake") {
+    const awake = lord.moodSteps - wakesAt(y)
+    if (awake < 0) return "asleep"
+    return awake > YAWNS_AFTER && awake < YAWNS_UNTIL ? "yawns" : "calm"
+  }
   if (lord.attack === "gasps" || lord.attack === "burst") return "worn"
+  // All of him is giddy once he has snapped back.
+  if (lord.attack === "leans" && lord.mood === "rest") return "worn"
   return lord.mood === "windup" || lord.mood === "strike" ? "wild" : "calm"
 }
 
@@ -140,173 +158,31 @@ const createLock = (i: number) => {
   }
 }
 
-/** One of his eyes, up at his head. */
-const createEye = (i: number, side: 1 | -1) => {
-  const { x, y } = LOCKS[i]
-  const ball = createPart(eyeball)
-  const hole = createPart(pupil).view
-  const cover = createPart(lid)
-  // His left is his right, turned over: what is painted once is soon there.
-  const hair = createPart(brow).view
-  hair.scale.x = side
-  // What is over the eye is cut off, as his lid is behind his forehead.
-  const edge = new Graphics().circle(0, 0, 43).fill("#ffffff")
-  const inside = new Container({
-    children: [edge, ball.view, hole, cover.view],
-  })
-  inside.mask = edge
-  const view = new Container({ children: [inside, hair] })
-  view.position.set(x, y)
-  view.scale.set(HALF_SIZE)
-  let down = 46
-  let turn = 0
-  return {
-    view,
-    draw(tall: Tall, feels: Feels, flash: boolean, run: Run, time: number) {
-      const isOver = tall.left[i] <= 0
-      const isShut = isOver || feels === "asleep" || feels === "gone"
-      const isBlinking = feels === "calm" && time % 210 < 8
-      const isOpen = isOpenLock(tall, i)
-      const wanted = isShut || isBlinking ? 44 : feels === "worn" ? 14 : -14
-      down = mix(down, isOpen && !isShut && !isBlinking ? -26 : wanted, 0.3)
-      turn = mix(
-        turn,
-        feels === "wild" ? 0.34 : feels === "worn" ? -0.2 : 0.06,
-        0.2,
-      )
-      cover.view.position.y = down - 44
-      cover.view.rotation = side * turn * 0.5
-      const { hero } = run
-      const way = Math.atan2(hero.y - 60 - y, hero.x - x)
-      const roll = feels === "worn" ? time * 0.14 * side : way
-      hole.position.set(Math.cos(roll) * 13, Math.sin(roll) * 13)
-      hair.position.set(0, -56 + Math.max(-7, down * 0.25))
-      hair.rotation = side * turn
-      ball.flash(flash)
-      cover.flash(flash && isOver)
-      inside.scale.set(flash ? 1.08 : 1)
-    },
-  }
-}
-
-const createNose = () => {
-  const { x, y } = LOCKS[6]
-  const knobs = createPart(nose)
-  knobs.view.position.set(x, y)
-  let swells = 0
-  return {
-    view: knobs.view,
-    draw(tall: Tall, flash: boolean, time: number) {
-      swells = mix(swells, tall.left[6] <= 0 ? 1 : 0, 0.1)
-      const size = HALF_SIZE * (1 + swells * 0.16 + (flash ? 0.12 : 0))
-      knobs.view.scale.set(size)
-      knobs.view.rotation = Math.sin(time * 0.8) * (flash ? 0.14 : 0)
-      knobs.flash(flash)
-    },
-  }
-}
-
-/** How his mitten is held: turned up, and its thumb spread. */
-type Grip = Readonly<{ turn: number; thumb: number; tall: number }>
-const GRIPS = {
-  /** It feels about for somebody. */
-  feels: { turn: 0, thumb: 0.3, tall: 1 },
-  /** All of it opens wide, and draws back. */
-  opens: { turn: 0, thumb: 1, tall: 1.16 },
-  /** It is raised as against a fly. */
-  raised: { turn: 0.62, thumb: 0.8, tall: 1.12 },
-  flat: { turn: -0.08, thumb: 0.1, tall: 0.86 },
-  shut: { turn: 0, thumb: -0.5, tall: 0.94 },
-  limp: { turn: -0.42, thumb: 0.2, tall: 0.96 },
-} satisfies Record<string, Grip>
-
-/** A mitten in both of its colors: as it is, and as it is about to do harm. */
-const createMitten = (which: number) => {
-  const dressed = [mittens[which], redMitten].map(({ palm, thumb }) => {
-    const finger = createPart(thumb).view
-    finger.position.set(4, -22)
-    const view = new Container({ children: [createPart(palm).view, finger] })
-    return { view, finger }
-  })
-  const halo = createHalo(mittens[which].palm)
-  halo.tint = WARNING
-  const view = new Container({
-    children: [halo, ...dressed.map((one) => one.view)],
-  })
-  const now = { ...GRIPS.feels }
-  return {
-    view,
-    hold(grip: Grip, isRed: boolean, time: number) {
-      const quick = isRed ? 0.34 : 0.16
-      now.turn = mix(now.turn, grip.turn, quick)
-      now.thumb = mix(now.thumb, grip.thumb, quick)
-      now.tall = mix(now.tall, grip.tall, quick)
-      view.rotation = now.turn
-      view.scale.set(1, now.tall)
-      for (const [i, { view: one, finger }] of dressed.entries()) {
-        one.visible = (i === 1) === isRed
-        finger.rotation = now.thumb * 0.5
-      }
-      halo.visible = isRed
-      halo.alpha = 0.72 + 0.28 * Math.sin(time * 0.3)
-    },
-  }
-}
-
-/** His cuff is so much smaller than it was painted, and so far behind the mitten. */
-const CUFF_SIZE = 0.78
-const CUFF_BACK = 46
-
-/** A sleeve that comes from one side, as long as it has to be, and its cuff. */
-const createSleeve = (isBridge: boolean, which = 0) => {
-  const end = createPart(cuff).view
-  end.scale.set(isBridge ? CUFF.height / 84 : CUFF_SIZE)
-  end.x = isBridge ? 0 : CUFF_BACK
-  const mitten = isBridge ? null : createMitten(which)
-  if (mitten) mitten.view.x = CUFF_BACK - 34
-  const cloth = createPart(isBridge ? furSleeve : sleeve).view
+/** A sleeve over a lock that has had enough, as far out as it has come, and its cuff. */
+const createBridge = () => {
+  const end = createPart(openCuff).view
+  end.scale.set(CUFF_TALL / 84)
+  const cloth = createPart(furSleeve).view
   cloth.scale.set(HALF_SIZE)
   const edge = createPart(sleeveLip).view
   edge.position.y = -30
   const band = new Container({ children: [cloth, edge] })
   const window = new Graphics()
+    .rect(0, -SLEEVE_TALL, 1, SLEEVE_TALL * 2.4)
+    .fill("#ffffff")
   band.mask = window
-  const hand = new Container({
-    children: [...(mitten ? [mitten.view] : []), end],
-  })
-  const view = new Container({ children: [window, band, hand] })
-  let from = NaN
+  const view = new Container({ children: [window, band, end] })
   return {
     view,
-    /** From the middle of its cuff to where it comes out of something. */
     draw(
-      at: Readonly<{ x: number; y: number; to: number; side: number }>,
-      how: Readonly<{
-        holds: boolean
-        isRed: boolean
-        grip: Grip
-        /** How much it trembles, from 0 to 1. */
-        shakes: number
-        time: number
-      }>,
+      { x, y, to }: Readonly<{ x: number; y: number; to: number }>,
+      holds: boolean,
     ) {
-      const wide = Math.max(1, Math.abs(at.to - at.x) - (mitten ? 30 : 0))
-      if (from !== at.to) {
-        from = at.to
-        window.clear()
-        window.rect(0, -SLEEVE_TALL, 1, SLEEVE_TALL * 2.4).fill("#ffffff")
-      }
-      band.x = mitten ? 30 : 0
-      window.x = band.x
-      window.scale.x = wide
-      const sway = how.holds ? 0 : Math.sin(how.time * 0.2) * 3
-      view.position.set(at.x, at.y + sway * (1 - how.shakes))
-      view.scale.x = at.side
-      // What has gone slack has no edge, as nobody can stand on it.
-      edge.visible = how.holds
-      cloth.tint = how.holds || isBridge ? 0xffffff : 0xd8d0f0
-      hand.rotation = Math.sin(how.time * 1.3) * 0.05 * how.shakes
-      mitten?.hold(how.grip, how.isRed, how.time)
+      window.scale.x = Math.max(1, Math.abs(to - x))
+      view.position.set(x, y)
+      view.scale.x = to > x ? 1 : -1
+      // What is still on its way has no edge, as nobody can stand on it.
+      edge.visible = holds
     },
   }
 }
@@ -323,7 +199,6 @@ export const tallboy: FurnitureLook = {
     ...DRAWERS.map((_, i) => insideFor(i)),
     ...hanging,
     knob,
-    redKnob,
     knobPupil,
     knobBrow,
     keyhole,
@@ -335,7 +210,16 @@ export const tallboy: FurnitureLook = {
     furSleeve,
     sleeveLip,
     cuff,
-    ...[...mittens, redMitten].flatMap(({ palm, thumb }) => [palm, thumb]),
+    openCuff,
+    ...hands.flatMap(({ mitt, fist, thumb, smear }) => [
+      mitt,
+      fist,
+      thumb,
+      smear,
+    ]),
+    ...maws,
+    gullet,
+    upperTeeth,
     coat,
     shoulder,
     face,
@@ -352,38 +236,28 @@ export const tallboy: FurnitureLook = {
   ],
   create(piece) {
     const coatView = whole(coat, FLOORS[2])
-    const ofHead = (glass: Parameters<typeof createPart>[0]): Part => {
-      const part = createPart(glass)
-      part.view.position.set(MIDDLE, SHOULDERS)
-      part.view.scale.set(HALF_SIZE)
-      return part
-    }
     const shoulders = [19, 20].map((i) => {
       const { left, right, y } = DRAWERS[i]
       const view = createPart(shoulder).view
       view.position.set((left + right) / 2, y)
       return view
     })
-    const headGlass = ofHead(face).view
-    const hatView = ofHead(hat).view
     const locks = LOCKS.slice(0, 4).map((_, i) => createLock(i))
-    const eyes = [createEye(4, -1), createEye(5, 1)]
-    const noseView = createNose()
-    const whiskers = [-1, 1].map((side, i) => {
-      const { view } = ofHead(moustache)
-      view.scale.x *= side
-      view.position.set(MIDDLE + (i ? 20 : -20), SHOULDERS - 200)
-      return view
-    })
+    const head = createHead()
     const drawers = DRAWERS.map((_, i) => createDrawer(i))
-    const bridge = createSleeve(true)
-    const grab = createSleeve(false)
-    const second = createSleeve(false, 1)
+    const bridge = createBridge()
+    const arms = [createArm(0), createArm(1)]
+    const brace = createBrace()
     const heights = createHeights()
     // Painted first, as above: the lowest is what one sees on coming in.
     const upper = whole(chests[1], FLOORS[1])
     const lower = whole(chests[0], FLOORS[0])
     const chestViews = [lower, upper]
+    /** Whichever of them gapes is in front of the others. */
+    const ofChests = new Container({
+      children: drawers.slice(0, LIP).map(({ view }) => view),
+      sortableChildren: true,
+    })
     /** All that leans with him, measured from the middle of his feet. */
     const leaning = new Container({
       children: [
@@ -392,14 +266,11 @@ export const tallboy: FurnitureLook = {
         heights.view,
         ...shoulders,
         bridge.view,
-        ...drawers.slice(0, LIP).map(({ view }) => view),
-        headGlass,
-        hatView,
-        ...eyes.map(({ view }) => view),
-        ...whiskers,
+        ofChests,
+        ...head.behind,
         // His lip is the step to all that is above it: nothing hangs over it.
         drawers[LIP].view,
-        noseView.view,
+        ...head.front,
         ...drawers.slice(LIP + 1).map(({ view }) => view),
       ],
     })
@@ -422,8 +293,19 @@ export const tallboy: FurnitureLook = {
       return view
     })
     const socks = createSocks()
+    /** A hand that is up to something is in front of all, and a slack one behind his locks. */
+    const behindLocks = new Container()
+    const beforeLocks = new Container({ children: arms.map((one) => one.view) })
     const view = new Container({
-      children: [leaning, ...beams, grab.view, second.view, before, socks.view],
+      children: [
+        brace.view,
+        leaning,
+        ...beams,
+        behindLocks,
+        before,
+        beforeLocks,
+        socks.view,
+      ],
     })
     let time = 0
     let was: Tall = piece.tall ?? ASLEEP
@@ -431,24 +313,22 @@ export const tallboy: FurnitureLook = {
     let health = Infinity
     let flash = 0
 
-    /** How he holds his hands now, and whether they are about to do harm. */
-    const gripOf = (lord: Foe | undefined) => {
-      const { attack, mood, moodSteps } = lord ?? NOBODY
-      const isReaching = isByHand(attack) && mood !== "rest"
-      const isRed =
-        isReaching &&
-        (mood === "strike" ||
-          moodSteps > ATTACKS[attack].windupSteps - AIMED_STEPS)
-      if (!isReaching) {
-        const isKnot = attack === "gasps" && !!now.other
-        return { isRed, grip: isKnot ? GRIPS.shut : GRIPS.limp }
-      }
-      const isSlap = attack === "slaps"
-      if (mood === "strike")
-        return { isRed, grip: isSlap ? GRIPS.flat : GRIPS.shut }
-      if (isSlap) return { isRed, grip: GRIPS.raised }
-      return { isRed, grip: isRed ? GRIPS.opens : GRIPS.feels }
-    }
+    let beat = beatOf(undefined)
+    let plight: Plight = "none"
+    /** What he did last, before he lost his breath. */
+    let did = ""
+    const momentAt = (run: Run, y: number): Moment => ({
+      tall: now,
+      feels: feelsOf(lordIn(run), y),
+      beat,
+      hero: run.hero,
+      time,
+    })
+    const headMoment = (run: Run): HeadMoment => ({
+      ...momentAt(run, HEAD_AT),
+      plight,
+      hand: now.sleeve,
+    })
 
     return {
       view,
@@ -462,59 +342,43 @@ export const tallboy: FurnitureLook = {
         const lord = lordIn(run)
         if (lord && lord.health < health - 0.01) flash = FLASH_STEPS
         health = lord?.health ?? health
+        beat = beatOf(lord)
+        plight = plightOf(lord, now, did)
+        if (lord && lord.attack !== "gasps") did = lord.attack
+        brace.step()
+        arms[0].step(now.sleeve, beat, plight)
+        arms[1].step(now.other, beat, plight)
+        drawers.forEach((one, i) => {
+          const { y } = DRAWERS[i]
+          if (isNear(run, y, 0)) one.step(momentAt(run, y))
+        })
+        if (isNear(run, HEAD_AT, 300)) head.step(headMoment(run))
       },
       draw(run, given) {
         const alpha = run.freeze > 0 ? 1 : given
         const lord = lordIn(run)
-        const feels = feelsOf(lord)
         const lean = mix(was.lean, now.lean, alpha)
         leaning.skew.x = Math.atan(
           (-lean * asideAt({ lean: 1 }, 0)) / FLOORS[0],
         )
         before.skew.x = leaning.skew.x
-        const isMine = (i: number) =>
-          lord?.attack === "shuts" && now.which === i
-        const isDangerous = lord?.mood === "windup" || lord?.mood === "strike"
-        // As he is about to snap back, all that will shake is red.
-        const isSnapping =
-          lord?.attack === "leans" &&
-          (lord.mood === "strike" ||
-            (lord.mood === "windup" && lord.moodSteps > SNAPS_FROM))
         drawers.forEach((one, i) => {
           const { y } = DRAWERS[i]
           one.view.visible = isNear(run, y, 0)
           if (!one.view.visible) return
-          const isMeant =
-            (isMine(i) && isDangerous) || (isSnapping && now.out[i] > 0.5)
-          one.draw(
-            {
-              tall: now,
-              feels,
-              isMeant,
-              isStriking: lord?.mood === "strike",
-              isHot: isMeant,
-              hero: run.hero,
-              time: time + i * 31,
-              isHeroOn: now.on === i,
-            },
-            mix(was.out[i], now.out[i], alpha),
-          )
+          one.draw(momentAt(run, y), mix(was.out[i], now.out[i], alpha), alpha)
         })
         socks.draw(piece.state === "ends" ? piece.steps + alpha : -1)
-        const isBusy = feels === "asleep" || lord?.attack === "burst" || !lord
+        const isBusy =
+          !lord || lord.attack === "wake" || lord.attack === "burst"
         const isHit = (i: number) => flash > 0 && now.at === i
         locks.forEach((one, i) => {
           one.view.visible = isNear(run, LOCKS[i].y, 0)
           if (one.view.visible) one.draw(now, isBusy, isHit(i), time)
         })
-        eyes.forEach((one, i) => one.draw(now, feels, isHit(4 + i), run, time))
-        noseView.draw(now, isHit(6), time)
-        const breath = Math.sin(time * 0.045) * 0.006
-        hatView.scale.set(HALF_SIZE * (1 + breath), HALF_SIZE * (1 - breath))
-        whiskers.forEach((one, i) => {
-          const huff = feels === "worn" ? Math.sin(time * 0.3) * 0.06 : 0
-          one.rotation = (i ? 1 : -1) * (Math.sin(time * 0.03) * 0.03 + huff)
-        })
+        if (isNear(run, HEAD_AT, 300)) {
+          head.draw(headMoment(run), alpha, [isHit(4), isHit(5), isHit(6)])
+        }
         chestViews.forEach((one, i) => {
           one.visible = isNear(run, FLOORS[i] - 420, 420)
         })
@@ -528,38 +392,14 @@ export const tallboy: FurnitureLook = {
           const y = DRAWERS[LOCKS[cover.lock].by].y + 30
           const from = other?.x ?? x
           const out = mix(was.cover?.out ?? 0, cover.out, alpha)
-          const at = { x: mix(from, x, out), y, to: from }
-          bridge.draw(
-            { ...at, side: from > at.x ? 1 : -1 },
-            {
-              holds: out >= 1,
-              isRed: false,
-              grip: GRIPS.limp,
-              shakes: 0,
-              time,
-            },
-          )
+          bridge.draw({ x: mix(from, x, out), y, to: from }, out >= 1)
         }
-        const { grip, isRed } = gripOf(lord)
-        const isKnot = lord?.attack === "gasps" && !!now.other
-        for (const [hand, key] of [
-          [grab, "sleeve"],
-          [second, "other"],
-        ] as const) {
-          const own = now[key]
-          hand.view.visible = !!own
-          if (!own) continue
-          const old = was[key] ?? own
-          const isSame = old.side === own.side
-          const at = {
-            x: isSame ? mix(old.x, own.x, alpha) : own.x,
-            y: isSame ? mix(old.y, own.y, alpha) : own.y,
-            to: WALLS[own.side > 0 ? 1 : 0],
-            side: own.side,
-          }
-          const shakes = isRed || isKnot ? 1 : 0
-          hand.draw(at, { holds: own.holds > 0, isRed, grip, shakes, time })
+        const layer = beat.mood === "rest" ? behindLocks : beforeLocks
+        for (const one of arms) {
+          if (one.view.parent !== layer) layer.addChild(one.view)
+          one.draw(alpha, beat)
         }
+        brace.draw(now, beat, alpha)
       },
       lights: () =>
         LOCKS.slice(0, 4).flatMap(({ x, y }, i) =>

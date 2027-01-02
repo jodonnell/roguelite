@@ -3,6 +3,7 @@ import {
   createBody,
   type Direction,
   dropThrough,
+  isClear,
   moveBody,
 } from "./body"
 import type { GameEvent } from "./events"
@@ -49,6 +50,14 @@ const ATTACK_WAIT_STEPS = 10
 const DASH_WAIT_STEPS = 6
 const SPELL_WAIT_STEPS = 10
 const CONJURE_WAIT_STEPS = 10
+/** Of two keys that are meant together, the second may come so much later. */
+export const LATE_STEPS = 3
+/** Down may be let go again for so long before the jump that it is meant for. */
+const LOW_WAIT_STEPS = 4
+/** So much later it still makes a drop of a jump, which has hardly begun. */
+const DROP_LATE_STEPS = 2
+/** Who has turned no longer ago than this has meant the next blow for there. */
+const MEANT_WAY_STEPS = 12
 
 /** What is left of the running speed while the sword is out, on the ground. */
 const SWING_SPEED = 0.35
@@ -62,7 +71,7 @@ const PLUNGE_STEERING = 0.6
 const BOUNCE_SAFE_STEPS = 12
 
 /** For how long a hit hero is thrown back, and does nothing else. */
-const HURT_STEPS = 16
+export const HURT_STEPS = 16
 
 /** How fast it slides down a wall that it clings to. */
 const SLIDE_SPEED = 2.4
@@ -111,6 +120,18 @@ export type Hero = Body & {
   attackWait: number
   /** Up was held with the press that still waits. */
   waitsForHigh: boolean
+  /** Down was held with the press for a blow, or for a jump, that still waits. */
+  waitsForLow: boolean
+  waitsToDrop: boolean
+  /** Steps for which down still counts after it was let go. */
+  lowWait: number
+  /** For how many steps it has held the way that it holds now, if any. */
+  waySteps: number
+  /** A way that is pressed a little late still turns this blow or dash. */
+  turnsLate: boolean
+  /** From how high it has jumped off a floor, and how many steps ago. */
+  jumpedFrom: number
+  jumpedSteps: number
   dashWait: number
   spellWait: number
   conjureWait: number
@@ -198,6 +219,13 @@ export const createHero = (
   jumpWait: 0,
   attackWait: 0,
   waitsForHigh: false,
+  waitsForLow: false,
+  waitsToDrop: false,
+  lowWait: 0,
+  waySteps: 0,
+  turnsLate: false,
+  jumpedFrom: 0,
+  jumpedSteps: 0,
   dashWait: 0,
   spellWait: 0,
   conjureWait: 0,
@@ -251,17 +279,30 @@ export const wantsToTake = ({ takeWait }: Hero) =>
 /** Whether it holds up, and not for a blow. */
 export const looksUp = ({ lookSteps }: Hero) => lookSteps > UP_HEARS_STEPS
 
+/** For how long it still does nothing else, if it does this now. */
+const busyWith = (hero: Hero, move: Move, lasts: number) =>
+  hero.move === move ? Math.max(0, lasts - hero.moveSteps) : 0
+
 /** Notes what was pressed, so that it is done as soon as it can be. */
-export const readInput = (hero: Hero, input: Input) => {
+export const readInput = (hero: Hero, input: Input, stats: Stats) => {
   const isPressed = (key: keyof Input) => input[key] && !hero.held[key]
-  if (isPressed("jump")) hero.jumpWait = JUMP_WAIT_STEPS
+  const dashing = busyWith(hero, "dash", stats.dashSteps)
+  // Who is hit wants away. A blow that waits for so long would only reward hammering.
+  const thrown = busyWith(hero, "hurt", HURT_STEPS)
+  if (input.down) hero.lowWait = LOW_WAIT_STEPS
+  if (isPressed("jump")) {
+    hero.jumpWait = JUMP_WAIT_STEPS + dashing
+    hero.waitsToDrop = hero.lowWait > 0
+  }
   if (isPressed("attack")) {
-    hero.attackWait = ATTACK_WAIT_STEPS
+    hero.attackWait = ATTACK_WAIT_STEPS + dashing
     hero.waitsForHigh = false
+    hero.waitsForLow = false
   }
   if (input.up) hero.waitsForHigh = true
-  if (isPressed("spell")) hero.spellWait = SPELL_WAIT_STEPS
-  if (isPressed("conjure")) hero.conjureWait = CONJURE_WAIT_STEPS
+  if (input.down) hero.waitsForLow = true
+  if (isPressed("spell")) hero.spellWait = SPELL_WAIT_STEPS + dashing
+  if (isPressed("conjure")) hero.conjureWait = CONJURE_WAIT_STEPS + dashing
   // Whoever hammers on the key is heard as soon as whoever presses it once.
   if (isPressed("up")) {
     const isHeard = hero.takeWait > 0
@@ -271,13 +312,16 @@ export const readInput = (hero: Hero, input: Input) => {
   if (!input.up) hero.isUpSpent = false
   else if (input.attack || input.spell || input.conjure) spendUp(hero)
   hero.lookSteps = input.up && !hero.isUpSpent ? hero.lookSteps + 1 : 0
-  if (isPressed("dash")) hero.dashWait = DASH_WAIT_STEPS
+  if (isPressed("dash")) hero.dashWait = DASH_WAIT_STEPS + thrown
+  const way = wayOf(hero)
   hero.held = input
+  hero.waySteps = way === wayOf(hero) ? hero.waySteps + 1 : 0
 }
 
 export const startMove = (hero: Hero, move: Move) => {
   hero.move = move
   hero.moveSteps = 0
+  hero.turnsLate = wayOf(hero) === 0 || hero.waySteps > MEANT_WAY_STEPS
 }
 
 /** How it attacks and dashes, if not as all do. */
@@ -334,6 +378,12 @@ const faceWay = (hero: Hero, way = hero.aim || wayOf(hero)) => {
   if (way !== 0) hero.facing = way
 }
 
+/** The way that has been pressed only now, a little after the blow or dash it is for. */
+export const lateWay = (hero: Hero): Direction | 0 =>
+  hero.turnsLate && hero.waySteps === 0 && hero.moveSteps <= LATE_STEPS
+    ? wayOf(hero)
+    : 0
+
 const run = (hero: Hero, { airControl }: Stats, speed: number) => {
   if (hero.hopSteps > 0) return
   const way = wayOf(hero)
@@ -354,6 +404,22 @@ const run = (hero: Hero, { airControl }: Stats, speed: number) => {
   )
 }
 
+/** Makes a drop of a jump that has just begun, as down came a little after it. */
+const dropLate = (hero: Hero, grid: Grid) => {
+  if (!hero.held.down || !hero.isJumping) return
+  if (hero.jumpedSteps > DROP_LATE_STEPS) return
+  const { y } = hero
+  hero.y = hero.jumpedFrom
+  hero.isGrounded = true
+  if (isClear(hero, grid) && dropThrough(hero, grid)) {
+    hero.vy = 0
+    hero.isJumping = false
+    return
+  }
+  hero.y = y
+  hero.isGrounded = false
+}
+
 const jump = (
   hero: Hero,
   { jumpSpeed, wallRun }: Stats,
@@ -362,13 +428,16 @@ const jump = (
 ) => {
   if (hero.jumpWait === 0) return
   const { x, y } = hero
-  if (hero.isGrounded && hero.held.down && dropThrough(hero, grid)) {
+  const isLow = hero.held.down || hero.waitsToDrop
+  if (hero.isGrounded && isLow && dropThrough(hero, grid)) {
     hero.jumpWait = 0
     hero.coyote = 0
     return
   }
   if (hero.isGrounded || hero.coyote > 0) {
     hero.vy = -jumpSpeed
+    hero.jumpedFrom = y
+    hero.jumpedSteps = 0
     events.push({ type: "jump", x, y })
   } else if (hero.cling !== 0) {
     hero.vx = -hero.cling * HOP_ASIDE_SPEED
@@ -515,7 +584,10 @@ export const goesHigh = ({ held, attackWait, waitsForHigh }: Hero) =>
 
 /** Whether a blow would go down. What springs only goes up instead in the air. */
 export const goesDown = ({ hero, stats }: Pick<Moving, "hero" | "stats">) =>
-  !hero.isGrounded && (hero.held.down || (stats.vault > 0 && !goesHigh(hero)))
+  !hero.isGrounded &&
+  (hero.held.down ||
+    (hero.attackWait > 0 && hero.waitsForLow) ||
+    (stats.vault > 0 && !goesHigh(hero)))
 
 const PLAIN: Attack = {
   press(now) {
@@ -570,6 +642,12 @@ export const isPlunging = ({ move, moveSteps }: Hero): boolean =>
 const dash = (now: Moving) => {
   const { hero, stats } = now
   const own = dashOf(stats)
+  const way = lateWay(hero)
+  if (way !== 0 && !own?.isSteered) {
+    faceWay(hero, way)
+    hero.dashWay = way
+    hero.vx = Math.abs(hero.vx) * way
+  }
   if (own) {
     own.step(now)
     return
@@ -600,6 +678,15 @@ const MOVES: Record<Exclude<Move, "knack">, (now: Moving) => void> = {
       hero.isHigh = true
       spendUp(hero)
     }
+    if (isDrawn && hero.aim === 0 && lateWay(hero) !== 0) faceWay(hero)
+    // Had down come with the press, it would have been a plunge.
+    const isLow = hero.held.down && !hero.isGrounded
+    if (isDrawn && isLow && hero.moveSteps <= LATE_STEPS && !hero.isHigh) {
+      startMove(hero, "free")
+      hero.attackWait = 1
+      tryAttack(now)
+      return
+    }
     const slow = phase === "recovery" ? RECOVERY_SPEED : SWING_SPEED
     run(hero, stats, hero.isGrounded ? stats.speed * slow : stats.speed)
     if (hero.moveSteps === stats.windup) {
@@ -608,6 +695,7 @@ const MOVES: Record<Exclude<Move, "knack">, (now: Moving) => void> = {
     }
     if (isNextCut(hero, stats)) hero.struck = []
     jump(hero, stats, grid, events)
+    dropLate(hero, grid)
     cutJump(hero)
     if (!phase) {
       startMove(hero, "free")
@@ -631,6 +719,7 @@ const MOVES: Record<Exclude<Move, "knack">, (now: Moving) => void> = {
     faceWay(hero)
     run(hero, stats, stats.speed)
     jump(hero, stats, grid, events)
+    dropLate(hero, grid)
     cutJump(hero)
     tryAttack(now)
     tryDash(hero, stats, events)
@@ -723,7 +812,9 @@ export const stepHero = (
   hero.spellWait = countDown(hero.spellWait)
   hero.conjureWait = countDown(hero.conjureWait)
   hero.takeWait = countDown(hero.takeWait)
-  readInput(hero, input)
+  hero.lowWait = countDown(hero.lowWait)
+  hero.jumpedSteps += 1
+  readInput(hero, input, stats)
   hero.moveSteps += 1
   hero.hasSlammed = false
   hero.safeSteps = countDown(hero.safeSteps)
