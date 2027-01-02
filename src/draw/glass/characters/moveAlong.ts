@@ -14,11 +14,11 @@ const SIGN = { x: 53, y: 22.6 }
 const banister = (cut: Cutter, from: number, to: number, top: number) => {
   for (const x of range(from + 0.5, to, 1.5)) {
     const y = top + x - from
-    beam(cut, [x, y, x, y - 1.5], 6, { colors: WOOD, light: 0.5 })
+    beam(cut, [x, y, x, y - 1.5], 5, { colors: WOOD, light: 0.34 })
   }
-  beam(cut, [from, top - 1.5, to, top - 1.5 + to - from], 10, {
-    colors: GILT,
-    light: 0.5,
+  beam(cut, [from, top - 1.5, to, top - 1.5 + to - from], 7, {
+    colors: WOOD,
+    light: 0.34,
   })
 }
 
