@@ -1,11 +1,9 @@
 # The monsters under the roof
 
 A player: "the monsters should be way more distinct. they feel so little you cant make out much identity".
-**In one sentence:** six live in the attic and nowhere else, no two alike in size, outline, movement or what to do about them.
+**In one sentence:** six live in the attic, no two alike in size, outline, movement or what to do about them.
 
 ![Before and now, at true size beside a hero, in color and as black outlines](../shots/cast-3/line-up.jpg)
-
-## Who they are
 
 | | Size, before and now | Its one idea | What to do |
 | --- | --- | --- | --- |
@@ -17,33 +15,22 @@ A player: "the monsters should be way more distinct. they feel so little you can
 | **Battledore** | 84 × 112, now 112 × 150 | serves a chick | hit the chick back |
 
 ![Each from left to right: at ease, winding up, striking, worn out](../shots/cast-3/moves.jpg)
-
 ![In a room of the attic](../shots/cast-3/in-a-room.jpg)
 
-- **Each moves in its own way.** Pillows snore, start at a noise and go head over heels. The boot taps its toe, lifts it and lands
-  flat. The tape draws up its back like an inchworm. The tower sways, the top box most.
-- **Each has one color:** white, green, yellow, pink, blue, orange. The large shapes carry it, with little on them.
-- **No blow is swallowed.** The Hatboa had a lid that kept blows off. That is gone, and nobody here has a shield.
-- **Every wind-up is at least 0.7 s**, and the boot's is 1 s. Only the Battledore's return of a chick that you hit is quicker, as it
-  was: there the chick in the air is the warning. There are no new signs.
-- The others have left this area's list and its rooms. Each room has as many foes drawn in it as before, and the pillows come on top.
+- **Each moves in its own way.** Pillows snore and go head over heels. The boot taps its toe and lands flat. The tape draws up its
+  back like an inchworm. The tower sways, the top box most. Each has one leading color, and little on its large shapes.
+- **No blow is swallowed.** The Hatboa had a lid that kept blows off: gone. Nobody here has a shield, and there are no new signs.
+- **Every wind-up is at least 0.7 s**, the boot's 1 s. Only the return of a chick that you hit back is quicker, as it was.
+- All others have left this area's list and its own rooms' pictures, which have as many foes as before. The pillows come on top.
 
-## Numbers
+The `player` bot went through the area from the same 54 seeds, before and now (one of the runs now didn't end in time):
 
-The `player` bot went through the area about 50 times before and now, from the same seeds:
-
-| | before | now |
+| health lost for each cleared room | reaches the lord | rooms cleared in a run |
 | --- | --- | --- |
-| health lost for each cleared room | 47% | 32% |
-| reaches the lord | 9% | 30% |
-| rooms cleared in a run | 2.5 | 3.6 |
+| 47%, now 32% | 9%, now 30% | 2.5, now 3.6 |
 
-Drawing one of them takes at most 0.04 ms of a frame's 16.7, as before. Frames of the whole game weren't measured: that script gave
-nothing on this machine.
+Moving one of them takes at most 0.04 ms of a frame, as before. The speed script gave no numbers on this machine for the whole game.
 
-## To know
-
-- Areas 1 and 2 still have Fortywinks in their lists, so the pillows are there too, until whoever does those areas takes them out.
-- A boot and a tape stand in two rooms of area 2. They were moved a few cells, as they are larger now.
-- The pairs still work: the skylight hangs the tower over you, and the boot walks along the tape with longer strides.
-- The rooms' tests now look at the whole of each foe. That found one stuck under a floor.
+- Areas 1 and 2 still list the Fortywink, so the pillows are there too, until those areas are done.
+- Two rooms of area 2 have a tape in them, which was moved a few cells, as it is longer now.
+- The rooms' tests now look at the whole of each foe, and not at its middle. That would have found one that was stuck under a floor.
