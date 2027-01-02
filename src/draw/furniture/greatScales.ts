@@ -40,7 +40,6 @@ const BRASS_HIGH = "#ffe89a"
 const IRON = "#3d4488"
 const MOON = "#fff2b4"
 const GOLD = "#ffcf5a"
-const DANGER = "#ff3a1e"
 /** How dark all of it is but the pans, while he is there: nothing may outshine him. */
 const DIMMED = { brass: 0.62, iron: 0.5 }
 
@@ -310,22 +309,17 @@ const drawChains = (g: Graphics, end: { x: number; y: number }, y: number) => {
   }
 }
 
-const THREAT_HEIGHT = 230
-const THREAT_BANDS = 23
-/** The air over a pan that he will come down in: the redder, the nearer to it. */
-const drawThreat = () => {
+/** His shadow on a pan that he will come down in, from its soft edge to its middle. */
+const SHADOW = [1, 0.84, 0.66, 0.46] as const
+const drawShadow = () => {
   const g = new Graphics()
-  const high = THREAT_HEIGHT / THREAT_BANDS
-  for (let i = 0; i < THREAT_BANDS; i += 1) {
-    const half = PAN_HALF - 6 - i * 3
-    const alpha = 0.34 * (1 - i / THREAT_BANDS) ** 1.6
-    g.rect(-half, -(i + 1) * high, half * 2, high).fill({
-      color: DANGER,
-      alpha,
-    })
+  for (const part of SHADOW) {
+    g.ellipse(0, 5, 132 * part, 13 * part).fill({ color: INK, alpha: 0.34 })
   }
   return g
 }
+/** From so high up it is small and faint. */
+const SHADOW_FROM = 620
 
 /** The end of the line on which the moon hangs, with nobody on it. */
 const drawHook = (g: Graphics, from: number, x: number, low: number) => {
@@ -389,13 +383,15 @@ export const greatScales: FurnitureLook = {
     const shines = SIDES.map(() => {
       const light = createPart(shine).view
       light.alpha = 0
+      light.tint = GOLD
+      light.blendMode = "add"
       return light
     })
-    const threats = SIDES.map(drawThreat)
+    const shadows = SIDES.map(drawShadow)
     const dishes = SIDES.map(
       (_, i) =>
         new Container({
-          children: [threats[i], createPart(pan).view, shines[i]],
+          children: [createPart(pan).view, shines[i], shadows[i]],
         }),
     )
     const arm = new Container({ children: [createPart(beam).view] })
@@ -496,6 +492,7 @@ export const greatScales: FurnitureLook = {
         const x = mix(wasHookX, hookX, alpha)
         const sway = Math.sin((time + alpha) / 23) * 5
         drawHook(hook, x, x + sway, low * LOWERED)
+        const lord = himIn(run)
         const threatened = threatenedBy(run)
         SIDES.forEach((side, i) => {
           const y = panY(piece, side)
@@ -514,21 +511,21 @@ export const greatScales: FurnitureLook = {
             drawChains(g, { x: end.x - x, y: end.y }, y + 4)
           hangs[i] = place
           g.x = x
-          const isRed = threatened === side
-          const beat = 0.75 + Math.sin(time * 0.5) * 0.25
-          shines[i].tint = isRed ? DANGER : GOLD
-          // Red has to cover the gold of the pan, or it would be a warmer gold.
-          shines[i].blendMode = isRed ? "normal" : "add"
-          shines[i].alpha = isRed ? beat : glow[i] ** 2
-          threats[i].visible = isRed
-          threats[i].alpha = beat
+          shines[i].alpha = glow[i] ** 2
+          const isBelow = threatened === side
+          shadows[i].visible = isBelow
+          if (!isBelow || !lord) return
+          // The nearer he is to it, the larger and the darker.
+          const near = 1 - Math.min(1, Math.max(0, y - lord.y) / SHADOW_FROM)
+          shadows[i].x = Math.max(-60, Math.min(60, lord.x - x)) * near
+          shadows[i].scale.set(0.5 + 0.5 * near)
+          shadows[i].alpha = 0.45 + 0.55 * near
         })
-        const him = himIn(run)
-        const isWaking = him?.attack === "wake" || him?.attack === ""
+        const isWaking = lord?.attack === "wake" || lord?.attack === ""
         crowd.forEach((one, i) => {
-          one.visible = isWaking && !!him
-          if (!him || !one.visible) return
-          const side = flip(heftOf(him).side)
+          one.visible = isWaking && !!lord
+          if (!lord || !one.visible) return
+          const side = flip(heftOf(lord).side)
           const [aside, late] = TRYING[i]
           // One after the other they jump as high as they can.
           const beat = ((time + alpha - late * 2) % 62) / 24
