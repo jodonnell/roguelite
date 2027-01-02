@@ -16,6 +16,8 @@ export const WINDUP_STEPS = 80
 export const STARTS = 10
 /** At the end of the wind-up it hangs up there, full, and holds its breath for so long. */
 export const HOLD_STEPS = 26
+/** So long before it lets go, always, it rears once more. */
+export const LAST_SIGN = 12
 /** So much of the way back it has drawn by then. The rest is tension. */
 const DRAWN = 0.95
 /** From one side to the other, and from there back to the middle. */
@@ -105,7 +107,10 @@ export const moonbob: FoeKind = {
             hero.x - pivot.x,
             hero.y - hero.height / 2 - pivot.y,
           )
-          if (moodSteps > IDLE_STEPS && away < rod + height / 2 + WAKES_WITHIN) {
+          if (
+            moodSteps > IDLE_STEPS &&
+            away < rod + height / 2 + WAKES_WITHIN
+          ) {
             foe.facing = hero.x < pivot.x ? -1 : 1
             setMood(foe, "windup")
           }

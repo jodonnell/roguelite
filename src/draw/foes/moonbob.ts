@@ -2,6 +2,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import {
   ACROSS_STEPS,
   HOLD_STEPS,
+  LAST_SIGN,
   STARTS,
   WINDUP_STEPS,
 } from "@/src/sim/foes/moonbob"
@@ -34,8 +35,6 @@ const NIGHT = "#1c0e40"
 /** The middle of it, over its foot. */
 const MIDDLE = -94
 const FAR = 77
-/** So long before it lets go, always, it rears once more and its cap points the way. */
-const LAST_SIGN = 12
 const SHUTS_AT = WINDUP_STEPS - HOLD_STEPS - 8
 const SIGNS_AT = WINDUP_STEPS - LAST_SIGN
 /** It wanes as soon as it has swung, and for so long something is left of that. */
@@ -78,10 +77,39 @@ const moon = (color: string, light: number): Glass => [
     points: [
       // From the tip over its brow along its back to its cheek.
       ...ring(0, 0, FAR, FAR, -0.95, -Math.PI * 2 + 2.25),
-      ...[-34, 68, -17, 62, -5, 50, 6, 37, 17, 31],
+      -34,
+      68,
+      -17,
+      62,
+      -5,
+      50,
+      6,
+      37,
+      17,
+      31,
       // Lip, nose and brow.
-      ...[29, 27, 32, 20, 26, 12, 35, 8, 54, 7, 60, 0, 54, -8, 37, -15],
-      ...[25, -28, 27, -44, 36, -56],
+      29,
+      27,
+      32,
+      20,
+      26,
+      12,
+      35,
+      8,
+      54,
+      7,
+      60,
+      0,
+      54,
+      -8,
+      37,
+      -15,
+      25,
+      -28,
+      27,
+      -44,
+      36,
+      -56,
     ],
     colors: [color],
     light,
@@ -116,9 +144,8 @@ const fromHinge = (points: readonly number[]) =>
 const jaw = (color: string, light: number): Glass => [
   {
     points: fromHinge([
-      ...[34, 33, 18, 30, -6, 24, -30, 26, -46, 40, -49, 56, -41, 65],
-      ...[-22, 74, 0, 77, 22, 74, 40, 66, 52, 54],
-      ...[38, 55, 29, 50, 27, 42],
+      34, 33, 18, 30, -6, 24, -30, 26, -46, 40, -49, 56, -41, 65, -22, 74, 0,
+      77, 22, 74, 40, 66, 52, 54, 38, 55, 29, 50, 27, 42,
     ]),
     colors: [color],
     light,
@@ -264,16 +291,14 @@ const EYES = {
   /** A lid with its lashes, while it sleeps. */
   idle: [
     lid([
-      ...[-14, -16, -4, -8, 6, -6, 16, -10, 24, -18],
-      ...[23, -8, 14, 0, 4, 2, -8, -3],
+      -14, -16, -4, -8, 6, -6, 16, -10, 24, -18, 23, -8, 14, 0, 4, 2, -8, -3,
     ]),
     lid([19, -12, 31, -9, 30, -7, 20, -6]),
   ],
   /** Shut as tight as it can, as it yawns. */
   tight: [
     lid([
-      ...[-12, -2, -2, -10, 8, -14, 20, -14, 24, -8],
-      ...[16, -8, 8, -7, 0, -3, -9, 5],
+      -12, -2, -2, -10, 8, -14, 20, -14, 24, -8, 16, -8, 8, -7, 0, -3, -9, 5,
     ]),
     lid([-12, -16, -2, -14, 8, -15, 8, -11, -2, -9, -12, -11]),
   ],
@@ -308,8 +333,8 @@ const eyesOf = (foe: Foe): keyof typeof EYES => {
 const cap: Glass = [
   {
     points: [
-      ...[-62, -34, -52, -60, -30, -80, 0, -89, 30, -84, 54, -70, 62, -56],
-      ...[52, -46, 36, -50, 6, -52, -28, -46, -48, -30],
+      -62, -34, -52, -60, -30, -80, 0, -89, 30, -84, 54, -70, 62, -56, 52, -46,
+      36, -50, 6, -52, -28, -46, -48, -30,
     ],
     colors: [CAP],
     light: 1.12,
@@ -331,8 +356,8 @@ const cap: Glass = [
   },
   {
     points: [
-      ...[-68, -28, -58, -43, -36, -55, -8, -62, 24, -60, 46, -51],
-      ...[49, -41, 40, -36, 8, -44, -24, -38, -48, -23, -60, -17],
+      -68, -28, -58, -43, -36, -55, -8, -62, 24, -60, 46, -51, 49, -41, 40, -36,
+      8, -44, -24, -38, -48, -23, -60, -17,
     ],
     colors: [WOOL],
     light: 1.15,
@@ -355,8 +380,8 @@ const cap: Glass = [
 const tail: Glass = [
   {
     points: [
-      ...[-15, -8, 0, -15, 14, -9, 15, 4, 12, 18, 8, 32, 4, 42],
-      ...[-4, 42, -6, 30, -11, 16, -15, 4],
+      -15, -8, 0, -15, 14, -9, 15, 4, 12, 18, 8, 32, 4, 42, -4, 42, -6, 30, -11,
+      16, -15, 4,
     ],
     colors: [CAP],
     light: 1.12,
@@ -547,6 +572,7 @@ export const moonbob: FoeGlass = {
           ease: overshoot,
         },
         {
+          // The last sign: it rears once more, and its cap points the way.
           after: SIGNS_AT,
           pose: {
             bob: { wide: 0.14, tall: 0.14 },
