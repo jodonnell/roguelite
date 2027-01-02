@@ -381,7 +381,7 @@ export const allFlames = (of: FlameOf) =>
   Object.fromEntries(CANDLES.map((_, i) => [`flame${i}`, of(i)]))
 
 /** Its eyes are two more lights. */
-export const EYES = {
+const EYES = {
   at: [
     [30, -12],
     [59, -13],

@@ -3,7 +3,7 @@ import { candleback as beetle } from "@/src/sim/foes/candleback"
 import { launch } from "@/src/sim/shots"
 import { type Champion, TRICK } from "./champion"
 
-export const EMBERS = 5
+const EMBERS = 5
 export const EMBER_EVERY = 9
 /** Its cake rises in three breaths, which one can count. */
 export const BREATHES_FOR = 60
