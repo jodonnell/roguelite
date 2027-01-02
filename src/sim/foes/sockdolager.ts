@@ -16,10 +16,10 @@ import {
 const DRIFT_SPEED = 3
 const ACCELERATION = 0.06
 /** It hangs so high over the hero's feet, where a blow from the ground gets to it. */
-const HANGS_AT = 66
+const HANGS_AT = 50
 const NOTICES = 14 * CELL
 /** It would like this much air between it and the hero, but not so far from home. */
-const ASIDE = 6 * CELL
+const ASIDE = 6.5 * CELL
 const LEASH = 9 * CELL
 const IDLE_STEPS = 84
 const WINDUP_STEPS = 58
@@ -33,7 +33,7 @@ const LET_GO_FORCE = -1.5
 const EMPTY_STEPS = 150
 const ZOOM_SPEED = 21
 
-const SLATES_AT = [16, 62, 108]
+const SLATES_AT = [16, 84]
 const SLATE_FROM = 600
 /** Nearer than this there is no time to see one. */
 const SLATE_NEAREST = 200
@@ -100,15 +100,15 @@ const zoom = (foe: Foe) => {
 export const sockdolager: FoeKind = {
   name: "Sockdolager",
   mark: "O",
-  width: 148,
-  height: 73,
+  width: 272,
+  height: 110,
   health: 32,
   weight: 1.1,
   touch: 10,
   flies: true,
   gold: 12,
   // Those that it blows at a hero, and one that minds who is up in the air.
-  goesWith: ["biter", "rodomontade", "dandelord"],
+  goesWith: ["dingle", "rodomontade", "dandelord"],
   bestWith: ["rodomontade"],
   softness: ({ attack }) => (attack === EMPTIED ? 1.7 : 1),
   onHit(foe, run) {
