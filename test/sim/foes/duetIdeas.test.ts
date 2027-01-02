@@ -56,7 +56,8 @@ describe("the pair", () => {
     const attacks = new Set<string>()
     watch(run, 4000, () =>
       pairOf(run).forEach(({ attack, mood }) => {
-        if (mood === "windup") attacks.add(attack)
+        // That is only for who stays at their feet.
+        if (mood === "windup" && attack !== "flop") attacks.add(attack)
       }),
     )
     return attacks

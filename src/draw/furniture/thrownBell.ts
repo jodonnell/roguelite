@@ -8,8 +8,9 @@ import type { FurnitureLook } from "./figure"
 /** It rocks for so long after it has come down. */
 const ROCKS = 40
 /** How wide its shadow is, as it is what hits. */
-const HALF = 92
-const DANGER = "#ff4a2c"
+const HALF = 108
+/** The light of its own window falls around that. */
+const RIM = "#ffc04a"
 
 /** The bell of the Tollcrab with its window lit, as it comes to fetch somebody. */
 export const thrownBell: FurnitureLook = {
@@ -46,20 +47,8 @@ export const thrownBell: FurnitureLook = {
         const near = state === "flies" ? 1 : 0.7 + beat * 0.3
         shadow
           .ellipse(at, homeY - 3, HALF, 15)
-          .fill({ color: "#8a1420", alpha: 0.6 * near })
-          .stroke({ color: DANGER, width: 7, alpha: near })
-        // Its brim is seen in the air over it: that is where nobody should be.
-        for (const way of [-1, 1]) {
-          shadow
-            .moveTo(at + way * HALF, homeY - 6)
-            .lineTo(at + way * HALF, homeY - 60)
-            .stroke({
-              color: DANGER,
-              width: 6,
-              alpha: near * 0.7,
-              cap: "round",
-            })
-        }
+          .fill({ color: "#1c0a24", alpha: 0.75 * near })
+          .stroke({ color: RIM, width: 7, alpha: near })
       },
       lights: () =>
         piece.state === "aims"

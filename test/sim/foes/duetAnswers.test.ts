@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
+import { FLOP_AIMS } from "@/src/sim/foes/huffkin"
+import { isOpen } from "@/src/sim/foes/opening"
 import { createCloud } from "@/src/sim/flour"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -36,11 +38,11 @@ const beginAsOne = (run: Run, attack: string, mood: Foe["mood"]) => {
 }
 
 describe("the pair quarrels", () => {
-  it("if his dust gets into her", () => {
+  it("if his dust gets into her, and nobody stands right before her", () => {
     const run = inFight()
     begin(run, "huffkin", "puffs", 20 * CELL)
     Object.assign(get(run, "treble"), {
-      x: 8 * CELL,
+      x: 4 * CELL,
       mood: "idle",
       attack: "ready",
     })
@@ -64,7 +66,7 @@ describe("the pair quarrels", () => {
     const pipe = begin(run, "treble", "dive")
     pipe.y = 5 * CELL
     get(run, "huffkin").x = MIDDLE
-    placeHero(run, MIDDLE)
+    placeHero(run, MIDDLE + 5 * CELL)
     playUntil(run, () => pipe.mood === "rest")
     expect(isQuarrel(run)).toBe(true)
   })
@@ -140,53 +142,100 @@ describe("the pair in a brawl", () => {
   })
 })
 
-describe("enough blows in a row", () => {
-  /** Strikes one of them so often, so many steps apart. Tells whether it fell over. */
-  const strike = (kind: Foe["kind"], blows: number, apart: number) => {
+describe("blows alone", () => {
+  it.each(["huffkin", "treble"] as const)("never knock %s over", (kind) => {
     const run = inFight()
     const foe = begin(run, kind, kind === "huffkin" ? "puffs" : "scale")
     placeHero(run, 2 * CELL)
-    let isFlat = false
-    for (let i = 0; i < blows; i += 1) {
-      hurtFoe(run, foe, foe.health / 40, 1, { kind: "swing" })
-      watch(run, apart, () => (isFlat ||= stateOf(foe) === "rest flat"))
+    const steps = new Set<string>()
+    for (let i = 0; i < 12; i += 1) {
+      hurtFoe(run, foe, 20, 1, { kind: "swing" })
+      watch(run, 5, () => steps.add(foe.attack))
     }
-    return isFlat
+    expect([...steps]).toEqual([kind === "huffkin" ? "puffs" : "scale"])
+  })
+})
+
+describe("whoever stays at the feet of one of the pair", () => {
+  /** With the hero beside one of them, until the other has wound up for that. */
+  const stay = (kind: Foe["kind"]) => {
+    const run = inFight()
+    const [crowded, other] =
+      kind === "huffkin" ? pairOf(run) : pairOf(run).toReversed()
+    for (const foe of pairOf(run)) {
+      Object.assign(foe, { mood: "idle", attack: "ready", moodSteps: 0 })
+      foe.turns = 0
+    }
+    // Each is busy with nothing but that.
+    crowded.moodSteps = -10_000
+    crowded.x = MIDDLE
+    other.x = MIDDLE - 8 * CELL
+    const beside = () => crowded.x - crowded.width / 2 - CELL
+    placeHero(run, beside())
+    playUntil(run, () => {
+      crowded.vx = 0
+      crowded.mood = "rest"
+      crowded.attack = "chord"
+      crowded.moodSteps = 0
+      placeHero(run, beside())
+      return other.mood === "strike"
+    })
+    return { run, crowded, other }
   }
 
-  it.each(["huffkin", "treble"] as const)("knock %s over", (kind) => {
-    expect(strike(kind, 10, 10)).toBe(true)
-    expect(strike(kind, 3, 10)).toBe(false)
-  })
+  const CRUSHES = { huffkin: "timber", treble: "flop" } as const
 
-  it("aren't in a row if they are far apart", () => {
-    expect(strike("huffkin", 10, 200)).toBe(false)
-  })
+  it.each(["huffkin", "treble"] as const)(
+    "has the other one come down right there: %s",
+    (kind) => {
+      const { run, other } = stay(kind)
+      expect(other.attack).toBe(CRUSHES[kind])
+      playUntil(run, () => other.mood === "rest")
+      expect(isUnhurt(run)).toBe(false)
+      expect(isOpen(other, run)).toBe(false)
+    },
+  )
 
-  it("have the other one step in for who lies there", () => {
-    for (const planned of [0, 1, 2, 3]) {
+  it.each(["huffkin", "treble"] as const)(
+    "has them brawl if it is gone by then: %s",
+    (kind) => {
+      const { run, other } = stay(kind)
+      const isSettled = () =>
+        other.moodSteps > (kind === "treble" ? FLOP_AIMS : 1)
+      playUntil(run, isSettled)
+      placeHero(run, 29 * CELL)
+      playUntil(run, () => isQuarrel(run))
+      expect(isUnhurt(run)).toBe(true)
+    },
+  )
+
+  it("is hit by a belly that has nobody else to fall on, or has him lie there", () => {
+    for (const isGone of [true, false]) {
       const run = inFight()
-      const [bellows, pipe] = pairOf(run)
-      Object.assign(bellows, { turns: planned })
-      hurtFoe(run, bellows, 200, 1, { kind: "swing" })
-      playUntil(run, () => stateOf(bellows) === "rest flat")
-      const hasBegun = () => pipe.attack !== "ready"
-      playUntil(run, () => hasBegun() || bellows.mood !== "rest")
-      expect(hasBegun()).toBe(true)
+      run.rooms[run.at].foes = [get(run, "huffkin")]
+      const [bellows] = run.rooms[run.at].foes
+      play(run, {}, 1)
+      Object.assign(bellows, { mood: "windup", attack: "flop", moodSteps: 0 })
+      Object.assign(bellows, { safeSteps: 0, x: MIDDLE })
+      placeHero(run, MIDDLE - 3 * CELL)
+      playUntil(run, () => bellows.mood === "strike" && bellows.vy > 0)
+      if (isGone) placeHero(run, 29 * CELL)
+      playUntil(run, () => bellows.mood === "rest")
+      expect(isUnhurt(run)).toBe(isGone)
+      expect(stateOf(bellows)).toBe(isGone ? "rest flat" : "rest flop")
     }
   })
 
-  it("have her lie there, and get up where she stood", () => {
-    const run = inFight()
-    const pipe = begin(run, "treble", "scale")
-    const { x, width, height } = pipe
-    hurtFoe(run, pipe, 200, 1, { kind: "swing" })
-    watch(run, 30)
-    expect(pipe.width).toBeCloseTo(height)
-    expect(pipe.height).toBeCloseTo(width)
-    playUntil(run, () => pipe.mood !== "rest")
-    expect([pipe.width, pipe.height]).toEqual([width, height])
-    expect(Math.abs(pipe.x - x)).toBeLessThan(CELL)
+  it("can't strike back there what they throw", () => {
+    for (const isNear of [true, false]) {
+      const run = inFight()
+      const bellows = begin(run, "huffkin", "puffs")
+      const aside = isNear ? 2 * CELL : 10 * CELL
+      placeHero(run, MIDDLE - aside)
+      watch(run, 30)
+      hurtFoe(run, bellows, 10, 1, { kind: "shot", isMighty: true })
+      expect(bellows.attack).toBe(isNear ? "puffs" : "flat")
+    }
   })
 })
 

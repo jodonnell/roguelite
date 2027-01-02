@@ -8,6 +8,7 @@ import type { ShotLook } from "@/src/sim/shots"
 import type { Hoard } from "@/src/sim/hunter/hoard"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
+import type { Crowd } from "./duet"
 import type { Flight } from "./bridegoneWays"
 import type { Vigil } from "./insomniarchEars"
 import type { Idea } from "./eiderdowagerIdeas"
@@ -115,6 +116,8 @@ export type Foe = Body & {
   wary: string
   /** What blows have taken from it lately, and its health by then: see `duet.ts`. */
   felt?: Readonly<{ lost: number; was: number }>
+  /** What one of Huffkin and Treble knows of who is at its feet: see `duet.ts`. */
+  crowd?: Crowd
   /** What a Tollcrab keeps in mind of what it does. */
   mind?: Mind
   /** What the Hundredwight does. It is never changed in place. */
@@ -143,6 +146,8 @@ export type Foe = Body & {
   tray?: Tray
   /** What a Circumspect has measured. It is never changed in place. */
   span?: Span
+  /** How often a Fortywink has landed on its way, and for how long it is still flat. */
+  tumble?: Readonly<{ hops: number; squashed: number }>
   /** What the hunter is up to. It is never changed in place. */
   hunt?: Hunt
   /** And what it holds of the family's. It is never changed in place either. */
