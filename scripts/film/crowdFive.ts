@@ -9,7 +9,7 @@ import { gameOf, type Scene } from "./stage"
 /*
  * Real rooms of Where It Is Written with all who are in them, played by the bot that is
  * like a player: its monsters side by side. Each is a castle, a room of it, and when the
- * film begins. The numbers are those of moments in which several act at once.
+ * film begins. The numbers are those of moments in which many large ones, or several who attack, are in the picture.
  */
 
 const PART = 4
@@ -52,22 +52,22 @@ const moment = (seed: number, room: number, from: number) => (): Scene => {
 }
 
 export const crowdFiveFilms: Readonly<Record<string, () => Scene>> = {
+  "five-crowd-pendulumLoft-12": moment(12, 3, 2100),
+  "five-crowd-pendulumLoft-11": moment(11, 3, 3360),
   "five-crowd-pendulumLoft-3": moment(3, 3, 3660),
-  "five-crowd-pendulumLoft-19": moment(19, 4, 750),
+  "five-crowd-pageWell-12": moment(12, 1, 1170),
   "five-crowd-pageWell-0": moment(0, 2, 390),
-  "five-crowd-pageWell-5": moment(5, 2, 540),
-  "five-crowd-paperBridge-18": moment(18, 4, 3180),
-  "five-crowd-paperBridge-2": moment(2, 2, 1380),
+  "five-crowd-paperBridge-2": moment(2, 2, 360),
+  "five-crowd-paperBridge-9": moment(9, 3, 2580),
   "five-crowd-redPen-15": moment(15, 5, 420),
-  "five-crowd-redPen-12": moment(12, 5, 0),
+  "five-crowd-redPen-0": moment(0, 4, 180),
   "five-crowd-guardedHoard-18": moment(18, 6, 1740),
   "five-crowd-guardedHoard-3": moment(3, 6, 360),
-  "five-crowd-countingRoom-2": moment(2, 1, 2190),
-  "five-crowd-countingRoom-19": moment(19, 1, 1470),
+  "five-crowd-countingRoom-13": moment(13, 3, 2280),
+  "five-crowd-countingRoom-2": moment(2, 1, 2580),
   "five-crowd-writingMachine-15": moment(15, 3, 90),
-  "five-crowd-writingMachine-5": moment(5, 3, 180),
-  "five-crowd-tornDays-3": moment(3, 4, 2760),
-  "five-crowd-tornDays-14": moment(14, 3, 750),
+  "five-crowd-tornDays-11": moment(11, 4, 1890),
+  "five-crowd-tornDays-13": moment(13, 1, 2460),
   "five-crowd-cuckooStair-19": moment(19, 5, 930),
   "five-crowd-cuckooStair-14": moment(14, 5, 690),
 }
