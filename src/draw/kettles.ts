@@ -204,8 +204,9 @@ export const createKettlesView = () => {
         kettles.y - wasKettles.y,
       )
       const isWhirling = isWhirled(him)
-      heap.position.set(x, y)
-      heap.scale.set(isHugged ? 0.72 : 1)
+      // Under his arm they are a little before him, so that one sees them there.
+      heap.position.set(x + (isHugged ? him.facing * 22 : 0), y)
+      heap.scale.set(isHugged ? 0.8 : 1)
       // The middle of them goes round, and not their feet.
       parts.forEach(({ one, halo, at }, i) => {
         const rattles = Math.min(1, speed / 9)

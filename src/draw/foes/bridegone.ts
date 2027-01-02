@@ -549,6 +549,39 @@ const sweep = (
   ]
 }
 
+/** The same of something that goes straight on. */
+const streak = (
+  [fromX, fromY]: readonly [number, number],
+  [toX, toY]: readonly [number, number],
+  wide: number,
+  colors: readonly string[],
+): Glass => {
+  const far = Math.hypot(toX - fromX, toY - fromY)
+  const [dx, dy] = [(toX - fromX) / far, (toY - fromY) / far]
+  const at = (along: number, aside: number) => [
+    fromX + dx * far * along - dy * wide * aside,
+    fromY + dy * far * along + dx * wide * aside,
+  ]
+  return [
+    {
+      points: [
+        ...at(0, 0),
+        ...at(0.45, -0.34),
+        ...at(1, -0.5),
+        ...at(0.92, 0),
+        ...at(1, 0.5),
+        ...at(0.5, 0.26),
+      ],
+      colors,
+      light: 1.45,
+      cut: (x, y) => ((x - fromX) * -dy + (y - fromY) * dx > 0 ? 1 : 0),
+      outer: 3.4,
+      inner: 2.4,
+      painted: { deep: "#6a4ac0", high: "#fffbe0", round: 8 },
+    },
+  ]
+}
+
 /** His legs as he runs at somebody: so many that they are a window of their own. */
 const wheel: Glass = [
   ...Array.from({ length: 5 }, (_, i) => {
@@ -870,7 +903,7 @@ const handOf = (foe: Foe, isNear: boolean): keyof typeof HANDS => {
   const isShown =
     /crack|leap|sink|soar|strike spring|rest feet|rest spring/.test(act) ||
     (act === "idle wake" && moodSteps > 50) ||
-    (act === "rest boots" && moodSteps < 12) ||
+    (act === "rest boots" && (isNear || moodSteps < 12)) ||
     (isDown(foe) && foe.attack !== "tied") ||
     (act === "windup boots" && !isNear) ||
     (act.endsWith("bow") && isNear) ||
@@ -957,12 +990,19 @@ export const knotOf = (foe: Foe): number =>
 
 const SWEEPS = {
   hurl: sweep([6, -140], 118, 44, -2.5, 0.5, ["#ffb08a", "#fff6e0"]),
+  drop: streak([-96, -290], [14, -50], 104, [LINING, COAT]),
   bow: sweep([0, -78], 186, 52, 2.9, 0.1, [LINING, COAT], 0.4),
 }
 const isHurling = (foe: Foe): boolean =>
   foe.mood === "strike" &&
   actOf(foe) === "boots" &&
   throwsOf(foe).some((at) => foe.moodSteps >= at && foe.moodSteps < at + 3)
+/** As he has just begun to come down. */
+const isDropping = (foe: Foe) =>
+  foe.mood === "strike" &&
+  actOf(foe) === "spring" &&
+  foe.vy > 8 &&
+  foe.vy < 11.5
 const isBowing = ({ attack, mood, moodSteps }: Foe) =>
   attack === "bow" && mood === "strike" && moodSteps < 5
 
@@ -1082,6 +1122,10 @@ export const bridegone: FoeGlass = {
     hurl: {
       looks: { idle: SWEEPS.hurl },
       wears: onlyIf(isHurling, "idle"),
+    },
+    drop: {
+      looks: { idle: SWEEPS.drop },
+      wears: onlyIf(isDropping, "idle"),
     },
     // What is behind his legs turns as his body does.
     back: { at: [0, -98] },
@@ -1371,8 +1415,8 @@ export const bridegone: FoeGlass = {
       pose: stance({
         body: 0.36,
         head: 0.1,
-        near: [0.35, 1.5],
-        far: [0.7, 1.2],
+        near: [0.25, 1.05],
+        far: [1.0, 1.0],
         nearLeg: [0, 0],
         farLeg: [0, 0],
         tails: [1.1, 1.3],
@@ -1621,9 +1665,9 @@ export const bridegone: FoeGlass = {
           pose: stance({
             body: 0.3,
             head: 0.15,
-            near: [0.5, 0.05],
-            far: [0.66, 0.05],
-            nearLeg: [2.1, 1.9],
+            near: [-1.5, 0.3],
+            far: [0.6, 0.05],
+            nearLeg: [1.95, 1.3],
             farLeg: [0.05, 0.2],
             tails: [0.2, 0.36],
           }),
@@ -1999,7 +2043,7 @@ export const bridegone: FoeGlass = {
         wide: -0.08,
         body: 0.24,
         head: 0,
-        near: [3.5, 0],
+        near: [-2.75, 0],
         far: [2.6, 0],
         nearLeg: [-0.3, 0.1],
         farLeg: [-0.6, 0.2],
@@ -2035,7 +2079,7 @@ export const bridegone: FoeGlass = {
         far: [2.5, 0.1],
         nearLeg: [0.72, 0.05],
         farLeg: [0.42, 0.05],
-        tails: [2.9, 3.2],
+        tails: [2.35, 2.8],
         hat: { y: -26, turn: -0.15 },
       }),
       steps: 7,
@@ -2357,6 +2401,7 @@ export const bridegone: FoeGlass = {
       const hop = Math.abs(Math.sin((moodSteps - 12) / 4.1))
       add("all", "y", -24 * hop)
       add("nearShin", "turn", wave(2, 0.12))
+      add("nearArm", "turn", wave(5, 0.3))
       add("nearTail", "turn", hop * 0.2)
       add("farTail", "turn", hop * 0.28)
     }
