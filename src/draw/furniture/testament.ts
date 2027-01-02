@@ -253,7 +253,7 @@ const drawMarks = (marks: Graphics, thing: Thing, time: number) => {
   if (name === "cat" && isToLeap) spotAt(toX, CAT.width / 2)
 }
 
-/** One of the free leaves of the family tree behind her: see `familyTree.ts`. */
+/** A free place in the web behind her: see `sealedWeb.ts`. */
 const LEAF = { x: 1178, y: 604, size: 1.3 }
 /** So long after she is gone, she is found to be on it. */
 const JOINS = 72
