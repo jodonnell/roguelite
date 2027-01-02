@@ -166,8 +166,8 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
 }
 
 /** She warns for so many times as long as these were written for. */
-const LONGER: Readonly<Record<string, number>> = { tuck: 1.6, recoil: 1.25 }
-const ELSE_LONGER = 1.38
+const LONGER: Readonly<Record<string, number>> = { tuck: 1.6, recoil: 1.5 }
+const ELSE_LONGER = 1.75
 
 /** The best quilt of the castle, which was four hundred geese once. */
 export const eiderdowager: Partial<FoeVoice> = {

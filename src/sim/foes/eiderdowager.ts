@@ -21,8 +21,6 @@ import { opensFor } from "./opening"
 type Phase = Readonly<{
   /** A seam bursts, and this begins, with so much of her health left. */
   from: number
-  /** Her wind-ups are this much of what they are at first. */
-  pace: number
   /** All hurts so many times as much. */
   fury: number
   idleSteps: number
@@ -59,9 +57,8 @@ const BESIDE = 230
 const PHASES: readonly Phase[] = [
   {
     from: 1,
-    pace: 1,
     fury: 1,
-    idleSteps: 16,
+    idleSteps: 22,
     fresh: ["swoop", "pillows", "tuck"],
     attacks: ["swoop", "pillows", "tuck"],
     row: 3,
@@ -75,9 +72,8 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.67,
-    pace: 0.92,
     fury: 1.05,
-    idleSteps: 14,
+    idleSteps: 20,
     fresh: ["peck", "honk"],
     attacks: ["peck", "honk", "swoop"],
     row: 3,
@@ -90,9 +86,8 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.34,
-    pace: 0.86,
     fury: 1.13,
-    idleSteps: 12,
+    idleSteps: 18,
     fresh: ["leak", "tuck"],
     attacks: ["leak", "tuck", "honk"],
     row: 2,
@@ -107,7 +102,6 @@ const PHASES: readonly Phase[] = [
   },
 ]
 
-const paceOf = ({ cracks }: Foe) => PHASES[cracks].pace
 const furyOf = ({ cracks }: Foe) => PHASES[cracks].fury
 
 /** She lies folded, stirs, puffs up, rises, and says who she is. */
@@ -241,9 +235,8 @@ export const eiderdowager: FoeKind = {
   gold: 220,
   isBoss: true,
   flies: true,
-  pace: paceOf,
   fury: furyOf,
-  parts: headOf,
+  parts: (foe) => headOf(foe, ATTACKS[foe.attack]?.restSteps),
   isHarmless: ({ mood }) => mood !== "strike",
   // She pecks with her beak alone: whoever gets past that is safe.
   isBodyHarmless: ({ attack }) => attack === "peck",
@@ -285,14 +278,13 @@ export const eiderdowager: FoeKind = {
         break
       }
       case "windup": {
-        const left =
-          attack.windupSteps * phase.pace - attack.settledSteps - foe.moodSteps
+        const left = attack.windupSteps - attack.settledSteps - foe.moodSteps
         if (left > 0) attack.gather(foe, run, air, Math.ceil(left))
         else {
           foe.vx = 0
           foe.vy = 0
         }
-        if (foe.moodSteps >= attack.windupSteps * phase.pace) {
+        if (foe.moodSteps >= attack.windupSteps) {
           setMood(foe, "strike")
         }
         break
