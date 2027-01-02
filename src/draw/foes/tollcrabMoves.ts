@@ -190,6 +190,11 @@ const smearOf = (
   }
 }
 
+/** One habit begins so long into its walk, lasts so long, and the next comes after that. */
+const HABIT_AFTER = 6
+const HABIT_STEPS = 32
+const HABIT_EACH = 42
+
 export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
   const { mood, attack, moodSteps, cracks, mind, facing } = foe
   const body = bodyOf(foe)
@@ -254,10 +259,21 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
   /** It sinks onto each foot, and its bell tolls along. */
   const sinks = isWalking ? Math.abs(Math.sin(stride * Math.PI * 2)) : 0
   const sways = isWalking ? Math.sin(stride * Math.PI * 2) : 0
-  /** Now and then it hitches its bell up, as others do their trousers. */
-  const hitch = time % 170
-  const hitches =
-    isCalm && hitch < 18 ? Math.sin((hitch / 18) * Math.PI) ** 2 : 0
+  // Each time that it walks it has one of its habits, whole, and then the next one.
+  const habit = (foe.turns + Math.floor(moodSteps / HABIT_EACH)) % 3
+  const into = ((moodSteps % HABIT_EACH) - HABIT_AFTER) / HABIT_STEPS
+  const has = (which: number) =>
+    isCalm && foe.isGrounded && habit === which && into > 0 && into < 1
+  /** It hitches its bell up, as others do their trousers. */
+  const hitches = has(0) ? Math.sin(into * Math.PI) ** 2 : 0
+  const shimmies = has(0) ? Math.sin(into * Math.PI * 4) * hitches : 0
+  /** It looks over its own bell with one eye, and keeps the other on the hero. */
+  const spies = has(1) ? Math.sin(into * Math.PI) ** 0.6 : 0
+  /** Click, click, with one claw and then the other. */
+  const click = (from: number) =>
+    has(2) && into > from && into < from + 0.5
+      ? Math.abs(Math.sin((into - from) * 4 * Math.PI))
+      : 0
   const gallop = isRunning
     ? walked / SCALE / ((2 * LONG_STRIDE) / STANDS_FOR)
     : 0
@@ -304,7 +320,7 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
       pant * 5 -
       heaves * 13 +
       bounce * 26 -
-      hitches * 4 +
+      hitches * 8 +
       gallops * 7 +
       Math.abs(wiggles) * -3 +
       turned * 12,
@@ -323,7 +339,7 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
     x: pose.bellX + rattles * 3,
     y:
       pose.bellY -
-      hitches * 11 -
+      hitches * 26 -
       sinks * 3 +
       strain * 3 -
       pant * 4 +
@@ -337,6 +353,7 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
       strain * 0.014 +
       sways * -0.13 +
       rattles * 0.035 +
+      shimmies * 0.16 +
       dangle * 0.03 +
       pant * 0.02,
     wide: pose.bellWide + Math.abs(rattles) * 0.015,
@@ -349,7 +366,10 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
     const way = which ? -1 : 1
     // It rows along with them, one after the other, as it walks.
     const rows = sways * way * 13
-    const at = { x: off / SCALE + rows * 0.7, y: -up / SCALE + rows }
+    const at = {
+      x: off / SCALE + rows * 0.7,
+      y: -up / SCALE + rows - click(which / 2) * 16,
+    }
     const shoulder = onto({ x: SHOULDER.x * way, y: SHOULDER.y }, torso)
     const far = Math.hypot(at.x - shoulder.x, at.y - shoulder.y) || 1
     const short = Math.max(0, far - IN_PALM) / far
@@ -440,11 +460,6 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
     ),
   )
 
-  /** Its claws go click, click, and then nothing for a while. */
-  const click = (at: number) => {
-    const when = (time + at) % 96
-    return isCalm && when < 24 ? Math.abs(Math.sin((when * Math.PI) / 12)) : 0
-  }
   const snaps = isRunning ? Math.abs(Math.sin(moodSteps * 0.4)) * -0.4 : 0
   /** Its eyes don't look at the same thing for long, unless it means it. */
   const peers = isCalm ? 1 : 0.25
@@ -466,8 +481,14 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
   const tied = -bellAt.y + TIED * squeezed
   const toCeiling = Math.max(0, long / SCALE - tied) / HAUL_LENGTH / squeezed
   /** What it pulls its house with comes down to its claws from the ceiling. */
-  const isPulling = attack === "pull" && mood === "windup"
-  const tugged = isPulling ? clamp01(moodSteps / 14) : 0
+  const isPulling =
+    attack === "pull" && (mood === "windup" || mood === "strike")
+  // It whips back up there as soon as it is let go.
+  const tugged = !isPulling
+    ? 0
+    : mood === "windup"
+      ? clamp01(moodSteps / 9) ** 2
+      : clamp01(1 - moodSteps / 7)
   const tugLong = (foe.y - CELL - claws[0].up) / SCALE / Math.cos(TUG_LEAN)
   const hasRope = isUp && mood !== "idle"
   /** A crack is not to be seen before it is there. */
@@ -505,8 +526,9 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
       tall: hasRope ? toCeiling * thrown - 1 : -1,
     },
     tug: {
-      ...front.at,
-      turn: TUG_LEAN - torso.turn * 0.2,
+      x: front.at.x + Math.sin(TUG_LEAN) * tugLong * (1 - tugged),
+      y: front.at.y - Math.cos(TUG_LEAN) * tugLong * (1 - tugged),
+      turn: TUG_LEAN - torso.turn * 0.2 * tugged,
       wide: tugged ? 0 : -1,
       tall: (tugLong / HAUL_LENGTH) * tugged - 1,
     },
@@ -524,22 +546,27 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
         : { y: beat === "last" && attack === "toll" ? 8 : 0 },
     ember: ember(isBare ? 0 : pose.glow),
     curl: {
-      turn: pose.curlTurn + body.curl.step(0) * 1.4 + wiggles * 0.12,
+      turn:
+        pose.curlTurn +
+        body.curl.step(0) * 1.4 +
+        wiggles * 0.12 +
+        shimmies * 0.3,
       wide: pose.curlWide - pant * 0.03 + landed * 0.08,
       tall: pose.curlTall + breath * 0.02 + pant * 0.07 - bounce * 0.14,
     },
     leftCrack: crackedBy(1),
     rightCrack: crackedBy(1),
     farStalk: {
-      turn: pose.far + roams + Math.sin(time * 0.17) * spins,
-      tall: pose.farLong + (isCalm ? Math.max(0, roams) * 1.2 : 0),
+      turn: pose.far + roams - spies * 0.5 + Math.sin(time * 0.17) * spins,
+      tall:
+        pose.farLong + (isCalm ? Math.max(0, roams) * 1.2 : 0) + spies * 0.9,
     },
     nearStalk: {
       turn: pose.near + roved + Math.cos(time * 0.17) * spins,
       tall: pose.nearLong + (isCalm ? Math.max(0, -roams) * 1.2 : 0),
     },
     // They stay round, however long their stalks are.
-    farEye: eye(pose.farLong),
+    farEye: eye(pose.farLong + spies * 0.9),
     nearEye: eye(pose.nearLong),
     frontArm: front.arm,
     frontHand: front.hand,
@@ -547,8 +574,8 @@ export const moveCrab = ({ foe, time, walked, ahead, down }: Moment) => {
     backArm: back.arm,
     backHand: back.hand,
     backClaw: back.claw,
-    frontPincer: { turn: -(pose.frontOpen + click(0) * 0.5 + snaps) * 0.62 },
-    backPincer: { turn: (pose.backOpen + click(50) * 0.5) * 0.62 },
+    frontPincer: { turn: -(pose.frontOpen + click(0) * 0.9 + snaps) * 0.62 },
+    backPincer: { turn: (pose.backOpen + click(0.5) * 0.9) * 0.62 },
     frontSmear: smears.frontSmear,
     backSmear: smears.backSmear,
     mace: chain ? { ...chain, turn: chained } : { ...front.at, ...GONE },

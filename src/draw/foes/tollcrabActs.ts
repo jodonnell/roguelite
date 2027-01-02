@@ -1018,11 +1018,12 @@ const ACTS: Readonly<Record<string, Act>> = {
       {
         at: 0,
         pose: {
-          x: 24,
-          y: -24,
-          turn: 0.2,
-          curlTall: 0.24,
-          ...eyes(0.4, 0.7, 0.4),
+          x: 34,
+          y: -30,
+          turn: 0.24,
+          tall: 0.1,
+          curlTall: 0.34,
+          ...eyes(0.4, 0.7, 0.5),
           ...both(1.2, 0.2),
         },
         steps: 3,

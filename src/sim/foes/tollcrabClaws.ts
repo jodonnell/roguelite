@@ -241,7 +241,8 @@ const MOVES: Readonly<Record<string, Moves>> = {
       holds: each(4, 192, 72, 164),
       last: each(-16, 178, 90, 150),
     },
-    strike: both(168, 130),
+    // It flings them open as it lets go.
+    strike: both(178, 206),
     rest: both(168, 84),
     hurtsFor: 0,
     raises: 56,
