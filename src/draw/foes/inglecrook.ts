@@ -414,7 +414,7 @@ const strains: Stirs = ({ foe }) => {
   remember(foe, 0)
   const { moodSteps } = foe
   const isFlat = during(FLATTENS, STRETCHES + 2, moodSteps, 8)
-  const held = clamp01((moodSteps - STRETCHES - 10) / 36)
+  const held = clamp01((moodSteps - STRETCHES - 10) / 32)
   const tremble = Math.sin(moodSteps * 1.7)
   const paddle = Math.sin(moodSteps * 0.34)
   return {
@@ -803,8 +803,9 @@ export const inglecrook: FoeGlass = {
     smoke: {
       ...on("cap", 0, -18),
       late: 0.6,
+      // Light, but without a glow: that would be a large one for a little smoke.
       light: "#cfe0ff",
-      shine: 0.2,
+      isInner: true,
       isLost: true,
       glass: [
         disc(0, -12, 16, 15, "#c8d8f4", { light: 1.1, outer: NO_LEAD }),

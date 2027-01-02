@@ -25,7 +25,7 @@ export const FLATTENS = 9
 export const STRETCHES = 34
 /** So long before it opens, always, its latch clicks. */
 const LAST_SIGN = 12
-const WINDUP_STEPS = 82
+const WINDUP_STEPS = 78
 export const UNLATCHES = WINDUP_STEPS - LAST_SIGN
 const DRAW_STEPS = 130
 /** Its draught needs so long to be at its strongest. */
