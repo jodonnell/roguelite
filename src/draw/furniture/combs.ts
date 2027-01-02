@@ -29,6 +29,7 @@ const BARE: ReadonlySet<string> = new Set<FurnitureName>([
   "mothShelf",
   "oldVane",
   "quiltBreath",
+
   "rose",
   "seesaw",
   "smokingChimney",
@@ -92,6 +93,8 @@ export const createCombs = () => {
     step(run: Run) {
       for (const { piece, which, left, right, y } of ledgesOf(run)) {
         if (!BARE.has(piece.kind)) continue
+        // Nobody is to see it before somebody has stood on it: that is its secret.
+        if (piece.kind === "mothShelf" && piece.state === "") continue
         const key = `${piece.id} ${which}`
         const now = { left, right, y }
         const comb = combs.get(key) ?? add(key, now)
