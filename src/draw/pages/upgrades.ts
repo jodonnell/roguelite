@@ -7,7 +7,7 @@ import { affordable, costOf, type Legacy } from "@/src/sim/legacy"
 import { statsOf } from "@/src/sim/heirs"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { NUMBERS, sayNumber } from "@/src/sim/upgrades/numbers"
-import { branchOf, heroOf, PLUMES, priceOf } from "@/src/sim/upgrades/tree"
+import { branchOf, heroOf, PLUMES } from "@/src/sim/upgrades/tree"
 import type { Plume, Upgrade } from "@/src/sim/upgrades/upgrade"
 import type { Light } from "@/src/draw/glass/filter"
 import { arch } from "@/src/draw/glass/shapes"
@@ -524,10 +524,6 @@ export const createUpgradesPage = (hands: Hands): Page => {
     coin.position.set(x - long / 2 + 22, 706)
     price.position.set(x - long / 2 + 56, 706)
     panel.addChild(coin, price)
-    if (level + 1 < most) {
-      const text = `The step after it costs ${priceOf(choice, level + 1)}`
-      panel.addChild(say(text, x, 744, { ...bare, size: 22, color: PALE }))
-    }
     if (!canPay) {
       const missing = cost - legacy.gold
       const runs = runsLine(legacy, missing)
