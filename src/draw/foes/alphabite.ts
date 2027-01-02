@@ -23,6 +23,7 @@ import {
 } from "./alphabiteGlass"
 import { isTugging, stirAlphabite } from "./alphabiteStirs"
 import type { FoeGlass } from "./figure"
+import { winceOf } from "./hurt"
 
 type Pose = ReturnType<NonNullable<FoeGlass["stirs"]>>
 
@@ -30,6 +31,8 @@ type Pose = ReturnType<NonNullable<FoeGlass["stirs"]>>
 const lookOf = (foe: Foe): (typeof LOOKS)[number] => {
   const { mood, moodSteps, attack, isAsleep, looks } = foe
   if (isAsleep) return "shut"
+  const wince = mood === "idle" && winceOf(foe)
+  if (wince) return wince === "shut" ? "shut" : "dazed"
   switch (mood) {
     case "idle":
       if (attack === "ducks") return "shut"
@@ -71,7 +74,7 @@ const GONE = { wide: -1, tall: -1 }
 
 /** A letter that ran away from its word. */
 export const alphabite: FoeGlass = {
-  scale: 0.73,
+  scale: 0.74,
   tells: true,
   parts: {
     smear: {
@@ -282,46 +285,59 @@ export const alphabite: FoeGlass = {
       ],
     },
     strike: {
-      // All of it is one long line, mouth first.
+      // All of it is one long line, mouth first, and its flourish is drawn out behind it.
       pose: {
-        ...gape(0.75, 0.35, { upper: { wide: 0.15 }, lower: { wide: 0.1 } }),
+        ...gape(0.5, 0.25, {
+          upper: { wide: 0.2, tall: -0.1 },
+          lower: { wide: 0.08, tall: -0.1 },
+          tongue: { turn: -0.7 },
+        }),
         swallowed: { wide: -0.1, tall: -0.1 },
         smear: {},
-        letter: { turn: -0.15, wide: 0.14, tall: -0.06 },
-        flourish: { turn: -0.3, wide: 0.2, tall: -0.1 },
-        curl: { turn: -1.2 },
-        farFoot: { turn: 1.2, x: -10 },
-        nearFoot: { turn: 1, x: -6 },
+        letter: { turn: -0.32, wide: 0.16, tall: -0.12 },
+        flourish: { turn: -0.55, wide: 0.16, tall: -0.15 },
+        curl: { turn: -1.3 },
+        farFoot: { turn: 1.5, x: -16 },
+        nearFoot: { turn: 1.25, x: -12 },
       },
       steps: 3,
       ease: easeOut,
       next: [
         {
-          after: 4,
+          // At the top of its way it is nothing but a mouth.
+          after: 5,
           pose: {
-            ...gape(0.95, 0.4, { upper: { wide: 0.1, tall: 0.1 } }),
-            swallowed: { wide: 0.1, tall: 0.1 },
+            ...gape(1.02, 0.5, {
+              upper: { wide: 0.1, tall: 0.08 },
+              lower: { wide: 0.1, tall: 0.1 },
+              maw: { wide: 0.15 },
+              tongue: { turn: -0.8 },
+            }),
+            swallowed: { wide: 0.2, tall: 0.2 },
             smear: GONE,
-            letter: { turn: 0.25 },
-            flourish: { turn: -0.1, wide: 0.15 },
-            farFoot: { turn: 1.3, x: -6 },
-            nearFoot: { turn: 0.9 },
+            letter: { turn: 0.3 },
+            flourish: { turn: 0.35, wide: 0.1 },
+            curl: { turn: -0.4 },
+            farFoot: { turn: 0.5, x: -12, y: -6 },
+            nearFoot: { turn: -0.5, x: 2, y: -4 },
           },
-          steps: 6,
+          steps: 5,
+          ease: overshoot,
         },
         {
-          // Down on it, with all of its teeth.
-          after: 11,
+          // And down on it, with all of its teeth. They shut as they get there.
+          after: 12,
           pose: {
-            ...gape(0.75, 0.45),
+            ...gape(0.42, 0.25, { upper: { wide: 0.15 } }),
             swallowed: { wide: -0.3, tall: -0.3 },
             smear: GONE,
-            letter: { turn: 0.85, y: -8 },
-            flourish: { turn: 0.5, wide: 0.1 },
-            farFoot: { turn: 1.5, y: -10, x: -6 },
-            nearFoot: { turn: 1.3, y: -8 },
+            letter: { turn: 1, y: -8 },
+            flourish: { turn: 0.9, wide: 0.25 },
+            curl: { turn: -0.9 },
+            farFoot: { turn: 1.7, y: -10, x: -6 },
+            nearFoot: { turn: 1.5, y: -8 },
           },
-          steps: 7,
+          steps: 6,
           ease: easeIn,
         },
       ],

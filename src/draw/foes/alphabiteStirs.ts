@@ -3,6 +3,7 @@ import { letterOf, REST, WINDUP } from "@/src/sim/foes/alphabite"
 import type { Foe } from "@/src/sim/foes/foe"
 import { LOOKS_STEPS } from "@/src/sim/sight"
 import type { FoeGlass } from "./figure"
+import { hurtOf, together } from "./hurt"
 
 /*
  * All of an Alphabite that moves by itself: how it waddles, turns round, chews, and tugs at
@@ -148,7 +149,7 @@ const stands: Stirs = ({ foe, time, walked, ahead }) => {
   const at = time % HABIT_EVERY
   const isCalm = goes === 0 && seen === 0
   const habits = isCalm ? [HABITS[letterOf(foe)](at), taps(at)] : []
-  return merge(waddles(walked, goes), ...habits, {
+  return together(waddles(walked, goes), ...habits, {
     letter: {
       turn: (1 - goes) * Math.sin(time * 0.05) * 0.045,
       y: -starts * 13,
@@ -208,17 +209,30 @@ const isStuck = ({ foe: { moodSteps }, time }: Moment): Pose => {
   }
 }
 
-const merge = (...poses: readonly Pose[]): Pose => {
-  const sum: Record<string, Record<string, number>> = {}
-  for (const pose of poses) {
-    for (const [part, place] of Object.entries(pose)) {
-      const own = (sum[part] ??= {})
-      for (const [name, value] of Object.entries(place)) {
-        own[name] = (own[name] ?? 0) + value
-      }
-    }
+/** A blow throws its mouth open, and its flourish straightens out like a spring. */
+const isStruck = ({ foe, time }: Moment): Pose => {
+  const { jolt, left } = hurtOf(foe, time)
+  if (left === 0) return {}
+  const [now, late, last] = [jolt(), jolt(3), jolt(6)]
+  const open = Math.max(0, late)
+  const rings = Math.sin(time * 1.1) * left
+  return {
+    letter: {
+      turn: -now * 0.34,
+      y: -Math.max(0, now) * 12,
+      tall: now * 0.12,
+      wide: -now * 0.08,
+    },
+    upper: { turn: -open * 0.75 },
+    lower: { turn: open * 0.12 },
+    maw: { wide: open, tall: open * 0.75, turn: -open * 0.3 },
+    tongue: { wide: open * 0.9, tall: open * 0.9, turn: -last * 0.5 },
+    flourish: { turn: now * 0.8 + rings * 0.12, wide: now * 0.2 },
+    curl: { turn: late * 1.3 + rings * 0.35 },
+    dot: { x: -late * 12, y: -open * 26 },
+    farFoot: { turn: -now * 0.9, y: -Math.max(0, now) * 7, x: -now * 5 },
+    nearFoot: { turn: -late * 1.1, y: -open * 11, x: now * 7 },
   }
-  return sum
 }
 
 const stirsIn = {
@@ -233,6 +247,8 @@ export const stirAlphabite: Stirs = (moment) => {
   const turning = turnsRound(foe)
   // It snores, and its flourish goes up and down with that.
   if (foe.isAsleep)
-    return merge(turning, { flourish: { turn: Math.sin(time * 0.05) * 0.15 } })
-  return merge(turning, stirsIn[foe.mood](moment))
+    return together(turning, {
+      flourish: { turn: Math.sin(time * 0.05) * 0.15 },
+    })
+  return together(turning, stirsIn[foe.mood](moment), isStruck(moment))
 }

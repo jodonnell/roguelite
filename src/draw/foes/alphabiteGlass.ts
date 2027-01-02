@@ -10,8 +10,8 @@ import { NIGHT, NO_LEAD } from "./pieces"
  * book is: its teeth are where they meet.
  */
 
-export const INK = "#3c4cc0"
-export const INK_HIGH = "#b8d4ff"
+export const INK = "#4a66e0"
+export const INK_HIGH = "#d4ecff"
 export const INK_DEEP = "#1a1260"
 export const PAPER = "#ffeec0"
 const PAPER_DEEP = "#c08a58"
@@ -37,13 +37,13 @@ const inked = (
   points: fromHinge(points),
   colors: [INK],
   isSharp: true,
-  light: 1.3,
+  light: 1.36,
   outer: 5,
   painted: {
     deep: INK_DEEP,
     high: INK_HIGH,
     round: 11,
-    depth: 0.6,
+    depth: 0.5,
     hatch: 0.1,
     strokes: strokes.map((stroke) => ({
       ...stroke,
