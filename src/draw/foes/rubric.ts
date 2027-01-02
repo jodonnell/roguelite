@@ -496,7 +496,7 @@ export const rubric: FoeGlass = {
         blows: hole(round(8, 0, 6, 6)),
         startled: hole(round(0, 2, 8, 10)),
         strains: teeth(24, 12, 1),
-        grins: teeth(33, 21, 7),
+        grins: teeth(36, 25, 9),
         rubs: teeth(29, 14, 1),
         pants: tongue,
         aghast: hole(round(0, 3, 9, 13)),
@@ -599,10 +599,10 @@ export const rubric: FoeGlass = {
               tall: 0.4,
               wide: -0.18,
             },
-            face: { turn: 0.3, tall: -0.15, wide: 0.15 },
-            brow: { y: -12 },
-            front: { x: -30, y: -24, turn: -0.5 },
-            frontFar: { x: -40, y: -14, turn: -0.3 },
+            face: { turn: 0.3, tall: -0.05, wide: 0.22 },
+            brow: { y: -15 },
+            front: { x: -32, y: -36, turn: -0.6 },
+            frontFar: { x: -44, y: -20, turn: -0.35 },
           },
           steps: 6,
           ease: overshoot,
@@ -773,8 +773,8 @@ export const rubric: FoeGlass = {
 
     const isRubbing = mood === "strike"
     // A wave goes along it, as fast as a hand that is in a hurry.
-    const rub = isRubbing ? Math.sin(moodSteps * 0.95) : 0
-    const rubNext = isRubbing ? Math.sin(moodSteps * 0.95 - 1.4) : 0
+    const rub = isRubbing ? Math.sin(moodSteps * 0.8) : 0
+    const rubNext = isRubbing ? Math.sin(moodSteps * 0.8 - 1.4) : 0
 
     const isBlind =
       mood === "rest" && attack === "" && moodSteps > 14 && moodSteps < POPS
@@ -828,7 +828,7 @@ export const rubric: FoeGlass = {
           puff * 0.03 +
           yawn * 0.14 -
           turning * 0.26 +
-          rub * 0.1 +
+          rub * 0.14 +
           pulls * -0.24 +
           shivers * 0.012,
         bend:
@@ -837,7 +837,7 @@ export const rubric: FoeGlass = {
           scrub * 0.16 -
           yawn * 0.3 +
           turning * 0.44 -
-          rub * 0.2 +
+          rub * 0.25 +
           pulls * 0.144 +
           shivers * 0.03,
         curl:
@@ -847,7 +847,7 @@ export const rubric: FoeGlass = {
           puff * 0.14 -
           yawn * 0.2 +
           turning * 0.08 +
-          rubNext * 0.2 +
+          rubNext * 0.25 +
           pulls * 0.3 +
           jerk * 0.12 -
           Math.max(0, pant) * 0.1 +
