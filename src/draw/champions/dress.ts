@@ -29,6 +29,8 @@ type Dress = Readonly<{
   own?: Poses
   /** The part that it lifts to greet the hero. */
   crown: string
+  /** What is thrown up of it at the end, if that isn't the glass of its crown. */
+  prize?: Glass
   /** How large it is drawn, if not quite as much larger as it is. */
   fits?: number
   /** What moves all the time, if not as with its kind. */
@@ -109,6 +111,7 @@ export const dress = (
     poses = {},
     own,
     crown,
+    prize,
     fits = 1,
     stirs,
     glow,
@@ -137,7 +140,7 @@ export const dress = (
   const worn = all[crown]
   return {
     ...plain,
-    crown: worn.glass ?? worn.looks?.idle,
+    crown: prize ?? worn.glass ?? worn.looks?.idle,
     // It has more weight, and stands firmer.
     gives: 0.6 * (plain.gives ?? 1),
     scale: (plain.scale ?? 0.7) * (champions[kind]?.size ?? 1) * fits,

@@ -229,9 +229,45 @@ const stirsOwn: Stirs = (moment) => {
   return mood === "strike" ? pumps(foe) : plain
 }
 
+/** What she has on her head, for her tapers to stand on. */
+const branches: Glass = [
+  {
+    points: [
+      -38, -18, -32, -18, -31, -6, -18, 0, 0, 2, 18, 0, 31, -6, 32, -18, 38,
+      -18, 42, 2, 24, 12, 0, 14, -24, 12, -42, 2,
+    ],
+    colors: [GOLD],
+    isSharp: true,
+    light: 1.15,
+    outer: 4.6,
+    painted: gilded(
+      along([-34, 1, -18, 6, 0, 8, 18, 6, 34, 1], 9, (x, y) =>
+        spot(round(x, y, 1.9), "#8a3a3c"),
+      ),
+    ),
+  },
+  gem(0, 7, 6, "#5ad8d0"),
+]
+
+/** As it flies off, all of it still burns. */
+const prize: Glass = [
+  ...(
+    [
+      [-35, -18],
+      [0, 2],
+      [35, -18],
+    ] as const
+  ).map(([x, y]) => ({
+    ...taper[0],
+    points: taper[0].points.map((at, i) => at * 1.2 + (i % 2 ? y : x)),
+  })),
+  ...branches,
+]
+
 /** Somebody's aunt, in pearls, with a branched candlestick for a crown. */
 export const puddlewick = dress("puddlewick", {
   crown: "crown",
+  prize,
   colors: {
     "#ee5c78": LILAC,
     "#ffb48c": "#eab8ff",
@@ -257,24 +293,7 @@ export const puddlewick = dress("puddlewick", {
       on: "head",
       at: [0, -16],
       late: 0.08,
-      glass: [
-        {
-          points: [
-            -38, -18, -32, -18, -31, -6, -18, 0, 0, 2, 18, 0, 31, -6, 32, -18,
-            38, -18, 42, 2, 24, 12, 0, 14, -24, 12, -42, 2,
-          ],
-          colors: [GOLD],
-          isSharp: true,
-          light: 1.15,
-          outer: 4.6,
-          painted: gilded(
-            along([-34, 1, -18, 6, 0, 8, 18, 6, 34, 1], 9, (x, y) =>
-              spot(round(x, y, 1.9), "#8a3a3c"),
-            ),
-          ),
-        },
-        gem(0, 7, 6, "#5ad8d0"),
-      ],
+      glass: branches,
     },
     leftTaper: {
       on: "crown",
