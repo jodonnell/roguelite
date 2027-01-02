@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { FALLS_FOR } from "@/src/sim/foes/hushpuppet"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
@@ -52,6 +53,15 @@ describe("the hushpuppet", () => {
     expect(gloveOf(run).facing).toBe(facing)
     expect(run.hero.x).toBeGreaterThan(x)
     expect(run.hero.health).toBe(health)
+  })
+
+  it("hurts nobody before its finger is down", () => {
+    const run = warning()
+    const hurting = () => kindOf("hushpuppet").parts?.(gloveOf(run)) ?? []
+    playUntil(run, () => mood(run) === "strike")
+    expect(hurting().some(({ hurts }) => hurts)).toBe(false)
+    playUntil(run, () => gloveOf(run).moodSteps >= FALLS_FOR)
+    expect(hurting().some(({ hurts }) => hurts)).toBe(true)
   })
 
   it("can be hit at its finger for as long as that lies there", () => {
