@@ -15,6 +15,7 @@ import { createCoach } from "./hud/coach"
 import { createFindsRow } from "./hud/finds"
 import { createLordBars } from "./hud/lords"
 import { createMap } from "./hud/map"
+import { mapColors } from "./hud/mapColors"
 import { createWholeMap } from "./hud/wholeMap"
 import { createFoundPlate } from "./hud/found"
 import { createSetsRow } from "./hud/sets"
@@ -72,7 +73,7 @@ const signY = ({ candles }: Run) =>
  */
 const WHEEL_OFF = 74
 const WHEEL_AFTER = 56
-const MAP_SCALE = 1.25
+const MAP_SCALE = 1.4
 /** The arrows out of its rooms still lie on its ground. */
 const MAP_AROUND = 28
 const MAP_SWELLS_SECONDS = 1.6
@@ -204,9 +205,9 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const clearMap = createClearing(mapAll, 0.2)
   const mapShown = new Container({ children: [mapAll] })
   let grounded = ""
-  const drawMapGround = () => {
+  const drawMapGround = ({ part }: Run) => {
     const { left, right, top, bottom } = map.box()
-    const now = [left, right, top, bottom].join()
+    const now = [left, right, top, bottom, part].join()
     if (now === grounded) return
     grounded = now
     const lay = () =>
@@ -218,10 +219,10 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         16,
       )
     mapGround.clear()
-    lay().fill({ color: LEAD, alpha: 0.62 })
+    lay().fill({ color: LEAD, alpha: 0.8 })
     // The frame that the large map has, but as quiet as a corner is
     lay().stroke({ color: LEAD, width: 12 })
-    lay().stroke({ color: "#8a6428", width: 5 })
+    lay().stroke({ color: mapColors(part).deep, width: 5 })
   }
   const wholeMap = createWholeMap()
   /** Without a map there is nothing to unroll. */
@@ -421,7 +422,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       candles.draw(run)
       deeds.draw()
       map.draw(run, seconds)
-      drawMapGround()
+      drawMapGround(run)
       drawFoundMap(run, seconds)
       drawWholeMap(run, !!screen.isMapOpen, seconds)
       found.draw(run, seconds, seen)
